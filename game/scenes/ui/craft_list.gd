@@ -113,9 +113,16 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Runs while the solo pause freezes the run, so a held interact is let go of there too.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	panel.position = RECT.position
-	panel.size = RECT.size
+	# la-ficha-en-grande: with large letters it reaches up to the libreta's card; what the player opened
+	# reads over it.
+	z_index = 1
 	visible = false
+
+
+## la-ficha-en-grande: the list's window at the size the words are read at. With large letters it holds
+## the same lines, wider and up from over the notice row.
+static func window() -> Rect2:
+	return HudHoldPanel.window(PANEL_LINES * Letra.list_row_px() + DETAIL_GAP) if Letra.is_large() else RECT
 
 
 ## Follows `player` from now on; an open list closes.
@@ -420,6 +427,10 @@ func _offered_on_raft() -> Array[RecipeData]:
 # lines and holds the highlight.
 func _show() -> void:
 	var locale := _locale()
+	var rect: Rect2 = window()
+	var line_px: float = Letra.list_row_px()
+	panel.position = rect.position
+	panel.size = rect.size
 	var head_lines: int = _show_head(locale)
 	var lines: Array[Array] = []
 	# cabos-sueltos: the room below the rows is the longest recipe's, not the highlighted one's, so
@@ -438,18 +449,20 @@ func _show() -> void:
 		var row := _rows[slot]
 		# el-manual "Te tiro un cabo": a lent recipe shows the makes it has left, "Amarre marinero (2)".
 		row.text = InventoryStrip.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), ROW_MAX_CHARS)
-		row.position = RECT.position + PADDING + Vector2(row_nudge_px(index), (slot + head_lines) * LINE_HEIGHT)
+		_fit(row, rect.size.x - 2.0 * PADDING.x)
+		row.position = rect.position + PADDING + Vector2(row_nudge_px(index), (slot + head_lines) * line_px)
 		row.modulate = DIM if _is_dimmed(recipe) else FULL
 		if index == highlighted:
 			row.add_theme_color_override(&"font_color", HIGHLIGHT)
 		else:
 			row.remove_theme_color_override(&"font_color")
 	_details = _pool(_details, lines.size(), false)
-	var top: float = RECT.position.y + PADDING.y + (shown + head_lines) * LINE_HEIGHT + DETAIL_GAP
+	var top: float = rect.position.y + PADDING.y + (shown + head_lines) * line_px + DETAIL_GAP
 	for i: int in lines.size():
 		var label := _details[i]
 		label.text = InventoryStrip.cut(lines[i][0], ROW_MAX_CHARS - 1)
-		label.position = Vector2(RECT.position.x + PADDING.x + DETAIL_INDENT, top + i * LINE_HEIGHT)
+		_fit(label, rect.size.x - 2.0 * PADDING.x - DETAIL_INDENT)
+		label.position = Vector2(rect.position.x + PADDING.x + DETAIL_INDENT, top + i * line_px)
 		label.modulate = DIM if lines[i][1] else FULL
 
 
@@ -463,7 +476,6 @@ func _show_head(locale: String) -> int:
 		texts.append_array(InteractPrompt.raft_fittings_lines(raft, text, locale, ROW_MAX_CHARS))
 	while _heads.size() < texts.size():
 		var label := Label.new()
-		label.size = Vector2(RECT.size.x - 2.0 * PADDING.x, LINE_HEIGHT)
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.clip_text = true
 		label.focus_mode = Control.FOCUS_NONE
@@ -474,7 +486,8 @@ func _show_head(locale: String) -> int:
 		_heads[i].visible = i < texts.size()
 		if _heads[i].visible:
 			_heads[i].text = InventoryStrip.cut(texts[i], ROW_MAX_CHARS)
-			_heads[i].position = RECT.position + PADDING + Vector2(0.0, i * LINE_HEIGHT)
+			_fit(_heads[i], window().size.x - 2.0 * PADDING.x)
+			_heads[i].position = window().position + PADDING + Vector2(0.0, i * Letra.list_row_px())
 	return texts.size()
 
 
@@ -505,13 +518,16 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	return lines
 
 
-# `labels` with exactly `count` shown, made as needed, each as wide as the panel leaves it (a
-# detail line is indented); rows take clicks and the pointer, never focus.
+# A line as wide as the panel leaves it, at the size the words are read at.
+func _fit(label: Label, width: float) -> void:
+	Letra.dress(label)
+	label.size = Vector2(width, Letra.list_row_px())
+
+
+# `labels` with exactly `count` shown, made as needed; rows take clicks and the pointer, never focus.
 func _pool(labels: Array[Label], count: int, as_rows: bool) -> Array[Label]:
 	while labels.size() < count:
 		var label := Label.new()
-		var width: float = RECT.size.x - 2.0 * PADDING.x - (0.0 if as_rows else DETAIL_INDENT)
-		label.size = Vector2(width, LINE_HEIGHT)
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.clip_text = true
 		label.focus_mode = Control.FOCUS_NONE

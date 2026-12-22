@@ -269,6 +269,8 @@ func apply_comfort() -> void:
 	PlayerInput.one_press = settings.one_press
 	PlayerInput.toggles_pace = settings.toggles_pace
 	PadShake.on = settings.vibration
+	if hud != null and hud.strip != null:
+		hud.strip.refresh()
 
 
 ## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
