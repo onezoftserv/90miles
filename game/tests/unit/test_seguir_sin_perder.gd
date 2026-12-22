@@ -197,6 +197,29 @@ func _sail_with_a_pot_of_fish() -> void:
 	assert_eq(_stove().pot.ids().size(), 2)
 
 
+# 6
+func test_a_stew_eaten_since_landing_does_not_come_back() -> void:
+	await _sail_with_a_pot_of_fish()
+	_stove().pot.restore(true, [] as Array[StringName], false, [] as Array[float])
+	for node: Node in _shell.session.pickups.get_children():
+		if (node as WorldItem).item_id == &"fish_cooked":
+			node.queue_free()
+	await wait_process_frames(2)
+	await _close_and_go_on()
+	assert_true(_stove().pot.mounted, "the pot is still theirs")
+	assert_eq(_stove().pot.ids(), [] as Array[StringName])
+	assert_eq(_lying(&"fish_cooked"), 0)
+
+
+# 6, 1
+func test_a_stew_not_touched_is_still_on_the_stove() -> void:
+	await _sail_with_a_pot_of_fish()
+	for again: int in 2:
+		await _close_and_go_on()
+		assert_eq(_stove().pot.ids().size(), 2, "time %d" % again)
+		assert_eq(_lying(&"fish_cooked"), 2, "the portions, time %d" % again)
+
+
 func _to_the_storm_key() -> void:
 	Journey.use(Ciclon.storm_journey())
 	ChainVariants.pin(Ciclon.CHAIN, &"")

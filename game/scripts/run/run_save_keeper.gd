@@ -216,7 +216,9 @@ func _shared_cost() -> Dictionary:
 	var pressure: SquallPressure = travel.session.sky.weather.pressure
 	return {
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
-		"items": _items(), "raft": raft.integrity if raft != null else 0.0,
+		"items": _items(),
+		# seguir-sin-perder: `items` has the pots and the racks in it (a run kept before does not say).
+		"pots_counted": true, "raft": raft.integrity if raft != null else 0.0,
 		"members": RunSnapshot._members_out(NpcKeeper.of(travel.session).companions), "flags": kept_flags,
 		"sky": travel.session.sky.to_state(), "played_s": played.call(),
 		"stay_s": spawner.world.stay_s if spawner != null else 0.0,

@@ -107,6 +107,10 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 		landing["cargo"] = _still_there(landing["cargo"], left)
 		landing["raft"] = minf(landing["raft"], now["raft"])
 		landing["heavy"] = _heavy_still_there(landing.get("heavy", []), left)
+		# fogon-a-bordo: and of the stew that crossed, what is still about.
+		if now.get("pots_counted", false):
+			for result: Dictionary in landing["results"]:
+				_stove_still_there(result.get(&"stove", {}), left)
 	_companions(run["state"][&"members"], now["members"], run["state"][RunSnapshot.RECORD][&"flags"])
 	for id: StringName in tuning.kept_flags:
 		if now["flags"].has(id):
@@ -146,6 +150,34 @@ static func _heavy_still_there(ids: Array, left: Dictionary) -> Array[StringName
 			rest["count"] -= 1
 			out.append(id)
 	return out
+
+
+# Of a stove's pot and stew as they crossed (RaftStove.to_sea), what `left` still holds, taking it out.
+static func _stove_still_there(stove: Dictionary, left: Dictionary) -> void:
+	if stove.is_empty():
+		return
+	stove["mounted"] = stove.get("mounted", false) and _take(left, CalderoTable.standard().pot_item_id)
+	var ids: Array[StringName] = []
+	var fresh: Array[float] = []
+	var was: Array = stove.get("ids", [])
+	for i: int in was.size():
+		if stove["mounted"] and _take(left, was[i]):
+			ids.append(was[i])
+			fresh.append(stove["fresh"][i] if i < stove.get("fresh", []).size() else -1.0)
+	stove["ids"] = ids
+	stove["fresh"] = fresh
+	var portions: int = 0
+	while portions < stove.get("portions", 0) and _take(left, stove.get("dish", &"")):
+		portions += 1
+	stove["portions"] = portions
+
+
+# One `id` out of `left`; false when there is none.
+static func _take(left: Dictionary, id: StringName) -> bool:
+	if not left.has(id) or left[id]["count"] <= 0:
+		return false
+	left[id]["count"] -= 1
+	return true
 
 
 static func _empty() -> Dictionary:
