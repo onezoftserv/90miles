@@ -150,6 +150,7 @@ class Process:
             elif plain == "= Run Summary":
                 self._close_script()
                 summary = True
+        self.took_s = time.monotonic() - self._began
 
     def _close_script(self) -> None:
         now = time.monotonic()
@@ -167,7 +168,6 @@ class Process:
             os.killpg(self._popen.pid, signal.SIGKILL)
             self._popen.wait()
         self._reader.join(timeout=10.0)
-        self.took_s = time.monotonic() - self._began
 
     def problems(self) -> list[str]:
         """What went wrong, empty when every script dealt to the process ran and passed."""

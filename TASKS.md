@@ -38,7 +38,7 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] Create `game/project.godot` (640×360, integer scale, GDScript, GUT addon)
 - [x] Autoloads: `GameState`, `NetManager`, `WeatherManager`, `DialogueService`, `AudioManager` (stubs)
 - [x] Folder layout from README; `tests/smoke.gd` that boots and quits
-- [x] CI: GitHub Action running the headless smoke test and GUT. GUT runs on three runners side by side (since 2026-12-14), one process a core on each (since 2026-12-22): `tools/ci/gut_run.py` deals the test scripts into groups of about equal length, so a new file moves no other, and `tools/ci/test_gut_run.py` checks every script runs once. "Godot headless checks" is the verdict over them and the import, smoke and tool tests.
+- [x] CI: GitHub Action running the headless smoke test and GUT. GUT runs on several runners side by side (since 2026-12-14), one process a core on each (since 2026-12-22): `tools/ci/gut_run.py` deals the test scripts into groups of about equal length, so a new file moves no other, and `tools/ci/test_gut_run.py` checks every script runs once. "Godot headless checks" is the verdict over them and the import, smoke and tool tests.
 
 ## 3. Milestone A — Two players on a handmade island
 
