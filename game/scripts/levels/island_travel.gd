@@ -1135,11 +1135,13 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 # la-pausa-larga: how the party lands on `layout_id`, as plain values.
 func _landing(layout_id: StringName, arrivals: Dictionary, raft: float, index: int) -> Dictionary:
 	var best := _beached_result()
+	var heavy: Dictionary = session.get_meta(HeavyLoads.CARGO_META, {})
 	return {
 		"to": layout_id, "index": index if index > 0 else _next_index(layout_id), "arrivals": arrivals.duplicate(true),
 		"raft": raft, "salvage": _salvage.duplicate(), "capture": _capture_landing,
 		"results": RunSnapshot.list_out(_results, RunSnapshot.RESULT),
 		"cargo": RunSnapshot.stacks_out(cargo_of(best.route_id)) if best != null else ([] as Array[Dictionary]),
+		"heavy": heavy.get("items", [] as Array[StringName]).duplicate(),
 	}
 
 
@@ -1160,6 +1162,10 @@ func land_again(landing: Dictionary) -> void:
 			arrivals[peer_id]["energy"] = player.meters.energy
 		# el-que-vuelve: they came back the first time the party landed here.
 		arrivals[peer_id].erase("back")
+	# el-rumbo-puesto: the heavy finds beside the raft ride in again (a run kept before has none).
+	var heavy: Array = landing.get("heavy", [])
+	if not heavy.is_empty():
+		session.set_meta(HeavyLoads.CARGO_META, {"items": heavy.duplicate()})
 	var to: StringName = landing["to"]
 	var index: int = landing["index"]
 	# seguir-juntos: only here: whoever else comes in hears of the island as they do.

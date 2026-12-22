@@ -104,6 +104,7 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	if not landing.is_empty():
 		landing["cargo"] = _still_there(landing["cargo"], left)
 		landing["raft"] = minf(landing["raft"], now["raft"])
+		landing["heavy"] = _heavy_still_there(landing.get("heavy", []), left)
 	_companions(run["state"][&"members"], now["members"], run["state"][RunSnapshot.RECORD][&"flags"])
 	for id: StringName in tuning.kept_flags:
 		if now["flags"].has(id):
@@ -130,6 +131,17 @@ static func _still_there(stacks: Array, left: Dictionary) -> Array[Dictionary]:
 		kept[&"spoil_left_s"] = minf(stack[&"spoil_left_s"], rest["spoil"])
 		kept[&"bundle"] = _still_there(stack[&"bundle"], left)
 		out.append(kept)
+	return out
+
+
+# Of the heavy finds `ids` that came beside the raft, those `left` still holds.
+static func _heavy_still_there(ids: Array, left: Dictionary) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in ids:
+		var rest: Dictionary = left.get(id, {"count": 0})
+		if rest["count"] > 0:
+			rest["count"] -= 1
+			out.append(id)
 	return out
 
 
