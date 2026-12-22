@@ -92,6 +92,8 @@ var leccion: LeccionRole
 var sign_talk: SignTalkKeeper
 ## se-corrio-la-bola: what the companions say about what just happened.
 var news: NewsKeeper
+## se-habla-a-bordo: what they say on a crossing.
+var sea_talk: SeaTalkKeeper
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
 # Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
@@ -298,6 +300,9 @@ func _add_roles() -> void:
 	# se-corrio-la-bola: what the companions say about what just happened (it never answers a talk).
 	news = NewsKeeper.new()
 	roles.append(news)
+	# se-habla-a-bordo: and on a crossing (it never answers a talk).
+	sea_talk = SeaTalkKeeper.new()
+	roles.append(sea_talk)
 	# pies-secos: the exchange about a sign that was read (it never answers a talk).
 	sign_talk = SignTalkKeeper.new()
 	roles.append(sign_talk)
