@@ -60,6 +60,8 @@ static func left_to_buy(perfil: Perfil) -> bool:
 
 ## Buys one rank of `boost` and saves. False, changing nothing, when it cannot.
 static func buy(perfil: Perfil, boost: StringName) -> bool:
+	if perfil != null:
+		perfil.refresh()
 	if not can_buy(perfil, boost):
 		return false
 	perfil.puntos -= tuning().cost[boost]
@@ -71,6 +73,8 @@ static func buy(perfil: Perfil, boost: StringName) -> bool:
 ## Gives back one rank of `boost` for its points and saves (the bank may pass its cap this way).
 ## False when none is owned.
 static func refund(perfil: Perfil, boost: StringName) -> bool:
+	if perfil != null:
+		perfil.refresh()
 	if rank(perfil, boost) <= 0 or not tuning().cost.has(boost):
 		return false
 	perfil.puntos += tuning().cost[boost]

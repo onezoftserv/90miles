@@ -160,6 +160,7 @@ func close_run(summary: RunSummary) -> void:
 	if _closed:
 		return
 	_closed = true
+	perfil.run_key = travel.run_seed()
 	if card != null and is_instance_valid(card):
 		card.clear()
 	var locale: String = CoopSession.locale_of(session)
