@@ -18,6 +18,7 @@ Main at 0eb6fa7, Godot 4.7.2 under Xvfb. `tests/manual/capture_islands.tscn` pla
 8. **The crossing**: the waterspout and the sargassum are drawn from rectangles; the sperm whale is plain. *The first two fixed in `la-mar-dibujada`, the whale in `lo-que-quedaba`.*
 9. **Speech bubbles** sometimes open with two or three empty rows on top. *Fixed in `la-mar-dibujada`.*
 10. Minor: rings in the fog's edge, the resort's small shell, the rain pools' small size. *The fog and the pools fixed in `lo-que-quedaba`; the resort's shell left as it is: beside a player it stands as high as the other houses.*
+11. Found on a second look for things still made of rectangles: **the big swell** that throws the party off the raft is a straight dashed line, and **the trail** the machete cuts through the mangrove is a row of faint squares. *Both fixed in `el-golpe-dibujado`.*
 
 Looked good, no action: the item icons, the ending pictures, the new creatures, the companions, Ramón's boat, the go-fast boat, the raft, the cave, the lighthouse itself.
 
@@ -50,3 +51,7 @@ The sounds of the flock, the crab and the Ánimo messages were already being bui
 ## The whale, the fog and the rain pools, before and after
 
 ![the sperm whale breathing and diving, the fog and the rain pools, before and after](sobras_before_after.png)
+
+`el-golpe-dibujado`, before on the left:
+
+![the big swell coming and landing, and a trail cut through the mangrove, before and after](golpe_y_trocha_before_after.png)

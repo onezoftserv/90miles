@@ -110,6 +110,7 @@
     {"from": "penon.png", "to": "terrain/penon.png"},
     {"from": "farallon.png", "to": "terrain/farallon.png"},
     {"from": "chinas.png", "to": "terrain/chinas.png"},
-    {"from": "tide_chamber.png", "to": "terrain/tide_chamber.png"}
+    {"from": "tide_chamber.png", "to": "terrain/tide_chamber.png"},
+    {"from": "trocha.png", "to": "terrain/trocha.png"}
   ]
 }

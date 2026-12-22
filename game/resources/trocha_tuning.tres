@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="TrochaTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/world/trocha_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/trocha.png" id="2_trail"]
 
 [resource]
 script = ExtResource("1_tuning")
@@ -8,5 +9,4 @@ capability = 4
 cut_terrain = 5
 trail_ground_factor = 0.8
 cells_per_use = 10
-mud_color = Color(0.36, 0.29, 0.18, 0.55)
-stump_color = Color(0.55, 0.42, 0.24, 1)
+trail_art = ExtResource("2_trail")

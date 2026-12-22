@@ -46,6 +46,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: tromba.png (6 frames of a 56x88 twisting column with a ring of spray at its foot) and sargazo.png (two 80x24 floating mats, 2 frames each); both drawn in tools/art/fixes/mood/ and copied by tools/art/mood.py (la-mar-dibujada)
 
+Work: 90 Millas big swell
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: golpe_de_mar.png (4 frames of a 48x96 stretch of a breaking wave, seamless down the sea: foam behind, the lip, the dark face); drawn in tools/art/fixes/mood/ and copied by tools/art/mood.py
+
 Work: 90 Millas crossing encounters
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
