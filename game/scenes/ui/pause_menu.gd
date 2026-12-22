@@ -15,7 +15,7 @@ extends CanvasLayer
 signal abandon_confirmed
 ## Ajustes changed the display or "Reducir destellos": the shell applies it, as on the title.
 signal display_changed
-signal flashes_changed
+signal comfort_changed
 signal volume_changed
 ## las-malas-palabras: "Sin malas palabras" changed in the run menu's Ajustes.
 signal speech_changed
@@ -220,7 +220,7 @@ func open_settings() -> void:
 	MenuLook.to_run(screen)
 	screen.back_requested.connect(close_view)
 	screen.display_changed.connect(display_changed.emit)
-	screen.flashes_changed.connect(flashes_changed.emit)
+	screen.comfort_changed.connect(comfort_changed.emit)
 	screen.volume_changed.connect(volume_changed.emit)
 	screen.speech_changed.connect(speech_changed.emit)
 	screen.language_changed.connect(language_changed.emit)

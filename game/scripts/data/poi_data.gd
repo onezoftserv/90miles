@@ -157,6 +157,16 @@ enum Vantage {
 @export var dive_reach_tiles: float = 1.5
 ## el-hoyo-azul: the heavy find (HeavyLoads) the last dive raises onto the rim; never a pick-up.
 @export var dive_prize_id: StringName = &""
+## la-sala-de-maquinas: the spot of the POI's ship the dives are made at (HullPlanData.spots: the engine
+## room); empty, or with no ship, the middle of the water the POI stands by.
+@export var dive_spot: StringName = &""
+## la-sala-de-maquinas: the creature every counted dive calls (the freighter's tiger shark), and how far
+## round the dives' middle, in tiles, it hunts from then on; empty calls nobody.
+@export var dive_calls_id: StringName = &""
+@export var dive_calls_range_tiles: float = 10.0
+## la-sala-de-maquinas: the sound (SoundBank) every peer hears from the dives' middle as one counts; empty
+## is silent.
+@export var dive_sound: StringName = &""
 ## Costs that belong to the place (palm climbing energy); item harm stays on ItemData.
 @export var harvest_effects: Array[EffectData] = []
 
@@ -215,6 +225,8 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"water_item_id": &"items",
 		&"fix_item_id": &"items",
 		&"sign_talk_npcs": &"npcs",
+		&"dive_prize_id": &"items",
+		&"dive_calls_id": &"creatures",
 	}
 
 

@@ -684,7 +684,7 @@ The crossing SHALL draw crests on its sea in the deep water's own colours, never
 - **THEN** both show the same crests and the same wake
 
 ### Requirement: Cover over a crouched body
-A player on a scrub cell SHALL be drawn with that cell's bush in front of their body: the brush layer's exact tile at their cell, variant included, drawn over the body sprite at the cell's place and showing only the bush's front rows. Anything sorted in front of the player still draws over it; off scrub nothing is drawn. Every peer draws it, and the hidden state and its mark are unchanged. A solo player sees it on themself.
+A player on a scrub cell SHALL be drawn with that cell's bush in front of their body: the brush layer's exact tile at their cell, variant included, drawn over the body sprite at the cell's place and showing only the bush's front rows. On a ground whose tile is opaque (the thicket) the cover SHALL come from that ground's front sheet, the same tile with tall grass below and clear above, so the ground is never drawn over a body. Anything sorted in front of the player still draws over it; off scrub nothing is drawn. Every peer draws it, and the hidden state and its mark are unchanged. A solo player sees it on themself.
 
 #### Scenario: A solo player crouches in scrub
 - **GIVEN** a sandbar built for one offline player, the player crouched on a scrub cell
@@ -700,6 +700,11 @@ A player on a scrub cell SHALL be drawn with that cell's bush in front of their 
 - **GIVEN** a host and a client, the client's player standing on a scrub cell
 - **WHEN** both peers draw it
 - **THEN** both show the bush front with the same tile at the same place
+
+#### Scenario: A solo player in the undergrowth
+- **GIVEN** the lighthouse key built for one offline player, the player standing on a thicket cell
+- **WHEN** they are drawn
+- **THEN** the cover is the front sheet's tile for that cell, with grass from side to side at the feet and nothing over the head unless a bush stands on that corner
 
 ### Requirement: The fin stays off the deck
 While a crossing shark is warned beside a vessel, circles it, strikes it or leaves, every drawn pixel of its frames SHALL lie outside each intact deck's and board's rect and inside the crossing's sea. Art never moves the shark: it is drawn at its synced position, bobbing at most 1 px in place, so the shoo point stays on the fin. A solo crossing looks the same.
@@ -807,12 +812,13 @@ The dune layer's corner tiles SHALL be rounded like the beach's. An outer dune c
 - **THEN** it is one of the rounded tiles, and its four corner pixels still say which of its corners are dune
 
 ### Requirement: Scrub varies
-Whole scrub cells SHALL show one of several bush picks chosen by the cell's hash, which share their four corner quarters with the plain full tile so neighbours join and differ only inside, with no sand showing between the lobes; shore scrub cells SHALL show one of two or three whole bushes chosen the same way, each placed on the sand as wave 1's fit places it. Every pick is on the master palette with a 1 px outline. A solo player sees the same picks every build.
+Whole scrub cells whose four corners all carry a bush SHALL show one of several bush picks chosen by the cell's hash, which share their four corner quarters with the plain full tile so neighbours join and differ only inside, with no sand showing between the lobes; the other whole scrub cells SHALL show the thicket's tile for the corners that do ("Ground that does not repeat"), so the ground's outline is bushes and its inside is undergrowth with clumps; shore scrub cells SHALL show one of two or three whole bushes chosen the same way, each placed on the sand as wave 1's fit places it. Every pick is on the master palette with a 1 px outline. A solo player sees the same picks every build.
 
 #### Scenario: A block of scrub is not wallpaper
 - **GIVEN** the secret cay's (`cayo_sin_norte`) scrub block built for one offline player
 - **WHEN** the brush tile of each whole scrub cell is picked
-- **THEN** more than one pick is used, and every pick's four corner quarters are identical to the full tile's
+- **THEN** the cells with a bush on every corner use more than one pick, and every pick's four corner quarters are identical to the full tile's
+- **AND** the inside of the block uses the thicket's sheet
 
 #### Scenario: Shore bushes vary and stay whole
 - **GIVEN** the sandbar's shore scrub cells
@@ -1379,8 +1385,13 @@ The building drawn over an island's roofed shelter cells SHALL be chosen first b
 - **WHEN** each is drawn
 - **THEN** the first draws the hotel's shell over its roofed cells, and the second draws the family's house
 
+#### Scenario: The dark lighthouse draws its house shut
+- **GIVEN** a lighthouse key that drew the dark lighthouse, and one that drew the standard
+- **WHEN** each is drawn
+- **THEN** the first draws the keeper's house shut up over its roofed cells, and the second draws it lived in
+
 #### Scenario: A variant with no building keeps its chain's
-- **GIVEN** a lighthouse key that drew the dark lighthouse
+- **GIVEN** a lighthouse key whose variant names no building
 - **WHEN** it is drawn
 - **THEN** the keeper's house is drawn over its roofed cells, as on the standard lighthouse
 
@@ -1401,7 +1412,7 @@ The feral dog SHALL be drawn from a hand-drawn side-on sheet of 24×16 frames in
 - **THEN** it plays `den`, then `growl` facing the player, then `set` with the creature tell, then `move`, then `den`, each mirrored when the dog faces left
 
 ### Requirement: The village's art
-The fishing village's standing pieces SHALL be drawn by own-work art in the master palette, rimmed by the structure builder like every structure sheet: the fishermen's house (48×48: a plank house with faded sea-green walls, a patched zinc roof, an open dark doorway and a net hung on its side, drawn standing on its roofed 3×3 like the family's house, one over each of the village's three roofs; the island's shelter art for the coast cay's `caserio`, whose roofs take the hut shade) and the rusted well (24×24: the lighthouse well's stone ring with a rust-red frame, a broken crank and murky water, an upright decor). The dock on the bay is drawn with the lighthouse dock's look. The grapefruit, the grapefruit steak and the bicycle tube get their own icons (16×16). Their sources are hand-drawn files in the art fixes folder with licence blocks in both licence files; the art checks and the art unit tests pass. Drawing only: nothing in the simulation reads it. With exactly 1 player nothing differs.
+The fishing village's standing pieces SHALL be drawn by own-work art in the master palette, rimmed by the structure builder like every structure sheet: the fishermen's house (48×48: a plank house with a patched zinc roof, an open dark doorway and a net hung on its side, in three coats by "No two houses alike", the middle one faded sea green, drawn standing on its roofed 3×3 like the family's house, one over each of the village's three roofs; the island's shelter art for the coast cay's `caserio`, whose roofs take the hut shade) and the rusted well (24×24: the lighthouse well's stone ring with a rust-red frame, a broken crank and murky water, an upright decor). The dock on the bay has a picture of its own ("The village's dock"). The grapefruit, the grapefruit steak and the bicycle tube get their own icons (16×16). Their sources are hand-drawn files in the art fixes folder with licence blocks in both licence files; the art checks and the art unit tests pass. Drawing only: nothing in the simulation reads it. With exactly 1 player nothing differs.
 
 #### Scenario: The village stands drawn
 - **GIVEN** island 2 drawing the village, for a 1-player run
@@ -1854,3 +1865,252 @@ The wedding SHALL be drawn as five balsero figures on every peer: the couple fac
 - **GIVEN** one offline player who attended
 - **WHEN** the piece has closed
 - **THEN** the five figures are still on the beach
+
+### Requirement: Ground that does not repeat
+The inside of scrub, mangrove and hammock SHALL be drawn from a sheet of its own (undergrowth with clumps of bushes, mud with black standing water, leaf litter with drifts) whose tile is chosen by the four corners of the cell, each corner carrying the feature or not by a smooth noise over the layout's id. Neighbours share their corners, so a feature runs over many cells with no straight cut. The choice is the same on every peer and every build and never uses the simulation's dice. A ground's outline keeps its own tiles. Solo, offline, the ground is the same as a host's.
+
+#### Scenario: A wide ground is not wallpaper
+- **GIVEN** a 14 by 14 block of each of the three grounds
+- **WHEN** its cells are drawn
+- **THEN** more than five different corner shapes and every variant of the sheet are used, and each cell agrees with its east and south neighbours about the corners they share
+
+#### Scenario: No water ends in a straight cut
+- **GIVEN** two mud tiles that agree about their shared corners
+- **WHEN** they stand side by side
+- **THEN** black water meets black water along the seam but for the bank's pixels
+
+### Requirement: Trees and plants on the ground
+Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangroves on prop roots in the mangrove, almácigo and júcaro in the hammock, sea grape and guano palm in the scrub, boulders and tufts on the rock), placed by the layout's hash on the island as it was built. They are drawing only: they block nothing, hide nobody, give nothing and burn nothing. None SHALL stand on a cell the island was drawn with, and no piece higher than its cell SHALL stand where it would cover one. The tide SHALL not move them; a trail cut through a cell SHALL clear it.
+
+#### Scenario: The mangrove has mangroves
+- **GIVEN** the mangrove, the lighthouse key, the storm key and the reef built for one offline player
+- **WHEN** their ground is worked out twice
+- **THEN** both times give the same pieces, between 2 and 10 tall ones for every hundred green cells, each on its own ground, none on or in front of a structure, a creature's place, a plant or an item of the layout
+
+#### Scenario: The tide comes in
+- **GIVEN** the same mangrove with some of its cells flooded
+- **WHEN** the ground is drawn again, or for a player who joins then
+- **THEN** the trees are the same
+
+#### Scenario: The machete
+- **GIVEN** a solo player who cuts a trail through a cell with a tree
+- **WHEN** the cell is cut
+- **THEN** that tree is gone and no other
+
+### Requirement: Nobody is lost behind a tree
+A piece higher than its cell SHALL be sorted by its foot with the players, and SHALL be drawn nearly clear in a circle around the feet of every player, creature, person, companion, loose item and structure that stands behind it, on this peer's own screen. A creature this peer is not shown SHALL open no circle. A solo player always sees their own body.
+
+#### Scenario: A solo player behind a tree
+- **GIVEN** one offline player one cell north of a mangrove
+- **WHEN** the island is drawn
+- **THEN** the player's feet are among the points the wood is opened for
+
+#### Scenario: A hidden thing stays hidden
+- **GIVEN** a creature whose look is not shown to this peer, behind a tree
+- **WHEN** the island is drawn
+- **THEN** no circle opens there
+
+### Requirement: Stone that is not laid in squares
+The inside of rock, cliff and shingle SHALL be drawn from sheets of their own by the four corners of the cell, several variants each: bare limestone with patches of soil and grass, broken teeth with their shade, round pebbles. A cliff or shingle corner SHALL hold its ground's look only when no land of another kind touches it, water not counting, so the ground ends over the bare rock halfway across the cells that border another and runs whole to the sea. With none of its corners held a tile of any of the three is the same bare rock. The cliff SHALL be darker than the rock behind it. Drawing only: the terrain, the fall and every path stay as they are. Solo, offline, the ground is the same as a host's.
+
+#### Scenario: The brink
+- **GIVEN** rock, three cells of cliff and the sea, side by side
+- **WHEN** they are drawn
+- **THEN** the cliff cell beside the rock has teeth on the sea's side only, the other two are all teeth, and the same cell has the same tile on every build
+
+#### Scenario: One player on the rocky key
+- **GIVEN** one offline player who lands on the rocky key
+- **WHEN** the island is drawn
+- **THEN** rock, cliff and pebbles each show from their own sheet, teeth stand on cliff cells alone, and the island's terrain is what the generator made
+
+### Requirement: The cave's chamber is one hollow
+At low tide the cave's chamber SHALL be drawn as one hollow with one rim round all its cells, whatever their shape, its floor wet. As the turn is warned the water SHALL show in the hollow, more with each step. At high tide only the island's own sea is drawn there. Drawing only; solo, offline, it is the same.
+
+#### Scenario: A hollow of several cells
+- **GIVEN** a chamber of three cells in a row and one below the last
+- **WHEN** it is drawn
+- **THEN** each cell is open on the sides where the chamber goes on and has the rock's rim on the others
+
+#### Scenario: The water comes
+- **GIVEN** the same chamber dry, one offline player beside it
+- **WHEN** the tide's warning steps pass
+- **THEN** the water in the hollow shows more at each, inside the rim, and after the turn the cells are sea
+
+### Requirement: Somebody's home
+A house where people live SHALL show lit windows while the sky is dark: the lighthouse keeper's, the storm key's family's and the fishing village's. Only the glass of the windows is lit, as the house's picture shows it at that moment, with a small warm pool on the wall and the ground before it, as strong as the sky is dark, and the night this peer sees opens round it. A building nobody lives in (the dark lighthouse's house, the resort's shell) SHALL show none. It is drawing only: a lit window is no light for any rule, so it neither shows a player to a patrol, nor holds a creature back, nor counts as company. Solo, offline, it is the same.
+
+#### Scenario: Night at Caridad's
+- **GIVEN** one offline player on the lighthouse key
+- **WHEN** night falls, and then day comes
+- **THEN** the windows of her house are lit, then dark, and the number of lights the rules know is the same throughout
+
+#### Scenario: The raft in the living room
+- **GIVEN** the village house whose picture has a raft before one of its windows
+- **WHEN** it is night
+- **THEN** the glass that shows is lit and the raft before it is not
+
+### Requirement: The lighthouse's lamp
+The lighthouse's tower SHALL be drawn tended on the standard lighthouse and abandoned on the dark one: panes out, paint gone, creeper up its side, its door ajar, on the same foot. While the run's flags light the last crossing's beam, by Caridad's hand or by a player's fuel, the tower's glass SHALL burn by day and night, and at night two beams back to back SHALL turn over the island, drawn over the night's dark and under the HUD, with the night opened round the lantern. Every peer reads the flags and turns the beams by its own clock; nothing is sent. Drawing only: no rule sees the beams. Solo, offline, it is the same.
+
+#### Scenario: Caridad lights it
+- **GIVEN** one offline player on the standard lighthouse at night, the tower dark
+- **WHEN** Caridad lights the lamp
+- **THEN** the glass burns and the two beams turn, and at noon the glass still burns with no beam
+
+#### Scenario: The lamp nobody keeps
+- **GIVEN** one offline player on the dark lighthouse at night, the tower abandoned, the house shut and no window lit
+- **WHEN** the player pours in the fuel
+- **THEN** the same tower's glass burns and its beams turn, and the house stays dark
+
+### Requirement: No two houses alike
+Where an island stands several houses from one scene, each SHALL wear the picture of its place among them, counted from the north, so every peer sees the same street with nothing sent. In the fishing village the north house is blue, the middle one green and the south one salmon under palm thatch, all on the same foot with the same door and windows. The middle one keeps the pictures the raft in its living room gives it. Drawing only; solo, offline, it is the same.
+
+#### Scenario: The street
+- **GIVEN** one offline player in the fishing village
+- **WHEN** the three houses are drawn
+- **THEN** from north to south they are blue, green and thatched, and at night the same windows light in each
+
+### Requirement: The village's dock
+The fishing village's dock SHALL be drawn as a wreck that runs from the sand out over the bay, more posts than planks, lying flat under whoever swims past it. No cell under it changes: the water stays water. Solo, offline, it is the same.
+
+#### Scenario: It reaches the sea
+- **GIVEN** one offline player in the fishing village at any tide
+- **WHEN** the dock is drawn
+- **THEN** its near end lies on the sand by the fuel jug and its far end stands in the water
+
+### Requirement: What people brought
+A set piece's look made of people SHALL be able to hold the things they brought, each at its own place, sorted by its foot with the people and the players, and gone when they go. The wedding has an arch of palm leaves behind the couple, a table with the cake and the rum and a radio on a crate; they stay, as the party does. The queue at the well has a vessel for each one in it, a stone with a hat that keeps a turn at its end, and the list beside the well. Drawing only: nothing of it can be used, taken or bumped into. Solo, offline, it is the same.
+
+#### Scenario: The queue breaks up
+- **GIVEN** one offline player at the queue, its jugs beside its people
+- **WHEN** the player's choice ends the queue
+- **THEN** the people, their jugs, the stone and the list are all gone
+
+#### Scenario: The wedding goes on
+- **GIVEN** the wedding with its arch, table and radio
+- **WHEN** the couple has married
+- **THEN** all of it still stands
+
+### Requirement: The waterspout and the sargassum
+A crossing's waterspout and its sargassum mats SHALL be drawn from pictures of their own, hand-made in the master palette with no pure white, which is the shark fin's. The waterspout is a twisting column that turns as it comes, its foot on the beat's point and the ring of spray round it as wide as the lane it hits; north of the deck's middle it is drawn behind the vessel, south of it before the vessel and its riders. A mat is as wide as its lane, lies on the sea under the vessel and rocks; two in a row in the plan have different shapes. Every peer draws the same from the plan, with nothing rolled or sent. Drawing only; with exactly 1 player, offline, it is the same.
+
+#### Scenario: A spout goes by
+- **GIVEN** one offline player on a raft and a waterspout in the next lane
+- **WHEN** it comes from the north and passes
+- **THEN** its foot is on its beat all the way, it stands behind the raft while it is ahead and before it once it is past
+
+#### Scenario: Two mats
+- **GIVEN** one offline player on a raft with two mats of sargassum coming, one after the other
+- **WHEN** both are on the sea
+- **THEN** each covers its five tiles and they do not have the same shape
+
+### Requirement: A speech bubble as tall as its words
+A speech bubble SHALL be as tall as the rows its words take at its width, plus the room over the first for the accent on a capital, from the first frame it shows; it SHALL have no empty rows. Its last row stays where a one-row line's is, and a longer line grows upwards. With exactly 1 player, offline, it is the same.
+
+#### Scenario: A long line
+- **GIVEN** one offline player whose line takes five rows
+- **WHEN** the bubble opens
+- **THEN** its plate holds five rows and no more, and its foot is over the speaker's head
+
+### Requirement: The sperm whale
+The sperm whale SHALL be drawn longer than the raft is wide, with a square head higher than its tail. While it breathes, its blow leaves the front of its head and drifts off, with quiet between two breaths; when it dives, its head goes under first and its flukes last, once. It SHALL keep far enough from the vessel's side that no part of it lies over the deck. With exactly 1 player, offline, it is the same.
+
+#### Scenario: It comes up beside a lone raft
+- **GIVEN** one offline player on a raft and the whale at its station on either side
+- **WHEN** it breathes and dives
+- **THEN** no part of it covers the deck, it blows ahead of its head, and its flukes are the last thing seen
+
+### Requirement: The rain pools
+The rocky key's rain pools SHALL be drawn as several hollows holding water across at least three tiles, flat under whoever walks there. Drawing only: the water to drink is still the island's finds round them. With exactly 1 player, offline, it is the same.
+
+#### Scenario: Seen from a distance
+- **GIVEN** one offline player crossing the rocky key
+- **WHEN** the pools come onto the screen
+- **THEN** they are three tiles wide and the player can walk over them
+
+### Requirement: The big swell's crest
+The big swell SHALL be drawn as a breaking wave the whole height of the sea in view, foam behind it and its dark face the way it goes, with no gap along its lip. Its lip SHALL be at the deck's near side as the swell lands. After that it rolls on the same way under the vessel and dies away within two seconds. Drawing only: when it lands and whom it throws are the crossing's. With exactly 1 player, offline, it is the same.
+
+#### Scenario: One comes from the west at a lone rider
+- **GIVEN** one offline player on a raft and a swell called from the west
+- **WHEN** it comes, lands and passes
+- **THEN** a wave facing east reaches the deck's west side as the raft is shoved, goes on under the deck thinner and thinner, and is gone
+
+### Requirement: The cut trail
+The trail cut through the mangrove SHALL be drawn as one path of trodden mud with cut stems along it: a cut cell's mud reaches a side only where the next cell on that side is cut too. Every peer draws the same path. Drawing only. With exactly 1 player, offline, it is the same.
+
+#### Scenario: A lone player finds the way back
+- **GIVEN** one offline player who cut a trail with a corner in it through the mangrove
+- **WHEN** they look at it
+- **THEN** it is one path that turns the corner and stops at its two ends
+
+### Requirement: Changing ground drawn without a freeze
+When the ground of an island changes under the party (the day's tide, the king tide, the hurricane's surge, the final bar's flood), what is drawn SHALL be worked out off the main thread, SHALL differ in no tile or mask from drawing the whole ground again, and SHALL replace the old picture in one step when it is ready. The ground that rules read changes at once, whatever is drawn. The next island's drawing SHALL be worked out with the island, before the party lands on it.
+
+#### Scenario: The tide goes out for one offline player
+- **GIVEN** one offline player on the coast cay at high tide
+- **WHEN** the tide turns
+- **THEN** the band is land to their feet at once, no frame waits for the drawing, and within a moment the band is drawn as beach with its foam, the same as if the whole island had been drawn again
+
+#### Scenario: Landing on a prepared island
+- **GIVEN** the next island generated while the party was on this one
+- **WHEN** the party lands
+- **THEN** its ground is drawn from what was worked out then
+
+### Requirement: Creatures out of the picture are drawn less often
+On each peer, a creature on the screen or within 96 px of it SHALL have its look worked out every frame. One farther away SHALL have it worked out at least every 0.15 s. Its first frame SHALL be drawn wherever it is.
+
+#### Scenario: One offline player walks toward a far crab
+- **GIVEN** one offline player and a crab well outside the screen
+- **WHEN** the player walks until the crab comes onto the screen
+- **THEN** the crab is drawn every frame from before it is seen, in the pose and place it has then
+
+### Requirement: Reduced flashes cover every blink
+With "Reducir destellos" on, no light, mark or creature SHALL flash or blink: a struck creature shows its spark without turning white, a bolt and its crackle keep one pale colour, and the marks that blink to warn (a creature's windup, a swarm, the cutter's lamp and siren, the drone's light, a patrol chip, the arrow of a talk card) stay lit instead. Every warning still shows, for 1 player as for four.
+
+#### Scenario: The cutter gives chase
+- **GIVEN** "Reducir destellos" on
+- **WHEN** the coast guard cutter chases the raft
+- **THEN** its siren is drawn lit without blinking
+
+#### Scenario: A blow
+- **GIVEN** "Reducir destellos" on and 1 player
+- **WHEN** they hit a crab
+- **THEN** the spark shows and the crab does not turn white
+
+### Requirement: The ship drawn
+The freighter SHALL be drawn as one ship over the cells she takes: rusted decks under the players, and her sides and bulkheads standing in rows that players pass behind and before by where their feet are. Her upper decks are gone, so every room is seen from above. Her south side carries the painted-over slogan, and a blue tarp hangs over the camp. A rotten plate SHALL look rusted through before anyone steps on it, and a broken one SHALL show the water under it. Her drawing never changes the simulation and comes from the same plan as her ground, so what looks like a wall is one.
+
+#### Scenario: The drawing follows the ground
+- **GIVEN** the shipwreck reef built for a 1-player run
+- **WHEN** the ship's look is made
+- **THEN** it lies on the plan's first cell, has one wall piece for each row of the plan with a bulkhead, and one rotten plate for each rotten cell
+
+#### Scenario: A plate gives
+- **GIVEN** the same ship
+- **WHEN** a plate breaks
+- **THEN** that plate's piece shows a hole and the others do not change
+
+### Requirement: The captain's chest drawn
+The captain's chest SHALL be drawn in the cabin as a sailor's chest, painted blue so it stands out from the planks, with three drawers, brass corners and a lock on each, shut while nobody has chosen; once a drawer is taken it SHALL stand open and empty, top for the binoculars, middle for the net, bottom for the charger, on every peer. The drawing never changes the simulation.
+
+#### Scenario: A drawer for each choice
+- **GIVEN** the chest's look
+- **WHEN** it shows the shut state and then each choice
+- **THEN** it draws four different frames
+
+### Requirement: The drowned engine
+The freighter's engine SHALL be seen through the water of the engine room, in the water's own colour, with the outboard chained across it until the party has raised it and without it afterwards, on every peer and for a joiner. The drawing reads the dives' keeper and never changes the simulation.
+
+#### Scenario: Before and after
+- **GIVEN** one offline player at the engine room
+- **WHEN** they raise the outboard
+- **THEN** the engine was drawn with it before and is drawn without it after
+
+### Requirement: The drowned man drawn
+The drowned man SHALL be drawn lashed across the frame of his raft with his cap over his face, so no face is ever shown, and the packet showing in his pocket; covered, as a heap of stones with a cross of two planks and the cap on it; robbed, as he was with the pocket empty. No blood and no wound SHALL be drawn. Every peer sees the same, and the drawing never changes the simulation.
+
+#### Scenario: One picture for each choice
+- **GIVEN** the drowned man's look
+- **WHEN** it shows him as found and then each choice
+- **THEN** it draws three different frames

@@ -151,9 +151,13 @@ func test_a_row_for_a_room_the_island_lacks_fits_nowhere() -> void:
 func test_the_warning_is_written_by_the_passage_and_the_text_keeps_it() -> void:
 	var island := _island(3)
 	var origin: Vector2i = _origin(island)
-	assert_eq(island.built.signs.size(), 1, "one sign aboard")
-	var written: Dictionary = island.built.signs[0]
-	assert_eq(written["cell"], origin + plan.spot(&"aviso"))
+	var written: Dictionary = {}
+	for sign: Dictionary in island.built.signs:
+		if sign["cell"] == origin + plan.spot(&"aviso"):
+			written = sign
+	assert_false(written.is_empty(), "the warning is aboard")
+	if written.is_empty():
+		return
 	assert_string_contains((written["sign"] as IslandSignData).text_es, "EN CUATRO PATAS")
 	var back: IslandLayoutData = IslandLayoutWriter.parse(IslandLayoutWriter.write(island.layout), GameState.content)
 	assert_not_null(back, "the text parses")

@@ -9,6 +9,12 @@ text_es = "EL PISO 'TÁ PODRÍO. EN CUATRO PATAS O TE TRAGA LA BODEGA. — Los d
 text_en = "THE FLOOR'S ROTTEN. ON ALL FOURS OR THE HOLD SWALLOWS YOU. — The crew of the 'Yolanda', 1994"
 look = &"pintada"
 
+[sub_resource type="Resource" id="Resource_scrawl_motor"]
+script = ExtResource("2_sign")
+text_es = "ABAJO HAY UN MOTOR ENTERO: A TRES ZAMBULLÍAS SALE. PERO EL HIERRO SUENA Y ELLA VIENE. PÉGATE A LA PARED, QUE AHÍ NO CABE. — Papito, sin el dedo gordo"
+text_en = "THERE'S A WHOLE MOTOR DOWN THERE: THREE DIVES AND IT'S UP. BUT THE IRON RINGS AND SHE COMES. HUG THE WALL, SHE DOESN'T FIT THERE. — Papito, minus a big toe"
+look = &"pintada"
+
 [resource]
 script = ExtResource("1_plan")
 rows = PackedStringArray(".######################.", "#######cccc#kkkkk#######", "#ppppp#cccc#kkkkk#~~~~##", "#ppppp##cc###kk###~~~~~#", "pppppppuuuu===uuuum~~~~~", "pppppppuuuu===uuuum~~~~~", "#ppppp##bb#####bb##~~~~~", "#ppppp#bb?bb=bb?bb#~~~~#", "##pppp#b?bb==bb?bb#~~~##", ".######################.", ".######################.")
@@ -27,11 +33,15 @@ spots = Dictionary[StringName, Vector2i]({
 &"anchor": Vector2i(3, 3),
 &"aviso": Vector2i(10, 3),
 &"cofre": Vector2i(12, 1),
+&"maquinas": Vector2i(17, 3),
+&"motor": Vector2i(21, 5),
 &"planchas": Vector2i(7, 8)
 })
 signs = Dictionary[StringName, ExtResource("2_sign")]({
-&"aviso": SubResource("Resource_scrawl")
+&"aviso": SubResource("Resource_scrawl"),
+&"maquinas": SubResource("Resource_scrawl_motor")
 })
 set_pieces = Dictionary[StringName, StringName]({
 &"cofre_del_capitan": &"cofre"
 })
+shore_pieces = Array[StringName]([&"el_ahogado"])

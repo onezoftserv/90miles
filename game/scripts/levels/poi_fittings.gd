@@ -57,7 +57,9 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			dive.name = HoleDive.NAME_PREFIX + id
 			dive.position = at
 			session.add_child(dive)
-			dive.setup(session, poi, built, built.poi_cells[StringName(id)])
+			# la-sala-de-maquinas: aboard a ship, at the spot the POI names (her engine room).
+			var under: Vector2i = _spot_cell(content, built, StringName(id), poi.dive_spot) if not poi.dive_spot.is_empty() else HoleDive.NO_CELL
+			dive.setup(session, poi, built, built.poi_cells[StringName(id)], under)
 			placed.append(dive)
 		if poi.generator != null and (poi.generator.variant_id.is_empty() or poi.generator.variant_id == variant_id):
 			var generator := Generator.new()

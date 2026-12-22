@@ -223,11 +223,15 @@ func _nearest_feature(cell: Vector2i, features: Array[Dictionary]) -> Dictionary
 	return best
 
 
-## los-que-se-quedan: whether `cell` is dry open ground with nothing standing or lying on it.
-func is_open_ground(cell: Vector2i) -> bool:
-	if not OPEN_GROUND.has(terrain.terrain_at(cell)) or hut_cells.has(cell):
-		return false
-	return not taken_cells().has(cell) and not poi_cells.values().has(cell) and not route_starts.values().has(cell)
+## los-que-se-quedan: whether `cell` is dry open ground (of the `kinds` asked for) with nothing standing
+## or lying on it.
+func is_open_ground(cell: Vector2i, kinds: Array[int] = OPEN_GROUND) -> bool:
+	return kinds.has(terrain.terrain_at(cell)) and is_free(cell)
+
+
+## el-ahogado: whether nothing stands or lies on `cell`, whatever its ground.
+func is_free(cell: Vector2i) -> bool:
+	return not hut_cells.has(cell) and not taken_cells().has(cell) and not poi_cells.values().has(cell) and not route_starts.values().has(cell)
 
 
 ## Every cell something already stands on: spawns, palms, pick-ups, tide pools, the workbench, the

@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/casco_planchas.png" id="5_planchas"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/casco_lona.png" id="6_lona"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/casco_caseta.png" id="7_caseta"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/casco_motor.png" id="8_motor"]
 
 [node name="CascoCarguero" type="Node2D" groups=["art_view"]]
 script = ExtResource("1_look")
@@ -15,6 +16,7 @@ hull_offset = Vector2(-56, -32)
 floor_sheet = ExtResource("3_piso")
 wall_sheet = ExtResource("4_muros")
 plate_sheet = ExtResource("5_planchas")
+sunk_sheet = ExtResource("8_motor")
 
 [node name="Tarp" type="Sprite2D" parent="."]
 texture = ExtResource("6_lona")

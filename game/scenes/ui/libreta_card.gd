@@ -164,27 +164,32 @@ func _is_held() -> bool:
 func origin() -> Vector2:
 	var hud: Node = get_parent()
 	if hud == null:
-		return UNDER_ROWS
+		return Vector2(SignNote.left(), UNDER_ROWS.y)
 	if _low or hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
 		# letra-clara: at sea what matters comes down from ahead, so the card sits low, its bottom
 		# at SEA_BOTTOM_Y over the strip's lines, never over the water the rocks come through.
-		return Vector2(POSITION.x, SEA_BOTTOM_Y - card.size.y)
+		return Vector2(SignNote.left(), SEA_BOTTOM_Y - card.size.y)
 	var label := hud.get(&"note_label") as Control
 	if label != null and label.visible:
-		return Vector2(UNDER_ROWS.x, maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
-	return UNDER_ROWS
+		return Vector2(SignNote.left(), maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
+	return Vector2(SignNote.left(), UNDER_ROWS.y)
 
 
 # The header on one line, the text wrapped under it, the card as tall as both.
 func _lay_out(header: String, body: String) -> void:
-	_origin = origin()
+	var row: float = Letra.row_px()
+	var wide: float = SignNote.text_width()
+	Letra.dress(header_label)
+	Letra.dress(text_label)
 	header_label.text = header
-	header_label.position = _origin + PADDING
-	header_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
-	text_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
+	header_label.size = Vector2(wide, row)
+	text_label.size = Vector2(wide, row)
 	text_label.text = body
-	var text_height: float = maxi(text_label.get_line_count(), 1) * LINE_HEIGHT
-	text_label.size = Vector2(TEXT_WIDTH, text_height)
-	text_label.position = _origin + PADDING + Vector2(0.0, LINE_HEIGHT + GAP)
+	var text_height: float = Letra.text_px(maxi(text_label.get_line_count(), 1))
+	card.size = Vector2(SignNote.width(), 2.0 * PADDING.y + row + GAP + text_height)
+	# At sea the card stands on its bottom edge, so its place follows its height.
+	_origin = origin()
 	card.position = _origin
-	card.size = Vector2(WIDTH, 2.0 * PADDING.y + LINE_HEIGHT + GAP + text_height)
+	header_label.position = _origin + PADDING
+	text_label.size = Vector2(wide, text_height)
+	text_label.position = _origin + PADDING + Vector2(0.0, row + GAP)

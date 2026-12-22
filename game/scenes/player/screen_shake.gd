@@ -3,8 +3,8 @@ extends Node
 ## el-temblor (Don't Starve Together's camera shake on a big hit): the local player's camera
 ## shakes when their health drops by a big hit at once (a shark's strike, the tiger), harder the
 ## bigger the hit, and settles in a moment. Drawing only, on this peer: it moves the camera's
-## offset, never the body, and does nothing while the camera is not this peer's. "Reducir
-## destellos" (HurtCues.reduce_flashes) turns it off.
+## offset, never the body, and does nothing while the camera is not this peer's. "Temblor
+## de pantalla" (HurtCues.shake_share) softens it or turns it off.
 
 const NODE_NAME: StringName = &"ScreenShake"
 ## A drop smaller than this in one frame is not a big hit (drains, bleeding, a crab's pinch).
@@ -63,8 +63,8 @@ func step(delta: float) -> void:
 	var camera: Camera2D = _body.camera
 	if camera == null:
 		return
-	if trauma <= 0.0 or HurtCues.reduce_flashes or not camera.enabled:
+	if trauma <= 0.0 or HurtCues.shake_share <= 0.0 or not camera.enabled:
 		camera.offset = Vector2.ZERO
 		return
-	var push: float = MAX_PX * trauma * trauma
+	var push: float = MAX_PX * trauma * trauma * HurtCues.shake_share
 	camera.offset = Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * push

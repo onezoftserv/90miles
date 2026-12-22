@@ -73,7 +73,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Built (`el-tigre`, 2026-12-11).** On the run's island 5 only. 300 health; any swimmer in deep water is circled and struck (60 + bleeding, 1.6 s tell). A hit landed during the tell drives it out to sea for 120 s; under half its health its circles are half as long. While it hunts, a raft launching from its island is rammed once for 25 integrity. A boss bar names it near it. It can be killed, slowly (6 raw fish).
 
-**Win condition (first draft, not built).** You do not kill it. You get the boat's engine or oars out of the wreck in three dives while it circles, and leave.
+**How you beat it.** You do not have to kill it. You get the outboard out of the wreck in three dives while it circles, and leave. **Built (`la-sala-de-maquinas`, 2026-12-22):** each dive that counts in the freighter's engine room calls it there for the rest of the stay; it does not fit within two tiles of a bulkhead, so the diver waits against the wall.
 
 **Reference.** SPD's boss floors are set pieces with a trick; Brogue's "machines".
 

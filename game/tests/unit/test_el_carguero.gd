@@ -172,7 +172,7 @@ func test_the_sea_creatures_come_and_the_patrol_never_lands() -> void:
 
 
 # los-encargos: Yunior's charger lies beside a flotsam line and his uncle's watch beside an empty raft
-# or, here, the freighter's camp (the drowned man below it); every path through island 5 keeps both.
+# or, here, on the drowned man at the freighter's shore (el-ahogado); every path through island 5 keeps both.
 func test_yuniors_errands_have_a_home_on_it() -> void:
 	var table := FoundPageTable.standard()
 	var homes: Dictionary[StringName, Array] = {}
@@ -182,7 +182,12 @@ func test_yuniors_errands_have_a_home_on_it() -> void:
 			list.append(page.poi_id)
 			homes[page.item_id] = list
 	assert_true(homes.get(&"cargador_solar", []).has(&"flotsam_line"), "the charger beside the flotsam")
-	assert_true(homes.get(&"reloj_del_tio", []).has(HULL), "the watch beside the hull's camp")
+	var on_him: bool = false
+	for piece_id: StringName in chain.hull.shore_pieces:
+		for choice: ChoiceData in (GameState.content.get_entry(SetPieceSites.SET_PIECES, piece_id) as SetPieceData).choices:
+			for effect: EffectData in choice.effects:
+				on_him = on_him or effect.kind == EffectData.Kind.GIVE_ITEM and effect.ref_id == &"reloj_del_tio"
+	assert_true(on_him, "the watch is on the drowned man")
 	assert_true(homes.get(&"reloj_del_tio", []).has(&"balsa_vacia"), "and still beside an empty raft")
 	var island := _island(1)
 	assert_true(_ids(island).has(&"flotsam_line"))

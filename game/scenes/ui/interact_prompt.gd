@@ -50,6 +50,8 @@ const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
 const GRIP_VERB: StringName = &"break_free"
+## comodidad: the same, for a player who holds the key instead.
+const HOLD_FREE_VERB: StringName = &"break_free_held"
 const LINE_HEIGHT: float = 10.0
 ## Each line's text starts 1 px down its 10 px row, inside the thin window's 1 px frame (hud-window-kit
 ## design D8).
@@ -669,8 +671,8 @@ func _show(said: PackedStringArray) -> void:
 			indent = BAR_SPACE
 		indents.append(indent)
 		shown[i] = InventoryStrip.cut(shown[i], floori((MAX_WIDTH - indent) / GLYPH_PX))
-		width = maxf(width, shown[i].length() * GLYPH_PX + indent)
-	var box := Vector2(width, shown.size() * LINE_HEIGHT)
+		width = maxf(width, Letra.width_px(shown[i]) + indent)
+	var box := Vector2(width, shown.size() * Letra.row_px())
 	var player: PlayerBody = target.prompt_player()
 	var rect: Rect2
 	_mark_at = NO_MARK
@@ -713,8 +715,8 @@ func _show(said: PackedStringArray) -> void:
 func _show_grip() -> void:
 	_hide()
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
-	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(GRIP_VERB, _locale())]])
-	var rect: Rect2 = place(_over_player(body), Vector2(shown[0].length() * GLYPH_PX, LINE_HEIGHT), 0.0, avoid.call())
+	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(HOLD_FREE_VERB if PlayerInput.hold_to_break_free else GRIP_VERB, _locale())]])
+	var rect: Rect2 = place(_over_player(body), Vector2(Letra.width_px(shown[0]), Letra.row_px()), 0.0, avoid.call())
 	position = rect.position
 	size = rect.size
 	panel.position = Vector2.ZERO
@@ -806,7 +808,7 @@ func _show_bar(line: int) -> void:
 	if not bar.visible:
 		return
 	var width: float = BAR_SPACE - BAR_GAP
-	bar.position = Vector2(0.0, line * LINE_HEIGHT + floorf((LINE_HEIGHT - bar.size.y) / 2.0))
+	bar.position = Vector2(0.0, line * Letra.row_px() + floorf((Letra.row_px() - bar.size.y) / 2.0))
 	bar.size = Vector2(width, bar.size.y)
 	_bar_fill.size = Vector2(roundf(width * clampf(_bar_value, 0.0, 1.0)), bar.size.y)
 
@@ -825,9 +827,10 @@ func _set_lines(shown: PackedStringArray, indents: Array[float]) -> void:
 		if not label.visible:
 			continue
 		var left: float = indents[i]
+		Letra.dress(label)
 		label.text = shown[i]
-		label.position = Vector2(left, i * LINE_HEIGHT + TEXT_TOP)
-		label.size = Vector2(size.x - left, LINE_HEIGHT - TEXT_TOP)
+		label.position = Vector2(left, i * Letra.row_px() + TEXT_TOP)
+		label.size = Vector2(size.x - left, Letra.row_px() - TEXT_TOP)
 
 
 func _hide() -> void:

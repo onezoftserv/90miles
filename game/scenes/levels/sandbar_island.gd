@@ -290,6 +290,8 @@ func furnish(session: CoopSession) -> void:
 	var ship := get_node_or_null(NodePath(SHELTER_NAME)) as HullLook
 	if ship != null:
 		ship.deck = deck
+		# la-sala-de-maquinas: what lies in her engine room is gone once her dives raise it.
+		ship.dive = HoleDive.of(session)
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()

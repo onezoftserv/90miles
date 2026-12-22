@@ -213,6 +213,8 @@ func chip_texture(index: int) -> Texture2D:
 ## Whether a chip shows its colours for a boat `route_t` seconds into its `warning_s` warning: 0.3 s on
 ## and 0.2 s off, then 0.15 s on and 0.1 s off in the last FAST_S seconds.
 static func chip_lit(route_t: float, warning_s: float) -> bool:
+	if HurtCues.reduce_flashes:
+		return true
 	# A clock summed from 0.1 s ticks drifts below a beat's edge: a tenth of a millisecond keeps it on time.
 	var t: float = route_t + BEAT_EPSILON_S
 	var fast_from: float = warning_s - FAST_S

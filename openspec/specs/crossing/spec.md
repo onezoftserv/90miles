@@ -754,7 +754,7 @@ Each peer in a crossing SHALL draw, top-centre below the day phase and clear of 
 - **THEN** "¡Aleta! Por la izquierda." shows at 25 s and "¡Un hueco! Tápalo." at 40 s
 
 ### Requirement: Crossing play state on every peer
-The host SHALL send each peer that has the crossing the vessel's lateral position and paddling, its open leaks, the flotsam taken and by whom, and the shark passes shooed, on change and with each resync; a joiner gets them in the snapshot. Clients show what they receive and decide none of it; hazards and flotsam move by the plan and the received position. With exactly 1 player, offline, nothing is sent.
+The host SHALL send each peer that has the crossing the vessel's lateral position and paddling, its open leaks, the flotsam taken and by whom, and the shark passes shooed, on change and with each resync; a joiner gets them in the snapshot. What was already settled (the bottle fished out, an encounter taken or lost) SHALL travel with the crossing time it happened at, so a joiner or a rider who comes back knows it and is told none of it as new: no line shows again after its time, and the bottle's note does not open again. Clients show what they receive and decide none of it; hazards and flotsam move by the plan and the received position. With exactly 1 player, offline, nothing is sent.
 
 #### Scenario: A client sees the host paddle
 - **GIVEN** a host and a client riding a raft on the line
@@ -770,6 +770,16 @@ The host SHALL send each peer that has the crossing the vessel's lateral positio
 - **GIVEN** a 1-player run, offline, whose player paddles, plugs a leak, takes a coconut and shoos the shark
 - **WHEN** the crossing runs to its end
 - **THEN** every change applied and nothing was sent to anyone
+
+#### Scenario: A rider comes back to old news
+- **GIVEN** a client who fished the bottle out and pulled the castaway aboard, read the note and both lines, and dropped
+- **WHEN** they come back to the same crossing after the lines' time
+- **THEN** their crossing knows both were taken, the note stays shut and neither line shows
+
+#### Scenario: Solo reads each line once
+- **GIVEN** a 1-player crossing, offline, whose player pulls the castaway aboard
+- **WHEN** the line's time is over
+- **THEN** it never shows again
 
 ### Requirement: Raft maximum and fittings at sea
 A raft SHALL enter the crossing with the integrity, maximum and fittings it had on the beach. Its maximum is its recipe's integrity (raft 100) plus its fittings' bonuses, and nothing on the crossing raises integrity above it. Only a raft takes fittings: boards, the car and swimmers never do. With exactly 1 player the same holds.
@@ -1918,3 +1928,24 @@ A crossing that is not the final one, launched while a run flag the American cut
 #### Scenario: A malformed beat
 - **WHEN** a client reads a cutter beat whose side is none of the three of either cutter
 - **THEN** the beat is refused
+
+### Requirement: The cutter in the fog
+While the weather takes the creatures' sight (fog), the cutter's beam SHALL NOT shine and a vessel it is chasing SHALL be lost at the chase's end. The same holds with exactly 1 player.
+
+#### Scenario: One offline rider stands up under the cutter
+- **GIVEN** one offline player standing untied on a raft in fog
+- **WHEN** the cutter's sweep passes
+- **THEN** no beam shines, the raft is not spotted and the crossing goes on
+
+#### Scenario: Fog comes in during the chase
+- **GIVEN** one offline player on a raft the cutter has spotted
+- **WHEN** fog comes in before the chase ends
+- **THEN** the cutter loses it and nobody is captured
+
+### Requirement: Sharks in the fog
+The plan of a crossing that starts in fog SHALL hold no shark pass by chance, and its other dice SHALL be the ones it would have had. The blood of landed fish SHALL draw at most `fog_blood_sharks` (1) more shark passes there than in other weather, never two at once. The final crossing's scripted sharks stay. The same holds with exactly 1 player.
+
+#### Scenario: One offline rider lands two fish in the fog
+- **GIVEN** one offline player whose first landed fish drew a shark
+- **WHEN** a second fish is landed after that shark has passed
+- **THEN** its blood draws another in fog, and none in the calm

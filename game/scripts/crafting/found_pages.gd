@@ -24,8 +24,12 @@ extends Node
 ## chain (the dark lighthouse's list and letter).
 ## los-papeles-que-faltan: a page keeps a cell away from whoever stands by the same point of interest
 ## (Ramón by his traps and his libreta), or its prompt would hide theirs.
+## el-ahogado: an item laid leaves the run flag `found_page:<item>` (`flag_of`), and one whose flag something
+## else set (the drowned man, who had the watch on him) is laid by no page.
 
 const NODE_NAME: StringName = &"FoundPages"
+## The run flag of an item the run has given out, by item id.
+const FLAG_FORMAT: String = "found_page:%s"
 ## NpcBody.GROUP, by name.
 const PEOPLE_GROUP: StringName = &"npcs"
 ## Cells kept free around a standing person.
@@ -83,6 +87,8 @@ func lay() -> Array[WorldItem]:
 		if not page.variant_id.is_empty() and page.variant_id != ChainVariants.variant_id(travel.island.layout):
 			continue
 		var islands: Array = _laid_on.get(page.item_id, [])
+		if islands.is_empty() and session.run_record.has_flag(flag_of(page.item_id)):
+			continue
 		if not due(page, index, islands, rate):
 			continue
 		# el-diario-y-el-sobre: a page with odds lies only where the island's roll comes up.
@@ -102,8 +108,14 @@ func lay() -> Array[WorldItem]:
 		if not islands.has(index):
 			islands.append(index)
 		_laid_on[page.item_id] = islands
+		session.run_record.set_flag(flag_of(page.item_id))
 		laid.append(pickup)
 	return laid
+
+
+## The run flag that says the run has given out `item_id`.
+static func flag_of(item_id: StringName) -> StringName:
+	return StringName(FLAG_FORMAT % item_id)
 
 
 ## la-foto: whether `page` is due on island `index` of a run whose earlier loads laid its item on

@@ -155,6 +155,7 @@
     {"id": "libreta_ramon", "hand": "libreta_ramon.png"},
     {"id": "cuaderno_yunior", "hand": "cuaderno_yunior.png"},
     {"id": "la_lista", "hand": "la_lista.png"},
-    {"id": "menu_lancha", "hand": "menu_lancha.png"}
+    {"id": "menu_lancha", "hand": "menu_lancha.png"},
+    {"id": "cartas_de_la_yuma", "hand": "cartas_de_la_yuma.png"}
   ]
 }

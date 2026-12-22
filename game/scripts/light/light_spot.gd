@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 # (art-lo-que-falta: frames of fx/flare_burn.png and fx/hand_flame.png, the hand's flame tinted by
 # the light's glow).
 func _draw() -> void:
-	var beat: bool = fposmod(_clock_s, 0.2) < 0.1
+	var beat: bool = HurtCues.reduce_flashes or fposmod(_clock_s, 0.2) < 0.1
 	if source == Source.FLARE:
 		PropLook.draw(self, FLARE_ART, &"burn_a" if beat else &"burn_b", FLARE_FOOT_PX)
 	elif source == Source.CARRIED:

@@ -36,7 +36,7 @@ Unit tests SHALL run headless from the command line and exit non-zero when any t
 - **THEN** it exits with a non-zero code and names the failing test
 
 ### Requirement: Continuous integration gate
-Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails.
+Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails. A pull request whose every changed file is a document (under `docs/`, `openspec/` or `tasks/`, or a Markdown file at the top of the repository) SHALL run the import, the smoke run and the tool tests and MAY skip the unit tests and the co-op full run; a pull request that changes any other file, and every push to `main`, SHALL skip nothing.
 
 #### Scenario: Passing change
 - **WHEN** a pull request whose smoke run and tests pass is opened
@@ -45,6 +45,18 @@ Every push to `main` and every pull request SHALL run the import, the smoke run 
 #### Scenario: Failing change
 - **WHEN** a commit that makes a unit test fail is pushed to `main`
 - **THEN** the CI check reports failure and shows the failing test
+
+#### Scenario: Documents only
+- **WHEN** a pull request changes only `TASKS.md` and files under `openspec/`
+- **THEN** the import, the smoke run and the tool tests run, the unit tests and the co-op run are skipped, and the CI check reports the result of what ran
+
+#### Scenario: One script among the documents
+- **WHEN** a pull request changes ten files under `docs/` and one script under `game/`, or moves a script from `game/` to `docs/`
+- **THEN** the unit tests and the co-op run run too
+
+#### Scenario: Nobody could tell what changed
+- **WHEN** the list of changed files cannot be read
+- **THEN** the unit tests run, or the CI check reports failure
 
 ### Requirement: Pinned engine version
 The project SHALL declare the engine version it targets, and CI SHALL run that exact engine release.
@@ -134,3 +146,39 @@ The run bot's careful policy SHALL, by default (`norte_read`), once the sky's no
 - **GIVEN** a rusher bot with `norte_read` on and the norte at level 1
 - **WHEN** it weighs a still's cup
 - **THEN** the seconds to the clouds read INF
+
+### Requirement: The co-op run may outpace the clock
+The co-op full run MAY play several game seconds in a real second (`--speed`), and SHALL then simulate the same physics steps of 1/60 of a game second, hold the clients to the host's rate limits in game time, count its own pauses in simulated game time, and end a wait as too long only when its limit has passed both in game time and in real time. Its programs SHALL draw no more than 60 frames a game second. The deadline of the whole run stays in real time.
+
+#### Scenario: Double speed
+- **WHEN** the co-op full run plays seed 1 with four players at `--speed=2`
+- **THEN** each physics step still simulates 1/60 s, every check and comparison of the run is made, and the run ends in about half the time
+
+#### Scenario: A machine that cannot keep up
+- **WHEN** a program's machine is too slow for the speed asked
+- **THEN** its game runs slower than asked, and no pause or time limit of the run ends before its game time has been simulated
+
+#### Scenario: Solo
+- **WHEN** one player plays offline
+- **THEN** this does not apply; the run bot's whole solo runs cover it
+
+### Requirement: Frame-time probe
+The project SHALL have a headless probe that plays the real shell solo on named islands and reports, for each, the wall time of a frame (mean, median, 99th percentile and worst) and the scripts that take the most of it, so a slow build is compared with another on the same machine. CI does not run it.
+
+#### Scenario: One offline player on the biggest reef
+- **GIVEN** the probe asked for the reef as island 6 with one offline player
+- **WHEN** it runs headless
+- **THEN** it prints that island's frame times and its dearest scripts with their time a frame, and exits with code 0
+
+### Requirement: A landing reads its island once
+An island whose preparation has finished SHALL be landed on with the reading made then, given to one island only and only for the layout it was read from; any other island SHALL be read once, when first asked for. Creature rules SHALL pick their cells from one reading of the grid, with the same cells in the same order as a scan of the whole grid, so a seed plays out the same.
+
+#### Scenario: One offline player lands on a prepared island
+- **GIVEN** one offline player and the next island prepared while they were on this one
+- **WHEN** they land
+- **THEN** the island is not read from its rows again, and its creatures and finds are those the seed gives
+
+#### Scenario: The same island made twice
+- **GIVEN** a prepared reading already handed to one island
+- **WHEN** another island is made from the same layout
+- **THEN** it gets a reading of its own, equal to the first

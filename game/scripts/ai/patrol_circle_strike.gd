@@ -355,6 +355,18 @@ func _on_noise(at: Vector2, radius_tiles: float, _source: StringName) -> void:
 	scare(_creature, at, counter.duration_s)
 
 
+## Host (la-sala-de-maquinas, creatures-ai "A call to the engine room"): from now on it lives round `at`
+## (session space), `range_tiles` wide. With nobody to hunt it swims there now, if its water joins it, and
+## then keeps to that range; whoever it is after it goes on with first.
+func call_to(creature: Creature, at: Vector2, range_tiles: float) -> void:
+	creature.nest = at
+	creature.home_range_tiles = range_tiles
+	_patrol_goal = at
+	_has_goal = true
+	if state == State.PATROL:
+		forget_path()
+
+
 ## Host (la-desembocadura): it gives up whatever it was doing and swims away from `at` for `seconds`,
 ## picking nobody meanwhile; a noise heard while it is scared starts the time again.
 func scare(creature: Creature, at: Vector2, seconds: float) -> void:

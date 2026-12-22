@@ -9,11 +9,11 @@ extends GutTest
 ##   MIRROR=mangrove_maze: godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gconfig= \
 ##     -gtest=res://tests/manual/coop_mirror_probe.gd -gexit | grep MIRROR
 ## `MIRROR` is one "island:variant" (all of them when unset); `CHOICE=n` picks other set-piece choices.
+## `SEA=1` compares the crossing out of that island instead (a fitted raft that meets every encounter,
+## the bale and the bottle): fresh, with everything taken, with a joiner and a rejoined rider.
 
 const LAND_S: float = 40.0
 var shells: ShellHarness
-var totals: Dictionary[String, int] = {}
-var example: Dictionary[String, String] = {}
 
 func before_each() -> void:
 	NetManager.start_solo()
@@ -54,6 +54,9 @@ func test_mirror(w: Variant = use_parameters(worlds())) -> void:
 		return s.flow == GameShell.Flow.RUN and s.travel != null and s.travel.history.current_id() == chain and is_instance_valid(s.island) and s.session.body(shells.peer_id(s)) != null
 	assert_true(await shells.wait(func() -> bool: return here.call(host) and here.call(papo), LAND_S), "both there")
 	shells.silence_input()
+	if OS.get_environment("SEA") == "1":
+		await _at_sea(w, host, papo)
+		return
 	print("MIRROR world %s:%s variant %s hash" % [chain, variant, ChainVariants.variant_id(host.island.layout)])
 	await _run(host, 3.0)
 	_mirror("%s:%s H-C fresh" % w, host, papo)
@@ -76,6 +79,67 @@ func test_mirror(w: Variant = use_parameters(worlds())) -> void:
 	await _run(host, 4.0)
 	_mirror("%s:%s H-BACK" % w, host, papo)
 	_mirror("%s:%s LATE-BACK" % w, tito, papo)
+
+# The crossing out of the island, with a plan that holds one of everything (SEA=1).
+func _at_sea(w: Array, host: GameShell, papo: GameShell) -> void:
+	var riders: Array[int] = host.session.peer_ids()
+	var routes := host.session.get_node(^"Routes") as IslandRoutes
+	var fitted: Array[StringName] = [&"raft_fogon", &"raft_vela", &"raft_toldo", &"raft_farol"]
+	for shell: GameShell in [host, papo]:
+		shell.island.beach_raft(100.0)
+	routes.departure_fittings[&"raft"] = fitted
+	routes.receive_departure.rpc(&"raft", riders)
+	routes._depart(&"raft", riders)
+	var path := NodePath(Crossing.node_name_for(0))
+	var crossing := host.session.get_node_or_null(path) as Crossing
+	var sailing := func(s: GameShell) -> bool:
+		var theirs := s.session.get_node_or_null(path) as Crossing if s.session != null else null
+		return theirs != null and theirs.plan != null
+	assert_true(await shells.wait(func() -> bool: return sailing.call(papo), LAND_S), "both sail")
+	var beats: Array[RefCounted] = []
+	var at_s: float = 9.0
+	var pieces: Array[StringName] = crossing.tuning.flotsam_items
+	for id: StringName in [&"botella", &"fardo", &"naufrago", &"tortuga_enredada", &"otra_balsa", &"rope", &"cardumen"]:
+		beats.append(CrossingBeat.create(at_s, CrossingBeat.Kind.FLOTSAM, 1, pieces.find(id)))
+		at_s += 1.0
+	for kind: CrossingBeat.Kind in [CrossingBeat.Kind.DEBRIS, CrossingBeat.Kind.SWELL, CrossingBeat.Kind.SHARK_PASS, CrossingBeat.Kind.ROCK, CrossingBeat.Kind.CUTTER]:
+		beats.append(CrossingBeat.create(at_s, kind, 0, 1))
+		at_s += 4.0
+	var data: Array = CrossingPlan.create(float(OS.get_environment("SEA_S")) if OS.has_environment("SEA_S") else 400.0, beats).to_array()
+	for shell: GameShell in [host, papo]:
+		(shell.session.get_node(path) as Crossing).plan = CrossingPlan.from_array(data)
+	await _run(host, 2.0)
+	_mirror("%s:%s SEA-H-C fresh" % w, host, papo)
+	var used: Array[String] = []
+	for index: int in crossing.plan.events.size():
+		var beat := crossing.plan.beat_at(index)
+		if beat.kind == CrossingBeat.Kind.FLOTSAM and crossing.tuning.flotsam_piece(beat.extra) != &"cardumen":
+			if crossing.take_flotsam(index, riders[index % 2]):
+				used.append(String(crossing.tuning.flotsam_piece(beat.extra)))
+	for node: Node in crossing.find_children("*", "", true, false):
+		if node is Interactable and (node as Interactable).usable_by(host.session.body(1)):
+			(node as Interactable).use(host.session.body(1))
+			used.append(String(node.name))
+			await get_tree().physics_frame
+	print("MIRROR used ", used)
+	await _run(host, 24.0)
+	_mirror("%s:%s SEA-H-C used" % w, host, papo)
+	var tito := shells.add_client("Tito")
+	tito.session.sky = null
+	assert_true(await shells.wait(func() -> bool: return sailing.call(tito), LAND_S), "Tito sees the crossing")
+	shells.silence_input()
+	await _run(host, 4.0)
+	_mirror("%s:%s SEA-C-LATE" % w, papo, tito)
+	_mirror("%s:%s SEA-H-LATE" % w, host, tito)
+	shells.go_home(papo)
+	await _run(host, 2.0)
+	shells.rejoin(papo)
+	papo.session.sky = null
+	assert_true(await shells.wait(func() -> bool: return sailing.call(papo), LAND_S), "Papo is back aboard")
+	shells.silence_input()
+	await _run(host, 4.0)
+	_mirror("%s:%s SEA-H-BACK" % w, host, papo)
+	_mirror("%s:%s SEA-LATE-BACK" % w, tito, papo)
 
 func _run(host: GameShell, seconds: float) -> void:
 	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0)
@@ -234,6 +298,10 @@ func _leaf(a: Variant, b: Variant) -> String:
 			if not a.has(k):
 				parts.append("{+%s=%s}" % [k, str(b[k]).left(60)])
 		return " ".join(parts.slice(0, 6))
+	if a is Array and b is Array and a.size() == b.size():
+		for i: int in a.size():
+			if not _same(a[i], b[i]):
+				return "[%d]%s" % [i, _leaf(a[i], b[i])]
 	return ": %s | %s" % [str(a).left(90), str(b).left(90)]
 
 func _same(a: Variant, b: Variant) -> bool:

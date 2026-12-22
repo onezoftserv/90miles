@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="7_role"]
+
+[sub_resource type="Resource" id="Condition_buried"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"set_piece:el_ahogado:enterrar"
+
+[sub_resource type="Resource" id="Condition_searched"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"set_piece:el_ahogado:registrar"
+
+[sub_resource type="Resource" id="Role_buried"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_buried")])
+slot = &"credits"
+dialogue_state = &"ending_buried"
+
+[sub_resource type="Resource" id="Role_searched"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_searched")])
+slot = &"credits"
+dialogue_state = &"ending_searched"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Un hombre amarrao a lo que quedó de su balsa, en la orilla del naufragio. No habla: hablan las cartas que lleva encima."
+description_en = "A man lashed to what is left of his raft, on the wreck's shore. He doesn't talk: the letters he carries do."
+category = 2
+dialogue_mode = 1
+dialogue_id = &"el_ahogado"
+ending_flags = Array[StringName]([&"set_piece:el_ahogado:enterrar", &"set_piece:el_ahogado:registrar"])
+ending_roles = Array[ExtResource("7_role")]([SubResource("Role_buried"), SubResource("Role_searched")])
+id = &"el_ahogado"
+name_es = "El ahogado"
+name_en = "The drowned man"

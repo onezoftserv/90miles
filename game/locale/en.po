@@ -139,8 +139,14 @@ msgstr "Light"
 msgid "Co-op de prueba"
 msgstr "Test co-op"
 
+msgid "Comodidad"
+msgstr "Comfort"
+
 msgid "Compañeros: %s"
 msgstr "Companions: %s"
+
+msgid "Completo"
+msgstr "Full"
 
 msgid "Con licencia CC BY 4.0"
 msgstr "Licensed CC BY 4.0"
@@ -295,6 +301,9 @@ msgstr "Strike"
 msgid "Gracias también a"
 msgstr "Thanks also to"
 
+msgid "Grande"
+msgstr "Large"
+
 msgid "Hambre"
 msgstr "Hunger"
 
@@ -357,6 +366,12 @@ msgstr "The route"
 
 msgid "Las teclas y los botones del mando para cada cosa."
 msgstr "The keys and gamepad buttons for everything."
+
+msgid "Letra de los diálogos y avisos"
+msgstr "Text of dialogue and notices"
+
+msgid "Leve"
+msgstr "Slight"
 
 msgid "Libre"
 msgstr "Free"
@@ -439,6 +454,9 @@ msgstr "Dead"
 msgid "Mujer"
 msgstr "Woman"
 
+msgid "Nada"
+msgstr "None"
+
 msgid "Nivel %d (era %d). %s"
 msgstr "Level %d (was %d). %s"
 
@@ -457,6 +475,9 @@ msgstr "Could not connect."
 msgid "Nombre"
 msgstr "Name"
 
+msgid "Normal"
+msgstr "Normal"
+
 msgid "Nuevo oficio: %s. Escógelo antes de zarpar."
 msgstr "New trade: %s. Pick it when you set out."
 
@@ -474,6 +495,9 @@ msgstr "Again"
 
 msgid "Otro viaje con el mismo grupo."
 msgstr "Another trip with the same group."
+
+msgid "Oye, asere, ¿tú también vas pa'l norte?"
+msgstr "Hey, asere, you headed norte too?"
 
 msgid "Pa' la próxima, otro final: %s"
 msgstr "For next time, another ending: %s"
@@ -607,6 +631,9 @@ msgstr "Smooth"
 msgid "Teclado"
 msgstr "Keyboard"
 
+msgid "Temblor de pantalla"
+msgstr "Screen shake"
+
 msgid "Textos: %s"
 msgstr "Texts: %s"
 
@@ -663,6 +690,9 @@ msgstr "You've read this one."
 
 msgid "Ya los leíste todos."
 msgstr "You've read them all."
+
+msgid "Zafarse manteniendo la tecla"
+msgstr "Break free by holding the key"
 
 msgid "ahogamiento"
 msgstr "drowning"

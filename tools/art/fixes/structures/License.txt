@@ -108,6 +108,18 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cofre_capitan.png (four 26x28 frames of a sailor's chest painted sea blue with three drawers, brass corners and a lock on each: shut, then the top, the middle and the bottom drawer pulled out and empty), in master palette colours; the builder rims each frame
 
+Work: 90 Millas engine room hand work (la-sala-de-maquinas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casco_motor.png (two 40x28 frames of the freighter's drowned diesel from above, a long block with six covers and a flywheel: with a red outboard chained across it, and without; the game draws them through the water), in master palette colours; the builder rims each frame
+
+Work: 90 Millas drowned man hand work (el-ahogado)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: ahogado.png (three 44x30 frames seen from above: a man lashed with rope to what is left of a raft, his cap over his face and a plastic packet in his shirt pocket; his grave of stones with a cross of two planks and the cap on it; the man again, the pocket empty), in master palette colours; the builder rims each frame
+
 Work: 90 Millas rowboat hand work (los-remos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
