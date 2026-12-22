@@ -166,3 +166,50 @@ func test_every_trader_who_teaches_has_the_words_for_it() -> void:
 		if teaches:
 			var talk := NpcTalk.create(GameState.content.get_entry(&"npcs", id) as NpcData, GameState.content)
 			assert_false(talk.state_lines(TradeRules.KNOWN_STATE, 0).is_empty(), "%s answers trade_known" % id)
+
+
+# Two boats lying together over deep water, and one swimmer 5 tiles out that both chase.
+func test_solo_a_boat_drops_its_chase_of_a_captive() -> void:
+	WeatherManager.stop()
+	var island := SmallIsland.make(SmallIsland.PLAIN)
+	var world := CreatureWorld.new()
+	world.terrain = island.terrain
+	world.nav = CreatureNav.build(island.terrain, island.size)
+	world.phase = DataEnums.DayPhase.DAY
+	world.weather_override = GameState.content.get_entry(&"weather", &"calm") as WeatherData
+	var root := Node2D.new()
+	add_child_autofree(root)
+	var events := WorldEvents.new()
+	events.world = world
+	root.add_child(events)
+	world.events = events
+	var boats: Array[Creature] = []
+	for at: int in 2:
+		var boat := Creature.make(GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData)
+		boat.world = world
+		root.add_child(boat)
+		var brain := boat.brain as PatrolRoute
+		brain.set_clock(boat.data.patrol.horizon_warning_s + 5.0)
+		boat.advance(0.0)
+		boats.append(boat)
+	var swimmer := PLAYER_SCENE.instantiate() as PlayerBody
+	add_child_autofree(swimmer)
+	swimmer.player_input.enabled = false
+	swimmer.auto_advance = false
+	var out: Vector2 = (boats[0].position - Vector2(island.size) * TILE / 2.0).normalized()
+	swimmer.global_position = boats[0].position + out * 5.0 * TILE
+	swimmer.movement_state = MovementStep.Move.SWIM
+	boats[0].advance(STEP_S)
+	boats[1].advance(STEP_S)
+	assert_eq(boats[0].state_name(), &"CHASE")
+	assert_eq(boats[1].state_name(), &"CHASE")
+	# The first hauls them aboard before the second gets its turn.
+	var second := boats[1].brain as PatrolRoute
+	(boats[0].brain as PatrolRoute)._haul(swimmer)
+	assert_true(swimmer.captive)
+	watch_signals(second)
+	for tick: int in 30:
+		boats[1].advance(STEP_S)
+	assert_ne(boats[1].state_name(), &"CHASE", "the second drops the chase")
+	assert_signal_not_emitted(second, "captured")
+	assert_false(second.aboard.has(swimmer), "and never holds them")
