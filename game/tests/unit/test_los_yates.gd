@@ -349,6 +349,14 @@ func test_three_dives_open_three_yachts_and_bury_the_rest() -> void:
 	assert_eq(body.inventory.count_id(&"tabla_surf"), 0)
 
 
+func test_a_dive_by_the_bow_or_the_stern_works_at_the_hatch() -> void:
+	var keeper: SunkenVaults = _keeper()
+	keeper.set_physics_process(false)
+	for side: float in [-1.0, 1.0]:
+		assert_eq(keeper.in_reach(keeper.spot(0) + Vector2(side * 2.4 * CreatureNav.TILE, 0.0)), 0, "beside the hull they see")
+	assert_eq(keeper.in_reach(keeper.spot(0) + Vector2(3.0 * CreatureNav.TILE, 0.0)), -1, "clear of it")
+
+
 func test_a_short_dive_a_far_one_and_a_swim_open_nothing() -> void:
 	var keeper: SunkenVaults = _keeper()
 	keeper.set_physics_process(false)
@@ -357,7 +365,7 @@ func test_a_short_dive_a_far_one_and_a_swim_open_nothing() -> void:
 	_dive(keeper, bodies, 2.0)
 	assert_eq(keeper.spent_s(body), 0.0, "coming up starts the next from nothing")
 	_dive(keeper, bodies, 2.0)
-	body.global_position = keeper.spot(0) + Vector2(2.0 * CreatureNav.TILE, 0.0)
+	body.global_position = keeper.spot(0) + Vector2(3.0 * CreatureNav.TILE, 0.0)
 	_dive(keeper, bodies, 4.8)
 	body.global_position = keeper.spot(0)
 	body.movement_state = MovementStep.Move.SWIM
@@ -419,6 +427,34 @@ func test_each_state_has_its_frame() -> void:
 		seen.append(shut)
 		assert_eq(SunkenVaultLook.frame_for(vault, SunkenVaults.State.BURIED), 12)
 		assert_eq(vault.sheet.get_size(), Vector2(SunkenVaultLook.FRAME.x * 13.0, SunkenVaultLook.FRAME.y))
+
+
+func test_each_yacht_is_as_long_as_the_people_who_dive_to_it_need() -> void:
+	var sheet: Image = (catalog.get_entry(&"pois", YACHTS[0]) as PoiData).sunken_vault.sheet.get_image()
+	var size := Vector2i(SunkenVaultLook.FRAME)
+	for k: int in 12:
+		var used: Rect2i = sheet.get_region(Rect2i(Vector2i(size.x * k, 0), size)).get_used_rect()
+		assert_gte(used.size.x, 5 * 16, "frame %d: five people side by side" % k)
+		assert_between(float(used.end.y), SunkenVaultLook.WATER_ROW + 4.0, SunkenVaultLook.FRAME.y, "frame %d: hull under its water line, for the water to fade" % k)
+		if k < 6:
+			assert_ne(sheet.get_region(Rect2i(Vector2i(size.x * k, 0), size)).get_data(), sheet.get_region(Rect2i(Vector2i(size.x * (k + 6), 0), size)).get_data(), "frame %d: opened it looks another" % k)
+
+
+func test_a_solo_player_behind_a_yacht_is_seen_through_it() -> void:
+	var keeper: SunkenVaults = _keeper()
+	keeper.set_physics_process(false)
+	var look := SunkenVaultLook.new()
+	look.position = keeper.spot(0)
+	add_child_autofree(look)
+	look.bind(keeper, 0)
+	assert_eq(look.hull.hframes, 13)
+	assert_eq((look.hull.material as ShaderMaterial).get_shader_parameter(&"water_line_y"), SunkenVaultLook.WATER_Y)
+	var through := look.hull.get_node(NodePath(SeeThrough.NODE)) as SeeThrough
+	assert_eq(through.points_behind().size(), 0, "nobody there: whole")
+	var body := _diver(keeper.spot(0) + Vector2(0.0, -20.0))
+	assert_eq(through.points_behind().size(), 1, "a swimmer on its far side")
+	body.global_position = keeper.spot(0) + Vector2(0.0, 12.0)
+	assert_eq(through.points_behind().size(), 0, "in front of it")
 
 
 # --- the watch and the errands ---------------------------------------------------------------------

@@ -164,7 +164,7 @@ Work: 90 Millas yacht graveyard (los-yates)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: yates.png (the six yachts sunk on the shipwreck reef's flat, thirteen 48x32 frames: a white sloop with a surfboard strapped to her cabin, a cruiser with a crate of cans, a grey trawler with a red toolbox, a green two-master with her blue sail furled, a dive boat with its flag and two yellow tanks, and a big motor yacht with a box of flares, each settled and heeled with weed at the waterline; the same six with the hatch forced and the goods gone; and a mast and a rail out of a bank of sand). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: yates.png (the six yachts sunk on the shipwreck reef's flat, thirteen 112x96 frames at the size of the people who dive to them: a white sloop on her side with a surfboard strapped to her cabin, a cruiser down by the stern with her awning, a grill and a crate of cans, a grey rusty trawler with a red toolbox, a green two-master with her blue sail furled, a dive boat with its flag and a rack of yellow tanks, and a big motor yacht, bow to the sky, with a box of flares, each with weed at the waterline; the same six with the hatch forced and the goods gone; and a mast with a rag of sail and a rail out of a bank of sand). Painted by tools/art/yachts.py (yates-de-verdad) and rimmed in the dark tones by tools/art/structures.py
 
 Work: 90 Millas quarry (la-cantera)
 Author: 90 Millas
