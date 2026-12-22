@@ -218,6 +218,12 @@ func _items() -> Dictionary:
 		elif node is BuildSite:
 			for id: StringName in (node as BuildSite).deposited:
 				_add(found, id, (node as BuildSite).deposited[id], INF, INF)
+	# el-rumbo-puesto: and the heavy finds they brought, wherever they lie now.
+	var heavy := HeavyLoads.of(travel.session)
+	if heavy != null:
+		for find: HeavyLoad in heavy.loads:
+			if find.brought and not find.consumed:
+				_add(found, find.item_id, 1, INF, INF)
 	for node: Node in travel.session.pickups.get_children():
 		var item := node as WorldItem
 		if item != null and not _lying.has(item.get_instance_id()):

@@ -27,19 +27,19 @@ var companions_lost: int = 0
 ## ending reads for its survivors and its slots.
 var companion_fates: Dictionary[StringName, int] = {}
 var texts_found: int = 0
-## el-album: kinds this install's player has ever seen, and how many the album can hold.
+## el-album: kinds this install's player has ever seen (and those among them seen first in this run), and
+## how many the album can hold.
 var album_seen: int = 0
+var album_new: int = 0
 var album_total: int = 0
 ## la-experiencia: this peer's Experiencia level before the run was counted and after (-1: not
 ## counted, as in a summary made by hand).
 var experiencia_before: int = -1
 var experiencia_after: int = -1
-## los-recuerdos: the Spanish names of the keepsakes this run opened on this peer's install.
-var new_keepsakes: Array[String] = []
-## pelos-ganados: the names of the hairs and hats this peer's profile won with this run.
-var new_looks: Array[String] = []
-## lo-ganado: the names of the backgrounds this run opened on this peer's install.
-var new_backgrounds: Array[String] = []
+## el-premio-en-la-mano: what this run won for this peer's install, in the order it shows: an ending read
+## for the first time, backgrounds, keepsakes, hairs and hats, plants and recipes learned for good, and the
+## islands and people met for the first time.
+var prizes: Array[RunPrize] = []
 ## lo-ganado: the ending this peer's player read, by name ("" for none), whether it is the first time,
 ## and how many of the endings this install has read.
 var ending_name: String = ""
@@ -50,7 +50,7 @@ var endings_total: int = 0
 var closest: String = ""
 ## guardado-entero: this install's profile could not be written at the run's end.
 var unsaved: bool = false
-## la-herencia: the skill levels the next run starts with ("Pes 1 · Con 2"); "" for none.
+## la-herencia: the carried skill levels this run raised ("Pesca 1, Construcción 2"); "" for none.
 var carried: String = ""
 ## los-puntos: the Experiencia points this run banked on this peer's install, and the bank after.
 var points_earned: int = 0
@@ -58,6 +58,8 @@ var points_banked: int = 0
 ## lo-ganado: whether the bank holds no more, and whether a boost is still for sale.
 var points_full: bool = false
 var points_useful: bool = true
+## el-premio-en-la-mano: some were spent on the Recuerdos page since the run ended.
+var points_spent: bool = false
 var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.
@@ -112,6 +114,15 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	return made
 
 
+## The names of the prizes of `kind`, in order.
+func prize_names(kind: RunPrize.Kind) -> Array[String]:
+	var names: Array[String] = []
+	for prize: RunPrize in prizes:
+		if prize.kind == kind:
+			names.append(prize.thing)
+	return names
+
+
 ## Whether an ending's scene plays for this peer: a landing it lived through, or one of the endings
 ## that are no landing and have a scene.
 func plays_ending() -> bool:
@@ -142,8 +153,8 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 		"cause_label": DeathCause.label(cause, catalog),
 		"line": DeathLines.text(line, locale), "line_id": line.id if line != null else &"",
 		"peer": peer_id,
-		# que-no-te-pase: said once, however many died of it.
-		"tip": DeathLines.tip_for(cause, run_seed, catalog, locale) if nth == 0 else "",
+		# que-no-te-pase: the summary says it once, however many died of it.
+		"tip": DeathLines.tip_for(cause, run_seed, catalog, locale),
 	})
 
 

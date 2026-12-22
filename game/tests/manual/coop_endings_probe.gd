@@ -10,7 +10,7 @@ const LAST: StringName = &"coast_cay"
 const FAMILY: StringName = &"storm_family"
 const LAND_S: float = 40.0
 ## Each peer's own: its album, profile and points, and the libreta it wrote.
-const OWN: Array[String] = ["libreta", "album_seen", "texts_found", "points_earned", "points_banked", "experiencia_before", "experiencia_after", "new_keepsakes", "carried", "length_s"]
+const OWN: Array[String] = ["libreta", "album_seen", "texts_found", "points_earned", "points_banked", "experiencia_before", "experiencia_after", "prizes", "album_new", "carried", "length_s"]
 
 var shells: ShellHarness
 

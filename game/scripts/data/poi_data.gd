@@ -215,6 +215,10 @@ enum Vantage {
 ## la-trocha-y-el-alicate (island-generation "Nails pried from the freighter"): what a tool pries out of
 ## this POI (the freighter hull's nailed deck plates: the pliers' nails); null, nothing.
 @export var pry: PryData = null
+## los-yates (island-generation "The six yachts"): the vault under water this standing POI is (a sunk
+## yacht of the yacht graveyard), forced open by a dive; the island's keeper lets the party open so many
+## (SunkenVaults); null, none.
+@export var sunken_vault: SunkenVaultData = null
 
 @export_group("Services")
 ## Services offered; STORM_SHELTER is the only home of hurricane shelter.

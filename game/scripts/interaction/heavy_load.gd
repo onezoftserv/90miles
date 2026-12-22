@@ -16,6 +16,9 @@ var item_id: StringName = &""
 var carriers: Array[int] = []
 ## Used up: put into a build, a raft job or a favour. It is hidden and nobody can take it.
 var consumed: bool = false
+## Host: it came to this island beside the raft (el-rumbo-puesto): the party's own, which a kept run
+## gives back while it is not used up.
+var brought: bool = false
 ## Clients: where the host last said it is.
 var net_target: Vector2 = Vector2.ZERO
 var handle: HeavyHandle = null

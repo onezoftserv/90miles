@@ -76,11 +76,20 @@ msgstr "Abandon"
 msgid "Abandonar viaje"
 msgstr "Abandon the trip"
 
+msgid "Abierto, pero el router no dice tu IP pública. Busca en internet «cuál es mi IP» y escríbela aquí."
+msgstr "Open, but the router doesn't tell your public IP. Search the web for \"what is my IP\" and type it here."
+
+msgid "Abierto. Copia la invitación y mándala. Se cierra cuando acabe la partida."
+msgstr "Open. Copy the invitation and send it. It closes when the game ends."
+
 msgid "Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777."
 msgstr "Open a game for up to 4 players. The others join by IP on UDP port 7777."
 
 msgid "Abriendo la partida…"
 msgstr "Opening the game…"
+
+msgid "Abrir por internet"
+msgstr "Open to the internet"
 
 msgid "Agacharse y correr con un toque"
 msgstr "Crouch and run with one press"
@@ -99,6 +108,9 @@ msgstr "Settings"
 
 msgid "Ambiente"
 msgstr "Ambience"
+
+msgid "Aprendiste a hacer: %s."
+msgstr "You learned to make: %s."
 
 msgid "Arriba"
 msgstr "Up"
@@ -150,6 +162,9 @@ msgstr "Close"
 
 msgid "Cerrar partida"
 msgstr "Close the game"
+
+msgid "Cerrar por internet"
+msgstr "Close to the internet"
 
 msgid "Chat rápido"
 msgstr "Quick chat"
@@ -268,11 +283,20 @@ msgstr "The host saved the run."
 msgid "El mar todavía no te afloja nada."
 msgstr "The sea isn't going easy on you yet."
 
+msgid "El más duro de to's, pa'l que ya cruzó una vez. Escógelo antes de zarpar."
+msgstr "The hardest of them all, for someone who's already crossed. Pick it before you set out."
+
 msgid "El puerto debe ser un número del 1 al 65535."
 msgstr "The port must be a number from 1 to 65535."
 
 msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
+
+msgid "El router dijo que no. A mano:"
+msgstr "The router said no. By hand:"
+
+msgid "El router no contesta: puede que tenga eso apagado (se llama UPnP). A mano:"
+msgstr "The router doesn't answer: it may have this turned off (it's called UPnP). By hand:"
 
 msgid "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 msgstr "The party's run is saved: island %d, day %d. Continue it here."
@@ -337,6 +361,12 @@ msgstr "Type your public IP, the one you get by searching for \"what is my IP.\"
 msgid "Escribir en pantalla lo que suena"
 msgstr "Show sounds as text"
 
+msgid "Escógelo en Recuerdos."
+msgstr "Pick it in Recuerdos."
+
+msgid "Eso no se olvida ni con ron."
+msgstr "Not even rum makes you forget that."
+
 msgid "Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego."
 msgstr "That works in the same house. If Windows asks about the network, allow the game."
 
@@ -367,8 +397,8 @@ msgstr "Pixel filter"
 msgid "Fin del viaje"
 msgstr "End of the trip"
 
-msgid "Final nuevo: %s. Llevas %d de %d."
-msgstr "New ending: %s. You've read %d of %d."
+msgid "Final nuevo: %s."
+msgstr "New ending: %s."
 
 msgid "Final: %s. Llevas %d de %d."
 msgstr "Ending: %s. You've read %d of %d."
@@ -382,6 +412,9 @@ msgstr "Fonts"
 msgid "General"
 msgstr "Overall"
 
+msgid "Gente nueva: %s."
+msgstr "New faces: %s."
+
 msgid "Golpear"
 msgstr "Strike"
 
@@ -393,6 +426,9 @@ msgstr "Large"
 
 msgid "Guardar y salir"
 msgstr "Save and quit"
+
+msgid "Hablando con tu router... Puede tardar unos segundos."
+msgstr "Talking to your router... It can take a few seconds."
 
 msgid "Hambre"
 msgstr "Hunger"
@@ -451,9 +487,6 @@ msgstr "Play solo"
 msgid "La de siempre"
 msgstr "The usual look"
 
-msgid "La experiencia"
-msgstr "Experience"
-
 msgid "La libreta"
 msgstr "The libreta"
 
@@ -462,6 +495,9 @@ msgstr "The game closes for everyone."
 
 msgid "La partida sigue."
 msgstr "The game goes on."
+
+msgid "La próxima vez no hay quien te haga el cuento."
+msgstr "Next time nobody can tell you stories about it."
 
 msgid "La ruta"
 msgstr "The route"
@@ -514,11 +550,17 @@ msgstr "Carries: %s"
 msgid "Lleva: lo que tiene puesto"
 msgstr "Carries: the clothes on their back"
 
-msgid "Lo aprendido se queda: %s."
-msgstr "What you learned stays: %s."
+msgid "Llevas %d de %d. La estampa quedó en Recuerdos."
+msgstr "You've read %d of %d. Its picture is in Recuerdos."
+
+msgid "Lo aprendido se queda. Ya sales con: %s."
+msgstr "What you learned stays. You now set out with: %s."
 
 msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
+
+msgid "Lo que ganaste"
+msgstr "What you won"
 
 msgid "Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje."
 msgstr "What you carry from one run to the next: experience, and the keepsakes you pick for the trip."
@@ -595,14 +637,11 @@ msgstr "Name"
 msgid "Normal"
 msgstr "Normal"
 
-msgid "Nuevo oficio: %s. Escógelo antes de zarpar."
-msgstr "New oficio: %s. Pick it before you set out."
-
-msgid "Nuevo recuerdo: %s. Escógelo en Recuerdos."
-msgstr "New keepsake: %s. Pick it in Recuerdos."
-
 msgid "Nítido"
 msgstr "Sharp"
+
+msgid "Oficio nuevo: %s."
+msgstr "New oficio: %s."
 
 msgid "Oficio: %s"
 msgstr "Oficio: %s"
@@ -633,6 +672,9 @@ msgstr "Fullscreen"
 
 msgid "Pantalla completa (F11)"
 msgstr "Fullscreen (F11)"
+
+msgid "Para el próximo viaje"
+msgstr "For the next run"
 
 msgid "Para unirse: %s"
 msgstr "To join: %s"
@@ -676,6 +718,9 @@ msgstr "Over the internet, the host opens UDP port 7777 on their router."
 msgid "Primera marca: ya hay a quién ganarle."
 msgstr "First mark: now there's someone to beat."
 
+msgid "Primera vez en: %s."
+msgstr "First time at: %s."
+
 msgid "Pulsa el botón para: %s"
 msgstr "Press the button for: %s"
 
@@ -688,11 +733,17 @@ msgstr "Press to continue"
 msgid "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 msgstr "Experience points: +%d (you have %d). Spend them in Recuerdos."
 
+msgid "Puntos de experiencia: te quedan %d."
+msgstr "Experience points: you have %d left."
+
 msgid "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
 msgstr "Experience points: you have %d and there's no room for more. Spend them in Recuerdos."
 
 msgid "Puntos: %d"
 msgstr "Points: %d"
+
+msgid "Póntela en Ajustes, en Tu pinta."
+msgstr "Put it on in Settings, under Your look."
 
 msgid "Quemao"
 msgstr "Burned"
@@ -702,6 +753,9 @@ msgstr "Who made the game's art and fonts, and under which licenses."
 
 msgid "Recetas aprendidas: %d"
 msgstr "Recipes learned: %d"
+
+msgid "Recuerdo nuevo: %s."
+msgstr "New keepsake: %s."
 
 msgid "Recuerdos"
 msgstr "Recuerdos"
@@ -741,6 +795,9 @@ msgstr "The connection to the host was lost."
 
 msgid "Se quedaron"
 msgstr "They stayed"
+
+msgid "Se van a acordar de ti, pa' bien o pa' mal."
+msgstr "They'll remember you, for better or for worse."
 
 msgid "Sed"
 msgstr "Thirst"
@@ -814,6 +871,9 @@ msgstr "Olive"
 msgid "Tu IP pública"
 msgstr "Your public IP"
 
+msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo."
+msgstr "Your internet company shares one address among several houses. It can't be done from here: let a friend host."
+
 msgid "Tu gente llegó. Que te guarden café."
 msgstr "Your people made it. They'd better save you some coffee."
 
@@ -840,6 +900,9 @@ msgstr "The run you left: island %d, day %d. You start again on that island's sh
 
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"
+
+msgid "Un toque: el juego le pide al router que deje entrar a tus amigos, y lo cierra cuando acabe la partida."
+msgstr "One press: the game asks your router to let your friends in, and closes it when the game ends."
 
 msgid "Un toque: señalar"
 msgstr "Quick press: point"
@@ -883,6 +946,12 @@ msgstr "Go back to the title to join again or play solo."
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
+msgid "Y todavía queda mar por ver."
+msgstr "And there's plenty of sea left to see."
+
+msgid "Ya conoces: %s."
+msgstr "Now you know: %s."
+
 msgid "Ya llevas %d. Quita uno para escoger otro."
 msgstr "You already carry %d. Drop one to pick another."
 
@@ -891,6 +960,9 @@ msgstr "You've read this one."
 
 msgid "Ya los leíste todos."
 msgstr "You've read them all."
+
+msgid "Ya va en tu bulto."
+msgstr "It's already packed for your next run."
 
 msgid "Zafarse manteniendo la tecla"
 msgstr "Break free by holding the key"

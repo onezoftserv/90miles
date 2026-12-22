@@ -52,6 +52,16 @@ func leave() -> void:
 	pass
 
 
+## abrir-por-internet: what opens this host's port in the router, or null where friends need no port.
+func router_port() -> RouterPort:
+	return null
+
+
+## The game is closing, or this backend is being replaced: leaves nothing of it behind.
+func quit() -> void:
+	pass
+
+
 ## A join target from the launch command line, or null.
 func launch_target(_args: PackedStringArray) -> NetJoinTarget:
 	return null

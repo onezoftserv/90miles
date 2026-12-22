@@ -51,10 +51,9 @@ func test_the_list_is_four_pages_read_in_order_that_fit_the_card() -> void:
 func test_both_things_lie_only_on_the_dark_lighthouse() -> void:
 	var rows: Array[StringName] = []
 	for page: FoundPage in FoundPageTable.standard().pages:
-		if page.variant_id.is_empty():
+		if page.variant_id != DARK:
 			assert_false(page.item_id in [LIST, LETTER], "no other row lays them")
 			continue
-		assert_eq(page.variant_id, DARK)
 		assert_eq(page.poi_id, &"keepers_house")
 		assert_eq(page.islands_per_run, 1)
 		assert_false(page.scaled_by_finds)

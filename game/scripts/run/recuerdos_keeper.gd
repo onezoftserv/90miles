@@ -136,15 +136,22 @@ func close_run(summary: RunSummary) -> void:
 		return
 	_closed = true
 	_count_landing(summary)
+	# el-premio-en-la-mano: the islands and people this profile had never met, before they are counted.
+	var sights: RunPrize = RunPrize.sights(_new_families()) if perfil.runs > 1 else null
+	var people: RunPrize = RunPrize.people(_new_people())
 	for key: String in run_counts:
 		perfil.add_count(key, run_counts[key])
+	var plants_before: int = perfil.plants.size()
+	var recipes_before: int = perfil.taught_recipes.size()
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
-		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
+		summary.carried = Herencia.raised_line(Herencia.keep(perfil, _body, summary.landed))
 	# fruta-roja: every plant the party named this run, kept for good, however the run ended.
 	var plants_known := IdentifyKeeper.of(session)
 	if plants_known != null:
 		perfil.keep_plants(plants_known.known_list())
+	var plants: RunPrize = RunPrize.plants(perfil.plants.slice(plants_before))
+	var recipes: RunPrize = RunPrize.recipes(perfil.taught_recipes.slice(recipes_before))
 	# la-bitacora: the run goes in the log, with what ended this peer's player.
 	var cause: String = ""
 	for entry: Dictionary in summary.entries:
@@ -166,10 +173,34 @@ func close_run(summary: RunSummary) -> void:
 	for id: StringName in opened:
 		var keepsake := Recuerdos.data(id)
 		if keepsake != null:
-			summary.new_keepsakes.append(Habla.field(keepsake, "name"))
+			# el-premio-en-la-mano: with a place free, it comes along to the next run without being asked.
+			var comes: bool = perfil.chosen().size() < Recuerdos.MAX_CHOSEN and perfil.toggle_chosen(id, Recuerdos.MAX_CHOSEN)
+			summary.prizes.append(RunPrize.keepsake(keepsake, comes))
 	# pelos-ganados: the hairs and hats this run won (a hat anyone wore reaches every peer as a flag).
 	for part: LookPart in Estrenos.newly_won(perfil, summary.flags):
-		summary.new_looks.append(Habla.field(part, "name"))
+		summary.prizes.append(RunPrize.look(part))
+	for learned: RunPrize in [plants, recipes, sights, people]:
+		if learned != null:
+			summary.prizes.append(learned)
+
+
+# The island families this run reached that no run before it had, in the journey's own order.
+func _new_families() -> Array[int]:
+	var found: Array[int] = []
+	for family: int in DataEnums.ChainFamily.values():
+		var key: String = Perfil.FAMILY_COUNT % family
+		if run_counts.has(key) and perfil.count_of(key) == 0:
+			found.append(family)
+	return found
+
+
+# The people this run met who had never met this player.
+func _new_people() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for id: StringName in _people:
+		if perfil.count_of(Conocidos.COUNT_KEY % id) == 0:
+			found.append(id)
+	return found
 
 
 ## la-bitacora-larga: what the log keeps of this run beside its line (Perfil.LOG_NUMBERS and LOG_TEXTS).

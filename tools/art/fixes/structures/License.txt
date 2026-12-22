@@ -120,6 +120,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: ahogado.png (three 44x30 frames seen from above: a man lashed with rope to what is left of a raft, his cap over his face and a plastic packet in his shirt pocket; his grave of stones with a cross of two planks and the cap on it; the man again, the pocket empty), in master palette colours; the builder rims each frame
 
+Work: 90 Millas yacht graveyard hand work (los-yates)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: yates.png (thirteen 48x32 frames: six sunk yachts with their goods on deck, the same six with the hatch forced, and a mast and a rail out of a sand bank), in master palette colours; the builder rims each frame
+
 Work: 90 Millas rowboat hand work (los-remos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
