@@ -88,6 +88,21 @@ msgstr "Logbook"
 msgid "Calor"
 msgstr "Heat"
 
+msgid "Cambiar teclas"
+msgstr "Change keys"
+
+msgid "Caminar a la derecha"
+msgstr "Walk right"
+
+msgid "Caminar a la izquierda"
+msgstr "Walk left"
+
+msgid "Caminar abajo"
+msgstr "Walk down"
+
+msgid "Caminar arriba"
+msgstr "Walk up"
+
 msgid "Cancelar"
 msgstr "Cancel"
 
@@ -132,6 +147,12 @@ msgstr "Connection lost"
 
 msgid "Controles"
 msgstr "Controls"
+
+msgid "Copiada"
+msgstr "Copied"
+
+msgid "Copiar"
+msgstr "Copy"
 
 msgid "Correr"
 msgstr "Run"
@@ -202,14 +223,26 @@ msgstr "Join a friend's game with their IP address."
 msgid "Envenenao"
 msgstr "Poisoned"
 
+msgid "Esa dirección no está bien escrita. Una IP son cuatro números con puntos, como 192.168.1.20."
+msgstr "That address is not written right. An IP is four numbers with dots, like 192.168.1.20."
+
+msgid "Esa la usan los menús. Escoge otra."
+msgstr "The menus use that one. Choose another."
+
 msgid "Escala"
 msgstr "Scale"
 
 msgid "Escoge hasta %d para la próxima travesía. Ocupan un hueco en el bulto."
 msgstr "Pick up to %d for the next crossing. Each takes a slot in your bundle."
 
+msgid "Escoge una y pulsa la nueva. Si otra acción la usa, se cambian."
+msgstr "Choose one and press the new one. If another action uses it, they swap."
+
 msgid "Escribe la IP del anfitrión."
 msgstr "Type the host's IP."
+
+msgid "Eso vale en la misma red. Por internet, abre el puerto UDP 7777 en tu router y da tu IP pública."
+msgstr "That works on the same network. Over the internet, forward UDP port 7777 on your router and give your public IP."
 
 msgid "Espacio"
 msgstr "Space"
@@ -217,11 +250,17 @@ msgstr "Space"
 msgid "Esperando al anfitrión…"
 msgstr "Waiting for the host…"
 
+msgid "Esta computadora no está en ninguna red: nadie podrá unirse."
+msgstr "This computer is not on any network: nobody can join."
+
 msgid "Este viaje se pierde."
 msgstr "This run is lost."
 
 msgid "Experiencia %d de %d. %s"
 msgstr "Experience %d of %d. %s"
+
+msgid "Ficha del objeto"
+msgstr "Item card"
 
 msgid "Filtro de píxeles"
 msgstr "Pixel filter"
@@ -310,6 +349,18 @@ msgstr "Licence: %s"
 msgid "Lista de fabricar"
 msgstr "Craft list"
 
+msgid "Lista: abajo"
+msgstr "List: down"
+
+msgid "Lista: arriba"
+msgstr "List: up"
+
+msgid "Lista: derecha"
+msgstr "List: right"
+
+msgid "Lista: izquierda"
+msgstr "List: left"
+
 msgid "Listo"
 msgstr "Done"
 
@@ -333,9 +384,6 @@ msgstr "What you learned: %s"
 
 msgid "Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje."
 msgstr "What you carry from one run to the next: experience, and the keepsakes you pick for the trip."
-
-msgid "Los demás se unen por IP en el puerto UDP 7777. Por internet, abre ese puerto en tu router."
-msgstr "The others join by IP on UDP port 7777. Over the internet, open that port on your router."
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
@@ -412,6 +460,9 @@ msgstr "Fullscreen"
 msgid "Pantalla completa (F11)"
 msgstr "Fullscreen (F11)"
 
+msgid "Para unirse: %s"
+msgstr "To join: %s"
+
 msgid "Pausa"
 msgstr "Paused"
 
@@ -439,6 +490,12 @@ msgstr "Skin: Dark"
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host opens UDP port 7777 on their router."
 
+msgid "Pulsa el botón para: %s"
+msgstr "Press the button for: %s"
+
+msgid "Pulsa la tecla para: %s"
+msgstr "Press the key for: %s"
+
 msgid "Pulsa para seguir"
 msgstr "Press to continue"
 
@@ -463,6 +520,9 @@ msgstr "Recuerdos"
 msgid "Reducir destellos"
 msgstr "Reduce flashes"
 
+msgid "Restablecer"
+msgstr "Reset"
+
 msgid "Sabe hacer: %s"
 msgstr "Can make: %s"
 
@@ -481,6 +541,9 @@ msgstr "Health"
 msgid "Sangrando"
 msgstr "Bleeding"
 
+msgid "Se cambió con: %s"
+msgstr "Swapped with: %s"
+
 msgid "Se perdió la conexión con el anfitrión."
 msgstr "The connection to the host was lost."
 
@@ -495,6 +558,9 @@ msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer t
 
 msgid "Seguir"
 msgstr "Resume"
+
+msgid "Si no entran con esa: %s"
+msgstr "If that one fails: %s"
 
 msgid "Sin malas palabras"
 msgstr "No swearing"
@@ -522,9 +588,6 @@ msgstr "Crossings: %d · Made it: %d · Farthest island: %d"
 
 msgid "Trigueño"
 msgstr "Olive"
-
-msgid "Tu IP: %s"
-msgstr "Your IP: %s"
 
 msgid "Tu nombre, la pantalla, la escala y el volumen."
 msgstr "Your name, the screen, the scale and the volume."

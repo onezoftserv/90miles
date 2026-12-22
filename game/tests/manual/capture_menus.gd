@@ -99,7 +99,7 @@ func _menus() -> void:
 	var lobby := shell.screen as LobbyScreen
 	if lobby != null:
 		if not lobby.addresses.text.is_empty():
-			lobby.addresses.text = "Tu IP: %s" % EXAMPLE_ADDRESS
+			lobby.set_addresses(PackedStringArray([EXAMPLE_ADDRESS, "172.17.0.1"]))
 		await _frames(4)
 		await _shot("menu_lobby_host")
 		if lobby.has_method("ask_close"):

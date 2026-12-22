@@ -149,7 +149,7 @@ func test_enet_requests_are_ready_before_they_return() -> void:
 		assert_eq(NetManager.host_info().port, NetPeers.bound_port(hosting.peer))
 		assert_signal_emitted_with_parameters(NetManager, "hosted", [NetManager.host_info().port])
 		assert_eq(NetManager.lobby_note(),
-				"Los demás se unen por IP en el puerto UDP %d. Por internet, abre ese puerto en tu router." % NetManager.host_info().port)
+				"Eso vale en la misma red. Por internet, abre el puerto UDP %d en tu router y da tu IP pública." % NetManager.host_info().port)
 	assert_null(NetManager.pending_request())
 	var joining := NetManager.request_join(NetJoinTarget.at_address("127.0.0.1", NOBODY_PORT))
 	assert_eq(joining.state, NetRequest.State.READY)
@@ -261,7 +261,7 @@ func test_a_join_nobody_answers_times_out() -> void:
 	assert_eq(request.state, NetRequest.State.FAILED)
 	assert_eq(request.reason, NetFailure.Reason.TIMED_OUT)
 	assert_eq(NetManager.last_failure, NetFailure.Reason.TIMED_OUT)
-	assert_eq(NetManager.failure_text(NetManager.last_failure), "El anfitrión no respondió.")
+	assert_eq(NetManager.failure_text(NetManager.last_failure), "Nadie respondió en esa dirección. Revisa la IP, que la partida esté abierta y que el cortafuegos del anfitrión deje pasar el juego.")
 	assert_true(_offline())
 	assert_has(fake.calls, "leave")
 
@@ -286,17 +286,24 @@ func test_the_watchdog_stops_once_the_host_is_reached() -> void:
 	var server := NetPeers.create_server(0)
 	_servers.append(server)
 	var server_port: int = NetPeers.bound_port(server)
+	# Reached means the versions agreed too (la-direccion-buena), so the host answers the hello.
+	var host := SceneMultiplayer.new()
+	host.auth_callback = func(peer_id: int, _hello: PackedByteArray) -> void: host.complete_auth(peer_id)
+	host.peer_authenticating.connect(func(peer_id: int) -> void: host.send_auth(peer_id, NetVersion.hello()))
+	host.multiplayer_peer = server
 	_fake(1.5)
 	watch_signals(NetManager)
 	var request := NetManager.request_join(NetJoinTarget.at_address("127.0.0.1", server_port))
 	assert_eq(request.state, NetRequest.State.READY)
 	var reached: bool = await wait_until(func() -> bool:
-		server.poll()
+		host.poll()
 		return NetManager.multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED, 1.5)
 	assert_true(reached, "the client reached the host")
 	await wait_until(func() -> bool:
-		server.poll()
+		host.poll()
 		return false, 2.0)
+	host.multiplayer_peer = null
+	host.auth_callback = Callable()
 	assert_signal_emitted(NetManager, "joined")
 	assert_signal_not_emitted(NetManager, "join_failed")
 	assert_true(NetManager.is_online(), "still connected after the timeout would have run out")
@@ -387,14 +394,14 @@ func test_transport_failures_carry_a_reason() -> void:
 
 
 func test_failure_lines_and_the_lobby_note_come_from_the_table() -> void:
-	assert_eq(NetManager.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777]), "No se pudo abrir el puerto 7777.")
-	assert_eq(NetManager.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777], "en"), "Could not open port 7777.")
+	assert_eq(NetManager.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777]), "No se pudo abrir el puerto 7777. Si hay otra partida abierta en esta computadora, ciérrala y prueba otra vez.")
+	assert_eq(NetManager.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777], "en"), "Could not open port 7777. If another game is open on this computer, close it and try again.")
 	assert_eq(NetManager.failure_text(NetFailure.Reason.NONE), "")
 	assert_eq(NetManager.failure_text(NetFailure.Reason.CANCELLED), "")
 	assert_eq(NetManager.lobby_note(), "", "no note while not hosting")
 	NetManager.host(0)
 	var port: int = NetManager.host_info().port
-	assert_eq(NetManager.lobby_note("en"), "Others join by IP on UDP port %d. Over the internet, forward that port on your router." % port)
+	assert_eq(NetManager.lobby_note("en"), "That works on the same network. Over the internet, forward UDP port %d on your router and give your public IP." % port)
 
 
 func test_an_outside_join_is_kept_until_taken() -> void:
@@ -444,7 +451,7 @@ func test_restoring_the_backend_returns_to_enet() -> void:
 	assert_true(NetManager.backend is EnetBackend)
 	assert_eq(NetManager.startup_failure, NetFailure.Reason.NONE)
 	assert_eq(NetManager.backend_profile().id, &"enet")
-	assert_eq(NetManager.backend_profile().join_timeout_s, 0.0, "ENet keeps its own timeout")
+	assert_eq(NetManager.backend_profile().join_timeout_s, 10.0, "ENet is back with its own row")
 	assert_true(_offline())
 	assert_eq(NetManager.host(0), OK, "hosting works again")
 	assert_true(NetManager.multiplayer.multiplayer_peer is ENetMultiplayerPeer)

@@ -91,6 +91,9 @@ func setup(of_piece: SetPieceData, at_cell: Vector2i, over: Node2D) -> void:
 	house = over
 	name = NAME_FORMAT % (piece.id if piece != null else &"none")
 	position = IslandLayout.cell_center(cell)
+	# cada-cayo-suena: what it sounds like while it is open, or for good.
+	if piece != null and piece.voice != null:
+		add_child(PlaceSpeaker.make(piece.voice, func() -> bool: return is_open() or piece.voice.when_closed))
 	if piece != null and piece.scene != null:
 		look = piece.scene.instantiate()
 		look.name = LOOK_NAME

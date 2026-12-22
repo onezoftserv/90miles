@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 class Documents(unittest.TestCase):
     def test_documents_alone_skip_the_long_checks(self) -> None:
-        self.assertFalse(changed.needs_full_run(["TASKS.md", "docs/ISLANDS.md", "docs/art/boat.png", "openspec/specs/audio/spec.md"]))
+        self.assertFalse(changed.needs_full_run(["TASKS.md", "tasks/la-boda.md", "docs/ISLANDS.md", "docs/art/boat.png", "openspec/specs/audio/spec.md"]))
 
     def test_one_other_file_brings_every_check(self) -> None:
         for path in ["game/scripts/data/item_data.gd", "game/assets/CREDITS.md", "game/project.godot", "tools/ci/changed.py",
@@ -84,9 +84,9 @@ class InARepository(unittest.TestCase):
 class TheProject(unittest.TestCase):
     def test_no_check_reads_the_documents(self) -> None:
         """What lets a documents-only change skip the tests: the game, its unit tests and the smoke
-        run never open a file under docs/ or openspec/, or a Markdown file at the top. (The manual
+        run never open a file under docs/, openspec/ or tasks/, or a Markdown file at the top. (The manual
         capture scripts write pictures there; no check runs them.)"""
-        outside = re.compile(r"""["'](?:res://)?\.\./(?:docs|openspec)\b|["'](?:res://)?\.\./[^"'/]+\.md["']""")
+        outside = re.compile(r"""["'](?:res://)?\.\./(?:docs|openspec|tasks)\b|["'](?:res://)?\.\./[^"'/]+\.md["']""")
         found = []
         for script in sorted((ROOT / "game").rglob("*.gd")):
             relative = script.relative_to(ROOT).as_posix()

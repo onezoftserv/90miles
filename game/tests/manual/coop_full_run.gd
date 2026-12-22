@@ -27,6 +27,10 @@ extends Node
 ## fishing XP. The host checks each player brings them once, a rejoin and a crash included, and at
 ## the summary each profile must have counted the landing.
 ##
+## `--langs=es,en,...` gives each program its language by slot, the host first (all Spanish without it),
+## and every program checks that no line of the other language is drawn on its own screen
+## (LanguageWatch). `--words` also prints every text each program drew.
+##
 ## Each check prints "COOPRUN PASS|FAIL <who>: <what> | <detail>". A process quits non-zero on a
 ## fail or on any engine or script error logged. What a player cannot reach quickly by playing
 ## (items in hand, standing somewhere, the patrol gone, a quiet sea, the hour) is set through hooks
@@ -113,6 +117,11 @@ var crash_island: int = 4
 var run_seed: int = 0
 ## `--deadline=S`: real seconds before the run is called stalled.
 var deadline_s: float = 1500.0
+## `--langs=`: the program's own language; its screen is watched when the option is given.
+var language: String = "es"
+var language_watch: LanguageWatch = null
+var _langs: PackedStringArray = []
+var _print_words: bool = false
 var shell: GameShell = null
 var session: CoopSession = null
 var passes: int = 0
@@ -166,6 +175,10 @@ func _ready() -> void:
 			resume = true
 		elif arg.begins_with("--crash-island="):
 			crash_island = int(arg.trim_prefix("--crash-island="))
+		elif arg.begins_with("--langs="):
+			_langs = arg.trim_prefix("--langs=").split(",", false)
+		elif arg == "--words":
+			_print_words = true
 		elif arg == "--sea=quiet":
 			quiet_sea = true
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -177,12 +190,18 @@ func _ready() -> void:
 	Engine.time_scale = speed
 	var who: int = 0 if mode == "host" else slot
 	settings_path = "user://coop_full_run_%s.cfg" % ("host" if who == 0 else "client%d" % who)
+	if who < _langs.size() and Habla.is_locale(_langs[who]):
+		language = _langs[who]
+	if not _langs.is_empty():
+		language_watch = LanguageWatch.made(language)
+		add_child(language_watch)
 	# A program started again after its crash keeps its settings: its player id and secret are
 	# how the host knows it is the same player.
 	if not resume:
 		var config := ConfigFile.new()
 		config.set_value("player", "name", NAMES[who])
 		config.set_value("display", "fullscreen", false)
+		config.set_value("text", "language", language)
 		config.save(settings_path)
 		_seed_profile(who)
 	shell = SHELL_SCENE.instantiate() as GameShell
@@ -2024,5 +2043,10 @@ func _report_and_quit() -> void:
 	for text: String in errors:
 		print("COOPRUN engine error: ", text)
 	_check("no engine or script errors logged", errors.is_empty(), "%d error(s)" % errors.size())
+	if language_watch != null:
+		_check("every line on the screen is in its own language (%s)" % language, language_watch.wrong.is_empty() and not language_watch.seen.is_empty(), str(language_watch.wrong))
+		if _print_words:
+			for text: String in language_watch.seen:
+				print("WORDS %s\t%s\t%s" % [language, text.c_escape(), language_watch.seen[text]])
 	print("COOPRUN summary %s: %d passed, %d failed" % [_who(), passes, fails])
 	get_tree().quit(0 if fails == 0 else 1)

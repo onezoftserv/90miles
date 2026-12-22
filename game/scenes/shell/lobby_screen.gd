@@ -29,6 +29,12 @@ const CLOSE_LINE: String = "Los demás vuelven al inicio."
 const CLOSE_ACTION: String = "Cerrar"
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
+const ADDRESS_TEXT: String = "Para unirse: %s"
+const OTHER_ADDRESSES_TEXT: String = "Si no entran con esa: %s"
+const NO_NETWORK: String = "Esta computadora no está en ninguna red: nadie podrá unirse."
+const COPY_TEXT: String = "Copiar"
+const COPIED_TEXT: String = "Copiada"
+const MAX_OTHER_ADDRESSES: int = 2
 const OFICIO_TEXT: String = "Tu oficio: %s"
 ## la-pinta: loaded when the button is pressed, never preloaded.
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
@@ -59,14 +65,21 @@ var pinta_screen: PintaScreen = null
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
+# What a friend types to join, and whether there are more addresses to try.
+var _spoken: String = ""
+var _has_others: bool = false
 # How many seats are filled.
 var _aboard: int = 0
 
+@onready var panel: Control = $Panel
 @onready var start_button: Button = %Start
 @onready var leave_button: Button = %Leave
 @onready var waiting: Label = %Waiting
 @onready var note: Label = %Note
 @onready var addresses: Label = %Addresses
+@onready var address_row: Control = %AddressRow
+@onready var copy_button: Button = %Copy
+@onready var other_addresses: Label = %OtherAddresses
 @onready var heading: Label = %Heading
 @onready var rematch_line: Label = %RematchLine
 @onready var _rows: VBoxContainer = %Rows
@@ -74,14 +87,10 @@ var _aboard: int = 0
 @onready var pinta_button: Button = %Pinta
 
 
-## The LAN IPv4 addresses worth showing (no loopback, no link-local), sorted: NetPeers.lan_addresses().
-static func local_addresses(all: PackedStringArray) -> PackedStringArray:
-	return NetPeers.lan_addresses(all)
-
-
 func _ready() -> void:
 	start_button.pressed.connect(start_requested.emit)
 	leave_button.pressed.connect(_on_leave)
+	copy_button.pressed.connect(_on_copy)
 	rematch_line.text = REMATCH_LINE
 	rematch_line.visible = rematch
 	oficio_button.pressed.connect(ask_oficio)
@@ -131,8 +140,28 @@ func show_opening() -> void:
 		show_roster({} as Dictionary[int, String])
 
 
-func set_addresses(list: PackedStringArray) -> void:
-	addresses.text = Habla.t("Tu IP: %s") % ", ".join(list) if not list.is_empty() else ""
+## How a friend on the same network joins: `list` with the likeliest address first, which "Copiar"
+## puts on the clipboard, and the rest under it. `port` is named only when it is not the usual one.
+func set_addresses(list: PackedStringArray, port: int = NetPeers.DEFAULT_PORT) -> void:
+	_spoken = NetPeers.spoken_address(list[0], port) if not list.is_empty() else ""
+	if not _spoken.is_empty():
+		addresses.text = Habla.t(ADDRESS_TEXT) % _spoken
+	else:
+		# A backend with no port is joined by invite: it has no address to miss.
+		addresses.text = NO_NETWORK if port > 0 else ""
+	copy_button.text = COPY_TEXT
+	copy_button.visible = not _spoken.is_empty()
+	var rest: PackedStringArray = []
+	for address: String in list.slice(1, 1 + MAX_OTHER_ADDRESSES):
+		rest.append(NetPeers.spoken_address(address, port))
+	other_addresses.text = Habla.t(OTHER_ADDRESSES_TEXT) % ", ".join(rest)
+	_has_others = not rest.is_empty()
+	_refresh_role()
+
+
+func _on_copy() -> void:
+	DisplayServer.clipboard_set(_spoken)
+	copy_button.text = COPIED_TEXT
 
 
 ## The filled seats' names, top to bottom.
@@ -201,12 +230,14 @@ func ask_pinta() -> void:
 		return
 	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	add_child(pinta_screen)
+	MenuLook.hold_behind(panel, true)
 	pinta_screen.changed.connect(pinta_changed.emit)
 	pinta_screen.closed.connect(_on_pinta_closed)
 	pinta_screen.ask(settings)
 
 
 func _on_pinta_closed() -> void:
+	MenuLook.hold_behind(panel, false)
 	if pinta_screen != null:
 		pinta_screen.queue_free()
 		pinta_screen = null
@@ -220,11 +251,13 @@ func ask_oficio() -> void:
 		return
 	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
 	add_child(oficio_screen)
+	MenuLook.hold_behind(panel, true)
 	oficio_screen.closed.connect(_on_oficio_closed)
 	oficio_screen.ask(settings)
 
 
 func _on_oficio_closed() -> void:
+	MenuLook.hold_behind(panel, false)
 	if oficio_screen != null:
 		oficio_screen.queue_free()
 		oficio_screen = null
@@ -250,7 +283,8 @@ func _refresh_role() -> void:
 	var host_view: bool = is_host and not _opening
 	start_button.visible = host_view
 	note.visible = host_view
-	addresses.visible = host_view
+	address_row.visible = host_view and not addresses.text.is_empty()
+	other_addresses.visible = host_view and _has_others
 	waiting.visible = not host_view
 	leave_button.text = CLOSE_TEXT if host_view else LEAVE_TEXT
 	if _opening:

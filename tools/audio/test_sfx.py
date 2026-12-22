@@ -60,10 +60,14 @@ GENERATED_IDS = {
     # 2026-12-16, change lo-que-no-suena: creatures, boats and the stern line that were silent.
     "whale_blow", "remora_suck", "snake_hiss", "dog_growl", "mosquito_whine", "gofast_motor",
     "line_bite", "line_snap", "jetski_motor",
+    # los-pasos: a step for each ground.
+    "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel",
     # 2026-12-22, change el-casco-por-dentro: the wreck's rotten plates.
     "deck_creak", "deck_break",
     # 2026-12-22, change el-animo-se-oye: a flock taking off, a sand crab, and Ánimo up and down.
     "wings_up", "crab_scurry", "morale_up", "morale_down",
+    # cada-cayo-suena: the sounds of single islands and places.
+    "manglar", "ranas", "rompiente", "murmullo", "fiesta", "campana_boya", "ficha_domino",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -78,6 +82,8 @@ LOOPS |= {"radio_concurso"}
 LOOPS |= {"generator_hum"}
 # 2026-12-16, change lo-que-no-suena.
 LOOPS |= {"jetski_motor"}
+# cada-cayo-suena: the beds of single grounds, the queue and the wedding.
+LOOPS |= {"manglar", "ranas", "rompiente", "murmullo", "fiesta"}
 
 
 def rms(samples):

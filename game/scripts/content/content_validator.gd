@@ -385,6 +385,8 @@ static func _check_stay(where: String, data: ContentData) -> PackedStringArray:
 static func _check_radio(where: String, data: ContentData) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	var poi := data as PoiData
+	if poi != null:
+		errors.append_array(_check_voice(where, poi.voice))
 	if poi == null or poi.radio == null:
 		return errors
 	var radio: RadioData = poi.radio
@@ -415,6 +417,18 @@ static func _check_radio(where: String, data: ContentData) -> PackedStringArray:
 			errors.append("%s: its radio's broadcast %s has no station in Spanish and English" % [where, named])
 		if entry.body_es.strip_edges().is_empty() or entry.body_en.strip_edges().is_empty():
 			errors.append("%s: its radio's broadcast %s has no words in Spanish and English" % [where, named])
+	return errors
+
+
+# cada-cayo-suena: the voice of a POI or a set piece is sound and its sound is in the sound bank.
+static func _check_voice(where: String, voice: PlaceVoice) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if voice == null:
+		return errors
+	for problem: String in voice.problems():
+		errors.append("%s: its voice: %s" % [where, problem])
+	if not voice.sound_id.is_empty() and not _sound_in_bank(voice.sound_id):
+		errors.append("%s: its voice's sound %s is not in the sound bank" % [where, voice.sound_id])
 	return errors
 
 
@@ -525,6 +539,7 @@ static func _check_set_pieces(catalog: ContentCatalog, where: String, data: Cont
 	var errors: PackedStringArray = []
 	var piece := data as SetPieceData
 	if piece != null:
+		errors.append_array(_check_voice(where, piece.voice))
 		var ids: Dictionary[StringName, bool] = {}
 		for i: int in piece.choices.size():
 			var choice: ChoiceData = piece.choices[i]

@@ -17,6 +17,7 @@ Spanish is the original language. The writing is full of Cuban slang, political 
 | `docs/ASSETS.md` | Free assets to download and where they go |
 | `openspec/` | OpenSpec project context and capability specs |
 | `TASKS.md` | Ordered task list, from tooling to first playable |
+| `tasks/` | Entries waiting to be folded into `TASKS.md`, one file per pull request |
 | `START.md` | The prompt to paste when starting a coding session |
 | `CLAUDE.md` | Conventions Claude Code follows in this repo |
 
