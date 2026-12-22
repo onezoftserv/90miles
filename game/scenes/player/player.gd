@@ -350,9 +350,10 @@ func _trail_factor(at: Vector2i) -> float:
 # and never got a breather (a stroke is not "still"), so a newcomer could sit adrift for minutes. Now
 # running dry in the water winds the body: it floats on the current, its strokes ignored, and gets its
 # breath back (SurvivalTuning.winded_energy_per_s) up to the breather's cap, then swims again. Land
-# ends it at once. Not on a crossing, which runs its own swim.
+# ends it at once, and so do the shallows, where they stand and wade (donde-da-pie). Not on a crossing, which runs its own swim.
 func _update_winded(at: Vector2i) -> void:
-	if not TerrainQuery.is_water(terrain.terrain_at(at)) or _departed() or meters.tuning == null:
+	var ground: DataEnums.Terrain = terrain.terrain_at(at)
+	if not TerrainQuery.is_water(ground) or TerrainQuery.stands_in(ground) or _departed() or meters.tuning == null:
 		winded = false
 		return
 	if meters.energy <= MovementModel.EXHAUSTED_EPSILON:
