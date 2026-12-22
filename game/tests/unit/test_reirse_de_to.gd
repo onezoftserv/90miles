@@ -34,6 +34,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"libreta_promise_5": "she did not cry, she corrected two knots",
 	&"los_del_motor_ending_robbed_1": "the two who never stop arguing went quiet, and that scared the family",
 	&"meter_morale_25_3": "the old lady's scolding",
+	&"meter_morale_25_8": "crying costs water, and water is dear: a fire is cheaper",
 	&"arrival_esperanza_ii_2": "nobody mentions the first one",
 	&"arrival_wreck_repair_1": "what died was the boat, and it rose again",
 	&"tomas_refuse_vessel_2": "to drown he would have stayed in Cojímar",
