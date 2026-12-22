@@ -207,3 +207,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nevera_abierta.png (the tourists' cooler set down open, two 16x16 frames: a white box with a blue band at its foot and its blue-rimmed lid swung up behind it, the grey inside showing; and one tan lump of load, drawn up to four times inside the box); nevera_abierta_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas patrol plane (la-avioneta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: avioneta.png (two 64x24 frames of a two-engined patrol plane, side-on with its nose toward +x: a white body with a pale belly, a high wing, an upswept tail with an orange tip, one orange band behind the cockpit and four small windows, the propeller a full blade then a blur) and paquete_avioneta.png (24x32: a white and orange parachute with a strapped cardboard box under it); no mark, flag, number or lettering. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

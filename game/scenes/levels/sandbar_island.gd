@@ -266,6 +266,9 @@ func furnish(session: CoopSession) -> void:
 	# el-dron (island-generation "The drone over the far islands"): on a far or final island, when the
 	# drone's set piece rolls there (one stay in ten), its keeper, which flies it from the host.
 	DroneKeeper.furnish(session, built.size, journey_index, _chain_data())
+	# la-avioneta (island-generation "The patrol plane"): on a mid or far island, when the plane's set
+	# piece rolls there, its keeper, which flies it from the host.
+	AvionetaKeeper.furnish(session, built, journey_index, _chain_data())
 	# el-concurso (island-generation "The radio contest at El Loco's cave"): on the rocky key, when the
 	# contest's set piece rolls there (one stay in two), its keeper, which airs it from the host at night.
 	ConcursoKeeper.furnish(session, built, journey_index, _chain_data())

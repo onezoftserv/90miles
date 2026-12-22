@@ -171,3 +171,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pedazo_mapa.png (a torn scrap of a sea chart: tan paper with a ragged right edge, a corner of blue water, a brown bit of land, a dashed line and a red X), pelota_firmada.png (a white baseball with two red seams and a scrawl of dark ink that reads as nothing, shaded grey at its lower right), casete_son.png (a dark pocket tape player seen from the front, its window showing a cassette with a yellow and red label and two reels, one red button and three grey ones; no lettering). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas plane drop icons (la-avioneta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bolsa_de_agua.png (a foil water pouch seen from the front, lit pale at its left, with a white label holding a blue drop) and racion_americana.png (a yellow ration packet with tan edges and three dark strokes that read nothing). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json

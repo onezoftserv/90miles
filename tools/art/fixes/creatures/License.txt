@@ -124,3 +124,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cocodrilo.png (seven 32x16 cells, side-on and facing right, placed pixel by pixel: two with only the eyes and the nostril over the ripples, the head coming up with the jaws shut and then open, the lunge with the jaws wide on red, and two thrashing with the jaws clamped in foam), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas American cutter hand work (la-avioneta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cutter_us.png (four 96x48 frames, 90 Millas' own cutter.png repainted: a white hull with a pale lower strake, a dark boot top and one orange slanted band at the bow; no mark, flag, number or lettering), in master palette colours; creatures.py rims each cell

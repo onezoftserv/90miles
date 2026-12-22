@@ -176,6 +176,16 @@
       "outline": "#000000"
     },
     {
+      "id": "cutter_us",
+      "size": [384, 48],
+      "cell": [96, 48],
+      "layers": [
+        {"hand": "cutter_us.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "hutia",
       "size": [160, 16],
       "cell": [16, 16],

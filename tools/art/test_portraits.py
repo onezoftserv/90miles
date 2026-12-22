@@ -139,10 +139,11 @@ class ShippedPortraitTest(unittest.TestCase):
     def build(self):
         return portraits.build(portraits.load_recipe(), portraits.DEFAULT_FIXES, self.out, palette.load_palette(), palette.outline_set(), log=lambda _line: None)
 
-    def test_the_shipped_recipe_is_rodriguez_at_32x32_rimmed_in_black(self):
-        # art-guardacostas D10: Rodriguez's 32x32 bust, rimmed #000000, from a tracked hand source.
+    def test_the_shipped_portraits_are_32x32_rimmed_in_black(self):
+        # art-guardacostas D10: Rodriguez's 32x32 bust, rimmed #000000, from a tracked hand source;
+        # la-avioneta: Lieutenant Delgado's, the same.
         entries = portraits.load_recipe()["portraits"]
-        self.assertEqual([entry["id"] for entry in entries], ["rodriguez"])
+        self.assertEqual([entry["id"] for entry in entries], ["rodriguez", "teniente_delgado"])
         for entry in entries:
             self.assertEqual(entry["size"], [32, 32], entry["id"])
             self.assertEqual(entry["outline"], "#000000", entry["id"])

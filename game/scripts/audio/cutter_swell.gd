@@ -50,7 +50,7 @@ static func hails(crossing: Crossing) -> int:
 		return 0
 	var cutter: CrossingCutter = crossing.cutter
 	var at := cutter.beat(crossing)
-	if at == null or at.extra == CrossingBeat.CUTTER_IN_PORT:
+	if at == null or at.cutter_side() == CrossingBeat.CUTTER_IN_PORT:
 		return 0
 	var tuning: CutterTuning = cutter.tuning
 	var now: float = crossing.elapsed_s

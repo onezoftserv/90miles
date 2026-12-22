@@ -5,6 +5,12 @@
       "hand": "rodriguez.png",
       "size": [32, 32],
       "outline": "#000000"
+    },
+    {
+      "id": "teniente_delgado",
+      "hand": "teniente_delgado.png",
+      "size": [32, 32],
+      "outline": "#000000"
     }
   ]
 }
