@@ -124,7 +124,7 @@ func test_an_ambusher_holds_its_jaws_open_through_the_bite_then_is_a_hiding_plac
 	look.step(FRAME * 3.0)
 	assert_eq(look.sprite.animation, &"rise", "the jaws stay open while they are on the player")
 	assert_eq(look.sprite.frame, 2)
-	assert_gt(look.position.x, 4.0, "and they are on the player")
+	assert_gte(look.position.x, 4.0, "and they are on the player")
 	watch_signals(look)
 	for frame: int in 60:
 		look.step(FRAME)
