@@ -17,6 +17,9 @@ func before_each() -> void:
 
 func after_each() -> void:
 	TouchNames.on = false
+	# A phone's first launch chose these for the whole program.
+	PlayerInput.one_press = false
+	Letra.size = Letra.Size.NORMAL
 	get_window().size = window_size
 	NetManager.leave()
 	RunSave.new(Perfil.path_beside(settings_path)).forget()
@@ -123,7 +126,8 @@ func test_every_button_has_its_picture_and_every_name_its_letter() -> void:
 		assert_has(TouchNames.PICTURES, made.id)
 	for picture: StringName in TouchNames.PICTURES:
 		assert_true(symbols.has_char(TouchNames.letter(picture).unicode_at(0)), picture)
-	assert_eq(TouchControls.ICONS.get_width(), TouchNames.PICTURES.size() * int(TouchControls.ICON_PX))
+	var icons: Texture2D = _frame().controls.icons
+	assert_eq(icons.get_width(), TouchNames.PICTURES.size() * int(TouchControls.ICON_PX))
 	TouchNames.on = true
 	for action: StringName in TouchNames.ACTIONS:
 		assert_true(InputMap.has_action(action), action)

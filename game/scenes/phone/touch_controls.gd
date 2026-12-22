@@ -17,7 +17,6 @@ enum Mode {
 	WINDOW,
 }
 
-const ICONS: Texture2D = preload("res://assets/art/touch/touch_icons.png")
 const ICON_PX: float = 16.0
 ## The stick: its ring, how far a finger may stray before it means a direction, and how far out it runs.
 const STICK_RADIUS: float = 34.0
@@ -42,6 +41,9 @@ const MIN_FRAMES: int = 3
 const STICK_X: JoyAxis = JOY_AXIS_LEFT_X
 const STICK_Y: JoyAxis = JOY_AXIS_LEFT_Y
 const RUN_BUTTON: JoyButton = JOY_BUTTON_LEFT_SHOULDER
+
+## The buttons' pictures side by side, in TouchNames.PICTURES' order.
+@export var icons: Texture2D
 
 ## Set by PhoneFrame.
 var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
@@ -400,6 +402,8 @@ static func _axis(which: JoyAxis, value: float) -> InputEventJoypadMotion:
 # --- drawing ----------------------------------------------------------------------------------------
 
 func _draw() -> void:
+	if icons == null:
+		return
 	var px: float = float(fit.scale)
 	if mode == Mode.PLAY:
 		_draw_stick(px)
@@ -428,4 +432,4 @@ func _draw_button(made: TouchButton, px: float) -> void:
 	var side: float = dot * ICON_PX
 	var from: Vector2 = (made.center * px - Vector2(side, side) / 2.0).round()
 	var cell := Rect2(TouchNames.PICTURES.find(made.id) * ICON_PX, 0.0, ICON_PX, ICON_PX)
-	draw_texture_rect_region(ICONS, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if made.down else Color(1.0, 1.0, 1.0, fade))
+	draw_texture_rect_region(icons, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if made.down else Color(1.0, 1.0, 1.0, fade))

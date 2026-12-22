@@ -135,7 +135,17 @@ func _process(delta: float) -> void:
 ## How fast it goes, for whoever tries it: frames a second, the game's own work a frame, and memory.
 static func speed_text() -> String:
 	var work_ms: float = (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0
-	return "%d fps · %.1f ms · %d MB" % [int(Performance.get_monitor(Performance.TIME_FPS)), work_ms, OS.get_static_memory_usage() / 1048576]
+	return "%d fps · %.1f ms · %d MB" % [int(Performance.get_monitor(Performance.TIME_FPS)), work_ms, memory_mb()]
+
+
+## What the phone counts as this program's memory; the engine's own count is empty in a release build.
+static func memory_mb() -> int:
+	var status := FileAccess.open("/proc/self/status", FileAccess.READ)
+	while status != null and not status.eof_reached():
+		var line: String = status.get_line()
+		if line.begins_with("VmRSS:"):
+			return line.to_int() / 1024
+	return 0
 
 
 func _log(passed: float) -> void:
