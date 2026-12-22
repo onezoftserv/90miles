@@ -123,3 +123,5 @@ id = &"alfredo"
 name_es = "Doctor Alfredo"
 name_en = "Doctor Alfredo"
 remembers_across_runs = true
+talk_sound_id = &"habla_fagot"
+talk_pitch = 1.0

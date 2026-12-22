@@ -120,3 +120,5 @@ id = &"otros_balseros"
 name_es = "Los balseros"
 name_en = "The balseros"
 remembers_across_runs = true
+talk_sound_id = &"habla_trombon"
+talk_pitch = 1.06

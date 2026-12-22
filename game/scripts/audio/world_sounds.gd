@@ -8,8 +8,9 @@ extends Node
 ##   from, and a splash when it sweeps this peer's own player off.
 ## - el-palo-arde: on that crossing too, its sail set, furled or torn off its yard (CrossingSail.state) and
 ##   crackling while it burns (SeaLightning.mast_burns), and a bolt falling in the sea.
-## - A person calling out over their head (CoopSession.call_shown): the call sound and pitch their
-##   NpcData names ("Sounds" group), so Fefa, Garrido, Eusebio and Yoyo each sound like themselves.
+## - la-habladera: whoever calls out over their head (CoopSession.call_shown: a person, a companion, a soldier,
+##   the patrol boat) or in a bubble (CoopSession.bubble_shown: a player's own line, a quick call) is heard saying
+##   the start of it and how it ends, on their own instrument (HablaVoice), from where they stand by then.
 ## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true).
 ## - A rite held at a rite point (its flowers or its planted cross growing).
 ## - The midday smouldering scrub as it starts and as it flares (LightKeeper.smoke).
@@ -39,6 +40,15 @@ extends Node
 ## changes the simulation, and it works the same solo and offline.
 
 var session: CoopSession = null
+## la-habladera: somebody talking over their head: who (held weakly), on what, the tune, and how far they are in it.
+class Talk extends RefCounted:
+	var speaker: WeakRef = null
+	var voice: HablaVoice = null
+	var line: Habladera = null
+	var db_offset: float = 0.0
+	var chars: float = 0.0
+
+
 ## The peer whose player this is.
 var local_peer: int = CoopSession.HOST_ID
 var tuning: CreatureSoundTuning = null
@@ -59,6 +69,8 @@ var _sail_key: int = 0
 var _sail_state: int = 0
 var _crackle_s: float = 0.0
 var _bolts: WeakRef = null
+# la-habladera: who is talking now, the longest talking first.
+var _talks: Array[Talk] = []
 # Each known boatman body (instance id -> his motor runs).
 var _motors: Dictionary[int, bool] = {}
 # Each known rite point (instance id -> [flowers, cross planted]).
@@ -110,6 +122,7 @@ func _exit_tree() -> void:
 		_ask_hum(hum, 0.0, 0.0)
 	if is_instance_valid(session) and session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.disconnect(_on_call_shown)
+		session.bubble_shown.disconnect(_on_bubble_shown)
 	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
 	if trade != null and trade.answered.is_connected(_on_answered):
 		trade.answered.disconnect(_on_answered)
@@ -126,6 +139,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = CreatureSoundTuning.standard()
 	if not session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.connect(_on_call_shown)
+		session.bubble_shown.connect(_on_bubble_shown)
 	_dice.randomize()
 	_bound = true
 	step()
@@ -137,6 +151,7 @@ func step(delta: float = 0.0) -> void:
 		return
 	_step_swell()
 	_step_sail(delta)
+	_step_talks(delta)
 	_step_motors()
 	_step_rites()
 	_step_smoke()
@@ -256,11 +271,51 @@ func _on_bolt(point: Vector2, _strike: int) -> void:
 
 # --- people ---------------------------------------------------------------------------------------
 
-func _on_call_shown(speaker: Node2D, _text: String) -> void:
-	var npc := speaker as NpcBody
-	if npc == null or not is_instance_valid(npc) or npc.data == null or not session.is_ancestor_of(npc):
+func _on_call_shown(speaker: Node2D, text: String) -> void:
+	_talk(speaker, text)
+
+
+func _on_bubble_shown(speaker: Node2D, text: String) -> void:
+	_talk(speaker, text, HabladeraTuning.standard().bubble_db)
+
+
+# la-habladera: `speaker` says `text`; what they were saying before is dropped, and so is the oldest talk when too
+# many talk at once.
+func _talk(speaker: Node2D, text: String, db_offset: float = 0.0) -> void:
+	if speaker == null or not session.is_ancestor_of(speaker):
 		return
-	_place(npc.data.call_sound_id, npc.global_position, 0.0, npc.data.call_pitch)
+	var voice: HablaVoice = HablaVoice.of(speaker)
+	var line: Habladera = Habladera.of(text, DataEnums.Emotion.NEUTRAL, HabladeraTuning.standard().call_notes)
+	if not voice.talks() or line.syllables.is_empty():
+		return
+	for i: int in range(_talks.size() - 1, -1, -1):
+		if _talks[i].speaker.get_ref() == speaker:
+			_talks.remove_at(i)
+	while _talks.size() >= HabladeraTuning.standard().most_at_once:
+		_talks.pop_front()
+	var talk := Talk.new()
+	talk.speaker = weakref(speaker)
+	talk.voice = voice
+	talk.line = line
+	talk.db_offset = db_offset
+	# It starts at once, whatever letters the line opens with.
+	talk.chars = line.syllables[0].at
+	_talks.append(talk)
+
+
+func _step_talks(delta: float) -> void:
+	for i: int in range(_talks.size() - 1, -1, -1):
+		var talk: Talk = _talks[i]
+		var speaker := talk.speaker.get_ref() as Node2D
+		if speaker == null or speaker.is_queued_for_deletion() or not speaker.is_inside_tree():
+			_talks.remove_at(i)
+			continue
+		var note: Habladera.Syllable = talk.line.due(talk.chars)
+		talk.chars += delta * CaptureScene.REVEAL_CHARS_PER_S
+		if note != null:
+			_place(talk.voice.id, speaker.global_position, talk.db_offset + note.volume_db, talk.voice.pitch * note.pitch, note.vowel)
+		if talk.line.is_over():
+			_talks.remove_at(i)
 
 
 func _step_motors() -> void:
@@ -624,7 +679,7 @@ func ear() -> Variant:
 	return body.global_position if is_instance_valid(body) else null
 
 
-func _place(id: StringName, at: Vector2, db_offset: float = 0.0, pitch: float = 1.0) -> void:
+func _place(id: StringName, at: Vector2, db_offset: float = 0.0, pitch: float = 1.0, take: int = -1) -> void:
 	if id.is_empty():
 		return
 	var from: Variant = ear()
@@ -634,7 +689,7 @@ func _place(id: StringName, at: Vector2, db_offset: float = 0.0, pitch: float = 
 	if heard == null:
 		return
 	played.append(id)
-	_out().play_sfx_at(id, heard.x + db_offset, heard.y, pitch)
+	_out().play_sfx_at(id, heard.x + db_offset, heard.y, pitch, take)
 
 
 func _play(id: StringName, db_offset: float = 0.0) -> void:
