@@ -1,0 +1,100 @@
+{
+ "id": "tune_reef",
+ "about": "The reefs: a son montuno in B flat heard through a mask, marimba and vibraphone for the fish and a muted trumpet for the one who forgot how to swim.",
+ "bpm": 94,
+ "clave": "2-3",
+ "seed": 13,
+ "room": "mar",
+ "form": ["intro", "A", "B", "A2"],
+ "band": {
+  "marimba": {
+   "db": -1,
+   "double": true
+  },
+  "mute": {
+   "voice": "trumpet_mute",
+   "db": -2
+  },
+  "vibes": {
+   "play": "vibes_pad",
+   "db": -14,
+   "center": 66
+  },
+  "bells": {
+   "voice": "vibes",
+   "db": -6
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": -8,
+   "center": 67
+  },
+  "bass": {
+   "play": "bass_tumbao",
+   "db": -3
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -7.5
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -15
+  },
+  "guiro": {
+   "play": "guiro_guaracha",
+   "db": -14
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -10
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Bb6 | Gm7 | Cm7 | F7",
+   "who": ["vibes", "bass", "conga", "maracas"],
+   "lines": {"bells": "rh re F5e D5e Bb4e | rh re D5e Bb4e G4e | rh re Eb5e C5e G4e | rh re C5e A4e F4e"},
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Bb6 | Gm7 | Cm7 | F7",
+    "Bb6 | Gm7 | Cm7 F7 | Bb6"],
+   "who": ["tres", "vibes", "bass", "conga", "maracas", "guiro", "clave"],
+   "lines": {
+    "marimba": [
+     "F4e G4e Bb4q G4e F4e D4q | re D4e F4e G4e Bb4h | G4e Bb4e C5q Bb4e G4e Eb4q | re C4e Eb4e F4e A4h",
+     "F4e G4e Bb4e D5q Bb4e G4q | F4q. D4e Bb3h | C4e Eb4e G4e F4q Eb4e C4q | Bb3q D4e F4e Bb4h"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Eb | Edim7 | Bb/F | G7",
+    "Cm7 | F7 | Bb6 | F7"],
+   "who": ["vibes", "bass", "conga", "maracas", "guiro", "clave"],
+   "lines": {
+    "mute": [
+     "G5q. F5e Eb5q Bb4q | Db5q. Bb4e G4q Bb4q | D5h F5q D5q | B4q. D5e F5h",
+     "Eb5q. D5e C5q G4q | A4q C5q Eb5q. D5e | D5q Bb4e G4e F4h | re F4e A4e C5e Eb5e C5e A4q"],
+    "bells": [
+     "rh re Eb5e G5e Bb5e | rh re Bb5e G5e E5e | rw | rh re G5e F5e D5e",
+     "rw | rw | rh re F5e G5e Bb5e | rw"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Bb6 | Gm7 | Cm7 | F7",
+    "Bb6 | Gm7 | Cm7 F7 | Bb6"],
+   "who": ["tres", "bass", "conga", "maracas", "guiro", "clave"],
+   "lines": {
+    "marimba": [
+     "F4e G4e Bb4q G4e F4e D4q | re D4e F4e G4e Bb4h | G4e Bb4e C5q Bb4e G4e Eb4q | re C4e Eb4e F4e A4h",
+     "F4e G4e Bb4e D5q Bb4e G4q | F4q. D4e Bb3h | C4e Eb4e G4e F4q Eb4e C4q | Bb3q D4e F4e Bb4h"],
+    "mute": [
+     "rw | rh re D5e Bb4e G4e | rw | rh re C5e Eb5e F5e",
+     "D5h. rq | rh re F4e G4e Bb4e | Eb5h C5h | Bb4h. rq"]
+   }
+  }
+ }
+}

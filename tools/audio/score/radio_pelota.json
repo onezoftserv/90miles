@@ -1,0 +1,120 @@
+{
+ "id": "radio_pelota",
+ "about": "What the radio plays while you work: the ball game, by the band in the stands. Everybody drums, everybody holds their breath, the batter strikes out as a trombone, and the next one puts it over the fence.",
+ "bpm": 116,
+ "clave": "2-3",
+ "seed": 105,
+ "room": "sala",
+ "speaker": true,
+ "form": ["A", "wait", "out", "A2", "wait", "hit"],
+ "band": {
+  "trumpet": {
+   "db": 0
+  },
+  "trombone": {
+   "db": -2
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": 0
+  },
+  "clarinet": {
+   "db": -1
+  },
+  "flute": {
+   "db": -3
+  },
+  "bass": {
+   "voice": "tuba",
+   "play": "bass_march",
+   "db": -3
+  },
+  "bombo": {
+   "voice": "bombo",
+   "play": "bombo_conga",
+   "db": -2
+  },
+  "conga": {
+   "play": "conga_comparsa",
+   "db": -5
+  },
+  "pans": {
+   "voice": "sarten",
+   "play": "sartenes",
+   "db": -8
+  },
+  "snare": {
+   "play": "redoblante",
+   "db": -9
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps_clave",
+   "db": -4
+  },
+  "wood": {
+   "voice": "wood_block",
+   "play": "wood_tick",
+   "db": -1
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "Bb | F7 | F7 | Bb",
+    "Bb | F7 | F7 | Bb"],
+   "who": ["bass", "bombo", "conga", "pans"],
+   "lines": {
+    "trumpet": [
+     "D5e F5e re F5e D5q Bb4q | C5e Eb5e re Eb5e C5q A4q | A4e C5e Eb5e C5e F5q Eb5q | D5q Bb4e D5e Bb4q rq",
+     "D5e F5e re F5e D5q Bb4q | C5e Eb5e re Eb5e C5q A4q | A4e C5e Eb5e C5e F5e Eb5e C5e A4e | Bb4q D5e F5e Bb4q rq"],
+    "trombone": [
+     "rw | rh rq F3e A3e | rw | rh rq F3e D3e",
+     "rw | rh rq F3e A3e | rw | rh rq F3e Bb3e"]
+   }
+  },
+  "wait": {
+   "chords": "F7 | F7 | F7 | F7",
+   "who": ["wood"],
+   "lines": {"clarinet": "A4e*0.5 A4e*0.5 rq rh | C5e*0.5 C5e*0.5 rq rh | Eb5e*0.5 Eb5e*0.5 rq Eb5e*0.5 Eb5e*0.5 rq | F5e*0.5 F5e*0.5 F5e*0.5 F5e*0.5 A5h"},
+   "fill": false
+  },
+  "out": {
+   "chords": "Gm | C7 | F7 | F7",
+   "who": ["bass", "snare"],
+   "lines": {"wah": "G4q F4q Eb4q D4q | C4w | rw | rw", "trumpet": "rw | rw | rh F4e A4e C5q | rh A4e C5e Eb5q"},
+   "fill": false
+  },
+  "A2": {
+   "chords": [
+    "Bb | F7 | F7 | Bb",
+    "Bb | F7 | F7 | Bb"],
+   "who": ["bass", "bombo", "conga", "pans", "snare", "claps"],
+   "lines": {
+    "trumpet": [
+     "D5+Bb4e F5+D5e re F5+D5e D5+Bb4q Bb4+F4q | C5+A4e Eb5+C5e re Eb5+C5e C5+A4q A4+F4q | A4+F4e C5+A4e Eb5+C5e C5+A4e F5+C5q Eb5+C5q | D5+Bb4q Bb4+F4e D5+Bb4e Bb4+F4q rq",
+     "D5+Bb4e F5+D5e re F5+D5e D5+Bb4q Bb4+F4q | C5+A4e Eb5+C5e re Eb5+C5e C5+A4q A4+F4q | A4+F4e C5+A4e Eb5+C5e C5+A4e F5+C5e Eb5+C5e C5+A4e A4+F4e | Bb4q D5e F5e Bb4q rq"],
+    "trombone": [
+     "rw | rh rq F3e A3e | rw | rh rq F3e D3e",
+     "rw | rh rq F3e A3e | rw | rh rq F3e Bb3e"]
+   }
+  },
+  "hit": {
+   "chords": [
+    "Bb | Bb | Eb | Eb",
+    "F7 | F7 | Bb | Bb"],
+   "who": ["bass", "bombo", "conga", "pans", "snare", "claps"],
+   "lines": {
+    "trumpet": [
+     "F5+D5q. F5+D5e Bb5+F5q F5+D5q | D5+Bb4e F5+D5e re D5+Bb4e F5+D5h | G5+Eb5q. G5+Eb5e Bb5+G5q G5+Eb5q | Eb5+Bb4e G5+Eb5e re Eb5+Bb4e G5+Eb5h",
+     "A5+F5e A5+F5e re A5+F5e F5+Eb5q F5+C5q | Eb5+C5e Eb5+C5e re C5+A4e Eb5+C5h | D5+Bb4e F5+D5e Bb5+F5q re F5+D5e Bb5+F5q | Bb5+D5q rq Bb5+D5q rq"],
+    "flute": [
+     "Bb5s C6s D6s Eb6s F6h rq | rw | Eb6s D6s Eb6s F6s G6h rq | rw",
+     "rh rq F6e Eb6e | C6q A5q C6q Eb6q | D6e F6e D6e Bb5e D6q F6q | D6q rq Bb6q rq"],
+    "trombone": [
+     "Bb2q D3q F3h | rw | Eb3q G3q Bb3h | rw",
+     "F3q A3q C4h | A3q F3q C3h | Bb2q D3q F3q D3q | Bb2q rq Bb3q rq"]
+   }
+  }
+ }
+}

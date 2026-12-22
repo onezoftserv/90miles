@@ -1,0 +1,135 @@
+# con-los-dedos: the game on an emulated Android phone. It runs when a pull request touches what only a
+# phone uses, or by hand (Actions > Android > Run workflow), and never holds up anything else. It builds
+# the copy tools/build/build.py makes for the emulator, installs it, plays its first minute by fingers
+# (tools/build/check_android.py) and keeps the pictures and the log. The key that signs it is made here and
+# thrown away: a copy for a real phone is signed with the owner's own key on their machine.
+name: Android
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/android.yml"
+      - "game/scenes/phone/**"
+      - "game/scripts/phone/**"
+      - "game/assets/art/touch/**"
+      - "game/assets/fonts/touch_symbols*"
+      - "game/export_presets.cfg"
+      - "tools/build/build.py"
+      - "tools/build/check_android.py"
+      - "tools/build/log_pictures.py"
+      - "tools/build/pictures-requirements.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The same Godot as ci.yml and the same templates as build.yml (tools/build/test_build.py compares them).
+  GODOT_VERSION: "4.7.2"
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+  TEMPLATES_SHA512: "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079"
+  IMAGE: "system-images;android-34;default;x86_64"
+
+jobs:
+  phone:
+    name: Play it on an emulated phone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      # The whole history: the version counts its commits.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Cache Godot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
+
+      - name: Cache the Android template
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot-templates
+          key: godot-templates-${{ env.GODOT_VERSION }}-android-${{ env.TEMPLATES_SHA512 }}
+
+      - name: Install Godot and its Android template
+        run: |
+          set -euo pipefail
+          from="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          bin="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          mkdir -p ~/godot ~/godot-templates
+          if [ ! -x ~/godot/"$bin" ]; then
+            curl -fsSL -o godot.zip "$from/${bin}.zip"
+            echo "${GODOT_SHA512}  godot.zip" | sha512sum -c -
+            unzip -q godot.zip -d ~/godot
+            rm godot.zip
+          fi
+          if [ ! -f ~/godot-templates/version.txt ]; then
+            curl -fsSL -o templates.tpz "$from/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            echo "${TEMPLATES_SHA512}  templates.tpz" | sha512sum -c -
+            unzip -q -j templates.tpz templates/android_release.apk templates/android_debug.apk templates/version.txt -d ~/godot-templates
+            rm templates.tpz
+          fi
+          installed="$HOME/.local/share/godot/export_templates"
+          mkdir -p "$installed"
+          ln -s ~/godot-templates "$installed/$(cat ~/godot-templates/version.txt)"
+          echo "GODOT=$HOME/godot/$bin" >> "$GITHUB_ENV"
+
+      # In the background: the emulator starts while the game is built.
+      - name: Start a phone
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$IMAGE" > sdk.log || { tail -30 sdk.log; exit 1; }
+          echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x phone
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swangle_indirect -memory 4096 -cores 3 > emulator.log 2>&1 &
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/throwaway.keystore"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER=trial GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=throwaway
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" -alias trial -storepass throwaway \
+            -keypass throwaway -keyalg RSA -validity 30 -dname "CN=trial"
+          python3 -I tools/build/build.py --for android-emulator --trial
+
+      - name: Play it
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
+          python3 -I tools/build/check_android.py --emulator build/*-android-emulator.apk
+
+      # A cloud session cannot fetch an artifact: it reads them here (tools/build/log_pictures.py).
+      - name: Print the pictures, small
+        if: always()
+        # The play above says whether it passes; this only shows it.
+        continue-on-error: true
+        run: |
+          head -40 build/check-android/memory.txt || true
+          grep -E " (E|W|F)/(godot|AndroidRuntime|DEBUG|libc)" build/check-android/log.txt | head -60 || true
+          pip install -q --require-hashes --only-binary :all: -r tools/build/pictures-requirements.txt
+          python3 tools/build/log_pictures.py write build/check-android
+
+      - name: Keep the pictures and the log
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: android-check
+          path: |
+            build/check-android
+            emulator.log
+          retention-days: 7

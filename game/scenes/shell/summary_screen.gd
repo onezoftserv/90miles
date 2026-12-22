@@ -305,6 +305,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		scroll.scroll_vertical += SCROLL_STEP_PX
 	elif event.is_action_pressed(&"ui_up", true):
 		scroll.scroll_vertical -= SCROLL_STEP_PX
+	elif TouchNames.on and event.is_action_pressed(&"ui_cancel"):
+		# con-los-dedos: a phone's back goes on to the title.
+		_on_home()
 	else:
 		return
 	if is_inside_tree():

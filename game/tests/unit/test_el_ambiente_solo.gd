@@ -38,7 +38,6 @@ func before_each() -> void:
 	bank = load(SoundBank.STANDARD_PATH) as SoundBank
 	music = shell.hud.get_node_or_null(^"DangerMusic") as DangerMusic
 	music.set_process(false)
-	music.phase_source = func() -> DataEnums.DayPhase: return phase
 	sounds = shell.hud.get_node_or_null(^"RunSounds") as RunSounds
 	sounds.set_process(false)
 	sounds.phase_source = func() -> DataEnums.DayPhase: return phase
@@ -71,15 +70,6 @@ func test_a_squall_brings_the_rain_and_silences_the_birds() -> void:
 	sounds.step(0.1)
 	assert_eq(AudioManager.loop_target(&"rain"), bank.rain_level)
 	assert_eq(AudioManager.loop_target(&"birds_day"), 0.0)
-
-
-func test_the_night_stem_plays_only_at_night_when_calm() -> void:
-	music.step(0.1)
-	assert_eq(AudioManager.music_target(&"music_night"), 0.0, "by day: no night stem")
-	phase = DataEnums.DayPhase.NIGHT
-	music.step(0.1)
-	assert_eq(AudioManager.music_target(&"music_night"), music.tuning.calm_level)
-	assert_true(AudioManager.loop_playing(&"music_night"))
 
 
 func test_the_boss_stem_takes_over_while_its_bar_shows() -> void:

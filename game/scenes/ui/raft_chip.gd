@@ -15,8 +15,19 @@ const RAFT_NAME: NodePath = ^"Raft"
 const HEIGHT_PX: float = 22.0
 const PIP_SIZE: Vector2 = Vector2(3.0, 5.0)
 const PIP_GAP_PX: float = 1.0
-const BAR_HEIGHT_PX: float = 2.0
+const BAR_HEIGHT_PX: float = 5.0
+## el-tablero: the column of the raft's picture (the meters' one), and the gap to its words.
+const MARK_CELL_PX: float = 9.0
+const MARK_GAP_PX: int = 2
+## The bar's bottom row, a step darker than its colour, as the meters' ramps end.
+const SHADES: Dictionary[Color, Color] = {
+	HudStyle.CREAM: Color("#e4b488"),
+	HudStyle.ORANGE: Color("#8f563b"),
+	HudStyle.ALERT: Color("#ac3232"),
+}
 
+## el-tablero: the raft's picture before its words (run_hud.tscn hands it over).
+@export var mark_picture: Texture2D
 ## The crossing HUD this chip read its vessel from on the last refresh, or null ashore.
 var sea_source: Node = null
 ## What the chip shows now, or null while hidden.
@@ -43,7 +54,19 @@ func _ready() -> void:
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.clip_text = true
-	column.add_child(_label)
+	var head := HBoxContainer.new()
+	head.name = &"Head"
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override(&"separation", MARK_GAP_PX)
+	column.add_child(head)
+	var mark := TextureRect.new()
+	mark.name = &"Mark"
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.texture = mark_picture
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	mark.custom_minimum_size = Vector2(MARK_CELL_PX, 0.0)
+	head.add_child(mark)
+	head.add_child(_label)
 	# letra-clara: the words get the whole first row (eight fittings' pips beside them cut "Balsa
 	# 44/120" to "Balsa 44/1"); the bar and the pips share the second, the pips at its right end.
 	var row := HBoxContainer.new()
@@ -160,3 +183,4 @@ func _draw_bar() -> void:
 	_bar.draw_rect(Rect2(Vector2(0.0, top), Vector2(_bar.size.x, BAR_HEIGHT_PX)), HudStyle.TRACK)
 	if readout != null:
 		_bar.draw_rect(Rect2(Vector2(0.0, top), Vector2(bar_fill_px(), BAR_HEIGHT_PX)), readout.color())
+		_bar.draw_rect(Rect2(Vector2(0.0, top + BAR_HEIGHT_PX - 1.0), Vector2(bar_fill_px(), 1.0)), SHADES.get(readout.color(), readout.color()))

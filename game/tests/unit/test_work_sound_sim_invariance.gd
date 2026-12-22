@@ -175,7 +175,7 @@ func _frame(frame: int) -> void:
 		recorder.step_loops(dt)
 		most_chips = maxi(most_chips, fx.chip_count())
 		most_wobbles = maxi(most_wobbles, fx.wobble_count())
-		loudest_radio = maxf(loudest_radio, recorder.loop_target(&"radio_faena"))
+		loudest_radio = maxf(loudest_radio, recorder.loop_target(radio.programme()))
 		loudest_surf = maxf(loudest_surf, recorder.loop_target(&"surf"))
 	WeatherManager.sky.advance(dt)
 
