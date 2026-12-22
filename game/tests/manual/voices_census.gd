@@ -3,6 +3,8 @@ extends Node
 ## on one profile, plays run after run: on each island they talk twice with everybody who stands there,
 ## take along the first two rescued balseros they meet, talk once with each companion on every island after
 ## that and give each a meal and a drink. Nobody fights, starves or sails: only what is said is counted.
+## So that people have something to talk about (se-corrio-la-bola), the run's seed gives an island in two or
+## three its rain, fog or heat, two runs in five a capture and one in seven a broken raft.
 ##   godot --headless --path game res://tests/manual/voices_census.tscn -- --from=1 --runs=10
 ## `--from` is the first run's seed, and the profile is wiped before it. Prints one row a line heard:
 ##   VOZ|<first seed>|<run>|<island>|<npc>|<state>|<line id>
@@ -15,6 +17,9 @@ const TALKS: int = 2
 const MATES: int = 2
 const MEAL: StringName = &"pescado_salao"
 const DRINK: StringName = &"coco"
+## Of ten islands: the weather over each.
+const SKIES: Array[StringName] = [&"calm", &"squall", &"calm", &"neblina", &"calm", &"squall", &"calm", &"caloron", &"calm", &"calm"]
+const CAUGHT_FLAG: StringName = &"ya_hay_acta"
 
 var _from: int = 1
 var _runs: int = 10
@@ -64,6 +69,7 @@ func _play(run_seed: int) -> void:
 			keeper = NpcKeeper.of(_shell.session)
 			keeper.heard.connect(_on_heard)
 		_fresh_player()
+		_what_happened(run_seed, island)
 		await _meet_everybody(keeper)
 		await _mind_companions(keeper)
 		if island < ISLANDS:
@@ -82,6 +88,16 @@ func _on_heard(id: StringName, line_ids: Array[StringName], _first: bool) -> voi
 	for line_id: StringName in line_ids:
 		var entry := talk.entry_of(line_id)
 		print("VOZ|%d|%d|%d|%s|%s|%s" % [_from, _run, _shell.travel.history.current_index(), id, entry.state if entry != null else &"", line_id])
+
+
+# The weather of the island, and what the party has been through by now.
+func _what_happened(run_seed: int, island: int) -> void:
+	var record := _shell.session.run_record
+	_shell.session.climate.weather_id = SKIES[(run_seed * 3 + island * 7) % SKIES.size()]
+	if island == 3 and run_seed % 5 < 2:
+		record.set_flag(CAUGHT_FLAG)
+	if island == 4 and run_seed % 7 == 0:
+		record.set_flag(NewsKeeper.BROKE_FLAG)
 
 
 func _fresh_player() -> void:

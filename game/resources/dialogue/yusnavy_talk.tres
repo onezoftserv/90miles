@@ -562,7 +562,7 @@ script = ExtResource("3_line")
 id = &"yusnavy_noticias_acta"
 speaker_id = &"yusnavy"
 text_es = "Te cogieron robando la base. A mí también, en La Habana. Sacúdete el polvo y a otro turno."
-text_en = "They caught you stealing. Me too, in Havana. Dust yourself off and take your next at-bat."
+text_en = "They caught you stealing second. Me too, in Havana. Dust yourself off and take your next at-bat."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
@@ -644,6 +644,12 @@ kind = 5
 ref_id = &"faro_prendido"
 negate = true
 
+[sub_resource type="Resource" id="Cond_noticias_faro_3"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"caridad_lamp"
+negate = true
+
 [sub_resource type="Resource" id="Line_yusnavy_noticias_faro"]
 script = ExtResource("3_line")
 id = &"yusnavy_noticias_faro"
@@ -652,7 +658,7 @@ text_es = "Un tipo me bateó un fly así de alto una vez. Todavía no ha caído.
 text_en = "A guy hit a pop fly that high off me once. It still hasn't come down."
 emotion = 5
 slot = &"faro"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
 
 [sub_resource type="Resource" id="Cond_noticias_piedra"]
 script = ExtResource("k_condition")
@@ -663,8 +669,8 @@ chain_family = 4
 script = ExtResource("3_line")
 id = &"yusnavy_noticias_piedra"
 speaker_id = &"yusnavy"
-text_es = "El montículo más alto que he visto. Desde aquí hasta mi abuela tira recta."
-text_en = "Tallest mound I ever saw. From up here even my grandma throws a fastball."
+text_es = "El montículo más alto que he visto. Desde ahí hasta mi abuela tira recta."
+text_en = "Tallest mound I ever saw. Off the top of it even my grandma throws a fastball."
 emotion = 5
 slot = &"piedra"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_piedra")])

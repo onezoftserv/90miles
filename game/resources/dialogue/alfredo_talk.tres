@@ -615,8 +615,8 @@ ref_id = &"murio_un_companero"
 script = ExtResource("3_line")
 id = &"alfredo_noticias_companero_murio"
 speaker_id = &"alfredo"
-text_es = "En Hialeah se hace café y se habla mal del alcalde. Café no hay. Empiezo yo."
-text_en = "In Hialeah you make coffee and badmouth the mayor. There's no coffee. I'll start."
+text_es = "En Hialeah, cuando falta uno, se hace café y se habla mal del alcalde. Café no hay. Empiezo yo."
+text_en = "At a wake in Hialeah you make coffee and badmouth the mayor. No coffee here. I'll start."
 emotion = 7
 slot = &"companero_murio"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_companero_murio")])
@@ -705,7 +705,7 @@ ref_id = &"se_quedo_un_companero"
 script = ExtResource("3_line")
 id = &"alfredo_noticias_companero_quedo"
 speaker_id = &"alfredo"
-text_es = "Quedó uno allá. Good people. Que la mata le dé sombra y el cangrejo no le dé conversación."
+text_es = "Se quedó uno allá. Good people. Que la mata le dé sombra y el cangrejo no le dé conversación."
 text_en = "One got left there. Good people. May the palm give them shade and the crab leave them alone."
 emotion = 7
 slot = &"companero_quedo"
@@ -720,8 +720,8 @@ ref_id = &"ya_hay_acta"
 script = ExtResource("3_line")
 id = &"alfredo_noticias_acta"
 speaker_id = &"alfredo"
-text_es = "They caught you? Respira. ¿Te tomaron la presión, o na' más la declaración?"
-text_en = "They caught you? Breathe. Did they take your blood pressure, or just your statement?"
+text_es = "Respira, man. Ellos te toman la declaración, pero nunca la presión. Dame el brazo."
+text_en = "Breathe, man. They'll take your statement, but never your blood pressure. Give me your arm."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
@@ -772,7 +772,7 @@ script = ExtResource("3_line")
 id = &"alfredo_noticias_cielo"
 speaker_id = &"alfredo"
 text_es = "Con ese cielo en Hialeah no quedaba un pan en la tienda. Aquí tampoco. 'Tamos iguales."
-text_en = "With that sky, there wouldn't be a loaf left in Hialeah. Here either. So we're even."
+text_en = "With a sky like that, there's no bread left in any store in Hialeah. None here either. So we're even."
 emotion = 5
 slot = &"cielo"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2")])
@@ -803,6 +803,12 @@ kind = 5
 ref_id = &"faro_prendido"
 negate = true
 
+[sub_resource type="Resource" id="Cond_noticias_faro_3"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"caridad_lamp"
+negate = true
+
 [sub_resource type="Resource" id="Line_alfredo_noticias_faro"]
 script = ExtResource("3_line")
 id = &"alfredo_noticias_faro"
@@ -811,7 +817,7 @@ text_es = "¿Cuántos escalones? No, no. Mi corazón vio esa escalera y pide una
 text_en = "How many steps? No, no. My heart saw those stairs and wants a second opinion."
 emotion = 5
 slot = &"faro"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
 
 [sub_resource type="Resource" id="Cond_noticias_piedra"]
 script = ExtResource("4_condition")

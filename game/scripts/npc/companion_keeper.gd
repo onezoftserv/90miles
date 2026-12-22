@@ -528,21 +528,32 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		lines = npc_talk.state_lines(NO_DOSES_TALK, key)
 	if lines.is_empty():
 		lines = _chat_with_other(member, npc_talk, key)
+	# tania: she reads the patrol's log: when the boat comes round.
+	var watch: StringName = _forecast(body, block)
+	if lines.is_empty() and watch == FORECAST_SOON:
+		lines = npc_talk.state_lines(FORECAST_SOON, key)
 	if lines.is_empty():
-		# se-corrio-la-bola: what just happened comes before the sky and the small talk.
+		# se-corrio-la-bola: what just happened comes before the sky and the small talk, never before a boat about to show.
 		var line := npc_talk.fresh_news(key, by)
 		if line != null:
 			npc_talk.mark_told(line, key)
 			lines.append(line.id)
-	if lines.is_empty() and block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
-		# tania: she reads the patrol's log: when the boat comes round.
-		var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
-		if seconds >= 0.0:
-			lines = npc_talk.state_lines(FORECAST_SOON if seconds <= FORECAST_SOON_S else FORECAST_LATER, key)
+	if lines.is_empty() and not watch.is_empty():
+		lines = npc_talk.state_lines(watch, key)
 	if lines.is_empty():
 		# la-foto: for the player who talks, so a chat variant holds (Ramón's companion chat).
 		lines = npc_talk.state_lines(CHAT, key, by)
 	keeper.say_to(by, body.npc_id, lines, npc_talk.mark_met(key))
+
+
+# tania: which forecast `body` has for whoever asks: a boat about to show, one far off, or none (&"").
+func _forecast(body: CompanionBody, block: CompanionData) -> StringName:
+	if not block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
+		return &""
+	var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
+	if seconds < 0.0:
+		return &""
+	return FORECAST_SOON if seconds <= FORECAST_SOON_S else FORECAST_LATER
 
 
 ## Host, as `route` starts from `anchor` with `riders` (IslandRoutes.start_for): every companion
