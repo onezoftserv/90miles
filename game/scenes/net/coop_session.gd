@@ -513,7 +513,6 @@ func _catch_up(peer_id: int) -> void:
 	if has_node(^"Routes"):
 		(get_node(^"Routes") as IslandRoutes).send_progress(peer_id)
 	_send_kills(peer_id)
-	_send_run_flags(peer_id)
 	join_state_sent.emit(peer_id)
 
 
@@ -689,6 +688,8 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 		reclaimed.set_downed(false)
 	PeerBook.move(_returned, old_peer, new_peer)
 	rebind_player.rpc(old_peer, new_peer)
+	# lo-que-se-perdio: the flags first, as for a joiner (_admit).
+	_send_run_flags(new_peer)
 	receive_world_state.rpc_id(new_peer, join_state())
 	return true
 
@@ -2157,6 +2158,9 @@ func _on_peer_connected(peer_id: int) -> void:
 func _admit(peer_id: int) -> void:
 	_add_player(peer_id)
 	if body(peer_id) != null:
+		# lo-que-se-perdio: the flags first: the island and the crossing the world state brings are
+		# built by them (the almendrón's gate, Caridad's lamp).
+		_send_run_flags(peer_id)
 		receive_world_state.rpc_id(peer_id, join_state())
 
 
