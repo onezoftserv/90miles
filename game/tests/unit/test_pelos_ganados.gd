@@ -111,5 +111,5 @@ func test_solo_a_hat_put_on_in_a_run_is_won_when_it_ends() -> void:
 	var summary := RunSummary.new()
 	summary.flags = shell.session.run_record.flags.duplicate()
 	RecuerdosKeeper.of(shell.session).close_run(summary)
-	assert_eq(summary.new_looks, ["Sombrero de yarey"] as Array[String], "the summary names it")
+	assert_eq(summary.prize_names(RunPrize.Kind.LOOK), ["Sombrero de yarey"] as Array[String], "the summary names it")
 	assert_true(Estrenos.offered(_perfil()).has(&"hair_yarey"), "Tu pinta offers it from now on")

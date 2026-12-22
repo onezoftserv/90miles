@@ -1,9 +1,9 @@
 class_name MeterBar
 extends HBoxContainer
 ## One HUD row on a strict grid (survival-meters "HUD bars", ui-shell "HUD layout"; hud-window-kit
-## design D4): the Spanish label in a 56 px column, a 40x7 bar box at a fixed x (a 1 px outline round
-## a 38x5 bar filled from the meter's own pre-shaded ramp, its empty part the ramp's darkest step),
-## and the value right-aligned. DCSS's `_print_stats_hp` grid and `hp_colour` steps: the label turns
+## design D4; el-tablero): the meter's 7x7 picture, its label in a 38 px column, a 50x7 bar box at a
+## fixed x (a 1 px outline round a 48x5 bar filled from the meter's own pre-shaded ramp, its empty part
+## the ramp's darkest step), and the value right-aligned. DCSS's `_print_stats_hp` grid and `hp_colour` steps: the label turns
 ## a steady orange at the warning step and the alert red at the critical one, and never pulses; at the
 ## critical step the bar's outline and the value pulse instead (SPD's low-health pulse, off the text).
 ## Brogue's `printProgressBar` edge, in palette steps: a fill edge holding less than half a pixel is a
@@ -20,7 +20,7 @@ extends HBoxContainer
 ## and 1 px notches stand just above and below the box at the warning and critical steps, orange and
 ## alert red.
 ## la-travesia (ui-shell "Trend marks on the meters"): a 5×10 cell (`trend_mark`, made here) in the
-## value column's hundreds place, the 8 px left of a value under 100, shows the mark MetersHud works
+## value column's hundreds place, left of a value under 100, shows the mark MetersHud works
 ## out for the meter's recent rate, so the window keeps its 132 px and stays left of the note label.
 ## aviso-a-tiempo: the Salud bar's last part, the health the drains on the body still take, reads
 ## in a dark red inside the fill (`show_owed`; SPD's incoming damage over time, DCSS's poison part).
@@ -39,7 +39,7 @@ const EPSILON: float = 0.001
 ## The shake moves the bar every this many seconds (2 frames at 60).
 const SHAKE_STEP_S: float = 1.0 / 30.0
 ## The bar's fill area, inside the box's 1 px outline.
-const FILL_SIZE: Vector2 = Vector2(38.0, 5.0)
+const FILL_SIZE: Vector2 = Vector2(48.0, 5.0)
 
 ## A value of this many digits leaves no room for the trend mark.
 const TREND_MAX_DIGITS: int = 3
@@ -49,6 +49,8 @@ enum Step { CALM, WARNING, CRITICAL }
 
 @export var meter: DataEnums.Meter = DataEnums.Meter.NONE
 @export var label_text: String = ""
+## el-tablero: the meter's 7×7 picture, left of its word.
+@export var icon_texture: Texture2D = null
 ## The ramp's base colour, kept equal to HurtCueTuning.meter_colors (a test checks both).
 @export var fill_color: Color = Color.WHITE
 ## The meter's 1x5 ramp strip (tools/art/ui_kit.json): highlight, base x3, shade.
@@ -86,6 +88,7 @@ var _shaken: bool = false
 var _glow_left_s: float = 0.0
 var _outline_style: StyleBoxFlat = null
 
+@onready var icon: TextureRect = $Icon
 @onready var label: Label = $Label
 @onready var value_label: Label = $Value
 ## The 40x7 box (outline and bar) that shakes.
@@ -134,6 +137,7 @@ static func step_color(step: Step) -> Color:
 
 
 func _ready() -> void:
+	icon.texture = icon_texture
 	label.text = label_text
 	_outline_style = (outline.get_theme_stylebox(&"panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
 	outline.add_theme_stylebox_override(&"panel", _outline_style)

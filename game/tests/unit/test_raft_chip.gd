@@ -138,7 +138,7 @@ func test_a_pip_per_fitting() -> void:
 	assert_eq(chip.words(), "Balsa 120/120")
 	# letra-clara: this once looked the label up by a path that never matched, so it checked nothing
 	# while eight fittings' pips cut the words to "Balsa 44/1".
-	var words := chip.get_node(^"Column/Words") as Label
+	var words := chip.get_node(^"Column/Head/Words") as Label
 	assert_not_null(words)
 	assert_gte(words.size.x, HudStyle.text_px("Balsa 120/120"), "the longest words fit on their row")
 

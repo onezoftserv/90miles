@@ -167,16 +167,17 @@ def family_rule(folder):
     return ACTOR_RULE if folder in ACTOR_DIRS else STRUCTURE_RULE if folder in STRUCTURE_DIRS else OUTLINE_RULE
 
 
-def outline_problems(path, image, outline_colours, cell, rule=OUTLINE_RULE):
+def outline_problems(path, image, outline_colours, cell, rule=OUTLINE_RULE, foam=False):
     outline = set(outline_colours)
     width, height = cell
     offenders = []
     for top in range(0, image.height - height + 1, height):
         for left in range(0, image.width - width + 1, width):
+            specks = palette.foam_specks(image, (left, top, width, height)) if foam else set()
             for y in range(top, top + height):
                 for x in range(left, left + width):
                     pixel = image.get(x, y)
-                    if pixel[3] == 0 or pixel[:3] in outline:
+                    if pixel[3] == 0 or pixel[:3] in outline or (x, y) in specks:
                         continue
                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                         nx, ny = x + dx, y + dy
@@ -253,7 +254,7 @@ def check_tree(root, palette_colours=None, outline_colours=None, licence_only=No
         if relative.parts[0] in OUTLINE_DIRS:
             cell = (ITEM_CELL, ITEM_CELL) if relative.parts[0] == "items" else (image.width, image.height)
             family = relative.parts[0]
-            problems.extend(outline_problems(shown, image, family_outline(family, outline), cell, family_rule(family)))
+            problems.extend(outline_problems(shown, image, family_outline(family, outline), cell, family_rule(family), family == "creatures"))
     return problems
 
 

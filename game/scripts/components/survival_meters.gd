@@ -14,7 +14,8 @@ signal hallucinating_changed(active: bool)
 signal animo_tier_changed(tier: int)
 signal downed_changed(is_downed: bool)
 signal last_stand_changed(active: bool)
-## A free revive (the Medalla) stood the player up at 0 health.
+## A free revive (the Medalla) stood the player up at 0 health: on the host, and on the player's own
+## peer when the host tells it (la-caridad-te-levanto).
 signal free_revive_used
 ## la-promesa: the player made the promise (max Salud paid), and the promise stood them up.
 signal promise_made

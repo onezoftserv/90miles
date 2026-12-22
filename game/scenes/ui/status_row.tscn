@@ -17,7 +17,7 @@ theme_override_constants/separation = 2
 script = ExtResource("1_row")
 
 [node name="Icon" type="TextureRect" parent="."]
-custom_minimum_size = Vector2(7, 10)
+custom_minimum_size = Vector2(9, 10)
 layout_mode = 2
 mouse_filter = 2
 stretch_mode = 3

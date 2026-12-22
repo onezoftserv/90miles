@@ -132,6 +132,7 @@ func close_run(summary: RunSummary) -> void:
 		perfil.keep_killed(killed)
 	if summary != null:
 		summary.album_seen = perfil.album_seen.size()
+		summary.album_new = said.size()
 		summary.album_total = total_kinds()
 
 

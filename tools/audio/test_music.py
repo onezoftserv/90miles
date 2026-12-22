@@ -21,6 +21,9 @@ PIECE_IDS = {
     "song_son", "song_guaguanco", "song_bolero", "radio_faena", "radio_concurso", "fiesta",
     "ending_todos", "ending_llegada", "ending_solo", "ending_devuelto", "ending_nino", "ending_quedaron", "ending_lost",
     "landing_tune", "lost_tune",
+    "music_night_criolla", "sea_day", "sea_night", "sea_storm",
+    "tune_sandbar", "tune_coast_cay", "tune_reef", "tune_mangrove", "tune_rocky", "tune_lighthouse", "tune_storm", "tune_wreck", "tune_final",
+    "tune_pregon", "tune_sucu", "tune_siesta", "radio_novela", "radio_pelota",
 }
 # The lowest and highest note each instrument is asked for (A4 is 69), as its real player could give it.
 RANGE = {

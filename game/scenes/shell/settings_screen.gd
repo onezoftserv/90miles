@@ -83,6 +83,8 @@ func _ready() -> void:
 	volume_up.pressed.connect(step_volume.bind(1))
 	_show_volume()
 	back_button.pressed.connect(_back)
+	if TouchNames.on:
+		_hide_display()
 	name_field.grab_focus()
 
 
@@ -106,6 +108,13 @@ func _show_fullscreen() -> void:
 	fullscreen_box.set_pressed_no_signal(settings.fullscreen)
 
 
+# con-los-dedos: a phone's picture always fills its glass, so these three rows have nothing to choose.
+func _hide_display() -> void:
+	for row: Control in [fullscreen_box, $Panel/Rows/ScaleLabel, scale_picker, $Panel/Rows/FilterLabel, filter_picker]:
+		row.visible = false
+	panel.reset_size()
+
+
 ## Inside a run the session already sent the name, so the run menu shows every setting but it
 ## (run-menu design D4); the focus moves to the first setting left.
 func hide_name() -> void:
@@ -116,7 +125,7 @@ func hide_name() -> void:
 		row.visible = false
 	# The window ends where its rows do.
 	panel.reset_size()
-	fullscreen_box.grab_focus()
+	(fullscreen_box if fullscreen_box.visible else comfort_button).grab_focus()
 
 
 ## recetas-de-oficio: opens the oficio window over the settings; it saves the pick itself.

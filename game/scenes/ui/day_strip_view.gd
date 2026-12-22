@@ -1,6 +1,6 @@
 class_name DayStripView
 extends Control
-## hud-clarity, ui-shell "Clock strip": the day drawn as a 56×7 box, a 1 px dark outline round the
+## hud-clarity, ui-shell "Clock strip": the day drawn as a 74×7 box, a 1 px dark outline round the
 ## DayStrip parts, with a 2×7 sun-yellow marker at the time of day that stands over the outline at
 ## top and bottom, edged in the outline colour so it reads on the sand and the sun-orange.
 

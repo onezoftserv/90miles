@@ -6,7 +6,7 @@ extends MovementPlayground
 ##   godot --path game res://scenes/dev/coop_playground.tscn -- --join=address[:port]
 ##   godot --path game res://scenes/dev/coop_playground.tscn -- --solo
 ## or from its panel. Over the internet the host forwards UDP 7777 to its machine by hand (no
-## UPnP). It prints "coop:" status lines so two headless processes can be checked from logs.
+## UPnP here). It prints "coop:" status lines so two headless processes can be checked from logs.
 
 const SPAWN_POINTS: Array[Vector2] = [
 	Vector2(40.0, 200.0), Vector2(72.0, 200.0), Vector2(40.0, 232.0), Vector2(72.0, 232.0),

@@ -226,13 +226,11 @@ func test_solo_a_first_run_opens_the_photo_and_the_summary_says_so() -> void:
 	keeper.count(Perfil.CAPTURED_COUNT)
 	var summary := RunSummary.new()
 	LibretaKeeper.of(shell.session).close_run(summary)
-	assert_eq(summary.new_keepsakes, ["Foto de la familia", "Pluma de galleguito"] as Array[String])
+	assert_eq(summary.prize_names(RunPrize.Kind.KEEPSAKE), ["Foto de la familia", "Pluma de galleguito"] as Array[String])
 	var read := Perfil.load_from(Perfil.path_beside(settings_path))
 	assert_true(read.has_keepsake(&"foto_familia"))
 	assert_eq(read.count_of(Perfil.CAPTURED_COUNT), 1)
-	var screen := SummaryScreen.new()
-	assert_eq(SummaryScreen.NEW_KEEPSAKE % "Foto de la familia", "Nuevo recuerdo: Foto de la familia. Escógelo en Recuerdos.")
-	screen.free()
+	assert_eq(summary.prizes[0].title(), "Recuerdo nuevo: Foto de la familia.")
 
 
 func test_solo_a_raft_crossing_and_getting_up_count() -> void:

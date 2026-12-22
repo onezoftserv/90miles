@@ -1,0 +1,111 @@
+{
+ "id": "tune_siesta",
+ "about": "Any island by day: noon, in E flat. It is too hot to do anything, so this one mostly doesn't. A marimba in a hammock, a clarinet that starts to say something, and a trombone that is already snoring.",
+ "bpm": 84,
+ "seed": 103,
+ "room": "patio",
+ "loud_db": -18.0,
+ "form": ["intro", "A", "B", "A2"],
+ "band": {
+  "marimba": {
+   "db": -1
+  },
+  "clarinet": {
+   "db": -3
+  },
+  "whistle": {
+   "db": -6,
+   "octave": 1
+  },
+  "snore": {
+   "voice": "trombone_wah",
+   "db": -3
+  },
+  "flute": {
+   "db": -9,
+   "octave": 1
+  },
+  "guitar": {
+   "play": "guitar_arpeggio",
+   "db": -11,
+   "center": 57
+  },
+  "pad": {
+   "voice": "vibes",
+   "play": "vibes_pad",
+   "db": -14,
+   "center": 66
+  },
+  "bass": {
+   "play": "bass_two",
+   "db": -6
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -16
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_bolero",
+   "db": -14
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Eb | Cm7 | Fm7 | Bb7",
+   "who": ["guitar", "bass", "maracas"],
+   "lines": {"snore": "rw | rw | rw | rh Bb2q F3e*0.5 re"}
+  },
+  "A": {
+   "chords": [
+    "Eb | Cm7 | Fm7 | Bb7",
+    "Eb | Cm7 | Fm7 Bb7 | Eb"],
+   "who": ["guitar", "bass", "maracas", "pad"],
+   "lines": {
+    "marimba": [
+     "re Bb4e Bb4e C5e Bb4q G4q | re G4e G4e Bb4e Eb4h | re C5e C5e Eb5e D5q Bb4q | C5e Ab4e F4q re D4e F4q",
+     "re Bb4e Bb4e C5e Eb5q C5q | Bb4e G4e re Eb4e G4h | Ab4e C5e re Ab4e F4e D4e F4q | Eb4h. rq"],
+    "snore": [
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rq G2q Eb3e*0.5 re rq"]
+   },
+   "fill": false
+  },
+  "B": {
+   "chords": [
+    "Ab | Gm7 | Fm7 | Bb7",
+    "Ab | Adim7 | Eb/Bb C7 | Fm7 Bb7"],
+   "who": ["guitar", "bass", "maracas", "pad", "bongo"],
+   "lines": {
+    "clarinet": [
+     "C5q. Eb5e G5h | F5q. D5e Bb4h | Ab4q C5q Eb5q. C5e | D5h. rq",
+     "C5e Eb5e re Ab5e G5q Eb5q | C5e Eb5e re Gb5e Eb5h | G5q. Eb5e E5q. C5e | Ab4q C5q D5q F5q"],
+    "snore": [
+     "rw | rw | rw | rh Bb2q F3e*0.5 re",
+     "rw | rw | rw | rw"]
+   },
+   "fill": false
+  },
+  "A2": {
+   "chords": [
+    "Eb | Cm7 | Fm7 | Bb7",
+    "Eb | Cm7 | Fm7 Bb7 | Eb"],
+   "who": ["guitar", "bass", "maracas", "pad", "bongo"],
+   "lines": {
+    "marimba": [
+     "re Bb4e Bb4e C5e Bb4q G4q | re G4e G4e Bb4e Eb4h | re C5e C5e Eb5e D5q Bb4q | C5e Ab4e F4q re D4e F4q",
+     "re Bb4e Bb4e C5e Eb5q C5q | Bb4e G4e re Eb4e G4h | Ab4e C5e re Ab4e F4e D4e F4q | Eb4h. rq"],
+    "whistle": [
+     "rw | rh re Eb5e D5e C5e | rw | rw",
+     "rw | rh re G5e F5e Eb5e | rw | rq G4q Bb4q Eb5q"],
+    "flute": [
+     "rw | rw | rw | Bb5s C6s Bb5s C6s Bb5s C6s Bb5s C6s Bb5e re rq",
+     "rw | rw | rw | rw"],
+    "snore": [
+     "rw | rw | rw | rh Bb2q F3e*0.5 re",
+     "rw | rw | rw | rq G2q Eb3e*0.5 re rq"]
+   },
+   "fill": false
+  }
+ }
+}

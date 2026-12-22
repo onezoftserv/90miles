@@ -86,9 +86,9 @@ func test_calor_is_a_thermometer() -> void:
 	# The track holds the three tints from left to right, below 50, 50 to 75 and 75 up; no plain
 	# empty colour shows at heat 2.
 	assert_almost_eq(tints[0].position.x, 0.0, 0.01)
-	assert_almost_eq(tints[1].position.x, 19.0, 0.01, "50% of 38 px")
-	assert_almost_eq(tints[2].position.x, 28.0, 0.51, "75% of 38 px")
-	assert_almost_eq(tints[2].end.x, 38.0, 0.01)
+	assert_almost_eq(tints[1].position.x, 24.0, 0.01, "50% of 48 px")
+	assert_almost_eq(tints[2].position.x, 36.0, 0.01, "75% of 48 px")
+	assert_almost_eq(tints[2].end.x, 48.0, 0.01)
 	assert_eq(heat.empty_shown(), false, "the zones replace the plain empty colour")
 	var notches := heat.notch_xs()
 	assert_eq(notches.size(), 2, "notches at 50 and 75")

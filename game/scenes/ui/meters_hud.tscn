@@ -9,6 +9,12 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/ramp_heat.png" id="r_heat"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/ramp_energy.png" id="r_energy"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/ramp_morale.png" id="r_morale"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/meter_health.png" id="m_health"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/meter_thirst.png" id="m_thirst"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/meter_hunger.png" id="m_hunger"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/meter_energy.png" id="m_energy"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/meter_morale.png" id="m_morale"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/meter_heat.png" id="m_heat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/status_row.tscn" id="5_status"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/status_sunstroke.png" id="i_sunstroke"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/status_bleeding.png" id="i_bleeding"]
@@ -54,6 +60,7 @@ theme_override_constants/separation = 0
 [node name="Health" parent="Panel/Bars" instance=ExtResource("2_bar")]
 layout_mode = 2
 meter = 6
+icon_texture = ExtResource("m_health")
 label_text = "Salud"
 fill_color = Color(0.41568627, 0.74509804, 0.18823529, 1)
 ramp = ExtResource("r_health")
@@ -64,6 +71,7 @@ glows_on_drain = true
 [node name="Thirst" parent="Panel/Bars" instance=ExtResource("2_bar")]
 layout_mode = 2
 meter = 1
+icon_texture = ExtResource("m_thirst")
 label_text = "Sed"
 fill_color = Color(0.38823529, 0.60784314, 1, 1)
 ramp = ExtResource("r_thirst")
@@ -72,6 +80,7 @@ empty_color = Color(0.24705882, 0.24705882, 0.45490196, 1)
 [node name="Hunger" parent="Panel/Bars" instance=ExtResource("2_bar")]
 layout_mode = 2
 meter = 2
+icon_texture = ExtResource("m_hunger")
 label_text = "Hambre"
 fill_color = Color(0.85098039, 0.62745098, 0.4, 1)
 ramp = ExtResource("r_hunger")
@@ -80,6 +89,7 @@ empty_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 [node name="Energy" parent="Panel/Bars" instance=ExtResource("2_bar")]
 layout_mode = 2
 meter = 4
+icon_texture = ExtResource("m_energy")
 label_text = "Energía"
 fill_color = Color(0.98431373, 0.94901961, 0.21176471, 1)
 ramp = ExtResource("r_energy")
@@ -88,6 +98,7 @@ empty_color = Color(0.32156863, 0.29411765, 0.14117647, 1)
 [node name="Morale" parent="Panel/Bars" instance=ExtResource("2_bar")]
 layout_mode = 2
 meter = 5
+icon_texture = ExtResource("m_morale")
 label_text = "Ánimo"
 fill_color = Color(0.84313725, 0.48235294, 0.72941176, 1)
 ramp = ExtResource("r_morale")
@@ -96,6 +107,7 @@ empty_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 [node name="Heat" parent="Panel/Bars" instance=ExtResource("2_bar")]
 layout_mode = 2
 meter = 3
+icon_texture = ExtResource("m_heat")
 label_text = "Calor"
 fill_color = Color(0.8745098, 0.44313725, 0.14901961, 1)
 ramp = ExtResource("r_heat")

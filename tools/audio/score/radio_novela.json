@@ -1,0 +1,125 @@
+{
+ "id": "radio_novela",
+ "about": "What the radio plays while you work: the four o'clock soap opera, without the words. She (a clarinet) knows everything, he (a trombone with a plunger) can explain, the violins gasp, and in the best part they cut to an advertisement for a soap nobody can find.",
+ "bpm": 96,
+ "clave": "2-3",
+ "seed": 104,
+ "room": "sala",
+ "speaker": true,
+ "form": ["sting", "talk", "gasp", "talk2", "gasp", "ad"],
+ "band": {
+  "violins": {
+   "db": -1
+  },
+  "clarinet": {
+   "db": 0
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": 0
+  },
+  "whistle": {
+   "db": -2
+  },
+  "marimba": {
+   "db": -3
+  },
+  "piano": {
+   "play": "piano_soft",
+   "db": -7,
+   "center": 60,
+   "count": 4
+  },
+  "bass": {
+   "play": "bass_long",
+   "db": -3
+  },
+  "guitar": {
+   "play": "guitar_bolero",
+   "db": -9,
+   "center": 57
+  },
+  "low": {
+   "voice": "trombone",
+   "db": -2
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_bolero",
+   "db": -13
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -14
+  },
+  "guiro": {
+   "voice": "guiro",
+   "play": "guiro_cha",
+   "db": -13
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps",
+   "db": -6
+  }
+ },
+ "sections": {
+  "sting": {
+   "chords": "Cm | Fm | G7 | Cm",
+   "who": ["piano", "bass"],
+   "lines": {"violins": "G5q. Ab5e G5q Eb5q | F5q. Ab5e C5h | B4q D5q F5q. D5e | Eb5h. rq", "low": "C3h G3h | F3h C3h | G3h B2h | C3h. rq"},
+   "fill": false
+  },
+  "talk": {
+   "chords": [
+    "Cm | Fm | G7 | Cm",
+    "Ab | Fm | D7 | G7"],
+   "who": ["guitar", "bass", "bongo"],
+   "lines": {
+    "clarinet": [
+     "G4e C5e Eb5q D5e C5e B4e C5e | C5e Ab4e C5e F5e C5h | rw | rh rq Eb5e*0.5 Eb5e*0.5",
+     "Eb5e C5e Ab4e C5e Eb5q Eb5q | F5e Eb5e C5e Ab4e C5h | rw | rh rq D5e*0.5 F5e*0.5"],
+    "wah": [
+     "rw | rh rq re G3e | B3e D4e F4e D4e B3q G3q | C4e G3e Eb4e C4e G3q rq",
+     "rw | rh rq re A3e | D4e F#4e A4e F#4e D4q A3q | B3e D4e G3e B3e D4q rq"]
+   },
+   "fill": false
+  },
+  "gasp": {
+   "chords": "F#dim7 | G7",
+   "who": ["bass"],
+   "lines": {"violins": "C5et D5et Eb5et F#5h. | D5et E5et F5et G5h.", "low": "F#3w | G3w", "piano": "rq Eb4+F#4+A4h. | rq F4+G4+B4h."},
+   "fill": false
+  },
+  "talk2": {
+   "chords": [
+    "Cm | Bb7 | Ab7 | G7",
+    "Cm | Fm | Cm G7 | Cm"],
+   "who": ["guitar", "bass", "bongo"],
+   "lines": {
+    "clarinet": [
+     "Eb5e Eb5e re Eb5e C5e Eb5e G5q | F5e D5e Bb4e D5e F5q rq | rw | rw",
+     "G5e Eb5e C5e Eb5e G5q rq | Ab5e F5e C5e F5e Ab5q rq | G5e Eb5e C5q B4e D5e G4q | C5h rh"],
+    "wah": [
+     "rw | rw | C4e Eb4e re C4e Ab3e C4e Eb4q | D4e B3e re B3e G3q rq",
+     "rh rq re G3e | rh rq re Ab3e | rw | rq C4e G3e Eb4e*0.5 re rq"]
+   },
+   "fill": false
+  },
+  "ad": {
+   "chords": [
+    "C | Am7 | Dm7 G7 | C",
+    "C | Am7 | Dm7 G7 | C"],
+   "who": ["bass", "guitar", "maracas", "guiro", "claps"],
+   "lines": {
+    "whistle": [
+     "G5e E5e G5e A5e G5q E5q | C5e E5e G5e E5e A5h | F5e D5e F5e A5e G5e F5e D5e B4e | C5q E5q G5q rq",
+     "G5e E5e G5e A5e G5q E5q | C5e E5e G5e E5e A5h | F5e D5e F5e A5e G5e F5e D5e B4e | C5q G5q C6q rq"],
+    "marimba": [
+     "rw | rw | rw | rh C6e G5e E5e G5e",
+     "E5e C5e E5e F5e E5q C5q | A4e C5e E5e C5e E5h | D5e A4e D5e F5e D5e B4e G4e F4e | E4q E5q E5q rq"]
+   },
+   "fill": false
+  }
+ }
+}
