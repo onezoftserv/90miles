@@ -47,7 +47,7 @@ Run from the repo root. Do not skip ahead to code.
 - **Host authority.** Every gameplay state lives on the host. Clients send intents.
 - **Reference games are read-only.** Study the files listed in `reference/README.md`, then write GDScript from scratch. Never paste from them.
 - **Writing.** Spanish first. Handwritten lines in `game/resources/dialogue/`. AI lines come from `backend/` with fallbacks. No invented quotes attributed to real politicians.
-- **Keep TASKS.md current** and end each session by updating the "Done" section with dates.
+- **Keep the task list current** through `tasks/<change>.md` files, one per pull request (`tasks/README.md`), not by editing `TASKS.md`.
 
 ## 5. Decisions already made (don't reopen)
 
@@ -98,6 +98,6 @@ Run from the repo root. Do not skip ahead to code.
 - [ ] Project runs clean through the Godot MCP
 - [ ] Tests pass (`godot --headless --path game -s res://tests/smoke.gd`, then GUT; see CLAUDE.md Testing)
 - [ ] OpenSpec change archived or left clearly in progress in `openspec/changes/`
-- [ ] `TASKS.md` updated, including "Done"
+- [ ] The task list updated: a `tasks/<change>.md` entry (`tasks/README.md`)
 - [ ] Commit with a conventional message; push
 - [ ] Note any spec you changed in the commit body

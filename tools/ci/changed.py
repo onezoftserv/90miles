@@ -2,7 +2,7 @@
 
 A pull request that touches nothing but documents skips the unit tests and the co-op run, because
 nothing they load can have changed; it still runs the import, the smoke run and the tool tests.
-Documents are files under docs/ and openspec/, and Markdown files at the top of the repository
+Documents are files under docs/, openspec/ and tasks/, and Markdown files at the top of the repository
 (TASKS.md, CLAUDE.md, README.md and the like). Everything else, a credits or licence file under
 game/ included, gets the full run, and so does any doubt: a push, an empty change, or a git error.
 
@@ -15,7 +15,7 @@ import argparse
 import subprocess
 import sys
 
-DOCUMENT_FOLDERS = ("docs/", "openspec/")
+DOCUMENT_FOLDERS = ("docs/", "openspec/", "tasks/")
 
 
 def is_document(path: str) -> bool:
