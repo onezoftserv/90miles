@@ -33,6 +33,13 @@ extends Node
 ## at once (`break_table`), each told why. Dawn ends it too, before the sleepers are paid: a game of a
 ## full night (`full_night_s`) is `full`, and nobody at the table gets the night's energy. Either way the
 ## host emits `table_ended`; the keeper of the game pays for a full one. Their screen is not darkened.
+##
+## la-espera (survival-meters "Waiting for the dark"): a sixth state, WAIT. When the raft is built and a
+## patrol boat would see it launch by day (Objective.raft_waits), a player in shade may lie down until
+## the dark. It gives nothing: it only counts as asleep for the faster pace, as the siesta does, so a
+## party with nothing left to do lets the day go by in seconds and pays the same thirst and hunger for
+## it. It ends at nightfall, or as soon as the launch may go (a squall, fog), and by whatever wakes a
+## sleeper; a thirst down to `wait_thirst_min` ends it too, before it hurts.
 
 ## Every peer: who rests changed (the party count with it).
 signal rest_changed
@@ -50,6 +57,8 @@ enum State {
 	BED,
 	## el-domino: at the dominoes table, awake, at night (PlayerBody.REST_TABLE by value).
 	DOMINO,
+	## la-espera: lying in shade by day until the raft may launch.
+	WAIT,
 }
 
 ## Why a player could not lie down, or what woke them. Each has its line in hud_text.tres.
@@ -84,6 +93,11 @@ enum Note {
 	TABLE_DARK,
 	TABLE_PLAYED,
 	TABLE_SHORT,
+	## la-espera: no waiting in the sun, and how the wait ended (night fell; nobody would see the launch
+	## any more).
+	WAIT_SUN,
+	WOKE_NIGHT,
+	WOKE_CLEAR,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -122,8 +136,15 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.TABLE_DARK: &"rest_table_dark",
 	Note.TABLE_PLAYED: &"rest_table_played",
 	Note.TABLE_SHORT: &"rest_table_short",
+	Note.WAIT_SUN: &"rest_wait_sun",
+	Note.WOKE_NIGHT: &"rest_woke_night",
+	Note.WOKE_CLEAR: &"rest_woke_clear",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade"]
+
+## The eyes-closed title and the standing hint of each rest that has them.
+const TITLE_KEYS: Dictionary[int, StringName] = {State.SLEEP: &"rest_sleep", State.SIESTA: &"rest_siesta", State.WAIT: &"rest_wait"}
+const HINT_KEYS: Dictionary[int, StringName] = {State.SLEEP: &"rest_hint_sleep", State.SIESTA: &"rest_hint_siesta", State.WAIT: &"rest_hint_wait"}
 
 var tuning: RestTuning = RestTuning.standard()
 ## This peer's screen fade (the shell's). Found by itself when not given; none in a bare test.
@@ -135,6 +156,9 @@ var threat_source: Callable = Callable()
 ## la-cama: Host: whether the island's hurricane is warned or blowing (the bed is closed then). The
 ## default asks the island's HurricaneKeeper.
 var storm_source: Callable = Callable()
+## la-espera: every peer: whether the raft is built and a boat would see it launch by day. The default
+## asks the Objective, so the wait is offered exactly while the goal row says to wait for the dark.
+var wait_source: Callable = Callable()
 ## la-cama: this peer: the time of day (seconds since dawn) its own player gets up from a bed, as the
 ## host last said; below 0, none.
 var bed_until_s: float = -1.0
@@ -257,13 +281,14 @@ func local_state() -> State:
 	return state_of(_local_id())
 
 
-## What `body` would do if it lay down now: a siesta at siesta time, sleep at night, else nothing.
+## What `body` would do if it lay down now: sleep at night, a siesta at siesta time, la-espera: the wait
+## for the dark while the raft waits for it, else nothing.
 func kind_for(body: PlayerBody) -> State:
 	if body.climate.phase == DataEnums.DayPhase.NIGHT:
 		return State.SLEEP
 	if body.climate.phase == DataEnums.DayPhase.DAY and tuning.is_siesta_time(body.climate.time_of_day_s):
 		return State.SIESTA
-	return State.AWAKE
+	return State.WAIT if _raft_waits() else State.AWAKE
 
 
 ## Why `body` cannot lie down where it stands now, or Note.NONE. The threat is the host's to add
@@ -279,6 +304,10 @@ func refusal_for(body: PlayerBody) -> Note:
 		return Note.THIRST
 	if kind == State.SIESTA:
 		return Note.NONE if body.terrain.is_shaded(cell) else Note.NO_SHADE
+	if kind == State.WAIT:
+		if body.meters.thirst <= tuning.wait_thirst_min:
+			return Note.THIRST
+		return Note.NONE if body.terrain.is_shaded(cell) else Note.WAIT_SUN
 	return Note.NONE if _has_bed(body) else Note.NO_FIRE
 
 
@@ -288,11 +317,13 @@ func note_text(note: int) -> String:
 	return _texts().line(key, CoopSession.locale_of(_session)) if not key.is_empty() else ""
 
 
-## "2 de 3 durmiendo", or "" for a party of one.
+## "2 de 3 durmiendo" (la-espera: "2 de 3 descansando" for a siesta or a wait), or "" for a party of one.
 func count_text() -> String:
 	if needed <= 1:
 		return ""
-	return _texts().line(&"rest_count", CoopSession.locale_of(_session)) % [asleep, needed]
+	var state: State = local_state()
+	var key: StringName = &"rest_wait_count" if state == State.SIESTA or state == State.WAIT else &"rest_count"
+	return _texts().line(key, CoopSession.locale_of(_session)) % [asleep, needed]
 
 
 ## el-domino: "2 de 3 jugando o durmiendo" for a player at the table, or "" for a party of one.
@@ -344,8 +375,10 @@ func rest_for(peer: int) -> Note:
 	if why != Note.NONE:
 		return why
 	var kind: State = kind_for(body)
-	if kind == State.SLEEP and _threat():
+	if _threat():
 		return Note.THREAT
+	if kind == State.WAIT and _storm():
+		return Note.BED_STORM
 	_states[peer] = kind
 	_health[peer] = body.meters.health
 	_dirty = true
@@ -483,8 +516,7 @@ func step(delta: float) -> void:
 		# el-domino: a threat ends the game at the table too.
 		break_table(Note.WOKE_THREAT)
 		for peer: int in _states.keys():
-			if _states[peer] == State.SLEEP or _states[peer] == State.BED:
-				wake_for(peer, Note.WOKE_THREAT)
+			wake_for(peer, Note.WOKE_THREAT)
 	_share()
 	_set_rate(tuning.sleep_rate if _all_asleep() else 1.0)
 
@@ -525,11 +557,20 @@ func _step_peer(peer: int, delta: float) -> void:
 		wake_for(peer, Note.THIRST)
 		return
 	if _states[peer] == State.SIESTA:
-		if kind_for(body) != State.SIESTA:
+		var next: State = kind_for(body)
+		if next == State.WAIT:
+			# la-espera: the siesta's hours are over and the raft still waits: they stay down.
+			_states[peer] = State.WAIT
+			_dirty = true
+			return
+		if next != State.SIESTA:
 			wake_for(peer, Note.WOKE_SIESTA)
 			return
 		body.meters.rest(delta, tuning.siesta_energy_per_s, tuning.siesta_thirst_per_s)
 		_heal(body, delta)
+		return
+	if _states[peer] == State.WAIT:
+		_step_wait(peer, body)
 		return
 	if kind_for(body) != State.SLEEP:
 		# Dawn is `_dawn`'s to announce; this is a sleeper the clock left behind (a host sync).
@@ -540,6 +581,24 @@ func _step_peer(peer: int, delta: float) -> void:
 		return
 	_slept_s[peer] = _slept_s.get(peer, 0.0) + delta
 	_heal(body, delta)
+
+
+# la-espera: one host step of the wait: it gives nothing, and ends when the raft may go.
+func _step_wait(peer: int, body: PlayerBody) -> void:
+	if body.climate.phase == DataEnums.DayPhase.NIGHT:
+		wake_for(peer, Note.WOKE_NIGHT)
+	elif _storm():
+		wake_for(peer, Note.BED_STORM)
+	elif body.meters.thirst <= tuning.wait_thirst_min:
+		wake_for(peer, Note.THIRST)
+	elif not _raft_waits():
+		wake_for(peer, Note.WOKE_CLEAR)
+
+
+func _raft_waits() -> bool:
+	if wait_source.is_valid():
+		return bool(wait_source.call())
+	return Objective.raft_waits(_session)
 
 
 # la-cama: one host step of a day in a bed: neither the hour, nor a fire, nor an empty meter gets them
@@ -662,8 +721,8 @@ func _sleepers() -> int:
 	var count: int = 0
 	for peer: int in _party():
 		# la-cama: a player in a bed sleeps too, at any hour. el-domino: and one at the table counts.
-		var state: int = _states.get(peer, State.AWAKE)
-		if state == State.SLEEP or state == State.BED or state == State.DOMINO:
+		# la-espera: and one in a siesta or waiting for the dark: whoever rests lets the time go by.
+		if _states.has(peer):
 			count += 1
 	return count
 
@@ -824,7 +883,7 @@ func apply_rest(peers: PackedInt32Array, states: PackedByteArray, sleeping: int,
 		return
 	var next: Dictionary[int, int] = {}
 	for index: int in peers.size():
-		if states[index] == State.SIESTA or states[index] == State.SLEEP or states[index] == State.BED or states[index] == State.DOMINO:
+		if states[index] != State.AWAKE and states[index] < State.size():
 			next[peers[index]] = states[index]
 	_states = next
 	# la-cama: up from the bed (or never in it), no hour to get up at.
@@ -882,15 +941,15 @@ func _draw_local(delta: float) -> void:
 		var screen := _fade()
 		if screen != null:
 			# Asked again every frame: the fade's safety time never opens a sleeper's eyes.
-			screen.fade_out(tuning.siesta_color if state == State.SIESTA else tuning.sleep_color, tuning.close_eyes_s)
+			screen.fade_out(tuning.siesta_color if state == State.SIESTA or state == State.WAIT else tuning.sleep_color, tuning.close_eyes_s)
 			_holding_fade = true
 		if overlay != null:
 			var clock: String = _clock_now()
 			if state == State.BED:
 				overlay.show_resting(_texts().line(&"rest_bed", locale), bed_text(locale), _texts().line(&"rest_get_up", locale), clock)
 			else:
-				var title: StringName = &"rest_sleep" if state == State.SLEEP else &"rest_siesta"
-				overlay.show_resting(_texts().line(title, locale), count_text() if state == State.SLEEP else "", _texts().line(&"rest_get_up", locale), clock)
+				var title: StringName = TITLE_KEYS[state]
+				overlay.show_resting(_texts().line(title, locale), count_text(), _texts().line(&"rest_get_up", locale), clock)
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:
 		_open_eyes()
@@ -919,9 +978,15 @@ func hint_text() -> String:
 	var body := _local_body()
 	if body == null or not InputMap.has_action(ACTION) or not _can_act(_local_id(), body):
 		return ""
-	if refusal_for(body) != Note.NONE:
+	var why: Note = refusal_for(body)
+	var key: StringName = &""
+	if why == Note.NONE:
+		key = HINT_KEYS[kind_for(body)]
+	elif why == Note.WAIT_SUN and body.global_position.distance_to(Objective.launch_point(_session)) <= tuning.wait_hint_tiles * PlayerBody.TILE_SIZE:
+		# la-espera: beside the ready raft, out in the sun: where to wait.
+		key = &"rest_hint_wait_shade"
+	if key.is_empty():
 		return ""
-	var key: StringName = &"rest_hint_sleep" if kind_for(body) == State.SLEEP else &"rest_hint_siesta"
 	var locale: String = CoopSession.locale_of(_session)
 	return _texts().line(key, locale) % InputLabels.label_for(ACTION, _device, _texts(), locale)
 

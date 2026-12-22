@@ -665,8 +665,9 @@ func refresh() -> void:
 	site_arrow.tick()
 	teammate_pointers.held = site_arrow.held
 	teammate_pointers.tick(get_process_delta_time())
+	# en-alta-mar: while a cutter bears down its warning is the one thing to read.
 	if meter_voices != null:
-		meter_voices.held = screen_shown
+		meter_voices.held = screen_shown or cutter_bears_down()
 	refresh_weather()
 	refresh_watching()
 	_refresh_fall(locale)
@@ -787,6 +788,13 @@ func journey_index() -> int:
 	var travel: Node = session.get_node_or_null(TRAVEL_NAME) if is_instance_valid(session) else null
 	var history := travel.get(&"history") as IslandHistory if travel != null else null
 	return history.current_index() if history != null else 1
+
+
+## en-alta-mar: whether a cutter bears down on the crossing the viewer rides (the libreta's card asks it
+## by name).
+func cutter_bears_down() -> bool:
+	var at_sea: Node = viewer_crossing_hud()
+	return at_sea != null and at_sea.has_method(&"cutter_bears_down") and at_sea.call(&"cutter_bears_down") == true
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.

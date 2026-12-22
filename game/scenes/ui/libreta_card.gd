@@ -37,6 +37,10 @@ const DISMISS_ACTION: StringName = &"interact"
 ## A press this soon after a page shows is the press that was already under way: it dismisses nothing.
 const DISMISS_AFTER_S: float = 0.4
 
+## en-alta-mar: while a cutter bears down (its HUD, asked by name) no page shows: the one on show steps
+## aside with the time it has left, and comes back after.
+var held: bool = false
+
 # Pages waiting: {header, body, hold_s}.
 var _queue: Array[Dictionary] = []
 var _showing: bool = false
@@ -114,6 +118,10 @@ func clear() -> void:
 func _process(delta: float) -> void:
 	if not _showing:
 		return
+	held = _is_held()
+	visible = not held
+	if held:
+		return
 	_shown_s += delta
 	_left_s -= delta
 	if _left_s <= 0.0:
@@ -124,7 +132,7 @@ func _process(delta: float) -> void:
 
 # The press is not taken: it still reaches the player, so the card never blocks play.
 func _input(event: InputEvent) -> void:
-	if _showing and _shown_s >= DISMISS_AFTER_S and not event.is_echo() and event.is_action_pressed(DISMISS_ACTION):
+	if _showing and not held and _shown_s >= DISMISS_AFTER_S and not event.is_echo() and event.is_action_pressed(DISMISS_ACTION):
 		dismiss()
 
 
@@ -140,8 +148,14 @@ func _next() -> void:
 	_low = page["low"]
 	_shown_s = 0.0
 	_lay_out(page["header"], page["body"])
-	visible = true
+	held = _is_held()
+	visible = not held
 	page_shown.emit(page["header"], page["body"])
+
+
+func _is_held() -> bool:
+	var hud: Node = get_parent()
+	return hud != null and hud.has_method(&"cutter_bears_down") and hud.call(&"cutter_bears_down") == true
 
 
 ## Where the card's top-left corner goes now: under the rows (and under the HUD's note label while
