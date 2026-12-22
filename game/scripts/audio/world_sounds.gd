@@ -156,7 +156,7 @@ func step(delta: float = 0.0) -> void:
 	_step_rites()
 	_step_smoke()
 	_step_tide()
-	_step_hums(delta)
+	_step_hums(EarClock.s(delta))
 	_step_gofast()
 	_step_line()
 	_watch_trade()
