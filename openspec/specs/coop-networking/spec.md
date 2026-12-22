@@ -968,3 +968,29 @@ The host SHALL decide when a sign's exchange starts and with whom, from its own 
 - **GIVEN** a client whose sign note is open as the host starts the exchange
 - **WHEN** time passes
 - **THEN** that client shows no line until the note closes, while the host's screen goes on
+
+### Requirement: The other balseros on every peer
+The host SHALL decide where the camp stands, who is in it, the mates' trips, the pile and the robbery, and tell every peer; a client's hold on the pile is completed on the host. A joiner SHALL get the camp as it stands (its mates at their spots, its goods, robbed or not) with no line read. With one offline player nothing is sent.
+
+#### Scenario: A client robs the camp
+- **GIVEN** a host and a client on an island with the camp
+- **WHEN** the client completes the hold on the pile
+- **THEN** the client's bag holds the goods, both players lose 20 Ánimo and the pile is gone on both screens
+
+#### Scenario: Solo sends nothing
+- **GIVEN** one offline player on an island with the camp
+- **WHEN** a mate walks and the pile is robbed
+- **THEN** it all happens locally with no other peer
+
+### Requirement: A wait at a set piece on every peer
+The host SHALL decide every wait. It SHALL send each peer the choice and the time it is due, and a joiner the same with no line; each peer counts it down from its own copy of the run's clock. One offline player sends nothing.
+
+#### Scenario: A joiner during the wait
+- **GIVEN** a client waiting for their turn
+- **WHEN** another player joins and the time comes with the client at the well
+- **THEN** the joiner had the same due time, and the queue goes on all three screens
+
+#### Scenario: Solo offline
+- **GIVEN** one offline player
+- **WHEN** they ask who is last
+- **THEN** the wait starts and pays with no message sent
