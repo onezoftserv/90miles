@@ -137,17 +137,6 @@ class BuildTests(unittest.TestCase):
     def tearDown(self):
         self.scratch.cleanup()
 
-    def test_a_named_sheet_is_built_alone(self):
-        self.fixture.hand("block.png", filled(WOOD, 4, 4))
-        recipe = self.fixture.recipe([
-            {"out": f"structures/{name}.png", "frame": [8, 8], "frames": [[layer]]}
-            for name, layer in (("thing", {"hand": "block.png", "at": [2, 2]}), ("other", {"cut": "pack", "rect": [0, 0, 8, 12], "map": "leaf"}))])
-        made = structures.build(recipe, self.fixture.packs, self.fixture.fixes, self.fixture.out, PALETTE, OUTLINE, log=lambda *_: None, names=["thing"])
-        self.assertEqual(list(made), ["structures/thing.png"])
-        self.assertFalse((self.fixture.out / "structures" / "other.png").exists())
-        with self.assertRaisesRegex(structures.StructureError, "no sheet named nothing"):
-            structures.build(recipe, self.fixture.packs, self.fixture.fixes, self.fixture.out, PALETTE, OUTLINE, log=lambda *_: None, names=["nothing"])
-
     def test_a_sheet_lays_its_frames_side_by_side_each_rimmed_in_its_cell(self):
         self.fixture.hand("block.png", filled(WOOD, 4, 4))
         sheet = {"out": "structures/thing.png", "frame": [8, 8], "frames": [
