@@ -280,5 +280,7 @@
 "Ya los leíste todos.": "You've read them all.",
 "Ya lo leíste.": "You've read this one.",
 "%d · Llegaste en un día": "%d · Made it in one day",
-"%d · %s, día %d": "%d · %s, day %d"
+"%d · %s, día %d": "%d · %s, day %d",
+"Volver a entrar": "Rejoin",
+"Si la partida sigue abierta, tu cuerpo te espera %d segundos.": "If the game is still open, your body waits for you for %d seconds."
 }

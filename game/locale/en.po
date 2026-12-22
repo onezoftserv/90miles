@@ -646,6 +646,9 @@ msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer t
 msgid "Seguir"
 msgstr "Resume"
 
+msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
+msgstr "If the game is still open, your body waits for you for %d seconds."
+
 msgid "Si no entran con esa: %s"
 msgstr "If that one fails: %s"
 
@@ -717,9 +720,6 @@ msgstr "Back"
 
 msgid "Volver a entrar"
 msgstr "Rejoin"
-
-msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
-msgstr "If the game is still open, your body waits for you for %d seconds."
 
 msgid "Volver al inicio"
 msgstr "Back to the title"
