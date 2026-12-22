@@ -91,11 +91,15 @@ func test_the_strip_and_its_lines_sit_on_hud_panels() -> void:
 		assert_eq(panels[piece].theme_type_variation, expected, piece)
 		assert_eq(panels[piece].mouse_filter, Control.MOUSE_FILTER_IGNORE, piece)
 	assert_eq(strip.panel.get_global_rect(), strip.strip_rect())
-	assert_eq(strip.item_line_panel.get_global_rect(), Rect2(153.0, 318.0, 334.0, 10.0))
+	# el-tablero: the lines beside the strip are as wide as their words.
+	assert_eq(strip.item_line_panel.get_global_rect().position.y, 318.0)
+	assert_almost_eq(strip.item_line_panel.get_global_rect().get_center().x, 320.0, 1.0, "over the strip's middle")
+	assert_almost_eq(strip.item_line_panel.size.x, HudStyle.text_px(strip.item_line.text) + 2.0 * InventoryStrip.WORDS_PAD, 1.0)
 	assert_eq(hud.notice.panel.get_global_rect(), Rect2(120.0, 306.0, 400.0, 10.0))
-	assert_eq(strip.weight_panel.get_global_rect(), Rect2(491.0, 339.0, 100.0, 10.0))
-	assert_eq(strip.item_line.get_global_rect().position, Vector2(153.0, 318.0))
-	assert_eq(strip.weight_label.get_global_rect().position, Vector2(491.0, 339.0))
+	assert_eq(strip.weight_panel.get_global_rect().position, Vector2(491.0, 339.0))
+	assert_almost_eq(strip.weight_panel.size.x, HudStyle.text_px(strip.weight_label.text) + 2.0 * InventoryStrip.WORDS_PAD, 1.0)
+	assert_eq(strip.item_line.get_global_rect(), strip.item_line_panel.get_global_rect())
+	assert_eq(strip.weight_label.get_global_rect().position, Vector2(491.0 + InventoryStrip.WORDS_PAD, 339.0))
 
 
 func test_the_band_overlaps_no_other_panel() -> void:
@@ -148,7 +152,7 @@ func test_a_stack_a_tool_and_an_empty_slot() -> void:
 	assert_eq(empty.count_label.text, "")
 	assert_false(empty.icon.visible)
 	assert_eq(empty.key_label.text, "", "an empty slot shows only its well")
-	assert_eq(empty.theme_type_variation, &"HudSlot", "its well")
+	assert_eq(empty.theme_type_variation, &"HudSlotEmpty", "its dark hollow, no lit well")
 	assert_eq(strip.weight_label.text, "Peso 2,5/30")
 
 
@@ -251,6 +255,8 @@ func test_no_slot_keys_after_a_gamepad_button() -> void:
 func test_the_selected_slot_has_the_sun_yellow_frame() -> void:
 	var hud := _hud(_session())
 	var strip := hud.strip
+	strip.body.inventory.add(&"coco", 1)
+	strip.body.inventory.add(&"knife", 1, 39)
 	assert_eq(strip.selected, 0, "screen slot 1 starts selected")
 	strip.select(1)
 	assert_true(strip.slot_view(1).selected)
@@ -266,6 +272,30 @@ func test_the_selected_slot_has_the_sun_yellow_frame() -> void:
 	if piece != null:
 		assert_true(piece.get_pixel(3, 0).is_equal_approx(SUN_YELLOW), "the ring's outer row is the sun yellow")
 		assert_true(HudStyle.SUN.is_equal_approx(SUN_YELLOW), "HudStyle.SUN is the same yellow")
+
+
+# el-tablero, one player offline: what the player carries is lit, what is free is dark, and the ring
+# of the selected slot stays on both.
+func test_a_filled_slot_is_lit_and_an_empty_one_is_dark() -> void:
+	var hud := _hud(_session())
+	var strip := hud.strip
+	var inventory := strip.body.inventory
+	assert_eq(strip.slot_view(0).theme_type_variation, &"HudSlotSelectedEmpty", "empty-handed, the first slot is ringed")
+	assert_eq(strip.slot_view(1).theme_type_variation, &"HudSlotEmpty")
+	inventory.add(&"coco", 1)
+	inventory.add(&"driftwood", 1)
+	strip.refresh()
+	assert_eq(strip.slot_view(0).theme_type_variation, &"HudSlotSelected")
+	assert_eq(strip.slot_view(1).theme_type_variation, &"HudSlot")
+	assert_eq(strip.slot_view(2).theme_type_variation, &"HudSlotEmpty", "the next free one")
+	inventory.remove_id(&"driftwood")
+	strip.refresh()
+	assert_eq(strip.slot_view(1).theme_type_variation, &"HudSlotEmpty", "spent, dark again")
+	var ring: Image = ArtChecks.read_png("res://assets/art/ui/slot_selected_empty.png")
+	assert_true(ring.get_pixel(3, 0).is_equal_approx(SUN_YELLOW), "the same ring")
+	var lit: float = HudContrast.centre_color("res://assets/art/ui/slot_well.png").get_luminance()
+	var dark: float = HudContrast.centre_color("res://assets/art/ui/slot_empty.png").get_luminance()
+	assert_gt(lit, dark + 0.2, "told apart by how light they are, not by hue alone")
 
 
 func test_slots_never_take_focus() -> void:

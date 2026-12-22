@@ -1,20 +1,20 @@
 extends GutTest
 ## hud-clarity, ui-shell "HUD layout" ("The top band holds together", "The longest teammate block")
 ## and secret-cay "Needle on the carrier's HUD", with exactly 1 player, offline (and a host with three
-## clients for the teammate list): the needle sits at (384,20)-(408,44); with a squall, the compass,
+## clients for the teammate list): the needle sits at (438,20)-(462,44); with a squall, the compass,
 ## the longest objective lines in both languages and the note label all on show, the top band's
 ## pieces overlap none of each other, the teammate list's place, nor crossing-gameplay's strip and line.
-## la-travesia adds the journey row (152,20)-(380,30), moves the objective row under it, and counts the
-## raft chip at its lowest place.
+## la-travesia adds the journey row and the raft chip at its lowest place; el-tablero puts the journey
+## row in the clock's window and centres the two on the screen.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
-const NEEDLE_RECT: Rect2 = Rect2(384.0, 20.0, 24.0, 24.0)
+const NEEDLE_RECT: Rect2 = Rect2(438.0, 20.0, 24.0, 24.0)
 ## crossing-gameplay's strip and line (#75).
 const CROSSING_STRIP: Rect2 = CrossingHud.STRIP_RECT
 const CROSSING_LINE: Rect2 = CrossingHud.LINE_RECT
 ## The teammate list's column.
-const TEAMMATES: Rect2 = Rect2(502.0, 4.0, 134.0, 86.0)
+const TEAMMATES: Rect2 = Rect2(526.0, 4.0, 110.0, 86.0)
 const NOTE_LABEL: Rect2 = Rect2(140.0, 46.0, 360.0, 20.0)
 
 var session: CoopSession
@@ -52,7 +52,7 @@ func test_the_needle_sits_under_the_weather_window() -> void:
 	assert_true(hud.needle.visible)
 	assert_eq(hud.needle.get_global_rect(), NEEDLE_RECT)
 	var phase := (hud.get_node(^"PhasePanel") as Control).get_global_rect()
-	assert_false(NEEDLE_RECT.intersects(phase), "clear of the clock row")
+	assert_false(NEEDLE_RECT.intersects(phase), "clear of the top window")
 	assert_lt(NEEDLE_RECT.end.y, NOTE_LABEL.position.y + 0.5, "above the note label")
 
 
@@ -79,11 +79,10 @@ func test_the_top_band_holds_together() -> void:
 		hud.objective_row.show_line(line)
 		var rects: Dictionary[String, Rect2] = {
 			"meters": hud.meters.panel_rect(),
-			"clock": (hud.get_node(^"PhasePanel") as Control).get_global_rect(),
+			"clock and journey": (hud.get_node(^"PhasePanel") as Control).get_global_rect(),
 			"objective": hud.objective_row.get_global_rect(),
-			# la-travesia: the journey row between the clock and the objective row, and the raft chip
-			# under the meters window (its place with every meter row and both status rows on show).
-			"journey": hud.journey_row.get_global_rect(),
+			# la-travesia: the raft chip under the meters window (its place with every meter row and both
+			# status rows on show).
 			"raft chip": Rect2(4.0, 92.0, 132.0, 19.0),
 			"weather": hud.weather_panel.get_global_rect(),
 			"needle": hud.needle.get_global_rect(),

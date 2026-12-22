@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/panel_paper.png" id="k_panel_paper"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/slot_well.png" id="k_slot_well"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/slot_selected.png" id="k_slot_selected"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/slot_empty.png" id="k_slot_empty"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/slot_selected_empty.png" id="k_slot_selected_empty"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/button.png" id="k_button"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/button_hover.png" id="k_button_hover"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/button_pressed.png" id="k_button_pressed"]
@@ -145,6 +147,32 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("k_slot_selected")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="slot_empty"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("k_slot_empty")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="slot_selected_empty"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("k_slot_selected_empty")
 texture_margin_left = 3.0
 texture_margin_top = 3.0
 texture_margin_right = 3.0
@@ -402,8 +430,12 @@ HudStripBack/base_type = &"PanelContainer"
 HudStripBack/styles/panel = SubResource("hud_strip_back")
 HudSlot/base_type = &"Panel"
 HudSlot/styles/panel = SubResource("slot")
+HudSlotEmpty/base_type = &"Panel"
+HudSlotEmpty/styles/panel = SubResource("slot_empty")
 HudSlotSelected/base_type = &"Panel"
 HudSlotSelected/styles/panel = SubResource("slot_selected")
+HudSlotSelectedEmpty/base_type = &"Panel"
+HudSlotSelectedEmpty/styles/panel = SubResource("slot_selected_empty")
 HudTab/base_type = &"PanelContainer"
 HudTab/styles/panel = SubResource("hud_tab")
 Label/colors/font_color = Color(1, 0.92941176, 0.87058824, 1)

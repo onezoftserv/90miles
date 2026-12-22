@@ -58,8 +58,11 @@ const TRAVEL_NAME: NodePath = ^"Travel"
 ## for the viewer's crossing: its progress and its vessel. Asked by name so this HUD never loads the
 ## crossing's scripts (the same cycle `objective_layout` keeps clear of).
 const CROSSING_HUD_GROUP: StringName = &"crossing_hud"
-## The journey row and the objective row under the clock, together: (152,20) to (380,42).
-const ROWS_BAND: Rect2 = Rect2(152.0, 20.0, 228.0, 22.0)
+## The journey row and the objective row under the clock, together: (206,17) to (434,42).
+const ROWS_BAND: Rect2 = Rect2(206.0, 17.0, 228.0, 25.0)
+## el-tablero: the top window's height with the journey row in it, and with the clock row alone.
+const TOP_WINDOW_PX: float = 26.0
+const CLOCK_WINDOW_PX: float = 16.0
 ## The gap between the meters window and the raft chip under it.
 const RAFT_CHIP_GAP_PX: float = 2.0
 ## los-restos: how long the notice row says the landing took the raft apart (it outlasts the
@@ -181,6 +184,8 @@ var _boxes_stale: bool = true
 # Each piece the staging hid, with the alpha it had, to give back at the end.
 var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var phase_label: Label = %Phase
+## el-tablero: the framed window at the top centre: the clock row, and the journey row under it.
+@onready var top_window: PanelContainer = $PhasePanel
 @onready var clock: ClockStrip = $PhasePanel/Clock
 @onready var objective_row: ObjectiveRow = $ObjectiveRow
 @onready var journey_row: JourneyRow = $JourneyRow
@@ -892,6 +897,7 @@ func recipe_lines(at_bench: bool) -> PackedStringArray:
 func refresh_journey(locale: String) -> void:
 	journey_row.visible = not screen_shown and not paper_over_rows()
 	journey_row.show_journey(journey_index(), journey_progress(), _text, locale)
+	top_window.size.y = TOP_WINDOW_PX if journey_row.visible else CLOCK_WINDOW_PX
 
 
 ## The share (0 to 1) of the viewer's crossing gone by as the journey counts it, negative ashore.
@@ -1012,7 +1018,10 @@ func refresh_weather() -> void:
 		shown = norte_watch.hint(locale)
 	if shown.is_empty():
 		shown = wind_name(session.climate.weather_id, locale)
-	weather_label.text = shown
+	if weather_label.text != shown:
+		weather_label.text = shown
+		# As wide as its words, from its left edge.
+		weather_panel.reset_size()
 	weather_panel.visible = not shown.is_empty()
 
 
