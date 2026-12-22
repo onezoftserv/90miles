@@ -20,4 +20,4 @@
 
 - [x] 4.1 Import twice, smoke run, GUT.
 - [x] 4.2 `TASKS.md` and `recetas-de-oficio`'s open task.
-- [ ] 4.3 CI green on the PR.
+- [x] 4.3 CI green on the PR. (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)

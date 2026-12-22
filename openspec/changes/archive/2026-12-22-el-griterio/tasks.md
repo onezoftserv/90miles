@@ -15,7 +15,7 @@ Built on 2026-12-14 from the owner's go-ahead for the wave-2 and wave-3 sound le
 ## 3. Checks
 
 - [x] 3.1 Import twice and the smoke run clean; the touched suites pass.
-- [ ] 3.2 The full suite in CI.
+- [x] 3.2 The full suite in CI. (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)
 - [ ] 3.3 A host and a client by hand: no net test was added, because the cues read only fields that are already synced and net-tested and signals every peer already gets.
 
 ## 4. After playing (owner)

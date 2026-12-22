@@ -476,12 +476,17 @@ The Ambiente and Música buses SHALL each carry a compressor keyed to the Efecto
 - **THEN** the Ambiente and Música buses have one compressor each, whose sidechain is Efectos
 
 ### Requirement: Every sound sits in a mix tier
-Every sound of the sound bank SHALL be in exactly one tier of `tools/audio/mix.json` and play within the tier's tolerance of its target loudness (its file's loudest 50 ms window plus its bank level).
+Every sound of the sound bank SHALL be in exactly one tier of `tools/audio/mix.json` and play within the tier's tolerance of its target loudness (its file's loudest 50 ms window plus its bank level). In a tier with a `sustain_max_db`, what a sound holds (its file's loudest `sustain_window_s` window, silence past its end, plus its bank level) SHALL NOT be above that ceiling. The alarm, cue, feedback and soft tiers SHALL each have a ceiling under their target.
 
 #### Scenario: The tracked bank
 - **GIVEN** the tracked bank and files
 - **WHEN** `tools/audio/mix.py --check` runs
 - **THEN** it reports nothing and exits 0
+
+#### Scenario: A long sound held too loud
+- **GIVEN** a cue whose file holds a two-second wash at its peak level
+- **WHEN** `mix.py --check` runs
+- **THEN** it fails naming the sound and what it holds, and `mix.py --apply` lowers its bank level until it holds no more than the ceiling
 
 ### Requirement: The cutter's engine follows its pass
 While this peer's player rides a crossing with a coast guard cutter, the patrol motor loop SHALL be at the louder of the island's boats and the cutter. The cutter SHALL be silent before its call and in port. Through its call it SHALL rise steadily in dB from the bank's `motor_low_db` to `motor_high_db`, stay there through the sweep, the chase and the ram, and after a pass or a loss fade linearly to silence over the bank's `cutter_fade_s`.
@@ -713,3 +718,96 @@ A sound in the bank MAY say how a gamepad shakes with it: its light and its heav
 - **GIVEN** a gamepad plugged in and a player who uses the keyboard
 - **WHEN** they are hit
 - **THEN** the gamepad stays still
+
+### Requirement: People and places are heard
+Each peer SHALL play, from the state it already holds: the swell's call once as it is called, panned toward its side, and its crash once as it lands, with a splash if this peer's player was swept; a person's voice, at their own pitch and placed by distance and side, each time their call is shown, if their `NpcData` names a call sound; a boatman's motor once as it catches; a bell for each flower and for the cross laid at a rite point; a crackle as the scrub starts to smoulder and a louder one as it flares; a creature's voice as its voice count grows; and, on the peer that asked, a coin clink for a trade taken or given and the refuse sound for any other answer. The first state seen of anything only seeds. Every id SHALL be a one-shot of the standard sound bank.
+
+#### Scenario: A swell from the east
+- **GIVEN** one player riding a raft with a swell from the east at 20 s
+- **WHEN** the crossing runs past 20 s
+- **THEN** `swell_call` is played once from the right, then `swell_crash` once
+
+#### Scenario: Two people call out
+- **GIVEN** a solo run with Fefa 3 tiles east and Garrido 3 tiles west of the player
+- **WHEN** each of their calls is shown
+- **THEN** `voice_call` is played twice, Fefa's from the right at her pitch and Garrido's from the left at his lower pitch
+
+#### Scenario: A trade
+- **GIVEN** a solo player at a trade panel
+- **WHEN** the trade is taken, then given, then refused as short
+- **THEN** `trade_done`, `trade_done` and `refuse` are played, unplaced
+
+#### Scenario: Far off or silent
+- **GIVEN** Papo, who has no call sound, beside the player, and Eusebio beyond the hearing distance
+- **WHEN** both calls are shown
+- **THEN** nothing is played
+
+### Requirement: The new cues never change the simulation
+The cues SHALL write nothing to the session, its bodies, its people or its keepers, add no synced property or RPC and draw no random number.
+
+#### Scenario: Reading only
+- **GIVEN** Fefa beside the solo player
+- **WHEN** her call is shown and the cues run five times
+- **THEN** the player's place and hers are what they were
+
+### Requirement: The tide is heard
+Each peer SHALL play, from the island's tide it already holds: `tide_flood` once as the tide comes in and `tide_ebb` once as it goes out, placed at the tidal ground (band, cave chamber, mangrove rim, tide pools) nearest its player and not at all beyond hearing; `big_splash` once if its player stands in the cave's chamber as the tide comes in; `tide_surge` once as the king tide comes in, placed at its nearest flooded cell, and `tide_ebb` as it goes out; `tide_surge` once for each step of the last tide on the final bar, unplaced, the last step `tide_last_db` louder; and `tide_surge` once for each rise of the hurricane's surge, unplaced, and `tide_ebb` once when it falls to nothing. A tide first seen (a new island) only seeds. Every id SHALL be a one-shot of the standard sound bank.
+
+#### Scenario: The tide turns
+- **GIVEN** one player offline standing near the sandbar's band at low tide
+- **WHEN** the clock passes the next turn, then the one after
+- **THEN** `tide_flood` is played once from the band, then `tide_ebb` once
+
+#### Scenario: Caught in the chamber
+- **GIVEN** a solo player standing in the cave's chamber at low tide
+- **WHEN** the tide comes in
+- **THEN** `tide_flood` and `big_splash` are played
+
+#### Scenario: The last tide
+- **GIVEN** a solo player on the final bar
+- **WHEN** the last tide takes its first step, then its last
+- **THEN** `tide_surge` is played once at its bank level, then once `tide_last_db` louder
+
+#### Scenario: Far inland
+- **GIVEN** a solo player beyond the hearing distance of every tidal cell
+- **WHEN** the tide turns
+- **THEN** nothing is played
+
+### Requirement: The tide cues never change the simulation
+The tide cues SHALL write nothing to the session, its bodies or the tide keeper, add no synced property or RPC and draw no random number.
+
+#### Scenario: Reading only
+- **GIVEN** a solo player after the tide has turned
+- **WHEN** the cues run three times
+- **THEN** the tide, the ground's revision and the player's meters are what they were
+
+### Requirement: What was silent is heard
+Each peer SHALL play, from state it already holds: `whale_blow` as the sperm whale turns to BREATHE; `remora_suck` as the remora turns to CLING; `snake_hiss` as the boa turns to RISE and as the iguana's windup starts; `dog_growl` as a feral dog turns to GROWL and `dog_bark` as it turns to DART; `mosquito_whine` as the mosquitoes or the jejenes turn to BITE; all placed as creature cues are. A patrol SHALL be heard on the loop its `PatrolData.motor_sound_id` names (the jet-ski on `jetski_motor`, the boats and the cutter on `patrol_motor`), at the loudest level of the patrols on that loop, and silent once none is near. `gofast_motor` SHALL play, placed at the smugglers' figure, when they come ashore, when they put out, and when they leave for good while ashore. On the crossing its player rides, `line_bite` SHALL play once as a fish takes the stern line, `line_snap` once as the line parts and `hit_fish` once as a fish is landed. A first look only seeds. Every one-shot id SHALL be a one-shot of the standard sound bank and `jetski_motor` a loop on the effects bus.
+
+#### Scenario: The whale blows
+- **GIVEN** one player offline with the sperm whale beside them
+- **WHEN** the whale turns to BREATHE
+- **THEN** `whale_blow` is played once from its side
+
+#### Scenario: The jet-ski whines
+- **GIVEN** one player offline and the jet-ski coming over the horizon
+- **WHEN** the run's cues are read
+- **THEN** the `jetski_motor` loop is asked for the jet-ski's swell level, and once it is gone for 0
+
+#### Scenario: A fish on the stern line
+- **GIVEN** a solo rider on a raft whose stern line is out
+- **WHEN** a fish bites, and the rider reels through its runs until the line parts
+- **THEN** `line_bite` is played once, then `line_snap` once
+
+#### Scenario: The go-fast boat
+- **GIVEN** a solo player hidden near the smugglers' beach by day
+- **WHEN** night falls, day comes, and night falls again, and then seen, they rob and leave
+- **THEN** `gofast_motor` is played four times
+
+### Requirement: The cues of what was silent never change the simulation
+The cues of this change SHALL write nothing to the session, its bodies, creatures, crossings or keepers, add no synced property or RPC and draw no random number.
+
+#### Scenario: Reading only, alone
+- **GIVEN** exactly 1 offline player in a run where these cues play
+- **WHEN** the cues read the creatures, the patrols and the crossing
+- **THEN** none of them, nor the player, is changed by it, and nothing is sent to other peers

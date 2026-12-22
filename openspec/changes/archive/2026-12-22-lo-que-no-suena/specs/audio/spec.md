@@ -25,5 +25,10 @@ Each peer SHALL play, from state it already holds: `whale_blow` as the sperm wha
 - **WHEN** night falls, day comes, and night falls again, and then seen, they rob and leave
 - **THEN** `gofast_motor` is played four times
 
-### Requirement: The new cues never change the simulation
+### Requirement: The cues of what was silent never change the simulation
 The cues of this change SHALL write nothing to the session, its bodies, creatures, crossings or keepers, add no synced property or RPC and draw no random number.
+
+#### Scenario: Reading only, alone
+- **GIVEN** exactly 1 offline player in a run where these cues play
+- **WHEN** the cues read the creatures, the patrols and the crossing
+- **THEN** none of them, nor the player, is changed by it, and nothing is sent to other peers
