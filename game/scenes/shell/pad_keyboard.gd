@@ -52,7 +52,9 @@ var _held_s: float = 0.0
 
 
 ## From now on a gamepad's accept on `on` opens the letters under the heading `asks`.
+## a-la-entrada: and the caret stands after what is written, not over its first letter.
 static func serve(on: LineEdit, kind_of: Kind, asks: String) -> void:
+	on.focus_entered.connect(func() -> void: on.caret_column = on.text.length())
 	on.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventJoypadButton and event.is_action_pressed(&"ui_accept") and on.editable:
 			on.accept_event()

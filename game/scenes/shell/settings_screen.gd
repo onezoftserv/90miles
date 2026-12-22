@@ -56,6 +56,8 @@ var _in_run: bool = false
 @onready var volume_down: Button = %VolumeDown
 @onready var volume_up: Button = %VolumeUp
 @onready var volume_value: Label = %VolumeValue
+## a-la-entrada: the volume as cells, between its two buttons.
+@onready var volume_bar: LevelBar = %VolumeBar
 @onready var back_button: Button = %Back
 
 
@@ -92,6 +94,7 @@ func _ready() -> void:
 func bind(source: GameSettings) -> void:
 	settings = source
 	name_field.text = settings.player_name
+	name_field.caret_column = name_field.text.length()
 	_show_oficio()
 	fullscreen_box.set_pressed_no_signal(settings.fullscreen)
 	scale_picker.select(settings.ui_scale)
@@ -108,11 +111,10 @@ func _show_fullscreen() -> void:
 	fullscreen_box.set_pressed_no_signal(settings.fullscreen)
 
 
-# con-los-dedos: a phone's picture always fills its glass, so these three rows have nothing to choose.
+# con-los-dedos: a phone's picture always fills its glass, so these three settings have nothing to choose.
 func _hide_display() -> void:
-	for row: Control in [fullscreen_box, $Panel/Rows/ScaleLabel, scale_picker, $Panel/Rows/FilterLabel, filter_picker]:
+	for row: Control in [fullscreen_box, scale_picker, filter_picker, %ScaleRow, %FilterRow]:
 		row.visible = false
-	panel.reset_size()
 
 
 ## Inside a run the session already sent the name, so the run menu shows every setting but it
@@ -121,10 +123,8 @@ func hide_name() -> void:
 	_in_run = true
 	name_field.release_focus()
 	# recetas-de-oficio: the background was sent with the run too, so its row goes as well.
-	for row: Control in [name_label, name_field, oficio_button, pinta_button]:
+	for row: Control in [name_label, name_field, oficio_button, pinta_button, %NameRow, %Who]:
 		row.visible = false
-	# The window ends where its rows do.
-	panel.reset_size()
 	(fullscreen_box if fullscreen_box.visible else comfort_button).grab_focus()
 
 
@@ -229,6 +229,7 @@ func _show_volume() -> void:
 	if volume_value == null:
 		return
 	volume_value.text = "%d %%" % (settings.volume * 100 / GameSettings.MAX_VOLUME)
+	volume_bar.level = settings.volume
 	volume_down.disabled = settings.volume <= 0
 	volume_up.disabled = settings.volume >= GameSettings.MAX_VOLUME
 

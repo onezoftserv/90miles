@@ -13,6 +13,11 @@ import png
 import ui
 
 T = (0, 0, 0, 0)
+# The pictures of the menus' buttons (openspec change a-la-entrada).
+MENU_PICTURES = (
+    "menu_go", "menu_solo", "menu_host", "menu_join", "menu_recuerdos", "menu_settings", "menu_controls",
+    "menu_credits", "menu_quit", "menu_resume", "menu_libreta", "menu_map", "menu_leave", "menu_abandon",
+)
 
 
 def rgba(text):
@@ -53,6 +58,8 @@ class RealKit(UiBase):
             "ramp_health": (1, 5), "ramp_thirst": (1, 5), "ramp_hunger": (1, 5), "ramp_heat": (1, 5),
             "ramp_energy": (1, 5), "ramp_morale": (1, 5), "digits_3x5": (60, 14),
             "eye_open_plate": (11, 7), "boat_chip_day": (9, 7), "boat_chip_night": (9, 7),
+            "window_alert": (10, 10),
+            **{name: (11, 11) for name in MENU_PICTURES},
             "boat_chip_outline": (9, 7), "title_raft": (160, 44), "app_icon": (64, 64),
         }
         self.assertEqual(set(sizes), set(self.images))
@@ -61,7 +68,7 @@ class RealKit(UiBase):
 
     def test_outer_corners_transparent(self):
         for name, image in self.images.items():
-            if name in ("arrow_down", "digits_3x5", "goal_mark") or name.startswith("ramp_"):
+            if name in ("arrow_down", "digits_3x5", "goal_mark") + MENU_PICTURES or name.startswith("ramp_"):
                 continue
             w, h = image.width, image.height
             corners = [(0, 0), (w - 1, 0)] + ([] if name == "tab_dark" else [(0, h - 1), (w - 1, h - 1)])
@@ -105,6 +112,7 @@ class RealKit(UiBase):
         self.check_window("window_dark", "#222034", "#d9a066", "#8f563b", "#222034")
         self.check_window("window_paper", "#222034", "#ffffff", "#e4b488", "#ffedde")
         self.check_window("panel_paper", "#663931", "#f6dcb4", "#c08a5a", "#eec39a")
+        self.check_window("window_alert", "#222034", "#d95763", "#663931", "#ac3232")
         self.check_window("slot_well", "#222034", "#3a6f92", "#45a9cf", "#4a85a8")
         self.check_window("slot_empty", "#222034", "#2a5578", "#2a5578", "#222034")
         self.check_window("button", "#222034", "#639bff", "#3f3f74", "#306082")
@@ -113,6 +121,28 @@ class RealKit(UiBase):
         self.check_window("line_edit", "#222034", "#c08a5a", "#ffedde", "#ffedde")
         self.check_window("scroll_track", "#222034", "#3f3f74", "#3f3f74", "#3f3f74")
         self.check_window("scroll_grabber", "#222034", "#eec39a", "#8f563b", "#d9a066")
+
+    def test_the_menus_pictures_are_outlined_and_told_apart(self):
+        ink = rgba("#222034")
+        shapes = set()
+        for name in MENU_PICTURES:
+            image = self.images[name]
+            shape = []
+            for y in range(11):
+                for x in range(11):
+                    pixel = image.get(x, y)
+                    shape.append(pixel[3] > 0)
+                    if name == "menu_go" and y == 10:
+                        continue  # the sea under the raft
+                    if pixel[3] and (x in (0, 10) or y in (0, 10)):
+                        self.assertEqual(pixel, ink, f"{name} ({x},{y}): the edge is the outline's")
+            shapes.add(tuple(shape))
+        self.assertEqual(len(shapes), len(MENU_PICTURES), "told apart by their shape alone")
+
+    def test_a_picture_needs_a_colour_for_every_key(self):
+        piece = {"name": "p", "kind": "picture", "size": [2, 1], "rows": ["a?"], "keys": {"a": "#222034"}}
+        with self.assertRaises(ui.UiError):
+            ui.draw_picture(piece)
 
     def test_bevel_colours_on_each_side(self):
         image = self.images["window_dark"]

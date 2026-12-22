@@ -1,7 +1,7 @@
 extends Node
 ## Manual captures of the menus for run-menu and menu-clarity (their tasks' capture steps), run
 ## windowed, because headless draws nothing:
-##   godot --path game res://tests/manual/capture_menus.tscn -- --out=<dir> [--only=<a,b>]
+##   godot --path game res://tests/manual/capture_menus.tscn -- --out=<dir> [--only=<a,b>] [--locale=en] [--large]
 ## <dir> defaults to the repository's docs/menu-clarity/after/. The game shell starts at 1x
 ## (640x360) with its own settings file in user://; each shot is the whole 640x360 picture enlarged
 ## ×2 with nearest filtering. The machine's LAN addresses are replaced by an example so the
@@ -11,6 +11,7 @@ extends Node
 ##   menu_run_controls, menu_run_abandon, menu_summary_death, menu_pause_coop (a host alone in a
 ##   run), menu_host_lost; menu-clarity adds menu_title_error, menu_lobby_rematch (a staged
 ##   two-player roster), menu_lobby_confirm and menu_summary_arrival (a staged raft survivor).
+## a-la-entrada adds menu_title_run (a run waits), menu_oficio, menu_comfort and menu_sound.
 ## The solo run is started through the shell; its player is killed with a thirst hit by a hook. The
 ## host-lost screen is shown by calling the shell's handler, as a client's session would.
 
@@ -43,6 +44,8 @@ func _ready() -> void:
 	config.set_value("display", "fullscreen", false)
 	config.set_value("display", "ui_scale", 1)
 	config.set_value("display", "pixel_filter", 0)
+	config.set_value("text", "language", "en" if OS.get_cmdline_user_args().has("--locale=en") else "es")
+	config.set_value("text", "size", Letra.Size.LARGE if OS.get_cmdline_user_args().has("--large") else Letra.Size.NORMAL)
 	config.save(settings_path)
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
@@ -61,6 +64,7 @@ func _menus() -> void:
 	var title := shell.screen as TitleScreen
 	if title != null and title.name_prompt != null:
 		title.name_prompt.field.text = "Yuni"
+		title.name_prompt.field.caret_column = 4
 		await _frames(4)
 		await _shot("menu_name_prompt")
 		title.name_prompt.give()
@@ -70,9 +74,27 @@ func _menus() -> void:
 		(shell.screen as TitleScreen).call("show_error", "No se pudo abrir el puerto 7777.")
 		await _frames(4)
 		await _shot("menu_title_error")
+	if _wanted("menu_title_run"):
+		(shell.screen as TitleScreen).offer_run(3, 5)
+		await _frames(4)
+		await _shot("menu_title_run")
+	if _wanted("menu_oficio"):
+		(shell.screen as TitleScreen).ask_oficio()
+		await _frames(6)
+		await _shot("menu_oficio")
+		shell.show_title()
+		await _frames(4)
 	shell.show_settings()
 	await _frames(10)
 	await _shot("menu_settings")
+	var settings := shell.screen as SettingsScreen
+	if settings != null:
+		for window: String in ["comfort", "sound"]:
+			settings.call("open_%s" % window)
+			await _frames(6)
+			await _shot("menu_%s" % window)
+			settings.call("_on_%s_closed" % window)
+			await _frames(4)
 	if shell.has_method("show_controls"):
 		shell.call("show_controls")
 		await _frames(10)
