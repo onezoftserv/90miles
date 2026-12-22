@@ -2066,8 +2066,8 @@ slot = &"calma"
 script = ExtResource("3_line")
 id = &"ramon_mar_calma_4"
 speaker_id = &"ramon"
-text_es = "Oye, mijo. El mar también ronca."
-text_en = "Listen, mijo. The sea snores too."
+text_es = "En calma, mijo, hasta yo parezco buen capitán."
+text_en = "In a calm, mijo, even I look like a good captain."
 emotion = 5
 slot = &"calma"
 
@@ -2165,8 +2165,8 @@ slot = &"borda"
 script = ExtResource("3_line")
 id = &"ramon_mar_borda_2"
 speaker_id = &"ramon"
-text_es = "¡El mar te probó y te escupió! ¡Sube, mijo!"
-text_en = "The sea took a taste and spat you out! Climb up, mijo!"
+text_es = "¡Deja los pargos tranquilos, mijo! ¡Sube!"
+text_en = "Leave the snapper alone, mijo! Climb up!"
 emotion = 4
 slot = &"borda"
 

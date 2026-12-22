@@ -1054,8 +1054,8 @@ slot = &"salida"
 script = ExtResource("3_line")
 id = &"dayana_mar_calma_1"
 speaker_id = &"dayana"
-text_es = "Qué tranquilidad. En una guardia esto daba miedo."
-text_en = "So quiet. On a night shift this would scare me."
+text_es = "Doce años de guardia y nunca me senté tanto rato."
+text_en = "Twelve years of shifts and I never sat down this long."
 emotion = 5
 slot = &"calma"
 

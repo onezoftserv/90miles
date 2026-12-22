@@ -1293,8 +1293,8 @@ slot = &"tierra"
 script = ExtResource("3_line")
 id = &"el_chino_mar_yuma_1"
 speaker_id = &"el_chino"
-text_es = "Dicen que ahí la señal es gratis, socio. Qué raro."
-text_en = "They say the signal's free there, socio. Suspicious."
+text_es = "Ahí 'tá la Yuma, socio. Disimula."
+text_en = "There's la Yuma, socio. Act natural."
 emotion = 1
 slot = &"yuma"
 
@@ -1302,8 +1302,8 @@ slot = &"yuma"
 script = ExtResource("3_line")
 id = &"el_chino_mar_borda_1"
 speaker_id = &"el_chino"
-text_es = "¡Por ahí no es la salida, socio! ¡Vuelve!"
-text_en = "That's not the way out, socio! Come back!"
+text_es = "¡Ahí no hay dónde esconderse, socio! ¡Vuelve!"
+text_en = "There's nowhere to hide out there, socio! Come back!"
 emotion = 4
 slot = &"borda"
 

@@ -1244,8 +1244,8 @@ slot = &"tierra"
 script = ExtResource("3_line")
 id = &"alfredo_mar_tierra_2"
 speaker_id = &"alfredo"
-text_es = "Tierra, man. Se me quitó to'. Casi to'."
-text_en = "Land, man. I'm cured. Mostly."
+text_es = "Cinco estrellas pa'l chofer, man. Bueno, cuatro."
+text_en = "Five stars for the driver, man. Okay, four."
 emotion = 1
 slot = &"tierra"
 

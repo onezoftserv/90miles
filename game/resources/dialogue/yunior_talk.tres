@@ -1437,8 +1437,8 @@ slot = &"tiburon"
 script = ExtResource("3_line")
 id = &"yunior_mar_golpe_1"
 speaker_id = &"yunior"
-text_es = "¡Otra vez! Bueno, no. Otra vez no."
-text_en = "Do it again! Okay, no. Not again."
+text_es = "¡El diente flojo, asere! ¡Una más y se cae!"
+text_en = "My loose tooth, asere! One more and it's out!"
 emotion = 5
 slot = &"golpe"
 

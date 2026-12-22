@@ -1153,8 +1153,8 @@ slot = &"yuma"
 script = ExtResource("3_line")
 id = &"tania_mar_borda_1"
 speaker_id = &"tania"
-text_es = "¡Noticia en desarrollo: sube! Hashtag Rescate."
-text_en = "Developing story: climb up! Hashtag Rescue."
+text_es = "¡Se me cayó la fuente al agua! Hashtag Sube."
+text_en = "My source fell in the water! Hashtag ClimbUp."
 emotion = 4
 slot = &"borda"
 
@@ -1162,8 +1162,8 @@ slot = &"borda"
 script = ExtResource("3_line")
 id = &"tania_mar_borda_2"
 speaker_id = &"tania"
-text_es = "¡Nada, que esto es en vivo! Hashtag Chapuzón."
-text_en = "Swim, we're live! Hashtag Splash."
+text_es = "¡Te saliste del cuadro! ¡Sube! Hashtag Chapuzón."
+text_en = "You fell out of the frame! Climb up! Hashtag Splash."
 emotion = 4
 slot = &"borda"
 

@@ -985,8 +985,8 @@ slot = &"tiburon"
 script = ExtResource("3_line")
 id = &"marisol_mar_golpe_1"
 speaker_id = &"marisol"
-text_es = "Eso no fui yo. Esta vez no."
-text_en = "That wasn't me. Not this time."
+text_es = "Ay, este niño me va a nacer con casco."
+text_en = "Ay, this baby's going to be born wearing a helmet."
 emotion = 5
 slot = &"golpe"
 
@@ -1021,8 +1021,8 @@ slot = &"tierra"
 script = ExtResource("3_line")
 id = &"marisol_mar_tierra_2"
 speaker_id = &"marisol"
-text_es = "Suave al bajar, que venimos dos."
-text_en = "Easy getting off. There are two of us."
+text_es = "Tierra. Y que nadie me diga que corra."
+text_en = "Land. And nobody tell me to run."
 emotion = 1
 slot = &"tierra"
 
@@ -1048,8 +1048,8 @@ slot = &"yuma"
 script = ExtResource("3_line")
 id = &"marisol_mar_borda_1"
 speaker_id = &"marisol"
-text_es = "¡Yo no puedo ir a buscarte! ¡Nada tú!"
-text_en = "I can't come in after you! You swim!"
+text_es = "¡Nada por los tres, que yo no sé!"
+text_en = "Swim for all three of us! I can't!"
 emotion = 4
 slot = &"borda"
 

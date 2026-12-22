@@ -1227,8 +1227,8 @@ slot = &"yuma"
 script = ExtResource("3_line")
 id = &"tomas_mar_borda_1"
 speaker_id = &"tomas"
-text_es = "¡En el noventa y cuatro me caí yo! ¡Sube, mijo!"
-text_en = "In ninety-four I was the one who fell in! Climb up, mijo!"
+text_es = "¡En el cincuenta me enseñaron a nadar así! ¡Sube!"
+text_en = "In fifty that's how they taught me to swim! Climb up!"
 emotion = 4
 slot = &"borda"
 
@@ -1237,7 +1237,7 @@ script = ExtResource("3_line")
 id = &"tomas_mar_borda_2"
 speaker_id = &"tomas"
 text_es = "¡En el sesenta y dos eso era ir a la playa! ¡Arriba!"
-text_en = "In sixty-two we called that a day at the beach! Up!"
+text_en = "In sixty-two we called that a day at the beach! Climb up!"
 emotion = 4
 slot = &"borda"
 
