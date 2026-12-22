@@ -10,7 +10,7 @@ extends Node
 const NAME: StringName = &"AvionetaView"
 const ENGINE: StringName = &"plane_engine"
 const TILE: float = 16.0
-const FRAME := Vector2i(96, 48)
+const FRAME := Vector2i(96, 64)
 const FRAMES: int = 2
 const SHADOW_HALF: Vector2 = Vector2(34.0, 6.0)
 const FRAME_S: float = 0.05

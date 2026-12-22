@@ -50,4 +50,4 @@ water_rows = Dictionary[StringName, int]({
 &"esperanza_nasas": 61
 })
 mirror = ExtResource("10_mirror")
-mirror_patch = Rect2(-21, -36, 11, 9)
+mirror_patch = Rect2(-19, -36, 10, 9)

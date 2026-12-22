@@ -2098,7 +2098,54 @@
           }
         ]
       ],
-      "outline": "#222034"
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            46,
+            47
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        }
+      ]
+    },
+    {
+      "out": "structures/muelle_faro_oeste.png",
+      "frame": [
+        64,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "muelle_faro_oeste.png",
+            "rect": [
+              0,
+              0,
+              64,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            46,
+            47
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        }
+      ]
     },
     {
       "out": "structures/muelle_faro_sur.png",
@@ -2119,7 +2166,76 @@
           }
         ]
       ],
-      "outline": "#222034"
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            45,
+            45
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        },
+        {
+          "rows": [
+            66,
+            67
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        }
+      ]
+    },
+    {
+      "out": "structures/muelle_faro_norte.png",
+      "frame": [
+        40,
+        68
+      ],
+      "frames": [
+        [
+          {
+            "hand": "muelle_faro_norte.png",
+            "rect": [
+              0,
+              0,
+              40,
+              68
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            19,
+            19
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        },
+        {
+          "rows": [
+            41,
+            41
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        }
+      ]
     },
     {
       "out": "structures/mata_mango.png",
@@ -2303,7 +2419,54 @@
           }
         ]
       ],
-      "outline": "#222034"
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            52,
+            53
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        }
+      ]
+    },
+    {
+      "out": "structures/muelle_pescadores_oeste.png",
+      "frame": [
+        128,
+        54
+      ],
+      "frames": [
+        [
+          {
+            "hand": "muelle_pescadores_oeste.png",
+            "rect": [
+              0,
+              0,
+              128,
+              54
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            52,
+            53
+          ],
+          "colours": [
+            "#ffffff",
+            "#cbdbfc",
+            "#8fe0f0"
+          ]
+        }
+      ]
     },
     {
       "out": "structures/casa_farero_cerrada.png",
@@ -2644,7 +2807,22 @@
           }
         ]
       ],
-      "outline": "#222034"
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            65,
+            79
+          ],
+          "colours": [
+            "#524b24",
+            "#8a6f30",
+            "#323c39",
+            "#37946e",
+            "#4b692f"
+          ]
+        }
+      ]
     },
     {
       "out": "structures/hamaca_dura.png",
@@ -3318,13 +3496,38 @@
           }
         ]
       ],
-      "outline": "#222034"
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            33,
+            46
+          ],
+          "colours": [
+            "#9badb7",
+            "#847e87"
+          ]
+        },
+        {
+          "rows": [
+            66,
+            79
+          ],
+          "colours": [
+            "#524b24",
+            "#8a6f30",
+            "#323c39",
+            "#37946e",
+            "#4b692f"
+          ]
+        }
+      ]
     },
     {
       "out": "structures/dron.png",
       "frame": [
-        24,
-        16
+        32,
+        20
       ],
       "frames": [
         [
@@ -3333,8 +3536,8 @@
             "rect": [
               0,
               0,
-              24,
-              16
+              32,
+              20
             ]
           }
         ],
@@ -3342,10 +3545,10 @@
           {
             "hand": "dron.png",
             "rect": [
-              24,
+              32,
               0,
-              24,
-              16
+              32,
+              20
             ]
           }
         ]
@@ -3356,7 +3559,7 @@
       "out": "structures/avioneta.png",
       "frame": [
         96,
-        48
+        64
       ],
       "frames": [
         [
@@ -3366,7 +3569,7 @@
               0,
               0,
               96,
-              48
+              64
             ]
           }
         ],
@@ -3377,7 +3580,7 @@
               96,
               0,
               96,
-              48
+              64
             ]
           }
         ]

@@ -73,6 +73,7 @@
         {"hand": "patrol_boat.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [24, 34], "colours": ["#cbdbfc", "#847e87"]}, {"rows": [58, 69], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
@@ -133,6 +134,7 @@
         {"hand": "esquife.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [30, 32], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
@@ -153,6 +155,7 @@
         {"hand": "bote_familia.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [42, 44], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
@@ -183,6 +186,7 @@
         {"hand": "cutter.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [38, 49], "colours": ["#cbdbfc", "#847e87"]}, {"rows": [74, 87], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
@@ -193,6 +197,7 @@
         {"hand": "cutter_us.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [38, 49], "colours": ["#cbdbfc", "#847e87"]}, {"rows": [74, 87], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
@@ -357,12 +362,13 @@
     },
     {
       "id": "jet_ski",
-      "size": [208, 48],
-      "cell": [52, 48],
+      "size": [256, 48],
+      "cell": [64, 48],
       "layers": [
         {"hand": "jet_ski.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [31, 43], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {

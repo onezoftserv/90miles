@@ -4,27 +4,36 @@ extends Sprite2D
 ## the side the water is on, on every shore the generator can put it. Its land end lies flat under
 ## everybody's feet; the rest stands on its piles over the water, so a swimmer passes under it and it turns
 ## see-through round them (SeeThrough). The root is the part over the water; `Land` is the rest. The cells
-## under it are what they were: nobody walks where the water was. Drawing only: it reads its island.
+## under it are what they were: nobody walks where the water was. Each side has a picture of its own, so the
+## light falls from the same corner and its piles stand only where there is water. Its boards throw a shadow
+## on the water: what makes them a floor over it and not a fence in it. Drawing only: it reads its island.
 
 ## The docks of every island on this peer, for the boats that lie beside them (RouteSightingLook).
 const GROUP: StringName = &"piers"
 const LAND_NAME: StringName = &"Land"
+const SHADE_NAME: StringName = &"Shade"
+## How far the boards' shadow falls from under them, down and to the right as every shadow does.
+const SHADE_FALLS: Vector2 = Vector2(2.0, 4.0)
 const TILE: float = 16.0
 ## How many tiles from its cell the water is looked for.
 const REACH: int = 4
 ## The sides, in the order a tie is settled.
 const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 
-## The picture for water to the north or the south; without one the dock runs east or west anyway.
+## The pictures for water to the west, the south and the north. Without the west one the dock's own is
+## mirrored; without the south one it runs east or west anyway; without the north one the south's does.
+@export var west: Texture2D
 @export var across: Texture2D
+@export var north: Texture2D
 ## How much of the picture's length lies on the land.
 @export var land_px: int = 26
 ## The picture's top edge from the middle of its cell when it runs east or west.
 @export var top_px: int = -30
 ## How much of the picture's bottom is piles standing in the water under the boards: a boat may hide them.
 @export var piles_px: int = 13
-## Drawn for water to the east: mirrored for water to the west. A picture alike at both ends is not.
-@export var mirrored_west: bool = true
+## Its boards inside the picture for the east, and inside the one for the south (what throws the shadow).
+@export var boards: Rect2 = Rect2()
+@export var boards_across: Rect2 = Rect2()
 
 ## The side it runs out over, and the first tile of water on it, once it is laid.
 var side: Vector2i = Vector2i.RIGHT
@@ -55,15 +64,21 @@ func look_for_water(terrain: TerrainQuery, cell: Vector2i) -> void:
 ## Draws both parts for the side it runs out over.
 func lay() -> void:
 	var shore: float = TILE * (float(tiles_to_water) - 0.5)
+	var thrown: Rect2 = boards
 	if side.y != 0:
-		texture = across
+		texture = north if side == Vector2i.UP and north != null else across
+		thrown = boards_across
+	elif side == Vector2i.LEFT:
+		thrown.position.x = texture.get_size().x - thrown.end.x
+		if west != null:
+			texture = west
 	var size: Vector2 = texture.get_size()
 	var land := Rect2()
 	var sea := Rect2()
 	var at := Vector2.ZERO
 	match side:
 		Vector2i.RIGHT, Vector2i.LEFT:
-			flip_h = side == Vector2i.LEFT and mirrored_west
+			flip_h = side == Vector2i.LEFT and west == null
 			var rest: float = size.x - land_px
 			var land_first: bool = side == Vector2i.RIGHT
 			at = Vector2(shore - land_px if land_first else -shore - rest, top_px)
@@ -82,6 +97,7 @@ func lay() -> void:
 			at.y -= foot
 	_whole = Rect2(at, size)
 	_show(self, sea, at)
+	_shade(thrown.intersection(sea), at)
 	var ashore := Sprite2D.new()
 	ashore.name = LAND_NAME
 	ashore.texture = texture
@@ -95,6 +111,25 @@ func lay() -> void:
 ## Its boards in the world, from the land end to the last pile.
 func boards_rect() -> Rect2:
 	return Rect2(global_position + _whole.position, _whole.size - Vector2(0.0, float(piles_px)))
+
+
+# The shadow of `part`, the boards that stand over the water, on that water: seen under their near edge, past
+# their right one and through the gaps between them.
+func _shade(part: Rect2, at: Vector2) -> void:
+	if not part.has_area():
+		return
+	var shade := Polygon2D.new()
+	shade.name = SHADE_NAME
+	shade.color = HullShadow.DARK
+	shade.show_behind_parent = true
+	var fallen := Rect2(at + part.position + SHADE_FALLS, part.size)
+	# On the water only: its land end lies lower than the shadow is drawn.
+	if side == Vector2i.LEFT:
+		fallen.size.x -= SHADE_FALLS.x
+	elif side == Vector2i.UP:
+		fallen.size.y -= SHADE_FALLS.y
+	shade.polygon = PackedVector2Array([fallen.position, Vector2(fallen.end.x, fallen.position.y), fallen.end, Vector2(fallen.position.x, fallen.end.y)])
+	add_child(shade)
 
 
 # One part of the picture, `part` of it as it is seen, on `sprite`; a mirrored picture's parts are read

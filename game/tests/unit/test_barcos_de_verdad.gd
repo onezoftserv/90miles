@@ -179,12 +179,44 @@ func test_a_dock_runs_out_over_the_water_on_every_shore() -> void:
 				var land := pier.get_node(NodePath(Pier.LAND_NAME)) as Sprite2D
 				assert_eq(land.z_index, DecorView.FLAT_Z, "its land end is walked over")
 				assert_eq(land.region_rect.size.x + pier.region_rect.size.x, pier.texture.get_size().x, "two parts of one picture")
+				assert_false(pier.flip_h, "a picture for each shore, so the light is always from the same corner")
+				_check_shade(pier, land, "%s %s %d" % [scene, side, tiles])
 	for side: Vector2i in [Vector2i.DOWN, Vector2i.UP]:
 		var pier: Pier = _pier("muelle_faro", side, 2)
 		var whole: Rect2 = pier.boards_rect()
 		var shore: float = 8.0 + float(side.y) * 24.0
-		assert_eq(pier.texture, pier.across, "its own picture for a north or a south shore")
+		assert_eq(pier.texture, pier.across if side == Vector2i.DOWN else pier.north, "its own picture for a north and a south shore")
+		_check_shade(pier, pier.get_node(NodePath(Pier.LAND_NAME)) as Sprite2D, "%s" % side)
 		assert_between(shore, whole.position.y + 1.0, whole.end.y - 1.0, "across that shore line too")
+
+
+# The boards throw a shadow, seen under their near edge, and none of it on the sand or on the land end.
+func _check_shade(pier: Pier, land: Sprite2D, what: String) -> void:
+	var shade := pier.get_node(NodePath(Pier.SHADE_NAME)) as Polygon2D
+	assert_not_null(shade, "%s has a shadow on the water" % what)
+	if shade == null:
+		return
+	assert_true(shade.show_behind_parent, "%s: under the boards" % what)
+	assert_eq(shade.color, HullShadow.DARK, "%s: as dark as a hull's" % what)
+	var fallen := Rect2(shade.polygon[0], shade.polygon[2] - shade.polygon[0])
+	assert_eq(fallen, Rect2(fallen.position.round(), fallen.size.round()), "%s: on whole pixels" % what)
+	assert_false(fallen.intersects(Rect2(land.offset, land.region_rect.size)), "%s: not on its land end" % what)
+
+
+func test_no_dock_stands_on_piles_where_it_lies_on_the_land() -> void:
+	# Below the front beam of an east or a west dock there are only piles and their weed, and those stand in water.
+	for scene: String in DOCKS:
+		for side: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT]:
+			var pier: Pier = _pier(scene, side, 2)
+			var picture: Image = pier.texture.get_image()
+			var size: Vector2i = picture.get_size()
+			var land_x: int = 0 if side == Vector2i.RIGHT else size.x - pier.land_px
+			var under: int = size.y - pier.piles_px + 3
+			var ashore: Rect2i = picture.get_region(Rect2i(land_x, under, pier.land_px, size.y - under)).get_used_rect()
+			var sea_x: int = pier.land_px if side == Vector2i.RIGHT else 0
+			var wet: Rect2i = picture.get_region(Rect2i(sea_x, under, size.x - pier.land_px, size.y - under)).get_used_rect()
+			assert_false(ashore.has_area(), "%s %s: none on the sand" % [scene, side])
+			assert_true(wet.has_area(), "%s %s: some in the water" % [scene, side])
 
 
 func test_a_wrecked_boat_has_a_deck_underfoot() -> void:
@@ -199,6 +231,20 @@ func test_a_wrecked_boat_has_a_deck_underfoot() -> void:
 		assert_gte(width, PERSON.x * 5.0, "%s is a boat for several" % scene)
 		assert_eq(boat.offset + boat.position, deck.offset + boat.position, "both parts on one place")
 		assert_eq(boat.position.y + boat.offset.y + boat.texture.get_size().y, 160.0 + float(boat.bottom_px), "%s: its bottom under its cell" % scene)
+
+
+# --- in the air ------------------------------------------------------------------------------------
+
+func test_the_plane_and_the_drone_are_drawn_in_whole_frames() -> void:
+	var plane := load("res://assets/art/structures/avioneta.png") as Texture2D
+	var drone := load("res://assets/art/structures/dron.png") as Texture2D
+	assert_eq(Vector2i(plane.get_size()), Vector2i(AvionetaView.FRAME.x * AvionetaView.FRAMES, AvionetaView.FRAME.y))
+	assert_eq(Vector2i(drone.get_size()), Vector2i(DroneView.FRAME.x * DroneView.FRAMES, DroneView.FRAME.y))
+	for index: int in DroneView.FRAMES:
+		var frame: Image = drone.get_image().get_region(Rect2i(Vector2i(DroneView.FRAME.x * index, 0), DroneView.FRAME))
+		var lamp := Vector2i(DroneView.FRAME.x / 2, DroneView.FRAME.y) + Vector2i(DroneView.LIGHT_OFFSET)
+		var red: Color = frame.get_pixelv(lamp)
+		assert_true(red.r > 0.5 and red.g < 0.4 and red.b < 0.4, "the light is over the lamp drawn on it, frame %d" % index)
 
 
 func test_a_long_shadow_steps_on_whole_pixels() -> void:
