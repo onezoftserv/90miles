@@ -71,8 +71,7 @@ func open(hud: RunHud) -> void:
 	panel = SkyPanel.new()
 	hud.add_child(panel)
 	panel.bind(session(), hud)
-	panel.opened.connect(func() -> void: hud.list_open = true)
-	panel.closed.connect(func() -> void: hud.list_open = false)
+	hud.follow_list(panel)
 	panel.pointed.connect(send_pick)
 
 
