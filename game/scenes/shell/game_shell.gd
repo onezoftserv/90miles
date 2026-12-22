@@ -1098,6 +1098,13 @@ func _run_age() -> float:
 	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else -1.0
 
 
+## en-la-mano: nobody played for `seconds` (a phone away with a call): they are no part of the run's length. Only
+## whoever keeps that length may say so: a client reads the host's.
+func leave_out(seconds: float) -> void:
+	if session != null and session.multiplayer.is_server():
+		_run_started_s += seconds
+
+
 # Client: the run began when the host says it did, so a player who joined later or loaded slower reads
 # the same length on the summary.
 func _on_run_age(seconds: float) -> void:

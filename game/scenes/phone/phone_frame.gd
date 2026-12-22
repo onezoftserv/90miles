@@ -40,6 +40,8 @@ var shell: GameShell = null
 var safe_area: Callable = func() -> Rect2: return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
 var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
 var call: PhoneCall = PhoneCall.new()
+## en-la-mano: its own words where the game's name keys or a computer.
+var words: PhoneWords = PhoneWords.new()
 # The finger that is the picture's, as a mouse would be, or -1.
 var _picture_finger: int = -1
 # The button or field that finger landed on, or null.
@@ -77,6 +79,7 @@ func _ready() -> void:
 	TouchNames.on = true
 	InputLabels.forget()
 	_teach_symbols()
+	words.speak()
 	_first_choices()
 	if OS.has_feature(TRIAL_FEATURE):
 		say_speed()
@@ -144,6 +147,7 @@ func _on_node(node: Node) -> void:
 func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_on_node)
 	TouchNames.on = false
+	words.forget()
 	InputLabels.forget()
 	Input.emulate_mouse_from_touch = _before[&"mouse"]
 	Engine.max_fps = _before[&"fps"]
@@ -330,7 +334,7 @@ func _land(finger: int, at: Vector2) -> void:
 	if _speed != null and readout_numbers().has_point(at):
 		Engine.max_fps = FEWER_FPS if Engine.max_fps == MAX_FPS else MAX_FPS
 		return
-	if _close_list(_on_picture(at)):
+	if _close_list(_on_picture(at)) or _get_up():
 		return
 	_picture_finger = finger
 	var gliding: Array[ScrollContainer] = _gliding.duplicate()
@@ -344,6 +348,18 @@ func _land(finger: int, at: Vector2) -> void:
 	# A finger on a list that still glides stops it, and chooses nothing.
 	if _pressed != null and gliding.any(func(list: ScrollContainer) -> bool: return list.is_ancestor_of(_pressed)):
 		_pressed.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+
+
+# en-la-mano: a tap anywhere gets a player who sleeps or sits up, as any key does; the island never hears the
+# pointer. It touches nothing else.
+func _get_up() -> bool:
+	if controls.mode != TouchControls.Mode.PLAY or not is_instance_valid(shell.session):
+		return false
+	var keeper := shell.session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	if keeper == null or keeper.local_state() == RestKeeper.State.AWAKE:
+		return false
+	keeper.ask_wake()
+	return true
 
 
 func _lift(finger: int, at: Vector2) -> void:
