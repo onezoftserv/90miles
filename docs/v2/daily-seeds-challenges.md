@@ -173,7 +173,7 @@ One thing would need a server of ours: **one table for PC and phones together**.
 
 - **How it is worked out** (list prices, US East, 5 calls a player a day). At 10,000 players: 1.5 million calls at $1.00 a million, plus $0.20 a million and $0.63 of computing to answer them, plus 1.5 million writes at $0.625 a million and 3.3 million reads at $0.125 a million.
 - **Under attack**, with a cap of 20 calls a second, a whole month at the cap is 52 million calls: about $84, or $116 to $246 if each one also writes (one to five units a write). Without a cap, at Amazon's own limit of 10,000 calls a second, it would be over a thousand dollars a day.
-- **The rest is not on the bill:** false scores (the run lives on the player's machine, so a server gets a number and not a proof), rude names, a privacy page and a way to delete your data, somebody to answer when it breaks, and a lawyer's answer first: the US rules on Cuba allow services that go with people talking to each other, and it is not plain that a score table is one ([OFAC, question 785](https://ofac.treasury.gov/faqs/785)).
+- **The rest is not on the bill:** false scores (the run lives on the player's machine, so a server gets a number and not a proof), rude names, a privacy page and a way to delete your data, somebody to answer when it breaks, and a check of the rules for running an online service where the players live.
 - `CLAUDE.md` keeps the backend out of the game until v3. This waits for it; the seam leaves the place ready.
 - **Ready-made services:** Talo is free to 10,000 players and then $24.99 a month; LootLocker goes from free to $500; Epic lists Cuba among the places where its services are not available.
 
