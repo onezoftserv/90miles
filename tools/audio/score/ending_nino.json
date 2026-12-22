@@ -1,0 +1,102 @@
+{
+ "id": "ending_nino",
+ "about": "El Niño: a waltz in D for a music box, a guitar and two people who whistle badly. A child is asleep on the other shore and the whole crew is walking on tiptoe.",
+ "bpm": 96,
+ "meter": 3,
+ "seed": 65,
+ "room": "patio",
+ "loud_db": -18.0,
+ "form": ["intro", "A", "B", "A2", "B2"],
+ "band": {
+  "box": {
+   "voice": "music_box",
+   "db": 1,
+   "octave": 1
+  },
+  "clarinet": {
+   "db": -3
+  },
+  "whistle": {
+   "db": -5,
+   "octave": 1
+  },
+  "guitar": {
+   "play": "guitar_waltz",
+   "db": -14,
+   "center": 59
+  },
+  "bass": {
+   "play": "bass_long",
+   "db": -7
+  },
+  "pad": {
+   "voice": "vibes",
+   "play": "vibes_pad",
+   "db": -13,
+   "center": 66
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "D | A7 | A7 | D",
+   "who": ["guitar"],
+   "lines": {"box": "rh. | rh F#5q | rh E5q | rh D5q"}
+  },
+  "A": {
+   "chords": [
+    "D | A7 | A7 | D",
+    "D | G | A7 | D"],
+   "who": ["guitar", "bass"],
+   "lines": {
+    "box": [
+     "F#4e E4e F#4q A4q | G4h E4q | E4e D4e E4q G4q | F#4h rq",
+     "A4e G4e A4q F#5q | D5h B4q | C#5e B4e C#5q E5q | D5h rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Bm | F#m | G | D",
+    "Em | Bm | E7 | A7"],
+   "who": ["guitar", "bass", "pad"],
+   "lines": {
+    "clarinet": [
+     "B4q. C#5e D5q | C#5h A4q | B4q. A4e G4q | A4h F#4q",
+     "G4q. A4e B4q | D5h B4q | G#4q B4q D5q | C#5h rq"],
+    "box": [
+     "rh F#4q | rh C#5q | rh D5q | rh D5q",
+     "rh E5q | rh F#5q | rh E5q | rq E5q G5q"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "D | A7 | A7 | D",
+    "D | G | A7 | D"],
+   "who": ["guitar", "bass", "pad"],
+   "lines": {
+    "box": [
+     "F#4e E4e F#4q A4q | G4h E4q | E4e D4e E4q G4q | F#4h rq",
+     "A4e G4e A4q F#5q | D5h B4q | C#5e B4e C#5q E5q | D5h rq"],
+    "whistle": [
+     "rh. | rq E4q C#4q | rh. | rq G#4e*0.5 A4q.",
+     "rh. | rq B4q G4q | rh. | rq G#4e*0.5 A4e D4q"]
+   }
+  },
+  "B2": {
+   "chords": [
+    "Bm | F#m | G | D",
+    "Em | A7 | D | D"],
+   "who": ["guitar", "bass", "pad"],
+   "lines": {
+    "clarinet": [
+     "B4q. C#5e D5q | C#5h A4q | B4q. A4e G4q | A4h F#4q",
+     "G4q. A4e B4q | C#5q. B4e A4q | D5h. | D5h rq"],
+    "whistle": [
+     "D4h. | A4h. | G4h B4q | D5h A4q",
+     "B4h G4q | E4h G4q | F#4h. | F#4h rq"],
+    "box": [
+     "rh. | rh. | rh. | rh.",
+     "rh. | rh. | F#4e E4e F#4q A4q | F#5h rq"]
+   }
+  }
+ }
+}

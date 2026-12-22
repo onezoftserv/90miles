@@ -1,0 +1,131 @@
+{
+ "id": "music_title",
+ "about": "The title, and the raft's own tune: a son that smiles, in C. The tres opens, the whistle sings, the muted trumpet answers in the minor and the horns come in on the montuno. The sea, the last sandbar and the landing play the same tune again.",
+ "bpm": 100,
+ "clave": "2-3",
+ "seed": 90,
+ "room": "patio",
+ "form": ["intro", "intro2", "A", "B", "M", "A2"],
+ "band": {
+  "whistle": {
+   "db": -1,
+   "octave": 1
+  },
+  "flute": {
+   "db": -3
+  },
+  "mute": {
+   "voice": "trumpet_mute",
+   "db": -2
+  },
+  "trumpet": {
+   "db": -3
+  },
+  "answer": {
+   "voice": "clarinet",
+   "db": -8
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": -5,
+   "center": 66
+  },
+  "guitar": {
+   "play": "guitar_strum",
+   "db": -18,
+   "center": 57,
+   "count": 4,
+   "gate": 0.6
+  },
+  "bass": {
+   "play": "bass_son",
+   "db": -3
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -13
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -8
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -8
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -8.5
+  },
+  "campana": {
+   "play": "campana_son",
+   "db": -12
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "C | G7 | G7 | C",
+   "who": ["tres", "guitar", "maracas", "clave"],
+   "fill": false
+  },
+  "intro2": {
+   "chords": "C | G7 | Dm7 | G7",
+   "who": ["tres", "guitar", "bass", "maracas", "clave", "bongo"],
+   "lines": {"mute": "rw | rh re B4e D5e G5e | re F5e re F5e E5e D5e C5q | B4q. D5e G4q rq"}
+  },
+  "A": {
+   "chords": [
+    "C | C6 | Dm7 | G7",
+    "Dm7 | G7 | C | G7 C"],
+   "who": ["tres", "guitar", "bass", "maracas", "clave", "bongo"],
+   "lines": {
+    "whistle": [
+     "re G4e C5e E5e D5q G5e E5e | re D5e C5e A4e C5h | re A4e D5e F5e E5q A5e F5e | re E5e D5e B4e D5h",
+     "F5e F5e re E5e D5q. F5e | E5e D5e re B4e G4q. B4e | C5q E5e G5q E5e C5q | D5q. B4e C5q rq"],
+    "answer": [
+     "rw | rh re E4e G4e A4e | rw | rh re D4e F4e G4e",
+     "rw | rw | rw | rw"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Am | E7 | Am | D7",
+    "Dm7 | G7 | C A7 | Dm7 G7"],
+   "who": ["tres", "guitar", "bass", "maracas", "clave", "bongo", "conga"],
+   "lines": {
+    "mute": [
+     "C5q. B4e A4q E5q | D5q. C5e B4h | C5q. B4e A4q E5q | F#5q. E5e D5h",
+     "F5q. E5e D5q A5q | G5q. F5e E5e D5e B4q | C5e E5e G5q E5e C#5e A4q | D5e F5e A5q G5e F5e D5e B4e"]
+   }
+  },
+  "M": {
+   "chords": [
+    "C | G7 | G7 | C",
+    "C | G7 | G7 | C"],
+   "who": ["tres", "bass", "maracas", "clave", "bongo", "conga", "campana"],
+   "lines": {
+    "trumpet": [
+     "G5+E5e re G5+E5e re A5+F5e G5+E5e re E5+C5e | re F5+D5e re F5+D5e G5+D5q rq | F5+D5e re F5+D5e re G5+D5e F5+D5e re D5+B4e | re E5+C5e re E5+C5e G5+E5q rq",
+     "G5+E5e re G5+E5e re A5+F5e G5+E5e re E5+C5e | re F5+D5e re F5+D5e G5+D5q rq | F5+D5e re F5+D5e re G5+D5e F5+D5e re D5+B4e | C5+E4e E5+C5e re G5+E5e C5+E5q rq"],
+    "flute": [
+     "rw | rh re B5e C6e D6e | rw | rh re G5e C6e E6e",
+     "rw | rh re D6e B5e G5e | rw | rw"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "C | C6 | Dm7 | G7",
+    "Dm7 | G7 | C | G7 C"],
+   "who": ["tres", "guitar", "bass", "maracas", "clave", "bongo", "conga"],
+   "lines": {
+    "whistle": [
+     "re G4e C5e E5e D5q G5e E5e | re D5e C5e A4e C5h | re A4e D5e F5e E5q A5e F5e | re E5e D5e B4e D5h",
+     "F5e F5e re E5e D5q. F5e | E5e D5e re B4e G4q. B4e | C5q E5e G5q E5e C5q | D5q. B4e C5q rq"],
+    "answer": [
+     "C5q G4q C5q. E5e | re A4e G4e E4e A4h | F4q A4q D5q. F5e | re C5e B4e G4e B4h",
+     "A4e A4e re G4e F4q. A4e | G4e F4e re D4e B3q. D4e | E4q G4e C5q G4e E4q | F4q. D4e E4q rq"]
+   }
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "id": "ending_llegada",
+ "about": "The ones who got there: a son in F, unhurried, with dry feet. The clarinet tells it, the violins agree, and nobody mentions the ones who are missing until the coffee is ready.",
+ "bpm": 92,
+ "clave": "2-3",
+ "seed": 62,
+ "room": "patio",
+ "form": ["A", "B", "A2"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "violins": {
+   "db": -3
+  },
+  "flute": {
+   "db": -5
+  },
+  "tres": {
+   "play": "tres_guajira",
+   "db": -4,
+   "center": 65
+  },
+  "guitar": {
+   "play": "guitar_strum",
+   "db": -18,
+   "center": 55,
+   "count": 4,
+   "gate": 0.6
+  },
+  "bass": {
+   "play": "bass_son",
+   "db": -4
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -14
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -10
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -10
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "F | C/E | Dm | Gm7",
+    "F | C7 | Bb C7 | F"],
+   "who": ["tres", "guitar", "bass", "maracas"],
+   "lines": {
+    "clarinet": [
+     "re C5e A4e C5e F5h | E5q. D5e re C5e G4q | re A4e F4e A4e D5h | D5q. C5e re Bb4e F4q",
+     "re A4e C5q F5q. E5e | D5q. E5e G5h | re F5e D5e Bb4e C5e Bb4e G4q | A4h. rq"]
+   },
+   "fill": false
+  },
+  "B": {
+   "chords": [
+    "Bb | F/A | Gm7 | C7",
+    "A7 | Dm | Gm7 C7 | F"],
+   "who": ["tres", "guitar", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "violins": [
+     "D5q. F5e Bb5h | A5q. F5e C5h | Bb4q D5q G5q. F5e | E5q G5q C5h",
+     "C#5q. E5e A5h | F5q. E5e D5h | G5q. F5e E5q C5q | F5h. rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "F | C/E | Dm | Gm7",
+    "F | C7 | Bb C7 | F"],
+   "who": ["tres", "guitar", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": [
+     "re C5e A4e C5e F5h | E5q. D5e re C5e G4q | re A4e F4e A4e D5h | D5q. C5e re Bb4e F4q",
+     "re A4e C5q F5q. E5e | D5q. E5e G5h | re F5e D5e Bb4e C5e Bb4e G4q | A4h. rq"],
+    "violins": [
+     "A4h C5h | G4h E5h | F4h A4h | F5h D5h",
+     "C5h A4h | G4h Bb4h | D5h E5h | C5h. rq"],
+    "flute": [
+     "rh re F5e A5e C6e | rh re E5e G5e C6e | rh re F5e A5e D6e | rh re F5e Bb5e D6e",
+     "C6h A5h | G5h Bb5h | Bb5h G5h | A5h. rq"]
+   }
+  }
+ }
+}

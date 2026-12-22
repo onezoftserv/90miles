@@ -48,10 +48,12 @@ func test_an_uncredited_file_fails_and_is_named() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	_write(folder.path_join("credited.wav"), "x")
 	_write(folder.path_join("stray.wav"), "x")
+	_write(folder.path_join("tune.ogg"), "x")
 	_write(folder.path_join("License.txt"), "Work: test\nAuthor: 90 Millas\nLicence: All rights reserved\nSource: 90 Millas (own work)\nFiles: credited.wav\n")
 	var failures: String = "\n".join(SoundCreditChecks.check_folder(folder, "| x | `credited.wav` |"))
 	assert_string_contains(failures, "stray.wav is not named in")
 	assert_string_contains(failures, "stray.wav has no row in CREDITS.md")
+	assert_string_contains(failures, "tune.ogg is not named in")
 	assert_false(failures.contains("credited.wav"), "the credited file passes")
 
 

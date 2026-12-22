@@ -156,7 +156,7 @@ python -I -m unittest discover -s tools -p 'test_fetch_assets.py'
 | The drowned man (`el-ahogado`) | Hand-pixel, own work: `structures/ahogado.png` (three 44×30 frames: lashed to his raft with his cap over his face and the packet in his pocket, under stones with a cross and the cap, and as found with the pocket empty), `items/cartas_de_la_yuma.png` (16×16, the letters in their plastic) | own | |
 | Weather: rain, fog, lightning sprites/particles | Godot particles; Kenney "Particle Pack" for textures, palette-snapped. The fog is drawn in code (`fog_overlay.gd`), no file | CC0 | |
 | HUD meter and status icons | Shikashi's icons reduced to the palette, or hand-made | CC BY 4.0 / own | Credit Matt Firth (shikashipx) and game-icons.net if used |
-| Cuban son / salsa loops for the Músico and endings | freemusicarchive.org (CC-BY) or commission | CC-BY | Do not use any real recorded song |
+| Real players for the music (tres, trumpet, congas) | a commission, or CC0 recordings of single notes | CC0 or commissioned | An option, not a need: the music is written and synthesised in-house (`la-banda`). Never a real song |
 | Portraits for NPCs (dialogue) | Drafted, then cleaned by hand to the master palette, or commissioned | — | 8 important NPCs + 8 minor; no real people |
 | Voice: cloned Cuban voices (v3) | Chatterbox (MIT) with your own recordings | — | Record friends/family with written permission |
 | Runtime TTS (v3) | Kokoro (Apache 2.0) | — | Spanish voices exist; test the accent |

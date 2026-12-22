@@ -1,0 +1,94 @@
+{
+ "id": "ending_quedaron",
+ "about": "The ones who stayed: a guajira in A from a hammock, muted trumpet and a tres that has nowhere to be. The house has a bed, a grandmother and a goat. Who wants Miami.",
+ "bpm": 98,
+ "clave": "2-3",
+ "seed": 66,
+ "room": "patio",
+ "form": ["intro", "A", "B", "A2"],
+ "band": {
+  "mute": {
+   "voice": "trumpet_mute",
+   "db": -1
+  },
+  "solo": {
+   "voice": "tres",
+   "db": 1,
+   "double": true,
+   "octave": -1
+  },
+  "flute": {
+   "db": -4
+  },
+  "tres": {
+   "play": "tres_guajira",
+   "db": -5,
+   "center": 65
+  },
+  "guitar": {
+   "play": "guitar_arpeggio",
+   "db": -15,
+   "center": 57
+  },
+  "bass": {
+   "play": "bass_guajira",
+   "db": -4
+  },
+  "guiro": {
+   "play": "guiro_guaracha",
+   "db": -13
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -14
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -10
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "A | D | E7 | A",
+   "who": ["tres", "guitar", "bass", "maracas"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "A | F#m | Bm7 | E7",
+    "A | F#m | Bm7 E7 | A"],
+   "who": ["tres", "guitar", "bass", "maracas", "guiro", "bongo"],
+   "lines": {
+    "mute": [
+     "rq C#5e E5e A5q. E5e | F#5q. E5e C#5h | rq D5e F#5e B5q. A5e | G#5q. E5e B4h",
+     "C#5e E5e A5q C#6q. A5e | F#5q. A5e C#5h | D5e F#5e B4q E5e D5e G#4q | A4h. rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "D | A | E7 | A",
+    "D | A F#7 | Bm7 E7 | A"],
+   "who": ["guitar", "bass", "maracas", "guiro", "bongo"],
+   "lines": {
+    "solo": [
+     "F#5e D5e re A4e D5e F#5e A5q | E5e C#5e re A4e C#5e E5e A5q | D5e B4e re G#4e B4e D5e E5q | C#5e E5e re C#5e A4q rq",
+     "F#5e A5e re F#5e D5e F#5e A5q | E5e C#5e A4q A#4e C#5e F#5q | D5e F#5e B4q B4e D5e G#4q | A4q. E4e A4q rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "A | F#m | Bm7 | E7",
+    "A | F#m | Bm7 E7 | A"],
+   "who": ["tres", "guitar", "bass", "maracas", "guiro", "bongo"],
+   "lines": {
+    "mute": [
+     "rq C#5e E5e A5q. E5e | F#5q. E5e C#5h | rq D5e F#5e B5q. A5e | G#5q. E5e B4h",
+     "C#5e E5e A5q C#6q. A5e | F#5q. A5e C#5h | D5e F#5e B4q E5e D5e G#4q | A4h. rq"],
+    "flute": [
+     "rw | rh re A5e C#6e E6e | rw | rh re G#5e B5e D6e",
+     "rw | rh re C#6e A5e F#5e | rw | rh re A5e E5e A5e"]
+   }
+  }
+ }
+}

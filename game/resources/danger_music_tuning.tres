@@ -28,4 +28,4 @@ patrol_horizon_level = 0.5
 patrol_squad_level = 1.0
 patrol_steps = 4
 patrol_step_slack = 0.25
-patrol_level_in_danger = 0.6
+patrol_level_in_danger = 0.0
