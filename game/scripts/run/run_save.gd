@@ -53,6 +53,15 @@ func in_use(kept: Dictionary) -> bool:
 			and absf(Time.get_unix_time_from_system() - float(kept["at"])) < tuning.silent_after_s
 
 
+## aunque-se-vaya-la-luz: whether `log` (Perfil.run_log) already has the end of the run kept: the game died
+## at the summary, before this file was deleted. Seeds can come up again, so an end counts from the file's
+## last save on (the log keeps whole seconds). One marked `cut` is a guest's who lost the host: that run may
+## go on.
+func has_ended(kept: Dictionary, log: Array[Dictionary]) -> bool:
+	return not kept.is_empty() and log.any(func(entry: Dictionary) -> bool:
+		return entry.get("run", 0) == kept["arrival"]["seed"] and entry.get("at", -1) >= int(kept["at"]) and not entry.get("cut", false))
+
+
 ## Keeps the run. `open`: it goes on being played. False when the disk refuses.
 func write(arrival: Dictionary, now: Dictionary, open: bool) -> bool:
 	var config := ConfigFile.new()
@@ -124,6 +133,7 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	run["raft_tied"] = now.get("raft_tied", false)
 	run["leftovers"] = now.get("leftovers", {})
 	run["storm_carriers"] = now.get("storm_carriers", {})
+	run["mile"] = clampi(now.get("mile", 0), 0, Journey.total_miles() - 1)
 	run["played_s"] = now["played_s"]
 	run["stay_s"] = now["stay_s"]
 
