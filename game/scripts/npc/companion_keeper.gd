@@ -422,6 +422,10 @@ func island_ready() -> void:
 			_land(member)
 		elif member.where == Where.ISLAND and member.load_serial != _loads and _alive(member):
 			_leave_behind(member)
+	# The crossing is over once all have landed: nobody's record counts against the next one's floats.
+	for member: Member in members.values():
+		member.route_id = &""
+		member.riders.clear()
 
 
 ## Host: a joiner hears every companion's record.

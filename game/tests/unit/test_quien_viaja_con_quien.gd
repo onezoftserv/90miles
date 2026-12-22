@@ -82,3 +82,37 @@ func test_a_companion_who_crossed_without_the_host_is_there_on_going_on() -> voi
 	assert_eq(marisol.where, CompanionKeeper.Where.ISLAND, "Marisol is on the shore")
 	assert_true(marisol.state.alive, "and alive")
 	_teardown_net()
+
+
+# Exactly 1 player, offline: Marisol rode an earlier crossing and was left there; Dayana, carried, is
+# aboard a raft that breaks with one inner tube to spare.
+func test_one_player_and_one_tube_after_somebody_was_left() -> void:
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(DayClock.DAY_START_S + 30.0)
+	var shell := SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = UserTmp.path("test_quien_viaja_con_quien_settings.cfg")
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell.session.body(1).player_input.enabled = false
+	shell.island.with_creatures = false
+	var companions := CompanionKeeper.of(shell.session)
+	var arrivals: Dictionary = {1: ARRIVAL.duplicate()}
+	_add_aboard(companions, &"marisol", [1] as Array[int])
+	shell.session.travel_to("coast_cay", 2, "", arrivals, 0.0)
+	await wait_process_frames(2)
+	assert_eq(companions.members[&"marisol"].where, CompanionKeeper.Where.ISLAND, "Marisol landed")
+	companions._leave_behind(companions.members[&"marisol"])
+	var dayana := _add_aboard(companions, &"dayana", [1] as Array[int])
+	var result := CrossingResult.new()
+	result.route_id = &"raft"
+	result.broken = true
+	result.tubes_left = 1
+	result.riders[1] = {"health": 80.0, "energy": 40.0, "aboard": false, "dead": false}
+	shell.travel._results.append(result)
+	shell.session.travel_to("coast_cay", 3, "", arrivals, 0.0)
+	await wait_process_frames(2)
+	assert_true(dayana.state.alive, "the tube is hers")
+	assert_eq(dayana.where, CompanionKeeper.Where.ISLAND)
+	WeatherManager.stop()
+	NetManager.leave()
