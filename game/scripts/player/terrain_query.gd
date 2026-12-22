@@ -17,8 +17,8 @@ func current_at(_cell: Vector2i) -> Vector2:
 	return DEFAULT_CURRENT
 
 
-## True under a roof, a tarp or a palm canopy: no direct sun (survival-meters). A dug pit is shade
-## too (la-pala).
+## True under a roof, a tarp, a palm canopy or a ship's deck: no direct sun (survival-meters). A dug
+## pit is shade too (la-pala).
 func is_shaded(_cell: Vector2i) -> bool:
 	return false
 
@@ -42,6 +42,12 @@ static func is_water(terrain: DataEnums.Terrain) -> bool:
 ## el-casco-por-dentro: whether `terrain` stops a step: a bulkhead, and nothing else.
 static func blocks(terrain: DataEnums.Terrain) -> bool:
 	return terrain == DataEnums.Terrain.BULKHEAD
+
+
+## bajo-cubierta: whether `terrain` is the floor of a ship's rooms, sound or rotten: there is a deck
+## overhead, which keeps the sun and the rain off. A steel deck open to the sky (the buoy's) is not.
+static func under_deck(terrain: DataEnums.Terrain) -> bool:
+	return terrain == DataEnums.Terrain.WRECK_INTERIOR or terrain == DataEnums.Terrain.ROTTEN_DECK
 
 
 ## el-hoyo-azul (creatures-ai "Open-sea creatures keep to the open sea"): 1 for each cell (y * size.x
