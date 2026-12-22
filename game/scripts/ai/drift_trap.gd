@@ -7,12 +7,19 @@ extends CreatureBrain
 ## tentacles drawn in, for `retreat_time_s`, so the stung player can get away. It never chases.
 ## Struck, it is pushed away from the striker; struck with a bare hand, it stings the striker too.
 ##
+## el-agua-mala-en-la-orilla: when its data drifts with the wind, a weather that carries loose things
+## (`WeatherData.unsteered_drift`, the trade wind's) pushes it that way at up to WIND_FACTOR times its
+## own pace, twice as far from home, so it gathers on the lee shore. When the tide leaves its cell dry
+## it lies BEACHED: it does not move, and a bare foot on it is stung as in the water, unless its data's
+## counter (tire sandals) holds. The next tide takes it off.
+##
 ## Borrowed (la-aguaviva design.md): Don't Starve Together's jellyfish (drifts, stings on touch, hurts
 ## the bare hand that grabs it) and the floor traps of SPD and Brogue, here moving.
 
 enum State {
 	DRIFT,
 	REST,
+	BEACHED,
 }
 
 ## The heading turns by up to this many radians a second as it wanders.
@@ -28,6 +35,10 @@ const PUSH_S: float = 2.0
 ## The push speed, as a factor of its drift speed.
 const PUSH_FACTOR: float = 4.0
 
+## In a wind it goes this many times its own pace, and this many times its leash from home.
+const WIND_FACTOR: float = 2.0
+const WIND_LEASH: float = 2.0
+
 ## Where it is drifting, a unit vector.
 var heading: Vector2 = Vector2.RIGHT
 ## How many stings it has given (tests read it).
@@ -40,10 +51,10 @@ var _seeded: bool = false
 
 
 func names() -> Array[StringName]:
-	return [&"DRIFT", &"REST"]
+	return [&"DRIFT", &"REST", &"BEACHED"]
 
 
-## Water only.
+## Water only: it never goes ashore by itself. The tide does that (TideKeeper leaves it where it lies).
 func can_stand(_creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
 	return world.in_water(position)
 
@@ -51,6 +62,11 @@ func can_stand(_creature: Creature, world: CreatureWorld, position: Vector2) -> 
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	_seed(creature)
 	_clock_s += delta
+	if not world.in_water(creature.position):
+		_lie(creature, world, delta)
+		return
+	if state == State.BEACHED:
+		enter(State.DRIFT)
 	_drift(creature, world, delta)
 	match state:
 		State.DRIFT:
@@ -63,7 +79,23 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 				enter(State.DRIFT)
 
 
-## The player in the water who touches it now, nearest first, or null.
+# On the sand: it lies still. Whoever steps on it is stung, then it keeps the rest's pause.
+func _lie(creature: Creature, world: CreatureWorld, delta: float) -> void:
+	_rest_left_s = maxf(_rest_left_s - delta, 0.0)
+	if state != State.BEACHED:
+		enter(State.BEACHED)
+	if _rest_left_s > 0.0:
+		return
+	var touched := touching(creature, world)
+	if touched == null or CreatureWorld.wears_negator(creature.data, touched):
+		return
+	world.sting(touched, creature.data)
+	stings += 1
+	_rest_left_s = maxf(creature.data.retreat_time_s, 0.5)
+
+
+## The player who touches it now, nearest first, or null: one in the water, or while it lies beached
+## one on the same dry ground.
 func touching(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	var reach_px: float = _touch_tiles(creature) * CreatureNav.TILE
 	var best: PlayerBody = null
@@ -71,7 +103,7 @@ func touching(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	for body: PlayerBody in world.players():
 		if body.meters.dead:
 			continue
-		if not (world.in_water(body.global_position) or CreatureWorld.is_swimming(body)):
+		if state != State.BEACHED and not (world.in_water(body.global_position) or CreatureWorld.is_swimming(body)):
 			continue
 		var gap: float = body.global_position.distance_to(creature.position)
 		if gap <= reach_px and gap < best_px:
@@ -100,7 +132,11 @@ func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void
 		heading = away.normalized()
 		_push_left_s = PUSH_S
 	if Pelea.weapon_of(by) == null and not by.meters.dead:
-		sting(creature, world, by)
+		if state == State.BEACHED:
+			world.sting(by, creature.data)
+			stings += 1
+		else:
+			sting(creature, world, by)
 
 
 ## Seconds left of its rest (0 while drifting).
@@ -109,6 +145,7 @@ func rest_left_s() -> float:
 
 
 func _drift(creature: Creature, world: CreatureWorld, delta: float) -> void:
+	var wind: Vector2 = _wind(creature, world)
 	var speed: float = creature.data.speed_tiles_s if creature.data.speed_tiles_s > 0.0 else DEFAULT_SPEED
 	if _push_left_s > 0.0:
 		_push_left_s -= delta
@@ -120,15 +157,28 @@ func _drift(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		var turn: float = sin(_clock_s * 0.37 + float(absi(String(creature.name).hash()) % 97)) * WANDER_RAD_S * delta
 		heading = heading.rotated(turn)
 		var leash_px: float = (creature.data.leash_tiles if creature.data.leash_tiles > 0.0 else DEFAULT_LEASH_TILES) * CreatureNav.TILE
+		if not wind.is_zero_approx():
+			leash_px *= WIND_LEASH
+			# The wind wins over the wander: it comes round to blow with it.
+			heading = heading.slerp(wind, minf(WANDER_RAD_S * delta, 1.0)).normalized() if heading.dot(wind) > -0.99 else heading.rotated(WANDER_RAD_S * delta)
 		if creature.position.distance_to(creature.nest) > leash_px:
 			heading = (creature.nest - creature.position).normalized()
-	var next: Vector2 = creature.position + heading * speed * CreatureNav.TILE * delta
+	var step: Vector2 = heading * speed + (wind * speed * (WIND_FACTOR - 1.0) if _push_left_s <= 0.0 else Vector2.ZERO)
+	var next: Vector2 = creature.position + step * CreatureNav.TILE * delta
 	if can_stand(creature, world, next):
 		creature.position = next
 		return
 	# Off the water: turn back the way it came, a little aside, and try again next tick.
 	heading = (-heading).rotated(0.7 if int(_clock_s) % 2 == 0 else -0.7)
 	_push_left_s = 0.0
+
+
+# Which way the weather carries it now, a unit vector, or zero.
+func _wind(creature: Creature, world: CreatureWorld) -> Vector2:
+	var weather: WeatherData = world.weather()
+	if not creature.data.drifts_with_wind or weather == null:
+		return Vector2.ZERO
+	return weather.unsteered_drift.normalized()
 
 
 func _touch_tiles(creature: Creature) -> float:

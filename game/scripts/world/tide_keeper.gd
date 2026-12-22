@@ -758,6 +758,9 @@ func _unstick() -> void:
 			continue
 		if suits(data.domains, live.terrain_at(cell)):
 			continue
+		# el-agua-mala-en-la-orilla: a drifting thing is left where the sea leaves it.
+		if data.behavior == CreatureData.Behavior.DRIFT_TRAP and not TerrainQuery.blocks(live.terrain_at(cell)) and not TerrainQuery.is_water(live.terrain_at(cell)):
+			continue
 		var to: Vector2i = nearest_suited(cell, data.domains)
 		if to == TideBand.NO_CELL:
 			continue
