@@ -42,10 +42,15 @@ var extra_push: int = 0
 var _arc: PackedFloat64Array = PackedFloat64Array()
 
 
-## The loop of the island `terrain` (`size` columns and rows) for a lap of `lap_seconds`.
+## The loop of the island `terrain` (`size` columns and rows) for a lap of `lap_seconds`. Ground with the
+## tide on it is read as built (GridTerrain.built): peers build the loop at different times, and a boat
+## must run the same lap on each of them.
 static func build(terrain: TerrainQuery, size: Vector2i, lap_seconds: float, offshore_tiles: float = 4.0) -> PatrolLoop:
 	var loop := PatrolLoop.new()
 	loop.lap_s = lap_seconds
+	var grid := terrain as GridTerrain
+	if grid != null and grid.built != null:
+		terrain = grid.built
 	var land: PackedVector2Array = _land_centres(terrain, size)
 	if land.is_empty():
 		push_warning("PatrolLoop: the island has no land, so it gets no patrol loop")
