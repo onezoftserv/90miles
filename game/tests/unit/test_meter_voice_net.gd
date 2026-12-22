@@ -64,8 +64,11 @@ func test_both_peers_show_the_same_line_over_the_thirsty_client() -> void:
 	assert_eq(host_text, client_text, "the same variant on both peers")
 	var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
 	var texts: Array[String] = []
-	for nth: int in lines.count(&"heat_50"):
-		texts.append(lines.line_for(&"heat_50", 0, nth).text_es)
+	# al-agua: the open sand of this session has no shade, so its lines are the ones that name the water.
+	var key := StringName("heat_50" + MeterVoices.NO_SHADE_SUFFIX)
+	assert_false(host.terrain.has_shade())
+	for nth: int in lines.count(key):
+		texts.append(lines.line_for(key, 0, nth).text_es)
 	assert_true(texts.has(host_text), "a Calor line: %s" % host_text)
 	assert_false(host.body(CoopSession.HOST_ID).has_node(^"SpeechBubble"), "Yuni, who is fine, says nothing")
 	assert_false(client.body(CoopSession.HOST_ID).has_node(^"SpeechBubble"))

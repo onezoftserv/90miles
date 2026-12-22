@@ -97,4 +97,4 @@ func test_the_drifts_mode_reaches_the_client_and_its_sea_slides() -> void:
 	assert_almost_eq(on_client.drift.offset_tiles, on_host.drift.offset_tiles, 0.5, "and stays with the host's")
 	await wait_process_frames(2)
 	var sea := on_client.get_node("Sea") as CrossingSea
-	assert_almost_eq(sea.position.x, -CrossingArt.drift_shift_px(on_client), 0.01, "the client's sea slides by its drift")
+	assert_almost_eq(sea.position.x, -CrossingArt.sea_shift_px(on_client), 0.01, "the client's sea slides by its drift")

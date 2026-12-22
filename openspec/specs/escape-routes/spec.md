@@ -43,7 +43,7 @@ Tarp-sail SHALL require trade wind; binoculars-swim SHALL require clear weather 
 - THEN the route does not start and the board is not used up; when the weather turns to trade wind, activating it starts the route
 
 ### Requirement: Split parties
-When a route takes a subset of the party, the island SHALL remain active for the others; the next island waits until all living players arrive or die. Because a session runs one live level (coop-networking, decided 2026-11-05), riders whose crossing has ended wait on the next island's shore instead of playing it: they are out of play (hidden, not hurt by anything, their meters frozen), they do not count as company or as a teammate who could revive someone, and they see who is still playing, a disconnected one marked as such. When no living player is left on the island (each has died, been removed or left by a route) and no crossing is still running, the host SHALL load the next island for every peer: the waiting and arriving players land on its landing cells, within 5 tiles of each other, with the health and energy they had, and can survive there. A dropped player who is still on the island keeps it open until removed, but once such dropped players are all that keep waiting riders from landing, each is removed within 30 s (coop-networking "Disconnect handling"); with no rider waiting, the full 90 s hold. A dropped rider still in a crossing holds the load until that crossing ends. A removed player counts as dead; a waiting rider who drops and rejoins stays a waiting rider. A client never loads an island on its own. With exactly 1 player there is no wait: the next island loads as soon as the player's crossing ends, and if they die in the crossing the run ends as a death.
+When a route takes a subset of the party, the island SHALL remain active for the others; the next island waits until all living players arrive or die. Because a session runs one live level (coop-networking, decided 2026-11-05), riders whose crossing has ended wait on the next island's shore instead of playing it: they are out of play (hidden, not hurt by anything, their meters frozen), they do not count as company or as a teammate who could revive someone, and they see who is still playing, a disconnected one marked as such. When no living player is left on the island (each has died, been removed or left by a route) and no crossing is still running (a crossing whose every rider has died runs no longer: it goes with the island it left, and no peer's game keeps it), the host SHALL load the next island for every peer: the waiting and arriving players land on its landing cells, within 5 tiles of each other, with the health and energy they had, and can survive there. A dropped player who is still on the island keeps it open until removed, but once such dropped players are all that keep waiting riders from landing, each is removed within 30 s (coop-networking "Disconnect handling"); with no rider waiting, the full 90 s hold. A dropped rider still in a crossing holds the load until that crossing ends. A removed player counts as dead; a waiting rider who drops and rejoins stays a waiting rider. A client never loads an island on its own. With exactly 1 player there is no wait: the next island loads as soon as the player's crossing ends, and if they die in the crossing the run ends as a death.
 
 #### Scenario: Half the party leaves
 - GIVEN two of four players leave by a route
@@ -99,6 +99,16 @@ When a route takes a subset of the party, the island SHALL remain active for the
 - GIVEN a 1-player run, offline, whose crossing ends
 - WHEN the crossing ends
 - THEN the coast cay loads at once for the one player, with no wait and no other player needed
+
+#### Scenario: The one at sea dies
+- **GIVEN** a 2-player run where the second player's crossing has ended and the first is alone in a crossing of their own
+- **WHEN** the first player dies at sea
+- **THEN** the coast cay loads, the second player plays on there, and the game follows no crossing
+
+#### Scenario: Solo, dying at sea
+- **GIVEN** exactly one offline player, in a crossing
+- **WHEN** they die at sea
+- **THEN** the run ends, and the next one starts ashore with no crossing under way
 
 ### Requirement: Route discovery
 Routes SHALL be hidden until discovered (seen, told by an NPC, or revealed by charts/keepsake). Discovered routes show on the island map with their requirements.

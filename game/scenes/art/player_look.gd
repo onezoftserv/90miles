@@ -88,6 +88,9 @@ var gesture: BodyGesture = BodyGesture.new()
 var _shown: StringName = &""
 var _shown_frame: int = -1
 var _was_moving: bool = false
+## la-balsa-se-mece: how far the planks under this body are drawn from their place (CrossingRide sets it, every
+## frame of a crossing), so the figure stands on them. The body itself never moves.
+var ride_px: Vector2 = Vector2.ZERO
 var _last_thirst: float = -1.0
 var _last_hunger: float = -1.0
 
@@ -132,6 +135,7 @@ func step(delta: float) -> void:
 		_pinta = body.pinta
 		_show_slot(body.look_slot)
 	facing.observe(body.global_position, delta)
+	position = ride_px
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
 	pose = PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body))

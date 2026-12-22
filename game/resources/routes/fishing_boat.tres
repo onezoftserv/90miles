@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/data/data_part.gd" id="3_part"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_after_dusk"]
 script = ExtResource("2_condition")
@@ -94,6 +95,10 @@ script = ExtResource("2_condition")
 kind = 1
 children = Array[ExtResource("3_part")]([SubResource("Resource_seen_after_dusk"), SubResource("Resource_seen_before_dawn"), SubResource("Resource_noon")])
 
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"lancha_motor"
+
 [resource]
 script = ExtResource("1_route")
 description_es = "El barco de pesca pasa en la primera hora de la noche, en la última antes del amanecer y al mediodía. De noche hay que tener la candela prendida al lado pa' que te vea; de día, un espejo y el cielo claro. Aun así a lo mejor no para, a no ser que le toques el guamo. La guardia también ve y también oye."
@@ -115,6 +120,8 @@ squall_damage_multiplier = 0.5
 success_chance = 0.6
 hail_item_id = &"conch_horn"
 sure_when = Array[ExtResource("2_condition")]([SubResource("Resource_beacon")])
+launch_sound_id = &"motor_catch"
+ride_voice = SubResource("Resource_voice")
 id = &"fishing_boat"
 name_es = "Señas al barco de pesca"
 name_en = "Signal a fishing boat"

@@ -65,7 +65,7 @@ func _draw() -> void:
 		return
 	var item := _item()
 	var bob: float = float(posmod(floori(crossing.elapsed_s / BOB_S), 2))
-	draw_set_transform(draw_offset)
+	draw_set_transform(draw_offset + Vector2(CrossingRide.slip_px(crossing), 0.0))
 	if item != null and item.sprite != null:
 		var size: Vector2 = item.sprite.get_size()
 		draw_texture(item.sprite, (-size * 0.5).floor() + Vector2(0.0, bob))

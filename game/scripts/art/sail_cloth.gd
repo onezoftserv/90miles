@@ -1,0 +1,197 @@
+class_name SailCloth
+extends RefCounted
+## la-balsa-se-mece (art-pass "The sail is cloth"): how the tarp sail's still picture is drawn alive. It moves
+## pieces of the picture by whole pixels and paints nothing: the belly breathes while the sail pulls, the whole
+## cloth ripples when a squall has taken its wind, it hangs in air that stands still, it goes up to the yard and
+## comes down in steps, and torn rags stir. Which look it is (set, furled, ripped, burnt) stays SailPoint's to
+## say. A change this player sees happen is played; whoever comes in later finds it done. Drawing only.
+
+const STEP_S: float = 1.0 / 12.0
+## The pieces of the 32x32 picture: the yard's rows, the cloth's, the hem's, and the mast's columns.
+const YARD_ROWS: int = 6
+const HEM_ROW: int = 18
+const HEM_END: int = 23
+const CLOTH_X: Vector2i = Vector2i(6, 26)
+const MAST_X: Vector2i = Vector2i(14, 18)
+## A row of the picture where the mast stands bare.
+const BARE_ROW: int = 25
+const STRIP_PX: int = 2
+## The hem's place in each step of the furling: rows short of its own.
+const FURL_ROWS: Array[int] = [4, 8, 11]
+## How far the hem's middle hangs lower as the belly fills: a light air, then a wind.
+const LIGHT: Array[int] = [0, 0, 1, 1, 1, 0]
+const FULL: Array[int] = [1, 1, 2, 2, 1, 2]
+## Steps of the clock that each of those lasts.
+const LIGHT_HOLD: int = 6
+const FULL_HOLD: int = 3
+## A change in a sail this new to the player is one that happened before they came.
+const SETTLE_S: float = 1.2
+const SCRAPS: int = 6
+const SCRAP_S: float = 0.75
+const SCRAP_COLORS: Array[Color] = [Color("5b6ee1"), Color("639bff"), Color("3f3f74")]
+
+enum Air { STILL, LIGHT, FULL, LUFFING }
+
+var air: Air = Air.LIGHT
+## How far the yard sways from the mast's foot, in px.
+var sway: int = 0
+
+var _age_s: float = 0.0
+var _look: StringName = &""
+var _from: StringName = &""
+var _since_s: float = INF
+var _drawn: Array = []
+
+
+## The air there is on the sail of `crossing`: none of use from a squall's warning to the end of its blow, a wind
+## in a weather or a norte that has the sea up or that fills a sail, none in a weather whose air stands still
+## (RideTuning.still_air), a light one otherwise.
+static func air_of(crossing: Crossing) -> Air:
+	if crossing.sail.in_squall_window(crossing):
+		return Air.LUFFING
+	var ride := CrossingRide.of(crossing)
+	var sky: WorldSky = WeatherManager.sky
+	var weather: WeatherData = sky.weather.current if sky != null and sky.weather != null else null
+	if (ride != null and ride.windy(crossing)) or (weather != null and weather.sails_work):
+		return Air.FULL
+	return Air.STILL if weather != null and RideTuning.standard().still_air.has(weather.id) else Air.LIGHT
+
+
+## One frame: the sail's `look`, the air on it, the roll of the hull it stands on. True when it is drawn
+## otherwise than before.
+func step(delta: float, look: StringName, now_air: Air, roll: int) -> bool:
+	_age_s += delta
+	_since_s += delta
+	if look != _look:
+		_from = _look if _age_s > SETTLE_S else &""
+		_since_s = 0.0 if _from != &"" else INF
+		_look = look
+	air = now_air
+	sway = clampi(-roll, -1, 1) if absi(roll) >= 2 else 0
+	var now: Array = pose()
+	if now == _drawn:
+		return false
+	_drawn = now
+	return true
+
+
+## How the cloth hangs now, as plain values: [the look drawn, the hem's rows short, the drop of each strip, how
+## far its sides are drawn in, the sway, the step of what flies off].
+func pose() -> Array:
+	var tick: int = floori(_age_s / STEP_S)
+	var since: int = floori(minf(_since_s, 60.0) / STEP_S)
+	var short: int = 0
+	var shown: StringName = _look
+	if _from == &"set" and _look == &"furled" and since < FURL_ROWS.size():
+		shown = &"set"
+		short = FURL_ROWS[since]
+	elif _from == &"furled" and _look == &"set" and since < FURL_ROWS.size():
+		short = FURL_ROWS[FURL_ROWS.size() - 1 - since]
+	elif _from == &"set" and _look == &"ripped" and since < 2:
+		shown = &"set"
+		short = -1 - since
+	var drops: PackedInt32Array = PackedInt32Array()
+	if shown == &"set":
+		for strip: int in _strips():
+			drops.append(_drop(strip, tick, short))
+	elif shown == &"ripped":
+		var slow: int = 2 if air == Air.LUFFING else 5
+		drops = PackedInt32Array([posmod(tick / slow, 2), posmod(tick / slow + 1 + tick / (slow * 3), 2)])
+	var flying: int = floori(_since_s / STEP_S) if _look == &"ripped" and _from == &"set" and _since_s < SCRAP_S else -1
+	return [shown, short, drops, 2 if shown == &"set" and air == Air.STILL and short == 0 else 0, sway, flying]
+
+
+## Draws it on `canvas`, the picture's foot at `foot`.
+func draw(canvas: CanvasItem, frames: SpriteFrames, foot: Vector2) -> void:
+	var now: Array = pose()
+	var texture: Texture2D = PropLook.frame_of(frames, now[0])
+	if texture == null:
+		return
+	var at: Vector2 = PropLook.top_left(texture.get_size(), 0.0, foot)
+	match now[0] as StringName:
+		&"set":
+			_draw_set(canvas, texture, at, now)
+		&"ripped":
+			_draw_rags(canvas, texture, at, now[2])
+		_:
+			_piece(canvas, texture, at, Rect2(0, 0, 32, 9), Vector2(sway, 0))
+			_piece(canvas, texture, at, Rect2(0, 9, 32, 23), Vector2.ZERO)
+	if int(now[5]) >= 0 and not HurtCues.reduce_flashes:
+		_draw_scraps(canvas, at + Vector2(16.0, 12.0), int(now[5]) * STEP_S)
+
+
+static func _strips() -> int:
+	return (CLOTH_X.y - CLOTH_X.x) / STRIP_PX
+
+
+# How much lower than its place the hem of strip `strip` hangs.
+func _drop(strip: int, tick: int, short: int) -> int:
+	if short > 0:
+		return 0
+	var share: float = absf((strip + 0.5) / _strips() * 2.0 - 1.0)
+	if short < 0:
+		# Tearing: every strip goes its own way.
+		return posmod(strip * 5 + short * 3, 4) * short
+	match air:
+		Air.STILL:
+			return 0 if share < 0.6 else 1
+		Air.LUFFING:
+			return roundi(1.6 * sin(TAU * (strip / 5.0 - tick / 6.0)))
+		Air.FULL:
+			return _bulge(FULL[posmod(tick / FULL_HOLD, FULL.size())], share)
+	return _bulge(LIGHT[posmod(tick / LIGHT_HOLD, LIGHT.size())], share)
+
+
+static func _bulge(fill: int, share: float) -> int:
+	return fill if share < 0.5 else maxi(fill - 1, 0)
+
+
+func _draw_set(canvas: CanvasItem, texture: Texture2D, at: Vector2, now: Array) -> void:
+	var short: int = now[1]
+	var drops: PackedInt32Array = now[2]
+	var drawn_in: int = now[3]
+	# The bare mast behind the cloth, then the ropes from its lower corners.
+	canvas.draw_texture_rect_region(texture, Rect2(at + Vector2(MAST_X.x, YARD_ROWS), Vector2(MAST_X.y - MAST_X.x, BARE_ROW - YARD_ROWS)), Rect2(MAST_X.x, BARE_ROW, MAST_X.y - MAST_X.x, 1))
+	_piece(canvas, texture, at, Rect2(MAST_X.x, BARE_ROW, MAST_X.y - MAST_X.x, 32 - BARE_ROW), Vector2.ZERO)
+	if short <= 0:
+		_piece(canvas, texture, at, Rect2(0, HEM_END - 2, MAST_X.x - 4, 32 - HEM_END + 2), Vector2(drawn_in, 0))
+		_piece(canvas, texture, at, Rect2(MAST_X.y + 4, HEM_END - 2, 32 - MAST_X.y - 4, 32 - HEM_END + 2), Vector2(-drawn_in, 0))
+	for strip: int in drops.size():
+		var x: int = CLOTH_X.x + strip * STRIP_PX
+		# A sail with no wind in it hangs narrower: a strip each side is lost in its folds.
+		var from_edge: int = mini(strip, drops.size() - 1 - strip)
+		if drawn_in > 0 and from_edge == 3:
+			continue
+		var aside: int = drawn_in * (1 if strip < drops.size() / 2 else -1) if from_edge < 3 else 0
+		var hem: int = HEM_ROW - short + drops[strip]
+		var body: int = mini(hem, HEM_ROW)
+		_piece(canvas, texture, at, Rect2(x, YARD_ROWS, STRIP_PX, body - YARD_ROWS), Vector2(sway + aside, 0))
+		if hem > HEM_ROW:
+			canvas.draw_texture_rect_region(texture, Rect2(at + Vector2(x + sway + aside, HEM_ROW), Vector2(STRIP_PX, hem - HEM_ROW)), Rect2(x, HEM_ROW - 1, STRIP_PX, 1))
+		_piece(canvas, texture, at, Rect2(x, HEM_ROW, STRIP_PX, HEM_END - HEM_ROW), Vector2(sway + aside, hem - HEM_ROW))
+	_piece(canvas, texture, at, Rect2(0, 0, 32, YARD_ROWS), Vector2(sway, 0))
+
+
+# Torn rags: what hangs under the yard on each side of the mast stirs to leeward.
+func _draw_rags(canvas: CanvasItem, texture: Texture2D, at: Vector2, stirs: PackedInt32Array) -> void:
+	const TOP: int = 8
+	const END: int = 14
+	_piece(canvas, texture, at, Rect2(0, 0, 32, TOP), Vector2(sway, 0))
+	_piece(canvas, texture, at, Rect2(MAST_X.x, TOP, MAST_X.y - MAST_X.x, 32 - TOP), Vector2.ZERO)
+	_piece(canvas, texture, at, Rect2(0, TOP, MAST_X.x, END - TOP), Vector2(sway - stirs[0], 0))
+	_piece(canvas, texture, at, Rect2(MAST_X.y, TOP, 32 - MAST_X.y, END - TOP), Vector2(sway + stirs[1], 0))
+
+
+# Bits of tarp blown to leeward as the sail goes.
+static func _draw_scraps(canvas: CanvasItem, from: Vector2, age_s: float) -> void:
+	for index: int in SCRAPS:
+		var speed := Vector2(lerpf(38.0, 96.0, SeaThrows.share_of(3, index, 0)), lerpf(-46.0, 4.0, SeaThrows.share_of(3, index, 1)))
+		var at: Vector2 = from + Vector2(index * 2.0 - 6.0, (index % 3) * 3.0 - 4.0) + speed * age_s + Vector2(0.0, 40.0 * age_s * age_s)
+		var turned: bool = posmod(floori(age_s / STEP_S) + index, 2) == 0
+		var size := Vector2(4.0, 2.0) if turned else Vector2(2.0, 3.0)
+		canvas.draw_rect(Rect2(at.round(), size), SCRAP_COLORS[index % SCRAP_COLORS.size()])
+
+
+static func _piece(canvas: CanvasItem, texture: Texture2D, at: Vector2, region: Rect2, moved: Vector2) -> void:
+	if region.size.x > 0.0 and region.size.y > 0.0:
+		canvas.draw_texture_rect_region(texture, Rect2(at + region.position + moved, region.size), region)

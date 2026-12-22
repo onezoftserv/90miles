@@ -214,7 +214,7 @@ func test_the_first_talk_introduces_him_then_the_lines_rotate() -> void:
 	assert_eq(chats.slice(0, 7), [&"ramon_chat_1", &"ramon_chat_2", &"ramon_chat_3", &"ramon_chat_4", &"ramon_chat_5", &"ramon_chat_6", &"ramon_chat_7"] as Array[StringName], "each line once before any repeats")
 	assert_eq(chats[7], &"ramon_chat_1", "then round again")
 	assert_eq(closings[0], &"ramon_la_nasa_active_1", "without the wood: the cricket cage")
-	assert_eq(closings[3], &"ramon_la_nasa_active_1")
+	assert_eq(closings[6], &"ramon_la_nasa_active_1", "six ways to say it before the first comes back")
 
 
 func test_the_favour_is_done_once_and_changes_his_farewell() -> void:

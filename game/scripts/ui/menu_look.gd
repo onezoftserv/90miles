@@ -9,6 +9,7 @@ extends RefCounted
 const LABELS: Dictionary[StringName, StringName] = {
 	&"PanelLabel": &"",
 	&"PanelHeading": &"HeadingLabel",
+	&"CreditsLabel": &"",
 }
 const PANEL: StringName = &"HudPanel"
 const INSET: StringName = &"HudPanelTight"

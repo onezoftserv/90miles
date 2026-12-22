@@ -197,10 +197,14 @@ func test_solo_crossing_raises_sea_and_wind_hits_and_arrives() -> void:
 	assert_eq(sounds.riding(), crossing)
 	assert_eq(AudioManager.loop_target(&"sea"), bank.sea_crossing, "louder at sea")
 	assert_eq(AudioManager.loop_target(&"wind"), bank.wind_crossing)
+	# 2026-12-22, change la-balsa-suena: what the vessel does is SeaSounds', beside RunSounds.
+	var sea := shell.hud.get_node_or_null(^"SeaSounds") as SeaSounds
+	assert_not_null(sea, "the shell attaches SeaSounds to the HUD")
+	sea.step(0.0)
 	crossing.hit_vessel(10.0)
-	sounds.step(0.0)
+	sea.step(0.0)
 	assert_eq(_count(&"raft_hit"), 1)
-	sounds.step(0.0)
+	sea.step(0.0)
 	assert_eq(_count(&"raft_hit"), 1, "one hit, one sound")
 	# The raft's materials going into the bag above were real gains: count from here on.
 	var pickups_before: int = _count(&"pickup")

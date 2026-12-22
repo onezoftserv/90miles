@@ -25,6 +25,7 @@ followed_by_weather_id = &"brisa"
 tell = 3
 warning_lead_s = 60.0
 canvas_tint = Color(0.7, 0.72, 0.8, 1)
+tint_ease_s = 3.0
 vfx_scene = ExtResource("2_rain")
 sea_pace = 1.8
 foam_pace = 1.6

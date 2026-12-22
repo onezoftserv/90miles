@@ -2113,7 +2113,7 @@ Every shipwreck reef (chain `wreck_freighter`) SHALL stand three or four ship ra
 - It wanders only within 6 tiles of its nest. A thief whose `prowl_tiles` is 0 (the land crab) roams as before.
 - It never enters within 5 tiles of a lit fire, and inside that light it runs out of it.
 - It nips a player who stays next to it for 3 damage, once a second, at most `thief_bites` (3) times in its life, then keeps away from players.
-- A player holding the galley's caldero within 1.5 tiles of a rat may trap it (a 1 s hold, prompt "Tapar con el caldero" / "Trap under the pot"). The rat is gone, and what it carried goes into that player's inventory (what does not fit falls where it stood). With anything else in hand, or nothing, there is no prompt and the host refuses the interaction.
+- A player holding the galley's caldero within 1.5 tiles of a rat may trap it (a 1 s hold, prompt "Tapar con el caldero" / "Clap the pot over"). The rat is gone, and what it carried goes into that player's inventory (what does not fit falls where it stood). With anything else in hand, or nothing, there is no prompt and the host refuses the interaction.
 
 No other island stands them, and every other rule's posts are where they were before this rule was added. With exactly 1 player nothing differs: one player traps them alone with the pot, and keeps food in tins or in the pack.
 
