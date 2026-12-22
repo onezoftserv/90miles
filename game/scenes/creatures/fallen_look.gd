@@ -73,6 +73,7 @@ static func lay(creatures: Node, at: Vector2, kind: StringName, who: String = ""
 	made._take(dead, look, entry)
 	creatures.add_child(made)
 	look.visible = false
+	look.felled.emit()
 	while _laid.size() > made._tuning.max_fallen:
 		(_laid.front() as FallenLook).free()
 	return made

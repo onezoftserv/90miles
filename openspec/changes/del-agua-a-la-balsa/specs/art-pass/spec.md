@@ -57,7 +57,7 @@ El Tigre SHALL be drawn from frames of its own, not the reef shark's: larger tha
 ## ADDED Requirements
 
 ### Requirement: Into the water and out of it
-A player's body that goes into the water or comes out of it SHALL be seen to go: the figure is drawn, in whole pixels, on its way from where it was to where the body already is, and the body itself is never moved or held. Who pushes at the edge of a deck totters over it with their arms up. From a deck or a cliff the figure goes in an arc, through the water line with a splash, out of sight, and its head comes up again and bobs; from a vessel that has broken it drops where it stands; from ground beside deep water it steps off. A swimmer who climbs aboard, or is pulled out, hangs on the side and pulls while the hold runs, and once aboard is drawn getting its chest and a knee over the edge and walking to its place, quicker if the player already moves, and it drips for a while. A diver ducks under with a ring. A body first seen where it is, one put there from afar and one that was lying is drawn as it is, with no fall, climb or splash. Every peer sees it from what it already has, nothing is sent, and one offline player sees all of it.
+A player's body that goes into the water or comes out of it SHALL be seen to go: the figure is drawn, in whole pixels, on its way from where it was last drawn to where the body already is, wherever the rules have put that body meanwhile, and the body itself is never moved or held. Who pushes at the edge of a deck totters over that edge with their arms up, on their own screen and on the host's, the two that know of the push. From a deck or a cliff the figure goes in an arc, through the water line with a splash, out of sight, and its head comes up again and bobs; from a vessel that has broken it drops where it stands; from ground beside deep water it steps off. A swimmer who climbs aboard, or is pulled out, hangs on the side and pulls while the hold runs, and once aboard is drawn getting its chest and a knee over the edge and walking to its place, quicker if the player already moves, and it drips for a while. A diver ducks under with a ring; one who goes in with the dive held still goes over the edge first, and stays under. Whoever is downed in the water goes down where they are, with no fall as on land. A body first seen where it is, one put there from afar and one that was lying is drawn as it is, with no fall, climb or splash. But for the totter every peer sees it from what it already has, nothing is sent, and one offline player sees all of it.
 
 #### Scenario: Solo, over the edge and back
 - **GIVEN** one offline player on a raft
@@ -74,6 +74,16 @@ A player's body that goes into the water or comes out of it SHALL be seen to go:
 - **WHEN** the host is thrown in and climbs back
 - **THEN** both peers see the same moments of the fall and the climb, in the same order
 
+#### Scenario: Over the edge it came to
+- **GIVEN** a solo rider who climbs aboard, whose place is in the middle of the deck
+- **WHEN** they get their knees on the planks
+- **THEN** they kneel at the deck's edge, and walk from there to their place
+
+#### Scenario: Told before it is seen
+- **GIVEN** a client that is told a teammate swims a moment before that teammate is drawn off the rock they stood on
+- **WHEN** they are drawn over the water
+- **THEN** they are seen stepping off and splashing in, as on the host
+
 #### Scenario: One who joins late
 - **GIVEN** a host who swims off an island
 - **WHEN** a client joins and first sees them
@@ -85,7 +95,7 @@ A player's body that goes into the water or comes out of it SHALL be seen to go:
 - **THEN** the figure goes straight down where it stands and comes up swimming
 
 ### Requirement: Wading
-Off a beach a player's figure SHALL stand in the shallows on its feet, walking as it moves, cut at the water line, deeper the farther it is from dry ground, by a table in `water_tuning.tres`, and SHALL become a swimmer only where the table ends. Where deep water lies right off the sand the way down is short but still a way down. The depth changes step by step and never in one jump, a ring opens at each foot, and the figure drips when it is out. The head anchor follows the head. What the player can do, the noise they make and what they spend are the swimmer's, as before. A solo player wades the same.
+Off a beach a player's figure SHALL stand in the shallows on its feet, walking as it moves, cut at the water line, deeper the farther it is from dry ground, by a table in `water_tuning.tres`, and SHALL become a swimmer only where the table ends. Where deep water lies right off the sand the way down is short but still a way down. The depth changes step by step and never in one jump, a ring opens at each foot, and the figure drips when it is out. The head anchor follows the head, and what the hands hold or do is as low as the figure stands. What the player can do, the noise they make and what they spend are the swimmer's, as before. A solo player wades the same.
 
 #### Scenario: Solo, into the sea and out
 - **GIVEN** one offline player on a beach with shallows and then deep water east of it
@@ -116,7 +126,7 @@ On a crossing a player in the water who gives no way to go SHALL be drawn swimmi
 - **THEN** its arms go through every frame of a stroke
 
 ### Requirement: A shark's pass is seen
-A crossing's shark pass SHALL be drawn from its warning to its end as one shark, on every peer, from the crossing's clock, its plan and the place it already sends: it comes up from astern, swims round off the side the pass names, draws back, rushes, and has its jaws on the hull it strikes at the instant of the strike; then it sinks away, comes round once more and goes. When the pass takes a swimmer it goes under before the strike and comes up with its jaws on them. A shark that is sent off turns at once and flees, sinking, and strikes nothing. It turns through its other view and never jumps from one place to another. The choreography SHALL hold for an animal of any length and any count of strike frames, both read from its frames. Marks that hang on the pass's creature follow the shark that is seen. One who joins in the middle sees the middle; one who never saw it warned is shown no strike. Solo it is the same.
+A crossing's shark pass SHALL be drawn from its warning to its end as one shark, on every peer, from the crossing's clock, its plan and the place it already sends: it comes up from astern, swims round off the side the pass names, draws back, rushes, and has its jaws on the hull it strikes at the instant of the strike; then it sinks away, comes round once more and goes. When the pass takes a swimmer it goes under before the strike and comes up with its jaws on them. A shark that is sent off turns at once and flees, sinking, and strikes nothing. It turns through its other view and never jumps from one place to another. The choreography SHALL hold for an animal of any length and any count of strike frames, both read from its frames. One whose prey changes on the way (a swimmer who gets out, a hull that sinks) swims over to the new one and is on time. In a row of boards its jaws are on the board that the strike took, though it was warned at another. Marks that hang on the pass's creature follow the shark that is seen, a blow lights it up, and one that is killed is gone from its pass and lies where it was seen; the tiger, whose pass goes on all the same, swims on. One who joins in the middle sees the middle; one who learns of it after it bit a swimmer is shown no strike. Solo it is the same.
 
 #### Scenario: A lone rider's raft is struck
 - **GIVEN** one offline player on a raft with a shark pass at 12 s on the east side
@@ -133,13 +143,23 @@ A crossing's shark pass SHALL be drawn from its warning to its end as one shark,
 - **WHEN** it is shooed
 - **THEN** it turns away from the hull and is out of sight within a second, and no bite is seen
 
+#### Scenario: Killed before it strikes
+- **GIVEN** a solo rider who kills the shark of a warned pass
+- **WHEN** it dies
+- **THEN** its body lies on the water where the shark was seen, and no other shark goes on with that pass
+
+#### Scenario: The turn has passed to the next board
+- **GIVEN** a pass warned at one board of a row, and a rock that hits that board before it strikes
+- **WHEN** the shark strikes the next board
+- **THEN** its jaws, its splash and its sound are at the board that lost integrity
+
 #### Scenario: Host and client see the same strike
 - **GIVEN** a host and a client on one crossing
 - **WHEN** a pass comes and strikes
 - **THEN** both see the same part of it at the same moment and one bite each, and one who learns of the pass only when it is over sees none
 
 ### Requirement: A hunter strikes with its body
-A shark that hunts swimmers off an island (the reef shark, the bull shark, El Tigre) and the hammerhead of a crossing SHALL be drawn turning to its prey and drawing back in the last of its windup, then rushing, so that at the strike its jaws are on the swimmer and its body is beside them, turned to them; it holds, and swims back to where the rules have it, never a tile in one frame. A windup that is let go of shows no bite. It is drawn from the synced place, windup and state, so a client sees it too, and it never moves the creature. A crossing's hammerhead swims under the vessel's planks, never across them. One offline player sees the same.
+A shark that hunts swimmers off an island (the reef shark, the bull shark, El Tigre) and the hammerhead of a crossing SHALL be drawn turning to its prey and drawing back in the last of its windup, then rushing, so that at the strike its jaws are on the swimmer and its body is beside them, turned to them; it holds, and swims back to where the rules have it, never a tile in one frame. Of several swimmers it turns to the one it circles, never to the dead or the taken, and it comes up on the side with water for the whole of its body. A windup that is let go of shows no bite. It is drawn from the synced place, windup and state, so a client sees it too, and it never moves the creature. A crossing's hammerhead swims under the vessel's planks, never across them. One offline player sees the same.
 
 #### Scenario: Solo, bitten off a beach
 - **GIVEN** one offline player who bleeds in the water with a reef shark circling

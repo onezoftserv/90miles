@@ -81,6 +81,11 @@ func read(body: PlayerBody, delta: float) -> void:
 	passage.step(delta, _now)
 	var keeps: bool = crossing != null and passage.act == WaterPassage.Act.NONE and _now.is_in == WaterPassage.In.WATER and not _now.hauling and not _look.facing.moving()
 	_still_s = _still_s + delta if keeps else 0.0
+
+
+## Turns the figure to the hull it climbs, up the way it swims to keep up, over the edge it leans on: after its
+## look has faced it by the way it went.
+func face() -> void:
 	if _now.hauling:
 		_look.facing.turn(_now.edge - _now.at)
 	elif keeps_up():
@@ -196,7 +201,7 @@ func _read_sea(body: PlayerBody) -> void:
 	var deck: Rect2 = crossing.deck_rect_of(peer)
 	if state != Crossing.Rider.IN_WATER:
 		_now.is_in = WaterPassage.In.DRY
-		_now.edge = _edge_of(deck, passage_place())
+		_now.edge = _edge_of(deck, passage.drawn())
 		if state == Crossing.Rider.ABOARD and crossing.paddling_side(peer) == 0:
 			_now.pushing = DeckEdge.pushes_off(deck, body)
 		return
@@ -211,11 +216,6 @@ func _edge_of(deck: Rect2, from: Vector2) -> Vector2:
 	return edge + CrossingRide.at(crossing, edge)
 
 
-## Where the figure is drawn now.
-func passage_place() -> Vector2:
-	return _look.global_position
-
-
 # Whether the body holds on to climb aboard, or somebody aboard pulls it out.
 func _hauls(body: PlayerBody, peer: int) -> bool:
 	if _works_on(body, CLIMB_PROMPT, body, peer):
@@ -228,12 +228,12 @@ func _hauls(body: PlayerBody, peer: int) -> bool:
 
 
 # Whether `worker` holds a point of the kind `prompt` that belongs to `swimmer` (played by `peer`), by its own
-# hold or by what this peer is shown of it.
+# hold or by what this peer is shown of it: the point lies on the one pulled, and others may swim half a place off.
 static func _works_on(worker: PlayerBody, prompt: StringName, swimmer: PlayerBody, peer: int) -> bool:
 	if WorkShown.hold_under_way(worker.interaction_hold, worker):
 		var point := worker.interaction_hold.target as RescuePoint
 		return point != null and point.swimmer == peer and point.prompt_id_for(worker) == prompt
-	return worker.work_shown.active() and worker.work_shown.prompt_id == prompt and (prompt == CLIMB_PROMPT or worker.work_shown.at.distance_to(swimmer.global_position) <= PlayerLook.TILE_PX)
+	return worker.work_shown.active() and worker.work_shown.prompt_id == prompt and (prompt == CLIMB_PROMPT or worker.work_shown.at.distance_to(swimmer.global_position) < Crossing.SPACING_PX * 0.5)
 
 
 # On an island: the state says whether it is in the water, the ground how deep it stands.
@@ -242,6 +242,10 @@ func _read_ground(body: PlayerBody) -> void:
 	if body.stealth_state == MovementStep.Stealth.SUBMERGED or body.movement_state == MovementStep.Move.DIVE:
 		_now.is_in = WaterPassage.In.UNDER
 	elif body.movement_state == MovementStep.Move.SWIM or body.movement_state == MovementStep.Move.FLOAT:
+		if was == WaterPassage.In.DRY and WadeDepth.by_water(body) and not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
+			# Its body stepped back onto the sand before its state did: no way into the water.
+			_now.is_in = WaterPassage.In.DRY
+			return
 		_now.is_in = WaterPassage.In.WATER
 		if was != WaterPassage.In.WATER:
 			_now.by = WaterPassage.By.CLIFF if _on_cliff else WaterPassage.By.GROUND

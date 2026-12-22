@@ -91,6 +91,8 @@ var _presses_seen: int = 0
 func _init() -> void:
 	# After PlayerInput (-10), so the intent is this frame's; before the body (0).
 	process_physics_priority = -5
+	# And a client's drawn body moves before its look (0) works out where the figure stands from it.
+	process_priority = -5
 	clock = _ticks_s
 
 

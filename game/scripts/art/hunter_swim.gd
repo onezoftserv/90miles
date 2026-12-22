@@ -28,6 +28,8 @@ const PREY_PX: float = 4.0
 const LIFT_PX: float = 7.0
 ## Farther than this from the strike's place its prey is somebody else's.
 const REACH_PX: float = 80.0
+## At the strike the rules put it on the one it struck or right beside them, this near.
+const STRUCK_PX: float = CreatureNav.TILE + 4.0
 
 enum Act {NONE, TURNING, RUSHING, BITING, GOING}
 
@@ -45,6 +47,8 @@ var _left_s: float = INF
 var _synced: float = 0.0
 var _side: float = 1.0
 var _from: Vector2 = Vector2.ZERO
+# Whom it goes for, and where they are (INF: nobody).
+var _who: PlayerBody = null
 var _prey: Vector2 = Vector2.INF
 var _lift_px: float = 0.0
 var _stands: Vector2 = Vector2.ZERO
@@ -68,18 +72,19 @@ func step(creature: Creature, entry: CreatureArtEntry, state: StringName, look: 
 	_stands = stands
 	_act_s += delta
 	_follow_windup(creature, delta)
+	var size := FishSize.of(creature.data, entry)
 	var struck: bool = was != &"" and state != was and STRIKE_STATES.has(state) and not STRIKE_STATES.has(was) and _synced >= RELEASE_FROM
 	_synced = creature.windup
 	if struck:
-		_strike(creature, entry)
+		_strike(creature, size)
 	elif act == Act.TURNING or act == Act.RUSHING:
 		if creature.windup <= 0.0:
 			_go()
 	elif act == Act.NONE and _left_s <= TURN_S:
-		_find(creature)
+		_go_for(creature, _likely(creature), size)
 		if _prey != Vector2.INF:
 			_begin(Act.TURNING)
-	_draw_act(creature, FishSize.of(creature.data, entry))
+	_draw_act(creature, size)
 	_leave_marks(creature, look, delta, struck)
 	offset = offset.round()
 
@@ -98,22 +103,61 @@ func _begin(next: Act) -> void:
 	_act_s = 0.0
 
 
-# What it goes for: the nearest player in the water.
-func _find(creature: Creature) -> void:
-	_prey = Vector2.INF
+# Whom it is about to strike, as near as this peer can tell: the rules circle their prey at one distance, so of those
+# in the water it is the one whose circle it is on, and of two the one it would strike at all.
+func _likely(creature: Creature) -> PlayerBody:
+	var escorts: bool = creature.brain is EscortStrike
+	var ring_px: float = CreatureNav.TILE * (EscortStrike.STALK_TILES if escorts else PatrolCircleStrike.CIRCLE_RADIUS_TILES)
+	var best: PlayerBody = null
+	var least: float = INF
+	for body: PlayerBody in _swimmers(creature):
+		if not CoopSession.is_alive(body) or body.left_island or body.captive or body.taken:
+			continue
+		var gap: float = absf(body.global_position.distance_to(creature.global_position) - ring_px)
+		if not escorts and not PatrolCircleStrike.qualifies(body, creature.data):
+			gap += REACH_PX
+		if gap < least:
+			least = gap
+			best = body
+	return best
+
+
+# Whom it struck: the one it rushed at, unless the strike left it beside somebody else. One it killed counts.
+func _struck(creature: Creature) -> PlayerBody:
+	if is_instance_valid(_who) and _who.global_position.distance_to(creature.global_position) <= STRUCK_PX:
+		return _who
+	var best: PlayerBody = null
+	var least: float = STRUCK_PX
+	for body: PlayerBody in _swimmers(creature):
+		var gap: float = body.global_position.distance_to(creature.global_position)
+		if gap <= least:
+			least = gap
+			best = body
+	return best if best != null else _who if is_instance_valid(_who) else null
+
+
+# The players in the water near enough to be its prey.
+static func _swimmers(creature: Creature) -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
 	if not creature.is_inside_tree():
-		return
-	var best: float = REACH_PX
+		return found
 	for node: Node in creature.get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
-		if body == null or body.multiplayer != creature.multiplayer or not _swims(body):
-			continue
-		var gap: float = body.global_position.distance_to(creature.global_position)
-		if gap < best:
-			best = gap
-			_prey = body.global_position
-			_side = _side_of(creature, body)
-			_lift_px = LIFT_PX if creature.brain is EscortStrike and _north_of_a_deck(body) else 0.0
+		if body != null and body.multiplayer == creature.multiplayer and _swims(body) and body.global_position.distance_to(creature.global_position) < REACH_PX:
+			found.append(body)
+	return found
+
+
+func _go_for(creature: Creature, body: PlayerBody, size: FishSize) -> void:
+	if body == null:
+		_who = null
+		_prey = Vector2.INF
+		return
+	_prey = body.global_position
+	if body != _who or act == Act.NONE:
+		_side = _side_of(creature, body, size)
+		_lift_px = LIFT_PX if creature.brain is EscortStrike and _north_of_a_deck(body) else 0.0
+	_who = body
 
 
 static func _north_of_a_deck(body: PlayerBody) -> bool:
@@ -125,36 +169,39 @@ static func _swims(body: PlayerBody) -> bool:
 	return body.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT, MovementStep.Move.DIVE] or TerrainQuery.is_water(body.terrain.terrain_at(body.cell()))
 
 
-# The side of its prey it comes up on: its own, or the other where its own is no water.
-static func _side_of(creature: Creature, body: PlayerBody) -> float:
+# The side of its prey it comes up on: its own, or the other where its own has less water than its body is long.
+static func _side_of(creature: Creature, body: PlayerBody, size: FishSize) -> float:
 	var side: float = -1.0 if creature.global_position.x < body.global_position.x else 1.0
-	var cell: Vector2i = body.cell()
-	if TerrainQuery.is_water(body.terrain.terrain_at(cell)):
-		var here: bool = TerrainQuery.is_water(body.terrain.terrain_at(cell + Vector2i(int(side), 0)))
-		var there: bool = TerrainQuery.is_water(body.terrain.terrain_at(cell - Vector2i(int(side), 0)))
-		if there and not here:
-			return -side
-	return side
+	if not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
+		return side
+	var cells: int = ceili((size.nose_px + size.tail_px + PREY_PX) / CreatureNav.TILE)
+	return side if _water_run(body, int(side), cells) >= _water_run(body, -int(side), cells) else -side
 
 
-func _strike(creature: Creature, _entry: CreatureArtEntry) -> void:
-	if act != Act.TURNING and act != Act.RUSHING:
-		_find(creature)
+# How many cells of water in a row there are from `body` toward `way`, `most` at the most.
+static func _water_run(body: PlayerBody, way: int, most: int) -> int:
+	for step: int in range(1, most + 1):
+		if not TerrainQuery.is_water(body.terrain.terrain_at(body.cell() + Vector2i(way * step, 0))):
+			return step - 1
+	return most
+
+
+func _strike(creature: Creature, size: FishSize) -> void:
+	_go_for(creature, _struck(creature), size)
 	if _prey == Vector2.INF:
 		_go()
 		return
-	_find_again(creature)
 	_begin(Act.BITING)
 
 
-# Where they are at the strike itself.
-func _find_again(creature: Creature) -> void:
-	var side: float = _side
-	var was: Vector2 = _prey
-	_find(creature)
-	_side = side
-	if _prey == Vector2.INF:
-		_prey = was
+# How the marks it leaves slide: with the sea on a crossing, where the vessel sails on.
+static func _drift(creature: Creature) -> Vector2:
+	var session := CoopSession.of(creature)
+	if session != null:
+		for crossing: Crossing in Crossing.under_way(session):
+			if crossing.route != null and crossing.sea_rect().has_point(crossing.to_local(creature.global_position)):
+				return Vector2(0.0, crossing.tuning.scroll_tiles_per_s * Crossing.TILE_PX * crossing.route.speed_multiplier)
+	return Vector2.ZERO
 
 
 # Back to the creature's own place, from where it is drawn.
@@ -166,6 +213,8 @@ func _go() -> void:
 
 
 func _draw_act(creature: Creature, size: FishSize) -> void:
+	if (act == Act.TURNING or act == Act.RUSHING) and is_instance_valid(_who):
+		_prey = _who.global_position
 	heading = Vector2.ZERO
 	bite = -1
 	var here: Vector2 = creature.global_position + _stands
@@ -179,7 +228,6 @@ func _draw_act(creature: Creature, size: FishSize) -> void:
 			if _left_s <= RUSH_S:
 				_from = offset
 				_begin(Act.RUSHING)
-				_find_again(creature)
 		Act.RUSHING:
 			var share: float = clampf(_act_s / RUSH_S, 0.0, 1.0)
 			offset = (here + _from).lerp(beside, share * share) - here
@@ -214,7 +262,9 @@ func _leave_marks(creature: Creature, look: Node2D, delta: float, struck: bool) 
 		look.add_child(over)
 	var at: Vector2 = creature.global_position + _stands + offset
 	_foam_s -= delta
-	if act == Act.RUSHING and _act_s <= delta:
+	if act == Act.RUSHING and _act_s <= 0.0:
+		under.drift = _drift(creature)
+		over.drift = under.drift
 		lunged.emit(at)
 		_foam_s = 0.0
 	if (act == Act.RUSHING or act == Act.GOING) and _foam_s <= 0.0:

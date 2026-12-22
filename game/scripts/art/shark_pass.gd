@@ -37,6 +37,10 @@ const BACK_PX: float = 7.0
 const COME_PX: Vector2 = Vector2(26.0, 92.0)
 ## Its jaws to the middle of the swimmer they close on.
 const PREY_PX: float = 4.0
+## When what it goes for changes: how long it takes at most to get from where it was to where it now would be,
+## and how far its prey can have swum since the last frame and still be the same one.
+const SLIP_S: float = 0.3
+const SAME_PX: float = 24.0
 
 ## What is drawn at the time last asked for: where (its middle, on the water line), the way it swims, how far
 ## under it is (0 up, 1 out of sight), the frame of its strike (-1: it swims) and what it is about.
@@ -46,7 +50,7 @@ var depth: float = 1.0
 var bite: int = -1
 var part: Part = Part.GONE
 
-## The swimmer it is after (INF: the hull), and whether it strikes at all.
+## The swimmer it is after (INF: the hull), and whether it strikes at all (`choose`).
 var prey: Vector2 = Vector2.INF
 var prey_side: float = 1.0
 var strikes: bool = true
@@ -66,6 +70,12 @@ var _away_px: float = 52.0
 var _fled_s: float = INF
 var _fled_from: Vector2 = Vector2.ZERO
 var _fled_depth: float = 0.0
+# What is left of the way from where it was drawn as its prey changed: how far, how deep, since when, for how long.
+var _slip: Vector2 = Vector2.ZERO
+var _slip_depth: float = 0.0
+var _slip_from: float = 0.0
+var _slip_s: float = 0.0
+var _looked: bool = false
 
 
 ## A pass at the hull whose edge is at `edge` (level with its middle), on its `side` (1 east, -1 west), with
@@ -107,6 +117,7 @@ func _clear_of(ring: Vector2) -> float:
 func flee(t: float) -> void:
 	if _fled_s == INF:
 		look(t)
+		_slip_s = 0.0
 		_fled_from = at
 		_fled_depth = depth
 		_fled_s = t
@@ -121,8 +132,51 @@ func over(t: float) -> bool:
 	return t >= END or t >= _fled_s + FLEE_S
 
 
+## What it goes for, `t` seconds to the strike: the swimmer at `there`, on whose `side` it comes up (INF: the
+## hull), and whether it strikes at all. One that has to change its mind swims over instead of being elsewhere at
+## once, and is on time all the same.
+func choose(t: float, there: Vector2, side: float, does_strike: bool) -> void:
+	var same: bool = does_strike == strikes and hunting() == (there != Vector2.INF)
+	if same and hunting():
+		same = side == prey_side and there.distance_to(prey) <= SAME_PX
+	if same or not _looked or fleeing():
+		_go_for(there, side, does_strike)
+		return
+	look(t)
+	var was: Vector2 = at
+	var deep: float = depth
+	_go_for(there, side, does_strike)
+	slip_from(was, deep, t, minf(SLIP_S, maxf(-t, 0.02)))
+
+
+func _go_for(there: Vector2, side: float, does_strike: bool) -> void:
+	prey = there
+	prey_side = side
+	strikes = does_strike
+
+
+## From now, `t`, it is drawn on its way from `was`, `deep` under, to where it should be, and there in `long_s`.
+func slip_from(was: Vector2, deep: float, t: float, long_s: float) -> void:
+	_slip_s = 0.0
+	look(t)
+	_slip = was - at
+	_slip_depth = deep - depth
+	_slip_from = t
+	_slip_s = long_s
+
+
 ## Works out what is drawn `t` seconds after the strike (before it, below 0).
 func look(t: float) -> void:
+	_looked = true
+	_look_on(t)
+	if _slip_s <= 0.0 or t >= _slip_from + _slip_s:
+		return
+	var left: float = clampf(1.0 - (t - _slip_from) / _slip_s, 0.0, 1.0)
+	at += _slip * left
+	depth = clampf(depth + _slip_depth * left, 0.0, 1.0)
+
+
+func _look_on(t: float) -> void:
 	_place(t)
 	var here: Vector2 = at
 	if part == Part.DRAWING_BACK or part == Part.RUSHING or part == Part.BITING:
@@ -169,10 +223,14 @@ func _place(t: float) -> void:
 	if hunting() and strikes and t < BITE_END:
 		_hunt(t, _from_s + come_s)
 		return
-	if t < BACK_FROM or not strikes:
-		if t < UP_AGAIN:
-			var till: float = BACK_FROM if strikes else UP_AGAIN
-			_circle((t - _from_s - come_s) / maxf(till - _from_s - come_s, 0.01), till - _from_s - come_s)
+	if t < BACK_FROM:
+		_circle((t - _from_s - come_s) / maxf(BACK_FROM - _from_s - come_s, 0.01), BACK_FROM - _from_s - come_s)
+		return
+	if not strikes:
+		# Nobody to bite and nothing afloat: round again, wider, until it goes.
+		if t < LEAVE_FROM:
+			var share: float = (t - BACK_FROM) / (LEAVE_FROM - BACK_FROM)
+			_circle(share, LEAVE_FROM - BACK_FROM, _wide_px * minf(share * 3.0, 1.0))
 			return
 	elif t < _rush_from:
 		part = Part.DRAWING_BACK
@@ -193,13 +251,13 @@ func _place(t: float) -> void:
 	_after(t)
 
 
-# Once or more round, its laps ending where they begin, at the ring's outer side.
-func _circle(share: float, long_s: float) -> void:
+# Once or more round, its laps ending where they begin, at the ring's outer side; `wide` px wider than the ring.
+func _circle(share: float, long_s: float, wide: float = 0.0) -> void:
 	part = Part.CIRCLING
 	depth = 0.0
 	var round_px: float = PI * (_ring.x + _ring.y)
 	var laps: int = maxi(roundi(long_s * PACE_PX / maxf(round_px, 1.0)), 1)
-	at = _on_ring(share * laps * TAU, 0.0)
+	at = _on_ring(share * laps * TAU, wide)
 
 
 # At a swimmer: under water to them, and up.
@@ -242,7 +300,7 @@ func _bite(t: float, where: Vector2, side: float) -> void:
 # Down and away from the hull, up again farther off for a last look round, and gone astern.
 func _after(t: float) -> void:
 	var up_at: Vector2 = _on_ring(0.0, _wide_px)
-	if t < UP_AGAIN and strikes:
+	if t < UP_AGAIN:
 		part = Part.AWAY
 		var from: Vector2 = prey + Vector2(prey_side * (_size.nose_px + PREY_PX + 3.0), 0.0) if hunting() else _at_hull() + Vector2(_side * 3.0, 0.0)
 		var share: float = (t - BITE_END) / (UP_AGAIN - BITE_END)
@@ -253,7 +311,7 @@ func _after(t: float) -> void:
 		part = Part.AGAIN
 		var share: float = (t - UP_AGAIN) / (LEAVE_FROM - UP_AGAIN)
 		at = _on_ring(share * TAU, _wide_px)
-		depth = clampf(0.35 - share * 4.0, 0.0, 1.0) if strikes else 0.0
+		depth = clampf(0.35 - share * 4.0, 0.0, 1.0)
 		return
 	part = Part.LEAVING
 	var share: float = (t - LEAVE_FROM) / (END - LEAVE_FROM)

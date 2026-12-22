@@ -52,7 +52,10 @@ func _wade_rise() -> float:
 		return 0.0
 	if body.global_position != _wade_at:
 		_wade_at = body.global_position
-		_wade_px = float(WaterTuning.SWIM_SINK - WadeDepth.depth_of(body, WaterTuning.standard()))
+		var session := CoopSession.of(body)
+		# Off a vessel nobody wades: the deck's own cells are no shore.
+		var at_sea: bool = session != null and Crossing.ridden_by(session, session.peer_of(body)) != null
+		_wade_px = 0.0 if at_sea else float(WaterTuning.SWIM_SINK - WadeDepth.depth_of(body, WaterTuning.standard()))
 	return _wade_px
 
 

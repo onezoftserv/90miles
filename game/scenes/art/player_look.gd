@@ -145,6 +145,7 @@ func step(delta: float) -> void:
 		_show_slot(body.look_slot)
 	water.read(body, delta)
 	facing.observe(body.global_position + water.way(), delta)
+	water.face()
 	position = ride_px + water.lag()
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
@@ -452,7 +453,7 @@ func _step_fall(delta: float) -> void:
 	elif _was_upright and pose != PlayerPose.Pose.DRAGGED and need_tell.tuning != null:
 		_fall_left_s = need_tell.tuning.fall_s
 		_still_left_s = need_tell.tuning.fall_s + need_tell.tuning.hold_s
-	_was_upright = PlayerPose.shows_body(pose) and not lying and not PlayerPose.shows_water_line(pose)
+	_was_upright = PlayerPose.shows_body(pose) and not lying and not PlayerPose.shows_water_line(pose) and not water.holds()
 
 
 # las-manos-en-la-obra D12: the falling body meets the ground: its dust opens round it.
@@ -539,10 +540,13 @@ func bounce_swing(toward: Vector2 = Vector2.ZERO) -> void:
 
 
 ## las-manos-en-la-obra: how much lower than on a standing body the hands are drawn, in px: a crouched one's,
-## a swimmer's.
+## a swimmer's, a wader's.
 func hands_drop() -> float:
 	if PlayerPose.shows_water_line(pose):
 		return PlayerPose.SWIM_DROP_PX - 2.0
+	if water != null and water.passage.wading():
+		# del-agua-a-la-balsa: on its feet in the shallows, as deep as the figure stands.
+		return float(mini(water.passage.sink_px(), int(PlayerPose.SWIM_DROP_PX) - 2))
 	return 3.0 if pose in [PlayerPose.Pose.CROUCH, PlayerPose.Pose.CRAWL] else 0.0
 
 

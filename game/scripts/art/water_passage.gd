@@ -92,9 +92,8 @@ func step(delta: float, now: Moment) -> void:
 	if now.put or now.is_in == In.NOWHERE or _was == In.NOWHERE or now.at.distance_to(_at) > tuning.far_px:
 		_settle(now)
 		return
-	var drawn: Vector2 = _at + lag
 	if now.is_in != _was:
-		_turn(now, drawn)
+		_turn(now, drawn())
 	var walks_on: bool = boarding() and now.at.distance_to(_at) > 0.1
 	_at = now.at
 	_was = now.is_in
@@ -103,6 +102,11 @@ func step(delta: float, now: Moment) -> void:
 	act_s += delta * (HURRY if walks_on else 1.0)
 	_run(delta, now)
 	lag = lag.round()
+
+
+## Where the figure was last drawn: known here, because its body may have been put somewhere else since.
+func drawn() -> Vector2:
+	return _at + lag
 
 
 ## Whether the figure is cut at the water line.
@@ -132,7 +136,7 @@ func hauling() -> bool:
 
 ## Whether it stands in the shallows with its legs in the water.
 func wading() -> bool:
-	return act == Act.NONE and _was == In.WATER and sink < SWIMS_FROM
+	return act == Act.NONE and _was == In.WATER and sink < SWIMS_FROM and _haul_s <= 0.0
 
 
 # No way to show: the body was put here, or is first seen here.
@@ -155,8 +159,11 @@ func _begin(next: Act) -> void:
 
 
 # What it is in has changed: what is shown of the way.
-func _turn(now: Moment, drawn: Vector2) -> void:
-	_from = drawn
+func _turn(now: Moment, from: Vector2) -> void:
+	if (act == Act.FALL or act == Act.PLUNGE) and now.is_in != In.DRY:
+		# On its way down already: what it does there shows once it is there.
+		return
+	_from = from
 	_from_sink = sink
 	_edge = now.edge
 	_by = now.by
@@ -173,6 +180,11 @@ func _turn(now: Moment, drawn: Vector2) -> void:
 				lag = Vector2.ZERO
 				_begin(Act.NONE)
 		In.UNDER:
+			if _was == In.DRY and now.by != By.GROUND:
+				# Under from the first instant: it still goes over the edge.
+				hard = true
+				_begin(Act.FALL)
+				return
 			ducked = true
 			lag = Vector2.ZERO
 			_begin(Act.DUCK)
@@ -194,7 +206,7 @@ func _run(delta: float, now: Moment) -> void:
 		Act.FALL:
 			_fall(now)
 		Act.PLUNGE:
-			_plunge()
+			_plunge(now)
 		Act.RISE:
 			_rise()
 		Act.HEAVE:
@@ -242,7 +254,7 @@ func _fall(now: Moment) -> void:
 
 
 # Down through the line, out of sight, and up.
-func _plunge() -> void:
+func _plunge(now: Moment) -> void:
 	lag = Vector2.ZERO
 	sink = roundf(act_s * tuning.plunge_px_s)
 	figure = Figure.FLAIL
@@ -251,6 +263,11 @@ func _plunge() -> void:
 	sink = float(WaterTuning.UNDER)
 	figure = Figure.NOTHING
 	if act_s >= float(WaterTuning.UNDER) / maxf(tuning.plunge_px_s, 1.0) + tuning.under_s:
+		if now.is_in == In.UNDER:
+			# It stays down.
+			_begin(Act.DUCK)
+			act_s = tuning.duck_s
+			return
 		surfaced = true
 		_begin(Act.RISE)
 		_rise()
@@ -319,7 +336,8 @@ func _stand(delta: float, now: Moment) -> void:
 func _standing_figure() -> Figure:
 	if _was != In.WATER:
 		return Figure.POSE
-	return Figure.UPRIGHT if sink < SWIMS_FROM else Figure.POSE
+	# One that hangs on a hull bobs out of the water as it pulls, but has nothing under its feet.
+	return Figure.UPRIGHT if sink < SWIMS_FROM and _haul_s <= 0.0 else Figure.POSE
 
 
 ## How far down the figure is drawn, in whole pixels.

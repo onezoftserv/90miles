@@ -4,8 +4,9 @@ extends Node2D
 ## peer from what it has: the plan, the clock, the fins' places, who is in the water, the vessel. Each pass is a
 ## SharkPass; this node gives it its pictures (the reef shark's frames, or the tiger's for her pass) through one
 ## sprite, its foam and splashes, and hides the look of the creature that stands for it, which goes on moving,
-## striking and leaving as the rules have it. A pass this peer never saw warned is left to that creature's own
-## look. Drawing only. `Sharks` in crossing.tscn, over the sea and under the decks.
+## striking and leaving as the rules have it. One who comes in the middle of a pass finds it where it is; a pass
+## already gone over to its strike on a swimmer is left to that creature's own look, and so is one whose shark was
+## killed. Drawing only. `Sharks` in crossing.tscn, over the sea and under the decks.
 
 ## A shark comes up beside the vessel, or comes up again. For sound, as the rest: `at` is a place in the session.
 signal surfaced(at: Vector2)
@@ -30,6 +31,8 @@ const DEPTHS: Array[Vector2] = [Vector2(0.3, 1.0), Vector2(0.6, 0.75), Vector2(0
 const JUMP_S: float = 0.6
 ## The creature that stands for a pass is this near its place while it waits.
 const NEAR_PX: float = 28.0
+## A row of boards: how long the shark takes from the board it went round to the one the strike took.
+const OVER_S: float = 0.14
 
 
 ## One pass on this player's screen.
@@ -44,10 +47,15 @@ class Shown:
 	var creature: Creature = null
 	var edge: Vector2 = Vector2.ZERO
 	var side: float = 1.0
+	var from_s: float = 0.0
 	var last_t: float = -INF
 	var part: SharkPass.Part = SharkPass.Part.GONE
 	var clock_s: float = 0.0
 	var foam_s: float = 0.0
+	## Its shark was killed: nothing of it is drawn any more.
+	var felled: bool = false
+	## Whether it is known which hull the strike took (a row of boards learns it from the strike itself).
+	var seated: bool = false
 
 
 @export var art: CreatureArt
@@ -110,13 +118,21 @@ func step(delta: float) -> void:
 		if beat == null:
 			continue
 		var t: float = now - beat.time_s
-		if not _shown.has(index) and t < SharkPass.BACK_FROM and not crossing.shooed.has(index):
+		if not _shown.has(index) and not crossing.shooed.has(index) and _can_meet(crossing, index, t, runs_on):
 			_shown[index] = _meet(crossing, index, beat, t, runs_on)
 		var pass_shown := shown(index)
 		if pass_shown != null and pass_shown.sprite != null:
 			_step_pass(crossing, index, pass_shown, t, delta)
 	_last_s = now
 	marks.step(delta)
+
+
+# Whether the pass of beat `index` can be drawn from here on: from its warning, or, by one whose clock was just set
+# (who comes in the middle of it), as far as it has come, unless it has struck a swimmer this peer cannot know of.
+func _can_meet(crossing: Crossing, index: int, t: float, runs_on: bool) -> bool:
+	if t < 0.0:
+		return not runs_on or t < SharkPass.BACK_FROM
+	return not runs_on and t < SharkPass.END and _rules_shark(crossing, crossing.fins[index]) != null
 
 
 # A fin just seen: its shark, its side of the hull and the room it has there.
@@ -130,19 +146,26 @@ func _meet(crossing: Crossing, index: int, beat: CrossingBeat, t: float, runs_on
 	var spot: Vector2 = crossing.fins[index]
 	made.side = 1.0 if beat.side() == CrossingBeat.Side.EAST else -1.0
 	made.edge = spot - Vector2(made.side * Crossing.TILE_PX, 0.0)
-	var room: float = crossing.sea_rect().end.x - made.edge.x if made.side > 0.0 else made.edge.x - crossing.sea_rect().position.x
-	for deck: Rect2 in CrossingArt.drawn_decks(crossing):
-		var gap: float = deck.position.x - made.edge.x if made.side > 0.0 else made.edge.x - deck.end.x
-		if gap > 0.0:
-			room = minf(room, gap)
+	made.seated = not crossing.is_board_route()
 	var lead: float = -crossing.tuning.shark_lead_s - (crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0)
 	var from_s: float = maxf(lead, -beat.time_s)
 	if runs_on and t > from_s + JUMP_S:
 		# Warned later than its time (the blood of a fish called it).
 		from_s = t
-	made.pass_look = SharkPass.new(made.size, made.edge, made.side, room, from_s)
+	made.from_s = from_s
+	made.pass_look = SharkPass.new(made.size, made.edge, made.side, _room(crossing, made.edge, made.side), from_s)
 	made.sprite = _make_sprite(made)
 	return made
+
+
+# The open water from the hull's edge at `edge` out to its `side`, up to the next hull or the end of the sea.
+static func _room(crossing: Crossing, edge: Vector2, side: float) -> float:
+	var room: float = crossing.sea_rect().end.x - edge.x if side > 0.0 else edge.x - crossing.sea_rect().position.x
+	for deck: Rect2 in CrossingArt.drawn_decks(crossing):
+		var gap: float = deck.position.x - edge.x if side > 0.0 else edge.x - deck.end.x
+		if gap > 0.0:
+			room = minf(room, gap)
+	return room
 
 
 func _make_sprite(made: Shown) -> AnimatedSprite2D:
@@ -163,6 +186,10 @@ func _make_sprite(made: Shown) -> AnimatedSprite2D:
 
 func _step_pass(crossing: Crossing, index: int, pass_shown: Shown, t: float, delta: float) -> void:
 	var look: SharkPass = pass_shown.pass_look
+	if pass_shown.felled:
+		# What comes back for the strike shows with its own look.
+		pass_shown.sprite.visible = false
+		return
 	if look.over(t) or crossing.finished:
 		if pass_shown.sprite.visible:
 			pass_shown.sprite.visible = false
@@ -174,28 +201,67 @@ func _step_pass(crossing: Crossing, index: int, pass_shown: Shown, t: float, del
 		marks.throws.splash(look.at, true)
 		marks.crown(look.at, 6, pass_shown.side * 20.0, _rng)
 	if t < 0.0 and not look.fleeing():
-		_choose(crossing, pass_shown)
+		_choose(crossing, pass_shown, t)
+	elif not pass_shown.seated and not look.fleeing():
+		look = _seat(crossing, pass_shown, t)
 	look.look(t)
 	_draw_shark(pass_shown, t, delta)
 	_tell(crossing, pass_shown, t)
 	_leave_foam(pass_shown, delta)
 	_hide_creature(crossing, index, pass_shown, t)
-	pass_shown.last_t = t
+	pass_shown.last_t = maxf(pass_shown.last_t, t)
 
 
 # Before the strike: the swimmer it would take, by the rule's own order and conditions, or the hull if it floats.
-func _choose(crossing: Crossing, pass_shown: Shown) -> void:
-	var look: SharkPass = pass_shown.pass_look
+func _choose(crossing: Crossing, pass_shown: Shown, t: float) -> void:
 	var shark := GameState.content.get_entry(&"creatures", CreatureThreats.SHARK_ID) as CreatureData
-	look.prey = Vector2.INF
+	var prey := Vector2.INF
+	var side: float = pass_shown.side
 	for peer: int in crossing.peers():
 		var body := crossing.body_of(peer)
 		if body != null and crossing.rider_state(peer) == Crossing.Rider.IN_WATER and PatrolCircleStrike.qualifies(body, shark):
-			look.prey = body.global_position + Vector2(0.0, PlayerLook.FEET_PX)
+			prey = body.global_position + Vector2(0.0, PlayerLook.FEET_PX)
 			var off: float = body.global_position.x - crossing.deck_rect_of(peer).get_center().x
-			look.prey_side = signf(off) if absf(off) > 1.0 else pass_shown.side
+			side = signf(off) if absf(off) > 1.0 else pass_shown.side
 			break
-	look.strikes = look.hunting() or not CrossingArt.drawn_decks(crossing).is_empty()
+	pass_shown.pass_look.choose(t, prey, side, prey != Vector2.INF or _afloat_at(crossing, pass_shown.edge))
+
+
+# Whether a hull still floats with its side at `edge`: the board it goes round can go down while another floats.
+static func _afloat_at(crossing: Crossing, edge: Vector2) -> bool:
+	for deck: Rect2 in CrossingArt.drawn_decks(crossing):
+		if not crossing.is_board_route() or _has_side_at(deck, edge):
+			return true
+	return false
+
+
+static func _has_side_at(deck: Rect2, edge: Vector2) -> bool:
+	return minf(absf(deck.position.x - edge.x), absf(deck.end.x - edge.x)) < Crossing.TILE_PX * 0.25
+
+
+# A row of boards: a rock on the way can have moved the turn on, and then the strike took another board than the one
+# the fin was warned at. The rules put their shark beside the one it took, with its windup gone; until that is here
+# (a client hears it a moment later) no jaws close.
+func _seat(crossing: Crossing, pass_shown: Shown, t: float) -> SharkPass:
+	var look: SharkPass = pass_shown.pass_look
+	if look.hunting() or t > SharkPass.BITE_HOLD_S:
+		pass_shown.seated = true
+		return look
+	if not is_instance_valid(pass_shown.creature) or pass_shown.creature.windup > 0.0:
+		return look
+	pass_shown.seated = true
+	var edge: Vector2 = pass_shown.creature.position - Vector2(pass_shown.side * Crossing.TILE_PX, 0.0)
+	# Afloat or not: the strike itself may have sunk it.
+	var struck: bool = crossing.boards.keys().any(func(peer: int) -> bool: return _has_side_at(crossing.deck_rect_of(peer), edge))
+	if not struck or absf(edge.x - pass_shown.edge.x) < Crossing.TILE_PX * 0.25:
+		return look
+	look.look(t)
+	var was: Vector2 = look.at
+	var deep: float = look.depth
+	pass_shown.edge = edge
+	pass_shown.pass_look = SharkPass.new(pass_shown.size, edge, pass_shown.side, _room(crossing, edge, pass_shown.side), pass_shown.from_s)
+	pass_shown.pass_look.slip_from(was, deep, t, OVER_S)
+	return pass_shown.pass_look
 
 
 func _draw_shark(pass_shown: Shown, t: float, delta: float) -> void:
@@ -229,6 +295,9 @@ func _draw_shark(pass_shown: Shown, t: float, delta: float) -> void:
 	(sprite.material as ShaderMaterial).set_shader_parameter(&"water_line_y", pass_shown.entry.water_line_px - height / 2.0 - low)
 	var blinks: bool = warns and 1.0 + t / warn_s >= CreatureTell.BLINK_FROM and (HurtCues.reduce_flashes or fmod(pass_shown.clock_s, CreatureTell.BLINK_S * 2.0) < CreatureTell.BLINK_S)
 	sprite.modulate = Color(CreatureTell.BLINK_TINT if blinks else Color.WHITE, _alpha(look.depth))
+	if is_instance_valid(pass_shown.creature):
+		# A blow that lands on the rules' shark lights up the one that is seen (HitFlash).
+		sprite.modulate *= pass_shown.creature.modulate
 
 
 static func _alpha(depth: float) -> float:
@@ -241,6 +310,9 @@ static func _alpha(depth: float) -> float:
 # What is heard, and the water thrown up, as each part of the pass begins.
 func _tell(crossing: Crossing, pass_shown: Shown, t: float) -> void:
 	var look: SharkPass = pass_shown.pass_look
+	if t <= pass_shown.last_t or (look.part == SharkPass.Part.BITING and not pass_shown.seated):
+		# Told already, by a clock since set back a little; or it is not known yet whom it bites.
+		return
 	var was: SharkPass.Part = pass_shown.part
 	pass_shown.part = look.part
 	if look.part == was or t - pass_shown.last_t > JUMP_S:
@@ -284,17 +356,12 @@ func _leave_foam(pass_shown: Shown, delta: float) -> void:
 func _hide_creature(crossing: Crossing, index: int, pass_shown: Shown, t: float) -> void:
 	if not is_instance_valid(pass_shown.creature):
 		pass_shown.creature = null
-		var session := crossing.session()
-		if session == null or t > SharkPass.END:
+		# One sent off has none any more, and must not take the next one's.
+		if t > SharkPass.END or pass_shown.pass_look.fleeing():
 			return
-		for node: Node in session.entities.get_children():
-			var creature := node as Creature
-			if creature == null or creature.data == null or creature.data.id != CreatureThreats.SHARK_ID or _is_taken(creature):
-				continue
-			var near: Vector2 = crossing.fins[index] if t < 0.0 or not pass_shown.pass_look.hunting() else pass_shown.pass_look.prey
-			if creature.position.distance_to(near) <= NEAR_PX:
-				pass_shown.creature = creature
-				break
+		pass_shown.creature = _rules_shark(crossing, crossing.fins[index] if t < 0.0 or not pass_shown.pass_look.hunting() else pass_shown.pass_look.prey)
+		if pass_shown.creature != null:
+			_heed(crossing, index, pass_shown)
 	if pass_shown.creature == null:
 		return
 	for part: NodePath in [^"Look", ^"Tell", ^"Mood"]:
@@ -305,6 +372,39 @@ func _hide_creature(crossing: Crossing, index: int, pass_shown: Shown, t: float)
 	var look := pass_shown.creature.get_node_or_null(^"Look") as CreatureLook
 	if look != null and pass_shown.pass_look.part != SharkPass.Part.GONE:
 		look.motion.offset = pass_shown.pass_look.at - pass_shown.creature.global_position
+		# And what is left of it if it is killed lies where it was seen.
+		look.position = look.motion.offset
+
+
+# The shark of the rules that waits near `near` and stands for no pass yet, or null.
+func _rules_shark(crossing: Crossing, near: Vector2) -> Creature:
+	var session := crossing.session()
+	if session == null:
+		return null
+	for node: Node in session.entities.get_children():
+		var creature := node as Creature
+		if creature != null and creature.data != null and creature.data.id == CreatureThreats.SHARK_ID and not _is_taken(creature) and creature.position.distance_to(near) <= NEAR_PX:
+			return creature
+	return null
+
+
+# Its shark killed, a pass is drawn no more. The tiger's own pass is not over by that: the rules send her all the
+# same, so she swims on, and the small shark that stood for her leaves nothing on the water.
+func _heed(crossing: Crossing, index: int, pass_shown: Shown) -> void:
+	var look := pass_shown.creature.get_node_or_null(^"Look") as CreatureLook
+	if look == null:
+		return
+	if crossing.is_boss_pass(index):
+		look.felled.connect(func() -> void: _clear_fallen(crossing))
+	else:
+		look.felled.connect(func() -> void: pass_shown.felled = true)
+
+
+func _clear_fallen(crossing: Crossing) -> void:
+	var session := crossing.session()
+	var last: Node = session.entities.get_child(-1) if session != null and session.entities.get_child_count() > 0 else null
+	if last is FallenLook:
+		(last as FallenLook).visible = false
 
 
 func _is_taken(creature: Creature) -> bool:

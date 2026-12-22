@@ -51,9 +51,15 @@ static func keep_on(deck: Rect2, body: PlayerBody) -> void:
 ## one axis), or ZERO when it does not stand at the edge pushing outward. Reads only.
 static func pushes_off(deck: Rect2, body: PlayerBody) -> Vector2:
 	var push: Vector2 = body.intent.direction
-	if not _outward(deck, body.global_position, push):
-		return Vector2.ZERO
-	return Vector2(signf(push.x), 0.0) if absf(push.x) >= absf(push.y) else Vector2(0.0, signf(push.y))
+	var off := Vector2.ZERO
+	# One axis at a time: a walk along the edge that also leans on it leans over that edge alone.
+	if _outward(deck, body.global_position, Vector2(push.x, 0.0)):
+		off.x = signf(push.x)
+	if _outward(deck, body.global_position, Vector2(0.0, push.y)):
+		off.y = signf(push.y)
+	if off.x != 0.0 and off.y != 0.0:
+		return Vector2(off.x, 0.0) if absf(push.x) >= absf(push.y) else Vector2(0.0, off.y)
+	return off
 
 
 # Whether `push` at `at`, by the edge of `deck` or past it, points off the deck.

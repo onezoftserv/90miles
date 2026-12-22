@@ -20,6 +20,8 @@ signal splashed
 signal startled
 signal skidded
 signal submerged
+## It was killed, and what is left of it lies in its place (FallenLook). Whoever draws it in its stead stops.
+signal felled
 
 const WATERLINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 const CUT_SHADER: Shader = preload("res://scenes/art/creature_cut.gdshader")
@@ -176,10 +178,11 @@ func _place_on_head(rider: PlayerBody, frame_height: float) -> void:
 	var head := rider.get_node_or_null(^"BodyLook") as BodyLook
 	var head_y: float = head.head_y() if head != null else 0.0
 	sprite.position = Vector2(0.0, head_y - frame_height / 2.0 - PERCH_SORT_PX)
-	# la-balsa-se-mece: and up and down with the planks its rider stands on.
+	# la-balsa-se-mece, del-agua-a-la-balsa: and wherever its rider is drawn from its body: up and down with the
+	# planks, over the side, down in the water.
 	var look := rider.get_node_or_null(^"Look") as PlayerLook
 	if look != null:
-		sprite.position += look.ride_px
+		sprite.position += look.position
 	shadow.visible = false
 	sprite.material = null
 
