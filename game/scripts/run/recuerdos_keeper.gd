@@ -175,13 +175,15 @@ func close_run(summary: RunSummary) -> void:
 	var recipes: RunPrize = RunPrize.recipes(perfil.taught_recipes.slice(recipes_before))
 	# la-bitacora: the run goes in the log, with what ended this peer's player.
 	var cause: String = ""
+	var details: Dictionary = log_details(summary)
 	for entry: Dictionary in summary.entries:
 		if entry.get("peer", 0) == session.multiplayer.get_unique_id() and entry.get("dead", false):
 			cause = entry.get("cause_label", "")
+			details["died_of"] = entry.get("cause", &"")
 	# los-que-se-quedan: a player alive at the family's table reads so in the log.
 	if cause.is_empty() and summary.stayed:
 		cause = STAYED_CAUSE
-	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, log_details(summary))
+	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, details)
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
 	summary.points_banked = perfil.puntos
