@@ -76,8 +76,8 @@ func _elapse(seconds: float) -> void:
 	_site().step()
 
 
-func _credits() -> Array[Dictionary]:
-	return EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "es", {}, EndingScene.NO_VESSEL, 0, shell.session.run_record.flags)
+func _credits(ending: int = DataEnums.Ending.SOLO) -> Array[Dictionary]:
+	return EndingScene.pages(ending, GameState.content, "es", {}, EndingScene.NO_VESSEL, 0, shell.session.run_record.flags)
 
 
 static func _names_the_couple(pages: Array[Dictionary]) -> bool:
@@ -103,6 +103,7 @@ func test_solo_staying_takes_half_a_day_and_puts_them_in_the_credits() -> void:
 	assert_almost_eq(body.meters.morale, 80.0, 0.5)
 	assert_true(shell.session.run_record.has_flag(WED))
 	assert_true(_names_the_couple(_credits()), "in the credits")
+	assert_true(_names_the_couple(_credits(DataEnums.Ending.SE_QUEDARON)), "and for who stays on the storm key")
 	assert_true((site.look as SetPiecePeople).visible, "the party goes on")
 
 

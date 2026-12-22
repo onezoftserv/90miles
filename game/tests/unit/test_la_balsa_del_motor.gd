@@ -160,8 +160,9 @@ func test_their_lines_in_the_credits() -> void:
 	for flag: StringName in lines:
 		var raised: Dictionary[StringName, bool] = {flag: true}
 		var fates: Dictionary[StringName, int] = {}
-		var texts: Array[String] = []
-		for page: Dictionary in EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "es", fates, DataEnums.Vessel.RAFT, 0, raised):
-			texts.append(String(page["text"]))
-		for other: StringName in lines:
-			assert_eq(texts.has(lines[other]), other == flag, "%s with %s" % [other, flag])
+		for ending: int in [DataEnums.Ending.SOLO, DataEnums.Ending.SE_QUEDARON]:
+			var texts: Array[String] = []
+			for page: Dictionary in EndingScene.pages(ending, GameState.content, "es", fates, DataEnums.Vessel.RAFT, 0, raised):
+				texts.append(String(page["text"]))
+			for other: StringName in lines:
+				assert_eq(texts.has(lines[other]), other == flag, "%s with %s (%d)" % [other, flag, ending])
