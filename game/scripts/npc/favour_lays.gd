@@ -13,8 +13,14 @@ extends NpcRole
 ## same run lays the same cells. A favour nobody was asked lays nothing, so an island where nobody talks
 ## to the NPC keeps its loot and creatures as they were. Ramón's four traps on the first reef, two with a
 ## moray beside them. The same with one player offline.
+## lo-que-si-hay: a favour some rule of the NPC lays for, on an island where the rule standing it
+## lays nothing for it, is not asked there (`NpcTalk.set_not_here`): Ramón's traps lie on the first
+## reef, so on the last cay he does not send anyone after them. And a rule may lay for the talk the NPC
+## joins the party with (`JOINED`, asked by the CompanionKeeper): Dayana's aloe, by her camp.
 
 const NODE_NAME: StringName = &"FavourLays"
+## lo-que-si-hay: what a rule names in `lays_for` to lay as its NPC joins the party.
+const JOINED: StringName = &"join"
 ## Mixed into the lay's seed so its dice follow no other system's.
 const SALT: int = 0x6e5a5
 const HARVEST_TUNING: CraftingTuning = preload("res://resources/crafting_tuning.tres")
@@ -40,12 +46,28 @@ func npc_placed(id: StringName, index: int, cell: Vector2i) -> void:
 	_follow_island()
 	var npc_talk := keeper.talk_of(id)
 	var rule := _rule_here(npc_talk.npc if npc_talk != null else null, index)
+	if npc_talk != null:
+		npc_talk.set_not_here(laid_elsewhere(npc_talk.npc, rule))
 	if rule == null:
 		_standing.erase(id)
 		return
 	_standing[id] = {"rule": rule, "cell": cell, "index": index}
 	if npc_talk.was_asked(rule.lays_for) and not npc_talk.is_done(rule.lays_for):
 		lay(id)
+
+
+## The favours of `npc` that one of its rules lays for and `rule` (the one standing it, null when that
+## one lays nothing) does not.
+static func laid_elsewhere(npc: NpcData, rule: NpcSpawnRuleData) -> Array[StringName]:
+	var found: Array[StringName] = []
+	if npc == null:
+		return found
+	for each: NpcSpawnRuleData in npc.spawn_rules:
+		if each == null or each.lays_for.is_empty() or each.lays.is_empty() or found.has(each.lays_for):
+			continue
+		if rule == null or rule.lays_for != each.lays_for:
+			found.append(each.lays_for)
+	return found
 
 
 ## Host: a talk with NPC `id` asked favour `quest_id`; the rule standing him here lays for it.

@@ -64,8 +64,8 @@ enum Timing {
 @export var initial_state: StringName = &""
 
 @export_group("Lays")
-## las-nasas: the favour of this NPC (a quest id of its NpcData.quests) that `lays` serve. Empty: the
-## rule lays nothing.
+## las-nasas: the favour of this NPC (a quest id of its NpcData.quests) that `lays` serve, or
+## (lo-que-si-hay) `join`, the talk it joins the party with. Empty: the rule lays nothing.
 @export var lays_for: StringName = &""
 ## las-nasas: what the host lays around the NPC once `lays_for` is asked on an island where this rule
 ## stands him (and again when that island loads anew while it is open): ITEM rows as pick-ups within

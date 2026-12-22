@@ -349,6 +349,8 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		lines.append_array(npc_talk.state_lines(_first_meal(id, player, npc_talk.npc.companion, at), key))
 		return {"lines": lines, "first": first, "paid": false}
 	lines.append_array(npc_talk.state_lines(JOIN, key))
+	# lo-que-si-hay: what its deal asks for may be laid near where it stands.
+	keeper.favour_lays.favour_asked(id, FavourLays.JOINED)
 	# After the talk is answered: the standing figure is freed, and it is the one being talked to.
 	_join.call_deferred(id, at)
 	return {"lines": lines, "first": first, "paid": false}

@@ -236,6 +236,13 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Role_deck_quiet"]
+script = ExtResource("5_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("8_condition")]([SubResource("Condition_alive"), SubResource("Condition_phone_not_done")])
+slot = &"deck"
+dialogue_state = &"ending_deck_quiet"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Doce años, de Santa Cruz del Norte. La balsa del tío se partió la primera noche y él llegó nadando a un cayo. Lleva once días escondido, comiendo uvas caleta, con un teléfono muerto que pone al sol pa' que cargue."
@@ -248,7 +255,7 @@ spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_hiding")])
 companion = SubResource("Companion_yunior")
 ending_flags = Array[StringName]([&"companion_yunior_alive", &"companion_yunior_left_behind"])
 quests = Array[ExtResource("6_quest")]([SubResource("Quest_el_telefono"), SubResource("Quest_tio"), SubResource("Quest_tio_callado")])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_chair"), SubResource("Role_chair_charged"), SubResource("Role_last_wall"), SubResource("Role_beach_phone"), SubResource("Role_beach_watch"), SubResource("Role_beach_cap"), SubResource("Role_deck_call"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_chair"), SubResource("Role_chair_charged"), SubResource("Role_last_wall"), SubResource("Role_beach_phone"), SubResource("Role_beach_watch"), SubResource("Role_beach_cap"), SubResource("Role_deck_call"), SubResource("Role_table"), SubResource("Role_deck_quiet")])
 arrival_ending = 4
 id = &"yunior"
 name_es = "Yunior"

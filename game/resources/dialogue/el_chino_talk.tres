@@ -328,8 +328,44 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_el_chino_ending_beach_kid"]
+script = ExtResource("3_line")
+id = &"el_chino_ending_beach_kid"
+speaker_id = &"narrator"
+text_es = "El Chino le quiere enseñar a Yunior a hablar bajito, por si acaso. No hay manera, y en eso los dos salieron iguales."
+text_en = "El Chino tries to teach Yunior to keep his voice down, just in case. It's no use, and in that the two of them are alike."
+
+[sub_resource type="Resource" id="State_ending_beach_kid"]
+script = ExtResource("2_state")
+state = &"ending_beach_kid"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_beach_kid")])
+
+[sub_resource type="Resource" id="Line_el_chino_ending_alone"]
+script = ExtResource("3_line")
+id = &"el_chino_ending_alone"
+speaker_id = &"narrator"
+text_es = "En la gasolinera venden tarjetas de internet. Compras una. No tienes teléfono: es por el Chino."
+text_en = "The gas station sells internet cards. You buy one. You don't have a phone: it's for El Chino."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_alone")])
+
+[sub_resource type="Resource" id="Line_el_chino_ending_deck"]
+script = ExtResource("3_line")
+id = &"el_chino_ending_deck"
+speaker_id = &"narrator"
+text_es = "El Chino pregunta si el guardacostas tiene wifi. Tiene. La clave no se la dan."
+text_en = "El Chino asks if the cutter has wifi. It does. They won't give him the password."
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"el_chino_talk"

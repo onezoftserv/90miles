@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
 [ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="6_status"]
 [ext_resource type="Texture2D" path="res://assets/art/endings/pelota.png" id="chair_icon"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
 
 [sub_resource type="Resource" id="Rule_rocks"]
 script = ExtResource("2_rule")
@@ -82,6 +83,39 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Condition_aboard"]
+script = ExtResource("9_condition")
+kind = 5
+ref_id = &"companion_yusnavy_alive"
+
+[sub_resource type="Resource" id="Role_inning_l"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 1
+slot = &"pier"
+dialogue_state = &"ending_inning"
+
+[sub_resource type="Resource" id="Role_inning_n"]
+script = ExtResource("5_role")
+endings = Array[int]([4])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_inning"
+
+[sub_resource type="Resource" id="Role_alone"]
+script = ExtResource("5_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"alone"
+dialogue_state = &"ending_alone"
+
+[sub_resource type="Resource" id="Role_deck"]
+script = ExtResource("5_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("9_condition")]([SubResource("Condition_aboard")])
+slot = &"deck"
+dialogue_state = &"ending_deck"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Treinta y un años, lanzador zurdo de Las Tunas. Tuvo una prueba con una academia dominicana y la visa nunca llegó. Lo encontraron en las rocas de un cayo, ponchando gaviotas a pedradas con una puntería que da miedo."
@@ -93,7 +127,7 @@ dialogue_id = &"yusnavy_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks"), SubResource("Rule_colony")])
 companion = SubResource("Companion_yusnavy")
 ending_flags = Array[StringName]([&"companion_yusnavy_alive", &"companion_yusnavy_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_inning"), SubResource("Role_chair"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_inning"), SubResource("Role_chair"), SubResource("Role_table"), SubResource("Role_inning_l"), SubResource("Role_inning_n"), SubResource("Role_alone"), SubResource("Role_deck")])
 id = &"yusnavy"
 name_es = "Yusnavy"
 name_en = "Yusnavy"
