@@ -2,12 +2,14 @@ extends Node
 ## el-paso-parejo: where a frame's time goes, island by island. Plays the real shell solo in real
 ## engine frames (run it headless with a fixed step, so one frame is one physics tick and one draw):
 ##   godot --headless --fixed-fps 60 --path game res://tests/manual/perf_probe.tscn -- \
-##       [--seed=1] [--islands=coast_cay,reef_traps:5,...] [--frames=600] [--party=1] [--hour=12] [--top=12]
+##       [--seed=1] [--islands=coast_cay,reef_traps:5,...] [--frames=600] [--party=1] [--hour=22] [--top=12]
 ## A stop is a chain id with an optional island number (default 3). Each prints a "PERF frame ..."
 ## line (wall ms: mean, median, 99th percentile, worst; the landing's own call and the worst frame after
 ## it, the island having been prepared ahead as a run does; nodes), the worst frame while a day runs by
 ## (the tide's turns), then the dearest scripts by the
 ## time of their _process and _physics_process ("PERF script ..."), timed by calling them by hand.
+## A stop `crossing` (or `crossing:<route id>`) sets off from the island before it, everyone aboard, and
+## times the sea the same way.
 ## Times are of the machine that runs it: compare two builds on one machine, never two machines.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -55,6 +57,9 @@ func _main() -> void:
 	await _wait(30)
 	for stop: String in stops:
 		var parts: PackedStringArray = stop.split(":")
+		if parts[0] == "crossing":
+			await _cross(StringName(parts[1]) if parts.size() > 1 else &"raft", shell)
+			continue
 		IslandSource.prepare(StringName(parts[0]), int(parts[1]) if parts.size() > 1 else 3, run_seed)
 		IslandSource.settle()
 		var began: int = Time.get_ticks_usec()
@@ -68,7 +73,8 @@ func _main() -> void:
 		for id: int in shell.session.peer_ids():
 			shell.session.body(id).meters.set_physics_process(false)
 		if hour >= 0.0:
-			WeatherManager.sky.clock.set(&"hour", hour)
+			WeatherManager.sky.advance(fposmod((hour - DayClock.DAWN_HOUR) * DayClock.HOUR_S - WeatherManager.time_of_day_s(), DayClock.DAY_S))
+			await _wait(120)
 		await _stop(stop, travel_ms, worst_in, shell)
 	shell.back_to_title()
 	shell.queue_free()
@@ -78,6 +84,19 @@ func _main() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(path)))
 	get_tree().quit(0)
+
+
+# Every player sets off by `route_id` from the island they are on; ends when the crossing does.
+func _cross(route_id: StringName, shell: GameShell) -> void:
+	var began: int = Time.get_ticks_usec()
+	shell.call(&"_on_route_started", route_id, shell.session.peer_ids())
+	var launch_ms: float = (Time.get_ticks_usec() - began) / 1000.0
+	var worst_in: float = 0.0
+	for i: int in 90:
+		var at: int = Time.get_ticks_usec()
+		await get_tree().process_frame
+		worst_in = maxf(worst_in, (Time.get_ticks_usec() - at) / 1000.0)
+	await _stop("crossing:%s" % route_id, launch_ms, worst_in, shell)
 
 
 func _wait(count: int) -> void:

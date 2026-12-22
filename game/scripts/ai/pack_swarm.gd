@@ -136,11 +136,12 @@ func decoy_at(creature: Creature, world: CreatureWorld) -> Vector2:
 		var item := node as WorldItem
 		if item == null or item.count <= 0 or item.is_queued_for_deletion():
 			continue
-		var data := GameState.content.get_entry(&"items", item.item_id) as ItemData
-		if data == null or not data.tags.has(SHINY) or not world.in_water(item.global_position):
-			continue
+		# How far first: every fish asks this of every thing on the island, every tick.
 		var gap: float = item.global_position.distance_to(creature.position)
-		if gap <= sight_px and gap < best_px:
+		if gap > sight_px or gap >= best_px:
+			continue
+		var data := GameState.content.get_entry(&"items", item.item_id) as ItemData
+		if data != null and data.tags.has(SHINY) and world.in_water(item.global_position):
 			best = item.global_position
 			best_px = gap
 	return best
