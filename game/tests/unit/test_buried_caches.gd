@@ -208,7 +208,10 @@ func test_solo_a_cache_opens_once() -> void:
 	var energy: float = me.meters.energy
 	cache.interacted.emit(me)
 	_hold(keeper.table.hand_hold_s)
-	assert_eq(_laid(), first)
+	# The same press reaches what the cache laid beside it: picked up, and nothing more laid.
+	var kept: Dictionary[StringName, int] = _laid()
+	for id: StringName in first:
+		assert_eq(kept.get(id, 0) + me.inventory.count_id(id), first[id], "%s: nothing more" % id)
 	assert_eq(me.meters.energy, energy)
 
 
