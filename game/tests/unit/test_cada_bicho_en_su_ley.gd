@@ -1,0 +1,120 @@
+extends GutTest
+## cada-bicho-en-su-ley: nine creature and combat rules that were already decided, restored. The
+## creatures stand on a CreatureRig (a sea with a beach strip), stepped by hand in 0.1 s steps; the
+## squad's captive on a beach of its own with its boat. One offline player unless a rule needs two.
+
+const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
+const STEP_S: float = 0.1
+const TILE: float = 16.0
+
+var rig: CreatureRig
+var events: WorldEvents
+var spawned: Array[Node2D] = []
+
+
+func before_each() -> void:
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(100.0)
+	rig = CreatureRig.make(self)
+	rig.world.phase = DataEnums.DayPhase.DAY
+	events = WorldEvents.new()
+	add_child_autofree(events)
+	rig.world.events = events
+	rig.world.spawner = _spawn
+	spawned = []
+
+
+func after_each() -> void:
+	NetManager.leave()
+
+
+func _spawn(data: CreatureData, at: Vector2) -> Creature:
+	var made := Creature.make(data)
+	made.position = at
+	rig.root.add_child(made)
+	rig.creatures.append(made)
+	spawned.append(made)
+	return made
+
+
+func _item(id: StringName) -> ItemData:
+	return GameState.content.get_entry(&"items", id) as ItemData
+
+
+# `body` runs on the spot for `seconds`, then stands where it was.
+func _pace(body: PlayerBody, seconds: float) -> void:
+	body.movement_state = MovementStep.Move.RUN
+	var home: Vector2 = body.global_position
+	for i: int in roundi(seconds / STEP_S):
+		body.global_position = home + Vector2(0.0, 4.0 if i % 2 == 0 else 0.0)
+		rig.run(STEP_S)
+	body.global_position = home
+
+
+# --- 1: the squad leaves with a captive still being led ------------------------------------------
+
+# A 28x12 beach on deep water with a docked patrol boat and its three soldiers ashore. Co-op: with
+# one player the first capture takes the whole party.
+func test_a_captive_being_led_when_the_squad_leaves_rows_out_with_it() -> void:
+	var size := Vector2i(48, 40)
+	var beach := Rect2i(10, 14, 28, 12)
+	var terrain := GridTerrain.new()
+	terrain.default_terrain = DataEnums.Terrain.DEEP
+	terrain.fill_rect(Rect2i(Vector2i.ZERO, size), DataEnums.Terrain.DEEP)
+	terrain.fill_rect(beach, DataEnums.Terrain.BEACH)
+	var world := CreatureWorld.new()
+	world.terrain = terrain
+	world.nav = CreatureNav.build(terrain, size)
+	world.phase = DataEnums.DayPhase.DAY
+	world.weather_override = GameState.content.get_entry(&"weather", &"calm") as WeatherData
+	world.island_id = &"test_beach"
+	world.spawner = _spawn
+	var watch := PatrolWatch.new()
+	watch.world = world
+	world.watch = watch
+	var boat := Creature.make(GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData)
+	boat.world = world
+	rig.root.add_child(boat)
+	var brain := boat.brain as PatrolRoute
+	watch.boats.append(boat)
+	brain.set_clock(boat.data.patrol.horizon_warning_s + 10.0)
+	boat.advance(0.0)
+	var captive := rig.player(Vector2i(20, 15))
+	captive.auto_advance = false
+	var tick := func() -> void:
+		captive.advance(STEP_S)
+		boat.advance(STEP_S)
+		for soldier: Creature in brain.soldiers.duplicate():
+			if is_instance_valid(soldier):
+				soldier.advance(STEP_S)
+		watch.step(STEP_S)
+	brain.spot(captive, &"sight")
+	captive.global_position = Vector2(2.5, 2.5) * TILE
+	captive.stealth_state = MovementStep.Stealth.SUBMERGED
+	for i: int in 200:
+		if boat.squad_state != PatrolRoute.Squad.ROWING_IN:
+			break
+		tick.call()
+	assert_eq(brain.soldiers.size(), 3, "three soldiers step ashore")
+	for at: int in 3:
+		brain.soldiers[at].position = Vector2(36.5 - at, 24.5) * TILE
+	var soldier: Creature = brain.soldiers[0]
+	var toward: int = 1 if beach.get_center().x > boat.landing.x else -1
+	captive.stealth_state = MovementStep.Stealth.VISIBLE
+	captive.global_position = IslandLayout.cell_center(boat.landing + Vector2i(toward * 7, 0))
+	soldier.position = captive.global_position
+	(soldier.brain as SearchCapture)._capture(soldier, captive)
+	assert_eq(soldier.state_name(), &"ESCORT")
+	watch_signals(brain)
+	world.weather_override = GameState.content.get_entry(&"weather", &"squall") as WeatherData
+	for i: int in 900:
+		if boat.state_name() == &"AWAY":
+			break
+		tick.call()
+	assert_signal_emitted(brain, "rowed_out")
+	var rowed: Variant = get_signal_parameters(brain, "rowed_out", 0)
+	if rowed != null:
+		assert_eq(rowed[0], [captive] as Array[PlayerBody], "with its captive")
+	# The world and its watch hold each other.
+	world.watch = null
