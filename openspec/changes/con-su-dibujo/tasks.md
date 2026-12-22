@@ -8,6 +8,7 @@
 - [x] 2.1 `HudHoldPanel` as tall as its rows, with a head, a rule, a bar and the keys apart.
 - [x] 2.2 Trade, locker, find, answers and domino lock on it, each with its pictures.
 - [x] 2.3 The talk's card and its answers in the same place.
+- [x] 2.4 A window that reaches the libreta's card with large letters is drawn over it.
 
 ## 3. The card
 
