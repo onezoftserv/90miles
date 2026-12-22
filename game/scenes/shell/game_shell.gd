@@ -1195,6 +1195,9 @@ func _check_run_over() -> void:
 		summary.show_waiting_for_host()
 	# The run's own profile object: a keeper still standing behind the summary never saves over it.
 	summary.perfil = run_perfil
+	# antes-de-zarpar: a lone player goes again with no lobby in between, so the summary has its windows.
+	if solo:
+		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
 	summary.restart_requested.connect(_restart_solo if solo else _rematch)
 

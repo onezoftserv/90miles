@@ -22,6 +22,8 @@ extends Control
 ## lo-ganado: "Para el próximo viaje" says what the next run is like: the points while they buy something,
 ## the skills this run raised, the level, and the closest thing left to win. "Recuerdos" opens that page
 ## over the summary, so the points are spent before "Otra vez". Up and down scroll the list.
+## antes-de-zarpar: it opens with what the next run sets out with, the oficio and the keepsakes. A lone
+## player's "Otra vez" passes no lobby, so "Tu oficio" and "Tu pinta" open those windows here.
 
 signal home_requested
 signal restart_requested
@@ -53,6 +55,11 @@ const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
 const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
 const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
 const EXPERIENCIA_SAME: String = "Nivel %d. %s"
+## antes-de-zarpar: the oficio and the keepsakes the next run sets out with.
+const SETS_OUT_AS: String = "Sales de %s."
+const SETS_OUT_WITH: String = "En tu bulto: %s."
+const OFICIO_SCENE: String = "res://scenes/shell/oficio_screen.tscn"
+const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
 ## la-herencia: the skills this run raised for the next one.
 const CARRIED: String = "Lo aprendido se queda. Ya sales con: %s."
 ## los-puntos: the points this run banked.
@@ -85,9 +92,20 @@ var perfil: Perfil = null:
 	set(value):
 		perfil = value
 		if is_node_ready():
-			recuerdos_button.visible = perfil != null
+			_show_doors()
+			_refill_experiencia()
 ## The Recuerdos page while it is open over the summary, else null.
 var recuerdos: RecuerdosScreen = null
+## antes-de-zarpar: a lone player's settings, for "Tu oficio" and "Tu pinta"; null hides both (a party
+## picks them in its lobby).
+var settings: GameSettings = null:
+	set(value):
+		settings = value
+		if is_node_ready():
+			_show_doors()
+			_refill_experiencia()
+## The oficio or look window while it is open over the summary, else null.
+var window: Control = null
 ## The landing card while it plays, else null.
 var ending: LibretaEnding
 ## hasta-donde-llegaste: how far the run got of the 90 miles, under the heading.
@@ -114,6 +132,8 @@ var _pinta: String = ""
 @onready var restart_button: Button = %Restart
 @onready var home_button: Button = %Home
 @onready var recuerdos_button: Button = %Recuerdos
+@onready var oficio_button: Button = %Oficio
+@onready var pinta_button: Button = %Pinta
 @onready var _rows: VBoxContainer = %Rows
 
 
@@ -141,7 +161,9 @@ func _ready() -> void:
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
 	recuerdos_button.pressed.connect(open_recuerdos)
-	recuerdos_button.visible = perfil != null
+	oficio_button.pressed.connect(open_oficio)
+	pinta_button.pressed.connect(open_pinta)
+	_show_doors()
 	shown_at_s = clock.call()
 	_hold_buttons(true)
 	home_button.grab_focus()
@@ -182,7 +204,7 @@ func _on_restart() -> void:
 ## lo-ganado: opens the Recuerdos page over the summary, on the run's own profile; Volver and Esc come
 ## back to it.
 func open_recuerdos() -> void:
-	if not accepts_presses() or perfil == null or recuerdos != null:
+	if not accepts_presses() or perfil == null or recuerdos != null or window != null:
 		return
 	panel.visible = false
 	recuerdos = RECUERDOS_SCENE.instantiate() as RecuerdosScreen
@@ -198,19 +220,76 @@ func _close_recuerdos() -> void:
 	recuerdos.queue_free()
 	recuerdos = null
 	panel.visible = true
-	_say_points_left()
+	_count_points_left()
+	_refill_experiencia()
 	recuerdos_button.grab_focus()
 
 
 # el-premio-en-la-mano: back from the page, the summary says the points that are left now.
-func _say_points_left() -> void:
-	var box: Node = _rows.get_node_or_null(NodePath(EXPERIENCIA_BOX))
-	if box == null or summary == null or (summary.points_banked == perfil.puntos and summary.points_useful == Puntos.left_to_buy(perfil)):
+func _count_points_left() -> void:
+	if summary == null or (summary.points_banked == perfil.puntos and summary.points_useful == Puntos.left_to_buy(perfil)):
 		return
 	summary.points_banked = perfil.puntos
 	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
 	summary.points_useful = Puntos.left_to_buy(perfil)
 	summary.points_spent = true
+
+
+## antes-de-zarpar: opens the oficio window over the summary, on the oficio this run opened when there is
+## one. A pick is for the next run, and leaves "Otra vez" focused.
+func open_oficio() -> void:
+	if not accepts_presses() or settings == null or recuerdos != null or window != null:
+		return
+	var screen := (load(OFICIO_SCENE) as PackedScene).instantiate() as OficioScreen
+	screen.heading_text = OficioScreen.START_HEADING
+	for prize: RunPrize in summary.prizes if summary != null else [] as Array[RunPrize]:
+		if prize.kind == RunPrize.Kind.OFICIO:
+			screen.open_on = prize.id
+	_open_window(screen)
+	var picked: Array[bool] = [false]
+	screen.picked.connect(func(_id: StringName) -> void: picked[0] = true)
+	screen.closed.connect(func() -> void: _close_window(restart_button if picked[0] else oficio_button))
+	screen.ask(settings)
+
+
+## antes-de-zarpar: opens the look window over the summary.
+func open_pinta() -> void:
+	if not accepts_presses() or settings == null or recuerdos != null or window != null:
+		return
+	var screen := (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
+	_open_window(screen)
+	screen.closed.connect(_close_window.bind(pinta_button))
+	screen.ask(settings)
+
+
+func _open_window(screen: Control) -> void:
+	window = screen
+	panel.visible = false
+	add_child(screen)
+
+
+func _close_window(focused: Button) -> void:
+	if window == null:
+		return
+	window.queue_free()
+	window = null
+	panel.visible = true
+	_refill_experiencia()
+	focused.grab_focus()
+
+
+# The buttons that open a page need what the page is about.
+func _show_doors() -> void:
+	recuerdos_button.visible = perfil != null
+	oficio_button.visible = settings != null
+	pinta_button.visible = settings != null
+
+
+# "Para el próximo viaje" again, after something it says changed.
+func _refill_experiencia() -> void:
+	var box: Node = _rows.get_node_or_null(NodePath(EXPERIENCIA_BOX))
+	if box == null or summary == null:
+		return
 	for child: Node in box.get_children():
 		if child.has_meta(&"experiencia_text"):
 			box.remove_child(child)
@@ -220,7 +299,7 @@ func _say_points_left() -> void:
 
 # The buttons stand in one row, so up and down are free to scroll the list.
 func _unhandled_input(event: InputEvent) -> void:
-	if recuerdos != null or ending != null:
+	if recuerdos != null or window != null or ending != null:
 		return
 	if event.is_action_pressed(&"ui_down", true):
 		scroll.scroll_vertical += SCROLL_STEP_PX
@@ -235,9 +314,8 @@ func _unhandled_input(event: InputEvent) -> void:
 # The pointer passes through the buttons during the gate; the focus stays where it is.
 func _hold_buttons(held: bool) -> void:
 	var filter: Control.MouseFilter = Control.MOUSE_FILTER_IGNORE if held else Control.MOUSE_FILTER_STOP
-	home_button.mouse_filter = filter
-	restart_button.mouse_filter = filter
-	recuerdos_button.mouse_filter = filter
+	for button: Button in [home_button, restart_button, recuerdos_button, oficio_button, pinta_button]:
+		button.mouse_filter = filter
 
 
 ## Shows `shown`: the heading for `local_peer`'s own fate, the totals, a row per entry, and "Otra
@@ -416,17 +494,40 @@ func _show_experiencia(shown: RunSummary) -> void:
 	var box := VBoxContainer.new()
 	box.name = EXPERIENCIA_BOX
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override(&"separation", 1)
+	box.add_theme_constant_override(&"separation", 3)
 	_rows.add_child(box)
 	box.add_child(_libreta_label(EXPERIENCIA_HEADING, &"PanelHeading"))
 	_fill_experiencia(box, shown)
 
 
 func _fill_experiencia(box: Node, shown: RunSummary) -> void:
-	for won: String in won_lines(shown):
+	var lines: Array[String] = won_lines(shown)
+	var sets_out: String = sets_out_with()
+	if not sets_out.is_empty():
+		lines.push_front(sets_out)
+	for won: String in lines:
 		var label := _libreta_label(won)
 		label.set_meta(&"experiencia_text", true)
 		box.add_child(label)
+
+
+## antes-de-zarpar: what the next run sets out with: "Sales de Pescador. En tu bulto: Foto de la familia."
+## A party picks its oficio in the lobby, so there it is the bag alone. "" with neither.
+func sets_out_with() -> String:
+	var parts := PackedStringArray()
+	if settings != null and GameState.content != null:
+		var oficio := GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
+		if oficio != null:
+			parts.append(Habla.t(SETS_OUT_AS) % Habla.field(oficio, "name"))
+	if perfil != null:
+		var names := PackedStringArray()
+		for id: StringName in perfil.chosen():
+			var keepsake := Recuerdos.data(id)
+			if keepsake != null:
+				names.append(Habla.field(keepsake, "name"))
+		if not names.is_empty():
+			parts.append(Habla.t(SETS_OUT_WITH) % ", ".join(names))
+	return " ".join(parts)
 
 
 ## lo-ganado: the lines under "Para el próximo viaje", top to bottom: an ending read before, the points,
