@@ -360,6 +360,8 @@ func _ready() -> void:
 	IdentifyKeeper.of(self)
 	# de-cangrejo: the dead who walk as crabs, on every peer.
 	Cangrejos.of(self)
+	# a-quien-le-toca: rock, paper, scissors between two of them.
+	Suertes.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -1594,13 +1596,13 @@ func receive_site_built(site_path: NodePath) -> void:
 		site.complete_from_host()
 
 
-# Host: whether `peer` may ask for something now (a site's live state): the host always, a client
-# within its action limit.
 ## Host: whether `peer` may ask for one more thing now (its requests are counted).
 func may_ask(peer: int) -> bool:
 	return _allow_request(peer)
 
 
+# Host: whether `peer` may ask for something now (a site's live state): the host always, a client
+# within its action limit.
 func _allow_request(peer: int) -> bool:
 	if peer == HOST_ID:
 		return true

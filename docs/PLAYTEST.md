@@ -18,3 +18,4 @@ Each line is one question. "Yes" needs no note. For a "no", write the island and
 10. **"Otra vez".** Did you both want to press it?
 11. **Dead for a while.** Let one of you die ashore with the other alive, and press the key that makes you a crab. Was it fun until the next island, or did it wear out? Did the other one get anything from you?
 12. **The ropes at sea.** With two or more aboard, pull the raft's ropes together before a squall. Did anybody do it without being told by a friend? Was it something to do, or a chore?
+13. **Rock, paper, scissors.** Stand beside your friend with an empty hand and dare them. Did you play again without being asked? Did the loser go for the water?

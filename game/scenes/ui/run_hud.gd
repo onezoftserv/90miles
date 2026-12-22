@@ -274,6 +274,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var anima_keys := AnimaControl.new()
 		anima_keys.hud = self
 		add_child(anima_keys)
+		var hands := SuertesRow.new()
+		hands.hud = self
+		add_child(hands)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -441,7 +444,8 @@ func _ready() -> void:
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
-	prompt.input_open = input_open
+	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
+	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
 	prompt.to_hud = world_to_hud
 	prompt.avoid = panel_rects

@@ -109,6 +109,8 @@ var _use_timer: PressTimer = PressTimer.new()
 # nothing more happens until it is let go.
 var _use_latched: bool = false
 var _use_press: PressLatch = PressLatch.new()
+## a-quien-le-toca: the use and give keys choose a hand now (SuertesRow).
+var hands_taken: bool = false
 var _give_press: PressLatch = PressLatch.new()
 var _card_press: PressLatch = PressLatch.new()
 # The use being held, with its slot and that slot's item when the hold began; null for none.
@@ -360,7 +362,7 @@ func _hold_selected() -> void:
 ## Whether the use button may start a use now: what lets a slot input through, and no crafting
 ## list open.
 func accepts_use() -> bool:
-	return accepts_input() and not list_open.call()
+	return accepts_input() and not list_open.call() and not hands_taken
 
 
 ## Why the host would refuse `plan` for slot `slot` on the state this peer sees, or OK: the
@@ -599,6 +601,11 @@ func _update_give(delta: float) -> void:
 
 func _begin_give() -> void:
 	var to := give_receiver()
+	# a-quien-le-toca: a dare that stands is taken with the same key, and an empty hand dares.
+	var darer: int = Suertes.of(session).dared_by if to != null else 0
+	if darer != 0 or (to != null and ItemUser.item_at(body, selected) == null and not at_sea()):
+		Suertes.of(session).ask(darer if darer != 0 else session.peer_of(to))
+		return
 	if ItemUser.item_at(body, selected) == null:
 		return
 	if to == null:
@@ -934,6 +941,8 @@ func _show_line() -> void:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop", locale), "")
+	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0:
+		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:
 		item_line.text = line
 	_place_line()
