@@ -73,6 +73,9 @@ msgstr "Open a game for up to 4 players. The others join by IP on UDP port 7777.
 msgid "Abriendo la partida…"
 msgstr "Opening the game…"
 
+msgid "Agacharse y correr con un toque"
+msgstr "Crouch and run with one press"
+
 msgid "Agacharse, bucear"
 msgstr "Crouch, dive"
 
@@ -663,6 +666,9 @@ msgstr "Your oficio: %s"
 
 msgid "Tu pinta"
 msgstr "Your look"
+
+msgid "Un toque en vez de mantener la tecla"
+msgstr "One press instead of holding the key"
 
 msgid "Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla."
 msgstr "One person, offline: nobody waits for anybody. Survive and find a way off the island."

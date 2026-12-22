@@ -1,7 +1,7 @@
 class_name ComfortScreen
 extends Control
 ## comodidad "Comodidad": the size of the words read in a run, the camera's shake, the flashes and
-## breaking free of a grip by holding. Each change is saved and applied at once. It opens over
+## what a held key does with one press. Each change is saved and applied at once. It opens over
 ## Ajustes, on paper from the title and dark inside a run.
 
 signal closed
@@ -19,6 +19,8 @@ var settings: GameSettings = GameSettings.new()
 @onready var shake_picker: OptionButton = %Shake
 @onready var reduce_flashes_box: CheckBox = %ReduceFlashes
 @onready var hold_box: CheckBox = %HoldToBreakFree
+@onready var press_box: CheckBox = %OnePress
+@onready var pace_box: CheckBox = %TogglesPace
 @onready var back_button: Button = %Back
 
 
@@ -40,6 +42,12 @@ func _ready() -> void:
 	hold_box.toggled.connect(func(on: bool) -> void:
 		settings.hold_to_break_free = on
 		_keep())
+	press_box.toggled.connect(func(on: bool) -> void:
+		settings.one_press = on
+		_keep())
+	pace_box.toggled.connect(func(on: bool) -> void:
+		settings.toggles_pace = on
+		_keep())
 	back_button.pressed.connect(closed.emit)
 
 
@@ -50,6 +58,8 @@ func ask(source: GameSettings) -> void:
 	shake_picker.select(settings.screen_shake)
 	reduce_flashes_box.set_pressed_no_signal(settings.reduce_flashes)
 	hold_box.set_pressed_no_signal(settings.hold_to_break_free)
+	press_box.set_pressed_no_signal(settings.one_press)
+	pace_box.set_pressed_no_signal(settings.toggles_pace)
 	Letra.dress(sample)
 	size_picker.grab_focus()
 

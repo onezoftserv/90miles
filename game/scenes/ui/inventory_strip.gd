@@ -103,6 +103,9 @@ var _use_timer: PressTimer = PressTimer.new()
 # The use button is down and this press was already taken (started, refused, cancelled or done):
 # nothing more happens until it is let go.
 var _use_latched: bool = false
+var _use_press: PressLatch = PressLatch.new()
+var _give_press: PressLatch = PressLatch.new()
+var _card_press: PressLatch = PressLatch.new()
 # The use being held, with its slot and that slot's item when the hold began; null for none.
 var _use_plan: UsePlan = null
 var _use_slot: int = -1
@@ -331,8 +334,9 @@ func _process(delta: float) -> void:
 		_cancel_use()
 		_cancel_give()
 		# A press made now is taken: it does nothing once the strip shows again.
-		_use_latched = Input.is_action_pressed(USE_ACTION)
-		_give_latched = _give_pressed()
+		_use_latched = _use_press.follow(Input.is_action_pressed(USE_ACTION))
+		_card_press.let_go()
+		_give_latched = _give_press.follow(_give_pressed())
 		_hide_card()
 		return
 	visible = true
@@ -475,9 +479,21 @@ func _has_body() -> bool:
 	return is_instance_valid(body)
 
 
+# sin-apretar: the use button's hold, which one press keeps while a use fills.
+func _use_down() -> bool:
+	return _use_press.read(PlayerInput.one_press, Input.is_action_pressed(USE_ACTION), _use_plan != null)
+
+
+# sin-apretar: the card button's hold; one press keeps the card open until the next, while there is
+# something to read about.
+func _card_down(holds_item: bool) -> bool:
+	var down: bool = InputMap.has_action(CARD_ACTION) and Input.is_action_pressed(CARD_ACTION)
+	return _card_press.read(PlayerInput.one_press, down, holds_item and accepts_input())
+
+
 # One frame of the use button: a fresh press picks and checks the use, a held one times it.
 func _update_use(delta: float) -> void:
-	if not Input.is_action_pressed(USE_ACTION):
+	if not _use_down():
 		_use_latched = false
 		_cancel_use()
 		return
@@ -559,7 +575,7 @@ func give_receiver() -> PlayerBody:
 # host. Letting go, changing the selection or the slot's item, the teammate leaving reach, or a
 # use under way cancels. One press makes at most one hand-over.
 func _update_give(delta: float) -> void:
-	if not _give_pressed():
+	if not _give_press.read(PlayerInput.one_press, _give_pressed(), _give_slot >= 0):
 		_give_latched = false
 		_cancel_give()
 		return
@@ -707,7 +723,8 @@ func _update_card() -> void:
 		return
 	var holds_item: bool = ItemUser.item_at(body, selected) != null
 	_show_card_hint(holds_item)
-	if not holds_item or not InputMap.has_action(CARD_ACTION) or not Input.is_action_pressed(CARD_ACTION) or not accepts_input():
+	var wanted: bool = _card_down(holds_item)
+	if not holds_item or not wanted or not accepts_input():
 		_hide_card()
 		return
 	var held := body.inventory.slots[selected]

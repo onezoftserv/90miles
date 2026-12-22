@@ -68,6 +68,16 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Zafarse manteniendo la tecla"
 
+[node name="OnePress" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Un toque en vez de mantener la tecla"
+
+[node name="TogglesPace" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Agacharse y correr con un toque"
+
 [node name="Back" type="Button" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2

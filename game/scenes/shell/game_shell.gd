@@ -266,6 +266,8 @@ func apply_comfort() -> void:
 	HurtCues.shake_share = SHAKE_SHARES[settings.screen_shake]
 	Letra.size = settings.text_size
 	PlayerInput.hold_to_break_free = settings.hold_to_break_free
+	PlayerInput.one_press = settings.one_press
+	PlayerInput.toggles_pace = settings.toggles_pace
 
 
 ## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
