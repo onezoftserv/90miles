@@ -343,7 +343,9 @@ func test_the_shells_roof_shelters_and_the_island_draws_the_hotel() -> void:
 	var dark: GeneratedIsland = IslandSource.reef_island(lighthouse, 4, 1, catalog)
 	ChainVariants.unpin_all()
 	assert_eq(ChainVariants.variant_id(dark.layout), &"apagado", "the dark lighthouse")
-	assert_eq(ShelterArtData.standard().shelter_of(dark.layout).resource_path, "res://scenes/art/casa_farero.tscn", "a variant with no building of its own: the keeper's house")
+	assert_eq(ShelterArtData.standard().shelter_of(dark.layout).resource_path, "res://scenes/art/casa_farero_cerrada.tscn", "its own building: the keeper's house shut up")
+	dark.layout.set_meta(ChainVariants.META, &"sin_casa")
+	assert_eq(ShelterArtData.standard().shelter_of(dark.layout).resource_path, "res://scenes/art/casa_farero.tscn", "a variant with no building of its own: its chain's")
 	assert_eq(ShelterArtData.variant_key(CHAIN, HOTEL), &"storm_family:hotel")
 
 

@@ -306,6 +306,9 @@ func furnish(session: CoopSession) -> void:
 	# la-balsa-en-la-sala (island-generation "Set pieces on a drawn island"): the set pieces a drawn
 	# island names that stand this run (the village's living-room raft), each over its house.
 	SetPieceSites.furnish(session, self)
+	# hay-gente: the lighthouse's lamp burns once the run's flags light it (drawing only).
+	for tower: Node in find_children("*", "FaroTower", true, false):
+		(tower as FaroTower).bind(session)
 	# An off-graph layout (the secret cay) never gets creatures (island-generation "Any handmade
 	# layout builds the island").
 	var spawner: CreatureSpawner = null

@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/structures/casa_farero.png" id="1_casa"]
 [ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/light/window_lights.gd" id="3_windows"]
 
 [node name="CasaFarero" type="Sprite2D" groups=["art_view"]]
 texture = ExtResource("1_casa")
@@ -17,3 +18,9 @@ size = 2
 show_behind_parent = true
 position = Vector2(18, -1)
 size = 2
+
+[node name="WindowLights" type="Node2D" parent="."]
+script = ExtResource("3_windows")
+glass = Color(0.13333334, 0.1254902, 0.20392157, 1)
+panes = Array[Rect2i]([Rect2i(-15, -19, 4, 7), Rect2i(11, -19, 4, 7)])
+pool_at = Vector2(0, -7)

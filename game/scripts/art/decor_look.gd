@@ -14,6 +14,9 @@ extends Resource
 ## The piece's still frame. A look with neither texture nor frames draws nothing (a drag mark under
 ## water), which is not the same as having no look (the colour square).
 @export var texture: Texture2D
+## hay-gente: an upright piece with a life of its own (the lighthouse and its lamp): a scene whose root is
+## a Sprite2D, stood where `texture` would be and told its island (`stand_on(layout)`) when it asks.
+@export var scene: PackedScene
 ## An upright piece's animation, in place of `texture` (the stub's smoke).
 @export var frames: SpriteFrames
 ## A flat texture under an upright piece, centred on its foot (a post's ripple in the shallows).

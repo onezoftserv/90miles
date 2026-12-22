@@ -2409,6 +2409,36 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/casa_farero_cerrada.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_farero_cerrada.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/faro_apagado.png",
+      "frame": [
+        32,
+        80
+      ],
+      "frames": [
+        [
+          {
+            "hand": "faro_apagado.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/casco_piso.png",
       "frame": [
         384,
