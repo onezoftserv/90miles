@@ -922,6 +922,7 @@ func _check_run_over() -> void:
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
 	Finales.close_run(run_perfil, made)
 	made.closest = Recuerdos.closest_text(run_perfil)
+	made.unsaved = run_perfil.unsaved
 	# travel-fade: white for this peer's landing, black for every other ending. The summary is
 	# already up under it.
 	fade.cover(fade.ending_colour(made.ending))

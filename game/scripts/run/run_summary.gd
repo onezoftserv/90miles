@@ -44,6 +44,8 @@ var endings_seen: int = 0
 var endings_total: int = 0
 ## lo-ganado: the closest thing left to win, in one line ("" with nothing left).
 var closest: String = ""
+## guardado-entero: this install's profile could not be written at the run's end.
+var unsaved: bool = false
 ## la-herencia: the skill levels the next run starts with ("Pes 1 · Con 2"); "" for none.
 var carried: String = ""
 ## los-puntos: the Experiencia points this run banked on this peer's install, and the bank after.

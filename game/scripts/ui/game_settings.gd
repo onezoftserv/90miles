@@ -74,6 +74,8 @@ var name_asked: bool = false
 var identity: PlayerIdentity = PlayerIdentity.create()
 ## Whether `identity` came from the file or has been saved (false: made now, not kept yet).
 var identity_stored: bool = false
+# guardado-entero: the file as it was read, for what this build does not know in it.
+var _read_file: ConfigFile = null
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -85,6 +87,7 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var config := SafeConfig.open(file_path, _is_ours)
 	if config == null:
 		return settings
+	settings._read_file = config
 	var name_value: Variant = config.get_value("player", "name", DEFAULT_NAME)
 	if name_value is String:
 		settings.player_name = name_value
@@ -180,6 +183,7 @@ func save() -> Error:
 		config.set_value("keys", action, keys[action])
 	for action: StringName in pads:
 		config.set_value("pad", action, pads[action])
+	SafeConfig.keep_unknown(_read_file, config, ["keys", "pad"])
 	var saved := SafeConfig.save(config, path, _is_ours)
 	if saved == OK:
 		identity_stored = true

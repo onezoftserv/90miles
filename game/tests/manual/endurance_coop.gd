@@ -64,7 +64,7 @@ func _main() -> void:
 	WeatherManager.stop()
 	AudioManager.stop_loops()
 	for path: String in [_path, Perfil.path_beside(_path)]:
-		for end: String in ["", SafeConfig.TMP, SafeConfig.BACKUP, SafeConfig.ASIDE]:
+		for end: String in SafeConfig.ALL_ENDS:
 			if FileAccess.file_exists(path + end):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(path + end))
 	print("AGUANTE done %s cycles=%d fails=%d" % [mode, cycles, fails])
