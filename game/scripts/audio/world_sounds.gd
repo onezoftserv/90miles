@@ -26,6 +26,8 @@ extends Node
 ##   (SmugglersKeeper.is_ashore, as the host told every peer), from where their crew stands; and the
 ##   stern line of the crossing this peer's player rides (Crossing.troll, in the play state every
 ##   peer holds): a fish taking it, and the line parting or the fish landed as the fight ends.
+## - el-casco-por-dentro: the wreck's rotten plates (DeckKeeper): a plate taking somebody's weight, and
+##   one giving, each from its own cell; the plate that drops this peer's own player splashes too.
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and draws no random number, so it never changes the
 ## simulation, and it works the same solo and offline.
@@ -72,6 +74,8 @@ var _gofast: Dictionary[int, Array] = {}
 var _line_key: int = 0
 var _line_state: int = 0
 var _line_end_s: float = -1.0
+# The deck keeper whose plates are heard (held weakly: the island takes it along).
+var _deck: WeakRef = null
 
 
 func _init() -> void:
@@ -90,6 +94,7 @@ func _exit_tree() -> void:
 	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
 	if trade != null and trade.answered.is_connected(_on_answered):
 		trade.answered.disconnect(_on_answered)
+	_hear_deck(null)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -117,6 +122,7 @@ func step() -> void:
 	_step_gofast()
 	_step_line()
 	_watch_trade()
+	_hear_deck(DeckKeeper.of(session))
 
 
 # --- the swell ------------------------------------------------------------------------------------
@@ -316,6 +322,34 @@ func _step_line() -> void:
 				_play(tuning.line_snap_id)
 			CrossingTroll.Outcome.LANDED:
 				_play(tuning.line_landed_id)
+
+
+# --- the wreck's plates ---------------------------------------------------------------------------
+
+func _hear_deck(keeper: DeckKeeper) -> void:
+	var held := _deck.get_ref() as DeckKeeper if _deck != null else null
+	if keeper == held:
+		return
+	if held != null and held.creaked.is_connected(_on_plate_creaked):
+		held.creaked.disconnect(_on_plate_creaked)
+		held.gave.disconnect(_on_plate_gave)
+	_deck = weakref(keeper) if keeper != null else null
+	if keeper != null:
+		keeper.creaked.connect(_on_plate_creaked)
+		keeper.gave.connect(_on_plate_gave)
+
+
+func _on_plate_creaked(cell: Vector2i) -> void:
+	_place(_deck.get_ref().tuning.creak_sound, IslandLayout.cell_center(cell))
+
+
+# A hole a joiner is told of (nobody's fall) is an old one, and silent.
+func _on_plate_gave(cell: Vector2i, peer: int) -> void:
+	if peer == 0:
+		return
+	_place(_deck.get_ref().tuning.break_sound, IslandLayout.cell_center(cell))
+	if peer == local_peer:
+		_play(tuning.swell_swept_id)
 
 
 # --- the tide -------------------------------------------------------------------------------------

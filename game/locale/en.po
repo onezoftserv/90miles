@@ -7,11 +7,17 @@ msgstr ""
 msgid " (anfitrión)"
 msgstr " (host)"
 
+msgid " (desconectado)"
+msgstr " (disconnected)"
+
 msgid " (en grupo)"
 msgstr " (in a group)"
 
 msgid " (modificado)"
 msgstr " (modified)"
+
+msgid " (se fue en: %s)"
+msgstr " (left by: %s)"
 
 msgid " · Álbum: %d de %d"
 msgstr " · Album: %d of %d"
@@ -31,6 +37,12 @@ msgstr "%s  (locked)"
 msgid "%s niveles"
 msgstr "%s levels"
 
+msgid "%s: Murió (%s)"
+msgstr "%s: Died (%s)"
+
+msgid "%s: Sobrevivió"
+msgstr "%s: Survived"
+
 msgid "A bordo"
 msgstr "Aboard"
 
@@ -45,6 +57,9 @@ msgstr "Abandon"
 
 msgid "Abandonar viaje"
 msgstr "Abandon the trip"
+
+msgid "Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777."
+msgstr "Open a game for up to 4 players. The others join by IP on UDP port 7777."
 
 msgid "Abriendo la partida…"
 msgstr "Opening the game…"
@@ -70,6 +85,9 @@ msgstr "Automatic"
 msgid "Bitácora"
 msgstr "Logbook"
 
+msgid "Calor"
+msgstr "Heat"
+
 msgid "Cambiar teclas"
 msgstr "Change keys"
 
@@ -88,6 +106,9 @@ msgstr "Walk up"
 msgid "Cancelar"
 msgstr "Cancel"
 
+msgid "Caído"
+msgstr "Down"
+
 msgid "Cerrado. Se abre cuando una travesía tuya llegue al otro lado."
 msgstr "Locked. It opens when one of your crossings reaches the other side."
 
@@ -99,6 +120,9 @@ msgstr "Close the game"
 
 msgid "Chat rápido"
 msgstr "Quick chat"
+
+msgid "Cierra el juego."
+msgstr "Closes the game."
 
 msgid "Claro"
 msgstr "Light"
@@ -181,6 +205,18 @@ msgstr "Pick item"
 msgid "Empezar viaje"
 msgstr "Start the trip"
 
+msgid "En la orilla. Esperando a: %s"
+msgstr "On the shore. Waiting for: %s"
+
+msgid "Energía"
+msgstr "Energy"
+
+msgid "Entra a la partida de un amigo con su dirección IP."
+msgstr "Join a friend's game with their IP address."
+
+msgid "Envenenao"
+msgstr "Poisoned"
+
 msgid "Esa la usan los menús. Escoge otra."
 msgstr "The menus use that one. Choose another."
 
@@ -201,6 +237,9 @@ msgstr "Space"
 
 msgid "Esperando al anfitrión…"
 msgstr "Waiting for the host…"
+
+msgid "Este viaje se pierde."
+msgstr "This run is lost."
 
 msgid "Experiencia %d de %d. %s"
 msgstr "Experience %d of %d. %s"
@@ -223,6 +262,9 @@ msgstr "Strike"
 msgid "Gracias también a"
 msgstr "Thanks also to"
 
+msgid "Hambre"
+msgstr "Hunger"
+
 msgid "Hombre"
 msgstr "Man"
 
@@ -237,6 +279,9 @@ msgstr "Host IP"
 
 msgid "IP del anfitrión (puerto opcional, :7777)"
 msgstr "Host IP (port optional, :7777)"
+
+msgid "Insolación"
+msgstr "Sunstroke"
 
 msgid "Interactuar"
 msgstr "Interact"
@@ -262,11 +307,17 @@ msgstr "Experience"
 msgid "La libreta"
 msgstr "The libreta"
 
+msgid "La partida se cierra para todos."
+msgstr "The game closes for everyone."
+
 msgid "La partida sigue."
 msgstr "The game goes on."
 
 msgid "La ruta"
 msgstr "The route"
+
+msgid "Las teclas y los botones del mando para cada cosa."
+msgstr "The keys and gamepad buttons for everything."
 
 msgid "Libre"
 msgstr "Free"
@@ -313,6 +364,9 @@ msgstr "What you learned stays: %s."
 msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
 
+msgid "Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje."
+msgstr "What you carry from one run to the next: experience, and the keepsakes you pick for the trip."
+
 msgid "Los demás se unen por IP en el puerto UDP 7777. Por internet, abre ese puerto en tu router."
 msgstr "The others join by IP on UDP port 7777. Over the internet, open that port on your router."
 
@@ -334,11 +388,17 @@ msgstr "Shift"
 msgid "Menú"
 msgstr "Menu"
 
+msgid "Mojao"
+msgstr "Soaked"
+
 msgid "Moreno"
 msgstr "Dark"
 
 msgid "Moverse"
 msgstr "Move"
+
+msgid "Muerto"
+msgstr "Dead"
 
 msgid "Mujer"
 msgstr "Woman"
@@ -351,6 +411,9 @@ msgstr "Level %d (was %d): you made it, so the sea gets hard again. %s"
 
 msgid "Nivel %d. %s"
 msgstr "Level %d. %s"
+
+msgid "No se pudo abrir el puerto %d."
+msgstr "Could not open port %d."
 
 msgid "No se pudo conectar."
 msgstr "Could not connect."
@@ -394,6 +457,9 @@ msgstr "Hair: Hairstyle 1"
 msgid "Perder sube %s; llegar baja %s."
 msgstr "Losing raises it %s; making it lowers it %s."
 
+msgid "Picao"
+msgstr "Stung"
+
 msgid "Piel: %s"
 msgstr "Skin: %s"
 
@@ -418,6 +484,12 @@ msgstr "Experience points: +%d (you have %d). Spend them in Recuerdos."
 msgid "Puntos: %d"
 msgstr "Points: %d"
 
+msgid "Quemao"
+msgstr "Burnt"
+
+msgid "Quién hizo el arte y las fuentes del juego, y con qué licencias."
+msgstr "Who made the game's art and fonts, and under which licences."
+
 msgid "Recetas aprendidas: %d"
 msgstr "Recipes learned: %d"
 
@@ -436,14 +508,29 @@ msgstr "Can make: %s"
 msgid "Sabe hacer: lo de to' el mundo"
 msgstr "Can make: what everybody can"
 
+msgid "Sales de la partida. Tu balsero espera 90 s por si vuelves."
+msgstr "You leave the game. Your balsero waits 90 s in case you come back."
+
 msgid "Salir"
 msgstr "Leave"
+
+msgid "Salud"
+msgstr "Health"
+
+msgid "Sangrando"
+msgstr "Bleeding"
 
 msgid "Se cambió con: %s"
 msgstr "Swapped with: %s"
 
 msgid "Se perdió la conexión con el anfitrión."
 msgstr "The connection to the host was lost."
+
+msgid "Se quedaron"
+msgstr "They stayed"
+
+msgid "Sed"
+msgstr "Thirst"
 
 msgid "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más."
 msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer to come back and, if you go down, you hold on %d s longer."
@@ -481,6 +568,9 @@ msgstr "Olive"
 msgid "Tu IP: %s"
 msgstr "Your IP: %s"
 
+msgid "Tu nombre, la pantalla, la escala y el volumen."
+msgstr "Your name, the screen, the scale and the volume."
+
 msgid "Tu oficio"
 msgstr "Your oficio"
 
@@ -489,6 +579,9 @@ msgstr "Your oficio: %s"
 
 msgid "Tu pinta"
 msgstr "Your look"
+
+msgid "Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla."
+msgstr "One person, offline: nobody waits for anybody. Survive and find a way off the island."
 
 msgid "Unirse"
 msgstr "Join"
@@ -571,6 +664,9 @@ msgstr "eight"
 msgid "palos en el agua"
 msgstr "debris in the water"
 
+msgid "se quedaron en el cayo"
+msgstr "stayed on the key"
+
 msgid "sed"
 msgstr "thirst"
 
@@ -606,6 +702,9 @@ msgstr "What's your oficio?"
 
 msgid "Álbum: %d de %d"
 msgstr "Album: %d of %d"
+
+msgid "Ánimo"
+msgstr "Morale"
 
 msgid "▼ Más abajo"
 msgstr "▼ More below"

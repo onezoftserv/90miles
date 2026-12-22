@@ -16,6 +16,8 @@ const SHELTER_NAME: StringName = &"Shelter"
 const BENCH_NAME: StringName = &"HutWorkbench"
 const ROUTES_NAME: StringName = &"Routes"
 const CREATURES_NAME: StringName = &"Creatures"
+## la-balsa-de-los-que-quedan: the HudText line of a player whose party's raft left without them.
+const LEFT_BEHIND: StringName = &"left_behind"
 const RAFT_SITE_NAME: StringName = &"RaftSite"
 const RAFT_NAME: StringName = &"Raft"
 const RAFT_RECIPE_ID: StringName = &"raft"
@@ -279,6 +281,12 @@ func furnish(session: CoopSession) -> void:
 	# la-trocha-y-el-alicate (player-movement "A trail cut through the mangrove"): where the ground has
 	# mangrove, the machete's trail: cut on the host as players wade through with it, kept on every peer.
 	TrochaKeeper.furnish(session, terrain)
+	# el-casco-por-dentro (player-movement "Rotten deck plates"): where the ground has rotten plates (the
+	# freighter's decks), their keeper: the host breaks them, every peer hears and sees them.
+	var deck: DeckKeeper = DeckKeeper.furnish(session, terrain)
+	var ship := get_node_or_null(NodePath(SHELTER_NAME)) as HullLook
+	if ship != null:
+		ship.deck = deck
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
@@ -545,7 +553,7 @@ func _place_raft_site() -> void:
 	site.position = IslandLayout.cell_center(built.raft_site)
 	_session.add_child(site)
 	if _session.multiplayer.is_server():
-		site.set_party(_session.island_difficulty().players)
+		site.set_party(_builders().size())
 
 
 # A launched raft is used up and a fresh site takes its place, so whoever stays can build again. An
@@ -576,6 +584,64 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 		_session.remove_child(raft)
 		raft.queue_free()
 	_place_raft_site()
+	if raft != null:
+		_help_who_stayed()
+
+
+## la-balsa-de-los-que-quedan: the living, connected players who can still build here: not left by a
+## route, at sea, waiting on the next shore or held off the island. `with_dropped` adds the dropped,
+## who may come back.
+func _builders(with_dropped: bool = false) -> Array[PlayerBody]:
+	var here: Array[PlayerBody] = []
+	for peer: int in _session.peer_ids():
+		var player := _session.body(peer)
+		if player != null and CoopSession.is_alive(player) and (with_dropped or not _session.is_dropped(peer)) and not _session.off_island(peer):
+			here.append(player)
+	return here
+
+
+# la-balsa-de-los-que-quedan (island-generation "The sea brings what the next raft needs"): a raft left
+# with some of the party. The host lays again, on the cells they were found on, the raft materials the
+# island had, as far as those who stayed fall short of a raft for them with what still lies there and
+# what they carry. Each of them reads it on their own screen. Nothing where the island never laid a
+# raft's materials (the last bar), and nothing when everyone left (always, with 1 player).
+func _help_who_stayed() -> void:
+	var here: Array[PlayerBody] = _builders(true)
+	var recipe := GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
+	if here.is_empty() or built.raft_site.x < 0 or not _lays_a_raft(recipe):
+		return
+	if here.has(_session.body(_session.multiplayer.get_unique_id())):
+		var words := HudText.load_default()
+		NoteLabel.show_in(_session, words.line(LEFT_BEHIND, "es"), words.line(LEFT_BEHIND, "en"))
+	if not _session.multiplayer.is_server():
+		return
+	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(here.size()).crewed(recipe).inputs
+	for id: StringName in asked:
+		var short: int = asked[id]
+		for player: PlayerBody in here:
+			short -= player.inventory.count_id(id)
+		for item: WorldItem in laid_pickups():
+			if item.item_id == id:
+				short -= item.count
+		for entry: Dictionary in _placed:
+			if short <= 0:
+				break
+			var spec: Dictionary = entry["spec"]
+			var node: Variant = entry["node"]
+			if spec["item_id"] != id or (is_instance_valid(node) and not (node as Node).is_queued_for_deletion()):
+				continue
+			var count: int = mini(short, spec["count"])
+			entry["node"] = _session.spawn_pickup(id, count, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
+			short -= count
+
+
+# Whether this island's own pick-ups hold every item `recipe` asks for. The same on every peer.
+func _lays_a_raft(recipe: RecipeData) -> bool:
+	var stock: Dictionary[StringName, int] = stock_of(built.pickups)
+	for id: StringName in recipe.inputs:
+		if stock.get(id, 0) <= 0:
+			return false
+	return true
 
 
 ## Host: lays down every pick-up, one per placed entry, carrying the units the party gets
@@ -712,7 +778,8 @@ static func party_coconuts(palm_coconuts: Array[int], scaling: DifficultyScaling
 func _grow_party(players: int) -> void:
 	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
 	if site != null:
-		site.set_party(players)
+		# la-balsa-de-los-que-quedan: a raft for who is still here, not for who already left.
+		site.set_party(_builders().size())
 	if players <= _party_laid:
 		return
 	_party_laid = players
