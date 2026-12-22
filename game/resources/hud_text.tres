@@ -459,7 +459,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"sky_head_charts": PackedStringArray("Con las cartas: ¿dónde está la Polar?", "With the charts: where is Polaris?"),
 &"sky_hint_guided": PackedStringArray("Sigue las dos del borde del Carro.", "Follow the two at the lip of the Dipper."),
 &"sky_hint_teacher": PackedStringArray("No la más brillante: la que no se mueve.", "Not the brightest: the one that stays."),
-&"sky_hint_charts": PackedStringArray("«Dos del cazo, cinco veces. O la W.»", "\"Two from the Dipper, five times. Or the W.\""),
+&"sky_hint_charts": PackedStringArray("«Dos del cazo, cinco veces. O la W.»", "\"The Dipper's two, five times. Or the W.\""),
 &"sky_foot": PackedStringArray("[%s] Mirar  [%s] Esa  [%s] Salir", "[%s] Look  [%s] Point  [%s] Leave"),
 &"sky_arrows_keyboard": PackedStringArray("Flechas", "Arrows"),
 &"sky_arrows_gamepad": PackedStringArray("Cruz", "D-pad"),

@@ -34,7 +34,7 @@ player_lines = Dictionary[StringName, PackedStringArray]({
 &"found_3": PackedStringArray("Tres. To' da vueltas menos ella, y yo ya sé dónde 'tá.", "Three. Everything turns but her, and now I know where she is."),
 &"found_known": PackedStringArray("Ahí 'tá, donde siempre.", "There she is, same as always."),
 &"wait": PackedStringArray("Todavía no. Hay que dejar que el cielo dé la vuelta un rato.", "Not yet. Got to let the sky turn a while."),
-&"wrong": PackedStringArray("Esa no es... Dos del cazo, cinco veces. O la W.", "Not that one... Two from the Dipper, five times. Or the W.")
+&"wrong": PackedStringArray("Esa no es... Dos del cazo, cinco veces. O la W.", "Not that one... The Dipper's two, five times. Or the W.")
 })
 stars = Dictionary[StringName, Vector3]({
 &"polaris": Vector3(2.53, 0, 1.98),
