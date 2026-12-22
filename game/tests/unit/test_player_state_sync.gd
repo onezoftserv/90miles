@@ -32,6 +32,8 @@ const SHADOW_FIELDS: Array[String] = [
 	"SurvivalMeters:health",
 	# la-promesa (2026-12-10): the maximum Salud a promise lowers, so a client's bar shows the part given up.
 	"SurvivalMeters:health_max",
+	# aviso-a-tiempo (2026-12-22): what the drains still take, for the client's Salud bar.
+	"SurvivalMeters:health_owed",
 	"SurvivalMeters:heat",
 	"SurvivalMeters:hunger",
 	"SurvivalMeters:last_stand",

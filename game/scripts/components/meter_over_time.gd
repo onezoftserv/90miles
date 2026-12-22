@@ -24,5 +24,10 @@ func take(delta: float) -> float:
 	return rate_per_s * step
 
 
+## The change it still has to make.
+func left() -> float:
+	return rate_per_s * maxf(time_left_s, 0.0)
+
+
 func finished() -> bool:
 	return time_left_s <= 0.0

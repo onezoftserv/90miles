@@ -22,6 +22,8 @@ extends HBoxContainer
 ## la-travesia (ui-shell "Trend marks on the meters"): a 5×10 cell (`trend_mark`, made here) in the
 ## value column's hundreds place, the 8 px left of a value under 100, shows the mark MetersHud works
 ## out for the meter's recent rate, so the window keeps its 132 px and stays left of the note label.
+## aviso-a-tiempo: the Salud bar's last part, the health the drains on the body still take, reads
+## in a dark red inside the fill (`show_owed`; SPD's incoming damage over time, DCSS's poison part).
 ## A value that reads 100 fills the column and shows no mark. Calor's colours are the other way round.
 
 ## At or below this a meter is critical; heat is the other way round.
@@ -91,6 +93,8 @@ var _outline_style: StyleBoxFlat = null
 @onready var outline: Panel = $Cell/Box/Outline
 @onready var bar: ProgressBar = $Cell/Box/Bar
 var _lost: ColorRect = ColorRect.new()
+var _owed_part: ColorRect = ColorRect.new()
+var _owed: float = 0.0
 var _gain: ColorRect = ColorRect.new()
 var _flash: ColorRect = ColorRect.new()
 var _edge: ColorRect = ColorRect.new()
@@ -167,6 +171,19 @@ func show_trend(mark: MeterTrend.Mark) -> void:
 	_trend = mark
 	# Three digits fill the value column: no room, and a full meter needs no mark.
 	trend_mark.show_mark(mark if value_label.text.length() < TREND_MAX_DIGITS else MeterTrend.Mark.NONE)
+
+
+## Shows the last `amount` points of the fill as owed (0: none).
+func show_owed(amount: float) -> void:
+	var held: float = clampf(amount, 0.0, bar.value)
+	if held != _owed:
+		_owed = held
+		_place_cues()
+
+
+## The owed part as (from, to) on the 0-100 scale, or ZERO when none shows.
+func owed_range() -> Vector2:
+	return Vector2(bar.value - _owed, bar.value) if _owed > EPSILON else Vector2.ZERO
 
 
 ## The trend MetersHud last handed over, shown or not.
@@ -400,10 +417,12 @@ func notch_xs() -> Array[float]:
 
 
 func _make_cue_nodes() -> void:
-	for node: Control in [_edge, _lost, _gain, _flash] as Array[Control]:
+	for node: Control in [_owed_part, _edge, _lost, _gain, _flash] as Array[Control]:
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		node.visible = false
 		bar.add_child(node)
+	_owed_part.name = &"Owed"
+	_owed_part.color = _tuning.owed_color
 	_edge.name = &"Edge"
 	_edge.color = _shade
 	_lost.name = &"Lost"
@@ -430,6 +449,9 @@ func _place_cues() -> void:
 	var width: float = FILL_SIZE.x
 	var span: float = bar.max_value - bar.min_value
 	_place_edge(width)
+	_owed_part.visible = _owed > EPSILON
+	if _owed_part.visible:
+		_place(_owed_part, maxf(bar.value - _owed, bar.min_value), bar.value, width, span)
 	_lost.visible = _losing()
 	if _lost.visible:
 		_place(_lost, bar.value, _lost_top, width, span)

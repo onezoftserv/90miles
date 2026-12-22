@@ -1814,3 +1814,43 @@ The bale SHALL have its own hand-drawn 16×16 icon in the master palette with a 
 - **GIVEN** one offline player on an island where the bale's owners stand
 - **WHEN** they come ashore at night
 - **THEN** their figure shows with the go-fast boat beached beside it, and both are hidden by day
+
+### Requirement: The other balseros' look
+The talker and every mate SHALL be composed from the tracked character parts with clothes no player slot, soldier or companion wears. A mate walking SHALL be drawn with the walk frames of the way it goes, and one carrying something back SHALL show the item's icon over its hands. The pile SHALL be drawn from the icons of the goods in it. All of it is client-side drawing and works the same for one offline player.
+
+#### Scenario: Solo watches a mate walk
+- **GIVEN** one offline player near the camp
+- **WHEN** a mate walks to a palm and back
+- **THEN** it is drawn walking, and with a coconut on the way back
+
+### Requirement: The other balseros' raft at sea
+Their raft SHALL be drawn as a built raft with the talker and the run's own mates crouched aboard, composed from tracked art, bobbing with the flotsam and with no ring round it. It is client-side drawing and the same for one offline player.
+
+#### Scenario: Solo sees the same people
+- **GIVEN** one offline player who met the camp ashore
+- **WHEN** their raft passes at sea
+- **THEN** the people aboard are the ones met on the cay
+
+### Requirement: The broken raft ashore
+A group with a raft SHALL have it drawn beside it on free ground nobody stands on, with the built raft's own breaking frame until their favour is done and its whole frame from then on, on every peer. It is drawing only and the same for one offline player.
+
+#### Scenario: Solo mends it
+- **GIVEN** one offline player beside the broken raft
+- **WHEN** their favour is done
+- **THEN** the raft is drawn whole
+
+### Requirement: The people of a set piece
+A set piece whose look is people SHALL draw balsero figures at places round its site, each in its own stance, sorted with the players, gone after the choices its look names. They are drawing only, on every peer and for one offline player alike.
+
+#### Scenario: The queue goes
+- **GIVEN** one offline player at the queue of three
+- **WHEN** the piece closes
+- **THEN** the three figures are no longer drawn
+
+### Requirement: The wedding party
+The wedding SHALL be drawn as five balsero figures on every peer: the couple facing each other, the bride in white, the one who marries them behind and a guest on each side. They SHALL stay when the piece closes.
+
+#### Scenario: Solo after the wedding
+- **GIVEN** one offline player who attended
+- **WHEN** the piece has closed
+- **THEN** the five figures are still on the beach

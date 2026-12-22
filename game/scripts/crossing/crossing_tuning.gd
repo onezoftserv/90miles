@@ -186,6 +186,9 @@ const PLANK_ID: StringName = &"plank"
 @export var lashing_hold_fraction: float = 0.0
 @export var launch_warn_below: float
 @export var launch_refuse_below: float
+## aviso-a-tiempo: a launch prompt warns a player with less energy than this: a fall takes
+## `fall_in_energy` and what is left is under `shark_energy_threshold`.
+@export var launch_tired_below: float
 ## los-restos: what a raft that came ashore but was worn to 0 by the landing leaves on the next
 ## island's raft site, as inputs already in (item id: units; never past what the site asks). Empty:
 ## such a raft leaves nothing.
