@@ -3,7 +3,9 @@ extends Node2D
 ## The weather's overlay inside the tinted world (art-mood-pass "Squall on screen", design D3): a
 ## child of DayNightTint, so every scene that tints its world also shows its weather. While the
 ## current weather has a `vfx_scene` it holds one instance of it (a squall: RainOverlay), and it
-## frees that instance when the weather changes away. A new overlay, such as fog, is then data only.
+## frees that instance when the weather changes away. A new overlay is then data only.
+## The squall's build-up (StormOverlay) and the fog (FogOverlay) come and go by steps, so they are
+## children of their own that read the sky.
 ## Because the instance draws in the world's canvas, under the CanvasModulate, the sky's tint
 ## multiplies it and a fire's light lights it; it is never a CanvasLayer. Drawing only: it reads the
 ## sky and never writes it.
@@ -24,6 +26,9 @@ func _ready() -> void:
 	# storm-overlay-ramp: the squall's build-up and the shelter's thinning, drawn beside the rain.
 	if get_node_or_null(NodePath(StormOverlay.NODE_NAME)) == null:
 		add_child(StormOverlay.new())
+	# la-neblina: the grey that closes round the viewer, through the fog's warning and its lifting too.
+	if get_node_or_null(NodePath(FogOverlay.NODE_NAME)) == null:
+		add_child(FogOverlay.new())
 	follow()
 
 

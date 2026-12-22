@@ -15,6 +15,7 @@ description_en = "Played in a trio for tourists, for tips and a soft drink. The 
 skill_summary_es = "Ánimo: su música le levanta el ánimo al grupo"
 skill_summary_en = "Morale: his music lifts the party's spirits"
 skills = Array[int]([5])
+perks = Array[int]([4])
 starting_items = Dictionary[StringName, int]({
 &"maracas": 1
 })

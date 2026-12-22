@@ -74,9 +74,9 @@ func on_built(built_recipe: RecipeData) -> void:
 
 
 ## Whether the sun is on it now: daylight (dawn, day or dusk: anything but the night), no rain
-## falling, no norte's grey sky (el-norte: from its cloud level on) and no shade over its cell.
+## falling, no fog (la-neblina: WeatherData.direct_sun), no norte's grey sky (el-norte: from its cloud level on) and no shade over its cell.
 func sunny() -> bool:
-	if climate == null or climate.phase == DataEnums.DayPhase.NIGHT or climate.rain:
+	if climate == null or climate.phase == DataEnums.DayPhase.NIGHT or climate.rain or not climate.direct_sun:
 		return false
 	if norte.clouds(_norte_level()):
 		return false

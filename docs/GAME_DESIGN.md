@@ -101,7 +101,7 @@ A day is 12 real minutes: dawn (1), day (5), dusk (1), night (5). One in-game ho
 | Scorching calm | Heat ×2, no wind for sails, clear horizon (binoculars work) | White sky |
 | Trade wind | Sails work, raft drifts east if unsteered, heat ×1. Blows 3 minutes after every squall, and some mornings on its own: 1 in 4 on a reef, 1 in 13 on the coast cay, never on the sandbar (`el-alisio`) | Palms lean; the weather window reads "Brisa" |
 | Squall | 2-minute storm: raft damage, fire goes out, patrols stay in port | Dark line on horizon 1 min before |
-| Fog | Islands hidden, searchlights useless, sharks hunt by smell (blood matters more) | Gray screen edges |
+| Fog, "Neblina" (`la-neblina`) | 2 minutes at dawn or nightfall, 8 tiles of sight. Patrols, searchlights and the cutter see nobody; lookouts and binoculars show nothing; the still gets no sun; sharks at sea hunt by smell (none by chance, one more by blood). 1 in 3 on the mangrove, 1 in 4 on the lighthouse and the shipwreck, 1 in 5 on the reef and the rocky key, 1 in 10 on the coast cay | Grey creeps in from the screen's edges for 15 s |
 | Hurricane (storm key only) | Environmental boss: survive the night, rebuild. Built (`el-ciclon`): 240 s of wind (a tile a second west), harm out in it (0.5 a second), a surge of three rings, fires out, stills taken, an untied raft smashed; nothing leaves until the trade wind | The weather window counts down 150 s from the landing; the family's grandmother warns you at her door |
 
 **El barómetro** (`squall-pressure`, 2026-12-10). A squall is no longer a roll at each phase. The host keeps a hidden pressure that does not rise in a run's first 4 minutes, then rises every second of open sky, faster with each island reached (0.14 a second on the first, 0.24 on the sixth), and breaks into a squall at a goal between 80 and 120 picked from the run seed. After a squall it starts again from zero, 3 minutes later. So one always comes (the first between about 13.5 and 18.5 minutes into a run), never two in a row, never at the start, and the same seed gives the same squalls. 90 s before the horizon line the local player feels it and says so ("Me 'tá doliendo la rodilla. Viene agua."), a far rumble plays and the weather window reads "Viene agua" until it falls: two and a half minutes to tie down, light nothing, or get the raft to the water. Numbers and lines are in `game/resources/squall_pressure.tres`. Solo is the same.
@@ -329,8 +329,9 @@ Permadeath per run. Between runs you unlock **memories**: keepsakes you can star
 | Cuchillo del abuelo | Start with a knife | Kill a shark |
 | Medalla de la Caridad | One free revive per run, solo included (`survival-meters` defines how) | Save La Vieja's quest |
 | Nudo del pescador | Rafts 15% stronger | Cross 3 times by raft |
-| Pedazo de mapa | Reveals one route on island 1 | Reach the storm key |
-| Cassette de Los Van Van | Music works without a Músico | Finish with a Músico |
+| Pedazo de mapa | Once a run, reveals one hidden route (15 s after landing, on the first island that hides one) | Reach the storm key |
+| Casete de son | Plays a *son* without a Músico, once a day | Land as a Músico |
+| Pelota firmada | Ánimo +10 to everyone near when thrown, once a day | Yusnavy reaches land |
 | Llave del almendrón | Building ×1.2 for the holder | Cross once by the almendrón |
 | Pluma de galleguito | Gulls never steal from the holder (island gulls and the final galleguito) | Be returned (*Devuelto*) once |
 

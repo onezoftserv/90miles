@@ -14,6 +14,8 @@ extends Node
 ## - A song, while it lasts: every living player within its radius of the Músico (riders of his
 ##   crossing always) gains its Ánimo and energy each second and works its factor faster
 ##   (`work_boost`, read by `Oficio.work_factor`).
+## - los-recuerdos-que-faltan: a tape (the casete, a noise in the tuning's `tape_songs`) plays its song
+##   whoever holds it, spending no Sabor, once a day; the meter stays the Músico's alone.
 ## - Other peers hear the meter and the song from the host through the session
 ##   (`CoopSession.tell_sabor`); what they hold is for drawing only: the call over the Músico as a
 ##   song starts, on every peer, and the pips under his own feet, on his peer alone (SaborMark).
@@ -103,10 +105,15 @@ func tier() -> int:
 ## One host step of `delta` seconds: the meter, the song, and the word to the other peers.
 func step(delta: float) -> void:
 	_show_mark()
-	if delta <= 0.0 or body == null or tuning == null or not _is_host() or not is_musician():
+	if delta <= 0.0 or body == null or tuning == null or not _is_host():
 		return
 	_listen()
 	if body.meters.dead:
+		return
+	if not is_musician():
+		if not song_id.is_empty():
+			_play_on(delta)
+			_share(delta)
 		return
 	var rate: float = work_rate()
 	if rate > 0.0:
@@ -172,12 +179,32 @@ func play() -> bool:
 	if picked == null:
 		return false
 	value = maxf(value - picked.threshold, 0.0)
+	_start(picked)
+	return true
+
+
+## los-recuerdos-que-faltan, host: a tape of `source` starts in this player's hands and plays its
+## song, whoever they are and for no Sabor. Its batteries hold one song a day. False, changing
+## nothing, while they have a song playing, when they are dead or when today's was played.
+func play_tape(source: StringName) -> bool:
+	if not _is_host() or body == null or tuning == null or body.meters.dead or not song_id.is_empty():
+		return false
+	var picked: SaborSong = tuning.song(tuning.tape_songs.get(source, &""))
+	if picked == null:
+		return false
+	var session := CoopSession.of(body)
+	if session != null and not session.run_record.claim("tape_%s@%d" % [source, body.get_instance_id()], EffectData.Limit.ONCE_PER_DAY, WeatherManager.sky.clock.day):
+		return false
+	_start(picked)
+	return true
+
+
+func _start(picked: SaborSong) -> void:
 	song_id = picked.id
 	song_left_s = picked.duration_s
 	changed.emit()
 	_announce(picked)
 	_share(0.0, true)
-	return true
 
 
 ## A peer that is not the host, from the host (the session checked the sender): the meter and the
@@ -265,9 +292,12 @@ func _listen() -> void:
 
 
 func _on_noise(at: Vector2, _radius_tiles: float, source: StringName) -> void:
-	if body == null or tuning == null or not tuning.instrument_sources.has(source):
+	if body == null or tuning == null or at.distance_to(body.global_position) > OWN_NOISE_PX:
 		return
-	if at.distance_to(body.global_position) <= OWN_NOISE_PX:
+	if tuning.tape_songs.has(source):
+		if body.inventory != null and body.inventory.count_id(source) > 0:
+			play_tape(source)
+	elif tuning.instrument_sources.has(source):
 		play()
 
 

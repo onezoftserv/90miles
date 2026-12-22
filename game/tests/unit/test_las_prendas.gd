@@ -29,11 +29,14 @@ func _slot_of(body: PlayerBody, id: StringName) -> int:
 	return -1
 
 
-# Re-pinned 2026-12-13 (el-caloron): the heat dome glares like the calm.
+# Re-pinned 2026-12-13 (el-caloron): the heat dome glares like the calm; 2026-12-22 (la-neblina): the
+# fog blocks them.
 func test_only_the_calm_and_the_heat_dome_glare() -> void:
 	for weather_id: StringName in GameState.content.list_ids(&"weather"):
 		var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData
 		var expected: WeatherData.Optics = WeatherData.Optics.GLARE if weather_id in [&"calm", &"caloron"] else WeatherData.Optics.CLEAR
+		if weather_id == &"neblina":
+			expected = WeatherData.Optics.BLOCKED
 		assert_eq(weather.binoculars, expected, "%s's binoculars" % weather_id)
 
 
@@ -42,6 +45,7 @@ func test_the_glare_blinds_bare_eyes_at_midday_only() -> void:
 	assert_false(ConditionCheck.binoculars_see(_climate(&"calm", true), body.inventory), "calm, 10 to 4: the glare")
 	assert_true(ConditionCheck.binoculars_see(_climate(&"calm", false), body.inventory), "calm, the morning or the afternoon")
 	assert_true(ConditionCheck.binoculars_see(_climate(&"brisa", true), body.inventory), "a breeze has no glare")
+	assert_false(ConditionCheck.binoculars_see(_climate(&"neblina", false), body.inventory), "nothing to see in the fog")
 	assert_true(ConditionCheck.binoculars_see(_climate(&"", true), body.inventory), "an unknown sky reads clear")
 	assert_true(ConditionCheck.binoculars_see(null, body.inventory))
 

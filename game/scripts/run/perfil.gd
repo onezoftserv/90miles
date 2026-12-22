@@ -47,6 +47,11 @@ const MAX_CAUSE: int = 40
 const ROUTE_COUNT: String = "route_%s"
 const STOOD_UP_COUNT: String = "stood_up"
 const CAPTURED_COUNT: String = "captured"
+## los-recuerdos-que-faltan: islands reached by chain family (a DataEnums.ChainFamily number), landings
+## by the background this install played, and landings by the companion who came ashore.
+const FAMILY_COUNT: String = "family_%d"
+const LANDED_AS_COUNT: String = "landed_as_%s"
+const NPC_LANDED_COUNT: String = "npc_landed_%s"
 ## A sanity bound on a count key read from the file.
 const MAX_COUNT_KEY: int = 48
 

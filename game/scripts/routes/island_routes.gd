@@ -508,6 +508,7 @@ func _process(delta: float) -> void:
 	if _discover_s >= DISCOVER_EVERY_S:
 		_discover_s = 0.0
 		discover_check()
+		reveal_from_keepsakes()
 
 
 ## The session's host with a connected peer: a peer dropped under the host-lost screen answers
@@ -844,6 +845,37 @@ func reveal_all() -> Array[StringName]:
 		found.append(route.id)
 		route_discovered.emit(route.id)
 	return found
+
+
+## los-recuerdos-que-faltan, host (escape-routes "The piece of map"): a keepsake that reveals routes on
+## arrival (its `island_arrival_effects`, REVEAL_ROUTES) shows its holder the last `count` offered routes
+## nobody has found, once `delay_s` seconds of island time have let the party see what the landing shows
+## by itself. The last offered is the island's rarest, a carrier rolled for this run. With nothing
+## hidden here it is kept for a later island: its limit is claimed only when it shows something. An
+## off-graph island (the secret cay) is never shown.
+func reveal_from_keepsakes() -> void:
+	var hidden: Array[StringName] = []
+	for route: RouteData in offered:
+		if not is_discovered(route.id):
+			hidden.append(route.id)
+	if hidden.is_empty():
+		return
+	var layout: IslandLayoutData = ChainVariants.layout_on(_session)
+	if layout != null and layout.off_graph:
+		return
+	for player: PlayerBody in _on_island():
+		if not CoopSession.is_alive(player):
+			continue
+		for keepsake: KeepsakeData in Recuerdos.carried(player):
+			for effect: EffectData in keepsake.island_arrival_effects:
+				if effect.kind != EffectData.Kind.REVEAL_ROUTES or _clock_s < effect.delay_s or hidden.is_empty() \
+						or not ConditionCheck.all_hold(effect.conditions, player) or not EffectApplier.claimed(effect, player):
+					continue
+				for _i: int in mini(maxi(effect.count, 1), hidden.size()):
+					var route_id: StringName = hidden.pop_back()
+					discovered[route_id] = true
+					route_discovered.emit(route_id)
+					_tell_found(route_id)
 
 
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.
