@@ -1604,12 +1604,17 @@ The run menu's "Mapa" SHALL open a paper page inside the 640×360 view with the 
 - **THEN** a paper page shows the cells round the landing in ink and the rest blank, a red mark where the player stands, a line with the reef's name and "Lo que has visto", and the run stays frozen
 
 ### Requirement: The map page reads and changes nothing
-The map page SHALL be read-only and local: it reads what this peer holds, sends nothing, changes nothing of the run, and follows the run while open (a co-op run goes on under the menu). Esc, the gamepad back button and "Volver" close it, returning to the menu with "Mapa" focused. Solo: the same with one offline player.
+The map page SHALL be read-only and local: it reads what this peer holds, sends nothing, changes nothing of the run, and follows the run while open (a co-op run goes on under the menu). Esc, the gamepad back button and "Volver" close it: opened from the menu, it returns to the menu with "Mapa" focused; opened from play by its own action, it returns to play. Solo: the same with one offline player.
 
 #### Scenario: Back to the menu
-- **GIVEN** a solo run with the map open
+- **GIVEN** a solo run with the map opened from the menu
 - **WHEN** the player presses Esc
 - **THEN** the page closes and the menu shows with "Mapa" focused
+
+#### Scenario: Back to play
+- **GIVEN** a solo run, offline, with exactly 1 player and the map opened with Back on a gamepad
+- **WHEN** the player presses B
+- **THEN** the map and the menu are gone, the run goes on and the player does not crouch
 
 ### Requirement: The map key
 The map action (M; a gamepad's Back button) SHALL open the run menu straight on the map page, from play or from any view of the menu; with the map page open it SHALL close the menu and let the run go on. Solo: the same, freezing the run while the map shows.
@@ -2526,3 +2531,11 @@ A landing line that speaks of a place SHALL name the way there from the landing,
 - **GIVEN** the lighthouse cay and the storm cay, both faces, and the quarry, on six run seeds each
 - **WHEN** a lone player walks the way the line names
 - **THEN** the place comes into the picture
+
+### Requirement: The title keeps its place
+Closing a page opened from the title ("Ajustes", "Créditos", "Controles", "Recuerdos") SHALL return to the title with the button that opened it focused. The same offline, with 1 player.
+
+#### Scenario: By gamepad
+- **GIVEN** the title, offline, with exactly 1 player on a gamepad
+- **WHEN** they open "Ajustes" with A and close it with B
+- **THEN** the title shows with "Ajustes" focused, and another A opens it again
