@@ -138,6 +138,20 @@ enum Ability {
 ## yusnavy: seconds between two ROPE_THROW hauls (its range is `ability_range_tiles`).
 @export var rope_cooldown_s: float = 10.0
 
+@export_group("What it gives")
+## vale-la-pena: what it finds for the party: once an island, `brings_after_s` seconds after it stands
+## there lacking nothing (CompanionNeed.NONE), it tosses one of these to the nearest player, in turns by
+## the island's number. Empty: it finds nothing.
+@export var brings: Array[StringName] = []
+@export var brings_after_s: float = 45.0
+## vale-la-pena: health it gives back each second to a player awake within its skill range (the best one
+## near counts); a resting player is tended by HEAL_PER_NIGHT instead.
+@export var tends_health_per_s: float = 0.0
+## vale-la-pena: aboard a shared deck, it plugs a leak this many seconds after it opens (0: it plugs none).
+@export var plugs_leak_s: float = 0.0
+## vale-la-pena: what a landing's wear on the raft is multiplied by with it aboard (1: as ever).
+@export var landing_wear_factor: float = 1.0
+
 @export_group("Statuses")
 ## Local status ids (from statuses) active when met.
 @export var initial_status_ids: Array[StringName] = []
@@ -150,4 +164,4 @@ enum Ability {
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
-	return {&"acts_as_background_ids": &"backgrounds", &"flask_fills": &"items", &"daily_item_id": &"items"}
+	return {&"acts_as_background_ids": &"backgrounds", &"flask_fills": &"items", &"daily_item_id": &"items", &"brings": &"items"}

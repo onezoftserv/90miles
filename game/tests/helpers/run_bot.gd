@@ -2814,12 +2814,18 @@ func _step_mates(keeper: NpcKeeper, delta: float) -> void:
 				# Yunior joins on a meal; the others eat nothing as they join.
 				var block: CompanionData = (GameState.content.get_entry(NpcKeeper.CONTENT_TYPE, id) as NpcData).companion
 				party.call(&"_join", id, agents[0].body.global_position, 30.0 if block.start_hunger < 30.0 else 0.0, agents[0].body)
-				_mate_counts[id] = {"joined": index, "drinks": 0, "meals": 0, "cures": 0, "end": "along"}
+				_mate_counts[id] = {"joined": index, "drinks": 0, "meals": 0, "cures": 0, "gifts": 0, "end": "along"}
 				_note("%s joins" % id)
 	party.call(&"_physics_process", delta)
 	for id: StringName in party.members:
 		var member: CompanionKeeper.Member = party.members[id]
 		var end: String = "along" if member.fate == EndingRoleData.NpcEndState.ANY else ("dead" if member.fate == EndingRoleData.NpcEndState.DIED else ("stayed" if member.fate == EndingRoleData.NpcEndState.STAYED else "left"))
+		var gifts: int = 0
+		for key: String in session.run_record.claims:
+			gifts += int(key.begins_with("trae_%s@" % id))
+		if _mate_counts.has(id) and _mate_counts[id]["gifts"] != gifts:
+			_mate_counts[id]["gifts"] = gifts
+			_note("%s brings something" % id)
 		if _mate_counts.has(id) and _mate_counts[id]["end"] != end:
 			_mate_counts[id]["end"] = end
 			_note("%s is %s (thirst %.0f hunger %.0f)" % [id, end, member.state.thirst, member.state.hunger])
@@ -2859,12 +2865,23 @@ func _care(agent: Agent) -> bool:
 				if _mate_errands < MATE_ERRANDS and _gather_source(agent, DataEnums.Meter.THIRST):
 					_mate_errands += 1
 					return true
+				# Nothing lies about: a cup off the still's fire, as for its own thirst.
+				if knows_water and _mate_errands < MATE_ERRANDS and _distil(agent):
+					_mate_errands += 1
+					return true
 		if state.hunger <= MATE_ASKS_AT:
 			var food: int = _mate_slot(agent.body, block, false)
 			if food >= 0:
 				_begin_hand(agent, mate, agent.body.inventory.slots[food].item_id)
 				return true
 			if _fetch_for_mate(agent, func(item: WorldItem) -> bool: return _mate_eats(block, agent.body.inventory.item_for(item.item_id))):
+				return true
+			# Nobody eats it raw: what is carried goes on a fire, or a fish is caught for it first.
+			if _raw_slot(agent.body) >= 0:
+				if _roast(agent, true):
+					return true
+			elif _mate_errands < MATE_ERRANDS and _fish(agent, false):
+				_mate_errands += 1
 				return true
 	return false
 

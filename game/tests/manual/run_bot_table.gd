@@ -72,8 +72,8 @@ extends Node
 ## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
 ## vale-la-pena: --companions=papo,dayana:3 has those companions travel with the bot from the run's start,
 ## or from the island after the colon on; the bot cures, waters and feeds them as their badges ask, and each run
-## also prints a "RUNBOT mate ..." line for each: the island it joined on, the drinks and meals it was
-## handed and how it ended (along, dead, left, stayed).
+## also prints a "RUNBOT mate ..." line for each: the island it joined on, the drinks, meals and cures it
+## was handed, what it brought and how it ended (along, dead, left, stayed).
 
 var seeds: int = 5
 var from: int = 1
@@ -291,7 +291,7 @@ func _main() -> void:
 				var mates: Dictionary = report.get("mates", {})
 				for id: StringName in mates:
 					var mate: Dictionary = mates[id]
-					print("RUNBOT mate seed=%d players=%d id=%s joined=%d drinks=%d meals=%d cures=%d end=%s" % [run_seed, party, id, int(mate["joined"]), int(mate["drinks"]), int(mate["meals"]), int(mate["cures"]), mate["end"]])
+					print("RUNBOT mate seed=%d players=%d id=%s joined=%d drinks=%d meals=%d cures=%d gifts=%d end=%s" % [run_seed, party, id, int(mate["joined"]), int(mate["drinks"]), int(mate["meals"]), int(mate["cures"]), int(mate["gifts"]), mate["end"]])
 				var food: Dictionary = report.get("food", {})
 				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
 				var items: Dictionary = report.get("items", {})

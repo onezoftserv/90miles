@@ -63,6 +63,9 @@ extends NpcRole
 ##   gone makes the giver its feeder. One with panic creatures (sharks) shouts as one of them comes
 ##   within its range ashore, which costs every living player its block's morale, once a creature
 ##   each landing.
+## - What it gives (vale-la-pena): one that finds things tosses one to the nearest player once an island,
+##   while its badge asks for nothing (`_bring`), and one that tends gives health back to whoever is up
+##   beside it (`_tend`). What Papo does aboard is the crossing's (CompanionSkill.blocks_aboard).
 ## Works the same with exactly one player offline.
 
 enum Where {
@@ -142,6 +145,10 @@ const MAX_NAMED_ROUTES: int = 16
 const FLEE_SEARCH_CELLS: int = 24
 ## A sanity bound on a host message.
 const MAX_RIDERS: int = 8
+## vale-la-pena: the run's claim on what a companion brings on an island (its id, the island's number),
+## and how near the player it tosses it to must stand.
+const BRING_CLAIM: String = "trae_%s@%d"
+const BRING_REACH_TILES: float = 4.0
 ## Every keeper joins it, so a companion body finds its own (CompanionBody.keeper).
 const GROUP: StringName = &"companion_keepers"
 
@@ -173,6 +180,10 @@ class Member extends RefCounted:
 	var rope_wait_s: float = 0.0
 	var night_ashore: bool = false
 	var calls: int = 0
+	## vale-la-pena, host: the seconds it has stood on this island lacking nothing, and the island load
+	## it already gave its find on.
+	var bring_s: float = 0.0
+	var brought_load: int = -1
 	## tania, host: talked back out of the water during this landing (cleared once no squad is
 	## ashore), and where in the water it runs to.
 	var calmed: bool = false
@@ -687,6 +698,44 @@ func _physics_process(delta: float) -> void:
 			continue
 		_walk(member, delta)
 		_use_arm(member, delta)
+		_bring(member, delta)
+	_tend(delta)
+
+
+# vale-la-pena, host: once an island a companion who finds things and lacks nothing tosses one to the
+# nearest player, who sees it fly from its hands. The run's claims remember it (a run gone on with, or an
+# island begun again, gives no second one); the island's number picks the turn.
+func _bring(member: Member, delta: float) -> void:
+	var block: CompanionData = member.npc.companion
+	if block.brings.is_empty() or member.brought_load == _loads or keeper.travel == null:
+		return
+	if not CompanionVitals.skills_on(member.state, block) or CompanionNeed.of(member.state, block, _badge_tuning) != CompanionNeed.Kind.NONE:
+		return
+	member.bring_s += delta
+	if member.bring_s < block.brings_after_s:
+		return
+	var player: PlayerBody = CompanionFollow.leader(member.body.global_position, _players())
+	if player == null or player.global_position.distance_to(member.body.global_position) > BRING_REACH_TILES * CreatureNav.TILE:
+		return
+	var built: IslandLayout = keeper.travel.island.built if keeper.travel.island != null else null
+	if built != null and TerrainQuery.is_water(built.terrain.terrain_at(CreatureNav.cell_of(player.global_position))):
+		return
+	member.brought_load = _loads
+	var index: int = keeper.travel.history.current_index()
+	if not session().run_record.claim(BRING_CLAIM % [member.npc.id, index], EffectData.Limit.ONCE_PER_RUN, 0):
+		return
+	session().spawn_pickup(block.brings[posmod(index - 1, block.brings.size())], 1, player.global_position, 0.0, member.body.global_position)
+
+
+# vale-la-pena, host: a companion who tends (Dayana, Alfredo) gives health back to every living player
+# near it who is up; one resting is tended by the night's rest (RestKeeper).
+func _tend(delta: float) -> void:
+	for player: PlayerBody in _players():
+		if player.meters.dead or player.downed or player.left_island or player.rest_state != 0 or player.meters.health >= player.meters.health_max:
+			continue
+		var rate: float = CompanionSkill.tends_at(player)
+		if rate > 0.0:
+			player.meters.add(DataEnums.Meter.HEALTH, rate * delta)
 
 
 # tania: a companion that flees squads runs for the water while a squad lands (unless talked back
@@ -988,6 +1037,7 @@ func _spawn(member: Member, at: Vector2) -> void:
 	member.load_serial = _loads
 	member.follow = null
 	member.night_ashore = false
+	member.bring_s = 0.0
 	# yunior: a new landing starts clean (each creature frightens it once a landing).
 	member.panicked.clear()
 	member.body = session().spawn_companion(member.npc.id, at)

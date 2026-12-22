@@ -183,6 +183,7 @@ flask_fills = Dictionary[StringName, float]({
 &"well_cup": 75.0
 })
 seats = 1
+brings = Array[StringName]([&"pescado_salao"])
 
 [sub_resource type="Resource" id="Condition_ramon_alive"]
 script = ExtResource("5_condition")
