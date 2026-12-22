@@ -89,10 +89,10 @@ func test_every_seed_holds_the_hull_the_raft_the_flotsam_and_the_palms() -> void
 		assert_eq(built.terrain.terrain_at(son), DataEnums.Terrain.ROCK, "seed %d: the blue raft lies on the rocks" % seed_value)
 
 
-func test_the_galley_the_camp_and_the_captains_things_lie_aboard() -> void:
+func test_the_galley_and_the_camps_things_lie_aboard() -> void:
 	# el-casco-por-dentro: in the ship's rooms, not by a hull that was one drawing.
 	var plan: HullPlanData = chain.hull
-	var wanted: Dictionary[StringName, int] = {&"nails": 8, &"canned_food": 3, &"caldero": 1, &"cloth": 2, &"binoculars": 1}
+	var wanted: Dictionary[StringName, int] = {&"nails": 8, &"canned_food": 3, &"caldero": 1, &"cloth": 2}
 	for seed_value: int in SEEDS:
 		var island := _island(seed_value)
 		var hull: Vector2i = island.layout.poi_cells[HULL]

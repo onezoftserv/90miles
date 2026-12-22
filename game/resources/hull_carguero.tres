@@ -26,8 +26,12 @@ rotten_chance = 0.5
 spots = Dictionary[StringName, Vector2i]({
 &"anchor": Vector2i(3, 3),
 &"aviso": Vector2i(10, 3),
+&"cofre": Vector2i(12, 1),
 &"planchas": Vector2i(7, 8)
 })
 signs = Dictionary[StringName, ExtResource("2_sign")]({
 &"aviso": SubResource("Resource_scrawl")
+})
+set_pieces = Dictionary[StringName, StringName]({
+&"cofre_del_capitan": &"cofre"
 })

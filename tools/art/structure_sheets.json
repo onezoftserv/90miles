@@ -2547,6 +2547,60 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/cofre_capitan.png",
+      "frame": [
+        26,
+        28
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              0,
+              0,
+              26,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              26,
+              0,
+              26,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              52,
+              0,
+              26,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              78,
+              0,
+              26,
+              28
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/sign_pintada.png",
       "frame": [
         16,
