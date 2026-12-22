@@ -774,6 +774,14 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `que-no-te-pase`: a death on the summary says what to do about it next time, and the creatures that kill most have their own one-liners (2026-12-22)
 - [x] `sin-que-te-vea`: a weapon's card says its hit, its hit on a creature that has not seen you, its reach and whether it leaves it bleeding (2026-12-22)
 - [x] `vente-conmigo` (`docs/reviews/2026-12-22-companions-quests-endings-review.md`, finding 1): a companion asks before joining, "Vente conmigo" or "Todavía no"; nobody joins by being talked to (2026-12-22)
+- [x] `el-recetario`: the libreta lists what can be made on the ground and at a bench, with have/need and what has to be in hand (2026-12-22; `docs/reviews/2026-12-22-bag-and-bench-review.md`)
+- [x] `el-sueno-que-paga`: in the dark the game says a fire and a sleep bring the dawn, the rest hint and the closed eyes say what the sleep pays, and a sleeper with wood is woken before the fire dies (2026-12-22; `docs/reviews/2026-12-22-nights-review.md`)
+- [x] `la-candela-dice`: a lit fire says what to take in hand to cook and what is not done yet, and a raw thing's card says what the fire and the sun make of it (2026-12-22; `docs/reviews/2026-12-22-food-and-water-review.md`)
+- [x] `la-lista-entera`: the bench list says how many recipes lie above and below, puts the ropes and what can be made now first, and says what a recipe makes when its name does not (2026-12-22)
+- [x] The snare's words say when and where to set it, and for what (2026-12-22)
+- [x] `lo-que-espera`: a trap, a drying line, a rain catcher and a still say what they wait for (2026-12-22)
+- [x] `lo-que-pico`: a try at fishing that brings nothing says so, and a catch with no room lies at the feet instead of being lost (2026-12-22)
+- [x] `suelta-algo`: the give button held with no teammate in reach sets the selected stack down, and the full bag's row names the key (2026-12-22; `docs/reviews/2026-12-22-bag-and-bench-review.md`)
 
 ### Designed, never listed (added 2026-12-22)
 
