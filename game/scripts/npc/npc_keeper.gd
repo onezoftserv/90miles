@@ -207,11 +207,31 @@ func sea_takes() -> Array[Vector2i]:
 ## heavy finds and those round them, where nobody stands: at least two tiles apart, the interact button
 ## tells the one from the other (the nearest wins, and El Loco stood on his own battery).
 func finds_take() -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for at: Vector2i in HeavyLoads.laid_cells(travel.island.built, travel.island.layout, travel.history.current_index()):
-		for y: int in range(-FIND_GAP, FIND_GAP + 1):
-			for x: int in range(-FIND_GAP, FIND_GAP + 1):
-				cells.append(at + Vector2i(x, y))
+	return IslandLayout.with_round(HeavyLoads.laid_cells(travel.island.built, travel.island.layout, travel.history.current_index()), FIND_GAP)
+
+
+## Host (cada-cosa-a-mano, island-generation "Every thing within a hand's reach"): the cells the island's
+## ways off and its fixed finds need, where nobody stands and no box, sign or camp is put: the ground of the
+## raft with its jobs, each carrier's shore (not `own_route`'s, for whoever waits by it), the manual's stand
+## and pages, the place of Ánimo and the buried caches. The same each time the island loads (a carrier
+## granted during the stay is left out: it was laid after the people).
+func ways_take(own_route: StringName = &"") -> Array[Vector2i]:
+	var built: IslandLayout = travel.island.built
+	var cells: Array[Vector2i] = IslandLayout.raft_berth(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site))
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
+	if routes != null:
+		for route_id: StringName in routes.sightings:
+			if route_id != own_route and not routes.granted.has(route_id) and is_instance_valid(routes.sightings[route_id]):
+				cells.append_array(IslandLayout.with_round([CreatureNav.cell_of(routes.sightings[route_id].position)]))
+	var manual := ManualPuzzle.of(session)
+	if manual != null:
+		cells.append_array(manual.cells_taken())
+	var places := AnimoPlaces.of(session)
+	if places != null:
+		cells.append_array(places.cells_taken())
+	var buried := session.get_node_or_null(NodePath(BuriedCaches.NAME)) as BuriedCaches
+	if buried != null:
+		cells.append_array(buried.cells)
 	return cells
 
 
@@ -366,7 +386,11 @@ func _place_all() -> void:
 		if post != RumboKeeper.NO_CELL:
 			occupied.append(post)
 		occupied.append_array(closed)
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains, cells_taken(), rule.apart_tiles)
+		# cada-cosa-a-mano: nor where the button is wanted for something else, unless there is nowhere else.
+		var kept: Array[Vector2i] = occupied + ways_take(rule.route_id)
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, kept, rule.stand_terrains, cells_taken(), rule.apart_tiles)
+		if cell == NpcPlacement.NO_CELL:
+			cell = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains, cells_taken(), rule.apart_tiles)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		_cells[id] = cell

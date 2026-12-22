@@ -239,8 +239,7 @@ func test_without_a_start_she_waits_by_the_raft_as_before() -> void:
 	assert_not_null(vieja)
 	if vieja == null:
 		return
-	var by_raft: Vector2i = IslandRoutes.shore_water_cell(island.built.terrain, island.built.size, island.built.raft_site, [])
-	assert_eq(CreatureNav.cell_of(vieja.global_position), by_raft, "on the water nearest the raft site")
+	assert_eq(CreatureNav.cell_of(vieja.global_position), _by_raft(island.built), "on the water nearest the raft site, clear of the raft")
 
 
 func test_a_started_carrier_goes_first_and_no_other_takes_her_place() -> void:
@@ -272,7 +271,7 @@ func test_a_started_carrier_goes_first_and_no_other_takes_her_place() -> void:
 func test_a_start_far_from_the_raft_leaves_the_other_carriers_where_they_were() -> void:
 	var offered: Array[StringName] = [&"raft", &"dolphins", TURTLE]
 	var plain := IslandLayout.build(_copy(offered))
-	var dolphins_cell: Vector2i = IslandRoutes.shore_water_cell(plain.terrain, plain.size, plain.raft_site, [])
+	var dolphins_cell: Vector2i = _by_raft(plain)
 	var far: Vector2i = _far_shore(plain, plain.raft_site)
 	var copy := _copy(offered)
 	copy.route_starts = {TURTLE: far} as Dictionary[StringName, Vector2i]
@@ -286,3 +285,9 @@ func test_a_start_far_from_the_raft_leaves_the_other_carriers_where_they_were() 
 		return
 	assert_eq(_steps(CreatureNav.cell_of(vieja.global_position), far), 1, "beside a net on the far shore")
 	assert_eq(CreatureNav.cell_of(dolphins.global_position), dolphins_cell, "the dolphins by the raft, as before")
+
+
+# cada-cosa-a-mano: the water nearest the raft site that is clear of the ground the raft lies on.
+func _by_raft(built: IslandLayout) -> Vector2i:
+	var none: Array[Vector2i] = []
+	return IslandRoutes.clear_shore_cell(built.terrain, built.size, built.raft_site, none, IslandLayout.raft_ground(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site)))

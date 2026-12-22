@@ -42,6 +42,9 @@ const DISCOVER_EVERY_S: float = 1.0
 const SEEN_CONFIRM_S: float = 6.0
 ## Cells (4-neighbour steps) apart two sightings keep.
 const SIGHTING_APART_TILES: int = 4
+## cada-cosa-a-mano: tiles a carrier keeps from the ground the raft lies on: twice the reach of a hand, so
+## no spot by the carrier is the raft's too.
+const CLEAR_OF_RAFT_TILES: int = 3
 ## The sea's water, where a sighting's carrier floats.
 const SEA_WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS]
 ## la-desembocadura: where a carrier placed from its starter POI may float (the skiff on the river).
@@ -104,6 +107,8 @@ var _session: CoopSession
 # las-nasas: the island's ground and size (place_sightings), where a granted carrier is put on the host.
 var _terrain: TerrainQuery = null
 var _size: Vector2i = Vector2i.ZERO
+# cada-cosa-a-mano: the ground the raft lies on when it is built, which the carriers keep clear of.
+var _raft_ground: Array[Vector2i] = []
 # las-nasas: this is the journey's last island (a route it does not offer is never granted here).
 var _last_island: bool = false
 
@@ -189,11 +194,15 @@ static func offered_ids(layout: IslandLayoutData) -> Array[StringName]:
 ## SIGHTING_APART_TILES from the ones before, in the order the routes are offered. The same layout
 ## gives the same cells on every peer. la-red-fantasma: a route with a cell in `starts` (its starter
 ## POI's anchor, such as Vieja's ghost net) is placed before the others, nearest that cell instead.
-func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, starts: Dictionary[StringName, Vector2i] = {}) -> void:
+## cada-cosa-a-mano: every other carrier keeps CLEAR_OF_RAFT_TILES from `raft_ground`, the ground the raft
+## lies on (the nearest shore water was always beside its site, and E there built the raft and never
+## hailed the boat); where no shore water is that far, the nearest is taken as before.
+func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, starts: Dictionary[StringName, Vector2i] = {}, raft_ground: Array[Vector2i] = []) -> void:
 	if not is_instance_valid(_session):
 		return
 	_terrain = terrain
 	_size = size
+	_raft_ground = raft_ground
 	var order: Array[RouteData] = []
 	for route: RouteData in offered:
 		if starts.has(route.id):
@@ -210,7 +219,10 @@ func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, star
 		# la-desembocadura: a carrier placed from its starter POI (the skiff beside the river) may float on
 		# brackish water; the others keep to the sea's.
 		var kinds: Array[DataEnums.Terrain] = STARTER_WATER if starts.has(route.id) else SEA_WATER
-		var cell: Vector2i = shore_water_cell(terrain, size, from, taken, kinds, sea)
+		var clear_of: Array[Vector2i] = []
+		if not starts.has(route.id):
+			clear_of = raft_ground
+		var cell: Vector2i = clear_shore_cell(terrain, size, from, taken, clear_of, kinds, sea)
 		if cell.x < 0:
 			continue
 		taken.append(cell)
@@ -233,7 +245,7 @@ func _add_sighting(route: RouteData, cell: Vector2i) -> RouteSighting:
 ## las-nasas, host (escape-routes "A route granted by an effect"): offers `route_id` on this island from
 ## now on, discovered, carried by name by NPC `npc_id` when one is named (`carriers`: one boatload, and
 ## he sails with it), and a SIGHTING route's carrier floats on the free shore water cell nearest `near`,
-## clear of the island's other carriers. Every client is told, with the cell (`receive_grant`), and so is
+## clear of the island's other carriers and, unless it is under guard, of the raft. Every client is told, with the cell (`receive_grant`), and so is
 ## a joiner (`send_progress`). False, changing nothing, for an unknown route, a route already offered, a
 ## route the journey's last island does not offer there, or a SIGHTING route with no shore water.
 func grant(route_id: StringName, npc_id: StringName, near: Vector2i) -> bool:
@@ -250,7 +262,12 @@ func grant(route_id: StringName, npc_id: StringName, near: Vector2i) -> bool:
 		for id: StringName in sightings:
 			if is_instance_valid(sightings[id]):
 				taken.append(CreatureNav.cell_of(sightings[id].position))
-		cell = shore_water_cell(_terrain, _size, near, taken)
+		# cada-cosa-a-mano: a guarded carrier lies where it is seen (the dinghy, drawn by the squad that
+		# beached it); every other keeps clear of the raft.
+		var clear_of: Array[Vector2i] = []
+		if route.guard_radius_tiles <= 0.0:
+			clear_of = _raft_ground
+		cell = clear_shore_cell(_terrain, _size, near, taken, clear_of)
 		if cell.x < 0:
 			return false
 	_apply_grant(route, npc_id, cell)
@@ -436,11 +453,21 @@ func _set_spurned(route_id: StringName) -> void:
 		sighting.set_spurned(true)
 
 
+## cada-cosa-a-mano: the shore water cell nearest `near` (see `shore_water_cell`) at least
+## CLEAR_OF_RAFT_TILES, in a straight line, from every cell of `clear_of`; the nearest of all when none is.
+static func clear_shore_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], clear_of: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER, sea: PackedByteArray = PackedByteArray()) -> Vector2i:
+	if not clear_of.is_empty():
+		var cell: Vector2i = shore_water_cell(terrain, size, near, taken, kinds, sea, clear_of)
+		if cell.x >= 0:
+			return cell
+	return shore_water_cell(terrain, size, near, taken, kinds, sea)
+
+
 ## The water cell (of `kinds`: deep or shallows unless told) of a `size` grid nearest to `near` with a
 ## cell of no such kind beside it (4-neighbours: its shore), at least SIGHTING_APART_TILES from every
 ## cell of `taken`; (-1, -1) when none. el-hoyo-azul: only water joined to the open sea
-## (TerrainQuery.open_sea).
-static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER, sea: PackedByteArray = PackedByteArray()) -> Vector2i:
+## (TerrainQuery.open_sea). cada-cosa-a-mano: never within CLEAR_OF_RAFT_TILES of a cell of `clear_of`.
+static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER, sea: PackedByteArray = PackedByteArray(), clear_of: Array[Vector2i] = []) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_d: int = -1
 	# el-hoyo-azul: a carrier floats only on water joined to the open sea, never in a blue hole.
@@ -462,6 +489,10 @@ static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector
 			var crowded: bool = false
 			for other: Vector2i in taken:
 				if absi(other.x - cell.x) + absi(other.y - cell.y) < SIGHTING_APART_TILES:
+					crowded = true
+					break
+			for ground: Vector2i in clear_of:
+				if crowded or (ground - cell).length_squared() < CLEAR_OF_RAFT_TILES * CLEAR_OF_RAFT_TILES:
 					crowded = true
 					break
 			if crowded:

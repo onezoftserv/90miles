@@ -4,8 +4,15 @@ extends RefCounted
 ## a tile and a half (REACH_PX), the highest priority, then the nearest; on a full tie the first listed. lo-que-si-puedes: a thing the
 ## player's bag has no room for comes after everything they can do, whatever its priority: a plank lying
 ## in the raft's site no longer takes the button from building the raft with "Pesa mucho".
+## cada-cosa-a-mano: a long thing (the raft, its site) is within reach along its whole length, but which is
+## nearer is told from each thing's own spot, so what stands beside the raft, or under its far end, still
+## gets the press of whoever stands at it: the fishing boat two tiles off the site, a palm, a balsero.
+## And a loose find on the very spot of something fixed (cigars at the generator, wood on a palm's foot)
+## comes first, or nobody could ever take it: once it is in the bag the other answers.
 
 const REACH_PX: float = 24.0
+## cada-cosa-a-mano: two things this close to equally near are on the same spot.
+const SAME_SPOT_PX: float = 0.5
 
 
 ## `exclude_parent`: interactables that are children of this node (the player's own) are skipped,
@@ -21,16 +28,25 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 			continue
 		if exclude_parent != null and not candidate.usable_by(exclude_parent):
 			continue
-		var distance: float = candidate.distance_from(origin)
-		if distance > REACH_PX:
+		if candidate.distance_from(origin) > REACH_PX:
 			continue
+		var distance: float = origin.distance_to(candidate.global_position)
 		var fits: bool = _fits(candidate, exclude_parent)
 		var outranks: bool = best == null or (fits and not best_fits) or (fits == best_fits and candidate.priority > best.priority)
-		if outranks or (fits == best_fits and candidate.priority == best.priority and distance < best_distance):
+		if outranks or (fits == best_fits and candidate.priority == best.priority and _nearer(candidate, distance, best, best_distance)):
 			best = candidate
 			best_fits = fits
 			best_distance = distance
 	return best
+
+
+# cada-cosa-a-mano: whether `candidate`, `distance` away, goes before `best` of the same standing: the nearer
+# does; on the same spot a loose find goes before a fixed thing, and the first listed before another.
+static func _nearer(candidate: Interactable, distance: float, best: Interactable, best_distance: float) -> bool:
+	var loose: bool = candidate.get_parent() is WorldItem
+	if loose != (best.get_parent() is WorldItem) and candidate.global_position.distance_to(best.global_position) < SAME_SPOT_PX:
+		return loose
+	return distance < best_distance
 
 
 # Whether a press on `candidate` does something for the player's bag: false only for a thing that would

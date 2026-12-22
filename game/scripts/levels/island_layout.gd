@@ -108,6 +108,34 @@ static func raft_ground(site: Vector2i, side: int) -> Array[Vector2i]:
 	return under
 
 
+## cada-cosa-a-mano: the ground where the raft built on `site` is used: what it is drawn over (`raft_ground`)
+## and the cells round its site, where its jobs, its locker and its stove stand. Nobody is stood there and
+## nothing to read or pick up is put there. Empty on an island with no site.
+static func raft_berth(site: Vector2i, side: int) -> Array[Vector2i]:
+	var berth: Array[Vector2i] = []
+	if site.x < 0:
+		return berth
+	berth = raft_ground(site, side)
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var cell: Vector2i = site + Vector2i(dx, dy)
+			if not berth.has(cell):
+				berth.append(cell)
+	return berth
+
+
+## cada-cosa-a-mano: `cells` and every cell within `gap` tiles of one of them (the larger of the two axes).
+static func with_round(cells: Array[Vector2i], gap: int = 1) -> Array[Vector2i]:
+	var wide: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in cells:
+		for dy: int in range(-gap, gap + 1):
+			for dx: int in range(-gap, gap + 1):
+				wide[cell + Vector2i(dx, dy)] = true
+	var out: Array[Vector2i] = []
+	out.assign(wide.keys())
+	return out
+
+
 ## What is wrong with the data: a glyph with no terrain, a row of another length, a missing
 ## spawn point, palm or workbench. Empty when it is sound.
 func problems() -> PackedStringArray:

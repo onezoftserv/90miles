@@ -45,8 +45,20 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var keeper := ManualPuzzle.new()
 	keeper.name = NAME
 	session.add_child(keeper)
-	keeper.setup(session, built, layout_seed(layout, journey_index), rows)
+	keeper.setup(session, built, layout_seed(layout, journey_index), rows, _in_the_way(session, built, layout, journey_index))
 	return keeper
+
+
+# cada-cosa-a-mano: where the stand and the pages would share the button with something fixed that is not
+# in the layout: the island's place of Ánimo, its heavy finds and the raft's ground.
+static func _in_the_way(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = HeavyLoads.laid_cells(built, layout, journey_index)
+	var places := AnimoPlaces.of(session)
+	if places != null:
+		cells.append_array(places.cells_taken())
+	cells = IslandLayout.with_round(cells)
+	cells.append_array(IslandLayout.raft_berth(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site)))
+	return cells
 
 
 ## The manual of `session`'s island, or null.
@@ -73,7 +85,9 @@ static func layout_seed(layout: IslandLayoutData, journey_index: int) -> int:
 ## Where the manual lies on `built` for `spot_seed`: the stand's cell first, then each page's.
 ## Empty when the island has no room for the stand and `pages_min` pages. Every cell is dry land
 ## reachable on foot from the first landing cell and clear of everything that stands on the island.
-static func spots(built: IslandLayout, rows: ManualTuning, spot_seed: int) -> Array[Vector2i]:
+## cada-cosa-a-mano: one drawn on a cell of `avoid` goes to the nearest cell it may lie on that is not;
+## the others stay where they were drawn.
+static func spots(built: IslandLayout, rows: ManualTuning, spot_seed: int, avoid: Array[Vector2i] = []) -> Array[Vector2i]:
 	var picked: Array[Vector2i] = []
 	if built == null or rows == null or built.landing_cells().is_empty():
 		return picked
@@ -96,6 +110,7 @@ static func spots(built: IslandLayout, rows: ManualTuning, spot_seed: int) -> Ar
 		return picked
 	near.sort_custom(_reading_order)
 	far.sort_custom(_reading_order)
+	var all_far: Array[Vector2i] = far
 	var rng := RandomNumberGenerator.new()
 	rng.seed = spot_seed
 	picked.append(near[rng.randi_range(0, near.size() - 1)])
@@ -106,14 +121,34 @@ static func spots(built: IslandLayout, rows: ManualTuning, spot_seed: int) -> Ar
 		picked.append(far[rng.randi_range(0, far.size() - 1)])
 	if picked.size() - 1 < maxi(rows.pages_min, 1):
 		picked.clear()
+	for index: int in picked.size():
+		if avoid.has(picked[index]):
+			picked[index] = _moved(picked, index, near if index == 0 else all_far, avoid)
 	return picked
 
 
-## Every peer: builds the stand and the pages of `built` for `spot_seed`. Call once, in `session`.
-func setup(session: CoopSession, built: IslandLayout, spot_seed: int, rows: ManualTuning = null) -> void:
+# cada-cosa-a-mano: the cell of `free` nearest the one `picked` has at `index`, off `avoid` and not beside
+# another of `picked`; the same cell when there is none.
+static func _moved(picked: Array[Vector2i], index: int, free: Array[Vector2i], avoid: Array[Vector2i]) -> Vector2i:
+	var from: Vector2i = picked[index]
+	var best: Vector2i = from
+	for cell: Vector2i in free:
+		if avoid.has(cell) or (best != from and (cell - from).length_squared() >= (best - from).length_squared()):
+			continue
+		var beside: bool = false
+		for other: int in picked.size():
+			beside = beside or (other != index and _apart(cell, picked[other]) <= 1)
+		if not beside:
+			best = cell
+	return best
+
+
+## Every peer: builds the stand and the pages of `built` for `spot_seed`, none on a cell of `avoid`. Call
+## once, in `session`.
+func setup(session: CoopSession, built: IslandLayout, spot_seed: int, rows: ManualTuning = null, avoid: Array[Vector2i] = []) -> void:
 	tuning = rows if rows != null else ManualTuning.standard()
 	_session = session
-	var cells: Array[Vector2i] = spots(built, tuning, spot_seed)
+	var cells: Array[Vector2i] = spots(built, tuning, spot_seed, avoid)
 	if cells.is_empty():
 		return
 	stand = ManualStand.new()
@@ -133,6 +168,16 @@ func setup(session: CoopSession, built: IslandLayout, spot_seed: int, rows: Manu
 	stand.show_state(0, pages.size(), false)
 	if session != null:
 		session.join_state_sent.connect(_send_state)
+
+
+## cada-cosa-a-mano: the cells the stand and the pages lie on, the found ones too.
+func cells_taken() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if stand != null:
+		cells.append(CreatureNav.cell_of(stand.position))
+	for page: ManualPage in pages:
+		cells.append(CreatureNav.cell_of(page.position))
+	return cells
 
 
 ## Pages the party has found, on this peer.

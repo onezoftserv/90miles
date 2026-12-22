@@ -29,6 +29,8 @@ const HOST_ID: int = 1
 const FAR_END_PX: float = 48.0
 ## The work point's side is the first of these with the most land around it, the same on every peer.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
+## cada-cosa-a-mano: what a palm on a side takes from its land: any side without one is better.
+const PALM_LAND: int = -100
 ## A raft takes at most this many fittings, whatever a forged message says.
 ## el-cajon: 10, was 8; the cajón and the fogón make nine fittings, and a raft may have them all.
 const MAX_FITTINGS: int = 10
@@ -122,26 +124,42 @@ func on_built(recipe: RecipeData) -> void:
 
 ## Where the work point stands from the raft's origin: one tile toward the neighbour cell that is
 ## land and has the most land round it (south, east, west, north on a tie), so it is on the raft's
-## land side. It reads the session's terrain, the same on every peer.
+## land side. It reads the session's terrain, the same on every peer. cada-cosa-a-mano: not on a palm's
+## cell, where nobody could climb it again, unless every side has one.
 func work_offset() -> Vector2:
 	var session := CoopSession.of(self)
 	var terrain: TerrainQuery = session.terrain if session != null else TerrainQuery.new()
 	var cell := Vector2i((position / float(IslandLayout.TILE)).floor())
 	var best: Vector2i = SIDES[0]
 	var best_land: int = -1
+	var palms: Array[Vector2i] = _palms_by(cell)
 	for side: Vector2i in SIDES:
 		var next: Vector2i = cell + side
 		if TerrainQuery.is_water(terrain.terrain_at(next)):
 			continue
-		var land: int = 0
+		var land: int = 0 if not palms.has(next) else PALM_LAND
 		for dy: int in range(-1, 2):
 			for dx: int in range(-1, 2):
 				if not TerrainQuery.is_water(terrain.terrain_at(next + Vector2i(dx, dy))):
 					land += 1
-		if land > best_land:
+		if best_land == -1 or land > best_land:
 			best = side
 			best_land = land
 	return Vector2(best * IslandLayout.TILE)
+
+
+# cada-cosa-a-mano: the cells beside `cell` a palm stands on.
+func _palms_by(cell: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if not is_inside_tree():
+		return cells
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var palm := node.get_parent() as Palm
+		if palm != null:
+			var at: Vector2i = CreatureNav.cell_of(palm.position)
+			if (at - cell).length_squared() <= 2:
+				cells.append(at)
+	return cells
 
 
 ## Why the raft cannot take `recipe` now, or empty when it can: a job already open ("in_progress"),
