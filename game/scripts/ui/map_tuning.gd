@@ -27,6 +27,8 @@ const PATH: String = "res://resources/map_tuning.tres"
 @export var mark_inks: Dictionary[StringName, Color] = {}
 ## The marks' sizes (pixels, square), by the same names.
 @export var mark_px: Dictionary[StringName, int] = {}
+## la-gente-del-cayo: chain id -> the run flag that says someone showed the party that whole island.
+@export var guide_flags: Dictionary[StringName, StringName] = {}
 ## The page's words, [es, en] by key.
 @export var words: Dictionary[StringName, PackedStringArray] = {}
 

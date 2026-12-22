@@ -73,6 +73,7 @@ description_es = "Un cayo de mangle con un río de verdad: agua carmelita que sa
 description_en = "A mangrove key with a real river: brown water running out to sea on the far side, and bull sharks swim up and down it. A passenger launch ran aground in the mud at its mouth with its life vests still aboard, and upriver lies a skiff on its side."
 landing_line_es = "Huele a fango de río... Este cayo tiene río, y donde hay río hay toro. En esa agua nadie se mete solo."
 landing_line_en = "Smells like river mud... This key has a river, and where there's a river there's a bull shark. Nobody goes in that water alone."
+absent_npc_ids = Array[StringName]([&"yamile", &"suset", &"turista"])
 signature_poi_id = &"lancha_de_pasaje"
 poi_walk_s = Dictionary[StringName, Vector2]({
 &"lancha_de_pasaje": Vector2(10, 45)

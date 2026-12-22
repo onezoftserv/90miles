@@ -14,7 +14,8 @@ extends RefCounted
 ## through the NPC keeper instead, which names him), and ADD_SKILL_LEVEL (la-leccion: each player it
 ## lands on, every player of the session for PARTY or ALL_PLAYERS, gains `amount` levels of `skill` at
 ## once, and with param `own` the skill becomes one of theirs for the run: Practica.teach, on the
-## host); any other kind is skipped with one warning. A METER_ADD whose target is NEARBY_PLAYERS
+## host), and REVEAL_ROUTES (la-gente-del-cayo: the
+## routes of the actor's island nobody has found, up to `count`); any other kind is skipped with one warning. A METER_ADD whose target is NEARBY_PLAYERS
 ## (la-botija) lands on every living player within `radius_tiles` of the actor, each with its own limit
 ## claim, its conditions read over those players.
 ## Anything that restores hunger is a meal
@@ -32,7 +33,7 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
 	EffectData.Kind.GRANT_ROUTE, EffectData.Kind.ADD_SKILL_LEVEL,
-	EffectData.Kind.DRAIN_MULTIPLIER,
+	EffectData.Kind.DRAIN_MULTIPLIER, EffectData.Kind.REVEAL_ROUTES,
 ]
 
 ## animo-tiers: the dice of a chance-gated APPLY_STATUS (and efecto-entero's roll groups), 0 to 1;
@@ -200,6 +201,9 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			_start_route(effect, actor)
 		EffectData.Kind.GRANT_ROUTE:
 			_grant_route(effect, actor)
+		EffectData.Kind.REVEAL_ROUTES:
+			# la-gente-del-cayo: someone who knows the island shows its ways out (Yamilé).
+			_reveal_routes(effect, actor)
 		EffectData.Kind.SET_FLAG:
 			_set_flag(effect, actor, true)
 		EffectData.Kind.CLEAR_FLAG:
@@ -343,6 +347,15 @@ static func _grant_route(effect: EffectData, actor: PlayerBody) -> void:
 	var routes := session.get_node_or_null(^"Routes") as IslandRoutes if session != null else null
 	if routes != null:
 		routes.grant(effect.ref_id, &"", CreatureNav.cell_of(actor.global_position))
+
+
+# la-gente-del-cayo: up to `effect.count` routes of the actor's island nobody has found are shown to the
+# party (IslandRoutes.reveal_hidden does nothing on a client).
+static func _reveal_routes(effect: EffectData, actor: PlayerBody) -> void:
+	var session := CoopSession.of(actor)
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes if session != null else null
+	if routes != null:
+		routes.reveal_hidden(effect.count)
 
 
 # Sets or clears the run flag `effect.ref_id` in the actor's session; a body in no session has no run.
