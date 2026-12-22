@@ -199,6 +199,7 @@ func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, star
 		if not starts.has(route.id):
 			order.append(route)
 	var taken: Array[Vector2i] = []
+	var sea: PackedByteArray = TerrainQuery.open_sea(terrain, size)
 	for route: RouteData in order:
 		if route.starter_kind != RouteData.StarterKind.SIGHTING or sightings.has(route.id):
 			continue
@@ -206,7 +207,7 @@ func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, star
 		# la-desembocadura: a carrier placed from its starter POI (the skiff beside the river) may float on
 		# brackish water; the others keep to the sea's.
 		var kinds: Array[DataEnums.Terrain] = STARTER_WATER if starts.has(route.id) else SEA_WATER
-		var cell: Vector2i = shore_water_cell(terrain, size, from, taken, kinds)
+		var cell: Vector2i = shore_water_cell(terrain, size, from, taken, kinds, sea)
 		if cell.x < 0:
 			continue
 		taken.append(cell)
@@ -436,11 +437,12 @@ func _set_spurned(route_id: StringName) -> void:
 ## cell of no such kind beside it (4-neighbours: its shore), at least SIGHTING_APART_TILES from every
 ## cell of `taken`; (-1, -1) when none. el-hoyo-azul: only water joined to the open sea
 ## (TerrainQuery.open_sea).
-static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER) -> Vector2i:
+static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER, sea: PackedByteArray = PackedByteArray()) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_d: int = -1
 	# el-hoyo-azul: a carrier floats only on water joined to the open sea, never in a blue hole.
-	var sea: PackedByteArray = TerrainQuery.open_sea(terrain, size)
+	if sea.is_empty():
+		sea = TerrainQuery.open_sea(terrain, size)
 	for y: int in size.y:
 		for x: int in size.x:
 			var cell := Vector2i(x, y)
