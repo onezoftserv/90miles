@@ -7,6 +7,9 @@ extends RefCounted
 ## each peer, and the same with exactly one player offline.
 
 const HINT_STATE: StringName = &"hint"
+## una-meta-a-tu-alcance: the endings that need no landing, by the furthest island a player must have reached
+## before one is named as what to try next. The rest wait for a first landing.
+const TRY_FROM: Dictionary[StringName, int] = {&"ending_se_quedaron": 4, &"ending_devuelto": 5}
 
 
 ## Every ending's dialogue id, in DataEnums.Ending order.
@@ -27,6 +30,12 @@ static func title(id: StringName, catalog: ContentCatalog = null) -> String:
 ## How the ending is reached, in one line, or "".
 static func hint(id: StringName, catalog: ContentCatalog = null) -> String:
 	return _first(id, HINT_STATE, catalog)
+
+
+## una-meta-a-tu-alcance: the island to have reached before `id` is worth naming (KeepsakeData.ONCE_LANDED:
+## a landing first).
+static func try_from_island(id: StringName) -> int:
+	return TRY_FROM.get(id, KeepsakeData.ONCE_LANDED)
 
 
 ## How many of the endings `perfil` holds.

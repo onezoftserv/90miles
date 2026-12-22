@@ -99,7 +99,7 @@ func test_a_solo_player_who_drowns_reads_no_swearing_with_the_setting_on() -> vo
 		seen[line.id] = true
 		for language: String in ["es", "en"]:
 			assert_null(swear.search(DeathLines.text(line, language)), "%s in %s" % [line.id, language])
-	assert_eq(seen.size(), 4, "every drowning line was read")
+	assert_eq(seen.size(), lines.pool(&"drowning").size(), "every drowning line was read")
 	NetManager.leave()
 
 

@@ -37,6 +37,9 @@ msgstr "%d · Made it in %d days"
 msgid "%d · Llegaste en un día"
 msgstr "%d · Made it in one day"
 
+msgid "%d · Tu gente llegó, día %d"
+msgstr "%d · Your people made it, day %d"
+
 msgid "%s  (cerrado)"
 msgstr "%s  (locked)"
 
@@ -400,6 +403,9 @@ msgstr "Show sounds as text"
 msgid "Escógelo en Recuerdos."
 msgstr "Pick it in Recuerdos."
 
+msgid "Eso es pa' tus viajes: en bote ajeno manda el nivel del dueño."
+msgstr "That's for your own runs: on someone else's boat, the owner's level rules."
+
 msgid "Eso no se olvida ni con ron."
 msgstr "Not even rum makes you forget that."
 
@@ -547,6 +553,9 @@ msgstr "The game goes on."
 msgid "La próxima vez no hay quien te haga el cuento."
 msgstr "Next time, nobody's fooling you."
 
+msgid "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
+msgstr "The next one goes easier on you: thirst and hunger −%d%%, %s per island, hits to the raft −%d%%."
+
 msgid "La ruta"
 msgstr "The route"
 
@@ -667,8 +676,11 @@ msgstr "None"
 msgid "Nivel %d (era %d). %s"
 msgstr "Level %d (was %d). %s"
 
-msgid "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
-msgstr "Level %d (was %d): you made it, so the sea gets hard again. %s"
+msgid "Nivel %d (era %d). Llegaste, y el mar se picó: eso es respeto."
+msgstr "Level %d (was %d). You made it, and the sea got choppy about it: that's respect."
+
+msgid "Nivel %d (era %d). Tu gente llegó, y el mar se picó: eso es respeto."
+msgstr "Level %d (was %d). Your people made it, and the sea got choppy about it: that's respect."
 
 msgid "Nivel %d. %s"
 msgstr "Level %d. %s"
@@ -714,6 +726,9 @@ msgstr "Hey, asere, you headed norte too?"
 
 msgid "Pa' la próxima, otro final: %s"
 msgstr "For next time, another ending: %s"
+
+msgid "Pa' la próxima, un final: %s"
+msgstr "For next time, an ending: %s"
 
 msgid "Pa' la próxima: %s. %s"
 msgstr "For next time: %s. %s"
