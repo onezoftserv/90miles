@@ -39,6 +39,7 @@ var shell: GameShell = null
 ## What of the screen the camera hole and the round corners leave, in its pixels; tests answer it.
 var safe_area: Callable = func() -> Rect2: return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
 var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
+var call: PhoneCall = PhoneCall.new()
 # The finger that is the picture's, as a mouse would be, or -1.
 var _picture_finger: int = -1
 # The button or field that finger landed on, or null.
@@ -279,6 +280,11 @@ func _notification(what: int) -> void:
 				controls.let_all_go()
 				_lift_picture_finger()
 				keep_run()
+				if what == NOTIFICATION_APPLICATION_PAUSED:
+					call.leave(shell)
+		NOTIFICATION_APPLICATION_RESUMED:
+			if is_node_ready():
+				call.come_back(shell)
 
 
 ## The phone's back: out of a window or a menu, and from play to the pause menu.

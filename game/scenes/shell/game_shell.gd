@@ -60,6 +60,9 @@ const PUT_AWAY_S: float = 3.0
 var framed: bool = false
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
+## me-estan-llamando: the window while the host's phone is away, or null.
+var away_screen: HostLostScreen = null
+var _focus_before: Variant = null
 ## The run's HUD, or null outside a run.
 var hud: RunHud
 
@@ -686,6 +689,7 @@ func _refresh_lobby() -> void:
 
 
 func _on_host_lost() -> void:
+	_close_away()
 	if _joining:
 		# Lost before the lobby or the run showed: a join that failed, said where it was asked.
 		_joining = false
@@ -732,6 +736,46 @@ func _return_to_run(target: NetJoinTarget) -> void:
 	show_join()
 	(screen as JoinScreen).show_connecting(target.label)
 	_join_target(target)
+
+
+## me-estan-llamando: joins the friend's game this copy is in, or has just lost, once more. False, with nothing
+## changed, when it hosts, plays alone or is in none.
+func join_again() -> bool:
+	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
+		return false
+	_return_to_run(_request.target)
+	return true
+
+
+# me-estan-llamando: the host's phone stopped the game for everybody: a window over the run or the lobby says so
+# until it is back. Under it nothing can be asked of a host who would answer it all late.
+func _on_host_away() -> void:
+	var away: bool = session != null and session.host_away and flow in [Flow.RUN, Flow.LOBBY]
+	if away == (away_screen != null):
+		return
+	if not away:
+		_close_away()
+		return
+	_focus_before = get_viewport().gui_get_focus_owner()
+	if hud != null:
+		hud.pause_menu.resume()
+		hud.set_screen_shown(true)
+	away_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
+	add_child(away_screen)
+	away_screen.back_requested.connect(back_to_title)
+	away_screen.tell_away()
+
+
+func _close_away() -> void:
+	if away_screen == null:
+		return
+	away_screen.queue_free()
+	away_screen = null
+	if hud != null:
+		hud.set_screen_shown(false)
+	if is_instance_valid(_focus_before) and (_focus_before as Control).is_visible_in_tree():
+		(_focus_before as Control).grab_focus()
+	_focus_before = null
 
 
 func _leave_host_lost() -> void:
@@ -907,6 +951,7 @@ func _build_run(as_client: bool = false) -> void:
 	session.local_identity = settings.identity
 	session.removal_recorded.connect(_on_removal_recorded)
 	session.host_lost.connect(_on_host_lost)
+	session.host_away_changed.connect(_on_host_away)
 	_world.add_child(session)
 	island.furnish(session)
 	travel = IslandTravel.new()
@@ -1077,6 +1122,7 @@ func _end_run() -> void:
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.put_aside()
+	_close_away()
 	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.
