@@ -108,7 +108,7 @@ func loose_item_near(session: CoopSession, at: Vector2) -> WorldItem:
 		var item := child as WorldItem
 		if item == null or item.is_queued_for_deletion() or item.concealed or item.harvest_hold_s > 0.0:
 			continue
-		if item.count > tuning.nudge_max_count:
+		if item.count > tuning.nudge_max_count or not item.bundle.is_empty():
 			continue
 		var data := GameState.content.get_entry(&"items", item.item_id) as ItemData
 		if data == null or data.weight > tuning.nudge_max_weight or data.conceal_radius_tiles > 0.0:
@@ -147,8 +147,7 @@ func _nudge(session: CoopSession, toward: PlayerBody, at: Vector2) -> WorldItem:
 	var moved: WorldItem = session.spawn_pickup(item.item_id, item.count, spot)
 	if moved == null:
 		return null
-	moved.uses_left = item.uses_left
-	moved.spoil_left_s = item.spoil_left_s
+	moved.carried_in(item.carried_out())
 	var traps := session.get_node_or_null(NodePath(TrapKeeper.NODE_NAME)) as TrapKeeper
 	if traps != null:
 		traps.relaid(item, moved)

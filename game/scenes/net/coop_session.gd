@@ -353,6 +353,8 @@ func _ready() -> void:
 	LightKeeper.of(self)
 	# fruta-roja: the identify game's looks and what the party knows, on every peer.
 	IdentifyKeeper.of(self)
+	# de-cangrejo: the dead who walk as crabs, on every peer.
+	Cangrejos.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -1115,11 +1117,16 @@ func request_anima(act: int, at: Vector2) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender: int = _sender()
-	if not _allow_request(sender):
-		return
-	var shown: Dictionary = anima.answer(self, sender, act, at, clock.call())
+	if _allow_request(sender):
+		answer_anima(sender, act, at)
+
+
+## Host: does `act` for the dead player of `peer` and shows it to everybody. Whether there was anything to do.
+func answer_anima(peer: int, act: int, at: Vector2) -> bool:
+	var shown: Dictionary = anima.answer(self, peer, act, at, clock.call())
 	if not shown.is_empty():
-		show_anima.rpc(sender, act, shown["at"], shown["to"])
+		show_anima.rpc(peer, act, shown["at"], shown["to"])
+	return not shown.is_empty()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1577,6 +1584,11 @@ func receive_site_built(site_path: NodePath) -> void:
 
 # Host: whether `peer` may ask for something now (a site's live state): the host always, a client
 # within its action limit.
+## Host: whether `peer` may ask for one more thing now (its requests are counted).
+func may_ask(peer: int) -> bool:
+	return _allow_request(peer)
+
+
 func _allow_request(peer: int) -> bool:
 	if peer == HOST_ID:
 		return true
