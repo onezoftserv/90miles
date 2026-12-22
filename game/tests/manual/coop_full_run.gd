@@ -17,8 +17,8 @@ extends Node
 ## playing; client 2 is killed on island 4 and its program started again with `--resume` (a crash
 ## and a rejoin); client 3 joins the run already under way, on island 2.
 ## `--islands=N` stops after N islands; `--seed=N` fixes the run seed; `--deadline=S` is the real time
-## allowed (1500 s); `--speed=X` runs the processes' game time X times as fast (Engine.time_scale;
-## the network keeps real time). `--sea=quiet` keeps every crossing a short quiet one; by default
+## allowed (1500 s); `--speed=X` plays the run X times as fast (`_set_speed`): the same steps of a
+## sixtieth of a game second, more of them a real second; the network keeps real time. `--sea=quiet` keeps every crossing a short quiet one; by default
 ## the first two crossings are quiet and the rest are the rolled ones, with the riders' meters and
 ## the vessel kept up by hooks.
 ##
@@ -46,6 +46,9 @@ const PROGRESS_TOLERANCE: float = 0.03
 const QUIET_CROSSING_S: float = 20.0
 const QUIET_CROSSINGS: int = 2
 const STALL_MS: int = 400
+## Physics steps and drawn frames a game second, as players have. Without the cap a headless program
+## draws frames as fast as its core allows, and four of them left no core for the network.
+const FRAMES_PER_S: int = 60
 ## Exit code a client's program would die with when killed (SIGKILL); the run script restarts it.
 const CRASH_MARK: String = "COOPRUN crashing"
 ## The island a party of four's third client joins on, and the one the second client crashes on.
@@ -187,7 +190,7 @@ func _ready() -> void:
 	else:
 		for file: String in DirAccess.get_files_at(dir):
 			_stale[file] = true
-	Engine.time_scale = speed
+	_set_speed()
 	var who: int = 0 if mode == "host" else slot
 	settings_path = "user://coop_full_run_%s.cfg" % ("host" if who == 0 else "client%d" % who)
 	if who < _langs.size() and Habla.is_locale(_langs[who]):
@@ -207,11 +210,43 @@ func _ready() -> void:
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child(shell)
+	shell.clock = _clock_s
 	if run_seed != 0:
 		var fixed: int = run_seed
 		shell.seed_source = func() -> int: return fixed
 	get_tree().create_timer(deadline_s, true, false, true).timeout.connect(_on_deadline)
 	_main()
+
+
+## `speed` game seconds a real second, in the very steps a player's game takes: both the clock and the
+## number of physics steps a second go up, so each step still simulates 1/60 s.
+func _set_speed() -> void:
+	Engine.time_scale = speed
+	Engine.physics_ticks_per_second = roundi(FRAMES_PER_S * speed)
+	Engine.max_fps = roundi(FRAMES_PER_S * speed)
+
+
+## The clock the shell and the session read (the summary's run time, the host's rate limits on what
+## clients send), in game seconds, so a faster run stays inside the same limits.
+func _clock_s() -> float:
+	return Time.get_ticks_usec() / 1000000.0 * speed
+
+
+## Game seconds this program has simulated: the pauses below count these, so a slow machine gets the
+## game time it was promised.
+func _game_s() -> float:
+	return float(Engine.get_physics_frames()) / FRAMES_PER_S
+
+
+## A time limit of `seconds` from now, for `_is_past`: it holds in game time and in real time both,
+## since some of what the run waits for keeps real time (the network noticing a lost client, a program
+## starting, an island being made).
+func _limit(seconds: float) -> Vector2:
+	return Vector2(_game_s() + seconds, Time.get_ticks_usec() / 1000000.0 + seconds)
+
+
+func _is_past(limit: Vector2) -> bool:
+	return _game_s() >= limit.x and Time.get_ticks_usec() / 1000000.0 >= limit.y
 
 
 ## coop-party-run: a fresh profile for this program: the host's at Experiencia level 2, every one
@@ -285,17 +320,17 @@ func _note(text: String) -> void:
 
 
 func _seconds(seconds: float) -> void:
-	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0 / speed)
-	while Time.get_ticks_msec() < until:
+	var until: float = _game_s() + seconds
+	while _game_s() < until:
 		_serve()
 		await get_tree().physics_frame
 
 
-## Waits until `ready` holds, `timeout_s` game seconds at most; a timeout is a fail unless `quiet`.
+## Waits until `ready` holds, `timeout_s` at most (`_limit`); a timeout is a fail unless `quiet`.
 ## A client answers the host meanwhile.
 func _wait_for(what: String, ready: Callable, timeout_s: float, quiet: bool = false) -> bool:
-	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
-	while Time.get_ticks_msec() < until:
+	var limit: Vector2 = _limit(timeout_s)
+	while not _is_past(limit):
 		_serve()
 		if ready.call():
 			return true
@@ -786,6 +821,7 @@ func _host() -> void:
 	shell.port = port
 	shell.start_host()
 	session = shell.session
+	session.clock = _clock_s
 	if not _check("start_host opened port %d" % port, session != null and not (session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer)):
 		return
 	var first: int = mini(party, 3)
@@ -962,8 +998,8 @@ func _pick_route() -> StringName:
 ## item by the site, and holding on does not pick again (player.gd); a player presses again.
 func _press_until(ready: Callable, timeout_s: float, press_s: float = 2.5) -> bool:
 	_pressing = true
-	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
-	while _pressing and Time.get_ticks_msec() < until and not ready.call():
+	var limit: Vector2 = _limit(timeout_s)
+	while _pressing and not _is_past(limit) and not ready.call():
 		_intent(Vector2.ZERO, true)
 		await _seconds(press_s)
 		if ready.call() or not _pressing:
@@ -1719,6 +1755,7 @@ func _wait_run(timeout_s: float) -> bool:
 		if shell.flow != GameShell.Flow.RUN or shell.session == null:
 			return false
 		session = shell.session
+		session.clock = _clock_s
 		return session.body(session.multiplayer.get_unique_id()) != null
 	return await _wait_for("the run", ready, timeout_s)
 
