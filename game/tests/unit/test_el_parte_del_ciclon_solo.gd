@@ -77,13 +77,13 @@ func test_the_lone_player_reads_the_warning_first_then_where_the_hotel_is() -> v
 	await wait_until(func() -> bool: return not hud.variant_watch.told.is_empty(), 20.0 * PACE)
 	Engine.time_scale = 1.0
 	assert_eq(hud.variant_watch.told, [HOTEL] as Array[StringName], "then the hotel")
-	assert_eq(hud.variant_watch.last_line, "¡Un hotel a medio hacer, allá pa'l sur! Si aguantó tanto ciclón, aguanta otro con nosotros adentro.")
+	assert_eq(hud.variant_watch.last_line, "¡Un hotel a medio hacer, allá pa'l sureste! Si aguantó tanto ciclón, aguanta otro con nosotros adentro.")
 	assert_eq(_bubble(shell).text, hud.variant_watch.last_line)
 
 
 func test_the_way_it_names_is_the_way_the_hotel_lies() -> void:
 	assert_eq(VariantWatch.heading_key(Vector2i(5, -20)), &"heading_north")
-	assert_eq(VariantWatch.heading_key(Vector2i(-12, 22)), &"heading_south")
+	assert_eq(VariantWatch.heading_key(Vector2i(-9, 22)), &"heading_south")
 	assert_eq(VariantWatch.heading_key(Vector2i(20, 3)), &"heading_east")
 	assert_eq(VariantWatch.heading_key(Vector2i(-20, 3)), &"heading_west")
 	var words := HudText.load_default()
@@ -94,9 +94,9 @@ func test_the_way_it_names_is_the_way_the_hotel_lies() -> void:
 		var island := IslandSource.reef_island(chain, 5, run_seed, GameState.content)
 		assert_eq(ChainVariants.signature_poi(island.layout), SHELL, "seed %d: the hotel's own" % run_seed)
 		var way: Vector2i = island.built.poi_cells[SHELL] - island.built.landing_cells()[0]
-		var named: Vector2i = {&"heading_north": Vector2i.UP, &"heading_south": Vector2i.DOWN, &"heading_east": Vector2i.RIGHT, &"heading_west": Vector2i.LEFT}[VariantWatch.heading_key(way)]
-		var ahead: int = way.x * named.x + way.y * named.y
-		assert_gte(ahead, maxi(absi(way.x), absi(way.y)), "seed %d: most of the way there lies that way" % run_seed)
+		var named: String = VariantWatch.heading_key(way)
+		assert_true(named.contains("north") == (way.y < 0) or absi(way.y) * 2 < absi(way.x), "seed %d: %s" % [run_seed, way])
+		assert_true(named.contains("east") == (way.x > 0) or absi(way.x) * 2 < absi(way.y), "seed %d: %s" % [run_seed, way])
 
 
 func test_a_line_that_names_a_way_has_somewhere_to_point() -> void:
@@ -105,13 +105,16 @@ func test_a_line_that_names_a_way_has_somewhere_to_point() -> void:
 		var chain := GameState.content.get_entry(&"chains", id) as ChainData
 		if chain == null:
 			continue
-		assert_false(chain.landing_line("es").contains(VariantWatch.HEADING) and chain.signature_poi_id.is_empty(), "%s" % id)
+		assert_eq(chain.landing_line("es").contains(VariantWatch.HEADING), chain.landing_line("en").contains(VariantWatch.HEADING), "%s in both languages" % id)
+		if chain.landing_line("es").contains(VariantWatch.HEADING):
+			pointing += 1
+			assert_false(chain.signature_poi_id.is_empty(), "%s" % id)
 		for variant: ChainVariantData in chain.variants:
 			assert_eq(variant.landing_line("es").contains(VariantWatch.HEADING), variant.landing_line("en").contains(VariantWatch.HEADING), "%s in both languages" % variant.id)
 			if variant.landing_line("es").contains(VariantWatch.HEADING):
 				pointing += 1
 				assert_false(variant.signature_poi_id.is_empty() and chain.signature_poi_id.is_empty(), "%s" % variant.id)
-	assert_eq(pointing, 1, "the hotel's")
+	assert_eq(pointing, 6, "the hotel's, and pa-donde-queda's five")
 
 
 func test_what_the_storm_does_under_a_screen_is_told_after_it() -> void:

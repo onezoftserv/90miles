@@ -116,7 +116,8 @@ func test_the_line_in_both_languages_and_nobody_elses() -> void:
 		var chain := GameState.content.get_entry(&"chains", id) as ChainData
 		if chain != null and not chain.landing_line("es").is_empty():
 			spoken.append(chain.id)
-	assert_eq(spoken, [CHAIN] as Array[StringName], "every other standard island says nothing, as before")
+	# pa-donde-queda: the keeper's house and the family's, out of the picture on nearly every landing too.
+	assert_eq(spoken, [&"lighthouse_caridad", &"storm_family", CHAIN] as Array[StringName], "every other standard island says nothing, as before")
 	var wreck := GameState.content.get_entry(&"chains", CHAIN) as ChainData
 	assert_eq(wreck.landing_line("es"), LINE_ES)
 	assert_eq(wreck.landing_line("en"), LINE_EN)

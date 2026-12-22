@@ -55,8 +55,8 @@ name_es = "La cantera"
 name_en = "The quarry"
 description_es = "El mismo lomo de piedra pelá, pero sin pájaros: aquí cortaban bloques pa' las casas y dejaron un hueco que el aguacero llenó. Agua dulce hay, la que hay, y no vuelve. Piedras sueltas sobran; ojo dónde pisas."
 description_en = "The same bare ridge of rock, but no birds: they cut blocks here for houses and left a pit the downpour filled. There's fresh water, what there is of it, and it doesn't come back. Loose stones everywhere; watch your step."
-landing_line_es = "Bloques cortaos... Esto fue una cantera. Por ahí tiene que haber agua."
-landing_line_en = "Cut blocks... This was a quarry. There's got to be water somewhere."
+landing_line_es = "Bloques cortaos... Esto fue una cantera. Allá pa'l {rumbo} tiene que haber agua."
+landing_line_en = "Cut blocks... This was a quarry. There's got to be water, off to the {rumbo}."
 signature_poi_id = &"cantera"
 poi_walk_s = Dictionary[StringName, Vector2]({
 &"cantera": Vector2(6, 30)
