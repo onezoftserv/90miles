@@ -30,9 +30,9 @@ Main 2428cdd8 with and without this change, the run bot, the same seeds from 1. 
 | --- | --- | --- | --- |
 | Careful, alone (`attentive --sight=11`) | 35 to 55% | 50 of 72 (69%) | 49 of 72 (68%) |
 | Careful, four players | 35 to 55% | 9 of 24 (38%) | 10 of 24 (42%) |
-| Veteran, alone (`--meta=0`) | at most 65% | 16 of 40 (40%) | 16 of 40 (40%) |
+| Veteran, alone (`--meta=0`) | at most 65% | 17 of 40 (42%) | 16 of 40 (40%) |
 | Novice, alone, nothing carried | at most 15% | 0 of 20 | 0 of 20 |
-| Novice, alone, everything carried (`--meta`) | 35 to 55% | 13 of 40 (33%) | 14 of 40 (35%) |
+| Novice, alone, everything carried (`--meta`) | 35 to 55% | 14 of 40 (35%) | 14 of 40 (35%) |
 
 - **Healing moves nobody's odds.** Runs end by thirst, the sea and the patrol, and none of them is a matter of how much health is left.
 - **The careful player alone was over the band before this change** and still is. It is not retuned here: the veteran and the four players sit low in theirs, and thirst, the lever that is known to work, would take all three down together. It wants a change of its own.
