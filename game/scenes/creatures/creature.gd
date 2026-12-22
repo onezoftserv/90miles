@@ -26,6 +26,8 @@ var brain: CreatureBrain
 var world: CreatureWorld = null
 ## What it stole, item id to count.
 var carried: Dictionary[StringName, int] = {}
+# What each of them was like when it was taken: its freshness and, for a tool, its uses.
+var _carried_stacks: Dictionary[StringName, InventorySlot] = {}
 ## Where it lives (a gull's palm).
 var nest: Vector2 = Vector2.ZERO
 ## la-nevera-a-la-deriva (creatures-ai "A home range given by a set piece"), host: a home range of its
@@ -399,6 +401,44 @@ func loot_offset(piece: int) -> Vector2:
 
 
 # Host: the loot on the ground, the kill counted, the puff on every peer, and gone.
+## Host: it takes `count` of `id` as they were: `uses` left and `spoil_left_s` of freshness, -1 for a
+## fresh one. Call it only for what it really took.
+func carry(id: StringName, count: int, uses: int = -1, spoil_left_s: float = -1.0) -> void:
+	var had: int = carried.get(id, 0)
+	var item := GameState.content.get_entry(&"items", id) as ItemData
+	var arriving: float = spoil_left_s if spoil_left_s >= 0.0 or item == null else item.spoil_s
+	var stack: InventorySlot = _carried_stacks.get(id)
+	if had == 0 or stack == null:
+		stack = InventorySlot.new()
+		stack.uses_left = uses
+		stack.spoil_left_s = arriving
+		_carried_stacks[id] = stack
+	else:
+		stack.spoil_left_s = (stack.spoil_left_s * had + arriving * count) / float(had + count)
+	carried[id] = had + count
+
+
+## Host: the uses left of the `id` it carries, -1 for a fresh one.
+func carried_uses(id: StringName) -> int:
+	var stack: InventorySlot = _carried_stacks.get(id)
+	return -1 if stack == null else stack.uses_left
+
+
+## Host: the freshness left of the `id` it carries, -1 for a fresh one.
+func carried_spoil(id: StringName) -> float:
+	var stack: InventorySlot = _carried_stacks.get(id)
+	return -1.0 if stack == null else stack.spoil_left_s
+
+
+## The stack `inventory` would give up first for `id` (`remove_id`'s), as it is now; an empty one when
+## it carries none. Read it before taking the unit.
+static func stack_of(inventory: Inventory, id: StringName) -> InventorySlot:
+	for slot: InventorySlot in inventory.slots:
+		if not slot.is_empty() and slot.item_id == id:
+			return slot.copy()
+	return InventorySlot.new()
+
+
 func _die() -> void:
 	slain = true
 	health_left = 0.0
@@ -417,7 +457,9 @@ func _die() -> void:
 		# What it stole falls where it died.
 		for id: StringName in carried:
 			if carried[id] > 0:
-				session.spawn_pickup(id, carried[id], position + loot_offset(piece), 0.0, position)
+				var dropped := session.spawn_pickup(id, carried[id], position + loot_offset(piece), 0.0, position)
+				dropped.uses_left = carried_uses(id)
+				dropped.spoil_left_s = carried_spoil(id)
 				piece += 1
 		carried.clear()
 		# coop-full-run: a counted kill is counted by every client too (its album).

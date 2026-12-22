@@ -249,3 +249,72 @@ func test_a_nest_kicked_by_day_is_not_kicked_again_after_its_raid() -> void:
 	assert_false(nest.shoo(body), "not until the night has ended")
 	brain.grow()
 	assert_true(nest.shoo(body), "whole again after the night")
+
+
+# --- 8: what was stolen comes back as it was ----------------------------------------------------
+
+func _stale_fish(cell: Vector2i) -> WorldItem:
+	var stash := rig.pickup(&"fish_raw", 1, cell)
+	stash.spoil_left_s = 5.0
+	return stash
+
+
+func _fish_in(body: PlayerBody) -> InventorySlot:
+	for slot: InventorySlot in body.inventory.slots:
+		if slot.item_id == &"fish_raw":
+			return slot
+	return null
+
+
+func test_a_caught_rat_gives_back_the_stale_fish_it_took() -> void:
+	var rat := rig.creature(&"rata", Vector2i(3, 10))
+	var body := rig.player(Vector2i(3, 11))
+	(rat.brain as NightThief)._steal(rat, rig.world, _stale_fish(Vector2i(3, 10)))
+	assert_true(rat.brain.shoo(rat, body))
+	assert_almost_eq(_fish_in(body).spoil_left_s, 5.0, 0.01)
+
+
+# A creature under a session of its own, so what it drops at its death lies somewhere.
+func _in_session(id: StringName, session: CoopSession) -> Creature:
+	var made := Creature.make(GameState.content.get_entry(&"creatures", id) as CreatureData)
+	made.world = rig.world
+	made.position = CreatureRig.center(Vector2i(3, 10))
+	session.add_child(made)
+	return made
+
+
+func _solo_session() -> CoopSession:
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	return session
+
+
+func _assert_one_stale_fish_dropped(session: CoopSession) -> void:
+	var found: Array[WorldItem] = []
+	for node: Node in session.find_children("*", "", true, false):
+		if node is WorldItem and (node as WorldItem).item_id == &"fish_raw":
+			found.append(node as WorldItem)
+	assert_eq(found.size(), 1)
+	if found.size() == 1:
+		assert_almost_eq(found[0].spoil_left_s, 5.0, 0.01)
+
+
+func test_a_killed_raid_crab_drops_the_stale_fish_it_took() -> void:
+	var session := _solo_session()
+	var crab := _in_session(&"raid_crab", session)
+	(crab.brain as NightRaid)._take_from_ground(crab, rig.world, _stale_fish(Vector2i(3, 10)))
+	crab.struck(1000.0, session.body(1))
+	_assert_one_stale_fish_dropped(session)
+
+
+# A decoy taken out of the hand keeps its freshness too.
+func test_a_stale_fish_given_to_a_dog_is_dropped_as_it_was() -> void:
+	var session := _solo_session()
+	var dog := _in_session(&"perro_jibaro", session)
+	var body := rig.player(Vector2i(3, 11))
+	body.inventory.add(&"fish_raw", 1, -1, 5.0)
+	body.held_slot = 0
+	assert_true(Feeding.feed(dog, body))
+	dog.struck(1000.0, body)
+	_assert_one_stale_fish_dropped(session)

@@ -217,7 +217,8 @@ func fed(creature: Creature, by: PlayerBody, counter: CreatureCounterData) -> bo
 	var item: ItemData = ToolVerbs.held_item(by)
 	if item == null or creature.world == null:
 		return false
-	creature.carried[item.id] = creature.carried.get(item.id, 0) + 1
+	var stack: InventorySlot = by.inventory.slots[ToolVerbs.held_slot(by)]
+	creature.carry(item.id, 1, stack.uses_left, stack.spoil_left_s)
 	_begin_feast(creature, creature.world, counter.duration_s)
 	return true
 
@@ -467,8 +468,10 @@ func _land(creature: Creature, world: CreatureWorld, target: PlayerBody) -> void
 	_restart_pause(creature, world)
 	var item: ItemData = ToolVerbs.held_item(target)
 	var counter := Feeding.counter_for(creature.data, item) if item != null else null
-	if counter != null and counter.response == CreatureCounterData.Response.DECOY and target.inventory.remove_id(item.id, 1):
-		creature.carried[item.id] = creature.carried.get(item.id, 0) + 1
+	if counter != null and counter.response == CreatureCounterData.Response.DECOY:
+		var stack: InventorySlot = target.inventory.slots[ToolVerbs.held_slot(target)].copy()
+		target.inventory.remove_id(item.id, 1)
+		creature.carry(item.id, 1, stack.uses_left, stack.spoil_left_s)
 		_begin_feast(creature, world, counter.duration_s)
 		return
 	world.pinch(target, creature.data)
