@@ -171,4 +171,4 @@ The game reads the API URL from `game/config/backend.cfg`. Never put AWS keys in
 
 ## License
 
-Code: MIT. Design docs and writing: all rights reserved. Third-party assets keep their own licenses (listed in `docs/ASSETS.md`).
+All rights reserved: see [LICENSE](LICENSE). The repository is public to be read, not reused. What a player may do with a copy of the game is in [tools/build/LICENCIA.txt](tools/build/LICENCIA.txt), which goes in every zip. Third-party art, sounds and fonts keep their own licenses (listed in `game/assets/CREDITS.md`).

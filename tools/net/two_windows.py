@@ -57,7 +57,21 @@ def press(shown, name, hold_s=TAP_S):
         time.sleep(wait_s)
 
 
+def clear_dead_screen(n):
+    """An Xvfb that was killed leaves its lock and socket, and a new one then refuses to start."""
+    try:
+        with open(f"/tmp/.X{n}-lock") as lock:
+            os.kill(int(lock.read()), 0)
+    except (FileNotFoundError, ValueError, ProcessLookupError):
+        for left in (f"/tmp/.X{n}-lock", f"/tmp/.X11-unix/X{n}"):
+            if os.path.exists(left):
+                os.remove(left)
+    except PermissionError:
+        pass
+
+
 def start(n, args):
+    clear_dead_screen(n)
     home = path("home", n)
     os.makedirs(home, exist_ok=True)
     if not os.path.exists(f"/tmp/.X11-unix/X{n}"):

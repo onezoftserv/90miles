@@ -30,9 +30,9 @@ PICTURE = (640, 360)
 # with, the name window's field and its button, an oficio.
 SOLO = (160, 178)
 GO_ON = (160, 156)
-NAME = (320, 179)
-NAME_DONE = (320, 200)
-OFICIO = (176, 133)
+NAME = (320, 170)
+NAME_DONE = (320, 209)
+OFICIO = (104, 47)
 WHO = "Yunior"
 # In units from the glass's left and bottom edges: clear of a camera hole, and pushed too little to run.
 STICK = (110, 60)

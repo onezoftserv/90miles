@@ -3,13 +3,15 @@ extends Resource
 ## One line of the game's credits (design.md D10): a pack, palette or font the game ships files
 ## from, with what its licence asks for. Kept in res://assets/art/credits.tres (ArtCredits), which
 ## the credits screen reads and test_art_credits.gd checks against every License.txt under
-## res://assets/art and game/assets/CREDITS.md.
+## res://assets/art and res://assets/audio, and game/assets/CREDITS.md.
 
 ## The credits screen's groups, in its order (design.md D10): the CC BY packs whose licence asks
-## for the credit, then the courtesy lines (CC0 packs, the palette), then the OFL fonts.
-enum Group { ATTRIBUTION, COURTESY, FONT }
+## for the credit, then the courtesy lines (CC0 packs and recordings, the palette), then the OFL fonts, then the
+## engine (las-cuentas-claras).
+enum Group { ATTRIBUTION, COURTESY, FONT, ENGINE }
 
 const FONT_LICENCE_PREFIX: String = "SIL OFL"
+const ENGINE_LICENCE: String = "MIT"
 
 ## The pack's name as its author gives it.
 @export var pack: String = ""
@@ -37,4 +39,6 @@ func group() -> Group:
 		return Group.ATTRIBUTION
 	if licence.begins_with(FONT_LICENCE_PREFIX):
 		return Group.FONT
+	if licence == ENGINE_LICENCE:
+		return Group.ENGINE
 	return Group.COURTESY
