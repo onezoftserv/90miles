@@ -19,7 +19,7 @@ A standing NPC with a balseros file SHALL be a group: the one who talks, and one
 - **THEN** no camp stands there
 
 ### Requirement: The other balseros compete
-By day, every 45 s, one mate SHALL walk to the nearest coconut on a palm or piece of driftwood the island laid, within 24 tiles, take one unit if it is still there, and carry it to the pile. They SHALL take at most 3 units of each a stay, never a palm's last coconut, never a thing a player laid down, and never one within 3 tiles of a living player.
+By day, every 45 s, one mate SHALL walk to the nearest coconut on a palm or piece of driftwood the island laid, within 24 tiles, take one unit if it is still there, and carry it to the pile. They SHALL take at most 3 units of each a stay, never a palm's last coconut, never from the last 3 of an item lying for each player of the party, never a thing a player laid down, and never one within 3 tiles of a living player.
 
 #### Scenario: A mate takes driftwood
 - **GIVEN** one offline player far from a piece of driftwood the island laid, by day

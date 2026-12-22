@@ -36,6 +36,9 @@ const PATH: String = "res://resources/npc_balseros_%s.tres"
 @export var player_gap_tiles: float = 3.0
 ## Coconuts always left on a palm.
 @export var palm_keeps: int = 1
+## Units of an item always left lying on the island for each player of the party: they take only from
+## what there is plenty of.
+@export var ground_keeps_each: int = 3
 @export var walk_tiles_s: float = 2.5
 
 @export_group("Robbing")

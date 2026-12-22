@@ -338,9 +338,15 @@ func _worth_it(data: BalserosData, camp: Camp) -> Array[Trip]:
 		return found
 	var targets: Array[Node2D] = []
 	targets.assign(island.palms)
-	targets.append_array(island.laid_pickups())
+	var lying: Dictionary[StringName, int] = {}
+	for pickup: WorldItem in island.laid_pickups():
+		targets.append(pickup)
+		lying[pickup.item_id] = lying.get(pickup.item_id, 0) + pickup.count
+	var keeps: int = data.ground_keeps_each * session().peer_ids().size()
 	for target: Node2D in targets:
 		var item_id: StringName = _spare(target, data)
+		if target is WorldItem and lying.get(item_id, 0) <= keeps:
+			continue
 		if data.gather_items.has(item_id) and camp.taken.get(item_id, 0) < data.gather_most:
 			var trip := Trip.new()
 			trip.target = target

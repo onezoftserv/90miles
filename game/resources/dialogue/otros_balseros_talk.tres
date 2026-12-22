@@ -223,6 +223,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_trade_gift_1"
 speaker_id = &"otros_balseros"
 text_es = "¿De regalo? Coño, qué lindo. Eso ya no se ve."
+text_es_soft = "¿De regalo? Caramba, qué lindo. Eso ya no se ve."
 text_en = "A gift? Damn, that's sweet. You don't see that anymore."
 emotion = 7
 

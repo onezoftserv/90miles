@@ -167,7 +167,7 @@ func test_a_mate_takes_the_islands_driftwood_and_not_yours() -> void:
 			wood = lying
 	assert_not_null(wood, "the coast cay lays driftwood")
 	_strip_island()
-	wood.count = 2
+	wood.count = 4
 	var yours := shell.session.spawn_pickup(WOOD, 1, group.camp_of(GROUP).pile + Vector2(TILE, 0.0))
 	assert_false(shell.island.laid_pickups().has(yours))
 	# Moved within their reach, wherever the flotsam lies on this cay.
@@ -178,11 +178,18 @@ func test_a_mate_takes_the_islands_driftwood_and_not_yours() -> void:
 			wood.global_position = shell.session.to_global(at)
 			break
 	await _one_trip()
-	assert_eq(wood.count, 1)
+	assert_eq(wood.count, 3)
 	assert_eq(_goods().get(WOOD, 0), 3)
 	assert_eq(yours.count, 1, "what you put down stays yours")
 	await _one_trip()
-	assert_true(wood.is_queued_for_deletion(), "the last piece goes with the pick-up")
+	assert_eq(wood.count, 3, "three stay for the one of you")
+	var data := group.balseros_of(GROUP)
+	var keeps: int = data.ground_keeps_each
+	data.ground_keeps_each = 0
+	wood.count = 1
+	await _one_trip()
+	data.ground_keeps_each = keeps
+	assert_true(wood.is_queued_for_deletion(), "a last piece goes with the pick-up")
 	assert_eq(_goods().get(WOOD, 0), 4)
 	await _one_trip()
 	assert_eq(yours.count, 1)
