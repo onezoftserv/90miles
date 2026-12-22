@@ -74,13 +74,7 @@ func _first(shell: GameShell) -> void:
 	_say(true, "the solo run starts")
 	await _seconds(3.0)
 	var body: Node2D = shell.session.body(shell.session.multiplayer.get_unique_id())
-	var from: Vector2 = body.global_position
-	var walked: float = 0.0
-	for way: Key in [KEY_D, KEY_A, KEY_S, KEY_W]:
-		_press(way, true)
-		await _seconds(1.0)
-		_press(way, false)
-		walked = maxf(walked, body.global_position.distance_to(from))
+	var walked: float = await _walk(body)
 	_say(walked > 8.0, "the keys walk the player (%.0f px)" % walked)
 	await _shoot()
 	await _key(KEY_ESCAPE)
@@ -130,14 +124,8 @@ func _cut(shell: GameShell) -> void:
 func _leave(shell: GameShell) -> void:
 	if not await _go_on(shell, shell.screen as TitleScreen):
 		return
-	var from: Vector2 = _body(shell).global_position
-	_press(KEY_D, true)
-	await _seconds(1.0)
-	_press(KEY_D, false)
-	_press(KEY_A, true)
-	await _seconds(1.0)
-	_say(_body(shell).global_position.distance_to(from) > 4.0, "the run gone on with is played")
-	_press(KEY_A, false)
+	var walked: float = await _walk(_body(shell))
+	_say(walked > 8.0, "the run gone on with is played (%.0f px)" % walked)
 	await _answer(shell, shell.hud.pause_menu.leave_button)
 	if not await _until(func() -> bool: return shell.flow == GameShell.Flow.TITLE):
 		_say(false, "leaving for later goes to the title (%s)" % shell.hud.pause_menu.line.text)
@@ -175,6 +163,18 @@ func _answer(shell: GameShell, button: Button) -> void:
 	if box != null:
 		box.confirm_button.grab_focus()
 		await _key(KEY_ENTER)
+
+
+# Every way for a second each; how far from the start it ever got.
+func _walk(body: Node2D) -> float:
+	var from: Vector2 = body.global_position
+	var walked: float = 0.0
+	for way: Key in [KEY_D, KEY_A, KEY_S, KEY_W]:
+		_press(way, true)
+		await _seconds(1.0)
+		_press(way, false)
+		walked = maxf(walked, body.global_position.distance_to(from))
+	return walked
 
 
 func _plays(shell: GameShell) -> bool:
