@@ -353,6 +353,9 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] A dropped connection does not cost you the night (2026-12-22, `lo-que-ya-llevaba`): a player who rejoins keeps the hours slept, the texts read, the radio heard and their ended crossing, and is paid for none of them twice. Two whole runs over a bad line (220 and 300 ms, up to 5% loss) passed; `COOP_LINK` plays more
 - [x] A lost connection leads back in (2026-12-22, `vuelve-a-entrar`): the host-lost screen offers "Volver a entrar" to the same host and says the body waits 90 seconds; a host silent for 2 seconds is said on the notice row and the player stands instead of being thrown back
 - [x] `toronjas-y-camaras` (2026-12-22): one or two bicycle tubes on the flotsam line three times in ten, and a grapefruit each dawn in the lighthouse's old garden
+- [x] `bajo-cubierta`: found playing the shipwreck reef as one island (2026-12-22): at noon the heat went on climbing inside the freighter, and it rained in her galley, because only the camp's nine cells were shade. Every floor of a ship's rooms is shade and a roof now. Test `test_bajo_cubierta_solo.gd` (1 player, offline)
+- [x] `la-proa-no-es-cueva`: found playing the shipwreck reef as one island (2026-12-22): the tide took the freighter's shaded camp for the reef's cave and dug its chamber in or by the ship on every seed (inside her on 10 of 40, across her only way out on foot on one). An island with a ship aground has no chamber now. Test `test_la_proa_no_es_cueva_solo.gd` (1 player, offline)
+- [x] `un-barco-a-la-vista`: found playing the shipwreck reef as one island (2026-12-22): the freighter lies two or three screens east of the landing and nothing there said so. A chain may carry a landing line of its own now, and the player says there is a ship. A landing line shows for as long as it takes to read. Test `test_un_barco_a_la_vista_solo.gd` (1 player, offline)
 
 ## 6. Milestone D — Threats and stealth
 
@@ -395,6 +398,7 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
   - [x] `la-hazana`: feats (the tiger killed or driven off, a moray killed, a barracuda school broken) are written in every libreta once a run
 - [x] `el-rayo-en-el-palo` (2026-12-22): a crossing's squall brings lightning. With the sail up a bolt goes for the mast, burns the sail and takes 20 health from whoever stands there; with it down, or on a raft without one, every bolt falls in the water. Bands not re-measured: the run bot's raft has no sail
 - [x] `el-agua-mala-en-la-orilla` (2026-12-22): the trade wind carries the man o' war to the lee, and the falling tide leaves it on the sand, where it still stings a bare foot (not tire sandals) until the water is back
+- [x] `cada-cual-en-su-cubierta`: found playing the shipwreck reef as one island (2026-12-22). The ship's rats keep three tiles off a player and bite only who walks up to them (6 to 12 bites a visit before, 0 to 4 now); the night's land crabs never climb her plates, so the galley's food no longer fills her one way out with them; El Tigre comes at twice her speed when the engine's iron rings, and gets there while you still dive. All three are creature data (`wary_tiles`, `shunned_terrain`, `called_speed_mult`). Tests in `test_los_ratones.gd`, `test_night_thief.gd`, `test_la_sala_de_maquinas.gd`, `test_creature_nav.gd` (1 player each)
 
 ## 7. Milestone E — People
 
