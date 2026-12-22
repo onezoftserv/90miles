@@ -108,6 +108,8 @@ var drift: CrossingDrift = CrossingDrift.new()
 var overboard: CrossingOverboard = CrossingOverboard.new()
 ## golpe-de-mar (crossing "Golpe de mar"): who holds on, and the swells that landed.
 var swell: CrossingSwell = CrossingSwell.new()
+## la-borda: what a rider's walk does at the edge of their deck.
+var edge: DeckEdge = DeckEdge.new()
 ## pesca-de-arrastre (crossing "Stern line"): the shared deck's hand line and the fish on it.
 var troll: CrossingTroll = CrossingTroll.new()
 ## botella-al-mar (crossing "Bottle with a note"): who fished the bottle out.
@@ -1237,6 +1239,17 @@ func receive_result(data: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
+	_keep_own_rider_on()
+
+
+# la-borda, clients: the player this peer predicts stays on the planks until the host says they fell.
+func _keep_own_rider_on() -> void:
+	if finished or not is_inside_tree() or multiplayer.is_server():
+		return
+	var own: int = multiplayer.get_unique_id()
+	var body := body_of(own)
+	if body != null and (rider_state(own) == Rider.ABOARD or rider_state(own) == Rider.TIED) and vessel_of(own).intact():
+		DeckEdge.keep_on(deck_rect_of(own), body)
 
 
 func _process(delta: float) -> void:
@@ -1483,13 +1496,21 @@ func _tick_rider(peer: int, delta: float) -> void:
 		_set_state(peer, Rider.DEAD)
 		return
 	var state: Rider = rider_state(peer)
-	if (state == Rider.ABOARD or state == Rider.TIED) and TerrainQuery.is_water(sea.terrain_at(body.cell())):
+	# la-borda: a walk stops at the deck's edge; only one that goes on pushing steps off it.
+	if (state == Rider.ABOARD or state == Rider.TIED) and _walked_off(peer, body, delta):
 		throw_in(peer)
 		state = rider_state(peer)
 	if state == Rider.IN_WATER:
 		_swim(body, delta)
 	var inside: Rect2 = sea_rect().grow(-EDGE_GAP_PX)
 	body.global_position = body.global_position.clamp(inside.position, inside.end)
+
+
+# A vessel afloat holds a walk at its edge a moment; with none under them a rider is in the sea at once.
+func _walked_off(peer: int, body: PlayerBody, delta: float) -> bool:
+	if vessel_of(peer).intact():
+		return edge.leaves(self, peer, body, delta)
+	return TerrainQuery.is_water(sea.terrain_at(body.cell()))
 
 
 # Keeping up with the vessel is swimming whether or not the rider moves; with no energy left the
@@ -1952,6 +1973,19 @@ func _paddle_in_reach(body: PlayerBody, peer: int, side: int) -> bool:
 		if body.global_position.distance_to(paddle.global_position) <= PlayerBody.HOLD_REACH_PX:
 			return true
 	return false
+
+
+## piedra-al-frente: whether `peer` has a vessel afloat with a paddle.
+func may_paddle(peer: int) -> bool:
+	return not _paddles.is_empty() and vessel_of(peer).intact()
+
+
+## piedra-al-frente: whether `peer` holds a paddle now, as any peer sees its own rider.
+func is_at_paddle(peer: int) -> bool:
+	var body := body_of(peer)
+	if body == null or not body.intent.interact_held or rider_state(peer) != Rider.ABOARD or not may_paddle(peer):
+		return false
+	return _paddle_in_reach(body, peer, CrossingSteer.WEST) or _paddle_in_reach(body, peer, CrossingSteer.EAST)
 
 
 # Two paddles on the shared deck, just inside its west and east edges; or two beside each board,

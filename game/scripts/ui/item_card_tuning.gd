@@ -4,7 +4,7 @@ extends Resource
 ## Drawing only: nothing here is read by the simulation. Each words entry is (Spanish, English).
 
 const STANDARD_PATH: String = "res://resources/item_card_tuning.tres"
-const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"uses_left", &"use", &"use_other", &"use_needs", &"good_for", &"in_hand", &"fuel", &"makes", &"spoils", &"spoils_left", &"on_pickup", &"hint", &"minutes", &"seconds"]
+const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"uses_left", &"use", &"use_other", &"use_needs", &"good_for", &"cooks", &"dries", &"in_hand", &"fuel", &"makes", &"spoils", &"spoils_left", &"on_pickup", &"hint", &"minutes", &"seconds", &"hit", &"hit_unaware", &"hit_reach", &"hit_bleeds"]
 
 @export_group("Layout")
 ## The card's width, and the y its bottom edge sits on: above the notice row, clear of the meters.

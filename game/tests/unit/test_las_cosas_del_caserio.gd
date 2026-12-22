@@ -12,6 +12,8 @@ const ART_DIR: String = "res://assets/art/structures/"
 const COAST: StringName = &"coast_cay"
 const VILLAGE: StringName = &"caserio"
 const TILE: float = 16.0
+## How far (tiles) everyone of a set piece stands from where Ramón ties his boat.
+const BOAT_CLEAR_TILES: float = 4.0
 
 var settings_path: String = UserTmp.path("test_las_cosas_del_caserio_settings.cfg")
 
@@ -139,3 +141,8 @@ func test_alone_in_the_village_the_street_the_dock_and_the_party() -> void:
 			var cell := Vector2i((prop.global_position / TILE).floor())
 			assert_false(TerrainQuery.is_water(island.built.terrain.terrain_at(cell)), "%s: %s on dry land" % [site_name, prop.name])
 			assert_false(island.built.shelter_cells.has(cell), "%s: %s not in a house" % [site_name, prop.name])
+		# el-que-no-tenia-bote: a guest stood in the bay, and the party stood round Ramón's boat.
+		for figure: BalseroMate in (site.look as SetPiecePeople).figures:
+			var cell := Vector2i((figure.global_position / TILE).floor())
+			assert_false(TerrainQuery.is_water(island.built.terrain.terrain_at(cell)), "%s: %s on dry land" % [site_name, figure.name])
+			assert_gt(figure.global_position.distance_to(IslandLayout.cell_center(island.built.route_starts[&"esperanza_ii"])), BOAT_CLEAR_TILES * TILE, "%s: %s leaves Ramón's boat alone" % [site_name, figure.name])

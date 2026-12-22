@@ -54,6 +54,10 @@ const MAX_CONFISCATED: int = 16
 ## The speaker id of a line a player says (the plea).
 const PLAYER_SPEAKER: StringName = &"player"
 const START_STATE: StringName = &"open"
+## por-que-vinieron: the state after which the act states how the party was found: the state
+## `found_<cause>` of the scene, when it has one.
+const ACT_STATE: StringName = &"act"
+const FOUND_PREFIX: String = "found_"
 ## A sanity bound on a host message.
 const MAX_LINES: int = 64
 
@@ -84,6 +88,8 @@ var returned: bool = false
 var _session: CoopSession = null
 var _scene_id: StringName = DEFAULT_SCENE_ID
 var _next_backdrop: int = Backdrop.ISLAND
+# por-que-vinieron: what brought the boat of the last capture (a PatrolData.ALERT_CAUSES id), or none.
+var _brought_by: StringName = &""
 var _lines: Array[Dictionary] = []
 var _index: int = -1
 var _left_s: float = 0.0
@@ -137,13 +143,16 @@ func queue_check() -> void:
 func on_captured(body: PlayerBody, boat: Creature) -> void:
 	if boat != null and boat.data != null and boat.data.patrol != null and not boat.data.patrol.capture_dialogue_id.is_empty():
 		_scene_id = boat.data.patrol.capture_dialogue_id
+	if boat != null and boat.brain is PatrolRoute:
+		_brought_by = (boat.brain as PatrolRoute).brought_by
 	queue_check()
 
 
-## Host (la-avioneta), from a crossing's cutter: the next whole-party capture plays `scene_id` (empty:
+## Host (la-avioneta), from a crossing's cutter (whose boat no island alert brought): the next whole-party capture plays `scene_id` (empty:
 ## `la_captura`), en-alta-mar: before `at` (a Backdrop).
 func play_next(scene_id: StringName, at: Backdrop = Backdrop.ISLAND) -> void:
 	_next_backdrop = at
+	_brought_by = &""
 	_scene_id = scene_id if not scene_id.is_empty() else DEFAULT_SCENE_ID
 
 
@@ -275,6 +284,7 @@ func _finish() -> void:
 	# la-avioneta: a scene of the cutter's own plays once.
 	_scene_id = DEFAULT_SCENE_ID
 	_next_backdrop = Backdrop.ISLAND
+	_brought_by = &""
 	var stays: bool = stays_for_want_of_an_island(outcome)
 	var here: bool = outcome == null or not travels(outcome) or stays
 	if stays:
@@ -363,6 +373,11 @@ func _resolve(scene: DialogueData) -> Array[Dictionary]:
 			lines.append({"id": line.id, "speaker": speaker_id, "peer": speaker_peer if speaker_id == PLAYER_SPEAKER else 0, "text": line.text_es})
 			if lines.size() >= MAX_LINES:
 				return lines
+		if state == ACT_STATE and not _brought_by.is_empty():
+			var found := _entry(scene, StringName(FOUND_PREFIX + String(_brought_by)), actor)
+			if found != null:
+				for line: DialogueLineData in found.lines:
+					lines.append({"id": line.id, "speaker": scene.npc_id, "peer": 0, "text": line.text_es})
 		if entry.next_state.is_empty():
 			_outcome = entry
 		state = entry.next_state

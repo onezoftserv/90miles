@@ -9,6 +9,9 @@ uniform vec3 lights[24];
 uniform float edge_px = 24.0;
 uniform float steps = 3.0;
 uniform vec2 view_size = vec2(640.0, 360.0);
+// que-se-lea: the plates of what is said (left, top, right, bottom): the dark does not cover them.
+uniform int said_count = 0;
+uniform vec4 said[8];
 
 void fragment() {
 	vec2 at = UV * view_size;
@@ -18,5 +21,10 @@ void fragment() {
 		lit = max(lit, clamp((lights[i].z - d) / max(edge_px, 0.001), 0.0, 1.0));
 	}
 	lit = ceil(lit * steps) / max(steps, 1.0);
+	for (int i = 0; i < said_count; i++) {
+		if (all(greaterThanEqual(at, said[i].xy)) && all(lessThan(at, said[i].zw))) {
+			lit = 1.0;
+		}
+	}
 	COLOR = vec4(0.0, 0.0, 0.03, darkness * (1.0 - lit));
 }

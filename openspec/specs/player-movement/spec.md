@@ -39,7 +39,7 @@ The player SHALL move on land with WASD/left stick at 4 tiles/s walking, 6 runni
 - **THEN** their stealth state is visible
 
 ### Requirement: Swimming
-The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float and drifts with current. On an island a player who runs out of energy in the water SHALL be winded: they float with their strokes ignored until they have their breath back ("A float keeps its breather"), then swim again; reaching land ends it at once. A rider on a crossing is never winded (the crossing runs its own swim). Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
+The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float: in deep or brackish water they drift with the current; in the shallows they stand on the bottom, no current carries them, and they wade the way they hold at the crawl's 1 tile/s. On an island a player who runs out of energy where they cannot stand SHALL be winded: they float with their strokes ignored until they have their breath back ("A float keeps its breather"), then swim again; reaching land or the shallows ends it at once. A rider on a crossing is never winded (the crossing runs its own swim). Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
 
 #### Scenario: Exhausted swimmer
 - GIVEN a player swimming with energy 3
@@ -51,6 +51,12 @@ The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/
 - WHEN 1 s passes
 - THEN they float and only the current moves them
 - AND about 22 s later they have 25 energy and swim the way they hold
+
+#### Scenario: Solo, spent at the water's edge
+- GIVEN one offline player standing in the shallows, holding interact on the raft they are building, with energy 0
+- WHEN 10 s pass
+- THEN they are where they were
+- AND holding a direction moves them 1 tile/s
 
 ### Requirement: Interaction
 The player SHALL interact with one interactable within reach (1.5 tiles, "The interact reach") via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within reach that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within reach and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
@@ -406,12 +412,17 @@ A player's hands SHALL reach 1.5 tiles, from the player's position to the thing'
 - **THEN** no prompt shows and nothing happens
 
 ### Requirement: A long thing answers along its length
-A thing drawn along several cells SHALL be measured from the nearest spot of the line it lies along, not from one point: the raft's building site from its cell to the raft's far end, and the finished raft's jobs along its land side. The launch stays at the raft's own cell. The prompt, the hold, the materials laid down and the work all use the same measure. Exactly 1 player, offline, the same.
+A thing drawn along several cells SHALL be within reach from the nearest spot of the line it lies along, not from one point: the raft's building site from its cell to the raft's far end, and the finished raft's jobs along its land side. The launch stays at the raft's own cell. The prompt, the hold, the materials laid down and the work all use the same measure. Which of two things within reach is the nearer ("Interaction") SHALL be told from each thing's own spot, so what stands beside a long thing or under its far end gets the press of whoever stands at it. Exactly 1 player, offline, the same.
 
 #### Scenario: Solo, at the raft's far end
 - **GIVEN** one offline player carrying the first stage's materials, beside the end of the raft away from the water
 - **WHEN** they hold interact
 - **THEN** the prompt names the raft, the materials are laid down and the work goes on
+
+#### Scenario: Solo, at a palm under the raft
+- **GIVEN** one offline player at the foot of a palm that stands two tiles along the raft's site
+- **WHEN** they look at the prompt, and again a step nearer the site's cell with the palm behind them
+- **THEN** the first names the palm and the second the raft
 
 ### Requirement: A nest is a thing
 The crab nest SHALL have the base interact priority, a thing's: among it and the pick-ups, caches and structures within reach the nearest wins ("Interaction"). A creature that can be shooed keeps the higher one. The same with exactly 1 player, offline.

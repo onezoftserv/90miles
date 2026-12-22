@@ -177,7 +177,7 @@ func test_a_lone_player_takes_the_binoculars_and_climbs_the_cairn() -> void:
 	var routes := shell.session.get_node("Routes") as IslandRoutes
 	for route: RouteData in routes.offered:
 		assert_true(routes.is_discovered(route.id), "%s is seen from the top" % route.id)
-	assert_eq(shell.hud.rumbo_words.last_line, "Desde arriba se ve el próximo cayo: El cayo del arrecife.", "only the next cay from the cairn")
+	assert_eq(shell.hud.rumbo_words.last_line, "Desde arriba se ve el próximo cayo: el cayo del arrecife.", "only the next cay from the cairn")
 
 
 func test_a_lone_player_drinks_the_pools_and_a_squall_fills_them_again() -> void:

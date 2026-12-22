@@ -92,11 +92,17 @@ static func is_unaware(creature: Creature) -> bool:
 
 ## The damage `body`'s swing with `weapon` does to `creature`.
 func damage_for(body: Node, weapon: ItemData, creature: Creature) -> float:
-	var base: float = tuning.fist_damage if weapon == null else weapon.weapon_damage
+	return hit_of(body, weapon, creature != null and is_unaware(creature), tuning)
+
+
+## The damage of one hit with `weapon` (null: a bare hand) by `body`, on a creature that is `unaware`
+## or not. sin-que-te-vea: the item card tells these two numbers.
+static func hit_of(body: Node, weapon: ItemData, unaware: bool, by: PeleaTuning) -> float:
+	var base: float = by.fist_damage if weapon == null else weapon.weapon_damage
 	base *= thrown_factor(body) if is_thrown(weapon) else melee_factor(body)
-	if creature != null and is_unaware(creature):
-		var quick: bool = weapon != null and tuning.quick_blade_ids.has(weapon.id)
-		base *= tuning.quick_blade_sneak_mult if quick else tuning.sneak_mult
+	if unaware:
+		var quick: bool = weapon != null and by.quick_blade_ids.has(weapon.id)
+		base *= by.quick_blade_sneak_mult if quick else by.sneak_mult
 	return base
 
 

@@ -878,7 +878,7 @@ A player SHALL be able to lie down for a siesta with the rest button, on the gro
 - **THEN** they stay down, now waiting for the dark
 
 ### Requirement: Sleeping the night
-A player SHALL be able to lie down to sleep with the rest button during the night phase, on land, within `sleep_fire_radius_tiles` (5) of a lit fire or on a cell under the island's roof (the layout's hut cells), with thirst not empty, while no raid is warned or marching and no patrol squad is out. The host counts the seconds of that night each player sleeps. A sleeper wakes at once on their own press or intent, on a hit, on an empty thirst, when no lit fire is in reach and no roof is overhead, and with every other sleeper when a raid is warned or a patrol squad lands. When the night phase ends every sleeper gets up, and each player who slept at least `full_night_s` (150 s) of that night receives the full night's energy (`SurvivalMeters.sleep_night`, `sleep_energy` 50), once; a player who slept less receives nothing. Waking and sleeping again in the same night keeps the seconds already slept. A rule that speaks of the party holds for a party of one: one offline player sleeps by their own fire.
+A player SHALL be able to lie down to sleep with the rest button during the night phase, on land, within `sleep_fire_radius_tiles` (5) of a lit fire or on a cell under the island's roof (the layout's hut cells), with thirst not empty, while no raid is warned or marching and no patrol squad is out. The host counts the seconds of that night each player sleeps. A sleeper wakes at once on their own press or intent, on a hit, on an empty thirst, when no lit fire is in reach and no roof is overhead, when they carry what feeds a fire and the last lit fires in reach turn low with no roof overhead (once each time they lie down), and with every other sleeper when a raid is warned or a patrol squad lands. When the night phase ends every sleeper gets up, and each player who slept at least `full_night_s` (150 s) of that night receives the full night's energy (`SurvivalMeters.sleep_night`, `sleep_energy` 50), once; a player who slept less receives nothing. Waking and sleeping again in the same night keeps the seconds already slept. A rule that speaks of the party holds for a party of one: one offline player sleeps by their own fire.
 
 #### Scenario: Solo full night
 - **GIVEN** one offline player with energy 10 asleep by a lit fire for 150 s of the night
@@ -893,7 +893,7 @@ A player SHALL be able to lie down to sleep with the rest button during the nigh
 #### Scenario: No bed
 - **GIVEN** one offline player at night 6 tiles from the only lit fire, not under a roof
 - **WHEN** they press rest
-- **THEN** they stay up and read "Sin candela ni techo no se duerme."; on a hut cell the same press lies them down
+- **THEN** they stay up and read "Sin candela ni techo no se duerme. La fogatica lleva 2 madera, 1 yesca."; on a hut cell the same press lies them down
 
 #### Scenario: The fire dies
 - **GIVEN** one offline player asleep by a fire, not under a roof
@@ -904,6 +904,11 @@ A player SHALL be able to lie down to sleep with the rest button during the nigh
 - **GIVEN** one offline player asleep by a fire
 - **WHEN** the island's raid is warned
 - **THEN** they wake at once, read "¡Arriba to' el mundo, que viene algo!", and cannot lie down again until the raid is over
+
+#### Scenario: Solo, woken to feed the fire
+- **GIVEN** one offline player asleep beside a small fire, not under a roof, with one driftwood in the bag
+- **WHEN** the fire starts to burn low
+- **THEN** they wake while it is still lit and read "La candela se apaga. Échale leña y sigue durmiendo." with the sleep still missing; if they feed it and lie down again, dawn pays the full night's energy
 
 ### Requirement: A fire at midday
 Between 10:00 and 16:00 a lit fire SHALL add Calor to every living player within the table's distance of it (2 tiles) at the table's rate (1 per second; `game/resources/caldero.tres`), in shade or out of it, on top of the sun's own rise. Outside those hours, beyond that distance, or once the fire is out it adds nothing. The host applies it; a lone player is warmed by the same rule.
@@ -1274,12 +1279,17 @@ While a player is poisoned or burnt by an item (crafting-inventory "Harm from it
 - **THEN** they are burnt and have 95 health; sábila ends the burn
 
 ### Requirement: Speech stays sharp under the sunstroke blur
-While the sunstroke blur is on the local player's screen, every speech bubble on screen (a meter voice, a quick-chat phrase, a sign, a loudhailer line), up to eight at once, SHALL be drawn unblurred: the blur leaves the bubble's plate and tail, grown by 1 px, as it is. When the blur is off, or a bubble goes, nothing is cut out. Drawing only; with exactly 1 player, offline, the same.
+While the sunstroke blur is on the local player's screen, every speech bubble on screen (a meter voice, a quick-chat phrase, a sign, a loudhailer line), up to eight at once, SHALL be drawn unblurred: the blur leaves the bubble's plate and tail, grown by 1 px, as it is. The crossing's strip and its line row, while they show, are left sharp the same way and come first among the eight. When the blur is off, or a bubble goes, nothing is cut out. Drawing only; with exactly 1 player, offline, the same.
 
 #### Scenario: A solo player reads the meter voice under sunstroke
 - **GIVEN** a solo player, offline, with sunstroke, and a meter voice's bubble over them
 - **WHEN** the screen is drawn
 - **THEN** the screen is blurred except the bubble's plate and tail, which stay sharp
+
+#### Scenario: A solo player reads the squall's call under sunstroke
+- **GIVEN** a solo player at sea, offline, with sunstroke, 10 s before a squall
+- **WHEN** the screen is drawn
+- **THEN** the screen is blurred except the crossing's strip and "¡Amárrate, que ahí viene!", which stay sharp
 
 ### Requirement: Every status row has an icon
 Each status row in the meters window SHALL show a 7×7 icon beside its word: Insolación's sun and Sangrando's drop from their art files, Mojao's drop, Picao's man o' war, Envenenao's skull and Quemao's flame drawn from pixels in the HUD's outline and the row's own colour. Drawing only; with exactly 1 player, offline, the same.
@@ -1433,7 +1443,7 @@ A swimmer cut where a waterspout comes down in a crossing SHALL lose the same he
 - **THEN** the swimmer is dead, the cause is `waterspout` and its label is "la tromba"
 
 ### Requirement: Waiting for the dark
-By dawn, day or dusk, while the island's raft is built and a patrol boat would see it launch (the rule of the goal row's "Espera la noche pa' zarpar"), a player SHALL be able to lie down with the rest button on a shaded land cell and wait. In the siesta hours the siesta comes first. The wait gives nothing and takes nothing of its own: thirst, hunger, the weather, the patrols and every other clock run through the same seconds. It needs no teammate: one offline player waits alone.
+By dawn, day or dusk, while the island's raft is built and a patrol boat would see it launch (the rule of the goal row's "Espera la noche pa' zarpar"), a player SHALL be able to lie down with the rest button on a shaded land cell and wait. In the siesta hours the siesta comes first. The wait gives nothing and takes nothing of its own: thirst, hunger, the weather, the patrols and every other clock run through the same seconds. It needs no teammate: one offline player waits alone. Outside the hours of siesta, wait and sleep, the refusal says when: before noon how long until the siesta, after it how long until night.
 
 #### Scenario: Solo waits out the day
 - **GIVEN** one offline player at 08:00 in shade with the raft built and a boat that would see it launch
@@ -1448,12 +1458,17 @@ By dawn, day or dusk, while the island's raft is built and a patrol boat would s
 #### Scenario: Nothing to wait for
 - **GIVEN** one offline player at 08:00 in shade with no raft built
 - **WHEN** they press rest
-- **THEN** they stay on their feet and read "No es hora de siesta ni de dormir."
+- **THEN** they stay on their feet and read "Todavía no: la siesta empieza en 4h."
 
 #### Scenario: Too thirsty to wait
 - **GIVEN** one offline player waiting for the dark
 - **WHEN** their thirst comes down to 20
 - **THEN** they get up, before the thirst costs any health
+
+#### Scenario: Too late for a siesta
+- **GIVEN** one offline player at 17:30 in shade with no raft built
+- **WHEN** they press rest
+- **THEN** they stay on their feet and read "Todavía no: se duerme de noche (en 3h)."
 
 ### Requirement: The health still to be lost
 The Salud bar SHALL draw the last part of its fill dark: the whole points of health that the bleeding, the draining statuses and the losses spread over time on that body will still take if nothing changes. Bleeding and draining statuses stop at 1 health, so they never owe that last point; a loss spread over time can owe the whole bar. The host works the number out and syncs it to every peer. A cure takes its share off at once. With exactly 1 player, offline, the bar shows the same and nothing is sent.
@@ -1560,3 +1575,21 @@ A wait for the dark SHALL be refused, with a line saying why, in the sun, in the
 - **GIVEN** one offline player at 08:00 waiting for the dark on the storm cay
 - **WHEN** the hurricane is warned
 - **THEN** they get up, and a new wait is refused until it blows
+
+### Requirement: What a night's sleep pays is said
+Each peer SHALL know how many seconds of the night its own player has slept: the host tells it when the player lies down, gets up or joins, and the clock adds the rest. Hours in these lines are the game's (30 s each); hours slept round down and hours missing round up, so no line promises a pay that dawn does not give. While the player sleeps the screen says how many hours of the needed ones are behind them, that they have slept enough, or that the night left is too short for it. A waking by a dead or dying fire adds the hours missing while the night still has room for them, and a dawn that pays nothing says how many hours were slept of how many. With exactly one player, offline, all of this is the same.
+
+#### Scenario: Solo, the hours count over closed eyes
+- **GIVEN** one offline player who lay down by a fire at nightfall
+- **WHEN** 60 s of the night pass asleep
+- **THEN** the screen says "Llevas 2 h de sueño de 5"
+
+#### Scenario: Short of a full night
+- **GIVEN** one offline player who has slept 70 s of the night
+- **WHEN** dawn begins
+- **THEN** they read "Amaneció, y casi no pegaste un ojo: 2 h de 5."
+
+#### Scenario: A client's own count
+- **GIVEN** a host and one client asleep by a fire
+- **WHEN** the client's player gets up
+- **THEN** the client knows the same seconds slept as the host counted

@@ -87,8 +87,8 @@ func test_a_solo_death_by_thirst() -> void:
 	var entry: Dictionary = summary.summary.entries[0]
 	assert_eq(entry["cause"], &"thirst")
 	assert_eq(entry["line_id"], &"death_thirst_1")
-	assert_eq(summary.tips(), [""] as Array[String])
-	assert_false(summary.row(0).tip.visible)
+	assert_eq(summary.tips(), ["Pa' que no te pase otra vez: " + DeathLines.tip_for(&"thirst", 0, GameState.content, "es")] as Array[String])
+	assert_true(summary.row(0).tip.visible)
 
 
 func test_the_totals_of_a_first_day_on_the_sandbar() -> void:
@@ -147,6 +147,8 @@ func test_two_players_with_one_cause_get_different_lines() -> void:
 	assert_eq(entries[0]["peer"], 1)
 	assert_eq(entries[1]["line_id"], &"death_thirst_2")
 	assert_eq(entries[1]["peer"], 7)
+	assert_ne(entries[0]["tip"], "", "que-no-te-pase: what to do about it")
+	assert_eq(entries[1]["tip"], "", "is said once")
 
 
 func test_a_survivor_row() -> void:
@@ -213,7 +215,7 @@ func test_the_entry_keys_are_the_contract() -> void:
 	_kill(shell.session.body(1))
 	var keys: Array = (shell.screen as SummaryScreen).summary.entries[0].keys()
 	keys.sort()
-	assert_eq(keys, ["cause", "cause_label", "dead", "line", "line_id", "name", "peer"])
+	assert_eq(keys, ["cause", "cause_label", "dead", "line", "line_id", "name", "peer", "tip"])
 
 
 

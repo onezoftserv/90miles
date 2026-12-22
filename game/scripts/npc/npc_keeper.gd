@@ -54,6 +54,8 @@ var talks: Dictionary[StringName, NpcTalk] = {}
 var panel: NpcTalkPanel
 ## This peer: the line ids its player heard last.
 var last_heard: Array[StringName] = []
+## lo-que-me-pidieron, this peer: the favours whose offer its player heard, quest id -> true.
+var offers_heard: Dictionary[StringName, bool] = {}
 ## This peer: the id of the line an NPC last called out over its head.
 var last_call: StringName = &""
 # Every peer: NPC id -> {index: int, position: Vector2}, as the host said.
@@ -93,6 +95,7 @@ var _cells: Dictionary[StringName, Vector2i] = {}
 # Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
 # the island it was granted on, so that island loading anew grants it again where he stands again.
 var _granted: Dictionary[StringName, Dictionary] = {}
+var _errand_text: HudText = HudText.load_default()
 # This peer: the NPC whose talk its panel is playing.
 var _talking_to: StringName = &""
 
@@ -204,11 +207,31 @@ func sea_takes() -> Array[Vector2i]:
 ## heavy finds and those round them, where nobody stands: at least two tiles apart, the interact button
 ## tells the one from the other (the nearest wins, and El Loco stood on his own battery).
 func finds_take() -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for at: Vector2i in HeavyLoads.laid_cells(travel.island.built, travel.island.layout, travel.history.current_index()):
-		for y: int in range(-FIND_GAP, FIND_GAP + 1):
-			for x: int in range(-FIND_GAP, FIND_GAP + 1):
-				cells.append(at + Vector2i(x, y))
+	return IslandLayout.with_round(HeavyLoads.laid_cells(travel.island.built, travel.island.layout, travel.history.current_index()), FIND_GAP)
+
+
+## Host (cada-cosa-a-mano, island-generation "Every thing within a hand's reach"): the cells the island's
+## ways off and its fixed finds need, where nobody stands and no box, sign or camp is put: the ground of the
+## raft with its jobs, each carrier's shore (not `own_route`'s, for whoever waits by it), the manual's stand
+## and pages, the place of Ánimo and the buried caches. The same each time the island loads (a carrier
+## granted during the stay is left out: it was laid after the people).
+func ways_take(own_route: StringName = &"") -> Array[Vector2i]:
+	var built: IslandLayout = travel.island.built
+	var cells: Array[Vector2i] = IslandLayout.raft_berth(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site))
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
+	if routes != null:
+		for route_id: StringName in routes.sightings:
+			if route_id != own_route and not routes.granted.has(route_id) and is_instance_valid(routes.sightings[route_id]):
+				cells.append_array(IslandLayout.with_round([CreatureNav.cell_of(routes.sightings[route_id].position)]))
+	var manual := ManualPuzzle.of(session)
+	if manual != null:
+		cells.append_array(manual.cells_taken())
+	var places := AnimoPlaces.of(session)
+	if places != null:
+		cells.append_array(places.cells_taken())
+	var buried := session.get_node_or_null(NodePath(BuriedCaches.NAME)) as BuriedCaches
+	if buried != null:
+		cells.append_array(buried.cells)
 	return cells
 
 
@@ -322,7 +345,7 @@ func _place_all() -> void:
 	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
 	var closed: Array[Vector2i] = sea_takes()
 	closed.append_array(finds_take())
-	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
+	for id: StringName in _in_turn(island_id, index, offered):
 		if absent.has(id):
 			continue
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
@@ -363,7 +386,11 @@ func _place_all() -> void:
 		if post != RumboKeeper.NO_CELL:
 			occupied.append(post)
 		occupied.append_array(closed)
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains)
+		# cada-cosa-a-mano: nor where the button is wanted for something else, unless there is nowhere else.
+		var kept: Array[Vector2i] = occupied + ways_take(rule.route_id)
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, kept, rule.stand_terrains, cells_taken(), rule.apart_tiles)
+		if cell == NpcPlacement.NO_CELL:
+			cell = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains, cells_taken(), rule.apart_tiles)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		_cells[id] = cell
@@ -379,6 +406,21 @@ func _place_all() -> void:
 			var grant_of: Dictionary = _granted[route_id]
 			if grant_of["npc"] == id and grant_of["index"] == index and routes != null:
 				routes.grant(route_id, id, cell)
+
+
+# Host: every NPC's id in the order they are stood: by id, and those who keep apart from the rest
+# (cada-uno-en-su-lao: `apart_tiles`) after everybody else, so they know who to keep apart from.
+func _in_turn(island_id: StringName, index: int, offered: Array[StringName]) -> Array[StringName]:
+	var first: Array[StringName] = []
+	var last: Array[StringName] = []
+	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
+		var rule := NpcPlacement.rule_for(GameState.content.get_entry(CONTENT_TYPE, id) as NpcData, island_id, index, offered)
+		if rule != null and rule.apart_tiles > 0:
+			last.append(id)
+		else:
+			first.append(id)
+	first.append_array(last)
+	return first
 
 
 # Host, yusnavy: how many companions have stood somewhere this run (la-foto: those that join on a
@@ -435,7 +477,11 @@ func place(npc_id: String, index: int, at: Vector2, quest_done: bool) -> void:
 func _show_placed() -> void:
 	for id: StringName in _placements:
 		var spot: Dictionary = _placements[id]
-		if spot["index"] != travel.history.current_index() or body_of(id) != null:
+		if spot["index"] != travel.history.current_index():
+			continue
+		# lo-que-si-hay: what this island has nothing for is neither asked nor kept in the libreta here.
+		talks[id].set_not_here(FavourLays.laid_elsewhere(talks[id].npc, favour_lays.rule_here(talks[id].npc, spot["index"])))
+		if body_of(id) != null:
 			continue
 		var body := BODY_SCENE.instantiate() as NpcBody
 		body.name = _body_name(id)
@@ -628,6 +674,7 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 		if line != null:
 			lines.append(line)
 			ids.append(line.id)
+			_note_offer(talk, line.id)
 	if lines.is_empty():
 		return
 	last_heard = ids
@@ -646,6 +693,22 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 		panel.play(talk.npc, lines, body_of(id))
 	else:
 		_after_talk()
+
+
+# lo-que-me-pidieron: a line of a favour's offer was heard, or a reminder of it (all that a player back
+# on a new connection hears): the libreta keeps what was asked.
+func _note_offer(talk: NpcTalk, line_id: StringName) -> void:
+	var entry := talk.entry_of(line_id)
+	if entry == null:
+		return
+	for favour: QuestData in talk.favours:
+		if entry.state in [StringName(NpcTalk.OFFER % favour.id), StringName(NpcTalk.ACTIVE % favour.id)]:
+			offers_heard[favour.id] = true
+
+
+## lo-que-me-pidieron: what the libreta page says this peer's player was asked for (Encargos).
+func errand_lines() -> PackedStringArray:
+	return Encargos.lines(self, session.body(session.multiplayer.get_unique_id()), _errand_text, CoopSession.locale_of(session))
 
 
 # The talk is over (the panel closed, or there is no panel): after a first meeting this peer's

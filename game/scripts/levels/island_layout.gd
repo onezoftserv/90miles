@@ -4,6 +4,8 @@ extends RefCounted
 ## "Handmade sandbar"). Pure: no scene, so tests and the island scene share one reading.
 ## los-que-se-quedan: terrain a fitting may stand on beside a house (`is_open_ground`).
 const OPEN_GROUND: Array[int] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB]
+## el-palo-a-la-vista: how long the raft is drawn, in tiles.
+const RAFT_TILES: int = 4
 
 ## los-parajes: the layout meta naming the shade glyphs the shelter art stands over (shelter_cells).
 const SHELTER_META: StringName = &"shelter_glyphs"
@@ -93,6 +95,45 @@ func landing_cells() -> Array[Vector2i]:
 ## The pixel position of the middle of `cell`.
 static func cell_center(cell: Vector2i) -> Vector2:
 	return (Vector2(cell) + Vector2(0.5, 0.5)) * TILE
+
+
+## el-palo-a-la-vista: the ground the raft (and its site) is drawn over when it is built on `site`: four
+## tiles along the row it lies on and the one behind, from the site toward the land beside it (`side`:
+## StructureArt.land_side, -1 west, 1 east, 0 between two waters).
+static func raft_ground(site: Vector2i, side: int) -> Array[Vector2i]:
+	var under: Array[Vector2i] = []
+	for dy: int in [-1, 0]:
+		for along: int in RAFT_TILES if side != 0 else RAFT_TILES + 1:
+			under.append(site + Vector2i(along * side if side != 0 else along - RAFT_TILES / 2, dy))
+	return under
+
+
+## cada-cosa-a-mano: the ground where the raft built on `site` is used: what it is drawn over (`raft_ground`)
+## and the cells round its site, where its jobs, its locker and its stove stand. Nobody is stood there and
+## nothing to read or pick up is put there. Empty on an island with no site.
+static func raft_berth(site: Vector2i, side: int) -> Array[Vector2i]:
+	var berth: Array[Vector2i] = []
+	if site.x < 0:
+		return berth
+	berth = raft_ground(site, side)
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var cell: Vector2i = site + Vector2i(dx, dy)
+			if not berth.has(cell):
+				berth.append(cell)
+	return berth
+
+
+## cada-cosa-a-mano: `cells` and every cell within `gap` tiles of one of them (the larger of the two axes).
+static func with_round(cells: Array[Vector2i], gap: int = 1) -> Array[Vector2i]:
+	var wide: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in cells:
+		for dy: int in range(-gap, gap + 1):
+			for dx: int in range(-gap, gap + 1):
+				wide[cell + Vector2i(dx, dy)] = true
+	var out: Array[Vector2i] = []
+	out.assign(wide.keys())
+	return out
 
 
 ## What is wrong with the data: a glyph with no terrain, a row of another length, a missing

@@ -74,7 +74,11 @@ static func is_warning(seconds: float) -> bool:
 ## The time left as the row shows it: in-game hours rounded up ("11h"), or minutes rounded up under
 ## one hour ("40m").
 static func left_text(seconds: float, text: HudText, locale: String) -> String:
-	var left: float = seconds_left(seconds)
+	return span_text(seconds_left(seconds), text, locale)
+
+
+## lo-que-se-lee-entero: `left` seconds of the clock in the same words ("en 2h", "en 40m").
+static func span_text(left: float, text: HudText, locale: String) -> String:
 	if left >= DayClock.HOUR_S:
 		return text.clock_word(&"hours", locale) % ceili(left / DayClock.HOUR_S - 0.000001)
 	return text.clock_word(&"minutes", locale) % ceili(left * 60.0 / DayClock.HOUR_S - 0.000001)

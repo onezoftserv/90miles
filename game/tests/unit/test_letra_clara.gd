@@ -92,3 +92,14 @@ func test_the_rest_hint_steps_under_the_libreta_card_solo() -> void:
 	card.clear()
 	overlay._process(0.0)
 	assert_eq(overlay.line_rect(), RestOverlay.LINE_RECT, "back up when the card leaves")
+	# el-sueno-que-paga: a line wide enough to reach the meters goes under them; the standing hints fit.
+	var meters: Rect2 = hud.meters.panel_rect()
+	overlay.note(keeper.note_text(RestKeeper.Note.NO_FIRE), 5.0)
+	await wait_process_frames(2)
+	overlay._process(0.0)
+	assert_false(overlay.line_rect().intersects(meters), "%s clear of the meters %s" % [overlay.line_rect(), meters])
+	for line: String in ["Fogatica y [R] al lado: la noche vuela", "Small fire, [R] by it: the night flies", "[R] Acostarte a dormir (5 h y descansas)", "[R] Lie down to sleep (5 h to wake rested)"]:
+		overlay.note(line, 5.0)
+		await wait_process_frames(2)
+		overlay._process(0.0)
+		assert_eq(overlay.line_rect().position.y, RestOverlay.LINE_RECT.position.y, line)

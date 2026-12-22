@@ -54,6 +54,24 @@ alert_s = 20.0
 alert_sweep_deg = 30.0
 alert_lines_es = PackedStringArray("¡Atención! Tropas Guardafronteras. Permanezcan donde están.", "Ciudadano, se encuentra en zona de vigilancia. No se mueva.")
 alert_lines_en = PackedStringArray("Attention! Border Guard troops. Stay where you are.", "Citizen, you are inside a surveillance zone. Do not move.")
+cause_lines_es = Dictionary[StringName, String]({
+&"sight": "¡Alto! Se le ve desde la embarcación. No se mueva.",
+&"water": "¡Atención! Persona en el agua. Está prohibido alejarse de la costa.",
+&"launch": "¡Atención! Embarcación no autorizada a la vista. Detengan la salida.",
+&"smoke": "¡Atención! Se observa humo en la costa. Se procede a verificar.",
+&"noise": "¡Atención! Se escucharon ruidos en la costa. Se procede a verificar.",
+&"flare": "¡Atención! Bengala en el sector. Se procede a verificar.",
+&"sweep": "¡Atención! Registro de rutina de la costa. Nadie abandone el lugar."
+})
+cause_lines_en = Dictionary[StringName, String]({
+&"sight": "Halt! You can be seen from the vessel. Do not move.",
+&"water": "Attention! Person in the water. Leaving the shore is prohibited.",
+&"launch": "Attention! Unauthorized vessel in sight. Stop your departure.",
+&"smoke": "Attention! Smoke observed on the shore. Proceeding to verify.",
+&"noise": "Attention! Noises heard on the shore. Proceeding to verify.",
+&"flare": "Attention! Flare in the sector. Proceeding to verify.",
+&"sweep": "Attention! Routine search of the shore. Nobody leaves the area."
+})
 give_up_lines_es = PackedStringArray("Sector sin novedad. Continuamos el recorrido.")
 give_up_lines_en = PackedStringArray("Sector all clear. We continue the patrol.")
 haul_tiles = 1.0

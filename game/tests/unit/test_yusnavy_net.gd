@@ -60,7 +60,7 @@ func _travel(session: CoopSession) -> IslandTravel:
 	return session.get_node("Travel") as IslandTravel
 
 
-# A water cell of `body`'s own ground within 2 to 9 tiles of `at`, or `at`.
+# A cell of water over the head on `body`'s own ground, within 2 to 9 tiles of `at`, or `at`.
 func _water_near(body: PlayerBody, at: Vector2) -> Vector2:
 	var from: Vector2i = CreatureNav.cell_of(at)
 	var best: Vector2 = at
@@ -68,7 +68,9 @@ func _water_near(body: PlayerBody, at: Vector2) -> Vector2:
 	for dy: int in range(-9, 10):
 		for dx: int in range(-9, 10):
 			var cell := from + Vector2i(dx, dy)
-			if not TerrainQuery.is_water(body.terrain.terrain_at(cell)):
+			# donde-da-pie: nobody runs out of breath where they can stand.
+			var ground: DataEnums.Terrain = body.terrain.terrain_at(cell)
+			if not TerrainQuery.is_water(ground) or TerrainQuery.stands_in(ground):
 				continue
 			var spot := IslandLayout.cell_center(cell)
 			var px: float = spot.distance_to(at)
@@ -95,6 +97,7 @@ func test_his_stones_rope_and_arm_reach_every_peer() -> void:
 	var on_host: PlayerBody = host.body(client_id)
 	on_host.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(on_host)
+	PeopleRig.say_yes(on_host, standing)
 	var host_keeper := CompanionKeeper.of(host)
 	var client_keeper := CompanionKeeper.of(client)
 	assert_true(await wait_until(func() -> bool: return client_keeper.body_of(YUSNAVY) != null, TIMEOUT_S), "his body reaches the client")

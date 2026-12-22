@@ -104,6 +104,9 @@ const VIGIL_EPSILON: float = 0.000001
 ## Spot meter seconds lost per second otherwise.
 @export var spot_drain_per_s: float = 0.5
 
+## por-que-vinieron: what a boat's alert can be about, as PatrolRoute reports it. The first is none.
+const ALERT_CAUSES: Array[StringName] = [&"", &"sight", &"water", &"launch", &"smoke", &"noise", &"flare", &"sweep", &"crew"]
+
 @export_group("Alert (guardacostas-stealth)")
 ## Seconds an alert lasts with nobody locked.
 @export var alert_s: float = 0.0
@@ -113,6 +116,11 @@ const VIGIL_EPSILON: float = 0.000001
 @export var alert_lines_es: PackedStringArray = PackedStringArray()
 ## The same lines in English.
 @export var alert_lines_en: PackedStringArray = PackedStringArray()
+## por-que-vinieron: the alert line for each cause (an ALERT_CAUSES id), said instead of the lines above,
+## which stay for a cause with none here.
+@export var cause_lines_es: Dictionary[StringName, String] = {}
+## The same lines in English.
+@export var cause_lines_en: Dictionary[StringName, String] = {}
 ## Loudhailer lines when the boat gives up. la-lancha-de-las-seis: for a boat that passes by (it never
 ## alerts), the radio report it calls as it goes on after a sighting.
 @export var give_up_lines_es: PackedStringArray = PackedStringArray()
@@ -280,6 +288,14 @@ func vigil_search_s(level: int) -> float:
 ## Spot meter seconds gained per lit second at `level`.
 func vigil_fill_per_s(level: int) -> float:
 	return spot_fill_per_s * maxf(_per_level(vigil_spot_fill_mult, level, 1.0), 0.0)
+
+
+## The loudhailer line that names alert cause number `cause` (ALERT_CAUSES), in `locale`; "" without one.
+func cause_line(cause: int, locale: String) -> String:
+	if cause < 0 or cause >= ALERT_CAUSES.size():
+		return ""
+	var lines: Dictionary[StringName, String] = cause_lines_es if locale == "es" else cause_lines_en
+	return lines.get(ALERT_CAUSES[cause], "")
 
 
 ## The loudhailer line for reaching `level`, in `locale` ("es", else English); "" without one.

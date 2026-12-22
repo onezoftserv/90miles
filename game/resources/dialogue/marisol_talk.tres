@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
 
 [sub_resource type="Resource" id="Line_marisol_greet_1"]
 script = ExtResource("3_line")
@@ -29,13 +31,45 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_greet_1"), SubRe
 script = ExtResource("3_line")
 id = &"marisol_join_1"
 speaker_id = &"marisol"
-text_es = "Me voy contigo, pero óyeme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
-text_en = "I'm coming with you, but listen: I can't swim at all, not even in the bathtub. Raft or launch, and don't let it flip. And water, double, there's two of us."
+text_es = "Llévame contigo, pero óyeme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
+text_en = "Take me with you, but listen: I can't swim at all, not even in the bathtub. Raft or launch, and don't let it flip. And water, double, there's two of us."
+
+[sub_resource type="Resource" id="Effect_come"]
+script = ExtResource("j_effect_data")
+kind = 29
+ref_id = &"marisol"
+
+[sub_resource type="Resource" id="Choice_come"]
+script = ExtResource("j_choice_data")
+id = &"come"
+label_es = "Vente conmigo"
+label_en = "Come with me"
+effects = Array[ExtResource("j_effect_data")]([SubResource("Effect_come")])
+
+[sub_resource type="Resource" id="Choice_stay"]
+script = ExtResource("j_choice_data")
+id = &"stay"
+label_es = "Todavía no"
+label_en = "Not yet"
 
 [sub_resource type="Resource" id="State_join"]
 script = ExtResource("2_state")
 state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_join_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
+[sub_resource type="Resource" id="Line_marisol_join_again"]
+script = ExtResource("3_line")
+id = &"marisol_join_again"
+speaker_id = &"marisol"
+text_es = "Aquí seguimos los dos, esperando. ¿Nos llevas?"
+text_en = "Both of us are still here, waiting. Will you take us?"
+
+[sub_resource type="Resource" id="State_join_again"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_join_again")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
 [sub_resource type="Resource" id="Line_marisol_prompt_talk"]
 script = ExtResource("3_line")
@@ -297,5 +331,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_deck")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"marisol_talk"

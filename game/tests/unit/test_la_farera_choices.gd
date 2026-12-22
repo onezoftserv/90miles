@@ -73,6 +73,7 @@ func _letter_next() -> GameShell:
 		return null
 	assert_false(_in_party(body), "NPC_IN_PARTY: not before he joins")
 	PeopleRig.talk(shell, ALFREDO)
+	assert_true(PeopleRig.say_yes(body, keeper.body_of(ALFREDO)), "he asks, and the lone player says yes")
 	await wait_process_frames(3)
 	PeopleRig.talk(shell, CARIDAD)
 	body.inventory.add(DRUM, 2)

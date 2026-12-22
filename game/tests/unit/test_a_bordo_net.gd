@@ -74,6 +74,7 @@ func test_every_peer_warns_he_stays_and_draws_him_aboard() -> void:
 	var yuni: PlayerBody = host.body(1)
 	on_host.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(on_host)
+	assert_true(PeopleRig.say_yes(on_host, standing), "he asks, and the client says yes")
 	var host_keeper := CompanionKeeper.of(host)
 	var client_keeper := CompanionKeeper.of(client)
 	assert_true(await wait_until(func() -> bool: return client_keeper.body_of(PAPO) != null and client_keeper.has_joined(PAPO), TIMEOUT_S), "he joins on every peer")

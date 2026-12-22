@@ -9,10 +9,13 @@ const PATH: String = "res://resources/dialogue/death_one_liners.tres"
 # poison 2 make 31. Re-pinned 2026-12-13 (la-piedra): the cliff's fall 2 make 33. Re-pinned
 # 2026-12-14 (el-ciclon): the hurricane's 2 make 35. Re-pinned 2026-12-14 (los-rayos): the
 # lightning's 2 make 37. Re-pinned 2026-12-22 (letra-chica): the waterspout's 2 make 39.
+# Re-pinned 2026-12-22 (que-no-te-pase): 11 more creatures and `creature`, for any other, make 63.
 const EXPECTED_COUNTS: Dictionary = {
 	&"thirst": 4, &"hunger": 2, &"drowning": 4, &"reef_shark": 4, &"land_crab": 2, &"removed": 3, &"other": 3,
 	&"rock": 3, &"debris": 2, &"rotten": 2, &"poison": 2, &"fall": 2, &"hurricane": 2, &"lightning": 2,
 	&"waterspout": 2,
+	&"raid_crab": 2, &"perro_jibaro": 2, &"morena": 2, &"el_viejo": 2, &"cocodrilo": 2, &"boa": 2, &"alacran": 2,
+	&"el_tigre": 2, &"cornuda": 2, &"tiburon_toro": 2, &"serpiente": 2, &"creature": 2,
 }
 const MAX_CHARACTERS: int = 120
 ## Words a soft variant must not contain; a line that has one needs a soft text.
@@ -53,7 +56,7 @@ func test_thirty_three_lines_split_by_cause() -> void:
 	for state: DialogueStateData in _data().states:
 		counts[state.state] = state.lines.size()
 	assert_eq(counts, EXPECTED_COUNTS)
-	assert_eq(_all_lines().size(), 39)
+	assert_eq(_all_lines().size(), 63)
 
 
 func test_every_line_is_spanish_and_english_within_120_characters() -> void:
@@ -100,7 +103,7 @@ func test_lines_that_swear_have_a_clean_soft_variant() -> void:
 
 func test_every_state_is_a_cause() -> void:
 	for state: DialogueStateData in _data().states:
-		var known: bool = DeathCause.FIXED.has(state.state) or GameState.content.has_entry(&"creatures", state.state)
+		var known: bool = DeathCause.FIXED.has(state.state) or GameState.content.has_entry(&"creatures", state.state) or state.state == DeathLines.CREATURE
 		assert_true(known, "%s is a cause" % state.state)
 	var causes: Array[StringName] = []
 	causes.append_array(DeathCause.FIXED)
@@ -142,3 +145,45 @@ func test_text_follows_locale_and_soft() -> void:
 func test_no_content_gives_no_line() -> void:
 	assert_null(DeathLines.from_dialogue(null).line_for(&"thirst", 0, 0))
 	assert_eq(DeathLines.text(null), "")
+
+
+func test_a_creature_without_lines_reads_as_a_creature_not_as_an_unknown_cause() -> void:
+	assert_eq(_lines.state_of(&"raya", GameState.content), DeathLines.CREATURE)
+	assert_eq(_lines.state_of(&"raid_crab", GameState.content), &"raid_crab")
+	assert_eq(_lines.state_of(&"barracuda", GameState.content), &"barracuda", "no creature of the game")
+	assert_eq(_lines.state_of(&"thirst", GameState.content), &"thirst")
+
+
+func test_everything_that_kills_says_what_to_do_next_time_in_two_rows() -> void:
+	var causes: Array[StringName] = []
+	causes.append_array(DeathCause.FIXED)
+	causes.append(&"boa")
+	for id: StringName in GameState.content.list_ids(&"creatures"):
+		if (GameState.content.get_entry(&"creatures", id) as CreatureData).damage > 0.0:
+			causes.append(id)
+	assert_gt(causes.size(), 30)
+	for cause: StringName in causes:
+		for locale: String in ["es", "en"]:
+			var tip: String = DeathLines.tip_for(cause, 0, GameState.content, locale)
+			if cause == DeathCause.REMOVED or cause == DeathCause.OTHER:
+				assert_eq(tip, "", "%s: nothing to do about it" % cause)
+				continue
+			assert_ne(tip, "", "%s has its tip in %s" % [cause, locale])
+			assert_lte(tip.length(), 160, "%s in %s is short enough to read" % [cause, locale])
+
+
+func test_every_tip_belongs_to_a_cause_and_is_in_both_languages() -> void:
+	var data := GameState.content.get_entry(&"dialogue", DeathLines.TIPS_ID) as DialogueData
+	assert_eq(data.kind, DialogueData.Kind.DEATH_TIPS)
+	for state: DialogueStateData in data.states:
+		assert_true(DeathCause.FIXED.has(state.state) or GameState.content.has_entry(&"creatures", state.state), "%s is a cause" % state.state)
+		for line: DialogueLineData in state.lines:
+			assert_false(_swears(line.text_es), "%s needs no soft variant" % line.id)
+			assert_ne(line.text_en, "", "%s has its English" % line.id)
+
+
+func test_a_tip_goes_by_the_seed_and_the_creatures_own_words_stand_in() -> void:
+	assert_ne(DeathLines.tip_for(&"thirst", 0, GameState.content, "es"), DeathLines.tip_for(&"thirst", 1, GameState.content, "es"))
+	var ray := GameState.content.get_entry(&"creatures", &"raya") as CreatureData
+	assert_eq(DeathLines.tip_for(&"raya", 0, GameState.content, "es"), ray.hint_es)
+	assert_eq(DeathLines.tip_for(&"raya", 0, GameState.content, "en"), ray.hint_en)

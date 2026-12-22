@@ -52,6 +52,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: golpe_de_mar.png (4 frames of a 48x96 stretch of a breaking wave, seamless down the sea: foam behind, the lip, the dark face); drawn in tools/art/fixes/mood/ and copied by tools/art/mood.py
 
+Work: 90 Millas what a bolt leaves at sea
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: palo_ardiendo.png (6 frames of 32x48 over the tarp sail's mast: the yard and its rags burning, then smoking) and rayo_en_el_mar.png (6 frames of 32x40: the water thrown up where a bolt falls, its ring and its steam); drawn in tools/art/fixes/mood/ and copied by tools/art/mood.py (el-palo-arde)
+
 Work: 90 Millas crossing encounters
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

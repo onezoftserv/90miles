@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
 
 [sub_resource type="Resource" id="Line_tania_greet_1"]
 script = ExtResource("3_line")
@@ -29,14 +31,47 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_greet_1"), SubReso
 script = ExtResource("3_line")
 id = &"tania_join_1"
 speaker_id = &"tania"
-text_es = "Me voy contigo. Si hay algo escrito en este mar, yo lo encuentro, y sé cuándo vuelve la lancha. Pero óyeme bien: a mí no me agarran. Si desembarcan, me tiro al agua. Hashtag PresaNo."
-text_en = "I'm coming with you. If there's anything written on this sea, I'll find it, and I know when the patrol boat comes back. But listen good: they don't catch me. If they land, I'm in the water. Hashtag NeverJailed."
+text_es = "Llévame contigo. Si hay algo escrito en este mar, yo lo encuentro, y sé cuándo vuelve la lancha. Pero óyeme bien: a mí no me agarran. Si desembarcan, me tiro al agua. Hashtag PresaNo."
+text_en = "Take me with you. If there's anything written on this sea, I'll find it, and I know when the patrol boat comes back. But listen good: they don't catch me. If they land, I'm in the water. Hashtag NeverJailed."
 emotion = 4
+
+[sub_resource type="Resource" id="Effect_come"]
+script = ExtResource("j_effect_data")
+kind = 29
+ref_id = &"tania"
+
+[sub_resource type="Resource" id="Choice_come"]
+script = ExtResource("j_choice_data")
+id = &"come"
+label_es = "Vente conmigo"
+label_en = "Come with me"
+effects = Array[ExtResource("j_effect_data")]([SubResource("Effect_come")])
+
+[sub_resource type="Resource" id="Choice_stay"]
+script = ExtResource("j_choice_data")
+id = &"stay"
+label_es = "Todavía no"
+label_en = "Not yet"
 
 [sub_resource type="Resource" id="State_join"]
 script = ExtResource("2_state")
 state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_join_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
+[sub_resource type="Resource" id="Line_tania_join_again"]
+script = ExtResource("3_line")
+id = &"tania_join_again"
+speaker_id = &"tania"
+text_es = "Ya leí to' lo que hay escrito en este cayo. Dos veces. ¿Me llevas? Hashtag EnEspera."
+text_en = "I've read everything there is to read on this cay. Twice. Will you take me? Hashtag OnHold."
+emotion = 4
+
+[sub_resource type="Resource" id="State_join_again"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_join_again")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
 [sub_resource type="Resource" id="Line_tania_prompt_talk"]
 script = ExtResource("3_line")
@@ -310,5 +345,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_ending_deck")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck")])
 id = &"tania_talk"

@@ -228,7 +228,7 @@ route_starts = Dictionary[StringName, Vector2i]({
 set_piece_cells = Dictionary[StringName, Vector2i]({
 &"balsa_en_la_sala": Vector2i(61, 30),
 &"la_cola": Vector2i(64, 35),
-&"the_wedding": Vector2i(53, 26)
+&"the_wedding": Vector2i(48, 24)
 })
 chain_family = 1
 drink_glyph = "D"

@@ -1,6 +1,6 @@
 extends GutTest
 ## coop-hands with exactly 1 player, offline (no hosting, no port, no second peer): the hand-over has
-## nobody to give to, so the give button does nothing and the item line names no give key; a solo
+## nobody to give to, so the give button sets the stack down instead (suelta-algo); a solo
 ## last stand works as before with no downed drain and no reviver's morale; no nudge shows; and on
 ## the crossing one rider can stand watch at the bow or bail quickly, just not watch while paddling.
 
@@ -43,7 +43,7 @@ func test_solo_has_nobody_to_hand_to() -> void:
 	var hud := _hud(session)
 	hud.strip.refresh()
 	assert_null(HandOver.receiver(body, session), "no teammate")
-	assert_eq(hud.strip.item_line.text, "Coco · [F] Beber", "the line names no give key")
+	assert_eq(hud.strip.item_line.text, "Coco · [F] Beber · [G] Soltar", "the line names no give, only the drop")
 	watch_signals(hud.strip)
 	watch_signals(session)
 	Input.action_press(InventoryStrip.GIVE_ACTION)
@@ -51,7 +51,8 @@ func test_solo_has_nobody_to_hand_to() -> void:
 	Input.action_release(InventoryStrip.GIVE_ACTION)
 	assert_signal_not_emitted(hud.strip, "give_sent")
 	assert_eq(hud.strip.notice.shown_text(), "", "no refusal line either")
-	assert_eq(body.inventory.count_id(&"coco"), 2, "nothing changed")
+	assert_eq(body.inventory.count_id(&"coco"), 0, "set down, not given")
+	body.inventory.add(&"coco", 2)
 	assert_eq(session.give_for(CoopSession.HOST_ID, 0, CoopSession.HOST_ID), HandOver.Reason.NO_RECEIVER, "the host refuses a give to yourself")
 	assert_eq(session.give_for(CoopSession.HOST_ID, 0, 7), HandOver.Reason.NO_RECEIVER, "and to a peer that is not there")
 	assert_eq(body.inventory.count_id(&"coco"), 2)

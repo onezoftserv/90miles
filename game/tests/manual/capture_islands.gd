@@ -6,17 +6,22 @@ extends Node
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
 ##       res://tests/manual/capture_islands.tscn -- --chain=mangrove_maze --island=3 [--variant=rio] \
 ##       [--pieces=la_boda,la_cola] [--clock=120] [--seed=7] [--settle=120] [--suffix=_noche] [--out=user://] \
-##       [--at=lighthouse_tower] [--flags=caridad_lamp] [--trail=14]
+##       [--at=lighthouse_tower] [--flags=caridad_lamp] [--trail=14] [--parajes=antena,refri] \
+##       [--hail=fishing_boat] [--give=mirror]
 ## `clock` is the second of the day (dawn 50, noon 120, night 470); `pieces` are set pieces that roll;
 ## `at` stands the player two tiles south of a POI, or of a cell `x,y`, for the frame; `flags` are run flags set on arrival;
-## `trail` cuts that many cells of the mangrove east of the player, as the machete does.
+## `trail` cuts that many cells of the mangrove east of the player, as the machete does; `parajes` are the only
+## scenes a generated island is dressed with; `give` puts items in the player's hands, and `hail` stands the
+## player by that route's carrier (granted when the island has not rolled it), holds E and saves what they see in <out>/<name>_hail_<n>.png meanwhile.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 ## Frames for the ground, the looks and the picture to be drawn.
 const DRAW_FRAMES: int = 60
+## Pictures of one hail.
+const HAIL_SHOTS: int = 12
 
 var options: Dictionary[String, String] = {
-	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "at": "", "flags": "", "trail": "0", "out": "user://",
+	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "at": "", "flags": "", "trail": "0", "parajes": "", "hail": "", "give": "", "out": "user://",
 }
 
 
@@ -36,10 +41,16 @@ func _main() -> void:
 	config.set_value("player", "name_asked", true)
 	config.set_value("display", "fullscreen", false)
 	config.save(path)
+	if options["hail"] != "":
+		# A player past their first runs: no "Cómo se juega" card over the hail.
+		var perfil := Perfil.load_from(Perfil.path_beside(path))
+		perfil.runs = LibretaKeeper.HOW_TO_PLAY_RUNS
+		perfil.save()
 	# An empty variant pins the plain island, so the seed never picks another one.
 	ChainVariants.pin(chain, StringName(options["variant"]))
 	for id: String in options["pieces"].split(",", false):
 		SetPieceSites.pin(StringName(id), true)
+	_only_parajes(options["parajes"].split(",", false))
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = path
 	shell.seed_source = func() -> int: return int(options["seed"])
@@ -75,9 +86,49 @@ func _main() -> void:
 	var file: String = options["out"].path_join("%s_%s_%d%s" % [chain, variant, index, options["suffix"]])
 	view.get_texture().get_image().save_png(file + ".png")
 	get_viewport().get_texture().get_image().save_png(file + "_frame.png")
+	for id: String in options["give"].split(",", false):
+		shell.session.body(1).inventory.add(StringName(id))
+	if options["hail"] != "":
+		await _hail(shell, StringName(options["hail"]), file)
 	print("CAPTURE ", ProjectSettings.globalize_path(file), ".png ", view.size)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	get_tree().quit()
+
+
+# The player on the nearest dry cell to `route`'s carrier, holding E: a picture every other frame.
+func _hail(shell: GameShell, route: StringName, file: String) -> void:
+	var body: PlayerBody = shell.session.body(1)
+	var routes := shell.session.get_node("Routes") as IslandRoutes
+	if not routes.sightings.has(route):
+		routes.grant(route, &"", body.cell())
+	var sighting: RouteSighting = routes.sightings.get(route)
+	if sighting == null:
+		push_error("no carrier of %s on this island" % route)
+		return
+	var ground: GridTerrain = shell.island.built.terrain
+	var stand := Vector2i(-1, -1)
+	var to: Vector2i = Vector2i((sighting.global_position / IslandLayout.TILE).floor())
+	for cell: Vector2i in ground.cells:
+		if not TerrainQuery.is_water(ground.terrain_at(cell)) and (stand.x < 0 or cell.distance_squared_to(to) < stand.distance_squared_to(to)):
+			stand = cell
+	body.global_position = IslandLayout.cell_center(stand)
+	await _wait(DRAW_FRAMES)
+	Input.action_press(&"interact")
+	for n: int in HAIL_SHOTS:
+		await _wait(2)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s_hail_%d.png" % [file, n])
+	Input.action_release(&"interact")
+
+
+# Leaves no paraje but `wanted` anything to be picked for, and lets those be dealt to any island.
+func _only_parajes(wanted: PackedStringArray) -> void:
+	if wanted.is_empty():
+		return
+	for id: StringName in GameState.content.list_ids(&"parajes"):
+		var paraje := GameState.content.get_entry(&"parajes", id) as ParajeData
+		paraje.weight = 1.0 if wanted.has(String(id)) else 0.0
+		paraje.once_per_run = false
 
 
 # A winding trail of `length` cells from the mangrove cell nearest to the player.

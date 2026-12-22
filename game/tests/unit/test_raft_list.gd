@@ -148,13 +148,12 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 	_assert_the_four_rows("the mend and the fittings")
 	for row: int in hud.craft_list.row_texts().size():
 		assert_false(hud.craft_list.row_dimmed(row), "row %d is open to a worn, bare raft" % row)
-	# Re-pinned 2026-12-11 (el-cajon): the list opens on its first row by name, now the "Cajón"
-	# fitting (3 driftwood and a rope), not the clavazón; the clavazón is then highlighted by name.
-	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["1/3 Madera de la costa", "1/1 Soga"]), "the cajón highlighted first")
+	# Re-pinned 2026-12-22 (primero-remienda): on a worn raft the list opens on the mend.
+	assert_eq(hud.craft_list.highlighted, _row("Remiendo"), "the mend highlighted first")
 	hud.craft_list.highlight(_row("Clavazón"))
-	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["4/4 Clavos"]), "the clavazón highlighted")
+	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["Balsa y máximo: +20", "4/4 Clavos"]), "the clavazón highlighted")
 	hud.craft_list.highlight(_row("Remiendo"))
-	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["1/1 Madera de la costa", "1/1 Soga"]), "the mend")
+	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["Balsa +35", "1/1 Madera de la costa", "1/1 Soga"]), "the mend")
 	assert_signal_emit_count(hud.craft_list, SENT, 0, "opening sends nothing")
 	assert_false(get_tree().paused, "the list does not pause")
 
@@ -162,6 +161,7 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 func test_a_whole_raft_refuses_a_mend() -> void:
 	raft.integrity = 100.0
 	_open_list()
+	assert_ne(hud.craft_list.highlighted, _row("Remiendo"), "with nothing to mend, by name again")
 	assert_true(hud.craft_list.row_dimmed(_row("Remiendo")), "dimmed")
 	assert_false(hud.craft_list.row_dimmed(_row("Clavazón")), "a fitting still is not")
 	assert_false(hud.craft_list.choose(_row("Remiendo")))
@@ -214,15 +214,16 @@ func _row(row_name: String) -> int:
 	return -1
 
 
-# The mend and the three first fittings are listed, in that order among the rows.
+# The mend and the three first fittings are listed, in that order among the rows (re-pinned
+# 2026-12-22, primero-remienda: a raft that lacks something is mended first).
 func _assert_the_four_rows(why: String) -> void:
 	var at: Array[int] = []
-	for row_name: String in ["Clavazón", "Defensas", "Remiendo", "Toldo"]:
+	for row_name: String in ["Remiendo", "Clavazón", "Defensas", "Toldo"]:
 		at.append(_row(row_name))
 		assert_gte(at[at.size() - 1], 0, "%s: %s is listed" % [why, row_name])
 	var sorted: Array[int] = at.duplicate()
 	sorted.sort()
-	assert_eq(at, sorted, "%s: in id order" % why)
+	assert_eq(at, sorted, "%s: the mend, then the fittings by name" % why)
 
 
 # cabos-sueltos "A long fittings line wraps", 1 player, offline: four fittings no longer cut the

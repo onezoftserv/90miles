@@ -284,10 +284,10 @@ func test_name_key_and_verb() -> void:
 	strip.body.inventory.add(&"driftwood", 1)
 	strip.select(0)
 	strip.refresh()
-	assert_eq(strip.item_line.text, "Coco · [F] Beber")
+	assert_eq(strip.item_line.text, "Coco · [F] Beber · [G] Soltar")
 	strip.select(1)
 	strip.refresh()
-	assert_eq(strip.item_line.text, "Madera de la costa")
+	assert_eq(strip.item_line.text, "Madera de la costa · [G] Soltar")
 	strip.select(2)
 	strip.refresh()
 	assert_eq(strip.item_line.text, "")
@@ -299,7 +299,7 @@ func test_the_line_on_a_gamepad_shows_x() -> void:
 	hud.strip.body.inventory.add(&"coco", 1)
 	get_viewport().push_input(_joypad_button())
 	hud.strip.refresh()
-	assert_eq(hud.strip.item_line.text, "Coco · [X] Beber")
+	assert_eq(hud.strip.item_line.text, "Coco · [X] Beber · [Y] Soltar")
 
 
 func test_the_longest_line_cuts_the_teammates_name() -> void:

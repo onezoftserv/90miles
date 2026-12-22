@@ -11,6 +11,9 @@ signal fell
 ## dicho-a-tiempo: the creature `thief` took one `item_id` out of the bag (on the host as it happens; on
 ## the robbed player's own peer when the host tells it).
 signal robbed(item_id: StringName, thief: StringName)
+## lo-que-pico: what a finished try at fishing by hand came to when no fish went in the bag, as the key
+## of its line (HandWork.CATCH_LINES); on the host as it happens, on the fisher's own peer when told.
+signal fished(line_key: StringName)
 
 ## Every player body, for teammate checks.
 const GROUP: StringName = &"players"
@@ -350,9 +353,10 @@ func _trail_factor(at: Vector2i) -> float:
 # and never got a breather (a stroke is not "still"), so a newcomer could sit adrift for minutes. Now
 # running dry in the water winds the body: it floats on the current, its strokes ignored, and gets its
 # breath back (SurvivalTuning.winded_energy_per_s) up to the breather's cap, then swims again. Land
-# ends it at once. Not on a crossing, which runs its own swim.
+# ends it at once, and so do the shallows, where they stand and wade (donde-da-pie). Not on a crossing, which runs its own swim.
 func _update_winded(at: Vector2i) -> void:
-	if not TerrainQuery.is_water(terrain.terrain_at(at)) or _departed() or meters.tuning == null:
+	var ground: DataEnums.Terrain = terrain.terrain_at(at)
+	if not TerrainQuery.is_water(ground) or TerrainQuery.stands_in(ground) or _departed() or meters.tuning == null:
 		winded = false
 		return
 	if meters.energy <= MovementModel.EXHAUSTED_EPSILON:

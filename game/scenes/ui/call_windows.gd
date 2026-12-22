@@ -136,7 +136,32 @@ static func place(anchor: Vector2, size: Vector2, avoid_rects: Array[Rect2], tak
 		if Rect2(spot, size).intersects(other):
 			spot.y = other.position.y - 1.0 - size.y
 			spot = _inside(spot, size)
-	return Rect2(spot, size)
+	return Rect2(_clear_spot(spot, size, avoid_rects + taken), size)
+
+
+## lo-que-se-lee-entero: `spot`, or, when a window of `size` there still covers one of `others` (a second
+## call stacked up into the top windows), the nearest height over or under one of them that covers none.
+## With no such height it stays.
+static func _clear_spot(spot: Vector2, size: Vector2, others: Array[Rect2]) -> Vector2:
+	if _is_clear(spot, size, others):
+		return spot
+	var best: Vector2 = spot
+	var best_off: float = INF
+	for other: Rect2 in others:
+		for y: float in [other.position.y - 1.0 - size.y, other.end.y + 1.0]:
+			var tried: Vector2 = _inside(Vector2(spot.x, y), size)
+			var off: float = absf(tried.y - spot.y)
+			if off < best_off and _is_clear(tried, size, others):
+				best = tried
+				best_off = off
+	return best
+
+
+static func _is_clear(spot: Vector2, size: Vector2, others: Array[Rect2]) -> bool:
+	for other: Rect2 in others:
+		if Rect2(spot, size).intersects(other):
+			return false
+	return true
 
 
 ## Which edge of `rect` the tail leaves from to point at a speaker whose top is at `anchor`.

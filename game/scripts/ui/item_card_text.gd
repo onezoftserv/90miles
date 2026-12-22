@@ -53,6 +53,8 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 		card._wrap(Jaba.contents_line(body.inventory, held, locale).split(LIST), LIST, Tone.PLAIN, width)
 	if item.durability > 1 and held != null:
 		card._add(tuning.word(&"uses_left", locale) % [held.uses_left, item.durability], Tone.WARN if held.uses_left <= 1 else Tone.PLAIN, width)
+	# sin-que-te-vea: what it does to a creature, and to one that has not seen its holder.
+	card._wrap(weapon_parts(item, body, tuning, locale), SEPARATOR, Tone.PLAIN, width)
 	# Each use in full. A use on a teammate is left out solo, unless it is the item's only way to be
 	# used (la-ficha-entera: sábila goes on oneself too, and its card said nothing alone).
 	var listed: int = 0
@@ -81,6 +83,9 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var fuel: String = fuel_row(item, body, tuning, locale)
 	if not fuel.is_empty():
 		card._add(fuel, Tone.PLAIN, width)
+	# la-candela-dice: what a fire and the sun make of it.
+	for turned: String in turned_rows(item, tuning, locale):
+		card._wrap(PackedStringArray([turned]), SEPARATOR, Tone.PLAIN, width)
 	# What it costs, before what it is merely good to know: the rows past max_rows are dropped.
 	var spoil_s: float = spoil_seconds(item, tuning)
 	var left_s: float = spoil_left(held, tuning)
@@ -123,6 +128,17 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 			card._add(row, Tone.DIM, width)
 	card._trim(tuning.max_rows)
 	return card
+
+
+## la-candela-dice: what `item` becomes on a fire's sticks, with the time it takes, and on the drying
+## line; none for an item neither changes.
+static func turned_rows(item: ItemData, tuning: ItemCardTuning, locale: String) -> PackedStringArray:
+	var rows := PackedStringArray()
+	if not item.cooks_into.is_empty():
+		rows.append(tuning.word(&"cooks", locale) % [span(item.cook_time_s, tuning, locale), HudText.item_name(item.cooks_into, locale)])
+	if not item.dries_into.is_empty():
+		rows.append(tuning.word(&"dries", locale) % HudText.item_name(item.dries_into, locale))
+	return rows
 
 
 # fruta-roja: the rest of an unnamed plant's card: each use's verb with "¿?" for what it does (a use
@@ -244,6 +260,25 @@ static func tool_phrases(item: ItemData, tuning: ItemCardTuning, words: HudText,
 		if not phrase.is_empty() and not phrases.has(phrase):
 			phrases.append(phrase)
 	return phrases
+
+
+## sin-que-te-vea: a weapon's hit as the run counts it for its holder: "Golpe: 20", "sin que te vea: 60",
+## "llega a 2 pasos" past a hand's reach, "lo deja sangrando" for one that cuts. Empty for no weapon.
+static func weapon_parts(item: ItemData, body: PlayerBody, tuning: ItemCardTuning, locale: String = Habla.locale) -> PackedStringArray:
+	if item.weapon_damage <= 0.0:
+		return PackedStringArray()
+	var by: PeleaTuning = PeleaTuning.standard()
+	var parts: PackedStringArray = [
+		tuning.word(&"hit", locale) % roundi(Pelea.hit_of(body, item, false, by)),
+		tuning.word(&"hit_unaware", locale) % roundi(Pelea.hit_of(body, item, true, by)),
+	]
+	if item.weapon_reach_tiles > by.fist_reach_tiles:
+		parts.append(tuning.word(&"hit_reach", locale) % roundi(item.weapon_reach_tiles))
+	for effect: EffectData in item.hit_effects:
+		if effect != null and effect.kind == EffectData.Kind.APPLY_STATUS and effect.status == DataEnums.Status.BLEEDING:
+			parts.append(tuning.word(&"hit_bleeds", locale))
+			break
+	return parts
 
 
 ## "Leña: +90 s de candela" for the item the fire is fed with, else "".

@@ -79,6 +79,7 @@ func test_his_hunger_and_his_meal_reach_every_peer() -> void:
 	var on_host: PlayerBody = host.body(client_id)
 	on_host.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(on_host)
+	assert_true(PeopleRig.say_yes(on_host, standing), "he asks, and the client says yes")
 	var host_keeper := CompanionKeeper.of(host)
 	var client_keeper := CompanionKeeper.of(client)
 	assert_true(await wait_until(func() -> bool: return client_keeper.body_of(CHINO) != null, TIMEOUT_S), "his body reaches the client")

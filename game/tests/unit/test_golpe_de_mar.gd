@@ -36,7 +36,7 @@ func test_the_numbers_and_words_live_in_data() -> void:
 	assert_gt(tuning.lead_s, 3.0, "a readable warning")
 	assert_between(tuning.shove_tiles, 2.0, 3.0)
 	assert_gt(tuning.hit, 0.0)
-	for pair: PackedStringArray in [tuning.from_west, tuning.from_east, tuning.held, tuning.swept]:
+	for pair: PackedStringArray in [tuning.from_west, tuning.from_east, tuning.holding, tuning.tied, tuning.held, tuning.swept]:
 		assert_eq(pair.size(), 2)
 		assert_lte(pair[0].length(), 38, "fits the crossing's 320 px line: " + pair[0])
 		assert_lte(pair[1].length(), 38, "fits the crossing's 320 px line: " + pair[1])
@@ -232,3 +232,51 @@ func test_on_boards_each_rider_holds_their_own() -> void:
 	assert_eq(crossing.rider_state(2), Crossing.Rider.IN_WATER)
 	assert_eq(crossing.boards[2].value, before - tuning.board_hit, "the other board took the swell")
 	CrossingRig.release(crossing, holder)
+
+
+# aguanta-ahi: the line stays with the hold, and the rope that keeps a rider safe is not undone by it.
+func test_solo_holding_on_is_told_to_keep_holding() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, _swell(20.0, WEST))
+	var body := crossing.body_of(1)
+	var hud := crossing.get_node(^"Hud") as CrossingHud
+	_at_the_lashings(crossing, body)
+	CrossingRig.run(crossing, 15.0)
+	CrossingRig.hold(crossing, body, 1.0)
+	assert_eq(hud.current_line("es"), tuning.holding[0])
+	assert_eq(hud.current_line("en"), tuning.holding[1])
+	CrossingRig.run(crossing, 3.5)
+	assert_eq(hud.current_line("es"), tuning.holding[0], "until it lands, not for a moment")
+	CrossingRig.release(crossing, body)
+	CrossingRig.run(crossing, 0.1)
+	assert_eq(hud.current_line("es"), tuning.from_west[0], "let go, it is called again")
+
+
+func test_solo_a_tied_rider_cannot_untie_under_the_swell() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, _swell(20.0, WEST))
+	var body := crossing.body_of(1)
+	var hud := crossing.get_node(^"Hud") as CrossingHud
+	var lash: RescuePoint = null
+	for child: Node in crossing.get_children():
+		if child is RescuePoint and (child as RescuePoint).kind == RescuePoint.Kind.LASH:
+			lash = child
+	crossing.tie(1)
+	_at_the_lashings(crossing, body)
+	assert_true(lash.usable_by(body), "before it is called they may untie")
+	CrossingRig.run(crossing, 20.0 - tuning.lead_s + 0.1)
+	assert_eq(hud.current_line("es"), tuning.tied[0], "told they are safe as they are")
+	assert_false(lash.usable_by(body), "the key that holds on does not untie them")
+	CrossingRig.hold(crossing, body, 3.0)
+	CrossingRig.release(crossing, body)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.TIED)
+	CrossingRig.run(crossing, tuning.lead_s)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.TIED, "and it passed over them")
+	assert_eq(crossing.integrity.value, 100.0)
+	assert_true(lash.usable_by(body), "once it has landed they may untie again")
+
+
+func test_solo_tied_the_squall_says_to_stay_tied() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, [CrossingBeat.create(20.0, K.SQUALL)] as Array[RefCounted])
+	var hud := crossing.get_node(^"Hud") as CrossingHud
+	crossing.tie(1)
+	CrossingRig.run(crossing, 10.5)
+	assert_eq(hud.current_line("es"), CrossingText.standard().squall_near_tied[0])

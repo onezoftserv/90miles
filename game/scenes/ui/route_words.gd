@@ -14,6 +14,10 @@ const REFUSAL_S: float = 3.0
 const PAGE_S: float = 6.0
 ## The session's routes node (the level names it so).
 const ROUTES_PATH: NodePath = ^"Routes"
+## lo-que-se-lee-entero: what ends a sentence, and how many glyphs off an even cut a page may be to
+## end on one.
+const SENTENCE_ENDS: String = ".!?"
+const SENTENCE_PULL: float = 40.0
 
 var session: CoopSession = null
 var notice: HudNotice = null
@@ -61,15 +65,41 @@ func pages_left() -> int:
 	return _pages.size()
 
 
-## `line` cut into pages that each fit the notice row's two rows, broken at its spaces.
+## `line` cut into as few pages as fit the notice row's two rows each, broken at its spaces.
+## lo-que-se-lee-entero: the pages come out about as long as each other, at the end of a sentence where
+## one lies near, so no page is left with the line's last word alone.
 static func pages_of(line: String) -> PackedStringArray:
-	var rows: PackedStringArray = HudStyle.wrap(line, HudNotice.GLYPHS)
 	var pages := PackedStringArray()
-	var at: int = 0
-	while at < rows.size():
-		pages.append(" ".join(rows.slice(at, at + HudNotice.ROWS_MAX)))
-		at += HudNotice.ROWS_MAX
+	var words: PackedStringArray = line.split(" ", false)
+	var left: int = _page_count(line)
+	while left > 1:
+		var share: float = " ".join(words).length() / float(left)
+		var cut: int = 0
+		var best: float = INF
+		for i: int in range(1, words.size()):
+			var head: String = " ".join(words.slice(0, i))
+			if _page_count(head) > 1:
+				break
+			if _page_count(" ".join(words.slice(i))) > left - 1:
+				continue
+			var off: float = absf(head.length() - share)
+			if SENTENCE_ENDS.contains(head.right(1)):
+				off -= SENTENCE_PULL
+			if off < best:
+				best = off
+				cut = i
+		if cut == 0:
+			break
+		pages.append(" ".join(words.slice(0, cut)))
+		words = words.slice(cut)
+		left -= 1
+	if not words.is_empty():
+		pages.append(" ".join(words))
 	return pages
+
+
+static func _page_count(line: String) -> int:
+	return ceili(HudStyle.wrap(line, HudNotice.GLYPHS).size() / float(HudNotice.ROWS_MAX))
 
 
 ## The peer whose view this is.

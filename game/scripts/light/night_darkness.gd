@@ -9,9 +9,13 @@ extends CanvasLayer
 ## comes down the lanes (rocks, debris, floating pieces), the cutter's hull and beam and the last
 ## crossing's shore lights glint through it, so a night crossing can be read. The island's night is
 ## unchanged.
+## que-se-lea: what is said is heard, not seen: the dark leaves the plate of every speech bubble clear.
 
 const SHADER_PATH: String = "res://scripts/light/night_darkness.gdshader"
 const MAX_LIGHTS: int = 24
+## SpeechBubble.GROUP, by name: this script is loaded before the bubbles' scene.
+const SAID_GROUP: StringName = &"speech_bubbles"
+const MAX_SAID: int = 8
 const TILE: float = 16.0
 ## Above the world (0), below the run's HUD (3).
 const LAYER: int = 1
@@ -69,7 +73,27 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"lights", packed)
 	_material.set_shader_parameter(&"edge_px", tuning.edge_tiles * TILE * to_screen.get_scale().x)
 	_material.set_shader_parameter(&"steps", float(maxi(tuning.edge_steps, 1)))
+	var plates: PackedVector4Array = said_plates()
+	var said_count: int = plates.size()
+	plates.resize(MAX_SAID)
+	_material.set_shader_parameter(&"said_count", said_count)
+	_material.set_shader_parameter(&"said", plates)
 	_material.set_shader_parameter(&"view_size", get_viewport().get_visible_rect().size)
+
+
+## que-se-lea: the speech bubbles of this session as they are drawn now, in screen pixels (left, top,
+## right, bottom), MAX_SAID at most.
+func said_plates() -> PackedVector4Array:
+	var plates := PackedVector4Array()
+	for node: Node in get_tree().get_nodes_in_group(SAID_GROUP):
+		var bubble := node as CanvasItem
+		if plates.size() >= MAX_SAID:
+			break
+		if bubble == null or not bubble.is_visible_in_tree() or bubble.get_viewport() != get_viewport() or CoopSession.of(bubble) != session:
+			continue
+		var plate: Rect2 = bubble.call(&"screen_rect")
+		plates.append(Vector4(plate.position.x, plate.position.y, plate.end.x, plate.end.y))
+	return plates
 
 
 ## How dark this peer's screen is heading for now: the night's darkness in a dark phase (at sea the

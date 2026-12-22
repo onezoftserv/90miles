@@ -77,6 +77,15 @@ static func talk(made: GameShell, id: StringName, body: PlayerBody = null) -> Ar
 	return heard
 
 
+## vente-conmigo: `player`, who has just talked to `standing`, a rescued balsero, says "Vente conmigo" to
+## the question the talk ended with. Returns whether the host took it.
+static func say_yes(player: PlayerBody, standing: NpcBody) -> bool:
+	var of_session := CoopSession.of(player)
+	var choices := NpcKeeper.of(of_session).choices
+	var peer: int = of_session.peer_of(player)
+	return choices.decide(peer, standing.data.id, StringName(choices.offer_of(peer).get("line", &"")), &"come")
+
+
 ## Takes every stack out of `body`'s inventory (the background's kit with it).
 static func empty_hands(body: PlayerBody) -> void:
 	for index: int in body.inventory.slots.size():

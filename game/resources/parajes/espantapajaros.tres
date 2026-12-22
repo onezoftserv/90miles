@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_straw"]
+script = ExtResource("2_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(2, 2)
+within_tiles = 2
+apart_tiles = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_grapes"]
+script = ExtResource("2_spawn")
+ref_id = &"sea_grapes"
+count = Vector2i(2, 2)
+on_terrain = Array[int]([7])
+within_tiles = 4
+apart_tiles = 2
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_aloe"]
+script = ExtResource("2_spawn")
+ref_id = &"aloe"
+count = Vector2i(1, 1)
+chance = 0.5
+within_tiles = 3
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Un espantapájaros con camisa de miliciano, cuidando un conuco que ya no 'tá. Las gaviotas le cogieron confianza."
+description_en = "A scarecrow in a militiaman's shirt, guarding a vegetable patch that's gone. The gulls have grown fond of it."
+chain_ids = Array[StringName]([&"reef_traps"])
+weight = 2.0
+once_per_run = true
+shore_tiles = Vector2i(3, 99)
+anchor_terrain = Array[int]([7])
+ground = 7
+ground_cells = Vector2i(12, 20)
+ground_over = Array[int]([3, 4])
+landmark_id = &"espantapajaros"
+sign_es = "Un cartón en el pecho: «DE GUARDIA DESDE EL 2003. SIN NOVEDAD». En el brazo tiene una gaviota, y la gaviota lo sabe to'."
+sign_en = "A piece of cardboard on its chest: \"ON GUARD SINCE 2003. NOTHING TO REPORT.\" There's a gull on its arm, and the gull knows everything."
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_straw"), SubResource("Resource_grapes"), SubResource("Resource_aloe")])
+id = &"espantapajaros"
+name_es = "El miliciano de paja"
+name_en = "The straw militiaman"

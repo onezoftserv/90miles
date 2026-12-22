@@ -47,7 +47,8 @@ func step(terrain: DataEnums.Terrain, current: Vector2, energy: float, intent: M
 		if energy <= EXHAUSTED_EPSILON:
 			_end_dive(intent.crouch)
 			result.movement = MovementStep.Move.FLOAT
-			result.velocity = current
+			# donde-da-pie: feet on the bottom, no current carries a spent body off, and it can wade out.
+			result.velocity = stride * CRAWL_SPEED if TerrainQuery.stands_in(terrain) else current
 		else:
 			result.movement = MovementStep.Move.SWIM
 			result.velocity = stride * SWIM_SPEED

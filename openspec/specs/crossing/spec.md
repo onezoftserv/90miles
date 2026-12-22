@@ -227,7 +227,7 @@ A rider aboard an intact raft SHALL tie down by holding interact for 1 s on the 
 - THEN the player is aboard and tied, and the raft is at 70
 
 ### Requirement: Falling in
-A rider who falls in (thrown by a squall, by the raft breaking or by stepping off the deck) SHALL lose 10 energy and swim alongside the vessel. Every second in the water costs 3 energy times the route's swim drain factor, moving or not. A swimmer at 0 energy floats and loses 10 health a second until pulled or climbed aboard, or dead. Solo rules (last stand) apply to a lone swimmer.
+A rider who falls in (thrown by a squall, by the raft breaking or by going on walking off the edge of the deck, "The deck's edge") SHALL lose 10 energy and swim alongside the vessel. Every second in the water costs 3 energy times the route's swim drain factor, moving or not. A swimmer at 0 energy floats and loses 10 health a second until pulled or climbed aboard, or dead. Solo rules (last stand) apply to a lone swimmer.
 
 #### Scenario: Thrown in costs energy
 - GIVEN a raft rider at energy 80 who is not tied down
@@ -736,7 +736,7 @@ A squall's blow (the 15 s after its hit) SHALL hold no rolled beat, and it overr
 - **THEN** the raft is 3 tiles east of the line at 70 s, both reef rocks pass it at 71 s, and the raft is at 70
 
 ### Requirement: Crossing HUD and telegraphs
-Each peer in a crossing SHALL draw, top-centre below the day phase and clear of the sign note's place, a progress strip from the departure island to the next (the vessel at the elapsed share) and the vessel's integrity out of its maximum. Short lines show: 30 s and 10 s before a squall hit, when a fin appears (naming its side), and when a leak opens. Hazards, flotsam, leaks and fins are drawn where the host's state puts them. Drawing never changes the crossing. A solo player sees the same.
+Each peer in a crossing SHALL draw, top-centre below the day phase and clear of the sign note's place, a progress strip from the departure island to the next (the vessel at the elapsed share) and the vessel's integrity out of its maximum. Short lines show: 30 s and 10 s before a squall hit, when a fin appears (naming its side and what to do), and when a leak opens; which of them has the row is "A danger's call comes first". Hazards, flotsam, leaks and fins are drawn where the host's state puts them. Drawing never changes the crossing. A solo player sees the same.
 
 #### Scenario: Solo reads the strip
 - **GIVEN** a 1-player 60 s raft crossing whose raft took a squall while the player was tied
@@ -751,7 +751,7 @@ Each peer in a crossing SHALL draw, top-centre below the day phase and clear of 
 #### Scenario: A fin and a leak are called out
 - **GIVEN** a 1-player raft crossing whose shark pass strikes on the west side at 30 s and whose raft takes debris at 40 s
 - **WHEN** the crossing reaches 25 s and then 40 s
-- **THEN** "¡Aleta! Por la izquierda." shows at 25 s and "¡Un hueco! Tápalo." at 40 s
+- **THEN** "¡Aleta por la izquierda! ¡Espántala!" shows at 25 s and "¡Un hueco! Tápalo." at 40 s
 
 ### Requirement: Crossing play state on every peer
 The host SHALL send each peer that has the crossing the vessel's lateral position and paddling, its open leaks, the flotsam taken and by whom, and the shark passes shooed, on change and with each resync; a joiner gets them in the snapshot. What was already settled (the bottle fished out, an encounter taken or lost) SHALL travel with the crossing time it happened at, so a joiner or a rider who comes back knows it and is told none of it as new: no line shows again after its time, and the bottle's note does not open again. Clients show what they receive and decide none of it; hazards and flotsam move by the plan and the received position. With exactly 1 player, offline, nothing is sent.
@@ -953,7 +953,7 @@ With exactly 1 player the one rider can be the lookout. They can still plug a le
 ### Requirement: The lookout's earlier warnings
 While there is a lookout, the whole party SHALL be warned of each rolled beat 2 s sooner (`vigia_lead_s`):
 - a shark pass's fin, its shark and its shoo point show 7 s before the strike instead of 5, and the fin's line shows from then;
-- a rock or debris is called 2 s before it shows at the sea's north edge: a mark at that edge in its lane, and on the crossing's warning line "¡Piedra al frente! Rema." for a rock or "¡Palos al frente!" for debris, until the hazard itself is on the sea;
+- a rock or debris is called 2 s before it shows at the sea's north edge: a mark at that edge in its lane until the hazard itself is on the sea, and, when it is on the vessel's course, its call that much sooner ("What lies on the course is called");
 - the squall's two lines show 2 s sooner (32 s and 12 s before its hit).
 When a lookout takes the watch the warning line reads "Vigía en la proa: se ve más lejos." for its usual time, unless a warning is on it. Flotsam is never called early. A beat that was called early stays called if the watch then ends. The host decides which beats were called early and sends them with the crossing's state, so every peer shows the same marks and lines. Hits, lanes, timings of the beats themselves and every other crossing rule are unchanged, and with no lookout every warning comes at its usual time. The lines are data in `crossing_text.tres`.
 
@@ -962,7 +962,7 @@ With exactly 1 player the one rider's watch gives the same 2 s.
 #### Scenario: A rock called early
 - **GIVEN** a raft crossing with a lookout and a rock due on the line at 20 s
 - **WHEN** the crossing reaches 13 s
-- **THEN** a mark shows at the north edge in the rock's lane and the warning line reads "¡Piedra al frente! Rema.", and at 15 s the rock itself shows and the mark goes
+- **THEN** a mark shows at the north edge in the rock's lane and the warning line reads "¡Piedra al frente!" and the way to paddle, and at 15 s the rock itself shows and the mark goes
 
 #### Scenario: The squall's lines
 - **GIVEN** a raft crossing with a lookout and a squall's hit at 40 s
@@ -1140,7 +1140,7 @@ The crossing plan SHALL know a beat kind SWELL that names the side it comes from
 - **THEN** none is a swell
 
 ### Requirement: Golpe de mar
-A swell SHALL be called the tuning's lead (6 s; a lookout adds the vigía's lead) before it lands: the riders' HUD line names its side and a crest is drawn moving in from that side to the deck. While it is coming, a rider aboard and untied is offered a hold at the lashings (the shared deck's centre; a board's own middle, for its rider) above the other jobs in reach; they hold on while interact stays held within reach and let go when it comes up. When the swell lands, the host shoves the vessel the tuning's distance (2.5 tiles) away from the swell's side within the paddling limit; throws into the water every rider aboard who is neither tied down nor holding on (for at least the tuning's minimum); and takes the tuning's hit (12) from a shared vessel only if no rider aboard held on or was tied. On a board route each board whose rider did not hold on takes the board hit (8). The host sends who holds on and each landed swell's swept riders with the play state. Every number is data (`swell_tuning.tres`). Solo: one rider's own hold saves themselves and the raft. Party: each rider saves themselves, and one rider holding on or tied saves the raft; no rider needs another.
+A swell SHALL be called the tuning's lead (6 s; a lookout adds the vigía's lead) before it lands: the riders' HUD line names its side and a crest is drawn moving in from that side to the deck. While it is coming, a rider aboard and untied is offered a hold at the lashings (the shared deck's centre; a board's own middle, for its rider) above the other jobs in reach; they hold on while interact stays held within reach and let go when it comes up. While they hold on, their line says not to let go until it passes; letting go brings the call back. A rider tied down reads that they will hold as they are, and is not offered to untie from the call until the swell lands. When the swell lands, the host shoves the vessel the tuning's distance (2.5 tiles) away from the swell's side within the paddling limit; throws into the water every rider aboard who is neither tied down nor holding on (for at least the tuning's minimum); and takes the tuning's hit (12) from a shared vessel only if no rider aboard held on or was tied. On a board route each board whose rider did not hold on takes the board hit (8). The host sends who holds on and each landed swell's swept riders with the play state. Every number is data (`swell_tuning.tres`). Solo: one rider's own hold saves themselves and the raft. Party: each rider saves themselves, and one rider holding on or tied saves the raft; no rider needs another.
 
 #### Scenario: Solo holds on
 - **GIVEN** one offline rider at the lashings on a raft at 100 and a swell from the west landing at 20 s
@@ -1171,6 +1171,16 @@ A swell SHALL be called the tuning's lead (6 s; a lookout adds the vigía's lead
 - **GIVEN** two riders on boards, one holding on
 - **WHEN** the swell lands
 - **THEN** the other rider is in the water and only their board took the board hit
+
+#### Scenario: Solo, told to keep holding
+- **GIVEN** one offline rider at the lashings and a called swell
+- **WHEN** they hold interact
+- **THEN** the row reads "¡No te sueltes hasta que pase!" until the swell lands, or the call again if they let go
+
+#### Scenario: Solo, tied, holds the key all the same
+- **GIVEN** one offline rider tied down and a called swell
+- **WHEN** they hold interact at the lashings
+- **THEN** they stay tied, the swell passes over them and the raft takes no hit
 
 ### Requirement: A bundle floats
 A sealed bundle (`jaba_amarrada`) SHALL never be lost to a fall into the sea: its item is flagged `kept_overboard`, so a rider who falls in with it in hand still holds it, with everything inside, where a loose item would float away. Solo is the same rule.
@@ -2038,3 +2048,116 @@ The crossing's flotsam table SHALL include the fuel drum (`bidon`), the dry blac
 - **GIVEN** the standard crossing tuning
 - **WHEN** its flotsam table is read
 - **THEN** pieces 0 to 11 are the coconut, driftwood, rope, plastic jug, cloth, inner tube, plank, bottle, hardwood, castaway, tangled turtle and shoal, and pieces 12 to 14 are the drum, the dry lamp and the flare
+
+### Requirement: A danger's call comes first
+On the crossing HUD's line row a danger that was called and has not landed SHALL come before every other line but the break of the raft and its floating again: before the crossing's opening pages, the cutter's loudhailer and how its pass ended, the held or swept word of a swell, a sargassum mat, a lookout's early call and the news. The dangers are a squall's near call, a fin or the boss's, a swell, a waterspout, a leak as it opens, and the cutter's light and its sighting. The newest call has the row for the line's time (3 s, data); past it, the called danger that lands soonest has it. The squall's near call SHALL stay until the reader is tied down or it hits, a swell's until it lands (a reader who holds on or is tied reads the wording for that, "Golpe de mar"), a fin's until it is shooed or strikes; a reader with no vessel afloat to tie to reads those of the squall and the swell once. A squall's far call (30 s ahead) asks nothing yet: it comes after the dangers and before the rest. A squall that hits sooner than its near call's lead is called as the crossing starts. The opening pages SHALL wait while a danger has the row and then show for their whole time. Each peer reads its own row from what it already has; nothing is sent. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, still loose
+- **GIVEN** a 1-player raft crossing whose squall hits at 20 s
+- **WHEN** 17 s have passed and the player is not tied
+- **THEN** "¡Amárrate, que ahí viene!" still shows, and it leaves as soon as they tie down
+
+#### Scenario: Solo, launched under a squall in the Gulf Stream
+- **GIVEN** a 1-player raft crossing in the Gulf Stream whose squall hits at 10 s
+- **WHEN** the crossing starts
+- **THEN** "¡Amárrate, que ahí viene!" shows from the start, and the Stream's opening shows after the squall for its 6 s
+
+#### Scenario: Solo, a fin while a mat floats by
+- **GIVEN** a 1-player raft crossing with a sargassum mat at 20 s and a shark pass at 22 s
+- **WHEN** the crossing reaches 17 s
+- **THEN** the fin's line has the row and keeps it until the fin is shooed or strikes
+
+#### Scenario: Four riders, one tied
+- **GIVEN** four riders on a raft, 5 s before a squall, one of them tied down
+- **WHEN** each reads their own row
+- **THEN** the loose ones read "¡Amárrate, que ahí viene!" and the tied one does not
+
+### Requirement: Free hands are told a job
+A rider who has stood aboard, untied, on their feet, holding nothing down and not on watch, with nothing on their line row for `job_quiet_s` (8 s), SHALL read on that row one job nobody is at, for `job_show_s` (5 s): the paddle, if they have a vessel afloat to paddle, the watch at the bow, or the hand line at the stern if they carry something that line-fishes and the line is aboard. Each job is named at most once a crossing, and no more in that sitting of the game once the reader has done it. Riders in even places of the crew are told of the paddle first, then the bow, then the line; those in odd places the other way round. Every other line comes before it, and it leaves when the job is taken. While it names the bow, a ring opens round the bow's mark on that rider's screen. Each peer does this for itself; nothing is sent. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo on a quiet sea
+- **GIVEN** one offline rider with a fishing line on a raft crossing with no beats
+- **WHEN** 80 s pass and they do nothing
+- **THEN** the row has named the paddle, the watch and the line, once each
+
+#### Scenario: Solo, a fin interrupts
+- **GIVEN** one offline rider reading of the paddle
+- **WHEN** a fin is called
+- **THEN** the fin's line has the row
+
+#### Scenario: Solo, already a lookout
+- **GIVEN** one offline rider who has stood watch on an earlier crossing of this sitting
+- **WHEN** the next crossing is quiet
+- **THEN** the watch is not named again
+
+#### Scenario: Two idle friends
+- **GIVEN** four riders with fishing lines and a quiet sea
+- **WHEN** the first two have been idle for 8 s
+- **THEN** the first reads of the paddle and the second of the line
+
+### Requirement: Things that float by
+A crossing SHALL show one thing floating by, two when it lasts at least 90 s, drawn from a table in data (`sea_sights.tres`: a picture, and a line in both languages). Each passes 8 to 9.5 tiles to one side of the vessel's straight course at the speed of the sea's other pieces, cannot be taken and hits nothing. None comes abreast in the crossing's first or last 15 s, within 25 s of another, or from 12 s before to 6 s after any beat but a rock, debris or flotsam; with no such time left, fewer pass. They come from the run's seed and the island left on dice of their own, so every peer sees the same ones, no plan changes and nothing is sent; none comes twice in the first five crossings of a run. One rider, the same on every peer, says its line 3 s before it comes abreast, unless a danger has the line row, they are already speaking, or they are not aboard and on their feet. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, an empty raft goes by
+- **GIVEN** one offline rider on a 70 s raft crossing with no beats
+- **WHEN** it runs to its end
+- **THEN** one thing has passed far off the raft's side, the rider has said its line once and the raft is untouched
+
+#### Scenario: Solo, under a fin
+- **GIVEN** one offline rider and a fin called as a sight comes near
+- **WHEN** the sight passes
+- **THEN** nobody remarks on it
+
+#### Scenario: Host and client
+- **GIVEN** the same plan, run seed and island on two peers
+- **WHEN** each works out what floats by
+- **THEN** both have the same things at the same times on the same sides, with the same speaker
+
+### Requirement: What lies on the course is called
+A rock or debris (not a waterspout nor a sargassum mat, which have their own lines) that would hit the vessel if nobody paddled from now on SHALL be called on the row of every rider with a vessel afloat, from when it shows on the sea (2 s sooner when a lookout has seen it) until it lands or it would no longer hit: "¡Piedra al frente! ¡Rema pa' la derecha!" ("Rock ahead! Paddle right!"), and "¡Palos al frente!" for debris, naming the shorter way that clears it and whatever comes within 1.5 s of it inside the vessel's limits. It is a danger's call like the rest ("A danger's call comes first"). One that passes wide is not called. When a rock hits, the row SHALL say "¡Nos dio una piedra! La próxima se esquiva remando." for a line's time. Each peer reads its own row from what it has; nothing is sent. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, a rock a tile west
+- **GIVEN** one offline rider on a raft with a rock one tile west of its course at 20 s
+- **WHEN** the crossing reaches 15 s
+- **THEN** the row reads "¡Piedra al frente! ¡Rema pa' la derecha!", and it leaves once the raft is far enough east that the current will not bring it back in time
+
+#### Scenario: Solo, it goes by
+- **GIVEN** one offline rider and a rock that passes a tile clear of the raft
+- **WHEN** it crosses the sea
+- **THEN** the row says nothing of it
+
+#### Scenario: The reef line
+- **GIVEN** two rocks at the same time, one just east of the course and one farther west
+- **WHEN** they are called
+- **THEN** the way named clears both
+
+#### Scenario: Solo, it hit
+- **GIVEN** one offline rider who did not paddle
+- **WHEN** the rock lands
+- **THEN** the row says a rock hit and that the next one is dodged by paddling
+
+### Requirement: A tied rider's squall call
+The squall's near call SHALL tell a rider who is tied down already to stay tied, once, for the line's time, where a loose rider is told to tie down. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, already tied
+- **GIVEN** one offline rider tied to a raft whose squall hits at 20 s
+- **WHEN** the near call comes
+- **THEN** the row reads "¡Ahí viene! No te sueltes."
+
+### Requirement: The deck's edge
+A rider aboard who walks to the edge of their deck (or board) SHALL stop there, on the planks. Only one who goes on walking outward for the tuning's `edge_push_s` (0.8 s, data) without a break steps off into the water. What throws a rider in (a squall, a swell, a shark, the raft breaking, a body put past the edge) does so at once. The host counts the push; a client keeps its own rider on the planks until the host says they fell. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo reaches for the paddle
+- **GIVEN** one offline rider at the centre of a raft
+- **WHEN** they walk west until they reach the edge and half a second more
+- **THEN** they stand on the planks by the paddle, aboard, and no energy was spent
+
+#### Scenario: Solo goes on pushing
+- **GIVEN** the same rider at the edge
+- **WHEN** they hold west for a second and a half
+- **THEN** they are in the water
+
+#### Scenario: Four short pushes are not one
+- **GIVEN** the same rider at the edge
+- **WHEN** they push west for half a second four times, letting go in between
+- **THEN** they are aboard

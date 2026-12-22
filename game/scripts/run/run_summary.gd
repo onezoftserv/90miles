@@ -132,12 +132,14 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 	for earlier: Dictionary in entries:
 		if earlier["cause"] == cause:
 			nth += 1
-	var line := lines.line_for(cause, run_seed, nth)
+	var line := lines.line_for(lines.state_of(cause, catalog), run_seed, nth)
 	entries.append({
 		"name": player_name, "dead": true, "cause": cause,
 		"cause_label": DeathCause.label(cause, catalog),
 		"line": DeathLines.text(line, locale), "line_id": line.id if line != null else &"",
 		"peer": peer_id,
+		# que-no-te-pase: said once, however many died of it.
+		"tip": DeathLines.tip_for(cause, run_seed, catalog, locale) if nth == 0 else "",
 	})
 
 

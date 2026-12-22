@@ -134,6 +134,9 @@ var _sweep_due: bool = false
 var _swept: bool = false
 # Why the boat docked (its alert's cause): a sweep's squad combs the hiding places.
 var _dock_cause: StringName = &""
+## por-que-vinieron: what began the alert the boat is on, or was on last (a PatrolData.ALERT_CAUSES id;
+## empty before the first). A later spot in the same alert does not change it: it is what brought them.
+var brought_by: StringName = &""
 # la-humareda: where the alert it docked for was raised (a smoke alert's fire), in pixels.
 var _dock_px: Vector2 = Vector2.INF
 # la-lancha-de-las-seis: a boat that passes by missed this pass (entered or back from port inside its
@@ -225,7 +228,7 @@ func spot(body: PlayerBody, cause: StringName) -> void:
 		return
 	if state == State.ALERT_LOCK or state == State.CHASE:
 		if body != locked and body != chased:
-			_creature.alert_serial += 1
+			_call_out(cause)
 			_creature.patrol_alerted.emit(cause, body.global_position)
 		return
 	_respond(cause, body)
@@ -483,6 +486,12 @@ func _lock_holds(weather: WeatherData) -> bool:
 	return _creature.position.distance_to(locked.global_position) <= _light.range_tiles * TILE + EPSILON
 
 
+# por-que-vinieron: the next loudhailer line, and what it is about, on every peer.
+func _call_out(cause: StringName) -> void:
+	_creature.alert_cause = maxi(PatrolData.ALERT_CAUSES.find(cause), 0)
+	_creature.alert_serial += 1
+
+
 # A spot of `body` (sight or water): a swimmer in deep water is chased by a boat that can chase;
 # anyone else is locked.
 func _respond(cause: StringName, body: PlayerBody) -> void:
@@ -512,7 +521,8 @@ func _raise(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
 	var docked := _docked_boat()
 	if docked != null and docked != _creature and target != null:
 		(docked.brain as PatrolRoute).sighted(at_px)
-	_creature.alert_serial += 1
+	_call_out(cause)
+	brought_by = cause
 	locked = target
 	_search_s = 0.0
 	_aim_px = at_px
@@ -576,7 +586,7 @@ func _watch_decoy(weather: WeatherData) -> void:
 		_search_s = 0.0
 		_aim_px = at_px
 		_set_last_known(CreatureNav.cell_of(at_px))
-		_creature.alert_serial += 1
+		_call_out(&"flare")
 		_creature.patrol_alerted.emit(&"flare", at_px)
 		return
 	locked = null
@@ -651,7 +661,8 @@ func _in_deep_water(body: PlayerBody) -> bool:
 
 
 func _start_chase(cause: StringName, body: PlayerBody) -> void:
-	_creature.alert_serial += 1
+	_call_out(cause)
+	brought_by = cause
 	locked = null
 	chased = body
 	_chase = BoatChase.from_patrol(_patrol, _creature.data.speed_tiles_s)
@@ -819,7 +830,8 @@ func _docked_boat() -> Creature:
 
 
 func _dock(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
-	_creature.alert_serial += 1
+	_call_out(cause)
+	brought_by = cause
 	_drop_chase()
 	locked = target
 	_aim_px = at_px
@@ -991,7 +1003,7 @@ func _squad_gone() -> void:
 func _docked_spot(body: PlayerBody, cause: StringName) -> void:
 	if body == locked:
 		return
-	_creature.alert_serial += 1
+	_call_out(cause)
 	_creature.patrol_alerted.emit(cause, body.global_position)
 	if locked == null:
 		locked = body

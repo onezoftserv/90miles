@@ -130,7 +130,7 @@ func test_a_client_climbs_and_every_peer_reads_whats_ahead() -> void:
 	var routes := host.session.get_node("Routes") as IslandRoutes
 	for route: RouteData in routes.offered:
 		assert_true(routes.is_discovered(route.id), "%s found from the top" % route.id)
-	var line: String = "Desde arriba se ve lo que queda: El cayo del arrecife."
+	var line: String = "Desde arriba se ve lo que queda: el cayo del arrecife."
 	assert_eq(host.hud.rumbo_words.last_line, line, "the host reads it")
 	assert_true(await shells.wait(func() -> bool: return papo.hud.rumbo_words.last_line == line, SYNC_S), "and so does Papo")
 	assert_eq(heard, [shells.peer_id(papo)] as Array[int], "Papo's client hears his own climb once")

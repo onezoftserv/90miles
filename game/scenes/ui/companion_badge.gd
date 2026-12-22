@@ -83,6 +83,22 @@ func bar_rects() -> Array[Rect2]:
 	]
 
 
+## lo-que-se-lee-entero: the width that shows the name and the need whole beside the bars.
+func wanted_width() -> float:
+	if tuning == null:
+		return 0.0
+	return ceilf(maxf(PAD.x + _text_width(name_label), _need_left() + _text_width(need_label)) + PAD.x)
+
+
+func _need_left() -> float:
+	return PAD.x + (tuning.bar_width_px + BAR_GAP_PX if bars_shown else 0.0)
+
+
+static func _text_width(label: Label) -> float:
+	var font: Font = label.get_theme_font(&"font")
+	return font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size(&"font_size")).x
+
+
 ## Lays the pieces out over the badge's size.
 func place() -> void:
 	if tuning == null:
@@ -91,7 +107,7 @@ func place() -> void:
 	panel.size = size
 	name_label.position = PAD
 	name_label.size = Vector2(size.x - 2.0 * PAD.x, LINE_PX)
-	var left: float = PAD.x + (tuning.bar_width_px + BAR_GAP_PX if bars_shown else 0.0)
+	var left: float = _need_left()
 	need_label.position = Vector2(left, PAD.y + LINE_PX - 1.0)
 	need_label.size = Vector2(maxf(size.x - left - PAD.x, 0.0), LINE_PX)
 

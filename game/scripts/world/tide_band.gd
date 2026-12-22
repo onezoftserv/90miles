@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Mixed into the island's seed so the chamber does not follow another system's rolls.
 const SEED_SALT: int = 0x7a1de5
+## una-vez-por-viaje: how far from its anchor a route's starter may cast shade (the car, 3 by 3).
+const STARTER_ROOF_TILES: int = 2
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
@@ -90,13 +92,18 @@ static func mangrove_rim(built: IslandLayout, tiles: int) -> Array[Vector2i]:
 
 
 ## The cave of a layout: its shaded cells that lie on rock (the reef's limestone cave). Empty on an
-## island with no cave (the sandbar's shade is a hut on sand).
+## island with no cave (the sandbar's shade is a hut on sand). una-vez-por-viaje: a roof is no cave, so
+## neither a route's starter (the car run aground) nor what a dressing shades opens a chamber beside it,
+## whatever ground its shade falls on.
 static func cave_cells(built: IslandLayout) -> Array[Vector2i]:
 	var cave: Array[Vector2i] = []
 	if built == null:
 		return cave
-	for cell: Vector2i in built.hut_cells:
-		if built.terrain.cells.get(cell, DataEnums.Terrain.DEEP) == DataEnums.Terrain.ROCK:
+	for cell: Vector2i in built.shelter_cells:
+		if built.terrain.cells.get(cell, DataEnums.Terrain.DEEP) != DataEnums.Terrain.ROCK:
+			continue
+		var started: bool = built.route_starts.values().any(func(start: Vector2i) -> bool: return maxi(absi(cell.x - start.x), absi(cell.y - start.y)) <= STARTER_ROOF_TILES)
+		if not started:
 			cave.append(cell)
 	cave.sort_custom(_reading_order)
 	return cave

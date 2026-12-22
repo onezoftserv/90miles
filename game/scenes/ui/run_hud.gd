@@ -131,6 +131,8 @@ var world_view: Control = null
 ## Whom the local player watches while dead or waiting (ui-shell "Spectating a teammate").
 var spectate: SpectateView = SpectateView.new()
 ## The local player's body, or null before it spawns.
+# la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
+var _thieves_told: Dictionary[StringName, bool] = {}
 var _local_body: PlayerBody = null
 var _screen_fade: ScreenFade = null
 var _text: HudText = HudText.load_default()
@@ -455,7 +457,20 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if session != null:
+		_follow_raft()
 		refresh()
+
+
+# pa-que-sirve: the raft ashore, whichever it is now, tells every peer's HUD of the work done on it.
+func _follow_raft() -> void:
+	var raft: Raft = session.get_node_or_null(RaftChip.RAFT_NAME) as Raft if is_instance_valid(session) else null
+	if raft != null and not raft.job_done.is_connected(_on_raft_job_done):
+		raft.job_done.connect(_on_raft_job_done)
+
+
+func _on_raft_job_done(recipe: RecipeData, gained: float) -> void:
+	if is_instance_valid(session):
+		notice.show_line(RaftWork.done_line(recipe, gained, _text, CoopSession.locale_of(session)))
 
 
 ## el-parte-del-ciclon: whether the shell's fade is over this peer's picture (the crossing's black, the
@@ -850,6 +865,15 @@ func way_out_lines() -> PackedStringArray:
 	return WayOut.lines(session, local_peer, objective_layout(), _text, CoopSession.locale_of(session))
 
 
+## el-recetario: what the viewer's player can make on the ground, or `at_bench`, and what it asks for,
+## for the libreta page.
+func recipe_lines(at_bench: bool) -> PackedStringArray:
+	var player: PlayerBody = session.body(local_peer) if session != null else null
+	if player == null or session.off_island(local_peer):
+		return PackedStringArray()
+	return Recetario.lines(player, at_bench, _text, CoopSession.locale_of(session))
+
+
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
 ## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
 ## note covers it (`paper_over_rows`) or a screen is over the run.
@@ -1110,6 +1134,8 @@ func _bind_local(player: PlayerBody) -> void:
 	_local_body = player
 	if not player.robbed.is_connected(_on_robbed):
 		player.robbed.connect(_on_robbed)
+	if not player.fished.is_connected(_on_fished):
+		player.fished.connect(_on_fished)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1123,14 +1149,26 @@ func _bind_local(player: PlayerBody) -> void:
 	_follow_practica(Practica.of(player))
 
 
-# dicho-a-tiempo: a creature took food out of the local player's bag: what, and which.
+# dicho-a-tiempo: a creature took food out of the local player's bag: what, and which. The first time in
+# a run it adds how to keep the next one (la-gaviota-de-verdad).
 func _on_robbed(item_id: StringName, thief: StringName) -> void:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData
 	var creature := GameState.content.get_entry(&"creatures", thief) as CreatureData
 	if item == null or creature == null or not is_instance_valid(session):
 		return
 	var locale: String = CoopSession.locale_of(session)
-	notice.show_line(_text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)], HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+	var told: String = _text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)]
+	var tip: String = creature.theft_tip_en if locale.begins_with("en") else creature.theft_tip_es
+	if not tip.is_empty() and not _thieves_told.has(thief):
+		_thieves_told[thief] = true
+		told += " " + tip
+	notice.show_line(told, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+
+
+# lo-que-pico: the local player's try at fishing brought nothing up, or more than their bag holds.
+func _on_fished(line_key: StringName) -> void:
+	if is_instance_valid(session):
+		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo

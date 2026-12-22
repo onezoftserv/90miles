@@ -15,8 +15,11 @@ const SEEDS: Array[int] = [1, 2, 3]
 ## A land cell farther than this many steps of walking from anything standing is empty ground.
 const FAR_STEPS: int = 10
 ## The parajes no reef may roll: the raft for sale (a reef's driftwood stays exact), the stranded
-## boat (the wreck route's launch already lies on the shore) and the rookery (the coast cay's own).
-const NOT_ON_REEFS: Array[StringName] = [&"se_vende_balsa", &"bote_varado", &"colonia"]
+## boat (the wreck route's launch already lies on the shore), the rookery (the coast cay's own) and
+## (una-vez-por-viaje) the camp of the ones who left, which a run meets on islands 1 and 2.
+const NOT_ON_REEFS: Array[StringName] = [&"se_vende_balsa", &"bote_varado", &"colonia", &"campamento"]
+## una-vez-por-viaje: seeds over which every scene the run deals is laid somewhere.
+const LANDMARK_SEEDS: Array[int] = [1, 2, 3, 4]
 ## Raft wood a reef's generator lays exactly.
 const RAFT_WOOD: Array[StringName] = [&"driftwood", &"inner_tube"]
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
@@ -288,10 +291,10 @@ func test_each_reef_paraje_stands_its_landmark() -> void:
 		var paraje := GameState.content.get_entry(ParajeDresser.CATALOG_TYPE, paraje_id) as ParajeData
 		if paraje.chain_ids.has(REEF):
 			on_reefs[paraje_id] = paraje.landmark_id
-	assert_eq(on_reefs.size(), 5, "five parajes may stand on a reef")
+	assert_eq(on_reefs.size(), 11, "eleven parajes may stand on a reef")
 	var seen: Dictionary[StringName, bool] = {}
-	for index: int in [3, 4, 6]:
-		for seed_value: int in SEEDS:
+	for index: int in [3, 4, 5]:
+		for seed_value: int in LANDMARK_SEEDS:
 			var dressed: GeneratedIsland = _reef(index, seed_value)
 			var built := IslandLayout.build(dressed.layout)
 			var decor: Dictionary[Vector2i, StringName] = {}

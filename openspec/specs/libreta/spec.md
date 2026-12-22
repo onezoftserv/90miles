@@ -212,3 +212,49 @@ A creature kind marked as seen from afar SHALL count as seen once it is within 1
 - **GIVEN** a solo player, offline, who has never seen the patrol boat
 - **WHEN** it is 12 tiles below them
 - **THEN** nothing is said, and it is said when the boat is 8 tiles below them
+
+### Requirement: What people asked, in the libreta
+Ashore, the libreta page SHALL show "Lo que te pidieron" ("What they asked of you") under the ways off, with one line for each thing this peer's player was asked and can still do here. An open favour whose offer this player heard is listed, in its step's journal text, while the NPC stands on this island or travels with the party and the island has what it asks for; a step that asks for one item ends with have/need. A favour taken by hand (one with no reminding lines) is listed once the player has met the NPC and carries what it wants. A companion's status that things cure is listed with have/need of each. Done favours and those of someone left behind are not listed, and with nothing to list the block is absent. It reads what this peer holds and changes nothing; with exactly 1 player, offline, it is the same.
+
+#### Scenario: Solo, the wood for the trap
+- **GIVEN** one offline player whom Ramón asked for 2 driftwood and who carries 1
+- **WHEN** they open the libreta
+- **THEN** it reads "Llévale a Ramón 2 de madera de la costa. 1/2."
+
+#### Scenario: Done, and the next one
+- **GIVEN** that player after handing him the wood
+- **WHEN** they open the libreta
+- **THEN** the wood is gone and his four traps are listed, 0/4
+
+#### Scenario: Dayana's ankle
+- **GIVEN** one offline player with Dayana limping along and nothing for her ankle
+- **WHEN** they open the libreta
+- **THEN** it reads "Dayana (tobillo partido): 0/1 Sábila, 0/1 Trapo." until she is splinted
+
+#### Scenario: Only whoever was asked
+- **GIVEN** a host and a client whose player Ramón asked for his traps (with 1 player it is that player)
+- **WHEN** both open the libreta
+- **THEN** the client's lists them and the host's does not
+
+#### Scenario: Solo, left for later
+- **GIVEN** one offline player whom Ramón asked for wood, who leaves the run for later
+- **WHEN** they go on with it
+- **THEN** the libreta still lists what he asked
+
+### Requirement: What can be made, in the libreta
+Ashore, the libreta page SHALL list, under what people asked, "Pa' armar donde estés" ("To make where you stand") with the ground recipes this peer's player knows, and "Pa' hacer en un banco" ("To make at a workbench") with those the bench's list offers. A recipe is listed when its list order is under 100, or when the bag holds something it uses. Each line names the recipe, what comes out when its name does not say it, have/need of each input, its tools, and what has to be in hand. What can be made now goes first and is ticked. A recipe tied to a weather is listed only in it. At sea both blocks are absent. The page reads what this peer holds and changes nothing; with exactly 1 player, offline, it is the same.
+
+#### Scenario: Solo, an empty bag
+- **GIVEN** one offline player ashore carrying nothing
+- **WHEN** they open the libreta
+- **THEN** the ground's list reads "· Fogatica: 0/2 Madera de la costa, 0/1 Yesca." and the bench's names the fire, the rain catcher and the two ropes
+
+#### Scenario: Solo, the bag brings the rest
+- **GIVEN** that player with a rope in the bag
+- **WHEN** they open the libreta
+- **THEN** the nasa is listed with the wood it lacks and "1/1 Soga en la mano", and once the wood is carried it goes first, ticked
+
+#### Scenario: At sea
+- **GIVEN** a player on a crossing
+- **WHEN** they open the libreta
+- **THEN** neither list is there

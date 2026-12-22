@@ -38,11 +38,24 @@ static var _drawn: Dictionary[String, IslandLayoutData] = {}
 
 
 ## The variant `chain`'s island draws at `index` for `run_seed`, or null for the standard. A weight
-## of 0 or less is never drawn; with no weight at all the island is the standard.
+## of 0 or less is never drawn; with no weight at all the island is the standard. una-vez-por-viaje: a
+## `once_per_run` variant an earlier stop of the run offers is not drawn again (the standard stands).
 static func pick(chain: ChainData, index: int, run_seed: int) -> ChainVariantData:
 	if chain == null:
 		return null
-	return _raffle(chain.id, chain.variants, chain.variant_weight, index, run_seed)
+	var drawn: ChainVariantData = _raffle(chain.id, chain.variants, chain.variant_weight, index, run_seed)
+	if drawn == null or not drawn.once_per_run or _pins.has(chain.id):
+		return drawn
+	return null if _offered_before(chain, drawn, index, run_seed) else drawn
+
+
+# una-vez-por-viaje: whether a stop of the run before `index` offers `chain` and its draw gives `variant`.
+# The first such stop keeps it, so only the draws are read, never which way the party went.
+static func _offered_before(chain: ChainData, variant: ChainVariantData, index: int, run_seed: int) -> bool:
+	for at: int in range(1, mini(index, Journey.island_count() + 1)):
+		if Journey.offers(at, run_seed).has(chain.id) and _raffle(chain.id, chain.variants, chain.variant_weight, at, run_seed) == variant:
+			return true
+	return false
 
 
 ## el-caserio (island-generation "A handmade island's variants"): the variant the handmade island
@@ -230,7 +243,7 @@ static func variant_of(layout: IslandLayoutData, catalog: ContentCatalog = null)
 
 
 ## What each player says once on landing on `layout`'s island, in `locale`: its variant's line, or on a
-## standard island its chain's (un-barco-a-la-vista); "" for none. A variant with no line says nothing,
+## standard island its chain's (un-barco-a-la-vista) or its shape family's (cada-cayo-su-nombre); "" for none. A variant with no line says nothing,
 ## never the standard's: what that one speaks of may not be there.
 static func landing_line(layout: IslandLayoutData, locale: String, catalog: ContentCatalog = null) -> String:
 	if layout == null:
@@ -242,7 +255,20 @@ static func landing_line(layout: IslandLayoutData, locale: String, catalog: Cont
 	if content == null:
 		return ""
 	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData
-	return chain.landing_line(locale) if chain != null else ""
+	var line: String = chain.landing_line(locale) if chain != null else ""
+	if not line.is_empty():
+		return line
+	var family: IslandShapeRow = IslandShapes.family_of(layout)
+	return family.landing_line(locale) if family != null else ""
+
+
+## cada-cayo-su-nombre: the POI the landing line of `layout`'s island points at: its shape family's when
+## the line is the family's and names one, else the island's signature POI.
+static func landing_poi(layout: IslandLayoutData, catalog: ContentCatalog = null) -> StringName:
+	var family: IslandShapeRow = IslandShapes.family_of(layout)
+	if family != null and not family.landing_poi_id.is_empty() and landing_line(layout, "es", catalog) == family.landing_line("es"):
+		return family.landing_poi_id
+	return signature_poi(layout, catalog)
 
 
 ## el-parte-del-ciclon: the signature POI of `layout`'s island: its variant's own when it names one, else

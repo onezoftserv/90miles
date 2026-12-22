@@ -1,7 +1,7 @@
 class_name DialogueData
 extends ContentData
 ## One handwritten line set, flat in game/resources/dialogue/: <npc_id>, beat_<id>, ending_<id>,
-## quick_chat, death_one_liners, survivor_one_liners, hallucinations. es and en sit on the same line, which keys
+## quick_chat, death_one_liners, death_tips, survivor_one_liners, hallucinations. es and en sit on the same line, which keys
 ## lines by NPC id, state and language. Names are optional editor labels. See npcs-dialogue.
 
 ## What the set is for.
@@ -16,6 +16,8 @@ enum Kind {
 	SURVIVOR_LINES,
 	## The spoken meter lines (meter-voices), one state per meter and step ("thirst_50").
 	METER_VOICES,
+	## What to do next time (que-no-te-pase), one state per cause of death.
+	DEATH_TIPS,
 }
 
 ## What the set is for.

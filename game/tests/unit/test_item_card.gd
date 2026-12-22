@@ -132,6 +132,20 @@ func test_a_tool_shows_its_uses_left_what_it_is_good_for_and_its_verbs_in_hand()
 	assert_eq(card.tone(row), ItemCardText.Tone.WARN, "the last use is a warning")
 
 
+# sin-que-te-vea: the numbers are the fight's own.
+func test_solo_a_weapon_says_its_hit_and_what_a_surprise_is_worth() -> void:
+	assert_string_contains(_card(&"machete").text(), "Golpe: 20 · sin que te vea: 60")
+	assert_string_contains(_card(&"knife").text(), "Golpe: 10 · sin que te vea: 50", "a short blade is for the back")
+	assert_string_contains(_card(&"spear").text().replace("\n ", ""), "llega a 2 pasos")
+	assert_string_contains(_card(&"broken_bottle").text().replace("\n ", ""), "lo deja sangrando")
+	assert_string_contains(_card(&"machete", 1, "en").text(), "Hit: 20 · if unseen: 60")
+	assert_false(_card(&"machete").text().contains("llega a"), "no farther than a hand")
+	assert_false(_card(&"coco").text().contains("Golpe"), "a coconut is no weapon")
+	var pelea := Pelea.new()
+	for id: StringName in [&"machete", &"knife", &"spear", &"broken_bottle", &"pelota", &"cuchillo_abuelo"]:
+		assert_eq(ItemCardText.weapon_parts(_item(id), body, tuning, "es")[0], "Golpe: %d" % roundi(pelea.damage_for(body, _item(id), null)), "%s as it strikes" % id)
+
+
 func test_the_tool_in_hand_rows_follow_the_verb_table() -> void:
 	var table := ToolVerbTable.new()
 	var verb := ToolVerb.new()
@@ -225,7 +239,8 @@ func test_gear_says_what_it_gives_and_cooking_stays_off_the_card() -> void:
 	assert_string_contains(hat.text(), "Puesto: calor -30%")
 	assert_string_contains(hat.text(), "la turbonada se lo lleva")
 	var raw := _card(&"fish_raw").text()
-	assert_false(raw.contains(_item(&"fish_cooked").name_es), "no cooking promise:\n%s" % raw)
+	# Re-pinned (la-candela-dice): fires roast since a-la-brasa, so the card says it.
+	assert_string_contains(raw, "Candela 20 s: %s" % _item(&"fish_cooked").name_es)
 
 
 func test_the_card_is_english_in_english_and_keeps_the_weight_point() -> void:

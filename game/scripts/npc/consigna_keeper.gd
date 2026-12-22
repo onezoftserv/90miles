@@ -127,16 +127,14 @@ func _place() -> void:
 
 
 # Host: the cells other things of the people changes stand on (NPCs, the domino box and clue,
-# the island's own buried caches).
+# the island's own buried caches, and what else the button is wanted for: NpcKeeper.ways_take).
 func _occupied() -> Array[Vector2i]:
 	var cells: Array[Vector2i] = keeper.cells_taken()
 	for path: NodePath in [NodePath(DominoKeeper.BOX_NAME), NodePath(DominoKeeper.CLUE_NAME)]:
 		var stood := session().get_node_or_null(path) as Node2D
 		if stood != null:
 			cells.append(Vector2i((stood.position / float(IslandLayout.TILE)).floor()))
-	var buried := session().get_node_or_null(NodePath(BuriedCaches.NAME)) as BuriedCaches
-	if buried != null:
-		cells.append_array(buried.cells)
+	cells.append_array(keeper.ways_take())
 	return cells
 
 

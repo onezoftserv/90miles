@@ -101,12 +101,16 @@ func test_two_players_pool_a_mend() -> void:
 	var both_in := func() -> bool: return host_job.inputs_complete()
 	assert_true(await wait_until(both_in, TIMEOUT_S), "the client's rope goes in through the host")
 	assert_true(await wait_until(func() -> bool: return _raft(client).job.inputs_complete(), TIMEOUT_S), "and the client's copy shows it")
+	# pa-que-sirve: the client hears of the work done, with what it brought.
+	watch_signals(_raft(client))
 	# The host started the client's player working on its deposit; its 10 s, stepped at once.
 	host.body(me).crafter.advance(10.0)
 	# Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, it was +20 (70).
 	assert_true(_integrity_is(host, 85.0), "85 on the host")
 	assert_true(await wait_until(_integrity_is.bind(client, 85.0), TIMEOUT_S), "85 on the client")
 	assert_true(await wait_until(func() -> bool: return not _has_job(client), TIMEOUT_S), "the job is gone everywhere")
+	assert_signal_emit_count(_raft(client), "job_done", 1)
+	assert_eq(get_signal_parameters(_raft(client), "job_done")[1], 35.0)
 	assert_eq(host.body(me).inventory.count_id(&"rope"), 0)
 	assert_eq(builder.inventory.count_id(&"driftwood"), 0)
 
@@ -137,7 +141,7 @@ func test_a_client_starts_a_mend_from_its_list() -> void:
 	for row: String in rows:
 		if row in ["Clavazón", "Defensas", "Remiendo", "Toldo"]:
 			kept.append(row)
-	assert_eq(kept, PackedStringArray(["Clavazón", "Defensas", "Remiendo", "Toldo"]))
+	assert_eq(kept, PackedStringArray(["Remiendo", "Clavazón", "Defensas", "Toldo"]), "primero-remienda: a worn raft is mended first")
 	assert_true(rows.has("Farol"), "la-chismosa: the raft's lamp is a fitting on the list")
 	assert_true(hud.craft_list.choose(rows.find("Remiendo")), "the mend goes to the host")
 	assert_true(await wait_until(_has_job.bind(host), TIMEOUT_S), "the host opens the mend on the raft")

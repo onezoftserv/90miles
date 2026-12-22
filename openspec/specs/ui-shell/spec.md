@@ -670,17 +670,17 @@ The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ma
 - **THEN** Papo's game shows the title, and the host's HUD lists Papo as "Desconectado" while his player waits
 
 ### Requirement: Controles card
-A Controles card SHALL list each control with its keyboard key and its gamepad buttons, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, giving an item (coop-hands), picking an item, the item's card, the crafting list, quick chat, the menu, the map and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat and giving an item are marked "(en grupo)", and a solo run leaves both out.
+A Controles card SHALL list each control with its keyboard key and its gamepad buttons, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, giving or setting down an item (coop-hands, suelta-algo), picking an item, the item's card, the crafting list, quick chat, the menu, the map and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat is marked "(en grupo)", and a solo run leaves it out.
 
 #### Scenario: The card in a solo run
 - **GIVEN** a solo run, offline, with exactly 1 player and the run menu open
 - **WHEN** the player picks "Controles"
-- **THEN** the card shows "Interactuar" with "E" and "A", "Menú" with "Esc" and "Start", no quick chat row and no give row, in a dark window inside the 640×360 view
+- **THEN** the card shows "Interactuar" with "E" and "A", "Menú" with "Esc" and "Start", "Dar o soltar objeto" with "G" and "Y", no quick chat row, in a dark window inside the 640×360 view
 
 #### Scenario: The give row in co-op
 - **GIVEN** a host with a client in a run and the run menu open
 - **WHEN** the host picks "Controles"
-- **THEN** the card shows "Dar objeto" with "G" and "Y" under "Usar objeto"
+- **THEN** the card shows "Dar o soltar objeto" with "G" and "Y" under "Usar objeto"
 
 #### Scenario: The card follows the bindings
 - **GIVEN** the interact action bound to F instead of E
@@ -829,7 +829,7 @@ While the raft is not built, the objective row SHALL read the level's raft site 
 - **THEN** the client's objective row reads "Arma la balsa: 0/2 cámaras"
 
 ### Requirement: Objective at launch and at sea
-While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Hold on till land"). Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
+While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Hold on till land"). Otherwise, while the island's built raft stands under the line its launch is warned at (50), it reads "Remienda la balsa: 18/100" ("Mend the raft: 18/100") with the raft's integrity and maximum, by day and by night. Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
 
 #### Scenario: Built, then at sea
 - **GIVEN** a solo player, offline, on the sandbar at night with the raft built
@@ -840,6 +840,11 @@ While the local player has left the island on a crossing, the objective row SHAL
 - **GIVEN** a solo player, offline, who reached the coast cay with an intact raft, at night
 - **WHEN** the HUD is drawn
 - **THEN** the objective row reads "Zarpa pa'l norte"
+
+#### Scenario: Solo lands with a broken raft
+- **GIVEN** a solo player, offline, on an island by day whose beached raft is at 18 of 100
+- **WHEN** the HUD is drawn, and again with the raft mended to 53
+- **THEN** the row reads "Remienda la balsa: 18/100", then "Espera la noche pa' zarpar" while a patrol boat would see the launch
 
 ### Requirement: Objective waits for the dark
 While the island's raft is built, a patrol boat is out on the island and the day phase is one in which that boat's searchlight is off (dawn, day, dusk), the objective row SHALL read "Espera la noche pa' zarpar" ("Wait for dark to set off"), unless a squall or a weather that blinds sight is falling. It matches island-pressure's launch rule (owner, 2026-11-23): by day the patrol sees every launch; a squall keeps it in port. Solo, offline, the same.
@@ -1377,7 +1382,7 @@ At sea, while the raft chip shows the viewer's vessel, the HUD SHALL draw one wa
 - **THEN** one drop shows
 
 ### Requirement: Companion badges
-The run HUD SHALL show one badge for each NPC travelling with the party, up to the tuning's limit, stacked in the left column under the raft chip (under the meters window while there is no chip) at the meters window's width. A badge SHALL be a HUD window of the window kit showing the companion's name, a health bar over a row that holds a thirst bar and a hunger bar side by side (thirst on the left half, hunger on the right, on the Sed and Hambre ramps' base colours), and the one line of what they need now. A companion with no meters shows no bars; one who is gone shows the name greyed and the tuning's line, with no bars and no count. With no companion the badges are hidden. The badges SHALL hide while a screen is over the run, SHALL lie inside the 640×360 view, SHALL NOT overlap the meters window, the raft chip, the clock, the notice row or the inventory strip, and SHALL be kept clear of by the interact prompt as any HUD window. They SHALL read what this peer holds and write nothing. A solo player's HUD shows them the same.
+The run HUD SHALL show one badge for each NPC travelling with the party, up to the tuning's limit, stacked in the left column under the raft chip (under the meters window while there is no chip) at the meters window's width, wider only when its need would not show whole, and never past the notes' column. A badge SHALL be a HUD window of the window kit showing the companion's name, a health bar over a row that holds a thirst bar and a hunger bar side by side (thirst on the left half, hunger on the right, on the Sed and Hambre ramps' base colours), and the one line of what they need now. A companion with no meters shows no bars; one who is gone shows the name greyed and the tuning's line, with no bars and no count. With no companion the badges are hidden. The badges SHALL hide while a screen is over the run, SHALL lie inside the 640×360 view, SHALL NOT overlap the meters window, the raft chip, the clock, the notice row or the inventory strip, and SHALL be kept clear of by the interact prompt as any HUD window. They SHALL read what this peer holds and write nothing. A solo player's HUD shows them the same.
 
 #### Scenario: One companion, solo
 - **GIVEN** one offline player and an NPC travelling with them at full health, thirst and hunger
@@ -1408,6 +1413,11 @@ The run HUD SHALL show one badge for each NPC travelling with the party, up to t
 - **GIVEN** a badge on show
 - **WHEN** the companion's node, or the whole session, is freed
 - **THEN** the badge goes at the next refresh and nothing errors
+
+#### Scenario: A long need shows whole
+- **GIVEN** one offline player with a companion who needs a full night
+- **WHEN** the HUD refreshes
+- **THEN** the badge is wide enough to show "Necesita una noche" beside the bars
 
 ### Requirement: Luto on the Ánimo row
 While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay on show, and at the resting Ánimo tier its label SHALL read the luto word ("De luto", "In mourning") in place of "Ánimo"; a lower tier's name or the visions word takes the label as before. The row shows no number of deaths and gains no new element. It is the same for a solo player's HUD, which never has a lowered ceiling.
@@ -1459,12 +1469,17 @@ While this peer's own player rests, its screen SHALL be covered by the screen fa
 - **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla pa' levantarte"; when they get up the lines go and the cover clears
 
 ### Requirement: Rest button and hint
-The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; otherwise no hint. A solo player sees the same hint.
+The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" (followed by the hours of sleep dawn still asks, "(5 h y descansas)", or by "(ya no descansas)" when the night left is too short for them) with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; a player awake at night with nowhere to sleep reads "Fogatica y [R] al lado: la noche vuela" once a night, for `night_tip_s` (10) after `night_tip_after_s` (8) of it, while at least `night_tip_left_s` (90) of night is left, the island's raft is not built and no threat is known; otherwise no hint. A line too wide for the room beside the meters window goes under it. A solo player sees the same hint.
 
 #### Scenario: The hint follows the place
 - **GIVEN** one offline player at 12:40
 - **WHEN** they stand in shade, then in the sun, then at night by a lit fire, then the fire goes out
-- **THEN** the hint reads "[R] Echar una siesta", nothing, "[R] Acostarte a dormir", nothing
+- **THEN** the hint reads "[R] Echar una siesta", nothing, "[R] Acostarte a dormir (5 h y descansas)", nothing
+
+#### Scenario: Solo, told how the night goes by
+- **GIVEN** one offline player on their feet at nightfall, with no fire or roof near and the raft not built
+- **WHEN** 9 s pass, then 10 more
+- **THEN** the strip reads "Fogatica y [R] al lado: la noche vuela", then nothing for the rest of that night
 
 ### Requirement: Ánima keys
 While the local player is dead and watches a living teammate in co-op, the HUD SHALL show one hint line above the watching line naming three keys (interact: Señalar, use: Avisar, give: Arrimar) for the device in use, and pressing one SHALL ask the host to do it at the spot the player looks at: the mouse's place in the world on a keyboard, the walk stick's lean from the watched teammate on a gamepad, kept within reach of that teammate. The local player sees a faint cursor at that spot; nobody else does. A player who only waits on the shore has no such keys. Solo: the HUD has no ánima keys, hint or cursor.
@@ -1726,7 +1741,7 @@ The hurricane (`el_ciclon`) SHALL be a kind of the album and of the apuntes like
 - **THEN** the album keeps it only once it blows, the sight line is said once, nothing is written from the open and its libreta entry is written from the roof
 
 ### Requirement: Telling a chain variant
-When this peer's island is a chain variant with a landing line, or a standard island whose chain has one (the shipwreck reef, the lighthouse, the storm cay), this peer's own player SHALL say it once in a bubble only this peer sees (the notice row, when that player cannot speak). Any other island says nothing, and a variant never says the standard's. A joiner hears it on joining. The map page names a variant by its name. Nothing is sent. The same with exactly 1 player, offline.
+When this peer's island is a chain variant with a landing line, or a standard island whose chain or shape has one (the shipwreck reef, the lighthouse, the storm cay, each shape of the reef), this peer's own player SHALL say it once in a bubble only this peer sees (the notice row, when that player cannot speak). Any other island says nothing, and a variant never says the standard's. A joiner hears it on joining. The map page names a variant by its name. Nothing is sent. The same with exactly 1 player, offline.
 
 #### Scenario: Solo lands in the dark
 - **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, variant `apagado`
@@ -1747,6 +1762,11 @@ When this peer's island is a chain variant with a landing line, or a standard is
 - **GIVEN** a 1-player run, offline, landing on the standard `wreck_freighter`, with the freighter out of the picture to the east
 - **WHEN** the island has loaded and the HUD steps
 - **THEN** the player says "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar." once
+
+#### Scenario: Solo lands on two reefs
+- **GIVEN** a 1-player run, offline, whose islands 3 and 5 are plain reefs, a horseshoe and a hook
+- **WHEN** each has loaded and the HUD steps
+- **THEN** the player says each shape's own line once, with the way its empty raft lies, and the map page names them "El arrecife de la herradura" and "El arrecife del anzuelo"
 
 ### Requirement: The broken well's prompt
 At a broken well the interact prompt SHALL say what it needs: with a rope in the player's inventory "Amarrar soga nueva al cubo" ("Tie a new rope to the bucket") with the hold's ring, and without one "Falta una soga pa'l pozo" ("Needs a rope for the well"), on which a press does nothing. Once the well is fixed the prompt is the lighthouse well's own. With exactly 1 player, offline, the lone player reads the same.
@@ -1832,7 +1852,7 @@ The feral dog SHALL have, in Spanish and English, an album sight line said the f
 - **THEN** a mark shows over that dog while it crouches, and over no dog that circles
 
 ### Requirement: Telling the fishing village
-On a coast cay that drew the village, this peer's own player SHALL say "Casas de pescadores y ni un alma. Aquí se fue hasta el perro." ("Fishermen's houses and not a soul. Even the dog left from here.") once, as any variant's landing line is told, and the map page names the island "El caserío" ("The fishing village") with the village's description. A standard coast cay says no variant line. With exactly 1 player, offline, the lone player says it.
+On a coast cay that drew the village, this peer's own player SHALL say "Pa'l este hay un caserío. El que tenía bote ya se fue. El que no, hizo uno." ("There's a fishing village to the east. Whoever had a boat left. Whoever didn't, made one.") once, as any variant's landing line is told, and the map page names the island "El caserío" ("The fishing village") with the village's description. A standard coast cay says no variant line. With exactly 1 player, offline, the lone player says it.
 
 #### Scenario: Solo lands in the village
 - **GIVEN** a 1-player run, offline, landing on island 2 `coast_cay`, variant `caserio`
@@ -1843,6 +1863,11 @@ On a coast cay that drew the village, this peer's own player SHALL say "Casas de
 - **GIVEN** a 1-player run, offline, landing on the standard coast cay
 - **WHEN** the island has loaded and the HUD steps
 - **THEN** no variant line is said and the map page names the island "El cayo de la costa"
+
+#### Scenario: Solo with company
+- **GIVEN** one offline player landing in the village with the other balseros camped by the landing
+- **WHEN** the line is said
+- **THEN** it does not say that nobody is there, and the houses lie the way it says
 
 ### Requirement: Telling the twin bars
 On a run whose island 1 drew the twin bars, this peer's own player SHALL say "Dos bancos y un canal por el medio... Aquí alguien se va a mojar." ("Two bars and a channel down the middle... Somebody's getting wet here.") once, as any variant's line is told, and the map page names the island "Los bancos gemelos" ("The twin bars") with the twin bars' description. A run that starts on the crescent says no variant line. The sign on the ford's north bank reads "Por aquí se cruza seco cuando la marea 'tá baja. Si 'tá alta, arrastra los pies, que el canal 'tá lleno de rayas." ("You cross here dry when the tide's out. When it's in, shuffle your feet: the channel's full of stingrays."). With exactly 1 player, offline, the lone player says the line and reads the sign.
@@ -2062,7 +2087,7 @@ While a creature holds the local player, the interact prompt SHALL show over the
 - **THEN** the prompt shows the key and "Zafarse: dale seguido", not the driftwood
 
 ### Requirement: Nothing covers the cutter's warning
-From a cutter's call to the end of its sweep or chase, on the crossing the viewer rides, the libreta's card SHALL not show: a page on show steps aside with the reading time it has left and comes back after, and a new page waits. No spoken need starts a speech bubble in that time; it waits as under a full screen. Each peer does this for its own screen. The same holds with exactly 1 player.
+From a cutter's call to the end of its sweep or chase, and while any other danger's call has the crossing's line row (crossing "A danger's call comes first"), on the crossing the viewer rides, the libreta's card SHALL not show: a page on show steps aside with the reading time it has left and comes back after, and a new page waits. No spoken need starts a speech bubble in that time; it waits as under a full screen. Each peer does this for its own screen. The same holds with exactly 1 player.
 
 #### Scenario: Solo, a page open as the cutter calls
 - **GIVEN** a solo player at sea reading a libreta page with 4 s left
@@ -2073,6 +2098,11 @@ From a cutter's call to the end of its sweep or chase, on the crossing the viewe
 - **GIVEN** a solo player at sea whose thirst falls below 25 after the call
 - **WHEN** the cutter passes
 - **THEN** the thirst line is said after the pass, not over the warning
+
+#### Scenario: Solo, a page open as a squall nears
+- **GIVEN** a solo player at sea, not tied down, reading a libreta page
+- **WHEN** the squall is 10 s away
+- **THEN** the page is hidden until they tie down or it has hit, and then shows for the time it had left
 
 ### Requirement: Smoke inland
 While somebody on the island whom this peer's player has not met stands out of the view, the player's HUD SHALL show one wisp of smoke at the view's edge, where the line from the view's centre to them leaves the raft-site arrow's frame: the nearest first, then the next. A person is met once the player has been within `met_tiles` (9) of them with them in view, and everyone within `camp_tiles` (10) of that person is met too. The smoke says that somebody is there, not who. There is none for a person whose data says they hide, in weather that keeps patrols in port or blinds sight, for a player at sea, held or taken, or under a screen, and it never covers a HUD window or an arrow. On the first `lines_a_run` (2) islands where it shows, the player remarks on it once, in a bubble only that peer sees. Each peer draws its own; nothing is sent and the simulation never changes. The numbers are data (`smoke_sign_tuning.tres`).
@@ -2525,7 +2555,7 @@ The hurricane's lines and an island's landing line SHALL wait until this peer's 
 - **THEN** they say that it is here, once
 
 ### Requirement: The way to the place
-A landing line that speaks of a place SHALL name the way there from the landing, one of eight (north, northeast, east and so on; between two when the shorter side is at least half the longer), true on every seed: the hotel, the quarry, the blue hole and both faces of the lighthouse. On the family's storm cay it says a plank house with people in it stands that way and takes a hurricane, after the storm's own warning. The same with exactly 1 player, offline.
+A landing line that speaks of a place SHALL name the way there from the landing, one of eight (north, northeast, east and so on; between two when the shorter side is at least half the longer), true on every seed: the hotel, the quarry, the blue hole, both faces of the lighthouse and a plain reef's empty raft. On the family's storm cay it says a plank house with people in it stands that way and takes a hurricane, after the storm's own warning. The same with exactly 1 player, offline.
 
 #### Scenario: Solo hears where to ride the storm out
 - **GIVEN** one offline player landing on the standard storm cay
@@ -2562,3 +2592,11 @@ While a co-op run waits, "Hospedar partida" SHALL say so and ask "¿Seguir el vi
 - **GIVEN** a solo player, offline, with a co-op run waiting and no solo one
 - **WHEN** they pick "Jugar solo"
 - **THEN** the oficio window opens with no question
+
+### Requirement: A window over the settings dims them
+"Comodidad" and "Sonido" SHALL dim the settings behind them while they are open, as every other window over a page does.
+
+#### Scenario: Solo, the sound window
+- **GIVEN** one player on the settings, on the title or in a run
+- **WHEN** they open "Sonido"
+- **THEN** the settings behind it are darker than the window, and are bright again when it closes

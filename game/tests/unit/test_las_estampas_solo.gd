@@ -167,6 +167,7 @@ func test_solo_lands_with_the_kid_and_he_stands_at_the_waterline() -> void:
 		return
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
+	assert_true(PeopleRig.say_yes(body, standing), "he asks, and the lone player says yes")
 	await wait_process_frames(2)
 	assert_true(CompanionKeeper.of(shell.session).has_joined(CHINO), "one talk and he joins")
 	var crossing := await _launch(shell)

@@ -169,7 +169,7 @@ Per player and per run, a standing NPC's talks SHALL play, from the NPC's `Dialo
 - THEN the second hears the first `chat` line
 
 ### Requirement: One favour
-A standing NPC's first quest SHALL be its one favour, with no quest log. While it is open, a player who has already met the NPC and for whom every step's conditions hold SHALL see the favour's prompt line ("[E] Darle la madera a Ramón"); their completed hold SHALL make the host apply every step's `on_complete` effects to that player, pay the quest's rewards to that player (an item that does not fit their inventory is laid at the NPC's feet), mark the favour done for the whole party, set the run flag `<quest id>_done`, tell every peer, and play `<quest>_done` to that player. A first talk SHALL never take anything. A player for whom the conditions do not hold gets the `<quest>_active` closing line and nothing is taken or paid. Once done, the favour SHALL never be taken or paid again in that run, by any player. Ramón's favour (`ramon_la_nasa`) SHALL ask for 2 driftwood held by the talking player and pay 1 lobster and 2 rope; his first refusal line SHALL be "Con eso no arreglo ni una jaula de grillos." Solo: one player does the whole favour alone, and the reef's own beach holds the driftwood. Co-op: any one player does it, once, for the party.
+A standing NPC's first quest SHALL be its one favour, kept in the libreta of each player who was asked ("What people asked, in the libreta") and in no other quest log. While it is open, a player who has already met the NPC and for whom every step's conditions hold SHALL see the favour's prompt line ("[E] Darle la madera a Ramón"); their completed hold SHALL make the host apply every step's `on_complete` effects to that player, pay the quest's rewards to that player (an item that does not fit their inventory is laid at the NPC's feet), mark the favour done for the whole party, set the run flag `<quest id>_done`, tell every peer, and play `<quest>_done` to that player. A first talk SHALL never take anything. A player for whom the conditions do not hold gets the `<quest>_active` closing line and nothing is taken or paid. Once done, the favour SHALL never be taken or paid again in that run, by any player. Ramón's favour (`ramon_la_nasa`) SHALL ask for 2 driftwood held by the talking player and pay 1 lobster and 2 rope; his first refusal line SHALL be "Con eso no arreglo ni una jaula de grillos." Solo: one player does the whole favour alone, and the reef's own beach holds the driftwood. Co-op: any one player does it, once, for the party.
 
 #### Scenario: Solo, the favour
 - GIVEN a 1-player offline run on island 3 whose player has met Ramón and holds 3 driftwood
@@ -507,12 +507,12 @@ Tito's trade data SHALL hold a favour row `cabo` ("Te tiro un cabo"), stock 1 a 
 - **THEN** they can open the lashing mend twice
 
 ### Requirement: Papo joins by the wreck
-Papo SHALL stand beside the launch on an island 3 or later that offers the `wreck_repair` route, at most once a run, on the same spot on every peer. The first talk SHALL play his greeting and joining lines to the player who talked, and he SHALL join the party: his standing figure goes on every peer and his body appears beside the spot on every peer, a joiner included. His lines, spawn rule, meters, skill, flask and ending roles SHALL be data (`resources/npcs/papo.tres`, `dialogue/papo_*.tres`). It works the same for one offline player.
+Papo SHALL stand beside the launch on an island 3 or later that offers the `wreck_repair` route, at most once a run, on the same spot on every peer. The first talk SHALL play his greeting and joining lines to the player who talked, which end with the question of taking him along ("Taking a companion along"), and on a yes he SHALL join the party: his standing figure goes on every peer and his body appears beside the spot on every peer, a joiner included. His lines, spawn rule, meters, skill, flask and ending roles SHALL be data (`resources/npcs/papo.tres`, `dialogue/papo_*.tres`). It works the same for one offline player.
 
 #### Scenario: A lone balsero meets him
 - **GIVEN** one offline player on island 3, a reef that offers the wreck
 - **WHEN** they talk to Papo
-- **THEN** they hear his greeting and his offer, and he walks after them
+- **THEN** they hear his greeting and his offer, and on "Vente conmigo" he walks after them
 
 #### Scenario: No wreck, no Papo
 - **GIVEN** a reef that does not offer the wreck
@@ -587,12 +587,17 @@ Which companions stand in a run SHALL be planned once from the run seed (sha256 
 - **THEN** Yunior is not in it, and his own roll stands him on one island of 2 to 5 or on none, the same for the same seed
 
 ### Requirement: Dayana on a reef cay
-Dayana SHALL stand on the reef cay of islands 3 to 5 that the lot picks for her (chance 0.6), a few tiles from the landing, at most once a run. The first talk SHALL play her greeting and joining lines and she SHALL join the party with her broken ankle. Her lines, spawn rule, status, skill and ending roles SHALL be data (`resources/npcs/dayana.tres`, `dialogue/dayana_*.tres`).
+Dayana SHALL stand on the reef cay of islands 3 to 5 that the lot picks for her (chance 0.6), a few tiles from the landing, at most once a run. The first talk SHALL play her greeting and joining lines which end with the question of taking her along ("Taking a companion along"), and on a yes she SHALL join the party with her broken ankle. As she says her deal, one aloe SHALL be laid on dry ground within 10 tiles of her, since a reef has none of its own. Her lines, spawn rule, status, skill and ending roles SHALL be data (`resources/npcs/dayana.tres`, `dialogue/dayana_*.tres`).
 
 #### Scenario: A lone balsero meets her
 - **GIVEN** one offline player on the reef cay the lot picked for her
 - **WHEN** they talk to Dayana
-- **THEN** they hear her greeting and her deal, and she limps after them
+- **THEN** they hear her greeting and her deal, and on "Vente conmigo" she limps after them
+
+#### Scenario: The aloe she asks for
+- **GIVEN** one offline player on the reef cay the lot picked for her
+- **WHEN** she asks for an aloe and a rag
+- **THEN** one aloe lies a short walk from where she stood
 
 ### Requirement: Companion statuses
 A companion's active statuses SHALL be synced from the host to every peer. While a status slows it, it SHALL walk at its walk factor times the status's and never run. While a status has it carried on crossings, a swimmers' route SHALL NOT take it. While a status turns its skills off, its skills SHALL NOT work. A player holding one of a status's cure items SHALL get a prompt to cure it, and the hold SHALL take one of each of its cure items from that player and clear the status, or take nothing and say what is missing when one is not carried.
@@ -621,12 +626,12 @@ A player resting (siesta or night sleep) within 6 tiles of a living Dayana SHALL
 - **THEN** they have gained a fifteenth of 30 health per ten seconds of a 150-second night
 
 ### Requirement: El Chino on the coast cay
-El Chino SHALL stand on island 2, the coast cay, when the companion lot picks him (chance 0.6), on the nearest scrub cell a player can walk to from the landing, at most once a run. A spawn rule MAY name terrains to stand on, and then the NPC SHALL stand only on a cell of those terrains. The first talk SHALL play his greeting and joining lines and he SHALL join the party. His lines, spawn rule, skill, fear and ending roles SHALL be data (`resources/npcs/el_chino.tres`, `dialogue/el_chino_*.tres`).
+El Chino SHALL stand on island 2, the coast cay, when the companion lot picks him (chance 0.6), on the nearest scrub cell a player can walk to from the landing, at most once a run. A spawn rule MAY name terrains to stand on, and then the NPC SHALL stand only on a cell of those terrains. The first talk SHALL play his greeting and joining lines which end with the question of taking him along ("Taking a companion along"), and on a yes he SHALL join the party. His lines, spawn rule, skill, fear and ending roles SHALL be data (`resources/npcs/el_chino.tres`, `dialogue/el_chino_*.tres`).
 
 #### Scenario: A lone balsero meets him
 - **GIVEN** one offline player on the coast cay in a run whose lot picked him
 - **WHEN** they talk to the man crouched in the scrub
-- **THEN** they hear his greeting and his warning about fire, and he walks after them
+- **THEN** they hear his greeting and his warning about fire, and on "Vente conmigo" he walks after them
 
 ### Requirement: El Chino fears a fire at night
 A companion that fears fire SHALL be afraid, decided by the host each step, while it is night and a lit fire burns within its fear range (El Chino: 6 tiles). The companion state contract SHALL carry `afraid` (a bool; an answer without it is not afraid; any other type is no companion), synced to every peer. While afraid it SHALL carry its fear aura (El Chino: −0.1 Ánimo a second within 6 tiles, no company) in place of its own, its badge SHALL say the fire must go out, and a talk SHALL play its fear lines. By day, or with no lit fire in range, it SHALL NOT be afraid.
@@ -1000,7 +1005,7 @@ Ramón's second favour, `ramon_la_foto` ("La foto"), SHALL ask for his son's pho
 - **THEN** the line comes from his companion chat, never his reef chat
 
 ### Requirement: Favours asked in turn
-A favour after an NPC's first that has `<quest>_active` lines SHALL be asked in turn: the favour asked in turn is the first open favour after the first, in the NPC's list order, that has `<quest>_active` lines, and only once the first favour is done. The talk that pays a favour SHALL play its `<quest>_done` lines and then, when a favour is now asked in turn that this player has not heard, that favour's `<quest>_offer`. A later talk of a player who has not heard the offer of the favour asked in turn SHALL play that offer in place of a chat line and closing line. Once a player has heard it, their talks SHALL play a chat line and then one line of its `<quest>_active` while it is open. Once no favour is asked in turn and the first favour is done, the closing line SHALL come from the `<quest>_after` of the last done favour in list order that has `_after` lines, else from the first favour's. A favour with no `_active` lines SHALL never be asked in turn and keeps the rules of "Later favours". Each player hears an offer once; whether anyone in the party heard it is kept for the run on the host. Solo: one player hears every offer and pays every favour alone. Co-op: any player may pay it, once, for the party, and each player hears the offer themselves.
+A favour after an NPC's first that has `<quest>_active` lines SHALL be asked in turn: the favour asked in turn is the first open favour after the first, in the NPC's list order, that has `<quest>_active` lines, and only once the first favour is done. A favour that one of the NPC's spawn rules lays for SHALL be asked in turn only on an island where the rule standing the NPC lays for it; elsewhere it is neither offered nor reminded of, and a player who carries what it asks still pays it. The talk that pays a favour SHALL play its `<quest>_done` lines and then, when a favour is now asked in turn that this player has not heard, that favour's `<quest>_offer`. A later talk of a player who has not heard the offer of the favour asked in turn SHALL play that offer in place of a chat line and closing line. Once a player has heard it, their talks SHALL play a chat line and then one line of its `<quest>_active` while it is open. Once no favour is asked in turn and the first favour is done, the closing line SHALL come from the `<quest>_after` of the last done favour in list order that has `_after` lines, else from the first favour's. A favour with no `_active` lines SHALL never be asked in turn and keeps the rules of "Later favours". Each player hears an offer once; whether anyone in the party heard it is kept for the run on the host. Solo: one player hears every offer and pays every favour alone. Co-op: any player may pay it, once, for the party, and each player hears the offer themselves.
 
 #### Scenario: Solo, the traps are asked after the wood
 - **GIVEN** one offline player who has met Ramón and holds 2 driftwood
@@ -1027,8 +1032,18 @@ A favour after an NPC's first that has `<quest>_active` lines SHALL be asked in 
 - **WHEN** they talk to Ramón on the first reef
 - **THEN** no line of `ramon_la_foto_offer` plays and the closing line comes from `ramon_las_nasas_after`
 
+#### Scenario: Solo, no traps on the last cay
+- **GIVEN** one offline player who meets Ramón on the last cay
+- **WHEN** they mend his trap and talk to him again
+- **THEN** he thanks them, asks for no traps, and the later talk closes with a `ramon_la_nasa_after` line
+
+#### Scenario: Asked on the reef, met again on the last cay
+- **GIVEN** a player who heard *Las nasas* on the first reef and did not pull them
+- **WHEN** they talk to Ramón on the last cay
+- **THEN** he does not remind them, and four traps they carry would still pay the favour
+
 ### Requirement: What a favour lays
-A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for it (`lays`: spawn entries). The host SHALL lay them the first time that favour is asked on an island where that rule stands the NPC, and again each time that island loads anew while the favour is open and was asked, never twice on one load. ITEM rows SHALL be laid as pick-ups that every peer and every player who joins later see, with the harvest hold of their set; their cells are cells of their terrain within their reach of the NPC's cell, beside one of their listed terrains when they list any, apart from each other, never on another NPC's cell or under an interactable; when fewer cells fit than a row needs, the cells are drawn again without the listed side terrain, then without the spacing. CREATURE rows SHALL be laid as the island's creatures, one beside each item laid before them in laying order, on a cell of their terrain at exactly their reach from that item, else nearer, never on the item. A row whose chance is under 1 is laid only when its draw comes up. The draw is seeded by the run seed, the island number, the NPC and the favour, so the same run lays the same cells. A favour that nobody has been asked lays nothing, and an island where nobody talks to the NPC keeps its loot and creatures. Solo: one player's ask lays everything.
+A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for it (`lays`: spawn entries). It MAY name `join` in place of a favour: the things are then laid as the NPC says the lines it joins the party with. The host SHALL lay them the first time that favour is asked on an island where that rule stands the NPC, and again each time that island loads anew while the favour is open and was asked, never twice on one load. ITEM rows SHALL be laid as pick-ups that every peer and every player who joins later see, with the harvest hold of their set; their cells are cells of their terrain within their reach of the NPC's cell, beside one of their listed terrains when they list any, apart from each other, never on another NPC's cell or under an interactable; when fewer cells fit than a row needs, the cells are drawn again without the listed side terrain, then without the spacing. CREATURE rows SHALL be laid as the island's creatures, one beside each item laid before them in laying order, on a cell of their terrain at exactly their reach from that item, else nearer, never on the item. A row whose chance is under 1 is laid only when its draw comes up. The draw is seeded by the run seed, the island number, the NPC and the favour, so the same run lays the same cells. A favour that nobody has been asked lays nothing, and an island where nobody talks to the NPC keeps its loot and creatures. Solo: one player's ask lays everything.
 
 #### Scenario: Nothing before the ask
 - **GIVEN** one offline player on the first reef who has not paid *La nasa*
@@ -1460,12 +1475,12 @@ When the host chooses the cell of a standing NPC, and when a role chooses a free
 - **THEN** Papo stands on a dry cell within 3 tiles of the haul-out that is not the haul-out's own cell
 
 ### Requirement: Doctor Alfredo on the rocks
-Doctor Alfredo SHALL stand on island 5 or 6, a reef cay, when the companion lot picks him (chance 0.2), on the free rock cell nearest the landing that a player can walk to, at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. He SHALL not run. His lines, rule, skills, need and ending roles SHALL be data (`npcs/alfredo.tres`, `dialogue/alfredo_*.tres`).
+Doctor Alfredo SHALL stand on island 5 or 6, a reef cay, when the companion lot picks him (chance 0.2), on the free rock cell nearest the landing that a player can walk to, at most once a run. The first talk SHALL play his greeting and joining lines which end with the question of taking him along ("Taking a companion along"), and on a yes he SHALL join the party. He SHALL not run. His lines, rule, skills, need and ending roles SHALL be data (`npcs/alfredo.tres`, `dialogue/alfredo_*.tres`).
 
 #### Scenario: A lone balsero meets him
 - **GIVEN** one offline player on his reef cay in a run whose lot picked him
 - **WHEN** they talk to the old man on the rocks
-- **THEN** they hear his greeting and his warning about his heart, and he walks after them
+- **THEN** they hear his greeting and his warning about his heart, and on "Vente conmigo" he walks after them
 
 ### Requirement: The médico
 A night's rest beside Doctor Alfredo SHALL heal 60 health, twice Dayana's. While a living companion with IDENTIFY_PLANTS stands within its skill range of a player, that player's item card SHALL show an unknown plant's notes and drop its unknown note, on every peer, read from the synced bodies.
@@ -1497,12 +1512,12 @@ A companion SHALL refuse a swimmers' route whose swim (its shortest length at th
 - **THEN** the launch prompt named him, he calls out his refusal and he stays
 
 ### Requirement: Marisol under the palm
-Marisol SHALL stand on island 1, the sandbar, when the companion lot picks her (chance 0.25), on the free dry cell nearest the island's last palm that a player can walk to; an island with no palm SHALL use the landing rule. The first talk SHALL play her greeting and joining lines and she SHALL join the party. Her thirst SHALL drain at 1.5 times the players' rate. Her lines, rule, needs and ending roles SHALL be data (`npcs/marisol.tres`).
+Marisol SHALL stand on island 1, the sandbar, when the companion lot picks her (chance 0.25), on the free dry cell nearest the island's last palm that a player can walk to; an island with no palm SHALL use the landing rule. The first talk SHALL play her greeting and joining lines which end with the question of taking her along ("Taking a companion along"), and on a yes she SHALL join the party. Her thirst SHALL drain at 1.5 times the players' rate. Her lines, rule, needs and ending roles SHALL be data (`npcs/marisol.tres`).
 
 #### Scenario: A lone balsera meets her
 - **GIVEN** one offline player on the sandbar in a run whose lot picked her
 - **WHEN** they talk to the woman under the palm
-- **THEN** they hear her greeting and her warning that she cannot swim, and she walks after them
+- **THEN** they hear her greeting and her warning that she cannot swim, and on "Vente conmigo" she walks after them
 
 ### Requirement: Marisol rides only what floats under her
 A companion SHALL refuse a route whose vessel is not on its list, or a swimmers' route when it cannot swim; Marisol's list SHALL be the raft, the boat and the car. When a launch leaves a companion that stands within the boarding radius because it refuses that vessel, every peer SHALL see it call out its `refuse_vessel` line, and the launch prompt SHALL name it as staying.
@@ -1555,12 +1570,12 @@ When the party leaves behind a companion whose block has a `left_behind_morale`,
 - **THEN** their morale is 65
 
 ### Requirement: Tania by the observation post
-Tania SHALL stand on island 2, the coast cay, when the companion lot picks her (chance 0.35), on the free dry cell nearest the island's hut (the observation post) that a player can walk to from the landing, at most once a run. A spawn rule MAY ask to stand by the hut; an island with no hut SHALL use the landing rule. The first talk SHALL play her greeting and joining lines and she SHALL join the party. Her lines, spawn rule, skills, need and ending roles SHALL be data (`resources/npcs/tania.tres`, `dialogue/tania_*.tres`).
+Tania SHALL stand on island 2, the coast cay, when the companion lot picks her (chance 0.35), on the free dry cell nearest the island's hut (the observation post) that a player can walk to from the landing, at most once a run. A spawn rule MAY ask to stand by the hut; an island with no hut SHALL use the landing rule. The first talk SHALL play her greeting and joining lines which end with the question of taking her along ("Taking a companion along"), and on a yes she SHALL join the party. Her lines, spawn rule, skills, need and ending roles SHALL be data (`resources/npcs/tania.tres`, `dialogue/tania_*.tres`).
 
 #### Scenario: A lone balsero meets her
 - **GIVEN** one offline player on the coast cay in a run whose lot picked her
 - **WHEN** they talk to the woman by the post
-- **THEN** they hear her greeting and her warning that she will not be captured, and she walks after them
+- **THEN** they hear her greeting and her warning that she will not be captured, and on "Vente conmigo" she walks after them
 
 ### Requirement: Tania reads the patrol's log
 A companion with PREDICT_PATROL_LOOP and no need SHALL show on its badge, on every peer, the seconds until the next patrol boat of its island is in sight ("Lancha en 1:20"), or that it is here ("La lancha 'tá aquí"), read from the boats' synced clock, state and vigilance; with no boat, nothing. A talk with it while a boat patrols SHALL play its `forecast_soon` lines when the boat is 45 s or less away, else its `forecast_later` lines.
@@ -1597,12 +1612,12 @@ While a patrol's squad rows in or stands ashore on its island, a companion that 
 - **THEN** the client's badge shows her in the water without the client deciding it
 
 ### Requirement: El Viejo Tomás at the empty raft
-El Viejo Tomás SHALL stand at the reef's empty raft on island 3, 4 or 5 when the companion lot picks him (chance 0.2), at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. He SHALL walk at half speed and drink 1.3 times a companion's thirst. His lines, rule, skill, need and ending roles SHALL be data (`npcs/tomas.tres`, `dialogue/tomas_*.tres`).
+El Viejo Tomás SHALL stand at the reef's empty raft on island 3, 4 or 5 when the companion lot picks him (chance 0.2), at most once a run. The first talk SHALL play his greeting and joining lines which end with the question of taking him along ("Taking a companion along"), and on a yes he SHALL join the party. He SHALL walk at half speed and drink 1.3 times a companion's thirst. His lines, rule, skill, need and ending roles SHALL be data (`npcs/tomas.tres`, `dialogue/tomas_*.tres`).
 
 #### Scenario: A lone balsero meets him
 - **GIVEN** one offline player on his reef cay in a run whose lot picked him
 - **WHEN** they talk to the old man at the empty raft
-- **THEN** they hear his greeting, which starts with a year, and he walks after them
+- **THEN** they hear his greeting, which starts with a year, and on "Vente conmigo" he walks after them
 
 ### Requirement: He knows every way off
 When a companion with REVEAL_ROUTES_ON_ARRIVAL joins on an island or lands with the party, the host SHALL mark every route the island offers as discovered, and the companion SHALL call out the routes it revealed by name on every peer, in that peer's locale. Nothing SHALL be called when no route was hidden.
@@ -1634,12 +1649,12 @@ A companion with a stay status SHALL take it on reaching the journey's last isla
 - **THEN** he waves them off and his fate is STAYED on every peer
 
 ### Requirement: Yusnavy on the rocks of a reef cay
-Yusnavy SHALL stand on the reef cay of islands 4 to 5 that the companion lot picks for him (chance 0.35), on the nearest rock cell a player can walk to from the landing, at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. His lines, spawn rule, skill, status and ending roles SHALL be data (`resources/npcs/yusnavy.tres`, `dialogue/yusnavy_*.tres`).
+Yusnavy SHALL stand on the reef cay of islands 4 to 5 that the companion lot picks for him (chance 0.35), on the nearest rock cell a player can walk to from the landing, at most once a run. The first talk SHALL play his greeting and joining lines which end with the question of taking him along ("Taking a companion along"), and on a yes he SHALL join the party. His lines, spawn rule, skill, status and ending roles SHALL be data (`resources/npcs/yusnavy.tres`, `dialogue/yusnavy_*.tres`).
 
 #### Scenario: A lone balsero meets him
 - **GIVEN** one offline player on the reef cay the lot picked for him
 - **WHEN** they talk to the man on the rocks
-- **THEN** they hear his greeting and his offer of stones and the rope, and he walks after them
+- **THEN** they hear his greeting and his offer of stones and the rope, and on "Vente conmigo" he walks after them
 
 ### Requirement: Yusnavy's arm
 A companion with a stone range SHALL, decided by the host each step, throw a stone at the nearest creature within that range that can be struck and is on to someone, at most once per its stone period, for its stone damage times its THROWN_DAMAGE factor (Yusnavy: 6 tiles, every 2.5 s, 1 x 3). A companion with ROPE_THROW SHALL haul the nearest living player in the water within its ability range (Yusnavy: 10 tiles) who is out of breath or chased by a creature onto the free dry cell nearest it, at most once per its rope cooldown (10 s). Each throw SHALL show one of its lines over it on every peer. Neither SHALL act while an active status turns its skills off, nor once it is dead.
@@ -1943,7 +1958,7 @@ A POI MAY name NPCs who talk about its sign, in order. Once a player has read th
 - **THEN** no exchange starts
 
 ### Requirement: The other balseros' camp
-A standing NPC with a balseros file SHALL be a group: the one who talks, and one or two mates drawn from the file's looks, the number and the looks drawn from the run seed and the island. *Los otros balseros* (`otros_balseros`) SHALL camp from island 2 to island 5 on the islands where the set piece `balseros_camp` rolls (50%, its own dice, never at run seed 0), always on the coast cay's fishing village, on at most two islands a run and never on the last. They stand on the beach or the dune by a palm, the mates within 4 tiles, beside a pile of what they have: 2 inner tubes, 2 coconuts and 2 driftwood. The first time they see a visible player within 8 tiles they call out, once an island. The camp is the same for one offline player as for four.
+A standing NPC with a balseros file SHALL be a group: the one who talks, and one or two mates drawn from the file's looks, the number and the looks drawn from the run seed and the island. *Los otros balseros* (`otros_balseros`) SHALL camp from island 2 to island 5 on the islands where the set piece `balseros_camp` rolls (50%, its own dice, never at run seed 0), always on the coast cay's fishing village, on at most two islands a run and never on the last. They stand on the beach or the dune, as near a palm as keeping twelve tiles from everybody else allows, the mates within 4 tiles, beside a pile of what they have: 2 inner tubes, 2 coconuts and 2 driftwood. The first time they see a visible player within 8 tiles they call out, once an island. The camp is the same for one offline player as for four.
 
 #### Scenario: Solo meets the camp
 - **GIVEN** one offline player landing on an island where the camp rolls
@@ -2243,3 +2258,39 @@ On an island where a hurricane comes, nobody SHALL be placed on ground its sea w
 - **GIVEN** the hurricane blowing by day
 - **WHEN** a mate's next trip is due
 - **THEN** nobody walks out until it has passed
+
+### Requirement: Taking a companion along
+A companion who joins on a talk SHALL join only when a player says so. The first talk plays the greeting and the `join` lines, which say what they do and what they ask, and ends with two choices: "Vente conmigo" ("Come with me") and "Todavía no" ("Not yet"). The first makes the host bring them into the party from where they stand; the second, or leaving the question unanswered, changes nothing: they stay standing. Each later talk of a player who has heard the deal SHALL play one `join_again` line with the same two choices. One who was never taken along never joined: going on without them is no loss, costs no Ánimo and is not in the ending. A `join` state with no choices joins as its lines are said. A companion who joins by a meal or by a favour keeps that rule. In a party anyone may say yes, and an answer after they joined does nothing. With exactly 1 player, offline, the one player answers.
+
+#### Scenario: Solo, not yet
+- **GIVEN** one offline player who has just heard El Chino's deal
+- **WHEN** they pick "Todavía no", or walk away from the question
+- **THEN** he stays where he stands and nobody has joined
+
+#### Scenario: Solo, asked again
+- **GIVEN** that player
+- **WHEN** they talk to him again and pick "Vente conmigo"
+- **THEN** he said one short line, his standing figure goes and he walks after them
+
+#### Scenario: Going on without him
+- **GIVEN** one offline player who never said yes
+- **WHEN** they leave the island
+- **THEN** no companion was lost and no left-behind flag is set
+
+#### Scenario: Two answers
+- **GIVEN** a host and a client who both have the question open (with 1 player there is one answer)
+- **WHEN** both pick "Vente conmigo"
+- **THEN** the companion joins once
+
+### Requirement: Camps keep apart
+A spawn rule MAY keep its NPC a number of tiles from everybody else who stands on the island (`apart_tiles`). The host SHALL stand such NPCs after all the others, each on the free cell nearest its place that is at least that far from everyone already stood, or, where the island has none, on the nearest free cell. The other balseros and the crew with the motor SHALL keep 12 tiles, Garrido 3. Yoyo SHALL wait on the fourth island's reef. The same with exactly 1 player, offline.
+
+#### Scenario: Solo meets both crews
+- **GIVEN** one offline player on a reef where both crews camp
+- **WHEN** the island's people are stood
+- **THEN** the two talkers are 12 tiles apart or more, and neither is within 12 tiles of anybody else
+
+#### Scenario: A small island still has its camp
+- **GIVEN** an island with no free sand 12 tiles from its people
+- **WHEN** a crew camps there
+- **THEN** it stands on the free sand nearest its palm

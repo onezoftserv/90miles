@@ -20,6 +20,7 @@ const UNWRITTEN: Array[StringName] = [
 	# Work, fights and trades in front of them.
 	&"pickup", &"use_done", &"work_wood", &"work_sand", &"work_leaf", &"swing", &"hit_flesh", &"hit_shell", &"hit_fish",
 	&"creature_death", &"net_cut", &"munch", &"fire_light", &"build_done", &"rite_bell", &"trade_done", &"locker_open",
+	&"sail_cloth",
 	# A person's call is written over their head.
 	&"voice_call",
 	# Menus and pages.

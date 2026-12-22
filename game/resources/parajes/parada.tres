@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(1, 1)
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_water"]
+script = ExtResource("2_spawn")
+ref_id = &"rain_cup"
+count = Vector2i(1, 1)
+chance = 0.4
+within_tiles = 1
+
+[sub_resource type="Resource" id="Resource_grass"]
+script = ExtResource("2_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(1, 2)
+within_tiles = 3
+apart_tiles = 1
+party_scaling_per_extra_player = 0.5
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Una parada de guagua con su techito, su banco y su P, plantá en un cayo donde no hay ni calle. Da sombra. La guagua, ya tú sabes."
+description_en = "A bus stop with its little roof, its bench and its P, standing on a cay without a single street. It gives shade. As for the guagua, you know how it is."
+chain_ids = Array[StringName]([&"reef_traps"])
+weight = 2.0
+once_per_run = true
+shore_tiles = Vector2i(2, 10)
+anchor_terrain = Array[int]([3, 4, 7, 6])
+landmark_id = &"parada"
+shade_tiles = 1
+sign_es = "«PARADA OFICIAL. RUTA 90. FRECUENCIA: SEGÚN COMBUSTIBLE.» Debajo, a lápiz: «Llevo dos horas aquí». Y con otra letra: «Yo, desde el 94»."
+sign_en = "\"OFFICIAL STOP. ROUTE 90. FREQUENCY: SUBJECT TO FUEL.\" Below it, in pencil: \"Two hours I've been here.\" And in another hand: \"Me, since '94.\""
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cloth"), SubResource("Resource_water"), SubResource("Resource_grass")])
+id = &"parada"
+name_es = "La parada de la guagua"
+name_en = "The bus stop"

@@ -307,6 +307,7 @@ func show_controls() -> void:
 ## title with "Recuerdos" focused.
 func show_recuerdos() -> void:
 	var page := _show(RECUERDOS_SCENE, Flow.RECUERDOS) as RecuerdosScreen
+	page.pinta = settings.pinta
 	page.show_profile(Perfil.load_from(Perfil.path_beside(settings_path)))
 	page.back_requested.connect(_title_at.bind(&"Recuerdos"))
 

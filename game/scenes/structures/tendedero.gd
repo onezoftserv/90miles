@@ -77,6 +77,15 @@ func prompt_target(by: Node, locale: String) -> String:
 	return hanging.get_display_name(locale) if hanging != null else ""
 
 
+## lo-que-espera: the line that says what the rack waits for ("" once what hangs is dry).
+func wait_key(by: Node) -> StringName:
+	if count <= 0:
+		return &"wait_rack_empty" if _hangable(by) == null else &""
+	if dried:
+		return &""
+	return &"wait_rack_sun" if sunny() else &"wait_rack_dark"
+
+
 ## Host: `delta` seconds pass: the hung food spoils, and dries while the sun is on it.
 func advance(delta: float) -> void:
 	if count <= 0 or dried:

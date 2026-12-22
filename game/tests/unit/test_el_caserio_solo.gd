@@ -14,7 +14,7 @@ const MAP_PAGE_SCENE: PackedScene = preload("res://scenes/shell/map_page.tscn")
 const COAST: StringName = &"coast_cay"
 const VILLAGE: StringName = &"caserio"
 const INDEX: int = 2
-const LINE_ES: String = "Casas de pescadores y ni un alma. Aquí se fue hasta el perro."
+const LINE_ES: String = "Pa'l este hay un caserío. El que tenía bote ya se fue. El que no, hizo uno."
 const HOUSE_SCENE: String = "res://scenes/art/casa_pescador.tscn"
 const POST_SCENE: String = "res://scenes/art/garita.tscn"
 ## The three houses' roofs (3x3 each) on the rocky point, in reading order.

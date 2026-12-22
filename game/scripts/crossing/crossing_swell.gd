@@ -219,8 +219,13 @@ func outcome_line(crossing: Crossing, peer: int, locale: String) -> String:
 	return ""
 
 
-## The riders' call of the swell `beat`: the side it comes from and what to do.
-func call_line(beat: CrossingBeat, locale: String) -> String:
+## The call of the swell `beat` as `peer` reads it: the side it comes from and what to do; once they
+## hold on, to keep holding; tied down, that they are safe as they are (aguanta-ahi).
+func call_line(crossing: Crossing, beat: CrossingBeat, peer: int, locale: String) -> String:
+	if crossing.rider_state(peer) == Crossing.Rider.TIED:
+		return CrossingText.pick(tuning.tied, locale)
+	if is_holding(peer):
+		return CrossingText.pick(tuning.holding, locale)
 	return CrossingText.pick(tuning.from_east if beat.side() == CrossingBeat.Side.EAST else tuning.from_west, locale)
 
 

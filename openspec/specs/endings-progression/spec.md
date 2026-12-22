@@ -275,12 +275,12 @@ For a player with no other living player (a 1-player run, or the last one alive)
 - THEN the player's last-stand window is 42 s on land and 30 s at sea
 
 ### Requirement: Cause of death on the run summary
-The run summary SHALL show one row per player: the name and fate, then a Cuban one-liner (for a player who died, the one for their cause, survival-meters "Cause ids" or `removed`; for a survivor, the one for the route they left by, "Survivor one-liners"), then one tip line that stays empty and hidden until something sets it. Each row's entry SHALL carry the cause as the field `cause`, empty for a survivor, whose row shows the route they left by. Solo shows the one row; co-op shows living players in peer order, then removed players in removal order.
+The run summary SHALL show one row per player: the name and fate, then a Cuban one-liner (for a player who died, the one for their cause, survival-meters "Cause ids" or `removed`; for a survivor, the one for the route they left by, "Survivor one-liners"), then, for a death, one tip line on what to do next time ("What to do next time"), hidden when there is none. Each row's entry SHALL carry the cause as the field `cause`, empty for a survivor, whose row shows the route they left by. Solo shows the one row; co-op shows living players in peer order, then removed players in removal order.
 
 #### Scenario: A solo death by thirst
 - **GIVEN** a 1-player run with run seed 0
 - **WHEN** the player dies of thirst and the summary shows
-- **THEN** the one row reads "Balsero: Murió (sed)", its entry's `cause` is `thirst`, its one-liner is line `death_thirst_1` and its tip line is hidden and empty
+- **THEN** the one row reads "Balsero: Murió (sed)", its entry's `cause` is `thirst`, its one-liner is line `death_thirst_1` and its tip line reads "Pa' que no te pase otra vez: " and the first tip of `thirst`
 
 #### Scenario: Every player's fate in co-op
 - **GIVEN** a run with run seed 0 in which Balsero died of thirst, a reef shark killed Dayana while she was downed, and Papo was removed after a disconnect
@@ -293,12 +293,12 @@ The run summary SHALL show one row per player: the name and fate, then a Cuban o
 - **THEN** their row reads "Balsero: Sobrevivió (se fue en: Balsa)", their `cause` is empty and their one-liner is line `arrival_raft_1`
 
 ### Requirement: Death one-liners
-The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources/dialogue/death_one_liners.tres`, with one state per cause id and 31 lines (thirst 4, hunger 2, drowning 4, reef_shark 4, land_crab 2, removed 3, other 3, rock 3, debris 2, rotten 2, poison 2), each in Spanish with an English translation that keeps the slang, and a soft variant where it swears. Every fixed cause id has at least 2 lines of its own, so a named death never reads the `other` lines. A cause with no lines uses the `other` lines. Changing a line is a content edit. Solo and co-op read the same lines.
+The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources/dialogue/death_one_liners.tres`, with one state per cause id: every fixed cause id has at least 2 lines of its own, and so do the creatures that kill most (`reef_shark`, `land_crab`, `raid_crab`, `perro_jibaro`, `morena`, `el_viejo`, `cocodrilo`, `boa`, `alacran`, `el_tigre`, `cornuda`, `tiburon_toro`, `serpiente`), each in Spanish with an English translation that keeps the slang, and a soft variant where it swears. Any other creature reads the lines of the state `creature`, so a named death never reads the `other` lines. A cause that is neither uses the `other` lines. Changing a line is a content edit. Solo and co-op read the same lines.
 
 #### Scenario: The content check
 - **GIVEN** the shipped content
 - **WHEN** the content is validated
-- **THEN** there are no problems, the 31 lines split by cause as listed, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
+- **THEN** there are no problems, the lines split by cause as the tests pin them, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
 
 #### Scenario: A creature without lines
 - **GIVEN** a cause `barracuda` with no lines of its own and run seed 0
@@ -309,6 +309,11 @@ The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources
 - **GIVEN** a solo run with run seed 0 whose player died of `rock`
 - **WHEN** the summary is made
 - **THEN** the row reads "las piedras" and its one-liner is `death_rock_1`
+
+#### Scenario: A named creature without lines
+- **GIVEN** a cause `raya`, a creature of the game with no lines of its own
+- **WHEN** its one-liner is picked
+- **THEN** it is one of the `creature` lines, not one of `other`'s
 
 ### Requirement: One-liner picked by the run seed
 A cause SHALL pick its one-liner from the run seed: the n-th player (counting from 0) in the summary with that cause gets line number (run seed + n) modulo the cause's line count, so two players with one cause get different lines while there are enough. The host rolls a new run seed at every run start and sends it with the world state, so every peer, a late joiner included, shows the same line. With 1 player the first player of a cause is n = 0.
@@ -1114,3 +1119,56 @@ The run summary SHALL end what was won with one thing to try next: the closed ke
 - **GIVEN** a profile with every keepsake open and every ending read
 - **WHEN** a run ends
 - **THEN** the summary has no such line
+
+### Requirement: Everyone who came is in the ending
+Every companion who travelled with the party SHALL have at least one page of their own, about them, in the ending the run gets, whatever became of them. Arrived: in each landing they can arrive in (*Todos*, *Los que llegamos*, *El Niño*, *Los que se quedan*). Died or left behind: in *Los que llegamos*, and in *Solo*, whose `alone` slot after the call home holds what reminds the lone survivor of them (Tania and Yunior keep their `last_wall` page instead). Alive with the party when the cutter wins (`companion_<id>_alive`): on the deck in *Devuelto*. Yunior arrived has *El Niño*, whose scene is his. A companion never met SHALL not be named, and a slot nobody fills adds no page. With exactly 1 player, offline, the pages are the same.
+
+#### Scenario: One of two companions makes it
+- **GIVEN** one offline player who lands with Dayana after leaving Papo behind
+- **WHEN** *Los que llegamos* plays
+- **THEN** Dayana's calls have a page, and Papo has his empty chair
+
+#### Scenario: Alone, remembering him
+- **GIVEN** one offline player who lands after Papo died
+- **WHEN** *Solo* plays
+- **THEN** after "—Mami, llegué." a car that won't start brings Papo to mind
+
+#### Scenario: On the cutter's deck
+- **GIVEN** a party whose three companions are alive when the cutter wins
+- **WHEN** *Devuelto* plays
+- **THEN** each of the three has a page on the deck
+
+#### Scenario: A companion added later
+- **WHEN** a new companion ships with no page for one of these fates
+- **THEN** the content test fails and names the companion and the ending
+
+### Requirement: What to do next time
+A death's row on the run summary SHALL say what the death could have been met with, after "Pa' que no te pase otra vez: ". The tip is the cause's own in `game/resources/dialogue/death_tips.tres` (kind DEATH_TIPS, one state per cause, picked by the run seed), else the creature's counter text (`hint_es`, `hint_en`). Every fixed cause except `removed` and `other`, and every creature that takes health, SHALL have one in Spanish and in English, of at most 160 characters. Players who died of the same cause hear it once, on the first of their rows. It is text only: it changes no run. The same with exactly 1 player offline.
+
+#### Scenario: Solo, killed by the red crabs
+- **GIVEN** a 1-player run whose player was killed by `raid_crab`
+- **WHEN** the summary shows
+- **THEN** the row says to stand ankle-deep in the water, get on the raft or light a fire
+
+#### Scenario: A creature with no tip of its own
+- **GIVEN** a player killed by `raya`
+- **WHEN** the summary shows
+- **THEN** the tip is the ray's own counter text
+
+#### Scenario: Two players, one cause
+- **GIVEN** a run in which two players died of thirst
+- **WHEN** the summary shows
+- **THEN** the first row has the tip and the second has none
+
+### Requirement: The endings' pictures kept
+On the "Finales" side of the Recuerdos page the focused ending SHALL show its picture over the line on how it is reached: a read one its own place ("The ending's picture"), with the player in the look they picked and the company the ending's data names for the album; one not read yet, or with no picture, an empty page that tells nothing of it. The level and the record SHALL show only on the keepsakes' side, and the log SHALL stand under the endings' names. The pictures are drawing only, read nothing but the endings kept and the look, and are the same with exactly 1 player, offline.
+
+#### Scenario: Solo, an ending read
+- **GIVEN** one offline player whose profile has read *Solo*
+- **WHEN** they focus *Solo* on "Finales"
+- **THEN** its pay phone at dusk shows with one figure at it, in that player's look
+
+#### Scenario: Solo, an ending not read
+- **GIVEN** the same profile
+- **WHEN** they focus an ending that reads "¿?"
+- **THEN** an empty page shows in the picture's place, over how that ending is reached

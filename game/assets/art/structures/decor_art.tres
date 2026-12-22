@@ -39,6 +39,12 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/balsa_vacia.png" id="be_empty_raft"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/balsa_marcada.png" id="be_marked_raft"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/balsa_del_hijo.png" id="be_blue_raft"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/parada.png" id="paraje_parada"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/valla.png" id="paraje_valla"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/antena.png" id="paraje_antena"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/espantapajaros.png" id="paraje_espantapajaros"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/ciclo_balsa.png" id="paraje_ciclo_balsa"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/refri.png" id="paraje_refri"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_embers"]
 atlas = ExtResource("3_fire")
@@ -334,6 +340,48 @@ script = ExtResource("2_look")
 decor_id = &"balsa_del_hijo"
 texture = ExtResource("be_blue_raft")
 
+[sub_resource type="Resource" id="Resource_parada"]
+script = ExtResource("2_look")
+decor_id = &"parada"
+upright = true
+texture = ExtResource("paraje_parada")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_valla"]
+script = ExtResource("2_look")
+decor_id = &"valla"
+upright = true
+texture = ExtResource("paraje_valla")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_antena"]
+script = ExtResource("2_look")
+decor_id = &"antena"
+upright = true
+texture = ExtResource("paraje_antena")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_espantapajaros"]
+script = ExtResource("2_look")
+decor_id = &"espantapajaros"
+upright = true
+texture = ExtResource("paraje_espantapajaros")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_ciclo_balsa"]
+script = ExtResource("2_look")
+decor_id = &"ciclo_balsa"
+upright = true
+texture = ExtResource("paraje_ciclo_balsa")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_refri"]
+script = ExtResource("2_look")
+decor_id = &"refri"
+upright = true
+texture = ExtResource("paraje_refri")
+offset = Vector2(0, 8)
+
 [resource]
 script = ExtResource("1_data")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden"), SubResource("Resource_tour_boat"), SubResource("Resource_hardwood"), SubResource("Resource_crab_mounds"), SubResource("Resource_skiff_stake"), SubResource("Resource_bird_colony"), SubResource("Resource_radio_cave"), SubResource("Resource_cairn"), SubResource("Resource_rock_pools"), SubResource("Resource_grove"), SubResource("Resource_wreck_field"), SubResource("Resource_generator_shed"), SubResource("Resource_rusted_well"), SubResource("Resource_village_dock"), SubResource("Resource_passenger_launch"), SubResource("Resource_blue_hole"), SubResource("Resource_buoy_mast"), SubResource("Resource_hideout"), SubResource("Resource_rental_shack"), SubResource("Resource_empty_raft"), SubResource("Resource_marked_raft"), SubResource("Resource_blue_raft"), SubResource("Resource_yate_cocina"), SubResource("Resource_yate_impuestos"), SubResource("Resource_yate_buzo"), SubResource("Resource_yate_tabla"), SubResource("Resource_yate_taller"), SubResource("Resource_yate_velas")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden"), SubResource("Resource_tour_boat"), SubResource("Resource_hardwood"), SubResource("Resource_crab_mounds"), SubResource("Resource_skiff_stake"), SubResource("Resource_bird_colony"), SubResource("Resource_radio_cave"), SubResource("Resource_cairn"), SubResource("Resource_rock_pools"), SubResource("Resource_grove"), SubResource("Resource_wreck_field"), SubResource("Resource_generator_shed"), SubResource("Resource_rusted_well"), SubResource("Resource_village_dock"), SubResource("Resource_passenger_launch"), SubResource("Resource_blue_hole"), SubResource("Resource_buoy_mast"), SubResource("Resource_hideout"), SubResource("Resource_rental_shack"), SubResource("Resource_empty_raft"), SubResource("Resource_marked_raft"), SubResource("Resource_blue_raft"), SubResource("Resource_parada"), SubResource("Resource_valla"), SubResource("Resource_antena"), SubResource("Resource_espantapajaros"), SubResource("Resource_ciclo_balsa"), SubResource("Resource_refri"), SubResource("Resource_yate_cocina"), SubResource("Resource_yate_impuestos"), SubResource("Resource_yate_buzo"), SubResource("Resource_yate_tabla"), SubResource("Resource_yate_taller"), SubResource("Resource_yate_velas")])

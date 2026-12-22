@@ -56,6 +56,8 @@ func _every_line(patrol: PatrolData) -> PackedStringArray:
 		patrol.squad_spot_lines_en, patrol.squad_leave_lines_es, patrol.squad_leave_lines_en,
 	]:
 		lines.append_array(list)
+	for by_cause: Dictionary[StringName, String] in [patrol.cause_lines_es, patrol.cause_lines_en]:
+		lines.append_array(PackedStringArray(by_cause.values()))
 	return lines
 
 
@@ -189,7 +191,7 @@ func test_a_solo_players_boat_alert_shows_its_spanish_line_in_a_window_over_the_
 	assert_eq(windows.count(), 1, "one call window")
 	assert_eq(windows.speaker_of(0), boat, "over the boat")
 	assert_eq(windows.text_of(0), look.last_line)
-	assert_true(patrol.alert_lines_es.has(windows.text_of(0)), "a Spanish alert line")
+	assert_eq(windows.text_of(0), patrol.cause_lines_es[&"sight"], "the Spanish line that says what it saw")
 	assert_null(boat.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)), "no speech bubble over the boat")
 	var panel: PanelContainer = windows.panel_of(0)
 	assert_eq(panel.theme_type_variation, CallWindows.VARIATION, "the thin dark window")

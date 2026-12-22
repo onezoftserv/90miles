@@ -157,7 +157,8 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 		if not by_state.has(entry.state):
 			by_state[entry.state] = []
 		by_state[entry.state].append(entry)
-	assert_eq(by_state.keys().size(), 4)
+	# por-que-vinieron (2026-12-22): one more state for each thing that brings the guard, read after the act.
+	assert_eq(by_state.keys().size(), 4 + PatrolData.ALERT_CAUSES.size() - 1)
 	for state: StringName in [&"open", &"act", &"plea", &"outcome"]:
 		assert_true(by_state.has(state), "state %s" % state)
 	# marisol (2026-12-12): a fifth open entry, the captain softening toward a party with Marisol,

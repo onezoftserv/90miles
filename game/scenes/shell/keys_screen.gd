@@ -13,12 +13,12 @@ const LABELS: Dictionary[StringName, String] = {
 	&"move_up": "Caminar arriba", &"move_down": "Caminar abajo", &"move_left": "Caminar a la izquierda",
 	&"move_right": "Caminar a la derecha", &"run": "Correr", &"crouch": "Agacharse, bucear",
 	&"interact": "Interactuar", &"use_item": "Usar objeto", &"attack": "Golpear",
-	&"give_item": "Dar objeto", &"rest": "Descansar, dormir", &"item_card": "Ficha del objeto",
+	&"give_item": "Dar o soltar objeto", &"rest": "Descansar, dormir", &"item_card": "Ficha del objeto",
 	&"map": "Mapa", &"quick_chat": "Chat rápido", &"list_up": "Lista: arriba", &"list_down": "Lista: abajo",
 	&"list_left": "Lista: izquierda", &"list_right": "Lista: derecha",
 }
 ## Played only with others: a solo run's window leaves them out, as the card does.
-const GROUP_ACTIONS: Array[StringName] = [&"give_item", &"quick_chat"]
+const GROUP_ACTIONS: Array[StringName] = [&"quick_chat"]
 const HINT: String = "Escoge una y pulsa la nueva. Si otra acción la usa, se cambian."
 const ASK_KEY: String = "Pulsa la tecla para: %s"
 const ASK_PAD: String = "Pulsa el botón para: %s"

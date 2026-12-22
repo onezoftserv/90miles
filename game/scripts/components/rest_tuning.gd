@@ -24,6 +24,11 @@ const PATH: String = "res://resources/rest_tuning.tres"
 ## Seconds of the night (on the clock) a player must have slept for dawn to give the full night's
 ## energy (SurvivalMeters.sleep_night).
 @export var full_night_s: float
+## el-sueno-que-paga: seconds awake in the dark with no bed before the player is told how the night goes
+## by, how long the line stays, and the least night left for it to be worth saying.
+@export var night_tip_after_s: float
+@export var night_tip_s: float
+@export var night_tip_left_s: float
 
 @export_group("Waiting for the dark")
 ## la-espera: a thirst at or under this refuses the wait and ends it: it is met before it hurts.
@@ -43,6 +48,8 @@ const PATH: String = "res://resources/rest_tuning.tres"
 @export var sleep_color: Color
 ## Seconds a refusal or a waking line stays on screen.
 @export var note_s: float
+## A longer line stays this many seconds a glyph.
+@export var note_glyph_s: float
 ## The mark over a resting player's head on every peer.
 @export var mark_text: String
 @export var mark_color: Color

@@ -12,6 +12,7 @@ once_per_run = false
 placement = 1
 animo_aura_id = &"balsa_rota"
 memorial = true
+stands_at_poi_id = &"balsa_vacia"
 id = &"balsa_rota"
 name_es = "La balsa rota"
 name_en = "The wrecked raft"

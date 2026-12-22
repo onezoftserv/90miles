@@ -3,14 +3,19 @@ extends RefCounted
 ## The death one-liners (endings-progression "Death one-liners"): the lines of the DEATH_LINES
 ## dialogue (game/resources/dialogue/death_one_liners.tres), one state per cause id. A cause picks
 ## its line from the run seed: (run seed + n) modulo the cause's line count, where n counts the
-## players before it with the same cause, so every peer shows the same line. A cause with no lines
-## uses the `other` lines. Changing a line is a content edit, not a code edit.
+## players before it with the same cause, so every peer shows the same line. A creature with no lines
+## uses the `creature` lines, and anything else with none the `other` lines. Changing a line is a content edit, not a code edit.
 
 const CONTENT_TYPE: StringName = &"dialogue"
+const CREATURE_TYPE: StringName = &"creatures"
 const CONTENT_ID: StringName = &"death_one_liners"
 ## The survivor one-liners (endings-progression "Survivor one-liners"): the same picking, one state
 ## per route id, `other` for a route with no lines of its own (menu-clarity design D2).
 const SURVIVOR_ID: StringName = &"survivor_one_liners"
+## que-no-te-pase (endings-progression "What to do next time"): the tips, one state per cause.
+const TIPS_ID: StringName = &"death_tips"
+## The lines of a creature that has none of its own, so a named killer never reads as an unknown one.
+const CREATURE: StringName = &"creature"
 
 ## State (cause id) to its lines in file order. The values are Array[DialogueLineData].
 var _by_cause: Dictionary = {}
@@ -57,6 +62,27 @@ func line_for(cause: StringName, run_seed: int, nth: int) -> DialogueLineData:
 	if found.is_empty():
 		return null
 	return found[posmod(run_seed + nth, found.size())]
+
+
+## The pool `cause` reads from: its own lines, else `creature`'s for a creature in `catalog`.
+func state_of(cause: StringName, catalog: ContentCatalog) -> StringName:
+	if count(cause) == 0 and count(CREATURE) > 0 and catalog != null and catalog.has_entry(CREATURE_TYPE, cause):
+		return CREATURE
+	return cause
+
+
+## What `cause` could have been met with (que-no-te-pase): its tip under `run_seed`, else the
+## creature's own counter text (CreatureData.hint_es, hint_en), else "" (a disconnect, an unknown cause).
+static func tip_for(cause: StringName, run_seed: int, catalog: ContentCatalog, locale: String = Habla.locale) -> String:
+	if catalog == null:
+		return ""
+	var tips := from_catalog(catalog, TIPS_ID)
+	if tips.count(cause) > 0:
+		return text(tips.line_for(cause, run_seed, 0), locale)
+	var creature := catalog.get_entry(CREATURE_TYPE, cause) as CreatureData
+	if creature == null:
+		return ""
+	return creature.hint_en if locale.begins_with("en") and not creature.hint_en.is_empty() else creature.hint_es
 
 
 ## The text of `line` in `locale` (English falls back to Spanish). `soft` asks for the clean

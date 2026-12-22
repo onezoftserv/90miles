@@ -27,9 +27,15 @@ tool_kind_words = Dictionary[StringName, PackedStringArray]({
 &"repair": PackedStringArray("remendar más rápido", "mend things faster")
 })
 words = Dictionary[StringName, PackedStringArray]({
+&"cooks": PackedStringArray("Candela %s: %s", "Fire %s: %s"),
+&"dries": PackedStringArray("Tendido al sol: %s", "Hung in the sun: %s"),
 &"fuel": PackedStringArray("Leña: +%s de candela", "Fuel: +%s of fire"),
 &"good_for": PackedStringArray("Sirve pa' %s", "Good to %s"),
 &"hint": PackedStringArray("[%s] Ficha", "[%s] Card"),
+&"hit": PackedStringArray("Golpe: %d", "Hit: %d"),
+&"hit_bleeds": PackedStringArray("lo deja sangrando", "leaves it bleeding"),
+&"hit_reach": PackedStringArray("llega a %d pasos", "reaches %d steps"),
+&"hit_unaware": PackedStringArray("sin que te vea: %d", "if unseen: %d"),
 &"in_hand": PackedStringArray("En la mano: %s", "In hand: %s"),
 &"makes": PackedStringArray("Pa' hacer: %s", "Goes into: %s"),
 &"minutes": PackedStringArray("%d min", "%d min"),

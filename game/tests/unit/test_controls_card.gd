@@ -82,16 +82,16 @@ func test_a_solo_run_has_no_quick_chat_and_a_co_op_run_no_mark() -> void:
 	assert_eq(card.shown[&"quick_chat"][0], "Chat rápido")
 
 
-# coop-hands "Giving an item": the give button's row, only where there is someone to give to.
-func test_the_give_row_shows_on_the_title_and_in_co_op_only() -> void:
+# coop-hands "Giving an item", suelta-algo: the button gives beside a teammate and sets down alone.
+func test_the_give_and_drop_row_shows_in_every_run() -> void:
 	var card := _card()
-	assert_eq(card.shown[&"give_item"], PackedStringArray(["Dar objeto (en grupo)", "G", "Y"]))
+	assert_eq(card.shown[&"give_item"], PackedStringArray(["Dar o soltar objeto", "G", "Y"]))
 	var ids: Array[StringName] = card.shown.keys()
 	assert_eq(ids.find(&"give_item"), ids.find(&"use_item") + 1, "under 'Usar objeto'")
 	card.for_run(true)
-	assert_false(card.shown.has(&"give_item"), "exactly 1 player, offline: nobody to give to")
+	assert_eq(card.shown[&"give_item"][0], "Dar o soltar objeto", "exactly 1 player, offline: it sets things down")
 	card.for_run(false)
-	assert_eq(card.shown[&"give_item"], PackedStringArray(["Dar objeto", "G", "Y"]))
+	assert_eq(card.shown[&"give_item"], PackedStringArray(["Dar o soltar objeto", "G", "Y"]))
 
 
 func test_volver_and_esc_close_it() -> void:

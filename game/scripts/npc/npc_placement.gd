@@ -104,7 +104,9 @@ static func anchor_of(pois: Array[Dictionary], poi_id: StringName) -> Vector2i:
 ## `occupied`: cells other NPCs of the island already stand on, which are never chosen.
 ## `terrains` (el-chino): when it names any, only cells of those terrains are chosen; el-escondite:
 ## those may be the roots (HIDING), which no rule that names no terrain ever stands on.
-static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = [], terrains: Array[DataEnums.Terrain] = []) -> Vector2i:
+## `people` and `apart` (cada-uno-en-su-lao): the nearest such cell at least `apart` tiles from every one
+## of `people`; where the island has none, the nearest whoever is near it.
+static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = [], terrains: Array[DataEnums.Terrain] = [], people: Array[Vector2i] = [], apart: int = 0) -> Vector2i:
 	var landings: Array[Vector2i] = built.landing_cells()
 	if landings.is_empty():
 		return NO_CELL
@@ -116,6 +118,7 @@ static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: 
 		taken[cell] = true
 	var best: Vector2i = NO_CELL
 	var best_distance: int = -1
+	var best_alone: bool = false
 	for cell: Vector2i in built.reachable_from(landings[0]):
 		var ground: DataEnums.Terrain = built.terrain.terrain_at(cell)
 		if taken.has(cell) or not stands_on(ground, terrains):
@@ -124,10 +127,22 @@ static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: 
 		var distance: int = offset.x * offset.x + offset.y * offset.y
 		if distance < gap * gap:
 			continue
-		if best_distance < 0 or distance < best_distance or (distance == best_distance and _before(cell, best)):
+		var alone: bool = _alone(cell, people, apart)
+		if best_alone and not alone:
+			continue
+		if best_distance < 0 or alone != best_alone or distance < best_distance or (distance == best_distance and _before(cell, best)):
 			best = cell
 			best_distance = distance
+			best_alone = alone
 	return best
+
+
+# cada-uno-en-su-lao: whether `cell` is at least `apart` tiles from everyone in `people`.
+static func _alone(cell: Vector2i, people: Array[Vector2i], apart: int) -> bool:
+	for other: Vector2i in people:
+		if cell.distance_squared_to(other) < apart * apart:
+			return false
+	return true
 
 
 ## The free dry cells of `built` a player can walk to from the landing, less `occupied`, upper

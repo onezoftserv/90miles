@@ -129,14 +129,14 @@ func test_landing_before_a_fork_names_the_offers() -> void:
 	var offers: Array[StringName] = shell.travel.next_offers()
 	var expected: String = "Más pa'lante el rumbo se parte: %s o %s. La flecha al lao de la balsa dice pa' dónde." % [Journey.island_name(offers[0]), Journey.island_name(offers[1])]
 	assert_eq(words.last_line, expected)
-	assert_eq(words.fork_line(offers, "en"), "The way splits up ahead: %s or %s. The arrow by the raft says which way." % [Journey.island_name(offers[0], "en"), Journey.island_name(offers[1], "en")])
+	assert_eq(words.fork_line(offers, "en"), "The way splits up ahead: %s or %s. The arrow by the raft says which way." % [RumboWords.mid_sentence(Journey.island_name(offers[0], "en")), RumboWords.mid_sentence(Journey.island_name(offers[1], "en"))])
 	assert_true(shell.hud.notice.shown_text().begins_with("Más pa'lante el rumbo se parte"), "on the notice row: %s" % shell.hud.notice.shown_text())
 
 
 func test_three_offers_join_with_commas() -> void:
 	var words := RumboWords.new()
 	var line: String = words.fork_line([&"sandbar", &"coast_cay", &"reef_traps"] as Array[StringName], "es")
-	assert_eq(line, "Más pa'lante el rumbo se parte: El banco de arena, El cayo de la costa o El cayo del arrecife. La flecha al lao de la balsa dice pa' dónde.")
+	assert_eq(line, "Más pa'lante el rumbo se parte: el banco de arena, el cayo de la costa o el cayo del arrecife. La flecha al lao de la balsa dice pa' dónde.")
 	words.free()
 
 

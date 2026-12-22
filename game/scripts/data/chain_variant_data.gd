@@ -18,6 +18,9 @@ extends DataPart
 @export var id: StringName = &""
 ## Weight in the draw, against the chain's `variant_weight` and its other variants; 0 is never drawn.
 @export var weight: float = 1.0
+## una-vez-por-viaje: offered once a run at most: an island whose draw gives this variant stands as the
+## standard when an earlier stop of the run already offered the chain as this variant (the blue hole).
+@export var once_per_run: bool = false
 
 @export_group("Text")
 ## The island's name on this variant (the map page); empty keeps the chain's.

@@ -1,0 +1,286 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_tip_thirst_1"]
+script = ExtResource("3_dl")
+id = &"tip_thirst_1"
+speaker_id = &"narrator"
+text_es = "Toma antes de que la sed llegue a cero: coco, pozo o lluvia. Del mar, ni un buche."
+text_en = "Drink before thirst reaches zero: coconut, well or rain. From the sea, not a sip."
+
+[sub_resource type="Resource" id="Line_tip_thirst_2"]
+script = ExtResource("3_dl")
+id = &"tip_thirst_2"
+speaker_id = &"narrator"
+text_es = "No zarpes con los pomos vacíos, que en la mar no hay pozo."
+text_en = "Don't set off with empty jugs: there's no well at sea."
+
+[sub_resource type="Resource" id="State_thirst"]
+script = ExtResource("2_ds")
+state = &"thirst"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_thirst_1"), SubResource("Line_tip_thirst_2")])
+
+[sub_resource type="Resource" id="Line_tip_hunger_1"]
+script = ExtResource("3_dl")
+id = &"tip_hunger_1"
+speaker_id = &"narrator"
+text_es = "Come antes de que el hambre llegue a cero. Lo asado dura el doble que lo crudo."
+text_en = "Eat before hunger reaches zero. Roasted food keeps twice as long as raw."
+
+[sub_resource type="Resource" id="State_hunger"]
+script = ExtResource("2_ds")
+state = &"hunger"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_hunger_1")])
+
+[sub_resource type="Resource" id="Line_tip_drowning_1"]
+script = ExtResource("3_dl")
+id = &"tip_drowning_1"
+speaker_id = &"narrator"
+text_es = "En el agua se te va la energía, y en cero te ahogas. Si caes, sube a la balsa en seguida."
+text_en = "The water drains your energy, and at zero you drown. If you fall in, climb back on the raft at once."
+
+[sub_resource type="Resource" id="Line_tip_drowning_2"]
+script = ExtResource("3_dl")
+id = &"tip_drowning_2"
+speaker_id = &"narrator"
+text_es = "Repara la balsa y descansa antes de zarpar: si se rompe en la mar, te toca nadar."
+text_en = "Mend the raft and rest before you set off: if it breaks at sea, you have to swim."
+
+[sub_resource type="Resource" id="State_drowning"]
+script = ExtResource("2_ds")
+state = &"drowning"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_drowning_1"), SubResource("Line_tip_drowning_2")])
+
+[sub_resource type="Resource" id="Line_tip_rock_1"]
+script = ExtResource("3_dl")
+id = &"tip_rock_1"
+speaker_id = &"narrator"
+text_es = "La piedra le da al que va en el agua. Quédate arriba de la balsa, y si caes, sube en seguida."
+text_en = "Rocks cut whoever is in the water. Stay on the raft, and if you fall in, climb back at once."
+
+[sub_resource type="Resource" id="State_rock"]
+script = ExtResource("2_ds")
+state = &"rock"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_rock_1")])
+
+[sub_resource type="Resource" id="Line_tip_debris_1"]
+script = ExtResource("3_dl")
+id = &"tip_debris_1"
+speaker_id = &"narrator"
+text_es = "Los palos le dan al que va en el agua. Quédate arriba de la balsa, y si caes, sube en seguida."
+text_en = "Driftwood hits whoever is in the water. Stay on the raft, and if you fall in, climb back at once."
+
+[sub_resource type="Resource" id="State_debris"]
+script = ExtResource("2_ds")
+state = &"debris"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_debris_1")])
+
+[sub_resource type="Resource" id="Line_tip_rotten_1"]
+script = ExtResource("3_dl")
+id = &"tip_rotten_1"
+speaker_id = &"narrator"
+text_es = "Lo que echa peste en la jaba 'tá podrido: no te lo comas. Lo asado dura el doble que lo crudo."
+text_en = "What stinks in your bag is rotten: don't eat it. Roasted food keeps twice as long as raw."
+
+[sub_resource type="Resource" id="State_rotten"]
+script = ExtResource("2_ds")
+state = &"rotten"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_rotten_1")])
+
+[sub_resource type="Resource" id="Line_tip_poison_1"]
+script = ExtResource("3_dl")
+id = &"tip_poison_1"
+speaker_id = &"narrator"
+text_es = "La manzanita verde es manzanillo: ni probarla. Y con marea roja, ni pescado ni cobo."
+text_en = "The little green apple is manchineel: don't even taste it. And in a red tide, no fish and no conch."
+
+[sub_resource type="Resource" id="State_poison"]
+script = ExtResource("2_ds")
+state = &"poison"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_poison_1")])
+
+[sub_resource type="Resource" id="Line_tip_fall_1"]
+script = ExtResource("3_dl")
+id = &"tip_fall_1"
+speaker_id = &"narrator"
+text_es = "No camines por el borde del farallón. Y si una plancha cruje, no te pares arriba de ella: sigue, o pasa agachado."
+text_en = "Don't walk along the cliff's edge. And if a plate creaks, don't stand on it: keep going, or cross it crouched."
+
+[sub_resource type="Resource" id="State_fall"]
+script = ExtResource("2_ds")
+state = &"fall"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_fall_1")])
+
+[sub_resource type="Resource" id="Line_tip_hurricane_1"]
+script = ExtResource("3_dl")
+id = &"tip_hurricane_1"
+speaker_id = &"narrator"
+text_es = "Cuando el cielo se ponga verde, amarra la balsa y busca techo. Si no hay, cava un hueco en la duna."
+text_en = "When the sky turns green, tie the raft down and find a roof. If there's none, dig a pit in the dune."
+
+[sub_resource type="Resource" id="State_hurricane"]
+script = ExtResource("2_ds")
+state = &"hurricane"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_hurricane_1")])
+
+[sub_resource type="Resource" id="Line_tip_lightning_1"]
+script = ExtResource("3_dl")
+id = &"tip_lightning_1"
+speaker_id = &"narrator"
+text_es = "El rayo busca al que 'tá de pie al descubierto. Agáchate, o métete bajo techo."
+text_en = "Lightning looks for whoever is standing in the open. Crouch, or get under a roof."
+
+[sub_resource type="Resource" id="State_lightning"]
+script = ExtResource("2_ds")
+state = &"lightning"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_lightning_1")])
+
+[sub_resource type="Resource" id="Line_tip_waterspout_1"]
+script = ExtResource("3_dl")
+id = &"tip_waterspout_1"
+speaker_id = &"narrator"
+text_es = "Cuando griten la tromba, rema pa'l lado contrario, y que no te coja en el agua."
+text_en = "When the waterspout is called, paddle the other way, and don't let it catch you in the water."
+
+[sub_resource type="Resource" id="State_waterspout"]
+script = ExtResource("2_ds")
+state = &"waterspout"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_waterspout_1")])
+
+[sub_resource type="Resource" id="Line_tip_land_crab_1"]
+script = ExtResource("3_dl")
+id = &"tip_land_crab_1"
+speaker_id = &"narrator"
+text_es = "El cangrejo pellizca al que se queda pegado a él. Da un paso atrás, o métete al agua, que ahí no te sigue."
+text_en = "The crab pinches whoever stays right beside it. Step back, or get in the water: it won't follow you there."
+
+[sub_resource type="Resource" id="State_land_crab"]
+script = ExtResource("2_ds")
+state = &"land_crab"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_land_crab_1")])
+
+[sub_resource type="Resource" id="Line_tip_raid_crab_1"]
+script = ExtResource("3_dl")
+id = &"tip_raid_crab_1"
+speaker_id = &"narrator"
+text_es = "Vienen de noche a buscar comida. Métete al agua hasta los tobillos, súbete a la balsa o prende candela."
+text_en = "They come at night looking for food. Stand ankle-deep in the water, get on the raft or light a fire."
+
+[sub_resource type="Resource" id="State_raid_crab"]
+script = ExtResource("2_ds")
+state = &"raid_crab"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_raid_crab_1")])
+
+[sub_resource type="Resource" id="Line_tip_perro_jibaro_1"]
+script = ExtResource("3_dl")
+id = &"tip_perro_jibaro_1"
+speaker_id = &"narrator"
+text_es = "De los perros no se corre. Dale al que se agacha pa' tirarse, o ponte al lado de la candela o en el agua."
+text_en = "Don't run from the dogs. Hit the one that crouches to spring, or stand by the fire or in the water."
+
+[sub_resource type="Resource" id="State_perro_jibaro"]
+script = ExtResource("2_ds")
+state = &"perro_jibaro"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_perro_jibaro_1")])
+
+[sub_resource type="Resource" id="Line_tip_cocodrilo_1"]
+script = ExtResource("3_dl")
+id = &"tip_cocodrilo_1"
+speaker_id = &"narrator"
+text_es = "De noche no camines pegado al agua mansa: pasa lejos o agachado. Si te agarra, dale al botón como loco."
+text_en = "At night don't walk beside still water: pass wide of it or crouched. If it grabs you, mash the button."
+
+[sub_resource type="Resource" id="State_cocodrilo"]
+script = ExtResource("2_ds")
+state = &"cocodrilo"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_cocodrilo_1")])
+
+[sub_resource type="Resource" id="Line_tip_el_viejo_1"]
+script = ExtResource("3_dl")
+id = &"tip_el_viejo_1"
+speaker_id = &"narrator"
+text_es = "Cuando abra la boca, échate pa'trás. Al atardecer deja el nido un rato: ese es el momento del bote."
+text_en = "When the jaws open, step back. At dusk it leaves the nest for a while: that's your time at the boat."
+
+[sub_resource type="Resource" id="State_el_viejo"]
+script = ExtResource("2_ds")
+state = &"el_viejo"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_el_viejo_1")])
+
+[sub_resource type="Resource" id="Line_tip_el_tigre_1"]
+script = ExtResource("3_dl")
+id = &"tip_el_tigre_1"
+speaker_id = &"narrator"
+text_es = "No nades en lo hondo. Si te ronda, dale en las agallas cuando saque la aleta y abra la boca."
+text_en = "Don't swim in the deep. If it circles you, hit the gills when the fin comes up and the mouth opens."
+
+[sub_resource type="Resource" id="State_el_tigre"]
+script = ExtResource("2_ds")
+state = &"el_tigre"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_el_tigre_1")])
+
+[sub_resource type="Resource" id="Line_tip_tiburon_toro_1"]
+script = ExtResource("3_dl")
+id = &"tip_tiburon_toro_1"
+speaker_id = &"narrator"
+text_es = "No nades solo en el río. Si te da vueltas, sal a la orilla o haz ruido: un golpe lo espanta un rato."
+text_en = "Don't swim the river alone. If it circles you, get to the bank or make noise: a blow scares it off for a while."
+
+[sub_resource type="Resource" id="State_tiburon_toro"]
+script = ExtResource("2_ds")
+state = &"tiburon_toro"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_tiburon_toro_1")])
+
+[sub_resource type="Resource" id="Line_tip_iguana_1"]
+script = ExtResource("3_dl")
+id = &"tip_iguana_1"
+speaker_id = &"narrator"
+text_es = "No arrincones a la iguana, que muerde. Llégale por detrás, por la cola, y mejor al mediodía."
+text_en = "Don't corner the iguana: it bites. Come at it from behind, by the tail, and best at midday."
+
+[sub_resource type="Resource" id="State_iguana"]
+script = ExtResource("2_ds")
+state = &"iguana"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_iguana_1")])
+
+[sub_resource type="Resource" id="Line_tip_aguaviva_1"]
+script = ExtResource("3_dl")
+id = &"tip_aguaviva_1"
+speaker_id = &"narrator"
+text_es = "Mira el agua antes de meterte en la orilla. Con un palo o la lanza la apartas; con la mano, te pica."
+text_en = "Look before you step into the shallows. A stick or the spear pushes it away; a bare hand gets stung."
+
+[sub_resource type="Resource" id="State_aguaviva"]
+script = ExtResource("2_ds")
+state = &"aguaviva"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_aguaviva_1")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Pa' que no te pase otra vez"
+kind = 8
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning"), SubResource("State_waterspout"), SubResource("State_land_crab"), SubResource("State_raid_crab"), SubResource("State_perro_jibaro"), SubResource("State_cocodrilo"), SubResource("State_el_viejo"), SubResource("State_el_tigre"), SubResource("State_tiburon_toro"), SubResource("State_iguana"), SubResource("State_aguaviva")])
+id = &"death_tips"

@@ -80,6 +80,10 @@ var _line_rows: int = 1
 # el-aviso-primero: how long dangers have kept the crossing's opening pages off the row, and the
 # crossing's time on the last frame.
 var _opening_held_s: float = 0.0
+## piedra-al-frente: how long the word of the last rock that hit stays, and the crossing's time at the
+## last frame, to see the rocks that came since.
+var _struck_line_until_s: float = -1.0
+var _course_seen_s: float = 0.0
 var _seen_s: float = -1.0
 
 
@@ -321,9 +325,6 @@ func current_line(locale: String = Habla.locale) -> String:
 	var mat_line: String = crossing.sargassum_line(locale)
 	if not mat_line.is_empty():
 		return mat_line
-	# coop-hands "Vigía": a rock or debris still beyond the north edge.
-	for beat: CrossingBeat in crossing.early_beats():
-		return HudText.pick(text.early_rock if beat.kind == CrossingBeat.Kind.ROCK else text.early_debris, locale)
 	# detalles-de-la-fauna: a bloom a navigator aboard sees coming.
 	var bloom := DriftField.called_on(crossing)
 	if bloom != null:
@@ -375,12 +376,15 @@ func names_the_bow() -> bool:
 
 
 # Every danger called now. A line that asks something of the viewer stays until it lands or they have
-# done it: tied down for a squall, holding on for a swell, the fin shooed.
+# done it: tied down for a squall or a swell, the fin shooed. Holding on for a swell is done only when it
+# lands, so its line stays and says to keep holding (aguanta-ahi).
 func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	var calls: Array[Call] = []
 	var now: float = crossing.elapsed_s
 	if now < _leak_line_until_s:
 		calls.append(Call.new(_leak_line_until_s - text.line_s, INF, HudText.pick(text.leak, locale)))
+	if now < _struck_line_until_s:
+		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, HudText.pick(text.rock_struck, locale)))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	if cutter_at_s >= 0.0 and now < cutter_at_s + text.line_s:
@@ -393,7 +397,8 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	# fin's line shows from when it was seen.
 	var lead: float = crossing.early_lead_s()
 	# Tied already, or with nothing left to tie to (a broken vessel, a crossing swum), a call is said once.
-	var settled: bool = crossing.rider_state(_viewer()) == Crossing.Rider.TIED or not _has_deck(crossing)
+	var tied: bool = crossing.rider_state(_viewer()) == Crossing.Rider.TIED
+	var settled: bool = tied or not _has_deck(crossing)
 	for index: int in crossing.plan.events.size():
 		var beat := crossing.plan.events[index] as CrossingBeat
 		if now >= beat.time_s - Crossing.EPSILON_S:
@@ -402,7 +407,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 			CrossingBeat.Kind.SQUALL:
 				var near_s: float = maxf(beat.time_s - text.squall_near_s - lead, 0.0)
 				if now >= near_s - Crossing.EPSILON_S and (not settled or _showing(now, near_s)):
-					calls.append(Call.new(near_s, beat.time_s, HudText.pick(text.squall_near, locale)))
+					calls.append(Call.new(near_s, beat.time_s, HudText.pick(text.squall_near_tied if tied else text.squall_near, locale)))
 			CrossingBeat.Kind.SHARK_PASS:
 				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
 				var fin_s: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
@@ -415,9 +420,34 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 					calls.append(Call.new(fin_s, beat.time_s, HudText.pick(words, locale)))
 			CrossingBeat.Kind.SWELL:
 				var swell_s: float = maxf(beat.time_s - crossing.swell.lead_s(crossing), 0.0)
-				if now >= swell_s - Crossing.EPSILON_S and (not (settled or crossing.swell.is_holding(_viewer())) or _showing(now, swell_s)):
-					calls.append(Call.new(swell_s, beat.time_s, crossing.swell.call_line(beat, locale)))
+				if now >= swell_s - Crossing.EPSILON_S and (not settled or _showing(now, swell_s)):
+					calls.append(Call.new(swell_s, beat.time_s, crossing.swell.call_line(crossing, beat, _viewer(), locale)))
+		# piedra-al-frente: a rock or debris the vessel runs into as it goes, and the way round it. The call
+		# goes once letting go of the paddle is safe.
+		if CrossingCourse.is_obstacle(beat):
+			var lane_s: float = maxf(beat.time_s - crossing.tuning.hazard_lead_s - (crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0), 0.0)
+			if now >= lane_s - Crossing.EPSILON_S and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
+				calls.append(Call.new(lane_s, beat.time_s, _course_line(crossing, beat, locale)))
 	return calls
+
+
+# piedra-al-frente: a rock that reached the vessel since the last frame has its word.
+func _see_strikes(crossing: Crossing) -> void:
+	var now: float = crossing.elapsed_s
+	for item: RefCounted in crossing.plan.events:
+		var beat := item as CrossingBeat
+		if beat.kind == CrossingBeat.Kind.ROCK and beat.time_s > _course_seen_s and beat.time_s <= now + Crossing.EPSILON_S \
+				and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
+			_struck_line_until_s = now + text.line_s
+	_course_seen_s = now + Crossing.EPSILON_S
+
+
+# piedra-al-frente: what the row says of `beat` on the course.
+func _course_line(crossing: Crossing, beat: CrossingBeat, locale: String) -> String:
+	var east: bool = CrossingCourse.way_round(crossing, beat) == CrossingSteer.EAST
+	if beat.kind == CrossingBeat.Kind.ROCK:
+		return HudText.pick(text.rock_go_east if east else text.rock_go_west, locale)
+	return HudText.pick(text.debris_go_east if east else text.debris_go_west, locale)
 
 
 # What the crossing opens with, on the opening's own clock, which stands still while a danger has the
@@ -483,6 +513,7 @@ func _refresh() -> void:
 	elif not has_lookout:
 		_lookout_line_until_s = -1.0
 	_had_lookout = has_lookout
+	_see_strikes(crossing)
 	var floatable: bool = crossing.can_refloat()
 	if floatable and not _could_refloat:
 		_broke_line_until_s = crossing.elapsed_s + text.line_s * 2.0

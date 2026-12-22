@@ -50,6 +50,10 @@ extends ContentData
 ## luto: a place of someone lost (a wrecked raft). The rite can be held beside it, once, and from
 ## then on it carries the rite's aura instead of its own.
 @export var memorial: bool = false
+## cada-uno-en-su-lao: on an island where this POI stands (under its own look, PoiLooks.other), the piece
+## is that place, never a second one like it: its aura and its rite are beside the POI, which is drawn
+## already, and its line is the POI's own description. Empty: the piece always stands on its own.
+@export var stands_at_poi_id: StringName = &""
 ## cada-cayo-suena: what it sounds like while it is open (the queue's murmur, the wedding's music), or
 ## null.
 @export var voice: PlaceVoice = null
@@ -75,4 +79,5 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"chain_ids": &"chains",
 		&"required_poi_ids": &"pois",
+		&"stands_at_poi_id": &"pois",
 	}

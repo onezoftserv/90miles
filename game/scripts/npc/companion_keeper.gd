@@ -3,8 +3,11 @@ extends NpcRole
 ## papo (npcs-dialogue "Companions"): the rescued balseros who join the party. A role of the run's
 ## NpcKeeper (`Npcs/Companions` on every peer), so its RPCs reach the same node. Host-authoritative:
 ## - Joining: the first talk with a standing NPC that has a companion block plays its `greet` and
-##   `join` lines, and it joins the party: its standing figure goes on every peer and the host
-##   spawns its CompanionBody beside the spot (the session's entity spawner).
+##   `join` lines, which end with the choice to take it along (vente-conmigo: NpcChoices, a choice that
+##   gives JOIN_PARTY); taken, it joins the party (`join_later`): its standing figure goes on every peer
+##   and the host spawns its CompanionBody beside the spot (the session's entity spawner). Not taken, it
+##   stays standing, and each later talk asks again (`join_again`). One whose `join` lines end with no
+##   choices joins as they are said.
 ## - On the island: each frame the host steps its meters (CompanionVitals: thirst, the flask,
 ##   health) and walks it after the nearest living player on the dry grid (CompanionFollow). A talk
 ##   with its body plays a line; a player holding something its flask takes pours one in instead.
@@ -78,6 +81,8 @@ const LEFT_FLAG: String = "companion_%s_left_behind"
 const STAYED_FLAG: String = "companion_%s_stayed"
 ## Dialogue states of the companion's own talk file.
 const JOIN: StringName = &"join"
+## vente-conmigo: what one who was not taken along yet says to the next talk.
+const JOIN_AGAIN: StringName = &"join_again"
 const PROMPT_FLASK: StringName = &"prompt_flask"
 const FLASK_FILLED: StringName = &"flask_filled"
 const FLASK_ITEM: String = "flask_%s"
@@ -331,7 +336,8 @@ func staying_names(route: RouteData, anchor: Vector2, rider_count: int, locale: 
 
 # --- the role --------------------------------------------------------------------------------------
 
-## Host: a talk with a standing NPC that can join: its greeting and its joining lines, and it joins.
+## Host: a talk with a standing NPC that can join: its greeting and its joining lines, whose choice takes
+## it along (vente-conmigo); with no such choice it joins as they are said.
 ## la-foto: an NPC that joins by one of its favours (Ramón) is left to its favours (`join_later`).
 ## yunior: one that follows its first feeder joins only on a meal from the talker's hand (`_first_meal`).
 func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
@@ -348,11 +354,17 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	if npc_talk.npc.companion.follow_mode == CompanionData.FollowMode.FIRST_FEEDER:
 		lines.append_array(npc_talk.state_lines(_first_meal(id, player, npc_talk.npc.companion, at), key))
 		return {"lines": lines, "first": first, "paid": false}
-	lines.append_array(npc_talk.state_lines(JOIN, key))
+	# vente-conmigo: whoever heard the deal before is asked in short.
+	var asked: Array[StringName] = npc_talk.state_lines(JOIN if first else JOIN_AGAIN, key)
+	if asked.is_empty():
+		asked = npc_talk.state_lines(JOIN, key)
+	lines.append_array(asked)
 	# lo-que-si-hay: what its deal asks for may be laid near where it stands.
 	keeper.favour_lays.favour_asked(id, FavourLays.JOINED)
-	# After the talk is answered: the standing figure is freed, and it is the one being talked to.
-	_join.call_deferred(id, at)
+	var entry := npc_talk.entry_of(asked[asked.size() - 1]) if not asked.is_empty() else null
+	if entry == null or entry.choices.is_empty():
+		# After the talk is answered: the standing figure is freed, and it is the one being talked to.
+		_join.call_deferred(id, at)
 	return {"lines": lines, "first": first, "paid": false}
 
 
@@ -384,7 +396,7 @@ func _first_meal(id: StringName, player: PlayerBody, block: CompanionData, at: V
 
 
 ## Host, la-foto: NPC `id` joins the party from `at` once the talk now being answered is said (a
-## favour paid JOIN_PARTY); the standing figure is the one being talked to until then. Nothing for
+## favour, or vente-conmigo a talk's choice, gave JOIN_PARTY); the standing figure is the one being talked to until then. Nothing for
 ## an NPC with no companion block, or one that has joined.
 func join_later(id: StringName, at: Vector2) -> void:
 	if is_host() and not has_joined(id):

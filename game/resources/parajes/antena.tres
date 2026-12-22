@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_spawn")
+ref_id = &"nails"
+count = Vector2i(1, 1)
+chance = 0.6
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_jug"]
+script = ExtResource("2_spawn")
+ref_id = &"plastic_jug"
+count = Vector2i(1, 1)
+chance = 0.5
+within_tiles = 3
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Un palo con cuatro bandejas de comedor obrero amarrás en cruz, y al pie un televisor sin tripas. Alguien cogía la televisión de allá desde aquí."
+description_en = "A pole with four workers' canteen trays lashed on, and at its foot a television with no guts. Somebody used to pick up the channels from over there right here."
+chain_ids = Array[StringName]([&"reef_traps"])
+weight = 2.0
+once_per_run = true
+shore_tiles = Vector2i(1, 8)
+anchor_terrain = Array[int]([6, 3, 7])
+landmark_id = &"antena"
+sign_es = "Un papel dentro de un nailon: «Se ve la novela del 23 a las ocho, si no hay viento. No muevan las bandejas. Y el que venga, que traiga silla»."
+sign_en = "A paper inside a plastic bag: \"The soap on 23 comes in at eight, if there's no wind. Don't move the trays. And whoever comes, bring a chair.\""
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rope"), SubResource("Resource_nails"), SubResource("Resource_jug")])
+id = &"antena"
+name_es = "La antena"
+name_en = "The antenna"
