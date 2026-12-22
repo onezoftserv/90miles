@@ -215,7 +215,7 @@ script = ExtResource("3_dl")
 id = &"meter_hunger_25_1"
 speaker_id = &"player"
 text_es = "Tengo un hambre que no veo. Hay que comer algo ya."
-text_en = "I'm so hungry I can't see. Got to eat something now."
+text_en = "I'm so hungry I can't see straight. Got to eat something now."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_hunger_25_2"]
@@ -223,7 +223,7 @@ script = ExtResource("3_dl")
 id = &"meter_hunger_25_2"
 speaker_id = &"player"
 text_es = "Ni en el Período Especial pasé tanta hambre. Bueno, sí."
-text_en = "Not even in the Período Especial was I this hungry. Well, yes I was."
+text_en = "Not even in the Special Period was I this hungry. Well, yes I was."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_hunger_25_3"]
@@ -293,7 +293,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_2"
 speaker_id = &"player"
 text_es = "Este sol raja las piedras. Me meto abajo de un techo, que la mata no tapa."
-text_en = "This sun cracks stones. Under a roof with me: a palm covers nothing."
+text_en = "This sun splits rocks. I need a real roof: a palm covers nothing."
 
 [sub_resource type="Resource" id="Line_meter_heat_50_3"]
 script = ExtResource("3_dl")
@@ -432,7 +432,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_50_2"
 speaker_id = &"player"
 text_es = "Tengo un cansancio encima que pa' qué."
-text_en = "I've got a tiredness on me you wouldn't believe."
+text_en = "I'm so tired you wouldn't believe it."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_energy_50_3"]
@@ -500,7 +500,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_25_2"
 speaker_id = &"player"
 text_es = "Tengo las piernas de trapo. Un descanso, por tu madre."
-text_en = "My legs are rags. A rest, por tu madre."
+text_en = "My legs are like rags. A rest, for the love of God."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_energy_25_3"]
@@ -631,7 +631,7 @@ script = ExtResource("3_dl")
 id = &"meter_morale_25_1"
 speaker_id = &"player"
 text_es = "¿Quién me mandó a mí a meterme en esto?"
-text_en = "Who told me to get myself into this?"
+text_en = "What was I thinking, getting myself into this?"
 emotion = 2
 
 [sub_resource type="Resource" id="Line_meter_morale_25_2"]
@@ -639,7 +639,7 @@ script = ExtResource("3_dl")
 id = &"meter_morale_25_2"
 speaker_id = &"player"
 text_es = "Tengo el ánimo por el piso. Hace falta candela, o alguien al lao."
-text_en = "My spirits are on the floor. I need a fire, or someone beside me."
+text_en = "My morale's shot. I need a fire, or someone beside me."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_meter_morale_25_3"]
@@ -647,7 +647,7 @@ script = ExtResource("3_dl")
 id = &"meter_morale_25_3"
 speaker_id = &"player"
 text_es = "«¡Arriba, que llorando no se cruza el charco!», diría la vieja."
-text_en = "\"Get up, nobody crosses the charco crying!\" the old lady would say."
+text_en = "\"Get up, nobody crosses the pond crying!\" the old lady would say."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_meter_morale_25_4"]
@@ -770,7 +770,7 @@ script = ExtResource("3_dl")
 id = &"meter_health_25_1"
 speaker_id = &"player"
 text_es = "¡Ay, mi madre, me queda poca cuerda!"
-text_en = "Ay, mi madre, I don't have much rope left!"
+text_en = "Ay, mi madre, I'm barely hanging on!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_health_25_2"]
@@ -884,7 +884,7 @@ script = ExtResource("3_dl")
 id = &"still_hint_1"
 speaker_id = &"player"
 text_es = "Con este nailon y un pomo el sol me da agua dulce. Lo armo al sol, no a la sombra."
-text_en = "With this nailon and a jug the sun gives me fresh water. Set it in the sun, not the shade."
+text_en = "With this plastic sheet and a jug the sun gives me fresh water. Set it in the sun, not the shade."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_still_hint_2"]
@@ -892,7 +892,7 @@ script = ExtResource("3_dl")
 id = &"still_hint_2"
 speaker_id = &"player"
 text_es = "Nailon sobre un pomo, al sol del día: suda el agua y gotea dulce. Pa' luego, que es lento."
-text_en = "Nailon over a jug, in the day's sun: the water sweats out fresh. For later: it's slow."
+text_en = "A plastic sheet over a jug, in the day's sun: the water sweats out fresh. For later: it's slow."
 emotion = 5
 
 [sub_resource type="Resource" id="State_still_hint"]
@@ -974,7 +974,7 @@ script = ExtResource("3_dl")
 id = &"thirst_0_1"
 speaker_id = &"player"
 text_es = "La sed me 'tá matando. ¡Un coco, un trago, lo que sea, ya!"
-text_en = "Thirst is killing me. A coco, a sip, anything, now!"
+text_en = "Thirst is killing me. A coconut, a sip, anything, now!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_thirst_0_2"]
@@ -982,7 +982,7 @@ script = ExtResource("3_dl")
 id = &"thirst_0_2"
 speaker_id = &"player"
 text_es = "Se me va la vida por la boca seca. ¡Agua dulce, de donde sea!"
-text_en = "My life's running out of a dry mouth. Fresh water, from anywhere!"
+text_en = "My mouth's so dry it's killing me. Fresh water, from anywhere!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_thirst_0"]
@@ -1004,7 +1004,7 @@ script = ExtResource("3_dl")
 id = &"hunger_0_2"
 speaker_id = &"player"
 text_es = "Con la barriga vacía se me va la vida. ¡Lo que aparezca me lo como!"
-text_en = "My life's going on an empty belly. I'll eat whatever turns up!"
+text_en = "I'm dying on an empty belly. I'll eat whatever turns up!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_hunger_0"]
@@ -1018,7 +1018,7 @@ script = ExtResource("3_dl")
 id = &"sunstroke_1"
 speaker_id = &"player"
 text_es = "El sol me tumbó. Sombra, agua o un coco, hasta que se me quite."
-text_en = "The sun got me. Shade, water or a coco till it passes."
+text_en = "The sun got me. Shade, water or a coconut till it passes."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_sunstroke_2"]
@@ -1092,7 +1092,7 @@ script = ExtResource("3_dl")
 id = &"stung_2"
 speaker_id = &"player"
 text_es = "Qué ardentía, y la boca seca. Sábila, o un trago."
-text_en = "How it burns, and my mouth's dry. Aloe, or a drink."
+text_en = "It burns like crazy, and my mouth's dry. Aloe, or a drink."
 emotion = 3
 
 [sub_resource type="Resource" id="State_stung"]
@@ -1136,7 +1136,7 @@ script = ExtResource("3_dl")
 id = &"cure_noni_2"
 speaker_id = &"player"
 text_es = "El noni que traigo, y pa' adentro sin olerlo."
-text_en = "The noni I'm carrying: down it goes, no sniffing."
+text_en = "I've got a noni on me: down it goes, and don't smell it."
 emotion = 5
 
 [sub_resource type="Resource" id="State_cure_noni"]

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
 [ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/items/sancocho.png" id="i_plato"]
 
 [sub_resource type="Resource" id="Offer_spool"]
 script = ExtResource("2_offer")
@@ -31,6 +32,7 @@ id = &"plato"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
 name_es = "Un plato caliente"
 name_en = "A hot plate of food"
+icon = ExtResource("i_plato")
 value = 4
 stock = 4
 

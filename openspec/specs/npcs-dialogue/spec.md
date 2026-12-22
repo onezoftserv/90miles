@@ -587,7 +587,7 @@ Which companions stand in a run SHALL be planned once from the run seed (sha256 
 - **THEN** Yunior is not in it, and his own roll stands him on one island of 2 to 5 or on none, the same for the same seed
 
 ### Requirement: Dayana on a reef cay
-Dayana SHALL stand on the reef cay of islands 3 to 5 that the lot picks for her (chance 0.6), a few tiles from the landing, at most once a run. The first talk SHALL play her greeting and joining lines which end with the question of taking her along ("Taking a companion along"), and on a yes she SHALL join the party with her broken ankle. As she says her deal, one aloe SHALL be laid on dry ground within 10 tiles of her, since a reef has none of its own. Her lines, spawn rule, status, skill and ending roles SHALL be data (`resources/npcs/dayana.tres`, `dialogue/dayana_*.tres`).
+Dayana SHALL stand on the reef cay of islands 3 to 5 that the lot picks for her (chance 0.6), a few tiles from the landing, at most once a run. The first talk SHALL play her greeting and joining lines which end with the question of taking her along ("Taking a companion along"), and on a yes she SHALL join the party with her broken ankle. As she says her deal, one aloe SHALL be laid on dry ground within 10 tiles of her, since a reef has none of its own, and one rag within the same reach when neither the reef nor the party has one. Her lines, spawn rule, status, skill and ending roles SHALL be data (`resources/npcs/dayana.tres`, `dialogue/dayana_*.tres`).
 
 #### Scenario: A lone balsero meets her
 - **GIVEN** one offline player on the reef cay the lot picked for her
@@ -598,6 +598,11 @@ Dayana SHALL stand on the reef cay of islands 3 to 5 that the lot picks for her 
 - **GIVEN** one offline player on the reef cay the lot picked for her
 - **WHEN** she asks for an aloe and a rag
 - **THEN** one aloe lies a short walk from where she stood
+
+#### Scenario: The rag she asks for
+- **GIVEN** one offline player with no rag on a reef cay with none, where the lot picked her
+- **WHEN** she asks for an aloe and a rag
+- **THEN** one rag lies a short walk from her, and on a reef that has one already none is added
 
 ### Requirement: Companion statuses
 A companion's active statuses SHALL be synced from the host to every peer. While a status slows it, it SHALL walk at its walk factor times the status's and never run. While a status has it carried on crossings, a swimmers' route SHALL NOT take it. While a status turns its skills off, its skills SHALL NOT work. A player holding one of a status's cure items SHALL get a prompt to cure it, and the hold SHALL take one of each of its cure items from that player and clear the status, or take nothing and say what is missing when one is not carried.
@@ -1043,7 +1048,7 @@ A favour after an NPC's first that has `<quest>_active` lines SHALL be asked in 
 - **THEN** he does not remind them, and four traps they carry would still pay the favour
 
 ### Requirement: What a favour lays
-A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for it (`lays`: spawn entries). It MAY name `join` in place of a favour: the things are then laid as the NPC says the lines it joins the party with. The host SHALL lay them the first time that favour is asked on an island where that rule stands the NPC, and again each time that island loads anew while the favour is open and was asked, never twice on one load. ITEM rows SHALL be laid as pick-ups that every peer and every player who joins later see, with the harvest hold of their set; their cells are cells of their terrain within their reach of the NPC's cell, beside one of their listed terrains when they list any, apart from each other, never on another NPC's cell or under an interactable; when fewer cells fit than a row needs, the cells are drawn again without the listed side terrain, then without the spacing. CREATURE rows SHALL be laid as the island's creatures, one beside each item laid before them in laying order, on a cell of their terrain at exactly their reach from that item, else nearer, never on the item. A row whose chance is under 1 is laid only when its draw comes up. The draw is seeded by the run seed, the island number, the NPC and the favour, so the same run lays the same cells. A favour that nobody has been asked lays nothing, and an island where nobody talks to the NPC keeps its loot and creatures. Solo: one player's ask lays everything.
+A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for it (`lays`: spawn entries). It MAY name `join` in place of a favour: the things are then laid as the NPC says the lines it joins the party with. The host SHALL lay them the first time that favour is asked on an island where that rule stands the NPC, and again each time that island loads anew while the favour is open and was asked, never twice on one load. ITEM rows SHALL be laid as pick-ups that every peer and every player who joins later see, with the harvest hold of their set; their cells are cells of their terrain within their reach of the NPC's cell that a player walks to from it, beside one of their listed terrains when they list any, apart from each other, never on another NPC's cell or under an interactable; when fewer cells fit than a row needs, the cells are drawn again without the listed side terrain, then without the spacing. CREATURE rows SHALL be laid as the island's creatures, one beside each item laid before them in laying order, on a cell of their terrain at exactly their reach from that item, else nearer, never on the item. A row whose chance is under 1 is laid only when its draw comes up. The draw is seeded by the run seed, the island number, the NPC and the favour, so the same run lays the same cells. An ITEM row MAY be laid `only_short`: its count is then what the favour takes, and the host SHALL lay only what is missing after what every living player on the island carries and what lies on its ground, and nothing when a player there can already pay the favour; those cells also keep off the raft's ground and the other places kept clear for the interact button. A favour that nobody has been asked lays nothing, and an island where nobody talks to the NPC keeps its loot and creatures. Solo: one player's ask lays everything.
 
 #### Scenario: Nothing before the ask
 - **GIVEN** one offline player on the first reef who has not paid *La nasa*
@@ -1069,6 +1074,16 @@ A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for
 - **GIVEN** a host and a client on the first reef (with 1 player the host's own pick-ups are the whole case)
 - **WHEN** the client's player is asked for the traps
 - **THEN** the client sees the four traps and can pull one, which goes to the client's player
+
+#### Scenario: Solo, only what is short
+- **GIVEN** one offline player with one nail in the bag, on an island with two nails on the ground, and a favour that takes four laid `only_short`
+- **WHEN** the favour is asked
+- **THEN** one more nail is laid
+
+#### Scenario: The whole party's bags count
+- **GIVEN** a host and a client with one nail each on an island with none (with 1 player the host's own bag is the whole case)
+- **WHEN** the client's player is asked for four nails
+- **THEN** two nails are laid, at the same spots on both peers, and none when the host's player is asked after
 
 ### Requirement: Las nasas
 On the first reef, once *La nasa* is paid, Ramón SHALL ask for *Las nasas* (`ramon_las_nasas`): his four `nasa_de_ramon` traps, laid at the reef's edge with a moray beside two of them. A player holding the four sees "Darle las nasas a Ramón"; the hand-over SHALL take the four traps from that player and pay rope ×3 and La Esperanza II for the next crossing (`GRANT_ROUTE esperanza_nasas`, carried by Ramón), and play his `ramon_las_nasas_done` lines. `nasa_de_ramon` SHALL weigh 2.5, stack four to a slot, never be island loot, and have no use and no trade value. Solo: one player pulls the four traps and rides with up to two companions.
@@ -2028,7 +2043,7 @@ On islands 2 to 5, never the last, at most once a run and on 20% of them by the 
 - **THEN** the three call out their lines in turn
 
 ### Requirement: Starting their motor
-Their favour SHALL be paid by a player talking to them again with a Mecánico or Papo in the party, or with four nails, which are taken only when there is neither. It SHALL give that player the two tubes and 10 Ánimo, mend their raft, end the argument and put them in the credits of every ending with an arrival.
+Their favour SHALL be paid by a player talking to them again with a Mecánico or Papo in the party, or with four nails, which are taken only when there is neither. As they ask for it, the nails the island and the party are short of four SHALL be laid on dry ground within 12 tiles of them (`only_short`, "What a favour lays"), and their ask SHALL say that nails turn up about there. It SHALL give that player the two tubes and 10 Ánimo, mend their raft, end the argument and put them in the credits of every ending with an arrival.
 
 #### Scenario: A lone player with four nails
 - **GIVEN** one offline player who is no Mecánico and carries four nails
@@ -2039,6 +2054,16 @@ Their favour SHALL be paid by a player talking to them again with a Mecánico or
 - **GIVEN** one offline Mecánico
 - **WHEN** they talk to them again
 - **THEN** the motor starts and no nail is taken
+
+#### Scenario: A lone player on an island with no nails
+- **GIVEN** one offline player who is no Mecánico, with empty hands, on an island with no nails where the crew stand
+- **WHEN** the crew ask for a mechanic or four nails
+- **THEN** four nails lie within a walk of the crew, and handing them over starts the motor
+
+#### Scenario: A lone Mecánico finds no gift
+- **GIVEN** one offline Mecánico on an island with no nails
+- **WHEN** the crew ask
+- **THEN** no nail is laid
 
 ### Requirement: Robbing the other raft
 Their tubes SHALL be robbed as any balseros' pile: a 2 s hold gives both, every living player on the island loses 20 Ánimo, and their favour closes. It SHALL NOT turn the other balseros' camp against the party.

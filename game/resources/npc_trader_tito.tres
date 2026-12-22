@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
 [ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/items/milordo.png" id="i_cafe"]
+[ext_resource type="Texture2D" path="res://assets/art/items/nudo_pescador.png" id="i_cabo"]
 
 [sub_resource type="Resource" id="Offer_rope"]
 script = ExtResource("2_offer")
@@ -44,6 +46,7 @@ id = &"cafe"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
 name_es = "Un buchito de café"
 name_en = "A sip of coffee"
+icon = ExtResource("i_cafe")
 value = 3
 stock = 4
 
@@ -60,6 +63,7 @@ id = &"cabo"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_lend")])
 name_es = "Te tiro un cabo"
 name_en = "Throw you a line"
+icon = ExtResource("i_cabo")
 value = 4
 stock = 1
 

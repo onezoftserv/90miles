@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+[ext_resource type="Texture2D" path="res://assets/art/items/chismosa.png" id="icon"]
 
 [sub_resource type="Resource" id="Resource_seen"]
 script = ExtResource("2_modifier")
@@ -12,6 +13,7 @@ scope = 2
 
 [resource]
 script = ExtResource("1_recipe")
+icon = ExtResource("icon")
 description_es = "La chismosa amarrada al palo de la balsa. De noche alumbra la orilla alrededor; el que se pare en esa luz se ve desde el mar. En la travesía la piedra se ve antes y el golpe entra de refilón."
 description_en = "The chismosa lashed to the raft's pole. At night it lights the shore around it; whoever stands in that light shows from the sea. On a crossing the rock is seen sooner and the blow glances."
 inputs = Dictionary[StringName, int]({

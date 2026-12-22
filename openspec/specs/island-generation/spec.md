@@ -1338,7 +1338,7 @@ Every journey island from island 3 on (the reefs) SHALL lay a nailon on walkable
 - **THEN** every other pick-up, palm and terrain cell is the same
 
 ### Requirement: Unknown plants on the islands
-The host SHALL lay 3 to 4 unknown plants on every journey island once it is built, and none on an off-graph island: ordinary pick-ups on dune and scrub cells a player can walk to from the landing, at least 6 steps from it and 3 tiles apart, never on a cell the layout lays a pick-up on (beach cells when there are too few). On half the islands one of them is the manchineel; the rest are drawn by spawn weight among the other unknown plants. They are rolled from the island's seed with dice of their own, on cells nothing else is laid on, so nothing else on the island moves and its hash is unchanged; they are not scaled by party size and never laid again on the same island. The numbers live in the identification data table.
+The host SHALL lay 3 to 4 unknown plants on every journey island once it is built, and none on an off-graph island: ordinary pick-ups on dune and scrub cells a player can walk to from the landing, at least 6 steps from it and 3 tiles apart, never on a cell the layout lays a pick-up on (beach cells when there are too few). On half the islands one of them is the manchineel; the rest are drawn by spawn weight among the other unknown plants. They are rolled from the island's seed with dice of their own, on cells nothing else is laid on, so nothing else on the island moves and its hash is unchanged; what the party left on the island before SHALL count for nothing, so the same run seed grows the same plants on the same cells; they are not scaled by party size and never laid again on the same island. The numbers live in the identification data table.
 
 #### Scenario: Solo, the sandbar has plants
 - **GIVEN** one offline player arriving on the sandbar
@@ -1353,6 +1353,11 @@ The host SHALL lay 3 to 4 unknown plants on every journey island once it is buil
 #### Scenario: Not on the secret cay
 - **WHEN** the party reaches the secret cay
 - **THEN** no unknown plant is laid there
+
+#### Scenario: Solo, whatever was left behind
+- **GIVEN** one offline player who leaves the sandbar littered in one run and bare in another of the same seed
+- **WHEN** they land on the coast cay
+- **THEN** the same unknown plants stand on the same cells in both
 
 ### Requirement: Standing POIs
 A POI whose data says it stands (`PoiData.stands`) SHALL keep its anchor in the island text: one `poi <id> <x> <y>` line per placed standing POI, sorted by id, after the route starts. An island with no standing POI writes no such line, so its text and hash are what they were. The parser reads the lines back and refuses a text with a malformed line or the same POI twice. The island reads them into `poi_cells` (POI id to cell) and stands each as scenery under its POI id: its look is drawn there when the art data has one, and every keeper that keeps off scenery keeps off it. A cell off the map is a problem. A standing POI's art rises some rows behind its base (its shade block, else its anchor); no pick-up SHALL lie on those cells, as wide as the base and at least 3 wide. With exactly 1 player nothing differs.

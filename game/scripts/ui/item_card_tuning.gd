@@ -8,15 +8,21 @@ const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"us
 
 @export_group("Layout")
 ## The card's width, and the y its bottom edge sits on: above the notice row, clear of the meters.
-@export var width_px: float = 264.0
+@export var width_px: float = 268.0
 @export var bottom_y: float = 304.0
 ## Pixels between the card's frame and its rows, and one row's height.
-@export var pad_px: float = 4.0
+@export var pad_px: float = 6.0
 @export var row_px: float = 10.0
 ## la-ficha-en-grande: the same with large letters: a wider card and a bottom above the notice row where
 ## it stands then.
-@export var large_width_px: float = 360.0
+@export var large_width_px: float = 364.0
 @export var large_bottom_y: float = 290.0
+## con-su-dibujo: the first `head_rows` rows (the name and the weight) stand beside the item's picture, in a slot
+## `picture_px` wide with `picture_gap_px` after it, over a rule in `rule_gap_px` of room.
+@export var head_rows: int = 2
+@export var picture_px: float = 20.0
+@export var picture_gap_px: float = 5.0
+@export var rule_gap_px: float = 5.0
 ## The most rows the card shows; what does not fit is left out, last rows first.
 @export var max_rows: int = 16
 
@@ -55,6 +61,23 @@ func row_width() -> float:
 	return (large_width_px if Letra.is_large() else width_px) - 2.0 * pad_px
 
 
+## con-su-dibujo: the same for a row beside the picture.
+func head_width() -> float:
+	return row_width() - picture_px - picture_gap_px
+
+
+## Where row `index` stands in the card, and how wide it is.
+func row_rect(index: int) -> Rect2:
+	var beside: bool = index < head_rows
+	var left: float = pad_px + (picture_px + picture_gap_px if beside else 0.0)
+	return Rect2(left, pad_px + index * row_height() + (0.0 if beside else rule_gap_px), head_width() if beside else row_width(), row_height())
+
+
+## Where the picture's slot stands: beside the name and the weight, in the middle of the two.
+func picture_rect() -> Rect2:
+	return Rect2(pad_px, pad_px + floorf((head_rows * row_height() - picture_px) / 2.0), picture_px, picture_px)
+
+
 ## The height of a row now.
 func row_height() -> float:
 	return Letra.list_row_px() if Letra.is_large() else row_px
@@ -63,7 +86,7 @@ func row_height() -> float:
 ## Where a card of `rows` rows sits, in a view this wide: centred, its bottom over the notice row.
 func rect(rows: int, view_width: float) -> Rect2:
 	var wide: float = large_width_px if Letra.is_large() else width_px
-	var tall: float = rows * row_height() + 2.0 * pad_px + Letra.tail_px()
+	var tall: float = rows * row_height() + 2.0 * pad_px + Letra.tail_px() + (rule_gap_px if rows > head_rows else 0.0)
 	return Rect2(floorf((view_width - wide) / 2.0), (large_bottom_y if Letra.is_large() else bottom_y) - tall, wide, tall)
 
 

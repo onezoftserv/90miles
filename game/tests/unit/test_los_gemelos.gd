@@ -16,7 +16,7 @@ const TWINS_PATH: String = "res://resources/islands/variants/sandbar_gemelos.tre
 ## The journey index of a run's first island (1-based, as IslandHistory counts): the draw's dice.
 const INDEX: int = 1
 const LINE_ES: String = "Dos bancos y un canal por el medio... Aquí alguien se va a mojar."
-const LINE_EN: String = "Two bars and a channel down the middle... Somebody's getting wet here."
+const LINE_EN: String = "Two sandbars and a channel down the middle... Somebody's getting wet here."
 const FORD_ES: String = "Por aquí se cruza seco cuando la marea 'tá baja. Si 'tá alta, arrastra los pies, que el canal 'tá lleno de rayas."
 ## The ford's two rows of shallows between the beach spits (x 73-77, rows 31-32).
 const FORD: Rect2i = Rect2i(73, 31, 5, 2)
@@ -179,7 +179,7 @@ func test_the_drawn_layout_is_one_kept_copy_under_the_islands_id() -> void:
 	assert_eq(drawn.next_island, &"coast_cay", "the sandbar's next island")
 	assert_eq(ChainVariants.variant_id(drawn), TWINS)
 	assert_eq(drawn.get_display_name("es"), "Los bancos gemelos")
-	assert_eq(drawn.get_display_name("en"), "The twin bars")
+	assert_eq(drawn.get_display_name("en"), "The twin sandbars")
 	assert_eq(ChainVariants.variant_of(drawn, catalog), twins)
 	assert_eq(ChainVariants.drawn_layout(sandbar, INDEX, crescent_seed), sandbar, "the crescent is the island itself")
 

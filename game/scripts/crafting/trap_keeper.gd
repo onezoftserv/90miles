@@ -166,6 +166,7 @@ func _catch(trap: SetTrap, creature_id: StringName) -> void:
 	var creature := GameState.content.get_entry(CREATURES, creature_id) as CreatureData
 	if creature == null or session == null:
 		return
+	session.run_record.set_flag(RunRecord.HUNTED_FLAG)
 	var at: Vector2 = trap.item.position
 	var piece: int = 0
 	for id: StringName in creature.loot:
