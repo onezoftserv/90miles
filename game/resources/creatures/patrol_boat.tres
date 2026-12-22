@@ -66,11 +66,11 @@ cause_lines_es = Dictionary[StringName, String]({
 cause_lines_en = Dictionary[StringName, String]({
 &"sight": "Halt! You can be seen from the vessel. Do not move.",
 &"water": "Attention! Person in the water. Leaving the shore is prohibited.",
-&"launch": "Attention! Unauthorized vessel in sight. Stop your departure.",
+&"launch": "Attention! Unauthorized vessel in sight. Do not set sail.",
 &"smoke": "Attention! Smoke observed on the shore. Proceeding to verify.",
 &"noise": "Attention! Noises heard on the shore. Proceeding to verify.",
 &"flare": "Attention! Flare in the sector. Proceeding to verify.",
-&"sweep": "Attention! Routine search of the shore. Nobody leaves the area."
+&"sweep": "Attention! Routine search of the shore. No one is to leave the area."
 })
 give_up_lines_es = PackedStringArray("Sector sin novedad. Continuamos el recorrido.")
 give_up_lines_en = PackedStringArray("Sector all clear. We continue the patrol.")

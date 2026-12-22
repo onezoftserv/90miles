@@ -24,7 +24,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Resource_hunger"), SubRes
 [resource]
 script = ExtResource("2_item")
 description_es = "La cáscara blanca de la toronja asada en la candela: el bistec del Período Especial. No alimenta casi na', pero sabe a la cocina de tu abuela y la tristeza se va un rato. Una vez al día, que tampoco es milagro."
-description_en = "Grapefruit pith roasted over the fire: the Special Period's steak. It barely feeds you, but it tastes of your grandmother's kitchen and the sadness goes away for a while. Once a day; it's no miracle either."
+description_en = "Grapefruit pith roasted over the fire: the Special Period's steak. It barely feeds you, but it tastes of your grandmother's kitchen and the sadness goes away for a while. Only once a day: it's no miracle."
 sprite = ExtResource("4_icon")
 category = 1
 tags = Array[int]([0])

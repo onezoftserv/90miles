@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_recipe")
 description_es = "Un pomo plástico con el nailon tendido arriba, al sol. De día y sin lluvia gotea agua dulce; vuelve a buscarla. Desarmao te devuelve el pomo, el nailon no."
-description_en = "A plastic jug with the nailon sheet stretched over it, in the sun. By day and with no rain it drips fresh water; come back for it. Taken down it gives back the jug, not the nailon."
+description_en = "A plastic jug with the plastic sheet stretched over it, in the sun. By day and with no rain it drips fresh water; come back for it. Taken down it gives back the jug, not the sheet."
 inputs = Dictionary[StringName, int]({
 &"nailon": 1,
 &"plastic_jug": 1

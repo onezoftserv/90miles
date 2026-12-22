@@ -12,9 +12,9 @@ script = ExtResource("3_line")
 id = &"tomas_greet_1"
 speaker_id = &"tomas"
 text_es = "En el noventa y cuatro me tiré en una cámara y desde la base viré por mi vieja. En el dos mil cinco, en poliespuma, y me devolvieron. Esta es la tercera, coño."
-text_en = "In ninety-four I went out on a tube and turned back from the base for my old lady. In two thousand five, on styrofoam, and they sent me back. This is the third, coño."
+text_en = "In ninety-four I went out on an inner tube and turned back from the Guantánamo base for my mother. In two thousand five, on styrofoam, and they sent me back. This is the third, coño."
 text_es_soft = "En el noventa y cuatro me tiré en una cámara y desde la base viré por mi vieja. En el dos mil cinco, en poliespuma, y me devolvieron. Esta es la tercera."
-text_en_soft = "In ninety-four I went out on a tube and turned back from the base for my old lady. In two thousand five, on styrofoam, and they sent me back. This is the third."
+text_en_soft = "In ninety-four I went out on an inner tube and turned back from the Guantánamo base for my mother. In two thousand five, on styrofoam, and they sent me back. This is the third."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tomas_greet_2"]
@@ -39,7 +39,7 @@ script = ExtResource("3_line")
 id = &"tomas_greet_hull_1"
 speaker_id = &"tomas"
 text_es = "En el noventa y cuatro yo hubiera dao un riñón por un barco así. Ahora tengo uno pa' mí solo, y no camina. Siéntate, que 'tás en tu casa."
-text_en = "In ninety-four I'd have given a kidney for a ship like this. Now I've got one all to myself, and it doesn't run. Sit down, make yourselves at home."
+text_en = "In ninety-four I'd have given a kidney for a ship like this. Now I've got one all to myself, and it doesn't run. Sit down, make yourself at home."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_hull"]
@@ -54,7 +54,7 @@ script = ExtResource("3_line")
 id = &"tomas_join_1"
 speaker_id = &"tomas"
 text_es = "Yo voy, si tú quieres. Pero despacio, que las rodillas son del cuarenta y cuatro. Y en balsa no me monto: vi tres partirse en dos. Lancha, tortuga o delfín. ¿En balsa? Ni muerto."
-text_en = "I'll come, if you want. But slowly, my knees are from forty-four. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Over my dead body."
+text_en = "I'll come, if you want. But slowly: these knees are a forty-four model. And I won't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="Effect_come"]
@@ -86,7 +86,7 @@ script = ExtResource("3_line")
 id = &"tomas_join_again"
 speaker_id = &"tomas"
 text_es = "Me quedé pensando y me senté. ¿Voy o no voy? En balsa, ni muerto, eso ya lo sabes."
-text_en = "I got to thinking and sat down. Am I coming or not? Not on a raft, that you already know."
+text_en = "I got to thinking and sat down. So, am I coming or not? On a raft? Over my dead body, you know that already."
 emotion = 3
 
 [sub_resource type="Resource" id="State_join_again"]
@@ -167,14 +167,14 @@ script = ExtResource("3_line")
 id = &"tomas_reveal_1"
 speaker_id = &"tomas"
 text_es = "En el noventa y cuatro pasé por aquí. De este cayo se sale por: %s."
-text_en = "In ninety-four I came through here. From this cay the way out is: %s."
+text_en = "In ninety-four I came through here. The ways off this cay: %s."
 
 [sub_resource type="Resource" id="Line_tomas_reveal_2"]
 script = ExtResource("3_line")
 id = &"tomas_reveal_2"
 speaker_id = &"tomas"
 text_es = "En el dos mil cinco dormí en esta misma piedra. Por aquí se va por: %s."
-text_en = "In two thousand five I slept on this very rock. From here you go by: %s."
+text_en = "In two thousand five I slept on this very rock. The ways out of here: %s."
 
 [sub_resource type="Resource" id="State_reveal"]
 script = ExtResource("2_state")
@@ -233,7 +233,7 @@ script = ExtResource("3_line")
 id = &"tomas_ask_stay_1"
 speaker_id = &"tomas"
 text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, mijo. Déjame en este cayo, que aquí no me devuelve nadie."
-text_en = "In ninety-five came dry feet; in seventeen they ended. This is as far as I go, mijo. Leave me on this cay, nobody sends me back from here."
+text_en = "Ninety-five gave us dry feet and seventeen took them away. This is as far as I go, mijo. Leave me on this cay, nobody sends me back from here."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ask_stay"]
@@ -374,7 +374,7 @@ script = ExtResource("3_line")
 id = &"tomas_food_full"
 speaker_id = &"tomas"
 text_es = "No, no, que a mi edad se come poquito. Guárdalo pa' los muchachos."
-text_en = "No, no, at my age you eat a little. Save it for the young ones."
+text_en = "No, no, at my age you don't eat much. Save it for the young ones."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_tomas_food_refused"]

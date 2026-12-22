@@ -8,18 +8,49 @@ extends HudHoldPanel
 ## interact asks the host for the highlighted row, pause leaves. The strip's own keys still change
 ## the item in hand while it is open, and the prices follow. Nothing here changes the game.
 
+## con-su-dibujo: at the right, what the player pays and, under an arrow, what the highlighted row gives, in the
+## strip's own slots.
+
 const ANSWER_LINES: int = 2
+const SLOT_GAP_PX: float = 8.0
+const ARROW_GAP_PX: float = 2.0
 
 var trades: TradeKeeper = null
 var npc: NpcData = null
 var trader: TraderData = null
 var highlighted: int = 0
 var _answer: String = ""
+var _pays: StripSlot = StripSlot.new()
+var _gets: StripSlot = StripSlot.new()
+var _arrow: TextureRect = TextureRect.new()
 
 
 func _init() -> void:
 	super()
 	name = "TradePanel"
+	head_rows = 2
+	_arrow.texture = ScenePanel.ARROW_TEXTURE
+	for node: Control in [_pays, _gets, _arrow]:
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(node)
+
+
+## The room a row over the slots' foot has for its words.
+static func list_px() -> float:
+	return row_width() - StripSlot.SIZE.x - SLOT_GAP_PX
+
+
+func _bar_width(rect: Rect2) -> float:
+	return super(rect) - StripSlot.SIZE.x - SLOT_GAP_PX
+
+
+func _lay_out() -> void:
+	super()
+	var rect: Rect2 = panel_rect()
+	var at := Vector2(rect.end.x - PADDING.x - StripSlot.SIZE.x, _rows[head_rows].position.y)
+	_pays.position = at
+	_arrow.position = at + Vector2(floorf((StripSlot.SIZE.x - ScenePanel.ARROW_TEXTURE.get_width()) / 2.0), StripSlot.SIZE.y + ARROW_GAP_PX)
+	_gets.position = at + Vector2(0.0, StripSlot.SIZE.y + 2.0 * ARROW_GAP_PX + ScenePanel.ARROW_TEXTURE.get_height())
 
 
 ## Opens the panel for `of_npc`, who stands at `speaker`.
@@ -30,6 +61,7 @@ func show_for(of_npc: NpcData, of_trader: TraderData, speaker: Node2D) -> bool:
 	trader = of_trader
 	highlighted = 0
 	_answer = ""
+	least_rows = head_rows + choice_count() + ANSWER_LINES
 	return _start(speaker, of_trader.reach_tiles * IslandLayout.TILE)
 
 
@@ -88,9 +120,8 @@ func _refresh() -> void:
 	else:
 		_set_row(row, text.line(&"trade_nothing", locale))
 	row += 1
-	if trades.wariness_of(npc.id) > 0.0:
-		_set_row(row, text.line(&"trade_wary", locale) % npc.get_display_name(locale))
-		row += 1
+	_set_row(row, text.line(&"trade_wary", locale) % npc.get_display_name(locale) if trades.wariness_of(npc.id) > 0.0 else "", true)
+	row += 1
 	for index: int in trader.offers.size():
 		var offer := trader.offers[index]
 		var left: int = TradeRules.left(offer, trades.sold_of(npc.id, index))
@@ -112,11 +143,26 @@ func _refresh() -> void:
 	row += 1
 	_clear_rows(row)
 	# The trader's answer above the keys, at the foot of the window.
-	var foot: int = PANEL_LINES - 1
-	_set_row(foot, text.line(&"trade_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
+	_set_row(FOOT_ROW, text.line(&"trade_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
 	var answer_rows: PackedStringArray = wrapped(_answer)
 	for index: int in mini(answer_rows.size(), ANSWER_LINES):
-		_set_row(foot - ANSWER_LINES + index, answer_rows[index])
+		_set_row(least_rows - ANSWER_LINES + index, answer_rows[index])
+	_show_slots(body, held, unit)
+
+
+# con-su-dibujo: what the highlighted row takes and gives, as the strip shows them; a price the player cannot
+# pay is dimmed, and a gift gives nothing back.
+func _show_slots(body: PlayerBody, held: ItemData, unit: int) -> void:
+	var offer: TradeOfferData = trader.offers[highlighted] if highlighted < trader.offers.size() else null
+	var units: int = TradeRules.units_for(trades.price_of(npc.id, highlighted), unit) if offer != null and unit > 0 else 1
+	_pays.show_picture(PlantLooks.shown_icon(held, trades) if held != null and unit > 0 else null, units)
+	_pays.set_dimmed(body != null and held != null and body.inventory.count_id(held.id) < units)
+	_arrow.visible = offer != null
+	_gets.visible = offer != null
+	if offer == null:
+		return
+	_gets.show_picture(offer.icon if offer.is_favour() else HudText.item_picture(offer.item_id), offer.count)
+	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0)
 
 
 ## `line` broken at words into rows of the window's width.

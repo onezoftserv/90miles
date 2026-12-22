@@ -89,7 +89,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_nasa_offer_2"
 speaker_id = &"ramon"
 text_es = "Yo no pido de gratis, compadre. Eso se lo dejo al gobierno."
-text_en = "I don't ask for free, compadre. I leave that to the government."
+text_en = "I'm not asking for a handout, compadre. I leave that to the government."
 emotion = 5
 
 [sub_resource type="Resource" id="State_ramon_la_nasa_offer"]
@@ -138,9 +138,9 @@ script = ExtResource("3_line")
 id = &"ramon_chat_4"
 speaker_id = &"ramon"
 text_es = "A mí no me digas bloqueo, coño. Bloqueo es que a la cooperativa no le llegara un anzuelo y al hotel nunca le faltara la langosta."
-text_en = "Don't say bloqueo to me, coño. Bloqueo is the cooperativa never seeing one hook while the hotel never ran short of lobster."
+text_en = "Don't say blockade to me, coño. A blockade is the cooperativa never seeing one hook while the hotel never ran short of lobster."
 text_es_soft = "A mí no me digas bloqueo. Bloqueo es que a la cooperativa no le llegara un anzuelo y al hotel nunca le faltara la langosta."
-text_en_soft = "Don't say bloqueo to me. Bloqueo is the cooperativa never seeing one hook while the hotel never ran short of lobster."
+text_en_soft = "Don't say blockade to me. A blockade is the cooperativa never seeing one hook while the hotel never ran short of lobster."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_ramon_chat_5"]
@@ -155,7 +155,7 @@ script = ExtResource("3_line")
 id = &"ramon_chat_6"
 speaker_id = &"ramon"
 text_es = "La lancha pasa por la tarde y hasta me saludan. Un viejo con nasas no llena planilla. Un viejo con balsa, sí."
-text_en = "The patrol boat comes by in the afternoon and they even wave. An old man with traps doesn't fill out a planilla. An old man with a raft does."
+text_en = "The patrol boat comes by in the afternoon and they even wave. An old man with traps isn't worth the paperwork. An old man with a raft is."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_chat_7"]
@@ -283,7 +283,7 @@ script = ExtResource("3_line")
 id = &"ramon_trade_ok_2"
 speaker_id = &"ramon"
 text_es = "Llévatela. Y amárrala con calma."
-text_en = "Take it. And tie it without hurry."
+text_en = "Take it. And don't rush the knot."
 
 [sub_resource type="Resource" id="Line_ramon_trade_ok_3"]
 script = ExtResource("3_line")
@@ -390,7 +390,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_chat_1"
 speaker_id = &"ramon"
 text_es = "(Alto, pa' que lo oigan:) ¡Aquí to' 'tá en regla, compañero inspector! (Bajito:) Ese cuenta las langostas y después cuenta las que faltan."
-text_en = "(Loud, to be heard:) Everything's in order here, compañero inspector! (Low:) That one counts the lobsters and then counts the ones missing."
+text_en = "(Loud, to be heard:) Everything's in order here, compañero inspector! (Quietly:) That one counts the lobsters and then counts the ones missing."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_watched_chat_2"]
@@ -438,7 +438,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_ramon_la_nasa_active_1"
 speaker_id = &"ramon"
 text_es = "Dos palos, mijo. Y tráelos como quien no trae na'."
-text_en = "Two sticks, mijo. And bring them like someone bringing nothing."
+text_en = "Two pieces, mijo. And carry them like you're carrying nothing."
 
 [sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_done_1"]
 script = ExtResource("3_line")
@@ -572,7 +572,7 @@ script = ExtResource("3_line")
 id = &"ramon_esperanza_ii_chat_1"
 speaker_id = &"ramon"
 text_es = "Tres clavos, mijo. Allá en la punta hay una garita que se 'tá cayendo sola; a lo mejor le sobran."
-text_en = "Three nails, mijo. Out on the point there's a watch hut falling down on its own; maybe it has some to spare."
+text_en = "Three nails, mijo. Out on the point there's a guard post falling down on its own; maybe it has some to spare."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_esperanza_ii_chat_2"]
@@ -949,7 +949,7 @@ script = ExtResource("3_line")
 id = &"ramon_las_nasas_done_2"
 speaker_id = &"ramon"
 text_es = "Toma, soga buena, de la que no se pudre. Esa no la venden ni en la shopping."
-text_en = "Here, good rope, the kind that doesn't rot. Not even the dollar store sells that."
+text_en = "Here, good rope, the kind that doesn't rot. Not even the dollar shop sells that."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_las_nasas_done_3"]
@@ -977,7 +977,7 @@ script = ExtResource("3_line")
 id = &"ramon_las_nasas_after_2"
 speaker_id = &"ramon"
 text_es = "En el noventa y cuatro sacaba gente de la costa por un pomo de luz brillante. Hoy lo hago por cuatro nasas. La inflación al revés."
-text_en = "In ninety-four I ran people off the coast for a jar of lamp oil. Today I do it for four traps. Inflation in reverse."
+text_en = "In ninety-four I took people off the coast for a jug of kerosene. Today I do it for four traps. Inflation in reverse."
 emotion = 5
 
 [sub_resource type="Resource" id="State_ramon_las_nasas_after"]
@@ -1010,7 +1010,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_ramon_las_nasas_offer_2"
 speaker_id = &"ramon"
 text_es = "Hálamelas como quien no hala na', y te saco de aquí en La Esperanza II. Ojo con las morenas, que esas no cogen soborno."
-text_en = "Pull them like someone pulling nothing at all, and I'll get you out of here on La Esperanza II. Watch out for the morays: those don't take bribes."
+text_en = "Haul them like you're hauling nothing, and I'll get you out of here on La Esperanza II. Watch out for the morays: those don't take bribes."
 emotion = 5
 
 [sub_resource type="Resource" id="State_watched_ramon_las_nasas_offer"]

@@ -300,9 +300,14 @@ var meta_level: int = -1
 var meta_parts: PackedStringArray = ["keepsakes", "carry", "boosts"]
 ## la-medida: above -1, replaces the policy's `sight_tiles` (the table's --sight).
 var sight: float = -1.0
+## la-misma-mar: 0 the seas the run's seed deals, as in the game; any other number, the same islands with other
+## seas (the table's --sea), so a count can tell the islands' share from the seas'.
+var another_sea: int = 0
 var log_events: bool = false
 ## With `log_events`: every task an agent starts is logged too.
 var trace: bool = false
+## The language the run is played in, "es" or "en": its settings file says so, as a player's does.
+var language: String = "es"
 ## run-bot-movie: above 0, one engine frame is drawn (with the tree paused, like `_pump`) every this
 ## many game seconds, so Godot's movie writer records the run (tests/manual/run_bot_movie.tscn).
 ## 0 (the table's default) draws nothing between the bot's own pumps.
@@ -558,6 +563,7 @@ func _start() -> void:
 		config.set_value("player", "name", "Yuni")
 		config.set_value("player", "name_asked", true)
 		config.set_value("display", "fullscreen", false)
+		config.set_value("text", "language", language)
 		config.save(_settings_path)
 		perfil = _meta_profile()
 		shell = SHELL_SCENE.instantiate() as GameShell
@@ -568,14 +574,16 @@ func _start() -> void:
 	if shell.screen is SummaryScreen:
 		(shell.screen as SummaryScreen).restart_requested.emit()
 	elif (shell.screen as TitleScreen).go_on.visible:
-		# la-pausa-larga: a lent shell that keeps its runs goes on with the one it has.
+		# la-pausa-larga: a lent shell that keeps its runs goes on with the one it has, in this call once its
+		# islands are made (en-un-dos-por-tres).
+		IslandSource.settle()
 		(shell.screen as TitleScreen).go_on_requested.emit()
 	else:
 		(shell.screen as TitleScreen).solo_requested.emit()
 	WeatherManager.stop()
 	sky = WeatherManager.sky
 	sky.weather.set(&"_rng", _seeded("weather"))
-	shell.set(&"_crossing_rng", _seeded("crossing"))
+	shell.another_sea = another_sea
 	session = shell.session
 	session.clock = func() -> float: return game_s
 	for flag: String in run_flags:

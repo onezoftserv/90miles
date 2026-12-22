@@ -147,6 +147,9 @@ func close_run(summary: RunSummary) -> void:
 	if _closed or perfil == null:
 		return
 	_closed = true
+	# lo-vivido-cuenta: what nothing reads yet, and could not be counted afterwards.
+	for key: String in LifetimeCounts.of_run(summary, session.multiplayer.get_unique_id(), session.run_record.kills, GameState.content):
+		count(key)
 	_count_landing(summary)
 	# el-premio-en-la-mano: the islands and people this profile had never met, before they are counted.
 	var sights: RunPrize = RunPrize.sights(_new_families()) if perfil.runs > 1 else null

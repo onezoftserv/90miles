@@ -70,6 +70,7 @@ func test_the_tuning_loads_with_every_word_in_both_languages() -> void:
 	assert_not_null(tuning)
 	assert_eq(tuning.problems(), PackedStringArray())
 	assert_eq(tuning.row_width(), 256.0)
+	assert_eq(tuning.head_width(), 231.0, "con-su-dibujo: beside the picture")
 
 
 func test_only_tags_the_run_acts_on_have_a_note() -> void:

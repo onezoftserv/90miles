@@ -24,7 +24,7 @@ prompt_id = &"oar_esquife"
 [resource]
 script = ExtResource("1_route")
 description_es = "Un esquife de madera virao en un caño del manglar, con el fondo abierto. Hay que achicarlo, clavarle seis tablas, calafatearlo con resina y ponerle un remo o un bidón pa'l motorcito; las piezas andan regás por el cayo. Más chiquito que una lancha, pero caben to' y no se mete en los mangles."
-description_en = "A wooden skiff capsized in a mangrove channel, its bottom smashed in. Bail it out, nail on six planks, caulk it with resin and give it an oar or a fuel drum for the little motor; the parts lie scattered around the cay. Smaller than a launch, but everyone fits and it doesn't tangle in the mangroves."
+description_en = "A wooden skiff on its side in a mangrove channel, its bottom smashed in. Bail it out, nail on six planks, caulk it with resin and give it an oar or a fuel drum for the little motor; the parts lie scattered around the cay. Smaller than a launch, but everyone fits and it doesn't tangle in the mangroves."
 capacity_mode = 0
 board_radius_tiles = 6
 starter_kind = 4

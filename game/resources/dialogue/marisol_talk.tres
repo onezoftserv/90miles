@@ -33,7 +33,7 @@ script = ExtResource("3_line")
 id = &"marisol_join_1"
 speaker_id = &"marisol"
 text_es = "Llévame contigo, pero óyeme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
-text_en = "Take me with you, but listen: I can't swim at all, not even in the bathtub. Raft or launch, and don't let it flip. And water, double, there's two of us."
+text_en = "Take me with you, but listen: I can't swim at all, not even in the bathtub. Raft or launch, and don't let it flip. And double the water: there's two of us."
 
 [sub_resource type="Resource" id="Effect_come"]
 script = ExtResource("j_effect_data")
@@ -149,7 +149,7 @@ script = ExtResource("3_line")
 id = &"marisol_refuse_tabla_1"
 speaker_id = &"marisol"
 text_es = "¿En una tabla, con el polizón? Ni que yo fuera sirena. Vete tú."
-text_en = "On a board, with the stowaway? Like I'm a mermaid. You go."
+text_en = "On a board, with the stowaway? What am I, a mermaid? You go."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_marisol_refuse_tabla_2"]
@@ -266,7 +266,7 @@ script = ExtResource("3_line")
 id = &"marisol_food_refused"
 speaker_id = &"marisol"
 text_es = "Eso no, que 'toy embarazada, no loca. Crudo, podrido o raro, el polizón no lo prueba."
-text_en = "Not that, I'm pregnant, not crazy. Raw, rotten or strange, the stowaway doesn't taste it."
+text_en = "Not that, I'm pregnant, not crazy. Raw, rotten or strange, the stowaway won't touch it."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_ending_table"]

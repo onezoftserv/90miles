@@ -115,7 +115,7 @@ func test_the_snare_lists_the_hutia_after_the_crab_and_the_net_does_not() -> voi
 	var hutia := GameState.content.get_entry(&"creatures", HUTIA) as CreatureData
 	assert_eq(hutia.loot, {HUTIA_RAW: 1} as Dictionary[StringName, int], "the catch is the hutía's loot")
 	assert_string_contains(hutia.hint_es, "lazo armao de noche")
-	assert_string_contains(hutia.hint_en, "snare set by its scrub at night")
+	assert_string_contains(hutia.hint_en, "snare set at night by its patch of brush")
 
 
 func test_a_hutia_by_the_snare_at_night_is_meat_at_dawn() -> void:

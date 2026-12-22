@@ -272,7 +272,7 @@ script = ExtResource("3_line")
 id = &"fefa_trade_sold_out_1"
 speaker_id = &"fefa"
 text_es = "De eso ya no queda, mijo. Voló."
-text_en = "None of that left, mijo. It flew."
+text_en = "None of that left, mijo. It flew off the shelf."
 
 [sub_resource type="Resource" id="Line_fefa_trade_sold_out_2"]
 script = ExtResource("3_line")
@@ -511,7 +511,7 @@ script = ExtResource("3_line")
 id = &"fefa_noticias_caloron_b"
 speaker_id = &"fefa"
 text_es = "Ponte algo en la cabeza, mijo, que este sol no respeta ni a la presidenta del comité."
-text_en = "Put something on your head, mijo: this sun doesn't even respect the head of the committee."
+text_en = "Put something on your head, mijo: this sun doesn't even respect the president of the Comité."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])

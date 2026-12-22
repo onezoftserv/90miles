@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+[ext_resource type="Texture2D" path="res://assets/art/items/nails.png" id="icon"]
 
 [resource]
 script = ExtResource("1_recipe")
+icon = ExtResource("icon")
 description_es = "Cuatro clavos y la balsa deja de crujir."
 description_en = "Four nails and the raft stops creaking."
 inputs = Dictionary[StringName, int]({

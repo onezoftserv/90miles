@@ -137,9 +137,9 @@ func test_a_backgrounds_own_skill_starts_at_one_and_stops_at_five_the_others_at_
 	assert_eq(practica.practise(S.MEDICINE, &"no_such_event"), 0)
 	assert_eq(practica.gained_line(S.BUILDING, 5, "es"), "Ya eres un bárbaro: Construcción 5")
 	assert_eq(practica.gained_line(S.BUILDING, 2, "es"), "Le vas cogiendo la vuelta: Construcción 2")
-	assert_eq(practica.gained_line(S.FISHING, 3, "en"), "You're a bárbaro now: Fishing 3")
+	assert_eq(practica.gained_line(S.FISHING, 3, "en"), "You're a beast now: Fishing 3")
 	# lo-que-ya-sabes: and what it gives, from the same numbers the work uses.
-	assert_eq(practica.news_line(S.FISHING, 3, "en"), "You're a bárbaro now: Fishing 3. You fish 24% faster.")
+	assert_eq(practica.news_line(S.FISHING, 3, "en"), "You're a beast now: Fishing 3. You fish 24% faster.")
 	assert_eq(practica.news_line(S.MEDICINE, 1, "es"), "Le vas cogiendo la vuelta: Medicina 1. Tus remedios curan un 8% más.")
 	assert_eq(tuning.gives_line(S.NAVIGATION, 1, "es"), "Caerte al agua te cansa menos.")
 	assert_eq(tuning.gives_line(S.NAVIGATION, DriftTuning.standard().navigator_skill_level, "es"), "La Corriente del Golfo ya no te saca del rumbo.")

@@ -14,7 +14,7 @@ const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const GUT_LAYER: NodePath = ^"/root/GutRunner/GutLayer"
 const STEP_S: float = 0.1
 const TILE: float = 16.0
-const LIST_RECT: Rect2 = Rect2(4.0, 162.0, 240.0, 140.0)
+const LIST_RECT: Rect2 = Rect2(4.0, 154.0, 284.0, 148.0)
 const SENT: String = "craft_sent"
 ## Off-centre in the hut cell south of the bench (51, 15), so the bench is the nearest thing and the
 ## rope lying one cell east is out of reach.
@@ -217,7 +217,7 @@ func test_e_at_the_bench_opens_the_list_and_the_clock_keeps_running() -> void:
 	_open()
 	assert_false(get_tree().paused, "the list does not pause")
 	assert_true(session.can_process())
-	assert_eq(hud.craft_list.panel.get_global_rect(), LIST_RECT, "4,162 to 244,302")
+	assert_eq(hud.craft_list.panel.get_global_rect(), LIST_RECT, "4,154 to 288,302")
 	assert_eq(hud.craft_list.panel.theme_type_variation, &"HudPanel")
 	assert_true(hud.list_open, "the HUD knows the list holds the input")
 	assert_false(hud.prompt.visible, "no prompt while it is open")
@@ -249,10 +249,11 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	# 2026-12-14 (cabos-sueltos): the rows leave room for the longest recipe's four lines, not the
 	# fire's three, so the panel shows nine rows and Mechón goes below the fold too.
 	# 2026-12-22 (dicho-a-tiempo): the foot line with the keys takes one row, so eight show.
-	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo"]), "the two structures, the two ropes (la-lista-entera), then by Spanish name")
+	# 2026-12-22 (con-su-dibujo): what the highlighted recipe asks for has its own column, so all thirteen show.
+	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza", "Lazo", "Mechón", "Rajar madera dura", "Tabla con vela"]), "the two structures, the two ropes (la-lista-entera), then by Spanish name")
 	# 2026-12-22 (cada-cosa-sirve): the sleepy bait is no bench recipe any more: thirteen in all.
-	assert_eq(list.recipe_count(), 13, "Lanza, Lazo, Mechón, Rajar madera dura and Tabla con vela are below the fold")
-	assert_eq(list.more_texts(), PackedStringArray(["", "↓ 5"]), "and the list says so")
+	assert_eq(list.recipe_count(), 13, "all on show")
+	assert_eq(list.more_texts(), PackedStringArray(["", ""]), "nothing lies past them")
 	assert_eq(list.highlighted, 0)
 	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido con: Fosforera"]))
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
@@ -292,9 +293,9 @@ func test_a_long_list_scrolls_inside_its_panel_and_keeps_the_highlight_shown() -
 		_assert_shown(at, names[at])
 		_assert_inside("with row %d highlighted" % at)
 		if at == 22:
-			assert_true(list.row_texts().size() < 23, "not every row fits beside the detail lines")
+			assert_true(list.row_texts().size() < 23, "not every row fits the column")
 			assert_eq(list.row_texts()[list.row_texts().size() - 1], "Tabla con vela", "scrolled to the last")
-			assert_eq(list.more_texts(), PackedStringArray(["↑ 17", ""]))
+			assert_eq(list.more_texts(), PackedStringArray(["↑ 10", ""]))
 			_point(_row_center(20))
 			assert_eq(list.highlighted, 20, "the pointer picks the row under it in a scrolled list")
 			_click(_row_center(19))
@@ -365,12 +366,13 @@ func test_a_new_workbench_recipe_shows_dimmed_cut_and_refused() -> void:
 	# 2026-12-22 (cada-cosa-sirve): fourteen without the sleepy bait.
 	assert_eq(list.recipe_count(), 14, "the registered recipe joins the list with no script change")
 	# letra-propia: cut by its width, not by its letters.
-	assert_true(rows[4].begins_with("Anzuelo de alambre de la Esquina") and rows[4].ends_with("…"), "a name too wide for the row ends in …: %s" % rows[4])
-	assert_lte(Letra.width_px(rows[4]), list.window().size.x - 2.0 * CraftList.PADDING.x, "inside the panel")
+	assert_true(rows[4].begins_with("Anzuelo de alambre") and rows[4].ends_with("…"), "a name too wide for the row ends in …: %s" % rows[4])
+	assert_lte(Letra.width_px(rows[4]), CraftList.names_px(), "inside its column")
 	assert_true(list.row_dimmed(4), "a workbench recipe missing an input is dimmed")
 	for i: int in 4:
 		_tap(KEY_DOWN)
 	assert_eq(list.highlighted, 4)
+	assert_eq(list.title_text(), "Anzuelo de alambre de la Esquina del Bote Viejo", "con-su-dibujo: the recipe's own column says it whole")
 	assert_eq(list.detail_texts(), PackedStringArray(["1/1 Madera de la costa", "0/1 Lona", "Sale: 1 Soga"]))
 	_tap(KEY_E)
 	assert_eq(hud.notice.shown_text(), "Te faltan materiales.")
@@ -541,7 +543,7 @@ func test_la_lista_the_highlight_stands_out_and_a_solo_refusal_shakes_its_row() 
 
 
 # cabos-sueltos "Rows stay put under the pointer": a recipe with more detail lines than the one
-# before it never moves the rows. "Prueba 00" sorts right after Mechón with six detail lines; the
+# before it never moves the rows (con-su-dibujo: the lines have their own column). "Prueba 00" sorts right after Mechón with six detail lines; the
 # others have two. Pointing at each row on show, bottom first, leaves every row where it was, so the
 # row under the pointer is the one it highlighted.
 func test_cabos_sueltos_the_rows_stay_put_as_the_pointer_moves_the_highlight() -> void:
@@ -567,7 +569,7 @@ func test_cabos_sueltos_the_rows_stay_put_as_the_pointer_moves_the_highlight() -
 	for i: int in list.recipe_count():
 		if list._recipes[i].name_es == "Prueba 00":
 			long_row = i
-	assert_eq(rows.size(), CraftList.PANEL_LINES - 6, "the rows leave room for the long recipe's six lines (la-lista-entera: with what comes out)")
+	assert_eq(rows.size(), CraftList.PANEL_LINES, "the names have every line of their column")
 	for slot: int in range(rows.size() - 1, -1, -1):
 		var index: int = list._first_row + slot
 		var at: Vector2 = _row_center(index)
@@ -583,7 +585,7 @@ func test_cabos_sueltos_the_rows_stay_put_as_the_pointer_moves_the_highlight() -
 		_assert_inside("with %s pointed at" % rows[slot])
 	list.highlight(long_row)
 	assert_eq(list.detail_texts().size(), 6, "every one of the long recipe's lines shows")
-	assert_eq(list.row_texts()[list.row_texts().size() - 1], "Prueba 00", "scrolled to it by the keyboard's way")
+	assert_eq(list.row_label(long_row).text, "Prueba 00", "on show by the keyboard's way too")
 	_assert_inside("with the long recipe highlighted")
 	_point(Vector2(600.0, 100.0))
 
