@@ -99,6 +99,9 @@ func _sky_in(run: Dictionary) -> void:
 		pressure.broken = squall["broken"]
 		pressure.dry_left_s = squall["dry_left_s"]
 		pressure.goal = SquallPressure.goal_for(pressure.tuning, pressure.run_seed, pressure.broken)
+	# For the keeper of the island about to be built again.
+	if not run["landing"].is_empty() and run.get("storm_passed", false):
+		travel.session.set_meta(HurricaneKeeper.PASSED_META, true)
 
 
 # The island counts its stay from its own first frame.
@@ -214,7 +217,9 @@ func _shared_cost() -> Dictionary:
 		if travel.session.run_record.has_flag(id):
 			kept_flags[id] = true
 	var pressure: SquallPressure = travel.session.sky.weather.pressure
+	var storm := HurricaneKeeper.of(travel.session)
 	return {
+		"storm_passed": storm != null and storm.gone,
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),
 		# seguir-sin-perder: `items` has the pots and the racks in it (a run kept before does not say).

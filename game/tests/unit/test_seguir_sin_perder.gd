@@ -244,3 +244,29 @@ func _to_the_storm_key() -> void:
 	_shell.travel.travel(_shell.travel.next_id())
 	await wait_process_frames(3)
 	assert_not_null(HurricaneKeeper.of(_shell.session))
+
+
+# 8
+func test_the_hurricane_keeps_the_time_left_of_its_warning() -> void:
+	await _to_the_storm_key()
+	WeatherManager.sky.weather.pending_in_s = 5.0
+	await _close_and_go_on()
+	var storm := HurricaneKeeper.of(_shell.session)
+	assert_true(storm.is_warned() or storm.is_blowing())
+	assert_lt(storm.warned_left_s(), 5.1)
+
+
+# 8
+func test_a_hurricane_that_passed_does_not_come_again() -> void:
+	await _to_the_storm_key()
+	var weather: WeatherCycle = WeatherManager.sky.weather
+	var id: StringName = HurricaneKeeper.of(_shell.session).weather.id
+	weather.start_weather(id)
+	weather.call_off(id)
+	await wait_process_frames(2)
+	assert_true(HurricaneKeeper.of(_shell.session).gone)
+	for again: int in 2:
+		await _close_and_go_on()
+		var storm := HurricaneKeeper.of(_shell.session)
+		assert_false(storm.sea_closed(), "time %d" % again)
+		assert_true(_shell.session.run_record.has_flag(HurricaneKeeper.PASSED_FLAG))
