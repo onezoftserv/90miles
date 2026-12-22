@@ -1007,6 +1007,17 @@
       ]
     },
     {
+      "id": "guamo",
+      "folder": "sfx",
+      "length_s": 1.6,
+      "about": "que-te-vean: a player blows the conch horn: one long reedy note that scoops up into its pitch and falls off at the end, with breath in it. A single note, no tune.",
+      "parts": [
+        {"wave": "saw", "freq": 196, "steps": [[0.1, 220]], "length": 1.55, "lowpass": 1100, "volume": 0.6, "vibrato": {"rate": 4.5, "depth": 0.008}, "env": {"attack": 0.12, "decay": 0.2, "sustain": 0.85, "release": 0.4}},
+        {"wave": "triangle", "freq": 440, "start": 0.1, "length": 1.4, "lowpass": 1600, "volume": 0.3, "vibrato": {"rate": 4.5, "depth": 0.008}, "env": {"attack": 0.15, "decay": 0.2, "sustain": 0.7, "release": 0.4}},
+        {"wave": "noise", "freq": 4000, "seed": 881, "highpass": 400, "lowpass": 2200, "length": 1.4, "volume": 0.08, "env": {"attack": 0.05, "decay": 0.3, "sustain": 0.4, "release": 0.4}}
+      ]
+    },
+    {
       "id": "radio_sintonia",
       "folder": "sfx",
       "length_s": 1.3,

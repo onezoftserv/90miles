@@ -24,7 +24,11 @@ var tuning: RunSaveTuning = RunSaveTuning.standard()
 func _init(profile_path: String) -> void:
 	# Two installs of settings (the tests', two people's) each have their own.
 	var stem: String = profile_path.get_file().trim_suffix(Perfil.FILE_NAME)
-	path = profile_path.get_base_dir().path_join(stem + FILE_NAME)
+	path = profile_path.get_base_dir().path_join(stem + _file_name())
+
+
+func _file_name() -> String:
+	return FILE_NAME
 
 
 static func writer() -> String:
@@ -71,23 +75,35 @@ func forget() -> void:
 func worst(kept: Dictionary) -> Dictionary:
 	var run: Dictionary = (kept["arrival"] as Dictionary).duplicate(true)
 	var now: Dictionary = kept["now"]
-	# What ails the player is what ails them now; what keeps them alive is the least of the two.
-	var before: Dictionary = run["state"][RunSnapshot.METERS]
+	_own_worst(run["state"], now)
+	var left: Dictionary = (now["items"] as Dictionary).duplicate(true)
+	run["bag"] = _still_there(run["bag"], left)
+	_shared_worst(run, now, left)
+	run["captive"] = now["captive"]
+	return run
+
+
+# One player's part of the state: what ails them is what ails them now; what keeps them alive is the
+# least of the two.
+static func _own_worst(state: Dictionary, now: Dictionary) -> void:
+	var before: Dictionary = state[RunSnapshot.METERS]
 	var after: Dictionary = (now["meters"] as Dictionary).duplicate(true)
 	for meter: StringName in GOOD_METERS:
 		after[meter] = minf(before[meter], after[meter]) if before[meter] is float else mini(before[meter], after[meter])
-	run["state"][RunSnapshot.METERS] = after
-	run["state"][&"timed"] = now["timed"]
-	run["state"][RunSnapshot.PLAYER][&"falls"] = now["falls"]
-	var left: Dictionary = (now["items"] as Dictionary).duplicate(true)
-	run["bag"] = _still_there(run["bag"], left)
+	state[RunSnapshot.METERS] = after
+	state[&"timed"] = now["timed"]
+	state[RunSnapshot.PLAYER][&"falls"] = now["falls"]
+	var lent: Dictionary = state.get(RunSnapshot.OFICIO, {}).get(&"_lent", {})
+	for id: StringName in lent:
+		lent[id] = mini(lent[id], now["lent"].get(id, 0))
+
+
+# Everything else, `left` being what is still about of what was brought.
+func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	var landing: Dictionary = run["landing"]
 	if not landing.is_empty():
 		landing["cargo"] = _still_there(landing["cargo"], left)
 		landing["raft"] = minf(landing["raft"], now["raft"])
-	var lent: Dictionary = run["state"].get(RunSnapshot.OFICIO, {}).get(&"_lent", {})
-	for id: StringName in lent:
-		lent[id] = mini(lent[id], now["lent"].get(id, 0))
 	_companions(run["state"][&"members"], now["members"], run["state"][RunSnapshot.RECORD][&"flags"])
 	for id: StringName in tuning.kept_flags:
 		if now["flags"].has(id):
@@ -95,8 +111,6 @@ func worst(kept: Dictionary) -> Dictionary:
 	run["sky"] = now["sky"]
 	run["played_s"] = now["played_s"]
 	run["stay_s"] = now["stay_s"]
-	run["captive"] = now["captive"]
-	return run
 
 
 # Of `stacks`, what `left` still holds ({id: {count, uses, spoil}}), taking it out of `left`.

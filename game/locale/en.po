@@ -103,6 +103,9 @@ msgstr "Ambience"
 msgid "Arriba"
 msgstr "Up"
 
+msgid "Así no: hay alguien en el suelo."
+msgstr "Not like this: somebody is down."
+
 msgid "Así no: primero levántate."
 msgstr "Not like this: get up first."
 
@@ -169,6 +172,9 @@ msgstr "Companions: %s"
 msgid "Completo"
 msgstr "Full"
 
+msgid "Con la patrulla encima de alguien no se puede."
+msgstr "Not while the patrol has somebody."
+
 msgid "Con la patrulla encima no se puede."
 msgstr "Not with the patrol on top of you."
 
@@ -201,6 +207,9 @@ msgstr "Run"
 
 msgid "Créditos"
 msgstr "Credits"
+
+msgid "Cuando lo abra otra vez, entra igual que hoy y sigues con lo tuyo."
+msgstr "When they open it again, join the same way and go on with what is yours."
 
 msgid "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
 msgstr "When you come back, you start on this island's shore. What you lost on it stays lost, and what you did or found on it is lost too."
@@ -253,6 +262,9 @@ msgstr "Effects"
 msgid "El anfitrión cerró la partida."
 msgstr "The host closed the game."
 
+msgid "El anfitrión guardó el viaje."
+msgstr "The host saved the run."
+
 msgid "El mar todavía no te afloja nada."
 msgstr "The sea isn't going easy on you yet."
 
@@ -262,8 +274,14 @@ msgstr "The port must be a number from 1 to 65535."
 msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
 
+msgid "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
+msgstr "The party's run is saved: island %d, day %d. Continue it here."
+
 msgid "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
 msgstr "The run could not be saved. Is there room on the disk?"
+
+msgid "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
+msgstr "The run is saved here with what each player has, and the others leave. When you open it again, you all start on this island's shore, without what you did or found on it."
 
 msgid "Elegir objeto"
 msgstr "Pick item"
@@ -276,6 +294,9 @@ msgstr "Start the trip"
 
 msgid "En alta mar no hay dónde parar."
 msgstr "There is nowhere to stop on the open sea."
+
+msgid "En este viaje te moriste: espera a que entre alguien vivo."
+msgstr "You died in this run: wait for somebody alive to join."
 
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
@@ -333,6 +354,9 @@ msgstr "This run is lost."
 
 msgid "Experiencia %d de %d. %s"
 msgstr "Experience %d of %d. %s"
+
+msgid "Faltan: %s. Pueden entrar después."
+msgstr "Missing: %s. They can join later."
 
 msgid "Ficha del objeto"
 msgstr "Item card"
@@ -402,6 +426,12 @@ msgstr "Enter"
 
 msgid "Invitar"
 msgstr "Invite"
+
+msgid "Isla %d, día %d, con %s."
+msgstr "Island %d, day %d, with %s."
+
+msgid "Isla %d, día %d."
+msgstr "Island %d, day %d."
 
 msgid "Islas: %d"
 msgstr "Islands: %d"
@@ -721,6 +751,9 @@ msgstr "If the game is still open, your body waits for you for %d seconds."
 msgid "Si no entran con esa: %s"
 msgstr "If that one fails: %s"
 
+msgid "Sigue el viaje: isla %d, día %d."
+msgstr "The run goes on: island %d, day %d."
+
 msgid "Sin malas palabras"
 msgstr "No swearing"
 
@@ -792,6 +825,12 @@ msgstr "Use item"
 
 msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
+
+msgid "Viaje guardado"
+msgstr "Run saved"
+
+msgid "Viaje nuevo"
+msgstr "New run"
 
 msgid "Vibración del mando"
 msgstr "Controller vibration"
@@ -933,6 +972,9 @@ msgstr "Start another run?"
 
 msgid "¿Qué oficio llevas?"
 msgstr "What's your oficio?"
+
+msgid "¿Seguir el viaje del grupo?"
+msgstr "Continue the party's run?"
 
 msgid "Álbum: %d de %d"
 msgstr "Album: %d of %d"

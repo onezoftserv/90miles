@@ -7,6 +7,8 @@ extends Control
 
 signal confirmed
 signal cancelled
+## seguir-juntos: the second action, when there is one (`offer_other`).
+signal other_chosen
 
 const CANCEL_TEXT: String = "Cancelar"
 
@@ -15,12 +17,14 @@ const CANCEL_TEXT: String = "Cancelar"
 @onready var line: Label = %Line
 @onready var cancel_button: Button = %Cancel
 @onready var confirm_button: Button = %Confirm
+@onready var other_button: Button = %Other
 
 
 func _ready() -> void:
 	cancel_button.text = CANCEL_TEXT
 	cancel_button.pressed.connect(cancelled.emit)
 	confirm_button.pressed.connect(confirmed.emit)
+	other_button.pressed.connect(other_chosen.emit)
 
 
 ## Shows `question_text`, `line_text` (hidden when empty) and the action `action_text`, with
@@ -33,6 +37,13 @@ func ask(question_text: String, line_text: String, action_text: String, shaded: 
 	confirm_button.text = action_text
 	visible = true
 	cancel_button.grab_focus()
+
+
+## After `ask`: a second action, `text`, between "Cancelar" and the first, which takes the focus.
+func offer_other(text: String) -> void:
+	other_button.text = text
+	other_button.visible = true
+	confirm_button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:

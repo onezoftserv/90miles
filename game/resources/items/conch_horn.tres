@@ -9,6 +9,7 @@
 script = ExtResource("3_effect")
 kind = 39
 radius_tiles = 15.0
+ref_id = &"conch_horn"
 
 [sub_resource type="Resource" id="Resource_blow"]
 script = ExtResource("4_use")
@@ -20,8 +21,8 @@ effects = Array[ExtResource("3_effect")]([SubResource("Resource_noise")])
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_conch_horn")
-description_es = "La concha del cobo con la punta cortá: un guamo. Así llamaban los guajiros a la gente desde el monte. Lo oye to' el mundo, amigo o no."
-description_en = "The conch's shell with its tip cut off: a guamo. That's how the guajiros called people in from the monte. Everyone hears it, friend or not."
+description_es = "La concha del cobo con la punta cortá: un guamo. Así llamaban los guajiros a la gente desde el monte. Hazle señas al barco de pesca con el guamo en la mano y se detiene seguro. Lo oye to' el mundo, amigo o no."
+description_en = "The conch's shell with its tip cut off: a guamo. That's how the guajiros called people in from the monte. Signal the fishing boat with the guamo in your hand and it's sure to stop. Everyone hears it, friend or not."
 category = 3
 tags = Array[int]([2])
 weight = 0.5

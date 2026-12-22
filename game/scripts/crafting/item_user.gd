@@ -144,7 +144,7 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 	# An item that leaves a remainder (a conch's horn) always gives something. fruta-roja: an unknown
 	# plant the party does not know is never "nothing to do": eating it is the test, and a refusal
 	# at full meters would tell a safe fruit from the manchineel.
-	if item.remainder_item_id.is_empty() and not PlantLooks.hides(item, actor) and UseOutcome.changes_nothing(action, actor, target):
+	if not actor.inventory.leaves_remainder(item) and not PlantLooks.hides(item, actor) and UseOutcome.changes_nothing(action, actor, target):
 		return Reason.NOTHING_TO_DO
 	return Reason.OK
 

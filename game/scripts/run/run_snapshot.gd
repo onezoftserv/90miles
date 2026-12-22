@@ -105,6 +105,8 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Recuerdos": [&"session", &"perfil", &"_closed", &"_body"],
 }
 
+## The parts that are one player's own; every other is the run's, or the host's own book.
+const OWN: Array[StringName] = [PLAYER, METERS, OFICIO, PRACTICA, SABOR]
 const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_heard", &"_asked"]
 const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"gone"]
 const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s"]
@@ -120,13 +122,12 @@ const ENTRY: Array[StringName] = [&"layout_id", &"index", &"off_graph"]
 
 ## Everything `travel`'s run carries now, but not its bag (`stacks_out`) nor its sky.
 static func take(travel: IslandTravel) -> Dictionary:
-	var out: Dictionary = {}
+	var out: Dictionary = take_own(travel, _body(travel))
 	for part: StringName in KEPT:
 		var thing := part_of(travel, part)
-		if thing != null:
+		if thing != null and not OWN.has(part):
 			out[part] = fields_out(thing, KEPT[part])
 	out[&"history"] = list_out(travel.history.entries, ENTRY)
-	out[&"timed"] = list_out(_body(travel).meters._timed, TIMED)
 	out[&"talks"] = _talks_out(NpcKeeper.of(travel.session))
 	out[&"members"] = _members_out(NpcKeeper.of(travel.session).companions)
 	# A meeting is kept under the player's own object, which the next launch makes anew.
@@ -134,37 +135,68 @@ static func take(travel: IslandTravel) -> Dictionary:
 	return out
 
 
-## Puts `kept` (from `take`) back on `travel`'s run, which has just begun with the same seed.
-static func put(travel: IslandTravel, kept: Dictionary) -> void:
+## seguir-juntos: what one player, `body`, carries: their part of `take`.
+static func take_own(travel: IslandTravel, body: PlayerBody) -> Dictionary:
+	var out: Dictionary = {}
+	for part: StringName in OWN:
+		var thing := part_of(travel, part, body)
+		if thing != null:
+			out[part] = fields_out(thing, KEPT[part])
+	out[&"timed"] = list_out(body.meters._timed, TIMED)
+	return out
+
+
+## seguir-juntos: gives `body` back what `take_own` kept.
+static func put_own(travel: IslandTravel, kept: Dictionary, body: PlayerBody) -> void:
+	for part: StringName in OWN:
+		var thing := part_of(travel, part, body)
+		var values: Variant = kept.get(part)
+		if thing != null and values is Dictionary:
+			fields_in(thing, values, KEPT[part])
+	body.meters._timed.clear()
+	for each: Dictionary in kept[&"timed"]:
+		var left_s: float = each[&"time_left_s"]
+		if left_s > 0.0:
+			body.meters._timed.append(MeterOverTime.new(each[&"meter"], each[&"rate_per_s"] * left_s, left_s, each[&"cause"]))
+
+
+## seguir-juntos: who the people of the run have met under `old` (a body's key) is the body `new` now.
+static func meet_again(travel: IslandTravel, old: int, new: int) -> void:
 	var keepers := NpcKeeper.of(travel.session)
+	var books: Array[Array] = [[keepers.skippers, KEPT[&"Npcs/Carrier"]], [keepers.leccion, KEPT[&"Npcs/Leccion"]],
+			[travel.session.run_record, [&"claims"]]]
+	for id: StringName in keepers.talks:
+		books.append([keepers.talks[id], TALK])
+	for book: Array in books:
+		fields_in(book[0], _under_new_key(fields_out(book[0], book[1]), old, new), book[1])
+
+
+## Puts `kept` (from `take`) back on `travel`'s run, which has just begun with the same seed.
+static func put(travel: IslandTravel, from: Dictionary) -> void:
+	var keepers := NpcKeeper.of(travel.session)
+	# Meetings, lessons and what each person has been paid once are kept under the player's object.
+	var kept: Dictionary = _under_new_key(from, from[&"key"], _body(travel).get_instance_id())
+	put_own(travel, kept, _body(travel))
 	for part: StringName in KEPT:
 		var thing := part_of(travel, part)
 		var values: Variant = kept.get(part)
-		if thing != null and values is Dictionary:
+		if thing != null and values is Dictionary and not OWN.has(part):
 			fields_in(thing, values, KEPT[part])
 	travel.history.entries.clear()
 	for each: Dictionary in kept[&"history"]:
 		var entry := IslandHistory.Entry.new()
 		fields_in(entry, each, ENTRY)
 		travel.history.entries.append(entry)
-	var meters := _body(travel).meters
-	meters._timed.clear()
-	for each: Dictionary in kept[&"timed"]:
-		var left_s: float = each[&"time_left_s"]
-		if left_s > 0.0:
-			meters._timed.append(MeterOverTime.new(each[&"meter"], each[&"rate_per_s"] * left_s, left_s, each[&"cause"]))
-	_talks_in(keepers, _under_new_key(kept[&"talks"], kept[&"key"], _body(travel).get_instance_id()))
-	var carrier: Dictionary = _under_new_key(kept.get(&"Npcs/Carrier", {}), kept[&"key"], _body(travel).get_instance_id())
-	fields_in(keepers.skippers, carrier, KEPT[&"Npcs/Carrier"])
+	_talks_in(keepers, kept[&"talks"])
 	_members_in(keepers.companions, kept[&"members"])
 	var oficio := Oficio.of(_body(travel))
 	if oficio != null:
 		oficio._changed()
 
 
-## The object that part `part` of a run is, or null when this run has none.
-static func part_of(travel: IslandTravel, part: StringName) -> Object:
-	var body := _body(travel)
+## The object that part `part` of a run is, or null when this run has none; `of` is whose, for a part of OWN.
+static func part_of(travel: IslandTravel, part: StringName, of: PlayerBody = null) -> Object:
+	var body: PlayerBody = of if of != null else _body(travel)
 	var oficio := Oficio.of(body)
 	match part:
 		WALK:

@@ -43,7 +43,7 @@ func test_the_expired_pills_are_an_item_the_traders_sell() -> void:
 	var pills := GameState.content.get_entry(&"items", PILLS) as ItemData
 	assert_not_null(pills, "pastillas_vencidas.tres loads")
 	assert_true(pills.tags.has(DataEnums.ItemTag.MEDICINE))
-	assert_true(pills.uses.is_empty(), "only the doctor knows what to do with them")
+	assert_eq(pills.uses.size(), 1, "anyone may swallow one (cada-cosa-sirve); Alfredo is handed his")
 	assert_not_null(pills.sprite, "its icon")
 	for id: String in ["res://resources/npc_trader_mirta.tres", "res://resources/npc_trader_tito.tres"]:
 		var trader := load(id) as TraderData

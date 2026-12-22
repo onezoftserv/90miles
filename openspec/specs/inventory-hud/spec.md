@@ -1295,3 +1295,11 @@ When a creature takes an item out of a player's bag, the HUD of that player alon
 - **GIVEN** a host and a client
 - **WHEN** a seagull takes the client's coconut
 - **THEN** the client's notice names it and the host's shows nothing
+
+### Requirement: A keepsake's card says its effect
+The item card of a keepsake that has no description SHALL show the keepsake's effect in the player's language, in the place of the description. Solo the same.
+
+#### Scenario: Solo, a keepsake on the card
+- **GIVEN** one offline player with a keepsake in the selected slot
+- **WHEN** they hold the card button
+- **THEN** the card reads the keepsake's effect
