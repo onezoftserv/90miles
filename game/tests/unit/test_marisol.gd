@@ -113,7 +113,7 @@ func test_her_lines_in_the_endings() -> void:
 	assert_eq(full[-1], BABY, "after el Chino and Tania")
 	assert_eq(full[-3], "Hashtag FinDeLaTransmisión. Hashtag Llegamos. Hashtag... ya, ya, me callo.")
 	var lost := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {MARISOL: EndingRoleData.NpcEndState.LEFT_BEHIND} as Dictionary[StringName, int]))
-	assert_true(lost.has("En la otra silla alguien dejó un coco sin abrir, con un buchito marcado con la uña. Pa' ella y pa'l polizón."), "her coconut on the chair")
+	assert_true(lost.has("En la silla de Marisol alguien dejó un coco sin abrir, con un buchito marcado con la uña. Con eso, según ella, hay pa' una semana."), "her coconut on the chair")
 	assert_false(_texts(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int])).has(BABY), "no baby without her")
 
 

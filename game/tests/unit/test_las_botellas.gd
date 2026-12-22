@@ -113,7 +113,7 @@ func test_the_papers_keep_to_the_lore() -> void:
 	# docs/LORE.md §1: the Key West marker says ninety; the stream can carry a raft past Florida.
 	assert_string_contains(by_id[&"noventa"].body_es, "noventa millas")
 	assert_string_contains(by_id[&"nos_pasamos"].body_es, "Carolina")
-	assert_string_contains(by_id[&"nos_pasamos"].body_es, "vivo", "the cousin lived: nothing jokes about the dead or missing")
+	assert_string_contains(by_id[&"nos_pasamos"].body_es, "vivo", "the cousin lived")
 	for entry: TextEntryData in text.entries:
 		for digit: String in ["19", "20"]:
 			assert_false(entry.body_es.contains(digit), "%s names no year (no incident retold with its date)" % entry.id)

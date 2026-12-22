@@ -8,8 +8,8 @@
 script = ExtResource("3_line")
 id = &"el_ahogado_ending_buried_1"
 speaker_id = &"el_ahogado"
-text_es = "Un domingo tocaron una puerta en Hialeah con un paquete de nailon. Ella preguntó dónde estaba. Le pudieron decir: al norte de un barco roto, con piedras, una cruz y su gorra."
-text_en = "One Sunday they knocked on a door in Hialeah with a plastic packet. She asked where he was. They could tell her: by a broken ship, under stones, with a cross and his cap."
+text_es = "Un domingo tocaron una puerta en Hialeah con un paquete de nailon. Oda leyó la última carta y se rió llorando: «En la mano dijo, y en la mano fue». Preguntó dónde estaba, y se lo pudieron decir: al norte de un barco roto, con piedras, una cruz y su gorra."
+text_en = "One Sunday they knocked on a door in Hialeah with a plastic packet. Oda read the last letter and laughed through her tears: \"He said he'd put it in my hand, and he did.\" She asked where he was, and they could tell her: just north of a broken ship, under stones, with a cross and his cap."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_buried"]
@@ -21,8 +21,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_buried_1")])
 script = ExtResource("3_line")
 id = &"el_ahogado_ending_searched_1"
 speaker_id = &"el_ahogado"
-text_es = "Un domingo tocaron una puerta en Hialeah con un paquete de nailon. Ella preguntó dónde estaba. Miraron pa'l piso, y ella no preguntó más."
-text_en = "One Sunday they knocked on a door in Hialeah with a plastic packet. She asked where he was. They looked at the floor, and she asked nothing else."
+text_es = "Un domingo tocaron una puerta en Hialeah con un paquete de nailon. Oda leyó la última carta y se rió llorando: «En la mano dijo, y en la mano fue». Dónde estaba él, nadie se lo supo decir bien. Les hizo café igual."
+text_en = "One Sunday they knocked on a door in Hialeah with a plastic packet. Oda read the last letter and laughed through her tears: \"He said he'd put it in my hand, and he did.\" Where he was, nobody could quite tell her. She made them coffee anyway."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_searched"]

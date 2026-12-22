@@ -34,8 +34,8 @@ effects = Array[ExtResource("3_effect")]([SubResource("Effect_morale")])
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_cargador_solar")
-description_es = "Un cargador solar con la plaquita rajada, y colgando del cable un celular sin línea de alguien que no llegó. Con el día claro le saca un par de canciones, una vez al día, y eso levanta el ánimo. De noche o nublao, na'."
-description_en = "A solar charger with a cracked little panel, and hanging off its cable a phone with no line, from someone who never made it. On a clear day it gets a couple of songs out of it, once a day, and that lifts your spirits. At night or under cloud, nothing."
+description_es = "Un cargador solar con la plaquita rajada, y colgando del cable un celular sin línea que alguien dejó cargando. Con el día claro le saca un par de canciones, una vez al día, y eso levanta el ánimo. De noche o nublao, na'."
+description_en = "A solar charger with a cracked little panel, and hanging off its cable a phone with no service that somebody left charging. On a clear day it gets a couple of songs out of it, once a day, and that lifts your spirits. At night or under cloud, nothing."
 category = 6
 short_name_es = "cargador"
 short_name_en = "charger"

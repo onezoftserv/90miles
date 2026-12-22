@@ -33,16 +33,16 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"ramon_greet_4"
 speaker_id = &"ramon"
-text_es = "Dime una cosa. ¿Tú no viste una balsa azul? Con un muchacho flaco, de buenos brazos. Salió hace tres años."
-text_en = "Tell me something. You didn't see a blue raft, did you? With a skinny boy, good arms. He left three years ago."
+text_es = "Dime una cosa. ¿Tú no viste una balsa azul? Con un muchacho flaco, de buenos brazos y mala cabeza, que salió al padre. Se fue hace tres años."
+text_en = "Tell me something. You didn't see a blue raft, did you? With a skinny boy, good arms, bad ideas: he takes after his father. He left three years ago."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_ramon_greet_5"]
 script = ExtResource("3_line")
 id = &"ramon_greet_5"
 speaker_id = &"ramon"
-text_es = "No, no me contestes. Yo pregunto por costumbre. Al mar le pregunto to' los días, y ese tampoco contesta."
-text_en = "No, don't answer. I ask out of habit. I ask the sea every day, and it doesn't answer either."
+text_es = "No, no me contestes, que ya tus ojos contestaron. Al mar le pregunto to' los días y es igualito que una oficina: me oye y me dice que vuelva mañana."
+text_en = "No, don't answer, your eyes already did. I ask the sea every day and it's just like a government office: it hears me out and tells me to come back tomorrow."
 emotion = 6
 
 [sub_resource type="Resource" id="State_greet"]
@@ -228,8 +228,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"ramon_la_nasa_done_3"
 speaker_id = &"ramon"
-text_es = "Y si allá ves a un muchacho flaco que amarra los nudos como yo, dile que el viejo sigue en las nasas."
-text_en = "And if over there you see a skinny boy who ties his knots like mine, tell him the old man is still at the traps."
+text_es = "Y si allá ves a un muchacho flaco que amarra los nudos como yo, dile que el viejo sigue en las nasas. Y que el teléfono ya lo inventaron."
+text_en = "And if over there you see a skinny boy who ties his knots like mine, tell him the old man is still at the traps. And that the telephone has been invented."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ramon_la_nasa_done"]
@@ -625,8 +625,8 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"ramon_la_foto_done_2"
 speaker_id = &"ramon"
-text_es = "Detrás dice «Pa' mi viejo. Nos vemos allá». Allá, mijo. Si la balsa llegó vacía hasta aquí, él se bajó en algún lao. Eso digo yo."
-text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got this far empty, he got off somewhere. That's what I say."
+text_es = "Detrás dice «Pa' mi viejo. Nos vemos allá». Allá, mijo. Si la balsa llegó sin él, digo yo que se bajó en otro cayo: ese nunca esperó la parada, ni en la guagua."
+text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got here without him, I say he hopped off at some other cay: he never waited for his stop."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_ramon_la_foto_done_3"]
@@ -765,8 +765,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_flask_empty")])
 script = ExtResource("3_line")
 id = &"ramon_ending_beach"
 speaker_id = &"narrator"
-text_es = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano, mirando pa' la carretera, por si acaso."
-text_en = "Ramón stays at the water's edge with his feet in the sea and the photo in his hand, looking up at the road, just in case."
+text_es = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano. Al rato ya le preguntó a tres carros, a un cartero y a un perro."
+text_en = "Ramón stays at the water's edge with his feet in the sea and the photo in his hand. Before long he has asked three cars, a mailman and a dog."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach"]
@@ -778,8 +778,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_ending_beach")])
 script = ExtResource("3_line")
 id = &"ramon_ending_pier"
 speaker_id = &"narrator"
-text_es = "En el muelle Ramón le enseña la foto a to' el que pasa: «Rolandito. Flaco así. De Cojímar». Alguien dice que a lo mejor."
-text_en = "On the pier Ramón shows the photo to everyone who walks by: \"Rolandito. This skinny. From Cojímar.\" Someone says maybe."
+text_es = "En el muelle Ramón le enseña la foto a to' el que pasa. Uno dice que a lo mejor: en una pizzería hay un flaco así, que come más de lo que vende."
+text_en = "On the pier Ramón shows the photo to everyone who walks by. Someone says maybe: there's a skinny kid like that at a pizza place who eats more than he sells."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_pier"]
@@ -791,8 +791,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_ending_pier")])
 script = ExtResource("3_line")
 id = &"ramon_ending_chair"
 speaker_id = &"narrator"
-text_es = "En la silla de Ramón alguien puso la foto de un muchacho flaco riéndose en una balsa azul. Nadie sabe quién es. Nosotros sí."
-text_en = "On Ramón's chair someone set a photo of a skinny boy laughing on a blue raft. Nobody knows who he is. We do."
+text_es = "En la silla de Ramón 'tá la foto de un muchacho flaco riéndose en una balsa azul. Se ríe tanto que da pena 'tar triste al lao."
+text_en = "On Ramón's chair there's a photo of a skinny boy laughing on a blue raft. He's laughing so hard it feels rude to be sad next to him."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -804,8 +804,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_ending_chair")])
 script = ExtResource("3_line")
 id = &"ramon_ending_left_behind"
 speaker_id = &"narrator"
-text_es = "Ramón se quedó en el último cayo con su foto. Seguro que 'tá ahí todavía, preguntándole al mar."
-text_en = "Ramón stayed on the last cay with his photo. He's surely still there, asking the sea."
+text_es = "Ramón se quedó en el último cayo con su foto. Seguro que 'tá ahí todavía, preguntándole al mar, y ya el mar le saca el cuerpo."
+text_en = "Ramón stayed on the last cay with his photo. He's surely still there asking the sea, and by now the sea ducks when it sees him coming."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_left_behind"]
@@ -1072,8 +1072,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 script = ExtResource("3_line")
 id = &"ramon_greet_otra_vez_3"
 speaker_id = &"ramon"
-text_es = "De la balsa azul sigo sin noticias. Si ves una, con un muchacho flaco, tú me avisas."
-text_en = "Still no word of the blue raft. If you see one, with a skinny boy aboard, you let me know."
+text_es = "De la balsa azul, na' todavía. Si ves a un muchacho flaco comiendo como si le fueran a quitar el plato, ese es el mío: tú me avisas."
+text_en = "Nothing yet on the blue raft. If you see a skinny boy eating like somebody's about to take his plate, that one's mine: you let me know."
 emotion = 7
 
 [sub_resource type="Resource" id="Condition_de_siempre"]
@@ -1086,16 +1086,16 @@ amount = 4.0
 script = ExtResource("3_line")
 id = &"ramon_greet_de_siempre_1"
 speaker_id = &"ramon"
-text_es = "Llegaste. Ya yo te cuento como cuento las nasas: por la mañana, y con miedo de que falte una."
-text_en = "You made it. I count you now the way I count my traps: in the morning, and afraid one will be missing."
+text_es = "¡Llegaste! Ya yo te cuento como cuento las nasas: por la mañana y en voz alta, pa' que no se me escape ninguna."
+text_en = "You made it! I count you now the way I count my traps: in the morning and out loud, so none of them sneaks off."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_ramon_greet_de_siempre_2"]
 script = ExtResource("3_line")
 id = &"ramon_greet_de_siempre_2"
 speaker_id = &"ramon"
-text_es = "Algún día no vas a pasar por aquí, y voy a decir que llegaste. Eso es lo que digo del mío."
-text_en = "One day you won't come by here, and I'll say you made it. That's what I say about mine."
+text_es = "El día que no pases por aquí voy a decir que llegaste y que 'tás comiendo bien. Del mío digo lo mismo, y cada año le subo diez libras."
+text_en = "The day you don't come by, I'll say you made it and you're eating well. I say the same about mine, and every year I add ten pounds."
 emotion = 7
 
 [sub_resource type="Resource" id="State_greet_de_siempre"]
@@ -1122,8 +1122,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"ramon_greet_otra_vez_2"
 speaker_id = &"ramon"
-text_es = "Otra vez pa'l norte, ¿no? Tú y el mar tienen algo pendiente. Así mismo era el mío."
-text_en = "North again, right? You and the sea have unfinished business. Mine was just like that."
+text_es = "Otra vez pa'l norte, ¿no? Tienes la cabeza igual de dura que mi muchacho. Eso no se cura, mijo: eso se rema."
+text_en = "North again, right? Your head's as hard as my boy's. There's no cure for that, mijo: you row it off."
 emotion = 6
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
@@ -1137,8 +1137,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_otra_vez_1")
 script = ExtResource("3_line")
 id = &"ramon_ending_alone"
 speaker_id = &"narrator"
-text_es = "Preguntas por un Rolandito, flaco, de Cojímar. Nadie lo ha visto. Alguien tenía que seguir preguntando."
-text_en = "You ask about a Rolandito, skinny, from Cojímar. Nobody has seen him. Somebody had to keep asking."
+text_es = "Preguntas por un Rolandito, flaco, de Cojímar. Te salen tres, y ya ninguno es flaco. Les apuntas el teléfono igual."
+text_en = "You ask about a Rolandito, skinny, from Cojímar. Three turn up, and not one of them is skinny anymore. You take down their numbers anyway."
 
 [sub_resource type="Resource" id="State_ending_alone"]
 script = ExtResource("2_state")

@@ -34,8 +34,8 @@ script = ExtResource("2_entry")
 id = &"la_azul"
 heading_es = "Casilla del aceite"
 heading_en = "The box for oil"
-body_es = "Treinta brazas, la mejor que tenía. Balsa azul. La pintamos entre los dos y nos quedó azul hasta el perro. No hay precio apuntao. No hay fecha de vuelta."
-body_en = "Thirty fathoms, the best I had. Blue raft. We painted it between the two of us and even the dog came out blue. There's no price written down. There's no date of return."
+body_es = "Treinta brazas, la mejor que tenía. Balsa azul. La pintamos entre los dos y nos quedó azul hasta el perro. No le cobré. El que me debe es él: una llamada."
+body_en = "Thirty fathoms, the best I had. Blue raft. We painted it between the two of us and even the dog came out blue. I didn't charge him. He's the one who owes me: one phone call."
 
 [sub_resource type="Resource" id="Use_read"]
 script = ExtResource("3_use")
