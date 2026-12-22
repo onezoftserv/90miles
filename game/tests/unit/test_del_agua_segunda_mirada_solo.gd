@@ -83,7 +83,9 @@ func test_a_climb_gets_up_at_the_edge_wherever_the_body_was_put() -> void:
 	var crossing := _crossing(&"raft")
 	var body := crossing.body_of(1)
 	var look := _look(body)
+	body.global_position.x = crossing.deck_rect().end.x - 2.0
 	_throw(crossing)
+	var swims_at: Vector2 = body.global_position
 	_sea(crossing, 2.0)
 	crossing.bring_aboard(1)
 	var deck: Rect2 = crossing.deck_rect()
@@ -91,6 +93,8 @@ func test_a_climb_gets_up_at_the_edge_wherever_the_body_was_put() -> void:
 	var up_at: Array[Vector2] = []
 	var walked: Array[int] = [0]
 	_sea(crossing, 1.6, func() -> void:
+		if look.water.passage.act == P.Act.HEAVE:
+			assert_eq(look.facing.dir, Facing.Dir.RIGHT if swims_at.x < deck.position.x else Facing.Dir.LEFT, "its face to the planks")
 		if look.water.passage.act == P.Act.BOARD:
 			walked[0] += 1
 			if up_at.is_empty():

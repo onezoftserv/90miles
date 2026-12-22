@@ -43,6 +43,8 @@ var _still_s: float = 0.0
 var _now: WaterPassage.Moment = WaterPassage.Moment.new()
 var _look: PlayerLook = null
 var _ring_in_s: float = 0.0
+## From where it swims, the way over the side of its vessel (ZERO: it has none).
+var _over: Vector2 = Vector2.ZERO
 var _drip: float = 0.0
 ## Whether the last dry ground it stood on was a cliff's.
 var _on_cliff: bool = false
@@ -83,11 +85,11 @@ func read(body: PlayerBody, delta: float) -> void:
 	_still_s = _still_s + delta if keeps else 0.0
 
 
-## Turns the figure to the hull it climbs, up the way it swims to keep up, over the edge it leans on: after its
+## Turns the figure to the hull it hangs on or gets over, up the way it swims to keep up, over the edge it leans on: after its
 ## look has faced it by the way it went.
 func face() -> void:
-	if _now.hauling:
-		_look.facing.turn(_now.edge - _now.at)
+	if _now.hauling or passage.act == WaterPassage.Act.HEAVE:
+		_look.facing.turn(_over)
 	elif keeps_up():
 		_look.facing.turn(Vector2.UP)
 	elif passage.figure == WaterPassage.Figure.TOTTER:
@@ -207,6 +209,7 @@ func _read_sea(body: PlayerBody) -> void:
 		return
 	_now.is_in = WaterPassage.In.UNDER if body.movement_state == MovementStep.Move.DIVE or body.stealth_state == MovementStep.Stealth.SUBMERGED else WaterPassage.In.WATER
 	_now.edge = _edge_of(deck, _now.at)
+	_over = DeckEdge.inward(deck, _now.at)
 	_now.hauling = afloat and _hauls(body, peer)
 
 
@@ -238,6 +241,7 @@ static func _works_on(worker: PlayerBody, prompt: StringName, swimmer: PlayerBod
 
 # On an island: the state says whether it is in the water, the ground how deep it stands.
 func _read_ground(body: PlayerBody) -> void:
+	_over = Vector2.ZERO
 	var was: WaterPassage.In = _now.is_in
 	if body.stealth_state == MovementStep.Stealth.SUBMERGED or body.movement_state == MovementStep.Move.DIVE:
 		_now.is_in = WaterPassage.In.UNDER

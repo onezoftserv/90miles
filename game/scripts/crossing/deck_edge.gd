@@ -62,6 +62,16 @@ static func pushes_off(deck: Rect2, body: PlayerBody) -> Vector2:
 	return off
 
 
+## del-agua-a-la-balsa: the way in over the side of `deck` nearest to `from`, along one axis.
+static func inward(deck: Rect2, from: Vector2) -> Vector2:
+	var out: Vector2 = from - from.clamp(deck.position, deck.end)
+	if out == Vector2.ZERO:
+		var near: Vector2 = Vector2(minf(from.x - deck.position.x, deck.end.x - from.x), minf(from.y - deck.position.y, deck.end.y - from.y))
+		out = from - deck.get_center()
+		return Vector2(-signf(out.x), 0.0) if near.x <= near.y else Vector2(0.0, -signf(out.y))
+	return Vector2(-signf(out.x), 0.0) if absf(out.x) >= absf(out.y) else Vector2(0.0, -signf(out.y))
+
+
 # Whether `push` at `at`, by the edge of `deck` or past it, points off the deck.
 static func _outward(deck: Rect2, at: Vector2, push: Vector2) -> bool:
 	var near: Rect2 = deck.grow(-INSIDE_PX * 2.0)
