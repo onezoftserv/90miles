@@ -41,7 +41,7 @@ The settings screen SHALL offer "Filtro de píxeles" with two modes: Nítido (th
 - **THEN** each sees their own choice and neither changes the other's
 
 ### Requirement: Shared theme
-Every screen SHALL use one theme. Pixelify Sans, at 32 px for the logo and 16 px for headings and window tabs only, has its word spaces widened so a space is at least 5 px at 16 px. Press Start 2P at 8 px is used for every other text: body lines, buttons, check boxes, dropdowns and their lists, text fields and error lines. Both are drawn without smoothing. One window kit is drawn only in master palette colours, each piece with a 1 px dark outline and corners rounded by a stepped pixel: dark windows 94% opaque over the world, cream paper windows for notes, paper panels in menus, and sea-blue buttons with a sun-yellow focus ring. Player-facing text is Spanish first. Keyboard and gamepad move the focus on every screen.
+Every screen SHALL use one theme. The big font (Noventa Grande), at 32 px for the logo and 16 px for headings and window tabs only, has a word space of at least 5 px at 16 px. The small font (Noventa Chica) at 8 px is used for every other text: body lines, buttons, check boxes, dropdowns and their lists, text fields and error lines. Both are drawn without smoothing. One window kit is drawn only in master palette colours, each piece with a 1 px dark outline and corners rounded by a stepped pixel: dark windows 94% opaque over the world, cream paper windows for notes, paper panels in menus, and sea-blue buttons with a sun-yellow focus ring. Player-facing text is Spanish first. Keyboard and gamepad move the focus on every screen.
 
 #### Scenario: A new screen
 - **WHEN** a screen is added without styling of its own
@@ -73,7 +73,7 @@ Every screen SHALL use one theme. Pixelify Sans, at 32 px for the logo and 16 px
 #### Scenario: Digits in a text field
 - **GIVEN** a solo player, offline, on the join screen
 - **WHEN** they type "192.168.1.70"
-- **THEN** the field draws it in Press Start 2P at 8 px, and the buttons below it are in Press Start 2P at 8 px too
+- **THEN** the field draws it in the small font at 8 px, every digit as wide, and the buttons below it are in the small font too
 
 ### Requirement: Screen flow
 The game SHALL open on the title screen. Solo goes straight to a run, with no lobby and nothing waiting for another player. Hosting opens the lobby; while a slower backend opens the session the lobby says "Abriendo la partida…" and only "Salir" works, which cancels, and asking to host again while it opens does nothing; if hosting fails the title says why. Joining opens the join screen, then the lobby, or the run if one is under way; a join requested from outside the game opens the join screen already connecting, and a join failure always shows on the join screen. When every player still in the run is dead the run summary shows, then the title or a new run; in co-op the host's "Otra vez" opens a new lobby on the host and every connected client, with nobody joining again. A disconnected player keeps the run open until they are removed. Losing the host shows the host-lost screen, then the title.
@@ -566,7 +566,7 @@ While the shown body's health drains, the Salud bar's frame SHALL glow a dim, st
 - **THEN** the Salud bar's frame does not glow
 
 ### Requirement: Readable HUD and menu text
-HUD and menu text SHALL have a contrast of at least 4.5:1 against the fill it is drawn on, except the alert red, which may go down to 4:1 on the dark window for a short alert word (Sangrando, Caído, Muerto), a critical meter's label or a pulsing value. HUD text is Press Start 2P at 8 px. In menus the logo is Pixelify Sans at 32 px and headings and window tabs at 16 px; buttons, fields and body text are Press Start 2P at 8 px. Meter labels sit on the window, never on a bar.
+HUD and menu text SHALL have a contrast of at least 4.5:1 against the fill it is drawn on, except the alert red, which may go down to 4:1 on the dark window for a short alert word (Sangrando, Caído, Muerto), a critical meter's label or a pulsing value. HUD text is the small font at 8 px. In menus the logo is the big font at 32 px and headings and window tabs at 16 px; buttons, fields and body text are the small font at 8 px. Meter labels sit on the window, never on a bar.
 
 #### Scenario: Meter labels on the window
 - **GIVEN** a solo run, offline, with exactly 1 player and every meter at 50
@@ -575,7 +575,7 @@ HUD and menu text SHALL have a contrast of at least 4.5:1 against the fill it is
 
 #### Scenario: Menu text
 - **WHEN** the title, settings, lobby, join, credits and run summary screens are drawn
-- **THEN** every label drawn on a panel or a button that is not disabled reaches at least 4.5:1 against it, a heading in Pixelify Sans at 16 or 32 px and everything else in Press Start 2P at 8 px
+- **THEN** every label drawn on a panel or a button that is not disabled reaches at least 4.5:1 against it, a heading in the big font at 16 or 32 px and everything else in the small font at 8 px
 
 #### Scenario: Alert words
 - **GIVEN** a co-op HUD showing a downed teammate and its own player bleeding
@@ -773,7 +773,7 @@ The clock row's phase word SHALL be "Amanecer" at dawn, "Mañana" from 08:00 to 
 - **THEN** its phase word is "Tarde"
 
 ### Requirement: Objective row
-The objective row SHALL name the local player's current goal in the session's language ("Objective while building the raft", "Objective at launch and at sea"), in at most 27 glyphs, inside (152,32) to (380,42), and be hidden when no goal applies, while a sign note is open or a paper card shows in its place, while a screen is over the run and while the run summary shows. It reads only synced state, so a client's row follows the host's. Drawing only. With exactly 1 player, offline, the run can be won by following the row alone.
+The objective row SHALL name the local player's current goal in the session's language ("Objective while building the raft", "Objective at launch and at sea"), in a line that fits, inside (152,32) to (380,42), and be hidden when no goal applies, while a sign note is open or a paper card shows in its place, while a screen is over the run and while the run summary shows. It reads only synced state, so a client's row follows the host's. Drawing only. With exactly 1 player, offline, the run can be won by following the row alone.
 
 #### Scenario: A solo player's first frame
 - **GIVEN** a solo run, offline, with exactly 1 player, once the run's opening card has left
@@ -2621,3 +2621,32 @@ The host's window for a friend in another house SHALL offer "Abrir por internet"
 #### Scenario: A router with it turned off
 - **WHEN** no router answers
 - **THEN** the window says it may have UPnP turned off and shows the steps by hand
+
+### Requirement: Letters of the game's own
+Every text SHALL be drawn in the game's own two pixel fonts, each letter as wide as it needs and every digit as wide as the others, built from drawings kept as text (`tools/art/letters/`). They SHALL hold every letter of every shipped text in Spanish and English. A window SHALL work out what fits by measuring its words, never by counting letters, at the size they are read at.
+
+#### Scenario: A solo player reads a long item line
+- **GIVEN** exactly 1 player, offline, with "Vaso de agua de lluvia" selected beside a downed teammate named with 16 letters
+- **WHEN** the item line shows
+- **THEN** it names the item, the key, the verb and the whole teammate, and nothing is cut
+
+#### Scenario: No letter from elsewhere
+- **WHEN** every text of the content, the scenes and the English translation is read
+- **THEN** both fonts draw each of its letters themselves
+
+#### Scenario: A counter that runs
+- **WHEN** a number on the HUD goes from 11 to 88
+- **THEN** its place and its width stay the same
+
+### Requirement: Keys drawn as keys
+A key or button named between brackets in any text SHALL be drawn as one key cap with the name on it, in the text's colour, for every input the game names on a keyboard, an Xbox, a PlayStation and a Nintendo gamepad. A name with no cap SHALL show between its brackets. A row SHALL never break inside one.
+
+#### Scenario: Solo, a prompt
+- **GIVEN** exactly 1 player, offline, beside a palm
+- **WHEN** the prompt shows
+- **THEN** its "[E]" is a key with an E on it
+
+#### Scenario: A gamepad's cross
+- **GIVEN** exactly 1 player, offline, using a gamepad, and a line with "[Cruz ↑]" at the end of a row
+- **WHEN** the row is broken
+- **THEN** the key is whole on one row

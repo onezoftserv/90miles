@@ -14,6 +14,9 @@ enum Bus {
 ## What callers ask for: AudioManager.play_sfx(id) or set_loop_level(id, level).
 @export var id: StringName = &""
 @export var stream: AudioStream = null
+## las-tomas: other takes of the same sound, for a one-shot heard over and over (a step, a knock): each play is
+## one of them or `stream`, never the one just heard. Empty for a sound that is a signal, which is always itself.
+@export var takes: Array[AudioStream] = []
 @export var bus: Bus = Bus.SFX
 ## The level at which it plays, before the volume setting and any loop level or db offset.
 @export_range(-60.0, 0.0, 0.5) var volume_db: float = 0.0
