@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import png  # noqa: E402
-from paint import canvas, dot, ellipse, key_at, line, noise, outline, over, polygon, rect, recoloured, stamp  # noqa: E402
+from paint import ball, canvas, dot, ellipse, key_at, line, noise, outline, over, polygon, rect, recoloured, soft_noise, stamp  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "fixes" / "structures"
@@ -979,6 +979,104 @@ def porch_slab():
     return image
 
 
+def ship_bridge():
+    """The freighter's deckhouse: two decks of streaked white steel, a bridge with its glass half gone, the
+    funnel with its red band, a mast, a rail somebody dries clothes on."""
+    image = canvas(112, 104)
+
+    def steel(x, y, width, height, salt):
+        for col in range(x, x + width):
+            run = noise(col, salt) < 0.13
+            long = 4 + int(noise(col, salt + 1) * (height - 6))
+            for row in range(y, y + height):
+                key = "E" if col < x + 3 else "s" if col < x + width - 5 else "a"
+                if key == "s" and soft_noise(col * 2, row, 12, salt + 2) > 0.56:
+                    key = "C"
+                if (col - x) % 22 == 21:
+                    key = "a"
+                if run and row - y < long:
+                    key = "o" if row - y < 2 else "3" if row - y < long * 0.6 else "6"
+                rot = y + height - row
+                if rot < 2 + noise(col // 4, salt + 3) * 5 + noise(col, salt + 4) * 2:
+                    key = "b" if rot < 3 else "B" if noise(col, row, salt) < 0.75 else "o"
+                dot(image, col, row, key)
+
+    # the funnel, behind, leaning with the ship
+    for y in range(4, 34):
+        lean = (34 - y) // 9
+        x = 62 + lean
+        for d in range(22):
+            key = "D" if y < 9 else "r" if y < 18 else "a"
+            if d < 3:
+                key = {"D": "d", "r": "R", "a": "E"}[key]
+            elif d > 17:
+                key = {"D": "q", "r": "p", "a": "D"}[key]
+            elif noise(d, 141) < 0.2 and y > 8 + noise(d, 142) * 10:
+                key = "B" if key == "r" else "3"
+            dot(image, x + d, y, key)
+    rect(image, 65, 3, 22, 2, "q")
+    rect(image, 67, 3, 18, 1, "n")
+    # the lower deck
+    steel(6, 60, 100, 42, 143)
+    for x in (14, 29, 90):
+        ball(image, x + 4, 76, 5, 5, "Dadd")
+        rect(image, x + 1, 73, 7, 7, "n")
+        line(image, x + 2, 73, x + 4, 73, "i")
+        for dx, dy in ((1, 73), (7, 73), (1, 79), (7, 79)):
+            dot(image, x + dx, dy, "D")
+        dot(image, x + 2, 75, "9")
+        dot(image, x + 3, 74, "9")
+    rect(image, 46, 69, 20, 33, "d")
+    rect(image, 48, 71, 16, 31, "n")
+    rect(image, 48, 96, 16, 6, "p")
+    rect(image, 48, 71, 5, 31, "9")
+    line(image, 48, 71, 48, 101, "M")
+    line(image, 52, 71, 52, 101, "7")
+    dot(image, 51, 86, "C")
+    line(image, 46, 68, 65, 68, "a")
+    # the walk round the bridge, its rail and what hangs on it
+    rect(image, 0, 56, 112, 4, "a")
+    line(image, 0, 56, 111, 56, "E")
+    line(image, 0, 59, 111, 59, "D")
+    eaves_shadow(image, 6, 60, 100, DOWN, 3)
+    # the bridge
+    steel(18, 28, 72, 28, 151)
+    rect(image, 20, 33, 68, 13, "a")
+    for i, x in enumerate(range(21, 87, 11)):
+        rect(image, x, 34, 10, 11, "n")
+        if i in (1, 4):  # the glass that is left
+            rect(image, x, 34, 10, 11, "8")
+            for d in range(8):
+                dot(image, x + 1 + d, 42 - d, "z")
+                dot(image, x + 2 + d, 42 - d, "9")
+        elif i == 2:  # a shard
+            for d in range(5):
+                line(image, x, 44 - d, x + 4 - d, 44 - d, "9")
+        elif i == 5:  # boards
+            for row in (35, 39, 43):
+                line(image, x - 1, row, x + 10, row - 1, "6")
+                line(image, x - 1, row + 1, x + 10, row, "B")
+    rect(image, 13, 24, 82, 4, "s")
+    line(image, 13, 24, 94, 24, "C")
+    line(image, 13, 27, 94, 27, "D")
+    eaves_shadow(image, 18, 28, 72, DOWN, 2)
+    # a ring nobody will need, a shirt and a sheet on the rail
+    ball(image, 78, 77, 6, 6, "Rwww")
+    rect(image, 76, 75, 5, 5, "a")
+    for dx, dy in ((-5, 0), (5, 0), (0, -5), (0, 5)):
+        rect(image, 77 + dx, 76 + dy, 3, 3, "R")
+    stamp(image, ("yyyyyy", ".yyyy.", ".oyyy.", ".yyyy.", ".oyyo."), 96, 49)
+    stamp(image, ("wwwwwwwww", "wCwwCwwCw", "wCwwCwwCw", "CCwwCwwCs", "sCCwCCCCs"), 3, 49)
+    rails = [(x, 48, x, 55) for x in (1, 6, 12)] + [(x, 48, x, 55) for x in (95, 102, 110)]
+    rails += [(1, 48, 16, 48), (91, 48, 110, 48)]
+    # the mast, its yard and its wires
+    rails += [(34, 1, 34, 23), (35, 6, 35, 23), (27, 7, 42, 7), (30, 12, 39, 12), (27, 8, 20, 23), (42, 8, 49, 23)]
+    finish(image, "n", lines=rails)
+    wire(image, 42, 7, 66, 6, "n", bow=2)
+    stamp(image, ("www", "nnn"), 33, 0)
+    return image
+
+
 FLOORS = ("portal_tablas", "portal_losas", "portal_cemento")
 BUILDINGS = {
     "casa_familia": family_house, "casa_pescador": fisher_house, "casa_pescador_balsa": lambda: fisher_house("balsa"),
@@ -986,6 +1084,7 @@ BUILDINGS = {
     "casa_farero": keepers_house, "casa_farero_cerrada": lambda: keepers_house(True), "faro": lighthouse,
     "faro_apagado": lambda: lighthouse(True), "hotel_shell": hotel, "garita": watch_post, "lean_to": lean_to,
     "portal_tablas": porch_planks, "portal_losas": porch_tiles, "portal_cemento": porch_slab, "caseta_alquiler": rental_shack, "rancho": tarp_camp, "escondite": hideout,
+    "casco_caseta": ship_bridge,
 }
 
 
