@@ -73,6 +73,13 @@ npc_state = 4
 slot = &"empty_chair"
 dialogue_state = &"ending_stayed_behind"
 
+[sub_resource type="Resource" id="Role_table"]
+script = ExtResource("5_role")
+endings = Array[int]([5])
+npc_state = 1
+slot = &"table"
+dialogue_state = &"ending_table"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Sesenta y siete años, médico. Se fue en el noventa y cuatro, vivió veinticinco años en Hialeah y volvió en el diecinueve a enterrar a su mamá; cerraron las fronteras y no pudo salir. Lo encontraron en las piedras de un cayo, discutiendo solo sobre Martí."
@@ -84,7 +91,7 @@ dialogue_id = &"alfredo_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks"), SubResource("Rule_lighthouse")])
 companion = SubResource("Companion_alfredo")
 ending_flags = Array[StringName]([&"companion_alfredo_alive", &"companion_alfredo_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_stayed")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_stayed"), SubResource("Role_table")])
 id = &"alfredo"
 name_es = "Doctor Alfredo"
 name_en = "Doctor Alfredo"

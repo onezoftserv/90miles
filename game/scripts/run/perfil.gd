@@ -362,13 +362,15 @@ func log_run(islands_reached: int, days: int, landed: bool, cause: String) -> vo
 
 ## la-experiencia: a run of this install ended, `landed` or not, having reached island
 ## `islands_reached`: it is counted, the level moves (a landing takes levels away, anything else
-## adds one) and the profile is saved. Returns the new level.
-func keep_run(landed: bool, islands_reached: int) -> int:
+## adds one) and the profile is saved. Returns the new level. los-que-se-quedan: a run whose party
+## `stayed` with the family is counted, but moves no level: it is neither a landing nor a loss.
+func keep_run(landed: bool, islands_reached: int, stayed: bool = false) -> int:
 	runs += 1
 	if landed:
 		landings += 1
 	best_island = maxi(best_island, islands_reached)
-	experiencia_level = Experiencia.next_level(experiencia_level, landed)
+	if not stayed:
+		experiencia_level = Experiencia.next_level(experiencia_level, landed)
 	save()
 	return experiencia_level
 

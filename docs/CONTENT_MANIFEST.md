@@ -93,6 +93,7 @@ Batch 12 also edits existing entries (no new files; do these in the batch that c
 - `seagull`: codex line and the `pluma_galleguito` counter.
 - `la_captura`: the `almendron_a_bordo` variant state that sets `almendron_hundido` (done in guardacostas-capture: the car return).
 - Ending dialogue (`ending_todos`, `ending_los_que_llegamos`, `ending_solo`, `ending_el_nino`, `ending_devuelto`): the galleguito, piling and almendrón lines, gated by flags.
+- `ending_se_quedaron` (*Los que se quedan*): built by `los-que-se-quedan`, with one `ending_table` line for each of the ten companions.
 - Chains: the `almendron` and `tabla` route rows on `coast_village`, `storm_resort`, `mangrove_maze` and `wreck_yachts`, the empty-raft and raft-for-sale `poi_chances`.
 - POI loot: `fishermen_houses` (toronja, camara_bici, tanque_55, botija), `village_dock` (bidon_combustible), `resort_generator` (tanque_55, bidon_combustible, botija), the galley (azucar: done in `el-milordo`, 1 to 2 in the freighter hull's `cocina` group).
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
 [ext_resource type="Script" path="res://scripts/data/bed_data.gd" id="3_bed"]
+[ext_resource type="Script" path="res://scripts/data/stay_data.gd" id="4_stay"]
 
 [sub_resource type="Resource" id="Resource_cups"]
 script = ExtResource("2_spawn")
@@ -32,6 +33,13 @@ day_s = 720.0
 hold_s = 1.0
 slept_flag = &"cama_familia_dormida"
 
+[sub_resource type="Resource" id="Resource_stay"]
+script = ExtResource("4_stay")
+hold_s = 4.0
+within_tiles = 5.0
+needs_flags = Array[StringName]([&"huracan_paso", &"cama_familia_dormida"])
+cell_offsets = Array[Vector2i]([Vector2i(-1, 2), Vector2i(1, 2), Vector2i(0, 2), Vector2i(-2, 1), Vector2i(2, 1), Vector2i(-2, 0), Vector2i(2, 0), Vector2i(-2, 2), Vector2i(2, 2), Vector2i(0, 3), Vector2i(-1, 3), Vector2i(1, 3)])
+
 [resource]
 script = ExtResource("1_poi")
 id = &"casa_de_la_familia"
@@ -49,4 +57,5 @@ stands = true
 rows_behind = 3
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cups"), SubResource("Resource_cocos")])
 bed = SubResource("Resource_bed")
+stay = SubResource("Resource_stay")
 features = Array[int]([1, 6, 7])

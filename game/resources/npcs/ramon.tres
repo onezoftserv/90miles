@@ -296,6 +296,13 @@ kind = 2
 steps = Array[ExtResource("4_step")]([SubResource("Step_bring_wood")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_lobster"), SubResource("Effect_give_rope"), SubResource("Effect_teach_salao")])
 
+[sub_resource type="Resource" id="Role_table"]
+script = ExtResource("8_role")
+endings = Array[int]([5])
+npc_state = 1
+slot = &"table"
+dialogue_state = &"ending_table"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un pescador de sesenta y un años que cuida sus nasas en el arrecife, a veces amarra La Esperanza II en la caleta del cayo de la costa y espera en el último cayo antes de allá. Habla despacio, y a to' el que pasa le pregunta por una balsa azul."
@@ -309,7 +316,7 @@ max_per_run = 3
 quests = Array[ExtResource("3_quest")]([SubResource("Quest_la_nasa"), SubResource("Quest_las_nasas"), SubResource("Quest_la_foto")])
 companion = SubResource("Companion_ramon")
 ending_flags = Array[StringName]([&"rode_with_ramon", &"ramon_photo", &"companion_ramon_alive", &"companion_ramon_left_behind"])
-ending_roles = Array[ExtResource("8_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_left"), SubResource("Role_deck"), SubResource("Role_boat")])
+ending_roles = Array[ExtResource("8_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_left"), SubResource("Role_deck"), SubResource("Role_boat"), SubResource("Role_table")])
 id = &"ramon"
 name_es = "Ramón"
 name_en = "Ramón"

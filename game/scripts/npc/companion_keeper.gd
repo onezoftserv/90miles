@@ -242,9 +242,11 @@ func is_with_party(id: StringName) -> bool:
 ## DIED, LEFT_BEHIND and STAYED (tomas) as they happened; after the landing, ARRIVED for one aboard
 ## the last crossing with a living rider (DIED if none lives) and LEFT_BEHIND for one still on the
 ## island (STAYED if it asked to stay); ANY for one still with a party that has not landed.
+## los-que-se-quedan: with a party that chose to stay, every living one ARRIVED: it lives there too.
 func fates() -> Dictionary[StringName, int]:
 	var found: Dictionary[StringName, int] = {}
 	var landed: bool = keeper != null and keeper.travel != null and keeper.travel.landed
+	var stayed: bool = keeper != null and keeper.travel != null and keeper.travel.stayed
 	for id: StringName in members:
 		var member: Member = members[id]
 		var fate: int = member.fate
@@ -257,6 +259,8 @@ func fates() -> Dictionary[StringName, int]:
 				fate = EndingRoleData.NpcEndState.STAYED
 			else:
 				fate = EndingRoleData.NpcEndState.LEFT_BEHIND
+		if fate == EndingRoleData.NpcEndState.ANY and stayed:
+			fate = EndingRoleData.NpcEndState.ARRIVED
 		found[id] = fate
 	return found
 

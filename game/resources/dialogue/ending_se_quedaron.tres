@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_title"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_title"
+speaker_id = &"narrator"
+text_es = "Los que se quedan."
+text_en = "Los que se quedan."
+
+[sub_resource type="Resource" id="Line_plates"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_plates"
+speaker_id = &"narrator"
+text_es = "Rosita pone la mesa en el portal y no pregunta hasta cuándo. En esta casa los platos siempre alcanzaron."
+text_en = "Rosita sets the table on the porch and doesn't ask how long. In this house there were always enough plates."
+
+[sub_resource type="Resource" id="Line_table"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_table"
+speaker_id = &"narrator"
+slot = &"table"
+
+[sub_resource type="Resource" id="Line_loss"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_loss"
+speaker_id = &"narrator"
+slot = &"loss"
+
+[sub_resource type="Resource" id="Line_coast"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_coast"
+speaker_id = &"narrator"
+text_es = "De noche, si no hay bruma, la Florida es una raya de luces. Se mira un rato. Después hay que recoger las redes."
+text_en = "At night, if there's no haze, Florida is a strip of lights. You look at it for a while. Then the nets need bringing in."
+
+[sub_resource type="Resource" id="Line_words"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_words"
+speaker_id = &"player"
+text_es = "Esto no es Miami. Pero hay café, y nadie me anda buscando."
+text_en = "This isn't Miami. But there's coffee, and nobody's looking for me."
+
+[sub_resource type="Resource" id="Line_letter"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_letter"
+speaker_id = &"narrator"
+text_es = "La próxima botella que pase pa'l sur lleva un papel adentro: «'Toy vivo. No es allá, pero tampoco es aquello»."
+text_en = "The next bottle that drifts south carries a paper inside: \"I'm alive. It isn't over there, but it isn't back there either.\""
+
+[sub_resource type="Resource" id="Line_loss_line"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_loss_line"
+speaker_id = &"narrator"
+text_es = "Un plato se queda servi'o toda la noche. Rosita no lo recoge: así se hace en su casa."
+text_en = "One plate stays full all night. Rosita doesn't clear it: that's how it's done in her house."
+
+[sub_resource type="Resource" id="State_scene"]
+script = ExtResource("2_ds")
+state = &"scene"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_plates"), SubResource("Line_table"), SubResource("Line_loss"), SubResource("Line_coast"), SubResource("Line_words"), SubResource("Line_letter")])
+
+[sub_resource type="Resource" id="State_loss"]
+script = ExtResource("2_ds")
+state = &"loss"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_loss_line")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Final: Los que se quedan"
+kind = 2
+ending = 5
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_loss")])
+id = &"ending_se_quedaron"

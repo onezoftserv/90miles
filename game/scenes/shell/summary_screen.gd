@@ -27,6 +27,10 @@ const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
 ## el-estrecho: the heading of a run that ended `devuelto`.
 const RETURNED_HEADING: String = "Devuelto"
+## los-que-se-quedan: the heading of a run whose party stayed with the family.
+const STAYED_HEADING: String = "Se quedaron"
+## The endings that are no landing and still play their scene on the card.
+const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
 ## The heading of a win: this peer's player landed at the end of the journey.
 const LANDED_HEADING: String = "Llegaste: noventa millas"
 const LIBRETA_HEADING: String = "La libreta"
@@ -145,7 +149,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	summary = shown
 	shown_at_s = clock.call()
 	# el-ambiente: the summary opens on a tune, bright for a landing, falling for a lost run.
-	AudioManager.play_sfx(&"landing_tune" if shown.ending else &"lost_tune")
+	AudioManager.play_sfx(&"landing_tune" if shown.ending or shown.stayed else &"lost_tune")
 	# la-musica: then the ending's theme, which fades in under the tune and stays until a menu.
 	if AudioManager.bank != null:
 		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)
@@ -176,7 +180,8 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	_fit_inset()
 	# el-estrecho: a `devuelto` run is no landing, but its scene still plays on the card (a player dead
 	# at a landing still sees none).
-	if shown.ending or (shown.ending_id == DataEnums.Ending.DEVUELTO and not shown.ending_pages.is_empty()):
+	# los-que-se-quedan: so does the scene of a party that stayed.
+	if shown.ending or (OFF_LAND_ENDINGS.has(shown.ending_id) and not shown.ending_pages.is_empty()):
 		_play_ending(shown)
 
 
@@ -319,10 +324,20 @@ static func heading_for(shown: RunSummary, local_peer: int) -> String:
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:
 		return RETURNED_HEADING
+	# los-que-se-quedan: the living stayed on the key; a dead player's own fate still reads below.
+	if shown.ending_id == DataEnums.Ending.SE_QUEDARON and not _is_dead(shown, local_peer):
+		return STAYED_HEADING
 	for entry: Dictionary in shown.entries:
 		if entry.get("peer", 0) == local_peer and local_peer != 0:
 			return ARRIVED_HEADING if not entry.get("dead", false) and entry.has("route") else ENDED_HEADING
 	return ENDED_HEADING
+
+
+static func _is_dead(shown: RunSummary, local_peer: int) -> bool:
+	for entry: Dictionary in shown.entries:
+		if entry.get("peer", 0) == local_peer and local_peer != 0:
+			return entry.get("dead", false)
+	return true
 
 
 # The inset is as tall as its rows, up to INSET_CAP_PX; beyond that it scrolls.

@@ -2,6 +2,8 @@ class_name IslandLayout
 extends RefCounted
 ## Reads an IslandLayoutData into a GridTerrain and lists of placements (island-generation
 ## "Handmade sandbar"). Pure: no scene, so tests and the island scene share one reading.
+## los-que-se-quedan: terrain a fitting may stand on beside a house (`is_open_ground`).
+const OPEN_GROUND: Array[int] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB]
 
 ## los-parajes: the layout meta naming the shade glyphs the shelter art stands over (shelter_cells).
 const SHELTER_META: StringName = &"shelter_glyphs"
@@ -213,6 +215,13 @@ func _nearest_feature(cell: Vector2i, features: Array[Dictionary]) -> Dictionary
 		if tiles < best["tiles"]:
 			best = {"tiles": tiles, "kind": feature["kind"]}
 	return best
+
+
+## los-que-se-quedan: whether `cell` is dry open ground with nothing standing or lying on it.
+func is_open_ground(cell: Vector2i) -> bool:
+	if not OPEN_GROUND.has(terrain.terrain_at(cell)) or hut_cells.has(cell):
+		return false
+	return not _taken_cells().has(cell) and not poi_cells.values().has(cell) and not route_starts.values().has(cell)
 
 
 # Every cell something already stands on: spawns, palms, pick-ups, tide pools, the workbench, the

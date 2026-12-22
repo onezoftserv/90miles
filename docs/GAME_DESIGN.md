@@ -305,12 +305,15 @@ Decided: multiple endings, based on who you saved and how.
 | Only one survivor (any party size, solo included) | *Solo.* A long silent walk. A phone call home. |
 | Whole party captured on the final crossing | *Devuelto.* Fade on the deck of the cutter. Ends the run as a loss (counts as a death) and unlocks a keepsake. |
 | Secret: Yunior reaches land | *El Niño.* A different voice reads the credits. |
+| The whole living party sits in the empty chair at the storm key's family's house | *Los que se quedan.* They live there. No landing and no loss. |
 
-Survivors are the players and companions who reach land. The first match wins, in this order: *Devuelto*, *El Niño*, *Solo*, *Todos*, *Los que llegamos*. A solo player who met nobody gets *Solo*; one who brings a companion to land can get *Todos*.
+Survivors are the players and companions who reach land. The first match wins, in this order: *Devuelto*, *Los que se quedan*, *El Niño*, *Solo*, *Todos*, *Los que llegamos*. A solo player who met nobody gets *Solo*; one who brings a companion to land can get *Todos*.
+
+**Los que se quedan** (`los-que-se-quedan`, 2026-12-22). Rosita asks the party to stay, and they can. Once the hurricane has passed and someone has slept a day in the family's bed, the empty chair on the porch takes a 4 s hold ("Quedarte a vivir aquí (se acaba el viaje)"). In co-op it takes every living player's own hold, and walking away takes the word back. The run counts and banks its islands' points, but the Experiencia level does not move: it is neither a win nor a death. Every companion alive has a line at the table and whoever was lost leaves a plate that stays full. The epilogue lines below do not show in it.
 
 **Epilogue lines.** Each ending card can carry flag-gated one-liners (data, not new endings; the selection order above is unchanged):
 
-- *El galleguito* (flag `galleguito_a_bordo`, set when the gull perched on someone during the final crossing; all five endings): the gull gets off first and walks up the beach, or in *Devuelto* is never sent back. It rides every final crossing out, solo included.
+- *El galleguito* (flag `galleguito_a_bordo`, set when the gull perched on someone during the final crossing; every ending but *Los que se quedan*): the gull gets off first and walks up the beach, or in *Devuelto* is never sent back. It rides every final crossing out, solo included.
 - *El pilote* (every landing ending, no condition): "Pisamos arena. Ahora empieza la otra cola: la de los papeles." The era makes it true: landing is the win, not a legal guarantee.
 - *El almendrón* (flag `almendron_a_bordo`, the car was used this run): the key and the gas smell are all that is left. In *Devuelto*, if the car was sunk at sea (`almendron_hundido`), the car stays on the bottom.
 
