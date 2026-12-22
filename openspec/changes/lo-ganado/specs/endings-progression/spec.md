@@ -78,3 +78,16 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - **GIVEN** exactly one player offline who owns every rank of every boost
 - **WHEN** a run ends
 - **THEN** the summary has no line about points
+
+### Requirement: Los que se quedan
+A run whose party stays with the family (island-generation "The chair on the family's porch") SHALL end there, though its island names a next one, with an ending of its own: "Los que se quedan." It is no landing and no loss. The run SHALL be counted, bank its islands' points and open what any run opens, but it SHALL move no Experiencia level, count no landing and carry skills at a lost run's share. The summary's heading SHALL read "Se quedaron" for a living player, and the runs log SHALL name the run by that ending ("se quedaron en el cayo" for one logged before endings were kept). Every living companion of the run SHALL count as arrived, each with one line at the family's table; someone lost, player or companion, SHALL leave one plate that stays full. The scene SHALL play on the card, over a picture of the house at dusk with Rosita on her porch, the living in their own looks, one empty chair for each loss and Florida's lights across the water. The other endings' epilogue lines (the gull, the piling, the car) SHALL not show: they belong to a last crossing nobody made. Solo: one player's stay is the whole ending.
+
+#### Scenario: Solo, the lone player stays
+- **GIVEN** one offline player at Experiencia level 3 on the storm key, after the hurricane and a day in the bed
+- **WHEN** they hold interact on the chair to the end
+- **THEN** the summary reads "Se quedaron", the card opens on "Los que se quedan.", the profile stays at level 3 with one more run and no more landings
+
+#### Scenario: A companion at the table
+- **GIVEN** a run that stays with Dayana alive and Papo dead
+- **WHEN** the scene plays
+- **THEN** Dayana's line at the table shows, and so does the plate that stays full, and Papo has no line
