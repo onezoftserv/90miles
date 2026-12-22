@@ -188,7 +188,8 @@ static func text_width() -> float:
 ## header, the close line), and the card's left edge then, about the same middle.
 static func snug_width(words: String, other: String) -> float:
 	var wide: float = maxf(Letra.label_px(words, text_width()), Letra.width_px(other))
-	return clampf(wide, LEAST_TEXT_PX, text_width())
+	# An even width, so the card's middle is the view's to the pixel.
+	return clampf(ceilf(wide / 2.0) * 2.0, LEAST_TEXT_PX, text_width())
 
 
 static func left_of(wide: float) -> float:

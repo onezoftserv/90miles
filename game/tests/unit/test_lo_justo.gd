@@ -128,6 +128,12 @@ func test_solo_a_short_sign_is_a_small_card_with_its_words_whole() -> void:
 
 # --- nothing covered ----------------------------------------------------------------------------
 
+func test_a_card_of_any_width_has_its_middle_where_the_widest_one_has_it() -> void:
+	for words: String in ["Ya.", "El vecino te consiguió las cámaras", "El vecino te consiguió las cámaras."]:
+		var wide: float = SignNote.snug_width(words, "")
+		assert_eq(SignNote.left_of(wide) + wide / 2.0, SignNote.left() + SignNote.text_width() / 2.0, words)
+
+
 func test_solo_a_page_waits_for_the_crafting_list() -> void:
 	_run()
 	var card := _page("Son noventa millas.")
