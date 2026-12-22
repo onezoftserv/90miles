@@ -106,7 +106,7 @@ func test_a_client_calls_the_host_hears_it_and_both_read_the_flags_line() -> voi
 	papo_on_host.inventory.add(VHF, 1)
 	assert_true(await shells.wait(func() -> bool: return mine.inventory.count_id(VHF) == 1, SYNC_S), "the VHF in Papo's own bag")
 	assert_true(papos.can_call(mine), "Papo may call on his own screen")
-	assert_eq(InteractPrompt.head_text(papos.radio, mine, "E", words, "es"), "[E] Llamar a la emisora", "his prompt offers the call")
+	assert_eq(InteractPrompt.head_text(papos.radio, mine, "E", words, "es"), "[E] Llamar a la emisora (gastas el radio de mano)", "his prompt offers the call")
 	# Papo's hold completes: the host's radio is used by his body there.
 	assert_true(hosts.can_call(papo_on_host), "the host lets him call")
 	hosts.radio.use(papo_on_host)

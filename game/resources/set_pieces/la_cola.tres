@@ -67,7 +67,7 @@ label_en = "Ask who's last: 5 hours in line"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_turn")])
 after_s = 150.0
 waiting_es = "«¿Quién es el último?» Ahora eres tú. Esto va pa' largo."
-waiting_en = "«¿Quién es el último?» Now you are. This will take a while."
+waiting_en = "\"¿Quién es el último?\" Now you are. This will take a while."
 ready_es = "¡Te toca en el pozo! Te están guardando el turno."
 ready_en = "It's your turn at the well! They're holding your place."
 outcome_es = "Te tocó. Dos vasos de los de abajo, y la cola se deshizo sola."
@@ -76,14 +76,14 @@ outcome_en = "Your turn came. Two cups from the bottom, and the queue came apart
 [sub_resource type="Resource" id="Choice_colarse"]
 script = ExtResource("2_choice")
 id = &"colarse"
-label_es = "Colarse: ahora mismo, con bronca"
-label_en = "Cut in: right now, and a brawl"
+label_es = "Colarse ya: hay golpes (te cuesta Salud)"
+label_en = "Cut in now: a brawl (it costs you Health)"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_cut"), SubResource("Effect_elbow"), SubResource("Effect_shame")])
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_whole")])
 refusal_es = "Así como estás, de esa bronca no sales entero."
 refusal_en = "In your state you wouldn't come out of that brawl whole."
 outcome_es = "«¡Oye, la cola!» Hubo empujones, un codazo y dos vasos de agua. Nadie quiere hacer cola contigo."
-outcome_en = "«Hey, the queue!» There was shoving, an elbow and two cups of water. Nobody wants to queue with you."
+outcome_en = "\"Hey, the queue!\" There was shoving, an elbow and two cups of water. Nobody wants to queue with you."
 
 [sub_resource type="Resource" id="Choice_organizarla"]
 script = ExtResource("2_choice")

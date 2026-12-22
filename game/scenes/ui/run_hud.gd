@@ -725,7 +725,7 @@ func _refresh_fall(locale: String) -> void:
 		_falls_seen = 0
 		return
 	if body.falls > _falls_seen:
-		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
 

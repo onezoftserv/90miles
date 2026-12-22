@@ -123,7 +123,7 @@ func test_the_lone_player_calls_the_station_from_el_locos_cave_and_the_fisherman
 	var lines: PackedStringArray = shell.hud.prompt.lines()
 	assert_false(lines.is_empty())
 	if not lines.is_empty():
-		assert_string_contains(lines[0], "Llamar a la emisora")
+		assert_eq(" ".join(lines), "[E] Llamar a la emisora (gastas el radio de mano)", "whole, with what it costs")
 	var animo: float = 50.0
 	body.meters.set_value(MORALE, animo)
 	# The lone player holds interact 3 s.
