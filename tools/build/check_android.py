@@ -45,6 +45,8 @@ SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (.*?) @ (-?\d+) · (\d+) fps · 
 BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
 # Pictures of what a phone shows before the title, one after another.
 STARTING = 4
+# The window the phone gives its keys to is the game's.
+IN_FRONT = re.compile(r"mCurrentFocus=.*" + re.escape(PACKAGE))
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
 
 
@@ -177,6 +179,22 @@ class Phone:
             time.sleep(1.0)
         return True
 
+    def until_back_in_front(self, what: str, seconds: float) -> None:
+        """Waits for another program's window to be gone and for the game to write again: its last line is older
+        than that window, and a key pressed before then is not the game's."""
+        end = time.monotonic() + seconds
+        while not IN_FRONT.search(self.shell("dumpsys", "window")):
+            if time.monotonic() >= end:
+                self.shot("covered")
+                raise CheckError(f"{what}: another window is still in front")
+            time.sleep(1.0)
+        written = len(SCREEN_LINE.findall(self.log()))
+        while len(SCREEN_LINE.findall(self.log())) <= written:
+            if time.monotonic() >= end:
+                self.shot("silent")
+                raise CheckError(f"{what}: the game writes nothing more")
+            time.sleep(1.0)
+
     def until(self, flow: str, mode: str, what: str, seconds: float) -> Screen:
         """Waits for the log to say that `flow mode` is on screen."""
         return self.until_true(lambda now: (now.flow, now.mode) == (flow, mode), what, seconds)
@@ -298,6 +316,7 @@ def hosts(phone: Phone) -> list[str]:
         wrong.append("the invitation opens no menu to send it with")
     else:
         phone.shell("input", "keyevent", KEY_BACK)
+        phone.until_back_in_front("the game is back after sending", 40)
     phone.until("LOBBY", "MENU", "the lobby is still open after sending", 20)
     phone.shell("input", "keyevent", KEY_BACK)
     phone.until("TITLE", "MENU", "the phone's back closes the lobby", 20)
