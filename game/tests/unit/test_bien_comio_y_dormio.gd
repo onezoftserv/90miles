@@ -247,6 +247,23 @@ func test_a_fish_that_has_turned_heals_half() -> void:
 			assert_eq(effect.amount, 5.0)
 
 
+# --- what the player sees ---------------------------------------------------------------------------
+
+func test_the_salud_row_shows_its_green_arrow_while_they_mend() -> void:
+	body.meters.health = 40.0
+	var trend := MeterTrend.for_meter(M.HEALTH, survival)
+	for i: int in 50:
+		_run(STEP_S)
+		trend.observe(body.meters.health, STEP_S)
+	assert_eq(trend.mark(), MeterTrend.Mark.UP)
+
+
+func test_the_card_says_the_health_in_a_roast_fish() -> void:
+	body.meters.health = 50.0
+	var card := ItemCardText.build(_item(&"fish_cooked"), null, body, load(ItemCardTuning.STANDARD_PATH) as ItemCardTuning, HudText.load_default(), "es")
+	assert_string_contains(card.text(), "Salud +10")
+
+
 # --- the goal ---------------------------------------------------------------------------------------
 
 func test_a_day_of_eating_and_resting_puts_a_hurt_player_back_in_shape() -> void:
