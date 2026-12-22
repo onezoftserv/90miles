@@ -901,7 +901,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_full"), SubRes
 script = ExtResource("3_line")
 id = &"papo_food_refused_2"
 speaker_id = &"papo"
-text_es = "Eso es gasolina adulterá, mijo: crudo, pasao o sin saber qué es, me funde el motor."
+text_es = "Eso es gasolina adulterá, mijo: crudo, podrío o sin saber qué es, me funde el motor."
 text_en = "That's watered-down gas, mijo: raw, spoiled or who knows what, it'll blow my engine."
 emotion = 3
 
@@ -910,6 +910,19 @@ script = ExtResource("2_state")
 state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused"), SubResource("Line_papo_food_refused_2")])
+
+[sub_resource type="Resource" id="Line_papo_food_red_tide"]
+script = ExtResource("3_line")
+id = &"papo_food_red_tide"
+speaker_id = &"papo"
+text_es = "¿Eso, con marea roja? No, mijo. Lo que sale de esa agua es arena pa'l motor."
+text_en = "That, in a red tide? No, mijo. What comes out of that water is sand in the engine."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_red_tide"]
+script = ExtResource("2_state")
+state = &"food_red_tide"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_red_tide")])
 
 [sub_resource type="Resource" id="Line_papo_con_dayana_1"]
 script = ExtResource("3_line")
@@ -988,5 +1001,5 @@ choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubRe
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_join_again_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_join_again_b")])
 id = &"papo_talk"

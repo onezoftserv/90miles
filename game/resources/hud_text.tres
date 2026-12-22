@@ -492,6 +492,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"effect_lend": PackedStringArray("Presta: %s (%d usos)", "Lends: %s (%d uses)"),
 &"effect_maybe": PackedStringArray("A veces %s", "Sometimes %s"),
 &"effect_drain": PackedStringArray("%s ×%s", "%s ×%s"),
+&"effect_doses": PackedStringArray("%d seguíos: %s", "%d in a row: %s"),
 &"recipe_learned": PackedStringArray("Aprendiste: %s", "You learned: %s"),
 &"effect_take": PackedStringArray("Gasta %s", "Uses up %s"),
 &"effect_useful": PackedStringArray("%s (+%d útil)", "%s (+%d useful)"),
@@ -848,7 +849,7 @@ status_words = Dictionary[int, PackedStringArray]({
 5: PackedStringArray("lentitud", "slowness"),
 6: PackedStringArray("picada", "stings"),
 7: PackedStringArray("quemadura", "burns"),
-8: PackedStringArray("alucinaciones", "hallucinations"),
+8: PackedStringArray("visiones", "visions"),
 9: PackedStringArray("ropa mojá", "wet clothes")
 })
 wasted_meters = Dictionary[int, PackedStringArray]({

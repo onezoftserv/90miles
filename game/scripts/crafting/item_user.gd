@@ -193,10 +193,56 @@ static func _practised(effect: EffectData, actor: PlayerBody) -> EffectData:
 	return grown
 
 
+## lo-que-dice-la-tarjeta (crafting-inventory "What opens a can"): the use of `item` on oneself that shows
+## what opens it, when none can be had without a tool (the can); null when one asks for no tool (a coconut
+## is cracked on a rock) and for no item. The pot and a companion's meal ask for what the hand does.
+static func opened_use(item: ItemData) -> ItemUseData:
+	var opened: ItemUseData = null
+	for action: ItemUseData in item.uses if item != null else ([] as Array[ItemUseData]):
+		if action == null or action.can_target_others:
+			continue
+		if not action.conditions.any(_asks_for_a_tool):
+			return null
+		if opened == null:
+			opened = action
+	return opened
+
+
+## The tool `actor` is missing to open `item`, or NONE: they carry one, or it takes none.
+static func missing_opener(item: ItemData, actor: PlayerBody) -> DataEnums.Capability:
+	var opened: ItemUseData = opened_use(item)
+	if opened == null or actor == null:
+		return DataEnums.Capability.NONE
+	for condition: ConditionData in opened.conditions:
+		if _asks_for_a_tool(condition) and actor.inventory.capability_slot(condition.capability) < 0:
+			return condition.capability
+	return DataEnums.Capability.NONE
+
+
+## Host: one unit (one use of an item with uses) leaves slot `index` of `actor`'s bag for the pot or for
+## a companion to eat, as if `actor` had it: what opens it wears, and what it leaves (the empty can, the
+## conch's shell) is theirs. Returns whether it left.
+static func hand_over_one(actor: PlayerBody, index: int) -> bool:
+	var item := item_at(actor, index)
+	if item == null or missing_opener(item, actor) != DataEnums.Capability.NONE:
+		return false
+	var opened: ItemUseData = opened_use(item)
+	if opened != null:
+		_spend_consumed_tools(opened, actor)
+	if item.durability <= 0:
+		return actor.inventory.take_from_slot(index, 1) == 1
+	actor.inventory.spend_use(index)
+	return true
+
+
+static func _asks_for_a_tool(condition: ConditionData) -> bool:
+	return condition != null and condition.kind == ConditionData.Kind.HAS_CAPABILITY and not condition.negate
+
+
 # A HAS_CAPABILITY condition with consume spends one use of the tool that satisfied it.
 static func _spend_consumed_tools(action: ItemUseData, actor: PlayerBody) -> void:
 	for condition: ConditionData in action.conditions:
-		if condition.kind == ConditionData.Kind.HAS_CAPABILITY and condition.consume and not condition.negate:
+		if _asks_for_a_tool(condition) and condition.consume:
 			actor.inventory.spend_use(actor.inventory.capability_slot(condition.capability))
 
 

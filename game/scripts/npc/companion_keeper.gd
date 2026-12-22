@@ -129,6 +129,8 @@ const INSISTED: StringName = &"insisted"
 const FED: StringName = &"fed"
 const FOOD_FULL: StringName = &"food_full"
 const FOOD_REFUSED: StringName = &"food_refused"
+## lo-que-dice-la-tarjeta: good food from the sea, turned down for the red tide and for nothing else.
+const FOOD_RED_TIDE: StringName = &"food_red_tide"
 const HUNGRY: StringName = &"hungry"
 ## la-jama: the feed prompt's HUD line ("Darle de comer a %s").
 const FEED_PROMPT: StringName = &"companion_feed"
@@ -377,21 +379,21 @@ func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, _
 	if npc == null or npc.companion == null or npc.companion.follow_mode != CompanionData.FollowMode.FIRST_FEEDER or has_joined(id):
 		return ""
 	var item := held_item(by)
-	if item == null or CompanionVitals.fill_of(npc.companion, item.id) > 0.0 or CompanionVitals.food_gain(item) <= 0.0:
+	if _meal_of(item, npc.companion, by) <= 0.0:
 		return ""
 	return _hud_text.line(FEED_PROMPT, locale) % npc.get_display_name(locale)
 
 
 # Host, yunior: `player` talks to companion `id` standing at `at`, which joins by a meal: food in
 # their hand that it eats is taken, one, and it joins with that meal eaten and `player` as its feeder
-# (JOIN); food it will not eat stays in the hand (FOOD_REFUSED); with nothing to eat it asks (ASK_FOOD).
+# (JOIN); food it will not eat stays in the hand (`_refusal`); with nothing to eat it asks (ASK_FOOD).
 func _first_meal(id: StringName, player: PlayerBody, block: CompanionData, at: Vector2) -> StringName:
 	var item := held_item(player)
-	var gain: float = CompanionVitals.food_gain(item) if item != null and CompanionVitals.fill_of(block, item.id) <= 0.0 else 0.0
+	var gain: float = _meal_of(item, block, player)
 	if gain <= 0.0:
 		return ASK_FOOD
-	if not _eats(item, player) or player.inventory.take_from_slot(player.held_slot, 1) < 1:
-		return FOOD_REFUSED
+	if not _eats(item, player) or not ItemUser.hand_over_one(player, player.held_slot):
+		return _refusal(item, player)
 	# After the talk is answered, as any joining: the standing figure is the one being talked to.
 	_join.call_deferred(id, at, gain, player)
 	return JOIN
@@ -475,8 +477,7 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var block: CompanionData = member.npc.companion
 	var item := held_item(by)
 	var fill: float = CompanionVitals.fill_of(block, item.id) if item != null else 0.0
-	# la-jama: what its flask takes is drink, never food (a coconut still fills the flask).
-	var gain: float = CompanionVitals.food_gain(item) if item != null and block.has_meters and fill <= 0.0 else 0.0
+	var gain: float = _meal_of(item, block, by) if block.has_meters else 0.0
 	var lines: Array[StringName] = []
 	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
 	# los-encargos: the favour `by` can pay now, asked before the hand-over is changed by anything else.
@@ -1285,7 +1286,25 @@ func _food_in_hand(body: CompanionBody, by: PlayerBody) -> bool:
 	if item == null or body.data == null or body.data.companion == null or not body.alive:
 		return false
 	var block: CompanionData = body.data.companion
-	return block.has_meters and CompanionVitals.fill_of(block, item.id) <= 0.0 and CompanionVitals.food_gain(item) > 0.0
+	return block.has_meters and _meal_of(item, block, by) > 0.0
+
+
+# The hunger `item`, in `by`'s hand, gives a companion of `block`; 0 for none. la-jama: what its flask
+# takes is drink, never food (a coconut still fills the flask). lo-que-dice-la-tarjeta: nor is a can that
+# `by` carries nothing to open, so nobody turns it down for being raw or rotten.
+static func _meal_of(item: ItemData, block: CompanionData, by: PlayerBody) -> float:
+	if item == null or CompanionVitals.fill_of(block, item.id) > 0.0 or ItemUser.missing_opener(item, by) != DataEnums.Capability.NONE:
+		return 0.0
+	return CompanionVitals.food_gain(item)
+
+
+## Every peer, lo-que-dice-la-tarjeta: the tool `by` is missing to open the food in their hand for a
+## companion of `block`, or NONE. The prompt over it says so (InteractPrompt.tool_lines).
+static func missing_tool(block: CompanionData, by: PlayerBody) -> DataEnums.Capability:
+	var item := held_item(by)
+	if block == null or not block.has_meters or CompanionVitals.food_gain(item) <= 0.0:
+		return DataEnums.Capability.NONE
+	return ItemUser.missing_opener(item, by)
 
 
 # Host, la-jama: `member` is handed `item` from `by`'s hand: it eats one (its hunger rises by `gain`)
@@ -1294,8 +1313,8 @@ func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> Strin
 	var block: CompanionData = member.npc.companion
 	if member.state.hunger >= block.fed_full_at:
 		return FOOD_FULL
-	if not _eats(item, by) or by.inventory.take_from_slot(by.held_slot, 1) < 1:
-		return FOOD_REFUSED
+	if not _eats(item, by) or not ItemUser.hand_over_one(by, by.held_slot):
+		return _refusal(item, by)
 	member.state.hunger = minf(member.state.hunger + gain, CompanionState.FULL)
 	if is_instance_valid(member.body):
 		member.body.show_state(member.state)
@@ -1313,6 +1332,13 @@ func _eats(item: ItemData, by: PlayerBody) -> bool:
 	if CompanionVitals.harmful_food(item, record) or PlantLooks.hides(item, session()):
 		return false
 	return Spoilage.state_at(by, by.held_slot) != Spoilage.State.PODRIDO
+
+
+# Host, lo-que-dice-la-tarjeta: what a companion says of the `item` it will not eat from `by`'s hand: raw,
+# rotten or unknown, or, with nothing else wrong with it, the red tide.
+func _refusal(item: ItemData, by: PlayerBody) -> StringName:
+	var sound: bool = Spoilage.state_at(by, by.held_slot) != Spoilage.State.PODRIDO and not PlantLooks.hides(item, session())
+	return FOOD_RED_TIDE if sound and not CompanionVitals.harmful_food(item) else FOOD_REFUSED
 
 
 # Host, yunior: `member`'s feeder while that player can be followed (alive, on the island and not at

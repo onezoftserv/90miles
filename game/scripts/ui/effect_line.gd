@@ -53,7 +53,8 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 	var gain_sum: Dictionary[int, Vector2] = {}
 	for index: int in action.effects.size():
 		var effect: EffectData = action.effects[index]
-		if not HANDLED.has(effect.kind):
+		# lo-que-dice-la-tarjeta: a gain that comes once a day is not promised again that day.
+		if not HANDLED.has(effect.kind) or not EffectApplier.still_to_be_had(effect, actor, target):
 			continue
 		match effect.kind:
 			EffectData.Kind.METER_ADD:
@@ -65,7 +66,10 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 				if actor != null and EffectApplier.reaches_players_nearby(effect) and not effect.conditions.is_empty() \
 						and not EffectApplier.holds_for(effect, actor, EffectApplier.players_nearby(actor, effect.radius_tiles)):
 					continue
-				var at_once: bool = UseOutcome.tried(effect) and effect.meter != DataEnums.Meter.HUNGER
+				# lo-que-dice-la-tarjeta: one outcome of a roll is a chance, gains too, a meal with its energy
+				# ("A veces Hambre +10 y Energía +10"), and is never added up with what is sure.
+				var rolled: bool = effect.roll_group > 0 and effect.chance < 1.0
+				var at_once: bool = UseOutcome.tried(effect) and effect.meter != DataEnums.Meter.HUNGER and not rolled
 				if at_once and gain_at.has(effect.meter):
 					var sum: Vector2 = gain_sum[effect.meter] + Vector2(effect.amount, shown)
 					gain_sum[effect.meter] = sum
@@ -74,11 +78,14 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 				if at_once:
 					gain_at[effect.meter] = parts.size()
 					gain_sum[effect.meter] = Vector2(effect.amount, shown)
-				parts.append(_meter_part(effect, shown, words, locale))
+				var changes: PackedStringArray = [_meter_part(effect, shown, words, locale)]
 				if UseOutcome.tried(effect) and effect.meter == DataEnums.Meter.HUNGER:
 					var subject := EffectApplier.subject_of(effect, actor, target)
 					var meal: float = subject.meters.tuning.meal_energy if subject != null else 0.0
-					parts.append(_change(DataEnums.Meter.ENERGY, meal, meal if plain else gain.y, words, locale))
+					changes.append(_change(DataEnums.Meter.ENERGY, meal, meal if plain else gain.y, words, locale))
+				if rolled:
+					changes = [words.line(&"effect_maybe", locale) % words.line(&"effect_and", locale).join(changes)]
+				parts.append_array(changes)
 			EffectData.Kind.CURE_STATUS:
 				if not cures.has(effect.status):
 					cures.append(effect.status)
@@ -122,11 +129,16 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 				parts.append(words.line(&"effect_drain", locale) % [words.meter_word(effect.meter, locale), _times(effect.multiplier)])
 			EffectData.Kind.APPLY_STATUS:
 				# cae-mal: the harm a draining status does is said: "veneno", or "A veces veneno" when
-				# it is a chance (raw fish). Visions keep their own words elsewhere.
+				# it is a chance (raw fish). lo-que-dice-la-tarjeta: so are the visions, with the doses they
+				# take when it is more than one ("2 seguíos: visiones": the rum).
 				# por-encima-de-lo-dicho: once, however many ways there are to it (raw fish and the red tide),
-				# and never one that can't happen to who eats it now (the Pescador's raw fish).
-				if EffectApplier.DRAINING.has(effect.status) and (actor == null or ConditionCheck.all_hold(effect.conditions, actor)):
+				# and never one that can't happen to who takes it now (the Pescador's raw fish).
+				var visions: bool = effect.status == DataEnums.Status.HALLUCINATING
+				var taker := EffectApplier.subject_of(effect, actor, target)
+				if (visions or EffectApplier.DRAINING.has(effect.status)) and (taker == null or ConditionCheck.all_hold(effect.conditions, taker)):
 					var status: String = words.status_word(effect.status, locale)
+					if visions and effect.count > 1:
+						status = words.line(&"effect_doses", locale) % [effect.count, status]
 					var harm: String = words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status
 					var told: PackedStringArray = harms if brief else parts
 					if not told.has(harm):

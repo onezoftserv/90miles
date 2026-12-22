@@ -21,11 +21,11 @@ const KEPT: Dictionary[StringName, Array] = {
 	RECORD: [&"flags", &"creature_counts", &"kills", &"launches", &"claims"],
 	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
-	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
+	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_poison_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
 		&"promise_health", &"free_revives", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
 		&"heat", &"energy", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
-		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed",
+		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed", &"gains_taken",
 		&"status_flags", &"downed_time_left_s", &"downed", &"last_stand", &"came_back"],
 	OFICIO: [&"_learned", &"_lent"],
 	PRACTICA: [&"_xp", &"_own"],

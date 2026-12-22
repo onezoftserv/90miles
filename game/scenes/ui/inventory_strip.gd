@@ -700,12 +700,14 @@ func card_text(index: int) -> ItemCardText:
 		return ItemCardText.new()
 	var locale := _locale()
 	var solo: bool = session == null or not is_instance_valid(session) or session.peer_ids().size() <= 1
-	return ItemCardText.build(item, body.inventory.slots[index], body, card_tuning, text, locale, recipes_for(item, locale), solo)
+	var rotten: bool = Spoilage.state_at(body, index) == Spoilage.State.PODRIDO
+	return ItemCardText.build(item, body.inventory.slots[index], body, card_tuning, text, locale, recipes_for(item, locale, rotten), solo)
 
 
-## The names of the recipes `item` goes into, by id or by one of its tags, in the catalog's order.
-func recipes_for(item: ItemData, locale: String) -> PackedStringArray:
-	var key: String = "%s|%s" % [item.id, locale]
+## The names of the recipes `item` goes into, by id or by one of its tags, in the catalog's order. One
+## `rotten` counts for no tag (la-sal: "un pescado" is never a podrido one), only by its id.
+func recipes_for(item: ItemData, locale: String, rotten: bool = false) -> PackedStringArray:
+	var key: String = "%s|%s|%s" % [item.id, locale, rotten]
 	if _recipe_names.has(key):
 		return _recipe_names[key]
 	var names: PackedStringArray = []
@@ -717,7 +719,7 @@ func recipes_for(item: ItemData, locale: String) -> PackedStringArray:
 		for stage: BuildStageData in recipe.stages:
 			takes = takes or (stage != null and stage.inputs.has(item.id))
 		for tag: DataEnums.ItemTag in recipe.input_tags:
-			takes = takes or item.tags.has(tag)
+			takes = takes or (item.tags.has(tag) and not rotten)
 		var recipe_name: String = recipe.get_display_name(locale)
 		if takes and not recipe_name.is_empty() and not names.has(recipe_name):
 			names.append(recipe_name)
@@ -759,6 +761,8 @@ func _update_card() -> void:
 	var held := body.inventory.slots[selected]
 	# Freshness left is read to the 10 s: the card says minutes, or seconds under two minutes.
 	var inputs: Array = [selected, held.item_id, held.count, held.uses_left, _locale(), body.inventory.tuning.weight_limit, floori(ItemCardText.spoil_left(held, card_tuning) / 10.0)]
+	# lo-que-dice-la-tarjeta: and the card of food that turns while it is read turns with it.
+	inputs.append(Spoilage.state_at(body, selected))
 	# fruta-roja: an open card of an unknown plant turns into the whole card once it is named.
 	inputs.append(PlantLooks.hides(ItemUser.item_at(body, selected), body))
 	inputs.append(Letra.size)
@@ -987,7 +991,8 @@ func cures_now(index: int) -> bool:
 # What the refusal check reads besides the inventory: being at sea, being down, the meters (whole
 # points: a use is wasted only within a point of full) and the statuses.
 func _dimming_inputs() -> Array:
-	var inputs: Array = [at_sea(), body.downed, body.meters.status_flags]
+	# lo-que-dice-la-tarjeta: and what comes once a day, already had or to be had again.
+	var inputs: Array = [at_sea(), body.downed, body.meters.status_flags, body.meters.gains_taken, WeatherManager.sky.clock.day]
 	for meter: DataEnums.Meter in [DataEnums.Meter.THIRST, DataEnums.Meter.HUNGER, DataEnums.Meter.HEAT, DataEnums.Meter.ENERGY, DataEnums.Meter.MORALE, DataEnums.Meter.HEALTH]:
 		inputs.append(roundi(body.meters.value(meter)))
 	return inputs
