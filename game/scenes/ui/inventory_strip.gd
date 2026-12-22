@@ -404,6 +404,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		# efecto-entero: a use that wants a lit fire near (wild tobacco) says so.
 		if missing != null and missing.kind == ConditionData.Kind.LIT_FIRE_NEARBY and not missing.negate:
 			return text.refusal(&"need_fire", locale)
+		# la-sal: the only catch carried is podrido, and salt keeps none of that.
+		if missing != null and missing.sound_only and _carries_rotten(looked):
+			return text.refusal(&"rotten_catch", locale)
 		# el-canal-68: a use that works only so far out (the VHF, near the Keys) hears nobody.
 		if reads_band(missing):
 			return text.refusal(&"no_signal", locale)
@@ -412,6 +415,15 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		if not phrase.is_empty():
 			return text.refusal(CONDITION_KEY, locale) % phrase
 	return text.refusal(REFUSAL_KEYS.get(reason, NOT_NOW_KEY), locale)
+
+
+# la-sal: whether the player carries, gone podrido, something a use of `item` takes only while sound.
+func _carries_rotten(item: ItemData) -> bool:
+	for action: ItemUseData in item.uses:
+		for condition: ConditionData in action.conditions:
+			if condition.kind == ConditionData.Kind.HAS_ITEM and condition.sound_only and body.inventory.count_id(condition.ref_id) > 0:
+				return true
+	return false
 
 
 ## el-canal-68: whether `condition` reads the distance band (DISTANCE_BAND_IS), alone or among the

@@ -109,6 +109,8 @@ enum Scope {
 @export_group("Counting")
 ## HAS_ITEM/HAS_ITEM_TAG: remove matched items when the owner fires; HAS_CAPABILITY: spend 1 use.
 @export var consume: bool = false
+## HAS_ITEM: food gone podrido does not count (la-sal: salt keeps no rotten catch).
+@export var sound_only: bool = false
 ## Counts at most once per in-game day.
 @export var distinct_days: bool = false
 

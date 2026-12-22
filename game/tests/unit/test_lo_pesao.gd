@@ -288,7 +288,7 @@ func test_a_find_left_by_the_raft_rides_to_the_next_island() -> void:
 	var near := keeper.lay(BATTERY, raft.position + Vector2(20.0, 0.0))
 	var second := keeper.lay(MOTOR, raft.position + Vector2(-20.0, 0.0))
 	var far := keeper.lay(DRUM, raft.position + Vector2(200.0, 0.0))
-	keeper._on_route_started(&"raft", [1] as Array[int])
+	keeper.load_cargo(raft)
 	assert_true(near.consumed, "the one beside the raft is aboard")
 	assert_false(second.consumed, "the raft takes one")
 	assert_false(far.consumed)
