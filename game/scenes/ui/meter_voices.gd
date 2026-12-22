@@ -322,16 +322,12 @@ func voice_of(player: PlayerBody) -> MeterVoice:
 	return _voices.get(player)
 
 
-## Lets `bubble`'s label wrap at `width` pixels, kept centred over the speaker; the bubble places
+## Lets `bubble`'s label wrap at `width` pixels at most, kept centred over the speaker; the bubble places
 ## itself by the label's height, so a line of several rows grows upwards.
 static func wrap_bubble(bubble: SpeechBubble, width: float) -> void:
 	if bubble == null or bubble.label == null or width <= 0.0:
 		return
-	var label: Label = bubble.label
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.position.x = -width / 2.0
-	label.size.x = width
-	label.custom_minimum_size.x = width
+	bubble.fit(width)
 
 
 # Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, or held.

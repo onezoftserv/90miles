@@ -125,8 +125,7 @@ func open(hud: RunHud) -> void:
 	panel.trades = self
 	hud.add_child(panel)
 	panel.bind(keeper.session, hud)
-	panel.opened.connect(func() -> void: hud.list_open = true)
-	panel.closed.connect(func() -> void: hud.list_open = false)
+	hud.follow_list(panel)
 
 
 # The talk with a trader this peer's player has met ran to its end: the panel opens. la-foto: not

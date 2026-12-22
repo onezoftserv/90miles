@@ -1,2 +1,0 @@
-## 7. Milestone E
-- [x] `reirse-de-to`: people laugh at their problems (owner, 2026-12-22; built 2026-12-22). About 115 lines that were only sad now laugh too, in Spanish and English: Ramón, Caridad, Alfredo, Marisol, Yunior, Tomás, the endings with a loss, the rites and the crosses, the libreta; the facts stay. `docs/LORE.md` has the new rule and `test_reirse_de_to.gd` lists every line that speaks of a death with its laugh.
