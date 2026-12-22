@@ -1,0 +1,2 @@
+### Whole-run review (2026-12-22)
+- [x] `desde-el-cayo`: somebody to meet from the second crossing on (2026-12-22). The castaway, the tangled turtle, the dolphins and the other raft were meant to drift by from the crossing that leaves the coast cay on, but they asked for a ramp stage that starts one island later, so the first two crossings met nobody. They now name the first island they may be met leaving; no chance changes

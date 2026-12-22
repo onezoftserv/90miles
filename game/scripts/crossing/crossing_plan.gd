@@ -31,11 +31,12 @@ static func create(length: float, list: Array[RefCounted] = []) -> CrossingPlan:
 ## own. The shark pass comes by the band's chance; the other beats are paced (design.md D8).
 ## la-travesia "The ramp": `stage` (Journey.stage of the island left) makes it longer and shifts the
 ## beat weights and the shark chance; `final` (the crossing that lands the party) runs the longest.
-## Stage 0 rolls exactly as before, with the same draws.
+## Stage 0 rolls exactly as before, with the same draws. `left` (the journey's place of the island left, 1 the
+## sandbar) says who may be met on the way (EncounterTuning.from_island).
 ## la-misma-mar: `rng` gives one number and each part (the length, the squall, the sharks, the beats, what is
 ## added to them) has its own dice from it (SeaDice.part), so a squall already in the sky or a bigger party
 ## changes that part and not the whole sea.
-static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, rng: RandomNumberGenerator, tuning: CrossingTuning, riders: int = 1, stage: int = 0, final: bool = false) -> CrossingPlan:
+static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, rng: RandomNumberGenerator, tuning: CrossingTuning, riders: int = 1, stage: int = 0, final: bool = false, left: int = 1) -> CrossingPlan:
 	var plan := CrossingPlan.new()
 	var base: int = rng.randi()
 	plan.length_s = tuning.length_at(SeaDice.part(base, &"length").randf_range(route.duration_s.x, route.duration_s.y), stage, final, route.duration_s.y)
@@ -54,7 +55,7 @@ static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, 
 		has_shark = false
 	plan._pace(route, band, SeaDice.part(base, &"beats"), tuning, maxi(riders, 1), has_shark, stage)
 	plan._sort()
-	plan._roll_extras(route, SeaDice.part(base, &"extras"), tuning, stage)
+	plan._roll_extras(route, SeaDice.part(base, &"extras"), tuning, stage, left)
 	plan._sort()
 	return plan
 
@@ -399,7 +400,7 @@ func _sort() -> void:
 # the middle of a gap between two beats that leaves the pacing's minimum on both sides, outside the
 # calm start, a squall's blow and the reef line, so the pacing's limits still hold. Rolled with
 # `extra`, a generator of their own: the paced beats' takes no draw.
-func _roll_extras(route: RouteData, extra: RandomNumberGenerator, tuning: CrossingTuning, stage: int) -> void:
+func _roll_extras(route: RouteData, extra: RandomNumberGenerator, tuning: CrossingTuning, stage: int, left: int) -> void:
 	if route == null or route.riders_swim or route.vessel_integrity <= 0:
 		return
 	var swell := SwellTuning.standard()
@@ -423,7 +424,7 @@ func _roll_extras(route: RouteData, extra: RandomNumberGenerator, tuning: Crossi
 		var adrift: int = tuning.flotsam_items.find(encounter.piece_id) if encounter != null else -1
 		if encounter != null and encounter.own_dice:
 			continue
-		if adrift < 0 or slots.is_empty() or extra.randf() >= encounter.chance_at(steps):
+		if adrift < 0 or slots.is_empty() or extra.randf() >= encounter.chance_at(steps, left):
 			continue
 		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
 		var sign_value: int = 1 if extra.randf() < 0.5 else -1
@@ -446,7 +447,7 @@ func _roll_extras(route: RouteData, extra: RandomNumberGenerator, tuning: Crossi
 			continue
 		var dice := RandomNumberGenerator.new()
 		dice.seed = hash([extra.seed, String(encounter.piece_id)])
-		if dice.randf() >= encounter.chance_at(steps):
+		if dice.randf() >= encounter.chance_at(steps, left):
 			continue
 		var at: float = slots.pop_at(dice.randi_range(0, slots.size() - 1))
 		var sign_value: int = 1 if dice.randf() < 0.5 else -1
