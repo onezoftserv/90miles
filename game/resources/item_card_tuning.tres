@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_tuning")
-width_px = 264.0
+width_px = 268.0
 bottom_y = 304.0
-pad_px = 4.0
+pad_px = 6.0
 row_px = 10.0
 max_rows = 16
 max_uses = 3
@@ -22,6 +22,7 @@ tool_kind_words = Dictionary[StringName, PackedStringArray]({
 &"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what's buried"),
 &"car_shaft": PackedStringArray("destrabar el eje del almendrón", "free the almendrón's drive shaft"),
 &"harvest": PackedStringArray("cosechar más rápido", "harvest faster"),
+&"net": PackedStringArray("zafar a la Vieja de la red", "cut La Vieja out of the net"),
 &"nail_plate": PackedStringArray("sacarle clavos al carguero", "pry nails out of the freighter"),
 &"palm": PackedStringArray("tumbar cocos", "knock coconuts down"),
 &"repair": PackedStringArray("remendar más rápido", "mend things faster")
