@@ -91,6 +91,27 @@ func test_solo_a_tap_on_the_raft_says_to_hold_once_it_has_what_it_needs() -> voi
 	assert_signal_emit_count(hud.prompt, "tapped_a_hold", 1, "laid down: now it is work")
 
 
+func test_solo_a_tap_on_a_fire_says_nothing_and_the_work_goes_on() -> void:
+	_run()
+	var recipe := GameState.content.get_entry(&"recipes", &"fire") as RecipeData
+	var spot: Vector2 = body.global_position
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		(node as Interactable).enabled = false
+	var site := body.crafter.place_site(recipe, session.to_local(spot), session)
+	for id: StringName in recipe.inputs:
+		body.inventory.add(id, recipe.inputs[id])
+	body.inventory.add(&"dry_grass", 1)
+	hud.prompt.tick(STEP_S)
+	watch_signals(hud.prompt)
+	_press(2)
+	assert_true(site.inputs_complete(), "the wood is in: %s" % [site.stage_missing_items()])
+	_press(2)
+	var before: float = site.progress()
+	body.crafter.advance(STEP_S)
+	assert_gt(site.progress(), before, "it is built with the button up")
+	assert_signal_not_emitted(hud.prompt, "tapped_a_hold", "suelta-al-caer: nothing to hold")
+
+
 func test_solo_a_tap_after_a_hold_is_no_question() -> void:
 	_run()
 	body.global_position = _palm().global_position + Vector2(0.0, 6.0)

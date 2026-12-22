@@ -132,6 +132,9 @@ const MAX_PLAYERS: int = NetPeers.MAX_PLAYERS
 const LOOK_SLOTS: int = NetPeers.MAX_PLAYERS
 ## A peer may shoo a creature at most this often.
 const SHOO_INTERVAL_S: float = 0.25
+## suelta-al-caer: how long a client waits for a host that has gone silent, the longest the host itself waits
+## for a client.
+const HOST_GIVEN_UP_S: float = NetPeers.TIMEOUT_MAX_MS / 1000.0
 ## A dropped client's player stays downed this long before it is removed.
 const DISCONNECT_DOWNED_S: float = 90.0
 ## A connected peer that sends no join request within this time is disconnected.
@@ -686,6 +689,16 @@ func is_silent(peer_id: int) -> bool:
 	return player != null and player.net.net_silent and not is_dropped(peer_id)
 
 
+# suelta-al-caer: a client whose host has said nothing for HOST_GIVEN_UP_S hangs up itself, and the poll
+# tells everyone as it does when the host hangs up (`_on_server_disconnected`). ENet asks again after twice as
+# long each time, so after a line that stuttered it could take over a minute to say so, of the 90 s the
+# player's place is kept.
+func _give_host_up(line: MultiplayerPeer) -> void:
+	if line.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		line.close()
+		multiplayer.poll()
+
+
 # amigo-sin-senal. Host: counts every client's silence and writes it into their bodies' synced state.
 # Client: says it is here, whatever its player is doing (a downed or captive one sends no intents),
 # unless it waits for the host itself: then it is as good as gone to the others.
@@ -702,6 +715,10 @@ func _step_line(delta: float) -> void:
 		return
 	_beat_left_s -= delta
 	var mine := body(multiplayer.get_unique_id())
+	if mine != null and mine.net.waits_for_host() and mine.net.silent_s >= HOST_GIVEN_UP_S:
+		# Once this frame is over: the session is not half a client and half offline in the middle of it.
+		_give_host_up.call_deferred(line)
+		return
 	if _beat_left_s > 0.0 or mine == null or mine.net.waits_for_host():
 		return
 	_beat_left_s = LineWatch.BEAT_S

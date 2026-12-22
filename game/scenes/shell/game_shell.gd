@@ -245,10 +245,17 @@ func _on_go_on() -> void:
 		show_title()
 
 
+# suelta-al-caer: the title again, on the button that opened the page just closed, so a pad or the keys go
+# on from there.
+func _title_at(button: StringName) -> void:
+	show_title()
+	(screen as TitleScreen).focus_button(button)
+
+
 func show_settings() -> void:
 	var settings_screen := _show(SETTINGS_SCENE, Flow.SETTINGS) as SettingsScreen
 	settings_screen.bind(settings)
-	settings_screen.back_requested.connect(show_title)
+	settings_screen.back_requested.connect(_title_at.bind(&"Settings"))
 	settings_screen.display_changed.connect(_on_display_changed)
 	settings_screen.comfort_changed.connect(apply_comfort)
 	settings_screen.speech_changed.connect(apply_speech)
@@ -261,7 +268,7 @@ func show_settings() -> void:
 func show_credits() -> void:
 	var credits_screen := _show(CREDITS_SCENE, Flow.CREDITS) as CreditsScreen
 	credits_screen.show_credits(load(ArtCredits.STANDARD_PATH) as ArtCredits)
-	credits_screen.back_requested.connect(show_title)
+	credits_screen.back_requested.connect(_title_at.bind(&"Credits"))
 
 
 ## ui-shell "Controles card" (run-menu design D6): on paper, offline; Volver and Esc go back to the
@@ -270,9 +277,7 @@ func show_controls() -> void:
 	var card := _show(CONTROLS_SCENE, Flow.CONTROLS) as ControlsCard
 	card.offer_keys(settings)
 	card.keys_changed.connect(apply_keys)
-	card.back_requested.connect(func() -> void:
-		show_title()
-		(screen as TitleScreen).focus_button(&"Controls"))
+	card.back_requested.connect(_title_at.bind(&"Controls"))
 
 
 ## los-recuerdos: the Recuerdos page, with this install's profile; Volver and Esc go back to the
@@ -280,9 +285,7 @@ func show_controls() -> void:
 func show_recuerdos() -> void:
 	var page := _show(RECUERDOS_SCENE, Flow.RECUERDOS) as RecuerdosScreen
 	page.show_profile(Perfil.load_from(Perfil.path_beside(settings_path)))
-	page.back_requested.connect(func() -> void:
-		show_title()
-		(screen as TitleScreen).focus_button(&"Recuerdos"))
+	page.back_requested.connect(_title_at.bind(&"Recuerdos"))
 
 
 ## comodidad: what every cue, window and grip on this screen reads.

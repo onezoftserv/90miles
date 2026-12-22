@@ -8,6 +8,8 @@
 #   GODOT=godot tools/net/coop_full_run.sh --seed=1
 # COOP_LINK puts a bad line between the clients and the host (tools/net/udp_relay.py, on COOP_PORT + 1):
 # "<delay ms> <jitter ms> <loss %> [reorder %]" each way, for example COOP_LINK="80 30 2". Never in CI.
+# COOP_SCENE plays another scene of game/tests/manual the same way: one_press_coop (with COOP_PARTY=2 and
+# COOP_LINK="0 0 0", so the run can stop the line) checks "one press" between two programs.
 # Logs: $COOP_LOGS (default /tmp/coop_full_run_logs)/host.log, client1.log, client2.log, client3.log.
 set -uo pipefail
 
@@ -17,6 +19,7 @@ logs="${COOP_LOGS:-/tmp/coop_full_run_logs}"
 limit_s="${COOP_TIMEOUT_S:-1700}"
 party="${COOP_PARTY:-4}"
 link="${COOP_LINK:-}"
+scene="${COOP_SCENE:-coop_full_run}"
 join_port="$port"
 dir="$(mktemp -d)"
 mkdir -p "$logs"
@@ -25,8 +28,8 @@ rm -f "$logs"/host.log "$logs"/client*.log
 run() {
 	local to="$1"
 	shift
-	timeout "$limit_s" "$godot" --headless --path game res://tests/manual/coop_full_run.tscn -- \
-		--port="$to" --dir="$dir" "$@"
+	timeout "$limit_s" "$godot" --headless --path game "res://tests/manual/$scene.tscn" -- \
+		--port="$to" --dir="$dir" --relay-pid="${relay_pid:-0}" "$@"
 }
 
 relay_pid=""

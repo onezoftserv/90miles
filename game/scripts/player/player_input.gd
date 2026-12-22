@@ -16,6 +16,9 @@ const HOLD_TAP_TICKS: int = 8
 ## peer's own intents. "Un toque en vez de mantener": a press of interact stays down for as long as the
 ## work it began goes on (PlayerBody.hud_keeps_press), and gets loose of a grip by itself.
 static var one_press: bool = false
+## suelta-al-caer: how long after the work one press was holding ended by itself (the fish is in, the
+## teammate is up) the next press begins nothing: a hand on its way to let go is that late.
+const END_REST_TICKS: int = 18
 ## "Agacharse y correr con un toque": a press ducks or runs until the next one.
 static var toggles_pace: bool = false
 ## A run by one press outlasts a stop this short: changing direction is no stop.
@@ -29,6 +32,8 @@ var _crouch: PressLatch = PressLatch.new()
 var _run: PressLatch = PressLatch.new()
 var _stood_s: float = 0.0
 var _was_gripped: bool = false
+# What the press was on, as the HUD last said: work that lasts, not a hold that fills.
+var _lasted: bool = false
 
 
 func _init() -> void:
@@ -83,7 +88,12 @@ func _interact_wanted(body: PlayerBody) -> bool:
 		# The press went to a window, or got the player loose: it holds nothing after that.
 		_interact.let_go()
 	_was_gripped = gripped
-	return _interact.read(one_press, down, gripped or (body != null and body.hud_keeps_press)) and not held_by_hud
+	var was_holding: bool = _interact.holds() and _lasted
+	var wanted: bool = _interact.read(one_press, down, gripped or (body != null and body.hud_keeps_press))
+	_lasted = body != null and body.hud_press_lasts
+	if was_holding and not down and not _interact.on and body.intent.direction == Vector2.ZERO:
+		_interact.rest(END_REST_TICKS)
+	return wanted and not held_by_hud
 
 
 func _crouch_wanted(body: PlayerBody) -> bool:

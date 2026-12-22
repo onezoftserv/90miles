@@ -66,6 +66,8 @@ var settings: GameSettings
 ## The open view (Ajustes, Controles or the question), or null when the buttons show.
 var view: Control = null
 var _opener: Button = null
+# The open view came straight from play, by the map's own button.
+var _from_play: bool = false
 var _held_body: PlayerBody = null
 # el-mando-entero: a panel (the crafting list, a talk) already held the player when the menu opened
 # over it, so closing the menu leaves the hold to that panel.
@@ -139,7 +141,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if view != null:
-		close_view()
+		_back()
 	else:
 		resume()
 	if is_inside_tree():
@@ -210,7 +212,7 @@ func open_map() -> void:
 	var page := (load(MAP_SCENE) as PackedScene).instantiate() as MapPage
 	_open_view(page, map_button)
 	page.bind(session)
-	page.back_requested.connect(close_view)
+	page.back_requested.connect(_back)
 
 
 ## el-mapa: the map key. With the map open it closes the menu; otherwise it opens the menu, if it is
@@ -218,9 +220,11 @@ func open_map() -> void:
 func toggle_map() -> bool:
 	if visible and view is MapPage:
 		return resume()
-	if not visible and not open():
+	var from_play: bool = not visible
+	if from_play and not open():
 		return false
 	open_map()
+	_from_play = from_play
 	return true
 
 
@@ -292,8 +296,18 @@ func ask_abandon() -> void:
 	box.cancelled.connect(close_view)
 
 
+# suelta-al-caer: B, Esc or "Volver" on an open view. The map its own button opened from play goes back to
+# play, as that button does; any other view goes back to the menu it was opened from.
+func _back() -> void:
+	if _from_play:
+		resume()
+	else:
+		close_view()
+
+
 ## Closes the open view and gives the focus back to the button that opened it.
 func close_view() -> void:
+	_from_play = false
 	if view == null:
 		return
 	var closing: Control = view

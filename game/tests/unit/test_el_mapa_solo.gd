@@ -112,14 +112,28 @@ func test_solo_m_opens_the_map_with_the_run_frozen_and_closes_it() -> void:
 	assert_true(paper.encloses(chart.get_global_rect()), "the chart on the paper")
 	assert_true(chart.get_global_rect().has_point(chart.global_position + Vector2(marks[0][1] as Vector2i)), "the mark on the chart")
 	assert_eq(get_viewport().gui_get_focus_owner(), page.back_button, "Volver focused")
-	# Esc: back to the menu, with Mapa focused.
+	# suelta-al-caer: opened straight from play, Esc or Volver goes straight back to play.
+	_press(&"ui_cancel")
+	await wait_process_frames(1)
+	assert_null(menu.view, "Esc closes the page")
+	assert_false(menu.visible, "and the menu nobody asked for")
+	assert_false(get_tree().paused, "the run goes on")
+	_press(PauseMenu.MAP_ACTION)
+	await wait_process_frames(2)
+	(menu.view as MapPage).back_button.pressed.emit()
+	await wait_process_frames(1)
+	assert_false(menu.visible, "Volver too")
+	# The menu's Mapa opens it: Esc, back to the menu, with Mapa focused.
+	assert_true(menu.open())
+	menu.map_button.pressed.emit()
+	await wait_process_frames(1)
 	_press(&"ui_cancel")
 	await wait_process_frames(1)
 	assert_null(menu.view, "Esc closes the page")
 	assert_true(menu.visible, "back on the menu")
 	assert_eq(get_viewport().gui_get_focus_owner(), menu.map_button, "Mapa focused again")
 	assert_true(get_tree().paused, "still frozen")
-	# The menu's Mapa opens it; M closes it all and the run goes on.
+	# M closes it all and the run goes on.
 	menu.map_button.pressed.emit()
 	await wait_process_frames(1)
 	assert_true(menu.view is MapPage, "Mapa opens it from the menu")

@@ -514,6 +514,7 @@ func tick(delta: float) -> void:
 		_held_s += delta
 	if is_instance_valid(body):
 		body.hud_keeps_press = false
+		body.hud_press_lasts = false
 	if not _can_show():
 		_hide()
 		return
@@ -538,6 +539,7 @@ func tick(delta: float) -> void:
 		_press.advance(delta)
 		_pressed_s += delta
 		body.hud_keeps_press = _goes_on()
+		body.hud_press_lasts = body.hud_keeps_press and not _press.running
 	var shown := _lines_for(target)
 	shown.append_array(bag_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
@@ -665,14 +667,15 @@ func _lock_pressed() -> void:
 
 
 # dicho-a-tiempo: whether the press just let go was on work that goes on only while the button is held:
-# a timed hold still running, or a build site with all its stage needs, or one with the raft's jobs.
+# a timed hold still running, or a staged build site with all its stage needs.
 func _wanted_holding(on: Interactable) -> bool:
 	if not is_instance_valid(on) or not on.enabled:
 		return false
 	if _press.target == on and _press.running and _press.duration_s > 0.0:
 		return true
 	var site := on.get_parent() as BuildSite
-	return site != null and site.recipe != null and not site.built and site_lines(site, text, _locale()).is_empty()
+	# suelta-al-caer: only staged work waits for the button. A fire and the raft's jobs go on by themselves.
+	return site != null and site.recipe != null and site.recipe.is_staged() and not site.built and site_lines(site, text, _locale()).is_empty()
 
 
 # What the host's press would reach now: the picker's choice among this peer's interactables.

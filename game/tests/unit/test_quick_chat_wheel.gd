@@ -122,3 +122,41 @@ func test_the_quick_chat_button_is_q_and_the_right_shoulder() -> void:
 			buttons.append((event as InputEventJoypadButton).button_index)
 	assert_eq(keys, [KEY_Q] as Array[int])
 	assert_eq(buttons, [JOY_BUTTON_RIGHT_SHOULDER] as Array[int])
+
+
+func test_a_pad_points_with_its_stick_and_never_with_the_mouse_beside_it() -> void:
+	var wheel := _wheel()
+	var before: InputLabels.Device = InputLabels.current
+	wheel.position = wheel.get_global_mouse_position() + Vector2(0.0, 80.0)
+	watch_signals(wheel)
+	Input.action_press(QuickChatWheel.ACTION)
+	InputLabels.current = InputLabels.Device.KEYBOARD
+	wheel._process(0.0)
+	wheel._process(QuickChatWheel.TAP_S)
+	assert_eq(wheel.selected, 0, "the mouse lies over the first phrase")
+	InputLabels.current = InputLabels.Device.GAMEPAD
+	wheel._process(0.1)
+	assert_eq(wheel.selected, -1, "the stick is at its centre")
+	Input.action_release(QuickChatWheel.ACTION)
+	wheel._process(0.1)
+	InputLabels.current = before
+	assert_false(wheel.visible)
+	assert_signal_not_emitted(wheel, "phrase_picked")
+
+
+func test_with_one_press_the_phrase_stays_a_moment_after_the_stick_springs_back() -> void:
+	var wheel := _wheel()
+	wheel.open()
+	wheel.aim_stick(Vector2.RIGHT, 0.1)
+	wheel.aim_stick(Vector2.ZERO, 0.1)
+	assert_eq(wheel.selected, -1, "holding the button, the stick is held too")
+	PlayerInput.one_press = true
+	wheel.aim_stick(Vector2.RIGHT, 0.1)
+	wheel.aim_stick(Vector2.ZERO, QuickChatWheel.KEEP_S * 0.5)
+	assert_eq(wheel.selected, 2, "one hand presses after it pointed")
+	wheel.aim_stick(Vector2.LEFT, 0.1)
+	wheel.aim_stick(Vector2.ZERO, QuickChatWheel.KEEP_S * 0.9)
+	assert_eq(wheel.selected, 6, "each pointing counts from its own end")
+	wheel.aim_stick(Vector2.ZERO, QuickChatWheel.KEEP_S * 0.2)
+	PlayerInput.one_press = false
+	assert_eq(wheel.selected, -1, "and then nothing is picked")
