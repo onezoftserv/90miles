@@ -2,8 +2,9 @@ class_name InviteScreen
 extends Control
 ## la-invitacion (ui-shell "Inviting from another house"): how a friend who is not in the host's house
 ## gets in: the port to open in the router, the public address to look up, and one press that copies a
-## whole invitation to send. The address the host writes is kept on this computer. Opened from the
-## host's lobby and, in a run, from its menu; never in solo.
+## whole invitation to send. abrir-por-internet: or one press that has the router do both. The address the
+## host writes is kept on this computer. Opened from the host's lobby and, in a run, from its menu; never
+## in solo.
 
 signal back_requested
 
@@ -18,6 +19,19 @@ const COPIED: String = "Copiada. Mándasela a tu amigo: la pega entera en «Unir
 const BLANK: String = "Escribe tu IP pública, la que sale al buscar «cuál es mi IP»."
 const WRONG: String = "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 const INSIDE: String = "Esa dirección solo sirve dentro de tu casa. Busca «cuál es mi IP»."
+const OPEN_IT: String = "Abrir por internet"
+const CLOSE_IT: String = "Cerrar por internet"
+const OFFER: String = "Un toque: el juego le pide al router que deje entrar a tus amigos, y lo cierra cuando acabe la partida."
+## What the window says of the router, by RouterPort.State.
+const ROUTER_LINES: Dictionary[int, String] = {
+	RouterPort.State.CLOSED: OFFER,
+	RouterPort.State.ASKING: "Hablando con tu router... Puede tardar unos segundos.",
+	RouterPort.State.OPEN: "Abierto. Copia la invitación y mándala. Se cierra cuando acabe la partida.",
+	RouterPort.State.NO_ROUTER: "El router no contesta: puede que tenga eso apagado (se llama UPnP). A mano:",
+	RouterPort.State.REFUSED: "El router dijo que no. A mano:",
+	RouterPort.State.SHARED: "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo.",
+}
+const OPEN_BLIND: String = "Abierto, pero el router no dice tu IP pública. Busca en internet «cuál es mi IP» y escríbela aquí."
 const ERROR_STYLE: StringName = &"ErrorLabel"
 
 var settings: GameSettings = null
@@ -25,9 +39,12 @@ var port: int = NetPeers.DEFAULT_PORT
 ## Puts a text on the clipboard. Tests replace it.
 var copy: Callable = DisplayServer.clipboard_set
 
+var _router: RouterPort = null
 # The status line's look when it is not an error: paper's, or the run's.
 var _calm_style: StringName = &"PanelLabel"
 
+@onready var router_line: Label = %RouterLine
+@onready var router_button: Button = %Router
 @onready var steps: Label = %Steps
 @onready var field: LineEdit = %Address
 @onready var copy_button: Button = %Copy
@@ -39,6 +56,7 @@ var _calm_style: StringName = &"PanelLabel"
 func _ready() -> void:
 	help.text = HELP
 	copy_button.pressed.connect(give)
+	router_button.pressed.connect(_on_router_pressed)
 	field.text_submitted.connect(func(_text: String) -> void: give())
 	back_button.pressed.connect(back_requested.emit)
 	PadKeyboard.serve(field, PadKeyboard.Kind.ADDRESS, ASKS)
@@ -52,6 +70,38 @@ func bind(source: GameSettings, open_port: int, home_address: String) -> void:
 	var router: String = USUAL_ROUTER if home_address.is_empty() else home_address.get_slice(".", 0) + "." + home_address.get_slice(".", 1) + "." + home_address.get_slice(".", 2) + ".1"
 	steps.text = Habla.t(STEPS) % [router, port, home_address if not home_address.is_empty() else Habla.t(THIS_COMPUTER)]
 	field.text = settings.public_address if settings != null else ""
+	_router = NetManager.backend.router_port() if NetManager.backend != null else null
+	router_button.visible = _router != null
+	router_line.visible = _router != null
+	if _router == null:
+		(field if field.text.is_empty() else copy_button).grab_focus()
+		return
+	if not _router.changed.is_connected(_show_router):
+		_router.changed.connect(_show_router)
+	router_button.grab_focus()
+	_show_router()
+
+
+func _on_router_pressed() -> void:
+	if _router.state == RouterPort.State.OPEN:
+		_router.close()
+	else:
+		_say("", _calm_style)
+		_router.open(port)
+
+
+# The steps by hand are for whoever has not got the router to do it.
+func _show_router() -> void:
+	var now: RouterPort.State = _router.state
+	var open: bool = now == RouterPort.State.OPEN
+	router_line.text = OPEN_BLIND if open and _router.address.is_empty() else ROUTER_LINES[now]
+	router_button.text = CLOSE_IT if open else OPEN_IT
+	router_button.disabled = now == RouterPort.State.ASKING
+	steps.visible = not open and now != RouterPort.State.SHARED
+	if not open:
+		return
+	if not _router.address.is_empty():
+		field.text = _router.address if _router.outside_port == port else NetPeers.spoken_address(_router.address, _router.outside_port)
 	(field if field.text.is_empty() else copy_button).grab_focus()
 
 

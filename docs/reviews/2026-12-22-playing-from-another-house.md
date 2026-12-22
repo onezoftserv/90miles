@@ -1,10 +1,10 @@
 # Playing from another house: the options
 
-Written 2026-12-22 with `la-invitacion`. Today the host opens UDP port 7777 on their router by hand, and the game explains how. That works for a patient host whose internet company gives them an address of their own. It cannot work where the company shares one address among clients. These are the ways to do without it. Prices and limits are as their pages said in December 2026 and were not tried.
+Written 2026-12-22 with `la-invitacion`, before `abrir-por-internet` built the first option. Then the host opened UDP port 7777 on their router by hand, and the game explained how. That works for a patient host whose internet company gives them an address of their own. It cannot work where the company shares one address among clients. These are the ways to do without it. Prices and limits are as their pages said in December 2026 and were not tried.
 
 | Option | What the players do | What it asks of you | Works with a shared address |
 | --- | --- | --- | --- |
-| Ask the router (UPnP), built into Godot | Press one button | Nothing: no account, no cost. Ruled out on 2026-11-05 | No |
+| Ask the router (UPnP), built into Godot | Press one button | Nothing: no account, no cost. Chosen by the owner on 2026-12-22 and built (`abrir-por-internet`) | No |
 | Steam | Invite through Steam; everyone needs Steam | A Steam page, $100 once a game | Yes, Valve relays |
 | Epic Online Services | Pick a lobby or type a code | Registering the game on Epic's developer portal and a community plugin (MIT), which has an anonymous sign-in | Not confirmed: the plugin's page does not mention relays |
 | noray (open source) | Type a short code | Running one small server and paying for it | Yes, it falls back to a relay |

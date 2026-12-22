@@ -6,7 +6,7 @@ Each line is one question. "Yes" needs no note. For a "no", write the island and
 
 **You need:** a friend in another house, and the same version of the game on both computers.
 
-1. **Getting in.** The friend joins from their own house, over the internet, with what the lobby's "Desde otra casa" says. Did they get in without asking you anything else? *(Never tried between two real houses.)*
+1. **Getting in.** The friend joins from their own house, over the internet, with what the lobby's "Desde otra casa" says. Press "Abrir por internet" there first, and write down what it answers. Did they get in without asking you anything else? *(Never tried between two real houses.)*
 2. **The first ten minutes.** Say nothing to each other about what to do. Did both of you know what to do next without opening the controls?
 3. **The sounds, on island 1.** Footsteps, the tide turning, the patrol boat's engine, the voices. Is anything too loud, too quiet, or tiring by the third time? *(The levels are measured; only an ear can say if they are right.)*
 4. **The patrol's loudspeaker.** Let the boat find you once and read its lines aloud. Do they sound like an official who talks that way for a living?
