@@ -61,7 +61,8 @@ func step(delta: float) -> void:
 	var crossing: Node = source if source != null and source.has_method(&"deck_rect") else null
 	var built := source.get(&"built") as IslandLayout if source != null and crossing == null else null
 	var key: Object = crossing if crossing != null else built
-	if key != _laid_for:
+	var fresh: bool = key != _laid_for
+	if fresh:
 		_laid_for = key
 		_clear()
 		if crossing != null:
@@ -75,9 +76,15 @@ func step(delta: float) -> void:
 	var seen: PackedVector3Array = threats()
 	var players: PackedVector2Array = _players()
 	var phase: DataEnums.DayPhase = WeatherManager.phase()
+	var ground := source.get(&"terrain") as GridTerrain if source != null and crossing == null else null
 	for node: Node2D in critters:
 		var critter := node as WildlifeCritter
 		var out: bool = critter.kind.phases.is_empty() or critter.kind.phases.has(phase)
+		# la-tierra-viva: nor does one stay where the sea has come over its spot.
+		critter.wet = ground != null and not _stands(ground, critter)
+		out = out and not critter.wet
+		if fresh and not out:
+			critter.rest_now()
 		critter.step(delta, seen, players, out)
 
 
@@ -238,8 +245,15 @@ func _step_over(delta: float) -> void:
 	next.go_over(Vector2.LEFT if next.position.x > to_local((get_parent().call(&"deck_rect") as Rect2).get_center()).x else Vector2.RIGHT)
 
 
+static func _stands(ground: GridTerrain, critter: WildlifeCritter) -> bool:
+	var kind: DataEnums.Terrain = ground.terrain_at(Vector2i((critter.home / TILE).floor()))
+	return critter.kind.terrains.has(kind) or not TerrainQuery.is_water(kind)
+
+
 func _add(critter: WildlifeCritter) -> void:
 	critter.add_to_group(&"art_view")
+	# la-tierra-viva: at nightfall and at dawn each goes and comes in its own time, not all in one frame.
+	critter.hours_wait_s = tuning.hours_spread_s * (0.1 + 0.9 * float(posmod(hash([critters.size(), critter.react_s]), 1000)) / 1000.0)
 	add_child(critter)
 	critter.scattered.connect(scattered.emit)
 	critters.append(critter)

@@ -188,6 +188,7 @@ decor_id = &"lighthouse_dock"
 upright = true
 texture = ExtResource("16_faro_dock")
 offset = Vector2(0, 8)
+water_feet = PackedVector3Array(10, 24, 0, 20, 24, 0)
 
 [sub_resource type="Resource" id="Resource_faro_garden"]
 script = ExtResource("2_look")
@@ -202,6 +203,7 @@ decor_id = &"lancha_turistica"
 upright = true
 texture = ExtResource("18_tour_boat")
 offset = Vector2(0, 8)
+water_feet = PackedVector3Array(9, 29, 1, 24, 31, 1, 39, 29, 1)
 
 [sub_resource type="Resource" id="Resource_hardwood"]
 script = ExtResource("2_look")
@@ -245,6 +247,7 @@ offset = Vector2(0, 8)
 script = ExtResource("2_look")
 decor_id = &"pocetas"
 texture = ExtResource("25_rock_pools")
+glints = PackedVector2Array(10, 9, 37, 8, 40, 23, 22, 25)
 
 [sub_resource type="Resource" id="Resource_grove"]
 script = ExtResource("2_look")
@@ -278,6 +281,7 @@ script = ExtResource("2_look")
 decor_id = &"muelle"
 texture = ExtResource("33_village_dock")
 offset = Vector2(-32, 4)
+water_feet = PackedVector3Array(2, 18, 0, 10, 21, 0, 28, 22, 0, 47, 22, 0, 67, 22, 0)
 
 [sub_resource type="Resource" id="Resource_passenger_launch"]
 script = ExtResource("2_look")
@@ -285,6 +289,7 @@ decor_id = &"lancha_de_pasaje"
 upright = true
 texture = ExtResource("30_passenger_launch")
 offset = Vector2(0, 8)
+water_feet = PackedVector3Array(9, 27, 1, 24, 29, 1, 39, 28, 1)
 
 [sub_resource type="Resource" id="Resource_blue_hole"]
 script = ExtResource("2_look")
@@ -340,16 +345,19 @@ foot_offset = Vector2(0, -10)
 script = ExtResource("2_look")
 decor_id = &"balsa_vacia"
 texture = ExtResource("be_empty_raft")
+water_feet = PackedVector3Array(13, 28, 1, 32, 26, 1, 51, 28, 1)
 
 [sub_resource type="Resource" id="Resource_marked_raft"]
 script = ExtResource("2_look")
 decor_id = &"balsa_marcada"
 texture = ExtResource("be_marked_raft")
+water_feet = PackedVector3Array(13, 28, 1, 32, 26, 1, 51, 28, 1)
 
 [sub_resource type="Resource" id="Resource_blue_raft"]
 script = ExtResource("2_look")
 decor_id = &"balsa_del_hijo"
 texture = ExtResource("be_blue_raft")
+water_feet = PackedVector3Array(13, 28, 1, 32, 26, 1, 51, 28, 1)
 
 [sub_resource type="Resource" id="Resource_parada"]
 script = ExtResource("2_look")

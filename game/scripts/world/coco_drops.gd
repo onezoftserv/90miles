@@ -56,8 +56,8 @@ var dropped: int = 0
 var _drops: Array[Array] = []
 var _gusting: bool = false
 var _next_in_s: float = 0.0
-var _falls: Node2D = Node2D.new()
-var _nut: Texture2D = null
+# la-tierra-viva: draws the coconut from its crown to the ground, and its landing.
+var _falls: CocoFall = CocoFall.new()
 
 
 ## Every peer: the keeper of the island's `island_palms` (standing on `cells` of `grid`) in
@@ -71,6 +71,8 @@ static func furnish(in_session: CoopSession, island_palms: Array[Palm], cells: A
 	keeper.terrain = grid
 	keeper.journey_index = island_number
 	in_session.add_child(keeper)
+	keeper._falls.session = in_session
+	keeper._falls.palms = keeper.palms
 	return keeper
 
 
@@ -79,7 +81,6 @@ func _init() -> void:
 	z_index = -1
 	_falls.name = &"Falls"
 	_falls.z_index = 4
-	_falls.draw.connect(_draw_falls)
 	add_child(_falls)
 
 
@@ -213,6 +214,7 @@ func _count_down(delta: float) -> Array[Array]:
 	_drops = still
 	for drop: Array in landed:
 		_cue(drop[1] as Vector2)
+		_falls.land(drop[1] as Vector2)
 		PropPop.thud(self, drop[1] as Vector2, GroundDust.colours(terrain.terrain_at(Vector2i(((drop[1] as Vector2) / TILE).floor()))) if terrain != null else GroundDust.SAND)
 	_redraw()
 	return landed
@@ -271,7 +273,14 @@ func _cue(at: Vector2) -> void:
 
 func _redraw() -> void:
 	queue_redraw()
-	_falls.queue_redraw()
+	if tuning == null:
+		return
+	if _falls.nut == null:
+		var item := GameState.content.get_entry(&"items", tuning.item_id) as ItemData
+		_falls.nut = item.sprite if item != null else null
+	_falls.fall_s = tuning.fall_s
+	_falls.fall_px = tuning.fall_px
+	_falls.follow(_drops)
 
 
 # The shadows: a flat ellipse of stacked 1 px rows, growing in whole steps as the coconut nears.
@@ -285,31 +294,6 @@ func _draw() -> void:
 		for row: int in range(-half_height, half_height + 1):
 			var half: int = roundi(radius * sqrt(maxf(1.0 - pow(float(row) / float(half_height + 1), 2.0), 0.0)))
 			draw_rect(Rect2(at.x - half, at.y + row, half * 2 + 1, 1.0), tuning.shadow_color)
-
-
-# The coconut itself, for the last `fall_s` of the warning.
-func _draw_falls() -> void:
-	if tuning == null or tuning.fall_s <= 0.0:
-		return
-	for drop: Array in _drops:
-		var left_s: float = float(drop[2])
-		if left_s > tuning.fall_s:
-			continue
-		var nut: Texture2D = _nut_texture()
-		if nut == null:
-			continue
-		# las-manos-en-la-obra: it falls faster as it goes, and comes down on the same tick.
-		var gone: float = 1.0 - left_s / tuning.fall_s
-		var up: float = roundf(tuning.fall_px * (1.0 - gone * gone))
-		var at: Vector2 = (drop[1] as Vector2).round() - Vector2(nut.get_width() / 2.0, nut.get_height() / 2.0 + up).floor()
-		_falls.draw_texture(nut, at)
-
-
-func _nut_texture() -> Texture2D:
-	if _nut == null and tuning != null:
-		var item := GameState.content.get_entry(&"items", tuning.item_id) as ItemData
-		_nut = item.sprite if item != null else null
-	return _nut
 
 
 # Connected clients with a player in the session.

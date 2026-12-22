@@ -30,6 +30,22 @@ extends Resource
 ## their cell's north edge, clear of the palm crown that hangs over its south half.
 @export var offset: Vector2 = Vector2.ZERO
 
+## la-tierra-viva: where the piece stands in the water, in its picture's pixels, each (x, y, 1 when it is
+## thick there): WaterMarks draws a ring round each while the ground under it is water.
+@export var water_feet: PackedVector3Array = PackedVector3Array()
+## la-tierra-viva: still water inside the picture, in its pixels, where the light slides now and then.
+@export var glints: PackedVector2Array = PackedVector2Array()
+
+
+## Where the picture's top left corner is drawn for a piece on `cell`, in its island's pixels.
+func corner_on(cell: Vector2i) -> Vector2:
+	if texture == null:
+		return Vector2.ZERO
+	var size: Vector2 = texture.get_size()
+	if upright:
+		return IslandLayout.cell_center(cell) + StructureArt.frame_offset(size) + offset
+	return Vector2(cell) * float(IslandLayout.TILE) + Vector2((float(IslandLayout.TILE) - size.x) / 2.0, float(IslandLayout.TILE) - size.y) + offset
+
 
 ## Whether the look draws anything at all.
 func draws() -> bool:

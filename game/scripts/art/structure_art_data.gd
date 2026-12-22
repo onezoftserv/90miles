@@ -14,6 +14,8 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var palm_looks: Array[Texture2D] = []
 ## Overlays on the palm's frame for 1, 2 and 3 coconuts, in that order.
 @export var coconut_overlays: Array[Texture2D] = []
+## la-tierra-viva: the middle of the coconut each overlay adds, from the trunk base: where it falls from.
+@export var coconut_points: PackedVector2Array = PackedVector2Array()
 ## The gull nest overlay, on the palm's frame.
 @export var nest: Texture2D
 ## Where a perched gull stands, from the trunk base: the middle of the nest.

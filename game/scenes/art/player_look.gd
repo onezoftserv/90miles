@@ -318,8 +318,8 @@ func _draw_bush_front(body: PlayerBody) -> void:
 	bush_front.visible = not bush_tile.is_empty()
 
 
-# la-isla-de-nuevo: the bush front is filled as the layer it copies is (ground.gdshader), and its leaves
-# shake with it.
+# la-isla-de-nuevo: the bush front is filled as the layer it copies is (wind/brush.gdshader), its leaves
+# shake with it, and the wind that goes over the layer goes over it (la-tierra-viva).
 func _fill_bush_front(brush: TileMapLayer) -> void:
 	var ground := brush.material as ShaderMaterial
 	if ground == null:
@@ -329,6 +329,7 @@ func _fill_bush_front(brush: TileMapLayer) -> void:
 		own = ground.duplicate() as ShaderMaterial
 		bush_front.material = own
 	own.set_shader_parameter(&"origin", brush.global_position + Vector2(rustle_px(), 0.0))
+	LandWindDriver.copy(ground, own)
 
 
 ## el-roce: the bush front's sideways shake now, in whole pixels (0 when still).

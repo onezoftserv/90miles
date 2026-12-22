@@ -35,6 +35,10 @@ var stove_flame: FlameOver = null
 var _art: ArtTuning = ArtTuning.standard()
 # Seconds since the palm was last shaken (`rattle`).
 var _rattled_s: float = INF
+# la-tierra-viva: the palm's coconuts when one let go, and how long the look goes on drawing one fewer
+# unless the count changes first.
+var _loose_of: int = 0
+var _loose_left_s: float = 0.0
 
 @onready var shadow: DropShadow = $Shadow
 ## Palms, the workbench, the stake marker and the sign post: one frame.
@@ -55,6 +59,7 @@ static func create() -> StructureLook:
 
 func _process(delta: float) -> void:
 	_rattled_s += delta
+	_loose_left_s = maxf(_loose_left_s - delta, 0.0)
 	step(delta)
 
 
@@ -63,6 +68,18 @@ func _process(delta: float) -> void:
 func rattle() -> void:
 	if not HurtCues.reduce_flashes:
 		_rattled_s = 0.0
+
+
+## la-tierra-viva: one coconut leaves the crown now: the look draws one fewer until the palm's own count
+## says so, or for `for_s` seconds (a palm stripped meanwhile drops nothing). Returns where it hung, in
+## global coordinates.
+func let_go(for_s: float) -> Vector2:
+	var drawn: int = coconuts_drawn()
+	var point: Vector2 = data.coconut_points[drawn - 1] if drawn > 0 and drawn <= data.coconut_points.size() else data.nest_point
+	var palm := get_parent() as Palm
+	_loose_of = palm.coconuts if palm != null else 0
+	_loose_left_s = for_s
+	return global_position + PalmWind.crown_offset(point, lean_skew)
 
 
 ## Draws the structure as it is now, `delta` seconds on (INF, a test's: with nothing left half way).
@@ -146,7 +163,8 @@ func _show_palm(palm: Palm) -> void:
 			var cell := Vector2i((palm.position / IslandLayout.TILE).floor())
 			palm_look = StructureArt.palm_look(IslandSource.art_key(layout), cell, data.palm_look_count())
 	_show_still(data.palm_texture(palm_look))
-	var shown: int = StructureArt.coconuts_shown(palm.coconuts)
+	var loose: int = 1 if _loose_left_s > 0.0 and palm.coconuts == _loose_of else 0
+	var shown: int = StructureArt.coconuts_shown(palm.coconuts - loose)
 	if shown > 0 and shown <= data.coconut_overlays.size():
 		coconuts.texture = data.coconut_overlays[shown - 1]
 		coconuts.offset = still.offset

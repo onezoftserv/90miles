@@ -152,18 +152,23 @@ func test_a_solo_pod_and_boat_show_their_loops_only_while_showing() -> void:
 	var pod := _sighting(&"dolphins")
 	var boat := _sighting(&"fishing_boat")
 	await wait_process_frames(FRAMES_TO_SETTLE)
-	var pod_look := _look_of(pod) as AnimatedSprite2D
+	var pod_look := _look_of(pod) as RouteSightingLook
 	var boat_look := _look_of(boat) as AnimatedSprite2D
-	assert_eq(pod_look.sprite_frames, _art().dolphin_pod)
-	assert_eq(pod_look.animation, SightingArt.POD_SWIM)
-	assert_true(pod_look.is_playing())
+	# la-tierra-viva: the pod's dolphins are drawn one by one from the same sheet.
+	assert_true(pod_look.visible)
+	assert_eq(pod_look.pod.frames, _art().dolphin_pod)
+	var up: int = 0
+	for index: int in SightingPod.LANES.size():
+		up += 1 if pod_look.pod.dolphin(index).z != 0.0 else 0
+	assert_gt(up, 0, "in place already for whoever lands in its hour")
 	assert_eq(boat_look.sprite_frames, _art().fishing_boat)
 	assert_eq(boat_look.animation, SightingArt.BOAT_IDLE)
 	assert_eq(boat_look.offset, _art().offset_for(BOAT))
 	pod.climate = null
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_false(pod.shown())
-	assert_false(pod_look.visible, "hidden outside its window")
+	pod_look.step(SightingPod.UP_S + SightingPod.RING_S + 0.1)
+	assert_false(pod_look.visible, "the last of them is under a moment after its window")
 
 
 func test_the_look_never_changes_what_the_sighting_does() -> void:
