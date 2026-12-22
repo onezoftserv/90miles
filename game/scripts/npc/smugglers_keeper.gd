@@ -65,6 +65,8 @@ var _books: Dictionary[StringName, Book] = {}
 var _gone: Dictionary[StringName, int] = {}
 # Every peer: NPC id -> ashore, as the host said.
 var _ashore: Dictionary[StringName, bool] = {}
+# This peer (la-vuelta): the crews whose offer its own player has heard, as the host said.
+var _offered: Dictionary[StringName, bool] = {}
 var _hud: RunHud = null
 
 
@@ -130,7 +132,7 @@ func party_deals(id: StringName) -> bool:
 	var companions := keeper.companions
 	if companions != null:
 		for npc_id: StringName in data.deal_companions:
-			if companions.has_joined(npc_id):
+			if companions.is_with_party(npc_id):
 				return true
 	return false
 
@@ -168,6 +170,7 @@ func is_gone(id: StringName, index: int) -> bool:
 
 func island_ready() -> void:
 	_books.clear()
+	_offered.clear()
 
 
 func npc_placed(id: StringName, _index: int, _cell: Vector2i) -> void:
@@ -257,6 +260,8 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		return {"lines": npc_talk.state_lines(OFFER_EMPTY, key), "first": first, "paid": false}
 	if not book.heard.has(peer_id):
 		book.heard[peer_id] = true
+		if peer_id != session().multiplayer.get_unique_id() and session().multiplayer.get_peers().has(peer_id):
+			offered.rpc_id(peer_id, String(id))
 		return {"lines": npc_talk.state_lines(OFFER, key), "first": first, "paid": false}
 	paid_units += _pay(data, player)
 	session().run_record.set_flag(data.tow_flag)
@@ -266,7 +271,12 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 
 
 func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, _met: bool) -> String:
-	if smugglers_of(id) == null or not is_instance_valid(by) or not is_host() or not _books.has(id):
+	if smugglers_of(id) == null or not is_instance_valid(by):
+		return ""
+	if not is_host():
+		# la-vuelta: a client's own player who heard the offer reads that the next talk pays.
+		return npc_talk.form_text(PAY_PROMPT, locale) if _offered.has(id) and payable(smugglers_of(id), by) > 0 else ""
+	if not _books.has(id):
 		return ""
 	var book := _books[id]
 	if book.mood != Mood.DEAL or not book.heard.has(session().peer_of(by)) or payable(smugglers_of(id), by) <= 0:
@@ -285,6 +295,15 @@ func set_ashore(npc_id: String, ashore: bool) -> void:
 	ashore_changed.emit(id, ashore)
 
 
+## One client, from the host (la-vuelta): crew `npc_id` made this peer's player their offer, so the
+## next talk pays and the prompt says so.
+@rpc("authority", "call_remote", "reliable")
+func offered(npc_id: String) -> void:
+	var id := StringName(npc_id)
+	if _is_from_host() and smugglers_of(id) != null:
+		_offered[id] = true
+
+
 ## Every peer, from the host: crew `npc_id` shoved off and will not come back to this island;
 ## `dealt` when they took the party's pay.
 @rpc("authority", "call_local", "reliable")
@@ -295,6 +314,7 @@ func leave(npc_id: String, dealt: bool) -> void:
 	var npc_talk := keeper.talk_of(id)
 	keeper.withdraw(id)
 	_ashore.erase(id)
+	_offered.erase(id)
 	last_notice = npc_talk.form_text(LEFT_DEALT_NOTICE if dealt else LEFT_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
 	if not last_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
 		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)

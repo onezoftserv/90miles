@@ -624,9 +624,10 @@ func _end_table_at_dawn() -> void:
 	table_ended.emit(table, full)
 
 
-# Whether `body` may rest at all: alive, on its feet, free and on the island.
+# Whether `body` may rest at all: alive, on its feet, free, connected and on the island. la-vuelta: a
+# dropped sleeper gets up, so the night never runs fast through their time to come back.
 func _can_act(peer: int, body: PlayerBody) -> bool:
-	if body.meters.dead or body.meters.downed or body.meters.last_stand or body.captive:
+	if body.meters.dead or body.meters.downed or body.meters.last_stand or body.captive or _session.is_dropped(peer):
 		return false
 	return not body.left_island and not body.taken and not _session.has_left(peer)
 
