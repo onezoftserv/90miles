@@ -225,7 +225,7 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído", "Sin señal" or "" for a teammate, the first that applies.
+## "Muerto", "Desconectado", "Caído", "Sin señal", "Descansa" or "" for a teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
@@ -235,6 +235,9 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 		return "Caído"
 	if silent:
 		return TeammateBlock.SILENT_WORD
+	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
+	if player.rest_state != RestKeeper.State.AWAKE and player.rest_state != RestKeeper.State.DOMINO:
+		return TeammateBlock.RESTING_WORD
 	return ""
 
 
@@ -839,6 +842,11 @@ func refresh_objective(locale: String) -> void:
 	if not screen_shown and not paper_over_rows():
 		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
 	objective_row.show_line(line)
+
+
+## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
+func way_out_lines() -> PackedStringArray:
+	return WayOut.lines(session, local_peer, objective_layout(), _text, CoopSession.locale_of(session))
 
 
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with

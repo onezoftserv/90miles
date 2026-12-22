@@ -141,6 +141,15 @@ func test_the_day_goes_by_only_when_both_wait() -> void:
 	clients.ask_rest()
 	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.WAIT, TIMEOUT_S), "the client lies down to wait")
 	assert_eq(clients.count_text(), "1 de 2 descansando")
+	# te-esperan: the one lying down reads who is missing; the one still up reads that they are waited for.
+	assert_eq(clients.waiting_text(), "1 de 2 descansando. Falta %s" % client.player_name(1))
+	assert_true(await wait_until(func() -> bool: return hosts.asleep == 1 and hosts.needed == 2, TIMEOUT_S))
+	assert_eq(hosts.hint_text(), "1 de 2 descansan. [R] y el tiempo vuela")
+	assert_eq(RunHud.state_word(host.body(net.peer_id(client)), false), TeammateBlock.RESTING_WORD, "their row says it too")
+	var shaded: TerrainQuery = host.body(1).terrain
+	host.body(1).terrain = GridTerrain.new()
+	assert_eq(hosts.hint_text(), "1 de 2 descansan. [R] a la sombra", "out in the sun: where to join them")
+	host.body(1).terrain = shaded
 	await wait_physics_frames(5)
 	assert_eq(rates, [] as Array[float], "the host's player is still at work: the day keeps its pace")
 	hosts.ask_rest()

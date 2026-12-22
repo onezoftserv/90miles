@@ -149,7 +149,11 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_CLEAR: &"rest_woke_clear",
 	Note.WAIT_STORM: &"rest_wait_storm",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing"]
+
+## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
+## where they stand (the plain count for any other reason).
+const PARTY_KEYS: Dictionary[int, StringName] = {Note.NONE: &"rest_party_here", Note.NO_SHADE: &"rest_party_shade", Note.WAIT_SUN: &"rest_party_shade", Note.NO_FIRE: &"rest_party_fire", Note.WAIT_STORM: &"rest_party_storm"}
 
 ## The eyes-closed title and the standing hint of each rest that has them.
 const TITLE_KEYS: Dictionary[int, StringName] = {State.SLEEP: &"rest_sleep", State.SIESTA: &"rest_siesta", State.WAIT: &"rest_wait"}
@@ -349,6 +353,32 @@ func count_text() -> String:
 	var state: State = local_state()
 	var key: StringName = &"rest_wait_count" if state == State.SIESTA or state == State.WAIT else &"rest_count"
 	return _texts().line(key, CoopSession.locale_of(_session)) % [asleep, needed]
+
+
+## te-esperan: the count over closed eyes, with the name of the one player still up when it is only one
+## ("2 de 3 descansando. Falta Papo").
+func waiting_text() -> String:
+	var line: String = count_text()
+	var up: Array[int] = []
+	for peer: int in _party():
+		if not _states.has(peer):
+			up.append(peer)
+	if line.is_empty() or up.size() != 1 or asleep != needed - 1:
+		return line
+	return _texts().line(&"rest_party_missing", CoopSession.locale_of(_session)) % [line, _session.player_name(up[0])]
+
+
+## te-esperan: whether teammates lie down and time would run faster if this peer's own player joined
+## them. One who only takes a siesta for its energy asks nothing of a player who cannot take one here.
+func party_waits(can_join: bool) -> bool:
+	if needed <= 1 or asleep <= 0 or asleep >= needed or local_state() != State.AWAKE:
+		return false
+	if can_join:
+		return true
+	for state: int in _states.values():
+		if state != State.SIESTA:
+			return true
+	return false
 
 
 ## el-domino: "2 de 3 jugando o durmiendo" for a player at the table, or "" for a party of one.
@@ -1005,7 +1035,7 @@ func _draw_local(delta: float) -> void:
 				overlay.show_resting(_texts().line(&"rest_bed", locale), bed_text(locale), _texts().line(&"rest_get_up", locale), clock)
 			else:
 				var title: StringName = &"rest_storm" if state == State.WAIT and _blowing() else TITLE_KEYS[state]
-				overlay.show_resting(_texts().line(title, locale), count_text(), _texts().line(&"rest_get_up", locale), clock)
+				overlay.show_resting(_texts().line(title, locale), waiting_text(), _texts().line(&"rest_get_up", locale), clock)
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:
 		_open_eyes()
@@ -1029,13 +1059,19 @@ func _clock_now() -> String:
 
 
 ## The standing hint for this peer's player ("[R] Echar una siesta"), or "" when they cannot rest
-## here now.
+## here now. te-esperan: while teammates lie down, how many do and how to join them.
 func hint_text() -> String:
 	var body := _local_body()
 	if body == null or not InputMap.has_action(ACTION) or not _can_act(_local_id(), body):
 		return ""
 	var why: Note = refusal_for(body)
 	var key: StringName = &""
+	if party_waits(why == Note.NONE):
+		# te-esperan: friends lie down already, and time only runs faster once everyone does.
+		var line: String = _texts().line(PARTY_KEYS.get(why, &"rest_party"), CoopSession.locale_of(_session))
+		if not PARTY_KEYS.has(why):
+			return line % [asleep, needed]
+		return line % [asleep, needed, InputLabels.label_for(ACTION, _device, _texts(), CoopSession.locale_of(_session))]
 	if why == Note.NONE:
 		var kind: State = kind_for(body)
 		key = &"rest_hint_storm" if kind == State.WAIT and _blowing() else HINT_KEYS[kind]

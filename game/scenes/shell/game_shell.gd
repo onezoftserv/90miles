@@ -90,6 +90,8 @@ var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
 # la-pausa-larga: the kept run that is being gone on with, while its session is made.
 var _going_on: Dictionary = {}
+## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
+var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
 var _display_applied: Vector2i = Vector2i(-1, -1)
 ## While the local rider waits on the shore: who is still playing (null outside a run).
@@ -586,7 +588,7 @@ func _leave_host_lost() -> void:
 func start_solo() -> void:
 	_begin_solo({})
 	if saves_runs():
-		var keeper := RunSaveKeeper.attach(travel, run_save(), _played_s)
+		var keeper := RunSaveKeeper.attach(travel, run_save(), _run_age)
 		if keeper != null:
 			keeper.begin()
 
@@ -601,7 +603,7 @@ func go_on_solo() -> bool:
 	var run: Dictionary = save.worst(kept)
 	_begin_solo(run)
 	_run_started_s = clock.call() - float(run["played_s"])
-	RunSaveKeeper.attach(travel, save, _played_s).go_on(run)
+	RunSaveKeeper.attach(travel, save, _run_age).go_on(run)
 	return true
 
 
@@ -613,10 +615,6 @@ func saves_runs() -> bool:
 
 func run_save() -> RunSave:
 	return RunSave.new(Perfil.path_beside(settings_path))
-
-
-func _played_s() -> float:
-	return clock.call() - _run_started_s
 
 
 # Straight into a solo run: a new one, or (`going_on`) the kept one's first moment.
@@ -717,7 +715,9 @@ func _build_run(as_client: bool = false) -> void:
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky
+	_run_age_heard = false
 	if not as_client:
+		session.run_age = _run_age
 		# A run starts on day 1 at dawn, calm, before the island's creatures read the hour, and
 		# with a seed of its own (endings-progression "A fresh run starts clean").
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
@@ -729,6 +729,7 @@ func _build_run(as_client: bool = false) -> void:
 	else:
 		GameState.experiencia_level = 0
 		session.world_state_received.connect(_on_world_state)
+		session.run_age_received.connect(_on_run_age)
 	session.spawn_points = island.spawn_points(solo)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
@@ -772,7 +773,8 @@ func _enter_run() -> void:
 	_close_screen()
 	flow = Flow.RUN
 	play_shell_music(Flow.RUN)
-	_run_started_s = clock.call()
+	if not _run_age_heard:
+		_run_started_s = clock.call()
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
 	# without restarting the day or rolling weather.
 	if session.multiplayer.is_server():
@@ -854,6 +856,18 @@ func _enter_run() -> void:
 	monte.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
 	hud.add_child(_wait_label)
+
+
+# Host, una-sola-cuenta: seconds since the run began, 0 in the lobby.
+func _run_age() -> float:
+	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else 0.0
+
+
+# Client: the run began when the host says it did, so a player who joined later or loaded slower reads
+# the same length on the summary.
+func _on_run_age(seconds: float) -> void:
+	_run_age_heard = true
+	_run_started_s = clock.call() - seconds
 
 
 # la-experiencia: a joiner hears the host's level and puts it on the players it already holds.

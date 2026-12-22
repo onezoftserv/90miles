@@ -1,0 +1,18 @@
+# One sitting to play
+
+Everything about the game that still needs a person, in the order you would meet it. One run with a friend covers it: about an hour and a half, sound on, a pencil beside you. Everything else that asked for a hand was played by Claude on 2026-12-22 in two real windows with real key presses, or is checked on every pull request.
+
+Each line is one question. "Yes" needs no note. For a "no", write the island and what you expected.
+
+**You need:** a friend in another house, and the same version of the game on both computers.
+
+1. **Getting in.** The friend joins from their own house, over the internet, with what the lobby's "Desde otra casa" says. Did they get in without asking you anything else? *(Never tried between two real houses.)*
+2. **The first ten minutes.** Say nothing to each other about what to do. Did both of you know what to do next without opening the controls?
+3. **The sounds, on island 1.** Footsteps, the tide turning, the patrol boat's engine, the voices. Is anything too loud, too quiet, or tiring by the third time? *(The levels are measured; only an ear can say if they are right.)*
+4. **The patrol's loudspeaker.** Let the boat find you once and read its lines aloud. Do they sound like an official who talks that way for a living?
+5. **Thirst and hunger, the first three days.** Did looking for water give you something to decide, and not just a chore? *(Two careful bots were still playing on day three in nearly every run, so it can be done. Whether it is fun is yours.)*
+6. **The first crossing.** Read the warnings aloud as they come ("¡Aleta! Por la izquierda", "¡Un hueco! Tápalo"). Was there time to do what they said? Does anything sound like a book and not like a person?
+7. **The norte, on island 3.** Get the raft ready and stay. The sea turns rough about two minutes in, the sky goes grey about two minutes later, and the wind comes near the sixth. Did you understand that you had to go? Did the grey sky tell you there was no sun for the still?
+8. **The last sandbar.** Were six minutes tight but fair?
+9. **The end.** Read the line under each name aloud. Is it funny without mocking somebody who died at sea? The rest of them are in `game/resources/dialogue/death_one_liners.tres`, two minutes of reading.
+10. **"Otra vez".** Did you both want to press it?

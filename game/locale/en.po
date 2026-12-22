@@ -226,6 +226,9 @@ msgstr "From Cuba to Florida: 90 miles of sea."
 msgid "Derecha"
 msgstr "Right"
 
+msgid "Descansa"
+msgstr "Resting"
+
 msgid "Descansar, dormir"
 msgstr "Rest, sleep"
 
