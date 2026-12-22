@@ -11,11 +11,14 @@ extends RefCounted
 ##   GATHER     the first input, in recipe order, the site and the bag still lack: "Arma la balsa: 0/6 madera".
 ##              On a staged site, only what the stage being worked still needs (primera-hora), the
 ##              same items the site's prompt names: "Arma la balsa: 0/2 cámaras" before any wood.
+##              entre-todos: what standing teammates on the island carry counts too, so two players
+##              never fetch the same wood.
 ##   DELIVER    everything is in hand: "Lleva to' pa' la balsa".
+##   AWAITED    everything is in the teammates' hands, nothing in this player's: "Otros traen lo que falta".
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
@@ -43,7 +46,20 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	if site == null or site.recipe == null:
 		return Goal.new()
 	var body := session.body(peer)
-	return for_site(site, body.inventory if body != null else null, text, locale)
+	return for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer))
+
+
+## entre-todos: what the teammates of `peer`'s player who could bring it carry: standing, connected and
+## on this island. None for one player.
+static func mates_bags(session: CoopSession, peer: int) -> Array[Inventory]:
+	var bags: Array[Inventory] = []
+	for other: int in session.peer_ids():
+		var mate := session.body(other)
+		if other == peer or mate == null or mate.meters.dead or mate.meters.downed or mate.captive \
+				or session.is_dropped(other) or session.off_island(other):
+			continue
+		bags.append(mate.inventory)
+	return bags
 
 
 ## The goal while the raft is built: wait for the dark while a patrol boat would see the launch,
@@ -57,20 +73,23 @@ static func launch(session: CoopSession, layout: IslandLayoutData, text: HudText
 	return Goal.new(Step.LAUNCH, line)
 
 
-## The goal while `site` is not built, counting what it holds and what `inventory` carries.
-static func for_site(site: BuildSite, inventory: Inventory, text: HudText, locale: String) -> Goal:
+## The goal while `site` is not built, counting what it holds, what `inventory` carries and what the
+## teammates' bags in `mates` do.
+static func for_site(site: BuildSite, inventory: Inventory, text: HudText, locale: String, mates: Array[Inventory] = []) -> Goal:
 	var recipe: RecipeData = site.recipe
 	if site.stage_count() > 0:
-		return _for_stage(site, inventory, text, locale)
+		return _for_stage(site, inventory, text, locale, mates)
 	for id: StringName in recipe.inputs:
 		var need: int = recipe.inputs[id]
-		var carried: int = inventory.count_id(id) if inventory != null else 0
+		var carried: int = _own(inventory, id) + _in_bags(mates, id)
 		var have: int = mini(site.deposited.get(id, 0) + carried, need)
 		if have < need:
 			return Goal.new(Step.GATHER, text.objective_line(&"gather", locale) % [have, need, _noun(id, locale)])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
 		var need: int = recipe.input_tags[tag]
 		var carried: int = inventory.count_tag(tag) if inventory != null else 0
+		for bag: Inventory in mates:
+			carried += bag.count_tag(tag)
 		var have: int = mini(site.tags_deposited.get(tag, 0) + carried, need)
 		if have < need:
 			return Goal.new(Step.GATHER, text.objective_line(&"gather", locale) % [have, need, text.tag_name(tag, locale).to_lower()])
@@ -82,17 +101,31 @@ static func for_site(site: BuildSite, inventory: Inventory, text: HudText, local
 # primera-hora: a staged site's goal follows the stage being worked, as its prompt does: the first
 # input in recipe order that stage (with the ones before it) still lacks, counted up to what it needs;
 # all of it in hand, take it to the site; all of it in, work it (the whole build's percent).
-static func _for_stage(site: BuildSite, inventory: Inventory, text: HudText, locale: String) -> Goal:
+static func _for_stage(site: BuildSite, inventory: Inventory, text: HudText, locale: String, mates: Array[Inventory]) -> Goal:
 	var missing: Dictionary[StringName, int] = site.stage_missing_items()
 	for id: StringName in missing:
 		var need: int = site.deposited.get(id, 0) + missing[id]
-		var carried: int = inventory.count_id(id) if inventory != null else 0
+		var carried: int = _own(inventory, id) + _in_bags(mates, id)
 		var have: int = mini(site.deposited.get(id, 0) + carried, need)
 		if have < need:
 			return Goal.new(Step.GATHER, text.objective_line(&"gather", locale) % [have, need, _noun(id, locale)])
 	if not missing.is_empty():
+		var brings: bool = missing.keys().any(func(id: StringName) -> bool: return _own(inventory, id) > 0)
+		if not brings and not mates.is_empty():
+			return Goal.new(Step.AWAITED, text.objective_line(&"awaited", locale))
 		return Goal.new(Step.DELIVER, text.objective_line(&"deliver", locale))
 	return Goal.new(Step.WORK, text.objective_line(&"work", locale) % floori(site.progress() * 100.0 + 0.000001))
+
+
+static func _own(inventory: Inventory, id: StringName) -> int:
+	return inventory.count_id(id) if inventory != null else 0
+
+
+static func _in_bags(bags: Array[Inventory], id: StringName) -> int:
+	var total: int = 0
+	for bag: Inventory in bags:
+		total += bag.count_id(id)
+	return total
 
 
 ## Whether the launch must wait for the dark: island-pressure's LaunchSight sees a launch from the
