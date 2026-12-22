@@ -113,7 +113,7 @@ func pick(world: CreatureWorld, exclude: PlayerBody) -> PlayerBody:
 	if tied.size() == 1:
 		return tied[0]
 	var dice := RandomNumberGenerator.new()
-	dice.seed = hash([world.run_seed(), world.crossing.serial])
+	dice.seed = hash([world.run_seed(), world.crossing.sea_seed])
 	return tied[dice.randi_range(0, tied.size() - 1)]
 
 

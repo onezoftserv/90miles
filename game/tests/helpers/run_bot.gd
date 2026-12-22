@@ -300,6 +300,9 @@ var meta_level: int = -1
 var meta_parts: PackedStringArray = ["keepsakes", "carry", "boosts"]
 ## la-medida: above -1, replaces the policy's `sight_tiles` (the table's --sight).
 var sight: float = -1.0
+## la-misma-mar: 0 the seas the run's seed deals, as in the game; any other number, the same islands with other
+## seas (the table's --sea), so a count can tell the islands' share from the seas'.
+var another_sea: int = 0
 var log_events: bool = false
 ## With `log_events`: every task an agent starts is logged too.
 var trace: bool = false
@@ -575,7 +578,7 @@ func _start() -> void:
 	WeatherManager.stop()
 	sky = WeatherManager.sky
 	sky.weather.set(&"_rng", _seeded("weather"))
-	shell.set(&"_crossing_rng", _seeded("crossing"))
+	shell.another_sea = another_sea
 	session = shell.session
 	session.clock = func() -> float: return game_s
 	for flag: String in run_flags:

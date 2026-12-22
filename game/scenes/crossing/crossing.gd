@@ -81,6 +81,8 @@ var sea: GridTerrain = GridTerrain.new()
 var origin: Vector2 = Vector2.ZERO
 ## The crossing's number in its session: its node name and where its sea lies.
 var serial: int = 0
+## Host, la-misma-mar: the seed of this crossing's dice (SeaDice), which its creatures are dealt from too.
+var sea_seed: int = 0
 ## The vessel's lateral position and its paddlers (crossing "Paddling").
 var steer: CrossingSteer = CrossingSteer.new()
 ## The open leaks (crossing "Leaks").
@@ -180,6 +182,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 	session.set_meta(SESSION_SERIAL_META, number + 1)
 	var crossing := SCENE.instantiate() as Crossing
 	crossing.name = node_name_for(number)
+	crossing.sea_seed = rng.seed if rng != null else 0
 	session.add_child(crossing)
 	var rolled: CrossingPlan = null
 	if session.multiplayer.is_server():

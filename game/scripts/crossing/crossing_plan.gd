@@ -7,10 +7,6 @@ extends RefCounted
 ## design.md D8): beats spread through the crossing so a rider always has something to decide, a
 ## squall's blow kept clear, and the reef line last.
 
-## Mixed into the roll's state for the beats added after the paced ones (golpe-de-mar,
-## botella-al-mar), so they take no draw from the crossing's own generator.
-const EXTRA_SALT: int = 0x60173
-
 var length_s: float = 0.0
 var events: Array[RefCounted] = []
 ## pesca-de-arrastre (crossing "Blood in the water"): how many beats at the end of `events` the host
@@ -36,25 +32,29 @@ static func create(length: float, list: Array[RefCounted] = []) -> CrossingPlan:
 ## la-travesia "The ramp": `stage` (Journey.stage of the island left) makes it longer and shifts the
 ## beat weights and the shark chance; `final` (the crossing that lands the party) runs the longest.
 ## Stage 0 rolls exactly as before, with the same draws.
+## la-misma-mar: `rng` gives one number and each part (the length, the squall, the sharks, the beats, what is
+## added to them) has its own dice from it (SeaDice.part), so a squall already in the sky or a bigger party
+## changes that part and not the whole sea.
 static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, rng: RandomNumberGenerator, tuning: CrossingTuning, riders: int = 1, stage: int = 0, final: bool = false) -> CrossingPlan:
 	var plan := CrossingPlan.new()
-	plan.length_s = tuning.length_at(rng.randf_range(route.duration_s.x, route.duration_s.y), stage, final, route.duration_s.y)
+	var base: int = rng.randi()
+	plan.length_s = tuning.length_at(SeaDice.part(base, &"length").randf_range(route.duration_s.x, route.duration_s.y), stage, final, route.duration_s.y)
 	var weather := sky.weather
 	if weather.pending != null and weather.pending.id == &"squall":
 		plan._add(weather.pending_in_s, CrossingBeat.Kind.SQUALL)
 	elif weather.current != null and weather.current.id == &"squall" and weather.current_left_s > 0.0:
 		plan._add(tuning.running_squall_grace_s, CrossingBeat.Kind.SQUALL)
 	elif weather.pending == null:
-		plan._roll_own_squall(route, sky, rng, tuning)
+		plan._roll_own_squall(route, sky, SeaDice.part(base, &"squall"), tuning)
 	var shark_chance: float = tuning.shark_chance_at(band, stage) * route.shark_multiplier * route.threat_multiplier
-	var has_shark: bool = rng.randf() < shark_chance
+	var has_shark: bool = SeaDice.part(base, &"sharks").randf() < shark_chance
 	# la-neblina: a shark that cannot see goes by smell, so none finds a vessel launched in fog by
-	# chance; the draw above is spent all the same, so the rest of the plan rolls as it would have.
+	# chance; the rest of the plan rolls as it would have.
 	if not sight_works(sky):
 		has_shark = false
-	plan._pace(route, band, rng, tuning, maxi(riders, 1), has_shark, stage)
+	plan._pace(route, band, SeaDice.part(base, &"beats"), tuning, maxi(riders, 1), has_shark, stage)
 	plan._sort()
-	plan._roll_extras(route, rng, tuning, stage)
+	plan._roll_extras(route, SeaDice.part(base, &"extras"), tuning, stage)
 	plan._sort()
 	return plan
 
@@ -397,15 +397,13 @@ func _sort() -> void:
 # may meet swells (the swell tuning's chance, more with the ramp), rarely a bottle, and from the
 # coast cay on the encounters (crossing-encounters), each by its own chance. Each takes
 # the middle of a gap between two beats that leaves the pacing's minimum on both sides, outside the
-# calm start, a squall's blow and the reef line, so the pacing's limits still hold. Rolled with a
-# generator of its own, seeded from the crossing's state: the crossing's generator takes no draw.
-func _roll_extras(route: RouteData, rng: RandomNumberGenerator, tuning: CrossingTuning, stage: int) -> void:
+# calm start, a squall's blow and the reef line, so the pacing's limits still hold. Rolled with
+# `extra`, a generator of their own: the paced beats' takes no draw.
+func _roll_extras(route: RouteData, extra: RandomNumberGenerator, tuning: CrossingTuning, stage: int) -> void:
 	if route == null or route.riders_swim or route.vessel_integrity <= 0:
 		return
 	var swell := SwellTuning.standard()
 	var bottle := BottleTuning.standard()
-	var extra := RandomNumberGenerator.new()
-	extra.seed = hash([rng.state, length_s, events.size()]) ^ EXTRA_SALT
 	var slots: Array[float] = _open_slots(tuning, swell.lead_s)
 	var steps: int = maxi(stage, 0)
 	for count: int in swell.max_per_crossing:
