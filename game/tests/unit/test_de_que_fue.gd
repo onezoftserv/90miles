@@ -35,8 +35,8 @@ func _live(meters: SurvivalMeters, seconds: int) -> void:
 
 
 # A lone swimmer at `health` in the line of a `kind` beat 30 s into a swim crossing, after it passes.
-func _swimmer_hit_by(kind: CrossingBeat.Kind, health: float) -> PlayerBody:
-	var crossing := CrossingRig.make(self, &"binoculars_swim", 1, 0.0, 60.0, [CrossingBeat.create(30.0, kind, 0)])
+func _swimmer_hit_by(kind: CrossingBeat.Kind, health: float, extra: int = 0) -> PlayerBody:
+	var crossing := CrossingRig.make(self, &"binoculars_swim", 1, 0.0, 60.0, [CrossingBeat.create(30.0, kind, 0, extra)])
 	var body := crossing.body_of(1)
 	body.meters.solo = true
 	CrossingRig.run(crossing, 25.0)
@@ -51,6 +51,13 @@ func test_solo_a_rock_that_kills_a_swimmer_is_the_cause() -> void:
 	assert_true(body.meters.dead, "the rock's 15 takes the 10, and at sea there is no last stand")
 	assert_eq(DeathCause.of(body.meters), DeathCause.ROCK)
 	assert_eq(DeathCause.label(DeathCause.ROCK, GameState.content), "las piedras")
+
+
+func test_solo_a_waterspout_that_kills_a_swimmer_is_not_a_rock() -> void:
+	var body := _swimmer_hit_by(K.ROCK, 10.0, CrossingBeat.WATERSPOUT)
+	assert_true(body.meters.dead)
+	assert_eq(DeathCause.of(body.meters), DeathCause.WATERSPOUT)
+	assert_eq(DeathCause.label(DeathCause.WATERSPOUT, GameState.content), "la tromba")
 
 
 func test_solo_floating_wood_that_kills_a_swimmer_is_the_cause() -> void:

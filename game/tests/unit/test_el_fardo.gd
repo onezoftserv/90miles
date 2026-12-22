@@ -124,7 +124,7 @@ func test_its_owners_are_a_second_smugglers_crew() -> void:
 
 func test_the_paced_roll_never_deals_the_bale() -> void:
 	var bale: int = _bale()
-	assert_eq(bale, crossing_tuning.flotsam_items.size() - 1, "appended last: every other piece keeps its index")
+	assert_eq(bale, 15, "appended after the fifteen before it (la-balsa-de-al-lao comes after): every piece keeps its index")
 	assert_eq(crossing_tuning.flotsam_weights[bale], 0.0, "weight 0, as the bottle")
 	var fallback: int = CrossingPlan.last_dealt(crossing_tuning)
 	assert_ne(fallback, bale, "the draw's fallback is the last row that can be dealt")

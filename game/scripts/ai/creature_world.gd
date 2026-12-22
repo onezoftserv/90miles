@@ -49,6 +49,9 @@ var threat: ThreatTuning = preload("res://resources/threat_tuning.tres")
 # The island's patrol loop and the rules' read-only sea distances, built once for every boat.
 var _patrol_loops: Dictionary[String, PatrolLoop] = {}
 var _patrol_rules: PatrolTriggers = null
+# cangrejos-ligeros: the food among `pickups` and what it was read from (_food_nodes).
+var _food: Array[WorldItem] = []
+var _food_read: Array[int] = []
 
 
 ## A world on `on`'s sea for the creatures that ride along with it, writing its session's record.
@@ -287,11 +290,26 @@ func food_pickups() -> Array[WorldItem]:
 	var found: Array[WorldItem] = []
 	if pickups == null:
 		return found
-	for node: Node in pickups.get_children():
-		var item := node as WorldItem
-		if item != null and item.count > 0 and not item.is_queued_for_deletion() and is_food(item.item_id):
+	for item: WorldItem in _food_nodes():
+		if item.count > 0 and not item.is_queued_for_deletion():
 			found.append(item)
 	return found
+
+
+# cangrejos-ligeros: the food nodes of `pickups`, eaten up or not, read once a tick however many
+# creatures ask, and again when a pick-up came or went since.
+func _food_nodes() -> Array[WorldItem]:
+	var count: int = pickups.get_child_count()
+	var last: int = pickups.get_child(count - 1).get_instance_id() if count > 0 else 0
+	var read: Array[int] = [Engine.get_physics_frames(), pickups.get_instance_id(), count, last]
+	if read != _food_read:
+		_food_read = read
+		_food.clear()
+		for node: Node in pickups.get_children():
+			var item := node as WorldItem
+			if item != null and is_food(item.item_id):
+				_food.append(item)
+	return _food
 
 
 func is_food(item_id: StringName) -> bool:

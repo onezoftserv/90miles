@@ -436,8 +436,12 @@ func test_every_flotsam_item_keeps_9_rows_above_its_waterline() -> void:
 			item = BottleTuning.standard().icon_item
 		# crossing-encounters: a castaway or a turtle floats as its own sprite, under the same rule.
 		var encounter := EncounterTuning.of(tuning, item)
-		var path: String = encounter.float_sprite.resource_path if encounter != null else (GameState.content.get_entry(&"items", item) as ItemData).sprite.resource_path
-		var image: Image = ArtChecks.read_png(path)
+		var image: Image
+		if encounter != null and not encounter.crew_npc.is_empty():
+			# la-balsa-de-al-lao: another raft is composed with its people, under the same rule.
+			image = OtherRaftArt.of_group(encounter.crew_npc, 0).get_image()
+		else:
+			image = ArtChecks.read_png(encounter.float_sprite.resource_path if encounter != null else (GameState.content.get_entry(&"items", item) as ItemData).sprite.resource_path)
 		var cut: Rect2i = CrossingArt.waterline_cut(image, ArtTuning.standard())
 		var top: int = image.get_height()
 		for y: int in image.get_height():
