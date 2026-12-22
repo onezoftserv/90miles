@@ -86,6 +86,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if swarm_left_s > 0.0:
 		swarm_left_s -= delta
 		_watch(world)
+		# What it hears while swarming is not saved up: the meter starts again from 0.
+		_heard = 0.0
 		if swarm_left_s <= 0.0:
 			meter = 0.0
 			_send_home()

@@ -118,3 +118,23 @@ func test_a_captive_being_led_when_the_squad_leaves_rows_out_with_it() -> void:
 		assert_eq(rowed[0], [captive] as Array[PlayerBody], "with its captive")
 	# The world and its watch hold each other.
 	world.watch = null
+
+
+# --- 2: noise during a swarm is not saved up ----------------------------------------------------
+
+func test_blows_struck_while_it_swarms_do_not_set_it_off_again() -> void:
+	for id: StringName in [&"crab_nest", &"gull_colony", &"fisherman_dog"]:
+		var it := rig.creature(id, Vector2i(3, 10))
+		var body := rig.player(Vector2i(3, 11))
+		rig.run(STEP_S)
+		_pace(body, 3.0)
+		assert_eq(it.stir.swarms, 1, "%s swarms once" % id)
+		for i: int in 2:
+			events.make_noise(it.position, PeleaTuning.standard().hit_noise_tiles, &"fight")
+		body.global_position = CreatureRig.center(Vector2i(28, 28))
+		body.movement_state = MovementStep.Move.FLOAT
+		rig.run(it.data.stir.swarm_s + 3.0)
+		assert_eq(it.stir.swarms, 1, "%s: nobody near and nothing heard since" % id)
+		it.queue_free()
+		body.queue_free()
+		await wait_physics_frames(1)
