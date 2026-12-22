@@ -1827,7 +1827,7 @@ func _fetch(agent: Agent, meter: DataEnums.Meter) -> bool:
 	if meter == DataEnums.Meter.THIRST:
 		for node: Node in session.get_children():
 			var spot := node as DrinkSpot
-			if spot == null or _bad.has(spot.get_instance_id()) or not _knows(spot):
+			if spot == null or not spot.enabled or _bad.has(spot.get_instance_id()) or not _knows(spot):
 				continue
 			# A drink that costs more walking than a pick-up twice as far is not worth it.
 			var d: float = body.global_position.distance_to(spot.global_position) * 2.0
@@ -4492,7 +4492,7 @@ func _has_source(agent: Agent, meter: DataEnums.Meter) -> bool:
 				return true
 	if meter == DataEnums.Meter.THIRST:
 		for node: Node in session.get_children():
-			if node is DrinkSpot and not _bad.has(node.get_instance_id()) and _knows(node as Node2D):
+			if node is DrinkSpot and (node as DrinkSpot).enabled and not _bad.has(node.get_instance_id()) and _knows(node as Node2D):
 				return true
 		if knows_water and (_still_with_cups(agent) != null or _can_distil(agent)):
 			return true

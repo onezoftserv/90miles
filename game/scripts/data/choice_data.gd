@@ -20,6 +20,16 @@ extends DataPart
 @export var ends_interaction: bool = true
 
 @export_group("Set piece")
+## la-cola (content-data "A choice that takes time"): seconds of the island's clock between picking this
+## choice at a set piece and what it does; 0 does it at once. Meanwhile the piece's other choices stay
+## open, and one of them picked calls the wait off.
+@export var after_s: float = 0.0
+## The line every player on the island reads when the wait starts, and the one they read when it is over
+## and nobody is there to take it.
+@export_multiline var waiting_es: String = ""
+@export_multiline var waiting_en: String = ""
+@export_multiline var ready_es: String = ""
+@export_multiline var ready_en: String = ""
 ## la-balsa-en-la-sala (content-data "Set-piece choices as data"): read when the choice is asked at
 ## a set piece, with the players within the piece's `party_radius_tiles` of the one asking as the
 ## party: while one fails the row shows dimmed and is refused with `refusal_*`. (`conditions` still

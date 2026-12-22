@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="PackedScene" path="res://scenes/art/la_cola_look.tscn" id="5_look"]
+
+[sub_resource type="Resource" id="Effect_turn"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"well_cup"
+count = 2
+
+[sub_resource type="Resource" id="Effect_cut"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"well_cup"
+count = 2
+
+[sub_resource type="Resource" id="Effect_order"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"well_cup"
+count = 3
+
+[sub_resource type="Resource" id="Effect_elbow"]
+script = ExtResource("3_effect")
+meter = 6
+amount = -15.0
+cause = &"other"
+
+[sub_resource type="Resource" id="Effect_shame"]
+script = ExtResource("3_effect")
+meter = 5
+target = 3
+amount = -10.0
+radius_tiles = 8.0
+
+[sub_resource type="Resource" id="Effect_pride"]
+script = ExtResource("3_effect")
+meter = 5
+target = 3
+amount = 10.0
+radius_tiles = 400.0
+
+[sub_resource type="Resource" id="Condition_whole"]
+script = ExtResource("4_condition")
+kind = 18
+meter = 6
+amount = 25.0
+
+[sub_resource type="Resource" id="Condition_maestro"]
+script = ExtResource("4_condition")
+kind = 13
+ref_id = &"maestro"
+
+[sub_resource type="Resource" id="Choice_pedir_el_ultimo"]
+script = ExtResource("2_choice")
+id = &"pedir_el_ultimo"
+label_es = "Pedir el último: 5 horas de cola"
+label_en = "Ask who's last: 5 hours in line"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_turn")])
+after_s = 150.0
+waiting_es = "«¿Quién es el último?» Ahora eres tú. Esto va pa' largo."
+waiting_en = "«¿Quién es el último?» Now you are. This will take a while."
+ready_es = "¡Te toca en el pozo! Te están guardando el turno."
+ready_en = "It's your turn at the well! They're holding your place."
+outcome_es = "Te tocó. Dos vasos de los de abajo, y la cola se deshizo sola."
+outcome_en = "Your turn came. Two cups from the bottom, and the queue came apart by itself."
+
+[sub_resource type="Resource" id="Choice_colarse"]
+script = ExtResource("2_choice")
+id = &"colarse"
+label_es = "Colarse: ahora mismo, con bronca"
+label_en = "Cut in: right now, and a brawl"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_cut"), SubResource("Effect_elbow"), SubResource("Effect_shame")])
+needs = Array[ExtResource("4_condition")]([SubResource("Condition_whole")])
+refusal_es = "Así como estás, de esa bronca no sales entero."
+refusal_en = "In your state you wouldn't come out of that brawl whole."
+outcome_es = "«¡Oye, la cola!» Hubo empujones, un codazo y dos vasos de agua. Nadie quiere hacer cola contigo."
+outcome_en = "«Hey, the queue!» There was shoving, an elbow and two cups of water. Nobody wants to queue with you."
+
+[sub_resource type="Resource" id="Choice_organizarla"]
+script = ExtResource("2_choice")
+id = &"organizarla"
+label_es = "Organizarla con lista (Maestro)"
+label_en = "Organize it with a list (Maestro)"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_order"), SubResource("Effect_pride")])
+needs = Array[ExtResource("4_condition")]([SubResource("Condition_maestro")])
+refusal_es = "Hace falta un Maestro: esta gente no le hace caso a cualquiera."
+refusal_en = "It takes a Maestro: these people don't listen to just anyone."
+outcome_es = "Pasaste lista, diste números y tomó to' el mundo. En la isla esto lleva tres reuniones."
+outcome_en = "You called the roll, gave out numbers and everybody drank. Back home this takes three meetings."
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Tres balseros hacen cola en el pozo. Nadie sabe quién la organizó, pero hay lista. El agua buena 'tá abajo."
+description_en = "Three rafters queue at the well. Nobody knows who started it, but there's a list. The good water is at the bottom."
+min_island = 2
+chance = 0.4
+scene = ExtResource("5_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_pedir_el_ultimo"), SubResource("Choice_colarse"), SubResource("Choice_organizarla")])
+party_radius_tiles = 5.0
+holds_water_tiles = 2.0
+id = &"la_cola"
+name_es = "La cola"
+name_en = "The queue"

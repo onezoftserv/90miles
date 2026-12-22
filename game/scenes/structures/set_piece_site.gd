@@ -18,6 +18,11 @@ extends Node2D
 ##   reads the choice's line, with the vessel's and the report's. A joiner, or a body taken back,
 ##   hears the state with no line once the world state that loads its island has gone
 ##   (CoopSession.join_state_sent), so its own site is there to hear it.
+## - la-cola (island-generation "A choice that takes time"): a choice with `after_s` starts a wait instead:
+##   every peer is told when it is due on the island's clock (sleeping makes it pass sooner), and once it
+##   is, the first player who can act and stands within reach takes it, as if they had just picked it.
+##   While it runs the piece stays open, its other choices too: one of them picked calls the wait off.
+## - la-cola: a piece may hold the drinking spots near it (`holds_water_tiles`) while it is open.
 ## One player offline: the ask is a local call and nothing is sent.
 
 ## Every peer: the piece closed by choice `choice_id`.
@@ -42,6 +47,11 @@ const LAY_SPOTS: Array[Vector2] = [Vector2(0.0, 0.6), Vector2(-0.6, 0.7), Vector
 const VESSEL_LAID_LINE: StringName = &"set_piece_vessel_laid"
 const VESSEL_PARTS_LINE: StringName = &"set_piece_vessel_parts"
 const REPORTED_LINE: StringName = &"set_piece_reported"
+## la-cola: the prompt's words after the target while a choice waits, with the seconds left, and once due.
+const WAIT_LINE: StringName = &"set_piece_wait"
+const DUE_LINE: StringName = &"set_piece_due"
+## A sanity bound on a client's message.
+const MAX_CLOCK_S: float = 1.0e7
 
 var piece: SetPieceData = null
 var cell: Vector2i = Vector2i(-1, -1)
@@ -55,6 +65,12 @@ var look: Node = null
 ## Host (tests): what the last choice did: whether it reported the party, and VesselLay's result.
 var last_reported: bool = false
 var last_vessel: int = VesselLay.Result.NONE
+## la-cola: the choice waiting for its time, or empty, and when it is due on the run's clock (`clock_s`):
+## every peer.
+var waiting_id: StringName = &""
+var due_s: float = 0.0
+# Host: the players were told the wait is over.
+var _called: bool = false
 var _laid: int = 0
 # Every peer: drawn closed already (`closed` is said once).
 var _shut: bool = false
@@ -88,6 +104,100 @@ func _ready() -> void:
 	var session := CoopSession.of(self)
 	if session != null and not session.join_state_sent.is_connected(_send_to):
 		session.join_state_sent.connect(_send_to)
+	_hold_water()
+
+
+## la-cola: the run's clock in seconds, from the climate every peer has.
+func clock_s() -> float:
+	var session := CoopSession.of(self)
+	return (session.climate.day * DayClock.DAY_S + session.climate.time_of_day_s) if session != null else 0.0
+
+
+## la-cola: the seconds left of the wait under way, 0 with none or once due.
+func wait_left_s() -> float:
+	return maxf(due_s - clock_s(), 0.0) if not waiting_id.is_empty() else 0.0
+
+
+func _physics_process(_delta: float) -> void:
+	step()
+
+
+## la-cola: host, one step: a wait that is due is taken by the nearest player who can act within reach;
+## with nobody there every player is told once, and it keeps.
+func step() -> void:
+	if waiting_id.is_empty() or not is_open() or not is_inside_tree() or not _is_host() or wait_left_s() > 0.0:
+		return
+	var session := CoopSession.of(self)
+	var picked := choice(waiting_id)
+	var taker: PlayerBody = null
+	for peer: int in session.peer_ids():
+		var player := session.body(peer)
+		if not NpcRole.can_act(player) or player.captive or not in_reach(player) or not needs_hold(picked, player):
+			continue
+		if taker == null or player.global_position.distance_to(global_position) < taker.global_position.distance_to(global_position):
+			taker = player
+	if taker != null:
+		_take(picked, taker, session)
+	elif not _called:
+		_called = true
+		for peer: int in CoopSession.run_peers(self):
+			receive_due.rpc_id(peer)
+		_say_due()
+
+
+# Whether this peer decides: never a client whose link to the host is gone.
+func _is_host() -> bool:
+	var peer: MultiplayerPeer = multiplayer.multiplayer_peer
+	return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and multiplayer.is_server()
+
+
+# Host: choice `picked` waits its time from now, told to every peer.
+func _start_wait(picked: ChoiceData) -> void:
+	_called = false
+	var due: float = clock_s() + picked.after_s
+	for peer: int in CoopSession.run_peers(self):
+		receive_wait.rpc_id(peer, String(picked.id), due, true)
+	_apply_wait(picked, due, true)
+
+
+## Clients, la-cola: the host says choice `id` waits until `due` on the run's clock; `live`: from now.
+@rpc("authority", "call_remote", "reliable")
+func receive_wait(id: String, due: float, live: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or id.length() > MAX_ID_LENGTH or not is_finite(due) or absf(due) > MAX_CLOCK_S:
+		return
+	var picked := choice(StringName(id))
+	if picked != null and is_open():
+		_apply_wait(picked, due, live)
+
+
+## Clients, la-cola: the wait is over and nobody is at the site.
+@rpc("authority", "call_remote", "reliable")
+func receive_due() -> void:
+	if multiplayer.get_remote_sender_id() == HOST_ID and not waiting_id.is_empty():
+		_say_due()
+
+
+func _apply_wait(picked: ChoiceData, due: float, live: bool) -> void:
+	waiting_id = picked.id
+	due_s = due
+	if live and not picked.waiting_es.is_empty():
+		NoteLabel.show_in(CoopSession.of(self), picked.waiting_es, picked.waiting_en)
+
+
+func _say_due() -> void:
+	var picked := choice(waiting_id)
+	if picked != null and not picked.ready_es.is_empty():
+		NoteLabel.show_in(CoopSession.of(self), picked.ready_es, picked.ready_en)
+
+
+# la-cola, every peer: the drinking spots this piece holds are shut while it is open.
+func _hold_water() -> void:
+	if piece == null or piece.holds_water_tiles <= 0.0 or get_parent() == null:
+		return
+	for node: Node in get_parent().get_children():
+		var spot := node as DrinkSpot
+		if spot != null and spot.position.distance_to(position) <= piece.holds_water_tiles * IslandLayout.TILE:
+			spot.enabled = not is_open()
 
 
 ## Every peer: a piece taken earlier in the run (its run flag) stands closed, with no line.
@@ -107,7 +217,13 @@ func prompt_target(_by: Node, locale: String) -> String:
 	if piece == null:
 		return ""
 	var own: String = HudText.load_default().prompt_label(StringName("%s.%s" % [PROMPT_ID, piece.id]), locale)
-	return own if not own.is_empty() else piece.get_display_name(locale)
+	if own.is_empty():
+		own = piece.get_display_name(locale)
+	if waiting_id.is_empty():
+		return own
+	var left: float = wait_left_s()
+	var words := HudText.load_default()
+	return own + " " + (words.line(WAIT_LINE, locale) % ceili(left) if left > 0.0 else words.line(DUE_LINE, locale))
 
 
 ## The piece's choice `id`, or null.
@@ -121,13 +237,13 @@ func choice(id: StringName) -> ChoiceData:
 
 
 ## The choices the panel shows `player`: those whose `conditions` hold (as in a talk, a failing one
-## is hidden; `needs` only dim a row).
+## is hidden; `needs` only dim a row), without the one already waiting.
 func shown_choices(player: PlayerBody) -> Array[ChoiceData]:
 	var shown: Array[ChoiceData] = []
 	if piece == null:
 		return shown
 	for candidate: ChoiceData in piece.choices:
-		if candidate != null and (candidate.conditions.is_empty() or (player != null and ConditionCheck.all_hold(candidate.conditions, player))):
+		if candidate != null and candidate.id != waiting_id and (candidate.conditions.is_empty() or (player != null and ConditionCheck.all_hold(candidate.conditions, player))):
 			shown.append(candidate)
 	return shown
 
@@ -181,7 +297,10 @@ func decide(peer: int, id: StringName) -> bool:
 	var picked := choice(id)
 	if picked == null or not shown_choices(player).has(picked) or not needs_hold(picked, player):
 		return false
-	_take(picked, player, session)
+	if picked.after_s > 0.0:
+		_start_wait(picked)
+	else:
+		_take(picked, player, session)
 	return true
 
 
@@ -272,8 +391,10 @@ static func lines(picked: ChoiceData, reported: bool, vessel: int) -> Array[Stri
 # Every peer: the piece is closed by `id` and drawn as that choice left it.
 func _close(id: StringName) -> void:
 	choice_id = id
+	waiting_id = &""
 	interactable.enabled = false
 	_show_look()
+	_hold_water()
 	if not _shut:
 		_shut = true
 		closed.emit(id)
@@ -287,5 +408,7 @@ func _show_look() -> void:
 # Host: a player who joins, or takes back its body, after the piece closed sees it closed, after the
 # world state that loads its island (and with it this site).
 func _send_to(peer: int) -> void:
+	if not waiting_id.is_empty() and is_inside_tree() and multiplayer.is_server() and peer != HOST_ID and multiplayer.get_peers().has(peer):
+		receive_wait.rpc_id(peer, String(waiting_id), due_s, false)
 	if not choice_id.is_empty() and is_inside_tree() and multiplayer.is_server() and peer != HOST_ID and multiplayer.get_peers().has(peer):
 		receive_state.rpc_id(peer, String(choice_id), false, false, VesselLay.Result.NONE)
