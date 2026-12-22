@@ -137,6 +137,7 @@ func _place_shelter() -> void:
 		if shelter is VillageHouse:
 			(shelter as VillageHouse).take_place(k)
 		add_child(shelter)
+		SeeThrough.over(shelter)
 
 
 ## la-balsa-en-la-sala: the building drawn over the block of roofed cells that holds `cell` (the

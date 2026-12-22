@@ -24,7 +24,7 @@ const WEDGES: Array[Vector2] = [Vector2(0.45, 1.0), Vector2(0.7, 0.7), Vector2(1
 @export var dark_variant: StringName = &"apagado"
 ## The lantern's panes and its middle, in pixels of the texture.
 @export var glass: Array[Rect2i] = []
-@export var lamp: Vector2 = Vector2(16.0, 9.0)
+@export var lamp: Vector2 = Vector2(28.0, 26.0)
 @export_group("Beams")
 @export var turn_s: float = 14.0
 @export var reach_tiles: float = 21.0
