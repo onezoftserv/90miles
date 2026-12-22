@@ -22,6 +22,28 @@ env:
   GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
 
 jobs:
+  # A pull request that changes documents alone (docs/, openspec/, the Markdown at the top) skips the
+  # unit tests and the co-op run: nothing they load has changed. It still gets the job below it. A
+  # push to main always runs everything, so main's newest code is tested even when the commit after
+  # it only touched documents and replaced its waiting run.
+  changes:
+    name: What changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.changed.outputs.full }}
+    steps:
+      # The pull request's merge commit and its first parent, the base branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Are they all documents?
+        id: changed
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 -I tools/ci/changed.py --base "$BASE" >> "$GITHUB_OUTPUT"
+
   # The import, the smoke run, the tool tests and the headless launches. The unit tests run in the
   # `gut` job's shards beside it, and "Godot headless checks" below passes only when both do.
   godot:
@@ -131,6 +153,8 @@ jobs:
   # once with the others, so use every core before adding a number to `shard` for another runner.
   gut:
     name: Unit tests (GUT ${{ matrix.shard }} of ${{ strategy.job-total }})
+    needs: changes
+    if: ${{ needs.changes.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     strategy:
@@ -170,21 +194,29 @@ jobs:
         run: python3 -I tools/ci/gut_run.py --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --timeout 2400
 
   # The verdict under the check's old name: it passes only when the import, smoke and tool tests and
-  # every GUT shard passed, so a green "Godot headless checks" still means every headless check.
+  # every GUT shard passed, so a green "Godot headless checks" still means every headless check. The
+  # shards may be missing only when `changes` ran and said that the change is documents alone.
   headless:
     name: Godot headless checks
-    needs: [godot, gut]
+    needs: [changes, godot, gut]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Every headless check passed
         env:
+          CHANGES: ${{ needs.changes.result }}
+          FULL: ${{ needs.changes.outputs.full }}
           CHECKS: ${{ needs.godot.result }}
           GUT: ${{ needs.gut.result }}
         run: |
-          echo "import, smoke and tool tests: $CHECKS; unit tests, every shard: $GUT"
-          [ "$CHECKS" = success ] && [ "$GUT" = success ]
+          echo "what changed: $CHANGES (full run: $FULL); import, smoke and tool tests: $CHECKS; unit tests, every shard: $GUT"
+          [ "$CHANGES" = success ] && [ "$CHECKS" = success ] || exit 1
+          if [ "$FULL" = false ]; then
+            [ "$GUT" = skipped ]
+          else
+            [ "$GUT" = success ]
+          fi
 
   # coop-full-run, coop-party-run: a whole four-player run, a host and three clients as headless
   # processes over UDP on localhost (one joins late, one is killed and started again), comparing
@@ -192,6 +224,8 @@ jobs:
   # shards, so it adds no time to them.
   coop:
     name: Co-op full run (host + three clients)
+    needs: changes
+    if: ${{ needs.changes.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

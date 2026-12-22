@@ -1979,3 +1979,11 @@ The clock row's moon mark SHALL be a full disc with darker craters, not a cresce
 - **GIVEN** a solo run at 09:00
 - **WHEN** the clock row is drawn
 - **THEN** a disc stands before the "11h" left until dark
+
+### Requirement: The prompt while a creature holds you
+While a creature holds the local player, the interact prompt SHALL show over their head the interact key and how to get free ("Zafarte: dale seguido" / "Break free: keep tapping"), in place of any other prompt, and SHALL go as soon as they are free.
+
+#### Scenario: Solo held by a crocodile
+- **GIVEN** one offline player grabbed by a crocodile beside a driftwood pick-up
+- **WHEN** the drag begins
+- **THEN** the prompt shows the key and "Zafarte: dale seguido", not the driftwood
