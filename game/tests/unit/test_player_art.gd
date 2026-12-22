@@ -203,7 +203,7 @@ func test_a_slot_0_swimmer_is_cut_at_the_feet_line_with_no_shadow() -> void:
 	body.movement_state = M.SWIM
 	_walk(body, Vector2(0.5, 0.0), 12)
 	var sprite: AnimatedSprite2D = _sprite(body)
-	assert_eq(String(sprite.animation), "swim_side")
+	assert_eq(String(sprite.animation), "stroke_side")
 	var material: ShaderMaterial = sprite.material as ShaderMaterial
 	assert_not_null(material)
 	if material == null:
@@ -350,8 +350,8 @@ func test_a_solo_player_who_walks_crouches_swims_and_is_downed_is_drawn_from_tho
 	assert_has(CELLS[&"crouch_down"], _cell_of(_frame(body)))
 	body.movement_state = M.SWIM
 	_walk(body, Vector2(0.0, 0.5), 12)
-	assert_eq(String(_sprite(body).animation), "swim_down")
-	assert_has(CELLS[&"swim_down"], _cell_of(_frame(body)))
+	assert_eq(String(_sprite(body).animation), "stroke_down")
+	assert_same(_frame(body).atlas, _composed(0).gesture_texture, "the strokes are the look's own gestures")
 	body.movement_state = M.WALK
 	body.downed = true
 	_step(body, 2)
