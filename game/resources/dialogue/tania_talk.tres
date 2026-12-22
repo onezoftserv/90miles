@@ -642,6 +642,107 @@ script = ExtResource("k_condition")
 kind = 29
 chain_family = 7
 
+[sub_resource type="Resource" id="Line_tania_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_turbonada_b"
+speaker_id = &"tania"
+text_es = "Se me mojó el pelo, el teléfono y la dignidad. Los pomos primero. Hashtag DíaDeSpa."
+text_en = "My hair's wet, my phone's wet, my dignity's wet. Bottles first. Hashtag SpaDay."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_neblina_b"
+speaker_id = &"tania"
+text_es = "Con esta neblina cualquiera sale bien en la foto. Hashtag FiltroNatural."
+text_en = "In this fog anybody looks good in a photo. Hashtag NaturalFilter."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_caloron_b"
+speaker_id = &"tania"
+text_es = "Me derretí en vivo y nadie le dio like. Hashtag SombraYa."
+text_en = "I melted live and nobody hit like. Hashtag ShadeNow."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_acta_b"
+speaker_id = &"tania"
+text_es = "A mí me citaban to's los meses. Me deben la tarjeta de cliente. Hashtag PuntosAcumulados."
+text_en = "They used to call me in every month. They owe me a loyalty card. Hashtag EarningPoints."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_final_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_final_b"
+speaker_id = &"tania"
+text_es = "Después de esta subo el video completo. Con wifi. Hashtag NoMeLoCreo."
+text_en = "After this one I'm uploading the whole video. On wifi. Hashtag CantBelieveIt."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_manglar_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_manglar_b"
+speaker_id = &"tania"
+text_es = "Cero barritas y mil raíces. Aquí también una se enreda en las redes. Hashtag Offline."
+text_en = "Zero bars and a thousand roots. Here you get tangled up without the internet. Hashtag Offline."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_faro_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_faro_b"
+speaker_id = &"tania"
+text_es = "Pregunté cuándo arreglan el faro y me dejaron en visto. Hashtag ServicioAlCliente."
+text_en = "I asked when they're fixing the lighthouse and they left me on read. Hashtag CustomerService."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_piedra_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_piedra_b"
+speaker_id = &"tania"
+text_es = "La vista vale un millón y la bajada es gratis. Hashtag AgárrateDuro."
+text_en = "The view's worth a million and the way down is free. Hashtag HoldOnTight."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_yates"]
+script = ExtResource("k_condition")
+kind = 41
+ref_id = &"yates"
+
+[sub_resource type="Resource" id="Cond_noticias_no_yates"]
+script = ExtResource("k_condition")
+kind = 41
+ref_id = &"yates"
+negate = true
+
+[sub_resource type="Resource" id="Line_tania_noticias_naufragio_b"]
+script = ExtResource("3_line")
+id = &"tania_noticias_naufragio_b"
+speaker_id = &"tania"
+text_es = "Por fin un barco que no me cobra la salida. Tampoco sale. Hashtag Detalles."
+text_en = "Finally, a ship that won't charge me to leave. It doesn't leave, either. Hashtag Details."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
 [sub_resource type="Resource" id="Line_tania_noticias_naufragio"]
 script = ExtResource("3_line")
 id = &"tania_noticias_naufragio"
@@ -650,12 +751,22 @@ text_es = "Óxido, gaviotas y nadie responde por esto. Hashtag Ruina. Hashtag Pa
 text_en = "Rust, seagulls and nobody in charge. Hashtag Ruin. Hashtag Country."
 emotion = 5
 slot = &"naufragio"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
+[sub_resource type="Resource" id="Line_tania_noticias_yates"]
+script = ExtResource("3_line")
+id = &"tania_noticias_yates"
+speaker_id = &"tania"
+text_es = "A los ricos también se les hunde el bote. Hashtag Igualdad."
+text_en = "Rich people's boats sink too. Hashtag Equality."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
 
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_tania_noticias_murio"), SubResource("Line_tania_noticias_companero_murio"), SubResource("Line_tania_noticias_volvio"), SubResource("Line_tania_noticias_turbonada"), SubResource("Line_tania_noticias_neblina"), SubResource("Line_tania_noticias_caloron"), SubResource("Line_tania_noticias_rota"), SubResource("Line_tania_noticias_companero_quedo"), SubResource("Line_tania_noticias_acta"), SubResource("Line_tania_noticias_ciclon"), SubResource("Line_tania_noticias_final"), SubResource("Line_tania_noticias_cielo"), SubResource("Line_tania_noticias_manglar"), SubResource("Line_tania_noticias_faro"), SubResource("Line_tania_noticias_piedra"), SubResource("Line_tania_noticias_naufragio")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_noticias_murio"), SubResource("Line_tania_noticias_companero_murio"), SubResource("Line_tania_noticias_volvio"), SubResource("Line_tania_noticias_turbonada"), SubResource("Line_tania_noticias_turbonada_b"), SubResource("Line_tania_noticias_neblina"), SubResource("Line_tania_noticias_neblina_b"), SubResource("Line_tania_noticias_caloron"), SubResource("Line_tania_noticias_caloron_b"), SubResource("Line_tania_noticias_rota"), SubResource("Line_tania_noticias_companero_quedo"), SubResource("Line_tania_noticias_acta"), SubResource("Line_tania_noticias_acta_b"), SubResource("Line_tania_noticias_ciclon"), SubResource("Line_tania_noticias_final"), SubResource("Line_tania_noticias_final_b"), SubResource("Line_tania_noticias_cielo"), SubResource("Line_tania_noticias_manglar"), SubResource("Line_tania_noticias_manglar_b"), SubResource("Line_tania_noticias_faro"), SubResource("Line_tania_noticias_faro_b"), SubResource("Line_tania_noticias_piedra"), SubResource("Line_tania_noticias_piedra_b"), SubResource("Line_tania_noticias_naufragio"), SubResource("Line_tania_noticias_naufragio_b"), SubResource("Line_tania_noticias_yates")])
 
 [sub_resource type="Resource" id="Line_tania_fed_3"]
 script = ExtResource("3_line")
@@ -880,8 +991,22 @@ script = ExtResource("2_state")
 state = &"con_tomas"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_con_tomas_1"), SubResource("Line_tania_con_tomas_2")])
 
+[sub_resource type="Resource" id="Line_tania_join_again_b_1"]
+script = ExtResource("3_line")
+id = &"tania_join_again_b_1"
+speaker_id = &"tania"
+text_es = "Titular provisional: «Cronista espera en la orilla». ¿Me llevas y lo cambio? Hashtag Cierre."
+text_en = "Working headline: \"Reporter waits on the shore.\" Take me along and I'll change it? Hashtag Deadline."
+emotion = 4
+
+[sub_resource type="Resource" id="State_join_again_b"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_join_again_b_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tomas")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_join_again_b")])
 id = &"tania_talk"

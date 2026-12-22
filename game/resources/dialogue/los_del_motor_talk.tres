@@ -568,10 +568,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_turbonada_b"
+speaker_id = &"los_del_motor"
+text_es = "¡Yo dije lluvia! ¡Tú dijiste sol! ¡Dije sol primero! Que conste que los dos tienen razón."
+text_en = "I said rain! You said sun! I said sun first! Let the record show that they're both right."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_neblina_b"
+speaker_id = &"los_del_motor"
+text_es = "Llevamos una hora discutiendo con uno que ni es de los nuestros. Tiene buenos argumentos."
+text_en = "We've been arguing for an hour with somebody who isn't even one of us. He makes good points."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_caloron_b"
+speaker_id = &"los_del_motor"
+text_es = "Moción: meter la cabeza en el agua. Aprobada por unanimidad. Es la primera vez en la historia."
+text_en = "Motion: stick our heads in the water. Passed unanimously. It's a first in our history."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_acta_b"
+speaker_id = &"los_del_motor"
+text_es = "¿Planilla? Pedimos la palabra pa' opinar de la tuya. Hay más opiniones que gente."
+text_en = "A form? We'd like the floor to comment on yours. There are more opinions than people."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_noticias_murio"), SubResource("Line_los_del_motor_noticias_turbonada"), SubResource("Line_los_del_motor_noticias_neblina"), SubResource("Line_los_del_motor_noticias_caloron"), SubResource("Line_los_del_motor_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_noticias_murio"), SubResource("Line_los_del_motor_noticias_turbonada"), SubResource("Line_los_del_motor_noticias_turbonada_b"), SubResource("Line_los_del_motor_noticias_neblina"), SubResource("Line_los_del_motor_noticias_neblina_b"), SubResource("Line_los_del_motor_noticias_caloron"), SubResource("Line_los_del_motor_noticias_caloron_b"), SubResource("Line_los_del_motor_noticias_acta"), SubResource("Line_los_del_motor_noticias_acta_b")])
 
 [sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_active_3"]
 script = ExtResource("3_line")

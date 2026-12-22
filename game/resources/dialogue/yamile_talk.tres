@@ -320,10 +320,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_yamile_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_turbonada_b"
+speaker_id = &"yamile"
+text_es = "Se me corrió el maquillaje, Suset. Si preguntan, es la moda de Milán."
+text_en = "My makeup's running, Suset. If anybody asks, it's what they're wearing in Milan."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_yamile_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_neblina_b"
+speaker_id = &"yamile"
+text_es = "No había espejo que valiera, así que Suset se peinó mirándome a mí. Quedamos igual de mal."
+text_en = "No mirror's any good in this, so Suset did her hair looking at me. Now we both look awful."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_yamile_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_caloron_b"
+speaker_id = &"yamile"
+text_es = "Suset, tú me echas fresco a mí y yo a ti. Sudamos las dos, pero en equipo."
+text_en = "Suset, you fan me and I'll fan you. We'll both sweat, but as a team."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_yamile_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_acta_b"
+speaker_id = &"yamile"
+text_es = "Sonríe siempre pa' esa foto, mi amor. Una planilla de esas dura más que un matrimonio."
+text_en = "Always smile for that photo, mi amor. One of those forms will outlast a marriage."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_noticias_murio"), SubResource("Line_yamile_noticias_turbonada"), SubResource("Line_yamile_noticias_neblina"), SubResource("Line_yamile_noticias_caloron"), SubResource("Line_yamile_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_noticias_murio"), SubResource("Line_yamile_noticias_turbonada"), SubResource("Line_yamile_noticias_turbonada_b"), SubResource("Line_yamile_noticias_neblina"), SubResource("Line_yamile_noticias_neblina_b"), SubResource("Line_yamile_noticias_caloron"), SubResource("Line_yamile_noticias_caloron_b"), SubResource("Line_yamile_noticias_acta"), SubResource("Line_yamile_noticias_acta_b")])
 
 [sub_resource type="Resource" id="Line_yamile_la_lona_active_3"]
 script = ExtResource("3_line")

@@ -201,11 +201,27 @@ speaker_id = &"otros_balseros"
 text_es = "Llévatelo, que pesa y nosotros flotamos de milagro."
 text_en = "Take it: it's heavy and we float by a miracle."
 
+[sub_resource type="Resource" id="Line_otros_balseros_trade_ok_3"]
+script = ExtResource("3_line")
+id = &"otros_balseros_trade_ok_3"
+speaker_id = &"otros_balseros"
+text_es = "Hecho. Si nos volvemos a ver, que sea con aire acondicionado."
+text_en = "Done. If we meet again, let it be with air conditioning."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_otros_balseros_trade_ok_4"]
+script = ExtResource("3_line")
+id = &"otros_balseros_trade_ok_4"
+speaker_id = &"otros_balseros"
+text_es = "Tuyo, asere. Una cosa menos que amarrar."
+text_en = "It's yours, asere. One less thing to tie down."
+emotion = 1
+
 [sub_resource type="Resource" id="State_trade_ok"]
 script = ExtResource("2_state")
 state = &"trade_ok"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_ok_1"), SubResource("Line_otros_balseros_trade_ok_2")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_ok_1"), SubResource("Line_otros_balseros_trade_ok_2"), SubResource("Line_otros_balseros_trade_ok_3"), SubResource("Line_otros_balseros_trade_ok_4")])
 
 [sub_resource type="Resource" id="Line_otros_balseros_trade_gift_1"]
 script = ExtResource("3_line")
@@ -217,11 +233,19 @@ text_en = "A gift? Damn, that's sweet. You don't see that anymore."
 text_en_soft = "A gift? Well, that's sweet. You don't see that anymore."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_otros_balseros_trade_gift_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_trade_gift_2"
+speaker_id = &"otros_balseros"
+text_es = "¿Y esto por qué? No, no lo pienses más, que te arrepientes."
+text_en = "And what's this for? No, don't think about it, or you'll change your mind."
+emotion = 7
+
 [sub_resource type="Resource" id="State_trade_gift"]
 script = ExtResource("2_state")
 state = &"trade_gift"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_gift_1")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_gift_1"), SubResource("Line_otros_balseros_trade_gift_2")])
 
 [sub_resource type="Resource" id="Line_otros_balseros_trade_short_1"]
 script = ExtResource("3_line")
@@ -230,11 +254,18 @@ speaker_id = &"otros_balseros"
 text_es = "Con eso no, mi vida, que somos tres bocas."
 text_en = "Not for that, sweetheart, there's mouths to feed here."
 
+[sub_resource type="Resource" id="Line_otros_balseros_trade_short_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_trade_short_2"
+speaker_id = &"otros_balseros"
+text_es = "Falta, asere. Somos pobres, pero sabemos sumar."
+text_en = "That's short, asere. We're poor, but we can add."
+
 [sub_resource type="Resource" id="State_trade_short"]
 script = ExtResource("2_state")
 state = &"trade_short"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_short_1")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_short_1"), SubResource("Line_otros_balseros_trade_short_2")])
 
 [sub_resource type="Resource" id="Line_otros_balseros_trade_no_value_1"]
 script = ExtResource("3_line")
@@ -244,11 +275,19 @@ text_es = "Eso no nos sirve ni pa' lastre."
 text_en = "That's no use to us, not even as ballast."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_otros_balseros_trade_no_value_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_trade_no_value_2"
+speaker_id = &"otros_balseros"
+text_es = "Eso ya lo tenemos repetío, asere, y tampoco nos sirve."
+text_en = "We've already got one of those, asere, and it's no use to us either."
+emotion = 5
+
 [sub_resource type="Resource" id="State_trade_no_value"]
 script = ExtResource("2_state")
 state = &"trade_no_value"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_no_value_1")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_no_value_1"), SubResource("Line_otros_balseros_trade_no_value_2")])
 
 [sub_resource type="Resource" id="Line_otros_balseros_trade_sold_out_1"]
 script = ExtResource("3_line")
@@ -258,11 +297,19 @@ text_es = "De eso no queda. Parecemos la bodega del barrio."
 text_en = "None left. We're just like the corner store."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_otros_balseros_trade_sold_out_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_trade_sold_out_2"
+speaker_id = &"otros_balseros"
+text_es = "Se acabó, asere. Lo que queda es hambre, y esa no se vende."
+text_en = "All gone, asere. All we've got left is hunger, and that's not for sale."
+emotion = 5
+
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")
 state = &"trade_sold_out"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_sold_out_1")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_sold_out_1"), SubResource("Line_otros_balseros_trade_sold_out_2")])
 
 [sub_resource type="Resource" id="Line_otros_balseros_call_hail_1"]
 script = ExtResource("3_line")
@@ -687,10 +734,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_turbonada_b"
+speaker_id = &"otros_balseros"
+text_es = "Mi socio se tomó anoche el agua que quedaba. «Va a llover», dijo. Por una vez acertó."
+text_en = "Last night my buddy drank the last of the water. \"It's going to rain,\" he said. For once he was right."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_neblina_b"
+speaker_id = &"otros_balseros"
+text_es = "Mi socio dice que con esta neblina nadie nos encuentra. Lo dice a gritos."
+text_en = "My buddy says nobody can find us in this fog. He's saying it at the top of his lungs."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_caloron_b"
+speaker_id = &"otros_balseros"
+text_es = "Con este sol la balsa es una sartén. Mi socio ya trajo la sal."
+text_en = "In this sun the raft's a frying pan. My buddy already brought the salt."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_acta_b"
+speaker_id = &"otros_balseros"
+text_es = "¿Planilla? Mi socio las guarda to'as. Dice que cuando lleguemos hace un álbum."
+text_en = "A form? My buddy keeps every one. He says when we get there he's making an album."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_noticias_murio"), SubResource("Line_otros_balseros_noticias_turbonada"), SubResource("Line_otros_balseros_noticias_neblina"), SubResource("Line_otros_balseros_noticias_caloron"), SubResource("Line_otros_balseros_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_noticias_murio"), SubResource("Line_otros_balseros_noticias_turbonada"), SubResource("Line_otros_balseros_noticias_turbonada_b"), SubResource("Line_otros_balseros_noticias_neblina"), SubResource("Line_otros_balseros_noticias_neblina_b"), SubResource("Line_otros_balseros_noticias_caloron"), SubResource("Line_otros_balseros_noticias_caloron_b"), SubResource("Line_otros_balseros_noticias_acta"), SubResource("Line_otros_balseros_noticias_acta_b")])
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_active_3"]
 script = ExtResource("3_line")

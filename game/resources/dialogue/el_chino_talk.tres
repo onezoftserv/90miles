@@ -261,11 +261,18 @@ script = ExtResource("2_state")
 state = &"prompt_flask"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_prompt_flask")])
 
+[sub_resource type="Resource" id="Line_el_chino_flask_full_2"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_full_2"
+speaker_id = &"el_chino"
+text_es = "No me cabe más, socio. Guárdala tú, y no digas dónde."
+text_en = "No room for more, socio. You keep it, and don't say where."
+
 [sub_resource type="Resource" id="State_flask_full"]
 script = ExtResource("2_state")
 state = &"flask_full"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_full")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_full"), SubResource("Line_el_chino_flask_full_2")])
 
 [sub_resource type="Resource" id="Line_el_chino_hungry_1"]
 script = ExtResource("3_line")
@@ -735,6 +742,107 @@ script = ExtResource("4_condition")
 kind = 29
 chain_family = 7
 
+[sub_resource type="Resource" id="Line_el_chino_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_turbonada_b"
+speaker_id = &"el_chino"
+text_es = "Esa lluvia la sueltan pa' borrar huellas, socio. Las de ellos. Aprovecha y borra las tuyas."
+text_en = "They send that rain to wash away footprints, socio. Theirs. Might as well wash away yours."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_neblina_b"
+speaker_id = &"el_chino"
+text_es = "Si alguien te llama en la neblina, socio, no contestes. Y si soy yo, menos."
+text_en = "If somebody calls you in the fog, socio, don't answer. Especially if it's me."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_caloron_b"
+speaker_id = &"el_chino"
+text_es = "Este calor es pa' que uno hable, socio. Yo sudo, pero no digo na'."
+text_en = "This heat's meant to make you talk, socio. I sweat, but I'm not saying a word."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_acta_b"
+speaker_id = &"el_chino"
+text_es = "¿Firmaste, socio? ¿Con tu nombre? Yo siempre firmo con el del jefe de sector."
+text_en = "You signed, socio? With your own name? I always sign with the neighborhood cop's."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_final_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_final_b"
+speaker_id = &"el_chino"
+text_es = "Es la última, socio, y ahora es cuando se ponen finos. Camina como si fueras pa' la bodega."
+text_en = "Last one, socio, and this is when they get sneaky. Walk like you're headed for the bodega."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_manglar_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_manglar_b"
+speaker_id = &"el_chino"
+text_es = "Cada raíz de estas es una salida, socio. Llevo cuarenta contadas. Por si acaso."
+text_en = "Every one of these roots is a way out, socio. I've counted forty. Just in case."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_faro_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_faro_b"
+speaker_id = &"el_chino"
+text_es = "Dicen que se rompió, socio. Qué casualidad que aquí na' más se rompe lo que alumbra."
+text_en = "They say it broke, socio. Funny how around here only the things that give light ever break."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_piedra_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_piedra_b"
+speaker_id = &"el_chino"
+text_es = "Buen escondite, socio, si uno es lagartija. Pégate a la piedra y respira pa' adentro."
+text_en = "Good hiding place, socio, if you're a lizard. Hug the rock and breathe in."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_yates"]
+script = ExtResource("4_condition")
+kind = 41
+ref_id = &"yates"
+
+[sub_resource type="Resource" id="Cond_noticias_no_yates"]
+script = ExtResource("4_condition")
+kind = 41
+ref_id = &"yates"
+negate = true
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_naufragio_b"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_naufragio_b"
+speaker_id = &"el_chino"
+text_es = "Ese barco no encalló, socio: lo encallaron. Y no digo más. Bueno, sí: fueron ellos."
+text_en = "That ship didn't run aground, socio: somebody ran it aground. I'll say no more. Okay, one thing: it was them."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
 [sub_resource type="Resource" id="Line_el_chino_noticias_naufragio"]
 script = ExtResource("3_line")
 id = &"el_chino_noticias_naufragio"
@@ -743,12 +851,22 @@ text_es = "Un barco abandonao y nadie lo ha desarmao, socio. Eso es raro. ¿Qui�
 text_en = "An abandoned ship and nobody's stripped it, socio. That's strange. Who's guarding it?"
 emotion = 5
 slot = &"naufragio"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
+[sub_resource type="Resource" id="Line_el_chino_noticias_yates"]
+script = ExtResource("3_line")
+id = &"el_chino_noticias_yates"
+speaker_id = &"el_chino"
+text_es = "Seis yates en el mismo lugar, socio. Eso no es un naufragio, eso es una reunión."
+text_en = "Six yachts in the same spot, socio. That's not a shipwreck. That's a meeting."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
 
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_noticias_murio"), SubResource("Line_el_chino_noticias_companero_murio"), SubResource("Line_el_chino_noticias_volvio"), SubResource("Line_el_chino_noticias_turbonada"), SubResource("Line_el_chino_noticias_neblina"), SubResource("Line_el_chino_noticias_caloron"), SubResource("Line_el_chino_noticias_rota"), SubResource("Line_el_chino_noticias_companero_quedo"), SubResource("Line_el_chino_noticias_acta"), SubResource("Line_el_chino_noticias_ciclon"), SubResource("Line_el_chino_noticias_final"), SubResource("Line_el_chino_noticias_cielo"), SubResource("Line_el_chino_noticias_manglar"), SubResource("Line_el_chino_noticias_faro"), SubResource("Line_el_chino_noticias_piedra"), SubResource("Line_el_chino_noticias_naufragio")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_noticias_murio"), SubResource("Line_el_chino_noticias_companero_murio"), SubResource("Line_el_chino_noticias_volvio"), SubResource("Line_el_chino_noticias_turbonada"), SubResource("Line_el_chino_noticias_turbonada_b"), SubResource("Line_el_chino_noticias_neblina"), SubResource("Line_el_chino_noticias_neblina_b"), SubResource("Line_el_chino_noticias_caloron"), SubResource("Line_el_chino_noticias_caloron_b"), SubResource("Line_el_chino_noticias_rota"), SubResource("Line_el_chino_noticias_companero_quedo"), SubResource("Line_el_chino_noticias_acta"), SubResource("Line_el_chino_noticias_acta_b"), SubResource("Line_el_chino_noticias_ciclon"), SubResource("Line_el_chino_noticias_final"), SubResource("Line_el_chino_noticias_final_b"), SubResource("Line_el_chino_noticias_cielo"), SubResource("Line_el_chino_noticias_manglar"), SubResource("Line_el_chino_noticias_manglar_b"), SubResource("Line_el_chino_noticias_faro"), SubResource("Line_el_chino_noticias_faro_b"), SubResource("Line_el_chino_noticias_piedra"), SubResource("Line_el_chino_noticias_piedra_b"), SubResource("Line_el_chino_noticias_naufragio"), SubResource("Line_el_chino_noticias_naufragio_b"), SubResource("Line_el_chino_noticias_yates")])
 
 [sub_resource type="Resource" id="Line_el_chino_fed_3"]
 script = ExtResource("3_line")
@@ -1022,8 +1140,22 @@ script = ExtResource("2_state")
 state = &"con_ramon"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_con_ramon_1"), SubResource("Line_el_chino_con_ramon_2")])
 
+[sub_resource type="Resource" id="Line_el_chino_join_again_b_1"]
+script = ExtResource("3_line")
+id = &"el_chino_join_again_b_1"
+speaker_id = &"el_chino"
+text_es = "Socio, si 'tás esperando la señal, aquí no hay. ¿Me llevas o no me llevas?"
+text_en = "Socio, if you're waiting for a signal, there isn't one out here. Are you taking me or not?"
+emotion = 4
+
+[sub_resource type="Resource" id="State_join_again_b"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_join_again_b_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_raices_otra_vez"), SubResource("State_greet_raices_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_raices_otra_vez"), SubResource("State_greet_raices_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b")])
 id = &"el_chino_talk"

@@ -656,6 +656,107 @@ script = ExtResource("k_condition")
 kind = 29
 chain_family = 7
 
+[sub_resource type="Resource" id="Line_yusnavy_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_turbonada_b"
+speaker_id = &"yusnavy"
+text_es = "Con la bola mojá no hay quien tire una curva. Hoy el agua es pa'l pomo, compadre."
+text_en = "Nobody can throw a curve with a wet ball. Today the water goes in the bottle, compadre."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_neblina_b"
+speaker_id = &"yusnavy"
+text_es = "Yo una vez lancé así, sin ver al cácher. Ponché a tres y al que vendía el maní."
+text_en = "I pitched like this once, couldn't see the catcher. Struck out three batters and the peanut man."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_caloron_b"
+speaker_id = &"yusnavy"
+text_es = "Con este sol hasta el banco pide relevo. A la sombra, compadre."
+text_en = "In this sun even the bench wants a sub. Into the shade, compadre."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_acta_b"
+speaker_id = &"yusnavy"
+text_es = "Te cantaron out, compadre. Protesta, patea la tierra y al banco. Eso relaja."
+text_en = "They called you out, compadre. Argue, kick some dirt and take a seat. It helps."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_final_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_final_b"
+speaker_id = &"yusnavy"
+text_es = "Desde aquí oigo el estadio, compadre. Puede que sea el mar. Yo digo que es el estadio."
+text_en = "I can hear the stadium from here, compadre. Might be the sea. I say it's the stadium."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_manglar_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_manglar_b"
+speaker_id = &"yusnavy"
+text_es = "Terreno malo, compadre: fango en primera, fango en segunda y un cangrejo en tercera."
+text_en = "Bad field, compadre: mud at first, mud at second, and a crab playing third."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_faro_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_faro_b"
+speaker_id = &"yusnavy"
+text_es = "El estadio de mi pueblo también tenía las luces fundías. Jugábamos igual, de oído."
+text_en = "The lights were out at my hometown ballpark too. We played anyway, by ear."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_piedra_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_piedra_b"
+speaker_id = &"yusnavy"
+text_es = "Aquí no se roba ni una base, compadre. Al que resbala, el mar lo canta out."
+text_en = "Nobody steals a base up here, compadre. If you slip, the sea calls you out."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_yates"]
+script = ExtResource("k_condition")
+kind = 41
+ref_id = &"yates"
+
+[sub_resource type="Resource" id="Cond_noticias_no_yates"]
+script = ExtResource("k_condition")
+kind = 41
+ref_id = &"yates"
+negate = true
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_naufragio_b"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_naufragio_b"
+speaker_id = &"yusnavy"
+text_es = "Ese sí se barrió en home, compadre, con barco y to'. Y quedó out."
+text_en = "Now that's sliding into home, compadre, ship and all. And still out."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
 [sub_resource type="Resource" id="Line_yusnavy_noticias_naufragio"]
 script = ExtResource("3_line")
 id = &"yusnavy_noticias_naufragio"
@@ -664,12 +765,22 @@ text_es = "Ese barco también iba pa' las Grandes Ligas y se quedó en el calent
 text_en = "That ship was headed for the big leagues too and never got past warm-ups. I know the feeling."
 emotion = 5
 slot = &"naufragio"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
+[sub_resource type="Resource" id="Line_yusnavy_noticias_yates"]
+script = ExtResource("3_line")
+id = &"yusnavy_noticias_yates"
+speaker_id = &"yusnavy"
+text_es = "Seis yates, compadre. Eso es lo que gana un cuarto bate. Y mira dónde los parqueó."
+text_en = "Six yachts, compadre. That's cleanup hitter money. And look where he parked them."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
 
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_noticias_murio"), SubResource("Line_yusnavy_noticias_companero_murio"), SubResource("Line_yusnavy_noticias_volvio"), SubResource("Line_yusnavy_noticias_turbonada"), SubResource("Line_yusnavy_noticias_neblina"), SubResource("Line_yusnavy_noticias_caloron"), SubResource("Line_yusnavy_noticias_rota"), SubResource("Line_yusnavy_noticias_companero_quedo"), SubResource("Line_yusnavy_noticias_acta"), SubResource("Line_yusnavy_noticias_ciclon"), SubResource("Line_yusnavy_noticias_final"), SubResource("Line_yusnavy_noticias_cielo"), SubResource("Line_yusnavy_noticias_manglar"), SubResource("Line_yusnavy_noticias_faro"), SubResource("Line_yusnavy_noticias_piedra"), SubResource("Line_yusnavy_noticias_naufragio")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_noticias_murio"), SubResource("Line_yusnavy_noticias_companero_murio"), SubResource("Line_yusnavy_noticias_volvio"), SubResource("Line_yusnavy_noticias_turbonada"), SubResource("Line_yusnavy_noticias_turbonada_b"), SubResource("Line_yusnavy_noticias_neblina"), SubResource("Line_yusnavy_noticias_neblina_b"), SubResource("Line_yusnavy_noticias_caloron"), SubResource("Line_yusnavy_noticias_caloron_b"), SubResource("Line_yusnavy_noticias_rota"), SubResource("Line_yusnavy_noticias_companero_quedo"), SubResource("Line_yusnavy_noticias_acta"), SubResource("Line_yusnavy_noticias_acta_b"), SubResource("Line_yusnavy_noticias_ciclon"), SubResource("Line_yusnavy_noticias_final"), SubResource("Line_yusnavy_noticias_final_b"), SubResource("Line_yusnavy_noticias_cielo"), SubResource("Line_yusnavy_noticias_manglar"), SubResource("Line_yusnavy_noticias_manglar_b"), SubResource("Line_yusnavy_noticias_faro"), SubResource("Line_yusnavy_noticias_faro_b"), SubResource("Line_yusnavy_noticias_piedra"), SubResource("Line_yusnavy_noticias_piedra_b"), SubResource("Line_yusnavy_noticias_naufragio"), SubResource("Line_yusnavy_noticias_naufragio_b"), SubResource("Line_yusnavy_noticias_yates")])
 
 [sub_resource type="Resource" id="Line_yusnavy_fed_3"]
 script = ExtResource("3_line")
@@ -911,8 +1022,22 @@ script = ExtResource("2_state")
 state = &"con_ramon"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_ramon_1"), SubResource("Line_yusnavy_con_ramon_2")])
 
+[sub_resource type="Resource" id="Line_yusnavy_join_again_b_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_join_again_b_1"
+speaker_id = &"yusnavy"
+text_es = "Séptimo inning, compadre, y el bullpen 'tá vacío. ¿Me llamas o no me llamas?"
+text_en = "Seventh inning, compadre, and the bullpen's empty. Are you calling me in or not?"
+emotion = 1
+
+[sub_resource type="Resource" id="State_join_again_b"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_join_again_b_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b")])
 id = &"yusnavy_talk"

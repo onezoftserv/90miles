@@ -1067,10 +1067,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_caridad_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_turbonada_b"
+speaker_id = &"caridad"
+text_es = "Llueve, y el cielo no le ha pedido permiso a nadie. Aprenda usted de él, y ponga los pomos."
+text_en = "It is raining, and the sky has asked no one's permission. Learn from it, and put out the bottles."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_caridad_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_neblina_b"
+speaker_id = &"caridad"
+text_es = "En la neblina todos los barcos son iguales. Es lo más justo que hace el mar en todo el año."
+text_en = "In the fog all ships are equal. It is the fairest thing the sea does all year."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_caridad_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_caloron_b"
+speaker_id = &"caridad"
+text_es = "Con este calor hasta la Polar se quedaría en casa. Siéntese y estudie la sombra."
+text_en = "In this heat even Polaris would stay home. Sit down and study the shade."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_caridad_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_acta_b"
+speaker_id = &"caridad"
+text_es = "Al que dijo que la Tierra se movía también le llenaron una planilla. Queda usted en buena compañía."
+text_en = "They filled out a form on the man who said the Earth moved, too. You are in good company."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_noticias_murio"), SubResource("Line_caridad_noticias_turbonada"), SubResource("Line_caridad_noticias_neblina"), SubResource("Line_caridad_noticias_caloron"), SubResource("Line_caridad_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_noticias_murio"), SubResource("Line_caridad_noticias_turbonada"), SubResource("Line_caridad_noticias_turbonada_b"), SubResource("Line_caridad_noticias_neblina"), SubResource("Line_caridad_noticias_neblina_b"), SubResource("Line_caridad_noticias_caloron"), SubResource("Line_caridad_noticias_caloron_b"), SubResource("Line_caridad_noticias_acta"), SubResource("Line_caridad_noticias_acta_b")])
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_offer_b_1"]
 script = ExtResource("3_line")

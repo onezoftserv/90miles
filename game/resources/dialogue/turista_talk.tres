@@ -314,10 +314,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_turista_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"turista_noticias_turbonada_b"
+speaker_id = &"turista"
+text_es = "Yo tengo paraguas en el hotel. El hotel está en otra isla. Buen plan, Gary."
+text_en = "I have umbrella at the hotel. The hotel is on another island. Good plan, Gary."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_turista_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"turista_noticias_neblina_b"
+speaker_id = &"turista"
+text_es = "Yo tomo foto de la neblina. Es foto de nada. Es mi mejor foto."
+text_en = "I take photo of the fog. It is photo of nothing. It is my best photo."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_turista_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"turista_noticias_caloron_b"
+speaker_id = &"turista"
+text_es = "Mi crema dice factor cincuenta. El sol no sabe leer."
+text_en = "My cream says factor fifty. The sun does not know how to read."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_turista_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"turista_noticias_acta_b"
+speaker_id = &"turista"
+text_es = "¿Ellos te hacen papel con tu foto? ¡Qué bonito recuerdo! Yo solo compré un imán."
+text_en = "They make you a paper with your photo? What a nice souvenir! I only bought a magnet."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_turista_noticias_murio"), SubResource("Line_turista_noticias_turbonada"), SubResource("Line_turista_noticias_neblina"), SubResource("Line_turista_noticias_caloron"), SubResource("Line_turista_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_noticias_murio"), SubResource("Line_turista_noticias_turbonada"), SubResource("Line_turista_noticias_turbonada_b"), SubResource("Line_turista_noticias_neblina"), SubResource("Line_turista_noticias_neblina_b"), SubResource("Line_turista_noticias_caloron"), SubResource("Line_turista_noticias_caloron_b"), SubResource("Line_turista_noticias_acta"), SubResource("Line_turista_noticias_acta_b")])
 
 [sub_resource type="Resource" id="Line_turista_el_coco_active_3"]
 script = ExtResource("3_line")
