@@ -1362,8 +1362,10 @@ func _host_build(island_number: int) -> bool:
 			if not given:
 				short[id] = short.get(id, 0) + 1
 	_hooked("island %d: %s handed out among %s%s" % [island_number, wants, builders, (", no room for %s" % short) if not short.is_empty() else ""])
+	# Close in: ten pixels off, a press went to the dominoes box the camp had laid beside the site (seed 11,
+	# island 6), and the fourth builder's wood never went in.
 	for i: int in builders.size():
-		_body(builders[i]).global_position = site.global_position + Vector2(TILE * (0.4 * float(i) - 0.6), 0.0)
+		_body(builders[i]).global_position = site.global_position + Vector2(TILE * (0.2 * float(i) - 0.3), 0.0)
 	_hooked("island %d: everyone at the raft site" % island_number)
 	await _seconds(0.5)
 	var built := func() -> bool: return _raft() != null
@@ -1385,6 +1387,8 @@ func _host_build(island_number: int) -> bool:
 				held[id] = player.inventory.count_id(id) if player != null else -1
 			var target: Interactable = player.interaction_hold.target if player != null else null
 			_note("builder %d: holds %s, %.0f px from the site, downed %s, holding %s, target %s" % [peer, held, player.global_position.distance_to(site.global_position) if player != null and is_instance_valid(site) else -1.0, player.meters.downed if player != null else false, player.intent.interact_held if player != null and player.intent != null else false, String(target.get_parent().name) + "/" + String(target.name) if is_instance_valid(target) else "none"])
+			if player != null:
+				_note("builder %d: %s" % [peer, _press_state(player, null)])
 	if not _check("island %d: the party built the raft" % island_number, ok, "site progress %.2f, missing %s, %s" % [site.progress() if is_instance_valid(site) else 1.0, site.missing_items() if is_instance_valid(site) else {}, answers]):
 		return false
 	await _seconds(1.0)
