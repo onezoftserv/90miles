@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_x12ua")
 description_es = "Tres maderas y yesca. Compañía de noche."
-description_en = "Three driftwood and tinder. Company at night."
+description_en = "Three pieces of driftwood and tinder. Company at night."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 3
 })

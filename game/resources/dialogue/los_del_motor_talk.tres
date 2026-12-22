@@ -115,7 +115,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_met_after_1"
 speaker_id = &"los_del_motor"
 text_es = "¡Tú vienes con el del motor! Aquí te queremos como familia, o sea, a gritos."
-text_en = "You're with the motor people! We love you like family here, that is, at the top of our lungs."
+text_en = "You're with the one who fixed the motor! We love you like family here, that is, at the top of our lungs."
 emotion = 1
 
 [sub_resource type="Resource" id="State_motor_de_la_discordia_met_after"]
@@ -382,7 +382,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_greet_storm_2"
 speaker_id = &"los_del_motor"
 text_es = "Por si acaso subimos el motor pa' la duna. Tú búscate un techo, que no tienes que esperar por el acta."
-text_en = "Just in case, we hauled the motor up the dune. You find yourself a roof: you don't have to wait for the minutes."
+text_en = "Just in case, we hauled the motor up the dune. You go find a roof: no need to wait for the minutes to be signed."
 
 [sub_resource type="Resource" id="State_greet_storm"]
 script = ExtResource("2_state")

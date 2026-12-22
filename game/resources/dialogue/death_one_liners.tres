@@ -33,7 +33,7 @@ script = ExtResource("3_dl")
 id = &"death_thirst_4"
 speaker_id = &"narrator"
 text_es = "Una sed más larga que el Período Especial, y eso es mucho decir."
-text_en = "A thirst longer than the Período Especial, and that's saying something."
+text_en = "A thirst longer than the Special Period, and that's saying something."
 emotion = 5
 
 [sub_resource type="Resource" id="State_thirst"]
@@ -69,7 +69,7 @@ script = ExtResource("3_dl")
 id = &"death_drowning_1"
 speaker_id = &"narrator"
 text_es = "El mar no pide carné ni hace cola: se lleva a cualquiera."
-text_en = "The sea doesn't ask for your carné or make you stand in line: it takes anyone."
+text_en = "The sea doesn't ask for ID or make you stand in line: it takes anyone."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_death_drowning_2"]
@@ -77,7 +77,7 @@ script = ExtResource("3_dl")
 id = &"death_drowning_2"
 speaker_id = &"narrator"
 text_es = "En el noticiero dirán que el mar estaba en calma. El noticiero siempre dice que todo está en calma."
-text_en = "On the noticiero they'll say the sea was calm. The noticiero always says everything is calm."
+text_en = "On the news they'll say the sea was calm. The news always says everything is calm."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_death_drowning_3"]
@@ -149,7 +149,7 @@ script = ExtResource("3_dl")
 id = &"death_land_crab_1"
 speaker_id = &"narrator"
 text_es = "Le ganó un cangrejo. Eso no sale en el noticiero: allí todas las cosechas son récord."
-text_en = "Beaten by a crab. That won't make the noticiero: on there every harvest is a record."
+text_en = "Beaten by a crab. That won't make the news: on there every harvest is a record."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_death_land_crab_2"]
@@ -171,7 +171,7 @@ script = ExtResource("3_dl")
 id = &"death_removed_1"
 speaker_id = &"narrator"
 text_es = "Se le fue la conexión. Por lo menos esta vez no fue un apagón."
-text_en = "Lost the connection. At least this time it wasn't an apagón."
+text_en = "Lost the connection. At least this time it wasn't a blackout."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_death_removed_2"]
@@ -247,7 +247,7 @@ script = ExtResource("3_dl")
 id = &"death_rock_3"
 speaker_id = &"narrator"
 text_es = "Noventa millas de mar abierto y fue a dar con la única piedra. Ni pa' la bolita tuvo esa puntería."
-text_en = "Ninety miles of open sea and they found the one rock. Never had aim like that at la bolita."
+text_en = "Ninety miles of open sea and they found the one rock. Never had aim like that playing the numbers."
 emotion = 5
 
 [sub_resource type="Resource" id="State_rock"]
@@ -335,7 +335,7 @@ script = ExtResource("3_dl")
 id = &"death_poison_2"
 speaker_id = &"narrator"
 text_es = "Veneno del monte. Por lo menos ese no hubo que comprarlo por la izquierda."
-text_en = "Poison from the bush. At least that one didn't have to be bought por la izquierda."
+text_en = "Poison from the bush. At least that one didn't have to be bought under the table."
 emotion = 5
 
 [sub_resource type="Resource" id="State_poison"]
@@ -371,7 +371,7 @@ script = ExtResource("3_dl")
 id = &"death_lightning_1"
 speaker_id = &"narrator"
 text_es = "Se quedó paradito en el medio, como poste de la Empresa Eléctrica. Y le cayó lo que nunca llega: la corriente."
-text_en = "Stood there in the open like an Empresa Eléctrica light pole. And got what never arrives: the current."
+text_en = "Stood there in the open like an electric company light pole. And got what never arrives: the current."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_death_lightning_2"]
@@ -445,7 +445,7 @@ script = ExtResource("3_dl")
 id = &"death_perro_jibaro_2"
 speaker_id = &"narrator"
 text_es = "Primero uno por alante, después dos por atrás: ni en la guagua lo rodean a uno tan bien."
-text_en = "First one in front, then two behind: not even on the guagua do they close in so well."
+text_en = "First one in front, then two behind: you don't get boxed in that well even on the guagua."
 emotion = 6
 
 [sub_resource type="Resource" id="State_perro_jibaro"]
@@ -613,7 +613,7 @@ script = ExtResource("3_dl")
 id = &"death_tiburon_toro_1"
 speaker_id = &"narrator"
 text_es = "Un tiburón en el río. Ni pa' eso respetan la zona."
-text_en = "A shark in the river. They don't even stick to their zone for that."
+text_en = "A shark in the river. Not even the sharks stick to their zone."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_death_tiburon_toro_2"]

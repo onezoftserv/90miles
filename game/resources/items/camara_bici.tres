@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 description_es = "Esta cámara cruzó La Habana mil veces en una bicicleta china. Ahora le toca cruzar el mar. Sola no aguanta a nadie; dos empatás con un trapo en el banco, sí."
-description_en = "This tube crossed Havana a thousand times on a Chinese bicycle. Now it gets to cross the sea. On its own it holds up nobody; two of them joined with a rag at the bench do."
+description_en = "This tube crossed Havana a thousand times on a Chinese bicycle. Now it gets to cross the sea. One alone won't hold anybody up; two, joined with a rag at the bench, will."
 sprite = ExtResource("2_icon")
 category = 4
 tags = Array[int]([4])

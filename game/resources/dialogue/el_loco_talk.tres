@@ -124,7 +124,7 @@ script = ExtResource("3_line")
 id = &"el_loco_greet_de_siempre_2"
 speaker_id = &"el_loco"
 text_es = "Tú ya eres una sección fija, mi hermano: después del tiempo y antes de la música."
-text_en = "You're a regular segment now, my brother: after the weather and before the music."
+text_en = "You're a regular segment now, brother: after the weather and before the music."
 emotion = 1
 
 [sub_resource type="Resource" id="State_greet_de_siempre"]

@@ -25,7 +25,7 @@ effects = Array[ExtResource("1_a2r6f")]([SubResource("Resource_0mbeo"), SubResou
 [resource]
 script = ExtResource("3_qj61b")
 description_es = "Uvas caleta maduras de la duna. Casi no llenan na', pero el que pasó el Período Especial sabe que poquito también es comida."
-description_en = "Ripe sea grapes from the dune. They hardly fill you up, but anyone who lived through the Período Especial knows a little is food too."
+description_en = "Ripe sea grapes from the dune. They hardly fill you up, but anyone who lived through the Special Period knows a little is food too."
 sprite = ExtResource("4_7kb1h")
 category = 1
 tags = Array[int]([0])

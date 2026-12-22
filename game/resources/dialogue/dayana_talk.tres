@@ -42,7 +42,7 @@ script = ExtResource("3_line")
 id = &"dayana_join_1"
 speaker_id = &"dayana"
 text_es = "Te propongo un trato: tú me traes la sábila que hay por aquí cerca y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
-text_en = "I'll offer you a deal: you bring me the aloe that grows around here and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
+text_en = "I'll offer you a deal: you bring me some of the aloe that grows around here and a rag to bind it, and I'll keep you in one piece. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
 emotion = 5
 
 [sub_resource type="Resource" id="Effect_come"]
@@ -333,7 +333,7 @@ script = ExtResource("3_line")
 id = &"dayana_food_refused"
 speaker_id = &"dayana"
 text_es = "Eso no. Crudo o podrío es una diarrea, y en el mar eso es una tragedia. Y si no sabes qué es, menos."
-text_en = "Not that. Raw or rotten means diarrhea, and at sea that's a tragedy. And if you don't know what it is, even less."
+text_en = "Not that. Raw or rotten means diarrhea, and at sea that's a tragedy. And if you don't know what it is, forget it."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -395,7 +395,7 @@ script = ExtResource("3_line")
 id = &"dayana_ending_deck"
 speaker_id = &"narrator"
 text_es = "Dayana le venda la mano a un guardacostas que se cortó con la soga. Le aprieta un poquito de más."
-text_en = "Dayana bandages a coast guard who cut his hand on the rope. She pulls it a little too tight."
+text_en = "Dayana bandages a Coast Guardsman who cut his hand on the rope. She pulls it a little too tight."
 
 [sub_resource type="Resource" id="State_ending_deck"]
 script = ExtResource("2_state")

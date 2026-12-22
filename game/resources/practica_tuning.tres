@@ -42,7 +42,7 @@ short_names = Dictionary[int, PackedStringArray]({
 4: PackedStringArray("Nav", "Nav")
 })
 level_line = PackedStringArray("Le vas cogiendo la vuelta: %s %d", "Getting the hang of it: %s %d")
-top_line = PackedStringArray("Ya eres un bárbaro: %s %d", "You're a bárbaro now: %s %d")
+top_line = PackedStringArray("Ya eres un bárbaro: %s %d", "You're a beast now: %s %d")
 line_s = 4.0
 row_separator = " · "
 row_entry = "%s %d"

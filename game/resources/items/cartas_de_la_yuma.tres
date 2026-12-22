@@ -27,7 +27,7 @@ id = &"agosto"
 heading_es = "Hialeah, agosto"
 heading_en = "Hialeah, August"
 body_es = "Nano: lo de la balsa, ni jugando. 'Toy juntando pa' sacarte por los papeles. Falta dinero, falta una planilla y falta que tú sepas esperar, que eso nunca se te dio. Oda."
-body_en = "Nano: that raft business, not even as a joke. I'm saving to bring you over on paper. I'm short some money, short one form, and short of you learning to wait, which was never your thing. Oda."
+body_en = "Nano: that raft business, not even as a joke. I'm saving to bring you over with papers. I'm short some money, short one form, and short of you learning to wait, which was never your thing. Oda."
 
 [sub_resource type="Resource" id="Entry_noviembre"]
 script = ExtResource("2_entry")

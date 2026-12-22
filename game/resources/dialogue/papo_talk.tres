@@ -71,7 +71,7 @@ script = ExtResource("3_line")
 id = &"papo_join_again"
 speaker_id = &"papo"
 text_es = "¿Y qué, lo pensaste? Yo arreglo y tú cargas. El pomo lleno, eso sí."
-text_en = "So, did you think it over? I fix, you haul. With my flask full, mind."
+text_en = "So, did you think it over? I fix, you haul. And my flask stays full."
 emotion = 1
 
 [sub_resource type="Resource" id="State_join_again"]
@@ -126,7 +126,7 @@ script = ExtResource("3_line")
 id = &"papo_chat_3"
 speaker_id = &"papo"
 text_es = "En el paradero había un cartel: «El transporte es tarea de todos». Por eso to' el mundo empujaba la guagua."
-text_en = "At the bus stop there was a sign: \"Transport is everyone's task.\" That's why everybody pushed the guagua."
+text_en = "At the bus depot there was a sign: \"Transport is everyone's task.\" That's why everybody pushed the guagua."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_papo_chat_4"]
@@ -181,7 +181,7 @@ script = ExtResource("3_line")
 id = &"papo_flask_full"
 speaker_id = &"papo"
 text_es = "Ya 'tá lleno. Guárdalo pa' ti, que tú también tienes garganta."
-text_en = "It's full already. Keep it for you, you've got a throat too."
+text_en = "It's full already. Keep it for yourself, you've got a throat too."
 
 [sub_resource type="Resource" id="State_flask_full"]
 script = ExtResource("2_state")
@@ -242,7 +242,7 @@ script = ExtResource("3_line")
 id = &"papo_hungry_1"
 speaker_id = &"papo"
 text_es = "Mijo, la barriga me suena como el diferencial del Chevy. Algo de comer, aunque sea un pescao asao."
-text_en = "Mijo, my belly's knocking like the Chevy's differential. Something to eat, even a grilled fish."
+text_en = "Mijo, my belly's knocking like the Chevy's differential. Something to eat, even just a grilled fish."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_papo_hungry_2"]
@@ -314,7 +314,7 @@ script = ExtResource("3_line")
 id = &"papo_ending_table"
 speaker_id = &"narrator"
 text_es = "Papo se mete con la planta de la familia, que no prende desde el penúltimo ciclón. «Cosa de na', mijo. Diez minutos». Le lleva to' el invierno, y prende."
-text_en = "Papo gets into the family's generator, dead since two hurricanes back. \"Nothing to it, mijo. Ten minutes.\" It takes him all winter, and it starts."
+text_en = "Papo gets to work on the family's generator, dead since the hurricane before last. \"Nothing to it, mijo. Ten minutes.\" It takes him all winter, and it starts."
 
 [sub_resource type="Resource" id="State_ending_table"]
 script = ExtResource("2_state")

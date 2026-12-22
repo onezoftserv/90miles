@@ -3,6 +3,8 @@ extends GutTest
 ## texts are read from the files: US spelling, "cay" for the islands, straight quotes, fresh water, and
 ## no Spanish text without its English. With exactly 1 player, offline, the screens around a run
 ## (Recuerdos with its log, the oficio window, the credits) show no Spanish line and stay on the view.
+## el-ingles-al-dia: words of the Spanish that no player was taught, and second names of one thing, are
+## in the shared rules too, and what a lone player reads to talk to anyone is a sentence.
 
 const RESOURCE_ROOT: String = "res://resources"
 const CREDITS: String = "res://assets/art/credits.tres"
@@ -20,6 +22,12 @@ const NEVER: Dictionary[String, String] = {
 	"(?i)\\bcayos?\\b": "an island is a cay",
 	"(?i)\\bsweet water\\b": "agua dulce is fresh water",
 	"(?i)\\bqueues?\\b": "people stand in line",
+	"(?i)\\b(nailon|jejen(es)?|erizos?|mangle|candelas?|apag[oó]n(es)?|carn[eé](?![a-zé])|actas?|planillas?|noticieros?|reguero|boh[ií]os?|per[ií]odo especial|carne rusa)\\b": "a word no player was taught: plastic sheet, sand flies, sea urchins, mangrove, fire, blackout, ID, report, form, news, mess, hut, the Special Period, Russian meat",
+	"(?i)\\b(fuel jug|jug of fuel)\\b": "bidón is the Fuel drum (a jug is for water)",
+	"(?i)\\b(at the|the last) bar\\b": "a sandbar (a bar serves drinks)",
+	"(?i)\\b(go|goes|way|all|look) round\\b": "US: around",
+	"(?i)\\bthe guard's boat\\b": "la lancha is the patrol boat (the dinghy is the guard's)",
+	"(?i)\\b(abandon|start|end of) the trip\\b": "a whole game is a run",
 }
 ## The dialogue files' own names, which no screen shows.
 const UNSHOWN_NAMES: String = "res://resources/dialogue"
@@ -151,7 +159,7 @@ func test_one_player_reads_the_end_of_a_run_in_english() -> void:
 	made.endings_seen = 1
 	made.endings_total = Finales.ids().size()
 	made.new_backgrounds = ["Fisherman"] as Array[String]
-	made.new_keepsakes = ["Gull feather"] as Array[String]
+	made.new_keepsakes = ["Laughing gull feather"] as Array[String]
 	made.new_looks = ["Red cap"] as Array[String]
 	made.points_earned = 4
 	made.points_banked = 11
@@ -191,3 +199,22 @@ func test_the_credits_read_in_english() -> void:
 		assert_false(text.contains(", de ") or text.contains("(modificado)"), text)
 		marked += 1 if text.ends_with("(modified)") else 0
 	assert_gt(marked, 0, "the changed packs are marked")
+
+
+## el-ingles-al-dia, solo: "Talk to the tourist", never "Talk to The tourist": a name that starts with an
+## article is written into its prompt, in both languages. El Loco and El Chino are names and keep theirs.
+func test_one_player_reads_every_talk_prompt_as_a_sentence() -> void:
+	var article := RegEx.create_from_string(" (The|Los|Las|El (?!Loco|Chino)|La) ")
+	var read: int = 0
+	for id: StringName in GameState.content.list_ids(&"npcs"):
+		var npc := GameState.content.get_entry(&"npcs", id) as NpcData
+		var talk := NpcTalk.create(npc, GameState.content, 1)
+		if talk == null or talk.dialogue == null:
+			continue
+		for locale: String in ["es", "en"]:
+			for favour: QuestData in talk.favours + ([null] as Array[QuestData]):
+				var prompt: String = talk.prompt_text(locale, favour != null, favour)
+				read += 1
+				if prompt != npc.get_display_name(locale):
+					assert_null(article.search(prompt), "%s, %s: %s" % [id, locale, prompt])
+	assert_gt(read, 30, "the prompts were read")

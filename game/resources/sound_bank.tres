@@ -925,7 +925,7 @@ min_interval_s = 1.0
 fade_s = 1.0
 generated = true
 caption_es = "Botija"
-caption_en = "Jug note"
+caption_en = "Botija"
 
 [sub_resource type="Resource" id="Resource_guamo"]
 script = ExtResource("2_data")
@@ -1270,7 +1270,7 @@ min_interval_s = 1.0
 fade_s = 1.0
 generated = true
 caption_es = "Tose la planta"
-caption_en = "Engine coughs"
+caption_en = "Generator cough"
 
 [sub_resource type="Resource" id="Resource_whale_blow"]
 script = ExtResource("2_data")
@@ -1398,7 +1398,7 @@ min_interval_s = 0.0
 fade_s = 0.6
 generated = true
 caption_es = "Moto de agua"
-caption_en = "Jet ski"
+caption_en = "Jet-ski"
 
 [sub_resource type="Resource" id="Resource_step_rock"]
 script = ExtResource("2_data")

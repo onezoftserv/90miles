@@ -40,7 +40,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_first"
 speaker_id = &"narrator"
 text_es = "Yunior es el primero en pisar la arena. Se vira pa' contar con los dedos, como le enseñaron en la escuela."
-text_en = "Yunior is the first to set foot on the sand. He turns to count on his fingers, the way they taught him at school."
+text_en = "Yunior is the first to set foot on the sand. He turns around to count on his fingers, the way they taught him at school."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_beach"]

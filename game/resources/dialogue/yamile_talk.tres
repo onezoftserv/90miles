@@ -87,7 +87,7 @@ script = ExtResource("3_line")
 id = &"yamile_la_lona_active_2"
 speaker_id = &"yamile"
 text_es = "En la lancha hay lona. A mí me da cosa meterme: ahí se quedó mi cartera y no quiero saber."
-text_en = "There's tarp on the boat. I'd rather not go in: my purse stayed there and I don't want to know."
+text_en = "There's a tarp on the boat. I'd rather not go in: my purse stayed there and I don't want to know."
 emotion = 6
 
 [sub_resource type="Resource" id="State_yamile_la_lona_active"]
@@ -101,7 +101,7 @@ script = ExtResource("3_line")
 id = &"yamile_la_lona_done_1"
 speaker_id = &"yamile"
 text_es = "¡Techo! Suset, tenemos techo. Mira, préstame la libreta."
-text_en = "A roof! Suset, we've got a roof. Here, lend me your notebook."
+text_en = "A roof! Suset, we've got a roof. Here, lend me your libreta."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yamile_la_lona_done_2"]
@@ -151,7 +151,7 @@ script = ExtResource("3_line")
 id = &"yamile_la_lona_met_after_1"
 speaker_id = &"yamile"
 text_es = "Ya los tuyos nos trajeron la lona. Pregúntales a ellos, que tienen el manglar pintao en la libreta."
-text_en = "Your people already brought us the tarp. Ask them, they've got the mangrove drawn in the notebook."
+text_en = "Your people already brought us the tarp. Ask them, they've got the mangrove drawn in the libreta."
 emotion = 1
 
 [sub_resource type="Resource" id="State_yamile_la_lona_met_after"]

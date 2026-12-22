@@ -111,7 +111,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_firma"
 speaker_id = &"rodriguez"
 text_es = "Buenas, teniente. ¿Dónde firmo? Tres copias, como siempre. ¿No le sobrará un papelito carbón?"
-text_en = "Evening, Lieutenant. Where do I sign? Three copies, as always. You wouldn't have a spare sheet of carbon paper?"
+text_en = "Hello, Lieutenant. Where do I sign? Three copies, as always. You wouldn't have a spare sheet of carbon paper?"
 emotion = 6
 
 [sub_resource type="Resource" id="Line_us_out_acta"]
@@ -126,7 +126,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_one"
 speaker_id = &"rodriguez"
 text_es = "Por lo menos comiste. Los fósforos no te los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
-text_en = "At least you ate. I'm not taking your matches, I've signed already. Back you go, to the cay before."
+text_en = "At least you ate. I'm not taking your matches, I've signed already. Back you go, to the cay you came from."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
 
@@ -135,7 +135,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_many"
 speaker_id = &"rodriguez"
 text_es = "Por lo menos comieron. Los fósforos no se los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
-text_en = "At least you all ate. I'm not taking your matches, I've signed already. Back you go, to the cay before."
+text_en = "At least you all ate. I'm not taking your matches, I've signed already. Back you go, to the cay you came from."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
 

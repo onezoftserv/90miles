@@ -36,7 +36,7 @@ names = Dictionary[StringName, PackedStringArray]({
 &"aguante": PackedStringArray("Aguante", "Grit"),
 &"chispa": PackedStringArray("Chispa", "Spark"),
 &"cuero": PackedStringArray("Cuero curtido", "Tanned hide"),
-&"pomo": PackedStringArray("Pomo de agua", "Water jar"),
+&"pomo": PackedStringArray("Pomo de agua", "Water jug"),
 &"soga": PackedStringArray("Soga", "Rope")
 })
 effects = Dictionary[StringName, PackedStringArray]({

@@ -58,7 +58,7 @@ id = &"balseros_la_soga"
 name_es = "La soga"
 name_en = "The rope"
 description_es = "Los otros balseros están varados: el amarre de su balsa no aguanta. Con dos sogas se van, y a cambio sueltan una cámara."
-description_en = "The other balseros are stranded: their raft's lashing won't hold. With two ropes they can leave, and they'll part with an inner tube for them."
+description_en = "The other balseros are stranded: their raft's lashing won't hold. With two ropes they can leave, and they'll part with an inner tube in return."
 steps = Array[ExtResource("4_step")]([SubResource("Step_bring_rope")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_tube"), SubResource("Effect_morale"), SubResource("Effect_flag_helped")])
 

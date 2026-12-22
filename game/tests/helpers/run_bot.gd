@@ -303,6 +303,8 @@ var sight: float = -1.0
 var log_events: bool = false
 ## With `log_events`: every task an agent starts is logged too.
 var trace: bool = false
+## The language the run is played in, "es" or "en": its settings file says so, as a player's does.
+var language: String = "es"
 ## run-bot-movie: above 0, one engine frame is drawn (with the tree paused, like `_pump`) every this
 ## many game seconds, so Godot's movie writer records the run (tests/manual/run_bot_movie.tscn).
 ## 0 (the table's default) draws nothing between the bot's own pumps.
@@ -558,6 +560,7 @@ func _start() -> void:
 		config.set_value("player", "name", "Yuni")
 		config.set_value("player", "name_asked", true)
 		config.set_value("display", "fullscreen", false)
+		config.set_value("text", "language", language)
 		config.save(_settings_path)
 		perfil = _meta_profile()
 		shell = SHELL_SCENE.instantiate() as GameShell

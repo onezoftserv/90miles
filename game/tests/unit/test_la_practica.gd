@@ -137,7 +137,7 @@ func test_a_backgrounds_own_skill_starts_at_one_and_stops_at_five_the_others_at_
 	assert_eq(practica.practise(S.MEDICINE, &"no_such_event"), 0)
 	assert_eq(practica.gained_line(S.BUILDING, 5, "es"), "Ya eres un bárbaro: Construcción 5")
 	assert_eq(practica.gained_line(S.BUILDING, 2, "es"), "Le vas cogiendo la vuelta: Construcción 2")
-	assert_eq(practica.gained_line(S.FISHING, 3, "en"), "You're a bárbaro now: Fishing 3")
+	assert_eq(practica.gained_line(S.FISHING, 3, "en"), "You're a beast now: Fishing 3")
 
 
 func test_a_peers_copy_takes_only_what_is_well_formed() -> void:

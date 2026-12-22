@@ -20,7 +20,7 @@ script = ExtResource("3_line")
 id = &"el_chino_greet_2"
 speaker_id = &"el_chino"
 text_es = "Me dicen el Chino. Chino no soy: del Barrio Chino, que no es lo mismo. Desde la primaria, socio, y ya no hay quien me lo quite."
-text_en = "They call me El Chino. I'm not Chinese: from Chinatown, not the same thing. Since grade school, socio, and nobody can take it off me now."
+text_en = "They call me El Chino. I'm not Chinese, I'm from Chinatown, which isn't the same thing. Since grade school, socio, and there's no shaking it now."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_chino_greet_3"]
@@ -189,7 +189,7 @@ script = ExtResource("3_line")
 id = &"el_chino_ending_credits_2"
 speaker_id = &"el_chino"
 text_es = "Esta travesía fue posible gracias a... nadie, socio. A nadie. Bueno, a ustedes. Fin de la transmisión."
-text_en = "This crossing was made possible by... nobody, socio. Nobody. Well, by you guys. End of transmission."
+text_en = "This crossing was made possible by... nobody, socio. Nobody. Well, by you. End of transmission."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_credits"]
@@ -202,7 +202,7 @@ script = ExtResource("3_line")
 id = &"el_chino_ending_chair"
 speaker_id = &"narrator"
 text_es = "En la silla vacía hay una tarjeta de internet, raspada y sin usar. El Chino siempre guardaba una pa' cuando llegara."
-text_en = "On the empty chair lies an internet card, scratched and never used. El Chino always kept one for when he got there."
+text_en = "On the empty chair lies an internet card, scratched off and never used. El Chino always kept one for when he got there."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -253,7 +253,7 @@ script = ExtResource("3_line")
 id = &"el_chino_flask_empty_2"
 speaker_id = &"el_chino"
 text_es = "Ni una gota. Esto 'tá peor que la cola del agua en el barrio."
-text_en = "Not a drop. This is worse than the water line back in the barrio."
+text_en = "Not a drop. This is worse than the line for water back in the barrio."
 emotion = 2
 
 [sub_resource type="Resource" id="State_prompt_flask"]
@@ -284,7 +284,7 @@ script = ExtResource("3_line")
 id = &"el_chino_hungry_1"
 speaker_id = &"el_chino"
 text_es = "Socio, tengo más hambre que un perro en la bodega. Y eso que en la bodega no hay na'."
-text_en = "Socio, I'm hungrier than a dog at the ration store. And there's nothing at the ration store."
+text_en = "Socio, I'm hungrier than a dog at the bodega. And there's nothing at the bodega."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_chino_hungry_2"]

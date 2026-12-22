@@ -233,7 +233,7 @@ script = ExtResource("3_line")
 id = &"fefa_trade_sold_out_1"
 speaker_id = &"fefa"
 text_es = "De eso ya no queda, mijo. Voló."
-text_en = "None of that left, mijo. It flew."
+text_en = "None of that left, mijo. It flew off the shelf."
 
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")
@@ -251,7 +251,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_de_siempre_1"
 speaker_id = &"fefa"
 text_es = "Otra vez tú. Con lo que vienes te voy a contar pa'l quórum: ya somos cuatro y la chiva."
-text_en = "You again. The way you keep coming I'll count you for the quorum: that makes four of us and the goat."
+text_en = "You again. The way you keep coming back, I'm counting you toward the quorum: that makes four of us and the goat."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_fefa_greet_de_siempre_2"]
@@ -259,7 +259,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_de_siempre_2"
 speaker_id = &"fefa"
 text_es = "Del bombillo no te digo na', que ya tú sabes. Y si no sabes, yo no te dije na'."
-text_en = "About the bulb I'll say nothing, you already know. And if you don't, I never said a thing."
+text_en = "I won't say a word about the bulb, you already know. And if you don't, I never said a thing."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_de_siempre"]
@@ -279,7 +279,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_otra_vez_1"
 speaker_id = &"fefa"
 text_es = "¡Ay, si yo a ti te tengo en el acta de la reunión! Pasa, mijo, que de día esto sigue siendo una casa."
-text_en = "Why, I've got you in the minutes of the meeting! Come in, mijo, by day this is still a house."
+text_en = "Why, I've got you in the minutes of the meeting! Come in, mijo, by day this is still a home."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_fefa_greet_otra_vez_2"]
@@ -287,7 +287,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_otra_vez_2"
 speaker_id = &"fefa"
 text_es = "Lo mismo de siempre: de día cambio lo que haya, y cuando se enciende el bombillo 'toy de guardia y no te conozco."
-text_en = "Same as always: by day I trade what there is, and once the bulb is lit I'm on guard and I don't know you."
+text_en = "Same as always: by day I swap whatever there is, and once the bulb goes on I'm on watch and I don't know you."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]

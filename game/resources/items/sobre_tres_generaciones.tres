@@ -35,7 +35,7 @@ id = &"nota_2017"
 heading_es = "Hialeah, enero de 2017"
 heading_en = "Hialeah, January 2017"
 body_es = "Daylin: se acabó lo de pies secos, pies mojados. No te tires al mar, mi niña. En octubre abre el bombo internacional, por internet. Ahí te va la planilla impresa. Tío Alexis."
-body_en = "Daylin: wet foot, dry foot is over. Don't take to the sea, my girl. In October the international bombo opens, online. Here's the form, printed out. Uncle Alexis."
+body_en = "Daylin: wet foot, dry foot is over. Don't take to the sea, my girl. In October the bombo, the visa lottery, opens online. Here's the form, printed out. Uncle Alexis."
 
 [sub_resource type="Resource" id="Entry_planilla"]
 script = ExtResource("2_entry")

@@ -160,7 +160,7 @@ script = ExtResource("3_line")
 id = &"yoyo_left_fixed_notice_1"
 speaker_id = &"yoyo"
 text_es = "Yoyo salió con el motor tosiendo. Te espera mar afuera pa'l remolque."
-text_en = "Yoyo left with the motor coughing. He waits offshore to tow you."
+text_en = "Yoyo left with the motor coughing. He's waiting offshore to tow you."
 
 [sub_resource type="Resource" id="State_left_fixed_notice"]
 script = ExtResource("2_state")

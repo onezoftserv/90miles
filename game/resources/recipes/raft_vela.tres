@@ -13,7 +13,7 @@ scope = 2
 [resource]
 script = ExtResource("1_recipe")
 description_es = "Dos palos, una soga y la lona al viento: la travesía se acorta. Si avisan turbonada, recógela antes del golpe o se la lleva."
-description_en = "Two poles, a rope and the tarp to the wind: the crossing gets shorter. If a squall is called, furl it before the blow or the wind takes it."
+description_en = "Two sticks, a rope and the tarp to the wind: the crossing gets shorter. If a squall is called, furl it before it hits or the wind takes it."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 2,
 &"rope": 1,

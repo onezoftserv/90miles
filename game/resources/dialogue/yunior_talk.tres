@@ -165,7 +165,7 @@ script = ExtResource("3_line")
 id = &"yunior_chat_3b"
 speaker_id = &"yunior"
 text_es = "Ahora sí carga, ¿tú viste? La rayita sube. Na' más falta la señal, y eso es cosa de la Yuma."
-text_en = "Now it really charges, see? The little bar goes up. Only the signal's missing, and that's up to the Yuma."
+text_en = "Now it really is charging, see? The little bar's going up. All that's missing is a signal, and that's up to la Yuma."
 emotion = 1
 
 [sub_resource type="Resource" id="State_chat_phone"]
@@ -257,7 +257,7 @@ script = ExtResource("3_line")
 id = &"yunior_flask_empty_1"
 speaker_id = &"yunior"
 text_es = "Se me acabó el agua. ¿Tú sabes lo que es tener sed rodeado de agua? Candela."
-text_en = "I'm out of water. You know what it's like being thirsty with water all around? Candela."
+text_en = "I'm out of water. You know what it's like being thirsty with water all around? Brutal."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_yunior_flask_empty_2"]
@@ -301,7 +301,7 @@ script = ExtResource("3_line")
 id = &"yunior_fed_1"
 speaker_id = &"yunior"
 text_es = "¡Tremendo! Esto 'tá más rico que el pan de la bodega. Bueno, eso no es difícil."
-text_en = "Tremendo! This is tastier than the ration-store bread. Well, that's not hard."
+text_en = "Tremendo! This is tastier than the bread at the bodega. Well, that's not hard."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yunior_fed_2"]
@@ -524,7 +524,7 @@ script = ExtResource("3_line")
 id = &"yunior_phone_call"
 speaker_id = &"yunior"
 text_es = "¡Una rayita, asere! Le di un timbrazo a mami. Sin saldo no se habla, pero un timbrazo quiere decir: 'toy vivo."
-text_en = "One bar, asere! I let mom's phone ring once and hung up. No minutes to talk, but one ring means: I'm alive."
+text_en = "One bar, asere! I let Mom's phone ring once and hung up. No minutes to talk, but one ring means: I'm alive."
 emotion = 1
 
 [sub_resource type="Resource" id="State_phone_call"]
@@ -537,7 +537,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_chair_charged"
 speaker_id = &"narrator"
 text_es = "En la silla vacía, un teléfono rajado con su cargador solar al sol. Tiene carga. Nadie se atreve a mirar la última llamada."
-text_en = "On the empty chair, a cracked phone with its solar charger in the sun. It has charge. Nobody dares look at the last call."
+text_en = "On the empty chair, a cracked phone with its solar charger in the sun. It's charged. Nobody dares look at the last call."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair_charged"]

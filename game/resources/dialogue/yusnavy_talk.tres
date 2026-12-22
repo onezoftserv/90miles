@@ -114,7 +114,7 @@ script = ExtResource("3_line")
 id = &"yusnavy_chat_4"
 speaker_id = &"yusnavy"
 text_es = "Un scout me midió noventa millas por hora. Noventa millas, compadre: lo mismo que hay de aquí a Cayo Hueso. Y ninguna de las dos me ha llevado."
-text_en = "A scout clocked me at ninety miles an hour. Ninety miles, compadre: same as from here to Key West. And neither one has got me there."
+text_en = "A scout clocked me at ninety miles an hour. Ninety miles, compadre: same as from here to Key West. And neither one has gotten me there."
 emotion = 2
 
 [sub_resource type="Resource" id="State_chat"]
@@ -262,7 +262,7 @@ script = ExtResource("3_line")
 id = &"yusnavy_fed_1"
 speaker_id = &"yusnavy"
 text_es = "¡Out! Eso entró como una recta por el medio."
-text_en = "Out! That went down like a fastball right down the middle."
+text_en = "Out! That went in like a fastball right down the middle."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yusnavy_fed_2"]

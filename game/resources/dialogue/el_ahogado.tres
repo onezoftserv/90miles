@@ -8,7 +8,7 @@
 script = ExtResource("3_line")
 id = &"el_ahogado_ending_buried_1"
 speaker_id = &"el_ahogado"
-text_es = "Un domingo tocaron una puerta en Hialeah con un paquete de nailon. Ella preguntó dónde estaba. Le pudieron decir: al norte de un barco roto, con piedras, una cruz y su gorra."
+text_es = "Un domingo tocaron una puerta en Hialeah con un paquete de nailon. Ella preguntó dónde estaba. Le pudieron decir: al lao de un barco roto, con piedras, una cruz y su gorra."
 text_en = "One Sunday they knocked on a door in Hialeah with a plastic packet. She asked where he was. They could tell her: by a broken ship, under stones, with a cross and his cap."
 emotion = 2
 

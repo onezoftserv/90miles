@@ -36,7 +36,7 @@ script = ExtResource("3_line")
 id = &"eusebio_demand_1"
 speaker_id = &"eusebio"
 text_es = "Sin detallito no hay miopía, compañero. Y el día se va."
-text_en = "No little something, no bad eyesight, compañero. And the day is going."
+text_en = "No little something, no bad eyesight, compañero. And the day's getting on."
 
 [sub_resource type="Resource" id="Line_eusebio_demand_2"]
 script = ExtResource("3_line")
@@ -146,14 +146,14 @@ script = ExtResource("3_line")
 id = &"eusebio_call_tell_1"
 speaker_id = &"eusebio"
 text_es = "¡El detallito, compañero, que el día se va!"
-text_en = "The little something, compañero, the day is going!"
+text_en = "The little something, compañero, the day's getting on!"
 
 [sub_resource type="Resource" id="Line_eusebio_call_tell_2"]
 script = ExtResource("3_line")
 id = &"eusebio_call_tell_2"
 speaker_id = &"eusebio"
 text_es = "¡Mire que la lancha ya debe venir por ahí!"
-text_en = "Mind you, the patrol boat must be on its way!"
+text_en = "Careful, the patrol boat must be on its way!"
 
 [sub_resource type="Resource" id="State_call_tell"]
 script = ExtResource("2_state")
