@@ -1,0 +1,134 @@
+{
+ "habla_armonica": {
+  "recipe": "07d21ceb3f03888c",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "a5458e282f1efa8e",
+   "e": "3ea56e6fdfa8d3db",
+   "i": "ec664648e7a6f5ae",
+   "o": "043dd22333f0056b",
+   "u": "38cb233189c551d5"
+  }
+ },
+ "habla_clarinete": {
+  "recipe": "98da9705f10b0468",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "abcbbc177353f4c9",
+   "e": "72dca67eb63e6cb8",
+   "i": "9c66d54bc23138b8",
+   "o": "9e9bc50589fb40c9",
+   "u": "4d9751384b374e93"
+  }
+ },
+ "habla_corneta": {
+  "recipe": "e0f49d06b0e3371a",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "a1d4a0d64c79a85c",
+   "e": "746163aa7f3dc919",
+   "i": "9374a98ea02aad2b",
+   "o": "807dd38847e5d103",
+   "u": "c2049021bf191c55"
+  }
+ },
+ "habla_fagot": {
+  "recipe": "894e528b7b8164f0",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "8d16b44f9ed3af9e",
+   "e": "6dda3bd477f94360",
+   "i": "7630aa4c33e9cd63",
+   "o": "c50176efdda9b6e2",
+   "u": "a7cba46b590d4579"
+  }
+ },
+ "habla_flauta": {
+  "recipe": "9feeed6d01e29306",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "1cada05ece05ba76",
+   "e": "31b4946d0220b1e2",
+   "i": "d30045785c08e2ad",
+   "o": "6da917134d2edc41",
+   "u": "91df54d0d230ad0f"
+  }
+ },
+ "habla_ocarina": {
+  "recipe": "36903dd4afb4db80",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "68f1ab4c60519db9",
+   "e": "62d3d3760938c560",
+   "i": "1d9a0effe7856b80",
+   "o": "491db9e3d387640d",
+   "u": "65a5ee6fe2a28f45"
+  }
+ },
+ "habla_peine": {
+  "recipe": "ad763b6b0be1a8e1",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "0a76c597c435d52a",
+   "e": "8c2b8089a9cd23e1",
+   "i": "bd08665d963831c6",
+   "o": "95ca6e7b7678e291",
+   "u": "ec4d01fffbd11e62"
+  }
+ },
+ "habla_saxo": {
+  "recipe": "6aac49b644de31a5",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "ea0b4e8d75966654",
+   "e": "36a388a20115368e",
+   "i": "bc6c910e3f3e5c27",
+   "o": "62779df3afcbe6c6",
+   "u": "ad790a5de979c365"
+  }
+ },
+ "habla_trombon": {
+  "recipe": "53444ca7f07bba80",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "96303271e07829dd",
+   "e": "42e71d910e90ef6b",
+   "i": "3c74f8781efe87b2",
+   "o": "49ad7af3f8311ab0",
+   "u": "06f02becfb1a0760"
+  }
+ },
+ "habla_trompeta": {
+  "recipe": "49beb8add6d8802d",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "5f83a1898ae7761a",
+   "e": "398f63aa71645da8",
+   "i": "bee6b2ced4ac16e3",
+   "o": "bc635eee3b66785c",
+   "u": "fede7220ba70c4d2"
+  }
+ },
+ "habla_tuba": {
+  "recipe": "1562d7054c6fac82",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "ee0ad14ae588526f",
+   "e": "c7f3b7ac6f872871",
+   "i": "06e45429d0bb2343",
+   "o": "62e1cfe174bd69c9",
+   "u": "93ce7d0d6156865f"
+  }
+ },
+ "habla_violin": {
+  "recipe": "5aa9b31fd59ccd3b",
+  "code": "0470a263cfef9057",
+  "files": {
+   "a": "e7c7a67a54a01180",
+   "e": "311756ed260c4121",
+   "i": "271a5194a5582147",
+   "o": "383ee613c568ea01",
+   "u": "d089d284c1e5d90e"
+  }
+ }
+}

@@ -232,3 +232,5 @@ ending_roles = Array[ExtResource("7_role")]([SubResource("Role_credits_todos"), 
 id = &"caridad"
 name_es = "Caridad"
 name_en = "Caridad"
+talk_sound_id = &"habla_clarinete"
+talk_pitch = 0.84

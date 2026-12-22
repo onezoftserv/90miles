@@ -8,6 +8,7 @@ The rules every picture in the game follows, decided 2026-12-22 in the full art 
 | --- | --- | --- |
 | The picture | 640×360, scaled by whole numbers | 2× is 720p, 3× is 1080p, 4× is 1440p and 6× is 4K, with no bars and no blur. A finer picture would double every sheet and shrink the text; a coarser one would not hold the HUD. |
 | One pixel grid | everything, text included | No picture is drawn at a half, a rotated or a scaled pixel. A thing that turns has frames. |
+| An ending's picture | 320×180, all of it at 2× | A close-up, like a postcard: the last picture of a crossing is of faces and of what lies on the empty chairs. Every pixel in it is the same size; only the words over it are at 1×. |
 | A tile | 16×16 | One metre of the world. A person's footprint is one tile. |
 | A person | about 16×28 in a 32×32 frame | The measure for everything else. A boy is 24 tall. |
 | An item icon | 16×16, the item inside the middle 14×14 | The same picture lies on the ground and sits in the bag. |
@@ -38,5 +39,5 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 1. Look at it alone, at 6 or 8 times its size, next to a person. Ask what it is without its name. If you need the name, redraw it.
 2. Draw the silhouette first, then the three tones, then the outline, then at most two or three details.
 3. Look at it at its real size on sand, on scrub and on the sea, at noon and at night.
-4. Sources go in `tools/art/fixes/<area>/`, the tools copy them into `game/assets/art/<area>/`. The painters are Python with no packs and no libraries: `tools/art/paint.py` is the brush box, `tools/art/ground.py` paints the ground and the sea.
+4. Sources go in `tools/art/fixes/<area>/`, the tools copy them into `game/assets/art/<area>/`. The painters are Python with no packs and no libraries: `tools/art/paint.py` is the brush box, `ground.py` paints the ground and the sea, `houses.py` the buildings, `boats.py`, `rafts.py`, `vessels.py` and `yachts.py` what floats, `plants.py` the trees, `trastos.py` and `monte.py` the things of the shore and of the wild, `bag_icons.py` and `things.py` the item icons, `drift.py` what drifts by on a crossing, and `title.py` the title's picture.
 5. `python3 -I tools/art/check.py game/assets/art` and the tests hold the rules a machine can hold.

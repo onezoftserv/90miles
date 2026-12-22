@@ -61,12 +61,15 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-22, change la-vitrola: re-pinned on purpose, the bank gains the run's calm music (loops on the
 	# music bus): a tune for each kind of island, three for any, three for the crossings, a second night song
 	# and two more programmes for the work radio.
+	# 2026-12-22, change la-habladera: re-pinned on purpose, the bank gains the twelve instruments people talk
+	# with (habla_*, a take a vowel, on the voices bus) and loses the one mumble they shared (voice_call).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
 	"campana_boya", "compass_rattle", "crab_click", "crab_scurry", "creature_death", "cutter_siren",
 	"deck_break", "deck_creak", "dog_bark", "dog_growl", "dolphin_chatter", "drone_buzz", "ending_devuelto",
 	"ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo", "ending_todos",
 	"ficha_domino", "fiesta", "fire_light", "footstep", "generator_cough", "generator_hum", "gofast_motor",
-	"guamo", "gull_scream", "gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain",
+	"guamo", "gull_scream", "gull_squawk", "habla_armonica", "habla_clarinete", "habla_corneta", "habla_fagot", "habla_flauta", "habla_ocarina", "habla_peine", "habla_saxo", "habla_trombon", "habla_trompeta", "habla_tuba", "habla_violin",
+	"hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain",
 	"hurt_hit", "hutia_squeak", "jelly_sting", "jetski_motor", "keepsake_pick", "laguna", "landing_tune",
 	"line_bite", "line_snap", "locker_open", "lost_tune", "loudhailer", "manglar", "monte", "morale_down",
 	"morale_up", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch", "murmullo", "music_boss",
@@ -79,7 +82,7 @@ const SPEC_IDS: PackedStringArray = [
 	"swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "trade_done",
 	"tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef",
 	"tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "ui_tick", "use_done",
-	"voice_call", "whale_blow", "wind", "wings_up", "work_leaf", "work_sand", "work_wood",
+	"whale_blow", "wind", "wings_up", "work_leaf", "work_sand", "work_wood",
 ]
 const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo", "ending_todos", "fiesta", "generator_hum", "jetski_motor", "laguna", "manglar", "monte", "murmullo", "music_boss", "music_danger", "music_night", "music_night_criolla", "music_patrol", "music_title", "night", "patrol_motor", "pesquero_motor", "plane_engine", "radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "rain", "ranas", "rompiente", "sea", "sea_day", "sea_night", "sea_storm", "song_bolero", "song_guaguanco", "song_son", "surf", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
@@ -108,10 +111,11 @@ func test_the_bank_has_the_fifteen_ids() -> void:
 func test_every_id_resolves_to_a_tracked_file_that_loads() -> void:
 	for entry: SoundData in bank.entries:
 		var path: String = entry.stream.resource_path if entry.stream != null else ""
-		var folder: String = SoundBank.LOOPS_FOLDER if entry.loop else SoundBank.SFX_FOLDER
+		var talks: bool = entry.bus == SoundData.Bus.TALK
+		var folder: String = SoundBank.TALK_FOLDER if talks else (SoundBank.LOOPS_FOLDER if entry.loop else SoundBank.SFX_FOLDER)
 		assert_true(path.begins_with(folder), "%s lives in %s: %s" % [entry.id, folder, path])
 		var kind: String = "ogg" if entry.stream is AudioStreamOggVorbis else "wav"
-		assert_eq(path.get_file(), "%s.%s" % [entry.id, kind], "%s's file is named by its id" % entry.id)
+		assert_eq(path.get_file(), "%s%s.%s" % [entry.id, "_a" if talks else "", kind], "%s's file is named by its id" % entry.id)
 		assert_eq(kind == "ogg", MUSIC_LOOPS.has(entry.id) or MUSIC_ONCE.has(entry.id), "%s: the scores, and only they, are Ogg Vorbis" % entry.id)
 		assert_true(FileAccess.file_exists(path), "%s's file is tracked: %s" % [entry.id, path])
 		assert_false(path.contains("audio/ambience/"), "the git-ignored downloads folder is never named")
@@ -146,6 +150,8 @@ func test_loops_are_music_or_ambience_and_effects_are_effects_but_the_motor_warn
 		var expected: SoundData.Bus = SoundData.Bus.AMBIENCE if entry.loop and not WARNING_LOOPS.has(entry.id) else SoundData.Bus.SFX
 		if MUSIC_LOOPS.has(entry.id):
 			expected = SoundData.Bus.MUSIC
+		if entry.stream.resource_path.begins_with(SoundBank.TALK_FOLDER):
+			expected = SoundData.Bus.TALK
 		assert_eq(entry.bus, expected, "%s's bus" % entry.id)
 
 

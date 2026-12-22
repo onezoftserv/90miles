@@ -16,12 +16,12 @@ The credits screen SHALL open, above every pack, with the game's own lines in th
 ## MODIFIED Requirements
 
 ### Requirement: Credits list every pack used
-`game/assets/CREDITS.md` and the game's credits data SHALL list every pack and recording whose files are tracked, with pack, author, licence, source and whether the files were modified, and the data SHALL list the engine. Each CC-BY pack SHALL carry its required wording: "DawnLike" by DragonDePlatino with the palette by DawnBringer; "Tiny, Tiny Heroes - Animals" by Kacper Woźniak (thkaspar); "Kyrise's Free 16x16 RPG Icon Pack" © 2018 by Kyrise.
+`game/assets/CREDITS.md` and the game's credits data SHALL list every pack and recording whose files are tracked, with pack, author, licence, source and whether the files were modified, and the data SHALL list the engine. Each CC-BY pack SHALL carry its required wording: "DawnLike" by DragonDePlatino with the palette by DawnBringer; "Tiny, Tiny Heroes - Animals" by Kacper Woźniak (thkaspar).
 
 #### Scenario: Every CC-BY pack credited
-- **GIVEN** tracked files from DawnLike, Tiny, Tiny Heroes - Animals and Kyrise's icons
+- **GIVEN** tracked files from DawnLike and Tiny, Tiny Heroes - Animals
 - **WHEN** the credits check compares the `License.txt` files with the credits data and `CREDITS.md`
-- **THEN** each of the three has an entry in both with its author, "CC BY 4.0" and its source page, and the check passes
+- **THEN** each of the two has an entry in both with its author, "CC BY 4.0" and its source page, and the check passes
 
 #### Scenario: A CC-BY pack without its credit
 - **GIVEN** a tracked folder whose `License.txt` says CC BY and no credits entry for that pack

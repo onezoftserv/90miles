@@ -384,6 +384,7 @@ func apply_volume() -> void:
 	AudioBuses.set_share(AudioBuses.MUSIC, settings.music / most)
 	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience / most)
 	AudioBuses.set_share(AudioBuses.SFX, settings.effects / most)
+	AudioBuses.set_share(AudioBuses.TALK, settings.voices / most)
 	WrittenSounds.on = settings.written_sounds
 
 

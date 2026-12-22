@@ -133,3 +133,5 @@ id = &"yusnavy"
 name_es = "Yusnavy"
 name_en = "Yusnavy"
 remembers_across_runs = true
+talk_sound_id = &"habla_trombon"
+talk_pitch = 1.26

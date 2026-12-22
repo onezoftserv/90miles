@@ -376,8 +376,8 @@ func test_the_resorts_art_is_listed() -> void:
 		assert_not_null(node, "a sprite")
 		if node != null:
 			assert_true(node.is_in_group(&"art_view"), "drawing only")
-			assert_eq(node.texture.get_size(), Vector2(48, 64), "48 by 64")
-			assert_eq(node.offset, Vector2(-24, -64), "standing on the roofed floor's north edge")
+			assert_eq(node.texture.get_size(), Vector2(128, 144), "its floors at a person's size")
+			assert_eq(node.offset, Vector2(-64, -144), "standing on the roofed floor's north edge")
 			node.free()
 	var pool := catalog.get_entry(&"pois", POOL) as PoiData
 	assert_not_null(pool.fitting_frames, "the pool draws its own frames")

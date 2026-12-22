@@ -269,6 +269,9 @@ var heading: String = "first"
 ## el-canal-68: run flags the host sets as the run starts (the table's --flags), so a band measures
 ## what they change (pescador_radio: the Miami fisherman on the Strait).
 var run_flags: PackedStringArray = []
+## el-aire-de-todos: the oficio every player of the run has (a BackgroundData id). Empty: the first
+## player is what a fresh install is, a Pescador, and the others have none.
+var oficio: StringName = &""
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
 ## piece of flotsam): the attentive and the rusher 0.85, the idle 0.
 var skill: float = 0.85
@@ -580,6 +583,8 @@ func _start() -> void:
 		var config := ConfigFile.new()
 		config.set_value("player", "name", "Yuni")
 		config.set_value("player", "name_asked", true)
+		if not oficio.is_empty():
+			config.set_value("player", "background", String(oficio))
 		config.set_value("display", "fullscreen", false)
 		config.set_value("text", "language", language)
 		config.save(_settings_path)
@@ -617,6 +622,8 @@ func _start() -> void:
 		agent.body.player_input.enabled = false
 		agent.body.auto_advance = false
 		agents.append(agent)
+		if not oficio.is_empty() and peer != 1:
+			Oficio.of(agent.body).set_background(oficio)
 		if perfil != null and peer != 1:
 			Recuerdos.equip(agent.body, Recuerdos.checked(perfil.chosen()))
 			Herencia.apply(agent.body, perfil.carried_row(), perfil.taught_recipes)

@@ -262,3 +262,5 @@ id = &"yunior"
 name_es = "Yunior"
 name_en = "Yunior"
 remembers_across_runs = true
+talk_sound_id = &"habla_ocarina"
+talk_pitch = 1.0

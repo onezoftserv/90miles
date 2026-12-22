@@ -414,6 +414,10 @@ enum BossKind {
 @export var state_sound_ids: Dictionary[StringName, StringName] = {}
 ## el-griterio: as its synced `voice_serial` grows (a bark, perro-flaco).
 @export var voice_sound_id: StringName = &""
+## la-habladera: the instrument a creature that calls out in words talks with (a soldier, a patrol boat), and how
+## high it plays it, as NpcData's.
+@export var talk_sound_id: StringName = &""
+@export_range(0.5, 2.0, 0.01) var talk_pitch: float = 1.0
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

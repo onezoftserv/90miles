@@ -329,3 +329,5 @@ ending_roles = Array[ExtResource("8_role")]([SubResource("Role_beach"), SubResou
 id = &"ramon"
 name_es = "Ramón"
 name_en = "Ramón"
+talk_sound_id = &"habla_trombon"
+talk_pitch = 0.94
