@@ -557,13 +557,13 @@ func test_one_player_roasts_a_grapefruit_into_its_steak() -> void:
 	assert_eq(body.inventory.count_id(&"bistec_toronja"), 1, "a grapefruit steak in the bag")
 
 
-func test_two_bicycle_tubes_and_resin_make_an_inner_tube() -> void:
+func test_two_bicycle_tubes_and_a_rag_make_an_inner_tube() -> void:
 	var recipe := catalog.get_entry(&"recipes", &"camaras_de_bici") as RecipeData
 	assert_not_null(recipe)
 	if recipe == null:
 		return
 	assert_eq(recipe.station, RecipeData.Station.WORKBENCH)
-	assert_eq(recipe.inputs, {&"camara_bici": 2, &"resin": 1} as Dictionary[StringName, int])
+	assert_eq(recipe.inputs, {&"camara_bici": 2, &"cloth": 1} as Dictionary[StringName, int])
 	assert_eq(recipe.time_s, 30.0)
 	assert_eq(recipe.output_item_id, &"inner_tube")
 	assert_eq(recipe.output_count, 1)
@@ -577,7 +577,7 @@ func test_two_bicycle_tubes_and_resin_make_an_inner_tube() -> void:
 	for slot: InventorySlot in body.inventory.slots:
 		slot.clear()
 	body.inventory.add(&"camara_bici", 1)
-	body.inventory.add(&"resin", 1)
+	body.inventory.add(&"cloth", 1)
 	assert_false(body.crafter.start(recipe, bench), "one tube is not enough")
 	body.inventory.add(&"camara_bici", 1)
 	assert_true(body.crafter.start(recipe, bench))
@@ -587,7 +587,7 @@ func test_two_bicycle_tubes_and_resin_make_an_inner_tube() -> void:
 		held += 0.5
 	assert_eq(body.inventory.count_id(&"inner_tube"), 1, "one inner tube")
 	assert_eq(body.inventory.count_id(&"camara_bici"), 0)
-	assert_eq(body.inventory.count_id(&"resin"), 0)
+	assert_eq(body.inventory.count_id(&"cloth"), 0)
 	assert_between(held, 30.0, 130.0, "30 s of work, longer when tired")
 
 

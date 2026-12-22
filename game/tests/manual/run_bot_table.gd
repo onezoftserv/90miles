@@ -62,6 +62,9 @@ extends Node
 ## six o'clock launch, the laps it came into sight for, its reports, the crossings launched on a report
 ## (radioed: they meet the cutter) and those the cutter ended caught (no bot rule is new: the bot takes
 ## cover from its lit beam as from any patrol's).
+## cada-cosa-sirve: each run also prints a "RUNBOT items ..." line, `id:laid/taken/spent/lying` per item:
+## units on the islands' ground as the party landed, taken into a bag (picked up, made or given), spent
+## out of one (used, built with, dropped or lost) and still lying as the party left.
 ## el-canal-68: --flags=<flag>,<flag> sets those run flags on the host as each run starts
 ## (--flags=pescador_radio: the Miami fisherman takes the last patrol's place on the Strait); each run
 ## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
@@ -271,6 +274,13 @@ func _main() -> void:
 				print("RUNBOT fisherman seed=%d players=%d flags=%s crossings=%d" % [run_seed, party, String(fisherman.get("flags", "")), int(fisherman.get("crossings", 0))])
 				var food: Dictionary = report.get("food", {})
 				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
+				var items: Dictionary = report.get("items", {})
+				var tallies: PackedStringArray = []
+				for id: StringName in items:
+					var row: Dictionary = items[id]
+					tallies.append("%s:%d/%d/%d/%d" % [id, int(row.get(&"laid", 0)), int(row.get(&"taken", 0)), int(row.get(&"spent", 0)), int(row.get(&"lying", 0))])
+				tallies.sort()
+				print("RUNBOT items seed=%d players=%d laid/taken/spent/lying=%s" % [run_seed, party, ",".join(tallies)])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))

@@ -118,4 +118,4 @@ func test_eating_a_conch_leaves_its_horn() -> void:
 	assert_eq(me.inventory.count_id(&"conch_horn"), 1, "the shell stays as a guamo")
 	assert_true(_use(&"conch"))
 	assert_eq(me.inventory.count_id(&"conch"), 0)
-	assert_eq(me.inventory.count_id(&"conch_horn"), 2, "one horn per conch")
+	assert_eq(me.inventory.count_id(&"conch_horn"), 1, "one horn is enough (cada-cosa-sirve)")

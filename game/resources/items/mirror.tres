@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_mirror")
-description_es = "Pa' hacer señas a los barcos de día. Cuando haya barcos."
-description_en = "For signalling boats by day. Once there are boats."
+description_es = "Un espejo de afeitarse con el marco oxidao. Al mediodía y con el cielo claro, un reflejo bien tirao se ve a millas: así te ve el barco de pesca sin que prendas candela. Brilla, y a la picúa también le gusta."
+description_en = "A shaving mirror with a rusty frame. At noon under a clear sky, a well-aimed flash shows for miles: that's how the fishing boat sees you without a fire. It's shiny, and the barracuda likes that too."
 category = 3
 tags = Array[int]([2, 6])
 weight = 0.3

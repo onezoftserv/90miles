@@ -518,6 +518,12 @@ func pockets_full(index: int) -> bool:
 	return index >= 0 and index < slots.size() and slots[index].worn and not _fits_without(index)
 
 
+## Whether the last use of `item` leaves its remainder in this bag: an item whose remainder is wanted
+## once (`remainder_once`, the conch's horn) leaves none to a holder of one already.
+func leaves_remainder(item: ItemData) -> bool:
+	return item != null and not item.remainder_item_id.is_empty() and not (item.remainder_once and count_id(item.remainder_item_id) > 0)
+
+
 ## Spends one use of the item in `index`. At 0 uses the unit goes and its remainder item arrives.
 func spend_use(index: int) -> void:
 	var slot := slots[index]
@@ -536,7 +542,7 @@ func spend_use(index: int) -> void:
 		slot.clear()
 	elif item.durability > 0:
 		slot.uses_left = item.durability
-	if not item.remainder_item_id.is_empty() and add(item.remainder_item_id, 1) < 1:
+	if leaves_remainder(item) and add(item.remainder_item_id, 1) < 1:
 		overflowed.emit(item.remainder_item_id, 1)
 	changed.emit()
 

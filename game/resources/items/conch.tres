@@ -35,14 +35,15 @@ effects = Array[ExtResource("1_neuqm")]([SubResource("Resource_et0vj"), SubResou
 
 [resource]
 script = ExtResource("3_tt1ca")
-description_es = "Cobo sacado del bajo. Cuesta trabajo sacarlo de la concha, pero la concha te queda pa' hacer un guamo."
-description_en = "Conch from the flats. It's hard work getting it out of the shell, but the shell is yours to make a guamo."
+description_es = "Cobo sacado del bajo. Cuesta trabajo sacarlo de la concha, pero la concha te queda pa' hacer un guamo, si no tienes ya uno."
+description_en = "Conch from the flats. It's hard work getting it out of the shell, but the shell is yours to make a guamo, if you don't have one yet."
 sprite = ExtResource("4_43qbb")
 category = 1
 tags = Array[int]([0, 14])
 stack_size = 2
 durability = 1
 remainder_item_id = &"conch_horn"
+remainder_once = true
 uses = Array[ExtResource("5_vigf2")]([SubResource("Resource_a6l3u")])
 spoil_s = 900.0
 id = &"conch"

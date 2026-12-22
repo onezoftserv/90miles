@@ -1,16 +1,49 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="c_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="c_use"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="c_condition"]
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://d1pjevkt02rno" path="res://assets/art/items/tire.png" id="icon_tire"]
+
+[sub_resource type="Resource" id="Has_blade"]
+script = ExtResource("c_condition")
+kind = 4
+capability = 5
+scope = 0
+
+[sub_resource type="Resource" id="Has_rope"]
+script = ExtResource("c_condition")
+kind = 2
+ref_id = &"rope"
+scope = 0
+
+[sub_resource type="Resource" id="Take_rope"]
+script = ExtResource("c_effect")
+kind = 9
+ref_id = &"rope"
+
+[sub_resource type="Resource" id="Give_sandals"]
+script = ExtResource("c_effect")
+kind = 8
+ref_id = &"sandals"
+
+[sub_resource type="Resource" id="Use_rig"]
+script = ExtResource("c_use")
+action = 16
+time_s = 12.0
+conditions = Array[ExtResource("c_condition")]([SubResource("Has_blade"), SubResource("Has_rope")])
+effects = Array[ExtResource("c_effect")]([SubResource("Take_rope"), SubResource("Give_sandals")])
 
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_tire")
-description_es = "Una goma de carro que trajo el mar. Pa' chancletas, o de defensa pa' la balsa."
-description_en = "A car tire the sea brought in. For sandals, or as a fender for the raft."
+description_es = "Una goma de carro, lisa de tanto rodar. Con un filo y una soga le sacas un par de chancletas donde 'tés parao: ni el erizo, ni la raya, ni las hormigas te hacen na'."
+description_en = "A car tire, worn smooth from so much rolling. With a blade and a rope you can cut a pair of sandals out of it right where you stand: no urchin, stingray or ant will bother you."
 category = 4
 tags = Array[int]([4])
 weight = 4.0
+uses = Array[ExtResource("c_use")]([SubResource("Use_rig")])
 id = &"tire"
 name_es = "Goma"
 name_en = "Tire"

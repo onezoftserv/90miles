@@ -58,7 +58,7 @@ const SPEC_IDS: PackedStringArray = [
 	"campana_boya", "compass_rattle", "crab_click", "crab_scurry", "creature_death", "cutter_siren", "deck_break",
 	"deck_creak", "dog_bark", "dog_growl", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada",
 	"ending_solo", "ficha_domino", "fiesta", "fire_light", "footstep", "generator_cough", "generator_hum",
-	"gofast_motor", "gull_scream", "gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain",
+	"gofast_motor", "guamo", "gull_scream", "gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain",
 	"hurt_hit", "hutia_squeak", "jelly_sting", "jetski_motor", "keepsake_pick", "laguna", "landing_tune",
 	"line_bite", "line_snap", "locker_open", "lost_tune", "loudhailer", "manglar", "monte", "morale_down",
 	"morale_up", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch", "murmullo", "music_boss",

@@ -129,6 +129,7 @@ SPEC_IDS = {
     "swell_call", "swell_crash", "voice_call", "motor_catch", "dog_bark", "gull_scream", "rite_bell", "smoke_crackle", "trade_done",
     # 2026-12-15, change la-botija: the botija's note, blown at a fire.
     "botija_note",
+    "guamo",
     # 2026-12-15, change el-dron: the drone's rotors overhead.
     "drone_buzz",
     # 2026-12-22, change la-avioneta: the patrol plane's engines overhead.

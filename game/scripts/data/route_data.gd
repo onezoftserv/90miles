@@ -174,6 +174,9 @@ enum DumpTrigger {
 ## the hailer (the fishing boat: a beacon burns on the island), the hourly answer is not drawn and the
 ## hour is not marked asked.
 @export var sure_when: Array[ConditionData] = []
+## que-te-vean: an item the carrier hears in the hailer's hand (the conch horn): it stops for sure, and
+## what the item's own first use does (the horn's noise) happens at the hailer. Empty: none.
+@export var hail_item_id: StringName = &""
 ## Chance (0..1) that starting the route alerts patrols.
 @export var patrol_alert_chance: float = 0.0
 
@@ -295,6 +298,8 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		fields[&"feed_item_id"] = &"items"
 	if not nest_item_id.is_empty():
 		fields[&"nest_item_id"] = &"items"
+	if not hail_item_id.is_empty():
+		fields[&"hail_item_id"] = &"items"
 	if not island_finds.is_empty():
 		fields[&"island_finds"] = &"items"
 	return fields

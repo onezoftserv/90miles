@@ -34,10 +34,9 @@ func test_the_bait_and_the_sleep_are_data() -> void:
 	var bait := GameState.content.get_entry(&"items", BAIT) as ItemData
 	assert_not_null(bait, "the laced bait is an item")
 	assert_false(bait.tags.has(DataEnums.ItemTag.FOOD), "it is not food for the player (or for a gull)")
-	var recipe := GameState.content.get_entry(&"recipes", BAIT) as RecipeData
-	assert_not_null(recipe)
-	assert_eq(recipe.output_item_id, BAIT)
-	assert_true(recipe.inputs.has(&"hongo_playa"), "the sleeping agent is the beach mushroom")
+	var mushroom := GameState.content.get_entry(&"items", &"hongo_playa") as ItemData
+	assert_eq(mushroom.uses[0].effects[1].ref_id, BAIT, "the beach mushroom, rubbed into a fish, makes it anywhere")
+	assert_false(GameState.content.has_entry(&"recipes", BAIT), "and no bench does it slower (cada-cosa-sirve)")
 	for id: StringName in [&"crab_nest", &"reef_shark", &"fisherman_dog"]:
 		var counter := _bait_counter(id)
 		assert_not_null(counter, "%s takes the bait" % id)
