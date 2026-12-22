@@ -3731,6 +3731,69 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/balsa_vacia.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "balsa_vacia.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/balsa_marcada.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "balsa_marcada.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/balsa_del_hijo.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "balsa_del_hijo.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

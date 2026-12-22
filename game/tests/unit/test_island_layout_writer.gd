@@ -25,7 +25,9 @@ extends GutTest
 ## drum or a flare move the pick-ups); it was c2e27864…6f1c.
 ## Re-recorded 2026-12-22 (la-pelota: an old baseball lies by the empty raft on this seed, and nothing
 ## else moves); it was 8af1d45a…1d0b.
-const RECORDED_HASH: String = "7bbccfd490ca6f0714fca290cd52a2354c61d957442c937ccc1bc9d57caa6735"
+## Re-recorded 2026-12-22 (la-balsa-encalla: the empty raft is drawn, so its cell is written, and it may
+## hold a tube and a jug, laid last); it was 7bbccfd4…6735.
+const RECORDED_HASH: String = "b9c94b90eead0a140e1f130c1e9d0be282248bd9ab5855e5205a4aeb2485e987"
 
 var island: GeneratedIsland
 

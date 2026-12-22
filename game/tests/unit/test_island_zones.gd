@@ -46,7 +46,9 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## the rolled routes line); it was 3e161121…7b43.
 ## Re-recorded 2026-12-14 (lo-que-flota: the empty raft's dry lamp and the flotsam line's chance of a
 ## drum or a flare move the pick-ups); it was a453bbbe…6379.
-const FALLBACK_HASH: String = "91d61d6600e03a36bfd2f8af27512b82d1de57579517f7512e1e225e89842de8"
+## Re-recorded 2026-12-22 (la-balsa-encalla: the empty raft is drawn, so its cell is written, and it may
+## hold a tube and a jug, laid last); it was 91d61d66…2de8.
+const FALLBACK_HASH: String = "8f2219978ca7ea43a6023b858d485ab993df6b5446c8c5eeed65836adffadf31"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms at first. On
 ## 2026-12-14 the same islands took 1,000 to 1,500 ms on most CI runners and 1,900 to 2,560 ms on
 ## slow ones (always 1.95 attempts an island: the runner's speed, not the generator), so the cap

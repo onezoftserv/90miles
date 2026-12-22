@@ -47,4 +47,5 @@ placement = 5
 needs_shoreline_access = true
 min_distance_tiles = 16
 anchor_terrain = Array[int]([6])
+drawn = true
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope"), SubResource("Resource_pelota")])

@@ -142,7 +142,10 @@ func test_a_solo_reefs_contents() -> void:
 		assert_eq(_units(wreck, &"driftwood"), 3, "%s: the empty raft's planks" % what)
 		assert_eq(_units(wreck, &"rope"), 1, "%s: the empty raft's rope" % what)
 		assert_eq(_units(wreck, &"chismosa_seca"), 1, "%s: the empty raft's dry lamp (lo-que-flota)" % what)
-		assert_eq(wreck.size(), 5, "%s: nothing else at the empty raft" % what)
+		# la-balsa-encalla: sometimes one of its tubes and a jug, one at most of each.
+		assert_between(_units(wreck, &"inner_tube"), 0, 1, "%s: a tube at the empty raft at most" % what)
+		assert_between(_units(wreck, &"plastic_jug"), 0, 1, "%s: a jug at the empty raft at most" % what)
+		assert_eq(wreck.size(), 5 + _units(wreck, &"inner_tube") + _units(wreck, &"plastic_jug"), "%s: nothing else at the empty raft" % what)
 		assert_eq(_units(island.built.pickups, &"driftwood"), 8, "%s driftwood in all" % what)
 		assert_eq(_units(island.built.pickups, &"rope"), 9 + _units(shack, &"rope") + _units(car, &"rope"), "%s rope in all" % what)
 		if _anchor(island, &"uvero").x >= 0:
