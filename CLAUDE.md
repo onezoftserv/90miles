@@ -40,6 +40,10 @@ Godot 4 (GDScript) co-op survival roguelite, 1–4 players, real-time, 2D top-do
 - AI-generated, in v3 (Claude Haiku 4.5 on Bedrock, via `backend/`): important NPCs and texts found every run. The prompt and slang glossary live in `backend/prompts/`. Always ship handwritten fallback lines for offline play.
 - Every generated line returns JSON `{speaker, text, emotion}`; the game never renders raw model output.
 
+## Phones (1.5)
+
+- The order is v1 on Windows, 1.5 on Android, v2, then the iPhone (owner decision, 2026-12-22). A change for the phone lives behind "only on a phone" and never alters how the Windows game looks or plays.
+
 ## Backend (v3)
 
 - Not part of v1 or v2 (owner decisions, 2026-11-08 and 2026-12-22); nothing in `game/` may depend on it before v3.
