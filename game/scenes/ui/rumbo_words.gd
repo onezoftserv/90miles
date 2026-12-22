@@ -137,6 +137,7 @@ func _follow_lookouts() -> void:
 	for child: Node in session.get_children():
 		if child.is_in_group(LOOKOUT_GROUP) and child.has_signal(&"looked_out") and not child.is_connected(&"looked_out", _on_looked_out):
 			child.connect(&"looked_out", _on_looked_out.bind(child))
+			child.connect(&"fogged_in", _on_fogged_in)
 
 
 # el-faro: a player reached the top of `lookout`: what it shows, then the found routes' hints.
@@ -156,6 +157,16 @@ func _on_looked_out(_by_peer: int, found: PackedStringArray, lookout: Node) -> v
 		var hint: String = String(routes.call(&"hint_of", StringName(route_id), locale)) if routes != null else ""
 		if not hint.is_empty():
 			_pages.append_array(RouteWords.pages_of(hint))
+	_show_page()
+
+
+# la-neblina: a player went up a lookout in the fog: nothing to see.
+func _on_fogged_in(_by_peer: int) -> void:
+	if notice == null or not is_instance_valid(session) or session.off_island(viewer()):
+		return
+	last_line = text.line(&"lookout_fog", CoopSession.locale_of(session))
+	_arrival_left_s = -1.0
+	_pages = RouteWords.pages_of(last_line)
 	_show_page()
 
 

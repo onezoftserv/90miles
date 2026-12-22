@@ -48,11 +48,22 @@ static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, 
 		plan._roll_own_squall(route, sky, rng, tuning)
 	var shark_chance: float = tuning.shark_chance_at(band, stage) * route.shark_multiplier * route.threat_multiplier
 	var has_shark: bool = rng.randf() < shark_chance
+	# la-neblina: a shark that cannot see goes by smell, so none finds a vessel launched in fog by
+	# chance; the draw above is spent all the same, so the rest of the plan rolls as it would have.
+	if not sight_works(sky):
+		has_shark = false
 	plan._pace(route, band, rng, tuning, maxi(riders, 1), has_shark, stage)
 	plan._sort()
 	plan._roll_extras(route, rng, tuning, stage)
 	plan._sort()
 	return plan
+
+
+## la-neblina: whether sight works under `sky`'s weather now (fog takes it from every creature); a sky
+## with no weather leaves it working.
+static func sight_works(sky: WorldSky) -> bool:
+	var weather: WeatherData = sky.weather.current if sky != null and sky.weather != null else null
+	return weather == null or SightCone.sight_works(weather.disabled_senses)
 
 
 ## Host, before the plan is sent (el-fardo): adds one flotsam beat of `piece` (an index of the

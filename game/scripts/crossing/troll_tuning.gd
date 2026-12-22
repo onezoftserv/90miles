@@ -39,6 +39,8 @@ const PATH: String = "res://resources/troll_tuning.tres"
 ## own warning), at most this many times a crossing.
 @export var blood_delay_s: float = 8.0
 @export var blood_sharks: int = 1
+## la-neblina: this many more while no creature can see (fog): they hunt by smell alone.
+@export var fog_blood_sharks: int = 1
 ## The host sends the fight this often while it runs.
 @export var send_s: float = 0.2
 ## How long the lines show.
@@ -50,6 +52,12 @@ const PATH: String = "res://resources/troll_tuning.tres"
 @export var got_away: PackedStringArray = PackedStringArray()
 
 static var _standard: TrollTuning = null
+
+
+## The most sharks blood may draw on a crossing now: `fogged` when no creature can see. With nothing
+## said, the most any weather allows (what a client accepts from the host).
+func most_blood_sharks(fogged: bool = true) -> int:
+	return blood_sharks + (fog_blood_sharks if fogged else 0)
 
 
 ## The game's tuning, loaded once.

@@ -24,6 +24,7 @@ land_wear = 1
 snap_wear = 3
 blood_delay_s = 8.0
 blood_sharks = 1
+fog_blood_sharks = 1
 send_s = 0.2
 line_s = 3.0
 bite = PackedStringArray("¡Picó! ¡Al cordel, a popa!", "A bite! To the line, astern!")

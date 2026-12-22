@@ -572,6 +572,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"lookout_next": PackedStringArray("Desde arriba se ve el próximo cayo: %s.", "From up top you can see the next cay: %s."),
 &"lookout_then": PackedStringArray(", y después ", ", then "),
 &"lookout_or": PackedStringArray(" o ", " or "),
+&"lookout_fog": PackedStringArray("Neblina por donde mires. Desde aquí no se ve ni la orilla: espera a que levante.", "Fog on every side. You can't even see the shore from here. Wait for it to lift."),
 &"lookout_sea": PackedStringArray("Desde arriba no se ve na' más que agua... y al norte, un resplandor: la Florida.", "From up top there is nothing but water... and to the north, a glow: Florida."),
 &"spoil_pasado": PackedStringArray("pasao", "turning"),
 &"spoil_podrido": PackedStringArray("podrío", "rotten"),

@@ -175,11 +175,11 @@ func step(crossing: Crossing, delta: float) -> void:
 
 ## Host: the blood of a landed fish draws a shark. A pass the plan still held, not yet warned, is
 ## called off and one comes `blood_delay_s` from now instead (so: sooner); with none to come, one
-## comes anyway. Nothing while a fin already circles, past the tuning's count, or too near the
-## crossing's end. Returns the new pass's index in the plan, or −1.
+## comes anyway. Nothing while a fin already circles, past the tuning's count (la-neblina: one more
+## in fog), or too near the crossing's end. Returns the new pass's index in the plan, or −1.
 func draw_shark(crossing: Crossing) -> int:
 	var plan: CrossingPlan = crossing.plan
-	if plan == null or sharks_drawn >= tuning.blood_sharks:
+	if plan == null or sharks_drawn >= tuning.most_blood_sharks(not CrossingPlan.sight_works(WeatherManager.sky)):
 		return -1
 	var now: float = crossing.elapsed_s
 	var at: float = now + maxf(tuning.blood_delay_s, crossing.tuning.shark_lead_s)

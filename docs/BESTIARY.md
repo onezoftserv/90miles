@@ -258,7 +258,7 @@ Light night fires inland or in the hut, and put fires out while the horizon show
 | --- | --- | --- |
 | Squall | Raft −30% integrity, fire out, visibility 3 tiles, 2 minutes | Tie down (rope), beach the raft |
 | Scorching noon | Heat ×2 for 2 hours in-game | Shade, swim in shallows |
-| Fog | Islands and binoculars useless; sharks hunt by blood only | Wait; or use the compass and charts |
+| Fog | Built (`la-neblina`): 8 tiles of sight for 2 minutes; islands and binoculars useless; sharks at sea hunt by blood only; no patrol sees you | Wait; or launch in it, with an eye out for rocks |
 | Rip current (reef shallows) | Pulls swimmers out 1 tile/s | Swim parallel to shore |
 | Hurricane — storm-key boss | Built (`el-ciclon`): warned at the landing, 150 s later 240 s of dark and rain; the wind pushes anyone out in it a tile a second west and takes 0.5 health a second, the sea climbs three rings and falls again, fires go out, stills and rain catchers are taken, an untied raft is smashed; the sea is closed until it passes, then the wreck field lies three times as full; the album keeps it once it blows and the libreta writes it after 10 s watched from shelter | Get under the family's roof or into a pit dug by hand in the dune; tie the raft down (2 rope, 3 s) and lose a quarter of it instead of all of it |
 | The Florida Straits — final boss | Night, Gulf Stream, a squall, a patrol, sharks. Every system at once | Everything you learned; the lighthouse beam if Caridad lit it |
