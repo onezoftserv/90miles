@@ -35,6 +35,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/escondite.png" id="31_hideout"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/caseta_alquiler.png" id="40_rental_shack"]
 [ext_resource type="PackedScene" path="res://scenes/art/faro_tower.tscn" id="32_faro_scene"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_64x12.png" id="41_shack_shadow"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/muelle_pescadores.png" id="33_village_dock"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/balsa_vacia.png" id="be_empty_raft"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/balsa_marcada.png" id="be_marked_raft"]
@@ -144,6 +145,8 @@ decor_id = &"rancho"
 upright = true
 texture = ExtResource("12_rancho")
 offset = Vector2(0, 8)
+foot = ExtResource("41_shack_shadow")
+foot_offset = Vector2(0, 6)
 
 [sub_resource type="Resource" id="Resource_faro"]
 script = ExtResource("2_look")
@@ -176,6 +179,8 @@ upright = true
 texture = ExtResource("15_faro_tower")
 scene = ExtResource("32_faro_scene")
 offset = Vector2(0, 8)
+foot = ExtResource("41_shack_shadow")
+foot_offset = Vector2(0, 6)
 
 [sub_resource type="Resource" id="Resource_faro_dock"]
 script = ExtResource("2_look")
@@ -295,11 +300,17 @@ decor_id = &"escondite"
 upright = true
 texture = ExtResource("31_hideout")
 offset = Vector2(0, 8)
+foot = ExtResource("41_shack_shadow")
+foot_offset = Vector2(0, 6)
 
 [sub_resource type="Resource" id="Resource_rental_shack"]
 script = ExtResource("2_look")
 decor_id = &"caseta_alquiler"
+upright = true
 texture = ExtResource("40_rental_shack")
+offset = Vector2(0, -8)
+foot = ExtResource("41_shack_shadow")
+foot_offset = Vector2(0, -10)
 
 [sub_resource type="Resource" id="Resource_empty_raft"]
 script = ExtResource("2_look")
