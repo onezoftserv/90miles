@@ -29,8 +29,8 @@ Spanish is the original language. The writing is full of Cuban slang, political 
 | Git + GitHub account | any | Repo lives on GitHub |
 | Node.js | 22.12+ | Needed by OpenSpec 1.x and the Godot MCP server |
 | Python | 3.12+ | Asset scripts and the AWS Lambda (Python 3.12 runtime) |
-| uv | any | Runs the AWS MCP server (`uvx`) |
-| AWS account | — | Bedrock (Claude Haiku 4.5), Lambda, API Gateway |
+| uv | any | Runs the AWS MCP server (`uvx`); v3 only |
+| AWS account | — | Bedrock (Claude Haiku 4.5), Lambda, API Gateway; v3 only |
 | Claude Code | latest | `npm install -g @anthropic-ai/claude-code` |
 
 ## Setup
@@ -98,6 +98,8 @@ Optional: the `cc-godot` plugin (https://github.com/Zate/cc-godot) wraps the sam
 
 ### 5. Install the AWS and GitHub MCP servers
 
+The AWS server is for the AI dialogue backend, which is v3: skip it until then.
+
 ```bash
 # AWS: the AWS MCP Server through AWS's proxy; it uses your AWS CLI credentials
 claude mcp add aws-mcp -- uvx mcp-proxy-for-aws@latest https://aws-mcp.us-east-1.api.aws/mcp
@@ -121,7 +123,9 @@ This clones Shattered Pixel Dungeon, Brogue CE and Dungeon Crawl Stone Soup into
 
 Follow `docs/ASSETS.md`. The script `python -I tools/fetch_assets.py` downloads the Kenney packs, the two OFL pixel fonts and the OpenGameArt art packs; for each itch.io pack it prints the page and the folder to download into (run it again afterwards to unpack), and `--list` shows every pack. Freesound assets need a manual download.
 
-### 8. AWS backend
+### 8. AWS backend (v3)
+
+Not built yet: `backend/` is empty, and nothing in the game uses it before v3.
 
 ```bash
 cd backend
@@ -147,7 +151,7 @@ The game reads the API URL from `game/config/backend.cfg`. Never put AWS keys in
     addons/gut/         GUT 9.7.1 test framework (vendored)
     tests/              smoke.gd and unit/test_*.gd
     config/             backend.cfg, build settings
-  backend/              AWS SAM app: dialogue Lambda calling Bedrock
+  backend/              AWS SAM app: dialogue Lambda calling Bedrock (v3; empty today)
   docs/                 design docs (this folder)
   openspec/             OpenSpec context and specs
   tools/                asset fetch, reference clone and audio scripts

@@ -37,7 +37,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 - [x] companions (8): dayana · papo · el_chino · marisol · alfredo · yusnavy · tania · tomas
 - [ ] minor (8): otros_balseros · pescador_miami · loco_radio · cubanos_bahamas. Done: senora_del_cayo, yamile and suset (the two women of the tour boat) and turista (`la-gente-del-cayo`), otros_balseros (`los-otros-balseros`, with its set piece `balseros_camp` and five looks for its mates); ahogado (`el_ahogado`, `el-ahogado`: a set piece of the same id, and an NPC entry for his two lines in the credits)
 - [x] animals (2): vieja_turtle · dolphin_pod (drawn by their routes, `turtle` and `dolphins`, and no NPC files: neither talks)
-- [ ] profiles for AI NPCs → `backend/prompts/npcs/<id>.md` (12)
+- [ ] v3: profiles for AI NPCs → `backend/prompts/npcs/<id>.md` (12)
 
 ## game/resources/dialogue/ (handwritten, es + en)
 

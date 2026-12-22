@@ -53,7 +53,7 @@ Run from the repo root. Do not skip ahead to code.
 
 - Engine Godot 4, GDScript, 2D top-down pixel art, 16×16 tiles, 640×360
 - Real-time (not turn-based), host-and-join co-op, 1–4 players
-- v1 scope (owner, 2026-11-08): AI dialogue, voice acting and runtime TTS, challenges, seeded and daily runs, and Steam joining are v2. v1 keeps music, the profanity toggle, the English translation pass and the six set pieces, and ships handwritten lines only (TASKS.md "v2").
+- v1 scope (owner, 2026-11-08; AI and voices moved from v2 to v3 on 2026-12-22): challenges, seeded and daily runs, and Steam joining are v2; AI dialogue, voice acting and runtime TTS are v3. v1 keeps music, the profanity toggle, the English translation pass and the six set pieces, and ships handwritten lines only (TASKS.md "v2" and "v3").
 - Player looks (2026-11-08): the background sets the outfit and one signature item drawn on the body; the player picks man or woman, skin, hair and clothing colour in the lobby; extra hairs, hats and outfits unlock when found in a run, remembered per install (`player-looks`, after `art-pass`).
 - Movement sync: host authority with client prediction and reconciliation, driven by `MoveIntent` (2026-11-05)
 - Heat rises 0 → 100 with sunstroke at 100; meter drains get retuned in `survival-meters` so thirst empties in about 1–1.5 in-game days (2026-11-05)
@@ -81,8 +81,8 @@ Run from the repo root. Do not skip ahead to code.
 - island-generator built (2026-11-25, PR #128): a generated island is named by its chain id, its island index and its hash in the travel message and the world state; a client whose hash differs warns and takes the host's canonical text once; cosmetic variants key on the island hash; the lee coast is the cells whose ray west reaches open water (a narrower rule than "any of W, NW, SW", which left no rock for the traps; awaiting the owner's OK)
 - island-generator choices confirmed (spec only; the build waits for the Milestone A/B playtest): the first generated chain is the reef cay, traps variant (`reef_traps`), reached from a dev scene and tests until run structure exists; 96×64 with 1,000–1,300 land cells, every land cell within 10 tiles of water, the farthest 9–22 s from the landing; 50 tries (the last 5 without rolled POIs), then the chain's seeded fallback; a client whose island hash differs warns and takes the host's layout; driftwood ×0.8 per extra player, never below a raft (8/6/6/6); a cave seep with 2 rain cups refilled each dawn and a 3-palm, 5-coconut grove on about half the reefs; integer-only landmass steps; the generator emits an in-memory IslandLayoutData (2026-11-08). Re-checked against main on 2026-11-14 with none reopened; the reef has no workbench, so no fire or rain catcher, as on the coast cay; the build still waits for the playtest (2026-11-14)
 - Multiple endings by who you saved; secret ending if Yunior lives
-- AI dialogue: Claude Haiku 4.5 on Bedrock for important NPCs and recurring texts only; Nova Micro as cheap fallback
-- Voice: Chatterbox clones for handwritten lines; Kokoro runtime TTS is a stretch goal
+- AI dialogue (v3): Claude Haiku 4.5 on Bedrock for important NPCs and recurring texts only; Nova Micro as cheap fallback
+- Voice (v3): Chatterbox clones for handwritten lines; Kokoro runtime TTS is a stretch goal
 - Difficulty: brutal on run 1; Experiencia carry-over (50% skills/trust on death, 100% on win) plus capped world easing (8 levels max)
 - No faith/religion mechanic
 - Reference games are GPL (Brogue CE: AGPL-3.0) and are never copied
@@ -91,7 +91,7 @@ Run from the repo root. Do not skip ahead to code.
 
 - Day length 12 minutes and the §4 drain numbers are first guesses; tune so 2 players survive about 3 days on the sandbar with effort.
 - Does the patrol loop at 3:00 feel fair on island 1? If not, start at 3:30 and let Experiencia shorten the gap instead.
-- Haiku's Cuban Spanish: test 50 contexts before building the NPC UI around it.
+- Haiku's Cuban Spanish (v3): test 50 contexts before building the NPC UI around it.
 
 ## 7. Session end checklist
 
