@@ -59,7 +59,7 @@ script = ExtResource("2_offer")
 id = &"cabo"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_lend")])
 name_es = "Te tiro un cabo"
-name_en = "I'll throw you a line"
+name_en = "Throw you a line"
 value = 4
 stock = 1
 
