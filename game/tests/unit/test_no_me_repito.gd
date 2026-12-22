@@ -39,7 +39,10 @@ func after_each() -> void:
 
 func _states(person: StringName, named: StringName) -> Array[DialogueStateData]:
 	var found: Array[DialogueStateData] = []
-	for state: DialogueStateData in (GameState.content.get_entry(&"dialogue", StringName("%s_talk" % person)) as DialogueData).states:
+	var said := NpcTalk.create(GameState.content.get_entry(&"npcs", person) as NpcData, GameState.content).dialogue
+	if said == null:
+		return found
+	for state: DialogueStateData in said.states:
 		if state.state == named:
 			found.append(state)
 	return found
