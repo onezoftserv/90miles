@@ -191,9 +191,11 @@ func test_the_boat_takes_a_fire_beside_or_a_beacon_and_stops_for_sure_by_a_beaco
 	assert_eq(route.requirements.size(), 2, "its hour and its signal")
 	var signal_rule: ConditionData = route.requirements[1]
 	assert_eq(signal_rule.kind, K.ANY_OF, "an either-or")
-	assert_eq(signal_rule.children.size(), 2)
-	var beside_rule := signal_rule.children[0] as ConditionData
-	var beacon_rule := signal_rule.children[1] as ConditionData
+	assert_eq(signal_rule.children.size(), 2, "a set for the night and, since que-te-vean, one for noon")
+	var flame := (signal_rule.children[0] as ConditionData).children[1] as ConditionData
+	assert_eq(flame.kind, K.ANY_OF, "at night, a flame")
+	var beside_rule := flame.children[0] as ConditionData
+	var beacon_rule := flame.children[1] as ConditionData
 	assert_eq(beside_rule.kind, K.LIT_FIRE_NEARBY, "a fire beside them first")
 	assert_almost_eq(beside_rule.radius_tiles, 3.0, 0.001)
 	assert_eq(beacon_rule.kind, K.BEACON_LIT, "or a beacon")

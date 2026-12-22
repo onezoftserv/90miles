@@ -27,8 +27,8 @@ hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
 route_id = &"fishing_boat"
-hint_es = "El barco de pesca pasa de noche, temprano y de madrugada. Candela en la orilla."
-hint_en = "The fishing boat passes at night, early and before dawn. A fire on the shore."
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada. Candela en la orilla. Y al mediodía, un espejo."
+hint_en = "The fishing boat passes at night, early and before dawn. A fire on the shore. And at noon, a mirror."
 
 [sub_resource type="Resource" id="Resource_turtle"]
 script = ExtResource("2_route")

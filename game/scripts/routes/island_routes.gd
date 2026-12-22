@@ -489,8 +489,11 @@ static func carrier_stops(route: RouteData, run_seed: int, ask_key: int) -> bool
 
 
 ## la-candela-del-farallon (escape-routes "The cliff fire calls the fishing boat"): whether `route`'s
-## carrier stops for `hailer` whatever its hourly answer: it lists `sure_when` and every one holds.
+## carrier stops for `hailer` whatever its hourly answer: it lists `sure_when` and every one holds, or
+## (que-te-vean) the hailer has the item it hears in hand.
 static func stops_for_sure(route: RouteData, hailer: PlayerBody) -> bool:
+	if route != null and hails_with(route, hailer) != null:
+		return true
 	if route == null or route.sure_when.is_empty() or hailer == null:
 		return false
 	return ConditionCheck.first_failing(route.sure_when, hailer) == null
@@ -545,6 +548,14 @@ func has_left(peer_id: int) -> bool:
 ## The route `peer_id`'s player left by, or empty.
 func route_left_by(peer_id: int) -> StringName:
 	return departed.get(peer_id, &"")
+
+
+## que-te-vean: the item in `hailer`'s hand that `route`'s carrier hears (RouteData.hail_item_id), or null.
+static func hails_with(route: RouteData, hailer: PlayerBody) -> ItemData:
+	if route == null or route.hail_item_id.is_empty() or hailer == null:
+		return null
+	var held: ItemData = ItemUser.item_at(hailer, hailer.held_slot)
+	return held if held != null and held.id == route.hail_item_id else null
 
 
 ## Host: starts `route_id` for `peer`'s player. False, changing nothing, when the route is not
@@ -618,6 +629,11 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		return false
 	# fishing-boat: the carrier may not stop; it is asked once an in-game hour, and a refusal spends nothing.
 	# la-candela-del-farallon: unless its sure conditions hold for the hailer (a beacon on the cliffs).
+	# que-te-vean: a hail made with the horn in hand is blown: the noise is heard, by the guard too.
+	var horn: ItemData = hails_with(route, sender)
+	if horn != null and not horn.uses.is_empty():
+		for effect: EffectData in horn.uses[0].effects:
+			EffectApplier.apply(effect, sender, sender)
 	if route.success_chance < 1.0 and not stops_for_sure(route, sender):
 		var key: int = ask_key(_session.climate)
 		var asked_before: bool = _asked.get(route_id, -1) == key

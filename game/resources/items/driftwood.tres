@@ -8,6 +8,8 @@
 
 [resource]
 script = ExtResource("3_nj3ul")
+description_es = "Un palo que botó el mar, seco y pulío por la sal. Con palos se arma la balsa, se prende la candela y se remienda lo que el mar te rompa. Nunca sobra."
+description_en = "A stick the sea threw back, dry and polished by the salt. Sticks build the raft, light the fire and mend whatever the sea breaks. You never have too many."
 sprite = ExtResource("icon_driftwood")
 tags = Array[int]([4, 10])
 short_name_es = "madera"

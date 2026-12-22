@@ -16,10 +16,16 @@ kind = 26
 phase = 3
 window_s = Vector2(270, 300)
 
+[sub_resource type="Resource" id="Resource_noon"]
+script = ExtResource("2_condition")
+kind = 26
+phase = 1
+window_s = Vector2(120, 150)
+
 [sub_resource type="Resource" id="Resource_hour"]
 script = ExtResource("2_condition")
 kind = 1
-children = Array[ExtResource("3_part")]([SubResource("Resource_after_dusk"), SubResource("Resource_before_dawn")])
+children = Array[ExtResource("3_part")]([SubResource("Resource_after_dusk"), SubResource("Resource_before_dawn"), SubResource("Resource_noon")])
 
 [sub_resource type="Resource" id="Resource_fire"]
 script = ExtResource("2_condition")
@@ -31,10 +37,45 @@ radius_tiles = 3.0
 script = ExtResource("2_condition")
 kind = 40
 
-[sub_resource type="Resource" id="Resource_signal"]
+[sub_resource type="Resource" id="Resource_flame"]
 script = ExtResource("2_condition")
 kind = 1
 children = Array[ExtResource("3_part")]([SubResource("Resource_fire"), SubResource("Resource_beacon")])
+
+[sub_resource type="Resource" id="Resource_night"]
+script = ExtResource("2_condition")
+kind = 25
+phase = 3
+
+[sub_resource type="Resource" id="Resource_by_night"]
+script = ExtResource("2_condition")
+kind = 0
+children = Array[ExtResource("3_part")]([SubResource("Resource_night"), SubResource("Resource_flame")])
+
+[sub_resource type="Resource" id="Resource_day"]
+script = ExtResource("2_condition")
+kind = 25
+phase = 1
+
+[sub_resource type="Resource" id="Resource_sun"]
+script = ExtResource("2_condition")
+kind = 24
+
+[sub_resource type="Resource" id="Resource_mirror"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"mirror"
+scope = 0
+
+[sub_resource type="Resource" id="Resource_by_day"]
+script = ExtResource("2_condition")
+kind = 0
+children = Array[ExtResource("3_part")]([SubResource("Resource_day"), SubResource("Resource_sun"), SubResource("Resource_mirror")])
+
+[sub_resource type="Resource" id="Resource_signal"]
+script = ExtResource("2_condition")
+kind = 1
+children = Array[ExtResource("3_part")]([SubResource("Resource_by_night"), SubResource("Resource_by_day")])
 
 [sub_resource type="Resource" id="Resource_seen_after_dusk"]
 script = ExtResource("2_condition")
@@ -51,12 +92,12 @@ window_s = Vector2(270, 300)
 [sub_resource type="Resource" id="Resource_seen_hour"]
 script = ExtResource("2_condition")
 kind = 1
-children = Array[ExtResource("3_part")]([SubResource("Resource_seen_after_dusk"), SubResource("Resource_seen_before_dawn")])
+children = Array[ExtResource("3_part")]([SubResource("Resource_seen_after_dusk"), SubResource("Resource_seen_before_dawn"), SubResource("Resource_noon")])
 
 [resource]
 script = ExtResource("1_route")
-description_es = "El barco de pesca pasa en la primera hora de la noche y en la última antes del amanecer. Hay que tener la candela prendida al lado pa' que te vea, y aun así a lo mejor no para. La guardia también ve la candela."
-description_en = "The fishing boat passes in the first hour of the night and the last before dawn. You need a fire lit beside you for it to see you, and even then it may not stop. The coast guard sees the fire too."
+description_es = "El barco de pesca pasa en la primera hora de la noche, en la última antes del amanecer y al mediodía. De noche hay que tener la candela prendida al lado pa' que te vea; de día, un espejo y el cielo claro. Aun así a lo mejor no para, a no ser que le toques el guamo. La guardia también ve y también oye."
+description_en = "The fishing boat passes in the first hour of the night, the last before dawn and at noon. At night you need a fire lit beside you for it to see you; by day, a mirror and a clear sky. Even then it may not stop, unless you blow it the conch horn. The coast guard can see and hear too."
 requirements = Array[ExtResource("2_condition")]([SubResource("Resource_hour"), SubResource("Resource_signal")])
 capacity_mode = 0
 board_radius_tiles = 6
@@ -72,6 +113,7 @@ duration_s = Vector2(60, 75)
 shark_multiplier = 0.5
 squall_damage_multiplier = 0.5
 success_chance = 0.6
+hail_item_id = &"conch_horn"
 sure_when = Array[ExtResource("2_condition")]([SubResource("Resource_beacon")])
 id = &"fishing_boat"
 name_es = "Señas al barco de pesca"

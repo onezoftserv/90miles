@@ -15,6 +15,9 @@ const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const AFTER_DUSK_S: float = 427.0
 const LATE_S: float = 510.0
 const BEFORE_DAWN_S: float = 697.0
+## 12:10 and 13:10.
+const NOON_S: float = 185.0
+const AFTER_NOON_S: float = 215.0
 
 var settings_path: String = UserTmp.path("test_fishing_boat_route_solo_settings.cfg")
 var island: SandbarIsland
@@ -134,7 +137,7 @@ func test_the_reef_chain_rolls_the_boat_and_keeps_the_raft() -> void:
 	assert_gt(rolled, 0, "some of the first 20 reefs roll the boat")
 
 
-func test_the_boat_shows_only_in_its_two_hours() -> void:
+func test_the_boat_shows_only_in_its_three_hours() -> void:
 	_run()
 	var boat := _boat()
 	assert_not_null(boat, "placed with the island")
@@ -150,7 +153,13 @@ func test_the_boat_shows_only_in_its_two_hours() -> void:
 	assert_true(boat.shown(), "05:15")
 	_at(100.0, 2)
 	boat._process(0.0)
-	assert_false(boat.shown(), "by day")
+	assert_false(boat.shown(), "09:20")
+	_at(NOON_S, 2)
+	boat._process(0.0)
+	assert_true(boat.shown() and boat.enabled, "12:10")
+	_at(AFTER_NOON_S, 2)
+	boat._process(0.0)
+	assert_false(boat.shown(), "13:10")
 
 
 func test_solo_needs_a_fire_beside_them() -> void:
@@ -281,3 +290,63 @@ func _shell() -> GameShell:
 		spawner.apply_phase(WeatherManager.phase())
 	_listen(shell.session.get_node("Routes") as IslandRoutes)
 	return shell
+
+
+func _in_hand(body: PlayerBody, item_id: StringName) -> void:
+	body.inventory.add(item_id, 1)
+	for i: int in body.inventory.slots.size():
+		if body.inventory.slots[i].item_id == item_id:
+			body.held_slot = i
+
+
+# que-te-vean: at noon a mirror and a clear sky do the fire's work, and the prompt says what is missing.
+func test_solo_flashes_the_boat_at_noon_with_a_mirror() -> void:
+	var body := _run()
+	_at(NOON_S)
+	WeatherManager.sky.weather.rolls_enabled = false
+	var boat := _boat()
+	body.global_position = boat.global_position
+	routes.discover_check()
+	assert_true(routes.is_discovered(&"fishing_boat"), "seen at noon")
+	_force(1.0)
+	var why: Dictionary = RouteRefusal.of_conditions(boat.route.requirements, body)
+	assert_eq(why["key"], RouteRefusal.ITEM, "by day it asks for the mirror, not a fire")
+	assert_eq(RouteRefusal.line(why["key"], why["ref"], why["amount"], HudText.load_default(), "es"), "Te falta: espejo.")
+	_light_fire(session, body.global_position)
+	boat.interacted.emit(body)
+	assert_eq(started.size(), 0, "a fire is not seen by day")
+	body.inventory.add(&"mirror", 1)
+	boat.interacted.emit(body)
+	assert_eq(started, [[&"fishing_boat", [1]]], "the flash is seen")
+
+
+func test_the_mirror_is_no_signal_at_night() -> void:
+	var body := _run()
+	var boat := _boat()
+	body.global_position = boat.global_position
+	routes.discover_check()
+	_force(1.0)
+	body.inventory.add(&"mirror", 1)
+	boat.interacted.emit(body)
+	assert_eq(started.size(), 0)
+	assert_eq(RouteRefusal.of_conditions(boat.route.requirements, body)["key"], RouteRefusal.FIRE, "at night, the fire")
+
+
+# que-te-vean: the conch horn in hand makes the boat stop for sure, and its noise is made at the hail.
+func test_solo_the_horn_in_hand_stops_the_boat_and_is_heard() -> void:
+	var body := _run()
+	var boat := _boat()
+	body.global_position = boat.global_position
+	routes.discover_check()
+	_light_fire(session, body.global_position)
+	_force(0.0)
+	body.inventory.add(&"conch_horn", 1)
+	body.held_slot = -1
+	assert_false(IslandRoutes.stops_for_sure(boat.route, body), "in the bag it calls nobody")
+	_in_hand(body, &"conch_horn")
+	var noises: Array[StringName] = []
+	session.events.noise_made.connect(func(_at_point: Vector2, _radius: float, source: StringName) -> void: noises.append(source))
+	boat.interacted.emit(body)
+	assert_eq(passed, [], "it does not go past")
+	assert_eq(started.size(), 1, "it stops for sure")
+	assert_eq(noises.count(&"conch_horn"), 1, "blown once, for whoever is near")

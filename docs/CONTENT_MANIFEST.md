@@ -29,7 +29,7 @@ Tick when the file exists and loads in Godot.
 
 - [ ] raft · raft_hardwood · raft_repair · solar_still · rain_catcher · spear · sail · mast · oars · snare · sandals · gloves · fire · flint_steel · signal_fire · resin · bandage · shade_pit · almendron_flotante · vela_tabla · milordo · parche_bici
 
-The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships as `camaras_de_bici` (`el-caserio`: 2 bicycle tubes and a resin make an inner tube at the bench). `milordo` is no recipe file either: it is the sugar's *Batir* use (`el-milordo`: with a rain cup in the bag it takes the cup and gives a milordo, anywhere, as the beach mushroom makes the sleepy bait), since a hand craft with no station has no place in the crafter.
+The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships as `camaras_de_bici` (`el-caserio`: 2 bicycle tubes and a cloth make an inner tube at the bench). `milordo` is no recipe file either: it is the sugar's *Batir* use (`el-milordo`: with a rain cup in the bag it takes the cup and gives a milordo, anywhere, as the beach mushroom makes the sleepy bait), since a hand craft with no station has no place in the crafter.
 
 ## game/resources/npcs/ (24) — `docs/CHARACTERS.md`
 

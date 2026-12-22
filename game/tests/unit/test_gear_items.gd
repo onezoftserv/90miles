@@ -261,6 +261,9 @@ func test_only_the_horn_the_put_on_and_the_spool_are_uses() -> void:
 	for item: ItemData in _loaded(_batch()):
 		if item.id == &"conch_horn":
 			continue
+		if item.id == &"tire":
+			assert_eq(item.uses.size(), 1, "the tire is cut into sandals")
+			continue
 		if item.id == &"line_spool":
 			assert_eq(item.uses.size(), 1, "the spool rigs a line")
 			if item.uses.size() == 1:

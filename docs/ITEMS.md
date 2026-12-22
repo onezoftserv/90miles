@@ -91,7 +91,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Guanábana (rare) | +25, thirst +15, morale +10 | Grandmother's fruit |
 | Noni | +5 hunger, heals 10, cures poison | Smells like vomit, works |
 | Sábila (aloe) | Stops bleeding, cures sunburn and a jellyfish's sting (`detalles-de-la-fauna`), and heals 5 at once, on you or a bleeding teammate within 1 tile; refused at full health with nothing to cure. | Known to any Cuban over 40, so always identified (`aloe`) |
-| Hongo de playa | 40% hallucinations for 2 min, 60% +10 hunger | A coin flip. Ramón sells it on the first reef; with a raw fish in the bag its first use rubs it in (6 s) and makes the *carnada dormilona* anywhere, no bench (`todo-aparece`) |
+| Hongo de playa | 40% hallucinations for 2 min, 60% +10 hunger | A coin flip. Ramón sells it on the first reef; with a raw fish in the bag its first use rubs it in (6 s) and makes the *carnada dormilona* anywhere, no bench (`todo-aparece`); the only way to make it since `cada-cosa-sirve` |
 | Hierba de tabaco silvestre | Morale +10 when smoked (needs fire) | Ex-militar identifies on sight |
 
 ## Tools (19)
@@ -110,13 +110,13 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Binoculars | Spot islands at any time of day; reveals routes | — | Rock cairn, captain's chest (built, `el-cofre-del-capitan`) |
 | Compass | Steer on crossings | — | Lighthouse, Caridad |
 | Charts | Gulf Stream route; island layouts for the chain (carried, they chart the whole island the party stands on in the run menu's map, never a secret one) | — | Caridad (quest) |
-| Mirror | Signal boats by day; shiny | — | Observation post |
+| Mirror | Signal the fishing boat at noon under a clear sky, as a fire does at night (`que-te-vean`); shiny | — | Observation post |
 | Lighter | Instant fire; 20 uses | 20 | Rope cache |
 | Flint + steel | Fire in 10 s | — | Craft: rock + knife |
 | Shovel (oar) | Dig shade pits, bury stashes (`la-pala`); buried caches come up faster; dig in for the hurricane (waits on the storm) | 30 | Papo makes from hardwood |
 | Tabla (surfboard) | Base for the sail; no use alone | — | The rental shack (1–2), tourist wreck (30%), a yacht vault. "Era de alquiler. El recibo dice 'devolver antes de las 5'. No dice de qué día." |
 | Tabla con vela | Activate with trade wind to cross on the board route; one per rider; used up | — | Craft at a workbench: board + tarp + hardwood + 2 rope, 60 s (Mecánico ×2) |
-| Guamo (conch horn) | Blow it ("Tocar"): noise radius 15; never used up | — | The conch's shell, left in the eater's inventory with the last bite (`content-batch-4`) |
+| Guamo (conch horn) | Blow it ("Tocar"): noise radius 15, heard by every player near; never used up. In hand when hailing the fishing boat, it stops for sure (`que-te-vean`) | — | The conch's shell, left in the eater's inventory with the last bite (`content-batch-4`), one a player (`cada-cosa-sirve`) |
 | Chismosa (blackout lamp) | In hand or set down ("Poner") at night: light for 3.5 tiles, raid crabs keep 3 tiles off, a patrol in sight makes you out from 11 tiles without its beam. Burnt dry it is a *chismosa seca* (`la-chismosa`) | 6 units of 45 s | A buried cache (dry), the empty raft on the reef (dry), the crossing's flotsam (dry, `lo-que-flota`); craft dry at a workbench: broken bottle + rag, 15 s; filled from the bidón |
 | Mechón (torch) | The same, brighter and shorter: 4.5 tiles, crabs at 3.5, seen from 16; a squall burns it three times as fast | 4 units of 30 s | Craft at a workbench: driftwood + rag + dry grass, 10 s; or soaked from the bidón anywhere: driftwood + rag |
 
@@ -137,12 +137,12 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Dry grass / needles | Fire starting | Dunes, casuarinas |
 | Plumas de gaviota (gull feathers) | Fire starting: one is the tinder of a fogata, a fogatica or the raft's stove, never fuel; stacks to 10, weight 0.1. "Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." (`las-plumas`, 2026-12-15) | The rocky key's bird colony: 4 among the nests, back each dawn; none on the quarry |
 | Cloth (shirt, towel) | Gloves for oysters, bandages, sail patch | Wrecks, your own shirt (heat +) |
-| Tire | Sandals (craft); a raft fender later (today's defensas take an inner tube) | Flotsam |
+| Tire | Sandals: cut with a blade and a rope, 12 s, anywhere (`cada-cosa-sirve`) or at a bench | Flotsam; Ramón |
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
 | Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench. Since `el-apagon` (2026-12-15) poured whole into the resort's generator: 75 s of running a use left, the hotel lit at night while it runs | Village dock (1), resort generator (1–2); today a buried cache, a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) |
 | Azúcar (sugar) | Milordo; ingredient only, its one use (*Batir*) stirs a rain cup into a milordo, stacks to 5 | Freighter galley (1–2), balseros' camps (trade, not built) |
-| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall; `toronjas-y-camaras`). "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
+| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 cloth (resin until `cada-cosa-sirve`) → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall; `toronjas-y-camaras`). "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
 ## Wearables (9)
 
@@ -179,7 +179,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Solar charger | Built as `cargador_solar`: Yunior's errand (`los-encargos`), and since `el-cofre-del-capitan` (2026-12-22) CHARGE ("Cargar") 10 s, by day under a clear sky: +6 morale to every player within 5 tiles, once a day, never spent, no noise | Captain's chest; beside a flotsam line while Yunior is along |
 | VHF handset | Call the Miami fisherman once, far chains only. Built by `el-canal-68` (2026-12-15) as `vhf`: CALL ("Llamar") 3 s, held only on a far or final island (the condition `DISTANCE_BAND_IS` far or final: the storm key, the shipwreck, the last bar, the buoy); its one charge spent, it sets the run flag `pescador_radio` and every player reads his answer ("Aquí el 68, te copio. Antes del arrecife salgo a buscarlos."), and he comes on the Strait in the last patrol's place. Nearer in the call is refused with "Pura estática. Desde aquí no se oye a nadie." and the handset kept. Weight 1 | Contraband in Cuba, wrapped in nylon, a «68» taped on its back. Built: one under the roof of the fishing village's middle house (the village comes on about one coast cay in three) |
 | GPS (dead battery) | Beside a truck battery (2 tiles, 4 s): one reading, and the next crossing with a current is held on course while anyone is aboard. Built by `las-rarezas` (2026-12-22) as `gps`; half of El Loco's caves have one, 2 tiles from their battery | Overshoot insurance |
-| Expired medicine | 50% heals 30, 50% nothing, 10% poison | A Médico reads the label |
+| Expired medicine | Swallowed: 50% heals 30, 10% poison, the rest nothing (`cada-cosa-sirve`) | A Médico reads the label and never takes a bad one; Doctor Alfredo's dose |
 | Cigars (box) | Morale +15 per cigar, 3 to 5; needs fire; each sends up a puff the patrol boat sees as it sees a fire's smoke. Built by `las-rarezas` as `habanos` (*Tabacos de caja*): the freighter (50%), the tour boat (25%) | A famous brand's band, obviously fake; the brand is never named |
 | A Bible / a Granma newspaper | Pages are fire starter (10 fires); reading = morale +5. Built by `las-rarezas` as the newspaper `periodico` (*Periódico viejo*): ten sheets of tinder, or a text of four official pages; the freighter (60%), the keeper's house (50%). The Bible is not built: one paper does both jobs | Players choose which they burn first |
 | Baseball | Thrown weapon 8 dmg, returns if you fetch it; morale +5 to play catch. Built by `la-pelota` (2026-12-22) as `pelota` (*Pelota vieja*): the attack button throws it up to 6 tiles; what it hits takes the usual hit (three times as much if it had not seen you), and the ball lies there until somebody fetches it, never in deep water. With nothing in reach it stays in the hand. "Tirar" (3 s) tosses it up: Ánimo +5 to everyone within 5 tiles, once a day, alone too. By the reef's empty raft (40%) and the blue raft beside the freighter (60%) | Every raft had one |

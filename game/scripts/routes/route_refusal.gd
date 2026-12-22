@@ -64,6 +64,15 @@ static func of_condition(condition: ConditionData) -> Dictionary:
 			if condition.negate or condition.children.is_empty():
 				return reason(NOT_NOW)
 			return of_condition(condition.children[0] as ConditionData)
+		K.ALL_OF:
+			# que-te-vean: a whole set reads its first part that is not its clock (the boat's night set
+			# reads the fire, its day set the sky).
+			if condition.negate:
+				return reason(NOT_NOW)
+			for child: DataPart in condition.children:
+				if not _is_clock(child as ConditionData):
+					return of_condition(child as ConditionData)
+			return reason(HOUR)
 		K.HAS_ITEM:
 			return reason(ITEM, condition.ref_id) if not condition.negate else reason(NOT_NOW)
 		K.HAS_CAPABILITY:
@@ -90,7 +99,39 @@ static func reason(key: StringName, ref: StringName = &"", amount: int = 0) -> D
 static func of_conditions(conditions: Array[ConditionData], player: PlayerBody) -> Dictionary:
 	if player == null:
 		return reason(NONE)
-	return of_condition(ConditionCheck.first_failing(conditions, player))
+	return of_condition(_wanted(ConditionCheck.first_failing(conditions, player), player))
+
+
+# que-te-vean: the part of a failing rule that `player` could meet now. An either-or of whole sets
+# reads the set whose clock holds (the fishing boat: a fire at night, a mirror at noon), and a set
+# reads its own first failing part. Anything else reads as itself.
+static func _wanted(condition: ConditionData, player: PlayerBody) -> ConditionData:
+	if condition == null or condition.negate:
+		return condition
+	if condition.kind == ConditionData.Kind.ANY_OF:
+		for child: DataPart in condition.children:
+			var part := child as ConditionData
+			if part != null and part.kind == ConditionData.Kind.ALL_OF and _in_its_hour(part, player):
+				return _wanted(part, player)
+		return condition
+	if condition.kind == ConditionData.Kind.ALL_OF:
+		for child: DataPart in condition.children:
+			var part := child as ConditionData
+			if part != null and not ConditionCheck.holds(part, player):
+				return _wanted(part, player)
+	return condition
+
+
+static func _in_its_hour(whole: ConditionData, player: PlayerBody) -> bool:
+	for child: DataPart in whole.children:
+		var part := child as ConditionData
+		if _is_clock(part) and not ConditionCheck.holds(part, player):
+			return false
+	return true
+
+
+static func _is_clock(condition: ConditionData) -> bool:
+	return condition != null and (condition.kind == ConditionData.Kind.TIME_IN_PHASE or condition.kind == ConditionData.Kind.DAY_PHASE_IS)
 
 
 ## The line `key` reads in `locale` with its id and number filled in, or "" for NONE or a key with no

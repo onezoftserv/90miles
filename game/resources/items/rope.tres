@@ -5,6 +5,8 @@
 
 [resource]
 script = ExtResource("1_item")
+description_es = "Un tramo de soga con más nudos que una explicación oficial. Amarra la balsa, la remienda y sujeta to' lo que le quieras montar."
+description_en = "A length of rope with more knots in it than an official explanation. It ties the raft together, mends it and holds down whatever you want to fit on it."
 sprite = ExtResource("icon_rope")
 tags = Array[int]([4])
 short_name_es = "sogas"

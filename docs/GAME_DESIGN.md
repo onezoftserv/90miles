@@ -178,7 +178,7 @@ Each island rolls two or three. Routes are the "stairs".
 | Binoculars and swim | Clear weather, 100 energy, bandaged cuts | Sharks, exhaustion | Each swimmer |
 | Tarp sail | Raft + sail + trade wind | Wrong wind drifts you east | Raft-sized |
 | Follow the dolphins | Find the pod at dawn, swim with them | Low; timing only | Everyone, swimming |
-| Signal a fishing boat | Fire or mirror at the right hour | Boat may not stop; patrol may see fire | Everyone |
+| Signal a fishing boat | Fire at its two night hours, mirror at noon | Boat may not stop (it does for a cliff fire or the conch horn); patrol may see fire | Everyone |
 | Ride the Gulf Stream | Compass + charts + navigator skill | Fast; easy to overshoot | Raft-sized |
 | The floating almendrón | A rusted 1950s car with its drive shaft: 4 drums, 4 rope, 6 nails, 4 driftwood, a propeller, and a fuel jug per crossing | Fastest and loudest: starting it is heard 25 tiles away (50% chance to alert the patrol); a squall swamps it (×1.5 damage); the fuel jug is contested | Everyone |
 | The board | A rental surfboard rigged with a sail (board, tarp, hardwood, 2 rope), trade wind, no bleeding; one board per rider | Fastest and loneliest: sharks ×1.3, drift ×1.5; a squall or shark dumps the rider; the board is lost on arrival | One rider per board |

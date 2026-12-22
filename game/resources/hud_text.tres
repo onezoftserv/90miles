@@ -25,7 +25,8 @@ use_verbs = Dictionary[int, PackedStringArray]({
 17: PackedStringArray("Otear", "Scan"),
 18: PackedStringArray("Mirar el cielo", "Read the sky"),
 19: PackedStringArray("Batir", "Stir"),
-20: PackedStringArray("Jugar", "Play")
+20: PackedStringArray("Jugar", "Play"),
+21: PackedStringArray("Tragar", "Swallow")
 })
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"route_esperanza_ii": PackedStringArray("Subir a", "Board"),

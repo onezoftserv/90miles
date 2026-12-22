@@ -123,9 +123,9 @@ func test_the_fires_circle_lifts_who_is_near_and_every_peer_in_hearing_hears_it(
 	var told: Array[int] = [0, 0]
 	papo.session.noise_heard.connect(func(_at: Vector2, _source: StringName) -> void: told[0] += 1)
 	mari.session.noise_heard.connect(func(_at: Vector2, _source: StringName) -> void: told[1] += 1)
-	host.session.events.make_noise(yuni.global_position, 15.0, &"guamo")
+	host.session.events.make_noise(yuni.global_position, 15.0, &"rama_seca")
 	await wait_seconds(0.5)
-	assert_eq(told, [0, 0] as Array[int], "the guamo's noise reaches no client")
+	assert_eq(told, [0, 0] as Array[int], "an unnamed noise reaches no client")
 	assert_eq(_notes(papo), 2)
 
 

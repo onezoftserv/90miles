@@ -89,6 +89,8 @@ enum IdentifyGroup {
 @export var durability: int = 0
 ## Item id added when the last use is spent (conch -> shell horn).
 @export var remainder_item_id: StringName = &""
+## cada-cosa-sirve: the remainder is left only to a player who carries none (one conch horn is enough).
+@export var remainder_once: bool = false
 ## trade (npcs-dialogue "Trade value"): what one unit is worth to a trader, in the same points a
 ## trader's prices are in. 0 takes the item's category value from
 ## game/resources/npc_trade_values.tres; below 0 the item is worth nothing to anyone.

@@ -104,16 +104,16 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_fishing_boat_1"
 speaker_id = &"narrator"
-text_es = "Un barco de pesca paró por la candela. Llegó oliendo a pescao y a gasoil, pero llegó."
-text_en = "A fishing boat stopped for the fire. Made it smelling of fish and diesel, but made it."
+text_es = "Un barco de pesca vio las señas y paró. Llegó oliendo a pescao y a gasoil, pero llegó."
+text_en = "A fishing boat saw the signal and stopped. Made it smelling of fish and diesel, but made it."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_fishing_boat_2"]
 script = ExtResource("3_dl")
 id = &"arrival_fishing_boat_2"
 speaker_id = &"narrator"
-text_es = "Hizo señas con candela hasta que un pescador paró. Hay gente buena hasta en el mar."
-text_en = "Signalled with fire until a fisherman stopped. There are good people even at sea."
+text_es = "Hizo señas hasta que un pescador paró. Hay gente buena hasta en el mar."
+text_en = "Signaled until a fisherman stopped. There are good people even at sea."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_esperanza_ii_1"]

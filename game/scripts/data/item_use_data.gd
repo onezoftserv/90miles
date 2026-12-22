@@ -43,6 +43,8 @@ enum UseAction {
 	## the island's game (DominoNight, through CoopSession.dealt) to seat a table round its user and does
 	## nothing else.
 	DEAL,
+	## cada-cosa-sirve: swallowed, no meal and no drink (the expired pills). Runs through the effects.
+	SWALLOW,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.

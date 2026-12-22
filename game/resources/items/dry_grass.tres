@@ -8,6 +8,8 @@
 
 [resource]
 script = ExtResource("3_f5l4m")
+description_es = "Un mazo de hierba tostá por el sol. Es la yesca: sin ella los palos no prenden. Y dos mazos bien torcidos hacen una soga."
+description_en = "A handful of grass toasted by the sun. It's your tinder: without it the sticks won't catch. And two handfuls, twisted tight, make a rope."
 sprite = ExtResource("icon_dry_grass")
 tags = Array[int]([4, 13, 10])
 stack_size = 10

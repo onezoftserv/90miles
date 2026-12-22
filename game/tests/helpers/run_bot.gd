@@ -454,6 +454,10 @@ var _next_frame_s: float = 0.0
 # la-pesca-del-bot: what fishing and roasting gave this run; the seconds fished on this island, the
 # seconds since its last fish, the game second before which it is not tried again, the cells where
 # the hand did nothing, and the ids that came off the sticks roasted.
+## cada-cosa-sirve: per item id, units laid on the islands' ground as the party landed, taken into a bag,
+## spent out of one, and still lying as the party left ({id: {laid, taken, spent, lying}}).
+var _items: Dictionary[StringName, Dictionary] = {}
+var _bags: Dictionary[int, Dictionary] = {}
 var _food_counts: Dictionary[String, int] = {"spears": 0, "fish_line": 0, "fish_spear": 0, "fish_s": 0, "roasted": 0, "roast_fires": 0, "ate_raw": 0, "ate_roasted": 0}
 var _fish_s: float = 0.0
 var _fished_s: float = 0.0
@@ -688,11 +692,43 @@ func _finish() -> void:
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
-		"food": _food_counts.duplicate(),
+		"food": _food_counts.duplicate(), "items": _items.duplicate(true),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
 		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
+
+
+# cada-cosa-sirve: what lies on the island's ground now, added to one column of the tally.
+func _tally_ground(column: StringName) -> void:
+	if not is_instance_valid(session) or not is_instance_valid(session.pickups):
+		return
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion():
+			_tally(item.item_id, column, item.count)
+
+
+# One player's bag against the last step's: what it gained is `taken` (picked up, made or given),
+# what it lost is `spent` (used, built with, dropped or lost).
+func _tally_bag(peer: int, bag: Inventory) -> void:
+	var now: Dictionary[StringName, int] = {}
+	for slot: InventorySlot in bag.slots:
+		if not slot.item_id.is_empty():
+			now[slot.item_id] = now.get(slot.item_id, 0) + slot.count
+	var before: Dictionary = _bags.get(peer, {})
+	for id: StringName in now:
+		_tally(id, &"taken", maxi(now[id] - int(before.get(id, 0)), 0))
+	for id: StringName in before:
+		_tally(id, &"spent", maxi(int(before[id]) - now.get(id, 0), 0))
+	_bags[peer] = now
+
+
+func _tally(id: StringName, column: StringName, count: int) -> void:
+	if count <= 0:
+		return
+	var row: Dictionary = _items.get_or_add(id, {})
+	row[column] = int(row.get(column, 0)) + count
 
 
 func _end() -> void:
@@ -971,6 +1007,7 @@ func _measure(delta: float) -> void:
 		_stop["min_health"] = minf(_stop["min_health"], body.meters.health)
 		if not at_sea:
 			_stop["land_thirst"] = minf(_stop["land_thirst"], body.meters.thirst)
+		_tally_bag(agent.peer, body.inventory)
 
 
 func _enter_island() -> void:
@@ -1011,6 +1048,7 @@ func _enter_island() -> void:
 			var cell := Vector2i(x, y)
 			_dry.set_point_solid(cell, _land.is_point_solid(cell) or TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
 			_dry.set_point_weight_scale(cell, _land.get_point_weight_scale(cell))
+	_tally_ground(&"laid")
 	_claims.clear()
 	_bad.clear()
 	_known.clear()
@@ -1068,6 +1106,7 @@ func _enter_island() -> void:
 
 func _close_stop() -> void:
 	if not _stop.is_empty():
+		_tally_ground(&"lying")
 		_stops.append(_stop)
 		_stop = {}
 

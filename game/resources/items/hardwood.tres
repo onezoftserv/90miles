@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_hardwood")
-description_es = "Júcaro del manglar, duro como un tubo. Pa'l mástil, los remos y una balsa que aguante."
-description_en = "Júcaro from the mangrove, hard as a pipe. For the mast, the oars and a raft that holds."
+description_es = "Júcaro del manglar, duro como un tubo. Sirve pa'l mástil de una tabla o pa' los remos de un bote. Y si lo que te falta es madera, rajao a filo en un banco da dos palos."
+description_en = "Júcaro from the mangrove, hard as a pipe. It makes the mast for a board or the oars for a boat. And if wood is what you're short of, split with a blade at a bench it gives two sticks."
 category = 4
 tags = Array[int]([4])
 stack_size = 5

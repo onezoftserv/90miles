@@ -1,17 +1,52 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="c_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="c_use"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="c_condition"]
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://bjdjucd015i0h" path="res://assets/art/items/pastillas_vencidas.png" id="icon_pastillas"]
+
+[sub_resource type="Resource" id="No_doctor"]
+script = ExtResource("c_condition")
+kind = 13
+scope = 0
+ref_id = &"medico"
+negate = true
+
+[sub_resource type="Resource" id="Heal"]
+script = ExtResource("c_effect")
+meter = 6
+amount = 30.0
+chance = 0.5
+roll_group = 1
+
+[sub_resource type="Resource" id="Sick"]
+script = ExtResource("c_effect")
+kind = 4
+meter = 6
+status = 3
+amount = -20.0
+duration_s = 30.0
+chance = 0.1
+roll_group = 1
+conditions = Array[ExtResource("c_condition")]([SubResource("No_doctor")])
+
+[sub_resource type="Resource" id="Use_swallow"]
+script = ExtResource("c_use")
+action = 21
+time_s = 1.0
+effects = Array[ExtResource("c_effect")]([SubResource("Heal"), SubResource("Sick")])
 
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_pastillas")
-description_es = "Un pomito de pastillas pa'l corazón, vencidas hace años. La etiqueta 'tá en inglés. Solo un médico sabe si todavía sirven."
-description_en = "A little bottle of heart pills, expired years ago. The label is in English. Only a doctor knows whether they still work."
+description_es = "Un pomito de pastillas pa'l corazón, vencidas hace años. La etiqueta 'tá en inglés. A veces te levantan, a veces no hacen na' y alguna vez caen mal. Si eres médico, sabes leer la etiqueta y mal no te caen. A Alfredo le hacen falta más que a ti."
+description_en = "A little bottle of heart pills, expired years ago. The label is in English. Sometimes they pick you up, sometimes they do nothing and now and then they make you sick. If you're a doctor, you can read the label and they never do. Alfredo needs them more than you."
 category = 6
 tags = Array[int]([11])
 stack_size = 5
 weight = 0.1
+uses = Array[ExtResource("c_use")]([SubResource("Use_swallow")])
 id = &"pastillas_vencidas"
 name_es = "Pastillas vencidas"
 name_en = "Expired pills"

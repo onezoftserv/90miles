@@ -21,8 +21,8 @@ hint_en = "A launch lies aground at the haul-out, beside the log rollers on the 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
 route_id = &"fishing_boat"
-hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, y le saca el cuerpo al arrecife. Candela en la orilla."
-hint_en = "The fishing boat passes at night, early and before dawn, and gives the reef a wide berth. A fire on the shore."
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, y le saca el cuerpo al arrecife. Candela en la orilla. Y al mediodía, un espejo."
+hint_en = "The fishing boat passes at night, early and before dawn, and gives the reef a wide berth. A fire on the shore. And at noon, a mirror."
 
 [sub_resource type="Resource" id="Resource_dolphins"]
 script = ExtResource("2_route")

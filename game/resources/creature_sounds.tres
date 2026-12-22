@@ -26,6 +26,7 @@ carrier_fed_id = &"munch"
 noise_sound_ids = Dictionary[StringName, StringName]({
 &"botija": &"botija_note",
 &"casete_son": &"radio_sintonia",
+&"conch_horn": &"guamo",
 &"pelota": &"swing",
 &"pelota_firmada": &"swing"
 })
