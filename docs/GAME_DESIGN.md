@@ -22,7 +22,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 | Rating | Mature: swearing, political satire, danger |
 | Tone | Dark comedy with real stakes; Cubans laughing at the worst day of their lives |
 | Era | The present day. 1994 and the earlier waves (1965, 1980) live in found texts, wrecks and older characters' stories, never in the run's date; see `docs/LORE.md` |
-| Backend | v2: AWS Bedrock (Claude Haiku 4.5) for key dialogue; Lambda + API Gateway |
+| Backend | v3: AWS Bedrock (Claude Haiku 4.5) for key dialogue; Lambda + API Gateway |
 
 ## 3. Core loop
 
@@ -39,7 +39,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 
 - Islands are generated fresh each run from chain templates (see `ISLANDS.md`).
 - After the coast the route branches (mangroves, reefs, storm keys). You cannot see every chain in one run. `los-rumbos` (2026-12-13): each stop of the journey is a pool; the run seed deals what a stop offers (usually two islands), the same on every peer. On an island before a fork, a driftwood arrow nailed to a post stands three cells from the raft site, and the notice row names the islands offered. Anyone holds interact at the arrow to turn the party's heading to the other island; the last turn stands, and once any crossing leaves the island the heading holds, because the whole party goes on to one island. With one player it is the same post. The forks arrive with the new chains: the first (`el-faro`, 2026-12-13) is island 4, the reef or the lighthouse key, its well and its tower the breath before the far chains. Then island 3 (`el-manglar`, 2026-12-13): the reef or the mangrove maze, roots that slow every errand but hide the party from the patrol and keep the sun off. Then the rocky key (`la-piedra`, 2026-12-13) joins island 4: each run is dealt two of the reef, the lighthouse and the rock, so no run sees them all; the rock has no shade but a cave, no water but the rain in its pools, eggs guarded by gulls, and cliffs to fall from. Then the shipwreck reef (`el-carguero`, 2026-12-14) joins island 5, each run dealt two of the reef, the storm key and the wreck: a long rock with a freighter's hull aground on it, its broken deck the only shade, its galley and camp the party's luck, El Tigre in the water round it.
-- The order of NPCs, found texts and events is shuffled. Important NPCs can appear on any island; their lines react to what has happened so far (handwritten in v1; AI-generated in v2, §16).
+- The order of NPCs, found texts and events is shuffled. Important NPCs can appear on any island; their lines react to what has happened so far (handwritten in v1 and v2; AI-generated in v3, §16).
 - Seeded runs let friends share a seed. Daily runs use the date. (v2: seeds, dailies and challenges are not in v1.)
 
 ## 4. Survival meters
@@ -270,7 +270,7 @@ Any player can do anything; backgrounds do it better. Solo uses the same base nu
 
 ## 11. NPCs
 
-Full backstories in `CHARACTERS.md`. Important NPCs (handwritten in v1, AI dialogue in v2) are **Ramón** the fisherman, **La Vieja Caridad** the lighthouse hermit, **Yunior** the kid, **El Capitán Rodríguez** (guardacostas), and the rescued balseros **Dayana**, **Papo** and **El Chino**. Minor NPCs use handwritten lines.
+Full backstories in `CHARACTERS.md`. Important NPCs (handwritten in v1 and v2, AI dialogue in v3) are **Ramón** the fisherman, **La Vieja Caridad** the lighthouse hermit, **Yunior** the kid, **El Capitán Rodríguez** (guardacostas), and the rescued balseros **Dayana**, **Papo** and **El Chino**. Minor NPCs use handwritten lines.
 
 Rescued balseros join your party as AI companions (like Brogue's freed captives). Each needs something to survive the trip and each changes the ending.
 
@@ -290,7 +290,7 @@ Rescued balseros join your party as AI companions (like Brogue's freed captives)
 
 ## 12. Found texts
 
-Bottle notes, journals, wet letters, radio fragments and wall graffiti. They carry lore, hints and the political voice of the game. Important texts (found every run, AI-generated and reacting to your run) include **La libreta de Ramón**, **El diario del Período Especial**, **Las cartas de la Yuma** and **La lista**.
+Bottle notes, journals, wet letters, radio fragments and wall graffiti. They carry lore, hints and the political voice of the game. Important texts (found every run; handwritten until v3, then AI-generated and reacting to your run) include **La libreta de Ramón**, **El diario del Período Especial**, **Las cartas de la Yuma** and **La lista**.
 
 **La libreta** (la-travesia, v1, handwritten). The player's own text is the balsero's notebook. A run opens on a paper card with a promise: who you left on the shore and what you told them, ending on "Son noventa millas." Each island reached writes one dry first-person line under its day and mile ("Día 2 · Milla 20"); a teammate's death, a badly worn raft and a night arrival are answered, the death always with respect. Landing reads the libreta back, adds a line written on land and answers the promise; a death shows it unfinished in the summary. The last line of the last run waits on the sandbar for the next balsero, *pa'l que venga detrás*. It is local to each player, never pauses play, names nobody and needs no teammate. Lines live in `game/resources/dialogue/libreta_lines.tres`. The run menu's "Libreta" (`libreta-page`) opens it at any time: the promise and every line so far on the left page, and on the right the route: a mark and its miles for each stop, the acts' names, land at the top and the party in red. The island itself is on the run menu's "Mapa" (`el-mapa`): what this player has seen of it, or all of it while someone carries the charts.
 
@@ -380,9 +380,9 @@ The game speaks like Cubans talk.
 
 Rules: satire targets the system, slogans and daily life, not invented quotes from real politicians. A settings toggle softens profanity. Haiku receives a style guide and slang glossary. Spanish first.
 
-## 16. AI dialogue and voice (v2)
+## 16. AI dialogue and voice (v3)
 
-This whole section is v2 (owner decision, 2026-11-08). In v1 every line is handwritten, the important NPCs and the texts found every run included, and there is no voice acting; music stays in v1.
+This whole section is v3 (owner decision, 2026-12-22; it was v2 since 2026-11-08). Until then every line is handwritten, the important NPCs and the texts found every run included, and there is no voice acting; music is in v1.
 
 Claude Haiku 4.5 on Amazon Bedrock generates dialogue for **important NPCs and the texts found every run**, so the content players see most stays fresh. Minor NPCs, story beats, bosses and endings are handwritten.
 
