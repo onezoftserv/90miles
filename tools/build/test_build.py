@@ -147,7 +147,7 @@ class Android(unittest.TestCase):
         self.assertIsNone(check_android.last_screen(""))
         self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))
         self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
-        self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\n"), ["E/godot: SCRIPT ERROR: x"])
+        self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
 
 
 class Checks(unittest.TestCase):

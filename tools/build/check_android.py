@@ -27,9 +27,10 @@ PICTURE = (640, 360)
 # Points of the 640x360 picture: the title's first button, the name window's field, an oficio, play.
 SOLO = (160, 178)
 NAME = (320, 179)
+NAME_DONE = (320, 200)
 OFICIO = (176, 133)
 SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
-BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E godot\s+: ERROR")
+BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
 
 
@@ -98,11 +99,11 @@ class Phone:
     def keyboard(self, seconds: float) -> bool:
         """Whether the phone's keyboard comes up within `seconds`."""
         end = time.monotonic() + seconds
-        while time.monotonic() < end:
-            if "mInputShown=true" in self.shell("dumpsys", "input_method"):
-                return True
+        while "mInputShown=true" not in self.shell("dumpsys", "input_method"):
+            if time.monotonic() >= end:
+                return False
             time.sleep(1.0)
-        return False
+        return True
 
     def until(self, flow: str, mode: str, what: str, seconds: float) -> None:
         """Waits for the log to say that `flow mode` is on screen."""
@@ -116,7 +117,9 @@ class Phone:
         raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
 
 
-def play(phone: Phone, apk: Path) -> None:
+def play(phone: Phone, apk: Path) -> list[str]:
+    """Plays the first minute; what went wrong without stopping it."""
+    wrong: list[str] = []
     if phone.pid() or PACKAGE in phone.shell("pm", "list", "packages", PACKAGE):
         phone.run("uninstall", PACKAGE)
     phone.run("install", str(apk), seconds=300)
@@ -135,15 +138,19 @@ def play(phone: Phone, apk: Path) -> None:
     time.sleep(3.0)
     phone.shot("title")
     phone.tap(NAME)
-    if not phone.keyboard(20.0):
+    if phone.keyboard(20.0):
+        time.sleep(2.0)
+        phone.shot("keyboard")
+        phone.shell("input", "text", "Yunior")
+        phone.shell("input", "keyevent", "66")
+        time.sleep(3.0)
+        phone.shot("named")
+        if phone.keyboard(0.0):
+            wrong.append("the keyboard stays after the name is given")
+    else:
         phone.shot("no_keyboard")
-        raise CheckError("a tap on the name brings no keyboard")
-    time.sleep(2.0)
-    phone.shot("keyboard")
-    phone.shell("input", "text", "Yunior")
-    phone.shell("input", "keyevent", "66")
-    time.sleep(2.0)
-    phone.shot("named")
+        wrong.append("a tap on the name brings no keyboard: " + phone.shell("am", "get-config").splitlines()[0])
+        phone.tap(NAME_DONE)
     phone.tap(SOLO)
     phone.shot("oficio")
     phone.tap(OFICIO)
@@ -184,6 +191,7 @@ def play(phone: Phone, apk: Path) -> None:
     phone.until("TITLE", "MENU", "it starts again after the phone ended it", 90)
     time.sleep(3.0)
     phone.shot("title_again")
+    return wrong
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -195,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     problem = ""
     log = ""
     try:
-        play(phone, asked.apk)
+        problem = "; ".join(play(phone, asked.apk))
     except (CheckError, subprocess.TimeoutExpired) as error:
         problem = str(error)
     try:
