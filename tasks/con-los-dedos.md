@@ -4,7 +4,6 @@ closes: A phone copy from the build tool
 ## v1.5 (Android
 closes: Touch controls
 - [x] `con-los-dedos`: a stick and buttons beside the picture that are a gamepad to the game, the prompts naming them by their picture, taps on the menus, the bag and the prompt while a thumb walks, the run kept when the app is left, and joining a computer's game (2026-12-22)
-- [ ] Finger-sized menus: the title, Ajustes, Recuerdos, the oficios, the lobby and the letters window have rows 18 to 24 pixels high and a finger wants 32 to 40; their words stay small with "Letra grande"
 - [ ] Taps on the rows of a trade, a choice, a set piece, the locker, the dominoes, the sky, a talk and a note, which today are worked with the arrows and the hand
 - [ ] A bag whose slots are not 5 mm wide, with 14 and 16 slots too, and use, give and the card where the thumb already is
 - [ ] On a phone with no side bars (16:9) the prompt, the pointers, the panels and the weight keep clear of the buttons

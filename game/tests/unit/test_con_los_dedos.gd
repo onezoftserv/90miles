@@ -13,11 +13,13 @@ var window_size: Vector2i = Vector2i.ZERO
 
 func before_each() -> void:
 	window_size = get_window().size
+	FingerChecks.clear_glass(get_tree(), true)
 	sent.clear()
 	NetManager.start_solo()
 
 
 func after_each() -> void:
+	FingerChecks.clear_glass(get_tree(), false)
 	TouchNames.on = false
 	# A phone's first launch chose these for the whole program.
 	PlayerInput.one_press = false

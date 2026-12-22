@@ -86,6 +86,7 @@ func _ready() -> void:
 	shell.process_mode = Node.PROCESS_MODE_PAUSABLE
 	shell.settings_path = settings_path
 	view.gui_focus_changed.connect(_on_focus)
+	get_tree().node_added.connect(_on_node)
 	view.add_child(shell)
 	controls.shell = shell
 	get_window().size_changed.connect(_lay_out)
@@ -116,7 +117,16 @@ func readout_numbers() -> Rect2:
 	return Rect2(Vector2(fit.right() - READOUT_NUMBERS.x, top) * fit.scale, READOUT_NUMBERS * fit.scale)
 
 
+# Every window the game opens passes here before it is shown.
+func _on_node(node: Node) -> void:
+	if node is ScrollContainer:
+		(node as ScrollContainer).scroll_deadzone = FingerMenus.DEADZONE
+	elif FingerMenus.knows(node):
+		node.ready.connect(FingerMenus.lay_out.bind(node), CONNECT_ONE_SHOT)
+
+
 func _exit_tree() -> void:
+	get_tree().node_added.disconnect(_on_node)
 	TouchNames.on = false
 	InputLabels.forget()
 	Input.emulate_mouse_from_touch = _before[&"mouse"]
@@ -271,6 +281,7 @@ func _land(finger: int, at: Vector2) -> void:
 	var on: Vector2 = _aimed(_on_picture(at))
 	_point(on, false)
 	_pressed = _under()
+	_let_through(_pressed)
 	_click(on, true)
 
 
@@ -358,6 +369,19 @@ func _under() -> Control:
 			return under as Control
 		under = under.get_parent()
 	return null
+
+
+# A list is dragged by its buttons too: what lands on one goes on to the box that scrolls. Godot lets go
+# of the button once the finger has moved enough to scroll.
+func _let_through(control: Control) -> void:
+	if control == null:
+		return
+	var above: Node = control.get_parent()
+	while above != null and above != view:
+		if above is ScrollContainer:
+			control.mouse_filter = Control.MOUSE_FILTER_PASS
+			return
+		above = above.get_parent()
 
 
 # The buttons and the text fields on screen, also those that a window covers.

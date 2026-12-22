@@ -112,7 +112,7 @@ func lay_out(to: PhoneFit) -> void:
 	_put(&"crouch", Vector2(r - 68.0, b - 74.0), 19.0)
 	_put(&"give", Vector2(r - 18.0, b - 134.0), 17.0)
 	_put(&"card", Vector2(r - 18.0, b - 174.0), 17.0)
-	_put(&"back", Vector2(r - 78.0, b - 24.0), 20.0)
+	_put_back()
 	if fit.has_bars():
 		_put(&"menu", Vector2(l + 17.0, 26.0), 17.0)
 		_put(&"map", Vector2(l + 17.0, 66.0), 17.0)
@@ -133,6 +133,12 @@ func lay_out(to: PhoneFit) -> void:
 func _put(id: StringName, at: Vector2, radius: float) -> void:
 	_by_id[id].center = at
 	_by_id[id].radius = radius
+
+
+# Back is beside the hand while a window is open, and in the bar, off the picture, in a menu.
+func _put_back() -> void:
+	var inward: float = 27.0 if mode == Mode.MENU and fit.has_bars() else 78.0
+	_put(&"back", Vector2(fit.right() - inward, fit.bottom() - 24.0), 20.0)
 
 
 # Left and right: beside up and down for the night sky, and either side of the name while watching a teammate.
@@ -177,7 +183,9 @@ func body() -> PlayerBody:
 
 ## Shows what `to` needs and lets go of what is no longer on the glass.
 func set_mode(to: Mode) -> void:
-	mode = to
+	if mode != to:
+		mode = to
+		_put_back()
 	var party: bool = is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.wheel != null
 	var away: bool = is_instance_valid(shell) and shell.flow != GameShell.Flow.TITLE and not _ending_shown()
 	var watching: bool = mode == Mode.PLAY and is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.spectate.active()
@@ -188,7 +196,8 @@ func set_mode(to: Mode) -> void:
 	for made: TouchButton in buttons:
 		match made.id:
 			&"back":
-				made.shown = mode == Mode.WINDOW or (mode == Mode.MENU and away)
+				# Every menu has its own way out; with no bars this one would stand on it.
+				made.shown = mode == Mode.WINDOW or (mode == Mode.MENU and away and fit.has_bars())
 			&"up", &"down":
 				made.shown = mode == Mode.WINDOW
 			&"left", &"right":
