@@ -1,0 +1,36 @@
+class_name HabladeraTuning
+extends Resource
+## la-habladera: what the players talk with and how much of a line is heard over a head
+## (res://resources/habladera_tuning.tres). Each person's own instrument is on their data (NpcData,
+## CreatureData: talk_sound_id and talk_pitch).
+
+const STANDARD_PATH: String = "res://resources/habladera_tuning.tres"
+
+## The players' instruments and how high each plays theirs, by their place in the party.
+@export var player_sound_ids: Array[StringName] = []
+@export var player_pitches: PackedFloat32Array = PackedFloat32Array()
+## One of a group of people who talk (the other balseros) plays the group's instrument this much higher or
+## lower, by their place in it, so two who argue are two.
+@export var mate_pitches: PackedFloat32Array = PackedFloat32Array([1.0])
+## The most notes of a line heard over a head: the start of it, and how it ends. The panel says it all.
+@export var call_notes: int = 8
+## The most people heard talking over their heads at once; a new one takes the oldest's place.
+@export var most_at_once: int = 3
+## How much under a person's own level a line over a player's head is: it is said more often.
+@export var bubble_db: float = -2.0
+
+
+static func standard() -> HabladeraTuning:
+	return load(STANDARD_PATH) as HabladeraTuning
+
+
+func player_sound(slot: int) -> StringName:
+	return player_sound_ids[posmod(slot, player_sound_ids.size())] if not player_sound_ids.is_empty() else &""
+
+
+func player_pitch(slot: int) -> float:
+	return player_pitches[posmod(slot, player_pitches.size())] if not player_pitches.is_empty() else 1.0
+
+
+func mate_pitch(index: int) -> float:
+	return mate_pitches[posmod(index, mate_pitches.size())] if not mate_pitches.is_empty() else 1.0

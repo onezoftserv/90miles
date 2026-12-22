@@ -1,6 +1,6 @@
 # v2: new content
 
-Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change when v2 starts (after v1 on Windows and 1.5 on Android). The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
+Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The base and part 1 already have theirs, ready to build: `quien-es-el-ultimo`, `vecinos-de-mar` and `vecinos-que-vuelven`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
 
 **In short.** Somebody with 20 runs behind them does not need more places. They need the places they already cross in a hurry to ask them something. So this plan has six things that change what every run asks, a small piece in front of them that deals what exists so the unseen comes first, and one new island, after the six. On paper, of the next 20 runs of somebody who already has 20, about 18 bring nothing they have not met today; with all of this, 3 or 4 would.
 
@@ -8,8 +8,8 @@ Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change 
 
 | | What | Kind | What it adds to a run | How often | Size |
 | --- | --- | --- | --- | --- | --- |
-| Base | **¿Quién es el último?** | dealing | What comes out is what you have not seen lately | Every ordinary run | 700 lines |
-| 1 | **Vecinos de mar** | sea events | Somebody going about their day, in the two crossings where nobody is met today | 1 run of 2 | 1,500 |
+| Base | **¿Quién es el último?** | dealing | What comes out is what you have not seen lately | Every ordinary run | 850 lines |
+| 1 | **Vecinos de mar** | sea events | Somebody going about their day, in the two crossings where nobody is met today | 1 run of 2 | 2,650, in 2 parts |
 | 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 4 runs of 5, on island 3 or 4 | 5,000, in 3 parts |
 | 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 4,700, in 2 parts |
 | 4 | **El amarillo** | person, forks | The arrow at the fork has a price, a vote and, later, a passenger | 2 or 3 times a run | 5,600, in 3 parts |
@@ -17,7 +17,7 @@ Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change 
 | 6 | **Lo guardao** | between runs | You bury one thing for whoever comes next, which is you | Once a run, if you want | 1,000 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 6,000, in 3 parts |
 
-The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are about 21,000 lines in 13 pull requests. The first seven of those, 11,800 lines, are already a v2 that can go out: with them alone the 18 become about 5.
+The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are about 22,300 lines in 14 pull requests. The first seven of those, 12,350 lines, are already a v2 that can go out: with them alone the 18 become about 5.
 
 Words used below: a **run** is a whole trip, landed or not. A **seed** is the number a run's islands are dealt from. A **card** is one of the several ways the same thing can come out. The **host** is the player whose game the others joined; alone, it is you. The **last bar** is the sixth and last island, before the last crossing. The **bot** is a program that plays the game by itself; "careful" and "novice" are two ways it plays. **Lines** are lines added, tests and documents included, compared with pull requests already merged.
 
@@ -39,7 +39,7 @@ Two things follow. One more rare place would be met by few and would thin out th
 
 1. **It asks something, and saying no has a flavour too.** No option means "walk past".
 2. **It is told by the people who are already there.** Ramón, the libreta and the last page each get a line about it, or it does not feel part of the trip.
-3. **The first run has none of it, and after that one new thing starts per run:** Felo on the second, the neighbours on the third, the man in yellow on the fourth, the tin on the sixth, and nobody touches your raft before the fifth. The three lights are there from the second run on, for whoever gets that far. Somebody who comes from v1 gets them in the same order, from their first run in v2.
+3. **The first run has none of it, and after that one new thing starts per run:** Felo on the second, the neighbours on the third, the man in yellow on the fourth, the tin on the sixth, and nobody touches your raft before the fifth. The three lights are there from the second run on, for whoever gets that far. Somebody who comes from v1 gets them in the same order, from their first run in v2, except that a neighbour may come on that first one: the neighbours only wait for a new player to learn the raft.
 4. **Never two of these on the same beach at once** (the table below).
 5. **Alone and offline it is whole.** Each one says how one player does it.
 6. **In the daily and with a shared key it is dealt from the seed** and reads nothing from your profile, so everybody gets the same, and rule 3 does not hold there: everything the seed deals may come at once. New content moves what a seed gives, so each release raises the seed's version, as the daily's plan says.
@@ -50,7 +50,7 @@ Two things follow. One more rare place would be met by few and would thin out th
 | Where | Who may ask for something there |
 | --- | --- |
 | Island 1 | Felo |
-| Crossings 1 and 2 | A neighbour at sea, in half of the runs, and never when a passenger is aboard |
+| Crossings 1 and 2 | A neighbour at sea, in half of the runs. When the man in yellow's passengers exist, never with one of them aboard |
 | Islands 2, 3 and 4, at the arrow | The man in yellow. Where somebody has your raft he has gone to lunch and his clipboard hangs on the arrow: two prices, no speech, no passenger |
 | Island 3 or 4, by the raft | Whoever has your raft |
 | The island after one where you left a raft, on the beach | The man who is selling it. He counts as somebody who has your raft |
@@ -61,53 +61,55 @@ Two things follow. One more rare place would be met by few and would thin out th
 
 The question every Cuban asks on reaching a queue. Here the cays are the ones waiting.
 
-- **What it does.** Today a new run takes any number as its seed. The host will roll 16, read from each which islands, looks, people and scenes it would bring, and keep the one with most that did not come out in the run before. The first two islands count three times as much as the rest, because everybody sees them. When a tin is waiting for you (part 6), it only chooses among the numbers with a road to it. The same small book gives the six below their turn: the card that is due is one you have not seen.
-- **New cards do not come in a heap.** When the run already brings something new, a new card may wait for another day. Felo and the place where you land never wait. How often the others wait is a number to choose; 3 times in 10 is the first guess ("Does it work?", below). What counts as "already brings something new" is what lies as far as this player usually gets: for somebody who seldom passes island 3, a new thing on island 5 is no reason to wait.
-- **What it changes, on paper.** The first two islands come out the same two drawings as the run before in 31% of the runs today, and would in 1 or 2%. So what you have not seen comes before what you have, wherever there is a choice.
-- **What it does not do.** It cures the repeats and not the shortage: alone, it spends what exists sooner and the empty runs go up a little (from about 8 of 20 to about 9). That is why it goes first and not alone.
+- **What it does.** Today a new run takes any number as its seed. The host will roll eight, read from each which looks, people and scenes it would bring, and keep one. First, never the same two drawings on islands 1 and 2 as the trip before. Then, the first of the eight that brings something due: never seen, or not in more than ten trips. The first two islands count three times as much as the rest, because everybody sees them. When a tin is waiting for you (part 6), it will only choose among the numbers with a road to it. The same small book gives the six below their turn.
+- **It gives no prize to a crowd.** One thing that is due is as good as five, so new things do not come in a heap and full runs do not become the rule. (The first idea, the number with most that did not come out in the run before, took the wedding from 6 to 18% of the runs. And 16 or 32 numbers gave the same as eight.)
+- **What it changes, on paper.** The first two islands come out the same two drawings as the run before in 31% of the runs today, and would in none for a careful player and 1.5% for a novice. The twin sandbars go from 33 to 39% of the runs, the fishing village from 33 to 41%, the wedding from 6 to 11%.
+- **What it does not do.** It cures the repeats and not the shortage: alone, it spends what exists a little better and the runs with nothing new stay about as they are. That is why it goes first and not alone.
 - **It changes a rule once, on purpose.** The game says today that what it remembers of you between runs chooses words, "never a price, a favour or a rule". From here it may also choose what is dealt. Never a price and never a favour.
 - **Whose memory.** The host's. A guest may get a repeat.
-- **The run says so** only when it brings back something long unseen, and it names it: «Hoy le toca a la boda, que lleva diez viajes haciendo cola.» / "Today it's the wedding's turn. It has been waiting in line for ten trips."
-- **Size.** About 700 lines, half of them tests, no art. Like `con-que-cumplir` (#504, 699). **Reuses** what already reads a run from its number alone (`Journey.offers`, `ChainVariants`, `SetPieceSites`). **New:** a section of its own in the profile with the looks, scenes and meetings of the last runs; today it counts only people, kinds of island and ways off. A test must compare what the score promises with what the island then holds. It may never have to build the island to know: a late reef takes seconds.
+- **The run says so** only when it brings back one of five things long unseen, and it names it: «Hoy le toca a la boda, que lleva 14 viajes haciendo cola.» / "It's the wedding's turn today. It's been waiting in line for 14 trips."
+- **Size.** About 850 lines, half of them tests, no art. Like `con-que-cumplir` (#504, 699). The change: `openspec/changes/quien-es-el-ultimo`.
 
 ## 1. Vecinos de mar (sea events)
 
-**What happens.** On crossing 1 or 2, in every second run, somebody comes down one side of the raft for about ten seconds. They are not doing what you are doing. For you this is the trip of your life; for them it is Tuesday.
+**What happens.** On crossing 1 or 2, in every second run, somebody comes up one side of the raft, stays beside it for four seconds and drifts off. They are not doing what you are doing. For you this is the trip of your life; for them it is Tuesday.
 
 | Neighbour | Wants from you | Leaves you |
 | --- | --- | --- |
 | A man on a slab of foam, only fishing | A little bait | A fish |
 | The courier with the week's shows on a disk | Something to tie the bag with | One episode, and nobody will tell you how it ends |
-| A man in a tyre, waiting for the official ferry | To know if you are the ferry | His place in the queue. He has number four |
+| A man in an inner tube, waiting for the official ferry | To know if you are the ferry | A place in line. He is number four, so you are five |
 | Two in a rowboat who cannot agree on north | Your opinion | Nothing. They take your advice and turn up on your next beach to complain about it |
 | A beach inspector on a pedal boat | Your signature | A fine, which you may keep as a souvenir |
 | A manatee going the other way | That you do not cut across it | A better mood |
-| A long-distance swimmer whose support boat got lost | To know if you have seen it | Which way the current runs ahead |
+| A long-distance swimmer whose support boat got lost | To know if you have seen it | Where the gap in the reef is |
 | An ice seller whose stock is melting | That you buy now | Water. By the time you pay, that is what it is |
 | An empty raft with a cheerful note from the people a ship picked up | That you leave something for the next one | What they left |
 | The bottle that answers (promised in `docs/ISLANDS.md`, set piece 6, and never built) | An answer | An answer to the answer, on a later beach |
 
-**The decision.** Each asks for one small thing. Giving it costs something you packed and the seconds you are not paddling. Keeping it has a line later on, because the run remembers. Three of the ten pay badly or late (the rowboat, the inspector, the ice), and each says so before you give.
+**The decision.** Each asks for one small thing. Giving it costs something you packed and the seconds you are not paddling. Keeping it has a line later on, because the run remembers. Four pay only in laughs, and nothing on screen says what you will get: the prompt says what you give.
 
 **Alone** you let go of the paddle and hold the key at the rail, as with the other raft today; none of them can sink you. **With friends** somebody has to be the one who gives up the food.
 
-> **El del corcho:** ¿Irme? No, chico, yo 'toy pescando. A las seis tengo que 'tar en la casa, que hoy ponen el agua. / *Leaving? No, man, I'm fishing. I have to be home by six: today they turn the water on.*
+> **El del corcho:** ¿Irme? Qué va, yo 'toy pescando. ¿Te sobra algo de carnada? / *Leaving? No way, I'm fishing. Got any bait to spare?*
 >
-> **El de la cámara:** 'Toy esperando el ferry. Ya 'tá aprobao. Na' más falta el barco. / *I'm waiting for the ferry. It's already approved. All that's missing is the boat.*
+> **El de la cámara:** Tengo el cuatro pa'l ferry. Ya 'tá aprobao, na' más falta el barco. ¿Es este? / *I'm number four for the ferry. It's approved, it just needs a ship. Is this it?*
 >
 > **Los del bote:** «¡El norte es pa'llá!» «¡Eso dijiste ayer, y amanecimos en casa de tu mamá!» / *"North is that way!" "You said that yesterday, and we woke up at your mother's!"*
 >
-> **El inspector de playas:** Exceso de personas por tabla. ¿Que va usted solo? Entonces es déficit. También se multa. / *Too many persons per plank. You're alone? Then it's a shortfall. We fine that too.*
+> **El inspector de playas,** if you are alone: Déficit de personas por tabla. Eso se multa. Firme aquí. / *Too few persons per plank. That carries a fine. Sign here.*
 >
-> **El del hielo:** ¡Hielo, que se acaba! No es pregón, es que se acaba. / *Ice, it's nearly gone! That's not a sales pitch. It's nearly gone.*
+> **El del hielo:** ¡Hielo, que se acaba! No es pregón, es que se acaba. A coco el pedazo. / *Ice, going fast! That's not a sales pitch, it's melting. One coconut a chunk.*
 >
-> **Jugador:** Un manatí pa'l sur. Le dije que era pa'l otro lao y no me hizo ni caso. / *A manatee, heading south. I told him it was the other way. He paid me no mind.*
+> **La libreta:** Un manatí pa'l sur. Le dije que era pa'l otro lao y no me hizo ni caso. / *A manatee, heading south. I told him it was the other way. He paid me no mind.*
 
-**At run 20** you have met eight or nine of the ten. After the tenth they come round again in a second mood, for whoever helped or robbed somebody that run. The honest limit is ten jokes.
+Every line of the ten, in both languages, is in the two changes (`lines.md`).
 
-**Size.** About 1,500 lines and seven small drawings. The nearest is the other balseros' raft at sea (#345, 521, no art). **Reuses** `EncounterTuning` (one file a meeting: odds, gifts, lines, lanes) and `EncounterMood` (other words after what the run did). **New:** a meeting that asks for a thing or for one of two answers, one that is only a lane to keep clear of, a mark on the run, and a stretch of the crossing cleared for them. Today's meetings only take a gap that is left over, and with four aboard most crossings leave none. The cutter already clears its own stretch and is the pattern. On crossing 2 the cutter is placed first and the neighbour goes before it, where even the shortest raft crossing has 13 seconds free; after it there may be only 8. The crossing's written rule keeps today's meetings off the first crossing: the neighbours are the exception, so the change must say it, and they go by the island's number and not by the difficulty step, which is the same for islands 1 and 2.
+**At run 20** you have met eight or nine of the ten. Each has another greeting for somebody they met before. The honest limit is ten jokes.
 
-**Where it can go wrong.** The sea has one line of text, and a warning always wins it: one sentence each. The swimmer is nobody real: no name, age, record or country, and not always a woman.
+**Two changes.** `vecinos-de-mar` has eight of them, on the water alone: about 1,900 lines and seven small drawings. `vecinos-que-vuelven` has the two who need the next beach, the rowboat and the bottle that answers: about 750 more. Measured for them, in 168,000 crossings made with the game's own code: no stretch of either crossing goes ten seconds without something, so 15 seconds are cleared of rocks and driftwood; there is room for that in 98 crossings of 100 that leave island 1 in good weather, and island 2 is the second chance, before the cutter. The run's number deals them and no deck is kept in the profile, so the daily and a shared key need no exception; the base gives each its turn.
+
+**Where it can go wrong.** The sea has one line of text for warnings, so they talk in a bubble over their own heads: one sentence each. The swimmer is nobody real: no name, age, record or country, and not always a woman.
 
 **Why it is first.** It gives the most on paper for its lines, and it is at the beginning, where everybody is.
 
@@ -354,28 +356,29 @@ Here hiding works backwards. Walk upright and slowly, with a towel on your shoul
 
 | # | Part | Lines |
 | --- | --- | --- |
-| 1 | Base: ¿Quién es el último? | 700 |
-| 2 | Vecinos de mar | 1,500 |
+| 1 | Base: ¿Quién es el último? (`quien-es-el-ultimo`) | 850 |
+| 2 | Vecinos de mar, the eight on the water (`vecinos-de-mar`) | 1,900 |
 | 3 | ¿Y la balsa?, with Retenida and En venta | 2,500 |
 | 4 | Felo, his eight businesses and the thing on the raft | 2,900 |
 | 5 | El amarillo: the man, the vote, six prices | 1,700 |
 | 6 | ¿Dónde caímos?, with four places | 1,500 |
 | 7 | Lo guardao | 1,000 |
-| | **11,800 lines so far. v2 could go out here** | |
-| 8 | Your raft for sale on the next island | 700 |
-| 9 | Who wants Felo's thing, and the last page | 1,800 |
-| 10 | The first three passengers | 2,200 |
-| 11 | Four more places to land | 1,000 |
-| 12 | The other three raft cards | 1,800 |
-| 13 | The other three passengers and six prices | 1,700 |
-| | **21,000 lines: the base and the six, whole** | |
+| | **12,350 lines so far. v2 could go out here** | |
+| 8 | The two neighbours who come back (`vecinos-que-vuelven`) | 750 |
+| 9 | Your raft for sale on the next island | 700 |
+| 10 | Who wants Felo's thing, and the last page | 1,800 |
+| 11 | The first three passengers | 2,200 |
+| 12 | Four more places to land | 1,000 |
+| 13 | The other three raft cards | 1,800 |
+| 14 | The other three passengers and six prices | 1,700 |
+| | **22,300 lines: the base and the six, whole** | |
 | After | Todo incluido: the place, the staff, passing for a guest (3 pull requests) | 6,000 |
 
 The biggest is Felo's first part, 2,900 lines; the dominoes night had 2,474 (#329).
 
 ## What a run looks like with all of it
 
-Run 14, two players. On the first beach Felo has been closed down as a barber, so there is a barber's chair on the raft. On the first crossing a man in a tyre asks whether you are the ferry. Island 2 is the village, which you had not seen for a while. At the arrow the man in yellow has the short way with a shark, or the long way with a gentleman and his pig: one hand each. It is the first vote of the run, so the last hand on the arrow decides: the pig. The man in yellow writes down that it was unanimous. On the way over somebody scratches the pig. On island 3 his owner pays you, and you mend and go. On island 4 a man is selling your raft, chair included; he asks what it last ran into, and only one of you remembers. On island 5 Tomás gives you two coils of rope for the chair, because he has been waiting for a while and would rather do it sitting down, and before leaving you bury the spare machete for next time. On the last crossing, once the cutter has gone, one light smells of frying and another has music. You steer for the music and land in a water aerobics class, late.
+Run 14, two players. On the first beach Felo has been closed down as a barber, so there is a barber's chair on the raft. On the first crossing a man in an inner tube asks whether you are the ferry. Island 2 is the village, which you had not seen for a while. At the arrow the man in yellow has the short way with a shark, or the long way with a gentleman and his pig: one hand each. It is the first vote of the run, so the last hand on the arrow decides: the pig. The man in yellow writes down that it was unanimous. On the way over somebody scratches the pig. On island 3 his owner pays you, and you mend and go. On island 4 a man is selling your raft, chair included; he asks what it last ran into, and only one of you remembers. On island 5 Tomás gives you two coils of rope for the chair, because he has been waiting for a while and would rather do it sitting down, and before leaving you bury the spare machete for next time. On the last crossing, once the cutter has gone, one light smells of frying and another has music. You steer for the music and land in a water aerobics class, late.
 
 ## Does it work? On paper
 
@@ -401,6 +404,8 @@ And somebody who starts from nothing, their first 20 runs (6,000 players, and 60
 | The same, 5 times in 10 | 0.9 | 1.3 |
 
 The first seven pull requests alone leave 2.8 and 2.5 here. The tin and the hotel are not in the table: the tin brings nothing new by this count, and the hotel leaves the 1.8 and the 2.0 as they are. Waiting has a price: at 3 in 10 a neighbour comes 8 times in 20 runs and not 9, the raft is taken 11 times and not 13, and a passenger rides 8 times and not 10. Each one alone, a careful player's 7.6 goes down to 4.1 with the neighbours, 5.1 with Felo, 5.4 with the places to land, 6.0 with the passengers, 6.6 with the raft and 7.4 with the hotel.
+
+The last two rows, and the price of waiting, were counted with the first idea for the base, in which a new card sometimes waited for another day. The rule it has now has no wait and was counted apart, for what exists today and with the neighbours (`quien-es-el-ultimo`, `design.md` D8; `vecinos-de-mar`, `design.md` D1).
 
 It is arithmetic and not play, and it only counts first meetings. **It backs the neighbours, Felo and the places to land.** That the raft goes second, and what the man in yellow and the tin are worth, is judgement: their point is that they are different the tenth time, and that has to be played. Read the differences and not the decimals: a second count with other assumptions gave 10 for today where this one gives 8. The scripts are in the project files (`v2-content/careers.py`, `veteran.py`, `base.py`).
 
@@ -436,13 +441,13 @@ Also turned down here: the festival with fireworks and a taxi that leaves when i
 
 ## What v1 should do first
 
-One thing. The written rule says somebody may be met at sea from the second crossing on, the one that leaves island 2. In the game it starts on the third. It is a small fix and does not need v2. It has to be made for the second crossing alone: the easy way opens the first one too, and the rule keeps that one empty. Reported on 2026-12-22.
+One thing, and it is on its way (`desde-el-cayo`, #541). The written rule says somebody may be met at sea from the second crossing on, the one that leaves island 2, and in the game it started on the third.
 
 ## The owner's choices
 
 Three, each with what happens if nobody answers.
 
-1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 13 pull requests, about 21,000 lines.* It may go out any time after the seventh, at 11,800.
+1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pull requests, about 22,300 lines.* It may go out any time after the seventh, at 12,350.
 2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 6,000 more lines.
 3. **Loading the dice.** The base makes an ordinary run avoid what you have just seen. *Yes.* Without it the rest still works, and repeats more.
 

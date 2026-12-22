@@ -1,6 +1,6 @@
 extends GutTest
-## la-caseta-caida, 1 player's islands, offline: the board-rental shack is drawn (lying on the sand,
-## under whatever lies on it) wherever a route brings it, and the mangrove's tour boat holds a board
+## la-caseta-caida, 1 player's islands, offline: the board-rental shack is drawn (standing on the sand
+## since a-la-medida, and see-through round whoever is behind it) wherever a route brings it, and the mangrove's tour boat holds a board
 ## about three runs in ten, which moves nothing else on the island.
 
 const SHACK: StringName = &"caseta_alquiler"
@@ -19,13 +19,17 @@ func _boards(made: GeneratedIsland) -> Array[Dictionary]:
 	return found
 
 
-func test_the_shack_has_a_look_that_lies_under_its_finds() -> void:
+func test_the_shack_stands_and_hides_nobody() -> void:
 	var data := DecorArtData.standard()
 	for terrain: int in DataEnums.Terrain.values():
 		var look := data.look_for(SHACK, terrain)
 		assert_not_null(look)
 		assert_true(look.draws())
-		assert_false(look.upright, "flat: no find and no player is ever behind it")
+		assert_true(look.upright, "it sorts with the people")
+	var stood := Sprite2D.new()
+	stood.texture = data.look_for(SHACK, DataEnums.Terrain.BEACH).texture
+	add_child_autofree(stood)
+	assert_not_null(SeeThrough.over(stood), "tall enough to turn see-through round a find or a player behind it")
 
 
 func test_solo_a_reef_with_the_shack_draws_it_at_its_bench() -> void:

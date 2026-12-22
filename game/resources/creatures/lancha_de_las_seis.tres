@@ -58,3 +58,5 @@ spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_lighthouse")])
 party_rate_mult_per_extra_player = 1.0
 party_extra_count_every_n_players = 0
 scare_radius_tiles = 12.0
+talk_sound_id = &"habla_tuba"
+talk_pitch = 1.12

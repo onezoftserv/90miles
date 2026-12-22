@@ -19,7 +19,7 @@ class Ears:
 	func play_sfx(id: StringName, db_offset: float = 0.0) -> void:
 		heard.append([id, db_offset, 0.0, false])
 
-	func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, _pitch: float = 1.0) -> void:
+	func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, _pitch: float = 1.0, _take: int = -1) -> void:
 		heard.append([id, db_offset, pan, true])
 
 	func ids() -> Array[StringName]:

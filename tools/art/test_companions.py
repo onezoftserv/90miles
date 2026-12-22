@@ -42,12 +42,23 @@ COMPANION_PARTS = (
     "hair_yusnavy", "hair_tania", "hair_marisol", "hair_alfredo", "hair_tomas", "hair_yunior",
     # pelos-ganados: the heads a player wins for Tu pinta.
     "hair_yarey", "hair_cinta_roja", "hair_gorra_roja", "hair_espendru", "hair_barba",
+    # cada-cual-con-lo-suyo: the people of the cays.
+    "hair_ramon", "hair_fefa", "hair_garrido", "hair_el_loco", "hair_rosita", "hair_senora_del_cayo",
+    "hair_mirta", "hair_tito", "hair_eusebio", "hair_turista", "hair_yamile", "hair_suset", "hair_yoyo",
+    "hair_lanchero", "hair_lanchero_rojo", "hair_novia", "hair_novio",
 )
 ## The layer each part's .tres names, by id prefix (LookPart.Layer: OUTFIT 1, HAIR 2, ITEM 3).
 LAYERS = {"hair_": 2, "item_": 3, "outfit_": 1}
 STATUS = companions.DEFAULT_STATUS
 OVERLAYS = ("splint_dayana",)
 RECOLOURS = ("outfit_tracksuit",)
+## cada-cual-con-lo-suyo: the outfits cut from a tracked one.
+CLOTHES = (
+    "outfit_bata", "outfit_delantal", "outfit_sayon", "outfit_farera", "outfit_vestido", "outfit_novia",
+    "outfit_guayabera", "outfit_inspector", "outfit_hawaiana", "outfit_marinera", "outfit_pescador",
+    "outfit_futbol", "outfit_lanchero", "outfit_merolico", "outfit_harapos", "outfit_mono",
+    "outfit_enfermera", "outfit_pelota", "outfit_jean", "outfit_traje",
+)
 ## The clothing key ramp: highlight, base, shade, line.
 KEY_RAMP = palette.key_ramp()
 
@@ -109,7 +120,7 @@ class MethodTest(unittest.TestCase):
 
 
 class TrackedTest(unittest.TestCase):
-    def test_the_recipe_holds_the_ten_heads_and_papos_flask(self):
+    def test_the_recipe_holds_every_head_and_papos_flask(self):
         self.assertEqual(tuple(p["id"] for p in _recipe()), COMPANION_PARTS)
 
     def test_the_tracked_companion_parts_are_the_recipes(self):
@@ -127,7 +138,7 @@ class TrackedTest(unittest.TestCase):
                 self.assertEqual(poses.invariant_problems(sheet, part["id"], OUTLINE_SET, over=body, figure=figure), [])
 
     def test_each_part_has_a_tres_beside_it_on_its_layer(self):
-        for part_id in COMPANION_PARTS + RECOLOURS:
+        for part_id in COMPANION_PARTS + RECOLOURS + CLOTHES:
             with self.subTest(part_id):
                 text = (PARTS / f"{part_id}.tres").read_text(encoding="utf-8")
                 self.assertIn(f'id = &"{part_id}"', text)
@@ -487,6 +498,93 @@ class OverlayTest(unittest.TestCase):
             self.assertIn("master palette", result.stderr)
             self.assertFalse(parts_out.exists() and any(parts_out.iterdir()))
             self.assertFalse(status_out.exists() and any(status_out.iterdir()))
+
+
+class ClothesTest(unittest.TestCase):
+    """cada-cual-con-lo-suyo: outfits cut from a tracked one by colours, cuts and pieces laid on."""
+
+    def setUp(self):
+        self.clothes = companions.load_recipe()["clothes"]
+
+    def _entry(self, clothes_id):
+        return copy.deepcopy({c["id"]: c for c in self.clothes}[clothes_id])
+
+    def _build(self, entry):
+        return companions.build_clothes(entry, PARTS, PALETTE, OUTLINE_SET)
+
+    def assertRefused(self, entry, *words):
+        with self.assertRaises(companions.CompanionError) as caught:
+            self._build(entry)
+        for word in words:
+            self.assertIn(word, str(caught.exception))
+
+    def test_the_recipe_holds_the_twenty_outfits(self):
+        self.assertEqual(tuple(c["id"] for c in self.clothes), CLOTHES)
+
+    def test_the_tracked_outfits_are_the_recipes(self):
+        for entry in self.clothes:
+            with self.subTest(entry["id"]):
+                tracked = png.read_png(PARTS / f"{entry['id']}.png")
+                self.assertEqual(tracked, self._build(entry), "rebuild with python -I tools/art/companions.py")
+
+    def test_the_sleeves_keep_the_key_ramp(self):
+        for entry in self.clothes:
+            with self.subTest(entry["id"]):
+                standing = poses.cell(self._build(entry), 0, 0)
+                shades = [standing.get(x, y)[:3] for x, y in companions.SLEEVE_CELLS]
+                self.assertEqual(shades, [tuple(c[:3]) for c in KEY_RAMP])
+
+    def test_a_piece_rises_with_the_walk(self):
+        entry = self._entry("outfit_futbol")
+        sheet = self._build(entry)
+        band = png.parse_colour(entry["lay"]["down"][0]["legend"]["y"])
+        for index, bob in enumerate(companions.BOB):
+            frame = poses.cell(sheet, index, 0)
+            self.assertEqual(frame.get(16, 20 + bob)[:3], band, f"frame {index}")
+
+    def test_a_piece_laid_on_stays_on_the_cloth(self):
+        entry = self._entry("outfit_jean")
+        entry["lay"] = {"down": [{"mode": "on", "top": 19, "legend": {"y": "#fbf236"}, "rows": ["y" * poses.CELL]}]}
+        source, made = png.read_png(PARTS / "outfit_uniform.png"), self._build(entry)
+        for x in range(poses.CELL):
+            self.assertEqual(made.alpha(x, 19) > 0, source.alpha(x, 19) > 0, f"column {x}")
+        self.assertEqual(made.get(15, 19)[:3], (0xfb, 0xf2, 0x36))
+
+    def test_a_piece_over_the_sleeves_shades_is_refused(self):
+        entry = self._entry("outfit_jean")
+        entry["lay"] = {"down": [{"mode": "on", "top": 22, "legend": {"y": "#fbf236"}, "rows": ["y" * poses.CELL]}]}
+        self.assertRefused(entry, "outfit_jean", "(13, 22)")
+
+    def test_a_piece_in_an_unknown_mode_or_facing_is_refused(self):
+        entry = self._entry("outfit_futbol")
+        entry["lay"]["down"][0]["mode"] = "under"
+        self.assertRefused(entry, "mode")
+        entry = self._entry("outfit_futbol")
+        entry["lay"]["left"] = entry["lay"].pop("down")
+        self.assertRefused(entry, "left")
+
+    def test_a_piece_off_the_palette_or_with_a_colour_never_drawn_is_refused(self):
+        entry = self._entry("outfit_futbol")
+        entry["lay"]["down"][0]["legend"]["y"] = "#123456"
+        self.assertRefused(entry, "master palette")
+        entry = self._entry("outfit_futbol")
+        entry["lay"]["down"][0]["legend"]["z"] = "#ffffff"
+        self.assertRefused(entry, "never drawn")
+
+    def test_a_source_that_is_not_another_outfit_is_refused(self):
+        entry = self._entry("outfit_jean")
+        entry["from"] = "hair_1"
+        self.assertRefused(entry, "outfit_jean")
+        entry["from"] = "outfit_nada"
+        self.assertRefused(entry, "not built")
+
+    def test_two_runs_write_the_tracked_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = pathlib.Path(folder)
+            for _ in range(2):
+                self.assertEqual(companions.main([*CLOTHES, "--out", str(out)]), 0)
+                for clothes_id in CLOTHES:
+                    self.assertEqual((out / f"{clothes_id}.png").read_bytes(), (PARTS / f"{clothes_id}.png").read_bytes(), clothes_id)
 
 
 if __name__ == "__main__":

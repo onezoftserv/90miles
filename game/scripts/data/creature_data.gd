@@ -396,6 +396,9 @@ enum BossKind {
 @export_group("Boss")
 ## CREATURE is a bodied boss; WEATHER and CROSSING are proxies. The chain's boss is ChainData.boss_id.
 @export var boss_kind: BossKind = BossKind.NONE
+## lo-que-hace-el-jefe: what its bar says it is doing (Spanish, English), by its brain's state in lower
+## case, then &"asleep", &"windup" (about to hit), &"enraged" (under half its health) and &"default" for any other moment.
+@export var bar_lines: Dictionary[StringName, PackedStringArray] = {}
 ## WEATHER proxies only: the WeatherData id that runs the fight (hurricane).
 @export var boss_weather_id: StringName = &""
 ## DialogueData id played at the encounter (beat_boss_<id>).
@@ -414,6 +417,10 @@ enum BossKind {
 @export var state_sound_ids: Dictionary[StringName, StringName] = {}
 ## el-griterio: as its synced `voice_serial` grows (a bark, perro-flaco).
 @export var voice_sound_id: StringName = &""
+## la-habladera: the instrument a creature that calls out in words talks with (a soldier, a patrol boat), and how
+## high it plays it, as NpcData's.
+@export var talk_sound_id: StringName = &""
+@export_range(0.5, 2.0, 0.01) var talk_pitch: float = 1.0
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

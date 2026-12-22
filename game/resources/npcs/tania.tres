@@ -95,3 +95,5 @@ id = &"tania"
 name_es = "Tania"
 name_en = "Tania"
 remembers_across_runs = true
+talk_sound_id = &"habla_trompeta"
+talk_pitch = 1.26

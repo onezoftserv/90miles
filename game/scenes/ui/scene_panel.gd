@@ -10,6 +10,7 @@ extends Control
 ## all shown, a blinking arrow with the interact key shows where a press skips (solo and the host); a
 ## client, which cannot skip, sees a 1 px bar under the text drain over the line's hold. No choices. The
 ## host paces the lines; this panel only draws what the scene holds, so every peer shows the same line.
+## la-habladera: every peer hears the line said as it shows, on the instrument of whoever says it (Habladera).
 
 const WIDTH: float = 446.0
 ## The card's left edge and the y its bottom sits on.
@@ -55,6 +56,9 @@ var elapsed_s: float = 0.0
 var _session: CoopSession = null
 var _serial: int = 0
 var _hold_s: float = 0.0
+# la-habladera: the tune of the line on show and whose instrument it is said on.
+var _saying: Habladera = null
+var _voice: HablaVoice = null
 var _card: PanelContainer = PanelContainer.new()
 var _frame: PanelContainer = PanelContainer.new()
 var _portrait: TextureRect = TextureRect.new()
@@ -118,10 +122,15 @@ func step(delta: float) -> void:
 		# The hold the host keeps: of the Spanish text, whatever this peer reads.
 		_hold_s = CaptureScene.hold_s(scene.current_text("es"))
 		_portrait.texture = portrait_for(scene, _session)
+		_saying = Habladera.of(_text.text, scene.current_emotion())
+		_voice = _voice_of_line()
 		_fit()
 	else:
 		elapsed_s += delta
 	_text.visible_characters = revealed_chars()
+	var note: Habladera.Syllable = _saying.due(elapsed_s * CaptureScene.REVEAL_CHARS_PER_S)
+	if visible:
+		_voice.say(note)
 	var revealed: bool = revealed_chars() >= _text.text.length()
 	var skips: bool = can_skip()
 	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ARROW_ON_S + ARROW_OFF_S) < ARROW_ON_S
@@ -130,6 +139,13 @@ func step(delta: float) -> void:
 	_key.text = KEY_FORMAT % InputLabels.label_for(INTERACT_ACTION, device, _hud_text, locale)
 	_drain.visible = not skips
 	_drain.size.x = roundf(TEXT_WIDTH * drain_fraction())
+
+
+# la-habladera: the instrument of whoever says the scene's current line: a player's, or the NPC's own.
+func _voice_of_line() -> HablaVoice:
+	if scene.current_speaker_id == CaptureScene.PLAYER_SPEAKER:
+		return HablaVoice.of(_session.body(scene.current_speaker_peer) if _session != null else null)
+	return HablaVoice.of_npc(GameState.content.get_entry(&"npcs", scene.current_speaker_id) as NpcData)
 
 
 ## The characters of the current line revealed now: 40 a second, all of them at the end.
