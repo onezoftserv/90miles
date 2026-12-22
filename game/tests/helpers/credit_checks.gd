@@ -59,14 +59,14 @@ static func check_packs_credited(licences: Dictionary[String, String], credits: 
 	return failures
 
 
-## The other direction (design.md K33): every entry but the fonts credits a pack the game ships,
+## The other direction (design.md K33): every entry but the fonts and the engine credits a pack the game ships,
 ## that is one with a Pack: block by its source and author in some License.txt, unless its source
 ## is in `pending` (credited ahead of its files).
 static func check_entries_tracked(licences: Dictionary[String, String], credits: ArtCredits, pending: PackedStringArray) -> PackedStringArray:
 	var failures: PackedStringArray = []
 	var blocks: Array[Dictionary] = _pack_blocks(licences)
 	for entry: ArtCredit in credits.entries:
-		if entry.group() == ArtCredit.Group.FONT or pending.has(entry.source):
+		if entry.group() in [ArtCredit.Group.FONT, ArtCredit.Group.ENGINE] or pending.has(entry.source):
 			continue
 		if not _has_block(blocks, entry):
 			failures.append("%s entry '%s' (%s, %s) matches no Pack: block in a tracked License.txt: the game ships no file of it" % [ArtCredits.STANDARD_PATH, entry.pack, entry.author, entry.source])

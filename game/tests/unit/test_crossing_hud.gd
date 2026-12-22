@@ -98,7 +98,9 @@ func test_the_strip_and_line_are_kit_windows() -> void:
 	CrossingRig.run(crossing, 40.1)
 	await wait_process_frames(2)
 	assert_true(line.visible, "the row shows with the squall's line")
-	assert_eq(line.get_global_rect(), CrossingHud.LINE_RECT, "a 10 px row where the HUD puts it")
+	assert_true(CrossingHud.LINE_RECT.encloses(line.get_global_rect()), "a 10 px row where the HUD puts it")
+	assert_eq(line.get_global_rect().size.y, 10.0)
+	assert_lt(line.get_global_rect().size.x, CrossingHud.LINE_RECT.size.x, "lo-justo: as wide as its words")
 	assert_eq(strip.get_global_rect(), CrossingHud.STRIP_RECT, "and the strip's window keeps its rect")
 	assert_false(strip.get_global_rect().intersects(line.get_global_rect()), "the two do not overlap")
 

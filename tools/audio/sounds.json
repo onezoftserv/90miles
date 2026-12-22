@@ -115,6 +115,7 @@
     {
       "id": "raft_hit",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.42,
       "about": "The vessel strikes something: a wooden thunk, a short crack and a low knock.",
       "parts": [
@@ -167,6 +168,7 @@
     {
       "id": "compass_rattle",
       "folder": "sfx",
+      "takes": 2,
       "length_s": 0.3,
       "about": "The broken compass's needle: four tiny metallic ticks, each quieter.",
       "parts": [
@@ -181,6 +183,7 @@
     {
       "id": "footstep",
       "folder": "sfx",
+      "takes": 5,
       "length_s": 0.14,
       "about": "patrol-sounds, Pisadas: one step on sand, a soft dull pat with a little grit.",
       "parts": [
@@ -195,6 +198,7 @@
     {
       "id": "swim_stroke",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.38,
       "about": "patrol-sounds, Pisadas: one swimming stroke, a hand going in and the water closing over it.",
       "parts": [
@@ -209,6 +213,7 @@
     {
       "id": "oar_stroke",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.6,
       "about": "patrol-sounds, the squad's dinghy rowing in: an oar knocking in its rowlock, then its blade pulling through the water.",
       "parts": [
@@ -225,6 +230,7 @@
     {
       "id": "work_wood",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.16,
       "about": "work-wobble, a tick of work on wood: a dry knock and a splinter of noise.",
       "parts": [
@@ -236,6 +242,7 @@
     {
       "id": "work_sand",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.22,
       "about": "work-wobble, a tick of digging: a short scrape of grit and a dull push.",
       "parts": [
@@ -246,6 +253,7 @@
     {
       "id": "work_leaf",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.2,
       "about": "work-wobble, a tick of harvesting: two quick rustles of leaf and a soft snap.",
       "parts": [
@@ -294,6 +302,7 @@
     {
       "id": "hit_flesh",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.24,
       "about": "la-bulla: a creature struck: a dull body thump under a short slap.",
       "parts": [
@@ -305,6 +314,7 @@
     {
       "id": "hit_shell",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.2,
       "about": "la-bulla: a crab struck: a hard clack on its shell and a rattle.",
       "parts": [
@@ -316,6 +326,7 @@
     {
       "id": "hit_fish",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.3,
       "about": "la-bulla: a fish or eel struck: a wet slap and the water closing.",
       "parts": [
@@ -337,6 +348,7 @@
     {
       "id": "swing",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.22,
       "about": "la-bulla, la-pelea: an arm or a stick through the air: a short airy whoosh.",
       "parts": [
@@ -346,6 +358,7 @@
     {
       "id": "crab_click",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.32,
       "about": "la-bulla: a crab winds up: its claws clicking four times.",
       "parts": [
@@ -407,6 +420,7 @@
     {
       "id": "gull_squawk",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.36,
       "about": "la-bulla: a gull swoops: a harsh falling squawk.",
       "parts": [
@@ -417,6 +431,7 @@
     {
       "id": "hutia_squeak",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.22,
       "about": "la-bulla: the hutía bolts or is struck: two high squeaks.",
       "parts": [
@@ -451,6 +466,7 @@
     {
       "id": "big_splash",
       "folder": "sfx",
+      "takes": 2,
       "length_s": 1.0,
       "about": "la-bulla, el-tigre: something big dives or dies at sea: a long splash going under.",
       "parts": [
@@ -493,6 +509,7 @@
     {
       "id": "munch",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.42,
       "about": "la-bulla, turtle-route: something eats: three wet bites.",
       "parts": [
@@ -525,6 +542,7 @@
     {
       "id": "page_turn",
       "folder": "sfx",
+      "takes": 2,
       "length_s": 0.36,
       "about": "la-bulla, los-recuerdos: a page turned: a papery flick.",
       "parts": [
@@ -687,6 +705,7 @@
     {
       "id": "voice_call",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.5,
       "about": "el-griterio: someone calls out over their head: four mumbled syllables, no words, the call's tone only; each person's data sets its pitch.",
       "parts": [
@@ -710,6 +729,7 @@
     {
       "id": "dog_bark",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.5,
       "about": "el-griterio, perro-flaco: a thin dog barks twice, short and hoarse.",
       "parts": [
@@ -979,6 +999,7 @@
     {
       "id": "wings_up",
       "folder": "sfx",
+      "takes": 2,
       "length_s": 0.9,
       "about": "el-animo-se-oye, la desbandada: a flock takes off: wingbeats bunched at first, then thinning away.",
       "parts": [
@@ -989,6 +1010,7 @@
     {
       "id": "crab_scurry",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.45,
       "about": "el-animo-se-oye, la desbandada: small legs over dry sand, then a scrape as it digs in.",
       "parts": [
@@ -1034,6 +1056,7 @@
     {
       "id": "step_rock",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.12,
       "about": "los-pasos: one step on bare rock, a hard sole's click over a short thock.",
       "parts": [
@@ -1046,6 +1069,7 @@
     {
       "id": "step_brush",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.2,
       "about": "los-pasos: one step through grass and dry leaves, a soft pat and three crackles of litter.",
       "parts": [
@@ -1057,6 +1081,7 @@
     {
       "id": "step_mud",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.26,
       "about": "los-pasos: one step in the mangrove's mud, the foot sinking and the mud letting it go.",
       "parts": [
@@ -1069,6 +1094,7 @@
     {
       "id": "step_wet",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.24,
       "about": "los-pasos: one step on the reef flat, a slap in a finger of water and one drop falling back.",
       "parts": [
@@ -1080,6 +1106,7 @@
     {
       "id": "step_wood",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.18,
       "about": "los-pasos: one step on planks over a hollow.",
       "parts": [
@@ -1091,6 +1118,7 @@
     {
       "id": "step_steel",
       "folder": "sfx",
+      "takes": 4,
       "length_s": 0.32,
       "about": "los-pasos: one step on the buoy's steel deck, a dull clang that rings a moment.",
       "parts": [
@@ -1104,6 +1132,7 @@
     {
       "id": "deck_creak",
       "folder": "sfx",
+      "takes": 3,
       "length_s": 0.5,
       "about": "el-casco-por-dentro: a rotten deck plate takes somebody's weight: a low groan of rusted steel that climbs and catches, with a grit of rust.",
       "parts": [

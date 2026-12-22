@@ -144,6 +144,72 @@
 [ext_resource type="AudioStream" path="res://assets/audio/loops/tune_siesta.ogg" id="lv_tune_siesta"]
 [ext_resource type="AudioStream" path="res://assets/audio/loops/radio_novela.ogg" id="lv_radio_novela"]
 [ext_resource type="AudioStream" path="res://assets/audio/loops/radio_pelota.ogg" id="lv_radio_pelota"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/raft_hit_2.wav" id="to_raft_hit_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/raft_hit_3.wav" id="to_raft_hit_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/compass_rattle_2.wav" id="to_compass_rattle_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_2.wav" id="to_footstep_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_3.wav" id="to_footstep_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_4.wav" id="to_footstep_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_5.wav" id="to_footstep_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swim_stroke_2.wav" id="to_swim_stroke_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swim_stroke_3.wav" id="to_swim_stroke_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swim_stroke_4.wav" id="to_swim_stroke_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/oar_stroke_2.wav" id="to_oar_stroke_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/oar_stroke_3.wav" id="to_oar_stroke_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_wood_2.wav" id="to_work_wood_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_wood_3.wav" id="to_work_wood_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_wood_4.wav" id="to_work_wood_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_sand_2.wav" id="to_work_sand_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_sand_3.wav" id="to_work_sand_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_sand_4.wav" id="to_work_sand_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_leaf_2.wav" id="to_work_leaf_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_leaf_3.wav" id="to_work_leaf_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_leaf_4.wav" id="to_work_leaf_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_flesh_2.wav" id="to_hit_flesh_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_flesh_3.wav" id="to_hit_flesh_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_shell_2.wav" id="to_hit_shell_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_shell_3.wav" id="to_hit_shell_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_fish_2.wav" id="to_hit_fish_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_fish_3.wav" id="to_hit_fish_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing_2.wav" id="to_swing_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing_3.wav" id="to_swing_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crab_click_2.wav" id="to_crab_click_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crab_click_3.wav" id="to_crab_click_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/gull_squawk_2.wav" id="to_gull_squawk_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/gull_squawk_3.wav" id="to_gull_squawk_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hutia_squeak_2.wav" id="to_hutia_squeak_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hutia_squeak_3.wav" id="to_hutia_squeak_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/big_splash_2.wav" id="to_big_splash_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/munch_2.wav" id="to_munch_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/munch_3.wav" id="to_munch_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/page_turn_2.wav" id="to_page_turn_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice_call_2.wav" id="to_voice_call_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice_call_3.wav" id="to_voice_call_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/dog_bark_2.wav" id="to_dog_bark_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/dog_bark_3.wav" id="to_dog_bark_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wings_up_2.wav" id="to_wings_up_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crab_scurry_2.wav" id="to_crab_scurry_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crab_scurry_3.wav" id="to_crab_scurry_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_rock_2.wav" id="to_step_rock_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_rock_3.wav" id="to_step_rock_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_rock_4.wav" id="to_step_rock_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_brush_2.wav" id="to_step_brush_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_brush_3.wav" id="to_step_brush_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_brush_4.wav" id="to_step_brush_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_mud_2.wav" id="to_step_mud_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_mud_3.wav" id="to_step_mud_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_mud_4.wav" id="to_step_mud_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_wet_2.wav" id="to_step_wet_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_wet_3.wav" id="to_step_wet_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_wet_4.wav" id="to_step_wet_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_wood_2.wav" id="to_step_wood_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_wood_3.wav" id="to_step_wood_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_wood_4.wav" id="to_step_wood_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_steel_2.wav" id="to_step_steel_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_steel_3.wav" id="to_step_steel_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_steel_4.wav" id="to_step_steel_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/deck_creak_2.wav" id="to_deck_creak_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/deck_creak_3.wav" id="to_deck_creak_3"]
 
 [sub_resource type="Resource" id="Resource_sea"]
 script = ExtResource("2_data")
@@ -275,6 +341,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"raft_hit"
 stream = ExtResource("13_raft_hit")
+takes = Array[AudioStream]([ExtResource("to_raft_hit_2"), ExtResource("to_raft_hit_3")])
 bus = 0
 volume_db = -2.5
 loop = false
@@ -331,6 +398,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"compass_rattle"
 stream = ExtResource("17_compass_rattle")
+takes = Array[AudioStream]([ExtResource("to_compass_rattle_2")])
 bus = 0
 volume_db = -10.5
 loop = false
@@ -345,6 +413,7 @@ caption_en = "Rattling"
 script = ExtResource("2_data")
 id = &"footstep"
 stream = ExtResource("ps1_footstep")
+takes = Array[AudioStream]([ExtResource("to_footstep_2"), ExtResource("to_footstep_3"), ExtResource("to_footstep_4"), ExtResource("to_footstep_5")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -357,6 +426,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"swim_stroke"
 stream = ExtResource("ps2_swim_stroke")
+takes = Array[AudioStream]([ExtResource("to_swim_stroke_2"), ExtResource("to_swim_stroke_3"), ExtResource("to_swim_stroke_4")])
 bus = 0
 volume_db = -9.0
 loop = false
@@ -369,6 +439,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"oar_stroke"
 stream = ExtResource("ps3_oar_stroke")
+takes = Array[AudioStream]([ExtResource("to_oar_stroke_2"), ExtResource("to_oar_stroke_3")])
 bus = 0
 volume_db = -5.0
 loop = false
@@ -409,6 +480,7 @@ turn = 5
 script = ExtResource("2_data")
 id = &"work_wood"
 stream = ExtResource("w8_work_wood")
+takes = Array[AudioStream]([ExtResource("to_work_wood_2"), ExtResource("to_work_wood_3"), ExtResource("to_work_wood_4")])
 bus = 0
 volume_db = -9.0
 loop = false
@@ -421,6 +493,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"work_sand"
 stream = ExtResource("w8_work_sand")
+takes = Array[AudioStream]([ExtResource("to_work_sand_2"), ExtResource("to_work_sand_3"), ExtResource("to_work_sand_4")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -433,6 +506,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"work_leaf"
 stream = ExtResource("w8_work_leaf")
+takes = Array[AudioStream]([ExtResource("to_work_leaf_2"), ExtResource("to_work_leaf_3"), ExtResource("to_work_leaf_4")])
 bus = 0
 volume_db = -11.0
 loop = false
@@ -494,6 +568,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"hit_flesh"
 stream = ExtResource("lb_hit_flesh")
+takes = Array[AudioStream]([ExtResource("to_hit_flesh_2"), ExtResource("to_hit_flesh_3")])
 bus = 0
 volume_db = -8.0
 loop = false
@@ -506,6 +581,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"hit_shell"
 stream = ExtResource("lb_hit_shell")
+takes = Array[AudioStream]([ExtResource("to_hit_shell_2"), ExtResource("to_hit_shell_3")])
 bus = 0
 volume_db = -5.5
 loop = false
@@ -518,6 +594,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"hit_fish"
 stream = ExtResource("lb_hit_fish")
+takes = Array[AudioStream]([ExtResource("to_hit_fish_2"), ExtResource("to_hit_fish_3")])
 bus = 0
 volume_db = -8.0
 loop = false
@@ -542,6 +619,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"swing"
 stream = ExtResource("lb_swing")
+takes = Array[AudioStream]([ExtResource("to_swing_2"), ExtResource("to_swing_3")])
 bus = 0
 volume_db = -12.0
 loop = false
@@ -554,6 +632,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"crab_click"
 stream = ExtResource("lb_crab_click")
+takes = Array[AudioStream]([ExtResource("to_crab_click_2"), ExtResource("to_crab_click_3")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -636,6 +715,7 @@ caption_en = "Fish leaps"
 script = ExtResource("2_data")
 id = &"gull_squawk"
 stream = ExtResource("lb_gull_squawk")
+takes = Array[AudioStream]([ExtResource("to_gull_squawk_2"), ExtResource("to_gull_squawk_3")])
 bus = 0
 volume_db = -11.0
 loop = false
@@ -650,6 +730,7 @@ caption_en = "Squawk"
 script = ExtResource("2_data")
 id = &"hutia_squeak"
 stream = ExtResource("lb_hutia_squeak")
+takes = Array[AudioStream]([ExtResource("to_hutia_squeak_2"), ExtResource("to_hutia_squeak_3")])
 bus = 0
 volume_db = -12.0
 loop = false
@@ -692,6 +773,7 @@ rumble_s = 0.5
 script = ExtResource("2_data")
 id = &"big_splash"
 stream = ExtResource("lb_big_splash")
+takes = Array[AudioStream]([ExtResource("to_big_splash_2")])
 bus = 0
 volume_db = -5.0
 loop = false
@@ -746,6 +828,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"munch"
 stream = ExtResource("lb_munch")
+takes = Array[AudioStream]([ExtResource("to_munch_2"), ExtResource("to_munch_3")])
 bus = 0
 volume_db = -7.0
 loop = false
@@ -782,6 +865,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"page_turn"
 stream = ExtResource("lb_page_turn")
+takes = Array[AudioStream]([ExtResource("to_page_turn_2")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -1137,6 +1221,7 @@ rumble_s = 0.35
 script = ExtResource("2_data")
 id = &"voice_call"
 stream = ExtResource("gr_voice_call")
+takes = Array[AudioStream]([ExtResource("to_voice_call_2"), ExtResource("to_voice_call_3")])
 bus = 0
 volume_db = -11.5
 loop = false
@@ -1163,6 +1248,7 @@ caption_en = "Motor starts"
 script = ExtResource("2_data")
 id = &"dog_bark"
 stream = ExtResource("gr_dog_bark")
+takes = Array[AudioStream]([ExtResource("to_dog_bark_2"), ExtResource("to_dog_bark_3")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -1483,6 +1569,7 @@ caption_en = "Jet ski"
 script = ExtResource("2_data")
 id = &"step_rock"
 stream = ExtResource("as_step_rock")
+takes = Array[AudioStream]([ExtResource("to_step_rock_2"), ExtResource("to_step_rock_3"), ExtResource("to_step_rock_4")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -1495,6 +1582,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"step_brush"
 stream = ExtResource("as_step_brush")
+takes = Array[AudioStream]([ExtResource("to_step_brush_2"), ExtResource("to_step_brush_3"), ExtResource("to_step_brush_4")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -1507,6 +1595,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"step_mud"
 stream = ExtResource("as_step_mud")
+takes = Array[AudioStream]([ExtResource("to_step_mud_2"), ExtResource("to_step_mud_3"), ExtResource("to_step_mud_4")])
 bus = 0
 volume_db = -13.5
 loop = false
@@ -1519,6 +1608,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"step_wet"
 stream = ExtResource("as_step_wet")
+takes = Array[AudioStream]([ExtResource("to_step_wet_2"), ExtResource("to_step_wet_3"), ExtResource("to_step_wet_4")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -1531,6 +1621,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"step_wood"
 stream = ExtResource("as_step_wood")
+takes = Array[AudioStream]([ExtResource("to_step_wood_2"), ExtResource("to_step_wood_3"), ExtResource("to_step_wood_4")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -1543,6 +1634,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"step_steel"
 stream = ExtResource("as_step_steel")
+takes = Array[AudioStream]([ExtResource("to_step_steel_2"), ExtResource("to_step_steel_3"), ExtResource("to_step_steel_4")])
 bus = 0
 volume_db = -10.0
 loop = false
@@ -1555,6 +1647,7 @@ generated = true
 script = ExtResource("2_data")
 id = &"deck_creak"
 stream = ExtResource("cd_deck_creak")
+takes = Array[AudioStream]([ExtResource("to_deck_creak_2"), ExtResource("to_deck_creak_3")])
 bus = 0
 volume_db = -4.0
 loop = false
@@ -1599,6 +1692,7 @@ caption_en = "Fishing boat"
 script = ExtResource("2_data")
 id = &"wings_up"
 stream = ExtResource("as_wings_up")
+takes = Array[AudioStream]([ExtResource("to_wings_up_2")])
 bus = 0
 volume_db = -5.5
 loop = false
@@ -1613,6 +1707,7 @@ caption_en = "Wingbeats"
 script = ExtResource("2_data")
 id = &"crab_scurry"
 stream = ExtResource("as_crab_scurry")
+takes = Array[AudioStream]([ExtResource("to_crab_scurry_2"), ExtResource("to_crab_scurry_3")])
 bus = 0
 volume_db = -13.0
 loop = false

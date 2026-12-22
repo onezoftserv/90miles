@@ -40,9 +40,18 @@ extends RefCounted
 ## la-farera: a talk returns as `offered` the favour whose offer it played, the first favour's on a
 ## first meeting included (`asked` stays the favour asked in turn), and that offer counts as heard, so
 ## what a rule lays for the first favour (Caridad's drums) goes down at its offer too.
+## nadie-empieza-de-cero (npcs-dialogue "Nobody starts over"): a rotating state starts, for each player, at the line they
+## have not heard in the runs before, else at the one heard longest ago; and of the variants of a state with
+## the same priority and the same conditions, the one they have not heard plays (YaDicho).
+## se-corrio-la-bola (npcs-dialogue "Word gets round"): the lines of the state `noticias` are what the NPC has to say about
+## what is going on: each names its topic (`slot`) and when it holds (`conditions`), and a player is told a
+## topic once a run by each NPC (`fresh_news`, `mark_told`, `with_news`).
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
+const NEWS: StringName = &"noticias"
+## Talk a role words with something to know in it: the news goes before it, not in its place.
+const TELLS: Array[StringName] = [&"waiting", &"demand", &"chat_paid", &"chat_bribed"]
 ## The prompt's words, with one %s for the NPC's name: talking, and handing over the favour.
 const PROMPT: StringName = &"prompt"
 const QUEST_PROMPT: String = "%s_prompt"
@@ -78,6 +87,8 @@ var _visits: Dictionary[String, int] = {}
 var _heard: Dictionary[String, bool] = {}
 # las-nasas: quest id -> someone in the party heard its offer.
 var _asked: Dictionary[StringName, bool] = {}
+# se-corrio-la-bola: "topic|player key" -> that player was told about it.
+var _told: Dictionary[String, bool] = {}
 # lo-que-si-hay: the favours the island the NPC stands on has nothing for.
 var _not_here: Array[StringName] = []
 
@@ -267,6 +278,57 @@ func state_lines(named: StringName, key: int, actor: PlayerBody = null) -> Array
 	return _lines_of(named, key, actor)
 
 
+## se-corrio-la-bola: what the NPC has to say to `actor` about what is going on: a line of the first topic, in file
+## order, that holds for them and that the player `key` was not told; of a topic's ways to say it, the one
+## not heard yet, or heard longest ago. Null with nothing new.
+func fresh_news(key: int, actor: PlayerBody) -> DialogueLineData:
+	var best: DialogueLineData = null
+	for line: DialogueLineData in _news_lines():
+		if best != null and line.slot != best.slot:
+			continue
+		if _told.has("%s|%d" % [line.slot, key]) or not ConditionCheck.all_hold(line.conditions, actor):
+			continue
+		if best == null or YaDicho.place_for(key, line.id) < YaDicho.place_for(key, best.id):
+			best = line
+	return best
+
+
+## se-corrio-la-bola: the player `key` was told the topic of `line`.
+func mark_told(line: DialogueLineData, key: int) -> void:
+	_told["%s|%d" % [line.slot, key]] = true
+
+
+## se-corrio-la-bola: the place of `line` in the state `noticias` (a call over the head names it so).
+func news_index(line: DialogueLineData) -> int:
+	return _news_lines().find(line)
+
+
+## se-corrio-la-bola: the talk `lines` with the news for `actor` in it, if there is any: in the place of the chat, before
+## what a role tells (`TELLS`), or after the greeting of somebody the NPC knows from another run. A
+## stranger is introduced first, and a talk about anything else stays as it is.
+func with_news(lines: Array[StringName], key: int, actor: PlayerBody) -> Array[StringName]:
+	var opens := entry_of(lines[0]) if not lines.is_empty() else null
+	if opens == null or actor == null:
+		return lines
+	var known: bool = actor.known_by.get(npc.id, 0) > 0
+	# A chat with conditions is already about this very moment (the hurricane blowing).
+	if not ((opens.state == CHAT and opens.conditions.is_empty()) or TELLS.has(opens.state) or (opens.state == GREET and known)):
+		return lines
+	var line := fresh_news(key, actor)
+	if line == null:
+		return lines
+	mark_told(line, key)
+	var out: Array[StringName] = lines.duplicate()
+	var at: int = 0
+	if opens.state == CHAT:
+		out.remove_at(0)
+	elif opens.state == GREET:
+		while at < out.size() and entry_of(out[at]).state == GREET:
+			at += 1
+	out.insert(at, line.id)
+	return out
+
+
 ## The one-line form of state `named` in `locale`, its %s filled with the NPC's name (a role's
 ## prompt: "Darle algo a %s"); "" when the dialogue has no such state.
 func form_text(named: StringName, locale: String) -> String:
@@ -324,6 +386,12 @@ func done_flag(of_favour: QuestData = null) -> StringName:
 	return StringName(DONE_FLAG % asked.id) if asked != null else &""
 
 
+# se-corrio-la-bola: every line of the state `noticias`, in file order.
+func _news_lines() -> Array[DialogueLineData]:
+	var state := _state(NEWS)
+	return state.lines if state != null else [] as Array[DialogueLineData]
+
+
 func _quest_state(form: String) -> StringName:
 	return StringName(form % quest.id)
 
@@ -377,24 +445,35 @@ func _asked_first(actor: PlayerBody) -> QuestData:
 
 ## The entry of state `named` that plays for `actor`: of those whose conditions hold for them, the
 ## one with the highest priority, the first in file order on a tie. An entry with no conditions
-## always holds; with no actor, only those do. Null when the dialogue has no such state.
-func _state(named: StringName, actor: PlayerBody = null) -> DialogueStateData:
+## always holds; with no actor, only those do. Null when the dialogue has no such state. nadie-empieza-de-cero: of
+## the entries tied under the same conditions, the one the player `key` has not heard, or heard longest ago.
+func _state(named: StringName, actor: PlayerBody = null, key: int = 0) -> DialogueStateData:
 	if dialogue == null:
 		return null
 	var best: DialogueStateData = null
 	for state: DialogueStateData in dialogue.states:
-		if state == null or state.state != named or (best != null and state.priority <= best.priority):
+		if state == null or state.state != named or (best != null and state.priority < best.priority):
+			continue
+		if best != null and state.priority == best.priority and not _fresher(state, best, key):
 			continue
 		if state.conditions.is_empty() or (actor != null and ConditionCheck.all_hold(state.conditions, actor)):
 			best = state
 	return best
 
 
+# nadie-empieza-de-cero: whether `state` says to the player `key` what `best` would, in words heard less lately.
+func _fresher(state: DialogueStateData, best: DialogueStateData, key: int) -> bool:
+	if state.lines.is_empty() or best.lines.is_empty() or state.conditions != best.conditions:
+		return false
+	return YaDicho.place_for(key, state.lines[0].id) < YaDicho.place_for(key, best.lines[0].id)
+
+
 # The ids `key` hears from the state `named`: all of a SEQUENCE in order; of a CYCLE the next
-# one for that player; of a RANDOM_ONE one picked from the run seed and their visit.
+# one for that player (nadie-empieza-de-cero: the ones never heard first); of a RANDOM_ONE one picked from the run
+# seed and their visit.
 func _lines_of(named: StringName, key: int, actor: PlayerBody = null) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	var state := _state(named, actor)
+	var state := _state(named, actor, key)
 	if state == null or state.lines.is_empty():
 		return ids
 	if state.pick == DialogueStateData.Pick.SEQUENCE:
@@ -404,8 +483,8 @@ func _lines_of(named: StringName, key: int, actor: PlayerBody = null) -> Array[S
 	var count_key: String = "%s|%d" % [named, key]
 	var visit: int = _visits.get(count_key, 0)
 	_visits[count_key] = visit + 1
-	var at: int = visit
 	if state.pick == DialogueStateData.Pick.RANDOM_ONE:
-		at = absi(hash(Vector3i(run_seed, key, visit)))
-	ids.append(state.lines[at % state.lines.size()].id)
+		ids.append(state.lines[absi(hash(Vector3i(run_seed, key, visit))) % state.lines.size()].id)
+	else:
+		ids.append(YaDicho.in_order(state.lines, key)[visit % state.lines.size()].id)
 	return ids

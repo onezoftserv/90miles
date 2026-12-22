@@ -25,3 +25,4 @@ name_es = "Garrido"
 name_en = "Garrido"
 call_sound_id = &"voice_call"
 call_pitch = 0.8
+remembers_across_runs = true
