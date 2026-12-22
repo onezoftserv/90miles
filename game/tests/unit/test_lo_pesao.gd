@@ -47,7 +47,7 @@ func _start(players: int = 1) -> void:
 	keeper.name = HeavyLoads.NAME
 	session.add_child(keeper)
 	keeper.set_physics_process(false)
-	keeper.setup(session, null, 0, 0, false)
+	keeper.setup(session, null, 0, false)
 
 
 func _sure() -> HeavyTable:
@@ -284,7 +284,6 @@ func test_a_launch_lays_the_drum_back_by_the_raft() -> void:
 func test_a_find_left_by_the_raft_rides_to_the_next_island() -> void:
 	_start()
 	var raft := _raft()
-	keeper._journey_index = 3
 	var near := keeper.lay(BATTERY, raft.position + Vector2(20.0, 0.0))
 	var second := keeper.lay(MOTOR, raft.position + Vector2(-20.0, 0.0))
 	var far := keeper.lay(DRUM, raft.position + Vector2(200.0, 0.0))
@@ -303,6 +302,16 @@ func test_a_find_left_by_the_raft_rides_to_the_next_island() -> void:
 	assert_lte(next.loads[0].position.distance_to(site), 24.0, "within a tile of the raft site")
 	assert_false(session.has_meta(HeavyLoads.CARGO_META), "unloaded once")
 	keeper = next
+
+
+func test_a_split_partys_second_raft_adds_its_find() -> void:
+	_start()
+	var raft := _raft()
+	keeper.lay(BATTERY, raft.position + Vector2(20.0, 0.0))
+	keeper.load_cargo(raft)
+	keeper.lay(MOTOR, raft.position + Vector2(20.0, 0.0))
+	keeper.load_cargo(raft)
+	assert_eq((session.get_meta(HeavyLoads.CARGO_META) as Dictionary)["items"], [BATTERY, MOTOR] as Array[StringName], "the first one is still aboard")
 
 
 func test_a_favour_finds_and_takes_what_was_brought() -> void:

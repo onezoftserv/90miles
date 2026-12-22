@@ -721,7 +721,7 @@ func test_an_outboard_carried_to_the_fitting_job_goes_in() -> void:
 	keeper.name = HeavyLoads.NAME
 	session.add_child(keeper)
 	keeper.set_physics_process(false)
-	keeper.setup(session, null, 0, 0, false)
+	keeper.setup(session, null, 0, false)
 	var raft := (load("res://scenes/structures/raft.tscn") as PackedScene).instantiate() as Raft
 	raft.position = Vector2(400, 200)
 	session.add_child(raft)

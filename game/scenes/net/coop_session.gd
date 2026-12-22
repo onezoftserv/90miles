@@ -174,6 +174,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"heading_locked": TYPE_INT,
 	# seguir-la-aguja: the indexes of the islands whose departure the party turned away from the needle.
 	"needle_declined": TYPE_PACKED_INT32_ARRAY,
+	# el-ultimo-en-llegar: how the run ended without a landing (IslandTravel.Ended), 0 while it goes on.
+	"ended": TYPE_INT,
 }
 ## The most players in a `waiting` list or an arrivals message: a sanity bound on a host message,
 ## not the player cap. Dropped bodies hold no place in the cap, so four connected players and dropped
@@ -214,6 +216,9 @@ var local_pinta: String = ""
 ## Host (la-pinta): each peer's checked pinta, by peer id; the spawner hands it to every peer.
 var _pintas: Dictionary[int, String] = {}
 var phase: Phase = Phase.RUN
+## Host (el-ultimo-en-llegar): this run has its summary up. A dropped player still takes its body back
+## and sees the summary; anyone else who joins waits in the lobby for the rematch, with no body.
+var run_over: bool = false
 ## Where creature ids are read from (the game's content unless a test sets another).
 var creature_catalog: ContentCatalog = null
 ## Host time in seconds for the rate limits. Tests replace it.
@@ -404,7 +409,7 @@ func request_join(player_name: String, player_id: String, player_secret: String,
 ## Host (coop-party-run): whether the party has MAX_PLAYERS already: the lobby's names, or in the
 ## run the players still connected (a dropped player keeps its body but not its place).
 func party_full() -> bool:
-	if phase == Phase.RUN and _started:
+	if phase == Phase.RUN and _started and not run_over:
 		return _bodies.size() - _dropped.size() >= MAX_PLAYERS
 	var present: int = 0
 	for peer_id: int in roster:
@@ -438,9 +443,9 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	if not reclaimed:
 		roster[sender] = GameSettings.clean_name(player_name, default_name(roster))
-		if _started and phase == Phase.RUN:
+		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
-	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN, owner_map(), _removed, _removed_causes)
+	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
 	# After the reply, whose owner map puts every body under its current peer (crossing-late-join).
 	if _started and phase == Phase.RUN and body(sender) != null and has_node(^"Routes"):
 		(get_node(^"Routes") as IslandRoutes).send_progress(sender)
@@ -1814,7 +1819,7 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 func _on_peer_connected(peer_id: int) -> void:
 	if not roster.has(peer_id):
 		_awaiting[peer_id] = JOIN_TIMEOUT_S
-	elif phase == Phase.RUN:
+	elif phase == Phase.RUN and not run_over:
 		_admit(peer_id)
 
 
