@@ -17,3 +17,5 @@ id = &"teniente_delgado"
 name_es = "La teniente Delgado"
 name_en = "Lieutenant Delgado"
 portrait = ExtResource("2_portrait")
+talk_sound_id = &"habla_saxo"
+talk_pitch = 1.41

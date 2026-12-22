@@ -351,12 +351,6 @@ text_es = "En el noventa y tres me comí una cáscara de toronja frita y dije qu
 text_en = "In ninety-three I ate fried grapefruit peel and called it steak. Bring me something, I don't want a repeat."
 emotion = 5
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_hungry_1"), SubResource("Line_tomas_hungry_2")])
-
 [sub_resource type="Resource" id="Line_tomas_fed_1"]
 script = ExtResource("3_line")
 id = &"tomas_fed_1"
@@ -375,12 +369,6 @@ text_es = "Gracias, mijo. Un viejo come poco, pero come."
 text_en = "Thanks, mijo. An old man eats little, but he eats."
 emotion = 7
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_fed_1"), SubResource("Line_tomas_fed_2")])
-
 [sub_resource type="Resource" id="Line_tomas_food_full"]
 script = ExtResource("3_line")
 id = &"tomas_food_full"
@@ -388,12 +376,6 @@ speaker_id = &"tomas"
 text_es = "No, no, que a mi edad se come poquito. Guárdalo pa' los muchachos."
 text_en = "No, no, at my age you don't eat much. Save it for the young ones."
 emotion = 7
-
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_full")])
 
 [sub_resource type="Resource" id="Line_tomas_food_refused"]
 script = ExtResource("3_line")
@@ -404,12 +386,6 @@ text_en = "That? In ninety-four I saw a man eat that on a tractor inner tube. Th
 text_es_soft = "¿Eso? En el noventa y cuatro vi a uno comerse eso en una cámara de tractor. Se enteró el Estrecho entero."
 text_en_soft = "That? In ninety-four I saw a man eat that on a tractor inner tube. The whole Straits found out."
 emotion = 4
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_refused")])
 
 [sub_resource type="Resource" id="Line_tomas_sign_el_pilote_1"]
 script = ExtResource("3_line")
@@ -839,6 +815,107 @@ script = ExtResource("4_condition")
 kind = 29
 chain_family = 7
 
+[sub_resource type="Resource" id="Line_tomas_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_turbonada_b"
+speaker_id = &"tomas"
+text_es = "En el noventa y tres la ducha era así: sin aviso, sin jabón y sin horario. Saca los pomos."
+text_en = "In ninety-three the shower was like this: no warning, no soap, no schedule. Get the bottles out."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_neblina_b"
+speaker_id = &"tomas"
+text_es = "En el setenta y uno también nos pidieron confiar sin ver na'. Aquí, por lo menos, hay brisa."
+text_en = "In seventy-one they also asked us to trust them without seeing a thing. Here, at least, there's a breeze."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_caloron_b"
+speaker_id = &"tomas"
+text_es = "En el setenta corté caña con un sol así. El sol cumplió la meta. Nosotros no."
+text_en = "In seventy I cut cane under a sun like this. The sun met its quota. We didn't."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_acta_b"
+speaker_id = &"tomas"
+text_es = "En el ochenta me abrieron un expediente. Quedó tan gordo que aguantaba la puerta."
+text_en = "In eighty they opened a file on me. It got so fat they used it as a doorstop."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_final_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_final_b"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro venía apurao. Hoy vengo despacio y con mejor compañía."
+text_en = "In ninety-four I came in a hurry. Today I'm taking it slow, and in better company."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_manglar_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_manglar_b"
+speaker_id = &"tomas"
+text_es = "En el ochenta y uno entré en un mangle a buscar carbón. El mangle ganó."
+text_en = "In eighty-one I went into a mangrove for charcoal. The mangrove won."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_faro_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_faro_b"
+speaker_id = &"tomas"
+text_es = "En el setenta y cinco hubo un plan pa' arreglar to's los faros. El plan quedó precioso."
+text_en = "In seventy-five there was a plan to fix every lighthouse. The plan turned out beautiful."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_piedra_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_piedra_b"
+speaker_id = &"tomas"
+text_es = "En el setenta y ocho subí el Turquino y me dieron un diploma. Aquí dan un chichón."
+text_en = "In seventy-eight I climbed Turquino and they gave me a diploma. Here you get a bump on the head."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_yates"]
+script = ExtResource("4_condition")
+kind = 41
+ref_id = &"yates"
+
+[sub_resource type="Resource" id="Cond_noticias_no_yates"]
+script = ExtResource("4_condition")
+kind = 41
+ref_id = &"yates"
+negate = true
+
+[sub_resource type="Resource" id="Line_tomas_noticias_naufragio_b"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_naufragio_b"
+speaker_id = &"tomas"
+text_es = "En el ochenta y seis un barco así trajo manzanas de Bulgaria. Todavía me acuerdo de la mía."
+text_en = "In eighty-six a ship like that brought apples from Bulgaria. I still remember mine."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
 [sub_resource type="Resource" id="Line_tomas_noticias_naufragio"]
 script = ExtResource("3_line")
 id = &"tomas_noticias_naufragio"
@@ -847,15 +924,163 @@ text_es = "En el sesenta y uno nos mandaban barcos llenos de tractores sin gomas
 text_en = "In sixty-one they sent us ships full of tractors with no tires. This one brought shade."
 emotion = 5
 slot = &"naufragio"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
+[sub_resource type="Resource" id="Line_tomas_noticias_yates"]
+script = ExtResource("3_line")
+id = &"tomas_noticias_yates"
+speaker_id = &"tomas"
+text_es = "En el sesenta y uno me dijeron que los yates eran de to's. Ahora sí: de to's los peces."
+text_en = "In sixty-one they told me the yachts belonged to everyone. Now they do: to every fish."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
 
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_noticias_murio"), SubResource("Line_tomas_noticias_companero_murio"), SubResource("Line_tomas_noticias_volvio"), SubResource("Line_tomas_noticias_turbonada"), SubResource("Line_tomas_noticias_neblina"), SubResource("Line_tomas_noticias_caloron"), SubResource("Line_tomas_noticias_rota"), SubResource("Line_tomas_noticias_companero_quedo"), SubResource("Line_tomas_noticias_acta"), SubResource("Line_tomas_noticias_ciclon"), SubResource("Line_tomas_noticias_final"), SubResource("Line_tomas_noticias_cielo"), SubResource("Line_tomas_noticias_manglar"), SubResource("Line_tomas_noticias_faro"), SubResource("Line_tomas_noticias_piedra"), SubResource("Line_tomas_noticias_naufragio")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_noticias_murio"), SubResource("Line_tomas_noticias_companero_murio"), SubResource("Line_tomas_noticias_volvio"), SubResource("Line_tomas_noticias_turbonada"), SubResource("Line_tomas_noticias_turbonada_b"), SubResource("Line_tomas_noticias_neblina"), SubResource("Line_tomas_noticias_neblina_b"), SubResource("Line_tomas_noticias_caloron"), SubResource("Line_tomas_noticias_caloron_b"), SubResource("Line_tomas_noticias_rota"), SubResource("Line_tomas_noticias_companero_quedo"), SubResource("Line_tomas_noticias_acta"), SubResource("Line_tomas_noticias_acta_b"), SubResource("Line_tomas_noticias_ciclon"), SubResource("Line_tomas_noticias_final"), SubResource("Line_tomas_noticias_final_b"), SubResource("Line_tomas_noticias_cielo"), SubResource("Line_tomas_noticias_manglar"), SubResource("Line_tomas_noticias_manglar_b"), SubResource("Line_tomas_noticias_faro"), SubResource("Line_tomas_noticias_faro_b"), SubResource("Line_tomas_noticias_piedra"), SubResource("Line_tomas_noticias_piedra_b"), SubResource("Line_tomas_noticias_naufragio"), SubResource("Line_tomas_noticias_naufragio_b"), SubResource("Line_tomas_noticias_yates")])
+
+[sub_resource type="Resource" id="Line_tomas_fed_3"]
+script = ExtResource("3_line")
+id = &"tomas_fed_3"
+speaker_id = &"tomas"
+text_es = "En el setenta corté caña por un plato peor que este. Este me lo dieron de gratis. Voy ganando."
+text_en = "In seventy I cut cane for a worse plate than this. This one I got for free. I'm coming out ahead."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tomas_fed_4"]
+script = ExtResource("3_line")
+id = &"tomas_fed_4"
+speaker_id = &"tomas"
+text_es = "En el noventa y uno me comí un picadillo que nunca dijo de qué era. Esto por lo menos se presenta."
+text_en = "In ninety-one I ate some ground meat that never said what it was. At least this introduces itself."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tomas_fed_5"]
+script = ExtResource("3_line")
+id = &"tomas_fed_5"
+speaker_id = &"tomas"
+text_es = "Esto es comida, carajo. En el noventa y tres un plato así se celebraba con himno y to'."
+text_en = "Now this is food, carajo. In ninety-three a plate like this called for the anthem."
+text_es_soft = "Esto es comida, caray. En el noventa y tres un plato así se celebraba con himno y to'."
+text_en_soft = "Now this is food, caray. In ninety-three a plate like this called for the anthem."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_fed_1"), SubResource("Line_tomas_fed_2"), SubResource("Line_tomas_fed_3"), SubResource("Line_tomas_fed_4"), SubResource("Line_tomas_fed_5")])
+
+[sub_resource type="Resource" id="Line_tomas_hungry_3"]
+script = ExtResource("3_line")
+id = &"tomas_hungry_3"
+speaker_id = &"tomas"
+text_es = "En el sesenta y dos me dieron la libreta y me dijeron que era por un ratico. Tengo hambre, mijo."
+text_en = "In sixty-two they handed me the ration book and said it was just for a little while. I'm hungry, mijo."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_tomas_hungry_4"]
+script = ExtResource("3_line")
+id = &"tomas_hungry_4"
+speaker_id = &"tomas"
+text_es = "En el ochenta y uno juré que no pasaba más hambre. Y mírame. ¿Qué hay de comer, carajo?"
+text_en = "In eighty-one I swore I'd never go hungry again. And look at me. What's to eat, carajo?"
+text_es_soft = "En el ochenta y uno juré que no pasaba más hambre. Y mírame. ¿Qué hay de comer, caray?"
+text_en_soft = "In eighty-one I swore I'd never go hungry again. And look at me. What's to eat, caray?"
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_hungry_1"), SubResource("Line_tomas_hungry_2"), SubResource("Line_tomas_hungry_3"), SubResource("Line_tomas_hungry_4")])
+
+[sub_resource type="Resource" id="Line_tomas_food_full_2"]
+script = ExtResource("3_line")
+id = &"tomas_food_full_2"
+speaker_id = &"tomas"
+text_es = "En el noventa y tres yo soñaba con decir esto: no, gracias, 'toy lleno."
+text_en = "In ninety-three I used to dream of saying this: no, thanks, I'm full."
+emotion = 7
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_full"), SubResource("Line_tomas_food_full_2")])
+
+[sub_resource type="Resource" id="Line_tomas_food_refused_2"]
+script = ExtResource("3_line")
+id = &"tomas_food_refused_2"
+speaker_id = &"tomas"
+text_es = "Crudo, podrido o sin nombre, no, mijo. Yo llegué a viejo por lo que no me comí."
+text_en = "Raw, rotten or nameless: no, mijo. I got this old because of what I didn't eat."
+emotion = 4
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_refused"), SubResource("Line_tomas_food_refused_2")])
+
+[sub_resource type="Resource" id="Line_tomas_con_papo_1"]
+script = ExtResource("3_line")
+id = &"tomas_con_papo_1"
+speaker_id = &"tomas"
+text_es = "En el cincuenta y siete yo me monté en un Chevy igualito al tuyo."
+text_en = "In fifty-seven I rode in a Chevy just like yours."
+
+[sub_resource type="Resource" id="Line_tomas_con_papo_2"]
+script = ExtResource("3_line")
+id = &"tomas_con_papo_2"
+speaker_id = &"papo"
+text_es = "Era el mismo, Tomás. Y tiene las mismas gomas."
+text_en = "Same one, Tomás. Same tires, too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_papo"]
+script = ExtResource("2_state")
+state = &"con_papo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_con_papo_1"), SubResource("Line_tomas_con_papo_2")])
+
+[sub_resource type="Resource" id="Line_tomas_con_dayana_1"]
+script = ExtResource("3_line")
+id = &"tomas_con_dayana_1"
+speaker_id = &"tomas"
+text_es = "En el sesenta me sacaron una muela sin anestesia. Con un trago y ya."
+text_en = "In sixty they pulled my tooth with no anesthesia. A drink, and that was it."
+
+[sub_resource type="Resource" id="Line_tomas_con_dayana_2"]
+script = ExtResource("3_line")
+id = &"tomas_con_dayana_2"
+speaker_id = &"dayana"
+text_es = "Igual que ahora, Tomás. Bueno, ahora no hay trago."
+text_en = "Same as now, Tomás. Well, now there's no drink."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_dayana"]
+script = ExtResource("2_state")
+state = &"con_dayana"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_con_dayana_1"), SubResource("Line_tomas_con_dayana_2")])
+
+[sub_resource type="Resource" id="Line_tomas_join_again_b_1"]
+script = ExtResource("3_line")
+id = &"tomas_join_again_b_1"
+speaker_id = &"tomas"
+text_es = "En el ochenta y tres esperé una guagua nueve horas, y llegó llena. ¿Hay sitio pa' mí o no? En balsa, no."
+text_en = "In eighty-three I waited nine hours for a guagua, and it came full. Is there room for me or not? No rafts."
+emotion = 3
+
+[sub_resource type="Resource" id="State_join_again_b"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_join_again_b_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tomas"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_hull"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_hull_otra_vez"), SubResource("State_greet_hull_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_hull"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_hull_otra_vez"), SubResource("State_greet_hull_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_join_again_b")])
 id = &"tomas_talk"

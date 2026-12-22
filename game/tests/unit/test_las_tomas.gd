@@ -49,7 +49,8 @@ func test_a_signal_is_always_itself() -> void:
 func test_the_takes_are_tracked_files_named_by_their_sound() -> void:
 	var with_takes: int = 0
 	for entry: SoundData in bank.entries:
-		if entry.takes.is_empty():
+		# A voice's takes are its vowels (test_la_habladera).
+		if entry.takes.is_empty() or entry.bus == SoundData.Bus.TALK:
 			continue
 		with_takes += 1
 		assert_false(entry.loop, "%s plays once" % entry.id)

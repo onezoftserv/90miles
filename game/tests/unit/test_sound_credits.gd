@@ -11,7 +11,7 @@ func _credits_md() -> String:
 
 
 func test_every_tracked_sound_is_credited() -> void:
-	for folder: String in [SoundBank.SFX_FOLDER, SoundBank.LOOPS_FOLDER]:
+	for folder: String in [SoundBank.SFX_FOLDER, SoundBank.LOOPS_FOLDER, SoundBank.TALK_FOLDER]:
 		assert_eq(SoundCreditChecks.check_folder(folder.trim_suffix("/"), _credits_md()), PackedStringArray(), folder)
 
 

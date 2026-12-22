@@ -95,11 +95,25 @@ speaker_id = &"mirta"
 text_es = "Llévatelo, que tú lo cuidas mejor que el Estado."
 text_en = "Take it, you'll look after it better than the State."
 
+[sub_resource type="Resource" id="Line_mirta_trade_ok_3"]
+script = ExtResource("3_line")
+id = &"mirta_trade_ok_3"
+speaker_id = &"mirta"
+text_es = "Hecho. Si preguntan, esto te lo trajo la marea."
+text_en = "Done. If anybody asks, the tide brought it to you."
+
+[sub_resource type="Resource" id="Line_mirta_trade_ok_4"]
+script = ExtResource("3_line")
+id = &"mirta_trade_ok_4"
+speaker_id = &"mirta"
+text_es = "Negocio redondo. Las moscas son testigos."
+text_en = "A fair deal. The flies are my witnesses."
+
 [sub_resource type="Resource" id="State_trade_ok"]
 script = ExtResource("2_state")
 state = &"trade_ok"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_ok_1"), SubResource("Line_mirta_trade_ok_2")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_ok_1"), SubResource("Line_mirta_trade_ok_2"), SubResource("Line_mirta_trade_ok_3"), SubResource("Line_mirta_trade_ok_4")])
 
 [sub_resource type="Resource" id="Line_mirta_trade_gift_1"]
 script = ExtResource("3_line")
@@ -115,11 +129,18 @@ speaker_id = &"mirta"
 text_es = "Gracias, mijo. Así sí se conversa."
 text_en = "Thanks, mijo. Now we can talk."
 
+[sub_resource type="Resource" id="Line_mirta_trade_gift_3"]
+script = ExtResource("3_line")
+id = &"mirta_trade_gift_3"
+speaker_id = &"mirta"
+text_es = "¿Y esto a santo de qué? No, no me digas, que si me explicas te lo devuelvo."
+text_en = "And what's this for? No, don't tell me: if you explain it, I'll have to give it back."
+
 [sub_resource type="Resource" id="State_trade_gift"]
 script = ExtResource("2_state")
 state = &"trade_gift"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_gift_1"), SubResource("Line_mirta_trade_gift_2")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_gift_1"), SubResource("Line_mirta_trade_gift_2"), SubResource("Line_mirta_trade_gift_3")])
 
 [sub_resource type="Resource" id="Line_mirta_trade_short_1"]
 script = ExtResource("3_line")
@@ -128,11 +149,25 @@ speaker_id = &"mirta"
 text_es = "Con eso no te alcanza, corazón."
 text_en = "That won't cover it, sweetheart."
 
+[sub_resource type="Resource" id="Line_mirta_trade_short_2"]
+script = ExtResource("3_line")
+id = &"mirta_trade_short_2"
+speaker_id = &"mirta"
+text_es = "Te falta, corazón. Yo no vendo por escamas."
+text_en = "You're short, sweetheart. That'll buy the scales, not the fish."
+
+[sub_resource type="Resource" id="Line_mirta_trade_short_3"]
+script = ExtResource("3_line")
+id = &"mirta_trade_short_3"
+speaker_id = &"mirta"
+text_es = "Cuenta otra vez, corazón, que yo ya conté."
+text_en = "Count again, sweetheart. I already did."
+
 [sub_resource type="Resource" id="State_trade_short"]
 script = ExtResource("2_state")
 state = &"trade_short"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_short_1")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_short_1"), SubResource("Line_mirta_trade_short_2"), SubResource("Line_mirta_trade_short_3")])
 
 [sub_resource type="Resource" id="Line_mirta_trade_no_value_1"]
 script = ExtResource("3_line")
@@ -141,11 +176,18 @@ speaker_id = &"mirta"
 text_es = "Eso no vale ni pa' carnada."
 text_en = "That's not even worth using as bait."
 
+[sub_resource type="Resource" id="Line_mirta_trade_no_value_2"]
+script = ExtResource("3_line")
+id = &"mirta_trade_no_value_2"
+speaker_id = &"mirta"
+text_es = "Si cojo eso, te tengo que cobrar el viaje a la basura."
+text_en = "If I took that, I'd have to charge you for hauling the trash."
+
 [sub_resource type="Resource" id="State_trade_no_value"]
 script = ExtResource("2_state")
 state = &"trade_no_value"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_no_value_1")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_no_value_1"), SubResource("Line_mirta_trade_no_value_2")])
 
 [sub_resource type="Resource" id="Line_mirta_trade_sold_out_1"]
 script = ExtResource("3_line")
@@ -154,11 +196,18 @@ speaker_id = &"mirta"
 text_es = "De eso ya no me queda."
 text_en = "I'm all out of that."
 
+[sub_resource type="Resource" id="Line_mirta_trade_sold_out_2"]
+script = ExtResource("3_line")
+id = &"mirta_trade_sold_out_2"
+speaker_id = &"mirta"
+text_es = "Se fue to', y sin cola, que es lo que más me asombra."
+text_en = "All sold, and without a line, which is what amazes me."
+
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")
 state = &"trade_sold_out"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_sold_out_1")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_sold_out_1"), SubResource("Line_mirta_trade_sold_out_2")])
 
 [sub_resource type="Resource" id="Condition_de_siempre"]
 script = ExtResource("4_condition")
@@ -358,10 +407,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_mirta_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"mirta_noticias_turbonada_b"
+speaker_id = &"mirta"
+text_es = "¡Que se me mojan los pargos! Tú coge el agua, que yo recojo el pescao."
+text_en = "My snappers are getting wet! You catch the water, I'll grab the fish."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_mirta_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"mirta_noticias_neblina_b"
+speaker_id = &"mirta"
+text_es = "Con neblina el pescao ni se seca ni se pudre. Se queda pensando, como un ministro."
+text_en = "In fog the fish won't dry and won't rot. It just sits there thinking, like a government minister."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_mirta_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"mirta_noticias_caloron_b"
+speaker_id = &"mirta"
+text_es = "Así me gusta el sol: sin vergüenza. A los pargos les da color y a mí me da sueño."
+text_en = "That's how I like my sun: shameless. It gives the snappers color, and it gives me a nap."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_mirta_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"mirta_noticias_acta_b"
+speaker_id = &"mirta"
+text_es = "¿Planilla? Tiéndela ahí, al lao de los pargos. Lo que yo seco, dura."
+text_en = "A form? Hang it up there, next to the snappers. What I dry, lasts."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_noticias_murio"), SubResource("Line_mirta_noticias_turbonada"), SubResource("Line_mirta_noticias_neblina"), SubResource("Line_mirta_noticias_caloron"), SubResource("Line_mirta_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_noticias_murio"), SubResource("Line_mirta_noticias_turbonada"), SubResource("Line_mirta_noticias_turbonada_b"), SubResource("Line_mirta_noticias_neblina"), SubResource("Line_mirta_noticias_neblina_b"), SubResource("Line_mirta_noticias_caloron"), SubResource("Line_mirta_noticias_caloron_b"), SubResource("Line_mirta_noticias_acta"), SubResource("Line_mirta_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")

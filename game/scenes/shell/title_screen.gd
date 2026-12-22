@@ -50,6 +50,9 @@ const GROUP_ACTION: String = "Seguir"
 const GROUP_NEW: String = "Viaje nuevo"
 const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 
+## contar-un-fallo: what the first title after a crash says, on the red band.
+const CRASHED: String = "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo»."
+
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
@@ -71,6 +74,7 @@ var settings: GameSettings = null
 @onready var sea: ColorRect = %Sea
 @onready var logo: Label = %Logo
 @onready var flavour: Label = %Flavour
+@onready var goal: Label = %Goal
 @onready var description: Label = %Description
 @onready var version: Label = %Version
 ## A failure to host, on a red band under the description; hidden until show_error (design D6).
@@ -110,6 +114,12 @@ func _ready() -> void:
 	go_on.mouse_entered.connect(go_on.grab_focus)
 	menu[0].grab_focus()
 	_describe(0)
+
+
+## una-meta-a-tu-alcance: under the name of the game, what `perfil` is closest to: the same line the last
+## run's summary ended on. Nothing before the first run.
+func show_goal(perfil: Perfil) -> void:
+	goal.text = Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else ""
 
 
 ## la-pausa-larga: there is a run to go on with, on island `index` on day `day`. The focus goes to it

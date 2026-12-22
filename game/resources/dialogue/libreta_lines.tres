@@ -417,8 +417,8 @@ text_en = "I touched land and the first thing I looked for was the line. There w
 script = ExtResource("3_dl")
 id = &"libreta_landing_3"
 speaker_id = &"player"
-text_es = "La balsa quedó en la orilla, desbaratada. Le di las gracias bajito, pa' que nadie me viera hablándole a unos palos."
-text_en = "The raft stayed on the shore, falling apart. I thanked her quietly, so nobody would see me talking to some sticks."
+text_es = "Miré pa'trás una sola vez. El mar estaba ahí, haciéndose el que no me conoce."
+text_en = "I looked back just once. The sea was there, acting like we'd never met."
 
 [sub_resource type="Resource" id="Line_libreta_landing_4"]
 script = ExtResource("3_dl")

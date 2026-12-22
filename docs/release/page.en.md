@@ -50,6 +50,10 @@ One player opens "Host a game", copies the invitation and sends it. The rest pas
 
 In the same house, that's all. From different houses, the host has to open UDP port 7777 on their router, and some houses can't: then let a friend host. The game walks you through it. And yes, we know: more paperwork.
 
+## When something breaks
+
+Something will, like everything else in this life. Open "Settings", then "Report a problem", press "Copy" and paste it down here, with what you were doing. It carries the version, what computer you have, the island and what you had on you, never your name or your address. The game sends nothing on its own: the only *chivato* (snitch) here is you.
+
 ## Before you hand it to a kid
 
 There is swearing in Spanish and English; Settings has a "No swearing" box. There is cartoon violence against animals, people who die at sea without blood or detail, rum, beer, tobacco, a beach mushroom that makes you see things, smugglers, and a 12-year-old boy who may not make it. We suggest it for ages 16 and up.
