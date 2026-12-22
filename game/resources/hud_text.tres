@@ -529,6 +529,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"stay_said": PackedStringArray("Te sentaste. Por sentarse: %d. Si te alejas, no te quedas.", "You sat down. Still to sit: %d. Walk away and you're not staying."),
 &"stay_said_other": PackedStringArray("%s se quiere quedar a vivir aquí. Hace falta que se sienten to's.", "%s wants to stay and live here. Everyone has to sit down."),
 &"stay_taken_back": PackedStringArray("Te paraste de la silla. El viaje sigue.", "You got up from the chair. The journey goes on."),
+&"left_behind": PackedStringArray("La balsa se fue sin ti. El mar ya trajo más cámaras y palos: arma otra.", "The raft left without you. The sea has brought more tubes and wood: build another."),
 &"rest_bed": PackedStringArray("Durmiendo en la cama de la familia…", "Asleep in the family's bed…"),
 &"rest_bed_storm": PackedStringArray("Con el ciclón encima no se acuesta nadie.", "Nobody lies down with the hurricane on top of us."),
 &"rest_bed_until": PackedStringArray("Te levantas a las %s", "You get up at %s"),
