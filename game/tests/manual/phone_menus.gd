@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=recuerdos|summary|report|settings|front|map]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=recuerdos|summary|report|settings|front|map|libreta]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -34,7 +34,7 @@ func tour() -> void:
 			(shell.screen as TitleScreen).name_prompt.skip()
 			await (page[1] as Callable).call(shell)
 			return
-	for page: Array in [["--only=map", _map]]:
+	for page: Array in [["--only=map", _map], ["--only=libreta", _libreta]]:
 		if page[0] in OS.get_cmdline_user_args():
 			(shell.screen as TitleScreen).name_prompt.skip()
 			(shell.screen as TitleScreen).solo_requested.emit()
@@ -225,8 +225,50 @@ func _lobby(shell: GameShell) -> void:
 			await look("run_" + String(button.name).to_lower(), box as Control)
 			(box as ConfirmBox).cancelled.emit()
 	await _map(menu)
+	await _libreta(menu)
 	shell.back_to_title()
 	await wait(0.5)
+
+
+# A run just begun, and one on its fourth island with something under every heading; then at sea.
+func _libreta(menu: PauseMenu) -> void:
+	if not menu.visible:
+		frame.go_back()
+		await wait(0.3)
+	menu.open_libreta()
+	var page := menu.view as LibretaPage
+	await look("libreta_new", page)
+	var book := LibretaKeeper.of(menu.session).book()
+	for island: int in [2, 3, 4]:
+		book.write_arrival(island, island, {})
+	page.session = null
+	var notes := page.apuntes if page.apuntes != null else Apuntes.new()
+	for id: StringName in [&"land_crab", &"reef_shark", &"soldier"]:
+		notes.observe([id] as Array[StringName], notes.table.watch_s)
+	page.apuntes = notes
+	var album := Perfil.new("user://phone_menus_perfil.cfg")
+	for id: StringName in [&"land_crab", &"reef_shark", &"morena", &"hutia", &"pelican"]:
+		album.keep_seen(id)
+	page.album = album
+	page.way_out = PackedStringArray(["La balsa: 0/6 Madera de la costa, 0/2 Cámara, 0/3 Soga."])
+	page.make_here = PackedStringArray(["· Fogatica: 0/2 Madera de la costa, 0/1 Yesca."])
+	book.seen_to = 6
+	var path: Dictionary = {}
+	for stop: int in range(1, 5):
+		path[stop] = Journey.offers(stop, book.run_seed)[0]
+	page.show_state(book, 4, -1.0, page.locale, path)
+	await look("libreta", page)
+	page.scroll.scroll_vertical = 500
+	await look("libreta_further", page)
+	page.scroll.ensure_control_visible(page.apunte_buttons()[0])
+	await look("libreta_notes", page)
+	await tap_button(page.apunte_buttons()[1])
+	await look("libreta_note_in_use", page)
+	page.scroll.scroll_vertical = 100000
+	await look("libreta_end", page)
+	page.show_state(book, 4, 0.4, page.locale, path)
+	await look("libreta_sea", page)
+	page.back_requested.emit()
 
 
 # The first island as a walk has shown it and whole, then a wide one: seen whole, near, and with marks lit.

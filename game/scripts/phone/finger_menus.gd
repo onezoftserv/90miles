@@ -20,6 +20,9 @@ const BATTERY: String = "Gastar menos batería"
 const LEFT_HAND: String = "Para zurdos"
 ## The marks of the map by name, beside it.
 const MAP_SIDE: float = 128.0
+## From one word to the next beside the libreta's route: a fork's two and its stop's stand between two stops.
+const ROUTE_ROW: float = 13.0
+const ROUTE_WORDS_Y: float = 1.0
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
 ## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
@@ -60,7 +63,7 @@ static func knows(node: Node) -> bool:
 			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
 			or node is CreditsScreen or node is HostLostScreen \
 			or node is TitleScreen or node is PauseMenu or node is LobbyScreen or node is ControlsCard \
-			or node is LicencesPage or node is MapPage
+			or node is LicencesPage or node is MapPage or node is LibretaPage
 
 
 static func lay_out(screen: Node) -> void:
@@ -109,6 +112,8 @@ static func lay_out(screen: Node) -> void:
 		_licences(screen as LicencesPage)
 	elif screen is MapPage:
 		_map(screen as MapPage)
+	elif screen is LibretaPage:
+		_libreta(screen as LibretaPage)
 	if held != null and root.get_viewport().gui_get_focus_owner() == null and held.is_visible_in_tree():
 		held.grab_focus()
 
@@ -525,6 +530,24 @@ static func _map(screen: MapPage) -> void:
 	map.nearer = _step(steps, "+", map.step.bind(1))
 	_move(screen.back_button, side)
 	map.hold(screen, chart)
+
+
+# The notebook stays as it is drawn: it is nearly as large as the picture already. The route's words are the large
+# ones, so it has the whole page to itself but for the miles; which stretch the party is on is written beside it.
+static func _libreta(screen: LibretaPage) -> void:
+	screen.line_px = ROUTE_ROW
+	screen.words_y = ROUTE_WORDS_Y
+	screen.route_title.hide()
+	screen.act_label.hide()
+	# Letters with less air over them: two rows of the usual ones would lie on each other.
+	var close := FontVariation.new()
+	close.base_font = Letra.MENU_FONT
+	close.spacing_top = int(ROUTE_ROW - Letra.MENU_FONT.get_height(Letra.LARGE_FONT_PX))
+	var words := Theme.new()
+	words.default_font = close
+	(screen.get_node(^"%Track") as Control).theme = words
+	screen.back_button.position = Vector2((PhoneFit.BASE.x - FOOT_WIDTH) / 2.0, PhoneFit.BASE.y - TALL - 2.0)
+	screen.back_button.size = Vector2(FOOT_WIDTH, TALL)
 
 
 static func _step(row: Control, sign: String, does: Callable) -> Button:
