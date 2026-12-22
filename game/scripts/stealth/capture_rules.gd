@@ -93,7 +93,7 @@ static func take(session: CoopSession, body: PlayerBody, landing_px: Vector2) ->
 	var peer_id: int = session.peer_of(body)
 	SecretRules.lay_down_for_leaver(session, peer_id, body, landing_px)
 	for slot: InventorySlot in body.inventory.slots:
-		if not slot.is_empty() and not _is_keepsake(body.inventory, slot.item_id):
+		if not slot.is_empty() and not is_keepsake(body.inventory, slot.item_id):
 			slot.clear()
 	body.inventory.changed.emit()
 	body.set_captive(false)
@@ -101,6 +101,7 @@ static func take(session: CoopSession, body: PlayerBody, landing_px: Vector2) ->
 	IslandArrival.hold(body)
 
 
-static func _is_keepsake(inventory: Inventory, id: StringName) -> bool:
+## Whether `id` is a memory brought into the run: nothing that empties a bag takes it.
+static func is_keepsake(inventory: Inventory, id: StringName) -> bool:
 	var item := inventory.item_for(id)
 	return item != null and item.tags.has(DataEnums.ItemTag.KEEPSAKE)

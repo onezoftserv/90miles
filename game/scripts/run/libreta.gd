@@ -137,6 +137,8 @@ func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
 		return {}
 	var line: DialogueLineData = null
 	var deaths: int = facts.get("deaths", 0)
+	# el-que-vuelve: whoever came back is mourned again if they die again.
+	_mourned = mini(_mourned, deaths)
 	if deaths > _mourned and lines.count(MOURNING) > 0:
 		_mourned = deaths
 		line = _next_of(MOURNING)
