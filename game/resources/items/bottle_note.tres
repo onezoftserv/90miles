@@ -10,7 +10,7 @@ script = ExtResource("2_entry")
 id = &"noventa"
 heading_es = "En papel de cartucho"
 heading_en = "On a brown paper bag"
-body_es = "El cartel de Cayo Hueso dice noventa millas. Mi abuelo, que pescó toa' su vida, decía que son más, y que el mar no las cuenta derecho: la corriente se lleva su parte."
+body_es = "El cartel de Cayo Hueso dice noventa millas. Mi abuelo, que pescó to'a su vida, decía que son más, y que el mar no las cuenta derecho: la corriente se lleva su parte."
 body_en = "The sign in Key West says ninety miles. My grandfather, who fished all his life, said it's more, and the sea doesn't count them straight: the current takes its cut."
 tone = &"joke"
 

@@ -52,7 +52,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"suset_chat_4"
 speaker_id = &"suset"
-text_es = "Yamilé habla por las dos. Yo calculo por las dos. Así hemos llega'o hasta aquí."
+text_es = "Yamilé habla por las dos. Yo calculo por las dos. Así hemos llegao hasta aquí."
 text_en = "Yamilé talks for the two of us. I do the math for the two of us. That's how we got this far."
 emotion = 7
 

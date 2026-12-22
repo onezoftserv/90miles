@@ -23,7 +23,7 @@ text_en = "I write it all down here: who lands, who leaves, who lashes sticks to
 script = ExtResource("3_line")
 id = &"eusebio_greet_3"
 speaker_id = &"eusebio"
-text_es = "Ahora, la vista se me cansa. Con un detallito al día yo miro pa'l otro la'o. Si no, cuando pase la lancha, levanto la mano."
+text_es = "Ahora, la vista se me cansa. Con un detallito al día yo miro pa'l otro lao. Si no, cuando pase la lancha, levanto la mano."
 text_en = "Mind you, my eyes get tired. With a little something each day I look the other way. If not, when the patrol boat passes, I raise my hand."
 
 [sub_resource type="Resource" id="State_greet"]
@@ -83,14 +83,14 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_paid_1"), SubRes
 script = ExtResource("3_line")
 id = &"eusebio_chat_paid_1"
 speaker_id = &"eusebio"
-text_es = "Aquí no ha pasa'o na'. En el informe pongo: sin novedad en el cayo."
+text_es = "Aquí no ha pasao na'. En el informe pongo: sin novedad en el cayo."
 text_en = "Nothing has happened here. In the report I'll put: nothing to report on the cay."
 
 [sub_resource type="Resource" id="Line_eusebio_chat_paid_2"]
 script = ExtResource("3_line")
 id = &"eusebio_chat_paid_2"
 speaker_id = &"eusebio"
-text_es = "A mí me dieron un diploma de vigilante destaca'o. Diploma sí; jabón, no."
+text_es = "A mí me dieron un diploma de vigilante destacao. Diploma sí; jabón, no."
 text_en = "They gave me a diploma for outstanding vigilance. A diploma, yes; soap, no."
 emotion = 6
 

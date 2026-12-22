@@ -505,7 +505,7 @@ func _update_interaction(delta: float) -> void:
 	# A press still counting down is dropped when its target is out of reach; a completed one
 	# (a drag) stays, because the dragger walks faster than the body it drags.
 	var target: Interactable = interaction_hold.target
-	if is_instance_valid(target) and not interaction_hold.completed 			and global_position.distance_to(target.global_position) > HOLD_REACH_PX:
+	if is_instance_valid(target) and not interaction_hold.completed 			and target.distance_from(global_position) > HOLD_REACH_PX:
 		interaction_hold.cancel(self)
 	# Only a fresh press picks a target; holding while walking into reach does nothing.
 	if pressed:

@@ -124,7 +124,7 @@ func _capture_five() -> void:
 	await _save("strip_five.png")
 
 
-# Halfway up the nearest palm: "[E] Trepar Mata de coco" with its ring half full.
+# Halfway up the nearest palm: "[E] Trepar la mata de coco" with its ring half full.
 func _capture_ring() -> void:
 	var palm := _shell.island.get_node(^"Palms").get_child(0) as Palm
 	await _place(palm.global_position + Vector2(-6.0, 4.0))

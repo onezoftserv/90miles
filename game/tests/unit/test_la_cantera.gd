@@ -95,12 +95,12 @@ func test_the_rocky_key_lists_the_quarry() -> void:
 
 func test_the_landing_line_is_cuban_speech_in_both_languages() -> void:
 	var quarry: ChainVariantData = chain.variant(QUARRY)
-	assert_eq(quarry.landing_line("es"), "Bloques corta'os... Esto fue una cantera. Por ahí tiene que haber agua.")
+	assert_eq(quarry.landing_line("es"), "Bloques cortaos... Esto fue una cantera. Por ahí tiene que haber agua.")
 	assert_eq(quarry.landing_line("en"), "Cut blocks... This was a quarry. There's got to be water somewhere.")
 	var digits := RegEx.create_from_string("[0-9]")
 	for line: String in [quarry.landing_line_es, quarry.landing_line_en, quarry.description_es, quarry.description_en]:
 		assert_null(digits.search(line), "no digits: %s" % line)
-	assert_string_contains(quarry.landing_line_es, "corta'os", "spoken contractions")
+	assert_string_contains(quarry.landing_line_es, "cortaos", "spoken contractions")
 	assert_string_contains(quarry.description_es, "pa' ", "and in its lore")
 
 

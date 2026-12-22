@@ -19,7 +19,7 @@ const COAST: StringName = &"coast_cay"
 const CROSSING_SEA_Z: int = -40
 const CROSSING_DECK_Z: int = -20
 const OVERHEAD_Z: int = 20
-## cada-cual-su-nombre: speech over every name, so a teammate standing close covers no word.
+## una-sola-cuenta: speech over every name, so a teammate standing close covers no word.
 const SPEECH_Z: int = OVERHEAD_Z + 1
 ## Frames a two-tile walk may take at walking speed, with room to spare.
 const WALK_FRAMES: int = 240

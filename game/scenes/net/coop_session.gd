@@ -19,7 +19,7 @@ extends Node2D
 signal player_spawned(peer_id: int, body: PlayerBody)
 ## Client: the host's world state arrived.
 signal world_state_received(state: Dictionary)
-## Client, cada-cual-su-nombre: the host says the run has lasted `seconds` (on a join, then with the sky).
+## Client, una-sola-cuenta: the host says the run has lasted `seconds` (on a join, then with the sky).
 signal run_age_received(seconds: float)
 ## Host: a client dropped; its player is now downed for DISCONNECT_DOWNED_S.
 signal player_disconnected(peer_id: int)
@@ -30,6 +30,8 @@ signal player_removed(peer_id: int, last_position: Vector2)
 signal host_lost
 ## A quick-chat phrase is shown over `peer_id`'s player (on every peer).
 signal quick_chat_shown(peer_id: int, slot: int)
+## mira-pa-lla: `peer_id`'s player points at `at` (session coordinates), on every peer.
+signal party_pointed(peer_id: int, at: Vector2)
 ## art-guardacostas D6: a loudhailer line or a squad call is shown over `speaker` (on this peer); the
 ## HUD's call windows show it.
 signal call_shown(speaker: Node2D, text: String)
@@ -144,7 +146,7 @@ const INTENT_CROUCH: int = 2
 const INTENT_INTERACT: int = 4
 ## la-tecla-que-no-se-pierde: the flags' upper 5 bits hold the press count (PendingIntent.presses).
 const INTENT_PRESSES_SHIFT: int = 3
-## cada-cual-su-nombre: the run's length in seconds, in every state a client gets.
+## una-sola-cuenta: the run's length in seconds, in every state a client gets.
 const RUN_AGE_KEY: String = "run_s"
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
@@ -156,7 +158,7 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# la-experiencia: the run's Experiencia level (the host's profile).
 	"experiencia": TYPE_INT,
 	"islands": TYPE_INT,
-	# cada-cual-su-nombre: seconds the run has lasted, by the host.
+	# una-sola-cuenta: seconds the run has lasted, by the host.
 	RUN_AGE_KEY: TYPE_FLOAT,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
@@ -207,7 +209,7 @@ var climate: ClimateState = ClimateState.new()
 var sky: WorldSky = null
 ## Host: what each joiner receives (island seed, weather, time of day). Client: what arrived.
 var world_state: Dictionary = {}
-## Host, cada-cual-su-nombre: seconds since the run began (the shell sets it).
+## Host, una-sola-cuenta: seconds since the run began (the shell sets it).
 var run_age: Callable
 ## Host: more world state computed when a joiner is told it (the island, who waits, the raft);
 ## returns a Dictionary. IslandTravel sets it.
@@ -455,7 +457,7 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	if not reclaimed:
-		roster[sender] = free_name(roster, GameSettings.clean_name(player_name, default_name(roster)))
+		roster[sender] = free_name(player_name, roster)
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
 	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
@@ -613,16 +615,17 @@ static func default_name(current: Dictionary[int, String]) -> String:
 	return "%s %d" % [GameSettings.DEFAULT_NAME, number]
 
 
-## cada-cual-su-nombre: `wanted`, or, when somebody aboard already goes by it, `wanted` with the first
-## number from 2 up that is free ("Balsero 2"), cut so the whole name still fits.
-static func free_name(current: Dictionary[int, String], wanted: String) -> String:
-	var name_found: String = wanted
+## dos-tocayos: the name a player goes by aboard: `raw` cleaned, with the first number that makes it
+## nobody else's when somebody aboard already has it, and a "Balsero N" when it is empty.
+static func free_name(raw: String, current: Dictionary[int, String]) -> String:
+	var asked := GameSettings.clean_name(raw, default_name(current))
+	var given := asked
 	var number: int = 2
-	while current.values().has(name_found):
-		var tail: String = " %d" % number
-		name_found = wanted.left(GameSettings.MAX_NAME_LENGTH - tail.length()).strip_edges() + tail
+	while current.values().has(given):
+		var tail := " %d" % number
+		given = asked.left(GameSettings.MAX_NAME_LENGTH - tail.length()).strip_edges() + tail
 		number += 1
-	return name_found
+	return given
 
 
 ## The int → cleaned-name pairs of a roster that arrived over the network; anything else is
@@ -923,6 +926,32 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 	var own_line: String = Oficio.quick_line(speaker, slot, locale)
 	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale), phrases.voice(slot))
 	quick_chat_shown.emit(peer_id, slot)
+
+
+## mira-pa-lla (coop-networking "Pointing for the party"): this peer's player points at `at` (session
+## coordinates). Alone there is nobody to point for.
+func point_at(at: Vector2) -> void:
+	request_point.rpc_id(HOST_ID, at)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_point(at: Vector2) -> void:
+	if not multiplayer.is_server() or multiplayer.get_peers().is_empty():
+		return
+	var sender: int = _sender()
+	if not PartyMark.may_point(self, sender, at):
+		return
+	# It shares the phrases' limit: both are a player calling out.
+	var limits: PeerLimits = _limits.get(sender)
+	if limits == null or not limits.allow_quick_chat(clock.call()):
+		return
+	show_point.rpc(sender, at)
+
+
+@rpc("authority", "call_local", "reliable")
+func show_point(peer_id: int, at: Vector2) -> void:
+	if _is_from_host() and body(peer_id) != null and at.is_finite():
+		party_pointed.emit(peer_id, at)
 
 
 ## anima (coop-networking "Ánima"): this peer's dead player asks to do `act` (an Anima.Act) at `at`
@@ -1434,7 +1463,7 @@ func deposit_for(peer: int, site_path: NodePath) -> bool:
 	var site := get_node_or_null(site_path) as BuildSite
 	if player == null or site == null or site.built:
 		return false
-	if player.global_position.distance_to(site.global_position) > PlayerBody.HOLD_REACH_PX:
+	if site.interactable.distance_from(player.global_position) > PlayerBody.HOLD_REACH_PX:
 		return false
 	site.deposit(player)
 	return player.crafter.start_work(site)
@@ -1867,7 +1896,7 @@ func receive_sky(state: Dictionary) -> void:
 	_tell_run_age(clean)
 
 
-# Host, cada-cual-su-nombre: how long the run has lasted, in every state a client gets.
+# Host, una-sola-cuenta: how long the run has lasted, in every state a client gets.
 func _add_run_age(state: Dictionary) -> void:
 	if run_age.is_valid():
 		state[RUN_AGE_KEY] = float(run_age.call())

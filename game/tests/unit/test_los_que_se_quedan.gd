@@ -29,7 +29,7 @@ func test_the_house_names_its_stay_and_nothing_else_does() -> void:
 		if id != HOUSE:
 			assert_null((GameState.content.get_entry(&"pois", id) as PoiData).stay, String(id))
 	var words := HudText.load_default()
-	assert_eq("%s %s" % [words.prompt_verb(StayChair.PROMPT, "es"), words.prompt_label(StayChair.PROMPT, "es")], "Quedarte a vivir aquí (se acaba el viaje)")
+	assert_eq("%s %s" % [words.prompt_verb(StayChair.PROMPT, "es"), words.prompt_label(StayChair.PROMPT, "es")], "Quedarse a vivir aquí (se acaba el viaje)")
 	for key: StringName in [StayChair.SAID, StayChair.SAID_OTHER, StayChair.TAKEN_BACK]:
 		for locale: String in ["es", "en"]:
 			assert_ne(words.line(key, locale), "", "%s %s" % [key, locale])

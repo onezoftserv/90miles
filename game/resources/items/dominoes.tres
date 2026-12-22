@@ -27,7 +27,7 @@ conditions = Array[ExtResource("1_condition")]([SubResource("Condition_night"), 
 [resource]
 script = ExtResource("2_item")
 sprite = ExtResource("icon")
-description_es = "Una caja de madera con un dominó doble nueve adentro, como se juega en Cuba: diez fichas pa' cada uno, y el que se pegue primero, gana. De noche, al lado de la candela y con alguien con quién jugar, la noche se va volando y el ánimo se va pa' las nubes. Eso sí: el que juega no duerme, y lo que se quede destapa'o es de los cangrejos."
+description_es = "Una caja de madera con un dominó doble nueve adentro, como se juega en Cuba: diez fichas pa' cada uno, y el que se pegue primero, gana. De noche, al lado de la candela y con alguien con quien jugar, la noche se va volando y el ánimo se va pa' las nubes. Eso sí: el que juega no duerme, y lo que se quede destapao es de los cangrejos."
 description_en = "A wooden box with a double-nine set inside, the way dominoes are played in Cuba: ten tiles each, and whoever goes out first wins. At night, by the fire and with someone to play with, the night flies by and spirits soar. Just know: whoever plays doesn't sleep, and whatever's left uncovered belongs to the crabs."
 category = 6
 weight = 1.0

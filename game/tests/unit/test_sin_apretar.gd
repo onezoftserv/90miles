@@ -180,7 +180,7 @@ func test_one_press_gets_loose_of_a_grip() -> void:
 		presses += int(body.intent.interact_held and not was)
 		was = body.intent.interact_held
 	assert_between(presses, 3, 5)
-	assert_eq(hud.prompt.lines()[0], "[E] Zafarte: un toque")
+	assert_eq(hud.prompt.lines()[0], "[E] Zafarse: un toque")
 	body.gripped = false
 	_frame()
 	assert_false(body.intent.interact_held, "loose, the press is over and picks nothing up")
@@ -317,7 +317,7 @@ func test_the_quick_chat_wheel_opens_with_one_press_and_picks_with_the_next() ->
 	_key(KEY_Q, true)
 	wheel._process(STEP_S)
 	_key(KEY_Q, false)
-	wheel._process(STEP_S)
+	wheel._process(QuickChatWheel.PRESS_AGAIN_S)
 	assert_true(wheel.visible, "open with the key up")
 	wheel.aim(Vector2.RIGHT)
 	_key(KEY_Q, true)

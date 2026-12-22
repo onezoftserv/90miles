@@ -288,6 +288,18 @@ static func tired_lines(player: PlayerBody, words: HudText, locale: String) -> P
 	return shown
 
 
+## no-te-cabe (crafting-inventory "A full bag says so"): the row over a thing that would go in `player`'s
+## bag when it has no room for it, before they press; none for a thing the prompt does not name.
+static func bag_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if on == null or on.hides_contents:
+		return shown
+	var key: StringName = BagRoom.row_key(on, player)
+	if not key.is_empty():
+		shown.append(words.line(key, locale))
+	return shown
+
+
 ## la-jefa-avisa: the line a raft's launch prompt adds while el tigre hunts within earshot of the
 ## raft, so a launch now would carry her pass at sea (TigerHunt.rammer). It never refuses the launch.
 static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -527,6 +539,7 @@ func tick(delta: float) -> void:
 		_pressed_s += delta
 		body.hud_keeps_press = _goes_on()
 	var shown := _lines_for(target)
+	shown.append_array(bag_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:

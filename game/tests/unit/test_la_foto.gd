@@ -21,7 +21,7 @@ const PIER_ES: String = "En el muelle Ramón le enseña la foto a to' el que pas
 const CHAIR_ES: String = "En la silla de Ramón alguien puso la foto de un muchacho flaco riéndose en una balsa azul. Nadie sabe quién es. Nosotros sí."
 const LEFT_ES: String = "Ramón se quedó en el último cayo con su foto. Seguro que 'tá ahí todavía, preguntándole al mar."
 const DECK_ES: String = "Al guardacostas Ramón no tiene que presentarse. «Otra vez tú, viejo». «Otra vez yo». Y le enseña la foto, por si acaso."
-const BOAT_ES: String = "En el muelle alguien pregunta si es verdad que un viejo de Cojímar nos llevó un tramo en su bote. Es verdad. Él viró pa' atrás, a seguir buscando."
+const BOAT_ES: String = "En el muelle alguien pregunta si es verdad que un viejo de Cojímar nos llevó un tramo en su bote. Es verdad. Él viró pa'trás, a seguir buscando."
 ## The plain pages each slot sits after.
 const NINO_FIRST_ES: String = "Yunior es el primero en pisar la arena. Se vira pa' contar con los dedos, como le enseñaron en la escuela."
 const DEVUELTO_DECK_ES: String = "La cubierta del guardacostas huele a gasoil y a café recalentado."

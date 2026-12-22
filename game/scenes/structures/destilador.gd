@@ -143,9 +143,21 @@ func _ground() -> TerrainQuery:
 	return session.terrain if session != null else null
 
 
-# The player takes what fits; the rest stays.
+## no-te-cabe: a cup, while there is one.
+func bag_item(_by: Node) -> StringName:
+	return recipe.produces_item_id if recipe != null and cups > 0 else &""
+
+
+func pours() -> bool:
+	return true
+
+
+# The player takes what fits; the rest stays. no-te-cabe: with room for none they drink one there.
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or cups <= 0 or not multiplayer.is_server():
 		return
-	cups -= player.inventory.add(recipe.produces_item_id, cups)
+	var took: int = player.inventory.add(recipe.produces_item_id, cups)
+	if took <= 0 and BagRoom.sip(recipe.produces_item_id, player):
+		took = 1
+	cups -= took

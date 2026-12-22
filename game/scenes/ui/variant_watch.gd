@@ -8,9 +8,14 @@ extends Node
 ## that joins on such an island hears it on joining; any other island says nothing. It reads the island
 ## by name (ChainVariants.layout_on), never the island's classes, writes nothing to the run, and is the
 ## same on the host, a client and a solo player.
+## el-parte-del-ciclon: it waits for the crossing's black to clear and for whatever the player is saying
+## to be over (the hurricane's warning), and a line that holds `{rumbo}` names which way the island's
+## signature POI lies from the landing.
 
 ## Seconds the island stands before the line, so the landing has settled (the fork's words wait 3 s).
 const DELAY_S: float = 1.5
+## Stands in a landing line for the way to the island's signature POI: "norte", "sur", "este", "oeste".
+const HEADING: String = "{rumbo}"
 ## The least the bubble or the notice shows, in seconds; a longer line shows for its reading time.
 const LINE_S: float = 4.0
 
@@ -19,6 +24,8 @@ var local_peer: int = CoopSession.HOST_ID
 var notice: HudNotice = null
 ## Nothing is said while a screen is over the run; the line waits for it to go.
 var screen_shown: bool = false
+## el-parte-del-ciclon: whether this peer's screen is anything but clear now (RunHud answers).
+var covered: Callable = func() -> bool: return false
 ## The variants told so far, in order (a standard island by its chain's id), and the line said last (""
 ## before the first), for tests.
 var told: Array[StringName] = []
@@ -27,6 +34,7 @@ var last_line: String = ""
 var _layout_id: int = 0
 var _pending: IslandLayoutData = null
 var _left_s: float = 0.0
+var _text: HudText = HudText.load_default()
 
 
 func _init() -> void:
@@ -34,7 +42,8 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	if not covered.call():
+		step(delta)
 
 
 ## Follows `run_session`'s island from now on as `peer_id`'s player, writing on `row` when that player
@@ -62,7 +71,7 @@ func step(delta: float) -> void:
 	if _pending == null:
 		return
 	_left_s -= delta
-	if _left_s > 0.0 or screen_shown:
+	if _left_s > 0.0 or screen_shown or _is_speaking():
 		return
 	var landed: IslandLayoutData = _pending
 	_pending = null
@@ -77,7 +86,10 @@ static func show_s(line: String) -> float:
 func _announce(landed: IslandLayoutData) -> void:
 	var variant: StringName = ChainVariants.variant_id(landed)
 	told.append(variant if not variant.is_empty() else IslandSource.source_id(landed))
-	var line: String = ChainVariants.landing_line(landed, CoopSession.locale_of(session))
+	var locale: String = CoopSession.locale_of(session)
+	var line: String = ChainVariants.landing_line(landed, locale)
+	if line.contains(HEADING):
+		line = line.replace(HEADING, _text.line(_heading_key(), locale))
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):
 		last_line = line
@@ -85,3 +97,28 @@ func _announce(landed: IslandLayoutData) -> void:
 	elif is_instance_valid(notice):
 		last_line = line
 		notice.show_line(line, show_s(line))
+
+
+# Whether this peer's own player has a bubble up: two lines at once would leave only the second.
+func _is_speaking() -> bool:
+	var player: PlayerBody = session.body(local_peer)
+	return player != null and player.has_node(NodePath(CoopSession.BUBBLE_NAME))
+
+
+# The word for the way from the landing to the island's signature POI (read by name, as ChainVariants
+# reads the island).
+func _heading_key() -> StringName:
+	var travel: Node = session.get_node_or_null(ChainVariants.TRAVEL_PATH)
+	var island: Variant = travel.get(ChainVariants.ISLAND_PROPERTY) if travel != null else null
+	var built: IslandLayout = (island as Object).get(&"built") as IslandLayout if is_instance_valid(island) else null
+	var poi: StringName = ChainVariants.signature_poi(ChainVariants.layout_on(session))
+	if built == null or not built.poi_cells.has(poi) or built.landing_cells().is_empty():
+		return heading_key(Vector2i.ZERO)
+	return heading_key(built.poi_cells[poi] - built.landing_cells()[0])
+
+
+## The words key for the way `offset` points (cells, y down the screen): the longer of its two sides.
+static func heading_key(offset: Vector2i) -> StringName:
+	if absi(offset.x) > absi(offset.y):
+		return &"heading_east" if offset.x > 0 else &"heading_west"
+	return &"heading_south" if offset.y > 0 else &"heading_north"

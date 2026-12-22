@@ -254,7 +254,7 @@ func test_solo_digs_the_nest_by_hand_and_vieja_refuses_for_good() -> void:
 	body.global_position = nest.global_position
 	var words := HudText.load_default()
 	assert_eq(nest.prompt_id_for(body), &"nest_turtle")
-	assert_eq(" ".join(InteractPrompt.head_parts(nest, body, "E", words, "es")), "[E] Sacarle los huevos a su nido (y la Vieja no te carga)", "the prompt warns of the price")
+	assert_eq(" ".join(InteractPrompt.head_parts(nest, body, "E", words, "es")), "[E] Sacar los huevos de su nido (y la Vieja no te carga)", "the prompt warns of the price")
 	assert_eq(nest.hold_time_for(body), 4.0)
 	_hold(body, 2.0)
 	_let_go(body)

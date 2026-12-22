@@ -1522,7 +1522,7 @@ func _shark_offshore() -> void:
 
 
 const SHOO_PROMPT: String = "[E] Espantar Gaviota"
-const CLIMB_PROMPT: String = "[E] Trepar Mata de coco"
+const CLIMB_PROMPT: String = "[E] Trepar la mata de coco"
 
 
 # What the prompt shows now, its lines joined (a wide one is cut over two lines).
@@ -1574,7 +1574,7 @@ func _nearest_nest_palm() -> Node2D:
 
 # At a nest palm with its two gulls perched, the prompt is the gull's "[E] Espantar Gaviota", not the
 # palm's climb; E sends a gull off (FLEE), again for the second; with none left in reach the prompt reads
-# "[E] Trepar Mata de coco". True when it ends there. Solo, host-side and on a client (a client reads the
+# "[E] Trepar la mata de coco". True when it ends there. Solo, host-side and on a client (a client reads the
 # gulls' states the host syncs).
 func _shoo_pair(palm: Node2D) -> bool:
 	var pair: Array[Node2D] = _perched_at(palm)
@@ -1613,7 +1613,7 @@ func _shoo_pair(palm: Node2D) -> bool:
 			if not _check("the other gull stays perched after the first shoo", _state_of(waiting[0] if waiting[0] != gone else waiting[1]) == "perch"):
 				return false
 	_check("both gulls of the palm are away (flee or return)", pair.all(func(each: Node2D) -> bool: return _state_of(each) != "perch"), "%s" % [pair.map(func(each: Node2D) -> String: return _state_of(each))])
-	if not _check("no gull in reach: the prompt is the palm's, '[E] Trepar Mata de coco'", await _prompt_becomes(CLIMB_PROMPT, 3.0), "prompt %s" % [_prompt_lines()]):
+	if not _check("no gull in reach: the prompt is the palm's, '[E] Trepar la mata de coco'", await _prompt_becomes(CLIMB_PROMPT, 3.0), "prompt %s" % [_prompt_lines()]):
 		return await _stand_for_prompt(palm, [] as Array[Node2D], CLIMB_PROMPT)
 	return true
 

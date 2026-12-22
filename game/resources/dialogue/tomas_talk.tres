@@ -36,7 +36,7 @@ chain_family = 7
 script = ExtResource("3_line")
 id = &"tomas_greet_hull_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cuatro yo hubiera da'o un riñón por un barco así. Ahora tengo uno pa' mí solo, y no camina. Siéntense, que 'tán en su casa."
+text_es = "En el noventa y cuatro yo hubiera dao un riñón por un barco así. Ahora tengo uno pa' mí solo, y no camina. Siéntense, que 'tán en su casa."
 text_en = "In ninety-four I'd have given a kidney for a ship like this. Now I've got one all to myself, and it doesn't run. Sit down, make yourselves at home."
 emotion = 5
 
@@ -51,8 +51,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_greet_hull_1"), Su
 script = ExtResource("3_line")
 id = &"tomas_join_1"
 speaker_id = &"tomas"
-text_es = "Voy. Pero despacio, que las rodillas son del cuarenta y ocho. Y en balsa no me monto: vi tres partirse en dos. Lancha, tortuga o delfín. ¿En balsa? Ni muerto."
-text_en = "I'm coming. But slowly, my knees are from forty-eight. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Over my dead body."
+text_es = "Voy. Pero despacio, que las rodillas son del cuarenta y cuatro. Y en balsa no me monto: vi tres partirse en dos. Lancha, tortuga o delfín. ¿En balsa? Ni muerto."
+text_en = "I'm coming. But slowly, my knees are from forty-four. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="State_join"]

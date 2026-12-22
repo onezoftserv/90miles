@@ -780,7 +780,7 @@ func _enter_run() -> void:
 	hud.add_child(_wait_label)
 
 
-# Host, cada-cual-su-nombre: seconds since the run began, 0 in the lobby.
+# Host, una-sola-cuenta: seconds since the run began, 0 in the lobby.
 func _run_age() -> float:
 	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else 0.0
 

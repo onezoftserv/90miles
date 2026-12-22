@@ -245,6 +245,19 @@ static func landing_line(layout: IslandLayoutData, locale: String, catalog: Cont
 	return chain.landing_line(locale) if chain != null else ""
 
 
+## el-parte-del-ciclon: the signature POI of `layout`'s island: its variant's own when it names one, else
+## its chain's; &"" for a handmade island.
+static func signature_poi(layout: IslandLayoutData, catalog: ContentCatalog = null) -> StringName:
+	if layout == null:
+		return &""
+	var chosen: ChainVariantData = variant_of(layout, catalog)
+	if chosen != null and not chosen.signature_poi_id.is_empty():
+		return chosen.signature_poi_id
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData if content != null else null
+	return chain.signature_poi_id if chain != null else &""
+
+
 ## The NPC ids that do not stand on `layout`'s island (none on a standard island).
 static func absent_npc_ids(layout: IslandLayoutData, catalog: ContentCatalog = null) -> Array[StringName]:
 	var ids: Array[StringName] = []

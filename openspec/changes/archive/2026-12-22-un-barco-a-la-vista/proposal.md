@@ -10,7 +10,7 @@ The bubble also left too soon: 4 s for any line, when the libreta gives a text o
 
 ## What Changes
 
-- A chain may carry a landing line of its own, said on its standard island as a variant's is on the variant. The shipwreck reef has one: "Allá pa'l este se ve un carguero trepa'o en el arrecife. Ahí adentro algo bueno tiene que quedar."
+- A chain may carry a landing line of its own, said on its standard island as a variant's is on the variant. The shipwreck reef has one: "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar."
 - A variant still says its own line, or none: it never says the standard island's.
 - No other chain gets a line.
 - A landing line, any island's, shows for its reading time (the libreta's own, never under the 4 s it had).

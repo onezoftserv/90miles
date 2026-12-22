@@ -10,7 +10,7 @@ const OFICIO_SCENE: String = "res://scenes/shell/oficio_screen.tscn"
 const ID: StringName = &"el_recomendado"
 const VOICE: StringName = &"recomendado_lemas"
 ## Spoken contractions an official slogan never uses.
-const SPOKEN: Array[String] = ["pa'", "na'", "to'", "'tá", "'toy", "a'o"]
+const SPOKEN: Array[String] = ["pa'", "na'", "to'", "'tá", "'toy", "ao"]
 
 var settings_path: String = UserTmp.path("test_el_recomendado_settings.cfg")
 

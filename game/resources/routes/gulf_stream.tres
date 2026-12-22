@@ -47,8 +47,8 @@ scope = 0
 
 [resource]
 script = ExtResource("1_route")
-description_es = "La corriente del Golfo, con la balsa, una brújula, las cartas y alguien que sepa leerlas (un maestro, o quien ya tenga mar). Es la vía más rápida, pero si el que navega se cae al agua la corriente te tira pa'l este y te pasas del cayo."
-description_en = "The Gulf Stream, with the raft, a compass, the charts and someone who can read them (a Maestro, or someone with sea behind them). It's the fastest way, but if the navigator falls in, the current throws you east and you sail past the cay."
+description_es = "La corriente del Golfo, con la balsa, una brújula, las cartas y alguien que sepa leerlas (un maestro, o quien ya tenga mar). Es de las vías más rápidas, pero si el que navega se cae al agua la corriente te tira pa'l este y te pasas del cayo."
+description_en = "The Gulf Stream, with the raft, a compass, the charts and someone who can read them (a Maestro, or someone with sea behind them). It's one of the fastest ways, but if the navigator falls in, the current throws you east and you sail past the cay."
 requirements = Array[ExtResource("2_condition")]([SubResource("Resource_built"), SubResource("Resource_compass"), SubResource("Resource_charts"), SubResource("Resource_navigator")])
 capacity_mode = 0
 starter_kind = 0

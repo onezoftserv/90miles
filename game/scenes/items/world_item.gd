@@ -163,6 +163,11 @@ func prompt_target(_by: Node, locale: String) -> String:
 	return PlantLooks.shown_name(item, self, locale)
 
 
+## no-te-cabe: what a pick-up puts in the bag.
+func bag_item(_by: Node) -> StringName:
+	return item_id if count > 0 else &""
+
+
 func _apply_hold() -> void:
 	if interactable != null:
 		interactable.hold_time_s = maxf(tuning.concealed_pickup_hold_s, harvest_hold_s) if concealed else harvest_hold_s
