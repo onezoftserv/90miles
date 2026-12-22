@@ -349,6 +349,9 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [ ] Shipwreck reef, still open: the signal boat (El pescador de Miami); the old cans' poison chance (the difficulty thread's call); the yacht-graveyard variant (`los-yates`); a wreck on island 6 once a pool can skip a visited chain
 - [x] `la-balsa-encalla` (2026-12-22): the reef's empty raft and Ramón's son's blue raft are drawn where they ran aground (they were only finds on bare rock); about half the empty ones wear a rescue's orange cross, and the empty raft may hold a tube (70%) and a jug (50%). No morale change, since *la balsa rota* already has it
 - [ ] Open: a two-machine run over the internet by hand
+- [x] `el-motor-al-lado`: found playing the shipwreck reef as one island (2026-12-22): an outboard or a drum dragged up to the raft before its job was opened lay there for ever, with the job saying it was missing. A press at a build site or raft job now also puts in the heavy finds it needs that lie within reach (`HeavyLoads.hand_in`), never out of somebody else's hands. Tests `test_lo_pesao.gd` (1 player, offline), `test_raft_job_net.gd`
+- [x] A dropped connection does not cost you the night (2026-12-22, `lo-que-ya-llevaba`): a player who rejoins keeps the hours slept, the texts read, the radio heard and their ended crossing, and is paid for none of them twice. Two whole runs over a bad line (220 and 300 ms, up to 5% loss) passed; `COOP_LINK` plays more
+- [x] A lost connection leads back in (2026-12-22, `vuelve-a-entrar`): the host-lost screen offers "Volver a entrar" to the same host and says the body waits 90 seconds; a host silent for 2 seconds is said on the notice row and the player stands instead of being thrown back
 
 ## 6. Milestone D — Threats and stealth
 
@@ -629,6 +632,11 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `ingles-que-falta` (2026-12-22, same pass): the title's descriptions, the pause, the meters, the status words and the end-of-run summary read in English; the check now also reads the words kept in scripts; `test_el_ingles.gd`
 - [x] `la-ficha-entera` (2026-12-22, first-time player pass over the new content): an item's card shows its words whole (they were cut after two rows on most items, an unknown fruit's at "comida o ven…"), long lines break at their words, and sábila's card says what it does when you play alone; `test_item_card.gd`
 - [x] `comodidad` (2026-12-22): "Comodidad" in Ajustes: large text for everything read in a run, the screen shake full, slight or none, "Reducir destellos" now over every flash and blink (lightning, the siren, a creature's windup), and holding instead of tapping to break free of a grip. Tests `test_comodidad.gd` (1 player), `test_comodidad_net.gd`
+- [x] `a-la-mano`: a hand reaches a tile and a half, so a palm, a piece or a bench answers from all eight cells around it; two first-time runs died of thirst beside a palm that gave no prompt (2026-12-22)
+- [x] `el-ingles-parejo`: one English across the game (2026-12-22): about 580 texts corrected (meaning, stiffness, US spelling, "cay" for an island, straight quotes, one name for each thing), Recuerdos with its logbook, the credits and the dog's bark no longer in Spanish, the oficio window back inside the view, and the crossing's warnings cut to their two rows in both languages. Tests `test_el_ingles_parejo.gd` (the shared rules, no Spanish text without English, 1 player's screens around a run), `test_letra_entera.gd`
+- [x] `el-mando-a-la-mano` (2026-12-22): a run in the hands of a gamepad: the map on Back, B closes every window of a run, crouch on the left trigger too, buttons named as the gamepad prints them (Xbox, PlayStation, Nintendo, or the player's pick), and the right names from a run's first frame. Tests `test_el_mando_a_la_mano.gd` (1 player)
+- [x] `el-paquete` (2026-12-22): a copy of the game for a friend without Godot: Actions > Build makes a Windows zip, plays it on Windows and keeps it 30 days; the version comes from the commit; `tools/build/`
+- [ ] The program is not signed, so Windows warns the first time it is opened: a certificate costs money, so it waits for a release
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -680,6 +688,10 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `en-alta-mar` (OpenSpec change, built 2026-12-22): a capture at sea stands before the sea and the cutter that did it; the libreta and the spoken needs wait while a cutter bears down; the patrol plane comes 20 to 45 s after landing (findings 2 to 5)
 - [x] `el-humito`: while somebody not met is out of view, smoke climbs at the view's edge toward them (2026-12-22, finding 6)
 - [x] Islands 1 and 2 with nobody on them (finding 7): left as they are; the review says why
+- [x] `lo-ganado` (`docs/reviews/2026-12-22-play-again-review.md`, findings 1 to 6): the endings read are kept and listed with how the others are reached; the summary shows what was won first, what is close, and opens Recuerdos before "Otra vez" (2026-12-22)
+- [ ] People who remember you from earlier runs (play-again review, finding 7)
+- [ ] The libreta stops repeating lines read in the last runs (play-again review, finding 8)
+- [ ] The easing no longer carries a novice to land, and points run out after three runs: numbers for the Duet chat (play-again review)
 
 ### Designed, never listed (added 2026-12-22)
 
