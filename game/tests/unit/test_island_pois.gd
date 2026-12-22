@@ -154,7 +154,8 @@ func test_a_solo_reefs_contents() -> void:
 			assert_eq(seep[0]["count"], 2, "%s: two cups" % what)
 			assert_eq(seep[0]["respawn"], R.DAILY)
 			assert_eq(seep[0]["cell"], _anchor(island, &"limestone_cave"), "%s: on the cave's anchor" % what)
-		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size() + scrub.size() + shack.size() + car.size(), "%s: nothing else lies there" % what)
+		# la-pelota: a ball may lie by the empty raft, laid after the island on its own dice.
+		assert_eq(island.built.pickups.size() - _units(island.built.pickups, &"pelota"), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size() + scrub.size() + shack.size() + car.size(), "%s: nothing else lies there" % what)
 
 	gut.p("first reefs with a drum on the flotsam line: %d of %d; with a flare: %d" % [drums, islands.size(), flares])
 	assert_between(drums, 1, islands.size() - 1, "some first reefs, not all, have a drum on the flotsam line")

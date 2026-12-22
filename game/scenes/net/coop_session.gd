@@ -1499,8 +1499,21 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	var toward: Vector2 = Vector2.ZERO
 	if pelea.last_target != null and is_instance_valid(pelea.last_target):
 		toward = pelea.last_target.global_position - player.global_position
+		if Pelea.is_thrown(weapon):
+			_land_thrown(player, weapon.id, to_local(pelea.last_target.global_position))
 	show_swing.rpc(peer, toward, outcome != Pelea.Outcome.MISSED, String(weapon.id) if weapon != null else "")
 	return outcome
+
+
+# Host (la-pelota): the weapon `player` threw leaves the hand and lies by what it hit, for whoever
+# fetches it. With no ground on the way it stays in the hand.
+func _land_thrown(player: PlayerBody, item_id: StringName, target: Vector2) -> void:
+	var spot: Vector2 = Pelea.landing_spot(player.terrain, player.position, target)
+	var slot: int = ToolVerbs.held_slot(player)
+	if not spot.is_finite() or slot == ToolVerbs.NO_SLOT or player.inventory.slots[slot].item_id != item_id:
+		return
+	if player.inventory.take_from_slot(slot, 1) > 0:
+		spawn_pickup(item_id, 1, spot, 0.0, player.position + PlayerBody.HANDS_PX)
 
 
 ## el-golpe: `weapon_id` is the item swung ("" a bare hand), drawn sweeping with the arc.
