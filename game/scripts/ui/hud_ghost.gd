@@ -65,6 +65,9 @@ static func _match(piece: Control, copy: Control) -> void:
 		var inner_copy := copy.get_child(index) as Control
 		if inner != null and inner_copy != null:
 			_match(inner, inner_copy)
+	# de-una-pantalla-a-otra: one that is stretched over its parent keeps the size it had, not the parent's.
+	if copy.anchor_left != copy.anchor_right or copy.anchor_top != copy.anchor_bottom:
+		copy.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	copy.size = piece.size
 	copy.update_minimum_size()
 	copy.size = piece.size

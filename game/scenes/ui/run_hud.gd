@@ -178,6 +178,7 @@ var _boxes: Array[PanelContainer] = []
 var _boxes_stale: bool = true
 # Each piece the staging hid, with the alpha it had, to give back at the end.
 var _staged_alpha: Dictionary[CanvasItem, float] = {}
+var _curtain: HudCurtain = null
 @onready var phase_label: Label = %Phase
 @onready var clock: ClockStrip = $PhasePanel/Clock
 @onready var objective_row: ObjectiveRow = $ObjectiveRow
@@ -587,18 +588,18 @@ func set_screen_shown(value: bool) -> void:
 ## each gets back the alpha it had.
 func set_staged(value: bool) -> void:
 	staged = value
-	for child: Node in get_children():
-		var piece := child as CanvasItem
-		if piece == null or staged_kept(piece):
-			continue
-		if value:
-			if not _staged_alpha.has(piece):
-				_staged_alpha[piece] = piece.modulate.a
-			piece.modulate.a = 0.0
-		elif _staged_alpha.has(piece):
-			piece.modulate.a = _staged_alpha[piece]
+	# de-una-pantalla-a-otra: they leave and come back in steps (HudCurtain), hidden and back at once to
+	# everything that asks.
+	if _curtain == null:
+		_curtain = HudCurtain.new()
+		add_child(_curtain, false, Node.INTERNAL_MODE_BACK)
 	if not value:
-		_staged_alpha.clear()
+		_curtain.open(_staged_alpha)
+		return
+	for piece: CanvasItem in staged_pieces():
+		if not _staged_alpha.has(piece):
+			_staged_alpha[piece] = piece.modulate.a
+	_curtain.close(_staged_alpha)
 
 
 ## The pieces La captura's staging keeps on show: the scene panel, the stage itself, the run menu and the
@@ -612,7 +613,7 @@ func is_staged_hidden(node: CanvasItem) -> bool:
 	var at: Node = node
 	while at != null and at != self:
 		var item := at as CanvasItem
-		if item != null and item.modulate.a <= 0.0:
+		if item != null and (item.modulate.a <= 0.0 or (staged and _staged_alpha.has(item))):
 			return true
 		at = at.get_parent()
 	return false

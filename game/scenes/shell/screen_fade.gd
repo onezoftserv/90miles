@@ -17,6 +17,9 @@ extends CanvasLayer
 ## clear the fade clears itself (`timed_out`). A caller that means to hold longer calls `fade_out`
 ## again, which starts the count anew.
 ## The numbers and colours are data (resources/fade_tuning.tres).
+## de-una-pantalla-a-otra: the shade goes over in SHADE_STEPS even steps, as everything drawn here
+## moves in steps. `cover_ending` is a run's end that is no landing: the still is held for a breath,
+## one step dimmer, and then the dark falls slower.
 
 ## The screen is fully covered (every time it gets there).
 signal covered
@@ -24,6 +27,8 @@ signal covered
 signal cleared
 ## The safety time ran out and the fade cleared itself.
 signal timed_out
+## de-una-pantalla-a-otra: a run ended with no landing, and the still of its last moment stands for a breath.
+signal breath_held
 
 enum Phase {
 	## Clear: nothing drawn.
@@ -39,12 +44,20 @@ enum Phase {
 const TUNING: FadeTuning = preload("res://resources/fade_tuning.tres")
 # Frame times do not add up exactly: a phase ends this close to its length.
 const EPSILON_S: float = 0.0001
+## de-una-pantalla-a-otra: how many even steps the shade is drawn in, clear to covered.
+const SHADE_STEPS: float = 8.0
 
 var tuning: FadeTuning = TUNING
 var phase: Phase = Phase.IDLE
 ## How covered the screen is, from 0 (clear) to 1.
 var alpha: float = 0.0
 var colour: Color = Color.BLACK
+## de-una-pantalla-a-otra: this fade brings in a run's first picture. What a player reads there (the
+## libreta's first page, the first line somebody says) waits with all its time until it is clear.
+var opening: bool = false
+## de-una-pantalla-a-otra: the last press of all fell while nothing under the fade could be seen, the one
+## that skipped it included. The shell keeps it, and its release, from a menu's buttons.
+var pressed_in_the_dark: bool = false
 # Seconds into this phase, and how long it lasts.
 var _phase_s: float = 0.0
 var _length_s: float = 0.0
@@ -77,6 +90,8 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo():
+		pressed_in_the_dark = is_dark()
 	if phase == Phase.IDLE or event.is_echo() or not event.is_pressed():
 		return
 	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton:
@@ -103,6 +118,17 @@ func is_busy() -> bool:
 ## Whether the screen is fully covered.
 func is_opaque() -> bool:
 	return alpha >= 1.0
+
+
+## de-una-pantalla-a-otra: whether what is under the fade cannot be seen yet: it still covers, or holds.
+func is_dark() -> bool:
+	return phase == Phase.OUT or phase == Phase.HOLD
+
+
+## de-una-pantalla-a-otra: whether a run's first picture is still on its way in on `node`'s screen.
+static func opens_over(node: Node) -> bool:
+	var fade := over(node)
+	return fade != null and fade.opening
 
 
 ## Covers the screen with `to` over `seconds` (at once when 0) and keeps it covered until
@@ -137,6 +163,23 @@ func cover(to: Color) -> void:
 		_draw_state()
 		return
 	_start_out(to, tuning.out_s)
+
+
+## de-una-pantalla-a-otra: `cover` for a run that ended with no landing: the still of the last moment
+## stands `breath_s`, one step dimmer from its first frame, and then the dark falls over
+## `ending_out_s`. A fade that began in this same frame (the crossing the player died on) becomes this
+## one; one already half way goes on from there, with no breath.
+func cover_ending(to: Color) -> void:
+	cover(to)
+	if phase != Phase.OUT:
+		return
+	_enter(Phase.OUT, tuning.ending_out_s * (1.0 - alpha))
+	if alpha <= 0.0:
+		alpha = 1.0 / SHADE_STEPS
+		_from = alpha
+		_phase_s = -tuning.breath_s
+		breath_held.emit()
+	_draw_state()
 
 
 ## The libreta line read on the covered screen: `body` under `header`. Only a `cover` that has not
@@ -256,6 +299,7 @@ func _finish() -> void:
 	var was_busy: bool = phase != Phase.IDLE
 	phase = Phase.IDLE
 	alpha = 0.0
+	opening = false
 	_auto = false
 	_unclear_s = 0.0
 	_busy_s = 0.0
@@ -297,6 +341,7 @@ func _draw_state() -> void:
 	if shade == null:
 		return
 	visible = phase != Phase.IDLE
-	shade.color = Color(colour, alpha)
-	header_label.modulate.a = alpha
-	text_label.modulate.a = alpha
+	var shown: float = roundf(alpha * SHADE_STEPS) / SHADE_STEPS
+	shade.color = Color(colour, shown)
+	header_label.modulate.a = shown
+	text_label.modulate.a = shown

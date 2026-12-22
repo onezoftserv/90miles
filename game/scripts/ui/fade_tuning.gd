@@ -16,6 +16,10 @@ extends Resource
 @export var skip_in_s: float = 0.2
 ## A press this soon after the fade began is the press already under way: it skips nothing.
 @export var skip_after_s: float = 0.25
+## de-una-pantalla-a-otra: a run that ended with no landing: seconds the still of its last moment is held
+## before the dark, and seconds the dark then takes.
+@export var breath_s: float = 0.35
+@export var ending_out_s: float = 0.8
 ## The longest the screen may stay anything but clear before the fade clears itself.
 @export var safety_s: float = 5.0
 ## The longest step one frame may move the fade, so the frame that builds an island does not

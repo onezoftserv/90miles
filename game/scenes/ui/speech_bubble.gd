@@ -64,6 +64,7 @@ var _under: bool = false
 # la-pantalla-responde: where the plate was on the last frame, and how far behind its place it is drawn.
 var _was_at: Vector2 = Vector2.INF
 var _behind: Vector2 = Vector2.ZERO
+var _waits: bool = false
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -94,6 +95,8 @@ func _ready() -> void:
 		voice_player.stream = voice
 		voice_player.play()
 	refresh()
+	_waits = ScreenFade.opens_over(self)
+	visible = not _waits
 
 
 # la-mar-dibujada: as tall as its rows at `width` and no taller. The label itself only counts them a frame
@@ -108,6 +111,11 @@ func _height_for(width: float) -> float:
 
 
 func _process(delta: float) -> void:
+	# de-una-pantalla-a-otra: a line said while the run's first picture is still coming in waits for it.
+	if _waits:
+		_waits = ScreenFade.opens_over(self)
+		visible = not _waits
+		return
 	_age_s += delta
 	refresh()
 	_walk(delta)

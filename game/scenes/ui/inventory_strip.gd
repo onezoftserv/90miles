@@ -312,6 +312,7 @@ func refresh() -> void:
 		return
 	if body.inventory.slots.size() != _views.size():
 		_rebuild(body.inventory.slots.size())
+	_leave_with_body()
 	visible = not body.left_island and not screen_shown and not watching
 	_use_key = InputLabels.label_for(USE_ACTION, device, text, _locale())
 	_give_key = InputLabels.label_for(GIVE_ACTION, device, text, _locale()) if InputMap.has_action(GIVE_ACTION) else ""
@@ -323,8 +324,16 @@ func refresh() -> void:
 	_show_dimming(true)
 
 
+# de-una-pantalla-a-otra: a body taken off the island (La captura, a boat) takes its strip along: the strip
+# is gone in one frame, and a copy of it goes down with the rest of the HUD.
+func _leave_with_body() -> void:
+	if visible and _has_body() and body.left_island:
+		HudGhost.leave(self, Vector2.DOWN)
+
+
 func _process(delta: float) -> void:
 	if not _has_body() or body.left_island or screen_shown or watching:
+		_leave_with_body()
 		visible = false
 		_cancel_use()
 		_cancel_give()

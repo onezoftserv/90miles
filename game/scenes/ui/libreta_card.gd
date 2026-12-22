@@ -53,6 +53,8 @@ var _left_s: float = 0.0
 var _shown_s: float = 0.0
 # The page showing sits at the foot of the screen (`show_page`).
 var _low: bool = false
+# The run's first picture may still be on its way in; asked until it is not.
+var _opening: bool = true
 var _origin: Vector2 = UNDER_ROWS
 
 @onready var card: PanelContainer = $Card
@@ -205,7 +207,12 @@ func _step_down() -> void:
 	_low = bubble.has_area() and bubble.intersects(card_rect())
 
 
+# de-una-pantalla-a-otra: nor does one show while the run's first picture is still coming in.
 func _is_held() -> bool:
+	if _opening:
+		_opening = ScreenFade.opens_over(self)
+	if _opening:
+		return true
 	var hud: Node = get_parent()
 	return hud != null and hud.has_method(&"danger_called") and hud.call(&"danger_called") == true
 

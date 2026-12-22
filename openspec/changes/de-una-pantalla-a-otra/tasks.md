@@ -1,0 +1,12 @@
+# Tasks: de-una-pantalla-a-otra
+
+- [x] 1. `GameShell.turn_page` at the ends of a run, only in the game itself or where `with_pages` says so
+- [x] 2. The libreta's first page and the first line said wait for the first picture with all their time
+- [x] 3. `ScreenFade.cover_ending`: the breath before the dark; every fade in 8 even steps
+- [x] 4. A press in the dark picks nothing on a menu or a summary; the landing card does not read in the white and turns a page to the totals
+- [x] 5. `EndingLife`: breathing people, leaning palms, a lamp that goes out, the gull, the swell; the album stays still
+- [x] 6. `LineFeed`: captions and libreta entries arrive one after another
+- [x] 7. `HudCurtain`, the strip's copy, the eased bars and the sliding card: La captura is one movement
+- [x] 8. `PortraitTalk` on the scene panel and the talk panel
+- [x] 9. `test_de_una_pantalla_a_otra_solo.gd` (1 player), `test_de_una_pantalla_a_otra_net.gd` (host and client), and the tests of the pieces touched
+- [x] 10. Watched in the running game, before and after: start, death, summary, home, a landing and its totals, La captura, five endings

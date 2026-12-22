@@ -104,7 +104,8 @@ func _process(delta: float) -> void:
 ## One frame: shows the scene's current line (a new one starts its reveal again) and reveals more.
 func step(delta: float) -> void:
 	var playing: bool = scene != null and is_instance_valid(scene) and scene.playing and scene.current_serial > 0
-	visible = playing and not screen_shown
+	if visible != (playing and not screen_shown):
+		_come_or_go()
 	if not playing:
 		_serial = 0
 		return
@@ -120,6 +121,7 @@ func step(delta: float) -> void:
 	else:
 		elapsed_s += delta
 	_text.visible_characters = revealed_chars()
+	PortraitTalk.show_on(_portrait, _text.text, revealed_chars(), elapsed_s)
 	var revealed: bool = revealed_chars() >= _text.text.length()
 	var skips: bool = can_skip()
 	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ARROW_ON_S + ARROW_OFF_S) < ARROW_ON_S
@@ -128,6 +130,16 @@ func step(delta: float) -> void:
 	_key.text = KEY_FORMAT % InputLabels.label_for(INTERACT_ACTION, device, _hud_text, locale)
 	_drain.visible = not skips
 	_drain.size.x = roundf(TEXT_WIDTH * drain_fraction())
+
+
+# de-una-pantalla-a-otra: the card comes up with the bar under it and goes down with it, as a copy: the
+# panel itself is there, or gone, in one frame.
+func _come_or_go() -> void:
+	if visible:
+		HudGhost.leave(self, Vector2.DOWN)
+	else:
+		HudPop.play(self, HudPop.SLIDE, Vector2.DOWN)
+	visible = not visible
 
 
 ## The characters of the current line revealed now: 40 a second, all of them at the end.
