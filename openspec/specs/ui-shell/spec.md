@@ -2125,3 +2125,23 @@ With "Grande" the words read in a run SHALL be drawn with 16 px letters in rows 
 #### Scenario: Back to normal
 - **WHEN** the player picks "Normal" again
 - **THEN** every window reads as before
+
+### Requirement: Someone drew you the island
+While the run flag the map tuning names for the island's chain is set, every cell of that island SHALL be known to each peer's map as charted, and the page's line says "Como te lo enseñaron: entero". The mangrove key's flag is set by Yamilé's favour. It lasts for the run and only on that chain; a secret island is never charted. Solo: the same.
+
+#### Scenario: Solo, the mangrove on the map
+- **GIVEN** one offline player on the mangrove key, away from most of it
+- **WHEN** Yamilé's favour is done and the map looks
+- **THEN** every cell of the key is known and the line says they were shown it
+
+### Requirement: Heads to win in Tu pinta
+The hair row of "Tu pinta" SHALL offer, after the pack's eight hairs, the hairs and hats this install's profile has won, by name. A head not won SHALL never be named or counted; the window says only that some are won on the way, and not even that when the ones left are won by a secret item. Solo: the same.
+
+#### Scenario: Solo, a hat won
+- **GIVEN** an install that has won the yarey hat
+- **WHEN** its player steps the hair row past the eighth hair
+- **THEN** the row names the hat, the figure wears it, and the next step goes back to the first hair
+
+#### Scenario: Only the secret one left
+- **WHEN** every head but the red-band hat is won
+- **THEN** the window says nothing of heads to win

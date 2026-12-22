@@ -1267,3 +1267,24 @@ A player within reach holds 1 s, *Robar la chalupa de la guardia*, and the host 
 - **GIVEN** the offered dinghy
 - **WHEN** it is drawn on any peer
 - **THEN** its carrier shows no picture of its own, and the squad's beached dinghy is drawn on its landing cell
+
+### Requirement: Someone who shows the ways out
+An effect of kind `REVEAL_ROUTES` applied to a player SHALL, on the host, discover up to `count` routes their island offers that nobody has found, the last offered first, and tell every peer as for any found route. On an island with nothing hidden it does nothing. Solo: the same.
+
+#### Scenario: Solo, the tarp
+- **GIVEN** one offline player who hands Yamilé a tarp on a mangrove key with hidden routes
+- **WHEN** she takes it
+- **THEN** every route the key offers is discovered
+
+### Requirement: The piece of map
+A living player on the island who carries the keepsake *Pedazo de mapa* SHALL, once a run, have the host discover one route the island offers that nobody has found: the last of them in the order offered, 15 s of island time after the landing. It is told to every peer as any found route is, with its hint. On an island with nothing hidden it shows nothing and is kept for a later one; it never shows a route on the secret cay. With exactly 1 player, offline, the rule is the same.
+
+#### Scenario: Solo, a hidden carrier
+- **GIVEN** one offline player with the piece of map, 15 s ashore on an island with one route nobody has found
+- **WHEN** the next second passes
+- **THEN** that route is discovered and its hint shows; no other route is shown for the rest of the run
+
+#### Scenario: Nothing hidden
+- **GIVEN** the same player on an island whose routes are all known
+- **WHEN** 60 s pass
+- **THEN** nothing is shown and the map still works on the next island
