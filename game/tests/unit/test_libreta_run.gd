@@ -307,3 +307,29 @@ func test_a_dead_players_libreta_writes_no_more() -> void:
 	await _go(shell, COAST)
 	assert_true(keeper.book().entries.is_empty())
 	assert_true(keeper.land().is_empty(), "and no line on land")
+
+
+## The HUD as the libreta asks it: how much of the viewer's crossing has gone by.
+class SeaHud extends Control:
+	var share: float = -1.0
+
+	func journey_progress() -> float:
+		return share
+
+
+# A bottle fished out half way to island 3 went into the libreta under island 2's mile.
+func test_solo_what_happens_at_sea_is_written_under_the_miles_sailed() -> void:
+	var shell := _shell(3)
+	var keeper := LibretaKeeper.of(shell.session)
+	await _go(shell, COAST)
+	var line := DialogueLineData.new()
+	line.text_es = "Una botella con un papel dentro."
+	assert_eq(keeper.note(&"ashore", line)["mile"], Journey.mile_at(2), "ashore, the island's mile")
+	var hud := SeaHud.new()
+	add_child_autofree(hud)
+	keeper.card.reparent(hud)
+	hud.share = 0.5
+	var entry: Dictionary = keeper.note(&"at_sea", line)
+	assert_eq(entry["mile"], Journey.mile_between(2, 0.5))
+	assert_gt(int(entry["mile"]), Journey.mile_at(2))
+	assert_true(Libreta.header(entry).ends_with("Milla %d" % Journey.mile_between(2, 0.5)), "the same mile as the HUD")

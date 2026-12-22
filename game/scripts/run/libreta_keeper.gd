@@ -134,12 +134,18 @@ func arrive() -> Dictionary:
 func note(key: StringName, line: DialogueLineData) -> Dictionary:
 	if _local_dead():
 		return {}
-	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line)
+	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line, _sea_progress())
 	if entry.is_empty():
 		return entry
 	_show(entry)
 	line_written.emit(entry)
 	return entry
+
+
+# How much of this peer's crossing has gone by, as the HUD's miles count it; negative ashore.
+func _sea_progress() -> float:
+	var hud: Node = card.get_parent() if is_instance_valid(card) else null
+	return float(hud.call(&"journey_progress")) if hud != null and hud.has_method(&"journey_progress") else -1.0
 
 
 ## The party landed at the end of the journey: the line on land is written (once), unless this
