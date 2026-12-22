@@ -22,6 +22,11 @@ const RELEASE_FROM: float = 0.5
 const SLEEP: StringName = &"sleep"
 const STIR_STEPS: Array[StringName] = [&"rustle", &"alert", &"swarm"]
 
+## fuera-de-cuadro: a creature farther than this outside the screen (px) is out of the picture: its look
+## is worked out every AWAY_S instead of every frame.
+const SCREEN_MARGIN_PX: float = 96.0
+const AWAY_S: float = 0.125
+
 @export var art: CreatureArt
 
 var _anim: CreatureAnim = CreatureAnim.new()
@@ -33,6 +38,9 @@ var _art_tuning: ArtTuning = ArtTuning.standard()
 var bounce: BodyBounce = BodyBounce.new()
 var _seen_hits: int = -1
 var _last_windup: float = 0.0
+# Seconds since the last step while out of the picture (at once for the first).
+var _unseen_s: float = AWAY_S
+var _stepped: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: DropShadow = $Shadow
@@ -46,7 +54,22 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	_unseen_s += delta
+	if _unseen_s < AWAY_S and not in_picture():
+		return
+	step(_unseen_s if _stepped else delta)
+	# The first wait differs from one creature to the next, so they don't all fall on one frame.
+	_unseen_s = 0.0 if _stepped else AWAY_S * float(get_parent().get_index() % 8) / 8.0
+	_stepped = true
+
+
+## Whether the creature is on this peer's screen or near enough to come onto it before the next step.
+func in_picture() -> bool:
+	var parent := get_parent() as Node2D
+	if parent == null:
+		return true
+	var at: Vector2 = parent.get_global_transform_with_canvas().origin
+	return get_viewport_rect().grow(SCREEN_MARGIN_PX).has_point(at)
 
 
 ## Draws the creature as it is now, `delta` seconds after the last step.
