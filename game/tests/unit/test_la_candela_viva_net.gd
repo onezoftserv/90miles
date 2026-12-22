@@ -116,3 +116,30 @@ func test_a_flare_is_seen_thrown_by_who_was_there_and_burning_by_who_comes_later
 	assert_true(await wait_until(func() -> bool: return _spot(late, LightSpot.Source.FLARE) != null, TIMEOUT_S))
 	assert_eq(_spot(late, LightSpot.Source.FLARE).landing_s, 0.0, "lying there, for who joins")
 	assert_true(_spot(late, LightSpot.Source.FLARE).decoy, "and the same decoy")
+
+
+func test_a_peer_that_joins_sees_a_fire_as_it_is_and_the_flare_in_its_throwers_hand() -> void:
+	if not await _join():
+		return
+	# Joining: the host's fires come before the word of how its world stands.
+	client.world_state = {}
+	var fire := host.spawn_structure(GameState.content.get_entry(&"recipes", &"small_fire") as RecipeData, Vector2(150.0, 90.0)) as Fire
+	fire.set_physics_process(false)
+	var seen: Dictionary[int, bool] = {}
+	assert_true(await wait_until(func() -> bool:
+		var copy := _fire_of(client)
+		if copy == null or _flames(copy) == null:
+			return false
+		seen[_flames(copy).life.stage] = true
+		return true, TIMEOUT_S))
+	assert_eq(seen.keys(), [S.WHOLE], "it burned before they came: no catching")
+	assert_true(await wait_until(func() -> bool: return LightKeeper.of(client)._stood_s > LightKeeper.JOINED_S, TIMEOUT_S))
+	var thrower: int = net.peer_id(client) if net.has_method(&"peer_id") else client.multiplayer.get_unique_id()
+	var hand := host.body(thrower)
+	# The host's own body stands where it comes down.
+	host.body(CoopSession.HOST_ID).position = hand.position + Vector2(80.0, 0.0)
+	LightKeeper.of(host).set_facing(hand, Vector2.RIGHT)
+	LightKeeper.of(host).throw_flare(hand, 6.0, 4.0)
+	assert_true(await wait_until(func() -> bool: return _spot(client, LightSpot.Source.FLARE) != null, TIMEOUT_S))
+	for session: CoopSession in [host, client]:
+		assert_eq(_spot(session, LightSpot.Source.FLARE).stands_on, session.body(thrower), "from the hand of who threw it, on both screens")

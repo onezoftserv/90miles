@@ -171,6 +171,8 @@ func test_solo_a_ground_fire_leaves_its_burnt_place_and_a_smoke() -> void:
 	for i: int in 240:
 		out.step(STEP_S)
 		out.smoke.step(STEP_S)
+		if is_instance_valid(out.last):
+			out.last.step(STEP_S)
 	assert_eq(out.scorch_frame(), -1, "gone in a moment")
 	assert_true(out.is_queued_for_deletion())
 

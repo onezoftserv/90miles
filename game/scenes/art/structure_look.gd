@@ -82,6 +82,9 @@ func step(delta: float = INF) -> void:
 		StructureArt.KIND_PALM:
 			_show_palm(structure as Palm)
 		StructureArt.KIND_FIRE:
+			# A fire that burned before this peer came is seen as it is, with no moment played.
+			if flames == null and _was_there_first(structure):
+				delta = INF
 			_play(data.fire, StructureArt.fire_frame((structure as Fire).lit))
 			_burn(structure as Fire, delta)
 			_light_fire((structure as Fire).lit, delta)
@@ -204,7 +207,15 @@ func _lean(structure: Node, kind: StringName) -> Vector2:
 func _burn(fire: Fire, delta: float) -> void:
 	if flames == null:
 		flames = FireLook.over(sprite)
+	flames.pool = fire_light
 	flames.follow(fire, delta)
+
+
+# Whether this peer is joining and has not heard yet how the world stands: what the host sent it by then was
+# there before it.
+static func _was_there_first(structure: Node) -> bool:
+	var session := CoopSession.of(structure)
+	return session != null and session.is_inside_tree() and not session.multiplayer.is_server() and session.world_state.is_empty()
 
 
 # art-mood-pass D2 (owner Q13 (a)): a lit fire lights a pool of hard rings exactly as far as its

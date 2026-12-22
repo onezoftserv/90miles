@@ -269,7 +269,15 @@ func _physics_process(_delta: float) -> void:
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
-	_boil.show_state(mounted and fire_lit(), 0 if stew.is_empty() else 1)
+	_boil.show_state(mounted and fire_lit(), 0 if stew.is_empty() else 1, _fire_low())
+
+
+# Whether the camp fire under it is seen burning low: near its end, or in a rain that will put it out (FireLook,
+# found by name, untyped: the fire's scripts read this one back).
+func _fire_low() -> bool:
+	var look: Node = get_parent().get_node_or_null(^"Look") if get_parent() != null else null
+	var flames: Node = look.get(&"flames") as Node if look != null else null
+	return flames != null and flames.call(&"picture") == &"flame_low"
 
 
 func _draw() -> void:

@@ -19,6 +19,11 @@ var flaming: bool = true
 ## Put out by the rain: more steam.
 var wet: bool = false
 var smoke: SmokeColumn = SmokeColumn.new()
+## The smoke that stood over the fire, climbing out, and the light it gave, dying down; null when it had none.
+var last: SmokeColumn = null
+var pool: PointLight2D = null
+var _pool_energy: float = 0.0
+var _ease: LightEase = LightEase.new()
 var _flame: Node2D = Node2D.new()
 var _age_s: float = 0.0
 var _shown: Vector2i = Vector2i(-1, -1)
@@ -48,6 +53,34 @@ static func show_at(parent: Node, at: Vector2, on_the_ground: bool, in_rain: boo
 	return out
 
 
+## The smoke that stood over it goes on from here (SmokeColumn.last_puffs).
+func take_smoke(column: SmokeColumn) -> void:
+	last = column
+	add_child(column)
+
+
+## A light like `gave`, to go on when that one is freed.
+static func light_like(gave: PointLight2D) -> PointLight2D:
+	var light := PointLight2D.new()
+	light.name = &"Pool"
+	light.blend_mode = gave.blend_mode
+	light.texture_filter = gave.texture_filter
+	light.texture = gave.texture
+	light.color = gave.color
+	light.energy = gave.energy
+	return light
+
+
+## The light it gave (`light_like`) dies down from here.
+func take_light(light: PointLight2D) -> void:
+	pool = light
+	_pool_energy = light.energy
+	_ease.step(INF, true)
+	add_child(light)
+	# Its place reaches the drawing now and not a frame late: the beach would blink.
+	light.force_update_transform()
+
+
 func _ready() -> void:
 	step(0.0)
 
@@ -64,12 +97,16 @@ func step(delta: float) -> void:
 	smoke.count = 6 if thick else 3
 	smoke.thin = 0 if thick else 2
 	smoke.feeding = _age_s < SMOKES_S
+	if pool != null:
+		pool.energy = _pool_energy * _ease.step(delta, false)
+		pool.visible = pool.energy > 0.0
 	var now := Vector2i(flame_frame(), scorch_frame())
 	if now != _shown:
 		_shown = now
 		_flame.queue_redraw()
 		queue_redraw()
-	if _age_s >= SMOKES_S and smoke.puffs() == 0 and now == Vector2i(-1, -1):
+	var climbs: bool = is_instance_valid(last) and not last.is_queued_for_deletion()
+	if _age_s >= SMOKES_S and smoke.puffs() == 0 and not climbs and now == Vector2i(-1, -1):
 		queue_free()
 
 

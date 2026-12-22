@@ -6,7 +6,7 @@ extends Node2D
 ## and shows nobody. A sibling of the sprite. Drawing only.
 
 ## The night it opens, in pixels round the flame, and where the flame is from the sprite's node.
-const GLOW_PX: float = 22.0
+const GLOW_PX: float = 24.0
 const GLOW_AT: Vector2 = Vector2(0.0, -12.0)
 
 var lit: bool = false

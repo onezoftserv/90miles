@@ -28,11 +28,16 @@ static func of(of_spot: LightSpot) -> LaidLight:
 	return laid
 
 
+func _ready() -> void:
+	_follow()
+
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(spot) or spot.dying:
 		queue_free()
 		return
 	_clock_s += delta
+	_follow()
 	var now := Vector2i(flame_frame(), blown())
 	if now != _shown:
 		_shown = now
@@ -47,6 +52,21 @@ func flame_frame() -> int:
 func blown() -> int:
 	var wind: float = SmokeColumn.wind_at(global_position)
 	return signi(roundi(wind)) if absf(wind) >= BLOWN_BY else 0
+
+
+# With what is drawn of the thing it burns on: an item on its way from the hand, a raft that leans to the land
+# (StructureLook).
+func _follow() -> void:
+	var on := get_parent() as Node2D
+	if on == null or not is_instance_valid(spot):
+		return
+	if on.has_method(&"fly_offset"):
+		position = on.call(&"fly_offset")
+	elif spot.source == LightSpot.Source.RAFT:
+		var session := CoopSession.of(on)
+		if session != null:
+			var cell := Vector2i((on.position / float(IslandLayout.TILE)).floor())
+			position = StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, StructureArt.land_side(session.terrain, cell))
 
 
 func _draw() -> void:

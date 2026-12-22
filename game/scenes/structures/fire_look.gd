@@ -49,6 +49,8 @@ const WEATHER: StringName = &"weather"
 
 var life: FireLife = FireLife.new()
 var smoke: SmokeColumn = SmokeColumn.new()
+## The light its StructureLook gives it, which dies down after a fire whose node is gone at once.
+var pool: PointLight2D = null
 ## The share of the seconds a rain takes to put it out that it has burnt in it.
 var wet_share: float = 0.0
 
@@ -57,12 +59,16 @@ var _flame: Node2D = Node2D.new()
 var _clock_s: float = 0.0
 var _wet_s: float = 0.0
 var _shown: Array = []
-# Tiles to the sea, asked once: a fire does not move.
+# Tiles to the sea, asked once for each ground: a fire does not move, but a peer that joins has the island it
+# started on until the host's comes.
 var _to_sea: float = -1.0
 var _roofed: bool = false
 var _rule: PatrolData = null
-# The ground it burns on, so a fire that goes with its island does not smoke on the next one.
+# The ground it burns on, so a fire that goes with its island does not smoke on the next one; and whether its
+# island was left, which a client's copy may outlive by some frames.
 var _ground: TerrainQuery = null
+var _left_behind: bool = false
+var _told: bool = false
 var _went_out: bool = false
 
 
@@ -89,6 +95,7 @@ static func over(sprite: AnimatedSprite2D) -> FireLook:
 ## Draws `fire` as it is, `delta` seconds on (INF: settled, with no moment left half way). Called by the
 ## fire's look once its wood is shown.
 func follow(fire: Fire, delta: float) -> void:
+	_hear_of_travel(fire)
 	var before: bool = life.burning()
 	var stage: int = life.stage
 	life.step(delta, fire.lit, fire.low)
@@ -161,14 +168,30 @@ func seen_from_sea(fire: Fire) -> bool:
 	var session := CoopSession.of(fire)
 	if session == null:
 		return false
-	if _to_sea < 0.0:
+	var ground: TerrainQuery = SmokeTell.as_built(session.terrain)
+	if _to_sea < 0.0 or (ground != _ground and not _left_behind and not WorldEvents.is_leaving(fire)):
 		_rule = PatrolData.new()
-		_ground = SmokeTell.as_built(session.terrain)
+		_ground = ground
 		var at: Vector2 = fire.global_position / TILE
 		var cell := Vector2i(floori(at.x), floori(at.y))
 		_to_sea = SmokeTell.sea_tiles(session.terrain, cell, _rule.smoke_shore_tiles_day)
 		_roofed = _ground.is_roofed(cell)
 	return SmokeTell.seen_at(_to_sea, _roofed, session.climate.phase, _rule)
+
+
+# Once: from here on it knows when its island is left (told on every peer; a peer that joins gets the host's
+# island without it).
+func _hear_of_travel(fire: Fire) -> void:
+	if _told:
+		return
+	var session := CoopSession.of(fire)
+	if session != null:
+		_told = true
+		session.island_travel_requested.connect(_on_island_left)
+
+
+func _on_island_left(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: float, _index: int, _island_hash: String) -> void:
+	_left_behind = true
 
 
 # --- each step ----------------------------------------------------------------------------------
@@ -223,7 +246,7 @@ func _feed_smoke(fire: Fire, delta: float) -> void:
 	smoke.life_s = size.z
 	# A low fire's smoke is as high (the rule sees it as before) and thinner.
 	smoke.thin = (1 if seen else 2) if low else (0 if seen else 1)
-	smoke.position = Vector2(0.0, -(LOW_SMOKE_FROM_PX if low else SMOKE_FROM_PX))
+	smoke.foot = Vector2(0.0, -(LOW_SMOKE_FROM_PX if low else SMOKE_FROM_PX))
 
 
 # Whether this is the fire somebody else lit on the far point (Humareda, on every peer).
@@ -235,22 +258,34 @@ func _is_signal(fire: Fire) -> bool:
 
 
 # The fire's node goes: a fogatica leaves nothing, so what is seen of its end stands by itself. A fire that
-# goes with its island (or with the whole run) ends without a sign.
+# goes with its island (or with the whole run) ends without a sign. The smoke that stood over it climbs out and
+# its light dies down, as they do over a fire whose wood is left.
 func _on_leaving() -> void:
-	if not (life.burning() or _went_out and life.age_s < 0.3) or _clock_s <= 0.0:
+	if _left_behind or not (life.burning() or _went_out and life.age_s < 0.3) or _clock_s <= 0.0:
 		return
 	var session := CoopSession.of(self)
 	if session == null or WorldEvents.is_leaving(session):
 		return
-	FireLook._show_end.call_deferred(session.get_instance_id(), session.to_local(global_position), _ground, wet_share > 0.0)
+	var light: PointLight2D = FireOut.light_like(pool) if is_instance_valid(pool) and pool.visible else null
+	FireLook._show_end.call_deferred(session.get_instance_id(), session.to_local(global_position), _ground, wet_share > 0.0, smoke.last_puffs(), light)
 
 
 # By the session's number: it may be gone by the time this runs.
-static func _show_end(session_id: int, at: Vector2, ground: TerrainQuery, in_rain: bool) -> void:
+static func _show_end(session_id: int, at: Vector2, ground: TerrainQuery, in_rain: bool, column: SmokeColumn, light: PointLight2D) -> void:
 	var session := instance_from_id(session_id) as CoopSession
-	if session == null or not session.is_inside_tree() or _moved_on(session, ground):
+	var out: FireOut = null
+	if session != null and session.is_inside_tree() and not _moved_on(session, ground):
+		out = FireOut.show_at(session, at, true, in_rain)
+	if out == null:
+		if column != null:
+			column.free()
+		if light != null:
+			light.free()
 		return
-	var out: FireOut = FireOut.show_at(session, at, true, in_rain)
+	if column != null:
+		out.take_smoke(column)
+	if light != null:
+		out.take_light(light)
 	# The island may change under it on this very frame: a fire left behind is not one that went out.
 	for frame: int in 2:
 		await session.get_tree().process_frame

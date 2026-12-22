@@ -15,13 +15,18 @@ const BROWN_OUT: PackedFloat32Array = [0.6, 1.0, 0.35, 0.35, 0.7, 0.15, 0.15, 0.
 const FRESH_S: float = 0.5
 const SHAKE_FPS: float = 8.0
 const FLAME_FPS: float = 6.0
-## How far the bulb of a plant that lights another place opens the night round itself.
-const BULB_PX: float = 14.0
+## How far the bulb of a plant that lights another place opens the night round itself: a step of the night's own
+## edge, so the bulb itself is out of it.
+const BULB_PX: float = 24.0
+## The engine is drawn among the figures and not over them: a pixel in front of its shed, which sorts by its
+## cell's middle.
+const ENGINE_FRONT_PX: float = 1.0
 const EXHAUST: Vector3 = Vector3(20.0, 4.0, 1.7)
 const BLACK_SMOKE: Vector3 = Vector3(24.0, 4.0, 2.4)
 
 var smoke: SmokeColumn = SmokeColumn.new()
 var _bright: Node2D = Node2D.new()
+var _engine: Node2D = Node2D.new()
 var _news: int = Generator.News.NONE
 var _since_s: float = INF
 var _clock_s: float = 0.0
@@ -36,12 +41,20 @@ func _init() -> void:
 	smoke.tone = SmokeColumn.Tone.DARK
 	smoke.thin = 1
 	smoke.feeding = false
+	y_sort_enabled = true
+	_engine.name = &"Engine"
+	_engine.position = Vector2(0.0, ENGINE_FRONT_PX)
+	_engine.z_index = -1
+	_engine.draw.connect(_draw_engine)
+	add_child(_engine)
 	add_child(smoke)
 	add_child(_bright)
 
 
 static func of(generator: Generator) -> GeneratorLook:
 	var look := GeneratorLook.new()
+	# The engine stands with the figures by its own foot (a child's place counts only under parents that sort).
+	generator.y_sort_enabled = true
 	generator.add_child(look)
 	generator.told.connect(look._on_told)
 	return look
@@ -60,6 +73,7 @@ func step(delta: float) -> void:
 	if now != _shown:
 		_shown = now
 		queue_redraw()
+		_engine.queue_redraw()
 		_bright.queue_redraw()
 
 
@@ -150,15 +164,18 @@ func _step_smoke() -> void:
 	smoke.thin = 0 if cut or _coughing() else 1
 
 
-# In the dark with everything else: the engine off its place, the ship's lamp and its bracket.
+# In the dark with everything else: the ship's lamp and its bracket.
 func _draw() -> void:
 	var data: GeneratorData = _generator().data
-	if data == null:
-		return
-	if data.draws_lamp:
+	if data != null and data.draws_lamp:
 		_draw_lamp(data.lamp_offset)
-	if data.engine != null and knock() != Vector2.ZERO:
-		draw_texture(data.engine, data.engine_at + knock())
+
+
+# The engine off its place.
+func _draw_engine() -> void:
+	var data: GeneratorData = _generator().data
+	if data != null and data.engine != null and knock() != Vector2.ZERO:
+		_engine.draw_texture(data.engine, data.engine_at + knock() - _engine.position)
 
 
 # What burns: the bulb, the lamp's flame and the glass round it.

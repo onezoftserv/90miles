@@ -47,7 +47,7 @@ func _init() -> void:
 	_foot.material = CandelaArt.bright()
 	_foot.draw.connect(_draw_foot)
 	add_child(_foot)
-	_smoke.position = Vector2(0.0, -3.0)
+	_smoke.foot = Vector2(0.0, -3.0)
 	add_child(_smoke)
 
 
@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 	if flared:
 		_flared_s += delta
 	if _smoke != null:
-		_smoke.position.y = -7.0 if flared else -3.0
+		_smoke.foot.y = -7.0 if flared else -3.0
 		_feed()
 	if floori(_clock_s * 6.0) != _step:
 		_step = floori(_clock_s * 6.0)
@@ -72,15 +72,16 @@ func prompt_target(_by: Node, _locale: String) -> String:
 	return ""
 
 
-## la-candela-viva: the patch goes; its last smoke is left with `keeper`, where it climbs out, with the puff of a
-## fire stamped or rained out.
-func leave_smoke(keeper: Node2D) -> void:
+## la-candela-viva: the patch goes; its last smoke is left with `keeper`, where it climbs out as high over the
+## rest as before, with the puff of a fire stamped or rained out (`in_rain`).
+func leave_smoke(keeper: Node2D, in_rain: bool = false) -> void:
 	if _smoke == null or not is_instance_valid(_smoke) or not keeper.is_inside_tree():
 		return
 	_smoke.reparent(keeper)
+	_smoke.z_index = z_index
 	_smoke.finish()
 	_smoke = null
-	var out: FireOut = FireOut.show_at(keeper, position, true, false)
+	var out: FireOut = FireOut.show_at(keeper, position, true, in_rain)
 	if out != null:
 		out.z_index = z_index
 		out.flaming = flared

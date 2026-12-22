@@ -287,7 +287,7 @@ func throw_flare(actor: PlayerBody, throw_tiles: float, burn_s: float) -> Vector
 	if spot == FlareThrow.NO_SPOT:
 		return spot
 	_flare_serial += 1
-	_flares.append([_flare_serial, spot, burn_s])
+	_flares.append([_flare_serial, spot, burn_s, session.peer_of(actor)])
 	_marks = _host_marks()
 	_share()
 	refresh()
@@ -341,10 +341,11 @@ func end_smoke(why: StringName) -> void:
 	if not _has_smoke():
 		return
 	smoke_ended = why
-	smoke.flared = false
 	smoke.interactable.enabled = false
 	if why != &"travel":
-		smoke.leave_smoke(self)
+		smoke.leave_smoke(self, why == &"rain")
+	# After its last look, which says whether it burned with a flame.
+	smoke.flared = false
 	smoke.queue_free()
 	smoke = null
 
@@ -450,7 +451,8 @@ func _host_marks() -> Array[Array]:
 	for entry: Array in _carried:
 		marks.append([Mark.CARRIED, entry[0], entry[1], Vector2.ZERO])
 	for flare: Array in _flares:
-		marks.append([Mark.FLARE, flare[0], &"", flare[1]])
+		# Whose hand it left, which every peer sees (la-candela-viva).
+		marks.append([Mark.FLARE, flare[0], StringName(str(flare[3])), flare[1]])
 	if _has_smoke():
 		marks.append([Mark.SMOKE, _smoke_serial, FLARED if smoke.flared else &"", smoke.position])
 	return marks
@@ -504,7 +506,7 @@ func _show_smoke() -> void:
 	var wanted: String = "Smoke%d" % int(found[1]) if not found.is_empty() else ""
 	if _has_smoke() and String(smoke.name) != wanted:
 		smoke.interactable.enabled = false
-		smoke.leave_smoke(self)
+		smoke.leave_smoke(self, SmoulderRules.is_wet(_weather()))
 		smoke.queue_free()
 		smoke = null
 	if found.is_empty():
@@ -530,10 +532,12 @@ func refresh() -> void:
 			var kind := tuning.kind_of(mark[2] as StringName)
 			if body == null or not is_instance_valid(body) or kind == null:
 				continue
-			var spot := _spot("c%d" % int(mark[1]), LightSpot.Source.CARRIED, kind, body.global_position, wanted)
+			# A lamp changed for a torch in one press is another light.
+			var spot := _spot("c%d_%s" % [int(mark[1]), mark[2]], LightSpot.Source.CARRIED, kind, body.global_position, wanted)
 			spot.carrier = body
 		elif mark[0] == Mark.FLARE and flare_tuning.light != null:
-			_spot("f%d" % int(mark[1]), LightSpot.Source.FLARE, flare_tuning.light, to_global(mark[3] as Vector2), wanted).decoy = true
+			var thrower := session.body(String(mark[2] as StringName).to_int())
+			_spot("f%d" % int(mark[1]), LightSpot.Source.FLARE, flare_tuning.light, to_global(mark[3] as Vector2), wanted, thrower).decoy = true
 	if lit and session.pickups != null:
 		for node: Node in session.pickups.get_children():
 			var item := node as WorldItem

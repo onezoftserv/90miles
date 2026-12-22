@@ -27,6 +27,8 @@ const FED_LIGHT: float = 1.15
 
 var stage: Stage = Stage.COLD
 var age_s: float = 0.0
+# The light it gave as it went out: what dies down from there never gets brighter first.
+var _last_light: float = 1.0
 
 
 ## `delta` seconds on for a fire that is `lit` and burning `low`. INF settles it: no moment is left half way.
@@ -38,6 +40,7 @@ func step(delta: float, lit: bool, low: bool) -> void:
 	age_s += delta
 	if not lit:
 		if burning():
+			_last_light = light(true)
 			_go(Stage.EMBERS)
 		elif stage == Stage.EMBERS and age_s >= EMBERS_S:
 			_go(Stage.COLD)
@@ -70,7 +73,8 @@ func burning() -> bool:
 	return stage != Stage.COLD and stage != Stage.EMBERS
 
 
-## The share of the fire's light this moment gives; `steady` (reduced flashes) leaves out the leap.
+## The share of the fire's light this moment gives, once it is out the share it had last; `steady` (reduced
+## flashes) leaves out the leap.
 func light(steady: bool) -> float:
 	match stage:
 		Stage.SINKING:
@@ -79,6 +83,8 @@ func light(steady: bool) -> float:
 			return LOW_LIGHT
 		Stage.FED:
 			return 1.0 if steady or age_s >= FED_S * 0.7 else FED_LIGHT
+		Stage.EMBERS, Stage.COLD:
+			return _last_light
 	return 1.0
 
 

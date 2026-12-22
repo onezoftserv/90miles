@@ -48,6 +48,8 @@ static func give(of_spot: LightSpot, body: Node2D) -> HeldLight:
 	held.spot = of_spot
 	held._look = look
 	look.add_child(held)
+	# In the hand from its first frame.
+	held.step(0.0)
 	return held
 
 

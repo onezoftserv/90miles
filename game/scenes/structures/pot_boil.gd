@@ -20,6 +20,8 @@ const STEAM: Vector3 = Vector3(15.0, 3.0, 1.3)
 ## Where a camp fire's own foot is from the pot's, and a stove's two flames.
 const FIRE_LICKS: Vector2 = Vector2(0.0, 7.0)
 const STOVE_LICKS: Array[Vector2] = [Vector2(-6.0, -1.0), Vector2(6.0, -1.0)]
+## The same of a camp fire that burns low.
+const LOW_LICKS: Array[Vector2] = [Vector2(-6.0, 5.0), Vector2(6.0, 5.0)]
 
 ## A camp fire is under it, wide; else a stove, whose flame shows at the pot's sides.
 var wide: bool = true
@@ -29,6 +31,7 @@ var steam: SmokeColumn = SmokeColumn.new()
 var _licks: Node2D = Node2D.new()
 var _lit: bool = false
 var _content: int = 0
+var _low: bool = false
 var _clock_s: float = 0.0
 var _step: int = -1
 
@@ -62,13 +65,14 @@ static func round_pot(keeper: Node2D, foot_at: Vector2, over_fire: bool) -> PotB
 
 
 ## What the pot is now: over a fire that burns or not (never lit when it is not there at all), with `content`
-## things in it.
-func show_state(lit: bool, content: int) -> void:
-	if lit == _lit and content == _content:
+## things in it, and `low` for a fire that burns low or that the rain is putting out.
+func show_state(lit: bool, content: int, low: bool = false) -> void:
+	if lit == _lit and content == _content and low == _low:
 		return
 	var before: bool = boils()
 	_lit = lit
 	_content = content
+	_low = low
 	steam.feeding = boils()
 	if boils() != before:
 		boil_changed.emit(boils())
@@ -108,8 +112,9 @@ func _draw_licks() -> void:
 	if not _lit:
 		return
 	var beat: int = floori(_clock_s * LICKS_FPS)
-	if wide:
+	if wide and not _low:
 		CandelaArt.draw(_licks, &"flame_pot", posmod(beat, CandelaArt.frame_count(&"flame_pot")), foot + FIRE_LICKS)
 		return
-	for i: int in STOVE_LICKS.size():
-		CandelaArt.draw(_licks, &"wick", posmod(beat + i, 2), foot + STOVE_LICKS[i], Vector2(1.0 - 2.0 * i, 1.0))
+	var licks: Array[Vector2] = LOW_LICKS if wide else STOVE_LICKS
+	for i: int in licks.size():
+		CandelaArt.draw(_licks, &"wick", posmod(beat + i, 2), foot + licks[i], Vector2(1.0 - 2.0 * i, 1.0))

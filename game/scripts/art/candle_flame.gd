@@ -5,7 +5,8 @@ extends Node2D
 ## the little of the night a candle opens. It is no light: it holds nothing back and shows nobody. A child of the
 ## prop, its origin the foot of the flame. Drawing only.
 
-const GLOW_PX: float = 16.0
+## A step of the night's own edge (NightDarkness) round the flame: less, and even the flame stays under it.
+const GLOW_PX: float = 24.0
 const FPS: float = 6.0
 ## Where the tip is at each step: to its side, and whether it leaps over the flame's own three pixels.
 const TIPS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 1), Vector2i(0, 0), Vector2i(-1, 1), Vector2i(0, 1)]

@@ -1,7 +1,7 @@
 class_name FlareLook
 extends Node2D
 ## la-candela-viva (art-pass "A flare is seen thrown"): a flare as it is seen: thrown in an arc from
-## the hand of the player nearest it, turning over and over with sparks behind it, a small bounce, then burning
+## the hand of whoever threw it, turning over and over with sparks behind it, a small bounce, then burning
 ## where the host said it lands, spitting sparks, under a column of red smoke that a boat sees by day; out, its
 ## flame drops and the burnt stick smokes a moment. The light, its place and its decoy are the LightSpot's from
 ## its first frame: this only draws. Drawing only.
@@ -11,10 +11,10 @@ signal landed
 
 const FLIGHT_S: float = 0.35
 const BOUNCE_S: float = 0.12
+## Quarter turns on its way: eleven a second.
+const TURNS: float = 4.0
 const ARC_PX: float = 16.0
 const HAND: Vector2 = Vector2(4.0, -9.0)
-## Nobody nearer than this threw it.
-const THROWER_PX: float = 160.0
 const FPS: float = 10.0
 ## The flame is the rows over the stick in the burning picture; its foot from the light's place.
 const STICK_ROWS: Rect2 = Rect2(0.0, 5.0, 12.0, 7.0)
@@ -55,7 +55,7 @@ static func of(of_spot: LightSpot) -> FlareLook:
 
 func _ready() -> void:
 	if spot.landing_s > 0.0:
-		_from = _hand_near()
+		_from = _hand_it_left()
 		if _from == Vector2.INF:
 			spot.landing_s = 0.0
 
@@ -96,17 +96,9 @@ func at() -> Vector2:
 	return Vector2(0.0, -2.0) if spot.landing_s > 0.0 and not spot.dying and landed_s < BOUNCE_S else Vector2.ZERO
 
 
-# The hand it left, from the light's place: the player's nearest to where it lands.
-func _hand_near() -> Vector2:
-	var best: Vector2 = Vector2.INF
-	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
-		var body := node as PlayerBody
-		if body == null or CoopSession.of(body) != CoopSession.of(self) or body.meters.dead:
-			continue
-		var from: Vector2 = to_local(body.global_position) + HAND
-		if from.length() <= THROWER_PX and (best == Vector2.INF or from.length_squared() < best.length_squared()):
-			best = from
-	return best
+# The hand it left, from the light's place (LightKeeper says whose); INF when nobody here threw it.
+func _hand_it_left() -> Vector2:
+	return to_local(spot.stands_on.global_position) + HAND if is_instance_valid(spot.stands_on) else Vector2.INF
 
 
 func _burn_frame() -> Texture2D:
@@ -143,7 +135,7 @@ func _draw_bright() -> void:
 
 # In the air: the burning stick in quarter turns, sparks left on its way.
 func _draw_flight(picture: Texture2D) -> void:
-	var quarter: int = floori(spot.age_s() / spot.landing_s * 6.0) % 4
+	var quarter: int = floori(spot.age_s() / spot.landing_s * TURNS) % 4
 	var x: Vector2 = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP][quarter]
 	_bright.draw_set_transform_matrix(Transform2D(x, Vector2(-x.y, x.x), at()))
 	_bright.draw_texture(picture, Vector2(-6.0, -6.0))

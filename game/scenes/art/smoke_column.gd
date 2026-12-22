@@ -2,8 +2,8 @@ class_name SmokeColumn
 extends Node2D
 ## la-candela-viva (art-pass "Smoke tells the truth"): a column of smoke rising from this node's origin, used by
 ## every smoke on the island and at sea: puffs are born at its foot one after another, climb in whole pixels,
-## grow, lean with the wind the palms lean in, and break up at the top. A puff keeps the height it was born
-## with, so a column grows from the ground up and thins from the ground up. `feeding` off lets the last puffs
+## grow, lean with the wind the palms lean in, and break up at the top. A puff keeps what it was born with
+## (height, life, foot, tone, thinness), so a column grows from the ground up and thins from the ground up. `feeding` off lets the last puffs
 ## climb out; `finish()` does that and frees the node. One draw of a few small pictures, redrawn ten times a
 ## second and only while it is on the screen. No dice: a puff's way is a function of its number. Drawing only.
 
@@ -32,6 +32,17 @@ const NOTHING: int = -2
 ## Off the screen by more than this it is not drawn.
 const MARGIN_PX: float = 24.0
 
+## One puff, with what it was born with.
+class Puff:
+	extends RefCounted
+	var born_s: float = 0.0
+	var number: int = 0
+	var tone: Tone = Tone.PALE
+	var thin: int = 0
+	var height_px: float = 0.0
+	var life_s: float = 1.0
+	var foot: Vector2 = Vector2.ZERO
+
 ## What new puffs are: their tone, how high they climb, how many hang in the air at once, the seconds one
 ## lasts, and how many of the growing pictures they are held back by (1 or 2: a thin column).
 var tone: Tone = Tone.PALE
@@ -39,15 +50,16 @@ var height_px: float = 20.0
 var count: int = 3
 var life_s: float = 2.4
 var thin: int = 0
+## Where they are born, from this node.
+var foot: Vector2 = Vector2.ZERO
 ## New puffs are born.
 var feeding: bool = true
 ## The wind's lean now: 1 full to the east, -1 full to the west. Read from the palms' unless `own_wind`.
 var lean: float = 0.0
 var own_wind: bool = false
 
-# The puffs in the air, oldest first: when each was born, its height, its number, its tone and its thinness.
-var _air: Array[Vector4] = []
-var _thin: PackedInt32Array = []
+# The puffs in the air, oldest first.
+var _air: Array[Puff] = []
 var _clock_s: float = 0.0
 var _due_s: float = 0.0
 var _born: int = 0
@@ -67,15 +79,13 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	_clock_s += delta
 	while feeding and _due_s <= _clock_s:
-		_air.append(Vector4(_due_s, height_px, float(_born), float(tone)))
-		_thin.append(thin)
-		_born += 1
+		_bear(_due_s)
 		_due_s += life_s / float(maxi(count, 1))
 	if not feeding:
 		_due_s = _clock_s
-	while not _air.is_empty() and _clock_s - _air[0].x >= life_s:
-		_air.remove_at(0)
-		_thin.remove_at(0)
+	for i: int in range(_air.size() - 1, -1, -1):
+		if _clock_s - _air[i].born_s >= _air[i].life_s:
+			_air.remove_at(i)
 	if _air.is_empty() and not feeding:
 		if _ending:
 			queue_free()
@@ -92,10 +102,30 @@ func step(delta: float) -> void:
 	queue_redraw()
 
 
+## The next puff is born now, whatever was left to wait for it: a puff that says something happened.
+func puff_now() -> void:
+	_due_s = _clock_s
+
+
 ## No more puffs; the last ones climb out, then the node is gone.
 func finish() -> void:
 	feeding = false
 	_ending = true
+
+
+## A column of its own with the puffs of this one, which climb out by themselves: for smoke whose fire is freed.
+## Null when no puff hangs in the air. The caller gives it a parent.
+func last_puffs() -> SmokeColumn:
+	if _air.is_empty():
+		return null
+	var last := SmokeColumn.new()
+	last._air.assign(_air)
+	last._clock_s = _clock_s
+	last.lean = lean
+	last.own_wind = own_wind
+	last.height_px = height_px
+	last.finish()
+	return last
 
 
 ## How many puffs hang in the air.
@@ -106,8 +136,8 @@ func puffs() -> int:
 ## How high the highest puff hangs now, in pixels over the foot.
 func reach_px() -> float:
 	var best: float = 0.0
-	for puff: Vector4 in _air:
-		best = maxf(best, -puff_at((_clock_s - puff.x) / life_s, puff.y, int(puff.z), lean).y)
+	for puff: Puff in _air:
+		best = maxf(best, -puff_at((_clock_s - puff.born_s) / puff.life_s, puff.height_px, puff.number, lean).y)
 	return best
 
 
@@ -138,11 +168,22 @@ static func puff_frame(share: float, thinness: int) -> int:
 func _draw() -> void:
 	if not _on_screen():
 		return
-	for i: int in _air.size():
-		var puff: Vector4 = _air[i]
-		var share: float = (_clock_s - puff.x) / life_s
-		var frame: int = puff_frame(share, _thin[i])
-		CandelaArt.draw(self, PUFFS[int(puff.w)], frame, puff_at(share, puff.y, int(puff.z), lean))
+	for puff: Puff in _air:
+		var share: float = (_clock_s - puff.born_s) / puff.life_s
+		CandelaArt.draw(self, PUFFS[puff.tone], puff_frame(share, puff.thin), puff.foot + puff_at(share, puff.height_px, puff.number, lean))
+
+
+func _bear(at_s: float) -> void:
+	var puff := Puff.new()
+	puff.born_s = at_s
+	puff.number = _born
+	puff.tone = tone
+	puff.thin = thin
+	puff.height_px = height_px
+	puff.life_s = maxf(life_s, STEP_S)
+	puff.foot = foot
+	_air.append(puff)
+	_born += 1
 
 
 func _on_screen() -> bool:

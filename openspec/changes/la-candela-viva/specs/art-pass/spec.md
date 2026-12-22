@@ -32,12 +32,17 @@ Every peer SHALL draw a camp fire by the moment of its life, worked out from its
 - **THEN** it sinks and leaps on the client, and nothing new was sent
 
 ### Requirement: A fire dies
-When a fire goes out every peer SHALL see its flame drop to a tongue and go, a puff of white smoke climb (thicker in the rain), thinner smoke for about two seconds, and the embers in its wood go out one by one within half a minute. A fire that leaves nothing behind SHALL also leave a burnt place on the ground that is gone within three seconds. A fire left behind with its island SHALL end with no sign on the next one. Solo, offline, it is the same.
+When a fire goes out every peer SHALL see its flame drop to a tongue and go, a puff of white smoke climb (thicker in the rain), thinner smoke for about two seconds, and the embers in its wood go out one by one within half a minute. A fire that leaves nothing behind SHALL also leave a burnt place on the ground that is gone within three seconds, the column that stood over it SHALL climb out from where it was, and its pool of light SHALL die down there; no fire's light SHALL grow as it goes out. A fire left behind with its island SHALL end with no sign on the next one. Solo, offline, it is the same.
 
 #### Scenario: Solo, a fogatica burns out
 - **GIVEN** one offline player by a fogatica
 - **WHEN** it burns out
 - **THEN** the fire is gone as before, and a burnt place and a last smoke are seen where it was, for a moment
+
+#### Scenario: Solo, a low fire at night
+- **GIVEN** one offline player by a fire in its last minute
+- **WHEN** it goes out
+- **THEN** its pool only ever gets weaker, and is dark within half a second
 
 #### Scenario: The party sails
 - **GIVEN** a lit fogatica on the beach
@@ -45,7 +50,7 @@ When a fire goes out every peer SHALL see its flame drop to a tongue and go, a p
 - **THEN** no smoke and no burnt place are drawn there
 
 ### Requirement: Smoke tells the truth
-Every smoke of a fire SHALL be one kind of column: puffs that are born at its foot, climb in whole pixels, grow, lean with the wind the palms lean in and break up at the top, with nothing left to chance. A lit fire's column SHALL be tall (56 px) on exactly the cells, in exactly the phases of the day, where the patrol's smoke rule (`guardacostas-stealth`) would alert a boat in sight, and a short wisp (18 px) everywhere else, on every peer. A fire that burns low, or that a squall is putting out, SHALL keep its tall column while the rule still sees it. The raft's stove, which is no lit fire for the patrol, SHALL raise no column. The tone tells what burns: pale from wood, dark from scrub on fire, from a fire somebody else lit and from an engine, red from a flare, white from water on the fire. Solo, offline, it is the same.
+Every smoke of a fire SHALL be one kind of column: puffs that are born at its foot, climb in whole pixels, grow, lean with the wind the palms lean in and break up at the top, with nothing left to chance. A puff SHALL keep the height, the life and the foot it was born with, so a column that changes changes from the ground up and no part of it jumps. A lit fire's column SHALL be tall (56 px) on exactly the cells, in exactly the phases of the day, where the patrol's smoke rule (`guardacostas-stealth`) would alert a boat in sight, and a short wisp (18 px) everywhere else, on every peer, by the island that peer stands on. A fire that burns low, or that a squall is putting out, SHALL keep its tall column while the rule still sees it. The raft's stove, which is no lit fire for the patrol, SHALL raise no column. The tone tells what burns: pale from wood, dark from scrub on fire, from a fire somebody else lit and from an engine, red from a flare, white from water on the fire. Solo, offline, it is the same.
 
 #### Scenario: Every cell of two islands
 - **GIVEN** the sandbar and the coast cay as built
@@ -84,7 +89,7 @@ The pool of a light and the clear place it opens in the night SHALL come up over
 - **THEN** no step of it is wider than the fire's reach
 
 ### Requirement: A light in the hand
-A lit torch or chismosa SHALL be drawn in the hand of the body that carries it, as that peer draws the body: to the side faced, before it when it comes towards us and behind it when it goes away, up with the step and down in a crouch, and not at all while the body lies, swims or is hidden. Its flame SHALL stand upright at rest and be blown back by a walk and by a strong wind. Set down, the flame SHALL burn on the lamp where it lies. Every peer draws it from the light it already knows. The same with exactly 1 player, offline.
+A lit torch or chismosa SHALL be drawn in the hand of the body that carries it, as that peer draws the body: to the side faced, before it when it comes towards us and behind it when it goes away, up with the step and down in a crouch, and not at all while the body lies, swims or is hidden. Its flame SHALL stand upright at rest and be blown back by a walk and by a strong wind. One lamp changed for another in one press SHALL be the other at once, for the eye and for every rule. Set down, the flame SHALL burn on the lamp from the hand to where it lies, and a beached raft's lamp SHALL stand on its planks on whichever shore. Every peer draws it from the light it already knows. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, four ways
 - **GIVEN** one offline player with a lit torch
@@ -97,7 +102,12 @@ A lit torch or chismosa SHALL be drawn in the hand of the body that carries it, 
 - **THEN** the torch is in its hand, and gone when the host puts it away
 
 ### Requirement: A flare is seen thrown
-A flare thrown SHALL be seen to leave the hand, fly in an arc of about a third of a second to where the host says it burns, bounce once and open its pool as it lands; it burns with sparks and red smoke that leans with the wind, and its burnt stick smokes for a few seconds. For the patrol it SHALL be a decoy from the moment the host throws it, as before. A peer that joins while it burns SHALL find it lying there. The same with exactly 1 player, offline.
+A flare thrown SHALL be seen to leave the hand of the one who threw it, whoever stands nearer to where it falls, fly in an arc of about a third of a second to where the host says it burns, bounce once and open its pool as it lands; it burns with sparks and red smoke that leans with the wind, and its burnt stick smokes for a few seconds. For the patrol it SHALL be a decoy from the moment the host throws it, as before. A peer that joins while it burns SHALL find it lying there. The same with exactly 1 player, offline.
+
+#### Scenario: A teammate in the way
+- **GIVEN** a player who throws a flare past a teammate
+- **WHEN** either of them sees it thrown
+- **THEN** it leaves the thrower's hand on both screens
 
 #### Scenario: Solo, a throw
 - **GIVEN** one offline player with a flare at night
@@ -105,7 +115,7 @@ A flare thrown SHALL be seen to leave the hand, fly in an arc of about a third o
 - **THEN** it crosses the dark in a small light of its own, lands and lights the beach red, and leaves a smoking stick when it is out
 
 ### Requirement: What cooks shows its heat
-A pot on a lit fire or a lit stove SHALL have the flames round it, and with something in it bubbles and steam; off the boil, none. What roasts SHALL send up a thin wisp while it is raw over a lit fire, and when it is done three quick white puffs and a hop of the pieces, once, on every peer that saw it raw. A still that drips SHALL be seen to drip: the drop swells, falls and leaves a ring. What hangs on a drying rack SHALL swing by a pixel. Stirring, feeding a fire and putting one out SHALL throw chips as other work does. Nothing here changes what is cooked or when. The same with exactly 1 player, offline.
+A pot on a lit fire or a lit stove SHALL have the flames round it, two small licks at its sides while the fire burns low or the rain is putting it out, and with something in it bubbles and steam; off the boil, none. What roasts SHALL send up a thin wisp while it is raw over a lit fire, and when it is done three quick white puffs and a hop of the pieces, once, on every peer that saw it raw. A still that drips SHALL be seen to drip: the drop swells, falls and leaves a ring. What hangs on a drying rack SHALL swing by a pixel. Stirring, feeding a fire and putting one out SHALL throw chips as other work does. Nothing here changes what is cooked or when. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a stew
 - **GIVEN** one offline player with a pot of fish on a lit fire
@@ -118,7 +128,7 @@ A pot on a lit fire or a lit stove SHALL have the flames round it, and with some
 - **THEN** three white puffs go up and the fish hops once
 
 ### Requirement: The power cut is seen
-When a generator starts or is fixed every peer SHALL see it cough three times with puffs and a bulb that stutters, and its far light SHALL come up with the same beats; while it runs its engine shakes by a pixel and its exhaust leans with the wind. When an apagón cuts it, its light SHALL brown out, stutter for less than a second and close in, and black smoke SHALL rise from it. Whether it gives light for any rule SHALL change on the frame the host says. A peer that joins SHALL see it as it is. With "Reducir destellos" on nothing stutters. The same with exactly 1 player, offline.
+When a generator starts or is fixed every peer SHALL see it cough three times with puffs and a bulb that stutters, and its far light SHALL come up with the same beats; while it runs its engine shakes by a pixel, behind whoever stands before it, and its exhaust leans with the wind. When an apagón cuts it, its light SHALL brown out, stutter for less than a second and close in, and black smoke SHALL rise from it. Whether it gives light for any rule SHALL change on the frame the host says. A peer that joins SHALL see it as it is. With "Reducir destellos" on nothing stutters. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, the cut
 - **GIVEN** one offline player in the light of a running plant

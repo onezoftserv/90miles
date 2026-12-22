@@ -21,7 +21,8 @@ const CATCH_S: float = 0.15
 ## An oil lamp's breath, four steps a second; steady at its mean with "Reducir destellos".
 const BREATH: PackedFloat32Array = [1.0, 0.96, 1.0, 0.92, 0.98]
 const BREATH_FPS: float = 4.0
-## Somebody home: a shape this wide crosses behind the panes at this speed, once in so many seconds.
+## Somebody home: a shape this wide crosses behind the panes at this speed, its own width at a time (eleven
+## pictures a second), once in so many seconds.
 const WHO: Color = Color("#45283c")
 const WHO_PX: int = 3
 const WHO_PX_S: float = 34.0
@@ -124,7 +125,7 @@ func who_x() -> int:
 		span = span.merge(pane)
 	var every: float = lerpf(WHO_EVERY_S.x, WHO_EVERY_S.y, _own)
 	var since: float = fposmod(_clock_s + every * _own, every)
-	var gone: int = floori(since * WHO_PX_S)
+	var gone: int = floori(since * WHO_PX_S / float(WHO_PX)) * WHO_PX
 	if gone >= span.size.x + WHO_PX:
 		return NOBODY
 	var east: bool = posmod(floori((_clock_s + every * _own) / every), 2) == 0

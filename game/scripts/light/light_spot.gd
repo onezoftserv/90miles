@@ -40,7 +40,8 @@ var seen_tiles: float = 0.0
 var glow: Color = Color.WHITE
 ## The body a carried light follows, else null.
 var carrier: Node2D = null
-## la-candela-viva: what it burns on: the item set down, the beached raft, the fitting; else null.
+## la-candela-viva: what it burns on: the item set down, the beached raft, the fitting; a flare's is the body
+## that threw it; else null.
 var stands_on: Node2D = null
 ## bengala: a burning decoy a patrol in sight goes to look at.
 var decoy: bool = false
@@ -65,7 +66,7 @@ func _process(delta: float) -> void:
 	_age_s += delta
 	if dying and _age_s >= (FLARE_DIES_S if source == Source.FLARE else DIES_S + BEAT_S * beats.size()):
 		queue_free()
-	elif not dying and source == Source.CARRIED and _hand == null and kind != null:
+	elif not dying and source == Source.CARRIED and _hand == null and kind != null and is_instance_valid(carrier):
 		_hand = HeldLight.give(self, carrier)
 
 

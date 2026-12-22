@@ -42,7 +42,7 @@ fuel_unit_s = 0.0
 burns_on_ground = false
 glow = Color(1, 0.82, 0.5, 1)
 holder = &"lamp"
-flame_at = Vector2(-20, -14)
+flame_at = Vector2(4, -14)
 flicker = PackedFloat32Array(1, 0.98, 1, 0.95, 1, 0.97)
 
 [resource]

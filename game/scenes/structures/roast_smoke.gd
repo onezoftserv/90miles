@@ -9,7 +9,8 @@ signal finished
 
 const WISP: Vector3 = Vector3(13.0, 2.0, 1.5)
 const DONE: Vector3 = Vector3(20.0, 6.0, 1.1)
-const DONE_S: float = 0.6
+## Three of them are born in this long.
+const DONE_S: float = 0.5
 const HOPS: PackedFloat32Array = [1.0, 2.0, 1.0, 0.0, 1.0, 0.0]
 const HOP_S: float = 0.08
 
@@ -37,6 +38,7 @@ func show_state(holds: bool, done: bool, lit: bool) -> void:
 		finished.emit()
 		_shape(SmokeColumn.Tone.WHITE, DONE, 1)
 		smoke.feeding = true
+		smoke.puff_now()
 	_seen_raw = holds and not done
 	if _done_s >= DONE_S:
 		_shape(SmokeColumn.Tone.PALE, WISP, 2)
