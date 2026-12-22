@@ -129,7 +129,7 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"ramon_chat_3"
 speaker_id = &"ramon"
-text_es = "La langosta es del Estado. Eso dice el papel. A la langosta nadie le ha enseña'o el papel, y entra en mi nasa igual."
+text_es = "La langosta es del Estado. Eso dice el papel. A la langosta nadie le ha enseñao el papel, y entra en mi nasa igual."
 text_en = "The lobster belongs to the State. So says the paper. Nobody has shown the lobster the paper, and it walks into my trap all the same."
 emotion = 5
 
@@ -147,7 +147,7 @@ emotion = 3
 script = ExtResource("3_line")
 id = &"ramon_chat_5"
 speaker_id = &"ramon"
-text_es = "Amarra bien esa balsa. Nudo que se hace apura'o, el mar lo desamarra despacio. Él tiene to' el tiempo del mundo."
+text_es = "Amarra bien esa balsa. Nudo que se hace apurao, el mar lo desamarra despacio. Él tiene to' el tiempo del mundo."
 text_en = "Lash that raft well. A knot tied in a hurry, the sea unties slowly. It has all the time in the world."
 
 [sub_resource type="Resource" id="Line_ramon_chat_6"]
@@ -249,7 +249,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"ramon_la_nasa_after_2"
 speaker_id = &"ramon"
-text_es = "Ve con cuida'o. Y gracias por las manos: las mías ya na' más sirven pa' señalar."
+text_es = "Ve con cuidao. Y gracias por las manos: las mías ya na' más sirven pa' señalar."
 text_en = "Take care. And thanks for the hands: mine are only good for pointing now."
 emotion = 7
 
@@ -461,7 +461,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_la_n
 script = ExtResource("3_line")
 id = &"ramon_esperanza_ii_greet_1"
 speaker_id = &"ramon"
-text_es = "¡Eh, cuida'o con la soga! Esa amarra es lo único que tengo en regla."
+text_es = "¡Eh, cuidao con la soga! Esa amarra es lo único que tengo en regla."
 text_en = "Hey, careful with the line! That mooring is the only thing I've got in order."
 emotion = 5
 
@@ -625,7 +625,7 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"ramon_la_foto_done_2"
 speaker_id = &"ramon"
-text_es = "Detrás dice «Pa' mi viejo. Nos vemos allá». Allá, mijo. Si la balsa llegó vacía hasta aquí, él se bajó en algún la'o. Eso digo yo."
+text_es = "Detrás dice «Pa' mi viejo. Nos vemos allá». Allá, mijo. Si la balsa llegó vacía hasta aquí, él se bajó en algún lao. Eso digo yo."
 text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got this far empty, he got off somewhere. That's what I say."
 emotion = 2
 
@@ -671,7 +671,7 @@ ref_id = &"companion_ramon_alive"
 script = ExtResource("3_line")
 id = &"ramon_chat_companion_1"
 speaker_id = &"ramon"
-text_es = "Este último tramo yo lo conozco. Hay una corriente que te coge de la'o; tú rema, que yo te digo pa' dónde."
+text_es = "Este último tramo yo lo conozco. Hay una corriente que te coge de lao; tú rema, que yo te digo pa' dónde."
 text_en = "I know this last stretch. There's a current that takes you from the side; you paddle, I'll tell you where."
 
 [sub_resource type="Resource" id="Line_ramon_chat_companion_2"]
@@ -830,7 +830,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_ending_deck")])
 script = ExtResource("3_line")
 id = &"ramon_ending_boat"
 speaker_id = &"narrator"
-text_es = "En el muelle alguien pregunta si es verdad que un viejo de Cojímar nos llevó un tramo en su bote. Es verdad. Él viró pa' atrás, a seguir buscando."
+text_es = "En el muelle alguien pregunta si es verdad que un viejo de Cojímar nos llevó un tramo en su bote. Es verdad. Él viró pa'trás, a seguir buscando."
 text_en = "On the pier someone asks if it's true an old man from Cojímar took us part of the way in his boat. It's true. He turned back, to keep looking."
 emotion = 7
 
@@ -850,7 +850,7 @@ text_en = "Since you've got hands, mijo: I've got four traps set in the shallows
 script = ExtResource("3_line")
 id = &"ramon_las_nasas_offer_2"
 speaker_id = &"ramon"
-text_es = "La espalda no me da pa' halarlas. Tráemelas y te llevo en La Esperanza II al próximo cayo. Ojo con las morenas, que se acuestan al la'o de las nasas a robarme la carnada."
+text_es = "La espalda no me da pa' halarlas. Tráemelas y te llevo en La Esperanza II al próximo cayo. Ojo con las morenas, que se acuestan al lao de las nasas a robarme la carnada."
 text_en = "My back won't let me haul them. Bring them here and I'll take you to the next cay on La Esperanza II. Watch out for the morays: they bed down beside the traps to steal my bait."
 
 [sub_resource type="Resource" id="State_ramon_las_nasas_offer"]
@@ -897,7 +897,7 @@ text_en = "Four traps, mijo, red buoy. They're in the shallows close by, where t
 script = ExtResource("3_line")
 id = &"ramon_las_nasas_active_2"
 speaker_id = &"ramon"
-text_es = "Si ves burbujitas al la'o de una nasa, esa es la morena. Ella no persigue: muerde lo que pasa pegao y se vuelve a meter. Hala la nasa por el otro la'o."
+text_es = "Si ves burbujitas al lao de una nasa, esa es la morena. Ella no persigue: muerde lo que pasa pegao y se vuelve a meter. Hala la nasa por el otro lao."
 text_en = "If you see little bubbles beside a trap, that's the moray. She doesn't chase: she bites whatever passes close and ducks back in. Haul the trap from the other side."
 
 [sub_resource type="Resource" id="Line_ramon_las_nasas_active_3"]

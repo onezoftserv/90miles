@@ -18,7 +18,7 @@ spends_use = false
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_straw_hat")
-description_es = "Sombrero de yarey tejido a mano. Te quita el sol de la cabeza, pero con el primer turbión sale volando pa'l mar."
+description_es = "Sombrero de yarey tejido a mano. Te quita el sol de la cabeza, pero con la primera turbonada sale volando pa'l mar."
 description_en = "A hand-woven yarey hat. It keeps the sun off your head, but the first squall sends it flying into the sea."
 category = 5
 tags = Array[int]([5])

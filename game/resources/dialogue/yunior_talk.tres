@@ -38,7 +38,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"yunior_greet_2"
 speaker_id = &"yunior"
-text_es = "Yunior, doce años, de Santa Cruz del Norte. Once días aquí comiendo uvas caletas, que el cangrejo crudo me cayó como una patada."
+text_es = "Yunior, doce años, de Santa Cruz del Norte. Once días aquí comiendo uvas caleta, que el cangrejo crudo me cayó como una patada."
 text_en = "Yunior, twelve, from Santa Cruz del Norte. Eleven days here eating sea grapes, 'cause raw crab hit me like a kick in the gut."
 emotion = 5
 

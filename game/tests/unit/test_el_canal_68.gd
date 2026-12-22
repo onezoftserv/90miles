@@ -523,7 +523,7 @@ func test_lit_it_cannot_be_put_out_and_burns_out() -> void:
 	me.inventory.add(FUEL, 1)
 	me.held_slot = _slot_of(FUEL)
 	assert_false(lamp.usable_by(me), "burning, it is offered to nobody, jug or none")
-	assert_eq(lamp.prompt_target(me, "es"), "el farol (combustible para 10 h)", "a prompt that still names it as it lights names its fuel")
+	assert_eq(lamp.prompt_target(me, "es"), "el farol (combustible pa' 10 h)", "a prompt that still names it as it lights names its fuel")
 	assert_almost_eq(lamp.hold_time_for(me), 0.0, 0.0001)
 	lamp.use(me)
 	assert_eq(lamp.state, Generator.State.RUNNING, "a press does not put it out")

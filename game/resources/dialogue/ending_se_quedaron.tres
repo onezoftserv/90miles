@@ -61,7 +61,7 @@ text_en = "The next bottle that drifts south carries a paper inside: \"I'm alive
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_loss_line"
 speaker_id = &"narrator"
-text_es = "Un plato se queda servi'o toda la noche. Rosita no lo recoge: así se hace en su casa."
+text_es = "Un plato se queda servío toda la noche. Rosita no lo recoge: así se hace en su casa."
 text_en = "One plate stays full all night. Rosita doesn't clear it: that's how it's done in her house."
 
 [sub_resource type="Resource" id="State_scene"]
@@ -78,7 +78,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_loss_line")])
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_hint"
 speaker_id = &"narrator"
-text_es = "En el cayo del ciclón hay una silla vacía. Espera a que pase el huracán y duerme en esa casa."
+text_es = "En el cayo de la tormenta hay una silla vacía. Espera a que pase el ciclón y duerme en esa casa."
 text_en = "On the storm cay there's an empty chair. Wait out the hurricane and sleep in that house."
 
 [sub_resource type="Resource" id="State_hint"]

@@ -11,4 +11,4 @@ While this peer's own player rests, its screen SHALL be covered by the screen fa
 #### Scenario: The lines are seen in a real run
 - **GIVEN** one offline player on the first island, under the hut at night, in the game's shell
 - **WHEN** they lie down to sleep
-- **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla para levantarte"; when they get up the lines go and the cover clears
+- **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla pa' levantarte"; when they get up the lines go and the cover clears

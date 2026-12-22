@@ -267,7 +267,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_robbe
 script = ExtResource("3_line")
 id = &"los_del_motor_call_thieves_1"
 speaker_id = &"los_del_motor"
-text_es = "¡Ésos fueron! ¡Los de las cámaras!"
+text_es = "¡Esos fueron! ¡Los de las cámaras!"
 text_en = "That's them! The tube people!"
 emotion = 3
 

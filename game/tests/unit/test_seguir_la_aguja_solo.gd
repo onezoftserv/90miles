@@ -64,7 +64,7 @@ func test_the_needle_is_a_choice_at_the_post() -> void:
 		return
 	assert_eq(post.heading, tuning.cay_layout_id)
 	var prompt: String = InteractPrompt.head_text(post, body, "E", HudText.load_default(), "es")
-	assert_eq(prompt, "[E] Cambiar rumbo (ahora: seguir la aguja)")
+	assert_eq(prompt, "[E] Cambiar el rumbo (ahora: seguir la aguja)")
 	assert_false(prompt.contains(Journey.island_name(tuning.cay_layout_id)), "the cay is never named")
 	assert_eq(InteractPrompt.head_text(post, body, "E", HudText.load_default(), "en"), "[E] Change heading (now: follow the needle)")
 	# A hold turns the departure away from the needle, to the journey's island.

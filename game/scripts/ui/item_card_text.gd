@@ -167,7 +167,7 @@ static func use_parts(action: ItemUseData, body: PlayerBody, tuning: ItemCardTun
 
 
 ## equipment: what the item's holder-scoped modifiers change, in words: "calor -30%", "nadar +30%",
-## "calor +20% en tierra", and "el turbión se lo lleva" for an item a weather knocks off. A SET is
+## "calor +20% en tierra", and "la turbonada se lo lleva" for an item a weather knocks off. A SET is
 ## told against the stat's value in `normal` (Stat -> value) when it has one, so the wetsuit's swim
 ## thirst of 2 against 3 reads "sed al nadar -33%". A stat the tuning has no word for is left out.
 static func gear_parts(item: ItemData, tuning: ItemCardTuning, locale: String = Habla.locale, normal: Dictionary = {}) -> PackedStringArray:

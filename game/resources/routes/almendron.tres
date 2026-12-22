@@ -58,8 +58,8 @@ ref_id = &"almendron_a_bordo"
 
 [resource]
 script = ExtResource("1_route")
-description_es = "Un almendrón del cincuenta y pico empujao hasta la orilla, con el eje de la transmisión todavía puesto. Hay que destrabarle el eje, amarrarle cuatro tanques debajo, ponerle cubierta de palos, clavarla, encajarle la propela y echarle el bidón. Es lo más rápido que hay y caben to', pero cuando arranca lo oye medio cayo, y un chubasco lo hunde como una piedra."
-description_en = "A fifties almendrón pushed down to the shore, its drive shaft still in place. Free up the shaft, lash four drums underneath, give it a deck of sticks, nail it down, fit the propeller and pour in the fuel drum. It's the fastest thing there is and everyone fits, but when it starts half the cay hears it, and a squall sinks it like a stone."
+description_es = "Un almendrón del cincuenta y pico empujao hasta la orilla, con el eje de la transmisión todavía puesto. Hay que destrabarle el eje, amarrarle cuatro tanques debajo, ponerle cubierta de palos, clavarla, encajarle la propela y echarle el bidón. Es de lo más rápido que hay y caben to', pero cuando arranca lo oye medio cayo, y una turbonada lo hunde como una piedra."
+description_en = "A fifties almendrón pushed down to the shore, its drive shaft still in place. Free up the shaft, lash four drums underneath, give it a deck of sticks, nail it down, fit the propeller and pour in the fuel drum. It's about the fastest thing there is and everyone fits, but when it starts half the cay hears it, and a squall sinks it like a stone."
 capacity_mode = 0
 board_radius_tiles = 6
 starter_kind = 4

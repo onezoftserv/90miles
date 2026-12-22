@@ -12,7 +12,7 @@ const FOTO: ItemData = preload("res://tests/fixtures/content/items/foto_test.tre
 var settings_path: String = UserTmp.path("test_capture_scene_settings.cfg")
 const COAST: StringName = &"coast_cay"
 const SANDBAR: StringName = &"sandbar"
-const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "saca'o", "pasa'o"]
+const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "sacao", "pasao"]
 
 var shell: GameShell
 var session: CoopSession

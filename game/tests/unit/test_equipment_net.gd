@@ -111,10 +111,10 @@ func test_a_squall_on_the_host_takes_a_clients_worn_hat_and_the_client_says_so()
 	var on_here := func() -> bool: return mine.inventory.slots[slot].worn
 	assert_true(await wait_until(on_here, TIMEOUT_S), "the hat is on")
 	host_sky.weather.warn_weather(SQUALL)
-	var warned := func() -> bool: return hud.worn_watch.last_line.contains("Viene el turbión")
+	var warned := func() -> bool: return hud.worn_watch.last_line.contains("Viene la turbonada")
 	assert_true(await wait_until(warned, TIMEOUT_S), "the client hears the warning from its own player")
 	host_sky.weather.start_weather(SQUALL)
 	var gone := func() -> bool: return mine.inventory.count_id(HAT) == 0
 	assert_true(await wait_until(gone, TIMEOUT_S), "the host's squall took it")
-	var said := func() -> bool: return hud.worn_watch.last_line.contains("Se lo llevó el turbión")
+	var said := func() -> bool: return hud.worn_watch.last_line.contains("Se lo llevó la turbonada")
 	assert_true(await wait_until(said, TIMEOUT_S), "and the client's player says so")

@@ -40,7 +40,7 @@ effects = Array[ExtResource("2_effect")]([SubResource("Effect_answer")])
 [resource]
 script = ExtResource("3_item")
 sprite = ExtResource("icon")
-description_es = "Un radio de mano envuelto en un nylon, de los que en Cuba son contrabando. Atrás tiene un «68» pegao con teipe. La batería da pa' una llamada y no llega lejos: hay que estar cerca de los Cayos pa' que alguien te oiga."
+description_es = "Un radio de mano envuelto en un nailon, de los que en Cuba son contrabando. Atrás tiene un «68» pegao con teipe. La batería da pa' una llamada y no llega lejos: hay que estar cerca de los Cayos pa' que alguien te oiga."
 description_en = "A handheld radio wrapped in a plastic bag, the kind that's contraband in Cuba. A \"68\" is taped on the back. The battery's good for one call and it doesn't reach far: you have to be near the Keys for anyone to hear you."
 category = 6
 short_name_es = "radio"

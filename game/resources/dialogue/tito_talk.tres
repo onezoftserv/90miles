@@ -44,7 +44,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"tito_chat_2"
 speaker_id = &"tito"
-text_es = "El café es mezcla'o con chícharo, no te voy a engañar. Pero es el mejor chícharo del Caribe."
+text_es = "El café es mezclao con chícharo, no te voy a engañar. Pero es el mejor chícharo del Caribe."
 text_en = "The coffee's cut with split peas, I won't lie to you. But it's the finest split pea in the Caribbean."
 emotion = 1
 
@@ -52,7 +52,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"tito_chat_3"
 speaker_id = &"tito"
-text_es = "Dicen que del otro la'o to' tiene precio en la etiqueta. Qué aburrido. ¿Y el arte de regatear dónde queda?"
+text_es = "Dicen que del otro lao to' tiene precio en la etiqueta. Qué aburrido. ¿Y el arte de regatear dónde queda?"
 text_en = "They say on the other side everything has its price on a label. How dull. What becomes of the art of haggling?"
 emotion = 5
 

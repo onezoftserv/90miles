@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_item")
-description_es = "Un fardo envuelto en nailon negro y cinta de embalar, amarra'o como pa' que no le entre ni el aire. Pesa como un saco de arroz. Lo que tenga adentro, mejor ni preguntarlo: eso tiene dueño, y el dueño lo anda buscando."
+description_es = "Un fardo envuelto en nailon negro y cinta de embalar, amarrao como pa' que no le entre ni el aire. Pesa como un saco de arroz. Lo que tenga adentro, mejor ni preguntarlo: eso tiene dueño, y el dueño lo anda buscando."
 description_en = "A bale wrapped in black plastic and packing tape, tied up so not even air gets in. It weighs like a sack of rice. Whatever is inside, better not to ask: it has an owner, and the owner is looking for it."
 sprite = ExtResource("icon")
 category = 6

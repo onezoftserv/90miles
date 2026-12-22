@@ -20,7 +20,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_teach")])
 [resource]
 script = ExtResource("2_item")
 sprite = ExtResource("icon")
-description_es = "Una hoja de libreta con letra de taller: 'Trapo torcido, metido a presión en la costura con un palito. No lleva soga ni madera. Si entra agua, mete otro.' Quien la lea aprende a calafatear; después pásasela a otro."
+description_es = "Una hoja de libreta con letra de taller: «Trapo torcido, metido a presión en la costura con un palito. No lleva soga ni madera. Si entra agua, mete otro». Quien la lea aprende a calafatear; después pásasela a otro."
 description_en = "A notebook page in a workshop hand: \"A twisted rag, forced into the seam with a little stick. No rope, no wood. If water gets in, push in another.\" Whoever reads it learns to caulk; then pass it on."
 category = 8
 tags = Array[int]([8])

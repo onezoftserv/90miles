@@ -12,7 +12,7 @@ max_island = 4
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Una mujer de cincuenta y tantos que seca pesca'o al sol en un arrecife donde no llega el inspector. Desconfía de to' el que llega, hasta que le cae bien."
+description_es = "Una mujer de cincuenta y tantos que seca pescao al sol en un arrecife donde no llega el inspector. Desconfía de to' el que llega, hasta que le cae bien."
 description_en = "A woman in her fifties who dries fish in the sun on a reef the inspector never reaches. She is wary of everyone who lands, until she likes them."
 category = 2
 age = 54

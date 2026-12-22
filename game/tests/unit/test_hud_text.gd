@@ -153,7 +153,7 @@ func test_spanish_comes_first() -> void:
 	assert_eq(text.use_verb(ItemUseData.UseAction.DRINK), "Beber")
 	assert_eq(text.use_verb(ItemUseData.UseAction.EAT), "Comer")
 	assert_eq(text.prompt_verb(&"pick_up"), "Recoger")
-	assert_eq(text.prompt_verb(&"climb_palm") + " " + text.prompt_label(&"climb_palm"), "Trepar Mata de coco")
+	assert_eq(text.prompt_verb(&"climb_palm") + " " + text.prompt_label(&"climb_palm"), "Trepar la mata de coco")
 	assert_eq(text.prompt_verb(&"workbench") + " " + text.prompt_label(&"workbench"), "Fabricar en el banco")
 	assert_eq(text.prompt_verb(&"launch") + " " + text.prompt_label(&"launch"), "Zarpar en la balsa")
 	assert_eq(text.prompt_verb(&"shoo"), "Espantar")

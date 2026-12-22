@@ -173,7 +173,7 @@ func test_the_well_gives_nothing_until_the_house_rope_fixes_it() -> void:
 		body.inventory.remove_id(ROPE, 1)
 	body.global_position = well.global_position
 	# No rope: it says what it needs, and a press does nothing.
-	assert_eq(InteractPrompt.head_text(well, body, "E", words, "es"), "[E] Falta una soga para el pozo")
+	assert_eq(InteractPrompt.head_text(well, body, "E", words, "es"), "[E] Falta una soga pa'l pozo")
 	assert_eq(InteractPrompt.head_text(well, body, "E", words, "en"), "[E] Needs a rope for the well")
 	assert_eq(well.hold_time_for(body), 0.0, "nothing to hold")
 	well.use(body)

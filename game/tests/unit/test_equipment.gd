@@ -219,7 +219,7 @@ func test_the_card_says_what_it_does_worn() -> void:
 	var tuning := load("res://resources/item_card_tuning.tres") as ItemCardTuning
 	var survival := load("res://resources/survival_tuning.tres") as SurvivalTuning
 	var hat: PackedStringArray = ItemCardText.gear_parts(_item(HAT), tuning)
-	assert_eq(hat, PackedStringArray(["calor -30%", "el turbión se lo lleva"]))
+	assert_eq(hat, PackedStringArray(["calor -30%", "la turbonada se lo lleva"]))
 	var fins: PackedStringArray = ItemCardText.gear_parts(_item(FINS), tuning, "en")
 	assert_eq(fins, PackedStringArray(["swimming +30%", "walking -30%"]), "swimming is in the water anyway")
 	var wetsuit: PackedStringArray = ItemCardText.gear_parts(_item(WETSUIT), tuning, "es", ItemCardText.normal_values(survival))

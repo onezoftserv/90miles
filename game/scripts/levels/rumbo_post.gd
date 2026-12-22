@@ -41,7 +41,7 @@ func show_heading(island_id: StringName, place: int, holds: bool) -> void:
 	queue_redraw()
 
 
-## "(ahora: El cayo del faro)", the island the party heads for now ("[E] Cambiar rumbo (ahora: …)").
+## "(ahora: El cayo del faro)", the island the party heads for now ("[E] Cambiar el rumbo (ahora: …)").
 func prompt_target(_by: Node, locale: String) -> String:
 	var words: HudText = HudText.load_default()
 	if heading.is_empty():

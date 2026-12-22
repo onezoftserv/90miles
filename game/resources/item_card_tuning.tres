@@ -51,7 +51,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"in_water": PackedStringArray("en el agua", "in the water"),
 &"on_land": PackedStringArray("en tierra", "on land"),
 &"aboard": PackedStringArray("a bordo", "aboard"),
-&"blows_off": PackedStringArray("el turbión se lo lleva", "a squall blows it off"),
+&"blows_off": PackedStringArray("la turbonada se lo lleva", "a squall blows it off"),
 &"stat_heat_gain": PackedStringArray("calor", "heat"),
 &"stat_walk_speed": PackedStringArray("caminar", "walking"),
 &"stat_swim_speed": PackedStringArray("nadar", "swimming"),

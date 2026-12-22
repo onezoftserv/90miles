@@ -42,7 +42,7 @@ script = ExtResource("2_entry")
 id = &"planilla"
 heading_es = "La planilla del bombo"
 heading_en = "The lottery form"
-body_es = "SOLICITUD DE VISA POR SORTEO. Nombre: Daylin. Motivo: tachado. Firma: ninguna. Al dorso, a lápiz: 'Tío, no la mandé. El bombo es pa'l que tiene paciencia. El sobre va conmigo.'"
+body_es = "SOLICITUD DE VISA POR SORTEO. Nombre: Daylin. Motivo: tachado. Firma: ninguna. Al dorso, a lápiz: «Tío, no la mandé. El bombo es pa'l que tiene paciencia. El sobre va conmigo»."
 body_en = "VISA LOTTERY APPLICATION. Name: Daylin. Reason: crossed out. Unsigned. On the back, in pencil: \"Uncle, I never sent it. El bombo is for the patient. The envelope comes with me.\""
 
 [sub_resource type="Resource" id="Use_read"]

@@ -9,7 +9,7 @@ ref_id = &"dominoes"
 
 [resource]
 script = ExtResource("1_piece")
-description_es = "Al lado de donde se arma la balsa, alguien dejó una caja de dominó. Una noche entera jugando, al lado de la candela, sube el ánimo como na'... pero el que juega no duerme, y los cangrejos se comen lo que se quede destapa'o."
+description_es = "Al lado de donde se arma la balsa, alguien dejó una caja de dominó. Una noche entera jugando, al lado de la candela, sube el ánimo como na'... pero el que juega no duerme, y los cangrejos se comen lo que se quede destapao."
 description_en = "Beside where the raft gets built, someone left a box of dominoes. A whole night of play by the fire lifts spirits like nothing else... but whoever plays doesn't sleep, and the crabs eat whatever's left uncovered."
 min_island = 2
 chance = 0.2

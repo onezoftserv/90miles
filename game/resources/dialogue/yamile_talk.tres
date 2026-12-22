@@ -66,7 +66,7 @@ text_en = "Eleven days watching the water drain down the channels. I know this m
 script = ExtResource("3_line")
 id = &"yamile_la_lona_offer_2"
 speaker_id = &"yamile"
-text_es = "Tráeme una lona, que de noche el rocío nos tiene arruga'as, y te lo enseño entero: los caños y por dónde se sale."
+text_es = "Tráeme una lona, que de noche el rocío nos tiene arrugás, y te lo enseño entero: los caños y por dónde se sale."
 text_en = "Bring me a tarp, the night dew has us wrinkled as prunes, and I'll show you all of it: the channels and the ways out."
 emotion = 1
 
@@ -150,7 +150,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_after_1")
 script = ExtResource("3_line")
 id = &"yamile_la_lona_met_after_1"
 speaker_id = &"yamile"
-text_es = "Ya los tuyos nos trajeron la lona. Pregúntales a ellos, que tienen el manglar pinta'o en la libreta."
+text_es = "Ya los tuyos nos trajeron la lona. Pregúntales a ellos, que tienen el manglar pintao en la libreta."
 text_en = "Your people already brought us the tarp. Ask them, they've got the mangrove drawn in the notebook."
 emotion = 1
 

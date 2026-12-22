@@ -200,7 +200,7 @@ func test_the_sandbars_prompts() -> void:
 	_stand(body, _pickup(&"knife").global_position)
 	assert_eq(_first_line(), "[E] Recoger Cuchillo")
 	_stand(body, _palm(0).global_position)
-	assert_eq(_first_line(), "[E] Trepar Mata de coco")
+	assert_eq(_first_line(), "[E] Trepar la mata de coco")
 	_stand(body, session.get_node("HutWorkbench").global_position)
 	assert_eq(_first_line(), "[E] Fabricar en el banco")
 	_stand(body, session.get_node("RaftSite").global_position)
@@ -208,7 +208,7 @@ func test_the_sandbars_prompts() -> void:
 	var fire := _place(FIRE_SCENE, sand) as Fire
 	fire.light()
 	_stand(body, fire.global_position)
-	assert_eq(_first_line(), "[E] Apagar Fogata")
+	assert_eq(_first_line(), "[E] Apagar la fogata")
 	var catcher := _place(RAIN_CATCHER_SCENE, sand + Vector2(3.0 * TILE, 0.0))
 	_stand(body, catcher.global_position)
 	# desbaratar (2026-12-10): an empty catcher has no water to take, so its prompt is the
@@ -275,7 +275,7 @@ func test_solo_shoos_the_gull_perched_over_its_palm_then_climbs() -> void:
 	for gull: Creature in gulls:
 		gull.global_position = palm.global_position + Vector2(0.0, -6.0 * TILE)
 	_stand(body, palm.global_position)
-	assert_eq(_first_line(), "[E] Trepar Mata de coco")
+	assert_eq(_first_line(), "[E] Trepar la mata de coco")
 	_hold(body, 2.5)
 	assert_eq(body.inventory.count_id(&"coco"), 1, "the climb gives a coconut")
 
@@ -285,7 +285,7 @@ func test_a_bare_palm_still_reads_climb_and_the_climb_is_free() -> void:
 	var palm := _palm(0)
 	palm.coconuts = 0
 	_stand(body, palm.global_position)
-	assert_eq(_first_line(), "[E] Trepar Mata de coco")
+	assert_eq(_first_line(), "[E] Trepar la mata de coco")
 	var energy: float = body.meters.energy
 	_hold(body, 2.5)
 	assert_eq(body.inventory.count_id(&"coco"), 0, "the climb gives nothing")
@@ -302,7 +302,7 @@ func test_a_concealed_thing_names_only_itself() -> void:
 	spot.hides_contents = true
 	session.add_child(hidden)
 	_stand(body, hidden.global_position)
-	assert_eq(_first_line(), "[E] Trepar Mata de coco")
+	assert_eq(_first_line(), "[E] Trepar la mata de coco")
 	assert_false(_first_line().contains("Coco"), "never the item's name")
 
 
