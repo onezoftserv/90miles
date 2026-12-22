@@ -139,7 +139,7 @@ func test_the_crafting_list_names_every_recipe_whole() -> void:
 	for id: StringName in GameState.content.list_ids(&"recipes"):
 		var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
 		for locale: String in LOCALES:
-			var over: String = _over("%s (%s)" % [id, locale], InventoryStrip.cut(recipe.get_display_name(locale), CraftList.ROW_MAX_CHARS), room)
+			var over: String = _over("%s (%s)" % [id, locale], recipe.get_display_name(locale), room)
 			if not over.is_empty():
 				wrong.append(over)
 	assert_eq(wrong, PackedStringArray())

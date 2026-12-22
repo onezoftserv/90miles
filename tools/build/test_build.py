@@ -92,7 +92,7 @@ class Zips(unittest.TestCase):
 
     def test_every_licence_file_goes_along(self):
         found = build.licence_files(ROOT / "game")
-        for name in ("CREDITS.md", "fonts - PixelifySans-OFL.txt", "fonts - PressStart2P-OFL.txt", "art - creatures - License.txt"):
+        for name in ("CREDITS.md", "fonts - PressStart2P-OFL.txt", "art - creatures - License.txt"):
             self.assertIn(name, found)
 
 

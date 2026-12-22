@@ -102,7 +102,7 @@ func test_the_row_sits_under_the_clock_in_a_thin_window() -> void:
 	assert_false(ROW_RECT.intersects(OBJECTIVE_BAND), "above the objective row")
 	assert_true(ROW_RECT.encloses(row.track_rect()), "the track inside the row: %s" % row.track_rect())
 	assert_true(hud.panel_rects().has(ROW_RECT), "the interact prompt keeps clear of it")
-	assert_lte(HudStyle.GLYPH_PX * "Milla 90 de 90".length(), JourneyRow.WORDS_WIDTH_PX, "the longest words fit their column")
+	assert_lte(HudStyle.text_px("Milla 90 de 90"), JourneyRow.WORDS_WIDTH_PX, "the longest words fit their column")
 
 
 func test_island_three_reads_mile_twenty() -> void:

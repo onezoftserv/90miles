@@ -47,8 +47,6 @@ const LINE_RISE: float = 12.0
 const LARGE_LINE_DROP: float = 1.0
 ## The item line's width over the 12 slots: 12 × 26 + 11 × 2 = 334 px.
 const LINE_WIDTH_PX: float = 12.0 * StripSlot.SIZE.x + 11.0 * SLOT_GAP
-## Glyphs of the HUD's font that fit the item line: 41.
-const LINE_MAX_CHARS: int = floori(LINE_WIDTH_PX / HudStyle.GLYPH_PX)
 const WEIGHT_GAP: float = 4.0
 const WEIGHT_WIDTH: float = 100.0
 ## The weight readout's top, below the slots' top edge.
@@ -150,29 +148,20 @@ var _recipe_names: Dictionary[String, PackedStringArray] = {}
 @onready var _slots: Control = $Slots
 
 
-## "<name> · [<key>] <verb>: <teammate>" in at most `max_chars` glyphs: no verb gives the name
-## alone, no teammate drops ": <teammate>". Too long, the teammate's name is cut first, then the
-## item's, each cut ending in "…".
-static func item_line_text(item_name: String, key: String, verb: String, teammate: String, max_chars: int = LINE_MAX_CHARS) -> String:
+## "<name> · [<key>] <verb>: <teammate>" in at most `width` pixels, at the size the words are read at: no
+## verb gives the name alone, no teammate drops ": <teammate>". Too long, the teammate's name is cut
+## first, then the item's, each cut ending in "…".
+static func item_line_text(item_name: String, key: String, verb: String, teammate: String, width: float = LINE_WIDTH_PX) -> String:
 	var head_tail: String = "" if verb.is_empty() else "%s[%s] %s" % [SEPARATOR, key, verb]
 	if not teammate.is_empty():
 		head_tail += ": "
-	var room_for_teammate: int = max_chars - item_name.length() - head_tail.length()
-	if teammate.is_empty() and room_for_teammate >= 0:
+	var room_for_teammate: float = width - Letra.width_px(item_name + head_tail)
+	if teammate.is_empty() and room_for_teammate >= 0.0:
 		return item_name + head_tail
-	if not teammate.is_empty() and room_for_teammate >= 1:
-		return item_name + head_tail + cut(teammate, room_for_teammate)
-	var teammate_part: String = "" if teammate.is_empty() else ELLIPSIS
-	return cut(item_name, max_chars - head_tail.length() - teammate_part.length()) + head_tail + teammate_part
-
-
-## `value` in at most `max_chars` glyphs, ending in "…" when cut.
-static func cut(value: String, max_chars: int) -> String:
-	if value.length() <= max_chars:
-		return value
-	if max_chars <= 0:
-		return ""
-	return value.left(max_chars - 1) + ELLIPSIS
+	if not teammate.is_empty() and room_for_teammate >= Letra.width_px(ELLIPSIS):
+		return item_name + head_tail + Letra.cut(teammate, room_for_teammate)
+	var tail: String = head_tail + ("" if teammate.is_empty() else ELLIPSIS)
+	return Letra.cut(item_name, width - Letra.width_px(tail)) + tail
 
 
 ## "Peso 2,5/30" ("Weight 2.5/30" in English): the label, the carried weight and the limit, as
@@ -682,16 +671,16 @@ func _on_give_refused(reason: int, to_peer: int) -> void:
 	AudioManager.play_sfx(REFUSE_SOUND)
 
 
-## The item line with the give key added when a teammate is in reach and it fits `max_chars`:
+## The item line with the give key added when a teammate is in reach and it fits `width` pixels:
 ## "<line> · [<key>] Dar: <teammate>", else without the name, else `line` alone.
-static func with_give(line: String, key: String, verb: String, teammate: String, max_chars: int = LINE_MAX_CHARS) -> String:
+static func with_give(line: String, key: String, verb: String, teammate: String, width: float = LINE_WIDTH_PX) -> String:
 	if line.is_empty() or key.is_empty() or verb.is_empty():
 		return line
 	var short: String = "%s%s[%s] %s" % [line, SEPARATOR, key, verb]
 	var full: String = "%s: %s" % [short, teammate]
-	if not teammate.is_empty() and full.length() <= max_chars:
+	if not teammate.is_empty() and Letra.width_px(full) <= width:
 		return full
-	return short if short.length() <= max_chars else line
+	return short if Letra.width_px(short) <= width else line
 
 
 # --- item-card -------------------------------------------------------------------------------------
@@ -928,15 +917,11 @@ func _show_line() -> void:
 		var receiver: String = session.player_name(session.peer_of(to)) if to != null else ""
 		# suelta-algo: with nobody in reach the same key sets the stack down.
 		var droppable: bool = to == null and is_instance_valid(session) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
-		# la-ficha-en-grande: large letters are not all as wide, so the line gives up glyphs until it fits.
-		for glyphs: int in range(LINE_MAX_CHARS, 0, -1):
-			line = item_line_text(shown_name, _use_key, verb, teammate, glyphs)
-			if to != null:
-				line = with_give(line, _give_key, text.line(&"give", locale), receiver, glyphs)
-			elif droppable:
-				line = with_give(line, _give_key, text.line(&"drop", locale), "", glyphs)
-			if Letra.width_px(line) <= LINE_WIDTH_PX:
-				break
+		line = item_line_text(shown_name, _use_key, verb, teammate)
+		if to != null:
+			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
+		elif droppable:
+			line = with_give(line, _give_key, text.line(&"drop", locale), "")
 	_place_line()
 	if item_line.text != line:
 		item_line.text = line

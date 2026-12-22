@@ -121,16 +121,4 @@ func _refresh() -> void:
 
 ## `line` broken at words into rows of the window's width.
 static func wrapped(line: String) -> PackedStringArray:
-	var rows: PackedStringArray = []
-	var current: String = ""
-	for word: String in line.split(" ", false):
-		if current.is_empty():
-			current = word
-		elif current.length() + 1 + word.length() <= ROW_MAX_CHARS:
-			current += " " + word
-		else:
-			rows.append(current)
-			current = word
-	if not current.is_empty():
-		rows.append(current)
-	return rows
+	return Letra.wrap(line, row_width())

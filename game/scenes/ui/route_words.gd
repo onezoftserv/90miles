@@ -99,7 +99,7 @@ static func pages_of(line: String) -> PackedStringArray:
 
 
 static func _page_count(line: String) -> int:
-	return ceili(HudStyle.wrap(line, HudNotice.GLYPHS).size() / float(HudNotice.ROWS_MAX))
+	return ceili(Letra.wrap(line, HudNotice.TEXT_PX).size() / float(HudNotice.ROWS_MAX))
 
 
 ## The peer whose view this is.

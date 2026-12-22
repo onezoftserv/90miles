@@ -176,7 +176,7 @@ func test_the_integrity_text_is_never_cut() -> void:
 		hud.local_peer = 1
 		await wait_process_frames(2)
 		var label := hud.get_node("Integrity") as Label
-		var text_px: float = HudStyle.GLYPH_PX * label.text.length()
+		var text_px: float = HudStyle.text_px(label.text)
 		assert_gte(label.size.x, text_px, "%s: \"%s\" fits its label" % [route_id, label.text])
 		assert_gte(hud.track_rect().position.x, CrossingHud.LABEL_INSET_PX + text_px, "and the track starts after it")
 		assert_gte(hud.track_rect().size.x, CrossingHud.TRACK_MIN_PX, "with room for the track")

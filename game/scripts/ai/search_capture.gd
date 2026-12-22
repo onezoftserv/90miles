@@ -120,7 +120,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		State.ESCORT:
 			_tick_escort(creature, world, delta)
 		State.RETURN:
-			_walk_to(creature, world, squad.landing_cell() if squad != null else CreatureNav.cell_of(creature.position), creature.data.speed_tiles_s, delta)
+			_tick_return(creature, world, delta)
 		State.POINT_SEARCH:
 			_tick_point(creature, world, delta)
 		_:
@@ -328,10 +328,8 @@ func _tick_escort(creature: Creature, world: CreatureWorld, delta: float) -> voi
 		enter(State.SEARCH)
 
 
+# The squad leaves: a captive it is leading stays `escorting` and comes along to the dinghy.
 func _return(creature: Creature) -> void:
-	if state == State.ESCORT and is_instance_valid(escorting) and squad != null:
-		# The captive comes along to the dinghy.
-		pass
 	target = null
 	touch_s = 0.0
 	if squad != null and squad.plan != null:
@@ -341,9 +339,20 @@ func _return(creature: Creature) -> void:
 	creature.state_id = state
 
 
-## True when it stands at the dinghy (RETURN and arrived).
+func _tick_return(creature: Creature, world: CreatureWorld, delta: float) -> void:
+	if not is_instance_valid(escorting) or not escorting.captive:
+		escorting = null
+	var landing: Vector2i = squad.landing_cell() if squad != null else CreatureNav.cell_of(creature.position)
+	var speed: float = creature.data.speed_tiles_s if escorting == null else MovementModel.DRAG_SPEED
+	if _walk_to(creature, world, landing, speed, delta) and escorting != null:
+		if squad != null:
+			squad.seat(escorting)
+		escorting = null
+
+
+## True when it stands at the dinghy (RETURN and arrived) with no captive still to seat.
 func is_back(creature: Creature) -> bool:
-	if state != State.RETURN or squad == null:
+	if state != State.RETURN or squad == null or (is_instance_valid(escorting) and escorting.captive):
 		return false
 	return creature.position.distance_to(SquadPlan.center(squad.landing_cell()) * CreatureNav.TILE) <= ARRIVE_TILES * CreatureNav.TILE + EPSILON
 

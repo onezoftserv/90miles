@@ -15,6 +15,7 @@ Spanish is the original language. The writing is full of Cuban slang, political 
 | `docs/ITEMS.md` | Every item: water, food, plants, tools, wearables, texts |
 | `docs/CONTENT_MANIFEST.md` | Every `.tres` resource to create, as a checklist |
 | `docs/ASSETS.md` | Free assets to download and where they go |
+| `docs/v2/` | The plans for v2: nothing in them is built yet |
 | `openspec/` | OpenSpec project context and capability specs |
 | `TASKS.md` | Ordered task list, from tooling to first playable |
 | `tasks/` | Entries waiting to be folded into `TASKS.md`, one file per pull request |

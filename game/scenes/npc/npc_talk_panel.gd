@@ -282,7 +282,7 @@ func _layout(lines: int) -> void:
 	_text.size = Vector2(TEXT_WIDTH, row * lines)
 	var bottom_right := Vector2(LEFT + WIDTH - PADDING.x, bottom - PADDING.y)
 	_arrow.position = bottom_right - _arrow.size - Vector2(0.0, 1.0)
-	_key.size = Vector2(6.0 * HudStyle.GLYPH_PX, row)
+	_key.size = Vector2(ScenePanel.KEY_WIDTH_PX, row)
 	_key.position = Vector2(_arrow.position.x - 2.0 - _key.size.x, bottom_right.y - row)
 
 

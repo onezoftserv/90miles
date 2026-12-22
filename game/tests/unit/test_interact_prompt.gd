@@ -213,11 +213,11 @@ func test_the_sandbars_prompts() -> void:
 	_stand(body, catcher.global_position)
 	# desbaratar (2026-12-10): an empty catcher has no water to take, so its prompt is the
 	# take-down; holding water, the water comes first and the take-down is not offered.
-	assert_eq(_first_line(), "[E] Desarmar Recogedor de lluvia")
+	assert_eq(hud.prompt.lines()[0], "[E] Desarmar Recogedor de lluvia", "whole on its own line")
 	(catcher as RainCatcher).cups = 1
 	_stand(body, catcher.global_position)
 	assert_eq(_first_line(), "[E] Tomar Vaso de agua de lluvia")
-	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Tomar", "Vaso de agua de lluvia"]), "32 glyphs: two lines, nothing cut")
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Tomar Vaso de agua de lluvia"]), "one line in the narrower letters (letra-propia), nothing cut")
 	var raft := _place(RAFT_SCENE, sand + Vector2(-3.0 * TILE, 0.0))
 	_stand(body, raft.global_position)
 	assert_eq(_first_line(), "[E] Zarpar en la balsa")

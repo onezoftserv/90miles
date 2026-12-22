@@ -64,8 +64,6 @@ const LINE_HEIGHT: float = 10.0
 ## Each line's text starts 1 px down its 10 px row, inside the thin window's 1 px frame (hud-window-kit
 ## design D8).
 const TEXT_TOP: float = 1.0
-## Width of one glyph of the HUD's font.
-const GLYPH_PX: float = HudStyle.GLYPH_PX
 const MAX_WIDTH: float = 240.0
 const RISE_PX: float = 12.0
 ## While the local player works on the target, the prompt's top edge sits this far under it.
@@ -97,12 +95,10 @@ const BAR_SPACE: float = 52.0
 const BAR_GAP: float = 4.0
 const NO_BAR: float = -1.0
 const NO_BLOCKER: int = -1
-## a-bordo: the glyphs a launch prompt's stay line may take (a prompt line clips past about 29).
-const STAY_LINE_CHARS: int = 29
+## a-bordo: the pixels a launch prompt's stay line may take.
+const STAY_LINE_PX: float = MAX_WIDTH - 8.0
 ## cabos-sueltos: a raft's fittings take at most this many lines of a prompt or the raft's list.
 const FITTING_LINES: int = 2
-## Glyphs of a prompt line with no ring or bar beside it: 30.
-const FITTING_LINE_CHARS: int = floori(MAX_WIDTH / GLYPH_PX)
 
 ## The local player, or null.
 var body: PlayerBody = null
@@ -329,7 +325,7 @@ static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, lo
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
-## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_CHARS, are
+## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_PX, are
 ## counted ("Se quedan 3 compañeros"). None when everyone boards. The keeper is found by its group.
 ## It never refuses the launch.
 static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -363,11 +359,11 @@ static func stay_line(names: PackedStringArray, words: HudText, locale: String) 
 		return ""
 	if names.size() == 1:
 		var one: String = words.line(&"companion_stays", locale) % names[0]
-		if one.length() <= STAY_LINE_CHARS:
+		if Letra.width_px(one) <= STAY_LINE_PX:
 			return one
 	elif names.size() == 2:
 		var two: String = words.line(&"companions_stay", locale) % [names[0], names[1]]
-		if two.length() <= STAY_LINE_CHARS:
+		if Letra.width_px(two) <= STAY_LINE_PX:
 			return two
 	return words.line(&"companions_stay_count", locale) % names.size()
 
@@ -394,7 +390,7 @@ static func care_lines(sighting: RouteSighting, player: PlayerBody, words: HudTe
 		return none
 	var wanted: String = words.line(&"care_or", locale).join(names)
 	var shown: String = form % [wanted, progress.x, progress.y]
-	return HudStyle.wrap(shown.substr(0, 1).to_upper() + shown.substr(1), STAY_LINE_CHARS).slice(0, 2)
+	return Letra.wrap(shown.substr(0, 1).to_upper() + shown.substr(1), STAY_LINE_PX).slice(0, 2)
 
 
 ## The raft's state as this peer has it: "Balsa 90/120" (its integrity and its maximum).
@@ -403,15 +399,15 @@ static func raft_state_line(raft: Raft, words: HudText, locale: String) -> Strin
 
 
 ## The raft's fittings' Spanish names on a line of their own, "Clavazón · Toldo" (all three fit the
-## 30-glyph line), or "" with none.
+## line), or "" with none.
 static func raft_fittings_line(raft: Raft, words: HudText, locale: String) -> String:
 	return words.line(&"raft_fitting_sep", locale).join(_fitting_names(raft, locale))
 
 
 ## cabos-sueltos "A long fittings line wraps": the raft's fittings as whole names on at most
-## FITTING_LINES lines of `max_chars` glyphs, in the order they were fitted; the names that do not
+## FITTING_LINES lines of `width` pixels, in the order they were fitted; the names that do not
 ## fit become a count at the end of the last line ("Farol · Fogón de lata · +4"). None: no line.
-static func raft_fittings_lines(raft: Raft, words: HudText, locale: String, max_chars: int = FITTING_LINE_CHARS) -> PackedStringArray:
+static func raft_fittings_lines(raft: Raft, words: HudText, locale: String, width: float = MAX_WIDTH) -> PackedStringArray:
 	var names := _fitting_names(raft, locale)
 	var sep: String = words.line(&"raft_fitting_sep", locale)
 	var lines: Array[PackedStringArray] = []
@@ -419,7 +415,7 @@ static func raft_fittings_lines(raft: Raft, words: HudText, locale: String, max_
 	while at < names.size() and lines.size() < FITTING_LINES:
 		var line := PackedStringArray([names[at]])
 		at += 1
-		while at < names.size() and (sep.join(line) + sep + names[at]).length() <= max_chars:
+		while at < names.size() and Letra.width_px(sep.join(line) + sep + names[at]) <= width:
 			line.append(names[at])
 			at += 1
 		lines.append(line)
@@ -427,7 +423,7 @@ static func raft_fittings_lines(raft: Raft, words: HudText, locale: String, max_
 	if left > 0:
 		var last: PackedStringArray = lines[lines.size() - 1]
 		var more: String = words.line(&"raft_fitting_more", locale)
-		while last.size() > 1 and (sep.join(last) + sep + more % left).length() > max_chars:
+		while last.size() > 1 and Letra.width_px(sep.join(last) + sep + more % left) > width:
 			last.remove_at(last.size() - 1)
 			left += 1
 		last.append(more % left)
@@ -740,17 +736,17 @@ func _lines_for(on: Interactable) -> PackedStringArray:
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
 	var whole: String = "%s %s" % [parts[0], parts[1]]
-	var room: int = _first_line_chars(on)
+	var room: float = _first_line_px(on)
 	# el-precio-dicho: a half too wide for its own line, or a key left alone, runs on as one sentence
 	# instead (rows_of).
-	if whole.length() <= room or parts[0].ends_with("]") or parts[0].length() > room or parts[1].length() > FITTING_LINE_CHARS:
+	if Letra.width_px(whole) <= room or parts[0].ends_with("]") or Letra.width_px(parts[0]) > room or Letra.width_px(parts[1]) > MAX_WIDTH:
 		return PackedStringArray([whole])
 	return parts
 
 
-# Glyphs that fit the first line, beside the ring of a timed hold.
-func _first_line_chars(on: Interactable) -> int:
-	return floori((MAX_WIDTH - (RING_SPACE if _has_ring(on) else 0.0)) / GLYPH_PX)
+# The first line's room, beside the ring of a timed hold.
+func _first_line_px(on: Interactable) -> float:
+	return MAX_WIDTH - (RING_SPACE if _has_ring(on) else 0.0)
 
 
 # A timed hold: the interactable's own or (tool-verbs) the one the tool in the local hand gives.
@@ -762,21 +758,17 @@ func _has_ring(on: Interactable) -> bool:
 
 ## el-precio-dicho: `said` as the prompt draws it: a line wider than the prompt goes on under itself,
 ## broken at its words, so what a press costs is never the part cut off. The first line has room for
-## `first_chars` glyphs (a hold's ring stands beside it); a last line with a bar is short and stays one.
-static func rows_of(said: PackedStringArray, first_chars: int) -> PackedStringArray:
+## `first_px` pixels (a hold's ring stands beside it); a last line with a bar is short and stays one.
+static func rows_of(said: PackedStringArray, first_px: float) -> PackedStringArray:
 	var rows := PackedStringArray()
 	for i: int in said.size():
-		var room: int = first_chars if i == 0 else FITTING_LINE_CHARS
-		if said[i].length() <= room:
-			rows.append(said[i])
-		else:
-			rows.append_array(HudStyle.wrap(said[i], room))
+		rows.append_array(Letra.wrap(said[i], first_px if i == 0 else MAX_WIDTH))
 	return rows
 
 
 # Lays out `said` over the target; with a bar, the last line is its percentage.
 func _show(said: PackedStringArray) -> void:
-	var shown := rows_of(said, _first_line_chars(target))
+	var shown := rows_of(said, _first_line_px(target))
 	var indents: Array[float] = []
 	var width: float = 0.0
 	for i: int in shown.size():
@@ -786,7 +778,7 @@ func _show(said: PackedStringArray) -> void:
 		elif i == shown.size() - 1 and _bar_value != NO_BAR:
 			indent = BAR_SPACE
 		indents.append(indent)
-		shown[i] = InventoryStrip.cut(shown[i], floori((MAX_WIDTH - indent) / GLYPH_PX))
+		shown[i] = Letra.cut(shown[i], MAX_WIDTH - indent)
 		width = maxf(width, Letra.width_px(shown[i]) + indent)
 	var box := Vector2(width, shown.size() * Letra.row_px())
 	var player: PlayerBody = target.prompt_player()
@@ -855,7 +847,7 @@ func _show_waiting(point: Interactable) -> void:
 	_hide()
 	var shown := PackedStringArray()
 	for line: String in waiting_lines(point, body, text, _locale()):
-		shown.append_array(HudStyle.wrap(line, FITTING_LINE_CHARS))
+		shown.append_array(Letra.wrap(line, MAX_WIDTH))
 	var width: float = 0.0
 	var indents: Array[float] = []
 	for row: String in shown:

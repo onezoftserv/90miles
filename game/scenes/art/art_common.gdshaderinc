@@ -47,3 +47,30 @@ float art_water_alpha(float local_y, float line_y) {
 bool art_on_ripple(float local_y, float line_y) {
 	return local_y >= line_y && local_y < line_y + 1.0;
 }
+
+// murmur3's 32-bit finaliser (TerrainArt.mix32).
+uint art_mix32(uint h) {
+	h ^= h >> 16u;
+	h *= 2246822507u;
+	h ^= h >> 13u;
+	h *= 3266489909u;
+	h ^= h >> 16u;
+	return h;
+}
+
+// A lattice point's value from -1 to 1 (SeaMask.lattice).
+float art_lattice(ivec2 cell, uint channel) {
+	uint mixed = art_mix32(uint(cell.x) ^ art_mix32(uint(cell.y) ^ art_mix32(channel)));
+	return float(mixed & 65535u) / 65535.0 * 2.0 - 1.0;
+}
+
+// Smooth value noise from -1 to 1 on a lattice of one unit (SeaMask._value_noise).
+float art_noise(vec2 at, uint channel) {
+	vec2 base = floor(at);
+	vec2 part = at - base;
+	vec2 ease = part * part * (3.0 - 2.0 * part);
+	ivec2 cell = ivec2(base);
+	float top = mix(art_lattice(cell, channel), art_lattice(cell + ivec2(1, 0), channel), ease.x);
+	float bottom = mix(art_lattice(cell + ivec2(0, 1), channel), art_lattice(cell + ivec2(1, 1), channel), ease.x);
+	return mix(top, bottom, ease.y);
+}

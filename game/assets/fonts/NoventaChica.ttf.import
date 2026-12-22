@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://1kgcwh5k5hg8"
-path="res://.godot/imported/PixelifySans[wght].ttf-efcae97d4e6d6503b59c787b93cd80d3.fontdata"
+uid="uid://b23u37bq7s7ae"
+path="res://.godot/imported/NoventaChica.ttf-96bacf8ff0341c0424d47ba13ea9b374.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/PixelifySans[wght].ttf"
-dest_files=["res://.godot/imported/PixelifySans[wght].ttf-efcae97d4e6d6503b59c787b93cd80d3.fontdata"]
+source_file="res://assets/fonts/NoventaChica.ttf"
+dest_files=["res://.godot/imported/NoventaChica.ttf-96bacf8ff0341c0424d47ba13ea9b374.fontdata"]
 
 [params]
 
@@ -27,12 +27,10 @@ subpixel_positioning=0
 keep_rounding_remainders=true
 oversampling=0.0
 Fallbacks=null
-fallbacks=[Resource("uid://te5sxabss47", "res://assets/fonts/pad_symbols_large.fnt")]
+fallbacks=[Resource("uid://cqdqdhm07kgil", "res://assets/fonts/PressStart2P-Regular.ttf")]
 Compress=null
 compress=true
 preload=[]
 language_support={}
 script_support={}
-opentype_features={
-1818847073: 0
-}
+opentype_features={}

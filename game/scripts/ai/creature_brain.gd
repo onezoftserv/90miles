@@ -149,6 +149,12 @@ func drop_hold(_creature: Creature) -> void:
 	pass
 
 
+## la-pelea: whether it is after somebody now (a blow on it is then no sneak blow). A brain that keeps
+## its victim elsewhere than `chase_target` overrides it.
+func is_after_someone() -> bool:
+	return chase_target != null
+
+
 func end_chase() -> void:
 	chase_target = null
 
