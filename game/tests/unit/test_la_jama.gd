@@ -7,7 +7,7 @@ extends GutTest
 ## badge asks for food after water and before wounds and draws the hunger bar beside the thirst
 ## bar; the contract carries `hunger`; every companion has its lines in both languages.
 
-const COMPANIONS: Array[StringName] = [&"papo", &"dayana", &"el_chino", &"yusnavy", &"tania", &"marisol", &"alfredo", &"tomas"]
+const COMPANIONS: Array[StringName] = [&"papo", &"dayana", &"el_chino", &"yusnavy", &"tania", &"marisol", &"alfredo", &"tomas", &"ramon"]
 const STATES: Array[StringName] = [CompanionKeeper.HUNGRY, CompanionKeeper.FED, CompanionKeeper.FOOD_FULL, CompanionKeeper.FOOD_REFUSED]
 const SHARES: Dictionary[StringName, float] = {&"marisol": 1.25, &"tomas": 0.75}
 const SURVIVAL: SurvivalTuning = preload("res://resources/survival_tuning.tres")

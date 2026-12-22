@@ -81,6 +81,9 @@ func test_a_meal_and_a_drink_are_thanked_in_more_than_two_ways() -> void:
 		if npc.companion == null:
 			continue
 		eaters += 1
+		# la-foto: Ramón eats like the rest once he joins, so he says so like the rest.
+		for state: StringName in [CompanionKeeper.HUNGRY, CompanionKeeper.FED, CompanionKeeper.FOOD_FULL, CompanionKeeper.FOOD_REFUSED]:
+			assert_eq(_ways(id, state).size(), 1, "%s has %s" % [id, state])
 		for state: StringName in DAILY:
 			for way: DialogueStateData in _ways(id, state):
 				assert_gte(way.lines.size(), DAILY[state], "%s: %s" % [id, state])

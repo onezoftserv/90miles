@@ -9,6 +9,7 @@ extends GutTest
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CHINO: StringName = &"el_chino"
+const RAMON: StringName = &"ramon"
 const COAST: StringName = &"coast_cay"
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 
@@ -135,6 +136,27 @@ func test_solo_he_gets_hungry_says_so_and_eats_from_the_lone_players_hand() -> v
 	assert_almost_eq(CompanionState.of_node(chino).hunger, member.state.hunger, 0.001, "his body shows it")
 	badges.refresh()
 	assert_eq(badges.badge(0).need, "", "no longer hungry")
+
+
+## con-otras-palabras: Ramón joins over his son's photo, and had not a word to say about food.
+func test_solo_ramon_says_he_is_hungry_turns_raw_fish_down_and_thanks_for_a_cooked_one() -> void:
+	assert_not_null(await _run_with_him())
+	var keeper := _keeper()
+	var body := _player()
+	keeper._join(RAMON, body.global_position)
+	var ramon := keeper.body_of(RAMON)
+	var member: CompanionKeeper.Member = keeper.members[RAMON]
+	member.state.hunger = (load(CompanionBadgeTuning.STANDARD_PATH) as CompanionBadgeTuning).hunger_need_at + 0.02
+	keeper._physics_process(1.0)
+	assert_eq(keeper.last_call, &"ramon_hungry_1", "over his head")
+	body.global_position = ramon.global_position + Vector2(8.0, 0.0)
+	_hold(&"fish_raw")
+	ramon.interactable.use(body)
+	assert_eq(_heard(), &"ramon_food_refused_1")
+	_hold(&"fish_cooked")
+	ramon.interactable.use(body)
+	assert_eq(body.inventory.count_id(&"fish_cooked"), 0, "he eats it")
+	assert_eq(_heard(), &"ramon_fed_1")
 
 
 func test_solo_raw_rotten_and_too_much_are_turned_down_and_a_coconut_is_drink() -> void:
