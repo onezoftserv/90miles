@@ -184,6 +184,8 @@ class Member extends RefCounted:
 	## yunior, host: the player who fed it first (FIRST_FEEDER: it walks after them; their body,
 	## which a reclaim keeps), and the creatures (instance ids) that have frightened it this landing.
 	var feeder: PlayerBody = null
+	## Host (yunior): the key of a feeder who has not come back to a run gone on with; 0 for none.
+	var feeder_key: int = 0
 	var panicked: Dictionary[int, bool] = {}
 	## los-encargos, host: it has made its last-island call (once a run; a reload does not repeat it).
 	var last_called: bool = false
@@ -422,6 +424,10 @@ func island_ready() -> void:
 			_land(member)
 		elif member.where == Where.ISLAND and member.load_serial != _loads and _alive(member):
 			_leave_behind(member)
+	# The crossing is over once all have landed: nobody's record counts against the next one's floats.
+	for member: Member in members.values():
+		member.route_id = &""
+		member.riders.clear()
 
 
 ## Host: a joiner hears every companion's record.
@@ -528,15 +534,32 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		lines = npc_talk.state_lines(NO_DOSES_TALK, key)
 	if lines.is_empty():
 		lines = _chat_with_other(member, npc_talk, key)
-	if lines.is_empty() and block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
-		# tania: she reads the patrol's log: when the boat comes round.
-		var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
-		if seconds >= 0.0:
-			lines = npc_talk.state_lines(FORECAST_SOON if seconds <= FORECAST_SOON_S else FORECAST_LATER, key)
+	# tania: she reads the patrol's log: when the boat comes round.
+	var watch: StringName = _forecast(body, block)
+	if lines.is_empty() and watch == FORECAST_SOON:
+		lines = npc_talk.state_lines(FORECAST_SOON, key)
+	if lines.is_empty():
+		# se-corrio-la-bola: what just happened comes before the sky and the small talk, never before a boat about to show.
+		var line := npc_talk.fresh_news(key, by)
+		if line != null:
+			npc_talk.mark_told(line, key)
+			lines.append(line.id)
+	if lines.is_empty() and not watch.is_empty():
+		lines = npc_talk.state_lines(watch, key)
 	if lines.is_empty():
 		# la-foto: for the player who talks, so a chat variant holds (Ramón's companion chat).
 		lines = npc_talk.state_lines(CHAT, key, by)
 	keeper.say_to(by, body.npc_id, lines, npc_talk.mark_met(key))
+
+
+# tania: which forecast `body` has for whoever asks: a boat about to show, one far off, or none (&"").
+func _forecast(body: CompanionBody, block: CompanionData) -> StringName:
+	if not block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
+		return &""
+	var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
+	if seconds < 0.0:
+		return &""
+	return FORECAST_SOON if seconds <= FORECAST_SOON_S else FORECAST_LATER
 
 
 ## Host, as `route` starts from `anchor` with `riders` (IslandRoutes.start_for): every companion
@@ -1277,6 +1300,7 @@ func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> Strin
 	# yunior: a meal while its feeder cannot be followed makes the giver its feeder.
 	if block.follow_mode == CompanionData.FollowMode.FIRST_FEEDER and _feeder_of(member) == null:
 		member.feeder = by
+		member.feeder_key = 0
 	return FED
 
 
@@ -1341,6 +1365,10 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
 			var line: DialogueLineData = state.lines[index % state.lines.size()]
 			last_call = line.id
+			# nadie-empieza-de-cero: what is said over a head was said too.
+			var recuerdos := RecuerdosKeeper.of(session())
+			if recuerdos != null:
+				recuerdos.note_said([line.id])
 			session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
 			return
 

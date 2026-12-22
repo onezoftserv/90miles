@@ -8,7 +8,7 @@ const FRAME: float = 1.0 / 60.0
 const LONG: String = "Hace falta una botella de ron. Y al que robó a los otros balseros no lo convidan."
 ## The word of each item a choice takes, as its label says it.
 const WORDS: Dictionary[StringName, PackedStringArray] = {
-	&"rum": ["ron", "rum"], &"vhf": ["radio de mano", "handheld radio"],
+	&"rum": ["ron", "rum"], &"vhf": ["radio de mano", "VHF radio"],
 }
 
 
@@ -66,7 +66,7 @@ func test_solo_an_alert_does_not_wait_longer_than_before() -> void:
 ## Every verb and label of the prompt, in both languages: no word lost, beside a hold's ring or not.
 func test_solo_every_prompt_shows_its_words_whole() -> void:
 	var words := HudText.load_default()
-	var ringed: float = InteractPrompt.MAX_WIDTH - InteractPrompt.RING_SPACE
+	var ringed: float = InteractPrompt.TEXT_PX - InteractPrompt.RING_SPACE
 	for id: StringName in words.prompt_verbs:
 		for locale: String in ["es", "en"]:
 			var said := PackedStringArray(["[E] " + words.prompt_verb(id, locale)])
@@ -76,7 +76,7 @@ func test_solo_every_prompt_shows_its_words_whole() -> void:
 			assert_eq(" ".join(rows), " ".join(said), "%s (%s)" % [id, locale])
 			assert_lte(Letra.width_px(rows[0]), ringed)
 			for row: String in rows:
-				assert_lte(Letra.width_px(row), InteractPrompt.MAX_WIDTH)
+				assert_lte(Letra.width_px(row), InteractPrompt.TEXT_PX)
 			assert_lte(rows.size(), 4, "%s (%s)" % [id, locale])
 
 

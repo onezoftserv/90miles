@@ -14,6 +14,8 @@ const SUN: Color = Color(0.98431373, 0.94901961, 0.21176471)
 const CREAM: Color = Color(1.0, 0.92941176, 0.87058824)
 ## An empty ring's or bar's track (#3f3f74), opaque and on the palette.
 const TRACK: Color = Color(0.24705882, 0.24705882, 0.45490196)
+## con-su-dibujo: the bar under a list's highlighted row (#306082).
+const BAR: Color = Color(0.18823529, 0.37647059, 0.50980392)
 ## The dark outline under counts and marks, and the dark window's fill (#222034).
 const OUTLINE: Color = Color(0.13333333, 0.1254902, 0.20392157)
 ## The alert red (#d95763): a critical meter, "Sangrando", "Caído", "Muerto", a lost slice. 4.15:1
@@ -23,6 +25,9 @@ const ALERT: Color = Color(0.85098039, 0.34117647, 0.38823529)
 ## The warning orange (#df7126): a meter at its warning step, a tool's last use. 4.93:1 on the dark
 ## window.
 const ORANGE: Color = Color(0.8745098, 0.44313725, 0.14901961)
+## con-su-dibujo: the quieter grey (#9badb7; 6.9:1 on the dark window) of what is good to know and nothing more: a
+## card's notes.
+const QUIET: Color = Color(0.60784314, 0.67843137, 0.71764706)
 ## The health green (#6abe30, the Salud ramp's base; 7.5:1 on the dark window): a meter rising, a
 ## reached stop's land mark (la-travesia).
 const GREEN: Color = Color(0.41568627, 0.74509804, 0.18823529)
@@ -33,6 +38,12 @@ const FONT_PX: int = 8
 ## letra-entera: the height of one row of the HUD's font in a thin window (two rows show in 20).
 const ROW_PX: float = 10.0
 const ELLIPSIS: String = "…"
+## lo-justo: the room a window as wide as its words leaves at each end of them.
+const WORDS_PAD: float = 4.0
+const SNUG_KEPT: int = 128
+
+## lo-justo: the widths `snug_px` has worked out, by text, width and size.
+static var _snug: Dictionary[Array, float] = {}
 
 
 ## letra-propia: how wide `line` is drawn, in the HUD's font unless told another.
@@ -66,6 +77,55 @@ static func wrap(text: String, width: float, font: Font = FONT, font_px: int = F
 	if not row.is_empty():
 		out.append(row)
 	return out
+
+
+## lo-justo: the narrowest width at which `text` takes no more rows than it does at `width`: a line of
+## one row is as wide as its words, and a longer one breaks into even rows, so no row is left with one
+## short word. A line break in `text` stays one. Kept for each text, since some windows ask every frame.
+static func snug_px(text: String, width: float, font: Font = FONT, font_px: int = FONT_PX) -> float:
+	var key: Array = [text, width, font_px]
+	if _snug.has(key):
+		return _snug[key]
+	var most: int = _row_count(text, width, font, font_px)
+	var low: int = 1
+	for paragraph: String in text.split("\n"):
+		for word: String in words_of(paragraph):
+			low = maxi(low, int(text_px(word, font, font_px)))
+	var high: int = 0
+	for paragraph: String in text.split("\n"):
+		for row: String in HudStyle.wrap(paragraph, width, font, font_px):
+			high = maxi(high, int(text_px(row, font, font_px)))
+	low = mini(low, high)
+	while low < high:
+		var middle: int = (low + high) / 2
+		if _row_count(text, middle, font, font_px) <= most:
+			high = middle
+		else:
+			low = middle + 1
+	if _snug.size() >= SNUG_KEPT:
+		_snug.clear()
+	_snug[key] = float(high)
+	return float(high)
+
+
+## lo-justo: `text` in the rows it takes at `width`, all about as long.
+static func balance(text: String, width: float, font: Font = FONT, font_px: int = FONT_PX) -> PackedStringArray:
+	return HudStyle.wrap(text, snug_px(text, width, font, font_px), font, font_px)
+
+
+## lo-justo: how wide the widest of `rows` is drawn.
+static func widest_px(rows: PackedStringArray, font: Font = FONT, font_px: int = FONT_PX) -> float:
+	var widest: float = 0.0
+	for row: String in rows:
+		widest = maxf(widest, text_px(row, font, font_px))
+	return widest
+
+
+static func _row_count(text: String, width: float, font: Font, font_px: int) -> int:
+	var rows: int = 0
+	for paragraph: String in text.split("\n"):
+		rows += maxi(HudStyle.wrap(paragraph, width, font, font_px).size(), 1)
+	return rows
 
 
 ## letra-propia: `text` in at most `width` pixels, ending in "…" when cut.

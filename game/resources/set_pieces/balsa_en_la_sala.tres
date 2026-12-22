@@ -100,7 +100,7 @@ label_en = "Out the window on edge: two of you or a mechanic"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_window_raft"), SubResource("Effect_window_morale")])
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_hands")])
 refusal_es = "Uno solo no la vira de canto: hace falta otra mano cerca, o un mecánico."
-refusal_en = "One alone can't turn it on edge: it takes another pair of hands close by, or a mechanic."
+refusal_en = "You can't turn it on edge alone: it takes another pair of hands close by, or a mechanic."
 outcome_es = "De canto, despacito, por la ventana... ¡y salió! Ni un rasguño, ni un ruido."
 outcome_en = "On its edge, slowly, out the window... and it's out! Not a scratch, not a sound."
 

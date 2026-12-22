@@ -14,4 +14,4 @@ stack_size = 5
 weight = 0.2
 id = &"cloth"
 name_es = "Trapo"
-name_en = "Cloth"
+name_en = "Rag"

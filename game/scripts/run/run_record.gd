@@ -10,11 +10,23 @@ extends RefCounted
 ## los-finales: a flag was set (`now_set`) or cleared; only a change emits.
 signal flag_changed(id: StringName, now_set: bool)
 
+## lo-vivido-cuenta: what the host marks for the run's end to count (LifetimeCounts). The coast guard took one of
+## the party, freed later or not (CaptureScene).
+const CAUGHT_FLAG: StringName = &"nos_cogieron"
+## The party killed an animal, or caught one for its meat: by hand, in a trap, by kicking in its nest.
+const HUNTED_FLAG: StringName = &"cazamos"
+## The party did the feat so named (CoopSession.tell_feat).
+const FEAT_FLAG: String = "feat_%s"
+## A whole night at the dominoes table, until dawn (DominoNight).
+const DOMINOES_FLAG: StringName = &"domino_hasta_que_amanezca"
+
 var flags: Dictionary[StringName, bool] = {}
 var creature_counts: Dictionary[StringName, int] = {}
 ## la-pelea: creature id -> how many a player killed this run. A client counts the kills the host
 ## shows it (coop-full-run), for its album.
 var kills: Dictionary[StringName, int] = {}
+## la-misma-mar: "island index|route id" -> how many crossings left there by it (SeaDice).
+var launches: Dictionary[String, int] = {}
 ## Claim key to the day it was last claimed.
 var claims: Dictionary[String, int] = {}
 
@@ -68,3 +80,19 @@ func count_kill(id: StringName) -> void:
 
 func kill_count(id: StringName) -> int:
 	return kills.get(id, 0)
+
+
+## la-misma-mar: a crossing by `route_id` leaves island `left_index`. Returns how many did before it.
+func count_launch(left_index: int, route_id: StringName) -> int:
+	var key: String = "%d|%s" % [left_index, route_id]
+	var before: int = launches.get(key, 0)
+	launches[key] = before + 1
+	return before
+
+
+## la-misma-mar: how many crossings the run has launched.
+func launched() -> int:
+	var total: int = 0
+	for key: String in launches:
+		total += launches[key]
+	return total

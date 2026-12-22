@@ -95,7 +95,7 @@ count = 2
 script = ExtResource("4_step")
 id = &"bring_wood"
 description_es = "Llévale a Ramón 2 de madera de la costa."
-description_en = "Bring Ramón 2 driftwood."
+description_en = "Bring Ramón two pieces of driftwood."
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_wood")])
 on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take_wood")])
 
@@ -291,7 +291,7 @@ id = &"ramon_la_nasa"
 name_es = "La nasa"
 name_en = "The trap"
 description_es = "Ramón tiene una nasa desfondada y la espalda no le da. Con dos palos de madera de la costa la arregla, y él no pide de gratis."
-description_en = "Ramón has a trap with its bottom out and a bad back. Two pieces of driftwood will mend it, and he doesn't ask for free."
+description_en = "One of Ramón's traps has lost its bottom, and his back is bad. Two pieces of driftwood will mend it, and he doesn't expect it for free."
 kind = 2
 steps = Array[ExtResource("4_step")]([SubResource("Step_bring_wood")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_lobster"), SubResource("Effect_give_rope"), SubResource("Effect_teach_salao")])

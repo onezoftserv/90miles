@@ -18,6 +18,8 @@ const OUTLINE_PX: int = 2
 ## letra-clara: the share of a float's time it shows whole before it fades.
 const HOLD_SHARE: float = 0.6
 const TAG_NAME: StringName = &"NameTag"
+## The HUD's width (ui-shell "HUD layout").
+const VIEW_WIDTH_PX: float = 640.0
 
 ## The run's session (its players), or null.
 var session: CoopSession = null
@@ -202,8 +204,18 @@ func _move(followed: _Followed, delta: float) -> void:
 		var t: float = clampf(item.age_s / _tuning.float_s, 0.0, 1.0)
 		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * rise_at(t))
 		var label_size: Vector2 = item.label.size
-		item.label.position = Vector2(roundf(anchor.x - label_size.x / 2.0), bottom - label_size.y)
+		item.label.position = Vector2(left_of(anchor.x, label_size.x), bottom - label_size.y)
 		item.label.modulate.a = alpha_at(t)
+
+
+## el-ingles-al-dia: where a float `width` wide starts, centred on `center` and moved in when an end of it
+## would fall off the view, so a player at the edge of the picture reads the whole
+## "No more hallucinations". The floats of a body off the picture stay off it.
+static func left_of(center: float, width: float) -> float:
+	var left: float = roundf(center - width / 2.0)
+	if center < 0.0 or center > VIEW_WIDTH_PX:
+		return left
+	return clampf(left, 0.0, maxf(VIEW_WIDTH_PX - width, 0.0))
 
 
 ## letra-clara: the share of its rise a float has made at `t` (0 to 1 of its time): it pops up fast and

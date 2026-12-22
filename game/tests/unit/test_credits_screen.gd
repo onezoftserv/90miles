@@ -7,6 +7,7 @@ extends GutTest
 ## the title. Solo first-class: no network peer exists at any point (design.md D10, P8, K20).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const CREDITS_SCENE: PackedScene = preload("res://scenes/shell/credits_screen.tscn")
 var settings_path: String = UserTmp.path("test_credits_screen_settings.cfg")
 const SCREEN_RECT: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
 const CREDITS_INDEX: int = 6
@@ -131,15 +132,15 @@ func test_the_cc_by_packs_come_first_with_the_licence_address_and_source() -> vo
 	for entry: ArtCredit in credits.entries:
 		if entry.attribution_required:
 			attribution.append(entry)
-	assert_eq(attribution.size(), 3, "DawnLike, Tiny, Tiny Heroes - Animals and Kyrise")
+	assert_eq(attribution.size(), 2, "DawnLike and Tiny, Tiny Heroes - Animals")
 	for i: int in attribution.size():
 		var entry := attribution[i]
 		assert_string_contains(texts[i], entry.line_es)
 		assert_string_contains(texts[i], CC_BY)
 		assert_string_contains(texts[i], _bare(entry.source))
-	var first_three := "\n".join(PackedStringArray(texts.slice(0, attribution.size())))
-	for part: String in ["DawnLike", "DragonDePlatino", "paleta de DawnBringer", "Tiny, Tiny Heroes - Animals", "Kacper Woźniak", "Kyrise's Free 16x16 RPG Icon Pack"]:
-		assert_string_contains(first_three, part)
+	var first_ones := "\n".join(PackedStringArray(texts.slice(0, attribution.size())))
+	for part: String in ["DawnLike", "DragonDePlatino", "paleta de DawnBringer", "Tiny, Tiny Heroes - Animals", "Kacper Woźniak"]:
+		assert_string_contains(first_ones, part)
 	_assert_offline(shell, "while the credits show")
 
 
@@ -148,15 +149,18 @@ func test_then_the_cc0_and_ofl_lines_from_the_credits_data() -> void:
 	var texts := _open_credits(shell).entry_texts()
 	var last_courtesy: int = -1
 	var first_font: int = texts.size()
+	var cc_by: int = _credits().entries.filter(func(entry: ArtCredit) -> bool: return entry.attribution_required).size()
 	for entry: ArtCredit in _credits().entries:
 		var at := _index_of(texts, entry.line_es)
 		assert_gt(at, -1, "%s is listed" % entry.pack)
 		if entry.attribution_required:
 			continue
-		assert_gt(at, 2, "%s after the CC BY packs" % entry.pack)
+		assert_gte(at, cc_by, "%s after the CC BY packs" % entry.pack)
 		assert_false(texts[at].contains(CC_BY_URL), "%s carries no CC BY address" % entry.pack)
 		if entry.licence.begins_with("SIL OFL"):
 			first_font = mini(first_font, at)
+		elif entry.licence == "MIT":
+			assert_eq(at, texts.size() - 1, "the engine last")
 		else:
 			last_courtesy = maxi(last_courtesy, at)
 	assert_lt(last_courtesy, first_font, "the CC0 packs before the OFL fonts")
@@ -232,7 +236,7 @@ func test_the_licence_address_shows_once_under_its_heading() -> void:
 	var screen := _open_credits(shell)
 	var all := "\n".join(PackedStringArray(screen.list_texts()))
 	assert_eq(all.count(CC_BY_URL), 1, "the address appears exactly once")
-	assert_eq(screen.list_texts()[0], "Con licencia CC BY 4.0\n" + CC_BY_URL, "under the CC BY heading")
+	assert_eq(screen.list_texts()[1], "Con licencia CC BY 4.0\n" + CC_BY_URL, "under the CC BY heading, the first after the game's own lines")
 	assert_false(all.contains("Licencia: "), "no address per entry")
 
 
@@ -258,3 +262,24 @@ func test_no_cue_for_a_list_that_fits_without_it() -> void:
 	await wait_frames(LAYOUT_FRAMES)
 	assert_eq(screen.more.visible, screen.list_height() > screen.scroll.size.y + 1.0, "the cue shows only over a list that is cut")
 	assert_false(screen.more_below() and not screen.more.visible, "and never misses one")
+
+
+## las-cuentas-claras: what the game says of itself comes first and the engine's licence last, word for word.
+func test_the_games_own_lines_open_the_list_and_the_engines_licence_closes_it() -> void:
+	var shell := _shell()
+	var texts := _open_credits(shell).list_texts()
+	assert_eq(texts[0], _credits().about_es)
+	var spaces := RegEx.create_from_string("\\s+")
+	assert_eq(spaces.sub(texts[-1], " ", true), spaces.sub(Engine.get_license_text().strip_edges(), " ", true), "word for word")
+	assert_string_contains(texts[-1], "Permission is hereby granted, free of charge")
+	assert_true(texts.has("Motor del juego"), "the engine's heading")
+	_assert_offline(shell, "while the credits show")
+
+
+func test_in_english_the_games_own_lines_are_english() -> void:
+	Habla.set_locale("en")
+	var screen := CREDITS_SCENE.instantiate() as CreditsScreen
+	add_child_autofree(screen)
+	screen.show_credits(_credits())
+	assert_eq(screen.list_texts()[0], _credits().about_en)
+	Habla.set_locale("es")

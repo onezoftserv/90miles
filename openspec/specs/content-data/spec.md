@@ -177,7 +177,7 @@ The batch's items SHALL refer only to content that is shipped. A rule that needs
 - **THEN** the creature batches, the recipes batch and the backgrounds batch each list the rule or item they must add for this batch's gear
 
 ### Requirement: Short names for counts
-An item MAY have a Spanish and an English short name, and the HUD SHALL count the item with it ("0/6 madera"). A short name is lower case and at most 8 characters (so the objective row's count fits 27 glyphs). An empty short name falls back to the item's name, and an empty English short name to the Spanish one. Driftwood's short names are "madera" and "wood", the inner tube's "cámaras" and "tubes", and rope's "sogas" and "ropes".
+An item MAY have a Spanish and an English short name, and the HUD SHALL count the item with it ("0/6 madera"). A short name is lower case and at most 8 characters (so the objective row's count fits its row). An empty short name falls back to the item's name, and an empty English short name to the Spanish one. Driftwood's short names are "madera" and "wood", the inner tube's "cámaras" and "tubes", and rope's "sogas" and "ropes".
 
 #### Scenario: A count uses the short name
 - **GIVEN** driftwood with the name "Madera de la costa" and the short name "madera"

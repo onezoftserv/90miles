@@ -104,20 +104,34 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	var landing: Dictionary = run["landing"]
 	if not landing.is_empty():
-		landing["cargo"] = _still_there(landing["cargo"], left)
+		landing["cargo"] = _still_there(landing["cargo"], left, true)
 		landing["raft"] = minf(landing["raft"], now["raft"])
 		landing["heavy"] = _heavy_still_there(landing.get("heavy", []), left)
+		# el-almendron-flotante: a carrier that brought the party and has left the shore since stays gone.
+		var gone: Array = now.get("carriers_gone", [])
+		landing["results"] = landing["results"].filter(func(result: Dictionary) -> bool: return not gone.has(result[&"route_id"]))
+		# fogon-a-bordo: and of the stew that crossed, what is still about.
+		if now.get("pots_counted", false):
+			for result: Dictionary in landing["results"]:
+				_stove_still_there(result.get(&"stove", {}), left)
 	_companions(run["state"][&"members"], now["members"], run["state"][RunSnapshot.RECORD][&"flags"])
 	for id: StringName in tuning.kept_flags:
 		if now["flags"].has(id):
 			run["state"][RunSnapshot.RECORD][&"flags"][id] = true
 	run["sky"] = now["sky"]
+	run["squall"] = now.get("squall", {})
+	run["storm_passed"] = now.get("storm_passed", false)
+	run["raft_tied"] = now.get("raft_tied", false)
+	run["leftovers"] = now.get("leftovers", {})
+	run["storm_carriers"] = now.get("storm_carriers", {})
 	run["played_s"] = now["played_s"]
 	run["stay_s"] = now["stay_s"]
 
 
 # Of `stacks`, what `left` still holds ({id: {count, uses, spoil}}), taking it out of `left`.
-static func _still_there(stacks: Array, left: Dictionary) -> Array[Dictionary]:
+# lo-que-iba-en-la-balsa: `with_leavings` for a raft's cajón: a bundle opened there also gives back
+# what opening it left (the cloth, the empty cooler), which no list of what was brought names.
+static func _still_there(stacks: Array, left: Dictionary, with_leavings: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for stack: Dictionary in stacks:
 		var kept: Dictionary = stack.duplicate(true)
@@ -127,6 +141,13 @@ static func _still_there(stacks: Array, left: Dictionary) -> Array[Dictionary]:
 			# A bundle that was opened gives back what of it is still about.
 			out.append(_empty())
 			out.append_array(_still_there(stack[&"bundle"], left).filter(func(each: Dictionary) -> bool: return each[&"count"] > 0))
+			if with_leavings and not stack[&"bundle"].is_empty():
+				var leaves: StringName = Jaba.kind_for(stack[&"item_id"]).leaves_item_id
+				if _take(left, leaves):
+					var rag: Dictionary = _empty()
+					rag[&"item_id"] = leaves
+					rag[&"count"] = 1
+					out.append(rag)
 			continue
 		rest["count"] -= kept[&"count"]
 		kept[&"uses_left"] = int(minf(stack[&"uses_left"], rest["uses"]))
@@ -145,6 +166,34 @@ static func _heavy_still_there(ids: Array, left: Dictionary) -> Array[StringName
 			rest["count"] -= 1
 			out.append(id)
 	return out
+
+
+# Of a stove's pot and stew as they crossed (RaftStove.to_sea), what `left` still holds, taking it out.
+static func _stove_still_there(stove: Dictionary, left: Dictionary) -> void:
+	if stove.is_empty():
+		return
+	stove["mounted"] = stove.get("mounted", false) and _take(left, CalderoTable.standard().pot_item_id)
+	var ids: Array[StringName] = []
+	var fresh: Array[float] = []
+	var was: Array = stove.get("ids", [])
+	for i: int in was.size():
+		if stove["mounted"] and _take(left, was[i]):
+			ids.append(was[i])
+			fresh.append(stove["fresh"][i] if i < stove.get("fresh", []).size() else -1.0)
+	stove["ids"] = ids
+	stove["fresh"] = fresh
+	var portions: int = 0
+	while portions < stove.get("portions", 0) and _take(left, stove.get("dish", &"")):
+		portions += 1
+	stove["portions"] = portions
+
+
+# One `id` out of `left`; false when there is none.
+static func _take(left: Dictionary, id: StringName) -> bool:
+	if not left.has(id) or left[id]["count"] <= 0:
+		return false
+	left[id]["count"] -= 1
+	return true
 
 
 static func _empty() -> Dictionary:

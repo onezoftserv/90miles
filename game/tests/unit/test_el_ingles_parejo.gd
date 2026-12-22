@@ -3,6 +3,8 @@ extends GutTest
 ## texts are read from the files: US spelling, "cay" for the islands, straight quotes, fresh water, and
 ## no Spanish text without its English. With exactly 1 player, offline, the screens around a run
 ## (Recuerdos with its log, the oficio window, the credits) show no Spanish line and stay on the view.
+## el-ingles-al-dia: words of the Spanish that no player was taught, and second names of one thing, are
+## in the shared rules too, and what a lone player reads to talk to anyone is a sentence.
 
 const RESOURCE_ROOT: String = "res://resources"
 const CREDITS: String = "res://assets/art/credits.tres"
@@ -20,6 +22,15 @@ const NEVER: Dictionary[String, String] = {
 	"(?i)\\bcayos?\\b": "an island is a cay",
 	"(?i)\\bsweet water\\b": "agua dulce is fresh water",
 	"(?i)\\bqueues?\\b": "people stand in line",
+	"(?i)\\b(nailon|jejen(es)?|erizos?|mangle|candelas?|apag[oó]n(es)?|carn[eé](?![a-zé])|actas?|planillas?|noticieros?|reguero|boh[ií]os?|per[ií]odo especial|carne rusa)\\b": "a word no player was taught: plastic sheet, sand flies, sea urchins, mangrove, fire, blackout, ID, report, form, news, mess, hut, the Special Period, Russian meat",
+	"(?i)\\b(fuel jug|jug of fuel)\\b": "bidón is the Fuel drum (a jug is for water)",
+	"(?i)\\b(at the|the last|the twin|off the|only the) bars?\\b": "a sandbar (a bar serves drinks)",
+	"(?i)\\bbar's (shrinking|wrack|ridge)": "a sandbar (a bar serves drinks)",
+	"(?i)\\blanchas?\\b": "the patrol boat, or a launch",
+	"^—": "speech goes in double quotes, not after a dash",
+	"(?i)\\b(go|goes|way|all|look) round\\b": "US: around",
+	"(?i)\\bthe guard's boat\\b": "la lancha is the patrol boat (the dinghy is the guard's)",
+	"(?i)\\b(abandon|start|end of) the trip\\b": "a whole game is a run",
 }
 ## The dialogue files' own names, which no screen shows.
 const UNSHOWN_NAMES: String = "res://resources/dialogue"
@@ -48,6 +59,8 @@ func _english() -> Dictionary[String, String]:
 	var field := RegEx.create_from_string("(?ms)^[a-z_0-9]+_en(?:_soft)? = ((?:\"(?:[^\"\\\\]|\\\\.)*\"|[A-Za-z]+(?:\\[[^\\]]*\\])?\\(.*?\\)$|\\{.*?^\\}))")
 	var pair := RegEx.create_from_string("PackedStringArray\\(\"(?:[^\"\\\\]|\\\\.)*\", (\"(?:[^\"\\\\]|\\\\.)*\")\\)")
 	var quoted := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	# A crossing's calls keep several pairs in one array: Spanish, English, Spanish, English.
+	var pairs := RegEx.create_from_string("PackedStringArray\\(((?:\"(?:[^\"\\\\]|\\\\.)*\"(?:, )?){4,})\\)")
 	var paths := _files(RESOURCE_ROOT, PackedStringArray([CREDITS]))
 	for path: String in paths:
 		var source: String = FileAccess.get_file_as_string(path)
@@ -59,6 +72,12 @@ func _english() -> Dictionary[String, String]:
 				continue
 			for hit: RegExMatch in pair.search_all(line):
 				found[hit.get_string(1).trim_prefix("\"").trim_suffix("\"").c_unescape()] = path
+			if line.contains("_en = ") or line.contains("_en_soft = "):
+				continue
+			for hit: RegExMatch in pairs.search_all(line):
+				var both: Array[RegExMatch] = quoted.search_all(hit.get_string(1))
+				for i: int in range(1, both.size(), 2):
+					found[both[i].get_string(1).c_unescape()] = path
 	var catalog := load(CATALOG_PATH) as Translation
 	for spanish: String in catalog.get_message_list():
 		if not spanish.is_empty():
@@ -69,7 +88,8 @@ func _english() -> Dictionary[String, String]:
 func test_the_english_is_one_english() -> void:
 	var texts := _english()
 	assert_gt(texts.size(), 3000, "the data's English was read")
-	for words: String in ["The cays", "The libreta", "Can of Russian meat", "WOOF!"]:
+	for words: String in ["The cays", "The libreta", "Can of Russian meat", "WOOF!",
+			"Before the reef the last patrol passes. Florida is on the other side."]:
 		assert_true(texts.has(words), "the reading finds \"%s\"" % words)
 	for pattern: String in NEVER:
 		var rule := RegEx.create_from_string(pattern)
@@ -147,6 +167,7 @@ func _one_of_each_prize() -> Array[RunPrize]:
 		RunPrize.recipes(PackedStringArray(["nasa"])),
 		RunPrize.sights([DataEnums.ChainFamily.REEF] as Array[int]),
 		RunPrize.people([&"ramon"] as Array[StringName]),
+		RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", &"pescador") as BackgroundData, 6),
 	] as Array[RunPrize]
 
 
@@ -198,9 +219,28 @@ func test_the_credits_read_in_english() -> void:
 	add_child_autofree(screen)
 	screen.show_credits(load(CREDITS) as ArtCredits)
 	assert_eq(_wrong_on(screen), "", "no Spanish on the credits")
-	assert_true(screen.list_texts()[0].begins_with("Licensed under CC BY 4.0"), screen.list_texts()[0])
+	assert_true(screen.list_texts()[1].begins_with("Licensed under CC BY 4.0"), screen.list_texts()[1])
 	var marked: int = 0
 	for text: String in screen.entry_texts():
 		assert_false(text.contains(", de ") or text.contains("(modificado)"), text)
 		marked += 1 if text.ends_with("(modified)") else 0
 	assert_gt(marked, 0, "the changed packs are marked")
+
+
+## el-ingles-al-dia, solo: "Talk to the tourist", never "Talk to The tourist": a name that starts with an
+## article is written into its prompt, in both languages. El Loco and El Chino are names and keep theirs.
+func test_one_player_reads_every_talk_prompt_as_a_sentence() -> void:
+	var article := RegEx.create_from_string(" (The|Los|Las|El (?!Loco|Chino)|La) ")
+	var read: int = 0
+	for id: StringName in GameState.content.list_ids(&"npcs"):
+		var npc := GameState.content.get_entry(&"npcs", id) as NpcData
+		var talk := NpcTalk.create(npc, GameState.content, 1)
+		if talk == null or talk.dialogue == null:
+			continue
+		for locale: String in ["es", "en"]:
+			for favour: QuestData in talk.favours + ([null] as Array[QuestData]):
+				var prompt: String = talk.prompt_text(locale, favour != null, favour)
+				read += 1
+				if prompt != npc.get_display_name(locale):
+					assert_null(article.search(prompt), "%s, %s: %s" % [id, locale, prompt])
+	assert_gt(read, 30, "the prompts were read")

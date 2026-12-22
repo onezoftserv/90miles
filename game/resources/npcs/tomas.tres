@@ -116,7 +116,7 @@ dialogue_state = &"ending_deck"
 [resource]
 script = ExtResource("1_npc")
 description_es = "Ochenta años, pescador de Cojímar. Se tiró en el noventa y cuatro y desde la base de Guantánamo viró por su madre; en el dos mil cinco lo devolvieron. Esta es la tercera. Lo encontraron sentado al lado de unos restos, contándole a nadie un cuento que empieza con un año."
-description_en = "Eighty, a fisherman from Cojímar. He went out in ninety-four and turned back from the Guantánamo base for his mother; in two thousand five they sent him back. This is the third. Found sitting beside a wreck, telling nobody a story that starts with a year."
+description_en = "Eighty, a fisherman from Cojímar. He went out in '94 and turned back from the Guantánamo base for his mother; in 2005 they sent him back. This is his third try. Found sitting beside a wreck, telling nobody a story that starts with a year."
 category = 1
 age = 80
 dialogue_mode = 1
@@ -128,3 +128,4 @@ ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResou
 id = &"tomas"
 name_es = "El Viejo Tomás"
 name_en = "Old Tomás"
+remembers_across_runs = true

@@ -14,7 +14,9 @@ of the zip is started as a player would start it, in a folder and with saves of 
 - two programs play a co-op run together, one hosting and one joining (coop_full_run.gd).
 
 --window plays the first of them in a window and saves a picture of it in --logs. --quick leaves out
-the two long runs.
+the two long runs. --with an older release's zip also plays a whole co-op run between the two copies,
+every island to the shore, each hosting once (about half an hour): what a build must pass before it is
+handed out naming that release (build.py --meets, nos-entendemos).
 """
 import argparse
 import os
@@ -157,11 +159,31 @@ def goes_on(name: str, said: str, last: tuple[str, float] | None) -> tuple[str, 
     return lines[-1][1], float(lines[-1][2])
 
 
-def check(zipped: Path, logs: Path, window: bool, quick: bool) -> None:
+def together(host: Copy, guest: Copy, shared: Path, mount: str, name: str, whole: bool = False) -> None:
+    """A co-op run, `host` hosting and `guest` joining: two islands, or the whole journey."""
+    shared.mkdir()
+    limit_s = 2200 if whole else 1000
+    run = [mount, "--scene=res://tests/manual/coop_full_run.tscn", "--port=7812", f"--dir={shared.as_posix()}",
+           "--speed=2", "--seed=1", f"--deadline={limit_s}", *([] if whole else ["--islands=2"])]
+    pair = [(host, host.start(f"{name}host", *run, "--mode=host", "--party=2"))]
+    time.sleep(8)
+    pair.append((guest, guest.start(f"{name}client", *run, "--mode=client", "--slot=1")))
+    try:
+        for copy, started in pair:
+            need(copy.finish(started, limit_s + 100), " 0 failed", started[0])
+    finally:
+        for _copy, (_name, process) in pair:
+            if process.poll() is None:
+                process.kill()
+
+
+def check(zipped: Path, logs: Path, window: bool, quick: bool, older: Path | None) -> None:
     with tempfile.TemporaryDirectory(prefix="90 millas ", ignore_cleanup_errors=True) as held:
         folder = Path(held)
         copy = Copy(unpack(zipped, folder / "amigo"), folder / "saves", logs.resolve())
         version = re.search(r"90-millas-(.+)-\w+\.zip$", zipped.name).group(1)
+        tests = folder / "tests.zip"
+        mount = f"--tests={tests.as_posix()}"
 
         copy.finish(copy.start("open", before=("--quit-after", "120")), 120)
         print("PASS it opens and closes", flush=True)
@@ -179,30 +201,21 @@ def check(zipped: Path, logs: Path, window: bool, quick: bool) -> None:
         print("PASS another launch keeps the name and the settings", flush=True)
         cut(copy)
         print(f"PASS a run cut {len(CUTS_S)} times goes on, is left for later and given up", flush=True)
+        pack_tests(tests)
+        if older is not None:
+            old = Copy(unpack(older, folder / "older"), folder / "older saves", logs.resolve())
+            old.follow(True)
+            together(copy, old, folder / "new hosts", mount, "new-hosts-", whole=True)
+            together(old, copy, folder / "old hosts", mount, "old-hosts-", whole=True)
+            print(f"PASS plays a whole run with {older.name}, each hosting once", flush=True)
         if quick:
             return
 
-        tests = folder / "tests.zip"
-        pack_tests(tests)
-        mount = f"--tests={tests.as_posix()}"
         said = copy.finish(copy.start("bot", mount, "--scene=res://tests/manual/endurance.tscn", "--runs=1", "--from=1", "--check=0"), 900)
         need(said, "fails=0", "bot")
         print("PASS a whole solo run by the bot", flush=True)
 
-        shared = folder / "shared"
-        shared.mkdir()
-        run = [mount, "--scene=res://tests/manual/coop_full_run.tscn", "--port=7812", f"--dir={shared.as_posix()}",
-               "--speed=2", "--seed=1", "--islands=2", "--deadline=1000"]
-        host = copy.start("host", *run, "--mode=host", "--party=2")
-        time.sleep(8)
-        client = copy.start("client", *run, "--mode=client", "--slot=1")
-        try:
-            for started in (host, client):
-                need(copy.finish(started, 1100), " 0 failed", started[0])
-        finally:
-            for _name, process in (host, client):
-                if process.poll() is None:
-                    process.kill()
+        together(copy, copy, folder / "shared", mount, "")
         print("PASS two programs host, join and play together", flush=True)
 
 
@@ -212,9 +225,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--logs", type=Path, default=ROOT / "build/check")
     parser.add_argument("--window", action="store_true", help="play the solo run in a window and keep a picture of it")
     parser.add_argument("--quick", action="store_true", help="leave out the bot's run and the co-op run")
+    parser.add_argument("--with", dest="older", type=Path, help="an older release's zip, to play the co-op run with")
     asked = parser.parse_args(argv)
     try:
-        check(asked.zip, asked.logs, asked.window, asked.quick)
+        check(asked.zip, asked.logs, asked.window, asked.quick, asked.older)
     except CheckError as error:
         print(f"FAIL {error}", file=sys.stderr)
         return 1

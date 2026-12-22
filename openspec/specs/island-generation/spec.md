@@ -1338,7 +1338,7 @@ Every journey island from island 3 on (the reefs) SHALL lay a nailon on walkable
 - **THEN** every other pick-up, palm and terrain cell is the same
 
 ### Requirement: Unknown plants on the islands
-The host SHALL lay 3 to 4 unknown plants on every journey island once it is built, and none on an off-graph island: ordinary pick-ups on dune and scrub cells a player can walk to from the landing, at least 6 steps from it and 3 tiles apart, never on a cell the layout lays a pick-up on (beach cells when there are too few). On half the islands one of them is the manchineel; the rest are drawn by spawn weight among the other unknown plants. They are rolled from the island's seed with dice of their own, on cells nothing else is laid on, so nothing else on the island moves and its hash is unchanged; they are not scaled by party size and never laid again on the same island. The numbers live in the identification data table.
+The host SHALL lay 3 to 4 unknown plants on every journey island once it is built, and none on an off-graph island: ordinary pick-ups on dune and scrub cells a player can walk to from the landing, at least 6 steps from it and 3 tiles apart, never on a cell the layout lays a pick-up on (beach cells when there are too few). On half the islands one of them is the manchineel; the rest are drawn by spawn weight among the other unknown plants. They are rolled from the island's seed with dice of their own, on cells nothing else is laid on, so nothing else on the island moves and its hash is unchanged; what the party left on the island before SHALL count for nothing, so the same run seed grows the same plants on the same cells; they are not scaled by party size and never laid again on the same island. The numbers live in the identification data table.
 
 #### Scenario: Solo, the sandbar has plants
 - **GIVEN** one offline player arriving on the sandbar
@@ -1353,6 +1353,11 @@ The host SHALL lay 3 to 4 unknown plants on every journey island once it is buil
 #### Scenario: Not on the secret cay
 - **WHEN** the party reaches the secret cay
 - **THEN** no unknown plant is laid there
+
+#### Scenario: Solo, whatever was left behind
+- **GIVEN** one offline player who leaves the sandbar littered in one run and bare in another of the same seed
+- **WHEN** they land on the coast cay
+- **THEN** the same unknown plants stand on the same cells in both
 
 ### Requirement: Standing POIs
 A POI whose data says it stands (`PoiData.stands`) SHALL keep its anchor in the island text: one `poi <id> <x> <y>` line per placed standing POI, sorted by id, after the route starts. An island with no standing POI writes no such line, so its text and hash are what they were. The parser reads the lines back and refuses a text with a malformed line or the same POI twice. The island reads them into `poi_cells` (POI id to cell) and stands each as scenery under its POI id: its look is drawn there when the art data has one, and every keeper that keeps off scenery keeps off it. A cell off the map is a problem. A standing POI's art rises some rows behind its base (its shade block, else its anchor); no pick-up SHALL lie on those cells, as wide as the base and at least 3 wide. With exactly 1 player nothing differs.
@@ -3510,3 +3515,22 @@ Every fixed thing a player can use SHALL have a spot a player can stand on where
 - **GIVEN** one offline player on a reef whose shrine is drawn on the cell of its heavy find
 - **WHEN** the island is furnished
 - **THEN** the shrine stands two tiles or more from the find, which can be taken hold of
+
+### Requirement: A place is told
+The first time ever that a player on their feet comes within 6 tiles of a place that stands on the island and has words of its own, the libreta's card SHALL show that player the place's name over those words, in the player's language. The place told SHALL be kept in that install's profile and never told again, on that run or a later one. It SHALL wait while another page is on the card, and SHALL NOT be told on an island whose variant has broken that place. Every standing place SHALL have a name and words that fit the card whole in Spanish and in English. It SHALL be local to each player: nothing is sent and nothing in the simulation reads it. With exactly 1 player, offline, it SHALL be the same.
+
+#### Scenario: Solo, the quarry the first time
+- **WHEN** a player alone comes near the rocky key's quarry for the first time ever
+- **THEN** the card shows "La cantera" and its words, and the profile keeps it
+
+#### Scenario: Told already
+- **WHEN** that player comes near a quarry again, on this run or another
+- **THEN** nothing is shown for it
+
+#### Scenario: A page is being read
+- **WHEN** the island's own line is on the card as the player comes near
+- **THEN** the place waits until the card is free
+
+#### Scenario: The well without a rope
+- **WHEN** a player comes near the well of the dark lighthouse
+- **THEN** the well is not told there

@@ -72,16 +72,57 @@ func begin() -> void:
 func go_on(run: Dictionary) -> void:
 	var session: CoopSession = travel.session
 	RunSnapshot.put(travel, run["state"])
-	_fill_bag(run["bag"], _body())
-	session.sky.apply_state(run["sky"])
+	var over: Array[InventorySlot] = _fill_bag(run["bag"], _body())
+	_sky_in(run)
 	if run["landing"].is_empty():
 		begin()
 	else:
 		travel.land_again(run["landing"])
+	_storm_care_back(run)
+	if not over.is_empty():
+		# Still brought: they stay in the arrival's bag, for the next time the run is gone on with.
+		_arrival["bag"].append_array(RunSnapshot.stacks_out(over))
+		_lay_at_feet(over, _body())
 	if run["captive"]:
 		_body().set_captive(true)
 		CaptureScene.of(session).queue_check()
 	_go_on_with_stay(run["stay_s"])
+
+
+# The sky as the run left it, and what goes with it (seguir-sin-perder).
+func _sky_in(run: Dictionary) -> void:
+	travel.session.sky.apply_state(run["sky"])
+	# The squall builds from where it was; a run kept before has no record of it.
+	var pressure: SquallPressure = travel.session.sky.weather.pressure
+	var squall: Dictionary = run.get("squall", {})
+	if pressure != null and not squall.is_empty():
+		pressure.value = squall["value"]
+		pressure.broken = squall["broken"]
+		pressure.dry_left_s = squall["dry_left_s"]
+		pressure.goal = SquallPressure.goal_for(pressure.tuning, pressure.run_seed, pressure.broken)
+	# For the keeper of the island about to be built again.
+	if not run["landing"].is_empty() and run.get("storm_passed", false):
+		travel.session.set_meta(HurricaneKeeper.PASSED_META, true)
+
+
+# What was done against the hurricane, on the island as it has just been built again
+# (seguir-sin-perder). A run kept before has no record of it.
+func _storm_care_back(run: Dictionary) -> void:
+	var raft := travel.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)) as Raft
+	if raft != null and run.get("raft_tied", false):
+		raft.tie_again()
+	# lo-que-iba-en-la-balsa: and what the smash left, still nobody's.
+	var leftovers: Dictionary = run.get("leftovers", {})
+	if not leftovers.is_empty() and travel.island != null:
+		travel.island.lay_leftovers(leftovers)
+	var routes := travel.session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	var carriers: Dictionary = run.get("storm_carriers", {})
+	for id: StringName in carriers:
+		var boat := routes.sightings.get(id) as RouteSighting if routes != null else null
+		if boat != null:
+			var lost: bool = carriers[id]
+			routes.share_care(id, not lost, boat.fed, lost)
+			travel.session.run_record.set_flag(boat.route.storm_lost_flag() if lost else boat.route.storm_tied_flag())
 
 
 # The island counts its stay from its own first frame.
@@ -196,12 +237,57 @@ func _shared_cost() -> Dictionary:
 	for id: StringName in file.tuning.kept_flags:
 		if travel.session.run_record.has_flag(id):
 			kept_flags[id] = true
+	var pressure: SquallPressure = travel.session.sky.weather.pressure
+	var storm := HurricaneKeeper.of(travel.session)
 	return {
-		"items": _items(), "raft": raft.integrity if raft != null else 0.0,
+		"storm_passed": storm != null and storm.gone,
+		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
+		"items": _items(),
+		"raft_tied": raft != null and raft.tied,
+		"leftovers": _leftovers(),
+		"storm_carriers": _storm_carriers(),
+		# seguir-sin-perder: `items` has the pots and the racks in it (a run kept before does not say).
+		"pots_counted": true,
+		"carriers_gone": _carriers_gone(), "raft": raft.integrity if raft != null else 0.0,
 		"members": RunSnapshot._members_out(NpcKeeper.of(travel.session).companions), "flags": kept_flags,
 		"sky": travel.session.sky.to_state(), "played_s": played.call(),
 		"stay_s": spawner.world.stay_s if spawner != null else 0.0,
 	}
+
+
+# seguir-sin-perder: the routes whose carrier no longer floats off this island: it left.
+func _carriers_gone() -> Array[StringName]:
+	var gone: Array[StringName] = []
+	var routes := travel.session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	if routes != null:
+		for id: StringName in routes.sightings:
+			if is_instance_valid(routes.sightings[id]) and routes.sightings[id].gone:
+				gone.append(id)
+	return gone
+
+
+# lo-que-iba-en-la-balsa: what a smashed raft left that nobody has picked up, by item.
+func _leftovers() -> Dictionary:
+	var out: Dictionary = {}
+	for node: Node in travel.session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion() and item.has_meta(SandbarIsland.LEFTOVER_META):
+			out[item.item_id] = out.get(item.item_id, 0) + item.count
+	return out
+
+
+# seguir-sin-perder: the island's own boats the hurricane decides: {route id: whether the storm took it}
+# (false: tied down). One that only left with its riders, who have not arrived, is in neither.
+func _storm_carriers() -> Dictionary:
+	var out: Dictionary = {}
+	var routes := travel.session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	if routes != null:
+		for route: RouteData in routes.offered:
+			if route.storm_tie and travel.session.run_record.has_flag(route.storm_lost_flag()):
+				out[route.id] = true
+			elif route.storm_tie and travel.session.run_record.has_flag(route.storm_tied_flag()):
+				out[route.id] = false
+	return out
 
 
 # Everything of the players' by item: what they carry, what they put away or gave to something being
@@ -218,6 +304,15 @@ func _items() -> Dictionary:
 		elif node is BuildSite:
 			for id: StringName in (node as BuildSite).deposited:
 				_add(found, id, (node as BuildSite).deposited[id], INF, INF)
+		# seguir-sin-perder: raw food one press takes back, and a set pot with what is raw in it.
+		elif node is Tendedero and not (node as Tendedero).dried and (node as Tendedero).count > 0:
+			var rack := node as Tendedero
+			_add(found, rack.item_id, rack.count, INF, rack.spoil_left_s)
+		elif node is Asador and not (node as Asador).cooked and (node as Asador).count > 0:
+			var sticks := node as Asador
+			_add(found, sticks.item_id, sticks.count, INF, sticks.spoil_left_s if sticks.spoil_left_s >= 0.0 else INF)
+		elif node is Caldero and (node as Caldero).mounted:
+			_count_pot(node as Caldero, found)
 	# el-rumbo-puesto: and the heavy finds they brought, wherever they lie now.
 	var heavy := HeavyLoads.of(travel.session)
 	if heavy != null:
@@ -226,11 +321,22 @@ func _items() -> Dictionary:
 				_add(found, find.item_id, 1, INF, INF)
 	for node: Node in travel.session.pickups.get_children():
 		var item := node as WorldItem
-		if item != null and not _lying.has(item.get_instance_id()):
+		# lo-que-iba-en-la-balsa: a smashed raft's leftovers are not theirs until picked up.
+		if item != null and not _lying.has(item.get_instance_id()) and not item.has_meta(SandbarIsland.LEFTOVER_META):
 			_add(found, item.item_id, item.count, item.uses_left if item.uses_left >= 0 else INF, item.spoil_left_s if item.spoil_left_s >= 0.0 else INF)
 			# suelta-algo: and what is tied up in a bundle set down.
 			_count(item.bundle, found)
 	return found
+
+
+# The pot and each unit in it; a swig of something with uses counts as one use of it.
+func _count_pot(pot: Caldero, into: Dictionary) -> void:
+	_add(into, pot.table.pot_item_id, 1, INF, INF)
+	var ids: Array[StringName] = pot.ids()
+	var fresh: Array[float] = pot.fresh_list()
+	for i: int in ids.size():
+		var item := GameState.content.get_entry(&"items", ids[i]) as ItemData
+		_add(into, ids[i], 1, 1.0 if item != null and item.durability > 1 else INF, fresh[i] if i < fresh.size() and fresh[i] >= 0.0 else INF)
 
 
 func _count(slots: Array[InventorySlot], into: Dictionary) -> void:
@@ -247,8 +353,8 @@ func _add(into: Dictionary, id: StringName, count: int, uses: float, spoil: floa
 	row["spoil"] = maxf(row["spoil"], spoil)
 
 
-# What is worn goes in first: a belt makes room for the rest.
-func _fill_bag(stacks: Array, body: PlayerBody) -> void:
+# What is worn goes in first: a belt makes room for the rest. Returns the stacks that found no slot.
+func _fill_bag(stacks: Array, body: PlayerBody) -> Array[InventorySlot]:
 	var bag: Inventory = body.inventory
 	for slot: InventorySlot in bag.slots:
 		slot.clear()
@@ -259,17 +365,32 @@ func _fill_bag(stacks: Array, body: PlayerBody) -> void:
 			bag.slots[i] = rest[i]
 			rest[i] = InventorySlot.new()
 	bag.changed.emit()
+	var over: Array[InventorySlot] = []
 	for i: int in rest.size():
+		if rest[i].is_empty():
+			continue
 		var at: int = i if i < bag.slots.size() and bag.slots[i].is_empty() else bag._first_empty()
-		if not rest[i].is_empty() and at >= 0:
+		if at >= 0:
 			bag.slots[at] = rest[i]
+		else:
+			over.append(rest[i])
 	bag.changed.emit()
+	return over
+
+
+# seguir-sin-perder: what the bag cannot take lies where the player stands, as it was. Call it once
+# they have landed, after the island's own things were noted: these are the player's.
+func _lay_at_feet(stacks: Array[InventorySlot], body: PlayerBody) -> void:
+	for stack: InventorySlot in stacks:
+		var item := travel.session.spawn_pickup(stack.item_id, stack.count, travel.session.to_local(body.global_position))
+		if item != null:
+			item.hold_stack(stack, body.inventory)
 
 
 func _note_lying() -> void:
 	_lying.clear()
 	for node: Node in travel.session.pickups.get_children():
-		if not node.is_queued_for_deletion():
+		if not node.is_queued_for_deletion() and not travel.brought_pickups.has(node.get_instance_id()):
 			_lying[node.get_instance_id()] = true
 
 

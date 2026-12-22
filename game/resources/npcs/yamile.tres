@@ -55,7 +55,7 @@ rewards = Array[ExtResource("6_effect")]([SubResource("Effect_guide"), SubResour
 [resource]
 script = ExtResource("1_npc")
 description_es = "Vino de acompañante en la excursión de la lancha que se hundió. Once días después se sabe el manglar de memoria."
-description_en = "She came as company on the excursion whose boat sank. Eleven days on, she knows the mangrove by heart."
+description_en = "She came as company on the tour boat that sank. Eleven days on, she knows the mangrove by heart."
 category = 2
 age = 28
 dialogue_mode = 1
@@ -65,3 +65,4 @@ quests = Array[ExtResource("3_quest")]([SubResource("Quest")])
 id = &"yamile"
 name_es = "Yamilé"
 name_en = "Yamilé"
+remembers_across_runs = true

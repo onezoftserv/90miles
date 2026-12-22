@@ -89,7 +89,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_nasa_offer_2"
 speaker_id = &"ramon"
 text_es = "Yo no pido de gratis, compadre. Eso se lo dejo al gobierno."
-text_en = "I don't ask for free, compadre. I leave that to the government."
+text_en = "I'm not asking for a handout, compadre. I leave that to the government."
 emotion = 5
 
 [sub_resource type="Resource" id="State_ramon_la_nasa_offer"]
@@ -138,9 +138,9 @@ script = ExtResource("3_line")
 id = &"ramon_chat_4"
 speaker_id = &"ramon"
 text_es = "A mí no me digas bloqueo, coño. Bloqueo es que a la cooperativa no le llegara un anzuelo y al hotel nunca le faltara la langosta."
-text_en = "Don't say bloqueo to me, coño. Bloqueo is the cooperativa never seeing one hook while the hotel never ran short of lobster."
+text_en = "Don't say blockade to me, coño. A blockade is the cooperativa never seeing one hook while the hotel never ran short of lobster."
 text_es_soft = "A mí no me digas bloqueo. Bloqueo es que a la cooperativa no le llegara un anzuelo y al hotel nunca le faltara la langosta."
-text_en_soft = "Don't say bloqueo to me. Bloqueo is the cooperativa never seeing one hook while the hotel never ran short of lobster."
+text_en_soft = "Don't say blockade to me. A blockade is the cooperativa never seeing one hook while the hotel never ran short of lobster."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_ramon_chat_5"]
@@ -155,7 +155,7 @@ script = ExtResource("3_line")
 id = &"ramon_chat_6"
 speaker_id = &"ramon"
 text_es = "La lancha pasa por la tarde y hasta me saludan. Un viejo con nasas no llena planilla. Un viejo con balsa, sí."
-text_en = "The patrol boat comes by in the afternoon and they even wave. An old man with traps doesn't fill out a planilla. An old man with a raft does."
+text_en = "The patrol boat comes by in the afternoon and they even wave. An old man with traps isn't worth the paperwork. An old man with a raft is."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_chat_7"]
@@ -295,7 +295,7 @@ script = ExtResource("3_line")
 id = &"ramon_trade_ok_2"
 speaker_id = &"ramon"
 text_es = "Llévatela. Y amárrala con calma."
-text_en = "Take it. And tie it without hurry."
+text_en = "Take it. And don't rush the knot."
 
 [sub_resource type="Resource" id="State_trade_ok"]
 script = ExtResource("2_state")
@@ -360,7 +360,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_chat_1"
 speaker_id = &"ramon"
 text_es = "(Alto, pa' que lo oigan:) ¡Aquí to' 'tá en regla, compañero inspector! (Bajito:) Ese cuenta las langostas y después cuenta las que faltan."
-text_en = "(Loud, to be heard:) Everything's in order here, compañero inspector! (Low:) That one counts the lobsters and then counts the ones missing."
+text_en = "(Loud, to be heard:) Everything's in order here, compañero inspector! (Quietly:) That one counts the lobsters and then counts the ones missing."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_watched_chat_2"]
@@ -408,7 +408,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_ramon_la_nasa_active_1"
 speaker_id = &"ramon"
 text_es = "Dos palos, mijo. Y tráelos como quien no trae na'."
-text_en = "Two sticks, mijo. And bring them like someone bringing nothing."
+text_en = "Two pieces, mijo. And carry them like you're carrying nothing."
 
 [sub_resource type="Resource" id="State_watched_ramon_la_nasa_active"]
 script = ExtResource("2_state")
@@ -548,7 +548,7 @@ script = ExtResource("3_line")
 id = &"ramon_esperanza_ii_chat_1"
 speaker_id = &"ramon"
 text_es = "Tres clavos, mijo. Allá en la punta hay una garita que se 'tá cayendo sola; a lo mejor le sobran."
-text_en = "Three nails, mijo. Out on the point there's a watch hut falling down on its own; maybe it has some to spare."
+text_en = "Three nails, mijo. Out on the point there's a guard post falling down on its own; maybe it has some to spare."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_esperanza_ii_chat_2"]
@@ -927,7 +927,7 @@ script = ExtResource("3_line")
 id = &"ramon_las_nasas_done_2"
 speaker_id = &"ramon"
 text_es = "Toma, soga buena, de la que no se pudre. Esa no la venden ni en la shopping."
-text_en = "Here, good rope, the kind that doesn't rot. Not even the dollar store sells that."
+text_en = "Here, good rope, the kind that doesn't rot. Not even the dollar shop sells that."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_las_nasas_done_3"]
@@ -955,7 +955,7 @@ script = ExtResource("3_line")
 id = &"ramon_las_nasas_after_2"
 speaker_id = &"ramon"
 text_es = "En el noventa y cuatro sacaba gente de la costa por un pomo de luz brillante. Hoy lo hago por cuatro nasas. La inflación al revés."
-text_en = "In ninety-four I ran people off the coast for a jar of lamp oil. Today I do it for four traps. Inflation in reverse."
+text_en = "In ninety-four I took people off the coast for a jug of kerosene. Today I do it for four traps. Inflation in reverse."
 emotion = 5
 
 [sub_resource type="Resource" id="State_ramon_las_nasas_after"]
@@ -988,7 +988,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_ramon_las_nasas_offer_2"
 speaker_id = &"ramon"
 text_es = "Hálamelas como quien no hala na', y te saco de aquí en La Esperanza II. Ojo con las morenas, que esas no cogen soborno."
-text_en = "Pull them like someone pulling nothing at all, and I'll get you out of here on La Esperanza II. Watch out for the morays: those don't take bribes."
+text_en = "Haul them like you're hauling nothing, and I'll get you out of here on La Esperanza II. Watch out for the morays: those don't take bribes."
 emotion = 5
 
 [sub_resource type="Resource" id="State_watched_ramon_las_nasas_offer"]
@@ -1094,8 +1094,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"ramon_greet_de_siempre_2"
 speaker_id = &"ramon"
-text_es = "El día que no pases por aquí voy a decir que llegaste y que 'tás comiendo bien. Del mío digo lo mismo, y cada año le subo diez libras."
-text_en = "The day you don't come by, I'll say you made it and you're eating well. I say the same about mine, and every year I add ten pounds."
+text_es = "El día que no pases por aquí voy a decir que 'tás comiendo bien. Del mío digo lo mismo, y cada año le subo diez libras."
+text_en = "The day you don't come by, I'll say you're eating well. I say the same about my boy, and every year I put ten more pounds on him."
 emotion = 7
 
 [sub_resource type="Resource" id="State_greet_de_siempre"]
@@ -1145,8 +1145,356 @@ script = ExtResource("2_state")
 state = &"ending_alone"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_ending_alone")])
 
+[sub_resource type="Resource" id="Line_ramon_greet_de_siempre_b_1"]
+script = ExtResource("3_line")
+id = &"ramon_greet_de_siempre_b_1"
+speaker_id = &"ramon"
+text_es = "Mira quién entra sin tocar. Las langostas ya ni se esconden: dicen que tú eres de la casa."
+text_en = "Look who walks in without knocking. The lobsters don't even hide anymore: they say you're family."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_ramon_greet_de_siempre_b_2"]
+script = ExtResource("3_line")
+id = &"ramon_greet_de_siempre_b_2"
+speaker_id = &"ramon"
+text_es = "Siéntate en tu piedra. Sí, esa es la tuya, que ya cogió la forma."
+text_en = "Sit on your rock. Yes, that one's yours: it's got your shape by now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_greet_de_siempre_b_3"]
+script = ExtResource("3_line")
+id = &"ramon_greet_de_siempre_b_3"
+speaker_id = &"ramon"
+text_es = "¿De la balsa azul? Na'. Yo pregunto por costumbre, como el que pregunta si vino el pan."
+text_en = "The blue raft? Nothing. I ask out of habit, like asking if the bread came."
+emotion = 7
+
+[sub_resource type="Resource" id="State_greet_de_siempre_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_de_siempre_b_1"), SubResource("Line_ramon_greet_de_siempre_b_2"), SubResource("Line_ramon_greet_de_siempre_b_3")])
+
+[sub_resource type="Resource" id="Line_ramon_greet_de_siempre_c_1"]
+script = ExtResource("3_line")
+id = &"ramon_greet_de_siempre_c_1"
+speaker_id = &"ramon"
+text_es = "Te estaba esperando. Mentira: 'taba durmiendo, pero me desperté con buena cara."
+text_en = "I was waiting for you. That's a lie: I was asleep, but I woke up in a good mood."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_greet_de_siempre_c_2"]
+script = ExtResource("3_line")
+id = &"ramon_greet_de_siempre_c_2"
+speaker_id = &"ramon"
+text_es = "Tú tendrás tu rumbo, mijo, pero puerto fijo tienes uno: este viejo. Un día de estos te cobro el atraque."
+text_en = "You may have your heading, mijo, but you've got one steady port: this old man. One of these days I'll charge you a docking fee."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_ramon_greet_de_siempre_c_3"]
+script = ExtResource("3_line")
+id = &"ramon_greet_de_siempre_c_3"
+speaker_id = &"ramon"
+text_es = "Si te tropiezas una balsa azul con un muchacho flaco, dile que su padre sigue aquí. Y que me debe una nasa."
+text_en = "If you run into a blue raft with a skinny boy, tell him his father's still here. And that he owes me a trap."
+emotion = 7
+
+[sub_resource type="Resource" id="State_greet_de_siempre_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_de_siempre_c_1"), SubResource("Line_ramon_greet_de_siempre_c_2"), SubResource("Line_ramon_greet_de_siempre_c_3")])
+
+[sub_resource type="Resource" id="Line_ramon_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"ramon_greet_otra_vez_b_1"
+speaker_id = &"ramon"
+text_es = "Volviste, mijo. Pisa suave, que la mitad de esas nasas son mías y la otra mitad me las achacan."
+text_en = "You're back, mijo. Step lightly: half those traps are mine, and the other half get blamed on me."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_ramon_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"ramon_greet_otra_vez_b_2"
+speaker_id = &"ramon"
+text_es = "Yo sigo con mis nasas. A mi edad uno no se pierde: se queda quieto pa' que lo encuentren."
+text_en = "I'm still at my traps. At my age you don't get lost: you stay put so they can find you."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_otra_vez_b_1"), SubResource("Line_ramon_greet_otra_vez_b_2"), SubResource("Line_ramon_greet_otra_vez_3")])
+
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_murio"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_murio"
+speaker_id = &"ramon"
+text_es = "Las cuentas con los buenos no se cierran, mijo. Yo le guardo su langosta, aunque proteste el Estado."
+text_en = "You never close accounts with the good ones, mijo. I'm saving their lobster, whatever the State says."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_murio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"murio_un_companero"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_companero_murio"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_companero_murio"
+speaker_id = &"ramon"
+text_es = "A una nasa le voy a poner el nombre del que falta. Esa coge langosta, aunque yo haga trampa."
+text_en = "I'm naming a trap after the one who's missing. That one'll catch lobster, even if I have to cheat."
+emotion = 7
+slot = &"companero_murio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_companero_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_volvio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"alguien_volvio"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_volvio"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_volvio"
+speaker_id = &"ramon"
+text_es = "Cuarenta años mirando la orilla, y nunca me trajo algo tan bueno. Bajito, no vaya a arrepentirse."
+text_en = "Forty years watching the shore, and it never brought me anything this good. Hush, don't jinx it."
+emotion = 1
+slot = &"volvio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_volvio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_turbonada"
+speaker_id = &"ramon"
+text_es = "Turbonada: mucho ruido y en un rato se va, como los inspectores. Tú llena los pomos."
+text_en = "A squall: lots of noise and gone in a while, like the inspectors. You fill the bottles."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_neblina"
+speaker_id = &"ramon"
+text_es = "En la neblina se rema de oído, mijo. Si suena a piedra, es piedra."
+text_en = "In fog you row by ear, mijo. If it sounds like rock, it's rock."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_caloron"
+speaker_id = &"ramon"
+text_es = "Hoy no salen ni los peces, y eso que viven en remojo. Sombra, mijo."
+text_en = "Not even the fish are out today, and they live in the water. Shade, mijo."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_rota"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"se_partio_la_balsa"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_rota"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_rota"
+speaker_id = &"ramon"
+text_es = "Esa balsa ya es leña con experiencia, mijo. Busca madera nueva, amarra, y otra vez."
+text_en = "That raft's firewood with experience now, mijo. Find new wood, lash it, and go again."
+emotion = 5
+slot = &"rota"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_rota")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_quedo"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"se_quedo_un_companero"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_companero_quedo"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_companero_quedo"
+speaker_id = &"ramon"
+text_es = "Del que se queda yo digo siempre lo mismo: 'tá bien y 'tá comiendo. Casi siempre acierto."
+text_en = "I say the same of anyone who stays: they're fine and they're eating. I'm mostly right."
+emotion = 7
+slot = &"companero_quedo"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_companero_quedo")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_acta"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_acta"
+speaker_id = &"ramon"
+text_es = "A ti te hacen planilla y a mí me saludan. Y el de las langostas soy yo."
+text_en = "You get a form and I get a wave. And I'm the one with the lobsters."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Cond_noticias_ciclon"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"huracan_paso"
+
+[sub_resource type="Resource" id="Line_ramon_noticias_ciclon"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_ciclon"
+speaker_id = &"ramon"
+text_es = "Se fue el ciclón. Dejó menos desorden que la cooperativa, y lo hizo en una noche."
+text_en = "The hurricane's gone. It left less of a mess than the cooperativa, and in one night."
+emotion = 5
+slot = &"ciclon"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_ciclon")])
+
+[sub_resource type="Resource" id="Cond_noticias_final"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 8
+
+[sub_resource type="Resource" id="Line_ramon_noticias_final"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_final"
+speaker_id = &"ramon"
+text_es = "De muchacho yo tiraba botellas pa'cá desde Cojímar. Vengo a ver si contestaron."
+text_en = "As a boy I threw bottles this way from Cojímar. I came to see if anyone wrote back."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Cond_noticias_cielo"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 6
+
+[sub_resource type="Resource" id="Cond_noticias_cielo_2"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"huracan_paso"
+negate = true
+
+[sub_resource type="Resource" id="Line_ramon_noticias_cielo"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_cielo"
+speaker_id = &"ramon"
+text_es = "Ese cielo lo conozco. Amarra dos veces, mijo, y después amarra otra vez."
+text_en = "I know that sky. Tie it down twice, mijo, and then tie it down again."
+emotion = 5
+slot = &"cielo"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_manglar"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 2
+
+[sub_resource type="Resource" id="Line_ramon_noticias_manglar"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_manglar"
+speaker_id = &"ramon"
+text_es = "En el mangle se crían los pargos y los cuentos. Los pargos salen más chiquitos."
+text_en = "Snappers and stories grow up in the mangrove. The snappers come out smaller."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Cond_noticias_faro"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 5
+
+[sub_resource type="Resource" id="Cond_noticias_faro_2"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"faro_prendido"
+negate = true
+
+[sub_resource type="Resource" id="Cond_noticias_faro_3"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"caridad_lamp"
+negate = true
+
+[sub_resource type="Resource" id="Line_ramon_noticias_faro"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_faro"
+speaker_id = &"ramon"
+text_es = "Ese faro me llevó a casa mil noches. Desde que 'tá apagao llego igual, pero protestando."
+text_en = "That light took me home a thousand nights. Now that it's out I still get home, but I grumble."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
+
+[sub_resource type="Resource" id="Cond_noticias_piedra"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 4
+
+[sub_resource type="Resource" id="Line_ramon_noticias_piedra"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_piedra"
+speaker_id = &"ramon"
+text_es = "La piedra es como mi suegra, mijo: ni se mueve ni se equivoca. Pisa con respeto."
+text_en = "Rock's like my mother-in-law, mijo: it won't move and it's never wrong. Step with respect."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_naufragio"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 7
+
+[sub_resource type="Resource" id="Line_ramon_noticias_naufragio"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_naufragio"
+speaker_id = &"ramon"
+text_es = "Cuando era nuevo, ese barco me pitó pa' que me quitara, mijo. Ahora el que no se quita es él."
+text_en = "When it was new, that ship blew its horn so I'd move, mijo. Now it's the one that won't move."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufragio")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_noticias_murio"), SubResource("Line_ramon_noticias_companero_murio"), SubResource("Line_ramon_noticias_volvio"), SubResource("Line_ramon_noticias_turbonada"), SubResource("Line_ramon_noticias_neblina"), SubResource("Line_ramon_noticias_caloron"), SubResource("Line_ramon_noticias_rota"), SubResource("Line_ramon_noticias_companero_quedo"), SubResource("Line_ramon_noticias_acta"), SubResource("Line_ramon_noticias_ciclon"), SubResource("Line_ramon_noticias_final"), SubResource("Line_ramon_noticias_cielo"), SubResource("Line_ramon_noticias_manglar"), SubResource("Line_ramon_noticias_faro"), SubResource("Line_ramon_noticias_piedra"), SubResource("Line_ramon_noticias_naufragio")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_rode"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_ramon_las_nasas_offer"), SubResource("State_ramon_las_nasas_offer_held"), SubResource("State_ramon_las_nasas_active"), SubResource("State_ramon_las_nasas_done"), SubResource("State_ramon_las_nasas_after"), SubResource("State_ramon_las_nasas_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after"), SubResource("State_watched_ramon_las_nasas_offer"), SubResource("State_watched_ramon_las_nasas_active"), SubResource("State_watched_ramon_las_nasas_done"), SubResource("State_esperanza_ii_greet"), SubResource("State_esperanza_ii_ready"), SubResource("State_esperanza_ii_ready_day"), SubResource("State_esperanza_ii_chat"), SubResource("State_greet_photo"), SubResource("State_ramon_la_foto_offer"), SubResource("State_ramon_la_foto_done"), SubResource("State_ramon_la_foto_prompt"), SubResource("State_chat_companion"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_left_behind"), SubResource("State_ending_deck"), SubResource("State_ending_boat"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_ending_alone")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_rode"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_ramon_las_nasas_offer"), SubResource("State_ramon_las_nasas_offer_held"), SubResource("State_ramon_las_nasas_active"), SubResource("State_ramon_las_nasas_done"), SubResource("State_ramon_las_nasas_after"), SubResource("State_ramon_las_nasas_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after"), SubResource("State_watched_ramon_las_nasas_offer"), SubResource("State_watched_ramon_las_nasas_active"), SubResource("State_watched_ramon_las_nasas_done"), SubResource("State_esperanza_ii_greet"), SubResource("State_esperanza_ii_ready"), SubResource("State_esperanza_ii_ready_day"), SubResource("State_esperanza_ii_chat"), SubResource("State_greet_photo"), SubResource("State_ramon_la_foto_offer"), SubResource("State_ramon_la_foto_done"), SubResource("State_ramon_la_foto_prompt"), SubResource("State_chat_companion"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_left_behind"), SubResource("State_ending_deck"), SubResource("State_ending_boat"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_ending_alone"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
 id = &"ramon_talk"

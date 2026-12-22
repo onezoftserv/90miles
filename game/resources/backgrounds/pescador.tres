@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_background")
 description_es = "Pescaba de noche frente a Cojímar, arriba de una cámara de tractor. Conoce el agua como su casa, y la tierra le queda grande."
-description_en = "Fished at night off Cojímar, sitting on a tractor inner tube. Knows the water like his own house, and dry land is too big for him."
+description_en = "Fished at night off Cojímar, sitting on a tractor inner tube. Knows the water like his own house; dry land is more than he can handle."
 skill_summary_es = "Pesca: pesca más rápido y le va mejor con la nasa"
 skill_summary_en = "Fishing: faster catches, better luck at the trap"
 skills = Array[int]([1])

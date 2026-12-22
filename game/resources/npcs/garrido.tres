@@ -14,7 +14,7 @@ max_island = 3
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un inspector pesquero con planilla, gorra y hambre. Algunos días aparece en el arrecife de Ramón, y mientras 'tá ahí la langosta es del Estado."
-description_en = "A fisheries inspector with a form, a cap and an appetite. Some days he turns up on Ramón's reef, and while he is there the lobster belongs to the State."
+description_en = "A fisheries inspector with a form, a cap and an appetite. Some days he turns up on Ramón's reef, and while he's there the lobster belongs to the State."
 category = 2
 age = 48
 dialogue_mode = 1
@@ -25,3 +25,4 @@ name_es = "Garrido"
 name_en = "Garrido"
 call_sound_id = &"voice_call"
 call_pitch = 0.8
+remembers_across_runs = true

@@ -131,8 +131,8 @@ func test_a_cause_without_lines_uses_the_other_lines() -> void:
 
 
 func test_text_follows_locale_and_soft() -> void:
-	var swearing := _lines.line_for(&"drowning", 3, 0)
-	assert_eq(swearing.id, &"death_drowning_4")
+	var swearing := _lines.line_for(&"reef_shark", 1, 0)
+	assert_eq(swearing.id, &"death_reef_shark_2")
 	assert_eq(DeathLines.text(swearing, "es"), swearing.text_es)
 	assert_eq(DeathLines.text(swearing, "en"), swearing.text_en)
 	assert_eq(DeathLines.text(swearing, "es", true), swearing.text_es_soft)

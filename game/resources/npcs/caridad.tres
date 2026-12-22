@@ -43,7 +43,7 @@ count = 2
 script = ExtResource("4_step")
 id = &"bring_drums"
 description_es = "Llévale a Caridad dos bidones de luz brillante. La lancha del abastecimiento perdió dos en el bajo."
-description_en = "Bring Caridad two drums of kerosene. The supply launch lost two in the shallows."
+description_en = "Bring Caridad two fuel drums. The supply launch lost two in the shallows."
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_drums")])
 on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take_drums")])
 

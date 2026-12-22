@@ -5,6 +5,8 @@ extends GutTest
 ## never by pack name.
 
 const ART_ROOT: String = "res://assets/art"
+## The recordings count as packs too (las-cuentas-claras).
+const AUDIO_ROOT: String = "res://assets/audio"
 const CREDITS_MD: String = "res://assets/CREDITS.md"
 const UNCREDITED_FIXTURE: String = "res://tests/fixtures/art/credits/uncredited"
 const CC_BY: String = "CC BY 4.0"
@@ -12,11 +14,11 @@ const CC_BY_URL: String = "https://creativecommons.org/licenses/by/4.0/"
 const CC0: String = "CC0 1.0"
 const CC0_URL: String = "https://creativecommons.org/publicdomain/zero/1.0/"
 const OFL: String = "SIL OFL 1.1"
-## design.md D10's wording for the three CC-BY packs, by source page.
+const MIT: String = "MIT"
+## design.md D10's wording for the two CC-BY packs, by source page.
 const CC_BY_LINES: Dictionary[String, String] = {
 	"https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181": "DawnLike – 16x16 Universal Rogue-like tileset v1.81, de DragonDePlatino; paleta de DawnBringer (CC BY 4.0) – opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181",
 	"https://thkaspar.itch.io/tth-animals": "Tiny, Tiny Heroes - Animals, de Kacper Woźniak (thkaspar) (CC BY 4.0) – thkaspar.itch.io/tth-animals",
-	"https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack": "Kyrise's Free 16x16 RPG Icon Pack © 2018 Kyrise (CC BY 4.0) – kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack",
 }
 ## design.md D10's CC0 courtesy lines: MetroCity, ArMM1998, Foozle and Pixel Carvel, Eldiran, Kenney's
 ## Tiny Dungeon (the Pixel UI Pack left with its files: hud-window-kit, owner answer D1).
@@ -30,7 +32,8 @@ const CC0_SOURCES: PackedStringArray = [
 ## Packs credited ahead of their files (design.md K20, K33): each leaves this list in the group that
 ## tracks its files, and a test fails while it names a pack that has a block. Zelda-like, Scallywag
 ## and Eldiran left it with the terrain art (task 4.4), DawnLike and Tiny, Tiny Heroes - Animals
-## with the creature art (task 6.3), Kyrise with the item icons (task 7.3). It is empty now.
+## with the creature art (task 6.3). It is empty now. Kyrise's icons left the credits when the last of
+## them was redrawn (cada-cosa-que-queda).
 const PENDING_SOURCES: PackedStringArray = [
 ]
 const FONT_SOURCES: PackedStringArray = [
@@ -46,6 +49,12 @@ func _credits() -> ArtCredits:
 
 func _credits_md() -> String:
 	return FileAccess.get_file_as_string(CREDITS_MD)
+
+
+func _licences() -> Dictionary[String, String]:
+	var licences: Dictionary[String, String] = CreditChecks.licence_texts_under(ART_ROOT)
+	licences.merge(CreditChecks.licence_texts_under(AUDIO_ROOT))
+	return licences
 
 
 func _entry(credits: ArtCredits, source: String) -> ArtCredit:
@@ -87,7 +96,7 @@ func test_a_solo_offline_game_reads_its_credits_from_the_data_alone() -> void:
 		assert_eq(entry.attribution_required, CreditChecks.is_cc_by(entry.licence), "%s: attribution is required exactly for CC BY" % entry.pack)
 
 
-func test_the_three_cc_by_packs_carry_their_required_wording() -> void:
+func test_the_two_cc_by_packs_carry_their_required_wording() -> void:
 	var credits: ArtCredits = _credits()
 	assert_not_null(credits)
 	if credits == null:
@@ -141,14 +150,14 @@ func test_every_tracked_pack_is_credited_in_the_data_and_credits_md() -> void:
 	var credits: ArtCredits = _credits()
 	assert_not_null(credits)
 	if credits != null:
-		assert_eq(CreditChecks.check_packs_credited(CreditChecks.licence_texts_under(ART_ROOT), credits, _credits_md()), PackedStringArray())
+		assert_eq(CreditChecks.check_packs_credited(_licences(), credits, _credits_md()), PackedStringArray())
 
 
 func test_every_entry_but_the_fonts_credits_a_pack_whose_files_are_tracked() -> void:
 	var credits: ArtCredits = _credits()
 	assert_not_null(credits)
 	if credits != null:
-		assert_eq(CreditChecks.check_entries_tracked(CreditChecks.licence_texts_under(ART_ROOT), credits, PENDING_SOURCES), PackedStringArray())
+		assert_eq(CreditChecks.check_entries_tracked(_licences(), credits, PENDING_SOURCES), PackedStringArray())
 
 
 func test_each_pending_pack_is_credited_and_has_no_tracked_files_yet() -> void:
@@ -234,17 +243,50 @@ func test_a_cc_by_entry_without_the_licence_address_fails_naming_the_pack() -> v
 		assert_string_contains(failures[0], CC_BY_URL)
 
 
-func test_the_screen_order_is_cc_by_then_cc0_and_courtesy_then_fonts() -> void:
+func test_the_screen_order_is_cc_by_then_cc0_and_courtesy_then_fonts_then_the_engine() -> void:
 	var credits: ArtCredits = _credits()
 	assert_not_null(credits)
 	if credits == null:
 		return
 	var groups: Array[int] = []
 	for entry: ArtCredit in credits.in_screen_order():
-		groups.append(0 if CreditChecks.is_cc_by(entry.licence) else (2 if entry.licence == OFL else 1))
+		groups.append(0 if CreditChecks.is_cc_by(entry.licence) else (2 if entry.licence == OFL else (3 if entry.licence == MIT else 1)))
 	var sorted_groups: Array[int] = groups.duplicate()
 	sorted_groups.sort()
 	assert_eq(groups, sorted_groups)
 	assert_eq(groups.size(), credits.entries.size())
 	assert_eq(groups.front(), 0)
-	assert_eq(groups.back(), 2)
+	assert_eq(groups.back(), 3)
+
+
+## las-cuentas-claras: the recordings and the engine are credited, and the game says whose it is in both languages.
+func test_the_recordings_and_the_engine_are_credited() -> void:
+	var credits: ArtCredits = _credits()
+	for recording: String in ["416325", "659004", "536903"]:
+		var found: Array[ArtCredit] = credits.entries.filter(func(entry: ArtCredit) -> bool: return entry.source.ends_with("/%s/" % recording))
+		assert_eq(found.size(), 1, "Freesound %s" % recording)
+	var engine: Array[ArtCredit] = credits.entries.filter(func(entry: ArtCredit) -> bool: return entry.group() == ArtCredit.Group.ENGINE)
+	assert_eq(engine.size(), 1)
+	assert_string_contains(engine[0].line_es, "Godot Engine")
+
+
+func test_the_game_says_whose_it_is_that_ai_helped_and_that_it_is_fiction() -> void:
+	var credits: ArtCredits = _credits()
+	for words: String in ["© 2026 onezoftserv", "inteligencia artificial", "obra de ficción"]:
+		assert_string_contains(credits.about_es, words)
+	for words: String in ["© 2026 onezoftserv", "artificial intelligence", "work of fiction"]:
+		assert_string_contains(credits.about_en, words)
+
+
+func test_the_credits_as_a_text_give_every_licence_its_address_and_say_what_was_changed() -> void:
+	var credits: ArtCredits = _credits()
+	var text: String = credits.as_text()
+	assert_string_contains(text, credits.about_es)
+	assert_string_contains(text, credits.about_en)
+	for entry: ArtCredit in credits.entries:
+		var from: int = text.find("\n%s" % entry.pack)
+		assert_gt(from, -1, "%s is in the text" % entry.pack)
+		var block: String = text.substr(from, text.find("\n\n", from + 1) - from) if text.find("\n\n", from + 1) > -1 else text.substr(from)
+		for part: String in [entry.author, entry.licence, entry.licence_url, entry.source]:
+			assert_true(part.is_empty() or block.contains(part), "%s gives '%s'" % [entry.pack, part])
+		assert_eq(block.contains("yes, by 90 Millas"), entry.modified, entry.pack)

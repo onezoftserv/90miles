@@ -34,6 +34,10 @@ const LIST_COMMA: String = ", "
 ## el-recomendado: a background that opens once a run has landed, while it is still closed.
 const LOCKED_MARK: String = "%s  (cerrado)"
 const LOCKED_LINE: String = "Cerrado. Se abre cuando una travesía tuya llegue al otro lado."
+## antes-de-zarpar: what the profile knows of the focused oficio's landings, once any run has landed.
+const LANDED_ONCE: String = "Con este oficio ya llegaste una vez."
+const LANDED_TIMES: String = "Con este oficio ya llegaste %d veces."
+const NEVER_LANDED: String = "Este todavía no ha visto la Yuma."
 const CONTENT_TYPE: StringName = &"backgrounds"
 const RECIPES: StringName = &"recipes"
 
@@ -44,8 +48,16 @@ var ids: Array[StringName] = []
 var perfil: Perfil = null
 ## oficio-cierto: the heading shown (HEADING; START_HEADING before a solo run). Set before `ask`.
 var heading_text: String = HEADING
+## antes-de-zarpar: the oficio the window opens on, when it is not the saved one (one just won). Set
+## before `ask`.
+var open_on: StringName = &""
+## antes-de-zarpar: the landings made with the focused oficio.
+var landings: Label = Label.new()
+
 # On a phone, the oficio on show, which the next tap on it picks.
 var _touched: StringName = &""
+
+static var _flag: Texture2D = null
 
 @onready var heading: Label = %Heading
 @onready var description: Label = %Description
@@ -115,6 +127,11 @@ func _ready() -> void:
 	heading.text = heading_text
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(close)
+	landings.name = "Landings"
+	landings.theme_type_variation = &"PanelLabel"
+	landings.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	landings.add_theme_color_override(&"font_color", HudStyle.TRACK)
+	mania.add_sibling(landings)
 
 
 ## Shows the backgrounds, the one `source` keeps marked and focused.
@@ -141,7 +158,10 @@ func ask(source: GameSettings) -> void:
 		button.focus_entered.connect(describe.bind(id))
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
-		if id == saved:
+		if has_landed(id):
+			button.icon = landed_flag()
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if id == open_on or (focused == null and id == saved):
 			focused = button
 	if focused == null and _list.get_child_count() > 0:
 		focused = _list.get_child(0) as Button
@@ -168,6 +188,33 @@ func is_locked(id: StringName) -> bool:
 	return data != null and data.needs_win and (perfil == null or not perfil.won)
 
 
+## antes-de-zarpar: whether a run of this install landed with oficio `id`.
+func has_landed(id: StringName) -> bool:
+	return perfil != null and perfil.count_of(Perfil.LANDED_AS_COUNT % String(id)) > 0
+
+
+## antes-de-zarpar: how often this install landed with `id`; "" while no run has landed.
+func landings_line(id: StringName) -> String:
+	if perfil == null or perfil.landings <= 0:
+		return ""
+	var times: int = perfil.count_of(Perfil.LANDED_AS_COUNT % String(id))
+	if times <= 0:
+		return Habla.t(NEVER_LANDED)
+	return Habla.t(LANDED_ONCE) if times == 1 else Habla.t(LANDED_TIMES) % times
+
+
+## antes-de-zarpar: the little red flag beside an oficio that has landed, the same one that stands at the
+## best run on the summary's strip.
+static func landed_flag() -> Texture2D:
+	if _flag == null:
+		var image := Image.create_empty(7, 7, false, Image.FORMAT_RGBA8)
+		image.fill_rect(Rect2i(0, 0, 1, 7), HudStyle.CREAM)
+		image.fill_rect(Rect2i(1, 0, 6, 2), HudStyle.ALERT)
+		image.fill_rect(Rect2i(1, 2, 4, 2), HudStyle.ALERT)
+		_flag = ImageTexture.create_from_image(image)
+	return _flag
+
+
 ## Shows what `id` is: its story, its skill, what only it makes and its manía.
 func describe(id: StringName) -> void:
 	var data := GameState.content.get_entry(CONTENT_TYPE, id) as BackgroundData
@@ -179,12 +226,14 @@ func describe(id: StringName) -> void:
 		knows.text = ""
 		kit.text = ""
 		mania.text = ""
+		landings.text = ""
 		return
 	description.text = Habla.field(data, "description")
 	skill.text = Habla.field(data, "skill_summary")
 	knows.text = knows_line(GameState.content, id)
 	kit.text = kit_line(GameState.content, id)
 	mania.text = Habla.t(MANIA) % Habla.field(data, "mania") if not Habla.field(data, "mania").is_empty() else ""
+	landings.text = landings_line(id)
 
 
 # con-los-dedos: a mouse reads an oficio by passing over it and a finger only by pressing it, so on a

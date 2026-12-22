@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
 [ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_dayana_greet_1"]
 script = ExtResource("3_line")
@@ -42,7 +43,7 @@ script = ExtResource("3_line")
 id = &"dayana_join_1"
 speaker_id = &"dayana"
 text_es = "Te propongo un trato: tú me traes la sábila que hay por aquí cerca y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
-text_en = "I'll offer you a deal: you bring me the aloe that grows around here and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
+text_en = "I'll offer you a deal: you bring me some of the aloe that grows around here and a rag to bind it, and I'll keep you in one piece. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
 emotion = 5
 
 [sub_resource type="Resource" id="Effect_come"]
@@ -333,7 +334,7 @@ script = ExtResource("3_line")
 id = &"dayana_food_refused"
 speaker_id = &"dayana"
 text_es = "Eso no. Crudo o podrío es una diarrea, y en el mar eso es una tragedia. Y si no sabes qué es, menos."
-text_en = "Not that. Raw or rotten means diarrhea, and at sea that's a tragedy. And if you don't know what it is, even less."
+text_en = "Not that. Raw or rotten means diarrhea, and at sea that's a tragedy. And if you don't know what it is, forget it."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -395,15 +396,365 @@ script = ExtResource("3_line")
 id = &"dayana_ending_deck"
 speaker_id = &"narrator"
 text_es = "Dayana le venda la mano a un guardacostas que se cortó con la soga. Le aprieta un poquito de más."
-text_en = "Dayana bandages a coast guard who cut his hand on the rope. She pulls it a little too tight."
+text_en = "Dayana bandages a Coast Guardsman who cut his hand on the rope. She pulls it a little too tight."
 
 [sub_resource type="Resource" id="State_ending_deck"]
 script = ExtResource("2_state")
 state = &"ending_deck"
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_deck")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"dayana"
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_1"
+speaker_id = &"dayana"
+text_es = "¿Otra vez tú? Dime que traes gasa. No. Nadie trae gasa nunca."
+text_en = "You again? Tell me you brought gauze. No. Nobody ever brings gauze."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_2"
+speaker_id = &"dayana"
+text_es = "Dayana, la de los ocho huevos y el tobillo partío. El tobillo sigue partío. Los huevos ya se acabaron."
+text_en = "Dayana, the one with the eight eggs and the broken ankle. The ankle's still broken. The eggs are gone."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_otra_vez_1"), SubResource("Line_dayana_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_b_1"
+speaker_id = &"dayana"
+text_es = "A ti ya te tengo la historia clínica hecha. En un cartón de huevos, que modelos no hay, y huevos tampoco."
+text_en = "I've already got your chart done. On an egg carton: there are no forms, and no eggs either."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_b_2"
+speaker_id = &"dayana"
+text_es = "Lo mío es fractura cerrada. No me mires así, que el tobillo es mío, y la mala cara también."
+text_en = "Mine's a closed fracture. Don't look at me like that: the ankle's mine, and so is the bad mood."
+emotion = 3
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_otra_vez_b_1"), SubResource("Line_dayana_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_c_1"
+speaker_id = &"dayana"
+text_es = "¡Por fin llegó el relevo! Te entrego la guardia: una sola paciente, y soy yo."
+text_en = "Finally, the next shift! Here's the handover: just one patient, and it's me."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_c_2"
+speaker_id = &"dayana"
+text_es = "Me partí el tobillo en una piedra. Doce años diciéndole a la gente que mire dónde pisa."
+text_en = "I broke my ankle on a rock. Twelve years telling people to watch where they step."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_otra_vez_c_1"), SubResource("Line_dayana_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Line_dayana_join_2"]
+script = ExtResource("3_line")
+id = &"dayana_join_2"
+speaker_id = &"dayana"
+text_es = "Vamos a hacer negocio: tú me consigues la sábila que hay por aquí y un trapo pa'l tobillo, y yo te curo lo que te parta el mar. Camino despacito y no nado: a mí, en algo que flote."
+text_en = "Let's do business: you get me the aloe that grows around here and a rag for my ankle, and I'll fix whatever the sea breaks. I walk slow and I don't swim: put me on something that floats."
+
+[sub_resource type="Resource" id="State_join_2"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_join_2")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_murio"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_murio"
+speaker_id = &"dayana"
+text_es = "Cuando falta uno no hay gasa que alcance. Pero hombro tengo, y ese no 'tá partío. Arrímate."
+text_en = "When one's missing, no gauze is enough. But I've got a shoulder, and it's not broken. Lean here."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"murio_un_companero"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_companero_murio"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_companero_murio"
+speaker_id = &"dayana"
+text_es = "En mi sala, la cama del que faltaba no la tocaba nadie. Ni el director, que vivía durmiendo."
+text_en = "On my ward, when we lost someone, nobody touched the bed. Not even the director, and he loved naps."
+emotion = 7
+slot = &"companero_murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_companero_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_volvio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_volvio"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_volvio"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_volvio"
+speaker_id = &"dayana"
+text_es = "Yo ya había llenado el papel. Ahora necesito una goma de borrar, y no hay."
+text_en = "I'd already filled out the form. Now I need an eraser, and there aren't any."
+emotion = 1
+slot = &"volvio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_volvio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_turbonada"
+speaker_id = &"dayana"
+text_es = "Agua limpia y gratis. En mi hospital hubieran puesto un cartel. Llena to' lo que tenga fondo."
+text_en = "Clean water, for free. My hospital would've put up a sign. Fill anything with a bottom."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_neblina"
+speaker_id = &"dayana"
+text_es = "No se ve na'. Como el salón de operaciones en un apagón. Camina despacio."
+text_en = "Can't see a thing. Like the operating room in a blackout. Walk slow."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_caloron"
+speaker_id = &"dayana"
+text_es = "Sombra, agua y reposo. Es la receta más vieja que hay, y la única que se consigue."
+text_en = "Shade, water and rest. Oldest prescription there is, and the only one you can fill."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_rota"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"se_partio_la_balsa"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_rota"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_rota"
+speaker_id = &"dayana"
+text_es = "La balsa no tiene cura. Tú sí. Enséñame esas manos."
+text_en = "The raft's past curing. You're not. Show me those hands."
+emotion = 5
+slot = &"rota"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_rota")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_quedo"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"se_quedo_un_companero"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_companero_quedo"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_companero_quedo"
+speaker_id = &"dayana"
+text_es = "Se quedó uno allá, y yo no le di el alta. Eso se lo voy a pelear cuando aparezca."
+text_en = "One stayed back there, and I never signed a discharge. They'll hear about it when they turn up."
+emotion = 7
+slot = &"companero_quedo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_companero_quedo")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_acta"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_acta"
+speaker_id = &"dayana"
+text_es = "Enséñame las muñecas, a ver si te apretaron. Bien. La planilla no se infecta."
+text_en = "Show me your wrists, in case they squeezed too hard. Good. A form doesn't get infected."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Cond_noticias_ciclon"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"huracan_paso"
+
+[sub_resource type="Resource" id="Line_dayana_noticias_ciclon"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_ciclon"
+speaker_id = &"dayana"
+text_es = "Un ciclón completo y yo sin gasa. Como cualquier martes, pero con más aire."
+text_en = "A whole hurricane and me with no gauze. Like any Tuesday, just windier."
+emotion = 5
+slot = &"ciclon"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_ciclon")])
+
+[sub_resource type="Resource" id="Cond_noticias_final"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 8
+
+[sub_resource type="Resource" id="Line_dayana_noticias_final"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_final"
+speaker_id = &"dayana"
+text_es = "Allá hay hospitales con gasa. Dicen que te la cobran. Yo con verla me conformo."
+text_en = "Over there the hospitals have gauze. They charge you for it. I just want to look at it."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Cond_noticias_cielo"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 6
+
+[sub_resource type="Resource" id="Cond_noticias_cielo_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"huracan_paso"
+negate = true
+
+[sub_resource type="Resource" id="Line_dayana_noticias_cielo"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_cielo"
+speaker_id = &"dayana"
+text_es = "Ese cielo tiene mal color. Yo conozco los moraos, y ese no se quita con hielo. Busca techo."
+text_en = "That sky's a bad color. I know bruises, and ice won't fix that one. Find a roof."
+emotion = 5
+slot = &"cielo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_manglar"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 2
+
+[sub_resource type="Resource" id="Line_dayana_noticias_manglar"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_manglar"
+speaker_id = &"dayana"
+text_es = "Raíces, fango y mosquitos. Mi tobillo quiere saber dónde se pone la queja."
+text_en = "Roots, mud and mosquitoes. My ankle would like to know where to file a complaint."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Cond_noticias_faro"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 5
+
+[sub_resource type="Resource" id="Cond_noticias_faro_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"faro_prendido"
+negate = true
+
+[sub_resource type="Resource" id="Cond_noticias_faro_3"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"caridad_lamp"
+negate = true
+
+[sub_resource type="Resource" id="Line_dayana_noticias_faro"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_faro"
+speaker_id = &"dayana"
+text_es = "¿Esa escalera, con este tobillo? Te espero aquí abajo, con la moral en alto."
+text_en = "Those stairs, on this ankle? I'll wait down here, in high spirits."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
+
+[sub_resource type="Resource" id="Cond_noticias_piedra"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 4
+
+[sub_resource type="Resource" id="Line_dayana_noticias_piedra"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_piedra"
+speaker_id = &"dayana"
+text_es = "Otra piedra no. La última todavía me debe un tobillo."
+text_en = "Not another rock. The last one still owes me an ankle."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_naufragio"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 7
+
+[sub_resource type="Resource" id="Line_dayana_noticias_naufragio"]
+script = ExtResource("3_line")
+id = &"dayana_noticias_naufragio"
+speaker_id = &"dayana"
+text_es = "Hierro oxidao por to's laos. No te cortes, que del tétano aquí na' más hay el nombre."
+text_en = "Rusty iron everywhere. Don't cut yourself: for tetanus, all we've got is the name."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_noticias_murio"), SubResource("Line_dayana_noticias_companero_murio"), SubResource("Line_dayana_noticias_volvio"), SubResource("Line_dayana_noticias_turbonada"), SubResource("Line_dayana_noticias_neblina"), SubResource("Line_dayana_noticias_caloron"), SubResource("Line_dayana_noticias_rota"), SubResource("Line_dayana_noticias_companero_quedo"), SubResource("Line_dayana_noticias_acta"), SubResource("Line_dayana_noticias_ciclon"), SubResource("Line_dayana_noticias_final"), SubResource("Line_dayana_noticias_cielo"), SubResource("Line_dayana_noticias_manglar"), SubResource("Line_dayana_noticias_faro"), SubResource("Line_dayana_noticias_piedra"), SubResource("Line_dayana_noticias_naufragio")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
 id = &"dayana_talk"

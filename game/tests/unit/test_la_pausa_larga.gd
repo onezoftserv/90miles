@@ -110,7 +110,8 @@ func test_closing_the_game_undoes_nothing() -> void:
 	_body().meters.health = 30.0
 	_body().meters.hunger = 90.0
 	_body().meters.set_status(DataEnums.Status.BLEEDING, true)
-	_shell.session.run_record.set_flag(&"inspector_fined")
+	for mark: StringName in [&"inspector_fined", RunRecord.CAUGHT_FLAG, RunRecord.HUNTED_FLAG]:
+		_shell.session.run_record.set_flag(mark)
 	_shell.session.run_record.set_flag(&"pescador_radio")
 	var day: int = WeatherManager.sky.clock.day + 1
 	WeatherManager.sky.clock.set_time(100.0, day)
@@ -122,7 +123,8 @@ func test_closing_the_game_undoes_nothing() -> void:
 	assert_almost_eq(_body().meters.health, 30.0, 0.5)
 	assert_almost_eq(_body().meters.hunger, 50.0, 0.5)
 	assert_true(_body().meters.has_status(DataEnums.Status.BLEEDING))
-	assert_true(_shell.session.run_record.has_flag(&"inspector_fined"))
+	for mark: StringName in [&"inspector_fined", RunRecord.CAUGHT_FLAG, RunRecord.HUNTED_FLAG]:
+		assert_true(_shell.session.run_record.has_flag(mark), mark)
 	assert_false(_shell.session.run_record.has_flag(&"pescador_radio"))
 	assert_eq(WeatherManager.sky.clock.day, day)
 	await wait_process_frames(4)

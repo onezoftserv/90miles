@@ -249,6 +249,22 @@ func set_selected(value: bool) -> void:
 	_show_key()
 
 
+## con-su-dibujo: the same slot in a window: the ring goes round it with no hop and no tick.
+func mark(value: bool) -> void:
+	selected = value
+	_dress()
+
+
+## con-su-dibujo: a picture that is no item's, with `units` of it.
+func show_picture(picture: Texture2D, units: int = 1) -> void:
+	icon.texture = picture
+	icon.visible = picture != null
+	_shown_id = &"" if picture == null else &"picture"
+	_shown_count = units
+	count_digits.show_text(str(units) if units > 1 else "")
+	_dress()
+
+
 # The well: lit under an item, dark with none, in the selection's ring while selected.
 func _dress() -> void:
 	if _shown_id == &"":

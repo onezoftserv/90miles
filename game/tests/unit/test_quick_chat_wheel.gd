@@ -38,15 +38,39 @@ func test_the_wheel_shows_the_phrase_file_text() -> void:
 		assert_eq(wheel.slot_label(slot).text, wheel.phrases.text(slot))
 
 
-func test_every_phrase_fits_inside_the_window() -> void:
+## lo-justo: each phrase in a window of its own, none touching another, the disc or the hint, in both
+## languages and with large letters.
+func test_the_phrases_stand_clear_of_each_other() -> void:
 	var wheel := _wheel()
-	var window: Rect2 = (wheel.get_node(^"Backdrop") as Control).get_global_rect()
-	for slot: int in wheel.phrases.size():
+	wheel.position = Vector2(320.0, 180.0)
+	for large: bool in [false, true]:
+		Letra.size = Letra.Size.LARGE if large else Letra.Size.NORMAL
 		for locale: String in ["es", "en"]:
-			var label := wheel.slot_label(slot)
-			label.text = wheel.phrases.text(slot, locale)
-			assert_lte(label.get_minimum_size().x, label.size.x, label.text)
-			assert_true(window.encloses(label.get_global_rect()), label.text)
+			for slot: int in wheel.phrases.size():
+				wheel.slot_label(slot).text = wheel.phrases.text(slot, locale)
+			wheel.lay_out()
+			var windows: Array[Rect2] = [Rect2(wheel.position, Vector2.ZERO).grow(wheel._disc_px()), wheel._hint.get_global_rect()]
+			for chip: PanelContainer in wheel._chips:
+				windows.append(chip.get_global_rect())
+			for one: int in windows.size():
+				assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(windows[one]), "%s in the view" % windows[one])
+				for other: int in range(one + 1, windows.size()):
+					assert_false(windows[one].intersects(windows[other]), "%d and %d (%s, large %s): %s %s" % [one, other, locale, large, windows[one], windows[other]])
+			for slot: int in wheel.phrases.size():
+				var label := wheel.slot_label(slot)
+				assert_lte(Letra.width_px(label.text), label.size.x, label.text)
+	Letra.size = Letra.Size.NORMAL
+
+
+func test_the_picked_phrase_is_lit_and_a_mouse_over_one_finds_it() -> void:
+	var wheel := _wheel()
+	wheel.position = Vector2(320.0, 180.0)
+	wheel.open()
+	wheel.aim(Vector2.RIGHT)
+	for slot: int in wheel.phrases.size():
+		assert_eq(wheel._chips[slot].theme_type_variation, QuickChatWheel.CHIP_LIT if slot == 2 else QuickChatWheel.CHIP)
+		assert_eq(wheel.slot_under(wheel._chips[slot].get_global_rect().get_center()), slot)
+	assert_eq(wheel.slot_under(wheel.position), -1, "the disc is no phrase")
 
 
 func test_it_is_hidden_until_opened() -> void:

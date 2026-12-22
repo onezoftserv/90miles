@@ -197,7 +197,7 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - **THEN** the summary has no line about points
 
 ### Requirement: NPC memory
-A person whose data says they remember (`remembers_across_runs`: Ramón, Caridad, Fefa, Mirta, Tito, El Loco, Rosita and Rodríguez) SHALL greet a player who met them in an earlier finished run with other lines than a stranger's; all but Rosita SHALL have a further set from the fourth such run on. The profile SHALL count the runs in which its player met each of them, once a run; for Rodríguez, being questioned by him is meeting him. The counts SHALL reach the host with the player's keepsakes, checked there, and each player SHALL be greeted by their own past; Rodríguez opens so when anyone he holds is known to him. A greeting that answers this run (a trip shared, the photo in hand, the hurricane, a colleague, the stolen dinghy, a second capture) SHALL come first. A known face's greeting SHALL still say what a player needs to know there, and none SHALL say how an earlier run ended. It changes words only: no price, favour or trust. In v3 the AI context of an important NPC SHALL include `returning: true` for such a player.
+Everybody a player can talk to on the way SHALL remember them (`remembers_across_runs`), except the drowned man, the smugglers and Teniente Delgado: they SHALL greet a player who met them in an earlier finished run with other lines than a stranger's, everyone but Rodríguez in at least two ways that take turns as "Nobody starts over" says. Ramón, Caridad, Fefa, Mirta, Tito, El Loco and Rodríguez SHALL have a further set from the fourth such run on. The profile SHALL count the runs in which its player met each of them, once a run; for Rodríguez, being questioned by him is meeting him. The counts SHALL reach the host with the player's keepsakes, checked there, and each player SHALL be greeted by their own past; Rodríguez opens so when anyone he holds is known to him. A greeting that answers this run or its place (a trip shared, the photo in hand, the hurricane, a colleague, the stolen dinghy, a second capture, the mangrove, the dark lighthouse, the freighter) SHALL come first. A known face's greeting SHALL still say what a player needs to know there, in every one of its ways, and none SHALL say where they met before, what was traded or how an earlier run ended. It changes words only: no price, favour or trust. In v3 the AI context of an important NPC SHALL include `returning: true` for such a player.
 
 #### Scenario: Returning player
 - **GIVEN** a 1-player offline profile whose last run talked to Ramón twice
@@ -218,6 +218,11 @@ A person whose data says they remember (`remembers_across_runs`: Ramón, Caridad
 - **GIVEN** a lone player Rodríguez questioned in an earlier run
 - **WHEN** he first catches them in this one
 - **THEN** he opens with the face he has on a planilla, in the singular
+
+#### Scenario: A third and a fourth meeting
+- **GIVEN** exactly one player offline who met Yoyo in each of three finished runs
+- **WHEN** they first talk to him in the next one
+- **THEN** he greets them with other words than in the run before, and still says that the tow costs three parts
 
 ### Requirement: Seeds and dailies
 Players SHALL be able to enter a seed; the daily run uses the UTC date. Seeded runs do not unlock keepsakes.
@@ -591,17 +596,22 @@ XP and levels SHALL live on the host. The host SHALL send each player's XP to ev
 - **THEN** the joiner holds the same XP for both players as the host
 
 ### Requirement: Practice feedback
-The player who gains a level SHALL read one line on the HUD's notice row for 4 s, on their own peer only: "Le vas cogiendo la vuelta: <skill> <level>", or at their last level "Ya eres un bárbaro: <skill> <level>", with the skill in standard menu Spanish. A starting level and the state a joiner receives show no line. The run menu SHALL show one row with the local player's four levels, at most 240 px wide. Solo: the same.
+The player who gains a level SHALL read one line on the HUD's notice row for 5 s, on their own peer only: "Le vas cogiendo la vuelta: <skill> <level>", or at their last level "Ya eres un bárbaro: <skill> <level>", with the skill in standard menu Spanish, and after it what the levels give now, worked out from the numbers the game uses: how much faster they fish or work, how much more their remedies heal, that falling overboard tires them less, or, from the level that holds the course, that the Gulf Stream no longer pushes them off it. It SHALL fit the notice's two rows at both letter sizes in both languages. A starting level and the state a joiner receives show no line. The run menu SHALL show one row with the local player's four levels, at most 240 px wide. Solo: the same.
 
 #### Scenario: Solo, the line and the row
 - **GIVEN** one offline Pescador who reaches Construcción 1
 - **WHEN** the HUD is read and the run menu opened
-- **THEN** the notice row reads "Le vas cogiendo la vuelta: Construcción 1" and the menu's row "Pes 1 · Con 1 · Med 0 · Nav 0"
+- **THEN** the notice row reads "Le vas cogiendo la vuelta: Construcción 1. Trabajas un 7% más rápido." and the menu's row "Pes 1 · Con 1 · Med 0 · Nav 0"
 
 #### Scenario: Somebody else's level
 - **GIVEN** a host and a client
 - **WHEN** the host's player gains a level
 - **THEN** the client's notice row shows no line for it
+
+#### Scenario: Navigation holds the course
+- **GIVEN** one offline player with Navegación 1
+- **WHEN** they reach Navegación 2
+- **THEN** the notice says the Gulf Stream no longer pushes them off course
 
 ### Requirement: The ending scene
 A run that lands or ends as `devuelto` SHALL get its ending by the design's order (devuelto, el niño, solo for one survivor, todos, los que llegamos). Its handwritten scene, an ENDING dialogue file whose first line is the title, SHALL open the landing card before the libreta, written over the ending's picture when it has one ("The ending's picture"). For `devuelto` the scene SHALL be the whole card, under the heading "Devuelto". A player dead at a landing SHALL see no card. A scene line that names conditions SHALL show only when they hold against the run's flags at its end (a flag set, a quest done, all of, any of, each one negated or not); a line with none always shows.

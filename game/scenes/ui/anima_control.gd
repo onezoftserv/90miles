@@ -10,6 +10,10 @@ extends Control
 
 const NODE_NAME: StringName = &"AnimaControl"
 const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
+## de-cangrejo: the key that turns the ánima into a crab and back, and what the three keys ask as one.
+const CRAB_ACTION: StringName = &"attack"
+const CRAB_ASKS: Array[Cangrejos.Ask] = [Cangrejos.Ask.CARRY, Cangrejos.Ask.SNAP, Cangrejos.Ask.JOKE]
+const WALK_AGAIN_S: float = 0.1
 ## The hint sits this far above the watching panel's top.
 const HINT_RISE_PX: float = 11.0
 const HINT_HEIGHT_PX: float = 10.0
@@ -22,6 +26,8 @@ var asked: Array[Array] = []
 var _hint: Label = Label.new()
 # el-que-vuelve: whether the local player comes back at the next landing.
 var _returns: Label = Label.new()
+var _toward: Vector2 = Vector2.ZERO
+var _walk_in_s: float = 0.0
 
 
 func _init() -> void:
@@ -53,6 +59,15 @@ func active() -> bool:
 	return hud.spectate.active()
 
 
+## de-cangrejo: whether the local player walks as a crab now.
+func as_crab() -> bool:
+	return active() and _crabs().has(hud.local_peer)
+
+
+func _crabs() -> Cangrejos:
+	return Cangrejos.of(hud.session)
+
+
 ## The spot the ánima looks at, in session coordinates: `wanted` (a global position) kept within
 ## reach of the watched teammate.
 func spot(wanted: Vector2) -> Vector2:
@@ -78,6 +93,9 @@ static func act_of(event: InputEvent) -> int:
 func ask(act: int) -> bool:
 	if not active() or not Anima.is_act(act):
 		return false
+	if as_crab():
+		_crabs().ask(CRAB_ASKS[act])
+		return true
 	var at: Vector2 = spot(_wanted())
 	asked.append([act, at])
 	hud.session.ask_anima(act, at)
@@ -89,24 +107,32 @@ func hint_text(device: InputLabels.Device, text: HudText, locale: String) -> Str
 	var keys: Array[String] = []
 	for action: StringName in ACTIONS:
 		keys.append(InputLabels.label_for(action, device, text, locale))
+	if as_crab():
+		keys.append(InputLabels.label_for(CRAB_ACTION, device, text, locale))
+		return text.line(&"crab_keys_full" if _crabs().carries(hud.local_peer) else &"crab_keys", locale) % keys
 	return tuning.hint(locale) % keys
 
 
-## el-que-vuelve: what the dead player reads of coming back, in `locale`.
+## el-que-vuelve: what the dead player reads of coming back, in `locale`; de-cangrejo: and the key to walk
+## as a crab meanwhile.
 func returns_text(text: HudText, locale: String) -> String:
 	var waits: bool = ComeBack.waits(hud.spectate.own) and ComeBack.has_landing(hud.session)
-	return text.line(&"returns_next" if waits else &"returns_no_more", locale)
+	var line: String = text.line(&"returns_next" if waits else &"returns_no_more", locale)
+	if as_crab() or not _crabs().may_come(hud.local_peer):
+		return line
+	return line + "  " + text.line(&"crab_come", locale) % InputLabels.label_for(CRAB_ACTION, hud.device, text, locale)
 
 
 func hint_shown() -> bool:
 	return _hint.visible
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var on: bool = active() and hud.input_open()
+	_step_crab(delta, on)
 	var view: AnimaView = AnimaView.of(hud.session) if hud != null and is_instance_valid(hud) else null
 	if view != null:
-		view.cursor_shown = on
+		view.cursor_shown = on and not as_crab()
 		if on:
 			view.cursor_at = spot(_wanted())
 	if _hint.visible != on:
@@ -121,6 +147,29 @@ func _process(_delta: float) -> void:
 	_returns.position = _hint.position - Vector2(0.0, HINT_RISE_PX)
 	_returns.size = _hint.size
 	_returns.text = returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
+	# Wider than the panel under them, they keep its middle.
+	for label: Label in [_hint, _returns]:
+		var over_px: float = maxf(label.get_minimum_size().x - panel.size.x, 0.0)
+		label.position.x -= roundf(over_px / 2.0)
+
+
+# de-cangrejo: the key, the walk (said again while it lasts) and whose view it is.
+func _step_crab(delta: float, on: bool) -> void:
+	if hud == null or not is_instance_valid(hud) or not is_instance_valid(hud.session) or hud.spectate == null:
+		return
+	var crab: bool = as_crab()
+	hud.spectate.crab = _crabs().looks[hud.local_peer] if crab else null
+	if on and Input.is_action_just_pressed(CRAB_ACTION):
+		_crabs().ask(Cangrejos.Ask.GO if crab else Cangrejos.Ask.COME, hud.session.peer_of(hud.spectate.watched()))
+	if not crab:
+		_toward = Vector2.ZERO
+		return
+	var toward: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") if on else Vector2.ZERO
+	_walk_in_s -= delta
+	if toward != _toward or (_walk_in_s <= 0.0 and toward != Vector2.ZERO):
+		_toward = toward
+		_walk_in_s = WALK_AGAIN_S
+		_crabs().walk(toward)
 
 
 func _input(event: InputEvent) -> void:

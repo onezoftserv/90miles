@@ -2,7 +2,7 @@
 
 Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change when v2 starts (after v1 on Windows and 1.5 on Android). Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
 
-**In short.** The daily needs no server and works alone and offline: every copy of the game turns the date into the same islands. The work that matters most is the sea: today it comes out different for every player, even with the same seed. Nothing has to change in v1; a few small things are worth doing there because they are cheap.
+**In short.** The daily needs no server and works alone and offline: every copy of the game turns the date into the same islands. The work that mattered most was the sea, which came out different for every player even with the same seed; since `la-misma-mar` (2026-12-22, in v1) the seed deals it too. Nothing has to change in v1; a few small things are worth doing there because they are cheap.
 
 | | What it is for | Counts for your profile | Score table |
 | --- | --- | --- | --- |
@@ -98,9 +98,9 @@ Read in the code at `f48d70dc`, checked by a second reader, and run (logs and th
 
 | | Today |
 | --- | --- |
-| Which islands, their land, places, loot, routes, set pieces, companions, the secret cay, weather, patrols | Same for the same seed, whoever plays. Party size and Experiencia change amounts; at most a few unknown plants move |
+| Which islands, their land, places, loot, routes, set pieces, companions, the secret cay, weather, patrols | Same for the same seed, whoever plays. Party size and Experiencia change amounts. The unknown plants, which dodged what was left lying on the last island, stay put since `la-misma-mar` |
 | On a PC and on a phone processor | Same: 45 islands, 5 journeys and 5 weather rolls of seeds 1 to 5, x86-64 against ARM64 on Linux, no difference. Not yet run on Windows |
-| **The sea**: length, squall, sharks, rocks, flotsam, whoever you meet | **Different every time** (`game_shell.gd`, `_crossing_rng`, never seeded in the real game) |
+| **The sea**: length, squall, sharks, rocks, flotsam, whoever you meet | Same for the same seed, island left, route and try since `la-misma-mar` (`SeaDice`). It was different every time (`game_shell.gd`, `_crossing_rng`, never seeded in the real game) |
 | Creatures at landing | Same, but from a constant (90) shared with how they walk, so they drift apart |
 | Fishing (2 rolls), the snare, the fish trap, food poisoning, the pelican's theft, breaking a grab | Different every time |
 | After an update | Not the same: of 27 islands, 6 kept their layout between `6a229d24` and `f48d70dc`, both of 2026-12-22 |
@@ -111,7 +111,7 @@ Read in the code at `f48d70dc`, checked by a second reader, and run (logs and th
 
 What v2 adds:
 
-1. **Seed each crossing** from the run seed, the island left and the vessel (not from the count of crossings, which restarts when a kept run goes on), with separate dice for length, squall, sharks and pacing. This closes a gap in v1 too: `TASKS.md` ticks "Seed crossings and islands", and crossings are not.
+1. **Built in v1 (`la-misma-mar`): seed each crossing** from the run seed, the island left and the vessel (not from the count of crossings, which restarts when a kept run goes on), with separate dice for length, squall, sharks and pacing. `TASKS.md` ticked "Seed crossings and islands", and crossings were not.
 2. **Give island spawns their own dice** (`own_dice` already does it for four creatures) and leave the shared ones to movement. In a group, start them when the trip starts: the first island already runs while the lobby waits.
 3. **Deal the loose rolls** by run seed, seat, action and count, so your third cast on this island answers the same for everybody. Fishing and food poisoning first.
 4. **Use the seat, never the network id**, wherever players are put in order before a roll (lightning, the plane, the drone and five more): the ids are new on every connection.
@@ -173,7 +173,7 @@ One thing would need a server of ours: **one table for PC and phones together**.
 
 - **How it is worked out** (list prices, US East, 5 calls a player a day). At 10,000 players: 1.5 million calls at $1.00 a million, plus $0.20 a million and $0.63 of computing to answer them, plus 1.5 million writes at $0.625 a million and 3.3 million reads at $0.125 a million.
 - **Under attack**, with a cap of 20 calls a second, a whole month at the cap is 52 million calls: about $84, or $116 to $246 if each one also writes (one to five units a write). Without a cap, at Amazon's own limit of 10,000 calls a second, it would be over a thousand dollars a day.
-- **The rest is not on the bill:** false scores (the run lives on the player's machine, so a server gets a number and not a proof), rude names, a privacy page and a way to delete your data, somebody to answer when it breaks, and a lawyer's answer first: the US rules on Cuba allow services that go with people talking to each other, and it is not plain that a score table is one ([OFAC, question 785](https://ofac.treasury.gov/faqs/785)).
+- **The rest is not on the bill:** false scores (the run lives on the player's machine, so a server gets a number and not a proof), rude names, a privacy page and a way to delete your data, somebody to answer when it breaks, and a check of the rules for running an online service where the players live.
 - `CLAUDE.md` keeps the backend out of the game until v3. This waits for it; the seam leaves the place ready.
 - **Ready-made services:** Talo is free to 10,000 players and then $24.99 a month; LootLocker goes from free to $500; Epic lists Cuba among the places where its services are not available.
 
@@ -184,15 +184,15 @@ One thing would need a server of ours: **one table for PC and phones together**.
 Worth doing in v1 because it is cheap, in this order:
 
 1. **Date, version, oficio, party size, level, length and mile in each log entry.** The only thing that cannot be recovered later: v1's runs will have none of it.
-2. **Seed the crossings** (point 1 above). It also makes the seed in a bug report repeat the bad crossing.
+2. **Seed the crossings** (point 1 above). It also makes the seed in a bug report repeat the bad crossing. Built: `la-misma-mar`.
 3. **The game's version in the kept run**, so an update can tell that the island under a kept run was drawn by another build.
-4. Two small faults found on the way, both from reading the code and not from playing: a shark killed this run opens Grandpa's knife one run late (`LibretaKeeper.close_run` checks keepsakes before the album adds its kills), and unknown plants avoid what is still lying from the island before (`Matas.furnish` runs before it is gone), so their cells can depend on what was picked up.
+4. Two small faults found on the way, both from reading the code and not from playing: a shark killed this run opens Grandpa's knife one run late (`LibretaKeeper.close_run` checks keepsakes before the album adds its kills), and unknown plants avoid what is still lying from the island before (`Matas.furnish` runs before it is gone), so their cells can depend on what was picked up. The plants are mended in `la-misma-mar`.
 
 ## Scope of v2, in building order
 
 | # | Change | Size |
 | --- | --- | --- |
-| 1 | The same sea: crossings, spawns and loose rolls from the seed (the crossings can go in v1) | M |
+| 1 | The rest of the same seed: spawns and loose rolls (the crossings are in v1, `la-misma-mar`) | S |
 | 2 | La clave: four words, a field to type them, copy and paste, the run's kind, the series and its test | M |
 | 3 | Lo que toca hoy. First, teach the bot the six oficios (it plays with none today) and deal only those that land about as often. Then the date, the equal start, one try, its own kept run, the month's page and the text; alone first, then the group | L |
 | 4 | La cola: the score record, the seam, your own list; Steam's row goes with the Steam change | S |

@@ -141,6 +141,8 @@ static func generated_island(chain: ChainData, index: int, run_seed: int, catalo
 static func reef_island(chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
 	var drawn: ChainVariantData = ChainVariants.pick(chain, index, run_seed)
 	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog, Callable(), drawn)
+	if IslandGenerator.given_up:
+		return generated
 	var dressed: GeneratedIsland = ParajeDresser.generated(generated, chain.parajes, run_seed, index, catalog)
 	var made: GeneratedIsland = ChainVariants.apply(dressed, chain, index, run_seed, catalog)
 	if made != null:
@@ -168,23 +170,22 @@ static func dressed_island(layout: IslandLayoutData, index: int, run_seed: int, 
 ## copy of the catalog; the growth and shape tables are loaded here first. Main thread only.
 ## los-parajes: a dressable handmade layout is dressed on a thread the same way (not for seed 0).
 ## el-caserio: the variant drawn for the visit is what is dressed.
-static func prepare(island_id: StringName, index: int, run_seed: int, catalog: ContentCatalog = null) -> void:
+## en-un-dos-por-tres: the key of the island when it is under way now, for `settle_these`; else empty.
+static func prepare(island_id: StringName, index: int, run_seed: int, catalog: ContentCatalog = null) -> String:
 	_reap()
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	if content == null or index < 1:
-		return
+		return ""
 	var handmade := content.get_entry(&"islands", island_id) as IslandLayoutData
 	if handmade != null:
 		var drawn: IslandLayoutData = ChainVariants.drawn_layout(handmade, index, run_seed)
-		if run_seed != 0 and is_dressable(drawn):
-			_prepare_dressing(drawn, index, run_seed, content)
-		return
+		return _prepare_dressing(drawn, index, run_seed, content) if run_seed != 0 and is_dressable(drawn) else ""
 	var chain := content.get_entry(&"chains", island_id) as ChainData
 	if chain == null:
-		return
+		return ""
 	var key: String = _key(chain, index, run_seed)
 	if _cache.has(key) or _tasks.has(key):
-		return
+		return key if _tasks.has(key) else ""
 	TerrainPaint.warm()
 	var own: ContentCatalog = content.thread_copy()
 	own.get_entry(&"chains", chain.id)
@@ -194,6 +195,7 @@ static func prepare(island_id: StringName, index: int, run_seed: int, catalog: C
 	for id: StringName in content.list_ids(ParajeDresser.CATALOG_TYPE):
 		own.get_entry(ParajeDresser.CATALOG_TYPE, id)
 	_tasks[key] = WorkerThreadPool.add_task(_generate_on_thread.bind(key, run_seed, index, chain, own), false, "island %s %d" % [island_id, index])
+	return key
 
 
 ## Whether island `island_id` number `index` of `run_seed` is being generated (or dressed) on a
@@ -210,16 +212,19 @@ static func is_preparing(island_id: StringName, index: int, run_seed: int, catal
 
 
 # los-parajes: dresses `layout` on a worker thread, unless it is cached or under way. The thread
-# reads its own copy of the catalog with every paraje loaded here first.
-static func _prepare_dressing(layout: IslandLayoutData, index: int, run_seed: int, content: ContentCatalog) -> void:
+# reads its own copy of the catalog with every paraje and POI loaded here first.
+static func _prepare_dressing(layout: IslandLayoutData, index: int, run_seed: int, content: ContentCatalog) -> String:
 	var key: String = _dress_key(layout, index, run_seed, content)
 	if _cache.has(key) or _tasks.has(key):
-		return
+		return key if _tasks.has(key) else ""
 	TerrainPaint.warm()
 	var own: ContentCatalog = content.thread_copy()
+	for id: StringName in content.list_ids(&"pois"):
+		own.get_entry(&"pois", id)
 	for id: StringName in content.list_ids(ParajeDresser.CATALOG_TYPE):
 		own.get_entry(ParajeDresser.CATALOG_TYPE, id)
 	_tasks[key] = WorkerThreadPool.add_task(_dress_on_thread.bind(key, run_seed, index, layout, own), false, "parajes %s %d" % [layout.id, index])
+	return key
 
 
 ## el-desembarco-ligero: `layout` read as an IslandLayout: the reading its preparation made, given once
@@ -239,10 +244,30 @@ static func take_built(layout: IslandLayoutData) -> IslandLayout:
 	return IslandLayout.build(layout)
 
 
-## Waits for every island under way and keeps them (a run's end; tests).
+## Waits for every island under way and keeps them (tests).
 static func settle() -> void:
 	for key: String in _tasks.keys():
 		_finish(key)
+
+
+## en-un-dos-por-tres: the same for the islands of `keys` (as `prepare` gave them) alone: a run's end waits for what
+## that run asked for, never for the kept run's island that the title is having made.
+static func settle_these(keys: Array[String]) -> void:
+	for key: String in keys:
+		_finish(key)
+
+
+## en-un-dos-por-tres: the game closes. A thread that still makes an island then would keep the game from ever closing,
+## so it is waited for, but it stops at the end of its try, and nothing of it is kept.
+static func give_up() -> void:
+	IslandGenerator.given_up = true
+	for key: String in _tasks:
+		WorkerThreadPool.wait_for_task_completion(_tasks[key])
+	IslandGenerator.given_up = false
+	_tasks.clear()
+	_made_lock.lock()
+	_made.clear()
+	_made_lock.unlock()
 
 
 # The cache key: the run, the chain (by instance, so a test's tampered copy is another island), the
@@ -276,9 +301,9 @@ static func _generate_on_thread(key: String, run_seed: int, index: int, chain: C
 # el-suelo-sin-tirones: the ground's drawing is worked out on the island's thread too, so the landing
 # only sets the tiles (TerrainPaint.kept_for) and reads no layout (take_built).
 static func _paint_ahead(made: GeneratedIsland, own: ContentCatalog) -> void:
-	if made == null or made.layout == null or made.island_hash.is_empty():
+	if IslandGenerator.given_up or made == null or made.layout == null or made.island_hash.is_empty():
 		return
-	var built: IslandLayout = IslandLayout.build(made.layout)
+	var built: IslandLayout = IslandLayout.build(made.layout, own)
 	_made_lock.lock()
 	_built[made.island_hash] = built
 	while _built.size() > CACHE_SIZE:

@@ -142,3 +142,4 @@ ending_roles = Array[ExtResource("7_role")]([SubResource("Role_fixed"), SubResou
 id = &"los_del_motor"
 name_es = "Los del motor"
 name_en = "The motor people"
+remembers_across_runs = true

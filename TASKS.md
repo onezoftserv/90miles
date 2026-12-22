@@ -108,7 +108,7 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
   - [x] Hand playtest: read the death one-liners (`game/resources/dialogue/death_one_liners.tres`) aloud for respect and Cuban voice Read 2026-12-22, nothing changed: the joke is on the system, the scarcity and the paperwork, never on the dead. Aloud: `docs/PLAYTEST.md` 9
   - [x] A co-op rematch with the same peers: `coop-rematch` change (built 2026-11-14 on `claude/coop-rematch-ebf7be`, merged (#61), archived 2026-11-15). The host's "Otra vez" frees its run, calls every connected client through the shell's `Rematch` node and opens a new lobby on the same connection; each client rebuilds its run inside that call and joins again with the same name, player id and look slot, and a client that left is not pulled back. Owner, 2026-11-14 (option A on all four): through the lobby; a client's summary says "Esperando al anfitrión…"; anyone may join the rematch lobby; the call lives on a node under the shell, not in `CoopSession`. Host-plus-client tests run real shells (`ShellHarness`); two processes on UDP 7792 passed twice (`tests/manual/coop_rematch_run.gd`).
     - [x] A rematch hand test in the Milestone B playtest, on two machines: "Otra vez" picked right after the last death, before every client's summary is up (design.md Risks: a client still in its run could read its despawned body for one frame) Done: played 2026-12-22 in two real windows with real key presses (`tools/net/two_windows.py`): the host pressed "Otra vez" the moment it could, with the client's summary still coming up; both were in the new run with no error in either log
-  - [x] Seed crossings and islands from `run_seed` (island-generation); done: `island-generator` and `reef-shapes` deal every reef from `run_seed`, `los-parajes` dresses islands 1-2 from it, `los-rumbos` deals the forks
+  - [x] Seed crossings and islands from `run_seed` (island-generation); done: `island-generator` and `reef-shapes` deal every reef from `run_seed`, `los-parajes` dresses islands 1-2 from it, `los-rumbos` deals the forks, `la-misma-mar` (2026-12-22) deals the crossings, which this box had ticked too soon
   - [x] English summary strings (labels are Spanish only for now); the profanity toggle (Milestone G) switches the lines to their soft variants; done: `el-ingles` (English, every summary string) and `las-malas-palabras` (the soft variants)
   - [x] Reword ui-shell "Screen flow" ("then the title") when ui-shell is archived: "then the title or a new run"
   - [x] When the summary next changes, MODIFY ui-shell "Run summary" (a per-player list and "Volver al inicio") to match endings-progression's totals, cause and "Otra vez", so one spec owns the summary: done in `coop-rematch`, where ui-shell "Run summary" now points at endings-progression's summary requirements
@@ -334,7 +334,7 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `el-varadero` (OpenSpec change, built 2026-12-12 after `la-red-fantasma`, archived 2026-12-15; closes wreck-repair 4.2): the reef's `wreck_repair` row names a starter POI, the haul-out (`pois/varadero.tres`, "El varadero": log rollers, a rope coil and a tar can on the beach sand beside the shallows, 12 tiles from every POI, walk band from 6 s; no loot). The starter step places it, the launch lies on the water beside it and Papo stands beside it, with no new generator code; `NpcPlacement` now counts decor cells as taken, so an NPC never stands on scenery. Art `structures/varadero.png` (one 32x16 frame, `tools/art`). Fits 387 of 400 reefs with the wreck forced, 91 of 100 on island 3, the smallest (design.md D4). `test_el_varadero.gd`, `test_el_varadero_solo.gd` (1 player, offline, through the shell).
 - [x] `la-tabla` (OpenSpec change, built 2026-12-12 after `el-alisio`; archived 2026-12-15): `tabla_surf` and `tabla_vela` (rigged at a workbench: board, tarp, hardwood, 2 rope, 60 s); `routes/tabla.tres`, an item-use route in the trade wind, one board per rider (spent), not bleeding, BOARD 60 lost on arrival, 30–40 s, sharks ×1.3, drift ×1.5, squall and shark dumps. The reef rolls it (weight 0.4) with its rental shack `caseta_alquiler` (a workbench in its shade, 1–2 boards, a tarp, hardwood, 2 rope). The shack is placed by `la-red-fantasma`'s starter stage (`PoiPlacer.place_starters`, recorded in `route_starts` / `route_start_pois`); the row is `starter_required`, so a reef whose shack fits nowhere drops the board from its offer (reconciled 2026-12-12). The shack's bench is the island's workbench (`PoiPlacer.workbench()`, writer glyph `=`, line `bench` only when present). No companion rides a board; Tomás and Marisol say so (`refuse_tabla`). The item line names who would stay (`RouteStay`). Icons via `tools/art` (pin 108 → 110 on main). `test_la_tabla_solo.gd`, `test_la_tabla_net.gd`, `test_la_tabla_companions.gd`
   - [x] La tabla: the shack drawn (fallen flat on the sand) and the tour boat's 30% board (`la-caseta-caida`, 2026-12-22)
-  - [ ] La tabla: the yacht vault's board, with the shipwreck's yacht graveyard
+  - [x] `los-yates`: the shipwreck reef's second face, the yacht graveyard (2026-12-22): `yates`, weight 0.5. `YachtFlatPainter` adds a flat of shallows and six berths to the freighter's key, without her; each yacht is a vault under water with its goods in sight, one 3 s dive opens one, and with the third open the sand buries the rest (`SunkenVaultData`, the `SunkenVaults` keeper on every peer). El Tigre's beat goes round them (`Creature.beat`). The board at weight 0.5 with the yacht club's shed. Tests `test_los_yates.gd`, `test_los_yates_solo.gd` (1 player, offline), `test_los_yates_net.gd`
 - [x] `el-almendron` (OpenSpec change, built 2026-12-12 after `la-tabla`, archived 2026-12-15 with the island types; its 5.1 left open for the botija and the capture's generation side, the village, the resort and the drawn car being done): `routes/almendron.tres`, a tended carrier at the waterline (the wreck's care machinery): free the shaft (12 s, 6 s with pliers: `car_shaft` tool verb), then 4 drums (`tanque_55`, new), 4 rope, 4 driftwood, 6 nails, the propeller (`propela`, new) and the fuel drum, one a use; everyone within 6 tiles, CAR 160 not kept, 32–40 s, threat ×1.2, sharks ×0.6, squall ×1.5 with a dump, seen at launch. Route `on_start_effects` now apply: a 25-tile noise and `almendron_a_bordo`. The reef rolls it (weight 0.6) with the beached car `almendron_varado` (shade under the chassis; the pliers, the propeller, 6 nails, 2 drums, 2 rope); placed by `la-red-fantasma`'s starter stage (`starter_required`: no car, no route; reconciled 2026-12-12), and the car waits on the water beside its start (`place_sightings` with `route_starts`). Companions say a `board_<route>` line: Tomás's "los carros americanos no se hunden, los hunden", two of Marisol's. Sighting from the car sheet; icons via `tools/art` (pin 110 → 112). `test_el_almendron_solo.gd`, `test_el_almendron_net.gd`, `test_el_almendron_companions.gd`. The escape-routes "Almendrón route" requirement is MODIFIED (a tended carrier, not a build site)
   - [x] El almendrón: ~~the coast-village variant~~ (`el-caserio`, 0.6 there, its parts always drawn) and ~~the storm resort~~ (`el-hotel`, weight 0.8 there); ~~the botija~~ (`la-botija`, above: whoever starts the car is handed it); ~~the capture's generation side~~ (`el-almendron-hundido`, 2026-12-16: `almendron_hundido` keeps the row off). Done: the drawn car (`car.png`) **Closed 2026-12-22:** nothing left.
 - [x] `la-esperanza` (OpenSpec change, built 2026-12-12 after `las-cartas`, archived 2026-12-15; closes fishing-boat 4.3): a drawn island can roll routes (`IslandLayoutData.route_rows`, chain rows rolled once for the run's own island by el-nido's carrier dice, seeded by the island hash, so every peer offers the same with nothing sent; the island as drawn rolls none). The sandbar's row is Ramón's fishing boat (chance 0.3, docs/ISLANDS.md): on about three runs in ten his lamp shows off its beach in the boat's two hours. A boat that goes past is said by name: the hailer's refusal line (`rutas-claras`, only on their own HUD) reads "Ramón siguió de largo. ¿No te vio, o no quiso?" (`RouteRefusal.PASSED` naming the island's carrier, `route_passed_by`); the reef's nameless boat keeps "El barco siguió de largo." Ramón remembers the trip: his boat sets the run flag `rode_with_ramon` (host), and on the first reef his first talk opens with it ("¡Mira quién llegó! ¿Viste que La Esperanza sí flota?…", reworded by `la-caleta` to fit either trip) before the blue raft; `NpcTalk` now plays the highest-priority entry of a state whose `conditions` hold for the talker, which `DialogueStateData` always documented but the talk ignored. `test_la_esperanza_solo.gd` (1 player, offline, through the shell to the coast cay and on to the first reef), `test_la_esperanza_net.gd`. Follow-up in its tasks.md 5.1 (the coast cay's cove, built by `la-caleta`)
@@ -388,6 +388,11 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `abrir-por-internet` (2026-12-22): the host's "Abrir por internet" asks the router to open the game's port and writes the address for friends; it closes with the game
 - [ ] Try "Abrir por internet" on a real router, with a friend outside
 - [x] `lo-que-traia`: what an item carries stays with it (2026-12-22): a jaba opens with the military belt on, the chamber's flood leaves a full jaba and worn gear alone, a ghost's nudge no longer disarms a snare, what falls when a belt goes keeps its uses and rot, and a downed player finishes no bench craft
+- [x] `el-rumbo-puesto`: two travel fixes (2026-12-22): a heavy find that sailed is there on going on with a run, and the needle's choice holds once a crossing has left
+- [x] `de-cangrejo` (2026-12-22): while they wait to come back, the dead may walk as a small crab: carry one small thing to a friend, warn, tell jokes
+- [x] `lo-que-se-perdio`: what a joiner gets (2026-12-22): a friend who joins or rejoins knows the islands stood on, has Caridad's beam, sees no sunk almendrón and finds the cay's chest open.
+- [x] `quien-viaja-con-quien`: companions and rejoining (2026-12-22): a companion aboard is there on going on, spent crossings take no tube, a removed friend keeps their name, Yunior keeps his feeder.
+- [x] `seguir-sin-perder`: going on with a run (2026-12-22): keeps what the player still had, gives back nothing used up, and leaves the squall, the hurricane and a downed teammate as they were
 
 ## 6. Milestone D — Threats and stealth
 
@@ -431,6 +436,8 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `el-rayo-en-el-palo` (2026-12-22): a crossing's squall brings lightning. With the sail up a bolt goes for the mast, burns the sail and takes 20 health from whoever stands there; with it down, or on a raft without one, every bolt falls in the water. Bands not re-measured: the run bot's raft has no sail
 - [x] `el-agua-mala-en-la-orilla` (2026-12-22): the trade wind carries the man o' war to the lee, and the falling tide leaves it on the sand, where it still stings a bare foot (not tire sandals) until the water is back
 - [x] `cada-cual-en-su-cubierta`: found playing the shipwreck reef as one island (2026-12-22). The ship's rats keep three tiles off a player and bite only who walks up to them (6 to 12 bites a visit before, 0 to 4 now); the night's land crabs never climb her plates, so the galley's food no longer fills her one way out with them; El Tigre comes at twice her speed when the engine's iron rings, and gets there while you still dive. All three are creature data (`wary_tiles`, `shunned_terrain`, `called_speed_mult`). Tests in `test_los_ratones.gd`, `test_night_thief.gd`, `test_la_sala_de_maquinas.gd`, `test_creature_nav.gd` (1 player each)
+- [x] `cada-bicho-en-su-ley`: nine creature and combat rules kept again (2026-12-22): a led captive leaves with the squad, no sneak blow on a creature after somebody, stolen food comes back as it was, and six more
+- [x] `preso-pero-no-pa-siempre`: five capture and crossing bugs: a rammed rider or a captive near the raft is never left captive after a landing, the inner tube follows a rejoin, the bottle's wreck is laid once, and no sea backdrop waits for the next capture (2026-12-22)
 
 ## 7. Milestone E — People
 
@@ -480,6 +487,10 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
   - [x] `los-puntos`: Experiencia points and the boost list
   - [x] `la-memoria`: the "Recuerdos" page on the title screen (built in `los-recuerdos`; run log and album count in `la-bitacora`)
 - [x] Backgrounds: six, with starting items and skill growth; done: seven backgrounds (`game/resources/backgrounds/`), starting kits (`oficio-cierto`, `recetas-de-oficio`) and skill growth (`la-practica`); the Ex-militar's belt is `el-cinto`
+- [x] `reirse-de-to`: people laugh at their problems (owner, 2026-12-22; built 2026-12-22). About 115 lines that were only sad now laugh too, in Spanish and English: Ramón, Caridad, Alfredo, Marisol, Yunior, Tomás, the endings with a loss, the rites and the crosses, the libreta; the facts stay. `docs/LORE.md` has the new rule and `test_reirse_de_to.gd` lists every line that speaks of a death with its laugh.
+- [x] `nadie-empieza-de-cero`: people do not start over every run (2026-12-22). The profile remembers the last 600 lines people said to its player; a rotating list starts at the ones not heard yet, and several ways to say one thing take turns. `tools/text/voices.py` measures the repeats over many runs: before it, 85% of what a player hears from run 5 on was heard in an earlier run.
+- [x] `otra-vez-tu`: everybody met before greets the face they know (2026-12-22). 25 people instead of 7 know a player from an earlier run, each in two to three ways that take turns, and the nine recruits have a second way to say they are coming along: 165 new lines in Spanish and English.
+- [x] `se-corrio-la-bola`: people speak of what just happened (2026-12-22). A death, somebody back, a companion lost or left, a broken raft, a capture, the weather and the kind of island each have a line from everybody who could know, told once a run, and companions say theirs over their heads without being asked: 230 lines in Spanish and English.
 
 ## 8. Milestone F — AI dialogue: moved to v3
 
@@ -709,6 +720,35 @@ Challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11
 - [x] `el-espejo-brilla`: the signal mirror flashes at the fishing boat while the hail is held, and the boat and the dolphins float off the beach they are called from (2026-12-22)
 - [x] `el-palo-arde`: a sail struck by lightning burns on its yard, smokes and is left black, a bolt in the sea throws up water, and the sail is heard: worked, torn and burning (2026-12-22)
 - [x] `las-estampas-guardadas`: the "Finales" page shows the picture of each ending read, and an empty page for the others; "Comodidad" and "Sonido" dim the settings behind them (2026-12-22)
+- [x] `la-banda`: a band of our own (19 instruments, 26 drums) and new music for the title, the danger, the patrol, the boss, the night, El Músico, the radios, the wedding and each of the seven endings (2026-12-22)
+- [x] `la-bitacora-larga`: every run is logged with its date, game version, oficio, party, level, length and mile, and the log keeps 100 runs, for v2's daily run; the kept run says which game wrote it (2026-12-22)
+- [x] `la-gente-se-mueve`: players' gestures (2026-12-22): blink, look round, run, work, swing, eat, talk, carry, sit, nap, swim with their arms and row with an oar, turned to what they do; made from any look by one recipe (`tools/art/gestures.txt`)
+- [ ] Gestures for soldiers, companions and neighbours, who still walk and stand only
+- [x] `la-isla-de-nuevo`: the ground and the sea redrawn whole (2026-12-22): 15 grounds painted by the place on the island and not by the tile, new bushes, dunes, rock and shore, a sea of five depths with calm patches, and the drawing rules in `docs/ART_RULES.md`
+- [ ] The full art pass goes on: houses, lighthouse, hotel, trees and boats at people's size (`docs/ART_RULES.md`), then the weak objects and item icons one by one
+- [x] `la-vidriera`: the release page, ready to put up (2026-12-22): the text in Spanish and English, where to release and what is left (`docs/release/`), and `tools/page/page.py`, which films the running game and writes the trailer, the screenshots and the cover with one command
+- [ ] The final trailer, screenshots and cover, once the last art and music pass is in main: run `tools/page/page.py` again and look at every shot
+- [ ] v1 on itch.io: the account, the page and the button are the owner's; the steps are in `docs/release/README.md`
+- [x] `letra-propia`: the game's own two fonts, drawn by hand (2026-12-22): each letter as wide as it needs, so lines are about 40 % shorter and far fewer are cut; every key and button name is drawn as a key cap; windows measure their words in pixels
+- [ ] Unknown plants avoid what lay on the island before (`Matas.furnish` runs while the old pick-ups are still queued to go). Read in the code, not played
+- [x] `nos-entendemos`: which versions may play together (2026-12-22): the hello names the older releases a build may meet (none in v1), and two copies meet when they are the same release or one names the other. `build.py --meets 0.1.863` writes the name into one build
+- [x] `nos-entendemos`: the check that says whether a release may name an older one (2026-12-22): `check.py new.zip --with old.zip` plays a whole run between the two, each hosting once, and fails when they deal different islands or set pieces
+- [ ] Cheap now and impossible afterwards: a few more lifetime counts in the profile for v2's logros (`RecuerdosKeeper.close_run`): landings the player lived through, landings without being caught, landings without killing, favours finished, a boss driven off, and one count for each of the wedding, the dominoes night, the queue at the well and the radio contest
+- [x] `el-tablero`: the HUD looked at piece by piece (2026-12-22): a picture for each meter, slots lit when full and dark when free, the day and the way in one window in the middle of the screen, lines as wide as their words, wider bars for teammates and the raft
+- [x] `la-mano-ocupada`: a window closing no longer frees the interact press or the HUD's input another window holds: a trade panel after a talk, a talk answering a choice (2026-12-22)
+- [x] `la-vitrola`: a tune of its own for each kind of island, three for any, three for the crossings and a second night song, played one at a time with quiet between; the danger, a song and a party take their turn before them; the work radio has three programmes (2026-12-22)
+- [x] `las-tomas`: 29 sounds heard all the time (steps, strokes, work, hits, animals) have two to five takes, and the same one never plays twice running (2026-12-22)
+- [x] `lo-justo`: notices, notes, pages and bubbles as wide as their words with even rows (2026-12-22), the quick-chat wheel as a dial, and no window over one the player opened
+- [x] `los-bichos-de-nuevo`: 28 animals drawn new at one size beside a person (2026-12-22): sharks, dolphins, the sperm whale, crocodiles, ray, snakes, fish, dogs, birds, rat, hutía and small ones, each with its own movement; a swimmer's body shows dark through the water and passes under the raft; foam keeps no black outline (`tools/art/beasts.py`)
+- [x] `pa-que-nadie-reclame`: what would bring a complaint on release day (2026-12-22): no icon carries a red cross (a protected emblem; the medicines have a green one), two descriptions without the words "Sin malas palabras" cannot reach, and a drowning line that laughs at the luggage
+- [ ] Nobody is met at sea on the second crossing, though the crossing spec allows it from there on (the four `encounter_*.tres` have `min_stage` 1 and island 2 is stage 0). Fix it by the island's number: lowering the gate would open the first crossing too
+- [x] `con-su-dibujo`: the crafting lists, the item card and the windows of people and things with pictures (2026-12-22): names in one column and what the picked recipe asks for in another, the trade, the locker and the domino lock drawn, windows as tall as what they say
+- [x] `el-cocodrilo-se-queda`: the crocodile lets go of whoever leaves by a route, and a crossing that ends after a death at sea no longer blacks out the summary (2026-12-22)
+- [ ] A patrol boat already chasing a swimmer who is taken aboard a crossing may keep chasing them (`PatrolRoute._tick_chase`; read in the code, not reproduced)
+- [x] `la-mano-del-mar`: the novice with everything carried can land again (2026-12-22): each Experiencia level takes 5% off every hit on the raft and 10% off a landing's wear, and the last bar holds rope from level 2; that player now has a target, 35 to 55% (owner). At level 0 nothing changes
+- [x] `las-cuentas-claras`: who made what and what a player may do with a copy (2026-12-22): LICENCIA.txt in the zip, a credits text written from the game's own data in place of the repository's notes, and a credits screen that adds Godot, the recordings, the help of AI and the fiction line
+- [ ] Name in their `License.txt` the images that no block names (39 on 2026-12-22), once the art pass is in main
+- [ ] With the first release that wants to name an older one (`docs/v2/steam.md`, "When a release may name an older one"): play the two with that check, and see that it says no when the synced properties, the version of Godot or a list sent by position changed, which it does not compare yet
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -791,6 +831,17 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `este-lugar`: the first time ever near a landmark, the libreta's card tells its name and its words (2026-12-22)
 - [x] `la-ficha-del-banco`: the crafting list shows the highlighted recipe's own words, at the bench and at the raft (2026-12-22)
 - [x] `pa-que-sirve`: the raft's work list says what each mend and fitting brings, finished work is said with what it added, and the launch warns when half-done work would be lost (2026-12-22)
+- [x] `ahora-es-cuando`: a squall says that the patrol is in port and the fire will not last, and a breeze that the sail works now (2026-12-22)
+- [x] `con-que-cumplir`: whoever asks can be answered (2026-12-22). Counted over 100 runs: the motor's crew asked for nails that were not on the island on half of theirs, the last buoy never had the Gulf Stream's compass and charts, and a Yunior found on island 5 could never get his charger or his uncle's watch. The nails (and Dayana's rag) are laid near whoever asks when the island and the party are short, the buoy has its instruments, and the last cay's wrack holds Yunior's two things
+- [x] `el-premio-en-la-mano`: the run summary shows what the run won as prizes, the reader's own first, and a keepsake just won comes along to the next run; a shark killed this run opens Grandpa's knife this run, not the next (2026-12-22)
+- [x] `hasta-donde-llegaste`: the run summary says how far of the 90 miles the run got, against the best run before it, with a strip a little raft sails (2026-12-22)
+- [x] `la-caridad-te-levanto`: the Caridad medal says that it raised you and that it will not again this run (2026-12-22)
+- [x] `la-cueva-avisa`: the reef cave says when its back room is under water, when the low tide opens it, when to get out and what the flood took (2026-12-22)
+- [x] `lo-que-ya-sabes`: a skill gained says what it gives, not only its level (2026-12-22)
+- [x] `cada-hilo-con-lo-suyo`: the thread that makes the next island ahead reads its own catalog, never the game's (2026-12-22)
+- [x] `antes-de-zarpar`: a lone player changes oficio and look from the run summary, which says what the next run sets out with; the oficio window flags the ones that have landed (2026-12-22)
+- [x] `desde-el-cayo`: somebody to meet from the second crossing on (2026-12-22). The castaway, the tangled turtle, the dolphins and the other raft were meant to drift by from the crossing that leaves the coast cay on, but they asked for a ramp stage that starts one island later, so the first two crossings met nobody. They now name the first island they may be met leaving; no chance changes
+- [x] `la-misma-mar`: the run's seed deals its seas too (2026-12-22). `TASKS.md` ticked "Seed crossings and islands", but the crossings were rolled with dice nobody seeded: the same seed gave the same islands and other seas every time. Each crossing is now dealt from the run seed, the island it leaves, its route and the try, each part of it apart, and a kept run meets the sea it would have; no odds change. An island's unknown plants no longer dodge what was left lying on the last one (confirmed by playing twelve seeds three ways)
 
 ### Designed, never listed (added 2026-12-22)
 
@@ -812,20 +863,58 @@ The audit of 2026-12-22 read every table of the design docs against `game/resour
 
 The same game on an Android phone, solo and in a run with friends on a computer. Nothing here changes how the Windows game looks or plays: a phone gets its own layer, and anything the two would share waits until v1 is out.
 
-- [ ] A phone copy from the build tool, the same commit and version as the Windows one, so the two can play together
-- [ ] Touch controls: a stick and buttons beside the picture, taps on the prompt, the bag and the lists, and the keys' names on screen saying what to touch
+- [x] `con-los-dedos`: a phone copy from the build tool (`build.py --for android`), the same commit and version as the Windows one, and played on an emulated phone when a pull request touches what only a phone uses (2026-12-22)
+- [x] `con-los-dedos`: a stick and buttons beside the picture that are a gamepad to the game, the prompts naming them by their picture, taps on the menus, the bag and the prompt while a thumb walks, the run kept when the app is left, and joining a computer's game (2026-12-22)
 - [ ] Large letters from the first start, rows and buttons a finger can hit, the picture clear of the camera hole and round corners
 - [ ] Leaving the app: the run is kept and paused, the back gesture, the screen kept awake in play, and what a friend sees when a phone goes quiet
 - [ ] Playing with a friend on a computer: joining by address from a phone, hosting on a phone
 - [ ] Speed and memory measured on a real phone, and what is too slow for one
 - [ ] Handing it out: a signing key the owner keeps, Google Play (an account, a fee and a test with other people first) or a file to install by hand
+- [x] `a-la-medida-del-dedo`: on a phone the name, the oficios, the pinta, the invitation, the yes-or-no questions and Recuerdos are read in large letters and pressed on rows 32 pixels high, and their lists move under a finger (2026-12-22)
+- [ ] Taps on the rows of a trade, a choice, a set piece, the locker, the dominoes, the sky, a talk and a note, which today are worked with the arrows and the hand
+- [ ] A bag whose slots are not 5 mm wide, with 14 and 16 slots too, and use, give and the card where the thumb already is
+- [ ] On a phone with no side bars (16:9) the prompt, the pointers, the panels and the weight keep clear of the buttons
+- [ ] The map and the libreta for a finger: marks that can be told apart, a zoom, a list that shows there is more
+- [ ] Coming back to a run with friends: joining again at once after a call, and a word for the others while a phone is away; a phone that hosts stops the run for everybody, so it says so
+- [ ] Hosting from a phone: the invitation through WhatsApp, and no address of the mobile network, which nobody can reach
+- [ ] Words for a phone where a line names Windows, "esta computadora", a key or the gamepad; Controles as a picture of the glass
+- [ ] The phone shakes in the hand with what shakes a gamepad
+- [ ] The time away does not count as time played; the licences inside the program, as they go in the zip
+- [ ] Speed on a real phone: a mid-range one should hold 30 pictures a second alone but perhaps not 60, and not four players it hosts; measure one, then choose 30 or 60, and draw looks and sounds off the screen less often there
+- [ ] The waits a phone makes long: the engine's bare first picture, "Seguir" making the island on the title's own thread, and the first time night, fog or the blur is drawn
+- [ ] The first store copy: a key of its own, the page's texts and pictures, the questions on age and data, the closed test Google asks of a personal account, and free or paid (people in Cuba can download free apps only)
+- [ ] On a computer's gamepad with "Agacharse y correr con un toque", the B that closes the map or the libreta also crouches the player: a note's B does not (`InputLabels.closes`)
+- [ ] Finger-sized menus, the rest: the summary, the title, the pause menu, Ajustes, Sonido, Comodidad, Unirse, the lobby, the libreta and the credits, each when its new look is on main (`FingerMenus` holds the layouts, `FingerChecks` measures them)
+- [ ] A page in the game with the notices of the libraries inside Godot (`Engine.get_copyright_info()`): on a phone there is no LICENCIAS folder
 
 ## v2 (after 1.5; decided by the owner on 2026-11-08)
 
 Both were in Milestone G:
 
-- [ ] Challenges, seeds, daily run
-- [ ] Steam/relay joining: a Steam backend behind the `net-platform-seam` seam; its plan, data row, two-machine verify list and open questions Q3–Q7 are in that change's design.md, "Deferred to the Steam change (v2)"
+- [x] The plan for the daily run, shared seeds and challenges (2026-12-22): `docs/v2/daily-seeds-challenges.md`, with what a seed fixes today, the scoring, where scores live, the server question and the owner's choices. Nothing built
+- [x] The plan for playing through Steam (2026-12-22): `docs/v2/steam.md`, with Q3 to Q7 answered, what else Steam brings, how phones play with Steam friends, the scope, the owner's steps and costs and the owner's choices. Two ways into one party tried outside the game. Nothing built, no account opened
+- [ ] The rest of the same seed for the same run: the creatures' places at landing and the loose rolls (fishing, the snare, the fish trap, food poisoning, the thief bird, a hidden bite) dealt from the run seed. The crossings are done (`la-misma-mar`, in v1)
+- [ ] La clave: a run's seed as four words, typed, copied and pasted; the seed version and its test
+- [ ] Lo que toca hoy: the daily, alone and in a group, one try, its own kept run, the month's page and the text to share
+- [ ] La cola: the score record and the score board seam (the Steam row goes with the Steam change)
+- [ ] Las medidas: the challenge mechanism with Operativo nacional and La venganza del cangrejo, then six more one by one, then Saturday's in the daily
+- [ ] The seam learns to invite: more than one way into a party, lines for each way of joining, the last friend or address remembered, "Sacar del grupo" that keeps out whoever is put out, and a proof of who you are that no host can use at another friend's
+- [ ] An invitation in the middle of something is asked about and never kept in silence; the last two messages sent "unreliable, in order" become loose ones that drop what is old
+- [ ] The Steam copy: the add-on fetched and checked by the build, a "steam" preset, the other copies without it
+- [ ] `SteamBackend`: lobby, hosting, joining, invitations, Steam closed; then "Unirse" with friends playing, the name, the friends-list text and the pause
+- [ ] Logros: the game's own achievements in every copy, and their mirror on Steam
+- [ ] La cola's Steam row (after the daily's own list)
+- [ ] Two houses and the plan's list by hand, with real people; a Steam Deck
+- [ ] The profile on two computers through Steam's cloud, joined and never replaced
+- [x] The plan for v2's new content (2026-12-22): `docs/v2/new-content.md`, with what a player with 20 runs has seen, six additions in order with their lines, sizes and building order, one new island after them, what the documents promised and what becomes of it, and the owner's choices. Nothing built
+- [ ] ¿Quién es el último?: the host picks the seed that brings what did not come out last time, and new cards take turns
+- [ ] Vecinos de mar: ten people going about their day on the first two crossings, each asking for one small thing
+- [ ] ¿Y la balsa?: somebody has your raft on island 3 or 4 (Retenida and En venta; then your raft for sale on the next island; then the other three)
+- [ ] Felo y el tareco: a closed business on island 1 and the big thing it leaves on the raft; then who wants it, and the last page
+- [ ] El amarillo: the man at the arrow, the price of each heading and the vote; then three passengers; then three more and the other six prices
+- [ ] ¿Dónde caímos?: three true lights and four places to land, then four more
+- [ ] Lo guardao: bury one thing for the next run
+- [ ] Todo incluido, after the six: the open hotel on island 2 where you hide by walking slowly
 
 ## iPhone (after v2; decided by the owner on 2026-12-22)
 

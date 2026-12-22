@@ -20,7 +20,7 @@ enum Side { BOTTOM, TOP, LEFT, RIGHT }
 ## The window's theme variation: the `window_thin` stylebox with content margins 4/1/4/1.
 const VARIATION: StringName = &"HudCall"
 const TEXT_PX: float = 160.0
-const MAX_ROWS: int = 3
+const MAX_ROWS: int = 4
 ## The space between the window and its speaker, which the tail fills.
 const TAIL_PX: float = 3.0
 ## How far inside the view a window stays.
@@ -90,9 +90,9 @@ func away() -> bool:
 	return session.off_island(local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
 
 
-## `text` split into rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
+## `text` split into even rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
 static func rows(text: String) -> PackedStringArray:
-	return HudStyle.wrap(text, TEXT_PX)
+	return HudStyle.balance(text, TEXT_PX)
 
 
 ## How long a call of `text` stays: 1 s plus 1 s per 15 characters, at least MIN_S.

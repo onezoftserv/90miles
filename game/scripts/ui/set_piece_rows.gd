@@ -10,8 +10,8 @@ extends RefCounted
 
 const ROWS: int = 13
 ## The room a row's words have, normal and with large letters.
-const ROW_WIDTH_PX: float = 232.0
-const LARGE_ROW_WIDTH_PX: float = 296.0
+const ROW_WIDTH_PX: float = 272.0
+const LARGE_ROW_WIDTH_PX: float = 292.0
 ## The most rows one choice's words take.
 const CHOICE_ROWS: int = 2
 const CUT: String = "…"

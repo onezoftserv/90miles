@@ -134,6 +134,8 @@ var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
 ## meanwhile.
 var list_open: bool = false
+## la-mano-ocupada: the windows open now (`follow_list`), by instance id.
+var _open_lists: Dictionary[int, bool] = {}
 ## The world's view (GameShell's WorldView), which world-anchored marks are mapped through; null
 ## draws them at the world canvas's own pixels.
 var world_view: Control = null
@@ -141,6 +143,8 @@ var world_view: Control = null
 var spectate: SpectateView = SpectateView.new()
 # el-que-vuelve: the lines about coming back still to be said.
 var _return_lines: Array[String] = []
+# de-cangrejo: whose crab was already told of, since they last died.
+var _crabs_said: Array[int] = []
 var _return_said: String = ""
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
@@ -413,6 +417,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	# los-restos: the raft the landing took apart, on the notice row.
 	session.raft_salvaged.connect(_on_raft_salvaged)
 	session.friends_back.connect(_on_friends_back)
+	Cangrejos.of(session).came.connect(_on_crab_came)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -443,22 +448,18 @@ func _ready() -> void:
 	prompt.marks = marks
 	craft_list.notice = notice
 	craft_list.input_open = input_open
-	craft_list.opened.connect(func() -> void: list_open = true)
-	craft_list.closed.connect(func() -> void: list_open = false)
+	follow_list(craft_list)
 	prompt.bench_pressed.connect(craft_list.open)
 	prompt.tapped_a_hold.connect(_say_hold)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
-	sign_note.opened.connect(func() -> void: list_open = true)
-	sign_note.closed.connect(func() -> void: list_open = false)
+	follow_list(sign_note)
 	prompt.sign_pressed.connect(sign_note.open)
 	add_child(cajon_panel)
-	cajon_panel.opened.connect(func() -> void: list_open = true)
-	cajon_panel.closed.connect(func() -> void: list_open = false)
+	follow_list(cajon_panel)
 	prompt.cajon_pressed.connect(cajon_panel.show_for)
 	add_child(set_piece_panel)
-	set_piece_panel.opened.connect(func() -> void: list_open = true)
-	set_piece_panel.closed.connect(func() -> void: list_open = false)
+	follow_list(set_piece_panel)
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
@@ -469,6 +470,19 @@ func _ready() -> void:
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+
+
+## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
+## stays so while any other window followed here still is.
+func follow_list(window: Node) -> void:
+	var id: int = window.get_instance_id()
+	var gone: Callable = func() -> void:
+		_open_lists.erase(id)
+		list_open = not _open_lists.is_empty()
+	window.connect(&"opened", func() -> void:
+		_open_lists[id] = true
+		list_open = true)
+	window.connect(&"closed", gone)
 
 
 func _process(_delta: float) -> void:
@@ -808,6 +822,11 @@ func refresh() -> void:
 	if party_marks != null:
 		party_marks.held = site_arrow.held
 		party_marks.tick(get_process_delta_time())
+	# lo-justo: the open quick-chat dial stands where the prompt is drawn. Hidden, not put away: a hold
+	# under way goes on.
+	if wheel != null and not staged:
+		prompt.modulate.a = 0.0 if wheel.visible else 1.0
+	note_label.cover(sign_note.is_open())
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or danger_called()
@@ -963,6 +982,25 @@ func danger_called() -> bool:
 	return at_sea != null and at_sea.has_method(&"danger_called") and at_sea.call(&"danger_called") == true
 
 
+## lo-justo: the top of the notice row and what lies on it now, which a page at the foot of the view stands over
+## (asked by name).
+func foot_y() -> float:
+	return notice.top_y()
+
+
+## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial)
+## lies over `place`, where a page of the libreta would be: the page waits for it, asked by name.
+func opened_over(place: Rect2) -> bool:
+	var opened: Array[Rect2] = []
+	if craft_list.panel.is_visible_in_tree():
+		opened.append(craft_list.panel.get_global_rect())
+	if strip.card != null and strip.card.is_visible_in_tree():
+		opened.append(strip.card.panel.get_global_rect())
+	if wheel != null and wheel.visible:
+		opened.append(wheel.area())
+	return opened.any(func(window: Rect2) -> bool: return window.intersects(place))
+
+
 ## The crossing HUD of the crossing the local player rides now, or null ashore.
 func viewer_crossing_hud() -> Node:
 	if not is_instance_valid(session) or not is_inside_tree():
@@ -1076,7 +1114,7 @@ func refresh_watching() -> void:
 	watching_panel.visible = target != null and not screen_shown
 	if target != null:
 		var locale: String = CoopSession.locale_of(session)
-		watching_label.text = watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale)
+		watching_label.text = _text.line(&"crab_near", locale) % session.player_name(session.peer_of(target)) if is_instance_valid(spectate.crab) else watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale)
 
 
 ## The spectator's line: "Mirando a: Papo  [A] [D] Cambiar", the keys for `input_device`, and
@@ -1108,7 +1146,7 @@ static func spectate_step(event: InputEvent) -> int:
 
 # A spectate key steps the view while the local player watches; true when it did.
 func _step_spectate(event: InputEvent) -> bool:
-	if not spectate.active() or not input_open():
+	if not spectate.active() or not input_open() or is_instance_valid(spectate.crab):
 		return false
 	var direction: int = spectate_step(event)
 	if direction == 0:
@@ -1141,10 +1179,19 @@ func _on_moment(peer_id: int, dead: bool) -> void:
 # el-que-vuelve: who came back with this landing.
 func _on_friends_back(peers: Array[int]) -> void:
 	for peer_id: int in peers:
+		_crabs_said.erase(peer_id)
 		if peer_id == local_peer:
 			_say_return(&"returned_self")
 		else:
 			_say_return(&"returned_friend", session.player_name(peer_id))
+
+
+# de-cangrejo: the others read it once for each death.
+func _on_crab_came(peer_id: int) -> void:
+	if peer_id == local_peer or _crabs_said.has(peer_id):
+		return
+	_crabs_said.append(peer_id)
+	_say_return(&"crab_came", session.player_name(peer_id))
 
 
 func _say_return(key: StringName, named: String = "") -> void:

@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_tuning")
-width_px = 264.0
+width_px = 268.0
 bottom_y = 304.0
-pad_px = 4.0
+pad_px = 6.0
 row_px = 10.0
 max_rows = 16
 max_uses = 3
@@ -21,7 +21,9 @@ tag_notes = Dictionary[int, PackedStringArray]({
 tool_kind_words = Dictionary[StringName, PackedStringArray]({
 &"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what's buried"),
 &"car_shaft": PackedStringArray("destrabar el eje del almendrón", "free the almendrón's drive shaft"),
+&"domino_lock": PackedStringArray("forzar candados", "force padlocks"),
 &"harvest": PackedStringArray("cosechar más rápido", "harvest faster"),
+&"net": PackedStringArray("zafar a la Vieja de la red", "cut La Vieja out of the net"),
 &"nail_plate": PackedStringArray("sacarle clavos al carguero", "pry nails out of the freighter"),
 &"palm": PackedStringArray("tumbar cocos", "knock coconuts down"),
 &"repair": PackedStringArray("remendar más rápido", "mend things faster")
@@ -30,7 +32,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"cooks": PackedStringArray("Candela %s: %s", "Fire %s: %s"),
 &"dries": PackedStringArray("Tendido al sol: %s", "Hung in the sun: %s"),
 &"fuel": PackedStringArray("Leña: +%s de candela", "Fuel: +%s of fire"),
-&"good_for": PackedStringArray("Sirve pa' %s", "Good to %s"),
+&"good_for": PackedStringArray("Sirve pa' %s", "Use it to %s"),
 &"hint": PackedStringArray("[%s] Ficha", "[%s] Card"),
 &"hit": PackedStringArray("Golpe: %d", "Hit: %d"),
 &"hit_bleeds": PackedStringArray("lo deja sangrando", "leaves it bleeding"),

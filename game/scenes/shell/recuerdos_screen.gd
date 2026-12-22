@@ -22,7 +22,7 @@ const PICK_SOUND: StringName = &"keepsake_pick"
 const HEADING: String = "Recuerdos"
 const LEVEL_LINE: String = "Experiencia %d de %d. %s"
 ## sin-regalo: under the level, what it eases and how it moves, in the tuning's own numbers.
-const EASING_LINE: String = "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más."
+const EASING_LINE: String = "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más. La balsa pierde %d%% menos con cada golpe y %d%% menos al llegar."
 const EASING_ITEMS: String = "coco y madera +%d%%"
 const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
 const EASING_NONE: String = "El mar todavía no te afloja nada."
@@ -241,7 +241,8 @@ static func easing_text(level: int) -> String:
 	var wood: int = roundi(Experiencia.island_share(at, &"driftwood", tuning) * 100.0)
 	var items: String = Habla.t(EASING_ITEMS) % nuts if nuts == wood else Habla.t(EASING_ITEMS_APART) % [nuts, wood]
 	var drains: int = roundi((1.0 - Experiencia.drain_factor(at, tuning)) * 100.0)
-	return Habla.t(EASING_LINE) % [drains, items, roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning))] + " " + steps
+	return Habla.t(EASING_LINE) % [drains, items, roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
+		roundi((1.0 - Experiencia.raft_hit_factor(at, tuning)) * 100.0), roundi((1.0 - Experiencia.raft_wear_factor(at, tuning)) * 100.0)] + " " + steps
 
 
 static func _levels_text(count: int) -> String:

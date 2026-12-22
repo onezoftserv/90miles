@@ -65,6 +65,9 @@ const LINE_HEIGHT: float = 10.0
 ## design D8).
 const TEXT_TOP: float = 1.0
 const MAX_WIDTH: float = 240.0
+## lo-justo: the room at each end of its rows, and what a row then has.
+const PAD_PX: float = 3.0
+const TEXT_PX: float = MAX_WIDTH - 2.0 * PAD_PX
 const RISE_PX: float = 12.0
 ## While the local player works on the target, the prompt's top edge sits this far under it.
 const WORK_DROP_PX: float = 14.0
@@ -96,7 +99,7 @@ const BAR_GAP: float = 4.0
 const NO_BAR: float = -1.0
 const NO_BLOCKER: int = -1
 ## a-bordo: the pixels a launch prompt's stay line may take.
-const STAY_LINE_PX: float = MAX_WIDTH - 8.0
+const STAY_LINE_PX: float = TEXT_PX - 2.0
 ## cabos-sueltos: a raft's fittings take at most this many lines of a prompt or the raft's list.
 const FITTING_LINES: int = 2
 
@@ -132,6 +135,8 @@ var _pressed_s: float = 0.0
 var _stood: bool = false
 var _bar_value: float = NO_BAR
 var _working: bool = false
+# con-su-dibujo: the lines that say how things are, in the quiet gray, so what to do and to mind stand out.
+var _facts: PackedStringArray = []
 var _mark_at: Vector2 = NO_MARK
 var _mark_s: float = 0.0
 
@@ -407,7 +412,7 @@ static func raft_fittings_line(raft: Raft, words: HudText, locale: String) -> St
 ## cabos-sueltos "A long fittings line wraps": the raft's fittings as whole names on at most
 ## FITTING_LINES lines of `width` pixels, in the order they were fitted; the names that do not
 ## fit become a count at the end of the last line ("Farol · Fogón de lata · +4"). None: no line.
-static func raft_fittings_lines(raft: Raft, words: HudText, locale: String, width: float = MAX_WIDTH) -> PackedStringArray:
+static func raft_fittings_lines(raft: Raft, words: HudText, locale: String, width: float = TEXT_PX) -> PackedStringArray:
 	var names := _fitting_names(raft, locale)
 	var sep: String = words.line(&"raft_fitting_sep", locale)
 	var lines: Array[PackedStringArray] = []
@@ -443,6 +448,13 @@ static func _fitting_names(raft: Raft, locale: String) -> PackedStringArray:
 	return names
 
 
+## con-su-dibujo: what the raft is, before anything that is to be minded: its state, then its fittings.
+static func raft_facts(raft: Raft, words: HudText, locale: String) -> PackedStringArray:
+	var facts := PackedStringArray([raft_state_line(raft, words, locale)])
+	facts.append_array(raft_fittings_lines(raft, words, locale))
+	return facts
+
+
 ## The lines a raft's launch prompt adds: its state, its fittings when it has any, then (la-travesia
 ## "Las amarras") the refusal line while it stands under the refusal line (the launch is refused), or
 ## the warning while it stands under the warning line (the launch still goes), or (tuning-pass-2) the
@@ -450,8 +462,7 @@ static func _fitting_names(raft: Raft, locale: String) -> PackedStringArray:
 static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStringArray:
 	if raft.max_integrity <= 0.0:
 		return PackedStringArray()
-	var shown := PackedStringArray([raft_state_line(raft, words, locale)])
-	shown.append_array(raft_fittings_lines(raft, words, locale))
+	var shown := raft_facts(raft, words, locale)
 	# el-ciclon: while the storm key's hurricane is warned or blowing the launch is refused.
 	var hurricane := HurricaneKeeper.of(CoopSession.of(raft))
 	if hurricane != null and hurricane.sea_closed():
@@ -565,6 +576,7 @@ func tick(delta: float) -> void:
 	shown.append_array(Candela.lines(target, body, text, _locale()))
 	shown.append_array(waiting_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
+	_facts = PackedStringArray()
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:
 		var bar: Array[float] = [NO_BAR]
@@ -576,6 +588,7 @@ func tick(delta: float) -> void:
 		shown.append(text.line(&"palm_bare", _locale()))
 	var raft := target.get_parent() as Raft
 	if raft != null and target == raft.interactable:
+		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
@@ -739,14 +752,14 @@ func _lines_for(on: Interactable) -> PackedStringArray:
 	var room: float = _first_line_px(on)
 	# el-precio-dicho: a half too wide for its own line, or a key left alone, runs on as one sentence
 	# instead (rows_of).
-	if Letra.width_px(whole) <= room or parts[0].ends_with("]") or Letra.width_px(parts[0]) > room or Letra.width_px(parts[1]) > MAX_WIDTH:
+	if Letra.width_px(whole) <= room or parts[0].ends_with("]") or Letra.width_px(parts[0]) > room or Letra.width_px(parts[1]) > TEXT_PX:
 		return PackedStringArray([whole])
 	return parts
 
 
 # The first line's room, beside the ring of a timed hold.
 func _first_line_px(on: Interactable) -> float:
-	return MAX_WIDTH - (RING_SPACE if _has_ring(on) else 0.0)
+	return TEXT_PX - (RING_SPACE if _has_ring(on) else 0.0)
 
 
 # A timed hold: the interactable's own or (tool-verbs) the one the tool in the local hand gives.
@@ -762,7 +775,7 @@ func _has_ring(on: Interactable) -> bool:
 static func rows_of(said: PackedStringArray, first_px: float) -> PackedStringArray:
 	var rows := PackedStringArray()
 	for i: int in said.size():
-		rows.append_array(Letra.wrap(said[i], first_px if i == 0 else MAX_WIDTH))
+		rows.append_array(Letra.wrap(said[i], first_px if i == 0 else TEXT_PX))
 	return rows
 
 
@@ -778,9 +791,9 @@ func _show(said: PackedStringArray) -> void:
 		elif i == shown.size() - 1 and _bar_value != NO_BAR:
 			indent = BAR_SPACE
 		indents.append(indent)
-		shown[i] = Letra.cut(shown[i], MAX_WIDTH - indent)
+		shown[i] = Letra.cut(shown[i], TEXT_PX - indent)
 		width = maxf(width, Letra.width_px(shown[i]) + indent)
-	var box := Vector2(width, shown.size() * Letra.row_px())
+	var box := Vector2(width + 2.0 * PAD_PX, shown.size() * Letra.row_px())
 	var player: PlayerBody = target.prompt_player()
 	var rect: Rect2
 	_mark_at = NO_MARK
@@ -810,7 +823,7 @@ func _show(said: PackedStringArray) -> void:
 	panel.position = Vector2.ZERO
 	panel.size = rect.size
 	ring.visible = _has_ring(target)
-	ring.position = Vector2.ZERO
+	ring.position = Vector2(PAD_PX, 0.0)
 	ring.set_value(_press.progress() if _press.target == target else 0.0)
 	_show_bar(shown.size() - 1)
 	_set_lines(shown, indents)
@@ -830,7 +843,7 @@ func _show_grip() -> void:
 	_hide()
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
 	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(_free_verb(), _locale())]])
-	var rect: Rect2 = place(_over_player(body), Vector2(Letra.width_px(shown[0]), Letra.row_px()), 0.0, avoid.call())
+	var rect: Rect2 = place(_over_player(body), Vector2(Letra.width_px(shown[0]) + 2.0 * PAD_PX, Letra.row_px()), 0.0, avoid.call())
 	position = rect.position
 	size = rect.size
 	panel.position = Vector2.ZERO
@@ -847,13 +860,13 @@ func _show_waiting(point: Interactable) -> void:
 	_hide()
 	var shown := PackedStringArray()
 	for line: String in waiting_lines(point, body, text, _locale()):
-		shown.append_array(Letra.wrap(line, MAX_WIDTH))
+		shown.append_array(Letra.balance(line, TEXT_PX))
 	var width: float = 0.0
 	var indents: Array[float] = []
 	for row: String in shown:
 		width = maxf(width, Letra.width_px(row))
 		indents.append(0.0)
-	var box := Vector2(width, shown.size() * Letra.row_px())
+	var box := Vector2(width + 2.0 * PAD_PX, shown.size() * Letra.row_px())
 	var anchor: Vector2 = (to_hud.call(point.get_global_transform_with_canvas().origin) as Vector2).round()
 	var rect: Rect2 = place(anchor, box, RISE_PX, avoid.call())
 	var covered: PlayerBody = _covered_body(rect)
@@ -950,7 +963,7 @@ func _show_bar(line: int) -> void:
 	if not bar.visible:
 		return
 	var width: float = BAR_SPACE - BAR_GAP
-	bar.position = Vector2(0.0, line * Letra.row_px() + floorf((Letra.row_px() - bar.size.y) / 2.0))
+	bar.position = Vector2(PAD_PX, line * Letra.row_px() + floorf((Letra.row_px() - bar.size.y) / 2.0))
 	bar.size = Vector2(width, bar.size.y)
 	_bar_fill.size = Vector2(roundf(width * clampf(_bar_value, 0.0, 1.0)), bar.size.y)
 
@@ -968,17 +981,19 @@ func _set_lines(shown: PackedStringArray, indents: Array[float]) -> void:
 		label.visible = i < shown.size()
 		if not label.visible:
 			continue
-		var left: float = indents[i]
+		var left: float = PAD_PX + indents[i]
 		Letra.dress(label)
 		label.text = shown[i]
+		label.modulate = HudStyle.QUIET if i > 0 and _facts.has(shown[i]) else Color.WHITE
 		label.position = Vector2(left, i * Letra.row_px() + TEXT_TOP)
-		label.size = Vector2(size.x - left, Letra.row_px() - TEXT_TOP)
+		label.size = Vector2(size.x - left - PAD_PX, Letra.row_px() - TEXT_TOP)
 
 
 func _hide() -> void:
 	_mark_at = NO_MARK
 	_press.reset()
 	target = null
+	_facts = PackedStringArray()
 	_bar_value = NO_BAR
 	ring.set_value(0.0)
 	visible = false
