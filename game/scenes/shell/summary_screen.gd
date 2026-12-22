@@ -82,6 +82,8 @@ var perfil: Perfil = null:
 var recuerdos: RecuerdosScreen = null
 ## The landing card while it plays, else null.
 var ending: LibretaEnding
+## hasta-donde-llegaste: how far the run got of the 90 miles, under the heading.
+var strip: JourneyStrip = JourneyStrip.new()
 # el-album: "Álbum: 5 de 13" beside the other totals, made once from the texts label.
 var _album: Label = null
 # las-estampas-guardadas: this player's look, for the pictures on the Finales page.
@@ -122,6 +124,8 @@ static func format_texts(found: int) -> String:
 
 
 func _ready() -> void:
+	heading.add_sibling(strip)
+	strip.visible = false
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
 	recuerdos_button.pressed.connect(open_recuerdos)
@@ -219,6 +223,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	_hold_buttons(true)
 	_pinta = String(shown.looks.get(local_peer, {}).get("pinta", ""))
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
+	strip.show_run(shown)
 	islands.text = Habla.t("Islas: %d") % shown.islands_reached
 	days.text = Habla.t("Días: %d") % shown.days
 	run_length.text = format_length(shown.length_s)
