@@ -33,7 +33,9 @@ func test_one_length_on_every_summary() -> void:
 	assert_true(await shells.wait(func() -> bool: return late.flow == GameShell.Flow.RUN))
 	host.session.send_sky()
 	await wait_physics_frames(10)
+	assert_true(host.session.join_state().has(CoopSession.RUN_AGE_KEY))
 	assert_true(await shells.end_run())
+	assert_false(host.session.join_state().has(CoopSession.RUN_AGE_KEY), "a run that is over tells no length")
 	for shell: GameShell in [early, late]:
 		assert_almost_eq(_shown(shell).length_s, _shown(host).length_s, 1.0, "the run's length, not this player's")
 	assert_gt(_shown(late).length_s, 99.0)
