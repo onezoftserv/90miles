@@ -569,7 +569,7 @@ func advance(delta: float) -> void:
 ## shows (the sea's centre when nothing was).
 func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 	if not is_board_route():
-		integrity.hit(amount)
+		integrity.hit(amount * eased_hit())
 		_dirty = true
 		if shark:
 			_shark_dump(_peers)
@@ -591,6 +591,12 @@ func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 ## los-recuerdos: times the vessel factor of the keepsakes its living riders carry (the knot: x0.75).
 func hazard_factor() -> float:
 	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE) * Recuerdos.riders_factor(_living_bodies(), ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+
+
+## la-mano-del-mar: what any hit takes off the shared raft at the run's Experiencia level, as a share of
+## the usual (1 at level 0). Leaks and boards are as ever.
+func eased_hit() -> float:
+	return Experiencia.raft_hit_factor(Experiencia.run_level())
 
 
 ## las-rarezas: what the gear of a living rider aboard makes of a leak or a squall's hit, as a share of
@@ -616,7 +622,7 @@ func deck_shaded() -> bool:
 
 ## Every vessel takes the hit at once (a squall): the shared one, or every intact board.
 func hit_every_vessel(amount: float) -> void:
-	integrity.hit(amount)
+	integrity.hit(amount * eased_hit())
 	for peer: int in boards:
 		boards[peer].hit(amount)
 	_dirty = true
@@ -850,7 +856,7 @@ func hole_vessel(beat: CrossingBeat) -> void:
 	elif not integrity.intact():
 		return
 	var east: bool = beat.lane > steer.position + vessel_span_tiles().y + EPSILON_S
-	vessel.hit(tuning.debris_hit * (hazard_factor() if vessel == integrity else 1.0))
+	vessel.hit(tuning.debris_hit * (hazard_factor() * eased_hit() if vessel == integrity else 1.0))
 	if vessel.intact():
 		leaks.open(vessel_peer, east, tuning.max_leaks)
 	_dirty = true

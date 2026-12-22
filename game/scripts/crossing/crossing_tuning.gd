@@ -248,11 +248,11 @@ func wear_at(stage: int) -> float:
 ## set out whole, at `lashing_hold_fraction` of its `maximum` or more (`launched`), is never lost to
 ## the wear alone (amarras-que-aguantan): the wear stops at `lashing_wear_floor`, or at what the sea
 ## left when that is less.
-func worn(integrity: float, stage: int, launched: float = 0.0, maximum: float = 0.0) -> float:
+func worn(integrity: float, stage: int, launched: float = 0.0, maximum: float = 0.0, wear_factor: float = 1.0) -> float:
 	var floor_at: float = 0.0
 	if held_whole(launched, maximum):
 		floor_at = minf(maxf(integrity, 0.0), lashing_wear_floor)
-	return maxf(integrity - wear_at(stage), floor_at)
+	return maxf(integrity - wear_at(stage) * wear_factor, floor_at)
 
 
 ## True when a raft that set out at `launched` of `maximum` keeps its lashings through the wear.
