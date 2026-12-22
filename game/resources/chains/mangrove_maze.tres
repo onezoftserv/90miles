@@ -16,8 +16,8 @@ route_id = &"esquife"
 guaranteed = true
 starter_poi_id = &"esquife_varado"
 starter_required = true
-hint_es = "En un caño del manglar hay un esquife virao de lao. Achícalo, clávale seis tablas, calafatéalo con resina y ponle un remo o un bidón; las piezas andan regás por el cayo."
-hint_en = "In a channel of the mangrove lies a skiff turned on its side. Bail it, nail on six planks, caulk it with resin and give it an oar or a fuel drum; the parts are scattered around the cay."
+hint_es = "En un caño del manglar hay un esquife virao de lao, y un cocodrilo viejo que lo cuida: cuando cae la tarde se va a cazar un rato. Al esquife hay que achicarlo, clavarle seis tablas, calafatearlo con resina y ponerle un remo o un bidón; las piezas andan regás por el cayo."
+hint_en = "In a channel of the mangrove lies a skiff turned on its side, and an old crocodile guards it: at dusk it goes off to hunt for a while. Bail the skiff, nail on six planks, caulk it with resin and give it an oar or a fuel drum; the parts are scattered around the cay."
 
 [sub_resource type="Resource" id="Resource_dolphins"]
 script = ExtResource("2_route")
