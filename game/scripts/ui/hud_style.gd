@@ -14,6 +14,8 @@ const SUN: Color = Color(0.98431373, 0.94901961, 0.21176471)
 const CREAM: Color = Color(1.0, 0.92941176, 0.87058824)
 ## An empty ring's or bar's track (#3f3f74), opaque and on the palette.
 const TRACK: Color = Color(0.24705882, 0.24705882, 0.45490196)
+## con-su-dibujo: the bar under a list's highlighted row (#306082).
+const BAR: Color = Color(0.18823529, 0.37647059, 0.50980392)
 ## The dark outline under counts and marks, and the dark window's fill (#222034).
 const OUTLINE: Color = Color(0.13333333, 0.1254902, 0.20392157)
 ## The alert red (#d95763): a critical meter, "Sangrando", "Caído", "Muerto", a lost slice. 4.15:1
@@ -23,6 +25,9 @@ const ALERT: Color = Color(0.85098039, 0.34117647, 0.38823529)
 ## The warning orange (#df7126): a meter at its warning step, a tool's last use. 4.93:1 on the dark
 ## window.
 const ORANGE: Color = Color(0.8745098, 0.44313725, 0.14901961)
+## con-su-dibujo: the quieter grey (#9badb7; 6.9:1 on the dark window) of what is good to know and nothing more: a
+## card's notes.
+const QUIET: Color = Color(0.60784314, 0.67843137, 0.71764706)
 ## The health green (#6abe30, the Salud ramp's base; 7.5:1 on the dark window): a meter rising, a
 ## reached stop's land mark (la-travesia).
 const GREEN: Color = Color(0.41568627, 0.74509804, 0.18823529)

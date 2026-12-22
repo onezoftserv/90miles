@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rope.png" id="icon"]
 
 [resource]
 script = ExtResource("1_recipe")
+icon = ExtResource("icon")
 description_es = "Dos sogas a los palos más gordos de la orilla, bien apretás. El ciclón la sacude, pero no se la lleva."
 description_en = "Two ropes to the thickest posts on the shore, pulled tight. The hurricane shakes it, but doesn't take it."
 inputs = Dictionary[StringName, int]({

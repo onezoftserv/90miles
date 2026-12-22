@@ -57,15 +57,16 @@ static func font_px() -> int:
 	return LARGE_FONT_PX if is_large() else HudStyle.FONT_PX
 
 
-## Gives `label` the size's font; at Normal it goes back to its theme's.
-static func dress(label: Label) -> void:
+## Gives `label` the size's font, its rows as far apart as a card's, or as a list's with `in_list`; at Normal it
+## goes back to its theme's.
+static func dress(label: Label, in_list: bool = false) -> void:
 	if is_large() == label.has_theme_font_override(&"font"):
 		return
 	if is_large():
 		label.add_theme_font_override(&"font", large_font())
 		label.add_theme_font_size_override(&"font_size", LARGE_FONT_PX)
 		# Rows ROW_PX apart, whatever the font leaves over and under its letters.
-		label.add_theme_constant_override(&"line_spacing", int(ROW_PX[Size.LARGE] - large_font().get_height(LARGE_FONT_PX)))
+		label.add_theme_constant_override(&"line_spacing", int((LIST_ROW_PX if in_list else ROW_PX)[Size.LARGE] - large_font().get_height(LARGE_FONT_PX)))
 	else:
 		label.remove_theme_font_override(&"font")
 		label.remove_theme_font_size_override(&"font_size")

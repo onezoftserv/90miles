@@ -1,9 +1,15 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_x12ua"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/fire.png" id="icon"]
+
+[sub_resource type="AtlasTexture" id="icon_atlas"]
+atlas = ExtResource("icon")
+region = Rect2(0, 0, 16, 16)
 
 [resource]
 script = ExtResource("1_x12ua")
+icon = SubResource("icon_atlas")
 description_es = "Tres maderas y yesca. De noche acompaña y te deja dormir, y a cualquier hora asa la pesca."
 description_en = "Three driftwood and tinder. At night it keeps you company and lets you sleep, and it roasts the catch at any hour."
 inputs = Dictionary[StringName, int]({
