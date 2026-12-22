@@ -39,10 +39,13 @@ const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## el-cofre-del-capitan: set piece id -> the spot it stands at aboard (the captain's chest in the cabin).
 ## Its own dice still say whether it stands (SetPieceSites.rolled), and no pick-up is laid on its cell.
 @export var set_pieces: Dictionary[StringName, StringName] = {}
+## el-ahogado: set pieces the sea left on the shore by her, not aboard (the drowned man): each lies on the
+## free shore cell nearest her POI (SetPieceSites.ashore), if its own dice say it stands.
+@export var shore_pieces: Array[StringName] = []
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
-	return {&"set_pieces": &"set_pieces"}
+	return {&"set_pieces": &"set_pieces", &"shore_pieces": &"set_pieces"}
 
 
 func size() -> Vector2i:

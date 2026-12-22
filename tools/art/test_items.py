@@ -201,8 +201,8 @@ class TrackedRecipeTests(unittest.TestCase):
         # list and the menu board, hand drawn, 148 -> 152.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 152)
-        self.assertEqual(len(set(ids)), 152)
+        self.assertEqual(len(ids), 153)
+        self.assertEqual(len(set(ids)), 153)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

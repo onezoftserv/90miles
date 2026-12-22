@@ -44,3 +44,4 @@ signs = Dictionary[StringName, ExtResource("2_sign")]({
 set_pieces = Dictionary[StringName, StringName]({
 &"cofre_del_capitan": &"cofre"
 })
+shore_pieces = Array[StringName]([&"el_ahogado"])

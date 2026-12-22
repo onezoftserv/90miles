@@ -8,11 +8,21 @@ extends RefCounted
 ## stands the same pieces with no message and no other roll of the island moves. A choice taken
 ## leaves the run flag `set_piece:<piece>:<choice>`: a piece that stands once a run stands closed on a
 ## later visit.
+## el-ahogado (island-generation "Set pieces on a ship's shore"): a ship's plan may also name pieces the sea
+## left on the shore by her (`HullPlanData.shore_pieces`): each lies on the free shore cell nearest her
+## POI, worked out by every peer from the island as built (`ashore`), so no island's making changes.
 
 const SET_PIECES: StringName = &"set_pieces"
 const SITE_SCENE: PackedScene = preload("res://scenes/structures/set_piece_site.tscn")
 ## The run flag a taken choice leaves, by piece id and choice id.
 const FLAG_FORMAT: String = "set_piece:%s:%s"
+
+## el-ahogado: how far from the ship's POI her shore is looked for, in tiles, and what counts as shore.
+const SHORE_SEARCH_TILES: int = 20
+const SHORE_GROUND: Array[int] = [DataEnums.Terrain.ROCK, DataEnums.Terrain.BEACH]
+## el-ahogado: how far off the ship's plan a shore piece lies: her wall is drawn over what is against it.
+const SHIP_CLEAR_TILES: int = 2
+const STEPS_4: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
 
 # Tests: piece id -> stands or not, whatever the dice. `_held_off` keeps every piece no pin names
 # off (the GUT hook, so a suite that lands on the village meets its houses as drawn).
@@ -100,6 +110,52 @@ static func standing(layout: IslandLayoutData, run_seed: int, journey_index: int
 	return out
 
 
+## el-ahogado: the pieces the plan of `built`'s ship leaves on the shore by her that stand for `run_seed`
+## at island `journey_index`: piece id -> cell, in the plan's order. None on an island with no ship.
+static func ashore(built: IslandLayout, run_seed: int, journey_index: int, catalog: ContentCatalog = null) -> Dictionary[StringName, Vector2i]:
+	var out: Dictionary[StringName, Vector2i] = {}
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	if built == null or not content.has_entry(&"chains", built.chain_id()):
+		return out
+	var chain := content.get_entry(&"chains", built.chain_id()) as ChainData
+	if chain == null or chain.hull == null or not built.poi_cells.has(chain.signature_poi_id):
+		return out
+	var cells: Array[Vector2i] = []
+	for id: StringName in chain.hull.shore_pieces:
+		if not rolled(content.get_entry(SET_PIECES, id) as SetPieceData, run_seed, journey_index):
+			continue
+		if cells.is_empty():
+			cells = shore_cells(built, built.poi_cells[chain.signature_poi_id], chain.hull)
+		for cell: Vector2i in cells:
+			# A shore piece is drawn three tiles wide: nothing lies under its ends either.
+			if not out.values().has(cell) and built.is_open_ground(cell, SHORE_GROUND) and built.is_free(cell + Vector2i.LEFT) and built.is_free(cell + Vector2i.RIGHT):
+				out[id] = cell
+				break
+	return out
+
+
+## el-ahogado: the shore of `built` within SHORE_SEARCH_TILES of `from`, SHIP_CLEAR_TILES clear of the ship
+## `hull` whose POI stands there: rock or beach with water on one of its four sides, the nearest first
+## (squared distance; ties in reading order).
+static func shore_cells(built: IslandLayout, from: Vector2i, hull: HullPlanData) -> Array[Vector2i]:
+	var ship := Rect2i(hull.origin_from(from), hull.size()).grow(SHIP_CLEAR_TILES)
+	var found: Array[Vector2i] = []
+	for y: int in range(from.y - SHORE_SEARCH_TILES, from.y + SHORE_SEARCH_TILES + 1):
+		for x: int in range(from.x - SHORE_SEARCH_TILES, from.x + SHORE_SEARCH_TILES + 1):
+			var cell := Vector2i(x, y)
+			if ship.has_point(cell) or not Rect2i(Vector2i.ZERO, built.size).has_point(cell) or not SHORE_GROUND.has(built.terrain.terrain_at(cell)):
+				continue
+			for step: Vector2i in STEPS_4:
+				if TerrainQuery.is_water(built.terrain.terrain_at(cell + step)):
+					found.append(cell)
+					break
+	found.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: int = (a - from).length_squared()
+		var db: int = (b - from).length_squared()
+		return da < db or da == db and (a.y < b.y or a.y == b.y and a.x < b.x))
+	return found
+
+
 ## The run flag choice `choice_id` of piece `piece_id` leaves.
 static func flag_of(piece_id: StringName, choice_id: StringName) -> StringName:
 	return StringName(FLAG_FORMAT % [piece_id, choice_id])
@@ -123,7 +179,9 @@ static func furnish(session: CoopSession, island: SandbarIsland) -> Array[SetPie
 	if session == null or island == null or island.layout == null:
 		return sites
 	var seed_value: Variant = session.world_state.get("run_seed", 0)
-	var cells: Dictionary[StringName, Vector2i] = standing(island.layout, seed_value if seed_value is int else 0, island.journey_index)
+	var run_seed: int = seed_value if seed_value is int else 0
+	var cells: Dictionary[StringName, Vector2i] = standing(island.layout, run_seed, island.journey_index)
+	cells.merge(ashore(island.built, run_seed, island.journey_index))
 	for id: StringName in cells:
 		var piece := GameState.content.get_entry(SET_PIECES, id) as SetPieceData
 		var site := SITE_SCENE.instantiate() as SetPieceSite

@@ -479,6 +479,14 @@ func _from_routes(found: Dictionary[StringName, String]) -> void:
 # the closed cooler; it floats on islands 3 to 5, past the bench islands. el-chapuzon's keeper reads its
 # piece's `contents` too (below).
 func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
+	# el-ahogado: what a chain's ship lays on her shore gives by its choices (the drowned man's letters).
+	for chain_id: StringName in _content.list_ids(&"chains"):
+		var ship: HullPlanData = (_content.get_entry(&"chains", chain_id) as ChainData).hull
+		if ship == null:
+			continue
+		for piece_id: StringName in ship.shore_pieces:
+			for choice: ChoiceData in (_content.get_entry(SetPieceSites.SET_PIECES, piece_id) as SetPieceData).choices:
+				_add_effects(found, choice.effects, "set piece %s" % piece_id)
 	var cooler: SetPieceData = NeveraDeriva.piece_of(_content)
 	if cooler == null:
 		return

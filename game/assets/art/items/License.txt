@@ -183,3 +183,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: libreta_ramon.png (a tan ration book with a small raft, a white sail over a blue hull, tied round the middle with rope), cuaderno_yunior.png (a blue school notebook with a white rocket on its cover), la_lista.png (loose white sheets ruled with short grey names, one line in red), menu_lancha.png (a dark board in a brown frame on two short legs, three white words that read nothing over a red lobster). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas letters icon (el-ahogado)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cartas_de_la_yuma.png (a clear plastic bag seen from the front, folded letters inside it with their lines of writing that read nothing, held round the middle by a red rubber band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
