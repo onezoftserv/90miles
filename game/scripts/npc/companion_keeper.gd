@@ -211,11 +211,31 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	if keeper != null and keeper.travel != null:
 		keeper.travel.party_moving.connect(_carry_all)
+	if keeper != null and session() != null:
+		session().player_rebound.connect(_on_player_rebound)
+
+
+# la-vuelta (coop-reconnect), every peer: a rider who rejoined at sea is the same rider, so who sails
+# with them is still aboard beside them and lands with them.
+func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void:
+	for id: StringName in members:
+		var at: int = members[id].riders.find(old_peer)
+		if at >= 0:
+			members[id].riders[at] = new_peer
 
 
 ## Whether NPC `id` has joined the party this run.
 func has_joined(id: StringName) -> bool:
 	return members.has(id)
+
+
+## Host, la-vuelta: whether NPC `id` joined and is still with the party: alive, and neither left
+## behind, stayed nor lost.
+func is_with_party(id: StringName) -> bool:
+	if not members.has(id):
+		return false
+	var member: Member = members[id]
+	return member.where != Where.GONE and member.fate == EndingRoleData.NpcEndState.ANY and _alive(member)
 
 
 ## What became of each companion met this run, on this peer: NPC id -> EndingRoleData.NpcEndState.
@@ -1246,13 +1266,17 @@ func _eats(item: ItemData, by: PlayerBody) -> bool:
 	return Spoilage.state_at(by, by.held_slot) != Spoilage.State.PODRIDO
 
 
-# Host, yunior: `member`'s feeder while that player can be followed (alive, on the island, neither
-# held nor taken), or null.
+# Host, yunior: `member`'s feeder while that player can be followed (alive, on the island and not at
+# sea, neither held nor taken), or null.
 func _feeder_of(member: Member) -> PlayerBody:
 	if not is_instance_valid(member.feeder) or member.feeder.is_queued_for_deletion():
 		return null
 	var player: PlayerBody = member.feeder
 	if player.left_island or player.captive or player.taken or not CoopSession.is_alive(player):
+		return null
+	# la-vuelta: at sea their body is out on the crossing, long before they count as off the island.
+	var run_session := session() if keeper != null else null
+	if run_session != null and run_session.has_left(run_session.peer_of(player)):
 		return null
 	return player
 

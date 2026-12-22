@@ -270,9 +270,9 @@ func _refusal(body: PlayerBody, rest: RestKeeper) -> RestKeeper.Note:
 	return RestKeeper.Note.NONE
 
 
-# Whether `body` may sit at all: alive, on its feet, free and on the island.
+# Whether `body` may sit at all: alive, on its feet, free, connected and on the island.
 func _can_sit(peer: int, body: PlayerBody) -> bool:
-	if body.meters.dead or body.meters.downed or body.meters.last_stand or body.captive:
+	if body.meters.dead or body.meters.downed or body.meters.last_stand or body.captive or _session.is_dropped(peer):
 		return false
 	return not body.left_island and not body.taken and not _session.has_left(peer)
 
