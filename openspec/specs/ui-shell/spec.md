@@ -2062,7 +2062,7 @@ While a creature holds the local player, the interact prompt SHALL show over the
 - **THEN** the prompt shows the key and "Zafarse: dale seguido", not the driftwood
 
 ### Requirement: Nothing covers the cutter's warning
-From a cutter's call to the end of its sweep or chase, on the crossing the viewer rides, the libreta's card SHALL not show: a page on show steps aside with the reading time it has left and comes back after, and a new page waits. No spoken need starts a speech bubble in that time; it waits as under a full screen. Each peer does this for its own screen. The same holds with exactly 1 player.
+From a cutter's call to the end of its sweep or chase, and while any other danger's call has the crossing's line row (crossing "A danger's call comes first"), on the crossing the viewer rides, the libreta's card SHALL not show: a page on show steps aside with the reading time it has left and comes back after, and a new page waits. No spoken need starts a speech bubble in that time; it waits as under a full screen. Each peer does this for its own screen. The same holds with exactly 1 player.
 
 #### Scenario: Solo, a page open as the cutter calls
 - **GIVEN** a solo player at sea reading a libreta page with 4 s left
@@ -2073,6 +2073,11 @@ From a cutter's call to the end of its sweep or chase, on the crossing the viewe
 - **GIVEN** a solo player at sea whose thirst falls below 25 after the call
 - **WHEN** the cutter passes
 - **THEN** the thirst line is said after the pass, not over the warning
+
+#### Scenario: Solo, a page open as a squall nears
+- **GIVEN** a solo player at sea, not tied down, reading a libreta page
+- **WHEN** the squall is 10 s away
+- **THEN** the page is hidden until they tie down or it has hit, and then shows for the time it had left
 
 ### Requirement: Smoke inland
 While somebody on the island whom this peer's player has not met stands out of the view, the player's HUD SHALL show one wisp of smoke at the view's edge, where the line from the view's centre to them leaves the raft-site arrow's frame: the nearest first, then the next. A person is met once the player has been within `met_tiles` (9) of them with them in view, and everyone within `camp_tiles` (10) of that person is met too. The smoke says that somebody is there, not who. There is none for a person whose data says they hide, in weather that keeps patrols in port or blinds sight, for a player at sea, held or taken, or under a screen, and it never covers a HUD window or an arrow. On the first `lines_a_run` (2) islands where it shows, the player remarks on it once, in a bubble only that peer sees. Each peer draws its own; nothing is sent and the simulation never changes. The numbers are data (`smoke_sign_tuning.tres`).

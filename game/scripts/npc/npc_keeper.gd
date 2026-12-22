@@ -656,13 +656,14 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 		_after_talk()
 
 
-# lo-que-me-pidieron: a line of a favour's offer was heard: the libreta keeps what was asked.
+# lo-que-me-pidieron: a line of a favour's offer was heard, or a reminder of it (all that a player back
+# on a new connection hears): the libreta keeps what was asked.
 func _note_offer(talk: NpcTalk, line_id: StringName) -> void:
 	var entry := talk.entry_of(line_id)
 	if entry == null:
 		return
 	for favour: QuestData in talk.favours:
-		if entry.state == StringName(NpcTalk.OFFER % favour.id):
+		if entry.state in [StringName(NpcTalk.OFFER % favour.id), StringName(NpcTalk.ACTIVE % favour.id)]:
 			offers_heard[favour.id] = true
 
 

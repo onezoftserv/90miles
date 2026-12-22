@@ -252,7 +252,7 @@ func test_a_crew_splits_the_watch_and_the_paddle() -> void:
 	assert_eq(crossing.early_beats().size(), 1, "the rock is called 7 s before it lands, 2 s before it shows")
 	assert_eq(hazards.early_marks().size(), 1, "with a mark at the north edge")
 	assert_eq(hazards.shown_beats().size(), 0, "while it is still beyond the sea")
-	assert_eq(hud.current_line(), "¡Piedra al frente! Rema.")
+	assert_eq(hud.current_line(), CrossingText.standard().rock_go_east[0], "on the course, with the way round it")
 	var deck := crossing.deck_rect()
 	rower.global_position = Vector2(deck.end.x - Crossing.PADDLE_INSET_PX, deck.get_center().y)
 	CrossingRig.hold(crossing, rower, 3.0)

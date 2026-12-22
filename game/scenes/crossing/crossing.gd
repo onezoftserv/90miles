@@ -1975,6 +1975,19 @@ func _paddle_in_reach(body: PlayerBody, peer: int, side: int) -> bool:
 	return false
 
 
+## piedra-al-frente: whether `peer` has a vessel afloat with a paddle.
+func may_paddle(peer: int) -> bool:
+	return not _paddles.is_empty() and vessel_of(peer).intact()
+
+
+## piedra-al-frente: whether `peer` holds a paddle now, as any peer sees its own rider.
+func is_at_paddle(peer: int) -> bool:
+	var body := body_of(peer)
+	if body == null or not body.intent.interact_held or rider_state(peer) != Rider.ABOARD or not may_paddle(peer):
+		return false
+	return _paddle_in_reach(body, peer, CrossingSteer.WEST) or _paddle_in_reach(body, peer, CrossingSteer.EAST)
+
+
 # Two paddles on the shared deck, just inside its west and east edges; or two beside each board,
 # for that board's rider. Swimmers' routes have none.
 func _make_paddles() -> void:
