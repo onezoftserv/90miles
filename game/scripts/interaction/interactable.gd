@@ -136,6 +136,12 @@ func bag_item(by: Node) -> StringName:
 	return &""
 
 
+## suelta-algo: the weight of what is tied up inside that item (a sealed bundle lying on the ground).
+func bag_heft() -> float:
+	var owner_node := get_parent()
+	return float(owner_node.call(&"bag_heft")) if owner_node != null and owner_node.has_method(&"bag_heft") else 0.0
+
+
 ## no-te-cabe: whether that item is water drawn here in cups, which a player with no room for the cup
 ## drinks on the spot (the well, the rain catcher, the still).
 func pours() -> bool:

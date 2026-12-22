@@ -35,6 +35,13 @@ enum Verb {
 }
 
 const NODE_NAME: StringName = &"HandWork"
+## lo-que-pico: the lines said when a try ends with no fish in the bag: the spear missed, nothing bit,
+## the net came up empty, or the catch lies at the fisher's feet for want of room.
+const MISSED: StringName = &"fish_missed"
+const NO_BITE: StringName = &"fish_no_bite"
+const NET_EMPTY: StringName = &"fish_net_empty"
+const NO_ROOM: StringName = &"fish_no_room"
+const CATCH_LINES: Array[StringName] = [MISSED, NO_BITE, NET_EMPTY, NO_ROOM]
 const PROMPTS: Dictionary[int, StringName] = {
 	Verb.CAST: &"net_cast",
 	Verb.THROW: &"net_throw",
@@ -233,42 +240,55 @@ func work(body: PlayerBody) -> Verb:
 	return verb
 
 
-# One cast: the energy, one use of the net, and what the dice bring up (what fits is kept).
+# lo-que-pico: `count` fish for `body`: into the bag, and what does not fit at their feet, said.
+func _land(body: PlayerBody, count: int) -> void:
+	var short: int = count - body.inventory.add(tuning.cast_item_id, count)
+	if short > 0:
+		body.inventory.overflowed.emit(tuning.cast_item_id, short)
+		body.fished.emit(NO_ROOM)
+
+
+# One cast: the energy, one use of the net, and what the dice bring up.
 func _cast(body: PlayerBody, slot: int) -> void:
 	var net: ItemData = ToolVerbs.held_item(body)
 	body.meters.spend_energy(tuning.cast_energy)
 	var caught: int = mini(_rolled_count(), maxi(net.catch_per_use, 0))
 	body.inventory.spend_use(slot)
 	if caught > 0:
-		body.inventory.add(tuning.cast_item_id, caught)
+		_land(body, caught)
 		# la-practica: a cast that brought something up is Pesca practice.
 		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
+	else:
+		body.fished.emit(NET_EMPTY)
 
 
 # la-pesquera: one strike of the spear: the energy and one use, caught or not, and a fish on the
-# tuning's share of strikes (what does not fit is lost).
+# tuning's share of strikes.
 func _strike(body: PlayerBody, slot: int) -> void:
 	body.meters.spend_energy(tuning.spear_energy)
 	body.inventory.spend_use(slot)
 	if _roll() < tuning.spear_chance:
-		if body.inventory.add(tuning.cast_item_id, 1) > 0:
-			# la-practica: a catch by hand in the shallows is Pesca practice, like the net's.
-			Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
+		_land(body, 1)
+		# la-practica: a catch by hand in the shallows is Pesca practice, like the net's.
+		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
+	else:
+		body.fished.emit(MISSED)
 
 
 # la-pesquera: one wait at the line from the shore: on the tuning's share a fish bit, one fish and
 # one use of the line; no bite costs nothing.
 func _wait_line(body: PlayerBody, slot: int) -> void:
 	if _roll() >= tuning.line_chance:
+		body.fished.emit(NO_BITE)
 		return
 	body.inventory.spend_use(slot)
 	# ladrones-de-pesca: a pelican or frigatebird that watched the wait long enough may take the fish
 	# off the line before it is landed.
 	if CatchThief.snatch(body, tuning.cast_item_id):
 		return
-	if body.inventory.add(tuning.cast_item_id, 1) > 0:
-		# la-practica: a fish on the line, like the stern line's.
-		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.LINE_CATCH)
+	_land(body, 1)
+	# la-practica: a fish on the line, like the stern line's.
+	Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.LINE_CATCH)
 
 
 # el-lazo: the item in hand leaves its slot with the uses it has and lies where the player stands,

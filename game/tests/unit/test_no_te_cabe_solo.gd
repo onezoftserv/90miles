@@ -45,7 +45,7 @@ func _lying(id: StringName) -> WorldItem:
 
 
 func _rows(on: Interactable, locale: String = "es") -> PackedStringArray:
-	return InteractPrompt.bag_lines(on, body, words, locale)
+	return InteractPrompt.bag_lines(on, body, words, locale, "G")
 
 
 func _well(poi_id: StringName) -> Well:
@@ -59,8 +59,8 @@ func test_the_prompt_says_there_is_no_slot_before_the_press() -> void:
 	_fill(1)
 	assert_eq(_rows(lying.interactable), PackedStringArray(), "with room it says nothing new")
 	_fill()
-	assert_eq(_rows(lying.interactable), PackedStringArray(["No te cabe: suelta algo."]))
-	assert_eq(_rows(lying.interactable, "en"), PackedStringArray(["No room: drop something."]))
+	assert_eq(_rows(lying.interactable), PackedStringArray(["No te cabe: suelta algo con [G]."]))
+	assert_eq(_rows(lying.interactable, "en"), PackedStringArray(["No room: drop something with [G]."]))
 	lying.interactable.use(body)
 	assert_eq(lying.count, 1, "and the press leaves it where it lies, as before")
 
@@ -69,8 +69,8 @@ func test_the_prompt_says_it_is_the_weight() -> void:
 	_load_up(&"bidon")
 	var lying := _lying(&"bidon")
 	assert_eq(body.inventory.room_for(&"bidon"), Inventory.Room.TOO_HEAVY)
-	assert_eq(_rows(lying.interactable), PackedStringArray(["Pesa mucho: suelta algo."]))
-	assert_eq(_rows(lying.interactable, "en"), PackedStringArray(["Too heavy: drop something."]))
+	assert_eq(_rows(lying.interactable), PackedStringArray(["Pesa mucho: suelta algo con [G]."]))
+	assert_eq(_rows(lying.interactable, "en"), PackedStringArray(["Too heavy: drop something with [G]."]))
 
 
 func test_a_thirsty_player_with_no_room_drinks_at_the_well() -> void:
@@ -93,7 +93,7 @@ func test_who_is_not_thirsty_wastes_no_cup() -> void:
 	var well := _well(&"lighthouse_well")
 	_fill()
 	body.meters.thirst = 100.0
-	assert_eq(_rows(well), PackedStringArray(["No te cabe: suelta algo."]))
+	assert_eq(_rows(well), PackedStringArray(["No te cabe: suelta algo con [G]."]))
 	well.use(body)
 	assert_eq(well.drawn, 0)
 	assert_true(well.bucket_up)
@@ -112,7 +112,7 @@ func test_nobody_drinks_the_pool_by_accident() -> void:
 	assert_eq(pool.item_id, POOL_WATER)
 	_fill()
 	body.meters.thirst = 10.0
-	assert_eq(_rows(pool), PackedStringArray(["No te cabe: suelta algo."]), "it has to be boiled")
+	assert_eq(_rows(pool), PackedStringArray(["No te cabe: suelta algo con [G]."]), "it has to be boiled")
 	pool.use(body)
 	assert_almost_eq(body.meters.thirst, 10.0, 0.01)
 	assert_eq(pool.drawn, 0)
@@ -139,7 +139,7 @@ func test_a_bare_palm_and_a_named_secret_refuse_nothing() -> void:
 	palm.coconuts = 1
 	body.get_parent().add_child(palm)
 	autofree(palm)
-	assert_eq(_rows(palm.interactable), PackedStringArray(["No te cabe: suelta algo."]), "nobody climbs it for nothing")
+	assert_eq(_rows(palm.interactable), PackedStringArray(["No te cabe: suelta algo con [G]."]), "nobody climbs it for nothing")
 	palm.coconuts = 0
 	assert_eq(_rows(palm.interactable), PackedStringArray())
 	palm.coconuts = 1

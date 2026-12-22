@@ -222,6 +222,8 @@ func _items() -> Dictionary:
 		var item := node as WorldItem
 		if item != null and not _lying.has(item.get_instance_id()):
 			_add(found, item.item_id, item.count, item.uses_left if item.uses_left >= 0 else INF, item.spoil_left_s if item.spoil_left_s >= 0.0 else INF)
+			# suelta-algo: and what is tied up in a bundle set down.
+			_count(item.bundle, found)
 	return found
 
 

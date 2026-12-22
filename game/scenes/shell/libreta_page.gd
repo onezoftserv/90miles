@@ -99,6 +99,11 @@ var way_out: PackedStringArray = []
 ## `errand_lines`, by name), after the ways off; read and emptied like them.
 var asked: PackedStringArray = []
 var _written_asked: PackedStringArray = []
+## el-recetario: what the viewer can make where they stand, and at a bench, with what each asks for
+## (Recetario, through the run HUD), after what was asked; read and emptied like them.
+var make_here: PackedStringArray = []
+var make_bench: PackedStringArray = []
+var _written_make: Array[PackedStringArray] = []
 # One column of name labels per fork marked (deal order, top to bottom), and each column's stop.
 var _fork_rows: Array[Array] = []
 var _fork_stops: PackedInt32Array = []
@@ -161,6 +166,8 @@ func follow() -> void:
 		_ways_at_ms = Time.get_ticks_msec() + WAYS_EVERY_MS
 		way_out = _ways_off()
 		var people: Node = session.get_node_or_null(NPCS_PATH)
+		make_here = _recipes(false)
+		make_bench = _recipes(true)
 		asked = people.call(&"errand_lines") if people != null else PackedStringArray()
 	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session), stop_path, next_heading)
 
@@ -177,7 +184,7 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	var album_version: Array = [album.album_seen.size(), album.album_killed.size()] if album != null else []
 	var book_seed: int = libreta.run_seed if libreta != null else 0
 	var book_seen: int = libreta.seen_to if libreta != null else 0
-	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading, way_out, asked]
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading, way_out, asked, make_here, make_bench]
 	if signature == _signature:
 		return
 	_signature = signature
@@ -192,10 +199,11 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	route_title.text = text.line(&"libreta_route", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
 	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
-	if pages != _pages or way_out != _written_ways or asked != _written_asked or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
+	if pages != _pages or way_out != _written_ways or asked != _written_asked or [make_here, make_bench] != _written_make or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
 		_pages = pages
 		_written_ways = way_out
 		_written_asked = asked
+		_written_make = [make_here, make_bench]
 		_notes_version = notes_version
 		_album_version = album_version
 		_written_locale = in_locale
@@ -209,6 +217,13 @@ func _ways_off() -> PackedStringArray:
 	if hud == null or not is_instance_valid(hud) or not hud.has_method(&"way_out_lines"):
 		return PackedStringArray()
 	return hud.call(&"way_out_lines")
+
+
+# el-recetario: Recetario's lines, asked the same way.
+func _recipes(at_bench: bool) -> PackedStringArray:
+	if hud == null or not is_instance_valid(hud) or not hud.has_method(&"recipe_lines"):
+		return PackedStringArray()
+	return hud.call(&"recipe_lines", at_bench)
 
 
 ## This peer's libreta in `run_session`, or null: the keeper's, made on first use once this peer's
@@ -425,6 +440,8 @@ func _write_pages() -> void:
 		child.queue_free()
 	_write_section(&"way_out_title", way_out)
 	_write_section(&"errand_title", asked)
+	_write_section(&"make_here_title", make_here)
+	_write_section(&"make_bench_title", make_bench)
 	for entry: Dictionary in _pages:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE

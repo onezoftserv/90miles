@@ -136,7 +136,7 @@ func test_the_line_names_the_give_key_beside_a_teammate() -> void:
 	assert_eq(hud.strip.item_line.text, "Coco · [F] Beber · [G] Dar: Papo")
 	session.body(PAPO).global_position = HERE + Vector2(40.0, 0.0)
 	hud.strip.refresh()
-	assert_eq(hud.strip.item_line.text, "Coco · [F] Beber", "out of reach: no give key")
+	assert_eq(hud.strip.item_line.text, "Coco · [F] Beber · [G] Soltar", "out of reach: the key sets it down")
 	assert_eq(InventoryStrip.with_give("Un nombre larguísimo de objeto · [F] Beber", "G", "Dar", "Papo"), "Un nombre larguísimo de objeto · [F] Beber", "dropped when it does not fit")
 	assert_eq(InventoryStrip.with_give("Agua de lluvia en un vaso · [F] Beber", "G", "Dar", "Papo"), "Agua de lluvia en un vaso · [F] Beber", "41 glyphs at most")
 	assert_eq(InventoryStrip.with_give("Vaso de agua · [F] Beber", "G", "Dar", "Un nombre muy largo"), "Vaso de agua · [F] Beber · [G] Dar", "the name goes first")

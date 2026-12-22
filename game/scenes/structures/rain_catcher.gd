@@ -42,6 +42,14 @@ func prompt_target(_by: Node, locale: String) -> String:
 	return item.get_display_name(locale) if item != null else ""
 
 
+## lo-que-espera: the line that says what an empty catcher waits for ("" while it holds water).
+func wait_key(_by: Node) -> StringName:
+	if cups > 0:
+		return &""
+	var raining: bool = climate != null and recipe != null and climate.weather_id == recipe.produce_on_weather_id
+	return &"wait_catcher_rain" if raining else &"wait_catcher_dry"
+
+
 ## desbaratar: a catcher holding water is not taken down; the water is taken first.
 func can_dismantle() -> bool:
 	return cups <= 0

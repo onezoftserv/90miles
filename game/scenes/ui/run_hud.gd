@@ -852,6 +852,15 @@ func way_out_lines() -> PackedStringArray:
 	return WayOut.lines(session, local_peer, objective_layout(), _text, CoopSession.locale_of(session))
 
 
+## el-recetario: what the viewer's player can make on the ground, or `at_bench`, and what it asks for,
+## for the libreta page.
+func recipe_lines(at_bench: bool) -> PackedStringArray:
+	var player: PlayerBody = session.body(local_peer) if session != null else null
+	if player == null or session.off_island(local_peer):
+		return PackedStringArray()
+	return Recetario.lines(player, at_bench, _text, CoopSession.locale_of(session))
+
+
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
 ## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
 ## note covers it (`paper_over_rows`) or a screen is over the run.
@@ -1112,6 +1121,8 @@ func _bind_local(player: PlayerBody) -> void:
 	_local_body = player
 	if not player.robbed.is_connected(_on_robbed):
 		player.robbed.connect(_on_robbed)
+	if not player.fished.is_connected(_on_fished):
+		player.fished.connect(_on_fished)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1139,6 +1150,12 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 		_thieves_told[thief] = true
 		told += " " + tip
 	notice.show_line(told, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+
+
+# lo-que-pico: the local player's try at fishing brought nothing up, or more than their bag holds.
+func _on_fished(line_key: StringName) -> void:
+	if is_instance_valid(session):
+		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo

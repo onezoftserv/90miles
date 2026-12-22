@@ -169,7 +169,27 @@ func test_the_lure_halves_the_lines_wait() -> void:
 	assert_eq(body.inventory.count_id(tuning.cast_item_id), 1, "a fish in half the time")
 
 
-func test_a_fish_that_does_not_fit_is_lost() -> void:
+func test_a_try_that_brings_nothing_says_so() -> void:
+	await reef.land(self, settings_path)
+	var body := reef.body
+	var work: HandWork = body.crafter.hand_work
+	watch_signals(body)
+	HandWork.roll = func() -> float: return 0.99
+	reef.in_hand(SPEAR)
+	reef.stand_on(reef.cell_of([T.SHALLOWS]))
+	assert_eq(work.work(body), HandWork.Verb.SPEAR)
+	assert_signal_emitted_with_parameters(body, "fished", [HandWork.MISSED])
+	reef.in_hand(LINE)
+	reef.stand_on(_walkable_cell(_near_deep))
+	assert_eq(work.work(body), HandWork.Verb.LINE)
+	assert_signal_emitted_with_parameters(body, "fished", [HandWork.NO_BITE])
+	for key: StringName in HandWork.CATCH_LINES:
+		for locale: String in ["es", "en"]:
+			assert_false(HudText.load_default().line(key, locale).is_empty(), "%s in %s" % [key, locale])
+
+
+# Re-pinned (lo-que-pico): it was lost, and nothing said so.
+func test_a_fish_that_does_not_fit_lies_at_the_feet() -> void:
 	await reef.land(self, settings_path)
 	var body := reef.body
 	var work: HandWork = body.crafter.hand_work
@@ -183,7 +203,8 @@ func test_a_fish_that_does_not_fit_is_lost() -> void:
 	reef.stand_on(reef.cell_of([T.SHALLOWS]))
 	HandWork.roll = func() -> float: return 0.0
 	assert_eq(work.work(body), HandWork.Verb.SPEAR)
-	assert_eq(body.inventory.count_id(tuning.cast_item_id), 0, "no room: the fish is lost")
+	assert_eq(body.inventory.count_id(tuning.cast_item_id), 0, "no room in the bag")
+	assert_eq(get_tree().root.find_children("*", "WorldItem", true, false).filter(func(node: Node) -> bool: return (node as WorldItem).item_id == tuning.cast_item_id and (node as Node2D).global_position.distance_to(body.global_position) < 24.0).size(), 1, "it lies at their feet")
 	assert_eq(body.inventory.slots[slot].uses_left, _item(SPEAR).durability - 1, "and the strike was spent")
 
 

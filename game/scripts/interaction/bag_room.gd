@@ -20,7 +20,7 @@ static func why(on: Interactable, player: PlayerBody) -> Inventory.Room:
 	var id: StringName = on.bag_item(player)
 	if id.is_empty():
 		return Inventory.Room.ROOM_OK
-	var room: Inventory.Room = player.inventory.room_for(id)
+	var room: Inventory.Room = player.inventory.room_for(id, on.bag_heft())
 	return room if room == Inventory.Room.TOO_HEAVY or room == Inventory.Room.NO_SLOT else Inventory.Room.ROOM_OK
 
 

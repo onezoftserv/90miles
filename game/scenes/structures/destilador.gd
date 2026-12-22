@@ -58,6 +58,13 @@ func prompt_target(_by: Node, locale: String) -> String:
 	return item.get_display_name(locale) if item != null else ""
 
 
+## lo-que-espera: the line that says what an empty still waits for ("" while it holds water).
+func wait_key(_by: Node) -> StringName:
+	if cups > 0:
+		return &""
+	return &"wait_still_drips" if dripping else &"wait_still_dark"
+
+
 ## A still holding water is not taken down; the water is taken first.
 func can_dismantle() -> bool:
 	return cups <= 0

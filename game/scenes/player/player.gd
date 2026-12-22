@@ -11,6 +11,9 @@ signal fell
 ## dicho-a-tiempo: the creature `thief` took one `item_id` out of the bag (on the host as it happens; on
 ## the robbed player's own peer when the host tells it).
 signal robbed(item_id: StringName, thief: StringName)
+## lo-que-pico: what a finished try at fishing by hand came to when no fish went in the bag, as the key
+## of its line (HandWork.CATCH_LINES); on the host as it happens, on the fisher's own peer when told.
+signal fished(line_key: StringName)
 
 ## Every player body, for teammate checks.
 const GROUP: StringName = &"players"

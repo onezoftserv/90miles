@@ -208,7 +208,8 @@ func test_in_a_solo_run_the_strip_and_the_window() -> void:
 	card.open_keys()
 	await wait_process_frames(3)
 	var screen: KeysScreen = card.keys_screen
-	assert_false(screen.key_buttons.has(&"give_item"), "nobody to give to in a solo run")
+	assert_true(screen.key_buttons.has(&"give_item"), "a solo run sets things down with it")
+	assert_false(screen.key_buttons.has(&"quick_chat"), "and has nobody to talk to")
 	assert_true(VIEW.encloses((screen.get_node(^"Panel") as Control).get_global_rect()))
 	screen.key_buttons[&"use_item"].pressed.emit()
 	await _key(KEY_T, true)

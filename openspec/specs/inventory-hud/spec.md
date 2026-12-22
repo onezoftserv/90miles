@@ -72,7 +72,7 @@ The line above the strip SHALL read the selected item's Spanish name and, when i
 #### Scenario: Name, key and verb
 - **GIVEN** a solo player on the keyboard with screen slot 1 selected and holding coco
 - **WHEN** the strip is drawn
-- **THEN** the line reads "Coco · [F] Beber"; with driftwood selected it reads "Madera de la costa" alone
+- **THEN** the line reads "Coco · [F] Beber · [G] Soltar" (suelta-algo); with driftwood selected it reads "Madera de la costa · [G] Soltar"
 
 #### Scenario: The longest line
 - **GIVEN** a co-op player with a rain cup selected, 0.5 tiles from a downed teammate whose name has 16 characters
@@ -234,12 +234,12 @@ Pressing interact when this peer's candidate is a workbench SHALL open the craft
 - **THEN** the list opens on the press and closes when they leave reach, and the clock kept running
 
 ### Requirement: Crafting list contents
-The list SHALL show every known workbench recipe and every known build-site recipe whose output is a structure, sorted by each recipe's list order from its recipe file (lower first) and, within one order, by Spanish name. The structures a new player needs first carry the lowest orders (the fire, then the rain catcher), so the list opens with "Fogata" highlighted however many item recipes the bench offers; a recipe that sets no order sorts after them. The highlighted row lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido con: <tool>", the first item by Spanish name that has the capability. Anything carried fewer times than needed is dimmed; the speed-up tool never is. A workbench recipe missing anything is dimmed; a build-site row never is. The panel's last line names the keys that move the highlight and make the recipe, for the device in use ("[↑/↓] Mover  [E] Hacer"). Solo the same.
+The list SHALL show every known workbench recipe and every known build-site recipe whose output is a structure, sorted by each recipe's list order from its recipe file (lower first), within one order what the player can make as the list opens first, and then by Spanish name; nothing changes place while it is open. The structures a new player needs first carry the lowest orders (the fire, the rain catcher, then the two ropes the raft needs), so the list opens with "Fogata" highlighted however many item recipes the bench offers; a recipe that sets no order sorts after them. The highlighted row lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido con: <tool>", the first item by Spanish name that has the capability. Anything carried fewer times than needed is dimmed; the speed-up tool never is. An item recipe whose name is not that of what it makes ends with "Sale: <count> <item>". While recipes lie above or below the rows on show, the first or last row carries how many at its right end ("↑ 2", "↓ 5"). A workbench recipe missing anything is dimmed; a build-site row never is. The panel's last line names the keys that move the highlight and make the recipe, for the device in use ("[↑/↓] Mover  [E] Hacer"). Solo the same.
 
 #### Scenario: The sandbar's list
 - **GIVEN** a solo player at the hut's workbench carrying 3 driftwood and no tinder
 - **WHEN** the list opens
-- **THEN** it reads "Fogata" then "Recogedor de lluvia" and after them the item recipes by Spanish name, and with "Fogata" highlighted it shows "3/3 Madera de la costa", a dimmed "0/1 Yesca" and "Más rápido con: Fosforera", and the "Fogata" row itself is not dimmed
+- **THEN** it reads "Fogata", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos" and after them the item recipes by Spanish name, with "↓ 5" on the last row on show, and with "Fogata" highlighted it shows "3/3 Madera de la costa", a dimmed "0/1 Yesca" and "Más rápido con: Fosforera", and the "Fogata" row itself is not dimmed
 
 #### Scenario: Partly carried
 - **GIVEN** the same player carrying 2 driftwood instead
@@ -249,7 +249,7 @@ The list SHALL show every known workbench recipe and every known build-site reci
 #### Scenario: A new item recipe never displaces the fire
 - **GIVEN** a solo player at the hut's workbench and a known workbench recipe named "Anzuelo" that sets no list order
 - **WHEN** the list opens
-- **THEN** "Fogata" is the first row and highlighted, and "Anzuelo" comes after "Recogedor de lluvia"
+- **THEN** "Fogata" is the first row and highlighted, and "Anzuelo" comes after "Trenzar trapos"
 
 #### Scenario: Long rows
 - **GIVEN** a row longer than the panel's 29 characters
@@ -259,6 +259,11 @@ The list SHALL show every known workbench recipe and every known build-site reci
 #### Scenario: A new recipe file
 - **WHEN** a writer adds a workbench recipe `.tres`
 - **THEN** the list shows it with no script change
+
+#### Scenario: Solo, what can be made now
+- **GIVEN** a solo player carrying one driftwood, one cloth and one dry grass
+- **WHEN** the list opens
+- **THEN** "Mechón" is the first row after the two ropes, and "Torcer soga" highlighted shows "Sale: 1 Soga"
 
 ### Requirement: Choosing a recipe
 The list's highlight SHALL move with the up and down arrows, D-pad up and down, the mouse wheel and the pointer; interact (E, gamepad A) or a click chooses the highlighted row. Choosing sends the craft request for that recipe and bench to the host, which starts the craft or places the site, and closes the list. A dimmed row, or a build-site recipe whose site is still unfinished on the island, is refused on this peer with a Spanish reason: nothing is sent and the list stays open. Solo the same.
@@ -773,9 +778,9 @@ A crossing prompt that names the vessel (tie down, untie, climb aboard) SHALL na
 - **THEN** it reads "[E] Subir a tu tabla"
 
 ### Requirement: Give button
-The HUD SHALL offer the hand-over (coop-networking "Hand-over") through its own input action, `give_item`: G on the keyboard and Y on a gamepad, bound to no other project action. While a standing teammate is within 1 tile, holding the button for 0.4 s (`handover_hold_s` in `party_tuning.tres`) sends the request for the selected slot and the nearest such teammate; the selected slot's ring fills during the hold. One press sends at most one request, however long it is held. Letting go, changing the selection, the slot's item changing, the teammate leaving reach, or a screen, the pause menu or the crafting list taking the input cancels the hold. The button does nothing while the use button's hold is under way. Before it starts the hold, the HUD checks the hand-over as the host will, on the state its peer sees; a hand-over that would be refused shows its line and sends nothing, and a refusal the host sends back shows the same line. With no standing teammate within reach the button does nothing and shows nothing.
+The HUD SHALL offer the hand-over (coop-networking "Hand-over") through its own input action, `give_item`: G on the keyboard and Y on a gamepad, bound to no other project action. While a standing teammate is within 1 tile, holding the button for 0.4 s (`handover_hold_s` in `party_tuning.tres`) sends the request for the selected slot and the nearest such teammate; the selected slot's ring fills during the hold. One press sends at most one request, however long it is held. Letting go, changing the selection, the slot's item changing, the teammate leaving reach, or a screen, the pause menu or the crafting list taking the input cancels the hold. The button does nothing while the use button's hold is under way. Before it starts the hold, the HUD checks the hand-over as the host will, on the state its peer sees; a hand-over that would be refused shows its line and sends nothing, and a refusal the host sends back shows the same line. With no standing teammate within reach the same hold sets the whole selected stack down (crafting-inventory "Setting a stack down"); a stack that may not be set down shows why, and a teammate who steps into reach during that hold cancels it.
 
-With exactly 1 player the button never does anything, shows no line and sends no request.
+With exactly 1 player the button never gives: it always sets down.
 
 #### Scenario: A client gives with G
 - **GIVEN** a client whose player carries 3 coconuts in the selected slot, beside the host's player
@@ -785,17 +790,17 @@ With exactly 1 player the button never does anything, shows no line and sends no
 #### Scenario: Nobody in reach
 - **GIVEN** a co-op player whose teammates are all more than 1 tile away
 - **WHEN** they hold the give button
-- **THEN** nothing is sent and no line shows
+- **THEN** no hand-over is sent and the selected stack lies at their feet
 
 #### Scenario: Solo
 - **GIVEN** a 1-player run, offline, the player carrying 2 coconuts
 - **WHEN** they hold the give button for 0.7 s
-- **THEN** nothing is sent, no refusal line shows and they still carry 2 coconuts
+- **THEN** no hand-over is sent, no refusal line shows and the 2 coconuts lie at their feet; a tap leaves them in the bag
 
 ### Requirement: Give key on the item line
 While a standing teammate is within 1 tile and the player is not on a crossing, the selected item's line SHALL end with the give key, the give verb and that teammate's name: "Coco · [F] Beber · [G] Dar: Papo". When that does not fit the line's 41 glyphs the name is left out ("· [G] Dar"), and when that does not fit either the give part is left out; the button works all the same. The verb comes from `hud_text.tres` (`give`) and the key follows the device.
 
-With exactly 1 player the line never names the give key.
+With no teammate in reach the line ends with "· [G] Soltar" instead, when it fits and the stack may be set down. With exactly 1 player it is always that.
 
 #### Scenario: Beside a teammate
 - **GIVEN** a player with a coconut selected and a teammate named Papo half a tile away
@@ -805,17 +810,17 @@ With exactly 1 player the line never names the give key.
 #### Scenario: The teammate walks off
 - **GIVEN** that line showing
 - **WHEN** Papo moves 2.5 tiles away
-- **THEN** the line reads "Coco · [F] Beber"
+- **THEN** the line reads "Coco · [F] Beber · [G] Soltar"
 
 #### Scenario: Solo
 - **GIVEN** a 1-player run with a coconut selected
 - **WHEN** the line is shown
-- **THEN** it reads "Coco · [F] Beber"
+- **THEN** it reads "Coco · [F] Beber · [G] Soltar"
 
 ### Requirement: Hand-over refusals and floats
 A refused hand-over SHALL show a line from `hud_text.tres` on the refusal line: "%s no puede con más peso." for a receiver at the weight limit and "%s no tiene dónde meterlo." for one with no slot, each naming the receiver; "Eso es tuyo, no se da." for a keepsake; "En plena travesía no se puede." on a crossing; and "Ahora no se puede." for anything else. A hand-over the host makes SHALL float "-1 <item>" over the giver and "+1 <item>" over the receiver on every peer that shows them, with the item's name from its content file, in the change floats' place and manner.
 
-With exactly 1 player none of these lines and floats can appear.
+A stack that may not be set down SHALL say why in the same place: "Eso es tuyo, no se suelta.", "Lo llevas puesto. Quítatelo primero.", "Aquí se lo traga el mar. Suéltalo en tierra.", and on a crossing the line above. With exactly 1 player only these can appear.
 
 #### Scenario: The receiver is loaded
 - **GIVEN** a client's player with a coconut selected beside the host's player, named Yuni, who carries 30 of 30 weight
@@ -829,7 +834,7 @@ With exactly 1 player none of these lines and floats can appear.
 
 #### Scenario: Solo
 - **GIVEN** a 1-player run
-- **WHEN** the player presses the give button with any item selected
+- **WHEN** the player presses the give button with a coconut selected, on land
 - **THEN** no refusal line and no float shows
 
 ### Requirement: Who needs it more
@@ -925,7 +930,7 @@ While the card button (`item_card`) is held and the selected slot holds an item,
 - **THEN** the use is listed as one's own, with what it cures
 
 ### Requirement: The card says only what the run does
-The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "la turbonada se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. Fields the simulation does not read (cooking results at the time of this change) SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
+The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "la turbonada se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. An item that roasts SHALL have a row with the seconds it takes and what it becomes ("Candela 20 s: Pescado asado"), and one that dries a row with what the sun makes of it. Fields the simulation does not read SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
 
 #### Scenario: An item that never spoils
 - **GIVEN** an item whose spoilage field is 0 or missing
@@ -941,6 +946,11 @@ The card SHALL show a row only for item data the simulation acts on. What gear c
 - **GIVEN** a yarey hat in a slot, not worn
 - **WHEN** its card shows
 - **THEN** a dim row reads "Puesto: calor -30%, la turbonada se lo lleva", and once the hat is worn the same row is plain
+
+#### Scenario: A raw fish, solo
+- **GIVEN** exactly one player with a raw fish selected
+- **WHEN** its card shows
+- **THEN** it reads "Candela 20 s: Pescado asado" and "Tendido al sol: Pescao salao"
 
 ### Requirement: The card fits the HUD
 The card SHALL be a HUD window of the window kit, centred above the notice row, inside the 640×360 view at any number of rows up to its limit, and SHALL NOT overlap the meters window, the clock, the notice row, the item line or the slots. The interact prompt SHALL keep clear of it as of any HUD window. While the selected slot holds an item, a hint beside the strip SHALL name the card button for the last device used. The card SHALL NOT change the inventory, the meters or anything the host owns.

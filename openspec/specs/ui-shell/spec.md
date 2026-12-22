@@ -670,17 +670,17 @@ The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ma
 - **THEN** Papo's game shows the title, and the host's HUD lists Papo as "Desconectado" while his player waits
 
 ### Requirement: Controles card
-A Controles card SHALL list each control with its keyboard key and its gamepad buttons, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, giving an item (coop-hands), picking an item, the item's card, the crafting list, quick chat, the menu, the map and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat and giving an item are marked "(en grupo)", and a solo run leaves both out.
+A Controles card SHALL list each control with its keyboard key and its gamepad buttons, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, giving or setting down an item (coop-hands, suelta-algo), picking an item, the item's card, the crafting list, quick chat, the menu, the map and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat is marked "(en grupo)", and a solo run leaves it out.
 
 #### Scenario: The card in a solo run
 - **GIVEN** a solo run, offline, with exactly 1 player and the run menu open
 - **WHEN** the player picks "Controles"
-- **THEN** the card shows "Interactuar" with "E" and "A", "Menú" with "Esc" and "Start", no quick chat row and no give row, in a dark window inside the 640×360 view
+- **THEN** the card shows "Interactuar" with "E" and "A", "Menú" with "Esc" and "Start", "Dar o soltar objeto" with "G" and "Y", no quick chat row, in a dark window inside the 640×360 view
 
 #### Scenario: The give row in co-op
 - **GIVEN** a host with a client in a run and the run menu open
 - **WHEN** the host picks "Controles"
-- **THEN** the card shows "Dar objeto" with "G" and "Y" under "Usar objeto"
+- **THEN** the card shows "Dar o soltar objeto" with "G" and "Y" under "Usar objeto"
 
 #### Scenario: The card follows the bindings
 - **GIVEN** the interact action bound to F instead of E
@@ -1469,12 +1469,17 @@ While this peer's own player rests, its screen SHALL be covered by the screen fa
 - **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla pa' levantarte"; when they get up the lines go and the cover clears
 
 ### Requirement: Rest button and hint
-The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; otherwise no hint. A solo player sees the same hint.
+The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" (followed by the hours of sleep dawn still asks, "(5 h y descansas)", or by "(ya no descansas)" when the night left is too short for them) with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; a player awake at night with nowhere to sleep reads "Fogatica y [R] al lado: la noche vuela" once a night, for `night_tip_s` (10) after `night_tip_after_s` (8) of it, while at least `night_tip_left_s` (90) of night is left, the island's raft is not built and no threat is known; otherwise no hint. A line too wide for the room beside the meters window goes under it. A solo player sees the same hint.
 
 #### Scenario: The hint follows the place
 - **GIVEN** one offline player at 12:40
 - **WHEN** they stand in shade, then in the sun, then at night by a lit fire, then the fire goes out
-- **THEN** the hint reads "[R] Echar una siesta", nothing, "[R] Acostarte a dormir", nothing
+- **THEN** the hint reads "[R] Echar una siesta", nothing, "[R] Acostarte a dormir (5 h y descansas)", nothing
+
+#### Scenario: Solo, told how the night goes by
+- **GIVEN** one offline player on their feet at nightfall, with no fire or roof near and the raft not built
+- **WHEN** 9 s pass, then 10 more
+- **THEN** the strip reads "Fogatica y [R] al lado: la noche vuela", then nothing for the rest of that night
 
 ### Requirement: Ánima keys
 While the local player is dead and watches a living teammate in co-op, the HUD SHALL show one hint line above the watching line naming three keys (interact: Señalar, use: Avisar, give: Arrimar) for the device in use, and pressing one SHALL ask the host to do it at the spot the player looks at: the mouse's place in the world on a keyboard, the walk stick's lean from the watched teammate on a gamepad, kept within reach of that teammate. The local player sees a faint cursor at that spot; nobody else does. A player who only waits on the shore has no such keys. Solo: the HUD has no ánima keys, hint or cursor.
