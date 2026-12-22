@@ -62,7 +62,7 @@ Work: 90 Millas trees and plants (las-matas-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: manzanillo_arbol.png (the manchineel, four frames of 56x60: a wide crown of glossy leaves with small green apples, two more on the ground, and its white sap dripping in the last two). Painted by tools/art/plants.py and built by tools/art/creatures.py.
+Files: manzanillo_arbol.png (the manchineel, four frames of 56x60: a wide dark crown of glossy leaves with small yellow-green apples in pairs, two more on the ground, and its white sap dripping in the last two). Painted by tools/art/plants.py and built by tools/art/creatures.py.
 
 Work: 90 Millas boats, ships and docks (barcos-de-verdad)
 Author: 90 Millas
