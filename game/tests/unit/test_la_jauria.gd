@@ -480,6 +480,8 @@ func test_solo_meat_handed_over_feeds_a_dog_even_a_cowed_one() -> void:
 	_watch(1.0, body, [dog])
 	assert_true(_brain(dog).cowed)
 	body.global_position = dog.position + Vector2(TILE, 0.0)
+	# The first meal emptied the stack in hand: another is taken up.
+	_hold(body, FISH, 0)
 	assert_true(Feeding.feed(dog, body), "a cowed dog still takes meat")
 	assert_eq(body.inventory.count_id(FISH), 1)
 	assert_eq(_bite_times.size(), 0, "and it never bit")

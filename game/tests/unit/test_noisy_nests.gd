@@ -150,7 +150,7 @@ func test_solo_the_colony_screams_and_the_scream_is_a_noise_the_patrol_can_answe
 	assert_eq(spawned.size(), 2, "two gulls go up")
 	assert_eq((spawned[0] as Creature).data.id, &"seagull")
 	_pace(body, MovementStep.Move.RUN, 14.0)
-	assert_lte(spawned.size(), 4, "a second swarm only tops the gulls up")
+	assert_eq(spawned.size(), 2, "a second swarm adds no gulls")
 
 
 func test_solo_the_fishermans_dog_barks_at_a_runner_and_at_a_noise_but_not_at_its_own_kind() -> void:

@@ -207,7 +207,7 @@ func _steal(creature: Creature, world: CreatureWorld, stash: WorldItem) -> void:
 	var taken: int = world.take_from_pickup(stash, creature.data.steal_count)
 	if taken <= 0:
 		return
-	creature.carried[id] = creature.carried.get(id, 0) + taken
+	creature.carry(id, taken, stash.uses_left, stash.spoil_left_s)
 	_flee_dir = (creature.position - stash.position).normalized()
 	if _flee_dir == Vector2.ZERO:
 		_flee_dir = Vector2.UP
@@ -230,9 +230,12 @@ func shoo(creature: Creature, by: Node2D) -> bool:
 	var session := CoopSession.of(creature)
 	for id: StringName in creature.carried:
 		var count: int = creature.carried[id]
-		var left: int = count - body.inventory.add(id, count)
+		var left: int = count - body.inventory.add(id, count, creature.carried_uses(id), creature.carried_spoil(id))
 		if left > 0 and session != null:
-			session.spawn_pickup(id, left, creature.position)
+			var dropped := session.spawn_pickup(id, left, creature.position)
+			if dropped != null:
+				dropped.uses_left = creature.carried_uses(id)
+				dropped.spoil_left_s = creature.carried_spoil(id)
 	creature.carried.clear()
 	creature.interactable.enabled = false
 	creature.queue_free()

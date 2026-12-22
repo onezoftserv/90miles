@@ -35,6 +35,10 @@ func names() -> Array[StringName]:
 	return [&"ESCORT", &"STALK", &"STRIKE", &"RETREAT"]
 
 
+func is_after_someone() -> bool:
+	return chase_target != null or prey != null
+
+
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	var crossing: Crossing = world.crossing
 	if crossing == null:
