@@ -1060,3 +1060,24 @@ When the host accepts a promise, the candle at that island's promise point SHALL
 #### Scenario: A joiner
 - **WHEN** a player joins after the promise was made on this island
 - **THEN** the candle burns on their screen
+
+### Requirement: A held player on their own screen
+The host SHALL send each player's held state to every peer. While it holds, a client SHALL predict no step of its own player, so the body stays where the host's creature has it, and its interact presses SHALL still reach the host's escape roll. Solo, the one peer is the host and the rule changes nothing.
+
+#### Scenario: A client dragged by a crocodile
+- **GIVEN** a host and a client, a crocodile holding the client's player
+- **WHEN** the client holds a direction key
+- **THEN** its own screen shows its player where the host drags them, and its mash frees them on the host and then on its screen
+
+### Requirement: The patrol plane on every peer
+The plane's keeper SHALL stand on every peer at the same path from the same roll. The host SHALL decide when it comes, whom it flies over, what it sees and where the box lies, and SHALL send each pass, the sighting and its going to every client in the run; a joiner during a pass SHALL get it as far along as it is and read no line. Solo: nothing is sent.
+
+#### Scenario: A client in the open
+- **GIVEN** a host under a roof and a client standing in the open
+- **WHEN** the plane passes over the client
+- **THEN** both read that it has seen them, both see the drop, and the same pick-ups lie on both
+
+#### Scenario: A joiner during a pass
+- **GIVEN** a pass 5 s along
+- **WHEN** a player joins
+- **THEN** their plane flies on from there on the same line, and they read nothing

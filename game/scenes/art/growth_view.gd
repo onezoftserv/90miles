@@ -1,0 +1,141 @@
+class_name GrowthView
+extends TileMapLayer
+## monte-adentro (art-pass "Trees and plants on the ground", "Nobody is lost behind a tree"): the trees,
+## shrubs and low plants of the island, set from the ground's TerrainPaint (`growth`) of the TerrainView
+## beside it and y-sorted with the palms, the players and what lies on the ground. Drawing only: its
+## tiles have no physics, navigation or occlusion, and it changes nothing it reads.
+## - A tall piece turns see-through round a body or a thing standing behind it (growth.gdshader):
+##   every player, and the nearest things on the screen (creatures, people, pick-ups, structures). What
+##   the game keeps from the player (a creature dug in, a cache still buried) never clears one.
+## - A cell the machete cut (TrochaKeeper) loses its piece.
+
+## The TerrainView whose ground this grows on, a sibling.
+const GROUND: NodePath = ^"../Terrain"
+## As many points as the shader takes.
+const POINTS: int = 16
+## How often the things behind the trees are looked up, in seconds; players are followed every frame.
+const LOOK_EVERY_S: float = 0.15
+## How far round a point a tree turns see-through, in px: a player's figure, and a thing's.
+const PLAYER_RADIUS: float = 30.0
+const THING_RADIUS: float = 20.0
+const GROUPS: Array[StringName] = [Creature.GROUP, NpcBody.GROUP, CompanionState.GROUP, Interactable.GROUP, PlayerBody.STRUCTURE_GROUP]
+const CREATURE_LOOK: NodePath = ^"Look"
+
+## Cells whose piece was cut away this stay.
+var cut_cells: Dictionary[Vector2i, bool] = {}
+
+var _drawn: TerrainPaint = null
+var _cut_count: int = 0
+var _since_s: float = 0.0
+# The things behind a tree at the last look, each kept by its node.
+var _things: Array[Node2D] = []
+
+
+func _init() -> void:
+	add_to_group(&"art_view")
+
+
+func _ready() -> void:
+	_follow()
+
+
+func _process(delta: float) -> void:
+	_follow()
+	if _drawn == null or _drawn.growth.is_empty():
+		return
+	_since_s += delta
+	if _since_s >= LOOK_EVERY_S:
+		_since_s = 0.0
+		_clear_cut()
+		_things = _behind_trees()
+	(material as ShaderMaterial).set_shader_parameter(&"seen", seen_points())
+
+
+## The points round which the trees in front are see-through now, at most POINTS of them, each (x, y,
+## radius) in the world with y at the feet, the unused ones with radius 0.
+func seen_points() -> PackedVector3Array:
+	var found := PackedVector3Array()
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		var body := node as Node2D
+		if body != null and body.is_visible_in_tree() and found.size() < POINTS:
+			found.append(Vector3(body.global_position.x, body.global_position.y, PLAYER_RADIUS))
+	for thing: Node2D in _things:
+		if found.size() >= POINTS:
+			break
+		if is_instance_valid(thing):
+			found.append(Vector3(thing.global_position.x, thing.global_position.y, THING_RADIUS))
+	found.resize(POINTS)
+	return found
+
+
+# Sets the tiles again when the ground beside it is another one; a tide keeps the same growth.
+func _follow() -> void:
+	var view := get_node_or_null(GROUND) as TerrainView
+	var paint: TerrainPaint = view.paint if view != null else null
+	if paint == _drawn:
+		return
+	var same: bool = paint != null and _drawn != null and is_same(paint.growth, _drawn.growth)
+	_drawn = paint
+	if same:
+		return
+	clear()
+	cut_cells.clear()
+	_cut_count = 0
+	if paint == null:
+		return
+	for cell: Vector2i in paint.growth:
+		var piece: Vector3i = paint.growth[cell]
+		set_cell(cell, piece.x, Vector2i(piece.y, 0))
+
+
+# The trail's new cells lose their piece.
+func _clear_cut() -> void:
+	var keeper: TrochaKeeper = null
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		keeper = TrochaKeeper.of(CoopSession.of(node))
+		if keeper != null:
+			break
+	if keeper == null or keeper.cut_cells.size() == _cut_count:
+		return
+	_cut_count = keeper.cut_cells.size()
+	for cell: Vector2i in keeper.cut_cells:
+		if not cut_cells.has(cell):
+			cut_cells[cell] = true
+			erase_cell(cell)
+
+
+# The things on the screen with a tall piece in front of them, nearest the middle of the screen first.
+func _behind_trees() -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	for group: StringName in GROUPS:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var thing := _thing(node)
+			if thing == null or not view.has_point(thing.global_position) or not thing.is_visible_in_tree():
+				continue
+			if is_covered(local_to_map(to_local(thing.global_position))) and not found.has(thing):
+				found.append(thing)
+	var middle: Vector2 = view.get_center()
+	found.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.global_position.distance_squared_to(middle) < b.global_position.distance_squared_to(middle))
+	return found.slice(0, POINTS)
+
+
+## Whether a tall piece standing in front of `cell` can cover what stands on it.
+func is_covered(cell: Vector2i) -> bool:
+	for y: int in range(0, GrowthRule.COVER_ROWS + 1):
+		for x: int in range(-GrowthRule.COVER_SIDE, GrowthRule.COVER_SIDE + 1):
+			var at: Vector2i = cell + Vector2i(x, y)
+			if _drawn.growth.get(at, Vector3i.ZERO).z > 0 and not cut_cells.has(at):
+				return true
+	return false
+
+
+# The body or thing `node` stands for, or null for one that is not drawn or that nobody has found yet:
+# of the things that can be used, only the pick-ups.
+static func _thing(node: Node) -> Node2D:
+	if node is Interactable:
+		return node.get_parent() as WorldItem
+	if node is Creature:
+		var look := node.get_node_or_null(CREATURE_LOOK) as CreatureLook
+		return node as Node2D if look == null or look.sprite.visible else null
+	return node as Node2D
