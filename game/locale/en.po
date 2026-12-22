@@ -706,6 +706,9 @@ msgstr "Join"
 msgid "Usar objeto"
 msgstr "Use item"
 
+msgid "Vibración del mando"
+msgstr "Controller vibration"
+
 msgid "Volumen"
 msgstr "Volume"
 

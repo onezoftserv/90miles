@@ -21,6 +21,7 @@ var settings: GameSettings = GameSettings.new()
 @onready var hold_box: CheckBox = %HoldToBreakFree
 @onready var press_box: CheckBox = %OnePress
 @onready var pace_box: CheckBox = %TogglesPace
+@onready var vibration_box: CheckBox = %Vibration
 @onready var back_button: Button = %Back
 
 
@@ -48,6 +49,11 @@ func _ready() -> void:
 	pace_box.toggled.connect(func(on: bool) -> void:
 		settings.toggles_pace = on
 		_keep())
+	vibration_box.toggled.connect(func(on: bool) -> void:
+		settings.vibration = on
+		_keep()
+		# Felt as it is turned on.
+		PadShake.shake(PadShake.SAMPLE, PadShake.SAMPLE_S))
 	back_button.pressed.connect(closed.emit)
 
 
@@ -60,6 +66,7 @@ func ask(source: GameSettings) -> void:
 	hold_box.set_pressed_no_signal(settings.hold_to_break_free)
 	press_box.set_pressed_no_signal(settings.one_press)
 	pace_box.set_pressed_no_signal(settings.toggles_pace)
+	vibration_box.set_pressed_no_signal(settings.vibration)
 	Letra.dress(sample)
 	size_picker.grab_focus()
 

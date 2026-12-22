@@ -193,6 +193,8 @@ pitch_spread = 0.08
 min_interval_s = 0.06
 fade_s = 1.0
 generated = true
+rumble = Vector2(0.3, 0.5)
+rumble_s = 0.15
 
 [sub_resource type="Resource" id="Resource_hurt_big"]
 script = ExtResource("2_data")
@@ -205,6 +207,8 @@ pitch_spread = 0.05
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+rumble = Vector2(0.5, 1)
+rumble_s = 0.3
 
 [sub_resource type="Resource" id="Resource_hurt_drain"]
 script = ExtResource("2_data")
@@ -255,6 +259,8 @@ fade_s = 1.0
 generated = true
 caption_es = "Golpe al casco"
 caption_en = "Hull hit"
+rumble = Vector2(0.2, 0.7)
+rumble_s = 0.25
 
 [sub_resource type="Resource" id="Resource_loudhailer"]
 script = ExtResource("2_data")
@@ -651,6 +657,8 @@ fade_s = 1.0
 generated = true
 caption_es = "Rugido"
 caption_en = "Roar"
+rumble = Vector2(0.3, 0.5)
+rumble_s = 0.5
 
 [sub_resource type="Resource" id="Resource_big_splash"]
 script = ExtResource("2_data")
@@ -1027,6 +1035,8 @@ fade_s = 1.0
 generated = true
 caption_es = "Rompe la ola"
 caption_en = "Wave breaks"
+rumble = Vector2(0.4, 0.6)
+rumble_s = 0.35
 
 [sub_resource type="Resource" id="Resource_voice_call"]
 script = ExtResource("2_data")
@@ -1342,6 +1352,8 @@ fade_s = 1.0
 generated = true
 caption_es = "Pican"
 caption_en = "A bite"
+rumble = Vector2(0.7, 0)
+rumble_s = 0.25
 
 [sub_resource type="Resource" id="Resource_line_snap"]
 script = ExtResource("2_data")
@@ -1470,6 +1482,8 @@ fade_s = 1.0
 generated = true
 caption_es = "Algo se parte"
 caption_en = "Breaking"
+rumble = Vector2(0.3, 0.8)
+rumble_s = 0.3
 
 [sub_resource type="Resource" id="Resource_pesquero_motor"]
 script = ExtResource("2_data")

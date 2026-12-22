@@ -48,6 +48,8 @@ var hold_to_break_free: bool = false
 ## sin-apretar: one press does what holding a key does, and crouch and run turn on and off with one.
 var one_press: bool = false
 var toggles_pace: bool = false
+## el-mando-tiembla: a gamepad in hand shakes with what happens to the player.
+var vibration: bool = true
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
@@ -151,6 +153,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var pace_value: Variant = config.get_value("play", "toggles_pace", false)
 	if pace_value is bool:
 		settings.toggles_pace = pace_value
+	var vibration_value: Variant = config.get_value("play", "vibration", true)
+	if vibration_value is bool:
+		settings.vibration = vibration_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -210,6 +215,7 @@ func save() -> Error:
 	config.set_value("play", "hold_to_break_free", hold_to_break_free)
 	config.set_value("play", "one_press", one_press)
 	config.set_value("play", "toggles_pace", toggles_pace)
+	config.set_value("play", "vibration", vibration)
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("play", "last_address", last_address)
 	config.set_value("audio", "volume", volume)
