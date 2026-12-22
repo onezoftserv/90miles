@@ -169,6 +169,8 @@ func _toma_patrulla() -> void:
 	var spawns := spawner()
 	spawns.apply_phase(WeatherManager.phase())
 	if spawns.creatures(&"patrol_boat").is_empty():
+		# The stage lands as after a capture, when the patrol stands off in port (el-acta).
+		(spawns.get(&"_in_port") as Dictionary).clear()
 		spawns.call_patrol()
 	var boat: Creature = spawns.creatures(&"patrol_boat")[0]
 	var brain := boat.brain as PatrolRoute
