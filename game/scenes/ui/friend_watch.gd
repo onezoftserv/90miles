@@ -26,6 +26,14 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	local_peer = peer_id
 	notice = row
 	_silent.clear()
+	if session != null and not session.player_rebound.is_connected(_on_player_rebound):
+		session.player_rebound.connect(_on_player_rebound)
+
+
+# A crashed friend who comes back before the host gave their old connection up has a new peer id: the
+# others still read that they are back, and not a second time that they are gone.
+func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void:
+	PeerBook.move(_silent, old_peer, new_peer)
 
 
 func _process(_delta: float) -> void:

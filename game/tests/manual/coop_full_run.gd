@@ -124,8 +124,8 @@ var slot: int = 1
 var resume: bool = false
 ## `--crash-island=N` (host): the island client 2's program is killed on (4).
 var crash_island: int = 4
-# amigo-sin-senal: the players whose signal is gone, by peer.
-var _silent_seen: Dictionary[int, bool] = {}
+# amigo-sin-senal: the players whose signal is gone, by name (one who comes back has a new peer).
+var _silent_seen: Dictionary[String, bool] = {}
 ## `--seed=N`: the run's seed (0: a random one, printed).
 var run_seed: int = 0
 ## `--deadline=S`: real seconds before the run is called stalled.
@@ -313,10 +313,11 @@ func _note_silent() -> void:
 	if session == null or not is_instance_valid(session) or not session.is_inside_tree():
 		return
 	for peer: int in session.peer_ids():
-		if session.is_silent(peer) != _silent_seen.has(peer):
-			_note("%s's signal is %s" % [session.player_name(peer), "back" if _silent_seen.has(peer) else "gone"])
-			if not _silent_seen.erase(peer):
-				_silent_seen[peer] = true
+		var who: String = session.player_name(peer)
+		if session.is_silent(peer) != _silent_seen.has(who):
+			_note("%s's signal is %s" % [who, "back" if _silent_seen.has(who) else "gone"])
+			if not _silent_seen.erase(who):
+				_silent_seen[who] = true
 
 
 # --- small helpers ------------------------------------------------------------------------------

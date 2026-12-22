@@ -13,6 +13,11 @@ When the host has heard nothing from a client for 2 seconds and has not given it
 - **WHEN** his connection is given up
 - **THEN** he is held as disconnected, not silent, and no row says that he is back
 
+#### Scenario: Back before the drop was noticed
+- **GIVEN** Papo's game crashed and he is held as silent
+- **WHEN** he joins again before his old connection is given up
+- **THEN** the others read once that his signal is back
+
 #### Scenario: Solo
 - **GIVEN** one offline player
 - **WHEN** they play

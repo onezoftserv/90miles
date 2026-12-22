@@ -111,3 +111,50 @@ func test_a_teammate_given_up_reads_disconnected() -> void:
 		assert_true(await shells.wait(func() -> bool: return _row(shell, "Papo").ends_with("Desconectado"), SYNC_S), _row(shell, "Papo"))
 		assert_false(shell.session.is_silent(peer))
 		assert_false(shell.hud.notice.has_line(_line(shell, FriendWatch.BACK, "Papo")), "nobody says he is back")
+
+
+func test_a_crashed_friend_back_before_the_drop_is_said_once_each() -> void:
+	var net := NetHarness.new(self)
+	var papo_identity := PlayerIdentity.create()
+	var spawns: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(40.0, 0.0), Vector2(80.0, 0.0)]
+	var as_player := func(identity: PlayerIdentity, player_name: String) -> Callable:
+		return func(session: CoopSession) -> void:
+			session.spawn_points = spawns.duplicate()
+			session.local_identity = identity
+			session.local_name = player_name
+	var host := net.add_host(func(session: CoopSession) -> void: session.spawn_points = spawns.duplicate())
+	var dayana := await net.join(as_player.call(PlayerIdentity.create(), "Dayana"))
+	var stale := await net.join(as_player.call(papo_identity, "Papo"))
+	assert_not_null(dayana)
+	assert_not_null(stale)
+	if dayana == null or stale == null:
+		net.teardown()
+		return
+	var huds: Array[RunHud] = []
+	var read: Array[PackedStringArray] = []
+	for session: CoopSession in [host, dayana]:
+		var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+		add_child(hud)
+		hud.bind(session, net.peer_id(session), false)
+		huds.append(hud)
+		read.append(PackedStringArray())
+	var watch := func() -> void:
+		for i: int in huds.size():
+			var text: String = huds[i].notice.shown_text()
+			if text.contains("señal") and (read[i].is_empty() or read[i][read[i].size() - 1] != text):
+				read[i].append(text)
+	get_tree().process_frame.connect(watch)
+	var stale_id: int = net.peer_id(stale)
+	await wait_seconds(0.5)
+	net.freeze(stale)
+	assert_true(await wait_until(func() -> bool: return host.is_silent(stale_id) and dayana.is_silent(stale_id), SYNC_S), "both know")
+	await wait_seconds(0.5)
+	var back := await net.join(as_player.call(papo_identity, "Papo"))
+	assert_not_null(back, "Papo joins again while his old connection is open")
+	await wait_seconds(1.5)
+	get_tree().process_frame.disconnect(watch)
+	for lines: PackedStringArray in read:
+		assert_eq(lines, PackedStringArray(["Se fue la señal de Papo.", "Volvió la señal de Papo."]))
+	for hud: RunHud in huds:
+		hud.free()
+	net.teardown()
