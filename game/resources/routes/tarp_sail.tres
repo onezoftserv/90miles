@@ -39,6 +39,7 @@ duration_s = Vector2(45, 60)
 overshoot_tiles = 40
 current_tiles_per_s = 1.0
 dump_triggers = Array[int]([2])
+launch_sound_id = &"launch_raft"
 id = &"tarp_sail"
 name_es = "A vela con la brisa"
 name_en = "Tarp sail"

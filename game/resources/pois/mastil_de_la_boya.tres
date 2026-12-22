@@ -28,6 +28,7 @@ fuel_in_hand = true
 night_flag = &"pescador_farol"
 exhaust = false
 lamp_offset = Vector2(0, -28)
+started_id = &"fire_light"
 
 [sub_resource type="Resource" id="Resource_voice"]
 script = ExtResource("v_voice")

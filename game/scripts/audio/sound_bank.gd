@@ -43,9 +43,21 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## A warned squall's thunder, in dB under the bank level: it is still far off.
 @export var thunder_far_db: float = -12.0
 ## Weathers that blow: thunder, and the wind at its squall level.
-@export var squall_weathers: Array[StringName] = [&"squall"]
+## la-candela-y-el-ciclon: the hurricane is one, and the loudest.
+@export var squall_weathers: Array[StringName] = [&"squall", &"huracan"]
 ## palmas-al-viento D7: weathers that bring a breeze ashore: the wind at `wind_breeze` on an island.
 @export var breeze_weathers: Array[StringName] = [&"brisa"]
+
+@export_group("Fog")
+## lo-que-trae-la-mar: weathers that muffle the sea and the birds to `fog_hush` of their level, and hide a lost
+## ship whose horn is heard after `fog_horn_first_s` and then every `fog_horn_gap_s` seconds, `fog_horn_db` on top
+## of its bank level (each from, to). Picked at random by the audio, never the game.
+@export var fog_weathers: Array[StringName] = [&"neblina"]
+@export_range(0.0, 1.0) var fog_hush: float = 0.55
+@export var fog_horn_id: StringName = &"fog_horn"
+@export var fog_horn_first_s: Vector2 = Vector2(4.0, 12.0)
+@export var fog_horn_gap_s: Vector2 = Vector2(24.0, 55.0)
+@export var fog_horn_db: Vector2 = Vector2(-10.0, -3.0)
 
 @export_group("Music")
 ## la-musica: the loop under the title and every menu (lobby, Ajustes, Recuerdos...); never a run's.
@@ -69,11 +81,15 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 @export var wind_squall: float = 1.0
 ## palmas-al-viento D7: the wind on an island while a breeze weather blows (under the crossing's).
 @export var wind_breeze: float = 0.35
+## la-candela-y-el-ciclon: the wind on an island at each level of the norte, from the first on.
+@export var wind_norte: PackedFloat32Array = [0.2, 0.45, 0.75]
 @export var night_level: float = 1.0
 ## el-ambiente: the day birds by day, and at dawn and dusk; the rain in a squall.
 @export var birds_day_level: float = 1.0
 @export var birds_edge_level: float = 0.45
 @export var rain_level: float = 1.0
+## lo-que-trae-la-mar: the sea lapping at the planks on a crossing by night.
+@export var laps_night_level: float = 1.0
 
 
 ## The entry for `id`, or null (an empty id included).

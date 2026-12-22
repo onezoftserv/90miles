@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
 [ext_resource type="Script" path="res://scripts/data/care_step_data.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_oars"]
 script = ExtResource("2_step")
@@ -9,6 +10,13 @@ item_ids = Array[StringName]([&"hardwood", &"shovel_oar"])
 count = 2
 prompt_id = &"oar_bote_remos"
 hold_s = 12.0
+
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"oar_pull"
+gap_min_s = 1.7
+gap_max_s = 2.3
+level_db = -6.0
 
 [resource]
 script = ExtResource("1_route")
@@ -32,6 +40,9 @@ vessel_kept_on_arrival = false
 duration_s = Vector2(75, 90)
 shark_multiplier = 0.75
 squall_damage_multiplier = 0.75
+launch_sound_id = &"launch_raft"
+ride_voice = SubResource("Resource_voice")
+paddle_sound_id = &"oar_pull"
 id = &"bote_remos"
 name_es = "El bote de remos"
 name_en = "The rowboat"

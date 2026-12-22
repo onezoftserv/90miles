@@ -22,6 +22,7 @@ vessel = 0
 vessel_integrity = 100
 duration_s = Vector2(60, 90)
 dump_triggers = Array[int]([2])
+launch_sound_id = &"launch_raft"
 id = &"raft"
 name_es = "Balsa"
 name_en = "Raft"

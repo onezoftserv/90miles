@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/data/data_part.gd" id="3_part"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_wind"]
 script = ExtResource("2_condition")
@@ -40,6 +41,13 @@ script = ExtResource("2_condition")
 kind = 1
 children = Array[ExtResource("3_part")]([SubResource("Resource_has_board"), SubResource("Resource_has_sail_board")])
 
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"sail_cloth"
+gap_min_s = 5.0
+gap_max_s = 9.0
+level_db = -8.0
+
 [resource]
 script = ExtResource("1_route")
 description_es = "Una tabla de surf de alquiler con su vela de lona (tabla, lona, madera dura y dos sogas en un banco). Solo con la brisa, y sin sangrar. Es lo más rápido y lo más solo que hay: cada uno en su tabla, los tiburones te buscan más, la brisa te tira pa'l este, y una turbonada o un tiburón te bota al agua. La tabla no llega: se pierde al llegar."
@@ -61,6 +69,9 @@ drift_multiplier = 1.5
 overshoot_tiles = 40
 current_tiles_per_s = 1.0
 dump_triggers = Array[int]([2, 1])
+launch_sound_id = &"sail_cloth"
+ride_voice = SubResource("Resource_voice")
+hit_sound_id = &"hit_palos"
 id = &"tabla"
 name_es = "La tabla"
 name_en = "The board"
