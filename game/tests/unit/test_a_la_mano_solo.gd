@@ -53,7 +53,7 @@ func _lone_palm() -> Palm:
 		var alone: bool = true
 		for other: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 			var thing := other as Interactable
-			if thing != node and not body.is_ancestor_of(thing) and thing.global_position.distance_to(found.interactable.global_position) < 4.0 * TILE:
+			if thing != node and not body.is_ancestor_of(thing) and thing.distance_from(found.interactable.global_position) < 4.0 * TILE:
 				alone = false
 		if alone:
 			return found

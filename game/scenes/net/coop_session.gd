@@ -1414,7 +1414,7 @@ func deposit_for(peer: int, site_path: NodePath) -> bool:
 	var site := get_node_or_null(site_path) as BuildSite
 	if player == null or site == null or site.built:
 		return false
-	if player.global_position.distance_to(site.global_position) > PlayerBody.HOLD_REACH_PX:
+	if site.interactable.distance_from(player.global_position) > PlayerBody.HOLD_REACH_PX:
 		return false
 	site.deposit(player)
 	return player.crafter.start_work(site)

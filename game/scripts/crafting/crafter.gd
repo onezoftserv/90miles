@@ -442,4 +442,7 @@ func _fast_item(recipe: RecipeData) -> ItemData:
 
 
 func _in_reach(node: Node2D) -> bool:
+	var site := node as BuildSite
+	if site != null:
+		return site.interactable.distance_from(body.global_position) <= PlayerBody.HOLD_REACH_PX
 	return body.global_position.distance_to(node.global_position) <= PlayerBody.HOLD_REACH_PX
