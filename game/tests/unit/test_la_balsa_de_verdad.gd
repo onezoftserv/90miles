@@ -63,6 +63,12 @@ func test_every_deck_says_where_it_meets_the_sea() -> void:
 		assert_true(hull.position.x <= deck.position.x and hull.end.x >= deck.end.x, "%s: the hull is as wide as the deck" % route_id)
 		var row: int = DeckArt.water_row(frames, -1)
 		assert_between(float(row) - size.y / 2.0, deck.end.y, hull.end.y + 4.0, "%s: the sea comes up under the deck's near edge" % route_id)
+		# The ripple before the bow is in front of something: the raft's bow is square, a boat's is round.
+		var ripple: float = DeckArt.bow_px(frames, hull.size.x)
+		var bow := _image(frames, StructureArt.RAFT_WHOLE)
+		for side: float in [-1.0, 1.0]:
+			var before := Vector2(side * (ripple / 2.0 - 2.0), hull.position.y + 8.0)
+			assert_true(_drawn_at(bow, before), "%s: the ripple ends before the hull at %s" % [route_id, before])
 	# A deck that names neither is drawn as it was: the car.
 	var car: SpriteFrames = StructureArtData.standard().car
 	assert_eq(DeckArt.hull(car, deck), deck)

@@ -99,8 +99,8 @@ static func crests_at(crossing: Crossing, elapsed_s: float, lateral_tiles: float
 ## art-mood-pass D7: the wake of each drawn deck or board, each {"deck": its rect, "small": a board's,
 ## "bow": the bow ripple's rect along the hull's north edge, "stern": the stern V's rect trailing
 ## south, "bow_frame", "stern_frame"}. The hull is what the deck's picture has in the water
-## (la-balsa-de-verdad, DeckArt), or the deck itself. The frames step with the scroll, so a faster route's wake runs
-## faster; a sunk deck and a swim have none.
+## (la-balsa-de-verdad, DeckArt), or the deck itself, and a round bow has a short ripple. The frames
+## step with the scroll, so a faster route's wake runs faster; a sunk deck and a swim have none.
 static func wakes(crossing: Crossing) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if crossing == null:
@@ -111,13 +111,16 @@ static func wakes(crossing: Crossing) -> Array[Dictionary]:
 	for deck: Rect2 in drawn_decks(crossing):
 		var stern_size: Vector2 = SMALL_STERN_SIZE if small else STERN_SIZE
 		var hull := deck
+		var bow_px: float = deck.size.x
 		if not small:
-			hull = DeckArt.hull(StructureArtData.standard().deck_frames(crossing.route), Rect2(deck.size * -0.5, deck.size))
+			var frames := StructureArtData.standard().deck_frames(crossing.route)
+			hull = DeckArt.hull(frames, Rect2(deck.size * -0.5, deck.size))
 			hull.position += deck.get_center()
+			bow_px = DeckArt.bow_px(frames, hull.size.x)
 		found.append({
 			"deck": deck,
 			"small": small,
-			"bow": Rect2(hull.position.x, hull.position.y - BOW_ROWS, hull.size.x, BOW_ROWS),
+			"bow": Rect2(hull.get_center().x - bow_px / 2.0, hull.position.y - BOW_ROWS, bow_px, BOW_ROWS),
 			"stern": Rect2(Vector2(deck.get_center().x - stern_size.x / 2.0, hull.end.y - STERN_TUCK_PX), stern_size),
 			"bow_frame": posmod(step, BOW_FRAMES),
 			"stern_frame": posmod(step, STERN_FRAMES),

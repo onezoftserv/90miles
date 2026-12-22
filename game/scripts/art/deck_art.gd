@@ -4,12 +4,14 @@ extends RefCounted
 ## sea. The deck the rules know is 4x2 tiles and lies in the middle of every frame of a deck's sheet; the
 ## picture reaches past it, and each sheet says how far in its own .tres, beside its frames:
 ## - `metadata/hull`: what of it touches the water, from the deck's centre in px (the wake runs round it);
-## - `metadata/water_row`: the frame row the sea comes up to.
-## A sheet that says neither (the car, a board) is drawn as before: its hull is the deck itself. Drawing
-## only.
+## - `metadata/water_row`: the frame row the sea comes up to;
+## - `metadata/bow_px`: how wide the ripple before a round bow is, in the middle of it.
+## A sheet that says none (the car, a board) is drawn as before: its hull is the deck itself, and the
+## ripple runs its whole width, as it does before the raft's square one. Drawing only.
 
 const HULL: StringName = &"hull"
 const WATER_ROW: StringName = &"water_row"
+const BOW_PX: StringName = &"bow_px"
 
 
 ## The frames' hull from the deck's centre, or `deck` (its rect from its centre) when they name none.
@@ -20,3 +22,8 @@ static func hull(frames: SpriteFrames, deck: Rect2) -> Rect2:
 ## The frame row the sea comes up to, or `fallback` when the frames name none.
 static func water_row(frames: SpriteFrames, fallback: int) -> int:
 	return frames.get_meta(WATER_ROW) if frames != null and frames.has_meta(WATER_ROW) else fallback
+
+
+## How wide the ripple before the bow is, or `hull_px` (the whole hull) when the frames name none.
+static func bow_px(frames: SpriteFrames, hull_px: float) -> float:
+	return frames.get_meta(BOW_PX) if frames != null and frames.has_meta(BOW_PX) else hull_px

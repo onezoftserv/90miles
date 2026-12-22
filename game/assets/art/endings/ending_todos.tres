@@ -44,14 +44,14 @@ flag = &"galleguito_a_bordo"
 script = ExtResource("2_prop")
 texture = ExtResource("7_raft")
 region = Rect2i(96, 0, 96, 64)
-at = Vector2(236, 122)
+at = Vector2(250, 122)
 vessel = 0
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_prop")
 texture = ExtResource("8_boat")
 region = Rect2i(0, 0, 96, 80)
-at = Vector2(236, 132)
+at = Vector2(250, 132)
 vessel = 1
 
 [sub_resource type="Resource" id="Resource_car"]
@@ -65,7 +65,7 @@ vessel = 5
 script = ExtResource("2_prop")
 texture = ExtResource("10_turtle")
 region = Rect2i(0, 0, 128, 112)
-at = Vector2(236, 148)
+at = Vector2(250, 148)
 vessel = 2
 
 [resource]
