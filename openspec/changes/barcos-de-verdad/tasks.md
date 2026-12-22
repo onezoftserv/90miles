@@ -15,4 +15,4 @@
 ## 3. Check
 
 - [x] 3.1 Tests: sizes beside a person, lamps, seats, water lines, docks on every shore, decks, the solo hail from the same place
-- [x] 3.2 Every boat looked at in the running game, before and after, by day and at night
+- [x] 3.2 Every boat, dock and wreck looked at in the running game by day; the fishing boat, the stranded launch, the smugglers' boat, the cutter, the village's dock and the plane also at night
