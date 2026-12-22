@@ -1,7 +1,7 @@
 extends GutTest
 ## el-album-page, libreta "El álbum": the libreta page lists every creature kind with a sight line
 ## after the notes: the ones this install has met with their name and line (and "cazado" once one
-## was killed), the rest hidden. Read-only and local. Exactly 1 player, offline.
+## was killed), the rest counted on one line. Read-only and local. Exactly 1 player, offline.
 
 const PAGE_SCENE: PackedScene = preload("res://scenes/shell/libreta_page.tscn")
 
@@ -52,7 +52,8 @@ func test_the_page_lists_the_album_after_the_notes() -> void:
 	perfil.keep_seen(&"land_crab")
 	var page := _page(perfil)
 	var shown: PackedStringArray = page.album_texts()
-	assert_eq(shown.size(), AlbumKeeper.total_kinds())
+	assert_eq(shown.size(), 2, "the crab, and one line for all the others")
+	assert_eq(shown[1], "· Te faltan %d por ver." % (AlbumKeeper.total_kinds() - 1))
 	var crab := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
 	var met: int = 0
 	for line: String in shown:
