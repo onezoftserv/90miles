@@ -87,7 +87,7 @@ func setup(session: CoopSession, data: WeatherData, sky: WorldSky = null) -> voi
 		_sky = session.sky if session != null and session.sky != null else WeatherManager.sky
 	_sky.weather.weather_changed.connect(_on_weather_changed)
 	came = is_blowing()
-	if session.has_meta(PASSED_META):
+	if session != null and session.has_meta(PASSED_META):
 		# seguir-sin-perder: going on is not a restart: no second storm.
 		session.remove_meta(PASSED_META)
 		came = true

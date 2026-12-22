@@ -127,12 +127,12 @@ var _received: Dictionary[String, IslandLayoutData] = {}
 # Host (el-cajon): the stacks of the cajón of a raft at sea, by the route it left by; they keep
 # turning at the pace they turn carried, and land in the beached raft's locker or are lost.
 var _cargo: Dictionary[StringName, Inventory] = {}
-# Host (los-restos): what the raft this travel lands leaves on the next island's site when the landing
-# wears it to nothing, set by `travel` alone (a capture's restart or release salvages nothing) and
-# taken by the `_load` it starts.
 ## Host (seguir-sin-perder): the pick-ups the last landing laid of what the party brought (a raft that came
 ## apart, a stew cooked at sea), by instance id: they are not the island's own.
 var brought_pickups: Dictionary[int, bool] = {}
+# Host (los-restos): what the raft this travel lands leaves on the next island's site when the landing
+# wears it to nothing, set by `travel` alone (a capture's restart or release salvages nothing) and
+# taken by the `_load` it starts.
 var _salvage: Dictionary[StringName, int] = {}
 # Host (el-acta): the load about to run comes from a whole-party capture (a restart or a release), so
 # the island it builds keeps its patrol in port at first. Set by `_relocate` alone, taken by `_load`.

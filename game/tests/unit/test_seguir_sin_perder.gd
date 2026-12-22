@@ -288,8 +288,50 @@ func test_coming_back_to_the_party_keeps_the_downed_seconds_bought() -> void:
 	body.boost_downed_s = 0.0
 	saving._away[id] = true
 	saving._resumed = true
+	# The one body there is here is watched already: a friend's would not be yet.
+	for sig: Signal in [body.meters.last_stand_changed, body.meters.died]:
+		for each: Dictionary in sig.get_connections():
+			if (each["callable"] as Callable).get_object() == saving:
+				sig.disconnect(each["callable"])
 	saving._on_player_spawned(1, body)
-	# The one body there is here was watched already.
-	assert_engine_error("already connected")
-	assert_engine_error("already connected")
 	assert_eq(body.meters.downed_bonus_s, bonus + 10.0)
+
+
+# 10
+func test_a_player_down_comes_back_down_with_the_seconds_they_had() -> void:
+	_shell.settings.name_asked = true
+	_shell.settings.save()
+	_shell.show_title()
+	_shell.start_host()
+	assert_true(_shell.session.begin_run())
+	await wait_process_frames(2)
+	var meters := _body().meters
+	meters.solo = false
+	meters.health = 0.0
+	meters.downed = true
+	meters.downed_time_left_s = 2.0
+	assert_true(_keeper().save(false))
+	_keeper()._done = true
+	_shell.back_to_title()
+	await wait_process_frames(2)
+	assert_true(_shell.go_on_group())
+	_shell._begin_party_run()
+	assert_true(_body().meters.downed)
+	assert_lt(_body().meters.downed_time_left_s, 2.1)
+
+
+func test_a_run_kept_before_loads() -> void:
+	_shell.start_solo()
+	await _sail(_result(RAFT, 100.0, 100.0))
+	assert_true(_keeper().save())
+	_keeper()._done = true
+	_shell.back_to_title()
+	var save := _shell.run_save()
+	var kept: Dictionary = save.read()
+	for key: String in ["squall", "storm_passed", "carriers_gone", "pots_counted"]:
+		(kept["now"] as Dictionary).erase(key)
+	assert_true(save.write(kept["arrival"], kept["now"], false))
+	await wait_process_frames(2)
+	assert_true(_shell.go_on_solo())
+	assert_eq(_shell.travel.history.current_index(), 2)
+	await wait_process_frames(4)
