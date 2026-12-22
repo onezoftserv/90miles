@@ -185,3 +185,65 @@ func _everywhere(ids: Array[StringName]) -> Dictionary:
 		for id: StringName in ids:
 			out[id] += raft.locker.contents.count_id(id)
 	return out
+
+
+# The party comes ashore on the storm key on its raft with one rope aboard, and the storm smashes it.
+func _smashed(group: bool, ropes_used: int) -> void:
+	Journey.use(Ciclon.storm_journey())
+	ChainVariants.pin(Ciclon.CHAIN, &"")
+	_shell.seed_source = func() -> int: return Ciclon.RUN_SEED
+	if group:
+		_host()
+	else:
+		_shell.start_solo()
+	_shell.island.with_creatures = false
+	await wait_process_frames(2)
+	_body().inventory.add(&"rope", 1)
+	_shell.travel._results.append(_result(100.0, 100.0))
+	_shell.travel.travel(_shell.travel.next_id())
+	await wait_process_frames(3)
+	_body().inventory.remove_id(&"rope", ropes_used)
+	WeatherManager.sky.weather.start_weather(HurricaneKeeper.of(_shell.session).weather.id)
+	await wait_process_frames(2)
+	assert_null(_shell.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)), "the storm smashed it")
+
+
+# 2
+func _leftovers_lie_again(group: bool, ropes_used: int) -> void:
+	await _smashed(group, ropes_used)
+	var ids: Array[StringName] = [&"driftwood", &"rope"]
+	var whole: Dictionary = _counts(ids)
+	var carried: int = _body().inventory.count_id(&"rope")
+	for again: int in 2:
+		await _close_and_go_on(group)
+		for id: StringName in ids:
+			assert_eq(_about(id), whole[id], "%s, time %d" % [id, again])
+		assert_eq(_body().inventory.count_id(&"rope"), carried, "the bag, time %d" % again)
+
+
+func test_what_the_smash_leaves_lies_there_again() -> void:
+	await _leftovers_lie_again(false, 0)
+
+
+func test_what_the_smash_leaves_brings_back_nothing_used_up() -> void:
+	await _leftovers_lie_again(false, 1)
+
+
+func test_and_so_for_a_host_going_on_with_the_party() -> void:
+	await _leftovers_lie_again(true, 1)
+
+
+func test_a_run_kept_before_loads() -> void:
+	_shell.start_solo()
+	await _sail(_result(100.0, 100.0))
+	assert_true(_keeper().save())
+	_keeper()._done = true
+	_shell.back_to_title()
+	var save := _shell.run_save()
+	var kept: Dictionary = save.read()
+	(kept["now"] as Dictionary).erase("leftovers")
+	assert_true(save.write(kept["arrival"], kept["now"], false))
+	await wait_process_frames(2)
+	assert_true(_shell.go_on_solo())
+	assert_eq(_shell.travel.history.current_index(), 2)
+	await wait_process_frames(4)
