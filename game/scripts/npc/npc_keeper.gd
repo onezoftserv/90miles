@@ -596,8 +596,10 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 	if lines.is_empty():
 		return
 	last_heard = ids
+	# lo-de-la-mano: at every talk, not only the first: a player back on a new connection is met on
+	# the host and has an empty list here, and the trade window and the pay prompts read this list.
+	_met_here[id] = true
 	if first:
-		_met_here[id] = true
 		_note_for = id
 	heard.emit(id, ids, first)
 	_talking_to = id

@@ -29,8 +29,8 @@ effects = Array[ExtResource("1_hf11r")]([SubResource("Resource_dc1ck"), SubResou
 
 [resource]
 script = ExtResource("3_uqr0s")
-description_es = "Noni. Huele a vómito y sabe peor, pero quita el veneno y cierra las heridas. 'Tá feo, pero funciona."
-description_en = "Noni. Smells like vomit and tastes worse, but it clears poison and closes wounds. It's ugly, but it works."
+description_es = "Noni. Huele a vómito y sabe peor, pero quita el veneno y devuelve un poco de salud. 'Tá feo, pero funciona."
+description_en = "Noni. Smells like vomit and tastes worse, but it clears poison and gives a little health back. It's ugly, but it works."
 sprite = ExtResource("4_bqbbp")
 category = 2
 tags = Array[int]([0, 12])

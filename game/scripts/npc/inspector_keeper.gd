@@ -209,7 +209,7 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		state = CHAT_BRIBED
 	elif can_bribe(id, player):
 		var held := NpcRole.held_item(player)
-		player.inventory.remove_id(held.id, bribe_units(id, held))
+		player.inventory.take_from_hand(ToolVerbs.held_slot(player), bribe_units(id, held))
 		book.bribed = true
 		book.called = false
 		book.stops.clear()

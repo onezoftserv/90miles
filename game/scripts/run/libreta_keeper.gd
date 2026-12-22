@@ -261,13 +261,14 @@ func _show_promise() -> void:
 # primera-vez (first-time player review, 2026-12-12): nothing on screen said how to move, hide or
 # pick things up; only the title's Controls page did. On this peer's first runs the card's next page
 # names the bound keys (the gamepad's when one is plugged in). It waits its turn behind the promise
-# and leaves like any page, or at once on an interact press.
+# and leaves like any page, or at once on an interact press. It sits low (lo-de-la-mano): the first
+# minute is when the balsero talks, and at the top it covered the bubble over their head.
 func _show_how_to_play() -> void:
 	if card == null or not is_instance_valid(card) or perfil == null or perfil.runs >= HOW_TO_PLAY_RUNS:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var text := HudText.load_default()
-	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.Device.GAMEPAD if not Input.get_connected_joypads().is_empty() else InputLabels.Device.KEYBOARD))
+	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.Device.GAMEPAD if not Input.get_connected_joypads().is_empty() else InputLabels.Device.KEYBOARD), -1.0, true)
 
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move

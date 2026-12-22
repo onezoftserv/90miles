@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_net")
-description_es = "Atarraya de pescador, remendá mil veces. Se tira en el bajo y salen tres peces; de noche se deja pa' los cangrejos."
-description_en = "A fisherman's atarraya, mended a thousand times. Cast it in the shallows and three fish come up; at night you leave it out for the crabs."
+description_es = "Atarraya de pescador, remendá mil veces. Se tira en el bajo y salen hasta tres peces, o ninguno; de noche se deja pa' los cangrejos."
+description_en = "A fisherman's atarraya, mended a thousand times. Cast it in the shallows and up to three fish come up, or none; at night you leave it out for the crabs."
 category = 3
 tags = Array[int]([2])
 weight = 1.5

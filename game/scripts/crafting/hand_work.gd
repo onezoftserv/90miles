@@ -47,6 +47,9 @@ const PROMPTS: Dictionary[int, StringName] = {
 ## A throw is urgent: it goes before anything else in reach. The others wait behind everything.
 const THROW_PRIORITY: int = 2
 const IDLE_PRIORITY: int = -1
+## lo-de-la-mano: the line works almost anywhere on a shore, so it also waits behind the other points
+## that wait (a cross, a cave's cache); only the ground craft, which yields to the hand, is with it.
+const LINE_PRIORITY: int = -2
 
 ## The dice of a cast, 0 to 1; a test replaces it.
 static var roll: Callable = Callable()
@@ -73,7 +76,13 @@ func _physics_process(_delta: float) -> void:
 		return
 	if not body.intent.interact_held:
 		_follow()
-	priority = THROW_PRIORITY if verb_for(body) == Verb.THROW else IDLE_PRIORITY
+	match verb_for(body):
+		Verb.THROW:
+			priority = THROW_PRIORITY
+		Verb.LINE:
+			priority = LINE_PRIORITY
+		_:
+			priority = IDLE_PRIORITY
 
 
 func usable_by(by: Node) -> bool:
@@ -137,7 +146,7 @@ func verb_for(by: Node) -> Verb:
 		if body.terrain != null and tuning.spear_terrain.has(body.terrain.terrain_at(body.cell())):
 			return Verb.SPEAR
 		return Verb.NONE
-	if item.capabilities.has(DataEnums.Capability.LINE_FISH) and near_deep_water(body):
+	if item.capabilities.has(DataEnums.Capability.LINE_FISH) and can_cast_line(body):
 		return Verb.LINE
 	if can_set(body, item):
 		return Verb.SET
@@ -164,6 +173,14 @@ func can_set(body: PlayerBody, item: ItemData) -> bool:
 	if not item.capabilities.has(DataEnums.Capability.TRAP) or item.trap_catches.is_empty():
 		return false
 	return tuning.trap_terrain.has(body.terrain.terrain_at(body.cell()))
+
+
+## lo-de-la-mano: whether `body` can throw the line now: deep water in reach, its own feet on the
+## bottom, and standing still (or already holding), so the offer does not follow a walk along the shore.
+func can_cast_line(body: PlayerBody) -> bool:
+	if not near_deep_water(body) or body.terrain.terrain_at(body.cell()) == DataEnums.Terrain.DEEP:
+		return false
+	return body.intent.interact_held or body.intent.direction == Vector2.ZERO
 
 
 ## la-pesquera: whether deep water lies within the tuning's reach of where `body` stands.

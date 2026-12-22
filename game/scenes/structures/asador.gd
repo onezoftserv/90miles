@@ -196,7 +196,9 @@ func spill() -> void:
 		above = above.get_parent()
 	var frame := above as Node2D
 	if frame != null:
-		frame.call(&"spawn_pickup", yield_id(), count, frame.to_local(global_position))
+		var lying: Node = frame.call(&"spawn_pickup", yield_id(), count, frame.to_local(global_position))
+		if lying != null:
+			lying.set(&"spoil_left_s", yield_fresh())
 	_clear()
 
 

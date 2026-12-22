@@ -230,8 +230,9 @@ func take_back(player: PlayerBody) -> bool:
 func spill() -> void:
 	if not mounted:
 		return
-	for id: StringName in ids():
-		_lay(id, 1)
+	var mix: Array[StringName] = ids()
+	for index: int in mix.size():
+		_lay(mix[index], 1, _fresh[index] if index < _fresh.size() else -1.0, true)
 	_lay(table.pot_item_id, 1)
 	_empty()
 	mounted = false
@@ -295,13 +296,18 @@ func _give(player: PlayerBody, id: StringName, fresh: float) -> int:
 
 # Lays `count` of `id` where the pot stands, through the session above it. (Found by what it can do,
 # never named: the session's scene loads the scenes whose looks read a fire, and so this script.)
-func _lay(id: StringName, count: int) -> void:
+# `raw` lies as it went in: `fresh` seconds left, and one use of an item with uses (see `_give`).
+func _lay(id: StringName, count: int, fresh: float = -1.0, raw: bool = false) -> void:
 	var above: Node = get_parent()
 	while above != null and not above.has_method(&"spawn_pickup"):
 		above = above.get_parent()
 	var frame := above as Node2D
 	if frame != null and count > 0:
-		frame.call(&"spawn_pickup", id, count, frame.to_local(global_position))
+		var lying: Node = frame.call(&"spawn_pickup", id, count, frame.to_local(global_position))
+		var item := _item(id)
+		if lying != null and raw and item != null:
+			lying.set(&"spoil_left_s", fresh)
+			lying.set(&"uses_left", 1 if item.durability > 1 else -1)
 
 
 func _item(id: StringName) -> ItemData:
