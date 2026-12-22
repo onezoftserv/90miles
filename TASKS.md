@@ -782,6 +782,8 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `lo-que-espera`: a trap, a drying line, a rain catcher and a still say what they wait for (2026-12-22)
 - [x] `lo-que-pico`: a try at fishing that brings nothing says so, and a catch with no room lies at the feet instead of being lost (2026-12-22)
 - [x] `suelta-algo`: the give button held with no teammate in reach sets the selected stack down, and the full bag's row names the key (2026-12-22; `docs/reviews/2026-12-22-bag-and-bench-review.md`)
+- [x] `cada-cosa-a-mano`: beside the fishing boat E hails it and no longer builds the raft (from the beach it could not be hailed on 26 of 72 islands, and from nowhere on 4), the dolphins the same, and no person, find or page lies under anything else (2026-12-22)
+- [x] `lo-que-te-cura`: bleeding, a sting, poison and sunstroke are said with what cures them as they start, and the line names the cure when it is in the bag (2026-12-22)
 
 ### Designed, never listed (added 2026-12-22)
 
