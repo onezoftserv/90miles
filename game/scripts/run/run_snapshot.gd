@@ -56,6 +56,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Libreta": [],
 	&"Apuntes": [],
 	&"Album": [&"said"],
+	&"Lugares": [],
 	&"Recuerdos": [&"run_counts", &"_people"],
 }
 
@@ -103,6 +104,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"_closed", &"_reading"],
 	&"Apuntes": [&"libreta_keeper", &"session", &"table", &"apuntes", &"watching", &"aware_marks", &"landing_marks"],
 	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s"],
+	&"Lugares": [&"libreta_keeper", &"_look_left_s"],
 	&"Recuerdos": [&"session", &"perfil", &"_closed", &"_body"],
 }
 
