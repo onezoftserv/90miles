@@ -640,9 +640,23 @@ func heal_from_food(amount: float, hunger_min: float = 0.0) -> void:
 func _mend(delta: float, context: MeterContext) -> void:
 	if tuning.mend_health_per_s <= 0.0 or context.at_sea or context.in_water or context.cared_for or context.storm_harm_per_s > 0.0:
 		return
-	if hunger < tuning.mend_hunger_at or thirst < tuning.mend_thirst_at or _owed() > 0.0:
+	if hunger < tuning.mend_hunger_at or thirst < tuning.mend_thirst_at or _still_hurting():
 		return
 	heal_from_food(tuning.mend_health_per_s * delta)
+
+
+# Whether something on this body still takes health: a wound, a poison, a burn's drain, a loss spread
+# over time. True at the bleeding's floor too, where they take nothing for now.
+func _still_hurting() -> bool:
+	if has_status(DataEnums.Status.BLEEDING):
+		return true
+	for status: int in _status_drain_per_s:
+		if has_status(status as DataEnums.Status) and _status_drain_left_s.get(status, INF) > 0.0:
+			return true
+	for change: MeterOverTime in _timed:
+		if change.meter == DataEnums.Meter.HEALTH and change.rate_per_s < 0.0:
+			return true
+	return false
 
 
 func morale_event(event: MoraleEvent) -> void:

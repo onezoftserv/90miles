@@ -151,6 +151,13 @@ func test_a_wound_is_closed_before_it_mends() -> void:
 	assert_almost_eq(body.meters.health, 40.0, 0.01)
 
 
+func test_the_last_point_does_not_mend_under_a_poison() -> void:
+	body.meters.health = survival.bleeding_floor
+	body.meters.start_draining_status(DataEnums.Status.POISON, 30.0, 20.0)
+	_run(20.0)
+	assert_eq(body.meters.health, survival.bleeding_floor, "still poisoned")
+
+
 func test_a_siesta_heals_faster() -> void:
 	body.meters.health = 40.0
 	assert_eq(keeper.rest_for(1), N.NONE)
