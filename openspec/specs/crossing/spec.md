@@ -1171,7 +1171,7 @@ A sealed bundle (`jaba_amarrada`) SHALL never be lost to a fall into the sea: it
 - **THEN** the bundle is still in their inventory with what was tied up in it
 
 ### Requirement: What the sea takes
-When a rider goes from a deck into the water on a crossing, the host SHALL take the item in that rider's hand (the whole stack of their held slot) out of their inventory and set it afloat, unless the hand is empty or the item never drops (a keepsake, or an item whose data sets `kept_overboard`). The floating thing lies astern of the rider's deck in the lane they fell in, falls slowly further astern, and after the tuning's float time (6 s) sinks and is lost. A swimmer who comes within the touch distance takes it back with the uses and freshness it had; a rider aboard takes it with a short hold while it floats within reach of the deck. Riders who start a crossing in the water drop nothing. The host owns the floating things and the inventories and sends what floats with the crossing's play state; a client draws only valid rows. Every number is data (`overboard_tuning.tres`). Solo: the lone rider chases it by swimming or climbs back and lets it go; no rule needs a second rider.
+When a rider goes from a deck into the water on a crossing, the host SHALL take the item in that rider's hand (the whole stack of their held slot) out of their inventory and set it afloat, unless the hand is empty or the item never drops (a keepsake, an item whose data sets `kept_overboard`, or gear the rider is wearing, whose slot may still be the selected one). The floating thing lies astern of the rider's deck in the lane they fell in, falls slowly further astern, and after the tuning's float time (6 s) sinks and is lost. A swimmer who comes within the touch distance takes it back with the uses and freshness it had; a rider aboard takes it with a short hold while it floats within reach of the deck. Riders who start a crossing in the water drop nothing. The host owns the floating things and the inventories and sends what floats with the crossing's play state; a client draws only valid rows. Every number is data (`overboard_tuning.tres`). Solo: the lone rider chases it by swimming or climbs back and lets it go; no rule needs a second rider.
 
 #### Scenario: Solo falls in and the item floats astern
 - **GIVEN** one offline rider on a raft holding a rope
@@ -1197,6 +1197,11 @@ When a rider goes from a deck into the water on a crossing, the host SHALL take 
 - **GIVEN** two riders on a raft, one at the stern, the other falling in beside them with a rope in hand
 - **WHEN** the one aboard holds interact on the floating rope for the fish-out hold
 - **THEN** the rope is in that rider's inventory
+
+#### Scenario: A worn life vest stays on
+- **GIVEN** one offline rider wearing the life vest, with its slot still selected
+- **WHEN** they are thrown into the water
+- **THEN** the vest is still worn and nothing floats; carried in hand and not worn, it floats astern like anything else
 
 ### Requirement: Stern line
 A crossing on a shared deck SHALL have a hand line at its stern, aboard at the start. A rider aboard and untied who carries an item with the line-fishing capability pays it out with a held action (1 s); it then trails until the crossing ends or it parts. The host rolls 1 or 2 bites a crossing (the tuning's range), apart from each other and from the crossing's ends, without taking a draw from the crossing's own generator. A bite while the line trails is called on every rider's HUD and waits the bite window (6 s) for a rider to take the line; otherwise the fish is gone and the line still trails. A bite while the line is aboard passes unseen. With a fish on, a rider holding interact at the line reels and one who lets go eases; the fish rests and runs in turn, starting with a rest. Reeling during a rest brings the fish in; reeling during a run brings nothing in and loads the line; easing unloads it, and during a run the fish takes a little back. A line loaded to the top parts: the fish is lost, the line item loses the tuning's uses and the line is aboard again. A fish brought all the way in is landed: the tuning's catch (2 raw fish) goes to the rider who landed it and the line item loses 1 use. A fight longer than the tuning's limit is lost. Boards and swimmers have no line. The host owns the line's state and sends it with the play state; every number is data (`troll_tuning.tres`). Solo: one rider pays out, reels and eases alone; the trailing line needs no hand.
@@ -1862,6 +1867,32 @@ A rider aboard within reach SHALL take the bale with the grab hold every flotsam
 - **GIVEN** one offline player aboard whose bag is 26 of 30 heavy, with the bale passing within reach
 - **WHEN** they hold interact on it
 - **THEN** it stays in the sea and the run flag is not set
+
+### Requirement: The other balseros' raft
+On a raft crossing left from the second island or later, the other balseros' raft SHALL pass 15% of the time, on dice of its own that move no other beat, 6 or 7 tiles from the deck's middle. A line SHALL announce it. While it is in sight a rider aboard SHALL be able to hail it once from the rail on its side: every rider gains 8 Ánimo and the raft rows on. Not hailing it SHALL cost nothing. Clients SHALL mirror the host's outcome, and one offline rider plays it exactly as a party does.
+
+#### Scenario: A lone rider hails strangers
+- **GIVEN** one offline player on a crossing whose plan holds the other raft
+- **WHEN** they hail it from the rail
+- **THEN** they gain 8 Ánimo and the raft is still on the sea
+
+#### Scenario: Nobody hails it
+- **GIVEN** one offline player on that crossing
+- **WHEN** the raft goes past
+- **THEN** a line says so and no Ánimo is lost
+
+### Requirement: What was done ashore answers at sea
+In a run that did the other balseros' favour, the hail SHALL give every rider 15 Ánimo and the rider who hailed one gift (an inner tube, a can or a coconut). In a run that robbed them, whether or not it helped them before, nobody SHALL be able to hail them, and as they row away every rider SHALL lose 5 Ánimo.
+
+#### Scenario: A lone rider meets the ones they helped
+- **GIVEN** one offline player whose run gave them the rope
+- **WHEN** they hail the raft
+- **THEN** they gain 15 Ánimo and one gift
+
+#### Scenario: A lone rider meets the ones they robbed
+- **GIVEN** one offline player whose run robbed them
+- **WHEN** the raft comes into sight
+- **THEN** no hail is offered, and they lose 5 Ánimo as it rows away
 
 ### Requirement: The unkept lamp's beam
 The run flag `faro_prendido` (the lamp the party lit on the dark lighthouse) SHALL give the final crossing the same beam as `caridad_lamp`, with every rule of "Caridad's beam on the final crossing". Both flags together change nothing more. Solo: the same with one player.

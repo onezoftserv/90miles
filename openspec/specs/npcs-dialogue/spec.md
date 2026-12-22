@@ -773,12 +773,17 @@ A talk with Yunior's standing figure SHALL play his greeting on a player's first
 - **THEN** the fish stays in the bag, he says he will not eat it and does not join
 
 ### Requirement: Yunior follows his first feeder
-A companion whose follow mode is FIRST_FEEDER SHALL walk after the player who fed it first while that player is alive and on the island, and after the nearest player otherwise. When its feeder is dead or off the island, the next player to feed it SHALL become its feeder. Solo: the lone player is his feeder.
+A companion whose follow mode is FIRST_FEEDER SHALL walk after the player who fed it first while that player is alive and on the island, and after the nearest player otherwise. A feeder who has launched is off the island from the launch, not from the landing. When its feeder is dead or off the island, the next player to feed it SHALL become its feeder. Solo: the lone player is his feeder.
 
 #### Scenario: Two players
 - **GIVEN** a host and a client, and the client's player fed Yunior first
 - **WHEN** the host's player stands nearer him than the client's
 - **THEN** he walks after the client's player
+
+#### Scenario: The feeder sails first
+- **GIVEN** Yunior ashore, the player who fed him at sea on a crossing and a teammate still on the island
+- **WHEN** the teammate walks away from him
+- **THEN** he walks after the teammate
 
 ### Requirement: Yunior's needs
 Yunior SHALL eat half rations (hunger at the players' rate ×0.5) and start at hunger 15, with 60 health and a flask of 40. He SHALL take no seat on any vessel, so he rides any vessel the riders fit on, a full turtle included. A swimmers' route longer than 12 tiles SHALL leave him behind, and he says so as it leaves. Left behind, every living player SHALL lose 20 morale.
@@ -1893,6 +1898,27 @@ The bale's owners SHALL decide the deal or the robbery by the smugglers' rule (n
 - **WHEN** the robbery time passes with the player still there
 - **THEN** the bale and the ropes are gone, the player is alive and the owners leave
 
+### Requirement: The smugglers' deal and price are plain to every player
+The next talk with a crew that has made its offer hands over the price, so the prompt over them SHALL read the pay words ("Pagar el viaje") on the screen of the player who heard it, host or client, while that player carries something they would take. A player who has not heard the offer keeps the ordinary talk words. A deal companion (El Chino) guarantees the deal only while alive and with the party: one dead, left behind or lost at sea does not.
+
+#### Scenario: A client hears the offer
+- **GIVEN** a host and a client carrying 2 rope, and a crew that deals tonight
+- **WHEN** the client talks to them once
+- **THEN** nothing is taken, and the client's prompt reads "Pagar el viaje" while the host's own player's does not
+
+#### Scenario: Solo, El Chino lost at sea
+- **GIVEN** one offline player with no deal background whose El Chino was lost at sea
+- **WHEN** a crew sees them
+- **THEN** the island's own roll decides between the deal and the robbery
+
+### Requirement: Met again after a dropped connection
+A peer SHALL count an NPC as met from any talk it hears, not only the first, so a player who takes their body back on a new connection gets the trade window, and the prompts that say an item will be handed over, after one more talk.
+
+#### Scenario: Back at Ramón's
+- **GIVEN** a client who met Ramón, dropped and took their body back
+- **WHEN** they talk to him to the end
+- **THEN** the trade window opens
+
 ### Requirement: Talk about a sign that was read
 A POI MAY name NPCs who talk about its sign, in order. Once a player has read that sign on this island (island-generation "A POI's sign rewards its reading"), the host SHALL start one exchange as soon as that reader, alive, standing, able to speak, not held and on the island, is within 8 tiles of the first named NPC with a living body there, standing or in the party. The exchange plays the lines of that NPC's dialogue state `call_sign_<poi id>` in order, the NPC's over the NPC and the player's over the reader, once a run for each POI. It changes no meter, status, flag or item. At the piling (`el_pilote`) the order is El Viejo Tomás, then Ramón. With exactly 1 player, offline, the lone player is the reader and says the player's line.
 
@@ -1915,6 +1941,97 @@ A POI MAY name NPCs who talk about its sign, in order. Once a player has read th
 - **GIVEN** a player beside Ramón on the bar with the board unread
 - **WHEN** time passes
 - **THEN** no exchange starts
+
+### Requirement: The other balseros' camp
+A standing NPC with a balseros file SHALL be a group: the one who talks, and one or two mates drawn from the file's looks, the number and the looks drawn from the run seed and the island. *Los otros balseros* (`otros_balseros`) SHALL camp from island 2 to island 5 on the islands where the set piece `balseros_camp` rolls (50%, its own dice, never at run seed 0), always on the coast cay's fishing village, on at most two islands a run and never on the last. They stand on the beach or the dune by a palm, the mates within 4 tiles, beside a pile of what they have: 2 inner tubes, 2 coconuts and 2 driftwood. The first time they see a visible player within 8 tiles they call out, once an island. The camp is the same for one offline player as for four.
+
+#### Scenario: Solo meets the camp
+- **GIVEN** one offline player landing on an island where the camp rolls
+- **WHEN** the island's people are stood
+- **THEN** the talker stands on the sand with one or two mates and their pile, and can be talked to and traded with
+
+#### Scenario: The village always has them
+- **GIVEN** a run whose coast cay is the fishing village
+- **WHEN** the party lands there
+- **THEN** the camp stands whatever its roll
+
+#### Scenario: No camp on the first or the last island
+- **GIVEN** any run seed
+- **WHEN** the party stands on island 1 or the last one
+- **THEN** no camp stands there
+
+### Requirement: The other balseros compete
+By day, every 45 s, one mate SHALL walk to the nearest coconut on a palm or piece of driftwood the island laid, within 24 tiles, take one unit if it is still there, and carry it to the pile. They SHALL take at most 3 units of each a stay, never a palm's last coconut, never from the last 3 of an item lying for each player of the party, never a thing a player laid down, and never one within 3 tiles of a living player.
+
+#### Scenario: A mate takes driftwood
+- **GIVEN** one offline player far from a piece of driftwood the island laid, by day
+- **WHEN** a mate's walk reaches it
+- **THEN** that pick-up has one unit less and, once the mate is back, the pile one more
+
+#### Scenario: What a player laid down is the player's
+- **GIVEN** one offline player who dropped driftwood on the sand
+- **WHEN** the mates look for driftwood
+- **THEN** they never take it
+
+#### Scenario: Standing by it keeps it
+- **GIVEN** one offline player standing within 3 tiles of a piece of driftwood
+- **WHEN** a mate reaches it
+- **THEN** the mate goes back with nothing
+
+### Requirement: Helping the other balseros
+Their favour SHALL ask for 2 rope to lash their raft and pay an inner tube and 10 Ánimo to the player who hands them over, once a run. Done, their prices drop to a friend's.
+
+#### Scenario: Solo gives the rope
+- **GIVEN** one offline player who has met them and carries 2 rope
+- **WHEN** the player talks to them again
+- **THEN** the rope goes, the player has an inner tube and 10 more Ánimo, and the favour is done for the run
+
+### Requirement: Robbing the other balseros
+A 2 s hold on the pile SHALL give the robber everything in it (what does not fit lies at the pile), take 20 Ánimo from every living player on the island and set the run flag `balseros_robados`. The pile holds the starting goods less what the party bought plus what the mates brought. From then on the group SHALL NOT trade, ask or take a favour, or chat; its talk says it remembers. On a later island it keeps no pile in sight and calls the party thieves when it sees them.
+
+#### Scenario: Solo robs them
+- **GIVEN** one offline player beside the untouched pile
+- **WHEN** the player holds *Robarles* for 2 s
+- **THEN** the player has the 2 inner tubes, 2 coconuts and 2 driftwood, has lost 20 Ánimo, and the pile is gone
+
+#### Scenario: What was bought is not robbed twice
+- **GIVEN** one offline player who bought one of the two inner tubes
+- **WHEN** the player robs the pile
+- **THEN** it gives one inner tube
+
+#### Scenario: They remember on the next island
+- **GIVEN** one offline player who robbed them on one island
+- **WHEN** the player meets them on a later one
+- **THEN** there is no pile, they call the player a thief, and a talk opens no trade
+
+### Requirement: The other raft
+On islands 2 to 5, never the last, at most once a run and on 20% of them by the set piece `other_raft`'s own dice, three balseros SHALL stand by the first palm beside their broken raft and two spare inner tubes. They SHALL NOT trade. While a visible player is within 7 tiles and their motor is dead, they SHALL argue: one line every 7 s, each said by the next of them, heard by every peer.
+
+#### Scenario: A lone player walks up to the argument
+- **GIVEN** one offline player landing where the set piece stands
+- **WHEN** they come within 7 tiles
+- **THEN** the three call out their lines in turn
+
+### Requirement: Starting their motor
+Their favour SHALL be paid by a player talking to them again with a Mecánico or Papo in the party, or with four nails, which are taken only when there is neither. It SHALL give that player the two tubes and 10 Ánimo, mend their raft, end the argument and put them in the credits of every ending with an arrival.
+
+#### Scenario: A lone player with four nails
+- **GIVEN** one offline player who is no Mecánico and carries four nails
+- **WHEN** they talk to them again
+- **THEN** the nails go, they have two tubes and 10 more Ánimo, and the raft is whole
+
+#### Scenario: A lone Mecánico
+- **GIVEN** one offline Mecánico
+- **WHEN** they talk to them again
+- **THEN** the motor starts and no nail is taken
+
+### Requirement: Robbing the other raft
+Their tubes SHALL be robbed as any balseros' pile: a 2 s hold gives both, every living player on the island loses 20 Ánimo, and their favour closes. It SHALL NOT turn the other balseros' camp against the party.
+
+#### Scenario: A lone player takes the tubes
+- **GIVEN** one offline player beside the pile
+- **WHEN** the hold completes
+- **THEN** they have two tubes, have lost 20 Ánimo, and four nails no longer buy anything there
 
 ### Requirement: Caridad's list
 *La lista de Caridad* SHALL be a found text of four handwritten pages, read in order from the inventory like the others: the raft she missed in 1991, the rafts of August 1994, the names on the wall, and a last page that says the lamp in the tower takes one jug and that Octavio's letter is there. She writes standard Spanish without the spoken contractions. Each page fits the sign-note card in both languages. Solo: the lone player reads it alone.

@@ -37,6 +37,9 @@ var journey_index: int = 0
 ## island-threats: the island's night raid and its nest (host only; made in `setup`).
 var raid: RaidDirector = RaidDirector.new()
 
+## la-isla-descansa: stops the island's creatures while everybody is at sea (host only).
+var rest: IslandRest = IslandRest.new()
+
 ## noisy-nests, perro-flaco: the creatures that stand at posts on this island (host only).
 var posts: Array[Node2D] = []
 ## el-norte: the reefs' clock (levels by the stay, from the island's stage); a test may hand its own.
@@ -155,6 +158,7 @@ func _notification(what: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	if session != null and session.multiplayer.is_server():
+		rest.step(session)
 		check_fires()
 		world.island_age_s += maxf(delta, 0.0)
 		# la-vigilancia: the wait that counts is the one with a raft on the beach (built, or beached on
