@@ -213,3 +213,8 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"npc_id": &"npcs",
 		&"backgrounds": &"backgrounds",
 	}
+
+
+## What this recipe makes and is for, in `locale`: Spanish where there is no English.
+func get_description(locale: String = Habla.locale) -> String:
+	return description_en if locale.begins_with("en") and not description_en.is_empty() else description_es

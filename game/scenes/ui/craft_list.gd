@@ -95,6 +95,8 @@ var _rows: Array[Label] = []
 var _first_row: int = 0
 var _details: Array[Label] = []
 var _foot: Label = null
+## The highlighted recipe's words, beside the list.
+var note: RecipeNote = RecipeNote.new()
 # la-lista-entera: how many recipes lie above the first row on show, and below the last.
 var _above: Label = null
 var _below: Label = null
@@ -133,6 +135,7 @@ func _ready() -> void:
 	# reads over it.
 	z_index = 1
 	visible = false
+	add_child(note)
 
 
 ## la-ficha-en-grande: the list's window at the size the words are read at. With large letters it holds
@@ -488,6 +491,8 @@ func _show() -> void:
 			row.add_theme_color_override(&"font_color", HIGHLIGHT)
 		else:
 			row.remove_theme_color_override(&"font_color")
+	# la-ficha-del-banco: what the highlighted recipe is and is for.
+	note.show_words(_recipes[highlighted].get_description(locale) if not _recipes.is_empty() else "", rect)
 	_details = _pool(_details, lines.size(), false)
 	var top: float = rect.position.y + PADDING.y + (shown + head_lines) * line_px + DETAIL_GAP
 	for i: int in lines.size():
