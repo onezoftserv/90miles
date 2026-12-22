@@ -235,7 +235,7 @@ func blur_clear_rects() -> Array[Rect2]:
 	return _clear_rects.duplicate()
 
 
-# en-la-mala: hands the blur the speech bubbles' plates as rects to leave sharp.
+# en-la-mala: hands the blur the crossing's warning windows and the speech bubbles' plates as rects to leave sharp.
 func _clear_bubbles() -> void:
 	var material := _blur.material as ShaderMaterial
 	if material == null:
@@ -244,15 +244,23 @@ func _clear_bubbles() -> void:
 	_clear_rects.clear()
 	if _blur.visible and is_inside_tree():
 		var to_blur: Transform2D = _blur.get_global_transform_with_canvas().affine_inverse()
+		# el-aviso-primero: the crossing's strip and its warning line, before any bubble.
+		for node: Node in get_tree().get_nodes_in_group(CrossingHud.WINDOW_GROUP):
+			var window := node as Control
+			if window == null or not window.is_visible_in_tree() or window.is_queued_for_deletion() or rects.size() >= BLUR_CLEAR_MAX:
+				continue
+			var sharp: Rect2 = (to_blur * (window.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, window.size))).grow(CLEAR_PAD_PX)
+			_clear_rects.append(sharp)
+			rects.append(Vector4(sharp.position.x, sharp.position.y, sharp.size.x, sharp.size.y))
 		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
 			var bubble := node as SpeechBubble
 			if bubble == null or bubble.label == null or not bubble.is_visible_in_tree() or bubble.is_queued_for_deletion():
 				continue
+			if rects.size() >= BLUR_CLEAR_MAX:
+				break
 			var plate: Rect2 = (to_blur * bubble.screen_rect()).grow(CLEAR_PAD_PX)
 			_clear_rects.append(plate)
 			rects.append(Vector4(plate.position.x, plate.position.y, plate.size.x, plate.size.y))
-			if rects.size() >= BLUR_CLEAR_MAX:
-				break
 	var count: int = rects.size()
 	while rects.size() < BLUR_CLEAR_MAX:
 		rects.append(Vector4.ZERO)
