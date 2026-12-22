@@ -69,7 +69,7 @@ func test_the_sore_arm_turns_his_skills_off_until_a_nights_rest() -> void:
 	assert_true(CompanionVitals.resting(state, block))
 	assert_eq(CompanionNeed.of(state, block, tuning), CompanionNeed.Kind.REST)
 	assert_eq(CompanionNeed.line(state, block, tuning, "es"), "Necesita una noche")
-	assert_eq(CompanionNeed.line(state, block, tuning, "en"), "Needs a night's rest")
+	assert_eq(CompanionNeed.line(state, block, tuning, "en"), "Needs a full night")
 	assert_true(tuning.problems().is_empty())
 	assert_eq(CompanionVitals.walk_factor(state, block), 1.0, "he still walks")
 	assert_true(CompanionVitals.can_run(state, block))

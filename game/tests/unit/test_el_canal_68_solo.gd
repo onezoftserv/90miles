@@ -247,6 +247,12 @@ func test_a_run_that_met_him_leaves_the_buoy_on_his_strait() -> void:
 	var tuning := EstrechoTuning.standard()
 	var hud := crossing.get_node(^"Hud") as CrossingHud
 	hud.local_peer = 1
+	# Nobody paddles here, and a rock on the course is called over his words (piedra-al-frente, with a
+	# test of its own): each one lies wide of the raft.
+	for item: RefCounted in crossing.plan.events:
+		var beat := item as CrossingBeat
+		if CrossingCourse.is_obstacle(beat):
+			beat.lane = 100
 	# Lying flat for the squall and shooing every fin, as a careful balsero does, up to his beat.
 	var hit: float = crossing.plan.squall_hit_s()
 	var blow_s: float = CrossingTuning.standard().squall_blow_s

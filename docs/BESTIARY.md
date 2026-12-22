@@ -125,7 +125,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Lore.** They were here first and they know it.
 
-**Behavior.** Circle rocky keys and any beach where food lies uncovered. Swoop: steal one food item from the ground or from a player's hands (not the rest of the inventory) and fly off for 30 s, then come back to the nest. "Hands" is the first food slot of the inventory while the player is on land, not swimming (`creatures-ai`, owner-confirmed 2026-11-08). They defend egg nests: 3 damage per peck, swarm of 4. On the lighthouse key a pair nests beside the keeper's old garden and goes for its fallen mangoes and sea grapes (`las-gaviotas`, 2026-12-15).
+**Behavior.** Circle rocky keys and any beach where food lies uncovered. Swoop: steal one loose food item, from the ground or from the first slot of a player's bag that holds one, and fly off for 30 s, then come back to the nest. It robs players on land, not swimmers (`creatures-ai`, owner-confirmed 2026-11-08); food tied in a bundle is safe, and shooing it from up close sends it off (`la-gaviota-de-verdad`, 2026-12-22). They defend egg nests: 3 damage per peck, swarm of 4. On the lighthouse key a pair nests beside the keeper's old garden and goes for its fallen mangoes and sea grapes (`las-gaviotas`, 2026-12-15).
 
 **Counters.** Cover food. Chase them with a stick (they flee 30 s). Egg raids are worth it: 10 eggs per nest. Carrying the *Pluma de galleguito* keepsake makes every gull ignore you.
 

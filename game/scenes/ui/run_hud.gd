@@ -131,6 +131,8 @@ var world_view: Control = null
 ## Whom the local player watches while dead or waiting (ui-shell "Spectating a teammate").
 var spectate: SpectateView = SpectateView.new()
 ## The local player's body, or null before it spawns.
+# la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
+var _thieves_told: Dictionary[StringName, bool] = {}
 var _local_body: PlayerBody = null
 var _screen_fade: ScreenFade = null
 var _text: HudText = HudText.load_default()
@@ -1123,14 +1125,20 @@ func _bind_local(player: PlayerBody) -> void:
 	_follow_practica(Practica.of(player))
 
 
-# dicho-a-tiempo: a creature took food out of the local player's bag: what, and which.
+# dicho-a-tiempo: a creature took food out of the local player's bag: what, and which. The first time in
+# a run it adds how to keep the next one (la-gaviota-de-verdad).
 func _on_robbed(item_id: StringName, thief: StringName) -> void:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData
 	var creature := GameState.content.get_entry(&"creatures", thief) as CreatureData
 	if item == null or creature == null or not is_instance_valid(session):
 		return
 	var locale: String = CoopSession.locale_of(session)
-	notice.show_line(_text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)], HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+	var told: String = _text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)]
+	var tip: String = creature.theft_tip_en if locale.begins_with("en") else creature.theft_tip_es
+	if not tip.is_empty() and not _thieves_told.has(thief):
+		_thieves_told[thief] = true
+		told += " " + tip
+	notice.show_line(told, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo

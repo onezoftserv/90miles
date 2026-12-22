@@ -26,13 +26,13 @@ words = Dictionary[StringName, PackedStringArray]({
 &"dose": PackedStringArray("Sin pastillas", "Out of pills"),
 &"stay": PackedStringArray("Se quiere quedar", "Wants to stay"),
 &"fire": PackedStringArray("Apaga esa candela", "Put that fire out"),
-&"flask": PackedStringArray("El pomo vacío", "Flask's dry"),
+&"flask": PackedStringArray("El pomo vacío", "Flask is empty"),
 &"fled": PackedStringArray("Se tiró al agua", "Jumped in the sea"),
 &"gone": PackedStringArray("Ya no 'tá", "Gone"),
 &"hurt": PackedStringArray("'Tá mal", "In a bad way"),
 &"patrol_here": PackedStringArray("La lancha 'tá aquí", "Patrol is here"),
 &"patrol_in": PackedStringArray("Lancha en %s", "Patrol in %s"),
-&"rest": PackedStringArray("Necesita una noche", "Needs a night's rest"),
+&"rest": PackedStringArray("Necesita una noche", "Needs a full night"),
 &"water": PackedStringArray("Tiene sed", "Thirsty"),
 &"food": PackedStringArray("Tiene hambre", "Hungry")
 })
