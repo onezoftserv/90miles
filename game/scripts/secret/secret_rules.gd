@@ -36,9 +36,14 @@ static func lay_down_for_leaver(session: CoopSession, peer_id: int, leaving: Pla
 		return 0
 	if leaving.left_island or session.has_left(peer_id):
 		return 0
+	return lay_down(session, leaving, at)
+
+
+## Host: lays every secret item `carrier` has on the ground at `at`. Returns how many piles.
+static func lay_down(session: CoopSession, carrier: PlayerBody, at: Vector2) -> int:
 	var laid: int = 0
-	for slot: InventorySlot in leaving.inventory.slots:
-		if slot.is_empty() or not is_secret(leaving.inventory.item_for(slot.item_id)):
+	for slot: InventorySlot in carrier.inventory.slots:
+		if slot.is_empty() or not is_secret(carrier.inventory.item_for(slot.item_id)):
 			continue
 		if session.spawn_pickup(slot.item_id, slot.count, at) != null:
 			laid += 1

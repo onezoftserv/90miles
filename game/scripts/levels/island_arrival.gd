@@ -35,6 +35,9 @@ static func land(body: PlayerBody, at: Vector2, ground: TerrainQuery) -> void:
 	body.set_gripped(false)
 	# guardacostas-capture: a taken captive lands with the party, no longer taken.
 	body.taken = false
+	# No landing leaves a captive: whoever is set down on a beach is free.
+	if body.captive:
+		CaptureRules.release(body)
 	body.swim_energy_factor = 1.0
 	body.terrain = ground
 	body.global_position = at

@@ -91,7 +91,11 @@ static func release(body: PlayerBody) -> void:
 ## play like a rider on the next shore until the party next lands.
 static func take(session: CoopSession, body: PlayerBody, landing_px: Vector2) -> void:
 	var peer_id: int = session.peer_of(body)
-	SecretRules.lay_down_for_leaver(session, peer_id, body, landing_px)
+	# A rider the cutter rammed has left the island already, yet leaves their secrets on its beach.
+	if Crossing.ridden_by(session, peer_id) != null:
+		SecretRules.lay_down(session, body, landing_px)
+	else:
+		SecretRules.lay_down_for_leaver(session, peer_id, body, landing_px)
 	for slot: InventorySlot in body.inventory.slots:
 		if not slot.is_empty() and not _is_keepsake(body.inventory, slot.item_id):
 			slot.clear()

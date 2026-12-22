@@ -2043,22 +2043,35 @@ func _cut_swimmers() -> void:
 
 
 ## Host (el-guardacostas "The cutter's chase and ram"): the cutter rammed the vessel. Every living
-## rider is captured, aboard the cutter, and the crossing ends caught; the session's capture keeper
-## finds the whole party caught once the island keeper holds the riders, and the capture rules decide
-## the rest (La captura, then a release or the previous island).
+## rider is captured, aboard the cutter, and the crossing ends caught; the capture rules decide the
+## rest: with nobody left free, La captura, then a release or the previous island; with a free player
+## left, the riders are taken (guardacostas-stealth "Taken captives").
 func catch_all() -> void:
 	if finished or not multiplayer.is_server():
 		return
+	var rammed: Array[PlayerBody] = []
 	for peer: int in _peers:
 		var body := body_of(peer)
 		if body != null and not body.meters.dead:
 			body.set_captive(true, null, true)
 			body.spot_meter.clear()
+			rammed.append(body)
 	# la-avioneta: the American cutter's own scene.
 	var scene := CaptureScene.of(self)
 	if scene != null:
 		scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
+		# Before the crossing ends: the island that loads then lands whoever is taken.
+		scene.on_rowed_out(rammed, _shore_px())
 	_finish(true)
+
+
+# Host: the landing beach of the island the party left (session coordinates): where a taken rider's
+# secret items are laid.
+func _shore_px() -> Vector2:
+	var travel := IslandTravel.of(CoopSession.of(self))
+	if travel == null or travel.island == null or travel.island.built.landing_cells().is_empty():
+		return Vector2.ZERO
+	return IslandLayout.cell_center(travel.island.built.landing_cells()[0])
 
 
 func _finish(caught: bool = false) -> void:
