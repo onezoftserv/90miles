@@ -303,6 +303,30 @@ offset = Vector2(0, 8)
 foot = ExtResource("41_shack_shadow")
 foot_offset = Vector2(0, 6)
 
+[sub_resource type="Resource" id="Resource_yate_cocina"]
+script = ExtResource("2_look")
+decor_id = &"yate_cocina"
+
+[sub_resource type="Resource" id="Resource_yate_impuestos"]
+script = ExtResource("2_look")
+decor_id = &"yate_impuestos"
+
+[sub_resource type="Resource" id="Resource_yate_buzo"]
+script = ExtResource("2_look")
+decor_id = &"yate_buzo"
+
+[sub_resource type="Resource" id="Resource_yate_tabla"]
+script = ExtResource("2_look")
+decor_id = &"yate_tabla"
+
+[sub_resource type="Resource" id="Resource_yate_taller"]
+script = ExtResource("2_look")
+decor_id = &"yate_taller"
+
+[sub_resource type="Resource" id="Resource_yate_velas"]
+script = ExtResource("2_look")
+decor_id = &"yate_velas"
+
 [sub_resource type="Resource" id="Resource_rental_shack"]
 script = ExtResource("2_look")
 decor_id = &"caseta_alquiler"
@@ -371,4 +395,4 @@ offset = Vector2(0, 8)
 
 [resource]
 script = ExtResource("1_data")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden"), SubResource("Resource_tour_boat"), SubResource("Resource_hardwood"), SubResource("Resource_crab_mounds"), SubResource("Resource_skiff_stake"), SubResource("Resource_bird_colony"), SubResource("Resource_radio_cave"), SubResource("Resource_cairn"), SubResource("Resource_rock_pools"), SubResource("Resource_grove"), SubResource("Resource_wreck_field"), SubResource("Resource_generator_shed"), SubResource("Resource_rusted_well"), SubResource("Resource_village_dock"), SubResource("Resource_passenger_launch"), SubResource("Resource_blue_hole"), SubResource("Resource_buoy_mast"), SubResource("Resource_hideout"), SubResource("Resource_rental_shack"), SubResource("Resource_empty_raft"), SubResource("Resource_marked_raft"), SubResource("Resource_blue_raft"), SubResource("Resource_parada"), SubResource("Resource_valla"), SubResource("Resource_antena"), SubResource("Resource_espantapajaros"), SubResource("Resource_ciclo_balsa"), SubResource("Resource_refri")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden"), SubResource("Resource_tour_boat"), SubResource("Resource_hardwood"), SubResource("Resource_crab_mounds"), SubResource("Resource_skiff_stake"), SubResource("Resource_bird_colony"), SubResource("Resource_radio_cave"), SubResource("Resource_cairn"), SubResource("Resource_rock_pools"), SubResource("Resource_grove"), SubResource("Resource_wreck_field"), SubResource("Resource_generator_shed"), SubResource("Resource_rusted_well"), SubResource("Resource_village_dock"), SubResource("Resource_passenger_launch"), SubResource("Resource_blue_hole"), SubResource("Resource_buoy_mast"), SubResource("Resource_hideout"), SubResource("Resource_rental_shack"), SubResource("Resource_empty_raft"), SubResource("Resource_marked_raft"), SubResource("Resource_blue_raft"), SubResource("Resource_parada"), SubResource("Resource_valla"), SubResource("Resource_antena"), SubResource("Resource_espantapajaros"), SubResource("Resource_ciclo_balsa"), SubResource("Resource_refri"), SubResource("Resource_yate_cocina"), SubResource("Resource_yate_impuestos"), SubResource("Resource_yate_buzo"), SubResource("Resource_yate_tabla"), SubResource("Resource_yate_taller"), SubResource("Resource_yate_velas")])

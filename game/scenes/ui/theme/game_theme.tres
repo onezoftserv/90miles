@@ -1,7 +1,7 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="FontVariation" path="res://assets/fonts/menu_font.tres" id="1_menu"]
-[ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_small"]
+[ext_resource type="FontFile" path="res://assets/fonts/NoventaChica.ttf" id="2_small"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_dark.png" id="k_window_dark"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_thin.png" id="k_window_thin"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/tab_dark.png" id="k_tab_dark"]

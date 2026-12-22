@@ -8,7 +8,7 @@ extends GutTest
 const TOMAS: StringName = &"tomas"
 const STAY: StringName = &"quedarse"
 const WAVE: String = "Allá atrás, en el último cayo, un viejo levanta la mano y la deja levantada hasta que no se ve. Tomás se quedó donde nadie lo devuelve."
-const CAP: String = "En la silla vacía, la gorra de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y una que no le dio tiempo a escribir."
+const CAP: String = "En la silla vacía, la gorra de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y la tercera sin el día, pero ya con la mala palabra."
 const ASHORE: String = "Noventa y cuatro, dos mil cinco, y ahora. A la tercera va la vencida, carajo."
 
 var npc: NpcData

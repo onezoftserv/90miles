@@ -59,7 +59,7 @@ func test_the_raft_chip_words_have_their_own_row() -> void:
 	chip.show_readout(readout, null, Vector2(4.0, 52.0), 132.0)
 	await wait_process_frames(2)
 	var words := chip.get_node(^"Column/Words") as Label
-	assert_gte(words.size.x, HudStyle.GLYPH_PX * "Balsa 120/120".length(), "the longest words fit")
+	assert_gte(words.size.x, HudStyle.text_px("Balsa 120/120"), "the longest words fit")
 
 
 func test_the_rest_hint_steps_under_the_libreta_card_solo() -> void:

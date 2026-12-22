@@ -60,14 +60,24 @@ func test_dead_is_tested_before_downed() -> void:
 
 func test_each_pose_names_its_animation_per_facing() -> void:
 	var expected: Dictionary = {
-		P.STANDING: "idle_%s", P.WALK: "walk_%s", P.RUN: "walk_%s", P.CROUCH: "crouch_%s",
-		P.CRAWL: "crouch_%s", P.SWIM: "swim_%s", P.FLOAT: "swim_%s",
+		P.STANDING: "idle_%s", P.WALK: "walk_%s", P.RUN: "run_%s", P.CROUCH: "crouch_%s",
+		P.CRAWL: "crouch_%s", P.SWIM: "stroke_%s", P.FLOAT: "float_%s", P.SITTING: "sit_%s", P.ASLEEP: "nap_%s",
 	}
 	var rows: Dictionary = {F.DOWN: "down", F.UP: "up", F.LEFT: "side", F.RIGHT: "side"}
 	for pose: PlayerPose.Pose in expected:
 		for facing: Facing.Dir in FACINGS:
 			var name: String = String(expected[pose]) % rows[facing]
 			assert_eq(PlayerPose.animation(pose, facing), StringName(name), "%s facing %s" % [P.keys()[pose], F.keys()[facing]])
+	assert_eq(PlayerPose.animation(P.SWIM, F.LEFT, false), &"float_side", "a swimmer who holds still treads water")
+
+
+func test_a_seated_body_sits_or_sleeps_unless_it_is_down_or_in_the_water() -> void:
+	var seat := PlayerPose.Seat
+	assert_eq(PlayerPose.pick(M.WALK, S.VISIBLE, false, false, false, seat.SITS), P.SITTING)
+	assert_eq(PlayerPose.pick(M.CROUCH, S.HIDDEN, false, false, false, seat.SLEEPS), P.ASLEEP)
+	assert_eq(PlayerPose.pick(M.SWIM, S.VISIBLE, false, false, false, seat.SITS), P.SWIM, "in the water it swims")
+	assert_eq(PlayerPose.pick(M.WALK, S.VISIBLE, true, false, false, seat.SITS), P.DOWNED)
+	assert_eq(PlayerPose.pick(M.WALK, S.VISIBLE, true, true, false, seat.SLEEPS), P.DEAD)
 
 
 func test_downed_dragged_and_dead_use_the_side_animation_whatever_the_facing() -> void:
@@ -87,7 +97,7 @@ func test_dive_and_submerged_name_no_body_animation_and_play_the_ripple() -> voi
 		assert_false(PlayerPose.shows_water_line(pose))
 
 
-func test_every_named_animation_is_in_the_template() -> void:
+func test_every_named_animation_is_in_the_template_or_a_gesture() -> void:
 	var frames: SpriteFrames = load(FRAMES_PATH) as SpriteFrames
 	assert_not_null(frames, "%s loads" % FRAMES_PATH)
 	if frames == null:
@@ -97,7 +107,7 @@ func test_every_named_animation_is_in_the_template() -> void:
 			var name: StringName = PlayerPose.animation(pose, facing)
 			if name == &"":
 				continue
-			assert_true(frames.has_animation(name), "%s names %s" % [P.keys()[pose], name])
+			assert_true(frames.has_animation(name) or GestureArt.standard().gestures.has(name), "%s names %s" % [P.keys()[pose], name])
 	assert_false(frames.has_animation(&"dive"), "the dive ripple is fx/dive_ripple.tres, not a template animation")
 
 
@@ -119,14 +129,20 @@ func test_the_water_line_the_shadow_and_the_ripple_per_pose() -> void:
 
 
 func test_each_pose_gives_its_speed_or_still_frame() -> void:
-	assert_eq(PlayerPose.fps(P.WALK, true), 8.0)
-	assert_eq(PlayerPose.fps(P.RUN, true), 12.0, "run plays the walk frames faster")
+	assert_eq(PlayerPose.fps(P.WALK, true), 10.0)
+	assert_eq(PlayerPose.fps(P.WALK, true, 4.0), 10.0, "at a walk's own speed")
+	assert_eq(PlayerPose.fps(P.WALK, true, 2.0), 5.0, "through the mangrove's roots the steps are half as quick")
+	assert_eq(PlayerPose.fps(P.WALK, true, 0.4), 4.0, "never slower than MIN_PACE of it")
+	assert_eq(PlayerPose.fps(P.WALK, true, 9.0), 10.0, "nor quicker than drawn")
+	assert_eq(PlayerPose.fps(P.RUN, true), 12.0)
 	assert_eq(PlayerPose.fps(P.CROUCH, true), 4.0)
 	assert_eq(PlayerPose.fps(P.CROUCH, false), 0.0, "a still crouch holds")
 	assert_eq(PlayerPose.still_frame(P.CROUCH), 0)
 	assert_eq(PlayerPose.fps(P.CRAWL, true), 2.0)
-	assert_eq(PlayerPose.fps(P.SWIM, true), 4.0)
-	assert_eq(PlayerPose.fps(P.FLOAT, false), 0.0, "float holds a swim frame")
+	assert_eq(PlayerPose.fps(P.SWIM, true), 5.0)
+	assert_eq(PlayerPose.fps(P.SWIM, false), 1.5, "a still swimmer treads water")
+	assert_eq(PlayerPose.fps(P.FLOAT, false), 1.5)
+	assert_eq(PlayerPose.fps(P.ASLEEP, false), 0.7)
 	assert_eq(PlayerPose.still_frame(P.FLOAT), 0)
 	assert_eq(PlayerPose.fps(P.STANDING, false), 0.0, "idle is walk frame 0")
 	assert_eq(PlayerPose.still_frame(P.STANDING), 0)
@@ -157,7 +173,7 @@ func test_lying_poses_keep_the_last_side_when_facing_up_or_down() -> void:
 func test_each_pose_has_its_head_anchor_family() -> void:
 	var families: Dictionary = {
 		P.STANDING: &"walk", P.WALK: &"walk", P.RUN: &"walk", P.CROUCH: &"crouch", P.CRAWL: &"crouch",
-		P.SWIM: &"swim", P.FLOAT: &"swim", P.DIVE: &"dive", P.SUBMERGED: &"dive",
+		P.SITTING: &"crouch", P.ASLEEP: &"crouch", P.SWIM: &"swim", P.FLOAT: &"swim", P.DIVE: &"dive", P.SUBMERGED: &"dive",
 		P.DOWNED: &"downed", P.DRAGGED: &"downed", P.DEAD: &"dead",
 	}
 	for pose: PlayerPose.Pose in P.values():

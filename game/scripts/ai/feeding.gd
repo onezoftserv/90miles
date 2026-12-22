@@ -64,9 +64,9 @@ static func feed(creature: Creature, by: PlayerBody) -> bool:
 	if counter.response != CreatureCounterData.Response.SLEEP:
 		if creature.brain == null or not creature.brain.fed(creature, by, counter):
 			return false
-		by.inventory.remove_id(item.id, 1)
+		by.inventory.take_from_hand(ToolVerbs.held_slot(by), 1)
 		return true
-	if not by.inventory.remove_id(item.id, 1):
+	if not by.inventory.take_from_hand(ToolVerbs.held_slot(by), 1):
 		return false
 	creature.sleep_for(counter.duration_s)
 	return true

@@ -297,6 +297,10 @@ func _from_pois(found: Dictionary[StringName, String]) -> void:
 		var where: String = "POI %s" % poi_id
 		for entry: SpawnEntryData in poi.loot:
 			_add_spawn(found, entry, where)
+		# los-yates: what a diver takes out of a sunken yacht.
+		if poi.sunken_vault != null:
+			for entry: SpawnEntryData in poi.sunken_vault.contents:
+				_add_spawn(found, entry, where + " vault")
 		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too; el-hotel: so does
 		# any drawn water (the pool: water that stands, endless).
 		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.is_drawn_water()):

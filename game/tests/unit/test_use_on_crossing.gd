@@ -111,4 +111,4 @@ func test_back_on_land_the_line_names_f_again() -> void:
 	var routes := shell.session.get_node(^"Routes") as IslandRoutes
 	routes.departed.erase(1)
 	_hold(hud, STEP_S)
-	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia · [F] Beber", "on land the key and verb come back")
+	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia · [F] Beber · [G] Soltar", "on land the keys and verbs come back, the whole line now")

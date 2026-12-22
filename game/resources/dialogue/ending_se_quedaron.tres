@@ -61,8 +61,8 @@ text_en = "The next bottle that drifts south carries a paper inside: \"I'm alive
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_loss_line"
 speaker_id = &"narrator"
-text_es = "Un plato se queda servío toda la noche. Rosita no lo recoge: así se hace en su casa."
-text_en = "One plate stays full all night. Rosita doesn't clear it: that's how it's done in her house."
+text_es = "Un plato se queda servío toda la noche. Rosita no lo recoge: así se hace en su casa. Al amanecer no queda ni una espina, y hay un cangrejo que no mira a nadie de frente."
+text_en = "One plate stays full all night. Rosita doesn't clear it: that's how it's done in her house. By dawn there isn't a bone left, and there's a crab that won't look anyone in the eye."
 
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")

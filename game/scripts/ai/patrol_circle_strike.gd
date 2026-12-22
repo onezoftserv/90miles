@@ -13,6 +13,8 @@ extends CreatureBrain
 ## and a home range (`prowl_tiles`: its patrol goals are drawn round its post).
 ## la-nevera-a-la-deriva: a home range of the creature's own, given by the set piece that spawned it
 ## (the floating cooler's sharks), takes the data's place (`Creature.prowl_range`).
+## los-yates: with a beat of its own (`Creature.beat`: El Tigre over the sunk yachts) its patrol goals are
+## those places in turn.
 
 enum State {
 	PATROL,
@@ -52,8 +54,12 @@ var strikes: int = 0
 var _angle: float = 0.0
 var _patrol_goal: Vector2 = Vector2.ZERO
 var _has_goal: bool = false
+# los-yates: the place of its beat it swims to next.
+var _beat_at: int = 0
 # cada-cual-en-su-cubierta: on its way to where it was called, at its data's `called_speed_mult`.
 var _called: bool = false
+# Its LEAVE is a flight (a nose hit, a noise), which a further blow does not cut short.
+var _fleeing: bool = false
 # la-desembocadura: until this clock reading a noise keeps it off everyone; where it swims away from.
 var _scared_until: float = -INF
 var _away_from: Vector2 = Vector2.ZERO
@@ -131,13 +137,23 @@ func circles(body: PlayerBody) -> bool:
 
 ## el-hocico: a hit in its tell (the fin up, `windup` above 0) with a weapon one of its data's
 ## WEAPON_HIT → FLEE counters names sends it away from everyone for that counter's duration, and
-## it ignores the striker that long. Any other hit is the base rule (it turns on the striker).
+## it ignores the striker that long. Any other hit turns it on a striker it can reach, forgetting
+## that it was ignoring them; not while it flees, or while it already circles or strikes.
 func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
 	var counter := nose_counter(creature.data, by)
 	if counter != null and creature.windup > 0.0:
 		flee_from(creature, by, counter.duration_s)
 		return
-	super.on_struck(creature, world, by)
+	var busy: bool = state == State.CIRCLE or state == State.STRIKE or state == State.RETREAT
+	if busy or (state == State.LEAVE and _fleeing) or not _reachable(creature, world, by):
+		return
+	_ignored_until.erase(by.get_instance_id())
+	_target = by
+	give_up_phase = GiveUp.NONE
+	end_chase()
+	begin_chase(creature, world, by)
+	forget_path()
+	enter(State.INVESTIGATE)
 
 
 ## The WEAPON_HIT → FLEE counter of `data` that the weapon `by` holds fires, or null.
@@ -165,6 +181,7 @@ func flee_from(creature: Creature, by: PlayerBody, seconds: float) -> void:
 	end_chase()
 	forget_path()
 	_leave_left_s = seconds
+	_fleeing = true
 	flees += 1
 	enter(State.LEAVE)
 
@@ -239,6 +256,7 @@ func _end_circle(creature: Creature, world: CreatureWorld) -> void:
 	if not qualifies(_target, creature.data, world):
 		_ignored_until[_target.get_instance_id()] = _clock_s + IGNORE_S
 		_leave_left_s = LEAVE_S
+		_fleeing = false
 		enter(State.LEAVE)
 		return
 	enter(State.STRIKE)
@@ -314,7 +332,14 @@ func _reachable(creature: Creature, world: CreatureWorld, body: PlayerBody, limi
 # la-desembocadura: with a home range (`prowl_range`), the goals are drawn round its post (`nest`)
 # within that range, and only where it can swim, so it keeps to its river; otherwise round where it
 # swims, as ever.
+# los-yates: with a `beat`, the next of its places it can swim to, and no draw is made.
 func _choose_goal(creature: Creature, world: CreatureWorld, grid: AStarGrid2D) -> bool:
+	for i: int in creature.beat.size():
+		var stop: Vector2 = creature.beat[_beat_at % creature.beat.size()]
+		_beat_at += 1
+		if CreatureNav.is_open(grid, CreatureNav.cell_of(stop)) and _swims_to(creature, world, CreatureNav.cell_of(stop)):
+			_patrol_goal = stop
+			return true
 	var here := CreatureNav.cell_of(creature.position)
 	var reach: int = PATROL_RANGE_TILES
 	var home: bool = creature.prowl_range() > 0.0
@@ -389,5 +414,6 @@ func scare(creature: Creature, at: Vector2, seconds: float) -> void:
 	forget_path()
 	give_up_phase = GiveUp.NONE
 	_leave_left_s = seconds
+	_fleeing = true
 	scares += 1
 	enter(State.LEAVE)

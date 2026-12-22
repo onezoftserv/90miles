@@ -8,7 +8,7 @@ extends GutTest
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
-const SMALL_FONT: String = "res://assets/fonts/PressStart2P-Regular.ttf"
+const SMALL_FONT: String = "res://assets/fonts/NoventaChica.ttf"
 const DARK: String = "res://assets/art/ui/window_dark.png"
 const THIN: String = "res://assets/art/ui/window_thin.png"
 const PAPER: String = "res://assets/art/ui/window_paper.png"

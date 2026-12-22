@@ -118,7 +118,7 @@ func test_his_lines_in_the_endings() -> void:
 	assert_true(pier[at - 2].begins_with("En el muelle alguien trae café"), "right after the coffee")
 	var todos := _texts(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {ALFREDO: EndingRoleData.NpcEndState.ARRIVED} as Dictionary[StringName, int]))
 	assert_true(todos.has(speech), "and in Todos")
-	var pills: String = "En la silla vacía, el maletín del doctor, abierto. Adentro, un pomo de pastillas vencidas con la etiqueta en inglés y una estampita de la Caridad."
+	var pills: String = "En la silla vacía, el maletín del doctor, abierto: un pomo de pastillas vencidas, una estampita de la Caridad y un mazo de tarjetas de su consulta. En Hialeah, claro."
 	var died := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {ALFREDO: EndingRoleData.NpcEndState.DIED} as Dictionary[StringName, int]))
 	assert_true(died.has(pills), "dead, his bag of pills on the chair")
 	var left := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {ALFREDO: EndingRoleData.NpcEndState.LEFT_BEHIND} as Dictionary[StringName, int]))

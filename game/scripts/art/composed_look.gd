@@ -7,7 +7,11 @@ extends RefCounted
 ## The composite on the frame layout (RGBA8, the clothing still in the key ramp).
 var image: Image
 var texture: ImageTexture
-## A copy of the template balsero_frames.tres with every region on `texture`.
+## la-gente-se-mueve: the look's gesture frames, painted from its own layers, and their texture.
+var gesture_image: Image
+var gesture_texture: ImageTexture
+## A copy of the template balsero_frames.tres with every region on `texture`, and the gestures'
+## animations on `gesture_texture`.
 var frames: SpriteFrames
 ## One line per part that was missing and drawn from the default look instead, naming it.
 var fallbacks: PackedStringArray = []

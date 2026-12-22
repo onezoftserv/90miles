@@ -145,7 +145,7 @@ func test_the_mark_sits_in_the_hundreds_place_and_yields_to_100() -> void:
 	var value: Rect2 = bar.value_label.get_global_rect()
 	assert_eq(cell.size, TrendMark.CELL)
 	assert_eq(cell.position, value.position, "the value column's left edge")
-	assert_lte(cell.end.x, value.end.x - 2.0 * HudStyle.GLYPH_PX, "left of a two-digit value")
+	assert_lte(cell.end.x, value.end.x - HudStyle.text_px("88"), "left of a two-digit value")
 	assert_true(hud.panel_rect().encloses(cell), "inside the window")
 	# Full again and still draining: three digits, no room, no mark.
 	meters.thirst = 100.0

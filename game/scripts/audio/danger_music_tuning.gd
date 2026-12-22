@@ -62,8 +62,9 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 ## more than `patrol_step_slack` of a step past the edge (so a boat at an edge does not flutter).
 @export var patrol_steps: int = 4
 @export_range(0.0, 0.49, 0.01) var patrol_step_slack: float = 0.25
-## The layer's level is multiplied by this while the danger stem plays.
-@export_range(0.0, 1.0, 0.01) var patrol_level_in_danger: float = 0.6
+## The layer's level is multiplied by this while the danger stem plays: 0 since la-banda, when both became
+## whole pieces of music that cannot sound together.
+@export_range(0.0, 1.0, 0.01) var patrol_level_in_danger: float = 0.0
 
 
 ## The key a creature's state is listed under.

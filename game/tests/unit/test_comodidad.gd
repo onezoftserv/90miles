@@ -57,7 +57,7 @@ func test_large_text_is_taller_and_breaks_where_the_small_one_does() -> void:
 	Letra.size = Letra.Size.LARGE
 	Letra.dress(label)
 	assert_eq(label.get_theme_font_size(&"font_size"), Letra.LARGE_FONT_PX)
-	assert_between(Letra.width_px(LONG) / (LONG.length() * HudStyle.GLYPH_PX), 0.9, 1.15, "about as wide")
+	assert_between(Letra.width_px(LONG) / HudStyle.text_px(LONG), 1.2, 1.8, "half as wide again")
 	for row: String in Letra.wrap(LONG, 400.0):
 		assert_lte(Letra.width_px(row), 400.0)
 	assert_eq(" ".join(Letra.wrap(LONG, 400.0)), LONG, "no word lost")

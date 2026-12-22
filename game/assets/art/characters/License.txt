@@ -1,0 +1,5 @@
+Work: 90 Millas body gestures (la-gente-se-mueve)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: gestures.png (the arms, tools and food of the bodies' gestures: a 32x32 cell for every different drawing, written as rows of letters in tools/art/gestures.txt and drawn by tools/art/gestures.py in the characters' key colours; laid over every composed look by LookComposer)

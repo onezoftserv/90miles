@@ -201,8 +201,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_credits_
 script = ExtResource("3_line")
 id = &"el_chino_ending_chair"
 speaker_id = &"narrator"
-text_es = "En la silla vacía hay una tarjeta de internet, raspada y sin usar. El Chino siempre guardaba una pa' cuando llegara."
-text_en = "On the empty chair lies an internet card, scratched and never used. El Chino always kept one for when he got there."
+text_es = "En la silla vacía hay una tarjeta de internet, raspada y sin usar. El Chino siempre guardaba una pa' cuando llegara. Nadie la coge: seguro que la cobra."
+text_en = "On the empty chair lies an internet card, scratched and never used. El Chino always kept one for when he got there. Nobody takes it: he'd find a way to charge for it."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -379,8 +379,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_beach_ki
 script = ExtResource("3_line")
 id = &"el_chino_ending_alone"
 speaker_id = &"narrator"
-text_es = "En la gasolinera venden tarjetas de internet. Compras una. No tienes teléfono: es por el Chino."
-text_en = "The gas station sells internet cards. You buy one. You don't have a phone: it's for El Chino."
+text_es = "En la gasolinera venden tarjetas de internet. Compras una. No tienes teléfono: es por el Chino. Te la cobran sin rebaja, como hacía él."
+text_en = "The gas station sells internet cards. You buy one. You don't have a phone: it's for El Chino. They charge you full price, the way he would."
 
 [sub_resource type="Resource" id="State_ending_alone"]
 script = ExtResource("2_state")

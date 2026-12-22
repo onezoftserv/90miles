@@ -110,18 +110,15 @@ SPEC_IDS = {
     "thirst_low", "raft_hit", "loudhailer", "thunder", "arrival", "compass_rattle",
     # 2026-12-10, change patrol-sounds: the step, the stroke and the squad's oars.
     "footstep", "swim_stroke", "oar_stroke",
-    # 2026-12-10, change danger-music: the danger stem and the patrol layer.
-    "music_danger", "music_patrol",
     # 2026-12-10, change work-wobble: a tick of work on wood, in sand and on leaf.
     "work_wood", "work_sand", "work_leaf",
-    # 2026-12-10, changes radio-de-faena and el-monte-suena: the work radio and the three place beds.
-    "radio_faena", "surf", "monte", "laguna",
+    # 2026-12-10, changes radio-de-faena and el-monte-suena: the three place beds.
+    "surf", "monte", "laguna",
     # 2026-12-12, change la-bulla: creature hits, tells and cries, the swing, the puff, the boss, the
     # sightings, the turtle's care, the raft stove and locker, the Recuerdos page and chime.
     "hit_flesh", "hit_shell", "hit_fish", "creature_death", "swing", "crab_click", "shark_lunge", "moray_rise", "moray_bite", "jelly_sting", "picua_dart", "gull_squawk", "hutia_squeak", "boss_sting", "boss_rage", "big_splash", "dolphin_chatter", "boat_horn", "net_cut", "munch", "fire_light", "locker_open", "page_turn", "keepsake_pick",
-    # 2026-12-12, change el-ambiente: day birds, rain, the night and boss stems, the landing and lost
-    # tunes, the rooster, the refusal, the UI tick and the build's knocks.
-    "birds_day", "rain", "music_night", "music_boss", "landing_tune", "lost_tune", "rooster", "refuse", "ui_tick", "build_done",
+    # 2026-12-12, change el-ambiente: day birds, rain, the rooster, the refusal, the UI tick and the build's knocks.
+    "birds_day", "rain", "rooster", "refuse", "ui_tick", "build_done",
     # 2026-12-12, change el-megafono: the coast guard cutter's siren when it spots the vessel.
     "cutter_siren",
     # 2026-12-14, change el-griterio: the swell's call and crash, a person's call, the boatman's motor,
@@ -134,8 +131,6 @@ SPEC_IDS = {
     "drone_buzz",
     # 2026-12-22, change la-avioneta: the patrol plane's engines overhead.
     "plane_engine",
-    # 2026-12-15, change el-concurso: El Loco's radio on the Miami station.
-    "radio_concurso",
     # 2026-12-15, change el-repunte: the tide coming in and going out, and the sea rising over the land.
     "tide_flood", "tide_ebb", "tide_surge",
     # 2026-12-15, change la-onda-corta: El Loco's radio tuning in a broadcast.
@@ -154,7 +149,7 @@ SPEC_IDS = {
     # 2026-12-22, change el-animo-se-oye: a flock taking off, a sand crab, and Ánimo up and down.
     "wings_up", "crab_scurry", "morale_up", "morale_down",
     # cada-cayo-suena: the sounds of single islands and places.
-    "manglar", "ranas", "rompiente", "murmullo", "fiesta", "campana_boya", "ficha_domino",
+    "manglar", "ranas", "rompiente", "murmullo", "campana_boya", "ficha_domino",
     "pesquero_motor",
 }
 

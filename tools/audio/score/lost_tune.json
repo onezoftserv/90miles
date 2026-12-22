@@ -1,0 +1,49 @@
+{
+ "id": "lost_tune",
+ "about": "The card of a lost run: the trombone falls down four steps, and the band says cha-cha-chá, because tomorrow there is another raft.",
+ "bpm": 108,
+ "seed": 82,
+ "room": "patio",
+ "loud_db": -15.0,
+ "once": true,
+ "ring_s": 0.3,
+ "form": ["F", "T"],
+ "band": {
+  "wah": {
+   "voice": "trombone_wah",
+   "db": 0
+  },
+  "guitar": {
+   "db": -10
+  },
+  "bass": {
+   "db": -4
+  },
+  "guiro": {
+   "voice": "guiro_short",
+   "play": "cha_stop",
+   "db": -10
+  },
+  "conga": {
+   "play": "cha_stop_conga",
+   "db": -5
+  },
+  "flute": {
+   "db": -3
+  }
+ },
+ "sections": {
+  "F": {
+   "chords": "Cm Ab7 | G7 Cm",
+   "who": ["guiro", "conga"],
+   "lines": {"wah": "Eb4q D4q Db4q C4q | B3h. rq", "guitar": "C3+G3+C4h Ab2+Eb3+Gb3h | G2+F3+B3h rh", "bass": "C3h Ab2h | G2h rh", "flute": "rw | rw"},
+   "fill": false
+  },
+  "T": {
+   "chords": "C",
+   "who": ["guiro", "conga"],
+   "lines": {"flute": "C6e C6e C6q rh", "guitar": "C3+G3+E4e C3+G3+E4e C3+G3+C4+E4q rh", "bass": "C3e C3e C3q rh", "wah": "C4e C4e C4q rh"},
+   "fill": false
+  }
+ }
+}

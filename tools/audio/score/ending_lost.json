@@ -1,0 +1,130 @@
+{
+ "id": "ending_lost",
+ "about": "Lost: the wake. A slow bolero in G minor for the ones the sea kept, and then somebody tells the story of the refrigerator, somebody laughs, and the raft's tune comes back up the street as a conga. That is how it is done.",
+ "bpm": 112,
+ "clave": "2-3",
+ "seed": 67,
+ "room": "patio",
+ "form": ["W1", "W2", "T", "C"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "violins": {
+   "db": -6
+  },
+  "trumpet": {
+   "db": -2
+  },
+  "corneta": {
+   "db": -3
+  },
+  "trombone": {
+   "db": -5
+  },
+  "guitar": {
+   "play": "guitar_bolero",
+   "db": -11,
+   "center": 57
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": -6,
+   "center": 66
+  },
+  "bass": {
+   "play": "bass_two",
+   "db": -5
+  },
+  "tuba": {
+   "play": "bass_conga",
+   "db": -4
+  },
+  "bombo": {
+   "play": "bombo_conga",
+   "db": -6
+  },
+  "conga": {
+   "play": "conga_comparsa",
+   "db": -7.5
+  },
+  "pans": {
+   "voice": "sarten",
+   "play": "sartenes",
+   "db": -12
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -17
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps_clave",
+   "db": -10
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_bolero",
+   "db": -14
+  }
+ },
+ "sections": {
+  "W1": {
+   "chords": [
+    "Gm | Gm | Cm | Cm",
+    "D7 | D7 | Gm | G7"],
+   "who": ["guitar", "bass"],
+   "lines": {
+    "clarinet": [
+     "rq D5q C5q. Bb4e | G4q. A4e Bb4h | rq C5q D5q. Eb5e | G5q. F5e Eb5h",
+     "rq D5q Eb5qt D5qt C5qt | A4q. F#4e A4q C5q | Bb4h. rq | rq B4q D5q F5q"]
+   },
+   "fill": false
+  },
+  "W2": {
+   "chords": [
+    "Cm | Cm | Gm | Gm",
+    "D7 | D7 | G | D7"],
+   "who": ["guitar", "bass", "maracas", "bongo"],
+   "lines": {
+    "clarinet": [
+     "Eb5h. D5q | C5h G4q C5q | D5h. Bb4q | G4h. rq",
+     "A4h C5q Eb5q | D5h F#5q A5q | G5h. rq | rw"],
+    "violins": [
+     "G4h C5h | Eb5h C5h | Bb4h D5h | Bb4h G4h",
+     "F#4h A4h | C5h D5h | B4h. rq | rw"],
+    "trombone": [
+     "rw | rw | rw | rw",
+     "rw | rw | rh re D4e*0.9 D4e*0.75 D4e*0.6 | D4e C4e A3e F#3e D3q rq"]
+   },
+   "fill": false
+  },
+  "T": {
+   "chords": [
+    "G | G6 | Am7 | D7",
+    "Am7 | D7 | G | D7 G"],
+   "who": ["tres", "tuba", "bombo", "conga", "pans", "claps"],
+   "lines": {
+    "trumpet": [
+     "re D4e G4e B4e A4q D5e B4e | re A4e G4e E4e G4h | re E4e A4e C5e B4q E5e C5e | re B4e A4e F#4e A4h",
+     "C5e C5e re B4e A4q. C5e | B4e A4e re F#4e D4q. F#4e | G4q B4e D5q B4e G4q | A4q. F#4e G4q rq"]
+   },
+   "db": -3
+  },
+  "C": {
+   "chords": [
+    "G | D7 | D7 | G",
+    "G | Am7 D7 | D7 | G D7"],
+   "who": ["tres", "tuba", "bombo", "conga", "pans", "claps"],
+   "lines": {
+    "corneta": [
+     "B5e B5e re B5e C6e B5e G5q | re A5e F#5e D5e rh | A5e A5e re A5e B5e A5e F#5q | re B5e G5e D5e rh",
+     "D5e E5e G5e B5e G5e E5e D5q | re C5e E5e A5e F#5q rq | A5e F#5e D5e C5e A4e C5e D5q | G5q re G5e rh"],
+    "trombone": [
+     "G3e re G3e B3e re G3e D4q | F#3e re F#3e A3e re F#3e D4q | A3e re A3e C4e re A3e F#4q | G3e B3e D4e B3e G3q rq",
+     "G3e re G3e B3e re G3e D4q | A3e re C4e re D4e re C4q | F#3e A3e C4e A3e F#3q D3q | G3q re G3e F#3q D3q"]
+   },
+   "fill": false
+  }
+ }
+}

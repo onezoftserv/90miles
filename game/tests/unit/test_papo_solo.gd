@@ -261,8 +261,8 @@ func test_when_he_dies_the_ending_keeps_his_chair_empty() -> void:
 	var texts: Array[String] = []
 	for page: Dictionary in pair.ending_pages:
 		texts.append(page["text"])
-	assert_eq(texts[3], "Sobra una silla. Nadie la quita.")
-	assert_eq(texts[4], "En la silla vacía alguien dejó un pomo de metal, abollado. Papo decía que con diez minutos se arreglaba cualquier cosa.", "his empty chair")
+	assert_eq(texts[3], "Sobra una silla. Nadie la quita, y el café de ese puesto se lo toman entre to's.")
+	assert_eq(texts[4], "En la silla vacía alguien dejó un pomo de metal, abollado. Nadie lo endereza: Papo llevaba años diciendo que eso eran diez minutos.", "his empty chair")
 	# He was not there to arrive: no line on a Todos beach either.
 	assert_eq(EndingScene.slot_lines(DataEnums.Ending.TODOS, &"beach", keeper.fates(), GameState.content), [] as Array[DialogueLineData])
 

@@ -1,0 +1,91 @@
+{
+ "id": "song_guaguanco",
+ "about": "El Músico's guaguancó, in A minor: three drums, the key turned the other way round, a verse and the call and answer.",
+ "bpm": 112,
+ "clave": "3-2",
+ "seed": 52,
+ "room": "patio",
+ "wet": 0.7,
+ "form": ["intro", "A", "C", "A2"],
+ "band": {
+  "clarinet": {
+   "db": 0
+  },
+  "flute": {
+   "db": -3,
+   "octave": 1
+  },
+  "marimbula": {
+   "play": "bass_son",
+   "db": -5,
+   "low": 31
+  },
+  "clave": {
+   "play": "clave_rumba",
+   "db": -4
+  },
+  "conga": {
+   "play": "conga_guaguanco",
+   "db": -2.5
+  },
+  "quinto": {
+   "play": "quinto_talk",
+   "db": -4.5
+  },
+  "shekere": {
+   "play": "shekere",
+   "db": -11
+  },
+  "sticks": {
+   "voice": "cascara",
+   "play": "cascara",
+   "db": -11
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Am | Am | E7 | Am",
+   "who": ["clave", "conga", "sticks", "shekere"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Am | Am | E7 | E7",
+    "Am E7 | Am | E7 | Am"],
+   "who": ["clave", "conga", "sticks", "shekere", "marimbula", "quinto"],
+   "lines": {
+    "clarinet": [
+     "E5e E5e re D5e C5e B4e re A4e | A4h rh | E5e E5e re D5e C5e D5e re B4e | B4h rh",
+     "C5e C5e re B4e G#4q re A4e | A4q. B4e C5q B4q | A4e G#4e re A4e B4e E4e re A4e | A4h. rq"]
+   }
+  },
+  "C": {
+   "chords": [
+    "Dm | Am | E7 | Am",
+    "Dm | Am | E7 | Am"],
+   "who": ["clave", "conga", "sticks", "shekere", "marimbula", "quinto"],
+   "lines": {
+    "clarinet": [
+     "F5e F5e re A5e F5e D5e rq | rw | E5e D5e re B4e D5e G#4e rq | rw",
+     "F5e F5e re A5e F5e D5e rq | rw | G#4e B4e re D5e E5e D5e rq | rw"],
+    "flute": [
+     "rw | E5+C5e E5+C5e re A5+E5e E5+C5q rq | rw | C5+A4e C5+A4e re E5+C5e C5+A4q rq",
+     "rw | E5+C5e E5+C5e re A5+E5e E5+C5q rq | rw | C5+A4e C5+A4e re E5+C5e C5+A4q rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Am | Am | E7 | E7",
+    "Am E7 | Am | E7 | Am"],
+   "who": ["clave", "conga", "sticks", "shekere", "marimbula", "quinto"],
+   "lines": {
+    "clarinet": [
+     "E5e E5e re D5e C5e B4e re A4e | A4h rh | E5e E5e re D5e C5e D5e re B4e | B4h rh",
+     "C5e C5e re B4e G#4q re A4e | A4q. B4e C5q B4q | A4e G#4e re A4e B4e E4e re A4e | A4h. rq"],
+    "flute": [
+     "rw | rh A5e G5e E5q | rw | rh G#5e B5e E5q",
+     "rw | rw | rw | rq C5e E5e A5q rq"]
+   }
+  }
+ }
+}

@@ -72,7 +72,7 @@ func test_every_raft_work_says_what_it_brings_in_a_line_that_fits() -> void:
 			assert_gt(lines.size(), 0, "%s says what it is for" % id)
 			for line: String in lines:
 				assert_false(line.is_empty() or line.contains("%d"), "%s: %s" % [id, line])
-				assert_lt(line.length(), CraftList.ROW_MAX_CHARS, "%s fits: %s" % [id, line])
+				assert_lte(Letra.width_px(line), CraftList.RECT.size.x - 2.0 * CraftList.PADDING.x - CraftList.DETAIL_INDENT, "%s fits: %s" % [id, line])
 	assert_gt(count, 10)
 
 

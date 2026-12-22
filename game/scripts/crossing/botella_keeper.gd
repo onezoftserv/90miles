@@ -29,8 +29,10 @@ var tuning: BottleTuning = BottleTuning.standard()
 ## Host: a bottle was found and its wreck is still owed; how many this run found.
 var owed: bool = false
 var found_count: int = 0
-## The island (journey index) the wreck lies on and its cell, as this peer has them; −1 for none.
+## The island (journey index and layout) the wreck lies on and its cell, as this peer has them; −1
+## for none. The secret cay keeps the index of the island it was reached from, so both are asked.
 var wreck_index: int = -1
+var wreck_layout: StringName = &""
 var wreck_cell: Vector2i = NO_CELL
 ## This peer's sign-note card; found on the run's HUD when not set (tests set it).
 var sign_note: SignNote = null
@@ -111,14 +113,15 @@ func lay() -> Vector2i:
 	if not _is_host() or travel.island == null:
 		return NO_CELL
 	var index: int = travel.history.current_index()
-	if not owed and wreck_index != index:
+	if not owed and not _on_wreck_island():
 		return NO_CELL
 	var built: IslandLayout = travel.island.built
-	var cell: Vector2i = wreck_cell if wreck_index == index else pick_cell(built, travel.run_seed() ^ (index * 7919) ^ SEED_SALT, _cache_cells())
+	var cell: Vector2i = wreck_cell if _on_wreck_island() else pick_cell(built, travel.run_seed() ^ (index * 7919) ^ SEED_SALT, _cache_cells())
 	if cell == NO_CELL:
 		return NO_CELL
 	owed = false
 	wreck_index = index
+	wreck_layout = travel.history.current_id()
 	wreck_cell = cell
 	var spots: Array[Vector2] = []
 	for step: Vector2i in STEPS:
@@ -135,7 +138,7 @@ func lay() -> Vector2i:
 			next += 1
 	for peer: int in session.multiplayer.get_peers():
 		if session.body(peer) != null:
-			receive_wreck.rpc_id(peer, wreck_index, wreck_cell)
+			receive_wreck.rpc_id(peer, wreck_index, wreck_cell, wreck_layout)
 			sent_count += 1
 	_show_wreck()
 	return cell
@@ -177,19 +180,20 @@ func marker() -> Node2D:
 	return _marker if is_instance_valid(_marker) else null
 
 
-## Clients: the wreck's island and cell, from the host.
+## Clients: the wreck's island (index and layout) and cell, from the host.
 @rpc("authority", "call_remote", "reliable")
-func receive_wreck(index: int, cell: Vector2i) -> void:
+func receive_wreck(index: int, cell: Vector2i, layout: StringName = &"") -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
 		return
-	apply_wreck(index, cell)
+	apply_wreck(index, cell, layout)
 
 
 ## The checks and the change of `receive_wreck`.
-func apply_wreck(index: int, cell: Vector2i) -> void:
+func apply_wreck(index: int, cell: Vector2i, layout: StringName = &"") -> void:
 	if index < 1 or cell.x < 0 or cell.y < 0 or cell.x > 4096 or cell.y > 4096:
 		return
 	wreck_index = index
+	wreck_layout = layout
 	wreck_cell = cell
 	_show_wreck()
 
@@ -211,9 +215,15 @@ func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	_show_wreck()
 
 
+# Whether the island loaded now is the wreck's. A wreck with no layout (a run saved before it was
+# kept) is known by its index alone.
+func _on_wreck_island() -> bool:
+	return wreck_index == travel.history.current_index() and (wreck_layout.is_empty() or wreck_layout == travel.history.current_id())
+
+
 # Every peer: the pole on the wreck's island, and the libreta's line about it once.
 func _show_wreck() -> void:
-	if travel.island == null or wreck_index != travel.history.current_index() or wreck_cell == NO_CELL:
+	if travel.island == null or not _on_wreck_island() or wreck_cell == NO_CELL:
 		return
 	if not is_instance_valid(_marker):
 		_marker = BottleWreckLook.new()
@@ -228,7 +238,7 @@ func _show_wreck() -> void:
 
 
 func _note_wreck(index: int) -> void:
-	if not is_instance_valid(travel) or travel.island == null or travel.history.current_index() != index:
+	if not is_instance_valid(travel) or travel.island == null or wreck_index != index or not _on_wreck_island():
 		return
 	var which: int = way(travel.island.built, wreck_cell)
 	var pair := PackedStringArray([
@@ -281,7 +291,7 @@ func _cache_cells() -> Array[Vector2i]:
 # Host: a joiner or a rejoined player is told of the wreck, after the world state that loads its island.
 func _send_to(peer: int) -> void:
 	if _is_host() and wreck_index >= 1 and multiplayer.get_peers().has(peer):
-		receive_wreck.rpc_id(peer, wreck_index, wreck_cell)
+		receive_wreck.rpc_id(peer, wreck_index, wreck_cell, wreck_layout)
 		sent_count += 1
 
 

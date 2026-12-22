@@ -120,7 +120,7 @@ What v2 adds:
 7. **The kept daily holds** the furthest mile, the clock when it was gained and the number of sittings.
 8. **A look ahead.** Each release generates the next 90 days and the bot plays them, so a day that cannot be left is found before the players find it.
 
-**An update in the middle of a day.** The try belongs to the date and not to the version, so nobody gets a second one. A daily put down before the update goes on your page and not on the table. Two builds with different numbers already cannot join each other (`NetVersion.same_version`), so a group always has one series. A release that raises the series goes out just after 07:00 UTC.
+**An update in the middle of a day.** The try belongs to the date and not to the version, so nobody gets a second one. A daily put down before the update goes on your page and not on the table. Two builds meet only when they are the same release (`NetVersion.same_version`) or when the newer one names the older (`docs/v2/steam.md`, "What v1 has to change"), and a release that raises the series names nobody before it, so a group always has one series. A release that raises the series goes out just after 07:00 UTC.
 
 ## Challenges: "Las medidas"
 

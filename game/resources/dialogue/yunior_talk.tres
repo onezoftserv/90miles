@@ -46,8 +46,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"yunior_greet_3"
 speaker_id = &"yunior"
-text_es = "Mi tío viene ahorita. Él dijo. Bueno, él no dijo na' porque la balsa se partió, pero él viene."
-text_en = "My uncle's coming any minute. He said so. Well, he didn't say anything 'cause the raft split, but he's coming."
+text_es = "Mi tío viene ahorita. La balsa se partió y cada cual cogió pa' un lao, pero él viene. Él llega tarde a to': a mi bautizo llegó cuando 'taban barriendo."
+text_en = "My uncle's coming any minute. The raft split and we got scattered, but he's coming. He's late to everything: he got to my baptism when they were sweeping up."
 emotion = 7
 
 [sub_resource type="Resource" id="State_greet"]
@@ -180,16 +180,16 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubReso
 script = ExtResource("3_line")
 id = &"yunior_chat_told_1"
 speaker_id = &"yunior"
-text_es = "Le doy cuerda al reloj to' los días. Si se para, se me olvida cómo sonaba él."
-text_en = "I wind the watch every day. If it stops, I'll forget what he sounded like."
+text_es = "Le doy cuerda al reloj to' los días. Atrasa diez minutos, asere. Igualito que mi tío."
+text_en = "I wind the watch every day. It runs ten minutes slow, asere. Just like my uncle."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_yunior_chat_told_2"]
 script = ExtResource("3_line")
 id = &"yunior_chat_told_2"
 speaker_id = &"yunior"
-text_es = "Mi tío fue el que me enseñó a nadar. Decía que yo nadaba como un perro. Decía."
-text_en = "My uncle's the one who taught me to swim. Said I swam like a dog. Used to say."
+text_es = "Mi tío me enseñó a nadar. Decía que yo nadaba como un perro. Un perro campeón. Bueno, lo de campeón se lo puse yo."
+text_en = "My uncle taught me to swim. He said I swam like a dog. A champion dog. Well, I added the champion part."
 emotion = 7
 
 [sub_resource type="Resource" id="State_chat_told"]
@@ -204,8 +204,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubReso
 script = ExtResource("3_line")
 id = &"yunior_chat_lied_1"
 speaker_id = &"yunior"
-text_es = "Cuando lleguemos, mi tío va a 'tar en la playa con la gorra azul, esperando. Ya verás."
-text_en = "When we get there, my uncle'll be on the beach in his blue cap, waiting. You'll see."
+text_es = "Cuando lleguemos, mi tío va a 'tar en la playa con la gorra azul, diciendo que llegó primero. Tú síguele la corriente."
+text_en = "When we get there, my uncle'll be on the beach in his blue cap, saying he got there first. Just play along."
 emotion = 1
 
 [sub_resource type="Resource" id="State_chat_lied"]
@@ -390,8 +390,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_refuse_vessel")])
 script = ExtResource("3_line")
 id = &"yunior_ending_chair"
 speaker_id = &"narrator"
-text_es = "En la silla vacía hay un teléfono con la pantalla rajada, puesto al sol pa' que cargue."
-text_en = "On the empty chair there's a phone with a cracked screen, set in the sun to charge."
+text_es = "En la silla vacía hay un teléfono con la pantalla rajada, puesto al sol pa' que cargue. No carga. «Bueno, pero el sol hay que aprovecharlo», diría Yunior."
+text_en = "On the empty chair there's a phone with a cracked screen, set in the sun to charge. It doesn't charge. \"But you've got to make use of the sun,\" Yunior would say."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -403,8 +403,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_chair")])
 script = ExtResource("3_line")
 id = &"yunior_ending_last_wall"
 speaker_id = &"narrator"
-text_es = "En la arena del cayo quedó una portería de dos palos y, escrito con el dedo, un nombre: Yunior, el diez."
-text_en = "On the cay's sand there's a goal of two sticks and a name written with a finger: Yunior, number ten."
+text_es = "En la arena del cayo quedó una portería de dos palos y, escrito con el dedo, un nombre: Yunior, el diez. Debajo, el marcador: Yunior, doce; cangrejos, uno."
+text_en = "On the cay's sand there's a goal of two sticks and a name written with a finger: Yunior, number ten. Under it, the score: Yunior twelve, crabs one."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_last_wall"]
@@ -469,16 +469,16 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"yunior_watch_done_2"
 speaker_id = &"yunior"
-text_es = "No me digas na'. Ya yo sabía. Desde la primera noche yo sabía."
-text_en = "Don't tell me anything. I knew. Since the first night, I knew."
+text_es = "No me digas na', que ya yo sabía. Dame un minuto. Bueno, dos, que este reloj atrasa."
+text_en = "Don't say it. I already knew. Gimme a minute. Well, two. This watch runs slow."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_yunior_watch_done_3"]
 script = ExtResource("3_line")
 id = &"yunior_watch_done_3"
 speaker_id = &"yunior"
-text_es = "Él llegaba tarde a to', asere. A to'. Pero siempre llegaba."
-text_en = "He was late to everything, asere. Everything. But he always got there."
+text_es = "Él llegaba tarde a to', asere. A to'. Mira si es así, que el reloj llegó primero que él."
+text_en = "He was late to everything, asere. Everything. So late, his own watch beat him here."
 emotion = 7
 
 [sub_resource type="Resource" id="State_yunior_tio_done"]
@@ -536,8 +536,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_phone_call")])
 script = ExtResource("3_line")
 id = &"yunior_ending_chair_charged"
 speaker_id = &"narrator"
-text_es = "En la silla vacía, un teléfono rajado con su cargador solar al sol. Tiene carga. Nadie se atreve a mirar la última llamada."
-text_en = "On the empty chair, a cracked phone with its solar charger in the sun. It has charge. Nobody dares look at the last call."
+text_es = "En la silla vacía, un teléfono rajado con su cargador solar al sol. Cien por ciento. Lo que hubiera hablao ese muchacho con cien por ciento."
+text_en = "On the empty chair, a cracked phone with its solar charger in the sun. A hundred percent. The talking that boy would've done on a hundred percent."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair_charged"]
@@ -575,8 +575,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_beach_watc
 script = ExtResource("3_line")
 id = &"yunior_ending_beach_cap"
 speaker_id = &"narrator"
-text_es = "Antes de subir la playa, Yunior se vira pa'l mar a ver si aparece una gorra azul. Nadie le dice na'."
-text_en = "Before going up the beach, Yunior turns to the sea to see if a blue cap shows up. Nobody says a thing."
+text_es = "Antes de subir la playa, Yunior le deja un recao a la orilla: si llega uno con una gorra azul, que él va alante, y que traiga la pizza."
+text_en = "Before going up the beach, Yunior leaves a message with the shore: if a man in a blue cap turns up, tell him the kid went on ahead, and to bring the pizza."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_beach_cap"]
@@ -595,8 +595,8 @@ text_en = "Off Florida, Yunior's phone picks up one bar and rings. It's his mom.
 script = ExtResource("3_line")
 id = &"yunior_ending_deck_call_2"
 speaker_id = &"yunior"
-text_es = "—Mami, nos viraron. Pero 'toy vivo, mami. 'Toy vivo."
-text_en = "—Mami, they turned us back. But I'm alive, mami. I'm alive."
+text_es = "—Mami, nos viraron. Pero 'toy vivo, mami. Y aquí dan galletas."
+text_en = "\"Mami, they turned us back. But I'm alive, mami. And they give you crackers here.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_deck_call"]
