@@ -82,6 +82,8 @@ signal join_state_sent(peer_id: int)
 ## Every peer (coop-hands "Hand-over"): the host moved one unit of `item_id` from `from_peer`'s
 ## player to `to_peer`'s. The HUD floats it over both.
 signal item_handed(from_peer: int, to_peer: int, item_id: StringName)
+## Every peer (ahi-te-va): `from_peer` threw one unit of `item_id` to `to_peer`, who caught it or not.
+signal item_tossed(from_peer: int, to_peer: int, item_id: StringName, caught: bool)
 ## This peer's hand-over was refused by the host (a HandOver.Reason), naming `to_peer`'s player.
 signal give_refused(reason: int, to_peer: int)
 ## rutas-claras, on the peer whose player asked: the host did not start `route_id` (or take a care
@@ -311,6 +313,10 @@ var _unaware: Dictionary[int, bool] = {}
 var _joined: int = 0
 ## Host: numbers the pick-ups it spawns, so every peer gives a node the same name.
 var _pickup_serial: int = 0
+# ahi-te-va: the host counts the throws (each picks the next line); everybody, by thrower, when they may call
+# out again.
+var _toss_count: int = 0
+var _toss_call_at: Dictionary[int, float] = {}
 ## Host: the same for creatures, build sites and structures.
 var _creature_serial: int = 0
 var _companion_serial: int = 0
@@ -1471,6 +1477,77 @@ func receive_give_refused(reason: int, to_peer: int) -> void:
 	give_refused.emit(reason, to_peer)
 
 
+## ahi-te-va: this peer's player throws one unit of the item in `slot` to `target_peer`'s player, a few
+## tiles away. As for a hand-over, the host checks and moves it.
+func toss_item(slot: int, target_peer: int) -> void:
+	request_toss.rpc_id(HOST_ID, slot, target_peer)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_toss(slot: int, target_peer: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender: int = _sender()
+	var reason: HandOver.Reason = toss_for(sender, slot, target_peer)
+	if reason == HandOver.Reason.OK:
+		return
+	if sender == HOST_ID:
+		give_refused.emit(reason, target_peer)
+	elif _is_connected_peer(sender):
+		receive_give_refused.rpc_id(sender, reason, target_peer)
+
+
+## Host (coop-networking "Throwing to a teammate"): one unit of `peer`'s own slot `slot` goes to
+## `target_peer`'s player when their hands are free, else it lies at their feet, as it was in the bag.
+## Returns why it was refused (`Toss.check`), or OK.
+func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
+	var giver := _acting_body(peer)
+	if giver == null:
+		return HandOver.Reason.DOWN
+	var to: PlayerBody = body(target_peer) if target_peer != peer else null
+	var tuning := TossTuning.standard()
+	var reason: HandOver.Reason = Toss.check(giver, slot, to, has_left(peer), tuning, tuning.leeway_tiles)
+	if reason != HandOver.Reason.OK:
+		return reason
+	var item_id: StringName = giver.inventory.slots[slot].item_id
+	var caught: bool = Toss.catches(to)
+	if caught:
+		if HandOver.give(giver, slot, to).is_empty():
+			return HandOver.Reason.FULL
+	else:
+		_lay_stack(giver.inventory.take_one(slot), giver, to)
+	_toss_count += 1
+	show_tossed.rpc(peer, target_peer, String(item_id), caught, _toss_count)
+	return HandOver.Reason.OK
+
+
+## Every peer: the host let `from_peer` throw one unit of `item_id` to `to_peer`. A caught one flies to the
+## hands here; one that lands on somebody busy is drawn by the pick-up it became.
+@rpc("authority", "call_local", "reliable")
+func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nth: int) -> void:
+	if not _is_from_host() or item_id.length() > 64:
+		return
+	var giver := body(from_peer)
+	var to := body(to_peer)
+	if giver == null or to == null:
+		return
+	var tuning := TossTuning.standard()
+	var look := giver.get_node_or_null(^"Look")
+	if look != null and look.has_method(&"bounce_swing"):
+		look.call(&"bounce_swing", giver.global_position.direction_to(to.global_position))
+	var now: float = clock.call()
+	if now >= _toss_call_at.get(from_peer, -INF):
+		_toss_call_at[from_peer] = now + tuning.call_every_s
+		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
+	if from_peer == multiplayer.get_unique_id() or to_peer == multiplayer.get_unique_id():
+		AudioManager.play_sfx(&"swing")
+	if caught:
+		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
+	else:
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+	item_tossed.emit(from_peer, to_peer, StringName(item_id), caught)
+
+
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
 ## it; nothing changes here until the inventory syncs.
 func set_down_item(slot: int) -> void:
@@ -1490,12 +1567,16 @@ func set_down_for(peer: int, slot: int) -> WorldItem:
 	var player := _acting_body(peer)
 	if player == null or SetDown.check(player, slot, has_left(peer)) != SetDown.Reason.OK:
 		return null
+	return _lay_stack(player.inventory.take_whole(slot), player, player)
+
+
+# Host: lays `stack`, just taken out of `player`'s bag, at the feet of `beside`, flying from `player`'s hands.
+func _lay_stack(stack: InventorySlot, player: PlayerBody, beside: PlayerBody) -> WorldItem:
 	var lying: Array[Vector2] = []
 	for node: Node in pickups.get_children():
 		if node is WorldItem and not node.is_queued_for_deletion():
 			lying.append((node as WorldItem).position)
-	var at: Vector2 = Bulkheads.clear_of(terrain, SetDown.spot_for(player, lying))
-	var stack: InventorySlot = player.inventory.take_whole(slot)
+	var at: Vector2 = Bulkheads.clear_of(terrain, SetDown.spot_for(beside, lying))
 	_pickup_serial += 1
 	var item := pickup_spawner.spawn({
 		"name": "Pickup%d" % _pickup_serial, "item_id": stack.item_id, "count": stack.count, "position": at,
@@ -1897,9 +1978,16 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
 	var player := body(peer_id)
 	if player == null or not at.is_finite():
 		return
+	_fly_to(item_id, at, player, TakeFly.LIFE_S, TakeFly.HOP_PX)
+
+
+# Draws `item_id` flying from `at` (global pixels) into `player`'s hands.
+func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float, hop_px: float) -> void:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
 	var fly := TakeFly.new()
 	fly.from = at
+	fly.life_s = life_s
+	fly.hop_px = hop_px
 	fly.target = player
 	# fruta-roja: an unknown plant flies as its run's look.
 	fly.texture = PlantLooks.shown_icon(item, self) if item != null else null

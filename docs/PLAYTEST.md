@@ -20,3 +20,4 @@ Each line is one question. "Yes" needs no note. For a "no", write the island and
 12. **The ropes at sea.** With two or more aboard, pull the raft's ropes together before a squall. Did anybody do it without being told by a friend? Was it something to do, or a chore?
 13. **Rock, paper, scissors.** Stand beside your friend with an empty hand and dare them. Did you play again without being asked? Did the loser go for the water?
 14. **Joining late.** Let one of you join when the others are already at sea. Did they know what to do on the raft? Did the stowaway joke land?
+15. **Throwing things.** Look at a friend a few steps away and hold the give key. Did you find it without being told? Did you ever throw something on purpose at somebody busy?
