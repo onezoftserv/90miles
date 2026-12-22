@@ -41,12 +41,14 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-16, change lo-que-no-suena: re-pinned on purpose, the bank gains eight generated one-shots
 	# (whale_blow, remora_suck, snake_hiss, dog_growl, mosquito_whine, gofast_motor, line_bite,
 	# line_snap) and the jet-ski's own motor (jetski_motor, a loop on the effects bus like the patrol's).
+	# 2026-12-22, change el-casco-por-dentro: re-pinned on purpose, the bank gains two generated one-shots:
+	# a rotten deck plate taking a weight (deck_creak) and one giving (deck_break).
 	# 2026-12-22, change la-avioneta: re-pinned on purpose, the bank gains the patrol plane's engines
 	# (plane_engine, a loop on the effects bus like the drone's), heard while the plane is over the island.
 	# 2026-12-22, change los-pasos: re-pinned on purpose, the bank gains a step for each ground (step_brush,
 	# step_mud, step_rock, step_steel, step_wet, step_wood).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
-	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dog_bark", "dog_growl",
+	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "deck_break", "deck_creak", "dog_bark", "dog_growl",
 	"dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light",
 	"footstep", "generator_cough", "generator_hum", "gofast_motor", "gull_scream", "gull_squawk", "hit_fish",
 	"hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting",

@@ -2,9 +2,10 @@ extends GutTest
 ## el-carguero with exactly 1 player, offline, through the game shell (island-generation "Shipwreck
 ## reef contents", "Shipwreck reef threats"): on a journey whose second stop is the shipwreck reef, the
 ## lone player lands there and finds the freighter's hull drawn over its camp, the camp is shade, the
-## galley's caldero, the canned food and the captain's binoculars lie by the hull and the player picks
+## galley's caldero, the canned food and the captain's binoculars lie aboard and the player picks
 ## them up alone; at night land crabs come out on the shore and no patrol ever comes.
 
+const PLAN: HullPlanData = preload("res://resources/hull_carguero.tres")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CHAIN: StringName = &"wreck_freighter"
 const HULL: StringName = &"casco_carguero"
@@ -90,12 +91,12 @@ func test_a_lone_player_picks_up_the_galley_and_the_captains_things() -> void:
 		if find == null or not [&"caldero", &"canned_food", &"binoculars"].has(find.item_id):
 			continue
 		var cell := Vector2i((find.global_position / IslandLayout.TILE).floor())
-		if maxi(absi(cell.x - hull.x), absi(cell.y - hull.y)) > 4:
+		if PLAN.room_on(cell, hull).is_empty():
 			continue
 		picked[find.item_id] = picked.get(find.item_id, 0) + find.count
 		body.global_position = find.global_position
 		find.interactable.interacted.emit(body)
-	assert_gte(picked.get(&"caldero", 0), 1, "the galley's pot lies by the hull")
+	assert_gte(picked.get(&"caldero", 0), 1, "the galley's pot lies aboard")
 	assert_gte(picked.get(&"canned_food", 0), 3, "and the galley's cans")
 	assert_gte(picked.get(&"binoculars", 0), 1, "and the captain's binoculars")
 	await wait_process_frames(1)

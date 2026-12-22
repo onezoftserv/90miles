@@ -146,6 +146,8 @@ SPEC_IDS = {
     "line_bite", "line_snap", "jetski_motor",
     # los-pasos: a step for each ground.
     "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel",
+    # 2026-12-22, change el-casco-por-dentro: the wreck's rotten plates.
+    "deck_creak", "deck_break",
 }
 
 

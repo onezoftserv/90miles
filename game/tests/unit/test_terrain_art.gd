@@ -936,7 +936,7 @@ func test_each_land_terrain_has_a_tile_in_the_terrain_art_data() -> void:
 				assert_not_null(source, "%s on %s at %s has a source" % [label, layer, at])
 				if source != null:
 					assert_true(source.has_tile(tile[&"atlas"]), "%s on %s at %s: tile %s" % [label, layer, at, tile[&"atlas"]])
-	assert_eq(land, 13, "thirteen land kinds (la-boya: the steel deck)")
+	assert_eq(land, 15, "fifteen land kinds (el-casco-por-dentro: the rotten plates and the bulkheads)")
 
 
 func test_the_three_water_kinds_have_their_own_depth_step() -> void:

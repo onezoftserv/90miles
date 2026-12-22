@@ -13,6 +13,11 @@ const RECIPE_META: StringName = &"recipe_id"
 ## Nothing built or being built may stand this close to where a ground recipe's structure goes
 ## (crafting-inventory "Ground craft"): never on the raft's site or beside a raft, a site or a fire.
 const GROUND_CLEAR_PX: float = 1.5 * TILE
+## Dry ground nothing stands on unless its recipe names it. el-manglar: the roots are wet.
+## el-casco-por-dentro: a bulkhead is a wall, and a rotten plate holds no weight.
+const NO_FOOTING: Array[DataEnums.Terrain] = [
+	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.BULKHEAD, DataEnums.Terrain.ROTTEN_DECK,
+]
 ## The entity spawner's payload kinds built here.
 const KIND_SITE: String = "site"
 const KIND_STRUCTURE: String = "structure"
@@ -40,8 +45,7 @@ static func ground_fits(cell: Vector2i, recipe: RecipeData, terrain: TerrainQuer
 	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
 	if TerrainQuery.is_water(ground) or is_tidal(cell, terrain):
 		return false
-	if recipe.placement_terrain.is_empty() and ground == DataEnums.Terrain.MANGROVE:
-		# el-manglar: the roots are wet; nothing stands on mangrove unless its recipe names it.
+	if recipe.placement_terrain.is_empty() and NO_FOOTING.has(ground):
 		return false
 	if not recipe.placement_terrain.is_empty() and not recipe.placement_terrain.has(ground):
 		return false
@@ -112,8 +116,7 @@ static func _fits(cell: Vector2i, bench_cell: Vector2i, recipe: RecipeData, terr
 	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
 	var allowed: bool = recipe.placement_terrain.has(ground)
 	if recipe.placement_terrain.is_empty():
-		# el-manglar: the roots are wet; nothing stands on mangrove unless its recipe names it.
-		allowed = not TerrainQuery.is_water(ground) and ground != DataEnums.Terrain.MANGROVE
+		allowed = not TerrainQuery.is_water(ground) and not NO_FOOTING.has(ground)
 	if not allowed:
 		return false
 	var centre := IslandLayout.cell_center(cell)

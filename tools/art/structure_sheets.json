@@ -2409,25 +2409,163 @@
       "outline": "#222034"
     },
     {
-      "out": "structures/casco_carguero.png",
+      "out": "structures/casco_piso.png",
       "frame": [
-        48,
-        48
+        384,
+        176
       ],
       "frames": [
         [
           {
-            "hand": "casco_carguero.png",
+            "hand": "casco_piso.png",
             "rect": [
               0,
               0,
-              48,
-              48
+              384,
+              176
             ]
           }
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_muros.png",
+      "frame": [
+        384,
+        181
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_muros.png",
+            "rect": [
+              0,
+              0,
+              384,
+              181
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_planchas.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              48,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/casco_lona.png",
+      "frame": [
+        56,
+        30
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_lona.png",
+            "rect": [
+              0,
+              0,
+              56,
+              30
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_caseta.png",
+      "frame": [
+        64,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_caseta.png",
+            "rect": [
+              0,
+              0,
+              64,
+              40
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/sign_pintada.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_pintada.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
     },
     {
       "out": "structures/lancha_turistica.png",

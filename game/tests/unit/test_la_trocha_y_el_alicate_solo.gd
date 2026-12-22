@@ -8,6 +8,7 @@ extends GutTest
 ## pliers, and with pliers in hand holds interact four seconds for two nails; on the sandbar, the lone
 ## player bails the wreck in half its hold with pliers in hand.
 
+const PLAN: HullPlanData = preload("res://resources/hull_carguero.tres")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const MANGLAR_SOLO: GDScript = preload("res://tests/unit/test_el_manglar_solo.gd")
 const CARGUERO_SOLO: GDScript = preload("res://tests/unit/test_el_carguero_solo.gd")
@@ -178,10 +179,10 @@ func test_solo_pries_the_freighters_nails_with_the_pliers_in_hand() -> void:
 	var built: IslandLayout = shell.island.built
 	assert_true(built.poi_cells.has(HULL), "the hull stands")
 	var spot := shell.session.get_node_or_null(NodePath(PrySpot.NAME_PREFIX + String(HULL))) as PrySpot
-	assert_not_null(spot, "its plates stand on its cell")
+	assert_not_null(spot, "its plates stand")
 	if spot == null:
 		return
-	assert_eq(spot.position, IslandLayout.cell_center(built.poi_cells[HULL]))
+	assert_eq(spot.position, IslandLayout.cell_center(PLAN.spot_on(&"planchas", built.poi_cells[HULL])), "at the plan's loose plates, in the hold")
 	var body := shell.session.body(1)
 	# Clear the pick-ups lying by the camp, so the plates are the one thing in reach.
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
