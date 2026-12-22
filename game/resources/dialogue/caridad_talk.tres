@@ -1076,22 +1076,22 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_noticias_murio")
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_offer_b_1"
 speaker_id = &"caridad"
-text_es = "La lámpara del faro está limpia, la mecha está nueva y queroseno no hay. Es como la bodega: tiene de todo, menos lo que uno vino a buscar."
-text_en = "The lighthouse lamp is clean, the wick is new, and there is no kerosene. It is like the ration store: it has everything except what one came for."
+text_es = "La lámpara del faro está limpia, la mecha está nueva y queroseno no hay. Igual que la bodega: mostrador, pesa y bodeguero, y nada que despachar."
+text_en = "The lighthouse lamp is clean, the wick is new, and there is no kerosene. Just like the ration store: a counter, a scale and a clerk, and nothing to sell."
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_offer_b_2"]
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_offer_b_2"
 speaker_id = &"caridad"
 text_es = "La lancha del abastecimiento perdió dos bidones en los bajos, cerca de aquí. Yo los veo desde arriba, y ellos se hacen los desentendidos."
-text_en = "The supply launch lost two drums in the shallows, near here. I can see them from up there, and they pretend not to notice."
+text_en = "The supply launch lost two drums in the shallows near here. I can see them from the top of the tower, and they pretend not to see me."
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_offer_b_3"]
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_offer_b_3"
 speaker_id = &"caridad"
-text_es = "Tráigame los dos. Con uno alumbro media noche, y siempre es la otra media la que hace falta."
-text_en = "Bring me both. With one I can light half the night, and it is always the other half that is needed."
+text_es = "Tráigame los dos y esta noche el faro alumbra para usted. Con uno solo alumbro media noche, y siempre es la otra media la que hace falta."
+text_en = "Bring me both, and tonight the lighthouse shines for you. With only one I can light half the night, and it is always the other half that is needed."
 
 [sub_resource type="Resource" id="State_caridad_el_queroseno_offer_b"]
 script = ExtResource("2_state")

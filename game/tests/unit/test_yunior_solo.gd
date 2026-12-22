@@ -145,7 +145,7 @@ func test_solo_he_asks_turns_raw_fish_down_and_joins_on_a_cooked_one() -> void:
 	var slot := _hold(&"fish_cooked")
 	slot.spoil_left_s = 0.0
 	standing.interactable.use(body)
-	assert_eq(_heard(), [&"yunior_food_refused"] as Array[StringName])
+	assert_eq(_heard(), [&"yunior_food_refused_2"] as Array[StringName], "in other words")
 	assert_eq(body.inventory.count_id(&"fish_cooked"), 1, "the rotten fish stays")
 	await wait_process_frames(2)
 	assert_false(keeper.has_joined(YUNIOR))

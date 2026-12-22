@@ -221,8 +221,8 @@ func test_every_companion_speaks_of_its_hunger_in_both_languages() -> void:
 			assert_not_null(state, "%s has %s" % [id, state_id])
 			if state == null:
 				continue
-			var wanted: int = 2 if state_id == CompanionKeeper.HUNGRY or state_id == CompanionKeeper.FED else 1
-			assert_eq(state.lines.size(), wanted, "%s %s" % [id, state_id])
+			# con-otras-palabras: how many of each is test_con_otras_palabras.gd's.
+			assert_gte(state.lines.size(), 2, "%s %s" % [id, state_id])
 			for line: DialogueLineData in state.lines:
 				assert_eq(line.speaker_id, id, "%s speaks as %s" % [line.id, id])
 				for text: String in [line.text_es, line.text_en]:

@@ -38,6 +38,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"arrival_wreck_repair_1": "what died was the boat, and it rose again",
 	&"tomas_refuse_vessel_2": "to drown he would have stayed in Cojímar",
 	&"turista_el_coco_done_2": "he cried without understanding a word",
+	&"turista_el_coco_after_3": "what died was the signal: his sister asks who is crying on his phone",
 	&"turista_el_coco_met_after_1": "what died was the phone's battery",
 	&"yunior_greet_2": "Santa Cruz del Norte is a town",
 	&"duelo_epitaph_1": "the meetings weighed enough",

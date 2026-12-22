@@ -661,7 +661,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_noticias_murio"), 
 script = ExtResource("3_line")
 id = &"tania_fed_3"
 speaker_id = &"tania"
-text_es = "Le iba a tomar una foto al plato, pero me lo comí. Hashtag PeriodismoLento."
+text_es = "Le iba a tirar una foto al plato, pero me lo comí. Hashtag PeriodismoLento."
 text_en = "I was going to take a picture of the plate, but I ate it. Hashtag SlowJournalism."
 emotion = 1
 
@@ -727,7 +727,7 @@ script = ExtResource("3_line")
 id = &"tania_food_refused_2"
 speaker_id = &"tania"
 text_es = "Crudo, pasado o anónimo no me pasa la edición. Hashtag Rechazado."
-text_en = "Raw, spoiled or anonymous doesn't get past the editor. Hashtag Rejected."
+text_en = "Raw, spoiled or anonymous: none of it gets past this editor. Hashtag Rejected."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -741,15 +741,15 @@ script = ExtResource("3_line")
 id = &"tania_forecast_soon_3"
 speaker_id = &"tania"
 text_es = "Según mis notas, la lancha entra en escena ya. Escóndete, que yo sigo narrando bajito. Hashtag EnVivo."
-text_en = "According to my notes, the patrol boat comes on any second. Hide; I'll keep narrating quietly. Hashtag Live."
+text_en = "According to my notes, the patrol boat makes its entrance any second now. Hide; I'll keep narrating in a whisper. Hashtag Live."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_tania_forecast_soon_4"]
 script = ExtResource("3_line")
 id = &"tania_forecast_soon_4"
 speaker_id = &"tania"
-text_es = "¿Oyes eso? Yo tampoco, pero mis apuntes sí. Abajo, ya. Hashtag Spoiler."
-text_en = "Hear that? Me neither, but my notes do. Down, now. Hashtag Spoiler."
+text_es = "No me preguntes por la lancha, que te cuento el final: llega ya. Agáchate. Hashtag Spoiler."
+text_en = "Don't ask me about the patrol boat or I'll give away the ending: it's here any second. Get down. Hashtag Spoiler."
 emotion = 4
 
 [sub_resource type="Resource" id="State_forecast_soon"]
@@ -780,8 +780,108 @@ state = &"forecast_later"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_later_1"), SubResource("Line_tania_forecast_later_2"), SubResource("Line_tania_forecast_later_3"), SubResource("Line_tania_forecast_later_4")])
 
+[sub_resource type="Resource" id="Line_tania_con_papo_1"]
+script = ExtResource("3_line")
+id = &"tania_con_papo_1"
+speaker_id = &"tania"
+text_es = "Papo, una frase tuya pa'l blog. Hashtag Entrevista."
+text_en = "Papo, a quote for the blog. Hashtag Interview."
+
+[sub_resource type="Resource" id="Line_tania_con_papo_2"]
+script = ExtResource("3_line")
+id = &"tania_con_papo_2"
+speaker_id = &"papo"
+text_es = "Pon que to' lo arreglo en diez minutos, mija. Y no pongas cuánto me demoro."
+text_en = "Put that I fix anything in ten minutes, mija. And leave out how long it takes me."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_papo"]
+script = ExtResource("2_state")
+state = &"con_papo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_con_papo_1"), SubResource("Line_tania_con_papo_2")])
+
+[sub_resource type="Resource" id="Line_tania_con_dayana_1"]
+script = ExtResource("3_line")
+id = &"tania_con_dayana_1"
+speaker_id = &"tania"
+text_es = "Dayana, ¿tu peor guardia? Hashtag Testimonio."
+text_en = "Dayana, your worst shift? Hashtag Testimony."
+
+[sub_resource type="Resource" id="Line_tania_con_dayana_2"]
+script = ExtResource("3_line")
+id = &"tania_con_dayana_2"
+speaker_id = &"dayana"
+text_es = "Un parto en pleno apagón, mi amor. Supimos que era hembra cuando amaneció."
+text_en = "A birth in the middle of a blackout, love. We found out it was a girl at sunrise."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_dayana"]
+script = ExtResource("2_state")
+state = &"con_dayana"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_con_dayana_1"), SubResource("Line_tania_con_dayana_2")])
+
+[sub_resource type="Resource" id="Line_tania_con_alfredo_1"]
+script = ExtResource("3_line")
+id = &"tania_con_alfredo_1"
+speaker_id = &"tania"
+text_es = "Doctor, ¿qué es lo que más extraña de allá? Hashtag Nostalgia."
+text_en = "Doctor, what do you miss most from over there? Hashtag Nostalgia."
+
+[sub_resource type="Resource" id="Line_tania_con_alfredo_2"]
+script = ExtResource("3_line")
+id = &"tania_con_alfredo_2"
+speaker_id = &"alfredo"
+text_es = "El semáforo, mija. Una luz que se apaga y se prende, on purpose."
+text_en = "The traffic light, mija. A light that goes out on purpose, and always comes back."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_alfredo"]
+script = ExtResource("2_state")
+state = &"con_alfredo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_con_alfredo_1"), SubResource("Line_tania_con_alfredo_2")])
+
+[sub_resource type="Resource" id="Line_tania_con_marisol_1"]
+script = ExtResource("3_line")
+id = &"tania_con_marisol_1"
+speaker_id = &"tania"
+text_es = "Marisol, ¿y cómo le vas a poner? Hashtag Encuesta."
+text_en = "Marisol, what are you going to name the baby? Hashtag Poll."
+
+[sub_resource type="Resource" id="Line_tania_con_marisol_2"]
+script = ExtResource("3_line")
+id = &"tania_con_marisol_2"
+speaker_id = &"marisol"
+text_es = "Por ahora, Polizón. Si me sigues preguntando, le pongo Hashtag."
+text_en = "For now, Stowaway. Keep asking and it'll be Hashtag."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_marisol"]
+script = ExtResource("2_state")
+state = &"con_marisol"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_con_marisol_1"), SubResource("Line_tania_con_marisol_2")])
+
+[sub_resource type="Resource" id="Line_tania_con_tomas_1"]
+script = ExtResource("3_line")
+id = &"tania_con_tomas_1"
+speaker_id = &"tania"
+text_es = "Tomás, cuénteme algo cortico. Hashtag Resumen."
+text_en = "Tomás, tell me something short. Hashtag Summary."
+
+[sub_resource type="Resource" id="Line_tania_con_tomas_2"]
+script = ExtResource("3_line")
+id = &"tania_con_tomas_2"
+speaker_id = &"tomas"
+text_es = "En el sesenta y dos me puse en una cola. Todavía no he llegao al mostrador."
+text_en = "In sixty-two I got in a line. I still haven't reached the counter."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_tomas"]
+script = ExtResource("2_state")
+state = &"con_tomas"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_con_tomas_1"), SubResource("Line_tania_con_tomas_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tomas")])
 id = &"tania_talk"

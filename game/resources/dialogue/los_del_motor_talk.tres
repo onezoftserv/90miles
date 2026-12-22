@@ -600,7 +600,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_after_3"
 speaker_id = &"los_del_motor"
 text_es = "Suena tan lindo que lo prendemos cuando hay visita. Un minutico, y se guarda."
-text_en = "It sounds so pretty we turn it on for company. Just a minute, and back it goes."
+text_en = "It sounds so pretty we turn it on when we have guests. Just for a minute, then we put it away."
 emotion = 5
 
 [sub_resource type="Resource" id="State_motor_de_la_discordia_after"]
@@ -621,7 +621,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_offer_b_2"
 speaker_id = &"los_del_motor"
 text_es = "El que lo resuelva se lleva dos cámaras. Y el aplauso, que es lo único que aquí no 'tá racionao."
-text_en = "Whoever fixes it takes two tubes. And the applause, the only thing around here that isn't rationed."
+text_en = "Whoever fixes it takes two inner tubes. And a round of applause, the only thing around here that isn't rationed."
 
 [sub_resource type="Resource" id="State_motor_de_la_discordia_offer_b"]
 script = ExtResource("2_state")
@@ -633,7 +633,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_offer_c_1"
 speaker_id = &"los_del_motor"
 text_es = "Punto uno: el motor. Se acordó buscar un mecánico de verdad o cuatro clavos. Faltaba decidir quién va, y saliste tú."
-text_en = "Item one: the motor. It was agreed to find a real mechanic or four nails. We still had to decide who goes, and it's you."
+text_en = "Item one: the motor. Resolved: somebody finds us a real mechanic or four nails. We still had to pick who goes, and you've been elected."
 
 [sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_offer_c_2"]
 script = ExtResource("3_line")

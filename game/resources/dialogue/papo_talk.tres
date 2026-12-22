@@ -666,7 +666,7 @@ script = ExtResource("3_line")
 id = &"papo_fed_3"
 speaker_id = &"papo"
 text_es = "Ya cogió carga la batería, mijo. Tírame una tuerca, que la aprieto con los dientes."
-text_en = "That charged the battery, mijo. Toss me a nut, I'll tighten it with my teeth."
+text_en = "That charged the battery, mijo. Toss me a lug nut, I'll tighten it with my teeth."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_papo_fed_4"]
@@ -717,8 +717,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_hungry_1"), SubReso
 script = ExtResource("3_line")
 id = &"papo_flask_filled_3"
 speaker_id = &"papo"
-text_es = "Radiador lleno, mijo. Ahora sí subo la loma."
-text_en = "Radiator's full, mijo. Now I can take the hill."
+text_es = "Agua en el radiador, mijo. Ahora sí subo la loma."
+text_en = "Water in the radiator, mijo. Now I can make it up the hill."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_papo_flask_filled_4"]
@@ -756,7 +756,7 @@ script = ExtResource("3_line")
 id = &"papo_flask_empty_4"
 speaker_id = &"papo"
 text_es = "Recalentao y sin una gota. Si me ves echando humo no te asustes: échame agua."
-text_en = "Overheating, and not a drop left. If you see me smoking, don't panic: add water."
+text_en = "Overheating, and not a drop left. If you see smoke coming off me, don't panic: add water."
 emotion = 3
 
 [sub_resource type="Resource" id="State_flask_empty"]
@@ -783,8 +783,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_full"), SubRes
 script = ExtResource("3_line")
 id = &"papo_food_refused_2"
 speaker_id = &"papo"
-text_es = "Ese combustible me funde el motor, mijo. Cocinao y conocío, o na'."
-text_en = "That fuel would blow my engine, mijo. Cooked, and something I know, or nothing."
+text_es = "Eso es gasolina adulterá, mijo: crudo, pasao o sin saber qué es, me funde el motor."
+text_en = "That's watered-down gas, mijo: raw, spoiled or who knows what, it'll blow my engine."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -793,8 +793,68 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused"), SubResource("Line_papo_food_refused_2")])
 
+[sub_resource type="Resource" id="Line_papo_con_dayana_1"]
+script = ExtResource("3_line")
+id = &"papo_con_dayana_1"
+speaker_id = &"papo"
+text_es = "Enfermera, esto que me duele, ¿es el filtro o la bomba?"
+text_en = "Nurse, this pain here: is it the filter or the pump?"
+
+[sub_resource type="Resource" id="Line_papo_con_dayana_2"]
+script = ExtResource("3_line")
+id = &"papo_con_dayana_2"
+speaker_id = &"dayana"
+text_es = "Es el ron, mi amor. Cámbialo por agua cada mil kilómetros."
+text_en = "It's the rum, love. Change it for water every thousand miles."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_dayana"]
+script = ExtResource("2_state")
+state = &"con_dayana"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_con_dayana_1"), SubResource("Line_papo_con_dayana_2")])
+
+[sub_resource type="Resource" id="Line_papo_con_alfredo_1"]
+script = ExtResource("3_line")
+id = &"papo_con_alfredo_1"
+speaker_id = &"papo"
+text_es = "Doctor, ¿es verdad que en Hialeah el carro arranca to' los días?"
+text_en = "Doctor, is it true that in Hialeah the car starts every day?"
+
+[sub_resource type="Resource" id="Line_papo_con_alfredo_2"]
+script = ExtResource("3_line")
+id = &"papo_con_alfredo_2"
+speaker_id = &"alfredo"
+text_es = "Every day, Papo. Y uno se queja igual, pero con aire acondicionado."
+text_en = "Every day, Papo. You still complain, but with air conditioning."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_alfredo"]
+script = ExtResource("2_state")
+state = &"con_alfredo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_con_alfredo_1"), SubResource("Line_papo_con_alfredo_2")])
+
+[sub_resource type="Resource" id="Line_papo_con_marisol_1"]
+script = ExtResource("3_line")
+id = &"papo_con_marisol_1"
+speaker_id = &"papo"
+text_es = "Mija, cuando nazca, si no arranca a la primera, me llamas."
+text_en = "Mija, when it's born, if it doesn't start first try, call me."
+
+[sub_resource type="Resource" id="Line_papo_con_marisol_2"]
+script = ExtResource("3_line")
+id = &"papo_con_marisol_2"
+speaker_id = &"marisol"
+text_es = "Si arranca a la primera no es cubano, Papo."
+text_en = "If it starts first try it's not Cuban, Papo."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_marisol"]
+script = ExtResource("2_state")
+state = &"con_marisol"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_con_marisol_1"), SubResource("Line_papo_con_marisol_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol")])
 id = &"papo_talk"

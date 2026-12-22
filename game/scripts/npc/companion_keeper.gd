@@ -539,7 +539,9 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 			npc_talk.mark_told(line, key)
 			lines.append(line.id)
 	if lines.is_empty() and not watch.is_empty():
+		# con-otras-palabras: with the boat far off there is time for the small talk as well.
 		lines = npc_talk.state_lines(watch, key)
+		lines.append_array(npc_talk.state_lines(CHAT, key, by))
 	if lines.is_empty():
 		# la-foto: for the player who talks, so a chat variant holds (Ramón's companion chat).
 		lines = npc_talk.state_lines(CHAT, key, by)
@@ -1344,7 +1346,8 @@ func joined_party(npc_id: String) -> void:
 
 
 ## Every peer, from the host (yusnavy): companion `npc_id` calls out line `index` (wrapping) of its
-## dialogue state `state_name` over its body, as the standing NPCs' calls are shown.
+## dialogue state `state_name` over its body, as the standing NPCs' calls are shown; a line in another
+## companion's voice (hablando-se-entiende) shows over that one.
 @rpc("authority", "call_local", "reliable")
 func call_out(npc_id: String, state_name: String, index: int) -> void:
 	if not _is_from_host() or index < 0:
@@ -1362,7 +1365,10 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 			var recuerdos := RecuerdosKeeper.of(session())
 			if recuerdos != null:
 				recuerdos.note_said([line.id])
-			session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
+			if line.speaker_id != id and members.has(line.speaker_id):
+				body = body_of(line.speaker_id)
+			if body != null:
+				session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
 			return
 
 

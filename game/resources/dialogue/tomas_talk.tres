@@ -843,17 +843,17 @@ script = ExtResource("3_line")
 id = &"tomas_fed_4"
 speaker_id = &"tomas"
 text_es = "En el noventa y uno me comí un picadillo que nunca dijo de qué era. Esto por lo menos se presenta."
-text_en = "In ninety-one I ate a ground meat that never said what it was. This at least introduces itself."
+text_en = "In ninety-one I ate some ground meat that never said what it was. At least this introduces itself."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_tomas_fed_5"]
 script = ExtResource("3_line")
 id = &"tomas_fed_5"
 speaker_id = &"tomas"
-text_es = "Barriga llena, carajo. En el noventa y tres eso se celebraba con himno y to'."
-text_en = "A full belly, carajo. In ninety-three that called for the anthem."
-text_es_soft = "Barriga llena, caray. En el noventa y tres eso se celebraba con himno y to'."
-text_en_soft = "A full belly, caray. In ninety-three that called for the anthem."
+text_es = "Esto es comida, carajo. En el noventa y tres un plato así se celebraba con himno y to'."
+text_en = "Now this is food, carajo. In ninety-three a plate like this called for the anthem."
+text_es_soft = "Esto es comida, caray. En el noventa y tres un plato así se celebraba con himno y to'."
+text_en_soft = "Now this is food, caray. In ninety-three a plate like this called for the anthem."
 emotion = 1
 
 [sub_resource type="Resource" id="State_fed"]
@@ -914,8 +914,48 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_refused"), SubResource("Line_tomas_food_refused_2")])
 
+[sub_resource type="Resource" id="Line_tomas_con_papo_1"]
+script = ExtResource("3_line")
+id = &"tomas_con_papo_1"
+speaker_id = &"tomas"
+text_es = "En el cincuenta y siete yo me monté en un Chevy igualito al tuyo."
+text_en = "In fifty-seven I rode in a Chevy just like yours."
+
+[sub_resource type="Resource" id="Line_tomas_con_papo_2"]
+script = ExtResource("3_line")
+id = &"tomas_con_papo_2"
+speaker_id = &"papo"
+text_es = "Era el mismo, Tomás. Y tiene las mismas gomas."
+text_en = "Same one, Tomás. Same tires, too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_papo"]
+script = ExtResource("2_state")
+state = &"con_papo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_con_papo_1"), SubResource("Line_tomas_con_papo_2")])
+
+[sub_resource type="Resource" id="Line_tomas_con_dayana_1"]
+script = ExtResource("3_line")
+id = &"tomas_con_dayana_1"
+speaker_id = &"tomas"
+text_es = "En el sesenta me sacaron una muela sin anestesia. Con un trago y ya."
+text_en = "In sixty they pulled my tooth with no anesthesia. A drink, and that was it."
+
+[sub_resource type="Resource" id="Line_tomas_con_dayana_2"]
+script = ExtResource("3_line")
+id = &"tomas_con_dayana_2"
+speaker_id = &"dayana"
+text_es = "Igual que ahora, Tomás. Bueno, ahora no hay trago."
+text_en = "Same as now, Tomás. Well, now there's no drink."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_dayana"]
+script = ExtResource("2_state")
+state = &"con_dayana"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_con_dayana_1"), SubResource("Line_tomas_con_dayana_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tomas"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_hull"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_hull_otra_vez"), SubResource("State_greet_hull_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_hull"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_hull_otra_vez"), SubResource("State_greet_hull_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana")])
 id = &"tomas_talk"

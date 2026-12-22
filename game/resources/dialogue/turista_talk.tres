@@ -347,7 +347,7 @@ id = &"turista_el_coco_after_3"
 speaker_id = &"turista"
 text_es = "Mi hermana mandó un mensaje antes de morir la rayita: «Gary, ¿quién usa tu teléfono para llorar?»"
 text_en = "My sister sent a message before the bar died: \"Gary, who is using your phone to cry?\""
-emotion = 2
+emotion = 5
 
 [sub_resource type="Resource" id="State_turista_el_coco_after"]
 script = ExtResource("2_state")

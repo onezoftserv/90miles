@@ -8,6 +8,10 @@ extends NpcRole
 ##   or left behind, a vessel that broke), which those lines and any other data can test.
 ## - Host: ashore, now and then, one companion says over its head what it has to say to the players near it,
 ##   so nobody needs to press a button to hear that they noticed. After a loss they give it a while.
+## - Host (hablando-se-entiende, npcs-dialogue "Two companions talk"): with no news, two companions who
+##   stand together near a player say their exchange, once a run: the opener's state `con_<other>` holds
+##   both lines, the second in the other's voice and over the other's head. Nobody jokes on an island where
+##   the party lost somebody, and an exchange every player near knows from an earlier run is not told again.
 ## Words only: nothing in the run changes. Works the same with exactly one player offline.
 
 const NODE_NAME: StringName = &"Noticias"
@@ -27,10 +31,22 @@ const LOOK_S: float = 2.0
 const QUIET_WEATHER: StringName = &"huracan"
 ## Who is near enough to be told.
 const EARSHOT_TILES: float = 7.0
+## hablando-se-entiende: how near two companions stand to talk to each other; the answer comes once the
+## opening line can be read, at this pace and no sooner than this.
+const TOGETHER_TILES: float = 8.0
+const READ_CHARS_PER_S: float = 15.0
+const ANSWER_MIN_S: float = 2.5
 
 ## Host: companion id -> how many times it spoke up this run; whoever spoke least goes first.
 var spoken: Dictionary[StringName, int] = {}
+## Host: the pairs who have had their exchange this run, "opener|other".
+var chatted: Array[String] = []
+## Host: the party lost somebody on this island, so no two companions joke before the next one.
+var mourning: bool = false
 var _wait_s: float = FIRST_S
+# Host: who opened and who is to answer, and in how long (0: nobody).
+var _answer: Array[StringName] = []
+var _answer_s: float = 0.0
 
 
 func node_name() -> StringName:
@@ -42,6 +58,8 @@ func island_ready() -> void:
 	if not is_host():
 		return
 	_wait_s = FIRST_S
+	_answer_s = 0.0
+	mourning = false
 	var broke: bool = keeper.travel != null and keeper.travel.landed_results.any(func(each: CrossingResult) -> bool: return each.broken)
 	_mark(BROKE_FLAG, broke)
 	_look_round()
@@ -50,13 +68,19 @@ func island_ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_host():
 		return
+	if _answer_s > 0.0:
+		_answer_s = maxf(_answer_s - delta, 0.0)
+		if _answer_s <= 0.0:
+			_say_answer()
 	_wait_s -= delta
 	if _wait_s > 0.0:
 		return
 	_wait_s = LOOK_S
 	if _look_round():
+		mourning = true
+		_answer_s = 0.0
 		_wait_s = MOURN_S
-	elif speak_up():
+	elif speak_up() or talk_together():
 		_wait_s = GAP_S
 
 
@@ -88,6 +112,56 @@ func speak_up() -> bool:
 		talk.mark_told(words, player.get_instance_id())
 	companions.call_out.rpc(String(speaker), String(NpcTalk.NEWS), talk.news_index(words))
 	return true
+
+
+## Host, hablando-se-entiende: two companions who stand together near a player to whom their exchange is new
+## have it; the one who spoke up least opens. Returns whether anybody spoke.
+func talk_together() -> bool:
+	if mourning or session().climate == null or session().climate.weather_id == QUIET_WEATHER:
+		return false
+	var members := keeper.companions.members
+	var pair: Array[StringName] = []
+	for id: StringName in members:
+		if not pair.is_empty() and spoken.get(id, 0) >= spoken.get(pair[0], 0):
+			continue
+		if not _can_talk(members[id]):
+			continue
+		var near: Array[PlayerBody] = _near(members[id].body)
+		for other: StringName in members:
+			if other != id and not chatted.has(_pair_key(id, other)) and _together(members[id], members[other]) \
+					and _is_new(keeper.talk_of(id).exchange_with(other), near):
+				pair = [id, other]
+				break
+	if pair.is_empty():
+		return false
+	chatted.append(_pair_key(pair[0], pair[1]))
+	spoken[pair[0]] = spoken.get(pair[0], 0) + 1
+	keeper.companions.call_out.rpc(String(pair[0]), NpcTalk.EXCHANGE % pair[1], 0)
+	_answer = pair
+	_answer_s = maxf(keeper.talk_of(pair[0]).exchange_with(pair[1])[0].text_es.length() / READ_CHARS_PER_S, ANSWER_MIN_S)
+	return true
+
+
+# Host: the second line of the exchange, unless either of the two is no longer there to talk.
+func _say_answer() -> void:
+	var members := keeper.companions.members
+	if _answer.all(func(id: StringName) -> bool: return members.has(id) and _can_talk(members[id])):
+		keeper.companions.call_out.rpc(String(_answer[0]), NpcTalk.EXCHANGE % _answer[1], 1)
+
+
+# Whether there is an exchange (its two lines) and somebody in `near` has not heard it in an earlier run.
+static func _is_new(lines: Array[DialogueLineData], near: Array[PlayerBody]) -> bool:
+	return lines.size() == 2 and near.any(func(player: PlayerBody) -> bool:
+		return YaDicho.place_for(player.get_instance_id(), lines[0].id) == 0)
+
+
+static func _pair_key(opener: StringName, other: StringName) -> String:
+	return "%s|%s" % [opener, other]
+
+
+# Whether both can chat and stand near each other.
+func _together(one: CompanionKeeper.Member, other: CompanionKeeper.Member) -> bool:
+	return _can_talk(other) and one.body.global_position.distance_to(other.body.global_position) <= TOGETHER_TILES * PlayerBody.TILE_SIZE
 
 
 # Host: sets the flags about the party; whether somebody was lost since the last look.

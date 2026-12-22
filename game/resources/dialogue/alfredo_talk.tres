@@ -864,16 +864,16 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_fed_1"), SubReso
 script = ExtResource("3_line")
 id = &"alfredo_hungry_3"
 speaker_id = &"alfredo"
-text_es = "El paciente presenta ruidos en el abdomen, mijo. El paciente soy yo. Food, please."
-text_en = "Patient presents with abdominal noises, mijo. The patient is me. Food, please."
+text_es = "El corazón mío camina con piezas de Chevy, mijo, pero el estómago es original y 'tá vacío. Food, please."
+text_en = "My heart runs on Chevy parts, mijo, but the stomach's factory original, and it's empty. Food, please."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_alfredo_hungry_4"]
 script = ExtResource("3_line")
 id = &"alfredo_hungry_4"
 speaker_id = &"alfredo"
-text_es = "My God, 'toy viendo un sándwich cubano en cada piedra. Tráeme lo que sea, que el pan me lo imagino."
-text_en = "My God, I'm seeing a Cuban sandwich in every rock. Bring me anything, I'll imagine the bread."
+text_es = "My God, 'toy viendo un sándwich cubano dondequiera que miro. Tráeme lo de adentro, que el pan me lo imagino."
+text_en = "My God, I'm seeing a Cuban sandwich everywhere I look. Bring me the filling, I'll imagine the bread."
 emotion = 2
 
 [sub_resource type="Resource" id="State_hungry"]
@@ -910,8 +910,88 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_refused"), SubResource("Line_alfredo_food_refused_2")])
 
+[sub_resource type="Resource" id="Line_alfredo_con_dayana_1"]
+script = ExtResource("3_line")
+id = &"alfredo_con_dayana_1"
+speaker_id = &"alfredo"
+text_es = "Dayana, yo en Hialeah tenía tres enfermeras."
+text_en = "Dayana, in Hialeah I had three nurses."
+
+[sub_resource type="Resource" id="Line_alfredo_con_dayana_2"]
+script = ExtResource("3_line")
+id = &"alfredo_con_dayana_2"
+speaker_id = &"dayana"
+text_es = "Y yo en el provincial tenía tres pisos, doctor. Sin elevador."
+text_en = "And at the provincial hospital I had three floors, doctor. No elevator."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_dayana"]
+script = ExtResource("2_state")
+state = &"con_dayana"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_con_dayana_1"), SubResource("Line_alfredo_con_dayana_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_con_marisol_1"]
+script = ExtResource("3_line")
+id = &"alfredo_con_marisol_1"
+speaker_id = &"alfredo"
+text_es = "Marisol, en Hialeah a ese niño ya le hubieran hecho un baby shower."
+text_en = "Marisol, in Hialeah they'd have thrown you a baby shower by now."
+
+[sub_resource type="Resource" id="Line_alfredo_con_marisol_2"]
+script = ExtResource("3_line")
+id = &"alfredo_con_marisol_2"
+speaker_id = &"marisol"
+text_es = "Aquí también, doctor. Cada vez que cae un aguacero."
+text_en = "I get showers out here too, doctor. Every time it pours."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_marisol"]
+script = ExtResource("2_state")
+state = &"con_marisol"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_con_marisol_1"), SubResource("Line_alfredo_con_marisol_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_con_tomas_1"]
+script = ExtResource("3_line")
+id = &"alfredo_con_tomas_1"
+speaker_id = &"alfredo"
+text_es = "Tomás, my God, a su edad ese corazón es un milagro."
+text_en = "Tomás, my God, at your age that heart's a miracle."
+
+[sub_resource type="Resource" id="Line_alfredo_con_tomas_2"]
+script = ExtResource("3_line")
+id = &"alfredo_con_tomas_2"
+speaker_id = &"tomas"
+text_es = "En el sesenta y ocho me lo nacionalizaron, doctor. Desde entonces cobra poco, pero no falta un día."
+text_en = "In sixty-eight they nationalized it, doctor. Low pay ever since, but it's never missed a day."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_tomas"]
+script = ExtResource("2_state")
+state = &"con_tomas"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_con_tomas_1"), SubResource("Line_alfredo_con_tomas_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_con_ramon_1"]
+script = ExtResource("3_line")
+id = &"alfredo_con_ramon_1"
+speaker_id = &"alfredo"
+text_es = "Ramón, ¿usted se toma algo pa' la presión?"
+text_en = "Ramón, do you take anything for your blood pressure?"
+
+[sub_resource type="Resource" id="Line_alfredo_con_ramon_2"]
+script = ExtResource("3_line")
+id = &"alfredo_con_ramon_2"
+speaker_id = &"ramon"
+text_es = "Me tomo mi tiempo, doctor. Y pa' eso no hay que ir a la farmacia."
+text_en = "I take my time, doctor. You don't need a drugstore for that."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_ramon"]
+script = ExtResource("2_state")
+state = &"con_ramon"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_con_ramon_1"), SubResource("Line_alfredo_con_ramon_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"alfredo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_dark"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_dark_otra_vez"), SubResource("State_greet_dark_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_dark"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_dark_otra_vez"), SubResource("State_greet_dark_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_con_ramon")])
 id = &"alfredo_talk"

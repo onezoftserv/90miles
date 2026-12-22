@@ -675,8 +675,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_noticias_murio")
 script = ExtResource("3_line")
 id = &"yusnavy_fed_3"
 speaker_id = &"yusnavy"
-text_es = "Casa llena, compadre. Y la casa es esta barriga."
-text_en = "Bases loaded, compadre. And the bases are this belly."
+text_es = "¡Quieto en home, compadre! Y el home es esta barriga."
+text_en = "Safe at home, compadre! And home is this belly."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yusnavy_fed_4"]
@@ -692,7 +692,7 @@ script = ExtResource("3_line")
 id = &"yusnavy_fed_5"
 speaker_id = &"yusnavy"
 text_es = "En la serie nos daban un pan con mortadella por juego. Por esto te lanzo el doble, compadre."
-text_en = "In the league they gave us one bologna sandwich a game. For this I'll pitch you the doubleheader, compadre."
+text_en = "In the league they gave us one bologna sandwich a game. For this I'll pitch you a doubleheader, compadre."
 emotion = 1
 
 [sub_resource type="Resource" id="State_fed"]
@@ -705,16 +705,16 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_fed_1"), SubReso
 script = ExtResource("3_line")
 id = &"yusnavy_hungry_3"
 speaker_id = &"yusnavy"
-text_es = "El brazo 'tá en huelga, compadre, y la barriga es la que dirige el sindicato."
-text_en = "The arm's on strike, compadre, and the belly's running the union."
+text_es = "La barriga se me puso en huelga, compadre, y el sindicato no negocia sin jama."
+text_en = "My belly's gone on strike, compadre, and the union won't negotiate without grub."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_yusnavy_hungry_4"]
 script = ExtResource("3_line")
 id = &"yusnavy_hungry_4"
 speaker_id = &"yusnavy"
-text_es = "Compadre, acabo de ver un bistec robarse la segunda. Dame algo, que eso no es normal."
-text_en = "Compadre, I just saw a steak steal second base. Give me something, that's not normal."
+text_es = "Compadre, acabo de ver un bistec robarse la segunda. Dame algo de comer, que eso no es normal."
+text_en = "Compadre, I just saw a steak steal second base. That's not normal: give me something to eat."
 emotion = 6
 
 [sub_resource type="Resource" id="State_hungry"]
@@ -741,8 +741,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_food_full"), Sub
 script = ExtResource("3_line")
 id = &"yusnavy_food_refused_2"
 speaker_id = &"yusnavy"
-text_es = "Eso es una bola ensalivá, compadre, y 'tá prohibida. Cocínala, y dime qué es."
-text_en = "That's a spitball, compadre, and it's banned. Cook it, and tell me what it is."
+text_es = "Eso es una bola ensalivá, compadre: cruda, pasá o sin saber qué es, 'tá prohibida."
+text_en = "That's a spitball, compadre: raw, spoiled or who knows what, it's banned."
 emotion = 5
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -751,8 +751,168 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_food_refused"), SubResource("Line_yusnavy_food_refused_2")])
 
+[sub_resource type="Resource" id="Line_yusnavy_con_papo_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_papo_1"
+speaker_id = &"yusnavy"
+text_es = "Papo, me suena el brazo. ¿Tú me lo engrasas?"
+text_en = "Papo, my arm's creaking. Can you grease it?"
+
+[sub_resource type="Resource" id="Line_yusnavy_con_papo_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_papo_2"
+speaker_id = &"papo"
+text_es = "Mientras suene no lo toques, mijo. Preocúpate cuando no suene."
+text_en = "As long as it creaks, leave it alone, mijo. Worry when it goes quiet."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_papo"]
+script = ExtResource("2_state")
+state = &"con_papo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_papo_1"), SubResource("Line_yusnavy_con_papo_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_con_dayana_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_dayana_1"
+speaker_id = &"yusnavy"
+text_es = "Enfermera, el brazo me 'tá pidiendo un descanso."
+text_en = "Nurse, my arm's asking for a day off."
+
+[sub_resource type="Resource" id="Line_yusnavy_con_dayana_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_dayana_2"
+speaker_id = &"dayana"
+text_es = "Ponle hielo. Hielo no hay. Bueno, piensa en hielo, mi amor."
+text_en = "Ice it. There's no ice. All right, think about ice, love."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_dayana"]
+script = ExtResource("2_state")
+state = &"con_dayana"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_dayana_1"), SubResource("Line_yusnavy_con_dayana_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_con_el_chino_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_el_chino_1"
+speaker_id = &"yusnavy"
+text_es = "Chino, ¿qué señas son esas que me haces?"
+text_en = "Chino, what are those signs you keep giving me?"
+
+[sub_resource type="Resource" id="Line_yusnavy_con_el_chino_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_el_chino_2"
+speaker_id = &"el_chino"
+text_es = "Ninguna, socio, 'toy espantando un mosquito. ¿Por qué? ¿Qué dije?"
+text_en = "None, socio, I'm swatting a mosquito. Why? What did I say?"
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_el_chino"]
+script = ExtResource("2_state")
+state = &"con_el_chino"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_el_chino_1"), SubResource("Line_yusnavy_con_el_chino_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_con_alfredo_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_alfredo_1"
+speaker_id = &"yusnavy"
+text_es = "Doctor, ¿usted iba a la pelota allá?"
+text_en = "Doctor, did you go to ball games over there?"
+
+[sub_resource type="Resource" id="Line_yusnavy_con_alfredo_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_alfredo_2"
+speaker_id = &"alfredo"
+text_es = "Una vez. La cerveza a catorce dólares. My God, casi me da el infarto ahí mismo."
+text_en = "Once. Beer was fourteen dollars. My God, I nearly had a heart attack right there."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_alfredo"]
+script = ExtResource("2_state")
+state = &"con_alfredo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_alfredo_1"), SubResource("Line_yusnavy_con_alfredo_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_con_marisol_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_marisol_1"
+speaker_id = &"yusnavy"
+text_es = "¡Marisol, ese viene zurdo como yo! Mira cómo patea."
+text_en = "Marisol, that one's a lefty like me! Look at those kicks."
+
+[sub_resource type="Resource" id="Line_yusnavy_con_marisol_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_marisol_2"
+speaker_id = &"marisol"
+text_es = "Con tal de que no lance de noche, Yusnavy."
+text_en = "As long as he doesn't pitch night games, Yusnavy."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_marisol"]
+script = ExtResource("2_state")
+state = &"con_marisol"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_marisol_1"), SubResource("Line_yusnavy_con_marisol_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_con_tania_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_tania_1"
+speaker_id = &"yusnavy"
+text_es = "Tania, ¿y tú nunca escribes de pelota?"
+text_en = "Tania, don't you ever write about baseball?"
+
+[sub_resource type="Resource" id="Line_yusnavy_con_tania_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_tania_2"
+speaker_id = &"tania"
+text_es = "Escribí una vez: fue a un torneo un equipo completo y volvió na' más el bate. Hashtag Marcador."
+text_en = "I did once: a whole team went to a tournament and only the bat came back. Hashtag FinalScore."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_tania"]
+script = ExtResource("2_state")
+state = &"con_tania"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_tania_1"), SubResource("Line_yusnavy_con_tania_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_con_tomas_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_tomas_1"
+speaker_id = &"yusnavy"
+text_es = "Tomás, ¿usted vio jugar a los grandes?"
+text_en = "Tomás, did you see the greats play?"
+
+[sub_resource type="Resource" id="Line_yusnavy_con_tomas_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_tomas_2"
+speaker_id = &"tomas"
+text_es = "En el cincuenta y cinco, por un hueco en la cerca. Les vi las medias, mijo. Tremendas medias."
+text_en = "In fifty-five, through a hole in the fence. I saw their socks, mijo. Great socks."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_tomas"]
+script = ExtResource("2_state")
+state = &"con_tomas"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_tomas_1"), SubResource("Line_yusnavy_con_tomas_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_con_ramon_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_ramon_1"
+speaker_id = &"yusnavy"
+text_es = "Ramón, ¿usted con qué brazo tira la nasa?"
+text_en = "Ramón, which arm do you throw your traps with?"
+
+[sub_resource type="Resource" id="Line_yusnavy_con_ramon_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_con_ramon_2"
+speaker_id = &"ramon"
+text_es = "Con el que me duela menos ese día, mijo."
+text_en = "Whichever one hurts less that day, mijo."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_ramon"]
+script = ExtResource("2_state")
+state = &"con_ramon"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_con_ramon_1"), SubResource("Line_yusnavy_con_ramon_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon")])
 id = &"yusnavy_talk"

@@ -721,8 +721,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_noticias_murio"),
 script = ExtResource("3_line")
 id = &"dayana_fed_3"
 speaker_id = &"dayana"
-text_es = "Come tú también, mi amor, que a los desmayaos los tengo que cargar yo."
-text_en = "You eat too, love. When somebody faints, I'm the one who carries them."
+text_es = "Come tú también, mi amor, que si te me desmayas el trabajo es mío."
+text_en = "You eat too, love. If you faint on me, the work's all mine."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_dayana_fed_4"]
@@ -773,8 +773,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_hungry_1"), SubRe
 script = ExtResource("3_line")
 id = &"dayana_flask_filled_3"
 speaker_id = &"dayana"
-text_es = "Un pomo lleno. Con menos que esto pasé yo guardias enteras."
-text_en = "A full flask. I've worked whole shifts on less than this."
+text_es = "Agua en el pomo. Con menos que esto pasé yo guardias enteras."
+text_en = "Water in my flask. I've worked whole shifts on less than this."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_dayana_flask_filled_4"]
@@ -789,8 +789,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"dayana_flask_filled_5"
 speaker_id = &"dayana"
-text_es = "La miro a contraluz por costumbre, no por desconfianza. Bueno, por desconfianza. 'Tá limpia."
-text_en = "I hold it up to the light out of habit, not mistrust. Well, out of mistrust. It's clean."
+text_es = "La huelo por costumbre, no por desconfianza. Bueno, por desconfianza. 'Tá limpia."
+text_en = "I sniff it out of habit, not mistrust. Well, out of mistrust. It's clean."
 emotion = 1
 
 [sub_resource type="Resource" id="State_flask_filled"]
@@ -841,8 +841,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_full"), SubR
 script = ExtResource("3_line")
 id = &"dayana_food_refused_2"
 speaker_id = &"dayana"
-text_es = "Eso se cocina o se entierra, mi amor. Y si 'tá podrío, se entierra lejos."
-text_en = "That gets cooked or it gets buried, love. And if it's rotten, buried far away."
+text_es = "Lo crudo se cocina, lo podrío se entierra y lo desconocido ni se toca, mi amor. Eso es de primer año."
+text_en = "Raw gets cooked, rotten gets buried, and a mystery you don't even touch, love. That's first-year nursing."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -851,8 +851,48 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_refused"), SubResource("Line_dayana_food_refused_2")])
 
+[sub_resource type="Resource" id="Line_dayana_con_yunior_1"]
+script = ExtResource("3_line")
+id = &"dayana_con_yunior_1"
+speaker_id = &"dayana"
+text_es = "Yunior, enséñame esa rodilla."
+text_en = "Yunior, show me that knee."
+
+[sub_resource type="Resource" id="Line_dayana_con_yunior_2"]
+script = ExtResource("3_line")
+id = &"dayana_con_yunior_2"
+speaker_id = &"yunior"
+text_es = "¡Si no me duele! Bueno, me duele. ¡Pero ya se me iba a quitar!"
+text_en = "It doesn't hurt! Well, it hurts. But it was just about to stop!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_yunior"]
+script = ExtResource("2_state")
+state = &"con_yunior"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_con_yunior_1"), SubResource("Line_dayana_con_yunior_2")])
+
+[sub_resource type="Resource" id="Line_dayana_con_ramon_1"]
+script = ExtResource("3_line")
+id = &"dayana_con_ramon_1"
+speaker_id = &"dayana"
+text_es = "Ramón, alguien tiene que mirarle esa espalda."
+text_en = "Ramón, somebody has to look at that back."
+
+[sub_resource type="Resource" id="Line_dayana_con_ramon_2"]
+script = ExtResource("3_line")
+id = &"dayana_con_ramon_2"
+speaker_id = &"ramon"
+text_es = "Mírala, mija, pero no le digas na', que ella todavía se cree joven."
+text_en = "Go ahead and look, mija, but don't tell it a thing: it still thinks it's young."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_ramon"]
+script = ExtResource("2_state")
+state = &"con_ramon"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_con_ramon_1"), SubResource("Line_dayana_con_ramon_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_yunior"), SubResource("State_con_ramon")])
 id = &"dayana_talk"

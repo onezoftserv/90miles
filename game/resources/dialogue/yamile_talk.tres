@@ -371,7 +371,7 @@ script = ExtResource("3_line")
 id = &"yamile_la_lona_offer_b_2"
 speaker_id = &"yamile"
 text_es = "Consígueme una lona, que el rocío nos moja más que el naufragio, y te lo enseño completo: los caños y por dónde se sale."
-text_en = "Get me a tarp, the dew soaks us worse than the shipwreck did, and I'll show you all of it: the channels and the ways out."
+text_en = "Get me a tarp: the dew soaks us worse than the shipwreck did. In return I'll show you the whole thing, the channels and the ways out."
 
 [sub_resource type="Resource" id="State_yamile_la_lona_offer_b"]
 script = ExtResource("2_state")
@@ -383,7 +383,7 @@ script = ExtResource("3_line")
 id = &"yamile_la_lona_offer_c_1"
 speaker_id = &"yamile"
 text_es = "¿Vas por estos caños sin saber por dónde se sale? Ay, mi vida. El guía iba igual, y mira."
-text_en = "You're going through these channels without knowing the way out? Oh, my dear. So was the guide, and look."
+text_en = "You're going through these channels without knowing the way out? Oh, my dear. So was the guide, and look how that turned out."
 
 [sub_resource type="Resource" id="Line_yamile_la_lona_offer_c_2"]
 script = ExtResource("3_line")

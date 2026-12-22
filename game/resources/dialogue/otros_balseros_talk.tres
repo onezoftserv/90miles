@@ -703,7 +703,7 @@ text_en = "Two coils of rope, and this stops being a meeting and becomes a raft.
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_active_4"
 speaker_id = &"otros_balseros"
-text_es = "Probamos a amarrarla con las promesas que nos hicieron. Había de sobra, pero no aguantan peso. Dos rollos de soga, asere."
+text_es = "Tratamos de amarrarla con las promesas que nos hicieron. Había de sobra, pero no aguantan peso. Dos rollos de soga, asere."
 text_en = "We tried lashing it with the promises they made us. We had plenty, but they don't hold weight. Two coils of rope, asere."
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_active_5"]
@@ -745,7 +745,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_offer_b_2"
 speaker_id = &"otros_balseros"
 text_es = "Por los dos rollos te llevas una cámara de tractor soviético. Se cayó el país que la hizo, y ella sigue inflá."
-text_en = "For the two coils you take a Soviet tractor tube. The country that made it collapsed, and it's still full of air."
+text_en = "For the two coils you get a Soviet tractor tube. The country it came from collapsed, and the tube's still full of air."
 
 [sub_resource type="Resource" id="State_balseros_la_soga_offer_b"]
 script = ExtResource("2_state")

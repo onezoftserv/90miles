@@ -162,7 +162,7 @@ func test_solo_raw_rotten_and_too_much_are_turned_down_and_a_coconut_is_drink() 
 	chino.interactable.use(body)
 	assert_eq(body.inventory.count_id(&"fish_cooked"), 1, "the rotten fish stays")
 	assert_eq(member.state.hunger, 20.0)
-	assert_eq(_heard(), &"el_chino_food_refused")
+	assert_eq(_heard(), &"el_chino_food_refused_2", "in other words")
 	# Full: a fresh fish stays in the bag.
 	member.state.hunger = block.fed_full_at
 	_hold(&"fish_cooked")
