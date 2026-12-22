@@ -237,6 +237,15 @@ func _items() -> Dictionary:
 		elif node is BuildSite:
 			for id: StringName in (node as BuildSite).deposited:
 				_add(found, id, (node as BuildSite).deposited[id], INF, INF)
+		# seguir-sin-perder: raw food one press takes back, and a set pot with what is raw in it.
+		elif node is Tendedero and not (node as Tendedero).dried and (node as Tendedero).count > 0:
+			var rack := node as Tendedero
+			_add(found, rack.item_id, rack.count, INF, rack.spoil_left_s)
+		elif node is Asador and not (node as Asador).cooked and (node as Asador).count > 0:
+			var sticks := node as Asador
+			_add(found, sticks.item_id, sticks.count, INF, sticks.spoil_left_s if sticks.spoil_left_s >= 0.0 else INF)
+		elif node is Caldero and (node as Caldero).mounted:
+			_count_pot(node as Caldero, found)
 	# el-rumbo-puesto: and the heavy finds they brought, wherever they lie now.
 	var heavy := HeavyLoads.of(travel.session)
 	if heavy != null:
@@ -250,6 +259,16 @@ func _items() -> Dictionary:
 			# suelta-algo: and what is tied up in a bundle set down.
 			_count(item.bundle, found)
 	return found
+
+
+# The pot and each unit in it; a swig of something with uses counts as one use of it.
+func _count_pot(pot: Caldero, into: Dictionary) -> void:
+	_add(into, pot.table.pot_item_id, 1, INF, INF)
+	var ids: Array[StringName] = pot.ids()
+	var fresh: Array[float] = pot.fresh_list()
+	for i: int in ids.size():
+		var item := GameState.content.get_entry(&"items", ids[i]) as ItemData
+		_add(into, ids[i], 1, 1.0 if item != null and item.durability > 1 else INF, fresh[i] if i < fresh.size() and fresh[i] >= 0.0 else INF)
 
 
 func _count(slots: Array[InventorySlot], into: Dictionary) -> void:

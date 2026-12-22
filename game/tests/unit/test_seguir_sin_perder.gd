@@ -154,6 +154,34 @@ func test_what_does_not_fit_the_bag_is_laid_at_the_feet() -> void:
 		assert_eq(_bag(&"rope") + _lying(&"rope"), ropes)
 
 
+# 5
+func test_food_on_the_rack_and_the_sticks_and_a_set_pot_are_kept() -> void:
+	_shell.start_solo()
+	_body().inventory.add(&"fish_raw", 4)
+	_body().inventory.add(&"caldero", 1)
+	_shell.travel.travel(_shell.travel.next_id())
+	await wait_process_frames(3)
+	var fish: int = _bag(&"fish_raw")
+	_body().inventory.remove_id(&"fish_raw", 3)
+	_body().inventory.remove_id(&"caldero", 1)
+	var rack := Tendedero.new()
+	_shell.session.add_child(rack)
+	rack.item_id = &"fish_raw"
+	rack.count = 1
+	rack.spoil_left_s = 100.0
+	var fire := Node2D.new()
+	_shell.session.add_child(fire)
+	var sticks := Asador.attach_to(fire)
+	sticks.item_id = &"fish_raw"
+	sticks.count = 1
+	sticks.spoil_left_s = 100.0
+	var pot := Caldero.attach_to(fire)
+	pot.restore(true, [&"fish_raw"] as Array[StringName], false, [100.0] as Array[float])
+	await _close_and_go_on()
+	assert_eq(_bag(&"fish_raw"), fish)
+	assert_eq(_bag(&"caldero"), 1)
+
+
 func _stove() -> RaftStove:
 	return _shell.session.get_node(NodePath("%s/%s" % [IslandTravel.RAFT_NAME, RaftStove.NODE_NAME])) as RaftStove
 
