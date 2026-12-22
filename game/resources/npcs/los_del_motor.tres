@@ -103,14 +103,14 @@ ref_id = &"otra_balsa_robada"
 
 [sub_resource type="Resource" id="Role_fixed"]
 script = ExtResource("7_role")
-endings = Array[int]([0, 1, 2, 4])
+endings = Array[int]([0, 1, 2, 4, 5])
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_fixed")])
 slot = &"credits"
 dialogue_state = &"ending_fixed"
 
 [sub_resource type="Resource" id="Role_robbed"]
 script = ExtResource("7_role")
-endings = Array[int]([0, 1, 2, 3, 4])
+endings = Array[int]([0, 1, 2, 3, 4, 5])
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_robbed")])
 slot = &"credits"
 dialogue_state = &"ending_robbed"

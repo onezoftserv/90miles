@@ -44,6 +44,12 @@ speaker_id = &"player"
 text_es = "Esto no es Miami. Pero hay café, y nadie me anda buscando."
 text_en = "This isn't Miami. But there's coffee, and nobody's looking for me."
 
+[sub_resource type="Resource" id="Line_credits"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_credits"
+speaker_id = &"narrator"
+slot = &"credits"
+
 [sub_resource type="Resource" id="Line_letter"]
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_letter"
@@ -61,7 +67,7 @@ text_en = "One plate stays full all night. Rosita doesn't clear it: that's how i
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_plates"), SubResource("Line_table"), SubResource("Line_loss"), SubResource("Line_coast"), SubResource("Line_words"), SubResource("Line_letter")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_plates"), SubResource("Line_table"), SubResource("Line_loss"), SubResource("Line_coast"), SubResource("Line_words"), SubResource("Line_credits"), SubResource("Line_letter")])
 
 [sub_resource type="Resource" id="State_loss"]
 script = ExtResource("2_ds")

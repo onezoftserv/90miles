@@ -1,0 +1,3 @@
+- [x] 1.1 The ending in the five roles, and a `credits` slot in `ending_se_quedaron`, which had none.
+- [x] 1.2 `test_los_otros_balseros.gd`, `test_la_balsa_del_motor.gd`, `test_la_boda.gd` (1 player, offline).
+- [x] 1.3 Import, smoke, `openspec validate`; the full suite in CI.

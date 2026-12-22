@@ -149,7 +149,7 @@ func test_a_mate_walks_its_path_with_what_it_carries() -> void:
 func test_their_line_in_the_credits() -> void:
 	var thanks: String = _line(&"otros_balseros_ending_helped_1")
 	var grudge: String = _line(&"otros_balseros_ending_robbed_1")
-	for ending: int in [DataEnums.Ending.TODOS, DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.SOLO, DataEnums.Ending.DEVUELTO, DataEnums.Ending.EL_NINO]:
+	for ending: int in [DataEnums.Ending.TODOS, DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.SOLO, DataEnums.Ending.DEVUELTO, DataEnums.Ending.EL_NINO, DataEnums.Ending.SE_QUEDARON]:
 		var none: Array[String] = _pages(ending, [])
 		assert_false(none.has(thanks) or none.has(grudge), "strangers are not in the credits")
 		var helped: Array[String] = _pages(ending, [HELPED])
