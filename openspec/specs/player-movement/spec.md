@@ -255,7 +255,7 @@ A press of `attack` (Space, the right trigger) SHALL ask the host to swing what 
 - **THEN** it carries half the tuning's swing radius
 
 ### Requirement: The camera shakes on a big hit
-The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, settle within half a second at full shake, and stay still with "Reducir destellos" on.
+The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, and settle within half a second at full shake. "Temblor de pantalla" sets how much of it shows: all, 0.4 of it, or none.
 
 #### Scenario: A shark's strike
 - **WHEN** the local player loses 25 health at once
@@ -268,3 +268,8 @@ The local player's camera SHALL shake when their health drops by 12 or more at o
 #### Scenario: Solo
 - **WHEN** one player offline is struck by a shark
 - **THEN** their camera shakes
+
+#### Scenario: No shake
+- **GIVEN** "Temblor de pantalla" on "Nada"
+- **WHEN** the local player loses 25 health at once
+- **THEN** the camera stays still
