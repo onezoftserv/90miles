@@ -658,9 +658,6 @@ msgstr "If that one fails: %s"
 msgid "Sin malas palabras"
 msgstr "No swearing"
 
-msgid "Sin señal"
-msgstr "No signal"
-
 msgid "Solo"
 msgstr "Solo"
 
