@@ -104,10 +104,23 @@ class Zips(unittest.TestCase):
             self.assertIn(f'text = "{button}"', title)
             self.assertIn(f'"{button}"', guide)
 
-    def test_every_licence_file_goes_along(self):
-        found = build.licence_files(ROOT / "game")
-        for name in ("CREDITS.md", "fonts - PressStart2P-OFL.txt", "art - creatures - License.txt"):
-            self.assertIn(name, found)
+    def test_every_font_that_ships_brings_its_licence(self):
+        found = build.font_licences(ROOT / "game")
+        fonts = (ROOT / "game/assets/art/credits.tres").read_text(encoding="utf-8")
+        self.assertEqual(len(found), fonts.count('licence = "SIL OFL 1.1"'))
+        for name, text in found.items():
+            self.assertIn("SIL OPEN FONT LICENSE", text.upper(), name)
+
+    def test_the_terms_say_the_same_in_both_languages_and_the_guide_names_them(self):
+        spanish, english = build.terms().split("\nENGLISH\n")
+        for text in (spanish, english):
+            self.assertIn("© 2026 onezoftserv", text)
+        self.assertEqual(spanish.count("\n- "), english.count("\n- "))
+        self.assertIn("LICENCIA.txt", build.readme("0.1.9", "1a2b3c4d5e6f"))
+
+    def test_the_scripts_that_write_a_licence_exist(self):
+        for script in build.WRITTEN_BY_THE_GAME:
+            self.assertIn("extends SceneTree", (ROOT / "tools/build" / script).read_text(encoding="utf-8"))
 
 
 class Android(unittest.TestCase):
