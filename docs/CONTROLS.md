@@ -2,7 +2,7 @@
 
 Every named input action and its default binding, read from the `[input]` section of `game/project.godot`. Keys are bound by physical position, so a non-US layout keeps the same places (the HUD prints the key your layout shows there). Gamepad names are Xbox names; PlayStation glyphs and rebinding come later.
 
-No key, mouse button or gamepad button is bound to two of these actions (`test_input_map_hud.gd`). Godot's built-in `ui_*` focus actions are not listed: menus use them, and they share Enter, Esc, the arrows, the D-pad and A/B with these by design.
+No key, mouse button or gamepad button is bound to two of these actions (`test_input_map_hud.gd`). Godot's built-in `ui_*` focus actions are not listed: menus use them, and they share Enter, Esc, the arrows, the D-pad and A/B with these by design. The engine gives `ui_accept` and `ui_cancel` no gamepad button, so `project.godot` repeats them with A and B added (`el-mando-entero`).
 
 | Action | What it does | Keyboard / mouse | Gamepad |
 | --- | --- | --- | --- |

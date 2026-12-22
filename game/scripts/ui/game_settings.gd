@@ -4,6 +4,9 @@ extends RefCounted
 ## scale, pixel filter, volume), in one ConfigFile. Nothing here is synced to other players. Values read from the file are checked; anything malformed falls
 ## back to its default.
 
+## el-mando-entero: F11 switched fullscreen, so an open Ajustes shows it.
+signal fullscreen_switched
+
 const DEFAULT_PATH: String = "user://settings.cfg"
 const DEFAULT_NAME: String = "Balsero"
 const MAX_NAME_LENGTH: int = 16

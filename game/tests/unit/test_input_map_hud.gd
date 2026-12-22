@@ -37,7 +37,12 @@ func _joy_buttons(action: StringName) -> Array[int]:
 func _project_actions() -> PackedStringArray:
 	var config := ConfigFile.new()
 	assert_eq(config.load(PROJECT_FILE), OK, "project.godot reads")
-	return config.get_section_keys("input")
+	var actions := PackedStringArray()
+	for action: String in config.get_section_keys("input"):
+		# el-mando-entero: ui_accept and ui_cancel are the engine's own, written there for A and B.
+		if not action.begins_with("ui_"):
+			actions.append(action)
+	return actions
 
 
 # One string per physical input: the same key (with the same modifiers), mouse button or

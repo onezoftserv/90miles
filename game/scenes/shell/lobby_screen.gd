@@ -62,6 +62,7 @@ var _opening: bool = false
 # How many seats are filled.
 var _aboard: int = 0
 
+@onready var panel: Control = $Panel
 @onready var start_button: Button = %Start
 @onready var leave_button: Button = %Leave
 @onready var waiting: Label = %Waiting
@@ -201,12 +202,14 @@ func ask_pinta() -> void:
 		return
 	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	add_child(pinta_screen)
+	MenuLook.hold_behind(panel, true)
 	pinta_screen.changed.connect(pinta_changed.emit)
 	pinta_screen.closed.connect(_on_pinta_closed)
 	pinta_screen.ask(settings)
 
 
 func _on_pinta_closed() -> void:
+	MenuLook.hold_behind(panel, false)
 	if pinta_screen != null:
 		pinta_screen.queue_free()
 		pinta_screen = null
@@ -220,11 +223,13 @@ func ask_oficio() -> void:
 		return
 	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
 	add_child(oficio_screen)
+	MenuLook.hold_behind(panel, true)
 	oficio_screen.closed.connect(_on_oficio_closed)
 	oficio_screen.ask(settings)
 
 
 func _on_oficio_closed() -> void:
+	MenuLook.hold_behind(panel, false)
 	if oficio_screen != null:
 		oficio_screen.queue_free()
 		oficio_screen = null

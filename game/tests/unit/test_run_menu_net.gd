@@ -120,3 +120,29 @@ func test_a_client_abandoning_leaves_its_player_waiting_on_the_host() -> void:
 	var dropped := func() -> bool: return _row(host.hud, "Papo").ends_with("Desconectado")
 	assert_true(await shells.wait(dropped), "the host lists Papo as Desconectado: %s" % _row(host.hud, "Papo"))
 	assert_eq(host.flow, GameShell.Flow.RUN, "the host's run goes on")
+
+
+# el-mando-entero: a co-op run never waits for one player, so nothing opens over it; and the menu
+# opened over a panel that already holds the player gives the hold back to that panel.
+func test_a_co_op_run_ignores_a_lost_window_and_a_panel_keeps_its_hold() -> void:
+	var pair := await _pair_in_run()
+	if pair.is_empty():
+		return
+	get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Input.joy_connection_changed.emit(0, false)
+	for shell: GameShell in pair:
+		assert_false(shell.hud.pause_menu.visible, "no menu opens over a co-op run")
+	assert_false(get_tree().paused)
+	var papo: GameShell = pair[1]
+	var own: PlayerBody = papo.session.body(shells.peer_id(papo))
+	var menu: PauseMenu = papo.hud.pause_menu
+	# A panel (the crafting list, a talk) holds Papo; the map key opens the menu over it.
+	own.menu_holds_input = true
+	assert_true(menu.toggle_map())
+	assert_true(menu.toggle_map())
+	assert_false(menu.visible)
+	assert_true(own.menu_holds_input, "the panel still holds him")
+	own.menu_holds_input = false
+	menu.open()
+	menu.resume()
+	assert_false(own.menu_holds_input, "with no panel, closing the menu lets go")

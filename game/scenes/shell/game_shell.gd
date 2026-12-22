@@ -84,6 +84,8 @@ var rematch: RunRematch
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
 var _run_started_s: float = 0.0
+# el-mando-entero: the fullscreen and scale settings the window was last fitted to.
+var _display_applied: Vector2i = Vector2i(-1, -1)
 ## While the local rider waits on the shore: who is still playing (null outside a run).
 var _wait_label: Label
 var _crossing_rng := RandomNumberGenerator.new()
@@ -145,23 +147,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		settings.fullscreen = not settings.fullscreen
 		settings.save()
 		apply_display()
+		settings.fullscreen_switched.emit()
 		get_viewport().set_input_as_handled()
 
 
 ## Fits the window to the settings: fullscreen, or the largest (or the fixed) whole-number
 ## scale of 640×360 that fits the usable screen. Does nothing on the headless display server.
 func apply_display() -> void:
+	_display_applied = _display_wanted()
 	if DisplayServer.get_name() == "headless":
 		return
 	if settings.fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	# el-mando-entero: below 640×360 the whole-number scale has no size left and cuts the view.
+	DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
 	var screen_index := DisplayServer.window_get_current_screen()
 	var usable := DisplayServer.screen_get_usable_rect(screen_index)
 	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size))
 	DisplayServer.window_set_size(size)
 	DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
+
+
+# What of the settings sizes the window: fullscreen and the scale.
+func _display_wanted() -> Vector2i:
+	return Vector2i(int(settings.fullscreen), settings.ui_scale)
 
 
 ## Nítido: the window enlarges the whole 640×360 picture with nearest filtering. Suave: the root
@@ -253,8 +264,10 @@ func apply_volume() -> void:
 	AudioManager.set_volume(float(settings.volume) / float(GameSettings.MAX_VOLUME))
 
 
+# el-mando-entero: the pixel filter alone leaves the window as the player sized it.
 func _on_display_changed() -> void:
-	apply_display()
+	if _display_wanted() != _display_applied:
+		apply_display()
 	apply_pixel_filter()
 
 
