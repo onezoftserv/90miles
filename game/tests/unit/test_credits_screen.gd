@@ -53,6 +53,13 @@ func _open_credits(shell: GameShell) -> CreditsScreen:
 	return shell.screen as CreditsScreen
 
 
+## The shipped credits with their entries twice, which no view shows whole.
+func _long_credits() -> ArtCredits:
+	var long := ArtCredits.new()
+	long.entries.assign(_credits().entries + _credits().entries)
+	return long
+
+
 func _cancel_event() -> InputEventAction:
 	var event := InputEventAction.new()
 	event.action = &"ui_cancel"
@@ -168,6 +175,7 @@ func test_a_modified_pack_is_marked() -> void:
 func test_the_list_is_in_the_small_font_inside_the_screen_and_scrolls() -> void:
 	var shell := _shell()
 	var screen := _open_credits(shell)
+	screen.show_credits(_long_credits())
 	await wait_frames(LAYOUT_FRAMES)
 	assert_eq(screen.scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "lines wrap, never scroll sideways")
 	assert_gt(screen.list_height(), screen.scroll.size.y, "taller than its view")
@@ -231,6 +239,7 @@ func test_the_licence_address_shows_once_under_its_heading() -> void:
 func test_a_cue_shows_while_more_lies_below() -> void:
 	var shell := _shell()
 	var screen := _open_credits(shell)
+	screen.show_credits(_long_credits())
 	await wait_frames(LAYOUT_FRAMES)
 	assert_eq(screen.more.text, "▼ Más abajo")
 	assert_true(screen.more.visible, "at the top of a longer list")
@@ -240,3 +249,12 @@ func test_a_cue_shows_while_more_lies_below() -> void:
 	screen.scroll.scroll_vertical = 100000
 	await wait_frames(LAYOUT_FRAMES)
 	assert_false(screen.more.visible, "gone at the end")
+
+
+# letra-propia: the shipped list fits its view once the cue's own row is free, so no cue points at nothing.
+func test_no_cue_for_a_list_that_fits_without_it() -> void:
+	var shell := _shell()
+	var screen := _open_credits(shell)
+	await wait_frames(LAYOUT_FRAMES)
+	assert_eq(screen.more.visible, screen.list_height() > screen.scroll.size.y + 1.0, "the cue shows only over a list that is cut")
+	assert_false(screen.more_below() and not screen.more.visible, "and never misses one")
