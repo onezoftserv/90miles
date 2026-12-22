@@ -73,7 +73,10 @@ class InARepository(unittest.TestCase):
         self.repo.mkdir()
         self._back = os.getcwd()
         os.chdir(self.repo)
-        for patch in (mock.patch.dict(os.environ, CALLS=str(self.calls)), mock.patch.object(merge_check, "TOOL_TESTS", ["tools/count.py"])):
+        # No git identity, as on a CI runner: the check must not need one.
+        no_identity = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_CONFIG_COUNT": "1",
+                       "GIT_CONFIG_KEY_0": "user.useConfigOnly", "GIT_CONFIG_VALUE_0": "true"}
+        for patch in (mock.patch.dict(os.environ, no_identity, CALLS=str(self.calls)), mock.patch.object(merge_check, "TOOL_TESTS", ["tools/count.py"])):
             patch.start()
             self.addCleanup(patch.stop)
         self._git("init", "-q", "-b", "main")

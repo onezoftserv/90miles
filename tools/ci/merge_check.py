@@ -97,7 +97,9 @@ def tool_tests(paths: list[str]) -> list[str]:
 def merge(folder: Path, main: str, head: str) -> None:
     """Puts main merged with the change in `folder`, a new worktree. It makes no commit."""
     git("worktree", "add", "--quiet", "--detach", str(folder), main)
-    done = subprocess.run(["git", "merge", "--no-commit", "--no-ff", "--no-verify", head], cwd=folder, capture_output=True, text=True)
+    # git asks for an identity even when it makes no commit.
+    nobody = ["-c", "user.name=merge_check", "-c", "user.email=merge_check@localhost"]
+    done = subprocess.run(["git", *nobody, "merge", "--no-commit", "--no-ff", "--no-verify", head], cwd=folder, capture_output=True, text=True)
     if done.returncode != 0:
         files = git("diff", "--name-only", "--diff-filter=U", cwd=folder)
         raise Failed(f"it conflicts with main in:\n{files}" if files else f"the merge failed:\n{done.stdout}{done.stderr}")
