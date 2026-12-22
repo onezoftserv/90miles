@@ -54,7 +54,6 @@ const NUDGE_PX: float = 2.0
 const SHAKE_STEP_S: float = 1.0 / 30.0
 const SHAKE_STEPS: PackedFloat32Array = [-2.0, 2.0, -2.0, 1.0, -1.0, 1.0, 0.0]
 const INTERACT_ACTION: StringName = &"interact"
-const PAUSE_ACTION: StringName = &"pause"
 const UP_ACTION: StringName = &"list_up"
 const DOWN_ACTION: StringName = &"list_down"
 
@@ -332,7 +331,8 @@ func detail_dimmed(index: int) -> bool:
 func _input(event: InputEvent) -> void:
 	if not _open or event.is_echo():
 		return
-	if event.is_action_pressed(PAUSE_ACTION):
+	# Interact first: a player who gave it the gamepad's B chooses with it, and Start closes.
+	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
 		get_viewport().set_input_as_handled()
 		return

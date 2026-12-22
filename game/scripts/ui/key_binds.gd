@@ -26,7 +26,7 @@ const KEY_ACTIONS: Array[StringName] = [
 ]
 ## Those with a gamepad button of the player's choice.
 const PAD_ACTIONS: Array[StringName] = [
-	&"run", &"crouch", &"interact", &"use_item", &"attack", &"give_item", &"rest", &"item_card", &"quick_chat",
+	&"run", &"crouch", &"interact", &"use_item", &"attack", &"give_item", &"rest", &"item_card", &"map", &"quick_chat",
 ]
 ## Enter works every menu, and with Alt the whole screen.
 const MENU_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]

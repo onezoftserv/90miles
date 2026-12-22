@@ -2082,3 +2082,71 @@ A whole party the American cutter takes SHALL play `beat_captura_us` instead of 
 - **GIVEN** one offline player at 42 Ánimo with the letters in their bag
 - **WHEN** they read them twice
 - **THEN** the five pages open in order each time, they still have the letters, and they are at 52 Ánimo
+
+### Requirement: Yusnavy at the bird colony
+Yusnavy SHALL also stand on the rocky key when the party lands there before he has stood anywhere else that run and while fewer than three companions have stood: on the free rock or cliff cell nearest the bird colony that a player can walk to, or near the landing on the quarry look, which has no colony. Where the companion lot places him is unchanged. Solo: one player meets him and he joins.
+
+#### Scenario: Solo, by the colony
+- **GIVEN** one offline player in a run whose companion lot did not pick Yusnavy
+- **WHEN** the party lands on the rocky key as island 4
+- **THEN** Yusnavy stands on rock or cliff by the colony, and a talk has him join
+
+#### Scenario: Met on the reef first
+- **GIVEN** a run in which he stood on an earlier island
+- **WHEN** the party lands on the rocky key
+- **THEN** he does not stand there
+
+### Requirement: Tomás by the hull
+El Viejo Tomás SHALL also stand beside the freighter's hull on the shipwreck reef when the party lands there before he has stood anywhere else that run and while fewer than three companions have stood. There his greeting SHALL open with a line about the ship; anywhere else it plays as before. Where the companion lot places him is unchanged. Solo: one player meets him and he joins.
+
+#### Scenario: Solo, by the hull
+- **GIVEN** one offline player in a run whose companion lot did not pick Tomás
+- **WHEN** the party lands on the shipwreck reef as island 5
+- **THEN** he stands beside the hull, his greeting opens with the ship, and a talk has him join
+
+#### Scenario: Three companions already
+- **GIVEN** a run in which three companions have stood
+- **WHEN** the party lands on the shipwreck reef
+- **THEN** he does not stand there
+
+### Requirement: A rolled chance
+An NPC spawn rule marked `rolled` SHALL place its NPC only when a draw from the run seed, the NPC's id and the island's number falls under the rule's `chance`; the same run and island always give the same answer. A rule not marked places whenever it matches. Solo: the same.
+
+#### Scenario: Half the runs
+- **GIVEN** the rule of *La señora del cayo* with chance 0.5
+- **WHEN** 400 run seeds are asked, each twice
+- **THEN** about half place her, and each seed answers the same both times
+
+### Requirement: La señora del cayo
+On half the runs she SHALL stand by a palm on island 1. Her talk SHALL end with the stories the party has not told her yet, of three: the barrio, why they leave, who stays. Telling one gives the teller one cup of rain water and her answer, and hides it for the whole party for the run. With all three told she only chats. With exactly 1 player, offline, that player may tell all three.
+
+#### Scenario: Solo, three stories
+- **GIVEN** one offline player at her palm
+- **WHEN** they tell the three stories
+- **THEN** they hold three cups of rain water, none can be told again, and her next talk offers none
+
+### Requirement: The people of the tour boat
+On the mangrove key in its standard look, *Yamilé*, *Suset* and *El turista* SHALL stand near the sunk tour boat, on beach, hammock or the edge of the roots, each on their own cell; on the river mouth none does. Yamilé asks for one tarp and pays by showing the key (escape-routes "Someone who shows the ways out", ui-shell "Someone drew you the island"). The tourist asks for one coconut and pays every player of the session 12 Ánimo, once a run. Suset asks for nothing. Solo: the same favours with 1 player.
+
+#### Scenario: Solo, one bar
+- **GIVEN** one offline player who has met the tourist and carries two coconuts
+- **WHEN** they talk to him twice
+- **THEN** the first coconut buys 12 Ánimo and the second stays in the bag
+
+#### Scenario: The river mouth
+- **GIVEN** one offline player on the river mouth
+- **WHEN** the island is loaded
+- **THEN** none of the three stands on it
+
+### Requirement: The last found texts
+Four handwritten texts SHALL be found once a run each and read as every found text is: *La libreta de Ramón* beside his traps, the mangrove's old camp or the flotsam line, from island 3; *La lista* by the lighthouse tower; *El menú de la lancha* by the tour boat; and *La libreta de Yunior*, which he gives to the player who charges his phone. The list and the menu are read whole; the others one page a read. None SHALL lie on or next to a standing person's cell. Solo: the same with 1 player.
+
+#### Scenario: Solo, the list
+- **GIVEN** one offline player on the lighthouse key
+- **WHEN** they pick up *La lista* by the tower and read it
+- **THEN** its pages show in order and they gain 10 Ánimo, once a run
+
+#### Scenario: Yunior's thanks
+- **GIVEN** one offline player with Yunior along and a solar charger
+- **WHEN** they give him the charger
+- **THEN** his school notebook is in their bag, or at his feet when it does not fit

@@ -25,6 +25,9 @@ const ASK_PAD: String = "Pulsa el botón para: %s"
 const RESERVED: String = "Esa la usan los menús. Escoge otra."
 const SWAPPED: String = "Se cambió con: %s"
 const WAITING: String = "..."
+## Whose names the gamepad's buttons go by, in the order of GameSettings.pad_names. The makers' names are
+## the same in every language.
+const PAD_NAMES: Array[String] = ["Mando: automático", "Xbox", "PlayStation", "Nintendo"]
 const CELL_WIDTH: float = 120.0
 
 var settings: GameSettings = null
@@ -37,11 +40,17 @@ var pad_buttons: Dictionary[StringName, Button] = {}
 
 @onready var list: VBoxContainer = %List
 @onready var hint: Label = %Hint
+@onready var names_picker: OptionButton = %PadNames
 @onready var reset_button: Button = %Reset
 @onready var back_button: Button = %Back
 
 
 func _ready() -> void:
+	for label: String in PAD_NAMES:
+		names_picker.add_item(label)
+	names_picker.item_selected.connect(func(index: int) -> void:
+		settings.pad_names = index
+		_keep())
 	reset_button.pressed.connect(reset)
 	back_button.pressed.connect(closed.emit)
 
@@ -53,6 +62,7 @@ func ask(source: GameSettings, solo_run: bool = false) -> void:
 		if not (solo_run and GROUP_ACTIONS.has(action)):
 			_add_row(action)
 	hint.text = HINT
+	names_picker.select(settings.pad_names)
 	refresh()
 	key_buttons[KeyBinds.KEY_ACTIONS[0]].grab_focus()
 
@@ -94,7 +104,8 @@ func refresh() -> void:
 		var event: InputEvent = KeyBinds.event_of(KeyBinds.code_for(settings.pads, action, false))
 		var button := event as InputEventJoypadButton
 		var trigger := event as InputEventJoypadMotion
-		pad_buttons[action].text = text.joy_button(button.button_index) if button != null else (text.joy_axis(trigger.axis) if trigger != null else "")
+		var whose: InputLabels.Pad = InputLabels.pad()
+		pad_buttons[action].text = text.joy_button(button.button_index, Habla.locale, whose) if button != null else (text.joy_axis(trigger.axis, Habla.locale, whose) if trigger != null else "")
 
 
 ## `action` waits for its new key (or gamepad button).

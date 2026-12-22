@@ -1899,3 +1899,54 @@ Each dive that counts in the freighter's engine room SHALL call the reef's tiger
 - **GIVEN** the tiger shark circling somebody
 - **WHEN** a dive counts
 - **THEN** she goes on circling them, and the engine room is her post from then on
+
+### Requirement: The needlefish's decoy
+When the needlefish begins its leap and a rider aboard or tied holds a lit light more than 1.5 tiles from the stove's fire, the leap SHALL go at that light and hit nobody; with several, the farthest from the fire. Solo: the lone rider may hold it.
+
+#### Scenario: Solo, a torch held away
+- **GIVEN** one offline player at night on a raft whose stove burns
+- **WHEN** a leap begins while they hold a lit torch 2 tiles from the stove
+- **THEN** it leaps at the torch and they lose no health
+
+#### Scenario: A torch beside the fire
+- **WHEN** the torch is half a tile from the stove
+- **THEN** the leap goes at the fire and hits the rider beside it
+
+### Requirement: Aloe on a sting
+Sábila SHALL cure a jellyfish's sting, on its user or a teammate in reach, and SHALL be usable for the sting alone. Solo: on oneself.
+
+#### Scenario: Solo, stung
+- **GIVEN** one offline player at full health with the sting
+- **WHEN** they use a sábila
+- **THEN** the sting is gone
+
+### Requirement: A weapon that is thrown
+A landed hit with a thrown weapon that lands SHALL take one of it from the hand and lay it by what it hit, at the first place a player can stand on back towards the thrower. With no such place, or with nothing in reach, it SHALL stay in the hand. Its damage SHALL follow the thrower's THROWN_DAMAGE factor instead of the melee one. The host decides it and every peer sees it. Solo: one offline player throws and fetches it by the same rules.
+
+#### Scenario: Thrown at a crab
+- **GIVEN** a lone player with the old baseball in hand and a land crab five tiles off
+- **WHEN** the player attacks
+- **THEN** the crab is hurt, the hand is empty, and one ball lies on ground the player can stand on
+
+#### Scenario: Over deep water
+- **GIVEN** a target over deep water beyond the sand
+- **WHEN** the ball hits it
+- **THEN** the ball lies at the edge of the sand
+
+#### Scenario: Nothing in reach
+- **GIVEN** a lone player with the ball in hand and no creature within its reach
+- **WHEN** the player attacks
+- **THEN** the ball stays in the hand
+
+### Requirement: Boobies on the buoy
+Two brown boobies SHALL roost on the final approach's buoy, on its deck within 3 tiles of the mast. A player who comes within 8 tiles of one SHALL gain its Ánimo, once a day in all, whether the bird is met here or on a crossing. They SHALL leave in a squall, and SHALL never take, harm or be harmed. No other island gets them and no other creature's place moves. Solo: the same with one player.
+
+#### Scenario: Solo on the buoy
+- **GIVEN** one offline player landing on the buoy with Ánimo 50
+- **WHEN** they come near the mast
+- **THEN** two boobies stand on the deck and the player's Ánimo rises by 5, once that day
+
+#### Scenario: The bar has none
+- **GIVEN** the standard final bar
+- **WHEN** its creatures are placed
+- **THEN** no booby stands on it and every other creature stands where it did

@@ -26,10 +26,10 @@ const REST_TABLE: int = 4
 const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
 const HANDS_PX: Vector2 = Vector2(0.0, -10.0)
-## Leeway beyond the 1 tile reach before a timed press is dropped.
+## Leeway beyond the picker's reach before a timed press is dropped.
 const REACH_SLACK_PX: float = 2.0
 ## How far a held press, a use on a teammate or a request at a bench or a site reaches: the
-## picker's 1 tile and the slack. The host and the HUD read this one number.
+## picker's reach and the slack. The host and the HUD read this one number.
 const HOLD_REACH_PX: float = InteractionPicker.REACH_PX + REACH_SLACK_PX
 
 ## What this player wants to do now. Set by PlayerInput, tests or the network.

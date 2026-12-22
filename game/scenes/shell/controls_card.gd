@@ -32,10 +32,11 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"attack", "label": "Golpear", "keys": [&"attack"], "pad": [&"attack"]},
 	{"id": &"rest", "label": "Descansar, dormir", "keys": [&"rest"], "pad": [&"rest"]},
 	{"id": &"pick_item", "label": "Elegir objeto", "range": [&"slot_1", &"slot_12"], "pad": [&"slot_prev", &"slot_next"]},
+	{"id": &"item_card", "label": "Ficha del objeto", "keys": [&"item_card"], "pad": [&"item_card"]},
 	{"id": &"craft_list", "label": "Lista de fabricar", "keys": [&"list_up", &"list_down"], "pad": [&"list_up", &"list_down"]},
 	{"id": &"quick_chat", "label": "Chat rápido", "keys": [&"quick_chat"], "pad": [&"quick_chat"], "group": true},
 	{"id": &"pause", "label": "Menú", "keys": [&"pause"], "pad": [&"pause"]},
-	{"id": &"map", "label": "Mapa", "keys": [&"map"], "pad": []},
+	{"id": &"map", "label": "Mapa", "keys": [&"map"], "pad": [&"map"]},
 	{"id": &"fullscreen", "label": "Pantalla completa", "keys": [&"toggle_fullscreen"], "pad": []},
 ]
 ## Named keys in words that fit the card; a printed key reads as the keyboard layout prints it.
@@ -178,11 +179,15 @@ static func keyboard_text(row: Dictionary) -> String:
 	return " ".join(firsts) if not firsts.is_empty() else NO_BUTTON
 
 
-## The gamepad column of `row`: one label per action, the same one once, and a shared first word
-## ("Cruz ↑", "Cruz ↓") written once ("Cruz ↑ ↓").
+## The gamepad column of `row`: every button of a lone action; of several, one label each, the same one
+## once, and a shared first word ("Cruz ↑", "Cruz ↓") written once ("Cruz ↑ ↓").
 static func gamepad_text(row: Dictionary, text: HudText) -> String:
 	var labels := PackedStringArray()
-	for action: StringName in row.get("pad", []):
+	var actions: Array = row.get("pad", [])
+	if actions.size() == 1:
+		labels = InputLabels.pad_labels(actions[0], text)
+		return JOIN.join(labels) if not labels.is_empty() else NO_BUTTON
+	for action: StringName in actions:
 		var label: String = InputLabels.label_for(action, InputLabels.Device.GAMEPAD, text)
 		if not label.is_empty() and not labels.has(label):
 			labels.append(label)

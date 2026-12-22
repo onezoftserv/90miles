@@ -83,7 +83,7 @@ var pause_menu: PauseMenu
 # la-practica: the local player's Practica, whose level gains the notice row tells.
 var _practica: Practica = null
 ## The last device the local player used; the HUD's key labels follow it.
-var device: InputLabels.Device = InputLabels.Device.KEYBOARD
+var device: InputLabels.Device = InputLabels.current
 ## The refusal line above the strip.
 var notice: HudNotice
 var raid_warning: RaidWarning
@@ -286,7 +286,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	call_windows.avoid = call_avoid_rects
 	call_windows.screen_shown = screen_shown
 	call_windows.bind(session, local_peer_id)
-	scene_panel.device = device
+	set_device(device)
 	capture_stage = CaptureStage.new()
 	capture_stage.name = &"CaptureStage"
 	add_child(capture_stage)
@@ -421,16 +421,21 @@ func _process(_delta: float) -> void:
 		refresh()
 
 
+## Every key this HUD names is `value`'s from now on.
+func set_device(value: InputLabels.Device) -> void:
+	device = value
+	strip.set_device(device)
+	prompt.set_device(device)
+	sign_note.set_device(device)
+	if scene_panel != null:
+		scene_panel.device = device
+
+
 # Before the GUI: the last device, and the wheel, which a slot under the pointer would swallow.
 func _input(event: InputEvent) -> void:
 	var next: InputLabels.Device = InputLabels.device_after(event, device)
 	if next != device:
-		device = next
-		strip.set_device(device)
-		prompt.set_device(device)
-		sign_note.set_device(device)
-		if scene_panel != null:
-			scene_panel.device = device
+		set_device(next)
 	if _step_spectate(event):
 		get_viewport().set_input_as_handled()
 		return

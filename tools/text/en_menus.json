@@ -218,6 +218,7 @@
 "Esa la usan los menús. Escoge otra.": "The menus use that one. Choose another.",
 "Se cambió con: %s": "Swapped with: %s",
 "Restablecer": "Reset",
+"Mando: automático": "Controller: automatic",
 "Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla.": "One person, offline: nobody waits for anybody. Survive and find a way off the island.",
 "Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777.": "Open a game for up to 4 players. The others join by IP on UDP port 7777.",
 "Entra a la partida de un amigo con su dirección IP.": "Join a friend's game with their IP address.",

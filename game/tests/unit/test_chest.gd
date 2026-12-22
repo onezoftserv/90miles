@@ -98,9 +98,8 @@ func test_a_solo_player_opens_it() -> void:
 	var picked: StringName = chest.entry_id
 	_hold(1.0)
 	await get_tree().process_frame
-	assert_eq(_notes().size(), 1, "the second hold lays no second note")
+	assert_eq(_notes().size() + body.inventory.count_id(NOTE), 1, "the second hold lays no second note: it picks up the one beside it")
 	assert_eq(chest.entry_id, picked, "nor picks another entry")
-	assert_eq(body.inventory.count_id(NOTE), 0, "nor takes the note")
 
 
 func test_a_solo_player_reads_the_note() -> void:

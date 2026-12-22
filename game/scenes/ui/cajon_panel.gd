@@ -93,7 +93,7 @@ func _refresh() -> void:
 		else:
 			_set_row(row, text.line(&"cajon_take", locale) % _stack_name(locker.contents, stack), false, highlighted == index + 1)
 	_set_row(PANEL_LINES - 2, text.line(&"cajon_warning", locale), true)
-	_set_row(PANEL_LINES - 1, text.line(&"cajon_foot", locale) % [_key(INTERACT_ACTION), _key(PAUSE_ACTION)])
+	_set_row(PANEL_LINES - 1, text.line(&"cajon_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
 
 
 # "3 Coco": a stack's count and name.

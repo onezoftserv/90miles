@@ -37,13 +37,19 @@ func test_the_nearest_one_is_used_and_the_other_is_not() -> void:
 	assert_signal_not_emitted(crate, "interacted")
 
 
-func test_nothing_farther_than_one_tile_is_picked() -> void:
-	var far := _interactable(Vector2(TILE + 0.5, 0.0))
+func test_nothing_farther_than_a_tile_and_a_half_is_picked() -> void:
+	var far := _interactable(Vector2(1.5 * TILE + 0.5, 0.0))
 	assert_null(InteractionPicker.pick(Vector2.ZERO, _candidates([far])))
 
 
-func test_exactly_one_tile_away_is_in_reach() -> void:
-	var edge := _interactable(Vector2(TILE, 0.0))
+# a-la-mano: all eight cells around, corners included.
+func test_the_corner_cell_is_in_reach() -> void:
+	var corner := _interactable(Vector2(TILE, TILE))
+	assert_eq(InteractionPicker.pick(Vector2.ZERO, _candidates([corner])), corner)
+
+
+func test_exactly_a_tile_and_a_half_away_is_in_reach() -> void:
+	var edge := _interactable(Vector2(1.5 * TILE, 0.0))
 	assert_eq(InteractionPicker.pick(Vector2.ZERO, _candidates([edge])), edge)
 
 
@@ -80,7 +86,7 @@ func test_equal_priorities_keep_nearest_wins() -> void:
 
 func test_a_higher_priority_out_of_reach_loses() -> void:
 	var coconut := _interactable(Vector2(0.5 * TILE, 0.0))
-	var gull := _interactable(Vector2(1.5 * TILE, 0.0))
+	var gull := _interactable(Vector2(2.0 * TILE, 0.0))
 	gull.priority = 1
 	assert_eq(InteractionPicker.pick(Vector2.ZERO, _candidates([coconut, gull])), coconut)
 
