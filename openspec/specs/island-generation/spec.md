@@ -1877,7 +1877,7 @@ The sandbar SHALL list the variant `gemelos` with weight 0.5 against the standar
 - **Starts.** The co-op spawn points 1 and 3 are on the north bar and 2 and 4 on the south bar, each on sand, each 20–30 tiles from the next in join order, so a party of two starts one on each bar.
 - **Routes and dressing** are the crescent's: the raft and the binoculars swim, Ramón's boat rolled at 0.3, and the crescent's parajes rules.
 
-The island is named "Los bancos gemelos" ("The twin bars") with its own description, and each player says one line when the run starts there. Counts are fixed, not scaled by party size, apart from the coconuts. Every pick-up, palm, tide pool, the workbench and the raft build site can be reached on foot or wading from every spawn point, so exactly 1 player, offline, can build the raft alone.
+The island is named "Los bancos gemelos" ("The twin sandbars") with its own description, and each player says one line when the run starts there. Counts are fixed, not scaled by party size, apart from the coconuts. Every pick-up, palm, tide pool, the workbench and the raft build site can be reached on foot or wading from every spawn point, so exactly 1 player, offline, can build the raft alone.
 
 #### Scenario: Solo, starting on the twin bars
 - **GIVEN** exactly one offline player whose run's island 1 draws the twin bars
@@ -2519,7 +2519,7 @@ While it flies, a player out in the open (out on the island, on a cell that no r
 ### Requirement: The radio contest at El Loco's cave
 On an on-graph island whose chain fits the radio contest's set piece (`radio_contest`: the rocky key by its chain id, in both its looks, the colony and the quarry; content-data "A set piece's place filters") and that holds the piece's POI (the radio cave), the contest SHALL stand when the piece's roll holds for that island: `chance` 0.5 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. A run in which the contest was won (its choice's run flag) never stands it again.
 
-The show SHALL air once in the stay, at the first moment its clock trigger holds (data: at night, from 30 s into the night to 150 s into it, 21:00 to 01:00) while a player is on the island (not every one put to sea, gone by a route or dead), and stay on the air for 150 s (data). A stay that lands too late in the night waits for the next night's window; a party that put to sea first never hears it. As it starts, every player on the island reads that El Loco's radio, batteries or none, has picked up a Miami station giving a prize to the first balsero who calls, and that whoever has a handheld radio should run to the cave.
+The show SHALL air once in the stay, at the first moment its clock trigger holds (data: at night, from 30 s into the night to 150 s into it, 21:00 to 01:00) while a player is on the island (not every one put to sea, gone by a route or dead), and stay on the air for 150 s (data). A stay that lands too late in the night waits for the next night's window; a party that put to sea first never hears it. As it starts, every player on the island reads that El Loco's radio, batteries or none, has picked up a Miami station giving a prize to the first balsero who calls, and that whoever has a VHF radio should run to the cave.
 
 While it is on the air, a player who can act (alive, on their feet, nobody's captive, on the island) and carries the VHF (`docs/ITEMS.md`, anywhere in the inventory) MAY hold interact 3 s (data) at the radio in the cave mouth (the cave's anchor, within interact reach) to call the station; the call comes before El Loco's talk beside it. The first call held to its end while that holds SHALL win: the VHF leaves the caller's inventory (its one call), every living player within 6 tiles of the caller gains 15 Ánimo, the host sets the run flag `pescador_concurso` (its line: content-data "Flag lines"; what it brings: crossing "The Miami fisherman on the Strait") and the contest's choice flag, and the show is over. When the show runs out with no call, every player on the island reads that a lady from Hialeah won it and the signal went the way it came; nothing else changes. A player off the island reads neither the opening line nor the closing one. The contest lays nothing, calls no patrol and moves nothing of the island's. Solo: the one offline player hears it, calls and gains the Ánimo alone.
 
@@ -3121,10 +3121,10 @@ When a raft leaves an island with living players still on it, the host SHALL lay
 - **THEN** nothing is laid and no line shows
 
 ### Requirement: A choice says what it costs
-A set piece's choice that takes an item from the player who picks it, or their Salud, SHALL say so in its label, in both languages, and one that takes time SHALL say how many hours. The radio contest's prompt SHALL say that the call uses up the handheld radio. Solo: the same words, read by the one player who pays.
+A set piece's choice that takes an item from the player who picks it, or their Salud, SHALL say so in its label, in both languages, and one that takes time SHALL say how many hours. The radio contest's prompt SHALL say that the call uses up the VHF radio. Solo: the same words, read by the one player who pays.
 
 #### Scenario: Solo at the radio contest
-- **GIVEN** one offline player with a handheld radio at El Loco's radio while the station is on
+- **GIVEN** one offline player with a VHF radio at El Loco's radio while the station is on
 - **WHEN** the prompt offers the call
 - **THEN** it says the radio is used up, before they press
 
