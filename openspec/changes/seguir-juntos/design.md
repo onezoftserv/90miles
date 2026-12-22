@@ -30,7 +30,7 @@ The owner wants a dead player to watch until the run ends (2026-11-08, `dead-spe
 
 **D5. What was lost is the party's.** Counting each bag alone would take a rope from the one who handed it over and from the one who got it. So everything the party has is counted together and shared out: first to those who still carry what they brought, then to those who gave it or laid it down.
 
-**D6. Leaving.** Only the host has "Guardar y salir", refused while anybody is at sea, caught or down. The host's game waits, 3 s at most, until each friend's has answered, because a message sent just before closing could be lost. A crash costs the same as leaving.
+**D6. Leaving.** Only the host has "Guardar y salir", refused while anybody is at sea, caught or down. The host's game waits, 3 s at most, until each friend's has answered, because a message sent just before closing could be lost. A crash, or the window closed, costs the same as leaving, but the friends read that the connection was lost.
 
 **D7. Dropping out is as it was.** A friend who drops has 90 s, then is out of the run (coop-networking "Disconnect handling"). In a run gone on with, a dead player who drops and joins again is still dead.
 

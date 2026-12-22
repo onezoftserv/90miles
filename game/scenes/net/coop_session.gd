@@ -569,9 +569,6 @@ func tell_put_away() -> void:
 	if _unaware.is_empty():
 		return
 	receive_put_away.rpc()
-	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
-	if enet != null:
-		enet.host.flush()
 
 
 ## seguir-juntos, host: whether somebody still connected has not heard it yet.
