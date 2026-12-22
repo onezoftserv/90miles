@@ -4,12 +4,10 @@
 
 ## Reference games
 
-- Shattered Pixel Dungeon (`WndInfoItem`, `ItemInfo`): the window is as tall as the item's text; nothing is cut. Borrowed: the text decides the height.
+- Shattered Pixel Dungeon (`WndInfoItem`): the window is as tall as the item's text; nothing is cut. Borrowed: the text decides the height.
 - Brogue CE (`itemDetails` in `Items.c`): one flowing paragraph with what it does and what it is. Rejected: our rows of numbers read faster in a real-time game.
 - DCSS (`get_item_description` in `describe.cc`): the text scrolls. Rejected: the card is held open with one button while the world moves, so it must be read at a glance.
 - Don't Starve Together (wiki "Examine"): one short spoken line. Our words are longer because they teach the use.
-
-The clones in `reference/` are not in this session; the names come from earlier notes.
 
 ## Decisions
 

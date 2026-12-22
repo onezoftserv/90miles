@@ -63,10 +63,12 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 ## session's (guardacostas-stealth decision 8), so it stays too: the next island's spawner and patrol
 ## boats listen to it. The identify game's keeper (fruta-roja) stays as well: the plants the party
 ## has named stay named for the whole run, and the HUD keeps hearing it. So does this peer's map
-## (el-mapa): it starts a blank map of each new island by itself.
+## (el-mapa): it starts a blank map of each new island by itself. The lights' keeper (lo-mismo-pa-todos)
+## clears itself on each travel and rolls the new island's smoulder dice from the run's seed; freed with
+## the furniture, it came back a frame later with random ones.
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
-	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper",
+	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island

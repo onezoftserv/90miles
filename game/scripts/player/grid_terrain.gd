@@ -19,6 +19,10 @@ var structure_shade: Dictionary[Vector2i, int] = {}
 ## la-marea-baja: land the sea takes back at times (the tide band, and a king tide's ground on a run
 ## that has one). It is land to every rule while dry, but nothing is built on it.
 var tidal: Dictionary[Vector2i, bool] = {}
+## lo-mismo-pa-todos: the ground as built when this is a copy with the tide on it (TideKeeper.live),
+## null when this is the built ground. What every peer must work out alike, whatever the tide was when it
+## arrived, reads this one (the patrol boats' lap).
+var built: GridTerrain = null
 
 func set_cell(cell: Vector2i, terrain: DataEnums.Terrain) -> void:
 	cells[cell] = terrain

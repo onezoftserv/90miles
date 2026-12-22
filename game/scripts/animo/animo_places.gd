@@ -182,12 +182,22 @@ func can_promise(by: Node) -> bool:
 
 
 # Host: the hold at the promise's point completed. The meters pay and remember; the maximum and the
-# mark reach every peer with the player's synced state, so nothing is sent from here.
+# mark reach every peer with the player's synced state; only the lit candle is sent from here.
 func _on_promise(by: Node) -> void:
 	if not is_inside_tree() or not multiplayer.is_server() or not can_promise(by):
 		return
 	var player := by as PlayerBody
 	if player.meters.make_promise(promesa.health_cost, promesa.rise_health, promesa.floor_max):
+		promise_point.lit = true
+		for peer: int in _peers_in_run():
+			receive_promise_lit.rpc_id(peer)
+			sent_count += 1
+
+
+## Clients (lo-mismo-pa-todos): someone promised here, so the candle burns on this screen too.
+@rpc("authority", "call_remote", "reliable")
+func receive_promise_lit() -> void:
+	if multiplayer.get_remote_sender_id() == HOST_ID and promise_point != null:
 		promise_point.lit = true
 
 
@@ -533,8 +543,8 @@ func _tell_line(peer_id: int, pool: StringName) -> void:
 		sent_count += 1
 
 
-# Host: a joiner or a rejoined player gets every cross, every rite held and what each player
-# carries, after the world state that loads its island.
+# Host: a joiner or a rejoined player gets every cross, every rite held, the promise's lit candle and
+# what each player carries, after the world state that loads its island.
 func _send_all(peer: int) -> void:
 	if not is_inside_tree() or not multiplayer.is_server() or not multiplayer.get_peers().has(peer):
 		return
@@ -543,6 +553,9 @@ func _send_all(peer: int) -> void:
 		sent_count += 1
 	for rite: Vector2i in _rite_log:
 		receive_rite.rpc_id(peer, rite.x, rite.y)
+		sent_count += 1
+	if promise_point != null and promise_point.lit:
+		receive_promise_lit.rpc_id(peer)
 		sent_count += 1
 	for peer_id: int in _session.peer_ids():
 		var player := _session.body(peer_id)
