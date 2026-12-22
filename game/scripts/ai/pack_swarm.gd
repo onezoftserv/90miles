@@ -147,6 +147,10 @@ func decoy_at(creature: Creature, world: CreatureWorld) -> Vector2:
 	return best
 
 
+func is_after_someone() -> bool:
+	return chase_target != null or quarry != null
+
+
 ## la-pelea: struck, it darts at the striker if they are in the water (the school is not broken).
 func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
 	if state == State.SCATTER or by == null or not is_instance_valid(by) or not _in_water(world, by):

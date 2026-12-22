@@ -74,6 +74,8 @@ var tint: DayNightTint
 var travel: IslandTravel
 ## Crossings still running, and the results of those that ended.
 var crossings: Array[Node] = []
+## hasta-donde-llegaste: the furthest mile from Cuba a crossing of this run that ended had sailed to.
+var sea_mile: int = 0
 var crossing_results: Array[RefCounted] = []
 ## Seconds, for the run's length. Tests replace it.
 var clock: Callable
@@ -1028,6 +1030,7 @@ func _end_run() -> void:
 	travel = null
 	crossings.clear()
 	crossing_results.clear()
+	sea_mile = 0
 	if session != null:
 		session.free()
 		session = null
@@ -1120,6 +1123,8 @@ func _on_crossing_ended(finished: CrossingResult, crossing: Crossing) -> void:
 	if session != null and finished.riders.has(session.multiplayer.get_unique_id()):
 		fade.cover(fade.tuning.travel_color)
 	if session != null:
+		# hasta-donde-llegaste: before the party moves on, while the miles are still this island's.
+		sea_mile = maxi(sea_mile, travel.mile_at_sea(crossing.progress()))
 		travel.crossing_ended(finished)
 	crossing.queue_free()
 	_check_run_over()
@@ -1159,6 +1164,7 @@ func _check_run_over() -> void:
 		saving.over()
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
+	made.mile = _furthest_mile()
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
@@ -1191,6 +1197,19 @@ func _check_run_over() -> void:
 	summary.perfil = run_perfil
 	summary.home_requested.connect(back_to_title)
 	summary.restart_requested.connect(_restart_solo if solo else _rematch)
+
+
+# hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was
+# sailing or had sailed (a party sent back by a cutter had been that far). The run may end with a crossing
+# still under way: the last player died aboard.
+func _furthest_mile() -> int:
+	if travel.landed:
+		return Journey.total_miles()
+	var furthest: int = maxi(sea_mile, Journey.mile_at(travel.islands_reached))
+	for node: Node in crossings:
+		if is_instance_valid(node):
+			furthest = maxi(furthest, travel.mile_at_sea((node as Crossing).progress()))
+	return furthest
 
 
 # travel-fade: an island's own libreta line (never a note about someone met) on the covered screen.

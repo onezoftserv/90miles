@@ -9,6 +9,7 @@ extends RefCounted
 ## island moves. Never on an off-graph island (the secret cay) and never laid again on the same
 ## island.
 
+const TUNING: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 const SEED_SALT: int = 0x4a1b0
 const WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH]
 
@@ -19,7 +20,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var laid: Array[WorldItem] = []
 	if session == null or built == null or layout == null or layout.off_graph or not session.multiplayer.is_server():
 		return laid
-	var tuning: CraftingTuning = numbers if numbers != null else preload("res://resources/crafting_tuning.tres")
+	var tuning: CraftingTuning = numbers if numbers != null else TUNING
 	for cell: Vector2i in cells(built, layout, journey_index, players, tuning):
 		var sheet := session.spawn_pickup(tuning.nailon_item_id, 1, IslandLayout.cell_center(cell))
 		if sheet != null:

@@ -166,6 +166,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: ahogado.png (three 44x30 frames seen from above: a man lashed with rope to what is left of a raft, his cap over his face and a plastic packet in his shirt pocket; his grave of stones with a cross of two planks and the cap on it; the man again, the pocket empty), in master palette colours; the builder rims each frame
 
+Work: 90 Millas yacht graveyard (los-yates)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: yates.png (the six yachts sunk on the shipwreck reef's flat, thirteen 48x32 frames: a white sloop with a surfboard strapped to her cabin, a cruiser with a crate of cans, a grey trawler with a red toolbox, a green two-master with her blue sail furled, a dive boat with its flag and two yellow tanks, and a big motor yacht with a box of flares, each settled and heeled with weed at the waterline; the same six with the hatch forced and the goods gone; and a mast and a rail out of a bank of sand). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
 Work: 90 Millas quarry (la-cantera)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

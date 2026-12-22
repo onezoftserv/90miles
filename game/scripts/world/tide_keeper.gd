@@ -48,6 +48,8 @@ signal turned(low: bool)
 ## Host: the flood caught `player` in the chamber; `swept` is what the water took from their hand
 ## (empty for nothing).
 signal caught(player: PlayerBody, swept: StringName)
+## la-cueva-avisa: the flood caught this peer's own player; `swept` is what it took from their hand.
+signal caught_me(swept: StringName)
 ## The chamber's cache was searched on this peer.
 signal cache_opened
 ## la-marea-viva: the king tide came in (`on`) or went out on this peer.
@@ -174,7 +176,8 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var viva_numbers: MareaViva = MareaViva.standard()
 	keeper.king_ground = layout != null and not layout.off_graph and viva_numbers.layout_ids.has(layout.id)
 	keeper.variant = ChainVariants.variant_of(layout)
-	keeper.caves = chain == null or chain.hull == null
+	# los-yates: her variant without the ship (the yacht graveyard) has its caves like any other key.
+	keeper.caves = chain == null or chain.hull == null or (built != null and not built.poi_cells.has(chain.signature_poi_id))
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -389,6 +392,13 @@ func cache_contents() -> Array[TideLoot]:
 func receive_cache_open() -> void:
 	if multiplayer.get_remote_sender_id() == HOST_ID:
 		_open_cache()
+
+
+## la-cueva-avisa: the host tells this peer that the flood caught its player, and what it took.
+@rpc("authority", "call_remote", "reliable")
+func receive_caught(swept: String) -> void:
+	if multiplayer.get_remote_sender_id() == HOST_ID:
+		caught_me.emit(StringName(swept))
 
 
 ## las-noventa-millas: how many flood steps there are (0 on an island that does not flood).
@@ -831,7 +841,13 @@ func _catch_players() -> void:
 			continue
 		for meter: DataEnums.Meter in tuning.caught_meters:
 			player.meters.add(meter, tuning.caught_meters[meter])
-		caught.emit(player, _sweep(player))
+		var swept: StringName = _sweep(player)
+		caught.emit(player, swept)
+		if peer == multiplayer.get_unique_id():
+			caught_me.emit(swept)
+		elif multiplayer.get_peers().has(peer):
+			receive_caught.rpc_id(peer, String(swept))
+			sent_count += 1
 
 
 # Host: the water may take what `player` has in hand; it is left floating in the chamber as it was

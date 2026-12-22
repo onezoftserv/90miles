@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/sunken_vault_data.gd" id="3_vault"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/yates.png" id="4_yates"]
+
+[sub_resource type="Resource" id="Resource_binoculars"]
+script = ExtResource("2_spawn")
+ref_id = &"binoculars"
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_flare"]
+script = ExtResource("2_spawn")
+ref_id = &"flare"
+count = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Resource_rum"]
+script = ExtResource("2_spawn")
+ref_id = &"rum"
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_vault"]
+script = ExtResource("3_vault")
+contents = Array[ExtResource("2_spawn")]([SubResource("Resource_binoculars"), SubResource("Resource_flare"), SubResource("Resource_rum")])
+name_es = "Cero Impuestos"
+name_en = "Zero Taxes"
+peek_es = "El «Cero Impuestos» es el del dueño: bengalas en la proa y, en el camarote, unos prismáticos."
+peek_en = "The 'Zero Taxes' is the owner's: flares at the bow and, in the cabin, a pair of binoculars."
+sheet = ExtResource("4_yates")
+shut_frame = 5
+opened_frame = 11
+buried_frame = 12
+
+[resource]
+script = ExtResource("1_poi")
+id = &"yate_impuestos"
+name_es = "El «Cero Impuestos»"
+name_en = "The 'Zero Taxes'"
+description_es = "El más grande del bajo, con la proa pa'l cielo y una bandera que no es de ningún lado. El dueño se fue en el bote salvavidas y no miró pa'trás."
+description_en = "The biggest one on the flat, bow to the sky and a flag from nowhere at all. The owner left in the lifeboat and didn't look back."
+category = 4
+placement = 14
+min_distance_tiles = 6
+stands = true
+sunken_vault = SubResource("Resource_vault")

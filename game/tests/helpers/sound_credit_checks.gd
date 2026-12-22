@@ -1,6 +1,6 @@
 class_name SoundCreditChecks
 extends RefCounted
-## sound-pass audio "Generated sounds are reproducible and credited" (design D2): every WAV in a
+## sound-pass audio "Generated sounds are reproducible and credited" (design D2): every sound file in a
 ## sound folder is named in that folder's License.txt and in the "Sound" table of CREDITS.md, and a
 ## recording (a bank entry that is not generated, owner Q2 B) has a Pack: block with its author,
 ## a CC0 licence and a source page, and no Work: block claims it as own work. Each check returns
@@ -9,7 +9,7 @@ extends RefCounted
 const LICENCE_FILE: String = "License.txt"
 
 
-## Every WAV in `folder` named in its License.txt's Files: lines and somewhere in `credits_md`.
+## Every WAV and Ogg Vorbis file in `folder` named in its License.txt's Files: lines and somewhere in `credits_md`.
 static func check_folder(folder: String, credits_md: String) -> PackedStringArray:
 	var failures: PackedStringArray = []
 	var licence_path: String = folder.path_join(LICENCE_FILE)
@@ -17,7 +17,7 @@ static func check_folder(folder: String, credits_md: String) -> PackedStringArra
 	if licence.is_empty():
 		failures.append("%s has no %s" % [folder, LICENCE_FILE])
 	var listed: String = _files_lines(licence)
-	for path: String in ArtChecks.files_under(folder, ["wav"]):
+	for path: String in ArtChecks.files_under(folder, ["wav", "ogg"]):
 		var file: String = path.get_file()
 		if not _names(listed, file):
 			failures.append("%s is not named in %s" % [path, licence_path])

@@ -1814,7 +1814,7 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool, weapon_id: String) 
 	if player == null:
 		return
 	var arc := SwingArc.new()
-	arc.direction = toward.normalized() if toward != Vector2.ZERO else Vector2.RIGHT
+	arc.direction = toward.normalized()
 	arc.landed = landed
 	var weapon := GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null
 	arc.weapon = weapon.sprite if weapon != null else null

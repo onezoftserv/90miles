@@ -227,22 +227,23 @@ func _assert_the_four_rows(why: String) -> void:
 
 
 # cabos-sueltos "A long fittings line wraps", 1 player, offline: four fittings no longer cut the
-# fourth name off; they go onto a second line, whole. Nine (every fitting there is) take two lines and
+# fourth name off; what does not fit goes onto a second line, whole. Nine (every fitting there is) take two lines and
 # end on how many are left unnamed, in the prompt and the list's head alike.
 func test_cabos_sueltos_four_or_more_fittings_wrap_whole_onto_two_lines() -> void:
 	raft.integrity = 90.0
 	raft.max_integrity = 120.0
-	raft.fittings = [&"raft_clavazon", &"raft_defensas", &"raft_toldo", &"raft_vela"] as Array[StringName]
+	raft.fittings = [&"raft_clavazon", &"raft_defensas", &"raft_toldo", &"raft_vela", &"raft_farol"] as Array[StringName]
 	body.global_position = raft.global_position
 	_frame()
-	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Balsa 90/120", "Clavazón · Defensas · Toldo", "Vela de lona"]), "the fourth goes onto a line of its own")
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Balsa 90/120", "Clavazón · Defensas · Toldo · Vela de lona", "Farol"]), "the fifth goes onto a line of its own")
 	raft.fittings = [&"raft_cajon", &"raft_clavazon", &"raft_defensas", &"raft_farol", &"raft_fogon", &"raft_relleno", &"raft_tanque", &"raft_toldo", &"raft_vela"] as Array[StringName]
 	_frame()
-	var nine := PackedStringArray(["Cajón · Clavazón · Defensas", "Farol · Fogón de lata · +4"])
+	var nine := PackedStringArray(["Cajón · Clavazón · Defensas · Farol", "Fogón de lata · Relleno de goma · +3"])
 	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Balsa 90/120"]) + nine, "two lines, then the count of the rest")
 	var text := HudText.load_default()
-	for line: String in InteractPrompt.raft_fittings_lines(raft, text, "en", CraftList.ROW_MAX_CHARS):
-		assert_lte(line.length(), CraftList.ROW_MAX_CHARS, "%s fits a list row" % line)
+	var room: float = CraftList.window().size.x - 2.0 * CraftList.PADDING.x
+	for line: String in InteractPrompt.raft_fittings_lines(raft, text, "en", room):
+		assert_lte(Letra.width_px(line), room, "%s fits a list row" % line)
 		assert_false(line.ends_with("…"), "%s names its fittings whole" % line)
 	_open_list()
 	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 90/120"]) + nine, "the list's head too")

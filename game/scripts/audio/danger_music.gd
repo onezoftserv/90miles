@@ -11,7 +11,9 @@ extends Node
 ##   warned shark fin not yet shooed. The viewer is this peer's own player; one who is dead or gone
 ##   hears no danger.
 ## - DangerState holds the danger through gaps (the hold times), so the stem never flickers.
-## - The patrol layer follows the nearest patrol boat in steps (`patrol_level`), on its own.
+## - The patrol's march follows the nearest patrol boat in steps (`patrol_level`).
+## - la-banda: each stem is a whole piece of music now, in its own key and time, so one plays at a time: the
+##   danger's over the patrol's (`patrol_level_in_danger` is 0), and either over the calm of the night.
 ## - el-ambiente: the boss stem while a boss's bar shows for this peer (it replaces the danger and
 ##   patrol stems), and the calm bed only at night on an island when the tuning says so.
 ## A stem the sound bank does not have stays silent (AudioManager.set_music_level).
@@ -67,7 +69,7 @@ func step(delta: float) -> void:
 	state.step(threat_now(), delta, tuning)
 	_patrol_step = next_patrol_step(_patrol_step, patrol_raw(), tuning)
 	var calm: float = tuning.calm_level_in_danger if state.danger else tuning.calm_level
-	if tuning.calm_night_only and not calm_time():
+	if tuning.calm_night_only and not calm_time() or patrol_level() > 0.0:
 		calm = 0.0
 	if boss_near():
 		_send(0.0, 0.0, 0.0, tuning.boss_level)

@@ -16,7 +16,8 @@ extends RefCounted
 ## la-piedra: so do the rocky key's bird cliffs. las-noventa-millas: and the final bar its own. la-boya:
 ## and the buoy (a chain variant's override of the final bar's rule). la-desembocadura: and the river
 ## mouth (the mangrove's variant). el-hoyo-azul: and the blue hole (the reef's variant: the reef's
-## painting with a hole cut where the land is widest).
+## painting with a hole cut where the land is widest). los-yates: and the yacht flat (the shipwreck
+## reef's variant: the reef's painting with a flat of shallows and six berths off its long coast).
 const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.REEF_RING: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
 	ChainData.LayoutRule.LIGHTHOUSE_ISLAND: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
@@ -28,6 +29,7 @@ const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.BUOY: preload("res://scripts/levels/generation/buoy_painter.gd"),
 	ChainData.LayoutRule.RIVER_MOUTH: preload("res://scripts/levels/generation/river_mouth_painter.gd"),
 	ChainData.LayoutRule.BLUE_HOLE: preload("res://scripts/levels/generation/blue_hole_painter.gd"),
+	ChainData.LayoutRule.YACHT_FLAT: preload("res://scripts/levels/generation/yacht_flat_painter.gd"),
 }
 ## la-red-fantasma: `starters` last, so the starter POIs' draws are their own and move no other stage.
 const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes", &"starters"]

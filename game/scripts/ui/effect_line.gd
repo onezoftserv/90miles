@@ -9,10 +9,9 @@ extends RefCounted
 ## flags, keepsakes opened by a favour, a route granted by one (las-nasas), the ways out one shows (la-gente-del-cayo) and the capture scene's kinds
 ## (taking fire sources, the two travels: no item uses them) say nothing, and kinds the host skips are left out. Words come from hud_text.tres.
 
-## The notice row's width in the 8 px pixel font (400 px).
-const MAX_CHARS: int = 50
+## The room of one row of the notice (HudNotice.TEXT_PX, held equal by a test).
+const MAX_PX: float = 392.0
 const SEPARATOR: String = " · "
-const ELLIPSIS: String = "…"
 ## Comma between all but the last two cured statuses.
 const LIST_COMMA: String = ", "
 const HANDLED: Array[EffectData.Kind] = [
@@ -30,7 +29,7 @@ const HANDLED: Array[EffectData.Kind] = [
 ## The line for `action` by `actor` on `target` (null: on themself), or "" with no action.
 static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale) -> String:
 	var line: String = SEPARATOR.join(parts(action, actor, target, words, locale))
-	if line.length() > MAX_CHARS:
+	if HudStyle.text_px(line) > MAX_PX:
 		line = SEPARATOR.join(parts(action, actor, target, words, locale, false, true))
 	return cut(line)
 
@@ -145,11 +144,9 @@ static func _times(multiplier: float) -> String:
 	return str(int(multiplier)) if is_equal_approx(multiplier, roundf(multiplier)) else str(snappedf(multiplier, 0.1))
 
 
-## `line` cut to MAX_CHARS, ending in "…" when cut.
+## `line` cut to MAX_PX, ending in "…" when cut.
 static func cut(line: String) -> String:
-	if line.length() <= MAX_CHARS:
-		return line
-	return line.substr(0, MAX_CHARS - ELLIPSIS.length()) + ELLIPSIS
+	return HudStyle.cut(line, MAX_PX)
 
 
 static func _meter_part(effect: EffectData, useful: float, words: HudText, locale: String) -> String:

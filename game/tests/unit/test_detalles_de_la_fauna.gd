@@ -54,8 +54,9 @@ func test_solo_aloe_takes_the_sting_away() -> void:
 	var words := load("res://resources/hud_text.tres") as HudText
 	var aloe := GameState.content.get_entry(&"items", &"aloe") as ItemData
 	var said: String = EffectLine.text(aloe.uses[0], body, null, words, "es")
-	assert_string_starts_with(said, "Cura picada y más", "the row names the one they have")
-	assert_lte(said.length(), EffectLine.MAX_CHARS)
+	assert_string_starts_with(said, "Cura quemadura, sangrado y picada", "the row names them all")
+	assert_eq(EffectLine.parts(aloe.uses[0], body, null, words, "es", false, true)[0], "Cura picada y más", "a row too short names the one they have")
+	assert_lte(HudStyle.text_px(said), EffectLine.MAX_PX)
 	assert_eq(ItemUser.check(body, slot, 0, null), ItemUser.Reason.OK, "a sting is worth an aloe")
 	assert_true(ItemUser.use(body, slot, 0, null))
 	assert_false(body.meters.has_status(DataEnums.Status.STUNG), "the sting is gone")

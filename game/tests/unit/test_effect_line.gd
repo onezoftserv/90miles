@@ -37,22 +37,24 @@ func _meters_at(body: PlayerBody, thirst: float, hunger: float, energy: float) -
 func test_a_coconut_reads_its_drink_and_its_meal() -> void:
 	_meters_at(user, 50.0, 50.0, 50.0)
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
-	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
+	# the line names it, whole since letra-propia.
 	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 · Calor -20")
 
 
 func test_waste_shows_what_is_useful() -> void:
 	_meters_at(user, 94.0, 50.0, 50.0)
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
-	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
-	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 (+6 útil) · Hambre +5 · Energía +10 · Cal…")
+	# the line names it, whole since letra-propia.
+	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 (+6 útil) · Hambre +5 · Energía +10 · Calor -20")
 	_meters_at(user, 50.0, 50.0, 100.0)
-	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 (+0 útil) · Cal…", "full energy: the meal's energy is wasted")
+	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 (+0 útil) · Calor -20", "full energy: the meal's energy is wasted")
 
 
 func test_sabila_reads_its_cures_in_order() -> void:
 	# The cures, then its heal (bleeding-and-sabila), which a player at full health would waste.
-	assert_eq(EffectLine.text(_use(&"aloe"), user, null, words), "Cura quemadura y más · Salud +5 (+0 útil)")
+	assert_eq(EffectLine.text(_use(&"aloe"), user, null, words), "Cura quemadura, sangrado y picada · Salud +5 (+0 útil)", "letra-propia: whole, with room to spare")
+	# A row too short for them all names one and says there is more.
+	assert_eq(EffectLine.parts(_use(&"aloe"), user, null, words, "es", false, true)[0], "Cura quemadura y más")
 
 
 func test_a_drain_over_time() -> void:
@@ -65,8 +67,8 @@ func test_a_revive_on_a_downed_teammate() -> void:
 	mate.meters.add(DataEnums.Meter.HEALTH, -mate.meters.health)
 	assert_true(mate.meters.downed)
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
-	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
-	assert_eq(EffectLine.text(_use(&"coco", 1), user, mate, words), "Levanta · Sed +15 · Hambre +5 · Energía +10 · Cal…")
+	# the line names it, whole since letra-propia.
+	assert_eq(EffectLine.text(_use(&"coco", 1), user, mate, words), "Levanta · Sed +15 · Hambre +5 · Energía +10 · Calor -20")
 	assert_true(mate.meters.downed, "the line changed nothing on the real teammate")
 
 
@@ -77,8 +79,8 @@ func test_a_revive_in_a_solo_last_stand() -> void:
 	user.meters.add(DataEnums.Meter.HEALTH, -user.meters.health)
 	assert_true(user.meters.last_stand)
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
-	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
-	assert_eq(EffectLine.text(_use(&"coco", 1), user, user, words), "Levanta · Sed +15 · Hambre +5 · Energía +10 · Cal…")
+	# the line names it, whole since letra-propia.
+	assert_eq(EffectLine.text(_use(&"coco", 1), user, user, words), "Levanta · Sed +15 · Hambre +5 · Energía +10 · Calor -20")
 	assert_true(user.meters.last_stand, "still in the last stand")
 
 
@@ -86,7 +88,7 @@ func test_nothing_to_use_reads_nothing() -> void:
 	assert_eq(EffectLine.text(null, user, null, words), "")
 
 
-func test_a_long_line_is_cut_at_50_characters() -> void:
+func test_a_long_line_is_cut_at_the_row_s_width() -> void:
 	var action := ItemUseData.new()
 	for meter: DataEnums.Meter in [DataEnums.Meter.THIRST, DataEnums.Meter.HUNGER, DataEnums.Meter.MORALE, DataEnums.Meter.HEALTH, DataEnums.Meter.HEAT]:
 		var effect := EffectData.new()
@@ -96,7 +98,8 @@ func test_a_long_line_is_cut_at_50_characters() -> void:
 		effect.duration_s = 30.0
 		action.effects.append(effect)
 	var line: String = EffectLine.text(action, user, null, words)
-	assert_eq(line.length(), EffectLine.MAX_CHARS)
+	assert_eq(EffectLine.MAX_PX, HudNotice.TEXT_PX, "the notice row's room")
+	assert_between(HudStyle.text_px(line), EffectLine.MAX_PX - 12.0, EffectLine.MAX_PX)
 	assert_true(line.ends_with("…"))
 
 
@@ -142,6 +145,6 @@ func test_every_item_builds_its_lines() -> void:
 			var line: String = EffectLine.text(action, user, mate if action.can_target_others else null, words)
 			assert_false(line.contains("%"), "%s: %s" % [item.id, line])
 			assert_false(line.contains("  "), "%s: no empty word in %s" % [item.id, line])
-			assert_lte(line.length(), EffectLine.MAX_CHARS, item.id)
+			assert_lte(HudStyle.text_px(line), EffectLine.MAX_PX, item.id)
 			built += 1
 	assert_gt(built, 20, "every item use in the catalog")

@@ -129,6 +129,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_take_down_word(where, data))
 		errors.append_array(_check_own_dice(where, data))
 		errors.append_array(_check_pry(where, data))
+		errors.append_array(check_sunken_vault(where, data))
 		errors.append_array(_check_dives(where, data))
 		errors.append_array(check_sign_reads(where, data))
 		errors.append_array(check_sign_talk(catalog, where, data))
@@ -308,6 +309,35 @@ static func _check_pry(where: String, data: ContentData) -> PackedStringArray:
 				worked = true
 	if not worked:
 		errors.append("%s: no tool verb works its pry spot's kind %s" % [where, poi.pry.tool_kind])
+	return errors
+
+
+## los-yates (content-data "Sunken vault data"): a POI that is a sunken vault stands (its anchor is where
+## the hull lies), may be opened (a positive pick count, dive time and reach), holds something, every row
+## an item with one positive count (its keeper hands over the row's count, unrolled), has its name and
+## what it shows in both languages, and has a sheet to be drawn from.
+static func check_sunken_vault(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData if data is PoiData else null
+	if poi == null or poi.sunken_vault == null:
+		return errors
+	var vault: SunkenVaultData = poi.sunken_vault
+	if not poi.stands:
+		errors.append("%s: a sunken vault that does not stand is never kept" % where)
+	if vault.picks <= 0 or vault.dive_s <= 0.0 or vault.reach_tiles <= 0.0:
+		errors.append("%s: its sunken vault's picks, dive_s and reach_tiles must be positive" % where)
+	if vault.contents.is_empty():
+		errors.append("%s: its sunken vault holds nothing" % where)
+	for index: int in vault.contents.size():
+		var row: SpawnEntryData = vault.contents[index]
+		if row == null or row.kind != SpawnEntryData.Kind.ITEM or row.count.x <= 0 or row.count.x != row.count.y:
+			errors.append("%s: sunken vault contents[%d] is not an item with one positive count" % [where, index])
+	for line: String in [vault.name_es, vault.name_en, vault.peek_es, vault.peek_en]:
+		if line.is_empty():
+			errors.append("%s: its sunken vault's name and peek need both languages" % where)
+			break
+	if vault.sheet == null:
+		errors.append("%s: its sunken vault has no sheet" % where)
 	return errors
 
 

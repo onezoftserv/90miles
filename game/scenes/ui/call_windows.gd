@@ -2,7 +2,7 @@ class_name CallWindows
 extends Control
 ## art-guardacostas D6 (spec "Call windows"): the loudhailer's lines and the squad's calls, each in a
 ## small dark window of the HUD over its speaker, in the HUD's 8 px font. The session's `call_shown`
-## signal brings each call; a window holds at most MAX_ROWS rows of MAX_GLYPHS glyphs, wrapped at
+## signal brings each call; a window holds at most MAX_ROWS rows of TEXT_PX pixels, wrapped at
 ## words, and stays `show_s` seconds. Each frame a window is placed from its speaker's canvas position
 ## mapped into the HUD (`to_hud`): its bottom TAIL_PX over the speaker's top, centred, at whole pixels;
 ## kept EDGE_PX inside the view and above the bottom band (BOTTOM_Y); moved down under a top HUD window
@@ -19,7 +19,7 @@ enum Side { BOTTOM, TOP, LEFT, RIGHT }
 
 ## The window's theme variation: the `window_thin` stylebox with content margins 4/1/4/1.
 const VARIATION: StringName = &"HudCall"
-const MAX_GLYPHS: int = 30
+const TEXT_PX: float = 160.0
 const MAX_ROWS: int = 4
 ## The space between the window and its speaker, which the tail fills.
 const TAIL_PX: float = 3.0
@@ -90,27 +90,9 @@ func away() -> bool:
 	return session.off_island(local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
 
 
-## `text` split into rows of at most MAX_GLYPHS glyphs at its spaces (a longer word is cut).
+## `text` split into rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
 static func rows(text: String) -> PackedStringArray:
-	var out := PackedStringArray()
-	var row: String = ""
-	for word: String in text.split(" ", false):
-		while word.length() > MAX_GLYPHS:
-			if not row.is_empty():
-				out.append(row)
-				row = ""
-			out.append(word.left(MAX_GLYPHS))
-			word = word.substr(MAX_GLYPHS)
-		if row.is_empty():
-			row = word
-		elif row.length() + 1 + word.length() <= MAX_GLYPHS:
-			row += " " + word
-		else:
-			out.append(row)
-			row = word
-	if not row.is_empty():
-		out.append(row)
-	return out
+	return HudStyle.wrap(text, TEXT_PX)
 
 
 ## How long a call of `text` stays: 1 s plus 1 s per 15 characters, at least MIN_S.

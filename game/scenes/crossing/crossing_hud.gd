@@ -28,12 +28,12 @@ const LAYER: int = 3
 ## rows are (hud_notice.tscn), so the panel keeps its size.
 const STRIP_RECT: Rect2 = Rect2(220.0, 68.0, 200.0, 12.0)
 const LINE_RECT: Rect2 = Rect2(160.0, 81.0, 320.0, 10.0)
-## letra-entera: a line longer than the row's 40 glyphs shows in up to this many rows, the row growing
+## letra-entera: a line wider than the row shows in up to this many rows, the row growing
 ## down one HudStyle.ROW_PX for each, broken at its spaces; nothing is cut from its ends.
 const LINE_ROWS: int = 2
 ## The integrity text's inset from the strip's left edge.
 const LABEL_INSET_PX: float = 4.0
-## The strip's track inside the panel starts after the integrity text (8 px glyphs) and this gap,
+## The strip's track inside the panel starts after the integrity text and this gap,
 ## and keeps at least TRACK_MIN_PX of length; it ends this far from the strip's right edge.
 const TRACK_GAP_PX: float = 4.0
 const TRACK_MIN_PX: float = 40.0
@@ -154,15 +154,15 @@ func line_rect() -> Rect2:
 	return rect
 
 
-## letra-entera: the glyphs one row of the line holds (40).
-static func line_glyphs() -> int:
-	return int(LINE_RECT.size.x / HudStyle.GLYPH_PX)
+## letra-entera: the room one row's words have, clear of the row's ends.
+static func line_width() -> float:
+	return LINE_RECT.size.x - 2.0 * LABEL_INSET_PX
 
 
-## letra-entera: `text` as the line row shows it: broken at its spaces into rows of `line_glyphs`, at
+## letra-entera: `text` as the line row shows it: broken at its spaces into rows of `line_width`, at
 ## most LINE_ROWS of them (the data keeps every line within them; the test says so).
 static func line_rows(text: String) -> PackedStringArray:
-	var rows: PackedStringArray = HudStyle.wrap(text, line_glyphs())
+	var rows: PackedStringArray = HudStyle.wrap(text, line_width())
 	return rows.slice(0, LINE_ROWS)
 
 
@@ -190,9 +190,7 @@ func _place(window: Control, rect: Rect2) -> void:
 ## The share of the crossing gone by, 0 to 1.
 func progress() -> float:
 	var crossing := get_parent() as Crossing
-	if crossing == null or crossing.plan == null or crossing.plan.length_s <= 0.0:
-		return 0.0
-	return clampf(crossing.elapsed_s / crossing.plan.length_s, 0.0, 1.0)
+	return crossing.progress() if crossing != null else 0.0
 
 
 ## Whether this crossing's HUD shows on this peer: the crossing runs and the viewer rides it.
@@ -526,7 +524,7 @@ func _refresh() -> void:
 	_lay_out()
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
-	_track_left_px = minf(LABEL_INSET_PX + HudStyle.GLYPH_PX * _label.text.length() + TRACK_GAP_PX, STRIP_RECT.size.x - TRACK_RIGHT_PX - TRACK_MIN_PX)
+	_track_left_px = minf(LABEL_INSET_PX + HudStyle.text_px(_label.text) + TRACK_GAP_PX, STRIP_RECT.size.x - TRACK_RIGHT_PX - TRACK_MIN_PX)
 	if covered:
 		_track_left_px = TRACK_RIGHT_PX
 	_label.size.x = _track_left_px - LABEL_INSET_PX

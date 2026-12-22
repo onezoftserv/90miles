@@ -42,7 +42,16 @@ const MAX_PLANTS: int = 32
 ## la-bitacora: the last runs, newest first: {number, islands, days, landed, end} ("end" is how the
 ## run ended, as the summary said it; the key is not "cause", which la-cruz keeps out of the file).
 const BITACORA_SECTION: String = "bitacora"
-const MAX_LOG: int = 8
+## la-bitacora-larga: the Recuerdos page shows the newest few; the rest is kept for later versions (v2's daily
+## run and its records), which cannot ask for what was never written.
+const MAX_LOG: int = 100
+## la-bitacora-larga: what a run's entry also says when it is known (`RecuerdosKeeper.log_details`), whole
+## numbers from 0 up and short texts:
+##   at: when it ended (seconds since 1970, UTC); version: the game's; oficio: this peer's player's;
+##   party: how many players the summary listed; level: the Experiencia level it was played at;
+##   seconds: how long it lasted; mile: the furthest from Cuba the party got.
+const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
+const LOG_TEXTS: Array[String] = ["version", "oficio"]
 ## A sanity bound on a cause label read from the file.
 const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
@@ -72,6 +81,7 @@ const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, AL
 const FIELDS: Array[StringName] = [
 	&"last_line_es", &"last_line_en", &"read_lines", &"heard_lines", &"cruz_layout", &"cruz_index", &"cruz_cell", &"cruz_line", &"won",
 	&"album_seen", &"album_noted", &"album_killed", &"places", &"experiencia_level", &"runs", &"landings", &"best_island",
+	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
 	&"run_log", &"plants", &"looks", &"endings", &"run_key",
 ]
@@ -107,6 +117,8 @@ var experiencia_level: int = 0
 var runs: int = 0
 var landings: int = 0
 var best_island: int = 0
+## hasta-donde-llegaste: the furthest mile from Cuba any run of this install got to.
+var best_mile: int = 0
 ## los-recuerdos: keepsake ids opened on this install, in the order opened; the ones chosen for the
 ## next run (at most Recuerdos.MAX_CHOSEN, each opened); lifetime counts by key.
 var keepsakes: PackedStringArray = []
@@ -199,6 +211,9 @@ static func _load(file_path: String) -> Perfil:
 	made.runs = _count(config.get_value(EXPERIENCIA_SECTION, "runs", 0))
 	made.landings = mini(_count(config.get_value(EXPERIENCIA_SECTION, "landings", 0)), made.runs)
 	made.best_island = _count(config.get_value(EXPERIENCIA_SECTION, "best_island", 0))
+	# A profile from before the miles were kept: its furthest island's, or all of them once it landed.
+	var known_mile: int = Journey.total_miles() if made.landings > 0 else Journey.mile_at(made.best_island)
+	made.best_mile = clampi(_count(config.get_value(EXPERIENCIA_SECTION, "best_mile", 0)), known_mile, Journey.total_miles())
 	made.keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "opened", PackedStringArray()))
 	made.chosen_keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "chosen", PackedStringArray()))
 	if config.has_section(COUNTS_SECTION):
@@ -255,7 +270,20 @@ static func _log_entry(raw: Variant) -> Dictionary:
 		entry["ending"] = (d["ending"] as String).left(MAX_COUNT_KEY)
 	if d.get("run") is int:
 		entry["run"] = d["run"]
+	entry.merge(_log_details(d))
 	return entry
+
+
+# la-bitacora-larga: what `d` says of a run beyond its line, checked; anything malformed is left out.
+static func _log_details(d: Dictionary) -> Dictionary:
+	var kept: Dictionary = {}
+	for key: String in LOG_NUMBERS:
+		if d.get(key) is int and d[key] >= 0:
+			kept[key] = d[key]
+	for key: String in LOG_TEXTS:
+		if (d.get(key) is String or d.get(key) is StringName) and not String(d[key]).is_empty():
+			kept[key] = String(d[key]).left(MAX_COUNT_KEY)
+	return kept
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -424,6 +452,7 @@ func _to_config() -> ConfigFile:
 		config.set_value(EXPERIENCIA_SECTION, "runs", runs)
 		config.set_value(EXPERIENCIA_SECTION, "landings", landings)
 		config.set_value(EXPERIENCIA_SECTION, "best_island", best_island)
+		config.set_value(EXPERIENCIA_SECTION, "best_mile", best_mile)
 	if not keepsakes.is_empty():
 		config.set_value(RECUERDOS_SECTION, "opened", keepsakes)
 	if not chosen_keepsakes.is_empty():
@@ -519,10 +548,12 @@ func toggle_chosen(id: StringName, most: int = 2) -> bool:
 
 ## la-bitacora: writes the run just counted (`runs` is its number) at the top of the log, keeping
 ## the last MAX_LOG. `cause` is what ended this peer's player ("" for one who lived). Does not save.
-func log_run(islands_reached: int, days: int, landed: bool, cause: String) -> void:
+## la-bitacora-larga: `details` holds the rest of what is known of it (LOG_NUMBERS, LOG_TEXTS).
+func log_run(islands_reached: int, days: int, landed: bool, cause: String, details: Dictionary = {}) -> void:
 	run_log.push_front({"number": runs, "islands": maxi(islands_reached, 0), "days": maxi(days, 0), "landed": landed, "end": cause.left(MAX_CAUSE)})
 	if run_key != 0:
 		run_log[0]["run"] = run_key
+	run_log[0].merge(_log_details(details))
 	if run_log.size() > MAX_LOG:
 		run_log.resize(MAX_LOG)
 
@@ -554,6 +585,14 @@ func keep_run(landed: bool, islands_reached: int, stayed: bool = false) -> int:
 		experiencia_level = Experiencia.next_level(experiencia_level, landed)
 	save()
 	return experiencia_level
+
+
+## hasta-donde-llegaste: a run got `mile` miles from Cuba (below 0: not told). Returns the best before it.
+## Does not save.
+func keep_mile(mile: int) -> int:
+	var before: int = best_mile
+	best_mile = maxi(best_mile, mini(mile, Journey.total_miles()))
+	return before
 
 
 ## el-album: keeps `id` as seen and saves. False when it was already kept (nothing is saved).

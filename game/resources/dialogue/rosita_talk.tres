@@ -315,7 +315,7 @@ script = ExtResource("3_line")
 id = &"rosita_greet_otra_vez_2"
 speaker_id = &"rosita"
 text_es = "Ya tú sabes: la balsa a los palos gordos, con dos sogas. Y cuando llegue el ciclón, pa' dentro de mi casa; si no te da tiempo, cava un hueco en la duna."
-text_en = "You know how it goes: the raft to the thick posts, with two ropes. And when the hurricane hits, into my house; if there's no time, dig a hole in the dune."
+text_en = "You know how it goes: the raft to the thick posts, with two ropes. And when the hurricane hits, into my house; if there's no time, dig a pit in the dune."
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
 script = ExtResource("2_state")
@@ -376,7 +376,7 @@ script = ExtResource("3_line")
 id = &"rosita_noticias_acta"
 speaker_id = &"rosita"
 text_es = "¿Te hicieron una planilla? ¿Y te dieron almuerzo, por lo menos? ¡Qué falta de educación! Siéntate."
-text_en = "They filled out a planilla on you? Did they give you lunch, at least? No manners at all! Sit down."
+text_en = "They filled out a form on you? Did they give you lunch, at least? No manners at all! Sit down."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])

@@ -8,6 +8,16 @@
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="7_role"]
 [ext_resource type="Script" path="res://scripts/data/data_part.gd" id="8_part"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="9_spawn"]
+
+[sub_resource type="Resource" id="Lay_nails"]
+script = ExtResource("9_spawn")
+ref_id = &"nails"
+count = Vector2i(4, 4)
+on_terrain = Array[int]([3, 4, 6, 7, 8, 9, 10])
+within_tiles = 12
+apart_tiles = 3
+only_short = true
 
 [sub_resource type="Resource" id="Rule_beach"]
 script = ExtResource("2_rule")
@@ -17,6 +27,8 @@ apart_tiles = 12
 palm = 0
 min_island = 2
 max_island = 5
+lays_for = &"motor_de_la_discordia"
+lays = Array[ExtResource("9_spawn")]([SubResource("Lay_nails")])
 
 [sub_resource type="Resource" id="Condition_mecanico"]
 script = ExtResource("5_condition")

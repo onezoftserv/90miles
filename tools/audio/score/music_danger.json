@@ -1,0 +1,86 @@
+{
+ "id": "music_danger",
+ "about": "Something is after you: a street conga in C minor with frying pans, a big drum and a comparsa horn. You run, but you run in step.",
+ "bpm": 132,
+ "seed": 41,
+ "room": "patio",
+ "form": ["R", "A", "B", "A"],
+ "band": {
+  "corneta": {
+   "db": -1
+  },
+  "trumpet": {
+   "db": -3
+  },
+  "trombone": {
+   "db": -3
+  },
+  "low": {
+   "voice": "trombone",
+   "db": -7
+  },
+  "bass": {
+   "voice": "tuba",
+   "play": "bass_conga",
+   "db": -4
+  },
+  "bombo": {
+   "play": "bombo_conga",
+   "db": -4
+  },
+  "pans": {
+   "voice": "sarten",
+   "play": "sartenes",
+   "db": -9
+  },
+  "conga": {
+   "play": "conga_comparsa",
+   "db": -5.5
+  },
+  "snare": {
+   "play": "redoblante",
+   "db": -9
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_son",
+   "db": -12
+  }
+ },
+ "sections": {
+  "R": {
+   "chords": "Cm | Cm | G7 | G7",
+   "who": ["bass", "bombo", "pans", "conga", "snare"],
+   "lines": {"trombone": "C4e re C4e Eb4e re C4e G3q | C4e re C4e Eb4e G4e Eb4e C4q | B3e re B3e D4e re B3e G3q | B3e D4e F4e D4e B3q G3q"},
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Cm | Cm | G7 | G7",
+    "G7 | G7 | Cm | Cm"],
+   "who": ["bass", "bombo", "pans", "conga", "snare", "bell"],
+   "lines": {
+    "corneta": [
+     "G5e G5e re G5e Ab5e G5e Eb5q | re G5e Eb5e C5e rh | F5e F5e re F5e G5e F5e D5q | re F5e D5e B4e rh",
+     "G5e Ab5e G5e F5e D5e F5e G5q | re F5e D5e B4e G4q rq | C5e D5e Eb5e F5e G5e Eb5e C5q | C5q re C5e C5q rq"],
+    "low": [
+     "C4e re C4e Eb4e re C4e G3q | C4e re C4e Eb4e G4e Eb4e C4q | B3e re B3e D4e re B3e G3q | B3e D4e F4e D4e B3q G3q",
+     "B3e re B3e D4e re B3e G3q | B3e D4e F4e D4e B3q G3q | C4e re C4e Eb4e re C4e G3q | C4q re G3e C4q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Fm | Cm | G7 | Cm C7",
+    "Fm | Cm | D7 | G7"],
+   "who": ["bass", "bombo", "pans", "conga", "snare", "bell"],
+   "lines": {
+    "trumpet": [
+     "Ab5+F5e re Ab5+F5e G5e re F5e C5q | G5+Eb5e re G5+Eb5e F5e re Eb5e C5q | F5+D5e re F5+D5e Eb5e re D5e B4q | Eb5e D5e C5q E5e G5e Bb5q",
+     "rq Ab5+F5e Ab5+F5e re Ab5e G5e F5e | rq G5+Eb5e G5+Eb5e re G5e F5e Eb5e | F#5+D5e re F#5+D5e A5e re F#5e D5q | G5e F5e D5e B4e G4q G5q"],
+    "low": [
+     "rh re Ab3e C4e Ab3e | rh re G3e C4e G3e | rh re G3e B3e G3e | rh C4q Bb3q",
+     "rh re Ab3e C4e Ab3e | rh re G3e C4e G3e | rh re A3e D4e A3e | rh G3q G3q"]
+   }
+  }
+ }
+}

@@ -7,6 +7,9 @@
 [ext_resource type="TileSet" path="res://assets/art/sea/shore_tiles.tres" id="5_foam"]
 [ext_resource type="TileSet" path="res://assets/art/decals/decal_tiles.tres" id="6_decals"]
 [ext_resource type="Script" path="res://scenes/art/sea_pace_driver.gd" id="7_pace"]
+[ext_resource type="Shader" path="res://scenes/art/ground.gdshader" id="8_ground"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/fill_keys.png" id="9_keys"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/fills.png" id="10_fills"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
 resource_local_to_scene = true
@@ -15,6 +18,12 @@ shader = ExtResource("2_sea")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shore"]
 resource_local_to_scene = true
 shader = ExtResource("3_shore")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
+resource_local_to_scene = true
+shader = ExtResource("8_ground")
+shader_parameter/fill_keys = ExtResource("9_keys")
+shader_parameter/fills = ExtResource("10_fills")
 
 [node name="TerrainView" type="Node2D" groups=["art_view"]]
 script = ExtResource("1_view")
@@ -25,14 +34,17 @@ material = SubResource("ShaderMaterial_sea")
 
 [node name="Sand" type="TileMapLayer" parent="."]
 z_index = -30
+material = SubResource("ShaderMaterial_ground")
 tile_set = ExtResource("4_terrain")
 
 [node name="Dune" type="TileMapLayer" parent="."]
 z_index = -29
+material = SubResource("ShaderMaterial_ground")
 tile_set = ExtResource("4_terrain")
 
 [node name="Plain" type="TileMapLayer" parent="."]
 z_index = -27
+material = SubResource("ShaderMaterial_ground")
 tile_set = ExtResource("4_terrain")
 
 [node name="Shore" type="TileMapLayer" parent="."]
@@ -42,6 +54,7 @@ tile_set = ExtResource("5_foam")
 
 [node name="Brush" type="TileMapLayer" parent="."]
 z_index = -25
+material = SubResource("ShaderMaterial_ground")
 tile_set = ExtResource("4_terrain")
 
 [node name="Decals" type="TileMapLayer" parent="."]

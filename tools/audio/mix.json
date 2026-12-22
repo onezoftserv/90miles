@@ -23,6 +23,6 @@
     "songs": {"target_db": -21.0, "tolerance_db": 2.0, "about": "la-musica: the Músico's songs, heard near him; over the beds, under the alarms. el-concurso: El Loco's radio on the Miami station, heard near the cave.",
       "ids": ["song_son", "song_guaguanco", "song_bolero", "radio_concurso", "fiesta"]},
     "themes": {"target_db": -20.0, "tolerance_db": 2.0, "about": "la-musica: the title and the endings' themes, under the menus and the summary, where nothing else plays.",
-      "ids": ["music_title", "ending_llegada", "ending_solo", "ending_devuelto"]}
+      "ids": ["music_title", "ending_todos", "ending_llegada", "ending_solo", "ending_devuelto", "ending_nino", "ending_quedaron", "ending_lost"]}
   }
 }

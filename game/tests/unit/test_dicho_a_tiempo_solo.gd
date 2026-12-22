@@ -154,7 +154,7 @@ func test_solo_a_thief_is_named() -> void:
 	var world := CreatureWorld.new()
 	assert_eq(world.take_held(body, &"seagull"), &"coco")
 	assert_eq(hud.notice.shown_text(), "Gaviota te llevó: Coco. Espántala primero, o lleva la comida en una jaba amarrá.", "la-gaviota-de-verdad: the first time, how to keep the next")
-	assert_lte(hud.notice.shown_text().length(), HudNotice.GLYPHS * HudNotice.ROWS_MAX - 8, "in the row's two lines")
+	assert_lte(Letra.wrap(hud.notice.shown_text(), HudNotice.TEXT_PX).size(), HudNotice.ROWS_MAX, "in the row's two lines")
 	hud.notice.clear()
 	body.inventory.add(&"coco", 1)
 	world.take_held(body, &"seagull")
