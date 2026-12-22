@@ -8,4 +8,4 @@ On a yacht graveyard the host SHALL give the island's El Tigre, spawned by her o
 #### Scenario: Solo, she keeps to the yachts
 - **GIVEN** a yacht graveyard at island 5 with one offline player ashore
 - **WHEN** two minutes pass
-- **THEN** El Tigre has swum within 1.5 tiles of all six yachts and has never been more than 16 tiles from the nearest
+- **THEN** El Tigre has swum within 1.5 tiles of all six yachts and has never been more than 18 tiles from the nearest

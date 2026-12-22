@@ -18,11 +18,15 @@ const FLAT_HALF: int = 18
 ## column, so it ends in a rounded lobe and not a straight edge.
 const FLAT_FROM_LAND: int = 13
 const TAPER_FROM: int = 11
+## The flat and its berths keep within this many rows of its middle, so near the key's tip they never
+## go round it to the other coast.
+const FLAT_ROWS: int = 14
+const BERTH_ROWS: int = 10
 ## A berth lies this far from the land (cells): past the reef's own ring of shallows (5), so a yacht is
 ## always out on the flat, and never at its outer edge.
 const BERTH_FROM_LAND: Vector2i = Vector2i(6, 10)
 ## The first berth drawn lies at BERTH_FROM_LAND.x, so one yacht can always be read from dry ground.
-## A berth lies within this many columns of the middle.
+## A berth lies within this many columns of the middle (and BERTH_ROWS rows).
 const BERTH_HALF: int = 14
 ## Two berths lie at least this many tiles apart (straight line).
 const BERTH_APART: int = 6
@@ -94,7 +98,7 @@ static func flat_cells(grid: IslandGrid, land: PackedInt32Array, to_land: Packed
 				continue
 			var j: int = grid.index_of(next)
 			var out: int = absi(next.x - middle.x)
-			if flat[j] != 0 or land[j] != 0 or out > FLAT_HALF or to_land[j] > FLAT_FROM_LAND - maxi(0, out - TAPER_FROM):
+			if flat[j] != 0 or land[j] != 0 or out > FLAT_HALF or absi(next.y - middle.y) > FLAT_ROWS or to_land[j] > FLAT_FROM_LAND - maxi(0, out - TAPER_FROM):
 				continue
 			flat[j] = 1
 			queue.append(j)
@@ -136,7 +140,10 @@ static func _middle(grid: IslandGrid, land: PackedInt32Array, to_land: PackedInt
 static func _berths(grid: IslandGrid, flat: PackedInt32Array, to_land: PackedInt32Array, middle: Vector2i, rng: RandomNumberGenerator) -> Array[Vector2i]:
 	var room: Array[Vector2i] = []
 	for i: int in flat.size():
-		if flat[i] != 0 and to_land[i] >= BERTH_FROM_LAND.x and to_land[i] <= BERTH_FROM_LAND.y and absi(grid.cell_of(i).x - middle.x) <= BERTH_HALF:
+		if flat[i] == 0 or to_land[i] < BERTH_FROM_LAND.x or to_land[i] > BERTH_FROM_LAND.y:
+			continue
+		var off: Vector2i = (grid.cell_of(i) - middle).abs()
+		if off.x <= BERTH_HALF and off.y <= BERTH_ROWS:
 			room.append(grid.cell_of(i))
 	var near: Array[Vector2i] = room.filter(func(cell: Vector2i) -> bool: return to_land[grid.index_of(cell)] == BERTH_FROM_LAND.x)
 	var picked: Array[Vector2i] = []

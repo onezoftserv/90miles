@@ -105,7 +105,9 @@ func test_the_painter_leaves_the_land_and_draws_six_berths_on_the_flat() -> void
 		for k: int in sites.size():
 			assert_eq(after[grid.index_of(sites[k])], T.SHALLOWS, "seed %d: a berth on the flat" % seed_value)
 			for j: int in k:
-				assert_gte((sites[k] - sites[j]).length_squared(), 36, "seed %d: six tiles apart" % seed_value)
+				var off: Vector2i = (sites[k] - sites[j]).abs()
+				assert_gte(off.length_squared(), 36, "seed %d: six tiles apart" % seed_value)
+				assert_true(off.x <= 28 and off.y <= 20, "seed %d: all off one coast (%s)" % [seed_value, off])
 	assert_gte(laid, 30, "most attempts find room for the flat (%d of 40)" % laid)
 
 

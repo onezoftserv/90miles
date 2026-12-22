@@ -31,8 +31,8 @@
 `YachtFlatPainter.paint` runs `ReefRingPainter.paint` and then:
 
 1. **The middle:** a cell 8 from the nearest land, with that land straight north or south of it, at least 28 columns from the lee beach's middle; one draw of the land dice.
-2. **The flat:** the water joined to it within 18 columns and 13 cells of the land (tapering past 11 columns), 4 cells clear of the grid's edge. Its deep cells become shallows; nothing else changes, so the land count and every distance to water hold.
-3. **The berths:** six cells of it, 6–10 from the land (the first at 6), within 14 columns, 6 apart; a round that jams is drawn again, twelve at most.
+2. **The flat:** the water joined to it within 18 columns and 13 cells of the land (tapering past 11 columns) and 14 rows, so it never goes round the key's tip, 4 cells clear of the grid's edge. Its deep cells become shallows; nothing else changes, so the land count and every distance to water hold.
+3. **The berths:** six cells of it, 6–10 from the land (the first at 6), within 14 columns and 10 rows of the middle, 6 apart; a round that jams is drawn again, twelve at most.
 
 The berths leave the painter as `sites`, and a new placement, `BERTH`, reads them: the POI dice deal which yacht takes which. **Rejected:** `OFFSHORE` at a set distance (one or two rows only, and six POIs drawn blind on them jam often); scour pockets of deep water under the hulls (a shark, the floating cooler or the fishing boat could be put in one). Why 28 columns: El Tigre hears a launch from 14 tiles, so the raft's beach is never inside her round of the yachts.
 

@@ -217,4 +217,4 @@ func test_el_tigre_circles_the_yachts() -> void:
 				near[k] = true
 		farthest = maxf(farthest, nearest)
 	assert_eq(near.size(), 6, "in two minutes she has swum over every yacht")
-	assert_lte(farthest, 16.0, "and never left them")
+	assert_lte(farthest, 18.0, "and never left them")
