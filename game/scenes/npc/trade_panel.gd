@@ -133,7 +133,7 @@ func _refresh() -> void:
 		else:
 			var units: int = TradeRules.units_for(trades.price_of(npc.id, index), unit)
 			var short: bool = body == null or body.inventory.count_id(held.id) < units
-			_set_row(row, text.line(&"trade_row", locale) % [named, offer.count, units, _held_name(held)], short, index == highlighted)
+			_set_row(row, text.line(&"trade_row", locale) % [named, offer.count, units, _held_name(held)], short or TradeKeeper.gives_nothing(offer, body), index == highlighted)
 		row += 1
 	var gift_at: int = trader.offers.size()
 	if held != null and unit > 0:

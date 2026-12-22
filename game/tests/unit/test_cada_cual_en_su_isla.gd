@@ -1,7 +1,16 @@
 extends GutTest
-## cada-cual-en-su-isla with exactly 1 player, offline.
+## cada-cual-en-su-isla with exactly 1 player, offline (no hosting, no port, no second peer): the
+## secret cay, which keeps the number of the island it was reached from, holds none of that island's
+## people, domino box or slogans, and they are back on the island that keeps them; Tito takes no pay
+## for a line the player cannot use; and a patrol boat drops its chase of a swimmer another boat
+## has hauled aboard. The host-and-client cases are in test_cada_cual_en_su_isla_net.gd.
 
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const CAY: StringName = &"cayo_sin_norte"
+const TITO: StringName = &"tito"
+const LASHING: StringName = &"raft_amarre"
+const STEP_S: float = 0.1
+const TILE: float = 16.0
 
 var rig: PeopleRig
 
@@ -85,3 +94,75 @@ func test_solo_a_run_gone_on_with_on_the_cay_holds_nothing_of_island_5() -> void
 	assert_eq(_strays(shell), [] as Array[StringName])
 	assert_null(keeper.consignas.slogan(0))
 	assert_null(keeper.locks.box())
+
+
+func _talk_to_tito(shell: GameShell) -> void:
+	PeopleRig.talk(shell, TITO)
+	var body := shell.session.body(1)
+	PeopleRig.hold(body, &"cuc_coin", 12)
+	body.global_position = NpcKeeper.of(shell.session).body_of(TITO).global_position + Vector2(8.0, 0.0)
+
+
+func _line_offer() -> int:
+	var offers := TraderData.of(TITO).offers
+	for index: int in offers.size():
+		if offers[index].id == &"cabo":
+			return index
+	return -1
+
+
+# The trade panel's row for "Te tiro un cabo", opened on Tito and refreshed.
+func _line_row(trades: TradeKeeper) -> Label:
+	trades.talk_finished(TITO)
+	trades.panel.step(STEP_S)
+	var rows: PackedStringArray = trades.panel.row_texts()
+	for index: int in rows.size():
+		if rows[index].begins_with("Te tiro un cabo"):
+			return trades.panel._rows[index]
+	return null
+
+
+func test_solo_tito_takes_nothing_for_a_line_already_known() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 5)
+	var trades := NpcKeeper.of(shell.session).trade
+	var body := shell.session.body(1)
+	_talk_to_tito(shell)
+	var offer: int = _line_offer()
+	var row: Label = _line_row(trades)
+	assert_not_null(row)
+	assert_eq(row.modulate, HudHoldPanel.FULL, "lit while there is something to lend")
+	assert_true(Oficio.of(body).learn(LASHING))
+	trades.panel.step(STEP_S)
+	row = _line_row(trades)
+	assert_eq(row.modulate, HudHoldPanel.DIM, "dimmed once it is known")
+	trades.advance(1.0)
+	trades.send_ask(TITO, offer, &"cuc_coin")
+	assert_eq(body.inventory.count_id(&"cuc_coin"), 12, "nothing is taken")
+	assert_eq(trades.sold_of(TITO, offer), 0, "the one in stock is not sold")
+	assert_eq(Oficio.of(body).uses_left(LASHING), 0)
+	assert_eq(trades.last_answer, TradeRules.Answer.get("KNOWN", -99))
+	assert_string_contains(trades.panel.answer_text().replace("\n", " "), "ya te lo sabes")
+
+
+func test_solo_tito_still_lends_the_line_to_who_does_not_know_it() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 5)
+	var trades := NpcKeeper.of(shell.session).trade
+	_talk_to_tito(shell)
+	trades.advance(1.0)
+	trades.send_ask(TITO, _line_offer(), &"cuc_coin")
+	assert_eq(trades.last_answer, TradeRules.Answer.OK)
+	assert_eq(Oficio.of(shell.session.body(1)).uses_left(LASHING), 2)
+
+
+func test_every_trader_who_teaches_has_the_words_for_it() -> void:
+	for id: StringName in GameState.content.list_ids(&"npcs"):
+		var trader := TraderData.of(id)
+		if trader == null:
+			continue
+		var teaches: bool = trader.offers.any(func(offer: TradeOfferData) -> bool:
+			return offer.effects.any(func(effect: EffectData) -> bool: return effect.kind == EffectData.Kind.TEACH_RECIPE))
+		if teaches:
+			var talk := NpcTalk.create(GameState.content.get_entry(&"npcs", id) as NpcData, GameState.content)
+			assert_false(talk.state_lines(TradeRules.KNOWN_STATE, 0).is_empty(), "%s answers trade_known" % id)

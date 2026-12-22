@@ -109,3 +109,30 @@ func test_a_client_and_a_joiner_find_the_cay_bare_after_island_4() -> void:
 
 func test_a_client_and_a_joiner_find_the_cay_bare_after_island_5() -> void:
 	await _cay_from(5)
+
+
+func test_tito_takes_nothing_from_a_client_who_knows_the_line() -> void:
+	var pair: Array[CoopSession] = await _pair_on(5)
+	if pair.is_empty():
+		return
+	var host: CoopSession = pair[0]
+	var client: CoopSession = pair[1]
+	var trades := NpcKeeper.of(host).trade
+	var theirs := NpcKeeper.of(client).trade
+	var peer: int = client.multiplayer.get_unique_id()
+	var on_host: PlayerBody = host.body(peer)
+	var offers := TraderData.of(&"tito").offers
+	var offer: int = offers.find(offers.filter(func(each: TradeOfferData) -> bool: return each.id == &"cabo")[0])
+	var tito := NpcKeeper.of(host).body_of(&"tito")
+	assert_not_null(tito)
+	on_host.global_position = tito.global_position + Vector2(8.0, 0.0)
+	NpcKeeper.of(host).talk_of(&"tito").mark_met(on_host.get_instance_id())
+	PeopleRig.empty_hands(on_host)
+	PeopleRig.hold(on_host, &"cuc_coin", 12)
+	assert_true(Oficio.of(on_host).learn(&"raft_amarre"))
+	assert_true(await wait_until(func() -> bool: return Oficio.of(client.body(peer)).has_learned(&"raft_amarre"), 6.0), "the client hears what they know")
+	theirs.send_ask(&"tito", offer, &"cuc_coin")
+	assert_true(await wait_until(func() -> bool: return theirs.last_answer >= 0, 6.0))
+	assert_eq(theirs.last_answer, TradeRules.Answer.get("KNOWN", -99))
+	assert_eq(on_host.inventory.count_id(&"cuc_coin"), 12)
+	assert_eq(trades.sold_of(&"tito", offer), 0)
