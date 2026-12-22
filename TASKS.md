@@ -375,6 +375,8 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `el-viejo-avisado`: the hint for the mangrove's skiff names the old crocodile beside it and the hour it leaves (2026-12-22)
 - [x] `entre-todos` (2026-12-22): the goal row counts what the whole party carries for the raft, and says when the others have the rest. Tests `test_entre_todos_net.gd` (2 players, and 1 alone)
 - [x] `te-esperan` (2026-12-22): a player still up reads that friends rest and wait for them, and the sleepers read who is missing. Tests in `test_rest_and_sleep_net.gd` (2 players) and `test_la_espera.gd` (1 alone)
+- [x] `la-marea-avisada`: on the last bar and the buoy the player says on landing that the tide is rising, the weather window counts the time the ground has left, and a step that comes behind a screen is told after it (2026-12-22)
+- [x] `pa-donde-queda`: what a player says on landing names the way to the place it speaks of, one of eight, and the lived-in lighthouse and the family's storm cay say theirs too (2026-12-22)
 
 ## 6. Milestone D — Threats and stealth
 
