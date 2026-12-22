@@ -75,6 +75,8 @@ func _menus() -> void:
 		await _frames(4)
 		await _shot("menu_title_error")
 	if _wanted("menu_title_run"):
+		var keepsake: KeepsakeData = Recuerdos.all()[2]
+		(shell.screen as TitleScreen).say_goal(Habla.t(Recuerdos.CLOSEST) % [Habla.field(keepsake, "name"), Habla.field(keepsake, "unlock_hint")])
 		(shell.screen as TitleScreen).offer_run(3, 5)
 		await _frames(4)
 		await _shot("menu_title_run")
@@ -89,7 +91,7 @@ func _menus() -> void:
 	await _shot("menu_settings")
 	var settings := shell.screen as SettingsScreen
 	if settings != null:
-		for window: String in ["comfort", "sound"]:
+		for window: String in ["comfort", "sound", "report"]:
 			settings.call("open_%s" % window)
 			await _frames(6)
 			await _shot("menu_%s" % window)

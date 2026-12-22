@@ -17,6 +17,7 @@ The owner asked for a full pass over the art, "looking at each thing by itself" 
 - A logo is drawn for the game: "90 Millas" in the leaning letters of a baseball shirt, lit by the sundown behind it, over a wave with a raft on it (`tools/art/logo.py`).
 - Every button of the title and of the run menu has a picture of its own before its words (`tools/art/ui_kit.json`, a new kind of piece, `picture`).
 - The title's ways to play stand in one column and the other four buttons in two under them, all below the horizon. The explaining panel, and the red band under it, stand beside the focused button.
+- The goal for next time (`una-meta-a-tu-alcance`), which stood bare over the clouds and the city, is on a dark plate as wide as its words, with the objective's flag before it.
 - Ajustes, Comodidad and Sonido put each choice beside its name, with a rule under the heading and between groups. Ajustes is as wide in a run as on the title.
 - A volume is ten cells between its two buttons, with its number at the end.
 - The Controles card draws its keys and buttons as caps, on rows with a band under every other one.

@@ -55,6 +55,9 @@ const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d
 ## contar-un-fallo: what the first title after a crash says, on the red band.
 const CRASHED: String = "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo»."
 
+## The most a row of the goal takes across the title.
+const GOAL_PX: float = 480.0
+
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
@@ -79,6 +82,7 @@ var settings: GameSettings = null
 @onready var logo: TextureRect = %Logo
 @onready var flavour: Label = %Flavour
 @onready var goal: Label = %Goal
+@onready var goal_plate: PanelContainer = %GoalPlate
 @onready var description: Label = %Description
 @onready var version: Label = %Version
 ## A failure to host, on a red band under the description; hidden until show_error (design D6).
@@ -133,7 +137,17 @@ func _ready() -> void:
 ## una-meta-a-tu-alcance: under the name of the game, what `perfil` is closest to: the same line the last
 ## run's summary ended on. Nothing before the first run.
 func show_goal(perfil: Perfil) -> void:
-	goal.text = Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else ""
+	say_goal(Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else "")
+
+
+## a-la-entrada: `words` on a dark plate with the objective's flag, as wide as they are and two rows at most, so
+## they are read over any part of the sky; no plate with nothing to say.
+func say_goal(words: String) -> void:
+	goal.text = words
+	# A Label counts the space after a row's last word too.
+	var space: float = HudStyle.text_px(" ") + 1.0
+	goal.custom_minimum_size.x = HudStyle.snug_px(words, GOAL_PX - space) + space
+	goal_plate.visible = not words.is_empty()
 
 
 ## la-pausa-larga: there is a run to go on with, on island `index` on day `day`. The focus goes to it
