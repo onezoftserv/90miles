@@ -72,12 +72,16 @@ func begin() -> void:
 func go_on(run: Dictionary) -> void:
 	var session: CoopSession = travel.session
 	RunSnapshot.put(travel, run["state"])
-	_fill_bag(run["bag"], _body())
+	var over: Array[InventorySlot] = _fill_bag(run["bag"], _body())
 	_sky_in(run)
 	if run["landing"].is_empty():
 		begin()
 	else:
 		travel.land_again(run["landing"])
+	if not over.is_empty():
+		# Still brought: they stay in the arrival's bag, for the next time the run is gone on with.
+		_arrival["bag"].append_array(RunSnapshot.stacks_out(over))
+		_lay_at_feet(over, _body())
 	if run["captive"]:
 		_body().set_captive(true)
 		CaptureScene.of(session).queue_check()
@@ -262,8 +266,8 @@ func _add(into: Dictionary, id: StringName, count: int, uses: float, spoil: floa
 	row["spoil"] = maxf(row["spoil"], spoil)
 
 
-# What is worn goes in first: a belt makes room for the rest.
-func _fill_bag(stacks: Array, body: PlayerBody) -> void:
+# What is worn goes in first: a belt makes room for the rest. Returns the stacks that found no slot.
+func _fill_bag(stacks: Array, body: PlayerBody) -> Array[InventorySlot]:
 	var bag: Inventory = body.inventory
 	for slot: InventorySlot in bag.slots:
 		slot.clear()
@@ -274,11 +278,26 @@ func _fill_bag(stacks: Array, body: PlayerBody) -> void:
 			bag.slots[i] = rest[i]
 			rest[i] = InventorySlot.new()
 	bag.changed.emit()
+	var over: Array[InventorySlot] = []
 	for i: int in rest.size():
+		if rest[i].is_empty():
+			continue
 		var at: int = i if i < bag.slots.size() and bag.slots[i].is_empty() else bag._first_empty()
-		if not rest[i].is_empty() and at >= 0:
+		if at >= 0:
 			bag.slots[at] = rest[i]
+		else:
+			over.append(rest[i])
 	bag.changed.emit()
+	return over
+
+
+# seguir-sin-perder: what the bag cannot take lies where the player stands, as it was. Call it once
+# they have landed, after the island's own things were noted: these are the player's.
+func _lay_at_feet(stacks: Array[InventorySlot], body: PlayerBody) -> void:
+	for stack: InventorySlot in stacks:
+		var item := travel.session.spawn_pickup(stack.item_id, stack.count, travel.session.to_local(body.global_position))
+		if item != null:
+			item.hold_stack(stack, body.inventory)
 
 
 func _note_lying() -> void:

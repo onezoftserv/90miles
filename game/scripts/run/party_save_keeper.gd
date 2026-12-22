@@ -44,7 +44,7 @@ func go_on(run: Dictionary) -> void:
 			session.restore_removed([run["players"][other]["name"]], [run["players"][other]["cause"]])
 	RunSnapshot.put(travel, run["state"])
 	_meet_book(_mine["key"], CoopSession.HOST_ID)
-	_fill_bag(_mine["bag"], _body())
+	var over: Array[InventorySlot] = _fill_bag(_mine["bag"], _body())
 	_sky_in(run)
 	if run["landing"].is_empty():
 		begin()
@@ -52,6 +52,10 @@ func go_on(run: Dictionary) -> void:
 		# The others' ids are of connections long gone: each lands as they come in.
 		run["landing"]["arrivals"] = {CoopSession.HOST_ID: run["landing"]["arrivals"].get(CoopSession.HOST_ID, {})}
 		travel.land_again(run["landing"])
+	if not over.is_empty():
+		if _arrival["players"].has(id):
+			_arrival["players"][id]["bag"].append_array(RunSnapshot.stacks_out(over))
+		_lay_at_feet(over, _body())
 	_go_on_with_stay(run["stay_s"])
 
 
@@ -194,7 +198,7 @@ func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 	RunSnapshot.put_own(travel, row["state"], body)
 	RunSnapshot.meet_again(travel, row["key"], body.get_instance_id())
 	_meet_book(row["key"], peer_id)
-	_fill_bag(row["bag"], body)
+	_lay_at_feet(_fill_bag(row["bag"], body), body)
 	var oficio := Oficio.of(body)
 	if oficio != null:
 		oficio._changed()

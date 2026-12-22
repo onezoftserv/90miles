@@ -126,6 +126,34 @@ func test_the_squall_comes_when_it_was_due() -> void:
 	assert_eq(pressure.dry_left_s, 0.0, "no opening grace again")
 
 
+# 4
+func test_what_does_not_fit_the_bag_is_laid_at_the_feet() -> void:
+	_shell.start_solo()
+	var bag: Inventory = _body().inventory
+	for slot: InventorySlot in bag.slots:
+		slot.clear()
+		slot.item_id = &"rope"
+		slot.count = 1
+	bag.slots[0].item_id = &"jaba_amarrada"
+	bag.slots[0].bundle = _stacks(&"machete", 1) + _stacks(&"caldero", 1) + _stacks(&"cancionero", 1)
+	_shell.travel.travel(_shell.travel.next_id())
+	await wait_process_frames(3)
+	# Four things laid down, the jaba opened into the room they left.
+	for index: int in range(1, 5):
+		_shell.session.spawn_pickup(&"rope", 1, _body().position)
+		bag.slots[index].clear()
+	var inside: Array[InventorySlot] = bag.slots[0].bundle
+	bag.slots[0].clear()
+	for index: int in inside.size():
+		bag.slots[index] = inside[index]
+	var ropes: int = _bag(&"rope") + _lying(&"rope")
+	for again: int in 2:
+		await _close_and_go_on()
+		for id: StringName in [&"machete", &"caldero", &"cancionero"]:
+			assert_eq(_bag(id) + _lying(id), 1, "%s, time %d" % [id, again])
+		assert_eq(_bag(&"rope") + _lying(&"rope"), ropes)
+
+
 func _stove() -> RaftStove:
 	return _shell.session.get_node(NodePath("%s/%s" % [IslandTravel.RAFT_NAME, RaftStove.NODE_NAME])) as RaftStove
 
