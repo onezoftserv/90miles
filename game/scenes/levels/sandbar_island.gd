@@ -302,7 +302,11 @@ func furnish(session: CoopSession) -> void:
 	routes.route_started.connect(_on_route_started)
 	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without
 	# one); la-red-fantasma: a carrier whose starter POI the island holds (Vieja's ghost net) beside it.
-	routes.place_sightings(built.terrain, built.size, built.raft_site if built.raft_site.x >= 0 else built.solo_spawn, built.route_starts)
+	# cada-cosa-a-mano: the others clear of the ground the raft lies on.
+	var raft_ground: Array[Vector2i] = []
+	if built.raft_site.x >= 0:
+		raft_ground = IslandLayout.raft_ground(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site))
+	routes.place_sightings(built.terrain, built.size, built.raft_site if built.raft_site.x >= 0 else built.solo_spawn, built.route_starts, raft_ground)
 	# el-nido: the carrier's nest in the sand near her, when the island's roll gives one.
 	routes.place_nests(built, IslandRoutes.nest_seed(layout, journey_index), IslandRoutes.nest_avoid(built, layout, journey_index))
 	_place_raft_site()

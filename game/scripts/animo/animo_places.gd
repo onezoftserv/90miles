@@ -471,7 +471,29 @@ func _stand_piece(piece: SetPieceData, rng: RandomNumberGenerator, layout: Islan
 		free = free.filter(func(cell: Vector2i) -> bool: return _apart(cell, shore) > auras.place_clear_tiles)
 	if free.is_empty():
 		return
-	stand(piece, IslandLayout.cell_center(free[rng.randi_range(0, free.size() - 1)]))
+	var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+	# cada-cosa-a-mano: never on a heavy find or beside it (nobody could take hold of the engine under the
+	# altar): the nearest free cell that is not.
+	var finds: Array[Vector2i] = IslandLayout.with_round(HeavyLoads.laid_cells(_built, layout, index))
+	if finds.has(cell):
+		var clear: Array[Vector2i] = free.filter(func(other: Vector2i) -> bool: return not finds.has(other))
+		clear.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - cell).length_squared() < (b - cell).length_squared())
+		if not clear.is_empty():
+			cell = clear[0]
+	stand(piece, IslandLayout.cell_center(cell))
+
+
+## cada-cosa-a-mano: the cells the island's place, its rite points and its promise's candle are on (not the
+## crosses, which come and go).
+func cells_taken() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if place != null:
+		cells.append(CreatureNav.cell_of(place.position))
+	for point: RitePoint in points:
+		cells.append(CreatureNav.cell_of(point.position))
+	if promise_point != null:
+		cells.append(CreatureNav.cell_of(promise_point.position))
+	return cells
 
 
 ## cada-uno-en-su-lao: the cell of the POI `piece` is on `built` (`SetPieceData.stands_at_poi_id`), or
