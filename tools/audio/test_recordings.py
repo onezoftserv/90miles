@@ -148,6 +148,8 @@ SPEC_IDS = {
     "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel",
     # 2026-12-22, change el-casco-por-dentro: the wreck's rotten plates.
     "deck_creak", "deck_break",
+    # 2026-12-22, change el-animo-se-oye: a flock taking off, a sand crab, and Ánimo up and down.
+    "wings_up", "crab_scurry", "morale_up", "morale_down",
 }
 
 

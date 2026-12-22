@@ -1,13 +1,41 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="2_use"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 [ext_resource type="Texture2D" path="res://assets/art/items/cargador_solar.png" id="icon_cargador_solar"]
+
+[sub_resource type="Resource" id="Condition_day"]
+script = ExtResource("4_condition")
+kind = 25
+phase = 1
+
+[sub_resource type="Resource" id="Condition_clear"]
+script = ExtResource("4_condition")
+kind = 24
+
+[sub_resource type="Resource" id="Effect_morale"]
+script = ExtResource("3_effect")
+target = 3
+meter = 5
+amount = 6.0
+radius_tiles = 5.0
+limit = 2
+
+[sub_resource type="Resource" id="Use_charge"]
+script = ExtResource("2_use")
+action = 11
+time_s = 10.0
+spends_use = false
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_day"), SubResource("Condition_clear")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_morale")])
 
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_cargador_solar")
-description_es = "Un cargador solar con la plaquita rajada, de una mochila que trajo la resaca. Todavía carga, si el sol quiere."
-description_en = "A solar charger with a cracked little panel, from a backpack the tide brought in. It still charges, if the sun feels like it."
+description_es = "Un cargador solar con la plaquita rajada, y colgando del cable un celular sin línea de alguien que no llegó. Con el día claro le saca un par de canciones, una vez al día, y eso levanta el ánimo. De noche o nublao, na'."
+description_en = "A solar charger with a cracked little panel, and hanging off its cable a phone with no line, from someone who never made it. On a clear day it gets a couple of songs out of it, once a day, and that lifts your spirits. At night or under cloud, nothing."
 category = 6
 short_name_es = "cargador"
 short_name_en = "charger"
@@ -15,6 +43,7 @@ weight = 0.1
 spawn_weight = 0.0
 kept_overboard = true
 trade_value = 3
+uses = Array[ExtResource("2_use")]([SubResource("Use_charge")])
 id = &"cargador_solar"
 name_es = "Cargador solar"
 name_en = "Solar charger"

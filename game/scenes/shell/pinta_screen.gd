@@ -4,7 +4,8 @@ extends Control
 ## row that steps through its list on a press (or Enter, or right) and back on left, with the
 ## figure drawn beside them as it walks. "La de siempre" goes back to the slot's own look. Every
 ## change is saved at once (`changed`); Esc or "Volver" closes. It opens over Ajustes and over the
-## lobby. The clothing keeps the slot's colour in the run; the window shows the first slot's.
+## lobby. pelos-ganados: the hair row goes on with the hairs and hats this install's profile has won;
+## the ones left to win are never named. The clothing keeps the slot's colour in the run; the window shows the first slot's.
 
 ## The window is done and can go.
 signal closed
@@ -18,6 +19,7 @@ const HAIR_ROW: String = "Pelo: %s"
 const SLOT_TEXT: String = "La de siempre"
 const SLOT_NOTE: String = "Ahora: la pinta de siempre."
 const OWN_NOTE: String = "Ahora: tu pinta. La ropa lleva el color de tu puesto."
+const TO_WIN_NOTE: String = "Hay pelos y sombreros que se ganan en el camino."
 const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
 ## The preview's scale and the slot whose colour it wears (slot 0, ramp row 1).
 const PREVIEW_SCALE: float = 3.0
@@ -25,6 +27,8 @@ const PREVIEW_SLOT_ROW: int = 1
 const PREVIEW_ANIMATION: StringName = &"walk_down"
 
 var settings: GameSettings
+## The install's profile, beside its settings: what it has won.
+var perfil: Perfil = null
 
 @onready var body_button: Button = %BodyRow
 @onready var skin_button: Button = %SkinRow
@@ -62,6 +66,7 @@ func rows() -> Array[Button]:
 ## Shows `source`'s pinta and saves into it from now on.
 func ask(source: GameSettings) -> void:
 	settings = source
+	perfil = Perfil.load_from(Perfil.path_beside(source.path))
 	_show()
 	body_button.grab_focus()
 
@@ -75,7 +80,7 @@ func shown_pinta() -> String:
 
 ## Steps row `row` (0 body, 1 skin, 2 hair) by `direction` and saves.
 func step(row: int, direction: int) -> void:
-	_keep(Pinta.stepped(shown_pinta(), row, direction))
+	_keep(Pinta.stepped(shown_pinta(), row, direction, Estrenos.offered(perfil)))
 
 
 ## Back to the slot's own look.
@@ -103,7 +108,9 @@ func _show() -> void:
 	skin_button.text = Habla.t(SKIN_ROW) % words[1]
 	hair_button.text = Habla.t(HAIR_ROW) % words[2]
 	var own: bool = settings != null and not settings.pinta.is_empty()
-	note.text = OWN_NOTE if own else SLOT_NOTE
+	note.text = Habla.t(OWN_NOTE if own else SLOT_NOTE)
+	if Estrenos.left_to_win(perfil):
+		note.text += " " + Habla.t(TO_WIN_NOTE)
 	slot_button.disabled = not own
 	var look := Pinta.apply(BodyArt.standard().look_for_slot(0), pinta)
 	var composed := LookComposer.compose(look)

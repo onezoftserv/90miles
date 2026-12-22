@@ -1214,6 +1214,47 @@
       ]
     },
     {
+      "id": "wings_up",
+      "folder": "sfx",
+      "length_s": 0.9,
+      "about": "el-animo-se-oye, la desbandada: a flock takes off: wingbeats bunched at first, then thinning away.",
+      "parts": [
+        {"wave": "noise", "freq": 5000, "seed": 801, "lowpass": 1500, "highpass": 250, "length": 0.8, "volume": 0.8, "tremolo": {"rate": 13, "depth": 0.95}, "env": {"attack": 0.01, "decay": 0.2, "sustain": 0.5, "release": 0.5}},
+        {"wave": "noise", "freq": 7000, "seed": 802, "lowpass": 2200, "highpass": 500, "start": 0.09, "length": 0.75, "volume": 0.5, "tremolo": {"rate": 16, "depth": 0.95}, "env": {"attack": 0.01, "decay": 0.2, "sustain": 0.45, "release": 0.45}}
+      ]
+    },
+    {
+      "id": "crab_scurry",
+      "folder": "sfx",
+      "length_s": 0.45,
+      "about": "el-animo-se-oye, la desbandada: small legs over dry sand, then a scrape as it digs in.",
+      "parts": [
+        {"wave": "noise", "freq": 9000, "seed": 811, "highpass": 1800, "lowpass": 5200, "length": 0.26, "volume": 0.6, "tremolo": {"rate": 34, "depth": 1.0}, "env": {"attack": 0.005, "decay": 0.08, "sustain": 0.6, "release": 0.08}},
+        {"wave": "noise", "freq": 6000, "seed": 812, "highpass": 700, "lowpass": 2600, "start": 0.24, "length": 0.2, "volume": 0.5, "env": {"attack": 0.02, "decay": 0.06, "sustain": 0.4, "release": 0.1}}
+      ]
+    },
+    {
+      "id": "morale_up",
+      "folder": "sfx",
+      "length_s": 0.5,
+      "about": "el-animo-se-oye: Ánimo rises: two warm notes a major third up, like a hummed lift.",
+      "parts": [
+        {"wave": "triangle", "freq": 392.0, "length": 0.2, "volume": 0.6, "env": {"attack": 0.015, "decay": 0.06, "sustain": 0.6, "release": 0.08}},
+        {"wave": "triangle", "freq": 493.88, "start": 0.14, "length": 0.34, "volume": 0.6, "vibrato": {"rate": 5, "depth": 0.008}, "env": {"attack": 0.015, "decay": 0.08, "sustain": 0.55, "release": 0.2}}
+      ]
+    },
+    {
+      "id": "morale_down",
+      "folder": "sfx",
+      "length_s": 0.7,
+      "about": "el-animo-se-oye: Ánimo falls: a low note that sags a minor third, like a sigh.",
+      "parts": [
+        {"wave": "triangle", "freq": 293.66, "length": 0.24, "volume": 0.6, "env": {"attack": 0.02, "decay": 0.08, "sustain": 0.6, "release": 0.08}},
+        {"wave": "triangle", "freq": 246.94, "to": 220.0, "start": 0.2, "length": 0.48, "volume": 0.6, "env": {"attack": 0.02, "decay": 0.12, "sustain": 0.5, "release": 0.28}},
+        {"wave": "noise", "freq": 2500, "seed": 821, "lowpass": 700, "start": 0.2, "length": 0.45, "volume": 0.12, "env": {"attack": 0.08, "decay": 0.1, "sustain": 0.5, "release": 0.2}}
+      ]
+    },
+    {
       "id": "jetski_motor",
       "folder": "loops",
       "length_s": 2.0,

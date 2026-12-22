@@ -8,11 +8,15 @@ extends CreatureBrain
 ## the sea's south edge. While it covers the vessel, every rider aboard or tied is in it; a rider in
 ## the water is in it within `area_radius_tiles` of its middle. A rider who comes into it is STUNG;
 ## each second inside costs `damage` health. Steering the vessel out of its lane is the counter. It
-## never touches the vessel's integrity. Off a crossing it does nothing.
+## never touches the vessel's integrity. detalles-de-la-fauna: with a navigator aboard (CrossingDrift's
+## rule: a Maestro, Navegación 2, or compass and charts) it is CALLED while it is still up to
+## CALL_AHEAD_TILES past the north edge: its lane is known and every peer's HUD says where it comes. Off a crossing it does nothing.
 
 enum State {
 	WAIT,
 	DRIFT,
+	## Still out of sight, its lane called by a navigator aboard. The last, so the two before keep their ids.
+	CALLED,
 }
 
 ## It starts down the sea between these fractions of the crossing's length.
@@ -22,6 +26,8 @@ const START_TO: float = 0.55
 const LANE_SPREAD_TILES: float = 2.0
 ## Waiting, it sits this far past the sea's north edge, beyond its own radius.
 const HIDE_PX: float = 16.0
+## A navigator sees it this many tiles before it comes in.
+const CALL_AHEAD_TILES: float = 10.0
 
 ## Its lane (tiles, like a beat's) and when it starts down (crossing time).
 var lane: float = 0.0
@@ -32,7 +38,7 @@ var _y: float = 0.0
 
 
 func names() -> Array[StringName]:
-	return [&"WAIT", &"DRIFT"]
+	return [&"WAIT", &"DRIFT", &"CALLED"]
 
 
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
@@ -47,8 +53,10 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		lane = crossing.steer.position + world.rng.randf_range(-LANE_SPREAD_TILES, LANE_SPREAD_TILES)
 		_y = crossing.sea_rect().position.y - radius_px - HIDE_PX
 	match state:
-		State.WAIT:
+		State.WAIT, State.CALLED:
 			creature.position = Vector2(_x(crossing), _y)
+			if state == State.WAIT and crossing.elapsed_s + 0.0001 >= start_s - call_lead_s(crossing) and navigator_aboard(crossing):
+				enter(State.CALLED)
 			if crossing.elapsed_s + 0.0001 >= start_s:
 				_y = crossing.sea_rect().position.y - radius_px
 				enter(State.DRIFT)
@@ -85,6 +93,39 @@ func covers(creature: Creature, crossing: Crossing, peer: int, body: PlayerBody)
 		Crossing.Rider.IN_WATER:
 			return body.global_position.distance_to(creature.position) <= creature.data.area_radius_tiles * CreatureNav.TILE
 	return false
+
+
+## The seconds the bloom takes to drift CALL_AHEAD_TILES.
+static func call_lead_s(crossing: Crossing) -> float:
+	var speed: float = crossing.beat_speed_px()
+	return CALL_AHEAD_TILES * CreatureNav.TILE / speed if speed > 0.0 else 0.0
+
+
+## Whether a living rider aboard can read the water ahead.
+static func navigator_aboard(crossing: Crossing) -> bool:
+	for body: PlayerBody in CrossingDrift.riders_aboard(crossing):
+		if crossing.drift.is_navigator(body):
+			return true
+	return false
+
+
+## Every peer: the bloom called on `crossing` and still out of sight, or null.
+static func called_on(crossing: Crossing) -> Creature:
+	var on: CoopSession = crossing.session()
+	if on == null or not is_instance_valid(on.entities):
+		return null
+	for node: Node in on.entities.get_children():
+		var creature := node as Creature
+		if creature != null and creature.data != null and creature.data.behavior == CreatureData.Behavior.DRIFT_FIELD and creature.state_id == State.CALLED and not creature.is_queued_for_deletion():
+			return creature
+	return null
+
+
+## Every peer: where a called bloom comes: -1 west of the vessel, 1 east of it, 0 on it.
+static func side_of(creature: Creature, crossing: Crossing) -> int:
+	var off_px: float = creature.position.x - crossing.deck_center().x
+	var reach_px: float = crossing.deck_rect().size.x * 0.5 + creature.data.area_radius_tiles * CreatureNav.TILE
+	return 0 if absf(off_px) < reach_px else signi(roundi(off_px))
 
 
 func _x(crossing: Crossing) -> float:

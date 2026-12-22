@@ -47,21 +47,22 @@ const SPEC_IDS: PackedStringArray = [
 	# (plane_engine, a loop on the effects bus like the drone's), heard while the plane is over the island.
 	# 2026-12-22, change los-pasos: re-pinned on purpose, the bank gains a step for each ground (step_brush,
 	# step_mud, step_rock, step_steel, step_wet, step_wood).
+	# 2026-12-22, change el-animo-se-oye: re-pinned on purpose, the bank gains four generated one-shots: a
+	# flock taking off (wings_up), a sand crab (crab_scurry), and Ánimo up and down (morale_up, morale_down).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
-	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "deck_break", "deck_creak", "dog_bark", "dog_growl",
-	"dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light",
-	"footstep", "generator_cough", "generator_hum", "gofast_motor", "gull_scream", "gull_squawk", "hit_fish",
-	"hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting",
-	"jetski_motor", "keepsake_pick", "laguna", "landing_tune", "line_bite", "line_snap", "locker_open",
-	"lost_tune", "loudhailer", "monte", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch",
-	"music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
-	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "plane_engine", "radio_concurso", "radio_faena",
-	"radio_sintonia", "raft_hit", "rain", "refuse", "remora_suck", "rite_bell", "rooster", "sea", "shark_lunge",
-	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "step_brush", "step_mud",
-	"step_rock", "step_steel", "step_wet", "step_wood", "surf", "swell_call",
-	"swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge",
-	"trade_done", "ui_tick", "use_done", "voice_call", "whale_blow", "wind", "work_leaf", "work_sand",
-	"work_wood",
+	"compass_rattle", "crab_click", "crab_scurry", "creature_death", "cutter_siren", "deck_break", "deck_creak",
+	"dog_bark", "dog_growl", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo",
+	"fire_light", "footstep", "generator_cough", "generator_hum", "gofast_motor", "gull_scream", "gull_squawk",
+	"hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting",
+	"jetski_motor", "keepsake_pick", "laguna", "landing_tune", "line_bite", "line_snap", "locker_open", "lost_tune",
+	"loudhailer", "monte", "morale_down", "morale_up", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch",
+	"munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
+	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "plane_engine", "radio_concurso",
+	"radio_faena", "radio_sintonia", "raft_hit", "rain", "refuse", "remora_suck", "rite_bell", "rooster", "sea",
+	"shark_lunge", "smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "step_brush",
+	"step_mud", "step_rock", "step_steel", "step_wet", "step_wood", "surf", "swell_call", "swell_crash",
+	"swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "trade_done",
+	"ui_tick", "use_done", "voice_call", "whale_blow", "wind", "wings_up", "work_leaf", "work_sand", "work_wood",
 ]
 const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "generator_hum", "jetski_motor", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "plane_engine", "radio_concurso", "radio_faena", "rain", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.

@@ -90,7 +90,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Hicaco (coco plum) | +8, thirst +3 | Safe; the dunes' coco plum |
 | Guanábana (rare) | +25, thirst +15, morale +10 | Grandmother's fruit |
 | Noni | +5 hunger, heals 10, cures poison | Smells like vomit, works |
-| Sábila (aloe) | Stops bleeding and heals 5 at once, on you or a bleeding teammate within 1 tile; refused at full health with nothing to cure. Its sunburn cure waits for a sunburn source (`bleeding-and-sabila`, owner 2026-11-15) | Known to any Cuban over 40, so always identified (`aloe`) |
+| Sábila (aloe) | Stops bleeding, cures sunburn and a jellyfish's sting (`detalles-de-la-fauna`), and heals 5 at once, on you or a bleeding teammate within 1 tile; refused at full health with nothing to cure. | Known to any Cuban over 40, so always identified (`aloe`) |
 | Hongo de playa | 40% hallucinations for 2 min, 60% +10 hunger | A coin flip. Ramón sells it on the first reef; with a raw fish in the bag its first use rubs it in (6 s) and makes the *carnada dormilona* anywhere, no bench (`todo-aparece`) |
 | Hierba de tabaco silvestre | Morale +10 when smoked (needs fire) | Ex-militar identifies on sight |
 
@@ -107,7 +107,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Net | In hand: cast in the shallows (5 s, 0–3 fish), or thrown over night crabs it tangles them 8 s, tears 3 uses and must be untangled (`enredado`); set on the sand (1.5 s) it is a trap overnight like the snare (`el-lazo`) | 15 | Washed up on about 1 island in 3; captain's chest, Ramón |
 | Snare | Pressed on a cornered hutía, catches it. Set on beach, dune or scrub (1.5 s hold; it lies as a pick-up with its uses): a land crab that came within 8 tiles during 60 s of night or more is a raw crab beside it at dawn on half the dawns (× the setter's Pesca luck), 1 s to take out, Pesca practice; 1 use a catch (`el-lazo`) | 10 | Craft at the bench: driftwood + rope, 10 s (`todo-aparece`) |
 | Pliers | Pull nails (in hand at the freighter's plates: 2 nails a 4 s pull, four pulls, a use each, `la-trocha-y-el-alicate`), open cans, repair (in hand: every repair hold halved, no wear); building ×1.5 | 50 | Buried caches, rare (`todo-aparece`); Mecánico start once built |
-| Binoculars | Spot islands at any time of day; reveals routes | — | Rock cairn, captain's chest |
+| Binoculars | Spot islands at any time of day; reveals routes | — | Rock cairn, captain's chest (built, `el-cofre-del-capitan`) |
 | Compass | Steer on crossings | — | Lighthouse, Caridad |
 | Charts | Gulf Stream route; island layouts for the chain (carried, they chart the whole island the party stands on in the run menu's map, never a secret one) | — | Caridad (quest) |
 | Mirror | Signal boats by day; shiny | — | Observation post |
@@ -156,7 +156,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Gloves (cloth) | Oysters and traps without bleeding | — |
 | Sunglasses (shiny) | Binoculars work in scorching calm glare | Barracuda |
 | Military belt | +2 inventory slots | Ex-militar start |
-| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Only one, hanging on the lean-to of the secret cay |
+| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Worn once, everyone in the party keeps it for *Tu pinta* (`pelos-ganados`). Only one, hanging on the lean-to of the secret cay |
 
 Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube; all but the fuel jug have shipped since, sugar with `el-milordo`). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
 
@@ -176,7 +176,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Flare (×2) | Signal-boat route at night, 100% boats notice, 100% patrols notice. Built by `bengala` as a thrown decoy ("Tirar", one use): it lands 7 tiles the way you face and burns 40 s; a patrol boat in sight within 18 tiles goes to look at it and spots nobody while it burns. Today from a buried cache, the mangrove's tour boat (1), a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) | Pick who sees it |
 | Radio (dead) | Nothing until a battery; then the radio fragments. Built by `la-onda-corta` (2026-12-15) as El Loco's radio in the rocky key's cave mouth, a fitting and not an item: a truck battery within a tile and a half powers it, and a 3 s hold (*Sintonizar el radio*) catches the next broadcast, an hour of clock (30 s) apart | |
 | Car battery | Powers the radio or charges Yunior's phone. Built as the truck battery (`wreck_battery`, a heavy find, `lo-pesao`): rolled on reefs, and since `la-onda-corta` (2026-12-15) one lies in El Loco's cave on every rocky key, 2 tiles from his radio; dragged beside it, set down or carried, it powers the radio. Yunior's phone charges by the solar charger instead | Heavy (10) |
-| Solar charger | Charges the phone over a full day | Captain's chest |
+| Solar charger | Built as `cargador_solar`: Yunior's errand (`los-encargos`), and since `el-cofre-del-capitan` (2026-12-22) CHARGE ("Cargar") 10 s, by day under a clear sky: +6 morale to every player within 5 tiles, once a day, never spent, no noise | Captain's chest; beside a flotsam line while Yunior is along |
 | VHF handset | Call the Miami fisherman once, far chains only. Built by `el-canal-68` (2026-12-15) as `vhf`: CALL ("Llamar") 3 s, held only on a far or final island (the condition `DISTANCE_BAND_IS` far or final: the storm key, the shipwreck, the last bar, the buoy); its one charge spent, it sets the run flag `pescador_radio` and every player reads his answer ("Aquí el 68, te copio. Antes del arrecife salgo a buscarlos."), and he comes on the Strait in the last patrol's place. Nearer in the call is refused with "Pura estática. Desde aquí no se oye a nadie." and the handset kept. Weight 1 | Contraband in Cuba, wrapped in nylon, a «68» taped on its back. Built: one under the roof of the fishing village's middle house (the village comes on about one coast cay in three) |
 | GPS (dead battery) | With the car battery: shows your real position once | Overshoot insurance |
 | Expired medicine | 50% heals 30, 50% nothing, 10% poison | A Médico reads the label |
@@ -212,17 +212,17 @@ Readable items. Important ones (marked AI) are generated per run.
 
 | Text | Where | AI |
 | --- | --- | --- |
-| La libreta de Ramón | Ramón's boat | AI |
+| La libreta de Ramón | Beside him on island 3. Built by `los-papeles-que-faltan` (2026-12-22): `libreta_ramon`, four rafts he sold rope to, the next one a read | AI (v2); HW now |
 | El diario del Período Especial | Camp ruins. Built by `el-diario-y-el-sobre` (2026-12-15): `diario_periodo_especial`, beside the mangrove's old camp on its hardwood hammock, once a run; four handwritten days, one a read, in order | AI (v2); HW now |
 | Las cartas de la Yuma | El ahogado, wreck hull | AI |
-| La lista | Lighthouse wall | AI |
+| La lista | Lighthouse wall. Built by `los-papeles-que-faltan` (2026-12-22): `la_lista`, a copy of the names, by the tower, read whole | AI (v2); HW now |
 | Bottle note | Any beach. Built by `las-botellas` (2026-12-16): `bottle_note`, *Una botella con papeles*, beside the flotsam line of the first generated island, once a run; four handwritten papers in four hands, the next one a read (ninety miles, the cousin carried to Carolina, the packing list, the curse at the current) | AI (v2); HW now |
 | Reply bottle (to your own note) | Later island | AI |
 | Wall slogan | Bunkers, wrecks. Built as island signs (the coast cay's post, the fishing village) and the consignas walls; none quotes a real person (`las-botellas`, 2026-12-16, swapped the post's one that did for the gusano slogan and its reply) | HW |
 | Radio fragment | Radio + battery. Built by `la-onda-corta` (2026-12-15): four broadcasts on the cave's radio data (`pois/cueva_de_la_radio.tres`), heard and never carried: each listener within 8 tiles reads it on the note label, 10 Ánimo the first hearing of a stay | HW |
-| Tourist menu board | Tourist wreck | HW |
+| Tourist menu board | Tourist wreck. Built by `los-papeles-que-faltan` (2026-12-22): `menu_lancha`, not at the river mouth | HW |
 | Patrol logbook page | Patrol dinghy. Built by `la-chalupa` (2026-12-16): `bitacora_guardia`, *Hoja de la bitácora de la guardia*, given to the player who steals the guard's dinghy (nothing when it does not fit their bag); four watches of the patrol boat's log in formal Spanish, the next unread one a read | HW |
-| Yunior's school notebook | Yunior | HW |
+| Yunior's school notebook | Yunior. Built by `los-papeles-que-faltan` (2026-12-22): `cuaderno_yunior`, his thanks for the solar charger; four pages of homework | HW |
 | Captain's log (the freighter) | Captain's cabin | HW |
 | Se vende (note) | The raft-for-sale POI on sandbar and coast cays | HW |
 | El fallo del pilote (the board) | The piling off the final sandbar | HW |

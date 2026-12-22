@@ -436,8 +436,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"yunior_charger_done_2"
 speaker_id = &"yunior"
-text_es = "Ahora na' más falta señal. En el último cayo seguro que hay, que desde allí ya se ve la Yuma."
-text_en = "Now we just need signal. The last cay's bound to have some, you can see the Yuma from there."
+text_es = "Na' más falta señal, y en el último cayo hay seguro. Toma, mi libreta de la escuela: cuídamela tú, que yo la mojo."
+text_en = "Now we just need signal, the last cay's got to have some. Here, my school notebook: you keep it, I get it wet."
 emotion = 5
 
 [sub_resource type="Resource" id="State_yunior_el_telefono_done"]

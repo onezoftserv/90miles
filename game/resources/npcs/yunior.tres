@@ -64,6 +64,11 @@ description_en = "Give Yunior a solar charger."
 conditions = Array[ExtResource("8_condition")]([SubResource("Condition_charger")])
 on_complete = Array[ExtResource("9_effect")]([SubResource("Effect_take_charger")])
 
+[sub_resource type="Resource" id="Effect_notebook"]
+script = ExtResource("9_effect")
+kind = 8
+ref_id = &"cuaderno_yunior"
+
 [sub_resource type="Resource" id="Quest_el_telefono"]
 script = ExtResource("6_quest")
 id = &"yunior_el_telefono"
@@ -72,6 +77,7 @@ name_en = "The phone"
 description_es = "Yunior pone al sol un teléfono muerto pa' que cargue. Con un cargador de verdad, en el último cayo le da un timbrazo a la mamá."
 description_en = "Yunior sets a dead phone in the sun to charge. With a real charger, on the last cay he gives his mom a ring."
 steps = Array[ExtResource("7_step")]([SubResource("Step_give_charger")])
+rewards = Array[ExtResource("9_effect")]([SubResource("Effect_notebook")])
 
 [sub_resource type="Resource" id="Condition_watch_held"]
 script = ExtResource("8_condition")

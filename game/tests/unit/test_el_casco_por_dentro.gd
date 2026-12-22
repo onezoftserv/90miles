@@ -119,7 +119,7 @@ func test_every_room_is_reached_on_foot_and_no_wall_is() -> void:
 func test_the_loot_lies_in_its_rooms_and_nothing_else_aboard() -> void:
 	var home: Dictionary[StringName, StringName] = {
 		&"nails": &"cocina", &"canned_food": &"cocina", &"caldero": &"cocina", &"azucar": &"cocina",
-		&"cloth": &"campamento", &"binoculars": &"camarote",
+		&"cloth": &"campamento",
 	}
 	for seed_value: int in SEEDS:
 		var island := _island(seed_value)
@@ -134,7 +134,7 @@ func test_the_loot_lies_in_its_rooms_and_nothing_else_aboard() -> void:
 			assert_eq(plan.room_at(pickup["cell"] - origin), &"campamento" if id == &"rope" else home.get(id, &"none"), "seed %d: the %s's room" % [seed_value, id])
 		assert_between(aboard.get(&"azucar", 0), 1, 2, "seed %d: the sugar" % seed_value)
 		aboard.erase(&"azucar")
-		assert_eq(aboard, {&"nails": 8, &"canned_food": 3, &"caldero": 1, &"cloth": 2, &"rope": 1, &"binoculars": 1} as Dictionary[StringName, int], "seed %d: what the ship pays" % seed_value)
+		assert_eq(aboard, {&"nails": 8, &"canned_food": 3, &"caldero": 1, &"cloth": 2, &"rope": 1} as Dictionary[StringName, int], "seed %d: what the ship pays" % seed_value)
 
 
 func test_a_row_for_a_room_the_island_lacks_fits_nowhere() -> void:

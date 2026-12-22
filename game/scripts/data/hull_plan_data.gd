@@ -36,6 +36,13 @@ const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## Spot name -> what is written there (a scrawl on a bulkhead): a sign the island's text carries like
 ## any other. The sign's `glyph` is the writer's to give and stays empty here.
 @export var signs: Dictionary[StringName, IslandSignData] = {}
+## el-cofre-del-capitan: set piece id -> the spot it stands at aboard (the captain's chest in the cabin).
+## Its own dice still say whether it stands (SetPieceSites.rolled), and no pick-up is laid on its cell.
+@export var set_pieces: Dictionary[StringName, StringName] = {}
+
+
+func get_reference_fields() -> Dictionary[StringName, StringName]:
+	return {&"set_pieces": &"set_pieces"}
 
 
 func size() -> Vector2i:
@@ -88,6 +95,16 @@ func origin_from(anchor: Vector2i) -> Vector2i:
 	return anchor - spot(&"anchor")
 
 
+## The island cell of each set piece aboard a ship whose POI stands at `anchor`, by set piece id.
+func set_piece_cells(anchor: Vector2i) -> Dictionary[StringName, Vector2i]:
+	var cells: Dictionary[StringName, Vector2i] = {}
+	for piece_id: StringName in set_pieces:
+		var cell: Vector2i = spot_on(set_pieces[piece_id], anchor)
+		if cell != NO_CELL:
+			cells[piece_id] = cell
+	return cells
+
+
 ## What is wrong with the plan, one line each; empty when it can be stamped.
 func problems() -> PackedStringArray:
 	var found := PackedStringArray()
@@ -112,4 +129,7 @@ func problems() -> PackedStringArray:
 	for spot_name: StringName in signs:
 		if spot(spot_name) == NO_CELL:
 			found.append("the sign at %s has no spot" % spot_name)
+	for piece_id: StringName in set_pieces:
+		if room_at(spot(set_pieces[piece_id])).is_empty():
+			found.append("set piece %s stands in no room" % piece_id)
 	return found
