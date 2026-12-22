@@ -68,6 +68,14 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export_range(0.0, 1.0, 0.01) var swell_pan: float = 0.6
 ## This peer's own player swept off the deck by the swell.
 @export var swell_swept_id: StringName = &"big_splash"
+## el-palo-arde: the tarp sail set or furled, torn off its yard, and crackling every `mast_crackle_s` while
+## it burns there; and a bolt of the squall falling in the sea.
+@export var sail_cloth_id: StringName = &"sail_cloth"
+@export var sail_rip_id: StringName = &"sail_rip"
+@export var mast_fire_id: StringName = &"smoke_crackle"
+@export var mast_crackle_s: float = 1.1
+@export var bolt_splash_id: StringName = &"big_splash"
+@export var bolt_splash_db: float = -4.0
 
 @export_group("People")
 ## el-griterio: a boatman's motor fixed (BoatmanKeeper.fixed_of turning true): it catches.

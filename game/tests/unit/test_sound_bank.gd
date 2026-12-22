@@ -54,6 +54,8 @@ const SPEC_IDS: PackedStringArray = [
 	# domino on the table.
 	# 2026-12-22, change el-bote-del-68: re-pinned on purpose, the bank gains the Miami fisherman's
 	# diesel (pesquero_motor, a loop on the effects bus like the patrol motor's).
+	# 2026-12-22, change el-palo-arde: re-pinned on purpose, the bank gains two generated one-shots: the
+	# tarp sail set or furled (sail_cloth) and torn off its yard (sail_rip).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
 	"campana_boya", "compass_rattle", "crab_click", "crab_scurry", "creature_death", "cutter_siren", "deck_break",
 	"deck_creak", "dog_bark", "dog_growl", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada",
@@ -64,7 +66,7 @@ const SPEC_IDS: PackedStringArray = [
 	"morale_up", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch", "murmullo", "music_boss",
 	"music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night", "oar_stroke", "page_turn",
 	"patrol_motor", "pesquero_motor", "pickup", "picua_dart", "plane_engine", "radio_concurso", "radio_faena", "radio_sintonia",
-	"raft_hit", "rain", "ranas", "refuse", "remora_suck", "rite_bell", "rompiente", "rooster", "sea", "shark_lunge",
+	"raft_hit", "rain", "ranas", "refuse", "remora_suck", "rite_bell", "rompiente", "rooster", "sail_cloth", "sail_rip", "sea", "shark_lunge",
 	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "step_brush", "step_mud",
 	"step_rock", "step_steel", "step_wet", "step_wood", "surf", "swell_call", "swell_crash", "swim_stroke", "swing",
 	"thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "trade_done", "ui_tick", "use_done",

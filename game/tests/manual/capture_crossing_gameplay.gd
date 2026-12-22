@@ -11,6 +11,9 @@ extends Node
 ## With `--sea` it saves the waterspout and the sargassum instead, ahead of the raft, beside it and
 ## past it, and a long line spoken aboard.
 ## With `--swell` it saves a swell coming in from the west and rolling on under the raft.
+## With `--sights` it saves everything that floats by out of reach (lo-que-pasa-flotando), one after another.
+## With `--storm` it saves a squall's lightning and the bolt on the mast of a sail left set.
+## With `--fisherman` it saves the Miami fisherman's boat coming, towing and leaving.
 ## With `--fauna=<id>` it saves a crossing with nothing on it but that creature, every 2 s.
 ## With `rolled` set (capture_crossing_timeline.tscn) it keeps the shell's rolled plan instead, rides
 ## it idle and prints the timeline second by second: what is on the sea and the rider's choices then
@@ -27,6 +30,9 @@ const K := CrossingBeat.Kind
 var _out_dir: String = ProjectSettings.globalize_path("user://crossing_gameplay_captures")
 var _sea: bool = false
 var _swell: bool = false
+var _sights: bool = false
+var _storm: bool = false
+var _fisherman: bool = false
 var _fauna: StringName = &""
 var _crossing: Crossing
 var _body: PlayerBody
@@ -38,6 +44,9 @@ func _ready() -> void:
 			_out_dir = arg.trim_prefix("--out=")
 		_sea = _sea or arg == "--sea"
 		_swell = _swell or arg == "--swell"
+		_sights = _sights or arg == "--sights"
+		_storm = _storm or arg == "--storm"
+		_fisherman = _fisherman or arg == "--fisherman"
 		if arg.begins_with("--fauna="):
 			_fauna = StringName(arg.trim_prefix("--fauna="))
 	DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -70,6 +79,27 @@ func _ready() -> void:
 		for shot: int in 12:
 			await _until(4.0 + shot * 0.5)
 			_save("swell_%02d" % shot)
+		get_tree().quit()
+		return
+	if _sights:
+		_line_up_sights()
+		for shot: int in 13:
+			await _until(3.0 + shot * 4.0)
+			_save("sights_%02d" % shot)
+		get_tree().quit()
+		return
+	if _storm:
+		_crossing.tie(1)
+		_crossing.lightning.fell.connect(func(_point: Vector2, strike: int) -> void: _save_soon("bolt_%d" % strike))
+		for shot: int in 32:
+			await _until(7.0 + shot * 0.5)
+			_save("storm_%02d" % shot)
+		get_tree().quit()
+		return
+	if _fisherman:
+		for shot: int in 14:
+			await _until(6.0 + shot * 3.0)
+			_save("fisherman_%02d" % shot)
 		get_tree().quit()
 		return
 	if _sea:
@@ -116,6 +146,21 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+# Every sight of the table on the sea, one each four seconds, on alternate sides.
+func _line_up_sights() -> void:
+	var sights := _crossing.get_node(^"Sights") as CrossingSights
+	sights._process(0.0)
+	sights.passing.clear()
+	for index: int in sights.table.sights.size():
+		sights.passing.append({"sight": sights.table.sights[index], "time_s": 5.0 + index * 4.0, "lane": 8.0 if index % 2 == 0 else -8.0, "peer": 1})
+
+
+# A picture two frames after the call: what a signal has just set drawing.
+func _save_soon(capture: String) -> void:
+	await _frames(2)
+	_save(capture)
+
+
 # The sandbar's raft, built and launched, on the hand-written plan.
 # The raft with nobody but one creature off its side, from its coming to its going.
 func _show_fauna() -> void:
@@ -148,6 +193,9 @@ func _launch_raft(session: CoopSession) -> Crossing:
 	if not session.start_route_for(1, &"raft"):
 		return null
 	var crossing := session.get_node_or_null(NodePath(Crossing.node_name_for(0))) as Crossing
+	if crossing != null and _storm:
+		crossing.fittings.append(&"raft_vela")
+		crossing.sail.refit(crossing)
 	if crossing != null and not rolled:
 		var tuning := CrossingTuning.standard()
 		var beats: Array[RefCounted] = [
@@ -165,11 +213,15 @@ func _launch_raft(session: CoopSession) -> Crossing:
 				CrossingBeat.create(11.0, K.DEBRIS, 6, CrossingBeat.SARGASSUM),
 				CrossingBeat.create(12.0, K.ROCK, -4, CrossingBeat.WATERSPOUT),
 			]
-		if not _fauna.is_empty():
+		if not _fauna.is_empty() or _sights:
 			beats = []
+		if _storm:
+			beats = [CrossingBeat.create(3.0, K.SQUALL_WARN, 0), CrossingBeat.create(8.0, K.SQUALL, 0)]
+		if _fisherman:
+			beats = [CrossingBeat.create(12.0, K.FISHERMAN, 0)]
 		if _swell:
 			beats = [CrossingBeat.create(8.0, K.SWELL, 0, CrossingBeat.Side.WEST)]
-		crossing.plan = CrossingPlan.create(30.0 if _fauna.is_empty() else 60.0, beats)
+		crossing.plan = CrossingPlan.create(60.0 if _sights or _fisherman or not _fauna.is_empty() else 30.0, beats)
 	return crossing
 
 

@@ -55,3 +55,15 @@ The sounds of the flock, the crab and the Ánimo messages were already being bui
 `el-golpe-dibujado`, before on the left:
 
 ![the big swell coming and landing, and a trail cut through the mangrove, before and after](golpe_y_trocha_before_after.png)
+
+## The second round, the same afternoon
+
+What landed after the first pass, photographed the same way (`capture_islands --parajes=…`, `capture_crossing_gameplay --sights`, `--storm` and `--fisherman`, `capture_menus`): the wreck's rooms, the drowned man and the sunken engine, the seven new reef scenes, what floats by on a crossing, the Miami fisherman, lightning at sea, the conch horn and the mirror, and the new screens.
+
+It matches the rest, but for three things, worst first:
+
+1. **Lightning at sea**: a sail struck by a bolt is said to burn and is drawn as torn blue rags, a bolt in the water leaves the water flat, and the sail has no sound at all. *Fixed in `el-palo-arde`.*
+2. **The signal mirror**: it calls the fishing boat at noon and no light is seen.
+3. **The Finales page** is a list of names, though every ending has a picture.
+
+![a bolt on the sail, before and after](palo_before_after.png)

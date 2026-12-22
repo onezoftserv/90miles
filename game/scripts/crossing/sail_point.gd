@@ -7,7 +7,8 @@ extends Interactable
 ## other job aboard, for a longer hold. Both only report the hold; the host's CrossingSail decides.
 ## The mast point also draws the mast and the sail as this peer has it (drawing only): the
 ## sandbar's blue tarp hung square from a yard, set, furled on the yard or torn to strips, one frame
-## each of the sail sheet (art-balsa), the mast's foot on the point.
+## each of the sail sheet (art-balsa), the mast's foot on the point; el-palo-arde: black rags on a charred
+## yard once a bolt has burnt it.
 
 const ART: SpriteFrames = preload("res://assets/art/structures/raft_sail_frames.tres")
 ## The mast's foot is the sheet's bottom row.
@@ -19,7 +20,7 @@ var crossing: Crossing = null
 var sail: CrossingSail = null
 var is_seat: bool = false
 
-var _drawn: int = -1
+var _drawn: StringName = &""
 
 
 func _ready() -> void:
@@ -36,8 +37,8 @@ func _physics_process(_delta: float) -> void:
 		var rider := _lone_rider()
 		if rider != null and not rider.intent.interact_held:
 			global_position = rider.global_position
-	elif _drawn != sail.code():
-		_drawn = sail.code()
+	elif _drawn != look():
+		_drawn = look()
 		queue_redraw()
 
 
@@ -77,7 +78,7 @@ func _draw() -> void:
 	PropLook.draw(self, ART, look(), ART_FOOT_PX)
 
 
-## The sail's frame for its state: set, furled or ripped (none when there is no sail).
+## The sail's frame for its state: set, furled, ripped or burnt (none when there is no sail).
 func look() -> StringName:
 	if sail == null:
 		return &""
@@ -87,5 +88,6 @@ func look() -> StringName:
 		CrossingSail.State.FURLED:
 			return &"furled"
 		CrossingSail.State.RIPPED:
-			return &"ripped"
+			var bolts: SeaLightning = crossing.lightning if is_instance_valid(crossing) else null
+			return &"burnt" if bolts != null and bolts.sail_is_ash() else &"ripped"
 	return &""

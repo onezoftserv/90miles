@@ -1649,6 +1649,30 @@
         {"wave": "sine", "freq": 174, "volume": 0.2, "tremolo": {"rate": 6, "depth": 0.9}},
         {"wave": "noise", "freq": 3000, "seed": 822, "highpass": 250, "lowpass": 1400, "volume": 0.14, "tremolo": {"rate": 6, "depth": 0.7}}
       ]
+    },
+    {
+      "id": "sail_cloth",
+      "folder": "sfx",
+      "length_s": 0.6,
+      "about": "el-palo-arde, the tarp sail set or furled: two heavy snaps of wet canvas and a rope running through its knot.",
+      "parts": [
+        {"wave": "noise", "freq": 5200, "seed": 841, "lowpass": 1500, "highpass": 140, "length": 0.16, "volume": 0.9, "env": {"attack": 0.006, "decay": 0.04, "sustain": 0.35, "release": 0.1}},
+        {"wave": "brown", "seed": 842, "lowpass": 320, "length": 0.12, "volume": 0.8, "env": {"attack": 0.004, "decay": 0.03, "sustain": 0.3, "release": 0.07}},
+        {"wave": "noise", "freq": 6400, "seed": 843, "lowpass": 1900, "highpass": 180, "start": 0.2, "length": 0.2, "volume": 0.7, "tremolo": {"rate": 19, "depth": 0.8}, "env": {"attack": 0.008, "decay": 0.05, "sustain": 0.35, "release": 0.12}},
+        {"wave": "noise", "freq": 3400, "seed": 844, "lowpass": 2600, "highpass": 700, "start": 0.1, "length": 0.42, "volume": 0.26, "tremolo": {"rate": 33, "depth": 0.7}, "env": {"attack": 0.05, "decay": 0.08, "sustain": 0.6, "release": 0.2}}
+      ]
+    },
+    {
+      "id": "sail_rip",
+      "folder": "sfx",
+      "length_s": 0.95,
+      "about": "el-palo-arde, the sail torn off its yard by the squall or a bolt: cloth ripping, thread by thread and then all at once, and what is left whipping in the wind.",
+      "parts": [
+        {"wave": "noise", "freq": 15000, "seed": 851, "highpass": 1300, "lowpass": 6500, "length": 0.2, "volume": 0.45, "tremolo": {"rate": 48, "depth": 0.95}, "env": {"attack": 0.02, "decay": 0.04, "sustain": 0.8, "release": 0.05}},
+        {"wave": "noise", "freq": 18000, "seed": 852, "highpass": 900, "lowpass": 7500, "start": 0.18, "length": 0.3, "volume": 0.95, "tremolo": {"rate": 92, "depth": 0.8}, "env": {"attack": 0.01, "decay": 0.08, "sustain": 0.6, "release": 0.14}},
+        {"wave": "brown", "seed": 853, "lowpass": 420, "start": 0.42, "length": 0.14, "volume": 0.8, "env": {"attack": 0.003, "decay": 0.03, "sustain": 0.3, "release": 0.08}},
+        {"wave": "noise", "freq": 5000, "seed": 854, "lowpass": 1700, "highpass": 220, "start": 0.46, "length": 0.48, "volume": 0.6, "tremolo": {"rate": 15, "depth": 0.95}, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.5, "release": 0.28}}
+      ]
     }
   ]
 }

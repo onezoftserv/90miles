@@ -24,6 +24,9 @@
 [ext_resource type="Script" path="res://scenes/creatures/wildlife_view.gd" id="18_wildlife"]
 [ext_resource type="Script" path="res://scenes/crossing/crossing_pod_look.gd" id="19_pod"]
 [ext_resource type="Script" path="res://scenes/crossing/crossing_sights.gd" id="24_sights"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_strike_look.gd" id="25_strike"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/palo_ardiendo.png" id="26_fire"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/rayo_en_el_mar.png" id="27_burst"]
 
 [node name="Crossing" type="Node2D"]
 script = ExtResource("1_crossing")
@@ -64,6 +67,12 @@ mat_texture = ExtResource("21_mat")
 z_index = -25
 script = ExtResource("22_swell")
 texture = ExtResource("23_swell")
+
+[node name="Strikes" type="Node2D" parent="." groups=["art_view"]]
+z_index = -17
+script = ExtResource("25_strike")
+fire = ExtResource("26_fire")
+burst = ExtResource("27_burst")
 
 [node name="Pod" type="Node2D" parent="." groups=["art_view"]]
 z_index = -21

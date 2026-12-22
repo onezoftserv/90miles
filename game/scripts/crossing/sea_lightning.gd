@@ -9,13 +9,22 @@ extends LightningKeeper
 ##   round the vessel, where it is only a sight. Lowering the sail is the counter.
 ## - What: a bolt on a sail still set burns it, exactly as the blow rips it, and strikes every rider
 ##   aboard within the splash of the mast who is not low: crouched, or tied down flat.
+## el-palo-arde: every peer also keeps when the mast was last struck, from the same `fell`, for what is
+## drawn and heard of it (CrossingStrikeLook, SailPoint, WorldSounds). The simulation never reads it.
 ## The crossing steps it (Crossing.advance), on its own clock. Exactly one player offline: the same,
 ## with nothing sent; a lone rider lowers the sail from where they sit.
 
 ## Keeps a crossing's bolts drawn unlike any island's.
 const INDEX_BASE: int = 1000
 
+## A bolt this near the mast's foot is on it (a client's mast may stand a hair off the host's).
+const MAST_PX: float = 4.0
+
 var crossing: Crossing = null
+## el-palo-arde: when the mast was last struck, on the crossing's clock (below 0: never), and whether a
+## sail stood on it and burnt.
+var struck_at_s: float = -1.0
+var sail_burnt: bool = false
 
 
 ## Every peer: the lightning of `on`, as its child at the same path everywhere, or null when the game
@@ -29,6 +38,7 @@ static func furnish_sea(on: Crossing) -> SeaLightning:
 	keeper.crossing = on
 	on.add_child(keeper)
 	keeper.set_process(false)
+	keeper.fell.connect(keeper._on_fell)
 	keeper.setup(on.session(), data, [], Vector2i.ZERO, INDEX_BASE + on.serial)
 	return keeper
 
@@ -75,9 +85,44 @@ func sail_is_up() -> bool:
 	return crossing.sail.state == CrossingSail.State.SET and crossing.sail.workable(crossing)
 
 
+## Whether the bolt at `point` (session space) fell on the mast.
+func is_mast(point: Vector2) -> bool:
+	return is_instance_valid(crossing.sail.mast) and point.distance_to(_mast_point()) <= MAST_PX
+
+
+## Seconds since the mast was struck, below 0 while it never was.
+func since_struck_s() -> float:
+	return crossing.elapsed_s - struck_at_s if struck_at_s >= 0.0 else -1.0
+
+
+## Whether the sail is alight on the yard now.
+func mast_burns() -> bool:
+	return sail_burnt and since_struck_s() >= 0.0 and since_struck_s() < tuning.sea_fire_s
+
+
+## Whether the yard smokes now: once the sail has burnt, or from the strike when it was down.
+func mast_smokes() -> bool:
+	var since: float = since_struck_s() - (tuning.sea_fire_s if sail_burnt else 0.0)
+	return struck_at_s >= 0.0 and since >= 0.0 and since < tuning.sea_smoke_s
+
+
+## Whether what is left of the sail is what a fire leaves.
+func sail_is_ash() -> bool:
+	return sail_burnt and not mast_burns()
+
+
 ## Whether `peer` is on the vessel, where getting down means something.
 func is_aboard(peer: int) -> bool:
 	return [Crossing.Rider.ABOARD, Crossing.Rider.TIED].has(crossing.rider_state(peer))
+
+
+# Every peer. A client may hear of the bolt before the sail's new state, so only a sail that came down
+# in time is spared.
+func _on_fell(point: Vector2, _strike: int) -> void:
+	if not is_mast(point):
+		return
+	struck_at_s = crossing.elapsed_s
+	sail_burnt = crossing.sail.state != CrossingSail.State.FURLED
 
 
 # The mast's foot, in session space.
