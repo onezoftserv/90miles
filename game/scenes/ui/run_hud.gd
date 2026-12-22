@@ -1244,7 +1244,7 @@ func _follow_practica(next: Practica) -> void:
 func _on_practica_leveled(skill: DataEnums.Skill, level: int) -> void:
 	if notice == null or not is_instance_valid(notice) or not is_instance_valid(_practica):
 		return
-	var line: String = _practica.gained_line(skill, level, CoopSession.locale_of(session))
+	var line: String = _practica.news_line(skill, level, CoopSession.locale_of(session))
 	if not line.is_empty():
 		notice.show_line(line, _practica.tuning.line_s, HudNotice.Priority.NEWS)
 
