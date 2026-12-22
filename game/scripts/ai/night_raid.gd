@@ -231,15 +231,15 @@ func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 	var best: WorldItem = null
 	var best_dist: float = INF
 	var reach_px: float = world.light_radius_px() + ADJACENT_TILES * CreatureNav.TILE
+	var fires := world.lit_fires()
 	for item: WorldItem in world.food_pickups():
-		if world.in_water(item.position) or world.on_raft(item.position):
+		var dist: float = creature.position.distance_to(item.position)
+		if dist >= best_dist or world.in_water(item.position) or world.on_raft(item.position):
 			continue
 		var lit := false
-		for fire: Node2D in world.lit_fires():
+		for fire: Node2D in fires:
 			lit = lit or fire.global_position.distance_to(item.position) < reach_px
-		lit = lit or RaidLights.near(world, item.position, ADJACENT_TILES * CreatureNav.TILE)
-		var dist: float = creature.position.distance_to(item.position)
-		if not lit and dist < best_dist:
+		if not lit and not RaidLights.near(world, item.position, ADJACENT_TILES * CreatureNav.TILE):
 			best = item
 			best_dist = dist
 	return best
