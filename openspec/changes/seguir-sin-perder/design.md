@@ -1,0 +1,11 @@
+## Decisions
+
+- **D1. The landing says what it laid.** `IslandTravel.brought_pickups` holds what a landing laid of the party's own (a raft that came apart, a stew cooked at sea), so the keeper does not take it for the island's.
+- **D2. One count for what is about.** Racks, sticks and pots are counted with the bags. The stove that crossed is then cut down to what is still about, as the cajón is, so nothing comes back twice. A swig in a pot counts as one use of its bottle.
+- **D3. No room, at the feet.** Stacks with no slot stay in the arrival's bag and lie by the player, so the next going on has them too.
+- **D4. Going on is not a restart of the island.** The hurricane keeps the time left of its warning, and one that has passed does not come again. A restart of the island still brings its own.
+- **D5. New keys only.** `squall`, `storm_passed`, `carriers_gone` and `pots_counted` are added to the stay's cost. A run kept before has none and goes on as it did.
+
+## References
+
+This only restores rules already decided, so nothing new is borrowed from the reference games.
