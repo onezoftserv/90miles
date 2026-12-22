@@ -61,3 +61,4 @@ quests = Array[ExtResource("3_quest")]([SubResource("Quest")])
 id = &"turista"
 name_es = "El turista"
 name_en = "The tourist"
+remembers_across_runs = true

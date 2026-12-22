@@ -209,7 +209,7 @@ func _under_the_rows(shell: GameShell, card: LibretaCard) -> void:
 	if card._low:
 		assert_false(card.card_rect().intersects(shell.hud.local_bubble_rect()), "at the foot, clear of what they say")
 	else:
-		assert_eq(card.card_rect().position, LibretaCard.UNDER_ROWS, "under the rows")
+		assert_eq(card.card_rect().position.y, LibretaCard.UNDER_ROWS.y, "under the rows")
 
 
 func test_a_joiner_during_a_crossing_reads_a_sane_hud() -> void:

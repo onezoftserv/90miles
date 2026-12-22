@@ -214,7 +214,8 @@ class RecipeTest(unittest.TestCase):
     def setUpClass(cls):
         cls.recipe = sfx.load_recipe()
         cls.sounds = {sound["id"]: sound for sound in cls.recipe["sounds"]}
-        cls.rendered = {sid: sfx.render_sound(sound, RATE) for sid, sound in cls.sounds.items()}
+        cls.takes = {sid: sfx.render_takes(sound, RATE) for sid, sound in cls.sounds.items()}
+        cls.rendered = {sid: takes[0][1] for sid, takes in cls.takes.items()}
 
     def test_the_recipe_has_the_twelve_generated_ids_in_their_folders(self):
         self.assertEqual(set(self.sounds), GENERATED_IDS)
@@ -248,14 +249,37 @@ class RecipeTest(unittest.TestCase):
     def test_the_tracked_files_are_the_recipes(self):
         """Byte for byte on the machine that wrote them; elsewhere a different maths library may move
         a sample by one step of the last bit, never more."""
-        for sid, samples in self.rendered.items():
-            path = sfx.DEFAULT_OUT / self.sounds[sid]["folder"] / f"{sid}.wav"
-            self.assertTrue(path.exists(), f"{path} is missing: run python -I tools/audio/sfx.py")
-            rate, tracked = sfx.read_wav(path.read_bytes())
-            self.assertEqual(rate, RATE, sid)
-            fresh = sfx.read_wav(sfx.wav_bytes(samples, RATE))[1]
-            self.assertEqual(len(tracked), len(fresh), sid)
-            self.assertLessEqual(max(abs(a - b) for a, b in zip(tracked, fresh)), 1, sid)
+        for sid, takes in self.takes.items():
+            for name, samples in takes:
+                path = sfx.DEFAULT_OUT / self.sounds[sid]["folder"] / name
+                self.assertTrue(path.exists(), f"{path} is missing: run python -I tools/audio/sfx.py")
+                rate, tracked = sfx.read_wav(path.read_bytes())
+                self.assertEqual(rate, RATE, name)
+                fresh = sfx.read_wav(sfx.wav_bytes(samples, RATE))[1]
+                self.assertEqual(len(tracked), len(fresh), name)
+                self.assertLessEqual(max(abs(a - b) for a, b in zip(tracked, fresh)), 1, name)
+
+    def test_the_takes_of_a_sound_are_alike_but_not_the_same(self):
+        """las-tomas: another step of the same foot, as loud, as long, and ending in silence."""
+        for sid, takes in self.takes.items():
+            self.assertEqual(len(takes), int(self.sounds[sid].get("takes", 1)), sid)
+            if len(takes) > 1:
+                self.assertNotIn(sid, LOOPS, "a loop has one take")
+            for number, (name, samples) in enumerate(takes[1:], 2):
+                self.assertEqual(name, f"{sid}_{number}.wav")
+                self.assertEqual(len(samples), len(takes[0][1]), name)
+                self.assertLess(max(abs(s) for s in samples), 0.99, f"{name} clips")
+                self.assertLess(max(abs(s) for s in samples[-32:]), 0.02, f"{name} ends with a click")
+                louder = 20.0 * math.log10(sfx._loudest(samples, RATE) / sfx._loudest(takes[0][1], RATE))
+                self.assertLess(abs(louder), 1.5, f"{name} is as loud as the first")
+                for other, theirs in takes[:number - 1]:
+                    self.assertGreater(rms([a - b for a, b in zip(samples, theirs)]), 0.01, f"{name} is not {other} again")
+
+    def test_a_sound_heard_all_the_time_has_takes(self):
+        """The bot's runs hear these more than ten times each (tests/manual/sound_log.tscn)."""
+        for sid in ("footstep", "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel", "work_wood",
+                    "work_leaf", "work_sand", "swim_stroke", "raft_hit", "crab_scurry"):
+            self.assertGreaterEqual(int(self.sounds[sid].get("takes", 1)), 3, sid)
 
     def test_build_writes_only_inside_out(self):
         with tempfile.TemporaryDirectory() as tmp:

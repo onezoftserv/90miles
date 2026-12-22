@@ -20,6 +20,8 @@ var perfil: Perfil = null
 var run_counts: Dictionary[String, int] = {}
 ## te-conozco: the people who remember that this peer's player met this run.
 var _people: Dictionary[StringName, bool] = {}
+## nadie-empieza-de-cero: the lines people said to this peer's player this run, in the order heard.
+var _heard: PackedStringArray = []
 var _closed: bool = false
 var _body: PlayerBody = null
 
@@ -63,7 +65,8 @@ func bring(body: PlayerBody) -> void:
 	var row: PackedInt32Array = perfil.carried_row()
 	var boosts: PackedStringArray = Puntos.to_list(perfil)
 	var known: Dictionary[StringName, int] = Conocidos.of_profile(perfil)
-	if known.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
+	var heard: PackedInt32Array = YaDicho.row(perfil)
+	if known.is_empty() and heard.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
@@ -73,12 +76,14 @@ func bring(body: PlayerBody) -> void:
 		Puntos.apply(body, Puntos.checked(boosts))
 		# te-conozco: the people this profile has met greet this player so.
 		body.known_by = known
+		# nadie-empieza-de-cero: and start with what this player has not heard.
+		body.heard_before = YaDicho.places(heard)
 		# fruta-roja: the plants this profile knows, known to the party, unsaid.
 		var keeper := IdentifyKeeper.of(session)
 		if keeper != null:
 			keeper.bring(perfil.plants)
 	else:
-		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants, known)
+		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants, known, heard)
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -92,6 +97,13 @@ func met(id: StringName) -> void:
 	if not id.is_empty() and not _people.has(id) and Conocidos.remembers(id):
 		_people[id] = true
 		count(Conocidos.COUNT_KEY % id)
+
+
+## nadie-empieza-de-cero: somebody said `lines` to this peer's player.
+func note_said(lines: Array[StringName]) -> void:
+	for id: StringName in lines:
+		if not _heard.has(String(id)):
+			_heard.append(String(id))
 
 
 ## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its
@@ -139,8 +151,14 @@ func close_run(summary: RunSummary) -> void:
 	# el-premio-en-la-mano: the islands and people this profile had never met, before they are counted.
 	var sights: RunPrize = RunPrize.sights(_new_families()) if perfil.runs > 1 else null
 	var people: RunPrize = RunPrize.people(_new_people())
+	# antes-de-zarpar: the first landing with this oficio, right after the ending.
+	var landed_as: RunPrize = _first_landing_as()
+	if landed_as != null:
+		summary.prizes.push_front(landed_as)
 	for key: String in run_counts:
 		perfil.add_count(key, run_counts[key])
+	# nadie-empieza-de-cero: what people said this run is the last to be said again.
+	perfil.keep_heard(_heard)
 	var plants_before: int = perfil.plants.size()
 	var recipes_before: int = perfil.taught_recipes.size()
 	# la-herencia: what this peer's player learned goes to the profile.
@@ -182,6 +200,18 @@ func close_run(summary: RunSummary) -> void:
 	for learned: RunPrize in [plants, recipes, sights, people]:
 		if learned != null:
 			summary.prizes.append(learned)
+
+
+# The prize for landing with an oficio that had never landed on this install; null for anything else.
+func _first_landing_as() -> RunPrize:
+	for id: StringName in GameState.content.list_ids(&"backgrounds"):
+		var key: String = Perfil.LANDED_AS_COUNT % String(id)
+		if not run_counts.has(key) or perfil.count_of(key) > 0:
+			continue
+		var left: int = GameState.content.list_ids(&"backgrounds").filter(func(other: StringName) -> bool:
+			return other != id and perfil.count_of(Perfil.LANDED_AS_COUNT % String(other)) == 0).size()
+		return RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", id) as BackgroundData, left)
+	return null
 
 
 # The island families this run reached that no run before it had, in the journey's own order.

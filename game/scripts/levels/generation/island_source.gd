@@ -210,13 +210,15 @@ static func is_preparing(island_id: StringName, index: int, run_seed: int, catal
 
 
 # los-parajes: dresses `layout` on a worker thread, unless it is cached or under way. The thread
-# reads its own copy of the catalog with every paraje loaded here first.
+# reads its own copy of the catalog with every paraje and POI loaded here first.
 static func _prepare_dressing(layout: IslandLayoutData, index: int, run_seed: int, content: ContentCatalog) -> void:
 	var key: String = _dress_key(layout, index, run_seed, content)
 	if _cache.has(key) or _tasks.has(key):
 		return
 	TerrainPaint.warm()
 	var own: ContentCatalog = content.thread_copy()
+	for id: StringName in content.list_ids(&"pois"):
+		own.get_entry(&"pois", id)
 	for id: StringName in content.list_ids(ParajeDresser.CATALOG_TYPE):
 		own.get_entry(ParajeDresser.CATALOG_TYPE, id)
 	_tasks[key] = WorkerThreadPool.add_task(_dress_on_thread.bind(key, run_seed, index, layout, own), false, "parajes %s %d" % [layout.id, index])
@@ -278,7 +280,7 @@ static func _generate_on_thread(key: String, run_seed: int, index: int, chain: C
 static func _paint_ahead(made: GeneratedIsland, own: ContentCatalog) -> void:
 	if made == null or made.layout == null or made.island_hash.is_empty():
 		return
-	var built: IslandLayout = IslandLayout.build(made.layout)
+	var built: IslandLayout = IslandLayout.build(made.layout, own)
 	_made_lock.lock()
 	_built[made.island_hash] = built
 	while _built.size() > CACHE_SIZE:

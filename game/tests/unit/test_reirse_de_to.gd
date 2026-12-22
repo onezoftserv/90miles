@@ -18,6 +18,9 @@ const BY_KIND: Array[DialogueData.Kind] = [DialogueData.Kind.DEATH_LINES, Dialog
 const LAUGHS: Dictionary[StringName, String] = {
 	&"alfredo_greet_1": "he came back for his mother's funeral and got stuck: the next line laughs at it",
 	&"alfredo_greet_dark_2": "he buried her good and straight, or she would scold him",
+	&"alfredo_greet_dark_otra_vez_2": "Caridad is capable of asking whether the letter arrived",
+	&"alfredo_greet_dark_otra_vez_b_2": "she never took an excuse, and being dead is no exception",
+	&"alfredo_greet_dark_otra_vez_b_1": "he dug it with a string: nobody hands that teacher crooked work",
 	&"alfredo_greet_dark_3": "it goes on: somebody still has to read him his letter",
 	&"caridad_la_carta_done_alfredo_2": "a full house, and croquetas",
 	&"caridad_la_carta_told_1": "no wonder he never found a mistake",

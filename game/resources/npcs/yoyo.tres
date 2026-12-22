@@ -24,3 +24,4 @@ name_es = "Yoyo"
 name_en = "Yoyo"
 call_sound_id = &"voice_call"
 call_pitch = 0.92
+remembers_across_runs = true

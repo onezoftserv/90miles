@@ -4,17 +4,17 @@ extends RefCounted
 ## its name and what it is good for. Made at the run's end, on each peer from its own profile. Works the
 ## same with exactly one player offline.
 
-enum Kind { ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE }
+enum Kind { ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_AS }
 
 const ENDING: String = "Final nuevo: %s."
 const ENDINGS_READ: String = "Llevas %d de %d. La estampa quedó en Recuerdos."
 const OFICIO: String = "Oficio nuevo: %s."
-const OFICIO_WHERE: String = "El más duro de to's, pa'l que ya cruzó una vez. Escógelo antes de zarpar."
+const OFICIO_WHERE: String = "El más duro de to's, pa'l que ya cruzó una vez. Escógelo en Tu oficio."
 const KEEPSAKE: String = "Recuerdo nuevo: %s."
 const KEEPSAKE_COMES: String = "Ya va en tu bulto."
 const KEEPSAKE_WAITS: String = "Escógelo en Recuerdos."
 const LOOK: String = "Pa' tu pinta: %s."
-const LOOK_WHERE: String = "Póntela en Ajustes, en Tu pinta."
+const LOOK_WHERE: String = "Pruébatela en Tu pinta."
 const PLANTS: String = "Ya conoces: %s."
 const PLANTS_KEPT: String = "La próxima vez no hay quien te haga el cuento."
 const RECIPE: String = "Aprendiste a hacer: %s."
@@ -23,6 +23,11 @@ const SIGHTS: String = "Primera vez en: %s."
 const SIGHTS_KEPT: String = "Y todavía queda mar por ver."
 const PEOPLE: String = "Gente nueva: %s."
 const PEOPLE_KEPT: String = "Se van a acordar de ti, pa' bien o pa' mal."
+## antes-de-zarpar: the first landing with an oficio.
+const LANDED_AS: String = "Primera llegada de %s."
+const LANDED_LEFT: String = "Te quedan %d oficios por pasar al otro lado."
+const LANDED_LEFT_ONE: String = "Te queda un solo oficio por pasar al otro lado."
+const LANDED_LEFT_NONE: String = "Ya pasaste con to's. ¿Y ahora qué vas a inventar?"
 ## The head of a look, on its sheet's first frame.
 const HEAD: Rect2 = Rect2(8.0, 2.0, 16.0, 16.0)
 
@@ -37,7 +42,7 @@ var icon: Texture2D = null
 
 ## "Recuerdo nuevo: Nudo del pescador."
 func title() -> String:
-	var line: String = [ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE][kind]
+	var line: String = [ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_AS][kind]
 	return Habla.t(line) % thing
 
 
@@ -58,6 +63,12 @@ static func ending(id_read: StringName, name_shown: String, read: int, total: in
 ## The hard oficio that a first landing opens.
 static func oficio(data: BackgroundData) -> RunPrize:
 	return _make(Kind.OFICIO, data.id, Habla.field(data, "name"), Habla.t(OFICIO_WHERE), data.portrait)
+
+
+## antes-de-zarpar: the first landing as `data`, with `left` oficios that have not landed yet.
+static func landed_as(data: BackgroundData, left: int) -> RunPrize:
+	var words: String = Habla.t(LANDED_LEFT) % left if left > 1 else Habla.t(LANDED_LEFT_ONE if left == 1 else LANDED_LEFT_NONE)
+	return _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
 
 
 ## `comes`: it is already chosen for the next run.
