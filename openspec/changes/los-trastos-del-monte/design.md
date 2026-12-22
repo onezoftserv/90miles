@@ -19,6 +19,10 @@
 
 Another pair of eyes went over every picture beside a person and in the game. What changed: the turtle's nest reads as a mound with her tracks, not a plate; the crabs' burrows are holes with a ramp of sand, and what comes out of them is one crab with its claws up; the crab mounds are low rings of mud with red crabs; the wrecked raft has a tyre, a painted oar and a vest one can name; the hideout has a floor somebody trod; the colony is boulders with nests on them; the car has a split windscreen, a grille and a round lamp, and "VENDO" painted on its door; the dead light stands on splayed legs and keeps its red and white; the wells are stone, with moss on the village's; the pool's water is dark with mats of algae in it; the net lies in folds; the trail is a worn lane without a grid; the chamber has the tide along its south wall and no toys on its floor.
 
+## Seen in the whole island, with everything joined
+
+Two faults only a picture of a whole island showed. A trail cut two cells wide kept a dark square in the middle of every four, since its shapes go by a cell's sides alone: a third row of `trocha.png` holds one knot, which `TrochaKeeper` lays wherever four cut cells meet. And the coast cay's lagoon was murky water with four clear blue triangles, one a corner, because the drawn rows had a clear cell too many there: those eight cells a map are brackish now, as the rest of the pond is. Nobody stands or lands on them, and the water one drinks is the same.
+
 ## Reference games
 
 The clones in `reference/` are not on this machine; what follows is from `docs/REFERENCE_DST.md` and the public descriptions of those games, and only ideas are taken.

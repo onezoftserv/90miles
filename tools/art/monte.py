@@ -2059,8 +2059,15 @@ def tide_chamber():
 def trocha():
     """The trail cut through the mangrove: litter a stride wide, worn to paler mud down its middle
     where the feet fall, from cell to cell, and along it the chopped stalks. A column for each
-    set of sides on which it goes on, two rows of marks."""
-    sheet = canvas(256, 32)
+    set of sides on which it goes on, two rows of marks; under them, first, the knot laid where four
+    cells of it meet, so a patch cut two by two has no uncut square in its middle."""
+    sheet = canvas(256, 48)
+    for y in range(16):
+        for x in range(16):
+            # as wide as the gap the four lanes leave: litter to their edge, worn paler in the middle
+            far = max(abs(x - 7.5), abs(y - 7.5)), abs(x - 7.5) + abs(y - 7.5)
+            if far[0] < 5 and far[1] < 9:
+                dot(sheet, x, 32 + y, "h" if far[1] < 4 + noise(x // 2, y // 2, 9) * 4 else "B")
     for sides in range(16):
         for row in range(2):
             north, east, south, west = sides & 1, sides & 2, sides & 4, sides & 8

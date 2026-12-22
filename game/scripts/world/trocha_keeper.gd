@@ -23,6 +23,8 @@ const NAME: StringName = &"Trocha"
 const HOST_ID: int = CoopSession.HOST_ID
 const TILE: float = IslandLayout.TILE
 const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+## los-trastos-del-monte: the knot's place in TrochaTuning.trail_art, under the two rows of shapes.
+const KNOT := Rect2(0.0, 32.0, 16.0, 16.0)
 
 var tuning: TrochaTuning = null
 ## The island's ground (the tide's live ground).
@@ -200,6 +202,18 @@ func _draw() -> void:
 		return
 	for cell: Vector2i in cut_cells:
 		draw_texture_rect_region(tuning.trail_art, Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE)), tile_of(cell))
+	for corner: Vector2i in knots():
+		draw_texture_rect_region(tuning.trail_art, Rect2((Vector2(corner) - Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE)), KNOT)
+
+
+## los-trastos-del-monte: the corners where four cut cells meet, each as the cell south-east of it: the
+## trail's shapes go by its sides alone, so a patch cut two by two would keep an uncut square there.
+func knots() -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for cell: Vector2i in cut_cells:
+		if cut_cells.has(cell + Vector2i.LEFT) and cut_cells.has(cell + Vector2i.UP) and cut_cells.has(cell - Vector2i.ONE):
+			found.append(cell)
+	return found
 
 
 ## el-golpe-dibujado: `cell`'s part of TrochaTuning.trail_art: its shape by the sides on which the trail
