@@ -21,7 +21,8 @@ func _ready() -> void:
 			lang = arg.trim_prefix("--lang=")
 	DirAccess.make_dir_recursive_absolute(out)
 	var path: String = out.path_join("settings.cfg")
-	for left: String in [path, out.path_join("perfil.cfg")]:
+	RunSave.new(Perfil.path_beside(path)).forget()
+	for left: String in [path, Perfil.path_beside(path)]:
 		if FileAccess.file_exists(left):
 			DirAccess.remove_absolute(left)
 	var settings := GameSettings.new(path)
@@ -124,6 +125,19 @@ func tour() -> void:
 	await tap_button(title.buttons()[4])
 	check(shell.flow == GameShell.Flow.SETTINGS, "a tap opens Ajustes")
 	await shot("settings")
+	var ajustes := shell.screen as SettingsScreen
+	await tap_button(ajustes.language_picker)
+	var popup: PopupMenu = ajustes.language_picker.get_popup()
+	check(popup.visible and popup.is_embedded(), "a list to choose from opens inside the picture")
+	await shot("language")
+	await tap(on_picture(Vector2(popup.position) + Vector2(popup.size) * Vector2(0.5, 0.75)))
+	check(shell.settings.language == "en", "a tap picks from it")
+	await wait(0.3)
+	ajustes = shell.screen as SettingsScreen
+	await tap_button(ajustes.language_picker)
+	popup = ajustes.language_picker.get_popup()
+	await tap(on_picture(Vector2(popup.position) + Vector2(popup.size) * Vector2(0.5, 0.25)))
+	check(shell.settings.language == "es", "and back")
 	await tap(glass(&"back"))
 	check(shell.flow == GameShell.Flow.TITLE, "the back button leaves Ajustes")
 	title = shell.screen as TitleScreen

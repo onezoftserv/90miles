@@ -1,0 +1,356 @@
+extends GutTest
+## con-los-dedos: the phone's frame and its touch buttons, and that a computer's game never meets them.
+
+const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
+const WIDE_PHONE: Vector2 = Vector2(2400.0, 1080.0)
+
+var settings_path: String = UserTmp.path("test_con_los_dedos.cfg")
+var sent: Array[InputEvent] = []
+var window_size: Vector2i = Vector2i.ZERO
+
+
+func before_each() -> void:
+	window_size = get_window().size
+	sent.clear()
+	NetManager.start_solo()
+
+
+func after_each() -> void:
+	TouchNames.on = false
+	get_window().size = window_size
+	NetManager.leave()
+	RunSave.new(Perfil.path_beside(settings_path)).forget()
+	for path: String in [settings_path, settings_path + ".bak", Perfil.path_beside(settings_path)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _controls(screen: Vector2 = WIDE_PHONE) -> TouchControls:
+	var controls := TouchControls.new()
+	controls.send = func(event: InputEvent) -> void: sent.append(event)
+	add_child_autofree(controls)
+	controls.set_process(false)
+	controls.lay_out(PhoneFit.new(screen))
+	controls.set_mode(TouchControls.Mode.PLAY)
+	return controls
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().process_frame
+
+
+# Every press of `button` in what was sent, in order.
+func _presses(button: JoyButton) -> Array[bool]:
+	var found: Array[bool] = []
+	for event: InputEvent in sent:
+		var press := event as InputEventJoypadButton
+		if press != null and press.button_index == button:
+			found.append(press.pressed)
+	return found
+
+
+func _axis(axis: JoyAxis) -> float:
+	var value: float = 0.0
+	for event: InputEvent in sent:
+		var pull := event as InputEventJoypadMotion
+		if pull != null and pull.axis == axis:
+			value = pull.axis_value
+	return value
+
+
+# --- a computer -------------------------------------------------------------------------------------
+
+func test_a_computer_starts_the_shell_and_only_a_phone_the_frame() -> void:
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://scenes/shell/game_shell.tscn")
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene.mobile"), FRAME_SCENE.resource_path)
+
+
+func test_off_a_phone_no_name_and_no_device_changes() -> void:
+	assert_false(TouchNames.on)
+	for action: StringName in TouchNames.ACTIONS:
+		assert_eq(TouchNames.of(action), "", action)
+		for device: InputLabels.Device in [InputLabels.Device.KEYBOARD, InputLabels.Device.GAMEPAD]:
+			assert_false(TouchNames.has(InputLabels.label_for(action, device)), action)
+	var key := InputEventKey.new()
+	key.pressed = true
+	assert_eq(InputLabels.device_after(key, InputLabels.Device.GAMEPAD), InputLabels.Device.KEYBOARD)
+
+
+# --- the glass --------------------------------------------------------------------------------------
+
+func test_the_picture_keeps_whole_pixels_in_the_middle_of_any_glass() -> void:
+	for case: Array in [
+		[Vector2(2400.0, 1080.0), 3, 80.0], [Vector2(2340.0, 1080.0), 3, 70.0], [Vector2(1920.0, 1080.0), 3, 0.0],
+		[Vector2(1600.0, 720.0), 2, 80.0], [Vector2(2560.0, 1600.0), 4, 0.0], [Vector2(3120.0, 1440.0), 4, 70.0],
+	]:
+		var fit := PhoneFit.new(case[0])
+		assert_eq(fit.scale, case[1], str(case[0]))
+		assert_almost_eq(fit.bar(), case[2], 0.01, str(case[0]))
+		var picture: Rect2 = fit.picture()
+		assert_true(Rect2(Vector2.ZERO, case[0]).encloses(picture), str(case[0]))
+		assert_eq(fit.to_picture(picture.position), Vector2.ZERO)
+		assert_eq(fit.to_picture(picture.end), PhoneFit.BASE)
+
+
+func test_a_camera_hole_moves_the_buttons_and_not_the_picture() -> void:
+	var clear := PhoneFit.new(WIDE_PHONE)
+	var holed := PhoneFit.new(WIDE_PHONE, Rect2(90.0, 0.0, 2310.0, 1080.0))
+	assert_eq(holed.picture(), clear.picture())
+	assert_eq(holed.left(), clear.left() + 30.0)
+	assert_eq(holed.right(), clear.right())
+
+
+func test_every_button_is_on_the_glass_finger_sized_and_apart() -> void:
+	for screen: Vector2 in [WIDE_PHONE, Vector2(1920.0, 1080.0), Vector2(2340.0, 1080.0), Vector2(2560.0, 1600.0)]:
+		var controls := _controls(screen)
+		for mode: TouchControls.Mode in [TouchControls.Mode.PLAY, TouchControls.Mode.WINDOW]:
+			controls.set_mode(mode)
+			var shown: Array[TouchButton] = controls.buttons.filter(func(made: TouchButton) -> bool: return made.shown)
+			for made: TouchButton in shown:
+				var label: String = "%s on %s" % [made.id, screen]
+				assert_gte(made.radius * 2.0, 32.0, label)
+				var box := Rect2(made.center - Vector2(made.radius, made.radius), Vector2(made.radius, made.radius) * 2.0)
+				assert_true(Rect2(Vector2.ZERO, controls.fit.size()).encloses(box), label)
+				for other: TouchButton in shown:
+					if other != made:
+						assert_gte(made.center.distance_to(other.center), made.radius + other.radius, "%s and %s" % [label, other.id])
+
+
+func test_every_button_has_its_picture_and_every_name_its_letter() -> void:
+	var symbols := load(TouchNames.SYMBOLS_PATH) as Font
+	for made: TouchButton in _controls().buttons:
+		assert_has(TouchNames.PICTURES, made.id)
+	for picture: StringName in TouchNames.PICTURES:
+		assert_true(symbols.has_char(TouchNames.letter(picture).unicode_at(0)), picture)
+	assert_eq(TouchControls.ICONS.get_width(), TouchNames.PICTURES.size() * int(TouchControls.ICON_PX))
+	TouchNames.on = true
+	for action: StringName in TouchNames.ACTIONS:
+		assert_true(InputMap.has_action(action), action)
+		assert_eq(InputLabels.label_for(action, InputLabels.Device.GAMEPAD), TouchNames.letter(TouchNames.ACTIONS[action]))
+
+
+# --- fingers ----------------------------------------------------------------------------------------
+
+func test_the_stick_walks_runs_past_its_ring_and_stops_when_let_go() -> void:
+	var controls := _controls()
+	var rest: Vector2 = controls.stick_rest()
+	assert_true(controls.press(0, rest))
+	controls.drag(0, rest + Vector2(30.0, 0.0))
+	assert_almost_eq(_axis(JOY_AXIS_LEFT_X), 1.0, 0.001)
+	assert_eq(_presses(TouchControls.RUN_BUTTON), [] as Array[bool], "a short push walks")
+	controls.drag(0, rest + Vector2(0.0, -60.0))
+	assert_almost_eq(_axis(JOY_AXIS_LEFT_Y), -1.0, 0.001)
+	assert_eq(_presses(TouchControls.RUN_BUTTON), [true] as Array[bool], "a long one runs")
+	controls.release(0)
+	assert_eq([_axis(JOY_AXIS_LEFT_X), _axis(JOY_AXIS_LEFT_Y)], [0.0, 0.0])
+	assert_eq(_presses(TouchControls.RUN_BUTTON), [true, false] as Array[bool])
+
+
+func test_a_quick_tap_stays_down_long_enough_to_be_seen() -> void:
+	var controls := _controls()
+	var hand: Vector2 = controls.button(&"hand").center
+	controls.press(1, hand)
+	controls.release(1)
+	assert_eq(_presses(JOY_BUTTON_A), [true] as Array[bool], "still down")
+	controls.set_process(true)
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	assert_eq(_presses(JOY_BUTTON_A), [true, false] as Array[bool])
+	# Two quick taps are two presses.
+	sent.clear()
+	controls.set_process(false)
+	controls.set_mode(TouchControls.Mode.PLAY)
+	for i: int in 2:
+		controls.press(1, hand)
+		controls.release(1)
+	assert_eq(_presses(JOY_BUTTON_A), [true, false, true] as Array[bool])
+
+
+func test_a_tap_crouches_until_the_next() -> void:
+	var controls := _controls()
+	var crouch: TouchButton = controls.button(&"crouch")
+	controls.press(1, crouch.center)
+	controls.release(1)
+	assert_eq(_axis(crouch.axis), 1.0)
+	assert_true(crouch.down)
+	controls.press(1, crouch.center)
+	assert_eq(_axis(crouch.axis), 0.0)
+
+
+func test_two_thumbs_and_the_picture_each_keep_their_finger() -> void:
+	var controls := _controls()
+	assert_true(controls.press(0, controls.stick_rest()))
+	assert_true(controls.press(1, controls.button(&"attack").center))
+	assert_false(controls.press(2, controls.fit.size() / 2.0), "the picture's")
+	assert_false(controls.release(2))
+	assert_true(controls.release(1))
+	assert_true(controls.drag(0, Vector2.ZERO), "the stick is still held")
+
+
+func test_nothing_stays_pressed_when_the_run_is_left() -> void:
+	var controls := _controls()
+	controls.press(0, controls.stick_rest() + Vector2(20.0, 0.0))
+	controls.drag(0, controls.stick_rest() + Vector2(90.0, 0.0))
+	controls.press(1, controls.button(&"crouch").center)
+	controls.press(2, controls.button(&"attack").center)
+	controls.let_all_go()
+	assert_eq(_axis(JOY_AXIS_LEFT_X), 0.0)
+	assert_eq(_axis(JOY_AXIS_TRIGGER_LEFT), 0.0)
+	assert_eq(_axis(JOY_AXIS_TRIGGER_RIGHT), 0.0)
+	assert_eq(_presses(TouchControls.RUN_BUTTON).back(), false)
+
+
+# --- the frame, with exactly 1 player ----------------------------------------------------------------
+
+func _frame() -> PhoneFrame:
+	# The headless window is 64 pixels wide.
+	get_window().size = Vector2i(WIDE_PHONE)
+	var frame := FRAME_SCENE.instantiate() as PhoneFrame
+	frame.settings_path = settings_path
+	add_child_autofree(frame)
+	return frame
+
+
+func test_the_frame_hosts_the_same_shell_and_puts_everything_back() -> void:
+	var api := multiplayer as SceneMultiplayer
+	var before: Array = [api.root_path, Engine.max_fps, get_tree().quit_on_go_back, get_window().content_scale_mode]
+	var frame := _frame()
+	assert_eq(api.root_path, frame.view.get_path())
+	# A computer's shell is a child of the root, and messages name nodes by the way from there.
+	assert_eq(str(frame.view.get_path_to(frame.shell)), "GameShell")
+	assert_eq(frame.view.size, Vector2i(PhoneFit.BASE))
+	assert_eq(get_window().content_scale_mode, Window.CONTENT_SCALE_MODE_DISABLED)
+	assert_eq(InputLabels.current, InputLabels.Device.GAMEPAD)
+	remove_child(frame)
+	assert_eq([api.root_path, Engine.max_fps, get_tree().quit_on_go_back, get_window().content_scale_mode], before)
+	assert_false(TouchNames.on)
+	add_child(frame)
+
+
+func test_a_first_launch_reads_large_and_needs_one_press() -> void:
+	var frame := _frame()
+	assert_eq(frame.shell.settings.text_size, Letra.Size.LARGE)
+	assert_true(frame.shell.settings.one_press)
+	# Only the first: what the player chose since stays.
+	frame.shell.settings.one_press = false
+	frame.shell.settings.save()
+	remove_child(frame)
+	add_child(frame)
+	assert_false(GameSettings.load_from(settings_path).one_press)
+
+
+func test_alone_with_fingers_from_the_title_to_a_run_kept_on_leaving() -> void:
+	var frame := _frame()
+	var shell: GameShell = frame.shell
+	var title := shell.screen as TitleScreen
+	await _frames(2)
+	frame.go_back()
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	assert_null(title.name_prompt, "the phone's back closes the name window")
+	assert_eq(title.buttons()[0].text, "Jugar solo")
+	await _tap(frame, title.buttons()[0])
+	assert_not_null(title.oficio_screen)
+	var oficio: OficioScreen = title.oficio_screen
+	var other: Button = oficio.buttons()[0]
+	var id: StringName = oficio.ids[0]
+	assert_ne(id, shell.settings.background_id)
+	await _tap(frame, other)
+	assert_eq(shell.flow, GameShell.Flow.TITLE, "the first tap only shows it")
+	await _tap(frame, other)
+	assert_eq(shell.flow, GameShell.Flow.RUN)
+	assert_eq(shell.settings.background_id, id)
+	await _frames(2)
+	assert_eq(frame.controls.mode, TouchControls.Mode.PLAY)
+	assert_true(shell.saves_runs())
+	shell.run_save().forget()
+	assert_true(shell.run_save().read().is_empty())
+	frame.notification(NOTIFICATION_APPLICATION_PAUSED)
+	assert_false(shell.run_save().read().is_empty(), "the phone may end the game now")
+	shell.run_save().forget()
+	frame.go_back()
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	assert_true(shell.hud.pause_menu.visible)
+	assert_eq(frame.controls.mode, TouchControls.Mode.MENU)
+
+
+func test_a_finger_a_little_off_a_button_presses_it_and_one_far_off_does_not() -> void:
+	var frame := _frame()
+	await _frames(2)
+	frame.go_back()
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	var title := frame.shell.screen as TitleScreen
+	var names: Array = title.buttons().map(func(button: Button) -> String: return button.text)
+	var settings: Rect2 = title.buttons()[names.find("Ajustes")].get_global_rect()
+	var beside: Vector2 = Vector2(settings.end.x + PhoneFrame.TAP_REACH - 2.0, settings.get_center().y)
+	assert_eq(frame._aimed(Vector2(settings.end.x + PhoneFrame.TAP_REACH + 6.0, beside.y)).x, settings.end.x + PhoneFrame.TAP_REACH + 6.0)
+	assert_true(settings.has_point(frame._aimed(beside)))
+	await _tap_at(frame, beside)
+	assert_eq(frame.shell.flow, GameShell.Flow.SETTINGS)
+
+
+func test_a_finger_drags_a_list_and_a_finger_taken_away_chooses_nothing() -> void:
+	var frame := _frame()
+	await _frames(2)
+	frame.go_back()
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	var moved: Array[Vector2] = []
+	var catcher := Control.new()
+	catcher.size = PhoneFit.BASE
+	catcher.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseMotion and event.button_mask != 0:
+			moved.append(event.relative))
+	var canvas := CanvasLayer.new()
+	canvas.layer = 90
+	canvas.add_child(catcher)
+	frame.view.add_child(canvas)
+	var from: Vector2 = frame.picture.position + Vector2(300.0, 200.0) * frame.fit.scale
+	get_window().push_input(_touch_event(from, true), true)
+	var drag := InputEventScreenDrag.new()
+	drag.position = from + Vector2(0.0, -20.0 * frame.fit.scale)
+	get_window().push_input(drag, true)
+	assert_eq(moved, [Vector2(0.0, -20.0)] as Array[Vector2])
+	canvas.queue_free()
+	await _frames(2)
+	var title := frame.shell.screen as TitleScreen
+	var at: Vector2 = frame.picture.position + title.buttons()[0].get_global_rect().get_center() * frame.fit.scale
+	get_window().push_input(_touch_event(at, true), true)
+	await _frames(2)
+	var gone := _touch_event(at, false)
+	gone.canceled = true
+	get_window().push_input(gone, true)
+	await _frames(2)
+	assert_null(title.oficio_screen)
+
+
+func test_ajustes_and_controles_leave_out_what_a_phone_has_not() -> void:
+	TouchNames.on = true
+	var screen := (load("res://scenes/shell/settings_screen.tscn") as PackedScene).instantiate() as SettingsScreen
+	add_child_autofree(screen)
+	screen.bind(GameSettings.new(settings_path))
+	for row: Control in [screen.fullscreen_box, screen.scale_picker, screen.filter_picker]:
+		assert_false(row.visible)
+	screen.hide_name()
+	assert_true(screen.comfort_button.has_focus())
+	var card := (load("res://scenes/shell/controls_card.tscn") as PackedScene).instantiate() as ControlsCard
+	add_child_autofree(card)
+	card.offer_keys(GameSettings.new(settings_path))
+	assert_false(card.change_button.visible)
+	assert_false(card.shown.has(&"fullscreen"))
+	assert_true(TouchNames.has(card.shown[&"interact"][1]))
+
+
+func _tap(frame: PhoneFrame, button: Button) -> void:
+	await _tap_at(frame, button.get_global_rect().get_center())
+
+
+func _tap_at(frame: PhoneFrame, at: Vector2) -> void:
+	for down: bool in [true, false]:
+		get_window().push_input(_touch_event(frame.picture.position + at * frame.fit.scale, down), true)
+		await _frames(2)
+
+
+func _touch_event(at: Vector2, down: bool) -> InputEventScreenTouch:
+	var touch := InputEventScreenTouch.new()
+	touch.position = at
+	touch.pressed = down
+	return touch

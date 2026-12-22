@@ -26,6 +26,7 @@ var shell: GameShell = null
 var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
 # The finger that is the picture's, as a mouse would be, or -1.
 var _picture_finger: int = -1
+var _pointed: Vector2 = Vector2.ZERO
 var _keyboard_px: int = 0
 var _readout_s: float = 0.0
 var _log_s: float = 0.0
@@ -42,7 +43,7 @@ var _before: Dictionary[StringName, Variant] = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	TouchNames.on = true
-	InputLabels.current = InputLabels.Device.GAMEPAD
+	InputLabels.forget()
 	_teach_symbols()
 	_first_choices()
 	readout.visible = OS.has_feature(TRIAL_FEATURE)
@@ -80,7 +81,7 @@ func _first_choices() -> void:
 
 func _exit_tree() -> void:
 	TouchNames.on = false
-	InputLabels.current = InputLabels.Device.KEYBOARD
+	InputLabels.forget()
 	Input.emulate_mouse_from_touch = _before[&"mouse"]
 	Engine.max_fps = _before[&"fps"]
 	get_tree().quit_on_go_back = _before[&"back"]
@@ -184,7 +185,8 @@ func keep_run() -> void:
 		return
 	var keeper := RunSaveKeeper.of(shell.session)
 	if keeper != null:
-		keeper.save()
+		# Alone, nobody else is playing it: it can be gone on with at once.
+		keeper.save(shell.session.peer_ids().size() > 1)
 
 
 # --- fingers ----------------------------------------------------------------------------------------
@@ -193,7 +195,11 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	var moved := event as InputEventScreenDrag
 	if touch != null:
-		if touch.pressed:
+		if touch.canceled:
+			# The phone took the finger away (a gesture of its own, a call): it chose nothing.
+			if not controls.release(touch.index) and touch.index == _picture_finger:
+				_lift_picture_finger()
+		elif touch.pressed:
 			_land(touch.index, touch.position)
 		else:
 			_lift(touch.index, touch.position)
@@ -236,6 +242,9 @@ func _on_picture(at: Vector2) -> Vector2:
 
 ## Where a tap at `at` goes: there, or on the nearest button within a finger's width that nothing covers.
 func _aimed(at: Vector2) -> Vector2:
+	# An open list to choose from is over every button.
+	if view.get_embedded_subwindows().any(func(window: Window) -> bool: return window.visible):
+		return at
 	var best: BaseButton = null
 	var least: float = TAP_REACH
 	for node: Node in view.find_children("*", "BaseButton", true, false):
@@ -261,6 +270,10 @@ func _aimed(at: Vector2) -> Vector2:
 func _point(at: Vector2, held: bool) -> void:
 	var event := InputEventMouseMotion.new()
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	# A list scrolls by how far the finger went.
+	event.relative = (at - _pointed) * fit.scale if held else Vector2.ZERO
+	event.screen_relative = event.relative
+	_pointed = at
 	_send_pointer(event, at)
 
 

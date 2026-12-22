@@ -128,14 +128,16 @@ func _process(delta: float) -> void:
 	var typing: bool = get_viewport().gui_get_focus_owner() is LineEdit
 	var off: bool = typing or _menu_open()
 	# sin-apretar: one press opens the wheel and the next picks what it points at.
-	var held: bool = _press.read(PlayerInput.one_press, Input.is_action_pressed(ACTION), not off) and not off
+	# con-los-dedos: a finger that slides to a phrase picks it by leaving the glass.
+	var one: bool = PlayerInput.one_press and not TouchNames.on
+	var held: bool = _press.read(one, Input.is_action_pressed(ACTION), not off) and not off
 	if off:
 		# The menu came over the wheel: nothing was picked.
 		selected = -1
 		_held_s = -1.0
 	if held:
 		_held_s = 0.0 if _held_s < 0.0 else _held_s + delta
-		if not visible and _held_s >= (PRESS_AGAIN_S if PlayerInput.one_press else TAP_S):
+		if not visible and _held_s >= (PRESS_AGAIN_S if one else TAP_S):
 			open()
 	elif visible:
 		release()

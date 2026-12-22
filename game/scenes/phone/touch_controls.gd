@@ -284,8 +284,6 @@ func release(finger: int) -> bool:
 			made.finger = -1
 			if made.hold == TouchButton.Hold.FINGER:
 				_let_go_soon(made)
-				if made.id == &"chat":
-					_aim_wheel.call_deferred(Vector2.ZERO)
 			return true
 	return false
 
@@ -317,6 +315,9 @@ func _under(at: Vector2) -> TouchButton:
 
 
 func _is_sticks(at: Vector2) -> bool:
+	# With no bars the first slots are within its reach, and a tap there picks one.
+	if is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.strip.strip_rect().has_point(fit.to_picture(at * fit.scale)):
+		return false
 	return at.x <= fit.bar() + STICK_REACH and at.y >= fit.size().y * STICK_TOP
 
 
@@ -347,6 +348,9 @@ func _let_go(made: TouchButton) -> void:
 	made.leaving = false
 	made.finger = -1
 	send.call(made.event(false))
+	# After the wheel saw where the finger left it.
+	if made.id == &"chat":
+		_aim_wheel.call_deferred(Vector2.ZERO)
 
 
 func _steer() -> void:

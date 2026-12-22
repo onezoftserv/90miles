@@ -153,16 +153,16 @@ static func note(event: InputEvent) -> void:
 
 ## Back to the keyboard and to each gamepad's own names: the shell is going.
 static func forget() -> void:
-	current = Device.KEYBOARD
+	current = Device.GAMEPAD if TouchNames.on else Device.KEYBOARD
 	picked_pad = -1
 	_last_pad = -1
 
 
 ## What the key at `physical` prints on this keyboard: "E", "-", or "¡" on a Spanish layout. The
-## headless display server has no layout, so there the US key position stands for itself.
+## headless display server has no layout, nor has a phone, so there the US key position stands for itself.
 static func key_label(physical: Key) -> String:
 	var printed: int = physical
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not TouchNames.on:
 		printed = DisplayServer.keyboard_get_label_from_physical(physical)
 	if printed > KEY_SPACE and printed <= LAST_PRINTED_KEY:
 		return String.chr(printed).to_upper()

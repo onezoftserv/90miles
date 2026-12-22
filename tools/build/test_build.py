@@ -4,16 +4,19 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import check  # noqa: E402
+import check_android  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CI = ROOT / ".github/workflows/ci.yml"
 BUILD = ROOT / ".github/workflows/build.yml"
+ANDROID = ROOT / ".github/workflows/android.yml"
 
 
 class Versions(unittest.TestCase):
@@ -90,6 +93,51 @@ class Zips(unittest.TestCase):
             self.assertIn(name, found)
 
 
+class Android(unittest.TestCase):
+    def setUp(self):
+        self.presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+
+    def test_the_preset_takes_the_version_the_machine_and_the_trial(self):
+        done = build.android_presets(self.presets, "0.1.863-1a2b3c4", "x86_64", True)
+        before, mine = done.split('name="Android"')
+        self.assertEqual(before, self.presets.split('name="Android"')[0], "the other presets are left alone")
+        for line in ('version/code=863', 'version/name="0.1.863-1a2b3c4"', "architectures/x86_64=true", "architectures/arm64-v8a=false",
+                     f'custom_features="{build.TRIAL_FEATURE}"'):
+            self.assertIn(f"\n{line}\n", mine)
+        phone = build.android_presets(done, "0.1.863", "arm64-v8a", False)
+        self.assertIn("\narchitectures/arm64-v8a=true\n", phone)
+        self.assertIn("\narchitectures/x86_64=false\n", phone)
+
+    def test_the_game_reads_the_same_trial_mark(self):
+        frame = (ROOT / "game/scenes/phone/phone_frame.gd").read_text(encoding="utf-8")
+        self.assertIn(f'const TRIAL_FEATURE: String = "{build.TRIAL_FEATURE}"', frame)
+        self.assertIn(f'package/unique_name="{check_android.PACKAGE}"', self.presets)
+
+    def test_only_the_copy_imports_a_phones_textures(self):
+        project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
+        self.assertNotIn("import_etc2_astc", project)
+        self.assertEqual(build.with_phone_textures(project).count("import_etc2_astc=true"), 1)
+        self.assertTrue(build.with_phone_textures("a=1\n").endswith("[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n"))
+
+    def test_no_key_no_copy(self):
+        with tempfile.TemporaryDirectory() as held, unittest.mock.patch.dict(build.os.environ, clear=True):
+            with self.assertRaisesRegex(build.BuildError, "KEYSTORE_RELEASE_PATH"):
+                build.android_settings(Path(held))
+
+    def test_no_key_is_in_the_repository(self):
+        kept = subprocess.run(["git", "ls-files", "*.keystore", "*.jks", "*.p12"], cwd=ROOT, capture_output=True, check=True)
+        self.assertEqual(kept.stdout, b"")
+
+    def test_the_check_reads_the_screen_and_finds_the_points(self):
+        log = ("I/godot: PHONE TITLE MENU · 60 fps · 3.1 ms · 90 MB · (2400.0, 1080.0)\n"
+               "I/godot: PHONE RUN PLAY · 58 fps · 9.0 ms · 120 MB · (2400.0, 1080.0)\n")
+        self.assertEqual(check_android.last_screen(log), ("RUN", "PLAY"))
+        self.assertIsNone(check_android.last_screen(""))
+        self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))
+        self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
+        self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\n"), ["E/godot: SCRIPT ERROR: x"])
+
+
 class Checks(unittest.TestCase):
     def test_errors_are_told_from_the_engines_noise(self):
         said = ("ERROR: Attempt to disconnect a nonexistent connection from 'A'. Signal: 'tree_exiting', callable: ''.\n"
@@ -124,11 +172,15 @@ class Workflow(unittest.TestCase):
     def setUp(self):
         self.ci = CI.read_text(encoding="utf-8")
         self.build = BUILD.read_text(encoding="utf-8")
+        self.android = ANDROID.read_text(encoding="utf-8")
 
     def test_the_build_uses_the_checks_own_godot(self):
         for name in ("GODOT_VERSION", "GODOT_SHA512"):
             line = re.compile(rf'^  {name}: ".+"$', re.M)
             self.assertEqual(line.search(self.build).group(0), line.search(self.ci).group(0))
+            self.assertEqual(line.search(self.android).group(0), line.search(self.ci).group(0))
+        line = re.compile(r'^  TEMPLATES_SHA512: ".+"$', re.M)
+        self.assertEqual(line.search(self.android).group(0), line.search(self.build).group(0))
 
     def test_it_runs_only_by_hand_and_writes_nothing_to_the_repository(self):
         triggers = self.build[self.build.index("\non:"):self.build.index("\npermissions:")]
@@ -136,7 +188,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("permissions:\n  contents: read\n", self.build)
 
     def test_actions_are_pinned_by_commit(self):
-        for action in re.findall(r"uses: (\S+)", self.build):
+        for action in re.findall(r"uses: (\S+)", self.build + self.android):
             self.assertRegex(action, r"@[0-9a-f]{40}$")
 
 
