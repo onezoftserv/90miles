@@ -413,6 +413,7 @@ func tick(delta: float, context: MeterContext) -> void:
 		health -= context.storm_harm_per_s * delta
 	_bleed(delta)
 	_drain_statuses(delta)
+	_mend(delta, context)
 	_advance_vision(delta)
 	_update_states()
 	_advance_statuses(delta)
@@ -618,6 +619,30 @@ func rest(delta: float, energy_per_s: float, thirst_per_s: float) -> void:
 		thirst -= thirst_per_s * delta
 	_snap_empty()
 	_update_states()
+
+
+## bien-comio-y-dormio (survival-meters "Food turns into health"): `amount` health comes back for the
+## hunger it costs (`heal_hunger_per_point`), on top of the ordinary drain. Nothing at full health, down or
+## dead, or with hunger at or under `hunger_min`, so healing never empties a stomach.
+func heal_from_food(amount: float, hunger_min: float = 0.0) -> void:
+	if dead or downed or last_stand or amount <= 0.0 or hunger <= hunger_min:
+		return
+	var healed: float = minf(amount, health_max - health)
+	if healed <= 0.0:
+		return
+	hunger = maxf(hunger - healed * tuning.heal_hunger_per_point, hunger_min)
+	health += healed
+	_update_states()
+
+
+# bien-comio-y-dormio "Well fed, a body mends": slowly, whatever the player is doing ashore, while they
+# keep fed and watered and nothing on them still takes health.
+func _mend(delta: float, context: MeterContext) -> void:
+	if tuning.mend_health_per_s <= 0.0 or context.at_sea or context.in_water or context.cared_for or context.storm_harm_per_s > 0.0:
+		return
+	if hunger < tuning.mend_hunger_at or thirst < tuning.mend_thirst_at or _owed() > 0.0:
+		return
+	heal_from_food(tuning.mend_health_per_s * delta)
 
 
 func morale_event(event: MoraleEvent) -> void:

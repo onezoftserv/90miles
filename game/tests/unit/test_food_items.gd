@@ -215,11 +215,12 @@ func test_seawater_and_rum_never_revive() -> void:
 
 func test_food_numbers() -> void:
 	_first_use_is(&"crab_raw", [_add(M.HUNGER, 20.0), _poison(0.3)])
-	_first_use_is(&"crab_cooked", [_add(M.HUNGER, 25.0)])
+	# Re-pinned 2026-12-22 (bien-comio-y-dormio): what comes off a fire gives a little health too.
+	_first_use_is(&"crab_cooked", [_add(M.HUNGER, 25.0), _add(M.HEALTH, 5.0)])
 	# Re-pinned 2026-12-13 (la-marea-roja): the sea's food carries the red tide's poison too, a 60%
 	# roll that only fires while the run flag `marea_roja` is set (its condition, not pinned here).
 	_first_use_is(&"fish_raw", [_add(M.HUNGER, 30.0), _poison(0.3), _poison(0.6)])
-	_first_use_is(&"fish_cooked", [_add(M.HUNGER, 35.0), _poison(0.6)])
+	_first_use_is(&"fish_cooked", [_add(M.HUNGER, 35.0), _add(M.HEALTH, 10.0), _poison(0.6)])
 	_first_use_is(&"lobster", [_add(M.HUNGER, 35.0), _poison(0.6)])
 	_first_use_is(&"oysters", [_add(M.HUNGER, 12.0), _add(M.THIRST, 2.0), _poison(0.6)])
 	_first_use_is(&"conch", [_add(M.HUNGER, 25.0), _poison(0.6)])
@@ -227,8 +228,8 @@ func test_food_numbers() -> void:
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): fruit also lowers Calor at once.
 	_first_use_is(&"sea_grapes", [_add(M.HUNGER, 5.0), _add(M.HEAT, -4.0)])
 	_first_use_is(&"mango", [_add(M.HUNGER, 20.0), _add(M.THIRST, 10.0), _add(M.HEAT, -10.0)])
-	_first_use_is(&"hutia_cooked", [_add(M.HUNGER, 40.0)])
-	_first_use_is(&"iguana_cooked", [_add(M.HUNGER, 35.0)])
+	_first_use_is(&"hutia_cooked", [_add(M.HUNGER, 40.0), _add(M.HEALTH, 10.0)])
+	_first_use_is(&"iguana_cooked", [_add(M.HUNGER, 35.0), _add(M.HEALTH, 10.0)])
 	_first_use_is(&"canned_food", [_add(M.HUNGER, 30.0), _poison(0.2)])
 
 

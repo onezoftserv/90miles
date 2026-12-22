@@ -25,22 +25,22 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Item | Hunger | Source | Risk |
 | --- | --- | --- | --- |
 | Crab (raw) | +20 | Beaches at night, tide pools | 30% poison |
-| Crab (cooked) | +25 | Fire + raw crab | — |
+| Crab (cooked) | +25, health +5 | Fire + raw crab | — |
 | Fish (raw) | +30 | Spear, line | 30% poison; bait for turtle |
-| Fish (cooked) | +35 | Fire | — |
+| Fish (cooked) | +35, health +10 | Fire | — |
 | Lobster | +35 | Traps | Moray in some traps |
 | Oysters (6) | +12, thirst +2 | Mangrove roots | Cuts hands without cloth; red tide 60% poison |
 | Conch | +25 | Reef flats | Its shell is left as the guamo, the conch horn (`conch_horn`; noise radius 15) |
 | Bird eggs (5) | +10 | Mirta sells two (`todo-aparece`); gull nests once they are built | Gulls |
 | Sea grapes | +5 | Dunes | — |
 | Mango | +20, thirst +10 | Fefa sells it (`todo-aparece`); the lighthouse garden once built | — |
-| Hutía (cooked) | +40 | Snare, far cays | — |
+| Hutía (cooked) | +40, health +10 | Snare, far cays | — |
 | Iguana (raw) | +20 | The iguanas of the rocky key and the storm key (`la-iguana`): caught from behind at noon by hand, or at once with the net or the snare in hand | 30% poison, as raw hutía; roasts into the cooked one at a fire in 25 s (`cooks_into`, no recipe); the pot takes it as meat |
-| Iguana (cooked) | +35 | Roast the raw iguana (rock, storm key) | — |
+| Iguana (cooked) | +35, health +10 | Roast the raw iguana (rock, storm key) | — |
 | Canned food (1990s) | +30 | Wreck galley | 20% poison; needs a knife to open |
 | American ration (`racion_americana`) | +40 | The patrol plane's box: 2, and 1 more for each extra player (`la-avioneta`) | None; needs no knife |
 | Toronja (grapefruit) | +5, thirst −2 | Fishermen's houses (1 in each of the village's 3, back every dawn; `el-caserio`); the lighthouse's old garden not yet | "Amarga." Cooks into the steak at a fire in 20 s (`cooks_into`, no recipe) |
-| Bistec de toronja | +8, morale +5 to the eater once a day (`EffectData.limit` ONCE_PER_DAY, per player) | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
+| Bistec de toronja | +8, health +5, morale +5 to the eater once a day (`EffectData.limit` ONCE_PER_DAY, per player) | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
 
 Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where the tables give none:
 
@@ -67,10 +67,10 @@ All numbers live in `game/resources/food_tuning.tres` and the item files.
 ### Making things (`caldero`, `jaba-amarra`, `relleno-de-goma`; 2026-12-10)
 
 - **Caldero de lata** (`caldero`): what an eaten *lata de carne rusa* leaves. In hand, a press sets it on any lit fire or fogatica; then each press with something to eat in hand puts one unit in (2 to 3), and a 4 s hold with an empty hand cooks. No bench. The dish is read from the ingredients' cook tags in `game/resources/caldero.tres`, one serving per piece of substance, never with a poison roll:
-  - seasoning (sea grapes, a swig of rum) + catch or meat → **sancocho sazonao**: Hambre +38, Ánimo +12;
-  - salt + catch or meat → **sancocho salao**: Hambre +34, Sed −4, keeps 5400 s;
+  - seasoning (sea grapes, a swig of rum) + catch or meat → **sancocho sazonao**: Hambre +38, Salud +15, Ánimo +12;
+  - salt + catch or meat → **sancocho salao**: Hambre +34, Salud +15, Sed −4, keeps 5400 s;
   - fruit alone (mango, coconut) → **compota**: Hambre +22, Sed +10, Calor −15;
-  - catch or meat → **sancocho**: Hambre +38, keeps 1800 s;
+  - catch or meat → **sancocho**: Hambre +38, Salud +15, keeps 1800 s;
   - anything else, or a *podrío* piece in the pot → one **mazacote**: Hambre +12, Ánimo −3.
   Plants of the identify game never go in the pot. A lit fire adds 1 Calor per second within 2 tiles between 10:00 and 16:00.
 - **Jaba amarrá** (`jaba_amarrada`): with a cloth in hand and a rope, 3 s on the ground spread a *jaba abierta*; a press puts the stack in hand on it (up to 4 stacks; no keepsakes or secret items), a 2 s hold ties it into one slot. Sealed: no gull, crab or thief takes food from it, nothing counts what is inside, it weighs what it holds, and a fall overboard never takes it. Food inside spoils at the same pace as loose food. "Abrir" (1.5 s) brings out what fits and leaves the cloth; the rope is spent. Numbers in `game/resources/jaba_tuning.tres`. What lies on the spread jaba, before it is tied, spoils at the loose pace (`la-nevera`, 2026-12-16; it never spoiled before).
