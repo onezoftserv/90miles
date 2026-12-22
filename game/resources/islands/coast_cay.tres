@@ -136,8 +136,8 @@ name_es = "El caserío"
 name_en = "The fishing village"
 description_es = "Una costa de playa y dunas con una laguna salobre al oeste y, en la punta de piedra, tres casas de pescadores con las puertas abiertas, un pozo oxidado y un muelle de palos. Los que vivían aquí se fueron; dejaron las consignas en las paredes y lo que no les cupo en la balsa."
 description_en = "A coast of beach and dunes with a brackish lagoon in the west and, on the rocky point, three fishermen's houses with their doors open, a rusted well and a dock made of poles. The people who lived here left; they left the slogans on the walls and whatever didn't fit on the raft."
-landing_line_es = "Casas de pescadores y ni un alma. Aquí se fue hasta el perro."
-landing_line_en = "Fishermen's houses and not a soul. Even the dog left from here."
+landing_line_es = "Pa'l este hay un caserío. El que tenía bote ya se fue. El que no, hizo uno."
+landing_line_en = "There's a fishing village to the east. Whoever had a boat left. Whoever didn't, made one."
 absent_npc_ids = Array[StringName]([&"tania"])
 layout = ExtResource("12_caserio")
 

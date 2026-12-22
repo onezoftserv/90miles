@@ -6,6 +6,9 @@ extends ContentData
 ## sometimes a changed coast. Like a DST room with its set piece, or a Brogue flavour machine.
 ## Files live in game/resources/parajes/; adding one is a data edit.
 
+## otro-cartel: the dice stage of `sign_on` (IslandSeeds.rng_for, island index 0: the run's own).
+const SIGN_STAGE: StringName = &"paraje_sign"
+
 ## How the paraje changes the coast beside it.
 enum Coast {
 	## The coast stays as it is.
@@ -76,6 +79,11 @@ enum Coast {
 @export_multiline var sign_es: String = ""
 ## English line.
 @export_multiline var sign_en: String = ""
+## otro-cartel: what the sign says on the other islands of a run that stand this paraje (`sign_on`), so
+## the second camp of the run was somebody else's.
+@export var more_signs_es: PackedStringArray = PackedStringArray()
+## English lines, one for each of the Spanish.
+@export var more_signs_en: PackedStringArray = PackedStringArray()
 
 @export_group("Contents")
 ## What it holds: ITEM entries laid round the anchor (count, per_cell, on_terrain, beside_terrain,
@@ -83,6 +91,16 @@ enum Coast {
 @export var loot: Array[SpawnEntryData] = []
 ## Who lives there: CREATURE entries the host stands round the anchor (count, on_terrain, within_tiles).
 @export var creatures: Array[SpawnEntryData] = []
+
+
+## otro-cartel: the sign's line in `locale` ("es" or "en") on island `index` of the run `run_seed`. The
+## run seed rolls which of the paraje's lines comes first and each island takes the next, so two islands
+## in a row never say the same (with one line, every island says it).
+func sign_on(run_seed: int, index: int, locale: String) -> String:
+	var lines: PackedStringArray = PackedStringArray([sign_es if locale == "es" else sign_en])
+	lines.append_array(more_signs_es if locale == "es" else more_signs_en)
+	var first: int = IslandSeeds.rng_for(run_seed, 0, id, 0, SIGN_STAGE).randi_range(0, lines.size() - 1)
+	return lines[(first + index) % lines.size()]
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
