@@ -146,7 +146,7 @@ has_shadow = false
 [sub_resource type="Resource" id="Resource_manzanillo"]
 script = ExtResource("2_entry")
 foot_px = 3.0
-shadow_size = 4
+shadow_size = 8
 see_through = true
 
 [sub_resource type="Resource" id="Resource_jejenes"]

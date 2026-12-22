@@ -19,7 +19,7 @@ Every boat and ship SHALL be drawn at the size of a person of 16×28 px: its dec
 - **THEN** the place it is hailed and boarded from is the cell it always was, whatever the size of its picture
 
 ### Requirement: A boat lies in the water
-A boat drawn on the water SHALL be placed by its water line, a row of its frame named in the art data: the rows under it are cut and the ripple is drawn on it. It SHALL be sorted by where it floats, and SHALL turn see-through round a player or a creature behind it. The patrol launch, its dinghy, the jet ski, the smugglers' boat, the boats called from the shore and the cutter all follow it. A dinghy drawn up on the sand is drawn whole, with its shadow. A boat that keeps off the beach SHALL also keep clear of a dock, so it lies along the dock with its hull in view. Drawing only, and the same for a solo player.
+A boat drawn on the water SHALL be placed by its water line, a row of its frame named in the art data: the rows under it are cut and the ripple is drawn on it. It SHALL be sorted by where it floats, and SHALL turn see-through round a player or a creature behind it, from the first pixel past its foot, since nothing solid lies under it. The patrol launch, its dinghy, the jet ski, the smugglers' boat, the boats called from the shore and the cutter all follow it. A dinghy drawn up on the sand is drawn whole, with its shadow. A boat that keeps off the beach SHALL also keep clear of a dock, so it lies along the dock with its hull in view. Drawing only, and the same for a solo player.
 
 #### Scenario: The rowboat beside the lighthouse's dock
 - **GIVEN** one offline player at the lighthouse's dock with the rowboat moored
@@ -31,8 +31,13 @@ A boat drawn on the water SHALL be placed by its water line, a row of its frame 
 - **WHEN** the boat is drawn over them
 - **THEN** the boat turns see-through round them
 
+#### Scenario: Solo, the patrol launch passes over a swimmer
+- **GIVEN** one offline player swimming between the launch's searchlight and its water line
+- **WHEN** the launch is drawn
+- **THEN** they are behind its hull, which turns see-through round them, and not on its deck
+
 ### Requirement: A dock runs out over the water
-A dock SHALL be drawn from its decor cell out over the side the nearest water is on, on a shore that faces any of the four sides, with boards at least as deep as a person is tall. Each side SHALL have a picture of its own, so the light falls on it from the same corner, and piles SHALL stand only under the part over the water. Its boards throw a hard shadow on that water. Its land end lies flat under everybody's feet; the part over the water stands on piles, sorts with the people round it and turns see-through round a swimmer under it. The cells under it stay what the island made them. Drawing only, the same with exactly 1 player.
+A dock SHALL be drawn from its decor cell out over the side the nearest water is on, on a shore that faces any of the four sides, with boards at least as deep as a person is tall. Each side SHALL have a picture of its own, so the light falls on it from the same corner, and piles SHALL stand only under the part over the water. Its boards throw a hard shadow on that water. Its land end lies flat under everybody's feet; the part over the water stands on piles, sorts with the people round it and turns see-through round a swimmer anywhere under it. The cells under it stay what the island made them. Drawing only, the same with exactly 1 player.
 
 #### Scenario: Every shore
 - **GIVEN** a dock on a cell whose nearest water lies one, two or three tiles to the east, to the west, to the north or to the south

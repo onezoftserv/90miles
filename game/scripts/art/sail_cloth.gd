@@ -13,6 +13,7 @@ const STEP_S: float = 1.0 / 12.0
 const CLOTH: String = "_cloth"
 ## The pieces of the 64x72 picture (tools/art/rafts.py): the yard's rows, the cloth's under them, the arched
 ## hem's from HEM_ROW to HEM_END, and the ropes' from there down, on each side of the cloth's columns.
+const PICTURE: Vector2 = Vector2(64.0, 72.0)
 const YARD_ROWS: int = 13
 const HEM_ROW: int = 34
 const HEM_END: int = 41
@@ -125,6 +126,13 @@ func draw(canvas: CanvasItem, frames: SpriteFrames, foot: Vector2) -> void:
 			_piece(canvas, texture, at, Rect2(Vector2.ZERO, texture.get_size()), Vector2(sway, 0))
 	if int(now[5]) >= 0 and not HurtCues.reduce_flashes:
 		_draw_scraps(canvas, at + Vector2(32.0, 24.0), int(now[5]) * STEP_S)
+
+
+## What the yard and cloth of `look` cover, from the mast's foot: down to the hem, or to the rags' ends, or the
+## yard alone.
+static func rect_of(look: StringName) -> Rect2:
+	var rows: int = HEM_END if look == &"set" else (RAGS_END if look == &"ripped" else RAGS_ROW)
+	return Rect2(CLOTH_X.x - PICTURE.x / 2.0, -PICTURE.y, CLOTH_X.y - CLOTH_X.x, rows)
 
 
 static func _strips() -> int:

@@ -177,7 +177,7 @@ func test_the_patrol_look_draws_the_hull_sprite_only_in_sight_mirrored_by_headin
 	assert_eq(look.hull.sprite_frames, art.hull_frames)
 	assert_eq(look.hull.animation, &"move", "moving along its lap")
 	assert_eq(look.mirrored, boat.facing.x < 0.0, "mirrored by heading")
-	assert_eq(look.hull.offset, art.hull_offset(look.mirrored), "the lamp on the boat's position")
+	assert_eq(look.hull.position + look.hull.offset, art.hull_offset(look.mirrored), "the lamp on the boat's position")
 	assert_eq(look.light.position, Vector2.ZERO, "the light's apex on the same point")
 	look.step(0.1)
 	assert_eq(look.hull.animation, &"idle", "idle while it holds still")

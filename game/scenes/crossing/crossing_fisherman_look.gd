@@ -6,6 +6,10 @@ extends Node2D
 
 ## Over the sea and the hazards, under the deck, as the cutter.
 const LOOK_Z: int = -24
+## la-balsa-de-verdad: his line lies over a raft's awning and its sail's cloth, under its mast.
+const LINE_Z: int = SailPoint.CLOTH_Z + 1
+## Where it is made fast on a raft with a mast: this far up from the mast's foot, under the cloth's hem.
+const MAST_TIE_PX: float = 26.0
 const FRAMES: SpriteFrames = preload("res://assets/art/creatures/bote_del_68_frames.tres")
 const ANIMATION: StringName = &"idle"
 const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
@@ -21,6 +25,7 @@ const ROPE_SAG_PX: float = 5.0
 const ROPE_POINTS: int = 8
 
 var hull: Sprite2D = null
+var line: Node2D = null
 
 
 func _init() -> void:
@@ -40,11 +45,16 @@ func _ready() -> void:
 	water.set_shader_parameter(&"water_line_y", WATER_ROW)
 	hull.material = water
 	add_child(hull)
+	line = Node2D.new()
+	line.name = &"Line"
+	line.z_index = LINE_Z - LOOK_Z
+	line.draw.connect(_draw_line)
+	add_child(line)
 
 
 func _process(_delta: float) -> void:
 	step()
-	queue_redraw()
+	line.queue_redraw()
 
 
 ## The boat's rect now (absolute px), or an empty rect when he is not on the sea.
@@ -61,7 +71,7 @@ func hull_rect() -> Rect2:
 	return Rect2(Vector2(roundf(lerpf(place.x, edge_x, absf(across))), roundf(place.y)), size)
 
 
-## His line from the stern to the vessel's bow (absolute px), or nothing when it is not on it.
+## His line from the stern to the vessel's bow, or to its mast (absolute px), or nothing when it is not on it.
 func rope_points() -> PackedVector2Array:
 	var points := PackedVector2Array()
 	var crossing := get_parent() as Crossing
@@ -70,7 +80,12 @@ func rope_points() -> PackedVector2Array:
 	var deck: Rect2 = crossing.deck_rect()
 	var stern: Vector2 = hull_rect().position + CLEAT_PX
 	var bow := Vector2(deck.get_center().x, deck.position.y + 2.0)
+	var mast: Node2D = crossing.sail.mast if crossing.sail != null and crossing.sail.state != CrossingSail.State.NONE else null
+	if is_instance_valid(mast):
+		bow = mast.global_position
 	bow += CrossingRide.at(crossing, bow)
+	if is_instance_valid(mast):
+		bow.y -= MAST_TIE_PX
 	for i: int in ROPE_POINTS + 1:
 		var share: float = float(i) / float(ROPE_POINTS)
 		points.append((stern.lerp(bow, share) + Vector2(0.0, sin(share * PI) * ROPE_SAG_PX)).round())
@@ -91,12 +106,12 @@ func step() -> void:
 	hull.global_position = rect.position
 
 
-func _draw() -> void:
+func _draw_line() -> void:
 	var points: PackedVector2Array = rope_points()
 	if points.size() < 2:
 		return
 	var own := PackedVector2Array()
 	for point: Vector2 in points:
 		own.append(point - global_position)
-	draw_polyline(own, ROPE_EDGE, 3.0)
-	draw_polyline(own, ROPE, 1.0)
+	line.draw_polyline(own, ROPE_EDGE, 3.0)
+	line.draw_polyline(own, ROPE, 1.0)

@@ -43,8 +43,9 @@ static func create() -> RaftFittingsLook:
 	return look
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	step()
+	_open(delta)
 
 
 ## Draws the fittings the parent has now.
@@ -75,6 +76,16 @@ func _ride(source: Node) -> void:
 	var ride: Node = source.get_node_or_null(^"Ride")
 	for sprite: Sprite2D in _sprites:
 		sprite.offset = ride.call(&"moved_at", position + sprite.position) if ride != null else Vector2.ZERO
+
+
+# At sea the awning goes see-through while something comes down behind it (ClothSight).
+func _open(delta: float) -> void:
+	var source := get_parent()
+	if source == null or not source.has_method(&"deck_center"):
+		return
+	for sprite: Sprite2D in _sprites:
+		if sprite.z_index == BEHIND[&"toldo"]:
+			sprite.modulate.a = ClothSight.step(sprite.modulate.a, ClothSight.hides(source, sprite.global_transform * sprite.get_rect()), delta)
 
 
 # The middle of a beached raft's picture: it leans toward land by its look offset (art-terrain-polish C14),

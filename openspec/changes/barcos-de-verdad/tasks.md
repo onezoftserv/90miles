@@ -18,6 +18,8 @@
 - [x] 3.2 The drone, the plane, the jet ski with its two riders, the motors, the insides of the open boats, the cabins and their doors drawn again
 - [x] 3.3 A picture of the docks for each side they run to, and their shadow on the water
 
+- [x] 3.4 After a second reading of the code: a boat called from the shore sorts where it lies and not where it is called, the launch by its water line and not by its lamp; boats, docks and decks open for whoever is right behind their foot
+
 ## 4. Check
 
 - [x] 4.1 Tests: sizes beside a person, lamps, seats, water lines, docks on every shore and their shadows, decks, the plane's and the drone's frames, the solo hail from the same place

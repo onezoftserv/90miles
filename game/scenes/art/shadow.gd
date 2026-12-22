@@ -19,6 +19,8 @@ enum Size {
 	SHACK,
 	HOUSE,
 	HOTEL,
+	## 30x11: the foot of the manchineel, the one tree that is a creature (las-matas-de-verdad D6).
+	TREE,
 }
 
 ## The ellipse of each Size, in the enum's order (set in shadow.tscn).

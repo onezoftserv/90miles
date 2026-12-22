@@ -29,3 +29,4 @@ func _ready() -> void:
 	deck.offset = offset
 	deck.z_index = DecorView.FLAT_Z
 	add_child(deck)
+	BoatAfloat.open_at_the_foot(self)

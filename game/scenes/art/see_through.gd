@@ -25,6 +25,7 @@ const REACH: float = 12.0
 ## Any other lies this far behind the picture's foot, as the shader's BEHIND has it for who stands.
 const BESIDE: float = 8.0
 const BEHIND_PX: float = 7.0
+const NOTHING_UNDER: float = 0.0
 ## los-trastos-del-monte: the hole round what lies on the ground is the find's own shape and this much more
 ## on every side, or a place with its finds about it would be all holes. A find's frame leaves a pixel
 ## round what it draws, so one is clear and the hole's edge is the next.
@@ -38,6 +39,9 @@ static var _looked_at_ms: int = -1
 
 ## How far under the sprite's own origin the picture stands, in px: 0 for one that stands on it.
 var foot_px: float = 0.0
+## How far behind the foot somebody is before the picture opens. Nothing solid lies under a boat, a dock or a
+## deck's cabin, so people swim and walk right up to its foot, and it opens at once (NOTHING_UNDER).
+var behind_px: float = BEHIND_PX
 var _sprite: Node2D = null
 var _clear: bool = true
 # A low picture: it opens round what lies on the ground, never round who stands.
@@ -59,6 +63,13 @@ static func over_finds(sprite: Node2D) -> SeeThrough:
 		return null
 	var tall: float = rect_of(sprite).size.y
 	return _on(sprite, true) if tall >= LOW_PX and tall < TALL_PX else null
+
+
+## Has `sprite`, which already turns see-through, open for whoever is anywhere past its foot.
+static func nothing_under(sprite: Node2D) -> void:
+	var through := sprite.get_node_or_null(NodePath(NODE)) as SeeThrough
+	if through != null:
+		through.behind_px = NOTHING_UNDER
 
 
 static func _on(sprite: Node2D, low: bool) -> SeeThrough:
@@ -108,7 +119,8 @@ func _process(_delta: float) -> void:
 	if _sprite.material == null:
 		_wear()
 	var look := _sprite.material as ShaderMaterial
-	look.set_shader_parameter(&"foot", _sprite.global_position.y + foot_px)
+	# The shader takes BEHIND_PX off for every picture: this one's own distance is put in its foot.
+	look.set_shader_parameter(&"foot", _sprite.global_position.y + foot_px + BEHIND_PX - behind_px)
 	look.set_shader_parameter(&"seen", points)
 	look.set_shader_parameter(&"finds", finds)
 
@@ -154,7 +166,7 @@ func finds_behind() -> PackedVector4Array:
 		if is_equal_approx(at.y, foot):
 			if aside <= BESIDE or aside >= hides.size.x / 2.0 - REACH - BESIDE:
 				continue
-		elif not hides.has_point(at) or at.y + BEHIND_PX >= foot:
+		elif not hides.has_point(at) or at.y + behind_px >= foot:
 			continue
 		var hole: Rect2 = picture_of(thing as Node2D).grow(FIND_ROOM)
 		found.append(Vector4(roundf(hole.position.x), roundf(hole.position.y), roundf(hole.end.x), roundf(hole.end.y)))

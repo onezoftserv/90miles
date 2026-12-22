@@ -60,7 +60,7 @@ line = PackedStringArray("Una cama tendía. Alguien se fue con cuarto y to'.", "
 script = ExtResource("2_sight")
 id = &"bote_con_hueco"
 texture = ExtResource("t_bote_con_hueco")
-region = Rect2(192, 8, 96, 56)
+region = Rect2(192, 4, 96, 60)
 line = PackedStringArray("Un bote con un hueco. Con razón lo vendían tan barato.", "A boat with a hole in it. No wonder it was going so cheap.")
 
 [sub_resource type="Resource" id="s_flores"]

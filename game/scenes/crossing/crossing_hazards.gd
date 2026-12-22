@@ -35,6 +35,9 @@ var _near: Node2D
 var _growth: LeakGrowth = LeakGrowth.new()
 
 var _items: Dictionary[StringName, Texture2D] = {}
+# What drawn_rects() found, and the frame it was asked in: the sail and the awning both ask.
+var _rects: Array[Rect2] = []
+var _rects_at: int = -1
 ## art-mood-pass D8: each item icon's part above its waterline, cut once.
 var _cuts: Dictionary[StringName, Rect2i] = {}
 
@@ -250,8 +253,8 @@ func _draw_halves(texture: Texture2D, at: Vector2, since_s: float) -> void:
 
 ## art-mood-pass D8: how flotsam beat `beat` is drawn now: {"texture", "region" (the part drawn),
 ## "at" (its texture's top left, bob included, in this node's coordinates), "bob" (0 or 1 px),
-## "ring", "ring_at", "ring_frame"}. The piece stays centred on its beat, so the GRAB point, which
-## follows the beat, stays on it. Empty when the beat has nothing to draw.
+## "ring", "ring_at", "ring_frame"}. The piece is centred on its beat, as the GRAB point is, but
+## for the few px that keep it clear of the hull it goes by (CrossingHits.aside_of). Empty when the beat has nothing to draw.
 func piece_look(beat: CrossingBeat) -> Dictionary:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.plan == null:
@@ -262,7 +265,12 @@ func piece_look(beat: CrossingBeat) -> Dictionary:
 	var texture: Texture2D = plank_texture if plank else _texture(id)
 	if texture == null:
 		return {}
-	var centre: Vector2 = (crossing.beat_center(beat) - global_position).round()
+	var spot: Vector2 = crossing.beat_center(beat)
+	# la-balsa-de-verdad: a hull's picture is wider than its deck in the rules, and what floats goes by beside it.
+	var hits := CrossingHits.of(crossing)
+	if hits != null:
+		spot.x += hits.aside_of(crossing, spot.x, texture.get_width() / 2.0, crossing.elapsed_s - beat.time_s)
+	var centre: Vector2 = (spot - global_position).round()
 	var bob: int = CrossingArt.bob(crossing.plan.index_of(beat), crossing.elapsed_s, art)
 	var size: Vector2 = texture.get_size()
 	var region := Rect2(Vector2.ZERO, size) if plank else Rect2(_cut(id, texture))
@@ -281,6 +289,30 @@ func piece_look(beat: CrossingBeat) -> Dictionary:
 		"ring_at": Vector2(centre.x - ring_size.x / 2.0, line_y - floorf(ring_size.y / 2.0)).floor(),
 		"ring_frame": posmod(floori(crossing.elapsed_s / art.flotsam_bob_s), 2),
 	}
+
+
+## la-balsa-de-verdad: where everything that comes down the lanes is drawn now, in the crossing's coordinates: what
+## a sail or an awning must not hide (ClothSight).
+func drawn_rects() -> Array[Rect2]:
+	if _rects_at == Engine.get_process_frames():
+		return _rects
+	_rects_at = Engine.get_process_frames()
+	var crossing := get_parent() as Crossing
+	var found: Array[Rect2] = []
+	var hits := CrossingHits.of(crossing)
+	for pair: Array in shown_beats():
+		var beat := pair[0] as CrossingBeat
+		if beat.kind == CrossingBeat.Kind.FLOTSAM:
+			var piece := piece_look(beat)
+			if not piece.is_empty():
+				found.append(Rect2(Vector2(piece["at"]) + global_position, (piece["region"] as Rect2).size))
+		elif not beat.is_waterspout() and not beat.is_sargassum():
+			var look := CrossingArt.hazard_look(crossing, beat)
+			if not look.is_empty() and not (hits != null and hits.has_struck(crossing, beat)):
+				var shift: Vector2 = hits.shift_of(crossing, beat) if hits != null else Vector2.ZERO
+				found.append(Rect2(Vector2(look["at"]) + shift + global_position, (look["texture"] as Texture2D).get_size()))
+	_rects = found
+	return found
 
 
 func _draw_piece(beat: CrossingBeat) -> void:

@@ -277,6 +277,19 @@ func _aside(crossing: Crossing, beat: CrossingBeat, since: float) -> float:
 	return BlowPath.aside_px(since, _overlap(crossing, beat, hull), apart, clear)
 
 
+## How far aside of its place something that only floats by (flotsam, another raft, a sight) is drawn, its middle at
+## `x` and `half_px` wide each way, `since` the time it is level with the vessel: clear of the hull's picture, or
+## it would go under the planks and nobody could take it out of the water. None beside boards or swimmers.
+func aside_of(crossing: Crossing, x: float, half_px: float, since: float) -> float:
+	if crossing.is_board_route() or since < -BlowPath.APPROACH_S or since > BlowPath.BY_S or crossing.vessel_span_tiles().x <= 0.0:
+		return 0.0
+	if not _vessel(crossing, 0).intact() and not _was_afloat(0):
+		return 0.0
+	var rect: Rect2 = CrossingRide.drawn_rect(crossing, 0)
+	var apart: float = x - rect.get_center().x
+	return roundf(BlowPath.aside_px(since, 0.0, apart if absf(apart) >= 1.0 else 1.0, rect.size.x / 2.0 + half_px + BlowPath.CLEAR_PX))
+
+
 # The afloat hull a piece comes near or goes by, `since` its time, or -1.
 func _nears(crossing: Crossing, beat: CrossingBeat, since: float) -> int:
 	if beat.is_waterspout() or beat.is_sargassum() or since < -BlowPath.APPROACH_S or since > BlowPath.BY_S:

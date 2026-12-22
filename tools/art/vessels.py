@@ -660,8 +660,10 @@ def turtle(state):
     cx = 64
     drop = (0, 1, 2)[state]
     for side in (-1, 1):
-        reach = ((33, 41), (45, 47), (46, 60), (42, 66)) if state == 0 else ((33, 44), (42, 54), (42, 68), (37, 74))
-        flipper(image, [(cx + side * x, y) for x, y in reach], (6.5, 6.0, 4.0, 2.0), PLATES)
+        # They reach ahead as she swims, and lie back against the shell as she tires: what circles beside her is
+        # one tile off the deck, 48 px out at the height of its middle, and must be seen there.
+        reach = ((27, 47), (35, 41), (43, 38), (49, 41), (52, 48)) if state == 0 else ((29, 44), (37, 48), (38, 60), (34, 69))
+        flipper(image, [(cx + side * x, y) for x, y in reach], (7.0, 6.6, 5.8, 4.2, 1.5) if state == 0 else (6.5, 6.0, 4.5, 2.0), PLATES)
         flipper(image, [(cx + side * 24, 76), (cx + side * 31, 83), (cx + side * 34, 88 - drop)], (5.5, 4.5, 2.5), PLATES[1:6:2])
     flipper(image, [(cx, 80), (cx, 88 - drop)], (3.5, 1.5))
     head = canvas(128, 112)

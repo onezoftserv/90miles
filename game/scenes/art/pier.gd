@@ -47,6 +47,7 @@ func _ready() -> void:
 	if built != null:
 		look_for_water(built.terrain, CreatureNav.cell_of(position))
 	lay()
+	BoatAfloat.open_at_the_foot(self)
 
 
 ## The nearest water in a straight line from `cell`, within REACH tiles.

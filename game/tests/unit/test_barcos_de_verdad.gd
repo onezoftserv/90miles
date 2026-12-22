@@ -233,6 +233,59 @@ func test_a_wrecked_boat_has_a_deck_underfoot() -> void:
 		assert_eq(boat.position.y + boat.offset.y + boat.texture.get_size().y, 160.0 + float(boat.bottom_px), "%s: its bottom under its cell" % scene)
 
 
+# --- who is past them ------------------------------------------------------------------------------
+
+func _swimmer(at: Vector2) -> PlayerBody:
+	var body := CoopSession.PLAYER_SCENE.instantiate() as PlayerBody
+	body.name = "1"
+	add_child_autofree(body)
+	body.set_physics_process(false)
+	body.player_input.enabled = false
+	body.global_position = at
+	return body
+
+
+## Nothing solid lies under a boat, a dock or a deck's cabin, so a lone player swims right up to its foot: it opens
+## for them there, and not seven pixels further on as a house does.
+func test_solo_a_swimmer_is_never_lost_under_a_dock_or_a_hull() -> void:
+	NetManager.start_solo()
+	assert_false(NetManager.is_online(), "one player, offline: no host, no port, no second peer")
+	var pieces: Array[Sprite2D] = []
+	for scene: String in DOCKS + DECKED:
+		var piece := (load("res://scenes/art/%s.tscn" % scene) as PackedScene).instantiate() as Sprite2D
+		assert_not_null(SeeThrough.over(piece), "%s is tall enough to hide somebody" % scene)
+		piece.position = Vector2(1000.0 * (pieces.size() + 1), 160.0)
+		add_child_autofree(piece)
+		pieces.append(piece)
+	var hull := Sprite2D.new()
+	hull.texture = _frames("fishing_boat").get_frame_texture(_frames("fishing_boat").get_animation_names()[0], 0)
+	hull.position = Vector2(9000.0, 160.0)
+	add_child_autofree(hull)
+	BoatAfloat.put(hull, 3.0)
+	pieces.append(hull)
+	for piece: Sprite2D in pieces:
+		var through := piece.get_node(NodePath(SeeThrough.NODE)) as SeeThrough
+		var middle: float = SeeThrough.rect_of(piece).get_center().x
+		for behind: float in [1.0, 4.0, 12.0]:
+			var body: PlayerBody = _swimmer(piece.global_position + Vector2(middle, -behind))
+			assert_eq(through.points_behind().size(), 1, "%s: %d px past its foot" % [piece.name, int(behind)])
+			through._process(0.0)
+			var foot: float = (piece.material as ShaderMaterial).get_shader_parameter(&"foot")
+			assert_gt(foot - SeeThrough.BEHIND_PX, body.global_position.y, "%s: it opens for them" % piece.name)
+			body.free()
+		assert_eq(through.points_behind().size(), 0, "nobody there")
+	var house := Sprite2D.new()
+	house.texture = hull.texture
+	add_child_autofree(house)
+	assert_eq(SeeThrough.over(house).behind_px, SeeThrough.BEHIND_PX, "what stands on solid ground keeps its own")
+
+
+func test_a_boat_drawn_off_the_beach_sorts_where_it_lies() -> void:
+	var sighting := RouteSighting.new()
+	autofree(sighting)
+	assert_true(sighting.y_sort_enabled, "and not at the cell it is called from")
+
+
 # --- in the air ------------------------------------------------------------------------------------
 
 func test_the_plane_and_the_drone_are_drawn_in_whole_frames() -> void:

@@ -24,3 +24,9 @@ static func put(sprite: Node2D, water_line_y: float = UNCUT_Y) -> void:
 	look.set_shader_parameter(&"water_line_y", water_line_y)
 	if sprite.is_inside_tree() and not sprite.has_node(^"SeeThrough"):
 		(load(SEE_THROUGH) as GDScript).call(&"over", sprite)
+		open_at_the_foot(sprite)
+
+
+## People swim and walk right up to `sprite`, a boat, a dock or a deck's cabin: it opens for them at its foot.
+static func open_at_the_foot(sprite: Node2D) -> void:
+	(load(SEE_THROUGH) as GDScript).call(&"nothing_under", sprite)

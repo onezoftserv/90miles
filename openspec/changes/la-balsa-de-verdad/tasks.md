@@ -30,3 +30,9 @@
 - [x] 5.3 Tubes with their own shade, the empty raft's white plywood and its rag, the skiff's upturned bow, the haul-out's things apart, the bicycle's clear wheels
 - [x] 5.4 Debris as a tipped drum and a snapped board, the plank, the title's fishing line, sail and crew
 - [x] 5.5 Looked at again in the game: every vessel in its three states, the sandbar's stages, the beach by day and at night, the endings, the title
+
+## 6. After a second reading of the code
+
+- [x] 6.1 Swimmers, flotsam, other rafts and sights beside the hull that is drawn; the sail and the awning see-through while something comes down behind them
+- [x] 6.2 The turtle's flippers clear of the fin, the tow line over the cloth, the float astern of the hull
+- [x] 6.3 Tests in `test_junto_al_casco_solo.gd`, with one player offline; each looked at again on the crossing

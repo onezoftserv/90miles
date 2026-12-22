@@ -53,6 +53,7 @@ func _process(delta: float) -> void:
 		_afloat = crossing.integrity.intact()
 		queue_redraw()
 		_cloth.queue_redraw()
+	_cloth.modulate.a = ClothSight.step(_cloth.modulate.a, _stands() and ClothSight.hides(crossing, cloth_rect()), delta)
 
 
 func _physics_process(_delta: float) -> void:
@@ -103,6 +104,13 @@ func _draw() -> void:
 func _draw_cloth() -> void:
 	if _stands():
 		_sail.draw(_cloth, ART, _ridden + Vector2(0.0, ART_FOOT_PX))
+
+
+## Where the yard and its cloth are drawn, in the crossing's coordinates.
+func cloth_rect() -> Rect2:
+	var rect: Rect2 = SailCloth.rect_of(look())
+	rect.position += global_position + _ridden
+	return rect
 
 
 # Whether there is a mast to draw: a sail aboard a vessel still afloat.

@@ -21,6 +21,10 @@ const TRACK_STEP_S: float = 0.0625
 const TRACK_STEPS: int = 24
 ## Px round a deck in which a rider on it still rides it.
 const ABOARD_SLACK_PX: float = 6.0
+## A swimmer this far from a deck is drawn in their own place (`beside`), and one at its edge this far out of
+## the hull's picture: hands on it.
+const BESIDE_PX: float = 48.0
+const HOLD_PX: float = 4.0
 
 var tuning: RideTuning = RideTuning.standard()
 ## How far the sea is still drawn from where the vessel is, in tiles east (the drawn place less the real one).
@@ -148,6 +152,24 @@ static func drawn_rect(crossing: Crossing, index: int) -> Rect2:
 ## The deck hull `index` is in the rules: where riders stand and lanes are counted.
 static func hull_rect(crossing: Crossing, index: int) -> Rect2:
 	return crossing.deck_rect_of(crossing.peers()[index]) if crossing.is_board_route() else crossing.deck_rect()
+
+
+## la-balsa-de-verdad: how far from `point` whoever is in the water beside the vessel of `peer` is drawn, in whole
+## pixels. A hull's picture reaches past the deck the rules know, so at the deck's edge a swimmer is drawn at
+## the picture's, holding on to it, and little by little at their own place as they swim off. Nothing to the
+## north, where they go under it.
+static func beside(crossing: Crossing, peer: int, point: Vector2) -> Vector2:
+	var vessel: VesselIntegrity = crossing.vessel_of(peer)
+	if vessel == null or not vessel.intact():
+		return Vector2.ZERO
+	var deck: Rect2 = crossing.deck_rect_of(peer)
+	var hull: Rect2 = CrossingArt.drawn_hull(crossing, deck)
+	var off := Vector2(maxf(absf(point.x - deck.get_center().x) - deck.size.x / 2.0, 0.0), maxf(maxf(deck.position.y - point.y, point.y - deck.end.y), 0.0))
+	var near := Vector2(clampf(1.0 - off.x / BESIDE_PX, 0.0, 1.0), clampf(1.0 - off.y / BESIDE_PX, 0.0, 1.0))
+	# On the deck's own span it grows from the middle to the side, and from the bow to the stern.
+	var along := Vector2(clampf((point.x - deck.get_center().x) / (deck.size.x / 2.0), -1.0, 1.0), clampf((point.y - deck.position.y) / deck.size.y, 0.0, 1.0))
+	var past := Vector2((hull.size.x - deck.size.x) / 2.0 + HOLD_PX, hull.end.y - deck.end.y)
+	return (past * along * near.x * near.y).round()
 
 
 ## A blow lands on hull `index`: it recoils by `table` (RideTuning's), pushed `way` (-1 west, 1 east, 0 only down).
@@ -309,7 +331,7 @@ func _carry_riders(crossing: Crossing) -> void:
 		var state: Crossing.Rider = crossing.rider_state(peer)
 		look.ride_px = Vector2.ZERO
 		if state == Crossing.Rider.IN_WATER and crossing.sea_rect().has_point(body.global_position):
-			look.ride_px = Vector2(0.0, _swell(crossing, crossing.deck_center().x).x)
+			look.ride_px = Vector2(0.0, _swell(crossing, crossing.deck_center().x).x) + beside(crossing, peer, body.global_position)
 		elif state != Crossing.Rider.IN_WATER and crossing.deck_rect_of(peer).grow(ABOARD_SLACK_PX).has_point(body.global_position):
 			look.ride_px = moved_at(body.global_position) if crossing.vessel_of(peer).intact() else Vector2.ZERO
 		now.append(look)

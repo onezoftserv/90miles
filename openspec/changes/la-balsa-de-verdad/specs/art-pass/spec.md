@@ -23,6 +23,24 @@ Every vessel's deck at sea (the balsa, the fishing boat, the mended launch, the 
 - **WHEN** the deck is drawn over them
 - **THEN** at least the top 8 rows of their head are not covered by it
 
+### Requirement: What goes by a hull is drawn beside it
+A vessel's picture reaches past the deck of the rules, and what is in the water beside it SHALL still be seen. A rider in the water at the deck's edge SHALL be drawn at the picture's edge, and at their own place 48 px off it, with no jump between; to the north they go under it. Flotsam, another raft and a sight that go by SHALL be drawn clear of the hull. While something that comes down the lanes is behind the sail's cloth or the awning, both SHALL be see-through, and whole again once it is past. No part of the turtle SHALL be drawn where a shark's fin circles beside her. A tow line SHALL be drawn over the sail and under its mast, and the float of a line that is hauled in stays in the water astern. Drawing only: bodies, lanes, reaches and the time each thing takes are what they were. With exactly 1 player, offline, the same is drawn.
+
+#### Scenario: Solo under sail with a rock ahead
+- **GIVEN** one offline player on a balsa with a sail and an awning, and a rock in the middle lane
+- **WHEN** the rock comes down behind the cloth
+- **THEN** both cloths are see-through while it is behind them, and whole again after it has passed
+
+#### Scenario: Solo in the water
+- **GIVEN** one offline player who fell in on the east side of any vessel with a deck
+- **WHEN** they hold on at the deck's edge
+- **THEN** they are drawn at the edge of the picture and their body has not moved
+
+#### Scenario: A coconut goes by
+- **GIVEN** flotsam in the lane beside the deck
+- **WHEN** it is level with the vessel
+- **THEN** it is drawn beside the hull and not under it, and it can be grabbed from where it could be before
+
 ### Requirement: A raft ashore is underfoot
 A raft, its build site and the other balseros' raft SHALL be drawn over the sand and under every person, creature, item and shadow, so nobody who walks by or over them is hidden. What is built on a beached raft lies on it and under people too. Drawing only; interaction and collisions do not move. The same holds with exactly 1 player, offline.
 
