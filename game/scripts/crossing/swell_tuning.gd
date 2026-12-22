@@ -28,6 +28,10 @@ const PATH: String = "res://resources/swell_tuning.tres"
 ## reads once it landed: held on, or swept off.
 @export var from_west: PackedStringArray = PackedStringArray()
 @export var from_east: PackedStringArray = PackedStringArray()
+## aguanta-ahi: what a rider who is holding on reads until it lands (letting go early is what sweeps
+## people off), and what one who is tied down reads instead of the call to hold on.
+@export var holding: PackedStringArray = PackedStringArray()
+@export var tied: PackedStringArray = PackedStringArray()
 @export var held: PackedStringArray = PackedStringArray()
 @export var swept: PackedStringArray = PackedStringArray()
 

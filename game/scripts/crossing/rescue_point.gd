@@ -48,7 +48,11 @@ func usable_by(by: Node) -> bool:
 			# a-flote: a rider in the water who carries the wood, while the raft can float again.
 			return crossing.can_refloat_by(user)
 	var aboard: bool = state == Crossing.Rider.ABOARD or state == Crossing.Rider.TIED
-	return aboard and (kind == Kind.LASH or user != swimmer)
+	if kind == Kind.LASH:
+		# aguanta-ahi: nobody unties under a swell on its way. The call says to hold on, and the key that
+		# holds on is the one that unties, so the rider who was safe would let go.
+		return aboard and not (state == Crossing.Rider.TIED and crossing.swell.coming(crossing) != null)
+	return aboard and user != swimmer
 
 
 ## coop-hands "Achicador": a plug is quicker for a rider who has just plugged a leak.

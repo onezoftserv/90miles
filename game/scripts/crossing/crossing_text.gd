@@ -14,6 +14,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var line_s: float
 @export var squall_far: PackedStringArray
 @export var squall_near: PackedStringArray
+## aguanta-ahi: the same call for a rider who is tied down already.
+@export var squall_near_tied: PackedStringArray
 @export var fin_west: PackedStringArray
 @export var fin_east: PackedStringArray
 ## la-jefa-avisa: the tiger's pass, by side, in place of a fin's line.
