@@ -53,7 +53,7 @@ static func on_the_bar(shell: GameShell) -> bool:
 
 
 # A solo shell on the final bar, creatures off. Null when the travel did not land there.
-func _on_the_bar(run_seed: int = RUN_SEED) -> GameShell:
+func _on_the_bar(run_seed: int = RUN_SEED, crossed: Array[CrossingResult] = []) -> GameShell:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	shell.seed_source = func() -> int: return run_seed
@@ -62,6 +62,7 @@ func _on_the_bar(run_seed: int = RUN_SEED) -> GameShell:
 	shell.session.body(1).player_input.enabled = false
 	shell.island.with_creatures = false
 	assert_eq(shell.travel.next_id(), CHAIN)
+	shell.travel._results = crossed
 	shell.travel.travel(shell.travel.next_id())
 	await wait_until(func() -> bool: return on_the_bar(shell), LAND_S)
 	if not on_the_bar(shell):
@@ -120,6 +121,28 @@ func test_a_lone_player_lands_on_the_sand_and_finds_someone_elses_raft() -> void
 	if site != null:
 		assert_eq(site.deposited, site.recipe.inputs, "someone else's raft: only the work is left")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
+
+
+# la-soga-del-banco: the bar has no rope, so the salvage alone could never be finished.
+func test_a_raft_the_landing_takes_apart_can_still_be_built_again() -> void:
+	var worn := CrossingResult.new()
+	worn.route_id = &"raft"
+	worn.integrity = 20.0
+	worn.launched = 50.0
+	worn.maximum = 100.0
+	worn.riders[1] = {"health": 90.0, "energy": 60.0, "aboard": true, "dead": false}
+	var shell := await _on_the_bar(RUN_SEED, [worn] as Array[CrossingResult])
+	assert_not_null(shell)
+	if shell == null:
+		return
+	assert_null(shell.session.get_node_or_null(^"Raft"), "worn through: no raft is beached")
+	var site := shell.session.get_node_or_null(^"RaftSite") as BuildSite
+	assert_not_null(site)
+	if site == null:
+		return
+	assert_true(site.missing_items().is_empty(), "nothing is missing: only the work is left")
+	assert_eq(site.deposited, site.recipe.inputs, "and nothing past what the raft asks")
+	assert_eq(site.progress(), 0.0)
 
 
 func test_the_steps_take_the_rings_at_their_times() -> void:
