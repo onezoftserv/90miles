@@ -111,6 +111,10 @@ func _storm_care_back(run: Dictionary) -> void:
 	var raft := travel.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)) as Raft
 	if raft != null and run.get("raft_tied", false):
 		raft.tie_again()
+	# lo-que-iba-en-la-balsa: and what the smash left, still nobody's.
+	var leftovers: Dictionary = run.get("leftovers", {})
+	if not leftovers.is_empty() and travel.island != null:
+		travel.island.lay_leftovers(leftovers)
 	var routes := travel.session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
 	var carriers: Dictionary = run.get("storm_carriers", {})
 	for id: StringName in carriers:
@@ -240,6 +244,7 @@ func _shared_cost() -> Dictionary:
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),
 		"raft_tied": raft != null and raft.tied,
+		"leftovers": _leftovers(),
 		"storm_carriers": _storm_carriers(),
 		# seguir-sin-perder: `items` has the pots and the racks in it (a run kept before does not say).
 		"pots_counted": true,
@@ -259,6 +264,16 @@ func _carriers_gone() -> Array[StringName]:
 			if is_instance_valid(routes.sightings[id]) and routes.sightings[id].gone:
 				gone.append(id)
 	return gone
+
+
+# lo-que-iba-en-la-balsa: what a smashed raft left that nobody has picked up, by item.
+func _leftovers() -> Dictionary:
+	var out: Dictionary = {}
+	for node: Node in travel.session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion() and item.has_meta(SandbarIsland.LEFTOVER_META):
+			out[item.item_id] = out.get(item.item_id, 0) + item.count
+	return out
 
 
 # seguir-sin-perder: the island's own boats the hurricane decides: {route id: whether the storm took it}
@@ -306,7 +321,8 @@ func _items() -> Dictionary:
 				_add(found, find.item_id, 1, INF, INF)
 	for node: Node in travel.session.pickups.get_children():
 		var item := node as WorldItem
-		if item != null and not _lying.has(item.get_instance_id()):
+		# lo-que-iba-en-la-balsa: a smashed raft's leftovers are not theirs until picked up.
+		if item != null and not _lying.has(item.get_instance_id()) and not item.has_meta(SandbarIsland.LEFTOVER_META):
 			_add(found, item.item_id, item.count, item.uses_left if item.uses_left >= 0 else INF, item.spoil_left_s if item.spoil_left_s >= 0.0 else INF)
 			# suelta-algo: and what is tied up in a bundle set down.
 			_count(item.bundle, found)

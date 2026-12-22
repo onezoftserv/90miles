@@ -121,7 +121,11 @@ func give() -> bool:
 		_say(wrong, ERROR_STYLE)
 		return false
 	# A router may give the game another port on the outside; the one written wins.
-	var outside: int = read["port"] if read["has_port"] else port
+	var outside: int = port
+	if read["has_port"]:
+		outside = read["port"]
+	elif _router != null and _router.state == RouterPort.State.OPEN:
+		outside = _router.outside_port
 	field.text = NetPeers.spoken_address(address, read["port"]) if read["has_port"] else address
 	if settings != null:
 		settings.public_address = field.text

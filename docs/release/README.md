@@ -45,6 +45,25 @@ python3 -I tools/page/page.py --godot godot --only shots  # or trailer, or cover
 
 It writes `build/page/` (not in git): `trailer-es.mp4`, `trailer-en.mp4`, `shots/<language>/` and `covers/`. What is shown, in which order and with which words is `tools/page/cut.json`; the scenes themselves are `game/tests/manual/vidriera_tomas.gd`. After any change of art, sound or text, run it again.
 
+## When a report arrives
+
+A player's text from "Contar un fallo" (change `contar-un-fallo`) begins with the version and the last thing the game's log said of the run:
+
+```
+90 MILLAS 0.1.1499, FALLO
+run: solo, seed 1500680607, island 3 mangrove_maze_3 (MANGROVE, rio), day 2 14:05 calm, tile 41,22, ...
+```
+
+1. Take that version's commit: the number after `0.1.` is how many commits led to it (`git rev-list --count`).
+2. Open the same island in the editor's build, which also shows our own scripts' mistakes (a release build hides them). The island's id is its chain and its number:
+   ```
+   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
+       res://tests/manual/capture_islands.tscn -- --chain=mangrove_maze --island=3 --variant=rio --seed=1500680607
+   ```
+3. A file (not a pasted text) also ends with the solo run left halfway. Saved as `viaje.cfg` in the game's folder, "Seguir el viaje" opens that very run, on the version it came from.
+
+An error followed by `(x37)` came 37 times. "Attempt to disconnect a nonexistent connection" at the end of a run is the engine's and means nothing.
+
 ## What is left
 
 In the repository:
@@ -61,7 +80,7 @@ By a person:
 - [ ] The itch.io account, and the name that goes on the page as its maker
 - [ ] Being paid there, in January: the steps of "The money" above
 - [ ] The page as a private draft, read on a phone and on a computer by one Spanish and one English speaker
-- [ ] Comments closed the first days, or somebody to read them: the subject brings out politics
+- [ ] Somebody to read the comments: the reports of what breaks come there, and the subject brings out politics too
 - [ ] The draft entered in the festival by February 15, then Public when it opens
 
 Not needed for v1: signing the program. Without it Windows warns at the first start, and the page says what to press. [Microsoft's signing](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) is $9.99 a month for a person in the United States or Canada, prints that person's legal name on the program, and the warning still takes weeks to go.

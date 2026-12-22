@@ -22,3 +22,5 @@ id = &"suset"
 name_es = "Suset"
 name_en = "Suset"
 remembers_across_runs = true
+talk_sound_id = &"habla_violin"
+talk_pitch = 1.33

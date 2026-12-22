@@ -35,6 +35,23 @@ static func way_round(crossing: Crossing, beat: CrossingBeat) -> int:
 	return CrossingSteer.EAST if east - crossing.steer.position <= crossing.steer.position - west else CrossingSteer.WEST
 
 
+## a-nado: the way for a swimmer at `at` to get out of the lane of `beat` (a rock, a waterspout or debris),
+## the nearer side that the sea leaves room on; 0 when it passes them by, or has passed them already.
+static func swim_side(crossing: Crossing, beat: CrossingBeat, at: Vector2) -> int:
+	if not is_obstacle(beat) and not beat.is_waterspout():
+		return 0
+	var center: Vector2 = crossing.beat_center(beat)
+	var half_px: float = crossing.beat_width_tiles(beat) * 0.5 * Crossing.TILE_PX + Crossing.CUT_SLACK_PX
+	if absf(at.x - center.x) > half_px or center.y - Crossing.TILE_PX * 0.5 - Crossing.CUT_SLACK_PX > at.y:
+		return 0
+	var sea: Rect2 = crossing.sea_rect().grow(-Crossing.EDGE_GAP_PX)
+	var east_free: bool = center.x + half_px < sea.end.x
+	var west_free: bool = center.x - half_px > sea.position.x
+	if east_free != west_free:
+		return CrossingSteer.EAST if east_free else CrossingSteer.WEST
+	return CrossingSteer.EAST if at.x >= center.x else CrossingSteer.WEST
+
+
 # The nearest lateral position on `side` of where the vessel is now that nothing round `beat` takes.
 static func _first_free(crossing: Crossing, beat: CrossingBeat, side: int) -> float:
 	var span: Vector2 = crossing.vessel_span_tiles()

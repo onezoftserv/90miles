@@ -119,3 +119,5 @@ id = &"el_chino"
 name_es = "El Chino"
 name_en = "El Chino"
 remembers_across_runs = true
+talk_sound_id = &"habla_saxo"
+talk_pitch = 1.12

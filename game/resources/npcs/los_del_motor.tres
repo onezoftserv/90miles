@@ -143,3 +143,5 @@ id = &"los_del_motor"
 name_es = "Los del motor"
 name_en = "The motor people"
 remembers_across_runs = true
+talk_sound_id = &"habla_trompeta"
+talk_pitch = 0.84

@@ -168,6 +168,42 @@ func test_the_time_given_is_renewed() -> void:
 	assert_eq(_router.state, RouterPort.State.OPEN)
 
 
+func test_closed_and_opened_while_it_is_renewed() -> void:
+	_router.open(PORT)
+	await _settle(_router)
+	_router._held_since_s -= RouterPort.RENEW_AFTER_S
+	_router.poll()
+	_router.close()
+	_router.open(PORT)
+	assert_eq(_router.state, RouterPort.State.ASKING)
+	await _settle(_router)
+	assert_eq([_router.state, _router.address, _router.outside_port], [RouterPort.State.OPEN, OUTSIDE, PORT])
+
+
+# The router let the game in by another port and does not tell its address: the host writes that alone.
+func test_the_invitation_carries_the_port_the_router_gave() -> void:
+	_house.taken = [PORT]
+	_house.address = ""
+	_router.open(PORT)
+	await _settle(_router)
+	var invite := (load("res://scenes/shell/invite_screen.tscn") as PackedScene).instantiate() as InviteScreen
+	add_child_autofree(invite)
+	invite.bind(null, PORT, "192.168.1.70")
+	invite._router = _router
+	var copied: Array[String] = []
+	invite.copy = func(text: String) -> void: copied.append(text)
+	invite.field.text = OUTSIDE
+	assert_true(invite.give())
+	assert_eq(NetPeers.read_address(copied[0])["port"], PORT + 1)
+	invite.field.text = OUTSIDE + ":9000"
+	invite.give()
+	assert_eq(NetPeers.read_address(copied[1])["port"], 9000, "a port the host writes wins")
+	_router.close()
+	invite.field.text = OUTSIDE
+	invite.give()
+	assert_eq(NetPeers.read_address(copied[2])["port"], PORT, "closed again: the port opened by hand")
+
+
 func test_a_host_alone_opens_the_game_from_the_lobby() -> void:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
