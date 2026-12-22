@@ -24,3 +24,4 @@ name_es = "Eusebio"
 name_en = "Eusebio"
 call_sound_id = &"voice_call"
 call_pitch = 1.05
+remembers_across_runs = true

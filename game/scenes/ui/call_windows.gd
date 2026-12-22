@@ -20,7 +20,7 @@ enum Side { BOTTOM, TOP, LEFT, RIGHT }
 ## The window's theme variation: the `window_thin` stylebox with content margins 4/1/4/1.
 const VARIATION: StringName = &"HudCall"
 const TEXT_PX: float = 160.0
-const MAX_ROWS: int = 3
+const MAX_ROWS: int = 4
 ## The space between the window and its speaker, which the tail fills.
 const TAIL_PX: float = 3.0
 ## How far inside the view a window stays.
