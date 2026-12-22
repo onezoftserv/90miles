@@ -100,7 +100,14 @@ class Phone:
         self.shell("input", "motionevent", what, str(round(x)), str(round(y)))
 
     def start(self) -> None:
-        self.shell("monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
+        """As a tap on its icon does: starts it, or brings back the one that is running."""
+        found = self.shell("cmd", "package", "resolve-activity", "--brief", "-c", "android.intent.category.LAUNCHER", PACKAGE)
+        name = found.strip().splitlines()[-1]
+        if not name.startswith(PACKAGE):
+            raise CheckError(f"the program has no icon to start it by: {found.strip()}")
+        said = self.shell("am", "start", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", name)
+        if "Error" in said:
+            raise CheckError(f"it does not start: {said.strip()}")
 
     def pid(self) -> str:
         done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
@@ -113,6 +120,8 @@ class Phone:
         for path in key_devices(self.shell("dumpsys", "input")):
             self.shell("rm", path)
             print(f"PHONE CHECK took away the emulator's keyboard {path}", flush=True)
+        self.run("unroot")
+        self.run("wait-for-device")
         time.sleep(2.0)
 
     def keyboard(self, seconds: float) -> bool:
