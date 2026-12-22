@@ -307,7 +307,11 @@ func _on_display_changed() -> void:
 func show_join() -> void:
 	var join := _show(JOIN_SCENE, Flow.JOIN) as JoinScreen
 	join.back_requested.connect(back_to_title)
-	join.connect_requested.connect(_join)
+	join.remember(settings.last_address)
+	join.connect_requested.connect(func(address: String, join_port: int) -> void:
+		settings.last_address = NetPeers.spoken_address(address, join_port)
+		settings.save()
+		_join(address, join_port))
 
 
 ## Hosting: ask the backend for a session on `port`, gather players in the lobby, start when the

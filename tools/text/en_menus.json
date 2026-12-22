@@ -1,6 +1,11 @@
 {
 "Co-op de prueba": "Test co-op",
 "IP del anfitrión": "Host IP",
+"Mayús": "Shift",
+"Espacio": "Space",
+"Borrar": "Delete",
+"%s: borrar · %s: espacio · %s: listo": "%s: delete · %s: space · %s: done",
+"%s: borrar · %s: listo": "%s: delete · %s: done",
 "Hospedar": "Host",
 "Unirse": "Join",
 "Solo": "Solo",
