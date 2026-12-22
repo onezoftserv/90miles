@@ -104,6 +104,18 @@ func test_a_camera_hole_moves_the_buttons_and_not_the_picture() -> void:
 	assert_eq(holed.picture(), clear.picture())
 	assert_eq(holed.left(), clear.left() + 30.0)
 	assert_eq(holed.right(), clear.right())
+	# The camera of a Pixel 6 takes 128 of its screen's pixels: there is still room beside the picture.
+	for safe: Rect2 in [Rect2(128.0, 0.0, 2272.0, 1080.0), Rect2(0.0, 0.0, 2272.0, 1080.0)]:
+		var pixel := PhoneFit.new(WIDE_PHONE, safe)
+		assert_true(pixel.has_bars())
+		var controls := _controls()
+		controls.lay_out(pixel)
+		for made: TouchButton in controls.buttons:
+			assert_between(made.center.x - made.radius, pixel.left() - 0.01, pixel.right(), String(made.id))
+			assert_lte(made.center.x + made.radius, pixel.right() + 0.01, String(made.id))
+		for id: StringName in [&"menu", &"map", &"rest"]:
+			assert_lte(controls._by_id[id].center.x + controls._by_id[id].radius, pixel.bar() + 4.0, "%s off the meters" % id)
+	assert_false(PhoneFit.new(Vector2(1600.0, 720.0), Rect2(128.0, 0.0, 1472.0, 720.0)).has_bars())
 
 
 func test_every_button_is_on_the_glass_finger_sized_and_apart() -> void:

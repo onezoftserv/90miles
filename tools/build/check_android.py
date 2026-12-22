@@ -1,7 +1,7 @@
 """Plays the Android copy on a phone or an emulator joined by adb (OpenSpec change con-los-dedos).
 
     python3 -I tools/build/build.py --for android-emulator --trial
-    python3 -I tools/build/check_android.py build/90-millas-0.1.900-android-emulator.apk
+    python3 -I tools/build/check_android.py --emulator build/90-millas-0.1.900-android-emulator.apk
 
 Installs it over nothing, then plays its first minute with fingers: the name window, a run, the stick, the
 phone's back, leaving the app and coming back, and starting again after the phone ended it. The copy must
@@ -59,6 +59,16 @@ def errors_in(log: str) -> list[str]:
     return [line.strip() for line in log.splitlines() if BROKEN.search(line)]
 
 
+def key_devices(state: str) -> list[str]:
+    """The /dev/input paths of the keyboards with letters in what "dumpsys input" says."""
+    found: list[str] = []
+    for device in re.split(r"\n\s+(?=-?\d+: )", state.split("Input Reader State")[0]):
+        path = re.search(r"Path: (/dev/input/\w+)", device)
+        if path and re.search(r"Classes: .*ALPHAKEY", device):
+            found.append(path.group(1))
+    return found
+
+
 class Phone:
     def __init__(self) -> None:
         self.adb = shutil.which("adb") or str(Path(os.environ.get("ANDROID_HOME", "")) / "platform-tools/adb")
@@ -95,6 +105,15 @@ class Phone:
     def pid(self) -> str:
         done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
         return done.stdout.decode().strip()
+
+    def take_keys_away(self) -> None:
+        """An emulator always has a keyboard with letters, and Godot brings up a phone's own only without one."""
+        self.run("root")
+        self.run("wait-for-device")
+        for path in key_devices(self.shell("dumpsys", "input")):
+            self.shell("rm", path)
+            print(f"PHONE CHECK took away the emulator's keyboard {path}", flush=True)
+        time.sleep(2.0)
 
     def keyboard(self, seconds: float) -> bool:
         """Whether the phone's keyboard comes up within `seconds`."""
@@ -197,12 +216,15 @@ def play(phone: Phone, apk: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Play the Android copy on the phone or emulator joined by adb.")
     parser.add_argument("apk", type=Path)
+    parser.add_argument("--emulator", action="store_true", help="it is an emulator, whose own keyboard is taken away first")
     asked = parser.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     phone = Phone()
     problem = ""
     log = ""
     try:
+        if asked.emulator:
+            phone.take_keys_away()
         problem = "; ".join(play(phone, asked.apk))
     except (CheckError, subprocess.TimeoutExpired) as error:
         problem = str(error)

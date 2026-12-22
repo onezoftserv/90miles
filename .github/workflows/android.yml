@@ -89,12 +89,6 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$IMAGE" > sdk.log || { tail -30 sdk.log; exit 1; }
           echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_6
-          # With no keys of its own, or it never brings its keyboard up; and a smaller glass, because it draws
-          # without a graphics card.
-          for line in hw.keyboard=no hw.lcd.width=720 hw.lcd.height=1600 hw.lcd.density=280; do
-            sed -i "/^${line%%=*}=/d" "$ANDROID_AVD_HOME/phone.avd/config.ini"
-            echo "$line" >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
-          done
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x phone
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swangle_indirect -memory 4096 -cores 3 > emulator.log 2>&1 &
@@ -114,7 +108,7 @@ jobs:
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
-          python3 -I tools/build/check_android.py build/*-android-emulator.apk
+          python3 -I tools/build/check_android.py --emulator build/*-android-emulator.apk
 
       # A cloud session cannot fetch an artifact: it reads them here (tools/build/log_pictures.py).
       - name: Print the pictures, small

@@ -8,8 +8,9 @@ extends RefCounted
 const BASE: Vector2 = Vector2(640.0, 360.0)
 ## Kept free between a button and the screen's edge, beyond the camera hole and the round corners.
 const EDGE: float = 6.0
-## A bar at least this wide holds a column of buttons of its own.
-const WIDE_BAR: float = 52.0
+## A bar with this much free holds a column of buttons of its own; they may lean on the picture's margin,
+## where the game draws nothing. A 20:9 phone with its camera in the bar has 37.
+const WIDE_BAR: float = 36.0
 
 ## The phone's screen in its own pixels, and what its camera hole and corners take at each side.
 var screen: Vector2 = BASE

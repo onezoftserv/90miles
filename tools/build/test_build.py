@@ -131,6 +131,27 @@ class Android(unittest.TestCase):
         self.assertEqual(build.export_mode("android", True), "--export-debug")
         self.assertEqual(build.export_mode("android-emulator", False), "--export-debug")
 
+    def test_the_emulators_keyboard_is_found(self):
+        state = ("""INPUT MANAGER (dumpsys input)
+
+Event Hub State:
+  BuiltInKeyboardId: -2
+  Devices:
+    -1: Virtual
+      Classes: KEYBOARD | ALPHAKEY | DPAD | VIRTUAL
+      Path: <virtual>
+    1: Power Button
+      Classes: KEYBOARD
+      Path: /dev/input/event0
+    2: AT Translated Set 2 keyboard
+      Classes: KEYBOARD | ALPHAKEY | DPAD
+      Path: /dev/input/event1
+
+Input Reader State:
+  Device 2: AT Translated Set 2 keyboard
+""")
+        self.assertEqual(check_android.key_devices(state), ["/dev/input/event1"])
+
     def test_a_picture_goes_through_a_log_and_back(self):
         held = bytes(range(256)) * 40
         log = "\n".join(f"2026-12-22T19:04:02.02Z {line}" for line in log_pictures.lines_of("01_title.jpg", held))
