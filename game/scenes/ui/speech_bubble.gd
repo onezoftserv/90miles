@@ -33,6 +33,14 @@ const FADE_S: float = 0.25
 const GROUP: StringName = &"speech_bubbles"
 ## primera-vez: the gap kept between two bubbles stacked on screen (screen px).
 const CLEAR_GAP_PX: float = 2.0
+## que-se-lea: the tail's room from the plate's side, when the plate has moved off a window.
+const TAIL_ROOM_PX: float = 6.0
+## que-se-lea: under its speaker's feet the tail's tip is this far down (the speaker's own pixels), clear of
+## the raft they stand on.
+const UNDER_PX: float = 14.0
+## que-se-lea: the side it hangs on is settled after this long; the HUD's pieces take a frame or two to
+## find their own places.
+const SETTLE_S: float = 0.25
 const LOOK_NAME: StringName = &"BodyLook"
 const TAG_NAME: StringName = &"NameTag"
 
@@ -48,6 +56,9 @@ var _age_s: float = 0.0
 var _born: int = 0
 static var _made: int = 0
 
+# que-se-lea: the plate hangs under the speaker, its tail up.
+var _under: bool = false
+
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
 
@@ -59,6 +70,11 @@ func _ready() -> void:
 	position = OFFSET
 	_left_s = maxf(show_s, READ_BASE_S + READ_S_PER_GLYPH * text.length())
 	Letra.dress(label)
+	# que-se-lea: the night darkens the world, not what is said in it.
+	var bright := CanvasItemMaterial.new()
+	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = bright
+	label.use_parent_material = true
 	label.text = text
 	# As wide as its words, up to WRAP_PX, centred over the speaker.
 	var width: float = minf(label.get_minimum_size().x, WRAP_PX)
@@ -107,26 +123,97 @@ func _draw() -> void:
 	draw_rect(plate, PLATE)
 	draw_rect(plate, PLATE_EDGE, false, 1.0)
 	# el-globo: a tail under the plate's middle points at the speaker (DST's speech sits over the
-	# head; the tail says whose line it is when two players stand close).
-	var tip := Vector2(roundf(plate.get_center().x), plate.end.y)
+	# head; the tail says whose line it is when two players stand close). que-se-lea: it stays over the
+	# speaker when the plate has moved aside.
+	var edge: float = plate.position.y if _under else plate.end.y - 1.0
+	var down: float = -1.0 if _under else 1.0
 	for row: int in TAIL_ROWS:
 		var half: float = float(TAIL_ROWS - 1 - row)
-		draw_rect(Rect2(tip + Vector2(-half - 1.0, float(row) - 1.0), Vector2(half * 2.0 + 3.0, 1.0)), PLATE_EDGE)
-		draw_rect(Rect2(tip + Vector2(-half, float(row) - 1.0), Vector2(half * 2.0 + 1.0, 1.0)), PLATE)
-	draw_rect(Rect2(tip + Vector2(0.0, float(TAIL_ROWS) - 1.0), Vector2(1.0, 1.0)), PLATE_EDGE)
+		draw_rect(Rect2(-half - 1.0, edge + down * row, half * 2.0 + 3.0, 1.0), PLATE_EDGE)
+		draw_rect(Rect2(-half, edge + down * row, half * 2.0 + 1.0, 1.0), PLATE)
+	draw_rect(Rect2(0.0, edge + down * TAIL_ROWS, 1.0, 1.0), PLATE_EDGE)
 
 
 ## Places the bubble over its speaker now, then above any older bubble it would cover.
 func refresh() -> void:
 	queue_redraw()
 	_place()
+	_clear_windows()
 	_clear_older()
 
 
 ## primera-vez: the plate (tail included) where it is drawn on screen.
 func screen_rect() -> Rect2:
-	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y + TAIL_ROWS)
+	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y + (TAIL_ROWS if _under else 0), PLATE_PAD.x, PLATE_PAD.y + (0 if _under else TAIL_ROWS))
 	return get_global_transform_with_canvas() * plate
+
+
+# que-se-lea: near the map's edge the camera stops, the speaker walks on, and the plate went under the
+# meters' window with the first words of the line; at sea it went under the crossing's bar and its line.
+# The plate moves aside, clear of the HUD's windows and the picture's edge, as far as its tail can still
+# stand over the speaker. With no room there it hangs under the speaker, and once there it stays while
+# there is room; with none there either it keeps its usual place.
+func _clear_windows() -> void:
+	if label == null or not is_inside_tree():
+		return
+	label.position.x = -roundf(label.size.x / 2.0)
+	var hud: InteractPrompt = _hud_prompt()
+	if hud == null:
+		return
+	var windows: Array[Rect2] = hud.avoid.call()
+	var over: float = position.y
+	for under: bool in ([true, false] if _under and _age_s > SETTLE_S else [false, true]):
+		_under = under
+		position.y = UNDER_PX + TAIL_ROWS + PLATE_PAD.y - label.position.y if under else over
+		if _step_aside(hud, windows):
+			return
+	_under = false
+	position.y = over
+
+
+# Moves the plate sideways to the nearest place clear of `windows` and the picture's sides; false, and
+# not moved, when there is none its tail can reach the speaker from.
+func _step_aside(hud: InteractPrompt, windows: Array[Rect2]) -> bool:
+	var view: Vector2 = hud.get_viewport_rect().size
+	var mine: Rect2 = _hud_rect(hud)
+	var px: float = mine.size.x / (label.size.x + PLATE_PAD.x * 2.0)
+	if px <= 0.0:
+		return true
+	var most: float = label.size.x / 2.0 + PLATE_PAD.x - TAIL_ROOM_PX
+	var ways: Array[float] = [0.0, -mine.position.x, view.x - mine.end.x]
+	for window: Rect2 in windows:
+		if window.position.y < mine.end.y and window.end.y > mine.position.y:
+			ways.append(window.end.x + CLEAR_GAP_PX - mine.position.x)
+			ways.append(window.position.x - CLEAR_GAP_PX - mine.end.x)
+	ways.sort_custom(func(a: float, b: float) -> bool: return absf(a) < absf(b))
+	for way: float in ways:
+		if absf(way) / px > most:
+			return false
+		var there := Rect2(mine.position + Vector2(way, 0.0), mine.size)
+		if there.position.x < -0.5 or there.end.x > view.x + 0.5 or there.end.y > view.y:
+			continue
+		if not windows.any(func(window: Rect2) -> bool: return window.intersects(there)):
+			label.position.x += signf(way) * ceilf(absf(way) / px)
+			return true
+	return false
+
+
+# The interact prompt of the HUD this bubble is seen under: it knows the windows and the world's place
+# in them. Null without one (a bare test scene, a speaker outside a session).
+func _hud_prompt() -> InteractPrompt:
+	var mine: CoopSession = CoopSession.of(self)
+	for node: Node in get_tree().get_nodes_in_group(InteractPrompt.GROUP):
+		var prompt := node as InteractPrompt
+		if prompt != null and mine != null and prompt.session == mine:
+			return prompt
+	return null
+
+
+# The plate where the HUD draws it.
+func _hud_rect(hud: InteractPrompt) -> Rect2:
+	var drawn: Rect2 = screen_rect()
+	var from: Vector2 = hud.to_hud.call(drawn.position)
+	return Rect2(from, (hud.to_hud.call(drawn.end) as Vector2) - from)
 
 
 # primera-vez (first-time player review, 2026-12-12): two speakers' lines drawn on top of each other
@@ -150,7 +237,10 @@ func _clear_older() -> void:
 		for other: SpeechBubble in older:
 			var theirs: Rect2 = other.screen_rect()
 			if mine.intersects(theirs):
-				position.y -= (mine.end.y - theirs.position.y + CLEAR_GAP_PX) / scale_y
+				if _under:
+					position.y += (theirs.end.y - mine.position.y + CLEAR_GAP_PX) / scale_y
+				else:
+					position.y -= (mine.end.y - theirs.position.y + CLEAR_GAP_PX) / scale_y
 				mine = screen_rect()
 				moved = true
 		if not moved:

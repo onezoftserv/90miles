@@ -85,15 +85,29 @@ func viewer() -> int:
 	return session.multiplayer.get_unique_id()
 
 
+## que-se-lea: an island's name inside a sentence: "El cayo del faro" is "el cayo del faro" there. A name
+## that does not begin with an article keeps its capital.
+static func mid_sentence(island: String) -> String:
+	for article: String in ["El ", "La ", "Los ", "Las ", "The ", "A "]:
+		if island.begins_with(article):
+			return island[0].to_lower() + island.substr(1)
+	return island
+
+
 ## The fork's line in `locale` for the islands `offered`: their names joined ("A, B o C").
 func fork_line(offered: Array[StringName], locale: String) -> String:
 	var names := PackedStringArray()
 	for id: StringName in offered:
-		names.append(RumboPost.heading_name(id, locale))
+		names.append(mid_sentence(RumboPost.heading_name(id, locale)))
 	var joined: String = names[-1] if names.size() > 0 else ""
 	if names.size() > 1:
 		joined = "%s%s%s" % [", ".join(names.slice(0, names.size() - 1)), text.line(&"rumbo_or", locale), names[-1]]
 	return text.line(&"rumbo_fork", locale) % joined
+
+
+## The line that the heading can't change any more: the party is on its way to the island `heading`.
+func held_line(heading: StringName, locale: String) -> String:
+	return (text.line(&"rumbo_held", locale) % mid_sentence(Journey.island_name(heading, locale))).replace("pa' el ", "pa'l ")
 
 
 ## el-faro: what the top of a lookout shows in `locale`, for the stops `ahead` (each the islands it
@@ -106,7 +120,7 @@ func lookout_line(ahead: Array[Array], next_only: bool, locale: String) -> Strin
 	for offered: Array in ahead:
 		var names := PackedStringArray()
 		for id: Variant in offered:
-			names.append(Journey.island_name(StringName(id), locale))
+			names.append(mid_sentence(Journey.island_name(StringName(id), locale)))
 		stops.append(text.line(&"lookout_or", locale).join(names))
 	if next_only:
 		return text.line(&"lookout_next", locale) % stops[0]
@@ -206,7 +220,7 @@ func _on_heading_held() -> void:
 	if heading == SecretTuning.standard().cay_layout_id:
 		last_line = text.line(&"rumbo_held_needle", locale)
 	else:
-		last_line = text.line(&"rumbo_held", locale) % Journey.island_name(heading, locale)
+		last_line = held_line(heading, locale)
 	_pages.clear()
 	notice.show_line(last_line, LINE_S, HudNotice.Priority.ALERT)
 
