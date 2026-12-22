@@ -249,9 +249,10 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	# 2026-12-14 (cabos-sueltos): the rows leave room for the longest recipe's four lines, not the
 	# fire's three, so the panel shows nine rows and Mechón goes below the fold too.
 	# 2026-12-22 (dicho-a-tiempo): the foot line with the keys takes one row, so eight show.
-	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza", "Lazo"]), "the two structures first, then by Spanish name")
+	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo"]), "the two structures, the two ropes (la-lista-entera), then by Spanish name")
 	# 2026-12-22 (cada-cosa-sirve): the sleepy bait is no bench recipe any more: thirteen in all.
-	assert_eq(list.recipe_count(), 13, "Mechón, Rajar madera dura, Tabla con vela, Torcer soga and Trenzar trapos are below the fold")
+	assert_eq(list.recipe_count(), 13, "Lanza, Lazo, Mechón, Rajar madera dura and Tabla con vela are below the fold")
+	assert_eq(list.more_texts(), PackedStringArray(["", "↓ 5"]), "and the list says so")
 	assert_eq(list.highlighted, 0)
 	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido con: Fosforera"]))
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
@@ -259,7 +260,7 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	assert_false(list.detail_dimmed(2), "the speed-up tool is never dimmed")
 	assert_false(list.row_dimmed(0), "a build-site row is never dimmed")
 	assert_false(list.row_dimmed(1))
-	assert_true(list.row_dimmed(11), "a refining recipe with no grass carried is dimmed")
+	assert_true(list.row_dimmed(2), "a refining recipe with no grass carried is dimmed")
 	_assert_inside("for the sandbar")
 
 
@@ -278,10 +279,10 @@ func test_a_long_list_scrolls_inside_its_panel_and_keeps_the_highlight_shown() -
 	# the pointer and the click move to rows 20 and 19.
 	# 2026-12-14 (el-caserio): the bicycle tubes make twenty-four; the pointer and the click move to
 	# rows 21 and 20.
-	var names: PackedStringArray = ["Fogata", "Recogedor de lluvia", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza", "Lazo", "Mechón"]
+	var names: PackedStringArray = ["Fogata", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza", "Lazo", "Mechón"]
 	for i: int in 10:
 		names.append("Prueba %02d" % i)
-	names.append_array(PackedStringArray(["Rajar madera dura", "Tabla con vela", "Torcer soga", "Trenzar trapos"]))
+	names.append_array(PackedStringArray(["Rajar madera dura", "Tabla con vela"]))
 	# 2026-12-12 (la-tabla): the rigged board is a workbench item recipe too: twenty-one.
 	# 2026-12-22 (cada-cosa-sirve): without the sleepy bait, twenty-three; rows 20 and 19.
 	assert_eq(list.recipe_count(), 23, "all twenty-three are offered")
@@ -292,7 +293,8 @@ func test_a_long_list_scrolls_inside_its_panel_and_keeps_the_highlight_shown() -
 		_assert_inside("with row %d highlighted" % at)
 		if at == 22:
 			assert_true(list.row_texts().size() < 23, "not every row fits beside the detail lines")
-			assert_eq(list.row_texts()[list.row_texts().size() - 1], "Trenzar trapos", "scrolled to the last")
+			assert_eq(list.row_texts()[list.row_texts().size() - 1], "Tabla con vela", "scrolled to the last")
+			assert_eq(list.more_texts(), PackedStringArray(["↑ 17", ""]))
 			_point(_row_center(20))
 			assert_eq(list.highlighted, 20, "the pointer picks the row under it in a scrolled list")
 			_click(_row_center(19))
@@ -355,20 +357,20 @@ func test_a_new_workbench_recipe_shows_dimmed_cut_and_refused() -> void:
 	# Chismosa, Mechón, Rajar madera dura, Torcer soga, Trenzar trapos). They sort after the two
 	# structures a new player needs first, which the recipes' `list_order` keeps on top with the fire
 	# highlighted (inventory-hud "Crafting list contents").
-	# The registered recipe sets no order, so it is the first of the item recipes: row 2.
+	# The registered recipe sets no order, so it is the first of the item recipes after the ropes: row 4.
 	# Re-pinned 2026-12-12 (todo-aparece): the spear and the snare make eleven recipes (twelve with la-tabla's rigged board), more than the
 	# panel shows at once beside the detail lines, so the count is the list's, not the rows drawn.
 	# 2026-12-13 (las-prendas, los-erizos): fourteen with the cloth gloves and the tire sandals.
 	# 2026-12-14 (el-caserio): fifteen with the bicycle tubes.
 	# 2026-12-22 (cada-cosa-sirve): fourteen without the sleepy bait.
 	assert_eq(list.recipe_count(), 14, "the registered recipe joins the list with no script change")
-	assert_eq(rows[2], "Anzuelo de alambre de la Esq…", "a row over 29 glyphs ends in …")
-	assert_eq(rows[2].length(), 29)
-	assert_true(list.row_dimmed(2), "a workbench recipe missing an input is dimmed")
-	_tap(KEY_DOWN)
-	_tap(KEY_DOWN)
-	assert_eq(list.highlighted, 2)
-	assert_eq(list.detail_texts(), PackedStringArray(["1/1 Madera de la costa", "0/1 Lona"]))
+	assert_eq(rows[4], "Anzuelo de alambre de la Esq…", "a row over 29 glyphs ends in …")
+	assert_eq(rows[4].length(), 29)
+	assert_true(list.row_dimmed(4), "a workbench recipe missing an input is dimmed")
+	for i: int in 4:
+		_tap(KEY_DOWN)
+	assert_eq(list.highlighted, 4)
+	assert_eq(list.detail_texts(), PackedStringArray(["1/1 Madera de la costa", "0/1 Lona", "Sale: 1 Soga"]))
 	_tap(KEY_E)
 	assert_eq(hud.notice.shown_text(), "Te faltan materiales.")
 	assert_signal_emit_count(list, SENT, 0, "nothing is sent")
@@ -538,8 +540,8 @@ func test_la_lista_the_highlight_stands_out_and_a_solo_refusal_shakes_its_row() 
 
 
 # cabos-sueltos "Rows stay put under the pointer": a recipe with more detail lines than the one
-# before it never moves the rows. "Prueba 00" sorts right after Mechón with five detail lines; the
-# others have one. Pointing at each row on show, bottom first, leaves every row where it was, so the
+# before it never moves the rows. "Prueba 00" sorts right after Mechón with six detail lines; the
+# others have two. Pointing at each row on show, bottom first, leaves every row where it was, so the
 # row under the pointer is the one it highlighted.
 func test_cabos_sueltos_the_rows_stay_put_as_the_pointer_moves_the_highlight() -> void:
 	_run()
@@ -564,7 +566,7 @@ func test_cabos_sueltos_the_rows_stay_put_as_the_pointer_moves_the_highlight() -
 	for i: int in list.recipe_count():
 		if list._recipes[i].name_es == "Prueba 00":
 			long_row = i
-	assert_eq(rows.size(), CraftList.PANEL_LINES - 5, "the rows leave room for the long recipe's five lines")
+	assert_eq(rows.size(), CraftList.PANEL_LINES - 6, "the rows leave room for the long recipe's six lines (la-lista-entera: with what comes out)")
 	for slot: int in range(rows.size() - 1, -1, -1):
 		var index: int = list._first_row + slot
 		var at: Vector2 = _row_center(index)
@@ -579,7 +581,34 @@ func test_cabos_sueltos_the_rows_stay_put_as_the_pointer_moves_the_highlight() -
 			assert_eq(label.get_global_rect().get_center().y, at.y, "on the same line")
 		_assert_inside("with %s pointed at" % rows[slot])
 	list.highlight(long_row)
-	assert_eq(list.detail_texts().size(), 5, "every one of the long recipe's lines shows")
+	assert_eq(list.detail_texts().size(), 6, "every one of the long recipe's lines shows")
 	assert_eq(list.row_texts()[list.row_texts().size() - 1], "Prueba 00", "scrolled to it by the keyboard's way")
 	_assert_inside("with the long recipe highlighted")
 	_point(Vector2(600.0, 100.0))
+
+
+# la-lista-entera: what the lone player can make now comes right after the first four, set as the list opens.
+func test_what_can_be_made_now_is_near_the_top() -> void:
+	_run()
+	body.inventory.add(&"driftwood", 1)
+	body.inventory.add(&"cloth", 1)
+	body.inventory.add(&"dry_grass", 1)
+	_open()
+	var list := hud.craft_list
+	assert_eq(list.row_texts()[4], "Mechón", "the torch, with all three in the bag")
+	assert_false(list.row_dimmed(4))
+	body.inventory.remove_id(&"cloth", 1)
+	await wait_process_frames(2)
+	assert_eq(list.row_texts()[4], "Mechón", "it keeps its place while the list is open")
+	assert_true(list.row_dimmed(4))
+
+
+func test_a_recipe_named_for_the_work_says_what_comes_out() -> void:
+	_run()
+	_open()
+	var list := hud.craft_list
+	_tap(KEY_DOWN)
+	_tap(KEY_DOWN)
+	assert_eq(list.detail_texts(), PackedStringArray(["0/2 Hierba seca", "Sale: 1 Soga"]))
+	_tap(KEY_UP)
+	assert_eq(list.detail_texts().size(), 2, "the rain catcher's name already says it")

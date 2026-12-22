@@ -31,6 +31,8 @@ extends Control
 signal use_sent(slot: int, use_index: int, target_peer: int)
 ## coop-hands "Hand-over": a give request went to the host: the slot and the teammate's peer.
 signal give_sent(slot: int, target_peer: int)
+## suelta-algo: the give button's hold ended with nobody in reach: the stack in `slot` is set down.
+signal set_down_sent(slot: int)
 
 ## The HUD's fixed budget (ui-shell "HUD layout").
 ## el-ambiente: the buzz of every refusal (a use, a hand-over, a recipe).
@@ -120,6 +122,8 @@ var _give_latched: bool = false
 var _give_slot: int = -1
 var _give_item_id: StringName = &""
 var _give_to: PlayerBody = null
+# suelta-algo: the hold under way sets the stack down instead of handing one over.
+var _dropping: bool = false
 ## How many times the dimming was worked out (a test reads it: never every frame).
 var dimming_passes: int = 0
 # What the dimming last read: a change in it works the dimming out again.
@@ -603,7 +607,10 @@ func _update_give(delta: float) -> void:
 
 func _begin_give() -> void:
 	var to := give_receiver()
-	if to == null or ItemUser.item_at(body, selected) == null:
+	if ItemUser.item_at(body, selected) == null:
+		return
+	if to == null:
+		_begin_set_down()
 		return
 	var reason: HandOver.Reason = HandOver.check(body, selected, to, at_sea())
 	if reason != HandOver.Reason.OK:
@@ -616,7 +623,26 @@ func _begin_give() -> void:
 	_give_timer.start(_party.handover_hold_s)
 
 
+# suelta-algo (inventory-hud "Setting down with the give button"): nobody in reach to give to, so the hold
+# lays the whole stack at the player's feet. Checked as the host will, and refused with its line.
+func _begin_set_down() -> void:
+	if session == null or not is_instance_valid(session):
+		return
+	var reason: SetDown.Reason = SetDown.check(body, selected, at_sea())
+	if reason != SetDown.Reason.OK:
+		notice.show_line(SetDown.refusal_line(reason, text, _locale()))
+		AudioManager.play_sfx(REFUSE_SOUND)
+		return
+	_dropping = true
+	_give_slot = selected
+	_give_item_id = body.inventory.slots[selected].item_id
+	_give_timer.start(_party.handover_hold_s)
+
+
 func _same_give() -> bool:
+	if _dropping:
+		# A teammate who steps up meanwhile ends it: the same button would now give.
+		return selected == _give_slot and body.inventory.slots[selected].item_id == _give_item_id and give_receiver() == null and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 	if selected != _give_slot or body.inventory.slots[selected].item_id != _give_item_id or not is_instance_valid(_give_to):
 		return false
 	return HandOver.check(body, selected, _give_to, at_sea()) == HandOver.Reason.OK
@@ -624,6 +650,11 @@ func _same_give() -> bool:
 
 func _send_give() -> void:
 	var slot: int = _give_slot
+	if _dropping:
+		_cancel_give()
+		session.set_down_item(slot)
+		set_down_sent.emit(slot)
+		return
 	var peer: int = session.peer_of(_give_to) if is_instance_valid(session) and is_instance_valid(_give_to) else 0
 	_cancel_give()
 	if peer == 0:
@@ -637,6 +668,7 @@ func _cancel_give() -> void:
 	if view != null:
 		view.set_ring(0.0)
 	_give_timer.reset()
+	_dropping = false
 	_give_slot = -1
 	_give_item_id = &""
 	_give_to = null
@@ -894,11 +926,15 @@ func _show_line() -> void:
 		# coop-hands "Hand-over": the give key, while a teammate stands in reach (never solo).
 		var to := give_receiver() if not at_sea() else null
 		var receiver: String = session.player_name(session.peer_of(to)) if to != null else ""
+		# suelta-algo: with nobody in reach the same key sets the stack down.
+		var droppable: bool = to == null and is_instance_valid(session) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 		# la-ficha-en-grande: large letters are not all as wide, so the line gives up glyphs until it fits.
 		for glyphs: int in range(LINE_MAX_CHARS, 0, -1):
 			line = item_line_text(shown_name, _use_key, verb, teammate, glyphs)
 			if to != null:
 				line = with_give(line, _give_key, text.line(&"give", locale), receiver, glyphs)
+			elif droppable:
+				line = with_give(line, _give_key, text.line(&"drop", locale), "", glyphs)
 			if Letra.width_px(line) <= LINE_WIDTH_PX:
 				break
 	_place_line()

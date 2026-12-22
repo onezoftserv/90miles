@@ -155,11 +155,12 @@ func add(id: StringName, count: int = 1, uses: int = -1, spoil_left_s: float = -
 enum Room { ROOM_OK, TOO_HEAVY, NO_SLOT, UNKNOWN }
 
 
-func room_for(id: StringName) -> Room:
+## suelta-algo: `extra` is the weight of what is tied up inside it (a sealed bundle on the ground).
+func room_for(id: StringName, extra: float = 0.0) -> Room:
 	var item := item_for(id)
 	if item == null:
 		return Room.UNKNOWN
-	if weight() + item.weight > tuning.weight_limit + 0.0001:
+	if weight() + item.weight + extra > tuning.weight_limit + 0.0001:
 		return Room.TOO_HEAVY
 	return Room.ROOM_OK if _slot_for(id, item) != null else Room.NO_SLOT
 
@@ -320,6 +321,23 @@ func take_stack(index: int) -> InventorySlot:
 	slots[index].clear()
 	changed.emit()
 	return stack
+
+
+## suelta-algo, host: takes whatever slot `index` holds out whole, a sealed bundle with what is in it.
+## Null, changing nothing, for an empty slot.
+func take_whole(index: int) -> InventorySlot:
+	if index < 0 or index >= slots.size() or slots[index].is_empty():
+		return null
+	var stack: InventorySlot = slots[index].copy()
+	stack.bundle = slots[index].bundle
+	slots[index].clear()
+	changed.emit()
+	return stack
+
+
+## suelta-algo: the weight of `stacks` together (what a bundle holds).
+func heft_of(stacks: Array[InventorySlot]) -> float:
+	return _stacks_weight(stacks)
 
 
 ## salpreso: removes up to `count` units from slot `index` alone (the stack in hand, hung on the

@@ -226,8 +226,8 @@ msgstr "Costs %d points. What you buy stays; you can return it whenever you like
 msgid "Cómo se abre: %s"
 msgstr "How it opens: %s"
 
-msgid "Dar objeto"
-msgstr "Give item"
+msgid "Dar o soltar objeto"
+msgstr "Give or drop item"
 
 msgid "De Cuba a la Florida: 90 millas de mar."
 msgstr "From Cuba to Florida: 90 miles of sea."

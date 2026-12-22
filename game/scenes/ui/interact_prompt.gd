@@ -290,13 +290,15 @@ static func tired_lines(player: PlayerBody, words: HudText, locale: String) -> P
 
 ## no-te-cabe (crafting-inventory "A full bag says so"): the row over a thing that would go in `player`'s
 ## bag when it has no room for it, before they press; none for a thing the prompt does not name.
-static func bag_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+static func bag_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String, set_down_key: String) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if on == null or on.hides_contents:
 		return shown
 	var key: StringName = BagRoom.row_key(on, player)
 	if not key.is_empty():
-		shown.append(words.line(key, locale))
+		# suelta-algo: the row names the key that makes room.
+		var line: String = words.line(key, locale)
+		shown.append(line % set_down_key if line.contains("%s") else line)
 	return shown
 
 
@@ -541,7 +543,7 @@ func tick(delta: float) -> void:
 		body.hud_keeps_press = _goes_on()
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
 	var shown := _lines_for(target)
-	shown.append_array(bag_lines(target, body, text, _locale()))
+	shown.append_array(bag_lines(target, body, text, _locale(), InputLabels.label_for(InventoryStrip.GIVE_ACTION, device, text, _locale())))
 	_bar_value = NO_BAR
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:

@@ -44,6 +44,14 @@ var uses_left: int = -1
 ## los-restos, host: seconds of freshness a stack that spoils still has (what came ashore from a
 ## wrecked raft's cajón); -1 means a fresh one.
 var spoil_left_s: float = -1.0
+## suelta-algo: a player set it down: it was picked up before, so taking it again has no pick-up effects,
+## and, on the host, what spoils goes on spoiling where it lies.
+var set_down: bool = false
+## suelta-algo, host: the stacks inside a sealed bundle lying here; every peer knows their weight.
+var bundle: Array[InventorySlot] = []
+var heft: float = 0.0
+## suelta-algo, host: how fast food spoils tied up in it, against loose food.
+var bundle_pace: float = 1.0
 ## The secret tuning: shimmer timing and the concealed pick-up hold.
 var tuning: SecretTuning = SecretTuning.standard():
 	set(value):
@@ -81,6 +89,7 @@ func _ready() -> void:
 	if shimmer_phase_s < 0.0:
 		shimmer_phase_s = float(hash(String(name)) & 0xffff) / 65536.0 * tuning.shimmer_period_s
 	_apply_hold()
+	set_physics_process(false)
 	if fly_from.is_finite() and fly_from.distance_to(position) <= FLY_MAX_PX and fly_from != position:
 		fly_left_s = FLY_S
 	step(0.0)
@@ -107,6 +116,30 @@ func attach_sync() -> void:
 
 func _process(delta: float) -> void:
 	step(delta)
+
+
+func _physics_process(delta: float) -> void:
+	age(delta)
+
+
+## suelta-algo, host: a player set down `stack` here: it lies as it was in the bag.
+func hold_stack(stack: InventorySlot, from: Inventory) -> void:
+	uses_left = stack.uses_left
+	spoil_left_s = stack.spoil_left_s if from.spoils(stack.item_id) else -1.0
+	bundle = stack.bundle
+	bundle_pace = from.bundle_pace(stack.item_id)
+	set_physics_process(spoil_left_s > 0.0 or not bundle.is_empty())
+
+
+## suelta-algo, host: `delta` seconds of freshness pass for what was set down here, at the pace it had in
+## the bag (a sealed bundle's own), so the ground is no icebox.
+func age(delta: float) -> void:
+	if spoil_left_s > 0.0:
+		spoil_left_s = maxf(spoil_left_s - delta, 0.0)
+	if bundle.is_empty():
+		return
+	for inner: InventorySlot in bundle:
+		Spoilage.advance(GameState.content.get_entry(&"items", inner.item_id) as ItemData, inner, delta * bundle_pace)
 
 
 ## Advances this item's clock by `delta` and works out what it draws now.
@@ -168,6 +201,11 @@ func bag_item(_by: Node) -> StringName:
 	return item_id if count > 0 else &""
 
 
+## suelta-algo: the weight of what is tied up inside it.
+func bag_heft() -> float:
+	return heft
+
+
 func _apply_hold() -> void:
 	if interactable != null:
 		interactable.hold_time_s = maxf(tuning.concealed_pickup_hold_s, harvest_hold_s) if concealed else harvest_hold_s
@@ -204,13 +242,21 @@ func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null:
 		return
-	var took: int = player.inventory.add(item_id, count, uses_left, spoil_left_s)
+	# suelta-algo: a sealed bundle goes back in the bag whole.
+	var took: int = 0
+	if not bundle.is_empty():
+		took = 1 if player.inventory.add_bundle(item_id, bundle) else 0
+	else:
+		took = player.inventory.add(item_id, count, uses_left, spoil_left_s)
 	if took <= 0:
 		return
 	var item := player.inventory.item_for(item_id)
 	# fruta-roja: a touch that lands (the guao's burn on a bare hand) names the plant.
 	var touched: bool = false
-	for effect: EffectData in item.pickup_effects:
+	var effects: Array[EffectData] = []
+	if not set_down:
+		effects = item.pickup_effects
+	for effect: EffectData in effects:
 		# la-luz-de-caridad: an effect of any kind lands only while its own conditions hold (the letter's
 		# flag, for one nobody gave).
 		if not effect.conditions.is_empty() and not ConditionCheck.all_hold(effect.conditions, player):
