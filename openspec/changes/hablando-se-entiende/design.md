@@ -11,6 +11,8 @@
 - **D5. Not again until it is forgotten.** The profile keeps the last six hundred lines heard. While it holds this exchange, a player with those same two companions gets the silence of before: a joke told twice is worse than none. When nobody near has it new, the keeper tries another pair.
 - **D6. Nobody jokes over a loss.** When the party loses a player or a companion, there are no exchanges until the next island; news of the loss still comes, a minute later. The exchange under way is cut short.
 - **D7. The answer needs somebody to give it.** If either of the two has gone, hidden or fallen in the water in those seconds, the answer is not said.
+- **D8. Every loss gets its minute.** The keeper only looked at the flags "somebody died", which the first death sets, so a second one was chatted over, and so was a landing without somebody the sea took. It now keeps who they have already been quiet for: whoever is not on that list is a loss, and one at sea waits for the beach. A friend who drowned and lands with the others is no loss: they are there.
+- **D9. Said over the head, told to everybody.** The window opens on the screen of every player on the island, near or not, so the news is old for all of them. Marking only those near made a companion say it again to each one who walked up.
 
 ## Reference games
 

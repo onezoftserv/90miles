@@ -47,7 +47,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"_told"],
 	&"Npcs/Companions": [],
 	&"Npcs/SignTalk": [&"said", &"_told"],
-	&"Npcs/Noticias": [&"spoken", &"chatted", &"mourning"],
+	&"Npcs/Noticias": [&"spoken", &"chatted", &"mourning", &"gone"],
 	&"Npcs/Leccion": [&"_progress", &"_charts_given"],
 	&"Npcs/Choices": [],
 	&"FoundPages": [&"_laid_on"],
