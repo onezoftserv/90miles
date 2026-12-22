@@ -43,6 +43,10 @@ func go_on(run: Dictionary) -> void:
 		if run["players"][other]["dead"]:
 			session.restore_removed([run["players"][other]["name"]], [run["players"][other]["cause"]])
 	RunSnapshot.put(travel, run["state"])
+	# Who a companion crossed with are peer ids of connections long gone: they land beside the host.
+	for member: CompanionKeeper.Member in NpcKeeper.of(session).companions.members.values():
+		if member.where == CompanionKeeper.Where.ABOARD:
+			member.riders = [CoopSession.HOST_ID] as Array[int]
 	_meet_book(_mine["key"], CoopSession.HOST_ID)
 	var over: Array[InventorySlot] = _fill_bag(_mine["bag"], _body())
 	_sky_in(run)
