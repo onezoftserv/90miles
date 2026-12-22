@@ -4,7 +4,8 @@ extends RefCounted
 ## EncounterTuning. Its flotsam beat drifts down a lane and is taken like any piece; taken, every
 ## rider's Ánimo rises and the rider who took it gets a gift; left to drift past the vessel, every
 ## rider's Ánimo falls. Nothing else stays after the crossing.
-## Its play state is the rider who took it, LOST once it drifted past, or 0.
+## Its play state is the rider who took it, LOST once it drifted past, or 0, and when that was, so a
+## joiner or a rider who comes back reads no old line as new (lo-ya-dicho).
 
 const LOST: int = -1
 
@@ -49,7 +50,7 @@ func is_closed(crossing: Crossing) -> bool:
 func take(crossing: Crossing, peer: int) -> bool:
 	if state != 0 or is_closed(crossing):
 		return false
-	_set_state(crossing, peer)
+	_set_state(peer, crossing.elapsed_s)
 	var now := mood(crossing)
 	_cheer_riders(crossing, now.cheer if now != null else tuning.cheer)
 	var body := crossing.body_of(peer)
@@ -74,19 +75,27 @@ func step(crossing: Crossing) -> void:
 	var beat := crossing.plan.beat_at(at)
 	if crossing.elapsed_s <= beat.time_s or crossing.beat_on_sea(beat):
 		return
-	_set_state(crossing, LOST)
+	_set_state(LOST, crossing.elapsed_s)
 	var now := mood(crossing)
 	_cheer_riders(crossing, -(now.sorrow if now != null else tuning.sorrow))
 	crossing.touch()
 
 
-## Clients: the host's state.
+## The play state's value.
+func to_array() -> Array:
+	return [state, since_s]
+
+
+## Clients: the host's state and when it was settled. Malformed values change nothing.
 func read(value: Variant, crossing: Crossing) -> void:
-	if not value is int or value == 0 or state != 0:
+	if not value is Array or (value as Array).size() != 2 or state != 0:
 		return
-	if value != LOST and not crossing.peers().has(value):
+	var pair: Array = value
+	if not pair[0] is int or pair[0] == 0 or (pair[0] != LOST and not crossing.peers().has(pair[0])):
 		return
-	_set_state(crossing, value)
+	if not (pair[1] is float or pair[1] is int) or not is_finite(float(pair[1])):
+		return
+	_set_state(pair[0], float(pair[1]))
 
 
 ## coop-reconnect.
@@ -123,6 +132,6 @@ func _cheer_riders(crossing: Crossing, amount: float) -> void:
 			body.meters.morale += amount
 
 
-func _set_state(crossing: Crossing, value: int) -> void:
+func _set_state(value: int, at_s: float) -> void:
 	state = value
-	since_s = crossing.elapsed_s
+	since_s = at_s

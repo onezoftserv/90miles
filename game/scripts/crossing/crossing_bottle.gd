@@ -8,7 +8,7 @@ extends RefCounted
 ## keeper and is reached by name and by method, never by class: naming it here would load the
 ## island's travel in a cycle (see Crossing.launch). A crossing with no keeper (a test, a session
 ## with no journey) still lets the bottle be taken; nothing more comes of it.
-## The play state's "bottle" is the rider who took it (0 for nobody).
+## The play state's "bottle" is the rider who took it (0 for nobody) and when.
 
 const KEEPER_NAME: StringName = &"Botella"
 
@@ -47,18 +47,29 @@ static func allowed(plan: CrossingPlan, session: Node, tuning: CrossingTuning) -
 func fished(crossing: Crossing, peer: int) -> void:
 	if taker != 0:
 		return
-	_set_taker(crossing, peer)
+	_set_taker(crossing, peer, crossing.elapsed_s)
 	var bottle_keeper: Node = keeper(crossing.session())
 	if bottle_keeper != null:
 		bottle_keeper.call(&"found", peer)
 	crossing.touch()
 
 
-## Clients: the host's taker. A rider who took it on this peer reads the note.
+## The play state's value.
+func to_array() -> Array:
+	return [taker, taken_at_s]
+
+
+## Clients: the host's taker and take time. A rider who took it on this peer reads the note; one who
+## comes back later in the crossing has read it already (lo-ya-dicho). Malformed values change nothing.
 func read(value: Variant, crossing: Crossing) -> void:
-	if not value is int or value == 0 or taker != 0 or not crossing.peers().has(value):
+	if not value is Array or (value as Array).size() != 2 or taker != 0:
 		return
-	_set_taker(crossing, value)
+	var pair: Array = value
+	if not pair[0] is int or pair[0] == 0 or not crossing.peers().has(pair[0]):
+		return
+	if not (pair[1] is float or pair[1] is int) or not is_finite(float(pair[1])):
+		return
+	_set_taker(crossing, pair[0], float(pair[1]))
 
 
 ## coop-reconnect.
@@ -75,9 +86,11 @@ func line_for(crossing: Crossing, locale: String) -> String:
 	return ""
 
 
-func _set_taker(crossing: Crossing, peer: int) -> void:
+func _set_taker(crossing: Crossing, peer: int, at_s: float) -> void:
 	taker = peer
-	taken_at_s = crossing.elapsed_s
+	taken_at_s = at_s
+	if crossing.elapsed_s >= at_s + tuning.line_s:
+		return
 	var session := crossing.session()
 	if session == null or not session.is_inside_tree() or session.multiplayer.get_unique_id() != peer:
 		return

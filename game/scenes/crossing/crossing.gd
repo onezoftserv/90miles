@@ -1082,9 +1082,9 @@ func play_state() -> Dictionary:
 	play["swell"] = swell.to_array()
 	play["troll"] = troll.to_array()
 	play["late"] = plan.late_array() if plan != null else []
-	play["bottle"] = bottle.taker
+	play["bottle"] = bottle.to_array()
 	play["fardo"] = fardo.to_array()
-	play["encounters"] = encounters.map(func(encounter: CrossingEncounter) -> int: return encounter.state)
+	play["encounters"] = encounters.map(func(encounter: CrossingEncounter) -> Array: return encounter.to_array())
 	play["drift"] = drift.offset_tiles
 	play["drift_mode"] = int(drift.mode)
 	play["stove"] = stove.to_array()
