@@ -87,6 +87,14 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 			_fits(words, key)
 
 
+## lo-justo: a window `tall` px tall at `top`, as wide as the widest of its rows, in the middle of the view.
+func _stands(rect: Rect2, top: float, tall: float, rows: String) -> void:
+	assert_eq(rect.position.y, top)
+	assert_eq(rect.size.y, tall, rows)
+	assert_eq(rect.size.x, HudStyle.widest_px(rows.split("\n")) + 2.0 * HudStyle.WORDS_PAD, rows)
+	assert_almost_eq(rect.get_center().x, 320.0, 1.0, "in the middle: %s" % rect)
+
+
 func test_a_long_line_shows_whole_in_two_rows_and_a_short_one_in_one() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, [CrossingRig.beat(45.0, K.SQUALL)])
 	var hud := crossing.get_node(^"Hud") as CrossingHud
@@ -101,7 +109,7 @@ func test_a_long_line_shows_whole_in_two_rows_and_a_short_one_in_one() -> void:
 	assert_eq(hud.current_line("es"), opening.opening[0], "the first page as the Strait starts")
 	assert_true(hud.shows_drift(), "the Gulf Stream drifts the Strait, so the row sits under the gauge")
 	var under: Vector2 = CrossingHud.LINE_RECT.position + Vector2(0.0, CrossingHud.DRIFT_GROW_PX)
-	assert_eq(panel.get_global_rect(), Rect2(under, Vector2(CrossingHud.LINE_RECT.size.x, 20.0)), "two rows tall")
+	_stands(panel.get_global_rect(), under.y, 20.0, line.text)
 	assert_eq(line.get_global_rect(), panel.get_global_rect(), "the words lie on their window")
 	assert_eq(line.text.count("\n"), 1, "broken once")
 	assert_eq(line.text.replace("\n", " "), opening.opening[0], "nothing is cut")
@@ -114,7 +122,7 @@ func test_a_long_line_shows_whole_in_two_rows_and_a_short_one_in_one() -> void:
 	CrossingRig.run(crossing, 15.0 - opening.line_s - 0.05 + 0.2)
 	await wait_process_frames(2)
 	assert_eq(hud.current_line("es"), CrossingText.pick(hud.text.squall_far, "es"))
-	assert_eq(panel.get_global_rect(), Rect2(under, CrossingHud.LINE_RECT.size), "a short line keeps the 10 px row")
+	_stands(panel.get_global_rect(), under.y, 10.0, line.text)
 	assert_eq(line.get_global_rect(), panel.get_global_rect(), "its words still on their window")
 	assert_eq(line.text.count("\n"), 0)
 
@@ -141,12 +149,12 @@ func test_the_notice_row_shows_a_long_line_in_two_rows_growing_up() -> void:
 	assert_eq(notice.rows(), 2)
 	assert_eq(notice.shown_text(), raid, "the row still says the whole line")
 	assert_eq(notice.line.text.replace("\n", " "), raid, "nothing is cut")
-	assert_eq(notice.panel.get_global_rect(), Rect2(120.0, HudNotice.ROW_Y - HudStyle.ROW_PX, 400.0, 20.0), "one row up, its bottom where it was")
+	_stands(notice.panel.get_global_rect(), HudNotice.ROW_Y - HudStyle.ROW_PX, 20.0, notice.line.text)
 	assert_eq(notice.line.get_global_rect(), notice.panel.get_global_rect())
 	notice.show_line("No puedes.", 2.0)
 	notice._process(1.0)
 	assert_eq(notice.rows(), 1)
-	assert_eq(notice.panel.get_global_rect(), Rect2(120.0, HudNotice.ROW_Y, 400.0, 10.0), "a short line keeps its one row")
+	_stands(notice.panel.get_global_rect(), HudNotice.ROW_Y, 10.0, notice.line.text)
 	for words: String in [tuning.warning_line("es"), tuning.warning_line("en"), tuning.raid_line("en")]:
 		assert_lte(HudNotice.rows_of(words).size(), HudNotice.ROWS_MAX)
 		assert_eq(" ".join(HudNotice.rows_of(words)), words, "%s shows whole" % words)

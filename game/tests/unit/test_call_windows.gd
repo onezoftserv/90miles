@@ -82,7 +82,8 @@ func test_rows_wrap_at_word_boundaries() -> void:
 	assert_eq(CallWindows.rows("Alto."), PackedStringArray(["Alto."]))
 	var rows := CallWindows.rows("The inspection of the cay is under way. Cooperate with the authorities.")
 	assert_eq(rows.size(), 3)
-	assert_eq(rows[0], "The inspection of the cay is")
+	assert_eq(" ".join(rows), "The inspection of the cay is under way. Cooperate with the authorities.", "broken between words")
+	assert_gt(HudStyle.text_px(rows[2]), HudStyle.widest_px(rows) * 0.6, "lo-justo: three rows about as long: %s" % rows)
 	for row: String in rows:
 		assert_lte(row.length(), 30)
 

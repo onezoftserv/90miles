@@ -808,6 +808,11 @@ func refresh() -> void:
 	if party_marks != null:
 		party_marks.held = site_arrow.held
 		party_marks.tick(get_process_delta_time())
+	# lo-justo: the open quick-chat dial stands where the prompt is drawn. Hidden, not put away: a hold
+	# under way goes on.
+	if wheel != null and not staged:
+		prompt.modulate.a = 0.0 if wheel.visible else 1.0
+	note_label.cover(sign_note.is_open())
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or danger_called()
@@ -961,6 +966,25 @@ func cutter_bears_down() -> bool:
 func danger_called() -> bool:
 	var at_sea: Node = viewer_crossing_hud()
 	return at_sea != null and at_sea.has_method(&"danger_called") and at_sea.call(&"danger_called") == true
+
+
+## lo-justo: the top of the notice row and what lies on it now, which a page at the foot of the view stands over
+## (asked by name).
+func foot_y() -> float:
+	return notice.top_y()
+
+
+## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial)
+## lies over `place`, where a page of the libreta would be: the page waits for it, asked by name.
+func opened_over(place: Rect2) -> bool:
+	var opened: Array[Rect2] = []
+	if craft_list.panel.is_visible_in_tree():
+		opened.append(craft_list.panel.get_global_rect())
+	if strip.card != null and strip.card.is_visible_in_tree():
+		opened.append(strip.card.panel.get_global_rect())
+	if wheel != null and wheel.visible:
+		opened.append(wheel.area())
+	return opened.any(func(window: Rect2) -> bool: return window.intersects(place))
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.

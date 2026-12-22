@@ -2,7 +2,8 @@ class_name SignNote
 extends Control
 ## The sign note (inventory-hud "Sign note", "Closing the sign note"; ui-shell "HUD layout"; design
 ## D2, D3): opened by the local player's interact press on a flavour sign, on this peer's HUD only.
-## A light card (HudNote: cream fill, dark text) 240 px wide at (200, 22), under the day phase, holds
+## A light card (HudNote: cream fill, dark text) as wide as its words (lo-justo) and 240 px at most, in the
+## middle at y 22, under the day phase, holds
 ## the sign's line in the game's language word-wrapped to at most 8 lines, a 4 px gap and the close
 ## line "[E] Cerrar" with the device's key; its height is fitted to the text as laid out. It never
 ## pauses. It closes when the player presses interact or pause (it takes both before anything else,
@@ -21,10 +22,12 @@ const WIDTH: float = 240.0
 const LARGE_LEFT: float = 152.0
 const LARGE_WIDTH: float = 336.0
 ## Space inside the card's edge.
-const PADDING: Vector2 = Vector2(4.0, 3.0)
+const PADDING: Vector2 = Vector2(7.0, 5.0)
 const LINE_HEIGHT: float = 10.0
 ## The gap between the text and the close line.
-const GAP: float = 4.0
+const GAP: float = 5.0
+## lo-justo: a card is never narrower than this.
+const LEAST_TEXT_PX: float = 96.0
 ## The most lines a sign's text may take; a data test holds every sign to it.
 const MAX_LINES: int = 8
 const TEXT_WIDTH: float = WIDTH - 2.0 * PADDING.x
@@ -181,23 +184,36 @@ static func text_width() -> float:
 	return width() - 2.0 * PADDING.x
 
 
+## lo-justo: how wide a card's text is laid out: no wider than its rows need, with room for `other` (a
+## header, the close line), and the card's left edge then, about the same middle.
+static func snug_width(words: String, other: String) -> float:
+	var wide: float = maxf(Letra.label_px(words, text_width()), Letra.width_px(other))
+	return clampf(wide, LEAST_TEXT_PX, text_width())
+
+
+static func left_of(wide: float) -> float:
+	return left() + floorf((text_width() - wide) / 2.0)
+
+
 # The text wrapped to the card, the card as tall as it, the close line under it.
 func _lay_out() -> void:
 	var row: float = Letra.row_px()
-	var at := Vector2(left(), POSITION.y)
 	Letra.dress(text_label)
 	Letra.dress(close_label)
-	text_label.size = Vector2(text_width(), row)
-	text_label.text = sign_node.line(CoopSession.locale_of(session))
+	close_label.text = _close_line()
+	var words: String = sign_node.line(CoopSession.locale_of(session))
+	var wide: float = snug_width(words, close_label.text)
+	var at := Vector2(left_of(wide), POSITION.y)
+	text_label.size = Vector2(wide, row)
+	text_label.text = words
 	var lines: int = maxi(text_label.get_line_count(), 1)
 	var text_height: float = Letra.text_px(lines)
-	text_label.size = Vector2(text_width(), text_height)
+	text_label.size = Vector2(wide, text_height)
 	text_label.position = at + PADDING
-	close_label.text = _close_line()
-	close_label.size = Vector2(text_width(), row)
+	close_label.size = Vector2(wide, row)
 	close_label.position = at + PADDING + Vector2(0.0, text_height + GAP)
 	card.position = at
-	card.size = Vector2(width(), 2.0 * PADDING.y + text_height + GAP + row)
+	card.size = Vector2(wide + 2.0 * PADDING.x, 2.0 * PADDING.y + text_height + GAP + row)
 
 
 func _close_line() -> String:
