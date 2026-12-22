@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Continuous integration gate
-Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails. A pull request whose every changed file is a document (under `docs/` or `openspec/`, or a Markdown file at the top of the repository) SHALL run the import, the smoke run and the tool tests and MAY skip the unit tests and the co-op full run; a pull request that changes any other file, and every push to `main`, SHALL skip nothing.
+Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails. A pull request whose every changed file is a document (under `docs/`, `openspec/` or `tasks/`, or a Markdown file at the top of the repository) SHALL run the import, the smoke run and the tool tests and MAY skip the unit tests and the co-op full run; a pull request that changes any other file, and every push to `main`, SHALL skip nothing.
 
 #### Scenario: Passing change
 - **WHEN** a pull request whose smoke run and tests pass is opened
