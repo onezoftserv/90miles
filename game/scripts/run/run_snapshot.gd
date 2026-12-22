@@ -65,7 +65,8 @@ const KEPT: Dictionary[StringName, Array] = {
 const LEFT: Dictionary[StringName, Array] = {
 	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results",
 		&"_waiting_peers", &"_travel_queued", &"_off_chain", &"chain_overrides", &"_pending", &"_received", &"_cargo",
-		&"_salvage", &"_capture_landing", &"_heading_locked"],
+		&"_salvage", &"_capture_landing", &"_heading_locked",
+		&"_locked_detour"],
 	RECORD: [],
 	METERS: [&"tuning", &"animo", &"soak", &"solo", &"downed_bonus_s", &"world_drain_factor", &"at_sea",
 		&"at_sea_source", &"animo_tier", &"downed", &"death_cause", &"dead", &"_timed", &"_delayed_effects",

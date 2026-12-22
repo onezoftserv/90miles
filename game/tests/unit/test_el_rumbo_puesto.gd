@@ -6,6 +6,7 @@ extends GutTest
 const SHELL: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const MOTOR: StringName = &"wreck_motor"
 
+var tuning: SecretTuning = SecretTuning.standard()
 var _shell: GameShell
 var _path: String
 
@@ -84,3 +85,34 @@ func test_solo_a_heavy_find_used_up_since_landing_is_not_given_back() -> void:
 	keeper.lay(MOTOR, IslandLayout.cell_center(_shell.travel.island.built.raft_site))
 	await _close_and_go_on()
 	assert_eq(_motors().size(), 0)
+
+
+func _to_island(index: int) -> void:
+	while _shell.travel.history.current_index() < index:
+		_shell.travel.travel(Journey.island_id(_shell.travel.history.current_index() + 1))
+		await wait_process_frames(2)
+
+
+func test_solo_the_needle_holds_when_the_compass_is_lost_after_leaving() -> void:
+	await _to_island(3)
+	var bag: Inventory = _shell.session.body(1).inventory
+	bag.add(tuning.map_item_id, 1)
+	bag.add(tuning.compass_item_id, 1)
+	_shell.travel.lock_heading()
+	bag.remove_id(tuning.compass_item_id, 1)
+	assert_eq(_shell.travel.next_id(), tuning.cay_layout_id, "still bound for the cay")
+	assert_eq(_shell.travel.departure_choice(), tuning.cay_layout_id)
+
+
+func test_solo_the_needle_does_not_take_over_when_a_piece_is_found_after_leaving() -> void:
+	await _to_island(3)
+	var bag: Inventory = _shell.session.body(1).inventory
+	bag.add(tuning.map_item_id, 1)
+	var bound: StringName = _shell.travel.next_id()
+	_shell.travel.lock_heading()
+	bag.add(tuning.compass_item_id, 1)
+	assert_eq(_shell.travel.next_id(), bound, "still bound where it left for")
+	# The next island's choice is free again.
+	_shell.travel.travel(bound)
+	await wait_process_frames(2)
+	assert_eq(_shell.travel.next_id(), tuning.cay_layout_id)

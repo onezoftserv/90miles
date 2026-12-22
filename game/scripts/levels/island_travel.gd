@@ -136,6 +136,9 @@ var _salvage: Dictionary[StringName, int] = {}
 var _capture_landing: bool = false
 # los-rumbos (every peer): a crossing has left the island the party is on, so its heading holds.
 var _heading_locked: bool = false
+# el-rumbo-puesto (every peer): whether the crossing that locked it left for the cay. Read only while
+# `_heading_locked`.
+var _locked_detour: bool = false
 
 
 ## The island keeper of `of_session` (its IslandTravel child, whatever its name), or null.
@@ -283,8 +286,11 @@ func next_id() -> StringName:
 
 ## el-cayo-real: whether the crossing out of here lands on the secret cay instead of the journey's next
 ## island: the needle is offered (`needle_offered`) and the party has not turned this departure away
-## from it (seguir-la-aguja: the arrow post's choice; the needle is followed by default).
+## from it (seguir-la-aguja: the arrow post's choice; the needle is followed by default). Once a crossing
+## has left, what it left with holds, whatever becomes of the pieces (el-rumbo-puesto).
 func secret_detour() -> bool:
+	if _heading_locked:
+		return _locked_detour
 	return needle_offered() and not needle_declined.get(history.current_index(), false)
 
 
@@ -400,6 +406,7 @@ func heading_locked() -> bool:
 func lock_heading() -> void:
 	if _heading_locked:
 		return
+	_locked_detour = secret_detour()
 	_heading_locked = true
 	heading_held.emit()
 
@@ -829,6 +836,7 @@ func _follow_headings(state: Dictionary) -> void:
 	var locked: Variant = state.get("heading_locked")
 	if locked is int:
 		_heading_locked = locked != 0
+		_locked_detour = state.get("heading_needle") == 1
 	var index: int = history.current_index() + 1
 	heading_changed.emit(index, departure_choice(), 0)
 
@@ -848,6 +856,7 @@ func _join_extras() -> Dictionary:
 		"island": history.current_id(), "island_index": history.current_index(),
 		"island_hash": StringName(IslandSource.hash_of(island.layout)), "waiting": waiting, "raft": integrity,
 		"islands": islands_reached, "headings": headings_text(), "heading_locked": 1 if _heading_locked else 0,
+		"heading_needle": 1 if _heading_locked and _locked_detour else 0,
 		"needle_declined": declined_text(),
 		"ended": _how_it_ended(),
 	}
