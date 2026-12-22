@@ -36,3 +36,27 @@ func test_sandbar_has_one_beach() -> void:
 	var built := IslandLayout.build(SANDBAR)
 	var nav := CreatureNav.build(built.terrain, built.size)
 	assert_eq(nav.beach_groups().size(), 1)
+
+
+# cada-cual-en-su-cubierta: the land less a ship's plates, and it follows the tide as the land grid does.
+func test_land_without_a_kind_of_ground() -> void:
+	var terrain := GridTerrain.new()
+	terrain.fill_rect(Rect2i(0, 0, 6, 6), DataEnums.Terrain.BEACH)
+	terrain.set_cell(Vector2i(2, 2), DataEnums.Terrain.WRECK_INTERIOR)
+	terrain.set_cell(Vector2i(3, 2), DataEnums.Terrain.ROTTEN_DECK)
+	terrain.set_cell(Vector2i(4, 4), DataEnums.Terrain.SHALLOWS)
+	var nav := CreatureNav.build(terrain, Vector2i(6, 6))
+	var none: Array[DataEnums.Terrain] = []
+	assert_eq(nav.land_without(none), nav.land, "nothing shunned: the land grid itself")
+	var plates: Array[DataEnums.Terrain] = [DataEnums.Terrain.WRECK_INTERIOR, DataEnums.Terrain.ROTTEN_DECK]
+	var grid := nav.land_without(plates)
+	assert_eq(nav.land_without(plates), grid, "made once")
+	assert_true(CreatureNav.is_open(nav.land, Vector2i(2, 2)))
+	assert_false(CreatureNav.is_open(grid, Vector2i(2, 2)))
+	assert_false(CreatureNav.is_open(grid, Vector2i(3, 2)))
+	assert_true(CreatureNav.is_open(grid, Vector2i(1, 2)))
+	assert_eq(grid.get_point_weight_scale(Vector2i(4, 4)), 2.0, "the same costs")
+	nav.set_tide_cell(Vector2i(4, 4), DataEnums.Terrain.DEEP)
+	assert_false(CreatureNav.is_open(grid, Vector2i(4, 4)), "the tide came in for it too")
+	nav.set_tide_cell(Vector2i(2, 2), DataEnums.Terrain.WRECK_INTERIOR)
+	assert_false(CreatureNav.is_open(grid, Vector2i(2, 2)), "a plate stays a plate")

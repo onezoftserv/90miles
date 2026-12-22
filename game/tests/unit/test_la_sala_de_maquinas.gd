@@ -181,6 +181,30 @@ func test_a_pull_makes_the_engine_room_her_home() -> void:
 		assert_lte(maxi(absi(off.x), absi(off.y)), ceili(dive.poi.dive_calls_range_tiles) + 2, "and she stays round it")
 
 
+# cada-cual-en-su-cubierta: at her own 2.5 tiles a second she came when the diver had long gone.
+func test_she_comes_in_a_hurry_and_circles_at_her_own_pace() -> void:
+	var dive: HoleDive = _engine_room(1)
+	var middle: Vector2 = IslandLayout.cell_center(dive.middle_cell)
+	var tiger: Creature = _tiger(dive, 1, _out_at_sea(dive, CreatureNav.build(_island(1).built.terrain, _island(1).built.size), 20))
+	var hunt := tiger.brain as TigerHunt
+	hunt.call_to(tiger, middle, dive.poi.dive_calls_range_tiles)
+	var swum: float = 0.0
+	for i: int in 20:
+		var from: Vector2 = tiger.position
+		_run(tiger, 0.1)
+		swum += tiger.position.distance_to(from)
+	assert_almost_eq(swum, 10.0 * IslandLayout.TILE, 1.0 * IslandLayout.TILE, "ten tiles in the first two seconds")
+	var body := _diver(middle)
+	body.movement_state = MovementStep.Move.SWIM
+	for i: int in 200:
+		if hunt.state == PatrolCircleStrike.State.CIRCLE:
+			break
+		_run(tiger, 0.1)
+	assert_eq(hunt.state, PatrolCircleStrike.State.CIRCLE, "somebody is over the engine, and she has them")
+	_run(tiger, 5.0)
+	assert_eq(body.meters.health, body.meters.health_max, "and circles for as long as ever before she strikes")
+
+
 func test_the_middle_is_hers_and_the_wall_is_not() -> void:
 	var dive: HoleDive = _engine_room(1)
 	var middle: Vector2 = IslandLayout.cell_center(dive.middle_cell)

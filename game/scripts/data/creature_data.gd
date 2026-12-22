@@ -351,6 +351,15 @@ enum BossKind {
 ## of its den. los-ratones (NIGHT_THIEF): it wanders and seeks food only within this many tiles of
 ## its nest (the cell it was posted on); 0 means anywhere (the land crab).
 @export var prowl_tiles: float = 0.0
+## cada-cual-en-su-cubierta (NIGHT_THIEF): with nothing next to it, it keeps this many tiles off every
+## player while there is somewhere to go, food or no food; 0 means it minds nobody (the land crab).
+@export var wary_tiles: float = 0.0
+## cada-cual-en-su-cubierta (NIGHT_THIEF): ground it never steps on, whatever lies there (the land crab
+## and a ship's plates): it goes for no food on it and gives up whoever stands on it.
+@export var shunned_terrain: Array[DataEnums.Terrain] = []
+## cada-cual-en-su-cubierta (PATROL_CIRCLE_STRIKE): how many times faster than `speed_tiles_s` it swims
+## to where it was called (`PatrolCircleStrike.call_to`), until it is there or has somebody to circle.
+@export var called_speed_mult: float = 1.0
 ## la-jauria (PACK_HUNT): it circles the player it hunts this many tiles out between darts.
 @export var circle_tiles: float = 0.0
 ## la-jauria (PACK_HUNT): bites one creature lands between one dawn and the next; after the last it
