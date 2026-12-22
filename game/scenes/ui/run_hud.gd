@@ -669,6 +669,13 @@ func panel_rects() -> Array[Rect2]:
 		var box := node as Control
 		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
 			rects.append(box.get_global_rect())
+	# lo-que-hace-el-jefe: and a boss's bar, or the hurricane's, whose words a bubble used to cover.
+	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
+		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
+			continue
+		var drawn: Rect2 = bar.call(&"drawn_rect")
+		if drawn.has_area():
+			rects.append(drawn)
 	return rects
 
 

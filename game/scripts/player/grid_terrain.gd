@@ -64,6 +64,22 @@ func is_sheltered(cell: Vector2i) -> bool:
 	return is_roofed(cell) or (structure_shade.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
 
 
+## The roofs and the dry pits, as the crow flies; the first in reading order of two as near.
+func nearest_shelter(from: Vector2i) -> Vector2i:
+	if is_sheltered(from):
+		return from
+	var best: Vector2i = NO_CELL
+	var best_far: int = 0
+	for cells: Dictionary in [shaded, structure_shade]:
+		for cell: Vector2i in cells:
+			var far: int = (cell - from).length_squared()
+			if not is_sheltered(cell) or (best != NO_CELL and (far > best_far or (far == best_far and (cell.y > best.y or (cell.y == best.y and cell.x > best.x))))):
+				continue
+			best = cell
+			best_far = far
+	return best
+
+
 ## la-pala: a structure on `cell` starts (`on`) or stops shading it.
 func shade_by_structure(cell: Vector2i, on: bool) -> void:
 	var count: int = structure_shade.get(cell, 0) + (1 if on else -1)

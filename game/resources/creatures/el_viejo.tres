@@ -54,6 +54,15 @@ loot = Dictionary[StringName, int]({
 })
 windup_s = 1.2
 boss_kind = 1
+bar_lines = Dictionary[StringName, PackedStringArray]({
+&"default": PackedStringArray("Cuida el bote: al que se arrima, lo muerde", "It guards the boat: come close and it bites"),
+&"rise": PackedStringArray("¡Abrió la boca! ¡Échate pa'trás!", "Its jaws are open! Step back!"),
+&"sink": PackedStringArray("Cerró la boca: dale ahora, o vete", "Its jaws are shut: hit it now, or go"),
+&"hunt": PackedStringArray("Se fue a cazar: el bote 'tá solo", "Gone hunting: the boat is unguarded"),
+&"return": PackedStringArray("Viene de vuelta pa'l bote", "On its way back to the boat"),
+&"driven_off": PackedStringArray("Lo espantaste del bote... por ahora", "You drove it off the boat... for now"),
+&"asleep": PackedStringArray("Se durmió con la barriga llena", "Asleep on a full belly")
+})
 hurt_sound_id = &"hit_flesh"
 death_sound_id = &"big_splash"
 state_sound_ids = Dictionary[StringName, StringName]({

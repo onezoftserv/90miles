@@ -50,6 +50,11 @@ give_up_s = 1.5
 give_up_rest_s = 4.0
 windup_s = 1.6
 boss_kind = 1
+bar_lines = Dictionary[StringName, PackedStringArray]({
+&"default": PackedStringArray("Ronda el cayo: sigue la balsa que sale", "It circles the cay: it'll follow any raft that leaves"),
+&"driven_off": PackedStringArray("Se fue mar afuera... por ahora", "Gone out to sea... for now"),
+&"enraged": PackedStringArray("¡Está brava!", "It's furious!")
+})
 hurt_sound_id = &"hit_fish"
 death_sound_id = &"big_splash"
 state_sound_ids = Dictionary[StringName, StringName]({
