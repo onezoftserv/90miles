@@ -200,7 +200,7 @@ func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 	camp.pile = centre
 	var built: IslandLayout = keeper.travel.island.built
 	var spots: Array[Vector2] = []
-	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken() + keeper.sea_takes()):
+	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken() + keeper.sea_takes() + keeper.finds_take()):
 		var spot: Vector2 = IslandLayout.cell_center(cell)
 		if spot.distance_to(centre) <= data.camp_tiles * IslandLayout.TILE:
 			spots.append(spot)
