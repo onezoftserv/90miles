@@ -1696,7 +1696,7 @@ A chain variant MAY name its own signature POI and walk bands for its own POIs. 
 - **THEN** none uses the chain's fallback island and every one passes its checks, the quarry inside its walk band from the landing
 
 ### Requirement: The quarry
-The rocky key (`rock_colony`) SHALL list the variant `cantera` (the quarry) with weight 0.5 against the standard's 1.0, so about one rocky key in three is the quarry (`docs/ISLANDS.md` "Chain variants", rocky key Variant B). The quarry island is named "La cantera" ("The quarry") with its own description, and each player says "Bloques cortaos... Esto fue una cantera. Por ahí tiene que haber agua." ("Cut blocks... This was a quarry. There's got to be water somewhere.") once on landing. Its signature POI is the old quarry with its flooded pit, in place of the bird colony: no gull colonies roost on the rock round it and no bird eggs are laid (a colony may still nest on the pebble beach, as on any island from the second on). Four to six scorpions stand among the loose stones within 5 tiles of the quarry (creatures-ai "The scorpion under the stone"). With exactly 1 player, offline, the island is the same.
+The rocky key (`rock_colony`) SHALL list the variant `cantera` (the quarry) with weight 0.5 against the standard's 1.0, about one rocky key in three. It is named "La cantera" ("The quarry"), and each player says so on landing (ui-shell "The way to the place"). Its signature POI is the old quarry with its flooded pit in the bird colony's place: no gulls roost on the rock and no eggs are laid. Four to six scorpions stand among the loose stones within 5 tiles of it. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, landing on the quarry
 - **GIVEN** exactly one offline player whose run's rocky key draws the quarry
@@ -3414,3 +3414,11 @@ A standing POI whose data names what a tool pries out of it (the freighter's hul
 - **GIVEN** a player with pliers in hand
 - **WHEN** they complete four pulls and try a fifth
 - **THEN** they hold eight nails, the prompt reads that no nails are left in the hull, and the fifth gives nothing
+
+### Requirement: Heavy finds and the people
+No standing NPC and nobody and nothing of a balseros camp SHALL be placed on a cell where the island lays a heavy find (the rolled one or a POI's own) or on the eight cells round it, so that the find is seen and the interact button tells the two apart. The finds keep their cells. The same for one offline player as for four.
+
+#### Scenario: Solo talks to El Loco
+- **GIVEN** one offline player on the rocky cay, on either of its faces
+- **WHEN** they stand at El Loco's feet and press interact, then at the battery's cell
+- **THEN** the first talks to him and the second takes hold of the battery, which lies two tiles or more from him

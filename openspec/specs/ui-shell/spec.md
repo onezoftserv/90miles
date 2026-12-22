@@ -1677,17 +1677,27 @@ On a secret island (the hidden cay) the charts SHALL chart nothing: its map fill
 - **THEN** only the cells round the player are known
 
 ### Requirement: Telling the last tide
-On an island that floods (weather-daynight "The last tide") the HUD SHALL tell the tide: the tide mark beside the clock shows the water rising, one pip lit for each step still to come and the arrow and pips orange once the last step is next; when a step comes, this peer's own player says the step's line in a bubble only this peer sees (or, with no standing player of its own, the notice row shows the step's hint), once per step; while a step holds the weather window shows its hint. On such an island the norte's lines are not said (the norte's effects still apply). Every peer reads its own keeper; nothing is sent for it. With exactly 1 player offline the same.
+On an island that floods (weather-daynight "The last tide") this peer's own player SHALL say on landing that the tide is rising and to work on the raft, and at each step the step's line, once (the notice row when they cannot speak). A step under a screen or in the dark breaks its wave then and is told after it, as the tide then stands. The weather window counts the time the ground has left, with the step's hint; the tide mark lights a pip per step to come. The norte says nothing there. The same with exactly 1 player, offline.
 
 #### Scenario: Solo hears the tide rise
 - **GIVEN** a solo player on a final bar
 - **WHEN** the first step floods ring 1
-- **THEN** the player's bubble says the first step's line once, the weather window shows the first step's hint and the tide mark lights two pips
+- **THEN** the player's bubble says the first step's line once, the weather window reads "Sube la marea 3:00" and the tide mark lights two pips
 
 #### Scenario: The norte keeps quiet on the bar
 - **GIVEN** a solo player on a final bar whose norte level rises to 1
 - **WHEN** the HUD reads it
 - **THEN** no norte line is said
+
+#### Scenario: Solo knows from the landing
+- **GIVEN** one offline player landing on the bar or on the buoy
+- **WHEN** the picture clears
+- **THEN** they say that the tide (or the swell) is rising and to get to work on the raft, and the weather window reads "Marea" with the minutes and seconds left of the six
+
+#### Scenario: A step behind the inventory
+- **GIVEN** one offline player with the inventory open when a step comes
+- **WHEN** they close it
+- **THEN** the splash was heard as the step came, and they say its line now, once
 
 ### Requirement: Telling the hurricane
 On the storm key each peer's HUD SHALL tell the hurricane from the synced weather: while it is warned the weather window reads "Ciclón" with the time left before it comes in (minutes and seconds), and while it blows "Ciclón" with a boss bar of the time it has left; this peer's own player says a line in a bubble only this peer sees when the hurricane is warned (on landing), when it comes in and when it passes (or, with no standing player of its own, the notice row shows the line's short hint). A refused launch shows the rough-sea line. Drawing only: nothing is sent for it. With exactly 1 player, offline, the lone player's HUD tells the same.
@@ -1711,17 +1721,17 @@ The hurricane (`el_ciclon`) SHALL be a kind of the album and of the apuntes like
 - **THEN** the album keeps it only once it blows, the sight line is said once, nothing is written from the open and its libreta entry is written from the roof
 
 ### Requirement: Telling a chain variant
-When this peer's island is a chain variant with a landing line, or a standard island whose chain has one (the shipwreck reef), this peer's own player SHALL say it once in a bubble only this peer sees (or, with no standing player of its own, the notice row shows it). Any other island says nothing, and a variant never says the standard's. A joiner hears it on joining. The map page names a variant by its name. Nothing is sent. With exactly 1 player, offline, the lone player says it.
+When this peer's island is a chain variant with a landing line, or a standard island whose chain has one (the shipwreck reef, the lighthouse, the storm cay), this peer's own player SHALL say it once in a bubble only this peer sees (the notice row, when that player cannot speak). Any other island says nothing, and a variant never says the standard's. A joiner hears it on joining. The map page names a variant by its name. Nothing is sent. The same with exactly 1 player, offline.
 
 #### Scenario: Solo lands in the dark
 - **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, variant `apagado`
 - **WHEN** the island has loaded and the HUD steps
-- **THEN** the player says "Esa casa 'tá a oscuras... Aquí no queda nadie." once, and the map page names the island "El faro a oscuras"
+- **THEN** the player says "La casa del farero, allá pa'l este, 'tá a oscuras... Ahí no queda nadie." once, with the way it lies on that island, and the map page names the island "El faro a oscuras"
 
 #### Scenario: The standard lighthouse says nothing
 - **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, the standard variant
 - **WHEN** the island has loaded and the HUD steps
-- **THEN** no variant line is said
+- **THEN** no variant line is said: they say the chain's own once, "Allá pa'l este 'tá la casa del farero, y hay alguien viviendo ahí.", with the way it lies on that island
 
 #### Scenario: Nobody standing to say it
 - **GIVEN** a peer whose own player cannot speak (dead, downed or lying at 0 health) when its island turns out to be the dark lighthouse
@@ -1793,12 +1803,12 @@ The iguana SHALL have an album sight line said the first time a player ever sees
 - **THEN** a mark shows over it, and none shows while it rests outside noon
 
 ### Requirement: Telling the half-built hotel
-On a storm key that drew the hotel, this peer's own player SHALL say "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro." ("A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside.") once, as any chain variant's landing line is told, and the map page names the island "El hotel a medio hacer" ("The half-built hotel"). A standard storm key says no variant line. Solo: the lone player says it.
+On a storm key that drew the hotel, this peer's own player SHALL say once, as any chain variant's landing line is told, "¡Un hotel a medio hacer, allá pa'l sur! Si aguantó tanto ciclón, aguanta otro con nosotros adentro." (English: "A half-built hotel, off to the south! If it's stood this many hurricanes, it'll stand one more with us inside."), with the way it lies on that island. The map page names the island "El hotel a medio hacer". A standard storm key says no variant line.
 
 #### Scenario: Solo lands at the hotel
 - **GIVEN** a 1-player run, offline, landing on island 5 `storm_family`, variant `hotel`
 - **WHEN** the island has loaded and the HUD steps
-- **THEN** the player says the hotel's line once, and the map page names the island "El hotel a medio hacer"
+- **THEN** the player says the hotel's line once, with the way it lies from the landing, and the map page names the island "El hotel a medio hacer"
 
 ### Requirement: The pool's prompt
 At the hotel's pool the interact prompt SHALL read "Sacar agua de la piscina" ("Draw water from the pool") with the hold's ring; a press with no room in the bag takes nothing. With exactly 1 player, offline, the lone player reads the same.
@@ -2490,3 +2500,29 @@ In solo "Guardar y salir" SHALL ask first, saying where the run goes on and what
 - **GIVEN** a solo player crossing on a raft
 - **WHEN** they pick "Guardar y salir"
 - **THEN** the menu says there is nowhere to stop on the open sea and stays open
+
+### Requirement: Nothing is said in the dark
+The hurricane's lines and an island's landing line SHALL wait until this peer's picture is clear: not under the crossing's black, a sleeper's closed eyes or a screen over the run. What the storm did meanwhile is told as it then stands. A landing line also waits while the player's own bubble is up, so the hurricane's warning is read whole first. It may name the way from the landing to the island's signature place (north, south, east or west). The same with exactly 1 player, offline.
+
+#### Scenario: Solo reads the warning, then the hotel
+- **GIVEN** one offline player landing at the half-built hotel
+- **WHEN** the crossing's black clears
+- **THEN** the hurricane's warning is over them for its whole reading time, and the hotel's line comes after it
+
+#### Scenario: The storm comes in under a screen
+- **GIVEN** one offline player with a screen over the run when the hurricane comes in
+- **WHEN** the screen goes
+- **THEN** they say that it is here, once
+
+### Requirement: The way to the place
+A landing line that speaks of a place SHALL name the way there from the landing, one of eight (north, northeast, east and so on; between two when the shorter side is at least half the longer), true on every seed: the hotel, the quarry, the blue hole and both faces of the lighthouse. On the family's storm cay it says a plank house with people in it stands that way and takes a hurricane, after the storm's own warning. The same with exactly 1 player, offline.
+
+#### Scenario: Solo hears where to ride the storm out
+- **GIVEN** one offline player landing on the standard storm cay
+- **WHEN** the hurricane's warning has been over them for its whole time
+- **THEN** they say "Allá pa'l sur hay una casa de tablas, con gente. Si llevan años aquí, esa casa aguanta un ciclón." with the way it lies on that island
+
+#### Scenario: The way it names gets there
+- **GIVEN** the lighthouse cay and the storm cay, both faces, and the quarry, on six run seeds each
+- **WHEN** a lone player walks the way the line names
+- **THEN** the place comes into the picture

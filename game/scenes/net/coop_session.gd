@@ -2026,8 +2026,9 @@ func receive_sky(state: Dictionary) -> void:
 
 # Host, una-sola-cuenta: how long the run has lasted, in every state a client gets.
 func _add_run_age(state: Dictionary) -> void:
-	if run_age.is_valid():
-		state[RUN_AGE_KEY] = float(run_age.call())
+	var age: float = float(run_age.call()) if run_age.is_valid() else -1.0
+	if age >= 0.0:
+		state[RUN_AGE_KEY] = age
 
 
 # Client: the host's run length, so every summary shows the same one.

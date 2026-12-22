@@ -24,8 +24,6 @@ extends CanvasLayer
 ## crossing's riders see it.
 
 const LAYER: int = 3
-## el-aviso-primero: the strip and the line row: the sunstroke blur leaves what is in it sharp.
-const WINDOW_GROUP: StringName = &"crossing_hud_windows"
 ## Each window is an empty panel with its text laid over it on the same rect, as the kit's own thin
 ## rows are (hud_notice.tscn), so the panel keeps its size.
 const STRIP_RECT: Rect2 = Rect2(220.0, 68.0, 200.0, 12.0)
@@ -57,6 +55,9 @@ const ALERT_SHARE: float = 0.25
 ## The peer whose view this is; the session's own by default (tests set it).
 var local_peer: int = 0
 var text: CrossingText = CrossingText.standard()
+
+## las-manos-libres: the job the row names to a viewer with nothing to do.
+var jobs: CrossingJobs = CrossingJobs.new()
 
 var _panel: PanelContainer
 var _label: Label
@@ -90,7 +91,7 @@ func _ready() -> void:
 	_panel.theme_type_variation = &"HudPanel"
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_to_group(RunHud.OUTSIDE_PANEL_GROUP)
-	_panel.add_to_group(WINDOW_GROUP)
+	_panel.add_to_group(MetersHud.SHARP_GROUP)
 	add_child(_panel)
 	_place(_panel, STRIP_RECT)
 	_label = Label.new()
@@ -112,7 +113,7 @@ func _ready() -> void:
 	_line_panel.theme_type_variation = &"HudPanelThin"
 	_line_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line_panel.add_to_group(RunHud.OUTSIDE_PANEL_GROUP)
-	_line_panel.add_to_group(WINDOW_GROUP)
+	_line_panel.add_to_group(MetersHud.SHARP_GROUP)
 	add_child(_line_panel)
 	_place(_line_panel, LINE_RECT)
 	_line = Label.new()
@@ -337,7 +338,8 @@ func current_line(locale: String = Habla.locale) -> String:
 	if now < _lookout_line_until_s:
 		return HudText.pick(text.lookout_on, locale)
 	# deriva-a-la-vista: the navigator's tell, or the warning near the overshoot line.
-	return crossing.drift.line_for(crossing, text, locale)
+	var drift_line: String = crossing.drift.line_for(crossing, text, locale)
+	return drift_line if not drift_line.is_empty() else jobs.line(locale)
 
 
 ## el-aviso-primero: what the row says of the dangers called and not landed yet, or "" with none. The
@@ -365,6 +367,11 @@ func danger_line(locale: String = Habla.locale) -> String:
 ## name, keeps the libreta's page and the players' spoken needs out of the way meanwhile.
 func danger_called() -> bool:
 	return cutter_bears_down() or not danger_line().is_empty()
+
+
+## las-manos-libres: whether the row names the watch at the bow now (the deck's mark opens a ring then).
+func names_the_bow() -> bool:
+	return jobs.showing == CrossingJobs.Job.BOW and shown_to_viewer()
 
 
 # Every danger called now. A line that asks something of the viewer stays until it lands or they have
@@ -428,9 +435,7 @@ func _opening_line(crossing: Crossing, locale: String) -> String:
 
 
 # The opening's clock waits for the dangers called over it, so its pages are read whole after them.
-func _hold_opening(crossing: Crossing, locale: String) -> void:
-	var passed_s: float = crossing.elapsed_s - _seen_s if _seen_s >= 0.0 else 0.0
-	_seen_s = crossing.elapsed_s
+func _hold_opening(crossing: Crossing, locale: String, passed_s: float) -> void:
 	if passed_s > 0.0 and not danger_line(locale).is_empty() and not _opening_line(crossing, locale).is_empty():
 		_opening_held_s += passed_s
 
@@ -496,8 +501,12 @@ func _refresh() -> void:
 	_label.size.x = _track_left_px - LABEL_INSET_PX
 	_label.add_theme_color_override(&"font_color", integrity_color())
 	# letra-entera: a long line shows whole, in two rows.
-	_hold_opening(crossing, locale)
+	var passed_s: float = crossing.elapsed_s - _seen_s if _seen_s >= 0.0 else 0.0
+	_seen_s = crossing.elapsed_s
+	_hold_opening(crossing, locale, passed_s)
 	var said: String = current_line(locale)
+	var job_line: String = jobs.line(locale)
+	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
 	_line_rows = maxi(rows.size(), 1)
 	_line.text = "\n".join(rows)

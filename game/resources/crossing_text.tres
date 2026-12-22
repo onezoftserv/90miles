@@ -26,6 +26,10 @@ early_debris = PackedStringArray("¡Palos al frente!", "Debris ahead!")
 bloom_ahead = PackedStringArray("¡Medusas al frente! Vira.", "Jellyfish ahead! Turn.")
 bloom_west = PackedStringArray("Medusas a la izquierda.", "Jellyfish on the left.")
 bloom_east = PackedStringArray("Medusas a la derecha.", "Jellyfish on the right.")
+job_quiet_s = 8.0
+job_show_s = 5.0
+job_bow = PackedStringArray("Párate en la proa, en la marca: el vigía lo ve to' antes.", "Stand on the mark at the bow: the lookout sees it all sooner.")
+job_stern = PackedStringArray("Tienes con qué pescar: suelta el cordel por la popa.", "You have a fishing line: let it out over the stern.")
 vessel_names = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("Balsa", "Raft"),
 1: PackedStringArray("Barco", "Boat"),

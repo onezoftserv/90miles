@@ -42,6 +42,12 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## with, shown from its start for `stream_line_s`: two rows, so longer than a warning's `line_s`.
 @export var stream_opening: PackedStringArray
 @export var stream_line_s: float = 6.0
+## las-manos-libres: a rider with free hands and a quiet row for `job_quiet_s` is told a job nobody is
+## at, for `job_show_s`: the watch at the bow, or the hand line at the stern.
+@export var job_quiet_s: float = 8.0
+@export var job_show_s: float = 5.0
+@export var job_bow: PackedStringArray
+@export var job_stern: PackedStringArray
 ## The vessel's name before its integrity on the strip, by DataEnums.Vessel.
 @export var vessel_names: Dictionary[int, PackedStringArray]
 ## What the strip says for a rider with no vessel (swimming).

@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="SeaSightTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/sea_sight_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/crossing/sea_sight_data.gd" id="2_sight"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/balsa_vacia.png" id="t_balsa_vacia"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/balsa_marcada.png" id="t_balsa_marcada"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/car.png" id="t_almendron"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/cola_lista.png" id="t_lista_de_la_cola"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/boda_mesa.png" id="t_cake"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/cama_familia.png" id="t_cama"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/bote_remos_deck.png" id="t_bote_con_hueco"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/rite_flowers.png" id="t_flores"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/domino_box.png" id="t_domino"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/board.png" id="t_tabla"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/nevera_abierta.png" id="t_nevera"]
+
+[sub_resource type="Resource" id="s_balsa_vacia"]
+script = ExtResource("2_sight")
+id = &"balsa_vacia"
+texture = ExtResource("t_balsa_vacia")
+region = Rect2(0, 5, 64, 23)
+line = PackedStringArray("Una balsa vacía. Ojalá los hayan recogido.", "An empty raft. I hope somebody picked them up.")
+
+[sub_resource type="Resource" id="s_balsa_marcada"]
+script = ExtResource("2_sight")
+id = &"balsa_marcada"
+texture = ExtResource("t_balsa_marcada")
+region = Rect2(0, 5, 64, 23)
+line = PackedStringArray("Esa 'tá marcá: a los de esa ya los recogieron. O eso dicen.", "That one's marked: those people got picked up. Or so they say.")
+
+[sub_resource type="Resource" id="s_almendron"]
+script = ExtResource("2_sight")
+id = &"almendron"
+texture = ExtResource("t_almendron")
+region = Rect2(0, 0, 64, 24)
+line = PackedStringArray("¡Un almendrón! Y seguro que todavía cobra el pasaje.", "A '50s taxi! And I bet it still charges the fare.")
+
+[sub_resource type="Resource" id="s_lista_de_la_cola"]
+script = ExtResource("2_sight")
+id = &"lista_de_la_cola"
+texture = ExtResource("t_lista_de_la_cola")
+region = Rect2(0, 0, 16, 20)
+line = PackedStringArray("La lista de la cola, flotando. ¿Quién es el último?", "The list for the line, floating. Who's last?")
+
+[sub_resource type="Resource" id="s_cake"]
+script = ExtResource("2_sight")
+id = &"cake"
+texture = ExtResource("t_cake")
+region = Rect2(0, 0, 32, 20)
+line = PackedStringArray("Un cake con mesa y to'. Ni en mis quince vi uno así.", "A cake, table and all. I didn't get one like that when I turned fifteen.")
+
+[sub_resource type="Resource" id="s_cama"]
+script = ExtResource("2_sight")
+id = &"cama"
+texture = ExtResource("t_cama")
+region = Rect2(0, 8, 24, 13)
+line = PackedStringArray("Una cama tendía. Alguien se fue con cuarto y to'.", "A made bed. Somebody left and took the bedroom along.")
+
+[sub_resource type="Resource" id="s_bote_con_hueco"]
+script = ExtResource("2_sight")
+id = &"bote_con_hueco"
+texture = ExtResource("t_bote_con_hueco")
+region = Rect2(128, 4, 64, 24)
+line = PackedStringArray("Un bote con un hueco. Ese no llegó.", "A boat with a hole in it. That one didn't make it.")
+
+[sub_resource type="Resource" id="s_flores"]
+script = ExtResource("2_sight")
+id = &"flores"
+texture = ExtResource("t_flores")
+region = Rect2(0, 2, 27, 13)
+line = PackedStringArray("Flores. Alguien vino hasta aquí a echárselas a alguien.", "Flowers. Somebody came all the way out here to leave them for somebody.")
+
+[sub_resource type="Resource" id="s_domino"]
+script = ExtResource("2_sight")
+id = &"domino"
+texture = ExtResource("t_domino")
+region = Rect2(0, 3, 32, 10)
+line = PackedStringArray("Un dominó. Y yo sin pareja.", "A set of dominoes. And me without a partner.")
+
+[sub_resource type="Resource" id="s_tabla"]
+script = ExtResource("2_sight")
+id = &"tabla"
+texture = ExtResource("t_tabla")
+region = Rect2(5, 2, 9, 25)
+line = PackedStringArray("Una tabla sin nadie arriba. Mejor ni pregunto.", "A board with nobody on it. Better not to ask.")
+
+[sub_resource type="Resource" id="s_nevera"]
+script = ExtResource("2_sight")
+id = &"nevera"
+texture = ExtResource("t_nevera")
+region = Rect2(1, 1, 20, 11)
+line = PackedStringArray("Una nevera abierta. Vacía, como la de mi casa.", "An open cooler. Empty, like the fridge at home.")
+
+[resource]
+script = ExtResource("1_table")
+sights = Array[ExtResource("2_sight")]([SubResource("s_balsa_vacia"), SubResource("s_balsa_marcada"), SubResource("s_almendron"), SubResource("s_lista_de_la_cola"), SubResource("s_cake"), SubResource("s_cama"), SubResource("s_bote_con_hueco"), SubResource("s_flores"), SubResource("s_domino"), SubResource("s_tabla"), SubResource("s_nevera")])
+two_from_s = 90.0
+margin_s = 15.0
+apart_s = 25.0
+before_beat_s = 12.0
+after_beat_s = 6.0
+lane_tiles = Vector2(8, 9.5)
+speak_before_s = 3.0
+line_s = 3.5

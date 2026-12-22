@@ -981,9 +981,10 @@ func _enter_run() -> void:
 	hud.add_child(_wait_label)
 
 
-# Host, una-sola-cuenta: seconds since the run began, 0 in the lobby.
+# Host, una-sola-cuenta: seconds since the run began, under 0 with no run under way: nothing to tell.
+# (A clock sent as the summary went up said 0, and a client yet to make its own read a run of no length.)
 func _run_age() -> float:
-	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else 0.0
+	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else -1.0
 
 
 # Client: the run began when the host says it did, so a player who joined later or loaded slower reads

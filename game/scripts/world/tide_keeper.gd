@@ -404,6 +404,12 @@ func next_bar_step_in_s() -> float:
 	return maxf(0.0, tuning.flood_at[bar_step] * bar_limit_s - bar_clock_s)
 
 
+## la-marea-avisada: seconds until the flood's last step, when the raft leaves, on this peer's clock; -1
+## once it has come.
+func bar_left_s() -> float:
+	return -1.0 if bar_step >= bar_steps() else maxf(0.0, bar_limit_s - bar_clock_s)
+
+
 ## Whether the next flood step is near (inside the tuning's warning seconds).
 func bar_warning() -> bool:
 	var left: float = next_bar_step_in_s()

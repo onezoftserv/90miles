@@ -67,6 +67,9 @@ const STANDARD_PATH: String = "res://resources/tide_tuning.tres"
 ## The weather window's text once each step has come.
 @export var flood_hints_es: PackedStringArray
 @export var flood_hints_en: PackedStringArray
+## la-marea-avisada: the weather window's word before the first step, with the time left ("Marea 6:00").
+@export var flood_window_es: String
+@export var flood_window_en: String
 
 
 ## The game's numbers.
@@ -102,6 +105,14 @@ func problems() -> PackedStringArray:
 ## "" before the first.
 func flood_line(step: int, locale: String = Habla.locale) -> String:
 	return pick_flood_text(flood_lines_es, flood_lines_en, step, locale)
+
+
+## la-marea-avisada: the weather window's text `left_s` seconds before the last step, in `locale`: `word`
+## (a step's hint) or, with none, the tide's own: "Marea 6:00".
+func flood_window(word: String, left_s: float, locale: String = Habla.locale) -> String:
+	var seconds: int = maxi(0, ceili(left_s - 0.0001))
+	var own: String = flood_window_en if locale.begins_with("en") else flood_window_es
+	return "%s %d:%02d" % [word if not word.is_empty() else own, seconds / 60, seconds % 60]
 
 
 ## The weather window's text once flood step `step` has come, in `locale`; "" before the first.
