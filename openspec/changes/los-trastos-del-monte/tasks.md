@@ -17,5 +17,5 @@
 
 ## 4. Check
 
-- [x] 4.1 Tests: sizes against a person, feet, the car's states, flat pits, the wedding, and with one offline player the car's deck and the bus stop
+- [x] 4.1 Tests: sizes against a person, feet, the car's states, flat pits with no bush in them, the wedding, and with one offline player the car's deck, the bus stop, the bird colony and the beached car
 - [x] 4.2 Each place looked at in the running game, before and after

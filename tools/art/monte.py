@@ -1802,21 +1802,21 @@ def pocetas():
 
 
 def tide_pool():
-    """The sandbar's pool: a dip in the sand the tide left full, a wet lip and four stones. One tile."""
+    """The sandbar's pool: a dip in the sand the tide left full, a wet lip and three stones. One tile."""
     image = canvas(16, 16)
     stamp(image, (
         "................",
         ".....ttttt......",
         "...ttXXXXXttt...",
-        "..tXXXXXXXXsCt..",
+        "..tXXXXXXXXsst..",
         ".tXXXQQQQXXaad..",
-        ".tXXQQQQQQXDDDt.",
+        ".tXXQQQQQQXDDXt.",
         "tXXXQQQQQQQXXXt.",
         "tXXQQQQQQQQQXXt.",
-        "tsCXQQQQQQQQXXt.",
+        "tssXQQQQQQQQXXt.",
         "saadXQQQQQQXXXt.",
         "6DDDXXXQQQXXXt6.",
-        ".6ttXXXXXXCXt6..",
+        ".6ttXXXXXXXXt6..",
         "..66ttXssadt6...",
         "....666aadD6....",
         ".......6666.....",
