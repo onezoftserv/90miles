@@ -256,11 +256,12 @@ def build_sheet(entry, recipe, sources, palette_colours, outline_colours):
     for index, layers in enumerate(frames):
         sheet.paste(build_frame(layers, (width, height), recipe, sources, palette_colours, f"{name} frame {index}"), index * width, 0)
     forced = colour(entry["outline"], name) if "outline" in entry else None
-    return rim.rim(sheet, outline_colours, cell=(width, height), outline=forced)
+    return rim.rim(sheet, outline_colours, cell=(width, height), outline=forced, loose=rim.loose_parts(entry.get("loose")))
 
 
-def checked(image, name, cell, palette_colours, outline_colours):
-    """Raises unless every pixel is whole and in the palette and every frame edge is an outline colour."""
+def checked(image, name, cell, palette_colours, outline_colours, loose=()):
+    """Raises unless every pixel is whole and in the palette and every frame edge is an outline colour, but
+    for its `loose` parts (rim.loose_parts)."""
     allowed = {tuple(c[:3]) for c in palette_colours}
     outline = {tuple(c[:3]) for c in outline_colours}
     width, height = cell
@@ -273,7 +274,7 @@ def checked(image, name, cell, palette_colours, outline_colours):
                 raise StructureError(f"{name}: a half-transparent pixel at ({x}, {y})")
             if pixel[:3] not in allowed:
                 raise StructureError(f"{name}: {png.colour_hex(pixel[:3])} at ({x}, {y}) is not in the master palette")
-            if pixel[:3] in outline:
+            if pixel[:3] in outline or rim.is_loose(loose, y % height, pixel):
                 continue
             left, top = x - x % width, y - y % height
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -298,7 +299,7 @@ def build(recipe, packs, fixes, out, palette_colours, outline_colours, log=print
         if not target.is_relative_to(out) or not name.endswith(".png") or name in sheets:
             raise StructureError(f"{name}: a sheet goes to a new .png under the out folder")
         image = build_sheet(entry, recipe, sources, palette_colours, outline_colours)
-        sheets[name] = checked(image, name, tuple(entry["frame"]), palette_colours, outline_colours)
+        sheets[name] = checked(image, name, tuple(entry["frame"]), palette_colours, outline_colours, rim.loose_parts(entry.get("loose")))
     for name, image in sheets.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         png.write_png(out / name, image)

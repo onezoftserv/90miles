@@ -202,6 +202,21 @@ func test_the_outline_rule_runs_per_frame_cell() -> void:
 	_assert_one_naming(cells, ["res://x/a.png", "(3, 1)", "cell (0, 0)"])
 
 
+func test_foam_named_as_loose_touches_the_open_on_its_own_rows_only() -> void:
+	# barcos-de-verdad D13: a wake painted into a boat's own sheet has no outline; a white pixel elsewhere does.
+	var image: Image = Image.create(4, 6, false, Image.FORMAT_RGBA8)
+	image.fill(Color("000000"))
+	image.set_pixel(0, 4, Color("ffffff"))
+	var wake: Array = [[4, 5, PackedStringArray(["ffffff"])]]
+	assert_eq(ArtChecks.check_outline("res://x/a.png", image, _outline(), Vector2i(4, 6), "outline", wake), PackedStringArray())
+	assert_eq(ArtChecks.check_outline("res://x/a.png", image, _outline(), Vector2i(4, 6)).size(), 1, "and without its name it fails")
+	image.set_pixel(0, 2, Color("ffffff"))
+	_assert_one_naming(ArtChecks.check_outline("res://x/a.png", image, _outline(), Vector2i(4, 6), "outline", wake), ["res://x/a.png", "(0, 2)"])
+	image.set_pixel(0, 2, Color("000000"))
+	image.set_pixel(0, 5, Color("d9a066"))
+	_assert_one_naming(ArtChecks.check_outline("res://x/a.png", image, _outline(), Vector2i(4, 6), "outline", wake), ["res://x/a.png", "(0, 5)"])
+
+
 # --- Outline families (art-prop-polish D1; owner Q15 (a), QO1 (a)) ------------------------------
 # Actors (characters, creatures, items) are outlined in black; structures in the dark tones. The
 # family is read from the folder.
