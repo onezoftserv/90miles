@@ -106,6 +106,7 @@ const GROUND_TASKS: Array[StringName] = [&"still", &"fire", &"fish", &"dig"]
 const DEADLINE_S: float = 7200.0
 ## A task that takes longer than this is dropped and its target is not tried again on this island.
 const TASK_LIMIT_S: float = 240.0
+const EXPLORE_SPARE_S: float = 10.0
 ## At sea (the attentive rider of tests/unit/test_crossing_balance.gd, with odds).
 const LOOK_AHEAD_S: float = 4.0
 const ANSWER_S: float = 2.5
@@ -143,6 +144,7 @@ const RED_THIRST: float = 20.0
 const RED_HUNGER: float = 15.0
 ## The novice explores in blocks of this many tiles a side.
 const BLOCK_TILES: int = 10
+const PATCH_TILES: int = 4
 ## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
 ## stand-up once a crossing, and 25% less raft damage).
 const META_KEEPSAKES: Array[StringName] = [&"medalla_caridad", &"nudo_pescador"]
@@ -192,6 +194,8 @@ class Agent extends RefCounted:
 	var goal: Vector2 = Vector2.ZERO
 	var path: Array[Vector2] = []
 	var task_s: float = 0.0
+	## A walk into a block nobody has walked is given up after this many seconds (0: no such walk).
+	var explore_limit_s: float = 0.0
 	var hold_s: float = 0.0
 	## The game second until which a drink that could not be had is not tried for again mid-task.
 	var dry_until_s: float = 0.0
@@ -359,6 +363,8 @@ var _entered_id: int = 0
 # The novice's knowledge of the island it stands on: nodes seen, blocks walked, and when it last looked.
 var _known: Dictionary[int, bool] = {}
 var _walked: Dictionary[Vector2i, bool] = {}
+## el-novato: the patches of PATCH_TILES cells the bot has had in sight on this island.
+var _sighted: Dictionary[Vector2i, bool] = {}
 var _looked_at_s: float = -100.0
 var _skipped_at_s: float = -100.0
 var _stopped: bool = false
@@ -759,6 +765,14 @@ func _step() -> void:
 		if _drones.get(drone.get_instance_id(), Vector2i.ZERO) != drone_counts:
 			_note("drone passes %d seen %d" % [drone_counts.x, drone_counts.y])
 		_drones[drone.get_instance_id()] = drone_counts
+	# las-noventa-millas: the last tide over the final bar, whose clock the paused tree holds. Without
+	# it a loose raft there never floated off and the bar stood for good (el-novato, 2026-12-22).
+	var tide := TideKeeper.of(session)
+	if tide != null and not tide.is_queued_for_deletion():
+		var stood: int = tide.bar_step
+		tide.advance_bar(delta)
+		if tide.bar_step != stood:
+			_note("the bar floods, step %d of %d" % [tide.bar_step, tide.bar_steps()])
 	# la-avioneta: the patrol plane over a mid or far island, stepped the same way; the bot does not hide.
 	var plane := AvionetaKeeper.of(session)
 	if plane != null and not plane.is_queued_for_deletion():
@@ -998,6 +1012,7 @@ func _enter_island() -> void:
 	_bad.clear()
 	_known.clear()
 	_walked.clear()
+	_sighted.clear()
 	_looked_at_s = -100.0
 	_pinchers.clear()
 	_pinchers_at = -100
@@ -2175,6 +2190,7 @@ func _begin_pickup(agent: Agent, item: WorldItem) -> void:
 
 func _begin_wait(agent: Agent, at: Vector2, seconds: float) -> void:
 	agent.task = &"wait"
+	agent.explore_limit_s = 0.0
 	agent.target = null
 	agent.goal = at
 	agent.task_s = 0.0
@@ -2265,6 +2281,14 @@ func _run_task(agent: Agent) -> void:
 		_clear(agent)
 		return
 	if agent.task == &"shallows" and not _raid_on() and not _hunted(body):
+		_clear(agent)
+		return
+	# el-novato: something it steps away from can stand by the very cell it walks to. A novice stepped up
+	# and back there for five minutes, until it died of thirst; now it leaves that corner unwalked.
+	if agent.task == &"wait" and agent.explore_limit_s > 0.0 and not agent.arrived and agent.task_s > agent.explore_limit_s:
+		_walked[_block(_cell(agent.goal))] = true
+		_sighted[_patch(_cell(agent.goal))] = true
+		_note("peer %d: leaves %s unexplored" % [agent.peer, _cell(agent.goal)])
 		_clear(agent)
 		return
 	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover" and agent.task != &"lie_low" and agent.task != &"shelter":
@@ -4443,6 +4467,11 @@ func _look() -> void:
 		for dy: int in range(-1, 2):
 			for dx: int in range(-1, 2):
 				_walked[_block(cell + Vector2i(dx, dy) * (BLOCK_TILES / 2))] = true
+		var patches: int = floori(sight_tiles / PATCH_TILES)
+		for dy: int in range(-patches, patches + 1):
+			for dx: int in range(-patches, patches + 1):
+				if Vector2(dx, dy).length() * PATCH_TILES <= sight_tiles:
+					_sighted[_patch(cell) + Vector2i(dx, dy)] = true
 		for node: Node in session.pickups.get_children():
 			var item := node as Node2D
 			if item != null and not _known.has(item.get_instance_id()) and item.global_position.distance_to(body.global_position) <= reach:
@@ -4461,6 +4490,10 @@ func _block(cell: Vector2i) -> Vector2i:
 	return Vector2i(floori(float(cell.x) / BLOCK_TILES), floori(float(cell.y) / BLOCK_TILES))
 
 
+func _patch(cell: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(cell.x) / PATCH_TILES), floori(float(cell.y) / PATCH_TILES))
+
+
 # The novice walks to the nearest dry ground in a block nobody has walked. False when the bot knows
 # the island already or every block it can reach has been walked.
 func _explore(agent: Agent) -> bool:
@@ -4468,11 +4501,17 @@ func _explore(agent: Agent) -> bool:
 		return false
 	var at: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
 		return not _walked.has(_block(cell)) and not TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+	# el-novato: every block walked, and still something to look for: the ground between them that
+	# never came into sight. A novice stood half an hour a few steps from the tube it lacked.
+	if at == Vector2.INF:
+		at = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
+			return not _sighted.has(_patch(cell)) and not TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
 	if at == Vector2.INF:
 		return false
 	if trace:
 		_note("peer %d: explore %s" % [agent.peer, _cell(at)])
 	_begin_wait(agent, at, 0.5)
+	agent.explore_limit_s = EXPLORE_SPARE_S + 2.0 * _walk_s(agent.body, at)
 	return true
 
 
