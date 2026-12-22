@@ -684,7 +684,7 @@ The packed rain catcher SHALL be one carried item. A player carrying it who hold
 ### Requirement: The net in hand
 While an item that net-fishes is the item in a player's hand, interact SHALL do one of these where they stand, offered only to that player and only while they can act:
 - **Throw**, when a thieving creature (a night raider or a night thief) that is not tangled is within the tuning's 4 tiles: a 0.4 s hold, pressed before anything else in reach. The host tangles the nearest such creature and every thieving creature within 2.5 tiles of it for 8 s, takes 3 uses off the net and turns what is left into the tangled net in the same slot with its uses; a net with no uses left is gone.
-- **Cast**, otherwise, when they stand in shallows, brackish water or on a reef flat: a 5 s hold, pressed only when nothing else is in reach. The host takes 4 energy and one use and adds 0 to 3 raw fish by the tuning's weights, never more than the net's `catch_per_use`; fish that do not fit are lost.
+- **Cast**, otherwise, when they stand in shallows, brackish water or on a reef flat: a 5 s hold, pressed only when nothing else is in reach. The host takes 4 energy and one use and adds 0 to 3 raw fish by the tuning's weights, never more than the net's `catch_per_use`; fish that do not fit lie at their feet (lo-que-pico).
 While the tangled net is in hand, interact SHALL offer untangling: an 8 s hold after which the slot holds the net again with the same uses. The tangled net neither casts nor throws. Letting go early does nothing and costs nothing. While one of these is offered the ground craft point is not. None needs a bench or a teammate. Solo: one offline player casts, throws and untangles alone.
 
 #### Scenario: Solo casts in the shallows
@@ -1159,7 +1159,7 @@ The party's identified plants SHALL live on the host in one keeper of the sessio
 - **THEN** their copy shows the run's looks and noni known
 
 ### Requirement: The spear in hand
-While an item that spear-fishes is the item in a player's hand and they stand in shallows, brackish water or on a reef flat, interact SHALL offer a strike: a 3 s hold after which the host takes 2 energy and one use of it and, on 35% of strikes, adds one raw fish. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit is lost. Solo: one offline player fishes alone.
+While an item that spear-fishes is the item in a player's hand and they stand in shallows, brackish water or on a reef flat, interact SHALL offer a strike: a 3 s hold after which the host takes 2 energy and one use of it and, on 35% of strikes, adds one raw fish. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit lies at their feet (lo-que-pico). Solo: one offline player fishes alone.
 
 #### Scenario: Solo spears a fish
 - **GIVEN** one offline player standing in the shallows with a spear (30 uses) in hand
@@ -1190,7 +1190,7 @@ While a container that scoops (the plastic jug) is the item in a player's hand a
 - **THEN** no cup of seawater is offered
 
 ### Requirement: The line in hand
-While an item that line-fishes is the item in a player's hand deep water lies within 2 tiles of where they stand, and they stand still on land or in the shallows (not swimming, and not walking unless interact is already held), interact SHALL offer a cast of the line: an 8 s hold after which, on half the holds, the host adds one raw fish and takes one use of it; a hold with no fish costs nothing. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit is lost. Solo: one offline player fishes alone.
+While an item that line-fishes is the item in a player's hand deep water lies within 2 tiles of where they stand, and they stand still on land or in the shallows (not swimming, and not walking unless interact is already held), interact SHALL offer a cast of the line: an 8 s hold after which, on half the holds, the host adds one raw fish and takes one use of it; a hold with no fish costs nothing. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit lies at their feet (lo-que-pico). Solo: one offline player fishes alone.
 
 #### Scenario: Solo fishes from the shore
 - **GIVEN** one offline player on a cell with deep water within 2 tiles and a fishing line (25 uses) in hand
@@ -2184,12 +2184,12 @@ An item use MAY have the action *Batir* (`MIX`): the item is stirred into someth
 - **THEN** it is refused as any use whose condition fails, and the sugar stays
 
 ### Requirement: A full bag says so
-Over a thing that would put an item in the player's bag, the prompt SHALL add a row while the bag has no room for it: "No te cabe: suelta algo." for the slots, "Pesa mucho: suelta algo." for the weight. Clean water drawn in cups (a well, the quarry's pit, a rain catcher, a still) is then drunk on the spot by a thirsty player, with the cup's effect and one cup spent, and the row says "No te cabe: lo bebes aquí."; the pool's never is. A thing the bag has no room for gives up the button to anything else within reach that the player can use, whatever the priority or the distance of either; alone, it keeps its prompt and its row. One offline player is the same.
+Over a thing that would put an item in the player's bag, the prompt SHALL add a row while the bag has no room for it: "No te cabe: suelta algo con [G]." for the slots, "Pesa mucho: suelta algo con [G]." for the weight, with the give button's name on the device in use. A sealed bundle on the ground counts with what is tied up in it. Clean water drawn in cups (a well, the quarry's pit, a rain catcher, a still) is then drunk on the spot by a thirsty player, with the cup's effect and one cup spent, and the row says "No te cabe: lo bebes aquí."; the pool's never is. A thing the bag has no room for gives up the button to anything else within reach that the player can use, whatever the priority or the distance of either; alone, it keeps its prompt and its row. One offline player is the same.
 
 #### Scenario: Solo with every slot taken
 - **GIVEN** one offline player with no free slot beside a rope on the ground
 - **WHEN** the prompt is drawn, then they press
-- **THEN** it reads "No te cabe: suelta algo." under the rope's name, and the rope stays where it lies
+- **THEN** it reads "No te cabe: suelta algo con [G]." under the rope's name, and the rope stays where it lies
 
 #### Scenario: Solo dying of thirst at the well
 - **GIVEN** one offline player with no free slot and thirst 40 at the lighthouse well
@@ -2250,3 +2250,75 @@ The ration book SHALL count as tinder for a fire, and stay worth its points to a
 - **GIVEN** one offline player with three driftwood, a lighter and a ration book, and no dry grass
 - **WHEN** they build a fire
 - **THEN** the fire is lit and the book is spent
+
+### Requirement: The fire says what it can take
+While the prompt is on a lit fire or a lit raft's stove, on its sticks or on its pot, it SHALL add at most one row. With raw food still roasting it says it is not done. With bare sticks and no pot, and nothing in hand that goes on the fire, it names the first thing in the bag that roasts, else the pot, as what to take in hand. With the pot on and nothing in hand that goes in it, it names the first food of the bag that does; with none, how many things a dish takes; once there are enough, that the hand has to be empty, if it is not. A fire that is out adds nothing, and an unnamed plant is never named. The row reads what this peer holds and changes nothing; with exactly 1 player, offline, it is the same.
+
+#### Scenario: Solo, the fish in the bag
+- **GIVEN** one offline player at a lit fire with a knife in hand and raw fish in the bag
+- **WHEN** they look at the fire
+- **THEN** under its own verb the prompt reads "Pa' la candela, cógelo en la mano: Pescado crudo", and with the fish in hand it does not
+
+#### Scenario: Solo, taken off too soon
+- **GIVEN** a raw fish on the sticks
+- **WHEN** a player looks at it before it is done
+- **THEN** the prompt adds "Todavía le falta candela."
+
+#### Scenario: Solo, a knife over a full enough pot
+- **GIVEN** a pot with 2 raw fish in it on a lit fire and a player with a knife in hand
+- **WHEN** they look at the fire
+- **THEN** the prompt adds "Pa' cocinar, con la mano vacía."
+
+### Requirement: What came of fishing is said
+When a try at fishing by hand ends with no fish in the bag, the fisher's own notice row SHALL say why: the spear missed, nothing bit, the net came up empty, or there was no room and the catch lies at their feet. A bird that takes the fish off the line is named as any thief is. The host decides and tells the one player it concerns; nobody else sees it. With exactly 1 player, offline, it is the same and nothing is sent.
+
+#### Scenario: Solo, a miss
+- **GIVEN** one offline player in the shallows with a spear
+- **WHEN** they hold the strike and the dice bring nothing
+- **THEN** the notice row reads "Se te fue el pescao. Dale otra vez."
+
+#### Scenario: Solo, a full bag
+- **GIVEN** one offline player with no room in the bag
+- **WHEN** the spear brings a fish
+- **THEN** the fish lies at their feet and the notice row says so
+
+#### Scenario: Only the fisher hears
+- **GIVEN** a host and a client who fishes
+- **WHEN** the client's strike misses
+- **THEN** the client's screen says so and the host's does not
+
+### Requirement: What a food or water structure waits for
+A trap, a drying line, a rain catcher and a solar still with nothing to give SHALL say what they wait for when a player stands in reach: an empty trap wants bait in hand, a robbed one a fire beside it, a baited one the whole night; an empty line a raw catch in hand, a hung one the sun it has or lacks; an empty catcher the rain, or that it is filling; an empty still the sun, or that it drips. With something to press, the row goes under the verb. With nothing to press for this player and nothing else in reach, the row shows alone with no key, and a press does nothing there. Once there is something to take, the row is gone. It reads what this peer holds; with exactly 1 player, offline, it is the same.
+
+#### Scenario: Solo, a trap just built
+- **GIVEN** one offline player beside an empty trap with nothing in hand
+- **WHEN** they stand there
+- **THEN** "Nasa vacía: tráele carnada en la mano." shows over it with no key; with raw fish in hand the prompt offers to bait it
+
+#### Scenario: Solo, an empty rain catcher
+- **GIVEN** one offline player beside an empty rain catcher under a clear sky
+- **WHEN** they look at it, and then a squall falls
+- **THEN** under its take-down verb it reads "Vacío hasta que llueva.", then "Vacío: se 'tá llenando."
+
+#### Scenario: Solo, fish hung at dusk
+- **GIVEN** a raw fish on the line at night
+- **WHEN** a player looks at it
+- **THEN** it reads "Sin sol del día no se seca."
+
+### Requirement: Setting a stack down
+A player on an island and on their feet SHALL be able to set down the whole stack of one slot: it leaves their inventory and lies beside their feet, on the same kind of ground, clear of what already lies there, where any player takes it like anything else and crabs, gulls and raids find it. It lies as it was carried: its count, the uses left, its freshness, and what is tied up in a sealed bundle, which goes back in a bag whole or not at all. Food set down goes on spoiling at the pace it had in the bag. Taking back what was set down has none of the item's pick-up effects. The host checks and lays it; the request names a slot only. Nothing is set down on a crossing, in deep water, by a player who is down, dead or captive, and never a keepsake or something worn. With exactly one player, offline, all of this is the same.
+
+#### Scenario: Solo makes room
+- **GIVEN** one offline player whose bag is at its weight limit with driftwood
+- **WHEN** they set the driftwood down
+- **THEN** the whole stack lies beside them and a rope now fits
+
+#### Scenario: Solo, the ground is no icebox
+- **GIVEN** one offline player with a food that has 50 s of freshness left
+- **WHEN** they set it down and take it back 20 s later
+- **THEN** it has 30 s left
+
+#### Scenario: A client's bundle
+- **GIVEN** a client with a sealed bundle in slot 1
+- **WHEN** it asks to set slot 1 down
+- **THEN** every peer sees one bundle lying there and knows its weight, and the host's player can take it whole
