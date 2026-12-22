@@ -37,7 +37,7 @@ text_en = "We need a mechanic. A real one, not my brother-in-law. Or at least fo
 script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_offer_2"
 speaker_id = &"los_del_motor"
-text_es = "Si esto arranca, nos sobran dos cámaras. Son de ustedes. Y si no arranca, nos sobra el cuñado."
+text_es = "Si esto arranca, nos sobran dos cámaras. Son tuyas. Y si no arranca, nos sobra el cuñado."
 text_en = "If it starts, we've got two tubes to spare. They're yours. And if it doesn't, we've got a brother-in-law to spare."
 emotion = 5
 
@@ -80,7 +80,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_done_2"
 speaker_id = &"los_del_motor"
-text_es = "Cojan las cámaras. Y díganle a mi cuñado que no toque na'."
+text_es = "Coge las cámaras. Y dile a mi cuñado que no toque na'."
 text_en = "Take the tubes. And tell my brother-in-law not to touch anything."
 emotion = 7
 

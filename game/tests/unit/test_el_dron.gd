@@ -152,7 +152,7 @@ func test_its_prompt_and_lines_are_hud_text() -> void:
 		assert_false(words.flag_line(FLAG, locale).is_empty(), "the flag's line (%s)" % locale)
 	assert_eq(words.prompt_verb(PROMPT, "es"), "Saludar")
 	assert_eq(words.prompt_label(PROMPT, "es"), "al dron")
-	assert_string_contains(words.line(DroneKeeper.CAME_LINE, "es"), "¿Lo saludan o se esconden?", "the question")
+	assert_string_contains(words.line(DroneKeeper.CAME_LINE, "es"), "¿Lo saludas o te escondes?", "the question")
 
 
 func test_the_straits_fisherman_names_the_three_flags_and_the_drone_brings_him() -> void:

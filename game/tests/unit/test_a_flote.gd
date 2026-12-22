@@ -166,7 +166,7 @@ func test_solo_the_line_says_how_and_then_that_it_floats() -> void:
 	crossing.body_of(1).inventory.add(&"driftwood", 2)
 	_lash(crossing)
 	hud._refresh()
-	assert_eq(hud.current_line("es"), "¡Flota otra vez! Súbanse, que no aguanta mucho.")
+	assert_eq(hud.current_line("es"), "¡Flota otra vez! Súbete, que no aguanta mucho.")
 
 
 func test_solo_the_prompt_reads_reflotar_la_balsa() -> void:

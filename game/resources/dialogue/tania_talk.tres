@@ -29,7 +29,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_greet_1"), SubReso
 script = ExtResource("3_line")
 id = &"tania_join_1"
 speaker_id = &"tania"
-text_es = "Me voy con ustedes. Si hay algo escrito en este mar, yo lo encuentro, y sé cuándo vuelve la lancha. Pero óiganme bien: a mí no me agarran. Si desembarcan, me tiro al agua. Hashtag PresaNo."
+text_es = "Me voy contigo. Si hay algo escrito en este mar, yo lo encuentro, y sé cuándo vuelve la lancha. Pero óyeme bien: a mí no me agarran. Si desembarcan, me tiro al agua. Hashtag PresaNo."
 text_en = "I'm coming with you. If there's anything written on this sea, I'll find it, and I know when the patrol boat comes back. But listen good: they don't catch me. If they land, I'm in the water. Hashtag NeverJailed."
 emotion = 4
 
@@ -92,7 +92,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_chat_1"), SubResou
 script = ExtResource("3_line")
 id = &"tania_forecast_soon_1"
 speaker_id = &"tania"
-text_es = "La lancha 'tá al caer, lo dice la pared: agáchense ya. Hashtag Puntualidad."
+text_es = "La lancha 'tá al caer, lo dice la pared: agáchate ya. Hashtag Puntualidad."
 text_en = "The patrol boat's about to show, the wall says so: get down now. Hashtag Punctuality."
 emotion = 4
 
@@ -122,7 +122,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"tania_forecast_later_2"
 speaker_id = &"tania"
-text_es = "La lancha da la vuelta y se va a fumar. Ahora es cuando: muévanse. Hashtag Ventana."
+text_es = "La lancha da la vuelta y se va a fumar. Ahora es cuando: muévete. Hashtag Ventana."
 text_en = "The patrol boat makes its round and goes off for a smoke. Now's the time: move. Hashtag Window."
 emotion = 5
 

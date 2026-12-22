@@ -85,14 +85,14 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_prompt")])
 script = ExtResource("3_line")
 id = &"caridad_greet_1"
 speaker_id = &"caridad"
-text_es = "Pasen, pasen, que el sol de este cayo no perdona. Yo soy Caridad. Aquí me dicen la del faro, aunque el faro no prende desde el noventa y uno."
+text_es = "Pase, pase, que el sol de este cayo no perdona. Yo soy Caridad. Aquí me dicen la del faro, aunque el faro no prende desde el noventa y uno."
 text_en = "Come in, come in, the sun on this cay forgives nobody. I am Caridad. Here they call me the lighthouse woman, though the light has not burned since ninety-one."
 
 [sub_resource type="Resource" id="Line_caridad_greet_2"]
 script = ExtResource("3_line")
 id = &"caridad_greet_2"
 speaker_id = &"caridad"
-text_es = "Treinta años viendo pasar balsas por esa ventana. Unas pasan. Otras no. Siéntense, que de pie no se piensa."
+text_es = "Treinta años viendo pasar balsas por esa ventana. Unas pasan. Otras no. Siéntese, que de pie no se piensa."
 text_en = "Thirty years watching rafts go by that window. Some get past. Some do not. Sit down: nobody thinks standing up."
 emotion = 6
 
@@ -127,7 +127,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_greet_maestro_1"
 script = ExtResource("3_line")
 id = &"caridad_chat_1"
 speaker_id = &"caridad"
-text_es = "«Con todos, y para el bien de todos», dijo Martí. En Tampa, fíjense bien. Martí también se fue, y escribió mejor desde allá."
+text_es = "«Con todos, y para el bien de todos», dijo Martí. En Tampa, fíjese bien. Martí también se fue, y escribió mejor desde allá."
 text_en = "\"With all, and for the good of all,\" Martí said. In Tampa, mind you. Martí left too, and he wrote better from over there."
 emotion = 5
 
@@ -143,7 +143,7 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"caridad_chat_3"
 speaker_id = &"caridad"
-text_es = "La Polar no se mueve. Todo lo demás le da vueltas: las estrellas, los gobiernos, los precios. Búsquenla de noche, al norte, siempre en su sitio."
+text_es = "La Polar no se mueve. Todo lo demás le da vueltas: las estrellas, los gobiernos, los precios. Búsquela de noche, al norte, siempre en su sitio."
 text_en = "Polaris does not move. Everything else turns around it: the stars, the governments, the prices. Look for it at night, to the north, always in its place."
 
 [sub_resource type="Resource" id="Line_caridad_chat_4"]
@@ -186,7 +186,7 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_offer_3"
 speaker_id = &"caridad"
-text_es = "Tráiganme los dos. Uno solo no alcanza para toda la noche, y una luz que se apaga a medianoche es peor que ninguna: engaña."
+text_es = "Tráigame los dos. Uno solo no alcanza para toda la noche, y una luz que se apaga a medianoche es peor que ninguna: engaña."
 text_en = "Bring me both. One alone will not last the night, and a light that dies at midnight is worse than none: it lies."
 
 [sub_resource type="Resource" id="State_04_caridad_el_queroseno_offer"]
@@ -246,7 +246,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_2"
 speaker_id = &"caridad"
-text_es = "Esta noche el faro prende. Cuando crucen, mírenlo de vez en cuando por encima del hombro. Una luz a la espalda también es un rumbo."
+text_es = "Esta noche el faro prende. Cuando cruce, mírelo de vez en cuando por encima del hombro. Una luz a la espalda también es un rumbo."
 text_en = "Tonight the lighthouse burns. When you cross, look back at it now and then over your shoulder. A light behind you is a heading too."
 emotion = 7
 
@@ -254,7 +254,7 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_3"
 speaker_id = &"caridad"
-text_es = "Y sepan esto: la corriente los va a empujar al este. Con la luz atrás sabrán cuánto. Sin ella, el mar les miente y ustedes le creen."
+text_es = "Y sepa esto: la corriente empuja al este. Con la luz atrás sabrá cuánto. Sin ella, el mar le miente y usted le cree."
 text_en = "And know this: the current will push you east. With the light behind you, you will know how far. Without it, the sea lies and you believe it."
 
 [sub_resource type="Resource" id="State_07_caridad_el_queroseno_done"]
@@ -274,7 +274,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_maestro_2"
 speaker_id = &"caridad"
-text_es = "Esta noche el faro prende. Cuando crucen, mírenlo de vez en cuando por encima del hombro. Una luz a la espalda también es un rumbo."
+text_es = "Esta noche el faro prende. Cuando cruce, mírelo de vez en cuando por encima del hombro. Una luz a la espalda también es un rumbo."
 text_en = "Tonight the lighthouse burns. When you cross, look back at it now and then over your shoulder. A light behind you is a heading too."
 emotion = 7
 
@@ -282,15 +282,15 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_maestro_3"
 speaker_id = &"caridad"
-text_es = "Y para el maestro de ustedes, tome: la Virgen de la Caridad, como yo. A mí ya no me tiene que levantar nadie. A usted, quién sabe."
-text_en = "And for your teacher, take this: the Virgin of Charity, like me. Nobody needs to lift me up anymore. You, who knows."
+text_es = "Y esto va de maestra a maestro: la Virgen de la Caridad, como yo. A mí ya no me tiene que levantar nadie. A quien la lleve, quién sabe."
+text_en = "And this goes from one teacher to another: the Virgin of Charity, like me. Nobody needs to lift me up anymore. Whoever carries it, who knows."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_done_maestro_4"]
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_maestro_4"
 speaker_id = &"caridad"
-text_es = "Y sepan esto: la corriente los va a empujar al este. Con la luz atrás sabrán cuánto. Sin ella, el mar les miente y ustedes le creen."
+text_es = "Y sepa esto: la corriente empuja al este. Con la luz atrás sabrá cuánto. Sin ella, el mar le miente y usted le cree."
 text_en = "And know this: the current will push you east. With the light behind you, you will know how far. Without it, the sea lies and you believe it."
 
 [sub_resource type="Resource" id="State_08_caridad_el_queroseno_done"]
@@ -304,7 +304,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_el_queroseno_don
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_after_1"
 speaker_id = &"caridad"
-text_es = "Esta noche prendo. Si ven la luz desde el agua, no la saluden: remen."
+text_es = "Esta noche prendo. Si ve la luz desde el agua, no la salude: reme."
 text_en = "Tonight I light it. If you see the light from the water, do not wave at it: row."
 emotion = 5
 
@@ -339,7 +339,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_el_queroseno_met
 script = ExtResource("3_line")
 id = &"caridad_la_carta_offer_1"
 speaker_id = &"caridad"
-text_es = "Una cosa más, ya que van para allá. Mi hermano Octavio se fue por el Mariel en el ochenta. Yo no lo denuncié, y por eso me sacaron de la academia."
+text_es = "Una cosa más, ya que va para allá. Mi hermano Octavio se fue por el Mariel en el ochenta. Yo no lo denuncié, y por eso me sacaron de la academia."
 text_en = "One more thing, since you are going over there. My brother Octavio left through Mariel in eighty. I did not denounce him, and that is why they put me out of the academy."
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_offer_2"]
@@ -379,7 +379,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_prompt"
 script = ExtResource("3_line")
 id = &"caridad_la_carta_active_1"
 speaker_id = &"caridad"
-text_es = "La carta la tengo aquí, en la gaveta. Cuando estén listos, me la piden."
+text_es = "La carta la tengo aquí, en la gaveta. Cuando quiera, me la pide."
 text_en = "I have the letter right here, in the drawer. When you are ready, ask me for it."
 
 [sub_resource type="Resource" id="State_13_caridad_la_carta_active"]
@@ -392,14 +392,14 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_active_
 script = ExtResource("3_line")
 id = &"caridad_la_carta_done_1"
 speaker_id = &"caridad"
-text_es = "Aquí está. Sobre amarillo, cerrado con goma de la de antes. No la abran: lo que dice es entre Octavio y yo."
+text_es = "Aquí está. Sobre amarillo, cerrado con goma de la de antes. No la abra: lo que dice es entre Octavio y yo."
 text_en = "Here it is. A yellow envelope, sealed with the old kind of glue. Do not open it: what it says is between Octavio and me."
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_done_2"]
 script = ExtResource("3_line")
 id = &"caridad_la_carta_done_2"
 speaker_id = &"caridad"
-text_es = "Díganle que la lámpara sigue prendida. Él va a entender."
+text_es = "Dígale que la lámpara sigue prendida. Él va a entender."
 text_en = "Tell him the lamp is still burning. He will understand."
 emotion = 7
 
@@ -412,7 +412,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_done_1"
 script = ExtResource("3_line")
 id = &"caridad_la_carta_done_alfredo_1"
 speaker_id = &"caridad"
-text_es = "Aquí está. Sobre amarillo, cerrado con goma de la de antes: «Sr. Octavio Valdés, Hialeah». No la abran."
+text_es = "Aquí está. Sobre amarillo, cerrado con goma de la de antes: «Sr. Octavio Valdés, Hialeah». No la abra."
 text_en = "Here it is. A yellow envelope, sealed with the old kind of glue: \"Mr. Octavio Valdés, Hialeah.\" Do not open it."
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_done_alfredo_2"]
@@ -443,7 +443,7 @@ choices = Array[ExtResource("5_choice")]([SubResource("Choice_verdad"), SubResou
 script = ExtResource("3_line")
 id = &"caridad_la_carta_after_1"
 speaker_id = &"caridad"
-text_es = "¿Todavía tienen la carta? Cuídenla del agua. Lo demás lo aguanta: ya ha esperado bastante."
+text_es = "¿Todavía tiene la carta? Cuídela del agua. Lo demás lo aguanta: ya ha esperado bastante."
 text_en = "Do you still have the letter? Keep it out of the water. It can take the rest: it has waited long enough."
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_after_2"]
@@ -479,7 +479,7 @@ choices = Array[ExtResource("5_choice")]([SubResource("Choice_verdad"), SubResou
 script = ExtResource("3_line")
 id = &"caridad_la_carta_after_told_1"
 speaker_id = &"caridad"
-text_es = "Lleven la carta igual. Ya se lo dije: léanla en voz alta donde esté él."
+text_es = "Lleve la carta igual. Ya se lo dije: léala en voz alta donde esté él."
 text_en = "Take the letter anyway. I told you already: read it aloud wherever he lies."
 emotion = 7
 
@@ -511,7 +511,7 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"caridad_la_carta_told_2"
 speaker_id = &"caridad"
-text_es = "No me miren así. Yo enseñé a leer las estrellas: la luz que uno ve salió hace años, y a lo mejor la estrella ya no está. Las cartas son igual."
+text_es = "No me mire así. Yo enseñé a leer las estrellas: la luz que uno ve salió hace años, y a lo mejor la estrella ya no está. Las cartas son igual."
 text_en = "Do not look at me like that. I taught people to read the stars: the light you see left years ago, and the star may already be gone. Letters are the same."
 emotion = 6
 
@@ -519,7 +519,7 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"caridad_la_carta_told_3"
 speaker_id = &"caridad"
-text_es = "Llévenla igual. Léanla en voz alta donde esté él. Eso también es llegar."
+text_es = "Llévela igual. Léala en voz alta donde esté él. Eso también es llegar."
 text_en = "Take it anyway. Read it aloud wherever he lies. That is arriving too."
 emotion = 7
 
@@ -539,7 +539,7 @@ text_en = "Well, if it is nothing, it is nothing. Men that age look like that wh
 script = ExtResource("3_line")
 id = &"caridad_la_carta_kept_2"
 speaker_id = &"caridad"
-text_es = "Cuando lleguen, toquen fuerte. Octavio siempre fue sordo de un oído: el de las malas noticias."
+text_es = "Cuando llegue, toque fuerte. Octavio siempre fue sordo de un oído: el de las malas noticias."
 text_en = "When you get there, knock hard. Octavio was always deaf in one ear: the one for bad news."
 emotion = 5
 
@@ -754,8 +754,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_s
 script = ExtResource("3_line")
 id = &"caridad_ending_credits_devuelto"
 speaker_id = &"narrator"
-text_es = "En el cayo del faro, Caridad vio pasar la lancha de vuelta, con ustedes en la cubierta. A la noche siguiente prendió la lámpara otra vez, pa' los próximos."
-text_en = "On the lighthouse cay, Caridad watched the patrol boat go back with you on deck. The next night she lit the lamp again, for the next ones."
+text_es = "En el cayo del faro, Caridad vio pasar la lancha de vuelta y supo quién iba en la cubierta. A la noche siguiente prendió la lámpara otra vez, pa' los próximos."
+text_en = "On the lighthouse cay, Caridad watched the patrol boat go back and knew who was on deck. The next night she lit the lamp again, for the next ones."
 emotion = 2
 
 [sub_resource type="Resource" id="State_36_ending_credits_devuelto"]
