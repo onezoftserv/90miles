@@ -137,11 +137,11 @@ func test_every_button_is_on_the_glass_finger_sized_and_apart() -> void:
 
 
 func test_every_button_has_its_picture_and_every_name_its_letter() -> void:
-	var symbols := load(TouchNames.SYMBOLS_PATH) as Font
 	for made: TouchButton in _controls().buttons:
 		assert_has(TouchNames.PICTURES, made.id)
 	for picture: StringName in TouchNames.PICTURES:
-		assert_true(symbols.has_char(TouchNames.letter(picture).unicode_at(0)), picture)
+		for path: String in [TouchNames.SYMBOLS_PATH, TouchNames.LARGE_SYMBOLS_PATH]:
+			assert_true((load(path) as Font).has_char(TouchNames.letter(picture).unicode_at(0)), "%s in %s" % [picture, path])
 	var icons: Texture2D = _frame().controls.icons
 	assert_eq(icons.get_width(), TouchNames.PICTURES.size() * int(TouchControls.ICON_PX))
 	TouchNames.on = true

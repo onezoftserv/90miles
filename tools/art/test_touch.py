@@ -17,17 +17,18 @@ class Touch(unittest.TestCase):
         with tempfile.TemporaryDirectory() as held:
             out = pathlib.Path(held)
             self.assertEqual(touch.main(["--out", held]), 0)
-            for name in ("art/touch/touch_icons.png", "fonts/touch_symbols.png", "fonts/touch_symbols.fnt"):
+            for name in ("art/touch/touch_icons.png", "fonts/touch_symbols.png", "fonts/touch_symbols.fnt", "fonts/touch_symbols_large.png", "fonts/touch_symbols_large.fnt"):
                 self.assertEqual((out / name).read_bytes(), (touch.OUT / name).read_bytes(), name)
 
     def test_the_game_names_them_in_the_recipes_order(self):
         text = NAMES.read_text(encoding="utf-8")
         block = text[text.index("const PICTURES"):text.index("const ACTIONS")]
-        self.assertEqual(re.findall(r'&"(\w+)"', block), [name for name, _big, _small in touch.read()])
+        self.assertEqual(re.findall(r'&"(\w+)"', block), [name for name, *_rows in touch.read()])
 
     def test_every_small_picture_is_its_own(self):
-        small = ["".join(rows) for _name, _big, rows in touch.read()]
-        self.assertEqual(len(set(small)), len(small))
+        for size in (1, 2, 3):
+            drawn = ["".join(icon[size]) for icon in touch.read()]
+            self.assertEqual(len(set(drawn)), len(drawn))
 
     def test_a_picture_of_another_size_is_refused(self):
         recipe = json.loads(touch.RECIPE.read_text(encoding="utf-8"))

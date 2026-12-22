@@ -131,9 +131,9 @@ func _exit_tree() -> void:
 
 # The prompts' letters for the buttons, after every other letter of the game's two fonts.
 func _teach_symbols() -> void:
-	var symbols := load(TouchNames.SYMBOLS_PATH) as Font
-	for path: String in ["res://assets/fonts/PressStart2P-Regular.ttf", "res://assets/fonts/PixelifySans[wght].ttf"]:
-		var font := load(path) as Font
+	for pair: Array in [[HudStyle.FONT, TouchNames.SYMBOLS_PATH], [Letra.MENU_FONT.base_font, TouchNames.LARGE_SYMBOLS_PATH]]:
+		var font := pair[0] as Font
+		var symbols := load(pair[1]) as Font
 		if not font.fallbacks.has(symbols):
 			var known: Array[Font] = font.fallbacks.duplicate()
 			known.append(symbols)

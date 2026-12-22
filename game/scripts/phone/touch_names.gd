@@ -5,6 +5,8 @@ extends RefCounted
 ## alone turns it on: off a phone nothing here is ever asked.
 
 const SYMBOLS_PATH: String = "res://assets/fonts/touch_symbols.fnt"
+## The same pictures for the large letters.
+const LARGE_SYMBOLS_PATH: String = "res://assets/fonts/touch_symbols_large.fnt"
 const FIRST_LETTER: int = 0xE100
 ## The pictures of tools/art/touch_icons.json, in its order.
 const PICTURES: Array[StringName] = [
