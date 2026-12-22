@@ -6,15 +6,16 @@ This change takes the second half of the icons by name, `life_vest` to `wreck_mo
 
 ## What Changes
 
-- **76 item icons drawn again**, out of 85. Families look like families: the glasses of water are one glass, the pot's dishes one enamel bowl, the net and the tangled net one net, the two baseballs, the sea grapes ripe and green, the coolers, the drums. Nine that were clear already stay as they were.
+- **77 item icons drawn again**, out of 85. Families look like families: the glasses of water are one glass, the pot's dishes one enamel bowl, the net and the tangled net one net, the two baseballs, the sea grapes ripe and green, the coolers, the drums. Eight that were clear already stay as they were.
 - **The two portraits**, Captain Rodríguez and Lieutenant Delgado, drawn again with light from the top left, a face that turns, and an expression.
-- **The endings' things at people's size**: a plastic chair as high as a shoulder, a public phone taller than whoever calls, a pier of worn planks and roped posts, a cutter's deck that runs off both sides of the picture, and the six things left on the chairs.
+- **The endings' things at people's size**: a plastic chair as high as a shoulder, a public phone that whoever calls can reach, a pier of worn planks and roped posts, a cutter's deck of steel and tread plate that runs off both sides of the picture, and the six things left on the chairs.
 - **A painter for all of it**, `tools/art/things.py`, with no pack. The rain cup was the last icon cut straight from a pack.
-- The chairs of two endings are set a little further apart, so nobody's is hidden.
+- The chairs of two endings are set a little further apart, so nobody's is hidden, and the phone stands 4 px nearer its caller.
+- **A cross on a medicine is green**: the pills, the prescription and the suero.
 
 ## Impact
 
 - Specs: `art-pass`.
 - Tools: `things.py` and its test; `item_icons.json`, `structure_sheets.json`.
-- Data: `ending_los_que_llegamos.tres`, `ending_se_quedaron.tres`: where the chairs stand.
+- Data: `ending_los_que_llegamos.tres`, `ending_se_quedaron.tres`: where the chairs stand; `ending_solo.tres`: where the phone does.
 - Looks only: no item, weight, reach or rule changes. Solo and co-op see the same pictures.

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Icons that need no name
-An item icon SHALL be known without reading its name, on sand and in the bag's slot, at its real size: one silhouette, light from the top left, at least three tones and one telling detail. Items of a family SHALL share a body and differ in what a player has to tell apart: the glasses of rain water, sea water, distilled water and milordo are one glass with different things in it and beside it; the pot's stews are one bowl with different things on top; a net and a tangled net, a clean and a dirty baseball, ripe and green sea grapes, raw and roasted eggs, one feather and several, an empty and a full cooler keep their family and change enough to be told apart at a glance. Writing on an icon SHALL read nothing. The icons are painted by a tool from the master palette, from no outside pack. Drawing only: a solo player sees the same icons.
+An item icon SHALL be known without reading its name, on sand and in the bag's slot, at its real size: one silhouette, light from the top left, at least three tones and one telling detail. Items of a family SHALL share a body and differ in what a player has to tell apart: the glasses of rain water, sea water, distilled water and milordo are one glass with different things in it and beside it; the pot's stews are one bowl with different things on top; a net and a tangled net, a clean and a dirty baseball, ripe and green sea grapes, raw and roasted eggs, one feather and several, an empty and a full cooler keep their family and change enough to be told apart at a glance. Writing on an icon SHALL read nothing. A cross on a medicine SHALL be green: the red cross is an emblem protected by law. The icons are painted by a tool from the master palette, from no outside pack. Drawing only: a solo player sees the same icons.
 
 #### Scenario: Rain or sea
 - **GIVEN** a solo player with a glass of rain water and a glass of sea water in the bag
@@ -12,6 +12,11 @@ An item icon SHALL be known without reading its name, on sand and in the bag's s
 - **GIVEN** the icons of the plain, the salted and the seasoned stew
 - **WHEN** their bowls are read
 - **THEN** the bowl is the same, pixel for pixel, and only what is on top differs
+
+#### Scenario: A medicine
+- **GIVEN** a solo player with the expired pills, the clinic's prescription or a homemade suero in the bag
+- **WHEN** they look at its slot
+- **THEN** its cross is green, and no red cross shows on it
 
 #### Scenario: A row that does not fit
 - **GIVEN** an icon written with a row of thirteen letters
@@ -29,7 +34,7 @@ Captain Rodríguez and Lieutenant Delgado SHALL each have a 32×32 bust in the m
 ## MODIFIED Requirements
 
 ### Requirement: Ending picture art
-The endings' pictures SHALL be drawn from the game's own art: the terrain art for the ground, the structure and creature art for props, the people's composed looks, and these pieces painted in master palette colours at the size of the people beside them, rimmed in the dark tones as scenery: a white plastic chair (20×26, its back at a standing person's shoulder), a public phone under a hood on a post with no maker's mark (24×48, taller than a person), a pier of planks between roped posts (48×112, wide enough for two), the cutter's deck from above (336×92, wider than the picture, with no number, flag or insignia), and six small things left on chairs (a dented metal flask, a scratched internet card, a cap, the signed baseball, and Yunior's phone dead or charged, 16×16 each with an item icon's black edge). Bare footprints and the coast's lights are drawn by code. A thing left on a chair SHALL lie inside the chair's own outline. The chairs SHALL stand clear of each other, of the party and of the caption written over the picture, and whole inside it, up to ten of them. Each picture is data (`EndingArtData` in `game/assets/art/endings/`): its ground rows and their terrains, its tint, its props and where the people stand. The picture SHALL never change the simulation.
+The endings' pictures SHALL be drawn from the game's own art: the terrain art for the ground, the structure and creature art for props, the people's composed looks, and these pieces painted in master palette colours at the size of the people beside them, rimmed in the dark tones as scenery: a white plastic chair (18×21, its back at a standing person's shoulder, no wider than the person, its two arms apart from its seat), a public phone under a hood on a post with no maker's mark (24×38, taller than a person, its handset within their reach), a pier of planks between roped posts (48×112, wide enough for two), the cutter's deck from above (336×92, wider than the picture, with no number, flag or insignia), and six small things left on chairs (a dented metal flask, a scratched internet card, a cap, the signed baseball, and Yunior's phone dead or charged, 16×16 each with an item icon's black edge). Bare footprints and the coast's lights are drawn by code. A thing left on a chair SHALL lie inside the chair's own outline and leave the top of its back and both arms in sight. The chairs SHALL stand clear of each other, of the party and of the caption written over the picture, and whole inside it, up to ten of them. Each picture is data (`EndingArtData` in `game/assets/art/endings/`): its ground rows and their terrains, its tint, its props and where the people stand. The picture SHALL never change the simulation.
 
 #### Scenario: Every ending has its picture
 - **GIVEN** the endings
@@ -44,7 +49,7 @@ The endings' pictures SHALL be drawn from the game's own art: the terrain art fo
 #### Scenario: The call
 - **GIVEN** one offline player at the end of Solo
 - **WHEN** the picture is drawn
-- **THEN** the phone's hood shows whole above their head
+- **THEN** the phone's hood shows whole above their head, with its handset in sight and close enough to take
 
 ### Requirement: Credits list every pack used
 `game/assets/CREDITS.md` and the game's credits data SHALL list every pack whose files are tracked, with pack, author, licence, source and whether the files were modified, and no pack whose last file left. Each CC-BY pack SHALL carry its required wording: "DawnLike" by DragonDePlatino with the palette by DawnBringer; "Tiny, Tiny Heroes - Animals" by Kacper Woźniak (thkaspar).
