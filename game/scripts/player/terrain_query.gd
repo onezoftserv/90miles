@@ -39,6 +39,11 @@ static func is_water(terrain: DataEnums.Terrain) -> bool:
 	return terrain == DataEnums.Terrain.DEEP or terrain == DataEnums.Terrain.SHALLOWS or terrain == DataEnums.Terrain.BRACKISH
 
 
+## el-casco-por-dentro: whether `terrain` stops a step: a bulkhead, and nothing else.
+static func blocks(terrain: DataEnums.Terrain) -> bool:
+	return terrain == DataEnums.Terrain.BULKHEAD
+
+
 ## el-hoyo-azul (creatures-ai "Open-sea creatures keep to the open sea"): 1 for each cell (y * size.x
 ## + x) of `terrain`'s `size` grid that is water joined to the grid's edge through water, 4 ways: the
 ## sea round the island and every inlet, channel and river open to it. The tide also runs through

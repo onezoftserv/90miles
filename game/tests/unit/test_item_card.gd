@@ -202,7 +202,13 @@ func test_the_standard_fields_are_the_ones_items_and_slots_have_when_they_have_t
 		var item := _item(id)
 		var says: float = float(item.get(&"spoil_s")) if &"spoil_s" in item else 0.0
 		assert_eq(ItemCardText.spoil_seconds(item, tuning), maxf(says, 0.0), id)
-		assert_eq(_card(id).text().contains("perder") or _card(id).text().contains("Fresco"), says > 0.0, "%s's card" % id)
+		# Only a row of numbers counts: an item's own words may say it never goes off.
+		var card := _card(id)
+		var tells: bool = false
+		for row: int in card.lines.size():
+			for word: StringName in [&"spoils", &"spoils_left"] as Array[StringName]:
+				tells = tells or (card.tone(row) == ItemCardText.Tone.WARN and card.lines[row].begins_with(tuning.word(word, "es").get_slice("%s", 0)))
+		assert_eq(tells, says > 0.0, "%s's card" % id)
 
 
 ## Changed 2026-12-12 (equipment): worn slots and passive modifiers now run, so the hat's card says

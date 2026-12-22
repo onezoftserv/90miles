@@ -9,11 +9,12 @@ const OPEN_GROUND: Array[int] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE
 const SHELTER_META: StringName = &"shelter_glyphs"
 const TILE: int = DevIslandTerrain.TILE
 ## el-manglar: mangrove (slow, shaded) and the hardwood hammock are walked too. la-piedra: and the
-## cliff tops. la-boya: and the buoy's steel deck.
+## cliff tops. la-boya: and the buoy's steel deck. el-casco-por-dentro: and the freighter's decks, sound
+## and rotten; her bulkheads are the one ground on land nobody walks (they stop a step).
 const WALKABLE: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
 	DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF,
-	DataEnums.Terrain.STEEL_DECK,
+	DataEnums.Terrain.STEEL_DECK, DataEnums.Terrain.WRECK_INTERIOR, DataEnums.Terrain.ROTTEN_DECK,
 ]
 ## Land a secret piece may hide on: walkable ground that is not shallows or rock (secret-cay
 ## "Hiding spots").
@@ -76,6 +77,11 @@ static func build(layout: IslandLayoutData) -> IslandLayout:
 ## Whether this is a reading of `layout` itself, not of one that reads the same.
 func is_of(layout: IslandLayoutData) -> bool:
 	return _layout == layout
+
+
+## The chain that generated the layout (its text's `chain` line); empty for a drawn island.
+func chain_id() -> StringName:
+	return _layout.get_meta(IslandLayoutWriter.CHAIN_META, &"") if _layout != null else &""
 
 
 ## Where arriving players stand, in join order: the co-op spawn points. The first is also the

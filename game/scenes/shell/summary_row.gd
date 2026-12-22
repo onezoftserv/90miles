@@ -21,11 +21,11 @@ func _init() -> void:
 func show_entry(entry: Dictionary) -> void:
 	var player_name: String = entry.get("name", GameSettings.DEFAULT_NAME)
 	if entry.get("dead", false):
-		fate.text = "%s: Murió (%s)" % [player_name, entry.get("cause_label", "")]
+		fate.text = Habla.t("%s: Murió (%s)") % [player_name, entry.get("cause_label", "")]
 	else:
-		fate.text = "%s: Sobrevivió" % player_name
+		fate.text = Habla.t("%s: Sobrevivió") % player_name
 		if entry.has("route"):
-			fate.text += " (se fue en: %s)" % entry["route"]
+			fate.text += Habla.t(" (se fue en: %s)") % entry["route"]
 	line.text = entry.get("line", "")
 	line.visible = not line.text.is_empty()
 

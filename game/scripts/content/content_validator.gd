@@ -12,6 +12,7 @@ const MAX_PART_DEPTH := 16
 const SET_PIECE_GROUND: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
 	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF, DataEnums.Terrain.STEEL_DECK,
+	DataEnums.Terrain.WRECK_INTERIOR, DataEnums.Terrain.ROTTEN_DECK,
 ]
 ## el-canal-68: the HUD text a generator's words are read from (HudText.PATH, not named: see
 ## `_check_generator_words`); kept once loaded.
