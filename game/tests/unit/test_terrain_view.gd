@@ -451,7 +451,7 @@ func test_the_coast_cays_shaded_cells_get_the_corner_set() -> void:
 	for cell: Vector2i in terrain.shaded:
 		if island.built.tide_pools.has(cell):
 			continue
-		var mask: int = TerrainView._shade_mask(cell, terrain)
+		var mask: int = TerrainPaint.shade_mask(cell, terrain)
 		@warning_ignore("integer_division")
 		var atlas := Vector2i(mask % TerrainArt.COLUMNS, mask / TerrainArt.COLUMNS)
 		assert_eq(_tile_at(island, &"Decals", cell), [SHADE_SOURCE, atlas, 0], "shaded cell %s" % cell)
@@ -480,7 +480,7 @@ func test_a_shelters_shaded_cells_take_the_hut_shade_by_depth_from_its_north_edg
 				if whole:
 					mask |= corner
 			@warning_ignore("integer_division")
-			var atlas := Vector2i(mask % TerrainArt.COLUMNS, TerrainView.HUT_SHADE_ROW + mini(depth, TerrainView.HUT_SHADE_BANDS - 1) * 4 + mask / TerrainArt.COLUMNS)
+			var atlas := Vector2i(mask % TerrainArt.COLUMNS, TerrainPaint.HUT_SHADE_ROW + mini(depth, TerrainPaint.HUT_SHADE_BANDS - 1) * 4 + mask / TerrainArt.COLUMNS)
 			assert_eq(_tile_at(island, &"Decals", cell), [SHADE_SOURCE, atlas, 0], "%s %s, depth %d" % [layout.id, cell, depth])
 			assert_true(source.has_tile(atlas), "%s: tile %s is declared" % [cell, atlas])
 
@@ -619,7 +619,7 @@ func test_pebbles_lie_only_at_the_foot_of_straight_inland_rock_seams() -> void:
 			placed += 1
 			assert_true(straight, "%s: pebbles only on a straight inland rock seam" % cell)
 			assert_eq(decals.get_cell_atlas_coords(cell), PEBBLE_SIDE[TerrainArt.corner_mask(TerrainArt.PLAIN, cell, terrain, pools)], "%s: the side facing the beach" % cell)
-			assert_eq(TerrainView.has_pebbles(layout.id, cell), true, "%s: chosen by the cell's hash" % cell)
+			assert_eq(TerrainPaint.has_pebbles(layout.id, cell), true, "%s: chosen by the cell's hash" % cell)
 		assert_gt(placed, 0, "%s has pebbles" % layout.id)
 		assert_lt(placed, eligible, "%s: not every seam cell" % layout.id)
 

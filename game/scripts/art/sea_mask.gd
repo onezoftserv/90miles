@@ -20,11 +20,6 @@ const WARP_PX: float = 4.0
 const WARP_PERIOD_PX: float = 48.0
 const MASK_32: int = 0xffffffff
 
-## Lattice values already worked out: each is a pure function of its key, so keeping them only
-## saves the hashing (a lattice point is shared by about nine cells' centres).
-static var _lattice_cache: Dictionary[Vector3i, float] = {}
-
-
 ## The depth step of every cell (deep, shallows or brackish from the art data). A land cell holds
 ## the commonest step among its water neighbours, the least step on a tie, so the sea that shows
 ## through a shore cell's transparent side matches the water beside it; one with no water near
@@ -34,7 +29,7 @@ static func depth_bytes(size: Vector2i, terrain: GridTerrain) -> PackedByteArray
 	bytes.resize(size.x * size.y)
 	for y: int in size.y:
 		for x: int in size.x:
-			bytes[y * size.x + x] = _step_at(Vector2i(x, y), terrain)
+			bytes[y * size.x + x] = step_at(Vector2i(x, y), terrain)
 	return bytes
 
 
@@ -100,10 +95,11 @@ static func soft_channels(depth_bytes: PackedByteArray, size: Vector2i, cell_px:
 		channels[index * 2] = r
 		channels[index * 2 + 1] = mini(g, r)
 	var centres: Array[Vector2] = []
+	var known: Dictionary[Vector3i, float] = {}
 	for y: int in size.y:
 		for x: int in size.x:
 			var centre: Vector2 = (Vector2(x, y) + Vector2(0.5, 0.5)) * cell_px
-			centres.append(centre + warp_offset(centre))
+			centres.append(centre + warp_offset(centre, known))
 	var settled: bool = false
 	while not settled:
 		settled = true
@@ -139,29 +135,31 @@ static func sample(channels: PackedByteArray, size: Vector2i, cell_px: float, px
 
 ## The sea shader's static warp at `px`: two channels of smoothstep value noise on a lattice of
 ## WARP_PERIOD_PX, each from -WARP_PX to WARP_PX. Mirrors `sea_warp` in world_sea.gdshader.
-static func warp_offset(px: Vector2) -> Vector2:
+## `known` keeps the lattice values a caller of many points has met: each is a pure function of its key,
+## so it only saves the hashing. It is the caller's own, so threads never share one.
+static func warp_offset(px: Vector2, known: Dictionary[Vector3i, float] = {}) -> Vector2:
 	var at: Vector2 = px / WARP_PERIOD_PX
-	return Vector2(_value_noise(at, 0), _value_noise(at, 1)) * WARP_PX
+	return Vector2(_value_noise(at, 0, known), _value_noise(at, 1, known)) * WARP_PX
 
 
 ## The lattice value of `cell` for `channel`, from -1 to 1: murmur3's finaliser chained over the
 ## channel, the row and the column, all as 32-bit words. Mirrors `sea_lattice` in the shader.
-static func lattice(cell: Vector2i, channel: int) -> float:
+static func lattice(cell: Vector2i, channel: int, known: Dictionary[Vector3i, float] = {}) -> float:
 	var key: Vector3i = Vector3i(cell.x, cell.y, channel)
-	if _lattice_cache.has(key):
-		return _lattice_cache[key]
+	if known.has(key):
+		return known[key]
 	var mixed: int = TerrainArt.mix32((cell.x & MASK_32) ^ TerrainArt.mix32((cell.y & MASK_32) ^ TerrainArt.mix32(channel)))
 	var value: float = float(mixed & 0xffff) / 65535.0 * 2.0 - 1.0
-	_lattice_cache[key] = value
+	known[key] = value
 	return value
 
 
-static func _value_noise(at: Vector2, channel: int) -> float:
+static func _value_noise(at: Vector2, channel: int, known: Dictionary[Vector3i, float]) -> float:
 	var cell: Vector2i = Vector2i(floori(at.x), floori(at.y))
 	var part: Vector2 = at - Vector2(cell)
 	var ease: Vector2 = part * part * (Vector2(3.0, 3.0) - 2.0 * part)
-	var top: float = lerpf(lattice(cell, channel), lattice(cell + Vector2i(1, 0), channel), ease.x)
-	var bottom: float = lerpf(lattice(cell + Vector2i(0, 1), channel), lattice(cell + Vector2i(1, 1), channel), ease.x)
+	var top: float = lerpf(lattice(cell, channel, known), lattice(cell + Vector2i(1, 0), channel, known), ease.x)
+	var bottom: float = lerpf(lattice(cell + Vector2i(0, 1), channel, known), lattice(cell + Vector2i(1, 1), channel, known), ease.x)
 	return lerpf(top, bottom, ease.y)
 
 
@@ -194,7 +192,8 @@ static func _blurred(values: PackedFloat32Array, size: Vector2i) -> PackedFloat3
 	return down
 
 
-static func _step_at(cell: Vector2i, terrain: GridTerrain) -> int:
+## The depth step of one cell (`depth_bytes`).
+static func step_at(cell: Vector2i, terrain: GridTerrain) -> int:
 	var own: int = TerrainArt.depth_step(terrain.terrain_at(cell))
 	if own >= 0:
 		return own

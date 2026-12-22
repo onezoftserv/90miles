@@ -178,7 +178,9 @@ static func prepare(island_id: StringName, index: int, run_seed: int, catalog: C
 	var key: String = _key(chain, index, run_seed)
 	if _cache.has(key) or _tasks.has(key):
 		return
+	TerrainPaint.warm()
 	var own: ContentCatalog = content.thread_copy()
+	own.get_entry(&"chains", chain.id)
 	for id: StringName in content.list_ids(&"pois"):
 		own.get_entry(&"pois", id)
 	# parajes-del-arrecife: the reef is dressed on the thread too.
@@ -206,6 +208,7 @@ static func _prepare_dressing(layout: IslandLayoutData, index: int, run_seed: in
 	var key: String = _dress_key(layout, index, run_seed, content)
 	if _cache.has(key) or _tasks.has(key):
 		return
+	TerrainPaint.warm()
 	var own: ContentCatalog = content.thread_copy()
 	for id: StringName in content.list_ids(ParajeDresser.CATALOG_TYPE):
 		own.get_entry(ParajeDresser.CATALOG_TYPE, id)
@@ -232,6 +235,7 @@ static func _dress_key(layout: IslandLayoutData, index: int, run_seed: int, cata
 
 static func _dress_on_thread(key: String, run_seed: int, index: int, layout: IslandLayoutData, own: ContentCatalog) -> void:
 	var dressed: GeneratedIsland = ParajeDresser.island(layout, run_seed, index, own)
+	_paint_ahead(dressed, own)
 	_made_lock.lock()
 	_made[key] = dressed
 	_made_lock.unlock()
@@ -239,9 +243,21 @@ static func _dress_on_thread(key: String, run_seed: int, index: int, layout: Isl
 
 static func _generate_on_thread(key: String, run_seed: int, index: int, chain: ChainData, own: ContentCatalog) -> void:
 	var generated: GeneratedIsland = reef_island(chain, index, run_seed, own)
+	_paint_ahead(generated, own)
 	_made_lock.lock()
 	_made[key] = generated
 	_made_lock.unlock()
+
+
+# el-suelo-sin-tirones: the ground's drawing is worked out on the island's thread too, so the landing
+# only sets the tiles (TerrainPaint.kept_for).
+static func _paint_ahead(made: GeneratedIsland, own: ContentCatalog) -> void:
+	if made == null or made.layout == null:
+		return
+	var built: IslandLayout = IslandLayout.build(made.layout)
+	var paint := TerrainPaint.of(built.terrain, made.layout, built, &"", null, own)
+	paint.work()
+	TerrainPaint.keep(paint)
 
 
 # Waits for the task of `key` (at once when it is done) and keeps what it made.
