@@ -112,7 +112,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Lighter | Instant fire; 20 uses | 20 | Rope cache |
 | Flint + steel | Fire in 10 s | — | Craft: rock + knife |
 | Shovel (oar) | Dig shade pits, bury stashes (`la-pala`); buried caches come up faster; dig in for the hurricane (waits on the storm) | 30 | Papo makes from hardwood |
-| Tabla (surfboard) | Base for the sail; no use alone | — | The rental shack (1–2), tourist wreck (30%), a yacht vault. "Era de alquiler. El recibo dice 'devolver antes de las 5'. No dice de qué día." |
+| Tabla (surfboard) | Base for the sail; no use alone | — | The rental shack (1–2), tourist wreck (30%), the *Miss Hialeah* in the yacht graveyard (`los-yates`). "Era de alquiler. El recibo dice 'devolver antes de las 5'. No dice de qué día." |
 | Tabla con vela | Activate with trade wind to cross on the board route; one per rider; used up | — | Craft at a workbench: board + tarp + hardwood + 2 rope, 60 s (Mecánico ×2) |
 | Guamo (conch horn) | Blow it ("Tocar"): noise radius 15; never used up | — | The conch's shell, left in the eater's inventory with the last bite (`content-batch-4`) |
 | Chismosa (blackout lamp) | In hand or set down ("Poner") at night: light for 3.5 tiles, raid crabs keep 3 tiles off, a patrol in sight makes you out from 11 tiles without its beam. Burnt dry it is a *chismosa seca* (`la-chismosa`) | 6 units of 45 s | A buried cache (dry), the empty raft on the reef (dry), the crossing's flotsam (dry, `lo-que-flota`); craft dry at a workbench: broken bottle + rag, 15 s; filled from the bidón |

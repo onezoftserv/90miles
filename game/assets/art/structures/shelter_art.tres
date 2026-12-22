@@ -19,7 +19,8 @@ shelters = Dictionary[StringName, PackedScene]({
 &"sandbar": ExtResource("2_lean_to"),
 &"storm_family": ExtResource("5_casa_familia"),
 &"storm_family:hotel": ExtResource("6_hotel_shell"),
-&"wreck_freighter": ExtResource("8_casco_carguero")
+&"wreck_freighter": ExtResource("8_casco_carguero"),
+&"wreck_freighter:yates": ExtResource("7_casa_pescador")
 })
 hut_shade = Dictionary[StringName, bool]({
 &"cayo_sin_norte": true,
@@ -27,5 +28,6 @@ hut_shade = Dictionary[StringName, bool]({
 &"lighthouse_caridad": true,
 &"sandbar": true,
 &"storm_family": true,
-&"wreck_freighter": true
+&"wreck_freighter": true,
+&"wreck_freighter:yates": true
 })

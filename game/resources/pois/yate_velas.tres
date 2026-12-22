@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/sunken_vault_data.gd" id="3_vault"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/yates.png" id="4_yates"]
+
+[sub_resource type="Resource" id="Resource_tarp"]
+script = ExtResource("2_spawn")
+ref_id = &"tarp"
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Resource_vault"]
+script = ExtResource("3_vault")
+contents = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_rope"), SubResource("Resource_cloth")])
+name_es = "Viento Prestao"
+name_en = "Borrowed Wind"
+peek_es = "El «Viento Prestao» tiene la vela recogía. En el pañol debe haber lona, soga y trapo."
+peek_en = "The 'Borrowed Wind' has her sail furled. The locker should hold a tarp, rope and cloth."
+sheet = ExtResource("4_yates")
+shut_frame = 3
+opened_frame = 9
+buried_frame = 12
+
+[resource]
+script = ExtResource("1_poi")
+id = &"yate_velas"
+name_es = "El «Viento Prestao»"
+name_en = "The 'Borrowed Wind'"
+description_es = "Un velero verde de dos palos, acosta'o, con la vela azul todavía recogía. El viento se lo prestaron y se lo cobraron."
+description_en = "A green two-master lying over, the blue sail still furled. The wind was on loan, and they called it in."
+category = 4
+placement = 14
+min_distance_tiles = 6
+stands = true
+sunken_vault = SubResource("Resource_vault")

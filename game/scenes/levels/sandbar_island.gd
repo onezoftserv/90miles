@@ -310,6 +310,9 @@ func furnish(session: CoopSession) -> void:
 	# Never off the graph (the secret cay).
 	if not layout.off_graph:
 		NeveraDeriva.furnish(session, built, journey_index, _chain_data(), spawner)
+	# los-yates (island-generation "Three yachts of six"): on the yacht graveyard, the keeper of the six
+	# sunk yachts, on every peer. After the creatures, so the host posts the island's El Tigre at them.
+	SunkenVaults.furnish(session, built, spawner)
 	# la-humareda (island-generation "Someone else's signal fire"): on an island whose patrol lands
 	# squads, from island 2, when its set piece rolls there (one stay in five; lit once a run), its
 	# keeper, which lights it on the far point from the host. After the creatures, so the host can

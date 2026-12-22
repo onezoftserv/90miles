@@ -25,6 +25,8 @@ var terrain: PackedInt32Array
 var to_water: PackedInt32Array
 var lee_coast: PackedInt32Array
 var shore_width: int = 0
+## los-yates: the cells the painter marked for its own POIs (the yacht flat's berths); none on any other.
+var sites: Array[Vector2i] = []
 var walkable: PackedInt32Array
 ## el-manglar: Chebyshev tiles to deep water, made the first time a CHANNEL placement asks.
 var _to_deep := PackedInt32Array()
@@ -73,6 +75,8 @@ func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) ->
 	to_water = painted["to_water"]
 	lee_coast = painted["lee_coast"]
 	shore_width = painted["shore_width"]
+	if painted.has("sites"):
+		sites.assign(painted["sites"])
 	# el-manglar: a cost mask, so a walk through the roots counts their half speed.
 	walkable = grid.walk_costs(terrain)
 
@@ -424,6 +428,9 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i, offshore_ti
 		# las-noventa-millas: in the shallows, a set distance from the nearest land (the piling).
 		DataEnums.Placement.OFFSHORE:
 			return terrain[i] == T.SHALLOWS and _to_land_at(i) == offshore_tiles
+		# los-yates: on one of the painter's own cells (the yachts on their flat).
+		DataEnums.Placement.BERTH:
+			return sites.has(cell)
 	return false
 
 

@@ -27,6 +27,11 @@ extends GutHookScript
 ## before_each (ChainVariants.pin(&"reef_traps", &"hoyo")); a test of the natural draw unpins the reef
 ## alone (ChainVariants.unpin(&"reef_traps")), so the sandbar stays the crescent.
 ##
+## los-yates (2026-12-22): the shipwreck reef (island 5) may be the yacht graveyard, drawn on about one in
+## three, with no freighter. Its suites read the hull, its galley and its rats, so its standard is held the
+## same way: a test that wants the yachts pins them (ChainVariants.pin(&"wreck_freighter", &"yates")), one of
+## the natural draw unpins the chain alone.
+##
 ## la-balsa-en-la-sala (2026-12-15): the fishing village's middle house may hold the living-room raft,
 ## a set piece rolled from the run seed on about three villages in five; a shell test's fixed run seed
 ## can land on it, and suites count the village's houses and pick-ups as drawn. So no set piece stands
@@ -37,6 +42,7 @@ extends GutHookScript
 const DICE_SEED: int = 90
 const CRESCENT_OWNER: StringName = &"sandbar"
 const REEF: StringName = &"reef_traps"
+const WRECK: StringName = &"wreck_freighter"
 
 
 func run() -> void:
@@ -61,4 +67,5 @@ func _fix_dice(_what: Variant = null) -> void:
 func _hold_crescent(_what: Variant = null) -> void:
 	ChainVariants.pin(CRESCENT_OWNER, &"")
 	ChainVariants.pin(REEF, &"")
+	ChainVariants.pin(WRECK, &"")
 	SetPieceSites.hold_off()

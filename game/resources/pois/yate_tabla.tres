@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/sunken_vault_data.gd" id="3_vault"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/yates.png" id="4_yates"]
+
+[sub_resource type="Resource" id="Resource_tabla_surf"]
+script = ExtResource("2_spawn")
+ref_id = &"tabla_surf"
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_vault"]
+script = ExtResource("3_vault")
+contents = Array[ExtResource("2_spawn")]([SubResource("Resource_tabla_surf")])
+name_es = "Miss Hialeah"
+name_en = "Miss Hialeah"
+peek_es = "El «Miss Hialeah» tiene una tabla de surf amarrá a la cabina. El nudo 'tá por dentro."
+peek_en = "The 'Miss Hialeah' has a surfboard strapped to the cabin. The knot is on the inside."
+sheet = ExtResource("4_yates")
+opened_frame = 6
+buried_frame = 12
+
+[resource]
+script = ExtResource("1_poi")
+id = &"yate_tabla"
+name_es = "El «Miss Hialeah»"
+name_en = "The 'Miss Hialeah'"
+description_es = "Un velero chiquito acosta'o en la laja, con el palo partío y una tabla de surf amarrá a la cabina."
+description_en = "A small sloop lying over on the reef flat, her mast snapped and a surfboard strapped to the cabin."
+category = 4
+placement = 14
+min_distance_tiles = 6
+stands = true
+sunken_vault = SubResource("Resource_vault")

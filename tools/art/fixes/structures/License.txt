@@ -102,6 +102,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casco_carguero.png (48x48: the freighter's broken bow aground, rust streaks, portholes, the deckhouse and funnel stub, graffiti painted over and again, the camp's torn hole with a blue tarp), in master palette colours; the builder rims each frame
 
+Work: 90 Millas yacht graveyard hand work (los-yates)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: yates.png (thirteen 48x32 frames: six sunk yachts with their goods on deck, the same six with the hatch forced, and a mast and a rail out of a sand bank), in master palette colours; the builder rims each frame
+
 Work: 90 Millas rowboat hand work (los-remos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

@@ -219,6 +219,9 @@ enum Placement {
 	CLIFF_TOP,
 	OFFSHORE,
 	WRECK_INTERIOR,
+	## los-yates: on one of the cells the island's painter marked for it (the yacht flat's six berths).
+	## Appended, so every saved placement number stays.
+	BERTH,
 }
 
 enum EnvHazard {

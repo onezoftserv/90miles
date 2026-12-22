@@ -2430,6 +2430,159 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/yates.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              48,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              96,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              144,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              192,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              240,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              288,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              336,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              384,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              432,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              480,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              528,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              576,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/lancha_turistica.png",
       "frame": [
         48,
