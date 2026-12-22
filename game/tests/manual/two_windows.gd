@@ -10,6 +10,9 @@ extends Node
 ##   meter <n> <name> <value>
 ##   down <n>                     lays player n down, to be revived
 ##   die <n>                      player n dies at once
+##   live                         everybody is alive with full meters (ask both sides)
+##   launch                       everybody leaves on a raft at once
+##   ropes <a> <b> <c> <d>        at sea, how tight each rope is, 0 to 1
 ##   lay <n> <item>               one of it on the ground a step from player n
 ##   end                          every player dies at once
 ##   clock <seconds>              calm weather, and the day's clock at that second
@@ -78,6 +81,23 @@ func _run(words: PackedStringArray) -> bool:
 			who.meters.health = 0.0
 		"die":
 			who.meters._die(DeathCause.OTHER)
+		"live":
+			for peer: int in session.peer_ids():
+				var meters: SurvivalMeters = session.body(peer).meters
+				meters.dead = false
+				for meter: StringName in [&"health", &"energy", &"hunger", &"thirst", &"morale"]:
+					meters.set(meter, 100.0)
+		"launch":
+			var crew: Array[PlayerBody] = []
+			for peer: int in session.peer_ids():
+				crew.append(session.body(peer))
+			var routes := session.get_node(^"Routes") as IslandRoutes
+			routes._send_off(GameState.content.get_entry(&"routes", &"raft") as RouteData, crew[0].global_position, crew)
+		"ropes":
+			var crossing := shell.crossings[0] as Crossing
+			for index: int in crossing.ropes.pulled.size():
+				crossing.ropes.pulled[index] = words[1 + index].to_float()
+			crossing.touch()
 		"lay":
 			return session.spawn_pickup(StringName(words[2]), 1, who.position + Vector2(40.0, 0.0)) != null
 		"end":

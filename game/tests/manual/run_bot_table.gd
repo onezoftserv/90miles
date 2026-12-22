@@ -105,6 +105,8 @@ var norte_hurry: bool = false
 ## el-recado: the careful bot sets and waits for a still only for cups due before the grey sky
 ## (RunBot.norte_read, on by default); --norte-read=0 is el-norte's old bot.
 var norte_read: bool = true
+## jalen-parejo: --ropes=0 is a bot that leaves the raft's ropes alone (RunBot.pull_ropes).
+var pull_ropes: bool = true
 ## la-pesca-del-bot: -1 the policy's own fishing and roasting, 0 none, 1 always (RunBot.fish).
 var fish: int = -1
 ## la-misma-mar: the seas (RunBot.another_sea).
@@ -122,6 +124,8 @@ func _ready() -> void:
 		elif arg.begins_with("--seed-list="):
 			for part: String in arg.trim_prefix("--seed-list=").split(",", false):
 				seed_list.append(int(part))
+		elif arg.begins_with("--ropes="):
+			pull_ropes = arg.trim_prefix("--ropes=") != "0"
 		elif arg.begins_with("--policies="):
 			policies = arg.trim_prefix("--policies=").split(",")
 		elif arg.begins_with("--party="):
@@ -249,6 +253,7 @@ func _main() -> void:
 				bot.heading = heading
 				bot.norte_hurry = norte_hurry
 				bot.norte_read = norte_read
+				bot.pull_ropes = pull_ropes
 				bot.fish = fish
 				bot.another_sea = sea
 				bot.run_flags = run_flags

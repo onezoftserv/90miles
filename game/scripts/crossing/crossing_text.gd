@@ -55,6 +55,7 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var job_paddle: PackedStringArray
 @export var job_bow: PackedStringArray
 @export var job_stern: PackedStringArray
+@export var job_rope: PackedStringArray
 ## The vessel's name before its integrity on the strip, by DataEnums.Vessel.
 @export var vessel_names: Dictionary[int, PackedStringArray]
 ## What the strip says for a rider with no vessel (swimming).
