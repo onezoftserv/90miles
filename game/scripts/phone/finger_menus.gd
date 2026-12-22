@@ -22,8 +22,15 @@ const FIGURE_SCALE: float = 6.0
 const PRESSED: Array[StringName] = [&"Button", RecuerdosScreen.LOCKED_LOOK, &"OptionButton", &"CheckBox", &"LineEdit"]
 ## The bar beside a list with more than it shows.
 const BAR_WIDTH: float = 6.0
+## los-ajustes-al-dedo: the "-" and the "+" of a volume, as wide as they are tall and a little more, and the
+## cells between them in whole pixels of their drawing.
+const STEP_WIDTH: float = 44.0
+const LEVEL_SCALE: int = 2
+const LEVEL_NUMBER: float = 56.0
 ## The pictures of a box to tick or of a list that opens grow with the letters.
 const PICTURE_SCALE: int = 2
+## A box to tick stands beside the letters, whose row has more under them than over them.
+const TICK_UP: int = -2
 
 static var _theme: Theme = null
 
@@ -31,11 +38,15 @@ static var _theme: Theme = null
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
 	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen \
-			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen
+			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen \
+			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
+			or node is CreditsScreen or node is HostLostScreen
 
 
-static func lay_out(screen: Control) -> void:
-	screen.theme = theme()
+static func lay_out(screen: Node) -> void:
+	# A window over the whole game is a layer, and what is laid out is its frame.
+	var root := (screen if screen is Control else screen.get_node(^"%Frame")) as Control
+	root.theme = theme()
 	if screen is NamePrompt:
 		_name(screen as NamePrompt)
 	elif screen is ConfirmBox:
@@ -52,6 +63,18 @@ static func lay_out(screen: Control) -> void:
 		_summary(screen as SummaryScreen)
 	elif screen is ReportScreen:
 		_report(screen as ReportScreen)
+	elif screen is SettingsScreen:
+		_settings(screen as SettingsScreen)
+	elif screen is SoundScreen:
+		_sound(screen as SoundScreen)
+	elif screen is ComfortScreen:
+		_comfort(screen as ComfortScreen)
+	elif screen is JoinScreen:
+		_join(screen as JoinScreen)
+	elif screen is CreditsScreen:
+		_credits(screen as CreditsScreen)
+	elif screen is HostLostScreen:
+		_host_lost(screen as HostLostScreen)
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -80,6 +103,7 @@ static func _grown(from: Theme) -> Theme:
 		for icon: StringName in from.get_icon_list(type):
 			made.set_icon(icon, type, _bigger(from.get_icon(icon, type)))
 	made.set_constant(&"v_separation", &"PopupMenu", int(TALL - row))
+	made.set_constant(&"check_v_offset", &"CheckBox", TICK_UP)
 	# Nobody drags the bar of a list with a finger; it says that there is more.
 	var bar := from.get_stylebox(&"scroll", &"VScrollBar").duplicate() as StyleBox
 	bar.content_margin_left = BAR_WIDTH / 2.0
@@ -237,6 +261,47 @@ static func _report(screen: ReportScreen) -> void:
 	_foot(screen.back_button)
 
 
+static func _settings(screen: SettingsScreen) -> void:
+	_middle(screen.panel, 560.0)
+	# What stood between the two lines is a computer's screen.
+	screen.get_node(^"Panel/Rows/ScreenRule").queue_free()
+	screen.name_field.custom_minimum_size.x = 260.0
+	_volume(screen.volume_down, screen.volume_bar, screen.volume_up, screen.volume_value)
+	_foot(screen.back_button)
+
+
+static func _sound(screen: SoundScreen) -> void:
+	_middle(screen.get_node(^"Panel") as Control, 520.0)
+	for part: StringName in screen.values:
+		_volume(screen.downs[part], screen.bars[part], screen.ups[part], screen.values[part])
+	_foot(screen.back_button)
+
+
+static func _comfort(screen: ComfortScreen) -> void:
+	_middle(screen.get_node(^"Panel") as Control, 560.0)
+	for picker: OptionButton in [screen.size_picker, screen.shake_picker]:
+		picker.custom_minimum_size.x = 160.0
+	_foot(screen.back_button)
+
+
+static func _join(screen: JoinScreen) -> void:
+	_middle(screen.get_node(^"Panel") as Control, 520.0)
+	screen.status.custom_minimum_size.x = 0.0
+	for button: Button in [screen.paste_button, screen.connect_button, screen.back_button]:
+		_foot(button)
+
+
+static func _credits(screen: CreditsScreen) -> void:
+	_page(screen.get_node(^"Panel") as Control)
+	_foot(screen.back_button)
+
+
+static func _host_lost(screen: HostLostScreen) -> void:
+	_middle(screen.get_node(^"%Frame") as Control, 440.0)
+	_foot(screen.return_button)
+	_foot(screen.back_button)
+
+
 # --- pieces -----------------------------------------------------------------------------------------
 
 # As big as the picture lets it be. By its edges and not its size: before its first frame a text that wraps asks
@@ -258,6 +323,24 @@ static func _middle(panel: Control, width: float) -> void:
 	panel.offset_right = width / 2.0
 	panel.offset_top = 0.0
 	panel.offset_bottom = 0.0
+
+
+# A volume's row: its two buttons a finger wide, and its cells as big as they are.
+static func _volume(down: Button, bar: LevelBar, up: Button, number: Label) -> void:
+	down.custom_minimum_size.x = STEP_WIDTH
+	up.custom_minimum_size.x = STEP_WIDTH
+	number.custom_minimum_size.x = LEVEL_NUMBER
+	# A row gives what it holds its own size and scale: the bar keeps the bigger one inside a box of its own.
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.custom_minimum_size = bar.custom_minimum_size * LEVEL_SCALE
+	var place: int = bar.get_index()
+	bar.get_parent().add_child(box)
+	box.get_parent().move_child(box, place)
+	_move(bar, box)
+	bar.position = Vector2.ZERO
+	bar.scale = Vector2(LEVEL_SCALE, LEVEL_SCALE)
 
 
 static func _rows() -> VBoxContainer:

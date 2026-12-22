@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary|report]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary|report|settings]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -27,10 +27,11 @@ func tour() -> void:
 		(shell.screen as TitleScreen).name_prompt.skip()
 		await _summary(shell)
 		return
-	if "--only=report" in OS.get_cmdline_user_args():
-		(shell.screen as TitleScreen).name_prompt.skip()
-		await _report(shell)
-		return
+	for page: Array in [["--only=report", _report], ["--only=settings", _settings]]:
+		if page[0] in OS.get_cmdline_user_args():
+			(shell.screen as TitleScreen).name_prompt.skip()
+			await (page[1] as Callable).call(shell)
+			return
 	var title := shell.screen as TitleScreen
 	await look("name", title.name_prompt)
 	title.name_prompt.skip()
@@ -51,6 +52,47 @@ func tour() -> void:
 	await _lobby(shell)
 	await _summary(shell)
 	await _report(shell)
+
+
+# Ajustes and what it opens, from the title and in a run; then Unirse, the credits and the lost connection.
+func _settings(shell: GameShell) -> void:
+	shell.show_settings()
+	await _settings_over(shell.screen as SettingsScreen, "settings")
+	shell.show_join()
+	var join := shell.screen as JoinScreen
+	await look("join", join)
+	join.address_field.text = "esto no es una dirección"
+	await tap_button(join.connect_button)
+	await look("join_wrong", join)
+	shell.show_credits()
+	var credits := shell.screen as CreditsScreen
+	await look("credits", credits)
+	(credits.get_node(^"%Scroll") as ScrollContainer).scroll_vertical = 100000
+	await look("credits_end", credits)
+	var lost := GameShell.HOST_LOST_SCENE.instantiate() as HostLostScreen
+	shell.add_child(lost)
+	lost.offer_return()
+	await look("host_lost", lost.get_node(^"%Frame") as Control)
+	lost.free()
+	shell.show_controls()
+	await look("controls", shell.screen)
+	shell.start_solo()
+	await wait(3.0)
+	frame.go_back()
+	await wait(0.3)
+	var menu: PauseMenu = shell.hud.pause_menu
+	menu.open_settings()
+	await _settings_over(menu.view as SettingsScreen, "settings_run")
+
+
+func _settings_over(screen: SettingsScreen, called: String) -> void:
+	await look(called, screen)
+	screen.open_sound()
+	await look(called + "_sound", screen.sound_screen)
+	screen._on_sound_closed()
+	screen.open_comfort()
+	await look(called + "_comfort", screen.comfort_screen)
+	screen._on_comfort_closed()
 
 
 # "Contar un fallo" from the title, and in a run.
