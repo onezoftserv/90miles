@@ -104,7 +104,7 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	var landing: Dictionary = run["landing"]
 	if not landing.is_empty():
-		landing["cargo"] = _still_there(landing["cargo"], left)
+		landing["cargo"] = _still_there(landing["cargo"], left, true)
 		landing["raft"] = minf(landing["raft"], now["raft"])
 		landing["heavy"] = _heavy_still_there(landing.get("heavy", []), left)
 		# el-almendron-flotante: a carrier that brought the party and has left the shore since stays gone.
@@ -122,13 +122,16 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	run["squall"] = now.get("squall", {})
 	run["storm_passed"] = now.get("storm_passed", false)
 	run["raft_tied"] = now.get("raft_tied", false)
+	run["leftovers"] = now.get("leftovers", {})
 	run["storm_carriers"] = now.get("storm_carriers", {})
 	run["played_s"] = now["played_s"]
 	run["stay_s"] = now["stay_s"]
 
 
 # Of `stacks`, what `left` still holds ({id: {count, uses, spoil}}), taking it out of `left`.
-static func _still_there(stacks: Array, left: Dictionary) -> Array[Dictionary]:
+# lo-que-iba-en-la-balsa: `with_leavings` for a raft's cajón: a bundle opened there also gives back
+# what opening it left (the cloth, the empty cooler), which no list of what was brought names.
+static func _still_there(stacks: Array, left: Dictionary, with_leavings: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for stack: Dictionary in stacks:
 		var kept: Dictionary = stack.duplicate(true)
@@ -138,6 +141,13 @@ static func _still_there(stacks: Array, left: Dictionary) -> Array[Dictionary]:
 			# A bundle that was opened gives back what of it is still about.
 			out.append(_empty())
 			out.append_array(_still_there(stack[&"bundle"], left).filter(func(each: Dictionary) -> bool: return each[&"count"] > 0))
+			if with_leavings and not stack[&"bundle"].is_empty():
+				var leaves: StringName = Jaba.kind_for(stack[&"item_id"]).leaves_item_id
+				if _take(left, leaves):
+					var rag: Dictionary = _empty()
+					rag[&"item_id"] = leaves
+					rag[&"count"] = 1
+					out.append(rag)
 			continue
 		rest["count"] -= kept[&"count"]
 		kept[&"uses_left"] = int(minf(stack[&"uses_left"], rest["uses"]))

@@ -18,3 +18,5 @@ id = &"rodriguez"
 name_es = "El Capitán Rodríguez"
 name_en = "Captain Rodríguez"
 portrait = ExtResource("2_portrait")
+talk_sound_id = &"habla_tuba"
+talk_pitch = 1.26

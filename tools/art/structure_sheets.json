@@ -994,19 +994,13 @@
     {
       "out": "structures/lean_to.png",
       "frame": [
-        64,
-        48
+        80,
+        72
       ],
       "frames": [
         [
           {
-            "hand": "lean_to_frame.png"
-          },
-          {
-            "hand": "lean_to_roof.png"
-          },
-          {
-            "hand": "lean_to_eave.png"
+            "hand": "lean_to.png"
           }
         ]
       ]
@@ -1028,8 +1022,8 @@
     {
       "out": "structures/garita.png",
       "frame": [
-        80,
-        48
+        96,
+        80
       ],
       "frames": [
         [
@@ -1042,8 +1036,8 @@
     {
       "out": "structures/rancho.png",
       "frame": [
-        48,
-        32
+        64,
+        52
       ],
       "frames": [
         [
@@ -2422,19 +2416,13 @@
     {
       "out": "structures/faro.png",
       "frame": [
-        32,
-        80
+        56,
+        176
       ],
       "frames": [
         [
           {
-            "hand": "faro.png",
-            "rect": [
-              0,
-              0,
-              32,
-              80
-            ]
+            "hand": "faro.png"
           }
         ]
       ],
@@ -2485,19 +2473,13 @@
     {
       "out": "structures/casa_farero.png",
       "frame": [
-        48,
-        48
+        84,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "casa_farero.png",
-            "rect": [
-              0,
-              0,
-              48,
-              48
-            ]
+            "hand": "casa_farero.png"
           }
         ]
       ],
@@ -2551,8 +2533,8 @@
     {
       "out": "structures/casa_pescador_azul.png",
       "frame": [
-        48,
-        48
+        80,
+        84
       ],
       "frames": [
         [
@@ -2566,8 +2548,8 @@
     {
       "out": "structures/casa_pescador_guano.png",
       "frame": [
-        48,
-        48
+        80,
+        84
       ],
       "frames": [
         [
@@ -2665,8 +2647,8 @@
     {
       "out": "structures/casa_farero_cerrada.png",
       "frame": [
-        48,
-        48
+        84,
+        88
       ],
       "frames": [
         [
@@ -2680,8 +2662,8 @@
     {
       "out": "structures/faro_apagado.png",
       "frame": [
-        32,
-        80
+        56,
+        176
       ],
       "frames": [
         [
@@ -2812,8 +2794,8 @@
     {
       "out": "structures/casco_caseta.png",
       "frame": [
-        64,
-        40
+        112,
+        104
       ],
       "frames": [
         [
@@ -2822,8 +2804,8 @@
             "rect": [
               0,
               0,
-              64,
-              40
+              112,
+              104
             ]
           }
         ]
@@ -3237,8 +3219,8 @@
     {
       "out": "endings/silla.png",
       "frame": [
-        16,
-        16
+        18,
+        21
       ],
       "frames": [
         [
@@ -3251,8 +3233,8 @@
     {
       "out": "endings/telefono.png",
       "frame": [
-        16,
-        32
+        24,
+        38
       ],
       "frames": [
         [
@@ -3279,8 +3261,8 @@
     {
       "out": "endings/cubierta.png",
       "frame": [
-        208,
-        80
+        336,
+        92
       ],
       "frames": [
         [
@@ -3383,19 +3365,13 @@
     {
       "out": "structures/casa_familia.png",
       "frame": [
-        48,
-        48
+        80,
+        84
       ],
       "frames": [
         [
           {
-            "hand": "casa_familia.png",
-            "rect": [
-              0,
-              0,
-              48,
-              48
-            ]
+            "hand": "casa_familia.png"
           }
         ]
       ],
@@ -3489,19 +3465,13 @@
     {
       "out": "structures/hotel_shell.png",
       "frame": [
-        48,
-        64
+        128,
+        144
       ],
       "frames": [
         [
           {
-            "hand": "hotel_shell.png",
-            "rect": [
-              0,
-              0,
-              48,
-              64
-            ]
+            "hand": "hotel_shell.png"
           }
         ]
       ],
@@ -3552,19 +3522,13 @@
     {
       "out": "structures/casa_pescador.png",
       "frame": [
-        48,
-        48
+        80,
+        84
       ],
       "frames": [
         [
           {
-            "hand": "casa_pescador.png",
-            "rect": [
-              0,
-              0,
-              48,
-              48
-            ]
+            "hand": "casa_pescador.png"
           }
         ]
       ],
@@ -3573,19 +3537,13 @@
     {
       "out": "structures/casa_pescador_balsa.png",
       "frame": [
-        48,
-        48
+        80,
+        84
       ],
       "frames": [
         [
           {
-            "hand": "casa_pescador_balsa.png",
-            "rect": [
-              0,
-              0,
-              48,
-              48
-            ]
+            "hand": "casa_pescador_balsa.png"
           }
         ]
       ],
@@ -3594,19 +3552,13 @@
     {
       "out": "structures/casa_pescador_tumbada.png",
       "frame": [
-        48,
-        48
+        80,
+        84
       ],
       "frames": [
         [
           {
-            "hand": "casa_pescador_tumbada.png",
-            "rect": [
-              0,
-              0,
-              48,
-              48
-            ]
+            "hand": "casa_pescador_tumbada.png"
           }
         ]
       ],
@@ -3788,19 +3740,13 @@
     {
       "out": "structures/escondite.png",
       "frame": [
-        32,
-        16
+        56,
+        36
       ],
       "frames": [
         [
           {
-            "hand": "escondite.png",
-            "rect": [
-              0,
-              0,
-              32,
-              16
-            ]
+            "hand": "escondite.png"
           }
         ]
       ],
@@ -3809,19 +3755,13 @@
     {
       "out": "structures/caseta_alquiler.png",
       "frame": [
-        48,
-        40
+        72,
+        72
       ],
       "frames": [
         [
           {
-            "hand": "caseta_alquiler.png",
-            "rect": [
-              0,
-              0,
-              48,
-              40
-            ]
+            "hand": "caseta_alquiler.png"
           }
         ]
       ],

@@ -672,6 +672,13 @@ func panel_rects() -> Array[Rect2]:
 		var box := node as Control
 		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
 			rects.append(box.get_global_rect())
+	# lo-que-hace-el-jefe: and a boss's bar, or the hurricane's, whose words a bubble used to cover.
+	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
+		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
+			continue
+		var drawn: Rect2 = bar.call(&"drawn_rect")
+		if drawn.has_area():
+			rects.append(drawn)
 	return rects
 
 
@@ -1050,7 +1057,8 @@ func refresh_weather() -> void:
 		shown = squall_forecast.hint(locale)
 	if shown.is_empty() and hurricane_watch != null:
 		shown = hurricane_watch.hint(locale)
-	if shown.is_empty() and flood_watch != null:
+	# al-agua: the bar's tide is no news to a player who has left it.
+	if shown.is_empty() and flood_watch != null and not session.off_island(local_peer):
 		shown = flood_watch.hint(locale)
 	if shown.is_empty() and norte_watch != null:
 		shown = norte_watch.hint(locale)

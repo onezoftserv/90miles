@@ -129,3 +129,5 @@ id = &"tomas"
 name_es = "El Viejo Tomás"
 name_en = "Old Tomás"
 remembers_across_runs = true
+talk_sound_id = &"habla_armonica"
+talk_pitch = 0.79

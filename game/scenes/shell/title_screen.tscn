@@ -1,11 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/title_screen.gd" id="1_title"]
-[ext_resource type="Shader" path="res://scenes/shell/sea.gdshader" id="2_sea"]
+[ext_resource type="Material" path="res://scenes/shell/sea_material.tres" id="2_sea"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/title_raft.png" id="3_raft"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
-shader = ExtResource("2_sea")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_raft"]
 atlas = ExtResource("3_raft")
@@ -22,7 +19,7 @@ script = ExtResource("1_title")
 
 [node name="Sea" type="ColorRect" parent="."]
 unique_name_in_owner = true
-material = SubResource("ShaderMaterial_sea")
+material = ExtResource("2_sea")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -61,6 +58,16 @@ offset_right = 640.0
 offset_bottom = 110.0
 text = "De Cuba a la Florida: 90 millas de mar."
 horizontal_alignment = 1
+
+[node name="Goal" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 80.0
+offset_top = 116.0
+offset_right = 560.0
+offset_bottom = 138.0
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Menu" type="VBoxContainer" parent="."]
 unique_name_in_owner = true

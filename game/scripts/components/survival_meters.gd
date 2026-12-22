@@ -439,6 +439,19 @@ func add(meter: DataEnums.Meter, amount: float, cause: StringName = &"") -> void
 	_update_states()
 
 
+## el-aire-de-todos: takes `amount` off `meter` now as wear that goes on by itself (an oficio's
+## manía), not as something the player did: energy worn away neither ends a breather nor starts its
+## wait again ("Catching your breath"), as energy spent does.
+func wear(meter: DataEnums.Meter, amount: float) -> void:
+	if dead or amount <= 0.0:
+		return
+	if meter == DataEnums.Meter.ENERGY:
+		energy -= amount
+	else:
+		_add_raw(meter, -amount)
+	_update_states()
+
+
 ## efecto-entero "Drain multipliers": `meter` drains `multiplier` times as fast for `duration_s`
 ## seconds of ticks. A second one on the same meter keeps the stronger multiplier and the longer
 ## time (two manchineels are not ×4). Thirst and hunger read it; other meters keep their drains.
@@ -496,8 +509,8 @@ var _still_s: float = 0.0
 
 ## el-respiro "Catching your breath": after `breather_delay_s` standing still (or floating), energy
 ## comes back at `breather_energy_per_s` up to `breather_energy_cap`, never past the starving cap.
-## A step, a stroke, a craft or any energy spent starts the wait again. Not at sea on a crossing,
-## and not for a player who is down.
+## A step, a stroke, a craft or any energy spent starts the wait again; what an oficio's manía wears
+## away (`wear`) does not. Not at sea on a crossing, and not for a player who is down.
 func _breathe(delta: float, context: MeterContext) -> void:
 	if tuning.breather_delay_s <= 0.0 or tuning.breather_energy_per_s <= 0.0:
 		return

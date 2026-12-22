@@ -110,7 +110,7 @@ func _behind_trees() -> Array[Node2D]:
 	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
 	for group: StringName in GROUPS:
 		for node: Node in get_tree().get_nodes_in_group(group):
-			var thing := _thing(node)
+			var thing := thing_of(node)
 			if thing == null or not view.has_point(thing.global_position) or not thing.is_visible_in_tree():
 				continue
 			if is_covered(local_to_map(to_local(thing.global_position))) and not found.has(thing):
@@ -132,7 +132,7 @@ func is_covered(cell: Vector2i) -> bool:
 
 # The body or thing `node` stands for, or null for one that is not drawn or that nobody has found yet:
 # of the things that can be used, only the pick-ups.
-static func _thing(node: Node) -> Node2D:
+static func thing_of(node: Node) -> Node2D:
 	if node is Interactable:
 		return node.get_parent() as WorldItem
 	if node is Creature:
