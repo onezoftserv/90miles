@@ -165,8 +165,13 @@ func test_a_client_mirrors_the_hail() -> void:
 	var crossing := _crossing()
 	CrossingRig.run(crossing, 38.0)
 	var met := CrossingEncounter.new(tuning)
-	met.read(1, crossing)
+	met.read([1, crossing.elapsed_s], crossing)
 	assert_eq(met.line_for(crossing, "es"), tuning.taken_line[0])
+	# lo-ya-dicho: hailed long before this peer joined: no line now.
+	var late := CrossingEncounter.new(tuning)
+	late.read([1, crossing.elapsed_s - tuning.line_s - 1.0], crossing)
+	assert_eq(late.state, 1)
+	assert_eq(late.line_for(crossing, "es"), "")
 	crossing.queue_free()
 
 
