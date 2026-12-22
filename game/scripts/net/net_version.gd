@@ -11,13 +11,22 @@ extends RefCounted
 ##
 ## el-paquete: a build's version ends in its commit count ("0.1.863"), written by tools/build/build.py. A
 ## copy run from the source has no count ("0.1"), so it meets any build of that number and the stamp decides.
+##
+## nos-entendemos: a copy already handed out can learn nothing, so the newer of two builds decides for both. Its
+## hello names the older releases it was tried with, and each side reads both lists, so both answer the same.
 
 const VERSION_SETTING: String = "application/config/version"
+## nos-entendemos: the older releases a build may meet, newest first (a PackedStringArray). tools/build/build.py
+## writes them into the one build they were tried with; the source names none, so none is left behind by mistake.
+const MEETS_SETTING: String = "application/config/meets"
 ## Only the game's own scripts: tests, addons and playgrounds are not in an exported copy.
 const CODE_ROOTS: PackedStringArray = ["res://scenes/", "res://scripts/"]
 const NOT_SHIPPED: String = "res://scenes/dev/"
-## A hello longer than this is not one of ours.
-const MAX_HELLO_BYTES: int = 256
+## A hello longer than this is not one of ours. Every copy handed out keeps the limit it was made with, so it
+## has room for more than today's hello says.
+const MAX_HELLO_BYTES: int = 4096
+## The most releases a hello names.
+const MAX_MEETS: int = 64
 const MAX_VERSION_CHARS: int = 16
 ## How long a socket may stay connected without a hello before it is closed.
 const HELLO_TIMEOUT_S: float = 10.0
@@ -39,21 +48,29 @@ static func stamp() -> String:
 	return _stamp
 
 
+## The older releases this copy may meet.
+static func meets() -> PackedStringArray:
+	var named: Variant = ProjectSettings.get_setting(MEETS_SETTING, PackedStringArray())
+	return (named as PackedStringArray).slice(0, MAX_MEETS) if named is PackedStringArray else PackedStringArray()
+
+
 ## The hello sent to the other side.
-static func hello(own_version: String = version(), own_stamp: String = stamp()) -> PackedByteArray:
-	return JSON.stringify({"version": own_version, "stamp": own_stamp}).to_utf8_buffer()
+static func hello(own_version: String = version(), own_stamp: String = stamp(), own_meets: PackedStringArray = meets()) -> PackedByteArray:
+	return JSON.stringify({"version": own_version, "stamp": own_stamp, "meets": own_meets}).to_utf8_buffer()
 
 
 ## Why the two copies cannot play together, reading the other side's `data`: NONE when they can,
-## VERSION_DIFFERS when the numbers differ, BUILD_DIFFERS when only the contents do (or the hello
-## cannot be read).
-static func compare(data: PackedByteArray) -> NetFailure.Reason:
+## VERSION_DIFFERS when the numbers differ and neither names the other, BUILD_DIFFERS when only the
+## contents do (or the hello cannot be read). A release named is believed: its stamp is not compared.
+static func compare(data: PackedByteArray, own_version: String = version(), own_stamp: String = stamp(), own_meets: PackedStringArray = meets()) -> NetFailure.Reason:
 	var theirs: Dictionary = _read(data)
 	if theirs.is_empty():
 		return NetFailure.Reason.BUILD_DIFFERS
-	if not same_version(theirs["version"], version()):
-		return NetFailure.Reason.VERSION_DIFFERS
-	return NetFailure.Reason.NONE if theirs["stamp"] == stamp() else NetFailure.Reason.BUILD_DIFFERS
+	if same_version(theirs["version"], own_version):
+		return NetFailure.Reason.NONE if theirs["stamp"] == own_stamp else NetFailure.Reason.BUILD_DIFFERS
+	if own_meets.has(theirs["version"]) or (theirs["meets"] as PackedStringArray).has(own_version):
+		return NetFailure.Reason.NONE
+	return NetFailure.Reason.VERSION_DIFFERS
 
 
 ## Whether two versions may meet: the same one, or one is a copy run from the source, whose number is the
@@ -116,7 +133,8 @@ static func _is_game_code(path: String) -> bool:
 	return false
 
 
-# {version, stamp}, both text; empty when `data` is not a hello.
+# {version, stamp, meets}: two texts and the releases named (none in a hello that names none); empty when `data`
+# is not a hello.
 static func _read(data: PackedByteArray) -> Dictionary:
 	if data.is_empty() or data.size() > MAX_HELLO_BYTES:
 		return {}
@@ -126,4 +144,9 @@ static func _read(data: PackedByteArray) -> Dictionary:
 	var said: Dictionary = parser.data
 	if not said.get("version") is String or not said.get("stamp") is String:
 		return {}
-	return {"version": said["version"], "stamp": said["stamp"]}
+	var named: PackedStringArray = []
+	if said.get("meets") is Array:
+		for release: Variant in (said["meets"] as Array).slice(0, MAX_MEETS):
+			if release is String and not (release as String).is_empty():
+				named.append(release)
+	return {"version": said["version"], "stamp": said["stamp"], "meets": named}

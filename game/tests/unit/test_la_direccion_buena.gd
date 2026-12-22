@@ -35,8 +35,9 @@ func after_each() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-# A host that is only a socket: it answers hellos with `hello` (nothing when empty).
-func _socket_host(hello: PackedByteArray) -> int:
+# A host that is only a socket: it answers hellos with `hello` (nothing when empty), and lets in whoever has
+# this copy's version when its own hello is this copy's, or anybody (`lets_in`).
+func _socket_host(hello: PackedByteArray, lets_in: bool = false) -> int:
 	_branch = Node.new()
 	add_child(_branch)
 	_host_api = SceneMultiplayer.new()
@@ -44,7 +45,7 @@ func _socket_host(hello: PackedByteArray) -> int:
 	get_tree().set_multiplayer(_host_api, _branch.get_path())
 	_host_api.auth_timeout = 0.0
 	_host_api.auth_callback = func(peer_id: int, data: PackedByteArray) -> void:
-		if NetVersion.compare(data) == NetFailure.Reason.NONE and hello == NetVersion.hello():
+		if NetVersion.compare(data) == NetFailure.Reason.NONE and (lets_in or hello == NetVersion.hello()):
 			_host_api.complete_auth(peer_id)
 	_host_api.peer_authenticating.connect(func(peer_id: int) -> void:
 		if not hello.is_empty():
@@ -173,6 +174,49 @@ func test_a_copy_from_the_source_meets_any_build_of_its_number() -> void:
 	var source: String = NetVersion.version()
 	assert_eq(NetVersion.compare(NetVersion.hello("%s.863" % source)), NetFailure.Reason.NONE)
 	assert_eq(NetVersion.compare(NetVersion.hello("%s.863" % source, "otro")), NetFailure.Reason.BUILD_DIFFERS)
+
+
+# nos-entendemos: the newer of two builds names the older, and both answer the same.
+func test_a_newer_build_meets_the_older_one_it_names() -> void:
+	var old: String = "0.1.900"
+	var newer: String = "0.1.950"
+	var named := PackedStringArray(["0.1.920", old])
+	var said_new: PackedByteArray = NetVersion.hello(newer, "nuevo", named)
+	var said_old: PackedByteArray = NetVersion.hello(old, "viejo", [])
+	assert_eq(NetVersion.compare(said_new, old, "viejo", []), NetFailure.Reason.NONE, "the older one believes it")
+	assert_eq(NetVersion.compare(said_old, newer, "nuevo", named), NetFailure.Reason.NONE, "the newer one knows it")
+	var stranger: String = "0.1.910"
+	assert_eq(NetVersion.compare(said_new, stranger, "viejo", []), NetFailure.Reason.VERSION_DIFFERS)
+	assert_eq(NetVersion.compare(NetVersion.hello(stranger, "viejo", []), newer, "nuevo", named), NetFailure.Reason.VERSION_DIFFERS)
+	assert_eq(NetVersion.compare(NetVersion.hello(newer, "otro", named), newer, "nuevo", named), NetFailure.Reason.BUILD_DIFFERS,
+			"one number with two games inside is still refused")
+	assert_eq(NetVersion.compare(NetVersion.hello("", "x", [""]), old, "viejo", []), NetFailure.Reason.VERSION_DIFFERS)
+
+
+func test_the_source_names_no_release() -> void:
+	assert_false(ProjectSettings.has_setting(NetVersion.MEETS_SETTING), "build.py writes it into one build")
+	assert_eq(NetVersion.meets(), PackedStringArray())
+
+
+# A copy from before nos-entendemos says no list; one to come may say more than today's.
+func test_a_hello_with_less_or_more_than_todays() -> void:
+	var before: Dictionary = {"version": NetVersion.version(), "stamp": NetVersion.stamp()}
+	assert_eq(NetVersion.compare(JSON.stringify(before).to_utf8_buffer()), NetFailure.Reason.NONE)
+	var after: Dictionary = {"version": "9.9.1", "stamp": "x", "meets": [3, null, "0.1.900"], "more": "y".repeat(2000)}
+	assert_eq(NetVersion.compare(JSON.stringify(after).to_utf8_buffer(), "0.1.900", "viejo", []), NetFailure.Reason.NONE)
+	after["meets"] = "0.1.900"
+	assert_eq(NetVersion.compare(JSON.stringify(after).to_utf8_buffer(), "0.1.900", "viejo", []), NetFailure.Reason.VERSION_DIFFERS)
+	var most := PackedStringArray()
+	most.resize(NetVersion.MAX_MEETS)
+	most.fill("10.10.100000-1a2b3c4")
+	assert_lt(NetVersion.hello("10.10.100000-1a2b3c4", NetVersion.stamp(), most).size(), NetVersion.MAX_HELLO_BYTES)
+
+
+func test_joining_a_newer_host_that_names_this_copy() -> void:
+	var named := PackedStringArray([NetVersion.version()])
+	NetManager.request_join(NetJoinTarget.at_address("127.0.0.1", _socket_host(NetVersion.hello("9.9.1", "x", named), true)))
+	watch_signals(NetManager)
+	assert_true(await wait_for_signal(NetManager.joined, 5.0))
 
 
 func test_the_same_number_with_another_game_inside() -> void:

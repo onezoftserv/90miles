@@ -35,6 +35,20 @@ class Versions(unittest.TestCase):
         presets = build.presets_with_version((ROOT / "game/export_presets.cfg").read_text(encoding="utf-8"), "0.1.863")
         self.assertEqual(presets.count('_version="0.1.863.0"'), 2)
 
+    def test_a_build_names_the_older_releases_it_meets(self):
+        # nos-entendemos: read by NetVersion.meets(), under its own setting.
+        real = (ROOT / "game/project.godot").read_text(encoding="utf-8")
+        rule = (ROOT / "game/scripts/net/net_version.gd").read_text(encoding="utf-8")
+        self.assertIn('MEETS_SETTING: String = "application/config/meets"', rule)
+        self.assertIn(f"MAX_MEETS: int = {build.MAX_MEETS}\n", rule)
+        self.assertNotIn("config/meets", real)
+        self.assertEqual(build.with_meets(real, []), real)
+        named = build.with_meets(build.with_version(real, "0.1.950"), ["0.1.920", "0.1.900-1a2b3c4"])
+        self.assertIn('config/version="0.1.950"\nconfig/meets=PackedStringArray("0.1.920", "0.1.900-1a2b3c4")\n', named)
+        for wrong in (["0.1"], ['0.1.9")'], ["0.1.9"] * (build.MAX_MEETS + 1)):
+            with self.assertRaises(build.BuildError):
+                build.with_meets(real, wrong)
+
     def test_the_project_names_two_numbers(self):
         # A copy run from the source is told by its two numbers (NetVersion.same_version).
         self.assertRegex(build.base_version((ROOT / "game/project.godot").read_text(encoding="utf-8")), r"^\d+\.\d+$")
