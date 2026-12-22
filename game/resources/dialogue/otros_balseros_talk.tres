@@ -225,6 +225,7 @@ speaker_id = &"otros_balseros"
 text_es = "¿De regalo? Coño, qué lindo. Eso ya no se ve."
 text_es_soft = "¿De regalo? Caramba, qué lindo. Eso ya no se ve."
 text_en = "A gift? Damn, that's sweet. You don't see that anymore."
+text_en_soft = "A gift? Well, that's sweet. You don't see that anymore."
 emotion = 7
 
 [sub_resource type="Resource" id="State_trade_gift"]
