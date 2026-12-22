@@ -130,6 +130,34 @@ texture_margin_bottom = 3.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxEmpty" id="paper_over"]
+
+[sub_resource type="StyleBoxFlat" id="credits_head"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 3.0
+draw_center = false
+border_width_bottom = 1
+border_color = Color(0.4, 0.22352941, 0.19215687, 0.5)
+
+[sub_resource type="StyleBoxEmpty" id="note_line"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="note_line_focus"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.96470588, 0.8627451, 0.70588235, 1)
+expand_margin_left = 3.0
+expand_margin_top = 1.0
+expand_margin_right = 3.0
+expand_margin_bottom = 1.0
+
 [sub_resource type="StyleBoxTexture" id="hud_note"]
 content_margin_left = 4.0
 content_margin_top = 3.0
@@ -292,9 +320,9 @@ axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
 [sub_resource type="StyleBoxTexture" id="scroll"]
-content_margin_left = 0.0
+content_margin_left = 3.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 3.0
 content_margin_bottom = 0.0
 texture = ExtResource("k_scroll_track")
 texture_margin_left = 2.0
@@ -442,6 +470,10 @@ CheckBox/styles/hover = SubResource("empty")
 CheckBox/styles/hover_pressed = SubResource("empty")
 CheckBox/styles/normal = SubResource("empty")
 CheckBox/styles/pressed = SubResource("empty")
+CreditsHead/base_type = &"CreditsLabel"
+CreditsHead/colors/font_color = Color(0.4, 0.22352941, 0.19215687, 1)
+CreditsHead/colors/font_shadow_color = Color(0, 0, 0, 0)
+CreditsHead/styles/normal = SubResource("credits_head")
 CreditsLabel/base_type = &"Label"
 CreditsLabel/colors/font_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 CreditsLabel/colors/font_shadow_color = Color(0, 0, 0, 0)
@@ -564,6 +596,19 @@ PanelHeading/colors/font_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 PanelHeading/colors/font_shadow_color = Color(0, 0, 0, 0)
 PaperBands/base_type = &"GridContainer"
 PaperBands/colors/band = Color(0.85098039, 0.62745098, 0.4, 0.4)
+NoteButton/base_type = &"Button"
+NoteButton/colors/font_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+NoteButton/colors/font_focus_color = Color(0.6745098, 0.19607843, 0.19607843, 1)
+NoteButton/colors/font_hover_color = Color(0.6745098, 0.19607843, 0.19607843, 1)
+NoteButton/colors/font_hover_pressed_color = Color(0.6745098, 0.19607843, 0.19607843, 1)
+NoteButton/colors/font_pressed_color = Color(0.6745098, 0.19607843, 0.19607843, 1)
+NoteButton/styles/focus = SubResource("note_line_focus")
+NoteButton/styles/hover = SubResource("note_line")
+NoteButton/styles/hover_pressed = SubResource("note_line")
+NoteButton/styles/normal = SubResource("note_line")
+NoteButton/styles/pressed = SubResource("note_line")
+PaperOver/base_type = &"PanelContainer"
+PaperOver/styles/panel = SubResource("paper_over")
 PaperInset/base_type = &"ScrollContainer"
 PaperInset/styles/panel = SubResource("hud_note")
 PanelLabel/base_type = &"Label"

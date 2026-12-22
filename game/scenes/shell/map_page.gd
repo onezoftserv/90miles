@@ -9,6 +9,9 @@ extends Control
 ## what this peer holds, sends nothing and changes nothing; with exactly 1 player, offline, it is the
 ## same page. It follows the run while open (a co-op run goes on under the menu). Esc, the gamepad
 ## back button and "Volver" close it.
+## las-paginas: a chart unfolded: a frame marked off in degrees, a rose, the coast in ink, and a picture for
+## each landmark, the same in the legend; the two pins stand on their tip. Once the whole island is known the
+## sea reaches the frame.
 
 signal back_requested
 
@@ -17,9 +20,19 @@ const TILE: float = 16.0
 const INK: Color = HudStyle.OUTLINE
 ## The legend's marks, left to right; "mate" only with a party.
 const LEGEND: Array[StringName] = [&"you", &"mate", &"raft", &"water", &"palm", &"bench", &"shelter", &"pool", &"sign"]
-const LEGEND_GAP_PX: float = 10.0
+const LEGEND_GAP_PX: float = 9.0
 const LEGEND_MARK_GAP_PX: float = 3.0
 const LEGEND_FONT_PX: int = 8
+## The marks that stand on their tip, on the point they mark.
+const PINS: Array[StringName] = [&"you", &"mate"]
+## The chart's frame: its band's width and the length of its light and dark pieces.
+const FRAME_PX: float = 4.0
+const FRAME_STEP_PX: int = 16
+## The coast's line, over the land's own colour.
+const COAST_ALPHA: float = 0.7
+const WATERS: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH, DataEnums.Terrain.REEF_FLAT, DataEnums.Terrain.CORAL]
+## Roofs nearer than this many cells to each other are one place.
+const ONE_ROOF_CELLS: int = 2
 
 var session: CoopSession = null
 var tuning: MapTuning = MapTuning.standard()
@@ -94,7 +107,7 @@ func at_sea() -> bool:
 func cell_px() -> int:
 	if keeper == null or keeper.layout == null or keeper.layout.size.x <= 0 or keeper.layout.size.y <= 0:
 		return tuning.cell_px_max
-	var room: Vector2 = _chart.size if _chart != null else Vector2.ZERO
+	var room: Vector2 = _chart.size - Vector2.ONE * 2.0 * (FRAME_PX + 1.0) if _chart != null else Vector2.ZERO
 	var fit: int = floori(minf(room.x / keeper.layout.size.x, room.y / keeper.layout.size.y))
 	return clampi(fit, maxi(tuning.cell_px_min, 1), maxi(tuning.cell_px_max, 1))
 
@@ -129,30 +142,105 @@ func party_marks() -> Array:
 
 
 func _draw_chart() -> void:
-	if keeper == null or keeper.layout == null:
-		return
+	var inside := Rect2(Vector2.ZERO, _chart.size).grow(-FRAME_PX)
+	if keeper != null and keeper.layout != null:
+		if keeper.charted or keeper.guided:
+			_chart.draw_rect(inside, _ink(DataEnums.Terrain.DEEP, MapKeeper.Known.CHARTED))
+		_draw_island()
+	_draw_frame(inside)
+
+
+func _draw_island() -> void:
 	var layout: IslandLayout = keeper.layout
 	var px: int = cell_px()
 	var origin: Vector2 = chart_origin(px)
-	var cell_size := Vector2(px, px)
 	for y: int in layout.size.y:
 		for x: int in layout.size.x:
 			var cell := Vector2i(x, y)
 			var known: MapKeeper.Known = keeper.known_at(cell)
-			if known == MapKeeper.Known.UNSEEN:
+			var terrain: DataEnums.Terrain = layout.terrain.terrain_at(cell)
+			if known == MapKeeper.Known.UNSEEN or not tuning.terrain_inks.has(terrain):
 				continue
-			var terrain: int = layout.terrain.terrain_at(cell)
-			if not tuning.terrain_inks.has(terrain):
-				continue
-			var ink: Color = tuning.terrain_inks[terrain]
-			if known == MapKeeper.Known.CHARTED:
-				ink.a *= tuning.charted_alpha
-			_chart.draw_rect(Rect2(origin + Vector2(cell) * px, cell_size), ink)
+			var box := Rect2(origin + Vector2(cell) * px, Vector2(px, px))
+			# The whole sea is there already when the charts drew it.
+			if known == MapKeeper.Known.SEEN or terrain != DataEnums.Terrain.DEEP:
+				_chart.draw_rect(box, _paper())
+				_chart.draw_rect(box, _ink(terrain, known))
+			if not WATERS.has(terrain) and px > 1:
+				_draw_coast(layout, cell, box, known)
+	var roofs: Array[Vector2i] = []
 	for mark: Dictionary in keeper.landmarks():
-		var center: Vector2 = origin + (Vector2(mark["cell"] as Vector2i) + Vector2(0.5, 0.5)) * px
-		_draw_mark(_chart, mark["kind"], center)
+		if mark["kind"] == MapKeeper.SHELTER:
+			roofs.append(mark["cell"])
+		else:
+			_draw_mark(_chart, mark["kind"], origin + (Vector2(mark["cell"] as Vector2i) + Vector2(0.5, 0.5)) * px)
+	for middle: Vector2 in places_of(roofs):
+		_draw_mark(_chart, MapKeeper.SHELTER, origin + (middle + Vector2(0.5, 0.5)) * px)
 	for mark: Array in party_marks():
 		_draw_mark(_chart, mark[0], Vector2(mark[1] as Vector2i))
+
+
+# The ink of `terrain`, lighter where only the charts showed it.
+func _ink(terrain: DataEnums.Terrain, known: MapKeeper.Known) -> Color:
+	var ink: Color = tuning.terrain_inks[terrain]
+	if known == MapKeeper.Known.CHARTED:
+		ink.a *= tuning.charted_alpha
+	return ink
+
+
+func _paper() -> Color:
+	return HudStyle.CREAM
+
+
+# A line on each side of a land `cell` that a known water cell touches.
+func _draw_coast(layout: IslandLayout, cell: Vector2i, box: Rect2, known: MapKeeper.Known) -> void:
+	var ink := Color(INK, COAST_ALPHA * (tuning.charted_alpha if known == MapKeeper.Known.CHARTED else 1.0))
+	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var next: Vector2i = cell + side
+		if keeper.known_at(next) == MapKeeper.Known.UNSEEN or not WATERS.has(layout.terrain.terrain_at(next)):
+			continue
+		var line := Rect2(box.position, Vector2(box.size.x, 1.0) if side.x == 0 else Vector2(1.0, box.size.y))
+		if side == Vector2i.DOWN:
+			line.position.y = box.end.y - 1.0
+		elif side == Vector2i.RIGHT:
+			line.position.x = box.end.x - 1.0
+		_chart.draw_rect(line, ink)
+
+
+## The middles of the places `cells` make: cells within ONE_ROOF_CELLS of each other are one house, not one a cell.
+static func places_of(cells: Array[Vector2i]) -> Array[Vector2]:
+	var middles: Array[Vector2] = []
+	var left: Array[Vector2i] = cells.duplicate()
+	while not left.is_empty():
+		var place: Array[Vector2i] = [left.pop_back()]
+		var at: int = 0
+		while at < place.size():
+			for i: int in range(left.size() - 1, -1, -1):
+				var apart: Vector2i = (left[i] - place[at]).abs()
+				if maxi(apart.x, apart.y) <= ONE_ROOF_CELLS:
+					place.append(left[i])
+					left.remove_at(i)
+			at += 1
+		var total := Vector2.ZERO
+		for cell: Vector2i in place:
+			total += Vector2(cell)
+		middles.append(total / float(place.size()))
+	return middles
+
+
+# The frame: a band of light and dark pieces between two lines, as on a chart's edge.
+func _draw_frame(inside: Rect2) -> void:
+	var whole := Rect2(Vector2.ZERO, _chart.size)
+	for bar: Rect2 in [Rect2(0.0, 0.0, whole.size.x, FRAME_PX), Rect2(0.0, inside.end.y, whole.size.x, FRAME_PX), Rect2(0.0, 0.0, FRAME_PX, whole.size.y), Rect2(inside.end.x, 0.0, FRAME_PX, whole.size.y)]:
+		_chart.draw_rect(bar, INK)
+	var pieces: int = int(whole.size.x) / FRAME_STEP_PX
+	for i: int in range(0, pieces, 2):
+		for y: float in [1.0, inside.end.y + 1.0]:
+			_chart.draw_rect(Rect2(FRAME_PX + float(i * FRAME_STEP_PX), y, minf(FRAME_STEP_PX, inside.end.x - FRAME_PX - float(i * FRAME_STEP_PX)), FRAME_PX - 2.0), _paper())
+	pieces = int(whole.size.y) / FRAME_STEP_PX
+	for i: int in range(0, pieces, 2):
+		for x: float in [1.0, inside.end.x + 1.0]:
+			_chart.draw_rect(Rect2(x, FRAME_PX + float(i * FRAME_STEP_PX), FRAME_PX - 2.0, minf(FRAME_STEP_PX, inside.end.y - FRAME_PX - float(i * FRAME_STEP_PX))), _paper())
 
 
 func _draw_legend() -> void:
@@ -167,25 +255,25 @@ func _draw_legend() -> void:
 		shown.append(kind)
 	var total: float = 0.0
 	for kind: StringName in shown:
-		total += _mark_px(kind) + LEGEND_MARK_GAP_PX + font.get_string_size(tuning.word(kind, locale), HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX).x + LEGEND_GAP_PX
+		total += _mark_size(kind).x + LEGEND_MARK_GAP_PX + font.get_string_size(tuning.word(kind, locale), HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX).x + LEGEND_GAP_PX
 	x = maxf((_legend.size.x - total + LEGEND_GAP_PX) * 0.5, 0.0)
 	for kind: StringName in shown:
-		var mark_size: float = _mark_px(kind)
-		_draw_mark(_legend, kind, Vector2(x + mark_size * 0.5, mid))
+		var mark_size: float = _mark_size(kind).x
+		_draw_mark(_legend, kind, Vector2(x + mark_size * 0.5, mid + (_mark_size(kind).y * 0.5 if PINS.has(kind) else 0.0)))
 		x += mark_size + LEGEND_MARK_GAP_PX
 		var words: String = tuning.word(kind, locale)
 		_legend.draw_string(font, Vector2(x, mid + LEGEND_FONT_PX * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX, INK)
 		x += font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX).x + LEGEND_GAP_PX
 
 
-# A square mark of `kind` centred on `center`, outlined in ink when it is bigger than 2 pixels.
-func _draw_mark(on: Control, kind: StringName, center: Vector2) -> void:
-	var side: float = _mark_px(kind)
-	var box := Rect2((center - Vector2(side, side) * 0.5).floor(), Vector2(side, side))
-	if side > 2.0:
-		on.draw_rect(box.grow(1.0), INK)
-	on.draw_rect(box, tuning.mark_inks.get(kind, INK))
+# The picture of `kind`: a pin with its tip on `at`, anything else with its middle there.
+func _draw_mark(on: Control, kind: StringName, at: Vector2) -> void:
+	var art: Texture2D = tuning.mark_art.get(kind)
+	if art != null:
+		var extent: Vector2 = art.get_size()
+		on.draw_texture(art, (at - Vector2(extent.x * 0.5, extent.y if PINS.has(kind) else extent.y * 0.5)).round())
 
 
-func _mark_px(kind: StringName) -> float:
-	return float(maxi(tuning.mark_px.get(kind, 3), 1))
+func _mark_size(kind: StringName) -> Vector2:
+	var art: Texture2D = tuning.mark_art.get(kind)
+	return art.get_size() if art != null else Vector2.ZERO

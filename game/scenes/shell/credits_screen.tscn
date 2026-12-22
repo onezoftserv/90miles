@@ -20,13 +20,16 @@ offset_bottom = 344.0
 
 [node name="Box" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Heading" type="Label" parent="Panel/Box"]
 layout_mode = 2
 theme_type_variation = &"PanelHeading"
 text = "Créditos"
 horizontal_alignment = 1
+
+[node name="Rule" type="HSeparator" parent="Panel/Box"]
+layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Panel/Box"]
 unique_name_in_owner = true
@@ -38,7 +41,7 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="About" type="Label" parent="Panel/Box/Scroll/List"]
 unique_name_in_owner = true
@@ -50,31 +53,31 @@ autowrap_mode = 2
 [node name="AttributionHeading" type="Label" parent="Panel/Box/Scroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CreditsLabel"
+theme_type_variation = &"CreditsHead"
 text = "Con licencia CC BY 4.0"
 horizontal_alignment = 1
 
 [node name="Attribution" type="VBoxContainer" parent="Panel/Box/Scroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="CourtesyHeading" type="Label" parent="Panel/Box/Scroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CreditsLabel"
+theme_type_variation = &"CreditsHead"
 text = "Gracias también a"
 horizontal_alignment = 1
 
 [node name="Courtesy" type="VBoxContainer" parent="Panel/Box/Scroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="FontsHeading" type="Label" parent="Panel/Box/Scroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CreditsLabel"
+theme_type_variation = &"CreditsHead"
 text = "Fuentes"
 horizontal_alignment = 1
 
@@ -86,7 +89,7 @@ theme_override_constants/separation = 6
 [node name="EngineHeading" type="Label" parent="Panel/Box/Scroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CreditsLabel"
+theme_type_variation = &"CreditsHead"
 text = "Motor del juego"
 horizontal_alignment = 1
 

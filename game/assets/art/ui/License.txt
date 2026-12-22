@@ -10,6 +10,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lobby_raft.png (368x60: a deck of logs over two inner tubes with a patched sail, an oar and a jug, on the sea), drawn by tools/art/lobby.py in the master palette
 
+Work: 90 Millas notebook and chart (las-paginas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: libreta_open.png and chart_sheet.png (580x322), chart_rose.png, route_*.png and chart_*.png (the marks of the route and of the map), drawn by tools/art/libreta.py in the master palette
+
 Work: 90 Millas HUD window kit
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

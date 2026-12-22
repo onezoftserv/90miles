@@ -543,6 +543,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"album_killed": PackedStringArray(" (cazado)", " (hunted)"),
 &"album_unseen": PackedStringArray("· Te faltan %d por ver.", "· %d still to see."),
 &"libreta_route": PackedStringArray("La ruta", "The route"),
+&"libreta_more": PackedStringArray("▼ Más abajo", "▼ More below"),
 &"libreta_title": PackedStringArray("La libreta", "The libreta"),
 &"launch_day_hint": PackedStringArray("Sal de noche o con turbonada.", "Leave at night or in a squall."),
 &"companion_stays": PackedStringArray("%s se queda", "%s stays behind"),

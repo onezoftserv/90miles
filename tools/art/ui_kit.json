@@ -14,7 +14,7 @@
   {"name": "button_pressed", "kind": "window", "size": [10, 10], "margin": 3, "outline": "#222034", "light": "#3f3f74", "dark": "#639bff", "fill": "#3f3f74"},
   {"name": "focus_ring", "kind": "focus", "size": [6, 6], "margin": 2, "colour": "#fbf236"},
   {"name": "line_edit", "kind": "window", "size": [8, 8], "margin": 3, "outline": "#222034", "light": "#c08a5a", "dark": "#ffedde", "fill": "#ffedde"},
-  {"name": "scroll_track", "kind": "window", "size": [6, 6], "margin": 2, "outline": "#222034", "light": "#3f3f74", "dark": "#3f3f74", "fill": "#3f3f74"},
+  {"name": "scroll_track", "kind": "window", "size": [6, 6], "margin": 2, "outline": "#45283c", "light": "#663931", "dark": "#663931", "fill": "#663931"},
   {"name": "scroll_grabber", "kind": "window", "size": [6, 8], "margin": 3, "outline": "#222034", "light": "#eec39a", "dark": "#8f563b", "fill": "#d9a066"},
   {"name": "check_off", "kind": "box", "size": [9, 9], "outline": "#222034", "fill": "#ffedde"},
   {"name": "check_on", "kind": "box", "size": [9, 9], "outline": "#222034", "fill": "#ffedde",

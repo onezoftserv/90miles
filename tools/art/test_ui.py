@@ -119,7 +119,7 @@ class RealKit(UiBase):
         self.check_window("button_hover", "#222034", "#cbdbfc", "#3f3f74", "#306082")
         self.check_window("button_pressed", "#222034", "#3f3f74", "#639bff", "#3f3f74")
         self.check_window("line_edit", "#222034", "#c08a5a", "#ffedde", "#ffedde")
-        self.check_window("scroll_track", "#222034", "#3f3f74", "#3f3f74", "#3f3f74")
+        self.check_window("scroll_track", "#45283c", "#663931", "#663931", "#663931")
         self.check_window("scroll_grabber", "#222034", "#eec39a", "#8f563b", "#d9a066")
 
     def test_the_menus_pictures_are_outlined_and_told_apart(self):
