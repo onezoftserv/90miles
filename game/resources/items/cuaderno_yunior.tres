@@ -18,7 +18,7 @@ script = ExtResource("2_entry")
 id = &"composicion"
 heading_es = "Composición: Mis vacaciones"
 heading_en = "Composition: My vacation"
-body_es = "Este año fuimos a la playa de noche. No llevamos cubo ni palita. Mi mamá me abrochó el pullover hasta arriba y no me dijo que tuviera cuidado. Me dijo que comiera."
+body_es = "Este año fuimos a la playa de noche. No llevamos cubo ni palita. Mi mamá me abrochó el pulóver hasta arriba y no me dijo que tuviera cuidado. Me dijo que comiera."
 body_en = "This year we went to the beach at night. We took no bucket and no shovel. My mom buttoned my shirt to the top and didn't tell me to be careful. She told me to eat."
 
 [sub_resource type="Resource" id="Entry_ciencias"]
@@ -26,7 +26,7 @@ script = ExtResource("2_entry")
 id = &"ciencias"
 heading_es = "Ciencias Naturales"
 heading_en = "Natural sciences"
-body_es = "El cangrejo camina de la'o porque pa'lante se le enredan las patas. Lo comprobé con doce cangrejos. El trece me comprobó a mí. Dibujo: mi dedo."
+body_es = "El cangrejo camina de lao porque pa'lante se le enredan las patas. Lo comprobé con doce cangrejos. El trece me comprobó a mí. Dibujo: mi dedo."
 body_en = "The crab walks sideways because its legs tangle going forward. I tested it on twelve crabs. The thirteenth tested me. Drawing: my finger."
 
 [sub_resource type="Resource" id="Entry_asistencia"]

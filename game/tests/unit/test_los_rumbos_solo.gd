@@ -74,7 +74,7 @@ func test_a_lone_player_turns_the_heading_and_sails_there() -> void:
 	assert_eq(post.look(), RumboPost.LOOK_LEFT)
 	assert_true(post.enabled)
 	assert_eq(post.hold_time_s, RumboPost.HOLD_S)
-	assert_eq(InteractPrompt.head_text(post, body, "E", HudText.load_default(), "es"), "[E] Cambiar rumbo (ahora: %s)" % Journey.island_name(offers[0]))
+	assert_eq(InteractPrompt.head_text(post, body, "E", HudText.load_default(), "es"), "[E] Cambiar el rumbo (ahora: %s)" % Journey.island_name(offers[0]))
 	assert_eq(shell.travel.next_id(), offers[0], "unchosen, the first offer")
 	# A hold at the post turns the heading to the other cay, and the board with it.
 	post.use(body)

@@ -115,7 +115,7 @@ func test_a_pickup_landing_nearer_mid_climb_leaves_the_prompt_on_the_palm() -> v
 	var coconut := session.spawn_pickup(&"coco", 1, body.global_position)
 	_step(body, 0.5)
 	assert_same(hud.prompt.target, palm.interactable, "the prompt stays on the palm")
-	assert_eq(hud.prompt.lines()[0], "[E] Trepar Mata de coco")
+	assert_eq(hud.prompt.lines()[0], "[E] Trepar la mata de coco")
 	assert_almost_eq(hud.prompt.ring.value, 0.75, 0.001, "and its ring keeps filling")
 	_step(body, 0.5)
 	assert_eq(body.inventory.count_id(&"coco"), 1, "the palm's coconut arrives at 2 s")

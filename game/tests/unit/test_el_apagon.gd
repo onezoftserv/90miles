@@ -211,7 +211,7 @@ func test_it_stands_at_the_shed_and_will_not_start_without_a_jug() -> void:
 	assert_eq(generator.starts, 0)
 	var words := HudText.load_default()
 	assert_eq(words.prompt_verb(&"generator_no_fuel", "es"), "Falta combustible")
-	assert_eq(words.prompt_label(&"generator_no_fuel", "es"), "para la planta")
+	assert_eq(words.prompt_label(&"generator_no_fuel", "es"), "pa' la planta")
 	assert_eq(words.prompt_verb(&"start_generator", "es"), "Arrancar")
 	assert_eq(words.prompt_label(&"start_generator", "en"), "the generator")
 
@@ -230,7 +230,7 @@ func test_a_full_jug_poured_in_runs_it_one_night() -> void:
 	assert_almost_eq(generator.fuel_s, 300.0, 0.0001, "4 uses of 75 s")
 	assert_eq(generator.prompt_id_for(me), &"stop_generator")
 	assert_almost_eq(generator.hold_time_for(me), 0.5, 0.0001)
-	assert_eq(generator.prompt_target(me, "es"), "la planta (combustible para 10 h)")
+	assert_eq(generator.prompt_target(me, "es"), "la planta (combustible pa' 10 h)")
 	assert_eq(generator.prompt_target(me, "en"), "the generator (fuel for 10 h)")
 
 

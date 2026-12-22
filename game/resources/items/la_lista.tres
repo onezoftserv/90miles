@@ -18,7 +18,7 @@ script = ExtResource("2_entry")
 id = &"la_escalera"
 heading_es = "Subiendo la escalera"
 heading_en = "Up the stairs"
-body_es = "Maritza, seis meses. Al la'o, con la misma letra y otro clavo: «Maritza Lucía. Nació allá. Pasé a avisar». Es la única raya que alguien vino a terminar."
+body_es = "Maritza, seis meses. Al lao, con la misma letra y otro clavo: «Maritza Lucía. Nació allá. Pasé a avisar». Es la única raya que alguien vino a terminar."
 body_en = "Maritza, six months. Beside it, same hand, another nail: \"Maritza Lucía. Born over there. Came by to let you know.\" It's the only mark somebody came back to finish."
 
 [sub_resource type="Resource" id="Entry_arriba"]
@@ -26,7 +26,7 @@ script = ExtResource("2_entry")
 id = &"arriba"
 heading_es = "Arriba, donde da la luz"
 heading_en = "At the top, in the light"
-body_es = "Hay nombres tacha'os con cuidado, por la misma mano. No son muchos. Debajo dice: «A estos los nombro yo todas las noches, que no se me vaya ninguno»."
+body_es = "Hay nombres tachaos con cuidado, por la misma mano. No son muchos. Debajo dice: «A estos los nombro yo todas las noches, que no se me vaya ninguno»."
 body_en = "Some names are crossed out with care, all by the same hand. There aren't many. Underneath: \"These I say aloud every night, so none of them slips away.\""
 
 [sub_resource type="Resource" id="Entry_el_hueco"]
@@ -34,7 +34,7 @@ script = ExtResource("2_entry")
 id = &"el_hueco"
 heading_es = "Al final"
 heading_en = "At the end"
-body_es = "Queda un pedazo de pared limpio, y un clavo colga'o de un hilo."
+body_es = "Queda un pedazo de pared limpio, y un clavo colgao de un hilo."
 body_en = "There's a clean bit of wall left, and a nail hanging from a thread."
 
 [sub_resource type="Resource" id="Use_read"]
@@ -50,7 +50,7 @@ pick_mode = 2
 entries = Array[ExtResource("2_entry")]([SubResource("Entry_los_primeros"), SubResource("Entry_la_escalera"), SubResource("Entry_arriba"), SubResource("Entry_el_hueco")])
 generation = 0
 sprite = ExtResource("icon")
-description_es = "Hojas donde alguien copió los nombres raspa'os en la pared del faro, antes de que el salitre se los comiera. Hay espacio al final."
+description_es = "Hojas donde alguien copió los nombres raspaos en la pared del faro, antes de que el salitre se los comiera. Hay espacio al final."
 description_en = "Sheets where someone copied the names scratched on the lighthouse wall, before the salt ate them. There's room at the end."
 category = 8
 tags = Array[int]([8])

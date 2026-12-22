@@ -17,7 +17,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"el_loco_greet_2"
 speaker_id = &"el_loco"
-text_es = "Me dicen el loco de la radio. Loco no: informa'o. El loco es el que se cree el noticiero."
+text_es = "Me dicen el loco de la radio. Loco no: informao. El loco es el que se cree el noticiero."
 text_en = "They call me the radio loco. Not loco: informed. The loco is whoever believes the news."
 emotion = 5
 
@@ -37,7 +37,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_1"), SubRe
 script = ExtResource("3_line")
 id = &"el_loco_chat_1"
 speaker_id = &"el_loco"
-text_es = "Noticias de Radio Bemba: en el cayo de al la'o hay un barco de pesca que para. En el otro hay uno que no para. Cuál es cuál, eso no lo dijeron."
+text_es = "Noticias de Radio Bemba: en el cayo de al lao hay un barco de pesca que para. En el otro hay uno que no para. Cuál es cuál, eso no lo dijeron."
 text_en = "News from Radio Bemba: on the next cay there's a fishing boat that stops. On the other there's one that doesn't. Which is which, they didn't say."
 emotion = 5
 
@@ -76,7 +76,7 @@ text_en = "When it rains, the rock pools fill up. The radio doesn't say that, I 
 script = ExtResource("3_line")
 id = &"el_loco_chat_6"
 speaker_id = &"el_loco"
-text_es = "Cuida'o arriba en el risco, que el viento empuja y abajo no hay arena: hay agua honda. Las gaviotas, en cambio, van y vienen sin papeles."
+text_es = "Cuidao arriba en el risco, que el viento empuja y abajo no hay arena: hay agua honda. Las gaviotas, en cambio, van y vienen sin papeles."
 text_en = "Careful up on the cliff: the wind pushes, and down below there's no sand, there's deep water. The gulls, meanwhile, come and go without papers."
 
 [sub_resource type="Resource" id="Line_el_loco_chat_7"]

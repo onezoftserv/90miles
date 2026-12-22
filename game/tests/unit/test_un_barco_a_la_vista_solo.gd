@@ -15,7 +15,7 @@ const LAND_S: float = 20.0
 const SEEDS: Array[int] = [1, 2, 4, 5, 10, 38]
 ## Half a screen (640 px): what lies farther than this from the player is out of the picture.
 const HALF_SCREEN_TILES: int = 20
-const LINE_ES: String = "Allá pa'l este se ve un carguero trepa'o en el arrecife. Ahí adentro algo bueno tiene que quedar."
+const LINE_ES: String = "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar."
 const LINE_EN: String = "Way over east there's a freighter up on the reef. There's got to be something good left in there."
 
 

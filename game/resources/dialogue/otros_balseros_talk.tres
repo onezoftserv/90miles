@@ -24,7 +24,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_greet_3"
 speaker_id = &"otros_balseros"
-text_es = "Las matas de coco son del que llegue primero, eso queda claro. Pero lo que tenemos ahí amontona'o se cambia, si traen algo."
+text_es = "Las matas de coco son del que llegue primero, eso queda claro. Pero lo que tenemos ahí amontonao se cambia, si traen algo."
 text_en = "The coconut palms belong to whoever gets there first, let's be clear. But what's in that pile we'll swap, if you've got something."
 
 [sub_resource type="Resource" id="State_greet"]
@@ -56,7 +56,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_active_1"
 speaker_id = &"otros_balseros"
-text_es = "¿Y la soga? Aquí seguimos, amarra'os con cordones de zapato."
+text_es = "¿Y la soga? Aquí seguimos, amarraos con cordones de zapato."
 text_en = "And the rope? We're still here, lashed together with shoelaces."
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_active_2"]
@@ -156,7 +156,7 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"otros_balseros_chat_4"
 speaker_id = &"otros_balseros"
-text_es = "Dicen que del otro la'o te preguntan en qué trabajabas. Yo voy a decir que en resolver."
+text_es = "Dicen que del otro lao te preguntan en qué trabajabas. Yo voy a decir que en resolver."
 text_en = "They say on the other side they ask what you did for a living. I'm going to say: getting by."
 
 [sub_resource type="Resource" id="Line_otros_balseros_chat_5"]
@@ -339,7 +339,7 @@ emotion = 3
 script = ExtResource("3_line")
 id = &"otros_balseros_robbed_talk_2"
 speaker_id = &"otros_balseros"
-text_es = "Yo pensé que de la isla se salía pa' dejar eso atrás. Y mira: venía en la balsa de al la'o."
+text_es = "Yo pensé que de la isla se salía pa' dejar eso atrás. Y mira: venía en la balsa de al lao."
 text_en = "I thought you left the island to leave that behind. And look: it was on the raft next door."
 emotion = 2
 

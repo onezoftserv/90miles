@@ -12,7 +12,7 @@ hold_s = 12.0
 
 [resource]
 script = ExtResource("1_route")
-description_es = "El bote de remos del farero, amarrao al muelle con agua de lluvia hasta los bancos. Hay que achicarlo y ponerle dos remos: se tallan ahí mismo de un palo de madera dura, o sirve un remo pala. Va más lento que la balsa, pero tiene borda: el chubasco no tira a nadie al agua."
+description_es = "El bote de remos del farero, amarrao al muelle con agua de lluvia hasta los bancos. Hay que achicarlo y ponerle dos remos: se tallan ahí mismo de un palo de madera dura, o sirve un remo pala. Va más lento que la balsa, pero tiene borda: la turbonada no tira a nadie al agua."
 description_en = "The lighthouse keeper's rowboat, tied at the dock with rainwater up to the seats. Bail it and give it two oars: shape them on the spot from a piece of hardwood, or a shovel oar will do. Slower than the raft, but it has sides: a squall throws nobody into the water."
 capacity_mode = 0
 board_radius_tiles = 5

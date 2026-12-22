@@ -238,7 +238,7 @@ dialogue_state = &"ending_table"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Doce años, de Santa Cruz del Norte. La balsa del tío se partió la primera noche y él llegó nadando a un cayo. Lleva once días escondido, comiendo uvas caletas, con un teléfono muerto que pone al sol pa' que cargue."
+description_es = "Doce años, de Santa Cruz del Norte. La balsa del tío se partió la primera noche y él llegó nadando a un cayo. Lleva once días escondido, comiendo uvas caleta, con un teléfono muerto que pone al sol pa' que cargue."
 description_en = "Twelve, from Santa Cruz del Norte. His uncle's raft split on the first night and he swam to a cay. Eleven days hiding there on sea grapes, with a dead phone he sets in the sun to charge."
 category = 0
 age = 12

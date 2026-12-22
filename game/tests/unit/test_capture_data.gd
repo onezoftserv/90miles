@@ -8,7 +8,7 @@ extends GutTest
 const FIXTURES: String = "res://tests/fixtures/content"
 const BROKEN: String = "res://tests/fixtures/squad_broken"
 const TOLERANCE: float = 0.000001
-const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "saca'o", "pasa'o"]
+const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "sacao", "pasao"]
 
 
 func _boat() -> CreatureData:

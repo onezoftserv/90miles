@@ -223,7 +223,7 @@ func test_gear_says_what_it_gives_and_cooking_stays_off_the_card() -> void:
 	assert_eq(hat.lines[0], _item(&"straw_hat").name_es)
 	assert_string_contains(hat.text(), "Ponerse")
 	assert_string_contains(hat.text(), "Puesto: calor -30%")
-	assert_string_contains(hat.text(), "el turbión se lo lleva")
+	assert_string_contains(hat.text(), "la turbonada se lo lleva")
 	var raw := _card(&"fish_raw").text()
 	assert_false(raw.contains(_item(&"fish_cooked").name_es), "no cooking promise:\n%s" % raw)
 

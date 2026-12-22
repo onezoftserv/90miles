@@ -43,14 +43,14 @@ script = ExtResource("3_quest")
 id = &"turista_el_coco"
 name_es = "Una rayita"
 name_en = "One bar"
-description_es = "Gary presta su teléfono de satélite un minuto, por un coco. Alguien del otro la'o va a oír que siguen vivos."
+description_es = "Gary presta su teléfono de satélite un minuto, por un coco. Alguien del otro lao va a oír que siguen vivos."
 description_en = "Gary lends his satellite phone for a minute, for a coconut. Someone on the other end will hear you're still alive."
 steps = Array[ExtResource("4_step")]([SubResource("Step_bring")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_call")])
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Gary, un canadiense colora'o de sol con una pulsera de todo incluido y un teléfono de satélite con una rayita."
+description_es = "Gary, un canadiense colorao de sol con una pulsera de todo incluido y un teléfono de satélite con una rayita."
 description_en = "Gary, a sunburned Canadian with an all-inclusive wristband and a satellite phone with one bar."
 category = 2
 age = 52

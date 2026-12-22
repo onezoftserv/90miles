@@ -230,7 +230,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_death_other_1"), SubResour
 script = ExtResource("3_dl")
 id = &"death_rock_1"
 speaker_id = &"narrator"
-text_es = "Le gritaron '¡piedra al frente!' y creyó que era otro discurso."
+text_es = "Le gritaron «¡piedra al frente!» y creyó que era otro discurso."
 text_en = "They yelled \"rock ahead!\" and it sounded like one more speech."
 emotion = 5
 

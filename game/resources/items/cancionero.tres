@@ -20,7 +20,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_teach")])
 [resource]
 script = ExtResource("2_item")
 sprite = ExtResource("icon")
-description_es = "Una hoja de cancionero con los acordes a lápiz y, debajo, un dibujito: dos cocos secos con piedrecitas adentro y un palo. 'Pa' cuando se partan las cuerdas.' Quien la lea aprende las maracas de coco; después pásasela a otro."
+description_es = "Una hoja de cancionero con los acordes a lápiz y, debajo, un dibujito: dos cocos secos con piedrecitas adentro y un palo. «Pa' cuando se partan las cuerdas». Quien la lea aprende las maracas de coco; después pásasela a otro."
 description_en = "A songbook page with the chords in pencil and, below, a little drawing: two dry coconuts with pebbles inside and a stick. \"For when the strings break.\" Whoever reads it learns the coconut maracas; then pass it on."
 category = 8
 tags = Array[int]([8])
