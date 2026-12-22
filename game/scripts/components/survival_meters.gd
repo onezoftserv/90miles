@@ -224,7 +224,11 @@ var last_stand: bool = false:
 ## sees it.
 var death_cause: StringName = &""
 
-## Permadeath for the run. Set once; emits died.
+## el-que-vuelve: this player has died and come back this run, so the next death is the last. Synced.
+var came_back: bool = false
+
+## Dead: for the rest of the run, or until the party's next landing if they have not come back yet
+## (el-que-vuelve). Emits died.
 var dead: bool = false:
 	set(value):
 		if value == dead:
@@ -527,6 +531,19 @@ func sleep_night() -> void:
 func restore_all() -> void:
 	if dead or downed or last_stand:
 		return
+	_wash_off()
+	thirst = MAX_VALUE
+	hunger = MAX_VALUE
+	energy = MAX_ENERGY
+	heat = 0.0
+	sunstroke = false
+	morale = morale_ceiling
+	health = health_max
+	_update_states()
+
+
+# Nothing done to this body before now goes on.
+func _wash_off() -> void:
 	_timed.clear()
 	_delayed_effects.clear()
 	_delayed_left_s.clear()
@@ -540,14 +557,41 @@ func restore_all() -> void:
 	vision_left_s = 0.0
 	_vision_doses = 0
 	_dose_left_s = 0.0
-	thirst = MAX_VALUE
-	hunger = MAX_VALUE
-	energy = MAX_ENERGY
+
+
+## Host, el-que-vuelve (survival-meters "Back once"): a dead player lives again, once a run, with
+## `with_health` and the other meters at `with_meters`, and nothing left of what killed them. Returns
+## false, changing nothing, for the living and for whoever has already come back.
+func come_back(with_health: float, with_meters: float) -> bool:
+	if not dead or came_back:
+		return false
+	_wash_off()
+	luto_marks = PackedInt32Array()
+	morale_ceiling = MAX_VALUE
 	heat = 0.0
 	sunstroke = false
-	morale = morale_ceiling
-	health = health_max
+	thirst = with_meters
+	hunger = with_meters
+	energy = with_meters
+	morale = with_meters
+	health = minf(with_health, health_max)
+	health_owed = 0.0
+	stand_again()
 	_update_states()
+	return true
+
+
+## Every peer, el-que-vuelve: the marks of the death go. A client's copy does this as the party lands,
+## ahead of the sync, so nothing on that landing takes the player for dead.
+func stand_again() -> void:
+	came_back = true
+	downed_time_left_s = 0.0
+	_last_harm = &""
+	_down_cause = &""
+	death_cause = &""
+	downed = false
+	last_stand = false
+	dead = false
 
 
 ## rest-and-sleep "La siesta": one host step of lying at rest. `energy_per_s` comes back (never past

@@ -123,6 +123,8 @@ func test_a_dead_player_watches_a_rider_at_sea_and_on_the_next_island() -> void:
 	assert_not_null(crossing)
 	if crossing == null:
 		return
+	# el-que-vuelve: Yuni has come back once already, so this death is for good.
+	host.body(CoopSession.HOST_ID).meters.came_back = true
 	host.body(CoopSession.HOST_ID).meters.dead = true
 	var papo := host.body(papo_id)
 	assert_true(await wait_until(_watching(yuni_hud, papo), TIMEOUT_S), "the dead Yuni watches Papo in the crossing")

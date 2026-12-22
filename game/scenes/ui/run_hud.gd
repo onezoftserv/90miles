@@ -65,6 +65,10 @@ const RAFT_CHIP_GAP_PX: float = 2.0
 ## los-restos: how long the notice row says the landing took the raft apart (it outlasts the
 ## travel fade it starts under).
 const SALVAGE_NOTICE_S: float = 6.0
+## el-que-vuelve: how long after a teammate's death the living read that they can come back (the death
+## itself has no words), and how long the lines about coming back stay.
+const RETURN_WORD_AFTER_S: float = 5.0
+const RETURN_NOTICE_S: float = 6.0
 ## en-la-mala: how long the notice row says Ánimo's new mark ("Ánimo: Bajón").
 const ANIMO_NOTICE_S: float = 3.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
@@ -130,6 +134,9 @@ var list_open: bool = false
 var world_view: Control = null
 ## Whom the local player watches while dead or waiting (ui-shell "Spectating a teammate").
 var spectate: SpectateView = SpectateView.new()
+# el-que-vuelve: the lines about coming back still to be said.
+var _return_lines: Array[String] = []
+var _return_said: String = ""
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
 var _thieves_told: Dictionary[StringName, bool] = {}
@@ -398,6 +405,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	identify_watch.bind(session, notice)
 	# los-restos: the raft the landing took apart, on the notice row.
 	session.raft_salvaged.connect(_on_raft_salvaged)
+	session.friends_back.connect(_on_friends_back)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -408,6 +416,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	add_child(body_tells)
 	move_child(body_tells, 0)
 	body_tells.bind(self, session, local_peer_id, is_solo)
+	body_tells.moment_started.connect(_on_moment)
 	for peer_id: int in session.peer_ids():
 		_follow(peer_id)
 	refresh()
@@ -458,6 +467,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if session != null:
 		_follow_raft()
+		_say_returns()
 		refresh()
 
 
@@ -1104,6 +1114,43 @@ func _step_spectate(event: InputEvent) -> bool:
 func _on_raft_salvaged() -> void:
 	if is_instance_valid(session):
 		notice.show_line(_text.line(&"raft_salvaged", CoopSession.locale_of(session)), SALVAGE_NOTICE_S, HudNotice.Priority.ALERT)
+
+
+# el-que-vuelve: a teammate died and may come back; the living read it once the moment has passed.
+func _on_moment(peer_id: int, dead: bool) -> void:
+	if solo or not dead or peer_id == local_peer:
+		return
+	await get_tree().create_timer(RETURN_WORD_AFTER_S, false).timeout
+	if not is_instance_valid(session) or not is_instance_valid(_local_body) or _local_body.meters.dead:
+		return
+	if ComeBack.waits(session.body(peer_id)) and ComeBack.has_landing(session):
+		_say_return(&"friend_returns_next", session.player_name(peer_id))
+
+
+# el-que-vuelve: who came back with this landing.
+func _on_friends_back(peers: Array[int]) -> void:
+	for peer_id: int in peers:
+		if peer_id == local_peer:
+			_say_return(&"returned_self")
+		else:
+			_say_return(&"returned_friend", session.player_name(peer_id))
+
+
+func _say_return(key: StringName, named: String = "") -> void:
+	var line: String = _text.line(key, CoopSession.locale_of(session))
+	_return_lines.append(line if named.is_empty() else line % named)
+
+
+# Said one at a time once the landing's black is gone. An alert on show (the fork ahead) is said after.
+func _say_returns() -> void:
+	if _return_lines.is_empty() or screen_covered() or notice.shown_priority() > HudNotice.Priority.ALERT:
+		return
+	if notice.shown_priority() == HudNotice.Priority.ALERT:
+		if notice.shown_text() == _return_said:
+			return
+		_return_lines.append(notice.shown_text())
+	_return_said = _return_lines.pop_front()
+	notice.show_line(_return_said, RETURN_NOTICE_S, HudNotice.Priority.ALERT)
 
 
 # en-la-mala: the local player's own Ánimo mark, said as news when it comes or changes (a watched
