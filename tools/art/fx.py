@@ -14,6 +14,10 @@ Piece kinds ("pieces" is a list of objects with a "name" and a "kind"):
 - shadow: {size: [w, h], colour, alpha}: a filled ellipse (by pixel centre) in `colour` at
   `alpha` (1-254), the soft drop shadow kind; it belongs in the shadows folder, the only one that
   may hold partial alpha besides decals.
+- tube: {size: [w, h], hole: [w, h], outline, base, light}: an inner tube lying on the water, an oval
+  with an oval hole, two frames side by side: the half behind whoever is in it (above the middle
+  row), then the half in front. Its edges take `outline`, the row under its upper edge `light`, the
+  rest `base`.
 
 Usage: python -I tools/art/fx.py [--recipe tools/art/fx.json] [--out game/assets/art]
        [--palette game/assets/art/palette/master_palette.png]
@@ -139,7 +143,36 @@ def draw_shadow(piece):
     return image
 
 
-KINDS = {"ring": draw_ring, "shadow": draw_shadow}
+def draw_tube(piece):
+    size, hole = need(piece, "size"), need(piece, "hole")
+    for name, box in (("size", size), ("hole", hole)):
+        if not (isinstance(box, list) and len(box) == 2 and all(isinstance(v, int) and v >= 1 for v in box)):
+            raise FxError(f"piece {piece['name']!r}: {name} must be [w, h] in whole pixels")
+    w, h = size
+    if hole[0] >= w - 3 or hole[1] >= h - 3:
+        raise FxError(f"piece {piece['name']!r}: the hole leaves no rubber round it")
+    outline, base, light = (rgba(need(piece, key)) for key in ("outline", "base", "light"))
+
+    def within(x, y, box):
+        return ((x + 0.5 - w / 2.0) / (box[0] / 2.0)) ** 2 + ((y + 0.5 - h / 2.0) / (box[1] / 2.0)) ** 2 <= 1.0
+
+    def rubber(x, y):
+        return 0 <= x < w and 0 <= y < h and within(x, y, size) and not within(x, y, hole)
+
+    def edge(x, y):
+        return not all(rubber(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+    image = png.blank(w * 2, h)
+    for y in range(h):
+        frame = 0 if y + 0.5 < h / 2.0 else 1
+        for x in range(w):
+            if rubber(x, y):
+                lit = rubber(x, y - 1) and edge(x, y - 1)
+                image.set(frame * w + x, y, outline if edge(x, y) else light if lit else base)
+    return image
+
+
+KINDS = {"ring": draw_ring, "shadow": draw_shadow, "tube": draw_tube}
 
 
 def load_recipe(path=DEFAULT_RECIPE):

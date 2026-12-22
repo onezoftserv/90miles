@@ -7,6 +7,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/fx/dive_ripple.tres" id="5_ripple"]
 [ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="6_shadow"]
 [ext_resource type="SpriteFrames" path="res://assets/art/fx/swim_ring.tres" id="7_ring"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/swim_tube.png" id="8_tube"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_look"]
 resource_local_to_scene = true
@@ -31,6 +32,15 @@ animation = &"swim"
 centered = false
 offset = Vector2(-10, -2)
 
+[node name="TubeBack" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+position = Vector2(0, 4)
+texture = ExtResource("8_tube")
+centered = false
+offset = Vector2(-12, -6)
+hframes = 2
+
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 material = SubResource("ShaderMaterial_look")
@@ -38,6 +48,16 @@ sprite_frames = ExtResource("4_frames")
 animation = &"idle_down"
 centered = false
 offset = Vector2(-16, -27)
+
+[node name="TubeFront" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+position = Vector2(0, 4)
+texture = ExtResource("8_tube")
+centered = false
+offset = Vector2(-12, -6)
+hframes = 2
+frame = 1
 
 [node name="BushFront" type="Sprite2D" parent="."]
 visible = false
