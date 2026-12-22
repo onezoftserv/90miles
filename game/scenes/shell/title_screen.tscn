@@ -71,6 +71,13 @@ offset_right = 248.0
 offset_bottom = 342.0
 theme_override_constants/separation = 2
 
+[node name="GoOn" type="Button" parent="Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(0, 20)
+text = "Seguir el viaje"
+
 [node name="Solo" type="Button" parent="Menu"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)

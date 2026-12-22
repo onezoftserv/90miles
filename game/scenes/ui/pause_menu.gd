@@ -13,6 +13,8 @@ extends CanvasLayer
 
 ## "Abandonar" was confirmed: the shell ends this player's run and goes to the title.
 signal abandon_confirmed
+## la-pausa-larga: "Guardar y salir" was confirmed: the shell keeps the run and goes to the title.
+signal leave_confirmed
 ## Ajustes changed the display or "Reducir destellos": the shell applies it, as on the title.
 signal display_changed
 signal comfort_changed
@@ -42,6 +44,9 @@ const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.HOST: "La partida se cierra para todos.",
 	Role.CLIENT: "Sales de la partida. Tu balsero espera 90 s por si vuelves.",
 }
+const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
+const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
+const LEAVE_ACTION: String = "Guardar y salir"
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://scenes/shell/controls_card.tscn")
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
@@ -77,6 +82,7 @@ var _held_before: bool = false
 @onready var invite_button: Button = %Invite
 @onready var settings_button: Button = %Settings
 @onready var controls_button: Button = %Controls
+@onready var leave_button: Button = %Leave
 @onready var abandon_button: Button = %Abandon
 @onready var views: Control = %Views
 
@@ -90,6 +96,7 @@ func _ready() -> void:
 	invite_button.pressed.connect(open_invite)
 	settings_button.pressed.connect(open_settings)
 	controls_button.pressed.connect(open_controls)
+	leave_button.pressed.connect(ask_leave)
 	abandon_button.pressed.connect(ask_abandon)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
@@ -152,6 +159,7 @@ func open() -> bool:
 	line.text = COOP_LINE
 	line.visible = not frozen
 	var info: NetHostInfo = NetManager.host_info()
+	leave_button.visible = RunSaveKeeper.of(session) != null
 	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
 	visible = true
@@ -253,6 +261,26 @@ func open_controls() -> void:
 		card.keys_changed.connect(keys_changed.emit)
 	MenuLook.to_run(card)
 	card.back_requested.connect(close_view)
+
+
+## la-pausa-larga: asks whether to leave the run for later, or says on the menu's line why not now.
+func ask_leave() -> void:
+	var refused: String = RunSaveKeeper.of(session).why_not()
+	if not refused.is_empty():
+		line.text = refused
+		line.visible = true
+		return
+	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
+	_open_view(box, leave_button)
+	MenuLook.to_run(box)
+	box.ask(LEAVE_QUESTION, LEAVE_LINE, LEAVE_ACTION)
+	box.confirmed.connect(_on_leave_confirmed)
+	box.cancelled.connect(close_view)
+
+
+func _on_leave_confirmed() -> void:
+	resume()
+	leave_confirmed.emit()
 
 
 func ask_abandon() -> void:

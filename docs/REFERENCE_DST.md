@@ -186,7 +186,7 @@ Also see: wetness (survival-meters), wildfires (crafting-inventory), timed attac
 ### Rollback and autosave
 - **DST:** Servers autosave when night ends, so about once per in-game day. Admin commands roll the world back a given number of saves, force a save, reload without saving, or shut down with or without saving. How many saves are kept is configurable, with a default near 6 [unverified].
 - **Wiki:** [Console/Don't Starve Together Commands](https://dontstarve.wiki.gg/wiki/Console/Don%27t_Starve_Together_Commands)
-- **For 90 Millas** (`endings-progression`; `coop-networking` Pause): Reject player-facing rollback; it breaks permadeath stakes. A save at each island arrival, used only to resume after a host crash, could be a later save-and-quit change; today save-and-quit is out of scope.
+- **For 90 Millas** (`endings-progression`; `coop-networking` Pause): Reject player-facing rollback; it breaks permadeath stakes. A save at each island arrival, used only to resume after a host crash, could be a later save-and-quit change; since 2026-12-22 a solo run is kept that way (`la-pausa-larga`: the island begins again and what was lost on it stays lost).
 
 ### Host pause
 - **DST:** Admins and local hosts can pause the shared game with a hotkey, and opening menus, the map or the console can pause it automatically. Whether auto-pause applies only when playing alone is [unverified].
