@@ -256,3 +256,55 @@ func test_with_every_pocket_a_bundle_one_is_laid_as_what_it_holds() -> void:
 	var lying := _laid(&"machete")
 	assert_not_null(lying)
 	assert_eq(lying.uses_left, 2)
+
+
+# --- 5: a bench craft under way ------------------------------------------------------------------
+
+func _start_bench_craft() -> void:
+	var bench := Workbench.new()
+	bench.name = "Bench"
+	session.add_child(bench)
+	bench.global_position = me.global_position
+	var recipe := RecipeData.new()
+	recipe.id = &"fixture_midway"
+	recipe.station = RecipeData.Station.WORKBENCH
+	recipe.inputs = {&"driftwood": 1} as Dictionary[StringName, int]
+	recipe.time_s = 1.0
+	recipe.output_item_id = &"dry_grass"
+	me.crafter.register(recipe)
+	me.inventory.add(&"driftwood", 1)
+	assert_true(session.craft_for(HOST, recipe.id, NodePath("Bench")))
+	me.crafter.advance(0.5)
+
+
+func _assert_nothing_made() -> void:
+	me.crafter.advance(1.0)
+	assert_false(me.crafter.is_crafting())
+	assert_eq(me.inventory.count_id(&"driftwood"), 1, "nothing consumed")
+	assert_eq(me.inventory.count_id(&"dry_grass"), 0)
+
+
+func test_solo_a_last_stand_ends_a_bench_craft() -> void:
+	_start_bench_craft()
+	me.meters.health = 0.0
+	me.meters.last_stand = true
+	me.meters.downed = true
+	_assert_nothing_made()
+
+
+func test_a_downed_captive_or_dead_body_finishes_no_bench_craft() -> void:
+	for state: StringName in [&"downed", &"captive", &"dead"] as Array[StringName]:
+		for slot: InventorySlot in me.inventory.slots:
+			slot.clear()
+		me.meters.downed = false
+		me.captive = false
+		_start_bench_craft()
+		match state:
+			&"downed":
+				me.meters.downed = true
+			&"captive":
+				me.captive = true
+			&"dead":
+				me.meters.dead = true
+		_assert_nothing_made()
+		session.get_node("Bench").free()
