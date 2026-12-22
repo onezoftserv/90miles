@@ -249,3 +249,8 @@ func is_drawn_water() -> bool:
 	if water_item_id.is_empty():
 		return false
 	return seconds_per_cup > 0.0 or stands
+
+
+## What the place is, in `locale`: Spanish where there is no English.
+func get_description(locale: String = Habla.locale) -> String:
+	return description_en if locale.begins_with("en") and not description_en.is_empty() else description_es
