@@ -1,43 +1,43 @@
 Pipeline source for tools/art/terrain.py (design.md K35): never drawn by the game.
 
-Pack: Zelda-like tilesets and sprites
-Author: ArMM1998
-Licence: CC0 1.0
-Source: https://opengameart.org/content/zelda-like-tilesets-and-sprites
-Files: own_sand.png and own_dune.png (the outlines of their 16 corner shapes only)
-
 Work: 90 Millas ground and sea (la-isla-de-nuevo)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: fills.png, fill_keys.png, own_sand.png, own_dune.png, own_brush.png, own_brush_shore.png, own_plain.png, own_water.png, own_foam.png, thicket.png, thicket_front.png, leaf_litter.png, mud.png, penon.png, farallon.png and chinas.png (all painted by tools/art/ground.py; run it again to change them)
+Files: fills.png, fill_keys.png, own_sand.png, own_dune.png, own_brush.png, own_brush_shore.png, own_plain.png, own_water.png, own_foam.png, thicket.png, thicket_front.png, leaf_litter.png, mud.png, penon.png, farallon.png and chinas.png (all painted by tools/art/ground.py; run it again to change them).
 
 Work: 90 Millas terrain hand fixes
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_pool.png (the tide pool: an irregular pool with three stones and a wet-sand lip); shade_spots.png (the soft foot shade and the two halves of the wide shade, black at alphas 20, 40 and 64); pebbles.png (four 16x16 pebble decals, two or three small stones in the rock greys lit from the upper left, each kept inside the sand strip a straight rock seam leaves, copied by the recipe to game/assets/art/decals/pebbles.png (art-terrain-polish C12))
+Files: tide_pool.png (the tide pool: an irregular pool with three stones and a wet-sand lip); shade_spots.png (the soft foot shade and the two halves of the wide shade, black at alphas 20, 40 and 64).
 
 Work: 90 Millas hidden cay decor sources
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: decor_cigar.png, post_ripple.png, decor_rope.png and decor_drag.png (art-prop-polish D6: the hidden cay's stub and wisp, a post's ripple foot, the cut line's end and the drag mark, drawn by hand in the master palette and copied as they are by the recipe's "copies")
+Files: decor_cigar.png, post_ripple.png (art-prop-polish D6: the hidden cay's stub and wisp and a post's ripple foot, drawn by hand in the master palette and copied as they are by the recipe's "copies").
 
 Work: 90 Millas growth (monte-adentro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: trees.png, shrubs.png and low_plants.png (whole sheets on the master palette, painted by tools/art/plants.py since las-matas-de-verdad and copied as they are by the recipe's "copies": change the painter, not the picture)
+Files: trees.png, shrubs.png and low_plants.png (whole sheets on the master palette, painted by tools/art/plants.py since las-matas-de-verdad and copied as they are by the recipe's "copies": change the painter, not the picture).
 
 Work: 90 Millas cave chamber and trail (el-farallon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_chamber.png and trocha.png (drawn whole on the master palette and copied as they are by the recipe's "copies")
+Files: tide_chamber.png and trocha.png (drawn whole on the master palette and copied as they are by the recipe's "copies").
 
 Work: 90 Millas porch floors (a-la-medida)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: portal_tablas.png (a porch of planks), portal_losas.png (a porch of worn chequered tiles) and portal_cemento.png (a cracked cement slab), 48x48 each, three tiles by three, on the master palette; painted by tools/art/houses.py and copied as they are by the recipe's "copies"
+Files: portal_tablas.png (a porch of planks); portal_losas.png (a porch of worn chequered tiles); portal_cemento.png (a cracked cement slab), 48x48 each, three tiles by three, on the master palette. Painted by tools/art/houses.py and copied as they are by the recipe's "copies".
+
+Work: 90 Millas things that lie on the sand (los-trastos-de-la-playa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pebbles.png, decor_rope.png, decor_drag.png (painted by tools/art/trastos.py and copied as they are by the recipe's "copies"; run it again to change them).

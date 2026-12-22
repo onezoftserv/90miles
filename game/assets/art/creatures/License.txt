@@ -2,106 +2,64 @@ Pack: DawnLike - 16x16 Universal Rogue-like tileset v1.81
 Author: DragonDePlatino; palette by DawnBringer
 Licence: CC BY 4.0
 Source: https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181
-Files: platino.png (art-prop-polish D6: Platino, Characters/Reptile0.png at x 48, y 192, 16x16, cut by tools/art/creatures.py, its seven DB16 colours mapped to the master palette and its edge rimmed in black; shape unchanged; hidden on the hidden cay's chest ledge, as the pack's README asks); otherwise none copied since 2026-11-13
+Files: platino.png (art-prop-polish D6: Platino, Characters/Reptile0.png at x 48, y 192, 16x16, cut by tools/art/creatures.py, its seven DB16 colours mapped to the master palette and its edge rimmed in black; shape unchanged; hidden on the hidden cay's chest ledge, as the pack's README asks); otherwise none copied since 2026-11-13.
 
 Pack: Tiny, Tiny Heroes - Animals
 Author: Kacper Woźniak (thkaspar)
 Licence: CC BY 4.0
 Source: https://thkaspar.itch.io/tth-animals
-Files: seagull.png (animals/spritesheet.png: the seagull at columns 8-15 of rows 15-17, its side, front and back facings with 4 standing and 4 flying frames each, recoloured to the master palette; layout and shapes unchanged; modified: in the back facing (row 2, idle_up and move_up) a few navy pixels on the upper left are recoloured to the gull's own grey #847e87 as a wing highlight and the tail's middle pixels to white #ffffff, from tools/art/fixes/creatures/seagull_back.png); seagull_flight.png (the same gull's four flying frames per facing, set in 24x16 cells with the front and back facings' wing roots widened by 2 px a side, from tools/art/fixes/creatures/seagull_flight.png; played while it swoops, flees and returns)
-
-Pack: Tiny Dungeon
-Author: Kenney (kenney.nl)
-Licence: CC0 1.0
-Source: https://kenney.nl/assets/tiny-dungeon
-Files: none copied; Tiles/tile_0110.png (a crab) was the shape reference for land_crab.png
+Files: seagull.png (animals/spritesheet.png: the seagull at columns 8-15 of rows 15-17, its side, front and back facings with 4 standing and 4 flying frames each, recoloured to the master palette; layout and shapes unchanged; modified: in the back facing (row 2, idle_up and move_up) a few navy pixels on the upper left are recoloured to the gull's own grey #847e87 as a wing highlight and the tail's middle pixels to white #ffffff, from tools/art/fixes/creatures/seagull_back.png); seagull_flight.png (the same gull's four flying frames per facing, set in 24x16 cells with the front and back facings' wing roots widened by 2 px a side, from tools/art/fixes/creatures/seagull_flight.png; played while it swoops, flees and returns).
 
 Work: 90 Millas creatures
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: crab_nest.png (island-threats: the crab nest, drawn by hand in four 16x16 frames: the quiet sand mound with its burrow, two frames of claws and eyes stirring in the burrow, and the mound kicked flat); land_crab.png (the land crab, drawn by hand in 16x16 frames, 12 px wide with one big claw: three idle frames, a four-frame scuttle, the big claw raised open and snapping shut, and both claws raised); patrol_boat.png (redrawn, see barcos-de-verdad at the end); dinghy.png (redrawn, see barcos-de-verdad at the end); cutter.png (redrawn, see barcos-de-verdad at the end); crab_nest_frames.tres, reef_shark_frames.tres, land_crab_frames.tres, seagull_frames.tres, patrol_boat_frames.tres, dinghy_frames.tres, cutter_frames.tres, guardacostas_art.tres and creature_art.tres
+Files: crab_nest.png (island-threats: the crab nest, drawn by hand in four 16x16 frames: the quiet sand mound with its burrow, two frames of claws and eyes stirring in the burrow, and the mound kicked flat); land_crab.png (the land crab, drawn by hand in 16x16 frames, 12 px wide with one big claw: three idle frames, a four-frame scuttle, the big claw raised open and snapping shut, and both claws raised).
 
 Work: 90 Millas route sightings
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: fishing_boat.png (redrawn, see barcos-de-verdad at the end); turtle.png (La Vieja, a loggerhead seen from above, drawn by hand in seven 32x24 frames: two caught in a pale ghost net beside its orange float, two freed and calm, three swimming with a wake); fishing_boat_frames.tres, turtle_frames.tres and sighting_art.tres
-
-Work: 90 Millas wreck (deriva-a-la-vista)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: wreck.png (redrawn, see barcos-de-verdad at the end); wreck_frames.tres
+Files: turtle.png (La Vieja, a loggerhead seen from above, drawn by hand in seven 32x24 frames: two caught in a pale ghost net beside its orange float, two freed and calm, three swimming with a wake); fishing_boat_frames.tres, turtle_frames.tres and sighting_art.tres.
 
 Work: 90 Millas bestiary (art-bestiario)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: gull_colony.png (the gull colony, drawn by hand in nine 32x16 frames: two gulls on a twig nest with two eggs, three brooding, two with necks up, two standing and two flapping); aguaviva.png (the man o' war, drawn by hand in six 16x16 frames: four of its float and frilled crest bobbing with its threads under the water line, and two deflated after a sting); gull_colony_frames.tres, aguaviva_frames.tres
-
-Work: 90 Millas skiff (el-manglar)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: esquife.png (redrawn, see barcos-de-verdad at the end); esquife_frames.tres
-
-Work: 90 Millas jet-ski patrol (la-moto)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: jet_ski.png (redrawn, see barcos-de-verdad at the end); jet_ski_frames.tres
+Files: gull_colony.png (the gull colony, drawn by hand in nine 32x16 frames: two gulls on a twig nest with two eggs, three brooding, two with necks up, two standing and two flapping); aguaviva.png (the man o' war, drawn by hand in six 16x16 frames: four of its float and frilled crest bobbing with its threads under the water line, and two deflated after a sting); gull_colony_frames.tres, aguaviva_frames.tres.
 
 Work: 90 Millas crossing sea creatures (la-fauna-del-cruce)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: medusas.png (a bloom of three pale moon jellies with pink centres and their threads, drawn by script in two 24x16 frames bobbing); medusas_frames.tres
-
-Work: 90 Millas rowboat (los-remos)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: bote_remos.png (redrawn, see barcos-de-verdad at the end); bote_remos_frames.tres
+Files: medusas.png (a bloom of three pale moon jellies with pink centres and their threads, drawn by script in two 24x16 frames bobbing); medusas_frames.tres.
 
 Work: 90 Millas lionfish (el-hoyo-azul)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: pez_leon.png (the blue hole's lionfish, four 16x16 cells drawn by hand side-on: red and cream bands, a crest of dorsal spines and a fanned fin below; two hanging in the water, two with the spines raised high); pez_leon_frames.tres (idle and bristle)
-
-Work: 90 Millas family's boat (el-bote-amarrado)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: bote_familia.png (redrawn, see barcos-de-verdad at the end); bote_familia_frames.tres
-
-Work: 90 Millas smugglers' boat (los-lancheros)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: lancha_lancheros.png (redrawn, see barcos-de-verdad at the end); lancha_lancheros_frames.tres; lancha_art.tres
-
-Work: 90 Millas American cutter (la-avioneta)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: cutter_us.png (redrawn, see barcos-de-verdad at the end) and cutter_us_frames.tres. Drawn by hand in tools/art/fixes/creatures/ and rimmed in black by tools/art/creatures.py
-
-Work: 90 Millas fisherman's boat (el-bote-del-68)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: bote_del_68.png and bote_del_68_frames.tres (two 48x32 frames: our own fishing_boat.png with its lamp out and a green boot top; no name, mark or flag)
+Files: pez_leon.png (the blue hole's lionfish, four 16x16 cells drawn by hand side-on: red and cream bands, a crest of dorsal spines and a fanned fin below; two hanging in the water, two with the spines raised high); pez_leon_frames.tres (idle and bristle).
 
 Work: 90 Millas animals (los-bichos-de-nuevo)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: agujon.png, alacran.png, boa.png, cachalote.png, cocodrilo.png, cornuda.png, dolphin_pod.png, el_tigre.png, el_viejo.png, erizos.png, fisherman_dog.png, hormigas.png, hutia.png, iguana.png, morena.png, pajarito.png, pajaro_bobo.png, pelican.png, perro_jibaro.png, picua.png, rabihorcado.png, rata.png, raya.png, reef_shark.png, remora.png, serpiente.png, stray_dog.png, tiburon_toro.png and the _frames.tres of each: the twenty-eight animals redrawn on 2026-12-22 at one size beside a person, each painted by tools/art/beasts.py from its outline, its colours and its pose, in master palette colours with a black edge. The four sharks, the whale and the crocodiles are drawn whole, the part under the water line included; the game shows that part through the water
+Files: agujon.png, alacran.png, boa.png, cachalote.png, cocodrilo.png, cornuda.png, dolphin_pod.png, el_tigre.png, el_viejo.png, erizos.png, fisherman_dog.png, hormigas.png, hutia.png, iguana.png, morena.png, pajarito.png, pajaro_bobo.png, pelican.png, perro_jibaro.png, picua.png, rabihorcado.png, rata.png, raya.png, reef_shark.png, remora.png, serpiente.png, stray_dog.png, tiburon_toro.png and the _frames.tres of each: the twenty-eight animals redrawn on 2026-12-22 at one size beside a person, each. Painted by tools/art/beasts.py from its outline, its colours and its pose, in master palette colours with a black edge. The four sharks, the whale and the crocodiles are drawn whole, the part under the water line included; the game shows that part through the water.
+
+Work: 90 Millas trees and plants (las-matas-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: manzanillo_arbol.png (the manchineel, four frames of 56x60: a wide crown of glossy leaves with small green apples, two more on the ground, and its white sap dripping in the last two). Painted by tools/art/plants.py and built by tools/art/creatures.py.
 
 Work: 90 Millas boats, ships and docks (barcos-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: fishing_boat.png (two 96x72 frames, side-on: a white planked hull with a blue rail and a red boot top, a caseta with a blue roof and an open door, the mast with its derrick and its lamp bright then dim, a net heap, a coil of rope, tyres along the side), bote_del_68.png (two 96x72 frames: the same yard's hull, green, with no light on), wreck.png (six 96x72 frames: the lancha varada sunk to her rail, bailed with her side stove in, and mended with pale planks), esquife.png (six 64x40 frames: the green skiff capsized, bailed with a hole in her, and mended with her outboard on), bote_remos.png (six 64x40 frames: the keeper's white rowboat full of rainwater, bailed, and with her oars aboard), bote_familia.png (six 88x56 frames: the storm family's boat of odd planks with her outboard, moored loose, and tied fore and aft under a lashed blue tarp), patrol_boat.png (four 112x76 frames: the coast guard launch, grey with a blue stripe, a white wheelhouse, a rail round the bow and the searchlight on its post amidships; two with bow foam, two riding), dinghy.png (three 56x40 frames: the squad's grey dinghy, two strokes of the oars and drawn up with them laid in), jet_ski.png (four 52x48 frames: two soldiers in caps and dark glasses on a white jet ski with a red stripe), lancha_lancheros.png (two 96x48 frames: the smugglers' dark go-fast with two motors tilted up, blue drums and a load under a tarp), cutter.png and cutter_us.png (four 160x96 frames each: a two-storey cutter with doors a person fits through, portholes, a bridge with its searchlight, a funnel, a mast with a siren, her lamp dark then lit and her bow foam; the grey one with a blue stripe, the white one with one slanted orange band); no name, mark, flag, number or lettering on any. Painted by tools/art/boats.py into tools/art/fixes/creatures/ and rimmed in black by tools/art/creatures.py
+Files: fishing_boat.png (two 96x72 frames, side-on: a white planked hull with a blue rail and a red boot top, a caseta with a blue roof and an open door, the mast with its derrick and its lamp bright then dim, a net heap, a coil of rope, tyres along the side); bote_del_68.png (two 96x72 frames: the same yard's hull, green, with no light on); wreck.png (six 96x72 frames: the lancha varada sunk to her rail, bailed with her side stove in, and mended with pale planks); esquife.png (six 64x40 frames: the green skiff capsized, bailed with a hole in her, and mended with her outboard on); bote_remos.png (six 64x40 frames: the keeper's white rowboat full of rainwater, bailed, and with her oars aboard); bote_familia.png (six 88x56 frames: the storm family's boat of odd planks with her outboard, moored loose, and tied fore and aft under a lashed blue tarp); patrol_boat.png (four 112x76 frames: the coast guard launch, grey with a blue stripe, a white wheelhouse, a rail round the bow and the searchlight on its post amidships; two with bow foam, two riding); dinghy.png (three 56x40 frames: the squad's grey dinghy, two strokes of the oars and drawn up with them laid in); jet_ski.png (four 52x48 frames: two soldiers in caps and dark glasses on a white jet ski with a red stripe); lancha_lancheros.png (two 96x48 frames: the smugglers' dark go-fast with two motors tilted up, blue drums and a load under a tarp); cutter.png and cutter_us.png (four 160x96 frames each: a two-storey cutter with doors a person fits through, portholes, a bridge with its searchlight, a funnel, a mast with a siren, her lamp dark then lit and her bow foam; the grey one with a blue stripe, the white one with one slanted orange band); no name, mark, flag, number or lettering on any. Painted by tools/art/boats.py into tools/art/fixes/creatures/ and rimmed in black by tools/art/creatures.py.
+
+Work: 90 Millas small flies
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: mosquitos.png and jejenes.png (a cloud of mosquitoes and one of sandflies, four 16x16 frames each).

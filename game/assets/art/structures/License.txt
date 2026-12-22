@@ -1,239 +1,90 @@
-Pack: Zelda-like tilesets and sprites
-Author: ArMM1998
-Licence: CC0 1.0
-Source: https://opengameart.org/content/zelda-like-tilesets-and-sprites
-Files: rain_catcher.png (gfx/Overworld.png: the barrel at x 528, y 5, recoloured to the master palette with its baked shadow keyed out, its lid swapped for a hand-drawn open top); workbench.png (the bench's seat and legs at x 451, y 76: its two 16 px ends joined, recoloured, the grass keyed out); sign_post.png (the plain board at x 560, y 32, recoloured, on a longer hand-drawn post); car.png (the barrel at x 528, y 5, recoloured, keyed out and turned on its side as the car's four drums)
-
-Pack: Scallywag - Water and Islands (1.0)
-Author: Foozle, commissioned from Pixel Carvel
-Licence: CC0 1.0
-Source: https://foozlecc.itch.io/scallywag-water-islands
-Files: palm.png (Water and Island tiles.png: the single frond at x 96, y 96, recoloured to the green ramp and flipped, as the crown's two front fronds)
-
 Work: 90 Millas structures
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: palm.png (the curved, ringed trunk and the crown's seven back and side fronds); palm_coconuts_1.png, palm_coconuts_2.png and palm_coconuts_3.png; palm_nest.png; fire.png (four flicker frames and the embers, over crossed logs); stake.png; the open barrel top of rain_catcher.png, the post of sign_post.png, the tools on workbench.png, and the inner tubes, lashings, stakes, string and damage of raft.png and raft_site.png; the car of car.png (a 1950s sedan from above with its rust, dents and damage, no maker's mark) and board.png (a rigged longboard with a tarp sail, worn and breaking). Made by tools/art/structures.py from tools/art/structure_sheets.json and the hand sources in tools/art/fixes/structures/.
-
-Work: 90 Millas hidden cay decor
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: decor_post.png (art-prop-polish D6: the post the raft was tied to, a weathered stake with a cut rope loop and its frayed end, 16x24, drawn by hand in tools/art/fixes/structures/decor_post.png and rimmed in the dark tones by tools/art/structures.py); decor_art.tres (the hidden cay's decor looks, DecorArtData)
-
-Work: 90 Millas garita and sign looks
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: sign_radio.png (a dead radio on a crate), sign_sticks.png (two crossed sticks in a sand mound) and sign_slogan.png (a concrete fragment with a faded red band), each 16x16; drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: fire.png (four flicker frames and the embers, over crossed logs). Made by tools/art/structures.py from the hand sources in tools/art/fixes/structures/.
 
 Work: 90 Millas crossing decks and raft base
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: raft_stove.png (el fogón de lata, a cut tin with punched holes, drawn by hand in four 16x16 frames: three flame flickers with the holes glowing, and cold with a wisp of smoke); raft_stove_frames.tres
-
-Work: 90 Millas turtle nest (el-nido)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: turtle_nest.png (La Vieja's nest in the beach sand, drawn by hand in two 16x16 frames: a low mound of turned sand, and the same sand dug open to a dark pit with broken shells on its lip); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: raft_stove.png (el fogón de lata, a cut tin with punched holes, drawn by hand in four 16x16 frames: three flame flickers with the holes glowing, and cold with a wisp of smoke); raft_stove_frames.tres.
 
 Work: 90 Millas world objects (art-objetos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: nasa.png (the fish trap, a wire-mesh box in a wooden frame with a funnel mouth, five 16x16 frames: empty, baited, one catch, two catches, torn open); tendedero.png (the drying rack, a line between two forked sticks, three 30x20 frames: the rack, a raw fish and a dried fish hung from it); jaba_abierta.png (the bundle cloth spread open with its rope, two 16x16 frames: the cloth and one lump of load); caldero.png (the tin pot on the fire, four 16x12 frames: empty, then one to three levels of broth); animo_places.png (four 32x24 frames: the Virgencita in her niche of stones with two candles, a wrecked raft with a burst inner tube and an empty life vest, a cairn of stones, and the flower laid on a tended place); chest.png (two 16x16 frames: shut and open); domino_box.png (two 16x16 frames: locked with a domino tile on the lock, and open); comite_post.png (the comité's porch, two 24x32 frames: dark and lit); bottle_wreck.png (the pole with a rag over the ribs of a boat, one 24x32 frame); buried_cache.png (two 16x16 frames: turned sand with crossed sticks, and the dug hole); manual_stand.png (the manual's covers on a flat rock, five 16x16 frames: no pages, then one to three stacked on the covers, and strapped together); manual_page.png (one 16x16 wet page); cave_cache.png (two 16x16 frames: the crevice with a glint, and searched); rite_flowers.png (two 16x16 frames: the shore's wild flowers, and the laid flower); promise_candle.png (two 16x16 frames: the candle stub and coin, unlit and lit); and their _frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas solar still (art-destilador)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: destilador.png (the solar still, a clear sheet pitched over a plastic jug and held down by two stones, five 16x13 frames: empty, empty with a drop under the sheet, one cup of water in the jug, one cup with a drop, and two cups); destilador_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas raft fittings and tarp sail (art-balsa)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: raft_fittings.png (the fittings on a raft, five 32x20 frames: the toldo's blue tarp stretched on sticks with a sag down its middle and knotted corners, a tube fender lashed upright with two turns of rope, the clavazón's nailed cross plank, a blue float drum on its side lashed with rope, and an inner tube's arc stuffed under the bow)
-
-Work: 90 Millas reef landmarks (parajes-del-arrecife)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: faro_muerto.png (the dead light: a stubby tower in faded red and white bands, its railed gallery, a lantern with one pane broken, an iron door ajar and a riveted plate, on a footing of rocks, 24x48); palo_de_los_nombres.png (the pole of names: a driftwood pole wedged in a cairn, a lashed crossbar, red, blue, white, green and yellow rags tied to it and names cut into the wood, 16x32). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
-
-Work: 90 Millas ghost net (la-red-fantasma)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: red_fantasma.png (the reef's ghost net where La Vieja is tangled, drawn by hand in one 32x16 frame lying flat on the rocky shore: a heap of faded green fishing net with a diamond mesh, two orange floats and a white one, weed caught in it, and loose mesh spreading round it; no maker's mark); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: buried_cache.png (two 16x16 frames: turned sand with crossed sticks, and the dug hole). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
 
 Work: 90 Millas dug pit (la-pala)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: hueco.png (the pit the shovel-oar digs, two 16x16 frames lying flat on its cell: a dark hole in the sand with its far wall lit and the dug sand heaped behind it, and the same pit with a tied cloth showing at its bottom); and hueco_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas heading post (los-rumbos)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: rumbo_post.png (the arrow post by the raft site where the party sets its heading at a fork, two 16x24 frames: a driftwood plank cut to an arrowhead and nailed across a post, chalk marks scratched along it and a red rag knotted below, pointing left and pointing right); and rumbo_post_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas lighthouse key (el-faro)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: pozo_faro.png (the keeper's well, three 24x24 frames: a stone ring under a wooden crossbar and pulley, the bucket resting up on the rim, its rope run down the shaft, and (el-faro-apagado) the rope rotted to a frayed end on the pulley with no bucket); muelle_faro.png (redrawn at people's size, see barcos-de-verdad at the end); mata_mango.png (the old garden's mango tree, 32x32: a round dark canopy on a short trunk with a few ripe mangoes); and well_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas mangrove key (el-manglar)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: lancha_turistica.png (redrawn at people's size, see barcos-de-verdad at the end); hamaca_dura.png (the hardwood hammock, 48x32: two almácigos with red peeling bark and round dark canopies, an old net hammock slung between them with one end frayed, dry leaves under it); cangrejal.png (the crab mounds, 32x16, flat: three mud chimneys round their holes, pellets of dug mud and a blue land crab with one pale claw raised). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas rocky key (la-piedra)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: colonia_de_aves.png (the bird colony on the cliff top, 48x32: a low grey ridge spattered white with droppings, three twig nests with eggs on top and two boobies sitting, brown backs and white bellies, one with its head up); cueva_radio.png (the radio cave, 48x32: a lumpy rock hump with a low dark mouth, a battery radio with a dead red lamp on a crate at the mouth, a wire running up to a dipole antenna on a pole stuck in the rock); mojon.png (the cairn on the cliff top, 16x32: flat stones stacked on a boulder under a flat cap stone, a red rag knotted round the middle); pocetas.png (the rock pools, 56x36, flat: six hollows in the bare rock holding rain water, deep in the middle, a pale worn lip on the south and a little slime, redrawn in lo-que-quedaba). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas final bar (las-noventa-millas)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: sign_pilote.png (the piling off the final bar, 16x32: a concrete piling from a bridge that is gone, broken off at the top with two rusted rebars sticking out, standing in the flats, a small official board bolted across it with a red header and lines of text faded by salt and streaked with rust, green algae and the dark wet concrete at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas final buoy (la-boya)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: sign_boya.png (the mast of the weather buoy on the final approach, 16x32: a yellow-painted mast with an orange shaded side and two rust streaks, a dark lamp on top with a short antenna, a white panel with the fisherman's channel 68 painted in red, and a grey steel foot plate wet at its base). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas storm key (el-ciclon)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: casuarinas.png (the casuarina grove, 48x48: three wispy dark green casuarinas in drooping tiers, lit on their west side and leaning west, grey-brown trunks, a mat of brown needles at their feet); campo_de_restos.png (redrawn at people's size, see barcos-de-verdad at the end). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: hueco.png (the pit the shovel-oar digs, two 16x16 frames lying flat on its cell: a dark hole in the sand with its far wall lit and the dug sand heaped behind it, and the same pit with a tied cloth showing at its bottom); and hueco_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
 
 Work: 90 Millas shipwreck reef (el-casco-por-dentro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casco_piso.png (384x176: the freighter's floor from above, one picture: grey steel deck plates with rivets and rust in the seams, the galley's grimy checked lino with tiles gone, the cabin's planks with a rag rug, and on the camp's bare rock a ring of stones with ashes and a sleeping mat); casco_muros.png (384x181: her walls, cut in a strip a row: dark plated tops with a worn grey gunwale, grey bulkhead faces streaked with rust, the galley's shelf of tins, stove and pans, the cabin's portholes, bunk and calendar, and the rust-red hull side with its boot-top stripe, a slogan rolled over in grey and painted again in white, and her worn name); casco_planchas.png (four 16x16 frames of a rotten deck plate: two rusted through, one bent and cracking under a weight, one gone with the flooded hold under it); casco_lona.png (56x30: the camp's patched blue tarp tied to the wall on two sticks); casco_caseta.png (112x104, painted by tools/art/houses.py: the deckhouse of streaked white steel, its door open on the dark, the bridge over it with half its glass gone, a funnel with a red band, a mast and somebody's washing on the rail); sign_pintada.png (16x16: a whitewashed tin plate with a scrawl in red paint). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas captain's chest hand work (el-cofre-del-capitan)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: cofre_capitan.png (four 26x28 frames of a sailor's chest painted sea blue with three drawers, brass corners and a lock on each: shut, then the top, the middle and the bottom drawer pulled out and empty), in master palette colours; the builder rims each frame
+Files: casco_piso.png (384x176: the freighter's floor from above, one picture: grey steel deck plates with rivets and rust in the seams, the galley's grimy checked lino with tiles gone, the cabin's planks with a rag rug, and on the camp's bare rock a ring of stones with ashes and a sleeping mat); casco_muros.png (384x181: her walls, cut in a strip a row: dark plated tops with a worn grey gunwale, grey bulkhead faces streaked with rust, the galley's shelf of tins, stove and pans, the cabin's portholes, bunk and calendar, and the rust-red hull side with its boot-top stripe, a slogan rolled over in grey and painted again in white, and her worn name); casco_planchas.png (four 16x16 frames of a rotten deck plate: two rusted through, one bent and cracking under a weight, one gone with the flooded hold under it); casco_lona.png (56x30: the camp's patched blue tarp tied to the wall on two sticks); casco_caseta.png (112x104, painted by tools/art/houses.py: the deckhouse of streaked white steel, its door open on the dark, the bridge over it with half its glass gone, a funnel with a red band, a mast and somebody's washing on the rail). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
 
 Work: 90 Millas engine room hand work (la-sala-de-maquinas)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casco_motor.png (two 40x28 frames of the freighter's drowned diesel from above, a long block with six covers and a flywheel: with a red outboard chained across it, and without; the game draws them through the water), in master palette colours; the builder rims each frame
-
-Work: 90 Millas drowned man hand work (el-ahogado)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: ahogado.png (three 44x30 frames seen from above: a man lashed with rope to what is left of a raft, his cap over his face and a plastic packet in his shirt pocket; his grave of stones with a cross of two planks and the cap on it; the man again, the pocket empty), in master palette colours; the builder rims each frame
+Files: casco_motor.png (two 40x28 frames of the freighter's drowned diesel from above, a long block with six covers and a flywheel: with a red outboard chained across it, and without; the game draws them through the water), in master palette colours; the builder rims each frame.
 
 Work: 90 Millas yacht graveyard (los-yates)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: yates.png (the six yachts sunk on the shipwreck reef's flat, thirteen 112x96 frames at the size of the people who dive to them: a white sloop on her side with a surfboard strapped to her cabin, a cruiser down by the stern with her awning, a grill and a crate of cans, a grey rusty trawler with a red toolbox, a green two-master with her blue sail furled, a dive boat with its flag and a rack of yellow tanks, and a big motor yacht, bow to the sky, with a box of flares, each with weed at the waterline; the same six with the hatch forced and the goods gone; and a mast with a rag of sail and a rail out of a bank of sand). Painted by tools/art/yachts.py (yates-de-verdad) and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas quarry (la-cantera)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: cantera.png (the old quarry on the rocky key, three 32x32 frames: a stepped face of cut limestone blocks, some with drill marks, standing over a square pit with a pale stone lip and moss at its corners; the pit full of still rain water, the same water rippled where a bucket went in, and the pit dry, its floor gone to olive mud with cracks); cantera_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas abandoned resort (el-hotel)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: piscina.png (the hotel's pool, 48x32: a tiled rim with cracks and a lost tile, the far wall's pale tiles down to a dark waterline, still green water with leaves, a bug and the sky's glint, and a steel ladder at the east end); planta_electrica.png (the generator shed, 32x32: a lean-to of corrugated zinc rusting at the seams on two wooden posts, a faded green generator with a dial and an exhaust under it, and a dented rust drum beside it); piscina_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas fishing village (el-caserio)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: pozo_oxidado.png (the village's rusted well, 24x24: the lighthouse well's empty frame with its beam and pulley gone rust-red, dark grey stones and murky green water in the shaft). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas tides (la-marca)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas passenger launch (la-desembocadura)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: lancha_de_pasaje.png (redrawn at people's size, see barcos-de-verdad at the end). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas coast guard drone (el-dron)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: dron.png (redrawn at people's size, see barcos-de-verdad at the end). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas storm family's bed (la-cama)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: cama_familia.png (the bed in the storm key family's house, two 24x24 frames: a low wooden cot with four short legs, a blue-and-white striped mattress and a white pillow, its mosquito net gathered and knotted on a string above it; then the same cot slept in, a sheet over a body's mound and dark hair on the pillow, the net let down over it in a tent of pale mesh). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas open cooler (la-nevera)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: nevera_abierta.png (the tourists' cooler set down open, two 16x16 frames: a white box with a blue band at its foot and its blue-rimmed lid swung up behind it, the grey inside showing; and one tan lump of load, drawn up to four times inside the box); nevera_abierta_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas patrol plane (la-avioneta)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: avioneta.png (redrawn at people's size, see barcos-de-verdad at the end) and paquete_avioneta.png (redrawn at people's size, see barcos-de-verdad at the end); no mark, flag, number or lettering. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: yates.png (the six yachts sunk on the shipwreck reef's flat, thirteen 112x96 frames at the size of the people who dive to them: a white sloop on her side with a surfboard strapped to her cabin, a cruiser down by the stern with her awning, a grill and a crate of cans, a grey rusty trawler with a red toolbox, a green two-master with her blue sail furled, a dive boat with its flag and a rack of yellow tanks, and a big motor yacht, bow to the sky, with a box of flares, each with weed at the waterline; the same six with the hatch forced and the goods gone; and a mast with a rag of sail and a rail out of a bank of sand). Painted by tools/art/yachts.py (yates-de-verdad) and rimmed in the dark tones by tools/art/structures.py.
 
 Work: 90 Millas fishing village things (las-cosas-del-caserio)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: muelle_pescadores.png (redrawn at people's size, see barcos-de-verdad at the end), boda_arco.png (the wedding's arch, 48x48: two posts, palm leaves, flowers and a string of bottle caps), boda_mesa.png (32x24: a white cloth, the cake, rum, a beer and glasses), boda_radio.png (16x24: a radio cassette player on a crate), cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat) and cola_lista.png (16x24: the queue's list on a stick). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas reef scenes (una-vez-por-viaje)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: parada.png (the bus stop: a concrete roof on two posts with a bench and a round sign, sand up its foot, 48x40), valla.png (the billboard: a red panel with white strokes for letters on two posts, one bent, 64x48), antena.png (the antenna: four dining-hall trays wired to a mast with a cable down it, 32x56), espantapajaros.png (the straw militiaman: a scarecrow in an olive shirt and a straw hat with a gull on its arm, 32x40), and refri.png (the refrigerator: a round-shouldered white one, rust at its foot, a paper on the door, 24x40). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
-
-Work: 90 Millas rafts (la-balsa-de-verdad)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: raft.png (the balsa from above and behind, its bow north, three 96x64 frames: seven boards of old wood and a turquoise house door lashed under two poles on four truck tubes and two oil drums; worn, with a board gone, two snapped and a tube out of air; breaking, with a pole snapped, a drum lost and the door askew); raft_site.png (three 96x64 frames: four stakes and a line with two rollers inside, the pile of what was brought, and the floats lashed under their poles with three boards on); raft_fittings.png (five 80x48 frames: the toldo, a red tube for a fender, a nailed plank, a steel drum and a tube under the bow); raft_sail.png (eight 64x72 frames: the mast set, furled, ripped and burnt, then the cloth of each); raft_locker.png (el cajón, three 24x24 frames: shut, ajar and heaped); balsa_vacia.png and balsa_marcada.png (an empty raft of plywood on drums, 96x64, and the same with a patrol's orange cross); balsa_del_hijo.png (the blue raft, 96x64: six blue tubes, a white house door, a photo nailed to it); ciclo_balsa.png (the sea bicycle, 72x56: a red bicycle bolted on two blue drums, with tins for paddles and no chain; no maker's mark); and their _frames.tres. Painted by tools/art/rafts.py from palette colours alone, no pack, and copied by tools/art/structures.py
-
-Work: 90 Millas boats and turtle (la-balsa-de-verdad)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: boat_deck.png (the fishing boat, white and blue, a net and a fish crate aboard), launch_deck.png (the wrecked launch mended with boards and tin, a truck's motor in it), esquife_deck.png (the green skiff with a red outboard) and bote_remos_deck.png (the keeper's rowboat, white and red, its oars out), each three 96x80 frames from behind, bow north: whole, worn and holed with water in the bottom, no name or maker's mark; turtle_back.png (La Vieja from above, her head north, three 128x112 frames: rested, tired and all but under the sea); esquife_varado.png (what lies by the hidden skiff, 56x32: a stake and its rope, an oar, a board, a tin and cut branches); Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
 
 Work: 90 Millas buildings at people's size (a-la-medida)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casa_familia.png (80x84: the storm key family's house of wreck planks under a lashed zinc roof, a lean-to kitchen on its west), casa_pescador.png (80x84: a fishing village house, sea-green planks, the door open), casa_pescador_azul.png (the north house, blue planks), casa_pescador_guano.png (the south house, salmon planks under palm thatch), casa_pescador_balsa.png (the middle house with a raft jammed in its doorway), casa_pescador_tumbada.png (the same with its front wall knocked out), casa_farero.png (84x88: the lighthouse keeper's house, whitewash, blue shutters and an orange tile roof), casa_farero_cerrada.png (the same shut up: boards, a black bow, weeds), faro.png (56x176: the lighthouse tower, gallery and lantern on a stone footing), faro_apagado.png (the same with nobody to tend it: panes out, rust, a creeper), hotel_shell.png (128x144: the hotel left half-built, three floors of bare concrete, rebar and a HOTEL sign missing most of its E), garita.png (96x80: the ruined watch post of concrete under rusted zinc), lean_to.png (80x72: the sandbar's hut of driftwood posts and palm thatch), rancho.png (64x52: a blue tarp on driftwood posts over a bed of fronds), caseta_alquiler.png (72x72: the board-rental kiosk, leaning, its thatch half gone) and escondite.png (56x36: a tarp tied low between two mangrove roots). Every doorway takes a grown person. Painted by tools/art/houses.py into tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: casa_familia.png (80x84: the storm key family's house of wreck planks under a lashed zinc roof, a lean-to kitchen on its west); casa_pescador.png (80x84: a fishing village house, sea-green planks, the door open); casa_pescador_azul.png (the north house, blue planks); casa_pescador_guano.png (the south house, salmon planks under palm thatch); casa_pescador_balsa.png (the middle house with a raft jammed in its doorway); casa_pescador_tumbada.png (the same with its front wall knocked out); casa_farero.png (84x88: the lighthouse keeper's house, whitewash, blue shutters and an orange tile roof); casa_farero_cerrada.png (the same shut up: boards, a black bow, weeds); faro.png (56x176: the lighthouse tower, gallery and lantern on a stone footing); faro_apagado.png (the same with nobody to tend it: panes out, rust, a creeper); hotel_shell.png (128x144: the hotel left half-built, three floors of bare concrete, rebar and a HOTEL sign missing most of its E); garita.png (96x80: the ruined watch post of concrete under rusted zinc); lean_to.png (80x72: the sandbar's hut of driftwood posts and palm thatch); rancho.png (64x52: a blue tarp on driftwood posts over a bed of fronds); caseta_alquiler.png (72x72: the board-rental kiosk, leaning, its thatch half gone). Painted by tools/art/houses.py into tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
+
+Work: 90 Millas things people use (los-trastos-de-la-playa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: made and used: workbench.png (the bench of driftwood, two people wide, with a vice, a hammer, a saw and a tin of nails, 40x30); chest.png (a sea chest with iron straps, shut and open, 24x24); rain_catcher.png (a tarp slung from four sticks over a drum, empty and holding water, 32x32); destilador.png (the solar still, a clear sheet on sticks over a jug, five frames, 31x22); caldero.png (the pot, empty and at three levels, 20x15); tendedero.png (the drying rack, bare, a raw fish and a dried one, 44x30); nasa.png (the fish trap, five frames, 36x24); jaba_abierta.png (the bundle's cloth spread open and one lump of load, 34x20); nevera_abierta.png (the tourists' cooler open and one lump of load, 28x24); cama_familia.png (the family's bed, made and slept in under its net, 44x40); board.png (a longboard with a tarp sail from above, whole, worn and breaking, 40x48). Found: cave_cache.png (the crevice with a tin box and its glint, and searched, 24x16); cofre_capitan.png (the captain's sea-blue chest of three drawers, shut and each one out, 30x28); domino_box.png (the domino box, locked and open, 26x24); manual_stand.png (the manual's covers on a rock, five frames, 30x22); manual_page.png (a wet page, 18x16); rite_flowers.png (wild flowers, and the laid ones, 28x21); promise_candle.png (the candle and its coin, unlit and lit, 24x22); bottle_wreck.png (a boat's keel and ribs, and a mast with a rag, 48x40); refri.png (a round-shouldered refrigerator, rust at its foot, a paper on its door, no maker's mark, 34x39); hamaca_dura.png (two almácigos with a net hammock between them, 88x72).
+Signs and marks: sign_post.png (a board on a post, 26x28); sign_sticks.png (two crossed sticks in a sand mound, 22x27); sign_slogan.png (a broken piece of wall with a painted word, 32x22); sign_pintada.png (a warning painted by hand on a plate, 28x22); sign_radio.png (a dead radio on a crate, 28x32); sign_boya.png (the weather buoy's mast with the fishermen's channel, 26x40); sign_pilote.png (a bridge's broken piling with an official board, 26x40); mojon.png (a cairn with a red rag, 30x38); decor_post.png (the post a raft was tied to, with its cut rope, 22x28); tide_mark.png (the tide staff on its rock, 20x32); rumbo_post.png (the arrow post, pointing left and right, 30x32).
+
+Work: 90 Millas things of the wild (los-trastos-del-monte)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: car.png (the almendrón, an open fifties car seen from above and its near side, no maker's mark, five 96x64 frames: beached with no tyres, its drums tied on, a boat with its deck of sticks and its propeller, worn, and breaking up); parada.png (the bus stop, 76x64: a tin roof on posts, a bench, a painted board and the round sign on its pole); valla.png (the billboard, 120x88: a red panel in big painted letters on braced posts, a corner of it gone to its frame); antena.png (the antenna, 52x96: four canteen trays wired to a mast with its stays, and a television with no guts at its foot); faro_muerto.png (the dead light, 44x104: an iron tower eaten by salt, its ladder, its plate and a broken lantern); palo_de_los_nombres.png (the pole of names, 40x56: a driftwood trunk in a cairn, rags and names cut in it); planta_electrica.png (the generator, 68x60: a rusted engine, its board and a drum under a lean-to of sheet metal); comite_post.png (the comité's porch, two 48x56 frames: dark and lit); pozo_faro.png (the lighthouse's well, three 48x60 frames: its bucket up, its bucket down, its rope rotted); pozo_oxidado.png (the village's well, 48x60: a rusted frame, green water, moss); piscina.png (the hotel's pool, 100x70: cracked tiles, green water, a ladder and a chair that fell in); cantera.png (the quarry's pit, three 88x68 frames: cut steps round still water, rippled, and dry); pocetas.png (the rock pools, 80x52); colonia_de_aves.png (the bird colony, 92x39: a low ridge of rock, whitened, with nests, eggs and gulls); cueva_radio.png (the radio's cave, 92x72: a mouth in a hump of rock, a set on a crate and its aerial); turtle_nest.png (La Vieja's nest, two 36x28 frames: the mound with her tracks, and dug up); cangrejal.png (the crab mounds, 60x44: mud chimneys and blue land crabs); escondite.png (the hideout, 80x48: a tarp between mangrove roots over a bed of leaves); red_fantasma.png (the ghost net, 72x44: a spread net with its floats and weed); boda_arco.png (the wedding's arch, 76x76); boda_mesa.png (its table with the cake, 52x44); boda_radio.png (its radio on a crate, 28x36); cola_lista.png (the queue's list on a stick, 20x32); animo_places.png (four 48x44 frames: the Virgencita in her niche of stones, a wrecked raft, a cairn, and the flower laid on a place); ahogado.png (three 66x48 frames: a man tied to what is left of a raft, his cap over his face; his grave of stones and its cross; the packet gone). Painted by tools/art/monte.py on the master palette; tools/art/structures.py rims them in the dark tones; and cantera_frames.tres.
+
+Work: 90 Millas trees and plants (las-matas-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: palm.png, palm_bowed.png and palm_upright.png (the palm's three looks, 80x88, three people tall: a slim curved ringed trunk and a full crown of arching fronds); palm_coconuts_1.png, palm_coconuts_2.png, palm_coconuts_3.png and palm_nest.png (the overlays on the first look's frame); casuarinas.png (96x104: three thin casuarinas bent west by the wind); mata_mango.png (64x72: the old garden's mango tree, its fruit ripe); espantapajaros.png (40x56: the straw militiaman, a cardboard sign on his chest and a gull on his arm). Painted by tools/art/plants.py and built by tools/art/structures.py.
+
+Work: 90 Millas rafts (la-balsa-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: raft.png (the balsa from above and behind, its bow north, three 96x64 frames: seven boards of old wood and a turquoise house door lashed under two poles on four truck tubes and two oil drums; worn, with a board gone, two snapped and a tube out of air; breaking, with a pole snapped, a drum lost and the door askew); raft_site.png (three 96x64 frames: four stakes and a line with two rollers inside, the pile of what was brought, and the floats lashed under their poles with three boards on); raft_fittings.png (five 80x48 frames: the toldo of patched canvas, an old tyre for a fender, two nailed boards, a steel drum and a tube under the bow); raft_sail.png (eight 64x72 frames: the mast set, furled, ripped and burnt, then the cloth of each); raft_locker.png (el cajón, three 24x24 frames: shut, ajar and heaped); balsa_vacia.png and balsa_marcada.png (an empty raft with a white sheet of plywood, a rag on its fallen spar and two drums, 96x64, and the same with a patrol's orange cross); balsa_del_hijo.png (the blue raft, 96x64: six blue tubes, a white house door, a photo nailed to it); ciclo_balsa.png (the sea bicycle, 72x56: a red bicycle bolted on two blue drums, with tins for paddles, a milk crate, a flag and no chain; no maker's mark); and their _frames.tres. Painted by tools/art/rafts.py from palette colours alone, no pack, and copied by tools/art/structures.py.
+
+Work: 90 Millas boats and turtle (la-balsa-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: car_deck.png (three 96x80 frames, painted by tools/art/almendron.py: the red almendrón from behind, its bow north, its roof sawn off, two benches, a drum at each corner and a propeller; whole, worn and holed; no maker\'s mark and no plate number); Files: boat_deck.png (the fishing boat, white and blue, a net and a fish crate aboard); launch_deck.png (the wrecked launch mended with a board and a tin plate, a motor with its flywheel in it); esquife_deck.png (the green skiff with a red outboard); bote_remos_deck.png (the keeper's rowboat, red and white, its oars out), each three 96x80 frames from behind, bow north: whole, worn and holed with water in the bottom, no name or maker's mark; turtle_back.png (La Vieja from above, her head north, three 128x112 frames: rested, tired and all but under the sea, what is under it one dark shape); esquife_varado.png (the hidden skiff, 56x32: her green bow upturned under cut branches, tied to a stake, an oar and a tin before it); varadero.png (the haul-out, 72x40: three log rollers, a coil of rope and a tin of tar with its brush); and their _frames.tres. Painted by tools/art/vessels.py from palette colours alone, no pack, and copied by tools/art/structures.py.
 
 Work: 90 Millas boats, ships and docks (barcos-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: muelle_pescadores.png (128x54: the village dock, odd boards laid across two beams on piles, two gone, tyres for the boats to lean on), muelle_faro.png (64x48) and muelle_faro_sur.png (40x68) (the lighthouse's little dock running out to the side, and up or down the picture), lancha_turistica.png (two 112x80 parts: the sunk tour boat's hull with her benches on a mud bank, and her striped awning with the menu board and its lobster), lancha_de_pasaje.png (two 112x80 parts: the old bay launch's hull and deck run up on the mud, and her long cabin with open windows and the life vests on their hooks), campo_de_restos.png (two 96x60 parts: a boat's keel, far ribs and stem with a buoy and a net, and her near ribs with some planks still on), avioneta.png (two 96x48 frames: the white high-winged patrol twin with an orange band, its propellers a blade then a blur), paquete_avioneta.png (40x56: a strapped crate under a white and orange parachute), dron.png (two 24x16 frames: a white quadcopter with a dark eye under it); no name, mark, flag or number on any; the menu board shows a lobster and strokes for letters. Painted by tools/art/boats.py into tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py, varadero.png (the haul-out, 72x40: three log rollers, a coil of rope and a tin of tar); and their _frames.tres. Painted by tools/art/vessels.py from palette colours alone, no pack, and copied by tools/art/structures.py
+Files: muelle_pescadores.png (128x54: the village dock, odd boards laid across two beams on piles, two gone, tyres for the boats to lean on); muelle_faro.png (64x48); muelle_faro_sur.png (40x68) (the lighthouse's little dock running out to the side, and up or down the picture); lancha_turistica.png (two 112x80 parts: the sunk tour boat's hull with her benches on a mud bank, and her striped awning with the menu board and its lobster); lancha_de_pasaje.png (two 112x80 parts: the old bay launch's hull and deck run up on the mud, and her long cabin with open windows and the life vests on their hooks); campo_de_restos.png (two 96x60 parts: a boat's keel, far ribs and stem with a buoy and a net, and her near ribs with some planks still on); avioneta.png (two 96x48 frames: the white high-winged patrol twin with an orange band, its propellers a blade then a blur); paquete_avioneta.png (40x56: a strapped crate under a white and orange parachute); dron.png (two 24x16 frames: a white quadcopter with a dark eye under it); no name, mark, flag or number on any; the menu board shows a lobster and strokes for letters. Painted by tools/art/boats.py into tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
