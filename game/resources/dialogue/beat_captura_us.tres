@@ -69,8 +69,8 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
 script = ExtResource("6_ofart")
 id = &"us_open_abuela"
 speaker_id = &"teniente_delgado"
-text_es = "Yo soy de Hialeah. Mi abuela vino en una igualita a esa, con un motor de tractor. A ella la dejaron quedarse."
-text_en = "I'm from Hialeah. My grandmother came over on one just like that, with a tractor engine. They let her stay."
+text_es = "Yo soy de Hialeah. Mi abuela vino en una igualita a esa, con un motor de tractor. A ella la dejaron quedarse, y todavía se queja del viaje."
+text_en = "I'm from Hialeah. My grandmother came over on one just like that, with a tractor engine. They let her stay, and she still complains about the ride."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_us_act_acta"]

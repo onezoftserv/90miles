@@ -14,7 +14,7 @@ const REEF: StringName = &"reef_traps"
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const FRAME_S: float = 1.0 / 60.0
 const SPEECH: String = "Señores, yo esto ya lo hice una vez, en el noventa y cuatro. La segunda vez duele igual. Bienvenidos a Hialeah... bueno, casi. Gracias a Dios."
-const BAG: String = "En la silla vacía, el maletín del doctor, abierto. Adentro, un pomo de pastillas vencidas con la etiqueta en inglés y una estampita de la Caridad."
+const BAG: String = "En la silla vacía, el maletín del doctor, abierto: un pomo de pastillas vencidas, una estampita de la Caridad y un mazo de tarjetas de su consulta. En Hialeah, claro."
 
 var settings_path: String = UserTmp.path("test_alfredo_solo_settings.cfg")
 var shell: GameShell

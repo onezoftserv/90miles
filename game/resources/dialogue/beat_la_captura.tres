@@ -646,8 +646,8 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_trato_found")])
 script = ExtResource("6_ofart")
 id = &"captura_trato_gorra"
 speaker_id = &"rodriguez"
-text_es = "(se quita la gorra) Tantos años patrullando frente a esa luz, y no subí ni una vez a darle las buenas noches."
-text_en = "(takes off his cap) All these years patrolling past that light, and I never once went up to say good night to her."
+text_es = "(se quita la gorra) Tantos años patrullando frente a esa luz, y no subí ni una vez a darle las buenas noches. Me hubiera puesto a repetir el nudo."
+text_en = "(takes off his cap) All these years patrolling past that light, and I never once went up to say good night to her. She'd have made me retie the knot."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_trato_found")])
 

@@ -110,7 +110,7 @@ func test_his_lines_in_the_ending() -> void:
 	assert_true(both[-1].ends_with("Fin de la transmisión."), "el Chino still has the last word")
 	assert_true(both[-3].begins_with("Fin del noveno"), "Yusnavy's inning before the credits")
 	var lost := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {YUSNAVY: EndingRoleData.NpcEndState.DIED} as Dictionary[StringName, int]))
-	assert_true(lost.has("En la silla vacía hay una pelota de béisbol pelada, cosida con hilo de pescar. Yusnavy decía que era la de la prueba."))
+	assert_true(lost.has("En la silla vacía hay una pelota de béisbol pelada, cosida con hilo de pescar. Yusnavy decía que era la de la prueba. Eso mismo decía de tres más."))
 	# los-finales (2026-12-13): 4 -> 5, the piling line ("Pisamos arena...") is on every landing card.
 	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 5, "no companion: the slots stay empty")
 

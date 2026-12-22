@@ -379,6 +379,8 @@ The game speaks like Cubans talk.
 | Ironic slogans | Revolutionary slogans repurposed as item names and loading tips | UI, loading screens |
 | Profanity | coño, cojones, pinga, and stronger, in the right places | Reactions, shark attacks, storms |
 
+**Tone** (owner, 2026-12-22): "make sure the dialogs are not too depressing, lets try to keep it a bit fun. like the cubans that laugh of their problems". What happens on the Strait is serious and the people it happens to are funny about it: they laugh at their own troubles, at the system and with the quirks of whoever they miss. A sad line keeps its fact and ends on a laugh or on going on, never on silence (`reirse-de-to`).
+
 Rules: satire targets the system, slogans and daily life, not invented quotes from real politicians. A settings toggle softens profanity. Haiku receives a style guide and slang glossary. Spanish first.
 
 ## 16. AI dialogue and voice (v3)

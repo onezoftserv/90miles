@@ -22,8 +22,8 @@ text_en = "Caridad, the lighthouse woman. She taught navigation until they threw
 script = ExtResource("3_line")
 id = &"caridad_libreta_3"
 speaker_id = &"player"
-text_es = "La vieja del faro no se mete al agua desde el noventa y cuatro. No le pregunté por qué. Hay fechas que no se preguntan."
-text_en = "The old woman at the lighthouse hasn't set foot in the water since ninety-four. I didn't ask why. Some dates you don't ask about."
+text_es = "La vieja del faro no se mete al agua desde el noventa y cuatro. No le pregunté por qué: con esa mujer, la que pregunta es ella."
+text_en = "The old woman at the lighthouse hasn't set foot in the water since ninety-four. I didn't ask why: with her, she's the one who asks the questions."
 
 [sub_resource type="Resource" id="State_00_met"]
 script = ExtResource("2_state")

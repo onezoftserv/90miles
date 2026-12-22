@@ -23,8 +23,8 @@ slot = &"wave"
 script = ExtResource("3_dl")
 id = &"ending_devuelto_deck"
 speaker_id = &"narrator"
-text_es = "La cubierta del guardacostas huele a gasoil y a café recalentado."
-text_en = "The cutter's deck smells of diesel and reheated coffee."
+text_es = "La cubierta del guardacostas huele a gasoil y a café recalentado. Por lo menos no es de chícharo."
+text_en = "The cutter's deck smells of diesel and reheated coffee. At least this coffee isn't cut with split peas."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_deck_slot"]

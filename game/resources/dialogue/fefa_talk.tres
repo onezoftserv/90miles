@@ -37,8 +37,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_greet_1"), SubResou
 script = ExtResource("3_line")
 id = &"fefa_chat_1"
 speaker_id = &"fefa"
-text_es = "Ramón, el de las nasas, lleva tres años preguntando por una balsa azul. Aquí to' el mundo lo sabe y nadie le dice que no."
-text_en = "Ramón, the one with the traps, has spent three years asking about a blue raft. Everyone here knows and nobody tells him no."
+text_es = "Ramón, el de las nasas, le pregunta a to' el mundo por una balsa azul. Yo le digo que los hijos no llaman: el mío tiene dos teléfonos, y tampoco."
+text_en = "Ramón, the one with the traps, asks everybody about a blue raft. I tell him sons don't call. Mine has two phones, and still nothing."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_fefa_chat_2"]

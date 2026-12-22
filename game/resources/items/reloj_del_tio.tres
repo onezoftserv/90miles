@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_reloj_del_tio")
-description_es = "Un reloj ruso de cuerda que todavía camina y suena como una bomba. Estaba en la muñeca de un flaco con gorra azul, al lado de lo que quedó de una balsa."
-description_en = "A Russian wind-up watch that still runs and ticks like a bomb. It was on the wrist of a skinny man in a blue cap, beside what was left of a raft."
+description_es = "Un reloj ruso de cuerda que todavía camina, con diez minutos de atraso, y suena como una bomba. Estaba en la muñeca de un flaco con gorra azul, al lado de lo que quedó de una balsa."
+description_en = "A Russian wind-up watch that still runs, ten minutes slow, and ticks like a bomb. It was on the wrist of a skinny man in a blue cap, beside what was left of a raft."
 category = 6
 short_name_es = "reloj"
 short_name_en = "watch"
