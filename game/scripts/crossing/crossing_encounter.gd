@@ -32,17 +32,33 @@ func piece(crossing_tuning: CrossingTuning) -> int:
 	return crossing_tuning.flotsam_items.find(tuning.piece_id)
 
 
-## Host: `peer` took it: Ánimo for every rider, a gift for `peer`.
-func take(crossing: Crossing, peer: int) -> void:
-	if state != 0:
-		return
+## la-balsa-de-al-lao: how it goes in this crossing's run, or null for the encounter's own words.
+func mood(crossing: Crossing) -> EncounterMood:
+	var session := crossing.session()
+	return tuning.mood_in(session.run_record) if session != null else null
+
+
+## Whether nobody aboard may take or hail it.
+func is_closed(crossing: Crossing) -> bool:
+	var now := mood(crossing)
+	return now != null and now.closed
+
+
+## Host: `peer` took it: Ánimo for every rider, a gift for `peer`. False when it was settled already or
+## is closed to the party.
+func take(crossing: Crossing, peer: int) -> bool:
+	if state != 0 or is_closed(crossing):
+		return false
 	_set_state(crossing, peer)
-	_cheer_riders(crossing, tuning.cheer)
+	var now := mood(crossing)
+	_cheer_riders(crossing, now.cheer if now != null else tuning.cheer)
 	var body := crossing.body_of(peer)
-	if body != null and not tuning.gifts.is_empty():
-		var gift: StringName = tuning.gifts[posmod(hash([crossing.elapsed_s, peer, crossing.plan.length_s]), tuning.gifts.size())]
+	var gifts: Array[StringName] = now.gifts if now != null else tuning.gifts
+	if body != null and not gifts.is_empty():
+		var gift: StringName = gifts[posmod(hash([crossing.elapsed_s, peer, crossing.plan.length_s]), gifts.size())]
 		body.inventory.add(gift, 1)
 	crossing.touch()
+	return true
 
 
 ## Host, each step: its piece went past the vessel untaken.
@@ -59,7 +75,8 @@ func step(crossing: Crossing) -> void:
 	if crossing.elapsed_s <= beat.time_s or crossing.beat_on_sea(beat):
 		return
 	_set_state(crossing, LOST)
-	_cheer_riders(crossing, -tuning.sorrow)
+	var now := mood(crossing)
+	_cheer_riders(crossing, -(now.sorrow if now != null else tuning.sorrow))
 	crossing.touch()
 
 
@@ -81,9 +98,22 @@ func rebind(old_peer: int, new_peer: int) -> void:
 ## The line every rider reads now in `locale`, or "".
 func line_for(crossing: Crossing, locale: String) -> String:
 	var now: float = crossing.elapsed_s
-	if since_s < 0.0 or now < since_s or now >= since_s + tuning.line_s:
+	var how := mood(crossing)
+	if since_s >= 0.0 and now >= since_s and now < since_s + tuning.line_s:
+		if state == LOST:
+			return CrossingText.pick(how.lost_line if how != null else tuning.lost_line, locale)
+		return CrossingText.pick(how.taken_line if how != null else tuning.taken_line, locale)
+	if state != 0 or tuning.sight_line.is_empty() or crossing.plan == null:
 		return ""
-	return CrossingText.pick(tuning.lost_line if state == LOST else tuning.taken_line, locale)
+	# la-balsa-de-al-lao: as it comes into sight.
+	var index: int = piece(crossing.tuning)
+	var at: int = crossing.plan.find_piece(index) if index >= 0 else -1
+	if at < 0:
+		return ""
+	var shows: float = crossing.plan.beat_at(at).time_s - crossing.tuning.hazard_lead_s
+	if now >= shows - Crossing.EPSILON_S and now < shows + tuning.line_s:
+		return CrossingText.pick(how.sight_line if how != null else tuning.sight_line, locale)
+	return ""
 
 
 func _cheer_riders(crossing: Crossing, amount: float) -> void:

@@ -69,8 +69,10 @@ func _count(body: PlayerBody, id: StringName = &"") -> int:
 
 func test_the_numbers_and_words_live_in_data() -> void:
 	var crossing_tuning := CrossingTuning.standard()
-	assert_eq(crossing_tuning.encounters.size(), 3, "a castaway, a turtle and a pod")
+	assert_eq(crossing_tuning.encounters.size(), 4, "a castaway, a turtle, a pod and another raft (test_la_balsa_de_al_lao.gd)")
 	for encounter: EncounterTuning in crossing_tuning.encounters:
+		if encounter.hailed:
+			continue
 		var id: StringName = encounter.piece_id
 		assert_gte(_piece(id), 0, "%s is a piece of the flotsam table" % id)
 		assert_eq(crossing_tuning.flotsam_weights[_piece(id)], 0.0, "the paced roll never draws it")
@@ -206,7 +208,7 @@ func test_a_client_mirrors_the_hosts_state_only_when_it_is_shaped_like_one() -> 
 	CrossingRig.run(crossing, 39.0)
 	assert_true(crossing.take_flotsam(0, 1))
 	var states: Array = crossing.play_state()["encounters"]
-	assert_eq(states, [1, 0, 0], "the castaway taken by rider 1, the turtle and the pod never met")
+	assert_eq(states, [1, 0, 0, 0], "the castaway taken by rider 1, the turtle, the pod and the other raft never met")
 	var mirror := CrossingEncounter.new(_tuning(CASTAWAY))
 	mirror.read(states[0], crossing)
 	assert_eq(mirror.state, 1)

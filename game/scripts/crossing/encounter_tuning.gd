@@ -28,12 +28,39 @@ extends Resource
 @export var taken_line: PackedStringArray = PackedStringArray()
 @export var lost_line: PackedStringArray = PackedStringArray()
 
+@export_group("Another raft")
+## la-balsa-de-al-lao: the line as it comes into sight (empty: none).
+@export var sight_line: PackedStringArray = PackedStringArray()
+## Hailed from the deck's rail on its side as long as it is in sight, never fished out: it stays on the
+## sea and rows on.
+@export var hailed: bool = false
+## The grab prompt's id in hud_text.tres (empty: the grab's own).
+@export var prompt_id: StringName = &""
+## The group whose people are drawn aboard (BalserosData; the run's own), instead of `float_sprite`.
+@export var crew_npc: StringName = &""
+## Rolled last on dice of its own, so no other draw of the plan moves.
+@export var own_dice: bool = false
+## Its lanes, as (nearest, farthest) tiles from the deck's middle; zero is the flotsam's.
+@export var lanes: Vector2i = Vector2i.ZERO
+## How it goes once the run did something: the first whose flag is set.
+@export var moods: Array[EncounterMood] = []
+
 
 ## The chance a crossing left from `stage` meets it.
 func chance_at(stage: int) -> float:
 	if stage < min_stage:
 		return 0.0
 	return clampf(chance + stage_chance * maxi(stage, 0), 0.0, 1.0)
+
+
+## The mood of a run whose flags `record` keeps, or null.
+func mood_in(record: RunRecord) -> EncounterMood:
+	if record == null:
+		return null
+	for mood: EncounterMood in moods:
+		if mood != null and record.has_flag(mood.flag):
+			return mood
+	return null
 
 
 ## The encounter in `tuning` whose piece is `piece_id`, or null.

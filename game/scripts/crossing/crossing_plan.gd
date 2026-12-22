@@ -412,6 +412,8 @@ func _roll_extras(route: RouteData, rng: RandomNumberGenerator, tuning: Crossing
 	# crossing-encounters: rolled after the bottle, so the bottle's draws stay as they were.
 	for encounter: EncounterTuning in tuning.encounters:
 		var adrift: int = tuning.flotsam_items.find(encounter.piece_id) if encounter != null else -1
+		if encounter != null and encounter.own_dice:
+			continue
 		if adrift < 0 or slots.is_empty() or extra.randf() >= encounter.chance_at(steps):
 			continue
 		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
@@ -428,6 +430,19 @@ func _roll_extras(route: RouteData, rng: RandomNumberGenerator, tuning: Crossing
 	if not slots.is_empty() and extra.randf() < tuning.sargassum_chance:
 		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
 		_add(at, CrossingBeat.Kind.DEBRIS, extra.randi_range(-3, 3), CrossingBeat.SARGASSUM)
+	# la-balsa-de-al-lao: the encounters on dice of their own, last, for the same reason.
+	for encounter: EncounterTuning in tuning.encounters:
+		var piece_at: int = tuning.flotsam_items.find(encounter.piece_id) if encounter != null and encounter.own_dice else -1
+		if piece_at < 0 or slots.is_empty():
+			continue
+		var dice := RandomNumberGenerator.new()
+		dice.seed = hash([extra.seed, String(encounter.piece_id)])
+		if dice.randf() >= encounter.chance_at(steps):
+			continue
+		var at: float = slots.pop_at(dice.randi_range(0, slots.size() - 1))
+		var sign_value: int = 1 if dice.randf() < 0.5 else -1
+		var lanes: Vector2i = encounter.lanes if encounter.lanes != Vector2i.ZERO else tuning.flotsam_lanes
+		_add(at, CrossingBeat.Kind.FLOTSAM, sign_value * dice.randi_range(lanes.x, lanes.y), piece_at)
 
 
 # The middles of the gaps a beat may still take: between two neighbours at least twice the minimum

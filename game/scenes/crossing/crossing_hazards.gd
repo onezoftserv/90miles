@@ -247,7 +247,7 @@ func piece_look(beat: CrossingBeat) -> Dictionary:
 		"region": region,
 		"at": at,
 		"bob": bob,
-		"ring": ring_texture,
+		"ring": ring_texture if size.x <= Crossing.TILE_PX else null,
 		"ring_at": Vector2(centre.x - ring_size.x / 2.0, line_y - floorf(ring_size.y / 2.0)).floor(),
 		"ring_frame": posmod(floori(crossing.elapsed_s / art.flotsam_bob_s), 2),
 	}
@@ -276,6 +276,11 @@ func _texture(id: StringName) -> Texture2D:
 	if encounter != null:
 		# crossing-encounters: a castaway or a turtle is no item; it floats as its tuning draws it.
 		_items[id] = encounter.float_sprite
+		# la-balsa-de-al-lao: another raft, with the run's own people aboard.
+		if not encounter.crew_npc.is_empty():
+			var crossing := get_parent() as Crossing
+			var run_seed: Variant = crossing.session().world_state.get("run_seed", 0) if crossing != null and crossing.session() != null else 0
+			_items[id] = OtherRaftArt.of_group(encounter.crew_npc, run_seed if run_seed is int else 0)
 	if not _items.has(id):
 		# botella-al-mar: the bottle is no item; it floats with the icon its tuning names.
 		var item_id: StringName = BottleTuning.standard().icon_item if id == BottleTuning.PIECE_ID else id

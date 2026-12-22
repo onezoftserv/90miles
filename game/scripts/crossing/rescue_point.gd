@@ -83,7 +83,7 @@ func prompt_id_for(by: Node) -> StringName:
 		Kind.PLUG:
 			return &"plug"
 		Kind.GRAB:
-			return &"grab"
+			return crossing.flotsam_prompt(target_id) if is_instance_valid(crossing) else &"grab"
 		Kind.SHOO:
 			return &"shoo"
 		Kind.REFLOAT:
