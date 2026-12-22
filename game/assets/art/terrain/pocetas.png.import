@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci06ovaf1uu2e"
-path="res://.godot/imported/piscina.png-cc26d8b0750ae0eb02c7a453d1997f06.ctex"
+uid="uid://cnp3x8esugjga"
+path="res://.godot/imported/pocetas.png-b50c810557bf1fda9a9ca105825400bf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/piscina.png"
-dest_files=["res://.godot/imported/piscina.png-cc26d8b0750ae0eb02c7a453d1997f06.ctex"]
+source_file="res://assets/art/terrain/pocetas.png"
+dest_files=["res://.godot/imported/pocetas.png-b50c810557bf1fda9a9ca105825400bf.ctex"]
 
 [params]
 

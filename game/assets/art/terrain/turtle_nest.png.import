@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnp3x8esugjga"
-path="res://.godot/imported/pocetas.png-8f3f9f3bf729faa8ac60328c4ff1781a.ctex"
+uid="uid://dp62tugkclbfp"
+path="res://.godot/imported/turtle_nest.png-851a5f7d0bee6550edf6b837102b14b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/pocetas.png"
-dest_files=["res://.godot/imported/pocetas.png-8f3f9f3bf729faa8ac60328c4ff1781a.ctex"]
+source_file="res://assets/art/terrain/turtle_nest.png"
+dest_files=["res://.godot/imported/turtle_nest.png-851a5f7d0bee6550edf6b837102b14b5.ctex"]
 
 [params]
 

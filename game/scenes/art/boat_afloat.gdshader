@@ -24,6 +24,7 @@ void fragment() {
 	vec4 texel = texture(TEXTURE, UV);
 	bool ripple = texel.a > 0.0 && art_on_ripple(art_local_y, water_line_y);
 	texel.rgb = ripple ? foam_color.rgb : texel.rgb;
-	texel.a *= art_water_alpha(art_local_y, water_line_y) * art_left_over(world, foot);
+	texel = art_opened(texel, world, foot);
+	texel.a *= art_water_alpha(art_local_y, water_line_y);
 	COLOR = texel * art_modulate;
 }

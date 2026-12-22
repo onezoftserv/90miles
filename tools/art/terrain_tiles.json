@@ -79,6 +79,10 @@
     {"from": "farallon.png", "to": "terrain/farallon.png"},
     {"from": "chinas.png", "to": "terrain/chinas.png"},
     {"from": "tide_chamber.png", "to": "terrain/tide_chamber.png"},
-    {"from": "trocha.png", "to": "terrain/trocha.png"}
+    {"from": "trocha.png", "to": "terrain/trocha.png"},
+    {"from": "turtle_nest.png", "to": "terrain/turtle_nest.png"},
+    {"from": "pocetas.png", "to": "terrain/pocetas.png"},
+    {"from": "cantera.png", "to": "terrain/cantera.png"},
+    {"from": "piscina.png", "to": "terrain/piscina.png"}
   ]
 }

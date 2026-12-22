@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2kb450tm47v4"
-path="res://.godot/imported/cantera.png-4d6df106508082cbca4df565b6f702d8.ctex"
+path="res://.godot/imported/cantera.png-a21b87624604b4aeb61ca4b1841d1b75.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/cantera.png"
-dest_files=["res://.godot/imported/cantera.png-4d6df106508082cbca4df565b6f702d8.ctex"]
+source_file="res://assets/art/terrain/cantera.png"
+dest_files=["res://.godot/imported/cantera.png-a21b87624604b4aeb61ca4b1841d1b75.ctex"]
 
 [params]
 

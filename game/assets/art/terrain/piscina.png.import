@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dp62tugkclbfp"
-path="res://.godot/imported/turtle_nest.png-81d9dc3a54b38bd573b762845f409e12.ctex"
+uid="uid://ci06ovaf1uu2e"
+path="res://.godot/imported/piscina.png-2576aca81d59a8d021ea571714ef1e12.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/turtle_nest.png"
-dest_files=["res://.godot/imported/turtle_nest.png-81d9dc3a54b38bd573b762845f409e12.ctex"]
+source_file="res://assets/art/terrain/piscina.png"
+dest_files=["res://.godot/imported/piscina.png-2576aca81d59a8d021ea571714ef1e12.ctex"]
 
 [params]
 

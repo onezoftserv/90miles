@@ -15,6 +15,8 @@ const STANDING: Dictionary[String, Vector2i] = {
 	"colonia_de_aves": Vector2i(80, 34), "cueva_radio": Vector2i(80, 60), "escondite": Vector2i(64, 36),
 	"boda_arco": Vector2i(60, 64), "boda_mesa": Vector2i(40, 30), "boda_radio": Vector2i(20, 24), "cola_lista": Vector2i(14, 26),
 }
+## What lies in the ground: no line round it, so it is with the ground's pictures.
+const GROUND: PackedStringArray = ["turtle_nest", "piscina", "cantera", "pocetas"]
 const CAR_ROUTE: StringName = &"test_car"
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 
@@ -94,6 +96,25 @@ func test_what_lies_on_the_ground_is_under_everyone_and_the_rest_stands() -> voi
 		assert_eq(poi.fitting_flat, id != &"lighthouse_well")
 
 
+func test_what_lies_in_the_ground_has_no_line_round_it() -> void:
+	var line: PackedStringArray = ["222034", "45283c", "323c39", "000000"]
+	for name: String in GROUND:
+		var picture: Image = ArtChecks.read_png("res://assets/art/terrain/%s.png" % name)
+		assert_not_null(picture, name)
+		var edge: int = 0
+		var dark: int = 0
+		for y: int in range(1, picture.get_height() - 1):
+			for x: int in range(1, picture.get_width() - 1):
+				if picture.get_pixel(x, y).a == 0.0:
+					continue
+				if picture.get_pixel(x - 1, y).a > 0.0 and picture.get_pixel(x + 1, y).a > 0.0 and picture.get_pixel(x, y - 1).a > 0.0 and picture.get_pixel(x, y + 1).a > 0.0:
+					continue
+				edge += 1
+				dark += int(line.has(picture.get_pixel(x, y).to_html(false)))
+		assert_gt(edge, 0, name)
+		assert_lt(dark, edge / 2, "%s: %d of the %d pixels on its edge are the outline's" % [name, dark, edge])
+
+
 func test_no_bush_grows_in_the_pool() -> void:
 	var poi := GameState.content.get_entry(&"pois", &"piscina") as PoiData
 	var size: Vector2 = poi.fitting_frames.get_frame_texture(Well.LOOK_UP, 0).get_size()
@@ -170,13 +191,18 @@ func test_solo_a_player_and_a_sign_behind_the_bus_stop_are_seen() -> void:
 	SeeThrough._looked_at_ms = -1
 	var points: PackedVector3Array = clear.points_behind()
 	assert_has(points, Vector3(8, -16, GrowthView.PLAYER_RADIUS), "the player behind it")
-	assert_has(points, Vector3(-16, -24, -SeeThrough.FIND_RADIUS), "and the sign there is to read")
+	assert_eq(points.size(), 1, "and nobody else")
+	var finds: PackedVector4Array = clear.finds_behind()
+	assert_eq(finds.size(), 1, "and the sign there is to read")
+	if finds.size() == 1:
+		assert_eq(_hole(finds[0]), SeeThrough.picture_of(board).grow(SeeThrough.FIND_ROOM), "a hole as big as the sign")
+		assert_true(_hole(finds[0]).has_point(board.global_position))
 	stop.material = null
 	clear._process(0.0)
 	assert_true(stop.material is ShaderMaterial, "a look that took its material off gets it back")
 	board.global_position = Vector2(-16, 24)
 	body.global_position = Vector2(8, 16)
-	assert_true(clear.points_behind().is_empty(), "nobody behind it, it is whole")
+	assert_true(clear.points_behind().is_empty() and clear.finds_behind().is_empty(), "nobody behind it, it is whole")
 
 
 func test_solo_the_bird_colony_opens_round_an_egg_and_not_round_a_person() -> void:
@@ -197,10 +223,45 @@ func test_solo_the_bird_colony_opens_round_an_egg_and_not_round_a_person() -> vo
 	session.spawn_pickup(&"bird_eggs", 1, Vector2(-16, -16))
 	await wait_process_frames(2)
 	SeeThrough._looked_at_ms = -1
-	var points: PackedVector3Array = clear.points_behind()
-	assert_eq(points.size(), 1, "one hole, %s" % points)
-	if points.size() == 1:
-		assert_almost_eq(Vector2(points[0].x, points[0].y), Vector2(-16, -16), Vector2(2, 2), "round the egg")
+	assert_true(clear.points_behind().is_empty(), "none round the person")
+	var finds: PackedVector4Array = clear.finds_behind()
+	assert_eq(finds.size(), 1, "one hole, %s" % finds)
+	if finds.size() == 1:
+		assert_almost_eq(_hole(finds[0]).get_center(), Vector2(-16, -16), Vector2(4, 8), "round the egg")
+		assert_lte(_hole(finds[0]).size.x, 20.0, "no bigger than the egg and its edge")
+
+
+func test_solo_the_hole_is_cut_on_the_pixel_grid() -> void:
+	var code: String = FileAccess.get_file_as_string("res://scenes/art/see_through.gdshaderinc")
+	assert_false(code.contains("smoothstep"), "no fade: the art has whole pixels")
+	assert_true(code.contains("floor(world"), "the hole sits on the grid")
+	assert_true(code.contains("vec3(34.0, 32.0, 52.0)"), "its edge is the outline's tone")
+	assert_true(code.contains("uniform vec4 finds[POINTS]"), "a find's hole is its own shape")
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	session.spawn_pickup(&"driftwood", 1, Vector2(-16.4, -24.3))
+	var ridge := Sprite2D.new()
+	ridge.texture = _decor(&"parada").texture
+	ridge.centered = false
+	ridge.offset = StructureArt.frame_offset(ridge.texture.get_size()) + _decor(&"parada").offset
+	add_child_autofree(ridge)
+	var clear := SeeThrough.over(ridge)
+	await wait_process_frames(2)
+	SeeThrough._looked_at_ms = -1
+	var finds: PackedVector4Array = clear.finds_behind()
+	assert_eq(finds.size(), 1, "one player, offline: the driftwood behind the stop")
+	for find: Vector4 in finds:
+		assert_eq(find, find.round(), "whole pixels")
+	for thing: Node2D in SeeThrough._everything(get_tree()):
+		if thing is WorldItem:
+			(thing as WorldItem).concealed = true
+			(thing as WorldItem).revealed = false
+	assert_true(clear.finds_behind().is_empty(), "what is concealed opens nothing")
+
+
+func _hole(find: Vector4) -> Rect2:
+	return Rect2(find.x, find.y, find.z - find.x, find.w - find.y)
 
 
 func test_solo_the_beached_car_opens_like_any_place() -> void:

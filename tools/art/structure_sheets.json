@@ -1133,37 +1133,6 @@
       "outline": "#222034"
     },
     {
-      "out": "structures/turtle_nest.png",
-      "frame": [
-        36,
-        28
-      ],
-      "frames": [
-        [
-          {
-            "hand": "turtle_nest.png",
-            "rect": [
-              0,
-              0,
-              36,
-              28
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "turtle_nest.png",
-            "rect": [
-              36,
-              0,
-              36,
-              28
-            ]
-          }
-        ]
-      ]
-    },
-    {
       "out": "structures/nasa.png",
       "frame": [
         36,
@@ -3088,20 +3057,6 @@
       ]
     },
     {
-      "out": "structures/pocetas.png",
-      "frame": [
-        80,
-        52
-      ],
-      "frames": [
-        [
-          {
-            "hand": "pocetas.png"
-          }
-        ]
-      ]
-    },
-    {
       "out": "endings/silla.png",
       "frame": [
         18,
@@ -3309,48 +3264,6 @@
       "outline": "#222034"
     },
     {
-      "out": "structures/cantera.png",
-      "frame": [
-        88,
-        68
-      ],
-      "frames": [
-        [
-          {
-            "hand": "cantera.png",
-            "rect": [
-              0,
-              0,
-              88,
-              68
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "cantera.png",
-            "rect": [
-              88,
-              0,
-              88,
-              68
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "cantera.png",
-            "rect": [
-              176,
-              0,
-              88,
-              68
-            ]
-          }
-        ]
-      ]
-    },
-    {
       "out": "structures/hotel_shell.png",
       "frame": [
         128,
@@ -3364,20 +3277,6 @@
         ]
       ],
       "outline": "#222034"
-    },
-    {
-      "out": "structures/piscina.png",
-      "frame": [
-        100,
-        70
-      ],
-      "frames": [
-        [
-          {
-            "hand": "piscina.png"
-          }
-        ]
-      ]
     },
     {
       "out": "structures/planta_electrica.png",
