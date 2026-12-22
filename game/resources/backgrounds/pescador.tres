@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="BackgroundData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/oficio_pescador.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/items/fishing_line.png" id="icon"]
 
 [resource]
 script = ExtResource("1_background")
@@ -8,6 +10,8 @@ description_es = "Pescaba de noche frente a Cojímar, arriba de una cámara de t
 description_en = "Fished at night off Cojímar, sitting on a tractor inner tube. Knows the water like his own house; dry land is more than he can handle."
 skill_summary_es = "Pesca: pesca más rápido y le va mejor con la nasa"
 skill_summary_en = "Fishing: faster catches, better luck at the trap"
+portrait = ExtResource("portrait")
+icon = ExtResource("icon")
 skills = Array[int]([1])
 starting_items = Dictionary[StringName, int]({
 &"fishing_line": 1

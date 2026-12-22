@@ -329,6 +329,8 @@ func _refresh_oficio() -> void:
 	var data: BackgroundData = null
 	if settings != null and GameState.content != null:
 		data = GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
+	# cada-oficio-su-lugar: with the tool of the trade beside its name.
+	oficio_button.icon = data.icon if data != null else null
 	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name") if data != null else String(GameSettings.DEFAULT_BACKGROUND))
 	oficio_button.visible = settings != null and not _opening
 	pinta_button.visible = oficio_button.visible

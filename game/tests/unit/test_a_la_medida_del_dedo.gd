@@ -9,7 +9,7 @@ const PHONE_WITH_NO_BARS: Vector2i = Vector2i(1920, 1080)
 # Where tools/build/check_android.py taps (NAME, NAME_DONE and OFICIO).
 const CHECKS_NAME: Vector2 = Vector2(320.0, 170.0)
 const CHECKS_NAME_DONE: Vector2 = Vector2(320.0, 209.0)
-const CHECKS_OFICIO: Vector2 = Vector2(104.0, 47.0)
+const CHECKS_OFICIO: Vector2 = Vector2(104.0, 57.0)
 
 var settings_path: String = UserTmp.path("test_a_la_medida_del_dedo.cfg")
 var window_size: Vector2i = Vector2i.ZERO
@@ -163,10 +163,12 @@ func test_the_looks_and_the_invitation_fit_a_finger() -> void:
 		root.add_child(pinta)
 		pinta.ask(frame.shell.settings)
 		await _is_for_a_finger(pinta, "the looks, %s" % language)
-		var middle: Vector2 = pinta.preview_box.size * 0.5
-		assert_eq(pinta.preview.position, middle)
+		assert_eq(pinta.preview_box.size, PintaScreen.MIRROR_PX * FingerMenus.FIGURE_SCALE, "a big mirror")
+		assert_eq(pinta.preview.scale, Vector2.ONE * FingerMenus.FIGURE_SCALE, "and the figure as big in it")
+		var stands: Vector2 = pinta.preview.position
+		assert_eq((stands / FingerMenus.FIGURE_SCALE + Vector2(0.0, PlayerLook.FEET_PX)), PintaScreen.MIRROR_FEET, "on its floor")
 		pinta.step(2, 1)
-		assert_eq(pinta.preview.position, middle, "the figure stays where it was")
+		assert_eq(pinta.preview.position, stands, "the figure stays where it was")
 		await _is_for_a_finger(pinta, "a look of one's own, %s" % language)
 		pinta.free()
 		var invite := (load("res://scenes/shell/invite_screen.tscn") as PackedScene).instantiate() as InviteScreen

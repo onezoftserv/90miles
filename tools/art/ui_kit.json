@@ -267,6 +267,19 @@
     "kyTyTyTyTyk",
     ".CkCCkCCkC."
   ]},
+  {"name": "menu_pinta", "kind": "picture", "size": [11, 11], "keys": {"B": "#8f563b", "C": "#5fcde4", "T": "#d9a066", "W": "#ffffff", "k": "#222034", "z": "#8fe0f0"}, "rows": [
+    "...kkkkk...",
+    "..kTTTTBk..",
+    ".kTzzWCTBk.",
+    ".kTzWCCCBk.",
+    ".kTWCCCCBk.",
+    ".kTzCCCCBk.",
+    "..kTCCCBk..",
+    "...kBBBk...",
+    "....kTk....",
+    "....kTk....",
+    "....kkk...."
+  ]},
   {"name": "menu_solo", "kind": "picture", "size": [11, 11], "keys": {"B": "#639bff", "O": "#df7126", "R": "#d95763", "S": "#dca68d", "Y": "#fbf236", "b": "#5b6ee1", "k": "#222034", "s": "#b57251"}, "rows": [
     "...kkkkk...",
     "..kYYYYOk..",

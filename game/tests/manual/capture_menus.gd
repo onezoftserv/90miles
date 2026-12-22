@@ -81,14 +81,38 @@ func _menus() -> void:
 		await _frames(4)
 		await _shot("menu_title_run")
 	if _wanted("menu_oficio"):
+		# An install that landed as a Pescador, for the flags and the line that counts them.
+		var perfil := Perfil.load_from(Perfil.path_beside(shell.settings.path))
+		perfil.runs = 5
+		perfil.landings = 2
+		perfil.add_count(Perfil.LANDED_AS_COUNT % "pescador", 2)
+		perfil.save()
 		(shell.screen as TitleScreen).ask_oficio()
 		await _frames(6)
 		await _shot("menu_oficio")
+		# cada-oficio-su-lugar: every oficio by itself.
+		var oficios: OficioScreen = (shell.screen as TitleScreen).oficio_screen
+		for at: int in oficios.ids.size():
+			oficios.buttons()[at].grab_focus()
+			await _frames(4)
+			await _shot("menu_oficio_%s" % oficios.ids[at])
+		DirAccess.remove_absolute(Perfil.path_beside(shell.settings.path))
 		shell.show_title()
 		await _frames(4)
 	shell.show_settings()
 	await _frames(10)
 	await _shot("menu_settings")
+	if _wanted("menu_pinta") and shell.screen is SettingsScreen:
+		var picker_over := shell.screen as SettingsScreen
+		picker_over.open_pinta()
+		await _frames(6)
+		await _shot("menu_pinta")
+		picker_over.pinta_screen.step(2, 1)
+		await _frames(4)
+		await _shot("menu_pinta_own")
+		picker_over.pinta_screen.use_slot_look()
+		picker_over.pinta_screen.close()
+		await _frames(4)
 	var settings := shell.screen as SettingsScreen
 	if settings != null:
 		for window: String in ["comfort", "sound", "report"]:
@@ -188,7 +212,7 @@ func _run() -> void:
 	var body: PlayerBody = shell.session.body(multiplayer.get_unique_id())
 	body.meters.harm(1000.0, &"thirst")
 	deadline = Time.get_ticks_msec() + int(RUN_WAIT_S * 1000.0)
-	while shell.flow != GameShell.Flow.SUMMARY and Time.get_ticks_msec() < deadline:
+	while (shell.flow != GameShell.Flow.SUMMARY or shell.fade.is_busy()) and Time.get_ticks_msec() < deadline:
 		await _frames(1)
 	await _frames(10)
 	await _shot("menu_summary_death")

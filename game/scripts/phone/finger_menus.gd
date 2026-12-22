@@ -14,7 +14,7 @@ const FOOT_WIDTH: float = 128.0
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
-## The person in "Tu pinta", in whole pixels of their drawing.
+## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
 const FIGURE_SCALE: float = 6.0
 ## What a finger presses or writes in, by the name of its class in the theme.
 const PRESSED: Array[StringName] = [&"Button", &"OptionButton", &"CheckBox", &"LineEdit"]
@@ -120,21 +120,17 @@ static func _oficio(screen: OficioScreen) -> void:
 	var list := screen.get_node(^"%List") as Control
 	list.custom_minimum_size.x = 184.0
 	scrolled(list)
-	scrolled(screen.description.get_parent() as Control)
+	scrolled(screen.get_node(^"%About") as Control)
 	_foot(screen.back_button)
 
 
 static func _pinta(screen: PintaScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
-	screen.preview_box.custom_minimum_size.x = 180.0
-	screen.preview_box.size_flags_vertical = Control.SIZE_FILL
-	screen.preview.scale = Vector2(FIGURE_SCALE, FIGURE_SCALE)
-	# The box is as tall as the window only once it is laid out: the figure stands in its middle then.
-	var stand: Callable = func() -> void: screen.preview.position = screen.preview_box.size * 0.5
-	screen.preview_box.resized.connect(stand)
-	screen.changed.connect(stand.unbind(1))
-	# One press goes on to the next, as a click does; the arrows at the sides go both ways.
+	screen.size_mirror(FIGURE_SCALE)
+	# One press goes on to the next, as a click does; the arrows at the sides go both ways. They are
+	# buttons of their own here, so the row draws none.
 	for row: int in screen.rows().size():
+		(screen.rows()[row] as StepRow).arrow = null
 		_with_arrows(screen.rows()[row], screen.step.bind(row, -1), screen.step.bind(row, 1))
 	_foot(screen.back_button)
 

@@ -16,7 +16,7 @@ T = (0, 0, 0, 0)
 # The pictures of the menus' buttons (openspec change a-la-entrada).
 MENU_PICTURES = (
     "menu_go", "menu_solo", "menu_host", "menu_join", "menu_recuerdos", "menu_settings", "menu_controls",
-    "menu_credits", "menu_quit", "menu_resume", "menu_libreta", "menu_map", "menu_leave", "menu_abandon",
+    "menu_credits", "menu_quit", "menu_resume", "menu_libreta", "menu_map", "menu_leave", "menu_abandon", "menu_pinta",
 )
 
 

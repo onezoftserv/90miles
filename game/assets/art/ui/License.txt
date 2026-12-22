@@ -16,6 +16,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: libreta_open.png and chart_sheet.png (580x322), chart_rose.png, route_*.png and chart_*.png (the marks of the route and of the map), drawn by tools/art/libreta.py in the master palette
 
+Work: 90 Millas oficio places and mirror (cada-oficio-su-lugar)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: oficio_*.png (112x64, where each oficio comes from; oficio_sello.png is 16x16), mark_*.png (11x11) and pinta_mirror.png (36x40), drawn by tools/art/oficios.py in the master palette
+
 Work: 90 Millas HUD window kit
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
