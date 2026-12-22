@@ -38,7 +38,7 @@ Work: 90 Millas medicine icon (alfredo)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: pastillas_vencidas.png (an amber pill bottle with a white cap and a label with a red cross). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+Files: pastillas_vencidas.png (an amber pill bottle with a white cap and a label with a green cross). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
 
 Work: 90 Millas nailon icon (agua-dulce)
 Author: 90 Millas
@@ -104,7 +104,7 @@ Work: 90 Millas oficio page icons (cabos-sueltos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: receta_suero.png (a white prescription slip with a red cross, ruled lines and a red stamp), cuaderno_maestra.png (a cream school notebook with a red margin, blue lines and spiral rings down its left side), cancionero.png (a landscape songbook page with a turned-down corner, staff lines and a note), manual_reservista.png (an olive-green booklet with a dark spine, a red star and a yellow band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+Files: receta_suero.png (a white prescription slip with a green cross, ruled lines and a red stamp), cuaderno_maestra.png (a cream school notebook with a red margin, blue lines and spiral rings down its left side), cancionero.png (a landscape songbook page with a turned-down corner, staff lines and a note), manual_reservista.png (an olive-green booklet with a dark spine, a red star and a yellow band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
 
 Work: 90 Millas gull feathers icon (las-plumas)
 Author: 90 Millas

@@ -10,7 +10,6 @@ const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const MANAGER_SCRIPT: Script = preload("res://scripts/autoload/audio_manager.gd")
 const TILE: float = 16.0
 const BENCH_AT: Vector2 = Vector2(320.0, 320.0)
-const LOOP: StringName = &"radio_faena"
 const P := DataEnums.DayPhase
 
 var session: CoopSession
@@ -57,7 +56,7 @@ func after_each() -> void:
 
 
 func _level() -> float:
-	return recorder.loop_target(LOOP)
+	return recorder.loop_target(radio.programme())
 
 
 func _run(seconds: float) -> void:
@@ -69,17 +68,20 @@ func _run(seconds: float) -> void:
 
 func test_the_numbers_are_sound_and_the_loop_is_in_the_bank() -> void:
 	assert_eq(tuning.problems(), PackedStringArray())
-	var sound: SoundData = (load(SoundBank.STANDARD_PATH) as SoundBank).entry(tuning.loop_id)
-	assert_not_null(sound, "the radio's loop is in the bank")
-	assert_true(sound.loop)
-	assert_eq(sound.bus, SoundData.Bus.MUSIC)
-	assert_true(sound.generated, "made by the repo's own tool: no song, no station, no voice")
+	for id: StringName in tuning.programmes:
+		var sound: SoundData = (load(SoundBank.STANDARD_PATH) as SoundBank).entry(id)
+		assert_not_null(sound, "%s is in the bank" % id)
+		assert_true(sound.loop)
+		assert_eq(sound.bus, SoundData.Bus.MUSIC)
+		assert_true(sound.generated, "made by the repo's own tool: no song, no station, no voice")
 	assert_false(tuning.plays_in(P.NIGHT), "never at night")
 	assert_false(tuning.plays_in(P.DUSK), "it is off by dusk")
 	assert_true(tuning.plays_in(P.DAY))
 	var broken := WorkRadioTuning.new()
 	broken.phases = [P.NIGHT]
 	assert_string_contains("\n".join(broken.problems()), "never plays at night")
+	broken.programmes = []
+	assert_string_contains("\n".join(broken.problems()), "programmes is empty")
 
 
 func test_the_level_falls_with_the_listeners_distance() -> void:
@@ -94,7 +96,7 @@ func test_the_level_falls_with_the_listeners_distance() -> void:
 func test_solo_a_quiet_camp_has_no_radio() -> void:
 	_run(2.0)
 	assert_eq(_level(), 0.0, "nobody works")
-	assert_false(recorder.loop_playing(LOOP))
+	assert_false(recorder.loop_playing(radio.programme()))
 	assert_eq(radio.camps(), [BENCH_AT] as Array[Vector2], "the bench is the camp")
 	assert_eq(multiplayer.get_peers(), PackedInt32Array(), "no second peer")
 	assert_true(session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer, "offline")
@@ -104,7 +106,59 @@ func test_solo_work_by_the_bench_by_day_brings_the_radio() -> void:
 	radio.note_work(BENCH_AT + Vector2(2.0 * TILE, 0.0))
 	_run(0.1)
 	assert_eq(_level(), tuning.level, "one player's work is work")
-	assert_true(recorder.loop_playing(LOOP))
+	assert_true(recorder.loop_playing(radio.programme()))
+
+
+## la-vitrola: nobody works a whole afternoon to one song.
+func test_the_radio_goes_from_one_programme_to_the_next() -> void:
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	var heard: Array[StringName] = []
+	for i: int in tuning.programmes.size() + 1:
+		radio.note_work(BENCH_AT)
+		_run(0.1)
+		var now: StringName = radio.programme()
+		heard.append(now)
+		assert_eq(_level(), tuning.level)
+		var length: float = bank.entry(now).stream.get_length()
+		for k: int in ceili(length) + 1:
+			if radio.programme() != now:
+				break
+			radio.note_work(BENCH_AT)
+			radio.step(1.0)
+		assert_eq(recorder.loop_target(now), 0.0, "%s once through" % now)
+	assert_eq(heard.slice(0, tuning.programmes.size()), tuning.programmes, "each in its turn")
+	assert_eq(heard[-1], heard[0], "and round again")
+	var on_air: StringName = radio.programme()
+	_run(tuning.linger_s + 1.0)
+	assert_eq(_level(), 0.0, "the work stopped")
+	radio.note_work(BENCH_AT)
+	_run(0.1)
+	assert_ne(radio.programme(), on_air, "back at work, another one is on")
+	session.world_state["run_seed"] = 1
+	var other := WorkRadio.new()
+	other.audio = recorder
+	other.phase_source = radio.phase_source
+	add_child_autofree(other)
+	other.set_process(false)
+	other.bind(session, CoopSession.HOST_ID)
+	other.note_work(BENCH_AT)
+	other.step(0.1)
+	assert_eq(other.programme(), tuning.programmes[1], "another run begins with another")
+
+
+## la-vitrola: a tune of the island goes over the radio, which waits where it was.
+func test_the_radio_waits_while_another_music_has_the_turn() -> void:
+	radio.note_work(BENCH_AT)
+	_run(0.1)
+	var now: StringName = radio.programme()
+	recorder.set_loop_level(&"tune_reef", 1.0)
+	assert_true(recorder.turn_taken(now))
+	for k: int in 200:
+		radio.note_work(BENCH_AT)
+		radio.step(1.0)
+	assert_eq(radio.programme(), now, "its time does not run")
+	recorder.set_loop_level(&"tune_reef", 0.0)
+	assert_false(recorder.turn_taken(now))
 
 
 func test_work_away_from_camp_brings_none() -> void:

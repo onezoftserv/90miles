@@ -101,7 +101,6 @@ func _listen(session: CoopSession) -> void:
 	listeners.append(recorder)
 	var music := DangerMusic.new()
 	music.audio = recorder
-	music.phase_source = func() -> DataEnums.DayPhase: return DAY
 	add_child(music)
 	listeners.append(music)
 	music.bind(session, peer)
@@ -126,7 +125,7 @@ func _listen(session: CoopSession) -> void:
 
 
 func _level(peer: int) -> float:
-	return recorders[peer].loop_target(radios[peer].tuning.loop_id)
+	return recorders[peer].loop_target(radios[peer].programme())
 
 
 # Puts each player where `spots` says on the host and waits until the client has them there.

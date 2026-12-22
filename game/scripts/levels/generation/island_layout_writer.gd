@@ -489,6 +489,6 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	layout.poi_cells = poi_cells
 	if not dress(layout, catalog):
 		return null
-	if not IslandLayout.build(layout).problems().is_empty():
+	if not IslandLayout.build(layout, catalog).problems().is_empty():
 		return null
 	return layout

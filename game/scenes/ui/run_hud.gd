@@ -58,8 +58,11 @@ const TRAVEL_NAME: NodePath = ^"Travel"
 ## for the viewer's crossing: its progress and its vessel. Asked by name so this HUD never loads the
 ## crossing's scripts (the same cycle `objective_layout` keeps clear of).
 const CROSSING_HUD_GROUP: StringName = &"crossing_hud"
-## The journey row and the objective row under the clock, together: (152,20) to (380,42).
-const ROWS_BAND: Rect2 = Rect2(152.0, 20.0, 228.0, 22.0)
+## The journey row and the objective row under the clock, together: (206,17) to (434,42).
+const ROWS_BAND: Rect2 = Rect2(206.0, 17.0, 228.0, 25.0)
+## el-tablero: the top window's height with the journey row in it, and with the clock row alone.
+const TOP_WINDOW_PX: float = 26.0
+const CLOCK_WINDOW_PX: float = 16.0
 ## The gap between the meters window and the raft chip under it.
 const RAFT_CHIP_GAP_PX: float = 2.0
 ## los-restos: how long the notice row says the landing took the raft apart (it outlasts the
@@ -71,6 +74,8 @@ const RETURN_WORD_AFTER_S: float = 5.0
 const RETURN_NOTICE_S: float = 6.0
 ## en-la-mala: how long the notice row says Ánimo's new mark ("Ánimo: Bajón").
 const ANIMO_NOTICE_S: float = 3.0
+## la-caridad-te-levanto: seconds the medal's line stays up.
+const MEDAL_LINE_S: float = 5.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
 ## A and D, the arrows (the engine's ui_left and ui_right), the D-pad and the mouse wheel. Each is
 ## an action that does nothing else for a dead or waiting player, so no input is bound twice
@@ -129,6 +134,8 @@ var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
 ## meanwhile.
 var list_open: bool = false
+## la-mano-ocupada: the windows open now (`follow_list`), by instance id.
+var _open_lists: Dictionary[int, bool] = {}
 ## The world's view (GameShell's WorldView), which world-anchored marks are mapped through; null
 ## draws them at the world canvas's own pixels.
 var world_view: Control = null
@@ -179,6 +186,8 @@ var _boxes_stale: bool = true
 # Each piece the staging hid, with the alpha it had, to give back at the end.
 var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var phase_label: Label = %Phase
+## el-tablero: the framed window at the top centre: the clock row, and the journey row under it.
+@onready var top_window: PanelContainer = $PhasePanel
 @onready var clock: ClockStrip = $PhasePanel/Clock
 @onready var objective_row: ObjectiveRow = $ObjectiveRow
 @onready var journey_row: JourneyRow = $JourneyRow
@@ -436,22 +445,18 @@ func _ready() -> void:
 	prompt.marks = marks
 	craft_list.notice = notice
 	craft_list.input_open = input_open
-	craft_list.opened.connect(func() -> void: list_open = true)
-	craft_list.closed.connect(func() -> void: list_open = false)
+	follow_list(craft_list)
 	prompt.bench_pressed.connect(craft_list.open)
 	prompt.tapped_a_hold.connect(_say_hold)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
-	sign_note.opened.connect(func() -> void: list_open = true)
-	sign_note.closed.connect(func() -> void: list_open = false)
+	follow_list(sign_note)
 	prompt.sign_pressed.connect(sign_note.open)
 	add_child(cajon_panel)
-	cajon_panel.opened.connect(func() -> void: list_open = true)
-	cajon_panel.closed.connect(func() -> void: list_open = false)
+	follow_list(cajon_panel)
 	prompt.cajon_pressed.connect(cajon_panel.show_for)
 	add_child(set_piece_panel)
-	set_piece_panel.opened.connect(func() -> void: list_open = true)
-	set_piece_panel.closed.connect(func() -> void: list_open = false)
+	follow_list(set_piece_panel)
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
@@ -462,6 +467,19 @@ func _ready() -> void:
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+
+
+## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
+## stays so while any other window followed here still is.
+func follow_list(window: Node) -> void:
+	var id: int = window.get_instance_id()
+	var gone: Callable = func() -> void:
+		_open_lists.erase(id)
+		list_open = not _open_lists.is_empty()
+	window.connect(&"opened", func() -> void:
+		_open_lists[id] = true
+		list_open = true)
+	window.connect(&"closed", gone)
 
 
 func _process(_delta: float) -> void:
@@ -801,6 +819,11 @@ func refresh() -> void:
 	if party_marks != null:
 		party_marks.held = site_arrow.held
 		party_marks.tick(get_process_delta_time())
+	# lo-justo: the open quick-chat dial stands where the prompt is drawn. Hidden, not put away: a hold
+	# under way goes on.
+	if wheel != null and not staged:
+		prompt.modulate.a = 0.0 if wheel.visible else 1.0
+	note_label.cover(sign_note.is_open())
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or danger_called()
@@ -890,6 +913,7 @@ func recipe_lines(at_bench: bool) -> PackedStringArray:
 func refresh_journey(locale: String) -> void:
 	journey_row.visible = not screen_shown and not paper_over_rows()
 	journey_row.show_journey(journey_index(), journey_progress(), _text, locale)
+	top_window.size.y = TOP_WINDOW_PX if journey_row.visible else CLOCK_WINDOW_PX
 
 
 ## The share (0 to 1) of the viewer's crossing gone by as the journey counts it, negative ashore.
@@ -955,6 +979,25 @@ func danger_called() -> bool:
 	return at_sea != null and at_sea.has_method(&"danger_called") and at_sea.call(&"danger_called") == true
 
 
+## lo-justo: the top of the notice row and what lies on it now, which a page at the foot of the view stands over
+## (asked by name).
+func foot_y() -> float:
+	return notice.top_y()
+
+
+## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial)
+## lies over `place`, where a page of the libreta would be: the page waits for it, asked by name.
+func opened_over(place: Rect2) -> bool:
+	var opened: Array[Rect2] = []
+	if craft_list.panel.is_visible_in_tree():
+		opened.append(craft_list.panel.get_global_rect())
+	if strip.card != null and strip.card.is_visible_in_tree():
+		opened.append(strip.card.panel.get_global_rect())
+	if wheel != null and wheel.visible:
+		opened.append(wheel.area())
+	return opened.any(func(window: Rect2) -> bool: return window.intersects(place))
+
+
 ## The crossing HUD of the crossing the local player rides now, or null ashore.
 func viewer_crossing_hud() -> Node:
 	if not is_instance_valid(session) or not is_inside_tree():
@@ -1010,7 +1053,10 @@ func refresh_weather() -> void:
 		shown = norte_watch.hint(locale)
 	if shown.is_empty():
 		shown = wind_name(session.climate.weather_id, locale)
-	weather_label.text = shown
+	if weather_label.text != shown:
+		weather_label.text = shown
+		# As wide as its words, from its left edge.
+		weather_panel.reset_size()
 	weather_panel.visible = not shown.is_empty()
 
 
@@ -1183,6 +1229,8 @@ func _bind_local(player: PlayerBody) -> void:
 		player.robbed.connect(_on_robbed)
 	if not player.fished.is_connected(_on_fished):
 		player.fished.connect(_on_fished)
+	if not player.meters.free_revive_used.is_connected(_on_free_revive_used):
+		player.meters.free_revive_used.connect(_on_free_revive_used)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1218,6 +1266,15 @@ func _on_fished(line_key: StringName) -> void:
 		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
 
 
+# la-caridad-te-levanto: the medal stood the local player up, and it will not again this run.
+func _on_free_revive_used() -> void:
+	if not is_instance_valid(session):
+		return
+	var tuning: PromesaTuning = PromesaTuning.standard()
+	notice.show_line(_text.line(&"medal_raised", CoopSession.locale_of(session)), MEDAL_LINE_S, HudNotice.Priority.ALERT)
+	PromiseMark.play_cue(tuning.kept_cue)
+
+
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo
 # la vuelta: Pesca 2"), on this peer alone, from its own copy of the host's state.
 func _follow_practica(next: Practica) -> void:
@@ -1231,7 +1288,7 @@ func _follow_practica(next: Practica) -> void:
 func _on_practica_leveled(skill: DataEnums.Skill, level: int) -> void:
 	if notice == null or not is_instance_valid(notice) or not is_instance_valid(_practica):
 		return
-	var line: String = _practica.gained_line(skill, level, CoopSession.locale_of(session))
+	var line: String = _practica.news_line(skill, level, CoopSession.locale_of(session))
 	if not line.is_empty():
 		notice.show_line(line, _practica.tuning.line_s, HudNotice.Priority.NEWS)
 

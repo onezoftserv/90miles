@@ -28,6 +28,9 @@ const KEY_RECT: Rect2 = Rect2(2.0, 1.0, 8.0, 8.0)
 const COUNT_RECT: Rect2 = Rect2(1.0, 17.0, 23.0, 8.0)
 const FRAME_STYLE: StringName = &"HudSlot"
 const SELECTED_STYLE: StringName = &"HudSlotSelected"
+## el-tablero: a slot with nothing in it is a dark hole, so the filled ones stand out.
+const EMPTY_STYLE: StringName = &"HudSlotEmpty"
+const SELECTED_EMPTY_STYLE: StringName = &"HudSlotSelectedEmpty"
 const COUNT_STYLE: StringName = &"HudCount"
 ## A dimmed slot's icon, letters and digits, as the craft list dims a row.
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.4)
@@ -106,7 +109,7 @@ func _init() -> void:
 	custom_minimum_size = SIZE
 	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	theme_type_variation = FRAME_STYLE
+	theme_type_variation = EMPTY_STYLE
 	icon.position = ICON_RECT.position
 	icon.size = ICON_RECT.size
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -170,6 +173,7 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 	_has_shown = true
 	_shown_id = id_now
 	_shown_count = count_now
+	_dress()
 
 
 ## el-pop: the icon hops HOP_PX up and lands, over HOP_S (DST's inventory pop as a thing goes in).
@@ -241,8 +245,16 @@ func set_selected(value: bool) -> void:
 	if value and not selected and _has_shown:
 		AudioManager.play_sfx(&"ui_tick")
 	selected = value
-	theme_type_variation = SELECTED_STYLE if value else FRAME_STYLE
+	_dress()
 	_show_key()
+
+
+# The well: lit under an item, dark with none, in the selection's ring while selected.
+func _dress() -> void:
+	if _shown_id == &"":
+		theme_type_variation = SELECTED_EMPTY_STYLE if selected else EMPTY_STYLE
+	else:
+		theme_type_variation = SELECTED_STYLE if selected else FRAME_STYLE
 
 
 ## Dims (true) or lights the slot's contents; the well and its marks stay as they are.

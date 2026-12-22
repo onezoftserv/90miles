@@ -1,0 +1,92 @@
+{
+ "id": "tune_sandbar",
+ "about": "The first sandbar: a guajira in D, all sun and no hurry. The flute sings in the major, the clarinet complains in the minor, and in the end they are both singing the same thing.",
+ "bpm": 96,
+ "clave": "2-3",
+ "seed": 11,
+ "room": "patio",
+ "form": ["intro", "A", "B", "A2"],
+ "band": {
+  "flute": {
+   "db": -1
+  },
+  "clarinet": {
+   "db": -2
+  },
+  "tres": {
+   "play": "tres_guajira",
+   "db": -4,
+   "center": 66
+  },
+  "guitar": {
+   "play": "guitar_arpeggio",
+   "db": -14,
+   "center": 57
+  },
+  "bass": {
+   "play": "bass_guajira",
+   "db": -4
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -14
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -9
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -10
+  },
+  "whistle": {
+   "db": -1,
+   "octave": 1
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "D | G A7 | D | A7",
+   "who": ["tres", "guitar", "maracas"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "D | G A7 | D | A7",
+    "D | G A7 | Bm G | A7 D"],
+   "who": ["tres", "guitar", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "flute": [
+     "F#5q. A5e F#5e E5e D5q | B4e D5e G5q E5e C#5e A4q | F#5q. A5e B5e A5e F#5q | E5h. rq",
+     "F#5q. A5e F#5e E5e D5q | B4e D5e G5q B5e A5e G5q | F#5e D5e B4q G4e B4e D5q | E5e C#5e A4q D5h"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Dm | Gm | A7 | Dm",
+    "Bb | Gm6 | A7 | A7"],
+   "who": ["tres", "guitar", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": [
+     "A4q. D5e F5q E5e D5e | Bb4q. D5e G5h | A5e G5e E5q C#5e E5e A4q | F5h. re D5e",
+     "D5q. F5e Bb5q A5e G5e | G5q. E5e D5e Bb4e G4q | A4e C#5e E5e G5e A5q G5e E5e | C#5h. rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "D | G A7 | D | A7",
+    "D | G A7 | Bm G | A7 D"],
+   "who": ["tres", "guitar", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": [
+     "rh re A4e B4e D5e | D5h C#5h | rh re F#4e A4e D5e | C#5q. B4e A4h",
+     "D5h A4h | G4h A4h | D5h D5h | C#5e A4e G4q F#4h"],
+    "whistle": [
+     "F#5q. A5e F#5e E5e D5q | B4e D5e G5q E5e C#5e A4q | F#5q. A5e B5e A5e F#5q | E5h. rq",
+     "F#5q. A5e F#5e E5e D5q | B4e D5e G5q B5e A5e G5q | F#5e D5e B4q G4e B4e D5q | E5e C#5e A4q D5h"]
+   },
+   "levels": {"clarinet": -4}
+  }
+ }
+}

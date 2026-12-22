@@ -53,12 +53,12 @@ func test_the_thirst_bar_sits_under_the_health_bar() -> void:
 	var cell: Rect2 = (block.get_node(^"Row/BarCell") as Control).get_global_rect()
 	var health: Rect2 = (block.get_node(^"Row/BarCell/Outline") as Control).get_global_rect()
 	var thirst: Rect2 = block.thirst_box.get_global_rect()
-	assert_eq(health.size, Vector2(22.0, 6.0), "the health bar keeps its 22x6")
-	assert_eq(thirst.size, Vector2(22.0, 4.0), "the thirst bar is thinner")
+	assert_eq(health.size, Vector2(34.0, 6.0), "the health bar is 34x6")
+	assert_eq(thirst.size, Vector2(34.0, 4.0), "the thirst bar is thinner")
 	assert_eq(thirst.position.x, health.position.x, "the same column")
 	assert_eq(thirst.position.y, health.end.y - 1.0, "under it, sharing one line")
-	assert_true(cell.encloses(health) and cell.encloses(thirst), "both inside the 22x10 cell")
-	assert_eq(block.get_combined_minimum_size(), Vector2(128.0, 20.0), "the block keeps its 128x20")
+	assert_true(cell.encloses(health) and cell.encloses(thirst), "both inside their cell")
+	assert_eq(block.get_combined_minimum_size(), Vector2(104.0, 20.0), "the block is 104x20")
 	var fill := block.thirst_bar.get_theme_stylebox(&"fill") as StyleBoxTexture
 	assert_not_null(fill)
 	if fill != null:

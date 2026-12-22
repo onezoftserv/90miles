@@ -61,10 +61,12 @@ func test_a_bad_table_is_named() -> void:
 func test_the_stems_are_loops_of_the_sound_bank() -> void:
 	assert_true(AudioManager.has_loop(tuning.danger_id), "the danger stem")
 	assert_true(AudioManager.has_loop(tuning.patrol_id), "the patrol layer")
-	# 2026-12-12, change el-ambiente: re-pinned on purpose, the calm bed is the night stem, night only.
-	assert_eq(tuning.calm_id, &"music_night", "the night stem is the calm bed")
-	assert_true(tuning.calm_night_only)
 	assert_eq(tuning.boss_id, &"music_boss")
+	# 2026-12-22, change la-vitrola: the night's song left this table for Vitrola's, and the turns decide.
+	var turns: Array[int] = []
+	for id: StringName in [tuning.patrol_id, tuning.danger_id, tuning.boss_id]:
+		turns.append(AudioManager.bank.entry(id).turn)
+	assert_true(turns[0] < turns[1] and turns[1] < turns[2], "the march, then the conga, then the boss")
 
 
 # --- the state machine -----------------------------------------------------------------------------

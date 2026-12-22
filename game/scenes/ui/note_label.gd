@@ -2,7 +2,7 @@ class_name NoteLabel
 extends PanelContainer
 ## The note on the HUD until the reading panel exists (secret-cay "Note on the HUD until the
 ## reading panel", "Map hint"; design.md decision 8): a HUD panel top-centre under the clock and
-## objective rows, 360 px wide, its text word-wrapped, shown for the tuning's base time plus a time per
+## objective rows, as wide as its words (lo-justo) and 360 px at most, its text word-wrapped, shown for the tuning's base time plus a time per
 ## character, then hidden. It is a HudPanel, so the interact prompt keeps clear of it. The chest
 ## and the hunt reach every peer's label through `show_in`, each in that peer's language.
 
@@ -18,6 +18,8 @@ var tuning: SecretTuning = SecretTuning.standard()
 var session: CoopSession = null
 ## Seconds the current text stays up.
 var time_left_s: float = 0.0
+
+var _covered: bool = false
 
 @onready var label: Label = $Text
 
@@ -78,13 +80,25 @@ func show_text(text: String) -> void:
 	time_left_s = tuning.note_base_s + tuning.note_per_char_s * text.length()
 	visible = true
 	# The label wraps at the panel's inner width, so it is measured at that width before the panel
-	# fits its height round it.
-	label.size = Vector2(WIDTH - get_theme_stylebox(&"panel").get_minimum_size().x, label.size.y)
+	# fits its height round it. lo-justo: no wider than its rows need, about the same middle.
+	var edges: float = get_theme_stylebox(&"panel").get_minimum_size().x
+	var wide: float = Letra.label_px(text, WIDTH - edges) + edges
+	custom_minimum_size.x = wide
+	label.size = Vector2(wide - edges, label.size.y)
 	label.update_minimum_size()
 	update_minimum_size()
-	size = Vector2(WIDTH, get_combined_minimum_size().y)
-	position = POSITION
+	size = Vector2(wide, get_combined_minimum_size().y)
+	position = Vector2(POSITION.x + floorf((WIDTH - wide) / 2.0), POSITION.y)
 	shown.emit(text)
+
+
+## lo-justo: whether another window (a sign being read) lies over the label: it is not drawn and its time
+## stands still, so its words are read once the window leaves.
+func cover(value: bool) -> void:
+	_covered = value
+	# Its own colour is the capture scene's to hide it by (RunHud.set_staged).
+	self_modulate.a = 0.0 if value else 1.0
+	label.modulate.a = self_modulate.a
 
 
 ## The text on show, or "" while hidden.
@@ -98,7 +112,7 @@ func _process(delta: float) -> void:
 
 ## Counts the text's time down by `delta` and hides it when it runs out.
 func step(delta: float) -> void:
-	if not visible:
+	if not visible or _covered:
 		return
 	time_left_s -= delta
 	if time_left_s <= 0.0:
