@@ -10,8 +10,8 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const STEP_S: float = 0.1
-## Open sand three tiles south of the hut's bench (the solo spawn), nothing within 7 tiles.
-const OPEN_SAND: Vector2i = Vector2i(50, 18)
+## Open sand with nothing in a hand's reach.
+const OPEN_SAND: Vector2i = Vector2i(54, 18)
 const SHOVEL: StringName = &"shovel_oar"
 const COCO: StringName = &"coco"
 ## Inside the siesta hours (rest_tuning.tres: 180 to 270 s of the day).
