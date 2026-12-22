@@ -96,6 +96,14 @@ class Checks(unittest.TestCase):
                 "ERROR: 4 resources still in use at exit.\nSCRIPT ERROR: broken\nBUILD PASS fine\n")
         self.assertEqual(check.errors_in(said), ["SCRIPT ERROR: broken"])
 
+    def test_a_run_cut_goes_on_with_no_more_than_it_had(self):
+        last = check.goes_on("cut1", "BUILD kept seed=7 health=90.00\nBUILD kept seed=7 health=80.50\n", None)
+        self.assertEqual(last, ("7", 80.5))
+        self.assertEqual(check.goes_on("cut2", "BUILD on seed=7 health=80.40\n", last), ("7", 80.4))
+        for said in ("BUILD on seed=7 health=90.00\n", "BUILD on seed=8 health=80.00\n", "BUILD kept seed=7 health=80.00\n", ""):
+            with self.assertRaises(check.CheckError):
+                check.goes_on("cut2", said, last)
+
     def test_the_tests_find_their_classes_by_path(self):
         with tempfile.TemporaryDirectory() as held:
             tests = Path(held) / "tests"

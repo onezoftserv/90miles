@@ -4,6 +4,8 @@ extends Node
 ## loads this file as one more autoload. After `--`:
 ##   --do=first    names the player, starts a solo run with the keyboard, walks, changes the settings, leaves
 ##   --do=second   another launch: the name and the settings are the ones left
+##   --do=cut      begins a solo run, or goes on with the one kept, and is hurt until the program is killed
+##   --do=leave    goes on with the kept run, leaves it for later, goes on again and gives it up
 ##   --tests=ZIP --scene=RES   mounts the repository's test scripts and shows one of their scenes
 ##   --shot=PNG    saves the window after the walk
 ## Prints "BUILD PASS|FAIL <what>" and quits with 1 when anything failed.
@@ -43,8 +45,12 @@ func _play(what: String) -> void:
 	_say(not OS.has_feature("editor") and not ResourceLoader.exists("res://tests/smoke.gd"), "no test code in the program")
 	if shell != null and what == "first":
 		await _first(shell)
-	elif shell != null:
+	elif shell != null and what == "second":
 		_second(shell)
+	elif shell != null and what == "cut":
+		await _cut(shell)
+	elif shell != null:
+		await _leave(shell)
 	print("BUILD done %s fails=%d" % [what, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -93,6 +99,90 @@ func _second(shell: GameShell) -> void:
 	_say(kept.volume == 3 and kept.language == "en" and kept.text_size == Letra.Size.LARGE, "the settings are the ones left")
 	_say((shell.screen as TitleScreen).name_prompt == null, "the name is asked once")
 	_say(tr("Jugar solo") != "Jugar solo", "the English is in the program (%s)" % tr("Jugar solo"))
+
+
+# Never comes back while the run goes on: check.py kills the program in the middle of a save. Each
+# "BUILD kept" is what the file says by then.
+func _cut(shell: GameShell) -> void:
+	var title := shell.screen as TitleScreen
+	# Held here: a resource nobody holds is read anew by the next one to ask.
+	var tuning := RunSaveTuning.standard()
+	tuning.every_s = 0.0
+	if shell.run_save().read().is_empty():
+		await _key(KEY_ENTER)
+		await _key(KEY_ENTER)
+	elif not await _go_on(shell, title):
+		return
+	if not await _until(_plays.bind(shell)):
+		_say(false, "the run to cut starts")
+		return
+	while _plays(shell):
+		await _seconds(0.05)
+		_body(shell).meters.health -= 0.2
+		var kept: Dictionary = shell.run_save().read()
+		if kept.is_empty():
+			_say(false, "the run being played is in its file")
+			return
+		print("BUILD kept seed=%d health=%.2f" % [kept["arrival"]["seed"], kept["now"]["meters"][&"health"]])
+	_say(false, "the run goes on until it is cut (%.1f)" % tuning.every_s)
+
+
+func _leave(shell: GameShell) -> void:
+	if not await _go_on(shell, shell.screen as TitleScreen):
+		return
+	var from: Vector2 = _body(shell).global_position
+	_press(KEY_D, true)
+	await _seconds(1.0)
+	_press(KEY_D, false)
+	_press(KEY_A, true)
+	await _seconds(1.0)
+	_say(_body(shell).global_position.distance_to(from) > 4.0, "the run gone on with is played")
+	_press(KEY_A, false)
+	await _answer(shell, shell.hud.pause_menu.leave_button)
+	if not await _until(func() -> bool: return shell.flow == GameShell.Flow.TITLE):
+		_say(false, "leaving for later goes to the title (%s)" % shell.hud.pause_menu.line.text)
+		return
+	_say(not shell.run_save().read().is_empty(), "the run left for later is kept")
+	if not await _go_on(shell, shell.screen as TitleScreen):
+		return
+	await _answer(shell, shell.hud.pause_menu.abandon_button)
+	_say(await _until(func() -> bool: return shell.flow == GameShell.Flow.TITLE), "giving up goes to the title")
+	await _seconds(1.0)
+	_say(shell.run_save().read().is_empty() and not (shell.screen as TitleScreen).go_on.visible, "a run given up is gone")
+
+
+# "Seguir el viaje", which has the focus once the title offers the run: after a crash, some seconds later.
+func _go_on(shell: GameShell, title: TitleScreen) -> bool:
+	var offered: bool = await _until(func() -> bool: return title.go_on.visible and title.go_on.has_focus())
+	_say(offered, "the title offers the kept run")
+	if not offered:
+		return false
+	await _key(KEY_ENTER)
+	var plays: bool = await _until(_plays.bind(shell))
+	_say(plays, "the kept run goes on")
+	if plays:
+		print("BUILD on seed=%d health=%.2f" % [shell.travel.run_seed(), _body(shell).meters.health])
+	return plays
+
+
+# Esc, one of the menu's buttons, and yes to its question.
+func _answer(shell: GameShell, button: Button) -> void:
+	await _key(KEY_ESCAPE)
+	button.grab_focus()
+	await _key(KEY_ENTER)
+	var box := shell.hud.pause_menu.view as ConfirmBox
+	_say(box != null, "%s asks first" % button.name)
+	if box != null:
+		box.confirm_button.grab_focus()
+		await _key(KEY_ENTER)
+
+
+func _plays(shell: GameShell) -> bool:
+	return shell.flow == GameShell.Flow.RUN and shell.session != null and _body(shell) != null
+
+
+func _body(shell: GameShell) -> PlayerBody:
+	return shell.session.body(shell.session.multiplayer.get_unique_id())
 
 
 # A picture of the window, when there is one.

@@ -8,6 +8,8 @@ of the zip is started as a player would start it, in a folder and with saves of 
 - it opens and closes with no error;
 - a solo run is started and walked with the keyboard, and the settings changed there (player.gd);
 - another launch finds the name and the settings as they were left;
+- a solo run is cut by killing the program, over and over, and goes on each time with nothing given
+  back; then it is left for later and given up from its menu;
 - a whole solo run is played by the run bot;
 - two programs play a co-op run together, one hosting and one joining (coop_full_run.gd).
 
@@ -31,6 +33,9 @@ COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 # The release engine alone prints the first as a run is taken down, once for each node its spawner let
 # go of; the run is already over and nothing of it stays. The source prints the second at exit too.
 ENGINE_NOISE = ("Signal: 'tree_exiting', callable: ''", "still in use at exit")
+# How long after its first save each launch of the run to cut lives, in seconds.
+CUTS_S = (0.0, 0.31, 0.77, 1.43, 2.09)
+KEPT = re.compile(r"^BUILD (kept|on) seed=(-?\d+) health=([\d.]+)$", re.M)
 CLASS_NAME = re.compile(r"^class_name (\w+)", re.M)
 
 
@@ -119,6 +124,39 @@ def need(said: str, words: str, what: str) -> None:
         raise CheckError(f"{what}: never said {words!r}\n{said[-1500:]}")
 
 
+def cut(copy: Copy) -> None:
+    """Kills the program in the middle of a run it saves every frame, and sees the next launch go on with it."""
+    last: tuple[str, float] | None = None
+    for number, after_s in enumerate(CUTS_S, 1):
+        name, process = copy.start(f"cut{number}", "--do=cut")
+        try:
+            end = time.monotonic() + 120
+            while "BUILD kept" not in copy.said(name) and process.poll() is None and time.monotonic() < end:
+                time.sleep(0.05)
+            time.sleep(after_s)
+        finally:
+            ended = process.poll()
+            process.kill()
+            process.wait()
+        said = copy.said(name)
+        if ended is not None or errors_in(said) or "BUILD FAIL" in said:
+            raise CheckError(f"{name}: exit {ended}\n{said[-1500:]}")
+        last = goes_on(name, said, last)
+    said = copy.finish(copy.start("leave", "--do=leave"), 240)
+    need(said, "BUILD done leave fails=0", "leave")
+    goes_on("leave", said, last)
+
+
+def goes_on(name: str, said: str, last: tuple[str, float] | None) -> tuple[str, float]:
+    """The run and the health `said` ends with, after seeing that it began with no more than `last`."""
+    lines = KEPT.findall(said)
+    if not lines or (last is not None and lines[0][0] != "on"):
+        raise CheckError(f"{name}: the run was not gone on with\n{said[-1500:]}")
+    if last is not None and (lines[0][1] != last[0] or float(lines[0][2]) > last[1] + 0.01):
+        raise CheckError(f"{name}: went on with run {lines[0][1]} at {lines[0][2]} health, the file had run {last[0]} at {last[1]}")
+    return lines[-1][1], float(lines[-1][2])
+
+
 def check(zipped: Path, logs: Path, window: bool, quick: bool) -> None:
     with tempfile.TemporaryDirectory(prefix="90 millas ", ignore_cleanup_errors=True) as held:
         folder = Path(held)
@@ -139,6 +177,8 @@ def check(zipped: Path, logs: Path, window: bool, quick: bool) -> None:
 
         need(copy.finish(copy.start("again", "--do=second"), 120), "BUILD done second fails=0", "again")
         print("PASS another launch keeps the name and the settings", flush=True)
+        cut(copy)
+        print(f"PASS a run cut {len(CUTS_S)} times goes on, is left for later and given up", flush=True)
         if quick:
             return
 
