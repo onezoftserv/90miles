@@ -18,7 +18,7 @@ leak = PackedStringArray("¡Un hueco! Tápalo.", "A hole! Plug it.")
 broke_refloat = PackedStringArray("¡Se desbarató la balsa! Con %d maderas se reflota, una vez na' más.", "The raft came apart! %d pieces of driftwood float her again, just once.")
 refloated = PackedStringArray("¡Flota otra vez! Súbete, que no aguanta mucho.", "She floats again! Get aboard, she won't take much.")
 lookout_on = PackedStringArray("Vigía en la proa: se ve más lejos.", "Lookout at the bow: you see farther.")
-drift_warn = PackedStringArray("¡Nos vamos pa'l este!", "We're going east, asere!")
+drift_warn = PackedStringArray("¡Nos vamos pa'l este!", "We're drifting east!")
 drift_held = PackedStringArray("¡Rumbo aguantao, asere!", "Course held, asere!")
 stream_opening = PackedStringArray("¡La corriente del Golfo tira pa'l este! Alguien arriba aguantando el rumbo.", "The Gulf Stream pulls east! Someone stay aboard and hold the course.")
 stream_line_s = 6.0
@@ -39,7 +39,7 @@ vessel_names = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("Balsa", "Raft"),
 1: PackedStringArray("Barco", "Boat"),
 2: PackedStringArray("Tortuga", "Turtle"),
-5: PackedStringArray("Almendrón", "Car"),
+5: PackedStringArray("Almendrón", "Almendrón"),
 6: PackedStringArray("Tabla", "Board")
 })
 swimming = PackedStringArray("A nado", "Swimming")

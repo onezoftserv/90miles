@@ -73,6 +73,7 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
+	Cangrejos.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island
@@ -119,6 +120,8 @@ var _off_chain: bool = false
 ## Tests only (island-generator "A mismatched client takes the host's island"): chain templates this
 ## peer uses in place of the catalog's, by id.
 var chain_overrides: Dictionary[StringName, ChainData] = {}
+# en-un-dos-por-tres: the islands this run had made ahead, as IslandSource.prepare gave them.
+var _asked: Array[String] = []
 # Client: the travel waiting for the host's text of an island whose hash differs from the host's:
 # {island_id, arrivals, raft, index, island_hash}; empty when none.
 var _pending: Dictionary = {}
@@ -212,13 +215,13 @@ func prepare_next() -> void:
 	var next: StringName = next_id()
 	if not seed_value is int or next.is_empty():
 		return
-	IslandSource.prepare(next, _next_index(next), seed_value)
+	_asked.append(IslandSource.prepare(next, _next_index(next), seed_value))
 
 
-# The run is over (or this keeper is freed): an island still generating is waited for, so no thread
-# outlives the run.
+# The run is over (or this keeper is freed): an island it asked for that is still generating is waited
+# for, so no thread outlives the run.
 func _exit_tree() -> void:
-	IslandSource.settle()
+	IslandSource.settle_these(_asked)
 
 
 ## A crossing ended with `result` (every peer, from Crossing.ended): its riders wait out of play.
@@ -596,7 +599,7 @@ func _physics_process(delta: float) -> void:
 func arrival_integrity() -> float:
 	var best := _beached_result()
 	var left: float = best.integrity if best != null else 0.0
-	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum) if left > 0.0 else 0.0
+	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum, Experiencia.raft_wear_factor(Experiencia.run_level())) if left > 0.0 else 0.0
 
 
 ## Host (los-restos, crossing "Salvage from a raft lost to the landing"): what the next island's site
@@ -1289,6 +1292,7 @@ func _clear_level() -> void:
 			node.queue_free()
 		for node: Node in session.entities.get_children():
 			node.queue_free()
+		Cangrejos.of(session).leave_loads()
 
 
 # Everyone's ground and camera, then the arrivals on the cells the host sent (a cell that is not

@@ -6,14 +6,19 @@ extends HudHoldPanel
 ## stack out, the warning that the locker goes down with the raft, and the keys. Up and down move
 ## the highlight, interact sends the highlighted row to the host as an intent, pause leaves. It
 ## reads the locker as this peer has it (the host's last word) and changes nothing itself.
+## con-su-dibujo: its slots are drawn at the right as the strip's are, the highlighted one in the ring.
 
 const TITLE_ROW: int = 0
 const FIRST_CHOICE_ROW: int = 1
 const PUT_CHOICE: int = 0
+const COLUMNS: int = 3
+const SLOT_STEP_PX: float = 27.0
+const SLOT_GAP_PX: float = 8.0
 
 ## The locker the panel is open at.
 var locker: RaftLocker = null
 var highlighted: int = 0
+var _slots: Array[StripSlot] = []
 
 
 func _init() -> void:
@@ -70,10 +75,39 @@ func _choose() -> void:
 	choose(highlighted)
 
 
+func _bar_width(rect: Rect2) -> float:
+	return super(rect) - COLUMNS * SLOT_STEP_PX - SLOT_GAP_PX
+
+
+func _lay_out() -> void:
+	super()
+	var rect: Rect2 = panel_rect()
+	var at := Vector2(rect.end.x - PADDING.x - COLUMNS * SLOT_STEP_PX, _rows[head_rows].position.y)
+	for index: int in _slots.size():
+		_slots[index].position = at + Vector2(index % COLUMNS, floorf(float(index) / COLUMNS)) * SLOT_STEP_PX
+
+
+func _show_slots() -> void:
+	while _slots.size() < locker.slot_count():
+		var slot := StripSlot.new()
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(slot)
+		_slots.append(slot)
+	for index: int in _slots.size():
+		_slots[index].visible = index < locker.slot_count()
+		if not _slots[index].visible:
+			continue
+		var stack: InventorySlot = locker.contents.slots[index]
+		var item := locker.contents.item_for(stack.item_id) if not stack.is_empty() else null
+		_slots[index].show_item(item, stack, "", locale, PlantLooks.look_for(item, locker.contents) if item != null else null)
+		_slots[index].mark(highlighted == index + 1)
+
+
 func _refresh() -> void:
 	if not is_instance_valid(locker):
 		return
 	_clear_rows()
+	_show_slots()
 	_set_row(TITLE_ROW, text.line(&"cajon_title", locale) % [locker.used(), locker.slot_count()])
 	var body := _body()
 	var slot: int = ToolVerbs.held_slot(body) if body != null else ToolVerbs.NO_SLOT
@@ -86,13 +120,13 @@ func _refresh() -> void:
 	for index: int in locker.slot_count():
 		var stack: InventorySlot = locker.contents.slots[index]
 		var row: int = FIRST_CHOICE_ROW + 1 + index
-		if row >= PANEL_LINES - 2:
+		if row >= FOOT_ROW - 1:
 			break
 		if stack.is_empty():
 			_set_row(row, text.line(&"cajon_empty", locale), true, highlighted == index + 1)
 		else:
 			_set_row(row, text.line(&"cajon_take", locale) % _stack_name(locker.contents, stack), false, highlighted == index + 1)
-	_set_row(PANEL_LINES - 2, text.line(&"cajon_warning", locale), true)
+	_set_row(mini(FIRST_CHOICE_ROW + 1 + locker.slot_count(), FOOT_ROW - 1), text.line(&"cajon_warning", locale), true)
 	_set_row(PANEL_LINES - 1, text.line(&"cajon_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
 
 

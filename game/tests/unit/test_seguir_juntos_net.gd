@@ -106,6 +106,7 @@ func test_everybody_takes_their_own_part_back() -> void:
 	assert_false(lobby.rematch_line.text.contains("Papo"), "he is not missing any more")
 	assert_string_contains(lobby.rematch_line.text, "Yeny")
 	assert_string_contains((papo.screen as LobbyScreen).rematch_line.text, "2")
+	assert_eq(KeptIsland.of(papo.session.kept_run["arrival"]), KeptIsland.of(host.session.kept_run["arrival"]), "his computer has the same islands made meanwhile")
 	assert_true(await shells.begin_run(), "in the run again")
 	assert_eq(host.travel.history.current_index(), 2)
 	assert_true(await shells.wait(func() -> bool: return papo.travel.history.current_index() == 2, SYNC_S), "Papo is on the same island")

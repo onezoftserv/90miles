@@ -26,8 +26,8 @@ const HINTS_ES: Dictionary[StringName, String] = {
 }
 const HINTS_EN: Dictionary[StringName, String] = {
 	&"palm": "a palm",
-	&"flotsam": "a reguero of junk the sea brought in",
-	&"hut": "a bohío with no roof",
+	&"flotsam": "a mess of junk the sea brought in",
+	&"hut": "a hut with no roof",
 	&"beach": "a stretch of beach",
 	&"dune": "a hill of sand",
 	&"tide_pool": "a pool among the rocks",

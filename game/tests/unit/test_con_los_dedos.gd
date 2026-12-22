@@ -13,11 +13,13 @@ var window_size: Vector2i = Vector2i.ZERO
 
 func before_each() -> void:
 	window_size = get_window().size
+	FingerChecks.clear_glass(get_tree(), true)
 	sent.clear()
 	NetManager.start_solo()
 
 
 func after_each() -> void:
+	FingerChecks.clear_glass(get_tree(), false)
 	TouchNames.on = false
 	# A phone's first launch chose these for the whole program.
 	PlayerInput.one_press = false
@@ -577,17 +579,24 @@ func test_a_finger_drags_a_list_and_a_finger_taken_away_chooses_nothing() -> voi
 	drag.position = from + Vector2(0.0, -20.0 * frame.fit.scale)
 	get_window().push_input(drag, true)
 	assert_eq(moved, [Vector2(0.0, -20.0)] as Array[Vector2])
+	get_window().push_input(_touch_event(drag.position, false), true)
 	canvas.queue_free()
 	await _frames(2)
 	var title := frame.shell.screen as TitleScreen
 	var at: Vector2 = frame.picture.position + title.buttons()[0].get_global_rect().get_center() * frame.fit.scale
 	get_window().push_input(_touch_event(at, true), true)
 	await _frames(2)
+	assert_eq(frame._pressed, title.buttons()[0], "the finger is on it")
 	var gone := _touch_event(at, false)
 	gone.canceled = true
 	get_window().push_input(gone, true)
 	await _frames(2)
 	assert_null(title.oficio_screen)
+	get_window().push_input(_touch_event(at, true), true)
+	await _frames(2)
+	frame.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await _frames(2)
+	assert_null(title.oficio_screen, "a call takes the finger away too")
 
 
 func test_only_a_copy_to_try_says_how_fast_it_goes() -> void:

@@ -249,8 +249,8 @@ var run_over: bool = false
 ## seguir-juntos, host: called once the host's player is in the run and before anybody else is, when the
 ## run that begins is one left for later.
 var before_the_rest: Callable = Callable()
-## seguir-juntos: the run the lobby goes on with, {island, day, mine} (`mine`: this player was in it);
-## empty for a new one.
+## seguir-juntos: the run the lobby goes on with, {island, day, mine, arrival} (`mine`: this player was in it;
+## `arrival`: what KeptIsland reads, so every peer has its island made meanwhile); empty for a new one.
 var kept_run: Dictionary = {}
 ## seguir-juntos, host: the ids of the players who were in it.
 var kept_ids: Dictionary[String, bool] = {}
@@ -358,6 +358,8 @@ func _ready() -> void:
 	LightKeeper.of(self)
 	# fruta-roja: the identify game's looks and what the party knows, on every peer.
 	IdentifyKeeper.of(self)
+	# de-cangrejo: the dead who walk as crabs, on every peer.
+	Cangrejos.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -494,7 +496,8 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
 	if phase == Phase.LOBBY and not kept_run.is_empty():
-		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)))
+		var landing: Dictionary = kept_run["arrival"]["landing"]
+		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
 	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
 	# After the reply, whose owner map puts every body under its current peer (crossing-late-join).
 	if _started and phase == Phase.RUN:
@@ -605,9 +608,11 @@ func note_put_away() -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func receive_kept_run(island_index: int, day: int, mine: bool) -> void:
+func receive_kept_run(island_index: int, day: int, mine: bool, run_seed: int, to: StringName) -> void:
 	if _is_from_host():
-		kept_run = {"island": clampi(island_index, 1, MAX_ISLAND_INDEX), "day": maxi(day, 1), "mine": mine}
+		var island: int = clampi(island_index, 1, MAX_ISLAND_INDEX)
+		var landing: Dictionary = {"to": to, "index": island} if not to.is_empty() else {}
+		kept_run = {"island": island, "day": maxi(day, 1), "mine": mine, "arrival": {"seed": run_seed, "landing": landing}}
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -1121,11 +1126,16 @@ func request_anima(act: int, at: Vector2) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender: int = _sender()
-	if not _allow_request(sender):
-		return
-	var shown: Dictionary = anima.answer(self, sender, act, at, clock.call())
+	if _allow_request(sender):
+		answer_anima(sender, act, at)
+
+
+## Host: does `act` for the dead player of `peer` and shows it to everybody. Whether there was anything to do.
+func answer_anima(peer: int, act: int, at: Vector2) -> bool:
+	var shown: Dictionary = anima.answer(self, peer, act, at, clock.call())
 	if not shown.is_empty():
-		show_anima.rpc(sender, act, shown["at"], shown["to"])
+		show_anima.rpc(peer, act, shown["at"], shown["to"])
+	return not shown.is_empty()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1586,6 +1596,11 @@ func receive_site_built(site_path: NodePath) -> void:
 
 # Host: whether `peer` may ask for something now (a site's live state): the host always, a client
 # within its action limit.
+## Host: whether `peer` may ask for one more thing now (its requests are counted).
+func may_ask(peer: int) -> bool:
+	return _allow_request(peer)
+
+
 func _allow_request(peer: int) -> bool:
 	if peer == HOST_ID:
 		return true
@@ -1834,10 +1849,11 @@ const LIBRETA_PATH: NodePath = ^"Travel/Libreta"
 
 
 ## Host (la-hazana): the party did the feat `key`; every peer writes its line in its libreta (once a
-## run). Nothing when `key` has no line.
+## run). Nothing when `key` has no line. lo-vivido-cuenta: the run remembers it too.
 func tell_feat(key: StringName) -> void:
 	if not multiplayer.is_server() or not FeatLines.standard().has_feat(key):
 		return
+	run_record.set_flag(StringName(RunRecord.FEAT_FLAG % key))
 	hear_feat.rpc(key)
 
 

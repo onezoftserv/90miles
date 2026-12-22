@@ -141,6 +141,7 @@ func queue_check() -> void:
 
 ## Host, from a patrol boat: `body` was captured by `boat` (its squad or a haul).
 func on_captured(body: PlayerBody, boat: Creature) -> void:
+	_mark_caught()
 	if boat != null and boat.data != null and boat.data.patrol != null and not boat.data.patrol.capture_dialogue_id.is_empty():
 		_scene_id = boat.data.patrol.capture_dialogue_id
 	if boat != null and boat.brain is PatrolRoute:
@@ -162,6 +163,9 @@ func play_next(scene_id: StringName, at: Backdrop = Backdrop.ISLAND) -> void:
 func on_rowed_out(captives: Array[PlayerBody], landing_px: Vector2) -> void:
 	if not _is_host() or playing:
 		return
+	# A ram at sea takes its riders with no `on_captured`.
+	if not captives.is_empty():
+		_mark_caught()
 	var members := CaptureRules.members_of(_session)
 	if CaptureRules.taken_on_leaving(captives.size(), members) > 0:
 		for body: PlayerBody in captives:
@@ -172,12 +176,19 @@ func on_rowed_out(captives: Array[PlayerBody], landing_px: Vector2) -> void:
 	queue_check()
 
 
+# Host (lo-vivido-cuenta): the run remembers that the coast guard took somebody, freed later or not.
+func _mark_caught() -> void:
+	if _session != null and _is_host():
+		_session.run_record.set_flag(RunRecord.CAUGHT_FLAG)
+
+
 func _check() -> void:
 	_check_queued = false
 	if not _is_host() or playing or returned or not is_inside_tree():
 		return
 	if not CaptureRules.is_whole_party(CaptureRules.members_of(_session)):
 		return
+	_mark_caught()
 	var final: bool = in_final_crossing.is_valid() and in_final_crossing.call()
 	match CaptureOutcome.resolve(final):
 		CaptureOutcome.Route.DEVUELTO:

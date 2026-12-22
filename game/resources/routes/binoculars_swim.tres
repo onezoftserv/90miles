@@ -44,7 +44,7 @@ status = 1
 [resource]
 script = ExtResource("1_route")
 description_es = "Solo con el día claro; en la resolana de la calma, de 10 a 4, solo con espejuelos oscuros. Nada quien llega con la energía al tope y sin sangrar. Los prismáticos no se gastan."
-description_en = "Only on a clear day; in the scorching calm's glare, 10 to 4, only with sunglasses on. Only those at full energy and not bleeding swim. The binoculars aren't used up."
+description_en = "Only on a clear day; in the scorching calm's glare, 10 to 4, only with sunglasses on. To swim it you need full energy and no bleeding. The binoculars aren't used up."
 requirements = Array[ExtResource("2_condition")]([SubResource("Resource_clear"), SubResource("Resource_glasses"), SubResource("Resource_glare")])
 rider_requirements = Array[ExtResource("2_condition")]([SubResource("Resource_energy"), SubResource("Resource_bleeding")])
 capacity_mode = 2

@@ -1,0 +1,157 @@
+extends "res://tests/manual/phone_tour.gd"
+## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
+## (FingerChecks) and with a picture of each:
+##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en]
+
+
+# A picture of what is on, and what a finger cannot use in it.
+func look(called: String, screen: Control) -> void:
+	await wait(0.2)
+	await shot(called)
+	await measure(called, screen)
+
+
+func measure(called: String, screen: Control) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var slips: PackedStringArray = FingerChecks.slips(screen)
+	check(slips.is_empty(), "%s %s" % [called, "" if slips.is_empty() else "\n    " + "\n    ".join(slips)])
+
+
+func tour() -> void:
+	# A computer's screen counts as one a finger drags only with this.
+	Input.emulate_touch_from_mouse = true
+	var shell: GameShell = frame.shell
+	var title := shell.screen as TitleScreen
+	await look("name", title.name_prompt)
+	title.name_prompt.skip()
+	await _oficios(title)
+	await _recuerdos(shell)
+	title = shell.screen as TitleScreen
+	title.offer_run(3, 12)
+	title.ask_solo()
+	await look("question", title._question)
+	title._on_answered(false)
+	title.offer_group_run(4, 23, ["Yusimí", "Maikel", "Dayana"])
+	title.ask_host()
+	await look("question_of_three", title._question)
+	title._close_question(&"Host")
+	title.host_requested.emit()
+	await _lobby(shell)
+
+
+func _oficios(title: TitleScreen) -> void:
+	title.ask_oficio()
+	var screen: OficioScreen = title.oficio_screen
+	for button: Button in screen.buttons():
+		button.grab_focus()
+		await look("oficio_%d" % button.get_index(), screen)
+	screen.close()
+
+
+func _lobby(shell: GameShell) -> void:
+	await wait(0.5)
+	var lobby := shell.screen as LobbyScreen
+	check(lobby != null, "the lobby opens")
+	if lobby == null:
+		return
+	lobby.ask_pinta()
+	await look("pinta", lobby.pinta_screen)
+	lobby.pinta_screen.step(2, 1)
+	await look("pinta_own", lobby.pinta_screen)
+	lobby.pinta_screen.close()
+	lobby.ask_invite()
+	await look("invite", lobby.invite_screen)
+	lobby.invite_screen.give()
+	await look("invite_blank", lobby.invite_screen)
+	# What the router says, longest first, with the steps by hand under it when it is no help.
+	for state: RouterPort.State in [RouterPort.State.NO_ROUTER, RouterPort.State.SHARED, RouterPort.State.OPEN]:
+		lobby.invite_screen._router.state = state
+		lobby.invite_screen._show_router()
+		await look("invite_router_%d" % state, lobby.invite_screen)
+	lobby.invite_screen._router.state = RouterPort.State.CLOSED
+	lobby.invite_screen.back_requested.emit()
+	lobby.ask_close()
+	await look("close_lobby", lobby.confirm)
+	lobby.confirm.confirmed.emit()
+	await wait(0.5)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	await wait(3.0)
+	var menu: PauseMenu = shell.hud.pause_menu
+	frame.go_back()
+	await wait(0.3)
+	for button: Button in [menu.leave_button, menu.abandon_button]:
+		button.pressed.emit()
+		await wait(0.1)
+		for box: Node in menu.find_children("*", "ConfirmBox", true, false):
+			await look("run_" + String(button.name).to_lower(), box as Control)
+			(box as ConfirmBox).cancelled.emit()
+
+
+# A new player's page, and one of somebody who has played for long.
+func _recuerdos(shell: GameShell) -> void:
+	var perfil := Perfil.load_from(Perfil.path_beside(frame.settings_path))
+	for old: bool in [false, true]:
+		if old:
+			_long_played(perfil)
+		var screen := preload("res://scenes/shell/recuerdos_screen.tscn").instantiate() as RecuerdosScreen
+		shell.screen.add_child(screen)
+		screen.show_profile(perfil)
+		var called: String = "recuerdos_old" if old else "recuerdos_new"
+		await look(called, screen)
+		for id: StringName in screen.ids:
+			screen.describe(id)
+			await measure("%s %s" % [called, id], screen)
+		screen.boost_buttons()[-1].grab_focus()
+		await look(called + "_boosts", screen)
+		if old:
+			await _drag(screen)
+		screen.turn_page(true)
+		await look(called + "_finales", screen)
+		for id: StringName in screen.ending_ids:
+			screen.describe_ending(id)
+			await measure("%s %s" % [called, id], screen)
+		screen.free()
+
+
+# A finger that starts on a button drags the list and presses nothing; one that stays presses.
+func _drag(screen: RecuerdosScreen) -> void:
+	screen.buttons()[0].grab_focus()
+	await wait(0.2)
+	var list := screen.buttons()[0].get_parent().get_parent().get_parent() as ScrollContainer
+	var from: int = list.scroll_vertical
+	var at: Vector2 = on_picture(screen.buttons()[4].get_global_rect().get_center())
+	touch(0, at, true)
+	for step: int in 12:
+		slide(0, at - Vector2(0.0, 10.0 * (step + 1) * frame.fit.scale))
+		await get_tree().process_frame
+	touch(0, at - Vector2(0.0, 120.0 * frame.fit.scale), false)
+	await wait(0.2)
+	check(list.scroll_vertical > from + 90, "a finger drags the list (%d to %d)" % [from, list.scroll_vertical])
+	check(screen.perfil.chosen().is_empty(), "and chooses nothing on its way")
+	await shot("recuerdos_dragged")
+	await wait(1.0)
+	for button: Button in screen.buttons():
+		if FingerChecks.seen(button).size.y >= button.size.y:
+			await tap_button(button)
+			break
+	check(screen.perfil.chosen().size() == 1, "a tap chooses one")
+
+
+func _long_played(perfil: Perfil) -> void:
+	perfil.runs = 23
+	perfil.landings = 4
+	perfil.best_mile = 90
+	perfil.puntos = 7
+	perfil.experiencia_level = 5
+	for keepsake: KeepsakeData in Recuerdos.all():
+		perfil.keepsakes.append(String(keepsake.id))
+	for id: StringName in Finales.ids().slice(0, 4):
+		perfil.endings.append(String(id))
+	perfil.run_log.assign([
+		{"number": 23, "landed": true, "days": 14, "islands": 6, "end": "", "ending": String(Finales.ids()[0])},
+		{"number": 22, "landed": false, "days": 9, "islands": 4, "end": "Se lo llevó la corriente", "ending": ""},
+		{"number": 21, "landed": false, "days": 2, "islands": 1, "end": "Sed", "ending": ""},
+		{"number": 20, "landed": true, "days": 1, "islands": 6, "end": "", "ending": ""},
+	])

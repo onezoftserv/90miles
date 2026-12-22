@@ -100,11 +100,11 @@ script = ExtResource("11_variant")
 id = &"gemelos"
 weight = 0.5
 name_es = "Los bancos gemelos"
-name_en = "The twin bars"
+name_en = "The twin sandbars"
 description_es = "Dos bancos de arena con un canal por el medio. En el de arriba, la choza en ruinas y unas palmas; en el de abajo, los restos del naufragio, los charcos de marea y la playa donde se arma la balsa. Con la marea baja, el canal se cruza seco por el paso; con la alta, nadando entre rayas."
 description_en = "Two sandbars with a channel down the middle. On the north one, the ruined hut and a few palms; on the south one, the flotsam, the tide pools and the beach where the raft gets built. At low tide you cross the channel dry at the ford; at high tide, swimming among stingrays."
 landing_line_es = "Dos bancos y un canal por el medio... Aquí alguien se va a mojar."
-landing_line_en = "Two bars and a channel down the middle... Somebody's getting wet here."
+landing_line_en = "Two sandbars and a channel down the middle... Somebody's getting wet here."
 layout = ExtResource("12_gemelos")
 
 [resource]

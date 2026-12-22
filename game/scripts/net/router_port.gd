@@ -32,6 +32,8 @@ var make_client: Callable = func() -> Object: return UPNP.new()
 var _wanted: int = 0
 var _held: int = 0
 var _held_since_s: float = 0.0
+# The address told as it was opened, for whoever closes and opens again while the router renews it.
+var _held_address: String = ""
 var _lease_s: int = 0
 # The port the question on the thread is about.
 var _asked: int = 0
@@ -92,7 +94,7 @@ func _ask(question: Callable) -> void:
 	_thread.start(question)
 
 
-# {open: bool, state, address, port, lease_s}, or only {open}.
+# {open: true, address, port, lease_s} or {open: false, state}; only {open} after a renewal or a closing.
 func _take(answer: Dictionary) -> void:
 	if not answer["open"]:
 		_held = 0
@@ -103,13 +105,16 @@ func _take(answer: Dictionary) -> void:
 			_held = _asked
 			outside_port = answer["port"]
 			_lease_s = answer["lease_s"]
+			_held_address = answer["address"]
 	# Somebody closed it, or asked for another, while the router was answering.
-	if _wanted == 0 or _wanted != _asked or not answer.has("state"):
+	if _wanted == 0 or _wanted != _asked:
 		return
-	if not answer["open"]:
+	if answer["open"]:
+		address = _held_address
+		_become(State.OPEN)
+	elif answer.has("state"):
 		_wanted = 0
-	address = answer.get("address", "")
-	_become(answer["state"])
+		_become(answer["state"])
 
 
 func _become(next: State) -> void:
@@ -136,7 +141,7 @@ static func _find(client: Object, port: int) -> Dictionary:
 		for lease_s: int in [LEASE_S, 0]:
 			var said: int = client.call(&"add_port_mapping", outside, port, NAME_IN_ROUTER, "UDP", lease_s)
 			if said == UPNP.UPNP_RESULT_SUCCESS:
-				return {"open": true, "state": State.OPEN, "address": seen, "port": outside, "lease_s": lease_s}
+				return {"open": true, "address": seen, "port": outside, "lease_s": lease_s}
 			if said == UPNP.UPNP_RESULT_CONFLICT_WITH_OTHER_MAPPING:
 				break
 			# Some routers only open a port for good, and not all of them say so.

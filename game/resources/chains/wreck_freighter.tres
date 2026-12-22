@@ -75,7 +75,7 @@ route_id = &"wreck_repair"
 starter_poi_id = &"varadero"
 weight = 1.5
 hint_es = "Hay una lancha varada en el varadero, al lado de los rodillos de la playa. Los clavos, la resina y el bidón andan regaos por el cayo, y el «Segunda Hipoteca» tiene más allá abajo."
-hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails, the resin and the fuel drum are scattered around the cay, and the 'Second Mortgage' has more down below."
+hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails, the resin and the fuel drum are scattered around the cay, and the \"Second Mortgage\" has more down below."
 
 [sub_resource type="Resource" id="Resource_yates_tabla"]
 script = ExtResource("2_route")
@@ -84,7 +84,7 @@ weight = 0.5
 starter_poi_id = &"caseta_club"
 starter_required = true
 hint_es = "En la caseta del club náutico hay lona, madera dura, soga y un banco pa' armarle vela a una tabla. La tabla 'tá en el «Miss Hialeah». Con la brisa, cada uno en la suya."
-hint_en = "The yacht club's shed has a tarp, hardwood, rope and a workbench to rig a sail on a board. The board is on the 'Miss Hialeah'. In the trade wind, each on their own."
+hint_en = "The yacht club's shed has a tarp, hardwood, rope and a workbench to rig a sail on a board. The board is on the \"Miss Hialeah.\" In the trade wind, each on their own."
 
 [sub_resource type="Resource" id="Resource_yates"]
 script = ExtResource("4_variant")
@@ -93,7 +93,7 @@ weight = 0.5
 name_es = "El cementerio de yates"
 name_en = "The yacht graveyard"
 description_es = "Un cayo de piedra con un bajo enorme al lado, y en el bajo seis yates hundíos: gente con dinero que tampoco llegó. El banco 'tá flojo y no aguanta que lo toquen mucho. Y el tiburón tigre les da la vuelta como si fueran suyos."
-description_en = "A rocky cay with a huge flat beside it, and on the flat six sunken yachts: people with money who didn't make it either. The bank is loose and won't take much handling. And the tiger shark circles them as if they were hers."
+description_en = "A rocky cay with a huge flat beside it, and on the flat six sunken yachts: people with money who didn't make it either. The sandbank is loose and won't stand much handling. And the tiger shark circles them as if they were hers."
 landing_line_es = "Mira, allá pa'l {rumbo}: seis yates hundíos en el bajo. Y esa aleta que les da la vuelta es la Jefa."
 landing_line_en = "Look, off to the {rumbo}: six yachts sunk on the flat. And that fin circling them is La Jefa."
 signature_poi_id = &"yate_tabla"

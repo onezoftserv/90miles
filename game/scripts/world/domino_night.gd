@@ -312,6 +312,8 @@ func _on_table_ended(peers: Array[int], full: bool) -> void:
 	companion_id = &""
 	if not full or _session == null:
 		return
+	# lo-vivido-cuenta: the run remembers a night played whole.
+	_session.run_record.set_flag(RunRecord.DOMINOES_FLAG)
 	for peer: int in peers:
 		var body := _session.body(peer)
 		if body != null and not body.meters.dead:

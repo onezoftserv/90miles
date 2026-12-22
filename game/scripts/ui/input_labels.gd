@@ -34,6 +34,9 @@ const PUSHED: float = 0.5
 ## Above this keycode Godot's keys are named keys (Shift, F11, arrows), not printed characters.
 const LAST_PRINTED_KEY: int = 0xFFFF
 
+## con-su-dibujo: the keys whose own names are long or are arrows, as the HUD writes them.
+const SHORT_KEYS: Dictionary[int, String] = {KEY_ESCAPE: "Esc", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→"}
+
 ## The device this install's player used last, from the title on: what a HUD starts with. The shell keeps
 ## it (GameShell) and forgets it as it goes.
 static var current: Device = Device.KEYBOARD
@@ -161,6 +164,8 @@ static func forget() -> void:
 ## What the key at `physical` prints on this keyboard: "E", "-", or "¡" on a Spanish layout. The
 ## headless display server has no layout, nor has a phone, so there the US key position stands for itself.
 static func key_label(physical: Key) -> String:
+	if SHORT_KEYS.has(physical):
+		return SHORT_KEYS[physical]
 	var printed: int = physical
 	if DisplayServer.get_name() != "headless" and not TouchNames.on:
 		printed = DisplayServer.keyboard_get_label_from_physical(physical)
