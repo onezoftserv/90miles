@@ -301,6 +301,9 @@ func furnish(session: CoopSession) -> void:
 	if with_creatures and not layout.off_graph:
 		_place_creatures()
 		spawner = session.get_node_or_null(NodePath(CREATURES_NAME)) as CreatureSpawner
+	elif layout.off_graph and session.multiplayer.is_server() and session.sky != null and session.sky.set_norte(0):
+		# el-ultimo-en-llegar: the spawner calms the sea of every other new island (el-norte).
+		session.send_sky()
 	# la-nevera-a-la-deriva (island-generation "The floating cooler"): on a mid or far island, when its
 	# set piece rolls there (one stay in five, until the run takes it), the cooler afloat 6 tiles out.
 	# After the creatures, so the host spawns its two sharks after the island's own (none without them).

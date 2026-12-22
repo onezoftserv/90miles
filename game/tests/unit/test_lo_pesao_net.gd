@@ -29,7 +29,7 @@ func _setup(session: CoopSession) -> void:
 	var keeper := HeavyLoads.new()
 	keeper.name = HeavyLoads.NAME
 	session.add_child(keeper)
-	keeper.setup(session, null, 0, 0, false)
+	keeper.setup(session, null, 0, false)
 
 
 func _catchers(session: CoopSession) -> Array[RainCatcher]:

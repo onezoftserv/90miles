@@ -23,6 +23,13 @@ extends Node
 ## every crossing that leaves goes there, whatever its route, because a session runs one live island.
 ## Any player turns it at the island's arrow (RumboPost); it holds once a crossing has left.
 
+## How a run ended other than by landing or by everyone's death, as the world state tells a joiner.
+enum Ended {
+	NO,
+	OFF_CHAIN,
+	DEVUELTO,
+}
+
 ## What the party's state asks for.
 enum Outcome {
 	## Someone living is still on the island, or in a crossing.
@@ -743,6 +750,12 @@ func follow(state: Dictionary) -> void:
 	if islands is int and islands >= 1:
 		islands_reached = islands
 	_follow_headings(state)
+	# el-ultimo-en-llegar: the run ended without landing while this peer was away. Known before the
+	# crossing's results reach it, so it never marks a landing (and never banks a win).
+	var ended: Variant = state.get("ended")
+	if ended is int and ended != Ended.NO:
+		_off_chain = true
+		devuelto = ended == Ended.DEVUELTO
 	var waiting: Variant = state.get("waiting")
 	_waiting_peers.clear()
 	if waiting is Array:
@@ -792,6 +805,7 @@ func _join_extras() -> Dictionary:
 		"island_hash": StringName(IslandSource.hash_of(island.layout)), "waiting": waiting, "raft": integrity,
 		"islands": islands_reached, "headings": headings_text(), "heading_locked": 1 if _heading_locked else 0,
 		"needle_declined": declined_text(),
+		"ended": Ended.DEVUELTO if devuelto else (Ended.OFF_CHAIN if _off_chain else Ended.NO),
 	}
 
 
@@ -1011,6 +1025,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	session.terrain = fresh.terrain
 	session.spawn_points = fresh.spawn_points(false)
 	_land(arrivals)
+	if session.multiplayer.is_server() and raft_integrity <= 0.0 and salvage.is_empty():
+		HeavyLoads.lose_cargo(session)
 	fresh.furnish(session)
 	fresh.beach_raft(raft_integrity)
 	if session.multiplayer.is_server() and _capture_landing:

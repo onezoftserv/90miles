@@ -430,7 +430,7 @@ func _radio(run_seed: int = 1, players: int = 1) -> RadioSet:
 	keeper.name = HeavyLoads.NAME
 	session.add_child(keeper)
 	keeper.set_physics_process(false)
-	keeper.setup(session, null, 0, 0, false)
+	keeper.setup(session, null, 0, false)
 	radio = RadioSet.new()
 	radio.name = RadioSet.NAME_PREFIX + String(CAVE)
 	radio.position = RADIO_AT

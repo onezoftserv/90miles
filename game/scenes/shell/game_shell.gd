@@ -840,6 +840,7 @@ func _check_run_over() -> void:
 	if travel.check() != IslandTravel.Outcome.OVER:
 		return
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+	session.run_over = true
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
 	LibretaKeeper.close(session, made)

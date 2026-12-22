@@ -41,7 +41,6 @@ var loads: Array[HeavyLoad] = []
 var sent_count: int = 0
 
 var _session: CoopSession = null
-var _journey_index: int = 0
 var _send_left_s: float = 0.0
 
 
@@ -59,7 +58,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	for entry: Dictionary in fixed:
 		avoid.append(entry["cell"])
 	var rolled: bool = layout != null and not layout.off_graph and keeper.table.families.has(layout.chain_family)
-	keeper.setup(session, built, layout_seed(layout, journey_index), journey_index, rolled, avoid, fixed)
+	keeper.setup(session, built, layout_seed(layout, journey_index), rolled, avoid, fixed)
 	return keeper
 
 
@@ -180,9 +179,8 @@ static func free_cells(built: IslandLayout, rows: HeavyTable, avoid: Array[Vecto
 ## Every peer: builds the finds of `built` for `find_seed` (none unless `rolled`), then `fixed` (each
 ## {"cell", "item_id"}: la-onda-corta, the POIs' own). The host then lays the raft's cargo beside the
 ## raft site. Call once, with this node in `session`.
-func setup(session: CoopSession, built: IslandLayout, find_seed: int, journey_index: int = 0, rolled: bool = true, avoid: Array[Vector2i] = [], fixed: Array[Dictionary] = []) -> void:
+func setup(session: CoopSession, built: IslandLayout, find_seed: int, rolled: bool = true, avoid: Array[Vector2i] = [], fixed: Array[Dictionary] = []) -> void:
 	_session = session
-	_journey_index = journey_index
 	if rolled:
 		for entry: Dictionary in pick(built, table, find_seed, avoid):
 			_add(entry["item_id"], IslandLayout.cell_center(entry["cell"]))
@@ -424,8 +422,22 @@ func load_cargo(raft: Raft) -> void:
 		if not find.consumed and find.global_position.distance_to(raft.global_position) <= reach_px:
 			items.append(find.item_id)
 			consume(find)
-	if not items.is_empty():
-		_session.set_meta(CARGO_META, {"from": _journey_index, "items": items})
+	if items.is_empty():
+		return
+	# A split party's second raft adds its find to the first's, as their lockers do.
+	var stowed: Variant = _session.get_meta(CARGO_META, {})
+	if stowed is Dictionary and (stowed as Dictionary).get("items") is Array:
+		var before: Array[StringName] = []
+		before.assign((stowed as Dictionary)["items"])
+		items = before + items
+	_session.set_meta(CARGO_META, {"items": items})
+
+
+## Host (el-ultimo-en-llegar): the island being built is reached with no raft come ashore (lost at sea,
+## a swim, a capture): what rode beside it is lost with it, as its locker's load is.
+static func lose_cargo(session: CoopSession) -> void:
+	if session.has_meta(CARGO_META):
+		session.remove_meta(CARGO_META)
 
 
 # Host: what rode with the raft from the island before lies beside this island's raft site.
@@ -434,9 +446,8 @@ func _unload_cargo(built: IslandLayout) -> void:
 	_session.remove_meta(CARGO_META) if _session.has_meta(CARGO_META) else null
 	if not cargo is Dictionary or built == null or built.raft_site.x < 0:
 		return
-	var from: Variant = (cargo as Dictionary).get("from")
 	var items: Variant = (cargo as Dictionary).get("items")
-	if not from is int or not items is Array or from >= _journey_index:
+	if not items is Array:
 		return
 	var spots: Array[Vector2i] = []
 	for step: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i(1, 1), Vector2i(-1, 1)]:
