@@ -1,6 +1,7 @@
 extends GutTest
-## el-cocodrilo-se-queda: a creature of the island lets go of whoever leaves it on a crossing.
-## Through the game shell: 1 player offline and a party of two.
+## el-cocodrilo-se-queda: a creature of the island lets go of whoever leaves it on a crossing, and a
+## crossing that ends after its run is over covers nothing. Through the game shell: 1 player offline,
+## a party of two, and a host with a client.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const EL_VIEJO_SOLO: GDScript = preload("res://tests/unit/test_el_viejo_solo.gd")
@@ -68,6 +69,54 @@ func test_the_island_keeps_those_ashore_and_the_crossing_its_riders() -> void:
 	assert_eq(at_sea.players(), [two] as Array[PlayerBody], "the crossing's creatures see its rider")
 
 
+func test_solo_a_death_at_sea_is_not_covered_again() -> void:
+	var shell := _shell(1, false)
+	var fade: ScreenFade = shell.fade
+	var crossing := CrossingRig.launch_on(shell.session, &"raft", [1] as Array[int], 100.0, 20.0)
+	_follow(shell, crossing)
+	_clear(fade)
+	var body: PlayerBody = shell.session.body(1)
+	body.meters.solo = true
+	body.meters.thirst = 0.0
+	body.meters.health = 2.0
+	body.meters.tick(1.0, MeterContext.new())
+	body.meters.tick(12.0, MeterContext.new())
+	assert_eq(shell.flow, GameShell.Flow.SUMMARY, "the run is over")
+	_clear(fade)
+	CrossingRig.run(crossing, 21.0)
+	assert_true(crossing.finished, "the crossing reached its end")
+	assert_false(fade.is_busy(), "nothing covers the summary")
+
+
+func test_a_client_fades_on_landing_and_neither_peer_over_the_summary() -> void:
+	var harness := ShellHarness.new(self)
+	var host := harness.add_host("Yuni", func() -> int: return 7)
+	var client := await harness.join_lobby("Lazaro")
+	assert_not_null(client, "joined")
+	if client == null:
+		harness.teardown()
+		return
+	assert_true(await harness.begin_run(), "in the run")
+	var result := CrossingResult.new()
+	result.route_id = &"raft"
+	result.integrity = 70.0
+	for id: int in host.session.peer_ids():
+		result.riders[id] = {"health": 90.0, "energy": 60.0, "aboard": false, "dead": false}
+	_clear(client.fade)
+	# Outside the tree: the shell frees it, as it frees a crossing that ended.
+	client._on_crossing_ended(result, Crossing.new())
+	assert_true(client.fade.is_busy(), "a client's landing, swum ashore, fades")
+	assert_eq(client.fade.colour, client.fade.tuning.travel_color)
+	assert_true(await harness.end_run(), "both summaries")
+	for shell: GameShell in [host, client]:
+		_clear(shell.fade)
+		shell._on_crossing_ended(result, Crossing.new())
+		assert_false(shell.fade.is_busy(), "nothing covers the summary")
+		# The crossings handed to the shell are freed at the frame's end.
+		await wait_process_frames(1)
+	harness.teardown()
+
+
 func _on_the_key() -> GameShell:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
@@ -98,3 +147,14 @@ func _shell(players: int, creatures: bool) -> GameShell:
 		body.player_input.enabled = false
 		shell.session._bodies[id] = body
 	return shell
+
+
+func _follow(shell: GameShell, crossing: Crossing) -> void:
+	crossing.ended.connect(shell._on_crossing_ended.bind(crossing))
+	shell.crossings.append(crossing)
+
+
+# Ends whatever fade is under way.
+func _clear(fade: ScreenFade) -> void:
+	for _step: int in 200:
+		fade.advance(0.05)
