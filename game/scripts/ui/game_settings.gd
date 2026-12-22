@@ -64,8 +64,8 @@ func _init(file_path: String = DEFAULT_PATH) -> void:
 
 static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var settings := GameSettings.new(file_path)
-	var config := ConfigFile.new()
-	if config.load(file_path) != OK:
+	var config := SafeConfig.open(file_path, _is_ours)
+	if config == null:
 		return settings
 	var name_value: Variant = config.get_value("player", "name", DEFAULT_NAME)
 	if name_value is String:
@@ -110,6 +110,11 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	return settings
 
 
+# lo-guardado: a settings file has something in it (it carries no version).
+static func _is_ours(config: ConfigFile) -> bool:
+	return not config.get_sections().is_empty()
+
+
 func save() -> Error:
 	var config := ConfigFile.new()
 	config.set_value("player", "name", player_name)
@@ -125,7 +130,7 @@ func save() -> Error:
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
 	config.set_value("player", "pinta", pinta)
-	var saved := config.save(path)
+	var saved := SafeConfig.save(config, path, _is_ours)
 	if saved == OK:
 		identity_stored = true
 	return saved

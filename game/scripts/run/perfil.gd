@@ -2,8 +2,9 @@ class_name Perfil
 extends RefCounted
 ## The player's profile across runs (la-travesia "Runs talk to each other"): a tiny versioned file,
 ## `user://perfil.cfg`, that keeps the last libreta line of the last finished run, in both languages,
-## so the next run's sandbar can show it. It never holds a name. A missing file, a broken one or one
-## of a newer version reads as an empty profile. Tests pass their own path, never the real file.
+## so the next run's sandbar can show it. It never holds a name. A missing file reads as an empty
+## profile; a broken one reads as the save before it, and with none, or one of a newer version, as an
+## empty profile that never writes over it (lo-guardado, SafeConfig). Tests pass their own path, never the real file.
 
 const DEFAULT_PATH: String = "user://perfil.cfg"
 const FILE_NAME: String = "perfil.cfg"
@@ -108,11 +109,8 @@ static func path_beside(settings_path: String) -> String:
 
 static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 	var made := Perfil.new(file_path)
-	var config := ConfigFile.new()
-	if config.load(file_path) != OK:
-		return made
-	var version: Variant = config.get_value(META, "version", 0)
-	if not version is int or version < 1 or version > VERSION:
+	var config := SafeConfig.open(file_path, _is_ours)
+	if config == null:
 		return made
 	var es: Variant = config.get_value(SECTION, "last_line_es", "")
 	var en: Variant = config.get_value(SECTION, "last_line_en", "")
@@ -163,6 +161,12 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 			if not entry.is_empty():
 				made.run_log.append(entry)
 	return made
+
+
+# Whether `config` is a profile this build can read.
+static func _is_ours(config: ConfigFile) -> bool:
+	var version: Variant = config.get_value(META, "version", 0)
+	return version is int and version >= 1 and version <= VERSION
 
 
 # One saved bitácora entry, checked; empty when malformed.
@@ -280,7 +284,7 @@ func save() -> bool:
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:
 			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
-	return config.save(path) == OK
+	return SafeConfig.save(config, path, _is_ours) == OK
 
 
 ## fruta-roja: adds every id of `ids` not kept yet, up to MAX_PLANTS. Does not save. Returns how
