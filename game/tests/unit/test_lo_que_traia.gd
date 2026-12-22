@@ -148,3 +148,47 @@ func test_solo_the_flood_keeps_food_rotten() -> void:
 	var lying := _laid(&"crab_raw")
 	assert_not_null(lying)
 	assert_eq(lying.spoil_left_s, 0.0)
+
+
+# --- 3: the ánima's nudge ------------------------------------------------------------------------
+
+func _dead_teammate() -> void:
+	session._add_player(TITA)
+	_still(session.body(TITA))
+	session.body(TITA).meters._die(DeathCause.OTHER)
+
+
+func _nudge(item: WorldItem) -> WorldItem:
+	var from: Vector2 = item.position
+	assert_false(session.anima.answer(session, TITA, Anima.Act.NUDGE, from, 100.0).is_empty())
+	var moved := _laid(item.item_id)
+	assert_not_null(moved)
+	assert_ne(moved.position, from, "it moved")
+	return moved
+
+
+func test_a_nudged_snare_goes_on_counting_its_night() -> void:
+	_dead_teammate()
+	var snare: WorldItem = session.spawn_pickup(&"snare", 1, HOME + Vector2(48.0, 0.0))
+	var keeper := TrapKeeper.of(session)
+	keeper.set_physics_process(false)
+	keeper.add_trap(snare, 1.5)
+	var trap: TrapKeeper.SetTrap = keeper.trap_of(snare)
+	trap.night_s = 40.0
+	trap.seen.append(&"land_crab")
+	var moved := _nudge(snare)
+	assert_eq(keeper.traps().size(), 1)
+	trap = keeper.trap_of(moved)
+	assert_not_null(trap, "the moved snare is the trap")
+	if trap == null:
+		return
+	assert_eq(trap.night_s, 40.0)
+	assert_eq(trap.seen, [&"land_crab"] as Array[StringName])
+	assert_eq(trap.luck, 1.5)
+
+
+func test_a_nudge_does_not_freshen_rotten_food() -> void:
+	_dead_teammate()
+	var crab: WorldItem = session.spawn_pickup(&"crab_raw", 1, HOME + Vector2(48.0, 0.0))
+	crab.spoil_left_s = 0.0
+	assert_eq(_nudge(crab).spoil_left_s, 0.0)
