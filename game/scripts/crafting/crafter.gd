@@ -186,7 +186,9 @@ func start(recipe: RecipeData, station: Node2D) -> bool:
 func place_site(recipe: RecipeData, at: Vector2, parent: Node) -> BuildSite:
 	if recipe == null or not recipe.build_site:
 		return null
-	var site := preload("res://scenes/structures/build_site.tscn").instantiate() as BuildSite
+	# Loaded here, not with the script: a site and an island name each other, and a scene preloaded in that ring
+	# can come out empty.
+	var site := (load("res://scenes/structures/build_site.tscn") as PackedScene).instantiate() as BuildSite
 	site.recipe = recipe
 	site.climate = body.climate
 	site.position = at

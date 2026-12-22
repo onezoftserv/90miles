@@ -72,12 +72,17 @@ A creature that enters a state its entry names as a fright SHALL be drawn held w
 - **THEN** it hops where it stood first, and its drawing is on its body again within a third of a second
 
 ### Requirement: A death is seen
-A killed creature SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once.
+A killed creature SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once. One killed by a swing stands as it was until the stroke is seen to land (las-manos-en-la-obra), and falls then.
 
 #### Scenario: Solo, a crab is killed
 - **GIVEN** one offline player with a machete beside a land crab
 - **WHEN** the crab's last health goes
 - **THEN** the crab is seen knocked over away from the player with dust as it lands, its meat lies where it died, and nothing of the picture is left a second later
+
+#### Scenario: Solo, the stroke and then the fall
+- **GIVEN** one offline player beside a crab with its last health
+- **WHEN** they swing at it
+- **THEN** it is dead at once, and what is seen of it stands until the stroke crosses, and then falls
 
 #### Scenario: Reduced flashes
 - **GIVEN** "Reducir destellos" on and one player

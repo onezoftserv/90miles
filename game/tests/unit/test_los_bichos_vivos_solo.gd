@@ -174,7 +174,8 @@ func test_a_warning_a_body_cannot_say_alone_has_a_small_mark_yellow_then_red() -
 	over.step(FRAME)
 	assert_false(over.fin, "no fin in the air")
 	assert_true(over.marked)
-	assert_lt(over.position.y, -8.0, "over the bird, not over its shadow")
+	var lift_px: float = _look(bird).art.entry(&"pelican").air_lift_px
+	assert_eq(over.position.y, CreatureTell.SORT_PX - lift_px, "over the bird, not over its shadow")
 
 
 # --- frights, blows, sleep ------------------------------------------------------------------------
@@ -270,6 +271,28 @@ func test_solo_a_killed_animal_falls_away_from_the_blow_lies_and_leaves_nothing(
 	assert_lt(left.life_s(), 1.0)
 	left.step(0.1)
 	assert_true(left.is_queued_for_deletion())
+
+
+func test_solo_an_animal_killed_by_a_swing_falls_when_its_stroke_lands() -> void:
+	var session := await _session()
+	var me := session.body(CoopSession.HOST_ID)
+	var crab := _beside(session, &"land_crab")
+	crab.health_left = 0.01
+	assert_eq(session.attack_for(CoopSession.HOST_ID), Pelea.Outcome.KILLED)
+	var found: Array[Node] = me.get_children().filter(func(child: Node) -> bool: return child is SwingArc)
+	assert_eq(found.size(), 1)
+	assert_eq(_fallen(session).size(), 1, "it is dead on the tick of the press")
+	if found.is_empty() or _fallen(session).is_empty():
+		return
+	var arc := found.back() as SwingArc
+	arc.set_process(false)
+	var left := _fallen(session)[0]
+	left.set_process(false)
+	left.step(FRAME)
+	assert_eq(left.age_s, 0.0, "and stands as it was while the arm is back")
+	arc._process(arc.life_s * 0.5)
+	left.step(FRAME)
+	assert_gt(left.age_s, 0.0, "it falls as the stroke lands")
 
 
 func test_solo_with_fewer_flashes_the_dead_are_never_white() -> void:
