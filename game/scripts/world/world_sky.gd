@@ -75,15 +75,31 @@ func set_norte(level: int) -> bool:
 	return true
 
 
-## The CanvasModulate colour: the phase colour blended from the previous phase's over
-## blend_s, times the weather's tint (el-norte: and the norte's grey sky from its cloud level on).
+## The CanvasModulate colour: the phase's colour times the weather's.
 func tint() -> Color:
+	return phase_tint() * weather_tint()
+
+
+## The day phase's colour now: blended in from the colour the phase before ended on over `blend_s`, and
+## at dusk sliding on to `dusk_end` until night (el-tiempo-se-ve-venir). With `settled` the blend in is
+## skipped, as behind a fade.
+func phase_tint(settled: bool = false) -> Color:
 	var phase: int = clock.phase()
-	var previous: Color = tuning.phase_tints[(phase + 3) % 4]
-	var blend: float = 1.0
-	if tuning.blend_s > 0.0:
-		blend = clampf(clock.phase_elapsed_s() / tuning.blend_s, 0.0, 1.0)
-	var colour: Color = previous.lerp(tuning.phase_tints[phase], blend) * weather.current.canvas_tint
+	var elapsed_s: float = clock.phase_elapsed_s()
+	var own: Color = tuning.phase_tints[phase]
+	if phase == DataEnums.DayPhase.DUSK:
+		var dusk_s: float = DayClock.NIGHT_START_S - DayClock.DUSK_START_S
+		own = own.lerp(tuning.dusk_end, clampf((elapsed_s - tuning.blend_s) / maxf(dusk_s - tuning.blend_s, 0.001), 0.0, 1.0))
+	if settled or tuning.blend_s <= 0.0:
+		return own
+	var previous: Color = tuning.dusk_end if phase == DataEnums.DayPhase.NIGHT else tuning.phase_tints[(phase + 3) % 4]
+	return previous.lerp(own, clampf(elapsed_s / tuning.blend_s, 0.0, 1.0))
+
+
+## The weather's colour: its data's tint and, el-norte, the norte's grey sky from its cloud level on.
+## This is where the sky is, at once: what the screen shows eases to it (DayNightTint).
+func weather_tint() -> Color:
+	var colour: Color = weather.current.canvas_tint
 	var norte_tuning: NorteTuning = NorteTuning.standard()
 	if norte_tuning.clouds(norte):
 		colour *= norte_tuning.cloud_tint

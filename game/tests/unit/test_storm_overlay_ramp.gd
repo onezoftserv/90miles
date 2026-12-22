@@ -129,8 +129,11 @@ func test_solo_the_squall_builds_blows_and_steps_back_out() -> void:
 	assert_eq(overlay.stage(), S.BLOW)
 	assert_eq(overlay.strength(), 1.0)
 	assert_eq(overlay.veil_alpha(), 0.0, "the weather's own tint is on now")
-	assert_eq(overlay.rain_alpha(), 0.0, "and its own rain")
 	assert_not_null(vfx.shown, "RainOverlay falls as before")
+	assert_gt(overlay.rain_alpha(), 0.0, "the light rain stays under it while it comes on")
+	cycle.current_left_s -= RainOverlay.ENTER_S
+	overlay.step(0.1)
+	assert_eq(overlay.rain_alpha(), 0.0, "then its own rain is all there is")
 	assert_gte(overlay.streak_count(), late_streaks, "the wind is at its most")
 	cycle.start_weather(&"calm")
 	vfx.follow()

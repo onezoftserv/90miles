@@ -101,7 +101,7 @@ func _draw() -> void:
 		return
 	var end: Vector2 = float_at()
 	var taut: bool = troll.state == CrossingTroll.State.FIGHT and troll.running
-	draw_line(Vector2.ZERO, end, LINE_TAUT if taut else LINE, 1.0)
+	draw_line(CrossingRide.at(crossing, global_position), end, LINE_TAUT if taut else LINE, 1.0)
 	draw_rect(Rect2(end - Vector2(2.0, 2.0), Vector2(4.0, 4.0)), OUTLINE)
 	draw_rect(Rect2(end - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), FLOAT)
 	if troll.state == CrossingTroll.State.BITE or taut:

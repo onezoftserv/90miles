@@ -8,6 +8,11 @@ extends Node2D
 ## sail came down in time only smokes. Its z in crossing.tscn is over the mast, under the riders.
 
 const FIRE_SIZE: Vector2 = Vector2(32.0, 48.0)
+## la-balsa-de-verdad: the row of a frame that lies on the yard, how high over the mast's foot the yard is
+## (raft_sail.png), and where the fires stand along it: one flame is 28 px wide, the yard 52.
+const FIRE_ROW: float = 20.0
+const YARD_PX: float = 63.0
+const ALONG: Array[float] = [-13.0, 13.0]
 const FLAMES: int = 4
 const SMOKES: int = 2
 const FLAME_FPS: float = 8.0
@@ -18,7 +23,7 @@ const BURST_FPS: float = 9.0
 ## Where on its frame the water meets the bolt.
 const BURST_FOOT: Vector2 = Vector2(16.0, 34.0)
 
-## The burning yard's sheet: the flames, then the smoke, over the mast's picture (its foot at the bottom).
+## The burning yard's sheet: the flames, then the smoke, FIRE_ROW of each on the yard.
 @export var fire: Texture2D
 ## The struck water's sheet.
 @export var burst: Texture2D
@@ -76,7 +81,11 @@ func _draw() -> void:
 		_draw_frame(burst, BURST_SIZE, mini(floori(float(fall["age_s"]) * BURST_FPS), BURSTS - 1), at - BURST_FOOT)
 	var frame: int = fire_frame()
 	if frame >= 0:
-		_draw_frame(fire, FIRE_SIZE, frame, to_local(crossing.sail.mast.global_position) - Vector2(FIRE_SIZE.x / 2.0, FIRE_SIZE.y))
+		var yard: Vector2 = to_local(crossing.sail.mast.global_position) + CrossingRide.at(crossing, crossing.sail.mast.global_position) - Vector2(FIRE_SIZE.x / 2.0, YARD_PX + FIRE_ROW)
+		for place: int in ALONG.size():
+			# Each on its own frame, so the yard burns and does not blink.
+			var own: int = (frame + place * 2) % FLAMES if frame < FLAMES else FLAMES + (frame - FLAMES + place) % SMOKES
+			_draw_frame(fire, FIRE_SIZE, own, yard + Vector2(ALONG[place], 0.0))
 
 
 func _draw_frame(sheet: Texture2D, size: Vector2, index: int, top_left: Vector2) -> void:

@@ -188,6 +188,10 @@ func receive_drop(palm_index: int, at: Vector2, lands_in_s: float) -> void:
 # Every peer: a coconut is in the air.
 func _warn(palm_index: int, at: Vector2, lands_in_s: float) -> void:
 	_drops.append([palm_index, at, lands_in_s])
+	# el-tiempo-se-ve-venir: the crown it comes from shakes first.
+	var look := palms[palm_index].get_node_or_null(NodePath(StructureLook.NODE_NAME)) as StructureLook if is_instance_valid(palms[palm_index]) else null
+	if look != null:
+		look.rattle()
 	drop_warned.emit(palm_index, at, lands_in_s)
 	_redraw()
 

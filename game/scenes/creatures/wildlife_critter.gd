@@ -22,6 +22,9 @@ signal scattered(at: Vector2, sound_id: StringName)
 const TILE: float = 16.0
 ## Tiles per second of a sidestep and of the walk back to its spot.
 const SIDESTEP_TILES_S: float = 2.0
+## la-balsa-se-mece: the shadow a gull at sea leaves on the water, and the z it goes over the riders at.
+const SHADOW: Color = Color(0.133333, 0.12549, 0.203922, 0.5)
+const OVER_Z: int = 2
 
 var kind: WildlifeKind = null
 ## Its spot, in the view's coordinates.
@@ -33,6 +36,10 @@ var flee_dir: Vector2 = Vector2.ZERO
 var react_s: float = 0.0
 ## True for one that flies along with a crossing: it hovers at the kind's `sea_lift_px`.
 var at_sea: bool = false
+## la-balsa-se-mece: how it flies along with a vessel, null for one on land; true while it goes over the vessel
+## to its other side.
+var glide: GullGlide = null
+var going_over: bool = false
 ## How many times it has scattered.
 var scatters: int = 0
 var sprite: AnimatedSprite2D = null
@@ -41,6 +48,7 @@ var _state_s: float = 0.0
 var _calm_s: float = 0.0
 var _lift: float = 0.0
 var _facing: Vector2 = Vector2.DOWN
+var _shadow_at: Vector2 = Vector2.INF
 
 
 static func make(of_kind: WildlifeKind, at: Vector2, wait_s: float, facing: Vector2 = Vector2.DOWN) -> WildlifeCritter:
@@ -83,6 +91,8 @@ static func away(threat: Vector2, at: Vector2) -> Vector2:
 ## `out` is false in a day phase the kind is not out in.
 func step(delta: float, threats: PackedVector3Array, players: PackedVector2Array, out: bool) -> void:
 	_state_s += delta
+	if glide != null:
+		glide.step(delta)
 	match state:
 		State.IDLE:
 			_idle(delta, threats, players, out)
@@ -107,11 +117,12 @@ func step(delta: float, threats: PackedVector3Array, players: PackedVector2Array
 			if out:
 				_enter(State.RETURN)
 	_pose()
+	_shade()
 
 
 func _idle(delta: float, threats: PackedVector3Array, players: PackedVector2Array, out: bool) -> void:
 	_show(1.0, 1.0)
-	_lift = kind.sea_lift_px if at_sea else 0.0
+	_lift = _sea_lift()
 	var threat: Vector2 = reaching(threats, position)
 	if threat != Vector2.INF:
 		flee_dir = away(threat, position)
@@ -139,7 +150,7 @@ func _flee(delta: float) -> void:
 	var t: float = clampf(_state_s / maxf(kind.flee_s, 0.001), 0.0, 1.0)
 	if kind.escape == WildlifeKind.Escape.FLY:
 		position += flee_dir * kind.flee_speed_tiles_s * TILE * delta
-		_lift = (kind.sea_lift_px if at_sea else 0.0) + kind.flee_lift_px * t
+		_lift = _sea_lift() + kind.flee_lift_px * t
 		_show(1.0 - t * t, 1.0)
 	else:
 		var dig_from: float = maxf(kind.flee_s - kind.burrow_s, 0.0)
@@ -158,7 +169,7 @@ func _enter(next: State) -> void:
 	_state_s = 0.0
 	if next == State.RETURN:
 		visible = true
-		_lift = kind.sea_lift_px if at_sea else 0.0
+		_lift = _sea_lift()
 		_show(0.0, 1.0)
 
 
@@ -180,8 +191,49 @@ func _pose() -> void:
 	var animation: StringName = CreatureAnim.pick(kind.frames.get_animation_names(), wanted, _facing, moving)
 	if animation.is_empty():
 		return
-	if sprite.animation != animation or not sprite.is_playing():
+	var gliding: bool = glide != null and state != State.FLEE
+	if gliding:
+		# la-balsa-se-mece: at sea its own flight says which frame, and when its wings are still.
+		if sprite.animation != animation or sprite.is_playing():
+			sprite.play(animation)
+			sprite.pause()
+		sprite.frame = mini(glide.frame, kind.frames.get_frame_count(animation) - 1)
+	elif sprite.animation != animation or not sprite.is_playing():
 		sprite.play(animation)
 	sprite.flip_h = CreatureAnim.flipped(animation, _facing)
 	var height: float = kind.frames.get_frame_texture(animation, 0).get_size().y
 	sprite.position = Vector2(0.0, (kind.foot_px - height / 2.0) * sprite.scale.y - _lift)
+	if gliding and not going_over:
+		sprite.position += glide.offset()
+
+
+# How high it flies along with a vessel; on the ground on land.
+func _sea_lift() -> float:
+	if not at_sea:
+		return 0.0
+	return glide.lift(kind.sea_lift_px) if glide != null else kind.sea_lift_px
+
+
+## la-balsa-se-mece: it goes over the vessel, `way` (a unit vector), or has come to its other side (Vector2.ZERO).
+func go_over(way: Vector2) -> void:
+	going_over = way != Vector2.ZERO
+	z_as_relative = not going_over
+	z_index = OVER_Z if going_over else 0
+	if state == State.IDLE:
+		_facing = way if going_over else Vector2.UP
+
+
+# The small shadow a gull at sea leaves on the water under it.
+func _shade() -> void:
+	var at := Vector2.INF
+	if glide != null and not going_over and (state == State.IDLE or state == State.STARTLED):
+		at = glide.offset()
+	if at != _shadow_at:
+		_shadow_at = at
+		queue_redraw()
+
+
+func _draw() -> void:
+	if _shadow_at != Vector2.INF:
+		draw_rect(Rect2(_shadow_at + Vector2(-2.0, -1.0), Vector2(5.0, 1.0)), SHADOW)
+		draw_rect(Rect2(_shadow_at + Vector2(-3.0, 0.0), Vector2(7.0, 1.0)), SHADOW)

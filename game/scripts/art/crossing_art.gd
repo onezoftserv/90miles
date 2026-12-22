@@ -52,17 +52,24 @@ static func drawn_decks(crossing: Crossing) -> Array[Rect2]:
 static func crests(crossing: Crossing) -> Array[Dictionary]:
 	if crossing == null:
 		return []
-	return crests_at(crossing, crossing.elapsed_s, crossing.steer.position + crossing.drift.offset_tiles)
+	return crests_at(crossing, crossing.elapsed_s, CrossingRide.drawn_lateral(crossing))
 
 
-## deriva-a-la-vista: how far west the open water has slid under the vessel from the drift, in px:
-## the drift's offset (the host's, run forward on clients), wrapped at SCROLL_WRAP_PX so the sea's
-## texture never shows a seam. 0 on a route with no current. The sea is moved by minus this, and the
-## crests lattice by the whole offset, so the vessel is seen carried east over the water.
-static func drift_shift_px(crossing: Crossing) -> float:
+## deriva-a-la-vista, la-balsa-se-mece: how far west the open water has slid under the vessel, in whole
+## px: from the drift (the host's offset, run forward on clients), from paddling, and from what is left of
+## the big swell's shove, wrapped at SCROLL_WRAP_PX so the sea's texture never shows a seam. The sea is
+## moved by minus this, and the crests lattice by the whole way, so the vessel is seen going over the water.
+static func sea_shift_px(crossing: Crossing) -> float:
 	if crossing == null:
 		return 0.0
-	return fposmod(crossing.drift.offset_tiles * Crossing.TILE_PX, SCROLL_WRAP_PX)
+	return fposmod(roundf(CrossingRide.drawn_lateral(crossing) * Crossing.TILE_PX), SCROLL_WRAP_PX)
+
+
+## la-balsa-se-mece: how far a row of the wake `behind_px` astern lies from the vessel's middle, in whole px:
+## on the vessel's track over the water, so the wake trails behind a turn; at most `most_px` either way.
+static func wake_lean_px(crossing: Crossing, behind_px: float, most_px: int) -> int:
+	var ride := CrossingRide.of(crossing)
+	return clampi(ride.track_px(behind_px), -most_px, most_px) if ride != null else 0
 
 
 ## The crests at plan time `elapsed_s` with the vessel `lateral_tiles` off its line (its steering
@@ -98,6 +105,26 @@ static func crests_at(crossing: Crossing, elapsed_s: float, lateral_tiles: float
 	return found
 
 
+## la-balsa-se-mece, la-balsa-de-verdad: what a deck's or a board's picture has in the water, in the crossing's
+## coordinates: past `deck`, the rect the rules know, on every side (DeckArt). What strikes a vessel, hangs on
+## it or trails behind it is drawn against this; what counts is the rules' own.
+static func drawn_hull(crossing: Crossing, deck: Rect2) -> Rect2:
+	if crossing.is_board_route():
+		# The board's own nose and tail reach past its 1x2 tiles.
+		return deck.grow_individual(0.0, BOARD_REACH_PX, 0.0, BOARD_REACH_PX)
+	var hull: Rect2 = DeckArt.hull(StructureArtData.standard().deck_frames(crossing.route), Rect2(deck.size * -0.5, deck.size))
+	hull.position += deck.get_center()
+	return hull
+
+
+## Where the front edge of the picture of the hull on `deck` lies `aside_px` out from its middle, in the
+## crossing's coordinates: what comes down the sea touches it there.
+static func bow_y(crossing: Crossing, deck: Rect2, aside_px: float) -> float:
+	var hull: Rect2 = drawn_hull(crossing, deck)
+	var frames: SpriteFrames = null if crossing.is_board_route() else StructureArtData.standard().deck_frames(crossing.route)
+	return hull.position.y + DeckArt.bow_back_px(frames, hull.size.x, minf(absf(aside_px), hull.size.x / 2.0))
+
+
 ## art-mood-pass D7: the wake of each drawn deck or board, each {"deck": its rect, "small": a board's,
 ## "bow": the bow ripple's rect along the hull's north edge, "stern": the stern V's rect trailing
 ## south, "bow_frame", "stern_frame"}. The hull is what the deck's picture has in the water
@@ -112,16 +139,8 @@ static func wakes(crossing: Crossing) -> Array[Dictionary]:
 	var small: bool = crossing.is_board_route()
 	for deck: Rect2 in drawn_decks(crossing):
 		var stern_size: Vector2 = SMALL_STERN_SIZE if small else STERN_SIZE
-		var hull := deck
-		var bow_px: float = deck.size.x
-		if small:
-			# The board's own nose and tail reach past its 1x2 tiles.
-			hull = deck.grow_individual(0.0, BOARD_REACH_PX, 0.0, BOARD_REACH_PX)
-		else:
-			var frames := StructureArtData.standard().deck_frames(crossing.route)
-			hull = DeckArt.hull(frames, Rect2(deck.size * -0.5, deck.size))
-			hull.position += deck.get_center()
-			bow_px = DeckArt.bow_px(frames, hull.size.x)
+		var hull: Rect2 = drawn_hull(crossing, deck)
+		var bow_px: float = hull.size.x if small else DeckArt.bow_px(StructureArtData.standard().deck_frames(crossing.route), hull.size.x)
 		found.append({
 			"deck": deck,
 			"small": small,

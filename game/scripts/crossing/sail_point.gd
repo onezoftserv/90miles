@@ -8,7 +8,8 @@ extends Interactable
 ## The mast point also draws the mast and the sail as this peer has it (drawing only): the
 ## sandbar's blue tarp hung square from a yard, set, furled on the yard or torn to strips, one frame
 ## each of the sail sheet (art-balsa), the mast's foot on the point; el-palo-arde: black rags on a charred
-## yard once a bolt has burnt it.
+## yard once a bolt has burnt it. la-balsa-se-mece: SailCloth draws that frame as cloth in the wind, and the
+## mast goes where the sea takes the planks it stands on (CrossingRide).
 
 const ART: SpriteFrames = preload("res://assets/art/structures/raft_sail_frames.tres")
 ## The mast's foot is the sheet's bottom row.
@@ -19,15 +20,15 @@ const MAST_Z: int = -18
 ## swimmer at its north edge, so a sail as wide as the raft never hides a head in the water. It is over the
 ## toldo's canvas (RaftFittingsLook.BEHIND), so its state is seen on a raft that has both.
 const CLOTH_Z: int = -23
-## The cloth of a look is its frame's name with this after it.
-const CLOTH: String = "_cloth"
 
 var crossing: Crossing = null
 var sail: CrossingSail = null
 var is_seat: bool = false
 
-var _drawn: StringName = &""
+var _sail: SailCloth = SailCloth.new()
 var _cloth: Node2D = null
+var _ridden: Vector2 = Vector2.ZERO
+var _afloat: bool = true
 
 
 func _ready() -> void:
@@ -41,6 +42,19 @@ func _ready() -> void:
 	add_child(_cloth)
 
 
+# la-balsa-se-mece: the mast and its cloth in the wind, drawing only.
+func _process(delta: float) -> void:
+	if is_seat or sail == null or not is_instance_valid(crossing):
+		return
+	var ride := CrossingRide.of(crossing)
+	var changed: bool = _sail.step(delta, look(), SailCloth.air_of(crossing), ride.roll(0) if ride != null else 0)
+	if changed or _ridden != CrossingRide.at(crossing, global_position) or _afloat != crossing.integrity.intact():
+		_ridden = CrossingRide.at(crossing, global_position)
+		_afloat = crossing.integrity.intact()
+		queue_redraw()
+		_cloth.queue_redraw()
+
+
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(crossing) or sail == null:
 		enabled = false
@@ -50,10 +64,6 @@ func _physics_process(_delta: float) -> void:
 		var rider := _lone_rider()
 		if rider != null and not rider.intent.interact_held:
 			global_position = rider.global_position
-	elif _drawn != look():
-		_drawn = look()
-		queue_redraw()
-		_cloth.queue_redraw()
 
 
 func usable_by(by: Node) -> bool:
@@ -86,13 +96,13 @@ func _lone_rider() -> PlayerBody:
 
 func _draw() -> void:
 	if _stands():
-		PropLook.draw(self, ART, look(), ART_FOOT_PX)
+		PropLook.draw(self, ART, look(), ART_FOOT_PX, _ridden)
 
 
 # The yard and its cloth, behind the mast.
 func _draw_cloth() -> void:
 	if _stands():
-		PropLook.draw(_cloth, ART, StringName(String(look()) + CLOTH), ART_FOOT_PX)
+		_sail.draw(_cloth, ART, _ridden + Vector2(0.0, ART_FOOT_PX))
 
 
 # Whether there is a mast to draw: a sail aboard a vessel still afloat.

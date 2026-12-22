@@ -63,10 +63,18 @@ func step() -> void:
 		z_index = ISLAND_Z
 		if source.get(&"fittings") is Array:
 			fitted.assign(source.get(&"fittings"))
-	if fitted == _shown:
-		return
-	_shown = fitted
-	_rebuild()
+	if fitted != _shown:
+		_shown = fitted
+		_rebuild()
+	_ride(source)
+
+
+# la-balsa-se-mece: at sea each piece goes with the planks under it (CrossingRide, asked by name); ashore
+# nothing moves.
+func _ride(source: Node) -> void:
+	var ride: Node = source.get_node_or_null(^"Ride")
+	for sprite: Sprite2D in _sprites:
+		sprite.offset = ride.call(&"moved_at", position + sprite.position) if ride != null else Vector2.ZERO
 
 
 # The middle of a beached raft's picture: it leans toward land by its look offset (art-terrain-polish C14),

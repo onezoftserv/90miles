@@ -107,7 +107,7 @@ func step() -> void:
 		var at: Vector2 = spot(crossing, index, on_deck)
 		if on_deck:
 			sprite.material = null
-			sprite.offset = PlayerPose.OFFSET
+			sprite.offset = PlayerPose.OFFSET + CrossingRide.at(crossing, at)
 		else:
 			sprite.material = _water
 			sprite.offset = PlayerPose.OFFSET + Vector2(0.0, PlayerPose.SWIM_DROP_PX)

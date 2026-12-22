@@ -95,15 +95,26 @@ func test_a_warned_wind_that_leans_the_palms_eases_them_in_from_its_warning() ->
 	assert_almost_eq(PalmWind.share(cycle, ease_s), 1.0, EPSILON)
 
 
-func test_still_air_and_a_squall_lean_no_palm() -> void:
+func test_still_air_leans_no_palm() -> void:
 	var cycle := _cycle()
-	for id: StringName in [&"calm", &"squall"]:
-		cycle.start_weather(id)
-		cycle.advance(5.0)
-		assert_null(PalmWind.leaning(cycle), "%s leans nothing" % id)
-		for time_s: float in [0.0, 0.7, 1.3, 333.3]:
-			assert_eq(PalmWind.skew(cycle, Vector2i(4, 7), time_s, tuning), 0.0, "%s at %.1f s" % [id, time_s])
+	cycle.start_weather(&"calm")
+	cycle.advance(5.0)
+	assert_null(PalmWind.leaning(cycle), "calm leans nothing")
+	for time_s: float in [0.0, 0.7, 1.3, 333.3]:
+		assert_eq(PalmWind.skew(cycle, Vector2i(4, 7), time_s, tuning), 0.0, "calm at %.1f s" % time_s)
 	assert_eq(PalmWind.share(null, 2.0), 0.0, "no sky, no lean")
+
+
+## el-tiempo-se-ve-venir: a squall is not the trade wind (it tells no PALMS_LEAN), but it bends the palms
+## the other way, west, as its rain falls, and harder than the brisa does.
+func test_a_squall_bends_the_palms_west_and_tells_no_trade_wind() -> void:
+	var cycle := _cycle()
+	cycle.start_weather(&"squall")
+	cycle.advance(5.0)
+	assert_null(PalmWind.leaning(cycle), "it is no trade wind")
+	assert_eq(PalmWind.share(cycle, tuning.palm_lean_ease_s), 0.0)
+	for time_s: float in [0.0, 0.7, 1.3, 333.3]:
+		assert_lt(PalmWind.skew(cycle, Vector2i(4, 7), time_s, tuning), -tuning.palm_lean_rad, "west at %.1f s" % time_s)
 
 
 func test_the_side_follows_the_weathers_push_then_its_drift_then_east() -> void:

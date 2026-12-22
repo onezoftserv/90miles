@@ -70,6 +70,7 @@ func rope_points() -> PackedVector2Array:
 	var deck: Rect2 = crossing.deck_rect()
 	var stern: Vector2 = hull_rect().position + CLEAT_PX
 	var bow := Vector2(deck.get_center().x, deck.position.y + 2.0)
+	bow += CrossingRide.at(crossing, bow)
 	for i: int in ROPE_POINTS + 1:
 		var share: float = float(i) / float(ROPE_POINTS)
 		points.append((stern.lerp(bow, share) + Vector2(0.0, sin(share * PI) * ROPE_SAG_PX)).round())
