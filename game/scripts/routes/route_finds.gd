@@ -10,6 +10,9 @@ extends RefCounted
 const SEED_SALT: int = 0x7f1d5
 const MIN_WALK_TILES: int = 10
 const APART_TILES: int = 8
+## con-que-cumplir: on an island too small for that (the last buoy is some 40 cells), the finds lie on any free
+## dry cell a player walks to, this far from each other while they fit.
+const TIGHT_APART_TILES: int = 2
 ## el-almendron-flotante: the salt of a beached carrier's find.
 const BEACHED_SALT: int = 0x2a1d0
 const WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH]
@@ -37,10 +40,16 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var rng := RandomNumberGenerator.new()
 	rng.seed = BuriedCaches.layout_seed(layout, journey_index) ^ SEED_SALT
 	var free: Array[Vector2i] = cells(built)
+	var used: Array[Vector2i] = []
 	for entry: Array in wanted:
+		if free.is_empty():
+			# agua-dulce: the landing's nailons go down after these, on a deck of forty cells too.
+			var nailons: Array[Vector2i] = NailonFinds.cells(built, layout, journey_index, session.island_difficulty().players, NailonFinds.TUNING)
+			free = tight_cells(built, used, lying_cells(session) + nailons)
 		if free.is_empty():
 			break
 		var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+		used.append(cell)
 		free = free.filter(func(other: Vector2i) -> bool: return maxi(absi(other.x - cell.x), absi(other.y - cell.y)) >= APART_TILES)
 		var find := session.spawn_pickup(entry[0], entry[1], IslandLayout.cell_center(cell))
 		if find != null:
@@ -67,8 +76,6 @@ static func laid_by_island(layout: IslandLayoutData, catalog: ContentCatalog = n
 	return own
 
 
-## The land cells a player can walk to from the landing, at least MIN_WALK_TILES steps from it, in
-## reading order; cells where the layout lays a pick-up are left out.
 ## el-almendron-flotante, host: lays `units` of `item_id` on a free cell of `built` as a route's find
 ## (the same cells `furnish` uses), drawn on a stream of its own so it never lands on the cell the
 ## island's first find took. Null when the island has no free cell or the item is unknown.
@@ -77,6 +84,8 @@ static func lay_one(session: CoopSession, built: IslandLayout, layout: IslandLay
 		return null
 	var free: Array[Vector2i] = cells(built)
 	if free.is_empty():
+		free = tight_cells(built, [] as Array[Vector2i], lying_cells(session))
+	if free.is_empty():
 		return null
 	var rng := RandomNumberGenerator.new()
 	rng.seed = BuriedCaches.layout_seed(layout, journey_index) ^ SEED_SALT ^ BEACHED_SALT
@@ -84,6 +93,39 @@ static func lay_one(session: CoopSession, built: IslandLayout, layout: IslandLay
 	return session.spawn_pickup(item_id, units, IslandLayout.cell_center(cell))
 
 
+## con-que-cumplir: the cells something lies on in the open now.
+static func lying_cells(session: CoopSession) -> Array[Vector2i]:
+	var lying: Array[Vector2i] = []
+	if session == null or session.pickups == null:
+		return lying
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion():
+			lying.append(Vector2i((item.position / float(IslandLayout.TILE)).floor()))
+	return lying
+
+
+## con-que-cumplir: the free dry cells of `built` a player walks to from the landing, whatever the walk, clear
+## of the ground where the raft is worked on and none of `taken`, TIGHT_APART_TILES from every one of `used`
+## or, where none is left, on none of them; in reading order. The buoy's deck, where no cell is MIN_WALK_TILES
+## off.
+static func tight_cells(built: IslandLayout, used: Array[Vector2i] = [], taken: Array[Vector2i] = []) -> Array[Vector2i]:
+	var landing: Array[Vector2i] = built.landing_cells()
+	if landing.is_empty():
+		return [] as Array[Vector2i]
+	var berth: Array[Vector2i] = IslandLayout.raft_berth(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site))
+	var found: Array[Vector2i] = []
+	for cell: Vector2i in built.walk_distances_from(landing[0]):
+		if not berth.has(cell) and not used.has(cell) and not taken.has(cell) and built.is_free(cell) and not WATER.has(built.terrain.terrain_at(cell)):
+			found.append(cell)
+	found.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var apart: Array[Vector2i] = found.filter(func(cell: Vector2i) -> bool:
+		return used.all(func(other: Vector2i) -> bool: return maxi(absi(other.x - cell.x), absi(other.y - cell.y)) >= TIGHT_APART_TILES))
+	return apart if not apart.is_empty() else found
+
+
+## The land cells a player can walk to from the landing, at least MIN_WALK_TILES steps from it, in
+## reading order; cells where the layout lays a pick-up are left out.
 static func cells(built: IslandLayout) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
 	var landing: Array[Vector2i] = built.landing_cells()

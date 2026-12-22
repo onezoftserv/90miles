@@ -20,7 +20,9 @@ static func board_radius_px(route: RouteData, party: Array[PlayerBody]) -> float
 
 
 ## The riders among `candidates`, the sender first. Only living, standing players within the
-## route's boarding radius of `anchor` can ride. An empty list when the sender cannot ride.
+## route's boarding radius of `anchor` can ride. A taken player never does, and a captive only on the
+## stolen dinghy (a route with a guard radius), which frees them. An empty list when the sender cannot
+## ride.
 static func riders(route: RouteData, sender: PlayerBody, candidates: Array[PlayerBody], anchor: Vector2) -> Array[PlayerBody]:
 	var none: Array[PlayerBody] = []
 	var radius_px: float = board_radius_px(route, candidates)
@@ -28,7 +30,7 @@ static func riders(route: RouteData, sender: PlayerBody, candidates: Array[Playe
 		return none
 	var nearby: Array[PlayerBody] = []
 	for candidate: PlayerBody in candidates:
-		if candidate != sender and _can_board(candidate, anchor, radius_px):
+		if candidate != sender and (route.guard_radius_tiles > 0.0 or not candidate.captive) and _can_board(candidate, anchor, radius_px):
 			nearby.append(candidate)
 	if route.capacity_mode == RouteData.CapacityMode.PER_SWIMMER:
 		if not ConditionCheck.all_hold(route.rider_requirements, sender):
@@ -60,6 +62,6 @@ static func _spend_from(conditions: Array[ConditionData], player: PlayerBody) ->
 
 
 static func _can_board(player: PlayerBody, anchor: Vector2, radius_px: float) -> bool:
-	if player.meters.dead or player.meters.downed or player.meters.last_stand:
+	if player.taken or player.meters.dead or player.meters.downed or player.meters.last_stand:
 		return false
 	return player.global_position.distance_to(anchor) <= radius_px

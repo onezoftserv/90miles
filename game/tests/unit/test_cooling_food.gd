@@ -132,4 +132,4 @@ func test_the_effect_line_names_the_cooling() -> void:
 	var line_es: String = EffectLine.text(_item(&"coco").uses[0], me, null, words, "es")
 	assert_eq(line_es, "Sed +15 · Hambre +5 · Energía +10 · Calor -20")
 	assert_string_contains(EffectLine.text(_item(&"mango").uses[0], me, null, words, "en"), "Heat -10")
-	assert_lte(line_es.length(), EffectLine.MAX_CHARS, "the coconut's line fits the notice row")
+	assert_lte(HudStyle.text_px(line_es), EffectLine.MAX_PX, "the coconut's line fits the notice row")

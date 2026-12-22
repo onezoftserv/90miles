@@ -329,13 +329,14 @@ def turning(shape):
     return found
 
 
-def foam_piece(field, frame, land_rows, white, tint, fade=None, corners=None):
+def foam_piece(field, frame, land_rows, white, tint, fade=None, corners=None, keep_colours=False):
     """One frame of a straight shoreline strip wrapped round a sand tile's edge; with `fade`
     (steps, colour) the foam takes that colour from that many steps out. With `corners` (the
     pixels where the shore turns, how many sand steps keep their wash, and a colour),
     those pixels are lighter (art-coast-pass D5): on the sand the wash stays only on the last
     `keep` steps, and on the water the foam takes the colour from its second step out, so a corner
-    is no whiter than a straight run; the first water step is never touched."""
+    is no whiter than a straight run; the first water step is never touched. With `keep_colours` the
+    strip's other colours are drawn too, as they are."""
     piece = png.blank(TILE, TILE)
     turning, keep, corner_colour = corners if corners else (set(), 0, None)
     for x, y, steps, along in field:
@@ -343,8 +344,8 @@ def foam_piece(field, frame, land_rows, white, tint, fade=None, corners=None):
         if not 0 <= row < frame.height:
             continue
         pixel = frame.get(along % frame.width, row)
-        if pixel[3] and pixel[:3] == white:
-            colour = fade[1] if fade and steps >= fade[0] else tint
+        if pixel[3] and (keep_colours or pixel[:3] == white):
+            colour = pixel[:3] if pixel[:3] != white else (fade[1] if fade and steps >= fade[0] else tint)
             if (x, y) in turning:
                 if steps <= -keep:
                     continue
@@ -745,11 +746,13 @@ def with_slopes(sheet, spec, name):
     return out
 
 
-def build_set(entry, sources):
-    """The sheet of one corner set, before its fix overlay."""
+def build_set(entry, sources, fixes=DEFAULT_FIXES):
+    """The sheet of one corner set, before its fix overlay; an "own" sheet is taken as it is drawn."""
     name = str(need(entry, "id", "a set"))
     if not NAME.match(name):
         raise TerrainError(f"set id {name!r} is not lower-case letters, digits and _")
+    if "own" in entry:
+        return own_sheet(entry["own"], fixes, f"the set {name}", SET_COLUMNS * TILE, [VARIANT_ROW + 1, VARIANT_ROW + 2])
     sheet = sources.sheet(need(entry, "source", name), name)
     mapping = colour_map(entry, name)
     erase = {colour(text, name) for text in member(entry, "erase", list, name)}
@@ -809,6 +812,31 @@ def fixed(sheet, fixes, file_name, hand=(), first_column=0):
     return out
 
 
+def own_sheet(name, fixes, what, width=None, rows=None):
+    """la-isla-de-nuevo: a sheet drawn whole by hand or by tools/art/ground.py, from the fixes folder, in
+    place of one cut from a pack: `width` px wide and one of `rows` tiles tall, when given."""
+    sheet = read_image(hand_source(name, fixes))
+    if width is not None and sheet.width != width:
+        raise TerrainError(f"{name}: {what} is {width} px wide, not {sheet.width}")
+    if rows is not None and sheet.height not in [row * TILE for row in rows]:
+        raise TerrainError(f"{name}: {what} is {' or '.join(str(row * TILE) for row in rows)} px tall, not {sheet.height}")
+    return sheet
+
+
+def own_shore(name, fixes, shape, what):
+    """An own shore sheet: one or more blocks of 16 rows, laid out as shore_sheet's, never a pixel off the
+    sand tile of its column nor a tile whose corners are not all corners of the sand's."""
+    sheet = own_sheet(name, fixes, what, MASKS * TILE, [MASKS, 2 * MASKS, 3 * MASKS, 4 * MASKS])
+    for y in range(sheet.height):
+        for x in range(sheet.width):
+            if not sheet.alpha(x, y):
+                continue
+            s, d = x // TILE, y // TILE % MASKS
+            if s == FULL or d & ~s or not sheet_tile(shape, s).alpha(x % TILE, y % TILE):
+                raise TerrainError(f"{name}: the pixel ({x}, {y}) of sand mask {s}, own mask {d} is off the sand")
+    return sheet
+
+
 def _shape(spec, sets, where):
     key = need(spec, "shape", where)
     if key not in sets:
@@ -840,11 +868,16 @@ def build_plain(spec, sources, sets, fixes):
         raise TerrainError(f"plain: \"rows\" is a list of at least one row, not {rows!r}")
     shape = _shape(spec, sets, "plain")
     edges = [sheet_tile(shape, mask) for mask in range(MASKS)]
+    # la-isla-de-nuevo: with "own", row r of that sheet is plain row r: its full tile, then its variants
+    own = own_sheet(spec["own"], fixes, "the plain sheet", None, [len(rows)]) if "own" in spec else None
     wholes = []
     for row, entry in enumerate(rows):
         if not isinstance(entry, dict):
             raise TerrainError(f"plain row {row} is not a table: {entry!r}")
         name = f"plain {entry.get('id', row)}"
+        if own is not None:
+            wholes.append([own.crop(x, row * TILE, TILE, TILE) for x in range(0, own.width, TILE)])
+            continue
         mapping = colour_map(entry, name)
 
         def made(tile, label, mapping=mapping):
@@ -871,7 +904,9 @@ def build_plain(spec, sources, sets, fixes):
     return sheet
 
 
-def build_water(spec, sources):
+def build_water(spec, sources, fixes=DEFAULT_FIXES):
+    if "own" in spec:
+        return own_sheet(spec["own"], fixes, "the water")
     sheet = sources.sheet(need(spec, "source", "water"), "water")
     x, y, width, height = whole_list(need(spec, "rect", "water"), 4, "water", "rect")
     if min(x, y) < 0 or min(width, height) < 1 or x + width > sheet.width or y + height > sheet.height:
@@ -890,9 +925,11 @@ def build_ramps(rows):
     return image
 
 
-def build_foam(spec, sources, sets):
-    """Frame f of the shoreline strip round the shape set's tile of mask m, at column f, row m."""
-    strip = sources.sheet(need(spec, "source", "foam"), "foam")
+def build_foam(spec, sources, sets, fixes=DEFAULT_FIXES):
+    """Frame f of the shoreline strip round the shape set's tile of mask m, at column f, row m. A pixel
+    of an "own" strip that is not the "white" keeps its colour."""
+    strip = own_sheet(spec["own"], fixes, "the foam strip") if "own" in spec else sources.sheet(need(spec, "source", "foam"), "foam")
+    keep_colours = "own" in spec
     x0, y0 = whole_list(need(spec, "origin", "foam"), 2, "foam", "origin")
     count = whole(need(spec, "frames", "foam"), "foam", "frames", low=1)
     step = whole(need(spec, "step", "foam"), "foam", "step", low=1)
@@ -929,7 +966,7 @@ def build_foam(spec, sources, sets):
         field = shore_field(edge)
         bends = (turning(edge),) + corners if bends_here else None
         for index, frame in enumerate(frames):
-            piece = foam_piece(field, frame, land_rows, white, tint, fade, bends)
+            piece = foam_piece(field, frame, land_rows, white, tint, fade, bends, keep_colours)
             if index in bare:
                 # art-terrain-polish D7: the wave has drawn back, so the sand's wet lip shows
                 for x, y, steps, _along in field:
@@ -1092,6 +1129,8 @@ def _refuse_unread_fixes(recipe, fixes):
     sheet and the foam, a hand source by a copy, the shade spots or a shore fit's tuft; shade,
     water and the shore sheets take no overlay."""
     read = {f"{entry['id']}.png" for entry in recipe.get("sets", [])}
+    parts = recipe.get("sets", []) + [entry.get("shore") for entry in recipe.get("sets", [])] + [recipe.get(key) for key in ("plain", "water", "foam")]
+    read |= {part["own"] for part in parts if isinstance(part, dict) and isinstance(part.get("own"), str)}
     for entry in recipe.get("sets", []):
         shore = entry.get("shore") if isinstance(entry, dict) else None
         fit = shore.get("fit") if isinstance(shore, dict) else None
@@ -1135,7 +1174,7 @@ def build(recipe, packs, fixes, out, palette_colours, log=print):
     sets = {}
     entries = section(recipe, "sets", list)
     for entry in entries:
-        sheet = build_set(entry, sources)
+        sheet = build_set(entry, sources, fixes)
         sets[entry["id"]] = fixed(sheet, fixes, f"{entry['id']}.png", hand_cells(entry))
         if "slopes" in entry:
             sets[entry["id"]] = with_slopes(sets[entry["id"]], entry["slopes"], entry["id"])
@@ -1144,6 +1183,9 @@ def build(recipe, packs, fixes, out, palette_colours, log=print):
         if "shore" in entry:
             name = f"{entry['id']} shore"
             shape, inset = _shore_spec(entry["shore"], sets, name)
+            if "own" in entry["shore"]:
+                add(f"terrain/{entry['id']}_shore.png", own_shore(entry["shore"]["own"], fixes, shape, name))
+                continue
             rim = colour(entry["shore"]["rim"], name) if "rim" in entry["shore"] else None
             tiles = [sheet_tile(sets[entry["id"]], mask) for mask in range(MASKS)]
             fit = _fit_spec(entry, sets[entry["id"]], inset, fixes, name) if "fit" in entry["shore"] else None
@@ -1169,11 +1211,11 @@ def build(recipe, packs, fixes, out, palette_colours, log=print):
             faces = [[colour(c, "plain shore face") for c in member(entry, "face", list, "plain shore")] for entry in entries]
             add("terrain/plain_shore.png", shore_sheet(rows, shape, inset, rims, lips=lips, faces=faces))
     if "water" in recipe:
-        add("sea/water.png", build_water(recipe["water"], sources))
+        add("sea/water.png", build_water(recipe["water"], sources, fixes))
         if "ramps" in recipe["water"]:
             add("sea/water_ramps.png", build_ramps(recipe["water"]["ramps"]))
     if "foam" in recipe:
-        foam = build_foam(recipe["foam"], sources, sets)
+        foam = build_foam(recipe["foam"], sources, sets, fixes)
         # the hand overlay covers the sixteen masks; the slope rows after them follow the slopes
         foam.paste(fixed(foam.crop(0, 0, foam.width, MASKS * TILE), fixes, "foam.png"), 0, 0)
         if foam.is_empty():

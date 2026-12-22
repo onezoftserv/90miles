@@ -79,8 +79,8 @@ class RuleTests(unittest.TestCase):
     def test_a_crest_in_white_or_pale_is_refused(self):
         crest = png.blank(8, 3)
         for x in range(2, 6):
-            crest.set(x, 1, DEEP + (255,))
-        colours = ["#2a5578", "#306082", "#35678a", "#3a6f92", "#4a85a8"]
+            crest.set(x, 1, png.parse_colour("#2670a8") + (255,))
+        colours = ["#1f649c", "#2670a8", "#2b93bd", "#45a9cf", "#8fe0f0"]
         self.build(self.piece(crest, colours=colours))
         for bad in (WHITE, PALE):
             crest.set(3, 1, bad + (255,))

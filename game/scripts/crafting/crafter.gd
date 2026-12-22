@@ -97,6 +97,12 @@ func is_crafting() -> bool:
 	return _recipe != null or _site != null
 
 
+## la-gente-se-mueve: where the bench or the site worked at stands, or `body`'s own place with neither.
+func work_at() -> Vector2:
+	var thing: Node2D = _site if _site != null else _station
+	return thing.global_position if is_instance_valid(thing) else body.global_position
+
+
 ## Whether the player carries every input and tool of `recipe`; podrido food is no input by tag (la-sal).
 func can_craft(recipe: RecipeData) -> bool:
 	var inventory := body.inventory

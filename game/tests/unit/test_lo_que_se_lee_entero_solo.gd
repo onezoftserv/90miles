@@ -37,7 +37,7 @@ func test_no_page_is_left_with_a_line_s_last_word() -> void:
 		var pages: PackedStringArray = RouteWords.pages_of(line)
 		assert_eq(" ".join(pages), " ".join(line.split(" ", false)), "no word is lost")
 		for page: String in pages:
-			assert_lte(HudStyle.wrap(page, HudNotice.GLYPHS).size(), HudNotice.ROWS_MAX, "it fits: %s" % page)
+			assert_lte(Letra.wrap(page, HudNotice.TEXT_PX).size(), HudNotice.ROWS_MAX, "it fits: %s" % page)
 			if pages.size() > 1:
 				paged += 1
 				assert_gt(page.length(), 20, "a page worth reading: %s" % page)

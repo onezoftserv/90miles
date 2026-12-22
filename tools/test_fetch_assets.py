@@ -39,7 +39,7 @@ KENNEY_PACKS = {
     "impact-sounds": "audio_sfx",
     "particle-pack": "particles",
 }
-FONT_FILES = {"PressStart2P-Regular.ttf", "PressStart2P-OFL.txt", "PixelifySans[wght].ttf", "PixelifySans-OFL.txt"}
+FONT_FILES = {"PressStart2P-Regular.ttf", "PressStart2P-OFL.txt"}
 OGA_FILES = "https://opengameart.org/sites/default/files"
 
 

@@ -52,8 +52,6 @@ GOOGLE_FONTS = "https://raw.githubusercontent.com/google/fonts/main/ofl"
 FONTS = {
     "PressStart2P-Regular.ttf": f"{GOOGLE_FONTS}/pressstart2p/PressStart2P-Regular.ttf",
     "PressStart2P-OFL.txt": f"{GOOGLE_FONTS}/pressstart2p/OFL.txt",
-    "PixelifySans[wght].ttf": f"{GOOGLE_FONTS}/pixelifysans/PixelifySans%5Bwght%5D.ttf",
-    "PixelifySans-OFL.txt": f"{GOOGLE_FONTS}/pixelifysans/OFL.txt",
 }
 
 

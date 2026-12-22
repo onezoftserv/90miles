@@ -69,9 +69,13 @@ func show_credits(shown: ArtCredits) -> void:
 	_show_more.call_deferred()
 
 
-## Whether more of the list lies below the view.
+## Whether more of the list lies below the view. The row the cue itself takes counts as view, so the cue never
+## shows for a list that only it keeps from fitting.
 func more_below() -> bool:
-	return float(scroll.scroll_vertical) + scroll.size.y < _list.size.y - 1.0
+	var view: float = scroll.size.y
+	if more.visible:
+		view += more.size.y + float((more.get_parent() as Control).get_theme_constant(&"separation"))
+	return float(scroll.scroll_vertical) + view < _list.size.y - 1.0
 
 
 func _show_more() -> void:

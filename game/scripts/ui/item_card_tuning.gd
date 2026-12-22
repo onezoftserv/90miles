@@ -13,11 +13,10 @@ const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"us
 ## Pixels between the card's frame and its rows, and one row's height.
 @export var pad_px: float = 4.0
 @export var row_px: float = 10.0
-## la-ficha-en-grande: the same with large letters: a wider card, a bottom above the notice row where it
-## stands then, and the glyphs a row holds (large letters are not all as wide).
+## la-ficha-en-grande: the same with large letters: a wider card and a bottom above the notice row where
+## it stands then.
 @export var large_width_px: float = 360.0
 @export var large_bottom_y: float = 290.0
-@export var large_row_chars: int = 36
 ## The most rows the card shows; what does not fit is left out, last rows first.
 @export var max_rows: int = 16
 
@@ -51,9 +50,9 @@ func tool_kind_word(kind: StringName, locale: String = Habla.locale) -> String:
 	return HudText.pick(tool_kind_words.get(kind, PackedStringArray()), locale)
 
 
-## Glyphs of the HUD's font that fit one row.
-func row_chars() -> int:
-	return large_row_chars if Letra.is_large() else floori((width_px - 2.0 * pad_px) / HudStyle.GLYPH_PX)
+## The room one row's words have now, in pixels.
+func row_width() -> float:
+	return (large_width_px if Letra.is_large() else width_px) - 2.0 * pad_px
 
 
 ## The height of a row now.
@@ -81,6 +80,6 @@ func problems() -> PackedStringArray:
 	for kind: StringName in tool_kind_words:
 		if tool_kind_words[kind].size() != 2:
 			found.append("tool_kind_words[%s] needs Spanish and English" % kind)
-	if max_rows < 2 or row_chars() < 16:
+	if max_rows < 2 or row_width() < 128.0:
 		found.append("the card is too small to read")
 	return found

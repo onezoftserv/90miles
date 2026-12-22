@@ -35,7 +35,6 @@ const PENDING_SOURCES: PackedStringArray = [
 ]
 const FONT_SOURCES: PackedStringArray = [
 	"https://github.com/google/fonts/tree/main/ofl/pressstart2p",
-	"https://github.com/google/fonts/tree/main/ofl/pixelifysans",
 ]
 const FIXTURE_LICENCE: String = "Pack: Tiburones de Prueba (1.0)\nAuthor: A. Fixture\nLicence: CC-BY 4.0\nSource: https://www.example.com/tiburones-de-prueba/\nFiles: none\n"
 const FIXTURE_ROW: String = "| Tiburones - de prueba | A. Fixture | CC BY 4.0 | https://example.com/tiburones-de-prueba | `x/` |"

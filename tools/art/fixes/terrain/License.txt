@@ -4,13 +4,19 @@ Pack: Zelda-like tilesets and sprites
 Author: ArMM1998
 Licence: CC0 1.0
 Source: https://opengameart.org/content/zelda-like-tilesets-and-sprites
-Files: none of its pixels are stored here: the tool cuts its tiles from gfx/Overworld.png, and sand.png, dune.png, brush.png and plain.png hold only the hand pixels laid over them
+Files: own_sand.png and own_dune.png (the outlines of their 16 corner shapes only)
+
+Work: 90 Millas ground and sea (la-isla-de-nuevo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: fills.png, fill_keys.png, own_sand.png, own_dune.png, own_brush.png, own_brush_shore.png, own_plain.png, own_water.png, own_foam.png, thicket.png, thicket_front.png, leaf_litter.png, mud.png, penon.png, farallon.png and chinas.png (all painted by tools/art/ground.py; run it again to change them)
 
 Work: 90 Millas terrain hand fixes
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: sand.png (hand pixels over the tool's sand tile: the corner tiles redrawn round, convex corners as ellipse quarters and concave corners as 4 px fillets through the straight edges' border points, with one 1 px lip on every side in place of the pack's south ledge band, and the south edge recoloured the same way; on row 4 one clean pick and three marked ones over mask 15, a scallop shell and a pebble, scattered grit, a dry weed strand (art-terrain-polish C11); #ff00ff erasing); dune.png (hand pixels over the tool's dune tile: the outer corner tiles redrawn as ellipse quarters through the straight edges' border reach and every inner and saddle bite 2 px deep, with the facing straight edge's lip along each new edge (art-terrain-polish D9); tufts on row 4 over mask 15, the tufts of the four straight edge tiles (masks 3, 5, 10 and 12) painted out in the dune's fill, and the islet tile drawn whole as a "hand" tile with a broken, spiky outline and one tuft, #ff00ff erasing round it); tide_pool.png (the tide pool: an irregular pool with three stones and a wet-sand lip); shade_spots.png (the soft foot shade and the two halves of the wide shade, black at alphas 20, 40 and 64); brush.png (hand pixels over the tool's brush sheet: on row 4, three more bushes lit from the upper left, a smaller one, a two-lobed one and one whose gap between the lobes is a shaded crease (art-terrain-polish TR14), #ff00ff erasing round them; on row 5, three whole-cell picks over mask 15 with only the centre lobe redrawn, a sunnier lobe, sea-grape berries and a two-leaf top (art-terrain-polish C10a)); shore_tuft.png (an 8x7 two-lobed sprig in the brush greens with a #323c39 outline, lit from the upper left, that the brush shore fit stands on a sand tile too small for the small bush, never cut and never mirrored); shore_bush_a.png and shore_bush_b.png (two more whole shore bushes in the brush greens with a #323c39 outline, lit from the upper left, at most 11x10: a squat two-lobed shrub and a small round sea grape with a berry cluster in #76428a and #45283c; the brush shore fit places each by the same search, never cut and never mirrored (art-terrain-polish C10b)); pebbles.png (four 16x16 pebble decals, two or three small stones in the rock greys lit from the upper left, each kept inside the sand strip a straight rock seam leaves, copied by the recipe to game/assets/art/decals/pebbles.png (art-terrain-polish C12)); plain.png (hand pixels over the tool's plain sheet: the full tiles of the rock, shingle and cliff rows drawn over (el-farallon: smooth limestone, round pebbles, broken teeth); a few canopy shadow pixels inside the hammock and mangrove full tiles, different for the two; the wreck interior's full tile redrawn as three long boards with one staggered joint; la-boya: rust over the knots of the steel deck's full tile, the wreck's boards recoloured as steel plates)
+Files: tide_pool.png (the tide pool: an irregular pool with three stones and a wet-sand lip); shade_spots.png (the soft foot shade and the two halves of the wide shade, black at alphas 20, 40 and 64); pebbles.png (four 16x16 pebble decals, two or three small stones in the rock greys lit from the upper left, each kept inside the sand strip a straight rock seam leaves, copied by the recipe to game/assets/art/decals/pebbles.png (art-terrain-polish C12))
 
 Work: 90 Millas hidden cay decor sources
 Author: 90 Millas
@@ -18,14 +24,14 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: decor_cigar.png, post_ripple.png, decor_rope.png and decor_drag.png (art-prop-polish D6: the hidden cay's stub and wisp, a post's ripple foot, the cut line's end and the drag mark, drawn by hand in the master palette and copied as they are by the recipe's "copies")
 
-Work: 90 Millas inland grounds and growth
+Work: 90 Millas growth (monte-adentro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: thicket.png, thicket_front.png, mud.png, leaf_litter.png, trees.png, shrubs.png and low_plants.png (monte-adentro: drawn whole on the master palette, each with its own outline, and copied as they are by the recipe's "copies"; the clumps of thicket.png and thicket_front.png are the CC0 bush of the pack above, as recoloured in the game's brush.png)
+Files: trees.png, shrubs.png and low_plants.png (drawn whole on the master palette, each with its own outline, and copied as they are by the recipe's "copies")
 
-Work: 90 Millas stone grounds and cave chamber (el-farallon)
+Work: 90 Millas cave chamber and trail (el-farallon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: penon.png, farallon.png, chinas.png, tide_chamber.png and trocha.png (drawn whole on the master palette and copied as they are by the recipe's "copies")
+Files: tide_chamber.png and trocha.png (drawn whole on the master palette and copied as they are by the recipe's "copies")

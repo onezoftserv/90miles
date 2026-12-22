@@ -86,6 +86,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if swarm_left_s > 0.0:
 		swarm_left_s -= delta
 		_watch(world)
+		# What it hears while swarming is not saved up: the meter starts again from 0.
+		_heard = 0.0
 		if swarm_left_s <= 0.0:
 			meter = 0.0
 			_send_home()
@@ -209,7 +211,8 @@ static func send_home(raiders: Array[Node2D]) -> void:
 
 
 ## Host: removes the raiders of `raiders` that got home (all of them with `force`) and returns the
-## ones still out. Creatures that are not raiders are left to the island.
+## ones still out. Creatures that are not raiders (a colony's gulls) stay out for as long as they
+## live and are never removed here.
 static func collect(raiders: Array[Node2D], force: bool = false) -> Array[Node2D]:
 	var left: Array[Node2D] = []
 	for node: Node2D in raiders:
@@ -221,8 +224,7 @@ static func collect(raiders: Array[Node2D], force: bool = false) -> Array[Node2D
 				node.get_parent().remove_child(node)
 			node.queue_free()
 			continue
-		if raider != null:
-			left.append(node)
+		left.append(node)
 	return left
 
 

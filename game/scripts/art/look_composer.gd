@@ -38,6 +38,9 @@ static func compose(look: PlayerLookData, catalog: ContentCatalog = null) -> Com
 		image = PaletteSwap.swap_rows(_sheet(body), skin, 0, look.skin_row)
 	else:
 		image = Image.create_empty(LookPart.SHEET_SIZE.x, LookPart.SHEET_SIZE.y, false, Image.FORMAT_RGBA8)
+	# la-gente-se-mueve: the body in its outfit, without the hair and the item over it, for the gestures.
+	var clothed: Image = image
+	var over: Array[Image] = [null, null, null]
 	var layers: Array[StringName] = [look.outfit_id, look.hair_id, look.item_id]
 	var defaults: Array[StringName] = [fallback.outfit_id, fallback.hair_id, fallback.item_id]
 	for i: int in layers.size():
@@ -54,9 +57,13 @@ static func compose(look: PlayerLookData, catalog: ContentCatalog = null) -> Com
 			composed.fallbacks.append(line)
 		var sheet: Image = _sheet(part)
 		image.blend_rect(sheet, Rect2i(Vector2i.ZERO, sheet.get_size()), Vector2i.ZERO)
+		over[i] = sheet
+		if i == 0:
+			clothed = image.duplicate() as Image
 	composed.image = image
 	composed.texture = ImageTexture.create_from_image(image)
 	composed.frames = _frames(art.frames, composed.texture)
+	_add_gestures(composed, clothed, over[1], over[2], look.skin_row, body)
 	_measure(composed, art)
 	_cache[key] = composed
 	return composed
@@ -103,6 +110,31 @@ static func _frames(template: SpriteFrames, texture: Texture2D) -> SpriteFrames:
 			region.region = source.region if source != null else Rect2()
 			frames.add_frame(name, region, template.get_frame_duration(name, index))
 	return frames
+
+
+# la-gente-se-mueve D2: the look's gestures, painted from its own layers, as more animations.
+static func _add_gestures(composed: ComposedLook, clothed: Image, hair: Image, item: Image, skin_row: int, body: LookPart) -> void:
+	var art: GestureArt = GestureArt.standard()
+	if art == null or art.arms == null:
+		return
+	var ramps: Image = ArtTuning.standard().skin_ramps.get_image()
+	var skin: PackedColorArray = []
+	for shade: int in PaletteSwap.SHADES:
+		skin.append(ramps.get_pixel(shade, skin_row))
+	var boy: bool = body != null and body.figure == LookPart.BOY
+	composed.gesture_image = GesturePainter.paint(art, clothed, hair, item, skin, boy)
+	composed.gesture_texture = ImageTexture.create_from_image(composed.gesture_image)
+	var index: int = 0
+	for name: StringName in art.gestures:
+		composed.frames.add_animation(name)
+		composed.frames.set_animation_speed(name, float(art.gestures[name][GestureArt.FPS]))
+		composed.frames.set_animation_loop(name, bool(art.gestures[name][GestureArt.LOOP]))
+		for frame: PackedInt32Array in art.frames(name):
+			var region := AtlasTexture.new()
+			region.atlas = composed.gesture_texture
+			region.region = Rect2(Vector2(GesturePainter.cell_origin(index)), Vector2(LookPart.CELL))
+			composed.frames.add_frame(name, region)
+			index += 1
 
 
 # Head anchors: per family, 1 px (the head gap) above the topmost opaque row over its cells, in

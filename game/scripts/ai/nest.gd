@@ -20,6 +20,9 @@ enum State {
 ## Host: nights the nest has grown since it was last kicked in.
 var nights: int = 0
 
+# Kicked in and not yet mended: its raid's warning and end do not undo that.
+var _kicked_in: bool = false
+
 
 func names() -> Array[StringName]:
 	return [&"QUIET", &"STIRRING", &"KICKED"]
@@ -45,15 +48,16 @@ func stir() -> void:
 	enter(State.STIRRING)
 
 
-## Host: the raiders are home, or the day came; a kicked nest stays kicked until `mend`.
+## Host: the raiders are home, or the day came; a kicked nest stays kicked until `grow`.
 func settle() -> void:
 	if state == State.STIRRING:
-		enter(State.QUIET)
+		enter(State.KICKED if _kicked_in else State.QUIET)
 
 
 ## Host: a night ended; the nest has grown by one and a kicked nest is whole again.
 func grow() -> void:
 	nights += 1
+	_kicked_in = false
 	enter(State.QUIET)
 
 
@@ -73,6 +77,7 @@ func shoo(creature: Creature, by: Node2D) -> bool:
 		if left > 0 and session != null:
 			session.spawn_pickup(id, left, creature.position)
 	nights = 0
+	_kicked_in = true
 	enter(State.KICKED)
 	kicked.emit(by)
 	return true
