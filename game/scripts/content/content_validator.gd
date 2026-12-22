@@ -127,6 +127,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_own_dice(where, data))
 		errors.append_array(_check_pry(where, data))
 		errors.append_array(check_sign_reads(where, data))
+		errors.append_array(check_sign_talk(catalog, where, data))
 		errors.append_array(check_perch_lines(where, data))
 	return errors
 
@@ -143,6 +144,39 @@ static func check_sign_reads(where: String, data: ContentData) -> PackedStringAr
 	for index: int in poi.sign_read_effects.size():
 		if poi.sign_read_effects[index] == null:
 			errors.append("%s: sign_read_effects[%d] is empty" % [where, index])
+	return errors
+
+
+# pies-secos (content-data "Who talks about a POI's sign"): a POI that names who talks about its sign has
+# read effects (else the host never hears of a read), and each NPC it names has the exchange in its
+# dialogue, both languages on every line, said by that NPC or the player. A name that is no NPC is the
+# reference check's.
+static func check_sign_talk(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData if data is PoiData else null
+	if poi == null or poi.sign_talk_npcs.is_empty():
+		return errors
+	if poi.sign_read_effects.is_empty():
+		errors.append("%s: sign_talk_npcs is set with no sign read effects, so nobody ever talks about it" % where)
+	for npc_id: StringName in poi.sign_talk_npcs:
+		if not catalog.has_entry(&"npcs", npc_id):
+			continue
+		var npc := catalog.get_entry(&"npcs", npc_id) as NpcData
+		var dialogue := catalog.get_entry(&"dialogue", npc.dialogue_id) as DialogueData if catalog.has_entry(&"dialogue", npc.dialogue_id) else null
+		var named := StringName("call_sign_%s" % poi.id)
+		var lines: Array[DialogueLineData] = []
+		if dialogue != null:
+			for state: DialogueStateData in dialogue.states:
+				if state != null and state.state == named:
+					lines = state.lines
+					break
+		if lines.is_empty():
+			errors.append("%s: %s talks about its sign but has no lines in %s" % [where, npc_id, named])
+		for line: DialogueLineData in lines:
+			if line.text_es.strip_edges().is_empty() or line.text_en.strip_edges().is_empty():
+				errors.append("%s: %s needs both its Spanish and its English text" % [where, line.id])
+			if line.speaker_id != npc_id and line.speaker_id != &"player":
+				errors.append("%s: %s is said by %s, not by %s or the player" % [where, line.id, line.speaker_id, npc_id])
 	return errors
 
 

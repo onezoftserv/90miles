@@ -158,6 +158,10 @@ var capture_stage: CaptureStage = null
 var aparecidos: AparecidosView = null
 ## True while La captura is staged: every piece of this HUD but the ones `staged_kept` names is hidden.
 var staged: bool = false
+# el-paso-parejo: every window box of this HUD's tree (`panel_boxes`), walked again only after one came
+# or went: the walk is the dearest thing the HUD does and several pieces ask for the windows each frame.
+var _boxes: Array[PanelContainer] = []
+var _boxes_stale: bool = true
 # Each piece the staging hid, with the alpha it had, to give back at the end.
 var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var phase_label: Label = %Phase
@@ -546,7 +550,9 @@ func world_to_hud(point: Vector2) -> Vector2:
 ## keep clear of; the prompt's own panel is not one.
 func panel_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
-	_collect_panels(self, rects)
+	for box: PanelContainer in panel_boxes():
+		if HUD_PANELS.has(box.theme_type_variation) and box.is_visible_in_tree():
+			rects.append(box.get_global_rect())
 	for node: Node in get_tree().get_nodes_in_group(AVOID_GROUP):
 		var piece := node as Control
 		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree():
@@ -602,14 +608,45 @@ func local_figure_rect() -> Rect2:
 	return rect
 
 
-func _collect_panels(node: Node, into: Array[Rect2]) -> void:
+## el-paso-parejo: every PanelContainer under this HUD in tree order, shown or not and of any look, but
+## those of the prompt, the craft list and the sign note. The list is kept and walked again after a
+## PanelContainer has entered or left the tree; while the HUD is out of the tree nobody tells it of
+## changes, so it is walked each time.
+func panel_boxes() -> Array[PanelContainer]:
+	if _boxes_stale or not is_inside_tree():
+		_boxes.clear()
+		_collect_boxes(self)
+		_boxes_stale = not is_inside_tree()
+	return _boxes
+
+
+func _collect_boxes(node: Node) -> void:
 	for child: Node in node.get_children():
 		if child == prompt or child == craft_list or child == sign_note:
 			continue
-		var box := child as PanelContainer
-		if box != null and HUD_PANELS.has(box.theme_type_variation) and box.is_visible_in_tree():
-			into.append(box.get_global_rect())
-		_collect_panels(child, into)
+		# A box half way out of the tree has already said it left, so it must not be kept.
+		if child is PanelContainer and child.is_inside_tree() == is_inside_tree():
+			_boxes.append(child as PanelContainer)
+		_collect_boxes(child)
+
+
+func _enter_tree() -> void:
+	_boxes_stale = true
+	get_tree().node_added.connect(_on_tree_changed)
+	get_tree().node_removed.connect(_on_tree_changed)
+
+
+func _exit_tree() -> void:
+	get_tree().node_added.disconnect(_on_tree_changed)
+	get_tree().node_removed.disconnect(_on_tree_changed)
+	_boxes_stale = true
+
+
+# A window box came or went somewhere in the tree. A box is always dropped before it can be freed:
+# leaving the tree is told first.
+func _on_tree_changed(node: Node) -> void:
+	if node is PanelContainer:
+		_boxes_stale = true
 
 
 func refresh() -> void:
