@@ -10,11 +10,14 @@ lo dio alguien de confianza.
 
 PARA JUGAR JUNTOS
 - Todos necesitan la misma versión. El número sale en la esquina del título.
-- Uno entra en "Hospedar partida" y les pasa a los demás la dirección que sale en la sala.
-- Los demás entran en "Unirse" y la escriben.
-- Si Windows pregunta por la red al crear la partida, dale permiso en redes privadas.
-- En la misma casa, con el mismo router, no hace falta más. Para jugar por internet,
-  el que crea la partida tiene que abrir el puerto UDP 7777 en su router.
+- Uno entra en "Hospedar partida", le da a "Copiar invitación" y manda el mensaje.
+- Los demás copian el mensaje entero, entran en "Unirse" y le dan a "Pegar".
+- Eso vale en la misma casa. Para jugar desde casas distintas, el que hospeda le da a
+  "Desde otra casa" y sigue los dos pasos: abrir el puerto UDP 7777 en su router y
+  escribir su IP pública. Hay casas donde no se puede: entonces que hospede otro.
+- Si Windows pregunta por la red, dale permiso al juego. Si le diste a "Cancelar", busca
+  en Windows "Permitir una aplicación a través del Firewall" y marca 90 Millas, en
+  "Privada" y, si tu red sale como pública, también en "Pública".
 
 LO GUARDADO
 Está en %APPDATA%\Godot\app_userdata\90 Millas. Una versión nueva lo sigue usando.
@@ -26,9 +29,12 @@ ENGLISH
    "More info", then "Run anyway", if you trust who gave you the zip.
 2. The language is under "Ajustes" on the title screen.
 3. To play together everyone needs the same version (it is on the title screen). One
-   player hosts and passes on the address shown in the lobby; the rest join with it.
-   Allow the game on private networks if Windows asks. Over the internet the host's
-   router must forward UDP port 7777.
+   player hosts, presses "Copy invitation" and sends the message; the rest copy all of
+   it, open "Join" and press "Paste". That works in the same house. From different
+   houses the host presses "From another house" and follows its two steps (forward UDP
+   port 7777 on the router, and type the public IP). Some houses can't host: let a
+   friend do it. If Windows asks about the network, allow the game; if you said no, look
+   for "Allow an app through Windows Firewall" and tick 90 Millas.
 4. Saves are in %APPDATA%\Godot\app_userdata\90 Millas and carry over to new versions.
 
 Las licencias de terceros están en la carpeta LICENCIAS.

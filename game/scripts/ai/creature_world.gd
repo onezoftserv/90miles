@@ -401,11 +401,14 @@ static func wears_negator(data: CreatureData, body: PlayerBody) -> bool:
 	return false
 
 
-## Takes one item of the player's held food (their inventory's first FOOD slot); &"" if none.
-func take_held(body: PlayerBody) -> StringName:
+## Takes one item of the player's held food (their inventory's first FOOD slot); &"" if none. The one
+## robbed is told by whom (`thief`, a creature id), when it is given (dicho-a-tiempo).
+func take_held(body: PlayerBody, thief: StringName = &"") -> StringName:
 	var id: StringName = body.inventory.held_food()
 	if id.is_empty() or not body.inventory.remove_id(id, 1):
 		return &""
+	if not thief.is_empty():
+		body.robbed.emit(id, thief)
 	return id
 
 

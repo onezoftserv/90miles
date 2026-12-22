@@ -280,12 +280,12 @@ func test_solo_shoos_the_gull_perched_over_its_palm_then_climbs() -> void:
 	assert_eq(body.inventory.count_id(&"coco"), 1, "the climb gives a coconut")
 
 
-func test_a_bare_palm_still_reads_climb_and_the_climb_is_free() -> void:
+func test_a_bare_palm_says_so_and_the_climb_is_free() -> void:
 	var body := _run()
 	var palm := _palm(0)
 	palm.coconuts = 0
 	_stand(body, palm.global_position)
-	assert_eq(_first_line(), "[E] Trepar la mata de coco")
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Trepar la mata de coco", "Ya no le quedan cocos."]), "nobody climbs it to find out")
 	var energy: float = body.meters.energy
 	_hold(body, 2.5)
 	assert_eq(body.inventory.count_id(&"coco"), 0, "the climb gives nothing")

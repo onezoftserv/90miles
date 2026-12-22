@@ -1071,6 +1071,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# los-restos: the raft came ashore and the landing took it apart: what was left of it on
 			# the site, its cajón's load round it, and every peer told.
 			fresh.salvage_raft(salvage, cargo)
+			# la-soga-del-banco: the bar has no rope to finish it with, so its kit tops the salvage up.
+			fresh.lay_raftless_kit()
 			session.tell_raft_salvaged()
 		else:
 			# las-noventa-millas: a landing with no raft at all (a swim, a carrier, a release) finds the

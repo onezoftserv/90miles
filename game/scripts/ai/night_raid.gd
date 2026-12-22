@@ -148,7 +148,7 @@ func _attack(creature: Creature, world: CreatureWorld, body: PlayerBody, delta: 
 	world.pinch(body, data)
 	bites += 1
 	if data.steal_from.has(CreatureData.StealSource.INVENTORY) and not CreatureWorld.carries_negator(data, body):
-		var id: StringName = world.take_held(body)
+		var id: StringName = world.take_held(body, data.id)
 		if not id.is_empty():
 			creature.carried[id] = creature.carried.get(id, 0) + 1
 			forget_path()

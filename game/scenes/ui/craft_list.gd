@@ -7,7 +7,7 @@ extends Control
 ## that makes an item and every known build-site recipe whose output is a structure, read from the recipe files and the player's
 ## crafter, so a new recipe file shows with no script change; the highlighted one lists each input
 ## and tag as carried/needed, each required tool as "Con qué <tool phrase>" and the speed-up tool as
-## "Más rápido: <tool phrase>". What is carried short is dimmed, the speed-up tool never; a
+## "Más rápido con: <a tool that does it>". What is carried short is dimmed, the speed-up tool never; a
 ## workbench row missing anything is dimmed, a build-site row never. Rows and the highlighted
 ## recipe's lines stay inside the panel: a list too long for it scrolls, keeping the highlighted
 ## row on show. The rows leave room for the longest recipe's lines (cabos-sueltos), so moving the
@@ -39,11 +39,16 @@ const ROW_MAX_CHARS: int = floori((RECT.size.x - 2.0 * PADDING.x) / HudStyle.GLY
 ## The highlighted recipe's lines start this far below the last row.
 const DETAIL_GAP: float = 4.0
 const DETAIL_INDENT: float = 8.0
-## Lines the panel holds, rows and the highlighted recipe's lines together, inside its padding and
-## below the gap: 13.
-const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y - DETAIL_GAP) / LINE_HEIGHT)
+## dicho-a-tiempo: the last line names the keys that move the highlight and make it.
+const FOOT_LINES: int = 1
+## Lines the panel holds, rows and the highlighted recipe's lines together, inside its padding, below
+## the gap and over the keys' line: 12.
+const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y - DETAIL_GAP) / LINE_HEIGHT) - FOOT_LINES
+## The arrow keys as the foot draws them; any other key goes by its own name.
+const ARROWS: Dictionary[String, String] = {"Up": "↑", "Down": "↓"}
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.4)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
+const FOOT: Color = Color(1.0, 1.0, 1.0, 0.7)
 ## The highlighted row, in the selection's sun yellow; the others keep the theme's label colour.
 const HIGHLIGHT: Color = HudStyle.SUN
 ## la-lista (Don't Starve Together's crafting menu, whose hovered recipe slides out): the highlighted
@@ -61,6 +66,8 @@ const DOWN_ACTION: StringName = &"list_down"
 var body: PlayerBody = null
 var session: CoopSession = null
 var text: HudText = HudText.load_default()
+## The last device the player used, for the keys the last line names; RunHud sets it.
+var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 ## Where a refusal shows; RunHud sets it.
 var notice: HudNotice = null
 ## Whether the HUD takes input now (no pause menu, summary or host-lost screen); RunHud answers.
@@ -82,6 +89,7 @@ var _heads: Array[Label] = []
 var _rows: Array[Label] = []
 var _first_row: int = 0
 var _details: Array[Label] = []
+var _foot: Label = null
 # cabos-sueltos "Rows stay put under the pointer": the most detail lines any listed recipe has, set
 # when the list opens; the rows leave that many lines free whichever recipe is highlighted.
 var _detail_room: int = 0
@@ -122,7 +130,7 @@ func _ready() -> void:
 ## la-ficha-en-grande: the list's window at the size the words are read at. With large letters it holds
 ## the same lines, wider and up from over the notice row.
 static func window() -> Rect2:
-	return HudHoldPanel.window(PANEL_LINES * Letra.list_row_px() + DETAIL_GAP) if Letra.is_large() else RECT
+	return HudHoldPanel.window((PANEL_LINES + FOOT_LINES) * Letra.list_row_px() + DETAIL_GAP) if Letra.is_large() else RECT
 
 
 ## Follows `player` from now on; an open list closes.
@@ -431,6 +439,7 @@ func _show() -> void:
 	var line_px: float = Letra.list_row_px()
 	panel.position = rect.position
 	panel.size = rect.size
+	_show_foot(rect, line_px)
 	var head_lines: int = _show_head(locale)
 	var lines: Array[Array] = []
 	# cabos-sueltos: the room below the rows is the longest recipe's, not the highlighted one's, so
@@ -464,6 +473,31 @@ func _show() -> void:
 		_fit(label, rect.size.x - 2.0 * PADDING.x - DETAIL_INDENT)
 		label.position = Vector2(rect.position.x + PADDING.x + DETAIL_INDENT, top + i * line_px)
 		label.modulate = DIM if lines[i][1] else FULL
+
+
+## The panel's last line: the keys that move the highlight and choose, for the device in use.
+func foot_text() -> String:
+	var locale := _locale()
+	return text.line(&"craft_foot", locale) % [_arrow(UP_ACTION, locale), _arrow(DOWN_ACTION, locale), InputLabels.label_for(INTERACT_ACTION, device, text, locale)]
+
+
+func _arrow(action: StringName, locale: String) -> String:
+	var named: String = InputLabels.label_for(action, device, text, locale)
+	return ARROWS.get(named, named.right(1) if ARROWS.values().has(named.right(1)) else named)
+
+
+func _show_foot(rect: Rect2, line_px: float) -> void:
+	if _foot == null:
+		_foot = Label.new()
+		_foot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_foot.clip_text = true
+		_foot.focus_mode = Control.FOCUS_NONE
+		_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_foot.modulate = FOOT
+		add_child(_foot)
+	_foot.text = InventoryStrip.cut(foot_text(), ROW_MAX_CHARS)
+	_fit(_foot, rect.size.x - 2.0 * PADDING.x)
+	_foot.position = Vector2(rect.position.x + PADDING.x, rect.end.y - PADDING.y - line_px)
 
 
 # The raft's state line over the rows, and its fittings' line when it has any, in the raft's list
@@ -514,7 +548,7 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	for capability: DataEnums.Capability in recipe.tools:
 		lines.append([text.line(&"needs_tool", locale) % text.tool_phrase(capability, locale), inventory.capability_slot(capability) < 0])
 	if recipe.fast_tool != DataEnums.Capability.NONE:
-		lines.append([text.line(&"faster", locale) % text.tool_phrase(recipe.fast_tool, locale), false])
+		lines.append([text.line(&"faster", locale) % HudText.tool_name(recipe.fast_tool, locale), false])
 	return lines
 
 

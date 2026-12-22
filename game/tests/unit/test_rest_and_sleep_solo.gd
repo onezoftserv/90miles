@@ -181,7 +181,7 @@ func test_a_refusal_is_told_to_the_player() -> void:
 	_stand_on(SUN)
 	keeper.ask_rest()
 	assert_eq(keeper.last_note, N.NO_SHADE)
-	assert_eq(keeper.overlay.line_shown(), "Al sol no hay siesta: busca sombra.")
+	assert_eq(keeper.overlay.line_shown(), "Al sol no hay siesta: busca un techo.")
 	assert_eq(keeper.state_of(1), S.AWAKE)
 
 
