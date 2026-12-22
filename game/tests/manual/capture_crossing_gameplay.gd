@@ -10,6 +10,7 @@ extends Node
 ## Writes <dir>/gameplay_<name>.png (default dir: user://crossing_gameplay_captures).
 ## With `--sea` it saves the waterspout and the sargassum instead, ahead of the raft, beside it and
 ## past it, and a long line spoken aboard.
+## With `--fauna=<id>` it saves a crossing with nothing on it but that creature, every 2 s.
 ## With `rolled` set (capture_crossing_timeline.tscn) it keeps the shell's rolled plan instead, rides
 ## it idle and prints the timeline second by second: what is on the sea and the rider's choices then
 ## (crossing-gameplay task 9.2), and the longest gap between decisions outside a squall's blow.
@@ -24,6 +25,7 @@ const K := CrossingBeat.Kind
 
 var _out_dir: String = ProjectSettings.globalize_path("user://crossing_gameplay_captures")
 var _sea: bool = false
+var _fauna: StringName = &""
 var _crossing: Crossing
 var _body: PlayerBody
 
@@ -33,6 +35,8 @@ func _ready() -> void:
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")
 		_sea = _sea or arg == "--sea"
+		if arg.begins_with("--fauna="):
+			_fauna = StringName(arg.trim_prefix("--fauna="))
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	WeatherManager.stop()
 	var config := ConfigFile.new()
@@ -68,6 +72,10 @@ func _ready() -> void:
 			_save("sea_%02d" % shot)
 		get_tree().quit()
 		return
+	if not _fauna.is_empty():
+		await _show_fauna()
+		get_tree().quit()
+		return
 	await _until(4.5)
 	_save("coming")
 	var deck := _crossing.deck_rect()
@@ -100,6 +108,18 @@ func _ready() -> void:
 
 
 # The sandbar's raft, built and launched, on the hand-written plan.
+# The raft with nobody but one creature off its side, from its coming to its going.
+func _show_fauna() -> void:
+	var data := load("res://resources/creatures/%s.tres" % _fauna).duplicate() as CreatureData
+	var rule := data.spawn_rules[0].duplicate() as CreatureSpawnRuleData
+	rule.chance = 1.0
+	data.spawn_rules = [rule] as Array[CreatureSpawnRuleData]
+	CrossingCreatures.attach(_crossing, DataEnums.ChainFamily.COAST, DataEnums.DistanceBand.FAR, [data] as Array[CreatureData])
+	for shot: int in range(4, 34, 2):
+		await _until(float(shot))
+		_save("%s_%02d" % [_fauna, shot])
+
+
 func _launch_raft(session: CoopSession) -> Crossing:
 	var site := session.get_node_or_null(^"RaftSite") as BuildSite
 	if site == null:
@@ -136,7 +156,9 @@ func _launch_raft(session: CoopSession) -> Crossing:
 				CrossingBeat.create(11.0, K.DEBRIS, 6, CrossingBeat.SARGASSUM),
 				CrossingBeat.create(12.0, K.ROCK, -4, CrossingBeat.WATERSPOUT),
 			]
-		crossing.plan = CrossingPlan.create(30.0, beats)
+		if not _fauna.is_empty():
+			beats = []
+		crossing.plan = CrossingPlan.create(30.0 if _fauna.is_empty() else 60.0, beats)
 	return crossing
 
 

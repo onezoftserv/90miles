@@ -200,10 +200,10 @@ water_line_px = 13.0
 
 [sub_resource type="Resource" id="Resource_cachalote"]
 script = ExtResource("2_entry")
-foot_px = 17.0
+foot_px = 15.0
 has_shadow = false
 water_line = true
-water_line_px = 18.0
+water_line_px = 33.0
 
 [sub_resource type="Resource" id="Resource_pajarito"]
 script = ExtResource("2_entry")
