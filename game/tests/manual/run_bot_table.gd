@@ -4,7 +4,7 @@ extends Node
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
 ##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--fish=0|1] [--sea=<number>] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain or island id>:<variant id> ...]
-##       [--set-piece=<set piece id>:0|1 ...] [--flags=<run flag>,<run flag>...]
+##       [--set-piece=<set piece id>:0|1 ...] [--flags=<run flag>,<run flag>...] [--companions=<npc id>[:<island>],...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
 ## property; a path steps through arrays, dictionaries and sub-resources with "/":
@@ -70,6 +70,10 @@ extends Node
 ## el-canal-68: --flags=<flag>,<flag> sets those run flags on the host as each run starts
 ## (--flags=pescador_radio: the Miami fisherman takes the last patrol's place on the Strait); each run
 ## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
+## vale-la-pena: --companions=papo,dayana:3 has those companions travel with the bot from the run's start,
+## or from the island after the colon on; the bot cures, waters and feeds them as their badges ask, and each run
+## also prints a "RUNBOT mate ..." line for each: the island it joined on, the drinks and meals it was
+## handed and how it ended (along, dead, left, stayed).
 
 var seeds: int = 5
 var from: int = 1
@@ -78,6 +82,8 @@ var seed_list: PackedInt32Array = []
 var policies: PackedStringArray = ["attentive", "rusher", "idle"]
 ## el-canal-68: run flags set on the host at each run's start (--flags).
 var run_flags: PackedStringArray = []
+## vale-la-pena: the companions along (RunBot.companions).
+var companions: PackedStringArray = []
 var parties: PackedInt32Array = [1, 4]
 var verbose: bool = false
 var events: bool = false
@@ -140,6 +146,8 @@ func _ready() -> void:
 				SetPieceSites.pin(StringName(piece[0]), piece[1] == "1")
 		elif arg.begins_with("--flags="):
 			run_flags = arg.trim_prefix("--flags=").split(",", false)
+		elif arg.begins_with("--companions="):
+			companions = arg.trim_prefix("--companions=").split(",", false)
 		elif arg == "--meta":
 			meta = true
 		elif arg.begins_with("--meta="):
@@ -244,6 +252,7 @@ func _main() -> void:
 				bot.fish = fish
 				bot.another_sea = sea
 				bot.run_flags = run_flags
+				bot.companions = companions
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
 				report["wall_ms"] = Time.get_ticks_msec() - started
@@ -279,6 +288,10 @@ func _main() -> void:
 				print("RUNBOT lancha seed=%d players=%d stood=%d passes=%d reports=%d radioed=%d caught=%d" % [run_seed, party, int(lancha.get("stood", 0)), int(lancha.get("passes", 0)), int(lancha.get("reports", 0)), int(lancha.get("radioed", 0)), int(lancha.get("caught", 0))])
 				var fisherman: Dictionary = report.get("fisherman", {})
 				print("RUNBOT fisherman seed=%d players=%d flags=%s crossings=%d" % [run_seed, party, String(fisherman.get("flags", "")), int(fisherman.get("crossings", 0))])
+				var mates: Dictionary = report.get("mates", {})
+				for id: StringName in mates:
+					var mate: Dictionary = mates[id]
+					print("RUNBOT mate seed=%d players=%d id=%s joined=%d drinks=%d meals=%d cures=%d end=%s" % [run_seed, party, id, int(mate["joined"]), int(mate["drinks"]), int(mate["meals"]), int(mate["cures"]), mate["end"]])
 				var food: Dictionary = report.get("food", {})
 				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
 				var items: Dictionary = report.get("items", {})

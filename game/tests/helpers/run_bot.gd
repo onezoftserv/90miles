@@ -85,6 +85,14 @@ const KNIFE: StringName = &"knife"
 ## A teammate's blade is fetched from this near; farther, a coconut is cracked without one.
 const BLADE_FETCH_TILES: float = 8.0
 const COCO: StringName = &"coco"
+## vale-la-pena: a companion asks at this thirst or hunger (the badge's lines), the errands a bot runs for
+## its companions on an island, how near it stands to hand something over, and how near the raft and for
+## how long (seconds an island) a launch waits for one.
+const MATE_ASKS_AT: float = 30.0
+const MATE_ERRANDS: int = 8
+const MATE_REACH_TILES: float = 2.5
+const MATE_BOARD_TILES: float = 3.0
+const MATE_WAIT_S: float = 60.0
 ## agua-dulce: the water techniques' items and recipes.
 const NAILON: StringName = &"nailon"
 const JUG: StringName = &"plastic_jug"
@@ -281,6 +289,10 @@ var spare_drinks: int = 4
 ## has not seen when it wants something it knows no source of. 0: it knows the whole island.
 var sight_tiles: float = 0.0
 var spare_food: int = 2
+## vale-la-pena: the companions who travel with the bot, by NPC id (the table's --companions): each joins
+## beside it as the run starts, or on landing on an island of its own with "id:island" ("papo:3").
+## The bot looks after them as a player who reads their badges does (`_care`).
+var companions: PackedStringArray = []
 var mend_to: float = 80.0
 ## Stops the run on arriving past this many islands (0: the whole run); the report's cause is
 ## "stopped" and `won` stays false.
@@ -471,6 +483,12 @@ var _fish_after_s: float = 0.0
 var _bad_cells: Dictionary[Vector2i, bool] = {}
 var _roasted_ids: Dictionary[StringName, bool] = {}
 var _roast_after_s: float = 0.0
+# vale-la-pena: the companions still to join (NPC id -> island), what the run did with each (NPC id ->
+# counts and how it ended), the errands run for them on this island and the seconds a launch waited.
+var _mates_due: Dictionary[StringName, int] = {}
+var _mate_counts: Dictionary[StringName, Dictionary] = {}
+var _mate_errands: int = 0
+var _mate_wait_s: float = 0.0
 
 
 static func policy_of(name: String) -> Policy:
@@ -588,6 +606,8 @@ func _start() -> void:
 	session.clock = func() -> float: return game_s
 	for flag: String in run_flags:
 		session.run_record.set_flag(StringName(flag))
+	for who: String in companions:
+		_mates_due[StringName(who.get_slice(":", 0))] = maxi(int(who.get_slice(":", 1)), 1) if who.contains(":") else 1
 	for peer: int in range(2, players + 1):
 		session.call(&"_add_player", peer)
 	for peer: int in session.peer_ids():
@@ -703,6 +723,7 @@ func _finish() -> void:
 		"food": _food_counts.duplicate(), "items": _items.duplicate(true),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
 		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
+		"mates": _mate_counts.duplicate(true),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
@@ -868,6 +889,7 @@ func _step() -> void:
 	# los-otros-balseros: the camp's mates, stepped the same way (its role steps in _physics_process); the
 	# bot neither trades, helps nor robs, so its notes count the camps and what they took from the island.
 	var keeper := NpcKeeper.of(session)
+	_step_mates(keeper, delta)
 	if keeper != null and not keeper.is_queued_for_deletion() and keeper.balseros != null:
 		keeper.balseros.step(delta)
 		for id: StringName in keeper.cells_placed():
@@ -1079,6 +1101,8 @@ func _enter_island() -> void:
 	_fish_s = 0.0
 	_fish_dry_s = 0.0
 	_fish_after_s = 0.0
+	_mate_errands = 0
+	_mate_wait_s = 0.0
 	_roast_after_s = 0.0
 	_bad_cells.clear()
 	var raft := _raft()
@@ -1738,6 +1762,8 @@ func _choose(agent: Agent) -> void:
 		agent.dry_until_s = game_s + 20.0
 	if meters.hunger < eat_at and _feed(agent, DataEnums.Meter.HUNGER):
 		return
+	if _care(agent):
+		return
 	# la-pesca-del-bot: nothing to eat in reach: a fish from the water, with what is carried.
 	if meters.hunger < eat_at and _fish(agent, false):
 		return
@@ -2040,12 +2066,12 @@ func _stock(agent: Agent) -> bool:
 		return true
 	if (body.meters.hunger < top_hunger or body.meters.energy < top_energy) and _feed(agent, DataEnums.Meter.HUNGER):
 		return true
-	if _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _gather_source(agent, DataEnums.Meter.THIRST):
+	if _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks + _mates().size() and _gather_source(agent, DataEnums.Meter.THIRST):
 		return true
 	if _carried_units(body, DataEnums.Meter.HUNGER) < spare_food + _carried_units(body, DataEnums.Meter.THIRST) and _gather_source(agent, DataEnums.Meter.HUNGER):
 		return true
 	# agua-dulce: spares from a fire already burning, and the still's parts carried to the next island.
-	if knows_water and _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _distil(agent, true):
+	if knows_water and _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks + _mates().size() and _distil(agent, true):
 		return true
 	if knows_water and _carry_still_parts(agent):
 		return true
@@ -2555,6 +2581,8 @@ func _run_task(agent: Agent) -> void:
 				_clear(agent)
 		&"lie_low":
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+		&"hand":
+			_hand_here(agent)
 		&"launch":
 			_launch(agent)
 		&"tie":
@@ -2628,6 +2656,12 @@ func _launch(agent: Agent) -> void:
 			agent.hold_s = 0.0
 			body.intent = MoveIntent.new()
 			return
+	# vale-la-pena: nobody is left on the sand for walking slower: a minute an island, no more.
+	if policy != Policy.IDLE and _mate_wait_s < MATE_WAIT_S and _mate_behind(raft):
+		_mate_wait_s += dt
+		agent.hold_s = 0.0
+		body.intent = MoveIntent.new()
+		return
 	_launch_tries_s -= dt
 	if _launch_tries_s > 0.0:
 		body.intent = MoveIntent.new()
@@ -2749,6 +2783,158 @@ func _nearest_cell(body: PlayerBody, fits: Callable) -> Vector2:
 			seen[next] = true
 			queue.append(next)
 	return Vector2.INF
+
+
+# --- vale-la-pena: who travels along --------------------------------------------------------------
+
+# The living companions on this island, in the order they joined.
+func _mates() -> Array[CompanionBody]:
+	var found: Array[CompanionBody] = []
+	var keeper := NpcKeeper.of(session) if is_instance_valid(session) and not companions.is_empty() else null
+	if keeper == null or keeper.is_queued_for_deletion() or keeper.companions == null:
+		return found
+	for id: StringName in keeper.companions.members:
+		var body: CompanionBody = keeper.companions.members[id].body
+		if is_instance_valid(body) and not body.is_queued_for_deletion() and body.alive:
+			found.append(body)
+	return found
+
+
+# Joins the ones due on this island and steps the companions' keeper (the tree is paused), noting what
+# becomes of each.
+func _step_mates(keeper: NpcKeeper, delta: float) -> void:
+	if companions.is_empty() or keeper == null or keeper.is_queued_for_deletion() or keeper.companions == null:
+		return
+	var party := keeper.companions
+	var index: int = int(_stop.get("index", 0))
+	if shell.crossings.is_empty() and _acting(agents[0]):
+		for id: StringName in _mates_due.keys():
+			if index >= _mates_due[id]:
+				_mates_due.erase(id)
+				# Yunior joins on a meal; the others eat nothing as they join.
+				var block: CompanionData = (GameState.content.get_entry(NpcKeeper.CONTENT_TYPE, id) as NpcData).companion
+				party.call(&"_join", id, agents[0].body.global_position, 30.0 if block.start_hunger < 30.0 else 0.0, agents[0].body)
+				_mate_counts[id] = {"joined": index, "drinks": 0, "meals": 0, "cures": 0, "end": "along"}
+				_note("%s joins" % id)
+	party.call(&"_physics_process", delta)
+	for id: StringName in party.members:
+		var member: CompanionKeeper.Member = party.members[id]
+		var end: String = "along" if member.fate == EndingRoleData.NpcEndState.ANY else ("dead" if member.fate == EndingRoleData.NpcEndState.DIED else ("stayed" if member.fate == EndingRoleData.NpcEndState.STAYED else "left"))
+		if _mate_counts.has(id) and _mate_counts[id]["end"] != end:
+			_mate_counts[id]["end"] = end
+			_note("%s is %s (thirst %.0f hunger %.0f)" % [id, end, member.state.thirst, member.state.hunger])
+
+
+# What a player who reads the badges does for a companion: the cure it asks for, a drink into a dry
+# flask (one that is not the last while nobody is parched), a meal when it says it is hungry. The
+# player's own thirst and hunger come first (`_choose`).
+func _care(agent: Agent) -> bool:
+	if policy == Policy.IDLE or companions.is_empty():
+		return false
+	for mate: CompanionBody in _mates():
+		var block: CompanionData = mate.data.companion
+		var state: CompanionState = CompanionState.of_node(mate)
+		var cure: Array[StringName] = CompanionNeed.cure_items(state, block)
+		if not cure.is_empty():
+			var missing: StringName = &""
+			for id: StringName in cure:
+				if missing.is_empty() and agent.body.inventory.count_id(id) < 1:
+					missing = id
+			if missing.is_empty():
+				_begin_hand(agent, mate, cure[0])
+				return true
+			if _fetch_for_mate(agent, func(item: WorldItem) -> bool: return item.item_id == missing):
+				return true
+		if not block.has_meters:
+			continue
+		var parched: bool = state.thirst <= MATE_ASKS_AT
+		if parched or state.flask_empty():
+			var drink: int = _mate_slot(agent.body, block, true)
+			if drink >= 0 and (parched or _carried_units(agent.body, DataEnums.Meter.THIRST) > 1):
+				_begin_hand(agent, mate, agent.body.inventory.slots[drink].item_id)
+				return true
+			if parched and drink < 0:
+				if _fetch_for_mate(agent, func(item: WorldItem) -> bool: return CompanionVitals.fill_of(block, item.item_id) > 0.0):
+					return true
+				if _mate_errands < MATE_ERRANDS and _gather_source(agent, DataEnums.Meter.THIRST):
+					_mate_errands += 1
+					return true
+		if state.hunger <= MATE_ASKS_AT:
+			var food: int = _mate_slot(agent.body, block, false)
+			if food >= 0:
+				_begin_hand(agent, mate, agent.body.inventory.slots[food].item_id)
+				return true
+			if _fetch_for_mate(agent, func(item: WorldItem) -> bool: return _mate_eats(block, agent.body.inventory.item_for(item.item_id))):
+				return true
+	return false
+
+
+func _fetch_for_mate(agent: Agent, fits: Callable) -> bool:
+	if _mate_errands >= MATE_ERRANDS:
+		return false
+	var item := _nearest_pickup(agent, fits)
+	if item == null:
+		return false
+	_mate_errands += 1
+	_begin_pickup(agent, item)
+	return true
+
+
+# The slot of a carried drink its flask takes (`drink`), or of food it eats, or -1.
+func _mate_slot(body: PlayerBody, block: CompanionData, drink: bool) -> int:
+	for index: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, index)
+		if item == null or _spoil_state(body, index) == Spoilage.State.PODRIDO:
+			continue
+		if CompanionVitals.fill_of(block, item.id) > 0.0 if drink else _mate_eats(block, item):
+			return index
+	return -1
+
+
+func _mate_eats(block: CompanionData, item: ItemData) -> bool:
+	return item != null and CompanionVitals.fill_of(block, item.id) <= 0.0 and CompanionVitals.food_gain(item) > 0.0 \
+			and not CompanionVitals.harmful_food(item, session.run_record) and not PlantLooks.hides(item, session)
+
+
+func _begin_hand(agent: Agent, mate: CompanionBody, item_id: StringName) -> void:
+	_begin(agent, &"hand", mate, mate.global_position)
+	agent.slot_id = item_id
+
+
+# Beside the companion: the item in hand and the talk point's hold, the same path a player's takes.
+func _hand_here(agent: Agent) -> void:
+	var mate := agent.target as CompanionBody
+	var slot: int = _slot_of(agent.body, agent.slot_id)
+	if not is_instance_valid(mate) or mate.is_queued_for_deletion() or not mate.alive or slot < 0:
+		_clear(agent)
+		return
+	if agent.body.global_position.distance_to(mate.global_position) > MATE_REACH_TILES * TILE:
+		agent.arrived = false
+		agent.path = _path(agent.body.global_position, mate.global_position, agent.body.meters.energy)
+		if agent.path.is_empty():
+			_clear(agent)
+		return
+	agent.hold_s += dt
+	if agent.hold_s < mate.interactable.hold_time_s:
+		return
+	var drink: bool = CompanionVitals.fill_of(mate.data.companion, agent.slot_id) > 0.0
+	var before: int = agent.body.inventory.count_id(agent.slot_id)
+	agent.body.held_slot = slot
+	NpcKeeper.of(session).companions.used(mate, agent.body)
+	if agent.body.inventory.count_id(agent.slot_id) < before and _mate_counts.has(mate.npc_id):
+		_mate_counts[mate.npc_id]["drinks" if drink else ("meals" if _mate_eats(mate.data.companion, agent.body.inventory.item_for(agent.slot_id)) else "cures")] += 1
+		_note("%s takes a %s" % [mate.npc_id, agent.slot_id])
+	_clear(agent)
+
+
+# Whether a companion who may cross on the raft is still walking to it.
+func _mate_behind(raft: Raft) -> bool:
+	for mate: CompanionBody in _mates():
+		if not mate.data.companion.allowed_vessels.is_empty() and not mate.data.companion.allowed_vessels.has(DataEnums.Vessel.RAFT):
+			continue
+		if mate.global_position.distance_to(raft.global_position) > MATE_BOARD_TILES * TILE:
+			return true
+	return false
 
 
 # --- agua-dulce: making water -------------------------------------------------------------------
