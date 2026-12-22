@@ -10,6 +10,16 @@ extends Node2D
 ## set in the scene): every frame it reads the body's states and position and writes nothing back.
 ## `step(delta)` is one frame; `_process` calls it and the tests drive it.
 
+## la-gente-se-mueve: the frame of a gesture or a gait that is heard has just been shown (the blade going in,
+## an arm entering the water, the hands coming down on the work, a bite, a foot landing). `gesture` is the
+## animation without its facing (`row`, `stroke`, `work`, `swing`, `use`, `run`, `walk`). Drawing only: the
+## sounds listen, nothing here plays one.
+signal gesture_beat(gesture: StringName, frame: int)
+
+## la-gente-se-mueve: the frames of each animation that are heard.
+const BEATS: Dictionary[StringName, Array] = {
+	&"row": [1], &"stroke": [1, 3], &"work": [1], &"swing": [1], &"use": [1], &"run": [0, 3], &"walk": [0, 3], &"carry": [0, 3],
+}
 const RIPPLE_ANIMATION: StringName = &"dive"
 const SWIM_RING_ANIMATION: StringName = &"swim"
 ## el-que-se-agarra: the float a player carries that is drawn round them in the water.
@@ -36,6 +46,8 @@ const UNDER_DECK_Z: int = -21
 const FIGURE_PX: float = 28.0
 const FEET_PX: float = 4.0
 const USE_JUMP: float = 3.0
+## la-gente-se-mueve D4: a thing nearer than this to the body's middle has no side to face.
+const FACE_PX: float = 4.0
 
 ## The pose drawn now.
 var pose: PlayerPose.Pose = PlayerPose.Pose.STANDING
@@ -70,6 +82,11 @@ var _was_upright: bool = false
 var bounce: BodyBounce = BodyBounce.new()
 ## la-polvareda: the sand a running body kicks up at its heels.
 var run_dust: RunDust = null
+## la-gente-se-mueve: what the body does with itself (work, a swing, a drink, a blink), and the frame its
+## last beat was told for.
+var gesture: BodyGesture = BodyGesture.new()
+var _shown: StringName = &""
+var _shown_frame: int = -1
 var _was_moving: bool = false
 var _last_thirst: float = -1.0
 var _last_hunger: float = -1.0
@@ -117,10 +134,12 @@ func step(delta: float) -> void:
 	facing.observe(body.global_position, delta)
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
-	pose = PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving())
+	pose = PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body))
 	_step_fall(delta)
 	_step_need(body, meters, delta)
-	_draw_pose()
+	_step_gesture(body, delta)
+	_draw_pose(body.heavy_hands)
+	_tell_beat()
 	# la-cama D7: asleep in a bed, the body is the sleeper the bed draws under its net.
 	if body.rest_state == PlayerBody.REST_BED:
 		sprite.visible = false
@@ -146,7 +165,73 @@ func _show_slot(slot: int) -> void:
 		_material.set_shader_parameter(&"slot_row", clampi(slot, 0, NetPeers.MAX_PLAYERS - 1) + 1)
 
 
-func _draw_pose() -> void:
+# la-gente-se-mueve D3, D4: what the body does with itself now, from what this peer already has: a teammate's
+# or its own hold (WorkShown), the bench, the paddle, a line said over it. It faces what it works on.
+func _step_gesture(body: PlayerBody, delta: float) -> void:
+	var upright: bool = pose in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK, PlayerPose.Pose.RUN] and not falling()
+	var doing: StringName = &""
+	var at: Vector2 = Vector2.ZERO
+	if upright and not facing.moving():
+		var side: int = _paddling_side(body)
+		if side != 0:
+			doing = BodyGesture.ROW
+			at = Vector2(side * TILE_PX, 0.0)
+		elif WorkShown.hold_under_way(body.interaction_hold, body):
+			doing = BodyGesture.WORK
+			at = body.interaction_hold.target.global_position - body.global_position
+		elif body.work_shown.active():
+			doing = BodyGesture.WORK
+			at = body.work_shown.at - body.global_position
+		elif body.crafter != null and body.crafter.is_crafting():
+			doing = BodyGesture.WORK
+			at = body.crafter.work_at() - body.global_position
+		elif body.has_node(NodePath(CoopSession.BUBBLE_NAME)):
+			doing = BodyGesture.TALK
+	gesture.step(delta, upright, facing.moving(), doing, at)
+	if gesture.now != &"" and gesture.toward.length() >= FACE_PX:
+		facing.turn(gesture.toward)
+
+
+# The side this body paddles on now, on the crossing it rides (0: it does not).
+func _paddling_side(body: PlayerBody) -> int:
+	var session := CoopSession.of(body)
+	if session == null:
+		return 0
+	for child: Node in session.get_children():
+		var crossing := child as Crossing
+		if crossing != null and not crossing.finished:
+			return crossing.paddling_side(crossing.peer_of(body))
+	return 0
+
+
+# The gesture's animation now, or &"" when the pose itself shows (or the look has no such frames).
+func _gesture_animation() -> StringName:
+	if gesture.now == &"" or sprite.sprite_frames == null:
+		return &""
+	var found: StringName = BodyGesture.animation(gesture.now, Facing.row_name(facing.dir))
+	return found if sprite.sprite_frames.has_animation(found) else &""
+
+
+# Tells a frame that is heard as it first shows.
+func _tell_beat() -> void:
+	if sprite.animation == _shown and sprite.frame == _shown_frame:
+		return
+	_shown = sprite.animation
+	_shown_frame = sprite.frame
+	var named: StringName = StringName(String(_shown).get_slice("_", 0))
+	if sprite.visible and BEATS.has(named) and BEATS[named].has(_shown_frame):
+		gesture_beat.emit(named, _shown_frame)
+
+
+# Holds `animation` at `frame`, its own clock stopped.
+func _hold_frame(animation: StringName, frame: int) -> void:
+	if sprite.is_playing() or sprite.animation != animation:
+		sprite.stop()
+		sprite.animation = animation
+	sprite.frame = mini(frame, sprite.sprite_frames.get_frame_count(animation) - 1)
+
+
+func _draw_pose(heavy: bool = false) -> void:
 	var body_shown: bool = PlayerPose.shows_body(pose)
 	sprite.visible = body_shown
 	shadow.visible = PlayerPose.shows_shadow(pose)
@@ -162,18 +247,21 @@ func _draw_pose() -> void:
 	# body-tells "Death moment": while it falls the figure is still its standing frame, turning
 	# over its feet toward the side it last faced; then it lies still for the hold.
 	var drawn: PlayerPose.Pose = PlayerPose.Pose.STANDING if falling() else pose
-	var animation: StringName = PlayerPose.animation(drawn, facing.dir)
+	var animation: StringName = PlayerPose.animation(drawn, facing.dir, facing.moving())
+	if heavy and drawn in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK]:
+		animation = StringName("carry_" + String(Facing.row_name(facing.dir)))
 	if not sprite.sprite_frames.has_animation(animation):
 		return
 	sprite.offset = PlayerPose.sprite_offset(drawn) + Vector2(0.0, _need_sink())
 	sprite.rotation = fall_angle()
 	sprite.flip_h = PlayerPose.flip_h(drawn, facing.dir, facing.last_side)
-	var fps: float = PlayerPose.fps(drawn, facing.moving()) if _still_left_s <= 0.0 else 0.0
+	var doing: StringName = _gesture_animation() if not heavy else &""
+	if doing != &"":
+		_hold_frame(doing, gesture.frame)
+		return
+	var fps: float = PlayerPose.fps(drawn, facing.moving(), facing.speed()) if _still_left_s <= 0.0 else 0.0
 	if fps <= 0.0:
-		if sprite.is_playing() or sprite.animation != animation:
-			sprite.stop()
-			sprite.animation = animation
-		sprite.frame = PlayerPose.still_frame(pose)
+		_hold_frame(animation, 1 if drawn == PlayerPose.Pose.SITTING and gesture.eyes_shut else PlayerPose.still_frame(pose))
 		return
 	sprite.speed_scale = fps / maxf(sprite.sprite_frames.get_animation_speed(animation), 0.001)
 	if not sprite.is_playing() or sprite.animation != animation:
@@ -357,12 +445,18 @@ func _draw_hurt(meters: SurvivalMeters, delta: float) -> void:
 	if meters != null and _health_watch.observe(meters.health, meters.dead, delta) == MeterWatch.Change.HIT:
 		_blink.start()
 		bounce.kick(bounce.tuning.hit_kick)
+		gesture.play(BodyGesture.HURT)
 	if _material != null:
 		var reduce: bool = HurtCues.reduce_flashes
 		_material.set_shader_parameter(&"hurt_white", _blink.white(reduce))
 		_material.set_shader_parameter(&"hurt_hidden", _blink.hidden(reduce))
 		_material.set_shader_parameter(&"hurt_tint", _tuning.tint_color if _blink.tinted(reduce) else Color(0.0, 0.0, 0.0, 0.0))
 	_blink.advance(delta)
+
+
+## la-gente-se-mueve: the way the body is drawn facing, for a swing that hit nothing.
+func facing_way() -> Vector2:
+	return _dir_vector(facing.dir)
 
 
 # la-polvareda: the drawn facing as a unit vector, so the dust lands behind the run.
@@ -381,16 +475,25 @@ static func _dir_vector(dir: Facing.Dir) -> Vector2:
 ## hands): a dip.
 func bounce_take() -> void:
 	bounce.kick(bounce.tuning.take_kick)
+	gesture.play(BodyGesture.TAKE)
 
 
 ## el-rebote: a tick of work landed on what the body works (WorkFx calls this): a beat.
 func bounce_work() -> void:
 	bounce.kick(bounce.tuning.work_kick)
+	gesture.strike()
 
 
-## el-rebote: the body swung (SwingArc calls this as it appears): a lunge.
-func bounce_swing() -> void:
+## el-rebote: the body swung (SwingArc calls this as it appears): a lunge; la-gente-se-mueve: `toward` what it
+## swung at.
+func bounce_swing(toward: Vector2 = Vector2.ZERO) -> void:
 	bounce.kick(bounce.tuning.swing_kick)
+	gesture.play(BodyGesture.SWING, toward * FACE_PX)
+
+
+## la-gente-se-mueve: the body throws its arms up (a landing, a win).
+func cheer() -> void:
+	gesture.play(BodyGesture.CHEER)
 
 
 ## el-rebote: whether the pose takes squash and stretch: a figure on its feet (standing, walking,
@@ -420,6 +523,7 @@ func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
 		var used: bool = (_last_thirst >= 0.0 and meters.thirst - _last_thirst >= USE_JUMP) or (_last_hunger >= 0.0 and meters.hunger - _last_hunger >= USE_JUMP)
 		if used and not meters.dead:
 			bounce.kick(bounce.tuning.use_kick)
+			gesture.play(BodyGesture.USE)
 		_last_thirst = meters.thirst
 		_last_hunger = meters.hunger
 	bounce.step(delta, pose == PlayerPose.Pose.STANDING and not moving)

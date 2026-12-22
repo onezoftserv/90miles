@@ -622,6 +622,8 @@ func touch() -> void:
 
 ## Host: `peer` stops paddling (they let go of the paddle).
 func stop_paddling(peer: int) -> void:
+	if steer.paddlers.has(peer):
+		_dirty = true
 	steer.stop(peer)
 
 
@@ -1100,7 +1102,9 @@ func play_state() -> Dictionary:
 	shooed_list.append_array(shooed.keys())
 	var bailer_map: Dictionary = {}
 	bailer_map.merge(bailers)
-	var crew: Dictionary = {"lookout": lookout, "early": early.keys(), "bailers": bailer_map}
+	var paddler_map: Dictionary = {}
+	paddler_map.merge(steer.paddlers)
+	var crew: Dictionary = {"lookout": lookout, "early": early.keys(), "bailers": bailer_map, "paddlers": paddler_map}
 	var play: Dictionary = {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list, "crew": crew, "sail": sail.code()}
 	# The four crossing changes of 2026-12-10: floating things, swells, the stern line (and the shark
 	# passes its blood added to the plan) and the bottle.
@@ -1172,7 +1176,8 @@ func apply_play(play: Dictionary) -> void:
 
 
 # Clients: the host's stations (coop-hands "Raft stations"): the lookout (a rider, or 0), the beats
-# warned early (they only add up) and the achicadores' windows. Malformed parts are ignored.
+# warned early (they only add up), the achicadores' windows and who paddles on which side (drawing only).
+# Malformed parts are ignored.
 func _apply_crew(crew: Dictionary) -> void:
 	var watch: Variant = crew.get("lookout")
 	if watch is int and (watch == 0 or _peers.has(watch)):
@@ -1189,6 +1194,13 @@ func _apply_crew(crew: Dictionary) -> void:
 			if peer is int and _peers.has(peer) and (until is float or until is int) and is_finite(float(until)):
 				windows[peer] = float(until)
 		bailers = windows
+	if crew.get("paddlers") is Dictionary:
+		var paddling: Dictionary[int, int] = {}
+		for peer: Variant in crew["paddlers"]:
+			var side: Variant = crew["paddlers"][peer]
+			if peer is int and _peers.has(peer) and side is int and (side == CrossingSteer.WEST or side == CrossingSteer.EAST):
+				paddling[peer] = side
+		steer.paddlers = paddling
 
 
 ## Every board's integrity by rider, as plain values (empty off a board route).
@@ -1597,6 +1609,8 @@ func _on_point_used(by: Node, point: RescuePoint) -> void:
 				tie(user)
 		RescuePoint.Kind.PADDLE:
 			if point.usable_by(by):
+				if steer.paddlers.get(user, 0) != point.side:
+					_dirty = true
 				steer.start(user, point.side)
 		RescuePoint.Kind.PLUG:
 			if point.usable_by(by) and leaks.plug(point.target_id):
@@ -1986,6 +2000,17 @@ func is_at_paddle(peer: int) -> bool:
 	if body == null or not body.intent.interact_held or rider_state(peer) != Rider.ABOARD or not may_paddle(peer):
 		return false
 	return _paddle_in_reach(body, peer, CrossingSteer.WEST) or _paddle_in_reach(body, peer, CrossingSteer.EAST)
+
+
+## la-gente-se-mueve: the side `peer` paddles on now (CrossingSteer.WEST or EAST), or 0, on every peer: the
+## host's own list, or on a client the one the host sent. A rider away from that paddle, tied or in the
+## water does not paddle.
+func paddling_side(peer: int) -> int:
+	var side: int = steer.paddlers.get(peer, 0)
+	if side == 0 or rider_state(peer) != Rider.ABOARD:
+		return 0
+	var body := body_of(peer)
+	return side if body != null and _paddle_in_reach(body, peer, side) else 0
 
 
 # Two paddles on the shared deck, just inside its west and east edges; or two beside each board,
