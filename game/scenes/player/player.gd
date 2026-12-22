@@ -28,6 +28,11 @@ const TILE_SIZE: float = 16.0
 const REST_BED: int = 3
 ## el-domino: `rest_state` of a player at the dominoes table (RestKeeper.State.DOMINO, by value too).
 const REST_TABLE: int = 4
+## la-gente-se-mueve: `rest_state` of a player asleep where they sat down: a siesta, the night, the wait in
+## the shade (RestKeeper.State.SIESTA, SLEEP and WAIT, by value too).
+const REST_SIESTA: int = 1
+const REST_SLEEP: int = 2
+const REST_WAIT: int = 5
 ## la-piedra: no step of the body's own this frame (down, captive or dragged).
 const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
@@ -82,7 +87,12 @@ var captive_aboard: bool = false
 var taken: bool = false
 ## A HUD panel holds the interact button (inventory-hud's crafting list, until interact is let go
 ## after it closes): the local intent carries no interact press meanwhile.
-var hud_holds_interact: bool = false
+## la-mano-ocupada: true while any window holds it (`hold_interact`), so one window letting go never
+## frees a press another still needs; a window freed while holding it no longer counts. Read only.
+var hud_holds_interact: bool:
+	get:
+		return _interact_holders.keys().any(func(id: int) -> bool: return is_instance_id_valid(id))
+var _interact_holders: Dictionary[int, bool] = {}
 ## sin-apretar: this peer's HUD says so while what the local interact press began still goes on (a hold
 ## that fills, a site being built, a drag), so one press of it can stay down (PlayerInput.one_press).
 var hud_keeps_press: bool = false
@@ -147,6 +157,15 @@ var winded: bool = false
 @onready var inventory: Inventory = $Inventory
 @onready var crafter: Crafter = $Crafter
 @onready var free_handle: FreeHandle = $FreeHandle
+
+
+## la-mano-ocupada: window `by` holds the interact press until it calls `release_interact`.
+func hold_interact(by: Node) -> void:
+	_interact_holders[by.get_instance_id()] = true
+
+
+func release_interact(by: Node) -> void:
+	_interact_holders.erase(by.get_instance_id())
 
 
 func _ready() -> void:

@@ -23,6 +23,7 @@ var dir: Dir = Dir.DOWN
 ## The last side faced, for lying poses drawn while facing up or down.
 var last_side: Dir = Dir.RIGHT
 var _moving: bool = false
+var _tiles_s: float = 0.0
 # The drawn positions seen in the window, oldest first, and how long ago each was seen.
 var _positions: Array[Vector2] = []
 var _ages: Array[float] = []
@@ -54,21 +55,34 @@ func observe(position: Vector2, delta: float) -> void:
 	var change: Vector2 = position - _positions[0]
 	if change.length() > TELEPORT_TILES * TILE_PX:
 		_moving = false
+		_tiles_s = 0.0
 		return
-	var tiles_s: float = change.length() / TILE_PX / span_s
-	_moving = tiles_s >= DEAD_ZONE_TILES_S
-	if not _moving:
+	_tiles_s = change.length() / TILE_PX / span_s
+	_moving = _tiles_s >= DEAD_ZONE_TILES_S
+	if _moving:
+		turn(change)
+
+
+## Turns to face along `way`: the larger axis wins and a tie faces sideways. la-gente-se-mueve D4: a look
+## also turns its body to what it works on or strikes at.
+func turn(way: Vector2) -> void:
+	if way == Vector2.ZERO:
 		return
-	if absf(change.x) >= absf(change.y):
-		dir = Dir.LEFT if change.x < 0.0 else Dir.RIGHT
+	if absf(way.x) >= absf(way.y):
+		dir = Dir.LEFT if way.x < 0.0 else Dir.RIGHT
 		last_side = dir
 	else:
-		dir = Dir.UP if change.y < 0.0 else Dir.DOWN
+		dir = Dir.UP if way.y < 0.0 else Dir.DOWN
 
 
 ## Whether the drawn body moves faster than the dead zone.
 func moving() -> bool:
 	return _moving
+
+
+## How fast the drawn body moves (tiles/s), as of the last call.
+func speed() -> float:
+	return _tiles_s
 
 
 ## Left is the side frames mirrored.

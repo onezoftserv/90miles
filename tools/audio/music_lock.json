@@ -1,0 +1,347 @@
+{
+ "about": "What each score of tools/audio/score was rendered to by tools/audio/music.py. Never edited by hand.",
+ "pieces": {
+  "ending_devuelto": {
+   "score": "e92414765207cc05",
+   "band": "d61928048206bb00",
+   "file": "a4054a5f1d0b9ae9",
+   "seconds": 57.931,
+   "frames": 2554759,
+   "loudest_db": -16.59,
+   "held_db": -18.58
+  },
+  "ending_llegada": {
+   "score": "f6884ac6a916fb9d",
+   "band": "d61928048206bb00",
+   "file": "7291a938eeaf42ab",
+   "seconds": 62.609,
+   "frames": 2761043,
+   "loudest_db": -18.3,
+   "held_db": -19.49
+  },
+  "ending_lost": {
+   "score": "e91dc2db53ddae61",
+   "band": "d61928048206bb00",
+   "file": "4618b5f46338d547",
+   "seconds": 68.571,
+   "frames": 3024000,
+   "loudest_db": -17.16,
+   "held_db": -18.95
+  },
+  "ending_nino": {
+   "score": "fcf072728233718b",
+   "band": "d61928048206bb00",
+   "file": "e6adcace63efe26f",
+   "seconds": 67.5,
+   "frames": 2976750,
+   "loudest_db": -17.17,
+   "held_db": -19.36
+  },
+  "ending_quedaron": {
+   "score": "81847ae012960f30",
+   "band": "d61928048206bb00",
+   "file": "4eceeaa929f9c90c",
+   "seconds": 68.571,
+   "frames": 3024000,
+   "loudest_db": -14.08,
+   "held_db": -18.02
+  },
+  "ending_solo": {
+   "score": "77c8b12d835de769",
+   "band": "d61928048206bb00",
+   "file": "908a066b7fcff691",
+   "seconds": 63.158,
+   "frames": 2785263,
+   "loudest_db": -15.29,
+   "held_db": -17.93
+  },
+  "ending_todos": {
+   "score": "269995b6036e9254",
+   "band": "d61928048206bb00",
+   "file": "d4976a4f4d39ddec",
+   "seconds": 54.194,
+   "frames": 2389935,
+   "loudest_db": -18.84,
+   "held_db": -20.46
+  },
+  "fiesta": {
+   "score": "0a4103a0dafeafc4",
+   "band": "d61928048206bb00",
+   "file": "ed0c02b9e1248ed4",
+   "seconds": 48.814,
+   "frames": 2152678,
+   "loudest_db": -16.57,
+   "held_db": -18.0
+  },
+  "landing_tune": {
+   "score": "9b6eafe0fc7be464",
+   "band": "d61928048206bb00",
+   "file": "a9317bca658a6a9b",
+   "seconds": 4.71,
+   "frames": 207690,
+   "loudest_db": -13.41,
+   "held_db": -14.44
+  },
+  "lost_tune": {
+   "score": "84c79f82dab3d73a",
+   "band": "d61928048206bb00",
+   "file": "405a86c6a372c28c",
+   "seconds": 6.967,
+   "frames": 307230,
+   "loudest_db": -13.23,
+   "held_db": -14.21
+  },
+  "music_boss": {
+   "score": "b0134547993f76e1",
+   "band": "d61928048206bb00",
+   "file": "d548c1abe3951fe2",
+   "seconds": 68.571,
+   "frames": 3024000,
+   "loudest_db": -17.48,
+   "held_db": -18.73
+  },
+  "music_danger": {
+   "score": "7b1ae3360279bc60",
+   "band": "d61928048206bb00",
+   "file": "9cae4b06ef1c375a",
+   "seconds": 50.909,
+   "frames": 2245091,
+   "loudest_db": -18.29,
+   "held_db": -20.0
+  },
+  "music_night": {
+   "score": "700f14e9d84c74ca",
+   "band": "d61928048206bb00",
+   "file": "e2ade2979aa9ce96",
+   "seconds": 64.865,
+   "frames": 2860541,
+   "loudest_db": -20.33,
+   "held_db": -21.64
+  },
+  "music_night_criolla": {
+   "score": "53b1a843f65aec0b",
+   "band": "d61928048206bb00",
+   "file": "87458193ef9c2096",
+   "seconds": 66.122,
+   "frames": 2916000,
+   "loudest_db": -21.1,
+   "held_db": -22.23
+  },
+  "music_patrol": {
+   "score": "3b01c810ff2302e6",
+   "band": "d61928048206bb00",
+   "file": "1b90a0a04a70d843",
+   "seconds": 34.909,
+   "frames": 1539491,
+   "loudest_db": -18.6,
+   "held_db": -19.53
+  },
+  "music_title": {
+   "score": "0693c43efc092d8c",
+   "band": "d61928048206bb00",
+   "file": "458f1361875b16c0",
+   "seconds": 96.0,
+   "frames": 4233600,
+   "loudest_db": -18.36,
+   "held_db": -19.59
+  },
+  "radio_concurso": {
+   "score": "e934aa5191969513",
+   "band": "d61928048206bb00",
+   "file": "a478ddd7f3adb563",
+   "seconds": 29.091,
+   "frames": 1282909,
+   "loudest_db": -18.9,
+   "held_db": -19.85
+  },
+  "radio_faena": {
+   "score": "75ca45aac859785b",
+   "band": "d61928048206bb00",
+   "file": "317288000c83a9bf",
+   "seconds": 48.0,
+   "frames": 2116800,
+   "loudest_db": -18.48,
+   "held_db": -19.74
+  },
+  "radio_novela": {
+   "score": "43f6f6446b4bb40f",
+   "band": "d61928048206bb00",
+   "file": "0e3b3fe63fcb909a",
+   "seconds": 80.0,
+   "frames": 3528000,
+   "loudest_db": -18.66,
+   "held_db": -18.82
+  },
+  "radio_pelota": {
+   "score": "98951f9c06739b53",
+   "band": "d61928048206bb00",
+   "file": "de21b8cbad8902e8",
+   "seconds": 74.483,
+   "frames": 3284690,
+   "loudest_db": -18.77,
+   "held_db": -20.32
+  },
+  "sea_day": {
+   "score": "ec6533a7c91d1a72",
+   "band": "d61928048206bb00",
+   "file": "81aba0c121d7627f",
+   "seconds": 92.308,
+   "frames": 4070769,
+   "loudest_db": -17.83,
+   "held_db": -19.19
+  },
+  "sea_night": {
+   "score": "29a850ee2dfdc45a",
+   "band": "d61928048206bb00",
+   "file": "707298d4d886e29f",
+   "seconds": 78.14,
+   "frames": 3445953,
+   "loudest_db": -16.0,
+   "held_db": -17.9
+  },
+  "sea_storm": {
+   "score": "a80c483e1d859747",
+   "band": "d61928048206bb00",
+   "file": "de0f83fb649435ee",
+   "seconds": 60.952,
+   "frames": 2688000,
+   "loudest_db": -16.57,
+   "held_db": -18.97
+  },
+  "song_bolero": {
+   "score": "bdfd8c94379c2481",
+   "band": "d61928048206bb00",
+   "file": "aafe7cfe2f5e6f18",
+   "seconds": 60.0,
+   "frames": 2646000,
+   "loudest_db": -14.14,
+   "held_db": -16.95
+  },
+  "song_guaguanco": {
+   "score": "61a2e9341a1245d6",
+   "band": "d61928048206bb00",
+   "file": "9d201006c33b22ea",
+   "seconds": 60.0,
+   "frames": 2646000,
+   "loudest_db": -17.66,
+   "held_db": -18.86
+  },
+  "song_son": {
+   "score": "6131b56f56d71bac",
+   "band": "d61928048206bb00",
+   "file": "4fc29b1868fe0c7a",
+   "seconds": 86.4,
+   "frames": 3810240,
+   "loudest_db": -16.1,
+   "held_db": -18.48
+  },
+  "tune_coast_cay": {
+   "score": "f00217b1e5bebf7d",
+   "band": "d61928048206bb00",
+   "file": "6e18f109822c5daa",
+   "seconds": 73.22,
+   "frames": 3229017,
+   "loudest_db": -17.39,
+   "held_db": -18.87
+  },
+  "tune_final": {
+   "score": "e03b1c5c2a522fdb",
+   "band": "d61928048206bb00",
+   "file": "3aacf14af4751fa6",
+   "seconds": 77.143,
+   "frames": 3402000,
+   "loudest_db": -17.91,
+   "held_db": -19.53
+  },
+  "tune_lighthouse": {
+   "score": "d4763e4fd467b534",
+   "band": "d61928048206bb00",
+   "file": "86a6143c4faa33e1",
+   "seconds": 75.294,
+   "frames": 3320471,
+   "loudest_db": -18.11,
+   "held_db": -19.45
+  },
+  "tune_mangrove": {
+   "score": "387fd7d461df024f",
+   "band": "d61928048206bb00",
+   "file": "d2be0a3e30debbfd",
+   "seconds": 81.509,
+   "frames": 3594566,
+   "loudest_db": -16.74,
+   "held_db": -18.39
+  },
+  "tune_pregon": {
+   "score": "466777dedf61c7b3",
+   "band": "d61928048206bb00",
+   "file": "7ac5cd14e0fd16f2",
+   "seconds": 80.0,
+   "frames": 3528000,
+   "loudest_db": -17.34,
+   "held_db": -18.86
+  },
+  "tune_reef": {
+   "score": "292a261173fb5dd5",
+   "band": "d61928048206bb00",
+   "file": "ee178c27e91ab85c",
+   "seconds": 71.489,
+   "frames": 3152681,
+   "loudest_db": -16.53,
+   "held_db": -18.29
+  },
+  "tune_rocky": {
+   "score": "b1ffb595d02c16aa",
+   "band": "d61928048206bb00",
+   "file": "46a964f9a12baa9c",
+   "seconds": 77.143,
+   "frames": 3402000,
+   "loudest_db": -16.79,
+   "held_db": -18.46
+  },
+  "tune_sandbar": {
+   "score": "67ae2522fa3fee6d",
+   "band": "d61928048206bb00",
+   "file": "2a06a06c7e07fc18",
+   "seconds": 70.0,
+   "frames": 3087000,
+   "loudest_db": -16.94,
+   "held_db": -19.58
+  },
+  "tune_siesta": {
+   "score": "9e7a372e8d1d4d77",
+   "band": "d61928048206bb00",
+   "file": "0d0824f76787f86a",
+   "seconds": 80.0,
+   "frames": 3528000,
+   "loudest_db": -15.37,
+   "held_db": -17.4
+  },
+  "tune_storm": {
+   "score": "899c0e057278704e",
+   "band": "d61928048206bb00",
+   "file": "51d5aba478dee89e",
+   "seconds": 66.462,
+   "frames": 2930954,
+   "loudest_db": -18.1,
+   "held_db": -18.89
+  },
+  "tune_sucu": {
+   "score": "014d766a1f090ab0",
+   "band": "d61928048206bb00",
+   "file": "8735c0346ac9360c",
+   "seconds": 73.548,
+   "frames": 3243484,
+   "loudest_db": -18.31,
+   "held_db": -19.35
+  },
+  "tune_wreck": {
+   "score": "5ce95c26b19a6a54",
+   "band": "d61928048206bb00",
+   "file": "5f40469f98078bfb",
+   "seconds": 63.396,
+   "frames": 2795774,
+   "loudest_db": -17.17,
+   "held_db": -18.87
+  }
+ }
+}

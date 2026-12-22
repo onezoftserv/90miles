@@ -29,8 +29,8 @@ slot = &"loss"
 script = ExtResource("3_dl")
 id = &"ending_solo_sand"
 speaker_id = &"narrator"
-text_es = "Caminas por la arena mojada. Nadie te espera, nadie te pregunta na'."
-text_en = "You walk the wet sand. Nobody waits for you, nobody asks you a thing."
+text_es = "Caminas por la arena mojada. Nadie te espera y nadie te pide el carné. Da hasta desconfianza."
+text_en = "You walk the wet sand. Nobody's waiting for you and nobody asks for your ID. It's almost suspicious."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_phone"]
@@ -101,8 +101,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_solo_count"
 speaker_id = &"narrator"
-text_es = "Por costumbre cuentas cabezas. Te da una sola."
-text_en = "Out of habit you count heads. You get one."
+text_es = "Por costumbre cuentas cabezas. Te da una sola. La cuentas otra vez, por si se apuntó alguien."
+text_en = "Out of habit you count heads. You get one. You count again, in case somebody signed up."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_wave"]

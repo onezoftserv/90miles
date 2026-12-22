@@ -1,0 +1,29 @@
+## MODIFIED Requirements
+
+### Requirement: Going on undoes nothing
+A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger, energy and Ánimo SHALL be the lower of the arrival's and the last ones. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. What was gained on the island SHALL not be kept. A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
+
+#### Scenario: A bad stay
+- **GIVEN** a solo player who landed with 80 health, 2 coconuts and 3 ropes
+- **WHEN** they eat a coconut, fall to 30 health, find a rope, close the game and go on
+- **THEN** they stand on the same island's shore with 30 health, 1 coconut and 3 ropes, no earlier than when they closed it
+
+#### Scenario: Put down, not lost
+- **GIVEN** a solo player who brought 3 ropes and laid them on the ground
+- **WHEN** they close the game and go on
+- **THEN** the 3 ropes are in the bag
+
+#### Scenario: Caught
+- **GIVEN** a solo player whom a patrol has just caught
+- **WHEN** they close the game and go on
+- **THEN** the capture goes on
+
+#### Scenario: A heavy find that sailed
+- **GIVEN** a solo player whose outboard motor rode with the raft to this island
+- **WHEN** they close the game and go on
+- **THEN** the motor lies beside the raft site, once
+
+#### Scenario: A heavy find used up
+- **GIVEN** a solo player who used up the motor they brought
+- **WHEN** they close the game and go on
+- **THEN** no motor comes back

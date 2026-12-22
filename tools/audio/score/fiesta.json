@@ -1,0 +1,95 @@
+{
+ "id": "fiesta",
+ "about": "The party in the village: a pilón in E flat, the dance where everybody pretends to grind coffee, because there is none.",
+ "bpm": 118,
+ "clave": "2-3",
+ "seed": 73,
+ "room": "patio",
+ "form": ["A", "B", "M"],
+ "band": {
+  "trumpet": {
+   "db": -1
+  },
+  "violins": {
+   "db": -2
+  },
+  "trombone": {
+   "db": -3
+  },
+  "piano": {
+   "play": "piano_cha",
+   "db": -9,
+   "center": 63,
+   "gate": 0.5
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": -10,
+   "center": 66
+  },
+  "bass": {
+   "play": "bass_son",
+   "db": -3
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -6.5
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps",
+   "db": -7
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -14
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_son",
+   "db": -11
+  },
+  "bombo": {
+   "play": "bombo_conga",
+   "db": -10
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "Eb | Ab | Bb7 | Eb",
+    "Eb | Ab | Bb7 | Eb"],
+   "who": ["piano", "tres", "bass", "conga", "claps", "maracas", "bombo"],
+   "lines": {
+    "trumpet": [
+     "G5e G5e re Eb5e G5e Bb5e re G5e | Ab5q. Eb5e C5q Eb5q | F5e F5e re D5e F5e Ab5e re F5e | G5q. Eb5e Bb4q rq",
+     "Bb5e Bb5e re G5e Bb5e G5e re Bb5e | C6q. Ab5e Eb5q Ab5q | D5e F5e Ab5e F5e D5e Bb4e D5q | Eb5q re Eb5e Eb5q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Cm | G7 | Cm | Ab",
+    "Fm7 | Bb7 | Eb | Bb7"],
+   "who": ["piano", "tres", "bass", "conga", "maracas", "bombo"],
+   "lines": {
+    "violins": [
+     "Eb5q. G5e C6q G5q | F5q. D5e B4h | Eb5q. G5e C6q Eb6q | C6q. Ab5e Eb5h",
+     "Ab5e Ab5e re G5e F5e Eb5e re D5e | D5e F5e re Ab5e Bb5q rq | G5e G5e re F5e Eb5e F5e re D5e | D5q. F5e Bb5q rq"]
+   }
+  },
+  "M": {
+   "chords": [
+    "Eb | Bb7 | Bb7 | Eb",
+    "Eb | Bb7 | Bb7 | Eb"],
+   "who": ["piano", "tres", "bass", "conga", "claps", "maracas", "bell", "bombo"],
+   "lines": {
+    "trombone": [
+     "Eb4e re Eb4e G4e re Eb4e Bb3q | D4e re D4e F4e re D4e Bb3q | Ab3e re Ab3e D4e re Bb3e F3q | Eb4e G4e re Eb4e Eb4q rq",
+     "Eb4e re Eb4e G4e re Eb4e Bb3q | D4e re D4e F4e re D4e Bb3q | Ab3e re Ab3e D4e re Bb3e F3q | Eb4e G4e re Eb4e Eb4q rq"],
+    "trumpet": [
+     "rw | rw | rw | rw",
+     "rh re Bb5+G5e re Ab5+F5e | rh re Ab5+F5e re Ab5+F5e | rh re F5+D5e re G5+Eb5e | rh G5+Eb5q rq"]
+   }
+  }
+ }
+}

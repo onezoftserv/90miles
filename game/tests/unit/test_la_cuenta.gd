@@ -95,24 +95,24 @@ func test_a_dead_player_is_a_loss() -> void:
 	assert_eq(made.ending_id, DataEnums.Ending.LOS_QUE_LLEGAMOS, "nobody says 'Ni uno' over three drowned")
 	var texts := _texts(made.ending_pages)
 	assert_false(texts.has("Nadie se quedó atrás. Ni uno."))
-	assert_true(texts.has("Sobra una silla. Nadie la quita."), "their chair stays")
+	assert_true(texts.has("Sobra una silla. Nadie la quita, y el café de ese puesto se lo toman entre to's."), "their chair stays")
 
 
 func test_the_chair_is_set_only_for_someone_lost() -> void:
 	var nobody := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es"))
-	assert_false(nobody.has("Sobra una silla. Nadie la quita."), "two who both made it, nobody met: no empty chair")
+	assert_false(nobody.has("Sobra una silla. Nadie la quita, y el café de ese puesto se lo toman entre to's."), "two who both made it, nobody met: no empty chair")
 	var drowned := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {}, EndingScene.NO_VESSEL, 1))
 	assert_eq(drowned.size(), nobody.size() + 1)
-	assert_eq(drowned[3], "Sobra una silla. Nadie la quita.", "a drowned teammate's chair")
+	assert_eq(drowned[3], "Sobra una silla. Nadie la quita, y el café de ese puesto se lo toman entre to's.", "a drowned teammate's chair")
 	var left := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {PAPO: EndingRoleData.NpcEndState.LEFT_BEHIND} as Dictionary[StringName, int]))
-	assert_eq(left[3], "Sobra una silla. Nadie la quita.", "a companion left behind counts")
+	assert_eq(left[3], "Sobra una silla. Nadie la quita, y el café de ese puesto se lo toman entre to's.", "a companion left behind counts")
 
 
 func test_solo_counts_heads_only_after_a_loss() -> void:
 	var lone := _texts(EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "es", {}, DataEnums.Vessel.RAFT))
-	assert_false(lone.has("Por costumbre cuentas cabezas. Te da una sola."), "a lone balsero lost nobody")
+	assert_false(lone.has("Por costumbre cuentas cabezas. Te da una sola. La cuentas otra vez, por si se apuntó alguien."), "a lone balsero lost nobody")
 	var last := _texts(EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "es", {}, DataEnums.Vessel.RAFT, 3))
-	assert_eq(last[2], "Por costumbre cuentas cabezas. Te da una sola.", "the last of a party counts")
+	assert_eq(last[2], "Por costumbre cuentas cabezas. Te da una sola. La cuentas otra vez, por si se apuntó alguien.", "the last of a party counts")
 	assert_eq(last.size(), lone.size() + 1)
 
 
@@ -149,6 +149,6 @@ func test_solo_a_run_that_lands_by_the_dolphins_says_so() -> void:
 	assert_eq(made.ending_id, DataEnums.Ending.SOLO)
 	var texts := _texts(made.ending_pages)
 	assert_true(texts[1].begins_with("Los delfines"), "the pod, not a raft")
-	assert_false(texts.has("Por costumbre cuentas cabezas. Te da una sola."), "nobody was lost")
+	assert_false(texts.has("Por costumbre cuentas cabezas. Te da una sola. La cuentas otra vez, por si se apuntó alguien."), "nobody was lost")
 	assert_true(String(made.entries[0]["line_id"]).begins_with("arrival_dolphins_"), "and the dolphins' own arrival line")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")

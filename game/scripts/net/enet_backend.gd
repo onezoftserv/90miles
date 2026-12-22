@@ -16,6 +16,7 @@ const THROTTLE_DECELERATION: int = 0
 # The join waiting for its name to be looked up, and the lookup's ticket.
 var _asking: NetRequest
 var _lookup: int = IP.RESOLVER_INVALID_ID
+var _router := RouterPort.new()
 
 
 ## OK for an address target the join screen would accept (not blank, port 1 to 65535).
@@ -94,8 +95,18 @@ func own_addresses() -> PackedStringArray:
 	return NetPeers.lan_addresses(IP.get_local_interfaces())
 
 
+func router_port() -> RouterPort:
+	return _router
+
+
+func quit() -> void:
+	_forget_lookup()
+	_router.finish()
+
+
 ## Answers the join by name once its address is known.
 func poll(_delta: float) -> void:
+	_router.poll()
 	if _asking == null:
 		return
 	var state: IP.ResolverStatus = IP.get_resolve_item_status(_lookup)
@@ -110,9 +121,10 @@ func poll(_delta: float) -> void:
 		_connect(request, address)
 
 
-## Forgets a name still being looked up: the join was cancelled.
+## Forgets a name still being looked up (the join was cancelled) and closes the port in the router.
 func leave() -> void:
 	_forget_lookup()
+	_router.close()
 
 
 func _forget_lookup() -> void:

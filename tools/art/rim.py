@@ -47,11 +47,12 @@ def _inside(box, x, y):
     return left <= x < left + width and top <= y < top + height
 
 
-def rim(image, outline_colours, cell=None, over=None, outline=None, grow=False):
+def rim(image, outline_colours, cell=None, over=None, outline=None, grow=False, foam=False):
     """The rimmed piece, as a new image; `image` is not changed.
 
     `cell` is an int (square cells), a (width, height) pair or None (the whole image); `over` is
-    the body sheet an overlay is drawn on; `outline` forces one outline colour.
+    the body sheet an overlay is drawn on; `outline` forces one outline colour; with `foam` the loose
+    drops of water beside the piece keep their colour (palette.foam_specks).
     """
     outline_set = [tuple(c[:3]) for c in outline_colours]
     forced = tuple(outline[:3]) if outline is not None else None
@@ -59,7 +60,7 @@ def rim(image, outline_colours, cell=None, over=None, outline=None, grow=False):
     for box in _cells(image, cell):
         if grow:
             _grow(image, out, box, outline_set, forced)
-        _recolour(out, box, outline_set, forced, over)
+        _recolour(out, box, outline_set, forced, over, palette.foam_specks(out, box) if foam else set())
     return out
 
 
@@ -77,13 +78,13 @@ def _grow(source, out, box, outline_set, forced):
                     break
 
 
-def _recolour(out, box, outline_set, forced, over):
+def _recolour(out, box, outline_set, forced, over, kept):
     snapshot = out.copy()
     left, top, width, height = box
     for y in range(top, top + height):
         for x in range(left, left + width):
             pixel = snapshot.get(x, y)
-            if pixel[3] == 0:
+            if pixel[3] == 0 or (x, y) in kept:
                 continue
             sides = _open_sides(snapshot, box, x, y)
             if not sides:

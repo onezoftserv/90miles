@@ -1,0 +1,117 @@
+{
+ "id": "tune_final",
+ "about": "The last sandbar: the raft's tune again, in D and quicker, with the trumpet up front and the bell out, because you can smell the coffee from there.",
+ "bpm": 112,
+ "clave": "2-3",
+ "seed": 19,
+ "room": "patio",
+ "form": ["intro", "A", "B", "M", "A2"],
+ "band": {
+  "trumpet": {
+   "db": -1
+  },
+  "flute": {
+   "db": -2
+  },
+  "trombone": {
+   "db": -4
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": -7,
+   "center": 67
+  },
+  "piano": {
+   "play": "piano_montuno",
+   "db": -10,
+   "center": 62,
+   "gate": 0.7
+  },
+  "bass": {
+   "play": "bass_son",
+   "db": -3
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -7.5
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -10
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -14
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -9
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_son",
+   "db": -11
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "D | A7 | Em7 | A7",
+   "who": ["tres", "bass", "maracas", "clave", "conga"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "D | D6 | Em7 | A7",
+    "Em7 | A7 | D | A7 D"],
+   "who": ["tres", "piano", "bass", "conga", "bongo", "maracas", "clave"],
+   "lines": {
+    "trumpet": [
+     "re A4e D5e F#5e E5q A5e F#5e | re E5e D5e B4e D5h | re B4e E5e G5e F#5q B5e G5e | re F#5e E5e C#5e E5h",
+     "G5e G5e re F#5e E5q. G5e | F#5e E5e re C#5e A4q. C#5e | D5q F#5e A5q F#5e D5q | E5q. C#5e D5q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "G | D | Em7 A7 | D",
+    "G | F#7 Bm | Em7 A7 | D"],
+   "who": ["tres", "bass", "conga", "bongo", "maracas", "clave"],
+   "lines": {
+    "flute": [
+     "B5q. A5e G5q D5q | F#5q. A5e F#5h | G5q. F#5e E5e G5e C#5q | D5q F#5q A5h",
+     "B5q. A5e G5q B5q | A#5q C#6q B5h | G5e F#5e E5q C#5e E5e A5q | D5q. A4e D5q rq"],
+    "trombone": [
+     "G3h B3h | A3h F#3h | G3h G3h | F#3h A3h",
+     "G3h B3h | A#3h B3h | G3h G3h | F#3h. rq"]
+   }
+  },
+  "M": {
+   "chords": [
+    "D | A7 | A7 | D",
+    "D | A7 | A7 | D"],
+   "who": ["tres", "piano", "bass", "conga", "maracas", "clave", "bell"],
+   "lines": {
+    "trumpet": [
+     "re F#5+D5e F#5+D5q A5+F#5q re G5+E5e | E5+C#5q. E5+C#5e re G5+E5e E5+C#5q | re E5+C#5e E5+C#5q G5+E5q re E5+C#5e | F#5+D5e A5+F#5e re F#5+D5e D5+A4q rq",
+     "re F#5+D5e F#5+D5q A5+F#5q re G5+E5e | E5+C#5q. E5+C#5e re G5+E5e E5+C#5q | re G5+E5e G5+E5q B5+G5q re G5+E5e | F#5+D5e A5+F#5e re F#5+D5e D5+A4q rq"],
+    "trombone": [
+     "rw | rw | rw | rw",
+     "D4e re D4e A3e re D4e F#3q | C#4e re C#4e A3e re E3e G3q | E4e re E4e C#4e re A3e G3q | A3e F#3e re A3e D4q rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "D | D6 | Em7 | A7",
+    "Em7 | A7 | D | A7 D"],
+   "who": ["tres", "piano", "bass", "conga", "bongo", "maracas", "clave", "bell"],
+   "lines": {
+    "trumpet": [
+     "re A4e D5e F#5e E5q A5e F#5e | re E5e D5e B4e D5h | re B4e E5e G5e F#5q B5e G5e | re F#5e E5e C#5e E5h",
+     "G5e G5e re F#5e E5q. G5e | F#5e E5e re C#5e A4q. C#5e | D5q F#5e A5q F#5e D5q | E5q. C#5e D5q rq"],
+    "flute": [
+     "D6h A5h | B5h re F#5e A5e B5e | B5h D6h | C#6h re E6e D6e C#6e",
+     "B5h G5h | A5h E5h | F#5h A5h | G5q. E5e F#5q rq"]
+   }
+  }
+ }
+}

@@ -13,7 +13,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 | Item | Decision |
 | --- | --- |
 | Genre | Survival roguelite, island-hopping crawler |
-| Players | 1–4 online co-op (host and join); solo is the same game |
+| Players | 1–4 online co-op (host and join; through Steam's invitations too in v2, the plan is `docs/v2/steam.md`); solo is the same game |
 | Engine | Godot 4.7, GDScript |
 | View | 2D top-down pixel art, 16×16 tiles |
 | Where it runs | v1 on Windows; Android as version 1.5, right after it, with touch controls and playing together with friends on Windows; the iPhone after v2 (owner, 2026-12-22) |
@@ -42,6 +42,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 - After the coast the route branches (mangroves, reefs, storm keys). You cannot see every chain in one run. `los-rumbos` (2026-12-13): each stop of the journey is a pool; the run seed deals what a stop offers (usually two islands), the same on every peer. On an island before a fork, a driftwood arrow nailed to a post stands three cells from the raft site, and the notice row names the islands offered. Anyone holds interact at the arrow to turn the party's heading to the other island; the last turn stands, and once any crossing leaves the island the heading holds, because the whole party goes on to one island. With one player it is the same post. The forks arrive with the new chains: the first (`el-faro`, 2026-12-13) is island 4, the reef or the lighthouse key, its well and its tower the breath before the far chains. Then island 3 (`el-manglar`, 2026-12-13): the reef or the mangrove maze, roots that slow every errand but hide the party from the patrol and keep the sun off. Then the rocky key (`la-piedra`, 2026-12-13) joins island 4: each run is dealt two of the reef, the lighthouse and the rock, so no run sees them all; the rock has no shade but a cave, no water but the rain in its pools, eggs guarded by gulls, and cliffs to fall from. Then the shipwreck reef (`el-carguero`, 2026-12-14) joins island 5, each run dealt two of the reef, the storm key and the wreck: a long rock with a freighter's hull aground on it, its broken deck the only shade, its galley and camp the party's luck, El Tigre in the water round it.
 - The order of NPCs, found texts and events is shuffled. Important NPCs can appear on any island; their lines react to what has happened so far (handwritten in v1 and v2; AI-generated in v3, §16).
 - Seeded runs let friends share a seed. Daily runs use the date. (v2: seeds, dailies and challenges are not in v1; the plan is `docs/v2/daily-seeds-challenges.md`.)
+- New content for v2 (sea neighbours, somebody who has your raft, prices at the forks, places to land and more) is planned in `docs/v2/new-content.md`; nothing of it is built.
 
 ## 4. Survival meters
 
@@ -378,6 +379,8 @@ The game speaks like Cubans talk.
 | Political references | la libreta, la cola, los apagones, el Período Especial, slogans on walls, 1994 | Found texts, NPC stories, item descriptions |
 | Ironic slogans | Revolutionary slogans repurposed as item names and loading tips | UI, loading screens |
 | Profanity | coño, cojones, pinga, and stronger, in the right places | Reactions, shark attacks, storms |
+
+**Tone** (owner, 2026-12-22): "make sure the dialogs are not too depressing, lets try to keep it a bit fun. like the cubans that laugh of their problems". What happens on the Strait is serious and the people it happens to are funny about it: they laugh at their own troubles, at the system and with the quirks of whoever they miss. A sad line keeps its fact and ends on a laugh or on going on, never on silence (`reirse-de-to`).
 
 Rules: satire targets the system, slogans and daily life, not invented quotes from real politicians. A settings toggle softens profanity. Haiku receives a style guide and slang glossary. Spanish first.
 

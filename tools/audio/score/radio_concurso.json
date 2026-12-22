@@ -1,0 +1,63 @@
+{
+ "id": "radio_concurso",
+ "about": "The radio contest: a quiz-show rag in G, marimba, clarinet and a wood block that counts your seconds.",
+ "bpm": 132,
+ "seed": 72,
+ "room": "sala",
+ "speaker": true,
+ "form": ["A", "B"],
+ "band": {
+  "marimba": {
+   "db": 0,
+   "double": true
+  },
+  "clarinet": {
+   "db": -1
+  },
+  "piano": {
+   "play": "horn_chug",
+   "db": -7,
+   "center": 62,
+   "gate": 0.5,
+   "count": 3
+  },
+  "bass": {
+   "voice": "tuba",
+   "play": "bass_march",
+   "db": 0
+  },
+  "wood": {
+   "voice": "wood_block",
+   "play": "wood_tick",
+   "db": -8
+  },
+  "snare": {
+   "play": "snare_march",
+   "db": -12
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "G | E7 | A7 | D7",
+    "G | E7 | A7 D7 | G"],
+   "who": ["piano", "bass", "wood", "snare"],
+   "lines": {
+    "marimba": [
+     "B4e D5e G5e F#5e re F5e E5q | G#4e B4e D5e E5e re D5e B4q | A4e C#5e E5e G5e re E5e C#5q | C5e A4e F#4e A4e D5q rq",
+     "B4e D5e G5e F#5e re G5e B5q | G#5e E5e D5e B4e re D5e E5q | C#5e E5e G5e E5e F#5e D5e C5e A4e | G4q re G5e G5q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "C | C#dim7 | G/D | E7",
+    "A7 | D7 | G | D7"],
+   "who": ["piano", "bass", "wood", "snare"],
+   "lines": {
+    "clarinet": [
+     "E5q. G5e E5q C5q | E5q. G5e E5q C#5q | D5q. G5e D5q B4q | D5q. E5e G#4h",
+     "C#5q. E5e G5q E5q | F#5q. E5e D5e C5e A4q | B4e D5e G5q D5e B4e G4q | A4e F#4e D4q D5q rq"]
+   }
+  }
+ }
+}

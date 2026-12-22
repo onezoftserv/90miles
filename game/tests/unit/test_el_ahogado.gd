@@ -121,7 +121,7 @@ func test_the_door_in_hialeah_remembers_what_was_done() -> void:
 			out.append(line.text_es)
 		return "\n".join(out)
 	assert_string_contains(said.call(DataEnums.Ending.SOLO, buried), "una cruz y su gorra")
-	assert_string_contains(said.call(DataEnums.Ending.SOLO, searched), "ella no preguntó más")
+	assert_string_contains(said.call(DataEnums.Ending.SOLO, searched), "Les hizo café igual")
 	assert_false((said.call(DataEnums.Ending.SOLO, {} as Dictionary[StringName, bool]) as String).contains("Hialeah"), "nobody who never found him")
 	assert_false((said.call(DataEnums.Ending.DEVUELTO, buried) as String).contains("Hialeah"), "nor from Cuba")
 

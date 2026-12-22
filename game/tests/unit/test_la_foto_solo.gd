@@ -14,7 +14,7 @@ const PHOTO: StringName = &"foto_del_hijo"
 const KNOT: StringName = &"nudo_pescador"
 const RUN_SEED: int = 7
 const FIRST_LINE_ES: String = "Rolandito. Mira cómo se ríe, el muy sinvergüenza. Nunca se quiso retratar serio."
-const BEACH_ES: String = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano, mirando pa' la carretera, por si acaso."
+const BEACH_ES: String = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano. Al rato ya le preguntó a tres carros, a un cartero y a un perro."
 
 var rig: PeopleRig = PeopleRig.new(self, "test_la_foto_solo")
 
@@ -140,7 +140,7 @@ func test_solo_finds_the_photo_hands_it_over_and_lands_with_ramon() -> void:
 	if recuerdos != null:
 		assert_false(recuerdos.perfil.has_keepsake(KNOT), "not before the run ends")
 		recuerdos.close_run(made)
-		assert_true(made.new_keepsakes.has("Nudo del pescador"), "the summary names it")
+		assert_true(made.prize_names(RunPrize.Kind.KEEPSAKE).has("Nudo del pescador"), "the summary names it")
 		assert_true(Perfil.load_from(Perfil.path_beside(rig.settings_path)).has_keepsake(KNOT), "for good")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
 

@@ -51,6 +51,10 @@ const SECONDS_PER_MINUTE: float = 60.0
 ## name, the level), and the one for the last level they can reach.
 @export var level_line: PackedStringArray = PackedStringArray()
 @export var top_line: PackedStringArray = PackedStringArray()
+## lo-que-ya-sabes: what the levels give now, under the notice, Spanish then English ("%d%%" where the skill
+## has a share to tell), and Navegación's from the level that holds the course against the Gulf Stream.
+@export var gives_lines: Dictionary[DataEnums.Skill, PackedStringArray] = {}
+@export var stream_line: PackedStringArray = PackedStringArray()
 ## How long the notice shows.
 @export var line_s: float
 ## What joins the entries of the run menu's row, and one entry ("%s %d": short name, level).
@@ -120,6 +124,14 @@ func gained_line(skill: DataEnums.Skill, level: int, top: bool, locale: String) 
 	return format % [skill_name(skill, locale), level]
 
 
+## lo-que-ya-sabes: what `level` levels of `skill` give, in words: the whole share over a player with none.
+func gives_line(skill: DataEnums.Skill, level: int, locale: String) -> String:
+	if skill == DataEnums.Skill.NAVIGATION and level >= DriftTuning.standard().navigator_skill_level:
+		return HudText.pick(stream_line, locale)
+	var line: String = HudText.pick(gives_lines.get(skill, PackedStringArray()), locale)
+	return line % roundi((factor(skill, level) - 1.0) * 100.0) if line.contains("%d") else line
+
+
 ## What is wrong with the numbers and words; empty when they are sound.
 func problems() -> PackedStringArray:
 	var found := PackedStringArray()
@@ -145,6 +157,11 @@ func problems() -> PackedStringArray:
 			var pair: PackedStringArray = names.get(skill, PackedStringArray())
 			if pair.size() < 2 or pair[0].is_empty() or pair[1].is_empty():
 				found.append("skill %d: a name is missing" % skill)
+		var gives: PackedStringArray = gives_lines.get(skill, PackedStringArray())
+		if gives.size() < 2 or gives[0].is_empty() or gives[1].is_empty():
+			found.append("skill %d: nothing says what a level gives" % skill)
+	if stream_line.size() < 2:
+		found.append("nothing says what a navigator's level gives")
 	for pair: PackedStringArray in [level_line, top_line]:
 		if pair.size() < 2 or pair[0].count("%") != 2 or pair[1].count("%") != 2:
 			found.append("a notice line is missing or takes no name and level")

@@ -1,0 +1,100 @@
+{
+ "id": "tune_lighthouse",
+ "about": "The lighthouse: a danzón in B flat, the dance of grandmothers with fans, for Caridad and her manners. Clarinet, then the violins, and at the end the band forgets it is in company.",
+ "bpm": 102,
+ "clave": "2-3",
+ "seed": 16,
+ "room": "teatro",
+ "wet": 0.8,
+ "form": ["A", "B", "A2", "C"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "violins": {
+   "db": -2
+  },
+  "flute": {
+   "db": -3
+  },
+  "piano": {
+   "play": "piano_danzon",
+   "db": -11,
+   "center": 62,
+   "gate": 0.6
+  },
+  "bass": {
+   "play": "bass_danzon",
+   "db": -3
+  },
+  "timbal": {
+   "voice": "timbal_lo",
+   "play": "timbal_danzon",
+   "db": -8.5
+  },
+  "guiro": {
+   "play": "guiro_danzon",
+   "db": -11
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -9.5
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "Bb | F7 | F7 | Bb",
+    "Bb Bb7 | Eb | Bb/F F7 | Bb"],
+   "who": ["piano", "bass", "timbal", "guiro"],
+   "lines": {
+    "clarinet": [
+     "D5q D5e F5q D5e Bb4q | C5q Eb5q A4h | C5q C5e Eb5q C5e A4q | Bb4q D5q F5h",
+     "F5q F5e Bb5q Ab5e F5q | G5q Eb5q G5h | F5q D5e Eb5q C5e A4q | Bb4h. rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Gm | D7 | D7 | Gm",
+    "Eb | Bb | C7 | F7"],
+   "who": ["piano", "bass", "timbal", "guiro"],
+   "lines": {
+    "violins": [
+     "Bb5q. A5e G5q D5q | F#5q. A5e C6h | C6q. Bb5e A5q F#5q | Bb5q A5q G5h",
+     "G5q. F5e Eb5q Bb4q | F5q. Eb5e D5q Bb4q | E5q. F5e G5q Bb5q | A5h re C5e Eb5e F5e"],
+    "clarinet": [
+     "rw | rh re A4e D5e F#4e | rw | rh re D4e G4e Bb4e",
+     "Bb4h G4h | F4h D4h | G4h E4h | F4h. rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Bb | F7 | F7 | Bb",
+    "Bb Bb7 | Eb | Bb/F F7 | Bb"],
+   "who": ["piano", "bass", "timbal", "guiro"],
+   "lines": {
+    "clarinet": [
+     "D5q D5e F5q D5e Bb4q | C5q Eb5q A4h | C5q C5e Eb5q C5e A4q | Bb4q D5q F5h",
+     "F5q F5e Bb5q Ab5e F5q | G5q Eb5q G5h | F5q D5e Eb5q C5e A4q | Bb4h. rq"],
+    "violins": [
+     "Bb4h F4h | A4h C5h | Eb5h C5h | D5h Bb4h",
+     "D5h D5h | Eb5h Bb4h | D5h C5h | D5h. rq"]
+   }
+  },
+  "C": {
+   "chords": [
+    "Bb | Eb F7 | Bb | Eb F7",
+    "Bb | Eb F7 | Bb | Eb F7"],
+   "who": ["piano", "bass", "timbal", "guiro", "conga"],
+   "lines": {
+    "flute": [
+     "re F5e Bb5e D6e re Bb5e F5q | re G5e Bb5e G5e re A5e F5q | D6e C6e Bb5e F5e G5e Bb5e re F5e | G5e Eb5e re C5e F5e A5e C6q",
+     "re Bb5e re Bb5e A5e Bb5e D6q | re Bb5e re G5e A5e C6e F5q | D6q Bb5e F5e D5e F5e Bb5q | G5e Eb5e G5e Bb5e A5q rq"],
+    "violins": [
+     "D5+Bb4e F5+D5e re D5+Bb4e re Bb4+F4e D5+Bb4q | re Eb5+Bb4e G5+Eb5e Eb5+Bb4e re Eb5+C5e Eb5+A4q | D5+Bb4e F5+D5e re D5+Bb4e re Bb4+F4e D5+Bb4q | re Eb5+Bb4e G5+Eb5e Eb5+Bb4e re Eb5+C5e Eb5+A4q",
+     "F5+D5e Bb5+F5e re F5+D5e re D5+Bb4e F5+D5q | re G5+Eb5e Bb5+G5e G5+Eb5e re Eb5+C5e Eb5+A4q | D5+Bb4e F5+D5e re D5+Bb4e re Bb4+F4e D5+Bb4q | re Eb5+Bb4e G5+Eb5e Eb5+Bb4e Eb5+C5q rq"]
+   },
+   "levels": {"violins": -8}
+  }
+ }
+}

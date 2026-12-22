@@ -6,11 +6,7 @@
 script = ExtResource("1_tuning")
 danger_id = &"music_danger"
 patrol_id = &"music_patrol"
-calm_id = &"music_night"
 danger_level = 1.0
-calm_level = 1.0
-calm_level_in_danger = 0.0
-calm_night_only = true
 boss_id = &"music_boss"
 boss_level = 1.0
 near_states = Array[StringName]([&"NIGHT_THIEF.CHASE", &"NIGHT_THIEF.PINCH", &"NIGHT_RAID.PINCH", &"PATROL_CIRCLE_STRIKE.CIRCLE", &"PATROL_CIRCLE_STRIKE.STRIKE", &"HIDDEN_AMBUSH.RISE", &"PACK_SWARM.DART", &"TIGER_HUNT.CIRCLE", &"TIGER_HUNT.STRIKE", &"SEARCH_CAPTURE.CHASE"])
@@ -28,4 +24,4 @@ patrol_horizon_level = 0.5
 patrol_squad_level = 1.0
 patrol_steps = 4
 patrol_step_slack = 0.25
-patrol_level_in_danger = 0.6
+patrol_level_in_danger = 0.0

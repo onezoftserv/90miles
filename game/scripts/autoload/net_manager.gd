@@ -71,6 +71,11 @@ func _ready() -> void:
 	use_backend(_startup_backend(), OS.get_cmdline_args() + OS.get_cmdline_user_args())
 
 
+func _exit_tree() -> void:
+	if backend != null:
+		backend.quit()
+
+
 func _process(delta: float) -> void:
 	if backend != null:
 		backend.poll(delta)
@@ -203,6 +208,7 @@ func use_backend(next: NetBackend, args: PackedStringArray = PackedStringArray()
 		start_solo()
 		if backend.join_requested.is_connected(_on_backend_join_requested):
 			backend.join_requested.disconnect(_on_backend_join_requested)
+		backend.quit()
 	var restoring: bool = next == null
 	backend = _startup_backend() if restoring else next
 	_outside_join = null

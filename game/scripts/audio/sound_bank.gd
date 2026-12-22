@@ -48,13 +48,17 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 @export_group("Music")
 ## la-musica: the loop under the title and every menu (lobby, Ajustes, Recuerdos...); never a run's.
 @export var title_music: StringName = &"music_title"
-## la-musica: each ending's theme under the summary, by DataEnums.Ending (TODOS, LOS_QUE_LLEGAMOS,
+## la-musica, la-banda: each ending's own theme under the summary, by DataEnums.Ending (TODOS, LOS_QUE_LLEGAMOS,
 ## SOLO, DEVUELTO, EL_NINO, SE_QUEDARON); a missing one plays `lost_music`.
-@export var ending_music: Array[StringName] = [&"ending_llegada", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"ending_llegada", &"ending_llegada"]
+@export var ending_music: Array[StringName] = [&"ending_todos", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"ending_nino", &"ending_quedaron"]
 ## la-musica: under the summary of a run that ended with no ending (everyone lost at sea).
-@export var lost_music: StringName = &"ending_devuelto"
+@export var lost_music: StringName = &"ending_lost"
 ## la-musica: the level a Músico's song plays at for a player who hears it.
 @export_range(0.0, 1.0) var song_level: float = 1.0
+## la-vitrola: the level (0 to 1) from which a score asked for takes the turn of those under it (SoundData.turn).
+## A radio heard from far off, under this, silences nobody.
+@export_range(0.0, 1.0) var turn_level: float = 0.1
+
 @export_group("Ambience")
 ## Loop levels (0 to 1, on top of each loop's bank level).
 @export var sea_island: float = 0.55
@@ -106,10 +110,19 @@ func problems() -> PackedStringArray:
 		if sound.stream == null:
 			found.append("%s has no file" % sound.id)
 			continue
-		var wav := sound.stream as AudioStreamWAV
-		if wav != null and sound.loop != (wav.loop_mode != AudioStreamWAV.LOOP_DISABLED):
+		if sound.loop != loops(sound.stream, sound.loop):
 			found.append("%s's loop flag is %s but its file %s" % [sound.id, sound.loop, "loops" if sound.loop == false else "does not loop"])
 	return found
+
+
+## Whether `stream` was imported to go round: a WAV by its loop mode, the music's Ogg Vorbis (la-banda) by its
+## flag. Any other kind of stream is taken at its word (`claimed`).
+static func loops(stream: AudioStream, claimed: bool = false) -> bool:
+	var wav := stream as AudioStreamWAV
+	if wav != null:
+		return wav.loop_mode != AudioStreamWAV.LOOP_DISABLED
+	var ogg := stream as AudioStreamOggVorbis
+	return ogg.loop if ogg != null else claimed
 
 
 ## la-musica: the shell's own loops (the title's and the endings'), which a run's end leaves alone.

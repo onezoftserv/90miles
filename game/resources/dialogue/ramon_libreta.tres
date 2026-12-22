@@ -8,15 +8,15 @@
 script = ExtResource("3_line")
 id = &"ramon_libreta_1"
 speaker_id = &"player"
-text_es = "Un viejo cuida nasas en este cayo. Preguntó por una balsa azul y no esperó respuesta. Yo tampoco la tenía."
-text_en = "An old man minds lobster traps on this cay. He asked about a blue raft and didn't wait for an answer. I had none to give."
+text_es = "Un viejo cuida nasas en este cayo. Preguntó por una balsa azul y no me dejó contestar: con esta cara, dice, no juegue dominó."
+text_en = "An old man minds lobster traps here. He asked about a blue raft and answered himself: with this face, he says, no dominoes."
 
 [sub_resource type="Resource" id="Line_ramon_libreta_2"]
 script = ExtResource("3_line")
 id = &"ramon_libreta_2"
 speaker_id = &"player"
-text_es = "Ramón, pescador. Me preguntó por un muchacho que salió hace tres años. Dice que pregunta por costumbre. No le creí."
-text_en = "Ramón, fisherman. He asked me about a boy who left three years ago. Says he asks out of habit. I didn't believe him."
+text_es = "Ramón, pescador. Su muchacho salió hace tres años. Dice que el mar lo tiene en «vuelva mañana», y que él vuelve."
+text_en = "Ramón, fisherman. His boy left three years ago. Says the sea keeps telling him to come back tomorrow, so he does."
 
 [sub_resource type="Resource" id="Line_ramon_libreta_3"]
 script = ExtResource("3_line")

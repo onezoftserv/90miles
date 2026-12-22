@@ -1,0 +1,86 @@
+{
+ "id": "sea_night",
+ "about": "The crossing by night: a habanera, the one dance that made this trip both ways. Clarinet in D minor under the stars, violins in D major when somebody sees a light.",
+ "bpm": 86,
+ "seed": 32,
+ "room": "mar",
+ "loud_db": -19.0,
+ "form": ["intro", "A", "B", "A2"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "violins": {
+   "db": -4
+  },
+  "whistle": {
+   "db": -7,
+   "octave": 1
+  },
+  "guitar": {
+   "play": "guitar_habanera",
+   "db": -9,
+   "center": 59,
+   "count": 3
+  },
+  "bass": {
+   "play": "bass_habanera",
+   "db": -4
+  },
+  "maracas": {
+   "play": "maracas_habanera",
+   "db": -17
+  },
+  "pad": {
+   "voice": "vibes",
+   "play": "vibes_pad",
+   "db": -15,
+   "center": 65
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Dm | Dm | A7 | A7",
+   "who": ["guitar", "bass"]
+  },
+  "A": {
+   "chords": [
+    "Dm | Dm | A7 | A7",
+    "Gm | Dm | A7 | Dm"],
+   "who": ["guitar", "bass", "maracas", "pad"],
+   "lines": {
+    "clarinet": [
+     "A4q. D5e F5q E5e D5e | A4h. rq | G4q. C#5e E5q G5q | F5e E5e C#5q A4h",
+     "Bb4q. D5e G5q F5e D5e | F5q. E5e D5q A4q | C#5q E5q G5e E5e C#5q | D5h. rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "D | D | Em7 | A7",
+    "Em7 | A7 | D | A7"],
+   "who": ["guitar", "bass", "maracas", "pad"],
+   "lines": {
+    "violins": [
+     "F#5q. G5e A5q F#5q | D5q. E5e F#5h | G5q. F#5e E5q B4q | C#5q E5q A5h",
+     "B5q. A5e G5q E5q | G5q. E5e C#5q A4q | F#5e E5e D5q F#5q A5q | G5q. E5e C#5h"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Dm | Dm | A7 | A7",
+    "Gm | Dm | A7 | Dm"],
+   "who": ["guitar", "bass", "maracas", "pad"],
+   "lines": {
+    "clarinet": [
+     "A4q. D5e F5q E5e D5e | A4h. rq | G4q. C#5e E5q G5q | F5e E5e C#5q A4h",
+     "Bb4q. D5e G5q F5e D5e | F5q. E5e D5q A4q | C#5q E5q G5e E5e C#5q | D5h. rq"],
+    "whistle": [
+     "rw | rq D5e F5e A5h | rw | rh E5q G5q",
+     "G5h D5h | F5h rh | E5h rh | rq A4e D5e F5q rq"],
+    "violins": [
+     "F4h A4h | F4h A4h | E4h G4h | G4h E4h",
+     "D4h G4h | F4h A4h | G4h E4h | F4h. rq"]
+   }
+  }
+ }
+}

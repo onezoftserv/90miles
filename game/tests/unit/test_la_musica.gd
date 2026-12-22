@@ -4,7 +4,7 @@ extends GutTest
 ## for, never an audio device. The solo run through the shell is in test_la_musica_solo.gd.
 
 const SUMMARY_SCENE: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
-const MUSIC_IDS: Array[StringName] = [&"song_son", &"song_guaguanco", &"song_bolero", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"music_title"]
+const MUSIC_IDS: Array[StringName] = [&"song_son", &"song_guaguanco", &"song_bolero", &"ending_todos", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"ending_nino", &"ending_quedaron", &"ending_lost", &"music_title"]
 
 var bank: SoundBank
 
@@ -37,9 +37,13 @@ func test_each_song_names_its_own_loop() -> void:
 
 
 func test_each_ending_has_a_theme_and_a_lost_run_has_one_too() -> void:
-	assert_eq(bank.ending_theme(DataEnums.Ending.TODOS), &"ending_llegada")
+	assert_eq(bank.ending_theme(DataEnums.Ending.TODOS), &"ending_todos")
+	assert_eq(bank.ending_theme(DataEnums.Ending.LOS_QUE_LLEGAMOS), &"ending_llegada")
 	assert_eq(bank.ending_theme(DataEnums.Ending.SOLO), &"ending_solo")
 	assert_eq(bank.ending_theme(DataEnums.Ending.DEVUELTO), &"ending_devuelto")
+	assert_eq(bank.ending_theme(DataEnums.Ending.EL_NINO), &"ending_nino")
+	assert_eq(bank.ending_theme(DataEnums.Ending.SE_QUEDARON), &"ending_quedaron")
+	assert_eq(bank.lost_music, &"ending_lost")
 	assert_eq(bank.ending_theme(-1), bank.lost_music, "no ending: the lost theme")
 	assert_eq(bank.ending_theme(99), bank.lost_music)
 	for ending: int in DataEnums.Ending.size():

@@ -1,0 +1,41 @@
+{
+ "id": "landing_tune",
+ "about": "The card of a run that landed: the head of the raft's tune, in brass, with a full stop.",
+ "bpm": 126,
+ "seed": 81,
+ "room": "patio",
+ "loud_db": -13.0,
+ "once": true,
+ "ring_s": 0.9,
+ "form": ["F"],
+ "band": {
+  "trumpet": {
+   "db": -1
+  },
+  "trombone": {
+   "db": -4
+  },
+  "flute": {
+   "db": -5
+  },
+  "bass": {
+   "db": -3
+  },
+  "timbal": {
+   "voice": "timbal_hi",
+   "play": "timbal_fanfare",
+   "db": -4.5
+  },
+  "tres": {
+   "db": -8
+  }
+ },
+ "sections": {
+  "F": {
+   "chords": "C G7 | C",
+   "who": ["timbal"],
+   "lines": {"trumpet": "re G4e C5e E5e D5q B4e G5e | C6+E5q. C6+E5e C6+E5q rq", "trombone": "rq C4q G3q B3q | C4q. C4e C4q rq", "flute": "rh G5q B5q | G5q. G5e E6q rq", "bass": "C3q G2q B2q G2q | C3q. C3e C3q rq", "tres": "re E4+G4e C5e E4+G4e F4+B4e re D5e B4e | E4+G4+C5q. E4+G4+C5e E4+G4+C5q rq"},
+   "fill": false
+  }
+ }
+}

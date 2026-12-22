@@ -2,7 +2,7 @@ class_name NetPeers
 extends RefCounted
 ## The ENet peer factory behind EnetBackend and the tests (coop-networking "Host and join",
 ## net-platform "Platform backend", review item 40): joined by IP; the host forwards UDP
-## DEFAULT_PORT by hand (no UPnP). A platform backend (Steam, EOS, a console) is a NetBackend of
+## DEFAULT_PORT by hand, or has RouterPort ask the router. A platform backend (Steam, EOS, a console) is a NetBackend of
 ## its own and leaves this file alone. Autoloads hold no constants (core-services), so the
 ## numbers live here.
 

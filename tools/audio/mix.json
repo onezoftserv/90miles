@@ -18,11 +18,13 @@
       "ids": ["night"]},
     "music": {"target_db": -23.0, "tolerance_db": 2.0, "about": "Music stems that carry a threat.",
       "ids": ["music_danger", "music_patrol", "music_boss"]},
-    "calm": {"target_db": -28.0, "tolerance_db": 2.0, "about": "Calm music, kept under the beds' peaks: the night stem and the work radio.",
-      "ids": ["music_night", "radio_faena"]},
+    "tunes": {"target_db": -24.0, "tolerance_db": 2.0, "about": "la-vitrola: the calm music of a run, a tune at a time over the sea and the birds: under the danger's and the songs', above the beds.",
+      "ids": ["sea_day", "sea_night", "sea_storm", "tune_sandbar", "tune_coast_cay", "tune_reef", "tune_mangrove", "tune_rocky", "tune_lighthouse", "tune_storm", "tune_wreck", "tune_final", "tune_pregon", "tune_sucu", "tune_siesta"]},
+    "calm": {"target_db": -28.0, "tolerance_db": 2.0, "about": "Calm music, kept under the beds' peaks: the night's songs and the work radio.",
+      "ids": ["music_night", "music_night_criolla", "radio_faena", "radio_novela", "radio_pelota"]},
     "songs": {"target_db": -21.0, "tolerance_db": 2.0, "about": "la-musica: the Músico's songs, heard near him; over the beds, under the alarms. el-concurso: El Loco's radio on the Miami station, heard near the cave.",
       "ids": ["song_son", "song_guaguanco", "song_bolero", "radio_concurso", "fiesta"]},
     "themes": {"target_db": -20.0, "tolerance_db": 2.0, "about": "la-musica: the title and the endings' themes, under the menus and the summary, where nothing else plays.",
-      "ids": ["music_title", "ending_llegada", "ending_solo", "ending_devuelto"]}
+      "ids": ["music_title", "ending_todos", "ending_llegada", "ending_solo", "ending_devuelto", "ending_nino", "ending_quedaron", "ending_lost"]}
   }
 }

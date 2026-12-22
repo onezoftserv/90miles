@@ -188,8 +188,8 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_quien_2"
 speaker_id = &"senora_del_cayo"
-text_es = "Yo se lo digo al mar por las noches, con los otros. Son muchos ya, pero no me equivoco. Toma, tu agua."
-text_en = "I say it to the sea at night, with the others. There are many by now, but I don't mix them up. Here, your water."
+text_es = "Yo se lo digo al mar por las noches, con los otros. Son muchos ya, pero yo paso lista mejor que el Comité. Toma, tu agua."
+text_en = "I say it to the sea at night, with the others. There are many by now, but I call roll better than the Comité. Here, your water."
 emotion = 2
 
 [sub_resource type="Resource" id="State_senora_cuento_quien"]

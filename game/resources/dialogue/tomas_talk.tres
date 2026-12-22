@@ -119,10 +119,10 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"tomas_chat_2"
 speaker_id = &"tomas"
-text_es = "En el ochenta, en el Mariel, me quedé por mi madre. Me cago en la madre que parió al tiburón que se comió a mi compadre."
-text_en = "In eighty, at Mariel, I stayed for my mother. Damn the mother that bore the shark that ate my compadre."
-text_es_soft = "En el ochenta, en el Mariel, me quedé por mi madre. Maldito sea el tiburón que se comió a mi compadre."
-text_en_soft = "In eighty, at Mariel, I stayed for my mother. Curse the shark that ate my compadre."
+text_es = "En el ochenta, en el Mariel, me quedé por mi madre. Mi compadre se fue con mis zapatos y un tiburón le llevó uno. Me cago en la madre que parió al tiburón."
+text_en = "In eighty, at Mariel, I stayed for my mother. My compadre left in my shoes, and a shark got one of them. Damn the mother that bore that shark."
+text_es_soft = "En el ochenta, en el Mariel, me quedé por mi madre. Mi compadre se fue con mis zapatos y un tiburón le llevó uno. Maldito sea ese tiburón."
+text_en_soft = "In eighty, at Mariel, I stayed for my mother. My compadre left in my shoes, and a shark got one of them. Curse that shark."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_tomas_chat_3"]
@@ -298,8 +298,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_beach_1"), 
 script = ExtResource("3_line")
 id = &"tomas_ending_chair_1"
 speaker_id = &"narrator"
-text_es = "En la silla vacía, la gorra de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y una que no le dio tiempo a escribir."
-text_en = "On the empty chair, Tomás's cap, with three dates written inside in ballpoint: 1994, 2005, and one he never had time to write."
+text_es = "En la silla vacía, la gorra de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y la tercera sin el día, pero ya con la mala palabra."
+text_en = "On the empty chair, Tomás's cap, with three dates written inside in ballpoint: 1994, 2005, and the third with no day yet, but the swear word already in place."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -399,10 +399,10 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_full")])
 script = ExtResource("3_line")
 id = &"tomas_food_refused"
 speaker_id = &"tomas"
-text_es = "¿Eso? En el noventa y cuatro vi a uno comerse eso en una cámara de tractor. No llegó, carajo."
-text_en = "That? In ninety-four I saw a man eat that on a tractor inner tube. He didn't make it, carajo."
-text_es_soft = "¿Eso? En el noventa y cuatro vi a uno comerse eso en una cámara de tractor. No llegó."
-text_en_soft = "That? In ninety-four I saw a man eat that on a tractor inner tube. He didn't make it."
+text_es = "¿Eso? En el noventa y cuatro vi a uno comerse eso en una cámara de tractor. Se enteró el Estrecho entero, carajo."
+text_en = "That? In ninety-four I saw a man eat that on a tractor inner tube. The whole Straits found out, carajo."
+text_es_soft = "¿Eso? En el noventa y cuatro vi a uno comerse eso en una cámara de tractor. Se enteró el Estrecho entero."
+text_en_soft = "That? In ninety-four I saw a man eat that on a tractor inner tube. The whole Straits found out."
 emotion = 4
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -455,8 +455,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 script = ExtResource("3_line")
 id = &"tomas_ending_alone"
 speaker_id = &"narrator"
-text_es = "Tomás llevaba tres fechas en la gorra, y a la última le faltaba el día. Preguntas qué día es hoy y te lo apuntas en la mano."
-text_en = "Tomás kept three dates in his cap, and the last one was missing its day. You ask what day it is and write it on your hand."
+text_es = "Tomás llevaba tres fechas en la gorra, y a la última le faltaba el día. Preguntas qué día es hoy y te lo apuntas en la mano, con su mala palabra al lao, como Tomás manda."
+text_en = "Tomás kept three dates in his cap, and the last one was missing its day. You ask what day it is and write it on your hand, with a swear word beside it, by order of Tomás."
 
 [sub_resource type="Resource" id="State_ending_alone"]
 script = ExtResource("2_state")

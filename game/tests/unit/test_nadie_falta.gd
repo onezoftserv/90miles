@@ -11,8 +11,8 @@ const DAYANA: StringName = &"dayana"
 const ALIVE: String = "companion_%s_alive"
 ## The longest page there was before (Dayana's calls in English); no page of a companion is longer.
 const PAGE_CHARS: int = 240
-const PAPO_ALONE_ES: String = "En la gasolinera hay un carro que no arranca. Por poco dices que conoces a uno que en diez minutos lo deja nuevo."
-const DAYANA_CALLS_ES: String = "Dayana pide un teléfono prestado y hace primero la llamada mala. Las buenas las deja pa'l final, pa' que la voz le aguante."
+const PAPO_ALONE_ES: String = "En la gasolinera hay un carro que no arranca. Le das dos palmadas al capó, como hacía Papo, y arranca. «Cosa de na'», dices."
+const DAYANA_CALLS_ES: String = "Dayana pide un teléfono prestado y hace primero la llamada mala, sentá y sin apuro. En las buenas grita tanto que ni falta le hacía el teléfono."
 
 
 # Every NPC of the content who can travel with the party.

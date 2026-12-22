@@ -114,7 +114,7 @@ func test_a_line_that_names_a_way_has_somewhere_to_point() -> void:
 			if variant.landing_line("es").contains(VariantWatch.HEADING):
 				pointing += 1
 				assert_false(variant.signature_poi_id.is_empty() and chain.signature_poi_id.is_empty(), "%s" % variant.id)
-	assert_eq(pointing, 6, "the hotel's, and pa-donde-queda's five")
+	assert_eq(pointing, 7, "the hotel's, pa-donde-queda's five and the yacht graveyard's")
 
 
 func test_what_the_storm_does_under_a_screen_is_told_after_it() -> void:

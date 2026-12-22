@@ -199,6 +199,19 @@ func test_the_patrol_layer_rises_as_the_boat_nears_and_drops_under_the_danger_st
 	assert_almost_eq(AudioManager.music_target(tuning.patrol_id), tuning.patrol_level_in_danger, 0.0001)
 
 
+## la-banda: the march and the conga are whole pieces, each in its own key.
+func test_one_score_plays_at_a_time() -> void:
+	boat.state_id = PatrolRoute.State.LAP
+	boat.position = body.global_position + Vector2(4.0 * TILE, 0.0)
+	music.step(0.1)
+	assert_eq(AudioManager.music_target(tuning.patrol_id), 1.0)
+	assert_eq(AudioManager.music_target(tuning.danger_id), 0.0)
+	boat.state_id = PatrolRoute.State.CHASE
+	_run(1.0)
+	assert_eq(AudioManager.music_target(tuning.danger_id), tuning.danger_level)
+	assert_eq(AudioManager.music_target(tuning.patrol_id), 0.0, "the conga silences the march")
+
+
 # --- no simulation change ---------------------------------------------------------------------------
 
 func test_the_music_writes_nothing_to_the_boat_the_creatures_or_the_body() -> void:

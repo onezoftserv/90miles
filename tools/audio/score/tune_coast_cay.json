@@ -1,0 +1,105 @@
+{
+ "id": "tune_coast_cay",
+ "about": "The coast cay: a cha-cha-chá in F for flute and violins, the dance of people who have seen a tour boat go by. The bell keeps time and the scraper says the name of the dance.",
+ "bpm": 118,
+ "clave": "2-3",
+ "seed": 12,
+ "room": "sala",
+ "form": ["intro", "A", "B", "C", "A2"],
+ "band": {
+  "flute": {
+   "db": -1
+  },
+  "violins": {
+   "play": "violins_guajeo",
+   "db": -11,
+   "center": 70
+  },
+  "strings": {
+   "voice": "violins",
+   "db": -3
+  },
+  "piano": {
+   "play": "piano_cha",
+   "db": -11,
+   "center": 64,
+   "gate": 0.5
+  },
+  "bass": {
+   "play": "bass_cha",
+   "db": -4
+  },
+  "conga": {
+   "play": "conga_cha",
+   "db": -6.5
+  },
+  "guiro": {
+   "play": "guiro_cha",
+   "db": -10
+  },
+  "bell": {
+   "voice": "campana_neck",
+   "play": "campana_cha",
+   "db": -10
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Gm7 | C7 | Gm7 | C7",
+   "who": ["piano", "bass", "conga", "guiro", "bell"],
+   "lines": {"strings": "rw | rh rq C5e C5e | D5q re F5e re G5e re F5e | E5q rq G5e G5e G5q"},
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Gm7 | C7 | Gm7 | C7",
+    "F | Dm | Gm7 | C7"],
+   "who": ["violins", "piano", "bass", "conga", "guiro", "bell"],
+   "lines": {
+    "flute": [
+     "D5q G5q F5e D5e re Bb4e | C5q. E5e G5q rq | D5q G5q A5e Bb5e re G5e | E5q. G5e C6q rq",
+     "A5q A5q G5e F5e re C5e | D5q. F5e A5q rq | Bb5q A5e G5e F5q D5q | E5q D5e C5e rq C5e C5e"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Bb | C7 | Am7 | Dm7",
+    "Gm7 | C7 | F | F"],
+   "who": ["piano", "bass", "conga", "guiro", "bell"],
+   "lines": {
+    "strings": [
+     "D5h F5q. D5e | E5h G5q. E5e | E5q. C5e A4q C5q | D5q. F5e A5h",
+     "Bb5q. A5e G5q F5q | E5q. F5e G5h | A5q F5e C5e A4q C5q | F5h re C5e D5e E5e"],
+    "flute": [
+     "rw | rh re C6e E6e C6e | rw | rh re A5e D6e F6e",
+     "rw | rh re Bb5e G5e E5e | rw | rw"]
+   }
+  },
+  "C": {
+   "chords": [
+    "Gm7 | C7 | Gm7 | C7",
+    "Gm7 | C7 | Gm7 | C7"],
+   "who": ["violins", "piano", "bass", "conga", "guiro", "bell"],
+   "lines": {
+    "flute": [
+     "re G5e Bb5e D6e re Bb5e G5q | re G5e Bb5e A5e G5q E5q | F5e G5e re F5e D5q Bb4q | C5e D5e E5e G5e Bb5q G5q",
+     "D6q. Bb5e G5q D5q | C6q. Bb5e G5e E5e C5q | re D5e G5e A5e Bb5e A5e G5e D5e | E5q G5q C6q rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Gm7 | C7 | Gm7 | C7",
+    "F | Dm | Gm7 | C7 F"],
+   "who": ["piano", "bass", "conga", "guiro", "bell"],
+   "lines": {
+    "flute": [
+     "D6q G6q F6e D6e re Bb5e | C6q. E6e G6q rq | D6q G6q A6e Bb6e re G6e | E6q. G6e C7q rq",
+     "A6q A6q G6e F6e re C6e | D6q. F6e A6q rq | Bb6q A6e G6e F6q D6q | E6q G6e E6e F6q rq"],
+    "strings": [
+     "rh Bb4q D5q | rh rq E5e E5e | rh F5q G5q | rh rq G5e G5e",
+     "rh F4q A4q | rh rq F5e F5e | D5q C5e Bb4e A4q Bb4q | G4q Bb4e G4e A4q rq"]
+   },
+   "levels": {"flute": -2}
+  }
+ }
+}

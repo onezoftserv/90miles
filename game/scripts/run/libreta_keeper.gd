@@ -172,7 +172,7 @@ func close_run(summary: RunSummary) -> void:
 		land()
 		# el-recomendado: a run that landed opens the hard background on this install, for good.
 		if perfil.keep_win():
-			summary.new_backgrounds = _opened_backgrounds()
+			summary.prizes.append_array(_opened_backgrounds())
 	var kept: Libreta = book()
 	for entry: Dictionary in kept.entries:
 		summary.libreta.append(_page(entry, locale))
@@ -191,22 +191,23 @@ func close_run(summary: RunSummary) -> void:
 	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
 	summary.experiencia_before = perfil.experiencia_level
 	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed)
-	var recuerdos := RecuerdosKeeper.of(session)
-	if recuerdos != null:
-		recuerdos.close_run(summary)
+	# el-premio-en-la-mano: the album first, so a creature killed this run opens its keepsake tonight.
 	var album := AlbumKeeper.of(session)
 	if album != null:
 		album.close_run(summary)
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.close_run(summary)
 
 
-# lo-ganado: the names of the backgrounds a first landing opens.
-static func _opened_backgrounds() -> Array[String]:
-	var names: Array[String] = []
+# lo-ganado: the backgrounds a first landing opens.
+static func _opened_backgrounds() -> Array[RunPrize]:
+	var opened: Array[RunPrize] = []
 	for id: StringName in GameState.content.list_ids(&"backgrounds"):
 		var data := GameState.content.get_entry(&"backgrounds", id) as BackgroundData
 		if data != null and data.needs_win:
-			names.append(Habla.field(data, "name"))
-	return names
+			opened.append(RunPrize.oficio(data))
+	return opened
 
 
 ## The sandbar note's sign, or null when this island has none.

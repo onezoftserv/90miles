@@ -12,15 +12,8 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 ## (AudioManager.set_music_level), so a missing stem never breaks a run.
 @export var danger_id: StringName = &"music_danger"
 @export var patrol_id: StringName = &"music_patrol"
-## The calm bed, when Milestone G brings one: it plays while there is no danger. Empty: silence.
-@export var calm_id: StringName = &""
 ## Loop levels (0 to 1, on top of each stem's bank level).
 @export_range(0.0, 1.0, 0.01) var danger_level: float = 1.0
-@export_range(0.0, 1.0, 0.01) var calm_level: float = 1.0
-## The calm bed's level while the danger stem plays.
-@export_range(0.0, 1.0, 0.01) var calm_level_in_danger: float = 0.0
-## el-ambiente: the calm bed plays only at night on an island (the night stem); false: always.
-@export var calm_night_only: bool = false
 ## el-ambiente: the boss stem, while a boss's bar shows for the viewer; it takes the danger stem's
 ## place (the danger and patrol stems are silent under it). Empty: no boss music.
 @export var boss_id: StringName = &""
@@ -62,8 +55,9 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 ## more than `patrol_step_slack` of a step past the edge (so a boat at an edge does not flutter).
 @export var patrol_steps: int = 4
 @export_range(0.0, 0.49, 0.01) var patrol_step_slack: float = 0.25
-## The layer's level is multiplied by this while the danger stem plays.
-@export_range(0.0, 1.0, 0.01) var patrol_level_in_danger: float = 0.6
+## The layer's level is multiplied by this while the danger stem plays: 0 since la-banda, when both became
+## whole pieces of music that cannot sound together.
+@export_range(0.0, 1.0, 0.01) var patrol_level_in_danger: float = 0.0
 
 
 ## The key a creature's state is listed under.

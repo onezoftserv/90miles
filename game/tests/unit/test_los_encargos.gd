@@ -17,11 +17,11 @@ const LIED: StringName = &"yunior_tio_callado_done"
 const ALIVE: StringName = &"companion_yunior_alive"
 const BEACH_PHONE: String = "En la arena, el teléfono de Yunior coge señal. Entra un mensaje de su mamá: «Vi el timbrazo. Avísame cuando llegues»."
 const BEACH_WATCH: String = "En la muñeca lleva el reloj de su tío, con dos vueltas de correa. Le da cuerda: todavía camina."
-const BEACH_CAP: String = "Antes de subir la playa, Yunior se vira pa'l mar a ver si aparece una gorra azul. Nadie le dice na'."
+const BEACH_CAP: String = "Antes de subir la playa, Yunior le deja un recao a la orilla: si llega uno con una gorra azul, que él va alante, y que traiga la pizza."
 const DECK_CALL: String = "Frente a la Florida, el teléfono de Yunior coge una rayita y suena. Es su mamá."
-const DECK_VOICE: String = "—Mami, nos viraron. Pero 'toy vivo, mami. 'Toy vivo."
-const CHAIR: String = "En la silla vacía hay un teléfono con la pantalla rajada, puesto al sol pa' que cargue."
-const CHAIR_CHARGED: String = "En la silla vacía, un teléfono rajado con su cargador solar al sol. Tiene carga. Nadie se atreve a mirar la última llamada."
+const DECK_VOICE: String = "—Mami, nos viraron. Pero 'toy vivo, mami. Y aquí dan galletas."
+const CHAIR: String = "En la silla vacía hay un teléfono con la pantalla rajada, puesto al sol pa' que cargue. No carga. «Bueno, pero el sol hay que aprovecharlo», diría Yunior."
+const CHAIR_CHARGED: String = "En la silla vacía, un teléfono rajado con su cargador solar al sol. Cien por ciento. Lo que hubiera hablao ese muchacho con cien por ciento."
 
 var npc: NpcData
 var rig: PeopleRig = PeopleRig.new(self, "test_los_encargos")
