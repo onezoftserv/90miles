@@ -33,6 +33,7 @@ spots = Dictionary[StringName, Vector2i]({
 &"anchor": Vector2i(3, 3),
 &"aviso": Vector2i(10, 3),
 &"cofre": Vector2i(12, 1),
+&"farol": Vector2i(16, 1),
 &"maquinas": Vector2i(17, 3),
 &"motor": Vector2i(21, 5),
 &"planchas": Vector2i(7, 8)
