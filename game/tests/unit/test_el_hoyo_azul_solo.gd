@@ -159,7 +159,7 @@ func test_the_lone_player_says_the_holes_line_once_and_the_map_names_it() -> voi
 		earlier.free()
 	watch.step(VariantWatch.DELAY_S + 0.1)
 	assert_eq(watch.told, [HOLE] as Array[StringName], "told once")
-	assert_eq(watch.last_line, hole.landing_line_es)
+	assert_eq(watch.last_line, hole.landing_line_es.replace(VariantWatch.HEADING, "este"), "with the way it lies on this seed")
 	watch.step(60.0)
 	assert_eq(watch.told.size(), 1, "once only")
 	# The map's keeper looks every quarter second; one look now, so the page reads the island landed

@@ -52,8 +52,8 @@ func test_the_lighthouse_lists_the_dark_lighthouse() -> void:
 
 func test_the_landing_line_is_cuban_speech_in_both_languages() -> void:
 	var dark: ChainVariantData = chain.variant(DARK)
-	assert_eq(dark.landing_line("es"), "Esa casa 'tá a oscuras... Aquí no queda nadie.")
-	assert_eq(dark.landing_line("en"), "That house is dark... Nobody's left here.")
+	assert_eq(dark.landing_line("es"), "La casa del farero, allá pa'l {rumbo}, 'tá a oscuras... Ahí no queda nadie.")
+	assert_eq(dark.landing_line("en"), "The lighthouse keeper's house, off to the {rumbo}, is dark... Nobody's left there.")
 	for line: String in [dark.landing_line_es, dark.landing_line_en, dark.description_es]:
 		assert_false(line.is_empty())
 	var digits := RegEx.create_from_string("[0-9]")

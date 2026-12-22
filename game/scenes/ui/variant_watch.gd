@@ -10,11 +10,12 @@ extends Node
 ## same on the host, a client and a solo player.
 ## el-parte-del-ciclon: it waits for the crossing's black to clear and for whatever the player is saying
 ## to be over (the hurricane's warning), and a line that holds `{rumbo}` names which way the island's
-## signature POI lies from the landing.
+## signature POI lies from the landing (pa-donde-queda: every island whose line speaks of a place that is
+## out of the picture there).
 
 ## Seconds the island stands before the line, so the landing has settled (the fork's words wait 3 s).
 const DELAY_S: float = 1.5
-## Stands in a landing line for the way to the island's signature POI: "norte", "sur", "este", "oeste".
+## Stands in a landing line for the way to the island's signature POI: "norte", "noreste", "este"...
 const HEADING: String = "{rumbo}"
 ## The least the bubble or the notice shows, in seconds; a longer line shows for its reading time.
 const LINE_S: float = 4.0
@@ -117,8 +118,16 @@ func _heading_key() -> StringName:
 	return heading_key(built.poi_cells[poi] - built.landing_cells()[0])
 
 
-## The words key for the way `offset` points (cells, y down the screen): the longer of its two sides.
+## The words key for the way `offset` points (cells, y down the screen): the longer of its two sides, or
+## between the two where the shorter is at least half the longer (pa-donde-queda: "pa'l este" sent the
+## party past a house that lay as far to the south).
 static func heading_key(offset: Vector2i) -> StringName:
-	if absi(offset.x) > absi(offset.y):
-		return &"heading_east" if offset.x > 0 else &"heading_west"
-	return &"heading_south" if offset.y > 0 else &"heading_north"
+	var across: int = absi(offset.x)
+	var along: int = absi(offset.y)
+	var side: String = "east" if offset.x > 0 else "west"
+	var end: String = "south" if offset.y > 0 else "north"
+	if along * 2 < across:
+		return StringName("heading_%s" % side)
+	if across * 2 < along or across == 0:
+		return StringName("heading_%s" % end)
+	return StringName("heading_%s%s" % [end, side])
