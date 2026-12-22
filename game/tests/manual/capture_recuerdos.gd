@@ -2,7 +2,7 @@ extends Node
 ## Manual capture for los-recuerdos, la-herencia, los-puntos and la-bitacora: the title screen and
 ## the Recuerdos page with a staged profile. Needs a real renderer (never headless, never in CI):
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --resolution 640x360 res://tests/manual/capture_recuerdos.tscn -- --out=<dir>
-## Saves title.png and recuerdos.png (the staged profile: level 3, five runs, three keepsakes open
+## Saves title.png and recuerdos.png (the staged profile: level 3, five runs, five keepsakes open
 ## and one chosen, carried skills, points and the log).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -25,7 +25,7 @@ func _ready() -> void:
 		perfil.keep_run(i == 3, [2, 3, 4, 6, 3][i])
 		perfil.log_run([2, 3, 4, 6, 3][i], [1, 2, 3, 4, 2][i], i == 3, ["Sed", "Tiburón", "Se ahogó", "", "Guardacostas"][i])
 	perfil.experiencia_level = 3
-	perfil.keepsakes = PackedStringArray(["foto_familia", "medalla_caridad", "llave_almendron"])
+	perfil.keepsakes = PackedStringArray(["casete_son", "foto_familia", "medalla_caridad", "llave_almendron", "pedazo_mapa"])
 	perfil.chosen_keepsakes = PackedStringArray(["medalla_caridad"])
 	perfil.carried_xp = {2: 30, 1: 12} as Dictionary[int, int]
 	perfil.taught_recipes = PackedStringArray(["raft_calafateo"])

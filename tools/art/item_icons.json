@@ -146,6 +146,9 @@
     {"id": "bitacora_guardia", "hand": "bitacora_guardia.png"},
     {"id": "dominoes", "hand": "dominoes.png"},
     {"id": "fardo", "hand": "fardo.png"},
-    {"id": "lista_de_caridad", "hand": "lista_de_caridad.png"}
+    {"id": "lista_de_caridad", "hand": "lista_de_caridad.png"},
+    {"id": "pedazo_mapa", "hand": "pedazo_mapa.png"},
+    {"id": "pelota_firmada", "hand": "pelota_firmada.png"},
+    {"id": "casete_son", "hand": "casete_son.png"}
   ]
 }

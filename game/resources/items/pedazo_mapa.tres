@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pedazo_mapa.png" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Effect_reveal"]
+script = ExtResource("3_effect")
+kind = 22
+count = 1
+delay_s = 15.0
+limit = 3
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([7])
+island_arrival_effects = Array[ExtResource("3_effect")]([SubResource("Effect_reveal")])
+unlock = 6
+unlock_chain_family = 6
+unlock_hint_es = "Llega al cayo del ciclón."
+unlock_hint_en = "Reach the storm key."
+effect_es = "Una vez por travesía te enseña una salida escondida."
+effect_en = "Once a run it shows you a hidden way off an island."
+id = &"pedazo_mapa"
+name_es = "Pedazo de mapa"
+name_en = "Piece of a map"
+short_name_es = "mapa"
+short_name_en = "map"

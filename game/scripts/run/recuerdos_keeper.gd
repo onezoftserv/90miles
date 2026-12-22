@@ -29,6 +29,8 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	made.session = keeper.session
 	made.perfil = keeper.perfil
 	keeper.travel.add_child(made)
+	keeper.travel.island_loaded.connect(made._on_island_loaded)
+	made.reached(keeper.travel.chain_family())
 	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
 	if scene != null:
 		scene.scene_started.connect(made._on_capture_scene)
@@ -90,6 +92,29 @@ func crossed(finished: CrossingResult) -> void:
 	count(Perfil.ROUTE_COUNT % String(finished.route_id))
 
 
+## los-recuerdos-que-faltan: the party reached an island of `family` (a DataEnums.ChainFamily; anything
+## below 0, no island, counts nothing).
+func reached(family: int) -> void:
+	if family >= 0:
+		count(Perfil.FAMILY_COUNT % family)
+
+
+func _on_island_loaded(loaded: SandbarIsland) -> void:
+	if loaded != null and loaded.layout != null and not loaded.layout.off_graph:
+		reached(loaded.layout.chain_family)
+
+
+# The run landed: who this peer's player was, and which companions came ashore with the party.
+func _count_landing(summary: RunSummary) -> void:
+	if not summary.landed:
+		return
+	if _body != null and is_instance_valid(_body) and not _body.background_id.is_empty():
+		count(Perfil.LANDED_AS_COUNT % String(_body.background_id))
+	for id: StringName in summary.companion_fates:
+		if summary.companion_fates[id] == EndingRoleData.NpcEndState.ARRIVED:
+			count(Perfil.NPC_LANDED_COUNT % String(id))
+
+
 ## The run is over (from LibretaKeeper.close_run, after the run was counted): the counts go to the
 ## profile, the keepsakes the record earned open, so do those a favour opened (la-foto: the run's
 ## `keepsake_<id>` flags), and `summary` names them. A second call changes nothing.
@@ -97,6 +122,7 @@ func close_run(summary: RunSummary) -> void:
 	if _closed or perfil == null:
 		return
 	_closed = true
+	_count_landing(summary)
 	for key: String in run_counts:
 		perfil.add_count(key, run_counts[key])
 	# la-herencia: what this peer's player learned goes to the profile.

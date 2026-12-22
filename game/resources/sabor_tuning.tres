@@ -55,6 +55,9 @@ own_fill_per_s = 0.6
 idle_grace_s = 60.0
 decay_per_s = 0.2
 instrument_sources = Array[StringName]([&"maracas"])
+tape_songs = Dictionary[StringName, StringName]({
+&"casete_son": &"son"
+})
 sync_s = 1.0
 sync_step = 2.0
 call_show_s = 4.0

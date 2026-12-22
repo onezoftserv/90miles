@@ -84,6 +84,20 @@ static func chain_variant_of(actor: Node) -> StringName:
 	return &""
 
 
+## los-recuerdos-que-faltan: whether `player` has `perk`, by their background (the Músico plays songs)
+## or by a keepsake they carry (the casete does it for them).
+static func has_perk(player: PlayerBody, perk: DataEnums.Perk) -> bool:
+	if player == null or perk == DataEnums.Perk.NONE:
+		return false
+	var background := GameState.content.get_entry(&"backgrounds", player.background_id) as BackgroundData if not player.background_id.is_empty() else null
+	if background != null and background.perks.has(perk):
+		return true
+	for keepsake: KeepsakeData in Recuerdos.carried(player):
+		if keepsake.granted_perks.has(perk) and all_hold(keepsake.perk_conditions, player):
+			return true
+	return false
+
+
 ## A player who can speak for the party: standing, so not downed, in a last stand or dead.
 static func can_speak(player: PlayerBody) -> bool:
 	return player.meters == null or not (player.meters.downed or player.meters.last_stand or player.meters.dead)
@@ -110,6 +124,14 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 						return true
 				return false
 			return actor.background_id == condition.ref_id
+		K.PERK_PRESENT:
+			# los-recuerdos-que-faltan: a perk of the background or of a keepsake carried, read as above.
+			if condition.scope == ConditionData.Scope.PARTY and not party.is_empty():
+				for player: PlayerBody in party:
+					if is_instance_valid(player) and has_perk(player, condition.perk):
+						return true
+				return false
+			return has_perk(actor, condition.perk)
 		K.FLAG_SET:
 			var session := CoopSession.of(actor)
 			return session != null and not condition.ref_id.is_empty() and session.run_record.has_flag(condition.ref_id)

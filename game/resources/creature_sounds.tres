@@ -24,7 +24,9 @@ sighting_sound_ids = Dictionary[StringName, StringName]({
 carrier_freed_id = &"net_cut"
 carrier_fed_id = &"munch"
 noise_sound_ids = Dictionary[StringName, StringName]({
-&"botija": &"botija_note"
+&"botija": &"botija_note",
+&"casete_son": &"radio_sintonia",
+&"pelota_firmada": &"swing"
 })
 stove_lit_id = &"fire_light"
 stove_scan_s = 0.5

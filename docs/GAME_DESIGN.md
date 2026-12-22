@@ -329,8 +329,9 @@ Permadeath per run. Between runs you unlock **memories**: keepsakes you can star
 | Cuchillo del abuelo | Start with a knife | Kill a shark |
 | Medalla de la Caridad | One free revive per run, solo included (`survival-meters` defines how) | Save La Vieja's quest |
 | Nudo del pescador | Rafts 15% stronger | Cross 3 times by raft |
-| Pedazo de mapa | Reveals one route on island 1 | Reach the storm key |
-| Cassette de Los Van Van | Music works without a Músico | Finish with a Músico |
+| Pedazo de mapa | Once a run, reveals one hidden route (15 s after landing, on the first island that hides one) | Reach the storm key |
+| Casete de son | Plays a *son* without a Músico, once a day | Land as a Músico |
+| Pelota firmada | Ánimo +10 to everyone near when thrown, once a day | Yusnavy reaches land |
 | Llave del almendrón | Building ×1.2 for the holder | Cross once by the almendrón |
 | Pluma de galleguito | Gulls never steal from the holder (island gulls and the final galleguito) | Be returned (*Devuelto*) once |
 
