@@ -201,15 +201,30 @@ func test_each_row_is_label_then_bar_box_then_value_on_a_fixed_grid() -> void:
 		var label := bar.label.get_global_rect()
 		var box := bar.box.get_global_rect()
 		var value := bar.value_label.get_global_rect()
-		assert_eq(label.size.x, 56.0, "%s: a 56 px label column" % bar.label_text)
-		assert_eq(box.size, Vector2(40.0, 7.0), "%s: a 40x7 bar box" % bar.label_text)
-		assert_eq(bar.bar.size, MeterBar.FILL_SIZE, "%s: a 38x5 fill area" % bar.label_text)
+		assert_eq(label.size.x, 38.0, "%s: a 38 px label column" % bar.label_text)
+		assert_lte(HudStyle.text_px(bar.label.text), 38.0, "%s: whole in it" % bar.label_text)
+		assert_eq(box.size, Vector2(50.0, 7.0), "%s: a 50x7 bar box" % bar.label_text)
+		assert_eq(bar.bar.size, MeterBar.FILL_SIZE, "%s: a 48x5 fill area" % bar.label_text)
 		assert_lte(label.end.x, box.position.x, "%s: the label left of its bar" % bar.label_text)
 		assert_lte(box.end.x, value.position.x, "%s: the value right of it" % bar.label_text)
 		assert_false(label.intersects(box), "%s: no label pixel on the bar" % bar.label_text)
 		if first_box_x < 0.0:
 			first_box_x = box.position.x
 		assert_eq(box.position.x, first_box_x, "%s: every bar at the same x" % bar.label_text)
+
+
+# el-tablero: a picture of its own before each word, so a meter is found without reading.
+func test_each_meter_has_its_own_picture() -> void:
+	await wait_process_frames(2)
+	var seen: Array[String] = []
+	for bar: MeterBar in hud.bars():
+		assert_not_null(bar.icon_texture, bar.label_text)
+		if bar.icon_texture == null:
+			continue
+		assert_eq(bar.icon_texture.get_size(), Vector2(7.0, 7.0), bar.label_text)
+		assert_false(seen.has(bar.icon_texture.resource_path), "%s: not another meter's" % bar.label_text)
+		seen.append(bar.icon_texture.resource_path)
+		assert_gte(bar.label.get_global_rect().position.x - bar.get_global_rect().position.x, 9.0, "%s: the picture's cell before the word" % bar.label_text)
 
 
 func test_each_bar_fills_from_its_ramp_over_its_darkest_step() -> void:
@@ -266,21 +281,21 @@ func test_a_sliver_is_a_shade_column_and_a_half_pixel_rounds_up() -> void:
 	var thirst := hud.bar_for(M.THIRST)
 	meters.thirst = 1.0
 	var edge: Array = thirst.edge_column()
-	assert_eq(edge[0], 0.0, "0.38 px: one shade column at x 0")
+	assert_eq(edge[0], 0.0, "0.48 px: one shade column at x 0")
 	assert_eq(thirst.full_columns(), 0)
 	meters.thirst = 50.0
-	assert_eq(thirst.edge_column()[0], -1.0, "19 px: whole columns only")
-	assert_eq(thirst.full_columns(), 19)
+	assert_eq(thirst.edge_column()[0], -1.0, "24 px: whole columns only")
+	assert_eq(thirst.full_columns(), 24)
 	meters.thirst = 99.0
-	assert_eq(thirst.edge_column()[0], -1.0, "37.62 px: the engine rounds up")
-	assert_eq(thirst.full_columns(), 38)
+	assert_eq(thirst.edge_column()[0], -1.0, "47.52 px: the engine rounds up")
+	assert_eq(thirst.full_columns(), 48)
 
 
 # hud-clarity: the heat bar's old tick at 75 became notches at 50 and 75 just outside the box.
 func test_the_heat_bar_marks_50_and_75() -> void:
 	var heat := hud.bar_for(M.HEAT)
 	assert_null(heat.bar.get_node_or_null(^"Tick"), "no tick inside the bar")
-	assert_eq(heat.notch_xs(), [19.0, 28.0] as Array[float], "50 and 75 of 100 on 38 px")
+	assert_eq(heat.notch_xs(), [24.0, 36.0] as Array[float], "50 and 75 of 100 on 48 px")
 	assert_eq(hud.bar_for(M.THIRST).notch_xs(), [] as Array[float], "heat only")
 
 

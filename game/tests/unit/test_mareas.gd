@@ -420,7 +420,7 @@ func test_the_clock_row_shows_the_tide() -> void:
 	var at := Rect2(mark.global_position - Vector2.ONE, TideMark.MARK_SIZE + Vector2(2.0, 2.0))
 	assert_false(at.intersects(window.get_global_rect()), "clear of the clock window")
 	assert_gte(at.position.x, 136.0, "clear of the meters window")
-	assert_almost_eq(at.end.x, window.get_global_rect().position.x - 1.0, 0.5)
+	assert_almost_eq(at.end.x, window.get_global_rect().position.x - TideMark.GAP_PX + 1.0, 0.5)
 	# No tide, no mark (a crossing has no keeper).
 	session.remove_child(keeper)
 	keeper.queue_free()

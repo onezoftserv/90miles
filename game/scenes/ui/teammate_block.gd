@@ -1,13 +1,13 @@
 class_name TeammateBlock
 extends VBoxContainer
 ## One teammate in the HUD's top-right list (ui-shell "HUD layout", "Teammate state word";
-## hud-window-kit design D7, owner answer B1): a 128x20 block of two 10 px lines. The first line is
-## the teammate's name, whole (16 glyphs fit); the second a 6x6 chip in the teammate's clothing base
-## colour, a 22x6 health bar on the Salud ramp and the state word ("Caído" and "Muerto" in the alert
+## hud-window-kit design D7, owner answer B1; el-tablero): a 104x20 block of two 10 px lines. The first
+## line is a 6x6 chip in the teammate's clothing base colour and the teammate's name, whole (16 letters
+## fit); the second a 34x6 health bar on the Salud ramp and the state word ("Caído" and "Muerto" in the alert
 ## red, "Desconectado" and "Sin señal" in grey). Brogue's sidebar gives every ally the player's health row and a state
 ## line (`printMonsterInfo`); SPD's `HealthBar.level` rounds a sliver of health up to a whole pixel.
 ## la-travesia (ui-shell "Teammates show thirst"): the bar cell stacks two bars, health over a
-## thinner thirst bar on the Sed ramp (22x6 over 22x4, sharing a 1 px line), from the thirst every
+## thinner thirst bar on the Sed ramp (34x6 over 34x4, sharing a 1 px line), from the thirst every
 ## peer already receives; a dead teammate shows none.
 ## It only shows what RunHud hands it; it never reads the session.
 
@@ -32,8 +32,8 @@ var state: String = ""
 var thirst: float = 0.0
 var thirst_shown: bool = false
 
-@onready var name_label: Label = $Name
-@onready var chip: ColorRect = $Row/ChipCell/Ring/Chip
+@onready var name_label: Label = $Head/Name
+@onready var chip: ColorRect = $Head/ChipCell/Ring/Chip
 @onready var bar: ProgressBar = $Row/BarCell/Bar
 @onready var state_label: Label = $Row/State
 @onready var thirst_box: Control = $Row/BarCell/Thirst
