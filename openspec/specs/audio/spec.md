@@ -168,7 +168,7 @@ The work radio SHALL read only state the peer already holds, SHALL write nothing
 - **THEN** it is equal on every frame
 
 ### Requirement: A noise with a sound is heard on every screen
-The creature cues' tuning SHALL map noise sources to one-shot sounds of the standard bank (the botija's `botija` to `botija_note`). When a noise whose source the map names is made on the host's world bus, the host SHALL tell every peer its place and source, once, and each peer, the host included, SHALL play the mapped sound placed from its own player as the world's cues are (at the bank level within the near distance, fading to the far level at the hearing distance, nothing beyond). A noise whose source the map does not name is told to nobody. The message changes nothing in the simulation: no meter, item, creature or patrol reads it. With exactly 1 player, offline, the lone player hears the sound from their own noise, with no message sent.
+The creature cues' tuning SHALL map noise sources to one-shot sounds of the standard bank (the botija's `botija` to `botija_note`, the conch horn's `conch_horn` to `guamo`). When such a noise is made on the host's world bus, the host SHALL tell every peer its place and source, once, and each peer, the host included, SHALL play the mapped sound placed from its own player as the world's cues are, and nothing beyond the hearing distance. Any other noise is told to nobody. Nothing in the simulation reads the message. A lone offline player hears their own, with no message sent.
 
 #### Scenario: Solo hears their own note
 - **GIVEN** one offline player who plays the botija at a lit fire
@@ -178,7 +178,17 @@ The creature cues' tuning SHALL map noise sources to one-shot sounds of the stan
 #### Scenario: A client hears the host's note, and a far one does not
 - **GIVEN** a host playing the botija, a client 3 tiles away and a second client beyond the hearing distance
 - **WHEN** the note's noise is made
-- **THEN** the first client plays `botija_note` once and the second plays nothing; a noise with an unmapped source (the guamo's) reaches neither client
+- **THEN** the first client plays `botija_note` once and the second plays nothing; a noise with an unmapped source reaches neither client
+
+#### Scenario: Solo, the conch horn sounds
+- **GIVEN** one offline player with a conch horn
+- **WHEN** they blow it
+- **THEN** `guamo` is played once on their screen
+
+#### Scenario: A teammate hears the horn
+- **GIVEN** a host who blows the conch horn, a client 6 tiles away and another 56 tiles away
+- **WHEN** the noise is made
+- **THEN** the first client plays `guamo` once and the second plays nothing
 
 ### Requirement: Sounds are data
 Every sound the game plays SHALL be listed by id in one sound bank content file, with its audio file, bus (Efectos, Ambiente or Música), level, loop flag, random pitch spread and shortest repeat interval. The cue thresholds (motor swell, low thirst, thunder interval) SHALL live in the same file. Every id SHALL resolve to a tracked audio file, and every loop's file SHALL loop. Adding, replacing or retuning a sound SHALL edit only content data and the credits, never a script.
