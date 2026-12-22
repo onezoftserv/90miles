@@ -38,6 +38,8 @@ var _volume: float = 1.0
 var _music_target: Dictionary[StringName, float] = {}
 # el-monte-suena: the side each panned loop was last asked for.
 var _loop_pan: Dictionary[StringName, float] = {}
+# las-tomas: the take each sound was last heard in (0 its `stream`, then its `takes`).
+var _last_take: Dictionary[StringName, int] = {}
 ## la-vitrola: the highest turn (SoundData.turn) among the loops asked for now, 0 with none.
 var _turn: int = 0
 ## la-musica-callada: each loop's stream as played, a copy with no resource path (see _loop_stream).
@@ -70,13 +72,24 @@ func play_sfx(id: StringName, db_offset: float = 0.0) -> void:
 		return
 	_last_played_s[id] = now
 	var voice: AudioStreamPlayer = _take_voice()
-	voice.stream = sound.stream
+	voice.stream = _next_take(sound)
 	voice.bus = AudioBuses.name_of(sound.bus)
 	voice.volume_db = sound.volume_db + db_offset
 	voice.pitch_scale = 1.0 + _rng.randf_range(-sound.pitch_spread, sound.pitch_spread)
 	voice.play()
 	_last_voice = voice
 	sfx_played.emit(id)
+
+
+# las-tomas: the file this play is: any of the sound's takes but the one just heard.
+func _next_take(sound: SoundData) -> AudioStream:
+	if sound.takes.is_empty():
+		return sound.stream
+	var number: int = _rng.randi_range(0, sound.takes.size() - 1)
+	if _last_take.has(sound.id) and number >= _last_take[sound.id]:
+		number += 1
+	_last_take[sound.id] = number
+	return sound.stream if number == 0 else sound.takes[number - 1]
 
 
 ## patrol-sounds: plays the one-shot `id` as play_sfx does, heard from one side (`pan`: -1 left, 0

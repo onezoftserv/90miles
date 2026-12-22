@@ -151,6 +151,10 @@ func close_run(summary: RunSummary) -> void:
 	# el-premio-en-la-mano: the islands and people this profile had never met, before they are counted.
 	var sights: RunPrize = RunPrize.sights(_new_families()) if perfil.runs > 1 else null
 	var people: RunPrize = RunPrize.people(_new_people())
+	# antes-de-zarpar: the first landing with this oficio, right after the ending.
+	var landed_as: RunPrize = _first_landing_as()
+	if landed_as != null:
+		summary.prizes.push_front(landed_as)
 	for key: String in run_counts:
 		perfil.add_count(key, run_counts[key])
 	# nadie-empieza-de-cero: what people said this run is the last to be said again.
@@ -196,6 +200,18 @@ func close_run(summary: RunSummary) -> void:
 	for learned: RunPrize in [plants, recipes, sights, people]:
 		if learned != null:
 			summary.prizes.append(learned)
+
+
+# The prize for landing with an oficio that had never landed on this install; null for anything else.
+func _first_landing_as() -> RunPrize:
+	for id: StringName in GameState.content.list_ids(&"backgrounds"):
+		var key: String = Perfil.LANDED_AS_COUNT % String(id)
+		if not run_counts.has(key) or perfil.count_of(key) > 0:
+			continue
+		var left: int = GameState.content.list_ids(&"backgrounds").filter(func(other: StringName) -> bool:
+			return other != id and perfil.count_of(Perfil.LANDED_AS_COUNT % String(other)) == 0).size()
+		return RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", id) as BackgroundData, left)
+	return null
 
 
 # The island families this run reached that no run before it had, in the journey's own order.

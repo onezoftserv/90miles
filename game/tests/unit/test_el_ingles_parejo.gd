@@ -147,6 +147,7 @@ func _one_of_each_prize() -> Array[RunPrize]:
 		RunPrize.recipes(PackedStringArray(["nasa"])),
 		RunPrize.sights([DataEnums.ChainFamily.REEF] as Array[int]),
 		RunPrize.people([&"ramon"] as Array[StringName]),
+		RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", &"pescador") as BackgroundData, 6),
 	] as Array[RunPrize]
 
 
