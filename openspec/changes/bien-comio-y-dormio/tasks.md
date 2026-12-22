@@ -10,4 +10,4 @@
 
 - [x] 2.1 `test_bien_comio_y_dormio.gd` (1 player, offline); `test_food_items.gd` and the tests that held health still.
 - [x] 2.2 The run bot rests a hurt off: `--rest`, the "RUNBOT rest" line, health on landing and on leaving in the stop lines.
-- [ ] 2.3 The run bot on all five parties, before and after (design.md "Measured").
+- [x] 2.3 The run bot on all five parties, before and after (design.md "Measured").
