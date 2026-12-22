@@ -331,8 +331,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"turista_el_coco_active_4"
 speaker_id = &"turista"
-text_es = "El coco está arriba, en la mata. Yo miré el coco. El coco me miró a mí. Ganó el coco."
-text_en = "The coconut is up, in the tree. I looked at the coconut. The coconut looked at me. The coconut won."
+text_es = "El coco vive arriba, en la mata. Yo miré el coco. El coco me miró a mí. Ganó el coco."
+text_en = "The coconut lives up there, in the tree. I looked at the coconut. The coconut looked at me. The coconut won."
 emotion = 1
 
 [sub_resource type="Resource" id="State_turista_el_coco_active"]
@@ -345,8 +345,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_active_1
 script = ExtResource("3_line")
 id = &"turista_el_coco_after_3"
 speaker_id = &"turista"
-text_es = "Mi hermana mandó un mensaje antes de morir la rayita: «Gary, ¿quién usa tu teléfono para llorar?»"
-text_en = "My sister sent a message before the bar died: \"Gary, who is using your phone to cry?\""
+text_es = "Mi hermana mandó un mensaje antes de morir la rayita: «Gary, ¿quién llora en tu teléfono?»"
+text_en = "My sister sent a message before the bar died: \"Gary, who is crying on your phone?\""
 emotion = 5
 
 [sub_resource type="Resource" id="State_turista_el_coco_after"]
