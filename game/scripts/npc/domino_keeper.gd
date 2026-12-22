@@ -85,8 +85,7 @@ func open(hud: RunHud) -> void:
 	panel.locks = self
 	hud.add_child(panel)
 	panel.bind(keeper.session, hud)
-	panel.opened.connect(func() -> void: hud.list_open = true)
-	panel.closed.connect(func() -> void: hud.list_open = false)
+	hud.follow_list(panel)
 
 
 func island_ready() -> void:

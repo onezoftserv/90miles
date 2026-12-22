@@ -59,6 +59,76 @@ func test_the_trade_panel_a_talk_opens_keeps_the_interact_press() -> void:
 	assert_eq(body.inventory.count_id(WOOD), 1, "and it works on the world")
 
 
+func test_the_answer_to_a_choice_holds_the_press_and_the_hud() -> void:
+	var journey := (load(Journey.PATH) as JourneyData).duplicate() as JourneyData
+	journey.islands = [&"sandbar", CHAIN, &"reef_traps"] as Array[StringName]
+	journey.island_miles = PackedInt32Array([0, 35, 50])
+	journey.act_starts = PackedInt32Array([1])
+	journey.stops = [] as Array[JourneyStopData]
+	Journey.use(journey)
+	var shell := rig.shell(3)
+	shell.travel.travel(CHAIN)
+	await wait_until(func() -> bool: return shell.travel.history.current_id() == CHAIN and is_instance_valid(shell.island) and shell.island.layout.id == StringName("%s_2" % CHAIN), 20.0)
+	await wait_process_frames(2)
+	var body := shell.session.body(1)
+	body.player_input.enabled = false
+	LibretaKeeper.of(shell.session).card.clear()
+	var keeper := NpcKeeper.of(shell.session)
+	PeopleRig.talk(shell, ALFREDO)
+	assert_true(PeopleRig.say_yes(body, keeper.body_of(ALFREDO)), "he comes")
+	await wait_process_frames(3)
+	PeopleRig.talk(shell, CARIDAD)
+	body.inventory.add(DRUM, 2)
+	PeopleRig.talk(shell, CARIDAD)
+	var npc := keeper.body_of(CARIDAD)
+	body.global_position = npc.global_position + Vector2(8.0, 0.0)
+	npc.interactable.use(body)
+	for press: int in 40:
+		if not keeper.panel.is_open():
+			break
+		keeper.panel.press()
+		await wait_process_frames(1)
+	assert_true(keeper.choices.panel.is_open(), "the question")
+	assert_true(keeper.choices.panel.choose(0))
+	assert_true(keeper.panel.is_open(), "the answer talk is up")
+	assert_true(shell.hud.list_open, "the HUD knows the answer is up")
+	await wait_process_frames(3)
+	assert_true(keeper.panel.is_open(), "still up")
+	assert_true(body.hud_holds_interact, "interact held during the answer")
+	assert_false(shell.hud.strip.accepts_use(), "no use button under the answer")
+
+	keeper.panel.close()
+	await wait_process_frames(2)
+	assert_false(body.hud_holds_interact, "released after the answer")
+	assert_false(shell.hud.list_open)
+	assert_true(shell.hud.strip.accepts_use(), "the use button is back")
+
+
+func test_of_two_windows_open_at_once_the_first_to_close_frees_nothing() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 3)
+	var keeper := NpcKeeper.of(shell.session)
+	var body := shell.session.body(1)
+	var lines: Array[DialogueLineData] = [DialogueLineData.new()]
+	lines[0].text_es = "Oye."
+	var npc := GameState.content.get_entry(&"npcs", RAMON) as NpcData
+	var other: ChoicePanel = keeper.choices.panel
+
+	# A talk the host sends late (an answer to a client) lands over a window already up.
+	var picks: Array[ChoiceData] = [ChoiceData.new()]
+	assert_true(other.show_for(npc, &"a_line", picks, body))
+	keeper.panel.play(npc, lines)
+	assert_true(other.is_open() and keeper.panel.is_open(), "both up")
+	keeper.panel.close()
+	await wait_process_frames(2)
+	assert_true(body.hud_holds_interact, "the other window still holds the press")
+	assert_true(shell.hud.list_open, "and the HUD's input")
+	other.close()
+	await wait_process_frames(2)
+	assert_false(body.hud_holds_interact, "the last one gone, the press is free")
+	assert_false(shell.hud.list_open)
+
+
 func test_a_window_freed_while_holding_leaves_nothing_held() -> void:
 	var shell := rig.shell()
 	var body := shell.session.body(1)
