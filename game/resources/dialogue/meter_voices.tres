@@ -680,8 +680,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_2"
 speaker_id = &"player"
-text_es = "Aquí no hay ni una sombra. Me tiro al agua un momento, y a seguir."
-text_en = "Not a scrap of shade here. A quick dip in the water, and back to it."
+text_es = "Ni un techo en to' esto. Me tiro al agua un momento, y a seguir."
+text_en = "Not one roof in all of this. A quick dip in the water, and back to it."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_50_no_shade"]
@@ -702,8 +702,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_25_no_shade_2"
 speaker_id = &"player"
-text_es = "Tengo la cabeza que echa humo. Sombra no hay: al agua, antes que me caiga."
-text_en = "My head is smoking. There's no shade: into the water, before I drop."
+text_es = "Tengo la cabeza que echa humo. Techo no hay: al agua, antes que me caiga."
+text_en = "My head is smoking. There's no roof: into the water, before I drop."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_25_no_shade"]
@@ -716,10 +716,10 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_no_shade_1"), SubR
 script = ExtResource("3_dl")
 id = &"burnt_no_shade_1"
 speaker_id = &"player"
-text_es = "Coño, quedé como un camarón, y aquí no hay sombra. Al agua."
-text_en = "Damn, I'm red as a shrimp, and there's no shade here. Into the water."
-text_es_soft = "Ay, quedé como un camarón, y aquí no hay sombra. Al agua."
-text_en_soft = "Ugh, I'm red as a shrimp, and there's no shade here. Into the water."
+text_es = "Coño, quedé como un camarón, y aquí no hay ni un techo. Al agua."
+text_en = "Damn, I'm red as a shrimp, and there's not one roof here. Into the water."
+text_es_soft = "Ay, quedé como un camarón, y aquí no hay ni un techo. Al agua."
+text_en_soft = "Ugh, I'm red as a shrimp, and there's not one roof here. Into the water."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt_no_shade"]
@@ -732,8 +732,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_no_shade_1")])
 script = ExtResource("3_dl")
 id = &"sunstroke_no_shade_1"
 speaker_id = &"player"
-text_es = "Veo doble del calor, y sombra no hay. Al agua, despacito."
-text_en = "I'm seeing double from the heat, and there's no shade. Into the water, slowly."
+text_es = "Veo doble del calor, y techo no hay. Al agua, despacito."
+text_en = "I'm seeing double from the heat, and there's no roof. Into the water, slowly."
 emotion = 3
 
 [sub_resource type="Resource" id="State_sunstroke_no_shade"]
