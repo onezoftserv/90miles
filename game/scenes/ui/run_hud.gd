@@ -457,7 +457,20 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if session != null:
+		_follow_raft()
 		refresh()
+
+
+# pa-que-sirve: the raft ashore, whichever it is now, tells every peer's HUD of the work done on it.
+func _follow_raft() -> void:
+	var raft: Raft = session.get_node_or_null(RaftChip.RAFT_NAME) as Raft if is_instance_valid(session) else null
+	if raft != null and not raft.job_done.is_connected(_on_raft_job_done):
+		raft.job_done.connect(_on_raft_job_done)
+
+
+func _on_raft_job_done(recipe: RecipeData, gained: float) -> void:
+	if is_instance_valid(session):
+		notice.show_line(RaftWork.done_line(recipe, gained, _text, CoopSession.locale_of(session)))
 
 
 ## el-parte-del-ciclon: whether the shell's fade is over this peer's picture (the crossing's black, the

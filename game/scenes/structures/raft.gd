@@ -18,6 +18,10 @@ extends Node2D
 ## (`restock`). fogon-a-bordo: the stove and its pot cross too (`stove_to_sea`, read as the route
 ## starts; `restove` on the beached raft).
 
+## pa-que-sirve: a mend, a fitting or the tie of this raft was just finished, on every peer: its recipe
+## and the integrity it brought.
+signal job_done(recipe: RecipeData, gained: float)
+
 const LAUNCH_HOLD_S: float = 1.0
 const WORK_POINT_NAME: StringName = &"WorkPoint"
 const JOB_NAME: StringName = &"Job"
@@ -199,6 +203,19 @@ func finish_job(recipe: RecipeData) -> void:
 	_close_job()
 	_fit_base()
 	_push_state()
+
+
+## pa-que-sirve: a job's work is done, on every peer (its copy of the job calls it, before the raft's
+## state changes): the puff of a finished build, and `job_done` for the HUD. A tie finished too late
+## holds nothing and says nothing.
+func job_worked(recipe: RecipeData) -> void:
+	if recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE and not _ties_open():
+		return
+	job_done.emit(recipe, RaftWork.gain(recipe, self))
+	if get_parent() != null:
+		var puff := BuildPuff.new()
+		puff.position = position
+		get_parent().add_child(puff)
 
 
 ## Host: this beached raft is the one a crossing left with `left_fittings` on it (crossing "Fittings

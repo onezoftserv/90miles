@@ -467,6 +467,9 @@ static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStri
 	elif CrossingTuning.standard().held_whole(raft.integrity, raft.max_integrity):
 		# tuning-pass-2 "Las amarras aguantan": a raft that sets out whole is not lost to the wear.
 		shown.append(words.line(&"raft_whole", locale))
+	# pa-que-sirve: a launch ends the raft's unfinished job; its materials come back, its work does not.
+	if raft.job != null and raft.job.progress() > 0.0 and not IslandRoutes.too_loose(raft.integrity):
+		shown.append(words.line(&"raft_job_lost", locale))
 	return shown
 
 
