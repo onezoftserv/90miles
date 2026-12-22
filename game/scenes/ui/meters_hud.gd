@@ -58,6 +58,8 @@ var _disheartened: bool = false
 var _animo_tier: int = -1
 var _draining: bool = false
 var _since_drain_s: float = INF
+# los-rincones: seconds of the listener's own time since the drain was last heard.
+var _drain_heard_s: float = INF
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _bars_box: VBoxContainer = $Panel/Bars
@@ -228,6 +230,7 @@ func step(delta: float) -> void:
 	_refresh_rows()
 	_step_flash(delta)
 	_since_drain_s += delta
+	_drain_heard_s += EarClock.s(delta)
 	if _draining and _since_drain_s >= _tuning.glow_linger_s:
 		_draining = false
 
@@ -409,7 +412,9 @@ func _on_drain() -> void:
 	_since_drain_s = 0.0
 	if not _draining:
 		_draining = true
-		_cue(&"hurt_drain")
+		if _drain_heard_s >= _tuning.drain_sound_gap_s:
+			_drain_heard_s = 0.0
+			_cue(&"hurt_drain")
 
 
 # The flash's strength now, 0 to 1, before the alpha.
@@ -445,6 +450,7 @@ func _forget() -> void:
 	_since_flash_start_s = INF
 	_draining = false
 	_since_drain_s = INF
+	_drain_heard_s = INF
 	_disheartened = false
 	_animo_tier = -1
 	if _overlay.is_inside_tree():

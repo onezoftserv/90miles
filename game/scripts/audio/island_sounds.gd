@@ -81,8 +81,8 @@ func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
 	_step_gusts(delta)
-	var body: PlayerBody = session.body(local_peer)
-	var ashore: bool = is_instance_valid(body) and body.terrain != null and Crossing.ridden_by(session, local_peer) == null
+	var body: PlayerBody = EarSpot.body(session, local_peer)
+	var ashore: bool = is_instance_valid(body) and body.terrain != null and Crossing.ridden_by(session, EarSpot.peer(session, local_peer)) == null
 	var ground: int = body.terrain.get_instance_id() if ashore else 0
 	if ground != _ground:
 		_ground = ground
@@ -227,7 +227,7 @@ func _step_wells() -> void:
 
 func _step_lightning(delta: float) -> void:
 	# At sea it is the crossing's own (SeaLightning): the mast hums before a bolt.
-	var keeper: LightningKeeper = SeaLightning.ridden(session, local_peer)
+	var keeper: LightningKeeper = SeaLightning.ridden(session, EarSpot.peer(session, local_peer))
 	if keeper == null:
 		keeper = LightningKeeper.of(session)
 	if keeper != _lightning and is_instance_valid(keeper):

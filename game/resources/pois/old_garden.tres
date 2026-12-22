@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_mango"]
 script = ExtResource("2_spawn")
@@ -42,6 +43,12 @@ respawn = 3
 laid_last = true
 own_dice = true
 
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"bees"
+phases = Array[int]([0, 1])
+hear_tiles = 7.0
+
 [resource]
 script = ExtResource("1_poi")
 id = &"old_garden"
@@ -56,3 +63,4 @@ anchor_terrain = Array[int]([7])
 stands = true
 rows_behind = 1
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_mango"), SubResource("Resource_uva"), SubResource("Resource_aloe"), SubResource("Resource_toronja")])
+voice = SubResource("Resource_voice")

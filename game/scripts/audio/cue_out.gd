@@ -81,8 +81,8 @@ func hush(kept: Array[StringName] = []) -> void:
 
 # How a cue at `at` is heard by this peer's player: x its dB, y its side; null out of hearing.
 func _heard(at: Vector2) -> Variant:
-	var body: PlayerBody = _session.body(_peer) if is_instance_valid(_session) else null
-	return hearing.placement(at, body.global_position) if is_instance_valid(body) else null
+	var ear: Variant = EarSpot.at(_session, _peer)
+	return hearing.placement(at, ear as Vector2) if ear != null else null
 
 
 func _out() -> Node:

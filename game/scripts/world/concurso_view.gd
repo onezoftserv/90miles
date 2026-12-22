@@ -122,7 +122,7 @@ func _own_player_at() -> Vector2:
 	var session := CoopSession.of(keeper) if is_instance_valid(keeper) else null
 	if session == null or not session.is_inside_tree():
 		return Vector2.INF
-	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
+	var body: PlayerBody = EarSpot.body(session, session.multiplayer.get_unique_id())
 	return body.position if body != null else Vector2.INF
 
 
