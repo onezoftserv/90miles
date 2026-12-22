@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SeaSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sea_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+fresh_s = 1.5
+hit_id = &"raft_hit"
+hit_sticks_id = &"hit_palos"
+hit_rock_id = &"hit_rock"
+hit_big_id = &"hit_big"
+struck_within_s = 0.6
+hit_over = 0.6
+break_id = &"raft_break"
+refloat_id = &"raft_refloat"
+mend_id = &"lash_plank"
+leak_open_id = &"leak_spurt"
+leak_run_id = &"leak_run"
+leak_plug_id = &"plug_pop"
+leak_level = 0.55
+leak_more = 0.2
+fall_id = &"fall_in"
+climb_id = &"climb_aboard"
+tie_id = &"rope_tie"
+untie_id = &"rope_slack"
+mate_db = -4.0
+paddle_pan = 0.35

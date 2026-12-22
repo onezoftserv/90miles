@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Row_wood"]
 script = ExtResource("2_row")
 id = &"wood"
-prompt_ids = Array[StringName]([&"build", &"raft_job", &"raft_work", &"dismantle", &"ground_craft", &"knock_coco", &"force_lock", &"kick_nest"])
+prompt_ids = Array[StringName]([&"build", &"raft_job", &"raft_work", &"dismantle", &"ground_craft", &"knock_coco", &"force_lock", &"kick_nest", &"refloat"])
 colours = PackedColorArray(0.560784, 0.337255, 0.231373, 1, 0.85098, 0.627451, 0.4, 1, 0.4, 0.223529, 0.192157, 1)
 sound_id = &"work_wood"
 
@@ -24,9 +24,16 @@ prompt_ids = Array[StringName]([&"pick_up", &"tool_harvest", &"climb_palm", &"ne
 colours = PackedColorArray(0.415686, 0.745098, 0.188235, 1, 0.294118, 0.411765, 0.184314, 1, 0.6, 0.898039, 0.313725, 1)
 sound_id = &"work_leaf"
 
+[sub_resource type="Resource" id="Row_rag"]
+script = ExtResource("2_row")
+id = &"rag"
+prompt_ids = Array[StringName]([&"plug"])
+colours = PackedColorArray(0.372549, 0.803922, 0.894118, 1, 0.796078, 0.858824, 0.988235, 1, 1, 1, 1, 1)
+sound_id = &"work_rag"
+
 [resource]
 script = ExtResource("1_tuning")
-rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_sand"), SubResource("Row_leaf")])
+rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_sand"), SubResource("Row_leaf"), SubResource("Row_rag")])
 first_tick_s = 0.12
 tick_every_s = 0.45
 site_linger_s = 0.3

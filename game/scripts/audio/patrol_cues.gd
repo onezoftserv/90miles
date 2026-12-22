@@ -8,8 +8,8 @@ extends Node
 ##   PatrolCueTuning.step_fractions the dinghy's synced row (dinghy_t) passes plays that step's cue,
 ##   louder and higher than the last, panned to the side of the viewer the landing is on. The first
 ##   sight of a boat only seeds, so a joiner hears nothing old. PatrolHorizon draws the same steps.
-## - Pisadas: every stride the local player walks, runs or crawls plays the step of the ground under
-##   them, one foot and then the other, at the gait's level (los-pasos); every stroke they swim plays at
+## - Pisadas: every stride the local player walks, runs or crawls plays the step of the ground (or the
+##   deck) under them, one foot and then the other, at the gait's level (los-pasos); every stroke they swim plays at
 ##   the level StepNoise gives the movement, and the NoiseRing at their feet ripples out to its reach.
 ##   A player who keeps still and still gives themselves away (floating near a patrol) ripples every
 ##   `still_ripple_s`. Nothing plays for a player who is dead, downed, captive, dragged or gone.
@@ -158,12 +158,19 @@ func _sound(heard: StepNoise.Heard, water: bool) -> void:
 	if water:
 		_out().play_sfx_at(tuning.water_cue_id, StepNoise.level_db(heard.loudness, tuning))
 	else:
-		var ground: DataEnums.Terrain = _body.terrain.terrain_at(_body.cell()) if _body.terrain != null else DataEnums.Terrain.BEACH
-		_out().play_sfx_at(tuning.ground_cue(ground), tuning.ground_level_db(_body.movement_state, _other_foot),
+		_out().play_sfx_at(_ground_cue(), tuning.ground_level_db(_body.movement_state, _other_foot),
 			0.0, tuning.other_foot_pitch if _other_foot else 1.0)
 		_other_foot = not _other_foot
 	if is_instance_valid(ring):
 		ring.pulse(heard.reach_tiles * TILE_PX)
+
+
+# The step of the ground under the local player; la-balsa-suena: of the deck, while they ride a vessel.
+func _ground_cue() -> StringName:
+	var ride: Crossing = Crossing.ridden_by(session, local_peer)
+	if ride != null:
+		return ride.route.deck_step_id
+	return tuning.ground_cue(_body.terrain.terrain_at(_body.cell()) if _body.terrain != null else DataEnums.Terrain.BEACH)
 
 
 # A player who makes no step of their own: dead, downed, captive, taken, dragged or off the island.

@@ -131,6 +131,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_pry(where, data))
 		errors.append_array(check_sunken_vault(where, data))
 		errors.append_array(_check_dives(where, data))
+		errors.append_array(_check_route_sounds(where, data))
 		errors.append_array(check_sign_reads(where, data))
 		errors.append_array(check_sign_talk(catalog, where, data))
 		errors.append_array(check_perch_lines(where, data))
@@ -447,6 +448,19 @@ static func _check_radio(where: String, data: ContentData) -> PackedStringArray:
 			errors.append("%s: its radio's broadcast %s has no station in Spanish and English" % [where, named])
 		if entry.body_es.strip_edges().is_empty() or entry.body_en.strip_edges().is_empty():
 			errors.append("%s: its radio's broadcast %s has no words in Spanish and English" % [where, named])
+	return errors
+
+
+# la-balsa-suena: the sounds a route names are in the sound bank, and its voice under way is sound.
+static func _check_route_sounds(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var route := data as RouteData
+	if route == null:
+		return errors
+	errors.append_array(_check_voice(where, route.ride_voice))
+	for sound: StringName in [route.launch_sound_id, route.hit_sound_id, route.paddle_sound_id, route.deck_step_id] as Array[StringName]:
+		if not sound.is_empty() and not _sound_in_bank(sound):
+			errors.append("%s: its sound %s is not in the sound bank" % [where, sound])
 	return errors
 
 

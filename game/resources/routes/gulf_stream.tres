@@ -65,6 +65,7 @@ duration_s = Vector2(40, 50)
 overshoot_tiles = 40
 current_tiles_per_s = 2.0
 dump_triggers = Array[int]([2])
+launch_sound_id = &"launch_raft"
 id = &"gulf_stream"
 name_es = "La corriente del Golfo"
 name_en = "Ride the Gulf Stream"

@@ -29,6 +29,10 @@ const UNWRITTEN: Array[StringName] = [
 	&"habla_flauta", &"habla_ocarina", &"habla_corneta", &"habla_peine", &"habla_armonica", &"habla_violin",
 	# Menus and pages.
 	&"page_turn", &"keepsake_pick", &"refuse", &"ui_tick",
+	# la-balsa-suena: what the riders do with their own hands, and the vessel under them.
+	&"paddle_dip", &"oar_pull", &"leak_run", &"plug_pop", &"work_rag", &"lash_plank", &"launch_raft",
+	&"almendron_motor", &"lancha_motor", &"climb_aboard", &"rope_tie", &"rope_slack", &"dolphin_talk",
+	&"turtle_sigh",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

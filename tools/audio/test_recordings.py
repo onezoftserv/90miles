@@ -151,6 +151,11 @@ SPEC_IDS = {
     # cada-cayo-suena: the sounds of single islands and places.
     "manglar", "ranas", "rompiente", "murmullo", "campana_boya", "ficha_domino",
     "pesquero_motor",
+    # 2026-12-22, change la-balsa-suena: what a crossing's vessel and its riders do: a paddle, an oar, a leak opened, running and plugged, the hits by what struck, the raft coming apart, floating again and mended, two motors, a dolphin and a turtle, a rider falling in, climbing back and tied, the launch and the cutter's ram.
+    "paddle_dip", "oar_pull", "leak_spurt", "leak_run", "plug_pop", "work_rag", "hit_palos", "hit_rock",
+    "hit_big", "hit_metal", "raft_break", "raft_refloat", "lash_plank", "ram_crunch", "launch_raft",
+    "almendron_start", "almendron_motor", "lancha_motor", "fall_in", "climb_aboard", "rope_tie",
+    "rope_slack", "dolphin_talk", "turtle_sigh",
 }
 
 
