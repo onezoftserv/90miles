@@ -10,4 +10,4 @@ Work: 90 Millas tracks, lights, glint and compass hand work (art-lo-que-falta)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: trail_marks.png, secret_glint.png, flare_burn.png, hand_flame.png, compass_dial.png and compass_needle.png, copied unchanged to game/assets/art/fx/ (see the licence there)
+Files: trail_marks.png, secret_glint.png, flare_burn.png, hand_flame.png, compass_dial.png, compass_needle.png and espejo_senas.png (el-espejo-brilla), copied unchanged to game/assets/art/fx/ (see the licence there)

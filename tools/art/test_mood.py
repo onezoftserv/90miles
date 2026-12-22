@@ -150,8 +150,9 @@ class TrackedTests(unittest.TestCase):
         # the castaway, the tangled turtle and the dolphin pod; art-lo-que-falta the tracks, the
         # glint, the flare, the carried flame and the compass; la-mar-dibujada the waterspout and the
         # sargassum; el-golpe-dibujado the big swell;
-        # el-palo-arde the burning yard and the struck water.
-        self.assertEqual(sorted(images), ["fx/compass_dial.png", "fx/compass_needle.png", "fx/flare_burn.png",
+        # el-palo-arde the burning yard and the struck water; el-espejo-brilla the signal mirror.
+        self.assertEqual(sorted(images), ["fx/compass_dial.png", "fx/compass_needle.png",
+                                          "fx/espejo_senas.png", "fx/flare_burn.png",
                                           "fx/hand_flame.png", "fx/leak_spurt.png", "fx/rain.png",
                                           "fx/secret_glint.png", "fx/splash.png",
                                           "fx/trail_marks.png", "sea/cardumen.png",
