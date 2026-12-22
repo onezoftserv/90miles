@@ -122,7 +122,7 @@ Work: 90 Millas rocky key (la-piedra)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: colonia_de_aves.png (the bird colony on the cliff top, 48x32: a low grey ridge spattered white with droppings, three twig nests with eggs on top and two boobies sitting, brown backs and white bellies, one with its head up); cueva_radio.png (the radio cave, 48x32: a lumpy rock hump with a low dark mouth, a battery radio with a dead red lamp on a crate at the mouth, a wire running up to a dipole antenna on a pole stuck in the rock); mojon.png (the cairn on the cliff top, 16x32: flat stones stacked on a boulder under a flat cap stone, a red rag knotted round the middle); pocetas.png (the rock pools, 32x16, flat: three hollows in the bare rock holding rain water, their rims lit on the north). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: colonia_de_aves.png (the bird colony on the cliff top, 48x32: a low grey ridge spattered white with droppings, three twig nests with eggs on top and two boobies sitting, brown backs and white bellies, one with its head up); cueva_radio.png (the radio cave, 48x32: a lumpy rock hump with a low dark mouth, a battery radio with a dead red lamp on a crate at the mouth, a wire running up to a dipole antenna on a pole stuck in the rock); mojon.png (the cairn on the cliff top, 16x32: flat stones stacked on a boulder under a flat cap stone, a red rag knotted round the middle); pocetas.png (the rock pools, 56x36, flat: six hollows in the bare rock holding rain water, deep in the middle, a pale worn lip on the south and a little slime, redrawn in lo-que-quedaba). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
 Work: 90 Millas final bar (las-noventa-millas)
 Author: 90 Millas
@@ -182,7 +182,7 @@ Work: 90 Millas tides (la-marca)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot); tide_chamber.png (the cave's low-tide chamber, two 16x16 frames: the dry rock floor with cracks and a small pool left by the sea, and the same floor under dark water with ripples). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
 Work: 90 Millas passenger launch (la-desembocadura)
 Author: 90 Millas
@@ -225,3 +225,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: caseta_alquiler.png (the board-rental shack fallen down, 48x40, lying on the sand: a plank floor with boards missing, the palm thatch slumped over its back, one post left and the chalkboard with its price; the thatch is the lean-to's roof, lean_to.png, cut and sagged; built by tools/art/structures.py from tools/art/fixes/structures/)
+
+Work: 90 Millas dark lighthouse (hay-gente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: faro_apagado.png (the lighthouse tower nobody tends, 32x80: faro.png repainted by hand: panes out of its lantern, paint gone in sheets, rust under the gallery rail, creeper up its west side and its door ajar) and casa_farero_cerrada.png (the keeper's house shut up, 48x48: casa_farero.png repainted by hand: boards nailed over both windows, a black bow on the door, tiles gone and weeds at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas fishing village things (las-cosas-del-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador_azul.png (the village's north house, 48x48: casa_pescador.png repainted by hand: blue planks, a string of fish and an oar in the shed, a starfish on the corner), casa_pescador_guano.png (the south house, 48x48: the same house repainted by hand: salmon planks under a roof of palm thatch, washing in the shed, a tyre by the corner), muelle_pescadores.png (the wrecked dock, 80x24: posts, two beams and the planks that are left, a rope on one post and a tyre on the side), boda_arco.png (the wedding's arch, 48x48: two posts, palm leaves, flowers and a string of bottle caps), boda_mesa.png (32x24: a white cloth, the cake, rum, a beer and glasses), boda_radio.png (16x24: a radio cassette player on a crate), cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat) and cola_lista.png (16x24: the queue's list on a stick). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

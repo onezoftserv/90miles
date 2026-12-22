@@ -17,8 +17,6 @@ const EDGE_INSET_PX: float = 8.0
 const SPAWN_SPACING_PX: float = 16.0
 ## Air and vessel creatures sit this far inside the deck's corners.
 const RIM_INSET_PX: float = 3.0
-## Water creatures keep this many tiles off the deck's side.
-const WATER_OFFSET_TILES: float = 2.0
 const STATION_SLOTS: int = 4
 
 var crossing: Crossing
@@ -131,7 +129,7 @@ func place(picked: Array[CreatureData]) -> void:
 
 
 ## Where the `index`-th placed creature keeps station: air and vessel creatures on one of the
-## deck's four corners, water creatures 2 tiles off its left or right side.
+## deck's four corners, water creatures `station_off_tiles` off its left or right side.
 func station(data: CreatureData, index: int) -> Vector2:
 	var deck := crossing.deck_rect().grow(-RIM_INSET_PX)
 	var slot: int = index % STATION_SLOTS
@@ -139,7 +137,7 @@ func station(data: CreatureData, index: int) -> Vector2:
 		var corners: Array[Vector2] = [deck.position, Vector2(deck.end.x, deck.position.y), Vector2(deck.position.x, deck.end.y), deck.end]
 		return corners[slot]
 	var side: float = -1.0 if slot % 2 == 0 else 1.0
-	var off_px: float = deck.size.x * 0.5 + WATER_OFFSET_TILES * CreatureNav.TILE
+	var off_px: float = deck.size.x * 0.5 + data.station_off_tiles * CreatureNav.TILE
 	return crossing.deck_center() + Vector2(side * off_px, (slot / 2) * CreatureNav.TILE)
 
 

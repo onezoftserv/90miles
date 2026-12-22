@@ -130,6 +130,9 @@ func _place_shelter() -> void:
 		var shelter := scene.instantiate() as Node2D
 		shelter.name = SHELTER_NAME if k == 0 else StringName("%s%d" % [SHELTER_NAME, k + 1])
 		shelter.position = Vector2((west + east + 1) * IslandLayout.TILE / 2.0, back * IslandLayout.TILE)
+		# las-cosas-del-caserio: a street of houses is not one house three times.
+		if shelter is VillageHouse:
+			(shelter as VillageHouse).take_place(k)
 		add_child(shelter)
 
 
@@ -306,6 +309,9 @@ func furnish(session: CoopSession) -> void:
 	# la-balsa-en-la-sala (island-generation "Set pieces on a drawn island"): the set pieces a drawn
 	# island names that stand this run (the village's living-room raft), each over its house.
 	SetPieceSites.furnish(session, self)
+	# hay-gente: the lighthouse's lamp burns once the run's flags light it (drawing only).
+	for tower: Node in find_children("*", "FaroTower", true, false):
+		(tower as FaroTower).bind(session)
 	# An off-graph layout (the secret cay) never gets creatures (island-generation "Any handmade
 	# layout builds the island").
 	var spawner: CreatureSpawner = null

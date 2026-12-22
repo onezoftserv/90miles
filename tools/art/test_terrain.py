@@ -1233,16 +1233,16 @@ class BuildTests(unittest.TestCase):
         notch.set(6, 4, (0, 0, 0, 0))
         self.assertEqual(enclosed_clear(notch), [], "a bite open to the outside is not a hole")
 
-    def test_the_tracked_rock_has_the_pack_variant_and_two_hand_ones_that_keep_its_border(self):
-        rock = terrain.load_recipe(terrain.DEFAULT_RECIPE)["plain"]["rows"][0]
-        self.assertEqual((rock["tile"], rock["variants"]), ([12, 13], [[12, 14], "15", "15"]))
-        overlay = png.read_png(terrain.DEFAULT_FIXES / "plain.png")
-        for column in (17, 18):
-            cell = overlay.crop(column * 16, 0, 16, 16)
-            self.assertGreater(sum(1 for alpha in cell.pixels[3::4] if alpha), 0, f"column {column} has hand pixels")
-            border = [(x, y) for y in range(16) for x in range(16) if x in (0, 15) or y in (0, 15)]
-            self.assertEqual([at for at in border if cell.alpha(*at)], [], f"column {column} keeps the full tile's border, so any two join")
-
+    def test_the_tracked_plain_rows_have_no_variants_the_inland_sheets_do(self):
+        recipe = terrain.load_recipe(terrain.DEFAULT_RECIPE)
+        self.assertEqual([row["id"] for row in recipe["plain"]["rows"] if "variants" in row], [])
+        plain = png.read_png(terrain.DEFAULT_OUT / "terrain" / "plain.png")
+        self.assertEqual((plain.width, plain.height), (256, 16 * len(recipe["plain"]["rows"])))
+        copied = {entry["to"] for entry in recipe["copies"]}
+        for name in ("penon", "farallon", "chinas"):
+            self.assertIn(f"terrain/{name}.png", copied)
+            sheet = png.read_png(terrain.DEFAULT_OUT / "terrain" / f"{name}.png")
+            self.assertEqual((sheet.width, sheet.height), (256, 96), f"{name}: 16 corner masks by 6 variants")
 
     def test_the_tracked_brush_shore_fits_the_small_pick_or_the_tuft_whole(self):
         brush = terrain.load_recipe(terrain.DEFAULT_RECIPE)["sets"][2]

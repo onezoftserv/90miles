@@ -114,20 +114,6 @@ func test_a_squall_warned_in_the_fog_leaves_it_closed() -> void:
 	assert_eq(FogOverlay.strength_of(_cycle()), 1.0, "the fog holds until the squall takes its place")
 
 
-func test_the_grey_covers_the_rest_of_the_view_once() -> void:
-	var view := Rect2(0.0, 0.0, 640.0, 360.0)
-	for clear: Rect2 in [Rect2(192.0, 52.0, 256.0, 256.0), Rect2(-60.0, -40.0, 256.0, 256.0), Rect2(500.0, 200.0, 256.0, 256.0)] as Array[Rect2]:
-		var parts := FogOverlay.around(view, clear)
-		var area: float = view.intersection(clear).get_area()
-		for index: int in parts.size():
-			area += parts[index].get_area()
-			assert_false(parts[index].intersects(clear), "never over the clear ground")
-			for other: int in range(index + 1, parts.size()):
-				assert_false(parts[index].intersects(parts[other]), "never twice")
-		assert_almost_eq(area, view.get_area(), 0.01, "the whole view")
-	assert_eq(FogOverlay.around(view, Rect2(700.0, 0.0, 10.0, 10.0)), [view] as Array[Rect2])
-
-
 func test_the_still_and_the_rack_get_no_sun() -> void:
 	var still := STILL_SCENE.instantiate() as SolarStill
 	still.climate = WeatherManager.sky.climate

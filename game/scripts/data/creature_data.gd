@@ -192,6 +192,8 @@ enum BossKind {
 @export var drifts_with_wind: bool = false
 ## Escorts or attaches to the vessel for the whole crossing.
 @export var follows_vessel: bool = false
+## lo-que-quedaba: how far off the deck's side a water creature keeps its station on a crossing, in tiles.
+@export var station_off_tiles: float = 2.0
 ## Radius in tiles of an AREA trigger or aura (cloud, canopy). TBD: the docs give no sizes.
 @export var area_radius_tiles: float = 0.0
 ## Min (x) and max (y) circling time in seconds before it strikes or leaves.

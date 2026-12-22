@@ -1,6 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/art/set_piece_people.gd" id="1_people"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/boda_arco.png" id="2_arch"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/boda_mesa.png" id="3_table"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/boda_radio.png" id="4_radio"]
 
 [node name="LaBodaLook" type="Node2D"]
 y_sort_enabled = true
@@ -9,3 +12,5 @@ looks = Array[StringName]([&"balsera_novia", &"balsero_novio", &"balsero_viejo",
 places = PackedVector2Array(-0.5, 0, 0.5, 0, 0, -1.1, -1.9, 0.5, 1.9, 0.5)
 stances = Array[StringName]([&"idle_side", &"idle_side", &"idle_down", &"idle_side", &"idle_side"])
 mirrored = Array[int]([1, 4])
+things = Array[Texture2D]([ExtResource("2_arch"), ExtResource("3_table"), ExtResource("4_radio")])
+thing_places = PackedVector2Array(0, -1.6, 2.7, -1.2, -2.4, -1.1)

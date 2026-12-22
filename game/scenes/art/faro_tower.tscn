@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/faro_tower.gd" id="1_tower"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/faro.png" id="2_faro"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/faro_apagado.png" id="3_apagado"]
+
+[node name="FaroTower" type="Sprite2D"]
+texture = ExtResource("2_faro")
+script = ExtResource("1_tower")
+dark_texture = ExtResource("3_apagado")
+glass = Array[Rect2i]([Rect2i(10, 7, 3, 4), Rect2i(14, 8, 3, 3), Rect2i(18, 7, 3, 4)])

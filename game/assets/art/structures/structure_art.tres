@@ -32,7 +32,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/turtle_nest.png" id="26_turtle_nest"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/tide_mark.png" id="40_tide_mark"]
-[ext_resource type="Texture2D" path="res://assets/art/structures/tide_chamber.png" id="41_tide_chamber"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/tide_chamber.png" id="41_tide_chamber"]
 
 [resource]
 script = ExtResource("1_data")

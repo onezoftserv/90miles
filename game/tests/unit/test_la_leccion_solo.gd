@@ -206,7 +206,8 @@ func test_solo_the_whole_lesson_from_her_ask_to_navegacion_two() -> void:
 	assert_true(practica.is_own(DataEnums.Skill.NAVIGATION), "made their own")
 	assert_eq(practica.cap(DataEnums.Skill.NAVIGATION), 5, "so it grows to five")
 	await wait_process_frames(2)
-	assert_eq(shell.hud.notice.shown_text(), practica.gained_line(DataEnums.Skill.NAVIGATION, nav_before + 2, "es"), "the notice says so")
+	# On a slow machine a found route's hint is still on the row, and the news waits its turn (HudNotice.Priority).
+	assert_true(shell.hud.notice.has_line(practica.gained_line(DataEnums.Skill.NAVIGATION, nav_before + 2, "es")), "the notice says so")
 	# After the third: they may still look, and know where it is.
 	_at(WeatherManager.sky.clock.time_of_day_s + 0.5 * DayClock.HOUR_S)
 	assert_true(shell.session.use_for(1, slot, 0, 0))

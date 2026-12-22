@@ -17,9 +17,9 @@ const PATH: String = "res://resources/trocha_tuning.tres"
 @export_range(0.0, 1.0) var trail_ground_factor: float = 0.8
 ## New cells a tool cuts for each use it loses.
 @export var cells_per_use: int = 10
-## How a cut cell is drawn: trampled mud and a few cut stumps.
-@export var mud_color: Color = Color(0.36, 0.29, 0.18, 0.55)
-@export var stump_color: Color = Color(0.55, 0.42, 0.24, 1.0)
+## el-golpe-dibujado: the trail's picture, trodden mud with the cut stems along it: 16 columns by the
+## sides on which the trail goes on (TrochaKeeper.sides), 2 rows of the same shapes with other marks.
+@export var trail_art: Texture2D
 
 static var _standard: TrochaTuning = null
 

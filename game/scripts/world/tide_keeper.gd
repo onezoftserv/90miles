@@ -74,6 +74,10 @@ const DROP_STEPS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEF
 const WET_SPECK: Color = Color("#8f563b")
 const WATER: Color = Color("#5b6ee1")
 const NOTCH: Color = Color("#ac3232")
+## el-farallon: the chamber's neighbours by bit (north 1, east 2, south 4, west 8), and how much of the
+## flood shows over the dry floor when the turn is due.
+const CHAMBER_STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+const COMING_WATER: float = 0.75
 
 var tuning: TideTuning = null
 ## The ground the players read: the island's terrain with the tide on it.
@@ -878,12 +882,24 @@ func _draw() -> void:
 		for cell: Vector2i in band:
 			var origin: Vector2 = Vector2(cell) * TILE
 			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
-	for cell: Vector2i in chamber:
-		var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
-		draw_texture_rect_region(_tide_art().tide_chamber, at, Rect2(Vector2(0.0 if low else TILE, 0.0), Vector2(TILE, TILE)))
-		if low and coming > 0.0:
-			draw_rect(Rect2(at.position + Vector2(1.0, TILE - 1.0 - floorf((TILE - 2.0) * coming * 0.75)), Vector2(TILE - 2.0, floorf((TILE - 2.0) * coming * 0.75))), Color(WATER, 0.7))
+		# At high tide the TerrainView draws the chamber as the sea it is.
+		for cell: Vector2i in chamber:
+			var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
+			var dry := Rect2(Vector2(chamber_sides(cell, chamber) * TILE, 0.0), Vector2(TILE, TILE))
+			draw_texture_rect_region(_tide_art().tide_chamber, at, dry)
+			if coming > 0.0:
+				draw_texture_rect_region(_tide_art().tide_chamber, at, Rect2(dry.position + Vector2(0.0, TILE), dry.size), Color(1.0, 1.0, 1.0, coming * COMING_WATER))
 	_draw_mark()
+
+
+## el-farallon: the sides on which `cell`'s chamber goes on (north 1, east 2, south 4, west 8), the column
+## of its tile in StructureArtData.tide_chamber: a hollow of several cells has one rim round it all.
+static func chamber_sides(cell: Vector2i, cells: Array[Vector2i]) -> int:
+	var sides: int = 0
+	for index: int in CHAMBER_STEPS.size():
+		if cells.has(cell + CHAMBER_STEPS[index]):
+			sides |= 1 << index
+	return sides
 
 
 # The tide mark on the rocks: a notched stone with the waterline on it. Wet up to the line; one red
