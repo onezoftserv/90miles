@@ -203,6 +203,16 @@ islands_per_run = 1
 scaled_by_finds = false
 variant_id = &"apagado"
 
+[sub_resource type="Resource" id="Page_reloj_yates"]
+script = ExtResource("1_page")
+item_id = &"reloj_del_tio"
+poi_id = &"balsa_del_hijo"
+islands_per_run = 1
+from_island = 4
+scaled_by_finds = false
+while_flag = &"companion_yunior_alive"
+variant_id = &"yates"
+
 [sub_resource type="Resource" id="Page_libreta_nasas"]
 script = ExtResource("1_page")
 item_id = &"libreta_ramon"
@@ -250,4 +260,4 @@ scaled_by_finds = false
 
 [resource]
 script = ExtResource("2_table")
-pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_del_tio"), SubResource("Page_calafateo_campo"), SubResource("Page_foto_campo"), SubResource("Page_reloj_campo"), SubResource("Page_cargador_banco"), SubResource("Page_cargador_boya"), SubResource("Page_reloj_banco"), SubResource("Page_reloj_boya"), SubResource("Page_suero"), SubResource("Page_maestra"), SubResource("Page_maestra_hoyo"), SubResource("Page_maestra_casuarinas"), SubResource("Page_cancionero"), SubResource("Page_cancionero_casuarinas"), SubResource("Page_reservista"), SubResource("Page_reservista_orilla"), SubResource("Page_diario"), SubResource("Page_sobre_faro"), SubResource("Page_sobre_campamento"), SubResource("Page_botella"), SubResource("Page_lista_caridad"), SubResource("Page_carta_caridad"), SubResource("Page_libreta_nasas"), SubResource("Page_libreta_manglar"), SubResource("Page_libreta_piedra"), SubResource("Page_la_lista"), SubResource("Page_menu"), SubResource("Page_diario_capitan")])
+pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_del_tio"), SubResource("Page_calafateo_campo"), SubResource("Page_foto_campo"), SubResource("Page_reloj_campo"), SubResource("Page_cargador_banco"), SubResource("Page_cargador_boya"), SubResource("Page_reloj_banco"), SubResource("Page_reloj_boya"), SubResource("Page_suero"), SubResource("Page_maestra"), SubResource("Page_maestra_hoyo"), SubResource("Page_maestra_casuarinas"), SubResource("Page_cancionero"), SubResource("Page_cancionero_casuarinas"), SubResource("Page_reservista"), SubResource("Page_reservista_orilla"), SubResource("Page_diario"), SubResource("Page_sobre_faro"), SubResource("Page_sobre_campamento"), SubResource("Page_botella"), SubResource("Page_lista_caridad"), SubResource("Page_carta_caridad"), SubResource("Page_libreta_nasas"), SubResource("Page_libreta_manglar"), SubResource("Page_libreta_piedra"), SubResource("Page_la_lista"), SubResource("Page_menu"), SubResource("Page_diario_capitan"), SubResource("Page_reloj_yates")])

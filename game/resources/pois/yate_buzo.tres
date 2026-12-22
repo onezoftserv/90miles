@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/sunken_vault_data.gd" id="3_vault"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/yates.png" id="4_yates"]
+
+[sub_resource type="Resource" id="Resource_fins"]
+script = ExtResource("2_spawn")
+ref_id = &"fins"
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_wetsuit_top"]
+script = ExtResource("2_spawn")
+ref_id = &"wetsuit_top"
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_vault"]
+script = ExtResource("3_vault")
+contents = Array[ExtResource("2_spawn")]([SubResource("Resource_fins"), SubResource("Resource_wetsuit_top")])
+name_es = "Pulmón Libre"
+name_en = "Free Lung"
+peek_es = "El «Pulmón Libre» es de buzos: allá abajo hay patas de rana y un pedazo de neopreno."
+peek_en = "The \"Free Lung\" was a divers' boat: there are fins down there, and a scrap of wetsuit."
+sheet = ExtResource("4_yates")
+shut_frame = 4
+opened_frame = 10
+buried_frame = 12
+
+[resource]
+script = ExtResource("1_poi")
+id = &"yate_buzo"
+name_es = "El «Pulmón Libre»"
+name_en = "The \"Free Lung\""
+description_es = "Una lancha de buceo, bajita, con la bandera de buzo todavía en el palo. Los tanques 'tán vacíos; lo demás 'tá colgao donde lo dejaron."
+description_en = "A dive boat, low and flat, the diver's flag still on its pole. The tanks are empty; the rest hangs where they left it."
+category = 4
+placement = 14
+min_distance_tiles = 6
+stands = true
+sunken_vault = SubResource("Resource_vault")

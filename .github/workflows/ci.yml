@@ -139,6 +139,11 @@ jobs:
       - name: Build tool tests (Python)
         run: python3 -I -m unittest discover -s tools/build -p 'test_*.py'
 
+      # tools/page films the release page's trailer, screenshots and cover. Its tests hold the cut to
+      # the takes and the words that exist; the filming itself is done by hand (tools/page/page.py).
+      - name: Release page tool tests (Python)
+        run: python3 -I -m unittest discover -s tools/page -p 'test_*.py'
+
       # Runs the real game loop (autoloads first, then the main scene) to catch runtime errors in
       # autoloads and scenes outside the smoke script, and resource leaks reported at exit.
       - name: Run the game headless

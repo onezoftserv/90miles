@@ -49,6 +49,8 @@ static func close_run(perfil: Perfil, summary: RunSummary) -> void:
 	summary.ending_new = perfil.keep_ending(String(id))
 	summary.endings_seen = seen(perfil)
 	summary.endings_total = ids().size()
+	if summary.ending_new:
+		summary.prizes.push_front(RunPrize.ending(id, summary.ending_name, summary.endings_seen, summary.endings_total))
 
 
 static func _first(id: StringName, state: StringName, catalog: ContentCatalog) -> String:

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/sunken_vault_data.gd" id="3_vault"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/yates.png" id="4_yates"]
+
+[sub_resource type="Resource" id="Resource_canned_food"]
+script = ExtResource("2_spawn")
+ref_id = &"canned_food"
+count = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="Resource_azucar"]
+script = ExtResource("2_spawn")
+ref_id = &"azucar"
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_cerveza"]
+script = ExtResource("2_spawn")
+ref_id = &"cerveza"
+count = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Resource_vault"]
+script = ExtResource("3_vault")
+contents = Array[ExtResource("2_spawn")]([SubResource("Resource_canned_food"), SubResource("Resource_azucar"), SubResource("Resource_cerveza")])
+name_es = "Dulce Vida"
+name_en = "Dulce Vida"
+peek_es = "El «Dulce Vida» tiene una caja de latas en cubierta. Lo de comer 'tá abajo, en la cocina."
+peek_en = "The \"Dulce Vida\" has a crate of cans on deck. The food is below, in the galley."
+sheet = ExtResource("4_yates")
+shut_frame = 1
+opened_frame = 7
+buried_frame = 12
+
+[resource]
+script = ExtResource("1_poi")
+id = &"yate_cocina"
+name_es = "El «Dulce Vida»"
+name_en = "The \"Dulce Vida\""
+description_es = "Un crucerito hundío de popa en el bajo, con la parrilla puesta y una caja de latas amarrá en cubierta. Se ve que la fiesta no la acabaron."
+description_en = "A little cruiser sunk by the stern on the flat, the grill still set and a crate of cans lashed on deck. By the look of it, nobody got to finish the party."
+category = 4
+placement = 14
+min_distance_tiles = 6
+stands = true
+sunken_vault = SubResource("Resource_vault")

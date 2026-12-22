@@ -176,7 +176,8 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var viva_numbers: MareaViva = MareaViva.standard()
 	keeper.king_ground = layout != null and not layout.off_graph and viva_numbers.layout_ids.has(layout.id)
 	keeper.variant = ChainVariants.variant_of(layout)
-	keeper.caves = chain == null or chain.hull == null
+	# los-yates: her variant without the ship (the yacht graveyard) has its caves like any other key.
+	keeper.caves = chain == null or chain.hull == null or (built != null and not built.poi_cells.has(chain.signature_poi_id))
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper

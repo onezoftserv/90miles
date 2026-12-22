@@ -156,6 +156,20 @@ func test_one_player_reads_recuerdos_and_its_log_in_english() -> void:
 	assert_eq(_wrong_on(page), "", "no Spanish on the endings")
 
 
+## el-premio-en-la-mano: a prize of each kind.
+func _one_of_each_prize() -> Array[RunPrize]:
+	return [
+		RunPrize.ending(Finales.ids()[1], Finales.title(Finales.ids()[1]), 1, Finales.ids().size()),
+		RunPrize.oficio(GameState.content.get_entry(&"backgrounds", &"el_recomendado") as BackgroundData),
+		RunPrize.keepsake(Recuerdos.data(&"pluma_galleguito"), true),
+		RunPrize.look(Pinta.won_parts()[0]),
+		RunPrize.plants(PackedStringArray(["noni"])),
+		RunPrize.recipes(PackedStringArray(["nasa"])),
+		RunPrize.sights([DataEnums.ChainFamily.REEF] as Array[int]),
+		RunPrize.people([&"ramon"] as Array[StringName]),
+	] as Array[RunPrize]
+
+
 ## Solo: the end of a run with everything there is to say about it.
 func test_one_player_reads_the_end_of_a_run_in_english() -> void:
 	Habla.set_locale("en")
@@ -170,9 +184,7 @@ func test_one_player_reads_the_end_of_a_run_in_english() -> void:
 	made.ending_new = true
 	made.endings_seen = 1
 	made.endings_total = Finales.ids().size()
-	made.new_backgrounds = ["Fisherman"] as Array[String]
-	made.new_keepsakes = ["Laughing gull feather"] as Array[String]
-	made.new_looks = ["Red cap"] as Array[String]
+	made.prizes = _one_of_each_prize()
 	made.points_earned = 4
 	made.points_banked = 11
 	made.closest = Recuerdos.closest_text(perfil)
@@ -181,7 +193,8 @@ func test_one_player_reads_the_end_of_a_run_in_english() -> void:
 	add_child_autofree(screen)
 	screen.show_summary(made, "Otra vez", 1)
 	assert_eq(_wrong_on(screen), "", "no Spanish at the end of a run")
-	assert_gt(screen.experiencia_lines().size(), 5, "what was won is on it")
+	assert_eq(screen.prize_lines().size(), RunPrize.Kind.size(), "what was won is on it")
+	assert_gt(screen.experiencia_lines().size(), 2, "and what the next run is like")
 	assert_ne(made.closest, "", "and what is closest")
 
 

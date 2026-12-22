@@ -190,6 +190,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# where none was chosen) and 1 once a crossing has left the island, so its heading holds.
 	"headings": TYPE_PACKED_STRING_ARRAY,
 	"heading_locked": TYPE_INT,
+	# el-rumbo-puesto: whether the crossing that locked it left for the secret cay.
+	"heading_needle": TYPE_INT,
 	# seguir-la-aguja: the indexes of the islands whose departure the party turned away from the needle.
 	"needle_declined": TYPE_PACKED_INT32_ARRAY,
 	# el-ultimo-en-llegar: how the run ended without a landing (IslandTravel.Ended), 0 while it goes on.

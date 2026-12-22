@@ -16,10 +16,12 @@ extends Control
 ## las-estampas: the card is handed the ending's picture (EndingPicture, built here from this peer's
 ## own summary) and draws it behind the scene's pages.
 
-## lo-ganado: what the run won for the next one stands right under the players, above the libreta (which a
-## landing has just read back): the ending by name with how many of them this install has read, what
-## opened, the points while they buy something, and the closest thing left to win. "Recuerdos" opens that
-## page over the summary, so the points are spent before "Otra vez". Up and down scroll the list.
+## el-premio-en-la-mano: the list reads from this peer's player outwards: their own row, "Lo que ganaste"
+## (a PrizeRow for each thing the run won, shown one after another with a chime), "Para el próximo viaje",
+## the other players' rows and the libreta. A run that won nothing has no "Lo que ganaste".
+## lo-ganado: "Para el próximo viaje" says what the next run is like: the points while they buy something,
+## the skills this run raised, the level, and the closest thing left to win. "Recuerdos" opens that page
+## over the summary, so the points are spent before "Otra vez". Up and down scroll the list.
 
 signal home_requested
 signal restart_requested
@@ -38,27 +40,33 @@ const STAYED_HEADING: String = "Se quedaron"
 const LANDED_HEADING: String = "Llegaste: noventa millas"
 const LIBRETA_HEADING: String = "La libreta"
 const LIBRETA_BOX: StringName = &"LibretaBox"
-## la-experiencia: under the libreta, the world's level for the next run.
+## el-premio-en-la-mano: what the run won, a PrizeRow each.
+const PRIZES_BOX: StringName = &"PrizesBox"
+const PRIZES_HEADING: String = "Lo que ganaste"
+## Seconds before the first prize shows, and between one and the next.
+const PRIZE_FIRST_S: float = 0.5
+const PRIZE_EVERY_S: float = 0.35
+const PRIZE_SOUND: StringName = &"keepsake_pick"
+## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
-const EXPERIENCIA_HEADING: String = "La experiencia"
+const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
 const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
 const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
 const EXPERIENCIA_SAME: String = "Nivel %d. %s"
-## los-recuerdos: a keepsake this run opened, one line each under the level.
-const NEW_LOOK: String = "Pa' tu pinta: %s."
-const NEW_KEEPSAKE: String = "Nuevo recuerdo: %s. Escógelo en Recuerdos."
-## la-herencia: the skills the next run starts with.
-const CARRIED: String = "Lo aprendido se queda: %s."
+## la-herencia: the skills this run raised for the next one.
+const CARRIED: String = "Lo aprendido se queda. Ya sales con: %s."
 ## los-puntos: the points this run banked.
 const POINTS_FULL: String = "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
-## lo-ganado: the ending read, a background opened.
+## lo-ganado: the ending read, when it is not a new one.
 const ENDING_READ: String = "Final: %s. Llevas %d de %d."
-const ENDING_FIRST: String = "Final nuevo: %s. Llevas %d de %d."
-const NEW_BACKGROUND: String = "Nuevo oficio: %s. Escógelo antes de zarpar."
 ## guardado-entero: the profile could not be written.
 const UNSAVED: String = "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
+## el-premio-en-la-mano: the same after spending some on the page.
+const POINTS_LEFT: String = "Puntos de experiencia: te quedan %d."
 const SCROLL_STEP_PX: int = 32
 const RECUERDOS_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
+## el-premio-en-la-mano: the kinds of creature seen first in this run, after the album's total.
+const ALBUM_NEW: String = " (+%d)"
 const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
@@ -84,6 +92,10 @@ var recuerdos: RecuerdosScreen = null
 var ending: LibretaEnding
 ## hasta-donde-llegaste: how far the run got of the 90 miles, under the heading.
 var strip: JourneyStrip = JourneyStrip.new()
+# el-premio-en-la-mano: the prizes on show, how many have shown, and the seconds to the next.
+var _prizes: Array[PrizeRow] = []
+var _prizes_shown: int = 0
+var _prize_left_s: float = 0.0
 # el-album: "Álbum: 5 de 13" beside the other totals, made once from the texts label.
 var _album: Label = null
 # las-estampas-guardadas: this player's look, for the pictures on the Finales page.
@@ -140,7 +152,8 @@ func accepts_presses() -> bool:
 	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	step_prizes(delta)
 	if home_button.mouse_filter == Control.MOUSE_FILTER_IGNORE and accepts_presses():
 		_hold_buttons(false)
 	# Wrapped one-liners know their height only once laid out at the inset's width.
@@ -185,7 +198,24 @@ func _close_recuerdos() -> void:
 	recuerdos.queue_free()
 	recuerdos = null
 	panel.visible = true
+	_say_points_left()
 	recuerdos_button.grab_focus()
+
+
+# el-premio-en-la-mano: back from the page, the summary says the points that are left now.
+func _say_points_left() -> void:
+	var box: Node = _rows.get_node_or_null(NodePath(EXPERIENCIA_BOX))
+	if box == null or summary == null or (summary.points_banked == perfil.puntos and summary.points_useful == Puntos.left_to_buy(perfil)):
+		return
+	summary.points_banked = perfil.puntos
+	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
+	summary.points_useful = Puntos.left_to_buy(perfil)
+	summary.points_spent = true
+	for child: Node in box.get_children():
+		if child.has_meta(&"experiencia_text"):
+			box.remove_child(child)
+			child.queue_free()
+	_fill_experiencia(box, summary)
 
 
 # The buttons stand in one row, so up and down are free to scroll the list.
@@ -237,11 +267,15 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
+	var tipped: Dictionary[StringName, bool] = {}
 	for entry: Dictionary in shown.entries:
-		var row := SummaryRow.new()
-		_rows.add_child(row)
-		row.show_entry(entry)
+		if is_own(entry, local_peer):
+			_show_entry(entry, tipped)
+	_show_prizes(shown)
 	_show_experiencia(shown)
+	for entry: Dictionary in shown.entries:
+		if not is_own(entry, local_peer):
+			_show_entry(entry, tipped)
 	_show_libreta(shown)
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
@@ -252,6 +286,70 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	# los-que-se-quedan: so does the scene of a party that stayed.
 	if shown.plays_ending():
 		_play_ending(shown)
+
+
+## Whether `entry` is `local_peer`'s own player.
+static func is_own(entry: Dictionary, local_peer: int) -> bool:
+	return local_peer != 0 and entry.get("peer", 0) == local_peer
+
+
+# The row of `entry`. The tip for a cause is said once (`tipped`: the causes said): this peer's own row is
+# the first shown, so it has theirs.
+func _show_entry(entry: Dictionary, tipped: Dictionary[StringName, bool]) -> void:
+	var made := SummaryRow.new()
+	_rows.add_child(made)
+	made.show_entry(entry)
+	var cause: StringName = entry.get("cause", &"")
+	if tipped.has(cause):
+		made.set_tip("")
+	tipped[cause] = true
+
+
+# el-premio-en-la-mano: "Lo que ganaste" and a row per prize, hidden until its turn. Nothing for a run
+# that won nothing.
+func _show_prizes(shown: RunSummary) -> void:
+	_prizes.clear()
+	_prizes_shown = 0
+	_prize_left_s = PRIZE_FIRST_S
+	if shown.prizes.is_empty():
+		return
+	var box := VBoxContainer.new()
+	box.name = PRIZES_BOX
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override(&"separation", 3)
+	_rows.add_child(box)
+	box.add_child(_libreta_label(PRIZES_HEADING, &"PanelHeading"))
+	for prize: RunPrize in shown.prizes:
+		var row := PrizeRow.new(prize)
+		row.modulate.a = 0.0
+		_prizes.append(row)
+		box.add_child(row)
+
+
+## The prizes on show, top to bottom: "Recuerdo nuevo: Nudo del pescador. La balsa..."
+func prize_lines() -> Array[String]:
+	var found: Array[String] = []
+	for row: PrizeRow in _prizes:
+		found.append(row.title.text + " " + row.use.text)
+	return found
+
+
+## The prizes come out one after another while the summary can be seen; all at once under "Reducir
+## destellos". Tests step it by hand.
+func step_prizes(delta: float) -> void:
+	if _prizes_shown >= _prizes.size() or not panel.is_visible_in_tree():
+		return
+	_prize_left_s -= delta
+	while _prizes_shown < _prizes.size() and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes):
+		_prizes[_prizes_shown].modulate.a = 1.0
+		_prizes_shown += 1
+		_prize_left_s += PRIZE_EVERY_S
+		AudioManager.play_sfx(PRIZE_SOUND)
+
+
+## How many of the prizes have come out.
+func prizes_shown() -> int:
+	return _prizes_shown
 
 
 ## The libreta's lines on show under the rows, top to bottom ("" lines never show).
@@ -310,7 +408,7 @@ func experiencia_lines() -> Array[String]:
 	return found
 
 
-# la-experiencia: "La experiencia" and the level the next run starts at, under the libreta.
+# la-experiencia: "Para el próximo viaje" and what is said under it.
 func _show_experiencia(shown: RunSummary) -> void:
 	var text: String = experiencia_text(shown)
 	if text.is_empty():
@@ -321,28 +419,29 @@ func _show_experiencia(shown: RunSummary) -> void:
 	box.add_theme_constant_override(&"separation", 1)
 	_rows.add_child(box)
 	box.add_child(_libreta_label(EXPERIENCIA_HEADING, &"PanelHeading"))
+	_fill_experiencia(box, shown)
+
+
+func _fill_experiencia(box: Node, shown: RunSummary) -> void:
 	for won: String in won_lines(shown):
 		var label := _libreta_label(won)
 		label.set_meta(&"experiencia_text", true)
 		box.add_child(label)
 
 
-## lo-ganado: the lines under "La experiencia", top to bottom: what is new first (the ending, a
-## background, keepsakes, looks), then the points, the skills kept and the level, and last the closest
-## thing left to win. The points say nothing once every boost is bought.
+## lo-ganado: the lines under "Para el próximo viaje", top to bottom: an ending read before, the points,
+## the skills raised and the level, and last the closest thing left to win. The points say nothing once
+## every boost is bought.
 static func won_lines(shown: RunSummary) -> Array[String]:
 	var lines: Array[String] = []
 	if shown.unsaved:
 		lines.append(Habla.t(UNSAVED))
-	if not shown.ending_name.is_empty():
-		lines.append(Habla.t(ENDING_FIRST if shown.ending_new else ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total])
-	for background_name: String in shown.new_backgrounds:
-		lines.append(Habla.t(NEW_BACKGROUND) % background_name)
-	for keepsake_name: String in shown.new_keepsakes:
-		lines.append(Habla.t(NEW_KEEPSAKE) % keepsake_name)
-	for look_name: String in shown.new_looks:
-		lines.append(Habla.t(NEW_LOOK) % look_name)
-	if shown.points_useful and shown.points_full:
+	if not shown.ending_name.is_empty() and not shown.ending_new:
+		lines.append(Habla.t(ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total])
+	if shown.points_useful and shown.points_spent:
+		if shown.points_banked > 0:
+			lines.append(Habla.t(POINTS_LEFT) % shown.points_banked)
+	elif shown.points_useful and shown.points_full:
 		lines.append(Habla.t(POINTS_FULL) % shown.points_banked)
 	elif shown.points_useful and shown.points_earned > 0:
 		lines.append(Habla.t(POINTS) % [shown.points_earned, shown.points_banked])
@@ -479,9 +578,11 @@ func tips() -> Array[String]:
 
 ## The row at `index`, or null.
 func row(index: int) -> SummaryRow:
-	if index < 0 or index >= _rows.get_child_count():
-		return null
-	return _rows.get_child(index) as SummaryRow
+	var found: Array[SummaryRow] = []
+	for child: Node in _rows.get_children():
+		if child is SummaryRow:
+			found.append(child as SummaryRow)
+	return found[index] if index >= 0 and index < found.size() else null
 
 
 
@@ -494,4 +595,6 @@ func _show_album(shown: RunSummary) -> void:
 	if _album == null:
 		return
 	_album.text = Habla.t("Álbum: %d de %d") % [shown.album_seen, shown.album_total]
+	if shown.album_new > 0:
+		_album.text += ALBUM_NEW % shown.album_new
 	_album.visible = shown.album_total > 0 and shown.album_seen > 0

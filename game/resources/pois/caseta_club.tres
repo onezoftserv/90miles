@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_tarp"]
+script = ExtResource("2_spawn")
+ref_id = &"tarp"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 3
+apart_tiles = 1
+group = &"caseta_club"
+
+[sub_resource type="Resource" id="Resource_hardwood"]
+script = ExtResource("2_spawn")
+ref_id = &"hardwood"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 3
+apart_tiles = 1
+group = &"caseta_club"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(2, 2)
+per_cell = 2
+within_tiles = 3
+apart_tiles = 1
+group = &"caseta_club"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"caseta_club"
+name_es = "La caseta del club náutico"
+name_en = "The yacht club's shed"
+description_es = "Una caseta de madera con el rótulo «CLUB NÁUTICO — SOLO SOCIOS». Adentro queda un banco de trabajo, una lona, madera dura y soga. El estante de las tablas 'tá vacío: la última se fue en un yate."
+description_en = "A wooden shed with a sign: \"YACHT CLUB. MEMBERS ONLY.\" Inside there's still a workbench, a tarp, hardwood and rope. The board rack is empty: the last one went out on a yacht."
+category = 2
+min_distance_tiles = 12
+anchor_terrain = Array[int]([3, 6, 7])
+anchor_min_water_tiles = 2
+shade_tiles = 1
+features = Array[int]([0, 1])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_hardwood"), SubResource("Resource_rope")])

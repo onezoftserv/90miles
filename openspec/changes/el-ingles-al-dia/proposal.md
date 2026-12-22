@@ -10,7 +10,6 @@ The owner asked the same day for dialogue that is not depressing: people who lau
 - The prompts to talk to the tourist and to the lady of the cay read as sentences in both languages ("Hablar con el turista", "Talk to the tourist").
 - The card of a tool that opens padlocks says so.
 - The words that float over a player at the edge of the picture move in and are read whole.
-- The summary writes the skills that stay by their whole names ("Building 1", where "Bui 1" said nothing).
 - The row over the selected item says the risk first when it is too long: "Sometimes poison" over a raw food was cut off, in both languages.
 - The test of the shared rules learns the names settled here, so a new line that breaks one fails with its file and the reason.
 

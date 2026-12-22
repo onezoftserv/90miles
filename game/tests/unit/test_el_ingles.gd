@@ -51,7 +51,10 @@ func _script_texts() -> PackedStringArray:
 		PauseMenu.ABANDON_QUESTION, PauseMenu.ABANDON_ACTION, GameShell.HOST_FAILED,
 		SummaryScreen.LANDED_HEADING, SummaryScreen.LIBRETA_HEADING, SummaryScreen.EXPERIENCIA_HEADING,
 		SummaryScreen.EXPERIENCIA_UP, SummaryScreen.EXPERIENCIA_DOWN, SummaryScreen.EXPERIENCIA_SAME,
-		SummaryScreen.NEW_KEEPSAKE, SummaryScreen.CARRIED, SummaryScreen.POINTS,
+		SummaryScreen.CARRIED, SummaryScreen.POINTS, SummaryScreen.POINTS_LEFT, SummaryScreen.PRIZES_HEADING,
+		RunPrize.ENDING, RunPrize.ENDINGS_READ, RunPrize.OFICIO, RunPrize.OFICIO_WHERE, RunPrize.KEEPSAKE, RunPrize.KEEPSAKE_COMES,
+		RunPrize.KEEPSAKE_WAITS, RunPrize.LOOK, RunPrize.LOOK_WHERE, RunPrize.PLANTS, RunPrize.PLANTS_KEPT, RunPrize.RECIPE,
+		RunPrize.RECIPE_KEPT, RunPrize.SIGHTS, RunPrize.SIGHTS_KEPT, RunPrize.PEOPLE, RunPrize.PEOPLE_KEPT,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")
 	for found: RegExMatch in word.search_all(FileAccess.get_file_as_string(HUD_METERS)):

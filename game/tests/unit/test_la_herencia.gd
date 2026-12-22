@@ -89,7 +89,7 @@ func test_solo_a_lost_run_keeps_half_and_the_next_run_starts_with_it() -> void:
 	var read := Perfil.load_from(Perfil.path_beside(settings_path))
 	assert_eq(read.carried_xp.get(int(DataEnums.Skill.BUILDING), 0), 15, "half of 30")
 	assert_eq(read.carried_xp.get(int(DataEnums.Skill.FISHING), 0), 3, "half of the 6 earned past his start")
-	assert_eq(summary.carried, "Construcción 1")
+	assert_eq(summary.carried, "Construcción 1", "in whole words: the skill this run raised")
 	assert_string_contains(SummaryScreen.CARRIED % summary.carried, "Lo aprendido se queda")
 	_again(shell)
 	practica = _practica(shell)
