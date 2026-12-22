@@ -156,7 +156,7 @@ static func corner_mask(layer: StringName, cell: Vector2i, terrain: GridTerrain,
 ## the cell is not in the layer. A cell of an upper layer takes the tile of its own mask from its
 ## own sheet when the sand under it is whole, and atlas (sand mask, own mask) of the layer's shore
 ## source otherwise (K39). A full tile, and the brush's islet, take one of the layer's picks by
-## the cell's hash; an inland whole plain tile takes its full tile or one of its row's variants.
+## the cell's hash; a whole inland cell of a ground with an inland look takes its tile (inland_tile).
 static func tile(layer: StringName, cell: Vector2i, layout_id: StringName, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i] = []) -> Dictionary:
 	if not is_member(layer, cell, terrain, pools, palms):
 		return {}
@@ -178,8 +178,6 @@ static func tile(layer: StringName, cell: Vector2i, layout_id: StringName, terra
 		atlas = Vector2i(sand, art.shore_row_stride * block + own)
 	elif sand == FULL and _pick_row(layer, own) >= 0:
 		atlas = Vector2i(_variant(layer, cell, layout_id), PICK_ROW + _pick_row(layer, own))
-	elif layer == PLAIN and own == FULL:
-		atlas = Vector2i(FULL + _plain_variant(row, cell, layout_id), row)
 	elif layer == PLAIN:
 		atlas = Vector2i(own, row)
 	else:
@@ -196,17 +194,38 @@ static func inland_tile(layer: StringName, cell: Vector2i, layout_id: StringName
 	var look: InlandLook = data().inland_of(terrain.terrain_at(cell))
 	if look == null:
 		return {}
-	var inside: bool = _all_count(layer, cell, -2, 2, terrain, pools, palms)
 	var seed_value: int = hash(layout_id)
+	var mask: int = own_kind_mask(cell, terrain) if look.of_its_kind else _feature_mask(layer, cell, seed_value, look, terrain, pools, palms)
+	if mask == FULL and look.full_keeps_own:
+		return {}
+	return {&"source": look.source, &"atlas": Vector2i(mask, point_hash(seed_value, cell) % look.variants), &"alternative": 0}
+
+
+## el-farallon: the corners of `cell` that no land of another kind touches (InlandLook.of_its_kind):
+## the cliff's teeth and the pebbles end halfway over the cells next to other ground, and run on to the sea.
+static func own_kind_mask(cell: Vector2i, terrain: GridTerrain) -> int:
+	var own: DataEnums.Terrain = terrain.terrain_at(cell)
+	var mask: int = 0
+	for corner: int in CORNER_CELLS:
+		var whole: bool = true
+		for offset: Vector2i in CORNER_CELLS[corner]:
+			var kind: DataEnums.Terrain = terrain.terrain_at(cell + offset)
+			whole = whole and (kind == own or TerrainQuery.is_water(kind))
+		if whole:
+			mask |= corner
+	return mask
+
+
+# The corners of the whole inland `cell` that hold the feature of `look`.
+static func _feature_mask(layer: StringName, cell: Vector2i, seed_value: int, look: InlandLook, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i]) -> int:
+	var inside: bool = _all_count(layer, cell, -2, 2, terrain, pools, palms)
 	var mask: int = 0
 	for corner: int in CORNER_POINTS:
 		var point: Vector2i = cell + CORNER_POINTS[corner]
 		var deep: bool = inside or _all_count(layer, point, -2, 1, terrain, pools, palms)
 		if has_feature(seed_value, point, look) if deep else look.on_edges:
 			mask |= corner
-	if mask == FULL and look.full_keeps_own:
-		return {}
-	return {&"source": look.source, &"atlas": Vector2i(mask, point_hash(seed_value, cell) % look.variants), &"alternative": 0}
+	return mask
 
 
 ## Whether the corner `point` (the north-west corner of the cell of that number) holds the feature of
@@ -318,11 +337,6 @@ static func _variant(layer: StringName, cell: Vector2i, layout_id: StringName) -
 			return pick
 		at -= weights[pick]
 	return weights.size() - 1
-
-
-## 0 for the full tile, n for the row's n-th variant after it.
-static func _plain_variant(row: int, cell: Vector2i, layout_id: StringName) -> int:
-	return (cell_hash(layout_id, cell) >> 1) % (1 + int(data().plain_variants.get(row, 0)))
 
 
 # Whether `at` counts as land for `layer`; `own` is the terrain of the cell whose corners are asked,

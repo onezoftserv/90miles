@@ -172,7 +172,7 @@ Work: 90 Millas tide hand work (la-marca)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_mark.png (16x16: a grey stone post on a rock foot with a notch, white ticks and weed at its foot); tide_chamber.png (32x16, two 16x16 frames: the cave chamber's dry rock floor with cracks and a pool, and the same floor under dark rippled water), in master palette colours; the builder rims each frame
+Files: tide_mark.png (16x16: a grey stone post on a rock foot with a notch, white ticks and weed at its foot), in master palette colours; the builder rims each frame
 
 Work: 90 Millas passenger launch hand work (la-desembocadura)
 Author: 90 Millas

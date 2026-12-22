@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eqygqgn05hcn"
-path="res://.godot/imported/tide_chamber.png-6091b4eb0c61301a8b0b76df9e5e08cc.ctex"
+uid="uid://3rstmm51ilpw"
+path="res://.godot/imported/farallon.png-8aceb2675bf3d7bbab1249b3d2361634.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/tide_chamber.png"
-dest_files=["res://.godot/imported/tide_chamber.png-6091b4eb0c61301a8b0b76df9e5e08cc.ctex"]
+source_file="res://assets/art/terrain/farallon.png"
+dest_files=["res://.godot/imported/farallon.png-8aceb2675bf3d7bbab1249b3d2361634.ctex"]
 
 [params]
 
