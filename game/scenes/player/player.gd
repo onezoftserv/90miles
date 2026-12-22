@@ -87,7 +87,12 @@ var captive_aboard: bool = false
 var taken: bool = false
 ## A HUD panel holds the interact button (inventory-hud's crafting list, until interact is let go
 ## after it closes): the local intent carries no interact press meanwhile.
-var hud_holds_interact: bool = false
+## la-mano-ocupada: true while any window holds it (`hold_interact`), so one window letting go never
+## frees a press another still needs; a window freed while holding it no longer counts. Read only.
+var hud_holds_interact: bool:
+	get:
+		return _interact_holders.keys().any(func(id: int) -> bool: return is_instance_id_valid(id))
+var _interact_holders: Dictionary[int, bool] = {}
 ## sin-apretar: this peer's HUD says so while what the local interact press began still goes on (a hold
 ## that fills, a site being built, a drag), so one press of it can stay down (PlayerInput.one_press).
 var hud_keeps_press: bool = false
@@ -155,6 +160,15 @@ var winded: bool = false
 @onready var inventory: Inventory = $Inventory
 @onready var crafter: Crafter = $Crafter
 @onready var free_handle: FreeHandle = $FreeHandle
+
+
+## la-mano-ocupada: window `by` holds the interact press until it calls `release_interact`.
+func hold_interact(by: Node) -> void:
+	_interact_holders[by.get_instance_id()] = true
+
+
+func release_interact(by: Node) -> void:
+	_interact_holders.erase(by.get_instance_id())
 
 
 func _ready() -> void:

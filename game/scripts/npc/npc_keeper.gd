@@ -132,8 +132,7 @@ func open(hud: RunHud) -> void:
 	panel = NpcTalkPanel.new()
 	hud.add_child(panel)
 	panel.bind(session, hud)
-	panel.opened.connect(func() -> void: hud.list_open = true)
-	panel.closed.connect(func() -> void: hud.list_open = false)
+	hud.follow_list(panel)
 	panel.closed.connect(_after_talk)
 	panel.finished.connect(_talk_finished)
 	for role: NpcRole in roles:

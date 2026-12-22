@@ -82,6 +82,25 @@ static func wrap(text: String, width: float) -> PackedStringArray:
 	return HudStyle.wrap(text, width, font(), font_px())
 
 
+## lo-justo: the narrowest width at which `text` takes no more rows than at `width`, and those rows.
+static func snug_px(text: String, width: float) -> float:
+	return HudStyle.snug_px(text, width, font(), font_px())
+
+
+## lo-justo: the same for a Label that breaks its own rows: it counts the space after a row's last word.
+static func label_px(text: String, width: float) -> float:
+	var space: float = width_px(" ") + 1.0
+	return snug_px(text, width - space) + space
+
+
+static func balance(text: String, width: float) -> PackedStringArray:
+	return HudStyle.balance(text, width, font(), font_px())
+
+
+static func widest_px(rows: PackedStringArray) -> float:
+	return HudStyle.widest_px(rows, font(), font_px())
+
+
 ## `text` in at most `width` pixels, ending in "…" when cut.
 static func cut(text: String, width: float) -> String:
 	return HudStyle.cut(text, width, font(), font_px())
