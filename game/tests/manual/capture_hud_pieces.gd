@@ -72,6 +72,7 @@ func _ready() -> void:
 		await _windows()
 		await _signs()
 		await _bosses()
+		await _smoke()
 		await _phantoms()
 		await _sky()
 	_shell.back_to_title()
@@ -359,6 +360,24 @@ func _bosses() -> void:
 			await _save("boss_%s_%s" % [id, moment[0]])
 		boss.queue_free()
 		await _frames(2)
+
+
+# el-humo-se-ve: somebody's smoke at the view's edge, over sand and over the sea.
+func _smoke() -> void:
+	if not _wanted("smoke"):
+		return
+	var home: Vector2 = IslandLayout.cell_center(_shell.island.built.solo_spawn)
+	await _place(home)
+	(_shell.hud.find_child("LibretaCard", true, false) as LibretaCard).clear()
+	var person := (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate() as NpcBody
+	person.setup(GameState.content.get_entry(&"npcs", &"ramon") as NpcData, null)
+	_shell.session.add_child(person)
+	for side: Array in [["east", Vector2(1.0, 0.2)], ["west", Vector2(-1.0, 0.3)], ["south", Vector2(0.2, 1.0)]]:
+		person.global_position = home + side[1] * 900.0
+		await _frames(20)
+		await _save("smoke_%s" % side[0])
+	person.queue_free()
+	await _frames(2)
 
 
 func _phantoms() -> void:

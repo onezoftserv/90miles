@@ -171,3 +171,18 @@ func test_each_peer_has_its_own_smoke() -> void:
 	clients.tick(0.1)
 	assert_false(hosts.shown(), "the host met him")
 	assert_true(clients.shown(), "the client has not")
+
+
+## el-humo-se-ve: the loop is whole and turns, with 1 player, offline.
+func test_solo_the_smoke_is_a_loop_of_its_own_cells() -> void:
+	await _solo()
+	var tuning: SmokeSignTuning = smoke.tuning
+	assert_eq(float(tuning.sheet.get_height()), tuning.size_px.y)
+	assert_eq(fmod(float(tuning.sheet.get_width()), tuning.size_px.x), 0.0, "whole cells")
+	_person(session, &"ramon", HOME + Vector2(60.0, 0.0) * TILE)
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 24:
+		smoke.tick(tuning.cell_s * 0.5)
+		seen[smoke.cell()] = true
+	assert_eq(seen.size(), int(tuning.sheet.get_width() / tuning.size_px.x), "each of them shows")
+	assert_eq(smoke.smoke_rect().size, tuning.size_px, "drawn at its own size")

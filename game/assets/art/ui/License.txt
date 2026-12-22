@@ -1,3 +1,9 @@
+Work: 90 Millas smoke inland (el-humo-se-ve)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: smoke_sign.png (a loop of 8 cells of 26x40), drawn by tools/art/smoke.py in the master palette
+
 Work: 90 Millas bosses' faces (la-cara-del-jefe)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

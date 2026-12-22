@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SmokeSignTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/smoke_sign_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/smoke_sign.png" id="2_sheet"]
 
 [resource]
 script = ExtResource("1_tuning")
@@ -9,12 +10,6 @@ met_tiles = 9.0
 line_delay_s = 12.0
 line_s = 4.0
 lines_a_run = 2
-size_px = Vector2(18, 40)
-puffs = 9
-rise_s = 3.0
-sway_px = 4.0
-puff_px = 5.0
-smoke_color = Color(0.9, 0.9, 0.86, 1)
-shade_color = Color(0.66, 0.69, 0.74, 1)
-outline_color = Color(0.2, 0.2, 0.28, 1)
-ember_color = Color(0.93, 0.5, 0.2, 1)
+sheet = ExtResource("2_sheet")
+size_px = Vector2(26, 40)
+cell_s = 0.12

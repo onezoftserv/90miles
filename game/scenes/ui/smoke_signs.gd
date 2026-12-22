@@ -8,11 +8,12 @@ extends Control
 ## No smoke for somebody who hides (NpcData.shows_smoke), none in a weather that blinds sight, none for
 ## a player at sea, and it never covers a HUD window or an arrow. Each peer draws its own from the people
 ## every peer already has: nothing is sent and the simulation never changes. The same with 1 player.
+## el-humo-se-ve: puffs that leave a small fire, grow, lean and come apart, painted by tools/art/smoke.py.
 
 const LINE_KEY: StringName = &"smoke_sign"
 ## Steps of 8 px along the frame's edge the smoke tries each way to get clear of a window (the libreta's
 ## card is 240 px wide).
-const SLIDE_TRIES: int = 16
+const SLIDE_TRIES: int = 20
 
 var tuning: SmokeSignTuning = SmokeSignTuning.standard()
 var session: CoopSession = null
@@ -152,25 +153,11 @@ func _remark() -> void:
 	session.show_bubble(player, _text.line(LINE_KEY, CoopSession.locale_of(session)), null, tuning.line_s)
 
 
+## Which cell of the loop shows now.
+func cell() -> int:
+	return int(_t / tuning.cell_s) % maxi(int(tuning.sheet.get_width() / tuning.size_px.x), 1)
+
+
 func _draw() -> void:
-	if not shown():
-		return
-	var foot := Vector2(roundf(_rect.get_center().x), _rect.end.y - 2.0)
-	var climb: float = _rect.size.y - tuning.puff_px - 4.0
-	# Puffs grow as they climb and shrink away at the top; every outline first, then the shaded side, then
-	# the lit one, so the column reads as one.
-	for coat: int in 3:
-		for i: int in tuning.puffs:
-			var t: float = fmod(_t / tuning.rise_s + float(i) / float(tuning.puffs), 1.0)
-			var at := foot - Vector2(roundf(sin((t * 1.5 + 0.1) * TAU) * tuning.sway_px * t), roundf(2.0 + climb * t))
-			var radius: float = roundf(lerpf(1.0, tuning.puff_px, minf(t * 1.4, 1.0)) * minf((1.0 - t) * 5.0, 1.0))
-			if radius < 1.0:
-				continue
-			match coat:
-				0:
-					draw_circle(at, radius + 1.0, tuning.outline_color)
-				1:
-					draw_circle(at, radius, tuning.shade_color)
-				2:
-					draw_circle(at + Vector2(1.0, -1.0), radius - 1.0, tuning.smoke_color)
-	draw_rect(Rect2(foot - Vector2(2.0, 0.0), Vector2(4.0, 2.0)), tuning.ember_color)
+	if shown():
+		draw_texture_rect_region(tuning.sheet, _rect, Rect2(Vector2(tuning.size_px.x * cell(), 0.0), tuning.size_px))
