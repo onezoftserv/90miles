@@ -77,7 +77,7 @@ script = ExtResource("3_line")
 id = &"dayana_chat_1"
 speaker_id = &"dayana"
 text_es = "En el hospital no había gasa, no había guantes, no había agua. Había un cartel: «La salud del pueblo es lo primero». Eso sí había."
-text_en = "At the hospital there was no gauze, no gloves, no water. There was a sign: 'The people's health comes first.' That, we had."
+text_en = "At the hospital there was no gauze, no gloves, no water. There was a sign: \"The people's health comes first.\" That, we had."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_dayana_chat_2"]
@@ -143,7 +143,7 @@ script = ExtResource("3_line")
 id = &"dayana_ending_phone"
 speaker_id = &"narrator"
 text_es = "En el muelle, Dayana le pide el teléfono a un señor que no entiende na'. Marca de memoria, uno por uno, a la familia de cada cual: «Llegaron. 'Tán vivos. Sí, comen. No llore, señora, que se le acaba el saldo al señor»."
-text_en = "On the pier, Dayana borrows a phone from a man who doesn't understand a thing. She dials from memory, one by one, everyone's family: 'They made it. They're alive. Yes, they're eating. Don't cry, señora, you're burning through the man's credit.'"
+text_en = "On the pier, Dayana borrows a phone from a man who doesn't understand a thing. She dials from memory, one by one, everyone's family: \"They made it. They're alive. Yes, they're eating. Don't cry, señora, you're using up the man's minutes.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_phone"]
@@ -298,7 +298,7 @@ script = ExtResource("3_line")
 id = &"dayana_food_refused"
 speaker_id = &"dayana"
 text_es = "Eso no. Crudo o podrío es una diarrea, y en el mar eso es una tragedia. Y si no sabes qué es, menos."
-text_en = "Not that. Raw or rotten means diarrhoea, and at sea that's a tragedy. And if you don't know what it is, even less."
+text_en = "Not that. Raw or rotten means diarrhea, and at sea that's a tragedy. And if you don't know what it is, even less."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -312,7 +312,7 @@ script = ExtResource("3_line")
 id = &"dayana_ending_table"
 speaker_id = &"narrator"
 text_es = "Dayana le mira la rodilla a Rosita y le pone sábila. Desde hoy en este cayo hay enfermera, y la cola es de una."
-text_en = "Dayana looks at Rosita's knee and puts aloe on it. From today this key has a nurse, and the queue is one person long."
+text_en = "Dayana looks at Rosita's knee and puts aloe on it. From today this cay has a nurse, and the line is one person long."
 
 [sub_resource type="Resource" id="State_ending_table"]
 script = ExtResource("2_state")

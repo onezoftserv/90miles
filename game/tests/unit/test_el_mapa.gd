@@ -343,7 +343,7 @@ func test_the_page_shows_the_reef_in_spanish_and_english() -> void:
 	reef.session.locale = "en"
 	page.follow()
 	assert_eq(page.title_label.text, "Map")
-	assert_eq(page.where_label.text, "%s · What you have seen" % _data().get_display_name("en"))
+	assert_eq(page.where_label.text, "%s · What you've seen" % _data().get_display_name("en"))
 	reef.body.inventory.add(CHARTS, 1)
 	_look()
 	page.follow()

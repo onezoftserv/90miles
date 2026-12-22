@@ -102,7 +102,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_epilogue_pilote"
 speaker_id = &"narrator"
 text_es = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "We're on the sand. Now the other queue starts: the one for papers."
+text_en = "We're on the sand. Now the other line starts: the one for papers."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_credits"]
@@ -174,7 +174,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_count"
 speaker_id = &"narrator"
 text_es = "Cuando llega a los que faltan se le traba la cuenta. No la termina. Se queda mirando el mar un rato largo."
-text_en = "When he gets to the ones who are missing, the count sticks. He doesn't finish it. He stays looking at the sea for a long while."
+text_en = "When he gets to the ones who are missing, the count sticks. He doesn't finish it. He stands looking at the sea for a long while."
 emotion = 2
 
 [sub_resource type="Resource" id="Cond_trato"]

@@ -14,7 +14,7 @@ scope = 2
 [resource]
 script = ExtResource("1_recipe")
 description_es = "Un cajón de tablas amarrao a la balsa, con su tapa: lo que guardes ahí cruza contigo pa'l próximo cayo. Caben seis bultos, y la comida se pone mala igualito que en la mano. Si la balsa se hunde o se pierde, el cajón se va con ella."
-description_en = "A plank box with a lid lashed to the raft: what you stow in it crosses with you to the next cay. It holds six stacks, and food turns in it just as in your hand. If the raft sinks or is lost, the locker goes with it."
+description_en = "A plank box with a lid lashed to the raft: what you stow in it crosses with you to the next cay. It holds six stacks, and food spoils in it just like in your hand. If the raft sinks or is lost, the locker goes with it."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 3,
 &"rope": 1

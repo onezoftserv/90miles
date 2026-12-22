@@ -11,7 +11,7 @@ poi_id = &"cueva_de_la_radio"
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un viejo flaco y quemao por el sol que vive en una cueva con un radio sin pilas. Dice que oye las noticias de los dos la'os del Estrecho, y las cuenta gratis, que pa' eso son noticias."
-description_en = "A thin old man burnt by the sun who lives in a cave with a radio with no batteries. He says he hears the news from both sides of the Straits, and he tells it for free; that's what news is for."
+description_en = "A thin old man burned by the sun who lives in a cave with a radio with no batteries. He says he hears the news from both sides of the Straits, and he tells it for free; that's what news is for."
 category = 2
 age = 67
 dialogue_mode = 1

@@ -629,12 +629,12 @@ func bow_spots() -> Array[Vector2]:
 
 ## el-sargazo: what a mat holds, and what the riders say while one floats ahead.
 const SARGASSUM_FISH: StringName = &"fish_raw"
-const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum. If it grabs us we paddle twice as hard... but there's fish under it."]
+const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish."]
 
 
 ## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
-const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout to the right! Paddle left, now!"]
-const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout to the left! Paddle right, now!"]
+const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout on the right! Paddle left, now!"]
+const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout on the left! Paddle right, now!"]
 
 
 ## Seconds earlier than usual a beat is warned now: the vigía's lead while a rider is on watch.

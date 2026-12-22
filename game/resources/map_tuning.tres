@@ -58,7 +58,7 @@ guide_flags = Dictionary[StringName, StringName]({
 })
 words = Dictionary[StringName, PackedStringArray]({
 &"title": PackedStringArray("Mapa", "Map"),
-&"seen": PackedStringArray("Lo que has visto", "What you have seen"),
+&"seen": PackedStringArray("Lo que has visto", "What you've seen"),
 &"charted": PackedStringArray("Con las cartas: la isla entera", "With the charts: the whole island"),
 &"guided": PackedStringArray("Como te lo enseñaron: entero", "As you were shown it: all of it"),
 &"at_sea": PackedStringArray("En el mar", "At sea"),

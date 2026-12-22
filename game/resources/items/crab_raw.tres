@@ -37,7 +37,7 @@ effects = Array[ExtResource("1_wax8t")]([SubResource("Resource_qkc7j"), SubResou
 [resource]
 script = ExtResource("3_bt1j8")
 description_es = "Cangrejo crudo, vivito hace un minuto. Se come así si 'tás desesperado, pero a veces cae mal. Mejor a la candela."
-description_en = "Raw crab, alive a minute ago. You can eat it like this if you're desperate, but sometimes it goes down wrong. Better over the candela."
+description_en = "Raw crab, alive a minute ago. You can eat it like this if you're desperate, but sometimes it goes down wrong. Better over the fire."
 sprite = ExtResource("4_a3mf3")
 category = 1
 tags = Array[int]([0, 14, 16])

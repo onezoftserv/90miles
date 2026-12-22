@@ -41,4 +41,4 @@ weight = 0.1
 uses = Array[ExtResource("3_use")]([SubResource("Use_rig")])
 id = &"line_spool"
 name_es = "Rollo de nylon"
-name_en = "Fishing line (spool)"
+name_en = "Spool of fishing line"

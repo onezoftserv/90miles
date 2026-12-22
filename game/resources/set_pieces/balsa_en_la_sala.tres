@@ -107,7 +107,7 @@ outcome_en = "On its edge, slowly, out the window... and it's out! Not a scratch
 [resource]
 script = ExtResource("1_piece")
 description_es = "Una balsa terminá llena la sala de pared a pared. La armaron adentro... y no cabe por la puerta."
-description_en = "A finished raft fills the living room wall to wall. Built inside... and it won't fit the door."
+description_en = "A finished raft fills the living room wall to wall. Built inside... and it won't fit through the door."
 min_island = 2
 chance = 0.6
 scene = ExtResource("5_look")

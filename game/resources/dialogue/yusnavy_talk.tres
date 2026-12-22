@@ -30,7 +30,7 @@ script = ExtResource("3_line")
 id = &"yusnavy_join_1"
 speaker_id = &"yusnavy"
 text_es = "Me apunto. Lo que se les acerque, le tiro una piedra. Y si alguien se 'tá ahogando, le tiro la soga, diez brazadas pa' fuera. Eso sí: a mí no me pongan a nadar mucho. El brazo es lo único que tengo."
-text_en = "I'm in. Anything that comes near you, I throw a stone at it. And if somebody's drowning, I throw them the rope, ten strokes out. But don't make me swim much. This arm is all I've got."
+text_en = "I'm in. Anything that comes near you, I throw a rock at it. And if somebody's drowning, I throw them the rope, ten strokes out. But don't make me swim much. This arm is all I've got."
 emotion = 1
 
 [sub_resource type="Resource" id="State_join"]
@@ -71,7 +71,7 @@ script = ExtResource("3_line")
 id = &"yusnavy_chat_3"
 speaker_id = &"yusnavy"
 text_es = "En el estadio había un cartel: «Cada pelota, una trinchera». Y era verdad: pelota había una sola, y la defendíamos con la vida."
-text_en = "There was a sign at the ballpark: 'Every ball, a trench.' And it was true: there was only one ball, and we defended it with our lives."
+text_en = "There was a sign at the ballpark: \"Every ball, a trench.\" And it was true: there was only one ball, and we defended it with our lives."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_yusnavy_chat_4"]

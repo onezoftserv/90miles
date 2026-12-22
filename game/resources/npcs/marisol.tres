@@ -59,7 +59,7 @@ dialogue_state = &"ending_table"
 [resource]
 script = ExtResource("1_npc")
 description_es = "Veinticuatro años, de Cienfuegos, siete meses de embarazo. Su marido venía en la balsa y no salió. La encontraron en un banco de arena, debajo de una palma, estirando un coco: un buchito al día."
-description_en = "Twenty-four, from Cienfuegos, seven months pregnant. Her husband was on the raft and did not come up. Found on a sandbar under a palm, stretching one coconut: one sip a day."
+description_en = "Twenty-four, from Cienfuegos, seven months pregnant. Her husband was on the raft and didn't come up. Found on a sandbar under a palm, stretching one coconut: one sip a day."
 category = 1
 age = 24
 dialogue_mode = 1

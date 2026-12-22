@@ -150,7 +150,7 @@ script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_pilote"
 speaker_id = &"narrator"
 text_es = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "We're on the sand. Now the other queue starts: the one for papers."
+text_en = "We're on the sand. Now the other line starts: the one for papers."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_credits"]

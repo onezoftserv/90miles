@@ -149,7 +149,7 @@ script = ExtResource("3_line")
 id = &"alfredo_dose_given_2"
 speaker_id = &"alfredo"
 text_es = "A ver la fecha... Bueno, en Hialeah esto no lo vendían ni en la pulga. Aquí me salva la vida. Gracias, mijo."
-text_en = "Let's see the date... Well, in Hialeah they wouldn't sell this even at the flea market. Here it saves my life. Thanks, kid."
+text_en = "Let's see the date... Well, in Hialeah they wouldn't sell this even at the flea market. Here it saves my life. Thanks, mijo."
 emotion = 7
 
 [sub_resource type="Resource" id="State_dose_given"]
@@ -223,7 +223,7 @@ script = ExtResource("3_line")
 id = &"alfredo_no_pills_talk_1"
 speaker_id = &"alfredo"
 text_es = "Se me acabaron las pastillas. Cualquier cosa vencida que diga «corazón», tráiganmela. En Hialeah la venden en la farmacia; aquí, quién sabe."
-text_en = "I'm out of pills. Anything expired that says 'heart', bring it to me. In Hialeah they sell it at the pharmacy; here, who knows."
+text_en = "I'm out of pills. Anything expired that says \"heart,\" bring it to me. In Hialeah they sell it at the pharmacy; here, who knows."
 emotion = 4
 
 [sub_resource type="Resource" id="State_no_pills_talk"]
@@ -294,7 +294,7 @@ script = ExtResource("3_line")
 id = &"alfredo_ending_stayed_behind_1"
 speaker_id = &"narrator"
 text_es = "Alguien dice «en Hialeah» sin darse cuenta, y se queda callado. El doctor se quedó atrás, con su maletín y sus tres pastillas."
-text_en = "Someone says 'in Hialeah' without thinking, and goes quiet. The doctor stayed behind, with his bag and his three pills."
+text_en = "Someone says \"in Hialeah\" without thinking, and goes quiet. The doctor stayed behind, with his bag and his three pills."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_stayed_behind"]
@@ -315,9 +315,9 @@ script = ExtResource("3_line")
 id = &"alfredo_hungry_2"
 speaker_id = &"alfredo"
 text_es = "Se me 'tá cayendo el azúcar, mijo. Damn it, algo de comer, que el corazón no trabaja en vacío."
-text_en = "My blood sugar's dropping, kid. Damn it, something to eat, the heart doesn't run on empty."
+text_en = "My blood sugar's dropping, mijo. Damn it, something to eat, the heart doesn't run on empty."
 text_es_soft = "Se me 'tá cayendo el azúcar, mijo. Algo de comer, que el corazón no trabaja en vacío."
-text_en_soft = "My blood sugar's dropping, kid. Something to eat, the heart doesn't run on empty."
+text_en_soft = "My blood sugar's dropping, mijo. Something to eat, the heart doesn't run on empty."
 emotion = 6
 
 [sub_resource type="Resource" id="State_hungry"]
@@ -339,7 +339,7 @@ script = ExtResource("3_line")
 id = &"alfredo_fed_2"
 speaker_id = &"alfredo"
 text_es = "Gracias, mijo. Ahora sí el motor tiene aceite."
-text_en = "Thanks, kid. Now the engine's got oil."
+text_en = "Thanks, mijo. Now the engine's got oil."
 emotion = 1
 
 [sub_resource type="Resource" id="State_fed"]

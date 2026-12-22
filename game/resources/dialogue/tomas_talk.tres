@@ -19,7 +19,7 @@ script = ExtResource("3_line")
 id = &"tomas_greet_2"
 speaker_id = &"tomas"
 text_es = "Tomás. Ochenta años. Me conozco cada cayo de aquí a Cayo Hueso: por dónde se sale, cuándo pasa la lancha, dónde comen los delfines."
-text_en = "Tomás. Eighty years old. I know every cay from here to Key West: the way out, when the launch passes, where the dolphins feed."
+text_en = "Tomás. Eighty years old. I know every cay from here to Key West: the way out, when the patrol boat passes, where the dolphins feed."
 
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")
@@ -31,7 +31,7 @@ script = ExtResource("3_line")
 id = &"tomas_join_1"
 speaker_id = &"tomas"
 text_es = "Voy. Pero despacio, que las rodillas son del cuarenta y ocho. Y en balsa no me monto: vi tres partirse en dos. Lancha, tortuga o delfín. ¿En balsa? Ni muerto."
-text_en = "I'm coming. But slowly, the knees are from forty-eight. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Not even dead."
+text_en = "I'm coming. But slowly, my knees are from forty-eight. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="State_join"]
@@ -74,7 +74,7 @@ script = ExtResource("3_line")
 id = &"tomas_chat_3"
 speaker_id = &"tomas"
 text_es = "En el noventa y cuatro el mar era una autopista de balsas. Uno saludaba a los vecinos a mitad de camino."
-text_en = "In ninety-four the sea was a highway of rafts. You'd wave to the neighbours halfway across."
+text_en = "In ninety-four the sea was a highway of rafts. You'd wave to the neighbors halfway across."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tomas_chat_4"]
@@ -82,7 +82,7 @@ script = ExtResource("3_line")
 id = &"tomas_chat_4"
 speaker_id = &"tomas"
 text_es = "En el dos mil cinco la lancha me sacó del agua con un gancho, como a un pargo. Todavía tengo la marca, mira."
-text_en = "In two thousand five the launch fished me out with a hook, like a snapper. I've still got the mark, look."
+text_en = "In two thousand five the patrol boat fished me out with a hook, like a snapper. I've still got the mark, look."
 emotion = 5
 
 [sub_resource type="Resource" id="State_chat"]
@@ -96,9 +96,9 @@ script = ExtResource("3_line")
 id = &"tomas_chat_marisol_1"
 speaker_id = &"tomas"
 text_es = "En el cincuenta y ocho mi abuela parió en un bote de remos, y el cabrón del cura... Ay, perdón, mija. Perdón, polizón. Tu abuelo Tomás es un mal hablado."
-text_en = "In fifty-eight my grandmother gave birth in a rowing boat, and that bastard of a priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
+text_en = "In fifty-eight my grandmother gave birth in a rowboat, and that bastard of a priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
 text_es_soft = "En el cincuenta y ocho mi abuela parió en un bote de remos, y el dichoso cura... Ay, perdón, mija. Perdón, polizón. Tu abuelo Tomás es un mal hablado."
-text_en_soft = "In fifty-eight my grandmother gave birth in a rowing boat, and that blessed priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
+text_en_soft = "In fifty-eight my grandmother gave birth in a rowboat, and that blessed priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
 emotion = 7
 
 [sub_resource type="Resource" id="State_chat_marisol"]
@@ -131,7 +131,7 @@ script = ExtResource("3_line")
 id = &"tomas_refuse_vessel_1"
 speaker_id = &"tomas"
 text_es = "¿En balsa? Ni muerto."
-text_en = "On a raft? Not even dead."
+text_en = "On a raft? Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_tomas_refuse_vessel_2"]
@@ -139,9 +139,9 @@ script = ExtResource("3_line")
 id = &"tomas_refuse_vessel_2"
 speaker_id = &"tomas"
 text_es = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas, carajo. Pa' morirme ahogado me quedaba en Cojímar."
-text_en = "Not even dead. You go, I saw three snap in half. I'll wait for something with an engine or with flippers, damn it. If I wanted to drown I'd have stayed in Cojímar."
+text_en = "Over my dead body. You go, I saw three snap in half. I'll wait for something with an engine or with flippers, damn it. If I wanted to drown I'd have stayed in Cojímar."
 text_es_soft = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas."
-text_en_soft = "Not even dead. You go, I saw three snap in half. I'll wait for something with an engine or with flippers."
+text_en_soft = "Over my dead body. You go, I saw three snap in half. I'll wait for something with an engine or with flippers."
 emotion = 3
 
 [sub_resource type="Resource" id="State_refuse_vessel"]
@@ -155,7 +155,7 @@ script = ExtResource("3_line")
 id = &"tomas_refuse_tabla_1"
 speaker_id = &"tomas"
 text_es = "¿En una tabla? ¿Yo? Eso es pa' los muchachos que alquilaban en Varadero. Ni muerto."
-text_en = "On a board? Me? That's for the boys who rented them in Varadero. Not even dead."
+text_en = "On a board? Me? That's for the boys who rented them in Varadero. Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_tomas_refuse_tabla_2"]
@@ -163,7 +163,7 @@ script = ExtResource("3_line")
 id = &"tomas_refuse_tabla_2"
 speaker_id = &"tomas"
 text_es = "Ochenta años tengo, mijo, no veinte. Yo en eso no me paro ni en tierra. Vayan, que yo espero algo con motor."
-text_en = "I'm eighty, son, not twenty. I couldn't stand on that thing on dry land. Go on, I'll wait for something with an engine."
+text_en = "I'm eighty, mijo, not twenty. I couldn't stand on that thing on dry land. Go on, I'll wait for something with an engine."
 emotion = 3
 
 [sub_resource type="Resource" id="State_refuse_tabla"]
@@ -316,7 +316,7 @@ script = ExtResource("3_line")
 id = &"tomas_fed_2"
 speaker_id = &"tomas"
 text_es = "Gracias, mijo. Un viejo come poco, pero come."
-text_en = "Thanks, son. An old man eats little, but he eats."
+text_en = "Thanks, mijo. An old man eats little, but he eats."
 emotion = 7
 
 [sub_resource type="Resource" id="State_fed"]

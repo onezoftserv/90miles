@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_scrawl"]
 script = ExtResource("2_sign")
 text_es = "EL PISO 'TÁ PODRÍO. EN CUATRO PATAS O TE TRAGA LA BODEGA. — Los de la «Yolanda», 1994"
-text_en = "THE FLOOR'S ROTTEN. ON ALL FOURS OR THE HOLD SWALLOWS YOU. — The crew of the 'Yolanda', 1994"
+text_en = "THE FLOOR'S ROTTEN. ON ALL FOURS OR THE HOLD SWALLOWS YOU. — The crew of the \"Yolanda,\" 1994"
 look = &"pintada"
 
 [sub_resource type="Resource" id="Resource_scrawl_motor"]

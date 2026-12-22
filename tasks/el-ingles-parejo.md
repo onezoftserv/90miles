@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `el-ingles-parejo`: one English across the game (2026-12-22): about 580 texts corrected (meaning, stiffness, US spelling, "cay" for an island, straight quotes, one name for each thing), Recuerdos with its logbook, the credits and the dog's bark no longer in Spanish, the oficio window back inside the view, and the crossing's warnings cut to their two rows in both languages. Tests `test_el_ingles_parejo.gd` (the shared rules, no Spanish text without English, 1 player's screens around a run), `test_letra_entera.gd`

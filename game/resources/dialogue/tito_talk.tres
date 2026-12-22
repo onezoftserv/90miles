@@ -25,7 +25,7 @@ script = ExtResource("3_line")
 id = &"tito_greet_3"
 speaker_id = &"tito"
 text_es = "Aquí tengo soga, tela, clavos y un termo de café. Yo no te conozco, así que el precio es de desconocido. Regálame algo y nos vamos conociendo."
-text_en = "I've got rope, cloth, nails and a flask of coffee. I don't know you, so you get the stranger's price. Give me a little gift and we'll get acquainted."
+text_en = "I've got rope, cloth, nails and a thermos of coffee. I don't know you, so you get the stranger's price. Give me a little gift and we'll get acquainted."
 
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")
@@ -37,7 +37,7 @@ script = ExtResource("3_line")
 id = &"tito_chat_1"
 speaker_id = &"tito"
 text_es = "Licencia yo tenía. Me la quitaron por vender lo que el Estado no vendía. Que era to', mi hermano."
-text_en = "I had a licence. They took it for selling what the State wasn't selling. Which was everything, brother."
+text_en = "I had a license. They took it for selling what the State wasn't selling. Which was everything, brother."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tito_chat_2"]
@@ -86,7 +86,7 @@ script = ExtResource("3_line")
 id = &"tito_trade_ok_1"
 speaker_id = &"tito"
 text_es = "¡Vendido! Así da gusto, sin cola y sin papel."
-text_en = "Sold! A pleasure: no queue, no paperwork."
+text_en = "Sold! A pleasure: no line, no paperwork."
 
 [sub_resource type="Resource" id="Line_tito_trade_ok_2"]
 script = ExtResource("3_line")

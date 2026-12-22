@@ -149,7 +149,7 @@ func test_english() -> void:
 	var page := _page()
 	var book := _book(2)
 	page.show_state(book, 2, -1.0, "en")
-	assert_eq(page.title_label.text, "The notebook")
+	assert_eq(page.title_label.text, "The libreta")
 	assert_eq(page.route_title.text, "The route")
 	assert_eq(page.headers(), PackedStringArray(["Day 1 · Mile 0", "Day 2 · Mile 6"]))
 	assert_eq(page.texts()[0], book.promise().text_en)

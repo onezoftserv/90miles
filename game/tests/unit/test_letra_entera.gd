@@ -65,6 +65,16 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 			lists["crossing_text.%s" % property.name] = text.get(property.name)
 	var cutter := load("res://resources/cutter_tuning.tres") as CutterTuning
 	_lines_of(cutter, ["warn_start", "called_west", "called_east", "loudhailer", "spotted", "chase_hail", "passed", "lost", "caught", "in_port"], "cutter", lists)
+	var americans := load("res://resources/cutter_us_tuning.tres") as CutterTuning
+	_lines_of(americans, ["warn_start", "called_west", "called_east", "loudhailer", "spotted", "chase_hail", "passed", "lost", "caught", "in_port"], "cutter_us", lists)
+	for id: String in ["cardumen", "naufrago", "otra_balsa", "tortuga_enredada"]:
+		var met := load("res://resources/encounter_%s.tres" % id) as EncounterTuning
+		_lines_of(met, ["taken_line", "lost_line", "sight_line"], id, lists)
+		for i: int in met.moods.size():
+			_lines_of(met.moods[i], ["taken_line", "lost_line", "sight_line"], "%s.%d" % [id, i], lists)
+	lists["crossing.sargassum"] = Crossing.SARGASSUM_LINE
+	lists["crossing.waterspout_east"] = Crossing.WATERSPOUT_EAST
+	lists["crossing.waterspout_west"] = Crossing.WATERSPOUT_WEST
 	_lines_of(EstrechoTuning.standard(), ["opening", "beam_opening", "fisherman_opening", "fisherman_pages"], "estrecho", lists)
 	_lines_of(SwellTuning.standard(), ["from_west", "from_east", "held", "swept"], "swell", lists)
 	_lines_of(TrollTuning.standard(), ["bite", "landed", "snapped", "got_away"], "troll", lists)

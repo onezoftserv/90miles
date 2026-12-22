@@ -25,7 +25,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Resource_thirst"), SubRes
 [resource]
 script = ExtResource("2_item")
 description_es = "Agua de lluvia con azúcar, batida en la taza: el milordo, lo que se le brindaba a la visita cuando no había café. Quita la sed y alegra un poquitico, una vez al día. No llena la barriga y no levanta a un caído."
-description_en = "Rain water with sugar, stirred in the cup: milordo, what you offered a visitor when there was no coffee. It quenches your thirst and cheers you a little, once a day. It won't fill your belly and won't stand a downed teammate up."
+description_en = "Rainwater with sugar, stirred in the cup: milordo, what you offered a visitor when there was no coffee. It quenches your thirst and cheers you a little, once a day. It won't fill your belly and won't get a downed teammate back up."
 sprite = ExtResource("4_icon")
 category = 0
 stack_size = 4

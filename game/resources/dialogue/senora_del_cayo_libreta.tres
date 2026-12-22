@@ -9,14 +9,14 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_met_1"
 speaker_id = &"player"
 text_es = "Una señora vive en este cayo desde que nació. Cambia agua de lluvia por cuentos. Le quedé debiendo el final del mío."
-text_en = "A lady has lived on this cayo since she was born. She trades rain water for stories. I still owe her the end of mine."
+text_en = "A lady has lived on this cay since she was born. She trades rainwater for stories. I still owe her the end of mine."
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_met_2"]
 script = ExtResource("3_line")
 id = &"senora_del_cayo_met_2"
 speaker_id = &"player"
 text_es = "La señora del cayo guarda los nombres de los que salieron por aquí. Dice que no se le olvida ninguno."
-text_en = "The lady of the cayo keeps the names of those who left from here. She says she hasn't forgotten one."
+text_en = "The lady of the cay keeps the names of those who left from here. She says she hasn't forgotten one."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

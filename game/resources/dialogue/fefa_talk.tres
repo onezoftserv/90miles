@@ -17,7 +17,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_2"
 speaker_id = &"fefa"
 text_es = "Fefa, presidenta del Comité del cayo. Somos tres vecinos y una chiva, y la chiva no falta a una reunión."
-text_en = "Fefa, president of the Comité of the cay. We are three neighbours and a goat, and the goat never misses a meeting."
+text_en = "Fefa, president of the cay's Comité. We are three neighbors and a goat, and the goat never misses a meeting."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_fefa_greet_3"]
@@ -83,7 +83,7 @@ script = ExtResource("3_line")
 id = &"fefa_chat_7"
 speaker_id = &"fefa"
 text_es = "No pases de noche por la luz, mijo. De noche yo cumplo, y la que cumple no tiene vecinos."
-text_en = "Don't walk through the light at night, mijo. At night I do my duty, and she who does her duty has no neighbours."
+text_en = "Don't walk through the light at night, mijo. At night I do my duty, and she who does her duty has no neighbors."
 emotion = 7
 
 [sub_resource type="Resource" id="State_chat"]

@@ -9,7 +9,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_libreta_1"
 speaker_id = &"player"
 text_es = "Había otra gente en el cayo. Otra balsa, otro invento, la misma cara de no haber dormido. Nos miramos como quien se mira en un espejo mojado."
-text_en = "There were other people on the cay. Another raft, another contraption, the same faces that haven't slept. We looked at each other like into a wet mirror."
+text_en = "There were other people on the cay. Another raft, another contraption, the same sleepless faces. We looked at each other like looking into a wet mirror."
 
 [sub_resource type="Resource" id="Line_otros_balseros_libreta_2"]
 script = ExtResource("3_line")

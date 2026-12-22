@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_piece")
 description_es = "Una avioneta de los guardacostas americanos pasa mirando los cayos. Al que ve le tira agua y comida en paracaídas... y le manda el guardacostas a la próxima travesía. Al que se esconde, ni lo uno ni lo otro."
-description_en = "A US Coast Guard patrol plane flies over looking at the keys. Whoever it sees gets water and food by parachute... and a cutter out looking for them on the next crossing. Whoever hides gets neither."
+description_en = "A US Coast Guard patrol plane flies over looking down at the cays. Whoever it sees gets water and food by parachute... and a cutter out looking for them on the next crossing. Whoever hides gets neither."
 distance_bands = Array[int]([1, 2])
 min_island = 3
 chance = 0.2

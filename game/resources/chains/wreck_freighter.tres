@@ -16,7 +16,7 @@ route_id = &"wreck_repair"
 starter_poi_id = &"varadero"
 weight = 1.5
 hint_es = "Hay una lancha varada en el varadero, al lado de los rodillos de la playa. Los clavos 'tán en la cocina del carguero; la resina y el bidón, regaos por el cayo."
-hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails are in the freighter's galley; the resin and the fuel drum are scattered round the key."
+hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails are in the freighter's galley; the resin and the fuel drum are scattered around the cay."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
@@ -28,7 +28,7 @@ hint_en = "The fishing boat passes at night, early and before dawn, and gives th
 script = ExtResource("2_route")
 route_id = &"dolphins"
 hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
-hint_en = "At dawn, if it is clear, the dolphins pass the shore by the raft."
+hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
 
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")

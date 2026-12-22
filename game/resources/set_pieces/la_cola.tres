@@ -67,11 +67,11 @@ label_en = "Ask who's last: 5 hours in line"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_turn")])
 after_s = 150.0
 waiting_es = "«¿Quién es el último?» Ahora eres tú. Esto va pa' largo."
-waiting_en = "\"¿Quién es el último?\" Now you are. This will take a while."
+waiting_en = "\"Who's last in line?\" Now you are. This will take a while."
 ready_es = "¡Te toca en el pozo! Te están guardando el turno."
 ready_en = "It's your turn at the well! They're holding your place."
 outcome_es = "Te tocó. Dos vasos de los de abajo, y la cola se deshizo sola."
-outcome_en = "Your turn came. Two cups from the bottom, and the queue came apart by itself."
+outcome_en = "Your turn came. Two cups from the bottom, and the line broke up on its own."
 
 [sub_resource type="Resource" id="Choice_colarse"]
 script = ExtResource("2_choice")
@@ -83,7 +83,7 @@ needs = Array[ExtResource("4_condition")]([SubResource("Condition_whole")])
 refusal_es = "Así como estás, de esa bronca no sales entero."
 refusal_en = "In your state you wouldn't come out of that brawl whole."
 outcome_es = "«¡Oye, la cola!» Hubo empujones, un codazo y dos vasos de agua. Nadie quiere hacer cola contigo."
-outcome_en = "\"Hey, the queue!\" There was shoving, an elbow and two cups of water. Nobody wants to queue with you."
+outcome_en = "\"Hey, there's a line!\" There was shoving, an elbow and two cups of water. Nobody wants to stand in line with you."
 
 [sub_resource type="Resource" id="Choice_organizarla"]
 script = ExtResource("2_choice")
@@ -104,7 +104,7 @@ sound_id = &"murmullo"
 [resource]
 script = ExtResource("1_piece")
 description_es = "Tres balseros hacen cola en el pozo. Nadie sabe quién la organizó, pero hay lista. El agua buena 'tá abajo."
-description_en = "Three rafters queue at the well. Nobody knows who started it, but there's a list. The good water is at the bottom."
+description_en = "Three balseros stand in line at the well. Nobody knows who started it, but there's a list. The good water is at the bottom."
 min_island = 2
 chance = 0.4
 scene = ExtResource("5_look")
@@ -113,5 +113,5 @@ party_radius_tiles = 5.0
 holds_water_tiles = 2.0
 id = &"la_cola"
 name_es = "La cola"
-name_en = "The queue"
+name_en = "The line at the well"
 voice = SubResource("Resource_voice")

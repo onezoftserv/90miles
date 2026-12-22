@@ -32,7 +32,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Take_cup"), SubResource("
 [resource]
 script = ExtResource("2_item")
 description_es = "Un cartucho de azúcar prieta de la cocina del carguero, medio húmeda. Sola no sirve pa' na', pero batida en un vaso de agua de lluvia es un milordo."
-description_en = "A paper cone of brown sugar from the freighter's galley, a little damp. On its own it's good for nothing, but stirred into a cup of rain water it's a milordo."
+description_en = "A paper bag of brown sugar from the freighter's galley, a little damp. On its own it's good for nothing, but stirred into a cup of rainwater it's a milordo."
 sprite = ExtResource("5_icon")
 category = 4
 tags = Array[int]([4])

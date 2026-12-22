@@ -32,7 +32,7 @@ func test_the_chain_is_the_lighthouse_family_in_the_mid_band() -> void:
 	assert_eq(chain.family, DataEnums.ChainFamily.LIGHTHOUSE)
 	assert_eq(chain.layout_rule, ChainData.LayoutRule.LIGHTHOUSE_ISLAND)
 	assert_eq(chain.name_es, "El cayo del faro")
-	assert_eq(chain.name_en, "The lighthouse key")
+	assert_eq(chain.name_en, "The lighthouse cay")
 	for id: StringName in POIS:
 		assert_not_null(catalog.get_entry(&"pois", id), "%s loads" % id)
 
@@ -196,7 +196,7 @@ func test_the_lookout_names_what_lies_ahead() -> void:
 	var words := RumboWords.new()
 	var ahead: Array[Array] = [[&"reef_traps"], [&"reef_traps", CHAIN], [&"coast_cay"]]
 	assert_eq(words.lookout_line(ahead, false, "es"), "Desde arriba se ve lo que queda: El cayo del arrecife, y después El cayo del arrecife o El cayo del faro, y después El cayo de la costa.")
-	assert_eq(words.lookout_line(ahead, false, "en"), "From up top you can see what is left: The reef cay, then The reef cay or The lighthouse key, then The coast cay.")
+	assert_eq(words.lookout_line(ahead, false, "en"), "From up top you can see what's left: The reef cay, then The reef cay or The lighthouse cay, then The coast cay.")
 	assert_eq(words.lookout_line(ahead, true, "es"), "Desde arriba se ve el próximo cayo: El cayo del arrecife.")
 	assert_eq(words.lookout_line([] as Array[Array], false, "es"), "Desde arriba no se ve na' más que agua... y al norte, un resplandor: la Florida.")
 	words.free()

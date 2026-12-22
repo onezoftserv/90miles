@@ -54,7 +54,7 @@ script = ExtResource("3_line")
 id = &"marisol_chat_1"
 speaker_id = &"marisol"
 text_es = "El polizón patea cada vez que alguien dice «Florida». Ya sabe pa' dónde va."
-text_en = "The stowaway kicks every time someone says 'Florida'. He already knows where he's headed."
+text_en = "The stowaway kicks every time someone says \"Florida.\" He already knows where he's headed."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_marisol_chat_2"]
@@ -122,7 +122,7 @@ script = ExtResource("3_line")
 id = &"marisol_refuse_tabla_2"
 speaker_id = &"marisol"
 text_es = "Una tabla de alquiler... y yo con siete meses. Mejor me quedo con mi coco."
-text_en = "A rental board... and me seven months gone. I'd better stay with my coconut."
+text_en = "A rental board... and me seven months along. I'd better stay with my coconut."
 emotion = 2
 
 [sub_resource type="Resource" id="State_refuse_tabla"]

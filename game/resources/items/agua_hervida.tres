@@ -37,7 +37,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Resource_revive"), SubRes
 [resource]
 script = ExtResource("2_item")
 description_es = "Agua de la piscina hervida en la candela. Sabe a humo y a lata, pero no tumba a nadie. Levanta a un compañero caído."
-description_en = "Pool water boiled over the fire. It tastes of smoke and tin, but it knocks nobody down. Stands a downed teammate up."
+description_en = "Pool water boiled over the fire. It tastes of smoke and tin, but it won't lay anybody out. Gets a downed teammate back up."
 category = 0
 tags = Array[int]([1])
 stack_size = 4

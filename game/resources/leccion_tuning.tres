@@ -30,7 +30,7 @@ teacher_lines = Dictionary[StringName, PackedStringArray]({
 player_lines = Dictionary[StringName, PackedStringArray]({
 &"cloudy": PackedStringArray("Se nubló. Así no se ve na'.", "It's clouded over. Can't see a thing like this."),
 &"found_1": PackedStringArray("¡Ahí 'tá! La que no se mueve.", "There it is! The one that doesn't move."),
-&"found_2": PackedStringArray("Dos veces ya. La vieja me daría un cien.", "Twice now. The old lady would give me full marks."),
+&"found_2": PackedStringArray("Dos veces ya. La vieja me daría un cien.", "Twice now. The old lady would give me a hundred."),
 &"found_3": PackedStringArray("Tres. To' da vueltas menos ella, y yo ya sé dónde 'tá.", "Three. Everything turns but her, and now I know where she is."),
 &"found_known": PackedStringArray("Ahí 'tá, donde siempre.", "There she is, same as always."),
 &"wait": PackedStringArray("Todavía no. Hay que dejar que el cielo dé la vuelta un rato.", "Not yet. Got to let the sky turn a while."),

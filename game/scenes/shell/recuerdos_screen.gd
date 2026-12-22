@@ -89,9 +89,9 @@ func show_profile(shown: Perfil) -> void:
 	var learned := PackedStringArray()
 	var carried: String = Herencia.kept_line(Herencia.carried_levels(shown))
 	if not carried.is_empty():
-		learned.append(CARRIED_LINE % carried)
+		learned.append(Habla.t(CARRIED_LINE) % carried)
 	if not shown.taught_recipes.is_empty():
-		learned.append(TAUGHT_LINE % shown.taught_recipes.size())
+		learned.append(Habla.t(TAUGHT_LINE) % shown.taught_recipes.size())
 	if not learned.is_empty():
 		record.text += "\n" + " · ".join(learned)
 	log_label.text = log_text(shown)
@@ -146,7 +146,7 @@ static func easing_text(level: int) -> String:
 	var at: int = Experiencia.clamp_level(level, tuning)
 	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
 	if at <= 0:
-		return EASING_NONE + " " + steps
+		return Habla.t(EASING_NONE) + " " + steps
 	var nuts: int = roundi(Experiencia.island_share(at, tuning.palm_item_id, tuning) * 100.0)
 	var wood: int = roundi(Experiencia.island_share(at, &"driftwood", tuning) * 100.0)
 	var items: String = Habla.t(EASING_ITEMS) % nuts if nuts == wood else Habla.t(EASING_ITEMS_APART) % [nuts, wood]
@@ -156,7 +156,7 @@ static func easing_text(level: int) -> String:
 
 static func _levels_text(count: int) -> String:
 	if count == 1:
-		return ONE_LEVEL
+		return Habla.t(ONE_LEVEL)
 	return Habla.t(LEVELS) % (Habla.t(COUNT_WORDS[count]) if count >= 0 and count < COUNT_WORDS.size() else str(count))
 
 
@@ -211,13 +211,13 @@ func toggle(id: StringName) -> bool:
 static func log_text(shown: Perfil) -> String:
 	if shown == null or shown.run_log.is_empty():
 		return ""
-	var lines := PackedStringArray([LOG_HEADING])
+	var lines := PackedStringArray([Habla.t(LOG_HEADING)])
 	for entry: Dictionary in shown.run_log.slice(0, LOG_SHOWN):
 		if entry["landed"]:
-			lines.append(LOG_LANDED % [entry["number"], entry["days"]])
+			lines.append(Habla.t(LOG_LANDED) % [entry["number"], entry["days"]])
 		else:
 			var cause: String = Habla.t(entry["end"]) if not (entry["end"] as String).is_empty() else "—"
-			lines.append(LOG_LOST % [entry["number"], entry["islands"], entry["days"], cause])
+			lines.append(Habla.t(LOG_LOST) % [entry["number"], entry["islands"], entry["days"], cause])
 	return "\n".join(lines)
 
 
