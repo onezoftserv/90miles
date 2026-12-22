@@ -39,6 +39,7 @@ Downloaded by hand with the owner's permission into git-ignored folders (`game/a
 | 16x16 Shoreline Wave Animation Tiles | Eldiran | CC0 1.0 | https://opengameart.org/node/144858 | `oga/eldiran-shoreline/` |
 | DawnLike - 16x16 Universal Rogue-like tileset v1.81 | DragonDePlatino; palette by DawnBringer | CC BY 4.0 (the OpenGameArt licence field and the pack's own `README.txt`) | https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181 | `oga/dawnlike/` |
 | Tiny, Tiny Heroes - Animals | Kacper Woźniak (thkaspar) | CC BY 4.0 | https://thkaspar.itch.io/tth-animals | `itch/tth-animals/` |
+| Kyrise's Free 16x16 RPG Icon Pack (v1.3) | © 2018 Kyrise | CC BY 4.0 | https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack | `itch/kyrise-icons/` |
 | Shikashi's Fantasy Icons Pack v2 | Matt Firth (shikashipx); based on game-icons.net designs | CC BY 4.0 (game-icons.net: CC BY 3.0) | https://shikashipx.itch.io/shikashis-fantasy-icons-pack | `itch/shikashi-icons/` |
 
 ## Sound
