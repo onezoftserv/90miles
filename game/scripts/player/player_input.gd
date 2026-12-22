@@ -12,11 +12,33 @@ const ATTACK_ACTION: StringName = &"attack"
 ## who taps. The shell writes it from the settings; it only shapes this peer's own intents.
 static var hold_to_break_free: bool = false
 const HOLD_TAP_TICKS: int = 8
+## The buttons of the intent, which a window may take a press of.
+const INTENT_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact"]
+# el-mando-a-la-mano: the buttons whose press a window took: they do nothing until let go.
+static var _taken: Array[StringName] = []
 
 
 func _init() -> void:
 	# Run before the body so its intent is current in the same physics frame.
 	process_physics_priority = -10
+
+
+## A window used `event` (a gamepad's B closed it, and B is also crouch): the actions it pressed do
+## nothing in the player's intent until they are let go.
+static func take(event: InputEvent) -> void:
+	for action: StringName in INTENT_ACTIONS:
+		if event.is_action_pressed(action) and not _taken.has(action):
+			_taken.append(action)
+
+
+# Whether `action` is held for the intent: down, and not a press some window took.
+static func _held(action: StringName) -> bool:
+	var down: bool = Input.is_action_pressed(action)
+	if not _taken.has(action):
+		return down
+	if not down:
+		_taken.erase(action)
+	return false
 
 
 func build_intent() -> MoveIntent:
@@ -27,11 +49,11 @@ func build_intent() -> MoveIntent:
 		intent.crouch = holder.intent.crouch
 		return intent
 	intent.direction = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	intent.run = Input.is_action_pressed(&"run")
-	intent.crouch = Input.is_action_pressed(&"crouch")
+	intent.run = _held(&"run")
+	intent.crouch = _held(&"crouch")
 	var body := get_parent() as PlayerBody
 	var held_by_hud: bool = body != null and body.hud_holds_interact
-	intent.interact_held = Input.is_action_pressed(&"interact") and not held_by_hud
+	intent.interact_held = _held(&"interact") and not held_by_hud
 	if hold_to_break_free and intent.interact_held and body != null and body.gripped:
 		intent.interact_held = (Engine.get_physics_frames() / HOLD_TAP_TICKS) % 2 == 0
 	return intent

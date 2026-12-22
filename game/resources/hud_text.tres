@@ -674,6 +674,38 @@ joy_axes = Dictionary[int, PackedStringArray]({
 4: PackedStringArray("LT", "LT"),
 5: PackedStringArray("RT", "RT")
 })
+playstation_buttons = Dictionary[int, PackedStringArray]({
+0: PackedStringArray("✕", "✕"),
+1: PackedStringArray("○", "○"),
+2: PackedStringArray("□", "□"),
+3: PackedStringArray("△", "△"),
+4: PackedStringArray("Share", "Share"),
+5: PackedStringArray("PS", "PS"),
+6: PackedStringArray("Options", "Options"),
+7: PackedStringArray("L3", "L3"),
+8: PackedStringArray("R3", "R3"),
+9: PackedStringArray("L1", "L1"),
+10: PackedStringArray("R1", "R1")
+})
+playstation_axes = Dictionary[int, PackedStringArray]({
+4: PackedStringArray("L2", "L2"),
+5: PackedStringArray("R2", "R2")
+})
+nintendo_buttons = Dictionary[int, PackedStringArray]({
+0: PackedStringArray("B", "B"),
+1: PackedStringArray("A", "A"),
+2: PackedStringArray("Y", "Y"),
+3: PackedStringArray("X", "X"),
+4: PackedStringArray("-", "-"),
+5: PackedStringArray("Home", "Home"),
+6: PackedStringArray("+", "+"),
+9: PackedStringArray("L", "L"),
+10: PackedStringArray("R", "R")
+})
+nintendo_axes = Dictionary[int, PackedStringArray]({
+4: PackedStringArray("ZL", "ZL"),
+5: PackedStringArray("ZR", "ZR")
+})
 mouse_buttons = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("Clic", "Click"),
 2: PackedStringArray("Clic der.", "Right click"),

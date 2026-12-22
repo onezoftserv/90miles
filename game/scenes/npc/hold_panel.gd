@@ -23,7 +23,6 @@ const DIM: Color = Color(1.0, 1.0, 1.0, 0.4)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
 const HIGHLIGHT: Color = HudStyle.SUN
 const INTERACT_ACTION: StringName = &"interact"
-const PAUSE_ACTION: StringName = &"pause"
 const UP_ACTION: StringName = &"list_up"
 const DOWN_ACTION: StringName = &"list_down"
 ## A press this soon after the window opens is the press that opened it: it chooses nothing.
@@ -137,7 +136,7 @@ func step(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _open or event.is_echo():
 		return
-	if event.is_action_pressed(PAUSE_ACTION):
+	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
 	elif event.is_action_pressed(UP_ACTION):
 		_move(-1)
@@ -181,8 +180,16 @@ func _clear_rows(from: int = 0) -> void:
 
 
 func _key(action: StringName) -> String:
-	var device: InputLabels.Device = hud.device if hud != null and is_instance_valid(hud) else InputLabels.Device.KEYBOARD
-	return InputLabels.label_for(action, device, text, locale)
+	return InputLabels.label_for(action, _device(), text, locale)
+
+
+# The key the window's foot says closes it.
+func _close_key() -> String:
+	return InputLabels.close_label(_device(), text, locale)
+
+
+func _device() -> InputLabels.Device:
+	return hud.device if hud != null and is_instance_valid(hud) else InputLabels.Device.KEYBOARD
 
 
 func _may_stay_open() -> bool:

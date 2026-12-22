@@ -138,7 +138,7 @@ func _refresh() -> void:
 	else:
 		_set_row(0, text.line(&"sky_head_teacher", locale) % teacher_name)
 		_set_row(1, text.line(&"sky_hint_guided" if mode == LeccionTuning.SkyMode.GUIDED else &"sky_hint_teacher", locale), true)
-	_set_row(2, text.line(&"sky_foot", locale) % [_arrows(), _key(INTERACT_ACTION), _key(PAUSE_ACTION)])
+	_set_row(2, text.line(&"sky_foot", locale) % [_arrows(), _key(INTERACT_ACTION), _close_key()])
 
 
 # The arrows' name for the device in hand.

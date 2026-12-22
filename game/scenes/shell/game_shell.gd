@@ -85,6 +85,8 @@ var arrival_lines: DeathLines
 var rematch: RunRematch
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
+## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
+var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
 var _display_applied: Vector2i = Vector2i(-1, -1)
@@ -117,6 +119,8 @@ func _init() -> void:
 # (another shell, a test) starts on a level it never chose.
 func _exit_tree() -> void:
 	GameState.experiencia_level = 0
+	InputLabels.forget()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _ready() -> void:
@@ -143,6 +147,16 @@ func _ready() -> void:
 	apply_volume()
 	apply_keys()
 	show_title()
+
+
+# el-mando-a-la-mano: which device is in use, for every key a screen or a HUD names. The mouse's pointer
+# goes while the gamepad plays and comes back as the mouse moves.
+func _input(event: InputEvent) -> void:
+	InputLabels.note(event)
+	pointer_hidden = InputLabels.current == InputLabels.Device.GAMEPAD and not event is InputEventMouse
+	var wanted: Input.MouseMode = Input.MOUSE_MODE_HIDDEN if pointer_hidden else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != wanted:
+		Input.mouse_mode = wanted
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -271,6 +285,7 @@ func apply_language() -> void:
 ## once (every other line reads the map as it draws).
 func apply_keys() -> void:
 	KeyBinds.apply(settings.keys, settings.pads)
+	InputLabels.picked_pad = settings.pad_names - 1
 	if hud != null and hud.strip != null:
 		hud.strip.refresh()
 

@@ -33,7 +33,6 @@ const TEXT_LEFT: float = ScenePanel.TEXT_LEFT
 const TEXT_WIDTH: float = ScenePanel.TEXT_WIDTH
 const KEY_FORMAT: String = "[%s]"
 const INTERACT_ACTION: StringName = &"interact"
-const PAUSE_ACTION: StringName = &"pause"
 ## The talk ends when the player is farther than this from the NPC (3 tiles).
 const LEAVE_PX: float = 48.0
 ## A press this soon after the panel opens is the hold that opened it: it skips nothing.
@@ -206,7 +205,7 @@ func step(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _open or event.is_echo():
 		return
-	if event.is_action_pressed(PAUSE_ACTION):
+	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(INTERACT_ACTION):
