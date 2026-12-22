@@ -114,9 +114,9 @@ static func sea_look_of(speaker: Node2D) -> Node:
 	return drawn_by if drawn_by != null and drawn_by.is_in_group(SEA_SPEAKERS_GROUP) else null
 
 
-## `text` split into rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
+## `text` split into even rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
 static func rows(text: String) -> PackedStringArray:
-	return HudStyle.wrap(text, TEXT_PX)
+	return HudStyle.balance(text, TEXT_PX)
 
 
 ## How long a call of `text` stays: 1 s plus 1 s per 15 characters, at least MIN_S.

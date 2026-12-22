@@ -140,7 +140,7 @@ static func generated(island: GeneratedIsland, rules: ParajeRulesData, seed_valu
 		return island
 	var made := GeneratedIsland.new()
 	made.layout = layout
-	made.built = IslandLayout.build(layout)
+	made.built = IslandLayout.build(layout, content)
 	made.island_hash = IslandLayoutWriter.digest(layout)
 	layout.set_meta(IslandSource.ART_KEY_META, StringName(made.island_hash))
 	made.attempts = island.attempts
@@ -218,7 +218,7 @@ func _pool() -> Array[ParajeData]:
 
 
 func _read() -> void:
-	_built = IslandLayout.build(base)
+	_built = IslandLayout.build(base, catalog)
 	_w = _built.size.x
 	_h = _built.size.y
 	_ground.resize(_w * _h)

@@ -804,3 +804,45 @@ The night's tint and darkness SHALL NOT darken the plate or the words of a speec
 - **GIVEN** a 1-player night on an island, the player away from any light
 - **WHEN** they say a line
 - **THEN** its plate and words are drawn in their own colours and the ground beside it is dark
+
+### Requirement: What the weather is good for
+As a squall starts, each peer's own player ashore SHALL say one line by what is on the island: with a raft on the beach and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail SHALL say that now is the time, unless a launch there must wait for the dark. With no sail nothing is said. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
+
+#### Scenario: Solo, a raft and a patrol
+- **WHEN** a squall starts on a patrolled island where a lone player has a raft on the beach
+- **THEN** the player says the patrol does not go out in this rain and that it is now
+
+#### Scenario: No patrol
+- **WHEN** a squall starts on an island with no patrol
+- **THEN** the player says no fire will last, and nothing about a patrol
+
+#### Scenario: A sail and nobody watching
+- **WHEN** the trade wind starts, the raft has a sail and no patrol would see it leave
+- **THEN** the player says that with the sail it is now
+
+#### Scenario: A sail under the patrol's eyes
+- **WHEN** the trade wind starts by day on a patrolled island
+- **THEN** the player does not say to leave
+
+### Requirement: The cave's tide is told
+On an island whose cave has an inner chamber with its crevice not yet searched, each peer's own player SHALL say, once an island each, within 5 tiles of the crevice: at high tide, that the back is full of water and opens at low tide (not after the other line was said); at low tide, that it is dry and has a crack in the rock. A player standing in the chamber in the tide's warning time before the flood SHALL say once that tide that the water is coming in. A player the flood catches there SHALL say so on their own screen, with the name of what it took from their hand, if anything; the host tells a caught client. None of it changes what the tide does, takes or holds. With exactly 1 player, offline, it SHALL be the same and nothing is sent.
+
+#### Scenario: Solo, first at high tide and then at low
+- **WHEN** a lone player comes to the back of the cave at high tide and is there again at low tide
+- **THEN** they say once that it is full of water, and once that it is dry
+
+#### Scenario: The turn is near
+- **WHEN** a player stands in the chamber 40 s before the flood
+- **THEN** they say the water is coming in
+
+#### Scenario: Caught with rope in hand
+- **WHEN** the flood catches them and takes 1 rope
+- **THEN** they say the tide caught them and that the sea took the rope
+
+#### Scenario: A client is caught
+- **WHEN** a client's player is in the chamber at the flood
+- **THEN** that client's player says so, and the host's says nothing
+
+#### Scenario: Searched already
+- **WHEN** a player comes near a crevice somebody searched
+- **THEN** nothing is said of it

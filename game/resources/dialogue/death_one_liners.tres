@@ -92,10 +92,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"death_drowning_4"
 speaker_id = &"narrator"
-text_es = "Se fue al fondo con los sueños de toda la familia. Coño, qué peso."
-text_en = "Went down with the whole family's dreams. Coño, that's heavy."
-text_es_soft = "Se fue al fondo con los sueños de toda la familia. Ay, qué peso."
-text_en_soft = "Went down with the whole family's dreams. Ay, that's heavy."
+text_es = "Se hundió con to' puesto. Ni el mar perdona el exceso de equipaje."
+text_en = "Went down with everything on. Not even the sea forgives excess baggage."
 emotion = 2
 
 [sub_resource type="Resource" id="State_drowning"]

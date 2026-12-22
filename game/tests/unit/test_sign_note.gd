@@ -1,8 +1,8 @@
 extends GutTest
 ## inventory-hud "Sign note" and "Closing the sign note", ui-shell "HUD layout" (the note's place) and
 ## island-generation "Flavour signs": the note a sign opens on the reader's HUD. It shows the sign's
-## line in the game's language wrapped to a light card at (200, 22), 240 px wide and fitted to its
-## text, then the close line with the device's key; it keeps clear of every other HUD piece; and every
+## line in the game's language wrapped to a light card at y 22, centred, as wide as its
+## words and 240 px at most (lo-justo), then the close line with the device's key; it keeps clear of every other HUD piece; and every
 ## sign line of every island layout takes at most 8 lines of it, in both languages.
 
 const NOTE_SCENE: PackedScene = preload("res://scenes/ui/sign_note.tscn")
@@ -12,12 +12,12 @@ const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const ISLAND_DIR: String = "res://resources/islands/"
 const LINE_ES: String = "«EL GUSANO SE VA, LA PATRIA SE QUEDA» — y debajo, en carbón: «Y al año vuelve de mariposa, cargao de regalos pa' los mismos que le gritaban gusano»."
 const LINE_EN: String = "\"THE WORM LEAVES, THE HOMELAND STAYS\" - and under it, in charcoal: \"And a year later he's back as a butterfly, loaded with presents for the same people who called him a worm\"."
-const CARD_X: float = 200.0
+const VIEW_MIDDLE: float = 320.0
 const CARD_Y: float = 22.0
 const CARD_W: float = 240.0
-const PADDING: Vector2 = Vector2(4.0, 3.0)
+const PADDING: Vector2 = Vector2(7.0, 5.0)
 const LINE_H: float = 10.0
-const GAP: float = 4.0
+const GAP: float = 5.0
 
 var note: SignNote
 var body: PlayerBody
@@ -65,11 +65,12 @@ func test_english_and_the_gamepad() -> void:
 	assert_eq(note.close_text(), "[E] Close", "the key follows the device while open")
 
 
-func test_the_card_sits_at_200_22_and_is_240_wide_fitted_to_its_text() -> void:
+func test_the_card_sits_at_y_22_centred_and_fitted_to_its_text() -> void:
 	note.open(sign_node)
 	var rect := note.card_rect()
-	assert_eq(rect.position, Vector2(CARD_X, CARD_Y))
-	assert_eq(rect.size.x, CARD_W)
+	assert_eq(rect.position.y, CARD_Y)
+	assert_almost_eq(rect.get_center().x, VIEW_MIDDLE, 1.0, "in the middle of the view")
+	assert_between(rect.size.x, CARD_W * 0.6, CARD_W, "as wide as its words, 240 px at most")
 	var lines: int = note.line_count()
 	assert_between(lines, 1, SignNote.MAX_LINES)
 	assert_eq(rect.size.y, 2.0 * PADDING.y + lines * LINE_H + GAP + LINE_H, "padding, the lines, a gap, the close line")
