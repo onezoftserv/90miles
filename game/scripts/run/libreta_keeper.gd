@@ -271,7 +271,7 @@ func _show_how_to_play() -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var text := HudText.load_default()
-	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.Device.GAMEPAD if not Input.get_connected_joypads().is_empty() else InputLabels.Device.KEYBOARD), -1.0, true)
+	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.current), -1.0, true)
 
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move

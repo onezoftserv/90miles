@@ -406,6 +406,9 @@ msgstr "The others go back to the title."
 msgid "Mando"
 msgstr "Gamepad"
 
+msgid "Mando: automático"
+msgstr "Controller: automatic"
+
 msgid "Manía: %s"
 msgstr "Quirk: %s"
 

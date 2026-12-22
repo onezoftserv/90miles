@@ -195,7 +195,7 @@ var _dirty: bool = false
 var _holding_fade: bool = false
 var _shown_state: int = State.AWAKE
 var _hint_left_s: float = 0.0
-var _device: InputLabels.Device = InputLabels.Device.KEYBOARD
+var _device: InputLabels.Device = InputLabels.current
 var _text: HudText = null
 
 
