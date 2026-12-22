@@ -105,3 +105,32 @@ func test_the_lines_are_in_the_dialogue() -> void:
 	var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
 	assert_eq(lines.count(MeterVoices.SWIM_KEY), 2)
 	assert_eq(lines.count(MeterVoices.WINDED_KEY), 2)
+
+
+# donde-da-pie: whoever runs dry at the water's edge, working on the raft or wading in, stands on the
+# bottom: the sea does not carry them off, and they can wade ashore.
+func test_solo_spent_in_the_shallows_stays_and_wades_out() -> void:
+	var session: CoopSession = await _solo_session()
+	var body := session.body(1)
+	(body.terrain as GridTerrain).fill_rect(Rect2i(body.cell() - Vector2i(50, 50), Vector2i(100, 100)), DataEnums.Terrain.SHALLOWS)
+	body.meters.energy = 0.0
+	body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+	var start: Vector2 = body.position
+	_steps(body, 100)
+	assert_eq(body.position, start, "10 s at work with nothing left: still there")
+	assert_false(body.winded, "standing, not adrift")
+	body.meters.energy = 0.0
+	body.intent = MoveIntent.create(Vector2.LEFT)
+	_steps(body, 10)
+	assert_almost_eq(body.position.x, start.x - MovementModel.CRAWL_SPEED * PlayerBody.TILE_SIZE, 0.5, "a slow step to land")
+
+
+func test_solo_spent_in_deep_water_still_drifts() -> void:
+	var session: CoopSession = await _solo_session()
+	var body := session.body(1)
+	(body.terrain as GridTerrain).fill_rect(Rect2i(body.cell() - Vector2i(50, 50), Vector2i(100, 100)), DataEnums.Terrain.DEEP)
+	body.meters.energy = 0.0
+	var start: Vector2 = body.position
+	_steps(body, 10)
+	assert_gt(body.position.x, start.x + 8.0, "the current has them")
+	assert_true(body.winded)

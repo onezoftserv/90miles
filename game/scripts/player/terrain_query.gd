@@ -39,6 +39,11 @@ static func is_water(terrain: DataEnums.Terrain) -> bool:
 	return terrain == DataEnums.Terrain.DEEP or terrain == DataEnums.Terrain.SHALLOWS or terrain == DataEnums.Terrain.BRACKISH
 
 
+## donde-da-pie: whether a person stands on the bottom in this water: the shallows.
+static func stands_in(terrain: DataEnums.Terrain) -> bool:
+	return terrain == DataEnums.Terrain.SHALLOWS
+
+
 ## el-casco-por-dentro: whether `terrain` stops a step: a bulkhead, and nothing else.
 static func blocks(terrain: DataEnums.Terrain) -> bool:
 	return terrain == DataEnums.Terrain.BULKHEAD

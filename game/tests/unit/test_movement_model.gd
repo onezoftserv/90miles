@@ -220,9 +220,16 @@ func test_exhausted_swimmer_floats_with_the_current() -> void:
 
 
 func test_float_follows_any_current() -> void:
-	var r := MovementSim.run(model, T.SHALLOWS, 0.0, MoveIntent.create(EAST), 2.0, Vector2(0.0, -2.0))
+	var r := MovementSim.run(model, T.DEEP, 0.0, MoveIntent.create(EAST), 2.0, Vector2(0.0, -2.0))
 	assert_almost_eq(_tiles(r).y, -4.0, 0.001)
 	assert_almost_eq(_tiles(r).x, 0.0, 0.001)
+
+
+func test_a_spent_body_stands_in_the_shallows() -> void:
+	# donde-da-pie: no current there, and a wade at the crawl's 1 tile/s.
+	var r := MovementSim.run(model, T.SHALLOWS, 0.0, MoveIntent.create(EAST), 2.0, Vector2(0.0, -2.0))
+	assert_almost_eq(_tiles(r).y, 0.0, 0.001)
+	assert_almost_eq(_tiles(r).x, 2.0, 0.001)
 
 
 func test_swimmer_runs_out_of_energy_and_then_floats() -> void:
