@@ -57,6 +57,9 @@ enum Kind {
 	## la-luz-de-caridad: the island the actor is on is the variant `ref_id` of its chain (the dark
 	## lighthouse: apagado). False on a standard island and with no session or island.
 	CHAIN_VARIANT_IS,
+	## las-rarezas: a heavy find `ref_id` (the truck battery) stands or is carried within `radius_tiles`
+	## of the actor: something to plug into (the GPS).
+	POWER_NEARBY,
 }
 
 enum Scope {

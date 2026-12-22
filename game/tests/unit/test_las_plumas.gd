@@ -24,8 +24,8 @@ const SKIFF_ROUTE: StringName = &"esquife"
 const HIDEOUT: StringName = &"escondite"
 ## la-nevera: the tour boat's cooler, laid last too, on its own dice after every shared row.
 const COOLER: StringName = &"nevera"
-## The boat's later rows on their own dice: the board (la-caseta-caida).
-const BOAT_LATE: Array[StringName] = [&"tabla_surf"]
+## The later rows on their own dice: the board (la-caseta-caida), the cigars and the skiff's pump (las-rarezas).
+const BOAT_LATE: Array[StringName] = [&"tabla_surf", &"habanos", &"bomba_achique"]
 
 var catalog: ContentCatalog
 var chain: ChainData

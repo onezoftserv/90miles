@@ -413,6 +413,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		# el-canal-68: a use that works only so far out (the VHF, near the Keys) hears nobody.
 		if reads_band(missing):
 			return text.refusal(&"no_signal", locale)
+		# las-rarezas: the GPS wants a live battery beside it.
+		if missing != null and missing.kind == ConditionData.Kind.POWER_NEARBY:
+			return text.refusal(&"need_power", locale)
 		var is_tool: bool = missing != null and missing.kind == ConditionData.Kind.HAS_CAPABILITY and not missing.negate
 		var phrase: String = text.tool_phrase(missing.capability, locale) if is_tool else ""
 		if not phrase.is_empty():

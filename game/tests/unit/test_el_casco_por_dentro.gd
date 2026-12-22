@@ -120,7 +120,10 @@ func test_the_loot_lies_in_its_rooms_and_nothing_else_aboard() -> void:
 	var home: Dictionary[StringName, StringName] = {
 		&"nails": &"cocina", &"canned_food": &"cocina", &"caldero": &"cocina", &"azucar": &"cocina",
 		&"cloth": &"campamento",
+		# las-rarezas: found on some seeds, on top of what she always pays.
+		&"habanos": &"camarote", &"periodico": &"campamento", &"bomba_achique": &"pasillo",
 	}
+	var oddities: Dictionary[StringName, bool] = {}
 	for seed_value: int in SEEDS:
 		var island := _island(seed_value)
 		var origin: Vector2i = _origin(island)
@@ -134,7 +137,11 @@ func test_the_loot_lies_in_its_rooms_and_nothing_else_aboard() -> void:
 			assert_eq(plan.room_at(pickup["cell"] - origin), &"campamento" if id == &"rope" else home.get(id, &"none"), "seed %d: the %s's room" % [seed_value, id])
 		assert_between(aboard.get(&"azucar", 0), 1, 2, "seed %d: the sugar" % seed_value)
 		aboard.erase(&"azucar")
+		for id: StringName in [&"habanos", &"periodico", &"bomba_achique"]:
+			if aboard.erase(id):
+				oddities[id] = true
 		assert_eq(aboard, {&"nails": 8, &"canned_food": 3, &"caldero": 1, &"cloth": 2, &"rope": 1} as Dictionary[StringName, int], "seed %d: what the ship pays" % seed_value)
+	assert_gt(oddities.size(), 0, "some seed holds an oddity")
 
 
 func test_a_row_for_a_room_the_island_lacks_fits_nowhere() -> void:

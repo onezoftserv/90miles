@@ -292,6 +292,17 @@ func _fire(cell: Vector2i) -> Node2D:
 	return node
 
 
+func test_a_cigars_puff_near_the_shore_is_seen_once() -> void:
+	world.phase = DAY
+	watch_signals(boat)
+	brain.set_clock(patrol.horizon_warning_s - 0.5)
+	events.raise_smoke((Vector2(19, 19) + Vector2(0.5, 0.5)) * TILE, null)
+	_run(1.6)
+	assert_eq(boat.state_name(), &"ALERT_SEARCH")
+	assert_signal_emit_count(boat, "patrol_alerted", 1)
+	assert_eq(get_signal_parameters(boat, "patrol_alerted", 0)[0], &"smoke")
+
+
 func test_a_day_fire_stops_the_boat_for_20_s_with_no_light() -> void:
 	world.phase = DAY
 	var fire := _fire(Vector2i(19, 19))

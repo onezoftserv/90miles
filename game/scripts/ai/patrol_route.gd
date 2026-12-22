@@ -119,6 +119,8 @@ var _in_port: bool = false
 var _restart_wait_s: float = 0.0
 var _search_s: float = 0.0
 var _smoke_s: float = 0.0
+# las-rarezas: the puffs (WorldEvents.puff_count) this boat has already looked at.
+var _puffs_seen: int = 0
 var _aim_px: Vector2 = Vector2.ZERO
 var _chase: BoatChase = null
 var _leaving: bool = false
@@ -546,6 +548,14 @@ func _watch_smoke(delta: float) -> void:
 	var found: Array[Node2D] = _triggers.smoke_alerts(fires, _world.phase, true)
 	if not found.is_empty():
 		_raise(&"smoke", found[0].global_position, null)
+		return
+	# las-rarezas: a cigar's smoke, seen by the same rule as a fire's (how near the shore, how dark).
+	if _world.events == null or _world.events.puff_count == _puffs_seen:
+		return
+	_puffs_seen = _world.events.puff_count
+	var puff: Vector2 = _world.events.last_puff_position
+	if _triggers.smoke_qualifies(Vector2i(floori(puff.x / TILE), floori(puff.y / TILE)), _world.phase):
+		_raise(&"smoke", puff, null)
 
 
 # bengala: a burning flare in sight draws this boat, once per flare (DecoyRules, by the patrol's

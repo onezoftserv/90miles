@@ -161,3 +161,10 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cartas_de_la_yuma.png (a clear plastic bag seen from the front, folded letters inside it with their lines of writing that read nothing, held round the middle by a red rubber band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+
+Work: 90 Millas wreck oddity icons (las-rarezas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: diario_capitan.png (a swollen log with a mould-green cover), gps.png (a dark handheld with a green screen and a bare red wire), habanos.png (two banded cigars, one with ash at its tip), periodico.png (a folded newspaper with a red masthead and no words), bomba_achique.png (an orange lever pump beside a blue bucket). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
