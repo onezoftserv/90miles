@@ -160,3 +160,40 @@ func test_a_call_brings_no_boat_while_the_patrol_is_in_port() -> void:
 	assert_eq(spawner.call_patrol().size(), 0, "not even when called")
 	assert_true(spawner.creatures(&"patrol_boat").is_empty())
 	assert_eq(spawner.patrol_in_port_s(), left, "it goes on standing off")
+
+
+# --- 4: a creature after somebody takes no sneak hit --------------------------------------------
+
+func test_a_creature_after_a_player_takes_no_sneak_hit() -> void:
+	var fish := rig.creature(&"picua", Vector2i(12, 10))
+	var bather := rig.player(Vector2i(16, 10))
+	bather.inventory.add(&"mirror", 1)
+	rig.run(0.2)
+	assert_eq(fish.state_name(), &"DART")
+	assert_false(Pelea.is_unaware(fish), "the barracuda darts at them")
+	var eel := rig.creature(&"morena", Vector2i(20, 20))
+	var wader := rig.player(Vector2i(21, 20))
+	eel.struck(1.0, wader)
+	assert_false(Pelea.is_unaware(eel), "the moray rises at them")
+	var guard := rig.creature(&"el_viejo", Vector2i(25, 5))
+	var diver := rig.player(Vector2i(26, 5))
+	guard.struck(1.0, diver)
+	guard.windup = 0.0
+	assert_false(Pelea.is_unaware(guard), "the old one rises at them")
+	var shark := rig.creature(&"cornuda", Vector2i(20, 25))
+	(shark.brain as EscortStrike).prey = diver
+	assert_false(Pelea.is_unaware(shark), "the hammerhead stalks them")
+
+
+# Co-op: the blow that frees a mate is a plain one.
+func test_a_boa_squeezing_a_mate_takes_a_plain_knife_blow() -> void:
+	var boa := rig.creature(&"boa", Vector2i(3, 20))
+	var held := rig.player(Vector2i(4, 20))
+	for i: int in 50:
+		if held.pinned:
+			break
+		rig.run(STEP_S)
+	assert_true(held.pinned)
+	var friend := rig.player(Vector2i(2, 20))
+	friend.inventory.add(&"knife", 1)
+	assert_eq(Pelea.new().damage_for(friend, _item(&"knife"), boa), _item(&"knife").weapon_damage)
