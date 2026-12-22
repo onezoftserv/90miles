@@ -9,6 +9,7 @@ squall_near_s = 10.0
 line_s = 3.0
 squall_far = PackedStringArray("La raya negra viene pa'cá.", "The dark line is coming our way.")
 squall_near = PackedStringArray("¡Amárrate, que ahí viene!", "Tie down, here it comes!")
+squall_near_tied = PackedStringArray("¡Ahí viene! No te sueltes.", "Here it comes! Stay tied.")
 fin_west = PackedStringArray("¡Aleta por la izquierda! ¡Espántala!", "Fin on the left! Shoo it!")
 fin_east = PackedStringArray("¡Aleta por la derecha! ¡Espántala!", "Fin on the right! Shoo it!")
 boss_west = PackedStringArray("¡La Jefa por la izquierda! ¡Espántala!", "La Jefa on the left! Shoo her!")

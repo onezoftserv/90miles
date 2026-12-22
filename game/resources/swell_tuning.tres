@@ -16,5 +16,7 @@ brace_priority = 4
 line_s = 3.0
 from_west = PackedStringArray("¡Golpe de mar! Izquierda. ¡Agárrate!", "Swell on the left! Hold on!")
 from_east = PackedStringArray("¡Golpe de mar! Derecha. ¡Agárrate!", "Swell on the right! Hold on!")
+holding = PackedStringArray("¡No te sueltes hasta que pase!", "Don't let go till it passes!")
+tied = PackedStringArray("¡Golpe de mar! Ya 'tás amarrado.", "A swell! Tied down, you'll hold.")
 held = PackedStringArray("Aguantaste el golpe.", "You held through it.")
 swept = PackedStringArray("¡Te barrió el golpe de mar!", "The swell swept you off!")
