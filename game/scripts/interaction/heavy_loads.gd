@@ -389,7 +389,8 @@ func _follow(find: HeavyLoad) -> void:
 		target += away.normalized() * gap_px
 	var at: Vector2 = to_local(target)
 	var cell := Vector2i((at / TILE).floor())
-	if _session != null and TerrainQuery.is_water(_session.terrain.terrain_at(cell)):
+	var ground: DataEnums.Terrain = _session.terrain.terrain_at(cell) if _session != null else DataEnums.Terrain.BEACH
+	if TerrainQuery.is_water(ground) or TerrainQuery.blocks(ground):
 		return
 	find.position = at
 	find.net_target = at

@@ -954,6 +954,9 @@ func _enter_island() -> void:
 			# el-manglar: the roots halve the walk, so a way through them costs what it takes.
 			elif MovementModel.ground_factor(ground) < 1.0:
 				_land.set_point_weight_scale(cell, 1.0 / MovementModel.ground_factor(ground))
+			# el-casco-por-dentro: a rotten plate is crossed crouched, so it costs what that takes.
+			elif ground == DataEnums.Terrain.ROTTEN_DECK:
+				_land.set_point_weight_scale(cell, MovementModel.WALK_SPEED / MovementModel.CROUCH_SPEED)
 	_dry = AStarGrid2D.new()
 	_dry.region = _land.region
 	_dry.cell_size = Vector2.ONE
@@ -2553,12 +2556,21 @@ func _walk(agent: Agent) -> bool:
 	var push_px: Vector2 = StormExposure.push(body.climate, session.terrain, _cell(body.global_position), body.storm_out_in_it()) * dt * TILE
 	var to: Vector2 = agent.path[0] - body.global_position - push_px
 	var exhausted: bool = body.meters.energy <= MovementModel.EXHAUSTED_EPSILON
-	var crouch: bool = agent.sneaking and not exhausted
+	var crouch: bool = (agent.sneaking or _on_rotten_deck(agent)) and not exhausted
 	var run: bool = agent.running and not exhausted and not crouch
 	var speed: float = (MovementModel.CRAWL_SPEED if exhausted else (MovementModel.CROUCH_SPEED if crouch else (MovementModel.RUN_SPEED if run else MovementModel.WALK_SPEED))) * body.meters.speed_factor()
 	var stride_px: float = maxf(speed * dt * TILE, 0.001)
 	body.intent = MoveIntent.create(to / stride_px if to.length() < stride_px else to.normalized(), run, crouch, false)
 	return false
+
+
+# el-casco-por-dentro: whether the next step is on the wreck's rotten plates, which every policy but the
+# novice (and the idle bot) crosses crouched, as the warning by them says.
+func _on_rotten_deck(agent: Agent) -> bool:
+	if policy == Policy.NOVICE or policy == Policy.IDLE:
+		return false
+	const ROTTEN: DataEnums.Terrain = DataEnums.Terrain.ROTTEN_DECK
+	return session.terrain.terrain_at(_cell(agent.body.global_position)) == ROTTEN or session.terrain.terrain_at(_cell(agent.path[0])) == ROTTEN
 
 
 func _path(from: Vector2, to: Vector2, energy: float = 100.0) -> Array[Vector2]:

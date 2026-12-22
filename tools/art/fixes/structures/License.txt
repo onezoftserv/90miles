@@ -96,11 +96,11 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_turistica.png (48x32: the sunk eco-tour launch with its torn canopy and menu board, a mangrove over its stern); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab); esquife_varado.png (32x16: a mooring stake, its painter, a stove-in plank and a drag mark); esquife_deck.png (three 64x32 frames: the skiff from above, whole, worn and breaking), in master palette colours; the builder rims each frame
 
-Work: 90 Millas shipwreck reef hand work (el-carguero)
+Work: 90 Millas shipwreck reef hand work (el-casco-por-dentro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casco_carguero.png (48x48: the freighter's broken bow aground, rust streaks, portholes, the deckhouse and funnel stub, graffiti painted over and again, the camp's torn hole with a blue tarp), in master palette colours; the builder rims each frame
+Files: casco_piso.png (384x176: the freighter's floor from above, one picture: grey steel deck plates with rivets and rust in the seams, the galley's grimy checked lino with tiles gone, the cabin's planks with a rag rug, and on the camp's bare rock a ring of stones with ashes and a sleeping mat); casco_muros.png (384x181: her walls, cut in a strip a row: dark plated tops with a worn grey gunwale, grey bulkhead faces streaked with rust, the galley's shelf of tins, stove and pans, the cabin's portholes, bunk and calendar, and the rust-red hull side with its boot-top stripe, a slogan rolled over in grey and painted again in white, and her worn name); casco_planchas.png (four 16x16 frames of a rotten deck plate: two rusted through, one bent and cracking under a weight, one gone with the flooded hold under it); casco_lona.png (56x30: the camp's patched blue tarp tied to the wall on two sticks); casco_caseta.png (64x40: the grey deckhouse with its windows, the leaning rust funnel with a red band and a mast); sign_pintada.png (16x16: a whitewashed tin plate with a scrawl in red paint), in master palette colours; the builder rims each frame
 
 Work: 90 Millas rowboat hand work (los-remos)
 Author: 90 Millas

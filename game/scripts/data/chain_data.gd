@@ -163,6 +163,9 @@ enum ShapeTurns { ARC, HOOK, ESE }
 ## the raft's work point, on its landward side, never falls on the deck's middle where the mast stands.
 ## Off on every other island, whose raft sites are drawn as before.
 @export var raft_site_beside_water: bool = false
+## el-casco-por-dentro (island-generation "The freighter's hull"): the deck plan of the ship aground on
+## the chain's east coast, which the FREIGHTER painter lays there; its anchor is the signature POI's.
+@export var hull: HullPlanData = null
 ## Seconds a lone arrival walks to the farthest land (min, max).
 @export var far_end_walk_s: Vector2 = Vector2(0.0, 60.0)
 ## POI id -> seconds a lone arrival walks to its anchor (min, max).

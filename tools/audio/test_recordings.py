@@ -142,6 +142,8 @@ SPEC_IDS = {
     # 2026-12-16, change lo-que-no-suena: creatures, boats and the stern line that were silent.
     "whale_blow", "remora_suck", "snake_hiss", "dog_growl", "mosquito_whine", "gofast_motor",
     "line_bite", "line_snap", "jetski_motor",
+    # 2026-12-22, change el-casco-por-dentro: the wreck's rotten plates.
+    "deck_creak", "deck_break",
 }
 
 
