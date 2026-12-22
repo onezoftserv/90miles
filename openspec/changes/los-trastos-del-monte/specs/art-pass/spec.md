@@ -1,0 +1,86 @@
+## ADDED Requirements
+
+### Requirement: The places of the wild at a person's size
+Every place and thing found on an island that is not a building SHALL be drawn as big as it is beside a person of 16×28: the almendrón over three people long; the billboard as wide as four people lying down; the billboard, the antenna and the dead light nearly three people tall or more; the bus stop, the generator, the comité's porch, the wedding's arch, the radio's cave and the wells' frames tall enough to stand under or behind; the wells' curbs up to the waist; the pool, the quarry, the hideout and the rock pools wide enough to hold people. The bird colony SHALL stay as low as a person's chest, because somebody lives behind it. The pictures SHALL be own work painted by one script (`tools/art/monte.py`) that writes the same bytes on every run, in the master palette, each with its own closed dark outline. No picture SHALL move the cells a place blocks, the point it is used from, its reach, its loot or its shade. Drawing only: the simulation reads none of it, and with exactly 1 player nothing differs.
+
+#### Scenario: Beside a person
+- **GIVEN** the tracked sheets of these places
+- **WHEN** each is measured beside a person of 28 px
+- **THEN** the car is over 84 px long, the billboard over 112 px wide, and nobody who stands at the bus stop is taller than its roof
+
+#### Scenario: A solo player uses what they used
+- **GIVEN** one offline player at the hotel's pool
+- **WHEN** they stand where water was drawn before the picture changed
+- **THEN** they can draw it, and no cell round the pool blocks that did not
+
+#### Scenario: The script is the source
+- **GIVEN** the tracked hand sources of these pictures
+- **WHEN** the script paints them again
+- **THEN** every file comes out byte for byte the same
+
+### Requirement: A pit lies in the ground
+A place that is looked down into (the hotel's pool, the quarry's pit) SHALL be drawn under every person, creature and thing, whichever side of it they stand on, by its own data (`PoiData.fitting_flat`), and nothing that grows SHALL be drawn on the cells its picture covers. A place that stands, like a well, SHALL go on being sorted by its foot. Drawing only.
+
+#### Scenario: Round the pool, solo
+- **GIVEN** one offline player who walks round the hotel's pool
+- **WHEN** they stand north of it and then south of it
+- **THEN** they are drawn whole over it both times
+
+#### Scenario: No bush in the water
+- **GIVEN** the hotel's pool standing in the bush
+- **WHEN** the growth of the island is drawn
+- **THEN** no tree, shrub or low plant stands on a cell the pool's picture covers
+
+#### Scenario: Behind a well
+- **GIVEN** a player one cell north of the lighthouse's well
+- **WHEN** it is drawn
+- **THEN** the well is drawn before them, as before
+
+### Requirement: The almendrón shows its care
+The almendrón SHALL have a picture for each step of its care: beached, a rusted wreck with no tyres; bailed, the same wreck with its drums tied to its sides; mended, painted, with a deck of planks over its back and a propeller. The crossing and the car seen adrift SHALL draw the mended one, and the endings' pictures the one the crossing wore. On the crossing its riders SHALL stand on the same deck as before, and the sea SHALL cut its near side at the row its sheet names (`water_row`). Two worn pictures show its damage on the way. Every peer reads the step from the synced state, and a solo player sees the same.
+
+#### Scenario: Three steps on the beach
+- **GIVEN** the beached almendrón
+- **WHEN** it is bailed and then mended
+- **THEN** it is drawn with a different picture each time, and the last is the one that sails
+
+#### Scenario: One player drives it out
+- **GIVEN** one offline player on a crossing in the almendrón
+- **WHEN** the crossing is drawn
+- **THEN** the deck they walk on is the 64×32 it was, inside the car's picture, and the sea covers the car below its water row
+
+### Requirement: What lies behind a big picture shows
+A picture that turns see-through round whoever stands behind it SHALL do the same round a sign, a chest, a box of dominoes and a heavy find, and round what lies on its own row before its foot, each through a hole no bigger than the thing needs. A lower picture that still hides the ground behind it (24 to 40 px tall) SHALL open round loose items and those same things only, never round a person, who shows over it. The beached car SHALL turn see-through as the places do. Each peer reads its own screen, nothing hidden from a peer opens a circle, and it changes nothing of play.
+
+#### Scenario: The bus stop's sign, solo
+- **GIVEN** one offline player and a sign one cell behind the bus stop
+- **WHEN** the island is drawn
+- **THEN** the sign is among the points the bus stop is opened for
+
+#### Scenario: Somebody behind the bird colony
+- **GIVEN** a person and a loose egg behind the bird colony
+- **WHEN** it is drawn
+- **THEN** it is opened round the egg and not round the person
+
+## MODIFIED Requirements
+
+### Requirement: The resort's art
+The hotel's shell (48×64, two bare concrete floors, the lower one roofed over its 3×3), the pool (100×70, green water and a beach ball inside a tiled deck, lying in the ground) and the generator shed (68×60, a rusted generator under a sheet-metal lean-to a person fits under) SHALL be own-work art in the master palette, rimmed by the structure builder, and the two cups get 16×16 icons. Their hand sources sit in the art fixes folder with licence blocks in both licence files. Drawing only: the simulation reads none of it. Solo: the same.
+
+#### Scenario: The resort stands drawn
+- **GIVEN** island 5 of `storm_family` drawing the hotel, for a 1-player run
+- **WHEN** it is drawn
+- **THEN** the hotel's shell is drawn over its roofed cells and the pool and the generator shed at their cells, each in master palette colours
+
+### Requirement: The village's art
+The fishing village's standing pieces SHALL be drawn by own-work art in the master palette, rimmed by the structure builder like every structure sheet: the fishermen's house (48×48: a plank house with a patched zinc roof, an open dark doorway and a net hung on its side, in three coats by "No two houses alike", the middle one faded sea green, drawn standing on its roofed 3×3 like the family's house, one over each of the village's three roofs; the island's shelter art for the coast cay's `caserio`, whose roofs take the hut shade) and the rusted well (48×60: a stone curb up to a person's waist under a rust-red frame that goes over their head, a broken crank and murky water, an upright decor). The dock on the bay has a picture of its own ("The village's dock"). The grapefruit, the grapefruit steak and the bicycle tube get their own icons (16×16). Their sources are hand-drawn files in the art fixes folder with licence blocks in both licence files; the art checks and the art unit tests pass. Drawing only: nothing in the simulation reads it. With exactly 1 player nothing differs.
+
+#### Scenario: The village stands drawn
+- **GIVEN** island 2 drawing the village, for a 1-player run
+- **WHEN** it is drawn
+- **THEN** a fishermen's house is drawn over each of its three roofs, the rusted well and the dock at their cells, and no watch post, each in master palette colours
+
+#### Scenario: The bunker keeps its post
+- **GIVEN** island 2 drawing the standard coast cay
+- **WHEN** it is drawn
+- **THEN** the watch post is drawn over its block and no fishermen's house stands
