@@ -358,6 +358,13 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `un-barco-a-la-vista`: found playing the shipwreck reef as one island (2026-12-22): the freighter lies two or three screens east of the landing and nothing there said so. A chain may carry a landing line of its own now, and the player says there is a ship. A landing line shows for as long as it takes to read. Test `test_un_barco_a_la_vista_solo.gd` (1 player, offline)
 - [x] `amigo-sin-senal` (2026-12-22): when a friend's connection goes quiet, everyone else reads "Se fue la señal de Papo." within a few seconds and his row says "Sin señal", then that he is back; before, he just stood still for 15 to 30 seconds. Tests `test_amigo_sin_senal_net.gd`, `test_amigo_sin_senal_solo.gd` (1 player)
 - [ ] Shipwreck reef, still open: the old cans' poison chance (the difficulty thread's call); the yacht-graveyard variant (`los-yates`); a wreck on island 6 once a pool can skip a visited chain
+- [x] `aguantar-el-ciclon`: under a roof or in a pit a player can lie down and ride the hurricane out at six times the pace (2026-12-22); it gives nothing and ends when the storm does
+- [x] `el-parte-del-ciclon`: the hurricane's warning is read (2026-12-22): it waits for the crossing's black to clear, the island's landing line waits for it, and the hotel's says which way the hotel lies
+- [x] `la-invitacion` (2026-12-22): a friend in another house: "Copiar invitación" and "Pegar", the two steps for the router with this computer's own numbers (lobby and the host's run menu), and a failed join that says what that address needs. Test `test_la_invitacion_solo.gd` (1 player)
+- [ ] Getting in without touching the router: the owner picks among the options in `docs/reviews/2026-12-22-playing-from-another-house.md`
+- [x] `los-de-la-duna`: the other balseros and the motor crew stand above the hurricane's sea, warn of it and talk about it (2026-12-22)
+- [x] `mira-pa-lla` (2026-12-22): a quick press of the quick-chat button points at a spot for the whole party and names what lies there, and a phrase said out of view shows at the edge of the screen. Tests `test_mira_pa_lla_net.gd` (2 players, and 1 offline)
+- [x] `no-te-cabe`: a full bag says so before the press, for the slots or for the weight, and clean water with no room for the cup is drunk on the spot (2026-12-22)
 
 ## 6. Milestone D — Threats and stealth
 
@@ -652,6 +659,13 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `lo-pasao-se-ve` (2026-12-22): turned food shows on the strip at a glance, by its tint (which the dimming painted over) and by one or two wisps of smell, and a needed cure by a cross, for players who do not tell the colours apart. Tests `test_lo_pasao_se_ve.gd` (1 player)
 - [x] `sin-apretar` (2026-12-22): no long holds for who does not want them: in "Comodidad", one press does what holding a key does (the raft's stages, paddles, the line, drags, using an item, the quick chat) and crouch and run turn on and off with one. The host's rules do not change. Tests `test_sin_apretar.gd` (1 player)
 - [x] `sonidos-por-escrito` (2026-12-22): what is heard, written in the corner of the HUD with the side it comes from, for a player who cannot hear it ("Sonido" > "Escribir en pantalla lo que suena", off at first); every new sound needs its words or a place on the test's list. Tests `test_sonidos_por_escrito.gd` (1 player)
+- [x] `de-tu-a-tu`: the Spanish speaks to a lone player as one person (2026-12-22): about 90 lines of the people of the cays, the companions, the HUD and the descriptions said *ustedes* to somebody alone on the beach; now they say *tú* (Caridad, *usted*), which reads right in co-op too, and the variants for a party stay. The Recuerdos button of a chosen "Medalla de la Caridad" shows its tick. Tests: `test_de_tu_a_tu.gd` reads every line a lone player can hear and every notice, and measures the keepsakes' buttons
+- [x] `dicho-a-tiempo`: at zero thirst or hunger the character says what is killing them, heat lines name a roof or a dip, a tap on held work says to hold it, the crafting list names its keys, the bird that robs your bag is named, and nothing covers the player's own words (2026-12-22)
+- [x] `dos-tocayos`: two players of one name are told apart, and a friend's lobby does not open on the way out (2026-12-22)
+- [x] `el-espanol-parejo`: the game's own Spanish written one way (2026-12-22): about 180 texts corrected after reading all 3,500: one spelling for a dropped d (*mojao*, *podrío*, *al lao*), one name for the squall (*la turbonada*), the storm's island, the torch and the radio, speech in «», prompts that read as sentences, and the lines that contradicted the game (the sail's two sticks, which way is fastest, the year Tomás was born). Tests: `test_el_espanol_parejo.gd` holds the rules and checks every recipe's counts against its materials
+- [x] `guardado-entero` (2026-12-22): a file cut short is known as cut, a full disk or a power cut loses at most one session, and the summary says when a run was not saved (`SafeConfig`)
+- [x] `tools/ci/test_en_po.py`: the English menu catalog must match its word list, so a line written only in `en.po` is not lost
+- [x] `lo-que-se-ve`: the ground the hut's roof hides is shade, and the raft answers from either end of it while it is built (2026-12-22)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -707,6 +721,11 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `te-conozco` (`docs/reviews/2026-12-22-play-again-review.md`, finding 7): people greet you by the runs they met you in, each player by their own past (2026-12-22)
 - [x] `te-conozco` (finding 8): the libreta passes over the lines the last runs read (2026-12-22)
 - [ ] The easing no longer carries a novice to land, and points run out after three runs: numbers for the Duet chat (play-again review)
+- [x] `el-aviso-primero` (`docs/reviews/2026-12-22-crossing-review.md`): a danger's call comes before every other line at sea and stays until it is done or lands; the opening waits; sunstroke and the libreta leave it readable (2026-12-22)
+- [ ] The riders with nothing to do: say what a third and a fourth person aboard can do (lookout, fishing, bailing)
+- [ ] Middle crossings: eight or more rocks, debris and flotsam in a row with nothing between, in a third of them
+- [x] `la-soga-del-banco` (`docs/reviews/2026-12-22-play-again-review.md`, "The novice's fall"): a raft that falls apart landing on the final bar can be built again there; the run bot runs the last tide and explores without getting stuck (2026-12-22)
+- [ ] A written target for the novice with everything carried, measured by every change to the difficulty (the drop from 14 to 0 went unseen for nine days)
 
 ### Designed, never listed (added 2026-12-22)
 

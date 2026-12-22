@@ -1431,7 +1431,7 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 - **THEN** the host still holds Médico and the client is told so
 
 ### Requirement: Eyes closed
-While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta or a wait for the dark, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu, drawn on the same screen as the cover (not in the world's picture under it), the peer reads the hour now (which runs as fast as the night does), what it is doing ("Echando una siesta…", "Esperando la noche a la sombra…" or "Durmiendo…"), the party count in a party of two or more ("X de N durmiendo" asleep, "X de N descansando" in a siesta or a wait), and "Cualquier tecla para levantarte", with three small "z" rising and fading beside the title. No hint or short line shows through a cover that is not the rest's own (travel, the run's end). Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
+While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta or a wait for the dark, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu, drawn on the same screen as the cover (not in the world's picture under it), the peer reads the hour now (which runs as fast as the night does), what it is doing ("Echando una siesta…", "Esperando la noche a la sombra…" or "Durmiendo…"), the party count in a party of two or more ("X de N durmiendo" asleep, "X de N descansando" in a siesta or a wait), and "Cualquier tecla pa' levantarte", with three small "z" rising and fading beside the title. No hint or short line shows through a cover that is not the rest's own (travel, the run's end). Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
 
 #### Scenario: Solo closes and opens their eyes
 - **GIVEN** one offline player who starts a siesta
@@ -1441,7 +1441,7 @@ While this peer's own player rests, its screen SHALL be covered by the screen fa
 #### Scenario: The lines are seen in a real run
 - **GIVEN** one offline player on the first island, under the hut at night, in the game's shell
 - **WHEN** they lie down to sleep
-- **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla para levantarte"; when they get up the lines go and the cover clears
+- **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla pa' levantarte"; when they get up the lines go and the cover clears
 
 ### Requirement: Rest button and hint
 The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; otherwise no hint. A solo player sees the same hint.
@@ -1716,15 +1716,15 @@ When this peer's island is a chain variant with a landing line, or a standard is
 #### Scenario: Solo lands on the shipwreck reef
 - **GIVEN** a 1-player run, offline, landing on the standard `wreck_freighter`, with the freighter out of the picture to the east
 - **WHEN** the island has loaded and the HUD steps
-- **THEN** the player says "Allá pa'l este se ve un carguero trepa'o en el arrecife. Ahí adentro algo bueno tiene que quedar." once
+- **THEN** the player says "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar." once
 
 ### Requirement: The broken well's prompt
-At a broken well the interact prompt SHALL say what it needs: with a rope in the player's inventory "Amarrar soga nueva al cubo" ("Tie a new rope to the bucket") with the hold's ring, and without one "Falta una soga para el pozo" ("Needs a rope for the well"), on which a press does nothing. Once the well is fixed the prompt is the lighthouse well's own. With exactly 1 player, offline, the lone player reads the same.
+At a broken well the interact prompt SHALL say what it needs: with a rope in the player's inventory "Amarrar soga nueva al cubo" ("Tie a new rope to the bucket") with the hold's ring, and without one "Falta una soga pa'l pozo" ("Needs a rope for the well"), on which a press does nothing. Once the well is fixed the prompt is the lighthouse well's own. With exactly 1 player, offline, the lone player reads the same.
 
 #### Scenario: Solo reads what the well needs
 - **GIVEN** a 1-player run, offline, at the broken well of the dark lighthouse with no rope
 - **WHEN** the prompt is drawn, then the player picks up a rope and it is drawn again
-- **THEN** it reads "Falta una soga para el pozo" first and "Amarrar soga nueva al cubo" with the hold's ring after
+- **THEN** it reads "Falta una soga pa'l pozo" first and "Amarrar soga nueva al cubo" with the hold's ring after
 
 #### Scenario: Fixed, it draws
 - **GIVEN** the dark lighthouse's well fixed
@@ -2024,12 +2024,12 @@ The clock row's moon mark SHALL be a full disc with darker craters, not a cresce
 - **THEN** a disc stands before the "11h" left until dark
 
 ### Requirement: The prompt while a creature holds you
-While a creature holds the local player, the interact prompt SHALL show over their head the interact key and how to get free ("Zafarte: dale seguido" / "Break free: keep tapping"), in place of any other prompt, and SHALL go as soon as they are free.
+While a creature holds the local player, the interact prompt SHALL show over their head the interact key and how to get free ("Zafarse: dale seguido" / "Break free: keep tapping"), in place of any other prompt, and SHALL go as soon as they are free.
 
 #### Scenario: Solo held by a crocodile
 - **GIVEN** one offline player grabbed by a crocodile beside a driftwood pick-up
 - **WHEN** the drag begins
-- **THEN** the prompt shows the key and "Zafarte: dale seguido", not the driftwood
+- **THEN** the prompt shows the key and "Zafarse: dale seguido", not the driftwood
 
 ### Requirement: Nothing covers the cutter's warning
 From a cutter's call to the end of its sweep or chase, on the crossing the viewer rides, the libreta's card SHALL not show: a page on show steps aside with the reading time it has left and comes back after, and a new page waits. No spoken need starts a speech bubble in that time; it waits as under a full screen. Each peer does this for its own screen. The same holds with exactly 1 player.
@@ -2368,3 +2368,30 @@ With ENet, the host's lobby SHALL offer "Copiar invitación" beside its likelies
 - **GIVEN** exactly 1 player hosting, in a run
 - **WHEN** they open the run menu
 - **THEN** "Invitar" is there and opens the same window, while a solo run's menu has no "Invitar"
+
+### Requirement: Un solo español
+The game's Spanish SHALL be written one way in every data text and menu, the clean speech variants included. A dropped d SHALL leave no mark (*mojao*, *podrío*, *mojá*), while *pa'*, *na'*, *to'*, *to'a* and *'tá* keep theirs. Speech inside a text SHALL be in «». A thing SHALL have one name: the squall *la turbonada*, the hurricane *el ciclón* and its island *el cayo de la tormenta*, the torch *el mechón*, glasses *espejuelos*, a radio set *el radio*. The HUD's words SHALL be spoken ("pa'l pozo"), while menus, notices and official papers keep standard Spanish. Where a recipe's description counts a material, the count SHALL be the one the recipe takes.
+
+#### Scenario: One Spanish across the data
+- **WHEN** every Spanish text of the resources and the menus is read
+- **THEN** none has an apostrophe for a dropped d, a straight quote around speech, or a second name for the squall, the storm's island, the torch, the glasses or the radio
+
+#### Scenario: A recipe's words count its materials
+- **WHEN** a recipe's Spanish description says a number of sticks, ropes, tubes, rags, nails or tarps that the recipe takes
+- **THEN** the number is the recipe's own, so the sail says two sticks
+
+#### Scenario: A solo player reads the screens around a run
+- **WHEN** one offline player opens Recuerdos after a few runs and reads the end of a run, in Spanish
+- **THEN** no line is in English
+
+#### Scenario: A prompt reads as a sentence
+- **WHEN** a solo player stands by a palm, then by a lit fire
+- **THEN** the prompts read "[E] Trepar la mata de coco" and "[E] Apagar la fogata"
+
+### Requirement: A chosen keepsake's button is whole
+On the Recuerdos page every keepsake's button SHALL show its whole name with the tick of a chosen one, in Spanish and in English, with no letter cut by the button's edge.
+
+#### Scenario: Solo, the longest name chosen
+- **GIVEN** one offline player who has opened every keepsake
+- **WHEN** they choose the Medalla de la Caridad
+- **THEN** the button reads "Medalla de la Caridad  ✓", tick included

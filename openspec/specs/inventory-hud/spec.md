@@ -304,7 +304,7 @@ While the local player can act and holds no interact press, the HUD SHALL show o
 #### Scenario: The perched gull's shoo shows over its palm
 - **GIVEN** a solo player at the foot of a nest palm whose gull is perched there
 - **WHEN** the HUD is drawn
-- **THEN** one prompt shows, the gull's shoo ("[E] Espantar …"), and not "[E] Trepar Mata de coco"
+- **THEN** one prompt shows, the gull's shoo ("[E] Espantar …"), and not "[E] Trepar la mata de coco"
 
 ### Requirement: Prompt placement
 The prompt SHALL sit centred over its target at whole pixels, its bottom edge just above the target, or above the name tag when the target is a player. It is at most 240 px wide, a longer line going on under itself, broken at its words, so no word of what a press does or costs is lost, and it stays inside x 4 to 636 and y 22 to 302 without covering the meters, the day phase, the teammate list, the secret-cay needle and note, or the strip and its lines. Solo the same.
@@ -335,12 +335,12 @@ A prompt's verb, and its target where no content name applies, SHALL come from t
 #### Scenario: The sandbar's prompts
 - **GIVEN** a solo player on the sandbar
 - **WHEN** they stand within reach of each kind of interactable in turn
-- **THEN** the prompts read "Recoger <item name>", "Trepar Mata de coco", "Fabricar en el banco", "Construir Balsa", "Apagar Fogata", "Tomar Vaso de agua de lluvia", "Zarpar en la balsa" and "Espantar Gaviota"
+- **THEN** the prompts read "Recoger <item name>", "Trepar la mata de coco", "Fabricar en el banco", "Construir Balsa", "Apagar la fogata", "Tomar Vaso de agua de lluvia", "Zarpar en la balsa" and "Espantar Gaviota"
 
 #### Scenario: A bare palm
 - **GIVEN** a solo player within 1 tile of a palm with no coconuts left
 - **WHEN** the HUD is drawn and they hold E for the climb
-- **THEN** the prompt reads "[E] Trepar Mata de coco" and under it "Ya no le quedan cocos.", and the climb gives nothing and costs nothing
+- **THEN** the prompt reads "[E] Trepar la mata de coco" and under it "Ya no le quedan cocos.", and the climb gives nothing and costs nothing
 
 #### Scenario: A concealed thing
 - **GIVEN** an interactable whose scene marks it as hiding what it holds, with an item inside
@@ -925,7 +925,7 @@ While the card button (`item_card`) is held and the selected slot holds an item,
 - **THEN** the use is listed as one's own, with what it cures
 
 ### Requirement: The card says only what the run does
-The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "el turbión se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. Fields the simulation does not read (cooking results at the time of this change) SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
+The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "la turbonada se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. Fields the simulation does not read (cooking results at the time of this change) SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
 
 #### Scenario: An item that never spoils
 - **GIVEN** an item whose spoilage field is 0 or missing
@@ -940,7 +940,7 @@ The card SHALL show a row only for item data the simulation acts on. What gear c
 #### Scenario: The hat in the bag and on the head
 - **GIVEN** a yarey hat in a slot, not worn
 - **WHEN** its card shows
-- **THEN** a dim row reads "Puesto: calor -30%, el turbión se lo lleva", and once the hat is worn the same row is plain
+- **THEN** a dim row reads "Puesto: calor -30%, la turbonada se lo lleva", and once the hat is worn the same row is plain
 
 ### Requirement: The card fits the HUD
 The card SHALL be a HUD window of the window kit, centred above the notice row, inside the 640×360 view at any number of rows up to its limit, and SHALL NOT overlap the meters window, the clock, the notice row, the item line or the slots. The interact prompt SHALL keep clear of it as of any HUD window. While the selected slot holds an item, a hint beside the strip SHALL name the card button for the last device used. The card SHALL NOT change the inventory, the meters or anything the host owns.
@@ -1117,7 +1117,7 @@ A strip slot holding a worn item SHALL show a small green mark, and the selected
 - **THEN** their slot shows the worn mark and the verb reads "Quitarse"
 
 ### Requirement: The player minds what the weather takes
-When a weather is warned that would knock off something the local player wears, the player SHALL say so once ("Viene el turbión: o me quito el sombrero de yarey o se lo lleva el viento."); when the weather takes it they SHALL say that too ("¡Mi sombrero de yarey! Se lo llevó el turbión pa'l mar."). The lines go in a bubble only that player's peer sees, or on the notice row when the player cannot speak, never while a screen is over the run, and write nothing to the run. Solo alternative: none needed; the watch reads the local player.
+When a weather is warned that would knock off something the local player wears, the player SHALL say so once ("Viene la turbonada: o me quito el sombrero de yarey o se lo lleva el viento."); when the weather takes it they SHALL say that too ("¡Mi sombrero de yarey! Se lo llevó la turbonada pa'l mar."). The lines go in a bubble only that player's peer sees, or on the notice row when the player cannot speak, never while a screen is over the run, and write nothing to the run. Solo alternative: none needed; the watch reads the local player.
 
 #### Scenario: Solo warned and robbed by a squall
 - **GIVEN** 1 player, offline, wearing the yarey hat
@@ -1233,7 +1233,7 @@ On a gamepad the left trigger SHALL crouch and dive while held, as B does, so in
 - **THEN** they pick it up without standing
 
 ### Requirement: The prompt of a press that holds
-While one press holds the work ("Un toque en vez de mantener la tecla") and the key is up, the prompt's first line SHALL read "[E] Soltar" with the player's own key, beside the ring or over the bar of what is being done. While something grips the player it reads "[E] Zafarte: un toque".
+While one press holds the work ("Un toque en vez de mantener la tecla") and the key is up, the prompt's first line SHALL read "[E] Soltar" with the player's own key, beside the ring or over the bar of what is being done. While something grips the player it reads "[E] Zafarse: un toque".
 
 #### Scenario: What the key does now
 - **GIVEN** 1 player building the raft by one press
