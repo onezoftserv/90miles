@@ -183,6 +183,21 @@ func cells_taken() -> Array[Vector2i]:
 	return cells
 
 
+## Host (los-de-la-duna, npcs-dialogue "Out of the hurricane's sea"): the ground the hurricane's sea will
+## take on the island the host is on, as the tide keeps it: nobody camps there. Empty on any other island.
+func sea_takes() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var chain := GameState.content.get_entry(&"chains", IslandSource.source_id(travel.island.layout)) as ChainData
+	var storm: WeatherData = HurricaneKeeper.boss_weather(chain)
+	if storm == null or storm.water_rise_tiles <= 0:
+		return cells
+	var rings: Dictionary[Vector2i, int] = TideKeeper.rings_of(travel.island.built)
+	for cell: Vector2i in rings:
+		if rings[cell] <= storm.water_rise_tiles:
+			cells.append(cell)
+	return cells
+
+
 ## Host: the ids of the NPCs placed on the island the host is on.
 func cells_placed() -> Array[StringName]:
 	var ids: Array[StringName] = []
@@ -291,6 +306,7 @@ func _place_all() -> void:
 			offered.append(route.id)
 	# dayana: the run's companion lot says which companions stand this run, and on which island.
 	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
+	var drowned: Array[Vector2i] = sea_takes()
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
 		if absent.has(id):
 			continue
@@ -331,6 +347,7 @@ func _place_all() -> void:
 		var post: Vector2i = RumboKeeper.cell_on(travel)
 		if post != RumboKeeper.NO_CELL:
 			occupied.append(post)
+		occupied.append_array(drowned)
 		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains)
 		if cell == NpcPlacement.NO_CELL:
 			continue
