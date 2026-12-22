@@ -680,6 +680,8 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `la-libreta-contesta`: the libreta opens with what the raft still takes and the hint of every way off found on the island (2026-12-22), kept for a friend who joins; the album says how many kinds are left in one line
 - [x] `una-sola-cuenta` (2026-12-22): found playing the open hand checks in two real windows. Every summary shows the run's length and not that player's own; speech is drawn over name tags. `tools/net/two_windows.py` plays two windows with real keys on a machine with no screen; `coop_full_run.sh --sounds` logs what each side hears.
 - [x] `la-lancha-con-foco`: the patrol boat is named when it comes into view, and by night the line is about its light (2026-12-22)
+- [x] `la-pausa-larga` (2026-12-22): a solo run can be left ("Guardar y salir") or cut by a crash and gone on with from its island's shore; nothing lost comes back and a death is final (`RunSave`)
+- [ ] The same for a co-op run: the host's file with every player's part, given back as each one joins
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
