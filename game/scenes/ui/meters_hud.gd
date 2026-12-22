@@ -20,7 +20,8 @@ extends Control
 ## cuenta-regresiva (ui-shell "Status rows count down"): "Picao" and "Envenenao" empty with their synced time
 ## left too, so every timed status row counts down on every peer.
 
-## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done); tests listen here.
+## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
+## morale_up, morale_down); tests listen here.
 signal hurt_cued(id: StringName)
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
@@ -50,6 +51,9 @@ var _flash_peak: float = 0.0
 var _flash_age_s: float = 0.0
 var _since_flash_start_s: float = INF
 var _flashes_started: int = 0
+# el-animo-se-oye: Ánimo fell at once this frame, and the tier last seen (-1 for none yet).
+var _disheartened: bool = false
+var _animo_tier: int = -1
 var _draining: bool = false
 var _since_drain_s: float = INF
 
@@ -197,15 +201,23 @@ func blurred() -> bool:
 func step(delta: float) -> void:
 	var shown_meters: SurvivalMeters = _meters if _meters != null and is_instance_valid(_meters) else null
 	var jumped: bool = false
+	var cheered: bool = false
 	for bar: MeterBar in bars():
 		if shown_meters != null:
-			jumped = _sort(bar, shown_meters, delta) or jumped
+			var jump: bool = _sort(bar, shown_meters, delta)
+			if bar.meter == DataEnums.Meter.MORALE:
+				cheered = jump
+			else:
+				jumped = jumped or jump
 			_step_trend(bar, shown_meters, delta)
 			if bar.meter == DataEnums.Meter.HEALTH:
 				bar.show_owed(shown_meters.health_owed)
 		bar.step(delta)
 	if jumped:
 		_cue(&"use_done")
+	elif cheered:
+		_cue(&"morale_up")
+	_step_animo_cue(shown_meters)
 	_fill_status_rows()
 	_veil.step(delta)
 	_clear_bubbles()
@@ -351,7 +363,20 @@ func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 			_on_hit(-watch.last_change)
 		elif change == MeterWatch.Change.DRAIN:
 			_on_drain()
+	elif bar.meter == DataEnums.Meter.MORALE and change == MeterWatch.Change.HIT:
+		_disheartened = true
 	return change == MeterWatch.Change.JUMP
+
+
+# el-animo-se-oye: Ánimo lost at once, or a slow fall that has just reached a lower tier, sounds once.
+# The first tier seen of a body only sets where it starts.
+func _step_animo_cue(meters: SurvivalMeters) -> void:
+	var tier: int = meters.animo_tier if meters != null else -1
+	var dead: bool = meters == null or meters.dead
+	if not dead and (_disheartened or (_animo_tier >= 0 and tier > _animo_tier)):
+		_cue(&"morale_down")
+	_disheartened = false
+	_animo_tier = -1 if dead else tier
 
 
 # A health hit of `amount`: a flash scaled by the share of Salud lost, from a floor, unless one
@@ -410,6 +435,8 @@ func _forget() -> void:
 	_since_flash_start_s = INF
 	_draining = false
 	_since_drain_s = INF
+	_disheartened = false
+	_animo_tier = -1
 	if _overlay.is_inside_tree():
 		_overlay.show_strength(0.0)
 

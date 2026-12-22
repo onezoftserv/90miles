@@ -12,7 +12,12 @@ extends Node2D
 ## Like DecorView it reads its parent and the session by their fields, never by their classes: the
 ## island and crossing scenes hold this script, so naming those classes here would load in a ring.
 
+## el-animo-se-oye: one of its animals bolted from `at` (global pixels). WorldSounds, which finds the
+## views by GROUP, plays `sound_id` for a player near enough.
+signal scattered(at: Vector2, sound_id: StringName)
+
 const TILE: float = 16.0
+const GROUP: StringName = &"wildlife"
 ## On a crossing it draws over the sea and its hazards, under the deck's riders.
 const SEA_Z: int = -18
 ## PlayerBody.GROUP (see the note on classes above).
@@ -29,6 +34,7 @@ var _laid_for: Object = null
 
 func _init() -> void:
 	add_to_group(&"art_view")
+	add_to_group(GROUP)
 	y_sort_enabled = true
 
 
@@ -168,6 +174,7 @@ func _follow_vessel(crossing: Node) -> void:
 func _add(critter: WildlifeCritter) -> void:
 	critter.add_to_group(&"art_view")
 	add_child(critter)
+	critter.scattered.connect(scattered.emit)
 	critters.append(critter)
 
 
