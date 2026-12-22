@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eqygqgn05hcn"
-path="res://.godot/imported/tide_chamber.png-6091b4eb0c61301a8b0b76df9e5e08cc.ctex"
+uid="uid://xt76nfauokuw"
+path="res://.godot/imported/casa_pescador_guano.png-dc7e7b9c78f96ec4e3fb005ed1a56707.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/tide_chamber.png"
-dest_files=["res://.godot/imported/tide_chamber.png-6091b4eb0c61301a8b0b76df9e5e08cc.ctex"]
+source_file="res://assets/art/structures/casa_pescador_guano.png"
+dest_files=["res://.godot/imported/casa_pescador_guano.png-dc7e7b9c78f96ec4e3fb005ed1a56707.ctex"]
 
 [params]
 

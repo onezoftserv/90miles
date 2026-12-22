@@ -19,6 +19,10 @@ extends Resource
 @export var on_edges: bool = false
 ## Whether a cell with the feature on all its corners keeps its layer's own tile (the thick scrub).
 @export var full_keeps_own: bool = false
+## el-farallon: the feature is the ground itself (the cliff's broken teeth, the beach's pebbles) over the
+## bare rock of its kin: a corner holds it when no land of another kind touches it. `share`,
+## `patch_cells` and `on_edges` are not read.
+@export var of_its_kind: bool = false
 ## The same tiles as they stand before a body on them, clear where it shows (art-sprite-polish D5, the
 ## bush front): null for a ground that covers nobody.
 @export var front: Texture2D = null

@@ -45,7 +45,7 @@ func _source(path: String, id: int) -> TileSetAtlasSource:
 
 func test_every_look_names_tiles_that_exist() -> void:
 	var art: TerrainArtData = TerrainArt.data()
-	assert_eq(art.inland.size(), 3, "scrub, mangrove and hammock")
+	assert_eq(art.inland.size(), 6, "scrub, mangrove, hammock, and the three stone grounds (el-farallon)")
 	var seen: Dictionary[T, bool] = {}
 	for look: InlandLook in art.inland:
 		assert_false(seen.has(look.terrain), "one look a ground")
@@ -119,6 +119,8 @@ func _block(kind: T, side: int) -> GridTerrain:
 func test_neighbours_share_their_corners_and_the_edge_keeps_its_rule() -> void:
 	var none: Array[Vector2i] = []
 	for look: InlandLook in TerrainArt.data().inland:
+		if look.of_its_kind:
+			continue  # test_el_farallon: the cliff and the pebbles lie whole on a block of their own
 		var ground := _block(look.terrain, 14)
 		var layer: StringName = TerrainArt.data().layer_of[look.terrain]
 		var masks: Dictionary[Vector2i, int] = {}

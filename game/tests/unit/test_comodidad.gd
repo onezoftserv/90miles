@@ -184,4 +184,5 @@ func test_a_bubble_is_as_tall_as_its_line_at_either_size() -> void:
 		bubble.text = "Dos bancos y un canal por el medio... Aquí alguien se va a mojar."
 		add_child_autofree(bubble)
 		await wait_process_frames(2)
-		assert_almost_eq(bubble.label.size.y, bubble.label.get_line_count() * Letra.row_px(), 4.0, "no empty rows")
+		var spare: float = bubble.label.size.y - bubble.label.get_line_count() * Letra.row_px()
+		assert_between(spare, 0.0, Letra.row_px() - 1.0, "whole rows, and no empty one")

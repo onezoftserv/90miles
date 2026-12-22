@@ -144,7 +144,7 @@ func _on_recipe_learned(recipe_id: StringName) -> void:
 		return
 	var recipe := body.crafter.recipe_for(recipe_id, false)
 	if recipe != null:
-		notice.show_line(text.line(&"recipe_learned", _locale()) % recipe.get_display_name(_locale()), HudNotice.SHOW_S, HudNotice.Priority.NEWS)
+		notice.show_line(text.line(&"recipe_learned", _locale()) % recipe.get_display_name(_locale()), HudNotice.AUTO_S, HudNotice.Priority.NEWS)
 
 
 func set_screen_shown(value: bool) -> void:

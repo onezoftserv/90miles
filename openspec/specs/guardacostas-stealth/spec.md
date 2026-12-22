@@ -758,7 +758,7 @@ A loudhailer line or squad call SHALL show on every peer in a small bordered win
 - **THEN** the give-up line shows in a window at the view's edge nearest the boat, pointing toward it
 
 ### Requirement: Capture staging
-While `la_captura` plays, every peer SHALL stage it: black bars slide in at the top and bottom, and the run HUD hides all but the scene panel. The panel shows the speaker's 32×32 portrait, from the NPC's data, or for a player's plea that player's own figure in their clothing colours. Each peer's view frames the boat that made the capture, and its landing while its squad is ashore. With no boat in sight the view stays. A solo player sees the same staging.
+While `la_captura` plays, every peer SHALL stage it: black bars slide in at the top and bottom, and the run HUD hides all but the scene panel. The panel shows the speaker's 32×32 portrait, from the NPC's data, or for a player's plea that player's own figure in their clothing colours. Each peer's view frames the boat that made the capture, and its landing while its squad is ashore. With no boat in sight the view stays. A capture by a cutter's ram at sea stands before the open sea instead, in the light of the hour, with that cutter (the guardacostas' or the American one) lying in the middle: the island the crossing left is not seen until the scene ends. The host tells every peer, and a joiner, which backdrop it is. A solo player sees the same staging.
 
 #### Scenario: A solo player's capture is staged
 - **GIVEN** a solo player caught by a soldier on the sandbar
@@ -774,6 +774,11 @@ While `la_captura` plays, every peer SHALL stage it: black bars slide in at the 
 - **GIVEN** a solo player whose capture scene is playing
 - **WHEN** the scene ends
 - **THEN** the bars slide out and the run HUD shows again as before the scene
+
+#### Scenario: Solo, rammed at sea
+- **GIVEN** a solo player whose raft the American cutter rams
+- **WHEN** Lieutenant Delgado's scene plays
+- **THEN** behind it is the open sea with the white cutter, and no island and no other boat
 
 ### Requirement: Capture advance cue
 Once the current line of `la_captura` is fully shown, a blinking arrow with the interact key's glyph SHALL show in the panel on every peer whose press skips the line: the host and a solo player. Every other peer shows a thin bar under the line that drains over the line's hold. The glyph follows the device the player last used.

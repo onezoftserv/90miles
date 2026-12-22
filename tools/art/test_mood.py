@@ -148,14 +148,16 @@ class TrackedTests(unittest.TestCase):
         # art-mood-pass group 5 adds the crossing's crests, wake, flotsam ring and plank;
         # art-crossing-hazards its rock, debris, their collars and the leak's jet; crossing-encounters
         # the castaway, the tangled turtle and the dolphin pod; art-lo-que-falta the tracks, the
-        # glint, the flare, the carried flame and the compass.
+        # glint, the flare, the carried flame and the compass; la-mar-dibujada the waterspout and the
+        # sargassum; el-golpe-dibujado the big swell.
         self.assertEqual(sorted(images), ["fx/compass_dial.png", "fx/compass_needle.png", "fx/flare_burn.png",
                                           "fx/hand_flame.png", "fx/leak_spurt.png", "fx/rain.png",
                                           "fx/secret_glint.png", "fx/splash.png",
                                           "fx/trail_marks.png", "sea/cardumen.png",
                                           "sea/crests.png", "sea/debris.png", "sea/debris_surf.png",
-                                          "sea/flotsam_ring.png", "sea/naufrago.png", "sea/plank.png",
-                                          "sea/rock.png", "sea/rock_surf.png", "sea/tortuga_enredada.png",
+                                          "sea/flotsam_ring.png", "sea/golpe_de_mar.png", "sea/naufrago.png", "sea/plank.png",
+                                          "sea/rock.png", "sea/rock_surf.png", "sea/sargazo.png",
+                                          "sea/tortuga_enredada.png", "sea/tromba.png",
                                           "sea/wake_bow.png", "sea/wake_stern.png"])
         for target, image in images.items():
             self.assertEqual(png.read_png(palette.ART / target), image, f"{target} is the recipe's")
@@ -164,7 +166,7 @@ class TrackedTests(unittest.TestCase):
         """art-crossing-hazards D5: the collars' and the jet's colour sets hold no #ffffff, the shark
         fin's foam, so a tracked source with one pixel turned white is refused."""
         pieces = {piece["source"]: piece for piece in mood.load_recipe()["pieces"]}
-        for name in ("rock_surf.png", "debris_surf.png", "leak_spurt.png"):
+        for name in ("rock_surf.png", "debris_surf.png", "leak_spurt.png", "tromba.png", "sargazo.png", "golpe_de_mar.png"):
             piece = pieces[name]
             self.assertNotIn("#ffffff", [colour.lower() for colour in piece["colours"]], name)
             image = png.read_png(mood.DEFAULT_FIXES / name)

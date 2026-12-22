@@ -1408,7 +1408,7 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 - **THEN** the host still holds Médico and the client is told so
 
 ### Requirement: Eyes closed
-While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu the peer reads what it is doing ("Echando una siesta…" or "Durmiendo…"), the party count while asleep in a party of two or more, and "Cualquier tecla pa' levantarte". Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
+While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta or a wait for the dark, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu the peer reads what it is doing ("Echando una siesta…", "Esperando la noche a la sombra…" or "Durmiendo…"), the party count in a party of two or more ("X de N durmiendo" asleep, "X de N descansando" in a siesta or a wait), and "Cualquier tecla pa' levantarte". Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
 
 #### Scenario: Solo closes and opens their eyes
 - **GIVEN** one offline player who starts a siesta
@@ -1416,7 +1416,7 @@ While this peer's own player rests, its screen SHALL be covered by the screen fa
 - **THEN** the screen is fully covered after 0.6 s and still covered 8 s later, the title reads "Echando una siesta…", and after the press the cover clears and the mark over the body is gone
 
 ### Requirement: Rest button and hint
-The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta" or "[R] Acostarte a dormir" with the button's label for the device in use; otherwise no hint. A solo player sees the same hint.
+The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; otherwise no hint. A solo player sees the same hint.
 
 #### Scenario: The hint follows the place
 - **GIVEN** one offline player at 12:40
@@ -1916,7 +1916,7 @@ Ajustes SHALL offer a "Sin malas palabras" check box, off on a fresh install, sa
 - **THEN** the next line shows as written, and the choice is saved
 
 ### Requirement: Idioma
-Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in its own language, Spanish on a fresh install, saved at once and kept across launches, in the title's Ajustes and in the run menu's Ajustes. With English chosen, the menus, the HUD, and the data's names and lines SHALL show in English where English exists, and in Spanish otherwise. The game starts in Spanish whatever the system's language is. The choice is never synced. It works the same with exactly 1 player, offline.
+Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in its own language, Spanish on a fresh install, saved at once and kept across launches, in the title's and the run menu's Ajustes. With English chosen, the menus, the HUD with its meters and status words, the end-of-run summary, and the data's names and lines SHALL show in English where English exists, and in Spanish otherwise. The choice is never synced. It works the same with exactly 1 player, offline.
 
 #### Scenario: Spanish by default
 - **GIVEN** a fresh install on a system set to English
@@ -1934,9 +1934,14 @@ Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in i
 - **THEN** the HUD reads in Spanish from its next refresh, and the choice is saved
 
 #### Scenario: Every menu line has English
-- **GIVEN** the shell's scenes
+- **GIVEN** the shell's scenes, the words the title, the pause and the summary keep in scripts, and the meters' scene
 - **WHEN** each Spanish text is looked up in English
 - **THEN** each has an entry that keeps its placeholders
+
+#### Scenario: One player reads their end in English
+- **GIVEN** one offline player with English chosen who died of thirst
+- **WHEN** the summary shows
+- **THEN** their row reads "Died (thirst)", and the learned skills, points and keepsakes under it are in English
 
 ### Requirement: Tu pinta
 Ajustes (on the title) and the lobby SHALL offer "Tu pinta", a window where a player picks their body (man or woman), skin (light, olive or dark) and hair (one of eight), sees their figure as it changes, and can go back to their seat's usual look. Each change SHALL be saved at once and kept across launches. A fresh install uses the seat's usual look. Inside a run the row is hidden. It works the same with exactly 1 player, offline.
@@ -1987,3 +1992,39 @@ While a creature holds the local player, the interact prompt SHALL show over the
 - **GIVEN** one offline player grabbed by a crocodile beside a driftwood pick-up
 - **WHEN** the drag begins
 - **THEN** the prompt shows the key and "Zafarte: dale seguido", not the driftwood
+
+### Requirement: Nothing covers the cutter's warning
+From a cutter's call to the end of its sweep or chase, on the crossing the viewer rides, the libreta's card SHALL not show: a page on show steps aside with the reading time it has left and comes back after, and a new page waits. No spoken need starts a speech bubble in that time; it waits as under a full screen. Each peer does this for its own screen. The same holds with exactly 1 player.
+
+#### Scenario: Solo, a page open as the cutter calls
+- **GIVEN** a solo player at sea reading a libreta page with 4 s left
+- **WHEN** the cutter is called, and later loses the raft in the dark
+- **THEN** the page is hidden from the call on and shows again afterwards for its 4 s
+
+#### Scenario: Solo, thirsty as the cutter calls
+- **GIVEN** a solo player at sea whose thirst falls below 25 after the call
+- **WHEN** the cutter passes
+- **THEN** the thirst line is said after the pass, not over the warning
+
+### Requirement: Smoke inland
+While somebody on the island whom this peer's player has not met stands out of the view, the player's HUD SHALL show one wisp of smoke at the view's edge, where the line from the view's centre to them leaves the raft-site arrow's frame: the nearest first, then the next. A person is met once the player has been within `met_tiles` (9) of them with them in view, and everyone within `camp_tiles` (10) of that person is met too. The smoke says that somebody is there, not who. There is none for a person whose data says they hide, in weather that keeps patrols in port or blinds sight, for a player at sea, held or taken, or under a screen, and it never covers a HUD window or an arrow. On the first `lines_a_run` (2) islands where it shows, the player remarks on it once, in a bubble only that peer sees. Each peer draws its own; nothing is sent and the simulation never changes. The numbers are data (`smoke_sign_tuning.tres`).
+
+#### Scenario: Solo, somebody across the island
+- **GIVEN** one offline player landing on an island where Ramón stands 40 tiles east
+- **WHEN** 12 s pass
+- **THEN** smoke climbs at the view's east edge and the player says "Mira ese humo. Por allá hay gente."
+
+#### Scenario: Solo, met
+- **GIVEN** that player
+- **WHEN** they walk up to him, and later back to the beach
+- **THEN** his smoke is gone and does not come back, and the next person's shows if there is one
+
+#### Scenario: Somebody who hides
+- **GIVEN** an island where only El Chino crouches in the brush
+- **WHEN** a player lands
+- **THEN** there is no smoke
+
+#### Scenario: Two players
+- **GIVEN** a host and a client on the same island, both far from its one person
+- **WHEN** the host's player meets them
+- **THEN** the host's smoke goes and the client's stays

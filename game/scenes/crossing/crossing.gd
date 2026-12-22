@@ -357,7 +357,6 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	stove.setup(self)
 	if rolled != null and session.multiplayer.is_server():
 		troll.roll_bites(self)
-	add_child(CrossingSwellLook.new())
 	# Drawing only (el-guardacostas): the cutter, its light and its beam.
 	add_child(CrossingCutterLook.new())
 	# Drawing only (a-bordo): the companions aboard, seated on the deck or swimming beside it.

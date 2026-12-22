@@ -2,7 +2,7 @@ class_name NightDarkness
 extends CanvasLayer
 ## la-chismosa (weather-daynight "Night darkness"): at night this peer's screen is dark away from
 ## light. Clear: a few tiles round the local player (eyes used to the dark), every lit fire's pool,
-## every lit lamp, torch, raft lamp and flare (LightSpot). It sits above the world and below the
+## every lit lamp, torch, raft lamp and flare (LightSpot), every lit window (WindowLights). It sits above the world and below the
 ## HUD, reads positions this peer already has and writes nothing: the host's rules never ask what a
 ## player could see, so a player may still pick up what they cannot see. Drawing only.
 ## mar-de-luna: a rider at sea has a moonlit night (`sea_darkness`, `sea_night_sight_tiles`), and what
@@ -106,6 +106,9 @@ func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]
 			found.append(Vector3(at.x, at.y, fire_tiles * TILE))
 		for spot: LightSpot in LightSpot.all(session):
 			found.append(Vector3(spot.global_position.x, spot.global_position.y, spot.light_radius_tiles * TILE))
+		# hay-gente: lit windows and the lighthouse's lantern.
+		for node: Node in get_tree().get_nodes_in_group(WindowLights.GROUP):
+			found.append_array(node.call(&"glints"))
 	# mar-de-luna: the glints last, so the shader's cap drops a glint before a fire or a lamp.
 	if crossing != null:
 		found.append_array(sea_glints(crossing, tuning))

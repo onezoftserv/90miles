@@ -4,27 +4,39 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 48, 24)
+region = Rect2(0, 0, 80, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(48, 0, 48, 24)
+region = Rect2(80, 0, 80, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(96, 0, 48, 24)
+region = Rect2(160, 0, 80, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(144, 0, 48, 24)
+region = Rect2(240, 0, 80, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(192, 0, 48, 24)
+region = Rect2(320, 0, 80, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(240, 0, 48, 24)
+region = Rect2(400, 0, 80, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(480, 0, 80, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(560, 0, 80, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(640, 0, 80, 40)
 
 [resource]
 animations = [{
@@ -43,21 +55,33 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2_0")
 }, {
-"duration": 1.0,
+"duration": 2.0,
 "texture": SubResource("AtlasTexture_3_0")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_4_0")
+}, {
+"duration": 13.0,
+"texture": SubResource("AtlasTexture_0_0")
 }],
 "loop": true,
 "name": &"breathe",
-"speed": 2.0
+"speed": 6.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_4_0")
+"texture": SubResource("AtlasTexture_5_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_5_0")
+"texture": SubResource("AtlasTexture_6_0")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_7_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8_0")
 }],
-"loop": true,
+"loop": false,
 "name": &"dive",
-"speed": 1.5
+"speed": 2.0
 }]

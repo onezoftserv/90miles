@@ -32,6 +32,28 @@ variants = 4
 share = 0.4
 patch_cells = 3.0
 
+[sub_resource type="Resource" id="Inland_rock"]
+script = ExtResource("2_inland")
+terrain = 6
+source = 10
+variants = 6
+share = 0.24
+patch_cells = 3.0
+
+[sub_resource type="Resource" id="Inland_cliff"]
+script = ExtResource("2_inland")
+terrain = 13
+source = 11
+variants = 6
+of_its_kind = true
+
+[sub_resource type="Resource" id="Inland_shingle"]
+script = ExtResource("2_inland")
+terrain = 8
+source = 12
+variants = 6
+of_its_kind = true
+
 [sub_resource type="Resource" id="Growth_mangrove_trees"]
 script = ExtResource("3_growth")
 terrain = 5
@@ -179,9 +201,6 @@ shore_variants = Dictionary[StringName, int]({
 variant_weights = Dictionary[StringName, PackedInt32Array]({
 &"Sand": PackedInt32Array(70, 10, 10, 10)
 })
-plain_variants = Dictionary[int, int]({
-0: 3
-})
 slope_layers = Array[StringName]([&"Sand", &"Dune"])
 slope_row = 5
 depth_steps = Dictionary[int, int]({
@@ -190,5 +209,5 @@ depth_steps = Dictionary[int, int]({
 2: 2
 })
 land_step = 1
-inland = Array[ExtResource("2_inland")]([SubResource("Inland_scrub"), SubResource("Inland_mangrove"), SubResource("Inland_hammock")])
+inland = Array[ExtResource("2_inland")]([SubResource("Inland_scrub"), SubResource("Inland_mangrove"), SubResource("Inland_hammock"), SubResource("Inland_rock"), SubResource("Inland_cliff"), SubResource("Inland_shingle")])
 growth = Array[ExtResource("3_growth")]([SubResource("Growth_mangrove_trees"), SubResource("Growth_mangrove_low"), SubResource("Growth_hammock_trees"), SubResource("Growth_hammock_shrubs"), SubResource("Growth_hammock_low"), SubResource("Growth_scrub_shrubs"), SubResource("Growth_scrub_low"), SubResource("Growth_rock_low"), SubResource("Growth_dune_low")])

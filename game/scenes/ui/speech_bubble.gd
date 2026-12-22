@@ -19,6 +19,8 @@ const PLATE_EDGE: Color = HudStyle.CREAM
 const PLATE_PAD: Vector2 = Vector2(3.0, 2.0)
 ## A line with no width of its own wraps at this many pixels.
 const WRAP_PX: float = 160.0
+## Room over the first row, for the accent on a capital.
+const TOP_ROOM_PX: float = 4.0
 ## A line stays at least this long for each glyph, so a long one can be read.
 const READ_S_PER_GLYPH: float = 0.07
 const READ_BASE_S: float = 1.5
@@ -60,19 +62,27 @@ func _ready() -> void:
 	label.text = text
 	# As wide as its words, up to WRAP_PX, centred over the speaker.
 	var width: float = minf(label.get_minimum_size().x, WRAP_PX)
+	label.size.x = width
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.position.x = -roundf(width / 2.0)
 	label.custom_minimum_size.x = width
-	label.size = Vector2(width, 0.0)
-	# The label first wraps at the width it had and keeps that height: a plate with empty rows over
-	# the line. Once wrapped at its own width it is as tall as its rows.
-	label.get_line_count()
-	label.update_minimum_size()
-	label.size = Vector2(width, 0.0)
+	label.size = Vector2(width, _height_for(width))
+	# Its last row stays where a short line's is: a long one grows upwards, off its speaker.
+	label.position = Vector2(-roundf(width / 2.0), -label.size.y)
 	if voice != null:
 		voice_player.stream = voice
 		voice_player.play()
 	refresh()
+
+
+# la-mar-dibujada: as tall as its rows at `width` and no taller. The label itself only counts them a frame
+# later, and would keep the height its words took at the scene's own, narrower width: empty rows on top.
+func _height_for(width: float) -> float:
+	var font: Font = label.get_theme_font(&"font")
+	var font_size: int = label.get_theme_font_size(&"font_size")
+	var breaks: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var drawn: float = font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, -1, breaks).y
+	var rows: int = maxi(roundi(drawn / font.get_height(font_size)), 1)
+	return rows * font.get_height(font_size) + (rows - 1) * label.get_theme_constant(&"line_spacing") + TOP_ROOM_PX
 
 
 func _process(delta: float) -> void:

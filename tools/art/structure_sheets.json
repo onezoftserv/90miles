@@ -2409,6 +2409,195 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/boda_arco.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "boda_arco.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/boda_mesa.png",
+      "frame": [
+        32,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "boda_mesa.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/boda_radio.png",
+      "frame": [
+        16,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "boda_radio.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador_azul.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_azul.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador_guano.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_guano.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cola_cosas.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cola_cosas.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cola_cosas.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cola_cosas.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cola_cosas.png",
+            "rect": [
+              48,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cola_lista.png",
+      "frame": [
+        16,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cola_lista.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/muelle_pescadores.png",
+      "frame": [
+        80,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "muelle_pescadores.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_farero_cerrada.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_farero_cerrada.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/faro_apagado.png",
+      "frame": [
+        32,
+        80
+      ],
+      "frames": [
+        [
+          {
+            "hand": "faro_apagado.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/casco_piso.png",
       "frame": [
         384,
@@ -2857,8 +3046,8 @@
     {
       "out": "structures/pocetas.png",
       "frame": [
-        32,
-        16
+        56,
+        36
       ],
       "frames": [
         [
@@ -2867,8 +3056,8 @@
             "rect": [
               0,
               0,
-              32,
-              16
+              56,
+              36
             ]
           }
         ]
@@ -3287,38 +3476,6 @@
           }
         ]
       ]
-    },
-    {
-      "out": "structures/tide_chamber.png",
-      "frame": [
-        16,
-        16
-      ],
-      "frames": [
-        [
-          {
-            "hand": "tide_chamber.png",
-            "rect": [
-              0,
-              0,
-              16,
-              16
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "tide_chamber.png",
-            "rect": [
-              16,
-              0,
-              16,
-              16
-            ]
-          }
-        ]
-      ],
-      "outline": "#222034"
     },
     {
       "out": "structures/lancha_de_pasaje.png",

@@ -37,8 +37,8 @@ radius_tiles = 6.0
 [sub_resource type="Resource" id="Choice_llamar"]
 script = ExtResource("2_choice")
 id = &"llamar"
-label_es = "Llamar a la emisora"
-label_en = "Call the station"
+label_es = "Llamar a la emisora (gastas el radio de mano)"
+label_en = "Call the station (it uses up the handheld radio)"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_radio_spent"), SubResource("Effect_fisherman"), SubResource("Effect_names_on_air")])
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_radio")])
 refusal_es = "Sin un radio de mano no hay con qué llamar."

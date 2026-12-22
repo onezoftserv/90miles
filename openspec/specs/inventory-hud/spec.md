@@ -198,7 +198,7 @@ The use button SHALL send the item's first use, on the player themself, with thr
 - **THEN** they drink it themself
 
 ### Requirement: Refused uses
-Before sending, the HUD SHALL check the use against the state this peer sees, by the rules the host applies, and on failure show a Spanish reason for 2 s above the selected item's line and send nothing. Reasons: an empty slot, no use, down outside a last stand, on a crossing, a target out of reach or not usable, and a failed condition (naming the missing tool). The host still decides and, where its state differs, refuses and changes nothing. Solo the same.
+Before sending, the HUD SHALL check the use against the state this peer sees, by the rules the host applies, and on failure show a reason for 2 s, and 0.05 s more for each glyph past 30, above the selected item's line and send nothing. Reasons: an empty slot, no use, down outside a last stand, on a crossing, a target out of reach or not usable, and a failed condition (naming the missing tool). The host still decides and, where its state differs, refuses and changes nothing. Solo the same.
 
 #### Scenario: No blade for the coconut
 - **GIVEN** a solo player holding a coconut and no item that opens coconuts, the coconut selected
@@ -219,6 +219,11 @@ Before sending, the HUD SHALL check the use against the state this peer sees, by
 - **GIVEN** a client that sends a use for a slot it has nothing in
 - **WHEN** the host receives it
 - **THEN** nothing changes
+
+#### Scenario: A long reason alone
+- **GIVEN** a solo player told a reason of 80 glyphs
+- **WHEN** 3 s pass
+- **THEN** it still shows, and an alert that waited took its place no later than 2 s in, had there been one
 
 ### Requirement: Workbench crafting list
 Pressing interact when this peer's candidate is a workbench SHALL open the crafting list at the left edge, above the strip's lines (4,162 to 244,302), clear of the meters and the centre; it does not pause and sends no craft request. The opening press reaches the host as an ordinary interact on the bench and changes nothing there. The list closes when the player leaves the bench's reach (1 tile and the slack), presses pause, has a choice sent, goes down, or a screen opens. Solo the same.
@@ -302,7 +307,7 @@ While the local player can act and holds no interact press, the HUD SHALL show o
 - **THEN** one prompt shows, the gull's shoo ("[E] Espantar …"), and not "[E] Trepar Mata de coco"
 
 ### Requirement: Prompt placement
-The prompt SHALL sit centred over its target at whole pixels, its bottom edge just above the target, or above the name tag when the target is a player. It is at most 240 px wide, a longer line ending in "…", and it stays inside x 4 to 636 and y 22 to 302 without covering the meters, the day phase, the teammate list, the secret-cay needle and note, or the strip and its lines. Solo the same.
+The prompt SHALL sit centred over its target at whole pixels, its bottom edge just above the target, or above the name tag when the target is a player. It is at most 240 px wide, a longer line going on under itself, broken at its words, so no word of what a press does or costs is lost, and it stays inside x 4 to 636 and y 22 to 302 without covering the meters, the day phase, the teammate list, the secret-cay needle and note, or the strip and its lines. Solo the same.
 
 #### Scenario: Over a downed teammate
 - **GIVEN** a co-op player within 1 tile of a downed teammate whose name tag shows
@@ -313,6 +318,16 @@ The prompt SHALL sit centred over its target at whole pixels, its bottom edge ju
 - **GIVEN** a solo player at the island's west edge, where the camera stops, within 1 tile of driftwood near the view's left edge
 - **WHEN** the prompt is drawn
 - **THEN** its rect lies inside x 4 to 636 and y 22 to 302 and over no HUD panel
+
+#### Scenario: Solo at the chair that ends the run
+- **GIVEN** one offline player on the storm key at the family's open chair
+- **WHEN** its prompt shows, in Spanish or English
+- **THEN** every word of it reads, that it ends the journey included
+
+#### Scenario: Solo at the lagoon
+- **GIVEN** one offline player at the coast cay's lagoon
+- **WHEN** the prompt shows
+- **THEN** it reads "[E] Beber agua salobre", not the key alone
 
 ### Requirement: Prompt verbs and targets
 A prompt's verb, and its target where no content name applies, SHALL come from the HUD text file under the prompt id the interactable sets; the target is the content name where one exists: the item lying there, the site's recipe, the item a structure yields, the creature, the player to drag or pull. An interactable that hides what it holds names only itself; one with no prompt id shows the key alone. Solo the same.
@@ -891,8 +906,13 @@ While the card button (`item_card`) is held and the selected slot holds an item,
 
 #### Scenario: A use on a teammate, solo
 - **GIVEN** exactly one player
-- **WHEN** the card of an item with a use made on a teammate shows
+- **WHEN** the card of an item with a use made on a teammate and another of the same kind on oneself shows
 - **THEN** that use is not listed, and every other row is as in co-op
+
+#### Scenario: A use for either, solo
+- **GIVEN** exactly one player with aloe, whose one use works on a teammate or on oneself
+- **WHEN** its card shows
+- **THEN** the use is listed as one's own, with what it cures
 
 ### Requirement: The card says only what the run does
 The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "el turbión se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. Fields the simulation does not read (cooking results at the time of this change) SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
@@ -1141,3 +1161,16 @@ A strip slot SHALL wear a green frame that breathes once a second while its item
 - **GIVEN** "Reducir destellos" is on
 - **WHEN** a slot shows a cure
 - **THEN** its frame holds one alpha instead of breathing
+
+### Requirement: The card shows its words whole
+The item's description SHALL take the rows the card's other rows leave, up to the tuning's limits, and every shipped item's card SHALL show whole in Spanish and English. A line wider than the card SHALL break at its words, indented, and only a single word wider than a row is cut. When there is no room, the description gives way first.
+
+#### Scenario: Solo, an unknown fruit
+- **GIVEN** exactly one player, offline, holding a fruit nobody has named
+- **WHEN** its card shows
+- **THEN** the note reads "Ni idea de qué es: comida o veneno" whole, on two rows
+
+#### Scenario: No room
+- **GIVEN** a card whose numbers fill every row
+- **WHEN** it is built
+- **THEN** the numbers show and the description does not

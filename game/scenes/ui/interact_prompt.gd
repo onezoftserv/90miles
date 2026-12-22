@@ -617,14 +617,17 @@ func _pick() -> Interactable:
 	return InteractionPicker.pick(body.global_position, nearby, body)
 
 
-# The head line, or the key with the verb and then the target when one line is too wide.
+# The head line, or the key with the verb and then the target when one line is too wide for both.
 func _lines_for(on: Interactable) -> PackedStringArray:
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
 	var parts := head_parts(on, body, key, text, _locale())
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
 	var whole: String = "%s %s" % [parts[0], parts[1]]
-	if whole.length() <= _first_line_chars(on):
+	var room: int = _first_line_chars(on)
+	# el-precio-dicho: a half too wide for its own line, or a key left alone, runs on as one sentence
+	# instead (rows_of).
+	if whole.length() <= room or parts[0].ends_with("]") or parts[0].length() > room or parts[1].length() > FITTING_LINE_CHARS:
 		return PackedStringArray([whole])
 	return parts
 
@@ -641,8 +644,23 @@ func _has_ring(on: Interactable) -> bool:
 	return on.tool_verb_for(body) != null and on.hold_time_for(body) > 0.0
 
 
-# Lays out `shown` over the target; with a bar, the last line is its percentage.
-func _show(shown: PackedStringArray) -> void:
+## el-precio-dicho: `said` as the prompt draws it: a line wider than the prompt goes on under itself,
+## broken at its words, so what a press costs is never the part cut off. The first line has room for
+## `first_chars` glyphs (a hold's ring stands beside it); a last line with a bar is short and stays one.
+static func rows_of(said: PackedStringArray, first_chars: int) -> PackedStringArray:
+	var rows := PackedStringArray()
+	for i: int in said.size():
+		var room: int = first_chars if i == 0 else FITTING_LINE_CHARS
+		if said[i].length() <= room:
+			rows.append(said[i])
+		else:
+			rows.append_array(HudStyle.wrap(said[i], room))
+	return rows
+
+
+# Lays out `said` over the target; with a bar, the last line is its percentage.
+func _show(said: PackedStringArray) -> void:
+	var shown := rows_of(said, _first_line_chars(target))
 	var indents: Array[float] = []
 	var width: float = 0.0
 	for i: int in shown.size():
