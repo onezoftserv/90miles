@@ -36,7 +36,7 @@ It's hard. You won't make it the first few times. What you learn stays in your *
 | PC | 64-bit Windows 10 or 11, with OpenGL 3.3 |
 | Installing | nothing to install: extract the folder and open "90 Millas.exe" |
 
-The game starts in Spanish. For English, open "Ajustes" on the title screen: the language is there.
+The game starts in Spanish. The first window has a "Language: English" button; later, the language is in "Ajustes".
 
 **The first time,** Windows may say "Windows protected your PC", because the program isn't signed. If you downloaded it from this page, choose "More info" and then "Run anyway".
 

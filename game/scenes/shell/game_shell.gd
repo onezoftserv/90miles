@@ -230,6 +230,7 @@ func show_title() -> void:
 	title.join_requested.connect(show_join)
 	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
+	title.language_changed.connect(apply_language)
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)

@@ -15,6 +15,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	NetManager.leave()
+	Habla.set_locale("es")
 	_remove()
 
 
@@ -120,3 +121,27 @@ func test_ajustes_still_changes_the_name_after_asking() -> void:
 	screen.name_field.text_submitted.emit("Dayana")
 	assert_eq(GameSettings.load_from(settings_path).player_name, "Dayana")
 	assert_true(GameSettings.load_from(settings_path).name_asked, "asking stays done")
+
+
+## la-otra-lengua, solo: the first thing a player reads offers the game's other language.
+func test_the_first_window_offers_the_other_language() -> void:
+	var shell := _shell()
+	var prompt := _title(shell).name_prompt
+	assert_eq(prompt.language_button.text, "Language: English", "named in itself")
+	prompt.field.text = "Dana"
+	prompt.language_button.pressed.emit()
+	await wait_process_frames(1)
+	assert_eq(prompt.question.tr(prompt.question.text), "What's your name?")
+	assert_eq(_title(shell).tr(_title(shell).buttons()[0].text), "Play solo", "and the title under it")
+	assert_eq(prompt.language_button.text, "Idioma: Español", "and back again")
+	assert_eq(prompt.field.text, "Dana", "what was being written stays")
+	assert_eq(_focused(), prompt.field, "Enter is still \"Listo\"")
+	prompt.field.text_submitted.emit("Dana")
+	var kept := GameSettings.load_from(settings_path)
+	assert_eq([kept.language, kept.player_name], ["en", "Dana"])
+
+
+func test_spanish_is_what_a_first_launch_reads() -> void:
+	var shell := _shell()
+	assert_eq(shell.settings.language, "es", "whatever the computer speaks")
+	assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(_title(shell).name_prompt.language_button.get_global_rect()))
