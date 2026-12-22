@@ -13,6 +13,8 @@ const SHADOW_FIELDS: Array[String] = [
 	"PlayerNet:net_model_state",
 	"PlayerNet:net_movement",
 	"PlayerNet:net_position",
+	# amigo-sin-senal: every peer knows a teammate whose client has gone quiet.
+	"PlayerNet:net_silent",
 	# guardacostas-stealth: the spot meter as a fraction, every peer shows the open eye.
 	"PlayerNet:net_spot",
 	"PlayerNet:net_stealth",
