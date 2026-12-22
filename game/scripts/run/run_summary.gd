@@ -8,6 +8,9 @@ extends RefCounted
 ## Living players come first in peer order, then the removed in removal order.
 ## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
+## The endings that are no landing and still play their scene on the card.
+const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
+
 var islands_reached: int = 1
 var days: int = 1
 var length_s: float = 0.0
@@ -31,11 +34,24 @@ var experiencia_after: int = -1
 var new_keepsakes: Array[String] = []
 ## pelos-ganados: the names of the hairs and hats this peer's profile won with this run.
 var new_looks: Array[String] = []
+## lo-ganado: the names of the backgrounds this run opened on this peer's install.
+var new_backgrounds: Array[String] = []
+## lo-ganado: the ending this peer's player read, by name ("" for none), whether it is the first time,
+## and how many of the endings this install has read.
+var ending_name: String = ""
+var ending_new: bool = false
+var endings_seen: int = 0
+var endings_total: int = 0
+## lo-ganado: the closest thing left to win, in one line ("" with nothing left).
+var closest: String = ""
 ## la-herencia: the skill levels the next run starts with ("Pes 1 · Con 2"); "" for none.
 var carried: String = ""
 ## los-puntos: the Experiencia points this run banked on this peer's install, and the bank after.
 var points_earned: int = 0
 var points_banked: int = 0
+## lo-ganado: whether the bank holds no more, and whether a boost is still for sale.
+var points_full: bool = false
+var points_useful: bool = true
 var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.
@@ -88,6 +104,12 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 		var cause: StringName = causes[index] if index < causes.size() else DeathCause.REMOVED
 		made._add_dead(removed[index], 0, cause, run_seed, lines, catalog, session.locale)
 	return made
+
+
+## Whether an ending's scene plays for this peer: a landing it lived through, or one of the endings
+## that are no landing and have a scene.
+func plays_ending() -> bool:
+	return ending or (OFF_LAND_ENDINGS.has(ending_id) and not ending_pages.is_empty())
 
 
 ## papo: the companions' fates, and the saved and lost they count to.

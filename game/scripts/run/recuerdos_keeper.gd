@@ -144,6 +144,8 @@ func close_run(summary: RunSummary) -> void:
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
 	summary.points_banked = perfil.puntos
+	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
+	summary.points_useful = Puntos.left_to_buy(perfil)
 	perfil.save()
 	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).
 	var opened: Array[StringName] = Recuerdos.open_from_flags(perfil, summary.flags)
