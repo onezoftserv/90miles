@@ -1131,7 +1131,10 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	session.terrain = fresh.terrain
 	session.spawn_points = fresh.spawn_points(false)
 	_land(arrivals)
-	if session.multiplayer.is_server() and raft_integrity <= 0.0 and salvage.is_empty():
+	# seguir-sin-perder: a raft that came ashore whole, with neither raft nor salvage left of it, is one
+	# going on with a run that has been lost since: what it brought still lies by the site.
+	var lost_since: bool = raft_integrity <= 0.0 and salvage.is_empty() and _beached_result() != null
+	if session.multiplayer.is_server() and raft_integrity <= 0.0 and salvage.is_empty() and not lost_since:
 		HeavyLoads.lose_cargo(session)
 	fresh.furnish(session)
 	fresh.beach_raft(raft_integrity)
@@ -1156,6 +1159,9 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# la-soga-del-banco: the bar has no rope to finish it with, so its kit tops the salvage up.
 			fresh.lay_raftless_kit()
 			session.tell_raft_salvaged()
+		elif lost_since:
+			fresh.salvage_raft({}, cargo)
+			fresh.lay_raftless_kit()
 		else:
 			# las-noventa-millas: a landing with no raft at all (a swim, a carrier, a release) finds the
 			# chain's raftless kit on the site: on the final bar, someone else's raft.

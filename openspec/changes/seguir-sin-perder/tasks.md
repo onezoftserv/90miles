@@ -5,6 +5,7 @@
 - [x] 1.3 Keep the squall's build-up, the hurricane, a downed teammate's seconds and a friend's bought seconds.
 - [x] 1.4 Keep the raft tied down against the hurricane.
 - [x] 1.5 Keep the family's boat tied, or lost.
+- [x] 1.6 Keep what came with a raft lost since the landing.
 
 ## 2. Checks
 

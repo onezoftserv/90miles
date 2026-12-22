@@ -8,6 +8,7 @@ const RAFT: StringName = &"raft"
 const CAR: StringName = &"almendron"
 const FOGON: StringName = &"raft_fogon"
 const BOAT: StringName = &"bote_familia"
+const MOTOR: StringName = &"wreck_motor"
 
 var _shell: GameShell
 var _path: String
@@ -358,6 +359,37 @@ func test_a_family_boat_the_storm_took_stays_taken() -> void:
 		await _close_and_go_on()
 		assert_true(_boat().gone, "time %d" % again)
 		assert_true(_boat_flag(true), "time %d" % again)
+
+
+func _finds() -> int:
+	var found: int = 0
+	for find: HeavyLoad in HeavyLoads.of(_shell.session).loads:
+		if find.item_id == MOTOR and find.brought and not find.consumed:
+			found += 1
+	return found
+
+
+# 13
+func test_what_came_with_a_raft_since_lost_still_lies_by_its_site() -> void:
+	Journey.use(Ciclon.storm_journey())
+	ChainVariants.pin(Ciclon.CHAIN, &"")
+	_shell.seed_source = func() -> int: return Ciclon.RUN_SEED
+	_shell.start_solo()
+	_shell.island.with_creatures = false
+	_shell.session.set_meta(HeavyLoads.CARGO_META, {"items": [MOTOR] as Array[StringName]})
+	_shell.travel.stow_cargo(RAFT, _stacks(&"machete", 1))
+	var result := _result(RAFT, 100.0, 100.0)
+	result.fittings.append(&"raft_cajon")
+	await _sail(result)
+	await _storm_comes()
+	assert_null(_beached(), "the storm smashed it")
+	assert_eq(_finds(), 1)
+	assert_eq(_lying(&"machete"), 1)
+	for again: int in 2:
+		await _close_and_go_on()
+		assert_null(_beached(), "time %d" % again)
+		assert_eq(_finds(), 1, "the motor, time %d" % again)
+		assert_eq(_lying(&"machete") + _bag(&"machete"), 1, "the machete, time %d" % again)
 
 
 # 9: the friend's part, put on the one body there is here.
