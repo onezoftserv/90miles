@@ -9,7 +9,7 @@ Rejected:
 - A mend straight from the launch prompt. One key would do two things in one place.
 
 ## Reference games
-- Shattered Pixel Dungeon, `GameLog` and `Hero` hunger warnings: it names the problem and leaves the cure to you. Rejected here, because the cure is one row in a list nobody has opened yet.
-- Brogue CE, `updatePlayerRegenerationDelay` and the sidebar's `Weakened`: the state is always on show. Ours is too, in the raft chip. It was read, and still said nothing about what to do.
-- DCSS, `_prep_input` and the `More` hints of `hints.cc`: the tutorial's line changes with the most urgent need. Borrowed: one line, the most urgent thing.
+- Shattered Pixel Dungeon, `Hunger.act` and its `onhungry` line: it names the problem and leaves the cure to you. Rejected here, because the cure is one row in a list nobody has opened yet.
+- Brogue CE, the status bars of `printMonsterInfo` (`IO.c`), such as "Weakened": the state is always on show. Ours is too, in the raft chip. It was read, and still said nothing about what to do.
+- DCSS, `hints_healing_check` (`hints.cc`): the hints mode speaks up when you are hurt and says how to heal. Borrowed: one line, the most urgent thing.
 - Don't Starve Together (wiki: Boats, Boat Patch): a leaking boat is patched with one item where it leaks. Same idea: the fix is where the damage is.
