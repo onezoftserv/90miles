@@ -203,33 +203,36 @@ func test_solo_el_viejo_never_freezes_while_it_waits_for_you() -> void:
 
 
 func test_solo_a_shark_bites_the_one_it_strikes_and_not_the_open_sea() -> void:
-	var gap: float = CreatureMotionTuning.standard().strike_gap_px
 	for id: StringName in [&"reef_shark", &"tiburon_toro", &"el_tigre"]:
 		rig = CreatureRig.make(self)
 		var body := rig.player(Vector2i(6, 10))
+		body.terrain = rig.terrain
 		var shark := rig.creature(id, Vector2i(8, 10))
 		var look := _look(shark)
-		var mouth: float = look.art.entry(id).mouth_px
+		var nose: float = FishSize.of(shark.data, look.art.entry(id)).nose_px
 		_state(shark, &"CIRCLE")
 		shark.facing = Vector2.UP
+		shark.windup = 0.95
 		look.step(FRAME)
 		watch_signals(look)
 		# As the host does it: the lunge, the bite and the turn away, all in one moment.
 		shark.position = body.position + Vector2(16.0, 0.0)
 		shark.facing = Vector2.RIGHT
+		shark.windup = 0.0
 		_state(shark, &"RETREAT")
 		var struck: int = 0
-		for frame: int in 40:
+		for frame: int in 60:
 			shark.position.x += 0.8
 			look.step(FRAME)
-			if look.sprite.animation != &"strike":
+			if look.swim.act != HunterSwim.Act.BITING:
 				break
 			struck += 1
+			assert_eq(look.sprite.animation, &"strike", String(id))
 			assert_true(look.sprite.flip_h, "%s: its jaws are turned to the one it bites" % id)
-			assert_almost_eq(shark.position.x + look.position.x - mouth - gap, body.position.x, 1.0, "%s: and beside their head, though its body leaves" % id)
-		assert_between(struck, 4, 32, "%s: for as long as the picture lasts" % id)
+			assert_almost_eq(shark.position.x + look.position.x - nose - HunterSwim.PREY_PX, body.position.x, 1.0, "%s: and beside their head, though its body leaves" % id)
+		assert_between(struck, 20, 32, "%s: for as long as the picture lasts" % id)
 		assert_signal_emit_count(look, "snapped", 1)
-		for frame: int in 20:
+		for frame: int in 40:
 			look.step(FRAME)
 		assert_eq(look.position.x, 0.0, "%s: then it is drawn where it is" % id)
 		assert_false(look.sprite.flip_h, "%s: swimming off" % id)
