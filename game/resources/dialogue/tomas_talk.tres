@@ -36,7 +36,7 @@ chain_family = 7
 script = ExtResource("3_line")
 id = &"tomas_greet_hull_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cuatro yo hubiera dao un riñón por un barco así. Ahora tengo uno pa' mí solo, y no camina. Siéntense, que 'tán en su casa."
+text_es = "En el noventa y cuatro yo hubiera dao un riñón por un barco así. Ahora tengo uno pa' mí solo, y no camina. Siéntate, que 'tás en tu casa."
 text_en = "In ninety-four I'd have given a kidney for a ship like this. Now I've got one all to myself, and it doesn't run. Sit down, make yourselves at home."
 emotion = 5
 
@@ -159,9 +159,9 @@ emotion = 3
 script = ExtResource("3_line")
 id = &"tomas_refuse_vessel_2"
 speaker_id = &"tomas"
-text_es = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas, carajo. Pa' morirme ahogado me quedaba en Cojímar."
+text_es = "Ni muerto. Vete tú, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas, carajo. Pa' morirme ahogado me quedaba en Cojímar."
 text_en = "Over my dead body. You go, I saw three snap in half. I'll wait for something with an engine or with flippers, damn it. If I wanted to drown I'd have stayed in Cojímar."
-text_es_soft = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas."
+text_es_soft = "Ni muerto. Vete tú, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas."
 text_en_soft = "Over my dead body. You go, I saw three snap in half. I'll wait for something with an engine or with flippers."
 emotion = 3
 
@@ -183,7 +183,7 @@ emotion = 3
 script = ExtResource("3_line")
 id = &"tomas_refuse_tabla_2"
 speaker_id = &"tomas"
-text_es = "Ochenta años tengo, mijo, no veinte. Yo en eso no me paro ni en tierra. Vayan, que yo espero algo con motor."
+text_es = "Ochenta años tengo, mijo, no veinte. Yo en eso no me paro ni en tierra. Vete tú, que yo espero algo con motor."
 text_en = "I'm eighty, mijo, not twenty. I couldn't stand on that thing on dry land. Go on, I'll wait for something with an engine."
 emotion = 3
 
@@ -197,8 +197,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_tabla_1"), 
 script = ExtResource("3_line")
 id = &"tomas_ask_stay_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, muchachos. Déjenme en este cayo, que aquí no me devuelve nadie."
-text_en = "In ninety-five came dry feet; in seventeen they ended. This is as far as I go, kids. Leave me on this cay, nobody sends me back from here."
+text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, mijo. Déjame en este cayo, que aquí no me devuelve nadie."
+text_en = "In ninety-five came dry feet; in seventeen they ended. This is as far as I go, mijo. Leave me on this cay, nobody sends me back from here."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ask_stay"]
@@ -210,9 +210,9 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ask_stay_1")])
 script = ExtResource("3_line")
 id = &"tomas_stay_wave_1"
 speaker_id = &"tomas"
-text_es = "¡Vayan, coño, vayan! ¡Y no miren pa'trás, que trae mala suerte!"
+text_es = "¡Dale, coño, dale! ¡Y no mires pa'trás, que trae mala suerte!"
 text_en = "Go, coño, go! And don't look back, it's bad luck!"
-text_es_soft = "¡Vayan, vayan! ¡Y no miren pa'trás, que trae mala suerte!"
+text_es_soft = "¡Dale, dale! ¡Y no mires pa'trás, que trae mala suerte!"
 text_en_soft = "Go, go! And don't look back, it's bad luck!"
 emotion = 7
 
@@ -225,9 +225,9 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_stay_wave_1")])
 script = ExtResource("3_line")
 id = &"tomas_insisted_1"
 speaker_id = &"tomas"
-text_es = "'Tá bien, 'tá bien, cojones. Voy. Pero si me devuelven una cuarta vez, la culpa es de ustedes."
+text_es = "'Tá bien, 'tá bien, cojones. Voy. Pero si me devuelven una cuarta vez, la culpa es tuya."
 text_en = "Fine, fine, damn it. I'm coming. But if they send me back a fourth time, it's on you."
-text_es_soft = "'Tá bien, 'tá bien. Voy. Pero si me devuelven una cuarta vez, la culpa es de ustedes."
+text_es_soft = "'Tá bien, 'tá bien. Voy. Pero si me devuelven una cuarta vez, la culpa es tuya."
 text_en_soft = "Fine, fine. I'm coming. But if they send me back a fourth time, it's on you."
 emotion = 3
 

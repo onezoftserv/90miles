@@ -376,7 +376,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_shark_panic_1"), 
 script = ExtResource("3_line")
 id = &"yunior_refuse_vessel"
 speaker_id = &"yunior"
-text_es = "¿Nadando hasta allá? Yo nado de aquí a la orilla na' más, asere. ¡No me dejen aquí!"
+text_es = "¿Nadando hasta allá? Yo nado de aquí a la orilla na' más, asere. ¡No me dejes aquí!"
 text_en = "Swim all that way? I can only swim from here to the shore, asere. Don't leave me here!"
 emotion = 4
 

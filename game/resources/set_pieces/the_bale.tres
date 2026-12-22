@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_piece")
-description_es = "Un fardo envuelto en nailon negro viene flotando en la corriente. Súbanlo, y los dueños lo van a venir a buscar: a quitárselo to', o a cambiarlo por un remolque. Déjenlo, y no pasa na'."
+description_es = "Un fardo envuelto en nailon negro viene flotando en la corriente. Súbelo, y los dueños lo van a venir a buscar: a quitárselo to', o a cambiarlo por un remolque. Déjalo, y no pasa na'."
 description_en = "A bale wrapped in black plastic comes floating down the current. Haul it aboard, and its owners will come looking for it: to take everything, or to trade it for a tow. Leave it, and nothing happens."
 context = 1
 min_island = 1

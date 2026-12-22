@@ -25,7 +25,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"cure": PackedStringArray("Pide %s", "Needs %s"),
 &"dose": PackedStringArray("Sin pastillas", "Out of pills"),
 &"stay": PackedStringArray("Se quiere quedar", "Wants to stay"),
-&"fire": PackedStringArray("Apaguen esa candela", "Put that fire out"),
+&"fire": PackedStringArray("Apaga esa candela", "Put that fire out"),
 &"flask": PackedStringArray("El pomo vacío", "Flask's dry"),
 &"fled": PackedStringArray("Se tiró al agua", "Jumped in the sea"),
 &"gone": PackedStringArray("Ya no 'tá", "Gone"),

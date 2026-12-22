@@ -29,7 +29,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_greet_1"), SubRe
 script = ExtResource("3_line")
 id = &"yusnavy_join_1"
 speaker_id = &"yusnavy"
-text_es = "Me apunto. Lo que se les acerque, le tiro una piedra. Y si alguien se 'tá ahogando, le tiro la soga, diez brazadas pa' fuera. Eso sí: a mí no me pongan a nadar mucho. El brazo es lo único que tengo."
+text_es = "Me apunto. Lo que se te acerque, le tiro una piedra. Y si alguien se 'tá ahogando, le tiro la soga, diez brazadas pa' fuera. Eso sí: a mí no me pongas a nadar mucho. El brazo es lo único que tengo."
 text_en = "I'm in. Anything that comes near you, I throw a rock at it. And if somebody's drowning, I throw them the rope, ten strokes out. But don't make me swim much. This arm is all I've got."
 emotion = 1
 

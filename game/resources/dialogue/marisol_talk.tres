@@ -29,7 +29,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_greet_1"), SubRe
 script = ExtResource("3_line")
 id = &"marisol_join_1"
 speaker_id = &"marisol"
-text_es = "Me voy con ustedes, pero óiganme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
+text_es = "Me voy contigo, pero óyeme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
 text_en = "I'm coming with you, but listen: I can't swim at all, not even in the bathtub. Raft or launch, and don't let it flip. And water, double, there's two of us."
 
 [sub_resource type="Resource" id="State_join"]
@@ -99,7 +99,7 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"marisol_refuse_vessel_2"
 speaker_id = &"marisol"
-text_es = "Vayan, vayan. Yo me quedo aquí con mi coco. Sin balsa yo no me muevo."
+text_es = "Dale, vete tú. Yo me quedo aquí con mi coco. Sin balsa yo no me muevo."
 text_en = "Go on, go. I'll stay here with my coconut. Without a raft I'm not moving."
 emotion = 2
 
@@ -113,7 +113,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_refuse_vessel_1"
 script = ExtResource("3_line")
 id = &"marisol_refuse_tabla_1"
 speaker_id = &"marisol"
-text_es = "¿En una tabla, con el polizón? Ni que yo fuera sirena. Vayan ustedes."
+text_es = "¿En una tabla, con el polizón? Ni que yo fuera sirena. Vete tú."
 text_en = "On a board, with the stowaway? Like I'm a mermaid. You go."
 emotion = 4
 

@@ -8,7 +8,7 @@
 script = ExtResource("3_line")
 id = &"otros_balseros_greet_1"
 speaker_id = &"otros_balseros"
-text_es = "¡Epa, familia! No se asusten, que nosotros somos de los mismos: sin papeles, sin agua y con to' el optimismo."
+text_es = "¡Epa, familia! No te asustes, que nosotros somos de los mismos: sin papeles, sin agua y con to' el optimismo."
 text_en = "Hey, family! Don't be scared, we're the same kind as you: no papers, no water and all the optimism."
 emotion = 1
 
@@ -24,7 +24,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_greet_3"
 speaker_id = &"otros_balseros"
-text_es = "Las matas de coco son del que llegue primero, eso queda claro. Pero lo que tenemos ahí amontonao se cambia, si traen algo."
+text_es = "Las matas de coco son del que llegue primero, eso queda claro. Pero lo que tenemos ahí amontonao se cambia, si traes algo."
 text_en = "The coconut palms belong to whoever gets there first, let's be clear. But what's in that pile we'll swap, if you've got something."
 
 [sub_resource type="Resource" id="State_greet"]
@@ -85,7 +85,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_done_2"
 speaker_id = &"otros_balseros"
-text_es = "Si llegamos nosotros primero, preguntamos por ustedes en Hialeah. Y si llegan ustedes, guarden mesa."
+text_es = "Si llegamos nosotros primero, preguntamos por ti en Hialeah. Y si llegas tú, guarda mesa."
 text_en = "If we get there first, we'll ask for you in Hialeah. And if you do, save us a table."
 emotion = 7
 
@@ -119,7 +119,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_met_after_1"
 speaker_id = &"otros_balseros"
-text_es = "¡Llegó la gente de la soga! Pasen, que hoy la arena la pongo yo."
+text_es = "¡Llegó la gente de la soga! Pasa, que hoy la arena la pongo yo."
 text_en = "The rope people are here! Come in, today the sand's on me."
 emotion = 1
 
@@ -331,7 +331,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_robbed_no
 script = ExtResource("3_line")
 id = &"otros_balseros_robbed_talk_1"
 speaker_id = &"otros_balseros"
-text_es = "Con ustedes no hay na' que hablar. Nos dejaron sin cámaras a noventa millas de to'."
+text_es = "Contigo no hay na' que hablar. Nos dejaste sin cámaras a noventa millas de to'."
 text_en = "We've got nothing to say to you. You left us without tubes, ninety miles from everything."
 emotion = 3
 

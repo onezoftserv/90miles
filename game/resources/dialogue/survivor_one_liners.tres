@@ -344,8 +344,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_bote_familia_2"
 speaker_id = &"narrator"
-text_es = "El viejo los dejó en la barra, dio la vuelta y se fue pa' su cayo sin mirar pa'trás."
-text_en = "The old man left them at the bar, turned around and headed back to his cay without looking back."
+text_es = "El viejo dio la vuelta en la barra y se fue pa' su cayo sin mirar pa'trás."
+text_en = "The old man turned around at the bar and headed back to his cay without looking back."
 emotion = 5
 
 [sub_resource type="Resource" id="State_bote_familia"]

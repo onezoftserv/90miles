@@ -35,7 +35,7 @@ ref_id = &"apagado"
 script = ExtResource("3_line")
 id = &"alfredo_greet_dark_1"
 speaker_id = &"alfredo"
-text_es = "Doctor Alfredo Pérez, a sus órdenes. Si buscan a la maestra, llegan tarde. Yo también llegué tarde."
+text_es = "Doctor Alfredo Pérez, a sus órdenes. Si buscas a la maestra, llegas tarde. Yo también llegué tarde."
 text_en = "Doctor Alfredo Pérez, at your service. If you're looking for the teacher, you're late. So was I."
 emotion = 2
 
@@ -51,7 +51,7 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"alfredo_greet_dark_3"
 speaker_id = &"alfredo"
-text_es = "Dejó su lista y una carta pa' Octavio Valdés. A ese entierro fui yo, en Hialeah, en el dos mil tres. Llévenla igual: alguien tiene que leérsela."
+text_es = "Dejó su lista y una carta pa' Octavio Valdés. A ese entierro fui yo, en Hialeah, en el dos mil tres. Llévala igual: alguien tiene que leérsela."
 text_en = "She left her list and a letter for Octavio Valdés. I went to that funeral, in Hialeah, in two thousand three. Take it anyway: somebody has to read it to him."
 emotion = 7
 
@@ -66,7 +66,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_greet_dark_1"), 
 script = ExtResource("3_line")
 id = &"alfredo_join_1"
 speaker_id = &"alfredo"
-text_es = "Yo los curo, y les digo qué mata y qué no. Pero yo no corro y no nado: el corazón. Una pastilla al día o me apago. Traigo tres. Ojo con eso."
+text_es = "Yo te curo, y te digo qué mata y qué no. Pero yo no corro y no nado: el corazón. Una pastilla al día o me apago. Traigo tres. Ojo con eso."
 text_en = "I'll patch you up, and tell you what kills and what doesn't. But I don't run and I don't swim: the heart. One pill a day or I go dark. I've got three. Mind that."
 
 [sub_resource type="Resource" id="State_join"]
@@ -118,7 +118,7 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"alfredo_chat_3"
 speaker_id = &"alfredo"
-text_es = "Si ven una mata rara, me la traen antes de comérsela. Yo me conozco toda la flora de aquí, y la de Hialeah también, que es la misma con impuestos."
+text_es = "Si ves una mata rara, me la traes antes de comértela. Yo me conozco toda la flora de aquí, y la de Hialeah también, que es la misma con impuestos."
 text_en = "If you see a strange plant, bring it to me before you eat it. I know all the flora here, and Hialeah's too, which is the same with taxes."
 emotion = 5
 
@@ -222,7 +222,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_no_pill_1"), Sub
 script = ExtResource("3_line")
 id = &"alfredo_no_pills_talk_1"
 speaker_id = &"alfredo"
-text_es = "Se me acabaron las pastillas. Cualquier cosa vencida que diga «corazón», tráiganmela. En Hialeah la venden en la farmacia; aquí, quién sabe."
+text_es = "Se me acabaron las pastillas. Cualquier cosa vencida que diga «corazón», tráemela. En Hialeah la venden en la farmacia; aquí, quién sabe."
 text_en = "I'm out of pills. Anything expired that says \"heart,\" bring it to me. In Hialeah they sell it at the pharmacy; here, who knows."
 emotion = 4
 
@@ -235,9 +235,9 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_no_pills_talk_1"
 script = ExtResource("3_line")
 id = &"alfredo_refuse_vessel_1"
 speaker_id = &"alfredo"
-text_es = "¿Nadando? Con este corazón me hundo en el primer tramo. Damn it, búsquenme algo que flote."
+text_es = "¿Nadando? Con este corazón me hundo en el primer tramo. Damn it, búscame algo que flote."
 text_en = "Swimming? With this heart I sink on the first stretch. Damn it, find me something that floats."
-text_es_soft = "¿Nadando? Con este corazón me hundo en el primer tramo. Búsquenme algo que flote."
+text_es_soft = "¿Nadando? Con este corazón me hundo en el primer tramo. Búscame algo que flote."
 text_en_soft = "Swimming? With this heart I sink on the first stretch. Find me something that floats."
 emotion = 4
 
@@ -245,7 +245,7 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"alfredo_refuse_vessel_2"
 speaker_id = &"alfredo"
-text_es = "Yo los espero aquí. Si llegan, díganle a Hialeah que el doctor viene en la próxima."
+text_es = "Yo te espero aquí. Si llegas, dile a Hialeah que el doctor viene en la próxima."
 text_en = "I'll wait for you here. If you make it, tell Hialeah the doctor's on the next one."
 emotion = 2
 

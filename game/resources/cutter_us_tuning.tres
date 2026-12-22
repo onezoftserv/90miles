@@ -27,5 +27,5 @@ spotted = PackedStringArray("¡Nos vieron! ¡Esos también viran pa'trás! ¡Rem
 chase_hail = PackedStringArray("Balsa iluminada: no remen más. Vamos a subirlos a bordo.", "Illuminated raft: stop paddling. We are going to bring you aboard.")
 passed = PackedStringArray("Pasó la luz. Siguieron de largo, buscando otra balsa.", "The light passed. They went on by, looking for some other raft.")
 lost = PackedStringArray("¡Se quedaron alumbrando el agua! Dale, que no nos ven.", "They're lighting up empty water! Go, they can't see us.")
-caught = PackedStringArray("Suban con cuidado, de uno en uno. Ya pasó lo peor.", "Come up carefully, one at a time. The worst is over.")
+caught = PackedStringArray("Con cuidado, que resbala. Ya pasó lo peor.", "Careful, it's slippery. The worst is over.")
 in_port = PackedStringArray("Con esta turbonada, ni los americanos salen a buscarnos.", "In this squall not even the Americans come out looking for us.")
