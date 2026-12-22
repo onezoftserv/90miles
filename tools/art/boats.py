@@ -918,16 +918,16 @@ def jet_ski_frame(moving, phase):
         stamp(image, RIDER, x, 6 + bump)
         stamp(image, torso, x, 20 + bump)
     if moving:
-        for x in range(0, 16):
-            tall = round(9 * math.sin(math.pi * clamp((x + 1) / 17)) + (1 if (x + phase * 2) % 4 < 2 else -1))
-            for y in range(water - tall, water + 2):
-                dot(image, x, y, "w" if y < water - tall // 2 else "C")
-        for x in range(34, 50):
-            tall = round(5 * math.sin(math.pi * clamp((x - 33) / 17)) + (1 if (x + phase * 2) % 5 < 2 else 0))
-            for y in range(water - tall, water + 2):
-                dot(image, x, y, "w" if y < water - 1 else "C")
-        dot(image, 2 + phase * 3, water - 13, "w")
-        dot(image, 47, water - 9 + phase, "w")
+        # the jet that throws her: a plume off the stern, and the water her nose shoves aside, each with a
+        # blue edge, or it would be lost on so white a hull
+        plume = (11, 15, 17, 16, 13, 10, 8, 7, 6, 5, 4, 4, 3, 2)
+        wave = (2, 3, 4, 5, 7, 8, 8, 7, 8, 7, 5, 4, 2)
+        for left, heights in ((1, plume), (37, wave)):
+            for x, tall in enumerate(heights):
+                tall += (x + phase * 2) % 4 < 2
+                for y in range(water - tall, water + 2):
+                    row = y - water + tall
+                    dot(image, left + x, y, "M" if row == 0 else ("w" if row < tall * 0.55 else "z"))
     return finish(image)
 
 
