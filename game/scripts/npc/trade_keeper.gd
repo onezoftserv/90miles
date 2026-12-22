@@ -203,7 +203,7 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	if unit <= 0:
 		return TradeRules.Answer.NO_VALUE
 	if offer_index == GIFT:
-		if not player.inventory.remove_id(held.id, 1):
+		if not player.inventory.take_from_hand(ToolVerbs.held_slot(player), 1):
 			return TradeRules.Answer.NOT_NOW
 		_wariness[id] = TradeRules.calmed(wariness_of(id), unit, trader.calm_per_value)
 		_tell(id)
@@ -212,7 +212,7 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	if TradeRules.left(offer, sold_of(id, offer_index)) == 0:
 		return TradeRules.Answer.SOLD_OUT
 	var units: int = TradeRules.units_for(price_of(id, offer_index), unit)
-	if not player.inventory.remove_id(held.id, units):
+	if not player.inventory.take_from_hand(ToolVerbs.held_slot(player), units):
 		return TradeRules.Answer.SHORT
 	if offer.is_favour():
 		for effect: EffectData in offer.effects:

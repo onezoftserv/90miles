@@ -71,6 +71,11 @@ func _choose() -> void:
 	choose(highlighted)
 
 
+# The item in hand as the bag names it: an unknown plant by its look (lo-de-la-mano).
+func _held_name(held: ItemData) -> String:
+	return PlantLooks.shown_name(held, trades, locale) if PlantLooks.look_for(held, trades) != null else held.count_name(locale)
+
+
 func _refresh() -> void:
 	if trader == null or trades == null:
 		return
@@ -79,7 +84,7 @@ func _refresh() -> void:
 	var unit: int = TradeValues.standard().value_of(held)
 	var row: int = 0
 	if held != null and unit > 0:
-		_set_row(row, text.line(&"trade_offering", locale) % [held.get_display_name(locale), unit])
+		_set_row(row, text.line(&"trade_offering", locale) % [PlantLooks.shown_name(held, trades, locale), unit])
 	else:
 		_set_row(row, text.line(&"trade_nothing", locale))
 	row += 1
@@ -97,11 +102,11 @@ func _refresh() -> void:
 		else:
 			var units: int = TradeRules.units_for(trades.price_of(npc.id, index), unit)
 			var short: bool = body == null or body.inventory.count_id(held.id) < units
-			_set_row(row, text.line(&"trade_row", locale) % [named, offer.count, units, held.count_name(locale)], short, index == highlighted)
+			_set_row(row, text.line(&"trade_row", locale) % [named, offer.count, units, _held_name(held)], short, index == highlighted)
 		row += 1
 	var gift_at: int = trader.offers.size()
 	if held != null and unit > 0:
-		_set_row(row, text.line(&"trade_gift", locale) % held.count_name(locale), false, highlighted == gift_at)
+		_set_row(row, text.line(&"trade_gift", locale) % _held_name(held), false, highlighted == gift_at)
 	else:
 		_set_row(row, text.line(&"trade_gift_none", locale), true, highlighted == gift_at)
 	row += 1

@@ -42,6 +42,8 @@ var _queue: Array[Dictionary] = []
 var _showing: bool = false
 var _left_s: float = 0.0
 var _shown_s: float = 0.0
+# The page showing sits at the foot of the screen (`show_page`).
+var _low: bool = false
 var _origin: Vector2 = UNDER_ROWS
 
 @onready var card: PanelContainer = $Card
@@ -57,11 +59,11 @@ func _ready() -> void:
 
 
 ## Shows `body` under `header` for its reading time (or `hold_s` when given), after any page
-## already showing or waiting.
-func show_page(header: String, body: String, hold_s: float = -1.0) -> void:
+## already showing or waiting. `low` puts it at the foot of the screen, as at sea.
+func show_page(header: String, body: String, hold_s: float = -1.0, low: bool = false) -> void:
 	if body.is_empty():
 		return
-	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body)})
+	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body), "low": low})
 	if not _showing:
 		_next()
 
@@ -135,6 +137,7 @@ func _next() -> void:
 	var page: Dictionary = _queue.pop_front()
 	_showing = true
 	_left_s = page["hold_s"]
+	_low = page["low"]
 	_shown_s = 0.0
 	_lay_out(page["header"], page["body"])
 	visible = true
@@ -148,7 +151,7 @@ func origin() -> Vector2:
 	var hud: Node = get_parent()
 	if hud == null:
 		return UNDER_ROWS
-	if hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
+	if _low or hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
 		# letra-clara: at sea what matters comes down from ahead, so the card sits low, its bottom
 		# at SEA_BOTTOM_Y over the strip's lines, never over the water the rocks come through.
 		return Vector2(POSITION.x, SEA_BOTTOM_Y - card.size.y)

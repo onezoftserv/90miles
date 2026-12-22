@@ -79,7 +79,8 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 	if action.spends_use and item.durability > 0:
 		actor.inventory.spend_use(actor.inventory.slots.find(slot))
 	elif action.spends_use:
-		actor.inventory.remove_id(slot.item_id, 1)
+		# lo-de-la-mano: the stack that was used, never a fresher one of the same item elsewhere.
+		actor.inventory.take_from_slot(actor.inventory.slots.find(slot), 1)
 	# fruta-roja (crafting-inventory "What names a plant"): a finished use of an unknown plant names
 	# it for the party.
 	if PlantLooks.is_plant(item):

@@ -402,8 +402,8 @@ func _end_site_work() -> void:
 	cancel()
 
 
-# Consumes the inputs, spends tool wear and adds the output. If the output does not fit the
-# inventory goes back to how it was and nothing is crafted.
+# Consumes the inputs, spends tool wear and adds the output. What does not fit is laid at the
+# player's feet (lo-de-la-mano); off the island, where nothing can lie, nothing is crafted.
 func _finish(recipe: RecipeData) -> bool:
 	var inventory := body.inventory
 	if not can_craft(recipe):
@@ -419,9 +419,13 @@ func _finish(recipe: RecipeData) -> bool:
 			inventory.spend_use(inventory.capability_slot(capability))
 	if fast_slot >= 0:
 		inventory.spend_use(inventory.capability_slot(recipe.fast_tool))
-	if not recipe.output_item_id.is_empty() and inventory.add(recipe.output_item_id, recipe.output_count) < recipe.output_count:
-		inventory.from_net(before)
-		return false
+	if not recipe.output_item_id.is_empty():
+		var short: int = recipe.output_count - inventory.add(recipe.output_item_id, recipe.output_count)
+		if short > 0 and body.left_island:
+			inventory.from_net(before)
+			return false
+		if short > 0:
+			inventory.overflowed.emit(recipe.output_item_id, short)
 	# el-manual "Te tiro un cabo": a lent recipe has one make fewer (a raft job spends it when it opens).
 	if oficio != null:
 		oficio.spend(recipe.id)

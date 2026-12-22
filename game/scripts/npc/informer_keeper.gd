@@ -139,7 +139,7 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		state = GREET
 	elif watch.owes() and can_pay(id, player):
 		var held := NpcRole.held_item(player)
-		player.inventory.remove_id(held.id, tribute_units(id, held))
+		player.inventory.take_from_hand(ToolVerbs.held_slot(player), tribute_units(id, held))
 		watch.pay()
 		state = PAID
 	elif not watch.owes():

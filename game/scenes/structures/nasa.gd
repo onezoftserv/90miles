@@ -86,7 +86,7 @@ func prompt_target(by: Node, locale: String) -> String:
 			named = _item(bait_id)
 		_:
 			named = _bait_in_hand(by)
-	return named.get_display_name(locale) if named != null else ""
+	return PlantLooks.shown_name(named, self, locale)
 
 
 ## Host: `delta` seconds pass. Stolen bait leaves the trap robbed at once; the night is counted
@@ -198,7 +198,7 @@ func _on_interacted(by: Node) -> void:
 				catch_count = 0
 				state = State.EMPTY
 		PROMPT_UNBAIT:
-			if player.inventory.add(bait_id, 1) > 0:
+			if player.inventory.add(bait_id, 1, -1, _bait.spoil_left_s if is_instance_valid(_bait) else -1.0) > 0:
 				_clear_bait()
 				bait_id = &""
 				night_s = 0.0
@@ -214,6 +214,7 @@ func _put_bait(player: PlayerBody) -> void:
 	if held == null:
 		return
 	bait_spoiled = Spoilage.state_at(player, slot) == Spoilage.State.PODRIDO
+	var fresh: float = player.inventory.slots[slot].spoil_left_s if held.spoil_s > 0.0 else -1.0
 	if player.inventory.take_from_slot(slot, 1) < 1:
 		return
 	var session := CoopSession.of(self)
@@ -225,6 +226,8 @@ func _put_bait(player: PlayerBody) -> void:
 		_bait.count = 1
 		_bait.position = position
 		get_parent().add_child(_bait)
+	if _bait != null:
+		_bait.spoil_left_s = fresh
 	bait_id = held.id
 	bait_luck = Practica.fishing_factor(player)
 	night_s = 0.0

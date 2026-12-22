@@ -336,6 +336,17 @@ func take_from_slot(index: int, count: int) -> int:
 	return taken
 
 
+## lo-de-la-mano: removes `count` of what slot `index` holds, from that stack first and then from any
+## other stack of the same item (a price paid from the hand). False, removing nothing, when fewer are
+## carried.
+func take_from_hand(index: int, count: int) -> bool:
+	if index < 0 or index >= slots.size() or slots[index].is_empty() or count_id(slots[index].item_id) < count:
+		return false
+	var id: StringName = slots[index].item_id
+	var left: int = count - take_from_slot(index, count)
+	return left <= 0 or remove_id(id, left)
+
+
 ## How many units of `id` are carried; `sound_only` leaves out the food gone podrido (la-sal).
 func count_id(id: StringName, sound_only: bool = false) -> int:
 	var total: int = 0
