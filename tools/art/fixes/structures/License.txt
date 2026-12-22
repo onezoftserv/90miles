@@ -82,13 +82,13 @@ Work: 90 Millas lighthouse key hand work (el-faro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: pozo_faro.png (three 24x24 frames: the well with its bucket up and down, and broken: a frayed rope end on the pulley and no bucket, added for el-faro-apagado); muelle_faro.png (32x24: a plank pier, its painter running off the right post and a coil of line on the planks; redrawn for los-remos without the rowboat, which is drawn as its route's carrier); mata_mango.png (32x32: a mango tree with ripe fruit), in master palette colours; the builder rims each frame
+Files: pozo_faro.png (three 24x24 frames: the well with its bucket up and down, and broken: a frayed rope end on the pulley and no bucket, added for el-faro-apagado); muelle_faro.png (redrawn at people's size, see barcos-de-verdad at the end); mata_mango.png (32x32: a mango tree with ripe fruit), in master palette colours; the builder rims each frame
 
 Work: 90 Millas mangrove key hand work (el-manglar)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: lancha_turistica.png (48x32: the sunk eco-tour launch with its torn canopy and menu board, a mangrove over its stern); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab); esquife_varado.png (32x16: a mooring stake, its painter, a stove-in plank and a drag mark); esquife_deck.png (three 64x32 frames: the skiff from above, whole, worn and breaking), in master palette colours; the builder rims each frame
+Files: lancha_turistica.png (redrawn at people's size, see barcos-de-verdad at the end); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab); esquife_varado.png (32x16: a mooring stake, its painter, a stove-in plank and a drag mark); esquife_deck.png (three 64x32 frames: the skiff from above, whole, worn and breaking), in master palette colours; the builder rims each frame
 
 Work: 90 Millas shipwreck reef hand work (el-casco-por-dentro)
 Author: 90 Millas
@@ -154,7 +154,7 @@ Work: 90 Millas storm key hand work (el-ciclon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casuarinas.png (48x48: three casuarinas leaning west over a mat of needles); campo_de_restos.png (48x32: a broken bow, planks, a rusted drum, an inner tube, a bent zinc sheet and a coil of rope half in the sand), in master palette colours; the builder rims each frame
+Files: casuarinas.png (48x48: three casuarinas leaning west over a mat of needles); campo_de_restos.png (redrawn at people's size, see barcos-de-verdad at the end), in master palette colours; the builder rims each frame
 
 Work: 90 Millas quarry hand work (la-cantera)
 Author: 90 Millas
@@ -184,13 +184,13 @@ Work: 90 Millas passenger launch hand work (la-desembocadura)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: lancha_de_pasaje.png (48x32: a white passenger launch with a blue stripe and roof, three windows, a life ring and a bow rail, run aground stern first on a mud bank with its bow's foot in brown river water), in master palette colours; the builder rims each frame
+Files: lancha_de_pasaje.png (redrawn at people's size, see barcos-de-verdad at the end), in master palette colours; the builder rims each frame
 
 Work: 90 Millas coast guard drone hand work (el-dron)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: dron.png (48x16, two 24x16 frames: a white quadcopter from above with a red lamp, a camera and four rotors whose blur turns pale then grey), in master palette colours; the builder rims each frame
+Files: dron.png (redrawn at people's size, see barcos-de-verdad at the end), in master palette colours; the builder rims each frame
 
 Work: 90 Millas storm family's bed hand work (la-cama)
 Author: 90 Millas
@@ -208,13 +208,13 @@ Work: 90 Millas patrol plane hand work (la-avioneta)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: avioneta.png (two 64x24 frames of a two-engined patrol plane, side-on with its nose toward +x: a white body with a pale belly, a high wing, an upswept tail with an orange tip, one orange band behind the cockpit and four small windows, the propeller a full blade then a blur) and paquete_avioneta.png (24x32: a white and orange parachute with a strapped cardboard box under it); no mark, flag, number or lettering, in master palette colours; structures.py rims them
+Files: avioneta.png (redrawn at people's size, see barcos-de-verdad at the end) and paquete_avioneta.png (redrawn at people's size, see barcos-de-verdad at the end); no mark, flag, number or lettering, in master palette colours; structures.py rims them
 
 Work: 90 Millas fishing village things hand work (las-cosas-del-caserio)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: muelle_pescadores.png (the wrecked dock, 80x24: posts, two beams and the planks that are left, a rope on one post and a tyre on the side), boda_arco.png (the wedding's arch, 48x48: two posts, palm leaves, flowers and a string of bottle caps), boda_mesa.png (32x24: a white cloth, the cake, rum, a beer and glasses), boda_radio.png (16x24: a radio cassette player on a crate), cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat) and cola_lista.png (16x24: the queue's list on a stick), in master palette colours; the builder rims each frame
+Files: muelle_pescadores.png (redrawn at people's size, see barcos-de-verdad at the end), boda_arco.png (the wedding's arch, 48x48: two posts, palm leaves, flowers and a string of bottle caps), boda_mesa.png (32x24: a white cloth, the cake, rum, a beer and glasses), boda_radio.png (16x24: a radio cassette player on a crate), cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat) and cola_lista.png (16x24: the queue's list on a stick), in master palette colours; the builder rims each frame
 
 Work: 90 Millas rafts run aground (la-balsa-encalla)
 Author: 90 Millas
@@ -233,3 +233,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_familia.png (80x84: the storm key family's house of wreck planks under a lashed zinc roof, a lean-to kitchen on its west), casa_pescador.png (80x84: a fishing village house, sea-green planks, the door open), casa_pescador_azul.png (the north house, blue planks), casa_pescador_guano.png (the south house, salmon planks under palm thatch), casa_pescador_balsa.png (the middle house with a raft jammed in its doorway), casa_pescador_tumbada.png (the same with its front wall knocked out), casa_farero.png (84x88: the lighthouse keeper's house, whitewash, blue shutters and an orange tile roof), casa_farero_cerrada.png (the same shut up: boards, a black bow, weeds), faro.png (56x176: the lighthouse tower, gallery and lantern on a stone footing), faro_apagado.png (the same with nobody to tend it: panes out, rust, a creeper), hotel_shell.png (128x144: the hotel left half-built, three floors of bare concrete, rebar and a HOTEL sign missing most of its E), garita.png (96x80: the ruined watch post of concrete under rusted zinc), lean_to.png (80x72: the sandbar's hut of driftwood posts and palm thatch), rancho.png (64x52: a blue tarp on driftwood posts over a bed of fronds), caseta_alquiler.png (72x72: the board-rental kiosk, leaning, its thatch half gone) and escondite.png (56x36: a tarp tied low between two mangrove roots). Every doorway takes a grown person. Painted by tools/art/houses.py in master palette colours; the builder rims each frame
+
+Work: 90 Millas boats, ships and docks hand work (barcos-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: muelle_pescadores.png (128x54: the village dock, odd boards laid across two beams on piles, two gone, tyres for the boats to lean on), muelle_faro.png (64x48) and muelle_faro_sur.png (40x68) (the lighthouse's little dock running out to the side, and up or down the picture), lancha_turistica.png (two 112x80 parts: the sunk tour boat's hull with her benches on a mud bank, and her striped awning with the menu board and its lobster), lancha_de_pasaje.png (two 112x80 parts: the old bay launch's hull and deck run up on the mud, and her long cabin with open windows and the life vests on their hooks), campo_de_restos.png (two 96x60 parts: a boat's keel, far ribs and stem with a buoy and a net, and her near ribs with some planks still on), avioneta.png (two 96x48 frames: the white high-winged patrol twin with an orange band, its propellers a blade then a blur), paquete_avioneta.png (40x56: a strapped crate under a white and orange parachute), dron.png (two 24x16 frames: a white quadcopter with a dark eye under it); no name, mark, flag or number on any; the menu board shows a lobster and strokes for letters, in master palette colours; painted by tools/art/boats.py; the builder rims each frame

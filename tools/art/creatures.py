@@ -19,7 +19,7 @@ download folder, and nothing at all when a sheet is refused. Run again on the sa
 the same PNGs byte for byte.
 
 Usage: python -I tools/art/creatures.py [--packs <dir>] [--recipe tools/art/creature_sheets.json]
-       [--fixes tools/art/fixes/creatures] [--out game/assets/art]
+       [--fixes tools/art/fixes/creatures] [--out game/assets/art] [--only <sheet> ...]
 """
 import argparse
 import json
@@ -56,6 +56,16 @@ def load_recipe(path=DEFAULT_RECIPE):
     if not isinstance(recipe, dict) or not isinstance(recipe.get("sheets"), list):
         raise CreatureArtError(f"{path} has no \"sheets\" list")
     return recipe
+
+
+def only(recipe, names):
+    """The recipe with the sheets of `names` alone (manzanillo_arbol, as its "id" has it); all of them for none."""
+    if not names:
+        return recipe
+    missing = set(names) - {sheet.get("id") for sheet in recipe["sheets"]}
+    if missing:
+        raise CreatureArtError(f"no sheet named {', '.join(sorted(missing))} in the recipe")
+    return dict(recipe, sheets=[sheet for sheet in recipe["sheets"] if sheet.get("id") in names])
 
 
 def need(entry, key, where):
@@ -252,9 +262,10 @@ def main(argv=None):
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
     parser.add_argument("--tuning", default=str(palette.TUNING), help="art_tuning.tres, for the outline set")
+    parser.add_argument("--only", nargs="+", metavar="NAME", help="build these sheets of the recipe and leave the others as they are")
     args = parser.parse_args(argv)
     try:
-        build(load_recipe(args.recipe), args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set(args.tuning))
+        build(only(load_recipe(args.recipe), args.only), args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set(args.tuning))
     except (CreatureArtError, png.PngError) as error:
         print(f"creatures: {error}", file=sys.stderr)
         return 1

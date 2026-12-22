@@ -63,6 +63,20 @@ def load_recipe(path=DEFAULT_RECIPE):
     return data
 
 
+def only(recipe, names):
+    """The recipe with the sheets of `names` alone (palm, or structures/palm.png as its "out" has it); all of them for none."""
+    if not names:
+        return recipe
+    known = {}
+    for sheet in recipe["sheets"]:
+        known[str(sheet.get("out"))] = known[pathlib.PurePosixPath(str(sheet.get("out"))).stem] = sheet
+    missing = sorted(set(names) - set(known))
+    if missing:
+        raise StructureError(f"no sheet named {', '.join(missing)} in the recipe")
+    wanted = [known[name] for name in names]
+    return dict(recipe, sheets=[sheet for sheet in recipe["sheets"] if any(sheet is one for one in wanted)])
+
+
 def need(entry, key, where):
     if not isinstance(entry, dict) or key not in entry:
         raise StructureError(f"{where} has no \"{key}\"")
@@ -302,14 +316,7 @@ def main(argv=None):
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
     args = parser.parse_args(argv)
     try:
-        recipe = load_recipe(args.recipe)
-        if args.sheets:
-            known = {pathlib.PurePath(str(entry.get("out"))).stem: entry for entry in recipe["sheets"]}
-            missing = sorted(set(args.sheets) - set(known))
-            if missing:
-                raise StructureError(f"no sheet named {', '.join(missing)}")
-            recipe = dict(recipe, sheets=[known[name] for name in args.sheets])
-        build(recipe, args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set())
+        build(only(load_recipe(args.recipe), args.sheets), args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set())
     except (StructureError, png.PngError) as error:
         print(f"structures: {error}", file=sys.stderr)
         return 1

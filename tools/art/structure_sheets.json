@@ -2431,8 +2431,8 @@
     {
       "out": "structures/muelle_faro.png",
       "frame": [
-        32,
-        24
+        64,
+        48
       ],
       "frames": [
         [
@@ -2441,8 +2441,29 @@
             "rect": [
               0,
               0,
-              32,
-              24
+              64,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/muelle_faro_sur.png",
+      "frame": [
+        40,
+        68
+      ],
+      "frames": [
+        [
+          {
+            "hand": "muelle_faro_sur.png",
+            "rect": [
+              0,
+              0,
+              40,
+              68
             ]
           }
         ]
@@ -2632,8 +2653,8 @@
     {
       "out": "structures/muelle_pescadores.png",
       "frame": [
-        80,
-        24
+        128,
+        54
       ],
       "frames": [
         [
@@ -2965,8 +2986,8 @@
     {
       "out": "structures/lancha_turistica.png",
       "frame": [
-        48,
-        32
+        112,
+        80
       ],
       "frames": [
         [
@@ -2975,8 +2996,19 @@
             "rect": [
               0,
               0,
-              48,
-              32
+              112,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "lancha_turistica.png",
+            "rect": [
+              112,
+              0,
+              112,
+              80
             ]
           }
         ]
@@ -3401,8 +3433,8 @@
     {
       "out": "structures/campo_de_restos.png",
       "frame": [
-        48,
-        32
+        96,
+        60
       ],
       "frames": [
         [
@@ -3411,8 +3443,19 @@
             "rect": [
               0,
               0,
-              48,
-              32
+              96,
+              60
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "campo_de_restos.png",
+            "rect": [
+              96,
+              0,
+              96,
+              60
             ]
           }
         ]
@@ -3602,8 +3645,8 @@
     {
       "out": "structures/lancha_de_pasaje.png",
       "frame": [
-        48,
-        32
+        112,
+        80
       ],
       "frames": [
         [
@@ -3612,8 +3655,19 @@
             "rect": [
               0,
               0,
-              48,
-              32
+              112,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "lancha_de_pasaje.png",
+            "rect": [
+              112,
+              0,
+              112,
+              80
             ]
           }
         ]
@@ -3655,8 +3709,8 @@
     {
       "out": "structures/avioneta.png",
       "frame": [
-        64,
-        24
+        96,
+        48
       ],
       "frames": [
         [
@@ -3665,8 +3719,8 @@
             "rect": [
               0,
               0,
-              64,
-              24
+              96,
+              48
             ]
           }
         ],
@@ -3674,10 +3728,10 @@
           {
             "hand": "avioneta.png",
             "rect": [
-              64,
+              96,
               0,
-              64,
-              24
+              96,
+              48
             ]
           }
         ]
@@ -3687,8 +3741,8 @@
     {
       "out": "structures/paquete_avioneta.png",
       "frame": [
-        24,
-        32
+        40,
+        56
       ],
       "frames": [
         [
@@ -3697,8 +3751,8 @@
             "rect": [
               0,
               0,
-              24,
-              32
+              40,
+              56
             ]
           }
         ]

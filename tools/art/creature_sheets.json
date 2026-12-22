@@ -67,8 +67,8 @@
     },
     {
       "id": "patrol_boat",
-      "size": [384, 48],
-      "cell": [96, 48],
+      "size": [448, 76],
+      "cell": [112, 76],
       "layers": [
         {"hand": "patrol_boat.png"}
       ],
@@ -77,8 +77,8 @@
     },
     {
       "id": "dinghy",
-      "size": [96, 16],
-      "cell": [32, 16],
+      "size": [168, 40],
+      "cell": [56, 40],
       "layers": [
         {"hand": "dinghy.png"}
       ],
@@ -97,8 +97,8 @@
     },
     {
       "id": "bote_del_68",
-      "size": [96, 32],
-      "cell": [48, 32],
+      "size": [192, 72],
+      "cell": [96, 72],
       "layers": [
         {"hand": "bote_del_68.png"}
       ],
@@ -107,8 +107,8 @@
     },
     {
       "id": "fishing_boat",
-      "size": [96, 32],
-      "cell": [48, 32],
+      "size": [192, 72],
+      "cell": [96, 72],
       "layers": [
         {"hand": "fishing_boat.png"}
       ],
@@ -117,8 +117,8 @@
     },
     {
       "id": "wreck",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [576, 72],
+      "cell": [96, 72],
       "layers": [
         {"hand": "wreck.png"}
       ],
@@ -127,8 +127,8 @@
     },
     {
       "id": "esquife",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [384, 40],
+      "cell": [64, 40],
       "layers": [
         {"hand": "esquife.png"}
       ],
@@ -137,8 +137,8 @@
     },
     {
       "id": "bote_remos",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [384, 40],
+      "cell": [64, 40],
       "layers": [
         {"hand": "bote_remos.png"}
       ],
@@ -147,8 +147,8 @@
     },
     {
       "id": "bote_familia",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [528, 56],
+      "cell": [88, 56],
       "layers": [
         {"hand": "bote_familia.png"}
       ],
@@ -157,8 +157,8 @@
     },
     {
       "id": "lancha_lancheros",
-      "size": [128, 24],
-      "cell": [64, 24],
+      "size": [192, 48],
+      "cell": [96, 48],
       "layers": [
         {"hand": "lancha_lancheros.png"}
       ],
@@ -177,8 +177,8 @@
     },
     {
       "id": "cutter",
-      "size": [384, 48],
-      "cell": [96, 48],
+      "size": [640, 96],
+      "cell": [160, 96],
       "layers": [
         {"hand": "cutter.png"}
       ],
@@ -187,8 +187,8 @@
     },
     {
       "id": "cutter_us",
-      "size": [384, 48],
-      "cell": [96, 48],
+      "size": [640, 96],
+      "cell": [160, 96],
       "layers": [
         {"hand": "cutter_us.png"}
       ],
@@ -357,8 +357,8 @@
     },
     {
       "id": "jet_ski",
-      "size": [128, 16],
-      "cell": [32, 16],
+      "size": [208, 48],
+      "cell": [52, 48],
       "layers": [
         {"hand": "jet_ski.png"}
       ],
