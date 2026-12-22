@@ -45,6 +45,8 @@ func test_two_islands_in_a_row_never_say_the_same_and_every_sign_is_read() -> vo
 			assert_ne(scene.sign_on(run_seed, 1, "en"), scene.sign_on(run_seed, 2, "en"), "%s, run %d, in English" % [id, run_seed])
 			assert_eq(scene.sign_on(run_seed, 1, "es"), scene.sign_on(run_seed, 1, "es"), "the same on every peer")
 		assert_eq(read.size(), 1 + scene.more_signs_es.size(), "%s: all its signs come up" % id)
+		for said: String in read.keys() + Array(scene.more_signs_en):
+			assert_lte(SignNote.wrap_count(said), SignNote.MAX_LINES, "it fits the sign note: %s" % said)
 
 
 func test_a_scene_with_one_sign_says_it_everywhere() -> void:

@@ -129,6 +129,9 @@ func test_solo_the_box_and_its_clue_stand_on_the_tables_islands() -> void:
 	assert_ne(box_cell, clue_cell)
 	assert_lte(Vector2(box_cell - clue_cell).length(), locks.table.clue_tiles.y, "the clue is found nearby")
 	assert_false(NpcKeeper.of(shell.session).cells_taken().has(box_cell), "not where somebody stands")
+	var under: Array[Vector2i] = IslandLayout.raft_ground(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site))
+	assert_eq(under.size(), IslandLayout.RAFT_TILES * 2, "the raft's own ground: its length by two")
+	assert_false(under.has(box_cell) or under.has(clue_cell), "nor under the raft (el-palo-a-la-vista)")
 	# The clue names the host's code, in words, in both languages.
 	var code: PackedInt32Array = locks.code_of(ISLAND)
 	assert_eq(code.size(), locks.table.dials)
