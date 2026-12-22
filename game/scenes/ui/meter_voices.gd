@@ -19,6 +19,20 @@ const SWIM_KEY: StringName = &"swim_first"
 const WINDED_KEY: StringName = &"winded"
 ## quemao (survival-meters "A burn is said"): said once as a burn starts.
 const BURNT_KEY: StringName = &"burnt"
+## lo-que-te-cura (survival-meters "A wound is said"): the line sets of the other wounds, the status each
+## speaks of (sunstroke is no status), the worst first; and those said when the cure is in the bag.
+const SUNSTROKE_KEY: StringName = &"sunstroke"
+const WOUND_KEYS: Dictionary[StringName, DataEnums.Status] = {
+	&"poisoned": DataEnums.Status.POISON,
+	&"bleeding": DataEnums.Status.BLEEDING,
+	BURNT_KEY: DataEnums.Status.SUNBURN,
+	SUNSTROKE_KEY: DataEnums.Status.NONE,
+	&"stung": DataEnums.Status.STUNG,
+}
+const CURE_KEYS: Dictionary[StringName, StringName] = {
+	&"aloe": &"cure_aloe",
+	&"noni": &"cure_noni",
+}
 ## agua-dulce (ui-shell "Spoken water know-how"): how to make water, said when the player holds what
 ## it takes (`_know_how_key`).
 const STILL_HINT_KEY: StringName = &"still_hint"
@@ -47,8 +61,8 @@ var _voices: Dictionary[PlayerBody, MeterVoice] = {}
 ## winded since they last had their breath.
 var _swam: Dictionary[int, bool] = {}
 var _winded_said: Dictionary[int, bool] = {}
-## quemao: the players who have said their line for the burn they have now.
-var _burnt_said: Dictionary[int, bool] = {}
+## lo-que-te-cura: "peer/key" for each wound on now whose line has been said (or passed over).
+var _wounds_said: Dictionary[String, bool] = {}
 ## dicho-a-tiempo: what is killing each player now, once said.
 var _draining_said: Dictionary[int, StringName] = {}
 # el-recomendado: dialogue id -> its line sets, read once.
@@ -98,7 +112,7 @@ func tick(delta: float) -> void:
 			continue
 		var key: StringName = _water_key(peer_id, player)
 		if key == &"":
-			key = _burn_key(peer_id, player)
+			key = _wound_key(peer_id, player)
 		if key == &"":
 			key = _draining_key(peer_id, player)
 		if key == &"":
@@ -139,17 +153,59 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	return &""
 
 
-## quemao (survival-meters "A burn is said"): BURNT_KEY once for each burn, as it starts (from the
-## synced status, so every peer says it over the same player); a burn that comes while the player
-## cannot speak is said once they can, if it is still on. "" otherwise.
-func _burn_key(peer_id: int, player: PlayerBody) -> StringName:
-	if not player.meters.has_status(DataEnums.Status.SUNBURN):
-		_burnt_said.erase(peer_id)
+## lo-que-te-cura (survival-meters "A wound is said"): the line for a wound or sickness that has just
+## started on `player` (from the synced statuses, so every peer says it over the same player). With its
+## cure in a bag this peer knows, the line names it, each time; without, what cures it or how it passes:
+## a burn each time (quemao), the others once an island. One that starts while the player cannot speak is
+## said once they can, if it is still on. "" otherwise.
+func _wound_key(peer_id: int, player: PlayerBody) -> StringName:
+	var due: StringName = &""
+	for wound: StringName in WOUND_KEYS:
+		var status: DataEnums.Status = WOUND_KEYS[wound]
+		var on: bool = player.meters.sunstroke if wound == SUNSTROKE_KEY else player.meters.has_status(status)
+		var mark: String = "%d/%s" % [peer_id, wound]
+		if not on:
+			_wounds_said.erase(mark)
+			continue
+		if due != &"" or _wounds_said.has(mark) or _quiet(player):
+			continue
+		_wounds_said[mark] = true
+		var cure: StringName = cure_key(player, status)
+		if cure != &"":
+			due = cure
+		elif wound == BURNT_KEY:
+			due = wound
+		elif not _said(peer_id, wound, _island_number()):
+			_hints_said[_hint_key(peer_id, wound, _island_number())] = true
+			due = wound
+	return due
+
+
+## lo-que-te-cura: the line set naming the thing in `player`'s bag that cures `status`, or "" (also for
+## a plant the party does not know yet).
+static func cure_key(player: PlayerBody, status: DataEnums.Status) -> StringName:
+	if player.inventory == null or status == DataEnums.Status.NONE:
 		return &""
-	if _burnt_said.has(peer_id) or _quiet(player):
-		return &""
-	_burnt_said[peer_id] = true
-	return BURNT_KEY
+	for item_id: StringName in CURE_KEYS:
+		if player.inventory.count_id(item_id) < 1:
+			continue
+		var item: ItemData = player.inventory.item_for(item_id)
+		# A plant the party has not named stays unnamed (fruta-roja).
+		if _cures(item, status) and not PlantLooks.hides(item, player):
+			return CURE_KEYS[item_id]
+	return &""
+
+
+static func _cures(item: ItemData, status: DataEnums.Status) -> bool:
+	if item == null:
+		return false
+	for action: ItemUseData in item.uses:
+		if action == null:
+			continue
+		for effect: EffectData in action.effects:
+			if effect != null and effect.kind == EffectData.Kind.CURE_STATUS and effect.status == status:
+				return true
+	return false
 
 
 ## What is taking `meters`' health now because it ran out: DRY_KEY (thirst, the faster), STARVED_KEY,

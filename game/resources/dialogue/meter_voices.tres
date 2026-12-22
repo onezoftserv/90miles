@@ -536,9 +536,141 @@ state = &"hunger_0"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_hunger_0_1"), SubResource("Line_hunger_0_2")])
 
+[sub_resource type="Resource" id="Line_sunstroke_1"]
+script = ExtResource("3_dl")
+id = &"sunstroke_1"
+speaker_id = &"player"
+text_es = "El sol me tumbó. Sombra, agua o un coco, hasta que se me quite."
+text_en = "The sun got me. Shade, water or a coco till it passes."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_sunstroke_2"]
+script = ExtResource("3_dl")
+id = &"sunstroke_2"
+speaker_id = &"player"
+text_es = "Veo doble del calor. Pa' la sombra, despacito."
+text_en = "I'm seeing double from the heat. Into the shade, nice and slow."
+emotion = 3
+
+[sub_resource type="Resource" id="State_sunstroke"]
+script = ExtResource("2_ds")
+state = &"sunstroke"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_1"), SubResource("Line_sunstroke_2")])
+
+[sub_resource type="Resource" id="Line_poisoned_1"]
+script = ExtResource("3_dl")
+id = &"poisoned_1"
+speaker_id = &"player"
+text_es = "Tengo veneno en el cuerpo. El noni lo saca, feo y to'."
+text_en = "There's poison in me. Noni draws it out, nasty as it is."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_poisoned_2"]
+script = ExtResource("3_dl")
+id = &"poisoned_2"
+speaker_id = &"player"
+text_es = "Se me revuelve to'. Un noni, o aguantar hasta que pase."
+text_en = "My insides are turning. A noni, or hold on till it passes."
+emotion = 3
+
+[sub_resource type="Resource" id="State_poisoned"]
+script = ExtResource("2_ds")
+state = &"poisoned"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_poisoned_1"), SubResource("Line_poisoned_2")])
+
+[sub_resource type="Resource" id="Line_bleeding_1"]
+script = ExtResource("3_dl")
+id = &"bleeding_1"
+speaker_id = &"player"
+text_es = "'Toy sangrando. La sábila lo corta; si no, se seca solo en un rato."
+text_en = "I'm bleeding. Aloe stops it; if not, it dries up on its own in a while."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_bleeding_2"]
+script = ExtResource("3_dl")
+id = &"bleeding_2"
+speaker_id = &"player"
+text_es = "Con esta sangre ni me meto al agua: el tiburón la huele. Sábila, o esperar."
+text_en = "Not getting in the water bleeding: the sharks smell it. Aloe, or wait."
+emotion = 3
+
+[sub_resource type="Resource" id="State_bleeding"]
+script = ExtResource("2_ds")
+state = &"bleeding"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_bleeding_1"), SubResource("Line_bleeding_2")])
+
+[sub_resource type="Resource" id="Line_stung_1"]
+script = ExtResource("3_dl")
+id = &"stung_1"
+speaker_id = &"player"
+text_es = "¡Me picó! Y ahora esta sed. La sábila lo calma."
+text_en = "Stung! And now this thirst. Aloe calms it."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_stung_2"]
+script = ExtResource("3_dl")
+id = &"stung_2"
+speaker_id = &"player"
+text_es = "Qué ardentía, y la boca seca. Sábila, o un trago."
+text_en = "How it burns, and my mouth's dry. Aloe, or a drink."
+emotion = 3
+
+[sub_resource type="Resource" id="State_stung"]
+script = ExtResource("2_ds")
+state = &"stung"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_stung_1"), SubResource("Line_stung_2")])
+
+[sub_resource type="Resource" id="Line_cure_aloe_1"]
+script = ExtResource("3_dl")
+id = &"cure_aloe_1"
+speaker_id = &"player"
+text_es = "Menos mal que traigo sábila: pa' esto mismo es."
+text_en = "Good thing I'm carrying aloe: this is what it's for."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_cure_aloe_2"]
+script = ExtResource("3_dl")
+id = &"cure_aloe_2"
+speaker_id = &"player"
+text_es = "Sábila en la mano y se acabó, como hacía la abuela."
+text_en = "Aloe in hand and that's that, just like grandma did."
+emotion = 5
+
+[sub_resource type="Resource" id="State_cure_aloe"]
+script = ExtResource("2_ds")
+state = &"cure_aloe"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_cure_aloe_1"), SubResource("Line_cure_aloe_2")])
+
+[sub_resource type="Resource" id="Line_cure_noni_1"]
+script = ExtResource("3_dl")
+id = &"cure_noni_1"
+speaker_id = &"player"
+text_es = "Traigo noni. Sabe a rayos, pero me saca el veneno."
+text_en = "I've got noni. Tastes awful, but it draws the poison out."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_cure_noni_2"]
+script = ExtResource("3_dl")
+id = &"cure_noni_2"
+speaker_id = &"player"
+text_es = "El noni que traigo, y pa' adentro sin olerlo."
+text_en = "The noni I'm carrying: down it goes, no sniffing."
+emotion = 5
+
+[sub_resource type="Resource" id="State_cure_noni"]
+script = ExtResource("2_ds")
+state = &"cure_noni"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_cure_noni_1"), SubResource("Line_cure_noni_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni")])
 id = &"meter_voices"
