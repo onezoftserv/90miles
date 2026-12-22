@@ -98,6 +98,8 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"rob_balseros": PackedStringArray("Robarles", "Steal"),
 &"break_free": PackedStringArray("Zafarse: dale seguido", "Break free: keep tapping"),
 &"break_free_held": PackedStringArray("Zafarse: mantén", "Break free: hold"),
+&"break_free_once": PackedStringArray("Zafarse: un toque", "Break free: one press"),
+&"let_go": PackedStringArray("Soltar", "Let go"),
 &"brace": PackedStringArray("Agarrarse", "Hold on"),
 &"cast_line": PackedStringArray("Echar", "Pay out"),
 &"reel_line": PackedStringArray("Recoger", "Reel in"),

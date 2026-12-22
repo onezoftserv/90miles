@@ -23,6 +23,8 @@ const STRUCTURE_PATH: String = "res://scenes/structures/%s.tscn"
 const PUSH_EVERY: float = 1.0 / 120.0
 ## Progress this close to a stage's end counts as at it.
 const STAGE_EPSILON: float = 0.000001
+## sin-apretar: how long a client may wait to hear what its press put in.
+const ANSWER_S: float = 0.5
 
 var recipe: RecipeData
 var climate: ClimateState = null
@@ -279,6 +281,17 @@ func work_room() -> float:
 ## player has none (inventory-hud "Sin fuerzas").
 func needs_strength(player: PlayerBody) -> bool:
 	return recipe != null and recipe.work_energy_per_s > 0.0 and player != null and player.meters.energy <= SurvivalMeters.EMPTY_EPSILON
+
+
+## sin-apretar: whether `by`'s held press still works here: a staged site with work left in the stage it is
+## at, and strength to do it. The press itself puts in what the player carries, which a client hears
+## `ANSWER_S` later at most.
+func lasts_while_held(by: Node, held_s: float) -> bool:
+	if built or recipe == null or not recipe.is_staged():
+		return false
+	if needs_strength(by as PlayerBody) and recipe.exhausted_work_factor <= 0.0:
+		return false
+	return held_s < ANSWER_S or work_room() > STAGE_EPSILON
 
 
 ## Adds `fraction` of the build, never past `work_limit()`. Does nothing (false) while the inputs

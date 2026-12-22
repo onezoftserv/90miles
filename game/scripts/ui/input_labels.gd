@@ -113,6 +113,11 @@ static func pad() -> Pad:
 	return _pads_seen[called]
 
 
+## el-mando-tiembla: the gamepad in the player's hands, by device id, or -1 while they play with keys.
+static func pad_in_hand() -> int:
+	return _last_pad if current == Device.GAMEPAD else -1
+
+
 ## The names a gamepad called `joy_name`, with the `info` its driver gives, goes by.
 static func pad_of(joy_name: String, info: Dictionary = {}) -> Pad:
 	var vendor: int = int(str(info.get("vendor_id", 0)))

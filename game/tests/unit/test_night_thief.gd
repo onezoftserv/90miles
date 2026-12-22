@@ -2,6 +2,7 @@ extends GutTest
 ## creatures-ai "Land crab night theft", with exactly 1 player in every test.
 ## tuning-pass-1 (2026-12-10): a land crab pinches at most ThreatTuning.thief_bites (3) times and
 ## then keeps away from players, and it never pinches a player a squad holds.
+## cada-cual-en-su-cubierta (2026-12-22): it never climbs a ship's plates.
 
 var rig: CreatureRig
 
@@ -99,3 +100,35 @@ func test_solo_a_captive_is_never_pinched() -> void:
 	rig.run(30.0)
 	assert_eq(body.meters.health, 100.0, "a player the squad holds cannot walk away: the crab leaves them alone")
 	assert_false(crab.brain.history.has(&"PINCH"))
+
+
+# cada-cual-en-su-cubierta: a ship's deck across the beach, rows 10 to 13, sound and rotten.
+func _deck() -> void:
+	rig.terrain.fill_rect(Rect2i(0, 10, 6, 2), DataEnums.Terrain.WRECK_INTERIOR)
+	rig.terrain.fill_rect(Rect2i(0, 12, 6, 2), DataEnums.Terrain.ROTTEN_DECK)
+	rig.world.nav = CreatureNav.build(rig.terrain, CreatureRig.SIZE)
+
+
+func test_solo_food_on_a_ships_deck_draws_no_crab() -> void:
+	_deck()
+	var aboard := rig.pickup(&"coco", 3, Vector2i(3, 11))
+	var ashore := rig.pickup(&"coco", 3, Vector2i(3, 24))
+	var crab := rig.creature(&"land_crab", Vector2i(3, 15))
+	for step: int in 1300:
+		rig.run(CreatureRig.STEP_S)
+		assert_false(CreatureNav.cell_of(crab.position).y in range(10, 14), "never on the plates")
+	assert_eq(aboard.count, 3, "four tiles off and left alone")
+	assert_lt(ashore.count, 3, "the food on the sand is what it goes for")
+
+
+func test_solo_a_crab_gives_up_whoever_climbs_aboard() -> void:
+	_deck()
+	var body := rig.player(Vector2i(3, 15))
+	var crab := rig.creature(&"land_crab", Vector2i(3, 16))
+	rig.run(1.1)
+	assert_eq(body.meters.health, 95.0)
+	assert_eq(crab.state_name(), &"PINCH")
+	body.global_position = CreatureRig.center(Vector2i(3, 12))
+	rig.run(20.0)
+	assert_eq(body.meters.health, 95.0, "on the plates they are out of its reach")
+	assert_true(crab.brain.history.has(&"GIVE_UP"), "and it gives them up with its tell")

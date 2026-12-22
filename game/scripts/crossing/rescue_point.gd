@@ -67,6 +67,11 @@ func release(by: Node) -> void:
 		crossing.stop_paddling(crossing.peer_of(by as PlayerBody))
 
 
+## sin-apretar: a paddle goes on while its rider may paddle.
+func lasts_while_held(by: Node, _held_s: float) -> bool:
+	return kind == Kind.PADDLE and usable_by(by)
+
+
 ## The HUD prompt (inventory-hud design D4): the lashing reads tie down or untie by the user's own
 ## state, a climb point "climb aboard", a pull handle "pull" and the swimmer's name, a paddle the
 ## way it paddles.

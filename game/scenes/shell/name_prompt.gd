@@ -25,6 +25,7 @@ func _ready() -> void:
 	field.placeholder_text = GameSettings.DEFAULT_NAME
 	field.text_submitted.connect(func(_text: String) -> void: give())
 	done_button.pressed.connect(give)
+	PadKeyboard.serve(field, PadKeyboard.Kind.NAME, QUESTION)
 
 
 ## Asks for the name that `source` keeps, with the field focused.

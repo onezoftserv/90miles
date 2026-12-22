@@ -49,6 +49,12 @@ msgstr "%s: Died (%s)"
 msgid "%s: Sobrevivió"
 msgstr "%s: Survived"
 
+msgid "%s: borrar · %s: espacio · %s: listo"
+msgstr "%s: delete · %s: space · %s: done"
+
+msgid "%s: borrar · %s: listo"
+msgstr "%s: delete · %s: done"
+
 msgid "(%d de %d)"
 msgstr "(%d of %d)"
 
@@ -73,6 +79,9 @@ msgstr "Open a game for up to 4 players. The others join by IP on UDP port 7777.
 msgid "Abriendo la partida…"
 msgstr "Opening the game…"
 
+msgid "Agacharse y correr con un toque"
+msgstr "Crouch and run with one press"
+
 msgid "Agacharse, bucear"
 msgstr "Crouch, dive"
 
@@ -85,6 +94,9 @@ msgstr "Now: your own look. Your clothes keep your player color."
 msgid "Ajustes"
 msgstr "Settings"
 
+msgid "Ambiente"
+msgstr "Ambience"
+
 msgid "Arriba"
 msgstr "Up"
 
@@ -93,6 +105,9 @@ msgstr "Automatic"
 
 msgid "Bitácora"
 msgstr "Logbook"
+
+msgid "Borrar"
+msgstr "Delete"
 
 msgid "Calor"
 msgstr "Heat"
@@ -211,6 +226,9 @@ msgstr "Time:"
 msgid "Días: %d"
 msgstr "Days: %d"
 
+msgid "Efectos"
+msgstr "Effects"
+
 msgid "El anfitrión cerró la partida."
 msgstr "The host closed the game."
 
@@ -256,6 +274,9 @@ msgstr "Choose one and press the new one. If another action uses it, they swap."
 msgid "Escribe la IP del anfitrión."
 msgstr "Type the host's IP."
 
+msgid "Escribir en pantalla lo que suena"
+msgstr "Show sounds as text"
+
 msgid "Eso vale en la misma red. Por internet, abre el puerto UDP 7777 en tu router y da tu IP pública."
 msgstr "That works on the same network. Over the internet, forward UDP port 7777 on your router and give your public IP."
 
@@ -294,6 +315,9 @@ msgstr "Endings"
 
 msgid "Fuentes"
 msgstr "Fonts"
+
+msgid "General"
+msgstr "Overall"
 
 msgid "Golpear"
 msgstr "Strike"
@@ -457,6 +481,9 @@ msgstr "Dead"
 msgid "Mujer"
 msgstr "Woman"
 
+msgid "Música"
+msgstr "Music"
+
 msgid "Nada"
 msgstr "None"
 
@@ -619,6 +646,9 @@ msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer t
 msgid "Seguir"
 msgstr "Resume"
 
+msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
+msgstr "If the game is still open, your body waits for you for %d seconds."
+
 msgid "Si no entran con esa: %s"
 msgstr "If that one fails: %s"
 
@@ -627,6 +657,9 @@ msgstr "No swearing"
 
 msgid "Solo"
 msgstr "Solo"
+
+msgid "Sonido"
+msgstr "Sound"
 
 msgid "Suave"
 msgstr "Smooth"
@@ -664,6 +697,9 @@ msgstr "Your oficio: %s"
 msgid "Tu pinta"
 msgstr "Your look"
 
+msgid "Un toque en vez de mantener la tecla"
+msgstr "One press instead of holding the key"
+
 msgid "Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla."
 msgstr "One person, offline: nobody waits for anybody. Survive and find a way off the island."
 
@@ -673,6 +709,9 @@ msgstr "Join"
 msgid "Usar objeto"
 msgstr "Use item"
 
+msgid "Vibración del mando"
+msgstr "Controller vibration"
+
 msgid "Volumen"
 msgstr "Volume"
 
@@ -681,9 +720,6 @@ msgstr "Back"
 
 msgid "Volver a entrar"
 msgstr "Rejoin"
-
-msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
-msgstr "If the game is still open, your body waits for you for %d seconds."
 
 msgid "Volver al inicio"
 msgstr "Back to the title"

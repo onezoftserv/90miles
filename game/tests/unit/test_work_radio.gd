@@ -72,7 +72,7 @@ func test_the_numbers_are_sound_and_the_loop_is_in_the_bank() -> void:
 	var sound: SoundData = (load(SoundBank.STANDARD_PATH) as SoundBank).entry(tuning.loop_id)
 	assert_not_null(sound, "the radio's loop is in the bank")
 	assert_true(sound.loop)
-	assert_eq(sound.bus, SoundData.Bus.AMBIENCE)
+	assert_eq(sound.bus, SoundData.Bus.MUSIC)
 	assert_true(sound.generated, "made by the repo's own tool: no song, no station, no voice")
 	assert_false(tuning.plays_in(P.NIGHT), "never at night")
 	assert_false(tuning.plays_in(P.DUSK), "it is off by dusk")

@@ -11,6 +11,8 @@ enum Size { NORMAL, LARGE }
 const LABELS: Array[String] = ["Normal", "Grande"]
 ## The height of one row of text, by Size.
 const ROW_PX: Array[float] = [10.0, 16.0]
+## la-ficha-en-grande: the same in a list or a card of many rows, which stand closer.
+const LIST_ROW_PX: Array[float] = [10.0, 15.0]
 const LARGE_FONT_PX: int = 16
 const LARGE_TAIL_PX: float = 3.0
 ## The menu font's space is thin for a whole sentence.
@@ -30,9 +32,19 @@ static func row_px() -> float:
 	return ROW_PX[size]
 
 
+## The height of one row of a list or a card now.
+static func list_row_px() -> float:
+	return LIST_ROW_PX[size]
+
+
+## What the last row of a list or a card hangs under its own height.
+static func tail_px() -> float:
+	return LARGE_TAIL_PX if is_large() else 0.0
+
+
 ## The height of `rows` rows with nothing under them: large letters hang a little lower in their row.
 static func text_px(rows: int) -> float:
-	return rows * row_px() + (LARGE_TAIL_PX if is_large() else 0.0)
+	return rows * row_px() + tail_px()
 
 
 static func large_font() -> FontVariation:

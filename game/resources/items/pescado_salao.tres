@@ -33,4 +33,4 @@ spawn_weight = 0.0
 uses = Array[ExtResource("3_use")]([SubResource("Use_eat")])
 id = &"pescado_salao"
 name_es = "Pescao salao"
-name_en = "Pesca'o sala'o (salt-dried catch)"
+name_en = "Pescao salao (salt-dried catch)"

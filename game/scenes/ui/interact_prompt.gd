@@ -52,6 +52,10 @@ const KEY_FORMAT: String = "[%s]"
 const GRIP_VERB: StringName = &"break_free"
 ## comodidad: the same, for a player who holds the key instead.
 const HOLD_FREE_VERB: StringName = &"break_free_held"
+## sin-apretar: the same, for a player whose one press does it; and the verb of the press that lets go of
+## what one press holds.
+const PRESS_FREE_VERB: StringName = &"break_free_once"
+const LET_GO_VERB: StringName = &"let_go"
 const LINE_HEIGHT: float = 10.0
 ## Each line's text starts 1 px down its 10 px row, inside the thin window's 1 px frame (hud-window-kit
 ## design D8).
@@ -119,6 +123,9 @@ var target: Interactable = null
 var _labels: Array[Label] = []
 var _press: PressTimer = PressTimer.new()
 var _was_held: bool = false
+# sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
+var _pressed_s: float = 0.0
+var _stood: bool = false
 var _bar_value: float = NO_BAR
 var _working: bool = false
 var _mark_at: Vector2 = NO_MARK
@@ -480,6 +487,8 @@ func tick(delta: float) -> void:
 	var held: bool = is_instance_valid(body) and body.intent.interact_held
 	var fresh: bool = held and not _was_held
 	_was_held = held
+	if is_instance_valid(body):
+		body.hud_keeps_press = false
 	if not _can_show():
 		_hide()
 		return
@@ -499,6 +508,8 @@ func tick(delta: float) -> void:
 		return
 	if held:
 		_press.advance(delta)
+		_pressed_s += delta
+		body.hud_keeps_press = _goes_on()
 	var shown := _lines_for(target)
 	_bar_value = NO_BAR
 	var site := target.get_parent() as BuildSite
@@ -570,6 +581,18 @@ func bar_progress() -> float:
 	return _bar_value if visible and bar.visible else NO_BAR
 
 
+# sin-apretar: whether what the press began goes on: a timed hold still filling, or work that lasts as long
+# as the button is held. Walking off after standing at it ends it, but for a drag or a carry.
+func _goes_on() -> bool:
+	if body.intent.direction == Vector2.ZERO:
+		_stood = true
+	elif _stood and not target.walks_while_held():
+		return false
+	if _press.running:
+		return _press.duration_s > 0.0
+	return target.lasts_while_held(body, _pressed_s)
+
+
 func _can_show() -> bool:
 	if not is_instance_valid(body) or body.left_island or body.downed or screen_shown:
 		return false
@@ -589,6 +612,8 @@ func _lock_pressed() -> void:
 	if pressed_on != null and pressed_on.enabled:
 		target = pressed_on
 		_press.lock(target, body)
+		_pressed_s = 0.0
+		_stood = false
 		var bench := target.get_parent() as Workbench
 		if bench != null:
 			bench_pressed.emit(bench)
@@ -620,6 +645,9 @@ func _pick() -> Interactable:
 # The head line, or the key with the verb and then the target when one line is too wide for both.
 func _lines_for(on: Interactable) -> PackedStringArray:
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
+	if body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press():
+		# sin-apretar: one press holds it, so what the button does now is let go.
+		return PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(LET_GO_VERB, _locale())]])
 	var parts := head_parts(on, body, key, text, _locale())
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
@@ -711,11 +739,17 @@ func _show(said: PackedStringArray) -> void:
 	queue_redraw()
 
 
+static func _free_verb() -> StringName:
+	if PlayerInput.one_press:
+		return PRESS_FREE_VERB
+	return HOLD_FREE_VERB if PlayerInput.hold_to_break_free else GRIP_VERB
+
+
 # el-cocodrilo: the mash, over the held player's own head.
 func _show_grip() -> void:
 	_hide()
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
-	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(HOLD_FREE_VERB if PlayerInput.hold_to_break_free else GRIP_VERB, _locale())]])
+	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(_free_verb(), _locale())]])
 	var rect: Rect2 = place(_over_player(body), Vector2(Letra.width_px(shown[0]), Letra.row_px()), 0.0, avoid.call())
 	position = rect.position
 	size = rect.size

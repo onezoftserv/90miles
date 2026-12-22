@@ -15,6 +15,10 @@ extends CreatureBrain
 ## `spared_item_ids` (the sealed tins) is never taken. An INTERACT counter whose response is REMOVE
 ## catches it: a player holding one of the counter's items (the galley's caldero) within its radius
 ## claps it over the thief, which is gone, and what it carried goes to that player.
+## cada-cual-en-su-cubierta: a thief with `wary_tiles` keeps that far off every player it is not already
+## next to, for as long as it has somewhere to go, and leaves the food for when they are gone: it bites
+## whoever walks up to it and stays, never comes to be stepped on. One with `shunned_terrain` never sets
+## foot on that ground (the land crab and a ship's plates).
 
 enum State {
 	WANDER,
@@ -52,7 +56,7 @@ func names() -> Array[StringName]:
 
 # Never into the light; inside it, only outward.
 func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
-	if not CreatureNav.is_open(world.nav.land, CreatureNav.cell_of(position)):
+	if not CreatureNav.is_open(_ground(creature, world), CreatureNav.cell_of(position)):
 		return false
 	for fire: Node2D in world.lit_fires():
 		var next: float = fire.global_position.distance_to(position)
@@ -78,11 +82,13 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			return
 		_since_steal_s = 0.0
 	_since_steal_s += delta
-	if give_up_step(creature, world, delta, chase_origin, world.nav.land, State.GIVE_UP, State.HOME):
+	if give_up_step(creature, world, delta, chase_origin, _ground(creature, world), State.GIVE_UP, State.HOME):
 		return
 	if _pinch(creature, world, delta):
 		return
 	if _chase(creature, world, delta):
+		return
+	if _keep_away(creature, world, delta):
 		return
 	var stash := _nearest_stash(creature, world)
 	if stash == null:
@@ -93,7 +99,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			_steal(creature, world, stash)
 	else:
 		enter(State.SEEK)
-		follow_path(creature, world, world.nav.land, stash.position, data.speed_tiles_s, delta)
+		follow_path(creature, world, _ground(creature, world), stash.position, data.speed_tiles_s, delta)
 
 
 # A player next to the crab holds it still; every `attack_cooldown_s` there is a pinch.
@@ -150,13 +156,49 @@ func _chase(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	if bites >= world.threat.thief_bites or not world.prey().has(chase_target):
 		end_chase()
 		return false
-	# A player in a fire's light is as far out of its reach as one in the water.
-	if must_give_up(creature, world) or world.fire_covering(chase_target.global_position) != null:
+	# A player in a fire's light, or on ground it shuns, is as far out of its reach as one in the water.
+	if must_give_up(creature, world) or world.fire_covering(chase_target.global_position) != null or _shuns(creature, world, chase_target.global_position):
 		start_give_up(creature)
-		give_up_step(creature, world, 0.0, chase_origin, world.nav.land, State.GIVE_UP, State.HOME)
+		give_up_step(creature, world, 0.0, chase_origin, _ground(creature, world), State.GIVE_UP, State.HOME)
 		return true
 	enter(State.CHASE)
-	follow_path(creature, world, world.nav.land, chase_target.global_position, creature.data.speed_tiles_s, delta)
+	follow_path(creature, world, _ground(creature, world), chase_target.global_position, creature.data.speed_tiles_s, delta)
+	return true
+
+
+# The ground it goes on: the island's land, less what its data has it shun.
+func _ground(creature: Creature, world: CreatureWorld) -> AStarGrid2D:
+	return world.nav.land_without(creature.data.shunned_terrain)
+
+
+# cada-cual-en-su-cubierta: whether `at` is ground its data has it shun.
+func _shuns(creature: Creature, world: CreatureWorld, at: Vector2) -> bool:
+	return creature.data.shunned_terrain.has(world.nav.kind_at(CreatureNav.cell_of(at)))
+
+
+# cada-cual-en-su-cubierta: a wary thief with a player this near backs off, straight away from them or to
+# a side, by whichever step takes it farthest; with none left (a corner) it sits where it is. True while
+# somebody is that near, so it neither wanders nor goes for food under their nose.
+func _keep_away(creature: Creature, world: CreatureWorld, delta: float) -> bool:
+	if creature.data.wary_tiles <= 0.0:
+		return false
+	var nearest: PlayerBody = null
+	var nearest_px: float = creature.data.wary_tiles * CreatureNav.TILE
+	for body: PlayerBody in world.prey():
+		var dist: float = creature.position.distance_to(body.global_position)
+		if dist < nearest_px:
+			nearest = body
+			nearest_px = dist
+	if nearest == null:
+		return false
+	enter(State.WANDER)
+	forget_path()
+	var away: Vector2 = (creature.position - nearest.global_position).normalized()
+	if away == Vector2.ZERO:
+		away = Vector2.UP
+	for turn: float in [0.0, PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+		if step_toward(creature, world, creature.position + away.rotated(turn) * CreatureNav.TILE, creature.data.speed_tiles_s, delta):
+			break
 	return true
 
 
@@ -202,7 +244,8 @@ func can_interact(_creature: Creature) -> bool:
 
 
 # The nearest food a crab can reach without stepping into a fire's light. los-ratones: none it
-# spares, and with `prowl_tiles` only food within that many tiles of its nest.
+# spares, and with `prowl_tiles` only food within that many tiles of its nest. cada-cual-en-su-cubierta:
+# none on ground it shuns.
 func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 	var best: WorldItem = null
 	var best_dist: float = INF
@@ -213,6 +256,8 @@ func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 		if creature.data.spared_item_ids.has(item.item_id):
 			continue
 		if prowl_px > 0.0 and item.position.distance_to(creature.nest) > prowl_px:
+			continue
+		if _shuns(creature, world, item.position):
 			continue
 		var dist: float = creature.position.distance_to(item.position)
 		if dist >= best_dist:
@@ -239,7 +284,7 @@ func _wander(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		var offset := Vector2i(world.rng.randi_range(-range_tiles, range_tiles), world.rng.randi_range(-range_tiles, range_tiles))
 		_wander_goal = CreatureNav.center_of(CreatureNav.cell_of(around) + offset)
 		_wander_left_s = WANDER_S
-	follow_path(creature, world, world.nav.land, _wander_goal, creature.data.speed_tiles_s * 0.5, delta)
+	follow_path(creature, world, _ground(creature, world), _wander_goal, creature.data.speed_tiles_s * 0.5, delta)
 
 
 # Runs along `direction`, turning aside when something blocks the way.

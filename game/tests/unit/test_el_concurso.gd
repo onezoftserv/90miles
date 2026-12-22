@@ -181,7 +181,7 @@ func test_its_tuning_names_the_piece_and_its_sounds() -> void:
 	assert_not_null(sound, "the loop is in the bank")
 	if sound != null:
 		assert_true(sound.loop, "a loop")
-		assert_eq(sound.bus, SoundData.Bus.AMBIENCE, "on the ambience bus, like the songs")
+		assert_eq(sound.bus, SoundData.Bus.MUSIC, "on the music bus, like the songs")
 	assert_gt(tuning.hear_far_tiles, tuning.hear_near_tiles)
 	assert_gt(tuning.hear_near_tiles, 0.0)
 	assert_true(tuning.note_every_s > 0.0 and tuning.note_rise_px > 0.0 and tuning.note_life_s > 0.0, "its notes")

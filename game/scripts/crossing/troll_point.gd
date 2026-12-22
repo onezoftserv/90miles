@@ -58,6 +58,11 @@ func prompt_target(_by: Node, _locale: String) -> String:
 	return ""
 
 
+## sin-apretar: the reeling lasts while there is a fish on.
+func lasts_while_held(by: Node, _held_s: float) -> bool:
+	return usable_by(by)
+
+
 func release(by: Node) -> void:
 	if is_instance_valid(crossing) and troll != null and by is PlayerBody and crossing.multiplayer.is_server():
 		troll.ease(crossing, crossing.peer_of(by as PlayerBody))
