@@ -17,6 +17,8 @@ enum UseAction {
 	SIGNAL,
 	LISTEN,
 	CALL,
+	## el-cofre-del-capitan: laid in the sun, by day and under a clear sky (the solar charger). Runs
+	## through the effects like any use; its refusal says it wants the sun.
 	CHARGE,
 	ACTIVATE,
 	## desbaratar: a carried kit is taken apart into what it was made of (the packed rain catcher).
@@ -45,7 +47,7 @@ enum UseAction {
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.
 @export var action: UseAction = UseAction.EAT
-## Seconds the action takes (solar charger: 720, a full day).
+## Seconds the action takes.
 @export var time_s: float = 0.0
 ## Day phases the action uses up. Nothing reads it yet (el-domino: the dominoes' game ends at dawn).
 @export var time_phases: int = 0

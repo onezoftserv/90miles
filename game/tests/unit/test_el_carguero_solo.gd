@@ -2,8 +2,8 @@ extends GutTest
 ## el-carguero with exactly 1 player, offline, through the game shell (island-generation "Shipwreck
 ## reef contents", "Shipwreck reef threats"): on a journey whose second stop is the shipwreck reef, the
 ## lone player lands there and finds the freighter's hull drawn over its camp, the camp is shade, the
-## galley's caldero, the canned food and the captain's binoculars lie aboard and the player picks
-## them up alone; at night land crabs come out on the shore and no patrol ever comes.
+## galley's caldero and the canned food lie aboard and the player picks them up alone (the captain's
+## binoculars are in his chest: test_el_cofre_del_capitan_solo.gd); at night land crabs come out on the shore and no patrol ever comes.
 
 const PLAN: HullPlanData = preload("res://resources/hull_carguero.tres")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -78,7 +78,7 @@ func test_a_lone_player_finds_the_hull_over_its_camp() -> void:
 		assert_true(shell.session.terrain.is_shaded(cell), "the camp at %s is shade" % cell)
 
 
-func test_a_lone_player_picks_up_the_galley_and_the_captains_things() -> void:
+func test_a_lone_player_picks_up_the_galley() -> void:
 	var shell: GameShell = await _on_the_wreck(false)
 	assert_not_null(shell)
 	if shell == null:
@@ -88,7 +88,7 @@ func test_a_lone_player_picks_up_the_galley_and_the_captains_things() -> void:
 	var picked: Dictionary[StringName, int] = {}
 	for item: Node in shell.session.pickups.get_children():
 		var find := item as WorldItem
-		if find == null or not [&"caldero", &"canned_food", &"binoculars"].has(find.item_id):
+		if find == null or not [&"caldero", &"canned_food"].has(find.item_id):
 			continue
 		var cell := Vector2i((find.global_position / IslandLayout.TILE).floor())
 		if PLAN.room_on(cell, hull).is_empty():
@@ -98,7 +98,6 @@ func test_a_lone_player_picks_up_the_galley_and_the_captains_things() -> void:
 		find.interactable.interacted.emit(body)
 	assert_gte(picked.get(&"caldero", 0), 1, "the galley's pot lies aboard")
 	assert_gte(picked.get(&"canned_food", 0), 3, "and the galley's cans")
-	assert_gte(picked.get(&"binoculars", 0), 1, "and the captain's binoculars")
 	await wait_process_frames(1)
 	for id: StringName in picked:
 		assert_eq(body.inventory.count_id(id), picked[id], "%s picked up alone" % id)

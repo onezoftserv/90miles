@@ -90,6 +90,9 @@ func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) ->
 	hull_signs.assign(painted.get("signs", []))
 	for written: Dictionary in hull_signs:
 		_taken[grid.index_of(written["cell"])] = true
+	# el-cofre-del-capitan: nothing is laid where a set piece aboard stands.
+	for held: Vector2i in (painted.get("set_piece_cells", {}) as Dictionary).values():
+		_taken[grid.index_of(held)] = true
 	for cells: Array in rooms.values():
 		for cell: Vector2i in cells:
 			_aboard[grid.index_of(cell)] = true

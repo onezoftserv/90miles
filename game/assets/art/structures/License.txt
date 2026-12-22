@@ -148,6 +148,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casco_piso.png (384x176: the freighter's floor from above, one picture: grey steel deck plates with rivets and rust in the seams, the galley's grimy checked lino with tiles gone, the cabin's planks with a rag rug, and on the camp's bare rock a ring of stones with ashes and a sleeping mat); casco_muros.png (384x181: her walls, cut in a strip a row: dark plated tops with a worn grey gunwale, grey bulkhead faces streaked with rust, the galley's shelf of tins, stove and pans, the cabin's portholes, bunk and calendar, and the rust-red hull side with its boot-top stripe, a slogan rolled over in grey and painted again in white, and her worn name); casco_planchas.png (four 16x16 frames of a rotten deck plate: two rusted through, one bent and cracking under a weight, one gone with the flooded hold under it); casco_lona.png (56x30: the camp's patched blue tarp tied to the wall on two sticks); casco_caseta.png (64x40: the grey deckhouse with its windows, the leaning rust funnel with a red band and a mast); sign_pintada.png (16x16: a whitewashed tin plate with a scrawl in red paint). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
+Work: 90 Millas captain's chest hand work (el-cofre-del-capitan)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cofre_capitan.png (four 26x28 frames of a sailor's chest painted sea blue with three drawers, brass corners and a lock on each: shut, then the top, the middle and the bottom drawer pulled out and empty), in master palette colours; the builder rims each frame
+
 Work: 90 Millas quarry (la-cantera)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

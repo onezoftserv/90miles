@@ -120,6 +120,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_hud_words(where, data))
 		errors.append_array(_check_variant_overrides(where, data))
 		errors.append_array(_check_set_pieces(catalog, where, data))
+		errors.append_array(_check_hull(where, data))
 		errors.append_array(_check_generator(catalog, where, data))
 		errors.append_array(_check_bed(where, data))
 		errors.append_array(_check_stay(where, data))
@@ -131,6 +132,18 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(check_sign_reads(where, data))
 		errors.append_array(check_sign_talk(catalog, where, data))
 		errors.append_array(check_perch_lines(where, data))
+	return errors
+
+
+# el-cofre-del-capitan (island-generation "Set pieces aboard a ship"): a chain's ship has a plan that can be
+# stamped, with every spot, sign and set piece where it says.
+static func _check_hull(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var chain := data as ChainData
+	if chain == null or chain.hull == null:
+		return errors
+	for problem: String in chain.hull.problems():
+		errors.append("%s: hull: %s" % [where, problem])
 	return errors
 
 

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="PackedScene" path="res://scenes/art/cofre_look.tscn" id="4_look"]
+
+[sub_resource type="Resource" id="Effect_prismaticos"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"binoculars"
+
+[sub_resource type="Resource" id="Choice_prismaticos"]
+script = ExtResource("2_choice")
+id = &"prismaticos"
+label_es = "Los prismáticos: pa' ver la próxima cayería"
+label_en = "The binoculars: to see the next cay"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_prismaticos")])
+outcome_es = "Los prismáticos. Las otras dos gavetas hicieron clac: el capitán no comparte ni muerto."
+outcome_en = "The binoculars. The other two drawers went clack: not even dead does the captain share."
+
+[sub_resource type="Resource" id="Effect_atarraya"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"net"
+
+[sub_resource type="Resource" id="Choice_atarraya"]
+script = ExtResource("2_choice")
+id = &"atarraya"
+label_es = "La atarraya: pescao en el bajo, cangrejos de noche"
+label_en = "The cast net: fish in the shallows, crabs at night"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_atarraya")])
+outcome_es = "La atarraya, sin un hueco. Las otras dos gavetas hicieron clac, y ya no hay quien las abra."
+outcome_en = "The cast net, not a hole in it. The other two drawers went clack, and nobody opens them now."
+
+[sub_resource type="Resource" id="Effect_cargador"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"cargador_solar"
+
+[sub_resource type="Resource" id="Choice_cargador"]
+script = ExtResource("2_choice")
+id = &"cargador"
+label_es = "El cargador solar: un rato de música cada día claro"
+label_en = "The solar charger: a bit of music every clear day"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_cargador")])
+outcome_es = "Un cargador solar en un barco de los sesenta: otro balsero lo guardó aquí y no volvió. Las otras gavetas hicieron clac."
+outcome_en = "A solar charger on a sixties ship: some other balsero hid it here and never came back. The other drawers went clack."
+
+[resource]
+script = ExtResource("1_piece")
+id = &"cofre_del_capitan"
+name_es = "El cofre del capitán"
+name_en = "The captain's chest"
+description_es = "Tres gavetas y un solo pestillo: el capitán no se fiaba de nadie. Abres una y las otras dos se traban pa' siempre."
+description_en = "Three drawers and a single latch: the captain trusted nobody. Open one and the other two lock for good."
+chain_ids = Array[StringName]([&"wreck_freighter"])
+scene = ExtResource("4_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_prismaticos"), SubResource("Choice_atarraya"), SubResource("Choice_cargador")])

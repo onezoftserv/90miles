@@ -212,6 +212,11 @@ static func dress(layout: IslandLayoutData, catalog: ContentCatalog) -> bool:
 			layout.description_es = chosen.description_es
 		if not chosen.description_en.is_empty():
 			layout.description_en = chosen.description_en
+	# el-cofre-del-capitan: a ship's set pieces stand at the plan's spots, so where her POI lies says
+	# where they are and the island's text needs no line for them.
+	layout.set_piece_cells = {}
+	if chain.hull != null and layout.poi_cells.has(chain.signature_poi_id):
+		layout.set_piece_cells = chain.hull.set_piece_cells(layout.poi_cells[chain.signature_poi_id])
 	layout.next_island = &""
 	layout.climb_hold_s = CLIMB_HOLD_S
 	var climb_id: StringName = layout.get_meta(CLIMB_META, &"")
