@@ -110,7 +110,8 @@ func test_the_arrow_stays_away_under_the_libreta_card() -> void:
 	var arrow := _arrow(shell)
 	var card := LibretaKeeper.of(shell.session).card
 	card.clear()
-	card.show_page("La libreta", "Una línea larga pa' leer con calma, de las que llenan la hoja entera y siguen bajando renglón tras renglón hasta que la tarjeta llega a la franja de la flecha.", 30.0)
+	# dicho-a-tiempo: low from the start, or the page steps down halfway when the player says something.
+	card.show_page("La libreta", "Una línea larga pa' leer con calma, de las que llenan la hoja entera y siguen bajando renglón tras renglón hasta que la tarjeta llega a la franja de la flecha.", 30.0, true)
 	await wait_process_frames(2)
 	assert_true(card.is_showing())
 	var hidden: int = 0
@@ -158,6 +159,7 @@ func test_hidden_under_the_crafting_list_a_sign_note_and_a_screen() -> void:
 
 func test_it_follows_the_raft_once_built() -> void:
 	var shell := _shell()
+	LibretaKeeper.of(shell.session).card.clear()
 	var site := _site(shell) as BuildSite
 	var at: Vector2 = site.global_position
 	for id: StringName in site.recipe.inputs:
