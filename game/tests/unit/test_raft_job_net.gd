@@ -137,7 +137,7 @@ func test_a_client_starts_a_mend_from_its_list() -> void:
 	for row: String in rows:
 		if row in ["Clavazón", "Defensas", "Remiendo", "Toldo"]:
 			kept.append(row)
-	assert_eq(kept, PackedStringArray(["Clavazón", "Defensas", "Remiendo", "Toldo"]))
+	assert_eq(kept, PackedStringArray(["Remiendo", "Clavazón", "Defensas", "Toldo"]), "primero-remienda: a worn raft is mended first")
 	assert_true(rows.has("Farol"), "la-chismosa: the raft's lamp is a fitting on the list")
 	assert_true(hud.craft_list.choose(rows.find("Remiendo")), "the mend goes to the host")
 	assert_true(await wait_until(_has_job.bind(host), TIMEOUT_S), "the host opens the mend on the raft")

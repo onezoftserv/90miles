@@ -204,6 +204,7 @@ func test_every_line_fits_27_glyphs() -> void:
 		for key: StringName in [&"deliver", &"wait_dark", &"launch_default", &"at_sea"]:
 			lines.append(text.objective_line(key, locale))
 		lines.append(text.objective_line(&"work", locale) % 100)
+		lines.append(text.objective_line(&"mend", locale) % [49, 130])
 		for recipe: RecipeData in _vessel_site_recipes():
 			for id: StringName in recipe.inputs:
 				var item := GameState.content.get_entry(&"items", id) as ItemData
@@ -254,3 +255,24 @@ func _secret_layout() -> IslandLayoutData:
 		if layout.secret:
 			return layout
 	return null
+
+
+# primero-remienda: a raft that will not take the trip (or will, badly) is mended before it sets off,
+# by day and by night alike.
+func test_a_worn_raft_is_mended_first() -> void:
+	var shell := _shell(NIGHT_S)
+	_fill(_site(shell), 1.0)
+	await wait_process_frames(1)
+	var raft := shell.session.get_node_or_null(^"Raft") as Raft
+	assert_not_null(raft)
+	if raft == null:
+		return
+	assert_eq(_goal(shell).step, Objective.Step.LAUNCH, "whole: off it goes")
+	raft.integrity = 18.0
+	assert_eq(_goal(shell).step, Objective.Step.MEND)
+	assert_eq(_goal(shell).line, "Remienda la balsa: 18/100")
+	assert_eq(_goal(shell, "en").line, "Mend the raft: 18/100")
+	WeatherManager.sky.start_at(MORNING_S)
+	assert_eq(_goal(shell).step, Objective.Step.MEND, "before the wait for the dark")
+	raft.integrity = CrossingTuning.standard().launch_warn_below
+	assert_ne(_goal(shell).step, Objective.Step.MEND, "good enough to go")

@@ -6,6 +6,8 @@ extends RefCounted
 ## body's synced inventory, whether the local player has left on a crossing, the climate and the
 ## patrol boats. Steps, in the order they are decided:
 ##   AT_SEA     the local player left: "Aguanta hasta tierra".
+##   MEND       the raft is built and too worn to set out on (its launch is refused or warned):
+##              "Remienda la balsa: 18/100" (primero-remienda).
 ##   WAIT_DARK  the raft is built and a patrol boat would see the launch: "Espera la noche pa' zarpar".
 ##   LAUNCH     the raft is built: the island's launch line, else "Zarpa pa'l norte".
 ##   GATHER     the first input, in recipe order, the site and the bag still lack: "Arma la balsa: 0/6 madera".
@@ -18,7 +20,7 @@ extends RefCounted
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
@@ -41,7 +43,10 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	if session.has_left(peer):
 		return Goal.new(Step.AT_SEA, text.objective_line(&"at_sea", locale))
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite
-	if session.get_node_or_null(RAFT_NAME) is Raft or (site != null and site.built):
+	var raft := session.get_node_or_null(RAFT_NAME) as Raft
+	if raft != null and raft.max_integrity > 0.0 and IslandRoutes.loose(raft.integrity):
+		return Goal.new(Step.MEND, text.objective_line(&"mend", locale) % [ceili(raft.integrity), roundi(raft.max_integrity)])
+	if raft != null or (site != null and site.built):
 		return launch(session, layout, text, locale)
 	if site == null or site.recipe == null:
 		return Goal.new()
