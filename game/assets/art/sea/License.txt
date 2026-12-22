@@ -57,3 +57,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: naufrago.png (a 16x16 castaway clinging to a grey inner tube, head and arms over the rim, outlined in black) and tortuga_enredada.png (a 16x16 sea turtle seen from above with a pale net across her shell, outlined in black) and cardumen.png (a 16x16 pair of dolphin fins over a line of foam, outlined in black); drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (crossing-encounters)
+
+Work: 90 Millas what the sea does to a vessel
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: salpicon.png (6 frames of 48x36: water thrown up by a blow), salpicon_chico.png (5 frames of 24x20: a small splash), astillas.png (3 kinds of splinter, 4 quarter turns each, 8x8), restos.png (6 frames of 20x9: two planks, a log's end, an inner tube and the sail's rag twice), burbujas.png (4 frames of 32x12: the water boiling over a sunk hull) and sargazo_prendido.png (3 tufts of weed, 2 frames each, 16x13); all drawn as text in tools/art/ride_fx.txt and built by tools/art/ride_fx.py (la-balsa-se-mece)

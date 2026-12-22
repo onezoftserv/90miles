@@ -165,7 +165,7 @@ func glints(step_tiles: float) -> Array[Vector3]:
 		return found
 	var tile: float = Crossing.TILE_PX
 	var sea: Rect2 = crossing.sea_rect()
-	var beam_x: float = crossing.deck_center().x + (lane - crossing.steer.position) * tile
+	var beam_x: float = crossing.deck_center().x + (lane - crossing.steer.position) * tile + CrossingRide.slip_px(crossing)
 	var radius: float = (crossing.cutter.tuning.beam_half_tiles + 0.5) * tile
 	var y: float = minf(rect.end.y, sea.end.y)
 	var step_px: float = maxf(step_tiles, 0.5) * tile
@@ -217,7 +217,7 @@ func _draw() -> void:
 	var origin := global_position
 	var tile: float = Crossing.TILE_PX
 	var sea: Rect2 = crossing.sea_rect()
-	var beam_x: float = crossing.deck_center().x + (lane - crossing.steer.position) * tile
+	var beam_x: float = crossing.deck_center().x + (lane - crossing.steer.position) * tile + CrossingRide.slip_px(crossing)
 	var half: float = cutter.tuning.beam_half_tiles * tile
 	var lamp: Vector2 = lamp_point() - origin
 	var top: float = minf(rect.end.y, sea.end.y) - origin.y
