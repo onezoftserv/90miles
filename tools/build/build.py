@@ -10,6 +10,10 @@ The version is the project's own number and how many commits led to the one buil
 commit gives the same version on any machine and nobody raises it by hand. A commit that is not on
 main also names itself, "0.1.863-1a2b3c4".
 
+Two builds play together only when they are the same one, unless the newer names the older (OpenSpec
+change nos-entendemos): --meets 0.1.863 lets this build play with that release. Name only a release that
+was played with this build, each hosting once: check.py new.zip --with old.zip.
+
 Needs git with the whole history and Godot's export templates of the same version, where
 the editor installs them (Editor > Manage Export Templates).
 """
@@ -29,6 +33,9 @@ ROOT = Path(__file__).resolve().parents[2]
 NAME = "90 Millas"
 PROGRAMS = {"windows": ("Windows", f"{NAME}.exe"), "linux": ("Linux", "90-millas.x86_64")}
 VERSION_LINE = re.compile(r'^config/version="([^"]*)"$', re.M)
+BUILD_VERSION = re.compile(r"\d+\.\d+\.\d+(-[0-9a-f]{7})?")
+# NetVersion.MAX_MEETS: the most releases a copy tells the other.
+MAX_MEETS = 64
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):", re.M)
 COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
@@ -66,6 +73,18 @@ def base_version(project: str) -> str:
 def with_version(project: str, version: str) -> str:
     base_version(project)
     return VERSION_LINE.sub(lambda _line: f'config/version="{version}"', project)
+
+
+def with_meets(project: str, releases: list[str]) -> str:
+    """The project with the older releases this build may meet (NetVersion.MEETS_SETTING), newest first."""
+    wrong = [name for name in releases if not BUILD_VERSION.fullmatch(name)]
+    if wrong or len(releases) > MAX_MEETS:
+        raise BuildError(f"--meets takes the versions of at most {MAX_MEETS} builds, like 0.1.863: {', '.join(wrong) or len(releases)}")
+    if not releases:
+        return project
+    base_version(project)
+    named = ", ".join(f'"{name}"' for name in releases)
+    return VERSION_LINE.sub(lambda line: f"{line.group(0)}\nconfig/meets=PackedStringArray({named})", project)
 
 
 def presets_with_version(presets: str, version: str) -> str:
@@ -127,9 +146,9 @@ def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool
     return said
 
 
-def build(godot: str, ref: str, out: Path, targets: list[str]) -> list[Path]:
+def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str]) -> list[Path]:
     version, commit = commit_version(ref)
-    print(f"{NAME} {version} ({commit[:10]})", flush=True)
+    print(f"{NAME} {version} ({commit[:10]})" + (f", meets {', '.join(meets)}" if meets else ""), flush=True)
     out.mkdir(parents=True, exist_ok=True)
     made: list[Path] = []
     with tempfile.TemporaryDirectory(prefix="90-millas-") as held:
@@ -138,7 +157,8 @@ def build(godot: str, ref: str, out: Path, targets: list[str]) -> list[Path]:
             copy.extractall(folder, filter="data")
         game = folder / "game"
         project = game / "project.godot"
-        project.write_text(with_version(project.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
+        named = with_meets(with_version(project.read_text(encoding="utf-8"), version), meets)
+        project.write_text(named, encoding="utf-8", newline="\n")
         presets = game / "export_presets.cfg"
         presets.write_text(presets_with_version(presets.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
@@ -168,9 +188,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ref", default="HEAD", help="the commit to build (default: HEAD)")
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
     parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default) or linux; may be given twice")
+    parser.add_argument("--meets", action="append", default=[], help="an older release this build may play with, newest first; may be given again")
     asked = parser.parse_args(argv)
     try:
-        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"])
+        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.meets)
     except (BuildError, subprocess.TimeoutExpired) as error:
         print(f"build: {error}", file=sys.stderr)
         return 1

@@ -11,6 +11,5 @@ closes: Steam/relay joining
 - [ ] The profile on two computers through Steam's cloud, joined and never replaced
 
 ## 9. Milestone G
-- [ ] Which versions may play together, before v1 is handed out: the hello carries a list of older releases, empty in v1, and two copies meet when they are the same release or one names the other; otherwise every fix to v1 splits its players for good (`docs/v2/steam.md`, "What v1 has to change")
 - [ ] With the first release that wants to name an older one: the check that says whether it may, and the old copy and the new one playing a run together, each hosting once
 - [ ] Cheap now and impossible afterwards: a few more lifetime counts in the profile for v2's logros (`RecuerdosKeeper.close_run`): landings the player lived through, landings without being caught, landings without killing, favours finished, a boss driven off, and one count for each of the wedding, the dominoes night, the queue at the well and the radio contest

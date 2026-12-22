@@ -1,0 +1,22 @@
+## Context
+
+`docs/v2/steam.md`, "What v1 has to change", has the whole reasoning. Both sides run `NetVersion.compare` on the other's hello, and each decides for itself.
+
+## Decisions
+
+- **D1. The newer copy decides, and says so.** Only the newer one can know whether the two were tried together. Its list travels in the hello, so both sides read the same two lists and answer the same. If only one side let the other in, the other would wait ten seconds and read that the line was lost.
+- **D2. A named release is believed, and its stamp is not compared.** The stamp may differ for a reason that does not matter. Comparing it on one side only would break D1, and on both it would freeze today's stamp into v1.
+- **D3. Not a wider stamp.** Each guest works out a lot by itself from the seed and its own files (the journey, what appears by chance, lists sent by position) and nobody notices when it comes out different. A stamp that covered all of it would change with nearly every fix, and the one inside v1 could never be corrected.
+- **D4. The list is written into one build, never into the source.** If it lived in the source, every later release would go on naming a copy nobody had tried it with. Forgetting it is safe: that build meets only itself.
+- **D5. The copy from the source keeps today's rule** (its number is the start of a build's, and the stamp decides), because it is how the owner tests.
+- **D6. 4096 bytes and 64 names.** The limit of a copy handed out is fixed for ever, so it is generous; what it does not know in a hello it skips, as before.
+
+- **D7. The two copies play the whole journey, not two islands.** What a guest works out by itself shows only where it is used: a journey dealt otherwise looks the same until the third island. So `check.py --with` goes to the shore, twice. The run is the one of the newer checkout, mounted over both programs.
+
+## Left for the first release that names an older one
+
+A check that says whether it may: the same messages, synced properties and content names, and nothing changed that a guest works out by itself.
+
+## References
+
+- Don't Starve Together (`docs/REFERENCE_DST.md`, "Client-hosted and dedicated servers", "Crossplay and platform accounts"): our notes do not say what it does when two copies differ, so nothing is borrowed. Shattered Pixel Dungeon, Brogue CE and DCSS have no play between two copies: not consulted.
