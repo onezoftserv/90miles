@@ -8,7 +8,7 @@ const FRAME: float = 1.0 / 60.0
 const LONG: String = "Hace falta una botella de ron. Y al que robó a los otros balseros no lo convidan."
 ## The word of each item a choice takes, as its label says it.
 const WORDS: Dictionary[StringName, PackedStringArray] = {
-	&"rum": ["ron", "rum"], &"vhf": ["radio de mano", "handheld radio"],
+	&"rum": ["ron", "rum"], &"vhf": ["radio de mano", "VHF radio"],
 }
 
 
