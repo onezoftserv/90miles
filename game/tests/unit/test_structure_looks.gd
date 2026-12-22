@@ -133,7 +133,7 @@ func test_on_the_sandbar_the_nest_shows_on_palms_4_and_5_and_a_solo_climb_leaves
 	var look := _drawn(palm)
 	assert_true(look.nest.visible, "the nest stays")
 	assert_eq(look.coconuts_drawn(), 1, "1 coconut left")
-	assert_eq(look.nest_point(), palm.global_position + Vector2(0.0, -34.0), "the crown's nest point")
+	assert_eq(look.nest_point(), palm.global_position + data.perch_point(look.palm_look), "the crown's nest point")
 	WeatherManager.stop()
 	NetManager.leave()
 
@@ -162,7 +162,7 @@ func _palm_looks(shell: GameShell) -> Array[int]:
 
 
 ## art-prop-polish D4 (QP1 (a)): a palm off an island draws today's look; a look shown draws its own
-## frame with the coconut and nest overlays on it, every look keeping the nest point.
+## frame with the coconut and nest overlays on its own crown (las-matas-de-verdad).
 func test_a_palm_look_draws_its_own_frame_under_the_coconuts() -> void:
 	var palm := PALM_SCENE.instantiate() as Palm
 	arena.add_child(palm)
@@ -176,9 +176,9 @@ func test_a_palm_look_draws_its_own_frame_under_the_coconuts() -> void:
 			look.step()
 			assert_eq(look.still.texture, data.palm_texture(index), "look %d: its own frame" % index)
 			assert_eq(look.coconuts_drawn(), coconuts, "look %d: %d coconuts drawn" % [index, coconuts])
-			assert_eq(look.coconuts.offset, look.still.offset, "look %d: the overlay on the frame" % index)
+			assert_eq(look.coconuts.offset, look.still.offset + data.palm_crown(index), "look %d: the coconuts on its crown" % index)
 		_assert_stands_on_origin(look, "palm look %d" % index)
-		assert_eq(look.nest_point(), palm.global_position + Vector2(0.0, -34.0), "look %d: the nest point holds" % index)
+		assert_eq(look.nest_point(), palm.global_position + data.nest_point + data.palm_crown(index), "look %d: the nest point on its crown" % index)
 
 
 ## The 1-player test of art-prop-polish 4.1: the sandbar built twice for one offline player uses

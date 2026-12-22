@@ -22,14 +22,13 @@ const TILE_LAYERS: Array[StringName] = [&"Sand", &"Dune", &"Plain", &"Shore", &"
 const LAND_LAYERS: Array[StringName] = [&"Sand", &"Dune", &"Brush", &"Plain"]
 const SEA_SHADER: String = "res://scenes/art/sea/world_sea.gdshader"
 const SHORE_SHADER: String = "res://scenes/art/sea/shore.gdshader"
-## Decal sources (design.md K36): the tide pool, and the shade set whose row 4 holds the palm's foot.
+## Decal sources (design.md K36): the tide pool, and the shade set whose row 4 holds the spot shades.
 const POOL_SOURCE: int = 0
 const SHADE_SOURCE: int = 1
-const PALM_SHADE: Vector2i = Vector2i(0, 4)
-## The two halves of the wide spot shade on row 4 that lay under the raft site (design.md K39).
-## art-terrain-polish D3 (C14) moved the raft's shade to its look; they stay on the sheet, laid
-## nowhere.
-const WIDE_HALVES: Array[Vector2i] = [Vector2i(1, 4), Vector2i(2, 4)]
+## The wide shade on row 4, two tiles across, that lay under the raft site (design.md K39) until
+## art-terrain-polish D3 (C14) moved the raft's shade to its look. las-matas-de-verdad lays it under
+## the crowns: palms and trees, and nothing else.
+const CROWN_SHADE: Vector2i = Vector2i(1, 4)
 ## Frames a one-tile walk may take at walking speed, with room to spare.
 const WALK_FRAMES: int = 240
 
@@ -418,7 +417,7 @@ func test_pools_get_the_pool_tile_and_palm_bases_the_shade() -> void:
 		assert_eq(_tile_at(island, &"Decals", pool), [POOL_SOURCE, Vector2i.ZERO, 0], "pool %s" % pool)
 	assert_eq(island.built.palms.size(), 6)
 	for palm: Vector2i in island.built.palms:
-		assert_eq(_tile_at(island, &"Decals", palm), [SHADE_SOURCE, PALM_SHADE, 0], "palm base %s" % palm)
+		assert_eq(_tile_at(island, &"Decals", palm), [SHADE_SOURCE, CROWN_SHADE, 0], "palm base %s" % palm)
 
 
 ## art-terrain-polish D3 (C14): the raft's shade is its look's WIDE drop shadow, so no decal lies
@@ -430,15 +429,12 @@ func test_the_raft_site_has_no_decal_and_the_workbench_is_shaded() -> void:
 		assert_true(site.x > 0, "%s has a raft site" % layout.id)
 		for step: int in range(0, 3):
 			assert_eq(_tile_at(island, &"Decals", site - Vector2i(step, 0))[0], -1, "%s: no decal %d cells west of the site" % [layout.id, step])
-		var decals := _layer(island, &"Decals")
-		for cell: Vector2i in decals.get_used_cells():
-			if decals.get_cell_source_id(cell) == SHADE_SOURCE:
-				assert_false(WIDE_HALVES.has(decals.get_cell_atlas_coords(cell)), "%s: no wide half at %s" % [layout.id, cell])
 		var bench: Vector2i = island.built.workbench
 		if layout == SANDBAR:
 			assert_true(bench.x > 0, "the sandbar has a workbench")
 		if bench.x >= 0:
 			assert_eq(_tile_at(island, &"Decals", bench)[0], SHADE_SOURCE, "%s: the workbench cell is shaded" % layout.id)
+			assert_ne(_tile_at(island, &"Decals", bench)[1], CROWN_SHADE, "%s: with no crown over it" % layout.id)
 
 
 func test_the_coast_cays_shaded_cells_get_the_corner_set() -> void:

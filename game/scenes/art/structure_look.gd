@@ -13,6 +13,9 @@ extends Node2D
 
 const SCENE_PATH: String = "res://scenes/art/structure_look.tscn"
 const NODE_NAME: StringName = &"Look"
+## SeeThrough, loaded when a palm is drawn and not named: it reads the players, whose scripts load the
+## palm and site scenes that hold this look, so naming it here would load them in a cycle.
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 ## The fire's light reaches as far as its company (art-mood-pass D2).
 const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning.tres")
 
@@ -105,10 +108,10 @@ func frame() -> StringName:
 	return StructureArt.NO_FRAME
 
 
-## Where a perched gull stands on this palm, in global coordinates: the crown's nest point, leaning
+## Where a perched gull stands on this palm, in global coordinates: its look's nest point, leaning
 ## with the crown (palmas-al-viento D6).
 func nest_point() -> Vector2:
-	return global_position + PalmWind.crown_offset(data.nest_point, lean_skew)
+	return global_position + PalmWind.crown_offset(data.perch_point(palm_look), lean_skew)
 
 
 ## The coconuts this look draws (0 to 3).
@@ -127,15 +130,18 @@ func _show_palm(palm: Palm) -> void:
 		if layout != null:
 			var cell := Vector2i((palm.position / IslandLayout.TILE).floor())
 			palm_look = StructureArt.palm_look(IslandSource.art_key(layout), cell, data.palm_look_count())
+		add_to_group(PalmWind.GROUP)
 	_show_still(data.palm_texture(palm_look))
+	_see_through_palm()
+	var crown: Vector2 = still.offset + data.palm_crown(palm_look)
 	var shown: int = StructureArt.coconuts_shown(palm.coconuts)
 	if shown > 0 and shown <= data.coconut_overlays.size():
 		coconuts.texture = data.coconut_overlays[shown - 1]
-		coconuts.offset = still.offset
+		coconuts.offset = crown
 		coconuts.visible = true
 	if layout != null and StructureArt.shows_nest(palm.get_index(), layout.nest_palms):
 		nest.texture = data.nest
-		nest.offset = still.offset
+		nest.offset = crown
 		nest.visible = true
 	# palmas-al-viento D3: the crown leans in the wind about the trunk base, its coconuts and nest
 	# with it; upright in any weather that does not lean the palms.
@@ -143,6 +149,15 @@ func _show_palm(palm: Palm) -> void:
 	still.skew = lean_skew
 	coconuts.skew = lean_skew
 	nest.skew = lean_skew
+
+
+# las-matas-de-verdad: a palm is three people tall, so it turns see-through round whoever stands behind
+# it (SeeThrough), its coconuts and nest with it: one node, one material, the same points for the three.
+func _see_through_palm() -> void:
+	if still.material != null or (load(SEE_THROUGH_PATH) as GDScript).call(&"over", still) == null:
+		return
+	coconuts.material = still.material
+	nest.material = still.material
 
 
 # The island's layout, read by name: the island's script preloads the palm and raft scenes, which

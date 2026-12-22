@@ -33,6 +33,8 @@ const FIND_RADIUS: float = 14.0
 static var _things: Array[Node2D] = []
 static var _looked_at_ms: int = -1
 
+## How far under the sprite's own origin the picture stands, in px: 0 for one that stands on it.
+var foot_px: float = 0.0
 var _sprite: Node2D = null
 var _clear: bool = true
 # A low picture: it opens round what lies on the ground, never round who stands.
@@ -94,7 +96,7 @@ func _process(_delta: float) -> void:
 	_clear = points.is_empty()
 	points.resize(GrowthView.POINTS)
 	var look := _sprite.material as ShaderMaterial
-	look.set_shader_parameter(&"foot", _sprite.global_position.y)
+	look.set_shader_parameter(&"foot", _sprite.global_position.y + foot_px)
 	look.set_shader_parameter(&"seen", points)
 
 
@@ -103,7 +105,7 @@ func points_behind() -> PackedVector3Array:
 	var found := PackedVector3Array()
 	var hides: Rect2 = rect_of(_sprite).grow(REACH)
 	hides.position += _sprite.global_position
-	hides.end.y = _sprite.global_position.y
+	hides.end.y = _sprite.global_position.y + foot_px
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as Node2D
 		if not _low and body != null and hides.has_point(body.global_position) and body.is_visible_in_tree() and found.size() < GrowthView.POINTS:

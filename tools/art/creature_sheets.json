@@ -327,8 +327,8 @@
     },
     {
       "id": "manzanillo_arbol",
-      "size": [128, 32],
-      "cell": [32, 32],
+      "size": [224, 60],
+      "cell": [56, 60],
       "layers": [
         {"hand": "manzanillo_arbol.png"}
       ],

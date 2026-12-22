@@ -5,6 +5,9 @@ extends RefCounted
 ## cell and the art tuning, with no state of its own (design.md D4), so a palm drawn mid-wind, a
 ## peer that joins mid-wind and a gull perched on the palm all read the same lean. Drawing only.
 
+## The drawn palms' looks (StructureLook), for a gull that asks where its palm's crown is.
+const GROUP: StringName = &"palm_look"
+
 
 ## How much of the full lean the weather gives now, 0 to 1 (design.md D1, D4): a current weather
 ## that tells PALMS_LEAN eases in over `ease_s` from its start and out over its last `ease_s`; a
@@ -80,6 +83,16 @@ static func skew_now(cell: Vector2i, tuning: ArtTuning) -> float:
 ## Where `point` (relative to the trunk base) is drawn when the palm is skewed by `amount` (D6).
 static func crown_offset(point: Vector2, amount: float) -> Vector2:
 	return Transform2D(0.0, Vector2.ONE, amount, Vector2.ZERO) * point
+
+
+## The look of the drawn palm whose trunk base is at `at`, or null. A look answers `nest_point()`.
+## A plain Node2D: a creature that named StructureLook would load the sites' scenes in a cycle.
+static func palm_at(tree: SceneTree, at: Vector2) -> Node2D:
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var look := node as Node2D
+		if look != null and look.global_position.distance_squared_to(at) < 1.0:
+			return look
+	return null
 
 
 ## The cell of a palm whose trunk base is at `global_point`: the one its sway phase is read from.

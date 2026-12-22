@@ -14,23 +14,23 @@
 [sub_resource type="Resource" id="Resource_palm_w"]
 script = ExtResource("2_prop")
 texture = ExtResource("3_palm")
-at = Vector2(22, 34)
+at = Vector2(26, 92)
 
 [sub_resource type="Resource" id="Resource_palm_nw"]
 script = ExtResource("2_prop")
 texture = ExtResource("4_palm_bowed")
-at = Vector2(104, 26)
+at = Vector2(84, 70)
 
 [sub_resource type="Resource" id="Resource_palm_ne"]
 script = ExtResource("2_prop")
 texture = ExtResource("5_palm_upright")
-at = Vector2(198, 30)
+at = Vector2(224, 68)
 flip_h = true
 
 [sub_resource type="Resource" id="Resource_palm_e"]
 script = ExtResource("2_prop")
 texture = ExtResource("3_palm")
-at = Vector2(298, 36)
+at = Vector2(298, 94)
 flip_h = true
 
 [sub_resource type="Resource" id="Resource_gull"]

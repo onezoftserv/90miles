@@ -28,7 +28,7 @@ Work: 90 Millas growth (monte-adentro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: trees.png, shrubs.png and low_plants.png (drawn whole on the master palette, each with its own outline, and copied as they are by the recipe's "copies")
+Files: trees.png, shrubs.png and low_plants.png (whole sheets on the master palette, painted by tools/art/plants.py since las-matas-de-verdad and copied as they are by the recipe's "copies": change the painter, not the picture)
 
 Work: 90 Millas cave chamber and trail (el-farallon)
 Author: 90 Millas

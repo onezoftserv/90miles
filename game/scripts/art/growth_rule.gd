@@ -8,10 +8,10 @@ extends RefCounted
 const BLOCK_SALT: int = 0x51f15e
 const PICK_SALT: int = 0x2c1b3c
 const LOOK_SALT: int = 7919
-## A tall piece is up to three cells wide and three high, standing on its cell's middle: the feet it
-## would cover are up to one cell to the side and this many rows behind it.
+## A tall piece is up to three and a half cells wide and four and a half high, standing on its cell's
+## middle: the feet it would cover are up to one cell to the side and this many rows behind it.
 const COVER_SIDE: int = 1
-const COVER_ROWS: int = 2
+const COVER_ROWS: int = 3
 ## Room round a place (a POI, a sign, the bench, the raft's site, a roof): nothing tall this near.
 const PLACE_ROOM: int = 2
 

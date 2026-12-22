@@ -1,22 +1,9 @@
 {
   "sources": {
     "overworld": "oga/zelda-like/extracted/gfx_3/gfx/Overworld.png",
-    "objects": "oga/zelda-like/extracted/gfx_3/gfx/objects.png",
-    "scallywag": "itch/scallywag-water-islands/extracted/Foozle_2DT0014_Scallywag_WaterAndIslands/Foozle_2DT0014_Scallywag_WaterAndIslands/Water and Island tiles.png"
+    "objects": "oga/zelda-like/extracted/gfx_3/gfx/objects.png"
   },
   "maps": {
-    "frond": {
-      "#2fbd36": "#99e550",
-      "#1faa26": "#6abe30",
-      "#0c9714": "#6abe30",
-      "#098910": "#4b692f",
-      "#06760d": "#4b692f",
-      "#05680b": "#323c39",
-      "#554536": "#663931",
-      "#685441": "#8f563b",
-      "#765f4a": "#8f563b",
-      "#554434": "#663931"
-    },
     "flame": {
       "#ffffff": "#ffffff",
       "#f8f880": "#fbf236",
@@ -49,46 +36,13 @@
     {
       "out": "structures/palm.png",
       "frame": [
-        32,
-        48
+        80,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "palm_trunk.png"
-          },
-          {
-            "hand": "palm_crown.png"
-          },
-          {
-            "cut": "scallywag",
-            "rect": [
-              96,
-              96,
-              16,
-              16
-            ],
-            "map": "frond",
-            "flip": "hv",
-            "at": [
-              4,
-              10
-            ]
-          },
-          {
-            "cut": "scallywag",
-            "rect": [
-              96,
-              96,
-              16,
-              16
-            ],
-            "map": "frond",
-            "flip": "v",
-            "at": [
-              12,
-              10
-            ]
+            "hand": "palm.png"
           }
         ]
       ]
@@ -96,16 +50,13 @@
     {
       "out": "structures/palm_bowed.png",
       "frame": [
-        32,
-        48
+        80,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "palm_trunk_bowed.png"
-          },
-          {
-            "hand": "palm_crown_bowed.png"
+            "hand": "palm_bowed.png"
           }
         ]
       ]
@@ -113,16 +64,13 @@
     {
       "out": "structures/palm_upright.png",
       "frame": [
-        32,
-        48
+        80,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "palm_trunk_upright.png"
-          },
-          {
-            "hand": "palm_crown_upright.png"
+            "hand": "palm_upright.png"
           }
         ]
       ]
@@ -130,17 +78,13 @@
     {
       "out": "structures/palm_coconuts_1.png",
       "frame": [
-        32,
-        48
+        80,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "coconut.png",
-            "at": [
-              10,
-              15
-            ]
+            "hand": "palm_coconuts_1.png"
           }
         ]
       ]
@@ -148,24 +92,13 @@
     {
       "out": "structures/palm_coconuts_2.png",
       "frame": [
-        32,
-        48
+        80,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "coconut.png",
-            "at": [
-              10,
-              15
-            ]
-          },
-          {
-            "hand": "coconut.png",
-            "at": [
-              16,
-              15
-            ]
+            "hand": "palm_coconuts_2.png"
           }
         ]
       ]
@@ -173,31 +106,13 @@
     {
       "out": "structures/palm_coconuts_3.png",
       "frame": [
-        32,
-        48
+        80,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "coconut.png",
-            "at": [
-              10,
-              15
-            ]
-          },
-          {
-            "hand": "coconut.png",
-            "at": [
-              16,
-              15
-            ]
-          },
-          {
-            "hand": "coconut.png",
-            "at": [
-              13,
-              18
-            ]
+            "hand": "palm_coconuts_3.png"
           }
         ]
       ]
@@ -205,17 +120,13 @@
     {
       "out": "structures/palm_nest.png",
       "frame": [
-        32,
-        48
+        80,
+        88
       ],
       "frames": [
         [
           {
-            "hand": "nest.png",
-            "at": [
-              11,
-              11
-            ]
+            "hand": "palm_nest.png"
           }
         ]
       ]
@@ -823,8 +734,8 @@
     {
       "out": "structures/espantapajaros.png",
       "frame": [
-        32,
-        40
+        40,
+        56
       ],
       "frames": [
         [
@@ -2276,23 +2187,16 @@
     {
       "out": "structures/mata_mango.png",
       "frame": [
-        32,
-        32
+        64,
+        72
       ],
       "frames": [
         [
           {
-            "hand": "mata_mango.png",
-            "rect": [
-              0,
-              0,
-              32,
-              32
-            ]
+            "hand": "mata_mango.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/casa_farero.png",
@@ -3182,23 +3086,16 @@
     {
       "out": "structures/casuarinas.png",
       "frame": [
-        48,
-        48
+        96,
+        104
       ],
       "frames": [
         [
           {
-            "hand": "casuarinas.png",
-            "rect": [
-              0,
-              0,
-              48,
-              48
-            ]
+            "hand": "casuarinas.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/campo_de_restos.png",

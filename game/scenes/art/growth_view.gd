@@ -131,11 +131,12 @@ func is_covered(cell: Vector2i) -> bool:
 
 
 # The body or thing `node` stands for, or null for one that is not drawn or that nobody has found yet:
-# of the things that can be used, only the pick-ups.
+# of the things that can be used, only the pick-ups. A gull up in its palm (las-matas-de-verdad) is not
+# at the trunk's foot, where its position is, so it opens nothing there.
 static func thing_of(node: Node) -> Node2D:
 	if node is Interactable:
 		return node.get_parent() as WorldItem
 	if node is Creature:
 		var look := node.get_node_or_null(CREATURE_LOOK) as CreatureLook
-		return node as Node2D if look == null or look.sprite.visible else null
+		return node as Node2D if look == null or (look.sprite.visible and not look.is_up()) else null
 	return node as Node2D

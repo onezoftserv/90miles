@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Resource_palm_w"]
 script = ExtResource("2_prop")
 texture = ExtResource("3_palm_bowed")
-at = Vector2(40, 40)
+at = Vector2(44, 88)
 
 [sub_resource type="Resource" id="Resource_phone"]
 script = ExtResource("2_prop")

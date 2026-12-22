@@ -164,8 +164,8 @@ func test_the_numbers_keep_the_lean_small_and_the_sway_whole_in_a_day() -> void:
 	assert_gt(tuning.palm_lean_ease_s, 0.0)
 	var sways: float = DayClock.DAY_S / tuning.palm_sway_period_s
 	assert_almost_eq(sways, roundf(sways), 0.001, "D5: %.3f sways a day, a whole number" % sways)
-	var crown: Vector2 = PalmWind.crown_offset(Vector2(0.0, -48.0), tuning.palm_lean_rad)
-	assert_between(crown.x, 3.0, 6.0, "the top of a 48 px palm moves 3 to 6 px")
+	var crown: Vector2 = PalmWind.crown_offset(StructureArtData.standard().nest_point * Vector2.DOWN, tuning.palm_lean_rad)
+	assert_between(crown.x, 4.0, 8.0, "the crown of a palm three people tall moves 4 to 8 px")
 
 
 func test_the_crown_offset_keeps_the_trunk_base_and_moves_the_crown_downwind() -> void:
@@ -224,13 +224,14 @@ func test_a_palm_look_leans_its_palm_and_coconuts_together_in_the_brisa_and_stan
 	assert_eq(palm.position, Vector2(200.0, 136.0), "the palm never moves")
 	assert_eq(look.position, Vector2.ZERO, "nor its look")
 	var nest: Vector2 = look.nest_point()
-	assert_almost_eq(nest.x, palm.global_position.x + StructureArtData.standard().nest_point.length() * sin(look.lean_skew), EPSILON, "the nest point leans with the crown")
-	assert_gt(nest.x, palm.global_position.x, "east of the trunk base")
+	var upright: Vector2 = StructureArtData.standard().perch_point(look.palm_look)
+	assert_almost_eq(nest.x, palm.global_position.x + upright.x - upright.y * sin(look.lean_skew), 0.01, "the nest point leans with the crown")
+	assert_gt(nest.x, palm.global_position.x + upright.x, "further east than on an upright palm")
 	WeatherManager.sky.weather.start_weather(&"calm")
 	look = _look(palm)
 	assert_eq(look.still.skew, 0.0, "calm again: upright")
 	assert_eq(look.coconuts.skew, 0.0)
-	assert_eq(look.nest_point(), palm.global_position + StructureArtData.standard().nest_point, "the nest point back over the base")
+	assert_eq(look.nest_point(), palm.global_position + upright, "the nest point back where it was")
 
 
 func test_with_reduced_flashes_a_palm_holds_its_lean() -> void:
@@ -293,7 +294,7 @@ func test_a_solo_players_perched_gull_stays_on_the_nest_of_a_leaning_palm() -> v
 	assert_gt(look.lean_skew, 0.0, "the palm leans")
 	assert_almost_eq(feet.x, look.nest_point().x, 0.01, "the feet on the leaning nest, across")
 	assert_almost_eq(feet.y, look.nest_point().y, 0.01, "and up")
-	assert_gt(feet.x, palm.global_position.x + 2.0, "east of the trunk base")
+	assert_gt(feet.x, palm.global_position.x + StructureArtData.standard().perch_point(look.palm_look).x + 2.0, "further east than on an upright palm")
 	assert_eq(gull.position, at, "the synced position untouched")
 	WeatherManager.sky.weather.start_weather(&"calm")
 	look = _look(palm)

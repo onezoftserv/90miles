@@ -6,17 +6,21 @@ extends Resource
 
 const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 
-## The palm, 32x48, its trunk base at the bottom-centre. It is palm look 0.
+## The palm, three people tall (80x88, las-matas-de-verdad), its trunk base at the bottom-centre. It
+## is palm look 0.
 @export var palm: Texture2D
-## The redrawn palm looks (art-prop-polish D4, owner QP1 (a)), lit from the upper left like `palm`:
-## look i is palm_looks[i - 1]. Each is 32x48 with the same trunk base and its crown round
-## `nest_point`, so every look takes the coconut and nest overlays below.
+## The other palm looks (art-prop-polish D4, owner QP1 (a)), lit from the upper left like `palm`:
+## look i is palm_looks[i - 1]. Each has the same frame and the same trunk base; its trunk leans its
+## own way, so its crown is `palm_crowns[i]` from look 0's.
 @export var palm_looks: Array[Texture2D] = []
-## Overlays on the palm's frame for 1, 2 and 3 coconuts, in that order.
+## las-matas-de-verdad: how far each look's crown is from look 0's (zero for look 0). The overlays and
+## the perched gull move by it.
+@export var palm_crowns: Array[Vector2] = []
+## Overlays on look 0's frame for 1, 2 and 3 coconuts, in that order.
 @export var coconut_overlays: Array[Texture2D] = []
-## The gull nest overlay, on the palm's frame.
+## The gull nest overlay, on look 0's frame.
 @export var nest: Texture2D
-## Where a perched gull stands, from the trunk base: the middle of the nest.
+## Where a perched gull stands on look 0, from the trunk base: in the nest.
 @export var nest_point: Vector2
 ## FIRE_LIT (a 4-frame flicker) and FIRE_OUT (embers).
 @export var fire: SpriteFrames
@@ -88,6 +92,16 @@ func palm_texture(look: int) -> Texture2D:
 	if look >= 1 and look <= palm_looks.size():
 		return palm_looks[look - 1]
 	return palm
+
+
+## How far the crown of palm look `look` is from look 0's; zero for a look the table does not hold.
+func palm_crown(look: int) -> Vector2:
+	return palm_crowns[look] if look >= 0 and look < palm_crowns.size() else Vector2.ZERO
+
+
+## Where a gull perches on palm look `look` standing upright, from the trunk base.
+func perch_point(look: int) -> Vector2:
+	return nest_point + palm_crown(look)
 
 
 ## The one-frame sprite of `kind`, or null when the kind draws nothing of its own.

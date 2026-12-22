@@ -14,15 +14,17 @@ extends RefCounted
 const LAND_LAYERS: Array[StringName] = [TerrainArt.SAND, TerrainArt.DUNE, TerrainArt.PLAIN, TerrainArt.BRUSH]
 const SHORE: StringName = &"Shore"
 const DECALS: StringName = &"Decals"
-## decals/decal_tiles.tres: the tide pool, and the shade corner set whose row 4 starts with a palm's
-## foot shade (design.md K36, K39).
+## decals/decal_tiles.tres: the tide pool, and the shade corner set whose row 4 holds the foot shade of
+## a thing one tile wide and the crown shade, two tiles wide, of a palm or a tree (design.md K36, K39;
+## las-matas-de-verdad).
 const POOL_SOURCE: int = 0
 const SHADE_SOURCE: int = 1
 ## The pebble decals at the foot of a straight rock seam (art-terrain-polish D6), by the rock
 ## cell's own plain mask: the tile whose stones sit in the sand strip that seam leaves.
 const PEBBLE_SOURCE: int = 2
 const PEBBLE_SIDE: Dictionary[int, Vector2i] = {10: Vector2i(0, 0), 5: Vector2i(1, 0), 12: Vector2i(2, 0), 3: Vector2i(3, 0)}
-const PALM_SHADE: Vector2i = Vector2i(0, 4)
+const FOOT_SHADE: Vector2i = Vector2i(0, 4)
+const CROWN_SHADE: Vector2i = Vector2i(1, 4)
 ## Under a shelter (art-prop-polish D5) the shaded cells take the hut shade of decals/shade.png:
 ## one corner set per depth band from the hut's north edge, starting on this row, darkest under the
 ## roof and fading south; a deeper cell takes the last band.
@@ -315,8 +317,8 @@ func _work_shore(dirty: Dictionary[Vector2i, bool]) -> void:
 	phase_bytes = SeaMask.phase_bytes(art_key, size, grid, pools, shore)
 
 
-# Tide pools, then the shade of shaded cells as a corner set, then a foot shade under each palm,
-# the workbench and each tree whose cell holds no decal yet, then the pebbles. The raft and its site cast
+# Tide pools, then the shade of shaded cells as a corner set, then a crown shade under each palm,
+# a foot shade under the workbench and a crown shade under each tree whose cell holds no decal yet, then the pebbles. The raft and its site cast
 # their own WIDE drop shadow from their look (art-terrain-polish D3), so no decal lies under them.
 # Only the pebbles read the terrain, so only they follow a change.
 func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
@@ -345,10 +347,11 @@ func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
 			_put(DECALS, cell, Vector3i(SHADE_SOURCE, mask % TerrainArt.COLUMNS, mask / TerrainArt.COLUMNS))
 	for foot: Vector2i in palms + spots:
 		if foot.x >= 0 and not into.has(foot):
-			_put(DECALS, foot, Vector3i(SHADE_SOURCE, PALM_SHADE.x, PALM_SHADE.y))
+			var shade: Vector2i = CROWN_SHADE if palms.has(foot) else FOOT_SHADE
+			_put(DECALS, foot, Vector3i(SHADE_SOURCE, shade.x, shade.y))
 	for foot: Vector2i in growth:
 		if growth[foot].z > 0 and not into.has(foot):
-			_put(DECALS, foot, Vector3i(SHADE_SOURCE, PALM_SHADE.x, PALM_SHADE.y))
+			_put(DECALS, foot, Vector3i(SHADE_SOURCE, CROWN_SHADE.x, CROWN_SHADE.y))
 	for cell: Vector2i in grid.cells:
 		var side: Vector2i = _pebble_side(cell, grid, pools)
 		if side.x >= 0 and has_pebbles(art_key, cell) and not into.has(cell):
