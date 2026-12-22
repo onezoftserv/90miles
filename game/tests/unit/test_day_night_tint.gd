@@ -47,11 +47,12 @@ func _ramp_base(row: int) -> Color:
 
 
 func test_at_dusk_the_tinted_sea_stays_blue() -> void:
-	var dusk: Color = sky.tuning.phase_tints[DataEnums.DayPhase.DUSK]
 	var steps: Dictionary = TerrainArt.data().depth_steps
-	for kind: DataEnums.Terrain in [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS]:
-		var tinted: Color = _ramp_base(int(steps[kind])) * dusk
-		assert_gt(tinted.b, tinted.g, "%s at dusk: blue is its strongest channel, not teal (%s)" % [DataEnums.Terrain.keys()[kind], tinted])
+	# el-tiempo-se-ve-venir: at its first colour and at the one it slides to.
+	for dusk: Color in [sky.tuning.phase_tints[DataEnums.DayPhase.DUSK], sky.tuning.dusk_end]:
+		for kind: DataEnums.Terrain in [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS]:
+			var tinted: Color = _ramp_base(int(steps[kind])) * dusk
+			assert_gt(tinted.b, tinted.g, "%s at dusk: blue is its strongest channel, not teal (%s)" % [DataEnums.Terrain.keys()[kind], tinted])
 
 
 func test_night_is_dark_but_readable() -> void:

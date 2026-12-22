@@ -46,6 +46,7 @@ duration_s = Vector2(60, 75)
 threat_multiplier = 0.5
 shark_multiplier = 0.5
 squall_damage_multiplier = 0.5
+launch_sound_id = &"launch_raft"
 id = &"wreck_repair"
 name_es = "La lancha varada"
 name_en = "The stranded launch"

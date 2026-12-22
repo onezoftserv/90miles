@@ -109,3 +109,29 @@ func test_solo_laying_them_moves_nothing_else() -> void:
 	for item: WorldItem in laid:
 		assert_eq(item.count, 1, "one plant a cell, whatever the party")
 	NetManager.leave()
+
+
+## The island before is cleared in the same frame the next one is laid: its pick-ups are still in the
+## tree, on their way out, and must not push this island's plants off their cells.
+func test_solo_what_lay_on_the_island_before_moves_no_plant() -> void:
+	NetManager.start_solo()
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	var layout := _layout(SANDBAR)
+	var built := IslandLayout.build(layout)
+	var plan: Array[Dictionary] = Matas.plan_for(built, layout, 1, tuning)
+	assert_false(plan.is_empty())
+	for entry: Dictionary in plan:
+		session.spawn_pickup(&"salt", 1, IslandLayout.cell_center(entry["cell"]))
+	for node: Node in session.pickups.get_children():
+		node.queue_free()
+	var laid: Array[WorldItem] = Matas.furnish(session, built, layout, 1)
+	var cells: Array[Vector2i] = []
+	for item: WorldItem in laid:
+		cells.append(Vector2i((item.position / float(IslandLayout.TILE)).floor()))
+	var planned: Array[Vector2i] = []
+	for entry: Dictionary in plan:
+		planned.append(entry["cell"])
+	assert_eq(cells, planned, "the plants of this island's own seed")
+	NetManager.leave()

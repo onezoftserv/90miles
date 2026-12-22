@@ -396,6 +396,9 @@ enum BossKind {
 @export_group("Boss")
 ## CREATURE is a bodied boss; WEATHER and CROSSING are proxies. The chain's boss is ChainData.boss_id.
 @export var boss_kind: BossKind = BossKind.NONE
+## lo-que-hace-el-jefe: what its bar says it is doing (Spanish, English), by its brain's state in lower
+## case, then &"asleep", &"windup" (about to hit), &"enraged" (under half its health) and &"default" for any other moment.
+@export var bar_lines: Dictionary[StringName, PackedStringArray] = {}
 ## WEATHER proxies only: the WeatherData id that runs the fight (hurricane).
 @export var boss_weather_id: StringName = &""
 ## DialogueData id played at the encounter (beat_boss_<id>).

@@ -180,6 +180,18 @@ enum DumpTrigger {
 ## Chance (0..1) that starting the route alerts patrols.
 @export var patrol_alert_chance: float = 0.0
 
+@export_group("Sounds")
+## la-balsa-suena: what is heard as it leaves the beach; empty is heard leaving in silence.
+@export var launch_sound_id: StringName = &""
+## What it sounds like under way (a motor's loop, or an oar, a breath or a dolphin again and again), or null.
+@export var ride_voice: PlaceVoice = null
+## What a hit on it sounds like when it is not made of planks (a car, a turtle); empty for the wood's own.
+@export var hit_sound_id: StringName = &""
+## A stroke of whoever paddles it.
+@export var paddle_sound_id: StringName = &"paddle_dip"
+## A step on its deck.
+@export var deck_step_id: StringName = &"step_wood"
+
 
 ## el-nido: whether the route's carrier has a nest to dig up on its island.
 func has_nest() -> bool:

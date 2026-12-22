@@ -139,9 +139,10 @@ func test_no_warning_length_is_silent_rather_than_a_division_by_zero() -> void:
 # --- ambience (audio "Ambience follows place, time and weather") ------------------------------------
 
 # 2026-12-12, change el-ambiente: re-pinned on purpose, an island day is the sea and the day birds.
+# 2026-12-22, change lo-que-trae-la-mar: re-pinned on purpose, a crossing by night adds the water on the planks.
 func test_an_island_day_is_the_sea_and_the_birds() -> void:
 	var levels: Dictionary[StringName, float] = RunAmbience.levels(false, DataEnums.DayPhase.DAY, false, bank)
-	assert_eq(levels, {&"sea": bank.sea_island, &"wind": 0.0, &"night": 0.0, &"birds_day": bank.birds_day_level, &"rain": 0.0} as Dictionary[StringName, float])
+	assert_eq(levels, {&"sea": bank.sea_island, &"wind": 0.0, &"night": 0.0, &"birds_day": bank.birds_day_level, &"sea_laps": 0.0, &"rain": 0.0} as Dictionary[StringName, float])
 
 
 func test_an_island_night_adds_the_night() -> void:
@@ -153,7 +154,7 @@ func test_an_island_night_adds_the_night() -> void:
 
 func test_a_crossing_is_louder_sea_and_wind_and_no_insects() -> void:
 	var levels: Dictionary[StringName, float] = RunAmbience.levels(true, DataEnums.DayPhase.NIGHT, false, bank)
-	assert_eq(levels, {&"sea": bank.sea_crossing, &"wind": bank.wind_crossing, &"night": 0.0, &"birds_day": 0.0, &"rain": 0.0} as Dictionary[StringName, float])
+	assert_eq(levels, {&"sea": bank.sea_crossing, &"wind": bank.wind_crossing, &"night": 0.0, &"birds_day": 0.0, &"sea_laps": bank.laps_night_level, &"rain": 0.0} as Dictionary[StringName, float])
 
 
 func test_a_squall_raises_the_wind_on_an_island_and_at_sea() -> void:

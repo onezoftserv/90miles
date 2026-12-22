@@ -179,6 +179,12 @@ func test_the_hosts_strike_is_marked_and_falls_on_the_clients_screen_at_the_same
 	assert_true(own.view.bolts.has(strike), "to the bolt")
 	if own.view.bolts.has(strike):
 		assert_eq(own.view.bolts[strike]["point"], host_marks[0]["point"])
+	# el-tiempo-se-ve-venir: and burns the same spot of ground on both screens, with nothing sent for it.
+	assert_eq(own.view.scorches.spots.size(), 1, "the ground is burnt on Papo's screen")
+	assert_eq(keeper.view.scorches.spots.size(), 1, "and on the host's")
+	if own.view.scorches.spots.size() == 1 and keeper.view.scorches.spots.size() == 1:
+		assert_eq(own.view.scorches.spots[0]["point"], keeper.view.scorches.spots[0]["point"], "in the same place")
+		assert_eq(own.view.scorches.spots[0]["strike"], keeper.view.scorches.spots[0]["strike"], "with the same look")
 	assert_eq(LightningView.bolt_seed(own.journey_index, strike), LightningView.bolt_seed(keeper.journey_index, strike), "the same jags on both screens")
 	assert_eq(own.strikes, keeper.strikes)
 	assert_almost_eq(yuni.meters.health, health - HARM, 0.01, "Yuni struck on the host")

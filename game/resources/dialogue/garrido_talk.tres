@@ -333,10 +333,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_garrido_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_turbonada_b"
+speaker_id = &"garrido"
+text_es = "Se comunica que la presente lluvia carece de permiso. Se tolera, por hoy."
+text_en = "Be advised that the present rain has no permit. It is tolerated, for today."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_garrido_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_neblina_b"
+speaker_id = &"garrido"
+text_es = "Este oficial no alcanza a ver su propio uniforme. Se ruega al público saludarlo igualmente."
+text_en = "This officer is unable to see his own uniform. The public is asked to salute it regardless."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_garrido_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_caloron_b"
+speaker_id = &"garrido"
+text_es = "El uniforme no contempla el verano. Se elevó la queja. Se devolvió la queja."
+text_en = "The uniform makes no provision for summer. A complaint was filed. The complaint was returned."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_garrido_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_acta_b"
+speaker_id = &"garrido"
+text_es = "Su planilla obra en mi poder. Le falta una firma. Se ruega no escaparse antes de firmar."
+text_en = "Your form is in my possession. It lacks a signature. Kindly do not escape before signing."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_noticias_murio"), SubResource("Line_garrido_noticias_turbonada"), SubResource("Line_garrido_noticias_neblina"), SubResource("Line_garrido_noticias_caloron"), SubResource("Line_garrido_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_noticias_murio"), SubResource("Line_garrido_noticias_turbonada"), SubResource("Line_garrido_noticias_turbonada_b"), SubResource("Line_garrido_noticias_neblina"), SubResource("Line_garrido_noticias_neblina_b"), SubResource("Line_garrido_noticias_caloron"), SubResource("Line_garrido_noticias_caloron_b"), SubResource("Line_garrido_noticias_acta"), SubResource("Line_garrido_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")
