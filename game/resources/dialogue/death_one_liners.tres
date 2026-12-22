@@ -410,9 +410,273 @@ state = &"waterspout"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_death_waterspout_1"), SubResource("Line_death_waterspout_2")])
 
+[sub_resource type="Resource" id="Line_death_raid_crab_1"]
+script = ExtResource("3_dl")
+id = &"death_raid_crab_1"
+speaker_id = &"narrator"
+text_es = "Salieron to's juntos, como cuando llega el pollo a la bodega. El pollo eras tú."
+text_en = "They all came out at once, like when chicken reaches the bodega. You were the chicken."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_raid_crab_2"]
+script = ExtResource("3_dl")
+id = &"death_raid_crab_2"
+speaker_id = &"narrator"
+text_es = "Los coloraos llegaron en marcha, sin consigna y sin merienda. La merienda la pusiste tú."
+text_en = "The red ones came marching, no slogan and no snack. You brought the snack."
+emotion = 6
+
+[sub_resource type="Resource" id="State_raid_crab"]
+script = ExtResource("2_ds")
+state = &"raid_crab"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_raid_crab_1"), SubResource("Line_death_raid_crab_2")])
+
+[sub_resource type="Resource" id="Line_death_perro_jibaro_1"]
+script = ExtResource("3_dl")
+id = &"death_perro_jibaro_1"
+speaker_id = &"narrator"
+text_es = "Los perros del hotel no aceptan pesos cubanos. Cobraron en carne."
+text_en = "The hotel's dogs don't take Cuban pesos. They charged in meat."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_perro_jibaro_2"]
+script = ExtResource("3_dl")
+id = &"death_perro_jibaro_2"
+speaker_id = &"narrator"
+text_es = "Primero uno por alante, después dos por atrás: ni en la guagua lo rodean a uno tan bien."
+text_en = "First one in front, then two behind: not even on the guagua do they close in so well."
+emotion = 6
+
+[sub_resource type="Resource" id="State_perro_jibaro"]
+script = ExtResource("2_ds")
+state = &"perro_jibaro"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_perro_jibaro_1"), SubResource("Line_death_perro_jibaro_2")])
+
+[sub_resource type="Resource" id="Line_death_morena_1"]
+script = ExtResource("3_dl")
+id = &"death_morena_1"
+speaker_id = &"narrator"
+text_es = "Metió la pata en el hueco de otro. La morena no permuta."
+text_en = "Stuck a foot in somebody else's hole. The moray doesn't swap homes."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_morena_2"]
+script = ExtResource("3_dl")
+id = &"death_morena_2"
+speaker_id = &"narrator"
+text_es = "Avisó con burbujas, que es más de lo que avisa la empresa eléctrica."
+text_en = "It gave warning with bubbles, which is more than the electric company does."
+emotion = 6
+
+[sub_resource type="Resource" id="State_morena"]
+script = ExtResource("2_ds")
+state = &"morena"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_morena_1"), SubResource("Line_death_morena_2")])
+
+[sub_resource type="Resource" id="Line_death_el_viejo_1"]
+script = ExtResource("3_dl")
+id = &"death_el_viejo_1"
+speaker_id = &"narrator"
+text_es = "El Viejo lleva sesenta años en el mismo puesto y no se lo suelta a nadie."
+text_en = "El Viejo has held the same post for sixty years and won't give it up to anybody."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_el_viejo_2"]
+script = ExtResource("3_dl")
+id = &"death_el_viejo_2"
+speaker_id = &"narrator"
+text_es = "Quiso resolver un bote y el dueño estaba en casa."
+text_en = "Went to resolver a boat, and the owner was home."
+emotion = 6
+
+[sub_resource type="Resource" id="State_el_viejo"]
+script = ExtResource("2_ds")
+state = &"el_viejo"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_el_viejo_1"), SubResource("Line_death_el_viejo_2")])
+
+[sub_resource type="Resource" id="Line_death_cocodrilo_1"]
+script = ExtResource("3_dl")
+id = &"death_cocodrilo_1"
+speaker_id = &"narrator"
+text_es = "El tronco tenía ojos. Eso no lo decía el mapa."
+text_en = "The log had eyes. The map never mentioned that."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_cocodrilo_2"]
+script = ExtResource("3_dl")
+id = &"death_cocodrilo_2"
+speaker_id = &"narrator"
+text_es = "Se lo llevó un cocodrilo canal abajo, sin carta de invitación ni na'."
+text_en = "A crocodile took this one down the channel, no letter of invitation or anything."
+emotion = 6
+
+[sub_resource type="Resource" id="State_cocodrilo"]
+script = ExtResource("2_ds")
+state = &"cocodrilo"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_cocodrilo_1"), SubResource("Line_death_cocodrilo_2")])
+
+[sub_resource type="Resource" id="Line_death_boa_1"]
+script = ExtResource("3_dl")
+id = &"death_boa_1"
+speaker_id = &"narrator"
+text_es = "El único abrazo de to' el viaje, y se lo dio un majá."
+text_en = "The only hug of the whole trip, and it came from a boa."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_boa_2"]
+script = ExtResource("3_dl")
+id = &"death_boa_2"
+speaker_id = &"narrator"
+text_es = "Apretaba más que la situación, y eso ya es apretar."
+text_en = "It squeezed harder than the situation, and that's saying a lot."
+emotion = 6
+
+[sub_resource type="Resource" id="State_boa"]
+script = ExtResource("2_ds")
+state = &"boa"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_boa_1"), SubResource("Line_death_boa_2")])
+
+[sub_resource type="Resource" id="Line_death_alacran_1"]
+script = ExtResource("3_dl")
+id = &"death_alacran_1"
+speaker_id = &"narrator"
+text_es = "Debajo de cada piedra hay uno mirando. Este además picaba."
+text_en = "There's one watching under every stone. This one also stung."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_alacran_2"]
+script = ExtResource("3_dl")
+id = &"death_alacran_2"
+speaker_id = &"narrator"
+text_es = "Dicen que el alacrán cubano no mata. Dicen tantas cosas."
+text_en = "They say the Cuban scorpion doesn't kill. They say so many things."
+emotion = 6
+
+[sub_resource type="Resource" id="State_alacran"]
+script = ExtResource("2_ds")
+state = &"alacran"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_alacran_1"), SubResource("Line_death_alacran_2")])
+
+[sub_resource type="Resource" id="Line_death_el_tigre_1"]
+script = ExtResource("3_dl")
+id = &"death_el_tigre_1"
+speaker_id = &"narrator"
+text_es = "El Tigre come de to': gomas, latas y gente apurada."
+text_en = "El Tigre eats anything: tires, cans and people in a hurry."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_el_tigre_2"]
+script = ExtResource("3_dl")
+id = &"death_el_tigre_2"
+speaker_id = &"narrator"
+text_es = "Se comió hasta la chapa. Por fin alguien que no deja sobras."
+text_en = "It even ate the license plate. At last, somebody who leaves no scraps."
+emotion = 6
+
+[sub_resource type="Resource" id="State_el_tigre"]
+script = ExtResource("2_ds")
+state = &"el_tigre"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_el_tigre_1"), SubResource("Line_death_el_tigre_2")])
+
+[sub_resource type="Resource" id="Line_death_cornuda_1"]
+script = ExtResource("3_dl")
+id = &"death_cornuda_1"
+speaker_id = &"narrator"
+text_es = "Le dio tres vueltas, como a un trámite, y a la cuarta lo resolvió."
+text_en = "It went around three times, like paperwork, and on the fourth it was settled."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_cornuda_2"]
+script = ExtResource("3_dl")
+id = &"death_cornuda_2"
+speaker_id = &"narrator"
+text_es = "Tenía un ojo a cada lao y no le perdió ni pie ni pisada."
+text_en = "An eye on each side, and it never lost sight of a single stroke."
+emotion = 6
+
+[sub_resource type="Resource" id="State_cornuda"]
+script = ExtResource("2_ds")
+state = &"cornuda"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_cornuda_1"), SubResource("Line_death_cornuda_2")])
+
+[sub_resource type="Resource" id="Line_death_tiburon_toro_1"]
+script = ExtResource("3_dl")
+id = &"death_tiburon_toro_1"
+speaker_id = &"narrator"
+text_es = "Un tiburón en el río. Ni pa' eso respetan la zona."
+text_en = "A shark in the river. They don't even stick to their zone for that."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_tiburon_toro_2"]
+script = ExtResource("3_dl")
+id = &"death_tiburon_toro_2"
+speaker_id = &"narrator"
+text_es = "El agua dulce tenía dueño, y no era Acueducto."
+text_en = "The fresh water had an owner, and it wasn't the water company."
+emotion = 6
+
+[sub_resource type="Resource" id="State_tiburon_toro"]
+script = ExtResource("2_ds")
+state = &"tiburon_toro"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_tiburon_toro_1"), SubResource("Line_death_tiburon_toro_2")])
+
+[sub_resource type="Resource" id="Line_death_serpiente_1"]
+script = ExtResource("3_dl")
+id = &"death_serpiente_1"
+speaker_id = &"narrator"
+text_es = "Tan bonita, con sus rayitas. Así venía el discurso también."
+text_en = "So pretty, with its little stripes. So was the speech."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_serpiente_2"]
+script = ExtResource("3_dl")
+id = &"death_serpiente_2"
+speaker_id = &"narrator"
+text_es = "La mordida ni se sintió. Lo malo vino después, como con las reformas."
+text_en = "The bite was barely felt. The bad part came later, as with the reforms."
+emotion = 6
+
+[sub_resource type="Resource" id="State_serpiente"]
+script = ExtResource("2_ds")
+state = &"serpiente"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_serpiente_1"), SubResource("Line_death_serpiente_2")])
+
+[sub_resource type="Resource" id="Line_death_creature_1"]
+script = ExtResource("3_dl")
+id = &"death_creature_1"
+speaker_id = &"narrator"
+text_es = "Aquí hasta los bichos tienen su cuota, y hoy tocaba gente."
+text_en = "Around here even the critters have a quota, and today it was people."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_creature_2"]
+script = ExtResource("3_dl")
+id = &"death_creature_2"
+speaker_id = &"narrator"
+text_es = "Lo mató un bicho que ni sabía de política. Al menos no fue personal."
+text_en = "Killed by a critter that knew nothing about politics. At least it wasn't personal."
+emotion = 6
+
+[sub_resource type="Resource" id="State_creature"]
+script = ExtResource("2_ds")
+state = &"creature"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_creature_1"), SubResource("Line_death_creature_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de muerte (borrador)"
 kind = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning"), SubResource("State_waterspout")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning"), SubResource("State_waterspout"), SubResource("State_raid_crab"), SubResource("State_perro_jibaro"), SubResource("State_morena"), SubResource("State_el_viejo"), SubResource("State_cocodrilo"), SubResource("State_boa"), SubResource("State_alacran"), SubResource("State_el_tigre"), SubResource("State_cornuda"), SubResource("State_tiburon_toro"), SubResource("State_serpiente"), SubResource("State_creature")])
 id = &"death_one_liners"
