@@ -14,4 +14,4 @@ Work: 90 Millas stone grounds and cave chamber (el-farallon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: penon.png, farallon.png and chinas.png (the bare rock with soil and grass, the cliff's broken teeth and the pebbles, 16 corner shapes by 6 variants each); tide_chamber.png (the cave's low-tide chamber, dry and under water, 16 shapes by the sides on which it goes on). Drawn whole on the master palette in tools/art/fixes/terrain/ and copied as they are by tools/art/terrain.py
+Files: penon.png, farallon.png and chinas.png (the bare rock with soil and grass, the cliff's broken teeth and the pebbles, 16 corner shapes by 6 variants each); tide_chamber.png (the cave's low-tide chamber, dry and under water, 16 shapes by the sides on which it goes on); trocha.png (the trail the machete cuts through the mangrove: trodden mud with cut stems, 16 shapes by the sides on which it goes on, two sets of marks). Drawn whole on the master palette in tools/art/fixes/terrain/ and copied as they are by tools/art/terrain.py

@@ -6,16 +6,17 @@ extends Node
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
 ##       res://tests/manual/capture_islands.tscn -- --chain=mangrove_maze --island=3 [--variant=rio] \
 ##       [--pieces=la_boda,la_cola] [--clock=120] [--seed=7] [--settle=120] [--suffix=_noche] [--out=user://] \
-##       [--at=lighthouse_tower] [--flags=caridad_lamp]
+##       [--at=lighthouse_tower] [--flags=caridad_lamp] [--trail=14]
 ## `clock` is the second of the day (dawn 50, noon 120, night 470); `pieces` are set pieces that roll;
-## `at` stands the player two tiles south of a POI, or of a cell `x,y`, for the frame; `flags` are run flags set on arrival.
+## `at` stands the player two tiles south of a POI, or of a cell `x,y`, for the frame; `flags` are run flags set on arrival;
+## `trail` cuts that many cells of the mangrove east of the player, as the machete does.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 ## Frames for the ground, the looks and the picture to be drawn.
 const DRAW_FRAMES: int = 60
 
 var options: Dictionary[String, String] = {
-	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "at": "", "flags": "", "out": "user://",
+	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "at": "", "flags": "", "trail": "0", "out": "user://",
 }
 
 
@@ -56,6 +57,7 @@ func _main() -> void:
 	var spot: Vector2i = Vector2i(int(cell[0]), int(cell[1])) if cell.size() == 2 else shell.island.built.poi_cells.get(StringName(options["at"]), Vector2i(-1, -1))
 	if spot.x >= 0:
 		shell.session.body(1).global_position = IslandLayout.cell_center(spot + Vector2i(0, 2))
+	_cut_trail(shell, int(options["trail"]))
 	await _wait(int(options["settle"]))
 	var view := SubViewport.new()
 	view.size = shell.island.built.size * IslandLayout.TILE
@@ -76,6 +78,27 @@ func _main() -> void:
 	print("CAPTURE ", ProjectSettings.globalize_path(file), ".png ", view.size)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	get_tree().quit()
+
+
+# A winding trail of `length` cells from the mangrove cell nearest to the player.
+func _cut_trail(shell: GameShell, length: int) -> void:
+	var keeper := TrochaKeeper.of(shell.session)
+	if keeper == null or length <= 0:
+		return
+	var from: Vector2i = shell.session.body(1).cell()
+	var at := Vector2i(-1, -1)
+	for cell: Vector2i in keeper.ground.cells:
+		if keeper.ground.terrain_at(cell) == keeper.tuning.cut_terrain and (at.x < 0 or cell.distance_squared_to(from) < at.distance_squared_to(from)):
+			at = cell
+	for step: int in length:
+		keeper._add(at)
+		var ways: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+		if step % 5 >= 3:
+			ways = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]
+		for way: Vector2i in ways:
+			if not keeper.is_cut(at + way) and keeper.ground.terrain_at(at + way) == keeper.tuning.cut_terrain:
+				at += way
+				break
 
 
 func _wait(frames: int) -> void:

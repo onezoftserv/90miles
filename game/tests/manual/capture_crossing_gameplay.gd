@@ -10,6 +10,7 @@ extends Node
 ## Writes <dir>/gameplay_<name>.png (default dir: user://crossing_gameplay_captures).
 ## With `--sea` it saves the waterspout and the sargassum instead, ahead of the raft, beside it and
 ## past it, and a long line spoken aboard.
+## With `--swell` it saves a swell coming in from the west and rolling on under the raft.
 ## With `--fauna=<id>` it saves a crossing with nothing on it but that creature, every 2 s.
 ## With `rolled` set (capture_crossing_timeline.tscn) it keeps the shell's rolled plan instead, rides
 ## it idle and prints the timeline second by second: what is on the sea and the rider's choices then
@@ -25,6 +26,7 @@ const K := CrossingBeat.Kind
 
 var _out_dir: String = ProjectSettings.globalize_path("user://crossing_gameplay_captures")
 var _sea: bool = false
+var _swell: bool = false
 var _fauna: StringName = &""
 var _crossing: Crossing
 var _body: PlayerBody
@@ -35,6 +37,7 @@ func _ready() -> void:
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")
 		_sea = _sea or arg == "--sea"
+		_swell = _swell or arg == "--swell"
 		if arg.begins_with("--fauna="):
 			_fauna = StringName(arg.trim_prefix("--fauna="))
 	DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -61,6 +64,12 @@ func _ready() -> void:
 		return
 	if rolled:
 		await _timeline()
+		get_tree().quit()
+		return
+	if _swell:
+		for shot: int in 12:
+			await _until(4.0 + shot * 0.5)
+			_save("swell_%02d" % shot)
 		get_tree().quit()
 		return
 	if _sea:
@@ -158,6 +167,8 @@ func _launch_raft(session: CoopSession) -> Crossing:
 			]
 		if not _fauna.is_empty():
 			beats = []
+		if _swell:
+			beats = [CrossingBeat.create(8.0, K.SWELL, 0, CrossingBeat.Side.WEST)]
 		crossing.plan = CrossingPlan.create(30.0 if _fauna.is_empty() else 60.0, beats)
 	return crossing
 

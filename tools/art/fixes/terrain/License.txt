@@ -28,4 +28,4 @@ Work: 90 Millas stone grounds and cave chamber (el-farallon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: penon.png, farallon.png, chinas.png and tide_chamber.png (drawn whole on the master palette and copied as they are by the recipe's "copies")
+Files: penon.png, farallon.png, chinas.png, tide_chamber.png and trocha.png (drawn whole on the master palette and copied as they are by the recipe's "copies")
