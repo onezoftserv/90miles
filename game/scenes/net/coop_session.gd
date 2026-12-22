@@ -43,6 +43,8 @@ signal roster_updated
 signal lobby_received(in_run: bool)
 ## The host started the run (on every peer).
 signal run_started
+## seguir-juntos, host: a dropped player is about to be taken out of the run.
+signal player_leaving(peer_id: int, body: PlayerBody)
 ## A dropped player was removed and now counts as dead for the run (on every peer).
 signal removal_recorded(peer_id: int, player_name: String)
 ## A rejoined player took back its body: it now belongs to `new_peer` (on every peer).
@@ -231,6 +233,16 @@ var phase: Phase = Phase.RUN
 ## Host (el-ultimo-en-llegar): this run has its summary up. A dropped player still takes its body back
 ## and sees the summary; anyone else who joins waits in the lobby for the rematch, with no body.
 var run_over: bool = false
+## seguir-juntos, host: called once the host's player is in the run and before anybody else is, when the
+## run that begins is one left for later.
+var before_the_rest: Callable = Callable()
+## seguir-juntos: the run the lobby goes on with, {island, day, mine} (`mine`: this player was in it);
+## empty for a new one.
+var kept_run: Dictionary = {}
+## seguir-juntos, host: the ids of the players who were in it.
+var kept_ids: Dictionary[String, bool] = {}
+## seguir-juntos, client: the host left the run for later before it went away.
+var put_away: bool = false
 ## Where creature ids are read from (the game's content unless a test sets another).
 var creature_catalog: ContentCatalog = null
 ## Host time in seconds for the rate limits. Tests replace it.
@@ -279,6 +291,10 @@ var _spawn_peer: Dictionary[int, int] = {}
 var _removed: Array[String] = []
 ## Why each of them is gone, parallel to `_removed` (a DeathCause id).
 var _removed_causes: Array[StringName] = []
+# seguir-juntos, host: the peers whose player was given back the part the run kept.
+var _returned: Dictionary[int, bool] = {}
+# seguir-juntos, host: the peers who have not said that they heard the run is kept.
+var _unaware: Dictionary[int, bool] = {}
 var _joined: int = 0
 ## Host: numbers the pick-ups it spawns, so every peer gives a node the same name.
 var _pickup_serial: int = 0
@@ -373,11 +389,15 @@ func begin_run() -> bool:
 		return false
 	phase = Phase.RUN
 	_add_player(multiplayer.get_unique_id())
+	if before_the_rest.is_valid():
+		before_the_rest.call()
 	# Identified peers spawn in roster order; one still unidentified spawns when it asks.
 	for peer_id: int in roster:
 		if multiplayer.get_peers().has(peer_id):
 			_admit(peer_id)
 	run_begun.rpc()
+	if before_the_rest.is_valid():
+		_catch_up_all()
 	run_started.emit()
 	return true
 
@@ -460,15 +480,125 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		roster[sender] = free_name(player_name, roster)
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
+	if phase == Phase.LOBBY and not kept_run.is_empty():
+		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)))
 	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
 	# After the reply, whose owner map puts every body under its current peer (crossing-late-join).
-	if _started and phase == Phase.RUN and body(sender) != null and has_node(^"Routes"):
-		(get_node(^"Routes") as IslandRoutes).send_progress(sender)
-	if _started and phase == Phase.RUN and body(sender) != null:
-		_send_kills(sender)
-		_send_run_flags(sender)
-		join_state_sent.emit(sender)
+	if _started and phase == Phase.RUN:
+		_catch_up(sender)
 	_share_roster(sender)
+
+
+# seguir-juntos, host: the run was already going, so everybody from the lobby hears of it what anybody who
+# joins later does, once the island it began on is gone.
+func _catch_up_all() -> void:
+	await get_tree().process_frame
+	for peer_id: int in multiplayer.get_peers():
+		if roster.has(peer_id):
+			_catch_up(peer_id)
+
+
+# Host: what a peer whose player is in the run now has missed of it.
+func _catch_up(peer_id: int) -> void:
+	if body(peer_id) == null:
+		return
+	if has_node(^"Routes"):
+		(get_node(^"Routes") as IslandRoutes).send_progress(peer_id)
+	_send_kills(peer_id)
+	_send_run_flags(peer_id)
+	join_state_sent.emit(peer_id)
+
+
+## seguir-juntos, host: a player of the run being gone on with who may come back, by their id.
+func remember_player(id: String, secret_hash: PackedByteArray) -> void:
+	_identities.remember(id, secret_hash)
+	kept_ids[id] = true
+
+
+## Host: the player id `peer_id` plays under ("" for a guest), the hash of its secret, and the peer a
+## player id is played by (0 for nobody).
+func player_id_of(peer_id: int) -> String:
+	return _identities.id_of(peer_id)
+
+
+func player_hash_of(id: String) -> PackedByteArray:
+	return _identities.hash_of(id)
+
+
+func peer_playing(id: String) -> int:
+	return _identities.peer_for(id)
+
+
+## seguir-juntos, host: `peer_id`'s player has the part the run kept, so nothing its profile brings is
+## added to it.
+func note_returned(peer_id: int) -> void:
+	_returned[peer_id] = true
+
+
+## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`).
+func restore_removed(names: Array, causes: Array) -> void:
+	for index: int in names.size():
+		_removed.append(names[index])
+		_removed_causes.append(causes[index])
+
+
+## seguir-juntos, host: `removed_name` is among the players again, dead as they were.
+func forget_removed(removed_name: String) -> void:
+	_drop_removed(removed_name)
+	if not multiplayer.get_peers().is_empty():
+		receive_not_removed.rpc(removed_name)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_not_removed(removed_name: String) -> void:
+	if _is_from_host():
+		_drop_removed(removed_name)
+
+
+func _drop_removed(removed_name: String) -> void:
+	var at: int = _removed.find(removed_name)
+	if at >= 0:
+		_removed.remove_at(at)
+		_removed_causes.remove_at(at)
+
+
+## seguir-juntos, host: every client hears that the run is kept, before the host goes.
+func tell_put_away() -> void:
+	for peer_id: int in multiplayer.get_peers():
+		_unaware[peer_id] = true
+	if _unaware.is_empty():
+		return
+	receive_put_away.rpc()
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet != null:
+		enet.host.flush()
+
+
+## seguir-juntos, host: whether somebody still connected has not heard it yet.
+func waits_to_be_heard() -> bool:
+	for peer_id: int in multiplayer.get_peers():
+		if _unaware.has(peer_id):
+			return true
+	return false
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_put_away() -> void:
+	if _is_from_host():
+		put_away = true
+		note_put_away.rpc_id(HOST_ID)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func note_put_away() -> void:
+	if multiplayer.is_server():
+		_unaware.erase(multiplayer.get_remote_sender_id())
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_kept_run(island_index: int, day: int, mine: bool) -> void:
+	if _is_from_host():
+		kept_run = {"island": clampi(island_index, 1, MAX_ISLAND_INDEX), "day": maxi(day, 1), "mine": mine}
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -552,6 +682,7 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 	var meters := reclaimed.meters
 	if not (meters.downed or meters.last_stand or meters.dead):
 		reclaimed.set_downed(false)
+	PeerBook.move(_returned, old_peer, new_peer)
 	rebind_player.rpc(old_peer, new_peer)
 	receive_world_state.rpc_id(new_peer, join_state())
 	return true
@@ -1057,7 +1188,7 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT or plants.size() > Perfil.MAX_PLANTS:
 		return
 	var holder := body(multiplayer.get_remote_sender_id())
-	if holder == null:
+	if holder == null or _returned.has(multiplayer.get_remote_sender_id()):
 		return
 	Recuerdos.equip(holder, Recuerdos.checked(Array(ids)))
 	Herencia.apply(holder, row, recipes)
@@ -2092,6 +2223,8 @@ func _remove_player(peer_id: int) -> void:
 	var leaving := body(peer_id)
 	if leaving == null:
 		return
+	player_leaving.emit(peer_id, leaving)
+	_returned.erase(peer_id)
 	var last_position: Vector2 = leaving.position
 	# secret-cay: the secret never leaves the run with a removed player.
 	SecretRules.lay_down_for_leaver(self, peer_id, leaving, last_position)

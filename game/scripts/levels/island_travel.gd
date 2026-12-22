@@ -1126,7 +1126,8 @@ func land_again(landing: Dictionary) -> void:
 			arrivals[peer_id]["energy"] = player.meters.energy
 	var to: StringName = landing["to"]
 	var index: int = landing["index"]
-	session.travel_to.rpc(String(to), index, resolve(to, index).get("island_hash", ""), arrivals, landing["raft"])
+	# seguir-juntos: only here: whoever else comes in hears of the island as they do.
+	session.travel_to(String(to), index, resolve(to, index).get("island_hash", ""), arrivals, landing["raft"])
 	_capture_landing = false
 
 

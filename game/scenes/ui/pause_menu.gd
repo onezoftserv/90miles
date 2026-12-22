@@ -46,6 +46,8 @@ const ABANDON_LINES: Dictionary[Role, String] = {
 }
 const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
 const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
+## seguir-juntos: the same for the host of a co-op run.
+const LEAVE_LINE_HOST: String = "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
 const LEAVE_ACTION: String = "Guardar y salir"
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://scenes/shell/controls_card.tscn")
@@ -273,7 +275,7 @@ func ask_leave() -> void:
 	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
 	_open_view(box, leave_button)
 	MenuLook.to_run(box)
-	box.ask(LEAVE_QUESTION, LEAVE_LINE, LEAVE_ACTION)
+	box.ask(LEAVE_QUESTION, LEAVE_LINE if role() == Role.SOLO else LEAVE_LINE_HOST, LEAVE_ACTION)
 	box.confirmed.connect(_on_leave_confirmed)
 	box.cancelled.connect(close_view)
 

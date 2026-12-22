@@ -42,6 +42,18 @@ func add_host(player_name: String, seeds: Callable) -> GameShell:
 	return shell
 
 
+## seguir-juntos: the host's shell, back at its title, opens the lobby of the co-op run it left for later.
+func go_on_group() -> void:
+	var shell: GameShell = shells[0]
+	var save := shell.group_save()
+	shell._going_on = save.worst(save.read())
+	var peer := NetPeers.create_server(0)
+	port = NetPeers.bound_port(peer)
+	apis[0].multiplayer_peer = peer
+	EnetBackend.keep_throttle_open(peer)
+	shell._on_hosting()
+
+
 ## A client shell joining the host as `player_name`. It does not wait.
 func add_client(player_name: String) -> GameShell:
 	var shell := _add_shell("Client%d" % branches.size(), player_name, Callable())

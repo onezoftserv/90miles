@@ -12,6 +12,8 @@ signal solo_requested
 ## la-pausa-larga: "Seguir el viaje": the solo run left halfway goes on.
 signal go_on_requested
 signal host_requested
+## seguir-juntos: the co-op run this player hosted goes on.
+signal go_on_group_requested
 signal join_requested
 ## los-recuerdos: the Recuerdos page (what carries between runs, and the keepsakes to bring).
 signal recuerdos_requested
@@ -20,10 +22,11 @@ signal controls_requested
 signal credits_requested
 signal quit_requested
 
+const HOST_DESCRIPTION: String = "Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777."
 ## One per menu button, in order.
 const DESCRIPTIONS: Array[String] = [
 	"Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla.",
-	"Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777.",
+	HOST_DESCRIPTION,
 	"Entra a la partida de un amigo con su dirección IP.",
 	"Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje.",
 	"Tu nombre, la pantalla, la escala y el volumen.",
@@ -38,6 +41,14 @@ const GO_ON_LINE: String = "Tu viaje a medias: isla %d, día %d. Empiezas otra v
 const NEW_QUESTION: String = "¿Empezar otro viaje?"
 const NEW_LINE: String = "El que dejaste a medias se pierde."
 const NEW_ACTION: String = "Empezar"
+
+## seguir-juntos: what "Hospedar partida" says and asks while the party's run waits.
+const GROUP_QUESTION: String = "¿Seguir el viaje del grupo?"
+const GROUP_LINE: String = "Isla %d, día %d, con %s."
+const GROUP_LINE_ALONE: String = "Isla %d, día %d."
+const GROUP_ACTION: String = "Seguir"
+const GROUP_NEW: String = "Viaje nuevo"
+const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
@@ -71,6 +82,9 @@ var settings: GameSettings = null
 var _bob_s: float = 0.0
 var _go_on_line: String = ""
 var _question: ConfirmBox = null
+# seguir-juntos: the party's run that waits, and what hosting asks about it; empty with none.
+var _group_line: String = ""
+var _group_waits: String = ""
 # oficio-cierto: the open oficio window had a pick, so its closing asks for the solo run.
 var _oficio_picked: bool = false
 
@@ -85,6 +99,8 @@ func _ready() -> void:
 		# oficio-cierto: "Jugar solo" asks the oficio before it asks for the run.
 		if i == 0:
 			menu[i].pressed.connect(ask_solo)
+		elif requests[i] == host_requested:
+			menu[i].pressed.connect(ask_host)
 		else:
 			menu[i].pressed.connect(requests[i].emit)
 		menu[i].focus_entered.connect(_describe.bind(i))
@@ -107,6 +123,52 @@ func offer_run(index: int, day: int) -> void:
 	_menu.offset_top -= go_on.custom_minimum_size.y + float(_menu.get_theme_constant(&"separation"))
 	if untouched:
 		go_on.grab_focus()
+
+
+## seguir-juntos: there is a co-op run to go on with, on island `index`, day `day`, with `names`.
+func offer_group_run(index: int, day: int, names: Array) -> void:
+	_group_line = Habla.t(GROUP_LINE_ALONE) % [index, day] if names.is_empty() else Habla.t(GROUP_LINE) % [index, day, ", ".join(names)]
+	_group_waits = Habla.t(GROUP_WAITS) % [index, day]
+	var host := _menu.get_node(^"Host") as Button
+	if host.has_focus():
+		description.text = _group_waits
+
+
+## "Hospedar partida": straight to the lobby, or first which run while the party's waits.
+func ask_host() -> void:
+	if _group_line.is_empty():
+		host_requested.emit()
+		return
+	if _question != null or oficio_screen != null or name_prompt != null:
+		return
+	_give_focus_up()
+	_question = CONFIRM_SCENE.instantiate() as ConfirmBox
+	add_child(_question)
+	_question.ask(GROUP_QUESTION, _group_line, GROUP_ACTION, true)
+	_question.offer_other(GROUP_NEW)
+	_question.cancelled.connect(_close_question.bind(&"Host"))
+	_question.other_chosen.connect(_ask_new_group)
+	_question.confirmed.connect(func() -> void:
+		_close_question(&"Host")
+		go_on_group_requested.emit())
+
+
+func _ask_new_group() -> void:
+	_question.queue_free()
+	_question = CONFIRM_SCENE.instantiate() as ConfirmBox
+	add_child(_question)
+	_question.ask(NEW_QUESTION, NEW_LINE, NEW_ACTION, true)
+	_question.cancelled.connect(_close_question.bind(&"Host"))
+	_question.confirmed.connect(func() -> void:
+		_close_question(&"Host")
+		host_requested.emit())
+
+
+func _close_question(back_to: StringName) -> void:
+	_question.queue_free()
+	_question = null
+	_take_focus_back()
+	focus_button(back_to)
 
 
 ## "Jugar solo": straight to the oficio, or the question first while a run is waiting.
@@ -233,3 +295,5 @@ func focus_button(node_name: StringName) -> void:
 
 func _describe(index: int) -> void:
 	description.text = DESCRIPTIONS[index]
+	if DESCRIPTIONS[index] == HOST_DESCRIPTION and not _group_waits.is_empty():
+		description.text = _group_waits

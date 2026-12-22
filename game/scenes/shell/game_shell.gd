@@ -49,6 +49,8 @@ const RUN_START_TIME_S: float = 0.0
 ## comodidad "Temblor de pantalla": the share of the shake kept, by GameSettings.Shake.
 const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
+## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
+const PUT_AWAY_S: float = 3.0
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -216,7 +218,9 @@ func show_title() -> void:
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
+	title.go_on_group_requested.connect(_on_go_on_group)
 	_offer_run()
+	_offer_group_run()
 	title.quit_requested.connect(func() -> void: get_tree().quit())
 	# ui-shell "First-launch name": once per install, while the name is still the default.
 	if settings.player_name == GameSettings.DEFAULT_NAME and not settings.name_asked:
@@ -238,6 +242,25 @@ func _offer_run() -> void:
 		get_tree().create_timer(1.0).timeout.connect(_offer_run)
 	elif not kept.is_empty():
 		title.offer_run(int(kept["arrival"]["island"]), int(kept["now"]["sky"]["day"]))
+
+
+# seguir-juntos: the same for the run this player hosted.
+func _offer_group_run() -> void:
+	var title := screen as TitleScreen
+	if title == null or not is_instance_valid(title) or not saves_runs():
+		return
+	var save := group_save()
+	var kept: Dictionary = save.read()
+	if save.in_use(kept):
+		get_tree().create_timer(1.0).timeout.connect(_offer_group_run)
+	elif not kept.is_empty():
+		var run: Dictionary = save.worst(kept)
+		title.offer_group_run(run["island"], int(run["sky"]["day"]), PartySave.companions_of(run).values())
+
+
+func _on_go_on_group() -> void:
+	if not go_on_group():
+		show_title()
 
 
 func _on_go_on() -> void:
@@ -352,8 +375,24 @@ func show_join() -> void:
 ## host says so. A slower backend shows the lobby opening first; pressing again while it opens
 ## does nothing.
 func start_host() -> void:
-	if NetManager.pending_request() != null:
-		return
+	if NetManager.pending_request() == null:
+		_going_on = {}
+		_open_host()
+
+
+## seguir-juntos: hosts the co-op run left for later: the lobby gathers whoever comes back. False, with
+## nothing changed, when there is none or another copy of the game is playing it.
+func go_on_group() -> bool:
+	var save := group_save()
+	var kept: Dictionary = save.read()
+	if kept.is_empty() or save.in_use(kept) or NetManager.pending_request() != null:
+		return false
+	_going_on = save.worst(kept)
+	_open_host()
+	return true
+
+
+func _open_host() -> void:
 	# The old run goes before the peer is swapped.
 	_end_run()
 	_joining = false
@@ -379,6 +418,8 @@ func show_lobby(is_host: bool) -> void:
 		if is_instance_valid(session):
 			session.change_pinta(pinta))
 	lobby.show_roster(session.roster)
+	if not session.kept_run.is_empty():
+		_show_kept_run(lobby)
 	if is_host:
 		# How others join comes from the backend: the port opened and, on ENet, the LAN addresses.
 		var info := NetManager.host_info()
@@ -387,8 +428,38 @@ func show_lobby(is_host: bool) -> void:
 		var note: String = NetManager.lobby_note()
 		if not note.is_empty():
 			lobby.note.text = note
-		lobby.start_requested.connect(func() -> void: session.begin_run())
+		lobby.start_requested.connect(_begin_party_run)
 	lobby.back_requested.connect(back_to_title)
+
+
+# seguir-juntos: the lobby says which run goes on and, to its host, who of it has not come yet. What each
+# one plays was picked long ago.
+func _show_kept_run(lobby: LobbyScreen) -> void:
+	var line: String = Habla.t(LobbyScreen.KEPT_LINE) % [session.kept_run["island"], session.kept_run["day"]]
+	if session.multiplayer.is_server():
+		var missing := PackedStringArray()
+		var names: Dictionary[String, String] = PartySave.companions_of(_going_on)
+		for id: String in names:
+			if session.peer_playing(id) == IdentityRegistry.NOBODY:
+				missing.append(names[id])
+		if not missing.is_empty():
+			line += "\n" + Habla.t(LobbyScreen.MISSING_LINE) % ", ".join(missing)
+	if session.kept_run["mine"]:
+		lobby.settings = null
+	lobby.show_line(line)
+
+
+# "Empezar viaje". A host who died in the run they go on with needs somebody alive in it.
+func _begin_party_run() -> void:
+	if not _going_on.is_empty() and _going_on["players"][_going_on["host"]]["dead"]:
+		var alive: bool = false
+		for peer_id: int in session.roster:
+			var row: Dictionary = _going_on["players"].get(session.player_id_of(peer_id), {"dead": false})
+			alive = alive or (peer_id != CoopSession.HOST_ID and not row["dead"])
+		if not alive:
+			(screen as LobbyScreen).show_line(LobbyScreen.NOBODY_ALIVE)
+			return
+	session.begin_run()
 
 
 # The host's lobby while the backend opens the session: only Salir, which cancels. No run exists
@@ -408,6 +479,7 @@ func _join(address: String, join_port: int) -> void:
 ## is installed: at once on ENet, a few frames later on a slower backend. A failure shows on the
 ## join screen, which opens if it is not showing.
 func _join_target(target: NetJoinTarget) -> void:
+	_going_on = {}
 	# The old run goes before the peer is swapped.
 	_end_run()
 	_joining = true
@@ -438,11 +510,44 @@ func _continue(request: NetRequest) -> void:
 func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
+	if not _going_on.is_empty():
+		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true}
+		for id: String in _going_on["players"]:
+			if id != _going_on["host"]:
+				session.remember_player(id, _going_on["players"][id]["hash"])
+		session.before_the_rest = _go_on_together
 	session.local_name = settings.player_name
 	session.roster_updated.connect(_refresh_lobby)
-	session.run_started.connect(_enter_run)
+	session.run_started.connect(_on_party_begun)
 	session.start(true)
 	show_lobby(true)
+
+
+# The host's run has begun, everybody who was in the lobby in it.
+func _on_party_begun() -> void:
+	_enter_run()
+	if not _going_on.is_empty():
+		_going_on = {}
+		var saving := RunSaveKeeper.of(session) as PartySaveKeeper
+		if saving != null:
+			saving.settle()
+	elif saves_runs():
+		var keeper := PartySaveKeeper.attach_party(travel, group_save(), _run_age)
+		if keeper != null:
+			keeper.begin()
+
+
+# seguir-juntos: the host alone goes on with the run, just before the others come into it.
+func _go_on_together() -> void:
+	_enter_run()
+	_run_started_s = clock.call() - float(_going_on["played_s"])
+	var keeper := PartySaveKeeper.attach_party(travel, group_save(), _run_age)
+	if keeper == null:
+		# Another copy of the game took the run while this lobby waited.
+		_going_on = {}
+		back_to_title.call_deferred()
+		return
+	keeper.go_on(_going_on)
 
 
 # The client peer is installed (and connecting): the run is built as a client in the same step, so
@@ -476,6 +581,7 @@ func _on_host_failed() -> void:
 	if _request == null or _request.kind != NetRequest.Kind.HOST:
 		return
 	_request = null
+	_going_on = {}
 	_end_run()
 	show_title()
 	_show_host_failure()
@@ -527,6 +633,8 @@ func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
 		lobby.show_roster(session.roster)
+		if not session.kept_run.is_empty():
+			_show_kept_run(lobby)
 
 
 func _on_host_lost() -> void:
@@ -558,6 +666,8 @@ func _on_host_lost() -> void:
 	if way_back != null:
 		host_lost_screen.return_requested.connect(_return_to_run.bind(way_back))
 		host_lost_screen.offer_return()
+	if session != null and session.put_away:
+		host_lost_screen.tell_put_away()
 	# The HUD reads bodies that are going: it takes no input until it is freed with the run.
 	if hud != null:
 		hud.set_screen_shown(true)
@@ -615,6 +725,10 @@ func saves_runs() -> bool:
 
 func run_save() -> RunSave:
 	return RunSave.new(Perfil.path_beside(settings_path))
+
+
+func group_save() -> PartySave:
+	return PartySave.new(Perfil.path_beside(settings_path))
 
 
 # Straight into a solo run: a new one, or (`going_on`) the kept one's first moment.
@@ -677,7 +791,15 @@ func _abandon() -> void:
 func _leave_for_later() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null and saving.leave():
-		back_to_title()
+		if saving is PartySaveKeeper:
+			# The word that the run is kept gets there before the connection closes.
+			var until_s: float = clock.call() + PUT_AWAY_S
+			while is_instance_valid(session) and session.waits_to_be_heard() and clock.call() < until_s:
+				await get_tree().process_frame
+			back_to_title()
+			(screen as TitleScreen).focus_button(&"Host")
+		else:
+			back_to_title()
 	elif hud != null:
 		hud.notice.show_line(RunSaveKeeper.REFUSED)
 
@@ -687,6 +809,7 @@ func back_to_title() -> void:
 	_request = null
 	_joining = false
 	_rematch_lobby = false
+	_going_on = {}
 	_end_run()
 	NetManager.leave()
 	show_title()

@@ -1,0 +1,220 @@
+extends GutTest
+## seguir-juntos with real shells over ENet (ShellHarness): the host leaves a co-op run for later and goes
+## on with it; each friend takes back their own part when they come in, at the start or later, the dead
+## stay dead, and nothing lost comes back.
+
+const SYNC_S: float = 10.0
+
+var shells: ShellHarness
+var host: GameShell
+
+
+func before_each() -> void:
+	RunSave.enabled = true
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.weather.rolls_enabled = false
+	WeatherManager.sky.start_at(DayClock.DAY_START_S)
+	shells = ShellHarness.new(self)
+	host = shells.add_host("Yuni", func() -> int: return 7)
+	host.group_save().forget()
+
+
+func after_each() -> void:
+	var save := host.group_save()
+	shells.teardown()
+	save.forget()
+	RunSave.enabled = false
+	WeatherManager.sky.weather.rolls_enabled = true
+	WeatherManager.stop()
+	get_tree().paused = false
+	NetManager.leave()
+
+
+# A run with `names` in it, everything each one starts with in place.
+func _begin(names: Array[String]) -> Array[GameShell]:
+	var friends: Array[GameShell] = []
+	for named: String in names:
+		friends.append(await shells.join_lobby(named))
+	assert_true(await shells.begin_run(), "in the run")
+	await wait_seconds(PartySaveKeeper.COMING_MS / 1000.0 + 0.5)
+	assert_true(_keeper().save())
+	assert_eq(host.group_save().read()["arrival"]["players"].size(), names.size() + 1)
+	return friends
+
+
+func _keeper() -> PartySaveKeeper:
+	return RunSaveKeeper.of(host.session) as PartySaveKeeper
+
+
+func _on_host(friend: GameShell) -> PlayerBody:
+	return host.session.body(shells.peer_id(friend))
+
+
+func _to_island_two() -> void:
+	host.travel.travel(host.travel.next_id())
+	await wait_seconds(0.5)
+
+
+# Everybody out: the host leaves the run for later, or its game dies.
+func _leave(friends: Array[GameShell], killed: bool = false) -> void:
+	if killed:
+		assert_true(_keeper().save())
+		_keeper()._done = true
+	else:
+		assert_eq(_keeper().why_not(), "")
+		assert_true(_keeper().leave())
+		assert_true(await shells.wait(func() -> bool: return not host.session.waits_to_be_heard(), SYNC_S), "everybody has heard")
+	shells.go_home(host)
+	for friend: GameShell in friends:
+		assert_true(await shells.wait(func() -> bool: return friend.host_lost_screen != null, SYNC_S), "a friend sees the host go")
+		assert_eq(friend.host_lost_screen.message.text == HostLostScreen.PUT_AWAY, not killed, "%s read: %s" % [friend.settings.player_name, friend.host_lost_screen.message.text])
+		friend._leave_host_lost()
+		shells.go_home(friend)
+
+
+func _back(friend: GameShell) -> bool:
+	shells.rejoin(friend)
+	return await shells.wait(func() -> bool: return friend.flow == GameShell.Flow.LOBBY and host.session.roster.has(shells.peer_id(friend)), SYNC_S)
+
+
+func test_everybody_takes_their_own_part_back() -> void:
+	var friends := await _begin(["Papo", "Yeny"])
+	var papo: GameShell = friends[0]
+	var yeny: GameShell = friends[1]
+	_on_host(papo).inventory.add(&"rope", 3)
+	host.session.body(1).inventory.add(&"coco", 2)
+	NpcKeeper.of(host.session).talk_of(&"ramon")._met[_on_host(papo).get_instance_id()] = true
+	host.session.run_record.set_flag(&"pescador_radio")
+	await _to_island_two()
+	var ropes: int = _on_host(papo).inventory.count_id(&"rope")
+	var nuts: int = host.session.body(1).inventory.count_id(&"coco")
+	var oficio: StringName = _on_host(papo).background_id
+	assert_gt(ropes, 1)
+	# Papo hands a rope over, and Yuni eats a coconut.
+	_on_host(papo).inventory.remove_id(&"rope", 1)
+	_on_host(yeny).inventory.add(&"rope", 1)
+	host.session.body(1).inventory.remove_id(&"coco", 1)
+	_on_host(papo).meters.health = 31.0
+	_on_host(yeny).meters.health = 77.0
+	await _leave(friends)
+	assert_false(host.group_save().read()["open"])
+	shells.go_on_group()
+	var lobby := host.screen as LobbyScreen
+	assert_string_contains(lobby.rematch_line.text, "Papo")
+	assert_true(await _back(papo))
+	assert_false(lobby.rematch_line.text.contains("Papo"), "he is not missing any more")
+	assert_string_contains(lobby.rematch_line.text, "Yeny")
+	assert_string_contains((papo.screen as LobbyScreen).rematch_line.text, "2")
+	assert_true(await shells.begin_run(), "in the run again")
+	assert_eq(host.travel.history.current_index(), 2)
+	assert_true(await shells.wait(func() -> bool: return papo.travel.history.current_index() == 2, SYNC_S), "Papo is on the same island")
+	assert_eq(IslandSource.hash_of(papo.island.layout), IslandSource.hash_of(host.island.layout))
+	await wait_seconds(1.0)
+	var his := _on_host(papo)
+	assert_eq(his.inventory.count_id(&"rope"), ropes, "what he gave away was not lost")
+	assert_eq(his.background_id, oficio)
+	assert_almost_eq(his.meters.health, 31.0, 1.0)
+	assert_eq(host.session.body(1).inventory.count_id(&"coco"), nuts - 1, "what was eaten was")
+	assert_true(NpcKeeper.of(host.session).talk_of(&"ramon").has_met(his.get_instance_id()), "Ramón knows him")
+	assert_true(papo.session.run_record.has_flag(&"pescador_radio"), "the client has the run's flags")
+	var on_his: PlayerBody = papo.session.body(shells.peer_id(papo))
+	assert_eq(on_his.inventory.count_id(&"rope"), ropes, "and sees his own bag")
+	assert_eq(on_his.background_id, oficio)
+	# Yeny comes in later, and nothing of hers was lost meanwhile.
+	assert_true(_keeper().save())
+	assert_true(host.group_save().read()["arrival"]["players"].size() == 3)
+	shells.rejoin(yeny)
+	assert_true(await shells.wait(func() -> bool: return yeny.flow == GameShell.Flow.RUN and _on_host(yeny) != null, SYNC_S))
+	await wait_seconds(0.5)
+	assert_almost_eq(_on_host(yeny).meters.health, 77.0, 1.0)
+	assert_eq(_on_host(yeny).inventory.count_id(&"rope"), 0, "the rope went back to who brought it")
+
+
+func test_the_dead_stay_dead_and_a_crash_is_no_better() -> void:
+	var friends := await _begin(["Papo"])
+	await _to_island_two()
+	_on_host(friends[0]).meters.death_cause = &"thirst"
+	_on_host(friends[0]).meters.dead = true
+	await _leave(friends, true)
+	host.group_save().tuning.silent_after_s = 9.0
+	shells.go_on_group()
+	assert_false((host.screen as LobbyScreen).rematch_line.text.contains("Papo"), "nobody waits for the dead")
+	assert_true(await _back(friends[0]))
+	assert_true(await shells.begin_run())
+	await wait_seconds(0.5)
+	assert_true(_on_host(friends[0]).meters.dead)
+	assert_eq(_on_host(friends[0]).meters.death_cause, &"thirst")
+	assert_true(await shells.wait(func() -> bool: return friends[0].session.body(shells.peer_id(friends[0])).meters.dead, SYNC_S), "he watches")
+	assert_eq(host.session.removed_names(), [] as Array[String], "counted once")
+	assert_eq(host.flow, GameShell.Flow.RUN)
+	# He drops, is taken out, and comes back no more alive.
+	var peer: int = shells.peer_id(friends[0])
+	shells.drop(friends[0])
+	assert_true(await shells.wait(func() -> bool: return host.session.is_dropped(peer), SYNC_S))
+	host.session._remove_player(peer)
+	shells.rejoin(friends[0])
+	assert_true(await shells.wait(func() -> bool: return _on_host(friends[0]) != null, SYNC_S))
+	assert_true(_on_host(friends[0]).meters.dead)
+
+
+func test_a_dead_host_needs_somebody_alive() -> void:
+	var friends := await _begin(["Papo"])
+	host.session.body(1).meters.dead = true
+	assert_eq(host.flow, GameShell.Flow.RUN)
+	await _leave(friends)
+	shells.go_on_group()
+	host._begin_party_run()
+	assert_eq(host.flow, GameShell.Flow.LOBBY)
+	assert_eq((host.screen as LobbyScreen).rematch_line.text, LobbyScreen.NOBODY_ALIVE)
+	assert_true(await _back(friends[0]))
+	host._begin_party_run()
+	assert_true(await shells.wait(func() -> bool: return friends[0].flow == GameShell.Flow.RUN, SYNC_S))
+	assert_true(host.session.body(1).meters.dead)
+	assert_false(_on_host(friends[0]).meters.dead)
+	assert_eq(host.flow, GameShell.Flow.RUN)
+
+
+func test_the_host_goes_on_alone() -> void:
+	var friends := await _begin(["Papo"])
+	await _to_island_two()
+	_on_host(friends[0]).inventory.add(&"rope", 1)
+	await _leave(friends)
+	shells.go_on_group()
+	assert_true(await shells.begin_run())
+	assert_eq(host.travel.history.current_index(), 2)
+	assert_eq(host.session.removed_names(), [] as Array[String], "who has not come back is not dead")
+	# On to the next island and out again: Papo's part is still there.
+	host.travel.travel(host.travel.next_id())
+	await wait_process_frames(3)
+	assert_true(_keeper().leave())
+	var run: Dictionary = host.group_save().worst(host.group_save().read())
+	assert_eq(PartySave.companions_of(run).values(), ["Papo"])
+	assert_eq(run["island"], 3)
+
+
+func test_the_end_leaves_nothing_and_solo_is_apart() -> void:
+	await _begin(["Papo"])
+	assert_true(host.run_save().read().is_empty(), "a solo run's file is another")
+	assert_true(await shells.end_run())
+	assert_true(host.group_save().read().is_empty())
+
+
+func test_nobody_leaves_with_a_friend_down() -> void:
+	var friends := await _begin(["Papo"])
+	_on_host(friends[0]).meters.last_stand = true
+	assert_eq(_keeper().why_not(), PartySaveKeeper.SOMEONE_FALLEN)
+	_on_host(friends[0]).meters.last_stand = false
+	_on_host(friends[0]).set_captive(true)
+	assert_eq(_keeper().why_not(), PartySaveKeeper.SOMEONE_CAUGHT)
+	assert_null(RunSaveKeeper.of(friends[0].session), "a friend keeps nothing")
+
+
+func test_a_stranger_does_not_take_a_players_part() -> void:
+	var friends := await _begin(["Papo"])
+	await _leave(friends)
+	shells.go_on_group()
+	friends[0].settings.identity.secret = PlayerIdentity.create().secret
+	assert_true(await _back(friends[0]))
+	assert_true(await shells.begin_run())
+	assert_eq(_keeper()._away.size(), 1, "the part still waits for its owner")
