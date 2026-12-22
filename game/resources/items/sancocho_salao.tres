@@ -23,7 +23,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_0"), SubResource("
 [resource]
 script = ExtResource("2_item")
 description_es = "Con su puñao de sal. Da sed, pero aguanta la travesía entera sin echarse a perder tan rápido."
-description_en = "With its handful of salt. It makes you thirsty, but it lasts the whole crossing without going off so fast."
+description_en = "With its handful of salt. It makes you thirsty, but it lasts the whole crossing without spoiling so fast."
 sprite = ExtResource("icon")
 category = 1
 tags = Array[int]([0, 14])

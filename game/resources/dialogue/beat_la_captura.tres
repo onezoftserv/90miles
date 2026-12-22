@@ -70,7 +70,7 @@ script = ExtResource("6_ofart")
 id = &"captura_open_again_plural"
 speaker_id = &"rodriguez"
 text_es = "¿Ustedes otra vez? Mira, yo no estoy pa' esto. Ya los tengo en el acta de la semana pasada."
-text_en = "You lot again? Look, I'm not up for this. I've already got you in last week's acta."
+text_en = "You people again? Look, I'm not up for this. I've already got you in last week's acta."
 emotion = 3
 
 [sub_resource type="Resource" id="Resource_87rpk"]
@@ -150,7 +150,7 @@ script = ExtResource("6_ofart")
 id = &"captura_act_singular_acta"
 speaker_id = &"rodriguez"
 text_es = "Acta de interceptación número cuatrocientos doce. Nombre, municipio de residencia y motivo de la salida ilegal del territorio nacional."
-text_en = "Interception acta number four hundred and twelve. Name, municipality of residence and reason for the illegal departure from national territory."
+text_en = "Interception acta number four hundred twelve. Name, municipality of residence and reason for the illegal departure from national territory."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_4lh8c")])
 
 [sub_resource type="Resource" id="Resource_4yeux"]
@@ -163,7 +163,7 @@ script = ExtResource("6_ofart")
 id = &"captura_act_plural_acta"
 speaker_id = &"rodriguez"
 text_es = "Acta de interceptación número cuatrocientos doce. Nombres, municipios de residencia y motivo de la salida ilegal del territorio nacional."
-text_en = "Interception acta number four hundred and twelve. Names, municipalities of residence and reason for the illegal departure from national territory."
+text_en = "Interception acta number four hundred twelve. Names, municipalities of residence and reason for the illegal departure from national territory."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_4yeux")])
 
 [sub_resource type="Resource" id="Resource_b0u37"]
@@ -202,7 +202,7 @@ script = ExtResource("6_ofart")
 id = &"captura_plea_medico_singular"
 speaker_id = &"player"
 text_es = "Capitán, con esa cara usted no duerme desde el lunes. Yo soy médico y se lo digo: suélteme en el próximo cayo, y usted no me vio."
-text_en = "Captain, with that face you haven't slept since Monday. I'm a doctor and I'm telling you: let me off at the next cayo, and you never saw me."
+text_en = "Captain, with that face you haven't slept since Monday. I'm a doctor and I'm telling you: let me off at the next cay, and you never saw me."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_uofdn")])
 
 [sub_resource type="Resource" id="Resource_g0kg5"]
@@ -336,7 +336,7 @@ script = ExtResource("6_ofart")
 id = &"captura_release_1"
 speaker_id = &"rodriguez"
 text_es = "Bueno. Aquí no ha pasa'o na'. El acta dice 'sector sin novedad'."
-text_en = "Fine. Nothing happened here. The acta says 'sector all clear'."
+text_en = "Fine. Nothing happened here. The acta says \"sector all clear.\""
 
 [sub_resource type="Resource" id="Resource_l3ruo"]
 script = ExtResource("4_gvtwb")
@@ -349,7 +349,7 @@ script = ExtResource("6_ofart")
 id = &"captura_release_singular"
 speaker_id = &"rodriguez"
 text_es = "Te dejo en el próximo cayo. Y si alguien pregunta, yo 'taba mirando pa'l otro la'o."
-text_en = "I'll drop you at the next cayo. And if anyone asks, I was looking the other way."
+text_en = "I'll drop you at the next cay. And if anyone asks, I was looking the other way."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_l3ruo")])
 
 [sub_resource type="Resource" id="Resource_xmxjy"]
@@ -362,7 +362,7 @@ script = ExtResource("6_ofart")
 id = &"captura_release_plural"
 speaker_id = &"rodriguez"
 text_es = "Los dejo en el próximo cayo. Y si alguien pregunta, yo 'taba mirando pa'l otro la'o."
-text_en = "I'll drop you all at the next cayo. And if anyone asks, I was looking the other way."
+text_en = "I'll drop you all at the next cay. And if anyone asks, I was looking the other way."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_xmxjy")])
 
 [sub_resource type="Resource" id="Resource_jxn4j"]
@@ -458,7 +458,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_singular"
 speaker_id = &"rodriguez"
 text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y da gracias que no es pa' Mariel."
-text_en = "I'm sorry, really. The numbers are the numbers. Back you go, to the cayo before. And be thankful it's not Mariel."
+text_en = "I'm sorry, really. The numbers are the numbers. Back you go, to the cay before. And be thankful it's not Mariel."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 
@@ -472,7 +472,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_plural"
 speaker_id = &"rodriguez"
 text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y den gracias que no es pa' Mariel."
-text_en = "I'm sorry, really. The numbers are the numbers. Back you go, to the cayo before. And be thankful it's not Mariel."
+text_en = "I'm sorry, really. The numbers are the numbers. Back you go, to the cay before. And be thankful it's not Mariel."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 
@@ -531,7 +531,7 @@ script = ExtResource("6_ofart")
 id = &"captura_marisol_open"
 speaker_id = &"rodriguez"
 text_es = "Acta de interceptación número cuatrocientos doce. Nombre, municipio y... ¿Y eso? Señora, ¿de cuántos meses 'tá usted?"
-text_en = "Interception acta number four hundred and twelve. Name, municipality and... What's that? Ma'am, how many months along are you?"
+text_en = "Interception acta number four hundred twelve. Name, municipality and... What's that? Ma'am, how many months along are you?"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_captura_marisol_plea"]
@@ -547,7 +547,7 @@ script = ExtResource("6_ofart")
 id = &"captura_marisol_release"
 speaker_id = &"rodriguez"
 text_es = "Yo tengo una hija de cinco años. Yo no vi na'. Los dejo en el próximo cayo y no me vuelvan a enseñar la cara, ni la barriga."
-text_en = "I've got a five-year-old daughter. I didn't see a thing. I'll drop you at the next cayo, and don't show me your faces again, or the belly."
+text_en = "I've got a five-year-old daughter. I didn't see a thing. I'll drop you at the next cay, and don't show me your faces again, or the belly."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_captura_marisol_acta"]
@@ -614,7 +614,7 @@ script = ExtResource("6_ofart")
 id = &"captura_trato_sobre"
 speaker_id = &"rodriguez"
 text_es = "¿Y ese sobre? A ver... «Sr. Octavio Valdés. Hialeah, Florida». Yo esa letra la conozco."
-text_en = "And that envelope? Let's see... 'Sr. Octavio Valdés. Hialeah, Florida.' I know that handwriting."
+text_en = "And that envelope? Let's see... \"Sr. Octavio Valdés. Hialeah, Florida.\" I know that handwriting."
 
 [sub_resource type="Resource" id="Line_trato_libro"]
 script = ExtResource("6_ofart")
@@ -745,7 +745,7 @@ script = ExtResource("6_ofart")
 id = &"captura_chalupa_open_plural"
 speaker_id = &"rodriguez"
 text_es = "¿Ustedes no son los de la chalupa? Esa chalupa 'taba a mi nombre. Todavía 'toy llenando el informe."
-text_en = "Aren't you lot the ones who took the dinghy? That dinghy was signed out in my name. I'm still filling in the report."
+text_en = "Aren't you the ones who took the dinghy? That dinghy was signed out in my name. I'm still filling in the report."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 
@@ -779,7 +779,7 @@ script = ExtResource("6_ofart")
 id = &"captura_chalupa_no_singular"
 speaker_id = &"rodriguez"
 text_es = "Muy bonito to' lo que dices, pero la chalupa no me la devuelve nadie. Pa'trás, pa'l cayo de antes."
-text_en = "All very nice, what you're saying, but nobody's giving me back that dinghy. Back you go, to the cayo before."
+text_en = "That's all very nice, but nobody's giving me back that dinghy. Back you go, to the cay before."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -788,7 +788,7 @@ script = ExtResource("6_ofart")
 id = &"captura_chalupa_no_plural"
 speaker_id = &"rodriguez"
 text_es = "Muy bonito to' lo que dicen, pero la chalupa no me la devuelve nadie. Pa'trás, pa'l cayo de antes."
-text_en = "All very nice, what you're all saying, but nobody's giving me back that dinghy. Back you go, to the cayo before."
+text_en = "That's all very nice, all of you, but nobody's giving me back that dinghy. Back you go, to the cay before."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 

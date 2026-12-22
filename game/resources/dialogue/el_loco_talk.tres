@@ -18,7 +18,7 @@ script = ExtResource("3_line")
 id = &"el_loco_greet_2"
 speaker_id = &"el_loco"
 text_es = "Me dicen el loco de la radio. Loco no: informa'o. El loco es el que se cree el noticiero."
-text_en = "They call me the radio madman. Not mad: informed. The madman is whoever believes the news."
+text_en = "They call me the radio loco. Not loco: informed. The loco is whoever believes the news."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_loco_greet_3"]
@@ -26,7 +26,7 @@ script = ExtResource("3_line")
 id = &"el_loco_greet_3"
 speaker_id = &"el_loco"
 text_es = "Este radio no tiene pilas desde el noventa y pico. Pero oír, oye. Radio Bemba no necesita pilas, mi hermano: corre sola."
-text_en = "This radio hasn't had batteries since the nineties-something. But it hears all right. Radio Bemba needs no batteries, brother: it runs on its own."
+text_en = "This radio hasn't had batteries since ninety-something. But it hears all right. Radio Bemba needs no batteries, brother: it runs on its own."
 
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")
@@ -38,7 +38,7 @@ script = ExtResource("3_line")
 id = &"el_loco_chat_1"
 speaker_id = &"el_loco"
 text_es = "Noticias de Radio Bemba: en el cayo de al la'o hay un barco de pesca que para. En el otro hay uno que no para. Cuál es cuál, eso no lo dijeron."
-text_en = "News from Radio Bemba: on the next key there's a fishing boat that stops. On the other there's one that doesn't. Which is which, they didn't say."
+text_en = "News from Radio Bemba: on the next cay there's a fishing boat that stops. On the other there's one that doesn't. Which is which, they didn't say."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_loco_chat_2"]
@@ -54,7 +54,7 @@ script = ExtResource("3_line")
 id = &"el_loco_chat_3"
 speaker_id = &"el_loco"
 text_es = "La emisora de aquí dice que la zafra va de maravilla. La de allá dice que aquí no hay ni azúcar pa'l café. Las dos tienen razón: zafra hay, café no."
-text_en = "The station here says the sugar harvest is going wonderfully. The one over there says we haven't even got sugar for our coffee. Both are right: harvest, yes; coffee, no."
+text_en = "The station here says the sugar harvest is going wonderfully. The one over there says we don't even have sugar for our coffee. Both are right: harvest, yes; coffee, no."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_loco_chat_4"]

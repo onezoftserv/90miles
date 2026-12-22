@@ -941,7 +941,7 @@ A route MAY say it is not offered on the journey's last island (`RouteData.offer
 - **THEN** nothing starts, no binoculars were laid on that island, and the notice row reads "Aquí eso no sirve de na'."
 
 ### Requirement: The binoculars swim is found with the binoculars
-The binoculars swim SHALL be discovered when a player on the island holds binoculars on a clear day, and SHALL then show its hint (rutas-claras). The binoculars' use SHALL read "Otear" ("Look out").
+The binoculars swim SHALL be discovered when a player on the island holds binoculars on a clear day, and SHALL then show its hint (rutas-claras). The binoculars' use SHALL read "Otear" ("Scan").
 
 #### Scenario: Found on a clear day
 - **GIVEN** exactly one offline player on the sandbar who picked up its binoculars

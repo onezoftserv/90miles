@@ -267,7 +267,7 @@ func test_the_act_name_in_english() -> void:
 	session.locale = "en"
 	_arrive(2)
 	_arrive(3)
-	assert_eq(hud.journey_row.words(), "The keys")
+	assert_eq(hud.journey_row.words(), "The cays")
 
 
 func test_another_journey_is_a_data_edit() -> void:

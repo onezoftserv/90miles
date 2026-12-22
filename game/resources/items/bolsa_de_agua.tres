@@ -39,7 +39,7 @@ effects = Array[ExtResource("1_n85ss")]([SubResource("Resource_svb6p"), SubResou
 [resource]
 script = ExtResource("3_bxu0c")
 description_es = "Agua en bolsa de aluminio, con las instrucciones en inglés y un dibujito pa' el que no entienda: abrir, tomar. Sabe a na', que es a lo que tiene que saber. Levanta a un compañero caído."
-description_en = "Water in a foil pouch, with instructions in English and a little drawing for whoever can't read them: open, drink. Tastes of nothing, which is what water should taste of. Stands a downed teammate up."
+description_en = "Water in a foil pouch, with instructions in English and a little drawing for whoever can't read them: open, drink. Tastes of nothing, which is what water should taste of. Gets a downed teammate back up."
 sprite = ExtResource("4_dll5t")
 category = 0
 tags = Array[int]([1])

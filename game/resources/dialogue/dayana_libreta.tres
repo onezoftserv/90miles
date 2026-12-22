@@ -9,7 +9,7 @@ script = ExtResource("3_line")
 id = &"dayana_libreta_1"
 speaker_id = &"player"
 text_es = "Dayana, enfermera de Holguín. Se entablilló el tobillo sola y encima me regañó por cómo camino."
-text_en = "Dayana, a nurse from Holguín. Splinted her own ankle and then told me off for how I walk."
+text_en = "Dayana, a nurse from Holguín. Splinted her own ankle and then scolded me for how I walk."
 
 [sub_resource type="Resource" id="Line_dayana_libreta_2"]
 script = ExtResource("3_line")

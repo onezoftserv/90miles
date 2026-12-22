@@ -9,7 +9,7 @@ script = ExtResource("3_line")
 id = &"ramon_libreta_1"
 speaker_id = &"player"
 text_es = "Un viejo cuida nasas en este cayo. Preguntó por una balsa azul y no esperó respuesta. Yo tampoco la tenía."
-text_en = "An old man minds lobster traps on this cayo. He asked about a blue raft and didn't wait for an answer. I had none to give."
+text_en = "An old man minds lobster traps on this cay. He asked about a blue raft and didn't wait for an answer. I had none to give."
 
 [sub_resource type="Resource" id="Line_ramon_libreta_2"]
 script = ExtResource("3_line")

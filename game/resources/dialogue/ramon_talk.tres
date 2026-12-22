@@ -26,7 +26,7 @@ script = ExtResource("3_line")
 id = &"ramon_greet_3"
 speaker_id = &"ramon"
 text_es = "En el noventa y cuatro yo vendía soga en la playa. To' el barrio amarrando balsas y yo cobrando por metro. Mira quién terminó en un cayo."
-text_en = "In ninety-four I sold rope on the beach. The whole barrio lashing rafts and me charging by the metre. Look who ended up on a cayo."
+text_en = "In ninety-four I sold rope on the beach. The whole barrio lashing rafts and me charging by the meter. Look who ended up on a cay."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_greet_4"]
@@ -82,7 +82,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_nasa_offer_1"
 speaker_id = &"ramon"
 text_es = "Ya que 'tás aquí: tengo una nasa desfondada y la espalda no me da pa' buscar madera. Tráeme dos palos de madera de la costa."
-text_en = "Since you're here: I've a trap with its bottom out and my back won't let me hunt for wood. Bring me two pieces of driftwood."
+text_en = "Since you're here: I've got a trap with the bottom out and my back won't let me hunt for wood. Bring me two pieces of driftwood."
 
 [sub_resource type="Resource" id="Line_ramon_la_nasa_offer_2"]
 script = ExtResource("3_line")
@@ -122,7 +122,7 @@ script = ExtResource("3_line")
 id = &"ramon_chat_2"
 speaker_id = &"ramon"
 text_es = "Cuarenta años pescando. Primero pa' la cooperativa, hasta que se acabó el petróleo. Después pa' mí. Tampoco tengo petróleo, pero no hago reuniones."
-text_en = "Forty years fishing. First for the cooperativa, until the fuel ran out. Then for myself. I've no fuel either, but I hold no meetings."
+text_en = "Forty years fishing. First for the cooperativa, until the fuel ran out. Then for myself. I've got no fuel either, but I don't hold meetings."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_ramon_chat_3"]
@@ -155,7 +155,7 @@ script = ExtResource("3_line")
 id = &"ramon_chat_6"
 speaker_id = &"ramon"
 text_es = "La lancha pasa por la tarde y hasta me saludan. Un viejo con nasas no llena planilla. Un viejo con balsa, sí."
-text_en = "The patrol boat comes by in the afternoon and they even wave. An old man with traps fills no planilla. An old man with a raft does."
+text_en = "The patrol boat comes by in the afternoon and they even wave. An old man with traps doesn't fill out a planilla. An old man with a raft does."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_chat_7"]
@@ -163,7 +163,7 @@ script = ExtResource("3_line")
 id = &"ramon_chat_7"
 speaker_id = &"ramon"
 text_es = "Aquí no hay cola, ni reunión, ni apagón. Tampoco hay café. To' no se puede en esta vida, compadre."
-text_en = "Out here there's no queue, no meeting, no blackout. No coffee either. You can't have it all in this life, compadre."
+text_en = "Out here there's no line, no meeting, no blackout. No coffee either. You can't have it all in this life, compadre."
 emotion = 6
 
 [sub_resource type="Resource" id="State_chat"]
@@ -221,7 +221,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_nasa_done_teach"
 speaker_id = &"ramon"
 text_es = "Y apréndete esto, que no pesa: lo que saques del mar lo abres, le das sal y pa'l sol. Así aguanta el viaje sin candela."
-text_en = "And learn this, it weighs nothing: whatever you take from the sea, you split it, salt it and out in the sun. That way it lasts the trip with no fire."
+text_en = "And learn this, it weighs nothing: whatever you take from the sea, you split it, salt it and put it out in the sun. That way it lasts the trip with no fire."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_ramon_la_nasa_done_3"]
@@ -250,7 +250,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_nasa_after_2"
 speaker_id = &"ramon"
 text_es = "Ve con cuida'o. Y gracias por las manos: las mías ya na' más sirven pa' señalar."
-text_en = "Go carefully. And thanks for the hands: mine are only good for pointing now."
+text_en = "Take care. And thanks for the hands: mine are only good for pointing now."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ramon_la_nasa_after"]
@@ -321,7 +321,7 @@ script = ExtResource("3_line")
 id = &"ramon_trade_short_1"
 speaker_id = &"ramon"
 text_es = "Con eso no alcanza. Yo cobro por metro."
-text_en = "That won't cover it. I charge by the metre."
+text_en = "That won't cover it. I charge by the meter."
 
 [sub_resource type="Resource" id="State_trade_short"]
 script = ExtResource("2_state")
@@ -347,7 +347,7 @@ script = ExtResource("3_line")
 id = &"ramon_trade_sold_out_1"
 speaker_id = &"ramon"
 text_es = "De eso no me queda, compadre."
-text_en = "I've none of that left, compadre."
+text_en = "None of that left, compadre."
 
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")
@@ -388,7 +388,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_ramon_la_nasa_offer_1"
 speaker_id = &"ramon"
 text_es = "Tengo una nasa desfondada. Tráeme dos palos de madera de la costa, que arreglar una nasa todavía no es delito."
-text_en = "I've got a trap with its bottom out. Bring me two pieces of driftwood: mending a trap isn't a crime yet."
+text_en = "I've got a trap with the bottom out. Bring me two pieces of driftwood: mending a trap isn't a crime yet."
 
 [sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_offer_2"]
 script = ExtResource("3_line")
@@ -436,7 +436,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_ramon_la_nasa_done_3"
 speaker_id = &"ramon"
 text_es = "Y apréndete esto, bajito: lo que saques del mar lo abres, le das sal y pa'l sol. Así aguanta el viaje sin candela."
-text_en = "And learn this, quietly: whatever you take from the sea, open it, salt it and out in the sun. That way it lasts the trip with no fire."
+text_en = "And learn this, quietly: whatever you take from the sea, you split it, salt it and put it out in the sun. That way it lasts the trip with no fire."
 
 [sub_resource type="Resource" id="State_watched_ramon_la_nasa_done"]
 script = ExtResource("2_state")
@@ -462,7 +462,7 @@ script = ExtResource("3_line")
 id = &"ramon_esperanza_ii_greet_1"
 speaker_id = &"ramon"
 text_es = "¡Eh, cuida'o con la soga! Esa amarra es lo único que tengo en regla."
-text_en = "Hey, mind the line! That mooring is the only thing I've got in order."
+text_en = "Hey, careful with the line! That mooring is the only thing I've got in order."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_esperanza_ii_greet_2"]
@@ -626,7 +626,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_foto_done_2"
 speaker_id = &"ramon"
 text_es = "Detrás dice «Pa' mi viejo. Nos vemos allá». Allá, mijo. Si la balsa llegó vacía hasta aquí, él se bajó en algún la'o. Eso digo yo."
-text_en = "On the back it says 'For my old man. See you over there.' Over there, mijo. If the raft got this far empty, he got off somewhere. That's what I say."
+text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got this far empty, he got off somewhere. That's what I say."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_ramon_la_foto_done_3"]
@@ -779,7 +779,7 @@ script = ExtResource("3_line")
 id = &"ramon_ending_pier"
 speaker_id = &"narrator"
 text_es = "En el muelle Ramón le enseña la foto a to' el que pasa: «Rolandito. Flaco así. De Cojímar». Alguien dice que a lo mejor."
-text_en = "On the pier Ramón shows the photo to everyone who walks by: 'Rolandito. This skinny. From Cojímar.' Someone says maybe."
+text_en = "On the pier Ramón shows the photo to everyone who walks by: \"Rolandito. This skinny. From Cojímar.\" Someone says maybe."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_pier"]
@@ -818,7 +818,7 @@ script = ExtResource("3_line")
 id = &"ramon_ending_deck"
 speaker_id = &"narrator"
 text_es = "Al guardacostas Ramón no tiene que presentarse. «Otra vez tú, viejo». «Otra vez yo». Y le enseña la foto, por si acaso."
-text_en = "Ramón doesn't need to introduce himself to the coast guard. 'You again, old man.' 'Me again.' And he shows them the photo, just in case."
+text_en = "Ramón doesn't need to introduce himself to the coast guard. \"You again, old man.\" \"Me again.\" And he shows them the photo, just in case."
 emotion = 5
 
 [sub_resource type="Resource" id="State_ending_deck"]
@@ -844,14 +844,14 @@ script = ExtResource("3_line")
 id = &"ramon_las_nasas_offer_1"
 speaker_id = &"ramon"
 text_es = "Ya que tienes manos, mijo: tengo cuatro nasas tendidas en el bajo, aquí cerquita. Las de boya roja, con mi nudo en la soga."
-text_en = "Since you've got hands, mijo: I've four traps set in the shallows close by. The ones with the red buoy and my knot on the line."
+text_en = "Since you've got hands, mijo: I've got four traps set in the shallows close by. The ones with the red buoy and my knot on the line."
 
 [sub_resource type="Resource" id="Line_ramon_las_nasas_offer_2"]
 script = ExtResource("3_line")
 id = &"ramon_las_nasas_offer_2"
 speaker_id = &"ramon"
 text_es = "La espalda no me da pa' halarlas. Tráemelas y te llevo en La Esperanza II al próximo cayo. Ojo con las morenas, que se acuestan al la'o de las nasas a robarme la carnada."
-text_en = "My back won't let me haul them. Bring them here and I'll take you to the next cay on La Esperanza II. Mind the morays: they bed down beside the traps to steal my bait."
+text_en = "My back won't let me haul them. Bring them here and I'll take you to the next cay on La Esperanza II. Watch out for the morays: they bed down beside the traps to steal my bait."
 
 [sub_resource type="Resource" id="State_ramon_las_nasas_offer"]
 script = ExtResource("2_state")
@@ -876,7 +876,7 @@ script = ExtResource("3_line")
 id = &"ramon_las_nasas_offer_held_2"
 speaker_id = &"ramon"
 text_es = "Dámelas y te ganaste el viaje en La Esperanza II. Sin cola, sin papeleo y sin carné."
-text_en = "Hand them over and you've earned the ride on La Esperanza II. No queue, no paperwork, no ID card."
+text_en = "Hand them over and you've earned the ride on La Esperanza II. No line, no paperwork, no ID card."
 emotion = 5
 
 [sub_resource type="Resource" id="State_ramon_las_nasas_offer_held"]
@@ -988,7 +988,7 @@ script = ExtResource("3_line")
 id = &"ramon_watched_ramon_las_nasas_offer_2"
 speaker_id = &"ramon"
 text_es = "Hálamelas como quien no hala na', y te saco de aquí en La Esperanza II. Ojo con las morenas, que esas no cogen soborno."
-text_en = "Pull them like someone pulling nothing at all, and I'll get you out of here on La Esperanza II. Mind the morays: those don't take bribes."
+text_en = "Pull them like someone pulling nothing at all, and I'll get you out of here on La Esperanza II. Watch out for the morays: those don't take bribes."
 emotion = 5
 
 [sub_resource type="Resource" id="State_watched_ramon_las_nasas_offer"]

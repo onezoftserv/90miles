@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 sprite = ExtResource("icon_foto_del_hijo")
 description_es = "Una foto envuelta en nailon, clavada por dentro de una balsa azul. Un muchacho flaco se ríe arriba de la balsa, con la playa de Cojímar detrás. Por detrás, en bolígrafo: «Pa' mi viejo. Nos vemos allá»."
-description_en = "A photo wrapped in plastic, nailed inside a blue raft. A skinny boy laughs on top of the raft, with the beach at Cojímar behind him. On the back, in ballpoint: 'For my old man. See you over there.'"
+description_en = "A photo wrapped in plastic, nailed inside a blue raft. A skinny boy laughs on top of the raft, with the beach at Cojímar behind him. On the back, in ballpoint: \"For my old man. See you over there.\""
 category = 6
 short_name_es = "foto"
 short_name_en = "photo"

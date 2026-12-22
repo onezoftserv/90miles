@@ -14,6 +14,7 @@ version = "1.81"
 modified = true
 attribution_required = true
 line_es = "DawnLike – 16x16 Universal Rogue-like tileset v1.81, de DragonDePlatino; paleta de DawnBringer (CC BY 4.0) – opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181"
+line_en = "DawnLike – 16x16 Universal Rogue-like tileset v1.81, by DragonDePlatino; palette by DawnBringer (CC BY 4.0) – opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181"
 
 [sub_resource type="Resource" id="credit_tth_animals"]
 script = ExtResource("2_credit")
@@ -25,6 +26,7 @@ source = "https://thkaspar.itch.io/tth-animals"
 modified = true
 attribution_required = true
 line_es = "Tiny, Tiny Heroes - Animals, de Kacper Woźniak (thkaspar) (CC BY 4.0) – thkaspar.itch.io/tth-animals"
+line_en = "Tiny, Tiny Heroes - Animals, by Kacper Woźniak (thkaspar) (CC BY 4.0) – thkaspar.itch.io/tth-animals"
 
 [sub_resource type="Resource" id="credit_kyrise"]
 script = ExtResource("2_credit")
@@ -37,6 +39,7 @@ version = "1.3"
 modified = true
 attribution_required = true
 line_es = "Kyrise's Free 16x16 RPG Icon Pack © 2018 Kyrise (CC BY 4.0) – kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack"
+line_en = "Kyrise's Free 16x16 RPG Icon Pack © 2018 Kyrise (CC BY 4.0) – kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack"
 
 [sub_resource type="Resource" id="credit_metrocity"]
 script = ExtResource("2_credit")
@@ -48,6 +51,7 @@ source = "https://jik-a-4.itch.io/metrocity-free-topdown-character-pack"
 version = "1.0"
 modified = true
 line_es = "MetroCity Free Top Down Character Pack 1.0, de JIK-A-4 (CC0) – jik-a-4.itch.io/metrocity-free-topdown-character-pack"
+line_en = "MetroCity Free Top Down Character Pack 1.0, by JIK-A-4 (CC0) – jik-a-4.itch.io/metrocity-free-topdown-character-pack"
 
 [sub_resource type="Resource" id="credit_zelda_like"]
 script = ExtResource("2_credit")
@@ -58,6 +62,7 @@ licence_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 source = "https://opengameart.org/content/zelda-like-tilesets-and-sprites"
 modified = true
 line_es = "Zelda-like tilesets and sprites, de ArMM1998 (CC0) – opengameart.org/content/zelda-like-tilesets-and-sprites"
+line_en = "Zelda-like tilesets and sprites, by ArMM1998 (CC0) – opengameart.org/content/zelda-like-tilesets-and-sprites"
 
 [sub_resource type="Resource" id="credit_scallywag"]
 script = ExtResource("2_credit")
@@ -69,6 +74,7 @@ source = "https://foozlecc.itch.io/scallywag-water-islands"
 version = "1.0"
 modified = true
 line_es = "Scallywag - Water and Islands 1.0, de Foozle, dibujado por Pixel Carvel (CC0) – foozlecc.itch.io/scallywag-water-islands"
+line_en = "Scallywag - Water and Islands 1.0, by Foozle, drawn by Pixel Carvel (CC0) – foozlecc.itch.io/scallywag-water-islands"
 
 [sub_resource type="Resource" id="credit_eldiran"]
 script = ExtResource("2_credit")
@@ -79,6 +85,7 @@ licence_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 source = "https://opengameart.org/node/144858"
 modified = true
 line_es = "16x16 Shoreline Wave Animation Tiles, de Eldiran (CC0) – opengameart.org/node/144858"
+line_en = "16x16 Shoreline Wave Animation Tiles, by Eldiran (CC0) – opengameart.org/node/144858"
 
 [sub_resource type="Resource" id="credit_kenney_tiny_dungeon"]
 script = ExtResource("2_credit")
@@ -89,6 +96,7 @@ licence_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 source = "https://kenney.nl/assets/tiny-dungeon"
 version = "1.0"
 line_es = "Tiny Dungeon 1.0, de Kenney (CC0) – kenney.nl/assets/tiny-dungeon"
+line_en = "Tiny Dungeon 1.0, by Kenney (CC0) – kenney.nl/assets/tiny-dungeon"
 
 [sub_resource type="Resource" id="credit_db32"]
 script = ExtResource("2_credit")
@@ -97,6 +105,7 @@ author = "DawnBringer"
 licence = "None stated"
 source = "https://lospec.com/palette-list/dawnbringer-32"
 line_es = "Paleta DawnBringer 32 (DB32), de DawnBringer – lospec.com/palette-list/dawnbringer-32"
+line_en = "DawnBringer 32 palette (DB32), by DawnBringer – lospec.com/palette-list/dawnbringer-32"
 
 [sub_resource type="Resource" id="credit_press_start_2p"]
 script = ExtResource("2_credit")
@@ -106,6 +115,7 @@ licence = "SIL OFL 1.1"
 licence_url = "https://openfontlicense.org/open-font-license-official-text/"
 source = "https://github.com/google/fonts/tree/main/ofl/pressstart2p"
 line_es = "Press Start 2P, de The Press Start 2P Project Authors (CodeMan38) (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pressstart2p"
+line_en = "Press Start 2P, by The Press Start 2P Project Authors (CodeMan38) (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pressstart2p"
 
 [sub_resource type="Resource" id="credit_pixelify_sans"]
 script = ExtResource("2_credit")
@@ -115,6 +125,7 @@ licence = "SIL OFL 1.1"
 licence_url = "https://openfontlicense.org/open-font-license-official-text/"
 source = "https://github.com/google/fonts/tree/main/ofl/pixelifysans"
 line_es = "Pixelify Sans, de The Pixelify Sans Project Authors (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pixelifysans"
+line_en = "Pixelify Sans, by The Pixelify Sans Project Authors (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pixelifysans"
 
 [resource]
 script = ExtResource("1_credits")

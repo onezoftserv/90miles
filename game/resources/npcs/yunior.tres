@@ -75,7 +75,7 @@ id = &"yunior_el_telefono"
 name_es = "El teléfono"
 name_en = "The phone"
 description_es = "Yunior pone al sol un teléfono muerto pa' que cargue. Con un cargador de verdad, en el último cayo le da un timbrazo a la mamá."
-description_en = "Yunior sets a dead phone in the sun to charge. With a real charger, on the last cay he gives his mom a ring."
+description_en = "Yunior sets a dead phone in the sun to charge. With a real charger, on the last cay he can let his mom's phone ring once."
 steps = Array[ExtResource("7_step")]([SubResource("Step_give_charger")])
 rewards = Array[ExtResource("9_effect")]([SubResource("Effect_notebook")])
 

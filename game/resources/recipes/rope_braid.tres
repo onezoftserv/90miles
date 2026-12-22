@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_recipe")
 description_es = "Dos trapos rajados en tiras y trenzados: una soga que aguanta. El pulóver ya no servía pa' na'."
-description_en = "Two rags torn into strips and braided: a rope that holds. The pulóver was no good for anything anyway."
+description_en = "Two rags torn into strips and braided: a rope that holds. The old shirt was no good for anything anyway."
 inputs = Dictionary[StringName, int]({
 &"cloth": 2
 })

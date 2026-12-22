@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 description_es = "Plumas de gaviota del farallón, secas y livianitas. Prenden como yesca, pero la peste a pluma quemá no te la quita nadie."
-description_en = "Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burnt-feather stink off you."
+description_en = "Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burned-feather stink off you."
 sprite = ExtResource("2_icon")
 category = 4
 tags = Array[int]([4, 13])

@@ -19,7 +19,7 @@ id = &"con_tiza"
 heading_es = "Debajo, con carbón"
 heading_en = "Underneath, in charcoal"
 body_es = "«Cambio pulsera de todo incluido por un pescao». Y con otra letra: «Aquí la langosta es la que decide quién come»."
-body_en = "\"Will trade all-inclusive wristband for one fish\". And in another hand: \"Out here it's the lobster that decides who eats\"."
+body_en = "\"Will trade all-inclusive wristband for one fish.\" And in another hand: \"Out here it's the lobster that decides who eats.\""
 
 [sub_resource type="Resource" id="Use_read"]
 script = ExtResource("3_use")

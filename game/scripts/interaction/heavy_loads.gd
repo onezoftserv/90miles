@@ -396,6 +396,27 @@ func _follow(find: HeavyLoad) -> void:
 	find.net_target = at
 
 
+## Host (el-motor-al-lado): `player` feeds the build site or raft job `site`: every find it still needs
+## that lies within a hold's reach of it, in nobody's hands or in theirs, goes in as their deposit, the
+## nearest first. So an outboard dragged up to the raft before its job was opened is not left out.
+## Returns the units put in.
+func hand_in(site: BuildSite, player: PlayerBody) -> int:
+	if not _is_host() or site == null or site.built or site.recipe == null or player == null:
+		return 0
+	var moved: int = 0
+	for row: HeavyRow in table.rows:
+		if not site.recipe.inputs.has(row.item_id):
+			continue
+		for find: HeavyLoad in loads_near(site.global_position, row.item_id, PlayerBody.HOLD_REACH_PX):
+			if not find.carriers.is_empty() and not find.carriers.has(_peer_of(player)):
+				continue
+			if not site.take_unit(find.item_id, player):
+				break
+			consume(find)
+			moved += 1
+	return moved
+
+
 # A carried find within reach of an unfinished build site or raft job that still needs it goes in.
 func _deliver(find: HeavyLoad) -> void:
 	for node: Node in get_tree().get_nodes_in_group(BuildSite.GROUP):

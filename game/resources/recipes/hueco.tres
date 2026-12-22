@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_recipe")
 description_es = "Con el remo pala en la mano, un hueco en la arena: ahí abajo no te coge el sol, de lejos no te ven y en el fondo escondes lo tuyo."
-description_en = "With the shovel-oar in hand, a pit in the sand: down there the sun can't get you, nobody sees you from afar, and you hide your things at the bottom."
+description_en = "With the shovel oar in hand, a pit in the sand: down there the sun can't get you, nobody sees you from afar, and you hide your things at the bottom."
 tools = Array[int]([21])
 station = 0
 time_s = 8.0

@@ -17,13 +17,13 @@ guaranteed = true
 starter_poi_id = &"esquife_varado"
 starter_required = true
 hint_es = "En un caño del manglar hay un esquife virao de lao. Achícalo, clávale seis tablas, calafatéalo con resina y ponle un remo o un bidón; las piezas andan regás por el cayo."
-hint_en = "In a channel of the mangrove lies a skiff turned on its side. Bail it, nail on six planks, caulk it with resin and give it an oar or a fuel drum; the parts are scattered round the cay."
+hint_en = "In a channel of the mangrove lies a skiff turned on its side. Bail it, nail on six planks, caulk it with resin and give it an oar or a fuel drum; the parts are scattered around the cay."
 
 [sub_resource type="Resource" id="Resource_dolphins"]
 script = ExtResource("2_route")
 route_id = &"dolphins"
 hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
-hint_en = "At dawn, if it is clear, the dolphins pass the shore by the raft."
+hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
@@ -70,9 +70,9 @@ weight = 0.5
 name_es = "La desembocadura"
 name_en = "The river mouth"
 description_es = "Un cayo de mangle con un río de verdad: agua carmelita que sale al mar por el la'o de afuera, y por ella suben y bajan los tiburones toro. En el fango de la boca quedó varada una lancha de pasaje con los salvavidas a bordo, y río arriba hay un esquife virao."
-description_en = "A mangrove key with a real river: brown water running out to sea on the far side, and bull sharks swim up and down it. A passenger launch ran aground in the mud at its mouth with its life vests still aboard, and upriver lies a skiff on its side."
+description_en = "A mangrove cay with a real river: brown water running out to sea on the far side, and bull sharks swim up and down it. A passenger launch ran aground in the mud at its mouth with its life vests still aboard, and upriver lies a skiff on its side."
 landing_line_es = "Huele a fango de río... Este cayo tiene río, y donde hay río hay toro. En esa agua nadie se mete solo."
-landing_line_en = "Smells like river mud... This key has a river, and where there's a river there's a bull shark. Nobody goes in that water alone."
+landing_line_en = "Smells like river mud... This cay has a river, and where there's a river there's a bull shark. Nobody goes in that water alone."
 absent_npc_ids = Array[StringName]([&"yamile", &"suset", &"turista"])
 signature_poi_id = &"lancha_de_pasaje"
 poi_walk_s = Dictionary[StringName, Vector2]({
@@ -86,11 +86,11 @@ generation_overrides = Dictionary[StringName, Variant]({
 script = ExtResource("1_chain")
 id = &"mangrove_maze"
 name_es = "El cayo del manglar"
-name_en = "The mangrove key"
+name_en = "The mangrove cay"
 short_name_es = "Manglar"
 short_name_en = "Mangroves"
 description_es = "Un cayo tupío de mangle rojo, con caños que se meten pa'dentro y lagunitas en el medio. Las raíces no te dejan correr, pero tampoco dejan que te vean. Una lancha de excursión se hundió en la orilla, y por algún caño hay un esquife virao."
-description_en = "A key thick with red mangrove, channels running inland and little lagoons in the middle. The roots won't let you run, but they won't let anyone see you either. A tour boat sank at the shore, and somewhere up a channel lies a skiff on its side."
+description_en = "A cay thick with red mangrove, channels running inland and little lagoons in the middle. The roots won't let you run, but they won't let anyone see you either. A tour boat sank at the shore, and somewhere up a channel lies a skiff on its side."
 family = 2
 distance_band = 1
 fixed_slot = 0

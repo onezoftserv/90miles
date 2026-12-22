@@ -319,7 +319,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_robbed_notice_1"
 speaker_id = &"otros_balseros"
 text_es = "Les robaron a los otros balseros. A nadie le cae bien."
-text_en = "You robbed the other balseros. It sits well with nobody."
+text_en = "You robbed the other balseros. Nobody feels good about it."
 emotion = 2
 
 [sub_resource type="Resource" id="State_robbed_notice"]

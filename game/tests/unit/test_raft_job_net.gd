@@ -4,7 +4,8 @@ extends GutTest
 ## fittings: they come with the fittings PR), and inventory-hud "Raft work list" (A client starts a
 ## mend) and "Raft jobs in the prompt" (A joiner reads a half-done job), over ENet on localhost
 ## (NetHarness). Every peer has a beached raft at the same path on a featureless beach; the host's
-## is worn, and a client learns its state as it joins. Requests the host would refuse change nothing.
+## is worn, and a client learns its state as it joins. A client's press at a job also puts in the heavy
+## find lying by it (player-movement "Delivering a heavy find"). Requests the host would refuse change nothing.
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
@@ -211,3 +212,32 @@ func test_requests_the_host_refuses_change_nothing() -> void:
 	_place(host, client, me, raft.work_point.global_position)
 	client.craft(MEND, client.get_path_to(_raft(client)))
 	assert_true(await wait_until(_has_job.bind(host), TIMEOUT_S), "the same request in reach opens it: the waits were long enough")
+
+
+# el-motor-al-lado (player-movement "Delivering a heavy find"): the outboard lies by the raft before its
+# job is opened; the client's press puts it in through the host, and it is gone on both peers.
+func test_a_client_puts_in_the_motor_lying_by_the_raft() -> void:
+	var setup := func(session: CoopSession) -> void:
+		_setup(session)
+		var keeper := HeavyLoads.new()
+		keeper.name = HeavyLoads.NAME
+		session.add_child(keeper)
+		keeper.setup(session, null, 0, false)
+	var host := net.add_host(setup)
+	var motor := HeavyLoads.of(host).lay(&"wreck_motor", _raft(host).work_point.global_position + Vector2(8.0, 0.0))
+	var client := await net.join(setup)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var mine := HeavyLoads.of(client)
+	assert_true(await wait_until(func() -> bool: return mine.loads.size() == 1, TIMEOUT_S), "the client sees the motor by the raft")
+	var me: int = net.peer_id(client)
+	_place(host, client, me, _raft(host).work_point.global_position)
+	host.body(me).inventory.add(&"rope", 2)
+	assert_true(host.craft_for(me, &"raft_fuera_borda", host.get_path_to(_raft(host))), "the client's player opens the job")
+	assert_true(await wait_until(_has_job.bind(client), TIMEOUT_S))
+	client.deposit(client.get_path_to(_raft(client).job))
+	assert_true(await wait_until(func() -> bool: return motor.consumed, TIMEOUT_S), "one press puts it in on the host")
+	assert_true(_raft(host).job.inputs_complete())
+	assert_true(await wait_until(func() -> bool: return mine.loads[0].consumed and _raft(client).job.inputs_complete(), TIMEOUT_S), "and on the client")

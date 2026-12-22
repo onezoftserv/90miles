@@ -31,7 +31,7 @@ dialogue_state = &"ending_searched"
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un hombre amarrao a lo que quedó de su balsa, en la orilla del naufragio. No habla: hablan las cartas que lleva encima."
-description_en = "A man lashed to what is left of his raft, on the wreck's shore. He doesn't talk: the letters he carries do."
+description_en = "A man lashed to what's left of his raft, on the wreck's shore. He doesn't talk: the letters he carries do."
 category = 2
 dialogue_mode = 1
 dialogue_id = &"el_ahogado"

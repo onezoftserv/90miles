@@ -35,7 +35,7 @@ msgid "%d · Llegaste en %d días"
 msgstr "%d · Made it in %d days"
 
 msgid "%d · Llegaste en un día"
-msgstr "%d · Landed in one day"
+msgstr "%d · Made it in one day"
 
 msgid "%s  (cerrado)"
 msgstr "%s  (locked)"
@@ -80,7 +80,7 @@ msgid "Ahora: la pinta de siempre."
 msgstr "Now: the usual look."
 
 msgid "Ahora: tu pinta. La ropa lleva el color de tu puesto."
-msgstr "Now: your own look. Your clothes keep your player colour."
+msgstr "Now: your own look. Your clothes keep your player color."
 
 msgid "Ajustes"
 msgstr "Settings"
@@ -149,7 +149,7 @@ msgid "Completo"
 msgstr "Full"
 
 msgid "Con licencia CC BY 4.0"
-msgstr "Licensed CC BY 4.0"
+msgstr "Licensed under CC BY 4.0"
 
 msgid "Conectando…"
 msgstr "Connecting…"
@@ -239,7 +239,7 @@ msgid "Envenenao"
 msgstr "Poisoned"
 
 msgid "Esa dirección no está bien escrita. Una IP son cuatro números con puntos, como 192.168.1.20."
-msgstr "That address is not written right. An IP is four numbers with dots, like 192.168.1.20."
+msgstr "That address isn't written right. An IP is four numbers with dots, like 192.168.1.20."
 
 msgid "Esa la usan los menús. Escoge otra."
 msgstr "The menus use that one. Choose another."
@@ -308,10 +308,10 @@ msgid "Hambre"
 msgstr "Hunger"
 
 msgid "Has leído %d de %d. Los que faltan dicen cómo se llega."
-msgstr "You've read %d of %d. The ones missing say how to get there."
+msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
 msgid "Hay pelos y sombreros que se ganan en el camino."
-msgstr "There are hairs and hats to be won on the way."
+msgstr "There are hairstyles and hats to win along the way."
 
 msgid "Hombre"
 msgstr "Man"
@@ -380,7 +380,7 @@ msgid "Libreta"
 msgstr "Libreta"
 
 msgid "Licencia: %s"
-msgstr "Licence: %s"
+msgstr "License: %s"
 
 msgid "Lista de fabricar"
 msgstr "Craft list"
@@ -482,7 +482,7 @@ msgid "Normal"
 msgstr "Normal"
 
 msgid "Nuevo oficio: %s. Escógelo antes de zarpar."
-msgstr "New trade: %s. Pick it when you set out."
+msgstr "New oficio: %s. Pick it before you set out."
 
 msgid "Nuevo recuerdo: %s. Escógelo en Recuerdos."
 msgstr "New keepsake: %s. Pick it in Recuerdos."
@@ -566,10 +566,10 @@ msgid "Puntos: %d"
 msgstr "Points: %d"
 
 msgid "Quemao"
-msgstr "Burnt"
+msgstr "Burned"
 
 msgid "Quién hizo el arte y las fuentes del juego, y con qué licencias."
-msgstr "Who made the game's art and fonts, and under which licences."
+msgstr "Who made the game's art and fonts, and under which licenses."
 
 msgid "Recetas aprendidas: %d"
 msgstr "Recipes learned: %d"
@@ -593,7 +593,7 @@ msgid "Sales de la partida. Tu balsero espera 90 s por si vuelves."
 msgstr "You leave the game. Your balsero waits 90 s in case you come back."
 
 msgid "Salir"
-msgstr "Leave"
+msgstr "Exit"
 
 msgid "Salud"
 msgstr "Health"
@@ -679,6 +679,12 @@ msgstr "Volume"
 msgid "Volver"
 msgstr "Back"
 
+msgid "Volver a entrar"
+msgstr "Rejoin"
+
+msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
+msgstr "If the game is still open, your body waits for you for %d seconds."
+
 msgid "Volver al inicio"
 msgstr "Back to the title"
 
@@ -758,7 +764,7 @@ msgid "palos en el agua"
 msgstr "debris in the water"
 
 msgid "se quedaron en el cayo"
-msgstr "stayed on the key"
+msgstr "stayed on the cay"
 
 msgid "sed"
 msgstr "thirst"
@@ -780,6 +786,12 @@ msgstr "one"
 
 msgid "veneno"
 msgstr "poison"
+
+msgid "¡JAU!"
+msgstr "WOOF!"
+
+msgid "¿?"
+msgstr "???"
 
 msgid "¿Abandonar el viaje?"
 msgstr "Abandon the trip?"

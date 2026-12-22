@@ -28,6 +28,8 @@ const FONT_LICENCE_PREFIX: String = "SIL OFL"
 @export var attribution_required: bool = false
 ## The line the credits screen shows, in Spanish, ending with the source page.
 @export var line_es: String = ""
+## The same line in English (el-ingles-parejo).
+@export var line_en: String = ""
 
 
 func group() -> Group:

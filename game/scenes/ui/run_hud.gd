@@ -90,6 +90,8 @@ var raid_warning: RaidWarning
 var squall_forecast: SquallForecast
 ## el-norte: the local player tells the reef's sea building; the weather window reads its level.
 var norte_watch: NorteWatch
+## vuelve-a-entrar: a client's word that the host has gone silent, on the notice row.
+var host_watch: HostWatch
 ## las-noventa-millas: the local player tells the final bar going under; the weather window reads it.
 var flood_watch: FloodWatch
 ## el-hoyo-azul: the party's dives into a hole and the prize they raise, on the notice row.
@@ -311,6 +313,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	norte_watch = NorteWatch.new()
 	add_child(norte_watch)
 	norte_watch.bind(session, local_peer_id, notice)
+	# vuelve-a-entrar: a client is told when the host goes silent.
+	host_watch = HostWatch.new()
+	add_child(host_watch)
+	host_watch.bind(session, local_peer_id, notice)
 	# las-noventa-millas: the local player tells the last tide taking the final bar.
 	flood_watch = FloodWatch.new()
 	add_child(flood_watch)

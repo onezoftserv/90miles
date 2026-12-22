@@ -31,7 +31,7 @@ script = ExtResource("3_line")
 id = &"yoyo_greet_4"
 speaker_id = &"yoyo"
 text_es = "Pero apúrate: cuando el sol toque el agua me voy, con motor o a remo. De noche aquí alumbran demasia'o."
-text_en = "But hurry: when the sun touches the water I'm gone, motor or oars. At night they shine far too much light around here."
+text_en = "But hurry: when the sun touches the water I'm gone, motor or oars. At night there's far too much searchlight around here."
 emotion = 4
 
 [sub_resource type="Resource" id="State_greet"]
@@ -51,7 +51,7 @@ script = ExtResource("3_line")
 id = &"yoyo_waiting_2"
 speaker_id = &"yoyo"
 text_es = "Por el cayo hay piezas regá's de una lancha que encalló. Busca tú, que yo no puedo dejar la mía sola."
-text_en = "There are parts scattered round the cayo from a launch that ran aground. You look, I can't leave mine alone."
+text_en = "There are parts scattered around the cay from a launch that ran aground. You look, I can't leave mine alone."
 
 [sub_resource type="Resource" id="Line_yoyo_waiting_3"]
 script = ExtResource("3_line")
@@ -122,7 +122,7 @@ script = ExtResource("3_line")
 id = &"yoyo_after_2"
 speaker_id = &"yoyo"
 text_es = "No me des las gracias. Dame gasolina, si un día la ves."
-text_en = "Don't thank me. Give me petrol, if you ever see any."
+text_en = "Don't thank me. Give me gas, if you ever see any."
 emotion = 5
 
 [sub_resource type="Resource" id="State_after"]

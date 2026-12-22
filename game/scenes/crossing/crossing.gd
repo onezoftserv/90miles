@@ -653,12 +653,12 @@ func bow_spots() -> Array[Vector2]:
 
 ## el-sargazo: what a mat holds, and what the riders say while one floats ahead.
 const SARGASSUM_FISH: StringName = &"fish_raw"
-const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum. If it grabs us we paddle twice as hard... but there's fish under it."]
+const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish."]
 
 
 ## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
-const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout to the right! Paddle left, now!"]
-const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout to the left! Paddle right, now!"]
+const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout on the right! Paddle left, now!"]
+const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout on the left! Paddle right, now!"]
 
 
 ## Seconds earlier than usual a beat is warned now: the vigía's lead while a rider is on watch.
@@ -1664,6 +1664,9 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	for index: int in taken:
 		if taken[index] == old_peer:
 			taken[index] = new_peer
+	# lo-que-ya-llevaba: a rock that has cut them does not cut them again.
+	for index: int in _cut:
+		PeerBook.rename(_cut[index], old_peer, new_peer)
 	for offset: int in 2:
 		var point := _points.get(old_peer * 2 + offset) as RescuePoint
 		_points.erase(old_peer * 2 + offset)

@@ -46,7 +46,7 @@ script = ExtResource("3_dl")
 id = &"ending_devuelto_lights"
 speaker_id = &"narrator"
 text_es = "La Florida se ve desde aquí: una raya de luces, a na' de distancia."
-text_en = "Florida shows from here: a strip of lights, no distance at all."
+text_en = "You can see Florida from here: a strip of lights, practically next door."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_next"]
@@ -92,7 +92,7 @@ script = ExtResource("3_dl")
 id = &"ending_devuelto_epilogue_almendron"
 speaker_id = &"narrator"
 text_es = "Del almendrón te queda la llave en el bolsillo. En el guardacostas nadie te la pide."
-text_en = "Of the almendrón you keep the key in your pocket. On the cutter nobody asks you for it."
+text_en = "All you have left of the almendrón is the key in your pocket. Nobody on the cutter asks for it."
 emotion = 2
 conditions = Array[ExtResource("4_cd")]([SubResource("Cond_almendron"), SubResource("Cond_not_hundido")])
 

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 description_es = "Nailon claro que el mar enreda en la orilla de los cayos. Tendido sobre un pomo plástico al sol hace un destilador: el sol suda el agua y la deja dulce. De noche, con lluvia o a la sombra no da na'. Si lo desarmas, se rompe."
-description_en = "Clear plastic sheeting the sea snags on the shore of the cays. Stretched over a plastic jug in the sun it makes a still: the sun sweats the water out sweet. At night, in the rain or in the shade it gives nothing. Take it down and it tears."
+description_en = "Clear plastic sheeting the sea snags on the shore of the cays. Stretched over a plastic jug in the sun it makes a still: the sun sweats the water out fresh. At night, in the rain or in the shade it gives nothing. Take it down and it tears."
 sprite = ExtResource("icon_nailon")
 tags = Array[int]([4])
 stack_size = 2

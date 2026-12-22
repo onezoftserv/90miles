@@ -9,7 +9,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_50_1"
 speaker_id = &"player"
 text_es = "Tengo la boca seca. Un coco ahora me venía de lo más bien."
-text_en = "My mouth's dry. A coco right now would do me good."
+text_en = "My mouth's dry. A coconut right now would hit the spot."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_thirst_50_2"]
@@ -24,7 +24,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_50_3"
 speaker_id = &"player"
 text_es = "La vieja de al la'o diría: «¡Toma agua, que el sol no perdona!»"
-text_en = "The old lady next door would say: 'Drink water, the sun doesn't forgive!'"
+text_en = "The old lady next door would say: \"Drink water, the sun doesn't forgive!\""
 emotion = 5
 
 [sub_resource type="Resource" id="State_thirst_50"]
@@ -38,7 +38,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_25_1"
 speaker_id = &"player"
 text_es = "¡Me 'toy secando! Agua, la que sea: de coco, de lluvia, de pozo."
-text_en = "I'm drying up! Water, any water: coco, rain, a well."
+text_en = "I'm drying up! Water, any water: coconut, rain, a well."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_thirst_25_2"]
@@ -46,7 +46,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_25_2"
 speaker_id = &"player"
 text_es = "Tengo la lengua como una chancleta. ¡Agua ya! Y del mar ni un buche."
-text_en = "My tongue's like a chancleta. Water, now! And not one sip from the sea."
+text_en = "My tongue's like an old flip-flop. Water, now! And not one sip from the sea."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_thirst_25_3"]
@@ -54,7 +54,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_25_3"
 speaker_id = &"player"
 text_es = "«¡Te vas a secar como bacalao!», diría la vieja. Y con razón."
-text_en = "'You'll dry out like salt cod!', the old lady would say. And she'd be right."
+text_en = "\"You'll dry out like salt cod!\" the old lady would say. And she'd be right."
 emotion = 5
 
 [sub_resource type="Resource" id="State_thirst_25"]
@@ -84,7 +84,7 @@ script = ExtResource("3_dl")
 id = &"meter_hunger_50_3"
 speaker_id = &"player"
 text_es = "«¡Con el estómago vacío no se llega a ningún la'o!», diría la vieja."
-text_en = "'Nobody gets anywhere on an empty stomach!', the old lady would say."
+text_en = "\"Nobody gets anywhere on an empty stomach!\" the old lady would say."
 
 [sub_resource type="Resource" id="State_hunger_50"]
 script = ExtResource("2_ds")
@@ -113,7 +113,7 @@ script = ExtResource("3_dl")
 id = &"meter_hunger_25_3"
 speaker_id = &"player"
 text_es = "Coco, hicaco, cangrejo... lo que aparezca, pero pa' la boca."
-text_en = "Coco, hicaco, crab... whatever turns up, as long as it goes in my mouth."
+text_en = "Coconut, coco plum, crab... whatever turns up, as long as it goes in my mouth."
 emotion = 6
 
 [sub_resource type="Resource" id="State_hunger_25"]
@@ -127,7 +127,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_1"
 speaker_id = &"player"
 text_es = "¡Qué clase de sol! Me 'toy cocinando."
-text_en = "What a sun! I'm cooking."
+text_en = "What a sun! It's cooking me alive."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_heat_50_2"]
@@ -142,7 +142,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_3"
 speaker_id = &"player"
 text_es = "«¡Sal del sol, criatura, y ponte un sombrero!», diría la vieja."
-text_en = "'Get out of the sun, child, and put a hat on!', the old lady would say."
+text_en = "\"Get out of the sun, child, and put a hat on!\" the old lady would say."
 emotion = 5
 
 [sub_resource type="Resource" id="State_heat_50"]
@@ -156,7 +156,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_25_1"
 speaker_id = &"player"
 text_es = "Me va a dar una sirimba. ¡Sombra o agua, pero ya!"
-text_en = "I'm about to get a sirimba. Shade or water, right now!"
+text_en = "I'm about to faint. Shade or water, right now!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_heat_25_2"]
@@ -164,7 +164,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_25_2"
 speaker_id = &"player"
 text_es = "Tengo la cabeza que echa humo. Pa' la sombra, antes que me caiga."
-text_en = "My head is smoking. To the shade, before I drop."
+text_en = "My head is smoking. Into the shade, before I drop."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_heat_25_3"]
@@ -172,7 +172,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_25_3"
 speaker_id = &"player"
 text_es = "«¡Te va a dar una insolación, criatura!» Ya la oigo. Pa' la sombra."
-text_en = "'You'll get sunstroke, child!' I can hear her already. To the shade."
+text_en = "\"You'll get sunstroke, child!\" I can hear her already. Into the shade."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_25"]
@@ -231,7 +231,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_25_3"
 speaker_id = &"player"
 text_es = "«¡El que no descansa, no llega!», diría la vieja. Y hay que llegar."
-text_en = "'Who doesn't rest doesn't arrive!', the old lady would say. And we have to arrive."
+text_en = "\"If you don't rest, you don't get there!\" the old lady would say. And we have to get there."
 
 [sub_resource type="Resource" id="State_energy_25"]
 script = ExtResource("2_ds")
@@ -290,7 +290,7 @@ script = ExtResource("3_dl")
 id = &"meter_morale_25_3"
 speaker_id = &"player"
 text_es = "«¡Arriba, que llorando no se cruza el charco!», diría la vieja."
-text_en = "'Up you get, nobody crosses the charco crying!', the old lady would say."
+text_en = "\"Get up, nobody crosses the charco crying!\" the old lady would say."
 emotion = 7
 
 [sub_resource type="Resource" id="State_morale_25"]
@@ -320,7 +320,7 @@ script = ExtResource("3_dl")
 id = &"meter_health_50_3"
 speaker_id = &"player"
 text_es = "Un poco de sábila en esto, como hacía la vieja."
-text_en = "A bit of sábila on this, like the old lady used to do."
+text_en = "A bit of aloe on this, like the old lady used to do."
 
 [sub_resource type="Resource" id="State_health_50"]
 script = ExtResource("2_ds")
@@ -349,7 +349,7 @@ script = ExtResource("3_dl")
 id = &"meter_health_25_3"
 speaker_id = &"player"
 text_es = "«¡Cúrate eso, criatura, que eso no se deja así!» Ya voy, vieja, ya voy."
-text_en = "'See to that, child, you don't leave it like that!' I'm going, vieja, I'm going."
+text_en = "\"See to that, child, you don't leave it like that!\" I'm on it, vieja, I'm on it."
 emotion = 6
 
 [sub_resource type="Resource" id="State_health_25"]
@@ -407,7 +407,7 @@ script = ExtResource("3_dl")
 id = &"still_hint_1"
 speaker_id = &"player"
 text_es = "Con este nailon y un pomo el sol me da agua dulce. Lo armo al sol, no a la sombra."
-text_en = "With this nailon and a jug the sun gives me sweet water. Set it in the sun, not the shade."
+text_en = "With this nailon and a jug the sun gives me fresh water. Set it in the sun, not the shade."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_still_hint_2"]
@@ -415,7 +415,7 @@ script = ExtResource("3_dl")
 id = &"still_hint_2"
 speaker_id = &"player"
 text_es = "Nailon sobre un pomo, al sol del día: suda el agua y gotea dulce. Pa' luego, que es lento."
-text_en = "Nailon over a jug, in the day's sun: the water sweats out sweet. For later, it's slow."
+text_en = "Nailon over a jug, in the day's sun: the water sweats out fresh. For later: it's slow."
 emotion = 5
 
 [sub_resource type="Resource" id="State_still_hint"]
@@ -429,7 +429,7 @@ script = ExtResource("3_dl")
 id = &"distil_hint_1"
 speaker_id = &"player"
 text_es = "El caldero vacío en la candela y el pomo arriba: el agua de mar hierve y el vapor se hace dulce. Se come la leña, eso sí."
-text_en = "The empty pot on the fire and the jug over it: seawater boils and the steam turns sweet. It eats the wood, though."
+text_en = "The empty pot on the fire and the jug over it: seawater boils and the steam turns fresh. It eats the wood, though."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_distil_hint_2"]
@@ -437,7 +437,7 @@ script = ExtResource("3_dl")
 id = &"distil_hint_2"
 speaker_id = &"player"
 text_es = "Mi abuela sacaba agua dulce del mar con un caldero y un pomo. Candela fuerte, que con brasitas no sale na'."
-text_en = "My grandma got sweet water out of the sea with a pot and a jug. A strong fire, embers give you nothing."
+text_en = "My grandma got fresh water out of the sea with a pot and a jug. A strong fire, embers give you nothing."
 emotion = 5
 
 [sub_resource type="Resource" id="State_distil_hint"]
@@ -459,7 +459,7 @@ script = ExtResource("3_dl")
 id = &"rain_hint_2"
 speaker_id = &"player"
 text_es = "Turbonada en camino. To' el aguacero es agua dulce si la cojo: el recogedor arriba antes que caiga."
-text_en = "Squall on the way. The whole downpour is sweet water if I catch it: the catcher up before it falls."
+text_en = "Squall on the way. The whole downpour is fresh water if I catch it: set up the catcher before it falls."
 emotion = 5
 
 [sub_resource type="Resource" id="State_rain_hint"]
@@ -473,7 +473,7 @@ script = ExtResource("3_dl")
 id = &"burnt_1"
 speaker_id = &"player"
 text_es = "Me 'toy achicharrando. Sin sábila esto me arde hasta mañana."
-text_en = "I'm frying. Without sábila this burns till tomorrow."
+text_en = "I'm frying. Without aloe this will burn till tomorrow."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_2"]

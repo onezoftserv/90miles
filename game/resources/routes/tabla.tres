@@ -43,7 +43,7 @@ children = Array[ExtResource("3_part")]([SubResource("Resource_has_board"), SubR
 [resource]
 script = ExtResource("1_route")
 description_es = "Una tabla de surf de alquiler con su vela de lona (tabla, lona, madera dura y dos sogas en un banco). Solo con la brisa, y sin sangrar. Es lo más rápido y lo más solo que hay: cada uno en su tabla, los tiburones te buscan más, la brisa te tira pa'l este, y un chubasco o un tiburón te bota al agua. La tabla no llega: se pierde al llegar."
-description_en = "A rental surfboard rigged with a tarp sail (board, tarp, hardwood and two ropes at a workbench). Only in the trade wind, and not bleeding. Nothing is faster or lonelier: each on their own board, sharks come for you more, the wind throws you east, and a squall or a shark knocks you into the water. The board does not make it: it is lost on arrival."
+description_en = "A rental surfboard rigged with a tarp sail (board, tarp, hardwood and two ropes at a workbench). Only in the trade wind, and not bleeding. Nothing is faster or lonelier: each on their own board, sharks come for you more, the wind throws you east, and a squall or a shark knocks you into the water. The board doesn't make it: it's lost on arrival."
 requirements = Array[ExtResource("2_condition")]([SubResource("Resource_wind")])
 rider_requirements = Array[ExtResource("2_condition")]([SubResource("Resource_board"), SubResource("Resource_bleeding")])
 capacity_mode = 2
