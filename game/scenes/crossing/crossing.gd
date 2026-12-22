@@ -193,7 +193,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		var stage: int = 0
 		var final: bool = false
 		var closes_act: int = -1
-		# el-fardo: the island left (1-based) keys the bale's dice; no keeper, island 1.
+		# el-fardo: the island left (1-based) keys the bale's dice, and says who may be met; no keeper, island 1.
 		var left_index: int = 1
 		for child: Node in session.get_children():
 			if child.has_method(&"ramp_stage") and child.has_method(&"is_final_crossing"):
@@ -206,7 +206,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 				break
 		# el-norte: the sea the party waited into on the island it leaves rolls the crossing rougher.
 		stage += norte_stages(session)
-		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
+		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final, left_index)
 		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
 		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
 		# el-hoyo-azul (crossing "The outboard on the raft"): a fitted outboard pushes the raft over the
