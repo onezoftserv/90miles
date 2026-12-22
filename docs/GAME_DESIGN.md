@@ -166,7 +166,7 @@ It counts as changing nothing only when every meter it raises is within 1 point 
   - **Clavazón:** 4 nails and 20 s. It adds 20 to the raft's maximum and to its integrity, so a worn 70 of 100 becomes 90 of 120.
   - **Defensas:** 1 inner tube, 1 rope and 10 s. Rocks and debris that hit take three quarters of their loss.
   - **Toldo:** 1 tarp, 2 driftwood and 15 s. The deck is shade for the riders aboard.
-- Fittings stay on the raft through the crossing and its beaching on the next island, and are lost when it breaks. A raft built later starts bare.
+- Fittings stay on the raft through the crossing and its beaching on the next island, and are lost when it breaks. A raft built later starts bare. A boat (the mended launch, the skiff, the rowboats, Ramón's, the fishing boat, the guard's dinghy) tows the finished raft to the next island with them (`a-remolque`, 2026-12-22); every other way off leaves it behind, and each prompt says which.
 - The sandbar's leftovers after its raft (the tarp and 2 driftwood) make exactly one toldo, and the coast cay's observation post holds the clavazón's 4 nails.
 
 ## 7. Escape routes

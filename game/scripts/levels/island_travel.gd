@@ -537,10 +537,35 @@ func travel(to_id: StringName) -> void:
 		if cells.has(peer_id):
 			arrival["cell"] = cells[peer_id]
 		arrivals[peer_id] = arrival
+	_tow_raft()
 	_salvage = salvage_kit()
 	# el-acta: a crossing's landing is a visit no capture began.
 	_close_acta()
 	session.travel_to.rpc(String(to_id), index, resolved.get("island_hash", ""), arrivals, arrival_integrity())
+
+
+# Host (a-remolque): a boat that tows (RouteData.tows_raft) came ashore whole and the party's finished raft
+# still stands on the island everyone has left: it came along astern. It lands as a raft that crossed
+# untouched: its integrity, less the landing's own wear, its fittings, its stove, its cajón's load and the
+# one heavy find beside it. Nothing when a raft that sailed beaches already.
+func _tow_raft() -> void:
+	var raft := RaftTow.raft_of(session)
+	if raft == null or _beached_result() != null or not _results.any(RaftTow.brings):
+		return
+	raft.call(&"end_job")
+	var towed := CrossingResult.new()
+	towed.route_id = RaftTow.RAFT_ROUTE
+	towed.integrity = raft.get(&"integrity")
+	towed.launched = towed.integrity
+	towed.maximum = raft.get(&"max_integrity")
+	towed.fittings.assign(raft.get(&"fittings"))
+	towed.stove = raft.call(&"stove_to_sea")
+	var heavy := HeavyLoads.of(session)
+	if heavy != null:
+		heavy.load_cargo(raft)
+	stow_cargo(towed.route_id, raft.call(&"unload_for_crossing"))
+	# First, so the last crossing that ended stays the last (`caught_on_final`).
+	_results.push_front(towed)
 
 
 ## Host (el-cajon): the stacks of the cajón of the raft that left by `route_id` are at sea with it.
