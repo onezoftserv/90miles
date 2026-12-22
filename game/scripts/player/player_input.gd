@@ -80,6 +80,11 @@ func keeps_press() -> bool:
 	return _interact.holds()
 
 
+## con-los-dedos: the crouch goes on with its button up.
+func keeps_crouch() -> bool:
+	return _crouch.holds()
+
+
 func _interact_wanted(body: PlayerBody) -> bool:
 	var down: bool = _held(&"interact")
 	var held_by_hud: bool = body != null and body.hud_holds_interact
@@ -98,7 +103,8 @@ func _interact_wanted(body: PlayerBody) -> bool:
 
 func _crouch_wanted(body: PlayerBody) -> bool:
 	var down: bool = _held(&"crouch")
-	return _crouch.read(toggles_pace, down, _stays_low(body))
+	# con-los-dedos: on a phone a tap crouches whatever is chosen, and it is the stick that says run.
+	return _crouch.read(toggles_pace or TouchNames.on, down, _stays_low(body))
 
 
 # Whether one press of crouch still holds: on land until the water, in the water for as long as the dive
@@ -119,7 +125,7 @@ static func _stays_low(body: PlayerBody) -> bool:
 func _run_wanted(direction: Vector2) -> bool:
 	var down: bool = _held(&"run")
 	_stood_s = 0.0 if down or direction != Vector2.ZERO else _stood_s + get_physics_process_delta_time()
-	return _run.read(toggles_pace, down, _stood_s < RUN_REST_S)
+	return _run.read(toggles_pace and not TouchNames.on, down, _stood_s < RUN_REST_S)
 
 
 func _physics_process(_delta: float) -> void:
