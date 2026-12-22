@@ -17,6 +17,9 @@ extends NpcRole
 ## lays nothing for it, is not asked there (`NpcTalk.set_not_here`): Ramón's traps lie on the first
 ## reef, so on the last cay he does not send anyone after them. And a rule may lay for the talk the NPC
 ## joins the party with (`JOINED`, asked by the CompanionKeeper): Dayana's aloe, by her camp.
+## con-que-cumplir: a row marked `only_short` tops the island up: it lays only what the party and the
+## island lack of what is asked (the four nails of the motor's crew, the rag of Dayana's splint), so
+## whoever asks can always be answered, and an island that has it already gets nothing more.
 
 const NODE_NAME: StringName = &"FavourLays"
 ## lo-que-si-hay: what a rule names in `lays_for` to lay as its NPC joins the party.
@@ -99,6 +102,10 @@ func lay(id: StringName) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = lay_seed(keeper.travel.run_seed(), spot["index"], id, rule.lays_for)
 	var taken: Array[Vector2i] = _taken_cells()
+	# cada-cosa-a-mano: a topped-up thing keeps off the ground the button is wanted on for something else.
+	var ways: Array[Vector2i] = []
+	if rule.lays.any(func(entry: SpawnEntryData) -> bool: return entry != null and entry.only_short):
+		ways = keeper.ways_take()
 	var items: Array[Vector2i] = []
 	var spawner := keeper.session.get_node_or_null(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
 	for entry: SpawnEntryData in rule.lays:
@@ -109,8 +116,15 @@ func lay(id: StringName) -> Dictionary:
 			continue
 		if entry.kind == SpawnEntryData.Kind.ITEM and GameState.content.has_entry(&"items", entry.ref_id):
 			var units: int = rng.randi_range(entry.count.x, entry.count.y)
+			if entry.only_short:
+				units = short_of(id, rule.lays_for, entry.ref_id, units)
+				if units <= 0:
+					continue
 			var per_cell: int = maxi(1, entry.per_cell)
-			var cells: Array[Vector2i] = pick_cells(built, entry, anchor, taken, ceili(float(units) / float(per_cell)), rng)
+			var closed: Array[Vector2i] = taken.duplicate()
+			if entry.only_short:
+				closed.append_array(ways)
+			var cells: Array[Vector2i] = pick_cells(built, entry, anchor, closed, ceili(float(units) / float(per_cell)), rng)
 			var hold_s: float = HARVEST_TUNING.harvest_hold(entry.group, entry.ref_id)
 			for cell: Vector2i in cells:
 				var count: int = mini(per_cell, units)
@@ -134,6 +148,28 @@ func lay(id: StringName) -> Dictionary:
 	return laid
 
 
+## con-que-cumplir, host: how many of the `needed` units of `item_id` that favour `quest_id` of NPC `id`
+## takes are missing: none when a player can already pay it (a Mecánico for the motor), else what is left
+## after what every living player on the island carries and what lies on its ground. What is buried, sold or
+## put away in the raft's locker does not count: whoever is asked may not know of it.
+func short_of(id: StringName, quest_id: StringName, item_id: StringName, needed: int) -> int:
+	var npc_talk := keeper.talk_of(id)
+	var favour: QuestData = npc_talk.favour(quest_id) if npc_talk != null else null
+	var found: int = 0
+	for peer: int in keeper.session.peer_ids():
+		var player := keeper.session.body(peer)
+		if player == null or player.inventory == null or not CoopSession.is_alive(player) or keeper.session.off_island(peer):
+			continue
+		if favour != null and npc_talk.payable(player) == favour:
+			return 0
+		found += player.inventory.count_id(item_id)
+	for node: Node in keeper.session.pickups.get_children():
+		var pickup := node as WorldItem
+		if pickup != null and pickup.item_id == item_id and not pickup.is_queued_for_deletion():
+			found += pickup.count
+	return maxi(needed - found, 0)
+
+
 ## The seed of a lay: the run, the island number, the NPC and the favour.
 static func lay_seed(run_seed: int, index: int, npc_id: StringName, quest_id: StringName) -> int:
 	return hash([run_seed, index, String(npc_id), String(quest_id)]) ^ SALT
@@ -141,15 +177,17 @@ static func lay_seed(run_seed: int, index: int, npc_id: StringName, quest_id: St
 
 ## `needed` cells of ITEM row `entry` round `anchor` on `built`, drawn with `rng`: cells of its
 ## `on_terrain` (any walkable ground when it lists none) within `within_tiles` (Chebyshev) of the anchor
-## and never the anchor, beside one of its `beside_terrain` when it lists any, `apart_tiles` from each
-## other, never one of `taken`. When fewer fit, the draw is made again without the side terrain, then
-## without the spacing; the fullest draw is kept (the first that fits).
+## and never the anchor, (con-que-cumplir) that a player on foot reaches from it, beside one of its
+## `beside_terrain` when it lists any, `apart_tiles` from each other, never one of `taken`. When fewer
+## fit, the draw is made again without the side terrain, then without the spacing; the fullest draw is
+## kept (the first that fits).
 static func pick_cells(built: IslandLayout, entry: SpawnEntryData, anchor: Vector2i, taken: Array[Vector2i], needed: int, rng: RandomNumberGenerator) -> Array[Vector2i]:
 	var best: Array[Vector2i] = []
 	if built == null or entry == null or needed <= 0:
 		return best
 	var ground: Array[DataEnums.Terrain] = []
 	ground.assign(entry.on_terrain if not entry.on_terrain.is_empty() else IslandLayout.WALKABLE)
+	var walked: Dictionary[Vector2i, bool] = built.reachable_from(anchor)
 	var passes: Array[Dictionary] = [
 		{"beside": entry.beside_terrain, "apart": entry.apart_tiles},
 		{"beside": [], "apart": entry.apart_tiles},
@@ -164,6 +202,8 @@ static func pick_cells(built: IslandLayout, entry: SpawnEntryData, anchor: Vecto
 			for x: int in range(anchor.x - reach, anchor.x + reach + 1):
 				var cell := Vector2i(x, y)
 				if cell == anchor or taken.has(cell) or not _ground_is(built, cell, ground):
+					continue
+				if walked.size() > 1 and not walked.has(cell):
 					continue
 				if not beside.is_empty() and not _beside(built, cell, beside):
 					continue

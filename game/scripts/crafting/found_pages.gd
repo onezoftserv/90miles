@@ -25,6 +25,7 @@ extends Node
 ## chain (the dark lighthouse's list and letter).
 ## los-papeles-que-faltan: a page keeps a cell away from whoever stands by the same point of interest
 ## (Ramón by his traps and his libreta), or its prompt would hide theirs.
+## con-que-cumplir: nor does one lie on another pick-up.
 ## el-ahogado: an item laid leaves the run flag `found_page:<item>` (`flag_of`), and one whose flag something
 ## else set (the drowned man, who had the watch on him) is laid by no page.
 
@@ -77,7 +78,8 @@ func lay() -> Array[WorldItem]:
 		return laid
 	var index: int = travel.history.current_index()
 	var pois: Array[Dictionary] = _pois(IslandSource.source_id(travel.island.layout), index)
-	var used: Array[Vector2i] = _beside_people()
+	# con-que-cumplir: nor on top of something that lies there already (the last bar is small).
+	var used: Array[Vector2i] = _beside_people() + RouteFinds.lying_cells(session)
 	var rate: float = find_rate()
 	# la-foto: an item two rows lay (the photo beside either raft) goes down once per load.
 	var laid_now: Dictionary[StringName, bool] = {}
