@@ -4,19 +4,7 @@ Work: 90 Millas item icons, hand-drawn sources
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: coco.png, dry_grass.png, inner_tube.png, plastic_jug.png, rope.png, tarp.png, binoculars.png, nails.png, mirror.png, aloe.png, lighter.png, brujula_rota.png, mapa_sin_norte.png, sombrero_cinta_roja.png, nota_llegaste_tarde.png, still_cup.png, well_cup.png, seawater_cup.png, rum.png, crab_raw.png, crab_cooked.png, fish_raw.png, fish_cooked.png, lobster.png, oysters.png, conch.png, bird_eggs.png, sea_grapes.png, mango.png, hutia_cooked.png, iguana_cooked.png, canned_food.png, manzanillo.png, guao.png, jaguey.png, uva_caleta_unripe.png, hicaco.png, guanabana.png, noni.png, hongo_playa.png, tabaco_silvestre.png, machete.png, broken_bottle.png, spear.png, fishing_line.png, lure.png, net.png, snare.png, pliers.png, compass.png, charts.png, flint_steel.png, shovel_oar.png, conch_horn.png, hardwood.png, line_spool.png, resin.png, cloth.png, tire.png, straw_hat.png, life_vest.png, wetsuit_top.png, fins.png, sandals.png, gloves.png, sunglasses.png, military_belt.png, carnada_dormida.png, hutia_raw.png (16x16 icons drawn by hand in master palette colours; no pack pixels)
-
-Pack: Kyrise's Free 16x16 RPG Icon Pack (v1.3)
-Author: Kyrise
-Licence: CC BY 4.0
-Source: https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack
-Files: driftwood.png (16x16 icon redrawn by hand in master palette colours over the silhouette of icons/16x16/wood_01a.png, less its right outline column; the colours, grain lines and end ring are 90 Millas work)
-
-Pack: DawnLike - 16x16 Universal Rogue-like tileset v1.81
-Author: DragonDePlatino; palette by DawnBringer
-Licence: CC BY 4.0
-Source: https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181
-Files: knife.png (16x16 icon redrawn by hand in master palette colours from the dagger at Items/ShortWep.png, column 0, row 0: same pose, wider blade, bolster and handle drawn new)
+Files: dry_grass.png, plastic_jug.png, rope.png, tarp.png, nails.png, mirror.png, lighter.png, mapa_sin_norte.png, sombrero_cinta_roja.png, nota_llegaste_tarde.png, still_cup.png, well_cup.png, seawater_cup.png, rum.png, lobster.png, oysters.png, sea_grapes.png, mango.png, manzanillo.png, uva_caleta_unripe.png, noni.png, tabaco_silvestre.png, machete.png, spear.png, lure.png, net.png, snare.png, pliers.png, shovel_oar.png, line_spool.png, resin.png, tire.png, straw_hat.png, life_vest.png, wetsuit_top.png, sandals.png, sunglasses.png, military_belt.png (16x16 icons drawn by hand in master palette colours; no pack pixels)
 
 Work: 90 Millas turtle egg icons (el-nido)
 Author: 90 Millas
@@ -34,49 +22,25 @@ Work: 90 Millas redrawn item icons (art-balsa)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: salt.png, net.png, wreck_motor.png, fins.png, sandals.png, conch_horn.png, uva_caleta_unripe.png, hutia_raw.png, hutia_cooked.png, sea_grapes.png (redrawn by hand, pixel by pixel, with a black outline, in place of the earlier drawings)
+Files: salt.png, net.png, wreck_motor.png, sandals.png, uva_caleta_unripe.png, sea_grapes.png (redrawn by hand, pixel by pixel, with a black outline, in place of the earlier drawings)
 
 Work: 90 Millas photo and trap icons (la-foto, las-nasas)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: foto_del_hijo.png, nasa_de_ramon.png (drawn by hand, pixel by pixel, with a black outline)
+Files: nasa_de_ramon.png (drawn by hand, pixel by pixel, with a black outline)
 
 Work: 90 Millas errand icons (los-encargos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: cargador_solar.png, reloj_del_tio.png (drawn by hand, pixel by pixel, with a black outline)
-
-Work: 90 Millas letter icon (la-farera)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: carta_de_caridad.png (drawn by hand, pixel by pixel, with a black outline)
-
-Work: 90 Millas charts icon (la-leccion)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: cartas_de_caridad.png (charts.png with a star drawn on the sea and a brass clip on top, by hand, pixel by pixel, with a black outline)
-
-Work: 90 Millas raw iguana icon (la-iguana)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: iguana_raw.png (drawn by hand, pixel by pixel, with a black outline)
-
-Work: 90 Millas pool water icons (el-hotel)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: agua_de_piscina.png, agua_hervida.png (drawn by hand, pixel by pixel, with a black outline)
+Files: reloj_del_tio.png (drawn by hand, pixel by pixel, with a black outline)
 
 Work: 90 Millas fishing village icons (el-caserio)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: toronja.png, bistec_toronja.png, camara_bici.png (drawn by hand, pixel by pixel, with a black outline)
+Files: toronja.png (drawn by hand, pixel by pixel, with a black outline)
 
 Work: 90 Millas VHF handset icon (el-canal-68)
 Author: 90 Millas
@@ -88,7 +52,7 @@ Work: 90 Millas oficio page icons (cabos-sueltos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: receta_suero.png, cuaderno_maestra.png, cancionero.png, manual_reservista.png (drawn by hand, pixel by pixel, with a black outline)
+Files: receta_suero.png, manual_reservista.png (drawn by hand, pixel by pixel, with a black outline)
 
 Work: 90 Millas gull feathers icon (las-plumas)
 Author: 90 Millas
@@ -100,7 +64,7 @@ Work: 90 Millas Special Period diary and three-generation envelope icons (el-dia
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: diario_periodo_especial.png, sobre_tres_generaciones.png (drawn by hand, pixel by pixel, with a black outline)
+Files: sobre_tres_generaciones.png (drawn by hand, pixel by pixel, with a black outline)
 
 Work: 90 Millas cooler icons (la-nevera)
 Author: 90 Millas
@@ -108,41 +72,17 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nevera.png, nevera_cerrada.png (drawn by hand, pixel by pixel, with a black outline)
 
-Work: 90 Millas bottle of notes icon (las-botellas)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: bottle_note.png (a green glass bottle lying on its side, a brown cork in its neck and a cream paper roll tied in red inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
 Work: 90 Millas sugar and milordo icons (el-milordo)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: azucar.png (a brown paper cartucho, its cone rolled tight, with a white heap of sugar showing at its open top), milordo.png (a white teacup with a blue band and a handle, the pale gold sugar water in it, on a pale blue saucer). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas beer can icon (la-nevera-a-la-deriva)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: cerveza.png (a tall gold can with no lettering: a silver lid with a grey pull tab standing on it, grey rims, a red band round its middle and its right side in shadow). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+Files: milordo.png (a white teacup with a blue band and a handle, the pale gold sugar water in it, on a pale blue saucer). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
 
 Work: 90 Millas patrol logbook page icon (la-chalupa)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: bitacora_guardia.png (a page torn out along its left edge: a green printed header band with two pale boxes and nothing that reads, faint blue ruled lines under rows of blue handwriting strokes, its bottom right corner folded over). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas dominoes icon (el-domino)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: dominoes.png (a small open wooden box seen from the front, its rim lit, two grain streaks on its front and a dark inside, with two ivory tiles standing up in it, each with dark pips and a grey line across its middle; no lettering). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas bale icon (el-fardo)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: fardo.png (a squat bundle wrapped in black plastic seen from the front, its top face lit with two grey shines, a few lighter wrinkles on its dark front and a darker bottom row, bound by tan packing tape: one band down its middle over the top and front, one round its front; nothing that says what is inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
 
 Work: 90 Millas watch log icon (la-luz-de-caridad)
 Author: 90 Millas
@@ -154,23 +94,22 @@ Work: 90 Millas plane drop icons (la-avioneta)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: bolsa_de_agua.png (a foil water pouch seen from the front, lit pale at its left, with a white label holding a blue drop) and racion_americana.png (a yellow ration packet with tan edges and three dark strokes that read nothing). Drawn by hand, pixel by pixel, in master palette colours
-
-Work: 90 Millas letters icon (el-ahogado)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: cartas_de_la_yuma.png (a clear plastic bag seen from the front, folded letters inside it with their lines of writing that read nothing, held round the middle by a red rubber band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
+Files: racion_americana.png (a yellow ration packet with tan edges and three dark strokes that read nothing). Drawn by hand, pixel by pixel, in master palette colours
 
 Work: 90 Millas wreck oddity icons (las-rarezas)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: diario_capitan.png (a swollen log with a mould-green cover), gps.png (a dark handheld with a green screen and a bare red wire), habanos.png (two banded cigars, one with ash at its tip), periodico.png (a folded newspaper with a red masthead and no words), bomba_achique.png (an orange lever pump beside a blue bucket). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+Files: periodico.png (a folded newspaper with a red masthead and no words). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
 
 Work: 90 Millas baseball icon (la-pelota)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pelota.png (a grubby baseball with a flap of its leather come loose)
+
+Work: 90 Millas bag icons (cada-cosa-de-la-bolsa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: agua_de_piscina.png, agua_hervida.png, aloe.png, azucar.png, bidon.png, binoculars.png, bird_eggs.png, bistec_toronja.png, bolsa_de_agua.png, bomba_achique.png, botija.png, bottle_note.png, broken_bottle.png, brujula_rota.png, caldero.png, camara_bici.png, cancionero.png, canned_food.png, cargador_solar.png, carnada_dormida.png, carta_de_caridad.png, cartas_de_caridad.png, cartas_de_la_yuma.png, casete_son.png, cerveza.png, charts.png, chismosa.png, chismosa_seca.png, cloth.png, coco.png, compass.png, compota.png, conch.png, conch_horn.png, crab_cooked.png, crab_raw.png, cuaderno_maestra.png, cuaderno_yunior.png, cuc_coin.png, cuchillo_abuelo.png, diario_capitan.png, diario_periodo_especial.png, dominoes.png, driftwood.png, fardo.png, fins.png, fish_cooked.png, fish_raw.png, fishing_line.png, flare.png, flint_steel.png, foto_del_hijo.png, foto_familia.png, fuel_hose.png, gloves.png, gps.png, guanabana.png, guao.png, habanos.png, hardwood.png, hicaco.png, hongo_playa.png, hutia_cooked.png, hutia_raw.png, iguana_cooked.png, iguana_raw.png, inner_tube.png, jaba_amarrada.png, jaguey.png, knife.png, la_lista.png, libreta_ramon.png (written by tools/art/bag_icons.py from its rows of palette letters; no pack pixels)
