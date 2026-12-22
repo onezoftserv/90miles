@@ -145,7 +145,7 @@ script = ExtResource("3_line")
 id = &"lancheros_left_notice_1"
 speaker_id = &"lancheros"
 text_es = "Se oye un motor que arranca en la orilla y se aleja sin luces."
-text_en = "An engine starts on the shore and goes off without lights."
+text_en = "An engine starts on the shore and pulls away without lights."
 
 [sub_resource type="Resource" id="State_left_notice"]
 script = ExtResource("2_state")

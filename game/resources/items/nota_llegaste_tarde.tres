@@ -18,7 +18,7 @@ id = &"decomisado"
 heading_es = "Acta de decomiso"
 heading_en = "Seizure notice"
 body_es = "Contenido: DECOMISADO. Motivo: tesoro sin factura. Para reclamar, traiga el carné, tres fotos y el tesoro. Oficina cerrada; vuelvo el jueves."
-body_en = "Contents: CONFISCATED. Reason: treasure without a receipt. To file a claim, bring your carné, three photos and the treasure. Office closed; back on Thursday."
+body_en = "Contents: CONFISCATED. Reason: treasure without a receipt. To file a claim, bring your ID, three photos and the treasure. Office closed; back on Thursday."
 
 [sub_resource type="Resource" id="Resource_la_cola"]
 script = ExtResource("2_entry")

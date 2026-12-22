@@ -16,7 +16,7 @@ script = ExtResource("3_line")
 id = &"alfredo_libreta_2"
 speaker_id = &"player"
 text_es = "El corazón: ni corre ni nada. Una pastilla al día o se apaga. Cualquier pastilla vencida, pa' él."
-text_en = "His heart: he neither runs nor swims. One pill a day or he goes dark. Any expired pill, for him."
+text_en = "His heart: he neither runs nor swims. One pill a day or he goes dark. Any expired pills go to him."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

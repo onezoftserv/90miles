@@ -81,7 +81,7 @@ func _init() -> void:
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(node)
 	for label: Label in [_name, _text, _key]:
-		label.theme_type_variation = ScenePanel.TEXT_VARIATION
+		label.theme_type_variation = ScenePanel.NAME_VARIATION if label == _name else ScenePanel.TEXT_VARIATION
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_layout(1)

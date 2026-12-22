@@ -595,6 +595,7 @@ func test_a_full_game_lifts_animo_to_its_ceiling_and_gives_no_sleep() -> void:
 	assert_eq(ended.size(), 1)
 	if ended.size() == 1:
 		assert_true(ended[0][1], "a full game")
+	assert_true(session.run_record.has_flag(RunRecord.DOMINOES_FLAG), "lo-vivido-cuenta: the run remembers it")
 	assert_eq(rates.back(), 1.0, "the day's own pace")
 
 
@@ -642,6 +643,7 @@ func test_a_short_game_gives_nothing() -> void:
 	assert_eq(ended.size(), 1)
 	if ended.size() == 1:
 		assert_false(ended[0][1], "not a full game")
+	assert_false(session.run_record.has_flag(RunRecord.DOMINOES_FLAG))
 
 
 # --- the crabs' feast -------------------------------------------------------------------------------------

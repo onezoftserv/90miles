@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--fish=0|1] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--fish=0|1] [--sea=<number>] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain or island id>:<variant id> ...]
 ##       [--set-piece=<set piece id>:0|1 ...] [--flags=<run flag>,<run flag>...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
@@ -19,6 +19,8 @@ extends Node
 ## default the careful player and the rusher do it); each run also prints a "RUNBOT food ..." line:
 ## spears made, fish caught on the line and with the spear, seconds fished, pieces roasted, fires lit
 ## to roast, and raw and roasted pieces eaten.
+## la-misma-mar: --sea=<number> above 0 plays the same islands with other seas (RunBot.another_sea); without it
+## the run's seed deals them, as in the game.
 ## el-faro-apagado: --variant=<chain id>:<variant id> pins that chain to one of its variants for the
 ## whole batch (ChainVariants.pin; an empty id pins the standard), so a band can measure the dark
 ## lighthouse against the lit one; the water line also counts the broken wells fixed (wells_fixed).
@@ -101,6 +103,8 @@ var norte_hurry: bool = false
 var norte_read: bool = true
 ## la-pesca-del-bot: -1 the policy's own fishing and roasting, 0 none, 1 always (RunBot.fish).
 var fish: int = -1
+## la-misma-mar: the seas (RunBot.another_sea).
+var sea: int = 0
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
 var _kept: Array[Resource] = []
 
@@ -156,6 +160,8 @@ func _ready() -> void:
 			heading = arg.trim_prefix("--heading=")
 		elif arg.begins_with("--norte-read="):
 			norte_read = int(arg.trim_prefix("--norte-read=")) != 0
+		elif arg.begins_with("--sea="):
+			sea = int(arg.trim_prefix("--sea="))
 		elif arg.begins_with("--fish="):
 			fish = int(arg.trim_prefix("--fish="))
 		elif arg.begins_with("--norte-hurry="):
@@ -236,6 +242,7 @@ func _main() -> void:
 				bot.norte_hurry = norte_hurry
 				bot.norte_read = norte_read
 				bot.fish = fish
+				bot.another_sea = sea
 				bot.run_flags = run_flags
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)

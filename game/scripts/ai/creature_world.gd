@@ -55,7 +55,7 @@ var _food_read: Array[int] = []
 
 
 ## A world on `on`'s sea for the creatures that ride along with it, writing its session's record.
-## Its dice are seeded from the run seed and the crossing's number.
+## la-misma-mar: its dice are the crossing's own (Crossing.sea_seed).
 static func for_crossing(on: Crossing) -> CreatureWorld:
 	var made := CreatureWorld.new()
 	made.crossing = on
@@ -65,7 +65,7 @@ static func for_crossing(on: Crossing) -> CreatureWorld:
 		made.record = session.run_record
 		made.pickups = session.pickups
 		made.events = session.events if is_instance_valid(session.events) else null
-	made.rng.seed = hash([made.run_seed(), on.serial])
+	made.rng.seed = hash([made.run_seed(), on.sea_seed, "creatures"])
 	return made
 
 

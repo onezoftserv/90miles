@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+[ext_resource type="Texture2D" path="res://assets/art/items/nudo_pescador.png" id="icon"]
 
 [resource]
 script = ExtResource("1_recipe")
+icon = ExtResource("icon")
 description_es = "Del manual mojao: una soga sola, pasá dos veces y cerrá con un nudo que no afloja. Aguanta más que el remiendo y no gasta palo."
 description_en = "From the soaked manual: a single rope, passed twice and closed with a knot that won't slip. Holds better than the mend and uses no wood."
 inputs = Dictionary[StringName, int]({

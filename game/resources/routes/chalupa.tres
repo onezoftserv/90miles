@@ -16,7 +16,7 @@ ref_id = &"bitacora_guardia"
 [resource]
 script = ExtResource("1_route")
 description_es = "La chalupa de la guardia, varada en la orilla mientras la escuadra registra el cayo. Con los remos puestos. Nadie la cuida, mientras ningún guardia esté al lao. Caben cuatro, y la balsa se queda aquí. Rodríguez se va a acordar."
-description_en = "The guard's dinghy, beached on the shore while the squad searches the cay. Oars and all. Nobody watches it, as long as no soldier is beside it. It takes four, and the raft stays here. Rodríguez will remember."
+description_en = "The guard's dinghy, beached on the shore while the squad searches the cay. Oars and all. Nobody watches it, as long as no guard is beside it. It takes four, and the raft stays here. Rodríguez will remember."
 capacity_mode = 1
 capacity = 4
 starter_kind = 4

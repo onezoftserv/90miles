@@ -1,8 +1,10 @@
 class_name HudHoldPanel
 extends Control
 ## A small HUD window the people changes open over the craft list's place (trade: the trade panel;
-## candado-de-domino: the dial panel), built from the HUD window kit: the `HudPanel` window at
-## (4,162)-(244,302), 8 px text rows 10 px apart inside a 4x3 padding. It never pauses and nothing
+## candado-de-domino: the dial panel), built from the HUD window kit: the `HudPanel` window at the left
+## edge, its foot at y 302, with 8 px text rows 10 px apart. con-su-dibujo: it is as tall as what it says
+## (never past `RECT`), its first rows are its head, over a rule, its last row the keys, and a blue bar lies
+## under the row in hand, as in the crafting list. It never pauses and nothing
 ## in it changes the game: a choice is an intent sent to the host. Like the craft list it closes on
 ## pause (taken before the pause menu), when the player walks out of reach of what it is open at,
 ## goes down or leaves, when a screen or the capture scene takes the HUD, or when that thing goes.
@@ -12,19 +14,27 @@ extends Control
 signal opened
 signal closed
 
-const RECT: Rect2 = Rect2(4.0, 162.0, 240.0, 140.0)
-const PADDING: Vector2 = Vector2(4.0, 3.0)
+## The room of the tallest window; the crafting list's too.
+const RECT: Rect2 = Rect2(4.0, 154.0, 284.0, 148.0)
+const PADDING: Vector2 = Vector2(6.0, 4.0)
 const LINE_HEIGHT: float = 10.0
-## Text rows the window holds.
-const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y) / LINE_HEIGHT)
+## Text rows the window holds, the keys' row with them.
+const PANEL_LINES: int = 13
+const FOOT_ROW: int = PANEL_LINES - 1
 ## la-ficha-en-grande: with large letters the window is this wide and ends here, over the notice row
 ## where that stands then, and grows up to hold the same rows.
 const LARGE_WIDTH_PX: float = 304.0
 const LARGE_BOTTOM_Y: float = 290.0
+## con-su-dibujo: the room under the head, with the rule in it, and over the keys, by the size of the letters.
+const GAP_PX: Array[float] = [5.0, 2.0]
 const PANEL_VARIATION: StringName = &"HudPanel"
-const DIM: Color = Color(1.0, 1.0, 1.0, 0.4)
+const DIM: Color = Color(1.0, 1.0, 1.0, 0.5)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
+## The keys' row, quieter than what it chooses.
+const FOOT: Color = Color(1.0, 1.0, 1.0, 0.7)
 const HIGHLIGHT: Color = HudStyle.SUN
+## The bar under the row in hand reaches this far past its words.
+const BAR_PX: float = 3.0
 const INTERACT_ACTION: StringName = &"interact"
 const UP_ACTION: StringName = &"list_up"
 const DOWN_ACTION: StringName = &"list_down"
@@ -38,6 +48,10 @@ var text: HudText = HudText.load_default()
 ## What the window is open at, and how far the player may stand from it.
 var anchor: Node2D = null
 var reach_px: float = 48.0
+## con-su-dibujo: how many of the first rows are the head, and the fewest rows over the keys: a window whose
+## words come and go keeps their room, so nothing moves under the highlight.
+var head_rows: int = 1
+var least_rows: int = 0
 
 var _open: bool = false
 var _open_s: float = 0.0
@@ -45,6 +59,8 @@ var _open_s: float = 0.0
 var _held_body: PlayerBody = null
 var _panel: PanelContainer = PanelContainer.new()
 var _rows: Array[Label] = []
+var _rule: ColorRect = ColorRect.new()
+var _bar: ColorRect = ColorRect.new()
 
 
 func _init() -> void:
@@ -53,8 +69,11 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_panel.theme_type_variation = PANEL_VARIATION
-	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_panel)
+	_rule.color = HudStyle.TRACK
+	_bar.color = HudStyle.BAR
+	for node: Control in [_panel, _rule, _bar]:
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(node)
 	for index: int in PANEL_LINES:
 		var row := Label.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -69,23 +88,79 @@ static func row_width() -> float:
 	return (LARGE_WIDTH_PX if Letra.is_large() else RECT.size.x) - 2.0 * PADDING.x
 
 
-## The window that holds `rows_px` of rows: `RECT` at the normal size.
-static func window(rows_px: float) -> Rect2:
+static func gap_px() -> float:
+	return GAP_PX[Letra.size]
+
+
+## The window that holds `inner_px` of rows and gaps, its foot where it always is.
+static func window(inner_px: float) -> Rect2:
+	var tall: float = inner_px + 2.0 * PADDING.y + Letra.tail_px()
 	if not Letra.is_large():
-		return RECT
-	var tall: float = rows_px + 2.0 * PADDING.y + Letra.tail_px()
+		return Rect2(RECT.position.x, RECT.end.y - tall, RECT.size.x, tall)
 	return Rect2(RECT.position.x, LARGE_BOTTOM_Y - tall, LARGE_WIDTH_PX, tall)
 
 
-# The window and its rows at the size the words are read at; again each time it opens.
+## The window with every row in it: the tallest it gets.
+static func tallest() -> Rect2:
+	return window(PANEL_LINES * Letra.list_row_px() + 2.0 * gap_px())
+
+
+# The window round the rows it shows now, and the rows, the rule and the bar in it.
 func _lay_out() -> void:
+	var line_px: float = Letra.list_row_px()
 	var rect: Rect2 = panel_rect()
 	_panel.position = rect.position
 	_panel.size = rect.size
+	var used: int = _used_rows()
+	var lit := Rect2()
 	for index: int in _rows.size():
-		Letra.dress(_rows[index])
-		_rows[index].position = rect.position + PADDING + Vector2(0.0, Letra.list_row_px() * index)
-		_rows[index].size = Vector2(rect.size.x - 2.0 * PADDING.x, Letra.list_row_px())
+		var row: Label = _rows[index]
+		Letra.dress(row, true)
+		var at: float = _row_top(index, used)
+		var left: float = _row_left(index)
+		row.position = rect.position + PADDING + Vector2(left, at)
+		row.size = Vector2(rect.size.x - 2.0 * PADDING.x - left, line_px)
+		if row.self_modulate == HIGHLIGHT and index < FOOT_ROW and not row.text.is_empty():
+			var under := Rect2(rect.position.x + PADDING.x + left - BAR_PX, row.position.y, _bar_width(rect) - left, line_px)
+			lit = under if lit.size.y <= 0.0 else lit.merge(under)
+	_bar.visible = lit.size.y > 0.0
+	_bar.position = lit.position
+	_bar.size = lit.size
+	_rule.visible = head_rows > 0 and used > head_rows
+	_rule.position = rect.position + PADDING + Vector2(_row_left(head_rows), head_rows * line_px + floorf(gap_px() / 2.0))
+	_rule.size = Vector2(rect.size.x - 2.0 * PADDING.x - _row_left(head_rows), 1.0)
+
+
+# How many rows stand over the keys now.
+func _used_rows() -> int:
+	var used: int = 0
+	for index: int in FOOT_ROW:
+		if not _rows[index].text.is_empty():
+			used = index + 1
+	return maxi(used, least_rows)
+
+
+# How far under the window's first row `index` stands, `used` of them over the keys.
+func _row_top(index: int, used: int) -> float:
+	var line_px: float = Letra.list_row_px()
+	if index >= FOOT_ROW:
+		return _inner_px() - line_px
+	return minf(index, used) * line_px + (gap_px() if head_rows > 0 and index >= head_rows else 0.0)
+
+
+func _inner_px() -> float:
+	var used: int = _used_rows()
+	return (used + 1) * Letra.list_row_px() + gap_px() * (2.0 if head_rows > 0 and used > head_rows else 1.0)
+
+
+# How far row `index` starts from the window's padding: a window with a picture keeps its words clear of it.
+func _row_left(_index: int) -> float:
+	return 0.0
+
+
+# How wide the bar under a row is.
+func _bar_width(rect: Rect2) -> float:
+	return rect.size.x - 2.0 * PADDING.x + 2.0 * BAR_PX
 
 
 ## Follows `run_session`'s local player, on `run_hud` (null in a test with no HUD).
@@ -99,9 +174,9 @@ func is_open() -> bool:
 	return _open
 
 
-## The window's rectangle in the HUD.
+## The window's rectangle in the HUD: as tall as what it says.
 func panel_rect() -> Rect2:
-	return window(PANEL_LINES * Letra.list_row_px())
+	return window(_inner_px())
 
 
 ## The texts of the rows on show, top first (empty rows left out).
@@ -132,8 +207,8 @@ func _start(at: Node2D, reach: float) -> bool:
 	_open = true
 	_open_s = 0.0
 	_hold()
-	_lay_out()
 	_refresh()
+	_lay_out()
 	visible = true
 	if not was_open:
 		opened.emit()
@@ -155,6 +230,7 @@ func step(delta: float) -> void:
 		return
 	_open_s += delta
 	_refresh()
+	_lay_out()
 
 
 # Pause first, before the pause menu; then the window's own keys.
@@ -164,8 +240,10 @@ func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
 	elif event.is_action_pressed(UP_ACTION):
+		_tick()
 		_move(-1)
 	elif event.is_action_pressed(DOWN_ACTION):
+		_tick()
 		_move(1)
 	elif event.is_action_pressed(INTERACT_ACTION):
 		if _open_s >= SKIP_AFTER_S:
@@ -178,6 +256,11 @@ func _input(event: InputEvent) -> void:
 ## The rows' texts and colours, from the state now.
 func _refresh() -> void:
 	pass
+
+
+# el-ambiente: a tick as the highlight moves, as in the crafting list.
+func _tick() -> void:
+	AudioManager.play_sfx(&"ui_tick")
 
 
 ## Up (-1) or down (1).
@@ -195,7 +278,7 @@ func _set_row(index: int, line: String, dimmed: bool = false, lit: bool = false)
 	if index < 0 or index >= _rows.size():
 		return
 	_rows[index].text = line
-	_rows[index].modulate = DIM if dimmed else FULL
+	_rows[index].modulate = DIM if dimmed else (FOOT if index == FOOT_ROW else FULL)
 	_rows[index].self_modulate = HIGHLIGHT if lit else FULL
 
 

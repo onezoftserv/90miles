@@ -39,7 +39,7 @@ static func attach(on: Crossing, family: DataEnums.ChainFamily, band: DataEnums.
 	on.ended.connect(node._on_ended)
 	var creatures: Array[CreatureData] = pool if not pool.is_empty() else _catalog_creatures(session)
 	var dice := RandomNumberGenerator.new()
-	dice.seed = hash([node.world.run_seed(), on.serial, NODE_NAME])
+	dice.seed = hash([node.world.run_seed(), on.sea_seed, NODE_NAME])
 	node.place(roll(creatures, family, band, WeatherManager.phase(), WeatherManager.weather_id(), dice, on.tuning.max_rolled_creatures, node.world.record))
 	return node
 

@@ -194,7 +194,7 @@ func test_its_words() -> void:
 		assert_string_contains(taken, item.name_es.to_lower(), "the theft's line names what lies at the stern")
 	assert_string_contains(words.line(&"chapuzon_anchor", "es"), "Rodríguez")
 	assert_eq(words.prompt_verbs.get(ChapuzonGrab.PROMPT_ID, PackedStringArray()), PackedStringArray(["Registrar", "Search"]))
-	assert_eq(words.prompt_labels.get(ChapuzonGrab.PROMPT_ID, PackedStringArray()), PackedStringArray(["la lancha de la guardia", "the guard's boat"]))
+	assert_eq(words.prompt_labels.get(ChapuzonGrab.PROMPT_ID, PackedStringArray()), PackedStringArray(["la lancha de la guardia", "the patrol boat"]))
 
 
 # --- where and how often -------------------------------------------------------------------------
