@@ -49,8 +49,8 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 ## la-musica: the loop under the title and every menu (lobby, Ajustes, Recuerdos...); never a run's.
 @export var title_music: StringName = &"music_title"
 ## la-musica: each ending's theme under the summary, by DataEnums.Ending (TODOS, LOS_QUE_LLEGAMOS,
-## SOLO, DEVUELTO, EL_NINO); a missing one plays `lost_music`.
-@export var ending_music: Array[StringName] = [&"ending_llegada", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"ending_llegada"]
+## SOLO, DEVUELTO, EL_NINO, SE_QUEDARON); a missing one plays `lost_music`.
+@export var ending_music: Array[StringName] = [&"ending_llegada", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"ending_llegada", &"ending_llegada"]
 ## la-musica: under the summary of a run that ended with no ending (everyone lost at sea).
 @export var lost_music: StringName = &"ending_devuelto"
 ## la-musica: the level a Músico's song plays at for a player who hears it.

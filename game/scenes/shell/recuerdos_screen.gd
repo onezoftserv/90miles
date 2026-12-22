@@ -216,7 +216,7 @@ static func log_text(shown: Perfil) -> String:
 		if entry["landed"]:
 			lines.append(LOG_LANDED % [entry["number"], entry["days"]])
 		else:
-			var cause: String = entry["end"] if not (entry["end"] as String).is_empty() else "—"
+			var cause: String = Habla.t(entry["end"]) if not (entry["end"] as String).is_empty() else "—"
 			lines.append(LOG_LOST % [entry["number"], entry["islands"], entry["days"], cause])
 	return "\n".join(lines)
 

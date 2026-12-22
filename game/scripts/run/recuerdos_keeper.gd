@@ -11,6 +11,8 @@ extends Node
 ## exactly one player offline.
 
 const NODE_NAME: StringName = &"Recuerdos"
+## los-que-se-quedan: the log's end for a run whose party stayed (translated when shown).
+const STAYED_CAUSE: String = "se quedaron en el cayo"
 
 var session: CoopSession = null
 var perfil: Perfil = null
@@ -109,6 +111,9 @@ func close_run(summary: RunSummary) -> void:
 	for entry: Dictionary in summary.entries:
 		if entry.get("peer", 0) == session.multiplayer.get_unique_id() and entry.get("dead", false):
 			cause = entry.get("cause_label", "")
+	# los-que-se-quedan: a player alive at the family's table reads so in the log.
+	if cause.is_empty() and summary.stayed:
+		cause = STAYED_CAUSE
 	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause)
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)

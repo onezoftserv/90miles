@@ -61,6 +61,13 @@ slot = &"empty_chair"
 dialogue_state = &"ending_chair"
 chair_icon = ExtResource("chair_icon")
 
+[sub_resource type="Resource" id="Role_table"]
+script = ExtResource("5_role")
+endings = Array[int]([5])
+npc_state = 1
+slot = &"table"
+dialogue_state = &"ending_table"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Treinta y cuatro años, del Barrio Chino de La Habana: chino no es, el apodo es de la primaria. Vendía tarjetas de internet por la izquierda y se sabe to' las consignas, en broma. Lo encuentran agachado, escondido de la lancha: en la manigua del cayo de la costa o entre las raíces del manglar."
@@ -72,7 +79,7 @@ dialogue_id = &"el_chino_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_coast"), SubResource("Rule_hideout")])
 companion = SubResource("Companion_el_chino")
 ending_flags = Array[StringName]([&"companion_el_chino_alive", &"companion_el_chino_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_chair")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_chair"), SubResource("Role_table")])
 id = &"el_chino"
 name_es = "El Chino"
 name_en = "El Chino"

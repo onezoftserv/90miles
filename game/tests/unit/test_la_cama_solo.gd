@@ -220,5 +220,6 @@ func test_closed_while_the_hurricane_is_on_then_a_day_in_it_restores_the_lone_pl
 	var talk: Array[StringName] = BOTE._talk(shell)
 	assert_false(talk.is_empty(), "she talks")
 	if not talk.is_empty():
-		assert_eq(talk.back(), INVITATION, "her talk ends with the invitation to stay")
-	assert_eq(shell.travel.history.current_id(), CHAIN, "the invitation changes nothing in the run")
+		assert_has(talk, INVITATION, "she asks them to stay")
+		assert_eq(talk.back(), &"rosita_silla", "and her talk ends on the chair (los-que-se-quedan)")
+	assert_eq(shell.travel.history.current_id(), CHAIN, "her words change nothing in the run")

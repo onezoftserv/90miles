@@ -4,7 +4,7 @@ extends RefCounted
 ## ended on land or by `devuelto` gets, and its handwritten scene as landing-card pages. Pure: the
 ## shell picks it once the run is over and puts the pages on the summary (`ending_id`,
 ## `ending_pages`); the summary screen plays them before the libreta. The order is the design's:
-## Devuelto, El Niño, Solo (exactly one survivor), Todos, Los que llegamos. los-finales: El Niño is
+## Devuelto, Los que se quedan (los-que-se-quedan: the party stayed with the family), El Niño, Solo (exactly one survivor), Todos, Los que llegamos. los-finales: El Niño is
 ## picked by data, when a companion whose NPC names it as its `arrival_ending` (Yunior) arrived.
 ## Survivors are the players alive on land and the companions who arrived with them (papo); Todos
 ## needs at least one companion met and none lost.
@@ -40,6 +40,7 @@ const IDS: Dictionary[int, StringName] = {
 	DataEnums.Ending.SOLO: &"ending_solo",
 	DataEnums.Ending.DEVUELTO: &"ending_devuelto",
 	DataEnums.Ending.EL_NINO: &"ending_el_nino",
+	DataEnums.Ending.SE_QUEDARON: &"ending_se_quedaron",
 }
 
 # los-finales: condition kinds an ending cannot read, warned once each.
@@ -50,10 +51,13 @@ static var _warned: Dictionary[int, bool] = {}
 ## and arrived companions), `met` companions met this run, `lost` of them lost and `dead` players
 ## dead or gone: a DataEnums.Ending, or NONE. la-cuenta: a dead player is a loss, so Todos needs none.
 ## los-finales: `arrival` is the ending an arrived companion picks (`arrival_of`, El Niño), right
-## after Devuelto; NONE (or Devuelto, which no landing is) picks nothing.
-static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, lost: int = 0, dead: int = 0, arrival: int = NONE) -> int:
+## after Devuelto; NONE (or Devuelto, which no landing is) picks nothing. los-que-se-quedan: a party that
+## `stayed` with the family gets its own ending whoever is with it (never after a landing).
+static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, lost: int = 0, dead: int = 0, arrival: int = NONE, stayed: bool = false) -> int:
 	if devuelto:
 		return DataEnums.Ending.DEVUELTO
+	if stayed and survivors > 0:
+		return DataEnums.Ending.SE_QUEDARON
 	if not landed or survivors <= 0:
 		return NONE
 	if arrival != DataEnums.Ending.DEVUELTO and IDS.has(arrival):
@@ -249,7 +253,7 @@ static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, l
 		else:
 			survivors += 1
 	var arrival: int = arrival_of(summary.companion_fates, catalog)
-	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost, dead, arrival)
+	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost, dead, arrival, summary.stayed)
 	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead, summary.flags)
 	# Returned players reached no shore: no route's arrival line under their names.
 	if summary.ending_id == DataEnums.Ending.DEVUELTO:

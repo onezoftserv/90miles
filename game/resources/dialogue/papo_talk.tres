@@ -274,8 +274,20 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused")])
 
+[sub_resource type="Resource" id="Line_ending_table"]
+script = ExtResource("3_line")
+id = &"papo_ending_table"
+speaker_id = &"narrator"
+text_es = "Papo se mete con la planta de la familia, que no prende desde el penúltimo ciclón. «Cosa de na', mijo. Diez minutos». Le lleva to' el invierno, y prende."
+text_en = "Papo gets into the family's generator, dead since two hurricanes back. \"Cosa de na', mijo. Ten minutes.\" It takes him all winter, and it starts."
+
+[sub_resource type="Resource" id="State_ending_table"]
+script = ExtResource("2_state")
+state = &"ending_table"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
 id = &"papo_talk"

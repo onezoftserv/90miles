@@ -52,6 +52,13 @@ npc_state = 2
 slot = &"last_wall"
 dialogue_state = &"ending_last_wall"
 
+[sub_resource type="Resource" id="Role_table"]
+script = ExtResource("5_role")
+endings = Array[int]([5])
+npc_state = 1
+slot = &"table"
+dialogue_state = &"ending_table"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Veintisiete años, bloguera. Escribía de las colas y los apagones hasta que le tocaron la puerta. La encontraron escondida en la garita del cayo de la costa, escribiendo en las paredes la hora de cada vuelta de la lancha."
@@ -63,7 +70,7 @@ dialogue_id = &"tania_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_post")])
 companion = SubResource("Companion_tania")
 ending_flags = Array[StringName]([&"companion_tania_alive", &"companion_tania_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_last_wall")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_last_wall"), SubResource("Role_table")])
 id = &"tania"
 name_es = "Tania"
 name_en = "Tania"

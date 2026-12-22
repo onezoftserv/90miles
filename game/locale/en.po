@@ -139,6 +139,12 @@ msgstr "Right"
 msgid "Descansar, dormir"
 msgstr "Rest, sleep"
 
+msgid "Se quedaron"
+msgstr "They stayed"
+
+msgid "se quedaron en el cayo"
+msgstr "stayed on the key"
+
 msgid "Desconectado"
 msgstr "Disconnected"
 

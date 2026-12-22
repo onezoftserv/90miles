@@ -25,6 +25,8 @@ const WORN_BELOW: float = 50.0
 const RAFT_NAME: StringName = &"Raft"
 const LANDED_SIGNAL: StringName = &"journey_landed"
 const LANDED_FLAG: StringName = &"landed"
+## los-que-se-quedan: the travel's word that the party chose to stay.
+const STAYED_FLAG: StringName = &"stayed"
 ## primera-vez: a profile's first this many runs get the "how to play" page after the promise.
 const HOW_TO_PLAY_RUNS: int = 2
 ## primera-vez: the actions the page names, in the order its line takes them.
@@ -159,6 +161,7 @@ func close_run(summary: RunSummary) -> void:
 		card.clear()
 	var locale: String = CoopSession.locale_of(session)
 	summary.landed = party_landed()
+	summary.stayed = travel.get(STAYED_FLAG) == true
 	if summary.landed:
 		land()
 		# el-recomendado: a run that landed opens the hard background on this install, for good.
@@ -177,7 +180,7 @@ func close_run(summary: RunSummary) -> void:
 		perfil.keep_line(last["es"], last["en"])
 	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
 	summary.experiencia_before = perfil.experiencia_level
-	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached)
+	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed)
 	var recuerdos := RecuerdosKeeper.of(session)
 	if recuerdos != null:
 		recuerdos.close_run(summary)

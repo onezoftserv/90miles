@@ -272,8 +272,20 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_food_refused")])
 
+[sub_resource type="Resource" id="Line_ending_table"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_table"
+speaker_id = &"narrator"
+text_es = "Yusnavy hace un bate con un remo viejo. Juegan de tarde, en lo seco, y el que la bote pa'l agua, la busca."
+text_en = "Yusnavy makes a bat out of an old oar. They play in the afternoons, on the dry sand, and whoever hits it into the water goes and gets it."
+
+[sub_resource type="Resource" id="State_ending_table"]
+script = ExtResource("2_state")
+state = &"ending_table"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
 id = &"yusnavy_talk"

@@ -243,6 +243,8 @@ enum Ending {
 	SOLO,
 	DEVUELTO,
 	EL_NINO,
+	## los-que-se-quedan: the party chose to stay with the storm key's family. No landing. Appended.
+	SE_QUEDARON,
 }
 
 enum Emotion {

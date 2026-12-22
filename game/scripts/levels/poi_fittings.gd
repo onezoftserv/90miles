@@ -7,7 +7,8 @@ extends RefCounted
 ## a capacity on a standing POI, or el-hotel any standing POI with water: the resort's pool) gets a Well;
 ## a POI with a vantage gets a Lookout; el-hoyo-azul: a POI that asks for dives with a prize (the blue
 ## hole) gets a HoleDive; el-apagon: a POI that names a generator (the resort's generator shed) gets a
-## Generator; la-cama: a POI that names a bed (the family's house) gets a Bed; la-onda-corta: a POI that
+## Generator; la-cama: a POI that names a bed (the family's house) gets a Bed; los-que-se-quedan: a POI that names a stay (the same house)
+## gets a StayChair beside it; la-onda-corta: a POI that
 ## names a radio (the radio cave) gets a RadioSet; la-trocha-y-el-alicate: a POI that names what a tool pries
 ## out of it (the freighter's hull) gets a PrySpot. A standing POI that names none of these stands only as
 ## scenery (its decor look). Adding a well, a lookout, a dive, a generator, a bed or a radio to another
@@ -67,6 +68,14 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			session.add_child(bed)
 			bed.setup(session, poi)
 			placed.append(bed)
+		# los-que-se-quedan (island-generation "The chair on the family's porch"): a POI that names a stay.
+		if poi.stay != null:
+			var chair := StayChair.new()
+			chair.name = StayChair.NAME_PREFIX + id
+			chair.position = IslandLayout.cell_center(StayChair.cell_for(poi.stay, built, built.poi_cells[StringName(id)]))
+			session.add_child(chair)
+			chair.setup(session, poi)
+			placed.append(chair)
 		# la-onda-corta (island-generation "El Loco's radio"): a POI that names a radio (the radio cave).
 		if poi.radio != null:
 			var radio := RadioSet.new()

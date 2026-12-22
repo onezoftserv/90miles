@@ -185,6 +185,9 @@ enum Vantage {
 ## la-cama (island-generation "A bed in a house"): the bed that stands on this POI (the family's house),
 ## where a player sleeps a whole day and gets up restored; null, none.
 @export var bed: BedData = null
+## los-que-se-quedan (island-generation "The chair on the family's porch"): the chair that stands beside
+## this POI (the family's house), where the party may choose to stay and end the run; null, none.
+@export var stay: StayData = null
 ## la-onda-corta (island-generation "El Loco's radio"): the radio that stands on this POI (the radio
 ## cave's), powered by a battery the island lays near it and tuned with a hold; null, none.
 @export var radio: RadioData = null

@@ -85,6 +85,11 @@ func build(with_art: EndingArtData, summary: RunSummary, catalog: ContentCatalog
 	for index: int in art.guards.size():
 		if guard_still != null:
 			stage.add_child(figure(guard_still, art.guards[index], "Guard%d" % index))
+	# los-que-se-quedan: whose place it is.
+	for index: int in mini(art.hosts.size(), art.hosts_at.size()):
+		var host_still: Texture2D = still_of({"kind": Kind.NPC, "npc": art.hosts[index], "lead": false}, art.host_pose)
+		if host_still != null:
+			stage.add_child(figure(host_still, art.hosts_at[index], "Host%d" % index))
 	if art.chair != null:
 		chairs = losses(summary, catalog, summary.ending_id)
 		for index: int in chairs.size():

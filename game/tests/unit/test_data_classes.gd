@@ -32,12 +32,13 @@ const ITEM_SUBCLASSES: Array[StringName] = [&"KeepsakeData", &"TextData"]
 ## Re-pinned 2026-12-15 (el-apagon): GeneratorData, a POI's generator.
 ## Re-pinned 2026-12-15 (la-cama): BedData, a POI's bed.
 ## Re-pinned 2026-12-15 (la-onda-corta): RadioData, a POI's radio.
+## Re-pinned 2026-12-22 (los-que-se-quedan): StayData, a POI's chair to stay at.
 const PART_CLASSES: Array[StringName] = [
 	&"BedData", &"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChainVariantData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
 	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GeneratorData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
 	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"PryData", &"QuestData",
-	&"QuestStepData", &"RadioData", &"SpawnEntryData", &"StirData", &"TextEntryData",
+	&"QuestStepData", &"RadioData", &"SpawnEntryData", &"StayData", &"StirData", &"TextEntryData",
 ]
 ## Scripts in DATA_DIR that are not data model classes: the two bases and the enum holder.
 const SUPPORT_CLASSES: Array[StringName] = [&"ContentData", &"DataEnums", &"DataPart"]
@@ -99,7 +100,8 @@ func test_data_folder_declares_exactly_the_model_classes() -> void:
 	# Re-pinned 2026-12-15 (la-cama): 45 with BedData.
 	# Re-pinned 2026-12-15 (la-onda-corta): 46 with RadioData.
 	# Re-pinned 2026-12-16 (la-trocha-y-el-alicate): 47 with PryData.
-	assert_eq(_model_classes().size(), 47, "the data model has 47 classes")
+	# Re-pinned 2026-12-22 (los-que-se-quedan): 48 with StayData.
+	assert_eq(_model_classes().size(), 48, "the data model has 48 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)
