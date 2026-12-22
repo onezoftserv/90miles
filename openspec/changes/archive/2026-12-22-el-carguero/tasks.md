@@ -22,7 +22,7 @@
 
 - [x] 4.1 `test_el_carguero.gd`: six seeds generate with the hull's cell in the text and read back, nothing on or behind it, its camp the only shade, the galley by it, 2–3 routes with the raft and a whole raft for 1 player; the text round-trips; island 5 deals both ways; the creatures; Yunior's errands
 - [x] 4.2 `test_el_carguero_solo.gd`: 1 player, offline, through the shell on a three-island journey with the wreck second: the hull drawn over its shaded camp, the galley and the binoculars picked up alone, land crabs at night and no patrol
-- [ ] 4.3 Import twice, smoke run, the related unit tests and the full suite; `openspec validate el-carguero`
+- [x] 4.3 Import twice, smoke run, the related unit tests and the full suite; `openspec validate el-carguero` (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)
 - [x] 4.4 Run bot: seeds 1–40 solo and 1–20 four with `--heading=main`, `wreck_freighter+main` and `wreck_freighter`; record in design.md (seeds 1–20: the wreck is easier than the reef on island 5; left to the difficulty task)
 
 ## 5. Docs
