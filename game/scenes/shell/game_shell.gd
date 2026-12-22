@@ -1130,7 +1130,8 @@ func _on_crossing_ended(finished: CrossingResult, crossing: Crossing) -> void:
 	if recuerdos != null:
 		recuerdos.crossed(finished)
 	# travel-fade: this peer's own crossing ending is a fade; the island after it joins the same one.
-	if session != null and finished.riders.has(session.multiplayer.get_unique_id()):
+	# el-cocodrilo-se-queda: not once the run is over (a death at sea), when the summary is on show.
+	if flow == Flow.RUN and session != null and finished.riders.has(session.multiplayer.get_unique_id()):
 		fade.cover(fade.tuning.travel_color)
 	if session != null:
 		# hasta-donde-llegaste: before the party moves on, while the miles are still this island's.

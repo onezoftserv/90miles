@@ -43,15 +43,24 @@ func go_on(run: Dictionary) -> void:
 		if run["players"][other]["dead"]:
 			session.restore_removed([run["players"][other]["name"]], [run["players"][other]["cause"]])
 	RunSnapshot.put(travel, run["state"])
+	# Who a companion crossed with are peer ids of connections long gone: they land beside the host.
+	for member: CompanionKeeper.Member in NpcKeeper.of(session).companions.members.values():
+		if member.where == CompanionKeeper.Where.ABOARD:
+			member.riders = [CoopSession.HOST_ID] as Array[int]
 	_meet_book(_mine["key"], CoopSession.HOST_ID)
-	_fill_bag(_mine["bag"], _body())
-	session.sky.apply_state(run["sky"])
+	var over: Array[InventorySlot] = _fill_bag(_mine["bag"], _body())
+	_sky_in(run)
 	if run["landing"].is_empty():
 		begin()
 	else:
 		# The others' ids are of connections long gone: each lands as they come in.
 		run["landing"]["arrivals"] = {CoopSession.HOST_ID: run["landing"]["arrivals"].get(CoopSession.HOST_ID, {})}
 		travel.land_again(run["landing"])
+	_storm_care_back(run)
+	if not over.is_empty():
+		if _arrival["players"].has(id):
+			_arrival["players"][id]["bag"].append_array(RunSnapshot.stacks_out(over))
+		_lay_at_feet(over, _body())
 	_go_on_with_stay(run["stay_s"])
 
 
@@ -192,9 +201,11 @@ func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 	var row: Dictionary = _arrival["players"][id]
 	travel.session.note_returned(peer_id)
 	RunSnapshot.put_own(travel, row["state"], body)
+	# seguir-sin-perder: the downed seconds they bought are back: the meters' bonus is worked out again.
+	Experiencia.apply_to(body)
 	RunSnapshot.meet_again(travel, row["key"], body.get_instance_id())
 	_meet_book(row["key"], peer_id)
-	_fill_bag(row["bag"], body)
+	_lay_at_feet(_fill_bag(row["bag"], body), body)
 	var oficio := Oficio.of(body)
 	if oficio != null:
 		oficio._changed()

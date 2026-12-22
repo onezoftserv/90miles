@@ -26,7 +26,7 @@ const KEPT: Dictionary[StringName, Array] = {
 		&"promise_health", &"free_revives", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
 		&"heat", &"energy", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
 		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed",
-		&"status_flags", &"downed_time_left_s", &"last_stand", &"came_back"],
+		&"status_flags", &"downed_time_left_s", &"downed", &"last_stand", &"came_back"],
 	OFICIO: [&"_learned", &"_lent"],
 	PRACTICA: [&"_xp", &"_own"],
 	SABOR: [&"value"],
@@ -66,11 +66,11 @@ const KEPT: Dictionary[StringName, Array] = {
 const LEFT: Dictionary[StringName, Array] = {
 	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results",
 		&"_waiting_peers", &"_travel_queued", &"_off_chain", &"chain_overrides", &"_pending", &"_received", &"_cargo",
-		&"_salvage", &"_capture_landing", &"_heading_locked",
+		&"_salvage", &"brought_pickups", &"_capture_landing", &"_heading_locked",
 		&"_locked_detour"],
 	RECORD: [],
 	METERS: [&"tuning", &"animo", &"soak", &"solo", &"downed_bonus_s", &"world_drain_factor", &"at_sea",
-		&"at_sea_source", &"animo_tier", &"downed", &"death_cause", &"dead", &"_timed", &"_delayed_effects",
+		&"at_sea_source", &"animo_tier", &"death_cause", &"dead", &"_timed", &"_delayed_effects",
 		&"_delayed_left_s", &"_still_s"],
 	OFICIO: [&"body", &"sabor", &"practica", &"told_voice_id", &"_tells_joiners", &"_water_near", &"_water_look_s"],
 	PRACTICA: [&"body", &"tuning", &"_tells_joiners"],
@@ -175,6 +175,10 @@ static func meet_again(travel: IslandTravel, old: int, new: int) -> void:
 		books.append([keepers.talks[id], TALK])
 	for book: Array in books:
 		fields_in(book[0], _under_new_key(fields_out(book[0], book[1]), old, new), book[1])
+	for member: CompanionKeeper.Member in keepers.companions.members.values():
+		if member.feeder_key == old:
+			member.feeder = instance_from_id(new) as PlayerBody
+			member.feeder_key = 0
 
 
 ## Puts `kept` (from `take`) back on `travel`'s run, which has just begun with the same seed.
@@ -342,7 +346,7 @@ static func _members_out(keeper: CompanionKeeper) -> Dictionary:
 		var member: CompanionKeeper.Member = keeper.members[id]
 		var kept: Dictionary = fields_out(member, MEMBER)
 		kept[&"state"] = member.state.to_dict() if member.state != null else {}
-		kept[&"fed_by_player"] = is_instance_valid(member.feeder)
+		kept[&"fed_by"] = member.feeder.get_instance_id() if is_instance_valid(member.feeder) else member.feeder_key
 		out[id] = kept
 	return out
 
@@ -355,8 +359,13 @@ static func _members_in(keeper: CompanionKeeper, kept: Dictionary) -> void:
 			continue
 		fields_in(member, kept[id], MEMBER)
 		member.state = CompanionState.from_variant(kept[id][&"state"])
-		if kept[id][&"fed_by_player"]:
-			member.feeder = keeper.session().body(keeper.multiplayer.get_unique_id())
+		var host: PlayerBody = keeper.session().body(keeper.multiplayer.get_unique_id())
+		# A file from before kept only that a player had fed him.
+		var fed_by: int = kept[id].get(&"fed_by", host.get_instance_id() if kept[id].get(&"fed_by_player", false) else 0)
+		if fed_by == host.get_instance_id():
+			member.feeder = host
+		else:
+			member.feeder_key = fed_by
 
 
 # `kept` with every mention of the player's old object, in keys and inside them, changed to the new one's.
