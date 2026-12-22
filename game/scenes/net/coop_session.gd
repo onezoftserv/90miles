@@ -184,6 +184,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"island": TYPE_STRING_NAME,
 	"island_index": TYPE_INT,
 	"island_hash": TYPE_STRING_NAME,
+	# lo-que-se-perdio: the islands stood on, oldest first, as "index|id" (IslandTravel.history_text).
+	"history": TYPE_PACKED_STRING_ARRAY,
 	"waiting": TYPE_ARRAY,
 	"raft": TYPE_FLOAT,
 	# los-rumbos: the party's heading at each stop of the journey (the island id, stop 1 first, empty
@@ -204,6 +206,9 @@ const MAX_ARRIVALS: int = 2 * MAX_PLAYERS
 ## The highest island index a travel message may carry (island-generator design §6): a run's chain
 ## is far shorter, and a chain's island is generated from its index.
 const MAX_ISLAND_INDEX: int = 8
+## lo-que-se-perdio: the most islands in a `history` entry, each counted once: every stop and detour
+## several times over.
+const MAX_HISTORY: int = 32
 ## The longest island text a client accepts from the host: 128 rows of 128 cells and the legend.
 const MAX_ISLAND_TEXT: int = 65536
 
@@ -2132,7 +2137,9 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 					clean[key] = peers
 			TYPE_PACKED_STRING_ARRAY:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
-				if value is PackedStringArray and (value as PackedStringArray).size() <= MAX_ISLAND_INDEX:
+				# lo-que-se-perdio: the history holds more than one island a stop.
+				var most: int = MAX_HISTORY if key == "history" else MAX_ISLAND_INDEX
+				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
 			TYPE_PACKED_INT32_ARRAY:
 				# seguir-la-aguja: island indexes, one per stop at most, each in the journey's range.

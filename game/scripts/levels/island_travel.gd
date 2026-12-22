@@ -795,6 +795,8 @@ func follow(state: Dictionary) -> void:
 	# los-parajes: the first island too is the run's own (dressed from the run seed), so a client
 	# that built it before it knew the seed builds it again when the host's hash is not its own.
 	var moved: bool = id != history.current_id() or index != history.current_index()
+	# lo-que-se-perdio: before the load, so the island is built knowing where the party has been.
+	_follow_history(state.get("history"))
 	if id is StringName and not (id as StringName).is_empty() and (moved or wanted != IslandSource.hash_of(island.layout)):
 		var raft: Variant = state.get("raft")
 		if CoopSession.is_travel(id, index, wanted):
@@ -858,11 +860,45 @@ func _join_extras() -> Dictionary:
 	return {
 		"island": history.current_id(), "island_index": history.current_index(),
 		"island_hash": StringName(IslandSource.hash_of(island.layout)), "waiting": waiting, "raft": integrity,
+		"history": history_text(),
 		"islands": islands_reached, "headings": headings_text(), "heading_locked": 1 if _heading_locked else 0,
 		"heading_needle": 1 if _heading_locked and _locked_detour else 0,
 		"needle_declined": declined_text(),
 		"ended": _how_it_ended(),
 	}
+
+
+## lo-que-se-perdio: the islands stood on as the world state carries them, "index|id", oldest first.
+## Each island and index goes once, at its latest stay: who asks the history (the previous island,
+## the needle, the libreta's route) reads no more than that.
+func history_text() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for i: int in range(history.entries.size() - 1, -1, -1):
+		var entry: IslandHistory.Entry = history.entries[i]
+		var text: String = "%d|%s" % [entry.index, entry.layout_id]
+		if texts.size() < CoopSession.MAX_HISTORY and not texts.has(text):
+			texts.append(text)
+	texts.reverse()
+	return texts
+
+
+# lo-que-se-perdio, client: the host's history in place of this peer's; an entry that is not an index
+# of the journey and an id is dropped. Which island is off the graph is read from its own layout.
+func _follow_history(sent: Variant) -> void:
+	if not sent is PackedStringArray:
+		return
+	var stood := IslandHistory.new()
+	for text: String in sent:
+		var parts: PackedStringArray = text.split("|")
+		if parts.size() != 2 or parts[1].is_empty() or not parts[0].is_valid_int():
+			continue
+		var index: int = parts[0].to_int()
+		if index < 1 or index > CoopSession.MAX_ISLAND_INDEX:
+			continue
+		var layout := GameState.content.get_entry(&"islands", StringName(parts[1])) as IslandLayoutData
+		stood.arrive(StringName(parts[1]), index, layout != null and layout.off_graph)
+	if not stood.entries.is_empty():
+		history = stood
 
 
 func _how_it_ended() -> Ended:

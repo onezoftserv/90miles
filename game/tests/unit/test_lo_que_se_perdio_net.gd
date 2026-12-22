@@ -92,6 +92,41 @@ func _come(host: CoopSession) -> CoopSession:
 	return late
 
 
+func _stood(session: CoopSession) -> Array:
+	var out: Array = []
+	for entry: IslandHistory.Entry in _travel(session).history.entries:
+		var text: String = "%d:%s:%s" % [entry.index, entry.layout_id, entry.off_graph]
+		if out.is_empty() or out.back() != text:
+			out.append(text)
+	return out
+
+
+func _after_the_cay(rejoin: bool) -> void:
+	_journey([&"sandbar", COAST, REEF, &"storm_family"] as Array[StringName])
+	var host := net.add_host(_setup)
+	var friend := await _aboard(host, rejoin)
+	await _leave(host, friend)
+	var travel := _travel(host)
+	host.body(1).inventory.add(&"mapa_sin_norte", 1)
+	host.body(1).inventory.add(&"brujula_rota", 1)
+	for to: StringName in [COAST, CAY, REEF]:
+		travel.travel(to)
+		await wait_process_frames(3)
+	assert_false(travel.needle_offered(), "not again on the host")
+	var late := await _come(host)
+	assert_eq(_stood(late), _stood(host), "the islands the party stood on")
+	assert_false(_travel(late).needle_offered(), "nor on the joiner's screen")
+	assert_eq(_travel(late).next_id(), travel.next_id())
+
+
+func test_a_joiner_knows_the_islands_stood_on() -> void:
+	await _after_the_cay(false)
+
+
+func test_a_rejoined_player_knows_the_islands_stood_on() -> void:
+	await _after_the_cay(true)
+
+
 func _beam(rejoin: bool) -> void:
 	_journey([&"sandbar", COAST] as Array[StringName])
 	var host := net.add_host(_setup)
@@ -180,3 +215,12 @@ func test_a_joiner_sees_the_chest_open() -> void:
 
 func test_a_rejoined_player_sees_the_chest_open() -> void:
 	await _chest(true)
+
+
+func test_a_history_entry_that_is_no_island_of_the_journey_is_dropped() -> void:
+	var host := net.add_host(_setup)
+	var late := await net.join(_papos)
+	var theirs := _travel(late)
+	theirs.follow({"history": PackedStringArray(["0|sandbar", "99|sandbar", "x|sandbar", "2|", "sandbar", "1|sandbar", "2|" + String(CAY)])})
+	assert_eq(_stood(late), ["1:sandbar:false", "2:%s:true" % CAY])
+	assert_eq(_travel(host).history.entries.size(), 1, "the host's own is untouched")
