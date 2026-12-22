@@ -112,7 +112,7 @@ func _record() -> RunSummary:
 	_dead(made, "Yuni", 1, &"reef_shark")
 	made.prizes.append(RunPrize.keepsake(Recuerdos.data(&"cuchillo_abuelo"), false))
 	made.prizes.append(RunPrize.plants(PackedStringArray(["noni", "aloe"])))
-	made.prizes.append(RunPrize.sights([DataEnums.ChainFamily.REEF] as Array[int]))
+	made.prizes.append(RunPrize.sights([LoVisto.isles()[4]] as Array[Sight], Vector2i(4, 18)))
 	made.prizes.append(RunPrize.people([&"ramon", &"caridad"] as Array[StringName]))
 	_pages(made, 5)
 	return made
@@ -144,7 +144,7 @@ func _landed() -> RunSummary:
 	made.experiencia_before = 3
 	made.experiencia_after = 1
 	_alive(made, "Yuni", 1, &"raft")
-	made.prizes.append(RunPrize.ending(&"solo", "Solo", 1, 6))
+	made.prizes.append(RunPrize.ending(&"ending_solo", "Solo", 1, 6))
 	_pages(made, 6)
 	return made
 

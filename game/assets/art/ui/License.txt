@@ -46,6 +46,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: oficio_*.png (112x64, where each oficio comes from; oficio_sello.png is 16x16), mark_*.png (11x11) and pinta_mirror.png (36x40), drawn by tools/art/oficios.py in the master palette
 
+Work: 90 Millas Recuerdos page (la-vitrina)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: vitrina_cays.png and vitrina_ways.png (cells of 22x16, the second row not seen yet), vitrina_endings.png (cells of 22x16), vitrina_boosts.png (16x16 each) and vitrina_case.png (48x46), drawn by tools/art/vitrina.py in the master palette
+
 Work: 90 Millas pointer and opening picture (desde-que-abre)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

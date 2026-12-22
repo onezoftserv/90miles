@@ -16,8 +16,8 @@ const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 const DEADZONE: int = 8
 ## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
 const FIGURE_SCALE: float = 6.0
-## What a finger presses or writes in, by the name of its class in the theme.
-const PRESSED: Array[StringName] = [&"Button", &"OptionButton", &"CheckBox", &"LineEdit"]
+## What a finger presses or writes in, by the name of its class in the theme, a pale row among them.
+const PRESSED: Array[StringName] = [&"Button", &"LockedButton", &"OptionButton", &"CheckBox", &"LineEdit"]
 ## The bar beside a list with more than it shows.
 const BAR_WIDTH: float = 6.0
 ## The pictures of a box to tick or of a list that opens grow with the letters.
@@ -154,7 +154,10 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.get_parent().add_child(left)
 	for part: StringName in [&"%List", &"%Boosts", &"%EndingsSide"]:
 		_move(screen.get_node(NodePath(part)) as Control, left)
-	about.get_parent().move_child(scrolled(left), 0)
+	var pressed := scrolled(left)
+	about.get_parent().move_child(pressed, 0)
+	# "Lo visto" has its own list, and needs the room.
+	screen.seen_page.visibility_changed.connect(func() -> void: pressed.visible = not screen.seen_page.visible)
 	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
 	left.custom_minimum_size.x = 264.0
 	# The button that gives a point back is a "-" and no wider.
@@ -175,6 +178,7 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	# The picture keeps the size it was drawn for.
 	screen.stamp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_foot(screen.turn_button)
+	_foot(screen.seen_button)
 	_foot(screen.back_button)
 
 

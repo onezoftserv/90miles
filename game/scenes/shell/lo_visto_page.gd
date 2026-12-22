@@ -3,7 +3,8 @@ extends HBoxContainer
 ## lo-visto: the third side of the Recuerdos page: on the left the cays of the journey and the ways off one,
 ## the ones this player has seen by name and the others as "¿?", a cay with the mile it stands at; on the
 ## right what the focused one is, or where to look for it (LoVisto). A list longer than the page scrolls
-## with the focus. The same with exactly one player offline; in co-op each peer reads its own profile.
+## with the focus. la-vitrina: each row has its little picture, a dark shape while it is still to see, and each
+## heading a cell for every one of its list. The same with exactly one player offline; in co-op each peer reads its own profile.
 
 const ISLES_HEADING: String = "Cayos: %d de %d"
 const WAYS_HEADING: String = "Maneras de salir: %d de %d"
@@ -49,6 +50,7 @@ func _add_group(heading: String, group: Array[Sight]) -> void:
 	label.text = Habla.t(heading) % [so_far.x, so_far.y]
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_list.add_child(label)
+	AfterWords.put(label, LevelBar.small(so_far.y, so_far.x))
 	for sight: Sight in group:
 		sights.append(sight)
 		var button := Button.new()
@@ -60,6 +62,7 @@ func _add_group(heading: String, group: Array[Sight]) -> void:
 		button.focus_entered.connect(describe.bind(sight))
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
+		RowPicture.show_on(button, RecuerdosScreen.ART.of_sight(sight, LoVisto.seen(sight, _perfil)))
 
 
 func _row_text(sight: Sight) -> String:

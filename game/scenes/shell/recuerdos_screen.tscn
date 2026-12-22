@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/shell/recuerdos_screen.gd" id="1_recuerdos"]
 [ext_resource type="PackedScene" path="res://scenes/shell/ending_stamp.tscn" id="2_stamp"]
 [ext_resource type="PackedScene" path="res://scenes/shell/lo_visto_page.tscn" id="3_seen"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_case.png" id="4_case"]
 
 [node name="RecuerdosScreen" type="Control"]
 layout_mode = 3
@@ -22,7 +23,7 @@ offset_bottom = 344.0
 
 [node name="Box" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Heading" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
@@ -50,7 +51,7 @@ theme_override_constants/separation = 10
 
 [node name="List" type="VBoxContainer" parent="Panel/Box/Columns"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(206, 0)
+custom_minimum_size = Vector2(202, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
@@ -88,12 +89,43 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 7
 
 [node name="Stamp" parent="Panel/Box/Columns/About" instance=ExtResource("2_stamp")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+
+[node name="Case" type="NinePatchRect" parent="Panel/Box/Columns/About"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_case")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 5
+patch_margin_bottom = 12
+
+[node name="Stand" type="CenterContainer" parent="Panel/Box/Columns/About/Case"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CaseThing" type="TextureRect" parent="Panel/Box/Columns/About/Case/Stand"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Effect" type="Label" parent="Panel/Box/Columns/About"]
 unique_name_in_owner = true

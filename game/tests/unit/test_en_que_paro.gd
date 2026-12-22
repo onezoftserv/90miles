@@ -175,11 +175,8 @@ func test_the_window_never_leaves_the_screen() -> void:
 	Habla.set_locale(before)
 
 
-func test_an_ending_and_a_place_show_their_own_mark_among_the_prizes() -> void:
+func test_an_ending_shows_its_mark_among_the_prizes() -> void:
 	var ending := PrizeRow.new(RunPrize.ending(&"solo", "Solo", 1, 6))
 	autofree(ending)
-	assert_eq(ending.icon.texture, ART.marks[&"ending"])
-	var places := PrizeRow.new(RunPrize.sights([DataEnums.ChainFamily.REEF] as Array[int]))
-	autofree(places)
-	assert_eq(places.icon.texture, ART.marks[&"islands"])
-	assert_eq(places.icon.stretch_mode, TextureRect.STRETCH_KEEP_CENTERED, "at its own size")
+	assert_eq(ending.icon.texture, ART.marks[&"ending"], "one with no stamp of its own")
+	assert_eq(ending.icon.stretch_mode, TextureRect.STRETCH_KEEP_CENTERED, "at its own size")

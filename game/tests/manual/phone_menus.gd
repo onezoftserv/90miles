@@ -112,6 +112,8 @@ func _recuerdos(shell: GameShell) -> void:
 		for id: StringName in screen.ending_ids:
 			screen.describe_ending(id)
 			await measure("%s %s" % [called, id], screen)
+		screen.show_side(RecuerdosScreen.PageSide.SEEN)
+		await look(called + "_seen", screen)
 		screen.free()
 
 
