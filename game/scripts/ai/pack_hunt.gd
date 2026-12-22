@@ -470,7 +470,7 @@ func _land(creature: Creature, world: CreatureWorld, target: PlayerBody) -> void
 	var counter := Feeding.counter_for(creature.data, item) if item != null else null
 	if counter != null and counter.response == CreatureCounterData.Response.DECOY:
 		var stack: InventorySlot = target.inventory.slots[ToolVerbs.held_slot(target)].copy()
-		target.inventory.remove_id(item.id, 1)
+		target.inventory.take_from_hand(ToolVerbs.held_slot(target), 1)
 		creature.carry(item.id, 1, stack.uses_left, stack.spoil_left_s)
 		_begin_feast(creature, world, counter.duration_s)
 		return

@@ -318,3 +318,37 @@ func test_a_stale_fish_given_to_a_dog_is_dropped_as_it_was() -> void:
 	assert_true(Feeding.feed(dog, body))
 	dog.struck(1000.0, body)
 	_assert_one_stale_fish_dropped(session)
+
+
+# --- 9: the unit handed over is the one in hand -------------------------------------------------
+
+# A fresh unit in the first slot, a nearly spoiled one in the second, which is in hand.
+func _two_stacks(cell: Vector2i) -> PlayerBody:
+	var body := rig.player(cell)
+	body.inventory.add(&"fish_raw", 1, -1, 500.0)
+	var other: InventorySlot = body.inventory.slots[1]
+	other.item_id = &"fish_raw"
+	other.count = 1
+	other.spoil_left_s = 5.0
+	body.held_slot = 1
+	return body
+
+
+func _assert_the_held_one_went(body: PlayerBody, what: String) -> void:
+	assert_true(body.inventory.slots[1].is_empty(), "%s: the unit in hand went" % what)
+	assert_eq(body.inventory.slots[0].count, 1, "%s: the fresh one stays" % what)
+
+
+func test_feeding_uses_up_the_unit_in_hand() -> void:
+	var stray := rig.creature(&"stray_dog", Vector2i(3, 10))
+	var first := _two_stacks(Vector2i(3, 11))
+	assert_true(Feeding.feed(stray, first))
+	_assert_the_held_one_went(first, "the stray dog")
+	var guard_dog := rig.creature(&"fisherman_dog", Vector2i(3, 20))
+	var second := _two_stacks(Vector2i(3, 21))
+	assert_true(Feeding.feed(guard_dog, second))
+	_assert_the_held_one_went(second, "sleeping bait")
+	var wild := rig.creature(&"perro_jibaro", Vector2i(3, 25))
+	var third := _two_stacks(Vector2i(3, 26))
+	(wild.brain as PackHunt)._land(wild, rig.world, third)
+	_assert_the_held_one_went(third, "the dart's decoy")
