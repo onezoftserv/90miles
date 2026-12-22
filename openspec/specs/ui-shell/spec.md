@@ -645,7 +645,7 @@ The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ma
 - **THEN** Papo's game shows the title, and the host's HUD lists Papo as "Desconectado" while his player waits
 
 ### Requirement: Controles card
-A Controles card SHALL list each control with its keyboard key and its gamepad button, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, giving an item (coop-hands), picking an item, the crafting list, quick chat, the menu, the map (el-mapa: its key, with no gamepad button, since a gamepad opens it from the menu) and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat and giving an item are marked "(en grupo)", and a solo run leaves both out.
+A Controles card SHALL list each control with its keyboard key and its gamepad buttons, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, giving an item (coop-hands), picking an item, the item's card, the crafting list, quick chat, the menu, the map and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat and giving an item are marked "(en grupo)", and a solo run leaves both out.
 
 #### Scenario: The card in a solo run
 - **GIVEN** a solo run, offline, with exactly 1 player and the run menu open
@@ -670,7 +670,7 @@ A Controles card SHALL list each control with its keyboard key and its gamepad b
 #### Scenario: The map row
 - **GIVEN** a solo run, offline, with exactly 1 player and the run menu open
 - **WHEN** the player picks "Controles"
-- **THEN** the card shows "Mapa" with "M" and no gamepad button, under "Menú"
+- **THEN** the card shows "Mapa" with "M" and "Back", under "Menú"
 
 ### Requirement: First-launch name
 While the player name is "Balsero" and this install has never been asked, the title SHALL open a name window over the menu: "¿Cómo te llamas?", a text field with the focus and "Listo". "Listo" or Enter saves the cleaned name, and a blank keeps "Balsero". Esc skips. Either way the install is marked as asked and never asked again; "Ajustes" still changes the name. A join from outside the game goes ahead, and the window waits for a later title.
@@ -1288,7 +1288,7 @@ When the run ends, the screen SHALL fade to white on a peer whose player landed 
 - **THEN** the fade is white, and with "Reducir destellos" on it is the soft tone
 
 ### Requirement: Death moment
-When a player goes down or dies in front of a peer, that peer SHALL lower its Efectos and Ambiente buses by the tuning's amount for the fall and the hold and then bring them back; the Master bus (the volume setting) is not touched, and the buses are put back when the run's HUD goes. For a teammate who went down, a "go get them" cue SHALL run for the tuning's time: their off-screen pointer is drawn larger, through the teammate pointers' own emphasis, and while they are in view a chevron in the alert colour is drawn over them (bobbing; steady with reduce flashes on). The cue ends when they stand or die. In co-op the local player's view SHALL rest on their own body for the tuning's time after they die before they watch a teammate; a body that died while its player was away is watched from at once. The moment has no word, no count and no joke. Solo there is no teammate: the duck is the same, no cue is drawn, and the death goes to the run summary as before.
+When a player goes down or dies in front of a peer, that peer SHALL lower its Efectos, Ambiente and Música buses, under the levels the player gave them, by the tuning's amount for the fall and the hold and then bring them back; the Master bus (the volume setting) is not touched, and the buses are put back when the run's HUD goes. For a teammate who went down, a "go get them" cue SHALL run for the tuning's time: their off-screen pointer is drawn larger, through the teammate pointers' own emphasis, and while they are in view a chevron in the alert colour is drawn over them (bobbing; steady with reduce flashes on). The cue ends when they stand or die. In co-op the local player's view SHALL rest on their own body for the tuning's time after they die before they watch a teammate; a body that died while its player was away is watched from at once. The moment has no word, no count and no joke. Solo there is no teammate: the duck is the same, no cue is drawn, and the death goes to the run summary as before.
 
 #### Scenario: A solo death ducks the mix
 - **GIVEN** a solo run, offline, with exactly 1 player
@@ -1577,12 +1577,17 @@ The map page SHALL be read-only and local: it reads what this peer holds, sends 
 - **THEN** the page closes and the menu shows with "Mapa" focused
 
 ### Requirement: The map key
-The map action (M) SHALL open the run menu straight on the map page, from play or from any view of the menu; with the map page open it SHALL close the menu and let the run go on. A gamepad opens the map from the menu's "Mapa". Solo: the same, freezing the run while the map shows.
+The map action (M; a gamepad's Back button) SHALL open the run menu straight on the map page, from play or from any view of the menu; with the map page open it SHALL close the menu and let the run go on. Solo: the same, freezing the run while the map shows.
 
 #### Scenario: M opens and closes the map
 - **GIVEN** a solo run, offline, with exactly 1 player and no menu open
 - **WHEN** the player presses M, then M again
 - **THEN** the first press shows the menu on the map page with the run frozen, and the second closes it and the run goes on
+
+#### Scenario: On a gamepad
+- **GIVEN** a solo run, offline, with exactly 1 player and no menu open
+- **WHEN** the player presses Back, then Back again
+- **THEN** the map shows and goes, as with M
 
 ### Requirement: What the map remembers
 Each peer SHALL keep its own map of the island its own player stands on, from the island every peer builds from its seed and that player's position: four times a second, the cells within 10 tiles of the player by day, 6 at dawn and dusk and 3 at night are marked seen, for the rest of the stay. A new island starts a blank map. Nothing is sent, nothing of the run changes, and each player's map is their own. Solo: the one player's map, offline.
@@ -2107,7 +2112,7 @@ A host's lobby SHALL name the one address a friend on the same network most like
 - **THEN** it says nobody can join, and "Empezar viaje" still starts the run
 
 ### Requirement: Comfort window
-Ajustes SHALL open a "Comodidad" window, from the title and inside a run, with the text size (Normal, Grande), the screen shake (Completo, Leve, Nada), "Reducir destellos" and "Zafarse manteniendo la tecla". Each change is saved with the install's settings and applied at once, on this screen only. Esc and "Volver" return to Ajustes. With 1 player everything works offline.
+Ajustes SHALL open a "Comodidad" window, from the title and inside a run, with the text size (Normal, Grande), the screen shake (Completo, Leve, Nada), "Reducir destellos", "Zafarse manteniendo la tecla", "Un toque en vez de mantener la tecla" and "Agacharse y correr con un toque". The last two are off on a fresh install. Each change is saved with the install's settings and applied at once, on this screen only. Esc and "Volver" return to Ajustes. With 1 player everything works offline.
 
 #### Scenario: Kept
 - **GIVEN** a player who picks "Grande" and closes the game
@@ -2119,13 +2124,28 @@ Ajustes SHALL open a "Comodidad" window, from the title and inside a run, with t
 - **WHEN** they open Ajustes, "Comodidad" and tick "Reducir destellos"
 - **THEN** it applies at once and Esc closes only the window on top
 
+#### Scenario: One press, kept
+- **GIVEN** a player who ticks "Un toque en vez de mantener la tecla" and closes the game
+- **WHEN** the game starts again
+- **THEN** it is still ticked
+
 ### Requirement: Large text
-With "Grande" the words read in a run SHALL be drawn with 16 px letters in rows 16 px apart: talk and scene cards, signs and found texts, the libreta's card, notes, notices, prompts and speech bubbles. Each window grows to hold its text, and no word is lost. The meters, the inventory, the crafting list and the menus keep their size.
+With "Grande" the words read in a run SHALL be drawn with 16 px letters: talk and scene cards, signs and found texts, the libreta's card, notes, notices, prompts and speech bubbles in rows 16 px apart, and the item card, the crafting list and the trade, choice, dominoes, locker and set-piece panels in rows 15 px apart, with the item line over the slots as tall as its letters. Each window grows to hold its text, stays clear of the meters, the clock, the notice row and the slots, and no word is lost. The item card and the crafting list read over the libreta's card. The meters, the clock, the weight, the digits on the slots, the sky panel and the menus keep their size. Solo: the same.
 
 #### Scenario: A long line of talk
 - **GIVEN** "Grande" and 1 player talking to Ramón
 - **WHEN** he says his longest line
 - **THEN** all of it shows inside the card
+
+#### Scenario: Any item's card
+- **GIVEN** "Grande" and 1 player holding any item of the game, in Spanish or in English
+- **WHEN** they open its card
+- **THEN** all its words show, inside the view and clear of the meters, the clock, the notice row and the slots
+
+#### Scenario: A trade in large letters
+- **GIVEN** "Grande" and 1 player at Ramón's trade panel
+- **WHEN** it opens
+- **THEN** his offers, his mood and the keys read in large letters in the same rows
 
 #### Scenario: Back to normal
 - **WHEN** the player picks "Normal" again
@@ -2183,3 +2203,82 @@ An island's landing line SHALL show for its reading time (1 s plus 1 s per 15 ch
 - **GIVEN** one offline player landing on the shipwreck reef
 - **WHEN** the player says the island's line, of a hundred characters
 - **THEN** it stays over them for more than seven seconds
+
+### Requirement: The device in use from the title on
+A run's HUD SHALL name the inputs of the device the player used last from its first frame, whichever screen they used it on. The mouse's pointer SHALL hide while a gamepad is in use and show again when the mouse moves or a key or a mouse button is pressed.
+
+#### Scenario: A solo run begun with a gamepad
+- **GIVEN** exactly 1 player, offline, on the title
+- **WHEN** they press A on "Jugar solo" and the run starts
+- **THEN** the first prompt and the item line name gamepad buttons, and no pointer shows
+
+### Requirement: Writing with a gamepad
+A gamepad's accept button on a text field (the first-launch name, the name in Ajustes, the host's address) SHALL open letters on the screen over that window. The D-pad walks them and goes round the edges; A writes one; X deletes, Y leaves a space and Start is "Listo", which the field takes as Enter; B returns to the field with what is written and closes nothing else. The D-pad and X go on while held. The hint names the buttons as the gamepad in use prints them. An address has no space key. A keyboard's keys write in it too. A field never grows past its length.
+
+#### Scenario: A name from the couch
+- **GIVEN** a fresh install, offline, with exactly 1 player holding a gamepad
+- **WHEN** they press A on the name, write "Ñico" and press Start
+- **THEN** the window closes and the player is called "Ñico"
+
+#### Scenario: Back to the field
+- **GIVEN** the letters open over the name window
+- **WHEN** the player presses B
+- **THEN** the field has the focus with what was written, and the name window is still open
+
+### Requirement: The last address
+The join screen SHALL open with the address this install tried last, kept with its settings and never sent anywhere. At a keyboard the field has the focus with the address selected; with a gamepad "Conectar" has it. A stored value that is not a well-formed address is dropped.
+
+#### Scenario: The same friend tomorrow
+- **GIVEN** a player who joined "192.168.1.20" yesterday
+- **WHEN** they open "Unirse" and press Enter or A
+- **THEN** the game connects to "192.168.1.20"
+
+### Requirement: Letters apart in the large font
+The headings' and the large text's font SHALL draw "fi", "fl" and "ff" as separate letters.
+
+#### Scenario: Anfitrión
+- **WHEN** a heading reads "IP del anfitrión"
+- **THEN** its "f" and its "i" are two letters
+
+### Requirement: Sound window
+Ajustes SHALL open a "Sonido" window, from the title and inside a run, with "General" (the volume Ajustes also shows), "Música", "Ambiente" and "Efectos", each 0 to 100 % in steps of 10. A step is saved and heard at once, on this computer only. A step button at its end is off and hands the focus to the other one of its row. Esc and "Volver" return to Ajustes.
+
+#### Scenario: Quieter music
+- **GIVEN** exactly 1 player on the title, offline
+- **WHEN** they open Ajustes, "Sonido" and step "Música" down three times
+- **THEN** the title's music is quieter at once, "General" is as it was, and the next launch keeps 70 %
+
+#### Scenario: The same volume in both windows
+- **WHEN** the player lowers "General" and goes back
+- **THEN** Ajustes shows the new "Volumen"
+
+### Requirement: Sounds in writing
+The "Sonido" window SHALL have "Escribir en pantalla lo que suena", off on a fresh install, saved and applied at once, on this computer only. While it is on, a window in the lower left corner of the run's HUD SHALL name each sound that has words as it is heard, with an arrow on the side it comes from when it comes from one, for 2.5 s. The same sound heard again SHALL keep its row. A looping warning SHALL stay written while it is heard, and another loop SHALL be written as it starts to be heard. The window SHALL hold three rows, or two of large letters; a new sound takes the place of the one that would go first, and warnings SHALL leave a row for the rest. It SHALL stay clear of the strip and the notice row, and hide while a screen covers the run. A sound too far to be heard is not written, and the volume changes nothing. It never changes the simulation.
+
+#### Scenario: A bark to the left
+- **GIVEN** exactly 1 player, offline, with the option on and the volume at 0 %
+- **WHEN** a dog barks to their left
+- **THEN** the corner shows "Ladrido" with an arrow to the left, and it goes after 2.5 s
+
+#### Scenario: A patrol's motor
+- **GIVEN** the option on
+- **WHEN** a patrol's motor is heard for a minute and fades
+- **THEN** "Motor: patrulla" stays for that minute and goes soon after
+
+#### Scenario: Two motors and a clap of thunder
+- **GIVEN** two warnings that stay on show
+- **WHEN** it thunders
+- **THEN** all three are written
+
+#### Scenario: Off
+- **GIVEN** a fresh install
+- **WHEN** a run is played
+- **THEN** no sound is written
+
+### Requirement: Vibration setting
+"Comodidad" SHALL have "Vibración del mando", on at a fresh install, saved and applied at once, on this computer only. It SHALL shake the gamepad in hand once as it is turned on, and with it off no gamepad shakes.
+
+#### Scenario: Off
+- **GIVEN** a player with a gamepad who unticks "Vibración del mando"
+- **WHEN** they are hit, now or after the next launch
+- **THEN** the gamepad stays still
