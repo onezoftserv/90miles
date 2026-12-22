@@ -28,8 +28,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_thirst_1"), SubResourc
 script = ExtResource("3_dl")
 id = &"tip_hunger_1"
 speaker_id = &"narrator"
-text_es = "Come antes de que el hambre llegue a cero. Lo asado dura el doble que lo crudo."
-text_en = "Eat before hunger reaches zero. Roasted food keeps twice as long as raw."
+text_es = "Come antes de que el hambre llegue a cero. Lo asado dura hasta el doble que lo crudo."
+text_en = "Eat before hunger reaches zero. Roasted food keeps up to twice as long as raw."
 
 [sub_resource type="Resource" id="State_hunger"]
 script = ExtResource("2_ds")
@@ -87,8 +87,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_debris_1")])
 script = ExtResource("3_dl")
 id = &"tip_rotten_1"
 speaker_id = &"narrator"
-text_es = "Lo que echa peste en la jaba 'tá podrido: no te lo comas. Lo asado dura el doble que lo crudo."
-text_en = "What stinks in your bag is rotten: don't eat it. Roasted food keeps twice as long as raw."
+text_es = "Lo que echa peste en la jaba 'tá podrido: no te lo comas. Lo asado dura hasta el doble que lo crudo."
+text_en = "What stinks in your bag is rotten: don't eat it. Roasted food keeps up to twice as long as raw."
 
 [sub_resource type="Resource" id="State_rotten"]
 script = ExtResource("2_ds")

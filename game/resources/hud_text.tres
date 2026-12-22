@@ -341,7 +341,7 @@ tool_phrases = Dictionary[int, PackedStringArray]({
 2: PackedStringArray("abrir la lata", "open the can"),
 3: PackedStringArray("cortar la red", "cut the net"),
 4: PackedStringArray("abrir camino", "cut a path"),
-5: PackedStringArray("sacarle filo", "sharpen a blade"),
+5: PackedStringArray("cortar a cuchillo", "do knife work"),
 6: PackedStringArray("pescar con arpón", "spear fish"),
 7: PackedStringArray("pescar con cordel", "fish with a line"),
 8: PackedStringArray("pescar con red", "fish with a net"),
@@ -350,8 +350,8 @@ tool_phrases = Dictionary[int, PackedStringArray]({
 11: PackedStringArray("remendar", "patch it up"),
 12: PackedStringArray("ver tierra", "spot land"),
 13: PackedStringArray("ver la ruta", "see the route"),
-14: PackedStringArray("llevar el timón", "steer"),
-15: PackedStringArray("cruzar la corriente", "cross the current"),
+14: PackedStringArray("saber dónde queda el Norte (con las cartas, aguantas el rumbo)", "tell where north is (with the charts, you hold the course)"),
+15: PackedStringArray("leer la corriente (con la brújula, aguantas el rumbo)", "read the current (with the compass, you hold the course)"),
 16: PackedStringArray("ver el cayo", "see the cay"),
 17: PackedStringArray("hacer señas de día", "signal by day"),
 18: PackedStringArray("hacer señas de noche", "signal by night"),
@@ -361,7 +361,7 @@ tool_phrases = Dictionary[int, PackedStringArray]({
 22: PackedStringArray("remar", "row"),
 23: PackedStringArray("amarrar", "tie down"),
 24: PackedStringArray("cuidarte las manos", "protect your hands"),
-25: PackedStringArray("taparte del sol", "shade your eyes"),
+25: PackedStringArray("mirar con la resolana", "see in the glare"),
 26: PackedStringArray("flotar", "stay afloat"),
 27: PackedStringArray("darle corriente", "power it")
 })

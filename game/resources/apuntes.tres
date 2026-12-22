@@ -6,13 +6,13 @@
 [sub_resource type="Resource" id="Apunte_land_crab"]
 script = ExtResource("2_row")
 creature_id = &"land_crab"
-text_es = "El cangrejo de noche primero mira lo que tú cargas y después levanta las muelas. Si lo veo fijarse en alguien, ya sé lo que viene."
-text_en = "At night the crab first eyes what you carry, then raises its claws. If I see it fix on someone, I know what's coming."
+text_es = "El cangrejo de noche va pa' la comida que dejaste tirá; la que cargas no le importa. Pero al que se le queda al lao le levanta las muelas: ese no cree en nadie."
+text_en = "At night the crab goes for the food you left lying around; what you carry doesn't interest it. But stand next to it and up go its claws: that one respects nobody."
 perk = 1
-perk_es = "Marca al cangrejo en cuanto se fija en alguien."
-perk_en = "Marks a crab the moment it fixes on someone."
+perk_es = "Marca al cangrejo que va a pellizcar a alguien o lo persigue."
+perk_en = "Marks a crab about to pinch someone, or chasing them."
 aware_states = Array[StringName]([&"STEAL", &"PINCH", &"CHASE"])
-mark_states = Array[StringName]([&"SEEK", &"CHASE"])
+mark_states = Array[StringName]([&"PINCH", &"CHASE"])
 
 [sub_resource type="Resource" id="Apunte_raid_crab"]
 script = ExtResource("2_row")
@@ -118,7 +118,7 @@ perk = 1
 perk_es = "Marca al guardia cuando va derecho a un punto."
 perk_en = "Marks the guard when he heads straight for a point."
 aware_states = Array[StringName]([&"CHASE", &"ESCORT"])
-mark_states = Array[StringName]([&"POINT_SEARCH"])
+mark_states = Array[StringName]([&"SEARCH", &"POINT_SEARCH"])
 needs_unspotted = true
 
 [sub_resource type="Resource" id="Apunte_morena"]
