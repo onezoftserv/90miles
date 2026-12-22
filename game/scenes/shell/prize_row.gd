@@ -1,13 +1,20 @@
 class_name PrizeRow
 extends HBoxContainer
 ## el-premio-en-la-mano: one prize on the run summary: its picture in a lit well, its name in the ink of a
-## title and what it is good for under it. A prize with no picture of its own shows a star. Built in code,
-## like SummaryRow; drawing only.
+## title and what it is good for under it. A prize with no picture of its own shows its kind's mark, or a
+## star. Built in code, like SummaryRow; drawing only.
 
 const WELL_PX: float = 20.0
 const ICON_PX: float = 16.0
 ## The names' ink: the palette's blue, 8:1 on the paper.
 const TITLE_INK: Color = HudStyle.TRACK
+## en-que-paro: the marks (SummaryArt) of the prizes that are no thing: an ending, islands, people.
+const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
+const KIND_MARKS: Dictionary[RunPrize.Kind, StringName] = {
+	RunPrize.Kind.ENDING: &"ending",
+	RunPrize.Kind.SIGHTS: &"islands",
+	RunPrize.Kind.PEOPLE: &"company",
+}
 
 var prize: RunPrize = null
 var title: Label = Label.new()
@@ -32,7 +39,10 @@ func _init(shown: RunPrize) -> void:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.position = Vector2.ONE * (WELL_PX - ICON_PX) * 0.5
 	icon.size = Vector2.ONE * ICON_PX
-	if shown.icon == null:
+	if shown.icon == null and KIND_MARKS.has(shown.kind):
+		icon.texture = ART.marks[KIND_MARKS[shown.kind]]
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	elif shown.icon == null:
 		icon.draw.connect(_draw_star)
 	well.add_child(icon)
 	var words := VBoxContainer.new()

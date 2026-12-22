@@ -1,3 +1,9 @@
+Work: 90 Millas run's end (en-que-paro)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: journey_strait.png (560x36: the Strait from Havana to Miami), journey_isles.png, journey_raft.png, journey_flag.png, journey_ends.png (what a player died of) and journey_marks.png (beside the totals), drawn by tools/art/journey.py in the master palette
+
 Work: 90 Millas logo (a-la-entrada)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
