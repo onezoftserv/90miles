@@ -121,6 +121,7 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	run["sky"] = now["sky"]
 	run["squall"] = now.get("squall", {})
 	run["storm_passed"] = now.get("storm_passed", false)
+	run["raft_tied"] = now.get("raft_tied", false)
 	run["played_s"] = now["played_s"]
 	run["stay_s"] = now["stay_s"]
 

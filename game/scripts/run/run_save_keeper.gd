@@ -78,6 +78,7 @@ func go_on(run: Dictionary) -> void:
 		begin()
 	else:
 		travel.land_again(run["landing"])
+	_storm_care_back(run)
 	if not over.is_empty():
 		# Still brought: they stay in the arrival's bag, for the next time the run is gone on with.
 		_arrival["bag"].append_array(RunSnapshot.stacks_out(over))
@@ -102,6 +103,14 @@ func _sky_in(run: Dictionary) -> void:
 	# For the keeper of the island about to be built again.
 	if not run["landing"].is_empty() and run.get("storm_passed", false):
 		travel.session.set_meta(HurricaneKeeper.PASSED_META, true)
+
+
+# What was done against the hurricane, on the island as it has just been built again
+# (seguir-sin-perder). A run kept before has no record of it.
+func _storm_care_back(run: Dictionary) -> void:
+	var raft := travel.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)) as Raft
+	if raft != null and run.get("raft_tied", false):
+		raft.tie_again()
 
 
 # The island counts its stay from its own first frame.
@@ -222,6 +231,7 @@ func _shared_cost() -> Dictionary:
 		"storm_passed": storm != null and storm.gone,
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),
+		"raft_tied": raft != null and raft.tied,
 		# seguir-sin-perder: `items` has the pots and the racks in it (a run kept before does not say).
 		"pots_counted": true,
 		"carriers_gone": _carriers_gone(), "raft": raft.integrity if raft != null else 0.0,

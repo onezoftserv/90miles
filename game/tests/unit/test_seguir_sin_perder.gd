@@ -235,12 +235,17 @@ func test_a_car_that_left_the_shore_is_not_there_again() -> void:
 	assert_false(routes.sightings.has(CAR))
 
 
-func _to_the_storm_key() -> void:
+# `raft`: the party comes ashore on the key on its raft; `ropes` are in the bag when it does.
+func _to_the_storm_key(raft: bool = false, ropes: int = 0) -> void:
 	Journey.use(Ciclon.storm_journey())
 	ChainVariants.pin(Ciclon.CHAIN, &"")
 	_shell.seed_source = func() -> int: return Ciclon.RUN_SEED
 	_shell.start_solo()
 	_shell.island.with_creatures = false
+	if ropes > 0:
+		_body().inventory.add(&"rope", ropes)
+	if raft:
+		_shell.travel._results.append(_result(RAFT, 100.0, 100.0))
 	_shell.travel.travel(_shell.travel.next_id())
 	await wait_process_frames(3)
 	assert_not_null(HurricaneKeeper.of(_shell.session))
@@ -270,6 +275,43 @@ func test_a_hurricane_that_passed_does_not_come_again() -> void:
 		var storm := HurricaneKeeper.of(_shell.session)
 		assert_false(storm.sea_closed(), "time %d" % again)
 		assert_true(_shell.session.run_record.has_flag(HurricaneKeeper.PASSED_FLAG))
+
+
+func _beached() -> Raft:
+	var raft := _shell.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)) as Raft
+	return raft if raft != null and not raft.is_queued_for_deletion() else null
+
+
+# The hurricane comes in, on the sky as it stands.
+func _storm_comes() -> void:
+	var weather: WeatherCycle = WeatherManager.sky.weather
+	weather.start_weather(HurricaneKeeper.of(_shell.session).weather.id)
+	await wait_process_frames(2)
+
+
+# 11
+func test_a_raft_tied_down_is_still_tied() -> void:
+	await _to_the_storm_key(true, 2)
+	_body().inventory.remove_id(&"rope", 2)
+	_beached().tied = true
+	WeatherManager.sky.weather.pending_in_s = 1.5
+	var whole: float = _beached().integrity
+	var ropes: int = _bag(&"rope") + _lying(&"rope")
+	await _close_and_go_on()
+	assert_true(_beached().tied, "no time left to tie it again")
+	assert_eq(_bag(&"rope") + _lying(&"rope"), ropes, "the ropes stay spent")
+	await _storm_comes()
+	assert_not_null(_beached(), "it stands")
+	if _beached() == null:
+		return
+	var hurt: float = _beached().integrity
+	assert_lt(hurt, whole)
+	for again: int in 2:
+		await _close_and_go_on()
+		assert_true(HurricaneKeeper.of(_shell.session).is_blowing(), "time %d" % again)
+		assert_true(_beached() != null and _beached().tied, "time %d" % again)
+		if _beached() != null:
+			assert_eq(_beached().integrity, hurt, "the storm takes its share once")
 
 
 # 9: the friend's part, put on the one body there is here.
@@ -327,7 +369,7 @@ func test_a_run_kept_before_loads() -> void:
 	_shell.back_to_title()
 	var save := _shell.run_save()
 	var kept: Dictionary = save.read()
-	for key: String in ["squall", "storm_passed", "carriers_gone", "pots_counted"]:
+	for key: String in ["squall", "storm_passed", "carriers_gone", "pots_counted", "raft_tied"]:
 		(kept["now"] as Dictionary).erase(key)
 	assert_true(save.write(kept["arrival"], kept["now"], false))
 	await wait_process_frames(2)

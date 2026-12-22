@@ -56,6 +56,7 @@ func go_on(run: Dictionary) -> void:
 		# The others' ids are of connections long gone: each lands as they come in.
 		run["landing"]["arrivals"] = {CoopSession.HOST_ID: run["landing"]["arrivals"].get(CoopSession.HOST_ID, {})}
 		travel.land_again(run["landing"])
+	_storm_care_back(run)
 	if not over.is_empty():
 		if _arrival["players"].has(id):
 			_arrival["players"][id]["bag"].append_array(RunSnapshot.stacks_out(over))

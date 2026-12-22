@@ -3,6 +3,7 @@
 - [x] 1.1 Keep what the player still has: the salvaged cajón, the rack, sticks and pot, the stacks with no room.
 - [x] 1.2 Do not give back a stew eaten or a car that left.
 - [x] 1.3 Keep the squall's build-up, the hurricane, a downed teammate's seconds and a friend's bought seconds.
+- [x] 1.4 Keep the raft tied down against the hurricane.
 
 ## 2. Checks
 
