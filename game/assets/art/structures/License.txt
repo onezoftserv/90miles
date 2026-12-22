@@ -182,7 +182,7 @@ Work: 90 Millas tides (la-marca)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot); tide_chamber.png (the cave's low-tide chamber, two 16x16 frames: the dry rock floor with cracks and a small pool left by the sea, and the same floor under dark water with ripples). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
 Work: 90 Millas passenger launch (la-desembocadura)
 Author: 90 Millas

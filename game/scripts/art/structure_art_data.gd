@@ -65,7 +65,8 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var look_offsets: Dictionary[StringName, Vector2] = {}
 ## la-marca: the tide mark's notched stone, 16x16 (TideKeeper draws its waterline over it).
 @export var tide_mark: Texture2D
-## la-marca: the cave's low-tide chamber, two 16x16 frames side by side: dry floor, flooded.
+## la-marca: the cave's low-tide chamber, dry on the first row and flooded on the second. el-farallon: 16
+## columns by the sides on which the chamber goes on (TideKeeper.chamber_sides), so it has one rim.
 @export var tide_chamber: Texture2D
 
 

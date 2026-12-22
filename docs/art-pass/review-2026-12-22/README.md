@@ -10,8 +10,8 @@ Main at 0eb6fa7, Godot 4.7.2 under Xvfb. `tests/manual/capture_islands.tscn` pla
 
 1. **The mangrove is a flat carpet with no mangrove in it**: one tile repeated over 60% of the island, and the same in the river mouth. *Fixed in `monte-adentro`.*
 2. **Whole scrub is a grid of identical round bushes** on the lighthouse key, the rocky key and the storm key. *Fixed in `monte-adentro`.*
-3. **The rocky key**: one crack repeats, the cliff reads as dark strips and not as a drop, and rock meets sand in hard square seams.
-4. **The tide chamber** is drawn as black-bordered squares.
+3. **The rocky key**: one crack repeats, the cliff reads as dark strips and not as a drop, and rock, stones and cliff meet in hard square seams. *Fixed in `el-farallon`.*
+4. **The tide chamber** is drawn as black-bordered squares. *Fixed in `el-farallon`.*
 5. **Set pieces without their things**: the wedding is five people standing on sand, with no arch, garland or table; the queue at the well has nobody's jugs.
 6. **Lights that say nothing**: the dark lighthouse looks the same as the lit one, glass bright and all, and no inhabited house has a lit window at night.
 7. **The village**: three identical houses, and a dock that is a short ladder on the sand and never reaches the water.
@@ -32,3 +32,5 @@ The sounds of the flock, the crab and the Ánimo messages were already being bui
 ## The ground, before and after
 
 ![the mangrove and the lighthouse key, before and after](monte_before_after.png)
+
+![the rocky key, its cliff and its cave chamber, before and after](farallon_before_after.png)
