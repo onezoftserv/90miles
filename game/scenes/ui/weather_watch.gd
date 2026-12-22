@@ -4,6 +4,9 @@ extends Node
 ## (WeatherData.start_line), on the frame that weather starts on the one sky. In a bubble only this
 ## peer sees, or on the notice row when the player cannot speak. Drawing only: it writes nothing to
 ## the run.
+## ahora-es-cuando (weather-daynight "What the weather is good for"): on an island the line goes by what
+## is there: a squall says the patrol is in port, and with a raft on the beach that now is the time to
+## leave; a breeze says so to whoever has a sail.
 
 const LINE_S: float = 5.0
 
@@ -45,12 +48,31 @@ func step() -> void:
 		return
 	_was = now
 	var weather := WeatherManager.sky.weather.current if WeatherManager.sky != null else null
-	if weather == null or weather.start_line.is_empty():
+	if weather == null:
 		return
+	var line: PackedStringArray = line_for(weather)
 	var player: PlayerBody = session.body(local_peer)
-	if player != null:
+	if player != null and not line.is_empty():
 		var locale: String = CoopSession.locale_of(session)
-		_say(player, weather.start_line[1] if locale == "en" and weather.start_line.size() > 1 else weather.start_line[0])
+		_say(player, line[1] if locale == "en" and line.size() > 1 else line[0])
+
+
+## What starting `weather` is worth saying here and now, Spanish then English (empty: nothing).
+func line_for(weather: WeatherData) -> PackedStringArray:
+	# At sea there is no tide keeper, and the crossing shouts its own weather.
+	if TideKeeper.of(session) == null or session.off_island(local_peer):
+		return weather.start_line
+	var raft := session.get_node_or_null(RaftChip.RAFT_NAME) as Raft
+	var can_leave: bool = raft != null and raft.integrity > 0.0
+	# A sail by day under the guard's eyes is no advice: there the launch waits for the dark.
+	if can_leave and weather.sails_work and CrossingSail.fitted(raft.fittings) and not weather.sail_line.is_empty() and not LaunchSight.waits_for_dark(session, raft.global_position):
+		return weather.sail_line
+	if weather.patrols_in_port and not LaunchSight.boats_of(session).is_empty():
+		if can_leave and not weather.launch_line.is_empty():
+			return weather.launch_line
+		if not weather.guard_away_line.is_empty():
+			return weather.guard_away_line
+	return weather.ashore_line if not weather.ashore_line.is_empty() else weather.start_line
 
 
 func _current_id() -> StringName:
