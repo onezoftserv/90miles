@@ -14,6 +14,7 @@ extends Node
 ##   launch                       everybody leaves on a raft at once
 ##   ropes <a> <b> <c> <d>        at sea, how tight each rope is, 0 to 1
 ##   lay <n> <item>               one of it on the ground a step from player n
+##   deed <n> <deed> <times>      counts one of Fechorias.Deed (its number) for player n
 ##   end                          every player dies at once
 ##   clock <seconds>              calm weather, and the day's clock at that second
 ##   creatures                    frees every creature
@@ -100,6 +101,9 @@ func _run(words: PackedStringArray) -> bool:
 			crossing.touch()
 		"lay":
 			return session.spawn_pickup(StringName(words[2]), 1, who.position + Vector2(40.0, 0.0)) != null
+		"deed":
+			for _i: int in words[3].to_int():
+				Fechorias.tally(who, words[2].to_int() as Fechorias.Deed)
 		"end":
 			for peer: int in session.peer_ids():
 				session.body(peer).meters.dead = true

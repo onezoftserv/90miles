@@ -289,6 +289,8 @@ var _limits: Dictionary[int, PeerLimits] = {}
 var _voices_told: Dictionary[int, String] = {}
 # la-practica: skill XP the host told before the body spawned here.
 var _practica_told: Dictionary[int, PackedInt32Array] = {}
+# los-nombretes: the same for what a player has been up to.
+var _fechorias_told: Dictionary[int, PackedInt32Array] = {}
 ## Host: seconds left before each dropped client's player is removed.
 var _dropped: Dictionary[int, float] = {}
 # amigo-sin-senal: the host's count of each client's silence; on a client, seconds to its next sign of life.
@@ -1125,6 +1127,7 @@ func request_point(at: Vector2) -> void:
 	var limits: PeerLimits = _limits.get(sender)
 	if limits == null or not limits.allow_quick_chat(clock.call()):
 		return
+	Fechorias.tally(body(sender), Fechorias.Deed.POINTED)
 	show_point.rpc(sender, at)
 
 
@@ -1349,6 +1352,23 @@ func receive_practica(peer_id: int, xp: PackedInt32Array, quiet: bool) -> void:
 		_practica_told[peer_id] = xp
 
 
+## los-nombretes, host, to every other peer: what `peer_id`'s player has been up to (Fechorias.counts).
+func tell_fechorias(peer_id: int, counts: PackedInt32Array) -> void:
+	if multiplayer.is_server() and body(peer_id) != null and not multiplayer.get_peers().is_empty():
+		receive_fechorias.rpc(peer_id, counts)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_fechorias(peer_id: int, counts: PackedInt32Array) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	if body(peer_id) != null:
+		Fechorias.of(body(peer_id)).take(counts)
+	else:
+		# The body has not spawned here yet (a peer still joining): kept until it does.
+		_fechorias_told[peer_id] = counts
+
+
 ## This peer's player deposits what they carry into the build site at `site_path` and works it.
 func deposit(site_path: NodePath) -> void:
 	request_deposit.rpc_id(HOST_ID, site_path)
@@ -1457,6 +1477,7 @@ func give_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	var item_id: StringName = HandOver.give(giver, slot, to)
 	if item_id.is_empty():
 		return HandOver.Reason.FULL
+	Fechorias.tally(giver, Fechorias.Deed.GAVE)
 	show_handed.rpc(peer, target_peer, String(item_id))
 	return HandOver.Reason.OK
 
@@ -1516,6 +1537,9 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 			return HandOver.Reason.FULL
 	else:
 		_lay_stack(giver.inventory.take_one(slot), giver, to)
+	Fechorias.tally(giver, Fechorias.Deed.THREW if caught else Fechorias.Deed.BONKED)
+	if not caught:
+		Fechorias.tally(to, Fechorias.Deed.GOT_BONKED)
 	_toss_count += 1
 	show_tossed.rpc(peer, target_peer, String(item_id), caught, _toss_count)
 	return HandOver.Reason.OK
@@ -2657,6 +2681,12 @@ func _on_body_ready(peer_id: int, spawned: PlayerBody) -> void:
 		if practica != null:
 			practica.take_state(_practica_told[peer_id], true)
 		_practica_told.erase(peer_id)
+	if _fechorias_told.has(peer_id):
+		Fechorias.of(spawned).take(_fechorias_told[peer_id])
+		_fechorias_told.erase(peer_id)
+	spawned.meters.downed_changed.connect(func(down: bool) -> void:
+		if down:
+			Fechorias.tally(spawned, Fechorias.Deed.WENT_DOWN))
 	player_spawned.emit(peer_id, spawned)
 
 

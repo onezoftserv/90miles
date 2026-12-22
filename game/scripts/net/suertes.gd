@@ -212,7 +212,9 @@ func _after_the_hands(game: Game) -> void:
 	if won == 0:
 		show_draw.rpc(one, other)
 	else:
-		show_loser.rpc(other if won > 0 else one, randi() % tuning.lost_es.size())
+		var lost: int = other if won > 0 else one
+		Fechorias.tally(session.body(lost), Fechorias.Deed.LOST_DRAW)
+		show_loser.rpc(lost, randi() % tuning.lost_es.size())
 	_end(game)
 
 

@@ -1048,6 +1048,7 @@ func bite_swimmer(peer: int, by: StringName = CreatureThreats.SHARK_ID) -> void:
 	if body == null:
 		return
 	body.meters.harm(tuning.shark_swimmer_damage, by)
+	Fechorias.tally(body, Fechorias.Deed.BITTEN)
 	body.meters.set_status(DataEnums.Status.BLEEDING, true)
 
 
