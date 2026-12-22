@@ -2621,6 +2621,92 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/bote_familia_deck.png",
+      "frame": [
+        96,
+        80
+      ],
+      "frames": [
+        [
+          {
+            "hand": "bote_familia_deck.png",
+            "rect": [
+              0,
+              0,
+              96,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_familia_deck.png",
+            "rect": [
+              96,
+              0,
+              96,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_familia_deck.png",
+            "rect": [
+              192,
+              0,
+              96,
+              80
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/chalupa_deck.png",
+      "frame": [
+        96,
+        80
+      ],
+      "frames": [
+        [
+          {
+            "hand": "chalupa_deck.png",
+            "rect": [
+              0,
+              0,
+              96,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "chalupa_deck.png",
+            "rect": [
+              96,
+              0,
+              96,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "chalupa_deck.png",
+            "rect": [
+              192,
+              0,
+              96,
+              80
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/colonia_de_aves.png",
       "frame": [
         92,

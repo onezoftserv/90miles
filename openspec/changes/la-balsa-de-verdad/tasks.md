@@ -8,6 +8,7 @@
 
 - [x] 2.1 `tools/art/vessels.py`: fishing boat, launch, skiff, rowing boat and turtle, bow to the north, three states each
 - [x] 2.1b `tools/art/almendron.py`: the almendrón seen from behind, its bow north, in three states
+- [x] 2.1c Decks of their own for the storm key family's boat and the guard's dinghy
 - [x] 2.2 The blue raft, the empty one and its marked twin, the sea bicycle, the skiff's stake, the haul-out
 - [x] 2.3 Plank, debris and rock; hazards stand on their waterline
 - [x] 2.4 The other balseros' raft, the sights at sea and the endings that use these pictures
@@ -21,3 +22,11 @@
 - [x] 4.1 Tests: `test_la_balsa_de_verdad.gd` (one player offline, and four), `test_rafts.py`, and the tests that named the old sizes
 - [x] 4.2 Looked at on the crossing with 1 and 4 people, on the sandbar at each stage, at sea, ashore on the cays, on the title screen, by day and at night
 - [x] 4.3 Licences and credits
+
+## 5. After the review
+
+- [x] 5.1 Pointed bows with a stem, water over the boards, one patch and one plate on the launch, the turtle's flippers and eyes, the dark shape under the sea
+- [x] 5.2 The canvas awning behind the sail's cloth, tyres for fenders, nailed boards of two lengths
+- [x] 5.3 Tubes with their own shade, the empty raft's white plywood and its rag, the skiff's upturned bow, the haul-out's things apart, the bicycle's clear wheels
+- [x] 5.4 Debris as a tipped drum and a snapped board, the plank, the title's fishing line, sail and crew
+- [x] 5.5 Looked at again in the game: every vessel in its three states, the sandbar's stages, the beach by day and at night, the endings, the title

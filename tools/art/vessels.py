@@ -456,6 +456,111 @@ def rowboat(state):
     return outline(image, "n")
 
 
+FAMILY = Hull(bow=9, beam=36.0, tail=33.0, full=1.9)
+FAMILY_STERN = (("G", "e", "v"), ("R", "r", "b"), ("9", "8", "7"), ("t", "6", "B"))
+
+
+def family_boat(state):
+    """The storm key family's boat, built out of wrecks: every board of her stern came from another boat. A
+    blue tarp is rolled up by the bow; a life ring, a crate and a net lie in her."""
+    image = canvas(96, 80)
+    lines = FAMILY
+    hull(image, lines, "t6B66Bbbbpp", "bB6tT", (BROWN, DRIFT, PINE, BROWN), 7, salt=41, deck=19, foredeck="bB6tT")
+    # Her stern: short boards nailed over the frame, each with the paint it had.
+    row = lines.stern + 1
+    for strip, joints in enumerate(((0, 17, 41, 58), (0, 11, 30, 52))):
+        for at, start in enumerate(joints):
+            ramp = FAMILY_STERN[(at * 3 + strip * 2) % 4]
+            left = 48 - 33 + start
+            right = 48 - 33 + (joints[at + 1] if at + 1 < len(joints) else 66) - 1
+            for down, key in enumerate(ramp):
+                y = row + strip * 3 + down
+                for x in range(left, right + 1):
+                    if key_at(image, x, y) == ".":
+                        continue
+                    dot(image, x, y, "b" if x == right else ramp[1] if key == ramp[0] and noise(x // 4, y, 43) < 0.2 else key)
+            if key_at(image, left + 1, row + strip * 3 + 1) != ".":
+                dot(image, left + 1, row + strip * 3 + 1, "p")
+    if state > 0:
+        flaked(image, 10, 10, 76, 62, 45, 0.12 * state, {"G": "6", "e": "3", "R": "5", "r": "3", "9": "s", "8": "6", "t": "6"})
+    pool = flood(image, lines, 39, 8, 0.64, 46, 7) if state == 1 else flood(image, lines, 31, 4, 1.0, 47, 7) if state == 2 else set()
+    dry = image.copy()
+    stem(image, lines, "bB6tT")
+    tarp_roll(image, lines, 24)
+    thwart(image, lines, 28, DRIFT, 42)
+    stowed(image, crate, 20, 37)
+    stowed(image, life_ring, 60, 34)
+    stowed(image, net, 62, 46)
+    lap_at(image, dry, pool)
+    if state == 2:
+        bite(image, 17, 17, 14, 12, 43, True)
+        bite(image, 48, 58, 15, 7, 47)
+    return outline(image, "n")
+
+
+def tarp_roll(image, lines, y):
+    """The blue tarp, rolled up on the foredeck and tied in three places."""
+    for x in range(image.width):
+        if not lines.inside(x, y - 5, 4):
+            continue
+        for row, key in enumerate("CllUUi"):
+            dot(image, x, y - 5 + row, key if noise(x // 3, row, 44) > 0.12 else "l" if key == "U" else "U")
+        if (x - lines.middle) in (-15, 0, 14):
+            for row in range(6):
+                dot(image, x, y - 5 + row, "T")
+                dot(image, x + 1, y - 5 + row, "6")
+
+
+def life_ring(image, x, y):
+    stamp(image, ("..wooow..", ".wwooowC.", "ow.....wo", "oo.....oo", "oo.....o3", "wC.....CC", ".CCooosC.", "..C333s.."), x, y)
+
+
+DINGHY = Hull(bow=11, shoulder=42, beam=33.0, tail=28.0, full=1.7)
+
+
+def guard_dinghy(state):
+    """The patrol's dinghy, rowed off with: grey paint, one blue stripe, three benches, its own two oars and a cap somebody will have to explain. No
+    number, no flag."""
+    image = canvas(96, 80)
+    lines = DINGHY
+    hull(image, lines, "CC989sssaad", "daCww", ("daECw", "daEFE"), 6, salt=51, rub="d", deck=19, foredeck="daEC1")
+    if state > 0:
+        flaked(image, 12, 12, 72, 60, 55, 0.13 * state, {"w": "s", "C": "a", "s": "3", "9": "s", "8": "a", "E": "a"})
+    pool = flood(image, lines, 38, 8, 0.66, 56) if state == 1 else flood(image, lines, 30, 4, 1.0, 57) if state == 2 else set()
+    dry = image.copy()
+    thwart(image, lines, 26, DRIFT, 52, 5)
+    if state < 2:
+        thwart(image, lines, 47, DRIFT, 53, 5)
+    else:
+        stowed(image, lying_plank, 36, 48, 17, DRIFT, 54)
+    stem(image, lines, "dasCw")
+    stowed(image, bailer, 25, 38)
+    stowed(image, cap, *((50, 24) if state == 2 else (60, 42)))
+    lap_at(image, dry, pool)
+    if state == 2:
+        bite(image, 60, 17, 14, 12, 53, True)
+        bite(image, 24, 58, 14, 7, 57)
+    for side in (0, 1):
+        x, out = (14, -1) if side == 0 else (80, 1)
+        if state == 2 and side == 0:
+            stamp(image, ("sd", "dD"), x, 39)
+            oar(image, ((x + 1, 40), (x - 4, 48)), False)
+            continue
+        oar(image, ((x - out * 3, 37), (x + out * 6, 63)))
+        stamp(image, ("sd", "dD"), x, 39)
+    return outline(image, "n")
+
+
+def cap(image, x, y):
+    """The cap the guard who rowed it left on the bench."""
+    stamp(image, ("..OOOv..", ".OhOOvV.", "OhOOOvvV", "OOOOvvvV", ".VVVVVV.", "..qqqqqq", "...qqqqq"), x, y)
+
+
+def bailer(image, x, y):
+    """The tin they bail with."""
+    stamp(image, (".ssss.", "sDqqDa", "CsssaD", "CsRRaD", "CsRRaD", ".sssD."), x, y)
+
+
 # --- the turtle -----------------------------------------------------------------------------------
 
 SHELL = "pbB36t"
@@ -808,6 +913,8 @@ SHEETS = {
     "structures/launch_deck": tuple(lambda s=s: launch(s) for s in range(3)),
     "structures/esquife_deck": tuple(lambda s=s: skiff(s) for s in range(3)),
     "structures/bote_remos_deck": tuple(lambda s=s: rowboat(s) for s in range(3)),
+    "structures/bote_familia_deck": tuple(lambda s=s: family_boat(s) for s in range(3)),
+    "structures/chalupa_deck": tuple(lambda s=s: guard_dinghy(s) for s in range(3)),
     "structures/turtle_back": tuple(lambda s=s: turtle(s) for s in range(3)),
     "structures/esquife_varado": (skiff_stake,),
     "structures/varadero": (haul_out,),

@@ -70,7 +70,7 @@ Work: 90 Millas rafts, boats and turtle (la-balsa-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: car_deck.png (painted whole by tools/art/almendron.py); raft.png, raft_site.png, raft_fittings.png, raft_sail.png, raft_locker.png, balsa_vacia.png, balsa_marcada.png, balsa_del_hijo.png and ciclo_balsa.png (painted whole by tools/art/rafts.py); boat_deck.png, launch_deck.png, esquife_deck.png, bote_remos_deck.png, turtle_back.png, esquife_varado.png and varadero.png (painted whole by tools/art/vessels.py). A re-run writes the same bytes; the builder copies each frame.
+Files: car_deck.png (painted whole by tools/art/almendron.py); bote_familia_deck.png and chalupa_deck.png (painted whole by tools/art/vessels.py); raft.png, raft_site.png, raft_fittings.png, raft_sail.png, raft_locker.png, balsa_vacia.png, balsa_marcada.png, balsa_del_hijo.png and ciclo_balsa.png (painted whole by tools/art/rafts.py); boat_deck.png, launch_deck.png, esquife_deck.png, bote_remos_deck.png, turtle_back.png, esquife_varado.png and varadero.png (painted whole by tools/art/vessels.py). A re-run writes the same bytes; the builder copies each frame.
 
 Work: 90 Millas boats, ships and docks hand work (barcos-de-verdad)
 Author: 90 Millas

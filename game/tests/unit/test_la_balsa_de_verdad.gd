@@ -11,7 +11,7 @@ const SHARES: Array[float] = [1.0, 0.5, 0.2]
 const DECK: Vector2 = Vector2(64.0, 32.0)
 const PERSON: Vector2i = Vector2i(16, 28)
 ## The routes whose decks these are.
-const ROUTES: Array[StringName] = [&"raft", &"fishing_boat", &"wreck_repair", &"esquife", &"bote_remos", &"almendron", &"turtle"]
+const ROUTES: Array[StringName] = [&"raft", &"fishing_boat", &"wreck_repair", &"esquife", &"bote_remos", &"bote_familia", &"chalupa", &"almendron", &"turtle"]
 
 
 func before_each() -> void:

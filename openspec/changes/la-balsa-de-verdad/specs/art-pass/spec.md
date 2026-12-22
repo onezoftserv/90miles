@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The raft is as big as the people on it
-Every vessel's deck at sea (the balsa, the fishing boat, the mended launch, the skiff, the rowing boat, the almendrón on its drums and the turtle's back) SHALL be drawn at people's size: at least four people wide, the balsa at least five, with its bow to the north, the way it sails. The 4×2-tile deck of the crossing's rules SHALL lie in the very middle of the picture, which reaches past it to the sides and to the south; it never reaches north over the head of a swimmer holding on at the deck's north edge. Every rider's feet SHALL be on drawn boards in each of the three states, and whole, worn and breaking SHALL differ in more than one drawn pixel in twenty. A deck's sheet says in its own data what of it touches the water and how high the sea comes up; one that says neither is drawn as its deck rect. Drawing only: the deck's rect, the seats, the reach of each point aboard, the hold cells and the lanes are the crossing's own. With exactly 1 player, offline, the same is drawn.
+Every vessel's deck at sea (the balsa, the fishing boat, the mended launch, the skiff, the rowing boat, the family's boat, the guard's dinghy, the almendrón on its drums and the turtle's back) SHALL be drawn at people's size: at least four people wide, the balsa at least five, with its bow to the north, the way it sails. The 4×2-tile deck of the crossing's rules SHALL lie in the very middle of the picture, which reaches past it to the sides and to the south; it never reaches north over the head of a swimmer holding on at the deck's north edge. Every boat SHALL end north in a point, and water aboard a worn or breaking boat SHALL show the boards under it. Every rider's feet SHALL be on drawn boards in each of the three states, and whole, worn and breaking SHALL differ in more than one drawn pixel in twenty. A deck's sheet says in its own data what of it touches the water and how high the sea comes up; one that says neither is drawn as its deck rect. Drawing only: the deck's rect, the seats, the reach of each point aboard, the hold cells and the lanes are the crossing's own. With exactly 1 player, offline, the same is drawn.
 
 #### Scenario: Solo on a balsa of their own
 - **GIVEN** one offline player on a raft crossing at integrity 100
@@ -27,7 +27,7 @@ A raft, its build site and the other balseros' raft SHALL be drawn over the sand
 - **THEN** they are drawn whole, over its boards
 
 ### Requirement: What other people sailed is told apart
-The rafts and gear left ashore SHALL be drawn at people's size and tell their story without a sign: the blue raft with a house door for a deck and something nailed to it (96×64), the empty raft of plywood with a mast's stump (96×64), the same raft with a wide orange cross sprayed on it, a bicycle bolted over two drums (72×56), a stake with its rope, an oar and a bailing tin where a skiff was hidden (56×32), and three rollers with a coil of rope and a tin of tar (72×40). Drawing only, and the same for one offline player.
+The rafts and gear left ashore SHALL be drawn at people's size and tell their story without a sign: the blue raft with a house door for a deck and something nailed to it (96×64), the empty raft with a white sheet of plywood and a mast's stump (96×64), the same raft with a wide orange cross sprayed on it, a bicycle bolted over two drums (72×56), a skiff's upturned bow under cut branches, tied to its stake, with an oar and a bailing tin (56×32), and three rollers with a coil of rope and a tin of tar (72×40). Drawing only, and the same for one offline player.
 
 #### Scenario: Solo finds the marked raft
 - **GIVEN** one offline player who has seen the empty raft
@@ -119,7 +119,7 @@ The crossing SHALL draw each rock and each piece of debris on the sea from its o
 - **THEN** each outline ring and each collar reaches at least 3:1
 
 ### Requirement: Raft fittings and the sail are drawn as themselves
-Each fitting shown on a raft, beached or at sea, SHALL be drawn from its own frame of the raft fittings sheet (the toldo's awning over the crew's heads, the defensas' tube fenders, the clavazón's planks, the float drum and the stuffed tube), never from the icon of the item it is made from; a fender on the deck's right half is drawn mirrored. The tarp sail SHALL be drawn from a frame of the sail sheet for its state: set, furled or ripped, and nothing when the vessel has no sail or has sunk. The mast SHALL be drawn on the deck, under the riders; the yard and its cloth, a frame of their own, behind the deck, and the awning and the stuffed tube behind it too, so a sail as wide as the raft never covers its crew or a swimmer at its edge. Drawing never changes the raft, the crossing or the sail, and the same holds with exactly 1 player, offline.
+Each fitting shown on a raft, beached or at sea, SHALL be drawn from its own frame of the raft fittings sheet (the toldo's awning over the crew's heads, the defensas' old tyres, the clavazón's planks, the float drum and the stuffed tube), never from the icon of the item it is made from; a fender on the deck's right half is drawn mirrored. The tarp sail SHALL be drawn from a frame of the sail sheet for its state: set, furled or ripped, and nothing when the vessel has no sail or has sunk. The mast SHALL be drawn on the deck, under the riders; the yard and its cloth, a frame of their own, behind the deck, and the awning and the stuffed tube behind the deck too, so a sail as wide as the raft never covers its crew or a swimmer at its edge. The awning SHALL be drawn behind the sail's cloth and in another colour, so the sail's state is seen on a raft that has both. Drawing never changes the raft, the crossing or the sail, and the same holds with exactly 1 player, offline.
 
 #### Scenario: A raft fitted for the crossing
 - **GIVEN** a beached raft with the toldo, the defensas, the clavazón, the drum and the stuffed tube
@@ -134,7 +134,7 @@ Each fitting shown on a raft, beached or at sea, SHALL be drawn from its own fra
 #### Scenario: A solo crossing under sail
 - **GIVEN** a single offline player on a raft with the toldo, the defensas and the tarp sail
 - **WHEN** the crossing is drawn and the sail is furled
-- **THEN** the deck shows the tarp and two fenders, the mast draws the furled sail, and the sail, the integrity and the fittings are unchanged by drawing
+- **THEN** the deck shows the awning and two fenders, the mast draws the furled sail with its cloth in front of the awning, and the sail, the integrity and the fittings are unchanged by drawing
 
 ### Requirement: The title screen shows a raft
 The title screen SHALL show the game's raft from the side under a patched sail, with four people aboard who can be told apart and the light behind them, on the sea, clear of the menu and the description panel and never taking a click, swapping between two frames of 176×108 of the raft on the swell. Swapping frames on one title screen never changes another's.
