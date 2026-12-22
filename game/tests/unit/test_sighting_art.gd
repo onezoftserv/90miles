@@ -55,7 +55,7 @@ func test_the_sighting_art_loads_with_every_animation_its_look_plays() -> void:
 		return
 	var cases: Array = [
 		[art.dolphin_pod, [SightingArt.POD_SWIM], Vector2(48, 16)],
-		[art.fishing_boat, [SightingArt.BOAT_IDLE], Vector2(48, 32)],
+		[art.fishing_boat, [SightingArt.BOAT_IDLE], Vector2(96, 72)],
 		[art.turtle, [SightingArt.TURTLE_NETTED, SightingArt.TURTLE_FREED, SightingArt.TURTLE_SWIM], Vector2(32, 24)],
 	]
 	for case: Array in cases:
@@ -159,7 +159,7 @@ func test_a_solo_pod_and_boat_show_their_loops_only_while_showing() -> void:
 	assert_true(pod_look.is_playing())
 	assert_eq(boat_look.sprite_frames, _art().fishing_boat)
 	assert_eq(boat_look.animation, SightingArt.BOAT_IDLE)
-	assert_eq(boat_look.offset, _art().offset_for(BOAT))
+	assert_eq(boat_look.offset, _art().offset_for_route(boat.route))
 	pod.climate = null
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_false(pod.shown())

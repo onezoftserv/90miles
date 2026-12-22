@@ -11,10 +11,10 @@ const ANIMATION: StringName = &"idle"
 const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 const FOAM: Color = Color(0.56078434, 0.8784314, 0.9411765, 1)
 ## The frame's row the sea comes up to, and his stern's cleat in a frame.
-const WATER_ROW: float = 27.0
-const CLEAT_PX: Vector2 = Vector2(5.0, 20.0)
+const WATER_ROW: float = 61.0
+const CLEAT_PX: Vector2 = Vector2(6.0, 48.0)
 ## His towing place: the frame's middle from the deck's top centre, in px (ahead, a little east).
-const PLACE_PX: Vector2 = Vector2(34.0, -44.0)
+const PLACE_PX: Vector2 = Vector2(56.0, -58.0)
 const ROPE: Color = Color(0.8509804, 0.627451, 0.4, 1)
 const ROPE_EDGE: Color = Color(0.13333334, 0.1254902, 0.20392157, 1)
 const ROPE_SAG_PX: float = 5.0

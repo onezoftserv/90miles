@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/pier.gd" id="1_pier"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/muelle_pescadores.png" id="2_dock"]
+
+[node name="MuellePescadores" type="Sprite2D"]
+texture = ExtResource("2_dock")
+script = ExtResource("1_pier")
+land_px = 50
+top_px = -34
+mirrored_west = false

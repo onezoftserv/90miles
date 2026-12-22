@@ -3,8 +3,8 @@ extends Node2D
 ## A patrol boat's look (guardacostas-stealth decision 11): the `PatrolLook` child of creature.tscn, in
 ## `art_view`, used on every peer, the host's too. For a boat in sight (its lap or an alert) it draws the
 ## launch (art-guardacostas D3): GuardacostasArt's hull on `hull`, side-on and mirrored when heading
-## west, `move` while its drawn position moves and `idle` otherwise, drawn so its roof lamp covers the
-## boat's position; and, while the boat's light is on, the searchlight
+## west, `move` while its drawn position moves and `idle` otherwise, drawn so its searchlight covers the
+## boat's position, cut at its water line and see-through round a swimmer behind it (barcos-de-verdad); and, while the boat's light is on, the searchlight
 ## as a PointLight2D with the generated cone texture (PatrolCone) rotated to the beam: under the night
 ## CanvasModulate a light brightens the sand it covers, which reads as a searchlight. It also speaks the
 ## loudhailer: when the boat's `alert_serial` changes, a call window over the boat (art-guardacostas D6,
@@ -37,7 +37,7 @@ var light: PointLight2D = null
 var last_line: String = ""
 var lines_shown: int = 0
 
-## la-moto: true while the hull is drawn from the patrol's own frames (centred), not the launch's.
+## la-moto: true while the hull is drawn from the patrol's own frames (on its middle), not the launch's.
 var own_hull: bool = false
 
 var _serial: int = -1
@@ -89,7 +89,7 @@ func _make_hull(patrol: PatrolData) -> void:
 	hull.name = &"Hull"
 	hull.centered = false
 	hull.sprite_frames = _art.hull_frames if _art != null else null
-	# la-moto: a patrol with hull frames of its own (the jet-ski) is drawn from them, centred.
+	# la-moto: a patrol with hull frames of its own (the jet-ski) is drawn from them, on its middle.
 	if patrol != null and patrol.hull_frames != null:
 		hull.sprite_frames = patrol.hull_frames
 		own_hull = true
@@ -109,19 +109,26 @@ func _draw_hull(creature: Creature) -> void:
 	if not hull_visible or hull.sprite_frames == null:
 		return
 	hull.flip_h = mirrored
-	hull.offset = _own_offset() if own_hull else _art.hull_offset(mirrored)
+	hull.offset = _own_offset(creature.data.patrol) if own_hull else _art.hull_offset(mirrored)
+	var row: int = creature.data.patrol.hull_water_row if own_hull else _art.hull_water_row
 	var animation: StringName = MOVE if moved else IDLE
 	if hull.sprite_frames.has_animation(animation) and (not hull.is_playing() or hull.animation != animation):
 		hull.play(animation)
+	BoatAfloat.put(hull, hull.offset.y + float(row) if row > 0 else BoatAfloat.UNCUT_Y)
 
 
-# la-moto: the patrol's own hull drawn centred on its position (the frames' first cell sets the size).
-func _own_offset() -> Vector2:
+# la-moto: the patrol's own hull drawn with its middle on its position, mirrored or not (the frames' first
+# cell sets the size), or centred for one that names no middle.
+func _own_offset(patrol: PatrolData) -> Vector2:
 	var frames: SpriteFrames = hull.sprite_frames
 	var animation: StringName = IDLE if frames.has_animation(IDLE) else MOVE
 	if not frames.has_animation(animation) or frames.get_frame_count(animation) == 0:
 		return Vector2.ZERO
-	return -frames.get_frame_texture(animation, 0).get_size() / 2.0
+	var size: Vector2 = frames.get_frame_texture(animation, 0).get_size()
+	if patrol.hull_middle_px == Vector2i.ZERO:
+		return -size / 2.0
+	var middle_x: float = size.x - 1.0 - float(patrol.hull_middle_px.x) if mirrored else float(patrol.hull_middle_px.x)
+	return -Vector2(middle_x, float(patrol.hull_middle_px.y))
 
 
 func _make_light(patrol: PatrolData) -> void:

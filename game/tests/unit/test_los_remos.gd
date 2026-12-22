@@ -245,7 +245,7 @@ func test_the_rowboat_has_its_own_sheets() -> void:
 			assert_true(frames.has_animation(name), name)
 			if frames.has_animation(name):
 				assert_eq(frames.get_frame_count(name), 2, "%s bobs over two frames" % name)
-				assert_eq(frames.get_frame_texture(name, 0).get_size(), Vector2(48, 32), "the fishing boat's cell")
+				assert_eq(frames.get_frame_texture(name, 0).get_size(), Vector2(64, 40), "a rowboat two people sit in")
 	assert_eq(art.frames_for_route(route), frames)
 	assert_eq(art.animation_for_route(route, RouteSighting.Stage.FREE), SightingArt.WRECK_SUNK, "swamped until bailed")
 	assert_eq(art.animation_for_route(route, RouteSighting.Stage.FEED), SightingArt.WRECK_BAILED, "bailed while the oars go in")

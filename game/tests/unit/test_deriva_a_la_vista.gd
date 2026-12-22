@@ -178,7 +178,7 @@ func test_the_wreck_sheet_loads_with_its_three_stages() -> void:
 		assert_true(frames.has_animation(name), name)
 		if frames.has_animation(name):
 			assert_eq(frames.get_frame_count(name), 2, "%s bobs over two frames" % name)
-			assert_eq(frames.get_frame_texture(name, 0).get_size(), Vector2(48, 32), "the fishing boat's cell")
+			assert_eq(frames.get_frame_texture(name, 0).get_size(), art.fishing_boat.get_frame_texture(SightingArt.BOAT_IDLE, 0).get_size(), "the fishing boat's cell")
 
 
 func test_solo_the_wreck_picks_its_stage_frames() -> void:
@@ -202,7 +202,7 @@ func test_solo_the_wreck_picks_its_stage_frames() -> void:
 	sighting.set_care(true, sighting.route.care_units(), false)
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_eq(look.animation, SightingArt.WRECK_MENDED, "mended once it takes riders")
-	assert_eq(look.offset, art.offset_for(DataEnums.Vessel.BOAT), "standing as the boat does")
+	assert_eq(look.offset, art.offset_for_route(GameState.content.get_entry(&"routes", &"fishing_boat") as RouteData), "floating as the boat does")
 	sighting.set_care(true, sighting.route.care_units(), true)
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_false(look.visible, "gone once it sails")

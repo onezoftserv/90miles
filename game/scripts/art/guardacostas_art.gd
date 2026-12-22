@@ -11,14 +11,21 @@ const STANDARD_PATH: String = "res://assets/art/creatures/guardacostas_art.tres"
 
 ## The launch: `move` and `idle`, each cell `hull_cell` pixels.
 @export var hull_frames: SpriteFrames = null
-@export var hull_cell: Vector2i = Vector2i(96, 48)
-## The roof lamp's pixel inside a hull cell (bow toward +x, not mirrored).
+@export var hull_cell: Vector2i = Vector2i(112, 76)
+## The searchlight's lens inside a hull cell (bow toward +x, not mirrored): barcos-de-verdad stands it on
+## a post on the deck amidships, so the boat's position is over the middle of the hull it moves.
 @export var hull_lamp_px: Vector2i = Vector2i.ZERO
+## barcos-de-verdad: the hull's frame row the sea comes up to, 0 for a picture drawn whole.
+@export var hull_water_row: int = 0
 ## The dinghy: `row` and `beached`, each cell `dinghy_cell` pixels.
 @export var dinghy_frames: SpriteFrames = null
-@export var dinghy_cell: Vector2i = Vector2i(32, 16)
+@export var dinghy_cell: Vector2i = Vector2i(56, 40)
 ## The keel's middle inside a dinghy cell (bow toward +x, not mirrored): the point on its position.
 @export var dinghy_foot_px: Vector2i = Vector2i.ZERO
+## barcos-de-verdad: the row the sea comes up to while it is rowed, and where its crew sit in a cell (the
+## gunwale under each one's chest): the first pulls the oars with their back to the bow, the next look out.
+@export var dinghy_water_row: int = 0
+@export var dinghy_seats: Array[Vector2i] = []
 ## The soldiers' looks; a soldier named `Creature<n>` takes look n mod their count.
 @export var soldier_looks: Array[PlayerLookData] = []
 ## a-bordo: the cutter on the crossing (CrossingCutterLook): `call` (its lamp blinking, lit then dark),
@@ -26,12 +33,12 @@ const STANDARD_PATH: String = "res://assets/art/creatures/guardacostas_art.tres"
 ## the bow toward +x, each cell `cutter_cell` pixels; the searchlight's lens pixel inside a cell (bow
 ## toward +x, not mirrored), where the beam drawn in code starts.
 @export var cutter_frames: SpriteFrames = null
-@export var cutter_cell: Vector2i = Vector2i(96, 48)
+@export var cutter_cell: Vector2i = Vector2i(160, 96)
 @export var cutter_lamp_px: Vector2i = Vector2i.ZERO
 ## la-avioneta: the American cutter's sheet, frame for frame the same shape (cell, lens and water row).
 @export var american_cutter_frames: SpriteFrames = null
 ## The cutter's frame row the sea comes up to (the water-line shader cuts the rows under it).
-@export var cutter_water_row: int = 40
+@export var cutter_water_row: int = 86
 
 static var _standard: GuardacostasArt = null
 var _hull_top: float = NAN

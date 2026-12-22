@@ -334,8 +334,8 @@ func test_the_well_and_the_dock() -> void:
 	for id: StringName in [&"pozo_oxidado", &"muelle"]:
 		var look: DecorLook = looks.look_for(id, built.terrain.terrain_at(decor[id]))
 		assert_true(look != null and look.texture != null, "%s is drawn" % id)
-		# las-cosas-del-caserio: the dock is a wreck lying over the water.
-		assert_eq(look.upright, id != &"muelle", "%s stands, the dock lies flat" % id)
+		# barcos-de-verdad: the dock stands on its piles over the water, its land end flat on the ground (Pier).
+		assert_true(look.upright, "%s stands" % id)
 
 
 func test_the_coast_matches_the_standards() -> void:

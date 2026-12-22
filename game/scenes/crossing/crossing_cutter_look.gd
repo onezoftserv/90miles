@@ -15,9 +15,15 @@ extends Node2D
 const LOOK_Z: int = -24
 const BEAM: Color = Color(0.796, 0.859, 0.988, 0.26)
 const BEAM_CORE: Color = Color(0.984, 0.949, 0.212, 0.35)
-## The hull's frame in tiles when there is no art to measure, and how far above the deck's row it sits.
-const HULL_TILES: Vector2 = Vector2(6.0, 3.0)
-const ROW_ABOVE_TILES: float = 6.0
+## The hull's frame in tiles when there is no art to measure.
+const HULL_TILES: Vector2 = Vector2(10.0, 6.0)
+## barcos-de-verdad: it is placed by its water line, whatever the size of its picture: so far above the
+## deck's middle in the sweep, and in the chase a little ahead of the deck's front edge.
+const WATER_ABOVE_PX: float = 55.0
+const CHASE_WATER_PX: float = 8.0
+## How far its bow reaches in over the sea's edge in the sweep: the lanes it lies on stay the same few at
+## the side, and the rest of so long a ship is out beyond the edge.
+const BOW_INSIDE_PX: float = 96.0
 ## Seconds the hull takes to leave after the pass.
 const LEAVE_S: float = 3.0
 ## The lamp blinks (and the siren flashes) on this period, half of it lit.
@@ -127,15 +133,16 @@ func hull_rect() -> Rect2:
 	var tile: float = Crossing.TILE_PX
 	var size := hull_size()
 	var deck: Rect2 = crossing.deck_rect()
-	var row: float = deck.get_center().y - ROW_ABOVE_TILES * tile
-	# In its sweep spot the hull sits just inside the edge; in the chase it closes to beside the deck.
-	var edge_x: float = sea.end.x - size.x if east else sea.position.x
+	var water_row: float = float(_art.cutter_water_row) if _art != null and _art.cutter_frames != null else size.y
+	var row: float = deck.get_center().y - WATER_ABOVE_PX - water_row
+	# In its sweep spot the hull's bow is just inside the edge; in the chase it closes to beside the deck.
+	var edge_x: float = sea.end.x - BOW_INSIDE_PX if east else sea.position.x + BOW_INSIDE_PX - size.x
 	var out_x: float = sea.end.x if east else sea.position.x - size.x
 	var near_x: float = deck.end.x + tile if east else deck.position.x - tile - size.x
 	var x: float = lerpf(out_x, edge_x, minf(share, 1.0))
 	if share > 1.0:
 		x = lerpf(edge_x, near_x, share - 1.0)
-		row = lerpf(row, deck.position.y - size.y, share - 1.0)
+		row = lerpf(row, deck.position.y - CHASE_WATER_PX - water_row, share - 1.0)
 	return Rect2(Vector2(roundf(x), roundf(row)), size)
 
 
@@ -213,7 +220,7 @@ func _draw() -> void:
 	var lane: float = cutter.beam_lane(crossing)
 	if is_nan(lane):
 		return
-	# The beam, under the hull: a cone from the lens to the lane, then the band down the sea.
+	# The beam, under the hull: a cone from the lens to the lane at the hull's water line, then the band.
 	var origin := global_position
 	var tile: float = Crossing.TILE_PX
 	var sea: Rect2 = crossing.sea_rect()

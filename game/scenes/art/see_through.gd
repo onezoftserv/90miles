@@ -45,6 +45,9 @@ static func rect_of(sprite: Node2D) -> Rect2:
 
 func _ready() -> void:
 	_sprite = get_parent() as Node2D
+	# barcos-de-verdad: a boat brings its own look, which reads the same points and cuts it at the water.
+	if _sprite.material is ShaderMaterial:
+		return
 	var look := ShaderMaterial.new()
 	look.shader = SHADER
 	_sprite.material = look
