@@ -736,7 +736,7 @@ A squall's blow (the 15 s after its hit) SHALL hold no rolled beat, and it overr
 - **THEN** the raft is 3 tiles east of the line at 70 s, both reef rocks pass it at 71 s, and the raft is at 70
 
 ### Requirement: Crossing HUD and telegraphs
-Each peer in a crossing SHALL draw, top-centre below the day phase and clear of the sign note's place, a progress strip from the departure island to the next (the vessel at the elapsed share) and the vessel's integrity out of its maximum. Short lines show: 30 s and 10 s before a squall hit, when a fin appears (naming its side), and when a leak opens. Hazards, flotsam, leaks and fins are drawn where the host's state puts them. Drawing never changes the crossing. A solo player sees the same.
+Each peer in a crossing SHALL draw, top-centre below the day phase and clear of the sign note's place, a progress strip from the departure island to the next (the vessel at the elapsed share) and the vessel's integrity out of its maximum. Short lines show: 30 s and 10 s before a squall hit, when a fin appears (naming its side and what to do), and when a leak opens; which of them has the row is "A danger's call comes first". Hazards, flotsam, leaks and fins are drawn where the host's state puts them. Drawing never changes the crossing. A solo player sees the same.
 
 #### Scenario: Solo reads the strip
 - **GIVEN** a 1-player 60 s raft crossing whose raft took a squall while the player was tied
@@ -751,7 +751,7 @@ Each peer in a crossing SHALL draw, top-centre below the day phase and clear of 
 #### Scenario: A fin and a leak are called out
 - **GIVEN** a 1-player raft crossing whose shark pass strikes on the west side at 30 s and whose raft takes debris at 40 s
 - **WHEN** the crossing reaches 25 s and then 40 s
-- **THEN** "¡Aleta! Por la izquierda." shows at 25 s and "¡Un hueco! Tápalo." at 40 s
+- **THEN** "¡Aleta por la izquierda! ¡Espántala!" shows at 25 s and "¡Un hueco! Tápalo." at 40 s
 
 ### Requirement: Crossing play state on every peer
 The host SHALL send each peer that has the crossing the vessel's lateral position and paddling, its open leaks, the flotsam taken and by whom, and the shark passes shooed, on change and with each resync; a joiner gets them in the snapshot. What was already settled (the bottle fished out, an encounter taken or lost) SHALL travel with the crossing time it happened at, so a joiner or a rider who comes back knows it and is told none of it as new: no line shows again after its time, and the bottle's note does not open again. Clients show what they receive and decide none of it; hazards and flotsam move by the plan and the received position. With exactly 1 player, offline, nothing is sent.
@@ -2038,3 +2038,67 @@ The crossing's flotsam table SHALL include the fuel drum (`bidon`), the dry blac
 - **GIVEN** the standard crossing tuning
 - **WHEN** its flotsam table is read
 - **THEN** pieces 0 to 11 are the coconut, driftwood, rope, plastic jug, cloth, inner tube, plank, bottle, hardwood, castaway, tangled turtle and shoal, and pieces 12 to 14 are the drum, the dry lamp and the flare
+
+### Requirement: A danger's call comes first
+On the crossing HUD's line row a danger that was called and has not landed SHALL come before every other line but the break of the raft and its floating again: before the crossing's opening pages, the cutter's loudhailer and how its pass ended, the held or swept word of a swell, a sargassum mat, a lookout's early call and the news. The dangers are a squall's near call, a fin or the boss's, a swell, a waterspout, a leak as it opens, and the cutter's light and its sighting. The newest call has the row for the line's time (3 s, data); past it, the called danger that lands soonest has it. The squall's near call SHALL stay until the reader is tied down or it hits, a swell's until the reader holds on or is tied or it lands, a fin's until it is shooed or strikes; a reader with no vessel afloat to tie to reads those of the squall and the swell once. A squall's far call (30 s ahead) asks nothing yet: it comes after the dangers and before the rest. A squall that hits sooner than its near call's lead is called as the crossing starts. The opening pages SHALL wait while a danger has the row and then show for their whole time. Each peer reads its own row from what it already has; nothing is sent. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, still loose
+- **GIVEN** a 1-player raft crossing whose squall hits at 20 s
+- **WHEN** 17 s have passed and the player is not tied
+- **THEN** "¡Amárrate, que ahí viene!" still shows, and it leaves as soon as they tie down
+
+#### Scenario: Solo, launched under a squall in the Gulf Stream
+- **GIVEN** a 1-player raft crossing in the Gulf Stream whose squall hits at 10 s
+- **WHEN** the crossing starts
+- **THEN** "¡Amárrate, que ahí viene!" shows from the start, and the Stream's opening shows after the squall for its 6 s
+
+#### Scenario: Solo, a fin while a mat floats by
+- **GIVEN** a 1-player raft crossing with a sargassum mat at 20 s and a shark pass at 22 s
+- **WHEN** the crossing reaches 17 s
+- **THEN** the fin's line has the row and keeps it until the fin is shooed or strikes
+
+#### Scenario: Four riders, one tied
+- **GIVEN** four riders on a raft, 5 s before a squall, one of them tied down
+- **WHEN** each reads their own row
+- **THEN** the loose ones read "¡Amárrate, que ahí viene!" and the tied one does not
+
+### Requirement: Free hands are told a job
+A rider who has stood aboard, untied, on their feet, holding nothing down and not on watch, with nothing on their line row for `job_quiet_s` (8 s), SHALL read on that row one job nobody is at, for `job_show_s` (5 s): the watch at the bow, or the hand line at the stern if they carry something that line-fishes and the line is aboard. Each job is named at most once a crossing, and no more in that sitting of the game once the reader has done it. Riders in even places of the crew are told of the bow first, those in odd places of the line. Every other line comes before it, and it leaves when the job is taken. While it names the bow, a ring opens round the bow's mark on that rider's screen. Each peer does this for itself; nothing is sent. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo on a quiet sea
+- **GIVEN** one offline rider with a fishing line on a raft crossing with no beats
+- **WHEN** 80 s pass and they do nothing
+- **THEN** the row has named the watch once and the line once
+
+#### Scenario: Solo, a fin interrupts
+- **GIVEN** one offline rider reading of the watch
+- **WHEN** a fin is called
+- **THEN** the fin's line has the row
+
+#### Scenario: Solo, already a lookout
+- **GIVEN** one offline rider who has stood watch on an earlier crossing of this sitting
+- **WHEN** the next crossing is quiet
+- **THEN** the watch is not named again
+
+#### Scenario: Two idle friends
+- **GIVEN** four riders with fishing lines and a quiet sea
+- **WHEN** the first two have been idle for 8 s
+- **THEN** the first reads of the bow and the second of the line
+
+### Requirement: Things that float by
+A crossing SHALL show one thing floating by, two when it lasts at least 90 s, drawn from a table in data (`sea_sights.tres`: a picture, and a line in both languages). Each passes 8 to 9.5 tiles to one side of the vessel's straight course at the speed of the sea's other pieces, cannot be taken and hits nothing. None comes abreast in the crossing's first or last 15 s, within 25 s of another, or from 12 s before to 6 s after any beat but a rock, debris or flotsam; with no such time left, fewer pass. They come from the run's seed and the island left on dice of their own, so every peer sees the same ones, no plan changes and nothing is sent; none comes twice in the first five crossings of a run. One rider, the same on every peer, says its line 3 s before it comes abreast, unless a danger has the line row, they are already speaking, or they are not aboard and on their feet. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, an empty raft goes by
+- **GIVEN** one offline rider on a 70 s raft crossing with no beats
+- **WHEN** it runs to its end
+- **THEN** one thing has passed far off the raft's side, the rider has said its line once and the raft is untouched
+
+#### Scenario: Solo, under a fin
+- **GIVEN** one offline rider and a fin called as a sight comes near
+- **WHEN** the sight passes
+- **THEN** nobody remarks on it
+
+#### Scenario: Host and client
+- **GIVEN** the same plan, run seed and island on two peers
+- **WHEN** each works out what floats by
+- **THEN** both have the same things at the same times on the same sides, with the same speaker
