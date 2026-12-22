@@ -2,6 +2,7 @@ extends Node
 ## el-paso-parejo: where a frame's time goes, island by island. Plays the real shell solo in real
 ## engine frames (run it headless with a fixed step, so one frame is one physics tick and one draw):
 ##   godot --headless --fixed-fps 60 --path game res://tests/manual/perf_probe.tscn -- \
+##       [--set-pieces=<set piece id>,...] [--weather=<weather id>] \
 ##       [--seed=1] [--islands=coast_cay,reef_traps:5,...] [--frames=600] [--party=1] [--hour=22] [--top=12]
 ## A stop is a chain id with an optional island number (default 3). Each prints a "PERF frame ..."
 ## line (wall ms: mean, median, 99th percentile, worst; the landing's own call and the worst frame after
@@ -10,6 +11,7 @@ extends Node
 ## time of their _process and _physics_process ("PERF script ..."), timed by calling them by hand.
 ## A stop `crossing` (or `crossing:<route id>`) sets off from the island before it, everyone aboard, and
 ## times the sea the same way.
+## `--set-pieces` stands those wherever an island takes them; `--weather` starts that weather at each stop.
 ## Times are of the machine that runs it: compare two builds on one machine, never two machines.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -20,6 +22,7 @@ var frames: int = 600
 var hour: float = -1.0
 var party: int = 1
 var top: int = 12
+var weather: StringName = &""
 
 
 func _ready() -> void:
@@ -36,6 +39,11 @@ func _ready() -> void:
 			hour = float(arg.trim_prefix("--hour="))
 		elif arg.begins_with("--top="):
 			top = int(arg.trim_prefix("--top="))
+		elif arg.begins_with("--weather="):
+			weather = StringName(arg.trim_prefix("--weather="))
+		elif arg.begins_with("--set-pieces="):
+			for id: String in arg.trim_prefix("--set-pieces=").split(",", false):
+				SetPieceSites.pin(StringName(id), true)
 	_main.call_deferred()
 
 
@@ -107,6 +115,9 @@ func _wait(count: int) -> void:
 
 
 func _stop(stop: String, travel_ms: float, worst_in: float, shell: GameShell) -> void:
+	if not weather.is_empty():
+		WeatherManager.sky.weather.start_weather(weather)
+		await _wait(5)
 	var walls: PackedFloat64Array = []
 	for i: int in frames:
 		var began: int = Time.get_ticks_usec()
