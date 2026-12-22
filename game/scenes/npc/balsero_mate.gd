@@ -55,8 +55,10 @@ func walk(path: PackedVector2Array, tiles_s: float, icon: Texture2D) -> void:
 	carried.texture = icon
 
 
-## la-cola: it stands in `animation` until it walks.
-func stand(animation: StringName) -> void:
+## la-cola: it stands in `animation` until it walks; la-boda: facing left (the side frames mirrored)
+## when `mirrored`.
+func stand(animation: StringName, mirrored: bool = false) -> void:
+	sprite.flip_h = mirrored
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(animation):
 		sprite.play(animation)
 

@@ -143,3 +143,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: fardo.png (a squat bundle wrapped in black plastic seen from the front, its top face lit with two grey shines, a few lighter wrinkles on its dark front and a darker bottom row, bound by tan packing tape: one band down its middle over the top and front, one round its front; nothing that says what is inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas watch log icon (la-luz-de-caridad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: lista_de_caridad.png (a closed watch log seen from the front: a navy hard cover with two red corners, a cream label ruled with two strokes that read nothing, its page edges showing at the right and the bottom). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

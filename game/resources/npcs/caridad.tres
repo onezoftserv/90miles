@@ -178,6 +178,44 @@ conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp"), S
 slot = &"credits"
 dialogue_state = &"ending_letter_devuelto"
 
+[sub_resource type="Resource" id="Condition_lamp_unkept"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"faro_prendido"
+
+[sub_resource type="Resource" id="Condition_letter_found"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"caridad_carta_hallada"
+
+[sub_resource type="Resource" id="Role_lamp_unkept"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp_unkept")])
+slot = &"credits"
+dialogue_state = &"ending_lamp_unkept"
+
+[sub_resource type="Resource" id="Role_lamp_unkept_devuelto"]
+script = ExtResource("7_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp_unkept")])
+slot = &"credits"
+dialogue_state = &"ending_lamp_unkept_devuelto"
+
+[sub_resource type="Resource" id="Role_letter_found"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_letter_found")])
+slot = &"credits"
+dialogue_state = &"ending_letter_found"
+
+[sub_resource type="Resource" id="Role_letter_found_devuelto"]
+script = ExtResource("7_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_letter_found")])
+slot = &"credits"
+dialogue_state = &"ending_letter_found_devuelto"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Una vieja de setenta y ocho años que vive en la casa del farero desde el 91. Fue maestra de navegación en la Academia del Mariel hasta que la botaron por no denunciar a su hermano. Prende el faro a mano las noches que ve balsas."
@@ -188,8 +226,8 @@ dialogue_mode = 1
 dialogue_id = &"caridad_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_keepers_house")])
 quests = Array[ExtResource("3_quest")]([SubResource("Quest_el_queroseno"), SubResource("Quest_la_carta")])
-ending_flags = Array[StringName]([&"caridad_lamp", &"caridad_carta", &"caridad_verdad", &"caridad_callado", &"keepsake_medalla_caridad"])
-ending_roles = Array[ExtResource("7_role")]([SubResource("Role_credits_todos"), SubResource("Role_credits_los_que_llegamos"), SubResource("Role_credits_solo"), SubResource("Role_credits_devuelto"), SubResource("Role_credits_el_nino"), SubResource("Role_letter_told"), SubResource("Role_letter_kept"), SubResource("Role_letter_devuelto")])
+ending_flags = Array[StringName]([&"caridad_lamp", &"caridad_carta", &"caridad_verdad", &"caridad_callado", &"keepsake_medalla_caridad", &"faro_prendido", &"caridad_carta_hallada"])
+ending_roles = Array[ExtResource("7_role")]([SubResource("Role_credits_todos"), SubResource("Role_credits_los_que_llegamos"), SubResource("Role_credits_solo"), SubResource("Role_credits_devuelto"), SubResource("Role_credits_el_nino"), SubResource("Role_letter_told"), SubResource("Role_letter_kept"), SubResource("Role_letter_devuelto"), SubResource("Role_lamp_unkept"), SubResource("Role_lamp_unkept_devuelto"), SubResource("Role_letter_found"), SubResource("Role_letter_found_devuelto")])
 id = &"caridad"
 name_es = "Caridad"
 name_en = "Caridad"

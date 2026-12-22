@@ -224,6 +224,7 @@ Readable items. Important ones (marked AI) are generated per run.
 | Captain's log (the freighter) | Captain's cabin | HW |
 | Se vende (note) | The raft-for-sale POI on sandbar and coast cays | HW |
 | El fallo del pilote (the board) | The piling off the final sandbar | HW |
+| La lista de Caridad | The dark lighthouse, by the keeper's house (`lista_de_caridad`, `la-luz-de-caridad`, 2026-12-21). Four pages read in order; the last says what the tower's lamp takes | HW |
 | El sobre de tres generaciones | Keeper's house, camp ruin (40% each). Built by `el-diario-y-el-sobre` (2026-12-15): `sobre_tres_generaciones`, rolled once per island beside the lighthouse keeper's house and the mangrove's old camp, lying at the first that comes up, once a run; five pages read whole, in order | HW |
 | Llegaste tarde (`nota_llegaste_tarde`, secret) | The chest on the secret cay | HW |
 

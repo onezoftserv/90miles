@@ -383,8 +383,21 @@ script = ExtResource("2_state")
 state = &"ending_robbed"
 lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_ending_robbed_1")])
 
+[sub_resource type="Resource" id="Line_otros_balseros_ending_wedding_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_ending_wedding_1"
+speaker_id = &"otros_balseros"
+text_es = "Los novios del cayo celebran dos aniversarios: el de los papeles y el de la playa. Al de la playa van más invitados."
+text_en = "The couple from the cay keep two anniversaries: the one on paper and the one on the beach. More guests come to the beach one."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_wedding"]
+script = ExtResource("2_state")
+state = &"ending_wedding"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_ending_wedding_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"otros_balseros"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding")])
 id = &"otros_balseros_talk"
