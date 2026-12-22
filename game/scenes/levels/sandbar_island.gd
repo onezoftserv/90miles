@@ -83,6 +83,9 @@ var _food_laid: bool = false
 var _party_laid: int = 0
 var _party_clock: Timer = null
 var _first_laying: bool = true
+## lo-que-iba-en-la-balsa, host: on a pick-up of what a smashed raft left, while nobody has had it.
+const LEFTOVER_META: StringName = &"smash_leftover"
+
 ## el-ciclon, host: rafts the hurricane smashed on this island.
 var smashed_count: int = 0
 
@@ -996,6 +999,25 @@ func _on_hurricane_came_in() -> void:
 		left.item_id = id
 		left.count = tuning.smash_leftovers[id]
 		cargo.append(left)
-	salvage_raft({} as Dictionary[StringName, int], cargo)
+	var laid: Array[WorldItem] = salvage_raft({} as Dictionary[StringName, int], cargo)
+	# The leftovers are the last stacks laid.
+	_mark_leftovers(laid.slice(maxi(laid.size() - tuning.smash_leftovers.size(), 0)))
 	smashed_count += 1
+
+
+## lo-que-iba-en-la-balsa, host: going on with a run, what was still lying of a smashed raft's
+## leftovers (item id -> count) lies round the site again.
+func lay_leftovers(leftovers: Dictionary) -> void:
+	var stacks: Array[InventorySlot] = []
+	for id: StringName in leftovers:
+		var left := InventorySlot.new()
+		left.item_id = id
+		left.count = leftovers[id]
+		stacks.append(left)
+	_mark_leftovers(salvage_raft({} as Dictionary[StringName, int], stacks))
+
+
+func _mark_leftovers(items: Array[WorldItem]) -> void:
+	for item: WorldItem in items:
+		item.set_meta(LEFTOVER_META, true)
 
