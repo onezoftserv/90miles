@@ -586,7 +586,7 @@ func _physics_process(delta: float) -> void:
 func arrival_integrity() -> float:
 	var best := _beached_result()
 	var left: float = best.integrity if best != null else 0.0
-	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum) if left > 0.0 else 0.0
+	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum, Experiencia.raft_wear_factor(Experiencia.run_level())) if left > 0.0 else 0.0
 
 
 ## Host (los-restos, crossing "Salvage from a raft lost to the landing"): what the next island's site

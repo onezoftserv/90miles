@@ -745,8 +745,8 @@ msgstr "They stayed"
 msgid "Sed"
 msgstr "Thirst"
 
-msgid "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más."
-msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer to come back and, if you go down, you hold on %d s longer."
+msgid "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más. La balsa pierde %d%% menos con cada golpe y %d%% menos al llegar."
+msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer to come back and, if you go down, you hold on %d s longer. The raft loses %d%% less to each hit and %d%% less on landing."
 
 msgid "Seguir"
 msgstr "Resume"

@@ -8,7 +8,9 @@ extends RefCounted
 ## - the downed timer and a solo last stand +5 s per level (`downed_bonus_s`);
 ## - the coast guard's loop +10 s per level (PatrolLoop.period_s reads the run's level);
 ## - every island of the journey lays a quarter more of its own driftwood and coconuts
-##   (`island_extras`, sin-regalo: a share, so the late islands stay thin), never the secret cay.
+##   (`island_extras`, sin-regalo: a share, so the late islands stay thin), never the secret cay;
+## - the raft loses 5% less to every hit and 10% less to every landing per level, and the run's last bar,
+##   which has wood but no rope, gets a quarter of a rope per level and player (la-mano-del-mar).
 ## Every number is in experiencia_tuning.tres. Works the same with exactly one player offline: the
 ## peer is the host and its profile is the run's.
 
@@ -82,6 +84,29 @@ static func extra_units(level: int, item_id: StringName, units: int, with: Exper
 static func island_share(level: int, item_id: StringName, with: ExperienciaTuning = null) -> float:
 	var t: ExperienciaTuning = with if with != null else tuning()
 	return float(t.island_share_per_level.get(item_id, 0.0)) * clamp_level(level, t)
+
+
+## la-mano-del-mar: the units of each item the last bar gets at `level` for `players` (none at level 0).
+static func last_bar_units(level: int, players: int, with: ExperienciaTuning = null) -> Dictionary[StringName, int]:
+	var t: ExperienciaTuning = with if with != null else tuning()
+	var units: Dictionary[StringName, int] = {}
+	for id: StringName in t.last_bar_per_level:
+		var count: int = roundi(maxf(t.last_bar_per_level[id], 0.0) * clamp_level(level, t)) * maxi(players, 1)
+		if count > 0:
+			units[id] = count
+	return units
+
+
+## la-mano-del-mar: what a hit takes off the shared raft at `level`, as a share of the usual.
+static func raft_hit_factor(level: int, with: ExperienciaTuning = null) -> float:
+	var t: ExperienciaTuning = with if with != null else tuning()
+	return clampf(1.0 - t.raft_hit_less_per_level * clamp_level(level, t), 0.0, 1.0)
+
+
+## la-mano-del-mar: what a landing wears off the raft at `level`, as a share of the usual.
+static func raft_wear_factor(level: int, with: ExperienciaTuning = null) -> float:
+	var t: ExperienciaTuning = with if with != null else tuning()
+	return clampf(1.0 - t.raft_wear_less_per_level * clamp_level(level, t), 0.0, 1.0)
 
 
 ## The run's level: the host's, as the shell set it (0 outside a run).
