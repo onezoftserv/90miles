@@ -451,7 +451,7 @@ func _lay(paraje: ParajeData, site: int, zone: int) -> bool:
 	if not paraje.sign_es.is_empty():
 		var cell: int = _free_near(site, 2, LAND, [], walked, rng)
 		if cell >= 0:
-			_piece(cell)["sign"] = {"look": paraje.sign_look, "es": paraje.sign_es, "en": paraje.sign_en}
+			_piece(cell)["sign"] = {"look": paraje.sign_look, "es": paraje.sign_on(run_seed, index, "es"), "en": paraje.sign_on(run_seed, index, "en")}
 			_taken[cell] = 1
 			mine.append(cell)
 	for entry: SpawnEntryData in paraje.loot:

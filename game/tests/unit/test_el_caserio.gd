@@ -22,8 +22,8 @@ const COAST: StringName = &"coast_cay"
 const VILLAGE: StringName = &"caserio"
 const VILLAGE_PATH: String = "res://resources/islands/variants/coast_cay_caserio.tres"
 const INDEX: int = 2
-const LINE_ES: String = "Casas de pescadores y ni un alma. Aquí se fue hasta el perro."
-const LINE_EN: String = "Fishermen's houses and not a soul. Even the dog left from here."
+const LINE_ES: String = "Pa'l este hay un caserío. El que tenía bote ya se fue. El que no, hizo uno."
+const LINE_EN: String = "There's a fishing village to the east. Whoever had a boat left. Whoever didn't, made one."
 ## The rocky point's box, where the village is drawn (x 56-70, rows 20-47).
 const POINT: Rect2i = Rect2i(56, 20, 15, 28)
 const WALKABLE_LAND: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK]
