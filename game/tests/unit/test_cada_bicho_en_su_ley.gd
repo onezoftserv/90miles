@@ -221,3 +221,14 @@ func test_a_struck_shark_turns_on_the_swimmer_it_had_let_be() -> void:
 		shark.queue_free()
 		body.queue_free()
 		await wait_physics_frames(1)
+
+
+# --- 6: two gulls, however often the colony screams ---------------------------------------------
+
+func test_a_second_scream_adds_no_gulls_beyond_two() -> void:
+	var colony := rig.creature(&"gull_colony", Vector2i(3, 10))
+	var body := rig.player(Vector2i(3, 11))
+	rig.run(STEP_S)
+	_pace(body, 36.0)
+	assert_gt(colony.stir.swarms, 1)
+	assert_eq(spawned.size(), 2)

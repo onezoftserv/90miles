@@ -211,7 +211,8 @@ static func send_home(raiders: Array[Node2D]) -> void:
 
 
 ## Host: removes the raiders of `raiders` that got home (all of them with `force`) and returns the
-## ones still out. Creatures that are not raiders are left to the island.
+## ones still out. Creatures that are not raiders (a colony's gulls) stay out for as long as they
+## live and are never removed here.
 static func collect(raiders: Array[Node2D], force: bool = false) -> Array[Node2D]:
 	var left: Array[Node2D] = []
 	for node: Node2D in raiders:
@@ -223,8 +224,7 @@ static func collect(raiders: Array[Node2D], force: bool = false) -> Array[Node2D
 				node.get_parent().remove_child(node)
 			node.queue_free()
 			continue
-		if raider != null:
-			left.append(node)
+		left.append(node)
 	return left
 
 
