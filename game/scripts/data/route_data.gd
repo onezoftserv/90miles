@@ -37,6 +37,10 @@ enum DumpTrigger {
 @export_multiline var description_es: String = ""
 ## English risk and needs blurb.
 @export_multiline var description_en: String = ""
+## lo-visto: where to look for it, on the "Lo visto" page of a player who has never left this way; empty for
+## a route some cay's table lists, whose name the page makes the line from.
+@export_multiline var untried_hint_es: String = ""
+@export_multiline var untried_hint_en: String = ""
 
 @export_group("Requirements")
 ## Party-level conditions (AND; OR via ANY_OF).

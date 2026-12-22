@@ -15,8 +15,12 @@ extends Control
 ## las-paginas-claras: what was won since the last look has a badge (NewBadge) and the focus on opening; each
 ## side counts as looked at once it has shown. A keepsake that can come has a check box, one still closed is
 ## a pale row with dark letters. A boost says what is missing to pay it, or what giving it back returns.
+## lo-visto: "Lo visto" turns it to a third side, the cays and the ways off seen and still to see (LoVistoPage).
 
 signal back_requested
+
+## The three sides of the page. "Finales" and "Lo visto" lead to theirs, and on it to "Recuerdos".
+enum PageSide { KEEPSAKES, ENDINGS, SEEN }
 
 ## la-bulla: the page turning as it opens or a boost is given back, and the chime of a choice.
 const PAGE_SOUND: StringName = &"page_turn"
@@ -68,6 +72,7 @@ const COST_OWNED: String = "Ya es tuyo. Con − te devuelven %d puntos."
 
 ## lo-ganado: the endings' side of the page.
 const ENDINGS_HEADING: String = "Finales"
+const SEEN_HEADING: String = "Lo visto"
 const ENDINGS_NOTE: String = "Has leído %d de %d. Los que faltan dicen cómo se llega."
 const ENDINGS_ALL_NOTE: String = "Ya los leíste todos."
 const UNREAD_NAME: String = "¿?"
@@ -82,8 +87,11 @@ const LOG_ENDING: String = "%d · %s, día %d"
 var perfil: Perfil = null
 ## The keepsake ids on show, top to bottom.
 var ids: Array[StringName] = []
-## lo-ganado: whether the page shows the endings, and their buttons' ids, top to bottom.
-var showing_endings: bool = false
+## lo-ganado: the side on show; whether it is the endings, and their buttons' ids, top to bottom.
+var side: PageSide = PageSide.KEEPSAKES
+var showing_endings: bool:
+	get:
+		return side == PageSide.ENDINGS
 var ending_ids: Array[StringName] = []
 ## las-estampas-guardadas: the look the player stands in on the endings' pictures ("" for the slot's own);
 ## whoever opens the page sets it before `show_profile`.
@@ -102,19 +110,23 @@ var _news: Array[StringName] = []
 @onready var points: Label = %Points
 @onready var log_label: Label = %Log
 @onready var turn_button: Button = %Turn
+@onready var seen_button: Button = %Seen
+@onready var seen_page: LoVistoPage = %SeenPage
 @onready var stamp: EndingStamp = %Stamp
 @onready var endings_log: Label = %EndingsLog
 @onready var _endings_side: VBoxContainer = %EndingsSide
 @onready var _endings: VBoxContainer = %Endings
 @onready var _list: VBoxContainer = %List
 @onready var _boosts: VBoxContainer = %Boosts
+@onready var _about: VBoxContainer = %About
 
 
 func _ready() -> void:
 	heading.text = HEADING
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(back_requested.emit)
-	turn_button.pressed.connect(func() -> void: turn_page(not showing_endings))
+	turn_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.ENDINGS else PageSide.ENDINGS))
+	seen_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.SEEN else PageSide.SEEN))
 
 
 ## Shows `shown` (this install's profile): the level, the record and the keepsakes. The first
@@ -177,6 +189,7 @@ func show_profile(shown: Perfil) -> void:
 		row.add_child(back)
 		_boosts.add_child(row)
 	_list_endings()
+	seen_page.show_profile(shown)
 	_news.clear()
 	turn_page(false)
 	_look()
@@ -193,7 +206,8 @@ func show_profile(shown: Perfil) -> void:
 func _look() -> void:
 	if perfil == null:
 		return
-	_news.append_array(perfil.look_at(ending_ids if showing_endings else ids))
+	if side != PageSide.SEEN:
+		_news.append_array(perfil.look_at(ending_ids if showing_endings else ids))
 	_mark_news(buttons(), ids)
 	_mark_news(ending_buttons(), ending_ids)
 	NewBadge.show_on(turn_button, not showing_endings and ending_ids.any(func(id: StringName) -> bool: return perfil.unseen.has(String(id))))
@@ -253,26 +267,34 @@ func describe_ending(id: StringName) -> void:
 
 ## lo-ganado: turns to the endings, or back to the keepsakes and boosts.
 func turn_page(to_endings: bool) -> void:
-	var turned: bool = showing_endings != to_endings
-	showing_endings = to_endings
-	heading.text = ENDINGS_HEADING if to_endings else HEADING
-	turn_button.text = HEADING if to_endings else ENDINGS_HEADING
-	_list.visible = not to_endings
-	_boosts.visible = not to_endings
-	_endings_side.visible = to_endings
-	stamp.visible = to_endings
-	level.visible = not to_endings
-	record.visible = not to_endings
-	log_label.visible = not to_endings
+	show_side(PageSide.ENDINGS if to_endings else PageSide.KEEPSAKES)
+
+
+## lo-visto: turns the page to `to`.
+func show_side(to: PageSide) -> void:
+	var turned: bool = side != to
+	side = to
+	heading.text = [HEADING, ENDINGS_HEADING, SEEN_HEADING][to]
+	turn_button.text = HEADING if to == PageSide.ENDINGS else ENDINGS_HEADING
+	seen_button.text = HEADING if to == PageSide.SEEN else SEEN_HEADING
+	for part: Control in [_list, _boosts, level, record, log_label] as Array[Control]:
+		part.visible = to == PageSide.KEEPSAKES
+	_endings_side.visible = to == PageSide.ENDINGS
+	stamp.visible = to == PageSide.ENDINGS
+	_about.visible = to != PageSide.SEEN
+	seen_page.visible = to == PageSide.SEEN
 	if not turned:
 		return
 	AudioManager.play_sfx(PAGE_SOUND)
 	_look()
 	_refresh()
+	if to == PageSide.SEEN:
+		seen_page.take_focus()
+		return
 	var open: PackedStringArray = PackedStringArray()
 	if perfil != null:
-		open = perfil.endings if to_endings else perfil.keepsakes
-	var first: Button = _first_of(ending_buttons(), ending_ids, open) if to_endings else _first_of(buttons(), ids, open)
+		open = perfil.endings if showing_endings else perfil.keepsakes
+	var first: Button = _first_of(ending_buttons(), ending_ids, open) if showing_endings else _first_of(buttons(), ids, open)
 	if first != null:
 		first.grab_focus()
 
@@ -454,6 +476,9 @@ func _refresh() -> void:
 		var open: bool = perfil != null and perfil.has_keepsake(ids[i])
 		shown_buttons[i].theme_type_variation = &"" if open else LOCKED_LOOK
 		shown_buttons[i].icon = get_theme_icon(&"checked" if perfil.chosen().has(ids[i]) else &"unchecked", CHECK_THEME) if open else null
+	if side == PageSide.SEEN:
+		note.text = seen_page.note()
+		return
 	if showing_endings:
 		var read: int = Finales.seen(perfil)
 		note.text = Habla.t(ENDINGS_NOTE) % [read, ending_ids.size()] if read < ending_ids.size() else ENDINGS_ALL_NOTE

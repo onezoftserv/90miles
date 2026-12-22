@@ -31,6 +31,11 @@ const FIRST_ENDING: String = "Pa' la próxima, un final: %s"
 const GOAL: String = "%s. %s"
 const GOAL_UNREAD_ENDING: String = "Otro final: %s"
 const GOAL_FIRST_ENDING: String = "Un final: %s"
+## lo-visto: a cay the player knows has a way off they have never used.
+const UNTRIED_WAY: String = "Pa' la próxima: en %s hay otra manera de salir, y no la has probao."
+const GOAL_UNTRIED_WAY: String = "En %s hay otra manera de salir, y no la has probao."
+## The island a player must have got to before the game sends them after another way off.
+const TRY_WAYS_FROM: int = 3
 ## A closed keepsake whose record this run has completed.
 const GOAL_DONE: String = "Ya está: al acabar el viaje, %s entra en tus recuerdos."
 ## The key a creature killed in the run being played has in `progress`'s `now` (the profile hears of it at the end).
@@ -137,7 +142,7 @@ static func hint_text(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCa
 ## una-meta-a-tu-alcance: only what the player is near enough to try (`in_reach`), or the nearest thing
 ## when nothing is.
 static func closest_text(perfil: Perfil, catalog: ContentCatalog = null) -> String:
-	return _closest(perfil, catalog, {}, CLOSEST, FIRST_ENDING, UNREAD_ENDING)
+	return _closest(perfil, catalog, {}, CLOSEST, FIRST_ENDING, UNREAD_ENDING, UNTRIED_WAY)
 
 
 ## la-medalla-avisa: what this player can win in the run they are on, for the libreta: a line for every closed
@@ -151,7 +156,7 @@ static func goal_lines(perfil: Perfil, now: Dictionary = {}, catalog: ContentCat
 	for keepsake: KeepsakeData in all(catalog):
 		if not perfil.has_keepsake(keepsake.id) and _done(keepsake, perfil, catalog, now):
 			lines.append(Habla.t(GOAL_DONE) % Habla.field(keepsake, "name"))
-	var next: String = _closest(perfil, catalog, now, GOAL, GOAL_FIRST_ENDING, GOAL_UNREAD_ENDING)
+	var next: String = _closest(perfil, catalog, now, GOAL, GOAL_FIRST_ENDING, GOAL_UNREAD_ENDING, GOAL_UNTRIED_WAY)
 	if not next.is_empty():
 		lines.append(next)
 	return lines
@@ -172,8 +177,9 @@ static func _possible(keepsake: KeepsakeData, now: Dictionary) -> bool:
 
 
 # The closest thing left to win, said with `closest` (a keepsake: its name and its hint) or one of the
-# endings' lines; `now` counts too, and what it has completed or cannot win gives its place to the next one.
-static func _closest(perfil: Perfil, catalog: ContentCatalog, now: Dictionary, closest: String, first_ending: String, unread_ending: String) -> String:
+# endings' lines, or as the cay whose other ways off nobody has tried; `now` counts too, and what it has
+# completed or cannot win gives its place to the next one.
+static func _closest(perfil: Perfil, catalog: ContentCatalog, now: Dictionary, closest: String, first_ending: String, unread_ending: String, untried_way: String) -> String:
 	if perfil == null:
 		return ""
 	var best: KeepsakeData = null
@@ -204,11 +210,26 @@ static func _closest(perfil: Perfil, catalog: ContentCatalog, now: Dictionary, c
 	for id: StringName in Finales.ids():
 		if not perfil.endings.has(String(id)) and in_reach(Finales.try_from_island(id), perfil) and not Finales.hint(id, catalog).is_empty():
 			lines.append(Habla.t(first_ending if perfil.endings.is_empty() else unread_ending) % Finales.hint(id, catalog))
+	var leave_from: String = _untried_from(perfil, now, catalog) if in_reach(TRY_WAYS_FROM, perfil) else ""
+	if not leave_from.is_empty():
+		lines.append(Habla.t(untried_way) % leave_from)
 	for i: int in lines.size():
 		var line: String = lines[(perfil.runs + i) % lines.size()]
 		if not line.is_empty():
 			return line
 	return Habla.t(closest) % [Habla.field(nearest, "name"), hint_text(nearest, perfil, catalog, now)] if nearest != null else ""
+
+
+# lo-visto: a cay this player has stood on with a way off they have never used, another one each run; "" for none.
+static func _untried_from(perfil: Perfil, now: Dictionary, catalog: ContentCatalog) -> String:
+	var names: Array[String] = []
+	for way: Sight in LoVisto.ways(catalog):
+		if LoVisto.seen(way, perfil) or Array(way.keys).any(func(key: String) -> bool: return now.has(key)):
+			continue
+		for isle: Sight in way.from:
+			if LoVisto.seen(isle, perfil) and not names.has(isle.name):
+				names.append(isle.name)
+	return LoVisto.mid_sentence(names[perfil.runs % names.size()]) if not names.is_empty() else ""
 
 
 ## una-meta-a-tu-alcance: whether a player with this profile has got far enough to try something that asks

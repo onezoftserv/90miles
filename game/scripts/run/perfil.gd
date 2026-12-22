@@ -61,6 +61,8 @@ const CAPTURED_COUNT: String = "captured"
 ## los-recuerdos-que-faltan: islands reached by chain family (a DataEnums.ChainFamily number), landings
 ## by the background this install played, and landings by the companion who came ashore.
 const FAMILY_COUNT: String = "family_%d"
+## lo-visto: the same islands, each variant apart ("isle_<island or chain id>[.<variant id>]", LoVisto).
+const ISLE_COUNT: String = "isle_%s"
 const LANDED_AS_COUNT: String = "landed_as_%s"
 const NPC_LANDED_COUNT: String = "npc_landed_%s"
 ## pelos-ganados: the hairs and hats this install has won for Tu pinta.

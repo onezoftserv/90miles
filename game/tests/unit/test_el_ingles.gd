@@ -57,7 +57,11 @@ func _script_texts() -> PackedStringArray:
 		SummaryScreen.CARRIED, SummaryScreen.POINTS, SummaryScreen.POINTS_LEFT, SummaryScreen.PRIZES_HEADING,
 		RunPrize.ENDING, RunPrize.ENDINGS_READ, RunPrize.OFICIO, RunPrize.OFICIO_WHERE, RunPrize.KEEPSAKE, RunPrize.KEEPSAKE_COMES,
 		RunPrize.KEEPSAKE_WAITS, RunPrize.LOOK, RunPrize.LOOK_WHERE, RunPrize.PLANTS, RunPrize.PLANTS_KEPT, RunPrize.RECIPE,
-		RunPrize.RECIPE_KEPT, RunPrize.SIGHTS, RunPrize.SIGHTS_KEPT, RunPrize.PEOPLE, RunPrize.PEOPLE_KEPT,
+		RunPrize.RECIPE_KEPT, RunPrize.SIGHTS, RunPrize.SIGHTS_KEPT, RunPrize.PEOPLE, RunPrize.PEOPLE_KEPT, RunPrize.SIGHTS_ALL, RunPrize.WAYS,
+		RunPrize.WAYS_KEPT, RunPrize.WAYS_ALL, Recuerdos.UNTRIED_WAY, Recuerdos.GOAL_UNTRIED_WAY, RecuerdosScreen.SEEN_HEADING, LoVistoPage.ISLES_HEADING,
+		LoVistoPage.WAYS_HEADING, LoVistoPage.UNSEEN_AT, LoVistoPage.NOTE, LoVistoPage.NOTE_ALL, LoVisto.NOT_SEEN_AT, LoVisto.NOT_SEEN_FORK,
+		LoVisto.OTHER_FACE, LoVisto.WAY_FROM, LoVisto.WAY_FROM_UNSEEN, LoVisto.OR, LoVisto.ISLE_TIMES, LoVisto.ISLE_ONCE, LoVisto.WAY_TIMES,
+		LoVisto.WAY_ONCE,
 		RunPrize.LANDED_AS, RunPrize.LANDED_LEFT, RunPrize.LANDED_LEFT_ONE, RunPrize.LANDED_LEFT_NONE,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))

@@ -46,6 +46,9 @@ msgstr "%s  (locked)"
 msgid "%s niveles"
 msgstr "%s levels"
 
+msgid "%s o la %s"
+msgstr "%s or %s"
+
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
@@ -162,6 +165,9 @@ msgstr "Walk up"
 
 msgid "Cancelar"
 msgstr "Cancel"
+
+msgid "Cayos: %d de %d"
+msgstr "Cays: %d of %d"
 
 msgid "Caído"
 msgstr "Down"
@@ -301,6 +307,9 @@ msgstr "From another house"
 msgid "Devuelto"
 msgstr "Sent back"
 
+msgid "Donde viste %s hay veces que encuentras otra cosa."
+msgstr "Where you saw %s, sometimes there's something else."
+
 msgid "Duración:"
 msgstr "Time:"
 
@@ -357,6 +366,12 @@ msgstr "Start"
 
 msgid "Empezar viaje"
 msgstr "Start the run"
+
+msgid "En %s hay otra manera de salir, y no la has probao."
+msgstr "There's another way off %s, and you haven't tried it."
+
+msgid "En %s hay otra manera de salir."
+msgstr "There's another way off %s."
 
 msgid "En alta mar no hay dónde parar."
 msgstr "There is nowhere to stop on the open sea."
@@ -631,14 +646,23 @@ msgstr "What you won"
 msgid "Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje."
 msgstr "What you carry from one run to the next: experience, and the keepsakes you pick for it."
 
+msgid "Lo visto"
+msgstr "What you've seen"
+
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
+
+msgid "Los que faltan dicen por dónde quedan."
+msgstr "The ones you're missing say where they are."
 
 msgid "Mando"
 msgstr "Gamepad"
 
 msgid "Mando: automático"
 msgstr "Gamepad: automatic"
+
+msgid "Maneras de salir: %d de %d"
+msgstr "Ways off: %d of %d"
 
 msgid "Manía: %s"
 msgstr "Quirk: %s"
@@ -721,6 +745,9 @@ msgstr "New oficio: %s."
 msgid "Oficio: %s"
 msgstr "Oficio: %s"
 
+msgid "Otra manera de salir: %s."
+msgstr "Another way off: %s."
+
 msgid "Otra vez"
 msgstr "Again"
 
@@ -742,6 +769,9 @@ msgstr "For next time, an ending: %s"
 msgid "Pa' la próxima: %s. %s"
 msgstr "For next time: %s. %s"
 
+msgid "Pa' la próxima: en %s hay otra manera de salir, y no la has probao."
+msgstr "Next time: there's another way off %s, and you haven't tried it."
+
 msgid "Pa' que no te pase otra vez: %s"
 msgstr "So it won't happen again: %s"
 
@@ -759,6 +789,12 @@ msgstr "For the next run"
 
 msgid "Para unirse: %s"
 msgstr "To join: %s"
+
+msgid "Pasaste por ahí %d veces."
+msgstr "You've been there %d times."
+
+msgid "Pasaste por ahí una vez."
+msgstr "You've been there once."
 
 msgid "Pausa"
 msgstr "Paused"
@@ -832,6 +868,12 @@ msgstr "Points: %d"
 msgid "Puntos: %d. Ya lo compraste todo."
 msgstr "Points: %d. You've bought it all."
 
+msgid "Queda por la milla %s."
+msgstr "It's around mile %s."
+
+msgid "Queda por la milla %s. Escógelo donde el camino se parte en dos."
+msgstr "It's around mile %s. Pick it where the way splits in two."
+
 msgid "Quemao"
 msgstr "Burned"
 
@@ -868,6 +910,12 @@ msgstr "You leave the game. Your balsero waits 90 s in case you come back."
 msgid "Salir"
 msgstr "Exit"
 
+msgid "Saliste así %d veces."
+msgstr "You've left this way %d times."
+
+msgid "Saliste así una vez."
+msgstr "You've left this way once."
+
 msgid "Salud"
 msgstr "Health"
 
@@ -885,6 +933,9 @@ msgstr "The connection to the host was lost."
 
 msgid "Se quedaron"
 msgstr "They stayed"
+
+msgid "Se sale así de un cayo que todavía no has visto, por la milla %s."
+msgstr "It leaves from a cay you haven't seen yet, around mile %s."
 
 msgid "Se van a acordar de ti, pa' bien o pa' mal."
 msgstr "They'll remember you, for better or for worse."
@@ -1018,6 +1069,12 @@ msgstr "Join"
 msgid "Usar objeto"
 msgstr "Use item"
 
+msgid "Van %d de %d. La balsa 'tá celosa."
+msgstr "That's %d of %d. The raft is jealous."
+
+msgid "Van %d de %d. Y todavía queda mar por ver."
+msgstr "That's %d of %d. And there's plenty of sea left to see."
+
 msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
 
@@ -1051,9 +1108,6 @@ msgstr "Go back to the title to join again or play solo."
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
-msgid "Y todavía queda mar por ver."
-msgstr "And there's plenty of sea left to see."
-
 msgid "Ya conoces: %s."
 msgstr "Now you know: %s."
 
@@ -1069,11 +1123,20 @@ msgstr "You already carry %d. Drop one to pick another."
 msgid "Ya lo leíste."
 msgstr "You've read this one."
 
+msgid "Ya lo viste todo. Ahora te toca contarlo."
+msgstr "You've seen it all. Now it's your turn to tell it."
+
 msgid "Ya los leíste todos."
 msgstr "You've read them all."
 
+msgid "Ya no te queda cayo por pisar."
+msgstr "There's no cay left you haven't set foot on."
+
 msgid "Ya pasaste con to's. ¿Y ahora qué vas a inventar?"
 msgstr "You've crossed with every one of them. Now what will you come up with?"
+
+msgid "Ya saliste de to' las maneras. Na' más te falta la visa."
+msgstr "You've left every way there is. All that's missing is the visa."
 
 msgid "Ya va en tu bulto."
 msgstr "It's already packed for your next run."
@@ -1182,6 +1245,9 @@ msgstr "Farther than ever! Before: %d."
 
 msgid "¿?"
 msgstr "???"
+
+msgid "¿? · milla %d"
+msgstr "??? · mile %d"
 
 msgid "¿Abandonar el viaje?"
 msgstr "Abandon the run?"
