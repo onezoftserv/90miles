@@ -292,9 +292,14 @@ func apply_keys() -> void:
 		hud.strip.refresh()
 
 
-## sound-pass "Volume level": the stored volume, on every sound. Ajustes calls it after a change.
+## sound-pass "Volume level": the stored volume, on every sound, and each part's own under it. Ajustes
+## calls it after a change.
 func apply_volume() -> void:
-	AudioManager.set_volume(float(settings.volume) / float(GameSettings.MAX_VOLUME))
+	var most: float = float(GameSettings.MAX_VOLUME)
+	AudioManager.set_volume(settings.volume / most)
+	AudioBuses.set_share(AudioBuses.MUSIC, settings.music / most)
+	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience / most)
+	AudioBuses.set_share(AudioBuses.SFX, settings.effects / most)
 
 
 # el-mando-entero: the pixel filter alone leaves the window as the player sized it.

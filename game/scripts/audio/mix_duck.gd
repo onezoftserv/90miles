@@ -1,8 +1,8 @@
 class_name MixDuck
 extends RefCounted
 ## body-tells "Death moment": the mix drops for a beat when a player goes down or dies. It lowers
-## the two buses AudioManager plays on (AudioBuses: Efectos and Ambiente) and leaves Master, the
-## player's volume setting, alone. `start()` begins a duck; `step(delta)` fades in, holds, fades
+## the buses AudioManager plays on (AudioBuses: Efectos, Ambiente and Música) under the player's own
+## levels and leaves Master, the player's volume setting, alone. `start()` begins a duck; `step(delta)` fades in, holds, fades
 ## out and writes the buses; `clear()` puts them back at once. Feedback only.
 
 var tuning: BodyTellTuning = null
@@ -49,13 +49,9 @@ func clear() -> void:
 	apply(0.0)
 
 
-## Sets the Efectos and Ambiente buses to `volume_db`.
+## Lowers the three buses by `volume_db`.
 static func apply(volume_db: float) -> void:
-	AudioBuses.ensure()
-	for bus_name: StringName in [AudioBuses.SFX, AudioBuses.AMBIENCE]:
-		var index: int = AudioServer.get_bus_index(bus_name)
-		if index >= 0:
-			AudioServer.set_bus_volume_db(index, volume_db)
+	AudioBuses.duck_all(volume_db)
 
 
 ## The Efectos bus's level now, in dB, for checks.

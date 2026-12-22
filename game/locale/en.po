@@ -94,6 +94,9 @@ msgstr "Now: your own look. Your clothes keep your player color."
 msgid "Ajustes"
 msgstr "Settings"
 
+msgid "Ambiente"
+msgstr "Ambience"
+
 msgid "Arriba"
 msgstr "Up"
 
@@ -223,6 +226,9 @@ msgstr "Time:"
 msgid "Días: %d"
 msgstr "Days: %d"
 
+msgid "Efectos"
+msgstr "Effects"
+
 msgid "El anfitrión cerró la partida."
 msgstr "The host closed the game."
 
@@ -306,6 +312,9 @@ msgstr "Endings"
 
 msgid "Fuentes"
 msgstr "Fonts"
+
+msgid "General"
+msgstr "Overall"
 
 msgid "Golpear"
 msgstr "Strike"
@@ -468,6 +477,9 @@ msgstr "Dead"
 
 msgid "Mujer"
 msgstr "Woman"
+
+msgid "Música"
+msgstr "Music"
 
 msgid "Nada"
 msgstr "None"
@@ -639,6 +651,9 @@ msgstr "No swearing"
 
 msgid "Solo"
 msgstr "Solo"
+
+msgid "Sonido"
+msgstr "Sound"
 
 msgid "Suave"
 msgstr "Smooth"

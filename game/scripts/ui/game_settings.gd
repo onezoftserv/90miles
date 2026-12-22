@@ -21,6 +21,8 @@ const MAX_SCALE: int = 4
 ## sound-pass "Volume level" (owner Q1 A): steps of 10 %, 80 % on a fresh install.
 const MAX_VOLUME: int = 10
 const DEFAULT_VOLUME: int = 8
+## cada-cosa-a-su-volumen: the volumes under `volume`, by their names here and in the file.
+const VOLUME_PARTS: Array[StringName] = [&"music", &"ambience", &"effects"]
 ## recetas-de-oficio: the background a fresh install plays (a BackgroundData id), and the longest id
 ## the file may hold.
 const DEFAULT_BACKGROUND: StringName = &"pescador"
@@ -51,6 +53,17 @@ var toggles_pace: bool = false
 var volume: int = DEFAULT_VOLUME:
 	set(value):
 		volume = clampi(value, 0, MAX_VOLUME)
+## cada-cosa-a-su-volumen: the music's, the ambience's and the effects' own volume, 0 to MAX_VOLUME, under
+## `volume`; whole on a fresh install, so the mix is the game's own.
+var music: int = MAX_VOLUME:
+	set(value):
+		music = clampi(value, 0, MAX_VOLUME)
+var ambience: int = MAX_VOLUME:
+	set(value):
+		ambience = clampi(value, 0, MAX_VOLUME)
+var effects: int = MAX_VOLUME:
+	set(value):
+		effects = clampi(value, 0, MAX_VOLUME)
 ## las-malas-palabras "Sin malas palabras": handwritten lines and found texts show their clean
 ## variants on this install's screen (Habla.soft). Off on a fresh install: the swearing is intended.
 var soft_speech: bool = false
@@ -148,6 +161,10 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var volume_value: Variant = config.get_value("audio", "volume", DEFAULT_VOLUME)
 	if volume_value is int and volume_value >= 0 and volume_value <= MAX_VOLUME:
 		settings.volume = volume_value
+	for part: StringName in VOLUME_PARTS:
+		var part_value: Variant = config.get_value("audio", part, MAX_VOLUME)
+		if part_value is int and part_value >= 0 and part_value <= MAX_VOLUME:
+			settings.set(part, part_value)
 	var names_value: Variant = config.get_value("play", "pad_names", 0)
 	if names_value is int and names_value >= 0 and names_value <= InputLabels.Pad.size():
 		settings.pad_names = names_value
@@ -191,6 +208,8 @@ func save() -> Error:
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("play", "last_address", last_address)
 	config.set_value("audio", "volume", volume)
+	for part: StringName in VOLUME_PARTS:
+		config.set_value("audio", part, get(part))
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
 	config.set_value("player", "pinta", pinta)
