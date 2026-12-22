@@ -225,3 +225,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: caseta_alquiler.png (the board-rental shack fallen down, 48x40, lying on the sand: a plank floor with boards missing, the palm thatch slumped over its back, one post left and the chalkboard with its price; the thatch is the lean-to's roof, lean_to.png, cut and sagged; built by tools/art/structures.py from tools/art/fixes/structures/)
+
+Work: 90 Millas dark lighthouse (hay-gente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: faro_apagado.png (the lighthouse tower nobody tends, 32x80: faro.png repainted by hand: panes out of its lantern, paint gone in sheets, rust under the gallery rail, creeper up its west side and its door ajar) and casa_farero_cerrada.png (the keeper's house shut up, 48x48: casa_farero.png repainted by hand: boards nailed over both windows, a black bow on the door, tiles gone and weeds at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

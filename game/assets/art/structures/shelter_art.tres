@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/art/hotel_shell.tscn" id="6_hotel_shell"]
 [ext_resource type="PackedScene" path="res://scenes/art/casa_pescador.tscn" id="7_casa_pescador"]
 [ext_resource type="PackedScene" path="res://scenes/art/casco_carguero.tscn" id="8_casco_carguero"]
+[ext_resource type="PackedScene" path="res://scenes/art/casa_farero_cerrada.tscn" id="9_casa_cerrada"]
 
 [resource]
 script = ExtResource("1_data")
@@ -16,6 +17,7 @@ shelters = Dictionary[StringName, PackedScene]({
 &"coast_cay": ExtResource("3_garita"),
 &"coast_cay:caserio": ExtResource("7_casa_pescador"),
 &"lighthouse_caridad": ExtResource("4_casa_farero"),
+&"lighthouse_caridad:apagado": ExtResource("9_casa_cerrada"),
 &"sandbar": ExtResource("2_lean_to"),
 &"storm_family": ExtResource("5_casa_familia"),
 &"storm_family:hotel": ExtResource("6_hotel_shell"),

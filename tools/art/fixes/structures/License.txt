@@ -215,3 +215,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: caseta_alquiler.png (48x40: the fallen shack's plank floor, slumped thatch, post and chalkboard, in master palette colours; the thatch pixels come from the built lean_to.png)
+
+Work: 90 Millas dark lighthouse hand work (hay-gente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: faro_apagado.png (32x80: faro.png repainted by hand: panes out, paint gone, rust, creeper up the west side, the door ajar) and casa_farero_cerrada.png (48x48: casa_farero.png repainted by hand: boards over the windows, a black bow on the door, tiles gone, weeds), in master palette colours; the builder rims each frame

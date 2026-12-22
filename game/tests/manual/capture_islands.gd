@@ -5,15 +5,17 @@ extends Node
 ## sees). It needs a renderer, so not --headless:
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
 ##       res://tests/manual/capture_islands.tscn -- --chain=mangrove_maze --island=3 [--variant=rio] \
-##       [--pieces=la_boda,la_cola] [--clock=120] [--seed=7] [--settle=120] [--suffix=_noche] [--out=user://]
-## `clock` is the second of the day (dawn 50, noon 120, night 470); `pieces` are set pieces that roll.
+##       [--pieces=la_boda,la_cola] [--clock=120] [--seed=7] [--settle=120] [--suffix=_noche] [--out=user://] \
+##       [--at=lighthouse_tower] [--flags=caridad_lamp]
+## `clock` is the second of the day (dawn 50, noon 120, night 470); `pieces` are set pieces that roll;
+## `at` stands the player two tiles south of a POI, or of a cell `x,y`, for the frame; `flags` are run flags set on arrival.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 ## Frames for the ground, the looks and the picture to be drawn.
 const DRAW_FRAMES: int = 60
 
 var options: Dictionary[String, String] = {
-	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "out": "user://",
+	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "at": "", "flags": "", "out": "user://",
 }
 
 
@@ -48,6 +50,12 @@ func _main() -> void:
 	await _wait(DRAW_FRAMES)
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(float(options["clock"]))
+	for flag: String in options["flags"].split(",", false):
+		shell.session.run_record.set_flag(StringName(flag))
+	var cell: PackedStringArray = options["at"].split(",")
+	var spot: Vector2i = Vector2i(int(cell[0]), int(cell[1])) if cell.size() == 2 else shell.island.built.poi_cells.get(StringName(options["at"]), Vector2i(-1, -1))
+	if spot.x >= 0:
+		shell.session.body(1).global_position = IslandLayout.cell_center(spot + Vector2i(0, 2))
 	await _wait(int(options["settle"]))
 	var view := SubViewport.new()
 	view.size = shell.island.built.size * IslandLayout.TILE
