@@ -17,12 +17,12 @@ const CC_BY_LINES: Dictionary[String, String] = {
 	"https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181": "DawnLike – 16x16 Universal Rogue-like tileset v1.81, de DragonDePlatino; paleta de DawnBringer (CC BY 4.0) – opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181",
 	"https://thkaspar.itch.io/tth-animals": "Tiny, Tiny Heroes - Animals, de Kacper Woźniak (thkaspar) (CC BY 4.0) – thkaspar.itch.io/tth-animals",
 }
-## design.md D10's CC0 courtesy lines: MetroCity, ArMM1998, Foozle and Pixel Carvel, Eldiran, Kenney's
-## Tiny Dungeon (the Pixel UI Pack left with its files: hud-window-kit, owner answer D1).
+## design.md D10's CC0 courtesy lines: MetroCity, ArMM1998, Eldiran, Kenney's Tiny Dungeon (the Pixel UI
+## Pack left with its files: hud-window-kit, owner answer D1; Scallywag with its last one, the palm's frond:
+## las-matas-de-verdad).
 const CC0_SOURCES: PackedStringArray = [
 	"https://jik-a-4.itch.io/metrocity-free-topdown-character-pack",
 	"https://opengameart.org/content/zelda-like-tilesets-and-sprites",
-	"https://foozlecc.itch.io/scallywag-water-islands",
 	"https://opengameart.org/node/144858",
 	"https://kenney.nl/assets/tiny-dungeon",
 ]

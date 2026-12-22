@@ -51,18 +51,6 @@ modified = true
 line_es = "Zelda-like tilesets and sprites, de ArMM1998 (CC0) – opengameart.org/content/zelda-like-tilesets-and-sprites"
 line_en = "Zelda-like tilesets and sprites, by ArMM1998 (CC0) – opengameart.org/content/zelda-like-tilesets-and-sprites"
 
-[sub_resource type="Resource" id="credit_scallywag"]
-script = ExtResource("2_credit")
-pack = "Scallywag - Water and Islands"
-author = "Foozle, commissioned from Pixel Carvel"
-licence = "CC0 1.0"
-licence_url = "https://creativecommons.org/publicdomain/zero/1.0/"
-source = "https://foozlecc.itch.io/scallywag-water-islands"
-version = "1.0"
-modified = true
-line_es = "Scallywag - Water and Islands 1.0, de Foozle, dibujado por Pixel Carvel (CC0) – foozlecc.itch.io/scallywag-water-islands"
-line_en = "Scallywag - Water and Islands 1.0, by Foozle, drawn by Pixel Carvel (CC0) – foozlecc.itch.io/scallywag-water-islands"
-
 [sub_resource type="Resource" id="credit_eldiran"]
 script = ExtResource("2_credit")
 pack = "16x16 Shoreline Wave Animation Tiles"
@@ -106,4 +94,4 @@ line_en = "Press Start 2P, by The Press Start 2P Project Authors (CodeMan38) (SI
 
 [resource]
 script = ExtResource("1_credits")
-entries = Array[ExtResource("2_credit")]([SubResource("credit_dawnlike"), SubResource("credit_tth_animals"), SubResource("credit_metrocity"), SubResource("credit_zelda_like"), SubResource("credit_scallywag"), SubResource("credit_eldiran"), SubResource("credit_kenney_tiny_dungeon"), SubResource("credit_db32"), SubResource("credit_press_start_2p")])
+entries = Array[ExtResource("2_credit")]([SubResource("credit_dawnlike"), SubResource("credit_tth_animals"), SubResource("credit_metrocity"), SubResource("credit_zelda_like"), SubResource("credit_eldiran"), SubResource("credit_kenney_tiny_dungeon"), SubResource("credit_db32"), SubResource("credit_press_start_2p")])
