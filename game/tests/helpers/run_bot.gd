@@ -386,6 +386,8 @@ var _ducks: int = 0
 # el-dron: each far island's drone as last read (keeper instance id -> passes, waves seen). No bot rule
 # waves (design D11): the counts show it flew.
 var _drones: Dictionary[int, Vector2i] = {}
+## la-avioneta: per plane keeper, its passes and whether it saw the party.
+var _planes: Dictionary[int, Vector2i] = {}
 # el-concurso: each rocky key's radio contest as last read (keeper instance id -> shows aired, calls
 # won). No bot rule calls (design D11): the counts show it aired.
 var _contests: Dictionary[int, Vector2i] = {}
@@ -666,7 +668,7 @@ func _finish() -> void:
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"food": _food_counts.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
@@ -742,6 +744,14 @@ func _step() -> void:
 		if _drones.get(drone.get_instance_id(), Vector2i.ZERO) != drone_counts:
 			_note("drone passes %d seen %d" % [drone_counts.x, drone_counts.y])
 		_drones[drone.get_instance_id()] = drone_counts
+	# la-avioneta: the patrol plane over a mid or far island, stepped the same way; the bot does not hide.
+	var plane := AvionetaKeeper.of(session)
+	if plane != null and not plane.is_queued_for_deletion():
+		plane.step(delta)
+		var plane_counts := Vector2i(plane.passes, 1 if plane.seen else 0)
+		if _planes.get(plane.get_instance_id(), Vector2i.ZERO) != plane_counts:
+			_note("plane passes %d seen %d" % [plane_counts.x, plane_counts.y])
+		_planes[plane.get_instance_id()] = plane_counts
 	# el-concurso: the radio contest at El Loco's cave, stepped the same way; the bot never calls.
 	var contest := ConcursoKeeper.of(session)
 	if contest != null and not contest.is_queued_for_deletion():
@@ -3799,6 +3809,15 @@ func _lightning_counts() -> Dictionary:
 func _drone_report() -> Dictionary:
 	var out: Dictionary = {"stood": _drones.size(), "passes": 0, "seen": 0}
 	for counts: Vector2i in _drones.values():
+		out["passes"] += counts.x
+		out["seen"] += counts.y
+	return out
+
+
+# la-avioneta: the run's patrol planes: how many stays had one, its passes and the parties it saw.
+func _plane_report() -> Dictionary:
+	var out: Dictionary = {"stood": _planes.size(), "passes": 0, "seen": 0}
+	for counts: Vector2i in _planes.values():
 		out["passes"] += counts.x
 		out["seen"] += counts.y
 	return out

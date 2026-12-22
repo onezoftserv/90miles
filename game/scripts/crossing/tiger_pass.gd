@@ -49,8 +49,8 @@ static func time_s(plan: CrossingPlan, tuning: CrossingTuning) -> float:
 	if hit >= 0.0:
 		closed.append(Vector2(hit - tuning.pre_squall_window_s, hit + tuning.squall_blow_s + tuning.min_gap_s))
 	var cutter := CutterPass.beat_of(plan)
-	if cutter != null and cutter.extra != CrossingBeat.CUTTER_IN_PORT:
-		var numbers := CutterTuning.standard()
+	if cutter != null and cutter.cutter_side() != CrossingBeat.CUTTER_IN_PORT:
+		var numbers := CutterTuning.of_beat(cutter)
 		closed.append(Vector2(cutter.time_s - numbers.lead_s, cutter.time_s + numbers.sweep_s + numbers.chase_s + numbers.after_s + tuning.shark_lead_s))
 	closed.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
 	var at: float = tuning.boss_pass_at_s

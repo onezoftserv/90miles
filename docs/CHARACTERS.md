@@ -99,6 +99,14 @@ Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targe
 
 **Voice.** Official Spanish over the loudhailer, Baracoa Spanish in person. Slogans he does not believe, delivered flat. Haiku profile: `backend/prompts/npcs/rodriguez.md`.
 
+### La teniente Delgado (handwritten, minor)
+
+**Age:** 29. **Found on:** the white American cutter the patrol plane calls in (`la-avioneta`, 2026-12-22). From Hialeah, granddaughter of a balsera who was allowed to stay. She reads the regulations in English and apologizes in Cuban.
+
+**What she wants.** Nobody to drown on her watch, and not to be asked about the rule.
+
+**La captura americana** (`beat_captura_us.tres`): water and food first, then the rule, then the hand-over to Rodríguez, who signs for them and takes them to the island before. She cannot let anyone go and says so; nobody is offered a plea they would always fail. She takes nobody's matches. A party that came in the almendrón hears it was sunk.
+
 ---
 
 ### Rescued balseros (companions, AI)

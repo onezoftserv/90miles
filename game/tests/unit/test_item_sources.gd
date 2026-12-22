@@ -501,6 +501,11 @@ func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
 	if stops != null:
 		for entry: SpawnEntryData in stops.contents:
 			_add_spawn(found, entry, "set piece %s" % stops.id)
+	# la-avioneta: the patrol plane drops its tuning's supplies.
+	var plane_tuning: AvionetaTuning = AvionetaTuning.standard()
+	if plane_tuning != null and _content.has_entry(SetPieceSites.SET_PIECES, plane_tuning.piece_id):
+		for supply: StringName in plane_tuning.supplies:
+			_add(found, supply, "set piece %s" % plane_tuning.piece_id)
 	# el-fardo: the bale floats past on its piece's crossings (weight 0 in the flotsam table, so only
 	# the set piece's own dice put it in a plan), any crossing but the last.
 	var bale_tuning: FardoTuning = FardoTuning.standard()

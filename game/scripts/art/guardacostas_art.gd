@@ -28,6 +28,8 @@ const STANDARD_PATH: String = "res://assets/art/creatures/guardacostas_art.tres"
 @export var cutter_frames: SpriteFrames = null
 @export var cutter_cell: Vector2i = Vector2i(96, 48)
 @export var cutter_lamp_px: Vector2i = Vector2i.ZERO
+## la-avioneta: the American cutter's sheet, frame for frame the same shape (cell, lens and water row).
+@export var american_cutter_frames: SpriteFrames = null
 ## The cutter's frame row the sea comes up to (the water-line shader cuts the rows under it).
 @export var cutter_water_row: int = 40
 

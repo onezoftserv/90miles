@@ -1019,6 +1019,21 @@
       ]
     },
     {
+      "id": "plane_engine",
+      "folder": "loops",
+      "length_s": 2.0,
+      "loop": true,
+      "crossfade_s": 0.25,
+      "crossfade": "linear",
+      "about": "la-avioneta: a two-engined patrol plane going over: two low saw voices near 90 Hz a hair apart so they throb, a square an octave up, the propellers' beat, and a wash of air.",
+      "parts": [
+        {"wave": "saw", "freq": 88, "lowpass": 900, "volume": 0.6, "tremolo": {"rate": 14, "depth": 0.3}},
+        {"wave": "saw", "freq": 90, "lowpass": 800, "volume": 0.5, "tremolo": {"rate": 13, "depth": 0.25}},
+        {"wave": "square", "freq": 178, "duty": 0.35, "lowpass": 1200, "volume": 0.22, "tremolo": {"rate": 14, "depth": 0.3}},
+        {"wave": "noise", "freq": 3000, "seed": 733, "highpass": 300, "lowpass": 2200, "volume": 0.12, "tremolo": {"rate": 14, "depth": 0.4}}
+      ]
+    },
+    {
       "id": "drone_buzz",
       "folder": "loops",
       "length_s": 2.0,

@@ -5,3 +5,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: rodriguez.png (art-guardacostas D10: Rodríguez's whole 32x32 bust portrait, drawn by hand in the master palette with its black outline: an olive patrol cap with a dark visor, greying temples and moustache, heavy lids and bags under the eyes, warm skin from the skin ramps, and an olive collar with plain shoulder boards; a fictional officer, no real insignia, rank mark, flag, lettering or logo)
+
+Work: 90 Millas lieutenant portrait hand work (la-avioneta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: teniente_delgado.png (Lieutenant Delgado's 32x32 bust: a young woman in front view with a navy cap and dark visor, dark brown hair tied back, warm skin and a navy collar; a fictional woman who resembles nobody, with no real insignia, rank mark, flag, lettering or logo), in master palette colours
