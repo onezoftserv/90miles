@@ -1,6 +1,7 @@
 """Makes the copy of the game to hand to a friend (OpenSpec change el-paquete).
 
     python3 -I tools/build/build.py --godot godot
+    python3 -I tools/build/build.py --for android
 
 writes build/90-millas-<version>-windows.zip: one folder with the program (nothing to install, no
 Godot needed), LEAME.txt and the licences. It builds the last commit, never the files being edited,
@@ -9,6 +10,13 @@ from a copy of it, so the checkout is left alone.
 The version is the project's own number and how many commits led to the one built, "0.1.863": the same
 commit gives the same version on any machine and nobody raises it by hand. A commit that is not on
 main also names itself, "0.1.863-1a2b3c4".
+
+--for android writes build/90-millas-<version>-android.apk instead, for a phone (con-los-dedos). It
+asks for more: ANDROID_HOME with platform-tools and build-tools, JAVA_HOME, and the key that signs it in
+GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD. A phone takes a new copy over the old one only
+when the same key signed both, so keep the key, and keep it out of the repository. --trial makes a copy
+that says how fast it goes at the top of the screen. --for android-emulator is the same program for the
+emulator of a computer (tools/build/check_android.py).
 
 Needs git with the whole history and Godot's export templates of the same version, where
 the editor installs them (Editor > Manage Export Templates).
@@ -27,7 +35,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "90 Millas"
-PROGRAMS = {"windows": ("Windows", f"{NAME}.exe"), "linux": ("Linux", "90-millas.x86_64")}
+PROGRAMS = {
+    "windows": ("Windows", f"{NAME}.exe"),
+    "linux": ("Linux", "90-millas.x86_64"),
+    "android": ("Android", "90-millas.apk"),
+    "android-emulator": ("Android", "90-millas.apk"),
+}
+# What each Android copy runs on; the preset itself is for a phone.
+ANDROID_MACHINES = {"android": "arm64-v8a", "android-emulator": "x86_64"}
+# PhoneFrame.TRIAL_FEATURE.
+TRIAL_FEATURE = "phone_trial"
+ANDROID_NEEDS = ["ANDROID_HOME", "JAVA_HOME", *(f"GODOT_ANDROID_KEYSTORE_RELEASE_{part}" for part in ("PATH", "USER", "PASSWORD"))]
 VERSION_LINE = re.compile(r'^config/version="([^"]*)"$', re.M)
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):", re.M)
 COLOUR = re.compile(r"\x1b\[[0-9;]*m")
@@ -76,6 +94,46 @@ def presets_with_version(presets: str, version: str) -> str:
     return done
 
 
+def android_presets(presets: str, version: str, machine: str, trial: bool) -> str:
+    """The presets with the Android one's version, its machine and whether it is a copy to try."""
+    head, found, mine = presets.partition('name="Android"')
+    if not found:
+        raise BuildError("game/export_presets.cfg has no Android preset")
+    # A phone takes only a higher code over what it has: the commit count is one.
+    changes = {"version/code": windows_version(version).split(".")[2], "version/name": f'"{version}"'}
+    changes |= {f"architectures/{name}": str(name == machine).lower() for name in ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")}
+    if trial:
+        changes["custom_features"] = f'"{TRIAL_FEATURE}"'
+    for key, value in changes.items():
+        mine, times = re.subn(rf"^{re.escape(key)}=.*$", lambda _line: f"{key}={value}", mine, flags=re.M)
+        if times != 1:
+            raise BuildError(f"the Android preset has no {key}")
+    return head + found + mine
+
+
+def with_phone_textures(project: str) -> str:
+    """Godot exports for Android only a project that imports a phone's textures. Only the copy does: the
+    game has none, and in the checkout the setting would make every import slower."""
+    line = "textures/vram_compression/import_etc2_astc=true"
+    if "\n[rendering]\n" in project:
+        return project.replace("\n[rendering]\n", f"\n[rendering]\n\n{line}\n", 1)
+    return f"{project.rstrip()}\n\n[rendering]\n\n{line}\n"
+
+
+def android_settings(folder: Path) -> dict[str, str]:
+    """An environment where the editor knows this machine's Android tools; its own settings are left alone."""
+    missing = [name for name in ANDROID_NEEDS if not os.environ.get(name)]
+    if missing:
+        raise BuildError(f"an Android copy needs {', '.join(missing)} set (see tools/build/build.py)")
+    kept = folder / "config/godot"
+    kept.mkdir(parents=True, exist_ok=True)
+    (kept / "editor_settings-4.7.tres").write_text(
+        '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
+        f'export/android/android_sdk_path = "{Path(os.environ["ANDROID_HOME"]).as_posix()}"\n'
+        f'export/android/java_sdk_path = "{Path(os.environ["JAVA_HOME"]).as_posix()}"\n', encoding="utf-8")
+    return os.environ | {"XDG_CONFIG_HOME": str(folder / "config")}
+
+
 def commit_version(ref: str, root: Path = ROOT) -> tuple[str, str]:
     """(version, commit) of `ref`."""
     if git("rev-parse", "--is-shallow-repository", root=root) == "true":
@@ -118,8 +176,9 @@ def pack(target: Path, folder: str, program: Path, texts: dict[str, str]) -> Non
             made.writestr(entry, text.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8-sig"))
 
 
-def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool = True, minutes: int = 10) -> str:
-    done = subprocess.run([godot, "--headless", *args], cwd=folder, capture_output=True, check=False, timeout=minutes * 60)
+def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool = True, minutes: int = 10,
+              env: dict[str, str] | None = None) -> str:
+    done = subprocess.run([godot, "--headless", *args], cwd=folder, capture_output=True, check=False, timeout=minutes * 60, env=env)
     said = COLOUR.sub("", (done.stdout + done.stderr).decode("utf-8", errors="replace"))
     if strict and (done.returncode != 0 or ERROR_LINE.search(said)):
         errors = "\n".join(line for line in said.splitlines() if "ERROR" in line)[:4000] or said[-2000:]
@@ -127,7 +186,7 @@ def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool
     return said
 
 
-def build(godot: str, ref: str, out: Path, targets: list[str]) -> list[Path]:
+def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = False) -> list[Path]:
     version, commit = commit_version(ref)
     print(f"{NAME} {version} ({commit[:10]})", flush=True)
     out.mkdir(parents=True, exist_ok=True)
@@ -138,7 +197,10 @@ def build(godot: str, ref: str, out: Path, targets: list[str]) -> list[Path]:
             copy.extractall(folder, filter="data")
         game = folder / "game"
         project = game / "project.godot"
-        project.write_text(with_version(project.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
+        written = with_version(project.read_text(encoding="utf-8"), version)
+        phones = [target for target in targets if target in ANDROID_MACHINES]
+        env = android_settings(folder) if phones else None
+        project.write_text(with_phone_textures(written) if phones else written, encoding="utf-8", newline="\n")
         presets = game / "export_presets.cfg"
         presets.write_text(presets_with_version(presets.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
@@ -152,9 +214,18 @@ def build(godot: str, ref: str, out: Path, targets: list[str]) -> list[Path]:
             preset, file = PROGRAMS[target]
             program = folder / target / file
             program.parent.mkdir()
-            run_godot(godot, ["--path", "game", "--export-release", preset, str(program)], folder, f"the {preset} export")
+            if target in phones:
+                presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, ANDROID_MACHINES[target], trial), encoding="utf-8", newline="\n")
+            run_godot(godot, ["--path", "game", "--export-release", preset, str(program)], folder, f"the {preset} export", env=env)
             if not program.is_file():
                 raise BuildError(f"the {preset} export wrote no program")
+            if target in phones:
+                # A phone opens the program itself, not a zip.
+                kept = out / f"90-millas-{version}-{target}.apk"
+                shutil.copy(program, kept)
+                print(f"{kept} ({kept.stat().st_size / 1e6:.0f} MB)", flush=True)
+                made.append(kept)
+                continue
             zipped = out / f"90-millas-{version}-{target}.zip"
             pack(zipped, f"{NAME} {version}", program, texts)
             print(f"{zipped} ({zipped.stat().st_size / 1e6:.0f} MB)", flush=True)
@@ -167,10 +238,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"), help="the Godot editor (default: $GODOT, or godot)")
     parser.add_argument("--ref", default="HEAD", help="the commit to build (default: HEAD)")
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
-    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default) or linux; may be given twice")
+    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android or android-emulator; may be given twice")
+    parser.add_argument("--trial", action="store_true", help="an Android copy that says how fast it goes")
     asked = parser.parse_args(argv)
     try:
-        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"])
+        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.trial)
     except (BuildError, subprocess.TimeoutExpired) as error:
         print(f"build: {error}", file=sys.stderr)
         return 1

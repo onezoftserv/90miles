@@ -97,7 +97,8 @@ func for_run(solo: bool) -> void:
 ## las-teclas-tuyas: shows "Cambiar teclas", which keeps the player's choice in `settings`.
 func offer_keys(settings: GameSettings) -> void:
 	_settings = settings
-	change_button.visible = settings != null
+	# con-los-dedos: the buttons on a phone's glass are always the same.
+	change_button.visible = settings != null and not TouchNames.on
 
 
 func open_keys() -> void:
@@ -135,7 +136,9 @@ func refresh() -> void:
 		grid.remove_child(child)
 		child.queue_free()
 	shown.clear()
-	_add_cells(["", KEYBOARD_HEADING, GAMEPAD_HEADING])
+	grid.columns = 2 if TouchNames.on else 3
+	if not TouchNames.on:
+		_add_cells(["", KEYBOARD_HEADING, GAMEPAD_HEADING])
 	var text := HudText.load_default()
 	for row: Dictionary in ROWS:
 		var group: bool = row.get("group", false)
@@ -144,6 +147,12 @@ func refresh() -> void:
 		var label: String = Habla.t(row["label"]) + (Habla.t(GROUP_MARK) if group and not _in_run else "")
 		var keys: String = keyboard_text(row)
 		var pad: String = gamepad_text(row, text)
+		if TouchNames.on:
+			# Only what the glass has a button for; the rest is a tap on the thing itself.
+			if TouchNames.has(pad):
+				shown[row["id"]] = PackedStringArray([label, pad])
+				_add_cells([pad, label])
+			continue
 		shown[row["id"]] = PackedStringArray([label, keys, pad])
 		_add_cells([label, keys, pad])
 

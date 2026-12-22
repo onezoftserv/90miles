@@ -1,0 +1,210 @@
+"""Plays the Android copy on a phone or an emulator joined by adb (OpenSpec change con-los-dedos).
+
+    python3 -I tools/build/build.py --for android-emulator --trial
+    python3 -I tools/build/check_android.py build/90-millas-0.1.900-android-emulator.apk
+
+Installs it over nothing, then plays its first minute with fingers: the name window, a run, the stick, the
+phone's back, leaving the app and coming back, and starting again after the phone ended it. The copy must
+be a --trial one: it writes what is on screen in the phone's log ("PHONE RUN PLAY ..."), which is what this
+reads. Pictures of each step and the whole log go to build/check-android/. Everything the app kept on
+that phone is erased first, so never point it at a phone somebody plays on.
+
+Standard library only, with adb on the PATH (or in ANDROID_HOME).
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "build/check-android"
+PACKAGE = "io.github.onezoftserv.noventamillas"
+PICTURE = (640, 360)
+# Points of the 640x360 picture: the title's first button, the name window's field, an oficio, play.
+SOLO = (160, 178)
+NAME = (320, 179)
+OFICIO = (176, 133)
+SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (\d+) fps · ([\d.]+) ms · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
+BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E godot\s+: ERROR")
+KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
+
+
+class CheckError(Exception):
+    pass
+
+
+def picture_scale(width: int, height: int) -> int:
+    """PhoneFit's whole-number scale of the picture on a screen."""
+    return max(1, min(width // PICTURE[0], height // PICTURE[1]))
+
+
+def on_glass(point: tuple[int, int], width: int, height: int) -> tuple[int, int]:
+    """Where a point of the picture is on a screen: the picture is in its middle."""
+    scale = picture_scale(width, height)
+    return ((width - PICTURE[0] * scale) // 2 + point[0] * scale, (height - PICTURE[1] * scale) // 2 + point[1] * scale)
+
+
+def last_screen(log: str) -> tuple[str, str] | None:
+    """(flow, mode) of the last line the trial copy wrote."""
+    found = SCREEN_LINE.findall(log)
+    return (found[-1][0], found[-1][1]) if found else None
+
+
+def errors_in(log: str) -> list[str]:
+    return [line.strip() for line in log.splitlines() if BROKEN.search(line)]
+
+
+class Phone:
+    def __init__(self) -> None:
+        self.adb = shutil.which("adb") or str(Path(os.environ.get("ANDROID_HOME", "")) / "platform-tools/adb")
+        self.width, self.height = 0, 0
+        self.shots = 0
+
+    def run(self, *args: str, binary: bool = False, seconds: int = 120):
+        done = subprocess.run([self.adb, *args], capture_output=True, check=False, timeout=seconds)
+        if done.returncode != 0:
+            raise CheckError(f"adb {' '.join(args[:3])}: {(done.stderr or done.stdout).decode(errors='replace').strip()[:400]}")
+        return done.stdout if binary else done.stdout.decode("utf-8", errors="replace")
+
+    def shell(self, *args: str) -> str:
+        return self.run("shell", *args)
+
+    def log(self) -> str:
+        return self.run("logcat", "-d", "-v", "tag", "-s", "godot:*", "AndroidRuntime:E", "libc:F", "DEBUG:F", "ActivityManager:E")
+
+    def shot(self, called: str) -> None:
+        self.shots += 1
+        (OUT / f"{self.shots:02d}_{called}.png").write_bytes(self.run("exec-out", "screencap", "-p", binary=True))
+
+    def tap(self, point: tuple[int, int]) -> None:
+        x, y = on_glass(point, self.width, self.height)
+        self.shell("input", "tap", str(x), str(y))
+        time.sleep(1.0)
+
+    def finger(self, what: str, x: float, y: float) -> None:
+        self.shell("input", "motionevent", what, str(round(x)), str(round(y)))
+
+    def start(self) -> None:
+        self.shell("monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
+
+    def pid(self) -> str:
+        done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
+        return done.stdout.decode().strip()
+
+    def until(self, flow: str, mode: str, what: str, seconds: float) -> None:
+        """Waits for the log to say that `flow mode` is on screen."""
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            if last_screen(self.log()) == (flow, mode):
+                print(f"PHONE CHECK {what}", flush=True)
+                return
+            time.sleep(1.0)
+        self.shot("stuck")
+        raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
+
+
+def play(phone: Phone, apk: Path) -> None:
+    if phone.pid() or PACKAGE in phone.shell("pm", "list", "packages", PACKAGE):
+        phone.run("uninstall", PACKAGE)
+    phone.run("install", str(apk), seconds=300)
+    phone.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
+    phone.shell("input", "keyevent", KEY_WAKE)
+    phone.shell("wm", "dismiss-keyguard")
+    phone.run("logcat", "-c")
+    begun = time.monotonic()
+    phone.start()
+    phone.until("TITLE", "MENU", "the title shows", 120)
+    print(f"PHONE CHECK the title took {time.monotonic() - begun:.0f} s", flush=True)
+    size = SCREEN_LINE.findall(phone.log())[-1]
+    phone.width, phone.height = int(size[5]), int(size[6])
+    if phone.width < phone.height:
+        raise CheckError(f"the game stands upright: {phone.width}x{phone.height}")
+    time.sleep(3.0)
+    phone.shot("title")
+    phone.tap(NAME)
+    time.sleep(2.0)
+    if "mInputShown=true" not in phone.shell("dumpsys", "input_method"):
+        phone.shot("no_keyboard")
+        raise CheckError("a tap on the name brings no keyboard")
+    phone.shot("keyboard")
+    phone.shell("input", "text", "Yunior")
+    phone.shell("input", "keyevent", "66")
+    time.sleep(2.0)
+    phone.shot("named")
+    phone.tap(SOLO)
+    phone.shot("oficio")
+    phone.tap(OFICIO)
+    phone.shot("oficio_shown")
+    phone.tap(OFICIO)
+    phone.until("RUN", "PLAY", "a run starts by fingers", 90)
+    time.sleep(4.0)
+    phone.shot("run")
+    scale = picture_scale(phone.width, phone.height)
+    left = max(0, (phone.width - PICTURE[0] * scale) // 2 - 80 * scale)
+    x, y = left + 60 * scale, phone.height - 60 * scale
+    phone.finger("DOWN", x, y)
+    phone.finger("MOVE", x + 30 * scale, y)
+    time.sleep(2.0)
+    phone.shot("walking")
+    phone.finger("UP", x + 30 * scale, y)
+    phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("RUN", "MENU", "the phone's back opens the menu", 20)
+    phone.shot("menu")
+    phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("RUN", "PLAY", "and closes it", 20)
+    before = phone.pid()
+    phone.shell("input", "keyevent", KEY_HOME)
+    time.sleep(5.0)
+    phone.start()
+    time.sleep(5.0)
+    if not before or phone.pid() != before:
+        raise CheckError("the game ended when it was left for a moment")
+    phone.until("RUN", "MENU", "a run that was left waits in the menu", 20)
+    phone.shot("back_again")
+    (OUT / "memory.txt").write_text(phone.shell("dumpsys", "meminfo", PACKAGE), encoding="utf-8")
+    # The phone may end a game that is out of sight: the run must be there the next time.
+    phone.shell("input", "keyevent", KEY_HOME)
+    time.sleep(3.0)
+    phone.shell("am", "force-stop", PACKAGE)
+    phone.start()
+    time.sleep(2.0)
+    phone.until("TITLE", "MENU", "it starts again after the phone ended it", 90)
+    time.sleep(3.0)
+    phone.shot("title_again")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Play the Android copy on the phone or emulator joined by adb.")
+    parser.add_argument("apk", type=Path)
+    asked = parser.parse_args(argv)
+    OUT.mkdir(parents=True, exist_ok=True)
+    phone = Phone()
+    problem = ""
+    log = ""
+    try:
+        play(phone, asked.apk)
+    except (CheckError, subprocess.TimeoutExpired) as error:
+        problem = str(error)
+    try:
+        log = phone.run("logcat", "-d", "-v", "time")
+    except (CheckError, subprocess.TimeoutExpired) as error:
+        problem = problem or str(error)
+    (OUT / "log.txt").write_text(log, encoding="utf-8")
+    broken = errors_in(phone.log()) if log else []
+    for line in broken[:20]:
+        print(line)
+    for line in SCREEN_LINE.finditer(log):
+        print(line.group(0))
+    if problem or broken:
+        print(f"check_android: {problem or f'{len(broken)} errors in the log'}", file=sys.stderr)
+        return 1
+    print("PHONE CHECK PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

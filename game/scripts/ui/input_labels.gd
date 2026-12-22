@@ -50,6 +50,8 @@ static var _pads_seen: Dictionary[String, Pad] = {}
 static func label_for(action: StringName, device: Device, text: HudText = null, locale: String = Habla.locale) -> String:
 	if not InputMap.has_action(action):
 		return ""
+	if not TouchNames.of(action).is_empty():
+		return TouchNames.of(action)
 	var names: HudText = text if text != null else HudText.load_default()
 	var events: Array[InputEvent] = InputMap.action_get_events(action)
 	if device == Device.KEYBOARD:
@@ -73,6 +75,8 @@ static func pad_labels(action: StringName, text: HudText, locale: String = Habla
 	var axes := PackedStringArray()
 	if not InputMap.has_action(action):
 		return buttons
+	if not TouchNames.of(action).is_empty():
+		return PackedStringArray([TouchNames.of(action)])
 	for event: InputEvent in InputMap.action_get_events(action):
 		var button := event as InputEventJoypadButton
 		var motion := event as InputEventJoypadMotion
@@ -167,6 +171,9 @@ static func key_label(physical: Key) -> String:
 
 ## The last device after `event`, from `current`.
 static func device_after(event: InputEvent, current: Device) -> Device:
+	# con-los-dedos: on a phone's glass the buttons are a gamepad's, and a tap or a letter changes nothing.
+	if TouchNames.on:
+		return Device.GAMEPAD
 	if event is InputEventJoypadButton:
 		return Device.GAMEPAD if event.is_pressed() else current
 	if event is InputEventJoypadMotion:

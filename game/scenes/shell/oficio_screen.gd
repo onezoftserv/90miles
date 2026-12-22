@@ -24,6 +24,8 @@ const KIT_NOTHING: String = "Lleva: lo que tiene puesto"
 const KIT_COUNT: String = "%s ×%d"
 const ITEMS: StringName = &"items"
 const BACK_TEXT: String = "Volver"
+## con-los-dedos: on a phone, what the heading says once a tap shows an oficio that is not the one kept.
+const AGAIN_HEADING: String = "Toca otra vez para elegirlo"
 const KNOWS: String = "Sabe hacer: %s"
 const KNOWS_NOTHING: String = "Sabe hacer: lo de to' el mundo"
 const MANIA: String = "Manía: %s"
@@ -42,6 +44,8 @@ var ids: Array[StringName] = []
 var perfil: Perfil = null
 ## oficio-cierto: the heading shown (HEADING; START_HEADING before a solo run). Set before `ask`.
 var heading_text: String = HEADING
+# On a phone, the oficio on show, which the next tap on it picks.
+var _touched: StringName = &""
 
 @onready var heading: Label = %Heading
 @onready var description: Label = %Description
@@ -123,6 +127,7 @@ func ask(source: GameSettings) -> void:
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	_touched = saved
 	ids = background_ids(GameState.content)
 	var focused: Button = null
 	for id: StringName in ids:
@@ -132,7 +137,7 @@ func ask(source: GameSettings) -> void:
 		if is_locked(id):
 			button.text = Habla.t(LOCKED_MARK) % Habla.field(data, "name")
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.pressed.connect(pick.bind(id))
+		button.pressed.connect(_on_pressed.bind(id))
 		button.focus_entered.connect(describe.bind(id))
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
@@ -180,6 +185,18 @@ func describe(id: StringName) -> void:
 	knows.text = knows_line(GameState.content, id)
 	kit.text = kit_line(GameState.content, id)
 	mania.text = Habla.t(MANIA) % Habla.field(data, "mania") if not Habla.field(data, "mania").is_empty() else ""
+
+
+# con-los-dedos: a mouse reads an oficio by passing over it and a finger only by pressing it, so on a
+# phone the first tap shows it and the second picks it.
+func _on_pressed(id: StringName) -> void:
+	if TouchNames.on and _touched != id:
+		_touched = id
+		describe(id)
+		if not is_locked(id):
+			heading.text = Habla.t(AGAIN_HEADING)
+		return
+	pick(id)
 
 
 ## Keeps `id` as the install's background, says so (`picked`) and closes. A background still closed
