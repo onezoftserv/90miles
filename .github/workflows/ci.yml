@@ -263,7 +263,7 @@ jobs:
           timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
 
       - name: Four players play a whole run
-        run: COOP_PARTY=4 COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2300 tools/net/coop_full_run.sh --seed=1 --deadline=2200 --langs=es,en,es,en
+        run: COOP_PARTY=4 COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2300 tools/net/coop_full_run.sh --seed=1 --speed=2 --deadline=2200 --langs=es,en,es,en
 
       - name: Show the logs
         if: failure()
