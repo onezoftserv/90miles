@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
 [ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_dayana_greet_1"]
 script = ExtResource("3_line")
@@ -402,8 +403,95 @@ script = ExtResource("2_state")
 state = &"ending_deck"
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_deck")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"dayana"
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_1"
+speaker_id = &"dayana"
+text_es = "¿Otra vez tú? Dime que traes gasa. No. Nadie trae gasa nunca."
+text_en = "You again? Tell me you brought gauze. No. Nobody ever brings gauze."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_2"
+speaker_id = &"dayana"
+text_es = "Dayana, la de los ocho huevos y el tobillo partío. El tobillo sigue partío. Los huevos ya se acabaron."
+text_en = "Dayana, the one with the eight eggs and the broken ankle. The ankle's still broken. The eggs are gone."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_otra_vez_1"), SubResource("Line_dayana_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_b_1"
+speaker_id = &"dayana"
+text_es = "A ti ya te tengo la historia clínica hecha. En un cartón de huevos, que modelos no hay, y huevos tampoco."
+text_en = "I've already got your chart done. On an egg carton: there are no forms, and no eggs either."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_b_2"
+speaker_id = &"dayana"
+text_es = "Lo mío es fractura cerrada. No me mires así, que el tobillo es mío, y la mala cara también."
+text_en = "Mine's a closed fracture. Don't look at me like that: the ankle's mine, and so is the bad mood."
+emotion = 3
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_otra_vez_b_1"), SubResource("Line_dayana_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_c_1"
+speaker_id = &"dayana"
+text_es = "¡Por fin llegó el relevo! Te entrego la guardia: una sola paciente, y soy yo."
+text_en = "Finally, the next shift! Here's the handover: just one patient, and it's me."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_dayana_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"dayana_greet_otra_vez_c_2"
+speaker_id = &"dayana"
+text_es = "Me partí el tobillo en una piedra. Doce años diciéndole a la gente que mire dónde pisa."
+text_en = "I broke my ankle on a rock. Twelve years telling people to watch where they step."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_otra_vez_c_1"), SubResource("Line_dayana_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Line_dayana_join_2"]
+script = ExtResource("3_line")
+id = &"dayana_join_2"
+speaker_id = &"dayana"
+text_es = "Vamos a hacer negocio: tú me consigues la sábila que hay por aquí y un trapo pa'l tobillo, y yo te curo lo que te parta el mar. Camino despacito y no nado: a mí, en algo que flote."
+text_en = "Let's do business: you get me the aloe that grows around here and a rag for my ankle, and I'll fix whatever the sea breaks. I walk slow and I don't swim: put me on something that floats."
+
+[sub_resource type="Resource" id="State_join_2"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_join_2")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2")])
 id = &"dayana_talk"

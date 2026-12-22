@@ -162,8 +162,76 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_otra_vez_1"), SubResource("Line_el_loco_greet_otra_vez_2")])
 
+[sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_b_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_de_siempre_b_1"
+speaker_id = &"el_loco"
+text_es = "¡Shh! Que 'tán hablando de ti. Bien. Por ahora."
+text_en = "Shh! They're talking about you. Nicely. For now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_b_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_de_siempre_b_2"
+speaker_id = &"el_loco"
+text_es = "La sombra, gratis. El asiento, gratis. La información, según de dónde sople."
+text_en = "The shade, free. The seat, free. The information depends on which way it's blowing."
+
+[sub_resource type="Resource" id="State_greet_de_siempre_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_de_siempre_b_1"), SubResource("Line_el_loco_greet_de_siempre_b_2")])
+
+[sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_c_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_de_siempre_c_1"
+speaker_id = &"el_loco"
+text_es = "Tú eres como la señal de la hora: no fallas, y siempre me coges sin café."
+text_en = "You're like the time signal: you never fail, and you always catch me with no coffee."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_c_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_de_siempre_c_2"
+speaker_id = &"el_loco"
+text_es = "Siéntate, que Radio Bemba 'tá en el aire. Sin pilas, sin antena y sin censura."
+text_en = "Sit down, Radio Bemba's on the air. No batteries, no antenna and no censor."
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet_de_siempre_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_de_siempre_c_1"), SubResource("Line_el_loco_greet_de_siempre_c_2")])
+
+[sub_resource type="Resource" id="Line_el_loco_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_otra_vez_b_1"
+speaker_id = &"el_loco"
+text_es = "¡Shh! 'Tán repitiendo un programa: llega alguien por la playa, chorreando agua y con hambre. ¡Mira, eres tú!"
+text_en = "Shh! It's a rerun: somebody comes up the beach, dripping wet and hungry. Look, it's you!"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_loco_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_otra_vez_b_2"
+speaker_id = &"el_loco"
+text_es = "Ven, que la sombra 'tá libre. A mí me dejan hablar porque nadie me oye. Eso es la libertad de expresión, mi hermano."
+text_en = "Come on, there's room in the shade. They let me talk because nobody's listening. That's freedom of speech, my brother."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_otra_vez_b_1"), SubResource("Line_el_loco_greet_otra_vez_b_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_loco"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b")])
 id = &"el_loco_talk"

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_suset_greet_1"]
 script = ExtResource("3_line")
@@ -74,8 +75,80 @@ script = ExtResource("2_state")
 state = &"prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_suset_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"suset"
+
+[sub_resource type="Resource" id="Line_suset_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"suset_greet_otra_vez_1"
+speaker_id = &"suset"
+text_es = "A ti te tengo en la lista. Asistencia perfecta: eso en mi aula no lo vi nunca."
+text_en = "I've got you on my list. Perfect attendance: I never saw that in my classroom."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_suset_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"suset_greet_otra_vez_2"
+speaker_id = &"suset"
+text_es = "La pregunta del examen sigue siendo la misma: por qué se hunde una lancha. Estudia."
+text_en = "The exam question is still the same: why does a boat sink? Study."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_greet_otra_vez_1"), SubResource("Line_suset_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_suset_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"suset_greet_otra_vez_b_1"
+speaker_id = &"suset"
+text_es = "Otra vez tú. Eso en Física se llama movimiento periódico, y en Cuba se llama cabeza dura."
+text_en = "You again. In physics that's called periodic motion, and in Cuba it's called a hard head."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_suset_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"suset_greet_otra_vez_b_2"
+speaker_id = &"suset"
+text_es = "Siéntate, que hoy no hay clases. Bueno, igual que siempre."
+text_en = "Sit down, there's no school today. Well, same as always."
+emotion = 6
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_greet_otra_vez_b_1"), SubResource("Line_suset_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_suset_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"suset_greet_otra_vez_c_1"
+speaker_id = &"suset"
+text_es = "Calculé la probabilidad de volver a verte y me dio bajita. Tengo que revisar la fórmula."
+text_en = "I calculated the odds of seeing you again and they came out low. I need to check the formula."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_suset_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"suset_greet_otra_vez_c_2"
+speaker_id = &"suset"
+text_es = "Lo que no falla es Arquímedes: lo que lleva peso de más se hunde. Vale pa' las balsas y pa' los planes quinquenales."
+text_en = "Archimedes, though, never fails: whatever carries too much weight sinks. That goes for rafts and for five-year plans."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_greet_otra_vez_c_1"), SubResource("Line_suset_greet_otra_vez_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"suset"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
 id = &"suset_talk"

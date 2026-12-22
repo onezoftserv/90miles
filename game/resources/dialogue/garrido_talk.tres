@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_garrido_greet_1"]
 script = ExtResource("3_line")
@@ -189,8 +190,76 @@ script = ExtResource("2_state")
 state = &"bribe_prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_bribe_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"garrido"
+
+[sub_resource type="Resource" id="Line_garrido_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_otra_vez_1"
+speaker_id = &"garrido"
+text_es = "Buenos días. Usted ya figura en mis registros. Proceda a no alarmarse, igual que la vez anterior."
+text_en = "Good morning. You already appear in my records. Proceed not to be alarmed, as on the previous occasion."
+
+[sub_resource type="Resource" id="Line_garrido_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"garrido_greet_otra_vez_2"
+speaker_id = &"garrido"
+text_es = "La langosta sigue siendo patrimonio del Estado: portarla es decomiso y multa. Al que corre se le aplica la lancha. Al que abona por adelantado, en la mano, ese día no se le inspecciona."
+text_en = "The lobster is still State property: carrying it means confiscation and a fine. Whoever runs has the patrol boat applied. Whoever settles in advance, in hand, is not inspected that day."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_otra_vez_1"), SubResource("Line_garrido_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_garrido_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_otra_vez_b_1"
+speaker_id = &"garrido"
+text_es = "Inspector Garrido. Se omite la presentación: ya consta."
+text_en = "Inspector Garrido. The introduction is waived: it is already on record."
+
+[sub_resource type="Resource" id="Line_garrido_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"garrido_greet_otra_vez_b_2"
+speaker_id = &"garrido"
+text_es = "Le recuerdo la norma. Portar langosta: decomiso y multa. Correr: la lancha. Abonar la multa por adelantado, en la mano: ese día no inspecciono."
+text_en = "I remind you of the regulation. Carrying lobster: confiscation and a fine. Running: the patrol boat. Settling the fine in advance, in hand: that day I do not inspect."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_otra_vez_b_1"), SubResource("Line_garrido_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_garrido_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_otra_vez_c_1"
+speaker_id = &"garrido"
+text_es = "Otra vez usted. Saludar con reincidencia todavía no es infracción. Ya envié la propuesta."
+text_en = "You again. Habitual greeting is not yet an infraction. I have already submitted the proposal."
+
+[sub_resource type="Resource" id="Line_garrido_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"garrido_greet_otra_vez_c_2"
+speaker_id = &"garrido"
+text_es = "La norma no ha variado: al que porta langosta se le decomisa y se le multa, el que corre conoce la lancha, y al que abona por adelantado, en la mano, ese día no lo veo."
+text_en = "The regulation has not changed: whoever carries lobster loses it and is fined, whoever runs meets the patrol boat, and whoever settles in advance, in hand, I do not see that day."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_otra_vez_c_1"), SubResource("Line_garrido_greet_otra_vez_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"garrido"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
 id = &"garrido_talk"

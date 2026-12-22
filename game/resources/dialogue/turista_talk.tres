@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_turista_greet_1"]
 script = ExtResource("3_line")
@@ -178,8 +179,80 @@ script = ExtResource("2_state")
 state = &"prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_turista_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"turista"
+
+[sub_resource type="Resource" id="Line_turista_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"turista_greet_otra_vez_1"
+speaker_id = &"turista"
+text_es = "¡Hola otra vez! Yo todavía soy Gary. Ahora yo estoy más asado."
+text_en = "Hello again! I am still Gary. Now I am more roasted."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_turista_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"turista_greet_otra_vez_2"
+speaker_id = &"turista"
+text_es = "Once días aquí. Siempre son once. Yo creo que el hotel no cobra el doce."
+text_en = "Eleven days here. It is always eleven. I think the hotel does not charge for the twelfth."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_greet_otra_vez_1"), SubResource("Line_turista_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_turista_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"turista_greet_otra_vez_b_1"
+speaker_id = &"turista"
+text_es = "¡Yo conozco esta cara! Tú trabajas aquí, ¿verdad? ¿No? Entonces, ¿por qué vienes tanto?"
+text_en = "I know this face! You work here, right? No? Then why do you come so much?"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_turista_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"turista_greet_otra_vez_b_2"
+speaker_id = &"turista"
+text_es = "La toalla, todavía no. Yo hice una queja. Ahora el cangrejo tiene la queja."
+text_en = "The towel, not yet. I made a complaint. Now the crab has the complaint."
+emotion = 6
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_greet_otra_vez_b_1"), SubResource("Line_turista_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_turista_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"turista_greet_otra_vez_c_1"
+speaker_id = &"turista"
+text_es = "¡Ah, cliente frecuente, como yo! ¿Tú ya tienes los puntos?"
+text_en = "Ah, a frequent guest, like me! You have the points already?"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_turista_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"turista_greet_otra_vez_c_2"
+speaker_id = &"turista"
+text_es = "Yo recomiendo el coco. Yo no tengo coco. La cocina es la palma, y la palma es muy alta."
+text_en = "I recommend the coconut. I have no coconut. The kitchen is the palm, and the palm is very tall."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_greet_otra_vez_c_1"), SubResource("Line_turista_greet_otra_vez_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"turista"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_turista_el_coco_offer"), SubResource("State_turista_el_coco_active"), SubResource("State_turista_el_coco_done"), SubResource("State_turista_el_coco_after"), SubResource("State_turista_el_coco_met_after"), SubResource("State_turista_el_coco_prompt"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_turista_el_coco_offer"), SubResource("State_turista_el_coco_active"), SubResource("State_turista_el_coco_done"), SubResource("State_turista_el_coco_after"), SubResource("State_turista_el_coco_met_after"), SubResource("State_turista_el_coco_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
 id = &"turista_talk"

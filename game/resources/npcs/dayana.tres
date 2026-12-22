@@ -133,3 +133,4 @@ ending_roles = Array[ExtResource("5_role")]([SubResource("Role_phone"), SubResou
 id = &"dayana"
 name_es = "Dayana"
 name_en = "Dayana"
+remembers_across_runs = true

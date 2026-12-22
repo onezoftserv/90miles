@@ -171,8 +171,8 @@ amount = 4.0
 script = ExtResource("3_line")
 id = &"tito_greet_de_siempre_1"
 speaker_id = &"tito"
-text_es = "¡Mi mejor cliente! Bueno, el único que repite. Voy a poner tu foto en el portal, cuando tenga portal."
-text_en = "My best customer! Well, the only one who comes back. I'll hang your photo in my doorway, once I have a doorway."
+text_es = "¡Mi visita más fiel! Bueno, la única que repite. Voy a poner tu foto en el portal, cuando tenga portal."
+text_en = "My most loyal visitor! Well, the only one who comes back. I'll hang your photo in my doorway, once I have a doorway."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_tito_greet_de_siempre_2"]
@@ -199,8 +199,8 @@ ref_id = &"tito"
 script = ExtResource("3_line")
 id = &"tito_greet_otra_vez_1"
 speaker_id = &"tito"
-text_es = "¡Epa! Yo a ti te conozco. ¿Aquello que te llevaste salió bueno? No me digas: aquí no hay devoluciones."
-text_en = "Hey! I know you. That thing you took, was it any good? Don't tell me: no returns here."
+text_es = "¡Epa! Yo a ti te conozco. ¿Vienes a devolver algo? No me digas: aquí no hay devoluciones, ni aunque no te hayas llevao na'."
+text_en = "Hey! I know you. Here to return something? Don't tell me: no returns here, not even if you never took a thing."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tito_greet_otra_vez_2"]
@@ -208,7 +208,7 @@ script = ExtResource("3_line")
 id = &"tito_greet_otra_vez_2"
 speaker_id = &"tito"
 text_es = "El precio, eso sí, es de desconocido: cada viaje se empieza de cero. Regálame algo y se me refresca la memoria."
-text_en = "The price, mind you, is a stranger's: every trip starts from zero. Give me something and my memory comes back."
+text_en = "But you still get the stranger's price: every trip we start from scratch. Give me a little something and it'll refresh my memory."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
@@ -218,8 +218,77 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_otra_vez_1"), SubResource("Line_tito_greet_otra_vez_2")])
 
+[sub_resource type="Resource" id="Line_tito_greet_de_siempre_b_1"]
+script = ExtResource("3_line")
+id = &"tito_greet_de_siempre_b_1"
+speaker_id = &"tito"
+text_es = "¡Llegaron mis clientes! Así, en plural, que se oye mejor."
+text_en = "My customers are here! Plural: it sounds better."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tito_greet_de_siempre_b_2"]
+script = ExtResource("3_line")
+id = &"tito_greet_de_siempre_b_2"
+speaker_id = &"tito"
+text_es = "De palabra te rebajo lo que quieras. El precio baja con regalito, como siempre."
+text_en = "Just talking, I'll knock off as much as you like. The real price only drops with a little gift, as always."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_de_siempre_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_de_siempre_b_1"), SubResource("Line_tito_greet_de_siempre_b_2")])
+
+[sub_resource type="Resource" id="Line_tito_greet_de_siempre_c_1"]
+script = ExtResource("3_line")
+id = &"tito_greet_de_siempre_c_1"
+speaker_id = &"tito"
+text_es = "Contigo no hace falta el pregón. Pero lo grito igual, que se me oxida la garganta: ¡vayaaa!"
+text_en = "With you I don't need to shout my wares. I'll do it anyway, or my throat rusts: come and get iiit!"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tito_greet_de_siempre_c_2"]
+script = ExtResource("3_line")
+id = &"tito_greet_de_siempre_c_2"
+speaker_id = &"tito"
+text_es = "Mira sin pena. Y si me regalas algo, me acuerdo de que somos amigos."
+text_en = "Look all you like. And if you give me something, I'll remember we're friends."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_de_siempre_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_de_siempre_c_1"), SubResource("Line_tito_greet_de_siempre_c_2")])
+
+[sub_resource type="Resource" id="Line_tito_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"tito_greet_otra_vez_b_1"
+speaker_id = &"tito"
+text_es = "¡Epa, tú de nuevo! Te iba a guardar lo mejor, pero lo mejor se vendió. Queda lo bueno."
+text_en = "Hey, you again! I was going to save you the best, but the best got sold. What's left is good."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tito_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"tito_greet_otra_vez_b_2"
+speaker_id = &"tito"
+text_es = "Lo de antes no cuenta, que aquí la confianza se vence cada viaje. Con un regalito se renueva."
+text_en = "Last time doesn't count: around here trust expires every trip. A little gift renews it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_otra_vez_b_1"), SubResource("Line_tito_greet_otra_vez_b_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tito"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b")])
 id = &"tito_talk"

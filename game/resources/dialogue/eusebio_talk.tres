@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_eusebio_greet_1"]
 script = ExtResource("3_line")
@@ -196,8 +197,79 @@ script = ExtResource("2_state")
 state = &"tribute_prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_tribute_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"eusebio"
+
+[sub_resource type="Resource" id="Line_eusebio_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_otra_vez_1"
+speaker_id = &"eusebio"
+text_es = "Compañero, usted ya tiene página propia en mi libreta. Por los dos lados."
+text_en = "Compañero, you have a page of your own in my notebook by now. Both sides."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_eusebio_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_otra_vez_2"
+speaker_id = &"eusebio"
+text_es = "La vista me sigue fallando, gracias a Dios: con un detallito al día miro pa'l otro lao. Si no, cuando pase la lancha, levanto la mano."
+text_en = "My eyes are still failing, thank God: with a little something each day I look the other way. If not, when the patrol boat passes, I raise my hand."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_otra_vez_1"), SubResource("Line_eusebio_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_eusebio_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_otra_vez_b_1"
+speaker_id = &"eusebio"
+text_es = "Volvió. Lo apunté antes de que llegara, pa' adelantar trabajo."
+text_en = "You're back. I wrote it down before you got here, to get ahead on the work."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_eusebio_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_otra_vez_b_2"
+speaker_id = &"eusebio"
+text_es = "La tarifa es la misma: un detallito diario pa' mis cataratas. Sin detallito yo veo la lancha y la lancha me ve la mano."
+text_en = "The rate is the same: a little something a day for my cataracts. Without it, I see the patrol boat and the patrol boat sees my hand."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_otra_vez_b_1"), SubResource("Line_eusebio_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_eusebio_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_otra_vez_c_1"
+speaker_id = &"eusebio"
+text_es = "Una cara conocida. No se ofenda, compañero: a las caras conocidas las vigilo con cariño."
+text_en = "A familiar face. No offense, compañero: familiar faces I watch with affection."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_eusebio_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_otra_vez_c_2"
+speaker_id = &"eusebio"
+text_es = "Ya usted sabe: con un detallito al día no veo ni mi propia casa. Sin él, pasa la lancha y levanto la mano."
+text_en = "You know how it works: with a little something each day I can't even see my own house. Without it, the patrol boat passes and I raise my hand."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_otra_vez_c_1"), SubResource("Line_eusebio_greet_otra_vez_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"eusebio"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
 id = &"eusebio_talk"

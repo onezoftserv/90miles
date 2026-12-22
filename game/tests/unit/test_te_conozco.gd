@@ -7,13 +7,21 @@ extends GutTest
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const RAMON: StringName = &"ramon"
 const RODRIGUEZ: StringName = &"rodriguez"
-## Everybody who greets by it, with the dialogue that says it.
+## caras-conocidas: everybody who greets by it, with the dialogue that says it, and how many ways they have to
+## greet a face they know.
 const PEOPLE: Dictionary[StringName, StringName] = {
 	&"ramon": &"ramon_talk", &"caridad": &"caridad_talk", &"fefa": &"fefa_talk", &"mirta": &"mirta_talk",
 	&"tito": &"tito_talk", &"el_loco": &"el_loco_talk", &"rosita": &"rosita_talk",
-	&"rodriguez": &"beat_la_captura",
+	&"rodriguez": &"beat_la_captura", &"yamile": &"yamile_talk", &"suset": &"suset_talk",
+	&"turista": &"turista_talk", &"yoyo": &"yoyo_talk", &"garrido": &"garrido_talk", &"eusebio": &"eusebio_talk",
+	&"senora_del_cayo": &"senora_del_cayo_talk", &"los_del_motor": &"los_del_motor_talk",
+	&"otros_balseros": &"otros_balseros_talk", &"el_chino": &"el_chino_talk", &"dayana": &"dayana_talk",
+	&"alfredo": &"alfredo_talk", &"marisol": &"marisol_talk", &"papo": &"papo_talk", &"tania": &"tania_talk",
+	&"tomas": &"tomas_talk", &"yunior": &"yunior_talk", &"yusnavy": &"yusnavy_talk",
 }
 const RUN_SEED: int = 7
+## Who speaks in whole words: the teacher, the inspector on duty and Gary, who learned them from a book.
+const WHOLE_WORDS: Array[StringName] = [&"caridad", &"garrido", &"turista"]
 const TEXTBOOK: Array[String] = [" para ", " nada ", " todo ", " todos ", " está ", " estoy ", " estás "]
 
 var settings_path: String = UserTmp.path("test_te_conozco_settings.cfg")
@@ -88,7 +96,7 @@ func test_everyone_who_remembers_has_a_greeting_for_it_in_both_languages() -> vo
 					assert_lte(ScenePanel.wrap_count(line.text_es), NpcTalkPanel.MAX_LINES, "%s fits the panel" % line.id)
 					assert_lte(ScenePanel.wrap_count(line.text_en), NpcTalkPanel.MAX_LINES, "%s fits the panel in English" % line.id)
 					for word: String in TEXTBOOK:
-						assert_false((" %s " % line.text_es.to_lower()).contains(word), "%s: '%s'" % [line.id, word])
+						assert_false(not WHOLE_WORDS.has(id) and (" %s " % line.text_es.to_lower()).contains(word), "%s: '%s'" % [line.id, word])
 		assert_gt(asked, 0, "%s greets a face they know" % id)
 
 
@@ -172,7 +180,7 @@ func test_rodriguez_counts_the_runs_he_caught_and_opens_so() -> void:
 
 
 func test_a_claim_is_checked() -> void:
-	var ids := PackedStringArray(["ramon", "nobody", "papo", "tito", "mirta"])
+	var ids := PackedStringArray(["ramon", "nobody", "lancheros", "tito", "mirta"])
 	var known := Conocidos.checked(ids, PackedInt32Array([100000, 3, 3, -2]))
 	assert_eq(known, {RAMON: Conocidos.MAX_TIMES} as Dictionary[StringName, int])
 

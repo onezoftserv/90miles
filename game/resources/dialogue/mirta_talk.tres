@@ -170,8 +170,8 @@ amount = 4.0
 script = ExtResource("3_line")
 id = &"mirta_greet_de_siempre_1"
 speaker_id = &"mirta"
-text_es = "Mira quién viene. Contigo los pargos ya ni se espantan, y eso que 'tán secos."
-text_en = "Look who's here. The snappers don't even flinch at you anymore, and they're dried."
+text_es = "Mira quién viene. Visita fija, aquí, las moscas y tú. Y a ti no te espanto."
+text_en = "Look who's here. My only regulars are the flies and you. And you I don't swat."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_mirta_greet_de_siempre_2"]
@@ -216,8 +216,75 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_otra_vez_1"), SubResource("Line_mirta_greet_otra_vez_2")])
 
+[sub_resource type="Resource" id="Line_mirta_greet_de_siempre_b_1"]
+script = ExtResource("3_line")
+id = &"mirta_greet_de_siempre_b_1"
+speaker_id = &"mirta"
+text_es = "Tú de nuevo. Ya no te vigilo las manos: te las cuento, por costumbre."
+text_en = "You again. I don't watch your hands anymore: I count them, out of habit."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_mirta_greet_de_siempre_b_2"]
+script = ExtResource("3_line")
+id = &"mirta_greet_de_siempre_b_2"
+speaker_id = &"mirta"
+text_es = "Fiar, no le fío ni al sol, y mira que ese trabaja conmigo. Enséñame lo que traes."
+text_en = "Credit? I don't even give it to the sun, and he works with me. Show me what you've got."
+
+[sub_resource type="Resource" id="State_greet_de_siempre_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_de_siempre_b_1"), SubResource("Line_mirta_greet_de_siempre_b_2")])
+
+[sub_resource type="Resource" id="Line_mirta_greet_de_siempre_c_1"]
+script = ExtResource("3_line")
+id = &"mirta_greet_de_siempre_c_1"
+speaker_id = &"mirta"
+text_es = "¡Por fin! Llevo el día hablando con un pargo, y me da la razón en to'. Qué aburrimiento."
+text_en = "Finally! I've been talking to a snapper all day, and it agrees with everything I say. So boring."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_mirta_greet_de_siempre_c_2"]
+script = ExtResource("3_line")
+id = &"mirta_greet_de_siempre_c_2"
+speaker_id = &"mirta"
+text_es = "Anda, enséñame qué traes en la mano, que si nos ponemos a conversar se me pasa el pescao."
+text_en = "Come on, show me what's in your hand: if you and I start chatting, my fish will spoil."
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet_de_siempre_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_de_siempre_c_1"), SubResource("Line_mirta_greet_de_siempre_c_2")])
+
+[sub_resource type="Resource" id="Line_mirta_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"mirta_greet_otra_vez_b_1"
+speaker_id = &"mirta"
+text_es = "¿Otra vez por aquí? Bien. El que vuelve al lugar de los hechos es porque no se llevó na'."
+text_en = "Back again? Good. Anybody who returns to the scene of the crime didn't take a thing."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_mirta_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"mirta_greet_otra_vez_b_2"
+speaker_id = &"mirta"
+text_es = "La regla es la misma: ni fiao ni regalao, cambiao. A ver, ¿qué traes en la mano?"
+text_en = "Same rule: no credit, no gifts, we swap. Let's see, what have you got in your hand?"
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_otra_vez_b_1"), SubResource("Line_mirta_greet_otra_vez_b_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"mirta"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b")])
 id = &"mirta_talk"

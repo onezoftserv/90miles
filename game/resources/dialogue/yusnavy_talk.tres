@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
 [ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_yusnavy_greet_1"]
 script = ExtResource("3_line")
@@ -343,8 +344,96 @@ script = ExtResource("2_state")
 state = &"ending_deck"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_deck")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"yusnavy"
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_otra_vez_1"
+speaker_id = &"yusnavy"
+text_es = "¡El zurdo al box, y tú otra vez en las gradas! Así sí se puede lanzar."
+text_en = "The lefty's on the mound, and you're back in the stands! Now a guy can really pitch."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_otra_vez_2"
+speaker_id = &"yusnavy"
+text_es = "La visa sigue sin llegar, compadre, pero por lo menos ya tengo público."
+text_en = "Still no visa, compadre, but at least now I've got a crowd."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_greet_otra_vez_1"), SubResource("Line_yusnavy_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_otra_vez_b_1"
+speaker_id = &"yusnavy"
+text_es = "Compadre, a ti yo te conozco el swing: tú le tiras a to' lo que se mueve."
+text_en = "Compadre, I know your swing: you go after anything that moves."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_otra_vez_b_2"
+speaker_id = &"yusnavy"
+text_es = "Yusnavy once, gaviotas cero. El ponche de hoy va dedicao."
+text_en = "Yusnavy eleven, gulls nothing. Today's strikeout is dedicated to you."
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_greet_otra_vez_b_1"), SubResource("Line_yusnavy_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_otra_vez_c_1"
+speaker_id = &"yusnavy"
+text_es = "¡Extrainning! Cuando tú apareces es que el juego no se ha acabao."
+text_en = "Extra innings! When you show up, it means the game's not over."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_otra_vez_c_2"
+speaker_id = &"yusnavy"
+text_es = "El brazo 'tá entero y la gaviota 'tá nerviosa. ¿Qué más quiere un lanzador?"
+text_en = "The arm's fine and the gull's nervous. What more could a pitcher want?"
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_greet_otra_vez_c_1"), SubResource("Line_yusnavy_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_join_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_join_2"
+speaker_id = &"yusnavy"
+text_es = "Fírmame, que salgo barato. Piedra pa'l que se te acerque y soga pa'l que se caiga al agua, diez brazadas pa' fuera. Eso sí: de nadar, poquito. Este brazo no se moja sin contrato."
+text_en = "Sign me, I come cheap. A rock for whoever comes near you and a rope for whoever goes in the water, ten strokes out. Just go easy on the swimming: this arm doesn't get wet without a contract."
+emotion = 1
+
+[sub_resource type="Resource" id="State_join_2"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_join_2")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2")])
 id = &"yusnavy_talk"

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
 [ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_papo_greet_1"]
 script = ExtResource("3_line")
@@ -345,8 +346,96 @@ script = ExtResource("2_state")
 state = &"ending_deck"
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_deck")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"papo"
+
+[sub_resource type="Resource" id="Line_papo_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"papo_greet_otra_vez_1"
+speaker_id = &"papo"
+text_es = "¿Otra vez tú, mijo? Siéntate. Esta lancha ya te conoce, y tampoco arranca."
+text_en = "You again, mijo? Sit down. This launch knows you by now, and it still won't start."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"papo_greet_otra_vez_2"
+speaker_id = &"papo"
+text_es = "Papo, el de las guaguas. Lo que no tiene arreglo lo arreglo con alambre. Lo que sí tiene, también."
+text_en = "Papo, the guagua guy. What can't be fixed I fix with wire. What can be fixed, same thing."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_greet_otra_vez_1"), SubResource("Line_papo_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_papo_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"papo_greet_otra_vez_b_1"
+speaker_id = &"papo"
+text_es = "Mira, llegó mi cliente fijo. Te cobro lo mismo de la otra vez: na'."
+text_en = "Look, my regular's here. I'll charge you the same as last time: nothing."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_papo_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"papo_greet_otra_vez_b_2"
+speaker_id = &"papo"
+text_es = "Yo sigo en lo mío: sin pieza, sin guagua y sin jefe. Al jefe no lo extraño."
+text_en = "I'm still at it: no parts, no guagua and no boss. The boss I don't miss."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_greet_otra_vez_b_1"), SubResource("Line_papo_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_papo_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"papo_greet_otra_vez_c_1"
+speaker_id = &"papo"
+text_es = "Yo sabía que volvías. Las tuercas también se van rodando, y siempre paran debajo del mismo carro."
+text_en = "I knew you'd be back. Lug nuts roll away too, and they always end up under the same car."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_papo_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"papo_greet_otra_vez_c_2"
+speaker_id = &"papo"
+text_es = "Acomódate, mijo. Y si traes ron, acomódate más cerca."
+text_en = "Make yourself comfortable, mijo. And if you've got rum, make yourself comfortable a little closer."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_greet_otra_vez_c_1"), SubResource("Line_papo_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Line_papo_join_2"]
+script = ExtResource("3_line")
+id = &"papo_join_2"
+speaker_id = &"papo"
+text_es = "Mira, yo arreglo lo que se rompa y tú cargas lo que pese. Donde vayas tú, voy yo. Con una condición: que el pomo no se me vacíe, ¿oíste?"
+text_en = "Look, I fix whatever breaks and you haul whatever's heavy. Where you go, I go. On one condition: my flask doesn't run low, you hear?"
+emotion = 1
+
+[sub_resource type="Resource" id="State_join_2"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_join_2")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2")])
 id = &"papo_talk"

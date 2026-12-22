@@ -553,8 +553,79 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed")]
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_chat_storm_passed_1"), SubResource("Line_otros_balseros_chat_storm_passed_2")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"otros_balseros"
+
+[sub_resource type="Resource" id="Line_otros_balseros_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_greet_otra_vez_1"
+speaker_id = &"otros_balseros"
+text_es = "¡Epa, familia, tú otra vez! Ven, que te guardamos el puesto en la cola de la sombra."
+text_en = "Hey, family, you again! Come on, we saved your place in the line for the shade."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_otros_balseros_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_greet_otra_vez_2"
+speaker_id = &"otros_balseros"
+text_es = "Lo mismo de siempre: los cocos son del que llegue primero, y lo que tenemos ahí amontonao se cambia, si traes algo."
+text_en = "Same as always: the coconuts belong to whoever gets there first, and what's in that pile we'll swap, if you've got something."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_greet_otra_vez_1"), SubResource("Line_otros_balseros_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_greet_otra_vez_b_1"
+speaker_id = &"otros_balseros"
+text_es = "¡Mira quién flota! Mi socio decía que eras un espejismo. Yo le dije: los espejismos no saludan."
+text_en = "Look who's afloat! My buddy said you were a mirage. I told him: mirages don't say hello."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_otros_balseros_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_greet_otra_vez_b_2"
+speaker_id = &"otros_balseros"
+text_es = "Los cocos, del que llegue primero. Lo del montón se cambia, no se fía, que el mar no da comprobante. ¿Qué traes?"
+text_en = "Coconuts go to whoever gets there first. What's in the pile we swap, no credit: the sea gives no receipts. What have you got?"
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_greet_otra_vez_b_1"), SubResource("Line_otros_balseros_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_greet_otra_vez_c_1"
+speaker_id = &"otros_balseros"
+text_es = "¡Epa! Tanta agua que hay, y siempre caemos en el mismo cayo. Es que el mapa también lo hizo mi primo, el peluquero."
+text_en = "Hey! So much water out there, and we always land on the same cay. My cousin the hairdresser drew the map too."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_otros_balseros_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_greet_otra_vez_c_2"
+speaker_id = &"otros_balseros"
+text_es = "Si traes algo, lo que 'tá ahí amontonao se cambia. Los cocos no, que esos son del que llegue primero, y mi socio duerme debajo de la mata."
+text_en = "If you've got something, we'll swap you for what's in that pile. Not the coconuts: those go to whoever gets there first, and my buddy sleeps under the palm."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_greet_otra_vez_c_1"), SubResource("Line_otros_balseros_greet_otra_vez_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"otros_balseros"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
 id = &"otros_balseros_talk"

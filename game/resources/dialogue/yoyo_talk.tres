@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_yoyo_greet_1"]
 script = ExtResource("3_line")
@@ -191,8 +192,79 @@ script = ExtResource("2_state")
 state = &"parts_prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_parts_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"yoyo"
+
+[sub_resource type="Resource" id="Line_yoyo_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"yoyo_greet_otra_vez_1"
+speaker_id = &"yoyo"
+text_es = "¡Psst! Ah, eres tú. Por poco me tiro al agua, y yo me hice lanchero porque no sé nadar."
+text_en = "Psst! Oh, it's you. I nearly jumped overboard, and I became a boatman because I can't swim."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_yoyo_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"yoyo_greet_otra_vez_2"
+speaker_id = &"yoyo"
+text_es = "El motor sigue igualito: tres piezas y te remolco un buen tramo. Una batería o un motor valen por dos. Y cuando el sol toque el agua, me voy."
+text_en = "The motor hasn't changed: three parts and I'll tow you a good stretch. A battery or a motor counts for two. And when the sun touches the water, I'm gone."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_greet_otra_vez_1"), SubResource("Line_yoyo_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_yoyo_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"yoyo_greet_otra_vez_b_1"
+speaker_id = &"yoyo"
+text_es = "Baja la voz, que ya nos conocemos y eso es un agravante."
+text_en = "Keep your voice down: we know each other now, and that makes it worse in court."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yoyo_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"yoyo_greet_otra_vez_b_2"
+speaker_id = &"yoyo"
+text_es = "Lo mismo de siempre: tráeme tres piezas, y si es batería o motor vale por dos. Te llevo a remolque, pero antes de que el sol toque el agua."
+text_en = "Same as always: bring me three parts, and a battery or a motor counts for two. I'll tow you, but only before the sun touches the water."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_greet_otra_vez_b_1"), SubResource("Line_yoyo_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_yoyo_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"yoyo_greet_otra_vez_c_1"
+speaker_id = &"yoyo"
+text_es = "Mira quién es. El motor también se alegra de verte: acaba de botar una tuerca."
+text_en = "Look who it is. The motor's glad to see you too: it just spat out a nut."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yoyo_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"yoyo_greet_otra_vez_c_2"
+speaker_id = &"yoyo"
+text_es = "Ya tú sabes el precio del remolque: tres piezas, y la batería o el motor cuentan doble. Cuando el sol toque el agua me voy, contigo atrás o a remo."
+text_en = "You know what the tow costs: three parts, and a battery or a motor counts double. When the sun touches the water I'm off, with you behind me or on the oars."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_greet_otra_vez_c_1"), SubResource("Line_yoyo_greet_otra_vez_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yoyo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
 id = &"yoyo_talk"

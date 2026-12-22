@@ -399,8 +399,132 @@ script = ExtResource("2_state")
 state = &"ending_deck"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_deck")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"el_chino"
+
+[sub_resource type="Resource" id="Line_el_chino_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_otra_vez_1"
+speaker_id = &"el_chino"
+text_es = "¡Shhh! Agáchate… Ah, eres tú, socio. Agáchate igual, que la lancha no sabe que somos amistades."
+text_en = "Shhh! Get down… Oh, it's you, socio. Get down anyway, the patrol boat doesn't know we're friends."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_el_chino_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_otra_vez_2"
+speaker_id = &"el_chino"
+text_es = "El Chino, el de las tarjetas. Te guardé una hora de internet. Lo que falta es el internet."
+text_en = "El Chino, the card guy. I saved you an hour of internet. All that's missing is the internet."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_otra_vez_1"), SubResource("Line_el_chino_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_otra_vez_b_1"
+speaker_id = &"el_chino"
+text_es = "Quieto ahí. Esa cara yo la conozco. ¿De la cola del pollo? ¿Del parque? ¿De otro cayo? No me digas, que es mejor no saber."
+text_en = "Hold it. I know that face. The chicken line? The park? Another cay? Don't tell me, it's better not to know."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_el_chino_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_otra_vez_b_2"
+speaker_id = &"el_chino"
+text_es = "La lancha pasó dos veces ya. Habla bajito, socio, como si no nos conociéramos."
+text_en = "The patrol boat's been by twice already. Talk low, socio, like we've never met."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_otra_vez_b_1"), SubResource("Line_el_chino_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_otra_vez_c_1"
+speaker_id = &"el_chino"
+text_es = "¡Shhh! Otra vez tú. O tú me sigues, asere, o este mar es más chiquito que mi solar."
+text_en = "Shhh! You again. Either you're following me, asere, or this sea is smaller than my tenement."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_chino_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_otra_vez_c_2"
+speaker_id = &"el_chino"
+text_es = "Métete aquí conmigo. El escondite es pa' uno, pero en un almendrón se ha visto peor."
+text_en = "Squeeze in here with me. The hideout's for one, but I've seen worse in an almendrón."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_otra_vez_c_1"), SubResource("Line_el_chino_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_greet_raices_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_raices_otra_vez_1"
+speaker_id = &"el_chino"
+text_es = "¡Shhh! Métete en el mangle, socio, que al lao mío queda un huequito. La lancha subió por el caño dos veces ya."
+text_en = "Shhh! Into the mangrove, socio, there's a little spot left next to me. The patrol boat's been up the channel twice already."
+emotion = 4
+
+[sub_resource type="Resource" id="State_greet_raices_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_mangrove"), SubResource("Condition_otra_vez")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_raices_otra_vez_1"), SubResource("Line_el_chino_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_greet_raices_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_raices_otra_vez_b_1"
+speaker_id = &"el_chino"
+text_es = "Entre estas raíces no me ve ni el satélite, y tú me encuentras a la primera. Pide plaza de satélite, socio."
+text_en = "In these roots not even the satellite can see me, and you find me on the first try. Go apply for the satellite's job, socio."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_chino_greet_raices_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_raices_otra_vez_b_2"
+speaker_id = &"el_chino"
+text_es = "Agáchate ahí, que la lancha anda por el caño y a mí no me queda más raíz."
+text_en = "Get down over there, the patrol boat's in the channel and I'm all out of roots."
+emotion = 4
+
+[sub_resource type="Resource" id="State_greet_raices_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_mangrove"), SubResource("Condition_otra_vez")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_raices_otra_vez_b_1"), SubResource("Line_el_chino_greet_raices_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_join_2"]
+script = ExtResource("3_line")
+id = &"el_chino_join_2"
+speaker_id = &"el_chino"
+text_es = "Yo voy contigo, socio, si tú sabes salir. Te pago en experiencia: diez años sin que me agarren. Una sola regla: de noche, candela no."
+text_en = "I'll go with you, socio, if you know the way out. I pay in experience: ten years without getting caught. Just one rule: no fire at night."
+
+[sub_resource type="Resource" id="State_join_2"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_join_2")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_raices_otra_vez"), SubResource("State_greet_raices_otra_vez_b"), SubResource("State_join_2")])
 id = &"el_chino_talk"

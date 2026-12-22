@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
 [ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_tania_greet_1"]
 script = ExtResource("3_line")
@@ -342,8 +343,95 @@ script = ExtResource("2_state")
 state = &"ending_deck"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_ending_deck")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"tania"
+
+[sub_resource type="Resource" id="Line_tania_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"tania_greet_otra_vez_1"
+speaker_id = &"tania"
+text_es = "A ti ya te tengo en la pared, en la tercera columna: «vuelve siempre». Hashtag FuenteFija."
+text_en = "I've already got you on the wall, third column: \"always comes back.\" Hashtag RegularSource."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tania_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"tania_greet_otra_vez_2"
+speaker_id = &"tania"
+text_es = "La lancha sigue pasando y yo sigo apuntando. Ya voy por la pared del fondo. Hashtag SegundoTomo."
+text_en = "The patrol boat keeps going by and I keep writing. I'm on the back wall now. Hashtag VolumeTwo."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_greet_otra_vez_1"), SubResource("Line_tania_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_tania_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"tania_greet_otra_vez_b_1"
+speaker_id = &"tania"
+text_es = "¿Tú otra vez? La Seguridad cambia de cara pa' despistar, así que tú eres de verdad. Tania, la del TocToc."
+text_en = "You again? State Security changes faces to throw you off, so you must be real. Tania, the KnockKnock one."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tania_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"tania_greet_otra_vez_b_2"
+speaker_id = &"tania"
+text_es = "Te pusiera al día, pero aquí la noticia es siempre la misma: agua por los cuatro costaos. Hashtag ÚltimaHora."
+text_en = "I'd catch you up, but the news here never changes: water on all four sides. Hashtag BreakingNews."
+emotion = 6
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_greet_otra_vez_b_1"), SubResource("Line_tania_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_tania_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"tania_greet_otra_vez_c_1"
+speaker_id = &"tania"
+text_es = "¡Al fin alguien que me sigue de verdad! De cayo en cayo, pero me sigue. Hashtag Alcance."
+text_en = "Finally, somebody who really follows me! From cay to cay, but it counts. Hashtag Reach."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tania_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"tania_greet_otra_vez_c_2"
+speaker_id = &"tania"
+text_es = "No te asomes mucho, que la lancha mira pa'cá. Yo la miro pa'llá. Hashtag EstamosAMano."
+text_en = "Don't lean out too far, the patrol boat looks in here. I look right back. Hashtag CallItEven."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_greet_otra_vez_c_1"), SubResource("Line_tania_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Line_tania_join_2"]
+script = ExtResource("3_line")
+id = &"tania_join_2"
+speaker_id = &"tania"
+text_es = "Yo voy. Te leo to' lo que haya escrito en este mar y te aviso cuándo vuelve la lancha. Pero si desembarcan, me tiro al agua: entrevistas no doy. Hashtag SinDeclaraciones."
+text_en = "I'm coming. I'll read you whatever's written on this sea and tell you when the patrol boat's due back. But if they land, I'm in the water: I don't give interviews. Hashtag NoComment."
+
+[sub_resource type="Resource" id="State_join_2"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_join_2")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2")])
 id = &"tania_talk"
