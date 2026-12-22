@@ -244,7 +244,7 @@ func work(body: PlayerBody) -> Verb:
 func _land(body: PlayerBody, count: int) -> void:
 	var short: int = count - body.inventory.add(tuning.cast_item_id, count)
 	if short > 0:
-		body.inventory.overflowed.emit(tuning.cast_item_id, short)
+		body.inventory.overflowed.emit(tuning.cast_item_id, short, -1, -1.0)
 		body.fished.emit(NO_ROOM)
 
 
