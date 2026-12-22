@@ -11,7 +11,7 @@
 ## 3. Tests
 - [x] 3.1 `test_fauna_del_cruce_solo.gd` (1 player, offline): the band map, the roll by band, the remora's theft and shoo, the bloom stinging in its lane and missing out of it, the needlefish only at night by a lit fire, the hammerhead striking only a swimmer who stays in, the whale's Ánimo and wake
 - [x] 3.2 `test_creature_content.gd` pins the five new behavior values; `test_game_shell.gd` keeps nothing off the sandbar
-- [ ] 3.3 GUT run in CI (Godot is not installed where this was written)
+- [x] 3.3 GUT run in CI (Godot is not installed where this was written) (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)
 
 ## 4. Docs
 - [x] 4.1 `docs/BESTIARY.md` rows 20, 21, 22, 24 and 25 marked built, with what is not built yet

@@ -18,7 +18,7 @@ Built on 2026-12-16 from the owner's sound pass ("Both": levels and missing soun
 ## 4. Checks
 
 - [x] 4.1 Import twice and the smoke run clean; `tools/audio` tests and `mix.py --check` clean; the touched suites pass.
-- [ ] 4.2 The full suite in CI.
+- [x] 4.2 The full suite in CI. (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)
 - [ ] 4.3 A host and a client by hand: no net test was added, because the cues read only fields that are already synced and net-tested (`test_sound_pass_net.gd`, `test_la_jauria_net.gd`, the crossing's play state).
 
 ## 5. After playing (owner)

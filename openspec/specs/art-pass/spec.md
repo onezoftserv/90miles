@@ -129,7 +129,7 @@ The island SHALL draw its terrain as tile layers built from its terrain grid, fo
 - **THEN** every tile set has no physics, navigation or occlusion layer, and the player walks across land tile edges exactly as before
 
 ### Requirement: Land edges
-A land layer's tile SHALL be picked from the state of its cell's four corners, a corner counting as land when all four cells that share it are land, so straight shores, outer and inner corners, diagonal touches and a lone land cell all join without gaps. A land tile's water side is transparent over the sea, with no water or foam of its own. Each layer counts its own kinds and those of the layers on it as land: sand every land kind, dune both dune and scrub, brush scrub only.
+A land layer's tile SHALL be picked from the state of its cell's four corners, a corner counting as land when all four cells that share it are land, so straight shores, outer and inner corners, diagonal touches and a lone land cell all join without gaps. On the sand and the dune, a cell on a one-cell stair SHALL instead take one of eight 45° slope pieces whose ends meet the corner tiles' crossing points, so the stair draws as one straight diagonal: a cell with land at one corner alone when both diagonal neighbours its line runs between are in the layer, and a cell with water at one corner alone beside such a step. Only bare ground slopes: sand with no upper layer on it and no tide pool, and dune on whole sand with no brush on it. Slopes are drawing only; the grid is unchanged. A land tile's water side is transparent over the sea, with no water or foam of its own. Each layer counts its own kinds and those of the layers on it as land: sand every land kind, dune both dune and scrub, brush scrub only.
 
 #### Scenario: Inner corner
 - **GIVEN** a land cell whose only water neighbour is to its north-west
@@ -161,6 +161,7 @@ A land layer's tile SHALL be picked from the state of its cell's four corners, a
 - **GIVEN** the sandbar built for one offline player
 - **WHEN** the sand tile of each of its shore cells is read
 - **THEN** the pixel of the tile's centre four that lies toward the cell's land is drawn, so no walkable cell's middle shows the sea
+- **AND** a stair step's slope piece is the one exception: its line passes just past the middle, within 2 px of it
 
 #### Scenario: The beach has the same lip on every side
 - **GIVEN** the sand tiles of the four straight edges and of the corners
@@ -172,6 +173,21 @@ A land layer's tile SHALL be picked from the state of its cell's four corners, a
 - **WHEN** its brush tile is drawn
 - **THEN** the bush is whole, every one of its pixels on the sand under it, with no straight cut line and no dark rim on its water side
 - **AND** where the small bush cannot fit on the sand, a smaller hand-drawn tuft stands there, whole
+
+#### Scenario: A stair draws as a 45° line
+- **GIVEN** a beach whose edge steps down one cell per row, inside the sea
+- **WHEN** its sand tiles are picked
+- **THEN** each step takes the slope piece of its land corner and the cell beside it the slope piece of its water corner, and the foam over each takes the matching slope row of the foam sheets
+
+#### Scenario: A block corner stays square
+- **GIVEN** a square block of beach
+- **WHEN** its corner cells' tiles are picked
+- **THEN** each keeps its corner tile, since its outer diagonal neighbours are sea
+
+#### Scenario: A solo sandbar's stairs slope
+- **GIVEN** the sandbar built for one offline player
+- **WHEN** its view draws the sand and the foam
+- **THEN** its stair cells draw slope pieces, each with its slope foam
 
 ### Requirement: Scrolling sea
 Water cells SHALL show one moving sea under the land layers: a seamless water texture drifting at a steady speed, with shallows drawn a palette step lighter than deep water and brackish water in a step of its own, every colour on the master palette. A weather's presentation data may raise that speed; the change eases in and out, so the water never jumps. The steps SHALL meet in a curved line that does not follow the cell squares, and each water cell's centre is drawn in its own step while the line is at rest. The sea's motion comes from its own clock, which keeps running under a solo pause, and never from simulation state; only the current weather's pace sets how fast that clock runs.
@@ -1135,7 +1151,7 @@ While the viewed player's cell is shaded (a roof, a canopy, the raft's toldo), e
 - **THEN** no streak is drawn and the thinning is at once
 
 ### Requirement: Work lands visibly
-While a thing is being worked, each peer SHALL land a tick on it soon after the work starts and then on a steady beat, from state that peer already holds: a player's timed hold where holds are run (solo and the host, for every player), the peer's own timed hold as its prompt times it, and a build or raft job whose shared progress is rising, whoever works it. A tick SHALL shift the worked thing's sprites by at most two pixels and put them back within the tuning's wobble time, SHALL throw two or three small chips in the colours of the work's material, and SHALL play the material's tick sound from the side the work is on, quieter with distance. The material SHALL be the tuning row that lists the work's prompt id; work no row lists SHALL show nothing. The camera SHALL NOT move. This SHALL work the same with exactly one player, offline. A client is not told of a teammate's timed hold that is not a build, and need not show it.
+While a thing is being worked, each peer SHALL land a tick on it soon after the work starts and then on a steady beat, from state that peer already holds: a player's timed hold where holds are run (solo and the host, for every player), the peer's own timed hold as its prompt times it, and a build or raft job whose shared progress is rising, whoever works it. A tick SHALL shift the worked thing's sprites by at most two pixels and put them back within the tuning's wobble time, SHALL throw two or three small chips in the colours of the work's material, and SHALL play the material's tick sound from the side the work is on, quieter with distance. The material SHALL be the tuning row that lists the work's prompt id; work no row lists SHALL show nothing. The camera SHALL NOT move. A client SHALL also land a teammate's timed hold from the state the host sends for that player (coop-networking "A teammate's work is shown"): the thing worked is the client's own interactable standing within 4 px of the sent place, and the material is the row for the sent prompt id. This SHALL work the same with exactly one player, offline.
 
 #### Scenario: A take-down, solo
 - **GIVEN** one offline player holding interact on a rain catcher's take-down point
@@ -1156,6 +1172,11 @@ While a thing is being worked, each peer SHALL land a tick on it soon after the 
 - **GIVEN** any tick
 - **WHEN** it lands
 - **THEN** the player's camera has not moved
+
+#### Scenario: A teammate's take-down on a client
+- **GIVEN** a host and a client, and the host's player holding interact on a rain catcher's take-down point
+- **WHEN** the client has the host's state and the first-tick time has passed
+- **THEN** the client's copy of the catcher ticks in wood
 
 ### Requirement: A joiner sees no old work land
 A peer SHALL land no tick for build progress made before it held that build's state. A client SHALL read a synced build or raft job's progress for its work tells only once the host's state for that site has reached it, and the first progress it reads SHALL only seed. The host and a solo player hold every site's state. This SHALL work the same with exactly one player, offline.
@@ -2126,3 +2147,34 @@ A swimmer who clings to a raft's inner tube, or has an inner tube in hand, SHALL
 #### Scenario: A plain swimmer
 - **WHEN** a swimmer holds no tube
 - **THEN** only the ring is drawn
+
+### Requirement: The smugglers' boat beached beside them
+Every peer SHALL draw the smugglers' go-fast boat beached on the sand beside their figure, side-on with its bow toward them and its stern toward the nearer water along their row (east when both are as near or there is none), from frames of its own sheet in the master palette, outlined in black. It SHALL show only while their figure shows and go when they leave. Drawing it never changes any state, and the same holds with exactly 1 player, offline.
+
+#### Scenario: It lies toward the water
+- **GIVEN** a crew standing on a beach with shallows 2 tiles to their west and none nearer to the east
+- **WHEN** their boat is drawn
+- **THEN** it lies west of them, its bow toward them
+
+#### Scenario: A solo player sees it only by night
+- **GIVEN** a single offline player on the far island where the smugglers stand
+- **WHEN** the night comes, then the day, then the night again
+- **THEN** the boat shows by night beside them and not by day, and it goes when they shove off
+
+### Requirement: The last drawn shapes have frames
+The tracks, a burning flare, a carried flame, the secret cay's glint and the broken compass SHALL each be drawn from frames of their own sheet, one still frame per look, in the master palette: the tracks by kind and the nearest of eight ways, the flare and the flame in two frames each, the glint small and full, and the compass's dial with sixteen needle frames. Drawing never changes their state, and the same holds with exactly 1 player, offline.
+
+#### Scenario: A track points the way
+- **GIVEN** an ambush track whose trail runs north
+- **WHEN** it is drawn
+- **THEN** it draws `ambush_n`, a frame of the tracks sheet
+
+#### Scenario: The needle turns
+- **GIVEN** the broken compass
+- **WHEN** its needle points south
+- **THEN** it draws the dial and `needle_4`
+
+#### Scenario: A solo player at night
+- **GIVEN** a single offline player, a catch track, a burning flare and a lamp in hand
+- **WHEN** they are drawn
+- **THEN** each draws a frame of its own sheet and none of their state changes

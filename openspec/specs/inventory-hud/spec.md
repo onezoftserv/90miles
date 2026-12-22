@@ -234,12 +234,12 @@ Pressing interact when this peer's candidate is a workbench SHALL open the craft
 - **THEN** the list opens on the press and closes when they leave reach, and the clock kept running
 
 ### Requirement: Crafting list contents
-The list SHALL show every known workbench recipe and every known build-site recipe whose output is a structure, sorted by each recipe's list order from its recipe file (lower first) and, within one order, by Spanish name. The structures a new player needs first carry the lowest orders (the fire, then the rain catcher), so the list opens with "Fogata" highlighted however many item recipes the bench offers; a recipe that sets no order sorts after them. The highlighted row lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido: <tool phrase>". Anything carried fewer times than needed is dimmed; the speed-up tool never is. A workbench recipe missing anything is dimmed; a build-site row never is. Solo the same.
+The list SHALL show every known workbench recipe and every known build-site recipe whose output is a structure, sorted by each recipe's list order from its recipe file (lower first) and, within one order, by Spanish name. The structures a new player needs first carry the lowest orders (the fire, then the rain catcher), so the list opens with "Fogata" highlighted however many item recipes the bench offers; a recipe that sets no order sorts after them. The highlighted row lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido con: <tool>", the first item by Spanish name that has the capability. Anything carried fewer times than needed is dimmed; the speed-up tool never is. A workbench recipe missing anything is dimmed; a build-site row never is. The panel's last line names the keys that move the highlight and make the recipe, for the device in use ("[↑/↓] Mover  [E] Hacer"). Solo the same.
 
 #### Scenario: The sandbar's list
 - **GIVEN** a solo player at the hut's workbench carrying 3 driftwood and no tinder
 - **WHEN** the list opens
-- **THEN** it reads "Fogata" then "Recogedor de lluvia" and after them the item recipes by Spanish name, and with "Fogata" highlighted it shows "3/3 Madera de la costa", a dimmed "0/1 Yesca" and "Más rápido: prender candela", and the "Fogata" row itself is not dimmed
+- **THEN** it reads "Fogata" then "Recogedor de lluvia" and after them the item recipes by Spanish name, and with "Fogata" highlighted it shows "3/3 Madera de la costa", a dimmed "0/1 Yesca" and "Más rápido con: Fosforera", and the "Fogata" row itself is not dimmed
 
 #### Scenario: Partly carried
 - **GIVEN** the same player carrying 2 driftwood instead
@@ -340,7 +340,7 @@ A prompt's verb, and its target where no content name applies, SHALL come from t
 #### Scenario: A bare palm
 - **GIVEN** a solo player within 1 tile of a palm with no coconuts left
 - **WHEN** the HUD is drawn and they hold E for the climb
-- **THEN** the prompt still reads "[E] Trepar Mata de coco", and the climb gives nothing and costs nothing
+- **THEN** the prompt reads "[E] Trepar Mata de coco" and under it "Ya no le quedan cocos.", and the climb gives nothing and costs nothing
 
 #### Scenario: A concealed thing
 - **GIVEN** an interactable whose scene marks it as hiding what it holds, with an item inside
@@ -696,7 +696,7 @@ When the item's first use can go on others and cures a status, the use button SH
 - **THEN** they stop bleeding and the leaf is gone
 
 ### Requirement: The raft's prompt shows its state
-A built raft's launch prompt SHALL add a line with its integrity and maximum as this peer has them ("Balsa 90/120"), then, when it has fittings, a line with their Spanish names ("Clavazón · Toldo"). While its integrity is below half its maximum, it adds the raft's warning line from the HUD text file. The warning never refuses a launch. Solo the same.
+A built raft's launch prompt SHALL add a line with its integrity and maximum as this peer has them ("Balsa 90/120"), then, when it has fittings, their Spanish names in fitted order, whole, on two lines at most; names that do not fit become a count ("+4"). The raft's list shows the same lines at its head. Below half its maximum it adds the raft's warning line, which never refuses a launch. Solo the same.
 
 #### Scenario: Solo at a worn raft
 - **GIVEN** a solo player beside the coast cay's beached raft at 48 of 100 with no fittings
@@ -707,6 +707,16 @@ A built raft's launch prompt SHALL add a line with its integrity and maximum as 
 - **GIVEN** a solo player beside a beached raft at 90 of 120 with the clavazón and a toldo
 - **WHEN** the HUD is drawn
 - **THEN** its lines read "Balsa 90/120" and "Clavazón · Toldo", and no warning line shows
+
+#### Scenario: Four fittings wrap whole
+- **GIVEN** a solo player beside a beached raft at 90 of 120 with the clavazón, the defensas, a toldo and the tarp sail
+- **WHEN** the HUD is drawn
+- **THEN** its lines read "Balsa 90/120", "Clavazón · Defensas · Toldo" and "Vela de lona"
+
+#### Scenario: Nine fittings end on a count
+- **GIVEN** the same raft with all nine fittings, the locker first
+- **WHEN** the HUD is drawn or the raft's list opens
+- **THEN** the fittings read "Cajón · Clavazón · Defensas" and "Farol · Fogón de lata · +4"
 
 ### Requirement: Raft work list
 Pressing interact at a built raft's work point with no job open SHALL open the raft's list where the crafting list opens: the raft's state line (and its fittings' line when it has any), then every known mend and fitting recipe by Spanish name, with carried/needed counts as on the workbench list. A row the raft cannot take now (at its maximum, a fitting it has) is dimmed, and choosing it shows a Spanish reason and sends nothing; another starts that job. Solo the same.
@@ -1229,3 +1239,54 @@ While one press holds the work ("Un toque en vez de mantener la tecla") and the 
 - **GIVEN** 1 player building the raft by one press
 - **WHEN** the key is up
 - **THEN** the prompt reads "[E] Soltar" with the stage's bar
+
+### Requirement: A teammate's hold ring
+Over every teammate whose timed hold is under way, every peer SHALL draw the prompt's 10×10 px hold ring, filled as far as that hold has gone: on the host from the hold itself, on a client from the state the host sends. It SHALL be placed like the hidden mark (centred over the body, 3 px above the head or the shown name tag) and SHALL NOT be drawn over this peer's own player, whose ring is its prompt's, nor over a downed player or one who has left the island. The rope mark, the closed eye and the open eye SHALL win over it. The interact prompt and speech bubbles SHALL stack above it as they stack above the other marks. Solo has no teammate, so no ring is drawn over a player.
+
+#### Scenario: A client watches the host climb a palm
+- **GIVEN** a host and a client, and the host's player holding interact on a palm with a 2 s climb
+- **WHEN** about 1 s has passed
+- **THEN** a ring about half full is drawn over the host's player in the client's HUD, and none over the client's own player
+
+#### Scenario: The host watches a client
+- **GIVEN** a host and a client, and the client's player holding a timed take-down
+- **WHEN** the hold runs on the host
+- **THEN** the host's HUD draws a filling ring over the client's player and none over its own
+
+#### Scenario: Solo
+- **GIVEN** one offline player holding interact on a palm
+- **WHEN** the hold runs
+- **THEN** only the prompt's ring fills; no ring is drawn over the player
+
+### Requirement: Rows stay put under the pointer
+The crafting list and the raft's list SHALL leave room below their rows for the most detail lines any recipe they list has, whichever row is highlighted, so moving the highlight (by the pointer, the keys or the wheel) never moves a row that is on show; a highlight on a row out of the panel still scrolls it into view. Solo the same.
+
+#### Scenario: Pointing at a longer recipe
+- **GIVEN** a solo player at the hut's workbench, with one listed recipe that has five detail lines and the rest fewer
+- **WHEN** the pointer moves onto each row on show, bottom first
+- **THEN** each row it points at is highlighted and stays under the pointer, no row moves, and with the long recipe highlighted all five of its lines show
+
+### Requirement: A tap on work that is held says so
+When the local player lets go of interact within 0.5 s of pressing it on something that takes a hold and would have accepted it, the HUD SHALL show the notice "Mantén [E] apretá." with the key or button in use. The same notice shows for a tap of the use button on an item whose use takes time. A press that finished, one held longer, and one on a site still missing materials show nothing new, and once the player has held a press for that long no tap of theirs brings it again. Solo the same.
+
+#### Scenario: Solo, a tap on a palm
+- **GIVEN** one offline player at the foot of a palm with coconuts
+- **WHEN** they tap interact for 0.2 s
+- **THEN** the notice reads "Mantén [E] apretá."
+
+#### Scenario: Solo, they already know
+- **WHEN** the same player holds for a second and lets go, or holds until the coconut comes down
+- **THEN** no such notice shows
+
+### Requirement: A thief is named
+When a creature takes an item out of a player's bag, the HUD of that player alone SHALL show on the notice row, as an alert, which creature took it and what it took ("Gaviota te llevó: Coco."). The host tells the robbed player's peer; a theft from the ground shows nothing. Solo the same.
+
+#### Scenario: Solo, a gull and the coconut
+- **GIVEN** one offline player working with a coconut in the bag
+- **WHEN** a seagull swoops and takes it
+- **THEN** the notice reads "Gaviota te llevó: Coco."
+
+#### Scenario: A client is robbed
+- **GIVEN** a host and a client
+- **WHEN** a seagull takes the client's coconut
+- **THEN** the client's notice names it and the host's shows nothing

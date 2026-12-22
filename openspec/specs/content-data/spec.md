@@ -704,3 +704,47 @@ Generator data SHALL be able to name the spot of its POI's ship it stands on; em
 - **GIVEN** a hull POI whose generator names a spot the plan lacks
 - **WHEN** the content check runs
 - **THEN** it reports the POI and the spot
+
+### Requirement: Pry data
+A POI MAY name what a tool pries out of it (`pry` on its data): the item, how many a pull gives, how many pulls a stay, and the kind of target the tool verb table works on. The content check SHALL report pry data with no item, a count or a number of pulls that is not positive, and a kind no tool verb works on. The item is checked as a reference. Adding plates to another POI is a data change.
+
+#### Scenario: The hull's plates load
+- **GIVEN** the content catalog
+- **WHEN** it loads `pois/casco_carguero.tres`
+- **THEN** its plates give `nails`, two a pull, four pulls, on the kind `nail_plate`, and the content check reports no errors
+
+#### Scenario: Unusable plates
+- **GIVEN** pry data with no item, no count, no pulls and a kind no tool works on
+- **WHEN** the content check runs
+- **THEN** it reports four errors
+
+### Requirement: The trail's data
+The machete's trail SHALL read its rules from `game/resources/trocha_tuning.tres`: the capability that cuts (CUT_PATH), the ground it cuts (mangrove), the share of a player's speed on a cut cell (0.8), the new cells a tool cuts for each use it loses (10), and the colours it is drawn in. Its checks SHALL report a missing capability, a share outside (0, 1] and a cell count that is not positive.
+
+#### Scenario: The shipped trail
+- **GIVEN** the trail's tuning
+- **WHEN** it is loaded and checked
+- **THEN** it cuts mangrove with CUT_PATH at 0.8, a use every 10 cells, and its checks report nothing
+
+### Requirement: Sugar and the milordo
+The game SHALL ship *Azúcar* (`azucar`), a material that stacks to 5 and is never spawned by tag, and the *Milordo* (`milordo`), a drink of +20 thirst and +3 Ánimo, the Ánimo at most once a day per player, with no water tag, no hunger, no energy and no revive. The sugar's one use (*Batir*, 5 s) SHALL need a rain cup in the bag and turn the cup and the sugar into a milordo, with no station; a seawater cup SHALL NOT make one. The freighter hull's galley SHALL lay 1 to 2 sugars by the hull. The same with one player offline.
+
+#### Scenario: The galley's sugar
+- **GIVEN** one offline player on the shipwreck reef
+- **WHEN** they look by the freighter's hull
+- **THEN** 1 to 2 sugars lie there with the galley's pot and cans, and they pick them up alone
+
+#### Scenario: Stirred into a rain cup
+- **GIVEN** one offline player with a sugar, a rain cup and a seawater cup in the bag and no bench near
+- **WHEN** they use the sugar's *Batir*
+- **THEN** they hold a milordo, the rain cup and one sugar are gone and the seawater cup stays
+
+#### Scenario: Seawater makes none
+- **GIVEN** one offline player with a sugar and only a seawater cup in the bag
+- **WHEN** they try the sugar's *Batir*
+- **THEN** the use is refused and nothing changes
+
+#### Scenario: Once a day
+- **GIVEN** one offline player at thirst 40 and morale 40 with two milordos
+- **WHEN** they drink both on the same day
+- **THEN** each gives +20 thirst, the first +3 Ánimo and the second no Ánimo

@@ -2146,3 +2146,34 @@ The keepsake *Pelota firmada* (`pelota_firmada`) SHALL have one use, to throw it
 - **GIVEN** one offline player at Ánimo 40 with the ball
 - **WHEN** they throw it twice on one day
 - **THEN** their Ánimo is 50 and the ball is still in the bag
+
+### Requirement: The other four background recipes are taught
+The run SHALL lay four found pages, one for each other background recipe: the clinic's prescription (suero casero) by the flotsam line from island 4, the teacher's notebook (agua de sereno) by the limestone cave from island 4, the songbook (maracas de coco) by the palm grove from island 4, and the reservist's manual (pala de campaña) by the empty raft from island 5, each also by a point every storm key has. Each teaches its recipe in a 2 s read and stays in the bag. Solo the same.
+
+#### Scenario: A lone Pescador reads the songbook
+- **GIVEN** one offline player who is the Pescador, carrying the songbook
+- **WHEN** they read it
+- **THEN** the notice row reads "Aprendiste: Maracas de coco", the bench lists the maracas, and the songbook is still in the bag
+
+#### Scenario: A solo run lays all four
+- **GIVEN** one offline player
+- **WHEN** they reach the sandbar, the coast cay, the mangrove, the lighthouse key and then the storm key, or a reef with no cave
+- **THEN** by island 5 each page has lain once, within 6 tiles of its point, where they can walk, on no island before its own
+
+### Requirement: Stirring an item into another
+An item use MAY have the action *Batir* (`MIX`): the item is stirred into something its conditions ask for, and its effects make the result. Such a use SHALL run like any other use (its conditions, its hold, its effects, spending the item) and SHALL be named *Batir* / *Stir* on the HUD and the item card. The same with one player offline.
+
+#### Scenario: The verb is named
+- **GIVEN** an item whose use is *Batir*
+- **WHEN** a player looks at it in the inventory, in Spanish or in English
+- **THEN** the use reads *Batir* or *Stir*
+
+#### Scenario: No bench needed
+- **GIVEN** one offline player on the shipwreck reef, which has no workbench, with a sugar and a rain cup
+- **WHEN** they use the sugar's *Batir*
+- **THEN** it makes a milordo
+
+#### Scenario: Refused for the ordinary reasons
+- **GIVEN** one offline player with a sugar and no rain cup
+- **WHEN** they try the sugar's *Batir*
+- **THEN** it is refused as any use whose condition fails, and the sugar stays

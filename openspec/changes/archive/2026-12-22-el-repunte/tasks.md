@@ -14,7 +14,7 @@ Built on 2026-12-15 from the owner's go-ahead ("start all five", the tide sounds
 ## 3. Checks
 
 - [x] 3.1 Import twice and the smoke run clean; `pytest tools/audio` and `mix.py --check` clean; the touched suites pass.
-- [ ] 3.2 The full suite in CI.
+- [x] 3.2 The full suite in CI. (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)
 - [ ] 3.3 A host and a client by hand: no net test was added, because the cues read only keeper fields that are already synced and net-tested (`test_mareas_net.gd`, `test_las_noventa_millas_net.gd`, `test_el_ciclon_net.gd`).
 
 ## 4. After playing (owner)

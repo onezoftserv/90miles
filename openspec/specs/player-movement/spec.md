@@ -53,7 +53,7 @@ The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/
 - AND about 22 s later they have 25 energy and swim the way they hold
 
 ### Requirement: Interaction
-The player SHALL interact with one interactable within 1 tile via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within 1 tile that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within 1 tile and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
+The player SHALL interact with one interactable within reach (1.5 tiles, "The interact reach") via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within reach that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within reach and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
 
 #### Scenario: Drag a downed teammate
 - GIVEN a downed teammate adjacent to the player
@@ -71,7 +71,7 @@ The player SHALL interact with one interactable within 1 tile via a single butto
 - **THEN** the net is not cut and holding again starts from 0 s
 
 #### Scenario: A solo player shoos the gull perched over a palm
-- **GIVEN** one offline player at the foot of a nest palm whose gull is perched there, both within 1 tile
+- **GIVEN** one offline player at the foot of a nest palm whose gull is perched there, both within reach
 - **WHEN** the player presses interact
 - **THEN** the gull flees and the palm's climb does not start
 
@@ -363,3 +363,34 @@ With "Agacharse y correr con un toque" a press of crouch SHALL duck the player u
 - **GIVEN** a player diving by one press
 - **WHEN** the air runs out
 - **THEN** they come up, and one press dives again
+
+### Requirement: A trail cut through the mangrove
+A player who stands on mangrove ground with an item in hand that can cut a path (the trail's data names the capability: CUT_PATH, the machete's) SHALL cut the cell they stand on, once: the host decides it each physics frame for every player on the island who is alive, on their feet, nobody's captive and not taken. A cut cell lasts the stay. On a cut mangrove cell any player wades at the trail's share of their speed (0.8) instead of the mangrove's half, and with a cutting tool in hand a player wades uncut mangrove at the trail's share too. The tool in hand loses one use for every 10 new cells that player cut; a cell already cut costs nothing. A cut cell is still mangrove for everything else: it still hides a player, still shades, keeps no rain off and floods with the tide (flooded, it is water). Bare hands and tools without the capability cut nothing. Each peer draws the cut cells as trampled mud and stumps, under the players; drawing never changes the simulation. Solo: the one offline player cuts and wades the trail alone.
+
+#### Scenario: Solo, the machete opens the roots
+- **GIVEN** one offline player on the mangrove key, walking east through the roots for half a second
+- **WHEN** they walk bare-handed, then again with the machete in hand, then again with nothing in hand
+- **THEN** they cover half a walk the first time, 0.8 of a walk the second, and 0.8 of a walk the third on the trail the machete left, and they are hidden in the roots each time
+
+#### Scenario: The machete wears every ten cells
+- **GIVEN** a player with a fresh machete in hand
+- **WHEN** they cut nine new mangrove cells, then a tenth, then walk the same ten again
+- **THEN** the machete loses no use after nine, one use at the tenth, and none for the cells already cut
+
+#### Scenario: Nothing is cut without the tool
+- **GIVEN** a player on mangrove ground with nothing in hand, or with pliers
+- **WHEN** the host steps the trail
+- **THEN** no cell is cut and the player wades at the mangrove's half
+
+### Requirement: The interact reach
+A player's hands SHALL reach 1.5 tiles, from the player's position to the thing's, so a thing answers from each of the eight cells around it. Wherever a requirement says that a player acts on something, or on a teammate, within 1 tile (pick-ups, palms, benches, build sites, signs, the raft's locker, handing over, a cure or a revive), it is this reach. A press being held keeps its target for 2 px more. Exactly 1 player, offline, has the same reach.
+
+#### Scenario: The corner cell reaches, solo
+- **GIVEN** one offline player standing in the cell diagonal to a coconut palm
+- **WHEN** they look at the prompt and hold interact for the climb's time
+- **THEN** the prompt names the palm and the player gets a coconut
+
+#### Scenario: Two cells away does not
+- **GIVEN** one offline player two cells from a palm with nothing nearer
+- **WHEN** they press interact
+- **THEN** no prompt shows and nothing happens
