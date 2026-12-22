@@ -470,6 +470,13 @@ func _dragged_step(delta: float) -> MovementStep:
 	return model.drag_step((dragger.global_position - global_position) / TILE_SIZE, delta)
 
 
+## Host (la-tecla-que-no-se-pierde): the interact button came up in an intent that never arrived: the
+## press under way ends, and the button down again is a new one.
+func let_go() -> void:
+	interaction_hold.update(false, 0.0, self, null)
+	_interact_was_held = false
+
+
 func _update_interaction(delta: float) -> void:
 	var candidate: Interactable = null
 	var pressed: bool = intent.interact_held and not _interact_was_held
