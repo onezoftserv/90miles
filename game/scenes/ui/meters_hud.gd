@@ -30,6 +30,8 @@ const MORALE_REST: float = 80.0
 ## the sunstroke blur, while the prompt stayed sharp): the speech bubbles on screen stay clear of the
 ## blur, up to this many at once (the shader's array), each grown by CLEAR_PAD_PX for its outline.
 const BLUR_CLEAR_MAX: int = 8
+## el-aviso-primero: the HUD windows the blur leaves sharp as well: the crossing's strip and its line.
+const SHARP_GROUP: StringName = &"hud_sharp_under_blur"
 const CLEAR_PAD_PX: float = 1.0
 
 var _meters: SurvivalMeters = null
@@ -245,7 +247,7 @@ func _clear_bubbles() -> void:
 	if _blur.visible and is_inside_tree():
 		var to_blur: Transform2D = _blur.get_global_transform_with_canvas().affine_inverse()
 		# el-aviso-primero: the crossing's strip and its warning line, before any bubble.
-		for node: Node in get_tree().get_nodes_in_group(CrossingHud.WINDOW_GROUP):
+		for node: Node in get_tree().get_nodes_in_group(SHARP_GROUP):
 			var window := node as Control
 			if window == null or not window.is_visible_in_tree() or window.is_queued_for_deletion() or rects.size() >= BLUR_CLEAR_MAX:
 				continue

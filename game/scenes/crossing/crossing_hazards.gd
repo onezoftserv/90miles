@@ -101,10 +101,17 @@ func _draw_spurts() -> void:
 	if crossing == null or crossing.finished:
 		return
 	# coop-hands "Vigía": the bow spot on each deck, a 3 px mark that lights while a rider is on watch.
+	# las-manos-libres: a ring opens round it while the viewer is told of the watch.
+	# (Asked by name: a type here would tie the sea's drawing to the whole HUD.)
+	var hud: Node = crossing.get_node_or_null(^"Hud")
+	var named: bool = hud != null and hud.has_method(&"names_the_bow") and hud.call(&"names_the_bow") == true
 	for spot: Vector2 in crossing.bow_spots():
 		var at: Vector2 = (spot - _spurts.global_position).round()
 		_spurts.draw_rect(Rect2(at - Vector2(2.0, 2.0), Vector2(5.0, 5.0)), HudStyle.OUTLINE)
 		_spurts.draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(3.0, 3.0)), HudStyle.SUN if crossing.lookout != 0 else HudStyle.CREAM)
+		if named:
+			var reach: float = 4.0 + 2.0 * float(CrossingArt.hazard_frame(0, 3, crossing.elapsed_s))
+			_spurts.draw_rect(Rect2(at - Vector2(reach, reach) + Vector2(0.5, 0.5), Vector2(reach, reach) * 2.0), HudStyle.SUN, false, 1.0)
 	for index: int in crossing.leaks.list.size():
 		var look := CrossingArt.spurt_look(crossing, index)
 		if look.is_empty():

@@ -3,8 +3,10 @@ extends Node
 ## las-noventa-millas "Telling the last tide": how this peer learns that the final bar is going under.
 ## When this peer's tide keeper takes a flood step, this peer's own player says the step's line in a
 ## bubble only this peer sees (or, with no standing player of its own, the notice row shows the step's
-## hint), and a wave breaks once. While a step holds, `hint()` gives the weather window its text ("Sube
-## la marea", "Queda el lomo", "Se fue el banco"). It reads the keeper and writes nothing to the run,
+## hint), and a wave breaks once. `hint()` gives the weather window its text: how long the sand has left
+## from the landing on ("Marea 6:00", la-marea-avisada), with the step that holds ("Sube la marea 3:00",
+## "Queda el lomo 1:30"), and last "Se fue el banco". A step that comes while this peer's screen is
+## covered is told after it, as the tide then stands. It reads the keeper and writes nothing to the run,
 ## so it is the same on the host, a client and a solo player, and never changes the simulation.
 
 var session: CoopSession = null
@@ -12,12 +14,16 @@ var local_peer: int = CoopSession.HOST_ID
 var notice: HudNotice = null
 ## Where the cue goes: the AudioManager service unless a test hands its own.
 var audio: Node = null
-## Nothing is said while a screen is over the run.
+## Nothing is said while a screen is over the run; the line waits for it to go.
 var screen_shown: bool = false
+## la-marea-avisada: whether this peer's screen is anything but clear now (RunHud answers).
+var covered: Callable = func() -> bool: return false
 ## The line said last ("" before the first), for tests.
 var last_line: String = ""
 
 var _was_step: int = 0
+# The step whose line is still to be said (0: none).
+var _untold: int = 0
 
 
 func _init() -> void:
@@ -25,7 +31,7 @@ func _init() -> void:
 
 
 func _process(_delta: float) -> void:
-	step()
+	step(not covered.call())
 
 
 ## Follows `run_session`'s island from now on as `peer_id`'s player, writing on `row` when that player
@@ -35,6 +41,7 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	local_peer = peer_id
 	notice = row
 	_was_step = flood_step()
+	_untold = 0
 
 
 ## The flood's step on this peer's island: 0 before the first, and on an island that does not flood.
@@ -43,20 +50,37 @@ func flood_step() -> int:
 	return keeper.bar_step if keeper != null and keeper.bar_floods else 0
 
 
-## The weather window's text in `locale` while a step holds, or "".
+## The weather window's text in `locale` on an island that floods, or "".
 func hint(locale: String = Habla.locale) -> String:
 	var keeper: TideKeeper = _keeper()
 	if keeper == null or not keeper.bar_floods:
 		return ""
-	return keeper.flood_hint(keeper.bar_step, locale)
+	var word: String = keeper.flood_hint(keeper.bar_step, locale)
+	var left: float = keeper.bar_left_s()
+	return word if left < 0.0 or keeper.tuning == null else keeper.tuning.flood_window(word, left, locale)
 
 
-## One frame of reading: a new step is told once; a fall (a new island) is quiet.
-func step() -> void:
+## One frame of reading: a new step breaks its wave at once and is told once, when the picture is `clear`
+## and no screen is over the run; a fall (a new island) is quiet.
+func step(clear: bool = true) -> void:
 	var now: int = flood_step()
 	if now > _was_step:
-		_announce(now)
+		_untold = now
+		_break_wave()
+	elif now < _was_step:
+		_untold = 0
 	_was_step = now
+	if _untold > 0 and clear and not screen_shown:
+		_untold = 0
+		_announce(now)
+
+
+func _break_wave() -> void:
+	var keeper: TideKeeper = _keeper()
+	if keeper == null or keeper.tuning == null or keeper.tuning.flood_sound_id.is_empty():
+		return
+	var out: Node = audio if audio != null else AudioManager
+	out.call(&"play_sfx", keeper.tuning.flood_sound_id, keeper.tuning.flood_sound_db)
 
 
 func _announce(now: int) -> void:
@@ -64,11 +88,6 @@ func _announce(now: int) -> void:
 	if keeper == null or keeper.tuning == null:
 		return
 	var tuning: TideTuning = keeper.tuning
-	var out: Node = audio if audio != null else AudioManager
-	if not tuning.flood_sound_id.is_empty():
-		out.call(&"play_sfx", tuning.flood_sound_id, tuning.flood_sound_db)
-	if screen_shown:
-		return
 	var locale: String = CoopSession.locale_of(session)
 	var player: PlayerBody = session.body(local_peer)
 	# la-boya: the keeper answers with the island's variant's own lines first (the buoy's swell).
