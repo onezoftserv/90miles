@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_los_del_motor_libreta_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_libreta_1"
+speaker_id = &"player"
+text_es = "Tres cubanos, una balsa rota y un motor de lavadora. No sé si pedirles las cámaras o sentarme a ver la función."
+text_en = "Three Cubans, a broken raft and a washing-machine motor. I don't know whether to ask for the tubes or sit down and watch the show."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_los_del_motor_libreta_2"]
+script = ExtResource("3_line")
+id = &"los_del_motor_libreta_2"
+speaker_id = &"player"
+text_es = "Los del motor discuten hasta dormidos. Si un día se callan, me preocupo."
+text_en = "The motor people argue even asleep. If they ever go quiet, I'll worry."
+emotion = 5
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_libreta_1"), SubResource("Line_los_del_motor_libreta_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"los_del_motor"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"los_del_motor_libreta"

@@ -33,6 +33,8 @@ enum Timing {
 ## marisol: the NPC stands under one of the island's palms (the last in reading order), on the free
 ## dry cell nearest it; an island with no palm falls back to the landing.
 @export var stand_by_palm: bool = false
+## la-balsa-del-motor: which palm, in reading order: -1 the last, 0 the first.
+@export var palm: int = -1
 ## Camp POI forced into the island when the rule succeeds; empty means any shoreline spot.
 @export var poi_id: StringName = &""
 ## Spawn probability 0..1 (el_chino 0.45, dayana 0.45, yusnavy 0.3, tania 0.3, marisol 0.25, papo 0.5, senora 0.5, ramon 0.4, vieja 0.7).

@@ -320,7 +320,8 @@ func _place_all() -> void:
 			anchor = travel.island.built.hut_cells[0]
 		# marisol: or under a palm (the sandbar's last palm in reading order).
 		if rule.stand_by_palm and not travel.island.built.palms.is_empty():
-			anchor = travel.island.built.palms[-1]
+			var palms: Array[Vector2i] = travel.island.built.palms
+			anchor = palms[posmod(rule.palm, palms.size())]
 		# Two NPCs of one island never share a cell: the second takes the next nearest. los-rumbos: nor
 		# does an NPC stand on the arrow post's cell.
 		var occupied: Array[Vector2i] = cells_taken()

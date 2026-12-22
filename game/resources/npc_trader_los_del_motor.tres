@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TraderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
+[ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
+
+[sub_resource type="Resource" id="Offer_inner_tube"]
+script = ExtResource("2_offer")
+id = &"inner_tube"
+item_id = &"inner_tube"
+count = 1
+value = 6
+stock = 2
+
+[resource]
+script = ExtResource("1_trader")
+offers = Array[ExtResource("2_offer")]([SubResource("Offer_inner_tube")])

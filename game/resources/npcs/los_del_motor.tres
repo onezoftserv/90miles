@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="3_quest"]
+[ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="4_step"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="7_role"]
+[ext_resource type="Script" path="res://scripts/data/data_part.gd" id="8_part"]
+
+[sub_resource type="Resource" id="Rule_beach"]
+script = ExtResource("2_rule")
+stand_terrains = Array[int]([3, 4])
+stand_by_palm = true
+palm = 0
+min_island = 2
+max_island = 5
+
+[sub_resource type="Resource" id="Condition_mecanico"]
+script = ExtResource("5_condition")
+kind = 13
+ref_id = &"mecanico"
+
+[sub_resource type="Resource" id="Condition_papo"]
+script = ExtResource("5_condition")
+kind = 16
+ref_id = &"papo"
+
+[sub_resource type="Resource" id="Condition_nails"]
+script = ExtResource("5_condition")
+kind = 2
+ref_id = &"nails"
+scope = 0
+amount = 4.0
+
+[sub_resource type="Resource" id="Condition_fix"]
+script = ExtResource("5_condition")
+kind = 1
+children = Array[ExtResource("8_part")]([SubResource("Condition_mecanico"), SubResource("Condition_papo"), SubResource("Condition_nails")])
+
+[sub_resource type="Resource" id="Condition_no_mecanico"]
+script = ExtResource("5_condition")
+kind = 13
+ref_id = &"mecanico"
+negate = true
+
+[sub_resource type="Resource" id="Condition_no_papo"]
+script = ExtResource("5_condition")
+kind = 16
+ref_id = &"papo"
+negate = true
+
+[sub_resource type="Resource" id="Step_fix"]
+script = ExtResource("4_step")
+id = &"fix_motor"
+description_es = "Arréglales el motor: con un Mecánico (o Papo) en el grupo, o con cuatro clavos."
+description_en = "Fix their motor: with a Mechanic (or Papo) in the party, or with four nails."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_fix")])
+
+[sub_resource type="Resource" id="Effect_take_nails"]
+script = ExtResource("6_effect")
+kind = 9
+ref_id = &"nails"
+count = 4
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_no_mecanico"), SubResource("Condition_no_papo")])
+
+[sub_resource type="Resource" id="Effect_give_tubes"]
+script = ExtResource("6_effect")
+kind = 8
+ref_id = &"inner_tube"
+count = 2
+
+[sub_resource type="Resource" id="Effect_morale"]
+script = ExtResource("6_effect")
+meter = 5
+amount = 10.0
+
+[sub_resource type="Resource" id="Effect_flag_fixed"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"otra_balsa_arreglada"
+
+[sub_resource type="Resource" id="Quest_motor"]
+script = ExtResource("3_quest")
+id = &"motor_de_la_discordia"
+name_es = "El motor de la discordia"
+name_en = "The motor of discord"
+description_es = "Tres balseros discuten junto a una balsa con motor de lavadora. Un Mecánico lo echa a andar; cuatro clavos, también. Pagan con las dos cámaras que les sobran."
+description_en = "Three balseros argue beside a raft with a washing-machine motor. A Mechanic can get it going; so can four nails. They pay with their two spare tubes."
+steps = Array[ExtResource("4_step")]([SubResource("Step_fix")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_take_nails"), SubResource("Effect_give_tubes"), SubResource("Effect_morale"), SubResource("Effect_flag_fixed")])
+
+[sub_resource type="Resource" id="Condition_fixed"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"otra_balsa_arreglada"
+
+[sub_resource type="Resource" id="Condition_robbed"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"otra_balsa_robada"
+
+[sub_resource type="Resource" id="Role_fixed"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_fixed")])
+slot = &"credits"
+dialogue_state = &"ending_fixed"
+
+[sub_resource type="Resource" id="Role_robbed"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 3, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_robbed")])
+slot = &"credits"
+dialogue_state = &"ending_robbed"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Tres balseros con la balsa rota y un motor de lavadora que no arranca. Discuten de quién es la culpa desde hace dos días. Tienen dos cámaras de sobra."
+description_en = "Three balseros with a broken raft and a washing-machine motor that won't start. They've been arguing over whose fault it is for two days. They have two tubes to spare."
+category = 2
+dialogue_mode = 1
+dialogue_id = &"los_del_motor_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_beach")])
+quests = Array[ExtResource("3_quest")]([SubResource("Quest_motor")])
+ending_flags = Array[StringName]([&"otra_balsa_arreglada", &"otra_balsa_robada"])
+ending_roles = Array[ExtResource("7_role")]([SubResource("Role_fixed"), SubResource("Role_robbed")])
+id = &"los_del_motor"
+name_es = "Los del motor"
+name_en = "The motor people"
