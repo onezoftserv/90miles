@@ -117,7 +117,8 @@ static func thrown_factor(body: Node) -> float:
 
 
 ## oficio-cierto: the background's NOISE_RADIUS factor of `body` (1 with none): how far the noise of
-## their swings and blows carries (the Ex-militar's, half as far).
+## their swings and blows carries (the Ex-militar's, half as far); cada-oficio-cumple: and how much their
+## steps stir an animal (Stir) and how far a lock they force is heard (DominoKeeper).
 static func noise_factor(body: Node) -> float:
 	return _background_factor(body, ModifierData.Stat.NOISE_RADIUS)
 

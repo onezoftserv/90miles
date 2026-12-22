@@ -260,7 +260,7 @@ func test_the_oficio_window_lists_the_six_and_keeps_the_pick() -> void:
 	assert_eq(screen.skill.text, "Medicina: cura mejor, conoce las plantas y, con ánimo, convence a los guardias")
 	assert_eq(screen.knows.text, "Sabe hacer: Suero casero")
 	assert_eq(screen.kit.text, "Lleva: Sábila ×2, Trapo ×2")
-	assert_eq(screen.mania.text, "Manía: Manos de consultorio: remienda la balsa más despacio.")
+	assert_eq(screen.mania.text, "Manía: Manos de consultorio: remienda más despacio.")
 	screen.buttons()[3].pressed.emit()
 	assert_signal_emitted(screen, "closed")
 	assert_eq(settings.background_id, &"medico")

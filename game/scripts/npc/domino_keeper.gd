@@ -195,7 +195,7 @@ func _on_used(by: Node) -> void:
 	if player == null or stood == null or stood.opened or not is_host():
 		return
 	if stood.interactable.used_verb != null:
-		_make_noise(stood)
+		_make_noise(stood, player)
 		_open_box(true)
 		return
 	var peer: int = session().peer_of(player)
@@ -272,30 +272,35 @@ func _physics_process(delta: float) -> void:
 ## Host: while any player's hold is forcing the lock, the noise repeats.
 func step(delta: float) -> void:
 	var stood := box()
-	if stood == null or stood.opened or not _being_forced(stood):
+	var forcer: PlayerBody = _forcer(stood) if stood != null and not stood.opened else null
+	if forcer == null:
 		_noise_in_s = 0.0
 		return
 	_noise_in_s -= delta
 	if _noise_in_s <= 0.0:
 		_noise_in_s = maxf(table.force_noise_every_s, 0.1)
-		_make_noise(stood)
+		_make_noise(stood, forcer)
 
 
-# Host: a player's hold in progress is on the lock, with a tool that forces it.
-func _being_forced(stood: DominoBox) -> bool:
+# Host: the player whose hold in progress is on the lock, with a tool that forces it, or null. Of two at
+# once, the one who makes the most noise.
+func _forcer(stood: DominoBox) -> PlayerBody:
+	var loudest: PlayerBody = null
 	for peer_id: int in session().peer_ids():
 		var player := session().body(peer_id)
 		if not is_instance_valid(player):
 			continue
 		var hold: InteractionHold = player.interaction_hold
 		if hold.target == stood.interactable and not hold.completed and stood.interactable.tool_verb_for(player) != null:
-			return true
-	return false
+			if loudest == null or Pelea.noise_factor(player) > Pelea.noise_factor(loudest):
+				loudest = player
+	return loudest
 
 
-func _make_noise(stood: DominoBox) -> void:
+# cada-oficio-cumple: a lock forced by someone who makes less noise is heard less far.
+func _make_noise(stood: DominoBox, by: PlayerBody) -> void:
 	noises += 1
-	session().events.make_noise(stood.global_position, table.force_noise_tiles, NOISE_SOURCE)
+	session().events.make_noise(stood.global_position, table.force_noise_tiles * Pelea.noise_factor(by), NOISE_SOURCE)
 
 
 # Host: the box opens; its contents drop once, and every peer is told.
