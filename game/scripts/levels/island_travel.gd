@@ -237,6 +237,16 @@ func crossing_ended(result: CrossingResult) -> void:
 	_on_changed()
 
 
+## con-los-brazos: whether `peer_id` came out of the last crossing they rode, since this island loaded, with
+## nothing under them: the shared vessel broken, or their own board. Every peer holds the same results.
+func swam_in(peer_id: int) -> bool:
+	for index: int in range(_results.size() - 1, -1, -1):
+		var ride: Variant = _results[index].riders.get(peer_id)
+		if ride is Dictionary:
+			return _results[index].broken or (ride as Dictionary).get("board_broken", false) == true
+	return false
+
+
 ## What the party's state asks for now. On the host a TRAVEL answer also starts the travel (after
 ## this frame, never from inside the signal that asked). A dropped player still on the island (not
 ## waiting, not in a crossing) keeps it open until removed; once such players are all that keep
