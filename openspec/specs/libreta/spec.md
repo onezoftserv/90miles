@@ -121,15 +121,15 @@ The game SHALL keep, per machine and across runs, the creature kinds its players
 - **THEN** the album fills, lines are said and the count shows exactly as with more players
 
 ### Requirement: The album on the libreta page
-The libreta page SHALL list, after the notes, every creature kind that has a sight line: kinds this install has met with their name and line, killed kinds marked, and unmet kinds hidden.
+The libreta page SHALL list, after the notes, every creature kind this install has met with its name and line, killed kinds marked, and then one line with how many kinds are still to be met, naming none.
 
 #### Scenario: A kind met
 - **WHEN** the libreta page opens and the album has seen the land crab
 - **THEN** the land crab's row shows its name and its sight line, and the heading counts 1 of all kinds
 
 #### Scenario: A kind never met
-- **WHEN** a kind has never been seen on this install
-- **THEN** its row shows neither its name nor its line
+- **WHEN** some kinds have never been seen on this install
+- **THEN** one line says how many, with neither their names nor their lines, and there is none once all have been met
 
 #### Scenario: Solo
 - **WHEN** one player plays offline
@@ -186,3 +186,29 @@ On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" pa
 - **GIVEN** a solo player on their first run with the page showing
 - **WHEN** their balsero says a line of two rows
 - **THEN** the bubble and the page do not overlap
+
+### Requirement: The libreta says how to leave
+Ashore, the libreta page SHALL open with "Pa' salir de aquí" ("The ways off"), before the promise. Its first line is the raft's: every input of the whole build as have/need by name, counting what is laid down and what this player carries, or, once nothing is missing, the objective row's line; an island with no raft has none. Under it goes the hint of each other way off found on this island, in the order found, for as long as the party is on the island. While the island offers one that has a hint and has not been found, a last line says that there is another way and to look, read the signs and ask, naming nothing. At sea the section is absent. A player who joins gets the ways off already found, with no notice shown for them. The page reads what this peer holds and changes nothing; with exactly 1 player, offline, it is the same.
+
+#### Scenario: What the raft still takes, solo
+- **GIVEN** one offline player on the sandbar with 2 inner tubes laid down and 2 driftwood in the bag
+- **WHEN** they open the libreta
+- **THEN** its first line reads "La balsa: 2/6 Madera de la costa, 2/2 Cámara, 0/3 Soga."
+
+#### Scenario: A hint is kept
+- **GIVEN** one offline player who found another way off and let its notice go
+- **WHEN** they open the libreta
+- **THEN** that way's hint is there
+
+#### Scenario: A joiner reads what the party found
+- **GIVEN** a host whose party has found a way off this island
+- **WHEN** a friend joins and opens the libreta
+- **THEN** the hint is there, and the friend saw no notice for it
+
+### Requirement: Kinds seen from afar and by night
+A creature kind marked as seen from afar SHALL count as seen once it is within 18 tiles to either side and 9 tiles up or down of the player, instead of within 7 tiles; the patrol boat is the one kind so marked. A kind that has a night line SHALL have it said, in place of its sight line, when the first sight is at night. Either way the kind is kept as seen and nothing more is said of it. It is local to each player: alone and in co-op it works the same.
+
+#### Scenario: Off the view
+- **GIVEN** a solo player, offline, who has never seen the patrol boat
+- **WHEN** it is 12 tiles below them
+- **THEN** nothing is said, and it is said when the boat is 8 tiles below them

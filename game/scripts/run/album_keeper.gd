@@ -8,6 +8,8 @@ extends Node
 ##   over their head (held long enough to read), and the kind is kept as seen. el-ciclon: the
 ##   hurricane, which has no body, is seen once it blows on the island the player stands on.
 ##   la-cantera: a creature that hides (the scorpion under its stone) is seen once it shows.
+##   la-lancha-con-foco: a big kind that keeps its distance (the patrol boat) is seen once it is well
+##   inside the view, and one whose rules change with the dark has a line of its own by night.
 ## - A kind the run's apuntes write down is kept as noted; next run it takes half the watching.
 ## - At the run's end the kinds killed this run (this peer's record: the host's, or solo) are kept.
 ## Works the same with exactly one player offline. Tests call `step` and read `said`.
@@ -18,6 +20,9 @@ signal first_seen(creature_id: StringName, line: String)
 const NODE_NAME: StringName = &"Album"
 ## Seen within this many tiles.
 const SIGHT_TILES: float = 7.0
+## la-lancha-con-foco: how far to each side of the player, in tiles, a kind `seen_from_afar` is well
+## inside the 40 by 22.5 tile view.
+const VIEW_TILES: Vector2 = Vector2(18.0, 9.0)
 ## Seconds between two looks round.
 const LOOK_S: float = 0.25
 ## A line is held 1.5 s plus 1 s per this many characters (the capture scene's reading pace).
@@ -94,7 +99,9 @@ func step(delta: float) -> void:
 			continue
 		if perfil.has_seen(creature.data.id):
 			continue
-		if creature.global_position.distance_to(watcher.global_position) > sight_px:
+		var away: Vector2 = (creature.global_position - watcher.global_position).abs()
+		var in_view: bool = creature.data.seen_from_afar and away.x <= VIEW_TILES.x * CreatureNav.TILE and away.y <= VIEW_TILES.y * CreatureNav.TILE
+		if away.length() > sight_px and not in_view:
 			continue
 		# la-cantera: a creature that hides (the scorpion under its stone) is seen once it shows.
 		if creature.brain != null and not creature.brain.shows(creature):
@@ -142,6 +149,9 @@ static func total_kinds(catalog: ContentCatalog = null) -> int:
 
 
 func _line(data: CreatureData) -> String:
+	if session.climate.phase == DataEnums.DayPhase.NIGHT and not data.night_sight_line_es.is_empty():
+		var english: bool = CoopSession.locale_of(session).begins_with("en") and not data.night_sight_line_en.is_empty()
+		return data.night_sight_line_en if english else data.night_sight_line_es
 	if CoopSession.locale_of(session).begins_with("en") and not data.sight_line_en.is_empty():
 		return data.sight_line_en
 	return data.sight_line_es

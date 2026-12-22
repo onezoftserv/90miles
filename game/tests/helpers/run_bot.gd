@@ -563,6 +563,9 @@ func _start() -> void:
 	shell.clock = func() -> float: return game_s
 	if shell.screen is SummaryScreen:
 		(shell.screen as SummaryScreen).restart_requested.emit()
+	elif (shell.screen as TitleScreen).go_on.visible:
+		# la-pausa-larga: a lent shell that keeps its runs goes on with the one it has.
+		(shell.screen as TitleScreen).go_on_requested.emit()
 	else:
 		(shell.screen as TitleScreen).solo_requested.emit()
 	WeatherManager.stop()

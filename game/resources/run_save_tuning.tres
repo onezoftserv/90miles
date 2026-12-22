@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RunSaveTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/run_save_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+every_s = 3.0
+silent_after_s = 9.0
+kept_flags = Array[StringName]([&"chivato_informed", &"comite_informed", &"inspector_called", &"inspector_fined", &"lancheros_robbed", &"balseros_robados", &"otra_balsa_robada", &"lancha_seis_aviso", &"ya_hay_acta"])

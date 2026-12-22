@@ -88,6 +88,8 @@ var fade: ScreenFade
 ## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
 var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
+# la-pausa-larga: the kept run that is being gone on with, while its session is made.
+var _going_on: Dictionary = {}
 ## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
@@ -213,6 +215,8 @@ func show_title() -> void:
 	title.settings_requested.connect(show_settings)
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
+	title.go_on_requested.connect(_on_go_on)
+	_offer_run()
 	title.quit_requested.connect(func() -> void: get_tree().quit())
 	# ui-shell "First-launch name": once per install, while the name is still the default.
 	if settings.player_name == GameSettings.DEFAULT_NAME and not settings.name_asked:
@@ -220,6 +224,25 @@ func show_title() -> void:
 	# A join from outside the game kept during a lobby or a run (or one from the launch line)
 	# starts now. Deferred: the title may show inside a NetManager signal.
 	_take_outside_join.call_deferred()
+
+
+# la-pausa-larga: the title offers the run left halfway. One that another copy of the game seems to be
+# playing is asked about again: after a crash the file still says so for a few seconds.
+func _offer_run() -> void:
+	var title := screen as TitleScreen
+	if title == null or not is_instance_valid(title) or not saves_runs():
+		return
+	var save := run_save()
+	var kept: Dictionary = save.read()
+	if save.in_use(kept):
+		get_tree().create_timer(1.0).timeout.connect(_offer_run)
+	elif not kept.is_empty():
+		title.offer_run(int(kept["arrival"]["island"]), int(kept["now"]["sky"]["day"]))
+
+
+func _on_go_on() -> void:
+	if not go_on_solo():
+		show_title()
 
 
 func show_settings() -> void:
@@ -563,14 +586,49 @@ func _leave_host_lost() -> void:
 ## Solo: the offline peer, a session that spawns the one player at once, straight to the run. Any
 ## host or join under way is cancelled; the backend is asked for nothing.
 func start_solo() -> void:
+	_begin_solo({})
+	if saves_runs():
+		var keeper := RunSaveKeeper.attach(travel, run_save(), _run_age)
+		if keeper != null:
+			keeper.begin()
+
+
+## la-pausa-larga: goes on with the solo run kept beside the profile. False, with nothing changed, when
+## there is none or another copy of the game is playing it.
+func go_on_solo() -> bool:
+	var save := run_save()
+	var kept: Dictionary = save.read()
+	if kept.is_empty() or save.in_use(kept):
+		return false
+	var run: Dictionary = save.worst(kept)
+	_begin_solo(run)
+	_run_started_s = clock.call() - float(run["played_s"])
+	RunSaveKeeper.attach(travel, save, _run_age).go_on(run)
+	return true
+
+
+## la-pausa-larga: whether this shell keeps its solo runs: the game itself does; a shell that a test, a
+## bot or a recording holds does not.
+func saves_runs() -> bool:
+	return RunSave.enabled or (is_inside_tree() and get_tree().current_scene == self)
+
+
+func run_save() -> RunSave:
+	return RunSave.new(Perfil.path_beside(settings_path))
+
+
+# Straight into a solo run: a new one, or (`going_on`) the kept one's first moment.
+func _begin_solo(going_on: Dictionary) -> void:
 	_request = null
 	_joining = false
 	# The old run goes before the peer is swapped.
 	_end_run()
 	NetManager.start_solo()
+	_going_on = going_on
 	_build_run()
 	session.local_name = settings.player_name
 	session.start()
+	_going_on = {}
 	_enter_run()
 
 
@@ -608,6 +666,22 @@ func _on_rematch_called() -> void:
 	show_lobby(false)
 
 
+func _abandon() -> void:
+	var saving := RunSaveKeeper.of(session)
+	if saving != null:
+		saving.over()
+	back_to_title()
+
+
+# la-pausa-larga: "Guardar y salir". A disk that refuses keeps the player in the run, told so.
+func _leave_for_later() -> void:
+	var saving := RunSaveKeeper.of(session)
+	if saving != null and saving.leave():
+		back_to_title()
+	elif hud != null:
+		hud.notice.show_line(RunSaveKeeper.REFUSED)
+
+
 ## Ends the run (if any), cancels a host or join under way, goes offline and shows the title.
 func back_to_title() -> void:
 	_request = null
@@ -624,6 +698,8 @@ func _build_run(as_client: bool = false) -> void:
 	_end_run()
 	var solo: bool = not as_client and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	var run_seed: Variant = seed_source.call() if not as_client else 0
+	if not _going_on.is_empty():
+		run_seed = _going_on["seed"]
 	island = ISLAND_SCENE.instantiate() as SandbarIsland
 	# los-parajes: the first island is the run's own, its far ground dressed from the run seed. A
 	# client builds it as drawn until the host's world state names the seed; IslandTravel.follow
@@ -635,7 +711,7 @@ func _build_run(as_client: bool = false) -> void:
 	_world.add_child(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
 	session.locale = Habla.locale
-	session.local_pinta = settings.pinta
+	session.local_pinta = _going_on.get("pinta", settings.pinta)
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky
@@ -648,6 +724,7 @@ func _build_run(as_client: bool = false) -> void:
 		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
 		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
 	else:
 		GameState.experiencia_level = 0
@@ -727,7 +804,8 @@ func _enter_run() -> void:
 	# with the HUD.
 	var menu: PauseMenu = hud.pause_menu
 	menu.settings = settings
-	menu.abandon_confirmed.connect(back_to_title, CONNECT_DEFERRED)
+	menu.abandon_confirmed.connect(_abandon, CONNECT_DEFERRED)
+	menu.leave_confirmed.connect(_leave_for_later, CONNECT_DEFERRED)
 	menu.display_changed.connect(_on_display_changed)
 	menu.comfort_changed.connect(apply_comfort)
 	menu.speech_changed.connect(apply_speech)
@@ -859,7 +937,7 @@ func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void
 func _choose_oficio(body: PlayerBody) -> void:
 	var oficio := Oficio.of(body)
 	if oficio != null:
-		oficio.choose(settings.background_id)
+		oficio.choose(settings.background_id if _going_on.is_empty() else _going_on["state"][RunSnapshot.PLAYER][&"background_id"])
 
 
 # The riders of a started route enter the crossing on every peer; it keeps the run open until it
@@ -948,6 +1026,10 @@ func _check_run_over() -> void:
 		return
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	session.run_over = true
+	# la-pausa-larga: a run that ended is not one to go on with.
+	var saving := RunSaveKeeper.of(session)
+	if saving != null:
+		saving.over()
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
 	LibretaKeeper.close(session, made)

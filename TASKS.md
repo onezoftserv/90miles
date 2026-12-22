@@ -371,6 +371,10 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `no-te-cabe`: a full bag says so before the press, for the slots or for the weight, and clean water with no room for the cup is drunk on the spot (2026-12-22)
 - [x] `la-cangrejera-no-tapa`: what lies beside a crab nest can be picked up: the nest no longer takes the interact button from it (2026-12-22)
 - [x] `los-pies-de-el-loco`: El Loco no longer stands on his own battery, which hid it and took the interact button from him; nobody stands within a tile of a heavy find (2026-12-22)
+- [x] `el-menu-en-la-lancha`: the tour boat's menu lies by the boat among the roots, not on a beach up to 46 tiles away (2026-12-22)
+- [x] `el-viejo-avisado`: the hint for the mangrove's skiff names the old crocodile beside it and the hour it leaves (2026-12-22)
+- [x] `entre-todos` (2026-12-22): the goal row counts what the whole party carries for the raft, and says when the others have the rest. Tests `test_entre_todos_net.gd` (2 players, and 1 alone)
+- [x] `te-esperan` (2026-12-22): a player still up reads that friends rest and wait for them, and the sleepers read who is missing. Tests in `test_rest_and_sleep_net.gd` (2 players) and `test_la_espera.gd` (1 alone)
 
 ## 6. Milestone D — Threats and stealth
 
@@ -675,6 +679,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `dos-ventanas` (2026-12-22): two copies of the game open on one computer keep what each earned, and a run played in both counts once (`PerfilMerge`)
 - [x] `la-libreta-contesta`: the libreta opens with what the raft still takes and the hint of every way off found on the island (2026-12-22), kept for a friend who joins; the album says how many kinds are left in one line
 - [x] `una-sola-cuenta` (2026-12-22): found playing the open hand checks in two real windows. Every summary shows the run's length and not that player's own; speech is drawn over name tags. `tools/net/two_windows.py` plays two windows with real keys on a machine with no screen; `coop_full_run.sh --sounds` logs what each side hears.
+- [x] `la-lancha-con-foco`: the patrol boat is named when it comes into view, and by night the line is about its light (2026-12-22)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
