@@ -142,7 +142,7 @@ func walk_distances_from(start: Vector2i) -> Dictionary[Vector2i, int]:
 ## cell that is not taken. Empty only when the island has no such cell.
 func hiding_spots(tuning: SecretTuning, catalog: ContentCatalog = null) -> Array[Vector2i]:
 	var distances: Dictionary[Vector2i, int] = walk_distances_from(solo_spawn)
-	var taken: Dictionary[Vector2i, bool] = _taken_cells()
+	var taken: Dictionary[Vector2i, bool] = taken_cells()
 	var features: Array[Dictionary] = _features(tuning, catalog)
 	var land_steps: Array[int] = []
 	var candidates: Array[Vector2i] = []
@@ -227,12 +227,12 @@ func _nearest_feature(cell: Vector2i, features: Array[Dictionary]) -> Dictionary
 func is_open_ground(cell: Vector2i) -> bool:
 	if not OPEN_GROUND.has(terrain.terrain_at(cell)) or hut_cells.has(cell):
 		return false
-	return not _taken_cells().has(cell) and not poi_cells.values().has(cell) and not route_starts.values().has(cell)
+	return not taken_cells().has(cell) and not poi_cells.values().has(cell) and not route_starts.values().has(cell)
 
 
-# Every cell something already stands on: spawns, palms, pick-ups, tide pools, the workbench, the
-# raft site, drinking spots, signs, the chest and the decor.
-func _taken_cells() -> Dictionary[Vector2i, bool]:
+## Every cell something already stands on: spawns, palms, pick-ups, tide pools, the workbench, the
+## raft site, drinking spots, signs, the chest and the decor.
+func taken_cells() -> Dictionary[Vector2i, bool]:
 	var taken: Dictionary[Vector2i, bool] = {solo_spawn: true}
 	var lists: Array[Array] = [coop_spawns, palms, tide_pools, drink_spots, [workbench, raft_site, chest]]
 	for list: Array in lists:

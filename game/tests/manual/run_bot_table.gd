@@ -46,6 +46,8 @@ extends Node
 ## resort's) and their starts, cuts and fixes (no bot rule starts one). A --set value of null clears
 ## an object field, so a band compares the resort without its generator:
 ## --set=res://resources/pois/planta_electrica.tres:generator=null.
+## la-avioneta: each run also prints a "RUNBOT plane ..." line: the stays the patrol plane stood over, its
+## passes and the parties it saw (the bot does not hide). --set-piece=patrol_plane:1 (or :0) pins it.
 ## el-dron: each run also prints a "RUNBOT drone ..." line: the far stays the drone stood over, its
 ## passes and the waves it saw (no bot rule waves). --set-piece=the_drone:1 stands it over every far and
 ## final island, :0 never, so a band compares the far islands with and without it.
@@ -255,6 +257,8 @@ func _main() -> void:
 				print("RUNBOT set_pieces seed=%d players=%d stood=%d closed=%d panels=%d" % [run_seed, party, int(pieces.get("stood", 0)), int(pieces.get("closed", 0)), int(pieces.get("panels", 0))])
 				var plants: Dictionary = report.get("generators", {})
 				print("RUNBOT generators seed=%d players=%d stood=%d starts=%d cuts=%d fixes=%d" % [run_seed, party, int(plants.get("stood", 0)), int(plants.get("starts", 0)), int(plants.get("cuts", 0)), int(plants.get("fixes", 0))])
+				var planes: Dictionary = report.get("planes", {})
+				print("RUNBOT plane seed=%d players=%d stood=%d passes=%d seen=%d" % [run_seed, party, int(planes.get("stood", 0)), int(planes.get("passes", 0)), int(planes.get("seen", 0))])
 				var drones: Dictionary = report.get("drones", {})
 				print("RUNBOT drone seed=%d players=%d stood=%d passes=%d seen=%d" % [run_seed, party, int(drones.get("stood", 0)), int(drones.get("passes", 0)), int(drones.get("seen", 0))])
 				var contests: Dictionary = report.get("contests", {})

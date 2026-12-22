@@ -53,18 +53,16 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 		card._wrap(Jaba.contents_line(body.inventory, held, locale).split(LIST), LIST, Tone.PLAIN, width)
 	if item.durability > 1 and held != null:
 		card._add(tuning.word(&"uses_left", locale) % [held.uses_left, item.durability], Tone.WARN if held.uses_left <= 1 else Tone.PLAIN, width)
-	# The first use in full; each other use on one row. A use on a teammate is left out solo.
+	# Each use in full. A use on a teammate is left out solo, unless it is the item's only way to be
+	# used (la-ficha-entera: sábila goes on oneself too, and its card said nothing alone).
 	var listed: int = 0
 	for action: ItemUseData in item.uses:
-		if action == null or listed >= tuning.max_uses or (solo and action.can_target_others):
+		if action == null or listed >= tuning.max_uses or (solo and _is_only_for_others(item, action)):
 			continue
 		var parts: PackedStringArray = use_parts(action, body, tuning, words, locale)
-		if action.can_target_others:
+		if action.can_target_others and not solo:
 			parts[0] = tuning.word(&"use_other", locale) % parts[0]
-		if listed == 0:
-			card._wrap(parts, SEPARATOR, Tone.PLAIN, width)
-		else:
-			card._add(SEPARATOR.join(parts), Tone.PLAIN, width)
+		card._wrap(parts, SEPARATOR, Tone.PLAIN, width)
 		listed += 1
 	var able: PackedStringArray = capability_phrases(item, words, locale)
 	if not able.is_empty():
@@ -109,9 +107,13 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 		card._add(tuning.word(&"stack", locale) % item.stack_size, Tone.DIM, width)
 	var about: String = item.description_en if locale.begins_with("en") and not item.description_en.is_empty() else item.description_es
 	if not about.is_empty() and tuning.description_rows > 0:
+		# la-ficha-entera: the words take the rows the numbers leave, so what they teach is read whole.
+		var room: int = clampi(tuning.max_rows - card.size(), 0, tuning.description_rows)
 		var rows: PackedStringArray = wrap_words(about.replace("\n", " "), width)
-		if rows.size() > tuning.description_rows:
-			rows = rows.slice(0, tuning.description_rows)
+		if room == 0:
+			rows.clear()
+		elif rows.size() > room:
+			rows = rows.slice(0, room)
 			rows[rows.size() - 1] = cut(rows[rows.size() - 1] + ELLIPSIS, width)
 		for row: String in rows:
 			card._add(row, Tone.DIM, width)
@@ -125,7 +127,7 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 static func _unnamed(card: ItemCardText, item: ItemData, tuning: ItemCardTuning, words: HudText, locale: String, solo: bool, width: int) -> ItemCardText:
 	var listed: int = 0
 	for action: ItemUseData in item.uses:
-		if action == null or listed >= tuning.max_uses or (solo and action.can_target_others):
+		if action == null or listed >= tuning.max_uses or (solo and _is_only_for_others(item, action)):
 			continue
 		card._add(tuning.word(&"use", locale) % [words.use_verb(action.action, locale), tuning.word(&"unknown_does", locale)], Tone.PLAIN, width)
 		listed += 1
@@ -297,8 +299,19 @@ static func span(seconds: float, tuning: ItemCardTuning, locale: String = Habla.
 	return tuning.word(&"minutes", locale) % roundi(seconds / 60.0)
 
 
+# Whether `item` has another use of the same kind that needs no teammate, so `action` is the one for them.
+static func _is_only_for_others(item: ItemData, action: ItemUseData) -> bool:
+	if not action.can_target_others:
+		return false
+	for other: ItemUseData in item.uses:
+		if other != null and other.action == action.action and not other.can_target_others:
+			return true
+	return false
+
+
 ## `parts` joined by `joiner` into rows of at most `width` glyphs; a part never splits unless it is
-## longer than a row by itself (then it is cut with "…"). Rows after the first start indented.
+## longer than a row by itself (then it breaks at its words; a word too long for a row is cut with
+## "…"). Rows after the first start indented.
 static func wrap_parts(parts: PackedStringArray, joiner: String, width: int) -> PackedStringArray:
 	var rows: PackedStringArray = []
 	var row: String = ""
@@ -307,17 +320,26 @@ static func wrap_parts(parts: PackedStringArray, joiner: String, width: int) -> 
 			continue
 		var lead: String = "" if rows.is_empty() else INDENT
 		if row.is_empty():
-			row = cut(lead + part, width)
-		elif row.length() + joiner.length() + part.length() <= width:
+			row = lead + part
+		elif row.length() + joiner.length() + part.length() + (0 if part == parts[-1] else joiner.rstrip(" ").length()) <= width:
 			row += joiner + part
 		else:
 			rows.append(row + joiner.rstrip(" "))
-			row = cut(INDENT + part, width)
+			row = INDENT + part
 	if not row.is_empty():
 		rows.append(row)
-	for i: int in rows.size():
-		rows[i] = cut(rows[i], width)
-	return rows
+	var broken: PackedStringArray = []
+	for line: String in rows:
+		var at: String = INDENT if line.begins_with(INDENT) else ""
+		while line.length() > width and line.strip_edges().contains(" "):
+			var space: int = line.rfind(" ", width)
+			if space <= at.length():
+				break
+			broken.append(line.left(space))
+			at = INDENT
+			line = INDENT + line.substr(space + 1)
+		broken.append(cut(line, width))
+	return broken
 
 
 ## `text` broken at spaces into rows of at most `width` glyphs.
@@ -366,8 +388,7 @@ static func _led(lead: String, parts: PackedStringArray) -> PackedStringArray:
 func _add(line: String, row_tone: Tone, width: int) -> void:
 	if line.is_empty():
 		return
-	lines.append(cut(line, width))
-	tones.append(row_tone)
+	_wrap(PackedStringArray([line]), "", row_tone, width)
 
 
 func _wrap(parts: PackedStringArray, joiner: String, row_tone: Tone, width: int) -> void:

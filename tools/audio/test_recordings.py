@@ -131,6 +131,8 @@ SPEC_IDS = {
     "botija_note",
     # 2026-12-15, change el-dron: the drone's rotors overhead.
     "drone_buzz",
+    # 2026-12-22, change la-avioneta: the patrol plane's engines overhead.
+    "plane_engine",
     # 2026-12-15, change el-concurso: El Loco's radio on the Miami station.
     "radio_concurso",
     # 2026-12-15, change el-repunte: the tide coming in and going out, and the sea rising over the land.

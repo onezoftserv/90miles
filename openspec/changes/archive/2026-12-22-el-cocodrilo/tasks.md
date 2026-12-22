@@ -7,4 +7,4 @@
 - [x] 5 Art: `cocodrilo.png`, frames, licences; looked at in the running game at dusk
 - [x] 6 Tests: `test_el_cocodrilo.gd` and `test_el_cocodrilo_solo.gd` (1 player offline), `test_el_cocodrilo_net.gd` (host and client)
 - [x] 7 Run bot: it keeps off a crocodile that has shown itself, by night only; mangrove lane measured
-- [ ] 8 Full suite in CI
+- [x] 8 Full suite in CI

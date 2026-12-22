@@ -252,6 +252,10 @@ Light night fires inland or in the hut, and put fires out while the horizon show
 
 **Behavior.** The first crossing is a chase: the cutter spots the raft at 30 s and follows at 1.5× raft speed with a searchlight. Escape by: entering fog, reaching the reef line (it cannot follow), or cutting the sail to drift dark while the light passes. Caught = *La captura*.
 
+### The American cutter (*la blanca*)
+
+Built by `la-avioneta` (2026-12-22). Met only when the patrol plane saw the party: the next crossing, whatever its act, has it in place of Rodríguez's cutter, never beside it, and never on the final crossing. It moves, sweeps, chases and rams as *Tiburón 3* does, so tying down, drifting dark and paddling away all work the same. Being taken by it plays the lieutenant's scene: the party is fed and handed back to the island before.
+
 ---
 
 ## Weather as a threat

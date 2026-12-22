@@ -1,0 +1,75 @@
+extends Node
+## Pictures of one whole island of the running game, one screen pixel to a world pixel, for the art
+## reviews. Plays the real shell solo, lands it on the island asked for, stops the clock and saves
+## <out>/<chain>_<variant>_<island><suffix>.png (the whole island) and ..._frame.png (what the player
+## sees). It needs a renderer, so not --headless:
+##   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
+##       res://tests/manual/capture_islands.tscn -- --chain=mangrove_maze --island=3 [--variant=rio] \
+##       [--pieces=la_boda,la_cola] [--clock=120] [--seed=7] [--settle=120] [--suffix=_noche] [--out=user://]
+## `clock` is the second of the day (dawn 50, noon 120, night 470); `pieces` are set pieces that roll.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+## Frames for the ground, the looks and the picture to be drawn.
+const DRAW_FRAMES: int = 60
+
+var options: Dictionary[String, String] = {
+	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "out": "user://",
+}
+
+
+func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		var parts: PackedStringArray = arg.trim_prefix("--").split("=")
+		if parts.size() == 2 and options.has(parts[0]):
+			options[parts[0]] = parts[1]
+	_main.call_deferred()
+
+
+func _main() -> void:
+	var chain := StringName(options["chain"])
+	var index: int = int(options["island"])
+	var path: String = "user://capture_islands_%d.cfg" % OS.get_process_id()
+	var config := ConfigFile.new()
+	config.set_value("player", "name_asked", true)
+	config.set_value("display", "fullscreen", false)
+	config.save(path)
+	# An empty variant pins the plain island, so the seed never picks another one.
+	ChainVariants.pin(chain, StringName(options["variant"]))
+	for id: String in options["pieces"].split(",", false):
+		SetPieceSites.pin(StringName(id), true)
+	var shell := SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = path
+	shell.seed_source = func() -> int: return int(options["seed"])
+	add_child(shell)
+	await _wait(5)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	await _wait(20)
+	shell.travel.call(&"_relocate", chain, index)
+	await _wait(DRAW_FRAMES)
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(float(options["clock"]))
+	await _wait(int(options["settle"]))
+	var view := SubViewport.new()
+	view.size = shell.island.built.size * IslandLayout.TILE
+	view.world_2d = shell.world_viewport.world_2d
+	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(view)
+	var camera := Camera2D.new()
+	camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	view.add_child(camera)
+	camera.make_current()
+	await _wait(DRAW_FRAMES)
+	await RenderingServer.frame_post_draw
+	var variant: String = options["variant"] if options["variant"] != "" else "plain"
+	var file: String = options["out"].path_join("%s_%s_%d%s" % [chain, variant, index, options["suffix"]])
+	view.get_texture().get_image().save_png(file + ".png")
+	get_viewport().get_texture().get_image().save_png(file + "_frame.png")
+	print("CAPTURE ", ProjectSettings.globalize_path(file), ".png ", view.size)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	get_tree().quit()
+
+
+func _wait(frames: int) -> void:
+	for i: int in frames:
+		await get_tree().process_frame

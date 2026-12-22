@@ -51,7 +51,7 @@ Godot 4 (GDScript) co-op survival roguelite, 1–4 players, real-time, 2D top-do
 - The project lives in `game/`, so every command passes `--path game`. On a fresh checkout run the import twice so `class_name` types resolve (the first pass prints load errors for the project theme, which loads before its fonts and textures are imported; the second must be clean):
   - `godot --headless --path game --import`
   - `godot --headless --path game -s res://tests/smoke.gd` (smoke run; must pass in CI)
-  - `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit` (GUT)
+  - `python3 -I tools/ci/gut_run.py --godot godot` (GUT, the whole suite: one Godot process a core, as CI runs it; `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit` runs the same tests on one core, over an hour)
 - GUT skips test scripts that fail to parse and still exits 0; `test_suite_integrity.gd` fails the run instead, so keep it.
 - `Array[StringName].sort()` does not sort by text; sort with a `String` comparator or compare as `PackedStringArray`.
 - Co-op: run host + client locally before merging any networking change.

@@ -13,7 +13,7 @@ Tick when the file exists and loads in Godot.
 - [x] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado (rabihorcado: `ladrones-de-pesca`; pajarito and pajaro_bobo: `el-pajarito-y-el-bobo`; galleguito: `el-galleguito`, 2026-12-16)
 - [ ] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script)
 
-## game/resources/items/ (121) — `docs/ITEMS.md`
+## game/resources/items/ (123) — `docs/ITEMS.md`
 
 - [ ] water (10, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s, the can of beer is the floating cooler's, `la-nevera-a-la-deriva`): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida · cerveza
 - [x] food (16; `toronja` and `bistec_toronja` ship with the fishing village, `el-caserio`; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
@@ -54,9 +54,9 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 - [x] the storm key's resort (3, `el-hotel`): hotel_a_medio_hacer · piscina · planta_electrica
 - [ ] balsero lore (5, content-batch-12): almendron_varado · caseta_alquiler · balsa_se_vende · balsa_marcada · balsa_vacia (the piling is a landmark inside its set piece, not a POI)
 
-## game/resources/set_pieces/ (17)
+## game/resources/set_pieces/ (18)
 
-- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: other_raft (`la-balsa-del-motor`) · la_cola (`la-cola`) · the_wedding (`la-boda`) · el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`) · others_fire (`la-humareda`) · patrol_dinghy (`la-chalupa`) · dominoes_night (`el-domino`) · the_funeral (`el-entierro`) · patrol_stops (`el-chapuzon`) · the_bale (`el-fardo`) · el_pilote (a POI, `las-noventa-millas`; its board's Ánimo, `el-fallo`)
+- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · patrol_plane · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: other_raft (`la-balsa-del-motor`) · la_cola (`la-cola`) · the_wedding (`la-boda`) · el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`) · others_fire (`la-humareda`) · patrol_dinghy (`la-chalupa`) · dominoes_night (`el-domino`) · the_funeral (`el-entierro`) · patrol_stops (`el-chapuzon`) · the_bale (`el-fardo`) · el_pilote (a POI, `las-noventa-millas`; its board's Ánimo, `el-fallo`)
 
 ## game/resources/routes/ (10)
 
@@ -97,10 +97,10 @@ Batch 12 also edits existing entries (no new files; do these in the batch that c
 - Chains: the `almendron` and `tabla` route rows on `coast_village`, `storm_resort`, `mangrove_maze` and `wreck_yachts`, the empty-raft and raft-for-sale `poi_chances`.
 - POI loot: `fishermen_houses` (toronja, camara_bici, tanque_55, botija), `village_dock` (bidon_combustible), `resort_generator` (tanque_55, bidon_combustible, botija), the galley (azucar: done in `el-milordo`, 1 to 2 in the freighter hull's `cocina` group).
 
-Not built: the patrol plane (`cutter_us`, `beat_captura_us`, the reworked `the_drone`) has its own box in `TASKS.md` (the guardacostas-stealth work it waited for has shipped). The drone itself is built as `docs/ISLANDS.md` set piece 9 has it (`el-dron`, 2026-12-15): 10%, far chains, a wave sets a Miami fisherman flag.
+The patrol plane (`patrol_plane`, `cutter_us`, `beat_captura_us`) is built by `la-avioneta` (2026-12-22) as `docs/ISLANDS.md` set piece 18. The drone was not reworked into it: it stays as set piece 9 has it (`el-dron`, 2026-12-15): 10%, far chains, a wave sets a Miami fisherman flag.
 
 Ids are proposals. POI ids such as `fishermen_houses`, `village_dock`, `resort_generator`, `hull_camp`, `camp_ruin` and `keepers_house` follow the chain tables; confirm them in content-batch-8.
 
 ## Totals
 
-44 creatures, 117 items, 22 recipes, 24 NPCs, 18 chains, ~50 POIs, 17 set pieces, 10 routes, 6 backgrounds, 11 weather, 2 handmade islands = **~320 resource files** (the handwritten dialogue files are listed separately). At the reference games' scale for a 7-island run. The creature and NPC counts still carry the mismatches in review item 47.
+44 creatures, 119 items, 22 recipes, 29 NPCs, 18 chains, ~50 POIs, 18 set pieces, 10 routes, 6 backgrounds, 11 weather, 2 handmade islands = **~320 resource files** (the handwritten dialogue files are listed separately). At the reference games' scale for a 7-island run. The creature and NPC counts still carry the mismatches in review item 47.

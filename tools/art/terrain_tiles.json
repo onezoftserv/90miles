@@ -99,6 +99,13 @@
     {"from": "post_ripple.png", "to": "fx/post_ripple.png"},
     {"from": "decor_rope.png", "to": "decals/decor_rope.png"},
     {"from": "decor_drag.png", "to": "decals/decor_drag.png"},
-    {"from": "pebbles.png", "to": "decals/pebbles.png"}
+    {"from": "pebbles.png", "to": "decals/pebbles.png"},
+    {"from": "trees.png", "to": "terrain/trees.png"},
+    {"from": "shrubs.png", "to": "terrain/shrubs.png"},
+    {"from": "low_plants.png", "to": "terrain/low_plants.png"},
+    {"from": "thicket.png", "to": "terrain/thicket.png"},
+    {"from": "thicket_front.png", "to": "terrain/thicket_front.png"},
+    {"from": "mud.png", "to": "terrain/mud.png"},
+    {"from": "leaf_litter.png", "to": "terrain/leaf_litter.png"}
   ]
 }

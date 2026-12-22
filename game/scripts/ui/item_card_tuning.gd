@@ -14,13 +14,14 @@ const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"us
 @export var pad_px: float = 4.0
 @export var row_px: float = 10.0
 ## The most rows the card shows; what does not fit is left out, last rows first.
-@export var max_rows: int = 10
+@export var max_rows: int = 16
 
 @export_group("Content")
 ## The most uses listed, the most recipe names in "Pa' hacer", and the most rows of the description.
+## la-ficha-entera: the description takes what the rows above it leave, up to this many.
 @export var max_uses: int = 3
 @export var max_recipes: int = 3
-@export var description_rows: int = 2
+@export var description_rows: int = 12
 ## The ItemData field names read for the seconds an item takes to spoil; the first one found above
 ## 0 is shown. A field no item has yet (another change's) is simply not shown.
 @export var spoil_fields: Array[StringName] = [&"spoil_s"]

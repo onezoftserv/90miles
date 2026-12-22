@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Texture2D" path="res://assets/art/portraits/teniente_delgado.png" id="2_portrait"]
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "La teniente del guardacostas americano. De Hialeah, nieta de balsera. Lee el reglamento en inglés y pide disculpas en cubano."
+description_en = "The lieutenant on the American cutter. From Hialeah, a balsera's granddaughter. She reads the regulations in English and apologizes in Cuban."
+category = 2
+age = 31
+dialogue_mode = 1
+speech_registers = Array[StringName]([&"loudhailer", &"in_person"])
+dialogue_id = &"beat_captura_us"
+presence = 2
+id = &"teniente_delgado"
+name_es = "La teniente Delgado"
+name_en = "Lieutenant Delgado"
+portrait = ExtResource("2_portrait")

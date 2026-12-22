@@ -188,7 +188,7 @@ func _draw_bush_front(body: PlayerBody) -> void:
 		if atlas_source != null:
 			var atlas: Vector2i = brush.get_cell_atlas_coords(cell)
 			bush_tile = [source, atlas, brush.get_cell_alternative_tile(cell)]
-			bush_front.texture = atlas_source.texture
+			bush_front.texture = TerrainArt.data().front_sheet(source, atlas_source.texture)
 			bush_front.region_rect = Rect2(Vector2(atlas) * TILE_PX + Vector2(0.0, BUSH_FRONT_TOP), Vector2(TILE_PX, BUSH_FRONT_ROWS))
 			var top_left: Vector2 = brush.to_global(brush.map_to_local(cell)) - Vector2(TILE_PX, TILE_PX) / 2.0
 			bush_front.global_position = top_left + Vector2(0.0, BUSH_FRONT_TOP)

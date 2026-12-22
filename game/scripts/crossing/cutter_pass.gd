@@ -34,13 +34,15 @@ static func placed(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTun
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(plan.to_array()) ^ SALT
 	var side: int = rng.randi_range(CrossingBeat.Side.WEST, CrossingBeat.Side.EAST)
+	# la-avioneta: whose cutter it is goes in the beat, so every peer reads its lines and its hull.
+	var whose: int = CrossingBeat.CUTTER_AMERICAN if cutter.american else 0
 	var at: float = start_s(plan, tuning, cutter, wanted_s)
 	var kept: Array[RefCounted] = []
 	if at < 0.0:
 		for item: RefCounted in plan.events:
 			kept.append(_copy(item as CrossingBeat))
 		if plan.squall_hit_s() >= 0.0:
-			kept.append(CrossingBeat.create(minf(tuning.calm_start_s, plan.length_s), CrossingBeat.Kind.CUTTER, 0, CrossingBeat.CUTTER_IN_PORT))
+			kept.append(CrossingBeat.create(minf(tuning.calm_start_s, plan.length_s), CrossingBeat.Kind.CUTTER, 0, whose + CrossingBeat.CUTTER_IN_PORT))
 		return CrossingPlan.create(plan.length_s, kept)
 	var from: float = at - cutter.lead_s
 	var to: float = at + cutter.sweep_s + cutter.chase_s + cutter.after_s
@@ -50,7 +52,7 @@ static func placed(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTun
 		if not squall and beat.time_s >= from - Crossing.EPSILON_S and beat.time_s < to - Crossing.EPSILON_S:
 			continue
 		kept.append(_copy(beat))
-	kept.append(CrossingBeat.create(at, CrossingBeat.Kind.CUTTER, 0, side))
+	kept.append(CrossingBeat.create(at, CrossingBeat.Kind.CUTTER, 0, whose + side))
 	return CrossingPlan.create(plan.length_s, kept)
 
 

@@ -47,6 +47,8 @@ GENERATED_IDS = {
     "botija_note",
     # 2026-12-15, change el-dron: the drone's rotors overhead.
     "drone_buzz",
+    # 2026-12-22, change la-avioneta: the patrol plane's engines overhead.
+    "plane_engine",
     # 2026-12-15, change el-concurso: El Loco's radio on the Miami station.
     "radio_concurso",
     # 2026-12-15, change el-repunte: the tide coming in and going out, and the sea rising over the land.
@@ -67,7 +69,7 @@ LOOPS |= {"radio_faena", "surf", "monte", "laguna"}
 # 2026-12-12, change el-ambiente.
 LOOPS |= {"birds_day", "rain", "music_night", "music_boss"}
 # 2026-12-15, change el-dron.
-LOOPS |= {"drone_buzz"}
+LOOPS |= {"drone_buzz", "plane_engine"}
 # 2026-12-15, change el-concurso.
 LOOPS |= {"radio_concurso"}
 # 2026-12-16, change el-generador-suena.

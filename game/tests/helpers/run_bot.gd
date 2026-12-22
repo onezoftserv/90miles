@@ -307,6 +307,12 @@ var frame_every_s: float = 0.0
 var hold_end_frames: int = 0
 
 var shell: GameShell
+## aguante: a shell to play in, on its title or its summary, instead of one made for this run. The
+## bot starts the run as that screen does and leaves the shell as the run left it.
+var lent_shell: GameShell = null
+## aguante: halfway through this crossing (1 the first) the bot stops and leaves the run under way
+## (0: never).
+var quit_crossing: int = 0
 var session: CoopSession
 var sky: WorldSky
 var agents: Array[Agent] = []
@@ -386,6 +392,8 @@ var _ducks: int = 0
 # el-dron: each far island's drone as last read (keeper instance id -> passes, waves seen). No bot rule
 # waves (design D11): the counts show it flew.
 var _drones: Dictionary[int, Vector2i] = {}
+## la-avioneta: per plane keeper, its passes and whether it saw the party.
+var _planes: Dictionary[int, Vector2i] = {}
 # el-concurso: each rocky key's radio contest as last read (keeper instance id -> shows aired, calls
 # won). No bot rule calls (design D11): the counts show it aired.
 var _contests: Dictionary[int, Vector2i] = {}
@@ -532,18 +540,25 @@ func _start() -> void:
 	seed(run_seed)
 	_dice.seed = hash([run_seed, "run-bot", int(policy), players])
 	_settings_path = UserTmp.path("run_bot_%d_%d_%d.cfg" % [run_seed, int(policy), players])
-	var config := ConfigFile.new()
-	config.set_value("player", "name", "Yuni")
-	config.set_value("player", "name_asked", true)
-	config.set_value("display", "fullscreen", false)
-	config.save(_settings_path)
-	var perfil: Perfil = _meta_profile()
-	shell = SHELL_SCENE.instantiate() as GameShell
-	shell.settings_path = _settings_path
-	_host.add_child(shell)
+	var perfil: Perfil = null
+	if lent_shell != null:
+		shell = lent_shell
+	else:
+		var config := ConfigFile.new()
+		config.set_value("player", "name", "Yuni")
+		config.set_value("player", "name_asked", true)
+		config.set_value("display", "fullscreen", false)
+		config.save(_settings_path)
+		perfil = _meta_profile()
+		shell = SHELL_SCENE.instantiate() as GameShell
+		shell.settings_path = _settings_path
+		_host.add_child(shell)
 	shell.seed_source = func() -> int: return run_seed
 	shell.clock = func() -> float: return game_s
-	(shell.screen as TitleScreen).solo_requested.emit()
+	if shell.screen is SummaryScreen:
+		(shell.screen as SummaryScreen).restart_requested.emit()
+	else:
+		(shell.screen as TitleScreen).solo_requested.emit()
 	WeatherManager.stop()
 	sky = WeatherManager.sky
 	sky.weather.set(&"_rng", _seeded("weather"))
@@ -666,12 +681,14 @@ func _finish() -> void:
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"food": _food_counts.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
 
 func _end() -> void:
+	if lent_shell != null:
+		return
 	if is_instance_valid(shell):
 		shell.back_to_title()
 		shell.queue_free()
@@ -742,6 +759,14 @@ func _step() -> void:
 		if _drones.get(drone.get_instance_id(), Vector2i.ZERO) != drone_counts:
 			_note("drone passes %d seen %d" % [drone_counts.x, drone_counts.y])
 		_drones[drone.get_instance_id()] = drone_counts
+	# la-avioneta: the patrol plane over a mid or far island, stepped the same way; the bot does not hide.
+	var plane := AvionetaKeeper.of(session)
+	if plane != null and not plane.is_queued_for_deletion():
+		plane.step(delta)
+		var plane_counts := Vector2i(plane.passes, 1 if plane.seen else 0)
+		if _planes.get(plane.get_instance_id(), Vector2i.ZERO) != plane_counts:
+			_note("plane passes %d seen %d" % [plane_counts.x, plane_counts.y])
+		_planes[plane.get_instance_id()] = plane_counts
 	# el-concurso: the radio contest at El Loco's cave, stepped the same way; the bot never calls.
 	var contest := ConcursoKeeper.of(session)
 	if contest != null and not contest.is_queued_for_deletion():
@@ -3816,6 +3841,15 @@ func _drone_report() -> Dictionary:
 	return out
 
 
+# la-avioneta: the run's patrol planes: how many stays had one, its passes and the parties it saw.
+func _plane_report() -> Dictionary:
+	var out: Dictionary = {"stood": _planes.size(), "passes": 0, "seen": 0}
+	for counts: Vector2i in _planes.values():
+		out["passes"] += counts.x
+		out["seen"] += counts.y
+	return out
+
+
 # el-concurso: the run's radio contests: how many rocky key stays stood one, the shows that aired and
 # the calls that won.
 func _contest_report() -> Dictionary:
@@ -4672,6 +4706,9 @@ func _at_sea() -> void:
 		if not _over and is_instance_valid(crossing) and not crossing.finished:
 			await _watch()
 		sea_s += dt
+		if quit_crossing > 0 and _stops.size() >= quit_crossing and is_instance_valid(crossing) and sea_s > crossing.plan.length_s * 0.5:
+			_stopped = true
+			_over = true
 		if log_events and is_instance_valid(crossing):
 			# What the sea took, and when: a hit is noted at once, a leak's slow drain as a total.
 			var now: float = crossing.integrity.value

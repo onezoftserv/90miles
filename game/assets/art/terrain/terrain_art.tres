@@ -1,6 +1,112 @@
 [gd_resource type="Resource" script_class="TerrainArtData" format=3]
 
 [ext_resource type="Script" path="res://scripts/art/terrain_art_data.gd" id="1_art"]
+[ext_resource type="Script" path="res://scripts/art/inland_look.gd" id="2_inland"]
+[ext_resource type="Script" path="res://scripts/art/growth_look.gd" id="3_growth"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/thicket_front.png" id="4_front"]
+
+[sub_resource type="Resource" id="Inland_scrub"]
+script = ExtResource("2_inland")
+terrain = 7
+source = 7
+variants = 4
+share = 0.46
+patch_cells = 2.5
+front = ExtResource("4_front")
+on_edges = true
+full_keeps_own = true
+
+[sub_resource type="Resource" id="Inland_mangrove"]
+script = ExtResource("2_inland")
+terrain = 5
+source = 8
+variants = 4
+share = 0.42
+patch_cells = 3.2
+
+[sub_resource type="Resource" id="Inland_hammock"]
+script = ExtResource("2_inland")
+terrain = 9
+source = 9
+variants = 4
+share = 0.4
+patch_cells = 3.0
+
+[sub_resource type="Resource" id="Growth_mangrove_trees"]
+script = ExtResource("3_growth")
+terrain = 5
+source = 0
+picks = PackedInt32Array(0, 1, 2, 0, 1, 2, 3)
+block = Vector2i(4, 3)
+share = 0.85
+tall = true
+
+[sub_resource type="Resource" id="Growth_mangrove_low"]
+script = ExtResource("3_growth")
+terrain = 5
+source = 2
+picks = PackedInt32Array(0, 1, 0, 1, 2, 2, 4, 4, 3)
+block = Vector2i(1, 1)
+share = 0.19
+
+[sub_resource type="Resource" id="Growth_hammock_trees"]
+script = ExtResource("3_growth")
+terrain = 9
+source = 0
+picks = PackedInt32Array(4, 5)
+block = Vector2i(4, 3)
+share = 0.8
+tall = true
+
+[sub_resource type="Resource" id="Growth_hammock_shrubs"]
+script = ExtResource("3_growth")
+terrain = 9
+source = 1
+picks = PackedInt32Array(1, 3)
+block = Vector2i(5, 4)
+share = 0.5
+tall = true
+
+[sub_resource type="Resource" id="Growth_hammock_low"]
+script = ExtResource("3_growth")
+terrain = 9
+source = 2
+picks = PackedInt32Array(8, 8, 8, 5, 5, 7, 3)
+block = Vector2i(1, 1)
+share = 0.14
+
+[sub_resource type="Resource" id="Growth_scrub_shrubs"]
+script = ExtResource("3_growth")
+terrain = 7
+source = 1
+picks = PackedInt32Array(0, 1, 2, 3, 0, 2)
+block = Vector2i(4, 3)
+share = 0.6
+tall = true
+
+[sub_resource type="Resource" id="Growth_scrub_low"]
+script = ExtResource("3_growth")
+terrain = 7
+source = 2
+picks = PackedInt32Array(5, 5, 6, 7, 8)
+block = Vector2i(1, 1)
+share = 0.12
+
+[sub_resource type="Resource" id="Growth_rock_low"]
+script = ExtResource("3_growth")
+terrain = 6
+source = 2
+picks = PackedInt32Array(9, 10, 11, 11)
+block = Vector2i(3, 3)
+share = 0.4
+
+[sub_resource type="Resource" id="Growth_dune_low"]
+script = ExtResource("3_growth")
+terrain = 4
+source = 2
+picks = PackedInt32Array(6, 6, 5)
+block = Vector2i(4, 4)
+share = 0.35
 
 [resource]
 script = ExtResource("1_art")
@@ -84,3 +190,5 @@ depth_steps = Dictionary[int, int]({
 2: 2
 })
 land_step = 1
+inland = Array[ExtResource("2_inland")]([SubResource("Inland_scrub"), SubResource("Inland_mangrove"), SubResource("Inland_hammock")])
+growth = Array[ExtResource("3_growth")]([SubResource("Growth_mangrove_trees"), SubResource("Growth_mangrove_low"), SubResource("Growth_hammock_trees"), SubResource("Growth_hammock_shrubs"), SubResource("Growth_hammock_low"), SubResource("Growth_scrub_shrubs"), SubResource("Growth_scrub_low"), SubResource("Growth_rock_low"), SubResource("Growth_dune_low")])

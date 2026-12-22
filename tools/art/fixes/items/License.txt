@@ -149,3 +149,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lista_de_caridad.png (a closed watch log seen from the front: a navy hard cover with two red corners, a cream label ruled with two strokes that read nothing, its page edges showing at the right and the bottom). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas plane drop icons (la-avioneta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bolsa_de_agua.png (a foil water pouch seen from the front, lit pale at its left, with a white label holding a blue drop) and racion_americana.png (a yellow ration packet with tan edges and three dark strokes that read nothing). Drawn by hand, pixel by pixel, in master palette colours

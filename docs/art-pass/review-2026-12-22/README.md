@@ -1,0 +1,34 @@
+# Art and sound review, 2026-12-22
+
+What was added since the last full passes (art 2026-12-12, sound 2026-12-16): the new islands and their landmarks, the set pieces, the other balseros, the companions, the new creatures and items, the fog and the ending scenes. Ranked worst first, with what is done about each.
+
+## How it was looked at
+
+Main at 0eb6fa7, Godot 4.7.2 under Xvfb. `tests/manual/capture_islands.tscn` plays the real shell solo and takes a picture of a whole island, one screen pixel to a world pixel, by its chain, variant, set pieces and hour: all 17 islands and variants by day, the inhabited ones by night, and each set piece on an island that takes it. The crossing, the endings, the creatures and the items came from the capture scenes already here. Sound was read from the code: which of the new things call `RunSounds`, `WorldSounds` or the ambience beds, and which say nothing.
+
+## Art
+
+1. **The mangrove is a flat carpet with no mangrove in it**: one tile repeated over 60% of the island, and the same in the river mouth. *Fixed in `monte-adentro`.*
+2. **Whole scrub is a grid of identical round bushes** on the lighthouse key, the rocky key and the storm key. *Fixed in `monte-adentro`.*
+3. **The rocky key**: one crack repeats, the cliff reads as dark strips and not as a drop, and rock meets sand in hard square seams.
+4. **The tide chamber** is drawn as black-bordered squares.
+5. **Set pieces without their things**: the wedding is five people standing on sand, with no arch, garland or table; the queue at the well has nobody's jugs.
+6. **Lights that say nothing**: the dark lighthouse looks the same as the lit one, glass bright and all, and no inhabited house has a lit window at night.
+7. **The village**: three identical houses, and a dock that is a short ladder on the sand and never reaches the water.
+8. **The crossing**: the waterspout and the sargassum are drawn from rectangles; the sperm whale is plain.
+9. **Speech bubbles** sometimes open with two or three empty rows on top.
+10. Minor: rings in the fog's edge, the resort's small shell, the rain pools' small size.
+
+Looked good, no action: the item icons, the ending pictures, the new creatures, the companions, Ramón's boat, the go-fast boat, the raft, the cave, the lighthouse itself.
+
+## Sound
+
+1. **Your own footsteps cannot be heard**, and are the same step on sand, rock, mud and planks. They do play (Pisadas, `PatrolCues`), but at the level that says "no patrol hears this", 18 dB down: about -39 dBFS at their loudest, under beds that sit at -25. It is the sound a player would hear most.
+2. **The new islands share the sandbar's beds**: the mangrove has no life in it, the rocky key's cliff no surf, the resort nothing of its own.
+3. **Set pieces and places that should be heard**: the wedding, the queue, the dominoes, the buoy's bell, the well's bucket.
+
+The sounds of the flock, the crab and the Ánimo messages were already being built elsewhere and are not listed here.
+
+## The ground, before and after
+
+![the mangrove and the lighthouse key, before and after](monte_before_after.png)

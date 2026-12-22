@@ -893,12 +893,11 @@ func test_an_inland_whole_rock_cell_takes_a_variant_by_its_hash() -> void:
 			columns[atlas.x] = true
 	assert_gt(columns.size(), 2, "25 inland cells show more than two of the four tiles")
 	assert_eq(_pick(TerrainArt.PLAIN, rows, Vector2i(1, 4)).get(&"atlas"), Vector2i(10, 0), "an edge cell keeps its own mask")
-	var hammock: GridTerrain = GridTerrain.new()
-	hammock.default_terrain = DataEnums.Terrain.BEACH
-	hammock.fill_rect(Rect2i(1, 1, 3, 3), DataEnums.Terrain.HAMMOCK)
-	var whole: Dictionary = TerrainArt.tile(TerrainArt.PLAIN, Vector2i(2, 2), &"test", hammock, [] as Array[Vector2i])
-	assert_eq(whole.get(&"atlas"), Vector2i(15, 3), "a row with no variants keeps its full tile")
-
+	var needles: GridTerrain = GridTerrain.new()
+	needles.default_terrain = DataEnums.Terrain.BEACH
+	needles.fill_rect(Rect2i(1, 1, 3, 3), DataEnums.Terrain.CASUARINA)
+	var whole: Dictionary = TerrainArt.tile(TerrainArt.PLAIN, Vector2i(2, 2), &"test", needles, [] as Array[Vector2i])
+	assert_eq(whole.get(&"atlas"), Vector2i(15, 4), "a row with no variants keeps its full tile")
 
 
 func test_tide_pool_cells_count_as_land_for_the_sand_layer_only() -> void:
@@ -1224,7 +1223,8 @@ const FULL_PICK_ROW: int = PICK_ROW + 1
 
 func test_a_whole_scrub_cell_takes_a_full_pick_and_a_lone_bush_an_islet_pick() -> void:
 	assert_eq(TerrainArt.data().variant_masks.get(TerrainArt.BRUSH, PackedInt32Array()), PackedInt32Array([0, 15]), "the brush picks its islet and its full tile")
-	var rows := PackedStringArray(["..........", ".ssssssss.", ".sbbbbsss.", ".sbbbbsss.", ".sbbbbsbs.", ".sbbbbsss.", ".ssssssss.", ".........."])
+	# monte-adentro: every corner of the whole cell lies on the thicket's edge, so it keeps its bush.
+	var rows := PackedStringArray(["..........", ".ssssssss.", ".sbbbssss.", ".sbbbssss.", ".sbbbssbs.", ".ssssssss.", ".ssssssss.", ".........."])
 	var whole: Dictionary = _pick(TerrainArt.BRUSH, rows, Vector2i(3, 3))
 	assert_eq(whole.get(&"source"), TerrainArt.data().source_of[TerrainArt.BRUSH])
 	assert_eq(Vector2i(whole.get(&"atlas", Vector2i(-1, -1))).y, FULL_PICK_ROW, "a whole scrub cell: a full-tile pick")

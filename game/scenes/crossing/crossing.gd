@@ -215,8 +215,14 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# this launch spends; the final crossing keeps the Strait's own last cutter.
 		var cutter_tuning: CutterTuning = CutterTuning.standard()
 		var radioed: bool = not final and cutter_tuning.radioed(session.run_record)
-		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning, cutter_tuning, radioed)
+		# la-avioneta: a party the American patrol plane reported meets the American cutter in its place.
+		var americans: CutterTuning = CutterTuning.of_americans()
+		if not final and americans.radioed(session.run_record):
+			rolled = CutterPass.applied(rolled, -1, crossing.tuning, americans, true)
+		else:
+			rolled = CutterPass.applied(rolled, closes_act, crossing.tuning, cutter_tuning, radioed)
 		cutter_tuning.spend_radio(session.run_record)
+		americans.spend_radio(session.run_record)
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
 		# el-canal-68: a run that called the fisherman (the VHF, the buoy's lamp) meets him in the last
 		# cutter's place, and his tow takes part of the last stretch.
@@ -1971,6 +1977,10 @@ func catch_all() -> void:
 		if body != null and not body.meters.dead:
 			body.set_captive(true, null, true)
 			body.spot_meter.clear()
+	# la-avioneta: the American cutter's own scene.
+	var scene := CaptureScene.of(self)
+	if scene != null:
+		scene.play_next(cutter.tuning.capture_dialogue_id)
 	_finish(true)
 
 

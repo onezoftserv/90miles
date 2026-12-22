@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_n85ss"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_n0cft"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_bxu0c"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bolsa_de_agua.png" id="4_dll5t"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="5_42jea"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="6_u5v5i"]
+
+[sub_resource type="Resource" id="Resource_2guxs"]
+script = ExtResource("1_n85ss")
+meter = 1
+amount = 35.0
+
+[sub_resource type="Resource" id="Resource_gcnjt"]
+script = ExtResource("5_42jea")
+action = 1
+time_s = 1.0
+effects = Array[ExtResource("1_n85ss")]([SubResource("Resource_2guxs")])
+
+[sub_resource type="Resource" id="Resource_svb6p"]
+script = ExtResource("1_n85ss")
+kind = 7
+target = 1
+
+[sub_resource type="Resource" id="Resource_jch6t"]
+script = ExtResource("1_n85ss")
+target = 1
+meter = 1
+amount = 35.0
+
+[sub_resource type="Resource" id="Resource_xjyin"]
+script = ExtResource("5_42jea")
+action = 1
+time_s = 1.0
+can_target_others = true
+effects = Array[ExtResource("1_n85ss")]([SubResource("Resource_svb6p"), SubResource("Resource_jch6t")])
+
+[resource]
+script = ExtResource("3_bxu0c")
+description_es = "Agua en bolsa de aluminio, con las instrucciones en inglés y un dibujito pa' el que no entienda: abrir, tomar. Sabe a na', que es a lo que tiene que saber. Levanta a un compañero caído."
+description_en = "Water in a foil pouch, with instructions in English and a little drawing for whoever can't read them: open, drink. Tastes of nothing, which is what water should taste of. Stands a downed teammate up."
+sprite = ExtResource("4_dll5t")
+category = 0
+tags = Array[int]([1])
+stack_size = 6
+weight = 0.3
+spawn_weight = 0.0
+durability = 1
+uses = Array[ExtResource("5_42jea")]([SubResource("Resource_gcnjt"), SubResource("Resource_xjyin")])
+id = &"bolsa_de_agua"
+name_es = "Bolsa de agua"
+name_en = "Water pouch"

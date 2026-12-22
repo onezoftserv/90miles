@@ -133,6 +133,12 @@ func on_captured(body: PlayerBody, boat: Creature) -> void:
 	queue_check()
 
 
+## Host (la-avioneta), from a crossing's cutter: the next whole-party capture plays `scene_id` (empty:
+## `la_captura`).
+func play_next(scene_id: StringName) -> void:
+	_scene_id = scene_id if not scene_id.is_empty() else DEFAULT_SCENE_ID
+
+
 ## Host, from a patrol boat: its squad rowed out (or the boat left sight) with `captives`, whose secret
 ## items go on `landing_px` (session coordinates). While someone is free they are taken; otherwise the
 ## whole-party capture plays with them.
@@ -258,6 +264,8 @@ static func losses(before: Dictionary[StringName, int], after: Dictionary[String
 func _finish() -> void:
 	var outcome := _outcome
 	var party := _party.duplicate()
+	# la-avioneta: a scene of the cutter's own plays once.
+	_scene_id = DEFAULT_SCENE_ID
 	var stays: bool = stays_for_want_of_an_island(outcome)
 	var here: bool = outcome == null or not travels(outcome) or stays
 	if stays:
