@@ -50,7 +50,7 @@ Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where th
 - Every poison in these tables is the raw-food profile: 20 health over 30 s.
 - "Oysters (6)" and "Bird eggs (5)" are stack sizes.
 - Canned food opens with anything that opens cans (the knife or the pliers), one use per can.
-- Oysters cut (bleeding) whoever picks them up without hand protection. Red tide, the Pescador's exemption and the ex-militar spotting wild tobacco wait for the batches that build them.
+- Oysters cut (bleeding) whoever picks them up without hand protection. In a red tide (`la-marea-roja`) they and the fish poison six times in ten. The Pescador eats raw fish safely, outside a red tide. The ex-militar spotting wild tobacco is not built.
 - The game rolls none of these risks yet: chances, statuses and pick-up effects are data until the `item-effects-runtime` change. Cooking at a fire runs since `a-la-brasa`.
 
 ### Food that keeps (`salpreso`, `la-nasa`, `enredado`; 2026-12-10)
