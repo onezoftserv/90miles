@@ -70,3 +70,5 @@ flood_lines_es = PackedStringArray("Sube la marea. El banco se 'tá achicando po
 flood_lines_en = PackedStringArray("The tide's rising. The bar's shrinking at the edges.", "Only the bar's back is left now. This is going under.", "The bar's gone. No more sand: it's the raft or the water.")
 flood_hints_es = PackedStringArray("Sube la marea", "Queda el lomo", "Se fue el banco")
 flood_hints_en = PackedStringArray("Tide rising", "Only the ridge left", "Bar gone")
+flood_window_es = "Marea"
+flood_window_en = "Tide"
