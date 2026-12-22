@@ -21,10 +21,18 @@ const BESIDE_THE_GLASS: Rect2i = Rect2i(11, 0, 5, 16)
 ## Bowls of the pot, and the rows of the bowl they share.
 const BOWLS: Array[String] = ["sancocho", "sancocho_salao", "sancocho_sazonao"]
 const BOWL_ROWS: Array[int] = [11, 12, 13]
+## Medicines carry a green cross: the red one is an emblem protected by law.
+const MEDICINES: Array[String] = ["pastillas_vencidas", "receta_suero", "suero_casero"]
+const GREENS: Array[Color] = [Color("#99e550"), Color("#6abe30"), Color("#37946e")]
+const REDS: Array[Color] = [Color("#ac3232"), Color("#d95763")]
 const PAIRS: Array[Array] = [["nevera", "nevera_cerrada"], ["net", "net_tangled"], ["tabla_surf", "tabla_vela"], ["sea_grapes", "uva_caleta_unripe"], ["pelota", "pelota_firmada"], ["pluma_galleguito", "plumas"], ["turtle_eggs", "turtle_eggs_cooked"], ["wreck_drum", "tanque_55"]]
 ## The highest the caption of Los que llegamos reaches over its picture, its longest two lines on show (px
 ## of the picture).
 const CAPTION_TOP: float = 116.0
+## The rows of the phone its handset takes (px from its top): the first and the one under it.
+const HANDSET: Vector2 = Vector2(9.0, 18.0)
+## How much of a chair's back shows over what lies on it.
+const BACK_IN_SIGHT: float = 3.0
 const LEFT_ON_CHAIRS: Array[String] = ["celular", "celular_cargado", "gorra", "pelota", "pomo", "tarjeta"]
 const CREW: Array[StringName] = [&"alfredo", &"dayana", &"el_chino", &"marisol", &"papo", &"ramon", &"tomas", &"yunior", &"yusnavy"]
 
@@ -121,6 +129,28 @@ func test_no_icon_is_more_than_half_black() -> void:
 		assert_lte(black * 2, opaque, "%s: %d of %d" % [id, black, opaque])
 
 
+func test_a_medicine_has_a_green_cross_and_never_a_red_one() -> void:
+	for id: String in MEDICINES:
+		var image: Image = _image(ITEMS_DIR + id + ".png")
+		assert_eq(_crosses(image, GREENS), 1, "%s: one green cross" % id)
+		assert_eq(_crosses(image, REDS), 0, "%s: no red cross" % id)
+
+
+# The crosses of five px drawn in `colours`, each with none of them at its corners.
+func _crosses(image: Image, colours: Array[Color]) -> int:
+	var found: int = 0
+	for y: int in range(1, image.get_height() - 1):
+		for x: int in range(1, image.get_width() - 1):
+			var at := Vector2i(x, y)
+			var arms: bool = image.get_pixelv(at) in colours
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				arms = arms and image.get_pixelv(at + side) in colours
+			for corner: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+				arms = arms and image.get_pixelv(at + corner) not in colours
+			found += int(arms)
+	return found
+
+
 func test_what_is_left_on_a_chair_is_drawn_like_an_icon() -> void:
 	for id: String in LEFT_ON_CHAIRS:
 		var image: Image = _image(ENDINGS_DIR + id + ".png")
@@ -135,10 +165,10 @@ func test_what_is_left_on_a_chair_is_drawn_like_an_icon() -> void:
 
 func test_the_endings_things_are_the_size_of_people() -> void:
 	var chair: Vector2i = _image(ENDINGS_DIR + "silla.png").get_size()
-	assert_between(chair.y, PERSON.y - 6, PERSON.y, "a chair's back comes to the shoulder of whoever stands")
-	assert_gte(chair.x, ICON + 4, "and shows on both sides of what lies on it")
+	assert_between(chair.y, PERSON.y - 9, PERSON.y - 6, "a chair's back comes to the shoulder of whoever stands")
+	assert_between(chair.x, ICON + 2, PERSON.x + 3, "it shows on both sides of what lies on it, and is no wider than a person with their arms")
 	var phone: Vector2i = _image(ENDINGS_DIR + "telefono.png").get_size()
-	assert_between(phone.y, PERSON.y + 12, PERSON.y * 2, "the phone stands over a person's head")
+	assert_between(phone.y, PERSON.y + 6, PERSON.y + 12, "the phone stands over a person's head, and its handset within their reach")
 	assert_gte(_image(ENDINGS_DIR + "muelle.png").get_width(), PERSON.x * 2 + 8, "two walk the pier side by side")
 	assert_gte(_image(ENDINGS_DIR + "cubierta.png").get_width(), EndingArtData.VIEW.x, "the deck runs off both sides")
 
@@ -173,6 +203,7 @@ func _check_chairs(picture: EndingPicture, count: int) -> void:
 			assert_gte(picture.chair_places[index].x - picture.chair_places[index - 1].x, chair.x - 1.0, "no chair hides the next")
 		var icon := Rect2(picture.chair_places[index] + picture.art.chair_icon_offset - Vector2(ICON, ICON) * 0.5, Vector2(ICON, ICON))
 		assert_true(seat.encloses(icon), "what they left lies on chair %d" % index)
+		assert_gte(icon.position.y - seat.position.y, BACK_IN_SIGHT, "and leaves the top of its back in sight")
 
 
 func test_solo_the_phone_stands_over_the_player_and_nobody_is_lost_on_the_deck() -> void:
@@ -180,8 +211,11 @@ func test_solo_the_phone_stands_over_the_player_and_nobody_is_lost_on_the_deck()
 	var alone := _alone(DataEnums.Ending.SOLO, [])
 	for prop: EndingPropData in alone.shown_props:
 		if prop.texture.resource_path.ends_with("telefono.png"):
-			assert_lt(prop.at.y - prop.drawn_size().y, alone.places[0].y - PERSON.y - 12.0, "the phone's hood shows over the player's head")
-			assert_gte(prop.at.y - prop.drawn_size().y, 0.0, "and is whole in the picture")
+			var top: float = prop.at.y - prop.drawn_size().y
+			assert_lt(top, alone.places[0].y - PERSON.y - HANDSET.x - 1.0, "the phone's hood shows over the player's head")
+			assert_gte(top, 0.0, "and is whole in the picture")
+			assert_lte(top + HANDSET.y, alone.places[0].y - PERSON.y, "nothing hides its handset")
+			assert_lte(alone.places[0].y - prop.at.y, 12.0, "and the player stands at it, not a step away")
 	var caught := _alone(DataEnums.Ending.DEVUELTO, [])
 	var deck := Rect2()
 	for prop: EndingPropData in caught.shown_props:

@@ -2925,8 +2925,8 @@
     {
       "out": "endings/silla.png",
       "frame": [
-        20,
-        26
+        18,
+        21
       ],
       "frames": [
         [
@@ -2940,7 +2940,7 @@
       "out": "endings/telefono.png",
       "frame": [
         24,
-        48
+        38
       ],
       "frames": [
         [

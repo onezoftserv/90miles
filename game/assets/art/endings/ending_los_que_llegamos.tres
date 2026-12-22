@@ -54,6 +54,6 @@ pose = &"idle_down"
 chair = ExtResource("8_silla")
 chairs_at = Vector2(132, 105)
 chairs_step = Vector2(19, 0)
-chair_icon_offset = Vector2(0, -14)
+chair_icon_offset = Vector2(0, -10)
 album_party = Array[StringName]([&"dayana"])
 album_lost = Array[StringName]([&"papo"])

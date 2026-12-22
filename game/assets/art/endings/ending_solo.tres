@@ -13,7 +13,7 @@ at = Vector2(44, 88)
 [sub_resource type="Resource" id="Resource_phone"]
 script = ExtResource("2_prop")
 texture = ExtResource("4_telefono")
-at = Vector2(232, 50)
+at = Vector2(232, 54)
 
 [resource]
 script = ExtResource("1_art")
