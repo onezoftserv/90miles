@@ -21,6 +21,8 @@ func after_each() -> void:
 	PlayerInput.one_press = false
 	Letra.size = Letra.Size.NORMAL
 	get_window().size = window_size
+	# A run left with its pause menu open keeps the whole tree still.
+	get_tree().paused = false
 	NetManager.leave()
 	RunSave.new(Perfil.path_beside(settings_path)).forget()
 	for path: String in [settings_path, settings_path + ".bak", Perfil.path_beside(settings_path)]:
@@ -277,6 +279,22 @@ func test_alone_with_fingers_from_the_title_to_a_run_kept_on_leaving() -> void:
 	assert_eq(frame.controls.mode, TouchControls.Mode.MENU)
 
 
+func test_a_finger_on_the_name_writes_it_and_does_not_press_listo() -> void:
+	var frame := _frame()
+	await _frames(2)
+	var prompt: NamePrompt = (frame.shell.screen as TitleScreen).name_prompt
+	var field: Rect2 = prompt.field.get_global_rect()
+	assert_false(prompt.field.virtual_keyboard_enabled, "the phone's keyboard waits for a finger")
+	for at: Vector2 in [field.get_center(), Vector2(field.get_center().x, field.end.y - 1.0)]:
+		assert_eq(frame._aimed(at), at, "\"Listo\" is a finger's width below")
+	await _tap_at(frame, field.get_center())
+	assert_true(is_instance_valid(prompt) and prompt.is_inside_tree() and prompt.visible, "still asking")
+	assert_true(prompt.field.virtual_keyboard_enabled)
+	assert_true(prompt.field.is_editing())
+	await _tap(frame, prompt.done_button)
+	assert_null((frame.shell.screen as TitleScreen).name_prompt)
+
+
 func test_a_finger_a_little_off_a_button_presses_it_and_one_far_off_does_not() -> void:
 	var frame := _frame()
 	await _frames(2)
@@ -324,6 +342,27 @@ func test_a_finger_drags_a_list_and_a_finger_taken_away_chooses_nothing() -> voi
 	get_window().push_input(gone, true)
 	await _frames(2)
 	assert_null(title.oficio_screen)
+
+
+func test_only_a_copy_to_try_says_how_fast_it_goes() -> void:
+	var frame := _frame()
+	assert_false(frame.readout.visible)
+	assert_null(frame._speed)
+	var speed := PhoneSpeed.new()
+	var at_us: int = 5_000_000
+	speed.frame(at_us, 300)
+	# Two seconds of 30 pictures, one of them late, and the world a tenth slow.
+	for i: int in 60:
+		at_us += 80_000 if i == 7 else 33_000
+		speed.frame(at_us, 300 + roundi((i + 1) * 1.8))
+	assert_between(speed.fps, 29, 30)
+	assert_almost_eq(speed.worst_ms, 80.0, 0.01)
+	assert_between(speed.pace, 88, 91)
+	assert_eq(speed.trouble(), "")
+	speed._log_error("f", "res://a/b.gd", 12, "code", "it broke", false, Logger.ERROR_TYPE_WARNING, [])
+	assert_eq(speed.trouble(), "", "a warning is no trouble")
+	speed._log_error("f", "res://a/b.gd", 12, "code", "it broke", false, Logger.ERROR_TYPE_SCRIPT, [])
+	assert_eq(speed.trouble(), "1: b.gd:12 it broke")
 
 
 func test_ajustes_and_controles_leave_out_what_a_phone_has_not() -> void:

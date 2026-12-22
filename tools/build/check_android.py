@@ -28,7 +28,7 @@ PICTURE = (640, 360)
 SOLO = (160, 178)
 NAME = (320, 179)
 OFICIO = (176, 133)
-SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (\d+) fps · ([\d.]+) ms · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
+SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
 BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E godot\s+: ERROR")
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
 
@@ -83,7 +83,7 @@ class Phone:
     def tap(self, point: tuple[int, int]) -> None:
         x, y = on_glass(point, self.width, self.height)
         self.shell("input", "tap", str(x), str(y))
-        time.sleep(1.0)
+        time.sleep(2.0)
 
     def finger(self, what: str, x: float, y: float) -> None:
         self.shell("input", "motionevent", what, str(round(x)), str(round(y)))
@@ -94,6 +94,15 @@ class Phone:
     def pid(self) -> str:
         done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
         return done.stdout.decode().strip()
+
+    def keyboard(self, seconds: float) -> bool:
+        """Whether the phone's keyboard comes up within `seconds`."""
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            if "mInputShown=true" in self.shell("dumpsys", "input_method"):
+                return True
+            time.sleep(1.0)
+        return False
 
     def until(self, flow: str, mode: str, what: str, seconds: float) -> None:
         """Waits for the log to say that `flow mode` is on screen."""
@@ -120,16 +129,16 @@ def play(phone: Phone, apk: Path) -> None:
     phone.until("TITLE", "MENU", "the title shows", 120)
     print(f"PHONE CHECK the title took {time.monotonic() - begun:.0f} s", flush=True)
     size = SCREEN_LINE.findall(phone.log())[-1]
-    phone.width, phone.height = int(size[5]), int(size[6])
+    phone.width, phone.height = int(size[6]), int(size[7])
     if phone.width < phone.height:
         raise CheckError(f"the game stands upright: {phone.width}x{phone.height}")
     time.sleep(3.0)
     phone.shot("title")
     phone.tap(NAME)
-    time.sleep(2.0)
-    if "mInputShown=true" not in phone.shell("dumpsys", "input_method"):
+    if not phone.keyboard(20.0):
         phone.shot("no_keyboard")
         raise CheckError("a tap on the name brings no keyboard")
+    time.sleep(2.0)
     phone.shot("keyboard")
     phone.shell("input", "text", "Yunior")
     phone.shell("input", "keyevent", "66")

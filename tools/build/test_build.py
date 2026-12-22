@@ -129,8 +129,8 @@ class Android(unittest.TestCase):
         self.assertEqual(kept.stdout, b"")
 
     def test_the_check_reads_the_screen_and_finds_the_points(self):
-        log = ("I/godot: PHONE TITLE MENU · 60 fps · 3.1 ms · 90 MB · (2400.0, 1080.0)\n"
-               "I/godot: PHONE RUN PLAY · 58 fps · 9.0 ms · 120 MB · (2400.0, 1080.0)\n")
+        log = ("I/godot: PHONE TITLE MENU · 60 fps · 17.1 ms · 100% · 90 MB · (2400.0, 1080.0)\n"
+               "I/godot: PHONE RUN PLAY · 58 fps · 39.0 ms · 98% · 120 MB · (2400.0, 1080.0)\n")
         self.assertEqual(check_android.last_screen(log), ("RUN", "PLAY"))
         self.assertIsNone(check_android.last_screen(""))
         self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))

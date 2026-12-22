@@ -9,6 +9,9 @@ extends Node
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 ## A phone's screen may ask for 120 pictures a second: the game moves at 60 and the battery matters.
 const MAX_FPS: int = 60
+## A phone that falls behind makes at most this many steps of the world a picture: a slow moment, and not
+## pictures longer and longer (the engine's own 8).
+const MAX_STEPS: int = 4
 ## A tap this far from a menu's button (in the picture's pixels) still presses it.
 const TAP_REACH: float = 14.0
 const TAP_STEP: float = 4.0
@@ -17,6 +20,8 @@ const KEYBOARD_GAP: float = 12.0
 ## A build made to be tried on a phone (the "phone_trial" feature of its export) says how fast it goes.
 const TRIAL_FEATURE: String = "phone_trial"
 const READOUT_S: float = 0.5
+## The readout clear of the glass's edge, in the picture's pixels.
+const READOUT_Y: float = 3.0
 ## Such a build also writes a line in the phone's log this often, and whenever the screen changes.
 const LOG_S: float = 10.0
 
@@ -31,6 +36,8 @@ var _keyboard_px: int = 0
 var _readout_s: float = 0.0
 var _log_s: float = 0.0
 var _logged: String = ""
+# Only in a build made to be tried.
+var _speed: PhoneSpeed = null
 # What the rest of the program was set to before this frame stood in it.
 var _before: Dictionary[StringName, Variant] = {}
 
@@ -46,13 +53,18 @@ func _ready() -> void:
 	InputLabels.forget()
 	_teach_symbols()
 	_first_choices()
-	readout.visible = OS.has_feature(TRIAL_FEATURE)
+	if OS.has_feature(TRIAL_FEATURE):
+		_speed = PhoneSpeed.new()
+		OS.add_logger(_speed)
+		readout.visible = true
 	_before = {
-		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"back": get_tree().quit_on_go_back,
+		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame,
+		&"back": get_tree().quit_on_go_back,
 		&"scale": get_window().content_scale_mode, &"root": (multiplayer as SceneMultiplayer).root_path,
 	}
 	Input.emulate_mouse_from_touch = false
 	Engine.max_fps = MAX_FPS
+	Engine.max_physics_steps_per_frame = MAX_STEPS
 	get_tree().quit_on_go_back = false
 	# The glass is drawn at the screen's own pixels; only the game's view is 640×360.
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -84,6 +96,9 @@ func _exit_tree() -> void:
 	InputLabels.forget()
 	Input.emulate_mouse_from_touch = _before[&"mouse"]
 	Engine.max_fps = _before[&"fps"]
+	Engine.max_physics_steps_per_frame = _before[&"steps"]
+	if _speed != null:
+		OS.remove_logger(_speed)
 	get_tree().quit_on_go_back = _before[&"back"]
 	get_window().content_scale_mode = _before[&"scale"]
 	(multiplayer as SceneMultiplayer).root_path = _before[&"root"]
@@ -105,7 +120,7 @@ func _lay_out() -> void:
 	fit = PhoneFit.new(size, Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2())
 	picture.scale = Vector2(fit.scale, fit.scale)
 	readout.scale = picture.scale
-	readout.position = Vector2(fit.picture().get_center().x - readout.size.x * fit.scale / 2.0, 0.0)
+	readout.position = Vector2(fit.picture().get_center().x - readout.size.x * fit.scale / 2.0, READOUT_Y * fit.scale)
 	controls.lay_out(fit)
 	_place_picture()
 
@@ -121,31 +136,22 @@ func _place_picture() -> void:
 
 
 func _process(delta: float) -> void:
-	_readout_s -= delta
-	if readout.visible and _readout_s <= 0.0:
-		_readout_s = READOUT_S
-		readout.text = speed_text()
-		_log(READOUT_S)
+	if _speed != null:
+		_say_speed(delta)
 	var tall: int = DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
 	if tall != _keyboard_px:
 		_keyboard_px = tall
 		_place_picture()
 
 
-## How fast it goes, for whoever tries it: frames a second, the game's own work a frame, and memory.
-static func speed_text() -> String:
-	var work_ms: float = (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0
-	return "%d fps · %.1f ms · %d MB" % [int(Performance.get_monitor(Performance.TIME_FPS)), work_ms, memory_mb()]
-
-
-## What the phone counts as this program's memory; the engine's own count is empty in a release build.
-static func memory_mb() -> int:
-	var status := FileAccess.open("/proc/self/status", FileAccess.READ)
-	while status != null and not status.eof_reached():
-		var line: String = status.get_line()
-		if line.begins_with("VmRSS:"):
-			return line.to_int() / 1024
-	return 0
+func _say_speed(delta: float) -> void:
+	_speed.frame(Time.get_ticks_usec(), Engine.get_physics_frames())
+	_readout_s -= delta
+	if _readout_s > 0.0:
+		return
+	_readout_s = READOUT_S
+	readout.text = (_speed.text() + "\n" + _speed.trouble()).strip_edges()
+	_log(READOUT_S)
 
 
 func _log(passed: float) -> void:
@@ -154,7 +160,7 @@ func _log(passed: float) -> void:
 	if now != _logged or _log_s <= 0.0:
 		_logged = now
 		_log_s = LOG_S
-		print("PHONE %s · %s · %s" % [now, speed_text(), str(fit.screen)])
+		print("PHONE %s · %s · %s" % [now, _speed.text(), str(fit.screen)])
 
 
 # A window that opens gives its text field the focus; the phone's keyboard waits until the field is tapped.
@@ -250,23 +256,21 @@ func _on_picture(at: Vector2) -> Vector2:
 	return (at - picture.position) / fit.scale
 
 
-## Where a tap at `at` goes: there, or on the nearest button within a finger's width that nothing covers.
+## Where a tap at `at` goes: there, or on the nearest button or text field within a finger's width that
+## nothing covers.
 func _aimed(at: Vector2) -> Vector2:
 	# An open list to choose from is over every button.
 	if view.get_embedded_subwindows().any(func(window: Window) -> bool: return window.visible):
 		return at
-	var best: BaseButton = null
+	var best: Control = null
 	var least: float = TAP_REACH
-	for node: Node in view.find_children("*", "BaseButton", true, false):
-		var button := node as BaseButton
-		if not button.is_visible_in_tree() or button.disabled:
-			continue
-		var rect: Rect2 = button.get_global_rect()
+	for control: Control in _tappable():
+		var rect: Rect2 = control.get_global_rect()
 		var off: float = at.distance_to(at.clamp(rect.position, rect.end - Vector2.ONE))
 		if off == 0.0:
 			return at
 		if off < least:
-			best = button
+			best = control
 			least = off
 	if best == null:
 		return at
@@ -275,6 +279,17 @@ func _aimed(at: Vector2) -> Vector2:
 	_point(on, false)
 	var under: Control = view.gui_get_hovered_control()
 	return on if under == best or (under != null and best.is_ancestor_of(under)) else at
+
+
+# The buttons that can be pressed and the fields that can be written in, of what is on screen.
+func _tappable() -> Array[Control]:
+	var found: Array[Control] = []
+	for node: Node in view.find_children("*", "Control", true, false):
+		var button := node as BaseButton
+		var field := node as LineEdit
+		if (button != null and not button.disabled or field != null and field.editable) and (node as Control).is_visible_in_tree():
+			found.append(node as Control)
+	return found
 
 
 func _point(at: Vector2, held: bool) -> void:
