@@ -137,16 +137,24 @@ The title screen SHALL show the logo over an animated sea, the buttons "Jugar so
 - **THEN** the Controles card shows on paper, no network port is opened, and Esc returns to the title with "Controles" focused
 
 ### Requirement: Join screen
-The join screen SHALL take a host address with an optional `:port` (default 7777). A blank address or a port outside 1 to 65535 is refused with a message and nothing connects. While connecting it shows "Conectando…"; a join requested from outside the game shows its target in the address field, which cannot be edited, while it connects. On failure it shows the reason's line ("No se pudo conectar." when nobody answers) and stays open; "Volver" cancels a join under way and returns to the title. Solo never shows this screen.
+The join screen SHALL take a host's IP or name with an optional `:port` (default 7777). A blank or badly written address or a port outside 1 to 65535 is refused with a message and nothing connects. While connecting it shows "Conectando…", the address cannot be edited and "Volver" has the focus. On failure it shows the reason's line, keeps the address and focuses "Conectar"; "Volver" cancels a join under way and returns to the title. Solo never shows this screen.
 
 #### Scenario: Bad port
 - **WHEN** the player enters "192.168.1.20:99999" and picks "Conectar"
 - **THEN** the screen says the port is invalid and no connection starts
 
+#### Scenario: A number missing
+- **WHEN** the player enters "192.168.1" and picks "Conectar"
+- **THEN** the screen says how an IP is written and no connection starts
+
 #### Scenario: Nobody there
 - **GIVEN** no host at the address
 - **WHEN** the connection attempt fails
-- **THEN** the screen shows "No se pudo conectar." and the player can try again
+- **THEN** the screen says nobody answered, the address stays and the player can try again
+
+#### Scenario: A name nobody knows
+- **WHEN** the player enters a name the network does not know
+- **THEN** the game keeps running while it is looked up, and the screen asks for the host's IP
 
 #### Scenario: Volver cancels a join under way
 - **GIVEN** a join still waiting on the backend
@@ -2028,3 +2036,92 @@ While somebody on the island whom this peer's player has not met stands out of t
 - **GIVEN** a host and a client on the same island, both far from its one person
 - **WHEN** the host's player meets them
 - **THEN** the host's smoke goes and the client's stays
+
+### Requirement: Menus with a gamepad alone
+Every menu SHALL work with a gamepad alone: the D-pad or the left stick moves the focus to every button that can be pressed, A presses the focused one and B goes back as Esc does. While a window is open over a screen, the focus SHALL stay inside that window.
+
+#### Scenario: A solo run with the gamepad
+- **GIVEN** exactly 1 player, offline, on the title with only a gamepad
+- **WHEN** they press A on "Jugar solo" and choose an oficio with A
+- **THEN** the run starts, Start opens the menu, and A on "Seguir" goes on
+
+#### Scenario: A window on top
+- **GIVEN** Ajustes with the oficio window open over it
+- **WHEN** the player moves with the D-pad
+- **THEN** the focus never reaches a button of Ajustes, and B closes the window and gives the focus back to the button that opened it
+
+### Requirement: The window follows the settings
+Ajustes SHALL show fullscreen as it is, also when F11 changes it while Ajustes is open. Only fullscreen and the scale SHALL size the window: a new pixel filter leaves it as the player sized it. The window SHALL never be smaller than 640×360.
+
+#### Scenario: F11 in Ajustes
+- **GIVEN** a solo player, offline, with Ajustes open and the game in a window
+- **WHEN** they press F11
+- **THEN** the game goes fullscreen and "Pantalla completa" reads ticked
+
+### Requirement: Changing keys and buttons
+The Controles card SHALL offer "Cambiar teclas" on the title and in the run menu: a list of the actions with their key and their gamepad button. Choosing one and pressing another input SHALL change it at once, on this install only, and keep it across launches. Every key the HUD names SHALL be the chosen one. "Restablecer" SHALL bring back the game's own.
+
+#### Scenario: A new key
+- **GIVEN** exactly 1 player, offline, in "Cambiar teclas" from the title
+- **WHEN** they choose "Interactuar" and press T
+- **THEN** T interacts and E no longer does, prompts read "[T]", and it is still so after the game starts again
+
+#### Scenario: Co-op
+- **GIVEN** a host with a client in a run
+- **WHEN** the client changes a key in the run menu
+- **THEN** only the client's own keys change, and the run goes on meanwhile
+
+### Requirement: Every action keeps an input of its own
+An input another action uses SHALL be swapped with it. Inputs the menus, the slots and the pause need SHALL be refused, and Esc or Start SHALL give up a change.
+
+#### Scenario: A key in use
+- **GIVEN** "Interactuar" on E and "Usar objeto" on F
+- **WHEN** the player gives F to "Interactuar"
+- **THEN** "Usar objeto" is on E, and the window says they were swapped
+
+#### Scenario: A key the menus need
+- **WHEN** the player answers with Enter
+- **THEN** nothing changes and the row still waits for a key
+
+### Requirement: The address to give a friend
+A host's lobby SHALL name the one address a friend on the same network most likely needs ("Para unirse: 192.168.1.70"), with its port when it is not 7777 and a "Copiar" button that puts it on the clipboard as the join screen takes it. Up to two other addresses follow under it, those of virtual adapters last. With no network it says that nobody can join. Solo never shows the lobby.
+
+#### Scenario: A virtual adapter
+- **GIVEN** a computer with a Wi-Fi address 192.168.1.70 and a virtual machine's 172.20.0.1
+- **WHEN** its player hosts
+- **THEN** the lobby says "Para unirse: 192.168.1.70" and lists the other below
+
+#### Scenario: Another port
+- **GIVEN** a host that opened port 7780
+- **WHEN** the lobby shows
+- **THEN** the address reads "192.168.1.70:7780", and "Copiar" copies exactly that
+
+#### Scenario: A host alone with no network
+- **GIVEN** exactly 1 player hosting on a computer with no network
+- **WHEN** the lobby shows
+- **THEN** it says nobody can join, and "Empezar viaje" still starts the run
+
+### Requirement: Comfort window
+Ajustes SHALL open a "Comodidad" window, from the title and inside a run, with the text size (Normal, Grande), the screen shake (Completo, Leve, Nada), "Reducir destellos" and "Zafarse manteniendo la tecla". Each change is saved with the install's settings and applied at once, on this screen only. Esc and "Volver" return to Ajustes. With 1 player everything works offline.
+
+#### Scenario: Kept
+- **GIVEN** a player who picks "Grande" and closes the game
+- **WHEN** the game starts again
+- **THEN** the text is still large
+
+#### Scenario: Inside a run
+- **GIVEN** exactly 1 player in a run
+- **WHEN** they open Ajustes, "Comodidad" and tick "Reducir destellos"
+- **THEN** it applies at once and Esc closes only the window on top
+
+### Requirement: Large text
+With "Grande" the words read in a run SHALL be drawn with 16 px letters in rows 16 px apart: talk and scene cards, signs and found texts, the libreta's card, notes, notices, prompts and speech bubbles. Each window grows to hold its text, and no word is lost. The meters, the inventory, the crafting list and the menus keep their size.
+
+#### Scenario: A long line of talk
+- **GIVEN** "Grande" and 1 player talking to Ramón
+- **WHEN** he says his longest line
+- **THEN** all of it shows inside the card
+
+#### Scenario: Back to normal
+- **WHEN** the player picks "Normal" again
+- **THEN** every window reads as before

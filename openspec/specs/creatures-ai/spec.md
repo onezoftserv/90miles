@@ -1824,3 +1824,47 @@ When a creature that holds a player is killed, tangled in a net, put to sleep or
 - **GIVEN** one offline player held by a boa or a crocodile
 - **WHEN** a blow kills it
 - **THEN** the player can walk
+
+### Requirement: Searching the ground is shared
+Creatures that look for food on the ground SHALL share one reading of it a tick, read again when a pick-up comes or goes, and SHALL choose what they would choose by looking at every thing on the ground themselves.
+
+#### Scenario: One offline player and a night of crabs
+- **GIVEN** one offline player, food and a lit fire on a beach at night
+- **WHEN** the land crabs and the raid crabs look for food
+- **THEN** each goes for the nearest food its rules allow, never the food in the fire's light
+
+#### Scenario: Another crab took it first
+- **GIVEN** two crabs after the same last piece of food
+- **WHEN** one takes it
+- **THEN** the other, asking in the same tick, no longer finds it
+
+### Requirement: An empty island rests
+While every living player is at sea or waiting past a crossing, the host SHALL stop the creatures of the island left behind, except the patrol's. They SHALL go on from where they stopped as soon as a living player is on the island. A crossing's own creatures SHALL never stop.
+
+#### Scenario: One offline player sails
+- **GIVEN** one offline player and a hutía on the island
+- **WHEN** the player's raft leaves
+- **THEN** the hutía stops, and the creatures that swim with the raft go on
+
+#### Scenario: A split party
+- **GIVEN** two players, one at sea and one still ashore
+- **WHEN** the crossing is under way
+- **THEN** the island's creatures go on, and stop only when the second player has left too
+
+#### Scenario: Somebody joins under way
+- **GIVEN** an island at rest
+- **WHEN** a new player appears on it
+- **THEN** its creatures go on
+
+### Requirement: Breaking free by holding
+With "Zafarse manteniendo la tecla" on, holding interact while a creature grips the player SHALL count as tapping it: the escape rolls once a second with the same odds and cost, alone or in a party, for the host and for a client. The prompt then says to hold. Off, or with nothing gripping the player, a held key is a held key.
+
+#### Scenario: Alone in the boa's coils
+- **GIVEN** exactly 1 player with the option on, gripped by a boa
+- **WHEN** they hold interact
+- **THEN** each second rolls the 50% escape, as for a player who taps
+
+#### Scenario: A timed hold
+- **GIVEN** the option on and nothing gripping the player
+- **WHEN** they hold interact on a palm
+- **THEN** the hold fills without a break

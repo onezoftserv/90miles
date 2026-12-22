@@ -161,3 +161,24 @@ The co-op full run MAY play several game seconds in a real second (`--speed`), a
 #### Scenario: Solo
 - **WHEN** one player plays offline
 - **THEN** this does not apply; the run bot's whole solo runs cover it
+
+### Requirement: Frame-time probe
+The project SHALL have a headless probe that plays the real shell solo on named islands and reports, for each, the wall time of a frame (mean, median, 99th percentile and worst) and the scripts that take the most of it, so a slow build is compared with another on the same machine. CI does not run it.
+
+#### Scenario: One offline player on the biggest reef
+- **GIVEN** the probe asked for the reef as island 6 with one offline player
+- **WHEN** it runs headless
+- **THEN** it prints that island's frame times and its dearest scripts with their time a frame, and exits with code 0
+
+### Requirement: A landing reads its island once
+An island whose preparation has finished SHALL be landed on with the reading made then, given to one island only and only for the layout it was read from; any other island SHALL be read once, when first asked for. Creature rules SHALL pick their cells from one reading of the grid, with the same cells in the same order as a scan of the whole grid, so a seed plays out the same.
+
+#### Scenario: One offline player lands on a prepared island
+- **GIVEN** one offline player and the next island prepared while they were on this one
+- **WHEN** they land
+- **THEN** the island is not read from its rows again, and its creatures and finds are those the seed gives
+
+#### Scenario: The same island made twice
+- **GIVEN** a prepared reading already handed to one island
+- **WHEN** another island is made from the same layout
+- **THEN** it gets a reading of its own, equal to the first

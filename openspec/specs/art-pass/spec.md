@@ -2043,3 +2043,37 @@ The trail cut through the mangrove SHALL be drawn as one path of trodden mud wit
 - **GIVEN** one offline player who cut a trail with a corner in it through the mangrove
 - **WHEN** they look at it
 - **THEN** it is one path that turns the corner and stops at its two ends
+
+### Requirement: Changing ground drawn without a freeze
+When the ground of an island changes under the party (the day's tide, the king tide, the hurricane's surge, the final bar's flood), what is drawn SHALL be worked out off the main thread, SHALL differ in no tile or mask from drawing the whole ground again, and SHALL replace the old picture in one step when it is ready. The ground that rules read changes at once, whatever is drawn. The next island's drawing SHALL be worked out with the island, before the party lands on it.
+
+#### Scenario: The tide goes out for one offline player
+- **GIVEN** one offline player on the coast cay at high tide
+- **WHEN** the tide turns
+- **THEN** the band is land to their feet at once, no frame waits for the drawing, and within a moment the band is drawn as beach with its foam, the same as if the whole island had been drawn again
+
+#### Scenario: Landing on a prepared island
+- **GIVEN** the next island generated while the party was on this one
+- **WHEN** the party lands
+- **THEN** its ground is drawn from what was worked out then
+
+### Requirement: Creatures out of the picture are drawn less often
+On each peer, a creature on the screen or within 96 px of it SHALL have its look worked out every frame. One farther away SHALL have it worked out at least every 0.15 s. Its first frame SHALL be drawn wherever it is.
+
+#### Scenario: One offline player walks toward a far crab
+- **GIVEN** one offline player and a crab well outside the screen
+- **WHEN** the player walks until the crab comes onto the screen
+- **THEN** the crab is drawn every frame from before it is seen, in the pose and place it has then
+
+### Requirement: Reduced flashes cover every blink
+With "Reducir destellos" on, no light, mark or creature SHALL flash or blink: a struck creature shows its spark without turning white, a bolt and its crackle keep one pale colour, and the marks that blink to warn (a creature's windup, a swarm, the cutter's lamp and siren, the drone's light, a patrol chip, the arrow of a talk card) stay lit instead. Every warning still shows, for 1 player as for four.
+
+#### Scenario: The cutter gives chase
+- **GIVEN** "Reducir destellos" on
+- **WHEN** the coast guard cutter chases the raft
+- **THEN** its siren is drawn lit without blinking
+
+#### Scenario: A blow
+- **GIVEN** "Reducir destellos" on and 1 player
+- **WHEN** they hit a crab
+- **THEN** the spark shows and the crab does not turn white
