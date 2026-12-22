@@ -482,6 +482,14 @@ func flood_line(step: int, locale: String = Habla.locale) -> String:
 	return tuning.flood_line(step, locale)
 
 
+## con-otros-ojos: the name the line of flood step `step` goes by where its other ways are written
+## (OtrosOjos): the variant's own when the line is.
+func flood_key(step: int) -> StringName:
+	if variant != null and not variant.flood_text(step, "es").is_empty():
+		return StringName("marea_%s_%d" % [variant.id, step])
+	return StringName("marea_%d" % step)
+
+
 ## la-boya: the weather window's text once flood step `step` has come, the variant's first.
 func flood_hint(step: int, locale: String = Habla.locale) -> String:
 	var own: String = variant.flood_text(step, locale, true) if variant != null else ""

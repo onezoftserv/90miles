@@ -89,7 +89,7 @@ func _announce(landed: IslandLayoutData) -> void:
 	var variant: StringName = ChainVariants.variant_id(landed)
 	told.append(variant if not variant.is_empty() else IslandSource.source_id(landed))
 	var locale: String = CoopSession.locale_of(session)
-	var line: String = ChainVariants.landing_line(landed, locale)
+	var line: String = OtrosOjos.say(session, ChainVariants.landing_key(landed), ChainVariants.landing_line(landed, locale), locale)
 	if line.contains(HEADING):
 		line = line.replace(HEADING, _text.line(_heading_key(), locale))
 	var player: PlayerBody = session.body(local_peer)

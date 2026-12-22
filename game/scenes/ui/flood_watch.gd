@@ -92,7 +92,7 @@ func _announce(now: int) -> void:
 	var player: PlayerBody = session.body(local_peer)
 	# la-boya: the keeper answers with the island's variant's own lines first (the buoy's swell).
 	if player != null and ConditionCheck.can_speak(player):
-		last_line = keeper.flood_line(now, locale)
+		last_line = OtrosOjos.say(session, keeper.flood_key(now), keeper.flood_line(now, locale), locale)
 		session.show_bubble(player, last_line, null, tuning.flood_line_s)
 	elif is_instance_valid(notice):
 		notice.show_line(keeper.flood_hint(now, locale), tuning.flood_line_s)
