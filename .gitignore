@@ -44,3 +44,6 @@ __pycache__/
 # Claude Code local state
 .claude/worktrees/
 .claude/settings.local.json
+
+# Copies of the game made by tools/build/build.py
+/build/

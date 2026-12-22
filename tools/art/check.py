@@ -6,7 +6,7 @@ Rules by folder, relative to the root:
 - licence: every folder holding a PNG has a License.txt whose blocks each start with "Pack:" or
   "Work:" (vendor text above the first is not checked) and have a licence line and their own
   Source: line; a pack's source is its page, never a licence deed, and an own-work block's source
-  is "90 Millas (own work)". Inside a Godot project every PNG must be named by a .tscn or .tres.
+  is "90 Millas (own work)". Inside a Godot project every PNG must be named by a .tscn, a .tres or project.godot.
 - palette and alpha: every PNG (the UI kit under ui/ included; but EXEMPT) uses only master palette colours,
   fully opaque or fully transparent, except under shadows/ and decals/ (the darkest colour).
 - outline: every edge pixel under creatures/, items/ (16x16 cells) and structures/ is an outline
@@ -121,7 +121,7 @@ def _referrer_text(root, game):
     texts = []
     for folder in scope:
         for path in folder.rglob("*"):
-            if path.suffix in (".tscn", ".tres") and not any(path.is_relative_to(s) for s in skipped):
+            if (path.suffix in (".tscn", ".tres") or path.name == "project.godot") and not any(path.is_relative_to(s) for s in skipped):
                 texts.append(path.read_text(encoding="utf-8", errors="replace"))
     return "\n".join(texts)
 

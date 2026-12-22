@@ -161,6 +161,20 @@ func test_another_version_names_both() -> void:
 	_assert_can_try_again()
 
 
+# el-paquete: a build's number ends in its commit count; a copy run from the source has none.
+func test_a_copy_from_the_source_meets_any_build_of_its_number() -> void:
+	assert_true(NetVersion.same_version("0.1", "0.1.863"))
+	assert_true(NetVersion.same_version("0.1.863-1a2b3c4", "0.1"))
+	assert_true(NetVersion.same_version("0.1.863", "0.1.863"))
+	assert_false(NetVersion.same_version("0.1.863", "0.1.864"), "two builds")
+	assert_false(NetVersion.same_version("0.1.86", "0.1.86.3"), "only a source number opens the door")
+	assert_false(NetVersion.same_version("0.1", "0.10.3"))
+	assert_false(NetVersion.same_version("", "0.1"))
+	var source: String = NetVersion.version()
+	assert_eq(NetVersion.compare(NetVersion.hello("%s.863" % source)), NetFailure.Reason.NONE)
+	assert_eq(NetVersion.compare(NetVersion.hello("%s.863" % source, "otro")), NetFailure.Reason.BUILD_DIFFERS)
+
+
 func test_the_same_number_with_another_game_inside() -> void:
 	var join := _join_screen()
 	_try(join, "127.0.0.1:%d" % _socket_host(NetVersion.hello(NetVersion.version(), "otro")))
