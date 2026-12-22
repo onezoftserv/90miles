@@ -28,6 +28,7 @@ enum Ended {
 	NO,
 	OFF_CHAIN,
 	DEVUELTO,
+	STAYED,
 }
 
 ## What the party's state asks for.
@@ -789,6 +790,7 @@ func follow(state: Dictionary) -> void:
 	if ended is int and ended != Ended.NO:
 		_off_chain = true
 		devuelto = ended == Ended.DEVUELTO
+		stayed = ended == Ended.STAYED
 	var waiting: Variant = state.get("waiting")
 	_waiting_peers.clear()
 	if waiting is Array:
@@ -838,8 +840,16 @@ func _join_extras() -> Dictionary:
 		"island_hash": StringName(IslandSource.hash_of(island.layout)), "waiting": waiting, "raft": integrity,
 		"islands": islands_reached, "headings": headings_text(), "heading_locked": 1 if _heading_locked else 0,
 		"needle_declined": declined_text(),
-		"ended": Ended.DEVUELTO if devuelto else (Ended.OFF_CHAIN if _off_chain else Ended.NO),
+		"ended": _how_it_ended(),
 	}
+
+
+func _how_it_ended() -> Ended:
+	if devuelto:
+		return Ended.DEVUELTO
+	if stayed:
+		return Ended.STAYED
+	return Ended.OFF_CHAIN if _off_chain else Ended.NO
 
 
 ## seguir-la-aguja: the departures turned away from the needle as the world state carries them: the
