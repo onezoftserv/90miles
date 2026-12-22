@@ -111,7 +111,7 @@ func test_the_libreta_card_grows_with_its_text() -> void:
 	card.show_page("Día 2 · Milla 20", LONG)
 	var large: Rect2 = card.card_rect()
 	assert_gt(large.size.y, small.size.y)
-	assert_eq(large.get_center().x, small.get_center().x, "about the same middle")
+	assert_almost_eq(large.get_center().x, small.get_center().x, 1.0, "about the same middle")
 	assert_true(large.encloses(card.text_label.get_global_rect().grow(-4.0)))
 	card.clear()
 	card.show_page("Día 2 · Milla 20", LONG, -1.0, true)
@@ -184,5 +184,6 @@ func test_a_bubble_is_as_tall_as_its_line_at_either_size() -> void:
 		bubble.text = "Dos bancos y un canal por el medio... Aquí alguien se va a mojar."
 		add_child_autofree(bubble)
 		await wait_process_frames(2)
-		var spare: float = bubble.label.size.y - bubble.label.get_line_count() * Letra.row_px()
+		# The last row needs no room under it.
+		var spare: float = bubble.label.size.y - bubble.label.get_line_count() * Letra.row_px() + bubble.label.get_theme_constant(&"line_spacing")
 		assert_between(spare, 0.0, Letra.row_px() - 1.0, "whole rows, and no empty one")

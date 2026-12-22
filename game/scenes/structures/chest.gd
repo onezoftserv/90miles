@@ -47,8 +47,8 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	var session := CoopSession.of(self)
 	if session != null:
-		session.player_spawned.connect(_on_player_joined)
-		session.player_rebound.connect(func(_old: int, new_peer: int, _body: PlayerBody) -> void: _on_player_joined(new_peer, null))
+		# lo-que-se-perdio: once the joiner has built the cay, not as its player spawns.
+		session.join_state_sent.connect(_send_to)
 
 
 ## The note's entry `id`, or null.
@@ -113,6 +113,6 @@ func _pick_entry() -> StringName:
 
 
 # Host: a player who joins, or takes back its body, after the opening sees the chest open.
-func _on_player_joined(peer_id: int, _body: PlayerBody) -> void:
+func _send_to(peer_id: int) -> void:
 	if opened and multiplayer.is_server() and peer_id != HOST_ID and multiplayer.get_peers().has(peer_id):
 		receive_state.rpc_id(peer_id, true, entry_id, false)

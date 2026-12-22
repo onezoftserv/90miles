@@ -19,14 +19,14 @@ const PLANTS: StringName = &"plants"
 const KEPT: Dictionary[StringName, Array] = {
 	WALK: [&"islands_reached", &"headings", &"needle_declined"],
 	RECORD: [&"flags", &"creature_counts", &"kills", &"claims"],
-	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"boosts_applied", &"boost_downed_s"],
+	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
 		&"promise_health", &"free_revives", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
 		&"heat", &"energy", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
 		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed",
-		&"status_flags", &"downed_time_left_s", &"last_stand", &"came_back"],
+		&"status_flags", &"downed_time_left_s", &"downed", &"last_stand", &"came_back"],
 	OFICIO: [&"_learned", &"_lent"],
 	PRACTICA: [&"_xp", &"_own"],
 	SABOR: [&"value"],
@@ -47,6 +47,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"_told"],
 	&"Npcs/Companions": [],
 	&"Npcs/SignTalk": [&"said", &"_told"],
+	&"Npcs/Noticias": [&"spoken"],
 	&"Npcs/Leccion": [&"_progress", &"_charts_given"],
 	&"Npcs/Choices": [],
 	&"FoundPages": [&"_laid_on"],
@@ -57,7 +58,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Apuntes": [],
 	&"Album": [&"said"],
 	&"Lugares": [],
-	&"Recuerdos": [&"run_counts", &"_people"],
+	&"Recuerdos": [&"run_counts", &"_people", &"_heard"],
 }
 
 ## What is not kept: the nodes, the tables and the panels a run makes again, what each island starts anew,
@@ -65,11 +66,11 @@ const KEPT: Dictionary[StringName, Array] = {
 const LEFT: Dictionary[StringName, Array] = {
 	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results",
 		&"_waiting_peers", &"_travel_queued", &"_off_chain", &"chain_overrides", &"_pending", &"_received", &"_cargo",
-		&"_salvage", &"_capture_landing", &"_heading_locked",
+		&"_salvage", &"brought_pickups", &"_capture_landing", &"_heading_locked",
 		&"_locked_detour"],
 	RECORD: [],
 	METERS: [&"tuning", &"animo", &"soak", &"solo", &"downed_bonus_s", &"world_drain_factor", &"at_sea",
-		&"at_sea_source", &"animo_tier", &"downed", &"death_cause", &"dead", &"_timed", &"_delayed_effects",
+		&"at_sea_source", &"animo_tier", &"death_cause", &"dead", &"_timed", &"_delayed_effects",
 		&"_delayed_left_s", &"_still_s"],
 	OFICIO: [&"body", &"sabor", &"practica", &"told_voice_id", &"_tells_joiners", &"_water_near", &"_water_look_s"],
 	PRACTICA: [&"body", &"tuning", &"_tells_joiners"],
@@ -80,7 +81,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
 	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"_note_for", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
-		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"_cells", &"_talking_to",
+		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"_cells", &"_talking_to",
 		&"_errand_text"],
 	&"Npcs/Chivato": [&"watches"],
 	&"Npcs/Lanchero": [&"jobs", &"last_notice", &"_hud"],
@@ -96,6 +97,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"last_notice", &"last_argued", &"_camps", &"_grid", &"_hud"],
 	&"Npcs/Companions": [&"members", &"last_call", &"_loads", &"_was_night", &"_badge_tuning", &"_hud_text"],
 	&"Npcs/SignTalk": [&"_readers", &"_lines", &"_npc_id", &"_reader_peer", &"_wait_s", &"_hud"],
+	&"Npcs/Noticias": [&"_wait_s"],
 	&"Npcs/Leccion": [&"tuning", &"panel", &"offered", &"_talker", &"_was_met", &"_favour_talk"],
 	&"Npcs/Choices": [&"panel", &"_offered"],
 	&"FoundPages": [&"travel", &"session", &"table"],
@@ -111,7 +113,7 @@ const LEFT: Dictionary[StringName, Array] = {
 
 ## The parts that are one player's own; every other is the run's, or the host's own book.
 const OWN: Array[StringName] = [PLAYER, METERS, OFICIO, PRACTICA, SABOR]
-const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_heard", &"_asked"]
+const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_heard", &"_asked", &"_told"]
 const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"gone"]
 const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s"]
 const BOOK: Array[StringName] = [&"day", &"bribed", &"called", &"signal_s"]
@@ -173,6 +175,10 @@ static func meet_again(travel: IslandTravel, old: int, new: int) -> void:
 		books.append([keepers.talks[id], TALK])
 	for book: Array in books:
 		fields_in(book[0], _under_new_key(fields_out(book[0], book[1]), old, new), book[1])
+	for member: CompanionKeeper.Member in keepers.companions.members.values():
+		if member.feeder_key == old:
+			member.feeder = instance_from_id(new) as PlayerBody
+			member.feeder_key = 0
 
 
 ## Puts `kept` (from `take`) back on `travel`'s run, which has just begun with the same seed.
@@ -340,7 +346,7 @@ static func _members_out(keeper: CompanionKeeper) -> Dictionary:
 		var member: CompanionKeeper.Member = keeper.members[id]
 		var kept: Dictionary = fields_out(member, MEMBER)
 		kept[&"state"] = member.state.to_dict() if member.state != null else {}
-		kept[&"fed_by_player"] = is_instance_valid(member.feeder)
+		kept[&"fed_by"] = member.feeder.get_instance_id() if is_instance_valid(member.feeder) else member.feeder_key
 		out[id] = kept
 	return out
 
@@ -353,8 +359,13 @@ static func _members_in(keeper: CompanionKeeper, kept: Dictionary) -> void:
 			continue
 		fields_in(member, kept[id], MEMBER)
 		member.state = CompanionState.from_variant(kept[id][&"state"])
-		if kept[id][&"fed_by_player"]:
-			member.feeder = keeper.session().body(keeper.multiplayer.get_unique_id())
+		var host: PlayerBody = keeper.session().body(keeper.multiplayer.get_unique_id())
+		# A file from before kept only that a player had fed him.
+		var fed_by: int = kept[id].get(&"fed_by", host.get_instance_id() if kept[id].get(&"fed_by_player", false) else 0)
+		if fed_by == host.get_instance_id():
+			member.feeder = host
+		else:
+			member.feeder_key = fed_by
 
 
 # `kept` with every mention of the player's old object, in keys and inside them, changed to the new one's.

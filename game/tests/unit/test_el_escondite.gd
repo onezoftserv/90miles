@@ -386,7 +386,7 @@ func test_his_greeting_in_the_roots_and_place_neutral_words() -> void:
 			continue
 		if state.conditions.is_empty():
 			plain = state
-		else:
+		elif state.conditions.size() == 1 and state.conditions[0].kind == ConditionData.Kind.CHAIN_FAMILY_IS:
 			roots = state
 	assert_not_null(plain, "his plain greeting")
 	assert_not_null(roots, "his greeting in the roots")

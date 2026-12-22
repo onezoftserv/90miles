@@ -10,6 +10,7 @@ extends Node
 ##   list       the crafting list with its recipe note
 ##   wheel      the quick-chat wheel
 ##   note       the hut's note read
+##   page       a page of the libreta, and the hint that one can rest here
 ##   npc        the first person of the island spoken to (where the island has one)
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -58,6 +59,7 @@ func _ready() -> void:
 		await _list()
 		await _wheel()
 		await _note()
+		await _page()
 		await _npc()
 	_shell.back_to_title()
 	await _frames(2)
@@ -145,7 +147,7 @@ func _talk() -> void:
 	var english: bool = Habla.english()
 	_shell.session.say(1)
 	_shell.hud.notice.show_line("The gull stole your bread. Shout at it before it gets away with it." if english else "La gaviota te robó el pan. Grítale antes de que se vaya con él.", 20.0, HudNotice.Priority.ALERT)
-	NoteLabel.show_in(_shell.session, "[R] Echar una siesta", "[R] Take a nap")
+	NoteLabel.show_in(_shell.session, "Una brújula vieja que no mira al norte. Mira pa'l cayo que no sale en ningún mapa.", "An old compass that does not look north. It looks at the key that is on no map.")
 	await _frames(SETTLE_FRAMES)
 	await _save("talk")
 
@@ -198,6 +200,19 @@ func _note() -> void:
 			_shell.hud.sign_note.close()
 			await _frames(4)
 			return
+
+
+func _page() -> void:
+	if not _wanted("page"):
+		return
+	await _place(IslandLayout.cell_center(_shell.island.built.solo_spawn))
+	var english: bool = Habla.english()
+	var card := _shell.hud.find_child("LibretaCard", true, false) as LibretaCard
+	card.clear()
+	card.show_page("Day 2 · Mile 6" if english else "Día 2 · Milla 6", "The coast is behind us and it still smells of coffee. Nobody looks back twice." if english else "La costa se quedó atrás y todavía huele a café. Nadie mira pa'trás dos veces.", 60.0)
+	await _frames(SETTLE_FRAMES * 2)
+	await _save("page")
+	card.clear()
 
 
 func _npc() -> void:

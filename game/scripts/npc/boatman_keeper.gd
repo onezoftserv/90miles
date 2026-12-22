@@ -202,7 +202,7 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		if job.fixed:
 			session().run_record.set_flag(data.tow_flag)
 		set_job.rpc(String(id), job.given, job.fixed)
-	return {"lines": npc_talk.state_lines(state, key), "first": first, "paid": false}
+	return {"lines": npc_talk.state_lines(state, key, player), "first": first, "paid": false}
 
 
 func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, met: bool) -> String:
