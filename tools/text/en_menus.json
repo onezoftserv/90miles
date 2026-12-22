@@ -378,5 +378,20 @@
 "Escribe tu IP pública, la que sale al buscar «cuál es mi IP».": "Type your public IP, the one you get by searching for \"what is my IP.\"",
 "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5.": "That address isn't written right. It is four numbers with dots, like 203.0.113.5.",
 "Esa dirección solo sirve dentro de tu casa. Busca «cuál es mi IP».": "That address only works inside your house. Search for \"what is my IP.\"",
-"Motor del juego": "Game engine"
+"Motor del juego": "Game engine",
+"(aquí van %d líneas más)": "(%d more lines here)",
+"(no hay registro)": "(there is no log)",
+"90 MILLAS %s, FALLO": "90 MILLAS %s, PROBLEM",
+"Con esto podemos arreglarlo. El juego no manda nada: lo mandas tú. No lleva tu nombre ni tu dirección.": "With this we can fix it. The game sends nothing: you do. Your name and your address are not in it.",
+"Contar un fallo": "Report a problem",
+"Copiado. Pégalo en la página del juego o mándaselo a quien te lo dio.": "Copied. Paste it on the game's page, or send it to whoever gave you the game.",
+"Copiar": "Copy",
+"EL VIAJE A MEDIAS": "THE RUN LEFT HALFWAY",
+"ESTA VEZ": "THIS TIME",
+"Guardado: %s": "Saved: %s",
+"Guardar en un archivo": "Save as a file",
+"LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE": "THE LAST TIME THE GAME CLOSED SUDDENLY",
+"La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo».": "The game closed suddenly last time. Tell us in Settings, \"Report a problem.\"",
+"No se pudo guardar. Usa «Copiar».": "It could not be saved. Use \"Copy.\"",
+"¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:": "What were you doing when it happened? When you send it, write it here:"
 }

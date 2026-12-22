@@ -50,6 +50,9 @@ const GROUP_ACTION: String = "Seguir"
 const GROUP_NEW: String = "Viaje nuevo"
 const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 
+## contar-un-fallo: what the first title after a crash says, on the red band.
+const CRASHED: String = "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo»."
+
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")

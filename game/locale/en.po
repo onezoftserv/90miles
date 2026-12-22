@@ -58,8 +58,17 @@ msgstr "%s: delete · %s: done"
 msgid "(%d de %d)"
 msgstr "(%d of %d)"
 
+msgid "(aquí van %d líneas más)"
+msgstr "(%d more lines here)"
+
+msgid "(no hay registro)"
+msgstr "(there is no log)"
+
 msgid "1. Abre la página de tu router en el navegador (suele ser %s) y abre el puerto UDP %d para %s.\n2. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces."
 msgstr "1. Open your router's page in the browser (usually %s) and forward UDP port %d to %s.\n2. Search the web for \"what is my IP\" and type it here. It changes sometimes."
+
+msgid "90 MILLAS %s, FALLO"
+msgstr "90 MILLAS %s, PROBLEM"
 
 msgid "A bordo"
 msgstr "Aboard"
@@ -193,6 +202,9 @@ msgstr "You've landed with this oficio %d times."
 msgid "Con este oficio ya llegaste una vez."
 msgstr "You've landed with this oficio once."
 
+msgid "Con esto podemos arreglarlo. El juego no manda nada: lo mandas tú. No lleva tu nombre ni tu dirección."
+msgstr "With this we can fix it. The game sends nothing: you do. Your name and your address are not in it."
+
 msgid "Con la patrulla encima de alguien no se puede."
 msgstr "Not while the patrol has somebody."
 
@@ -211,6 +223,9 @@ msgstr "Connect"
 msgid "Conexión perdida"
 msgstr "Connection lost"
 
+msgid "Contar un fallo"
+msgstr "Report a problem"
+
 msgid "Controles"
 msgstr "Controls"
 
@@ -219,6 +234,12 @@ msgstr "Copied"
 
 msgid "Copiada. Mándasela a tu amigo: la pega entera en «Unirse»."
 msgstr "Copied. Send it to your friend: they paste all of it under \"Join.\""
+
+msgid "Copiado. Pégalo en la página del juego o mándaselo a quien te lo dio."
+msgstr "Copied. Paste it on the game's page, or send it to whoever gave you the game."
+
+msgid "Copiar"
+msgstr "Copy"
 
 msgid "Copiar invitación"
 msgstr "Copy invitation"
@@ -276,6 +297,12 @@ msgstr "Time:"
 
 msgid "Días: %d"
 msgstr "Days: %d"
+
+msgid "EL VIAJE A MEDIAS"
+msgstr "THE RUN LEFT HALFWAY"
+
+msgid "ESTA VEZ"
+msgstr "THIS TIME"
 
 msgid "Efectos"
 msgstr "Effects"
@@ -436,6 +463,12 @@ msgstr "Thanks also to"
 msgid "Grande"
 msgstr "Large"
 
+msgid "Guardado: %s"
+msgstr "Saved: %s"
+
+msgid "Guardar en un archivo"
+msgstr "Save as a file"
+
 msgid "Guardar y salir"
 msgstr "Save and quit"
 
@@ -496,6 +529,9 @@ msgstr "Playing from another house"
 msgid "Jugar solo"
 msgstr "Play solo"
 
+msgid "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE"
+msgstr "THE LAST TIME THE GAME CLOSED SUDDENLY"
+
 msgid "La de siempre"
 msgstr "The usual look"
 
@@ -513,6 +549,9 @@ msgstr "Next time, nobody's fooling you."
 
 msgid "La ruta"
 msgstr "The route"
+
+msgid "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo»."
+msgstr "The game closed suddenly last time. Tell us in Settings, \"Report a problem.\""
 
 msgid "Las teclas y los botones del mando para cada cosa."
 msgstr "The keys and gamepad buttons for everything."
@@ -645,6 +684,9 @@ msgstr "Could not connect."
 
 msgid "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
 msgstr "This run could not be saved: see if the disk has room."
+
+msgid "No se pudo guardar. Usa «Copiar»."
+msgstr "It could not be saved. Use \"Copy.\""
 
 msgid "Nombre"
 msgstr "Name"
@@ -1119,6 +1161,9 @@ msgstr "Leave the run for later?"
 
 msgid "¿Empezar otro viaje?"
 msgstr "Start another run?"
+
+msgid "¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:"
+msgstr "What were you doing when it happened? When you send it, write it here:"
 
 msgid "¿Qué oficio llevas?"
 msgstr "What's your oficio?"
