@@ -21,6 +21,7 @@ var phrases: QuickChatPhrases = QuickChatPhrases.new()
 ## The slot that would be picked now, or -1.
 var selected: int = -1
 var _labels: Array[Label] = []
+var _press: PressLatch = PressLatch.new()
 
 @onready var _slots: Control = $Slots
 
@@ -86,7 +87,12 @@ func release() -> int:
 func _process(_delta: float) -> void:
 	# A "q" typed into a text field is not the quick-chat button.
 	var typing: bool = get_viewport().gui_get_focus_owner() is LineEdit
-	var held: bool = Input.is_action_pressed(ACTION) and not typing and not _menu_open()
+	var off: bool = typing or _menu_open()
+	# sin-apretar: one press opens the wheel and the next picks what it points at.
+	var held: bool = _press.read(PlayerInput.one_press, Input.is_action_pressed(ACTION), not off) and not off
+	if off:
+		# The menu came over the wheel: nothing was picked.
+		selected = -1
 	if held and not visible:
 		open()
 	elif not held and visible:

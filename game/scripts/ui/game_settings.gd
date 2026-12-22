@@ -43,6 +43,9 @@ enum Shake { FULL, SOFT, NONE }
 var screen_shake: Shake = Shake.FULL
 var text_size: Letra.Size = Letra.Size.NORMAL
 var hold_to_break_free: bool = false
+## sin-apretar: one press does what holding a key does, and crouch and run turn on and off with one.
+var one_press: bool = false
+var toggles_pace: bool = false
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
@@ -124,6 +127,12 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var hold_value: Variant = config.get_value("play", "hold_to_break_free", false)
 	if hold_value is bool:
 		settings.hold_to_break_free = hold_value
+	var press_value: Variant = config.get_value("play", "one_press", false)
+	if press_value is bool:
+		settings.one_press = press_value
+	var pace_value: Variant = config.get_value("play", "toggles_pace", false)
+	if pace_value is bool:
+		settings.toggles_pace = pace_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -171,6 +180,8 @@ func save() -> Error:
 	config.set_value("display", "screen_shake", screen_shake)
 	config.set_value("text", "size", text_size)
 	config.set_value("play", "hold_to_break_free", hold_to_break_free)
+	config.set_value("play", "one_press", one_press)
+	config.set_value("play", "toggles_pace", toggles_pace)
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("audio", "volume", volume)
 	config.set_value("text", "soft_speech", soft_speech)

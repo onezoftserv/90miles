@@ -24,6 +24,15 @@ func release(by: Node) -> void:
 		dragger = null
 
 
+## sin-apretar: the drag goes on until the player lets go or the teammate is up.
+func lasts_while_held(_by: Node, _held_s: float) -> bool:
+	return enabled
+
+
+func walks_while_held() -> bool:
+	return true
+
+
 ## The prompt names the downed player by the name their peer plays under, never the node name
 ## (a reclaimed body keeps the name of the peer it first spawned under).
 func prompt_target(_by: Node, _locale: String) -> String:
