@@ -21,12 +21,16 @@ Medians in seconds.
 | 3 | The thirst or hunger bubble covers the cutter's warning, the one line that says how to escape | `en-alta-mar` |
 | 4 | The patrol plane comes 60 to 120 s after landing, on islands a careful player leaves in about 80 s: it often meets nobody | `en-alta-mar` |
 | 5 | The libreta's page stays over the sea while the cutter closes in | `en-alta-mar` |
-| 6 | Islands 3 and 4 hold the most people and set pieces of the run and get the shortest stays: 69% and 54% of them are under 2 minutes. Walking past every named place takes about 30 s, so it is not the norte's clock that hurries the player: nothing there is needed | see "Why leave the beach" |
-| 7 | Island 1 has nobody on it in 9 runs of 28, island 2 in 5: the longest stays of the run are the emptiest | open |
+| 6 | Islands 3 and 4 hold the most people and set pieces of the run and get the shortest stays: 69% and 54% of them are under 2 minutes. Walking past every named place takes about 30 s, so it is not the norte's clock that hurries the player: nothing there is needed | `el-humito` |
+| 7 | Island 1 has nobody on it in 9 runs of 28, island 2 in 5: the longest stays of the run are the emptiest | left as it is |
 
 ### Why leave the beach
 
-From island 3 the raft arrives at a median 58 of 100 and leaves at 100, and the last nail goes in 26 s after landing. The wood washes up where the raft does. After that a player who has water has no reason to go inland, and the run's points pay one per island reached and nothing for what was seen on it. That is a question of prices, so the numbers are in the list below; the part that is not a number (nothing on the goal row or the map says that somebody is on the island) is ours.
+From island 3 the raft arrives at a median 58 of 100 and leaves at 100, and the last nail goes in 26 s after landing. The wood washes up where the raft does. After that a player who has water has no reason to go inland, and the run's points pay one per island reached and nothing for what was seen on it. That is a question of prices, so the numbers are in the list below; the part that is not a number (nothing on the screen said that somebody was on the island) is `el-humito`: their smoke shows at the edge of the view.
+
+### Nobody on island 1 or 2
+
+Left as it is. Who stands there is a roll, and holding the roll would put the same woman on the first beach every run. The first island is also where the raft is learned. With `la-espera` the empty hours of island 2 no longer have to be sat through.
 
 ## What works
 
