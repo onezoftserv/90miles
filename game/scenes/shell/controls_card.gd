@@ -34,6 +34,7 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"pick_item", "label": "Elegir objeto", "range": [&"slot_1", &"slot_12"], "pad": [&"slot_prev", &"slot_next"]},
 	{"id": &"item_card", "label": "Ficha del objeto", "keys": [&"item_card"], "pad": [&"item_card"]},
 	{"id": &"craft_list", "label": "Lista de fabricar", "keys": [&"list_up", &"list_down"], "pad": [&"list_up", &"list_down"]},
+	{"id": &"point", "label": "Señalar (un toque)", "keys": [&"quick_chat"], "pad": [&"quick_chat"], "group": true},
 	{"id": &"quick_chat", "label": "Chat rápido", "keys": [&"quick_chat"], "pad": [&"quick_chat"], "group": true},
 	{"id": &"pause", "label": "Menú", "keys": [&"pause"], "pad": [&"pause"]},
 	{"id": &"map", "label": "Mapa", "keys": [&"map"], "pad": [&"map"]},
