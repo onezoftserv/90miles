@@ -16,6 +16,12 @@ chance = 0.25
 min_island = 4
 max_island = 5
 
+[sub_resource type="Resource" id="Rule_colony"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"rock_colony"])
+stand_terrains = Array[int]([6, 13])
+poi_id = &"colonia_de_aves"
+
 [sub_resource type="Resource" id="Modifier_thrown"]
 script = ExtResource("4_modifier")
 stat = 17
@@ -78,13 +84,13 @@ dialogue_state = &"ending_table"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Treinta y un años, lanzador zurdo de Las Tunas. Tuvo una prueba con una academia dominicana y la visa nunca llegó. Lo encontraron en las rocas de un cayo del arrecife, ponchando gaviotas a pedradas con una puntería que da miedo."
-description_en = "Thirty-one, a left-handed pitcher from Las Tunas. Had a tryout with a Dominican academy and the visa never came. Found on the rocks of a reef cay, striking out gulls with stones, frighteningly accurate."
+description_es = "Treinta y un años, lanzador zurdo de Las Tunas. Tuvo una prueba con una academia dominicana y la visa nunca llegó. Lo encontraron en las rocas de un cayo, ponchando gaviotas a pedradas con una puntería que da miedo."
+description_en = "Thirty-one, a left-handed pitcher from Las Tunas. Had a tryout with a Dominican academy and the visa never came. Found on the rocks of a cay, striking out gulls with stones, frighteningly accurate."
 category = 1
 age = 31
 dialogue_mode = 1
 dialogue_id = &"yusnavy_talk"
-spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks"), SubResource("Rule_colony")])
 companion = SubResource("Companion_yusnavy")
 ending_flags = Array[StringName]([&"companion_yusnavy_alive", &"companion_yusnavy_left_behind"])
 ending_roles = Array[ExtResource("5_role")]([SubResource("Role_inning"), SubResource("Role_chair"), SubResource("Role_table")])
