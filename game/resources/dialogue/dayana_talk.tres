@@ -39,8 +39,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_1"), SubRes
 script = ExtResource("3_line")
 id = &"dayana_join_1"
 speaker_id = &"dayana"
-text_es = "Trato hecho: tú me consigues una sábila y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
-text_en = "Deal: you find me an aloe and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
+text_es = "Trato hecho: tú me traes la sábila que hay por aquí cerca y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
+text_en = "Deal: you bring me the aloe that grows around here and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
 emotion = 5
 
 [sub_resource type="Resource" id="State_join"]

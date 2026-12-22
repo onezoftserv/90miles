@@ -34,6 +34,9 @@ extends RefCounted
 ## open, and every talk once it is done closes with the `<quest>_after` of the last done favour that has
 ## one. A favour with no `_active` lines (Ramón's photo) is only taken by hand. A talk that asked a
 ## favour returns its id as `asked`; whether anyone in the party heard it is `was_asked`.
+## lo-que-si-hay (npcs-dialogue "Asked only where it can be done"): a favour the island does not
+## have what it takes for (`set_not_here`, kept by FavourLays) is not asked in turn there, neither offered
+## nor reminded of; a player who carries what it asks still pays it.
 ## la-farera: a talk returns as `offered` the favour whose offer it played, the first favour's on a
 ## first meeting included (`asked` stays the favour asked in turn), and that offer counts as heard, so
 ## what a rule lays for the first favour (Caridad's drums) goes down at its offer too.
@@ -75,6 +78,8 @@ var _visits: Dictionary[String, int] = {}
 var _heard: Dictionary[String, bool] = {}
 # las-nasas: quest id -> someone in the party heard its offer.
 var _asked: Dictionary[StringName, bool] = {}
+# lo-que-si-hay: the favours the island the NPC stands on has nothing for.
+var _not_here: Array[StringName] = []
 
 
 ## The talk state of `of_npc`, reading its dialogue from `catalog`.
@@ -150,16 +155,21 @@ func can_pay(actor: PlayerBody) -> bool:
 
 
 ## las-nasas: the favour asked in turn now: the first open favour after the first, in list order,
-## that has `<quest>_active` lines, once the first favour is done. Null with none.
+## that has `<quest>_active` lines and can be done here, once the first favour is done. Null with none.
 func asked_in_turn() -> QuestData:
 	if quest == null or not _done.has(quest.id):
 		return null
 	for each: QuestData in favours:
-		if each == quest or _done.has(each.id):
+		if each == quest or _done.has(each.id) or _not_here.has(each.id):
 			continue
 		if _state(_favour_state(each, ACTIVE)) != null:
 			return each
 	return null
+
+
+## lo-que-si-hay: the favours of this NPC that the island it stands on now has nothing for.
+func set_not_here(quest_ids: Array[StringName]) -> void:
+	_not_here.assign(quest_ids)
 
 
 ## las-nasas: whether anyone in the party has heard favour `quest_id`'s offer this run.

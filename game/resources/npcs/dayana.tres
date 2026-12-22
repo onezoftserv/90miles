@@ -9,6 +9,14 @@
 [ext_resource type="Texture2D" path="res://assets/art/characters/status/splint_dayana.png" id="7_splint"]
 [ext_resource type="Texture2D" path="res://assets/art/items/aloe.png" id="chair_icon"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="10_spawn"]
+
+[sub_resource type="Resource" id="Lay_aloe"]
+script = ExtResource("10_spawn")
+ref_id = &"aloe"
+on_terrain = Array[int]([3, 4, 6, 7, 8])
+within_tiles = 10
+group = &"jardin"
 
 [sub_resource type="Resource" id="Rule_reef"]
 script = ExtResource("2_rule")
@@ -16,6 +24,8 @@ chain_ids = Array[StringName]([&"reef_traps"])
 chance = 0.35
 min_island = 3
 max_island = 5
+lays_for = &"join"
+lays = Array[ExtResource("10_spawn")]([SubResource("Lay_aloe")])
 
 [sub_resource type="Resource" id="Modifier_heal"]
 script = ExtResource("4_modifier")
