@@ -16,6 +16,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 | Players | 1–4 online co-op (host and join); solo is the same game |
 | Engine | Godot 4.7, GDScript |
 | View | 2D top-down pixel art, 16×16 tiles |
+| Where it runs | v1 on Windows; Android as version 1.5, right after it, with touch controls and playing together with friends on Windows; the iPhone after v2 (owner, 2026-12-22) |
 | Time model | Real-time, Don't Starve Together pace; a full day is 12 real minutes |
 | Run length | 6 islands and 90 miles on every path (`la-travesia`: sandbar, coast cay, three reef cays and the final bar, then land; the journey is data in `journey.tres`), inside the 60–90 minutes aimed at. `los-rumbos` (2026-12-13): a stop can be a fork the run seed deals, where the party picks its heading at the arrow post (§3 "Every run is different"); a fork changes which island a stop is, never how many. `el-faro` (2026-12-13): the first fork, island 4, offers the reef or the lighthouse key. `el-manglar` (2026-12-13): island 3 offers the reef or the mangrove key. `la-piedra` (2026-12-13): island 4 deals two of the reef, the lighthouse and the rocky key. `el-carguero` (2026-12-14): island 5 deals two of the reef, the storm key and the shipwreck reef. `las-noventa-millas` (2026-12-13): island 6 is the final approach on every run, a sandbar the last tide takes in 360 s, at mile 70. The secret cay is an optional detour that never counts as one of them (`ISLANDS.md` "Secret: El cayo sin norte") |
 | Language | Spanish original; English keeps key slang |
