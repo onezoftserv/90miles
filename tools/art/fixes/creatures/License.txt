@@ -64,4 +64,4 @@ Work: 90 Millas crab nest hand work (los-trastos-del-monte)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: crab_nest.png (four 28x20 frames: a heap of dug sand with three burrows, eyes looking out, crabs coming out, and the heap kicked in; painted by tools/art/monte.py), in master palette colours; creatures.py rims each cell.
+Files: crab_nest.png (four 28x20 frames: a heap of dug sand with three burrows and their ramps, eyes looking out, a crab climbing out, and the heap kicked in; painted by tools/art/monte.py), in master palette colours; creatures.py rims each cell.

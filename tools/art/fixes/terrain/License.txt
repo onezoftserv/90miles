@@ -24,12 +24,6 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: trees.png, shrubs.png and low_plants.png (whole sheets on the master palette, painted by tools/art/plants.py since las-matas-de-verdad and copied as they are by the recipe's "copies": change the painter, not the picture).
 
-Work: 90 Millas cave chamber and trail (el-farallon)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: tide_chamber.png and trocha.png (drawn whole on the master palette and copied as they are by the recipe's "copies").
-
 Work: 90 Millas porch floors (a-la-medida)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -41,3 +35,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pebbles.png, decor_rope.png, decor_drag.png, hueco.png, buried_cache.png and stake.png (painted by tools/art/trastos.py and copied as they are by the recipe's "copies"; run it again to change them).
+
+Work: 90 Millas cave chamber, trail and what lies in the ground (el-farallon, los-trastos-del-monte)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tide_chamber.png, trocha.png, piscina.png (the hotel's pool); cantera.png (the quarry's pit); pocetas.png (the rock pools); turtle_nest.png (La Vieja's nest) (painted whole on the master palette by tools/art/monte.py and copied as they are by the recipe's "copies").

@@ -20,7 +20,7 @@ Work: 90 Millas creatures
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: crab_nest.png (island-threats: the crab nest, drawn by hand in four 16x16 frames: the quiet sand mound with its burrow, two frames of claws and eyes stirring in the burrow, and the mound kicked flat); land_crab.png (the land crab, drawn by hand in 16x16 frames, 12 px wide with one big claw: three idle frames, a four-frame scuttle, the big claw raised open and snapping shut, and both claws raised).
+Files: crab_nest.png (the crab nest, painted by tools/art/monte.py in four 28x20 frames (los-trastos-del-monte): a quiet heap of dug sand with three burrows and their ramps, eyes looking out of them, a crab climbing out with its claws up, and the heap kicked in); land_crab.png (the land crab, drawn by hand in 16x16 frames, 12 px wide with one big claw: three idle frames, a four-frame scuttle, the big claw raised open and snapping shut, and both claws raised).
 
 Work: 90 Millas route sightings
 Author: 90 Millas
