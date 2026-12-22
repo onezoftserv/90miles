@@ -436,12 +436,15 @@ func _downed_teammates() -> int:
 ## by duck typing: naming the crossing's class here would preload its scene from the player's script.
 # remainder-drop: host. A remainder with no room in the bag is laid where the player stands. On a
 # crossing there is no ground to lay it on, and it goes over the side.
-func _on_inventory_overflowed(item_id: StringName, count: int) -> void:
+func _on_inventory_overflowed(item_id: StringName, count: int, uses: int, spoil_left_s: float) -> void:
 	if not is_inside_tree() or not multiplayer.is_server() or left_island or _departed():
 		return
 	var session := CoopSession.of(self)
 	if session != null:
-		session.spawn_pickup(item_id, count, position, 0.0, position + HANDS_PX)
+		var laid: WorldItem = session.spawn_pickup(item_id, count, position, 0.0, position + HANDS_PX)
+		if laid != null:
+			laid.uses_left = uses
+			laid.spoil_left_s = spoil_left_s
 
 
 func _departed() -> bool:

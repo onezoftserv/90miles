@@ -12,7 +12,6 @@ const COMING_MS: int = 1000
 var _away: Dictionary[String, bool] = {}
 # When each player was first seen with their oficio.
 var _since: Dictionary[String, int] = {}
-var _resumed: bool = false
 # The host's own row, while the others have not come in yet.
 var _mine: Dictionary = {}
 
@@ -32,7 +31,6 @@ static func attach_party(to: IslandTravel, save: PartySave, played_s: Callable) 
 func go_on(run: Dictionary) -> void:
 	var session: CoopSession = travel.session
 	var id: String = _id(_body())
-	_resumed = true
 	_mine = run["players"][run["host"]]
 	run["players"].erase(run["host"])
 	run["players"][id] = _mine
@@ -192,10 +190,6 @@ func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 	if not _away.erase(id):
 		return
 	var row: Dictionary = _arrival["players"][id]
-	if row["dead"] and not _resumed:
-		# coop-networking "Disconnect handling": gone for good, and somebody new when they come again.
-		_arrival["players"].erase(id)
-		return
 	travel.session.note_returned(peer_id)
 	RunSnapshot.put_own(travel, row["state"], body)
 	RunSnapshot.meet_again(travel, row["key"], body.get_instance_id())

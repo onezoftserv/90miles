@@ -8,7 +8,7 @@ Question: does each of two or four players have something worth doing, do they n
 
 | # | What happens | What was done |
 | --- | --- | --- |
-| 1 | A dead friend watches until the run ends. Somebody died in 14 of 24 runs, and the first to die then watched for 11 minutes on average (7 with two players, 14 with four), at most 29 | Put to the owner, who chose watching on 2026-11-08. Nothing built |
+| 1 | A dead friend watches until the run ends. Somebody died in 14 of 24 runs, and the first to die then watched for 11 minutes on average (7 with two players, 14 with four), at most 29 | Put to the owner, who chose one return a run on 2026-12-22: `el-que-vuelve` |
 | 2 | Living players could not point at anything, though a dead one could, and a phrase said out of view was seen by nobody | `mira-pa-lla` (#435) |
 | 3 | The more players, the more waiting: 38% of the time ashore is spent beside a ready raft with four, 34% with two, 21% alone. Resting makes that time run six times faster, but only once everyone rests, and a player still up was never told that the others were lying down | `te-esperan` (#441) says it. The waiting itself is a matter of numbers and is left alone |
 | 4 | The goal row counted your own bag only, so it sent a player for tubes a friend already carried | `entre-todos` (#441) |
@@ -17,7 +17,7 @@ Question: does each of two or four players have something worth doing, do they n
 ## About the dead friend
 
 - They are not idle by design: they can point, warn and nudge small things (`anima`), switch who they watch, and use quick chat.
-- There is a side door. A player who quits and joins again after their body is removed (90 s) comes back as a new, living player (coop-networking "Rejoin after removal"). So the game already lets a dead friend return, if they know to leave. Whatever is decided about returning should decide this too.
+- There is a side door. A player who quits and joins again after their body is removed (90 s) comes back as a new, living player (coop-networking "Rejoin after removal"). So the game already lets a dead friend return, if they know to leave. Whatever is decided about returning should decide this too. (`el-que-vuelve`: whoever leaves dead comes in dead.)
 - Recommended: one return a run, at the next island, weak and with an empty bag. It changes what death costs and `GAME_DESIGN.md` says "permadeath for the run", so it is the owner's call.
 
 ## What works and was left alone

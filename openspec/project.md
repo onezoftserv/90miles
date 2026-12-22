@@ -9,6 +9,7 @@ A 1–4 player co-op survival roguelite in Godot 4. Cuban balseros island-hop ac
 - Godot 4.7 (CI pins 4.7.2), GDScript with static typing
 - Godot high-level multiplayer (ENet), host-authoritative
 - GUT for tests
+- Windows in v1, Android in 1.5, the iPhone after v2 (owner, 2026-12-22)
 - AWS: API Gateway + Lambda (Python 3.12) + Bedrock (Claude Haiku 4.5) for AI dialogue (v3; not in v1 or v2)
 - Chatterbox / Kokoro for voice generation (offline tooling in `tools/`; v3)
 

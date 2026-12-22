@@ -20,3 +20,5 @@ downed_teammate_morale_per_s = 0.06666666666666667
 nudge_teammate_below = 25.0
 nudge_own_above = 60.0
 nudge_radius_tiles = 5.0
+return_health = 30.0
+return_meters = 50.0

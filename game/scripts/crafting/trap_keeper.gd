@@ -86,6 +86,13 @@ func add_trap(item: WorldItem, luck: float = 1.0) -> void:
 	_traps.append(trap)
 
 
+## Host: the trap that was `from` now lies as `to` (an ánima's nudge); its night goes on.
+func relaid(from: WorldItem, to: WorldItem) -> void:
+	for trap: SetTrap in _traps:
+		if trap.item == from:
+			trap.item = to
+
+
 ## The traps lying now.
 func traps() -> Array[SetTrap]:
 	_drop_gone()
