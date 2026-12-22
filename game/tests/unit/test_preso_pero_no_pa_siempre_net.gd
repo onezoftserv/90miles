@@ -32,6 +32,7 @@ func _setup(session: CoopSession) -> void:
 	travel.name = "Travel"
 	session.add_child(travel)
 	travel.setup(session, island)
+	BotellaKeeper.attach(travel)
 
 
 func _travel(session: CoopSession) -> IslandTravel:
@@ -73,3 +74,23 @@ func test_a_rammed_client_is_taken_on_both_peers_and_lands_free() -> void:
 		return true
 	assert_true(await wait_until(landed, TIMEOUT_S), "both peers land, the client free")
 	assert_eq(host.body(id).inventory.count_id(&"rope"), 0, "the items are gone")
+
+
+func test_a_client_draws_no_wreck_on_the_secret_cay() -> void:
+	var host := net.add_host(_setup)
+	var client := await net.join(_setup)
+	assert_not_null(client)
+	assert_true(await net.settle())
+	net.silence_input()
+	var mine := BotellaKeeper.of(host)
+	var theirs := BotellaKeeper.of(client)
+	mine.found(CoopSession.HOST_ID)
+	_travel(host).travel(&"reef_traps")
+	var shown := func() -> bool: return _travel(client).history.current_id() == &"reef_traps" and theirs.marker() != null
+	assert_true(await wait_until(shown, TIMEOUT_S), "both peers have the reef's wreck")
+	_travel(host).travel(&"cayo_sin_norte")
+	var there := func() -> bool: return _travel(client).history.current_id() == &"cayo_sin_norte"
+	assert_true(await wait_until(there, TIMEOUT_S))
+	await wait_process_frames(10)
+	assert_null(mine.marker(), "none on the host")
+	assert_null(theirs.marker(), "nor on the client")

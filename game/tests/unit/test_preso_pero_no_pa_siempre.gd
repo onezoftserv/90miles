@@ -129,3 +129,23 @@ func test_a_rider_on_the_tube_keeps_it_after_a_rejoin() -> void:
 	(crossing.get_parent() as CoopSession)._rebind_body(2, 9)
 	assert_true(crossing.clinging(9), "on the tube after the rejoin")
 	assert_false(crossing.clinging(2), "and the old peer holds none")
+
+
+func test_the_secret_cay_gets_no_second_wreck() -> void:
+	var shell := _shell(1)
+	var keeper := BotellaKeeper.of(shell.session)
+	keeper.found(1)
+	shell.travel.travel(&"reef_traps")
+	await wait_process_frames(3)
+	var at: Vector2 = IslandLayout.cell_center(keeper.wreck_cell)
+	assert_not_null(keeper.marker(), "the wreck lies on the reef")
+	shell.travel.travel(&"cayo_sin_norte")
+	await wait_process_frames(3)
+	var loot: Array[StringName] = []
+	for node: Node in shell.session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion() and item.global_position.distance_to(at) <= 32.0:
+			loot.append(item.item_id)
+	assert_null(keeper.marker(), "the cay shares the reef's index, not its wreck")
+	assert_eq(HeavyLoads.of(shell.session).loads_near(at, keeper.tuning.wreck_heavy_id, 32.0).size(), 0)
+	assert_eq(loot, [] as Array[StringName], "no loot is laid twice")
