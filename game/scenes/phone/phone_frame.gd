@@ -42,6 +42,8 @@ var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
 var call: PhoneCall = PhoneCall.new()
 ## en-la-mano: its own words where the game's name keys or a computer.
 var words: PhoneWords = PhoneWords.new()
+## un-momentico: what it adds to the line that covers the picture while a run loads.
+var wait: PhoneWait = PhoneWait.new()
 # The finger that is the picture's, as a mouse would be, or -1.
 var _picture_finger: int = -1
 # The button or field that finger landed on, or null.
@@ -103,6 +105,7 @@ func _ready() -> void:
 	shell.settings_path = settings_path
 	view.gui_focus_changed.connect(_on_focus)
 	view.add_child(shell)
+	wait.follow(shell)
 	controls.shell = shell
 	get_window().size_changed.connect(_lay_out)
 	_lay_out()
@@ -124,6 +127,7 @@ func say_speed() -> void:
 	_speed = PhoneSpeed.new()
 	OS.add_logger(_speed)
 	readout.visible = true
+	wait.reports = true
 
 
 ## Where the readout's numbers are, in the screen's pixels.
@@ -293,6 +297,8 @@ func _notification(what: int) -> void:
 
 ## The phone's back: out of a window or a menu, and from play to the pause menu.
 func go_back() -> void:
+	if shell.load_wait.is_up():
+		return
 	controls.tap(&"menu" if controls.mode == TouchControls.Mode.PLAY else &"back")
 
 
@@ -329,6 +335,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _land(finger: int, at: Vector2) -> void:
+	if shell.load_wait.is_up():
+		return
 	if controls.press(finger, fit.to_units(at)) or _picture_finger >= 0:
 		return
 	if _speed != null and readout_numbers().has_point(at):

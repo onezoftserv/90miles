@@ -311,9 +311,9 @@ func test_alone_with_fingers_from_the_title_to_a_run_kept_on_leaving() -> void:
 	await _tap(frame, other)
 	assert_eq(shell.flow, GameShell.Flow.TITLE, "the first tap only shows it")
 	await _tap(frame, other)
+	await FingerChecks.loaded(frame)
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	assert_eq(shell.settings.background_id, id)
-	await _frames(2)
 	assert_eq(frame.controls.mode, TouchControls.Mode.PLAY)
 	assert_true(shell.saves_runs())
 	shell.run_save().forget()
@@ -338,7 +338,7 @@ func _alone() -> PhoneFrame:
 	var kept: Button = title.oficio_screen.buttons()[0]
 	await _tap(frame, kept)
 	await _tap(frame, kept)
-	await _frames(2)
+	await FingerChecks.loaded(frame)
 	return frame
 
 
@@ -366,7 +366,7 @@ func test_alone_a_run_the_phone_ended_is_gone_on_with() -> void:
 	assert_eq(first.text, "Seguir el viaje")
 	assert_true(first.get_global_rect().has_point(CHECKS_GO_ON), str(first.get_global_rect()))
 	await _tap_at(frame, CHECKS_GO_ON)
-	await _frames(10)
+	await FingerChecks.loaded(frame)
 	assert_eq(frame.shell.flow, GameShell.Flow.RUN)
 	assert_lt(frame.controls.body().global_position.distance_to(at), 32.0)
 	assert_eq(frame.controls.mode, TouchControls.Mode.PLAY)

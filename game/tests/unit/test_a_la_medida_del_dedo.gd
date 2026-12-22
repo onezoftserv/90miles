@@ -457,5 +457,6 @@ func test_alone_with_fingers_from_the_name_to_a_run() -> void:
 	await _tap(frame, CHECKS_OFICIO)
 	assert_eq(shell.flow, GameShell.Flow.TITLE, "the first tap only shows it")
 	await _tap(frame, CHECKS_OFICIO)
+	await FingerChecks.loaded(frame)
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	assert_eq(shell.session.peer_ids().size(), 1)
