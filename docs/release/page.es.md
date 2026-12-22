@@ -48,6 +48,10 @@ Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás l
 
 En la misma casa funciona y ya. Desde casas distintas, el que hospeda tiene que abrir el puerto UDP 7777 en su router, y hay casas donde no se puede: entonces que hospede otro. El juego te lleva paso a paso. Y sí, sabemos que es un trámite.
 
+## Si algo se rompe
+
+Se va a romper algo, como to' en esta vida. Entra en «Ajustes», «Contar un fallo», dale a «Copiar» y pégalo aquí abajo, con lo que estabas haciendo. Ahí va la versión, qué computadora tienes, la isla y lo que llevabas encima; tu nombre y tu dirección, no. El juego no manda na' por su cuenta: aquí el único chivato eres tú.
+
 ## Antes de que se lo pongas al niño
 
 Hay malas palabras en español y en inglés; en Ajustes puedes marcar «Sin malas palabras». Hay violencia de dibujitos contra animales, gente que muere en el mar sin sangre ni detalles, ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas y un muchacho de 12 años que puede no llegar. Lo recomendamos de 16 años pa'rriba.
