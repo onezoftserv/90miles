@@ -1408,12 +1408,17 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 - **THEN** the host still holds Médico and the client is told so
 
 ### Requirement: Eyes closed
-While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu the peer reads what it is doing ("Echando una siesta…" or "Durmiendo…"), the party count while asleep in a party of two or more, and "Cualquier tecla pa' levantarte". Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
+While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu, drawn on the same screen as the cover (not in the world's picture under it), the peer reads the hour now (which runs as fast as the night does), what it is doing ("Echando una siesta…" or "Durmiendo…"), the party count while asleep in a party of two or more, and "Cualquier tecla pa' levantarte", with three small "z" rising and fading beside the title. No hint or short line shows through a cover that is not the rest's own (travel, the run's end). Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
 
 #### Scenario: Solo closes and opens their eyes
 - **GIVEN** one offline player who starts a siesta
 - **WHEN** 0.6 s pass, then 8 s more, then they press a key
 - **THEN** the screen is fully covered after 0.6 s and still covered 8 s later, the title reads "Echando una siesta…", and after the press the cover clears and the mark over the body is gone
+
+#### Scenario: The lines are seen in a real run
+- **GIVEN** one offline player on the first island, under the hut at night, in the game's shell
+- **WHEN** they lie down to sleep
+- **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla para levantarte"; when they get up the lines go and the cover clears
 
 ### Requirement: Rest button and hint
 The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta" or "[R] Acostarte a dormir" with the button's label for the device in use; otherwise no hint. A solo player sees the same hint.
@@ -1979,3 +1984,16 @@ The clock row's moon mark SHALL be a full disc with darker craters, not a cresce
 - **GIVEN** a solo run at 09:00
 - **WHEN** the clock row is drawn
 - **THEN** a disc stands before the "11h" left until dark
+
+### Requirement: Status rows count down
+The "Picao" row SHALL show the sting's synced time left out of the tuned sting time, and the "Envenenao" row the poison's synced time left out of the time its latest dose left, each bar emptying as the time runs out and starting full again when the status starts again. A status that is on with no time to count shows a full bar. With exactly 1 player, offline, the rows work the same.
+
+#### Scenario: Solo sting halfway
+- **GIVEN** a 1-player run, offline, whose player was stung 15 s ago with a 30 s sting time
+- **WHEN** the HUD draws the "Picao" row
+- **THEN** its bar is half full
+
+#### Scenario: A second dose fills the bar
+- **GIVEN** a solo player with 10 s left of a 40 s poison
+- **WHEN** a 30 s dose lands
+- **THEN** the "Envenenao" bar is full again and empties over 30 s

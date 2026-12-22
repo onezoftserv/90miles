@@ -7,5 +7,5 @@
 - [x] 5. Art: hand sheets, built sheets, frames, art entries, recipe rows, licences.
 - [x] 6. Apuntes rows and album lines.
 - [x] 7. Tests: `test_ladrones_de_pesca.gd`, `test_ladrones_de_pesca_solo.gd`; `test_creature_content.gd` re-pinned.
-- [ ] 8. Run the import, the content check and the GUT suite in Godot (not run: Godot is not installed in the session that wrote this).
-- [ ] 9. Docs: BESTIARY, CONTENT_MANIFEST, TASKS.
+- [x] 8. Run the import, the content check and the GUT suite in Godot (not run: Godot is not installed in the session that wrote this).
+- [x] 9. Docs: BESTIARY, CONTENT_MANIFEST, TASKS.

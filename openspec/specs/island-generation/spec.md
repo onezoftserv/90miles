@@ -293,7 +293,7 @@ A player SHALL drink from the coast cay's lagoon by holding interact on its shor
 - THEN their thirst is 60 at once and 55 after 30 more seconds, and a fifth drink works as the first did
 
 ### Requirement: Flavour signs
-A layout MAY list signs: a glyph with a Spanish and an English line. A player who interacts with a sign SHALL see its line in a sign note on their own HUD (inventory-hud "Sign note"), in the game's language; teammates see nothing, and reading changes nothing else, but on a POI's sign whose POI names read effects ("A POI's sign rewards its reading"). A sign's interact prompt reads "[E] Mirar" ("[E] Look" in English), because signs are looked at as much as read. The observation post's dead radio and wall slogans, and the cache's crossed sticks, are signs; their lines satirise the system and daily life and never quote a real person. Exactly 1 player, offline, reads them the same way.
+A layout MAY list signs: a glyph with a Spanish and an English line. A player who interacts with a sign SHALL see its line in a sign note on their own HUD (inventory-hud "Sign note"), in the game's language; teammates see nothing, and reading changes nothing else, but on a POI's sign whose POI names read effects ("A POI's sign rewards its reading"). A sign's interact prompt reads "[E] Mirar" ("[E] Look" in English), because signs are looked at as much as read. The observation post's dead radio and wall slogans, and the cache's crossed sticks, are signs; their lines satirise the system and daily life and never quote a real person. The post's first slogan is the invented «EL GUSANO SE VA, LA PATRIA SE QUEDA», with a charcoal reply under it about the worm who comes back a year later as a butterfly loaded with presents. Exactly 1 player, offline, reads them the same way.
 
 #### Scenario: A solo player reads the wall
 - GIVEN one offline player beside a wall slogan on the coast cay, language Spanish
@@ -309,6 +309,11 @@ A layout MAY list signs: a glyph with a Spanish and an English line. A player wh
 - **GIVEN** one offline player within 1 tile of a sign on the coast cay and of nothing else, language Spanish
 - **WHEN** the HUD is drawn
 - **THEN** the prompt over the sign reads "[E] Mirar"
+
+#### Scenario: No real slogan on a wall
+- **GIVEN** every island layout's signs and the consignas walls
+- **WHEN** their Spanish lines are read
+- **THEN** none carries a slogan a real person said, and the post's first slogan is the gusano one with its reply
 
 ### Requirement: Any handmade layout builds the island
 The island scene SHALL build whatever handmade layout it is given before it enters the tree (terrain, palms, pick-ups, markers, bounds, drinking spots, signs), so the sandbar and the coast cay share one scene and one code path, and the creature spawner reads the layout's chain family. A layout with no workbench gets none, and a layout marked off-graph (the secret cay, secret-cay) gets no creature spawner. With exactly 1 player nothing differs.
@@ -3037,3 +3042,78 @@ A POI whose data names a stay SHALL stand an empty chair beside it on every peer
 - **GIVEN** one offline player standing by the open chair
 - **WHEN** they do not hold interact on it
 - **THEN** the run goes on and every route off the key works as before
+
+### Requirement: Wreck and flotsam finds
+The tour boat (`lancha_turistica`) SHALL lay one flare within 3 tiles of it, the empty raft (`balsa_vacia`) one dry blackout lamp within 4 tiles, and the flotsam line (`flotsam_line`) a fuel drum and a flare, each with chance 0.25, on its sand within 6 tiles. None of these rows comes back after a squall.
+
+#### Scenario: The tour boat's flare
+- **GIVEN** the mangrove chain generated at island 3 from any seed
+- **WHEN** its pickups are read
+- **THEN** exactly one flare lies within 3 tiles of the tour boat
+
+#### Scenario: The empty raft's lamp
+- **GIVEN** a reef generated with the empty raft
+- **WHEN** its pickups are read
+- **THEN** exactly one dry lamp lies within 4 tiles of the raft, and the flotsam line holds at most one drum and at most one flare
+
+### Requirement: Shipwreck reef contents
+Island `wreck_freighter` SHALL be a generated rocky key (96×72 cells, 1,300–1,700 land cells, a rock shore with a little beach on the west lee, rock and scrub inside) holding four POIs: the freighter's hull (the signature, a standing POI on the rock shore, 5 tiles from the water whose 3×3 camp is the island's only shade, drawn as the hull over the camp), the flotsam line, the palms and Ramón's son's raft on the rock shore. Within 4 tiles of the hull lie 8 nails, 3 cans of food, the caldero, 2 cloth, a rope and the binoculars. Driftwood lies on the beach (4) and on the rock shore (2), dry grass in the scrub (2). It offers the raft and one or two of the wreck repair, the fishing boat, the dolphins and the sail. It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds and carries every find alone.
+
+#### Scenario: A solo wreck holds a raft and the galley
+- **GIVEN** island 5 of `wreck_freighter` generated for a 1-player run, for each of six run seeds
+- **WHEN** its pick-ups are counted
+- **THEN** every island was accepted, the hull's `poi` line is in its text, its only shaded cells are the hull's 9, nothing lies on or behind the hull, and it holds at least 6 driftwood, 2 inner tubes and 3 rope, and by the hull 8 nails, 3 cans of food, the caldero, 2 cloth and the binoculars
+
+#### Scenario: Solo lands under the hull
+- **GIVEN** a 1-player run, offline, on a journey whose second island is `wreck_freighter`
+- **WHEN** the crossing ends
+- **THEN** the hull is drawn over its camp, the camp's 9 cells are shade, and the player picks up the caldero, the cans and the binoculars by the hull alone
+
+### Requirement: Shipwreck reef threats
+The shipwreck reef SHALL draw land crabs on its shore at night and the reef's sea creatures (morays, reef sharks and El Tigre, its boss) by the same rules as a reef; no coast guard patrol comes to it. With exactly 1 player the same rules hold.
+
+#### Scenario: The patrol never comes to the wreck
+- **GIVEN** the content catalog
+- **WHEN** the creatures whose island spawn rules match family shipwreck are listed
+- **THEN** the land crab, the moray, the reef shark and El Tigre are among them, each by one rule, and the patrol boat is not
+
+#### Scenario: Solo night on the wreck
+- **GIVEN** a 1-player run, offline, on island `wreck_freighter` with creatures on
+- **WHEN** night falls and the patrol is called
+- **THEN** land crabs come out and no patrol boat appears in any phase
+
+### Requirement: Sandbar dune edge runs long and straight
+The sandbar's dune SHALL meet the bay's inner beach in long straight runs joined by 45° diagonals that change one column per row, so the slope pieces of "Land edges" draw each diagonal as one straight line: the west side runs straight down column 25 for rows 26 to 45, and the north-west and south-west sides are 45° diagonals. At most one corner of bare dune keeps a square tile. Reshaping the edge only trades dune and beach: the land, the six palms, the bay tips and every other cell's glyph stay where they were. Exactly 1 player, offline, finds the same sandbar with the new edge.
+
+#### Scenario: The straight west run
+- **GIVEN** the sandbar's layout
+- **WHEN** rows 26 to 45 are read
+- **THEN** column 24 is dune (or a palm in it) and column 25 is beach on every one of them
+
+#### Scenario: No square jogs
+- **GIVEN** the built sandbar
+- **WHEN** every dune cell on whole sand with no brush on it and a corner mask with one corner of land or one corner of water is checked
+- **THEN** at most one of them takes its square tile; every other takes a slope piece
+
+#### Scenario: The same land, solo
+- **GIVEN** the sandbar built for one offline player
+- **WHEN** its view is drawn
+- **THEN** its sand layer has 1,750 cells, its three dune palms still stand in the dune, (45, 20), (46, 20), (45, 51) and (46, 51) are beach, and the dune layer draws at least 110 slope pieces
+
+### Requirement: Nails pried from the freighter
+A standing POI whose data names what a tool pries out of it (the freighter's hull on the shipwreck reef: nails, two a pull, four pulls a stay, on the target kind `nail_plate`) SHALL have its plates stood on its cell as a fitting when the island is furnished, on every peer at the same path. With a tool in hand whose verb works that kind (the pliers' PRY_NAILS: a 4 s hold that wears the pliers one use), a player's completed hold gives them the pull's count of the item, or as much as fits in their bag, and the plates keep the rest. Once every pull's units are gone the plates are bare for the stay. With bare hands or any other tool the prompt says it takes pliers and a press does nothing. Bare, the prompt says no nails are left. The plates draw a rusted strip with nail heads by the share still in it; drawing never changes the simulation. The nails the galley lays are still laid. Solo: the one offline player pries the nails alone.
+
+#### Scenario: Solo pries two nails
+- **GIVEN** one offline player on the shipwreck reef beside the freighter's plates, pliers in hand
+- **WHEN** they hold interact 4 s
+- **THEN** two nails go into their bag, the pliers lose one use, six nails stay in the plates, and no message was sent
+
+#### Scenario: Bare hands read what it takes
+- **GIVEN** a player beside the plates with nothing in hand
+- **WHEN** the prompt is shown and they press interact
+- **THEN** the prompt reads that it takes pliers to pry the hull's plates, and nothing changes
+
+#### Scenario: Four pulls strip it
+- **GIVEN** a player with pliers in hand
+- **WHEN** they complete four pulls and try a fifth
+- **THEN** they hold eight nails, the prompt reads that no nails are left in the hull, and the fifth gives nothing
