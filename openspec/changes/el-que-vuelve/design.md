@@ -32,3 +32,16 @@ The owner chose on 2026-12-22, from three options, "Back once, at the next islan
 - A death late in a crossing costs a few minutes and the bag. A party that dies together still loses the run.
 - After the last landing there is no next island, so a death on the last one is for good.
 - A host whose run is already kept open by another copy of the game keeps no file, and there a dead player who leaves can still join as somebody new.
+
+## Measured
+
+The run bot (attentive) played seeds 1 to 12 twice, with and without the return, as two and as four players. "Wait" is from the first death to that player's return or the end of the run, over the runs with a death.
+
+| | Runs landed | Alive at the end | First dead's wait, average | Longest |
+| --- | --- | --- | --- | --- |
+| Two players, before | 7 of 12 | 13 of 24 | 5.8 min | 13.1 min |
+| Two players, with the return | 8 of 12 | 16 of 24 | 1.9 min | 2.5 min |
+| Four players, before | 5 of 12 | 16 of 48 | 15.2 min | 30.4 min |
+| Four players, with the return | 8 of 12 | 24 of 48 | 10.1 min | 26.2 min |
+
+Twelve runs a row is few: the wait and the direction are clear, the size of the change in wins is not. The long waits left are parties that never reach another island after the death, or take most of half an hour to: stuck by thirst, or sent back by the coast guard. Nobody comes back then, by D1's rule. The bots' four-player parties mostly die of thirst.

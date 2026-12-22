@@ -8,4 +8,4 @@
 - [x] 6. Tests: the rules, one player alone, host and client, disconnected, a run gone on with
 - [x] 7. Played in two real windows, from a saved run
 - [x] 8. A dead player who was away when the others stayed on the storm key gets that ending on coming back
-- [ ] 9. Measured with the run bot before and after (numbers in the design, with the archive)
+- [x] 9. Measured with the run bot before and after (numbers in the design, with the archive)
