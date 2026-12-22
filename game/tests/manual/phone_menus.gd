@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary|report|settings]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary|report|settings|front]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -27,7 +27,7 @@ func tour() -> void:
 		(shell.screen as TitleScreen).name_prompt.skip()
 		await _summary(shell)
 		return
-	for page: Array in [["--only=report", _report], ["--only=settings", _settings]]:
+	for page: Array in [["--only=report", _report], ["--only=settings", _settings], ["--only=front", _front]]:
 		if page[0] in OS.get_cmdline_user_args():
 			(shell.screen as TitleScreen).name_prompt.skip()
 			await (page[1] as Callable).call(shell)
@@ -93,6 +93,33 @@ func _settings_over(screen: SettingsScreen, called: String) -> void:
 	screen.open_comfort()
 	await look(called + "_comfort", screen.comfort_screen)
 	screen._on_comfort_closed()
+
+
+# What the game opens on: the title as a new player and an old one sees it, the lobby and the pause menu.
+func _front(shell: GameShell) -> void:
+	var title := shell.screen as TitleScreen
+	await look("title", title)
+	var perfil := Perfil.new("user://phone_menus_perfil.cfg")
+	perfil.runs = 3
+	title.show_goal(perfil)
+	title.offer_run(3, 12)
+	title.show_error(TitleScreen.CRASHED)
+	await look("title_old", title)
+	shell.start_host()
+	var lobby := shell.screen as LobbyScreen
+	await look("lobby", lobby)
+	lobby.show_roster({1: "Yusimí", 2: "Maikel", 3: "Dayana", 4: "Primo Esquina"} as Dictionary[int, String])
+	await look("lobby_full", lobby)
+	lobby.show_line("El viaje del grupo: isla 6, día 123.")
+	lobby.set_addresses(["192.168.100.123", "10.0.0.17", "172.16.254.113"], 47777)
+	await look("lobby_everything", lobby)
+	lobby.show_roster({1: "Yusimí", 2: "Maikel Wilfredo", 3: "Dayana", 4: "Primo Esquina"} as Dictionary[int, String], 1, {} as Dictionary[int, Array], {2: true, 3: true, 4: true} as Dictionary[int, bool])
+	await look("lobby_reading", lobby)
+	shell.back_to_title()
+	shell.start_solo()
+	await wait(3.0)
+	frame.go_back()
+	await look("pause", shell.hud.pause_menu.get_node(^"Frame") as Control)
 
 
 # "Contar un fallo" from the title, and in a run.
@@ -206,6 +233,9 @@ func _summary(shell: GameShell) -> void:
 		await look(called + "_further", screen)
 		screen.scroll.scroll_vertical = 100000
 		await look(called + "_end", screen)
+		if full:
+			screen.show_boat_ready()
+			await look("summary_boat", screen)
 		screen.free()
 
 

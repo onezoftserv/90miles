@@ -31,6 +31,18 @@ const LEVEL_NUMBER: float = 56.0
 const PICTURE_SCALE: int = 2
 ## A box to tick stands beside the letters, whose row has more under them than over them.
 const TICK_UP: int = -2
+## la-entrada-al-dedo: the title's two columns, under the thumbs, and its last row; between them, what the
+## chosen button does and the raft.
+const COLUMN: Vector2 = Vector2(200.0, 32.0)
+const COLUMNS_TOP: float = 204.0
+## Between the columns, a little off them.
+const MIDDLE: Rect2 = Rect2(218.0, 204.0, 204.0, 112.0)
+## What stands over them, from the top of the picture: the logo, the line under it, the goal, and what went wrong.
+const LOGO_Y: float = 4.0
+const FLAVOUR_Y: float = 87.0
+const GOAL_AT: Rect2 = Rect2(20.0, 105.0, 600.0, 40.0)
+const GOAL_WIDTH: float = 520.0
+const TROUBLE_AT: Rect2 = Rect2(60.0, 148.0, 520.0, 50.0)
 
 static var _theme: Theme = null
 
@@ -40,7 +52,8 @@ static func knows(node: Node) -> bool:
 	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen \
 			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen \
 			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
-			or node is CreditsScreen or node is HostLostScreen
+			or node is CreditsScreen or node is HostLostScreen \
+			or node is TitleScreen or node is PauseMenu or node is LobbyScreen
 
 
 static func lay_out(screen: Node) -> void:
@@ -75,6 +88,12 @@ static func lay_out(screen: Node) -> void:
 		_credits(screen as CreditsScreen)
 	elif screen is HostLostScreen:
 		_host_lost(screen as HostLostScreen)
+	elif screen is TitleScreen:
+		_title(screen as TitleScreen)
+	elif screen is PauseMenu:
+		_pause(screen as PauseMenu)
+	elif screen is LobbyScreen:
+		_lobby(screen as LobbyScreen)
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -302,6 +321,88 @@ static func _host_lost(screen: HostLostScreen) -> void:
 	_foot(screen.back_button)
 
 
+# Playing alone is under the left thumb and playing with others under the right one; the rest is a row at the foot.
+# The shell finds the buttons in the menu's column, so they stay in it, and only where each one goes is this one's.
+static func _title(screen: TitleScreen) -> void:
+	var menu := screen.get_node(^"%Menu") as VBoxContainer
+	var more := screen.get_node(^"%More") as GridContainer
+	more.columns = more.get_child_count()
+	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	menu.position = Vector2(PAGE.position.x, COLUMNS_TOP)
+	menu.size = Vector2(PAGE.size.x, PAGE.end.y - COLUMNS_TOP)
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.sort_children.connect(func() -> void:
+		var step: float = COLUMN.y + GAP
+		var row: int = 0
+		for button: StringName in [&"GoOn", &"Solo", &"Recuerdos"]:
+			var alone := menu.get_node(NodePath(button)) as Button
+			menu.fit_child_in_rect(alone, Rect2(Vector2(0.0, step * row), COLUMN))
+			row += int(alone.visible)
+		for button: StringName in [&"Host", &"Join"]:
+			var right := Vector2(PAGE.size.x - COLUMN.x, step * [&"Host", &"Join"].find(button))
+			menu.fit_child_in_rect(menu.get_node(NodePath(button)) as Button, Rect2(right, COLUMN))
+		menu.fit_child_in_rect(more, Rect2(0.0, PAGE.end.y - COLUMNS_TOP - TALL, PAGE.size.x, TALL)))
+	# What it says stands still: a finger that chooses a button has already pressed it.
+	var said := VBoxContainer.new()
+	said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(said)
+	_move(screen.get_node(^"%DescriptionPanel"), said)
+	screen.description.custom_minimum_size.x = 0.0
+	_put(said, MIDDLE)
+	var trouble := VBoxContainer.new()
+	trouble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	trouble.alignment = BoxContainer.ALIGNMENT_END
+	screen.add_child(trouble)
+	_move(screen.status, trouble)
+	_put(trouble, TROUBLE_AT)
+	screen.hint.hide()
+	for word: Node in [said, trouble]:
+		screen.move_child(word, menu.get_index())
+	screen.raft.position = Vector2(roundf((PAGE.end.x + PAGE.position.x - screen.raft.size.x) / 2.0), MIDDLE.end.y - screen.raft.size.y)
+	screen.logo.position.y = LOGO_Y
+	screen.flavour.position.y = FLAVOUR_Y
+	_put(screen.goal_plate.get_parent() as Control, GOAL_AT)
+	# It measured its words with the small letters.
+	screen.goal.minimum_size_changed.connect(func() -> void:
+		var space: float = HudStyle.text_px(" ", Letra.MENU_FONT, Letra.LARGE_FONT_PX) + 1.0
+		screen.goal.custom_minimum_size.x = HudStyle.snug_px(screen.goal.text, GOAL_WIDTH - space, Letra.MENU_FONT, Letra.LARGE_FONT_PX) + space)
+	# Its corner has a button now.
+	screen.version.position.y = PAGE.position.y
+
+
+# Two and two under "Seguir", so that they are all in sight; what ends the run is last, with keeping it at its side.
+static func _pause(menu: PauseMenu) -> void:
+	_middle(menu.frame, 440.0)
+	var box := menu.get_node(^"%Box") as BoxContainer
+	box.add_theme_constant_override(&"separation", GAP * 2)
+	for doors: Array in [
+		[menu.libreta_button, menu.map_button, menu.invite_button], [menu.settings_button, menu.controls_button],
+		[menu.leave_button, menu.abandon_button],
+	]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", GAP * 2)
+		box.add_child(row)
+		for door: Button in doors:
+			_move(door, row)
+			door.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			door.size_flags_stretch_ratio = 1.0
+
+
+static func _lobby(screen: LobbyScreen) -> void:
+	_middle(screen.panel, 560.0)
+	for button: Button in [screen.copy_button, screen.invite_button, screen.oficio_button, screen.pinta_button, screen.recuerdos_button, screen.start_button, screen.leave_button]:
+		_foot(button)
+	# The other addresses beside the button too, in the height it has anyway: with a journey to go on with and three
+	# friends who still read what they won, the window was taller than the picture.
+	var said := _rows()
+	said.add_theme_constant_override(&"separation", 0)
+	said.alignment = BoxContainer.ALIGNMENT_CENTER
+	screen.addresses.get_parent().add_child(said)
+	said.get_parent().move_child(said, 0)
+	_move(screen.addresses, said)
+	_move(screen.other_addresses, said)
+
+
 # --- pieces -----------------------------------------------------------------------------------------
 
 # As big as the picture lets it be. By its edges and not its size: before its first frame a text that wraps asks
@@ -312,6 +413,12 @@ static func _page(panel: Control) -> void:
 	panel.offset_top = PAGE.position.y
 	panel.offset_right = PAGE.end.x
 	panel.offset_bottom = PAGE.end.y
+
+
+static func _put(box: Control, at: Rect2) -> void:
+	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	box.position = at.position
+	box.size = at.size
 
 
 # In the middle, `width` wide and as tall as what it holds.

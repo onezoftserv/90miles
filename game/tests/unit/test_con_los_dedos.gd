@@ -3,7 +3,7 @@ extends GutTest
 
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
 # Where tools/build/check_android.py taps to go on with a run (GO_ON).
-const CHECKS_GO_ON: Vector2 = Vector2(160.0, 178.0)
+const CHECKS_GO_ON: Vector2 = Vector2(108.0, 220.0)
 const WIDE_PHONE: Vector2 = Vector2(2400.0, 1080.0)
 
 var settings_path: String = UserTmp.path("test_con_los_dedos.cfg")

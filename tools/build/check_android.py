@@ -33,10 +33,10 @@ PACKAGE = "io.github.onezoftserv.noventamillas"
 PICTURE = (640, 360)
 # Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
 # with, the name window's field and its button, an oficio.
-SOLO = (160, 178)
-GO_ON = (160, 178)
-HOST = (160, 226)
-SEND = (464, 184)
+SOLO = (108, 220)
+GO_ON = (108, 220)
+HOST = (532, 220)
+SEND = (528, 185)
 NAME = (320, 170)
 NAME_DONE = (254, 209)
 OFICIO = (104, 57)
