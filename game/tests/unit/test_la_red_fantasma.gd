@@ -372,4 +372,4 @@ func test_an_island_without_the_turtle_keeps_its_text() -> void:
 			continue
 		assert_eq(island.layout.route_starts.size(), 0, "seed %d: no start" % run_seed)
 		assert_false(text.contains("\nstart "), "seed %d: no start line" % run_seed)
-		assert_eq(island.built.decor.size(), 0, "seed %d: no scenery on a generated reef" % run_seed)
+		assert_eq(island.built.decor.size(), 1, "seed %d: no scenery on a generated reef but its empty raft" % run_seed)

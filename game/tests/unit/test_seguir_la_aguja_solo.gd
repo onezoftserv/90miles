@@ -159,3 +159,44 @@ func test_at_sea_the_needle_holds_on_the_cay() -> void:
 	assert_false(needle.at_sea)
 	shell.session.remove_child(crossing)
 	crossing.free()
+
+
+func test_nothing_the_party_reads_names_the_cay() -> void:
+	# The secrecy check of what tells a player about islands and ways off, on a run with both pieces in
+	# the bag: the journey's deals (what the lighthouse and the libreta read), the fork's line, the
+	# libreta's route seen to its end, and the routes Tomás and the Pedazo de mapa find.
+	for run_seed: int in range(0, 200):
+		for stop: int in range(1, Journey.island_count() + 1):
+			assert_false(Journey.offers(stop, run_seed).has(tuning.cay_layout_id), "no stop deals the cay")
+	var shell := rig.shell()
+	await rig.go_to(shell, 3)
+	_carry_both(shell)
+	assert_true(shell.travel.secret_detour())
+	var read := PackedStringArray()
+	var words: RumboWords = shell.hud.rumbo_words
+	var ahead: Array[Array] = []
+	for stop: int in range(4, Journey.island_count() + 1):
+		ahead.append(Journey.offers(stop, shell.travel.run_seed()))
+	for locale: String in ["es", "en"]:
+		read.append(words.fork_line(shell.travel.departure_choices(), locale))
+		read.append(words.lookout_line(ahead, false, locale))
+	var page := (load("res://scenes/shell/libreta_page.tscn") as PackedScene).instantiate() as LibretaPage
+	add_child_autofree(page)
+	page.run_seed = shell.travel.run_seed()
+	page.index = 3
+	page.seen_to = Journey.island_count()
+	page.heading = shell.travel.next_id()
+	for mark: Dictionary in page.fork_marks():
+		for option: Dictionary in mark["options"]:
+			assert_ne(option["id"], tuning.cay_layout_id)
+			read.append(option["name"])
+	assert_gt(read.size(), 4, "the route marks its forks")
+	var routes := shell.session.get_node(^"Routes") as IslandRoutes
+	var offered: Array[StringName] = []
+	for route: RouteData in routes.offered:
+		offered.append(route.id)
+	for found: StringName in routes.reveal_all():
+		assert_has(offered, found, "only the island's own ways off are found")
+	for line: String in read:
+		for locale: String in ["es", "en"]:
+			assert_false(line.contains(Journey.island_name(tuning.cay_layout_id, locale)), line)

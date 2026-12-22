@@ -174,10 +174,11 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	for route_id: StringName in placer.starters:
 		layout.route_starts[route_id] = placer.starters[route_id]["anchor"]
 		layout.route_start_pois[route_id] = placer.starters[route_id]["id"]
-	# el-faro: where each placed POI that stands is (the keeper's house, the lighthouse, the well).
+	# el-faro: where each placed POI that stands is (the keeper's house, the lighthouse, the well);
+	# la-balsa-encalla: or is drawn (the rafts run aground).
 	for placed: Dictionary in placer.pois:
 		var poi := catalog.get_entry(&"pois", placed["id"]) as PoiData
-		if poi != null and poi.stands:
+		if poi != null and (poi.stands or poi.drawn):
 			layout.poi_cells[placed["id"]] = placed["anchor"]
 	layout.pickups = pickups
 	layout.signs = signs

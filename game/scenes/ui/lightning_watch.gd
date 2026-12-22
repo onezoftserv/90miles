@@ -4,7 +4,7 @@ extends Node
 ## within the tuning's reach of this peer's own player on an island makes that player say the line
 ## that teaches the counter, once on that island: in a bubble only this peer sees, or on the notice
 ## row when the player cannot speak. It follows the keeper of the island this peer stands on by name
-## (LightningKeeper.of), so a new island starts it over; it writes nothing to the run, and is the same
+## (LightningKeeper.of), or of the crossing it rides (SeaLightning.ridden), so a new one starts it over; it writes nothing to the run, and is the same
 ## on the host, a client and a solo player.
 
 var session: CoopSession = null
@@ -43,7 +43,10 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 func step() -> void:
 	if not is_instance_valid(session):
 		return
-	var keeper: LightningKeeper = LightningKeeper.of(session)
+	# el-rayo-en-el-palo: at sea, the lightning of the crossing this peer rides.
+	var keeper: LightningKeeper = SeaLightning.ridden(session, local_peer)
+	if keeper == null:
+		keeper = LightningKeeper.of(session)
 	var id: int = keeper.get_instance_id() if keeper != null else 0
 	if id == _keeper_id:
 		return
@@ -61,6 +64,8 @@ func _on_fell(point: Vector2, _strike: int) -> void:
 		return
 	var player: PlayerBody = session.body(local_peer)
 	if player == null or player.position.distance_to(point) > tuning.near_line_tiles * LightningKeeper.TILE:
+		return
+	if _keeper is SeaLightning and not (_keeper as SeaLightning).is_aboard(local_peer):
 		return
 	_said_here = true
 	said += 1

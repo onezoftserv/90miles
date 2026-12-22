@@ -23,7 +23,11 @@ extends GutTest
 ## routes line); it was f4c1db49…0050.
 ## Re-recorded 2026-12-14 (lo-que-flota: the empty raft's dry lamp and the flotsam line's chance of a
 ## drum or a flare move the pick-ups); it was c2e27864…6f1c.
-const RECORDED_HASH: String = "8af1d45a798f1c7650cf0bd3af9ec41ddedd72a47e846767b328eb24113b1d0b"
+## Re-recorded 2026-12-22 (la-pelota: an old baseball lies by the empty raft on this seed, and nothing
+## else moves); it was 8af1d45a…1d0b.
+## Re-recorded 2026-12-22 (la-balsa-encalla: the empty raft is drawn, so its cell is written, and it may
+## hold a tube and a jug, laid last); it was 7bbccfd4…6735.
+const RECORDED_HASH: String = "b9c94b90eead0a140e1f130c1e9d0be282248bd9ab5855e5205a4aeb2485e987"
 
 var island: GeneratedIsland
 

@@ -12,6 +12,16 @@ on_terrain = Array[int]([3, 6, 7])
 within_tiles = 3
 group = &"casa"
 
+[sub_resource type="Resource" id="Resource_periodico"]
+script = ExtResource("2_spawn")
+ref_id = &"periodico"
+count = Vector2i(10, 10)
+per_cell = 10
+chance = 0.5
+within_tiles = 4
+laid_last = true
+own_dice = true
+
 [resource]
 script = ExtResource("1_poi")
 id = &"keepers_house"
@@ -27,5 +37,5 @@ anchor_min_water_tiles = 5
 shade_tiles = 1
 stands = true
 rows_behind = 3
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rope")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rope"), SubResource("Resource_periodico")])
 features = Array[int]([1, 2, 4])

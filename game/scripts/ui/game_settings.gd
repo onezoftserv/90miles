@@ -62,6 +62,11 @@ var background_id: StringName = DEFAULT_BACKGROUND
 ## code); empty for the game's own.
 var keys: Dictionary[StringName, String] = {}
 var pads: Dictionary[StringName, String] = {}
+## el-mando-a-la-mano: whose names the gamepad's buttons go by: 0 the gamepad's own, else an InputLabels.Pad
+## and one.
+var pad_names: int = 0:
+	set(value):
+		pad_names = clampi(value, 0, InputLabels.Pad.size())
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
@@ -131,6 +136,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var volume_value: Variant = config.get_value("audio", "volume", DEFAULT_VOLUME)
 	if volume_value is int and volume_value >= 0 and volume_value <= MAX_VOLUME:
 		settings.volume = volume_value
+	var names_value: Variant = config.get_value("play", "pad_names", 0)
+	if names_value is int and names_value >= 0 and names_value <= InputLabels.Pad.size():
+		settings.pad_names = names_value
 	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
 	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
 	return settings
@@ -163,6 +171,7 @@ func save() -> Error:
 	config.set_value("display", "screen_shake", screen_shake)
 	config.set_value("text", "size", text_size)
 	config.set_value("play", "hold_to_break_free", hold_to_break_free)
+	config.set_value("play", "pad_names", pad_names)
 	config.set_value("audio", "volume", volume)
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)

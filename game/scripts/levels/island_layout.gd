@@ -310,7 +310,7 @@ func _read_pois() -> void:
 			continue
 		poi_cells[poi_id] = cell
 		# los-remos: a route that starts at a standing POI (the rowboat at the dock) drew it already.
-		var look: Dictionary = {"cell": cell, "decor_id": poi_id}
+		var look: Dictionary = {"cell": cell, "decor_id": PoiLooks.decor_id(poi_id, cell)}
 		if not decor.has(look):
 			decor.append(look)
 	decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:

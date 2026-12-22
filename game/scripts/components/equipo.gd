@@ -51,6 +51,17 @@ static func factor(by: Node, stat: ModifierData.Stat, where: ModifierData.Contex
 	return product
 
 
+## las-rarezas: the lowest MULTIPLY modifier of `stat` scoped to the vessel that the items working on
+## `by` hold (the hand pump); 1 with none.
+static func vessel_factor(by: Node, stat: ModifierData.Stat) -> float:
+	var lowest: float = 1.0
+	for item: ItemData in in_effect(by):
+		for modifier: ModifierData in item.modifiers:
+			if modifier != null and modifier.stat == stat and modifier.scope == ModifierData.Scope.VESSEL and modifier.op == ModifierData.Op.MULTIPLY:
+				lowest = minf(lowest, modifier.value)
+	return lowest
+
+
 ## The value a SET modifier of `stat` that works on `by` gives for `where` (the lowest, when two
 ## do), or `otherwise` with none: the wetsuit's swim thirst of 2 instead of 3.
 static func set_value(by: Node, stat: ModifierData.Stat, where: ModifierData.Context, otherwise: float) -> float:

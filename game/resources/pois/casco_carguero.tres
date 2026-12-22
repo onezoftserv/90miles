@@ -60,6 +60,39 @@ pulls = 4
 spot = &"planchas"
 tool_kind = &"nail_plate"
 
+[sub_resource type="Resource" id="Resource_habanos"]
+script = ExtResource("2_spawn")
+ref_id = &"habanos"
+count = Vector2i(3, 5)
+per_cell = 5
+chance = 0.5
+room = &"camarote"
+group = &"camarote"
+laid_last = true
+own_dice = true
+
+[sub_resource type="Resource" id="Resource_periodico"]
+script = ExtResource("2_spawn")
+ref_id = &"periodico"
+count = Vector2i(10, 10)
+per_cell = 10
+chance = 0.6
+room = &"campamento"
+group = &"campamento"
+laid_last = true
+own_dice = true
+
+[sub_resource type="Resource" id="Resource_bomba_achique"]
+script = ExtResource("2_spawn")
+ref_id = &"bomba_achique"
+count = Vector2i(1, 1)
+per_cell = 1
+chance = 0.35
+room = &"pasillo"
+group = &"pasillo"
+laid_last = true
+own_dice = true
+
 [resource]
 script = ExtResource("1_poi")
 id = &"casco_carguero"
@@ -74,7 +107,7 @@ anchor_terrain = Array[int]([6])
 anchor_min_water_tiles = 5
 shade_tiles = 1
 stands = true
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_cans"), SubResource("Resource_pot"), SubResource("Resource_cloth"), SubResource("Resource_rope"), SubResource("Resource_azucar")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_cans"), SubResource("Resource_pot"), SubResource("Resource_cloth"), SubResource("Resource_rope"), SubResource("Resource_azucar"), SubResource("Resource_habanos"), SubResource("Resource_periodico"), SubResource("Resource_bomba_achique")])
 features = Array[int]([1, 2, 3])
 hazards = Array[int]([2])
 dive_count = 3

@@ -15,7 +15,7 @@ const PATH: String = "res://resources/hud_text.tres"
 ## several statuses to cure and none present, and a teammate who does not need it ("%s" is the
 ## name). One meter or one status has its own line (wasted_meters, wasted_statuses).
 ## el-canal-68 adds a use that works only so far out (the VHF) on an island nearer Cuba: no signal.
-const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"need_sun", &"no_signal"]
+const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"need_sun", &"no_signal", &"need_power"]
 ## The fixed lines: a required tool ("%s" is its phrase), the speed-up tool (the same), the
 ## head of a build site's missing inputs, the weight readout's label, a missing input with its
 ## count ("%s x%d"), a build's progress ("%d %%"), what the list says is carried of an input
@@ -61,10 +61,16 @@ const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wa
 @export var refusals: Dictionary[StringName, PackedStringArray] = {}
 ## Fixed lines by key (LINES).
 @export var lines: Dictionary[StringName, PackedStringArray] = {}
-## Gamepad button names by JoyButton index (Xbox names until a glyph set exists).
+## Gamepad button names by JoyButton index: Xbox names, and whatever every gamepad calls the same.
 @export var joy_buttons: Dictionary[int, PackedStringArray] = {}
 ## Gamepad axis names by JoyAxis index.
 @export var joy_axes: Dictionary[int, PackedStringArray] = {}
+## el-mando-a-la-mano: what PlayStation and Nintendo gamepads print instead, by the same indices. The
+## PlayStation shapes are drawn by assets/fonts/pad_symbols.fnt, one glyph each.
+@export var playstation_buttons: Dictionary[int, PackedStringArray] = {}
+@export var playstation_axes: Dictionary[int, PackedStringArray] = {}
+@export var nintendo_buttons: Dictionary[int, PackedStringArray] = {}
+@export var nintendo_axes: Dictionary[int, PackedStringArray] = {}
 ## Mouse button names by MouseButton index.
 @export var mouse_buttons: Dictionary[int, PackedStringArray] = {}
 ## The word for each meter in a float and the effect line, as its HUD bar names it: "Sed".
@@ -145,12 +151,24 @@ func flag_line(id: StringName, locale: String = Habla.locale) -> String:
 	return pick(flag_lines.get(id, PackedStringArray()), locale)
 
 
-func joy_button(index: int, locale: String = Habla.locale) -> String:
-	return pick(joy_buttons.get(index, PackedStringArray()), locale)
+## `whose` is an InputLabels.Pad: a button its maker calls the same as Xbox's has no line of its own.
+func joy_button(index: int, locale: String = Habla.locale, whose: InputLabels.Pad = InputLabels.Pad.XBOX) -> String:
+	var own: Dictionary[int, PackedStringArray] = _own_names(whose, playstation_buttons, nintendo_buttons)
+	return pick(own.get(index, joy_buttons.get(index, PackedStringArray())), locale)
 
 
-func joy_axis(axis: int, locale: String = Habla.locale) -> String:
-	return pick(joy_axes.get(axis, PackedStringArray()), locale)
+func joy_axis(axis: int, locale: String = Habla.locale, whose: InputLabels.Pad = InputLabels.Pad.XBOX) -> String:
+	var own: Dictionary[int, PackedStringArray] = _own_names(whose, playstation_axes, nintendo_axes)
+	return pick(own.get(axis, joy_axes.get(axis, PackedStringArray())), locale)
+
+
+static func _own_names(whose: InputLabels.Pad, playstation: Dictionary[int, PackedStringArray], nintendo: Dictionary[int, PackedStringArray]) -> Dictionary[int, PackedStringArray]:
+	match whose:
+		InputLabels.Pad.PLAYSTATION:
+			return playstation
+		InputLabels.Pad.NINTENDO:
+			return nintendo
+	return {}
 
 
 func mouse_button(index: int, locale: String = Habla.locale) -> String:

@@ -30,7 +30,6 @@ const MAX_LINES: int = 8
 const TEXT_WIDTH: float = WIDTH - 2.0 * PADDING.x
 const TEXT_VARIATION: StringName = &"HudNoteText"
 const INTERACT_ACTION: StringName = &"interact"
-const PAUSE_ACTION: StringName = &"pause"
 const CLOSE_LINE: StringName = &"close_note"
 
 ## The local player, or null.
@@ -147,7 +146,7 @@ func card_rect() -> Rect2:
 func _input(event: InputEvent) -> void:
 	if not _open or event.is_echo():
 		return
-	if event.is_action_pressed(PAUSE_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+	if event.is_action_pressed(INTERACT_ACTION) or InputLabels.closes(event):
 		close()
 		get_viewport().set_input_as_handled()
 

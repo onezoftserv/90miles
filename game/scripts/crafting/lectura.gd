@@ -297,7 +297,7 @@ func _next_page() -> void:
 func _on_note_closed() -> void:
 	if not is_instance_valid(_paper):
 		return
-	if _queue.is_empty() or Input.is_action_pressed(PAUSE_ACTION):
+	if _queue.is_empty() or Input.is_action_pressed(PAUSE_ACTION) or Input.is_action_pressed(InputLabels.CANCEL_ACTION):
 		stop()
 		return
 	_next_page()

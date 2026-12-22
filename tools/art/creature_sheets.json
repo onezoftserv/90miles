@@ -96,6 +96,16 @@
       "outline": "#000000"
     },
     {
+      "id": "bote_del_68",
+      "size": [96, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "bote_del_68.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "fishing_boat",
       "size": [96, 32],
       "cell": [48, 32],

@@ -85,10 +85,11 @@ func test_the_rat_is_a_small_thief_of_the_hull() -> void:
 	assert_true(crab.spared_item_ids.is_empty(), "and takes tins")
 
 
-func test_the_row_is_the_last_and_names_the_hull() -> void:
+func test_the_row_comes_after_every_older_one_and_names_the_hull() -> void:
 	var standard: CreaturePostTable = CreaturePostTable.standard()
 	var at: int = _row_at(standard)
-	assert_eq(at, standard.rules.size() - 1, "after every older rule, so no other rule's roll moves")
+	# los-bobos-de-la-boya re-pin (2026-12-22): the buoy's boobies are appended after the rats.
+	assert_eq(at, 10, "after every older rule, so no other rule's roll moves")
 	var rule: CreaturePostRule = standard.rules[at]
 	assert_eq(rule.chance, 1.0, "on every shipwreck reef")
 	assert_eq(rule.chain_ids, [CHAIN] as Array[StringName])

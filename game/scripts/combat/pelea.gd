@@ -22,6 +22,9 @@ enum Outcome {
 	KILLED,
 }
 
+## Pixels between two places tried for a thrown weapon to land.
+const LANDING_STEP_PX: float = 8.0
+
 var tuning: PeleaTuning = PeleaTuning.standard()
 ## Host: body instance id -> the clock reading before which it cannot swing again.
 var _ready_at: Dictionary[int, float] = {}
@@ -36,6 +39,25 @@ static func weapon_of(body: Node) -> ItemData:
 	if item == null or item.weapon_damage <= 0.0:
 		return null
 	return item
+
+
+## la-pelota: whether a hit with `weapon` leaves the hand (it lands on the ground by what it hit).
+static func is_thrown(weapon: ItemData) -> bool:
+	return weapon != null and weapon.weapon_class == ItemData.WeaponClass.THROWN and weapon.throw_mode == ItemData.ThrowMode.LANDS
+
+
+## la-pelota: where a weapon thrown from `from` at a creature at `to` comes to rest (island
+## coordinates): the first ground a player can stand on, from the creature back towards the thrower,
+## so a ball thrown over deep water is never lost. Vector2.INF with none on the way.
+static func landing_spot(terrain: TerrainQuery, from: Vector2, to: Vector2) -> Vector2:
+	if terrain == null:
+		return Vector2.INF
+	var steps: int = maxi(ceili(from.distance_to(to) / LANDING_STEP_PX), 1)
+	for step: int in steps + 1:
+		var at: Vector2 = to.lerp(from, float(step) / float(steps))
+		if IslandLayout.WALKABLE.has(terrain.terrain_at(Vector2i((at / CreatureNav.TILE).floor()))):
+			return at
+	return Vector2.INF
 
 
 ## Reach in pixels, centre to centre, of a swing with `weapon` (null: a bare hand).
@@ -71,7 +93,7 @@ static func is_unaware(creature: Creature) -> bool:
 ## The damage `body`'s swing with `weapon` does to `creature`.
 func damage_for(body: Node, weapon: ItemData, creature: Creature) -> float:
 	var base: float = tuning.fist_damage if weapon == null else weapon.weapon_damage
-	base *= melee_factor(body)
+	base *= thrown_factor(body) if is_thrown(weapon) else melee_factor(body)
 	if creature != null and is_unaware(creature):
 		var quick: bool = weapon != null and tuning.quick_blade_ids.has(weapon.id)
 		base *= tuning.quick_blade_sneak_mult if quick else tuning.sneak_mult
@@ -81,6 +103,11 @@ func damage_for(body: Node, weapon: ItemData, creature: Creature) -> float:
 ## The background's MELEE_DAMAGE factor of `body` (1 with none).
 static func melee_factor(body: Node) -> float:
 	return _background_factor(body, ModifierData.Stat.MELEE_DAMAGE)
+
+
+## The background's THROWN_DAMAGE factor of `body` (1 with none).
+static func thrown_factor(body: Node) -> float:
+	return _background_factor(body, ModifierData.Stat.THROWN_DAMAGE)
 
 
 ## oficio-cierto: the background's NOISE_RADIUS factor of `body` (1 with none): how far the noise of

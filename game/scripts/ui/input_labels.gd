@@ -10,9 +10,39 @@ enum Device {
 	KEYBOARD,
 	GAMEPAD,
 }
+## el-mando-a-la-mano: whose names a gamepad's buttons go by. The order of GameSettings' picker, after
+## its "automatic".
+enum Pad {
+	XBOX,
+	PLAYSTATION,
+	NINTENDO,
+}
+
+## USB vendor ids (Input.get_joy_info's vendor_id), and words in a gamepad's name for one that comes
+## without its id. Anything else goes by Xbox names, which most gamepads for a PC print.
+const SONY_VENDOR: int = 0x054C
+const NINTENDO_VENDOR: int = 0x057E
+const SONY_WORDS: Array[String] = ["playstation", "dualshock", "dualsense", "sony", "ps3", "ps4", "ps5"]
+const NINTENDO_WORDS: Array[String] = ["nintendo", "switch", "joy-con"]
+## The menus' "back": B, which every gamepad menu and every window of a run closes with.
+const CANCEL_ACTION: StringName = &"ui_cancel"
+const PAUSE_ACTION: StringName = &"pause"
+
+## A stick or trigger pushed this far is in a hand, not drifting.
+const PUSHED: float = 0.5
 
 ## Above this keycode Godot's keys are named keys (Shift, F11, arrows), not printed characters.
 const LAST_PRINTED_KEY: int = 0xFFFF
+
+## The device this install's player used last, from the title on: what a HUD starts with. The shell keeps
+## it (GameShell) and forgets it as it goes.
+static var current: Device = Device.KEYBOARD
+## The names the player picked for their gamepad (a Pad), or -1 to go by the gamepad itself. The shell
+## writes it from the settings.
+static var picked_pad: int = -1
+# The gamepad used last, by device id, or -1.
+static var _last_pad: int = -1
+static var _pads_seen: Dictionary[String, Pad] = {}
 
 
 ## The label of `action`'s first binding for `device`, or "" when it has none there. Keyboard:
@@ -32,15 +62,91 @@ static func label_for(action: StringName, device: Device, text: HudText = null, 
 			if mouse != null:
 				return names.mouse_button(mouse.button_index, locale)
 		return ""
-	for event: InputEvent in events:
+	var all: PackedStringArray = pad_labels(action, names, locale)
+	return all[0] if not all.is_empty() else ""
+
+
+## Every gamepad input of `action`, by the names of the gamepad in use: its buttons, then its sticks and
+## triggers.
+static func pad_labels(action: StringName, text: HudText, locale: String = Habla.locale) -> PackedStringArray:
+	var buttons := PackedStringArray()
+	var axes := PackedStringArray()
+	if not InputMap.has_action(action):
+		return buttons
+	for event: InputEvent in InputMap.action_get_events(action):
 		var button := event as InputEventJoypadButton
-		if button != null:
-			return names.joy_button(button.button_index, locale)
-	for event: InputEvent in events:
 		var motion := event as InputEventJoypadMotion
-		if motion != null:
-			return names.joy_axis(motion.axis, locale)
-	return ""
+		if button != null:
+			buttons.append(text.joy_button(button.button_index, locale, pad()))
+		elif motion != null:
+			axes.append(text.joy_axis(motion.axis, locale, pad()))
+	buttons.append_array(axes)
+	return buttons
+
+
+## The key that closes a window of a run: Esc, or a gamepad's B.
+static func close_label(device: Device, text: HudText = null, locale: String = Habla.locale) -> String:
+	return label_for(PAUSE_ACTION if device == Device.KEYBOARD else CANCEL_ACTION, device, text, locale)
+
+
+## Whether `event` closes a window of a run: the pause button, or a gamepad's B. B is also crouch, so
+## the press is taken (PlayerInput.take) and the player does not duck as the window goes.
+static func closes(event: InputEvent) -> bool:
+	if not event.is_action_pressed(PAUSE_ACTION) and not event.is_action_pressed(CANCEL_ACTION):
+		return false
+	PlayerInput.take(event)
+	return true
+
+
+## Whose names the gamepad in use goes by: the player's pick, else the gamepad's own.
+static func pad() -> Pad:
+	if picked_pad >= 0:
+		return picked_pad as Pad
+	var plugged: Array[int] = Input.get_connected_joypads()
+	if plugged.is_empty():
+		return Pad.XBOX
+	var device: int = _last_pad if plugged.has(_last_pad) else plugged[0]
+	var called: String = Input.get_joy_name(device)
+	# Asked for each label of each frame: a gamepad's names are worked out once.
+	if not _pads_seen.has(called):
+		_pads_seen[called] = pad_of(called, Input.get_joy_info(device))
+	return _pads_seen[called]
+
+
+## The names a gamepad called `joy_name`, with the `info` its driver gives, goes by.
+static func pad_of(joy_name: String, info: Dictionary = {}) -> Pad:
+	var vendor: int = int(str(info.get("vendor_id", 0)))
+	if vendor == SONY_VENDOR:
+		return Pad.PLAYSTATION
+	if vendor == NINTENDO_VENDOR:
+		return Pad.NINTENDO
+	var called: String = joy_name.to_lower()
+	for word: String in SONY_WORDS:
+		if called.contains(word):
+			return Pad.PLAYSTATION
+	for word: String in NINTENDO_WORDS:
+		if called.contains(word):
+			return Pad.NINTENDO
+	return Pad.XBOX
+
+
+## The shell hands every event over: the device in use, and which gamepad.
+static func note(event: InputEvent) -> void:
+	var button := event as InputEventJoypadButton
+	var motion := event as InputEventJoypadMotion
+	if (button != null and button.pressed) or (motion != null and absf(motion.axis_value) >= PUSHED):
+		_last_pad = event.device
+	# A stick in use sends an event a frame, which says nothing new.
+	if current == Device.GAMEPAD and (button != null or motion != null):
+		return
+	current = device_after(event, current)
+
+
+## Back to the keyboard and to each gamepad's own names: the shell is going.
+static func forget() -> void:
+	current = Device.KEYBOARD
+	picked_pad = -1
+	_last_pad = -1
 
 
 ## What the key at `physical` prints on this keyboard: "E", "-", or "¡" on a Spanish layout. The

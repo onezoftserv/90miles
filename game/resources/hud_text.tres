@@ -405,6 +405,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s."),
 &"sky_day": PackedStringArray("Las estrellas salen de noche.", "Stars come out at night."),
 &"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered."),
+&"need_power": PackedStringArray("Le hace falta una batería al la'o. De carro, no de linterna.", "It needs a battery beside it. A car's, not a flashlight's."),
 &"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here."),
 &"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")
 })
@@ -675,6 +676,38 @@ joy_axes = Dictionary[int, PackedStringArray]({
 4: PackedStringArray("LT", "LT"),
 5: PackedStringArray("RT", "RT")
 })
+playstation_buttons = Dictionary[int, PackedStringArray]({
+0: PackedStringArray("✕", "✕"),
+1: PackedStringArray("○", "○"),
+2: PackedStringArray("□", "□"),
+3: PackedStringArray("△", "△"),
+4: PackedStringArray("Share", "Share"),
+5: PackedStringArray("PS", "PS"),
+6: PackedStringArray("Options", "Options"),
+7: PackedStringArray("L3", "L3"),
+8: PackedStringArray("R3", "R3"),
+9: PackedStringArray("L1", "L1"),
+10: PackedStringArray("R1", "R1")
+})
+playstation_axes = Dictionary[int, PackedStringArray]({
+4: PackedStringArray("L2", "L2"),
+5: PackedStringArray("R2", "R2")
+})
+nintendo_buttons = Dictionary[int, PackedStringArray]({
+0: PackedStringArray("B", "B"),
+1: PackedStringArray("A", "A"),
+2: PackedStringArray("Y", "Y"),
+3: PackedStringArray("X", "X"),
+4: PackedStringArray("-", "-"),
+5: PackedStringArray("Home", "Home"),
+6: PackedStringArray("+", "+"),
+9: PackedStringArray("L", "L"),
+10: PackedStringArray("R", "R")
+})
+nintendo_axes = Dictionary[int, PackedStringArray]({
+4: PackedStringArray("ZL", "ZL"),
+5: PackedStringArray("ZR", "ZR")
+})
 mouse_buttons = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("Clic", "Click"),
 2: PackedStringArray("Clic der.", "Right click"),
@@ -741,6 +774,7 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 })
 flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_radio": PackedStringArray("La radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
+&"gps_rumbo": PackedStringArray("El GPS arrancó pa' una sola lectura: ya saben dónde 'tán. La próxima travesía no los saca del rumbo.", "The GPS woke up for a single reading: now you know where you are. The next crossing won't push you off course."),
 &"pescador_farol": PackedStringArray("A lo lejos, una lancha prendió y apagó las luces tres veces. ¡Alguien vio el farol!", "Far off, a boat flashed its lights three times. Someone saw the lamp!"),
 &"pescador_dron": PackedStringArray("El dron les dio una vuelta encima y se fue pa'l norte. Esa noticia llega a Miami antes que ustedes.", "The drone circled over you and went north. That news will reach Miami before you do."),
 &"avioneta_aviso": PackedStringArray("La avioneta los vio. Ahora les tira una caja... y ya dio el aviso: el guardacostas americano los va a buscar en la próxima travesía.", "The plane saw you. Now it's dropping you a box... and it has called you in: the American cutter will be looking for you on the next crossing."),

@@ -221,6 +221,9 @@ func test_the_empty_raft() -> void:
 	assert_eq(wreck.min_distance_tiles, 16)
 	var counts: Dictionary = {}
 	for entry: SpawnEntryData in wreck.loot:
+		if entry.own_dice:
+			# la-pelota: the ball, laid after the island on its own dice (test_la_pelota.gd).
+			continue
 		counts[entry.ref_id] = entry.count
 		assert_eq(entry.on_terrain, [T.ROCK] as Array[DataEnums.Terrain])
 		assert_eq(entry.within_tiles, 4)

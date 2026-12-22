@@ -148,11 +148,12 @@ func test_bad_poi_lines_are_refused() -> void:
 	assert_true(" ".join(IslandLayout.build(off).problems()).contains("standing POI lighthouse_well at (900, 900) is off the map"))
 
 
-func test_a_reef_writes_no_poi_line() -> void:
+func test_a_reef_writes_only_its_empty_rafts_line() -> void:
 	var reef := catalog.get_entry(&"chains", &"reef_traps") as ChainData
 	var island := IslandGenerator.generate(1, 4, reef)
-	assert_true(island.layout.poi_cells.is_empty(), "no reef POI stands")
-	assert_false(IslandLayoutWriter.write(island.layout).contains("\npoi "), "so its text, and its hash, are as before")
+	# la-balsa-encalla: the empty raft is drawn, so its cell travels; nothing else of the reef stands.
+	assert_eq(island.layout.poi_cells.keys(), [&"balsa_vacia"] as Array[StringName], "no other reef POI stands or is drawn")
+	assert_eq(IslandLayoutWriter.write(island.layout).count("\npoi "), 1)
 
 
 func test_island_four_offers_the_reef_and_the_lighthouse() -> void:

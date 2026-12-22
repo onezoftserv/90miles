@@ -14,7 +14,7 @@ const VIEW: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
 ## What the English never says, with why.
 const NEVER: Dictionary[String, String] = {
 	"[‘’“”«»]": "quotes are straight, and double around speech",
-	"(?i)\\b(metre|litre|neighbour|grey|organis|honour|colour|flavour|tyre|licence|defence|paralys(ed|ing)|pedalling|distils?\\b|fulfil\\b|petrol|burnt|authoris|recognis|labour|rumour|harbour|storey|maths|instalment)": "US spelling",
+	"(?i)\\b(metre|litre|neighbour|grey|organis|honour|colour|flavour|tyre|licence|defence|paralys(ed|ing)|pedalling|mould|distils?\\b|fulfil\\b|petrol|burnt|authoris|recognis|labour|rumour|harbour|storey|maths|instalment)": "US spelling",
 	"(?i)\\b(lighthouse|mangrove|rocky|storm|reef|coast|far|next|last|this|on the|off the|around the|whole) keys?\\b": "an island is a cay (a key opens a door, or is on a keyboard)",
 	"(?i)\\bcayos?\\b": "an island is a cay",
 	"(?i)\\bsweet water\\b": "agua dulce is fresh water",

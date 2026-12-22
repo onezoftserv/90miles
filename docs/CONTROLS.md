@@ -1,6 +1,6 @@
 # Controls
 
-Every named input action and its default binding, read from the `[input]` section of `game/project.godot`. Keys are bound by physical position, so a non-US layout keeps the same places (the HUD prints the key your layout shows there). Gamepad names are Xbox names; PlayStation glyphs come later.
+Every named input action and its default binding, read from the `[input]` section of `game/project.godot`. Keys are bound by physical position, so a non-US layout keeps the same places (the HUD prints the key your layout shows there). Gamepad names here are Xbox names. The game names each button as the gamepad in use prints it (Xbox, PlayStation or Nintendo; `InputLabels.pad`), or as the player picks in "Cambiar teclas" (`el-mando-a-la-mano`).
 
 **Changing them (`las-teclas-tuyas`).** "Controles", then "Cambiar teclas" (title or run menu): press an action's key or gamepad button, then the new one. An input another action uses is swapped with it. The choice is kept in this install's settings file (sections `[keys]` and `[pad]`, codes `k<key>`, `b<button>`, `a<trigger>`) and is never sent to anyone. The walking stick, the D-pad, Start, Esc, Enter, F11 and the slot keys stay as they are.
 
@@ -13,11 +13,14 @@ No key, mouse button or gamepad button is bound to two of these actions (`test_i
 | `move_left` | Walk west | A | Left stick left |
 | `move_right` | Walk east | D | Left stick right |
 | `run` | Run while held | Shift | LB (button 9) |
-| `crouch` | Crouch while held | Ctrl or C | B (button 1) |
+| `crouch` | Crouch while held; dive in deep water | Ctrl or C | B (button 1) or LT (left trigger) |
 | `interact` | Use what the prompt names; choose in the crafting list | E | A (button 0) |
 | `use_item` | Use the selected item (hold for its time) | F | X (button 2) |
 | `give_item` | Hand one unit of the selected item to the teammate within 1 tile (hold 0.4 s; co-op only, `coop-hands`) | G | Y (button 3) |
 | `attack` | Swing what you hold at the nearest creature in reach; a bare hand without a weapon (la-pelea) | Space | RT (right trigger) |
+| `item_card` | Show the selected item's card while held | V | LS, the left stick pressed (button 7) |
+| `rest` | Lie down to rest or sleep | R | RS, the right stick pressed (button 8) |
+| `map` | The run menu straight on the map; again to go on | M | Back (button 4) |
 | `slot_1` ... `slot_9` | Select screen slots 1 to 9 | 1 ... 9 (number row) | none |
 | `slot_10` | Select screen slot 10 | 0 | none |
 | `slot_11` | Select screen slot 11 | - (minus) | none |
@@ -26,8 +29,9 @@ No key, mouse button or gamepad button is bound to two of these actions (`test_i
 | `slot_prev` | Previous slot that holds something (while the crafting list is open the mouse wheel moves its row up instead; D-pad left still moves the slot) | Mouse wheel up | D-pad left (button 13) |
 | `list_up` | Crafting list: row up | Arrow up | D-pad up (button 11) |
 | `list_down` | Crafting list: row down | Arrow down | D-pad down (button 12) |
+| `list_left`, `list_right` | The night sky's window: the star to the left or right | Arrow left, arrow right | D-pad left and right, through `slot_prev` and `slot_next` |
 | `quick_chat` | Quick-chat wheel while held (co-op only) | Q | RB (button 10) |
 | `toggle_fullscreen` | Fullscreen on or off | F11 or Alt+Enter | none |
-| `pause` | Close the crafting list; else open or close the run menu (Seguir, Libreta, Ajustes, Controles, Abandonar viaje; "Libreta" is the libreta so far and the route, and up and down scroll its lines), which freezes the run in solo only (run-menu) | Esc | Start (button 6) |
+| `pause` | Close the crafting list or any other window of the run (a gamepad's B does too); else open or close the run menu (Seguir, Libreta, Ajustes, Controles, Abandonar viaje; "Libreta" is the libreta so far and the route, and up and down scroll its lines), which freezes the run in solo only (run-menu) | Esc | Start (button 6) |
 
 Slots 1 to 12 have no gamepad default: D-pad left and right cycle through every slot that holds an item, and the 13th (Experiencia) slot has no number key, so the wheel, the D-pad and a click reach it. A left click on a slot selects it.
