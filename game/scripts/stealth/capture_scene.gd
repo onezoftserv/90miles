@@ -34,6 +34,10 @@ signal confiscation_shown(ids: PackedStringArray)
 ## keeper sets every living player down on the island's landing cells.
 signal released_here
 
+## en-alta-mar: what the scene stands before: the island (its patrol boat framed), or the open sea with
+## the cutter that rammed the vessel.
+enum Backdrop { ISLAND, CUBAN_CUTTER, AMERICAN_CUTTER }
+
 const NODE_NAME: StringName = &"CaptureScene"
 ## el-acta: the run flag the host keeps while the party is on an island visit a whole-party capture
 ## began (a restart or a release) and no crossing has ended since: `la_captura` reads it to set the
@@ -62,6 +66,8 @@ var current_scene_id: StringName = &""
 var current_line_id: StringName = &""
 var current_speaker_id: StringName = &""
 var current_speaker_peer: int = 0
+## en-alta-mar: every peer: the scene's Backdrop, from the host's begin call.
+var backdrop: int = Backdrop.ISLAND
 ## This peer's own player's losses to the last outcome, as the host reported them (art-guardacostas D13).
 var confiscated: PackedStringArray = []
 ## Host: every player's losses to the last outcome, by peer (art-guardacostas D13).
@@ -77,6 +83,7 @@ var returned: bool = false
 
 var _session: CoopSession = null
 var _scene_id: StringName = DEFAULT_SCENE_ID
+var _next_backdrop: int = Backdrop.ISLAND
 var _lines: Array[Dictionary] = []
 var _index: int = -1
 var _left_s: float = 0.0
@@ -134,8 +141,9 @@ func on_captured(body: PlayerBody, boat: Creature) -> void:
 
 
 ## Host (la-avioneta), from a crossing's cutter: the next whole-party capture plays `scene_id` (empty:
-## `la_captura`).
-func play_next(scene_id: StringName) -> void:
+## `la_captura`), en-alta-mar: before `at` (a Backdrop).
+func play_next(scene_id: StringName, at: Backdrop = Backdrop.ISLAND) -> void:
+	_next_backdrop = at
 	_scene_id = scene_id if not scene_id.is_empty() else DEFAULT_SCENE_ID
 
 
@@ -179,7 +187,7 @@ func _begin() -> void:
 		return
 	_lines = _resolve(scene)
 	_index = -1
-	begin_scene.rpc()
+	begin_scene.rpc(_next_backdrop)
 	_next_line()
 
 
@@ -266,6 +274,7 @@ func _finish() -> void:
 	var party := _party.duplicate()
 	# la-avioneta: a scene of the cutter's own plays once.
 	_scene_id = DEFAULT_SCENE_ID
+	_next_backdrop = Backdrop.ISLAND
 	var stays: bool = stays_for_want_of_an_island(outcome)
 	var here: bool = outcome == null or not travels(outcome) or stays
 	if stays:
@@ -392,11 +401,12 @@ static func pick_speaker(passing: Array[PlayerBody]) -> PlayerBody:
 
 # --- every peer ------------------------------------------------------------------------------------
 
-## Every peer, from the host: the scene begins; every player is held out of play.
+## Every peer, from the host: the scene begins before `at` (a Backdrop); every player is held out of play.
 @rpc("authority", "call_local", "reliable")
-func begin_scene() -> void:
-	if not _from_host():
+func begin_scene(at: int = Backdrop.ISLAND) -> void:
+	if not _from_host() or at < 0 or at >= Backdrop.size():
 		return
+	backdrop = at
 	playing = true
 	for peer_id: int in _session.peer_ids():
 		var body := _session.body(peer_id)
@@ -507,7 +517,7 @@ static func _line(scene_id: StringName, line_id: StringName) -> DialogueLineData
 func _tell_joiner(peer_id: int) -> void:
 	if not _is_host() or not playing:
 		return
-	begin_scene.rpc_id(peer_id)
+	begin_scene.rpc_id(peer_id, backdrop)
 	show_line.rpc_id(peer_id, current_serial, String(current_scene_id), String(current_line_id), String(current_speaker_id), current_speaker_peer)
 
 

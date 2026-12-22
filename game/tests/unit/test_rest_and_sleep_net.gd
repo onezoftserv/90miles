@@ -118,3 +118,32 @@ func test_a_client_moving_wakes_only_itself() -> void:
 	assert_eq(hosts.state_of(1), S.SLEEP, "the host's player sleeps on")
 	assert_true(await wait_until(func() -> bool: return rates.back() == 1.0, TIMEOUT_S), "but the night is back to its pace")
 	assert_true(await wait_until(func() -> bool: return clients.count_text() == "1 de 2 durmiendo", TIMEOUT_S))
+
+
+## la-espera: by day beside a raft that waits for the dark, one resting does not hurry the other.
+func test_the_day_goes_by_only_when_both_wait() -> void:
+	var by_day := func(session: CoopSession) -> void:
+		_setup(session)
+		session.climate.phase = DataEnums.DayPhase.DAY
+		session.climate.time_of_day_s = 100.0
+		var ground := GridTerrain.new()
+		ground.set_shaded(Rect2i(0, 0, 40, 40))
+		session.terrain = ground
+		_keeper(session).wait_source = func() -> bool: return true
+	var host := net.add_host(by_day)
+	var client := await net.join(by_day)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var hosts := _keeper(host)
+	var clients := _keeper(client)
+	clients.ask_rest()
+	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.WAIT, TIMEOUT_S), "the client lies down to wait")
+	assert_eq(clients.count_text(), "1 de 2 descansando")
+	await wait_physics_frames(5)
+	assert_eq(rates, [] as Array[float], "the host's player is still at work: the day keeps its pace")
+	hosts.ask_rest()
+	assert_true(await wait_until(func() -> bool: return rates == ([tuning.sleep_rate] as Array[float]), TIMEOUT_S), "both wait: the faster day")
+	clients.ask_wake()
+	assert_true(await wait_until(func() -> bool: return rates == ([tuning.sleep_rate, 1.0] as Array[float]), TIMEOUT_S), "one up: the ordinary pace")

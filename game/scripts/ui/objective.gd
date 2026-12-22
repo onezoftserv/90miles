@@ -100,11 +100,22 @@ static func _for_stage(site: BuildSite, inventory: Inventory, text: HudText, loc
 ## the whole sea). The objective and the launch prompt's warning read the same rule, so they never
 ## disagree; a searchlight on the raft at night is the prompt's warning alone, never "wait for the dark".
 static func launch_waits(session: CoopSession) -> bool:
-	return LaunchSight.waits_for_dark(session, _launch_point(session))
+	return LaunchSight.waits_for_dark(session, launch_point(session))
 
 
-# Where the raft launches from: the built raft, else the level's site.
-static func _launch_point(session: CoopSession) -> Vector2:
+## la-espera: whether the raft of `session`'s island is built and its launch must wait for the dark:
+## the row reads WAIT_DARK then, and the RestKeeper lets the party wait lying down.
+static func raft_waits(session: CoopSession) -> bool:
+	if session == null or not is_instance_valid(session):
+		return false
+	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite
+	if not session.get_node_or_null(RAFT_NAME) is Raft and (site == null or not site.built):
+		return false
+	return launch_waits(session)
+
+
+## Where the raft launches from: the built raft, else the level's site.
+static func launch_point(session: CoopSession) -> Vector2:
 	var raft := session.get_node_or_null(RAFT_NAME) as Node2D
 	if raft != null:
 		return raft.global_position
