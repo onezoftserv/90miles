@@ -286,10 +286,15 @@ func bundle_room(index: int) -> int:
 	scratch.catalog = catalog
 	scratch._extra = _extra
 	scratch.tuning = tuning
-	for i: int in slots.size():
-		scratch.slots[i] = slots[i].copy()
-		for inner: InventorySlot in slots[i].bundle:
-			scratch.slots[i].bundle.append(inner.copy())
+	# el-cinto: as many slots as this one has now, the belt's pockets included. The copies are not
+	# worn, so the scratch never refits.
+	scratch.changed.disconnect(scratch._refit)
+	scratch.slots.clear()
+	for stack: InventorySlot in slots:
+		var same: InventorySlot = stack.copy()
+		for inner: InventorySlot in stack.bundle:
+			same.bundle.append(inner.copy())
+		scratch.slots.append(same)
 	var out: int = scratch.open_bundle(index)
 	scratch.free()
 	return out
