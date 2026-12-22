@@ -14,86 +14,104 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from paint import canvas, dot, key_at, line, noise, outline, over, rect, stamp  # noqa: E402
-from rafts import BROWN, COIL, DRIFT, GREY, PINE, crack, image_clear, lying_plank, painter, rope  # noqa: E402
+from paint import canvas, dot, key_at, line, noise, outline, over, recoloured, rect, stamp  # noqa: E402
+from rafts import BROWN, DRIFT, PINE, close, crack, image_clear, lying_plank, painter, rope, rope_coil  # noqa: E402
 
-BLUE = "7u89M"
-GREEN = "qqee Y".replace(" ", "")
 
 # --- hulls ----------------------------------------------------------------------------------------
 
 
 class Hull:
-    """The lines of a boat in a 96x80 frame: how wide it is at each row, its rail and its inside."""
+    """The lines of a boat in a 96x80 frame, seen from above and astern: how wide it is at each row, its rail
+    and its inside. The sheer lines run in to a point at the bow (a gothic arch, not a round one)."""
 
-    def __init__(self, bow=13, shoulder=33, stern=57, beam=37.0, tail=32.0, full=2.3, side=11, middle=48):
+    def __init__(self, bow=7, shoulder=43, stern=57, beam=37.0, tail=32.0, full=1.85, side=11, middle=48):
         self.bow, self.shoulder, self.stern = bow, shoulder, stern
         self.beam, self.tail, self.full, self.side, self.middle = beam, tail, full, side, middle
 
     def half(self, y, trim=0):
         """Half the width at row `y`, `trim` px in from the rail."""
-        bow, stern, beam, tail = self.bow + trim, self.stern - trim, self.beam - trim, self.tail - trim
+        bow, stern, beam, tail = self.bow + trim * 1.5, self.stern - trim, self.beam - trim, self.tail - trim
         if y < bow or y > stern:
             return 0.0
         if y < self.shoulder:
-            t = (self.shoulder - y) / (self.shoulder - bow)
-            return beam * (1 - t ** self.full) ** (1 / 1.55) + 0.6
+            return beam * (1 - ((self.shoulder - y) / (self.shoulder - bow)) ** self.full) + (2.0 if trim == 0 else 0.0) * (self.shoulder - y) / (self.shoulder - bow)
         t = (y - self.shoulder) / (stern - self.shoulder)
         return beam + (tail - beam) * t * t
 
     def inside(self, x, y, trim=0):
         return abs(x + 0.5 - self.middle) < self.half(y, trim)
 
-    def depth(self, x, y):
-        """How many px below the rail the hull's outside is at (x, y), or None."""
-        for down in range(1, self.side + 1):
-            narrow = 1 - 0.13 * (down / self.side) ** 2
-            if abs(x + 0.5 - self.middle) < self.half(y - down) * narrow:
-                return down
-        return None
 
-
-def hull(image, lines, skin, rail, floor=(DRIFT, PINE, DRIFT, BROWN), board=6, wall=7, salt=0):
-    """The whole boat, empty: `skin` is the colour ramp of its outside by depth below the rail."""
+def hull(image, lines, skin, rail, floor=(DRIFT, PINE, DRIFT, BROWN), board=6, wall=7, salt=0, rub="b", deck=0, foredeck=PINE):
+    """The whole boat, empty. `skin`: the colours of its flat stern by depth below the rail. `rail`: its
+    gunwale's ramp. `rub`: the wood of the rubbing strake that runs outside it. `deck`: the row its little
+    foredeck ends at, `foredeck` its wood."""
     seam, shade, body, light, edge = rail
     for y in range(image.height):
         for x in range(image.width):
             west = x + 0.5 < lines.middle
             if lines.inside(x, y, 3):
-                if not lines.inside(x, y - wall, 3):
-                    # The bow's inside faces us: ribs and planking, in shade.
-                    rib = (x - lines.middle) % 9 in (0, 1)
-                    deep = not lines.inside(x, y - wall + 1, 3)
-                    top = not lines.inside(x, y - 1, 3)
-                    key = "p" if deep is False else "b" if rib else "p" if top else "B" if (y + abs(x - lines.middle) // 7) % 3 else "b"
-                    dot(image, x, y, "6" if rib and not top and key == "b" and (x - lines.middle) % 9 == 0 else key)
+                if y < deck:
+                    d_seam, d_shade, d_body, d_light, d_edge = foredeck
+                    col = abs(x - lines.middle if west else x + 1 - lines.middle)
+                    key = d_seam if col % 5 == 4 else d_light if west and col % 5 == 3 else d_body if west else d_shade
+                    dot(image, x, y, d_edge if y == deck - 1 else key)
+                    continue
+                if not lines.inside(x, y - wall, 3) or y < deck + 5:
+                    # The bow's inside faces us: planking and ribs, the west side of it turned from the light.
+                    top = not lines.inside(x, y - 2, 3) or y == deck
+                    low = lines.inside(x, y - wall + 1, 3) and y >= deck + 4
+                    rib = (x - lines.middle) % 11 in (0, 1)
+                    if top or low:
+                        key = "p"
+                    elif rib:
+                        key = "B" if west else "6"
+                    else:
+                        key = "b" if west else "B" if (y - x // 5) % 3 else "b"
+                    dot(image, x, y, key)
                     continue
                 at = x - lines.middle + 60
                 f_seam, f_shade, f_body, f_light, f_edge = floor[(at // board) % len(floor)]
                 col = at % board
                 key = f_seam if col == board - 1 else f_light if col == 0 else f_body
-                if col not in (0, board - 1) and noise(x, y // 5, salt) < 0.2:
+                if col not in (0, board - 1) and noise(x, y // 5, salt) < 0.16:
                     key = f_shade
-                if not lines.inside(x - 3, y, 3):
-                    key = f_seam if not lines.inside(x - 1, y, 3) else f_shade
+                # The west side stands between the light and the floor; the east side catches it.
+                if not lines.inside(x - 2, y, 3):
+                    key = "p"
+                elif not lines.inside(x - 4, y, 3):
+                    key = "b"
+                elif not lines.inside(x + 1, y, 3):
+                    key = "T"
+                elif not lines.inside(x + 3, y, 3):
+                    key = "6"
                 dot(image, x, y, key)
             elif lines.inside(x, y):
-                outer = not (lines.inside(x - 1, y) and lines.inside(x + 1, y) and lines.inside(x, y - 1) and y < lines.stern)
-                inner = lines.inside(x - 1, y, 3) or lines.inside(x + 1, y, 3) or lines.inside(x, y + 1, 3) or lines.inside(x, y - 1, 3)
                 if y >= lines.stern - 2:
-                    key = (edge, light, body)[min(2, y - lines.stern + 2)]
-                elif west or y < lines.bow + 6:
-                    key = edge if outer else shade if inner else light
-                else:
-                    key = shade if outer else light if inner else body
+                    dot(image, x, y, (edge, light, body)[min(2, y - lines.stern + 2)])
+                    continue
+                far = 0 if not (lines.inside(x - 1, y) and lines.inside(x + 1, y) and lines.inside(x, y - 1)) else 1
+                if far and not (lines.inside(x - 2, y) and lines.inside(x + 2, y) and lines.inside(x, y - 2)):
+                    far = 2
+                key = (edge, body, light)[far] if west else (body, shade, light)[far]
                 dot(image, x, y, key)
-            else:
-                down = lines.depth(x, y)
-                if down is not None:
-                    key = skin[min(down, len(skin)) - 1]
-                    if abs(x + 0.5 - lines.middle) > lines.tail * 0.93 and y > lines.stern:
-                        key = DARKER.get(key, key)
-                    dot(image, x, y, key)
+    # The rubbing strake: one dark line of wood outside the rail, all the way round to the stern.
+    solid = image.copy()
+    for y in range(lines.stern - 1):
+        for x in range(image.width):
+            if key_at(solid, x, y) == "." and any(key_at(solid, x + dx, y + dy) != "." for dx, dy in ((1, 0), (-1, 0), (0, 1))):
+                dot(image, x, y, rub)
+    # The stern stands up out of the water, a little narrower at its foot.
+    for down in range(1, lines.side + 1):
+        y = lines.stern + down
+        wide = lines.tail + 0.6 - 3.4 * (down / lines.side) ** 1.6
+        for x in range(image.width):
+            far = abs(x + 0.5 - lines.middle)
+            if far >= wide:
+                continue
+            key = skin[min(down, len(skin)) - 1]
+            dot(image, x, y, DARKER.get(key, key) if x > lines.middle and far > wide - 4 else key)
 
 
 DARKER = {"w": "C", "C": "s", "s": "a", "1": "4", "8": "7", "9": "8", "u": "7", "r": "b", "R": "r", "e": "q", "a": "d", "Y": "e", "E": "F", "F": "a"}
@@ -114,10 +132,12 @@ def thwart(image, lines, y, ramp, salt, tall=6):
 
 
 def stem(image, lines, ramp):
-    """The post at the bow, with the ring its rope ties to."""
-    x = lines.middle
-    stamp(image, (ramp[4] + ramp[3] + ramp[2] + ramp[1],) * 5, x - 2, lines.bow - 1)
-    stamp(image, ("sa", "ad"), x - 1, lines.bow + 1)
+    """The post at the very bow, standing over the rail, with the ring its rope ties to."""
+    x, y = lines.middle, lines.bow - 4
+    for row in range(8):
+        stamp(image, (ramp[4] + ramp[3] + ramp[2] + ramp[1],), x - 2, y + row)
+    rect(image, x - 2, y, 4, 1, ramp[4])
+    stamp(image, ("sa", "ad"), x - 1, y + 4)
 
 
 def outboard(image, x, y, cowl="arRRo"):
@@ -150,17 +170,51 @@ def oar(image, points, blade=True):
             dot(image, x + 3, y, "6")
 
 
-def puddle(image, lines, y, tall, salt, width=60):
-    """Sea water lying in the bottom, its edge uneven, a glint on it."""
-    for row in range(tall):
-        for x in range(lines.middle - width // 2, lines.middle + width // 2):
-            if not lines.inside(x, y + row, 4) or not lines.inside(x, y + row - 8, 3):
-                continue
-            share = min(row, tall - 1 - row) + 3 * noise(x // 5, salt)
-            if share < 1.2 or abs(x - lines.middle) > width // 2 - 7 * noise(row // 3, x > lines.middle, salt + 1):
-                continue
-            key = "x" if noise(x // 4, row, salt + 2) > 0.93 else "9" if share < 2.4 else "M" if noise(x // 6, row // 2, salt + 3) > 0.72 else "L"
-            dot(image, x, y + row, key)
+def flood(image, lines, top, rise, share, salt, board=6):
+    """Sea water lying in the bottom, over the boards: it follows the hull round, widest by the stern where she
+    is lowest, `share` of her width, its north edge a curve that starts at row `top` and falls `rise` px to the
+    sides. The seams show through it, broken by the ripple; a light rim to the north-west where it is thin, wet wood round it."""
+    pool = set()
+    for y in range(image.height):
+        for x in range(image.width):
+            across = (x + 0.5 - lines.middle) / (lines.beam * share)
+            edge = top + rise * across * across + 1.2 * math.sin(x * 0.42 + salt) + 0.7 * math.sin(x * 0.19 + salt * 2)
+            if y > edge and abs(x + 0.5 - lines.middle) < lines.half(min(y + 2, lines.stern - 4), 4) * share and y <= lines.stern - (4 if share == 1.0 else 6):
+                pool.add((x, y))
+    for x, y in sorted(pool):
+        bend = (0, 0, 1, 1, 0, -1, -1, 0)[(y + salt) % 8]
+        col = (x + bend - lines.middle + 60) % board
+        key = "9" if col == board - 1 and (y + salt) % 8 not in (3, 7) else "Q" if noise((x + y) // 6, y // 3, salt) > 0.72 else "N"
+        if (x - 1, y) not in pool or (x, y - 1) not in pool:
+            key = "x"
+        elif (x + 1, y) not in pool or (x, y + 1) not in pool:
+            key = "9"
+        dot(image, x, y, key)
+    for x, y in pool:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if (x + dx, y + dy) not in pool and lines.inside(x + dx, y + dy, 3):
+                dot(image, x + dx, y + dy, "b")
+    # Glints, curved like the swell outside.
+    for gx, gy in ((-0.62, 0.35), (0.50, 0.30), (-0.30, 0.72), (0.66, 0.80)):
+        x, y = round(lines.middle + gx * lines.beam * share), round(top + rise * gx * gx + gy * (lines.stern - 5 - top))
+        for dx, dy, key in ((0, 1, "X"), (1, 1, "x"), (2, 0, "x"), (3, 0, "w"), (4, 0, "x"), (5, 1, "x"), (6, 1, "X")):
+            if (x + dx, y + dy) in pool:
+                dot(image, x + dx, y + dy, key)
+    return pool
+
+
+def lap_at(image, before, pool):
+    """Foam where the water in the boat laps on what stands in it since `before`: a broken light line."""
+    wet = [(x, y) for x, y in sorted(pool) if image.get(x, y) == before.get(x, y) and image.get(x, y - 1) != before.get(x, y - 1)]
+    for x, y in wet:
+        dot(image, x, y, "w" if (x * 3 // 4) % 4 else "x")
+
+
+def stowed(image, thing, *args):
+    """Something that lies in the boat, with a dark line of its own so it stands off the boards."""
+    apart = canvas(image.width, image.height)
+    thing(apart, *args)
+    over(image, outline(apart, "p"))
 
 
 def flaked(image, x, y, width, height, salt, share, table):
@@ -193,26 +247,29 @@ def bite(image, x, y, wide, deep, salt, through=False):
                 dot(image, x + col, y + reach - 1, "t")
 
 
-FISHING = Hull()
+FISHING = Hull(bow=9)
+WHITE_RAIL = "asCww"
 
 
 def boat(state):
-    """A fishing boat of the coast: white, blue rail and band, the motor under its box."""
+    """A fishing boat of the coast: white, one blue stripe on her stern, a red bottom, the motor in its box."""
     image = canvas(96, 80)
     lines = FISHING
-    hull(image, lines, "Mw1wwCuuCrrr"[:1] + "wwwwC8uCrr", BLUE, salt=3)
-    thwart(image, lines, 24, PINE, 4)
-    stem(image, lines, "7898M")
-    if state == 0:
-        net(image, 21, 32)
-    crate(image, 63, 34)
+    hull(image, lines, "wwwC88uwCrr", WHITE_RAIL, salt=3, deck=20, foredeck="3t5TW")
     if state > 0:
-        flaked(image, 12, 12, 72, 60, 5, 0.12 * state, FLAKED_WHITE)
-        puddle(image, lines, 38, 8 if state == 1 else 15, 6, 34 if state == 1 else 62)
+        flaked(image, 8, 8, 80, 64, 5, 0.12 * state, FLAKED_WHITE)
+    pool = flood(image, lines, 39, 9, 0.62, 6) if state == 1 else flood(image, lines, 30, 5, 1.0, 7) if state == 2 else set()
+    dry = image.copy()
+    thwart(image, lines, 25, PINE, 4)
+    stem(image, lines, "B6t5T")
+    if state == 0:
+        stowed(image, net, 21, 33)
+    stowed(image, crate, 63, 35)
+    stowed(image, engine_box, 40, 45, state)
+    lap_at(image, dry, pool)
     if state == 2:
-        bite(image, 60, 12, 16, 9, 3, True)
+        bite(image, 63, 14, 16, 13, 3, True)
         bite(image, 23, 58, 14, 8, 5)
-    engine_box(image, 40, 46, state)
     return outline(image, "n")
 
 
@@ -254,40 +311,37 @@ def crate(image, x, y):
     line(image, x + 11, y, x + 11, y + 9, "b")
 
 
-LAUNCH = Hull(bow=14, beam=38.0, tail=35.0, full=2.7)
+LAUNCH = Hull(bow=9, beam=38.0, tail=35.0, full=1.95)
+OLD_GREY = "DaFEE"
 
 
 def launch(state):
-    """The wrecked launch, mended by hand: planks, tin and tar over grey paint, a truck's motor at the stern."""
+    """The wrecked launch, mended by hand: grey boards, one new plank in her floor, one plate of tin on her
+    stern, tar below, and the motor of a truck."""
     image = canvas(96, 80)
     lines = LAUNCH
-    hull(image, lines, "aEEEEFrrppp"[:11], "DaFEw", (GREY, DRIFT, GREY, GREY), salt=8)
-    thwart(image, lines, 24, DRIFT, 9)
-    stem(image, lines, "DaEw1")
-    # A new board let into the floor, tin on the rail, plywood and tin on the stern.
-    rect(image, 26, 34, 9, 18, "t")
-    line(image, 26, 34, 34, 34, "4")
-    line(image, 26, 34, 26, 51, "T")
-    line(image, 34, 35, 34, 51, "b")
-    for row in (36, 49):
-        dot(image, 28, row, "D")
-        dot(image, 32, row, "D")
-    tin(image, 57, 58, 15, 7)
-    lying_plank(image, 18, 58, 17, PINE, 12)
-    dot(image, 20, 60, "D")
-    dot(image, 32, 60, "D")
-    tin(image, 74, 32, 9, 9)
-    motor(image, 38, 43)
-    stamp(image, ("rrr", "rRr", "rrr", "rrr"), 66, 41)
-    jerrycan(image, 65, 38)
+    hull(image, lines, "aEEEEFrrppp", "DFE1w", (OLD_GREY,), salt=8, deck=19, foredeck="DdaFE")
+    # The new board let into the floor.
+    rect(image, 25, 33, 6, 24, "t")
+    line(image, 25, 33, 30, 33, "W")
+    line(image, 25, 34, 25, 56, "T")
+    line(image, 30, 34, 30, 56, "b")
+    for row in (35, 53):
+        dot(image, 27, row, "p")
+        dot(image, 28, row + 1, "p")
     if state > 0:
-        flaked(image, 10, 12, 76, 58, 15, 0.13 * state, {"E": "3", "w": "o", "F": "b", "1": "o", "r": "b"})
-        puddle(image, lines, 35, 7 if state == 1 else 13, 16, 30 if state == 1 else 60)
+        flaked(image, 8, 8, 80, 62, 15, 0.13 * state, {"E": "3", "w": "o", "F": "b", "1": "o", "r": "b"})
+    pool = flood(image, lines, 39, 9, 0.62, 16) if state == 1 else flood(image, lines, 30, 5, 1.0, 17) if state == 2 else set()
+    dry = image.copy()
+    thwart(image, lines, 25, DRIFT, 9)
+    stem(image, lines, "DaEw1")
+    tin(image, 57, 59, 16, 7)
+    stowed(image, motor, 38, 41, state == 2)
+    stowed(image, jerrycan, 66, 39)
+    lap_at(image, dry, pool)
     if state == 2:
-        bite(image, 21, 12, 16, 10, 13, True)
-        bite(image, 56, 58, 16, 8, 15)
-        stamp(image, ("ssd", "sdD", ".ds", "..d"), 73, 63)
-        motor(image, 38, 43, True)
+        bite(image, 18, 14, 16, 13, 13, True)
+        bite(image, 22, 58, 16, 8, 15)
     return outline(image, "n")
 
 
@@ -304,80 +358,101 @@ def tin(image, x, y, width, height):
 
 
 def motor(image, x, y, smoking=False):
-    """The motor out of a truck, open to the air: block, fan belt, a hose and its pipe."""
-    rect(image, x, y + 3, 20, 9, "d")
-    rect(image, x, y + 3, 20, 3, "s")
-    line(image, x, y + 3, x + 19, y + 3, "C")
-    for col in range(2, 18, 4):
-        rect(image, x + col, y, 2, 4, "D")
-        dot(image, x + col, y, "R")
-    rect(image, x + 1, y + 7, 18, 4, "D")
-    stamp(image, (".aaa.", "aqqqa", "aqsqa", "aqqqa", ".aaa."), x + 7, y + 7)
-    line(image, x, y + 12, x + 19, y + 12, "q")
-    stamp(image, ("o3", "o3", "3b", "3b"), x + 17, y + 6)
+    """The motor out of a truck, open to the air: its block, one big flywheel and a rusty pipe."""
+    rect(image, x + 4, y + 3, 16, 11, "d")
+    rect(image, x + 4, y + 3, 16, 3, "s")
+    line(image, x + 4, y + 3, x + 18, y + 3, "C")
+    line(image, x + 19, y + 3, x + 19, y + 13, "D")
+    rect(image, x + 4, y + 11, 16, 3, "D")
+    for row in (7, 9):
+        line(image, x + 13, y + row, x + 18, y + row, "D")
+    for row in range(-4, 5):
+        stamp(image, ("o3b",), x + 15, y + row)
+    stamp(image, ("tooo", "nnnb"), x + 14, y - 5)
+    cx, cy = x + 6, y + 8
+    for yy in range(cy - 6, cy + 7):
+        for xx in range(cx - 6, cx + 7):
+            r = math.hypot(xx - cx, yy - cy)
+            if r > 6.3:
+                continue
+            lit = (xx - cx) + (yy - cy) < -2
+            key = ("C" if lit else "a") if r > 4.6 else "q"
+            if r <= 4.6 and (xx == cx or yy == cy):
+                key = "s" if lit or r < 1 else "d"
+            if r > 5.6:
+                key = "s" if lit else "D"
+            dot(image, xx, yy, key)
+    stamp(image, ("wC", "Cs"), cx, cy)
     if smoking:
-        stamp(image, ("n.nn", "nnn.", ".n.n"), x + 2, y + 5)
+        stamp(image, (".aa.", "aCsa", ".aad", "..a."), x + 14, y - 9)
+        line(image, cx - 3, cy - 4, cx + 1, cy + 1, "n")
 
 
 def jerrycan(image, x, y):
-    stamp(image, (".rR.r", "rRRrr", "RRrrp", "RrRrp", "RRrrp", "rrrpp"), x, y)
+    stamp(image, (".pp...", "p..prr", "rRRRrp", "RrrRrp", "RrRrrp", "RrrRrp", "Rrrrrp", "rppppp"), x, y)
 
 
-SKIFF = Hull(bow=15, shoulder=34, beam=34.0, tail=29.0, full=2.0)
+SKIFF = Hull(bow=10, beam=34.0, tail=29.0, full=1.8)
 
 
 def skiff(state):
-    """An aluminium-light skiff of planks, painted green, with a red outboard on the stern."""
+    """A light skiff of planks, painted green, with a red outboard on the stern."""
     image = canvas(96, 80)
     lines = SKIFF
-    hull(image, lines, "YeeeeewwCrr", GREEN, (DRIFT, DRIFT, PINE), 7, salt=21)
-    thwart(image, lines, 25, PINE, 22)
-    if state < 2:
-        thwart(image, lines, 45, PINE, 23, 5)
-    stem(image, lines, "qeYeq")
-    jerrycan(image, 24, 36)
-    stamp(image, COIL, 62, 34)
+    hull(image, lines, "eeeeeewwCrr", "qqeeW", (DRIFT, DRIFT, PINE), 7, salt=21, rub="V", deck=20, foredeck="qqeeW")
     if state > 0:
         flaked(image, 12, 12, 72, 60, 25, 0.14 * state, FLAKED_GREEN)
-        puddle(image, lines, 35, 8 if state == 1 else 18, 26, 30 if state == 1 else 54)
+    pool = flood(image, lines, 37, 8, 0.66, 26, 7) if state == 1 else flood(image, lines, 31, 4, 1.0, 27, 7) if state == 2 else set()
+    dry = image.copy()
+    thwart(image, lines, 26, PINE, 22)
+    if state < 2:
+        thwart(image, lines, 46, PINE, 23, 5)
+    stem(image, lines, "bB6tT")
+    stowed(image, jerrycan, 23, 36)
+    stowed(image, rope_coil, 68, 39, 6.0, 4.6, 2, 2)
     if state == 2:
-        bite(image, 58, 14, 14, 10, 23, True)
+        stowed(image, lying_plank, 24, 47, 17, PINE, 24)
+    lap_at(image, dry, pool)
+    if state == 2:
+        bite(image, 60, 16, 14, 12, 23, True)
         bite(image, 22, 58, 14, 7, 27)
-        lying_plank(image, 27, 43, 19, PINE, 24)
-    outboard(image, 42, 50)
+    stowed(image, outboard, 42, 50)
     if state == 2:
         stamp(image, ("n..n", "nn.n", ".nn."), 45, 57)
     return outline(image, "n")
 
 
-ROWBOAT = Hull(bow=14, shoulder=34, beam=32.0, tail=25.0, full=1.9)
+ROWBOAT = Hull(bow=9, shoulder=42, beam=32.0, tail=25.0, full=1.75)
 
 
 def rowboat(state):
     """A rowing boat: white over red, three benches, its two oars out in their locks."""
     image = canvas(96, 80)
     lines = ROWBOAT
-    hull(image, lines, "wwwwCrrrrpp", "p" + "rrRo", (PINE, DRIFT), 6, salt=31)
-    thwart(image, lines, 24, "bB6tT", 32, 5)
-    if state < 2:
-        thwart(image, lines, 47, "bB6tT", 33, 5)
-    stem(image, lines, "prRop")
+    hull(image, lines, "wwwwCrrrrpp", "p" + "rrRo", (PINE, DRIFT), 6, salt=31, deck=19, foredeck="pprRo")
     if state > 0:
         flaked(image, 12, 12, 72, 60, 35, 0.14 * state, {"w": "5", "C": "6", "R": "5", "r": "3", "o": "T"})
-        puddle(image, lines, 36, 7 if state == 1 else 17, 36, 28 if state == 1 else 50)
+    pool = flood(image, lines, 38, 8, 0.66, 36) if state == 1 else flood(image, lines, 30, 4, 1.0, 37) if state == 2 else set()
+    dry = image.copy()
+    thwart(image, lines, 26, "bB6tT", 32, 5)
+    if state < 2:
+        thwart(image, lines, 48, "bB6tT", 33, 5)
+    else:
+        stowed(image, lying_plank, 38, 47, 17, PINE, 34)
+    stem(image, lines, "prRop")
+    lap_at(image, dry, pool)
     if state == 2:
-        bite(image, 24, 14, 15, 11, 33, True)
+        bite(image, 24, 16, 14, 12, 33, True)
         bite(image, 51, 58, 14, 7, 37)
-        lying_plank(image, 38, 42, 17, PINE, 34)
     for side in (0, 1):
         if state == 2 and side == 1:
-            stamp(image, ("sd", "dD"), 78, 37)
-            oar(image, ((79, 38), (84, 46)), False)
+            stamp(image, ("sd", "dD"), 78, 39)
+            oar(image, ((79, 40), (84, 48)), False)
             continue
         x = 15 if side == 0 else 79
         out = -1 if side == 0 else 1
-        oar(image, ((x - out * 3, 36), (x + out * 6, 62)))
-        stamp(image, ("sd", "dD"), x, 38)
+        oar(image, ((x - out * 3, 37), (x + out * 6, 63)))
+        stamp(image, ("sd", "dD"), x, 39)
     return outline(image, "n")
 
 
@@ -433,8 +508,9 @@ def shell(image, cx, cy, rx, ry, dull=False):
             dot(image, x, y, dark if lit < 0.10 else low if lit < 0.40 else body if lit < 0.66 else light if lit < 0.92 else edge)
 
 
-def flipper(image, points, widths):
-    """A flipper as a run of discs from the shoulder to the tip, big plates on its skin."""
+def flipper(image, points, widths, scales=()):
+    """A flipper as a run of discs from the shoulder to the tip, in three flat tones, with a few plates of
+    its hide: each of `scales` is (how far along it, how far off its middle line, width, height)."""
     dark, low, body, light, edge = SKIN
     run = []
     for ((x0, y0), (x1, y1)), (w0, w1) in zip(zip(points, points[1:]), zip(widths, widths[1:])):
@@ -448,8 +524,27 @@ def flipper(image, points, widths):
                 continue
             share, a, b, w = best
             lit = (-(x + 0.5 - a) * 0.6 - (y + 0.5 - b) * 0.8) / w
-            plate = (x // 3 + y // 3) % 2 == 0 and share < 0.72
-            dot(image, x, y, edge if lit > 0.62 else low if lit < -0.55 else body if plate else light)
+            dot(image, x, y, edge if lit > 0.55 else body if lit < -0.45 else light)
+    for along, off, wide, tall in scales:
+        a, b, w = run[min(len(run) - 1, round(along * (len(run) - 1)))]
+        for yy in range(tall):
+            for xx in range(wide):
+                if (xx, yy) in ((0, 0), (wide - 1, tall - 1)) and wide > 2:
+                    continue
+                x, y = round(a + off * w) + xx, round(b) + yy
+                if key_at(image, x, y) in "tT6" and key_at(image, x - 1, y) != "." and key_at(image, x, y - 1) != ".":
+                    dot(image, x, y, low if yy or xx else body)
+
+
+# The turtle's head from behind and above: beak to the north, a brow plate over each eye, the crease of its
+# neck where it goes in under the shell.
+HEAD = (
+    "......TTTt.......", ".....TTttt6......", "....TTtt6t66.....", "....Tttb6bt6.....", "...TTtt666t66....", "..TTTtt6b6tt66...",
+    "..TTb3tt6tt3b66..", ".TTb33t666t33b63.", ".TwnnTt6b6t6nnw3.", ".TnnnTtb6bt6nnn3.", ".TTttttt6tttt663.", ".TTt33ttttt33663.",
+    ".Tttt33ttt336663.", ".TTtttttttt66633.", "..Tttttttt66633..", "...bTttttt663b...", "...Tbbbbbbbb3....", "...TTttttt6633...",
+    "...TTttttt6633...", "...TTttttt6633...", "...TTttttt6633...")
+# What its flippers' hide shows, from the shoulder out.
+PLATES = ((0.12, -0.45, 4, 3), (0.26, 0.05, 3, 2), (0.40, -0.35, 4, 3), (0.55, 0.15, 2, 3), (0.66, -0.40, 3, 3), (0.80, -0.10, 2, 2), (0.90, -0.30, 2, 2))
 
 
 def turtle(state):
@@ -459,25 +554,16 @@ def turtle(state):
     drop = (0, 1, 2)[state]
     for side in (-1, 1):
         reach = ((33, 41), (45, 47), (46, 60), (42, 66)) if state == 0 else ((33, 44), (42, 54), (42, 68), (37, 74))
-        flipper(image, [(cx + side * x, y) for x, y in reach], (6.5, 6.0, 4.0, 2.0))
-        flipper(image, [(cx + side * 24, 76), (cx + side * 31, 83), (cx + side * 34, 88 - drop)], (5.5, 4.5, 2.5))
+        flipper(image, [(cx + side * x, y) for x, y in reach], (6.5, 6.0, 4.0, 2.0), PLATES)
+        flipper(image, [(cx + side * 24, 76), (cx + side * 31, 83), (cx + side * 34, 88 - drop)], (5.5, 4.5, 2.5), PLATES[1:6:2])
     flipper(image, [(cx, 80), (cx, 88 - drop)], (3.5, 1.5))
-    # The head, seen from behind: two eyes only where it turns to look.
     head = canvas(128, 112)
-    top = 30 + drop * 2
-    for y in range(top, top + 17):
-        for x in range(cx - 9, cx + 9):
-            u, v = (x + 0.5 - cx) / (8.6 if y < top + 9 else 6.6), (y + 0.5 - top - 8) / 8.2
-            if u * u + v * v < 1 or (y > top + 9 and abs(x + 0.5 - cx) < 5.6):
-                lit = -u * 0.6 - v * 0.55
-                plate = (abs(x - cx + 0.5) // 3 + (y - top) // 3) % 2 == 0
-                dot(head, x, y, "T" if lit > 0.55 else "3" if lit < -0.5 else "6" if plate else "t")
-    if state < 2:
-        for x in (cx - 8, cx + 6):
-            stamp(head, ("nw", "nn") if x < cx else ("wn", "nn"), x, top + 6)
-    else:
-        for x in (cx - 8, cx + 6):
-            stamp(head, ("bb",), x, top + 7)
+    stamp(head, HEAD, cx - 8, 21 + drop * 2)
+    if state == 2:
+        # Too tired to keep them open.
+        for x in (cx - 6, cx + 4):
+            rect(head, x, 29 + drop * 2, 3, 1, "3")
+            rect(head, x, 30 + drop * 2, 3, 1, "n")
     over(image, outline(head, "n"))
     body = canvas(128, 112)
     shell(body, cx, 60, 37.5, 22.5, state == 2)
@@ -490,112 +576,133 @@ def turtle(state):
         crack(body, ((52, 44), (55, 49), (53, 54), (57, 58)), "n")
         crack(body, ((78, 60), (75, 65), (79, 69)), "n")
     over(image, outline(body, "n"))
-    image = outline(image, "n")
+    close(image)
     if state:
         lap(image, cx, 60, 37.5, 26.5, (0, 0.09, 0.24)[state], 41 + state)
     return image
 
 
-# What a colour turns into a hand's depth under water.
-SUNK = {"p": "u", "b": "7", "B": "u", "3": "8", "6": "8", "t": "9", "T": "9", "C": "M", "s": "9", "d": "8", "G": "9", "e": "8"}
+# A hand's depth under water every colour goes to one of two dark blues, and its line with them.
+SUNK_LIGHT = "Tt5C"
 
 
 def lap(image, cx, cy, rx, ry, deep, salt):
-    """The sea over the shell's edge and the flippers: what is under it shows blue, a line of foam where the
-    water stops. `deep`: the share of the shell under."""
+    """The sea over the shell's edge and the flippers: what is under it is one dark shape in the blue, a line
+    of foam where the water stops. `deep`: the share of the shell under."""
+    source = image.copy()
     for y in range(image.height):
         for x in range(image.width):
             u, v = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
             r = math.hypot(u, v)
             angle = math.atan2(v, u)
             edge = 1 - deep * (1.0 + 0.55 * v) - 0.035 * math.sin(angle * 5 + salt) - 0.025 * math.sin(angle * 9 + salt * 2)
-            key = key_at(image, x, y)
-            if key in ".n" or y < cy - ry * 0.80 + deep * 14 or (deep < 0.1 and r > 1.05 and y < cy + 8):
+            key = key_at(source, x, y)
+            line_y = round((cy + 8 if deep < 0.1 and r > 1.05 else cy - ry * 0.80 + deep * 14) + 1.4 * math.sin(x * 0.55 + salt))
+            if key == "." or y < line_y:
                 continue
-            if r > edge + 0.045:
-                dot(image, x, y, SUNK.get(key, "8"))
-            elif r > edge:
+            open_side = any(key_at(source, x + dx, y + dy) == "." for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if r > 1.05 and y == line_y and not open_side:
+                dot(image, x, y, "w" if x % 5 else "z")
+            elif r > edge + 0.045:
+                dot(image, x, y, "n" if open_side else "u" if key in SUNK_LIGHT and noise(x // 5, y // 2, salt) < 0.8 else "7")
+            elif r > edge and key != "n":
                 dot(image, x, y, "w" if noise(x // 3, y // 2, salt) > 0.3 else "z")
 
 
 # --- beside a hull on the sand --------------------------------------------------------------------
 
+def leaves(image, cx, cy, rx, ry, salt, count=26):
+    """A heap of cut branches gone dry: leaves laid one over another from the back to the front, each a short
+    blade with its lit edge, more of them brown toward the ground."""
+    for at in range(count):
+        turn = noise(at, salt) * 2 * math.pi
+        out = 0.35 + 0.65 * noise(at, salt + 1)
+        high = -1 + 2 * at / (count - 1)
+        x, y = round(cx + rx * out * math.cos(turn)), round(cy + ry * high * 0.8)
+        lean = 1 if math.cos(turn) > 0 else -1
+        lit, body, low = (("O", "v", "V"), ("t", "h", "V"), ("O", "v", "V"), ("O", "h", "b"))[int(noise(at, salt + 2) * 4)]
+        for i, wide in enumerate((1, 2, 3, 2, 1)):
+            for w in range(wide):
+                dot(image, x + lean * i, y + i // 2 + w, lit if w == 0 and i < 4 else body if w < 2 else low)
+
+
 def skiff_stake():
-    """What is left by the skiff somebody hid up a creek: a stake with its rope, an oar, the bailing tin and
-    the branches that covered it."""
+    """Where somebody hid a skiff up a creek: its green bow upturned under cut branches, tied to a stake, the
+    oar on the ground before it and the tin they bailed with."""
     image = canvas(56, 32)
-    leaf = ("..G.....", ".GgG.GG.", "GgGeGgGe", ".eGGgGe.", "eGgGeGGe", ".ee.eGe.", "....e.e.")
-    for x, y in ((1, 17), (8, 22), (43, 20)):
-        stamp(image, leaf, x, y)
-    for x0, y0, x1, y1 in ((3, 22, 18, 26), (44, 24, 54, 28)):
-        line(image, x0, y0, x1, y1, "B")
-        line(image, x0, y0 + 1, x1, y1 + 1, "b")
-    lying_plank(image, 20, 24, 26, GREEN, 91)
-    broken_east(image, 41, 24)
-    # The oar, on its side.
-    for col in range(40):
-        y = 21 - col // 5
-        dot(image, 12 + col, y, "T")
-        dot(image, 12 + col, y + 1, "6")
-    for col in range(9):
-        stamp(image, ("W", "T", "T", "6", "6"), 45 + col, 21 - (33 + col) // 5 - 2)
+    bow = canvas(56, 32)
+    tip, tall, long = 13, 16, 30
+    for col in range(38):
+        back = max(0.0, 1 - col / long)
+        height = round(tall * (1 - back ** 2.1) + 3)
+        foot = 21 + round(2 * (1 - back ** 2))
+        for row in range(height):
+            y = foot - row
+            share = row / height
+            # The rim it lies on, three planks of side one over another, the keel along the top.
+            seam = min(abs(row - round(height * at)) for at in (0.40, 0.70)) == 0 and height > 7
+            key = "6" if row == 0 else "T" if row == 1 else "q" if seam or share < 0.26 else "e"
+            if row == height - 1:
+                key = "W" if col < 26 else "T"
+            elif row == height - 2 and height > 5:
+                key = "t"
+            dot(bow, tip + col, y, key)
+    # Paint gone where it was dragged.
+    for x, y, rows in ((21, 17, ("66.", "3666")), (27, 11, ("666", ".63")), (33, 19, (".66", "663"))):
+        stamp(bow, rows, x, y)
+    stamp(bow, ("sC", "ds"), 14, 18)
+    over(image, outline(bow, "n"))
+    for cx, cy, rx, ry, salt, count in ((46, 13, 5, 10, 6, 30), (36, 5, 4, 2, 13, 8)):
+        heap = canvas(56, 32)
+        leaves(heap, cx, cy, rx, ry, salt, count)
+        over(image, outline(heap, "q"))
+    stake = canvas(56, 32)
     for row in range(22):
-        stamp(image, ("5t6Bb" if row > 1 else "4TT6B",), 13, 4 + row)
-    for row in (9, 12, 15):
-        stamp(image, ("WTWT66", "T66T6b"), 12, row)
-    rope(image, ((18, 14), (22, 19), (28, 19), (32, 23)))
-    stamp(image, ("CCCCCCC", "sDDDDDa", "CsCsasa", "CsCsaod", "sasa3od", ".aaadd."), 32, 9)
-    return outline(image, "n")
-
-
-def broken_east(image, x, y):
-    for row, keep in enumerate((4, 1, 3, 0, 2)):
-        for col in range(6):
-            if col >= keep:
-                image_clear(image, x + col, y + row)
-        dot(image, x + keep, y + row, "4")
+        stamp(stake, ("5t6Bb" if row > 1 else ".TTB.",), 4, 3 + row)
+    for row in (9, 11, 13):
+        stamp(stake, ("t6t6B", "6B6Bb"), 4, row)
+    over(image, outline(stake, "n"))
+    for i in range(8):
+        dot(image, 8 + i, 13 + round(0.13 * i * i * 0.9), "6" if i % 3 else "t")
+        dot(image, 8 + i, 14 + round(0.13 * i * i * 0.9), "b")
+    paddle = canvas(56, 32)
+    for col in range(30):
+        stamp(paddle, ("T", "6"), 14 + col, 27)
+    stamp(paddle, ("....WTTTT", "WTTTTTTTT", "TTTtTTTT6", "6tttttt66", ".66666666"), 42, 25)
+    over(image, outline(paddle, "n"))
+    cup = canvas(56, 32)
+    stamp(cup, (".CCCCC.", "CDDDDDs", "CCssasd", "CCs3asd", "Csoo3ad", ".saadd."), 1, 24)
+    over(image, outline(cup, "n"))
+    return close(image)
 
 
 def haul_out():
-    """Where the fishermen brought the launches up: three rollers, a coil of rope and a tin of old tar."""
+    """Where the fishermen brought the launches up: three rollers, the rope they hauled with and a tin of tar
+    with its brush across it."""
     image = canvas(72, 40)
-    for at, (x, y) in enumerate(((2, 5), (7, 16), (1, 27))):
+    for at, (x, y) in enumerate(((4, 3), (7, 14), (1, 25))):
         log = canvas(72, 40)
-        roller(log, x, y, 42, 95 + at)
-        over(image, log)
-    big = canvas(72, 40)
-    for down in (4, 3, 2, 1, 0):
-        for rx, ry in ((10.8, 7.8), (7.4, 5.2), (4.2, 2.8)):
-            for y in range(-8, 9):
-                for x in range(-11, 12):
-                    r = math.hypot((x + 0.5) / rx, (y + 0.5) / ry)
-                    if r >= 1 or down and rx < 10:
-                        continue
-                    # Turns of rope one inside the other, each with a seam round it, two high.
-                    turn = math.floor((math.atan2(y, x) + math.pi) * rx * 0.36)
-                    lit = -(x / rx) * 0.6 - (y / ry) * 0.8
-                    key = "W" if lit > 0.45 else "T" if lit > -0.45 else "5"
-                    if math.hypot((x + 0.5) / (rx - 1.1), (y + 0.5) / (ry - 1.1)) < 1 and rx < 5:
-                        key = "p"
-                    elif rx < 10 and math.hypot((x + 0.5) / (rx - 1.0), (y + 0.5) / (ry - 1.0)) >= 1:
-                        key = "b"
-                    elif turn % 3 == 0:
-                        key = "6"
-                    if down:
-                        key = "b" if down in (2, 4) else "6" if x % 3 else "T"
-                    dot(big, 57 + x, 13 + y + down, key)
-    rope(big, ((66, 17), (69, 23), (65, 28), (69, 34)))
-    over(image, outline(big, "n"))
+        roller(log, x, y, (36, 34, 33)[at], 95 + at)
+        over(image, outline(log, "n"))
+    ring = canvas(72, 40)
+    rope_coil(ring, 60, 11)
+    over(image, outline(ring, "n"))
+    tail = canvas(72, 40)
+    rope(tail, ((68, 18), (70, 23), (68, 28), (62, 31), (60, 34), (63, 36), (69, 36)))
+    over(image, outline(recoloured(tail, {"W": "1", "T": "E", "6": "F", "h": "a"}), "n"))
+    stamp(image, ("..pppppp.", "pppppppppp", ".pppppppp."), 40, 37)
     can = canvas(72, 40)
-    for row in range(12):
-        stamp(can, ("sCsssaadD" if row not in (3, 8) else "CwCssaaad",), 50, 25 + row)
-    stamp(can, (".qqqqqqq.", "qnnnnnnnq", ".sssssdd."), 50, 23)
-    stamp(can, ("n", "n", "n", "n", "n"), 53, 25)
+    for row in range(10):
+        stamp(can, ("sCssssaad" if row not in (3, 7) else "CwCsssaad",), 47, 28 + row)
+    stamp(can, (".sssssss.", "snnnnnnna", "saaaaaadd"), 47, 26)
+    # The brush, wet, laid across the rim; one long drip down the side to the ground.
     for row in range(9):
-        stamp(can, ("t6b",), 57 + row // 3, 15 + row)
-    stamp(can, ("nnnnnn..", ".nnnnnnn", "..nn.nn."), 57, 34)
+        dot(can, 49 if row > 2 else 48, 29 + row, "p")
+    stamp(can, ("pppp", "bppp", "pppp"), 42, 26)
+    for i in range(12):
+        stamp(can, ("T", "6"), 46 + i, 26 - i // 4)
     over(image, outline(can, "n"))
-    return outline(image, "n")
+    return close(image)
 
 
 def roller(image, x, y, width, salt):
@@ -614,37 +721,47 @@ def roller(image, x, y, width, salt):
 # --- in the water ---------------------------------------------------------------------------------
 
 def drifting_plank():
-    """A length of board adrift, its end split, a nail and a strand of weed on it."""
+    """A length of board adrift, awash: its lit face, its dark near edge, one nail, the far end split in two
+    splinters and a strand of weed over the side."""
     image = canvas(16, 9)
-    for col in range(14):
-        top = 1 + col // 5
-        for row, key in enumerate("Tt66b"):
-            if noise(col // 3, row, 97) < 0.22 and row in (1, 2):
-                key = "6" if row == 1 else "B"
+    for col in range(12):
+        top = 2 + (col > 3) + (col > 9)
+        for row, key in enumerate(("T" if col < 5 else "t", "t" if noise(col // 3, 97) > 0.3 else "6", "b")):
             dot(image, 1 + col, top + row, key)
-    for x, y in ((14, 3), (13, 5), (14, 7)):
-        image_clear(image, x, y)
-    stamp(image, ("4", "T", "5"), 1, 2)
-    dot(image, 4, 3, "n")
-    dot(image, 11, 4, "n")
-    stamp(image, ("G.", "eG", ".e"), 7, 4)
+    # The split end: a long splinter over a short one, the raw wood in it light.
+    stamp(image, ("TT.", "6..", "bT."), 12, 4)
+    dot(image, 3, 3, "n")
+    stamp(image, ("G", "e", "G"), 8, 4)
     return outline(image, "k")
+
+
+# The drum of the debris, column by column from its open end: hoops at these, and its colours down a column.
+DRUM_HOOPS = (3, 8)
 
 
 def drifting_debris():
-    """Half a wreck in one tile: a rusted drum on end, snapped boards, tin and a net float."""
+    """What is left of somebody: a rusted drum going down by the far end, and a long board snapped behind
+    it."""
     image = canvas(16, 19)
-    for row in range(13):
-        stamp(image, (("3otoob", "33oo3b")[row % 4 == 3],), 1, 5 + row)
-    stamp(image, (".3333.", "3bppb3", ".oo33."), 1, 3)
-    for row in range(16):
-        stamp(image, ("T6b",), 7 + row // 5, 2 + row)
-    stamp(image, ("4..", "T4."), 7, 1)
-    for row in range(10):
-        stamp(image, ("Csd" if row else ".Cs",), 12, 8 + row)
-    stamp(image, ("5TTTTTTT66", "66666BBBbb", "bbbbbbpppp"), 3, 12)
-    stamp(image, (".RR.", "RwRr", "RRrr", ".rr."), 10, 14)
-    return outline(image, "k")
+    board = canvas(16, 19)
+    for row in range(8):
+        stamp(board, ("Tt6b",), 9 - row, 4 + row)
+    stamp(board, ("...4", "4.Tt", "Tt6b"), 11, 1)
+    over(image, outline(board, "k"))
+    barrel = canvas(16, 19)
+    for col in range(11):
+        top = 7 + round(col * 0.36)
+        for row in range(9):
+            key = "ttoooo33b"[row]
+            if col in DRUM_HOOPS:
+                key = "To33bbbbp"[row]
+            elif col - 1 in DRUM_HOOPS:
+                key = "3" if row < 4 else "b"
+            if top + row < 18:
+                dot(barrel, 4 + col, top + row, key)
+    # The open end, seen from the west: its rim lit, dark inside.
+    stamp(barrel, (".TT..", "TT55.", "Tbb3t", "Tpbbt", "5ppbt", "5ppbt", "6ppb3", "6ppp3", ".6p6.", "..66."), 1, 6)
+    return over(image, outline(barrel, "k"))
 
 
 # The rock's lumps, back to front: centre, half width, half height.

@@ -16,8 +16,9 @@ const ART_FOOT_PX: float = 0.0
 ## Below the riders, above the deck and its fittings.
 const MAST_Z: int = -18
 ## la-balsa-de-verdad: the cloth hangs on the far side of the mast, under the deck's own z and under a
-## swimmer at its north edge, so a sail as wide as the raft never hides a head in the water.
-const CLOTH_Z: int = -22
+## swimmer at its north edge, so a sail as wide as the raft never hides a head in the water. It is over the
+## toldo's canvas (RaftFittingsLook.BEHIND), so its state is seen on a raft that has both.
+const CLOTH_Z: int = -23
 ## The cloth of a look is its frame's name with this after it.
 const CLOTH: String = "_cloth"
 

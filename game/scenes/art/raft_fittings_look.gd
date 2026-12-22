@@ -2,8 +2,8 @@ class_name RaftFittingsLook
 extends Node2D
 ## The fittings drawn on a raft (island-stop task 3.6, art review finding 4), each from its own frame
 ## of the raft fittings sheet (art-balsa):
-## - the toldo's tarp stretched on sticks over the middle of the deck;
-## - the defensas' tube fenders on both edges (the right one mirrored);
+## - the toldo's canvas on four sticks, over the crew's heads;
+## - the defensas' old tyres hung on both edges (the right one mirrored);
 ## - the clavazón's nailed planks at the near corners;
 ## - lo-pesao's drum lashed at the stern and relleno-de-goma's tube under the bow.
 ## la-balsa-de-verdad: the toldo and the tube under the bow stand behind the deck (BEHIND), so a swimmer
@@ -27,9 +27,9 @@ const PIECES: Dictionary = {
 ## The looks drawn mirrored on the right of the deck.
 const MIRRORED: Array[StringName] = [&"defensa"]
 ## The looks drawn behind the deck, and how far under the rest: beneath the crossing's deck (-20) and a
-## swimmer under its edge (-21), over the sea.
-const BEHIND: Array[StringName] = [&"toldo", &"relleno"]
-const BEHIND_Z: int = -3
+## swimmer under its edge (-21), over the sea and its swell (-25). The toldo stands behind the sail's cloth
+## (SailPoint.CLOTH_Z, -23) and the tube before it, so a sail set, furled or in rags is never hidden.
+const BEHIND: Dictionary[StringName, int] = {&"toldo": -5, &"relleno": -3}
 ## Over a beached raft and under whoever is on it (StructureLook.UNDERFOOT_Z).
 const ISLAND_Z: int = -2
 
@@ -110,6 +110,6 @@ func _rebuild() -> void:
 			sprite.position = spot
 			sprite.flip_h = MIRRORED.has(look) and (spot as Vector2).x > 0.0
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			sprite.z_index = BEHIND_Z if BEHIND.has(look) else 0
+			sprite.z_index = BEHIND.get(look, 0)
 			add_child(sprite)
 			_sprites.append(sprite)

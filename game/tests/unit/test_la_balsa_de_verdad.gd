@@ -152,6 +152,32 @@ func test_solo_the_mast_stands_before_the_crew_and_its_cloth_behind() -> void:
 	assert_lt(DrawOrder.absolute_z(mast), DrawOrder.absolute_z(crossing.body_of(1)), "and under the rider")
 
 
+## A lone player with the whole raft built up: whether the sail is set, furled or in rags is read at a glance, so
+## the toldo's canvas hangs behind it, over the swell, and the stuffed tube before it.
+func test_solo_the_awning_never_hides_the_sail() -> void:
+	var fitted: Array[StringName] = [&"raft_vela", &"raft_toldo", &"raft_relleno"]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, [], fitted)
+	await wait_process_frames(2)
+	var look := crossing.get_node_or_null(NodePath(RaftFittingsLook.NODE_NAME)) as RaftFittingsLook
+	assert_not_null(look, "the fittings are drawn")
+	if look == null:
+		return
+	var cloth: int = DrawOrder.absolute_z(crossing.sail.mast.get_node(^"Cloth") as Node2D)
+	var at: Dictionary[Texture2D, int] = {}
+	for piece: Node in look.get_children():
+		if piece is Sprite2D:
+			at[(piece as Sprite2D).texture] = DrawOrder.absolute_z(piece as Sprite2D)
+	var toldo: Texture2D = RaftFittingsLook.ART.get_frame_texture(&"toldo", 0)
+	var tube: Texture2D = RaftFittingsLook.ART.get_frame_texture(&"relleno", 0)
+	assert_true(at.has(toldo) and at.has(tube), "both hang on the raft")
+	if not at.has(toldo) or not at.has(tube):
+		return
+	assert_lt(at[toldo], cloth, "the awning behind the sail")
+	assert_gt(at[toldo], AdriftPoint.FLOAT_Z, "and over the sea")
+	assert_gt(at[tube], cloth, "the tube before both")
+	assert_lt(at[tube], DrawOrder.absolute_z(crossing.get_node(^"Deck") as Sprite2D), "and under the deck")
+
+
 func test_a_raft_on_the_beach_lies_under_whoever_walks_by() -> void:
 	var data := StructureArtData.standard()
 	assert_eq(data.underfoot, [StructureArt.KIND_RAFT, StructureArt.KIND_RAFT_SITE] as Array[StringName])

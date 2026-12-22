@@ -130,8 +130,9 @@ FISHER = (
 )
 
 
-def backlit(image, reach=1):
-    """The sun behind: every top edge lights, and the edge toward the middle of the picture a little."""
+def backlit(image, west=False):
+    """The sun behind: every top edge lights, and the edge toward the middle of the picture a little.
+    `west`: the west edge too, on somebody who would sink into the dark of the deck."""
     lit = []
     for y in range(image.height):
         for x in range(image.width):
@@ -142,6 +143,8 @@ def backlit(image, reach=1):
                 lit.append((x, y, RIM[key]))
             elif key_at(image, x + (1 if x < MAST else -1), y) == "." and y < 60:
                 lit.append((x, y, {"T": "3", "t": "3", "o": "b"}[RIM[key]]))
+            elif west and key_at(image, x - 1, y) == ".":
+                lit.append((x, y, RIM[key]))
     for x, y, key in lit:
         dot(image, x, y, key)
     return image
@@ -172,8 +175,8 @@ def side_drum(image, x, y, width, height, ramp):
 
 
 def sail(image):
-    """Three old cloths sewn into one, the sun coming through: brightest up by the yard, the patches and
-    the seams dark."""
+    """Three old cloths sewn into one, the sun coming through: one round glow behind the middle one, its
+    edges bent by the belly of the cloth and broken only where a seam is, the patches dark."""
     top, foot = 13, 62
     for y in range(top, foot + 1):
         share = (y - top) / (foot - top)
@@ -184,10 +187,10 @@ def sail(image):
             across = (x - left) / (right - left)
             if y > foot - 1 - round(math.sin(across * math.pi) * 5):
                 continue
-            # The glow falls off from the middle of the yard, where the sun is.
-            fold = math.sin(across * 19 + 0.8 + share * 0.7)
-            glow = 1.05 - share * 0.88 - (across - 0.52) ** 2 * 1.5 + (0.09 if fold > 0.72 else -0.09 if fold < -0.80 else 0) * (0.3 + share)
-            key = "t" if glow > 0.93 else "o" if glow > 0.62 else "3" if glow > 0.36 else "B" if glow > 0.12 else "b"
+            # How far from the sun behind it: each cloth hangs a little its own way, so the rings step there.
+            bent = share - 0.07 * math.sin(across * math.pi)
+            far = math.hypot((across - 0.5) / 0.40, (bent - 0.20 - (0.05, 0.0, 0.07)[min(2, int(across * 3))]) / 0.46)
+            key = "t" if far < 0.52 else "o" if far < 0.98 else "3" if far < 1.42 else "B" if far < 1.80 else "b"
             seam = across * 3 % 1
             if seam < 0.035 and 0.1 < across < 0.95:
                 key = "b" if y % 3 else "p"
@@ -253,25 +256,45 @@ def raft(turn):
     crew = canvas(WIDTH, HEIGHT)
     # What they brought: a jug, a sack, a crate to sit on and the box with the little saint in it.
     stamp(crew, ("...bb...", "..pbbp..", ".bbBBbb.", "bBBbbBBb", "bBbbbbBb", "bbbbbbbb", ".bbbbbb."), 96, DECK - 7)
-    rect(crew, 51, DECK - 7, 16, 7, "b")
+    rect(crew, 51, DECK - 7, 16, 7, "B")
+    rect(crew, 51, DECK - 7, 16, 1, "T")
+    rect(crew, 51, DECK - 6, 16, 1, "3")
     for col in (55, 61):
         rect(crew, col, DECK - 7, 1, 7, "p")
     rect(crew, 51, DECK - 4, 16, 1, "p")
+    rect(crew, 51, DECK - 3, 16, 1, "3")
     stamp(crew, (".7777.", "7uu777", "7uu777", "777777", "777777", "77777n"), 74, DECK - 6)
     for rows, x, foot in ((HELMSMAN, 29, DECK), (WOMAN, 49, DECK), (LOOKOUT, 108, DECK), (FISHER, 130, DECK + 4)):
         figure = canvas(WIDTH, HEIGHT)
         stamp(figure, rows, x, foot - len(rows))
-        over(crew, outline(backlit(figure), "n"))
-    # The old man's rod, his line and what does not bite.
-    for i in range(24):
-        dot(crew, 143 + i, 73 - round(i * 0.62), "B" if i < 12 else "6")
-    for y in range(59, 97, 1):
-        dot(crew, 167, y, "3" if y % 3 else "t")
-    stamp(crew, ("R", "w"), 167, 96)
+        over(crew, outline(backlit(figure, rows is WOMAN), "n"))
+    # The butt of the old man's rod; the rest of it has no weight to outline (tackle).
+    for i in range(11):
+        dot(crew, *rod(i), "B")
     over(image, crew)
     # The lamp on the mast, lit already.
     stamp(image, (".bbb.", "bToTb", "bywyb", "bTyTb", ".bbb."), MAST - 1, 64)
     return image
+
+
+def rod(i):
+    """The i-th pixel of the fishing rod, bending down toward its tip under the weight of nothing."""
+    return 143 + i, 74 - round(i * 0.92 - i * i * 0.013)
+
+
+def tackle(image, up):
+    """The thin half of the rod, the line hanging in a slack curve and the float that does not go under."""
+    for i in range(11, 27):
+        x, y = rod(i)
+        dot(image, x, y - up, "t")
+    x0, y0 = rod(26)
+    y0 -= up
+    for y in range(y0 + 1, 97):
+        share = (y - y0) / (97 - y0)
+        dot(image, x0 - round(3.2 * math.sin(share * math.pi * 0.85) - 0.4), y, "s" if y % 5 else "a")
+    x = x0 - round(3.2 * math.sin(math.pi * 0.85) - 0.4)
+    stamp(image, ("RR", "ww"), x - 1, 97)
+    stamp(image, ("CC..CC", ".CCCC."), x - 3, 99)
 
 
 def reflection(image):
@@ -291,6 +314,7 @@ def title_raft(turn):
     image = canvas(WIDTH, HEIGHT)
     reflection(image)
     over(image, outline(raft(turn), "n"), 0, -turn)
+    tackle(image, turn)
     return image
 
 

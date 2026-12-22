@@ -62,4 +62,4 @@ Work: 90 Millas rock, debris and plank (la-balsa-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: rock.png (a 32x28 head of worn reef rock, pale on top and dark with weed at the waterline, its bottom row), debris.png (16x19: a rusted drum on end, snapped boards, tin and a net float) and plank.png (16x9: a length of board adrift with weed on it), all outlined in black; painted by tools/art/vessels.py into tools/art/fixes/mood/ and copied by tools/art/mood.py
+Files: rock.png (a 32x28 head of worn reef rock, pale on top and dark with weed at the waterline, its bottom row), debris.png (16x19: a rusted drum tipped on its side and a snapped board) and plank.png (16x9: a length of board adrift with weed on it), all outlined in black; painted by tools/art/vessels.py into tools/art/fixes/mood/ and copied by tools/art/mood.py

@@ -30,9 +30,8 @@ GREY = "DaFEW"
 BROWN = "pbB6t"
 SEA_BLUE = "78 9zC".replace(" ", "")
 TURQUOISE = "uNXxx"
-RUBBER = "nqDds"
-RED_RUBBER = "npb32"
-BLUE_RUBBER = "niUlC"
+RUBBER = "DqDds"
+BLUE_RUBBER = "UiUlC"
 BLUE_DRUM = "niUlC"
 RUST_DRUM = "pb3ot"
 
@@ -50,8 +49,9 @@ def plank(image, x, y, width, length, ramp, salt, thick=3, nails=()):
             tone = noise(col, turn, salt + 1)
             run = 4 + int(noise(col, turn, salt + 2) * 9)
             key = shade if tone < 0.24 else light if tone > 0.80 else None
-            if key:
-                line(image, x + col, max(y, at), x + col, min(y + length, at + run) - 1, key)
+            top, low = max(y, at), min(y + length, at + run) - 1
+            if key and low >= top:
+                line(image, x + col, top, x + col, low, key)
             at += run + 2
             turn += 1
     line(image, x, y, x, y + length - 1, light)
@@ -91,14 +91,17 @@ def door(image, x, y, width, length, ramp, thick=3):
 
 
 def tube(image, cx, cy, rx, ry, ramp=RUBBER, hole=0.40, flat=False):
-    """A truck's inner tube lying flat: a dark ring, its shine a short arc on the north-west shoulder.
-    `flat`: it lost its air and lies in folds."""
-    seam, shade, body, light, edge = ramp
+    """A truck's inner tube lying flat: a dark ring, its shine a short arc on the north-west shoulder, its
+    shade the rubber's own, with the light the ground throws back along its south-east edge (the ramp's
+    first colour). `flat`: it lost its air and lies in folds."""
+    bounce, shade, body, light, edge = ramp
     middle, half = (1 + hole) / 2, (1 - hole) / 2
+
+    def far(x, y):
+        return math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry)
     for y in range(math.floor(cy - ry), math.ceil(cy + ry) + 1):
         for x in range(math.floor(cx - rx), math.ceil(cx + rx) + 1):
-            nx, ny = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-            r = math.sqrt(nx * nx + ny * ny)
+            nx, ny, r = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry, far(x, y)
             if r > 0.99:
                 continue
             if r < hole:
@@ -111,7 +114,9 @@ def tube(image, cx, cy, rx, ry, ramp=RUBBER, hole=0.40, flat=False):
             if flat:
                 fold = int((math.atan2(ny, nx) + 4) * 4.4) % 3
                 lit = lit * 0.6 + (0.0, 0.10, 0.26)[fold]
-            key = seam if lit < 0.12 else shade if lit < 0.42 else body if lit < 0.68 else light if lit < 0.86 else edge
+            key = shade if lit < 0.40 else body if lit < 0.68 else light if lit < 0.86 else edge
+            if side < -0.55 and (far(x + 1, y) > 0.99 or far(x, y + 1) > 0.99):
+                key = bounce
             dot(image, x, y, key)
 
 
@@ -170,7 +175,34 @@ def rope(image, points):
             step += 1
 
 
-COIL = ("..bbbb...", ".bTTTTb..", "bT6666Tb.", "bWbbbb6b.", "bTb66b6b.", "bT6bb66b.", "b6TTTT6bb", ".b6666bT6", "..bbbbb6b")
+def rope_coil(image, cx, cy, rx=10.4, ry=8.4, turns=3, thick=4):
+    """A heavy old rope laid down in a ring, seen from above and a little in front: its turns one inside the
+    other with a dark seam between them, the dark of the middle, and `thick` rows of the turns under it."""
+    band = 0.72 / turns
+
+    def turn(x, y):
+        r = math.hypot((x + 0.5) / rx, (y + 0.5) / ry)
+        return -1 if r >= 1 else min(turns, int((1 - r) / band))
+    for y in range(-math.ceil(ry), math.ceil(ry) + thick + 1):
+        for x in range(-math.ceil(rx), math.ceil(rx)):
+            here = turn(x, y)
+            if here < 0:
+                for down in range(1, thick + 1):
+                    if turn(x, y - down) >= 0:
+                        dot(image, cx + x, cy + y, "D" if down == 1 else "a" if (x + down) % 4 == 0 else "F")
+                        break
+                continue
+            if here == turns:
+                key = "q"
+            elif turn(x + 1, y) > here or turn(x, y + 1) > here or (turn(x - 1, y) > here and x > 0) or (turn(x, y - 1) > here and y > 0):
+                key = "d"
+            else:
+                lit = -(x + 0.5) * 0.7 / rx - (y + 0.5) * 0.9 / ry
+                key = "1" if lit > 0.30 else "E" if lit > -0.45 else "F"
+                if (x + y + 40) % 5 == 0:
+                    key = {"1": "E", "E": "F", "F": "a"}[key]
+            dot(image, cx + x, cy + y, key)
+
 
 DOWN = {"t": "6", "6": "B", "B": "b", "b": "p", "5": "6", "T": "5", "1": "T", "3": "b", "w": "C", "C": "s", "s": "a", "a": "d", "d": "D", "D": "q",
         "E": "F", "F": "a", "Y": "e", "x": "Y", "z": "9", "9": "8", "8": "7", "7": "n", "e": "u", "u": "n", "W": "T", "o": "3", "M": "L", "L": "K", "K": "J", "J": "n"}
@@ -184,7 +216,7 @@ def shade_under(image, x, y, width, rows, table=DOWN):
                 dot(image, x + col, y + row, table[key])
 
 
-def broken_end(image, x, y, width, ramp, salt, down=True, deep=6):
+def broken_end(image, x, y, width, salt, down=True, deep=6):
     """The end of a snapped plank from row `y` on: splinters of unlike length, their raw wood light."""
     step = 1 if down else -1
     for col in range(width):
@@ -213,6 +245,21 @@ def chips(image, x, y, width, height, salt, share=0.05, table=None):
                     dot(image, x + col, y + row, table[key])
 
 
+def close(image, key="n"):
+    """The outer line of a picture whose parts have theirs already: only what is still open gets one."""
+    source = image.copy()
+    sides = (1, 0), (-1, 0), (0, 1), (0, -1)
+    for y in range(image.height):
+        for x in range(image.width):
+            around = [key_at(source, x + dx, y + dy) for dx, dy in sides]
+            if not source.alpha(x, y):
+                if any(side not in ".npqk" for side in around):
+                    dot(image, x, y, key)
+            elif key_at(source, x, y) == "q" and "." in around:
+                dot(image, x, y, key)
+    return image
+
+
 def crack(image, points, key="n"):
     for (x0, y0), (x1, y1) in zip(points, points[1:]):
         line(image, x0, y0, x1, y1, key)
@@ -226,7 +273,8 @@ BOARDS = (
     (37, 11, 6, 39, BROWN, 14, (5, 32)), (61, 13, 7, 37, PINE, 15, (3, 30)), (68, 9, 6, 41, SEA_BLUE, 16, (7, 34)),
     (74, 12, 7, 36, DRIFT, 18, (4, 31)))
 DOOR = (43, 11, 18, 39)
-TUBES = ((15.5, 20), (80.5, 20), (15.5, 41), (80.5, 41))
+TUBES = ((15.5, 19), (80.5, 19), (15.5, 42), (80.5, 42))
+TUBE = (11.5, 10)
 POLES = (15, 42)
 LASHED = (11, 27, 62, 79)
 
@@ -235,7 +283,7 @@ def raft_whole():
     image = canvas(96, 64)
     # What floats, under the deck: four tubes past the sides, drums along the near edge.
     for cx, cy in TUBES:
-        tube(image, cx, cy, 11.5, 11.5)
+        tube(image, cx, cy, *TUBE)
     drum(image, 19, 49, 28, 14, BLUE_DRUM)
     drum(image, 49, 49, 28, 14, RUST_DRUM)
     deck = canvas(96, 64)
@@ -245,7 +293,10 @@ def raft_whole():
     chips(deck, 44, 40, 16, 9, 3, 0.10)
     over(image, deck)
     shade_under(image, 15, 52, 67, 2)
-    stamp(image, COIL, 17, 26)
+    small = canvas(96, 64)
+    rope_coil(small, 23, 28, 6.0, 4.6, 2, 2)
+    stamp(small, ("EF.", "FEF", ".aE", "FEa", "Ea."), 24, 34)
+    over(image, outline(small, "p"))
     # Two poles across, lashed down to the tubes.
     for y in POLES:
         shade_under(image, 15, y + 4, 67, 1)
@@ -260,7 +311,7 @@ def raft_worn():
     four riders' feet hold to the end."""
     image = canvas(96, 64)
     for at, (cx, cy) in enumerate(TUBES):
-        tube(image, cx + (1 if at == 1 else 0), cy + (2 if at == 1 else 0), 9.5 if at == 1 else 11.5, 8.5 if at == 1 else 11.5, flat=at == 1)
+        tube(image, cx, cy + (2 if at == 1 else 0), *((9.5, 7.5) if at == 1 else TUBE), flat=at == 1)
     drum(image, 19, 49, 28, 14, BLUE_DRUM, 5, 0.16)
     drum(image, 49, 50, 28, 13, RUST_DRUM, 6, 0.3)
     deck = canvas(96, 64)
@@ -269,10 +320,10 @@ def raft_worn():
             continue
         plank(deck, x, y + (1 if at in (0, 5) else 0), width, length, ramp, salt, nails=nails)
         if at == 0:
-            broken_end(deck, x, 34, width, ramp, 4)
+            broken_end(deck, x, 34, width, 4)
             rect_clear(deck, x, 40, width, 14)
         if at == 5:
-            broken_end(deck, x, 24, width, ramp, 5, down=False)
+            broken_end(deck, x, 24, width, 5, down=False)
     door(deck, *DOOR, TURQUOISE)
     chips(deck, 44, 12, 16, 37, 3, 0.20)
     crack(deck, ((57, 12), (54, 18), (56, 23), (52, 29)))
@@ -297,9 +348,9 @@ def rect_clear(image, x, y, width, height):
 def raft_breaking():
     """Coming apart: the deck in two, the near pole snapped, a drum lost, two tubes flat."""
     image = canvas(96, 64)
-    tube(image, 17, 20, 11.5, 11.5)
-    tube(image, 80, 24, 9.5, 8, flat=True)
-    tube(image, 18, 43, 10.5, 8.5, flat=True)
+    tube(image, 16, 19, *TUBE)
+    tube(image, 80, 24, 9.5, 7.5, flat=True)
+    tube(image, 17, 43, 10.5, 7.5, flat=True)
     drum(image, 17, 50, 28, 13, BLUE_DRUM, 5, 0.3)
     deck = canvas(96, 64)
     for at, (x, y, width, length, ramp, salt, nails) in enumerate(BOARDS):
@@ -308,11 +359,11 @@ def raft_breaking():
         low = 4 if at > 3 else 0
         plank(deck, x, y + low, width, length - low, ramp, salt, nails=nails)
         if at == 0:
-            broken_end(deck, x, 27, width, ramp, 5, down=False)
+            broken_end(deck, x, 27, width, 5, down=False)
         if at == 2:
-            broken_end(deck, x, 21, width, ramp, 5, down=False)
+            broken_end(deck, x, 21, width, 5, down=False)
         if at == 6:
-            broken_end(deck, x, 38, width, ramp, 6)
+            broken_end(deck, x, 38, width, 6)
             rect_clear(deck, x, 44, width, 14)
     slid = canvas(96, 64)
     door(slid, 44, 15, 18, 36, TURQUOISE)
@@ -377,10 +428,10 @@ def stakes(image, rag=True):
 def site_marked():
     image = canvas(96, 64)
     stakes(image)
-    # Two rollers to push it down to the water on, and the first knot of rope.
-    for y in (24, 35):
-        pole(image, 24, y, 46, BROWN)
-    stamp(image, COIL, 42, 26)
+    # Two rollers to push it down to the water on, and all the rope they could get.
+    for x, y in ((40, 22), (45, 33)):
+        pole(image, x, y, 34, BROWN)
+    rope_coil(image, 26, 28)
     return outline(image, "n")
 
 
@@ -409,16 +460,16 @@ def site_materials():
         outlined = canvas(96, 64)
         lying_plank(outlined, x, y, width, ramp, 31 + at)
         over(pile, outlined)
-    stamp(pile, COIL, 26, 41)
+    rope_coil(pile, 27, 46, 7.4, 6.0, 2, 3)
     over(image, outline(pile, "n"))
-    return outline(image, "n")
+    return close(image)
 
 
 def site_half():
     """The floats lashed under their poles, the boards going on from the west."""
     image = canvas(96, 64)
-    for cx, cy in TUBES + ((48, 22), (48, 40)):
-        tube(image, cx, cy, 11.5, 11.5)
+    for cx, cy in TUBES + ((48, 21), (48, 41)):
+        tube(image, cx, cy, *TUBE)
     drum(image, 19, 49, 28, 14, BLUE_DRUM)
     drum(image, 49, 49, 28, 14, RUST_DRUM)
     for x in (29, 64):
@@ -461,51 +512,106 @@ def patch(image, x, y, width, height, body, stitch):
 
 
 def toldo():
-    """A tarp tied over four sticks at the bow: it stands behind the deck and over everybody's head."""
+    """An old canvas tied by its four corners over sticks at the bow: its top is seen, sagging in the middle,
+    and its near edge hangs just over everybody's head."""
     image = canvas(80, 48)
-    for x in (6, 28, 50, 71):
-        for row in range(17, 47):
+    for x, top in ((13, 4), (64, 4)):
+        for row in range(top, 14):
+            stamp(image, ("t6b",), x, row)
+    for x in (4, 73):
+        for row in range(19, 47):
             stamp(image, ("t6B",), x, row)
-    roof = canvas(80, 48)
-    for row in range(12):
-        lean = (11 - row) // 4
-        for col in range(3 + lean, 77 - lean):
-            # The cloth sags between the sticks: a soft fold runs down from each.
-            at = abs((col - 7) % 22 - 11)
-            key = "w" if at == 10 else "l" if at == 9 and row > 1 else "l" if row == 11 or (row > 8 and at < 4) else "C"
-            dot(roof, col, 5 + row, key)
-    line(roof, 6, 5, 73, 5, "w")
-    # The hem hangs, scalloped, in shade.
-    for col in range(74):
-        drop = (2, 3, 4, 4, 4, 3, 2)[col % 7]
-        for row in range(drop):
-            dot(roof, 3 + col, 17 + row, "i" if col % 7 in (0, 6) else "U")
-    patch(roof, 17, 7, 11, 8, "T", "6")
-    patch(roof, 55, 8, 8, 6, "R", "r")
-    for x in (7, 29, 51, 72):
-        dot(roof, x, 6, "w")
-        stamp(roof, ("T", "T", "6"), x, 15)
-    over(image, roof)
-    return outline(image, "n")
+    tarp = canvas(80, 48)
+    left, right = (12, 3), (67, 77)
+
+    def back(share):
+        return 7 + round(2.2 * math.sin(share * math.pi))
+
+    def front(share):
+        return 21 + round(5.4 * math.sin(share * math.pi))
+    for x in range(3, 77):
+        for y in range(5, 34):
+            # Which row of the cloth this is, back (0) to front (1), on lines that lean out to the near corners.
+            down = min(1.0, max(0.0, (y - 7) / 15))
+            west, east = left[0] + (left[1] - left[0]) * down, right[0] + (right[1] - right[0]) * down
+            if not west <= x < east:
+                continue
+            share = (x + 0.5 - west) / (east - west)
+            top, low = back(share), front(share)
+            if y < top:
+                continue
+            if y <= low:
+                deep = (y - top) / max(1, low - top)
+                # Pulled tight to its corners, slack in the middle: the far half of the dip faces us.
+                sag = math.sin(share * math.pi)
+                fold = abs(math.sin(share * 13 + deep * (share - 0.5) * 7))
+                key = "W" if deep < 0.45 else "S" if sag > 0.35 else "W"
+                if fold < 0.13 and sag < 0.95:
+                    key = {"W": "S", "S": "Z"}[key]
+                elif fold > 0.97 and deep < 0.7:
+                    key = "1"
+                if share > 0.86:
+                    key = {"1": "W", "W": "S", "S": "Z", "Z": "Z"}[key]
+                if y == top:
+                    key = "1"
+                dot(tarp, x, y, key)
+            elif y <= low + 3 + (x // 9) % 2:
+                dot(tarp, x, y, "t" if y == low + 1 else "6" if (x * 7) % 9 else "B")
+    patch(tarp, 21, 12, 10, 7, "O", "V")
+    patch(tarp, 51, 15, 8, 6, "R", "r")
+    over(image, outline(tarp, "n"))
+    # The corners, tied down with whatever there was.
+    for x in (3, 73):
+        stamp(image, ("tWT6", "6T6b", "tWT6", "6T6b"), x, 20)
+    return close(image)
 
 
 def fender():
-    """A red inner tube hung on the rail in the gap between two black ones."""
+    """An almendrón's old whitewall tyre hung over the side from the pole, its tread outboard."""
     image = canvas(80, 48)
-    tube(image, 40, 26, 7.5, 9.5, RED_RUBBER, 0.42)
-    line(image, 40, 12, 40, 18, "T")
-    line(image, 41, 12, 41, 18, "6")
-    stamp(image, ("TW6", "6T6"), 39, 17)
+    cx, cy, rx, ry = 39.5, 27, 7.5, 9.5
+    for y in range(17, 38):
+        for x in range(31, 49):
+            u, v = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            r = math.hypot(u, v)
+            if r > 0.985:
+                continue
+            # The wall of it, a little to the inboard side of the tread.
+            wall = math.hypot((x + 0.5 - cx - 1.3) / (rx - 1.6), v / 0.92)
+            if wall > 1:
+                key = "q" if u < 0.35 and y % 3 == 0 else "D" if u < 0.35 else "q"
+            elif wall > 0.84:
+                key = "d" if u + v < 0.2 else "q"
+            elif wall > 0.64:
+                key = "1" if u + v < -0.35 else "E" if u + v < 0.5 else "a"
+            elif wall > 0.50:
+                key = "D"
+            elif wall > 0.40:
+                key = "q"
+            else:
+                key = "n"
+            dot(image, x, y, key)
+    # The rope: twice round the pole, down through the tyre and back.
+    for row in range(16, 24):
+        stamp(image, ("T6b" if row % 3 else "W6b",), 41, row)
+    stamp(image, ("WTWT", "T6T6", "T6T6", "6b6b", "bpbp"), 41, 11)
     return outline(image, "n")
 
 
 def nailing():
-    """A new board nailed over the ends of the old ones, four nails to it."""
+    """Two new boards nailed over the old ones, no two ends alike: whoever did it was in a hurry."""
     image = canvas(80, 48)
-    lying_plank(image, 28, 21, 24, "6tT4W", 51)
-    for x in (31, 36, 43, 48):
-        stamp(image, ("sd", "Dn"), x, 22)
-    return outline(image, "p")
+    for x, y, rows in ((27, 13, ("ttttttttttt66tttttttt666..", "66666666666666666666666666", "66BB6666666666666BBBB66666", ".BBBBBBBBBBBBBBBBBBBBBBBB.")),
+                       (30, 18, (".tttttttttttttt666tttttt", "666666666B66666666666666", "66666BBBB666666666BB6666", "BBBBBBBBBBBBBBBBBBBBBB.."))):
+        board = canvas(80, 48)
+        for dy, row in enumerate(rows):
+            for dx, key in enumerate(row):
+                if key != ".":
+                    dot(board, x + dx, y + dy + (1 if y > 15 and dx > 12 else 0), key)
+        over(image, outline(board, "p"))
+    for x, y in ((29, 14), (30, 15), (50, 14), (32, 19), (50, 20), (51, 21)):
+        dot(image, x, y, "p")
+    return image
 
 
 def float_drum():
@@ -724,65 +830,98 @@ def son_raft():
 
 
 def empty_raft(marked=False):
-    """Somebody else's raft, with nobody on it: a sheet of plywood over two drums and tubes, the stump of a
-    mast with a rag still on it, a shoe and a water jug. `marked`: a patrol sprayed its orange cross on it."""
+    """Somebody else's raft, with nobody on it: planks and half a sheet of plywood over two drums and three
+    tubes, the mast snapped off at its foot and lying over the side with its rag, one flip-flop and a jug of
+    water. `marked`: a patrol sprayed its orange cross on it."""
     image = canvas(96, 64)
-    tube(image, 20, 19, 12, 11.5)
-    tube(image, 75, 20, 12, 11.5)
-    tube(image, 48, 17, 12, 10, flat=True)
-    drum(image, 15, 46, 30, 14, "npr3t", 7, 0.25)
-    drum(image, 53, 47, 28, 13, "DasCw", 9, 0.22)
+    tube(image, 16, 19, *TUBE)
+    tube(image, 80, 19, *TUBE)
+    tube(image, 80, 42, 10.5, 8, flat=True)
+    drum(image, 15, 47, 28, 14, "pbr3t", 7, 0.25)
+    drum(image, 51, 48, 27, 13, "DdasC", 9, 0.22)
     deck = canvas(96, 64)
-    plank(deck, 15, 13, 7, 35, GREY, 71, nails=(3, 29))
-    plank(deck, 22, 11, 6, 38, DRIFT, 72, nails=(4, 31))
-    plank(deck, 70, 10, 6, 39, GREY, 73, nails=(4, 31))
-    plank(deck, 76, 14, 7, 34, DRIFT, 74, nails=(3, 28))
-    broken_end(deck, 76, 40, 7, DRIFT, 75)
-    rect_clear(deck, 76, 47, 7, 10)
-    # The plywood: one pale sheet, its corner lifting, the sea's stains on it.
-    rect(deck, 29, 12, 40, 36, "5")
-    for row in range(36):
-        for col in range(40):
-            wave = noise((col + row * 5) // 13, row, 76)
-            if wave > 0.86:
-                dot(deck, 29 + col, 12 + row, "4")
-            elif wave < 0.12:
-                dot(deck, 29 + col, 12 + row, "t")
-    line(deck, 29, 12, 68, 12, "W")
-    line(deck, 29, 12, 29, 47, "4")
-    line(deck, 68, 13, 68, 47, "6")
-    rect(deck, 29, 48, 40, 1, "6")
-    rect(deck, 29, 49, 40, 2, "b")
-    for x, y in ((32, 15), (65, 15), (32, 44), (65, 44), (48, 15), (48, 44)):
-        dot(deck, x, y, "D")
-    stamp(deck, ("..4W", ".6WW", "6bpp", "bpp."), 65, 45)
+    boards = ((15, 13, 7, 36, GREY, 71), (22, 11, 7, 39, DRIFT, 72), (29, 14, 6, 35, GREY, 79), (61, 12, 7, 37, DRIFT, 78), (68, 10, 6, 40, GREY, 73), (74, 14, 7, 34, DRIFT, 74))
+    for x, y, width, length, ramp, salt in boards:
+        plank(deck, x, y, width, length, ramp, salt, nails=(3, length - 5))
+    broken_end(deck, 74, 37, 7, 75)
+    rect_clear(deck, 74, 45, 7, 12)
+    # Half a sheet of plywood that was a white wall, one corner gone.
+    ply = canvas(96, 64)
+    for row in range(37):
+        for col in range(25):
+            if col - (row // 2 if row < 14 else 40) > 13 or (row > 31 and col < (row - 31) * 2 - noise(row, 80) * 3):
+                continue
+            wave = noise((col + 3) // 9, row // 2, 76)
+            dot(ply, 36 + col, 12 + row, "E" if wave < 0.16 else "w" if wave > 0.80 else "1")
+    for y in range(12, 49):
+        for x in range(36, 61):
+            if key_at(ply, x, y) == ".":
+                continue
+            if key_at(ply, x, y - 1) == "." or key_at(ply, x - 1, y) == ".":
+                dot(ply, x, y, "w")
+            elif key_at(ply, x, y + 1) == ".":
+                dot(ply, x, y, "6")
+    # Where the paint is off it shows its wood.
+    for x, y, rows in ((37, 33, ("66.", "6366", ".66")), (51, 22, (".666", "636.")), (54, 45, ("..666", "66366"))):
+        stamp(ply, rows, x, y)
+    for x, y in ((38, 14), (38, 40), (58, 43), (58, 30)):
+        dot(ply, x, y, "D")
+    over(deck, outline(ply, "p"))
     over(image, deck)
-    if marked:
-        for i in range(27):
-            for wide in range(4):
-                dot(image, 35 + i + wide, 17 + i, "o")
-                dot(image, 62 - i + wide, 17 + i, "o")
-        for x, y, long in ((36, 21, 4), (60, 43, 4), (38, 43, 5), (62, 20, 3)):
-            line(image, x, y, x, y + long, "o")
-    shade_under(image, 14, 52, 70, 1)
-    pole(image, 8, 15, 21, BROWN)
-    pole(image, 70, 15, 18, BROWN)
-    pole(image, 8, 41, 21, BROWN)
-    for x, y in ((12, 14), (22, 14), (79, 14), (12, 40), (22, 40)):
+    shade_under(image, 14, 52, 68, 1)
+    pole(image, 8, 16, 80, BROWN)
+    pole(image, 8, 42, 30, BROWN)
+    broken_end_east(image, 35, 42)
+    for x, y in ((12, 15), (25, 15), (63, 15), (78, 15), (12, 41), (25, 41)):
         lashing(image, x, y)
-    rope(image, ((29, 43), (34, 47), (33, 51), (38, 55)))
+    if marked:
+        # Two strokes of a spray can, the paint running from where it was thickest.
+        cross = canvas(96, 64)
+        for i in range(26):
+            for wide in range(5):
+                dot(cross, 34 + i + wide, 21 + i, "o")
+                dot(cross, 59 - i + wide, 21 + i, "o")
+        for y in range(63):
+            for x in range(95):
+                if key_at(cross, x, y) == "o" and (key_at(cross, x, y + 1) == "." or key_at(cross, x + 1, y) == "."):
+                    dot(cross, x, y, "r")
+        for x, long in ((37, 5), (45, 3), (60, 6)):
+            for y in range(63, 0, -1):
+                if key_at(cross, x, y) != ".":
+                    line(cross, x, y, x, y + long, "o")
+                    break
+        over(image, cross)
+    # The foot of the mast, still in its plate, and the length that snapped off it, across the bow.
+    foot = canvas(96, 64)
+    fx, fy = 26, 23
+    rect(foot, fx - 3, fy + 6, 10, 3, "6")
+    line(foot, fx - 3, fy + 6, fx + 6, fy + 6, "t")
+    line(foot, fx - 3, fy + 8, fx + 6, fy + 8, "b")
+    for row, cut in enumerate(("..T.", "4.TB", "T46B", "t66B", "t6BB", "t6Bb", "t6Bb", "t6Bb")):
+        stamp(foot, (cut,), fx, fy - 1 + row)
+    spar = canvas(96, 64)
+    for i in range(38):
+        x, y = 50 + i, 9 - round(i * 0.10) + round(i * i * 0.004)
+        stamp(spar, ("t", "6", "B", "b"), x, y)
+    stamp(spar, ("4", ".", "4", "."), 49, 9)
+    stamp(spar, ("5", "T", "5", "6"), 87, 11)
+    return finish_empty(image, foot, spar, marked)
+
+
+def finish_empty(image, foot, spar, marked):
+    """The small things on the empty raft, over its cross."""
+    rag = canvas(96, 64)
+    stamp(rag, ("CwwCwwwC.", "CwCwwwCws", "sCwwCwwCs", ".CwCwwCs.", ".sCwCCws.", "..CwsCs..", "..sC.sC..", "...s..s.."), 66, 11)
+    over(image, outline(spar, "p"))
+    over(image, outline(rag, "p"))
+    over(image, outline(foot, "p"))
+    rope(image, ((66, 45), (70, 49), (69, 53), (74, 57)))
     if not marked:
-        stamp(image, ("rrRRr.", "rwrrRR", ".pppww"), 36, 38)
-        stamp(image, (".CC..", ".ss..", "CwCs.", "CwCsa", "CzCsa", "9zz9a", "9zz9a", ".999."), 57, 30)
-    # The stump of the mast at the bow, its rag gone stiff with salt.
-    for row in range(16):
-        stamp(image, ("t6Bb",), 47 + (1 if row < 7 else 0), 2 + row)
-    stamp(image, ("4.T.", "TT6T"), 48, 1)
-    stamp(image, (".wCw....", "CwwCCw..", "sCCwCCw.", ".sCCCwCC", "..sCsCs.", "...s.s.."), 51, 3)
-    lying_plank(image, 41, 15, 17, BROWN, 77)
-    stamp(image, ("WT", "T6", "66", "6b"), 45, 15)
-    stamp(image, ("WT", "T6", "66", "6b"), 52, 15)
-    return outline(image, "n")
+        things = canvas(96, 64)
+        stamp(things, (".RRR.", "RRwRR", "RwRwr", "RwRwr", "RRRRr", ".RRr.", ".RRr.", ".Rrr."), 43, 30)
+        stamp(things, (".CC..", ".ss..", "CwCs.", "CwCsa", "CzCsa", "9zz9a", "9zz9a", ".999."), 63, 27)
+        over(image, outline(things, "p"))
+    return close(image)
 
 
 def sea_bicycle():
@@ -797,42 +936,52 @@ def sea_bicycle():
             dot(image, x + 1, row, "6")
     lying_plank(image, 2, 36, 68, PINE, 83)
     lying_plank(image, 6, 33, 60, DRIFT, 84)
+    outline(image, "n")
+    # The stick with its flag stands behind the front wheel.
+    stick = canvas(72, 56)
+    for row in range(27):
+        stamp(stick, ("t6B",), 58, 7 + row)
+    stamp(stick, ("wwwwCCwwC.", "wwwCCwwwwC", "CwwCwwwwCs", "CwwCwwwCC.", "sCwwwwCCs.", ".sCCws.s.."), 61, 7)
+    over(image, outline(stick, "n"))
     bike = canvas(72, 56)
-    wheels = ((20, 25), (52, 25))
-    for at, (cx, cy) in enumerate(wheels):
+    for cx, cy in ((20, 24), (48, 24)):
         for y in range(cy - 11, cy + 12):
             for x in range(cx - 11, cx + 12):
                 r = math.hypot(x - cx, y - cy)
-                if 8.2 < r <= 10.4:
-                    dot(bike, x, y, "d" if x < cx and y < cy else "D" if x < cx or y < cy else "q")
-                elif 7.2 < r <= 8.2:
-                    dot(bike, x, y, "s")
-                elif r < 7.2 and ((x - cx) == 0 or (y - cy) == 0 or abs(x - cx) == abs(y - cy)):
+                if 8.5 < r <= 10.4:
+                    dot(bike, x, y, "n" if r > 9.5 else "D" if x + y < cx + cy else "q")
+                elif 7.5 < r <= 8.5:
+                    dot(bike, x, y, "C" if x + y < cx + cy - 4 else "s" if x + y < cx + cy + 4 else "a")
+                elif r <= 7.5 and ((x - cx) == 0 or (y - cy) == 0):
                     dot(bike, x, y, "a")
-        stamp(bike, (".C.", "CsD", ".D."), cx - 1, cy - 1)
-    # The paddles: tins cut open and bolted round the back wheel.
-    for x, y in ((8, 23), (18, 11), (30, 23), (10, 14), (28, 14)):
-        stamp(bike, ("sCC", "asC", "Das"), x, y)
-    # Frame, lit from above: seat post, two tubes to the head, the forks.
-    for x0, y0, x1, y1 in ((20, 24, 28, 13), (28, 13, 47, 13), (34, 26, 46, 15), (29, 13, 34, 26), (20, 25, 34, 26), (47, 11, 52, 24)):
+    # The paddles: tins cut open and bolted round the back wheel, one to each spoke.
+    paddles = canvas(72, 56)
+    for x, y, rows in ((19, 11, ("CCs", "CsD", "sDD")), (19, 34, ("CCs", "CsD", "sDD")), (7, 23, ("CCs", "CsD", "sDD")), (30, 23, ("CCs", "CsD", "sDD"))):
+        stamp(paddles, rows, x, y)
+    over(bike, outline(paddles, "n"))
+    # The frame, lit from above, each tube two px: seat post, top tube, down tube, chain stay, seat stay, fork.
+    for x0, y0, x1, y1 in ((20, 23, 27, 13), (27, 13, 43, 13), (31, 25, 43, 15), (27, 13, 31, 25), (20, 24, 31, 25), (43, 10, 48, 23)):
         line(bike, x0, y0, x1, y1, "R")
         line(bike, x0, y0 + 1, x1, y1 + 1, "r")
-    stamp(bike, ("ppppppp.", "bppppppp", ".ppppp.."), 24, 8)
-    line(bike, 28, 10, 28, 13, "s")
-    for x0, y0, x1, y1 in ((47, 11, 46, 6), (46, 6, 52, 5), (52, 5, 54, 7)):
-        line(bike, x0, y0, x1, y1, "s")
-    stamp(bike, ("pp", "bp"), 53, 6)
-    stamp(bike, (".ss.", "sddD", "sdqD", ".DD."), 32, 24)
-    line(bike, 34, 27, 37, 31, "s")
-    stamp(bike, ("ppp",), 36, 31)
-    # A milk crate behind the saddle.
-    stamp(bike, ("oooooooooo", "o3o3o3o3oo", "3o3o3o3o3o", "o3o3o3o3o3", "3333333333"), 11, 9)
-    over(image, outline(bike, "n"))
-    # A stick with a cloth for a flag.
-    for row in range(30):
-        stamp(image, ("t6B",), 63, 5 + row)
-    stamp(image, ("CwwCCwww.", "CwwwCCwww", "sCwwwCCw.", "CwwwCCwww", "sCCwwsC..", ".sss....."), 54, 5)
-    return outline(image, "n")
+    for cx, cy in ((20, 24), (48, 24)):
+        stamp(bike, ("CC", "sD"), cx, cy)
+    stamp(bike, (".sC.", "sddD", "sdqD", ".DD."), 29, 23)
+    line(bike, 32, 27, 34, 30, "s")
+    stamp(bike, ("ppp",), 33, 31)
+    line(bike, 27, 10, 27, 13, "s")
+    saddle = canvas(72, 56)
+    stamp(saddle, ("BBBB....", "bbbbbbbb", ".bbbb..."), 23, 7)
+    for x0, y0, x1, y1 in ((43, 10, 42, 5), (42, 5, 47, 4), (47, 4, 49, 6)):
+        line(saddle, x0, y0, x1, y1, "s")
+    stamp(saddle, ("pp", "bp"), 48, 5)
+    # A milk crate behind the saddle: three slats a side.
+    for row, key in enumerate("ooopo3op33p"[:9]):
+        rect(saddle, 9, 3 + row, 11, 1, key)
+    line(saddle, 9, 3, 9, 11, "t")
+    line(saddle, 19, 3, 19, 11, "3")
+    over(bike, outline(saddle, "n"))
+    over(image, bike)
+    return close(image)
 
 
 SHEETS = {

@@ -40,6 +40,6 @@ animations = [{
 "name": &"breaking",
 "speed": 1.0
 }]
-metadata/bow_px = 32.0
-metadata/hull = Rect2(-33, -26, 66, 55)
+metadata/bow_px = 16.0
+metadata/hull = Rect2(-33, -32, 66, 61)
 metadata/water_row = 66
