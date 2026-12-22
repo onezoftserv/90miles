@@ -505,7 +505,7 @@ script = ExtResource("3_dl")
 id = &"thirst_0_2"
 speaker_id = &"player"
 text_es = "Se me va la vida por la boca seca. ¡Agua dulce, de donde sea!"
-text_en = "My life's running out of a dry mouth. Sweet water, from anywhere!"
+text_en = "My life's running out of a dry mouth. Fresh water, from anywhere!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_thirst_0"]
