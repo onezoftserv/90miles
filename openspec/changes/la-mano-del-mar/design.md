@@ -40,4 +40,16 @@ Traced run by run on main 8986063d (`--policies=novice --party=1 --meta --events
 
 ## Measured
 
-Being measured on main 4835e2b8; the table goes here before this merges.
+Main 4835e2b8, the run bot, seeds from 1. Four wins either way in 40 is noise.
+
+| Party | Target | Before | After |
+| --- | --- | --- | --- |
+| Careful, alone (`attentive --sight=11`) | 35 to 55% | 114 of 200 (57%) | the same runs |
+| Careful, four players | 35 to 55% | 39 of 80 (49%) | the same runs |
+| Veteran, alone (`--meta=0`) | at most 65% | 31 of 60 (52%) | the same runs |
+| Novice, alone, nothing carried | at most 15% | 0 of 40 | the same runs |
+| Novice, alone, everything carried (`--meta`) | 35 to 55% (new) | 2 of 40 (5%) | 42 of 100 (42%) |
+
+- "The same runs": seeds 1 to 8 of each solo row and 1 to 4 of the four-player row were played with the change too, and every one is the same to the second.
+- Careful alone reads two points over its band. Its margin over that many runs is seven points either way, so it stays as it is.
+- What still ends the carried novice: thirst 25, drowning 14, lightning 5, the rest animals and captures. 26 of the 58 losses are on the last bar.
