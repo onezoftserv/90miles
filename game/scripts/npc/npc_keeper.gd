@@ -298,6 +298,9 @@ func _place_all() -> void:
 		var rule := NpcPlacement.rule_for(npc, island_id, index, offered)
 		if rule == null or not _may_stand(npc, index) or _is_gone(id, index):
 			continue
+		# la-gente-del-cayo: a rolled rule stands its NPC on some runs only (la señora del cayo).
+		if not NpcPlacement.rolls_in(id, rule, travel.run_seed(), index):
+			continue
 		if rule == CompanionLot.lot_rule(npc) and lot.get(id, -1) != index:
 			continue
 		# yunior: a companion that rolls on its own stands only on the island its roll picked.

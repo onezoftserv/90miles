@@ -32,7 +32,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | Palm grove (6 palms) | Coconuts, 7 for one player (`tuning-pass-1`, 2026-12-10; it was 10); climbing costs energy, throwing costs a coconut | Gulls nest in two of them |
 | Flotsam line | Inner tubes ×2, plastic jugs ×3, rope ×1, random shiny item | Refreshes after a squall. With the hut the island holds 3 rope, the raft's 3 |
 | Tide pools | Crabs at night, one man o' war, sea urchins (bleeding if stepped on) | Low tide only |
-| La señora's camp | The woman who never left; water for stories | 50% chance |
+| La señora's camp | The woman who never left; water for stories. Built (`la-gente-del-cayo`): she stands by a palm, with no camp drawn | 50% chance |
 | Raft for sale (*se vende balsa*) | A half-finished inner-tube raft with a hand-painted SE VENDE sign: 2 inner tubes, 3 driftwood, rope (50%), a note | 20% on either variant; the builder changed his mind. Salvage that speeds up the raft without replacing it |
 | Scattered landing | Each player starts 20–30 tiles from the next in join order, spread along the arc | Co-op: find each other first |
 
@@ -80,7 +80,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 **POIs.**
 | POI | Resources | Notes |
 | --- | --- | --- |
-| Tourist boat wreck | Tarp ×2, life vests ×2, a cooler (sealed storage), rum | Las jineteras and El turista are here |
+| Tourist boat wreck | Tarp ×2, life vests ×2, a cooler (sealed storage), rum | Yamilé, Suset and El turista are here (`la-gente-del-cayo`), not at the river mouth |
 | The repairable boat | A fishing skiff on its side in a channel; needs nails ×6, resin ×2, oars or fuel | Guarded by the old crocodile's nest |
 | Mangrove oysters | Food, 10 per cluster, no cooking needed | Cuts hands (bleeding) without gloves/cloth |
 | Hardwood hammock | Mast-quality wood ×2, dry grass | Only dry campsite; mosquitoes at dusk |

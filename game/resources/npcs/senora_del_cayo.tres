@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+layout_ids = Array[StringName]([&"sandbar"])
+stand_by_palm = true
+palm = 1
+chance = 0.5
+rolled = true
+max_island = 1
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Una mujer de ochenta y pico que nació en el primer cayo y nunca salió de él. Cambia agua de lluvia por cuentos."
+description_en = "A woman in her eighties, born on the first cayo, who never left it. She trades rain water for stories."
+category = 2
+age = 84
+dialogue_mode = 1
+dialogue_id = &"senora_del_cayo_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+id = &"senora_del_cayo"
+name_es = "La señora del cayo"
+name_en = "The lady of the cayo"

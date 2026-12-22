@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"mangrove_maze"])
+poi_id = &"lancha_turistica"
+stand_terrains = Array[int]([0, 5, 9])
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Maestra de Física. Vino en la misma excursión que Yamilé y lleva la cuenta de to'."
+description_en = "A physics teacher. She came on the same excursion as Yamilé and keeps count of everything."
+category = 2
+age = 31
+dialogue_mode = 1
+dialogue_id = &"suset_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+id = &"suset"
+name_es = "Suset"
+name_en = "Suset"

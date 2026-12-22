@@ -871,11 +871,28 @@ func reveal_from_keepsakes() -> void:
 				if effect.kind != EffectData.Kind.REVEAL_ROUTES or _clock_s < effect.delay_s or hidden.is_empty() \
 						or not ConditionCheck.all_hold(effect.conditions, player) or not EffectApplier.claimed(effect, player):
 					continue
-				for _i: int in mini(maxi(effect.count, 1), hidden.size()):
-					var route_id: StringName = hidden.pop_back()
-					discovered[route_id] = true
-					route_discovered.emit(route_id)
-					_tell_found(route_id)
+				for route_id: StringName in reveal_hidden(effect.count):
+					hidden.erase(route_id)
+
+
+## la-gente-del-cayo, host (escape-routes "Someone who shows the ways out"): shows the last `count` offered
+## routes nobody has found, the last offered first (the island's rarest, a carrier rolled for this run),
+## to every peer. Returns the ids shown.
+func reveal_hidden(count: int) -> Array[StringName]:
+	var shown: Array[StringName] = []
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return shown
+	for at: int in range(offered.size() - 1, -1, -1):
+		if shown.size() >= maxi(count, 1):
+			break
+		var route_id: StringName = offered[at].id
+		if is_discovered(route_id):
+			continue
+		discovered[route_id] = true
+		shown.append(route_id)
+		route_discovered.emit(route_id)
+		_tell_found(route_id)
+	return shown
 
 
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.
