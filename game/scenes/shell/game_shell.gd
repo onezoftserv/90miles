@@ -1192,6 +1192,8 @@ func _in_crossing(peer_id: int) -> bool:
 # The next island is live: this is its node and its routes now.
 func _on_island_loaded(loaded: SandbarIsland) -> void:
 	island = loaded
+	# cruce-sin-nadie: a crossing whose last rider died at sea goes with the island it left, and never ends.
+	crossings.clear()
 	# travel-fade: the island is already built and live; the fade only brings its picture in.
 	fade.cover(fade.tuning.travel_color)
 	var routes := session.get_node(^"Routes") as IslandRoutes
