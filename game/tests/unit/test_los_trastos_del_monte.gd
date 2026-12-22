@@ -58,13 +58,15 @@ func test_what_stands_is_as_big_as_it_is_beside_a_person() -> void:
 
 
 func test_the_car_is_longer_than_people_lying_down_in_every_state() -> void:
-	var deck: SpriteFrames = StructureArtData.standard().car
 	var beach: SpriteFrames = SightingArt.standard().route_frames[&"almendron"]
-	for frames: SpriteFrames in [deck, beach]:
-		for state: StringName in frames.get_animation_names():
-			var size: Vector2i = _drawn(frames.get_frame_texture(state, 0)).size
-			assert_true(size.x >= 3 * PERSON.y and size.y >= 40, "%s: %s" % [state, size])
-	assert_eq(_region(beach, SightingArt.WRECK_MENDED), _region(deck, StructureArt.RAFT_WHOLE), "mended, it is the car that sails")
+	for state: StringName in beach.get_animation_names():
+		var size: Vector2i = _drawn(beach.get_frame_texture(state, 0)).size
+		assert_true(size.x >= 3 * PERSON.y and size.y >= 40, "ashore, from the side, %s: %s" % [state, size])
+	# At sea it is seen from behind, with its bow north (la-balsa-de-verdad D11).
+	var deck: SpriteFrames = StructureArtData.standard().car
+	for state: StringName in deck.get_animation_names():
+		var size: Vector2i = _drawn(deck.get_frame_texture(state, 0)).size
+		assert_true(size.x >= 4 * PERSON.x and size.y >= 2 * PERSON.y, "at sea, from behind, %s: %s" % [state, size])
 	assert_ne(_region(beach, SightingArt.WRECK_SUNK), _region(beach, SightingArt.WRECK_BAILED), "the drums are seen going on")
 	assert_ne(_region(beach, SightingArt.WRECK_BAILED), _region(beach, SightingArt.WRECK_MENDED), "and the deck")
 

@@ -2,10 +2,16 @@ Work: 90 Millas HUD window kit
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: every PNG in this folder but the title's picture below, built pixel by pixel from master palette colours by tools/art/ui.py from tools/art/ui_kit.json (windows, buttons, slot wells, focus ring, widgets, meter ramps, the 3x5 digit atlas, and the title screen's raft silhouette in its two bob frames, art-balsa)
+Files: every PNG in this folder but the pictures named below, built pixel by pixel from master palette colours by tools/art/ui.py from tools/art/ui_kit.json (windows, buttons, slot wells, focus ring, widgets, meter ramps, the 3x5 digit atlas)
 
-Work: 90 Millas title picture (la-portada)
+Work: 90 Millas title picture (la-portada, la-balsa-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: title_sky.png (640x160: a sundown in dithered bands with stars, thin cloud and the sun half under), title_clouds.png (640x64: a bank of cumulus that wraps) and title_city.png (320x56: a shore with a dome, a tall hotel, a church, a sea wall and a castle with its light, in shapes only, no sign or flag), painted by tools/art/title.py in the master palette, every PNG in this folder, built pixel by pixel from master palette colours by tools/art/ui.py from tools/art/ui_kit.json (windows, buttons, slot wells, focus ring, widgets, meter ramps, the 3x5 digit atlas), and title_raft.png (the title screen's raft and its four balseros against the sun, two 176x108 frames), painted by tools/art/title_raft.py (la-balsa-de-verdad) and copied by ui.py
+Files: title_sky.png (640x160: a sundown in dithered bands with stars, thin cloud and the sun half under), title_clouds.png (640x64: a bank of cumulus that wraps) and title_city.png (320x56: a shore with a dome, a tall hotel, a church, a sea wall and a castle with its light, in shapes only, no sign or flag), painted by tools/art/title.py in the master palette; title_raft.png (the title's raft and its four balseros against the sun, two 176x108 frames), painted by tools/art/title_raft.py and copied by ui.py
+
+Work: 90 Millas game icon (la-balsa-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: app_icon.png (64x64: the raft under a patched sail with a 90 on it, a balsero in a straw hat, the low sun and a fin), painted by tools/art/app_icon.py and copied by ui.py
