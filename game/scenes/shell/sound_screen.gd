@@ -1,7 +1,7 @@
 class_name SoundScreen
 extends Control
-## cada-cosa-a-su-volumen "Sonido": the whole game's volume and, under it, the music's, the ambience's and
-## the effects', each 0 to 100 % in steps of 10. Each step is saved and heard at once. Under them,
+## cada-cosa-a-su-volumen "Sonido": the whole game's volume and, under it, the music's, the ambience's, the
+## effects' and (la-habladera) the voices', each 0 to 100 % in steps of 10. Each step is saved and heard at once. Under them,
 ## whether the run's HUD writes what is heard (sonidos-por-escrito). It opens over Ajustes, on paper
 ## from the title and dark inside a run.
 
@@ -12,6 +12,7 @@ signal changed
 ## The rows, by GameSettings' names.
 const ROWS: Dictionary[StringName, String] = {
 	&"volume": "General", &"music": "Música", &"ambience": "Ambiente", &"effects": "Efectos",
+	&"voices": "Voces",
 }
 const STEP_WIDTH: float = 20.0
 const VALUE_WIDTH: float = 32.0

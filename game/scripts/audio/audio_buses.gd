@@ -1,7 +1,7 @@
 class_name AudioBuses
 extends RefCounted
-## The game's mix (sound-pass design D4): the Efectos, Ambiente and Música buses, all sending to Master,
-## whose volume is the player's volume setting. Each of the three has a level of its own that the player
+## The game's mix (sound-pass design D4): the Efectos, Ambiente, Música and Voces buses, all sending to Master,
+## whose volume is the player's volume setting. Each of the four has a level of its own that the player
 ## sets (cada-cosa-a-su-volumen), and a death moment lowers them together (MixDuck); both are written
 ## here, so neither undoes the other. Also the size of AudioManager's voice pool (a
 ## service declares no constants, core-services). Made in code at start, so no editor bus layout
@@ -10,10 +10,15 @@ extends RefCounted
 const SFX: StringName = &"Efectos"
 const AMBIENCE: StringName = &"Ambiente"
 const MUSIC: StringName = &"Música"
+## la-habladera: what people talk with, on a level of its own: some like the talk and not everybody does.
+const TALK: StringName = &"Voces"
 const MASTER: StringName = &"Master"
 ## patrol-sounds: the bus a one-shot heard from one side plays on. It sends to Efectos and carries one
 ## AudioEffectPanner, which AudioManager.play_sfx_at turns before each play.
 const SFX_PAN: StringName = &"EfectosLado"
+## la-habladera: the same for somebody talking on one side, under Voces, so a step does not turn a voice round.
+const TALK_PAN: StringName = &"VocesLado"
+const SIDES: Dictionary[StringName, StringName] = {SFX: SFX_PAN, TALK: TALK_PAN}
 ## One-shot voices AudioManager keeps; the oldest is reused when all are taken.
 const VOICES: int = 8
 ## A loop level below this counts as silent.
@@ -25,7 +30,7 @@ const DUCK_THRESHOLD_DB: float = -22.0
 const DUCK_RATIO: float = 3.0
 const DUCK_ATTACK_US: float = 8000.0
 const DUCK_RELEASE_MS: float = 350.0
-const PLAYED: Array[StringName] = [SFX, AMBIENCE, MUSIC]
+const PLAYED: Array[StringName] = [SFX, AMBIENCE, MUSIC, TALK]
 
 # cada-cosa-a-su-volumen: the player's level of each bus (0 to 1; one never set is at 1), and what a
 # death moment takes off them all now, in dB.
@@ -43,7 +48,7 @@ static func share(bus_name: StringName) -> float:
 	return _shares.get(bus_name, 1.0)
 
 
-## Lowers the three buses by `volume_db` (0 or less) under the player's levels.
+## Lowers the four buses by `volume_db` (0 or less) under the player's levels.
 static func duck_all(volume_db: float) -> void:
 	_ducked_db = volume_db
 	_write()
@@ -58,7 +63,7 @@ static func _write() -> void:
 		AudioServer.set_bus_volume_db(index, _ducked_db + (linear_to_db(maxf(level, SILENT)) if level < 1.0 else 0.0))
 
 
-## Adds the three buses under Master unless they are there already.
+## Adds the four buses under Master unless they are there already.
 static func ensure() -> void:
 	for bus_name: StringName in PLAYED:
 		if AudioServer.get_bus_index(bus_name) >= 0:
@@ -96,15 +101,15 @@ static func _ensure_duck(bus_name: StringName) -> void:
 	AudioServer.add_bus_effect(index, compressor)
 
 
-## patrol-sounds: the side bus's panner, adding the bus (under Efectos) the first time it is asked for.
-static func panner() -> AudioEffectPanner:
+## patrol-sounds: the panner of `of`'s side bus (SIDES), adding the bus (under `of`) the first time it is asked for.
+static func panner(of: StringName = SFX) -> AudioEffectPanner:
 	ensure()
-	var index: int = AudioServer.get_bus_index(SFX_PAN)
+	var index: int = AudioServer.get_bus_index(SIDES[of])
 	if index < 0:
 		AudioServer.add_bus()
 		index = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(index, SFX_PAN)
-		AudioServer.set_bus_send(index, SFX)
+		AudioServer.set_bus_name(index, SIDES[of])
+		AudioServer.set_bus_send(index, of)
 		AudioServer.add_bus_effect(index, AudioEffectPanner.new())
 	return AudioServer.get_bus_effect(index, 0) as AudioEffectPanner
 
@@ -137,4 +142,6 @@ static func name_of(bus: SoundData.Bus) -> StringName:
 			return AMBIENCE
 		SoundData.Bus.MUSIC:
 			return MUSIC
+		SoundData.Bus.TALK:
+			return TALK
 	return SFX

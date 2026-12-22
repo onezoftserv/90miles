@@ -23,3 +23,5 @@ max_per_run = 1
 id = &"lancheros"
 name_es = "Los lancheros"
 name_en = "The smugglers"
+talk_sound_id = &"habla_saxo"
+talk_pitch = 0.75

@@ -95,6 +95,8 @@ var rematch: RunRematch
 var fade: ScreenFade
 ## en-un-dos-por-tres: the line over the picture while a kept run's island is still being made.
 var load_wait: LoadWait
+## contar-un-fallo: what the game's log keeps of this launch.
+var trail: RunTrail
 ## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
 var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
@@ -151,6 +153,7 @@ func _ready() -> void:
 	rematch.name = "Rematch"
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
+	trail = RunTrail.attach(self)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
 	load_wait = LoadWait.new()
@@ -231,8 +234,13 @@ func show_title() -> void:
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
 	title.go_on_group_requested.connect(_on_go_on_group)
+	# una-meta-a-tu-alcance: the last run's closing line, for whoever comes back another day.
+	title.show_goal(Perfil.load_from(Perfil.path_beside(settings_path)))
 	_offer_run()
 	_offer_group_run()
+	# contar-un-fallo: once, on the first title after a session that did not close by itself.
+	if trail.tells_of_a_crash():
+		title.show_error(TitleScreen.CRASHED)
 	title.quit_requested.connect(func() -> void: get_tree().quit())
 	# ui-shell "First-launch name": once per install, while the name is still the default.
 	if settings.player_name == GameSettings.DEFAULT_NAME and not settings.name_asked:
@@ -384,6 +392,7 @@ func apply_volume() -> void:
 	AudioBuses.set_share(AudioBuses.MUSIC, settings.music / most)
 	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience / most)
 	AudioBuses.set_share(AudioBuses.SFX, settings.effects / most)
+	AudioBuses.set_share(AudioBuses.TALK, settings.voices / most)
 	WrittenSounds.on = settings.written_sounds
 
 
@@ -1228,6 +1237,7 @@ func _check_run_over() -> void:
 		hud = null
 	_wait_label = null
 	var hosting: bool = not solo and session.multiplayer.is_server()
+	made.guest = not solo and not hosting
 	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
 	# Solo starts again alone; a co-op host starts a rematch; a client waits for the host. The
 	# heading reads this peer's own fate, and the 0.8 s gate runs on the shell's clock.

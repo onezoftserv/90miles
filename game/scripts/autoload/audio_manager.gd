@@ -59,8 +59,9 @@ func _process(delta: float) -> void:
 
 ## Plays the one-shot `id` at its bank level plus `db_offset`. An empty id does nothing; an id the
 ## bank does not list, or a loop's id, does nothing and warns once. Requests inside the id's repeat
-## interval play once.
-func play_sfx(id: StringName, db_offset: float = 0.0) -> void:
+## interval play once. `take` names one of the sound's takes (0 its own file), for a voice's syllable
+## (Habladera); left out, it is any but the one just heard.
+func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1) -> void:
 	if id == &"":
 		return
 	var sound: SoundData = bank.entry(id) if bank != null else null
@@ -72,7 +73,7 @@ func play_sfx(id: StringName, db_offset: float = 0.0) -> void:
 		return
 	_last_played_s[id] = now
 	var voice: AudioStreamPlayer = _take_voice()
-	voice.stream = _next_take(sound)
+	voice.stream = _next_take(sound) if take < 0 else _take_of(sound, take)
 	voice.bus = AudioBuses.name_of(sound.bus)
 	voice.volume_db = sound.volume_db + db_offset
 	voice.pitch_scale = 1.0 + _rng.randf_range(-sound.pitch_spread, sound.pitch_spread)
@@ -89,26 +90,30 @@ func _next_take(sound: SoundData) -> AudioStream:
 	if _last_take.has(sound.id) and number >= _last_take[sound.id]:
 		number += 1
 	_last_take[sound.id] = number
-	return sound.stream if number == 0 else sound.takes[number - 1]
+	return _take_of(sound, number)
+
+
+func _take_of(sound: SoundData, number: int) -> AudioStream:
+	return sound.stream if number <= 0 or number > sound.takes.size() else sound.takes[number - 1]
 
 
 ## patrol-sounds: plays the one-shot `id` as play_sfx does, heard from one side (`pan`: -1 left, 0
 ## centre, 1 right) and at `pitch` times its own pitch (its bank spread still applies). A sound off
-## centre plays on the side bus, whose one panner is turned here, so two sounds placed at once share
-## the later side.
-func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0) -> void:
+## centre plays on its bus's side bus, whose one panner is turned here, so two sounds of a bus placed at
+## once share the later side.
+func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0, take: int = -1) -> void:
 	var before: AudioStreamPlayer = _last_voice
 	_last_voice = null
-	play_sfx(id, db_offset)
+	play_sfx(id, db_offset, take)
 	var voice: AudioStreamPlayer = _last_voice
 	if voice == null:
 		_last_voice = before
 		return
 	var side: float = clampf(pan, -1.0, 1.0)
 	voice.pitch_scale *= maxf(pitch, 0.01)
-	if not is_zero_approx(side) and voice.bus == AudioBuses.SFX:
-		AudioBuses.panner().pan = side
-		voice.bus = AudioBuses.SFX_PAN
+	if not is_zero_approx(side) and AudioBuses.SIDES.has(voice.bus):
+		AudioBuses.panner(voice.bus).pan = side
+		voice.bus = AudioBuses.SIDES[voice.bus]
 	sfx_placed.emit(id, db_offset, side, pitch)
 
 

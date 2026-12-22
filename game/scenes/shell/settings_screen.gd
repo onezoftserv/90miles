@@ -28,6 +28,8 @@ const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
 const COMFORT_SCENE: String = "res://scenes/shell/comfort_screen.tscn"
 ## cada-cosa-a-su-volumen: loaded when the row is pressed, never preloaded.
 const SOUND_SCENE: String = "res://scenes/shell/sound_screen.tscn"
+## contar-un-fallo: loaded when the row is pressed, never preloaded.
+const REPORT_SCENE: String = "res://scenes/shell/report_screen.tscn"
 
 var settings: GameSettings = GameSettings.new()
 ## recetas-de-oficio: the oficio window while it is open, else null.
@@ -38,6 +40,8 @@ var pinta_screen: PintaScreen = null
 var comfort_screen: ComfortScreen = null
 ## cada-cosa-a-su-volumen: the sound window while it is open, else null.
 var sound_screen: SoundScreen = null
+## contar-un-fallo: the window with the text about a fault while it is open, else null.
+var report_screen: ReportScreen = null
 # Shown by the run menu, so the windows over it are dark too.
 var _in_run: bool = false
 
@@ -51,6 +55,7 @@ var _in_run: bool = false
 @onready var filter_picker: OptionButton = %PixelFilter
 @onready var comfort_button: Button = %Comfort
 @onready var sound_button: Button = %Sound
+@onready var report_button: Button = %Report
 @onready var language_picker: OptionButton = %Language
 @onready var soft_speech_box: CheckBox = %SoftSpeech
 @onready var volume_down: Button = %VolumeDown
@@ -77,6 +82,7 @@ func _ready() -> void:
 	filter_picker.item_selected.connect(_on_filter)
 	comfort_button.pressed.connect(open_comfort)
 	sound_button.pressed.connect(open_sound)
+	report_button.pressed.connect(open_report)
 	soft_speech_box.toggled.connect(_on_soft_speech)
 	for label: String in Habla.LOCALE_LABELS:
 		language_picker.add_item(label)
@@ -176,7 +182,7 @@ func _show_oficio() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if oficio_screen != null or pinta_screen != null or comfort_screen != null or sound_screen != null:
+	if oficio_screen != null or pinta_screen != null or comfort_screen != null or sound_screen != null or report_screen != null:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		_back()
@@ -278,6 +284,27 @@ func _on_sound_closed() -> void:
 		sound_screen = null
 	_show_volume()
 	sound_button.grab_focus()
+
+
+## contar-un-fallo: opens the text about a fault over the settings, as "Sonido" opens.
+func open_report() -> void:
+	if report_screen != null:
+		return
+	report_screen = (load(REPORT_SCENE) as PackedScene).instantiate() as ReportScreen
+	add_child(report_screen)
+	MenuLook.hold_behind(panel, true)
+	report_screen.closed.connect(_on_report_closed)
+	if _in_run:
+		MenuLook.to_run(report_screen)
+	report_screen.ask(settings)
+
+
+func _on_report_closed() -> void:
+	MenuLook.hold_behind(panel, false)
+	if report_screen != null:
+		report_screen.queue_free()
+		report_screen = null
+	report_button.grab_focus()
 
 
 func _on_soft_speech(on: bool) -> void:

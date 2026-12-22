@@ -13,6 +13,7 @@ on:
       - "game/scenes/phone/**"
       - "game/scripts/phone/**"
       - "game/assets/art/touch/**"
+      - "game/assets/phone/**"
       - "game/assets/fonts/touch_symbols*"
       - "game/export_presets.cfg"
       - "tools/build/build.py"

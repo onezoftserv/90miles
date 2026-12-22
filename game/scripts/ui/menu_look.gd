@@ -10,6 +10,7 @@ const LABELS: Dictionary[StringName, StringName] = {
 	&"PanelLabel": &"",
 	&"PanelHeading": &"HeadingLabel",
 	&"PanelQuiet": &"HudQuiet",
+	&"CreditsLabel": &"",
 }
 ## a-la-entrada: the HUD's dark window with a menu window's room round what it holds.
 const PANEL: StringName = &"HudWindow"

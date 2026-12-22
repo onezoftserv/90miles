@@ -53,7 +53,11 @@ const PRIZE_SOUND: StringName = &"keepsake_pick"
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
 const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
-const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
+const EXPERIENCIA_DOWN: String = "Nivel %d (era %d). Llegaste, y el mar se picó: eso es respeto."
+## una-meta-a-tu-alcance: the same for a player who had died before the party landed.
+const EXPERIENCIA_DOWN_WITHOUT: String = "Nivel %d (era %d). Tu gente llegó, y el mar se picó: eso es respeto."
+## una-meta-a-tu-alcance: a client's level is for the runs it hosts or plays alone.
+const EXPERIENCIA_GUEST: String = "Eso es pa' tus viajes: en bote ajeno manda el nivel del dueño."
 const EXPERIENCIA_SAME: String = "Nivel %d. %s"
 ## antes-de-zarpar: the oficio and the keepsakes the next run sets out with.
 const SETS_OUT_AS: String = "Sales de %s."
@@ -116,6 +120,8 @@ var _prizes_shown: int = 0
 var _prize_left_s: float = 0.0
 # el-album: "Álbum: 5 de 13" beside the other totals, made once from the texts label.
 var _album: Label = null
+# una-meta-a-tu-alcance: this peer's own player died, whatever became of the party.
+var _died: bool = false
 # las-estampas-guardadas: this player's look, for the pictures on the Finales page.
 var _pinta: String = ""
 
@@ -332,6 +338,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	if AudioManager.bank != null:
 		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)
 	_hold_buttons(true)
+	_died = _is_dead(shown, local_peer)
 	_pinta = String(shown.looks.get(local_peer, {}).get("pinta", ""))
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
 	strip.show_run(shown)
@@ -467,15 +474,20 @@ func _show_libreta(shown: RunSummary) -> void:
 
 
 ## la-experiencia: the line under "La experiencia", or "" when the run was not counted.
-static func experiencia_text(shown: RunSummary) -> String:
+## una-meta-a-tu-alcance: with what the level eases, unless a landing has just taken some of it away.
+## `died`: this peer's player did not make it to the landing.
+static func experiencia_text(shown: RunSummary, died: bool = false) -> String:
 	if shown.experiencia_after < 0:
 		return ""
-	var line: String = Experiencia.tuning().level_line(shown.experiencia_after)
-	if shown.experiencia_after > shown.experiencia_before:
-		return Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, line]
 	if shown.experiencia_after < shown.experiencia_before:
-		return Habla.t(EXPERIENCIA_DOWN) % [shown.experiencia_after, shown.experiencia_before, line]
-	return Habla.t(EXPERIENCIA_SAME) % [shown.experiencia_after, line]
+		return Habla.t(EXPERIENCIA_DOWN_WITHOUT if died else EXPERIENCIA_DOWN) % [shown.experiencia_after, shown.experiencia_before]
+	var line: String = Experiencia.tuning().level_line(shown.experiencia_after, Habla.locale, shown.has_landed)
+	var text: String = Habla.t(EXPERIENCIA_SAME) % [shown.experiencia_after, line]
+	if shown.experiencia_after > shown.experiencia_before:
+		text = Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, line]
+	if shown.experiencia_after > 0:
+		text += " " + (Habla.t(EXPERIENCIA_GUEST) if shown.guest else RecuerdosScreen.short_easing_text(shown.experiencia_after))
+	return text
 
 
 ## la-experiencia, los-recuerdos: the lines on show under "La experiencia", top to bottom.
@@ -504,7 +516,7 @@ func _show_experiencia(shown: RunSummary) -> void:
 
 
 func _fill_experiencia(box: Node, shown: RunSummary) -> void:
-	var lines: Array[String] = won_lines(shown)
+	var lines: Array[String] = won_lines(shown, _died)
 	var sets_out: String = sets_out_with()
 	if not sets_out.is_empty():
 		lines.push_front(sets_out)
@@ -536,7 +548,7 @@ func sets_out_with() -> String:
 ## lo-ganado: the lines under "Para el próximo viaje", top to bottom: an ending read before, the points,
 ## the skills raised and the level, and last the closest thing left to win. The points say nothing once
 ## every boost is bought.
-static func won_lines(shown: RunSummary) -> Array[String]:
+static func won_lines(shown: RunSummary, died: bool = false) -> Array[String]:
 	var lines: Array[String] = []
 	if shown.unsaved:
 		lines.append(Habla.t(UNSAVED))
@@ -551,7 +563,7 @@ static func won_lines(shown: RunSummary) -> Array[String]:
 		lines.append(Habla.t(POINTS) % [shown.points_earned, shown.points_banked])
 	if not shown.carried.is_empty():
 		lines.append(Habla.t(CARRIED) % shown.carried)
-	lines.append(experiencia_text(shown))
+	lines.append(experiencia_text(shown, died))
 	if not shown.closest.is_empty():
 		lines.append(shown.closest)
 	return lines

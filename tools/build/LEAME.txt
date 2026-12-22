@@ -19,6 +19,13 @@ PARA JUGAR JUNTOS
   en Windows "Permitir una aplicación a través del Firewall" y marca 90 Millas, en
   "Privada" y, si tu red sale como pública, también en "Pública".
 
+SI ALGO FALLA
+Entra en "Ajustes", "Contar un fallo", y dale a "Copiar" o a "Guardar en un archivo". Mándalo
+con lo que estabas haciendo a quien te dio el juego o a la página donde lo bajaste. No lleva tu
+nombre ni tu dirección, y el juego no manda nada solo. Si el juego ni abre, lo que pasó está en
+el archivo godot.log de %APPDATA%\Godot\app_userdata\90 Millas\logs (ese sí puede llevar el
+nombre de tu usuario de Windows en alguna ruta).
+
 LO GUARDADO
 Está en %APPDATA%\Godot\app_userdata\90 Millas. Una versión nueva lo sigue usando.
 
@@ -36,6 +43,11 @@ ENGLISH
    friend do it. If Windows asks about the network, allow the game; if you said no, look
    for "Allow an app through Windows Firewall" and tick 90 Millas.
 4. Saves are in %APPDATA%\Godot\app_userdata\90 Millas and carry over to new versions.
+5. If something breaks: "Settings", "Report a problem", then "Copy" or "Save as a file", and
+   send it with what you were doing to whoever gave you the game, or to the page where you
+   got it. Your name and address are not in it, and the game sends nothing by itself. If the
+   game will not even open, what happened is in godot.log, in
+   %APPDATA%\Godot\app_userdata\90 Millas\logs (that one may hold your Windows user name).
 
 Lo que puedes hacer con el juego está en LICENCIA.txt, y lo que es de otros autores, en la
 carpeta LICENCIAS.

@@ -41,6 +41,8 @@ PUSH = 38
 WALKED = 12
 SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (.*?) @ (-?\d+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
 BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
+# Pictures of what a phone shows before the title, one after another.
+STARTING = 4
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
 
 
@@ -132,6 +134,17 @@ class Phone:
         if "Error" in said:
             raise CheckError(f"it does not start: {said.strip()}")
 
+    def drawer(self) -> None:
+        """A picture of the phone's list of programs, with the game's icon cut as this phone cuts them."""
+        self.shell("input", "keyevent", KEY_HOME)
+        time.sleep(2.0)
+        size = re.findall(r"(\d+)x(\d+)", self.shell("wm", "size"))
+        # The size is said for a phone held upright, which is how the list of programs is on an emulator.
+        width, height = (int(side) for side in size[-1])
+        self.shell("input", "swipe", str(width // 2), str(height * 9 // 10), str(width // 2), str(height // 5), "250")
+        time.sleep(2.0)
+        self.shot("icon")
+
     def pid(self) -> str:
         done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
         return done.stdout.decode().strip()
@@ -182,8 +195,11 @@ def play(phone: Phone, apk: Path) -> list[str]:
     phone.shell("input", "keyevent", KEY_WAKE)
     phone.shell("wm", "dismiss-keyguard")
     phone.run("logcat", "-c")
+    phone.drawer()
     begun = time.monotonic()
     phone.start()
+    for _picture in range(STARTING):
+        phone.shot("starting")
     shown = phone.until("TITLE", "MENU", "the title shows", 120)
     print(f"PHONE CHECK the title took {time.monotonic() - begun:.0f} s", flush=True)
     phone.width, phone.height = shown.width, shown.height

@@ -181,6 +181,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Sonido"
 
+[node name="Report" type="Button" parent="Panel/Rows/Windows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Contar un fallo"
+
 [node name="Back" type="Button" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
