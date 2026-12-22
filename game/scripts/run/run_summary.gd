@@ -12,6 +12,10 @@ extends RefCounted
 const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
 
 var islands_reached: int = 1
+## hasta-donde-llegaste: the furthest mile from Cuba the party got to (-1: not told, as in a summary made by
+## hand), and the furthest this install's player had been before it (0: this was the first run).
+var mile: int = -1
+var best_mile_before: int = 0
 var days: int = 1
 var length_s: float = 0.0
 ## papo: companions who reached land with the party, and those met and lost (dead, left behind, or
