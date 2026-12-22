@@ -14,6 +14,8 @@ const PLANK_ID: StringName = &"plank"
 @export var rock_hit: float
 ## Energy a fall into the water costs.
 @export var fall_in_energy: float
+## la-borda: the seconds a rider must go on walking outward at the deck's edge before they step off it.
+@export var edge_push_s: float = 0.8
 ## Energy per second a swimmer pays to keep up with the vessel (times the route's drain factor).
 @export var pace_drain_per_s: float
 ## Health per second lost by a swimmer with no energy.

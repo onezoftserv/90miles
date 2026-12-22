@@ -13,6 +13,7 @@ squall_hit = 30.0
 shark_hit = 20.0
 rock_hit = 40.0
 fall_in_energy = 10.0
+edge_push_s = 0.8
 pace_drain_per_s = 3.0
 drown_health_per_s = 10.0
 wreck_floats = 2
