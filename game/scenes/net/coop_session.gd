@@ -262,6 +262,8 @@ var put_away: bool = false
 var creature_catalog: ContentCatalog = null
 ## Host time in seconds for the rate limits. Tests replace it.
 var clock: Callable
+## sin-brincos, client: what time it is on the host, for drawing everything the host moves.
+var host_clock: HostClock = HostClock.new()
 ## The quick-chat phrases (the quick-chat content file unless a level or test sets others).
 var phrases: QuickChatPhrases
 ## Language of bubble and HUD text; Spanish first until a settings screen exists.
@@ -2465,7 +2467,9 @@ func _spawn_player(data: Variant) -> Node:
 	new_body.terrain = terrain
 	new_body.climate = climate
 	var role := PlayerNet.role_for(multiplayer.is_server(), multiplayer.get_unique_id(), peer_id)
-	(new_body.get_node(^"PlayerNet") as PlayerNet).attach(peer_id, role, send_intents)
+	var body_net := new_body.get_node(^"PlayerNet") as PlayerNet
+	body_net.attach(peer_id, role, send_intents)
+	body_net.host_clock = host_clock
 	_bodies[peer_id] = new_body
 	_spawn_peer[peer_id] = peer_id
 	new_body.tree_exiting.connect(_on_body_exiting.bind(new_body))

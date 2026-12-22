@@ -52,6 +52,7 @@ func _plain(at: Vector2) -> PlayerBody:
 func _host_state(body: PlayerBody, position: Vector2, ack: int, energy: float = SurvivalMeters.MAX_ENERGY, downed: bool = false) -> void:
 	var net := body.net
 	net.net_position = position
+	net.net_step = roundi(now_s * Engine.physics_ticks_per_second)
 	net.net_ack_seq = ack
 	net.net_energy = energy
 	net.net_model_state = MovementModel.new().get_state()
@@ -302,7 +303,7 @@ func test_downed_player_is_not_predicted() -> void:
 	body.intent = MoveIntent.create(EAST, true)
 	body.net._physics_process(DT)
 	assert_eq(sent.size(), 0, "no movement intents while downed")
-	body.net.update_drawn_position(0.125)
+	body.net.update_drawn_position(0.025 + HostClock.DELAY_MIN_S)
 	assert_almost_eq(body.position.x, 8.0, 0.0001, "drawn where the host's states put it")
 
 
@@ -339,7 +340,7 @@ func test_a_non_finite_host_state_is_ignored_by_the_owner() -> void:
 func test_a_non_finite_host_state_is_ignored_for_teammates() -> void:
 	var body := _spawn(1, Role.REMOTE)
 	_host_state(body, Vector2(INF, 0.0), 0)
-	assert_eq(body.net.interpolator.size(), 0)
+	assert_eq(body.net.motion.states.size(), 0)
 
 
 # --- remote (other clients' view) --------------------------------------------------------
@@ -350,7 +351,7 @@ func test_remote_player_is_drawn_between_host_states() -> void:
 	_host_state(body, Vector2(0.0, 0.0), 0)
 	now_s = 0.05
 	_host_state(body, Vector2(1.0 * TILE, 0.0), 0)
-	body.net.update_drawn_position(0.125)
+	body.net.update_drawn_position(0.025 + HostClock.DELAY_MIN_S)
 	assert_almost_eq(body.position.x / TILE, 0.5, 0.0001)
 
 

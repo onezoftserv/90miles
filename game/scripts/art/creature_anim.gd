@@ -9,7 +9,7 @@ extends RefCounted
 ## changed within the last MOTION_WINDOW_S, and a one-shot of the creature art data playing once
 ## after a state change it saw. Nothing here writes the creature.
 
-## Longer than the 0.1 s between the positions a client receives (Creature.SYNC_INTERVAL_S).
+## Longer than a client holds a creature still when a state of the host's is late (sin-brincos).
 const MOTION_WINDOW_S: float = 0.15
 ## Float steps of a frame's delta summed past the window still count as past it.
 const WINDOW_EPSILON_S: float = 0.0001

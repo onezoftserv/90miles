@@ -52,6 +52,7 @@ TOOL_TESTS = [
     "-m unittest discover -s tools/ci -p test_*.py",
     "-m unittest discover -s tools/build -p test_*.py",
     "-m unittest discover -s tools/page -p test_*.py",
+    "-m unittest discover -s tools/net -p test_*.py",
 ]
 UNKNOWN_S = 5.0
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")

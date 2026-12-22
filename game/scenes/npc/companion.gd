@@ -12,14 +12,25 @@ extends Node2D
 ## Loaded when first made: the scene holds this script, so it cannot be preloaded here.
 const SCENE_PATH: String = "res://scenes/npc/companion.tscn"
 const SYNC_NAME: StringName = &"Sync"
-const SYNC_INTERVAL_S: float = 0.1
-const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid", ".:fled", ".:doses", ".:hunger"]
+const SYNCED: Array[String] = [".:net_position", ".:net_step", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid", ".:fled", ".:doses", ".:hunger"]
 ## The session's entity payload kind.
 const KIND: String = "companion"
 const CONTENT_TYPE: StringName = &"npcs"
 
 var npc_id: StringName = &""
 var data: NpcData = null
+## sin-brincos: where the host has it and at which of its physics steps. The host's is read off the body
+## as it is sent; a client walks `position` along them.
+var net_position: Vector2 = Vector2.ZERO:
+	get:
+		return net_position if _is_drawn_only() else position
+	set(value):
+		net_position = value
+		if not _followed:
+			position = value
+var net_step: int = 0:
+	get:
+		return net_step if _is_drawn_only() else HostClock.step_now()
 ## The state the host sets and every client is sent.
 var health: float = CompanionState.FULL:
 	set(value):
@@ -61,6 +72,14 @@ var facing_left: bool = false:
 var animo_aura_id: StringName:
 	get:
 		return CompanionVitals.aura_of(CompanionState.from_variant(companion_state()), data.companion if data != null else null)
+
+# sin-brincos: on the host, how often it is sent; on a client, the path it is drawn along and whether a
+# state has come since it spawned.
+var _sync: MultiplayerSynchronizer = null
+var _pace: SyncPace = SyncPace.new()
+var _motion: NetMotion = NetMotion.new()
+var _host_clock: HostClock = null
+var _followed: bool = false
 
 @onready var interactable: Interactable = $Interactable
 ## Drawing only (`art_view`).
@@ -113,9 +132,37 @@ func attach_sync() -> void:
 		config.property_set_replication_mode(NodePath(property), SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = SYNC_NAME
-	sync.replication_interval = SYNC_INTERVAL_S
+	sync.replication_interval = SyncPace.FAST_S
 	sync.replication_config = config
+	sync.synchronized.connect(_follow)
 	add_child(sync)
+	_sync = sync
+
+
+# sin-brincos: whether this peer only draws it (a client in a session).
+func _is_drawn_only() -> bool:
+	return is_inside_tree() and not is_multiplayer_authority()
+
+
+# Client: a state of the host's came.
+func _follow() -> void:
+	if not net_position.is_finite():
+		return
+	if not _followed:
+		_followed = true
+		var session := CoopSession.of(self)
+		_host_clock = session.host_clock if session != null else HostClock.new()
+	_motion.take(HostClock.seconds(net_step), net_position)
+
+
+# On a client it goes along the host's places; on the host it is sent as often as it changes (its meters
+# creep all the time, and nobody reads them to the tenth).
+func _process(delta: float) -> void:
+	if _followed:
+		position = _motion.drawn(_host_clock, Time.get_ticks_usec() / 1000000.0, position)
+	elif _sync != null and multiplayer.is_server() and not multiplayer.get_peers().is_empty():
+		_sync.replication_interval = _pace.step([position, alive, facing_left, statuses, afraid, fled, doses,
+			roundi(health), roundi(thirst), roundi(hunger), flask], delta)
 
 
 ## The companion state contract (CompanionState): what this peer holds.

@@ -8,8 +8,8 @@ extends Node
 ##   interactions), sends each intent to the host together with the unacknowledged ones before
 ##   it (intent-delivery: a lost message costs nothing while a later one arrives), and on each
 ##   host state resets to it and replays the intents the host has not processed yet.
-## - REMOTE (other bodies on a client): never simulates; draws the body DELAY_S behind the
-##   newest host state.
+## - REMOTE (other bodies on a client): never simulates; draws the body between the host's states, a
+##   moment behind them (NetMotion, at the session's HostClock).
 ## A downed body is never predicted: its owner draws it like a remote one and sends nothing.
 
 enum Role {
@@ -35,11 +35,15 @@ const SILENCE_S: float = 2.0
 var role: Role = Role.INACTIVE
 ## The peer whose player this is.
 var owner_peer: int = 1
-## Local time in seconds, used to time host states for interpolation. Tests replace it.
+## Local time in seconds, used to time host states for drawing. Tests replace it.
 var clock: Callable
+## sin-brincos: what time it is on the host; the session gives every body it draws its own one.
+var host_clock: HostClock = HostClock.new()
 
 # Shadow fields: written on the host, replicated by StateSync, read on clients.
 var net_position: Vector2 = Vector2.ZERO
+## sin-brincos: the host's physics step this state was true at (HostClock.step_now).
+var net_step: int = 0
 var net_energy: float = SurvivalMeters.MAX_ENERGY
 var net_ack_seq: int = 0
 var net_model_state: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0])
@@ -70,7 +74,7 @@ var net_work: Array = []
 ## The client's unacknowledged intents (PREDICTED).
 var buffer: PredictionBuffer = PredictionBuffer.new()
 ## Host states of this body, for drawing it (REMOTE, or PREDICTED while downed).
-var interpolator: SnapshotInterpolator = SnapshotInterpolator.new()
+var motion: NetMotion = NetMotion.new()
 
 ## vuelve-a-entrar (PREDICTED): seconds since the host's last word on this player.
 var silent_s: float = 0.0
@@ -140,7 +144,7 @@ func rebind(peer_id: int, net_role: Role, send: Callable) -> void:
 	net_ack_seq = 0
 	silent_s = 0.0
 	buffer.clear()
-	interpolator.clear()
+	motion.clear()
 
 
 ## vuelve-a-entrar: whether this peer waits for a host that has gone silent. Never on the host nor solo.
@@ -170,6 +174,7 @@ func apply_host_state() -> void:
 	if not net_position.is_finite() or not is_finite(net_energy):
 		return
 	silent_s = 0.0
+	host_clock.hear(owner_peer, HostClock.seconds(net_step), clock.call())
 	_body().inventory.from_net(net_inventory)
 	_body().spot_shown = clampf(net_spot, 0.0, 1.0) if is_finite(net_spot) else 0.0
 	_body().apply_capture_code(net_capture)
@@ -183,7 +188,7 @@ func apply_host_state() -> void:
 			else:
 				if _body().downed:
 					_body().set_downed(false)
-					interpolator.clear()
+					motion.clear()
 				_reconcile()
 		Role.REMOTE:
 			_take_drawn_state()
@@ -192,7 +197,7 @@ func apply_host_state() -> void:
 ## Client: moves a drawn body to where the host states put it at local time `now_s`.
 func update_drawn_position(now_s: float) -> void:
 	var body := _body()
-	body.position = interpolator.sample_delayed(now_s, body.position)
+	body.position = motion.drawn(host_clock, now_s, body.position)
 
 
 func _physics_process(delta: float) -> void:
@@ -261,6 +266,7 @@ func _recover_press(pending: PendingIntent, body: PlayerBody) -> void:
 func _write_shadow() -> void:
 	var body := _body()
 	net_position = body.position
+	net_step = HostClock.step_now()
 	net_energy = body.meters.energy
 	net_model_state = body.model.get_state()
 	net_movement = body.movement_state
@@ -303,7 +309,7 @@ func _take_drawn_state() -> void:
 	var body := _body()
 	if body.downed != net_downed:
 		body.set_downed(net_downed)
-	interpolator.push(clock.call(), net_position)
+	motion.take(HostClock.seconds(net_step), net_position)
 	body.meters.energy = net_energy
 	body.movement_state = net_movement as MovementStep.Move
 	body.stealth_state = net_stealth as MovementStep.Stealth

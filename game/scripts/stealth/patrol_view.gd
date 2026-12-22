@@ -82,14 +82,11 @@ func start_px() -> Vector2:
 ## states nothing is derived: the synced position and beam stand.
 func step_client(creature: Creature, delta: float) -> void:
 	refresh(creature)
-	if not valid:
+	if not runs(creature):
 		return
 	# la-vigilancia: the period at the boat's synced vigilance level, as the host's brain runs it.
 	period_s = patrol.vigil_period_s(creature.vigilance, PatrolLoop.period_s(patrol, PatrolLoop.experiencia_level()))
 	var state: int = creature.state_id
-	# el-chapuzon: at anchor, as in an alert, the synced place stands and the clock does not run.
-	if PatrolRoute.is_alert_state(state) or state == PatrolRoute.State.ANCHORED:
-		return
 	creature.route_t = fposmod(creature.route_t + delta, period_s)
 	if state == PatrolRoute.State.LAP:
 		var lap_t: float = clampf(PatrolLoop.lap_time(creature.route_t, patrol.horizon_warning_s), 0.0, loop.lap_s)
@@ -97,3 +94,9 @@ func step_client(creature: Creature, delta: float) -> void:
 		creature.beam = light.beam_deg(loop.pose_at(lap_t), loop.centroid, lap_t)
 	else:
 		creature.position = loop.pose_px(0.0)
+
+
+## sin-brincos: whether the boat is on its loop, so that its place comes from its clock on every peer. In
+## an alert, as at anchor (el-chapuzon), the host's place stands and the clock does not run.
+func runs(creature: Creature) -> bool:
+	return valid and not PatrolRoute.is_alert_state(creature.state_id) and creature.state_id != PatrolRoute.State.ANCHORED
