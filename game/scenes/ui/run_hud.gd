@@ -174,6 +174,8 @@ var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var teammate_pointers: TeammatePointers = $TeammatePointers
 ## meter-voices: the lines players say when a meter of theirs runs low.
 var meter_voices: MeterVoices = null
+## el-humito: the smoke of the people inland this peer's player has not met.
+var smoke: SmokeSigns = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
 var companion_badges: CompanionBadges = null
 ## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
@@ -265,6 +267,14 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	meter_voices.bind(session)
 	floats.locale = CoopSession.locale_of(session)
 	floats.bind(session)
+	# el-humito: the smoke of the people inland, at the view's edge.
+	smoke = SmokeSigns.new()
+	add_child(smoke)
+	move_child(smoke, teammate_pointers.get_index())
+	smoke.session = session
+	smoke.local_peer = local_peer_id
+	smoke.to_hud = world_to_hud
+	smoke.avoid = pointer_avoid_rects
 	scene_panel = ScenePanel.new()
 	add_child(scene_panel)
 	scene_panel.bind(session)
@@ -399,7 +409,7 @@ func _ready() -> void:
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = panel_rects
 	teammate_pointers.to_hud = world_to_hud
-	teammate_pointers.avoid = pointer_avoid_rects
+	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
@@ -586,6 +596,14 @@ func pointer_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
+## el-humito: and a teammate pointer keeps clear of the smoke too.
+func mate_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = pointer_avoid_rects()
+	if smoke != null and smoke.shown():
+		rects.append(smoke.smoke_rect())
+	return rects
+
+
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
 ## local player's figure with its mark.
 func call_avoid_rects() -> Array[Rect2]:
@@ -664,6 +682,9 @@ func refresh() -> void:
 	site_arrow.held = screen_shown or list_open
 	site_arrow.tick()
 	teammate_pointers.held = site_arrow.held
+	if smoke != null:
+		smoke.held = site_arrow.held
+		smoke.tick(get_process_delta_time())
 	teammate_pointers.tick(get_process_delta_time())
 	# en-alta-mar: while a cutter bears down its warning is the one thing to read.
 	if meter_voices != null:

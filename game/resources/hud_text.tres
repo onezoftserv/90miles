@@ -562,6 +562,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"rest_thirst": PackedStringArray("Con esta sed no hay quien duerma.", "Nobody sleeps this thirsty."),
 &"rest_threat": PackedStringArray("Con eso encima no hay quien pegue un ojo.", "Nobody sleeps with that around."),
 &"rest_wet": PackedStringArray("En el agua no se duerme.", "No sleeping in the water."),
+&"smoke_sign": PackedStringArray("Mira ese humo. Por allá hay gente.", "Look, smoke. There's people over that way."),
 &"rest_wait": PackedStringArray("Esperando la noche a la sombra…", "Waiting for dark in the shade…"),
 &"rest_wait_count": PackedStringArray("%d de %d descansando", "%d of %d resting"),
 &"rest_wait_sun": PackedStringArray("Al sol te achicharras esperando: busca sombra.", "You'd fry waiting in the sun: find shade."),
