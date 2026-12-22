@@ -17,8 +17,9 @@ extends RefCounted
 ## Stands the fittings of `built`'s standing POIs in `session`; the nodes added, in order.
 ## el-faro-apagado: a well whose POI id is in `broken_ids` (the island's chain variant lists it:
 ## ChainVariants.broken_poi_ids) starts broken. el-apagon: a generator rolls its apagón for the island
-## number `journey_index` (1-based, SandbarIsland's) of the run.
-static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = [], journey_index: int = 1) -> Array[Node]:
+## number `journey_index` (1-based, SandbarIsland's) of the run. la-luz-de-caridad: a generator whose data
+## names a chain variant stands only when the island is it (`variant_id`, ChainVariants.variant_id).
+static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = [], journey_index: int = 1, variant_id: StringName = &"") -> Array[Node]:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var placed: Array[Node] = []
 	var ids: Array[String] = []
@@ -51,7 +52,7 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			session.add_child(dive)
 			dive.setup(session, poi, built, built.poi_cells[StringName(id)])
 			placed.append(dive)
-		if poi.generator != null:
+		if poi.generator != null and (poi.generator.variant_id.is_empty() or poi.generator.variant_id == variant_id):
 			var generator := Generator.new()
 			generator.name = Generator.NAME_PREFIX + id
 			generator.position = at

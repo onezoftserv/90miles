@@ -25,6 +25,9 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## la-farera (crossing "Caridad's beam on the final crossing"): the run flag that lights the beam
 ## (Caridad's lamp, El queroseno). Every peer reads its own copy of the run's flags.
 @export var beam_flag: StringName = &"caridad_lamp"
+## la-luz-de-caridad: the other run flag that lights it: the lamp the party lit by itself on the dark
+## lighthouse, where Caridad has died. Empty: none.
+@export var beam_flag_unkept: StringName = &"faro_prendido"
 ## While the beam shows, the Strait's push is `current_tiles_per_s` times this.
 @export_range(0.0, 1.0) var beam_current_factor: float = 0.5
 ## While the beam shows, one more page after the opening's (es, en), lasting as long as each of them.
@@ -89,7 +92,12 @@ func opening_line(elapsed_s: float, locale: String = Habla.locale, lit: bool = f
 
 ## la-farera: whether the run flags of `record` light the beam.
 func lit_by(record: RunRecord) -> bool:
-	return record != null and not beam_flag.is_empty() and record.has_flag(beam_flag)
+	if record == null:
+		return false
+	for flag: StringName in [beam_flag, beam_flag_unkept]:
+		if not flag.is_empty() and record.has_flag(flag):
+			return true
+	return false
 
 
 ## el-canal-68: whether the run flags of `record` bring the fisherman: any of `fisherman_flags`.

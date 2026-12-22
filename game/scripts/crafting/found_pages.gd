@@ -20,6 +20,8 @@ extends Node
 ## el-diario-y-el-sobre: a page with a chance below 1 is laid on an island only when that island's
 ## roll comes up (`comes_up`: the run seed, the item, the point of interest and the island), so the
 ## envelope lies beside the keeper's house or the mangrove's old camp 40% each, once a run at most.
+## la-luz-de-caridad: a page with a `variant_id` is laid only on an island that is that variant of its
+## chain (the dark lighthouse's list and letter).
 
 const NODE_NAME: StringName = &"FoundPages"
 
@@ -70,6 +72,9 @@ func lay() -> Array[WorldItem]:
 		if page == null or laid_now.has(page.item_id) or not GameState.content.has_entry(&"items", page.item_id):
 			continue
 		if not waits_over(page):
+			continue
+		# la-luz-de-caridad: a page of one chain variant lies on no other island.
+		if not page.variant_id.is_empty() and page.variant_id != ChainVariants.variant_id(travel.island.layout):
 			continue
 		var islands: Array = _laid_on.get(page.item_id, [])
 		if not due(page, index, islands, rate):

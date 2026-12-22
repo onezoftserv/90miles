@@ -27,3 +27,6 @@ const SELF: Script = FoundPage
 ## (FoundPages.comes_up), so a reload rolls the same and no other dice move; an island whose roll
 ## fails gets no page and does not count. 1: always (the envelope: 0.4 beside each of its places).
 @export_range(0.0, 1.0) var chance: float = 1.0
+## la-luz-de-caridad: the chain variant the island must be (the dark lighthouse, apagado: Caridad's list
+## and her letter); any other island neither gets the page nor counts. Empty: any island.
+@export var variant_id: StringName = &""

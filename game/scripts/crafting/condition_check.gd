@@ -71,6 +71,19 @@ static func chain_family_of(actor: Node) -> int:
 	return -1
 
 
+## la-luz-de-caridad (content-data "The chain variant condition"): the variant of its chain the island the
+## party is on is (IslandTravel.chain_variant, asked as chain_family is); &"" on a standard island and
+## with no session or keeper.
+static func chain_variant_of(actor: Node) -> StringName:
+	var session := CoopSession.of(actor) if actor != null else null
+	if session == null:
+		return &""
+	for child: Node in session.get_children():
+		if child.has_method(&"chain_variant"):
+			return child.call(&"chain_variant")
+	return &""
+
+
 ## A player who can speak for the party: standing, so not downed, in a last stand or dead.
 static func can_speak(player: PlayerBody) -> bool:
 	return player.meters == null or not (player.meters.downed or player.meters.last_stand or player.meters.dead)
@@ -141,6 +154,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		K.BEACON_LIT:
 			# la-candela-del-farallon (content-data "The beacon condition"): the island's cliff-fire keeper.
 			return CandelaKeeper.lit_on(CoopSession.of(actor))
+		K.CHAIN_VARIANT_IS:
+			return not condition.ref_id.is_empty() and chain_variant_of(actor) == condition.ref_id
 	if not _warned.has(condition.kind):
 		_warned[condition.kind] = true
 		push_warning("ConditionCheck: kind %s is not built yet, treated as false" % ConditionData.Kind.keys()[condition.kind])

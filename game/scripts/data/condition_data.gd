@@ -54,6 +54,9 @@ enum Kind {
 	## la-candela-del-farallon: a beacon burns on the actor's island: a lit fire on a beacon ground
 	## (CandelaTuning.beacon_terrains, the rocky key's cliff tops). False with no session or island.
 	BEACON_LIT,
+	## la-luz-de-caridad: the island the actor is on is the variant `ref_id` of its chain (the dark
+	## lighthouse: apagado). False on a standard island and with no session or island.
+	CHAIN_VARIANT_IS,
 }
 
 enum Scope {

@@ -173,6 +173,12 @@ func chain_family() -> int:
 	return island.layout.chain_family
 
 
+## la-luz-de-caridad: the variant of its chain the island the party is on is, or &"" on a standard island
+## or with none (ConditionCheck asks it by name).
+func chain_variant() -> StringName:
+	return ChainVariants.variant_id(island.layout) if is_instance_valid(island) else &""
+
+
 ## coop-full-run: the island the party sails to next starts generating on a worker thread now, on
 ## every peer, so the travel there does not freeze the game (IslandSource.prepare). Nothing until
 ## the run seed is known (a client hears it with the world state); a handmade island with parajes

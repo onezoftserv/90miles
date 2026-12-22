@@ -38,6 +38,12 @@ extends DataPart
 ## el-canal-68: the run flag the host sets the first moment it runs in a lit phase (the buoy's lamp:
 ## `pescador_farol`, the fisherman sees it). Empty: none.
 @export var night_flag: StringName = &""
+## la-luz-de-caridad: the run flag the host sets when it is started, whatever the hour (the dark
+## lighthouse's lamp: `faro_prendido`, the beam on the last crossing). Empty: none.
+@export var start_flag: StringName = &""
+## la-luz-de-caridad: the chain variant it stands on (the dark lighthouse, apagado); on any other island
+## its POI has no generator. Empty: every island its POI stands on.
+@export var variant_id: StringName = &""
 
 @export_group("Look")
 ## el-canal-68: puffs of exhaust while it runs and a wisp of black smoke when cut (the generator); a
