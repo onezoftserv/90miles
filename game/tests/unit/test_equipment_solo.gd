@@ -97,7 +97,7 @@ func test_a_squall_warned_then_falling_takes_the_worn_hat_and_leaves_the_one_in_
 	WeatherManager.sky.weather.warn_weather(SQUALL)
 	_watch().step()
 	assert_string_contains(_watch().last_line, "sombrero de yarey")
-	assert_string_contains(_watch().last_line, "Viene el turbión")
+	assert_string_contains(_watch().last_line, "Viene la turbonada")
 	var warned: String = _watch().last_line
 	_watch().step()
 	assert_eq(_watch().last_line, warned, "said once")
@@ -107,7 +107,7 @@ func test_a_squall_warned_then_falling_takes_the_worn_hat_and_leaves_the_one_in_
 	assert_eq(_slot_of(HAT, true), -1, "nothing worn is left")
 	assert_gt(_slot_of(HAT), -1, "the one in the bag stays")
 	_watch().step()
-	assert_string_contains(_watch().last_line, "Se lo llevó el turbión")
+	assert_string_contains(_watch().last_line, "Se lo llevó la turbonada")
 	assert_string_contains(_watch().last_line, "sombrero de yarey")
 
 

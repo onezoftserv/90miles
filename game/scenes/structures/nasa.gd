@@ -182,6 +182,16 @@ func _item(id: StringName) -> ItemData:
 	return GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
 
 
+## no-te-cabe: the catch, or the bait coming out.
+func bag_item(by: Node) -> StringName:
+	match point_prompt(by):
+		PROMPT_TAKE:
+			return catch_id
+		PROMPT_UNBAIT:
+			return bait_id
+	return &""
+
+
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or not multiplayer.is_server():

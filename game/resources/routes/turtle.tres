@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_route")
-description_es = "La Vieja, una caguama enredada en una red fantasma pegada a la orilla. Hay que soltarla (con cuchillo es más rápido) y darle tres pescaos crudos; después carga a dos, na' más. Si viene un tiburón o un chubasco, se sumerge y te deja en el agua."
+description_es = "La Vieja, una caguama enredada en una red fantasma pegada a la orilla. Hay que soltarla (con cuchillo es más rápido) y darle tres pescaos crudos; después carga a dos, na' más. Si viene un tiburón o una turbonada, se sumerge y te deja en el agua."
 description_en = "La Vieja, a loggerhead tangled in a ghost net close to shore. Free her (quicker with a knife) and give her three raw fish; then she carries two, no more. If a shark or a squall comes, she dives and leaves you in the water."
 capacity_mode = 1
 capacity = 2

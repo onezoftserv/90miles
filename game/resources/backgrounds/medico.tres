@@ -10,7 +10,7 @@ value = 0.75
 
 [resource]
 script = ExtResource("1_background")
-description_es = "Médica de familia en un consultorio sin guantes ni aspirinas. Cura con lo que haya y sabe cuándo alguien está asusta'o de verdad."
+description_es = "Médica de familia en un consultorio sin guantes ni aspirinas. Cura con lo que haya y sabe cuándo alguien está asustao de verdad."
 description_en = "A family doctor in a clinic with no gloves and no aspirin. Heals with whatever there is and knows when someone is truly scared."
 skill_summary_es = "Medicina: cura mejor, conoce las plantas y, con ánimo, convence a los guardias"
 skill_summary_en = "Medicine: better healing, knows the plants; in good spirits, wins the guards over"

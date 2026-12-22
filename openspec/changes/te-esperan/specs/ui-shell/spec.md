@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Friends who rest say so
-While teammates rest and the local player is on their feet and free to rest, the hint row SHALL read how many of the party rest and how to join them, or what is missing where they stand (shade, a fire). While teammates only take a siesta, a player who cannot take one there reads nothing. A resting player whose party has one player up reads that player's name after the count. Solo shows none of it.
+While teammates rest and the local player is on their feet and free to rest, the hint row SHALL read how many of the party rest and how to join them, or what is missing where they stand (shade, a fire, a roof in the hurricane). While teammates only take a siesta, a player who cannot take one there reads nothing. A resting player whose party has one player up reads that player's name after the count. Solo shows none of it.
 
 #### Scenario: One waits, one works
 - **GIVEN** a host and a client by day beside a raft that waits for the dark, the client resting in shade

@@ -33,12 +33,12 @@ A prompt's verb, and its target where no content name applies, SHALL come from t
 #### Scenario: The sandbar's prompts
 - **GIVEN** a solo player on the sandbar
 - **WHEN** they stand within reach of each kind of interactable in turn
-- **THEN** the prompts read "Recoger <item name>", "Trepar Mata de coco", "Fabricar en el banco", "Construir Balsa", "Apagar Fogata", "Tomar Vaso de agua de lluvia", "Zarpar en la balsa" and "Espantar Gaviota"
+- **THEN** the prompts read "Recoger <item name>", "Trepar la mata de coco", "Fabricar en el banco", "Construir Balsa", "Apagar la fogata", "Tomar Vaso de agua de lluvia", "Zarpar en la balsa" and "Espantar Gaviota"
 
 #### Scenario: A bare palm
 - **GIVEN** a solo player within 1 tile of a palm with no coconuts left
 - **WHEN** the HUD is drawn and they hold E for the climb
-- **THEN** the prompt reads "[E] Trepar Mata de coco" and under it "Ya no le quedan cocos.", and the climb gives nothing and costs nothing
+- **THEN** the prompt reads "[E] Trepar la mata de coco" and under it "Ya no le quedan cocos.", and the climb gives nothing and costs nothing
 
 #### Scenario: A concealed thing
 - **GIVEN** an interactable whose scene marks it as hiding what it holds, with an item inside

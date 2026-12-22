@@ -276,7 +276,7 @@ func hold_time_for(by: Node) -> float:
 	return maxf(data.start_hold_s, 0.0) if not needs_fuel() or carries_fuel(by) else 0.0
 
 
-## Running, the prompt names the hours of fuel left ("la planta (combustible para 3 h)"); else the
+## Running, the prompt names the hours of fuel left ("la planta (combustible pa' 3 h)"); else the
 ## prompt's own label. el-canal-68: words with no such line (or one with no hours in it) keep the label.
 func prompt_target(_by: Node, locale: String) -> String:
 	if state == State.RUNNING and data != null:

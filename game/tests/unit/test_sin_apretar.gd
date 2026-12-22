@@ -180,7 +180,7 @@ func test_one_press_gets_loose_of_a_grip() -> void:
 		presses += int(body.intent.interact_held and not was)
 		was = body.intent.interact_held
 	assert_between(presses, 3, 5)
-	assert_eq(hud.prompt.lines()[0], "[E] Zafarte: un toque")
+	assert_eq(hud.prompt.lines()[0], "[E] Zafarse: un toque")
 	body.gripped = false
 	_frame()
 	assert_false(body.intent.interact_held, "loose, the press is over and picks nothing up")

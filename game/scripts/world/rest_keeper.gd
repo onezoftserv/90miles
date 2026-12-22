@@ -40,6 +40,12 @@ extends Node
 ## party with nothing left to do lets the day go by in seconds and pays the same thirst and hunger for
 ## it. It ends at nightfall, or as soon as the launch may go (a squall, fog), and by whatever wakes a
 ## sleeper; a thirst down to `wait_thirst_min` ends it too, before it hurts.
+##
+## aguantar-el-ciclon (survival-meters "Waiting out the hurricane"): the same state while the island's
+## hurricane blows, on a cell that shelters from it (a roof, or a pit the sea has not reached): there is
+## nothing to do under a roof for four minutes. The siesta and the night's sleep come first in their
+## hours. When the storm passes, whoever was waiting it out or in a siesta gets up; a night's sleeper
+## sleeps on.
 
 ## Every peer: who rests changed (the party count with it).
 signal rest_changed
@@ -98,6 +104,8 @@ enum Note {
 	WAIT_SUN,
 	WOKE_NIGHT,
 	WOKE_CLEAR,
+	## aguantar-el-ciclon: no waiting the hurricane out in the open.
+	WAIT_STORM,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -139,12 +147,13 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WAIT_SUN: &"rest_wait_sun",
 	Note.WOKE_NIGHT: &"rest_woke_night",
 	Note.WOKE_CLEAR: &"rest_woke_clear",
+	Note.WAIT_STORM: &"rest_wait_storm",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party", &"rest_party_missing"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
-const PARTY_KEYS: Dictionary[int, StringName] = {Note.NONE: &"rest_party_here", Note.NO_SHADE: &"rest_party_shade", Note.WAIT_SUN: &"rest_party_shade", Note.NO_FIRE: &"rest_party_fire"}
+const PARTY_KEYS: Dictionary[int, StringName] = {Note.NONE: &"rest_party_here", Note.NO_SHADE: &"rest_party_shade", Note.WAIT_SUN: &"rest_party_shade", Note.NO_FIRE: &"rest_party_fire", Note.WAIT_STORM: &"rest_party_storm"}
 
 ## The eyes-closed title and the standing hint of each rest that has them.
 const TITLE_KEYS: Dictionary[int, StringName] = {State.SLEEP: &"rest_sleep", State.SIESTA: &"rest_siesta", State.WAIT: &"rest_wait"}
@@ -160,6 +169,9 @@ var threat_source: Callable = Callable()
 ## la-cama: Host: whether the island's hurricane is warned or blowing (the bed is closed then). The
 ## default asks the island's HurricaneKeeper.
 var storm_source: Callable = Callable()
+## aguantar-el-ciclon: every peer: whether the island's hurricane is blowing now. The default asks the
+## same keeper.
+var blowing_source: Callable = Callable()
 ## la-espera: every peer: whether the raft is built and a boat would see it launch by day. The default
 ## asks the Objective, so the wait is offered exactly while the goal row says to wait for the dark.
 var wait_source: Callable = Callable()
@@ -194,6 +206,8 @@ var _bed_of: Dictionary[int, BedData] = {}
 var _played_s: Dictionary[int, float] = {}
 var _breaking: bool = false
 var _night: bool = false
+# aguantar-el-ciclon: Host: whether the hurricane blew a step ago.
+var _blew: bool = false
 var _dirty: bool = false
 ## This peer: whether its player's eyes are closed by us, and the hint's clock.
 var _holding_fade: bool = false
@@ -294,13 +308,14 @@ func local_state() -> State:
 
 
 ## What `body` would do if it lay down now: sleep at night, a siesta at siesta time, la-espera: the wait
-## for the dark while the raft waits for it, else nothing.
+## for the dark while the raft waits for it, aguantar-el-ciclon: the wait for the hurricane to pass while
+## it blows (at night too, in a pit with no fire to sleep by), else nothing.
 func kind_for(body: PlayerBody) -> State:
 	if body.climate.phase == DataEnums.DayPhase.NIGHT:
-		return State.SLEEP
+		return State.WAIT if _blowing() and not _has_bed(body) else State.SLEEP
 	if body.climate.phase == DataEnums.DayPhase.DAY and tuning.is_siesta_time(body.climate.time_of_day_s):
 		return State.SIESTA
-	return State.WAIT if _raft_waits() else State.AWAKE
+	return State.WAIT if _blowing() or _raft_waits() else State.AWAKE
 
 
 ## Why `body` cannot lie down where it stands now, or Note.NONE. The threat is the host's to add
@@ -319,6 +334,8 @@ func refusal_for(body: PlayerBody) -> Note:
 	if kind == State.WAIT:
 		if body.meters.thirst <= tuning.wait_thirst_min:
 			return Note.THIRST
+		if _blowing():
+			return Note.NONE if body.terrain.is_sheltered(cell) else Note.WAIT_STORM
 		return Note.NONE if body.terrain.is_shaded(cell) else Note.WAIT_SUN
 	return Note.NONE if _has_bed(body) else Note.NO_FIRE
 
@@ -415,7 +432,7 @@ func rest_for(peer: int) -> Note:
 	var kind: State = kind_for(body)
 	if _threat():
 		return Note.THREAT
-	if kind == State.WAIT and _storm():
+	if kind == State.WAIT and _storm() and not _blowing():
 		return Note.BED_STORM
 	_states[peer] = kind
 	_health[peer] = body.meters.health
@@ -548,6 +565,7 @@ func step(delta: float) -> void:
 	elif _night and not night:
 		_dawn()
 	_night = night
+	_storm_passes()
 	for peer: int in _states.keys():
 		_step_peer(peer, delta)
 	if _sleepers() > 0 and _threat():
@@ -621,8 +639,30 @@ func _step_peer(peer: int, delta: float) -> void:
 	_heal(body, delta)
 
 
+# aguantar-el-ciclon: the storm has just passed: whoever waited it out, or lay in a siesta under it, gets
+# up with nothing to read (their own player says that it passed).
+func _storm_passes() -> void:
+	var blows: bool = _blowing()
+	if _blew and not blows:
+		for peer: int in _states.keys():
+			if _states[peer] == State.WAIT or _states[peer] == State.SIESTA:
+				wake_for(peer, Note.NONE)
+	_blew = blows
+
+
 # la-espera: one host step of the wait: it gives nothing, and ends when the raft may go.
+# aguantar-el-ciclon: under the hurricane, when the shelter is gone (the sea in the pit); a night that
+# falls on a roof is slept.
 func _step_wait(peer: int, body: PlayerBody) -> void:
+	if _blowing():
+		if not body.terrain.is_sheltered(body.cell()):
+			wake_for(peer, Note.WAIT_STORM)
+		elif body.meters.thirst <= tuning.wait_thirst_min:
+			wake_for(peer, Note.THIRST)
+		elif kind_for(body) == State.SLEEP:
+			_states[peer] = State.SLEEP
+			_dirty = true
+		return
 	if body.climate.phase == DataEnums.DayPhase.NIGHT:
 		wake_for(peer, Note.WOKE_NIGHT)
 	elif _storm():
@@ -631,6 +671,14 @@ func _step_wait(peer: int, body: PlayerBody) -> void:
 		wake_for(peer, Note.THIRST)
 	elif not _raft_waits():
 		wake_for(peer, Note.WOKE_CLEAR)
+
+
+# aguantar-el-ciclon: whether the island's hurricane is blowing now.
+func _blowing() -> bool:
+	if blowing_source.is_valid():
+		return bool(blowing_source.call())
+	var keeper := HurricaneKeeper.of(_session) if _session != null else null
+	return keeper != null and keeper.is_blowing()
 
 
 func _raft_waits() -> bool:
@@ -986,7 +1034,7 @@ func _draw_local(delta: float) -> void:
 			if state == State.BED:
 				overlay.show_resting(_texts().line(&"rest_bed", locale), bed_text(locale), _texts().line(&"rest_get_up", locale), clock)
 			else:
-				var title: StringName = TITLE_KEYS[state]
+				var title: StringName = &"rest_storm" if state == State.WAIT and _blowing() else TITLE_KEYS[state]
 				overlay.show_resting(_texts().line(title, locale), waiting_text(), _texts().line(&"rest_get_up", locale), clock)
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:
@@ -1025,7 +1073,8 @@ func hint_text() -> String:
 			return line % [asleep, needed]
 		return line % [asleep, needed, InputLabels.label_for(ACTION, _device, _texts(), CoopSession.locale_of(_session))]
 	if why == Note.NONE:
-		key = HINT_KEYS[kind_for(body)]
+		var kind: State = kind_for(body)
+		key = &"rest_hint_storm" if kind == State.WAIT and _blowing() else HINT_KEYS[kind]
 	elif why == Note.WAIT_SUN and body.global_position.distance_to(Objective.launch_point(_session)) <= tuning.wait_hint_tiles * PlayerBody.TILE_SIZE:
 		# la-espera: beside the ready raft, out in the sun: where to wait.
 		key = &"rest_hint_wait_shade"
@@ -1065,16 +1114,8 @@ func _lift_overlay() -> void:
 
 # The shell's fade: the first ScreenFade that is a child of one of our ancestors.
 func _fade() -> ScreenFade:
-	if is_instance_valid(fade):
-		return fade
-	fade = null
-	var at: Node = get_parent()
-	while at != null and fade == null:
-		for child: Node in at.get_children():
-			if child is ScreenFade:
-				fade = child as ScreenFade
-				break
-		at = at.get_parent()
+	if not is_instance_valid(fade):
+		fade = ScreenFade.over(get_parent())
 	return fade
 
 

@@ -126,6 +126,23 @@ func prompt_target(by: Node, locale: String) -> String:
 	return ""
 
 
+## no-te-cabe (crafting-inventory "A full bag says so"): the item a use by `by` would put in their bag now,
+## or &"" for none. The prompt reads it to say when the bag has no room. Asked of the owner, this node's
+## parent; kinds that are Interactables themselves override it.
+func bag_item(by: Node) -> StringName:
+	var owner_node := get_parent()
+	if owner_node != null and owner_node.has_method(&"bag_item"):
+		return owner_node.call(&"bag_item", by)
+	return &""
+
+
+## no-te-cabe: whether that item is water drawn here in cups, which a player with no room for the cup
+## drinks on the spot (the well, the rain catcher, the still).
+func pours() -> bool:
+	var owner_node := get_parent()
+	return owner_node != null and owner_node.has_method(&"pours") and owner_node.call(&"pours") == true
+
+
 ## The player this interactable stands for, whose name tag the prompt clears, or null. Kinds that
 ## stand for a player override it: a downed player's drag handle, the crossing's pull handle on its
 ## swimmer. (Typed as Node2D and never naming PlayerBody here: the player's scene holds a kind of

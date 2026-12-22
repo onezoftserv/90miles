@@ -108,7 +108,7 @@ text_en = "Don't look at me like that. I have to fill in the planilla too: three
 script = ExtResource("6_ofart")
 id = &"captura_open_plural_2"
 speaker_id = &"rodriguez"
-text_es = "¿Saben cuántos he saca'o del agua este mes? Ni yo. La cifra la ponen allá arriba."
+text_es = "¿Saben cuántos he sacao del agua este mes? Ni yo. La cifra la ponen allá arriba."
 text_en = "Do you know how many I've pulled out of the water this month? Neither do I. The number gets set up there."
 
 [sub_resource type="Resource" id="Resource_fw2k8"]
@@ -130,7 +130,7 @@ text_en = "Don't look at me like that. I have to fill in the planilla too: three
 script = ExtResource("6_ofart")
 id = &"captura_open_2"
 speaker_id = &"rodriguez"
-text_es = "¿Sabes cuántos he saca'o del agua este mes? Ni yo. La cifra la ponen allá arriba."
+text_es = "¿Sabes cuántos he sacao del agua este mes? Ni yo. La cifra la ponen allá arriba."
 text_en = "Do you know how many I've pulled out of the water this month? Neither do I. The number gets set up there."
 
 [sub_resource type="Resource" id="Resource_1hwbd"]
@@ -335,7 +335,7 @@ children = Array[ExtResource("5_yf3cb")]([SubResource("Resource_08p6h"), SubReso
 script = ExtResource("6_ofart")
 id = &"captura_release_1"
 speaker_id = &"rodriguez"
-text_es = "Bueno. Aquí no ha pasa'o na'. El acta dice 'sector sin novedad'."
+text_es = "Bueno. Aquí no ha pasao na'. El acta dice «sector sin novedad»."
 text_en = "Fine. Nothing happened here. The acta says \"sector all clear.\""
 
 [sub_resource type="Resource" id="Resource_l3ruo"]
@@ -348,7 +348,7 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_release_singular"
 speaker_id = &"rodriguez"
-text_es = "Te dejo en el próximo cayo. Y si alguien pregunta, yo 'taba mirando pa'l otro la'o."
+text_es = "Te dejo en el próximo cayo. Y si alguien pregunta, yo 'taba mirando pa'l otro lao."
 text_en = "I'll drop you at the next cay. And if anyone asks, I was looking the other way."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_l3ruo")])
 
@@ -361,7 +361,7 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_release_plural"
 speaker_id = &"rodriguez"
-text_es = "Los dejo en el próximo cayo. Y si alguien pregunta, yo 'taba mirando pa'l otro la'o."
+text_es = "Los dejo en el próximo cayo. Y si alguien pregunta, yo 'taba mirando pa'l otro lao."
 text_en = "I'll drop you all at the next cay. And if anyone asks, I was looking the other way."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_xmxjy")])
 
@@ -696,7 +696,7 @@ text_en = "Let it be recorded that the correspondence was returned to its bearer
 script = ExtResource("6_ofart")
 id = &"captura_trato_pagado_singular"
 speaker_id = &"rodriguez"
-text_es = "Y ese sobre guárdalo, que lo de la maestra ya 'tá paga'o. Una vez es una vez."
+text_es = "Y ese sobre guárdalo, que lo de la maestra ya 'tá pagao. Una vez es una vez."
 text_en = "And put that envelope away: what I owed the teacher is paid. Once is once."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
@@ -705,7 +705,7 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 script = ExtResource("6_ofart")
 id = &"captura_trato_pagado_plural"
 speaker_id = &"rodriguez"
-text_es = "Y ese sobre guárdenlo, que lo de la maestra ya 'tá paga'o. Una vez es una vez."
+text_es = "Y ese sobre guárdenlo, que lo de la maestra ya 'tá pagao. Una vez es una vez."
 text_en = "And put that envelope away, all of you: what I owed the teacher is paid. Once is once."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])

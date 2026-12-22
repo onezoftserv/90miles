@@ -90,7 +90,7 @@ What that means for one player starting full at dawn: thirst lasts 1.15 days (�
 - **The hut note** on the sandbar, a sign left by an earlier balsero, says where Florida is, what the raft takes, and to set off at night or in a squall.
 - **The raft chip** (`la-travesia`) sits under the meters whenever the party has a raft, ashore and at sea: "Balsa 70/120", a pip per fitting (clavazón, defensas, toldo) and a thin bar; cream, orange under 50 (the launch warns) and red under 30 (the launch is refused). At sea the crossing's strip leaves the integrity to it and shows only the leg's track.
 - **Teammates** sit top right, one block each: the name, a chip in their clothing colour, a small health bar over a thinner thirst bar (`la-travesia`) and their state ("Caído", "Muerto", "Desconectado").
-- **The strip** keeps its slots. Small digits give a stack's count or a tool's uses (orange on the last use), the number key shows only on the selected slot, a slot whose use would be refused now is dimmed, and the mouse gets a tooltip with the item and its verb.
+- **The strip** keeps its slots. Small digits give a stack's count or a tool's uses (orange on the last use), the number key shows only on the selected slot, a slot whose use would be refused now is dimmed, and the mouse gets a tooltip with the item and its verb. When something would not fit, the thing's own prompt says so before the press ("No te cabe: suelta algo.", "Pesa mucho: suelta algo."), and clean water from a well, a catcher or a still is drunk on the spot (`no-te-cabe`, 2026-12-22).
 
 ## 5. Weather and time
 
@@ -309,7 +309,7 @@ Decided: multiple endings, based on who you saved and how.
 
 Survivors are the players and companions who reach land. The first match wins, in this order: *Devuelto*, *Los que se quedan*, *El Niño*, *Solo*, *Todos*, *Los que llegamos*. A solo player who met nobody gets *Solo*; one who brings a companion to land can get *Todos*.
 
-**Los que se quedan** (`los-que-se-quedan`, 2026-12-22). Rosita asks the party to stay, and they can. Once the hurricane has passed and someone has slept a day in the family's bed, the empty chair on the porch takes a 4 s hold ("Quedarte a vivir aquí (se acaba el viaje)"). In co-op it takes every living player's own hold, and walking away takes the word back. The run counts and banks its islands' points, but the Experiencia level does not move: it is neither a win nor a death. Every companion alive has a line at the table and whoever was lost leaves a plate that stays full. The epilogue lines below do not show in it.
+**Los que se quedan** (`los-que-se-quedan`, 2026-12-22). Rosita asks the party to stay, and they can. Once the hurricane has passed and someone has slept a day in the family's bed, the empty chair on the porch takes a 4 s hold ("Quedarse a vivir aquí (se acaba el viaje)"). In co-op it takes every living player's own hold, and walking away takes the word back. The run counts and banks its islands' points, but the Experiencia level does not move: it is neither a win nor a death. Every companion alive has a line at the table and whoever was lost leaves a plate that stays full. The epilogue lines below do not show in it.
 
 **Endings read** (`lo-ganado`, 2026-12-22). The profile keeps the endings whose scene its player has read. The Recuerdos page turns to "Finales": those by name, the others as "¿?" with how each is reached. The run summary names the ending and counts them, shows what the run won right under the players, ends on one thing to try next, and opens Recuerdos before "Otra vez".
 

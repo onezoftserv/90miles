@@ -23,7 +23,7 @@ text_en = "Thirst is already knocking on my door."
 script = ExtResource("3_dl")
 id = &"meter_thirst_50_3"
 speaker_id = &"player"
-text_es = "La vieja de al la'o diría: «¡Toma agua, que el sol no perdona!»"
+text_es = "La vieja de al lao diría: «¡Toma agua, que el sol no perdona!»"
 text_en = "The old lady next door would say: \"Drink water, the sun doesn't forgive!\""
 emotion = 5
 
@@ -83,7 +83,7 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_hunger_50_3"
 speaker_id = &"player"
-text_es = "«¡Con el estómago vacío no se llega a ningún la'o!», diría la vieja."
+text_es = "«¡Con el estómago vacío no se llega a ningún lao!», diría la vieja."
 text_en = "\"Nobody gets anywhere on an empty stomach!\" the old lady would say."
 
 [sub_resource type="Resource" id="State_hunger_50"]
@@ -281,7 +281,7 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"meter_morale_25_2"
 speaker_id = &"player"
-text_es = "Tengo el ánimo por el piso. Hace falta candela, o alguien al la'o."
+text_es = "Tengo el ánimo por el piso. Hace falta candela, o alguien al lao."
 text_en = "My spirits are on the floor. I need a fire, or someone beside me."
 emotion = 2
 

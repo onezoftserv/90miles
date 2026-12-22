@@ -30,6 +30,11 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 
 
+## no-te-cabe: a coconut, while it has any.
+func bag_item(_by: Node) -> StringName:
+	return COCONUT_ID if coconuts > 0 else &""
+
+
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or coconuts <= 0 or player.inventory.add(COCONUT_ID, 1) <= 0:

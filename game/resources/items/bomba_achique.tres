@@ -21,7 +21,7 @@ scope = 2
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon")
-description_es = "Una bomba de achique de palanca y su cubo. Con alguien a bordo que la lleve, los huecos hunden la embarcación la mitad de rápido y el chubasco pega menos: el agua que entra, sale."
+description_es = "Una bomba de achique de palanca y su cubo. Con alguien a bordo que la lleve, los huecos hunden la embarcación la mitad de rápido y la turbonada pega menos: el agua que entra, sale."
 description_en = "A lever bilge pump and its bucket. With someone aboard carrying it, leaks sink the vessel half as fast and the squall hits less: the water that comes in goes out."
 category = 3
 short_name_es = "bomba"

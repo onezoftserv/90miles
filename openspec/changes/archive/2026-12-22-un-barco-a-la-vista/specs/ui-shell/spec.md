@@ -21,7 +21,7 @@ When this peer's island is a chain variant with a landing line, or a standard is
 #### Scenario: Solo lands on the shipwreck reef
 - **GIVEN** a 1-player run, offline, landing on the standard `wreck_freighter`, with the freighter out of the picture to the east
 - **WHEN** the island has loaded and the HUD steps
-- **THEN** the player says "Allá pa'l este se ve un carguero trepa'o en el arrecife. Ahí adentro algo bueno tiene que quedar." once
+- **THEN** the player says "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar." once
 
 ## ADDED Requirements
 

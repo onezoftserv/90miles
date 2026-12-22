@@ -9,7 +9,7 @@ flag = &"balseros_robados"
 closed = true
 sorrow = 5.0
 sight_line = PackedStringArray("Son los del cayo, los que ustedes robaron. Ya los vieron.", "The ones you robbed on the cay. They've seen you.")
-lost_line = PackedStringArray("Reman pa'l otro la'o sin mirar pa'cá. Con razón.", "They row the other way without looking over. Fair enough.")
+lost_line = PackedStringArray("Reman pa'l otro lao sin mirar pa'cá. Con razón.", "They row the other way without looking over. Fair enough.")
 
 [sub_resource type="Resource" id="Mood_helped"]
 script = ExtResource("2_mood")

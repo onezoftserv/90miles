@@ -9,7 +9,7 @@ extends GutTest
 
 const LETTER: StringName = &"carta_de_caridad"
 const FLAG: StringName = &"captura_trato"
-const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "saca'o", "pasa'o", "paga'o"]
+const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "sacao", "pasao", "pagao"]
 const STAR_ES: String = "Esa noche, en su puente, Rodríguez abre el libro viejo de la maestra y dibuja una estrellita en el margen, como las que ella les ponía a los que aprendían."
 const STAR_EN: String = "That night on his bridge, Rodríguez opens his teacher's old book and draws a little star in the margin, like the ones she gave the students who learned."
 const BOAT_ES: String = "Esta vez no hay letra que valga: en este barco nadie estudió con la maestra Caridad."

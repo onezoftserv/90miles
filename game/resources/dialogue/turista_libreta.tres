@@ -8,7 +8,7 @@
 script = ExtResource("3_line")
 id = &"turista_met_1"
 speaker_id = &"player"
-text_es = "Hay un canadiense colora'o como langosta en el manglar, con un teléfono de satélite y una rayita. Espera la toalla."
+text_es = "Hay un canadiense colorao como langosta en el manglar, con un teléfono de satélite y una rayita. Espera la toalla."
 text_en = "There's a Canadian red as a lobster in the mangrove, with a satellite phone and one bar. He's waiting for his towel."
 
 [sub_resource type="Resource" id="State_met"]

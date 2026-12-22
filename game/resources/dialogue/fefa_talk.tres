@@ -45,7 +45,7 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"fefa_chat_2"
 speaker_id = &"fefa"
-text_es = "A Mirta no le compres pesca'o sin probarlo. Bueno es, pero ella le echa sal como si al mar le faltara."
+text_es = "A Mirta no le compres pescao sin probarlo. Bueno es, pero ella le echa sal como si al mar le faltara."
 text_en = "Don't buy fish from Mirta without tasting it. It's good, but she salts it as if the sea were short of it."
 emotion = 5
 

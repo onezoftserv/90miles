@@ -16,7 +16,7 @@ text_en = "Hold it there. Hands where I can see them: my last visitor took three
 script = ExtResource("3_line")
 id = &"mirta_greet_2"
 speaker_id = &"mirta"
-text_es = "Mirta. Seco pesca'o al sol, lejos del inspector. Él dice que el sol es del Estado; yo digo que entonces que venga a virar los pargos."
+text_es = "Mirta. Seco pescao al sol, lejos del inspector. Él dice que el sol es del Estado; yo digo que entonces que venga a virar los pargos."
 text_en = "Mirta. I dry fish in the sun, far from the inspector. He says the sun belongs to the State; I say then let him come and turn the snappers."
 emotion = 5
 
@@ -36,7 +36,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_1"), SubReso
 script = ExtResource("3_line")
 id = &"mirta_chat_1"
 speaker_id = &"mirta"
-text_es = "En la bodega me tocaba un pesca'o al mes, por la libreta. Aquí cojo veinte al día y nadie me da un cuño."
+text_es = "En la bodega me tocaba un pescao al mes, por la libreta. Aquí cojo veinte al día y nadie me da un cuño."
 text_en = "At the bodega I was due one fish a month, by the ration book. Out here I catch twenty a day and nobody stamps a thing."
 emotion = 5
 
@@ -44,7 +44,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"mirta_chat_2"
 speaker_id = &"mirta"
-text_es = "La sal la saco yo misma de la poceta. Es lo único que en este país nunca ha falta'o: agua sala'."
+text_es = "La sal la saco yo misma de la poceta. Es lo único que en este país nunca ha faltao: agua salá."
 text_en = "I rake the salt myself from the rock pool. The one thing this country never ran short of: salt water."
 emotion = 5
 
@@ -52,7 +52,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"mirta_chat_3"
 speaker_id = &"mirta"
-text_es = "Mi hermana 'tá en Hialeah. Me escribe que allá el pesca'o viene en cajita y sin ojos. Qué tristeza de pesca'o."
+text_es = "Mi hermana 'tá en Hialeah. Me escribe que allá el pescao viene en cajita y sin ojos. Qué tristeza de pescao."
 text_en = "My sister's in Hialeah. She writes that over there the fish comes in a little box, with no eyes. What a sad sort of fish."
 emotion = 6
 
@@ -60,7 +60,7 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"mirta_chat_4"
 speaker_id = &"mirta"
-text_es = "Tú amarra bien y sal de madrugá'. El que sale apura'o al mediodía, el sol se lo cobra."
+text_es = "Tú amarra bien y sal de madrugá. El que sale apurao al mediodía, el sol se lo cobra."
 text_en = "You lash it tight and leave before dawn. Whoever rushes off at midday, the sun sends him the bill."
 
 [sub_resource type="Resource" id="State_chat"]

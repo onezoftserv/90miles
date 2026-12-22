@@ -220,3 +220,8 @@ func test_alone_nobody_is_waited_for() -> void:
 	assert_eq(keeper.local_state(), S.WAIT)
 	assert_eq(keeper.waiting_text(), "")
 	assert_false(keeper.party_waits(true))
+	# Every line a player on their feet may read names its button, whatever is missing (a hurricane too).
+	for note: int in RestKeeper.PARTY_KEYS:
+		var line: String = HudText.load_default().line(RestKeeper.PARTY_KEYS[note]) % [2, 3, "R"]
+		assert_string_starts_with(line, "2 de 3 descansan. [R] ")
+	assert_true(RestKeeper.PARTY_KEYS.has(N.WAIT_STORM), "out in the hurricane they are sent under a roof")
