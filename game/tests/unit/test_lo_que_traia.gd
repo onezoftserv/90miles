@@ -192,3 +192,67 @@ func test_a_nudge_does_not_freshen_rotten_food() -> void:
 	var crab: WorldItem = session.spawn_pickup(&"crab_raw", 1, HOME + Vector2(48.0, 0.0))
 	crab.spoil_left_s = 0.0
 	assert_eq(_nudge(crab).spoil_left_s, 0.0)
+
+
+# --- 4: what falls out when the belt leaves ------------------------------------------------------
+
+# Belt in slot 0 and every other pocket filled; `last` sits in the last one. Then the belt goes.
+func _give_away_the_belt(last: InventorySlot) -> void:
+	_wear_belt()
+	for i: int in range(1, me.inventory.slots.size() - 1):
+		me.inventory.slots[i] = _stack(&"snare", 1)
+	me.inventory.slots[me.inventory.slots.size() - 1] = last
+	var other := Inventory.new()
+	add_child_autofree(other)
+	assert_true(me.inventory.hand_unit(0, other))
+	assert_eq(me.inventory.slots.size(), 12)
+
+
+func test_a_tool_that_falls_keeps_its_uses() -> void:
+	var machete := _stack(&"machete", 1)
+	machete.uses_left = 2
+	_give_away_the_belt(machete)
+	var lying := _laid(&"machete")
+	assert_not_null(lying)
+	assert_eq(lying.uses_left, 2)
+
+
+func test_rotten_food_that_falls_stays_rotten() -> void:
+	var crab := _stack(&"crab_raw", 1)
+	crab.spoil_left_s = 0.0
+	_give_away_the_belt(crab)
+	var lying := _laid(&"crab_raw")
+	assert_not_null(lying)
+	assert_eq(lying.spoil_left_s, 0.0)
+
+
+func test_a_bundle_stays_sealed_and_carried_and_a_loose_stack_falls() -> void:
+	var jaba := _stack(JABA, 1)
+	jaba.bundle = [_stack(&"rope", 2)] as Array[InventorySlot]
+	_give_away_the_belt(jaba)
+	var kept: Array[InventorySlot] = me.inventory.slots.filter(func(slot: InventorySlot) -> bool: return slot.item_id == JABA)
+	assert_eq(kept.size(), 1, "the jaba is still carried")
+	if not kept.is_empty():
+		assert_eq(kept[0].bundle.size(), 1, "with what is inside")
+	assert_null(_laid(JABA))
+	assert_null(_laid(&"rope"), "nothing came out of it")
+	assert_not_null(_laid(&"snare"), "a loose stack fell instead")
+
+
+func test_with_every_pocket_a_bundle_one_is_laid_as_what_it_holds() -> void:
+	_wear_belt()
+	for i: int in range(1, me.inventory.slots.size()):
+		var jaba := _stack(JABA, 1)
+		jaba.bundle = [_stack(&"rope", 1)] as Array[InventorySlot]
+		me.inventory.slots[i] = jaba
+	var last: InventorySlot = me.inventory.slots[13]
+	last.bundle[0] = _stack(&"machete", 1)
+	last.bundle[0].uses_left = 2
+	var other := Inventory.new()
+	add_child_autofree(other)
+	assert_true(me.inventory.hand_unit(0, other))
+	assert_null(_laid(JABA), "no empty jaba that never opens")
+	assert_not_null(_laid(&"cloth"), "what opening it leaves")
+	var lying := _laid(&"machete")
+	assert_not_null(lying)
+	assert_eq(lying.uses_left, 2)

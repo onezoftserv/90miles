@@ -7,7 +7,8 @@ extends Node
 signal changed
 ## remainder-drop: `count` of `item_id` had no room when it arrived as a remainder or from an item's
 ## use (the weight or the slots). Whoever owns the inventory decides where it goes; the body lays it at its feet.
-signal overflowed(item_id: StringName, count: int)
+## `uses` and `spoil_left_s` are what the units carry, as `add` takes them (below 0: fresh).
+signal overflowed(item_id: StringName, count: int, uses: int, spoil_left_s: float)
 
 ## jaba-amarra: a replicated bundle is read up to this many stacks, whatever a message says.
 const BUNDLE_NET_MAX: int = 8
@@ -70,7 +71,8 @@ func _extra_slots(skip: int) -> int:
 
 
 # el-cinto: grows or shrinks the slots by what worn gear adds now against what it added. A stack in a slot that goes moves to the first
-# empty slot that stays (worn flag and all); one with nowhere to go overflows, to be laid at the
+# empty slot that stays (worn flag and all); one with nowhere to go overflows (a sealed bundle stays
+# and a loose stack goes in its place), to be laid at the
 # player's feet (taking the belt off is refused before that can happen: `wear`).
 func _refit() -> void:
 	if _refitting:
@@ -95,11 +97,36 @@ func _refit() -> void:
 			if free >= 0:
 				slots[free] = stack
 				continue
-			overflowed.emit(stack.item_id, stack.count)
-			for inner: InventorySlot in stack.bundle:
-				overflowed.emit(inner.item_id, inner.count)
+			# jaba-amarra: a bundle stays carried, whole, and a loose stack goes in its place.
+			var loose: int = _last_loose() if not stack.bundle.is_empty() else -1
+			if loose >= 0:
+				_overflow(slots[loose])
+				slots[loose] = stack
+			else:
+				_overflow(stack)
 	changed.emit()
 	_refitting = false
+
+
+# The last stack that is neither worn nor a sealed bundle, or -1.
+func _last_loose() -> int:
+	for i: int in range(slots.size() - 1, -1, -1):
+		if not slots[i].is_empty() and not slots[i].worn and slots[i].bundle.is_empty():
+			return i
+	return -1
+
+
+# Lays `stack` out of the bag as it is. No pick-up carries a bundle: with no loose stack to go in its
+# place, what is inside is laid with what opening it would leave.
+func _overflow(stack: InventorySlot) -> void:
+	if stack.bundle.is_empty():
+		overflowed.emit(stack.item_id, stack.count, stack.uses_left, stack.spoil_left_s if spoils(stack.item_id) else -1.0)
+		return
+	for inner: InventorySlot in stack.bundle:
+		_overflow(inner)
+	var item := item_for(stack.item_id)
+	var kind: JabaTuning = item.bundle_kind if item != null and item.bundle_kind != null else JabaTuning.standard()
+	overflowed.emit(kind.leaves_item_id, 1, -1, -1.0)
 
 
 func _first_empty() -> int:
@@ -566,7 +593,7 @@ func spend_use(index: int) -> void:
 	elif item.durability > 0:
 		slot.uses_left = item.durability
 	if leaves_remainder(item) and add(item.remainder_item_id, 1) < 1:
-		overflowed.emit(item.remainder_item_id, 1)
+		overflowed.emit(item.remainder_item_id, 1, -1, -1.0)
 	changed.emit()
 
 

@@ -425,7 +425,7 @@ func _finish(recipe: RecipeData) -> bool:
 			inventory.from_net(before)
 			return false
 		if short > 0:
-			inventory.overflowed.emit(recipe.output_item_id, short)
+			inventory.overflowed.emit(recipe.output_item_id, short, -1, -1.0)
 	# el-manual "Te tiro un cabo": a lent recipe has one make fewer (a raft job spends it when it opens).
 	if oficio != null:
 		oficio.spend(recipe.id)
