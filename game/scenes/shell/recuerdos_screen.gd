@@ -2,7 +2,7 @@ class_name RecuerdosScreen
 extends Control
 ## los-recuerdos, la-experiencia: the "Recuerdos" page of the title screen. It shows what carries
 ## from one run to the next on this install: the Experiencia level and its line, the runs, landings
-## and furthest island, and every keepsake file, opened or not. An opened keepsake is chosen for the
+## and furthest mile, and every keepsake file, opened or not. An opened keepsake is chosen for the
 ## next run with a press (at most two; a press on a chosen one puts it back), saved in the profile
 ## at once. A closed one shows how it opens. The list is read from the keepsake files, so a new
 ## keepsake shows with no script change. Volver and Esc go back; the shell decides where.
@@ -30,7 +30,7 @@ const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
 const ONE_LEVEL: String = "un nivel"
 const LEVELS: String = "%s niveles"
 const COUNT_WORDS: PackedStringArray = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
-const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Isla más lejana: %d"
+const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Milla más lejana: %d de %d"
 ## la-bitacora: the creature album's count, after the record.
 const ALBUM_PART: String = " · Álbum: %d de %d"
 const RECORD_NONE: String = "Todavía no has salido al mar."
@@ -111,7 +111,7 @@ func show_profile(shown: Perfil) -> void:
 	var tuning := Experiencia.tuning()
 	level.text = Habla.t(LEVEL_LINE) % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level)]
 	level.text += "\n" + easing_text(shown.experiencia_level)
-	record.text = Habla.t(RECORD_LINE) % [shown.runs, shown.landings, shown.best_island] if shown.runs > 0 else RECORD_NONE
+	record.text = Habla.t(RECORD_LINE) % [shown.runs, shown.landings, shown.best_mile, Journey.total_miles()] if shown.runs > 0 else RECORD_NONE
 	var album_total: int = AlbumKeeper.total_kinds()
 	if shown.runs > 0 and not shown.album_seen.is_empty() and album_total > 0:
 		record.text += Habla.t(ALBUM_PART) % [mini(shown.album_seen.size(), album_total), album_total]

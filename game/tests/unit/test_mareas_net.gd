@@ -107,10 +107,14 @@ func test_the_flood_catches_a_clients_player_on_the_host() -> void:
 	theirs.meters.energy = 80.0
 	host.body(CoopSession.HOST_ID).meters.energy = 80.0
 	watch_signals(keeper)
+	var told: Array[StringName] = []
+	_keeper(client).caught_me.connect(func(swept: StringName) -> void: told.append(swept))
 	host.climate.time_of_day_s = tuning.turns_s[1] + 0.5
 	client.climate.time_of_day_s = tuning.turns_s[1] + 0.5
 	keeper.step()
 	assert_signal_emit_count(keeper, "caught", 1)
+	assert_signal_not_emitted(keeper, "caught_me", "it was not the host's player")
+	assert_true(await wait_until(func() -> bool: return told == ([&""] as Array[StringName]), TIMEOUT_S), "la-cueva-avisa: the client hears that it was caught")
 	assert_almost_eq(theirs.meters.energy, 80.0 + tuning.caught_meters[DataEnums.Meter.ENERGY], 0.5, "the one in the chamber pays")
 	assert_almost_eq(host.body(CoopSession.HOST_ID).meters.energy, 80.0, 0.5, "the one on the shore does not")
 	# The client's own keeper never charges anyone: it only redraws.

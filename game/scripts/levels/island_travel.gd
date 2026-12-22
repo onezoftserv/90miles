@@ -326,6 +326,15 @@ func departure_choice() -> StringName:
 	return next_heading()
 
 
+## hasta-donde-llegaste: miles from Cuba `progress` (0 to 1) of the way through the crossing that leaves this
+## island; the island's own mile on the way to or from an off-graph cay, which is no mile further.
+func mile_at_sea(progress: float) -> int:
+	var here: int = history.current_index()
+	if island == null or island.layout.off_graph or secret_detour():
+		return Journey.mile_at(here)
+	return Journey.mile_between(here, progress)
+
+
 ## Whether the island the party is on is the journey's island at its index (los-rumbos: one its stop
 ## may hold).
 func on_journey() -> bool:
