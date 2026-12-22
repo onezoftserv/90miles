@@ -39,7 +39,7 @@ The player SHALL move on land with WASD/left stick at 4 tiles/s walking, 6 runni
 - **THEN** their stealth state is visible
 
 ### Requirement: Swimming
-The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float and drifts with current. On an island a player who runs out of energy in the water SHALL be winded: they float with their strokes ignored until they have their breath back ("A float keeps its breather"), then swim again; reaching land ends it at once. A rider on a crossing is never winded (the crossing runs its own swim). Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
+The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float: in deep or brackish water they drift with the current; in the shallows they stand on the bottom, no current carries them, and they wade the way they hold at the crawl's 1 tile/s. On an island a player who runs out of energy where they cannot stand SHALL be winded: they float with their strokes ignored until they have their breath back ("A float keeps its breather"), then swim again; reaching land or the shallows ends it at once. A rider on a crossing is never winded (the crossing runs its own swim). Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
 
 #### Scenario: Exhausted swimmer
 - GIVEN a player swimming with energy 3
@@ -51,6 +51,12 @@ The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/
 - WHEN 1 s passes
 - THEN they float and only the current moves them
 - AND about 22 s later they have 25 energy and swim the way they hold
+
+#### Scenario: Solo, spent at the water's edge
+- GIVEN one offline player standing in the shallows, holding interact on the raft they are building, with energy 0
+- WHEN 10 s pass
+- THEN they are where they were
+- AND holding a direction moves them 1 tile/s
 
 ### Requirement: Interaction
 The player SHALL interact with one interactable within reach (1.5 tiles, "The interact reach") via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within reach that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within reach and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.

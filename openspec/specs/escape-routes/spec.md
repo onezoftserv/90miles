@@ -982,12 +982,17 @@ When the host refuses to start a route for a player, it SHALL tell that player t
 - **THEN** the row reads "Sin candela al lado no te ven."
 
 ### Requirement: A found route's hint
-When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of 50 glyphs, 6 s each. A route SHALL be told once per island. A route with no hint SHALL show nothing.
+When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of 50 glyphs, 6 s each, as few as hold it and about as long as each other, so none is left with a last word alone. A route SHALL be told once per island. A route with no hint SHALL show nothing.
 
 #### Scenario: The pod at dawn
 - **GIVEN** exactly one offline player on an island offering the dolphins
 - **WHEN** they find the pod at dawn
 - **THEN** the notice row shows "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
+
+#### Scenario: A line one word too long
+- **GIVEN** exactly one offline player and a line one word longer than a page
+- **WHEN** it shows
+- **THEN** its two pages are about as long as each other, broken at the end of a sentence when one lies near
 
 ### Requirement: Rolled routes on a drawn island
 A drawn island MAY list rolled route rows (`IslandLayoutData.route_rows`, each a `ChainRouteEntryData`). Each row's carrier `chance` SHALL be rolled once for the run's own island, with dice seeded by the island's hash (el-nido's carrier roll), so every peer offers the same routes with nothing sent. Rolled routes are offered after the island's `route_ids`. The island as drawn (run seed 0) SHALL offer its `route_ids` alone. A row that is always offered, or whose chance is not between 0 and 1, is a content error.

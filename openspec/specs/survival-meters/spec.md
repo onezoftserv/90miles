@@ -1438,7 +1438,7 @@ A swimmer cut where a waterspout comes down in a crossing SHALL lose the same he
 - **THEN** the swimmer is dead, the cause is `waterspout` and its label is "la tromba"
 
 ### Requirement: Waiting for the dark
-By dawn, day or dusk, while the island's raft is built and a patrol boat would see it launch (the rule of the goal row's "Espera la noche pa' zarpar"), a player SHALL be able to lie down with the rest button on a shaded land cell and wait. In the siesta hours the siesta comes first. The wait gives nothing and takes nothing of its own: thirst, hunger, the weather, the patrols and every other clock run through the same seconds. It needs no teammate: one offline player waits alone.
+By dawn, day or dusk, while the island's raft is built and a patrol boat would see it launch (the rule of the goal row's "Espera la noche pa' zarpar"), a player SHALL be able to lie down with the rest button on a shaded land cell and wait. In the siesta hours the siesta comes first. The wait gives nothing and takes nothing of its own: thirst, hunger, the weather, the patrols and every other clock run through the same seconds. It needs no teammate: one offline player waits alone. Outside the hours of siesta, wait and sleep, the refusal says when: before noon how long until the siesta, after it how long until night.
 
 #### Scenario: Solo waits out the day
 - **GIVEN** one offline player at 08:00 in shade with the raft built and a boat that would see it launch
@@ -1453,12 +1453,17 @@ By dawn, day or dusk, while the island's raft is built and a patrol boat would s
 #### Scenario: Nothing to wait for
 - **GIVEN** one offline player at 08:00 in shade with no raft built
 - **WHEN** they press rest
-- **THEN** they stay on their feet and read "No es hora de siesta ni de dormir."
+- **THEN** they stay on their feet and read "Todavía no: la siesta empieza en 4h."
 
 #### Scenario: Too thirsty to wait
 - **GIVEN** one offline player waiting for the dark
 - **WHEN** their thirst comes down to 20
 - **THEN** they get up, before the thirst costs any health
+
+#### Scenario: Too late for a siesta
+- **GIVEN** one offline player at 17:30 in shade with no raft built
+- **WHEN** they press rest
+- **THEN** they stay on their feet and read "Todavía no: se duerme de noche (en 3h)."
 
 ### Requirement: The health still to be lost
 The Salud bar SHALL draw the last part of its fill dark: the whole points of health that the bleeding, the draining statuses and the losses spread over time on that body will still take if nothing changes. Bleeding and draining statuses stop at 1 health, so they never owe that last point; a loss spread over time can owe the whole bar. The host works the number out and syncs it to every peer. A cure takes its share off at once. With exactly 1 player, offline, the bar shows the same and nothing is sent.

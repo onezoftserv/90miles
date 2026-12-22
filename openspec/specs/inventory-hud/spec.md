@@ -719,12 +719,12 @@ A built raft's launch prompt SHALL add a line with its integrity and maximum as 
 - **THEN** the fittings read "Cajón · Clavazón · Defensas" and "Farol · Fogón de lata · +4"
 
 ### Requirement: Raft work list
-Pressing interact at a built raft's work point with no job open SHALL open the raft's list where the crafting list opens: the raft's state line (and its fittings' line when it has any), then every known mend and fitting recipe by Spanish name, with carried/needed counts as on the workbench list. A row the raft cannot take now (at its maximum, a fitting it has) is dimmed, and choosing it shows a Spanish reason and sends nothing; another starts that job. Solo the same.
+Pressing interact at a built raft's work point with no job open SHALL open the raft's list where the crafting list opens: the raft's state line (and its fittings' line when it has any), then every known mend and fitting recipe by Spanish name, the mend first and highlighted while the raft is under its maximum, with carried/needed counts as on the workbench list. A row the raft cannot take now (at its maximum, a fitting it has) is dimmed, and choosing it shows a Spanish reason and sends nothing; another starts that job. Solo the same.
 
 #### Scenario: Solo opens the raft's list on the coast cay
 - **GIVEN** a solo player at the work point of a beached raft at 48 of 100 with no fittings, carrying 4 nails, 1 driftwood and 1 rope
 - **WHEN** they press E
-- **THEN** the list's head reads "Balsa 48/100", its rows read "Clavazón", "Defensas", "Remiendo" and "Toldo", and with "Clavazón" highlighted it shows "4/4 Clavos"
+- **THEN** the list's head reads "Balsa 48/100", the mend is its first row and highlighted, "Clavazón", "Defensas" and "Toldo" follow in that order, and with "Clavazón" highlighted it shows "4/4 Clavos"
 
 #### Scenario: A whole raft refuses a mend
 - **GIVEN** a solo player at the work point of a raft at 100 of 100
@@ -1284,17 +1284,23 @@ When the local player lets go of interact within 0.5 s of pressing it on somethi
 - **THEN** no such notice shows and the fire is built with the button up
 
 ### Requirement: A thief is named
-When a creature takes an item out of a player's bag, the HUD of that player alone SHALL show on the notice row, as an alert, which creature took it and what it took ("Gaviota te llevó: Coco."). The host tells the robbed player's peer; a theft from the ground shows nothing. Solo the same.
+When a creature takes an item out of a player's bag, the HUD of that player alone SHALL show on the notice row, as an alert, which creature took it and what it took ("Gaviota te llevó: Coco."). The first theft of each kind of thief in a run adds how to keep the next one, from the creature's data (`theft_tip`), when it has one. The host tells the robbed player's peer; a theft from the ground shows nothing. Solo the same.
 
 #### Scenario: Solo, a gull and the coconut
 - **GIVEN** one offline player working with a coconut in the bag
 - **WHEN** a seagull swoops and takes it
-- **THEN** the notice reads "Gaviota te llevó: Coco."
+- **THEN** the notice reads "Gaviota te llevó: Coco. Espántala primero, o lleva la comida en una jaba amarrá."
+- **AND** the next coconut a gull takes reads "Gaviota te llevó: Coco." alone
 
 #### Scenario: A client is robbed
 - **GIVEN** a host and a client
 - **WHEN** a seagull takes the client's coconut
 - **THEN** the client's notice names it and the host's shows nothing
+
+#### Scenario: What the gull's card says is what it does, solo
+- **GIVEN** one offline player with a coconut in the last slot of the bag, another item selected, 4 tiles from a gull's nest, and then the same coconut in a tied bundle
+- **WHEN** the gull looks for food
+- **THEN** it takes the loose one and leaves the bundle, as its card and the libreta's note say
 
 ### Requirement: A keepsake's card says its effect
 The item card of a keepsake that has no description SHALL show the keepsake's effect in the player's language, in the place of the description. Solo the same.
