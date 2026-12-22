@@ -9,6 +9,9 @@ extends Control
 ## No NPC travels with the party yet (JOIN_PARTY is not interpreted and nothing follows a player):
 ## until that is built the list is empty and the badges hide.
 
+## The widest a badge grows for its need: from the left column to the notes' (LibretaCard, x 200).
+const MAX_WIDTH_PX: float = 194.0
+
 var session: CoopSession = null
 var tuning: CompanionBadgeTuning = null
 ## Hidden while a screen is over the run, and while La captura is staged.
@@ -133,7 +136,10 @@ func badges_rect() -> Rect2:
 	var count: int = badge_count()
 	if count == 0 or not visible:
 		return Rect2()
-	return Rect2(_top_left, Vector2(_width, count * tuning.badge_height_px + (count - 1) * tuning.gap_px))
+	var width: float = 0.0
+	for row: Control in _badges:
+		width = maxf(width, row.size.x if row.visible else 0.0)
+	return Rect2(_top_left, Vector2(width, count * tuning.badge_height_px + (count - 1) * tuning.gap_px))
 
 
 func _layout() -> void:
@@ -142,5 +148,6 @@ func _layout() -> void:
 	for i: int in _badges.size():
 		var row := _badges[i] as CompanionBadge
 		row.position = _top_left + Vector2(0.0, i * (tuning.badge_height_px + tuning.gap_px))
-		row.size = Vector2(_width, tuning.badge_height_px)
+		# lo-que-se-lee-entero: a need longer than the column shows whole, short of the notes' column.
+		row.size = Vector2(maxf(_width, minf(row.wanted_width(), MAX_WIDTH_PX)), tuning.badge_height_px)
 		row.place()

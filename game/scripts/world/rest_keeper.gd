@@ -120,7 +120,8 @@ const HINT_EVERY_S: float = 0.25
 const SLEPT_EPSILON_S: float = 0.001
 ## The lines in hud_text.tres (`lines`): one per Note, then the eyes-closed lines and the hints.
 const NOTE_KEYS: Dictionary[int, StringName] = {
-	Note.NOT_TIME: &"rest_not_time",
+	# lo-que-se-lee-entero: after noon it is &"rest_after_siesta" (`_not_time_text`).
+	Note.NOT_TIME: &"rest_before_siesta",
 	Note.NO_SHADE: &"rest_no_shade",
 	Note.NO_FIRE: &"rest_no_fire",
 	Note.THREAT: &"rest_threat",
@@ -342,8 +343,21 @@ func refusal_for(body: PlayerBody) -> Note:
 
 ## The line of `note` in this session's language.
 func note_text(note: int) -> String:
+	if note == Note.NOT_TIME:
+		return _not_time_text()
 	var key: StringName = NOTE_KEYS.get(note, &"")
 	return _texts().line(key, CoopSession.locale_of(_session)) if not key.is_empty() else ""
+
+
+# lo-que-se-lee-entero: "not now" says when: before noon how long the siesta is off, after it how long
+# the night is.
+func _not_time_text() -> String:
+	var locale: String = CoopSession.locale_of(_session)
+	var now_s: float = _session.climate.time_of_day_s if _session != null else 0.0
+	var before: bool = now_s < tuning.siesta_start_s
+	var key: StringName = &"rest_before_siesta" if before else &"rest_after_siesta"
+	var left_s: float = (tuning.siesta_start_s if before else DayClock.NIGHT_START_S) - now_s
+	return _texts().line(key, locale) % DayStrip.span_text(maxf(left_s, 0.0), _texts(), locale)
 
 
 ## "2 de 3 durmiendo" (la-espera: "2 de 3 descansando" for a siesta or a wait), or "" for a party of one.
