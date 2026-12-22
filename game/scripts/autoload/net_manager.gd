@@ -325,10 +325,22 @@ func _on_join_timed_out() -> void:
 		return
 	if request.is_pending():
 		# Answers in the backend's place; the late-failure path takes it from there.
-		request.fail(NetFailure.Reason.TIMED_OUT)
+		request.fail(_silence_of(request), _silence_args(request))
 		return
 	# A host that answers the socket and never says its version is a copy from before versions met.
-	_fail_join(NetFailure.Reason.BUILD_DIFFERS if _met_host else NetFailure.Reason.TIMED_OUT)
+	if _met_host:
+		_fail_join(NetFailure.Reason.BUILD_DIFFERS)
+	else:
+		_fail_join(_silence_of(request), _silence_args(request))
+
+
+# la-invitacion: why nobody answered, as far as the address tells, and its line's arguments.
+func _silence_of(request: NetRequest) -> NetFailure.Reason:
+	return backend.silence_reason(request.target) if backend != null else NetFailure.Reason.TIMED_OUT
+
+
+func _silence_args(request: NetRequest) -> Array:
+	return [request.target.port] if _silence_of(request) == NetFailure.Reason.NO_ANSWER_OUTSIDE else []
 
 
 func _on_backend_join_requested(target: NetJoinTarget) -> void:

@@ -77,6 +77,23 @@ func join(request: NetRequest) -> void:
 		request.fail(NetFailure.Reason.NAME_UNKNOWN)
 
 
+## la-invitacion: a house's address tried from another network can never answer, and a public one needs the
+## host's router.
+func silence_reason(target: NetJoinTarget) -> NetFailure.Reason:
+	if target == null or not NetPeers.is_ip(target.address) or target.address.contains(":"):
+		return NetFailure.Reason.TIMED_OUT
+	if not NetPeers.is_home_address(target.address):
+		return NetFailure.Reason.NO_ANSWER_OUTSIDE
+	if target.address.begins_with("127.") or NetPeers.shares_network(target.address, own_addresses()):
+		return NetFailure.Reason.TIMED_OUT
+	return NetFailure.Reason.HOME_ADDRESS
+
+
+## This computer's addresses on its networks.
+func own_addresses() -> PackedStringArray:
+	return NetPeers.lan_addresses(IP.get_local_interfaces())
+
+
 ## Answers the join by name once its address is known.
 func poll(_delta: float) -> void:
 	if _asking == null:

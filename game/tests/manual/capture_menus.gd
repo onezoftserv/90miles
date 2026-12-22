@@ -91,6 +91,9 @@ func _menus() -> void:
 		join.show_failed()
 		await _frames(6)
 		await _shot("menu_join_failed")
+		join.show_failed(NetManager.failure_text(NetFailure.Reason.NO_ANSWER_OUTSIDE, [7777]))
+		await _frames(6)
+		await _shot("menu_join_outside")
 	shell.back_to_title()
 	await _frames(4)
 	shell.port = 0
@@ -102,6 +105,19 @@ func _menus() -> void:
 			lobby.set_addresses(PackedStringArray([EXAMPLE_ADDRESS, "172.17.0.1"]))
 		await _frames(4)
 		await _shot("menu_lobby_host")
+		lobby.ask_invite()
+		await _frames(4)
+		await _shot("menu_invite")
+		lobby.invite_screen.field.text = "192.168.1.70"
+		lobby.invite_screen.give()
+		await _frames(4)
+		await _shot("menu_invite_wrong")
+		lobby.invite_screen.copy = func(_text: String) -> void: pass
+		lobby.invite_screen.field.text = "203.0.113.5"
+		lobby.invite_screen.give()
+		await _frames(4)
+		await _shot("menu_invite_copied")
+		lobby._on_invite_closed()
 		if lobby.has_method("ask_close"):
 			lobby.set("rematch", true)
 			lobby.show_roster({1: "Yuni", 5: "Papo"} as Dictionary[int, String])

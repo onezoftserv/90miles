@@ -63,7 +63,7 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-text = "Copiar"
+text = "Copiar invitación"
 
 [node name="OtherAddresses" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
@@ -78,8 +78,15 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
 theme_type_variation = &"PanelLabel"
-text = "Eso vale en la misma red. Por internet, abre el puerto UDP 7777 en tu router y da tu IP pública."
+text = "Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego."
 autowrap_mode = 2
+
+[node name="Invite" type="Button" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Desde otra casa"
 
 [node name="Waiting" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
