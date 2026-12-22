@@ -12,7 +12,13 @@
 - [x] 2.4 The cutter by its water line, the lanes it covers kept; the Miami fisherman's cleat and place; the sea of `la_captura`
 - [x] 2.5 `Pier`, `DeckedBoat`, `HullShadow`
 
-## 3. Check
+## 3. Second look
 
-- [x] 3.1 Tests: sizes beside a person, lamps, seats, water lines, docks on every shore, decks, the solo hail from the same place
-- [x] 3.2 Every boat, dock and wreck looked at in the running game by day; the fishing boat, the stranded launch, the smugglers' boat, the cutter, the village's dock and the plane also at night
+- [x] 3.1 Foam, mud and thin rails without an outline, named in the recipes; the rim step and the checks read them
+- [x] 3.2 The drone, the plane, the jet ski with its two riders, the motors, the insides of the open boats, the cabins and their doors drawn again
+- [x] 3.3 A picture of the docks for each side they run to, and their shadow on the water
+
+## 4. Check
+
+- [x] 4.1 Tests: sizes beside a person, lamps, seats, water lines, docks on every shore and their shadows, decks, the plane's and the drone's frames, the solo hail from the same place
+- [x] 4.2 Every boat, dock and wreck looked at in the running game by day; the fishing boat, the stranded launch, the smugglers' boat, the cutter, the village's dock and the plane also at night

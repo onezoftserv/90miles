@@ -32,12 +32,17 @@ A boat drawn on the water SHALL be placed by its water line, a row of its frame 
 - **THEN** the boat turns see-through round them
 
 ### Requirement: A dock runs out over the water
-A dock SHALL be drawn from its decor cell out over the side the nearest water is on, on a shore that faces any of the four sides, with boards at least as deep as a person is tall. Its land end lies flat under everybody's feet; the part over the water stands on piles, sorts with the people round it and turns see-through round a swimmer under it. The cells under it stay what the island made them. Drawing only, the same with exactly 1 player.
+A dock SHALL be drawn from its decor cell out over the side the nearest water is on, on a shore that faces any of the four sides, with boards at least as deep as a person is tall. Each side SHALL have a picture of its own, so the light falls on it from the same corner, and piles SHALL stand only under the part over the water. Its boards throw a hard shadow on that water. Its land end lies flat under everybody's feet; the part over the water stands on piles, sorts with the people round it and turns see-through round a swimmer under it. The cells under it stay what the island made them. Drawing only, the same with exactly 1 player.
 
 #### Scenario: Every shore
 - **GIVEN** a dock on a cell whose nearest water lies one, two or three tiles to the east, to the west, to the north or to the south
 - **WHEN** it is drawn
 - **THEN** it crosses the shore line on that side, with its far end over the water
+
+#### Scenario: The light stays where it is
+- **GIVEN** one offline player at a dock whose water lies to the west
+- **WHEN** it is drawn
+- **THEN** its picture is not the eastern one mirrored, no pile stands on the sand, and its boards' shadow lies on the water and not on its land end
 
 #### Scenario: A solo swimmer under the boards
 - **GIVEN** one offline player swimming where the dock is drawn
@@ -53,6 +58,29 @@ A wrecked boat that lies on an island for good (the sunk tour boat, the river's 
 - **THEN** the player and the cooler are drawn over its deck, and its awning behind them
 
 ## MODIFIED Requirements
+
+### Requirement: Outlines
+Every character, creature, item and structure frame SHALL have a closed 1 px outline: each opaque pixel that touches a transparent pixel on one of its four sides is one of the palette's outline colours. A piece gets it from the pipeline's rim step, not by hand: the step recolours the piece's own edge pixels to outline colours, and grows a 1 px ring only round a piece with no edge ring of its own. Terrain tiles, water, foam, shadows and decals have no outline. Foam, mud and steel rails one pixel thick that are part of a boat's or a dock's own sheet have none either: the sheet's recipe SHALL name each such part by its rows and its colours, and only those colours on those rows may touch a transparent pixel.
+
+#### Scenario: A hand-made icon without its rim
+- **GIVEN** a new item icon whose edge pixels are its fill colour
+- **WHEN** the outline check runs
+- **THEN** it fails and names the file, and after the rim step it passes
+
+#### Scenario: A piece with its own edge keeps its size
+- **GIVEN** a MetroCity frame whose edge ring is a light skin colour
+- **WHEN** the rim step runs
+- **THEN** the edge pixels become outline colours and the figure's bounding box does not grow
+
+#### Scenario: A layered look is outlined as composed
+- **GIVEN** a solo player's look whose hair part, alone, has open edges where the body covers it
+- **WHEN** the outline check runs on the composed frames of that look
+- **THEN** every composed frame has a closed outline and the check passes
+
+#### Scenario: A wake in a launch's sheet
+- **GIVEN** the patrol launch's sheet, whose recipe names the rows and colours of its foam
+- **WHEN** the outline check runs, and runs again with one pixel of foam moved above those rows
+- **THEN** it passes the first time, and the second time it fails and names the pixel
 
 ### Requirement: Patrol boat and dinghy look
 Every peer SHALL draw the patrol boat, while it is in sight, as a launch whose opaque bounds are wider and taller than the raft's frame, seen side-on and mirrored by its heading, with its searchlight starting at the lamp on a post amidships, so the place its light is measured from is over the middle of its hull. Its dinghy, while out, SHALL show with oars: rowed between the boat and the landing by two soldiers in the guard's own looks who sit in it, and lying empty on the landing beach while the squad is ashore, sorted by its own place on the beach. Both are outlined in black.
