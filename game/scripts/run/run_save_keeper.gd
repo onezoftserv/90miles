@@ -111,6 +111,14 @@ func _storm_care_back(run: Dictionary) -> void:
 	var raft := travel.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)) as Raft
 	if raft != null and run.get("raft_tied", false):
 		raft.tie_again()
+	var routes := travel.session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	var carriers: Dictionary = run.get("storm_carriers", {})
+	for id: StringName in carriers:
+		var boat := routes.sightings.get(id) as RouteSighting if routes != null else null
+		if boat != null:
+			var lost: bool = carriers[id]
+			routes.share_care(id, not lost, boat.fed, lost)
+			travel.session.run_record.set_flag(boat.route.storm_lost_flag() if lost else boat.route.storm_tied_flag())
 
 
 # The island counts its stay from its own first frame.
@@ -232,6 +240,7 @@ func _shared_cost() -> Dictionary:
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),
 		"raft_tied": raft != null and raft.tied,
+		"storm_carriers": _storm_carriers(),
 		# seguir-sin-perder: `items` has the pots and the racks in it (a run kept before does not say).
 		"pots_counted": true,
 		"carriers_gone": _carriers_gone(), "raft": raft.integrity if raft != null else 0.0,
@@ -250,6 +259,20 @@ func _carriers_gone() -> Array[StringName]:
 			if is_instance_valid(routes.sightings[id]) and routes.sightings[id].gone:
 				gone.append(id)
 	return gone
+
+
+# seguir-sin-perder: the island's own boats the hurricane decides: {route id: whether the storm took it}
+# (false: tied down). One that only left with its riders, who have not arrived, is in neither.
+func _storm_carriers() -> Dictionary:
+	var out: Dictionary = {}
+	var routes := travel.session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	if routes != null:
+		for route: RouteData in routes.offered:
+			if route.storm_tie and travel.session.run_record.has_flag(route.storm_lost_flag()):
+				out[route.id] = true
+			elif route.storm_tie and travel.session.run_record.has_flag(route.storm_tied_flag()):
+				out[route.id] = false
+	return out
 
 
 # Everything of the players' by item: what they carry, what they put away or gave to something being

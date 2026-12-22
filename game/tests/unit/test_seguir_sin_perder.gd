@@ -7,6 +7,7 @@ const Ciclon := preload("res://tests/unit/test_el_ciclon_solo.gd")
 const RAFT: StringName = &"raft"
 const CAR: StringName = &"almendron"
 const FOGON: StringName = &"raft_fogon"
+const BOAT: StringName = &"bote_familia"
 
 var _shell: GameShell
 var _path: String
@@ -314,6 +315,51 @@ func test_a_raft_tied_down_is_still_tied() -> void:
 			assert_eq(_beached().integrity, hurt, "the storm takes its share once")
 
 
+func _routes() -> IslandRoutes:
+	return _shell.session.get_node(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+
+
+func _boat() -> RouteSighting:
+	return _routes().sightings.get(BOAT) as RouteSighting
+
+
+func _boat_ready() -> bool:
+	return _routes().carrier_ready(GameState.content.get_entry(&"routes", BOAT) as RouteData)
+
+
+func _boat_flag(lost: bool) -> bool:
+	var route: RouteData = _boat().route
+	return _shell.session.run_record.has_flag(route.storm_lost_flag() if lost else route.storm_tied_flag())
+
+
+# 12
+func test_the_family_boat_tied_down_still_carries_after_the_storm() -> void:
+	await _to_the_storm_key()
+	assert_true(_routes().tie_against_storm(BOAT))
+	await _storm_comes()
+	await _close_and_go_on()
+	assert_true(_boat_ready() and _boat_flag(false), "while it blows")
+	WeatherManager.sky.weather.call_off(HurricaneKeeper.of(_shell.session).weather.id)
+	await wait_process_frames(2)
+	assert_true(HurricaneKeeper.of(_shell.session).gone)
+	for again: int in 2:
+		await _close_and_go_on()
+		assert_true(_boat_ready(), "time %d" % again)
+		assert_true(_boat_flag(false), "time %d" % again)
+		assert_false(_boat_flag(true))
+
+
+# 12
+func test_a_family_boat_the_storm_took_stays_taken() -> void:
+	await _to_the_storm_key()
+	await _storm_comes()
+	assert_true(_boat().gone)
+	for again: int in 2:
+		await _close_and_go_on()
+		assert_true(_boat().gone, "time %d" % again)
+		assert_true(_boat_flag(true), "time %d" % again)
+
+
 # 9: the friend's part, put on the one body there is here.
 func test_coming_back_to_the_party_keeps_the_downed_seconds_bought() -> void:
 	_shell.settings.name_asked = true
@@ -369,7 +415,7 @@ func test_a_run_kept_before_loads() -> void:
 	_shell.back_to_title()
 	var save := _shell.run_save()
 	var kept: Dictionary = save.read()
-	for key: String in ["squall", "storm_passed", "carriers_gone", "pots_counted", "raft_tied"]:
+	for key: String in ["squall", "storm_passed", "carriers_gone", "pots_counted", "raft_tied", "storm_carriers"]:
 		(kept["now"] as Dictionary).erase(key)
 	assert_true(save.write(kept["arrival"], kept["now"], false))
 	await wait_process_frames(2)
