@@ -22,8 +22,8 @@ The islands carry the first six runs well. After that a run is new only through 
 | 4 | The first landing opens the hard background and nothing says so | `lo-ganado` |
 | 5 | Nothing says what is close: not that two raft crossings of three are done, nor what to try next | `lo-ganado` |
 | 6 | With 12 points banked the points line disappears without a word | `lo-ganado` |
-| 7 | Nobody remembers you. Ramón, Caridad and the rest meet a player's tenth run as they met the first, though the design says they greet you with "¿Tú otra vez?" | next change |
-| 8 | The libreta repeats itself: each stop has four lines drawn blind, and in ten runs one island's line came up three times | next change |
+| 7 | Nobody remembers you. Ramón, Caridad and the rest meet a player's tenth run as they met the first, though the design says they greet you with "¿Tú otra vez?" | `te-conozco` |
+| 8 | The libreta repeats itself: each stop has four lines drawn blind, and in ten runs one island's line came up three times | `te-conozco` |
 
 ### Left as it is
 

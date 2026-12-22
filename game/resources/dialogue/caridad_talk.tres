@@ -867,8 +867,65 @@ script = ExtResource("2_state")
 state = &"ending_letter_found_devuelto"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_found_devuelto")])
 
+[sub_resource type="Resource" id="Condition_de_siempre"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"caridad"
+amount = 4.0
+
+[sub_resource type="Resource" id="Line_caridad_greet_de_siempre_1"]
+script = ExtResource("3_line")
+id = &"caridad_greet_de_siempre_1"
+speaker_id = &"caridad"
+text_es = "Ya ni pregunto quién toca. En treinta años nadie ha pasado tantas veces por esa puerta."
+text_en = "I don't even ask who's knocking now. In thirty years nobody has come through that door so many times."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_caridad_greet_de_siempre_2"]
+script = ExtResource("3_line")
+id = &"caridad_greet_de_siempre_2"
+speaker_id = &"caridad"
+text_es = "Siéntese donde siempre. Quien vuelve tanto no se perdió: anda buscando algo."
+text_en = "Sit where you always do. Anyone who comes back this often isn't lost: they're looking for something."
+emotion = 7
+
+[sub_resource type="Resource" id="State_greet_de_siempre"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_greet_de_siempre_1"), SubResource("Line_caridad_greet_de_siempre_2")])
+
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"caridad"
+
+[sub_resource type="Resource" id="Line_caridad_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"caridad_greet_otra_vez_1"
+speaker_id = &"caridad"
+text_es = "Esa vela yo la conozco: la vi pasar por esa ventana. Pase, que el sol no se ha puesto más blando."
+text_en = "I know that sail: I saw it go by that window. Come in, the sun hasn't got any softer."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_caridad_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"caridad_greet_otra_vez_2"
+speaker_id = &"caridad"
+text_es = "El faro sigue apagado y la silla sigue ahí. Siéntese, que la otra vez se fue sin pensar."
+text_en = "The lighthouse is still dark and the chair is still there. Sit down; last time you left without thinking."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_greet_otra_vez_1"), SubResource("Line_caridad_greet_otra_vez_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"caridad"
-states = Array[ExtResource("2_state")]([SubResource("State_00_prompt"), SubResource("State_01_greet"), SubResource("State_02_greet"), SubResource("State_03_chat"), SubResource("State_04_caridad_el_queroseno_offer"), SubResource("State_05_caridad_el_queroseno_prompt"), SubResource("State_06_caridad_el_queroseno_active"), SubResource("State_07_caridad_el_queroseno_done"), SubResource("State_08_caridad_el_queroseno_done"), SubResource("State_09_caridad_el_queroseno_after"), SubResource("State_10_caridad_el_queroseno_met_after"), SubResource("State_11_caridad_la_carta_offer"), SubResource("State_12_caridad_la_carta_prompt"), SubResource("State_13_caridad_la_carta_active"), SubResource("State_14_caridad_la_carta_done"), SubResource("State_15_caridad_la_carta_done"), SubResource("State_16_caridad_la_carta_after"), SubResource("State_17_caridad_la_carta_after"), SubResource("State_18_caridad_la_carta_after"), SubResource("State_19_caridad_la_carta_told"), SubResource("State_20_caridad_la_carta_kept"), SubResource("State_21_caridad_leccion_tonight"), SubResource("State_22_caridad_leccion_ask"), SubResource("State_23_caridad_leccion_again"), SubResource("State_24_caridad_leccion_wait"), SubResource("State_25_caridad_leccion_cloudy"), SubResource("State_26_caridad_leccion_found"), SubResource("State_27_caridad_leccion_found_shared"), SubResource("State_28_caridad_leccion_found_two"), SubResource("State_29_caridad_leccion_found_three"), SubResource("State_30_caridad_leccion_wrong_guard"), SubResource("State_31_caridad_leccion_wrong_bright"), SubResource("State_32_caridad_leccion_wrong"), SubResource("State_33_ending_credits_todos"), SubResource("State_34_ending_credits_los_que_llegamos"), SubResource("State_35_ending_credits_solo"), SubResource("State_36_ending_credits_devuelto"), SubResource("State_37_ending_credits_el_nino"), SubResource("State_38_ending_letter_told"), SubResource("State_39_ending_letter_kept"), SubResource("State_40_ending_letter_devuelto"), SubResource("State_41_ending_lamp_unkept"), SubResource("State_42_ending_lamp_unkept_devuelto"), SubResource("State_43_ending_letter_found"), SubResource("State_44_ending_letter_found_devuelto")])
+states = Array[ExtResource("2_state")]([SubResource("State_00_prompt"), SubResource("State_01_greet"), SubResource("State_02_greet"), SubResource("State_03_chat"), SubResource("State_04_caridad_el_queroseno_offer"), SubResource("State_05_caridad_el_queroseno_prompt"), SubResource("State_06_caridad_el_queroseno_active"), SubResource("State_07_caridad_el_queroseno_done"), SubResource("State_08_caridad_el_queroseno_done"), SubResource("State_09_caridad_el_queroseno_after"), SubResource("State_10_caridad_el_queroseno_met_after"), SubResource("State_11_caridad_la_carta_offer"), SubResource("State_12_caridad_la_carta_prompt"), SubResource("State_13_caridad_la_carta_active"), SubResource("State_14_caridad_la_carta_done"), SubResource("State_15_caridad_la_carta_done"), SubResource("State_16_caridad_la_carta_after"), SubResource("State_17_caridad_la_carta_after"), SubResource("State_18_caridad_la_carta_after"), SubResource("State_19_caridad_la_carta_told"), SubResource("State_20_caridad_la_carta_kept"), SubResource("State_21_caridad_leccion_tonight"), SubResource("State_22_caridad_leccion_ask"), SubResource("State_23_caridad_leccion_again"), SubResource("State_24_caridad_leccion_wait"), SubResource("State_25_caridad_leccion_cloudy"), SubResource("State_26_caridad_leccion_found"), SubResource("State_27_caridad_leccion_found_shared"), SubResource("State_28_caridad_leccion_found_two"), SubResource("State_29_caridad_leccion_found_three"), SubResource("State_30_caridad_leccion_wrong_guard"), SubResource("State_31_caridad_leccion_wrong_bright"), SubResource("State_32_caridad_leccion_wrong"), SubResource("State_33_ending_credits_todos"), SubResource("State_34_ending_credits_los_que_llegamos"), SubResource("State_35_ending_credits_solo"), SubResource("State_36_ending_credits_devuelto"), SubResource("State_37_ending_credits_el_nino"), SubResource("State_38_ending_letter_told"), SubResource("State_39_ending_letter_kept"), SubResource("State_40_ending_letter_devuelto"), SubResource("State_41_ending_lamp_unkept"), SubResource("State_42_ending_lamp_unkept_devuelto"), SubResource("State_43_ending_letter_found"), SubResource("State_44_ending_letter_found_devuelto"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
 id = &"caridad_talk"

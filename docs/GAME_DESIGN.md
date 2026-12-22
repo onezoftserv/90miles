@@ -349,6 +349,7 @@ What makes the next run a bit easier is **Experiencia**: when you die, you keep 
 | Identified plants and fruit | All of them, forever | All |
 | Discovered escape routes | Routes you used stay discovered on their chain for next run | All |
 | NPC trust (Ramón, Caridad, Rodríguez) | 50% of trust earned; they remember you ("¿Tú otra vez?") | 100% |
+| Who you have met | The runs you met them in: they greet a known face, and an old one, with other words | The same |
 | Recipes learned from NPCs | All | All |
 | Map knowledge | Chain layouts you reached show POI icons on arrival next run; nothing from the secret cay or its pieces (no map knowledge, route or hiding spot) is ever kept | All, with the same exception |
 | Keepsakes | Unlocked ones stay | Unlocked ones stay |

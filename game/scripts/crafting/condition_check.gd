@@ -135,6 +135,9 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		K.FLAG_SET:
 			var session := CoopSession.of(actor)
 			return session != null and not condition.ref_id.is_empty() and session.run_record.has_flag(condition.ref_id)
+		K.RETURNING:
+			# te-conozco: the actor met NPC `ref_id` in at least `amount` runs before this one.
+			return actor.known_by.get(condition.ref_id, 0) >= maxi(roundi(condition.amount), 1)
 		K.NPC_IN_PARTY:
 			return _companion_with(actor, condition.ref_id)
 		K.HAS_ITEM:
