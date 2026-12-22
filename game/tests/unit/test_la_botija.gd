@@ -413,7 +413,8 @@ func test_the_cues_map_the_botijas_noise_to_its_note() -> void:
 	# Re-pinned 2026-12-22 (los-recuerdos-que-faltan): the casete's crackle and the thrown ball.
 	# Re-pinned 2026-12-22 (la-balsa-suena): the almendrón's engine.
 	# Re-pinned 2026-12-22 (las-manos-suenan): the maracas, and the living room's wall coming down.
-	assert_eq(tuning.noise_sound_ids, {&"almendron": &"almendron_start", BOTIJA: &"botija_note", &"casete_son": &"radio_sintonia", &"conch_horn": &"guamo", &"maracas": &"maracas", &"pared": &"wall_fall", &"pelota_firmada": &"swing", &"pelota": &"swing"} as Dictionary[StringName, StringName])
+	# Re-pinned 2026-12-22 (la-guardia-y-los-bichos): the ones who watch, heard as they give a player away.
+	assert_eq(tuning.noise_sound_ids, {&"almendron": &"almendron_start", BOTIJA: &"botija_note", &"casete_son": &"radio_sintonia", &"chivato": &"informer_call", &"comite": &"informer_call", &"conch_horn": &"guamo", &"inspector": &"guard_whistle", &"maracas": &"maracas", &"pared": &"wall_fall", &"pelota_firmada": &"swing", &"pelota": &"swing"} as Dictionary[StringName, StringName])
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
 	assert_not_null(bank.entry(&"botija_note"), "the note is in the bank")
 

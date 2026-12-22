@@ -180,6 +180,11 @@ SPEC_IDS = {
     "belly_turn", "all_better", "fresh_page", "skill_up", "recipe_new", "feat_done", "boss_won",
     "album_new", "promise_made", "promise_kept", "favour_done", "party_join", "party_gone", "prize",
     "prize_big",
+    # 2026-12-22, change la-guardia-y-los-bichos: the guards and the animals that had no voice or somebody else's: a soldier's whistle, his grip and getting free, the eye that fills, the patrol's two calls, being hidden, a chase that is over; the crocodile, the feral dogs' howl, a dog before it darts and one that takes to you, the nest and the colony stirring and at rest, crabs marching and giving up, the laughing gull, the pelican, wings over a line, the bush bird, the booby, the manchineel, a grip that squeezes, and the informer's saucepan.
+    "guard_whistle", "guard_grab", "guard_free", "eye_fill", "patrol_alert", "patrol_calm", "croc_rise",
+    "croc_snap", "pack_howl", "dog_huff", "dog_wag", "nest_stir", "crab_quit", "crabs_march",
+    "colony_stir", "colony", "gull_laugh", "pelican_plunge", "gulp_wings", "bird_chirp", "booby_honk",
+    "manchineel", "squeeze", "informer_call", "lost_them", "hidden",
 }
 
 

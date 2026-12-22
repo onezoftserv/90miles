@@ -3488,6 +3488,391 @@
         {"wave": "noise", "freq": 22050, "seed": 4514, "highpass": 3400, "lowpass": 6500, "start": 0.525, "length": 1.4, "volume": 1.05, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.9, "release": 0.4}, "swell": {"min_s": 0.095, "max_s": 0.115, "floor": 0.0, "rise": 0.3, "seed": 4462}},
         {"wave": "triangle", "freq": 262, "to": 196, "start": 0.525, "length": 0.2, "volume": 0.8, "env": {"attack": 0.001, "decay": 0.05, "sustain": 0.35, "release": 0.13}}
       ]
+    },
+    {
+      "id": "guard_whistle",
+      "folder": "sfx",
+      "length_s": 1.1,
+      "about": "la-guardia-y-los-bichos: a soldier on the beach has seen you: one hears a pea whistle, a long bossy trill and then a short one, with his breath rattling in it.",
+      "parts": [
+        {"wave": "sine", "freq": 2640, "to": 2760, "length": 0.62, "vibrato": {"rate": 24, "depth": 0.05}, "volume": 0.8, "env": {"attack": 0.01, "decay": 0.05, "sustain": 0.9, "release": 0.05}, "tremolo": {"rate": 24, "depth": 0.75}},
+        {"wave": "sine", "freq": 3060, "to": 3190, "length": 0.62, "vibrato": {"rate": 24, "depth": 0.035}, "volume": 0.55, "env": {"attack": 0.012, "decay": 0.05, "sustain": 0.9, "release": 0.05}, "swell": {"min_s": 0.03, "max_s": 0.055, "floor": 0.2, "rise": 0.4, "seed": 4600}},
+        {"wave": "noise", "freq": 18000, "seed": 4601, "length": 0.62, "highpass": 2200, "lowpass": 6500, "volume": 0.45, "env": {"attack": 0.003, "decay": 0.05, "sustain": 0.6, "release": 0.06}, "swell": {"min_s": 0.03, "max_s": 0.055, "floor": 0.15, "rise": 0.3, "seed": 4602}},
+        {"wave": "sine", "freq": 2700, "to": 2980, "start": 0.76, "length": 0.25, "vibrato": {"rate": 28, "depth": 0.05}, "volume": 0.85, "env": {"attack": 0.006, "decay": 0.03, "sustain": 0.9, "release": 0.07}, "tremolo": {"rate": 28, "depth": 0.75}},
+        {"wave": "sine", "freq": 3120, "to": 3440, "start": 0.76, "length": 0.25, "vibrato": {"rate": 28, "depth": 0.035}, "volume": 0.55, "env": {"attack": 0.008, "decay": 0.03, "sustain": 0.9, "release": 0.07}, "swell": {"min_s": 0.026, "max_s": 0.045, "floor": 0.2, "rise": 0.4, "seed": 4603}},
+        {"wave": "noise", "freq": 18000, "seed": 4604, "start": 0.755, "length": 0.28, "highpass": 2200, "lowpass": 6500, "volume": 0.45, "env": {"attack": 0.003, "decay": 0.05, "sustain": 0.6, "release": 0.1}, "swell": {"min_s": 0.026, "max_s": 0.045, "floor": 0.15, "rise": 0.3, "seed": 4605}}
+      ]
+    },
+    {
+      "id": "guard_grab",
+      "folder": "sfx",
+      "length_s": 1.2,
+      "about": "la-guardia-y-los-bichos: a soldier catches you: one hears a fistful of shirt, boots skidding to a stop on sand, and handcuffs closing in six quick clicks.",
+      "parts": [
+        {"wave": "noise", "freq": 9000, "seed": 4610, "length": 0.13, "highpass": 500, "lowpass": 2600, "volume": 1.8, "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.6, "release": 0.05}, "swell": {"min_s": 0.02, "max_s": 0.05, "floor": 0.35, "rise": 0.25, "seed": 4611}},
+        {"wave": "triangle", "freq": 235, "to": 140, "length": 0.14, "volume": 1.3, "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.45, "release": 0.07}},
+        {"wave": "noise", "freq": 3000, "to": 1200, "seed": 4612, "start": 0.17, "length": 0.17, "highpass": 600, "lowpass": 1300, "volume": 3.0, "env": {"attack": 0.012, "decay": 0.05, "sustain": 0.55, "release": 0.09}},
+        {"wave": "noise", "freq": 2100, "to": 600, "seed": 4613, "start": 0.36, "length": 0.27, "highpass": 600, "lowpass": 1300, "volume": 3.4, "env": {"attack": 0.012, "decay": 0.08, "sustain": 0.6, "release": 0.15}, "swell": {"min_s": 0.03, "max_s": 0.08, "floor": 0.3, "rise": 0.2, "seed": 4616}},
+        {"wave": "square", "duty": 0.4, "freq": 2350, "start": 0.7, "length": 0.03, "highpass": 1500, "volume": 1.4, "env": {"attack": 0, "decay": 0.012, "sustain": 0.45, "release": 0.014}, "repeat": {"count": 4, "every_s": 0.046, "decay": 1.03}},
+        {"wave": "noise", "freq": 20000, "seed": 4614, "start": 0.7, "length": 0.014, "highpass": 3500, "volume": 0.9, "env": {"attack": 0, "decay": 0.006, "sustain": 0.3, "release": 0.006}, "repeat": {"count": 4, "every_s": 0.046, "decay": 1.03}},
+        {"wave": "square", "duty": 0.4, "freq": 1980, "start": 0.92, "length": 0.04, "highpass": 1200, "volume": 1.4, "env": {"attack": 0, "decay": 0.015, "sustain": 0.45, "release": 0.02}, "repeat": {"count": 2, "every_s": 0.095, "decay": 1.1}},
+        {"wave": "sine", "freq": 3870, "start": 0.92, "length": 0.17, "volume": 1.4, "env": {"attack": 0, "decay": 0.04, "sustain": 0.5, "release": 0.12}, "repeat": {"count": 2, "every_s": 0.095, "decay": 1.15}},
+        {"wave": "noise", "freq": 20000, "seed": 4615, "start": 0.92, "length": 0.016, "highpass": 2500, "volume": 0.9, "env": {"attack": 0, "decay": 0.008, "sustain": 0.3, "release": 0.006}, "repeat": {"count": 2, "every_s": 0.095, "decay": 1.1}}
+      ]
+    },
+    {
+      "id": "guard_free",
+      "folder": "sfx",
+      "length_s": 1.0,
+      "about": "la-guardia-y-los-bichos: a mate breaks you out of the cuffs: one hears cloth tearing loose, two stumbling steps on sand and two quick brassy notes that jump up.",
+      "parts": [
+        {"wave": "noise", "freq": 7000, "to": 22050, "seed": 4620, "length": 0.23, "highpass": 2400, "lowpass": 9000, "volume": 2.5, "env": {"attack": 0.003, "decay": 0.04, "sustain": 0.8, "release": 0.04}, "swell": {"min_s": 0.008, "max_s": 0.022, "floor": 0.12, "rise": 0.3, "seed": 4621}},
+        {"wave": "triangle", "freq": 270, "to": 160, "start": 0.265, "length": 0.1, "volume": 1.0, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.35, "release": 0.05}},
+        {"wave": "noise", "freq": 4000, "seed": 4622, "start": 0.265, "length": 0.08, "highpass": 400, "lowpass": 1300, "volume": 1.3, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.35, "release": 0.04}},
+        {"wave": "triangle", "freq": 225, "to": 140, "start": 0.415, "length": 0.1, "volume": 0.9, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.35, "release": 0.05}},
+        {"wave": "noise", "freq": 3500, "seed": 4623, "start": 0.415, "length": 0.08, "highpass": 400, "lowpass": 1100, "volume": 1.2, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.35, "release": 0.04}},
+        {"wave": "square", "duty": 0.3, "freq": 349.23, "start": 0.565, "length": 0.1, "highpass": 250, "lowpass": 3000, "volume": 1.0, "env": {"attack": 0.003, "decay": 0.03, "sustain": 0.75, "release": 0.03}},
+        {"wave": "square", "duty": 0.3, "freq": 587.33, "start": 0.67, "length": 0.32, "vibrato": {"rate": 7, "depth": 0.012}, "highpass": 250, "lowpass": 3000, "volume": 1.1, "env": {"attack": 0.003, "decay": 0.06, "sustain": 0.7, "release": 0.18}}
+      ]
+    },
+    {
+      "id": "eye_fill",
+      "folder": "loops",
+      "length_s": 1.2,
+      "loop": true,
+      "crossfade_s": 0.04,
+      "crossfade": "linear",
+      "about": "la-guardia-y-los-bichos: somebody's gaze or a lamp is on you and the eye over your head fills: one hears a nervous tremolo picked on one dry string and a low scratch of guiro.",
+      "parts": [
+        {"wave": "saw", "freq": 392, "length": 0.1, "highpass": 250, "lowpass": 1800, "volume": 0.9, "env": {"attack": 0.002, "decay": 0.022, "sustain": 0.28, "release": 0.05}, "repeat": {"count": 9, "every_s": 0.15, "decay": 1.0}},
+        {"wave": "saw", "freq": 415.3, "start": 0.08, "length": 0.1, "highpass": 250, "lowpass": 2300, "volume": 0.7, "env": {"attack": 0.002, "decay": 0.022, "sustain": 0.28, "release": 0.05}, "repeat": {"count": 9, "every_s": 0.15, "decay": 1.0}},
+        {"wave": "triangle", "freq": 784, "length": 0.045, "volume": 0.3, "env": {"attack": 0.001, "decay": 0.012, "sustain": 0.25, "release": 0.022}, "repeat": {"count": 9, "every_s": 0.15, "decay": 1.0}},
+        {"wave": "noise", "freq": 4000, "seed": 4630, "highpass": 500, "lowpass": 900, "volume": 0.7, "gate": {"every_s": 0.6, "len_s": 0.26, "rate": 46, "duty": 0.45, "offset_s": 0.07}},
+        {"wave": "triangle", "freq": 430, "volume": 0.16, "gate": {"every_s": 0.6, "len_s": 0.26, "rate": 46, "duty": 0.45, "offset_s": 0.07}},
+        {"wave": "noise", "freq": 5000, "seed": 4631, "highpass": 600, "lowpass": 1100, "volume": 0.6, "gate": {"every_s": 0.6, "len_s": 0.1, "rate": 60, "duty": 0.45, "offset_s": 0.42}}
+      ]
+    },
+    {
+      "id": "patrol_alert",
+      "folder": "sfx",
+      "length_s": 1.3,
+      "about": "la-guardia-y-los-bichos: the patrol boat has seen you: one hears its loudhailer switched on too fast, a squeal of feedback, and three excited tinny barks that climb.",
+      "parts": [
+        {"wave": "noise", "freq": 11025, "seed": 4640, "length": 0.04, "highpass": 1200, "volume": 0.5, "env": {"attack": 0, "decay": 0.02, "sustain": 0.3, "release": 0.015}},
+        {"wave": "sine", "freq": 2500, "to": 3500, "start": 0.02, "length": 0.29, "vibrato": {"rate": 47, "depth": 0.012}, "volume": 0.6, "env": {"attack": 0.06, "decay": 0.02, "sustain": 0.95, "release": 0.025}},
+        {"wave": "square", "duty": 0.4, "freq": 2500, "to": 3500, "start": 0.05, "length": 0.26, "highpass": 1500, "lowpass": 5000, "crush": 5, "volume": 0.3, "env": {"attack": 0.08, "decay": 0.02, "sustain": 0.95, "release": 0.02}},
+        {"wave": "square", "duty": 0.33, "freq": 370, "to": 530, "start": 0.36, "length": 0.12, "vibrato": {"rate": 33, "depth": 0.045}, "highpass": 650, "lowpass": 2000, "crush": 5, "volume": 1.0, "env": {"attack": 0.004, "decay": 0.03, "sustain": 0.75, "release": 0.03}},
+        {"wave": "square", "duty": 0.33, "freq": 470, "to": 670, "start": 0.52, "length": 0.12, "vibrato": {"rate": 33, "depth": 0.045}, "highpass": 650, "lowpass": 2000, "crush": 5, "volume": 1.0, "env": {"attack": 0.004, "decay": 0.03, "sustain": 0.75, "release": 0.03}},
+        {"wave": "square", "duty": 0.33, "freq": 590, "to": 980, "start": 0.69, "length": 0.4, "vibrato": {"rate": 33, "depth": 0.05}, "highpass": 650, "lowpass": 2200, "crush": 5, "volume": 1.0, "env": {"attack": 0.004, "decay": 0.05, "sustain": 0.8, "release": 0.1}},
+        {"wave": "noise", "freq": 7000, "seed": 4641, "start": 0.32, "length": 0.9, "highpass": 1300, "lowpass": 4000, "volume": 0.16, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.7, "release": 0.12}}
+      ]
+    },
+    {
+      "id": "patrol_calm",
+      "folder": "sfx",
+      "length_s": 1.2,
+      "about": "la-guardia-y-los-bichos: the patrol boat makes a routine call: one hears a click, two bored low tinny syllables that sag, and the click of hanging up.",
+      "parts": [
+        {"wave": "noise", "freq": 11025, "seed": 4645, "length": 0.03, "highpass": 900, "lowpass": 4500, "volume": 0.9, "env": {"attack": 0, "decay": 0.012, "sustain": 0.3, "release": 0.012}},
+        {"wave": "square", "duty": 0.4, "freq": 900, "length": 0.02, "highpass": 400, "volume": 0.45, "env": {"attack": 0, "decay": 0.008, "sustain": 0.3, "release": 0.008}},
+        {"wave": "square", "duty": 0.16, "freq": 262, "to": 246, "start": 0.16, "length": 0.22, "vibrato": {"rate": 17, "depth": 0.02}, "highpass": 1000, "lowpass": 1500, "crush": 6, "volume": 1.3, "env": {"attack": 0.03, "decay": 0.05, "sustain": 0.8, "release": 0.06}},
+        {"wave": "square", "duty": 0.16, "freq": 228, "to": 176, "start": 0.45, "length": 0.44, "vibrato": {"rate": 14, "depth": 0.025}, "highpass": 1000, "lowpass": 1300, "crush": 6, "volume": 1.5, "env": {"attack": 0.04, "decay": 0.1, "sustain": 0.75, "release": 0.16}},
+        {"wave": "noise", "freq": 6000, "seed": 4646, "start": 0.03, "length": 1.03, "highpass": 1000, "lowpass": 2800, "volume": 0.13, "env": {"attack": 0.005, "decay": 0.1, "sustain": 0.8, "release": 0.01}},
+        {"wave": "noise", "freq": 11025, "seed": 4647, "start": 1.06, "length": 0.03, "highpass": 700, "lowpass": 3800, "volume": 0.9, "env": {"attack": 0, "decay": 0.012, "sustain": 0.3, "release": 0.012}},
+        {"wave": "square", "duty": 0.4, "freq": 640, "start": 1.06, "length": 0.025, "highpass": 300, "volume": 0.45, "env": {"attack": 0, "decay": 0.008, "sustain": 0.3, "release": 0.012}}
+      ]
+    },
+    {
+      "id": "croc_rise",
+      "folder": "sfx",
+      "length_s": 1.2,
+      "about": "la-guardia-y-los-bichos: a crocodile bursts out of the mangrove channel: one hears water heaved up and falling back, and a low rumbling growl that flutters.",
+      "parts": [
+        {"wave": "noise", "freq": 14000, "seed": 4650, "length": 0.62, "highpass": 600, "lowpass": 3800, "volume": 1.5, "env": {"attack": 0.015, "decay": 0.12, "sustain": 0.35, "release": 0.4}},
+        {"wave": "noise", "freq": 4000, "seed": 4651, "length": 0.6, "highpass": 250, "lowpass": 800, "volume": 1.6, "env": {"attack": 0.05, "decay": 0.15, "sustain": 0.4, "release": 0.3}},
+        {"wave": "square", "duty": 0.3, "freq": 124, "to": 88, "start": 0.17, "length": 1.0, "highpass": 500, "lowpass": 650, "poles": 2, "volume": 3.0, "env": {"attack": 0.1, "decay": 0.2, "sustain": 0.85, "release": 0.35}, "tremolo": {"rate": 23, "depth": 0.85}},
+        {"wave": "square", "duty": 0.35, "freq": 187, "to": 132, "start": 0.21, "length": 0.95, "highpass": 500, "lowpass": 750, "poles": 2, "volume": 2.0, "env": {"attack": 0.14, "decay": 0.2, "sustain": 0.85, "release": 0.35}, "swell": {"min_s": 0.035, "max_s": 0.06, "floor": 0.1, "rise": 0.3, "seed": 4652}},
+        {"wave": "sine", "freq": 300, "to": 560, "start": 0.1, "length": 0.08, "volume": 0.7, "env": {"attack": 0.008, "decay": 0.02, "sustain": 0.6, "release": 0.05}},
+        {"wave": "sine", "freq": 240, "to": 470, "start": 0.33, "length": 0.1, "volume": 0.6, "env": {"attack": 0.008, "decay": 0.02, "sustain": 0.6, "release": 0.06}}
+      ]
+    },
+    {
+      "id": "croc_snap",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.8,
+      "about": "la-guardia-y-los-bichos: a crocodile's huge jaws lunge and clap shut: one hears a rush of water, one big hollow wooden clap, and two silly little clacks of teeth after it.",
+      "parts": [
+        {"wave": "triangle", "freq": 172, "to": 150, "start": 0.2, "length": 0.3, "volume": 0.9, "env": {"attack": 0.001, "decay": 0.05, "sustain": 0.5, "release": 0.16}},
+        {"wave": "triangle", "freq": 1210, "start": 0.52, "length": 0.06, "volume": 1.0, "env": {"attack": 0.001, "decay": 0.015, "sustain": 0.45, "release": 0.03}},
+        {"wave": "triangle", "freq": 287, "to": 255, "start": 0.2, "length": 0.27, "volume": 1.2, "env": {"attack": 0.001, "decay": 0.05, "sustain": 0.5, "release": 0.14}},
+        {"wave": "triangle", "freq": 463, "to": 430, "start": 0.2, "length": 0.23, "volume": 1.2, "env": {"attack": 0.001, "decay": 0.045, "sustain": 0.5, "release": 0.12}},
+        {"wave": "triangle", "freq": 765, "start": 0.2, "length": 0.11, "volume": 0.9, "env": {"attack": 0, "decay": 0.03, "sustain": 0.4, "release": 0.06}},
+        {"wave": "triangle", "freq": 905, "start": 0.64, "length": 0.07, "volume": 0.85, "env": {"attack": 0.001, "decay": 0.018, "sustain": 0.45, "release": 0.035}},
+        {"wave": "noise", "freq": 12000, "seed": 4656, "start": 0.2, "length": 0.015, "highpass": 500, "lowpass": 3000, "volume": 0.9, "env": {"attack": 0, "decay": 0.006, "sustain": 0.3, "release": 0.006}},
+        {"wave": "noise", "freq": 3000, "to": 14000, "seed": 4655, "length": 0.18, "highpass": 1300, "lowpass": 4500, "volume": 1.2, "env": {"attack": 0.04, "decay": 0.02, "sustain": 0.9, "release": 0.025}}
+      ]
+    },
+    {
+      "id": "pack_howl",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 2.2,
+      "about": "la-guardia-y-los-bichos: stray dogs gone wild start their night: one howl climbs and hangs, a second joins a little out of tune, and a third gives up half way with a yawn.",
+      "parts": [
+        {"wave": "saw", "freq": 330, "to": 560, "length": 1.6, "vibrato": {"rate": 0.4, "depth": 0.35}, "highpass": 250, "lowpass": 700, "poles": 2, "volume": 1.2, "env": {"attack": 0.05, "decay": 0.1, "sustain": 0.9, "release": 0.4}, "tremolo": {"rate": 5.5, "depth": 0.18}},
+        {"wave": "saw", "freq": 290, "to": 430, "start": 0.62, "length": 1.5, "vibrato": {"rate": 0.42, "depth": 0.42}, "highpass": 250, "lowpass": 650, "poles": 2, "volume": 1.0, "env": {"attack": 0.06, "decay": 0.1, "sustain": 0.9, "release": 0.45}, "tremolo": {"rate": 6.3, "depth": 0.2}},
+        {"wave": "triangle", "freq": 620, "to": 440, "start": 1.15, "length": 0.6, "vibrato": {"rate": 1.05, "depth": 0.5}, "lowpass": 2400, "volume": 0.75, "env": {"attack": 0.04, "decay": 0.08, "sustain": 0.85, "release": 0.2}, "tremolo": {"rate": 19, "depth": 0.35}},
+        {"wave": "noise", "freq": 6000, "to": 3000, "seed": 4660, "start": 1.45, "length": 0.4, "highpass": 700, "lowpass": 1800, "volume": 0.25, "env": {"attack": 0.12, "decay": 0.05, "sustain": 0.7, "release": 0.2}}
+      ]
+    },
+    {
+      "id": "dog_huff",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.6,
+      "about": "la-guardia-y-los-bichos: a dog crouches before it darts: one hears a short sniff and a low growl that gathers, climbs quickly and stops short.",
+      "parts": [
+        {"wave": "noise", "freq": 12000, "seed": 4664, "length": 0.05, "highpass": 1500, "lowpass": 4000, "volume": 1.1, "env": {"attack": 0.002, "decay": 0.015, "sustain": 0.4, "release": 0.02}},
+        {"wave": "saw", "freq": 96, "to": 270, "length": 0.5, "vibrato": {"rate": 31, "depth": 0.05}, "highpass": 300, "lowpass": 1100, "poles": 2, "volume": 2.4, "env": {"attack": 0.32, "decay": 0.02, "sustain": 0.95, "release": 0.012}, "tremolo": {"rate": 31, "depth": 0.7}},
+        {"wave": "noise", "freq": 3000, "to": 9000, "seed": 4665, "length": 0.5, "highpass": 600, "lowpass": 2600, "volume": 0.8, "env": {"attack": 0.32, "decay": 0.02, "sustain": 0.95, "release": 0.012}, "tremolo": {"rate": 31, "depth": 0.75}}
+      ]
+    },
+    {
+      "id": "dog_wag",
+      "folder": "sfx",
+      "length_s": 0.8,
+      "about": "la-guardia-y-los-bichos: a stray dog decides to like you: one hears a happy pant made of air, its tail thumping twice on the sand and a tiny whine that goes up.",
+      "parts": [
+        {"wave": "noise", "freq": 7000, "seed": 4760, "length": 0.08, "highpass": 800, "lowpass": 1050, "poles": 2, "volume": 3.0, "env": {"attack": 0.012, "decay": 0.02, "sustain": 0.7, "release": 0.045}, "repeat": {"count": 3, "every_s": 0.18, "decay": 0.95}},
+        {"wave": "noise", "freq": 12000, "seed": 4761, "start": 0.09, "length": 0.055, "highpass": 1450, "lowpass": 1850, "poles": 2, "volume": 2.0, "env": {"attack": 0.012, "decay": 0.02, "sustain": 0.7, "release": 0.03}, "repeat": {"count": 3, "every_s": 0.18, "decay": 0.95}},
+        {"wave": "triangle", "freq": 250, "to": 160, "start": 0.15, "length": 0.09, "volume": 1.2, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.35, "release": 0.05}, "repeat": {"count": 2, "every_s": 0.225, "decay": 1.1}},
+        {"wave": "noise", "freq": 3000, "seed": 4762, "start": 0.15, "length": 0.04, "highpass": 450, "lowpass": 1000, "volume": 0.8, "env": {"attack": 0.002, "decay": 0.015, "sustain": 0.35, "release": 0.02}, "repeat": {"count": 2, "every_s": 0.225, "decay": 1.1}},
+        {"wave": "triangle", "freq": 1200, "to": 2100, "start": 0.43, "length": 0.34, "vibrato": {"rate": 13, "depth": 0.025}, "volume": 0.85, "env": {"attack": 0.03, "decay": 0.03, "sustain": 0.85, "release": 0.1}}
+      ]
+    },
+    {
+      "id": "nest_stir",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.8,
+      "about": "la-guardia-y-los-bichos: a crab nest starts to stir: one hears sand trickling and a few claws clicking down in the hole, uneasy.",
+      "parts": [
+        {"wave": "noise", "freq": 22050, "seed": 4670, "length": 0.78, "highpass": 3500, "lowpass": 8000, "volume": 0.7, "env": {"attack": 0.004, "decay": 0.2, "sustain": 0.75, "release": 0.3}, "swell": {"min_s": 0.05, "max_s": 0.16, "floor": 0.1, "rise": 0.15, "seed": 4671}},
+        {"wave": "noise", "freq": 900, "seed": 4672, "start": 0.12, "length": 0.6, "highpass": 2800, "lowpass": 5000, "volume": 1.5, "env": {"attack": 0.05, "decay": 0.1, "sustain": 0.8, "release": 0.25}, "swell": {"min_s": 0.02, "max_s": 0.07, "floor": 0, "rise": 0.15, "seed": 4673}},
+        {"wave": "square", "duty": 0.3, "freq": 1430, "start": 0.07, "length": 0.018, "highpass": 700, "lowpass": 4500, "volume": 0.9, "env": {"attack": 0, "decay": 0.008, "sustain": 0.35, "release": 0.008}, "repeat": {"count": 2, "every_s": 0.034, "decay": 0.6}},
+        {"wave": "square", "duty": 0.3, "freq": 1080, "start": 0.235, "length": 0.02, "highpass": 600, "lowpass": 4000, "volume": 0.85, "env": {"attack": 0, "decay": 0.009, "sustain": 0.35, "release": 0.009}},
+        {"wave": "square", "duty": 0.3, "freq": 1690, "start": 0.42, "length": 0.018, "highpass": 700, "lowpass": 4500, "volume": 0.9, "env": {"attack": 0, "decay": 0.008, "sustain": 0.35, "release": 0.008}, "repeat": {"count": 3, "every_s": 0.029, "decay": 0.75}},
+        {"wave": "square", "duty": 0.3, "freq": 1210, "start": 0.61, "length": 0.02, "highpass": 600, "lowpass": 4000, "volume": 0.8, "env": {"attack": 0, "decay": 0.009, "sustain": 0.35, "release": 0.009}, "repeat": {"count": 2, "every_s": 0.04, "decay": 0.6}}
+      ]
+    },
+    {
+      "id": "crab_quit",
+      "folder": "sfx",
+      "length_s": 0.7,
+      "about": "la-guardia-y-los-bichos: a crab gives up and goes home: one hears two slow clicks, the second lower, and sand closing over it with a plop.",
+      "parts": [
+        {"wave": "square", "freq": 1620, "length": 0.032, "volume": 1.1, "env": {"attack": 0, "decay": 0.014, "sustain": 0.35, "release": 0.016}, "duty": 0.3, "highpass": 600, "lowpass": 4500},
+        {"wave": "noise", "freq": 16000, "seed": 4675, "length": 0.01, "highpass": 2500, "volume": 0.5, "env": {"attack": 0, "decay": 0.004, "sustain": 0.3, "release": 0.004}},
+        {"wave": "square", "freq": 1080, "start": 0.235, "length": 0.042, "volume": 1.1, "env": {"attack": 0, "decay": 0.018, "sustain": 0.35, "release": 0.022}, "duty": 0.3, "highpass": 500, "lowpass": 3800},
+        {"wave": "noise", "freq": 18000, "to": 6000, "seed": 4676, "start": 0.34, "length": 0.22, "highpass": 2200, "lowpass": 6500, "volume": 0.95, "env": {"attack": 0.05, "decay": 0.05, "sustain": 0.6, "release": 0.09}},
+        {"wave": "sine", "freq": 290, "to": 640, "start": 0.57, "length": 0.11, "volume": 1.3, "env": {"attack": 0.006, "decay": 0.03, "sustain": 0.75, "release": 0.055}},
+        {"wave": "noise", "freq": 4000, "seed": 4677, "start": 0.57, "length": 0.04, "highpass": 400, "lowpass": 1500, "volume": 0.4, "env": {"attack": 0.002, "decay": 0.015, "sustain": 0.3, "release": 0.02}}
+      ]
+    },
+    {
+      "id": "crabs_march",
+      "folder": "loops",
+      "length_s": 2.4,
+      "loop": true,
+      "crossfade_s": 0.02,
+      "crossfade": "linear",
+      "about": "la-guardia-y-los-bichos: six crabs march up the beach in line: one hears many small feet ticking on sand, almost in step, in a lazy conga, with their claws clacking on the kick.",
+      "parts": [
+        {"wave": "noise", "freq": 18000, "seed": 4680, "highpass": 1800, "lowpass": 6000, "volume": 0.75, "gate": {"every_s": 0.3, "len_s": 0.085, "rate": 58, "duty": 0.4, "offset_s": 0.03}},
+        {"wave": "noise", "freq": 9000, "seed": 4681, "highpass": 800, "lowpass": 2600, "volume": 0.9, "gate": {"every_s": 0.6, "len_s": 0.1, "rate": 44, "duty": 0.4, "offset_s": 0.05}},
+        {"wave": "noise", "freq": 20000, "seed": 4682, "highpass": 3500, "volume": 0.35, "gate": {"every_s": 0.3, "len_s": 0.1, "rate": 37, "duty": 0.35, "offset_s": 0.16}},
+        {"wave": "triangle", "freq": 2100, "volume": 0.3, "gate": {"every_s": 0.6, "len_s": 0.07, "rate": 41, "duty": 0.3, "offset_s": 0.34}},
+        {"wave": "triangle", "freq": 240, "to": 170, "start": 0.035, "length": 0.08, "volume": 0.35, "env": {"attack": 0.003, "decay": 0.025, "sustain": 0.3, "release": 0.04}, "repeat": {"count": 8, "every_s": 0.3, "decay": 1.0}},
+        {"wave": "triangle", "freq": 1245, "start": 0.955, "length": 0.055, "volume": 1.1, "env": {"attack": 0.001, "decay": 0.015, "sustain": 0.35, "release": 0.028}, "repeat": {"count": 2, "every_s": 1.2, "decay": 1.0}},
+        {"wave": "triangle", "freq": 1580, "start": 2.04, "length": 0.045, "volume": 0.9, "env": {"attack": 0.001, "decay": 0.012, "sustain": 0.35, "release": 0.022}}
+      ]
+    },
+    {
+      "id": "colony_stir",
+      "folder": "sfx",
+      "length_s": 1.2,
+      "about": "la-guardia-y-los-bichos: hundreds of sea birds on their nests begin to grumble: one hears uneven low clucks here and there and wings being shifted.",
+      "parts": [
+        {"wave": "square", "duty": 0.3, "freq": 310, "steps": [[0.48, 275], [0.7, 330], [0.95, 290]], "length": 1.12, "vibrato": {"rate": 8.333, "depth": 0.14}, "highpass": 350, "lowpass": 1100, "volume": 1.2, "env": {"attack": 0, "decay": 0, "sustain": 1, "release": 0.25}, "gate": {"every_s": 0.48, "len_s": 0.31, "rate": 8.333, "duty": 0.55}, "swell": {"min_s": 0.12, "max_s": 0.35, "floor": 0.5, "rise": 0.2, "seed": 4690}},
+        {"wave": "saw", "freq": 520, "steps": [[0.4, 470], [0.8, 560]], "start": 0.19, "length": 0.95, "vibrato": {"rate": 7.5, "depth": 0.12}, "highpass": 600, "lowpass": 1700, "volume": 0.9, "env": {"attack": 0.05, "decay": 0, "sustain": 1, "release": 0.3}, "gate": {"every_s": 0.4, "len_s": 0.24, "rate": 7.5, "duty": 0.5}},
+        {"wave": "square", "duty": 0.2, "freq": 225, "steps": [[0.5, 205]], "start": 0.4, "length": 0.75, "vibrato": {"rate": 31, "depth": 0.06}, "highpass": 600, "lowpass": 1200, "volume": 1.1, "env": {"attack": 0.03, "decay": 0, "sustain": 1, "release": 0.25}, "gate": {"every_s": 0.44, "len_s": 0.2, "rate": 5, "duty": 0.95}},
+        {"wave": "noise", "freq": 7000, "seed": 4693, "start": 0.24, "length": 0.3, "highpass": 600, "lowpass": 1800, "volume": 1.0, "env": {"attack": 0.06, "decay": 0.05, "sustain": 0.7, "release": 0.12}, "tremolo": {"rate": 15, "depth": 0.97}},
+        {"wave": "noise", "freq": 7000, "seed": 4694, "start": 0.68, "length": 0.45, "highpass": 700, "lowpass": 2000, "volume": 1.1, "env": {"attack": 0.06, "decay": 0.05, "sustain": 0.7, "release": 0.28}, "tremolo": {"rate": 18, "depth": 0.97}}
+      ]
+    },
+    {
+      "id": "colony",
+      "folder": "loops",
+      "length_s": 9.0,
+      "loop": true,
+      "crossfade_s": 0.5,
+      "about": "la-guardia-y-los-bichos: the colony at rest, the loudest place in the game: one hears a comfortable babble of clucks, squawks, questions, answers and flutters, far and near, with holes in it.",
+      "parts": [
+        {"wave": "triangle", "freq": 385, "vibrato": {"rate": 2.7, "depth": 0.14}, "volume": 1.0, "gate": {"every_s": 2.6, "len_s": 1.56, "rate": 6.3, "duty": 0.7, "offset_s": 0.4}, "swell": {"min_s": 0.08, "max_s": 0.26, "floor": 0, "rise": 0.07, "seed": 4700}},
+        {"wave": "saw", "freq": 520, "vibrato": {"rate": 3.3, "depth": 0.13}, "highpass": 600, "lowpass": 1500, "volume": 0.9, "gate": {"every_s": 3.4, "len_s": 1.67, "rate": 7.1, "duty": 0.7, "offset_s": 1.7}, "swell": {"min_s": 0.07, "max_s": 0.22, "floor": 0, "rise": 0.07, "seed": 4701}},
+        {"wave": "square", "duty": 0.2, "freq": 255, "vibrato": {"rate": 1.9, "depth": 0.12}, "highpass": 700, "lowpass": 1100, "volume": 1.0, "gate": {"every_s": 4.3, "len_s": 2.1, "rate": 5.2, "duty": 0.7, "offset_s": 2.4}, "swell": {"min_s": 0.1, "max_s": 0.34, "floor": 0, "rise": 0.07, "seed": 4702}},
+        {"wave": "triangle", "freq": 930, "vibrato": {"rate": 1.7, "depth": 0.16}, "lowpass": 2500, "volume": 0.6, "gate": {"every_s": 3.1, "len_s": 1.8, "rate": 5.3, "duty": 0.5, "offset_s": 0.1}, "swell": {"min_s": 0.09, "max_s": 0.4, "floor": 0.1, "rise": 0.12, "seed": 4703}},
+        {"wave": "saw", "freq": 780, "vibrato": {"rate": 2.3, "depth": 0.3}, "highpass": 600, "lowpass": 1900, "volume": 0.95, "tremolo": {"rate": 27, "depth": 0.4}, "gate": {"every_s": 4.5, "len_s": 0.22, "rate": 4.4, "duty": 0.95, "offset_s": 3.45}},
+        {"wave": "square", "duty": 0.15, "freq": 590, "vibrato": {"rate": 1.3333, "depth": 0.2}, "highpass": 800, "lowpass": 1800, "volume": 0.95, "gate": {"every_s": 2.25, "len_s": 0.36, "rate": 5.4, "duty": 0.65, "offset_s": 1.33}, "swell": {"min_s": 0.9, "max_s": 2.6, "floor": 0.25, "rise": 0.4, "seed": 4706}},
+        {"wave": "square", "duty": 0.15, "freq": 310, "vibrato": {"rate": 1.3333, "depth": 0.15}, "highpass": 800, "lowpass": 1500, "volume": 1.1, "gate": {"every_s": 3.0, "len_s": 0.29, "rate": 3.4, "duty": 0.95, "offset_s": 1.71}, "swell": {"min_s": 1.1, "max_s": 2.9, "floor": 0.3, "rise": 0.4, "seed": 4707}},
+        {"wave": "noise", "freq": 4500, "seed": 4705, "highpass": 300, "lowpass": 900, "volume": 0.9, "gate": {"every_s": 3.7, "len_s": 0.49, "rate": 14, "duty": 0.6, "offset_s": 0.75}},
+        {"wave": "noise", "freq": 6000, "seed": 4708, "highpass": 500, "lowpass": 1400, "volume": 0.1, "swell": {"min_s": 0.12, "max_s": 0.5, "floor": 0.35, "rise": 0.25, "seed": 4709}}
+      ]
+    },
+    {
+      "id": "gull_laugh",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 1.1,
+      "about": "la-guardia-y-los-bichos: a laughing gull that has just robbed you: one hears ha, ha, ha, haaa, each lower than the last and the long one shaking all the way down, unmistakably laughing at you.",
+      "parts": [
+        {"wave": "square", "duty": 0.35, "freq": 1420, "to": 1300, "length": 0.09, "vibrato": {"rate": 5.5, "depth": 0.2}, "highpass": 900, "lowpass": 3000, "volume": 1.3, "env": {"attack": 0.01, "decay": 0.03, "sustain": 0.8, "release": 0.035}, "tremolo": {"rate": 39, "depth": 0.35}},
+        {"wave": "square", "duty": 0.35, "freq": 1310, "to": 1200, "start": 0.15, "length": 0.09, "vibrato": {"rate": 5.5, "depth": 0.2}, "highpass": 900, "lowpass": 3000, "volume": 1.3, "env": {"attack": 0.01, "decay": 0.03, "sustain": 0.8, "release": 0.035}, "tremolo": {"rate": 39, "depth": 0.35}},
+        {"wave": "square", "duty": 0.35, "freq": 1190, "to": 1090, "start": 0.31, "length": 0.09, "vibrato": {"rate": 5.5, "depth": 0.2}, "highpass": 900, "lowpass": 3000, "volume": 1.3, "env": {"attack": 0.01, "decay": 0.03, "sustain": 0.8, "release": 0.035}, "tremolo": {"rate": 39, "depth": 0.35}},
+        {"wave": "square", "duty": 0.35, "freq": 1180, "to": 720, "start": 0.5, "length": 0.56, "vibrato": {"rate": 8.5, "depth": 0.09}, "highpass": 1000, "lowpass": 2600, "volume": 1.15, "env": {"attack": 0.015, "decay": 0.06, "sustain": 0.75, "release": 0.3}, "tremolo": {"rate": 8.5, "depth": 0.7}},
+        {"wave": "noise", "freq": 12000, "seed": 4710, "length": 0.035, "highpass": 1200, "lowpass": 4000, "volume": 0.45, "env": {"attack": 0.003, "decay": 0.012, "sustain": 0.4, "release": 0.015}, "repeat": {"count": 4, "every_s": 0.162, "decay": 1.0}}
+      ]
+    },
+    {
+      "id": "pelican_plunge",
+      "folder": "sfx",
+      "length_s": 1.1,
+      "about": "la-guardia-y-los-bichos: a pelican folds its wings and drops on your fish: one hears a whistle of air falling, a heavy splash and the gulp of its pouch.",
+      "parts": [
+        {"wave": "sine", "freq": 1900, "to": 480, "length": 0.38, "volume": 0.8, "env": {"attack": 0.015, "decay": 0.05, "sustain": 0.8, "release": 0.02}},
+        {"wave": "noise", "freq": 18000, "to": 5000, "seed": 4715, "length": 0.38, "highpass": 1200, "lowpass": 3500, "volume": 0.35, "env": {"attack": 0.02, "decay": 0.05, "sustain": 0.8, "release": 0.02}},
+        {"wave": "noise", "freq": 16000, "seed": 4716, "start": 0.38, "length": 0.46, "highpass": 500, "lowpass": 3200, "volume": 1.5, "env": {"attack": 0.006, "decay": 0.1, "sustain": 0.35, "release": 0.3}},
+        {"wave": "noise", "freq": 3500, "seed": 4717, "start": 0.38, "length": 0.3, "highpass": 250, "lowpass": 900, "volume": 1.7, "env": {"attack": 0.003, "decay": 0.08, "sustain": 0.4, "release": 0.18}},
+        {"wave": "sine", "freq": 300, "to": 150, "start": 0.38, "length": 0.2, "volume": 0.7, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.4, "release": 0.1}},
+        {"wave": "sine", "freq": 520, "to": 220, "start": 0.82, "length": 0.11, "volume": 1.3, "env": {"attack": 0.008, "decay": 0.03, "sustain": 0.85, "release": 0.025}},
+        {"wave": "sine", "freq": 230, "to": 560, "start": 0.945, "length": 0.1, "volume": 1.2, "env": {"attack": 0.006, "decay": 0.02, "sustain": 0.75, "release": 0.05}}
+      ]
+    },
+    {
+      "id": "gulp_wings",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.7,
+      "about": "la-guardia-y-los-bichos: a big bird hangs over your fishing line: one hears four slow heavy wing beats, leathery air with a soft flap in each.",
+      "parts": [
+        {"wave": "noise", "freq": 4000, "to": 1800, "seed": 4720, "length": 0.13, "highpass": 220, "lowpass": 700, "volume": 1.7, "env": {"attack": 0.025, "decay": 0.03, "sustain": 0.7, "release": 0.07}, "repeat": {"count": 2, "every_s": 0.18, "decay": 0.95}},
+        {"wave": "noise", "freq": 4000, "to": 1800, "seed": 4722, "start": 0.345, "length": 0.13, "highpass": 220, "lowpass": 650, "volume": 1.7, "env": {"attack": 0.025, "decay": 0.03, "sustain": 0.7, "release": 0.07}, "repeat": {"count": 2, "every_s": 0.19, "decay": 0.95}},
+        {"wave": "noise", "freq": 9000, "seed": 4721, "start": 0.05, "length": 0.05, "highpass": 800, "lowpass": 2200, "volume": 0.6, "env": {"attack": 0.003, "decay": 0.015, "sustain": 0.4, "release": 0.025}, "repeat": {"count": 2, "every_s": 0.18, "decay": 0.95}},
+        {"wave": "noise", "freq": 9000, "seed": 4723, "start": 0.395, "length": 0.05, "highpass": 800, "lowpass": 2200, "volume": 0.55, "env": {"attack": 0.003, "decay": 0.015, "sustain": 0.4, "release": 0.025}, "repeat": {"count": 2, "every_s": 0.19, "decay": 0.95}},
+        {"wave": "triangle", "freq": 240, "to": 150, "start": 0.035, "length": 0.09, "volume": 0.6, "env": {"attack": 0.01, "decay": 0.02, "sustain": 0.5, "release": 0.05}, "repeat": {"count": 2, "every_s": 0.18, "decay": 0.95}},
+        {"wave": "triangle", "freq": 225, "to": 140, "start": 0.38, "length": 0.09, "volume": 0.6, "env": {"attack": 0.01, "decay": 0.02, "sustain": 0.5, "release": 0.05}, "repeat": {"count": 2, "every_s": 0.19, "decay": 0.95}}
+      ]
+    },
+    {
+      "id": "bird_chirp",
+      "folder": "sfx",
+      "takes": 3,
+      "length_s": 0.5,
+      "about": "la-guardia-y-los-bichos: a small bush bird is startled: one hears four quick bright chirps, unevenly spaced, and a flick of tiny wings as it goes.",
+      "parts": [
+        {"wave": "sine", "freq": 3300, "to": 4500, "length": 0.05, "volume": 0.8, "env": {"attack": 0.003, "decay": 0.01, "sustain": 0.8, "release": 0.02}},
+        {"wave": "sine", "freq": 3500, "to": 4800, "start": 0.085, "length": 0.045, "volume": 0.85, "env": {"attack": 0.003, "decay": 0.01, "sustain": 0.8, "release": 0.02}},
+        {"wave": "sine", "freq": 4900, "to": 3300, "start": 0.2, "length": 0.06, "volume": 0.8, "env": {"attack": 0.003, "decay": 0.01, "sustain": 0.8, "release": 0.02}},
+        {"wave": "sine", "freq": 3700, "to": 5200, "start": 0.31, "length": 0.05, "volume": 0.8, "env": {"attack": 0.003, "decay": 0.01, "sustain": 0.8, "release": 0.025}},
+        {"wave": "noise", "freq": 16000, "seed": 4725, "start": 0.33, "length": 0.16, "highpass": 1500, "lowpass": 5000, "volume": 0.3, "env": {"attack": 0.01, "decay": 0.03, "sustain": 0.7, "release": 0.1}, "tremolo": {"rate": 31, "depth": 0.95}}
+      ]
+    },
+    {
+      "id": "booby_honk",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.7,
+      "about": "la-guardia-y-los-bichos: a booby, the silliest bird of the sea: one hears a nasal double honk, a short one and a longer one that slides up as if it were asking.",
+      "parts": [
+        {"wave": "square", "duty": 0.14, "freq": 390, "to": 340, "length": 0.14, "vibrato": {"rate": 26, "depth": 0.04}, "highpass": 1200, "lowpass": 2200, "poles": 2, "volume": 1.6, "env": {"attack": 0.006, "decay": 0.03, "sustain": 0.85, "release": 0.04}},
+        {"wave": "square", "duty": 0.14, "freq": 330, "to": 480, "start": 0.225, "length": 0.4, "vibrato": {"rate": 22, "depth": 0.04}, "highpass": 1200, "lowpass": 2300, "poles": 2, "volume": 1.6, "env": {"attack": 0.01, "decay": 0.05, "sustain": 0.85, "release": 0.13}},
+        {"wave": "noise", "freq": 9000, "seed": 4727, "length": 0.03, "highpass": 900, "lowpass": 3000, "volume": 0.5, "env": {"attack": 0.002, "decay": 0.01, "sustain": 0.4, "release": 0.015}, "repeat": {"count": 2, "every_s": 0.225, "decay": 1.0}}
+      ]
+    },
+    {
+      "id": "manchineel",
+      "folder": "sfx",
+      "length_s": 0.9,
+      "about": "la-guardia-y-los-bichos: the sap of the manchineel tree burns the skin: one hears one fat drip and an angry little sizzle that spits.",
+      "parts": [
+        {"wave": "sine", "freq": 430, "to": 1050, "length": 0.075, "volume": 0.8, "env": {"attack": 0.003, "decay": 0.02, "sustain": 0.75, "release": 0.035}},
+        {"wave": "noise", "freq": 22050, "seed": 4730, "start": 0.1, "length": 0.76, "highpass": 5500, "volume": 1.8, "env": {"attack": 0.006, "decay": 0.15, "sustain": 0.6, "release": 0.35}, "swell": {"min_s": 0.012, "max_s": 0.04, "floor": 0.1, "rise": 0.2, "seed": 4731}},
+        {"wave": "noise", "freq": 22050, "seed": 4732, "start": 0.1, "length": 0.4, "highpass": 3000, "lowpass": 4000, "volume": 1.0, "env": {"attack": 0.006, "decay": 0.08, "sustain": 0.5, "release": 0.25}, "swell": {"min_s": 0.015, "max_s": 0.05, "floor": 0, "rise": 0.2, "seed": 4733}},
+        {"wave": "noise", "freq": 18000, "seed": 4734, "start": 0.33, "length": 0.03, "highpass": 2200, "lowpass": 7000, "volume": 1.7, "env": {"attack": 0.002, "decay": 0.01, "sustain": 0.4, "release": 0.015}},
+        {"wave": "noise", "freq": 18000, "seed": 4735, "start": 0.49, "length": 0.025, "highpass": 2500, "lowpass": 8000, "volume": 1.5, "env": {"attack": 0.002, "decay": 0.01, "sustain": 0.4, "release": 0.012}}
+      ]
+    },
+    {
+      "id": "squeeze",
+      "folder": "loops",
+      "length_s": 1.6,
+      "loop": true,
+      "crossfade_s": 0.05,
+      "crossfade": "linear",
+      "about": "la-guardia-y-los-bichos: something large holds you and squeezes or drags you: one hears rubber straining in slow pulls, and water sloshing between them.",
+      "parts": [
+        {"wave": "square", "duty": 0.2, "freq": 205, "to": 305, "start": 0.06, "length": 0.5, "vibrato": {"rate": 9, "depth": 0.05}, "highpass": 700, "lowpass": 1600, "poles": 2, "volume": 2.0, "env": {"attack": 0.08, "decay": 0.05, "sustain": 0.9, "release": 0.08}, "swell": {"min_s": 0.014, "max_s": 0.034, "floor": 0.15, "rise": 0.3, "seed": 4740}},
+        {"wave": "square", "duty": 0.2, "freq": 190, "to": 330, "start": 0.88, "length": 0.46, "vibrato": {"rate": 8, "depth": 0.05}, "highpass": 700, "lowpass": 1600, "poles": 2, "volume": 2.0, "env": {"attack": 0.08, "decay": 0.05, "sustain": 0.9, "release": 0.08}, "swell": {"min_s": 0.014, "max_s": 0.034, "floor": 0.15, "rise": 0.3, "seed": 4741}},
+        {"wave": "triangle", "freq": 615, "to": 915, "start": 0.06, "length": 0.5, "vibrato": {"rate": 9, "depth": 0.05}, "volume": 0.35, "env": {"attack": 0.08, "decay": 0.05, "sustain": 0.9, "release": 0.08}, "swell": {"min_s": 0.014, "max_s": 0.034, "floor": 0.15, "rise": 0.3, "seed": 4740}},
+        {"wave": "triangle", "freq": 570, "to": 990, "start": 0.88, "length": 0.46, "vibrato": {"rate": 8, "depth": 0.05}, "volume": 0.35, "env": {"attack": 0.08, "decay": 0.05, "sustain": 0.9, "release": 0.08}, "swell": {"min_s": 0.014, "max_s": 0.034, "floor": 0.15, "rise": 0.3, "seed": 4741}},
+        {"wave": "noise", "freq": 3500, "seed": 4742, "start": 0.42, "length": 0.42, "highpass": 300, "lowpass": 800, "volume": 1.0, "env": {"attack": 0.14, "decay": 0.04, "sustain": 0.8, "release": 0.22}, "repeat": {"count": 2, "every_s": 0.8, "decay": 1.0}},
+        {"wave": "sine", "freq": 240, "to": 430, "start": 0.6, "length": 0.1, "volume": 0.45, "env": {"attack": 0.015, "decay": 0.02, "sustain": 0.7, "release": 0.05}, "repeat": {"count": 2, "every_s": 0.8, "decay": 1.0}}
+      ]
+    },
+    {
+      "id": "informer_call",
+      "folder": "sfx",
+      "length_s": 1.3,
+      "about": "la-guardia-y-los-bichos: the block informer signals the patrol from a window: one hears a shutter creak open and somebody bang a saucepan with a spoon, three and two.",
+      "parts": [
+        {"wave": "saw", "freq": 215, "steps": [[0.06, 240], [0.12, 265], [0.17, 250], [0.23, 300], [0.28, 340]], "length": 0.33, "highpass": 700, "lowpass": 1500, "volume": 2.0, "env": {"attack": 0.004, "decay": 0.03, "sustain": 0.9, "release": 0.04}, "swell": {"min_s": 0.014, "max_s": 0.036, "floor": 0.1, "rise": 0.3, "seed": 4750}},
+        {"wave": "triangle", "freq": 420, "to": 300, "start": 0.33, "length": 0.06, "volume": 0.95, "env": {"attack": 0.001, "decay": 0.02, "sustain": 0.3, "release": 0.03}},
+        {"wave": "square", "duty": 0.4, "freq": 668, "start": 0.46, "length": 0.15, "lowpass": 2200, "volume": 0.78, "env": {"attack": 0, "decay": 0.03, "sustain": 0.38, "release": 0.1}, "repeat": {"count": 3, "every_s": 0.262, "decay": 0.97}},
+        {"wave": "sine", "freq": 1873, "start": 0.46, "length": 0.16, "volume": 0.6, "env": {"attack": 0, "decay": 0.03, "sustain": 0.42, "release": 0.11}, "repeat": {"count": 3, "every_s": 0.262, "decay": 0.97}},
+        {"wave": "sine", "freq": 3190, "start": 0.46, "length": 0.16, "volume": 0.48, "env": {"attack": 0, "decay": 0.03, "sustain": 0.45, "release": 0.11}, "repeat": {"count": 3, "every_s": 0.262, "decay": 0.97}},
+        {"wave": "square", "duty": 0.4, "freq": 668, "start": 0.603, "length": 0.18, "lowpass": 2200, "volume": 0.7, "env": {"attack": 0, "decay": 0.03, "sustain": 0.38, "release": 0.13}, "repeat": {"count": 2, "every_s": 0.515, "decay": 1.2}},
+        {"wave": "sine", "freq": 1873, "start": 0.603, "length": 0.18, "volume": 0.45, "env": {"attack": 0, "decay": 0.03, "sustain": 0.42, "release": 0.13}, "repeat": {"count": 2, "every_s": 0.515, "decay": 1.2}},
+        {"wave": "sine", "freq": 3190, "start": 0.603, "length": 0.18, "volume": 0.55, "env": {"attack": 0, "decay": 0.03, "sustain": 0.48, "release": 0.13}, "repeat": {"count": 2, "every_s": 0.515, "decay": 1.2}}
+      ]
+    },
+    {
+      "id": "lost_them",
+      "folder": "sfx",
+      "length_s": 1.5,
+      "about": "los-avisos: the soldiers lost you: four tiptoe notes plucked short walk down, then a little slide winks upward and somebody lets out his breath.",
+      "parts": [
+        {"wave": "square", "freq": 440.0, "lowpass": 1300, "length": 0.13, "volume": 0.7, "env": {"attack": 0.002, "decay": 0.045, "sustain": 0.28, "release": 0.075}},
+        {"wave": "square", "freq": 392.0, "lowpass": 1250, "start": 0.2, "length": 0.13, "volume": 0.62, "env": {"attack": 0.002, "decay": 0.045, "sustain": 0.28, "release": 0.075}},
+        {"wave": "square", "freq": 349.23, "lowpass": 1200, "start": 0.365, "length": 0.13, "volume": 0.7, "env": {"attack": 0.002, "decay": 0.045, "sustain": 0.28, "release": 0.075}},
+        {"wave": "square", "freq": 329.63, "lowpass": 1150, "start": 0.575, "length": 0.14, "volume": 0.62, "env": {"attack": 0.002, "decay": 0.045, "sustain": 0.28, "release": 0.075}},
+        {"wave": "sine", "freq": 392.0, "to": 523.25, "start": 0.8, "length": 0.085, "volume": 0.6, "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.85, "release": 0.02}},
+        {"wave": "triangle", "freq": 523.25, "vibrato": {"rate": 7, "depth": 0.01}, "start": 0.885, "length": 0.46, "volume": 0.9, "env": {"attack": 0.002, "decay": 0.08, "sustain": 0.4, "release": 0.37}},
+        {"wave": "triangle", "freq": 659.25, "start": 0.885, "length": 0.38, "volume": 0.4, "env": {"attack": 0.002, "decay": 0.06, "sustain": 0.35, "release": 0.31}},
+        {"wave": "noise", "freq": 12000, "to": 5000, "seed": 4515, "highpass": 700, "lowpass": 2400, "start": 0.96, "length": 0.5, "volume": 0.42, "env": {"attack": 0.06, "decay": 0.12, "sustain": 0.6, "release": 0.28}}
+      ]
+    },
+    {
+      "id": "hidden",
+      "folder": "sfx",
+      "length_s": 0.5,
+      "about": "los-avisos: you step into cover: leaves close behind you in uneven rustles, one low soft note, and a long quiet shh.",
+      "parts": [
+        {"wave": "noise", "freq": 14000, "seed": 4516, "highpass": 1300, "lowpass": 3800, "length": 0.27, "volume": 2.0, "env": {"attack": 0.004, "decay": 0.04, "sustain": 0.7, "release": 0.12}, "swell": {"min_s": 0.035, "max_s": 0.1, "floor": 0.05, "rise": 0.25, "seed": 4481}, "poles": 2},
+        {"wave": "triangle", "freq": 196.0, "start": 0.07, "length": 0.41, "volume": 0.5, "env": {"attack": 0.02, "decay": 0.1, "sustain": 0.55, "release": 0.27}},
+        {"wave": "sine", "freq": 392.0, "start": 0.07, "length": 0.36, "volume": 0.16, "env": {"attack": 0.02, "decay": 0.1, "sustain": 0.5, "release": 0.22}},
+        {"wave": "noise", "freq": 22050, "seed": 4517, "highpass": 2000, "lowpass": 4200, "start": 0.19, "length": 0.3, "volume": 0.95, "env": {"attack": 0.05, "decay": 0.06, "sustain": 0.7, "release": 0.17}, "poles": 2}
+      ]
     }
   ]
 }

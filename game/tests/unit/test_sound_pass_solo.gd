@@ -179,7 +179,7 @@ func test_solo_patrol_warning_swells_and_the_loudhailer_calls() -> void:
 	assert_eq(boat.state_id, PatrolRoute.State.LAP)
 	(boat.brain as PatrolRoute).spot(body, &"sight")
 	sounds.step(0.0)
-	assert_eq(_count(&"loudhailer"), 1, "the alert's call")
+	assert_eq(_count(&"patrol_alert"), 1, "the alert's call")
 
 
 func test_solo_crossing_raises_sea_and_wind_hits_and_arrives() -> void:

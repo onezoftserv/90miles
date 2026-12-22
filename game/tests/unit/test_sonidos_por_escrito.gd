@@ -49,6 +49,8 @@ const UNWRITTEN: Array[StringName] = [
 	&"begin_trip", &"seat_in", &"seat_out", &"ping_mark", &"way_found", &"take_away", &"self_down", &"last_stand",
 	&"fresh_page", &"skill_up", &"recipe_new", &"feat_done", &"boss_won", &"album_new", &"promise_made",
 	&"promise_kept", &"favour_done", &"party_join", &"party_gone", &"prize", &"prize_big",
+	# la-guardia-y-los-bichos: what the screen shows as it is heard.
+	&"eye_fill", &"crabs_march", &"colony", &"squeeze",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

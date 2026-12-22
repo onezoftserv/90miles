@@ -29,6 +29,10 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## el-megafono: how far to its side (0 centre to 1) the crossing cutter is heard: its motor while it
 ## is the louder source, its loudhailer and its siren.
 @export_range(0.0, 1.0) var cutter_pan: float = 0.6
+## la-guardia-y-los-bichos: a patrol boat on the island calling out: it has seen somebody (an alert), and any other
+## call (all clear, the hour, the launch reporting in).
+@export var patrol_alert_id: StringName = &"patrol_alert"
+@export var patrol_calm_id: StringName = &"patrol_calm"
 
 @export_group("Low thirst")
 ## thirst_low plays when thirst falls to this or less: the Sed bar's pulse step (MeterBar.CRITICAL_LOW).

@@ -55,3 +55,7 @@ sight_radius_tiles = 8.0
 sighting_effects = Array[ExtResource("5_effect")]([SubResource("Resource_cheer")])
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_flee")])
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
+state_sound_ids = Dictionary[StringName, StringName]({
+&"STAY": &"booby_honk",
+&"LEAVE": &"booby_honk"
+})

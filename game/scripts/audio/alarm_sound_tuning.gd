@@ -38,6 +38,8 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 
 @export_group("The run")
 @export var robbed_id: StringName = &"robbed"
+## la-guardia-y-los-bichos: the thieves (creature ids) that have a sound of their own for it.
+@export var robbers: Dictionary[StringName, StringName] = {}
 @export var night_near_id: StringName = &"night_near"
 @export var taken_away_id: StringName = &"take_away"
 

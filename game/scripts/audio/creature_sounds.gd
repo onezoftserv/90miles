@@ -8,6 +8,8 @@ extends Node
 ##   cry as its state turns to one its `state_sound_ids` names (the moray rising, the shark's
 ##   strike, the jellyfish's sting, the picúas darting, the tiger driven off); el-griterio: a bark as
 ##   its `voice_serial` grows (the stray dog).
+## - la-guardia-y-los-bichos: a loop while its state is one its `state_loop_ids` names (the raid crabs marching, a
+##   crocodile's grip), from the nearest that has it.
 ## - el-ambiente: two knocks as every BuildPuff appears (a build finished).
 ## - A swing as every SwingArc appears, and a puff as every DeathPuff appears; a creature that
 ##   vanished beside a puff is the one that died there and its death sound plays too.
@@ -44,6 +46,8 @@ var _sightings: Dictionary[StringName, Array] = {}
 var _stoves: Dictionary[int, bool] = {}
 var _stove_nodes: Array[Node] = []
 var _scan_in_s: float = 0.0
+# The loops creatures were heard with, and the level each was last asked for.
+var _loops: Dictionary[StringName, float] = {}
 
 
 func _init() -> void:
@@ -59,6 +63,8 @@ func _exit_tree() -> void:
 		session.get_tree().node_added.disconnect(_on_node_added)
 	if is_instance_valid(session) and session.noise_heard.is_connected(_on_noise_heard):
 		session.noise_heard.disconnect(_on_noise_heard)
+	for id: StringName in _loops:
+		_ask(id, 0.0, 0.0)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -94,6 +100,9 @@ func step(delta: float) -> void:
 
 func _step_creatures() -> void:
 	var seen: Dictionary[int, bool] = {}
+	# Loop id -> how it is heard from the nearest creature with it: x the level, y the side.
+	var held: Dictionary[StringName, Vector2] = {}
+	var from: Variant = ear()
 	for node: Node in session.entities.get_children():
 		var creature := node as Creature
 		if creature == null or creature.data == null or creature.is_queued_for_deletion():
@@ -113,12 +122,18 @@ func _step_creatures() -> void:
 		}
 		var was: Dictionary = _creatures.get(key, {})
 		_creatures[key] = now
+		var loop_id: StringName = creature.data.state_loop_ids.get(now["state"], &"")
+		if not loop_id.is_empty() and from != null:
+			var heard: Variant = tuning.placement(creature.global_position, from)
+			if heard != null and db_to_linear(heard.x) > held.get(loop_id, Vector2.ZERO).x:
+				held[loop_id] = Vector2(db_to_linear(heard.x), heard.y)
 		if was.is_empty():
 			continue
 		var data: CreatureData = creature.data
 		var at: Vector2 = creature.global_position
 		if now["state"] != was["state"]:
-			_place(data.state_sound_ids.get(now["state"], &""), at)
+			var turn := StringName("%s>%s" % [was["state"], now["state"]])
+			_place(data.state_sound_ids.get(turn, data.state_sound_ids.get(now["state"], &"")), at)
 		if now["windup"] and not was["windup"]:
 			_place(data.windup_sound_id, at)
 		if int(now["hits"]) > int(was["hits"]):
@@ -134,6 +149,9 @@ func _step_creatures() -> void:
 			var gone: Dictionary = _creatures[key]
 			_creatures.erase(key)
 			_on_vanished(gone["at"], gone["data"])
+	for id: StringName in _loops.keys() + held.keys():
+		var level: Vector2 = held.get(id, Vector2.ZERO)
+		_ask(id, level.x, level.y)
 
 
 ## The name of `creature`'s synced state (its brain's name for `state_id`), or &"" when unknown.
@@ -262,6 +280,18 @@ func _play(id: StringName) -> void:
 		return
 	played.append(id)
 	_out().play_sfx(id)
+
+
+# Holds the loop `id` at `level` from `side`.
+func _ask(id: StringName, level: float, side: float) -> void:
+	var out: Node = _out()
+	if level > 0.0 and out.has_method(&"set_loop_pan"):
+		out.call(&"set_loop_pan", id, side)
+	if is_equal_approx(level, _loops.get(id, 0.0)):
+		return
+	_loops[id] = level
+	if out.has_method(&"set_loop_level"):
+		out.call(&"set_loop_level", id, level)
 
 
 func _out() -> Node:

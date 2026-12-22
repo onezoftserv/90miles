@@ -193,8 +193,8 @@ func _warn(id: StringName) -> void:
 		_waiting.append(id)
 
 
-func _on_robbed(_item_id: StringName, _thief: StringName) -> void:
-	out.play(tuning.robbed_id)
+func _on_robbed(_item_id: StringName, thief: StringName) -> void:
+	out.play(tuning.robbers.get(thief, tuning.robbed_id))
 
 
 func _on_promise_kept() -> void:

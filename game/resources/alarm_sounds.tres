@@ -25,6 +25,9 @@ status_ids = Dictionary[int, StringName]({
 cured = Array[int]([1, 3, 6, 7])
 better_id = &"all_better"
 robbed_id = &"robbed"
+robbers = Dictionary[StringName, StringName]({
+&"seagull": &"gull_laugh"
+})
 night_near_id = &"night_near"
 taken_away_id = &"take_away"
 skill_id = &"skill_up"

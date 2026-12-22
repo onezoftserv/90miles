@@ -1029,6 +1029,10 @@ func _enter_run() -> void:
 	var alarm_sounds := AlarmSounds.new()
 	hud.add_child(alarm_sounds)
 	alarm_sounds.bind(session, session.multiplayer.get_unique_id())
+	# la-guardia-y-los-bichos: the hunt as this peer's player hears it; freed with the HUD.
+	var guard_sounds := GuardSounds.new()
+	hud.add_child(guard_sounds)
+	guard_sounds.bind(session, session.multiplayer.get_unique_id())
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
