@@ -85,7 +85,7 @@ Before designing a mechanic, find its capability section below, read the DST ent
 ### Portal revival and the max-health penalty
 - **DST:** When the server allows it (standard in Endless and Relaxed), ghosts can revive at the spawn portal as often as they like, at the cost of a quarter of max health each time, capped at 75%; a medical item restores it. The pages disagree on Relaxed: one says it costs max health, the other says it is free.
 - **Wiki:** [Florid Postern](https://dontstarve.wiki.gg/wiki/Florid_Postern), [Don't Starve Together](https://dontstarve.wiki.gg/wiki/Don%27t_Starve_Together)
-- **For 90 Millas** (`endings-progression` Challenges, Difficulty baseline): Reject unlimited revives, since permadeath per run is core. A capped, stacking max-meter penalty is the right tool if a lenient "challenge off" option is ever added.
+- **For 90 Millas** (`endings-progression` Challenges, Difficulty baseline): Reject unlimited revives, since permadeath per run is core; since 2026-12-22 a co-op player comes back once a run, at the next island (`el-que-vuelve`). A capped, stacking max-meter penalty is the right tool if a lenient "challenge off" option is ever added.
 
 Also see: ghosts and the all-dead countdown (coop-networking), falling overboard (crossing), spoilage and cooking (crafting-inventory).
 
