@@ -9,6 +9,9 @@ extends Interactable
 ## the sign tells the host (`read`), which checks its own copy of the reader and lands the effects on
 ## them, each under its own limit (+5 Ánimo once a run to each reader). Any other sign sends nothing.
 
+## pies-secos, host: `reader` read this sign, its POI's effects landed (SignTalkKeeper hears it).
+signal was_read(reader: PlayerBody)
+
 ## Its prompt reads "[E] Mirar": a radio and crossed sticks are looked at as much as read.
 const PROMPT_ID: StringName = &"look_sign"
 const POIS: StringName = &"pois"
@@ -76,6 +79,7 @@ func read() -> void:
 		return
 	for effect: EffectData in read_effects():
 		EffectApplier.apply(effect, reader, null)
+	was_read.emit(reader)
 
 
 ## el-fallo: whether `reader` may read this sign now on the host: alive, standing, on the island and
