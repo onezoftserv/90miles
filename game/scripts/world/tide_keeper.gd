@@ -192,6 +192,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	live.default_terrain = built.terrain.default_terrain
 	live.current = built.terrain.current
 	live.shaded = built.terrain.shaded
+	live.built = built.terrain
 	if bar_floods:
 		rings = rings_of(built)
 		for cell: Vector2i in rings:
