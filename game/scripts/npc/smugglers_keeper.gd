@@ -317,7 +317,7 @@ func leave(npc_id: String, dealt: bool) -> void:
 	_offered.erase(id)
 	last_notice = npc_talk.form_text(LEFT_DEALT_NOTICE if dealt else LEFT_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
 	if not last_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
-		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 	left.emit(id, dealt)
 
 
@@ -331,7 +331,7 @@ func arrived(npc_id: String) -> void:
 	var npc_talk := keeper.talk_of(id)
 	arrival_notice = npc_talk.form_text(ARRIVE_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
 	if not arrival_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
-		_hud.notice.show_line(arrival_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_hud.notice.show_line(arrival_notice, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 
 # Host: the robbery's clock for each marked player; the robbery falls on those still within reach.

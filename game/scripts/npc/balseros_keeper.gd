@@ -590,7 +590,7 @@ func tell_robbed(npc_id: String) -> void:
 		return
 	last_notice = keeper.talk_of(id).form_text(ROBBED_NOTICE, CoopSession.locale_of(session()))
 	if not last_notice.is_empty() and is_instance_valid(_hud) and _hud.notice != null:
-		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 
 static func _packed(ids: Array[StringName]) -> PackedStringArray:
