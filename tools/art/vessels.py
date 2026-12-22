@@ -140,8 +140,9 @@ def stem(image, lines, ramp):
     stamp(image, ("sa", "ad"), x - 1, y + 4)
 
 
-def outboard(image, x, y, cowl="arRRo"):
-    """An outboard motor clamped on the stern: its cowl, its bracket and the leg going down."""
+def outboard(image, x, y, cowl="DdasC"):
+    """An outboard motor clamped on the stern: its grey cowl with a red stripe, as it is ashore (boats.py), its
+    bracket and the leg going down."""
     dark, low, body, light, edge = cowl
     rect(image, x + 4, y + 13, 5, 9, "d")
     line(image, x + 4, y + 13, x + 4, y + 21, "s")
@@ -151,8 +152,8 @@ def outboard(image, x, y, cowl="arRRo"):
     line(image, x + 1, y, x + 11, y, edge)
     line(image, x, y + 1, x, y + 9, light)
     line(image, x + 12, y + 1, x + 12, y + 12, dark)
-    rect(image, x + 2, y + 5, 8, 2, "w")
-    line(image, x + 2, y + 6, x + 9, y + 6, "C")
+    rect(image, x + 1, y + 5, 11, 2, "R")
+    line(image, x + 1, y + 6, x + 11, y + 6, "r")
     line(image, x + 3, y + 11, x + 9, y + 11, dark)
 
 
@@ -396,7 +397,7 @@ SKIFF = Hull(bow=10, beam=34.0, tail=29.0, full=1.8)
 
 
 def skiff(state):
-    """A light skiff of planks, painted green, with a red outboard on the stern."""
+    """A light skiff of planks, painted green, with an outboard on the stern."""
     image = canvas(96, 80)
     lines = SKIFF
     hull(image, lines, "eeeeeewwCrr", "qqeeW", (DRIFT, DRIFT, PINE), 7, salt=21, rub="V", deck=20, foredeck="qqeeW")
@@ -429,7 +430,7 @@ def rowboat(state):
     """A rowing boat: white over red, three benches, its two oars out in their locks."""
     image = canvas(96, 80)
     lines = ROWBOAT
-    hull(image, lines, "wwwwCrrrrpp", "p" + "rrRo", (PINE, DRIFT), 6, salt=31, deck=19, foredeck="pprRo")
+    hull(image, lines, "wwwwCrrrrpp", "bB6tT", (PINE, DRIFT), 6, salt=31, deck=19, foredeck="bB6tT")
     if state > 0:
         flaked(image, 12, 12, 72, 60, 35, 0.14 * state, {"w": "5", "C": "6", "R": "5", "r": "3", "o": "T"})
     pool = flood(image, lines, 38, 8, 0.66, 36) if state == 1 else flood(image, lines, 30, 4, 1.0, 37) if state == 2 else set()
@@ -439,7 +440,7 @@ def rowboat(state):
         thwart(image, lines, 48, "bB6tT", 33, 5)
     else:
         stowed(image, lying_plank, 38, 47, 17, PINE, 34)
-    stem(image, lines, "prRop")
+    stem(image, lines, "bB6tT")
     lap_at(image, dry, pool)
     if state == 2:
         bite(image, 24, 16, 14, 12, 33, True)
@@ -462,10 +463,10 @@ FAMILY_STERN = (("G", "e", "v"), ("R", "r", "b"), ("9", "8", "7"), ("t", "6", "B
 
 def family_boat(state):
     """The storm key family's boat, built out of wrecks: every board of her stern came from another boat. A
-    blue tarp is rolled up by the bow; a life ring, a crate and a net lie in her."""
+    blue tarp is rolled up by the bow; a life ring, a crate and a net lie in her, and her little motor drives her."""
     image = canvas(96, 80)
     lines = FAMILY
-    hull(image, lines, "t6B66Bbbbpp", "bB6tT", (BROWN, DRIFT, PINE, BROWN), 7, salt=41, deck=19, foredeck="bB6tT")
+    hull(image, lines, "t6B66Bbbbqq", "bB6tT", (BROWN, DRIFT, PINE, BROWN), 7, salt=41, deck=19, foredeck="bB6tT")
     # Her stern: short boards nailed over the frame, each with the paint it had.
     row = lines.stern + 1
     for strip, joints in enumerate(((0, 17, 41, 58), (0, 11, 30, 52))):
@@ -494,7 +495,8 @@ def family_boat(state):
     lap_at(image, dry, pool)
     if state == 2:
         bite(image, 17, 17, 14, 12, 43, True)
-        bite(image, 48, 58, 15, 7, 47)
+        bite(image, 18, 58, 15, 7, 47)
+    stowed(image, outboard, 42, 50)
     return outline(image, "n")
 
 
