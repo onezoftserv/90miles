@@ -44,8 +44,14 @@ extends DataPart
 ## la-luz-de-caridad: the chain variant it stands on (the dark lighthouse, apagado); on any other island
 ## its POI has no generator. Empty: every island its POI stands on.
 @export var variant_id: StringName = &""
+## el-farol-del-carguero: the spot of the POI's ship (a HullPlanData spot) it stands on (the freighter's
+## lamp, in the captain's cabin). Empty: the POI's own cell.
+@export var spot: StringName = &""
 
 @export_group("Look")
+## el-farol-del-carguero: it draws its own body, a ship's lamp on a bracket, lit or dark. False: whatever
+## stands on its cell already shows it (the shed, the buoy's mast).
+@export var draws_lamp: bool = false
 ## el-canal-68: puffs of exhaust while it runs and a wisp of black smoke when cut (the generator); a
 ## lamp has neither.
 @export var exhaust: bool = true

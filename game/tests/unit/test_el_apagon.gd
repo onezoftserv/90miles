@@ -166,7 +166,8 @@ func test_the_generator_and_the_apagon_are_data() -> void:
 	for id: StringName in catalog.list_ids(&"pois"):
 		# el-canal-68: the buoy's mast names its lamp (a generator with words of its own).
 		# la-luz-de-caridad: the lighthouse's tower names its lamp, for the dark lighthouse only.
-		if id not in [SHED, &"mastil_de_la_boya", &"lighthouse_tower"]:
+		# el-farol-del-carguero: the freighter's hull names the lamp in its captain's cabin.
+		if id not in [SHED, &"mastil_de_la_boya", &"lighthouse_tower", &"casco_carguero"]:
 			assert_null((catalog.get_entry(&"pois", id) as PoiData).generator, "%s names no generator" % id)
 
 

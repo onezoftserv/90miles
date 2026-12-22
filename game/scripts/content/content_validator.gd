@@ -138,7 +138,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 
 # el-cofre-del-capitan (island-generation "Set pieces aboard a ship"): a chain's ship has a plan that can be
 # stamped, with every spot, sign and set piece where it says. la-sala-de-maquinas: and the spots its POI
-# names (the dives', the pry job's) are on that plan.
+# names (the dives', the pry job's, the lamp's) are on that plan.
 static func _check_hull(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	var chain := data as ChainData
@@ -149,7 +149,7 @@ static func _check_hull(catalog: ContentCatalog, where: String, data: ContentDat
 	if not catalog.has_entry(&"pois", chain.signature_poi_id):
 		return errors
 	var poi := catalog.get_entry(&"pois", chain.signature_poi_id) as PoiData
-	for spot: StringName in [poi.dive_spot, poi.pry.spot if poi.pry != null else &""] as Array[StringName]:
+	for spot: StringName in [poi.dive_spot, poi.pry.spot if poi.pry != null else &"", poi.generator.spot if poi.generator != null else &""] as Array[StringName]:
 		if not spot.is_empty() and chain.hull.spot(spot) == HullPlanData.NO_CELL:
 			errors.append("%s: hull: its POI %s names the spot %s, which the plan lacks" % [where, poi.id, spot])
 	return errors
