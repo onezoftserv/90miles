@@ -189,6 +189,7 @@ func test_a_client_lights_the_lamp_tells_her_and_crosses_by_her_light() -> void:
 	# Alfredo joins on the client's talk.
 	on_host.global_position = alfredo.global_position + Vector2(8.0, 0.0)
 	alfredo.interactable.use(on_host)
+	assert_true(PeopleRig.say_yes(on_host, alfredo), "he asks, and the client says yes")
 	assert_true(await wait_until(func() -> bool: return CompanionKeeper.of(host).has_joined(ALFREDO), TIMEOUT_S), "the doctor joins")
 	# The letter: his whisper and her question reach the client's player; the letter is in its bag.
 	client_keeper.last_heard = []
