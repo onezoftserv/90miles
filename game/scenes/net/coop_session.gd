@@ -2115,6 +2115,7 @@ func _spawn_player(data: Variant) -> Node:
 	new_body.tree_exiting.connect(_on_body_exiting.bind(new_body))
 	new_body.ready.connect(_on_body_ready.bind(peer_id, new_body), CONNECT_ONE_SHOT)
 	new_body.fell.connect(_on_body_fell.bind(new_body))
+	new_body.robbed.connect(_on_body_robbed.bind(new_body))
 	return new_body
 
 
@@ -2207,6 +2208,22 @@ func _on_body_fell(fallen: PlayerBody) -> void:
 	var peer_id: int = peer_of(fallen)
 	if peer_id != 0:
 		receive_fall.rpc(peer_id)
+
+
+# dicho-a-tiempo, host: a client's player was robbed: that client alone is told.
+func _on_body_robbed(item_id: StringName, thief: StringName, victim: PlayerBody) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id: int = peer_of(victim)
+	if peer_id != multiplayer.get_unique_id() and multiplayer.get_peers().has(peer_id):
+		receive_robbed.rpc_id(peer_id, item_id, thief)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_robbed(item_id: StringName, thief: StringName) -> void:
+	var own: PlayerBody = body(multiplayer.get_unique_id())
+	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
+		own.robbed.emit(item_id, thief)
 
 
 @rpc("authority", "call_remote", "reliable")

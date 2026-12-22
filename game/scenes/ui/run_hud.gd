@@ -392,6 +392,7 @@ func _ready() -> void:
 	craft_list.opened.connect(func() -> void: list_open = true)
 	craft_list.closed.connect(func() -> void: list_open = false)
 	prompt.bench_pressed.connect(craft_list.open)
+	prompt.tapped_a_hold.connect(_say_hold)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
 	sign_note.opened.connect(func() -> void: list_open = true)
@@ -425,6 +426,7 @@ func _process(_delta: float) -> void:
 func set_device(value: InputLabels.Device) -> void:
 	device = value
 	strip.set_device(device)
+	craft_list.device = device
 	prompt.set_device(device)
 	sign_note.set_device(device)
 	if scene_panel != null:
@@ -598,6 +600,10 @@ func pointer_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
 	if site_arrow.shown():
 		rects.append(site_arrow.arrow_rect())
+	# dicho-a-tiempo: nor over what the player is saying.
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		rects.append(bubble)
 	return rects
 
 
@@ -609,6 +615,11 @@ func mate_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
+# dicho-a-tiempo: the notice row says that this work wants the button held.
+func _say_hold() -> void:
+	notice.show_line(prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session)))
+
+
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
 ## local player's figure with its mark.
 func call_avoid_rects() -> Array[Rect2]:
@@ -616,9 +627,26 @@ func call_avoid_rects() -> Array[Rect2]:
 	if prompt.panel.is_visible_in_tree():
 		rects.append(prompt.panel.get_global_rect())
 	var figure: Rect2 = local_figure_rect()
+	# dicho-a-tiempo: what the player is saying is kept clear with them, as one piece (their first
+	# sight of the patrol boat and its loudhailer come at the same moment).
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		figure = figure.merge(bubble) if figure.has_area() else bubble
 	if figure.has_area():
 		rects.append(figure)
 	return rects
+
+
+## The local player's speech bubble in HUD pixels, or an empty rect while they say nothing.
+func local_bubble_rect() -> Rect2:
+	if not is_instance_valid(_local_body) or not _local_body.is_inside_tree() or _local_body.left_island:
+		return Rect2()
+	var bubble := _local_body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	if bubble == null or bubble.label == null:
+		return Rect2()
+	var drawn: Rect2 = bubble.screen_rect()
+	var from: Vector2 = world_to_hud(drawn.position)
+	return Rect2(from, world_to_hud(drawn.end) - from)
 
 
 ## The local player's drawn figure in HUD pixels, from its feet to its head and the mark over it, or an
@@ -1010,6 +1038,8 @@ func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> vo
 # Everything that shows or acts for the local player follows `player` from now on.
 func _bind_local(player: PlayerBody) -> void:
 	_local_body = player
+	if not player.robbed.is_connected(_on_robbed):
+		player.robbed.connect(_on_robbed)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1021,6 +1051,16 @@ func _bind_local(player: PlayerBody) -> void:
 	needle.bind(player, session)
 	note_label.bind(session)
 	_follow_practica(Practica.of(player))
+
+
+# dicho-a-tiempo: a creature took food out of the local player's bag: what, and which.
+func _on_robbed(item_id: StringName, thief: StringName) -> void:
+	var item := GameState.content.get_entry(&"items", item_id) as ItemData
+	var creature := GameState.content.get_entry(&"creatures", thief) as CreatureData
+	if item == null or creature == null or not is_instance_valid(session):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	notice.show_line(_text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)], HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo

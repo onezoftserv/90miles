@@ -45,9 +45,13 @@ signal sign_pressed(sign_node: IslandSign)
 ## la-balsa-en-la-sala: the local player's press landed on a set piece's site: the HUD opens the
 ## set-piece panel there, on this peer only.
 signal set_piece_pressed(site: SetPieceSite)
+## dicho-a-tiempo: the local player tapped a thing whose work asks for the button held: the HUD says so.
+signal tapped_a_hold
 
 const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
+## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
+const TAP_S: float = 0.5
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
 const GRIP_VERB: StringName = &"break_free"
 ## comodidad: the same, for a player who holds the key instead.
@@ -119,6 +123,10 @@ var target: Interactable = null
 var _labels: Array[Label] = []
 var _press: PressTimer = PressTimer.new()
 var _was_held: bool = false
+# dicho-a-tiempo: how long the press on `target` has lasted.
+var _held_s: float = 0.0
+# They have held a press on something already: a tap of theirs (laying wood down) is no question.
+var _knows_hold: bool = false
 var _bar_value: float = NO_BAR
 var _working: bool = false
 var _mark_at: Vector2 = NO_MARK
@@ -479,7 +487,12 @@ func set_device(value: InputLabels.Device) -> void:
 func tick(delta: float) -> void:
 	var held: bool = is_instance_valid(body) and body.intent.interact_held
 	var fresh: bool = held and not _was_held
+	var let_go: bool = _was_held and not held
 	_was_held = held
+	if fresh:
+		_held_s = 0.0
+	elif held:
+		_held_s += delta
 	if not _can_show():
 		_hide()
 		return
@@ -488,6 +501,9 @@ func tick(delta: float) -> void:
 		_show_grip()
 		return
 	if not held:
+		_knows_hold = _knows_hold or let_go and _held_s >= TAP_S and is_instance_valid(target)
+		if let_go and not _knows_hold and _held_s < TAP_S and _wanted_holding(target):
+			tapped_a_hold.emit()
 		_press.reset()
 		target = _pick()
 	elif fresh:
@@ -506,6 +522,10 @@ func tick(delta: float) -> void:
 		var bar: Array[float] = [NO_BAR]
 		shown.append_array(build_lines(site, body, text, _locale(), bar))
 		_bar_value = bar[0]
+	# dicho-a-tiempo: a palm that has given its last coconut says so before anybody climbs it.
+	var palm := target.get_parent() as Palm
+	if palm != null and palm.coconuts <= 0:
+		shown.append(text.line(&"palm_bare", _locale()))
 	var raft := target.get_parent() as Raft
 	if raft != null and target == raft.interactable:
 		shown.append_array(raft_lines(raft, text, _locale()))
@@ -604,6 +624,17 @@ func _lock_pressed() -> void:
 		var set_piece := target.get_parent() as SetPieceSite
 		if set_piece != null and target == set_piece.interactable:
 			set_piece_pressed.emit(set_piece)
+
+
+# dicho-a-tiempo: whether the press just let go was on work that goes on only while the button is held:
+# a timed hold still running, or a build site with all its stage needs, or one with the raft's jobs.
+func _wanted_holding(on: Interactable) -> bool:
+	if not is_instance_valid(on) or not on.enabled:
+		return false
+	if _press.target == on and _press.running and _press.duration_s > 0.0:
+		return true
+	var site := on.get_parent() as BuildSite
+	return site != null and site.recipe != null and not site.built and site_lines(site, text, _locale()).is_empty()
 
 
 # What the host's press would reach now: the picker's choice among this peer's interactables.

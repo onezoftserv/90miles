@@ -8,6 +8,9 @@ extends CharacterBody2D
 ## la-piedra: the body fell off a cliff (on the host as it steps the body; on every other peer when
 ## the host tells it).
 signal fell
+## dicho-a-tiempo: the creature `thief` took one `item_id` out of the bag (on the host as it happens; on
+## the robbed player's own peer when the host tells it).
+signal robbed(item_id: StringName, thief: StringName)
 
 ## Every player body, for teammate checks.
 const GROUP: StringName = &"players"

@@ -110,6 +110,17 @@ static func item_name(id: StringName, locale: String) -> String:
 	return item.get_display_name(locale) if item != null else ""
 
 
+## The first item by Spanish name that carries `capability`, by its name in `locale`: "Fosforera" for
+## lighting a fire. "" when no item does.
+static func tool_name(capability: DataEnums.Capability, locale: String) -> String:
+	var first: ItemData = null
+	for id: StringName in GameState.content.list_ids(&"items"):
+		var item := GameState.content.get_entry(&"items", id) as ItemData
+		if item != null and item.capabilities.has(capability) and (first == null or item.name_es.naturalnocasecmp_to(first.name_es) < 0):
+			first = item
+	return first.get_display_name(locale) if first != null else ""
+
+
 func use_verb(action: ItemUseData.UseAction, locale: String = Habla.locale) -> String:
 	return pick(use_verbs.get(action, PackedStringArray()), locale)
 
