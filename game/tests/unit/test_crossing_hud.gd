@@ -34,10 +34,10 @@ func test_the_squall_counts_down() -> void:
 	assert_eq(hud.current_line(), "")
 	CrossingRig.run(crossing, 0.2)
 	assert_eq(hud.current_line(), "La raya negra viene pa'cá.")
-	CrossingRig.run(crossing, 20.0)
-	assert_eq(hud.current_line(), "¡Amárrate, que ahí viene!")
 	CrossingRig.run(crossing, 4.0)
-	assert_eq(hud.current_line(), "", "each line stays up 3 s")
+	assert_eq(hud.current_line(), "", "the far line stays up 3 s")
+	CrossingRig.run(crossing, 16.0)
+	assert_eq(hud.current_line(), "¡Amárrate, que ahí viene!")
 
 
 func test_a_fin_and_a_leak_are_called_out() -> void:
@@ -47,7 +47,7 @@ func test_a_fin_and_a_leak_are_called_out() -> void:
 	hud.local_peer = 1
 	CrossingRig.run(crossing, 25.1)
 	await wait_process_frames(2)
-	assert_eq(hud.current_line(), "¡Aleta! Por la izquierda.")
+	assert_eq(hud.current_line(), "¡Aleta por la izquierda! ¡Espántala!")
 	CrossingRig.run(crossing, 40.1 - crossing.elapsed_s)
 	await wait_process_frames(2)
 	assert_eq(hud.current_line(), "¡Un hueco! Tápalo.")

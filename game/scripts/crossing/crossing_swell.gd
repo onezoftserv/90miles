@@ -203,26 +203,25 @@ func rebind(old_peer: int, new_peer: int) -> void:
 			point.rider = new_peer
 
 
-## The line `peer` reads now in `locale`, or "": the call while a swell comes (for the first
-## `line_s`), then whether they held or were swept.
-func line_for(crossing: Crossing, peer: int, locale: String) -> String:
+## Whether `peer` held or was swept, for `line_s` after a swell lands, or "".
+func outcome_line(crossing: Crossing, peer: int, locale: String) -> String:
 	if crossing.plan == null:
 		return ""
 	var now: float = crossing.elapsed_s
 	for index: int in crossing.plan.events.size():
 		var beat := crossing.plan.events[index] as CrossingBeat
-		if beat.kind != CrossingBeat.Kind.SWELL:
-			continue
-		if landed.has(index) and now >= beat.time_s and now < beat.time_s + tuning.line_s:
+		if beat.kind == CrossingBeat.Kind.SWELL and landed.has(index) and now >= beat.time_s and now < beat.time_s + tuning.line_s:
 			var state: Crossing.Rider = crossing.rider_state(peer)
 			if landed[index].has(peer):
 				return CrossingText.pick(tuning.swept, locale)
 			if state == Crossing.Rider.ABOARD or state == Crossing.Rider.TIED:
 				return CrossingText.pick(tuning.held, locale)
-		var called_at: float = maxf(beat.time_s - lead_s(crossing), 0.0)
-		if now >= called_at - Crossing.EPSILON_S and now < minf(called_at + tuning.line_s, beat.time_s):
-			return CrossingText.pick(tuning.from_east if beat.side() == CrossingBeat.Side.EAST else tuning.from_west, locale)
 	return ""
+
+
+## The riders' call of the swell `beat`: the side it comes from and what to do.
+func call_line(beat: CrossingBeat, locale: String) -> String:
+	return CrossingText.pick(tuning.from_east if beat.side() == CrossingBeat.Side.EAST else tuning.from_west, locale)
 
 
 func _point(crossing: Crossing, rider: int) -> BracePoint:

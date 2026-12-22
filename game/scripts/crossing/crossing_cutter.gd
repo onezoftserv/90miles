@@ -210,6 +210,25 @@ func read(data: Variant) -> void:
 	outcome_at_s = float(raw[3])
 
 
+## el-aviso-primero: the warning a crossing opens with, `clock_s` into its opening, while the cutter is
+## still away; "" after it, and on the final crossing, whose own pages name the last pass (el-estrecho).
+func opening_line(crossing: Crossing, clock_s: float, locale: String) -> String:
+	if crossing.in_strait or phase(crossing) != Phase.AWAY or clock_s >= tuning.line_s * 2.0:
+		return ""
+	return CrossingText.pick(tuning.warn_start, locale)
+
+
+## el-aviso-primero: when the riders last called the cutter out: its light on one side, or that it has
+## seen them; -1.0 while neither is so.
+func called_at_s(crossing: Crossing) -> float:
+	match phase(crossing):
+		Phase.CALLED, Phase.SWEEP:
+			return beat(crossing).time_s - tuning.lead_s
+		Phase.CHASE:
+			return spotted_at_s
+	return -1.0
+
+
 ## The line the riders read now in `locale`, or "".
 func line_for(crossing: Crossing, locale: String) -> String:
 	var at := beat(crossing)
@@ -221,10 +240,7 @@ func line_for(crossing: Crossing, locale: String) -> String:
 		return CrossingText.pick(tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
 	match phase(crossing):
 		Phase.AWAY:
-			# el-estrecho: the final crossing's own opening line names the last pass instead.
-			if crossing.in_strait:
-				return ""
-			return CrossingText.pick(tuning.warn_start, locale) if now < hold * 2.0 else ""
+			return opening_line(crossing, now, locale)
 		Phase.CALLED, Phase.SWEEP:
 			var called_at: float = at.time_s - tuning.lead_s
 			if now < called_at + hold:

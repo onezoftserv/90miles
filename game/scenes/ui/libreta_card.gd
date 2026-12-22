@@ -169,7 +169,7 @@ func _step_down() -> void:
 
 func _is_held() -> bool:
 	var hud: Node = get_parent()
-	return hud != null and hud.has_method(&"cutter_bears_down") and hud.call(&"cutter_bears_down") == true
+	return hud != null and hud.has_method(&"danger_called") and hud.call(&"danger_called") == true
 
 
 ## Where the card's top-left corner goes now: under the rows (and under the HUD's note label while

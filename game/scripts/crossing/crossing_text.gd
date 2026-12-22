@@ -9,7 +9,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## Shown this many seconds before a squall's hit: the far line, then the near one.
 @export var squall_far_s: float
 @export var squall_near_s: float
-## How long each warning line stays up.
+## How long each warning line has the row to itself; one that asks something of the reader stays past
+## it until it lands or is done (el-aviso-primero).
 @export var line_s: float
 @export var squall_far: PackedStringArray
 @export var squall_near: PackedStringArray

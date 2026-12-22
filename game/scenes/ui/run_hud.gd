@@ -772,9 +772,9 @@ func refresh() -> void:
 	if party_marks != null:
 		party_marks.held = site_arrow.held
 		party_marks.tick(get_process_delta_time())
-	# en-alta-mar: while a cutter bears down its warning is the one thing to read.
+	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
-		meter_voices.held = screen_shown or cutter_bears_down()
+		meter_voices.held = screen_shown or danger_called()
 	if written_sounds != null:
 		written_sounds.held = screen_shown
 	refresh_weather()
@@ -899,11 +899,17 @@ func journey_index() -> int:
 	return history.current_index() if history != null else 1
 
 
-## en-alta-mar: whether a cutter bears down on the crossing the viewer rides (the libreta's card asks it
-## by name).
+## en-alta-mar: whether a cutter bears down on the crossing the viewer rides (tests ask it).
 func cutter_bears_down() -> bool:
 	var at_sea: Node = viewer_crossing_hud()
 	return at_sea != null and at_sea.has_method(&"cutter_bears_down") and at_sea.call(&"cutter_bears_down") == true
+
+
+## el-aviso-primero: whether a danger is called on the crossing the viewer rides, a cutter's included
+## (the libreta's card asks it by name).
+func danger_called() -> bool:
+	var at_sea: Node = viewer_crossing_hud()
+	return at_sea != null and at_sea.has_method(&"danger_called") and at_sea.call(&"danger_called") == true
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.

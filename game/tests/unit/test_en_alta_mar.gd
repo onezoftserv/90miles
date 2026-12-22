@@ -185,3 +185,27 @@ func test_the_client_is_told_whose_cutter() -> void:
 		CaptureScene.of(host).skip()
 		guard += 1
 	assert_eq(CaptureScene.of(host)._next_backdrop, CaptureScene.Backdrop.ISLAND)
+
+
+# el-aviso-primero: any danger called, not only the cutter.
+func test_solo_a_page_waits_for_the_squalls_call() -> void:
+	var crossing := await _at_sea(80.0, CrossingBeat.Side.EAST)
+	var card := _card()
+	assert_not_null(card, "the run's libreta card")
+	if card == null:
+		return
+	card.clear()
+	crossing.plan.events.append(CrossingBeat.create(40.0, CrossingBeat.Kind.SQUALL, 0))
+	CrossingRig.run(crossing, 25.0 - crossing.elapsed_s)
+	card.show_page("Dia 1", "Una pagina.", 5.0)
+	card._process(1.0)
+	assert_true(card.visible)
+	CrossingRig.run(crossing, 31.0 - crossing.elapsed_s)
+	assert_true(shell.hud.danger_called())
+	card._process(1.0)
+	assert_false(card.visible, "the page steps aside")
+	crossing.tie(1)
+	CrossingRig.run(crossing, 2.5)
+	card._process(0.1)
+	assert_true(card.visible, "tied down, it is back")
+	assert_almost_eq(card.time_left(), 3.9, 0.001, "with the time it had")
