@@ -12,6 +12,9 @@ uniform vec2 view_size = vec2(640.0, 360.0);
 // que-se-lea: the plates of what is said (left, top, right, bottom): the dark does not cover them.
 uniform int said_count = 0;
 uniform vec4 said[8];
+// por-encima-de-lo-dicho: each plate's tail: its middle, where it leaves the plate, how far it goes on (less
+// than 0: up). It narrows to nothing over that length.
+uniform vec3 tails[8];
 
 void fragment() {
 	vec2 at = UV * view_size;
@@ -23,6 +26,10 @@ void fragment() {
 	lit = ceil(lit * steps) / max(steps, 1.0);
 	for (int i = 0; i < said_count; i++) {
 		if (all(greaterThanEqual(at, said[i].xy)) && all(lessThan(at, said[i].zw))) {
+			lit = 1.0;
+		}
+		float along = (at.y - tails[i].y) * sign(tails[i].z);
+		if (along >= 0.0 && abs(at.x - tails[i].x) < abs(tails[i].z) - along) {
 			lit = 1.0;
 		}
 	}

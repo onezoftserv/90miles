@@ -252,6 +252,29 @@ func test_the_player_says_each_step_and_the_hud_shows_it() -> void:
 	assert_eq(mark.pips_lit, 1)
 
 
+# por-encima-de-lo-dicho: a raft that left the bar at its first step meets the second one out at sea.
+func test_a_step_on_a_bar_already_left_is_no_news() -> void:
+	var shell: GameShell = await _on_the_bar()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var keeper := tide_of(shell)
+	var watch: FloodWatch = shell.hud.flood_watch
+	watch.set_process(false)
+	keeper.advance_bar(180.0 - keeper.bar_clock_s)
+	watch.step()
+	var first: String = watch.last_line
+	assert_ne(first, "", "the first step is told ashore")
+	shell.island.beach_raft(100.0)
+	shell.session.body(1).global_position = IslandLayout.cell_center(shell.island.built.raft_site)
+	assert_true(shell.session.start_route_for(1, &"raft"), "off by the raft")
+	watch.step()
+	keeper.advance_bar(270.0 - keeper.bar_clock_s)
+	watch.step()
+	assert_eq(keeper.bar_step, 2, "the sand goes on shrinking")
+	assert_eq(watch.last_line, first, "and nobody at sea talks about it")
+
+
 func test_the_pilings_board_reads_the_notice() -> void:
 	var shell: GameShell = await _on_the_bar()
 	assert_not_null(shell)
@@ -301,6 +324,8 @@ func test_at_the_last_step_a_loose_raft_leaves_with_the_player_wherever_they_are
 	keeper.advance_bar(360.0 - keeper.bar_clock_s)
 	assert_true(routes.has_left(1), "the tide takes the bar and the raft leaves with the lone player")
 	assert_eq(routes.route_left_by(1), &"raft", "on the raft, the calm day's route")
+	shell.hud.flood_watch.step()
+	assert_eq(shell.hud.flood_watch.last_line, "Se fue el banco. Ya no hay arena: o balsa, o agua.", "and they say what carried them off")
 	assert_almost_eq(routes.departure_integrity[&"raft"], 30.0, 0.01, "a loose raft that leaves under the tide is a loose raft at sea")
 	assert_true(await wait_until(func() -> bool: return Crossing.ridden_by(shell.session, 1) != null, 5.0), "and the last crossing starts")
 

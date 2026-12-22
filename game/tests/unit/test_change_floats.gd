@@ -94,6 +94,57 @@ func test_floats_sit_above_the_head_stack_rise_and_go() -> void:
 	assert_eq(floats.texts_over(me), PackedStringArray(), "gone at the end of its time")
 
 
+# por-encima-de-lo-dicho: a drink with a line still over the head, first with the line up when the change
+# comes and then said with the change already floating.
+func test_a_float_keeps_clear_of_what_the_body_says() -> void:
+	me.meters.thirst = 40.0
+	floats.step(FRAME)
+	_steps(tuning.float_s + 0.1)
+	session.show_bubble(me, "Esa gaviota tiene más hambre que yo. O la espanto, o come ella.")
+	await wait_process_frames(2)
+	_drink_coconut()
+	for look: int in 4:
+		_steps(tuning.float_s / 5.0)
+		var said: Rect2 = _said()
+		assert_gt(said.size.y, 0.0, "the line is up")
+		assert_false(floats.rect_of(me, "+15 Sed").intersects(said), "nothing written over the line: %s on %s" % [floats.rect_of(me, "+15 Sed"), said])
+		assert_gt(floats.rect_of(me, "+15 Sed").size.y, 0.0)
+	_steps(tuning.float_s)
+	(me.find_children("*", "SpeechBubble", false, false)[0] as SpeechBubble).free()
+	floats.float_over(me, "+1 Coco", Color.WHITE)
+	floats.step(FRAME)
+	var canvas: Transform2D = me.get_global_transform_with_canvas()
+	assert_almost_eq(floats.rect_of(me, "+1 Coco").get_center().x, hud.world_to_hud(canvas.origin).x, 1.0)
+	assert_lt(hud.world_to_hud(canvas.origin).y - floats.rect_of(me, "+1 Coco").end.y, 40.0, "with nothing said, right over the head again")
+	session.show_bubble(me, "¡Una jutía!")
+	await wait_process_frames(2)
+	floats.step(FRAME)
+	assert_false(floats.rect_of(me, "+1 Coco").intersects(_said()), "the float makes room for a line said under it")
+
+
+# With the words at the very top of the picture there is no room over them.
+func test_a_float_never_leaves_the_picture_to_make_room() -> void:
+	me.meters.thirst = 40.0
+	floats.step(FRAME)
+	_steps(tuning.float_s + 0.1)
+	session.show_bubble(me, "Esa gaviota tiene más hambre que yo. O la espanto, o come ella.")
+	await wait_process_frames(2)
+	var up: float = _said().position.y - 4.0
+	floats.to_hud = func(at: Vector2) -> Vector2: return hud.world_to_hud(at) - Vector2(0.0, up)
+	_drink_coconut()
+	_steps(tuning.float_s / 2.0)
+	assert_gte(floats.rect_of(me, "+15 Sed").position.y, 0.0, "in the picture, over the head")
+
+
+# Where the HUD draws the line over the body, or an empty rect.
+func _said() -> Rect2:
+	for node: Node in me.find_children("*", "SpeechBubble", false, false):
+		var drawn: Rect2 = (node as SpeechBubble).screen_rect()
+		var from: Vector2 = hud.world_to_hud(drawn.position)
+		return Rect2(from, hud.world_to_hud(drawn.end) - from)
+	return Rect2()
+
+
 func test_a_full_meter_floats_what_fit() -> void:
 	me.meters.thirst = 94.0
 	floats.step(FRAME)

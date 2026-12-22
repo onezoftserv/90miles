@@ -6,6 +6,12 @@ extends RefCounted
 ## stands still breathes: a stepped one-pixel rise and fall of its height. Pure drawing: it is
 ## kept by the look and never read by the simulation, so every peer may differ.
 
+## por-encima-de-lo-dicho: the spring is worked out in steps no longer than this. In one step of a long frame it
+## throws the body further than it was, every frame more, until there is no number left to draw it at.
+const STEP_S: float = 1.0 / 60.0
+## After this long the spring is at rest whatever the kick.
+const REST_S: float = 1.0
+
 var tuning: BounceTuning = null
 ## The squash share now: positive is shorter and wider, negative taller and thinner.
 var share: float = 0.0
@@ -25,9 +31,15 @@ func kick(amount: float) -> void:
 ## Moves the spring on by `delta` seconds; `still` says whether the body stood still this frame
 ## (only a standing body breathes).
 func step(delta: float, still: bool) -> void:
-	var pull: float = -tuning.stiffness * share - tuning.damping * _speed
-	_speed += pull * delta
-	share = clampf(share + _speed * delta, -tuning.max_share, tuning.max_share)
+	var left_s: float = delta
+	if left_s >= REST_S:
+		share = 0.0
+		_speed = 0.0
+	while left_s > 0.0 and (share != 0.0 or _speed != 0.0):
+		var step_s: float = minf(left_s, STEP_S)
+		left_s -= step_s
+		_speed += (-tuning.stiffness * share - tuning.damping * _speed) * step_s
+		share = clampf(share + _speed * step_s, -tuning.max_share, tuning.max_share)
 	if absf(share) < 0.002 and absf(_speed) < 0.02:
 		share = 0.0
 		_speed = 0.0

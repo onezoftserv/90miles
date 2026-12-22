@@ -158,6 +158,19 @@ func screen_rect() -> Rect2:
 	return get_global_transform_with_canvas() * plate
 
 
+## por-encima-de-lo-dicho: the plate alone where it is drawn on screen, without its tail's rows.
+func plate_rect() -> Rect2:
+	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y)
+	return get_global_transform_with_canvas() * plate
+
+
+## The tail on screen: its middle, where it leaves the plate, and how far it goes on (less than 0: up).
+func tail_shape() -> Vector3:
+	var drawn: Rect2 = plate_rect()
+	var tail: Rect2 = get_global_transform_with_canvas() * Rect2(0.0, 0.0, 1.0, TAIL_ROWS)
+	return Vector3(tail.get_center().x, drawn.position.y if _under else drawn.end.y, -tail.size.y if _under else tail.size.y)
+
+
 # que-se-lea: near the map's edge the camera stops, the speaker walks on, and the plate went under the
 # meters' window with the first words of the line; at sea it went under the crossing's bar and its line.
 # The plate moves aside, clear of the HUD's windows and the picture's edge, as far as its tail can still
