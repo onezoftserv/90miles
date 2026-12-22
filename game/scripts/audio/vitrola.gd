@@ -1,0 +1,194 @@
+class_name Vitrola
+extends Node
+## la-vitrola: one per peer, under the run's HUD beside DangerMusic: the calm music of a run, a tune at a time
+## with quiet in between, as an old jukebox somebody feeds now and then.
+## - It reads where this peer's player is (the kind of island, or a crossing), the hour and the weather, and has
+##   the tunes of that place (VitrolaTuning). A tune plays once through and fades as it comes round; then it
+##   rests, and the next is another one when the place has another.
+## - When the place changes (a landing, a push-off, nightfall, a squall) the tune fades and the new place's
+##   first one follows shortly.
+## - Its turn (SoundData.turn) comes after every other music of the run but the work radio's, which plays in its
+##   rests: it stops for them, and comes back a while after they have gone, never in the middle of a tune.
+## - A player who is dead or gone hears none.
+## It reads state this peer already holds, writes nothing to the session, adds no synced property or RPC, and its
+## dice are its own, so it never changes the simulation. Solo and offline it works the same.
+
+enum Place { NOWHERE, ISLAND, ISLAND_SQUALL, ISLAND_NIGHT, SEA, SEA_SQUALL, SEA_NIGHT }
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: VitrolaTuning = null
+## Where the tunes are asked for: the AudioManager service unless a test hands another.
+var audio: Node = null
+## The kind of island the run is on (IslandTravel.chain_family), or -1.
+var family_source: Callable = func() -> int: return -1
+## This peer's sky, read each frame; tests replace them.
+var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
+var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
+
+## The tune playing now, &"" while it rests.
+var tune: StringName = &""
+## Seconds left of the tune, or of the rest.
+var left_s: float = 0.0
+var place: Place = Place.NOWHERE
+
+var _bound: bool = false
+var _dice := RandomNumberGenerator.new()
+var _pool: Array[StringName] = []
+var _family: int = -1
+var _last: StringName = &""
+var _fresh: bool = true
+
+
+func _init() -> void:
+	name = "Vitrola"
+	_dice.randomize()
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+func _exit_tree() -> void:
+	_stop()
+
+
+## Follows `run_session` from now on as `peer_id`'s player.
+func bind(run_session: CoopSession, peer_id: int) -> void:
+	session = run_session
+	local_peer = peer_id
+	if tuning == null:
+		tuning = load(VitrolaTuning.STANDARD_PATH) as VitrolaTuning
+	_bound = true
+	step(0.0)
+
+
+## The dice's seed, for a check that wants the same evening twice.
+func seed_dice(value: int) -> void:
+	_dice.seed = value
+
+
+## One frame.
+func step(delta: float) -> void:
+	if not _bound or tuning == null or not is_instance_valid(session) or _bank() == null:
+		return
+	var here: Place = place_now()
+	var kind: int = int(family_source.call()) if here == Place.ISLAND else -1
+	if here != place or kind != _family:
+		place = here
+		_family = kind
+		_pool = _pool_of(here, kind)
+		_fresh = true
+		_stop()
+		left_s = tuning.first_rest_s
+	if _pool.is_empty():
+		return
+	if _silenced():
+		_stop()
+		left_s = tuning.after_other_s
+		return
+	left_s -= delta
+	if left_s > 0.0:
+		return
+	if tune.is_empty():
+		_play(next_tune())
+	else:
+		_stop()
+		left_s = _rest()
+
+
+## Where this peer's player is, as the tunes tell places apart.
+func place_now() -> Place:
+	var body: PlayerBody = session.body(local_peer)
+	if not is_instance_valid(body) or body.meters == null or body.meters.dead:
+		return Place.NOWHERE
+	var night: bool = phase_source.call() == DataEnums.DayPhase.NIGHT
+	var squall: bool = RunAmbience.is_squall(weather_source.call(), _bank())
+	if _riding():
+		return Place.SEA_SQUALL if squall else Place.SEA_NIGHT if night else Place.SEA
+	if body.left_island:
+		return Place.NOWHERE
+	return Place.ISLAND_SQUALL if squall else Place.ISLAND_NIGHT if night else Place.ISLAND
+
+
+## The tune that comes next: a place's own first one, then any but the one just heard.
+func next_tune() -> StringName:
+	if _pool.is_empty():
+		return &""
+	if _fresh and _pool[0] != _last:
+		return _pool[0]
+	var others: Array[StringName] = _pool.filter(func(id: StringName) -> bool: return id != _last)
+	if others.is_empty():
+		return _pool[0]
+	return others[_dice.randi_range(0, others.size() - 1)]
+
+
+func _pool_of(here: Place, kind: int) -> Array[StringName]:
+	match here:
+		Place.ISLAND:
+			return tuning.island_pool(kind)
+		Place.ISLAND_SQUALL:
+			return tuning.squall
+		Place.ISLAND_NIGHT:
+			return tuning.night
+		Place.SEA:
+			return tuning.sea_day
+		Place.SEA_SQUALL:
+			return tuning.sea_squall
+		Place.SEA_NIGHT:
+			return tuning.sea_night
+	return []
+
+
+func _rest() -> float:
+	var span: Vector2 = tuning.day_rest_s
+	match place:
+		Place.SEA, Place.SEA_SQUALL, Place.SEA_NIGHT:
+			span = tuning.sea_rest_s
+		Place.ISLAND_NIGHT:
+			span = tuning.night_rest_s
+	return _dice.randf_range(span.x, span.y)
+
+
+func _play(id: StringName) -> void:
+	var sound: SoundData = _bank().entry(id)
+	if sound == null or sound.stream == null:
+		left_s = _rest()
+		return
+	tune = id
+	_last = id
+	_fresh = false
+	left_s = sound.stream.get_length()
+	_out().call(&"set_loop_level", id, 1.0)
+
+
+func _stop() -> void:
+	if tune.is_empty():
+		return
+	var out: Node = _out()
+	if is_instance_valid(out):
+		out.call(&"set_loop_level", tune, 0.0)
+	tune = &""
+
+
+# Whether another music has the turn now.
+func _silenced() -> bool:
+	return bool(_out().call(&"turn_taken", tune if not tune.is_empty() else _pool[0]))
+
+
+func _riding() -> bool:
+	for node: Node in session.get_children():
+		var crossing := node as Crossing
+		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() \
+				and crossing.peers().has(local_peer) and crossing.rider_state(local_peer) != Crossing.Rider.DEAD:
+			return true
+	return false
+
+
+func _out() -> Node:
+	return audio if audio != null else AudioManager
+
+
+func _bank() -> SoundBank:
+	return _out().get(&"bank") as SoundBank

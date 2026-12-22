@@ -1,0 +1,107 @@
+{
+ "id": "tune_wreck",
+ "about": "The wreck: a bolero-cha in E minor for a ship that was somebody's plan. A trombone with a plunger tells it like a ghost story, the vibraphone does not believe a word, and the middle turns to E major.",
+ "bpm": 106,
+ "clave": "2-3",
+ "seed": 18,
+ "room": "teatro",
+ "form": ["intro", "A", "B", "A2"],
+ "band": {
+  "wah": {
+   "voice": "trombone_wah",
+   "db": 0
+  },
+  "bells": {
+   "voice": "vibes",
+   "db": -5
+  },
+  "flute": {
+   "db": -3
+  },
+  "guitar": {
+   "play": "guitar_bolero",
+   "db": -15,
+   "center": 57
+  },
+  "pad": {
+   "voice": "violins",
+   "play": "violins_pad",
+   "db": -15,
+   "center": 68
+  },
+  "bass": {
+   "play": "bass_bolero",
+   "db": -3
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_bolero",
+   "db": -8
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -15
+  },
+  "conga": {
+   "play": "conga_cha",
+   "db": -9.5
+  },
+  "guiro": {
+   "play": "guiro_cha",
+   "db": -14
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Em | Em | F#m7b5 | B7",
+   "who": ["guitar", "bass", "maracas", "pad"],
+   "lines": {"bells": "rh re B4e E5e G5e | rw | rh re E5e C5e A4e | rh re F#5e D#5e B4e"},
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Em | Am | B7 | Em",
+    "Em | F#m7b5 | B7 | Em"],
+   "who": ["guitar", "bass", "bongo", "maracas", "conga", "guiro"],
+   "lines": {
+    "wah": [
+     "E4q. G4e F#4q E4q | C4q. E4e A4h | A4q. F#4e D#4q B3q | G4q. F#4e E4h",
+     "re B4e B4e G4e E4q G4q | re A4e C5e A4e F#4q rq | A4e G4e F#4e D#4e B3q D#4q | E4h. rq"],
+    "bells": [
+     "rw | rh re C5e E5e A5e | rw | rh re B4e E5e G5e",
+     "rw | rh re E5e C5e A4e | rw | rq re B4e D5e E5e G5e B5e"]
+   }
+  },
+  "B": {
+   "chords": [
+    "E | C#m | F#m7 | B7",
+    "E | A Am | E/B B7 | E"],
+   "who": ["guitar", "bass", "bongo", "maracas", "conga", "guiro", "pad"],
+   "lines": {
+    "flute": [
+     "G#5q. F#5e E5q B4q | E5q. D#5e C#5h | A5q. G#5e F#5q C#5q | D#5q F#5q A5h",
+     "G#5q. A5e B5q G#5q | C#6q A5q C6q A5q | B5q. G#5e F#5q D#5q | E5h. rq"],
+    "pad": [
+     "G#4+B4w | G#4+C#5w | A4+C#5w | A4+D#5w",
+     "G#4+B4w | A4+C#5h A4+C5h | G#4+B4h F#4+A4h | G#4+B4w"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Em | Am | B7 | Em",
+    "Em | F#m7b5 | B7 | Em"],
+   "who": ["guitar", "bass", "bongo", "maracas", "conga", "guiro", "pad"],
+   "lines": {
+    "wah": [
+     "E4q. G4e F#4q E4q | C4q. E4e A4h | A4q. F#4e D#4q B3q | G4q. F#4e E4h",
+     "re B4e B4e G4e E4q G4q | re A4e C5e A4e F#4q rq | A4e G4e F#4e D#4e B3q D#4q | E4h. rq"],
+    "flute": [
+     "rw | rh re A5e G5e E5e | rw | rh re E5e F#5e G5e",
+     "G5h E5h | C5h E5h | D#5h F#5h | E5h. rq"],
+    "pad": [
+     "E4+B4w | E4+C5w | D#4+A4w | E4+B4w",
+     "E4+B4w | E4+C5w | D#4+A4w | E4+B4w"]
+   }
+  }
+ }
+}

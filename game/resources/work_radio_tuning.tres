@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_tuning")
-loop_id = &"radio_faena"
+programmes = Array[StringName]([&"radio_faena", &"radio_novela", &"radio_pelota"])
 level = 1.0
 phases = Array[int]([0, 1])
 camp_tiles = 7.0

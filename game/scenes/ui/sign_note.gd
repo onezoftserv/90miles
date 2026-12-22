@@ -210,10 +210,10 @@ func _hold() -> void:
 	if _held_body != body:
 		_let_go()
 	_held_body = body
-	body.hud_holds_interact = true
+	body.hold_interact(self)
 
 
 func _let_go() -> void:
 	if is_instance_valid(_held_body):
-		_held_body.hud_holds_interact = false
+		_held_body.release_interact(self)
 	_held_body = null

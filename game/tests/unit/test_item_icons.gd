@@ -8,6 +8,7 @@ const ITEMS_DIR: String = "res://resources/items"
 const NO_ICON_FIXTURE: String = "res://tests/fixtures/art/items/no_icon.tres"
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
+const NOWHERE: Vector2i = Vector2i(-1, -1)
 
 
 func _item_files() -> PackedStringArray:
@@ -101,3 +102,45 @@ func test_the_five_redrawn_icons_keep_their_fill() -> void:
 						black += 1
 		assert_lte(black * 2, opaque, "%s: %d outline pixels of %d" % [id, black, opaque])
 
+
+## pa-que-nadie-reclame: a red cross is a protected emblem, so a medicine's cross is green. A cross here is five
+## red pixels whose corners are not red (a square stamp is no cross).
+func _red_cross_at(image: Image) -> Vector2i:
+	for y: int in range(1, image.get_height() - 1):
+		for x: int in range(1, image.get_width() - 1):
+			var arms: bool = true
+			var corners: bool = false
+			for step_y: int in [-1, 0, 1]:
+				for step_x: int in [-1, 0, 1]:
+					var red: bool = _is_red(image.get_pixel(x + step_x, y + step_y))
+					if step_x != 0 and step_y != 0:
+						corners = corners or red
+					else:
+						arms = arms and red
+			if arms and not corners:
+				return Vector2i(x, y)
+	return NOWHERE
+
+
+func _is_red(colour: Color) -> bool:
+	return colour.a > 0.5 and colour.r > 0.5 and colour.g < 0.35 and colour.b < 0.35
+
+
+func test_no_item_carries_a_red_cross() -> void:
+	for path: String in _item_files():
+		var item := load(path) as ItemData
+		if item != null and item.sprite != null:
+			assert_eq(_red_cross_at(ArtChecks.read_png(item.sprite.resource_path)), NOWHERE, "%s has a red cross" % path)
+
+
+func test_the_check_finds_a_red_cross_and_lets_a_stamp_and_a_green_one_be() -> void:
+	var icon := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	icon.fill(Color.WHITE)
+	icon.fill_rect(Rect2i(10, 10, 3, 3), Color8(172, 50, 50))
+	assert_eq(_red_cross_at(icon), NOWHERE, "a square stamp is no cross")
+	for arm: Vector2i in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		icon.set_pixelv(Vector2i(4, 5) + arm, Color8(55, 148, 110))
+	assert_eq(_red_cross_at(icon), NOWHERE, "a green cross is a pharmacy's")
+	for arm: Vector2i in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		icon.set_pixelv(Vector2i(4, 5) + arm, Color8(172, 50, 50))
+	assert_eq(_red_cross_at(icon), Vector2i(4, 5))

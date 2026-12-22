@@ -37,3 +37,6 @@ enum Bus {
 ## 1, for `rumble_s` seconds. Nothing for a sound that does not happen to the player.
 @export var rumble: Vector2 = Vector2.ZERO
 @export_range(0.0, 1.0, 0.05) var rumble_s: float = 0.0
+## la-vitrola: whose turn it is when two scores are asked for at once: only the highest plays, and the others
+## wait where they were (AudioManager). 0 takes no part: every sound that is not a run's music.
+@export_range(0, 9) var turn: int = 0

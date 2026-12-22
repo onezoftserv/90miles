@@ -76,11 +76,20 @@ msgstr "Abandon"
 msgid "Abandonar viaje"
 msgstr "Abandon the run"
 
+msgid "Abierto, pero el router no dice tu IP pública. Busca en internet «cuál es mi IP» y escríbela aquí."
+msgstr "Open, but the router won't say what your public IP is. Search the web for \"what is my IP\" and type it here."
+
+msgid "Abierto. Copia la invitación y mándala. Se cierra cuando acabe la partida."
+msgstr "Open. Copy the invitation and send it. It closes when the game ends."
+
 msgid "Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777."
 msgstr "Open a game for up to 4 players. The others join by IP on UDP port 7777."
 
 msgid "Abriendo la partida…"
 msgstr "Opening the game…"
+
+msgid "Abrir por internet"
+msgstr "Open to the internet"
 
 msgid "Agacharse y correr con un toque"
 msgstr "Toggle crouch and run"
@@ -153,6 +162,9 @@ msgstr "Close"
 
 msgid "Cerrar partida"
 msgstr "Close the game"
+
+msgid "Cerrar por internet"
+msgstr "Close to the internet"
 
 msgid "Chat rápido"
 msgstr "Quick chat"
@@ -279,6 +291,12 @@ msgstr "The port must be a number from 1 to 65535."
 
 msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
+
+msgid "El router dijo que no. A mano:"
+msgstr "The router said no. To do it by hand:"
+
+msgid "El router no contesta: puede que tenga eso apagado (se llama UPnP). A mano:"
+msgstr "No answer from the router: it may have this turned off (it's called UPnP). To do it by hand:"
 
 msgid "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 msgstr "The party's run is saved: island %d, day %d. Continue it here."
@@ -408,6 +426,9 @@ msgstr "Large"
 
 msgid "Guardar y salir"
 msgstr "Save and quit"
+
+msgid "Hablando con tu router... Puede tardar unos segundos."
+msgstr "Talking to your router... It can take a few seconds."
 
 msgid "Hambre"
 msgstr "Hunger"
@@ -835,6 +856,9 @@ msgstr "Screen shake"
 msgid "Textos: %s"
 msgstr "Texts: %s"
 
+msgid "Toca otra vez para elegirlo"
+msgstr "Tap again to pick it"
+
 msgid "Todavía no has salido al mar."
 msgstr "You haven't gone to sea yet."
 
@@ -849,6 +873,9 @@ msgstr "Olive"
 
 msgid "Tu IP pública"
 msgstr "Your public IP"
+
+msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo."
+msgstr "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host."
 
 msgid "Tu gente llegó. Que te guarden café."
 msgstr "Your people made it. They'd better save you some coffee."
@@ -876,6 +903,9 @@ msgstr "The run you left: island %d, day %d. You start again on that island's sh
 
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"
+
+msgid "Un toque: el juego le pide al router que deje entrar a tus amigos, y lo cierra cuando acabe la partida."
+msgstr "One press: the game asks your router to let your friends in, and closes it when the game ends."
 
 msgid "Un toque: señalar"
 msgstr "Quick press: point"

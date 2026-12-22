@@ -55,6 +55,8 @@ func _ready() -> void:
 		# Felt as it is turned on.
 		PadShake.shake(PadShake.SAMPLE, PadShake.SAMPLE_S))
 	back_button.pressed.connect(closed.emit)
+	# con-los-dedos: on a phone a tap always crouches and the stick says when to run.
+	pace_box.visible = not TouchNames.on
 
 
 ## Shows `source` and saves into it from now on.

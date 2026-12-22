@@ -138,6 +138,23 @@ func test_a_backgrounds_own_skill_starts_at_one_and_stops_at_five_the_others_at_
 	assert_eq(practica.gained_line(S.BUILDING, 5, "es"), "Ya eres un bárbaro: Construcción 5")
 	assert_eq(practica.gained_line(S.BUILDING, 2, "es"), "Le vas cogiendo la vuelta: Construcción 2")
 	assert_eq(practica.gained_line(S.FISHING, 3, "en"), "You're a beast now: Fishing 3")
+	# lo-que-ya-sabes: and what it gives, from the same numbers the work uses.
+	assert_eq(practica.news_line(S.FISHING, 3, "en"), "You're a beast now: Fishing 3. You fish 24% faster.")
+	assert_eq(practica.news_line(S.MEDICINE, 1, "es"), "Le vas cogiendo la vuelta: Medicina 1. Tus remedios curan un 8% más.")
+	assert_eq(tuning.gives_line(S.NAVIGATION, 1, "es"), "Caerte al agua te cansa menos.")
+	assert_eq(tuning.gives_line(S.NAVIGATION, DriftTuning.standard().navigator_skill_level, "es"), "La Corriente del Golfo ya no te saca del rumbo.")
+
+
+func test_what_a_level_gives_fits_the_notice_at_both_letter_sizes() -> void:
+	for large: bool in [false, true]:
+		Letra.size = Letra.Size.LARGE if large else Letra.Size.NORMAL
+		for locale: String in ["es", "en"]:
+			for skill: DataEnums.Skill in tuning.skills:
+				for reached: int in range(1, 6):
+					for top: bool in [false, true]:
+						var line: String = "%s. %s" % [tuning.gained_line(skill, reached, top, locale), tuning.gives_line(skill, reached, locale)]
+						assert_lte(Letra.wrap(line, HudNotice.TEXT_PX).size(), HudNotice.ROWS_MAX, line)
+	Letra.size = Letra.Size.NORMAL
 
 
 func test_a_peers_copy_takes_only_what_is_well_formed() -> void:
@@ -441,7 +458,7 @@ func test_solo_bench_crafts_earn_a_level_the_notice_says_so_and_the_menu_lists_i
 	assert_eq(crafts, ceili(float(tuning.xp_for(1)) / tuning.event_xp[PracticaTuning.CRAFT]), "as many crafts as the table asks")
 	assert_eq(own.level(S.BUILDING), 1)
 	assert_almost_eq(player.crafter.recipe_time(recipe), slow / (1.0 + tuning.effect_per_level[S.BUILDING]), 0.0001, "and the next craft is shorter")
-	assert_eq(shell.hud.notice.shown_text(), "Le vas cogiendo la vuelta: Construcción 1", "the notice row says so")
+	assert_eq(shell.hud.notice.shown_text(), "Le vas cogiendo la vuelta: Construcción 1. Trabajas un 7% más rápido.", "the notice row says so")
 	assert_true(shell.hud.pause_menu.open())
 	assert_true(shell.hud.pause_menu.practica_row.visible)
 	assert_eq(shell.hud.pause_menu.practica_row.text, "Pes 1 · Con 1 · Med 0 · Nav 0")

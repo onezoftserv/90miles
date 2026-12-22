@@ -22,6 +22,11 @@ const MAX_LISTED: int = 3
 ## actors are outlined in the outline set's darkest colour (black), structures in the others.
 const ACTOR_FOLDERS: PackedStringArray = ["characters", "creatures", "items", "decor"]
 const STRUCTURE_FOLDERS: PackedStringArray = ["structures"]
+## los-bichos-de-nuevo: a drop of water beside an animal, in the foam's two colours, has no outline.
+const FOAM_FOLDER: String = "art/creatures/"
+const FOAM: PackedStringArray = ["ffffff", "cbdbfc"]
+## The most texels a drop of it has; a bigger piece in those colours is a thing drawn (palette.FOAM_MOST).
+const FOAM_MOST: int = 16
 const OUTLINE_RULE: String = "edge pixel(s) not in the outline set"
 const ACTOR_RULE: String = "edge pixel(s) not black (actors are outlined in black)"
 const STRUCTURE_RULE: String = "edge pixel(s) not a dark tone (structures are outlined in the dark tones)"
@@ -283,14 +288,49 @@ static func check_outline(path: String, image: Image, outline: Dictionary, cell:
 	for cell_y: int in image.get_height() / cell.y:
 		for cell_x: int in image.get_width() / cell.x:
 			var rect: Rect2i = Rect2i(Vector2i(cell_x, cell_y) * cell, cell)
+			var foam: Dictionary[Vector2i, bool] = {}
+			if path.contains(FOAM_FOLDER):
+				foam = foam_specks(image, rect)
 			for pixel: Vector2i in edge_pixels(image, rect):
 				var color: Color = image.get_pixelv(pixel)
-				if outline.has(rgb_key(color)):
+				if outline.has(rgb_key(color)) or foam.has(pixel):
 					continue
 				count += 1
 				if offenders.size() < MAX_LISTED:
 					offenders.append("cell (%d, %d) pixel (%d, %d) %s" % [cell_x, cell_y, pixel.x, pixel.y, hex(color)])
 	return _pixel_failure(path, rule, offenders, count)
+
+
+## The texels of `rect` that are water loose beside an animal (los-bichos-de-nuevo): groups side by side, all
+## in the foam colours, touching nothing else and no bigger than FOAM_MOST. Foam has no outline
+## (docs/ART_RULES.md). The same rule as palette.foam_specks in tools/art.
+static func foam_specks(image: Image, rect: Rect2i) -> Dictionary[Vector2i, bool]:
+	var specks: Dictionary[Vector2i, bool] = {}
+	var seen: Dictionary[Vector2i, bool] = {}
+	for y: int in range(rect.position.y, rect.end.y):
+		for x: int in range(rect.position.x, rect.end.x):
+			var start := Vector2i(x, y)
+			if seen.has(start) or not FOAM.has(image.get_pixelv(start).to_html(false)) or image.get_pixelv(start).a8 == 0:
+				continue
+			var group: Array[Vector2i] = [start]
+			var all_foam: bool = true
+			var next: int = 0
+			seen[start] = true
+			while next < group.size():
+				for step: Vector2i in NEIGHBOURS:
+					var at: Vector2i = group[next] + step
+					if not rect.has_point(at) or seen.has(at) or image.get_pixelv(at).a8 == 0:
+						continue
+					if not FOAM.has(image.get_pixelv(at).to_html(false)):
+						all_foam = false
+						continue
+					seen[at] = true
+					group.append(at)
+				next += 1
+			if all_foam and group.size() <= FOAM_MOST:
+				for pixel: Vector2i in group:
+					specks[pixel] = true
+	return specks
 
 
 ## The outline colours a sheet at `path` may use on its edge, from the outline set `colors`: the

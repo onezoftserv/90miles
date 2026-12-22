@@ -721,6 +721,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"cave_get_out": PackedStringArray("¡El agua 'tá entrando! Pa' fuera, que me coge aquí adentro.", "The water's coming in! Out, before it catches me in here."),
 &"cave_caught": PackedStringArray("¡Me cogió la marea adentro! Salgo molío, pero salgo.", "The tide caught me inside! I'm beat, but I'm getting out."),
 &"cave_caught_took": PackedStringArray("¡Me cogió la marea adentro! El mar me arrancó algo de la mano: %s.", "The tide caught me inside! The sea tore something from my hand: %s."),
+&"medal_raised": PackedStringArray("¡La Caridad te levantó! La medalla no te levanta más en este viaje.", "The Virgencita got you up! The medal won't do it again this run."),
 &"marea_viva_coming": PackedStringArray("Luna llena y el agua subiendo... ¡marea viva! Lo que esté en la arena se lo lleva: to' pa' las matas.", "Full moon and the water rising... king tide! It takes whatever's on the sand: everything up by the palms."),
 &"set_piece_foot": PackedStringArray("[%s] Escoger  [%s] Salir", "[%s] Choose  [%s] Leave"),
 &"set_piece_wait": PackedStringArray("(te toca en %d s)", "(your turn in %d s)"),

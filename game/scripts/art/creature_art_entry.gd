@@ -23,6 +23,9 @@ extends Resource
 ## from its top) are the ripple and the fading body under the surface; no shadow.
 @export var water_line: bool = false
 @export var water_line_px: float = 0.0
+## los-bichos-de-nuevo: how much of the body shows through the water below the line, 0 (cut off) to 1: a
+## shark is seen whole, a dark shape in the water under its fin.
+@export_range(0.0, 1.0) var under_water: float = 0.0
 ## One-shots, keyed by the state entered: the animation plays once as a peer sees the state
 ## change to that one, then the picked animation again (`retreat` -> `strike`).
 @export var one_shots: Dictionary[StringName, StringName] = {}
