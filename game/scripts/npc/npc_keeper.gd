@@ -42,6 +42,8 @@ const LIBRETA_STATE: StringName = &"met"
 const NOTE_KEY: String = "npc_%s"
 ## A sanity bound on a host message.
 const MAX_HEARD: int = 16
+## los-pies-de-el-loco: how many cells round a heavy find nobody stands on.
+const FIND_GAP: int = 1
 
 var travel: IslandTravel
 var session: CoopSession
@@ -198,6 +200,18 @@ func sea_takes() -> Array[Vector2i]:
 	return cells
 
 
+## Host (los-pies-de-el-loco, island-generation "Heavy finds and the people"): the cells of the island's
+## heavy finds and those round them, where nobody stands: at least two tiles apart, the interact button
+## tells the one from the other (the nearest wins, and El Loco stood on his own battery).
+func finds_take() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for at: Vector2i in HeavyLoads.laid_cells(travel.island.built, travel.island.layout, travel.history.current_index()):
+		for y: int in range(-FIND_GAP, FIND_GAP + 1):
+			for x: int in range(-FIND_GAP, FIND_GAP + 1):
+				cells.append(at + Vector2i(x, y))
+	return cells
+
+
 ## Host: the ids of the NPCs placed on the island the host is on.
 func cells_placed() -> Array[StringName]:
 	var ids: Array[StringName] = []
@@ -306,7 +320,8 @@ func _place_all() -> void:
 			offered.append(route.id)
 	# dayana: the run's companion lot says which companions stand this run, and on which island.
 	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
-	var drowned: Array[Vector2i] = sea_takes()
+	var closed: Array[Vector2i] = sea_takes()
+	closed.append_array(finds_take())
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
 		if absent.has(id):
 			continue
@@ -347,7 +362,7 @@ func _place_all() -> void:
 		var post: Vector2i = RumboKeeper.cell_on(travel)
 		if post != RumboKeeper.NO_CELL:
 			occupied.append(post)
-		occupied.append_array(drowned)
+		occupied.append_array(closed)
 		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains)
 		if cell == NpcPlacement.NO_CELL:
 			continue
