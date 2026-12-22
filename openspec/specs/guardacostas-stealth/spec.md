@@ -760,7 +760,7 @@ Each patrol kind's response SHALL be data: chase factor and haul; the squad's si
 - **THEN** the shore soldier, Rodríguez and `beat_la_captura` load with no problems, and the patrol boat's squad, scene and commander references resolve
 
 ### Requirement: Call windows
-A loudhailer line or squad call SHALL show on every peer in a small bordered window of the HUD, in its 8 px font, over its speaker: at most 30 glyphs wide and 3 lines tall, kept inside the view and clear of the HUD's windows, pointing at a speaker who is off screen from the nearest edge. It stays for 1 s plus 1 s per 15 characters, at least 3 s. Every shipped call fits in both languages. A solo player sees every call.
+A loudhailer line or squad call SHALL show on every peer in a small bordered window of the HUD, in its 8 px font, over its speaker: at most 30 glyphs wide and 3 lines tall, kept inside the view and clear of the HUD's windows and of any other call on show, pointing at a speaker who is off screen from the nearest edge. It stays for 1 s plus 1 s per 15 characters, at least 3 s. Every shipped call fits in both languages. A solo player sees every call.
 
 #### Scenario: The longest call fits
 - **GIVEN** every alert, give-up, landing, spot and leaving line of every patrol, in Spanish and in English
@@ -776,6 +776,11 @@ A loudhailer line or squad call SHALL show on every peer in a small bordered win
 - **GIVEN** a solo player whose camera does not show the boat
 - **WHEN** the boat gives up its alert
 - **THEN** the give-up line shows in a window at the view's edge nearest the boat, pointing toward it
+
+#### Scenario: Two calls and a note
+- **GIVEN** a solo player reading a note under the clock and two boats calling from past the top of the view
+- **WHEN** both calls show
+- **THEN** neither covers the note, the clock or the other
 
 ### Requirement: Capture staging
 While `la_captura` plays, every peer SHALL stage it: black bars slide in at the top and bottom, and the run HUD hides all but the scene panel. The panel shows the speaker's 32×32 portrait, from the NPC's data, or for a player's plea that player's own figure in their clothing colours. Each peer's view frames the boat that made the capture, and its landing while its squad is ashore. With no boat in sight the view stays. A capture by a cutter's ram at sea stands before the open sea instead, in the light of the hour, with that cutter (the guardacostas' or the American one) lying in the middle: the island the crossing left is not seen until the scene ends. The host tells every peer, and a joiner, which backdrop it is. A solo player sees the same staging.

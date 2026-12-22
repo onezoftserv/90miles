@@ -829,7 +829,7 @@ While the raft is not built, the objective row SHALL read the level's raft site 
 - **THEN** the client's objective row reads "Arma la balsa: 0/2 cámaras"
 
 ### Requirement: Objective at launch and at sea
-While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Hold on till land"). Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
+While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Hold on till land"). Otherwise, while the island's built raft stands under the line its launch is warned at (50), it reads "Remienda la balsa: 18/100" ("Mend the raft: 18/100") with the raft's integrity and maximum, by day and by night. Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
 
 #### Scenario: Built, then at sea
 - **GIVEN** a solo player, offline, on the sandbar at night with the raft built
@@ -840,6 +840,11 @@ While the local player has left the island on a crossing, the objective row SHAL
 - **GIVEN** a solo player, offline, who reached the coast cay with an intact raft, at night
 - **WHEN** the HUD is drawn
 - **THEN** the objective row reads "Zarpa pa'l norte"
+
+#### Scenario: Solo lands with a broken raft
+- **GIVEN** a solo player, offline, on an island by day whose beached raft is at 18 of 100
+- **WHEN** the HUD is drawn, and again with the raft mended to 53
+- **THEN** the row reads "Remienda la balsa: 18/100", then "Espera la noche pa' zarpar" while a patrol boat would see the launch
 
 ### Requirement: Objective waits for the dark
 While the island's raft is built, a patrol boat is out on the island and the day phase is one in which that boat's searchlight is off (dawn, day, dusk), the objective row SHALL read "Espera la noche pa' zarpar" ("Wait for dark to set off"), unless a squall or a weather that blinds sight is falling. It matches island-pressure's launch rule (owner, 2026-11-23): by day the patrol sees every launch; a squall keeps it in port. Solo, offline, the same.
@@ -1377,7 +1382,7 @@ At sea, while the raft chip shows the viewer's vessel, the HUD SHALL draw one wa
 - **THEN** one drop shows
 
 ### Requirement: Companion badges
-The run HUD SHALL show one badge for each NPC travelling with the party, up to the tuning's limit, stacked in the left column under the raft chip (under the meters window while there is no chip) at the meters window's width. A badge SHALL be a HUD window of the window kit showing the companion's name, a health bar over a row that holds a thirst bar and a hunger bar side by side (thirst on the left half, hunger on the right, on the Sed and Hambre ramps' base colours), and the one line of what they need now. A companion with no meters shows no bars; one who is gone shows the name greyed and the tuning's line, with no bars and no count. With no companion the badges are hidden. The badges SHALL hide while a screen is over the run, SHALL lie inside the 640×360 view, SHALL NOT overlap the meters window, the raft chip, the clock, the notice row or the inventory strip, and SHALL be kept clear of by the interact prompt as any HUD window. They SHALL read what this peer holds and write nothing. A solo player's HUD shows them the same.
+The run HUD SHALL show one badge for each NPC travelling with the party, up to the tuning's limit, stacked in the left column under the raft chip (under the meters window while there is no chip) at the meters window's width, wider only when its need would not show whole, and never past the notes' column. A badge SHALL be a HUD window of the window kit showing the companion's name, a health bar over a row that holds a thirst bar and a hunger bar side by side (thirst on the left half, hunger on the right, on the Sed and Hambre ramps' base colours), and the one line of what they need now. A companion with no meters shows no bars; one who is gone shows the name greyed and the tuning's line, with no bars and no count. With no companion the badges are hidden. The badges SHALL hide while a screen is over the run, SHALL lie inside the 640×360 view, SHALL NOT overlap the meters window, the raft chip, the clock, the notice row or the inventory strip, and SHALL be kept clear of by the interact prompt as any HUD window. They SHALL read what this peer holds and write nothing. A solo player's HUD shows them the same.
 
 #### Scenario: One companion, solo
 - **GIVEN** one offline player and an NPC travelling with them at full health, thirst and hunger
@@ -1408,6 +1413,11 @@ The run HUD SHALL show one badge for each NPC travelling with the party, up to t
 - **GIVEN** a badge on show
 - **WHEN** the companion's node, or the whole session, is freed
 - **THEN** the badge goes at the next refresh and nothing errors
+
+#### Scenario: A long need shows whole
+- **GIVEN** one offline player with a companion who needs a full night
+- **WHEN** the HUD refreshes
+- **THEN** the badge is wide enough to show "Necesita una noche" beside the bars
 
 ### Requirement: Luto on the Ánimo row
 While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay on show, and at the resting Ánimo tier its label SHALL read the luto word ("De luto", "In mourning") in place of "Ánimo"; a lower tier's name or the visions word takes the label as before. The row shows no number of deaths and gains no new element. It is the same for a solo player's HUD, which never has a lowered ceiling.
