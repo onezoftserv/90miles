@@ -982,7 +982,11 @@ func _on_player_spawned(peer_id: int, spawned: PlayerBody) -> void:
 
 # coop-reconnect: a rejoined player's body reaches the joiner under its new peer, after the world
 # state that names it as waiting.
-func _on_player_rebound(_old_peer: int, new_peer: int, rebound: PlayerBody) -> void:
+# lo-que-ya-llevaba, every peer: the crossings that ended name them under the new peer too, so who
+# sailed with them, and how far from the raft they wash up, are still read from their own crossing.
+func _on_player_rebound(old_peer: int, new_peer: int, rebound: PlayerBody) -> void:
+	for result: CrossingResult in _results + landed_results:
+		PeerBook.move(result.riders, old_peer, new_peer)
 	if _waiting_peers.has(new_peer):
 		IslandArrival.hold(rebound)
 

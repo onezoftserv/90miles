@@ -208,10 +208,18 @@ func setup(session: CoopSession, roof_cells: Array[Vector2i] = []) -> void:
 		_roof[cell] = true
 	_night = session.climate.phase == DataEnums.DayPhase.NIGHT
 	session.join_state_sent.connect(_send_all)
+	session.player_rebound.connect(_on_player_rebound)
 	if overlay == null:
 		overlay = RestOverlay.new()
 		overlay.name = "RestOverlay"
 		add_child(overlay)
+
+
+# lo-que-ya-llevaba: what a player slept before their connection dropped still counts, toward this
+# night and toward a whole day in the bed (the drop itself got them up).
+func _on_player_rebound(old_peer: int, new_peer: int, _rebound: PlayerBody) -> void:
+	PeerBook.move(_slept_s, old_peer, new_peer)
+	PeerBook.move(_bed_s, old_peer, new_peer)
 
 
 func _exit_tree() -> void:

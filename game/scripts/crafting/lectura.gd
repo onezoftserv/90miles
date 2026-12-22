@@ -50,6 +50,7 @@ static func attach(to: IslandTravel) -> Lectura:
 	lectura.session = to.session
 	to.add_child(lectura)
 	to.session.text_read.connect(lectura._on_text_read)
+	to.session.player_rebound.connect(lectura._on_player_rebound)
 	return lectura
 
 
@@ -153,6 +154,13 @@ func read(reader: PlayerBody, text: TextData) -> Array[TextEntryData]:
 	if not shown.is_empty():
 		_tell(peer, text.id, _ids(shown))
 	return shown
+
+
+# Host, lo-que-ya-llevaba: a player who rejoins has read what they had read: the first read's Ánimo and
+# effects are not theirs twice, and a text read page by page goes on from the next.
+func _on_player_rebound(old_peer: int, new_peer: int, _rebound: PlayerBody) -> void:
+	PeerBook.move(read_by, old_peer, new_peer)
+	PeerBook.move(_reads, old_peer, new_peer)
 
 
 ## Whether `peer`'s player has read `text_id` this run (host).
