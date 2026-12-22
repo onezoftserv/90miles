@@ -704,6 +704,48 @@
       ]
     },
     {
+      "out": "structures/sign_muros.png",
+      "frame": [
+        32,
+        22
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_muros.png",
+            "rect": [
+              0,
+              0,
+              32,
+              22
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "sign_muros.png",
+            "rect": [
+              32,
+              0,
+              32,
+              22
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "sign_muros.png",
+            "rect": [
+              64,
+              0,
+              32,
+              22
+            ]
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/consignas.png",
       "frame": [
         36,

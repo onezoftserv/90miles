@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_boya.png" id="90_sign_boya"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_slogan.png" id="20_sign_slogan"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/consignas.png" id="20_consignas"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sign_muros.png" id="20_muros"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/boat_deck_frames.tres" id="21_boat"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/launch_deck_frames.tres" id="25_launch"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/esquife_deck_frames.tres" id="27_skiff_deck"]
@@ -77,6 +78,18 @@ region = Rect2(288, 0, 36, 32)
 atlas = ExtResource("20_consignas")
 region = Rect2(324, 0, 36, 32)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_muro_vigilancia"]
+atlas = ExtResource("20_muros")
+region = Rect2(0, 0, 32, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_muro_avanzada"]
+atlas = ExtResource("20_muros")
+region = Rect2(32, 0, 32, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_muro_plan"]
+atlas = ExtResource("20_muros")
+region = Rect2(64, 0, 32, 22)
+
 [resource]
 script = ExtResource("1_data")
 palm = ExtResource("2_palm")
@@ -121,6 +134,9 @@ sign_looks = Dictionary[StringName, Texture2D]({
 &"consigna_palma": SubResource("AtlasTexture_consigna_palma"),
 &"consigna_pez": SubResource("AtlasTexture_consigna_pez"),
 &"consigna_sol": SubResource("AtlasTexture_consigna_sol"),
+&"muro_avanzada": SubResource("AtlasTexture_muro_avanzada"),
+&"muro_plan": SubResource("AtlasTexture_muro_plan"),
+&"muro_vigilancia": SubResource("AtlasTexture_muro_vigilancia"),
 &"pilote": ExtResource("28_sign_pilote"),
 &"pintada": ExtResource("95_sign_pintada"),
 &"radio": ExtResource("18_sign_radio"),

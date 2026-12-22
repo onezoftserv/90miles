@@ -294,10 +294,13 @@ func test_the_houses_hold_their_things_and_the_parts_lie_behind_them() -> void:
 			shaded_signs += 1
 	assert_eq(shaded_signs, 3, "a slogan in each house; the crossed sticks outside")
 	# Each slogan has a reply written under it, in both tongues.
+	var replied: int = 0
 	for sign_data: IslandSignData in _drawn().signs:
-		if sign_data.look == &"slogan":
+		if [&"slogan", &"muro_avanzada", &"muro_plan"].has(sign_data.look):
+			replied += 1
 			assert_true(sign_data.text_es.contains("y debajo"), "%s: a reply under the slogan" % sign_data.glyph)
 			assert_true(sign_data.text_en.contains("under it"), "%s: in English too" % sign_data.glyph)
+	assert_eq(replied, 3, "three walls, each with a word of its own")
 
 
 func test_three_roofs_three_blocks() -> void:

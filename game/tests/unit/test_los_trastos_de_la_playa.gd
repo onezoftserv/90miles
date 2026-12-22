@@ -11,7 +11,7 @@ const LOW_S: float = 100.0
 const HIGH_S: float = 10.0
 const ROOT: String = "res://assets/art/structures/%s.png"
 ## Every sign a layout can name, and the plain board.
-const SIGNS: Array[StringName] = [&"", &"radio", &"sticks", &"slogan", &"pintada", &"boya", &"pilote"]
+const SIGNS: Array[StringName] = [&"", &"radio", &"sticks", &"slogan", &"muro_vigilancia", &"muro_avanzada", &"muro_plan", &"pintada", &"boya", &"pilote"]
 
 var data: StructureArtData = StructureArtData.standard()
 

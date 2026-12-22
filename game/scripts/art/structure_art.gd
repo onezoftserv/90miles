@@ -149,15 +149,21 @@ static func land_side(terrain: TerrainQuery, cell: Vector2i) -> int:
 	return -1 if west else 1 if east else 0
 
 
-# How good a bed the ground on `side` of `cell` is for the raft's picture where it would lie (`land_drop`):
-# four for a cell of sand or pebbles, two for rock and the rest, one for land with bushes on it, none for water.
+# How good a bed the ground on `side` of `cell` is for the raft's picture where it would lie (`land_drop`).
+# One it would hang half off counts only its land; on any other what tells is how much is sand, then how much
+# is free of bushes.
 static func _bed(terrain: TerrainQuery, cell: Vector2i, side: int) -> int:
-	var worth: int = 0
-	for under: Vector2i in raft_cells(cell, side, int(land_drop(terrain, cell, side)) / IslandLayout.TILE):
-		var ground: DataEnums.Terrain = terrain.terrain_at(under)
+	var under: Array[Vector2i] = raft_cells(cell, side, int(land_drop(terrain, cell, side)) / IslandLayout.TILE)
+	var land: int = 0
+	var sand: int = 0
+	var open: int = 0
+	for at: Vector2i in under:
+		var ground: DataEnums.Terrain = terrain.terrain_at(at)
 		if not TerrainQuery.is_water(ground):
-			worth += 4 if SANDS.has(ground) else 1 if BUSHES.has(ground) else 2
-	return worth
+			land += 1
+			sand += int(SANDS.has(ground))
+			open += int(not BUSHES.has(ground))
+	return land if land * 2 < under.size() else 1000 + sand * 20 + open
 
 
 ## The cells the raft's picture covers from its site at `cell`, leaning to `side` (`land_side`) and lying

@@ -905,11 +905,54 @@ def sign_slogan():
 SHOUT = {
     "A": ("www", "w.w", "www", "w.w", "w.w"), "B": ("ww.", "w.w", "ww.", "w.w", "ww."), "C": ("www", "w..", "w..", "w..", "www"),
     "D": ("ww.", "w.w", "w.w", "w.w", "ww."), "E": ("www", "w..", "ww.", "w..", "www"), "G": ("www", "w..", "w.w", "w.w", "www"),
-    "I": ("w", "w", "w", "w", "w"), "L": ("w..", "w..", "w..", "w..", "www"), "N": ("w..w", "ww.w", "w.ww", "w..w", "w..w"),
+    "I": ("w", "w", "w", "w", "w"), "L": ("w..", "w..", "w..", "w..", "www"), "M": ("w...w", "ww.ww", "w.w.w", "w...w", "w...w"), "N": ("w..w", "ww.w", "w.ww", "w..w", "w..w"),
     "O": ("www", "w.w", "w.w", "w.w", "www"), "P": ("www", "w.w", "www", "w..", "w.."), "R": ("www", "w.w", "ww.", "w.w", "w.w"),
     "S": ("www", "w..", "www", "..w", "www"), "T": ("www", ".w.", ".w.", ".w.", ".w."), "U": ("w.w", "w.w", "w.w", "w.w", "www"),
-    "V": ("w.w", "w.w", "w.w", "w.w", ".w."), "Y": ("w.w", "w.w", ".w.", ".w.", ".w."), " ": (".", ".", ".", ".", "."),
+    "V": ("w.w", "w.w", "w.w", "w.w", ".w."), "Z": ("www", "..w", ".w.", "w..", "www"), "Y": ("w.w", "w.w", ".w.", ".w.", ".w."), " ": (".", ".", ".", ".", "."),
 }
+def shout(image, word, x, y, ink):
+    """`word` painted from x, y in `ink`."""
+    for letter in word:
+        for row, cells in enumerate(SHOUT[letter]):
+            for col, cell in enumerate(cells):
+                if cell == "w":
+                    dot(image, x + col, y + row, ink)
+        x += len(SHOUT[letter][0]) + 1
+
+
+def shout_width(word):
+    return sum(len(SHOUT[letter][0]) + 1 for letter in word) - 1
+
+
+# The slogans of the handmade cays' walls that somebody answered in charcoal, each word with its paint.
+REPLIED = (("VIGILA", "w", "w", "r"), ("AVANZA", "i", "U", "w"), ("CUMPLE", "r", "R", "w"))
+
+
+def muro(index):
+    """A wall like `sign_slogan`'s, as low, with another slogan's word on it and the reply under it."""
+    word, band, lit, ink = REPLIED[index]
+    image = canvas(32, 22)
+    for col in range(28):
+        high = round(2 + abs(col - (22, 5, 13)[index]) / 4 + 2 * noise(col // 3, index, 61) + max(0, col - 26) * 2)
+        for y in range(high, 20):
+            key = "E" if y == high else ("F" if y < high + 2 else "E")
+            if 6 <= y <= 13:
+                key = lit if y == 6 else band
+            elif noise(col // 3, y // 2, index + 62) < 0.16:
+                key = "F"
+            if col > 23:
+                key = {"E": "F", "F": "a", "r": "p", "R": "r", "i": "n", "U": "i", "w": "C"}[key]
+            dot(image, 2 + col, y, key)
+    shout(image, word, 2 + (25 - shout_width(word)) // 2, 8, ink)
+    stamp(image, (("nn.n.nnn.n.nn.n", ".n.nn.n..nn..n."), ("n.nn.n.nn.nnn.n", "nn..n.nn.n.n..."), (".nn.n.nn.n.n.nn", "n.nn..n.nn.nn.."))[index], 5 + index * 2, 16)
+    for at, lean in ((8 + index * 3, -2), (25 - index, 2)):
+        top = min(y for y in range(22) if image.alpha(at, y))
+        line(image, at, top, at + lean // 2, max(1, top - 3), "3")
+    stamp(image, (".Fa.", "FEFa"), 1, 18)
+    stamp(image, ("aFd", "FFa"), 27, 18)
+    return outline(image, "q")
+
+
 # ConsignaData's ten walls (las-consignas), in the table's order: what is left of the slogan, and the mark
 # somebody drew under it in charcoal, by which a found note tells their order.
 CONSIGNAS = (
@@ -950,14 +993,7 @@ def consigna(index):
             if col > 27:
                 key = {"E": "F", "F": "a", "r": "p", "R": "r", "i": "n", "U": "i", "w": "C"}[key]
             dot(image, 2 + col, y, key)
-    wide = sum(len(SHOUT[letter][0]) + 1 for letter in word) - 1
-    x = 2 + (30 - wide) // 2
-    for letter in word:
-        for row, cells in enumerate(SHOUT[letter]):
-            for col, cell in enumerate(cells):
-                if cell == "w":
-                    dot(image, x + col, 9 + row, ink)
-        x += len(SHOUT[letter][0]) + 1
+    shout(image, word, 2 + (30 - shout_width(word)) // 2, 9, ink)
     stamp(image, mark, 5 + round(noise(index, 9) * 13), 18)
     for at, lean in ((7 + index % 4, -2), (26 + index % 3, 2)):
         top = min(y for y in range(32) if image.alpha(at, y))
@@ -1723,6 +1759,7 @@ PICTURES = {
     "sign_post": lambda: sheet([sign_post()]),
     "sign_sticks": lambda: sheet([sign_sticks()]),
     "sign_slogan": lambda: sheet([sign_slogan()]),
+    "sign_muros": lambda: sheet([muro(index) for index in range(len(REPLIED))]),
     "consignas": lambda: sheet([consigna(index) for index in range(len(CONSIGNAS))]),
     "sign_pintada": lambda: sheet([sign_pintada()]),
     "sign_radio": lambda: sheet([sign_radio()]),

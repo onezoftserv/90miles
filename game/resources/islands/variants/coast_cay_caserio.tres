@@ -150,14 +150,14 @@ group = &"dune"
 [sub_resource type="Resource" id="Resource_sign_a"]
 script = ExtResource("4_sign")
 glyph = "a"
-look = &"slogan"
+look = &"muro_avanzada"
 text_es = "«AQUÍ VIVE UN TRABAJADOR DE AVANZADA» — y debajo, en carbón: «Vivía. Avanzó pa'l Norte en una cámara de camión»."
 text_en = "\"A VANGUARD WORKER LIVES HERE,\" and under it, in charcoal: \"Lived. He advanced north on a truck inner tube.\""
 
 [sub_resource type="Resource" id="Resource_sign_c"]
 script = ExtResource("4_sign")
 glyph = "c"
-look = &"slogan"
+look = &"muro_plan"
 text_es = "«¡PESCADORES, A CUMPLIR EL PLAN!» — y debajo, rayado con un clavo: «El plan era irse. Cumplido, compay. Si el guardacostas te alumbra, amárrate pegao al piso o rema pa'l lado oscuro»."
 text_en = "\"FISHERMEN, FULFILL THE PLAN!\" and under it, scratched with a nail: \"The plan was to leave. Fulfilled, compay. If the cutter's light finds you, tie yourself down flat or paddle for the dark side.\""
 
