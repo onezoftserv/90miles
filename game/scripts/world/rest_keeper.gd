@@ -1029,16 +1029,8 @@ func _lift_overlay() -> void:
 
 # The shell's fade: the first ScreenFade that is a child of one of our ancestors.
 func _fade() -> ScreenFade:
-	if is_instance_valid(fade):
-		return fade
-	fade = null
-	var at: Node = get_parent()
-	while at != null and fade == null:
-		for child: Node in at.get_children():
-			if child is ScreenFade:
-				fade = child as ScreenFade
-				break
-		at = at.get_parent()
+	if not is_instance_valid(fade):
+		fade = ScreenFade.over(get_parent())
 	return fade
 
 
