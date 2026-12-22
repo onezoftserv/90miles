@@ -160,6 +160,7 @@ The game reads the API URL from `game/config/backend.cfg`. Never put AWS keys in
 ## Running
 
 - From Godot: open `game/project.godot`, press F5.
+- A copy for a friend who has no Godot: on GitHub, Actions > Build > "Run workflow". When it ends, the zip is under "Artifacts" on that run's page. On your own machine, with the export templates installed: `python -I tools/build/build.py --godot <your Godot>` writes it in `build/`, and `python -I tools/build/check.py build/<the zip>` plays it. The version comes from the commit; everyone in a party needs the same zip.
 - From Claude Code with the Godot MCP: "run the project and show me the errors".
 - Co-op test: run two instances; one hosts (`--host`), one joins (`--join 127.0.0.1`).
 

@@ -7,7 +7,10 @@ extends RefCounted
 ##
 ## The stamp is made of what both sides must agree on by name, never of file bytes, so a copy run
 ## from the editor and an exported one of the same version agree. A change of numbers alone (a
-## crab's health) keeps the stamp: the host's numbers rule. Raising config/version tells releases apart.
+## crab's health) keeps the stamp: the host's numbers rule.
+##
+## el-paquete: a build's version ends in its commit count ("0.1.863"), written by tools/build/build.py. A
+## copy run from the source has no count ("0.1"), so it meets any build of that number and the stamp decides.
 
 const VERSION_SETTING: String = "application/config/version"
 ## Only the game's own scripts: tests, addons and playgrounds are not in an exported copy.
@@ -48,9 +51,15 @@ static func compare(data: PackedByteArray) -> NetFailure.Reason:
 	var theirs: Dictionary = _read(data)
 	if theirs.is_empty():
 		return NetFailure.Reason.BUILD_DIFFERS
-	if theirs["version"] != version():
+	if not same_version(theirs["version"], version()):
 		return NetFailure.Reason.VERSION_DIFFERS
 	return NetFailure.Reason.NONE if theirs["stamp"] == stamp() else NetFailure.Reason.BUILD_DIFFERS
+
+
+## Whether two versions may meet: the same one, or one is a copy run from the source, whose number is the
+## start of the other's.
+static func same_version(one: String, other: String) -> bool:
+	return one == other or _is_source_of(one, other) or _is_source_of(other, one)
 
 
 ## The version named in the other side's `data`, short enough to show; "?" when there is none.
@@ -93,6 +102,11 @@ static func content_names() -> PackedStringArray:
 			lines.append("%s/%s" % [type, entry_id])
 	lines.sort()
 	return lines
+
+
+# "0.1" is the source of "0.1.863" and of nothing in "0.10".
+static func _is_source_of(source: String, build: String) -> bool:
+	return source.count(".") == 1 and build.begins_with(source + ".")
 
 
 static func _is_game_code(path: String) -> bool:
