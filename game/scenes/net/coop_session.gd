@@ -175,6 +175,8 @@ const RUN_AGE_KEY: String = "run_s"
 const SEA_MILE_KEY: String = "sea_mile"
 ## aunque-se-caiga: 1 in the state of a client whose player is in the body it had in this run before.
 const OWN_BODY_KEY: String = "own_body"
+## ese-ya-me-lo-se: the summary's one-liners the host had read when the run began, the last at the end.
+const TOLD_KEY: String = "told"
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -189,6 +191,7 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	RUN_AGE_KEY: TYPE_FLOAT,
 	SEA_MILE_KEY: TYPE_INT,
 	OWN_BODY_KEY: TYPE_INT,
+	TOLD_KEY: TYPE_PACKED_STRING_ARRAY,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,
@@ -2463,7 +2466,7 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 			TYPE_PACKED_STRING_ARRAY:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
 				# lo-que-se-perdio: the history holds more than one island a stop.
-				var most: int = MAX_HISTORY if key == "history" else MAX_ISLAND_INDEX
+				var most: int = MAX_HISTORY if key == "history" else Perfil.MAX_READ if key == TOLD_KEY else MAX_ISLAND_INDEX
 				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
 			TYPE_PACKED_INT32_ARRAY:

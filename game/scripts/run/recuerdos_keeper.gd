@@ -283,7 +283,7 @@ func _first_landing_as() -> RunPrize:
 			continue
 		var left: int = GameState.content.list_ids(&"backgrounds").filter(func(other: StringName) -> bool:
 			return other != id and perfil.count_of(Perfil.LANDED_AS_COUNT % String(other)) == 0).size()
-		return RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", id) as BackgroundData, left)
+		return RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", id) as BackgroundData, left, not (is_instance_valid(_body) and _body.meters.dead))
 	return null
 
 

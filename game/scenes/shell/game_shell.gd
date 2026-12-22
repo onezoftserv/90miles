@@ -1081,7 +1081,10 @@ func _build_run(as_client: bool = false) -> void:
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
-		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		var own := Perfil.load_from(Perfil.path_beside(settings_path))
+		# ese-ya-me-lo-se: the jokes its player has read, so no screen says them again while there are others.
+		session.world_state[CoopSession.TOLD_KEY] = RunSummary.jokes_in(own.read_lines, GameState.content)
+		GameState.experiencia_level = own.experiencia_level
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.

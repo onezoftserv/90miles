@@ -50,6 +50,15 @@ func count(cause: StringName) -> int:
 	return found.size()
 
 
+## The id of every line, of any cause.
+func line_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for found: Array[DialogueLineData] in _by_cause.values():
+		for line: DialogueLineData in found:
+			ids.append(String(line.id))
+	return ids
+
+
 ## The lines of `cause` in file order, or of `other` when it has none.
 func pool(cause: StringName) -> Array[DialogueLineData]:
 	return _by_cause.get(cause if count(cause) > 0 else DeathCause.OTHER, [] as Array[DialogueLineData])

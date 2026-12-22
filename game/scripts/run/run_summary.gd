@@ -104,6 +104,8 @@ var flags: Dictionary[StringName, bool] = {}
 ## las-estampas: each player's look when the summary was made, by peer id: {slot, pinta} (the body's
 ## look slot and its Pinta). The ending's picture draws the living players in them; drawing only.
 var looks: Dictionary[int, Dictionary] = {}
+# ese-ya-me-lo-se: the one-liners the host had read when the run began, the last at the end, then this summary's.
+var _told: PackedStringArray = []
 
 
 ## The summary of `session`'s run, read from its players, their routes and the run seed.
@@ -112,6 +114,7 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	made.islands_reached = islands
 	made.days = day
 	made.length_s = run_length_s
+	made._told = session.world_state.get(CoopSession.TOLD_KEY, PackedStringArray()).duplicate()
 	var run_seed: int = session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	var travel := IslandTravel.of(session)
@@ -218,7 +221,7 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 	for earlier: Dictionary in entries:
 		if earlier["cause"] == cause:
 			nth += 1
-	var line := lines.line_for(lines.state_of(cause, catalog), run_seed, nth)
+	var line := joke(lines.pool(lines.state_of(cause, catalog)), run_seed + nth)
 	entries.append({
 		"name": player_name, "dead": true, "cause": cause,
 		"cause_label": DeathCause.label(cause, catalog),
@@ -229,36 +232,47 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 	})
 
 
-## la-misma-piedra: `peer_id`, this peer's player, reads in their own row what they have not read yet: `read` holds
-## the ids of the lines their profile read (the last at the end), and `ended_before` how the run before this one
-## ended for them, as the log says it. The tip is the first of their cause they have not read. The one-liner is
-## chosen so only for a player alone in the run: with friends the run seed picks it, so every screen shows the
-## same one. `sent_back`: a cutter took them home, so whoever is alive did not arrive. Returns the ids of what the
-## row says.
-func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, run_seed: int, catalog: ContentCatalog, locale: String = Habla.locale, sent_back: bool = false) -> PackedStringArray:
+## ese-ya-me-lo-se: a line of `pool` for this summary, the same on every peer: from `start` on, the first that the
+## host had not read when the run began and that this summary does not say already, or the one read longest ago.
+func joke(pool: Array[DialogueLineData], start: int) -> DialogueLineData:
+	var line := DeathLines.least_read(pool, start, _told)
+	if line != null:
+		_told.append(String(line.id))
+	return line
+
+
+## ese-ya-me-lo-se: the one-liners among `read` (Perfil.read_lines), in its order: what a host tells its run.
+static func jokes_in(read: PackedStringArray, catalog: ContentCatalog) -> PackedStringArray:
+	var jokes := PackedStringArray()
+	for id: StringName in [DeathLines.CONTENT_ID, DeathLines.SURVIVOR_ID] as Array[StringName]:
+		jokes.append_array(DeathLines.from_catalog(catalog, id).line_ids())
+	return PackedStringArray(Array(read).filter(func(id: String) -> bool: return jokes.has(id)))
+
+
+## la-misma-piedra: `peer_id`, this peer's player, reads for each cause a tip they have not read yet, the first of
+## it: `read` holds the ids of the lines their profile read (the last at the end), and `ended_before` how the run
+## before this one ended for them, as the log says it. `sent_back`: a cutter took them home, so whoever is alive did
+## not arrive, and their row says no line. Returns the ids of all this summary says: every row's one-liner
+## (ese-ya-me-lo-se) and the tips.
+func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, catalog: ContentCatalog, locale: String = Habla.locale, sent_back: bool = false) -> PackedStringArray:
 	var said := PackedStringArray()
+	var tips: Dictionary[StringName, DialogueLineData] = {}
 	for entry: Dictionary in entries:
 		var dead: bool = entry["dead"]
-		var about: StringName = entry["cause"] if dead else entry.get("route_id", &"")
-		if entry.get("swam", false) and not about.is_empty():
-			about = WRECKED
-		if peer_id == 0 or entry["peer"] != peer_id or about.is_empty() or (sent_back and not dead):
+		var joke_id := String(entry.get("line_id", &""))
+		if not joke_id.is_empty() and (dead or not sent_back):
+			said.append(joke_id)
+		if peer_id == 0 or not dead:
 			continue
-		if entries.size() == 1:
-			var lines := DeathLines.from_catalog(catalog, DeathLines.CONTENT_ID if dead else DeathLines.SURVIVOR_ID)
-			var line := DeathLines.least_read(lines.pool(lines.state_of(about, catalog)), run_seed, read)
-			if line != null:
-				entry["line"] = DeathLines.text(line, locale)
-				entry["line_id"] = line.id
-		said.append(String(entry["line_id"]))
-		if not dead:
-			continue
-		if not ended_before.is_empty() and ended_before == entry["cause_label"]:
+		if entry["peer"] == peer_id and not ended_before.is_empty() and ended_before == entry["cause_label"]:
 			entry["again"] = true
-		var tip := DeathLines.least_read(DeathLines.tips_of(about, catalog), 0, read)
-		if tip != null:
-			entry["tip"] = DeathLines.text(tip, locale)
-			said.append(String(tip.id))
+		var cause: StringName = entry["cause"]
+		if not tips.has(cause):
+			tips[cause] = DeathLines.least_read(DeathLines.tips_of(cause, catalog), 0, read)
+			if tips[cause] != null:
+				said.append(String(tips[cause].id))
+		if tips[cause] != null:
+			entry["tip"] = DeathLines.text(tips[cause], locale)
 	return said
 
 
@@ -275,7 +289,7 @@ func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_se
 		for earlier: Dictionary in entries:
 			if not earlier["dead"] and (WRECKED if earlier.get("swam", false) else earlier.get("route_id", &"")) == pool:
 				nth += 1
-		var line := arrival_lines.line_for(pool, run_seed, nth)
+		var line := joke(arrival_lines.pool(pool), run_seed + nth)
 		entry["line"] = DeathLines.text(line, locale)
 		entry["line_id"] = line.id if line != null else &""
 	entries.append(entry)

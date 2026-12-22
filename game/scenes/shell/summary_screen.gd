@@ -368,12 +368,12 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	var tipped: Dictionary[StringName, bool] = {}
 	for entry: Dictionary in shown.entries:
 		if is_own(entry, local_peer):
-			_show_entry(entry, tipped)
+			_show_entry(entry, tipped, true)
 	_show_prizes(shown)
 	_show_experiencia(shown)
 	for entry: Dictionary in shown.entries:
 		if not is_own(entry, local_peer):
-			_show_entry(entry, tipped)
+			_show_entry(entry, tipped, false)
 	_show_libreta(shown)
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
@@ -393,10 +393,10 @@ static func is_own(entry: Dictionary, local_peer: int) -> bool:
 
 # The row of `entry`. The tip for a cause is said once (`tipped`: the causes said): this peer's own row is
 # the first shown, so it has theirs.
-func _show_entry(entry: Dictionary, tipped: Dictionary[StringName, bool]) -> void:
+func _show_entry(entry: Dictionary, tipped: Dictionary[StringName, bool], own: bool) -> void:
 	var made := SummaryRow.new()
 	_rows.add_child(made)
-	made.show_entry(entry)
+	made.show_entry(entry, own)
 	var cause: StringName = entry.get("cause", &"")
 	if tipped.has(cause):
 		made.set_tip("")

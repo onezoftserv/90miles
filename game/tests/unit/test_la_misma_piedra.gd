@@ -100,10 +100,10 @@ func test_a_first_run_reads_as_before() -> void:
 
 func test_a_creature_with_only_its_counter_text_keeps_it() -> void:
 	var made := _made_of([_dead(&"raya", 1)] as Array[Dictionary])
-	var said: PackedStringArray = made.speak_anew(1, [], made.entries[0]["cause_label"], 0, GameState.content, "es")
+	var said: PackedStringArray = made.speak_anew(1, [], made.entries[0]["cause_label"], GameState.content, "es")
 	assert_eq(made.entries[0]["tip"], "la de la semilla")
 	assert_true(made.entries[0]["again"])
-	assert_eq(said, PackedStringArray(["death_creature_1"]))
+	assert_eq(said, PackedStringArray(["death_thirst_1"]), "its joke, and no tip that somebody wrote")
 
 
 func test_the_way_off_has_another_line_each_time() -> void:
@@ -111,8 +111,9 @@ func test_the_way_off_has_another_line_each_time() -> void:
 	var read: PackedStringArray = []
 	for run: int in arrivals.count(&"raft"):
 		var made := RunSummary.new()
+		made._told = read.duplicate()
 		made.add_survivor("Balsero", 1, &"raft", 5, arrivals, GameState.content, "es")
-		var said: PackedStringArray = made.speak_anew(1, read, "", 5, GameState.content, "es")
+		var said: PackedStringArray = made.speak_anew(1, read, "", GameState.content, "es")
 		assert_eq(said.size(), 1)
 		assert_false(read.has(said[0]), said[0])
 		assert_eq(made.entries[0]["line_id"], StringName(said[0]))
@@ -124,24 +125,23 @@ func test_the_way_off_has_another_line_each_time() -> void:
 func test_who_swam_in_keeps_the_swimmers_lines() -> void:
 	var arrivals := DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID)
 	var made := RunSummary.new()
+	made._told = ["arrival_wrecked_1"]
 	made.add_survivor("Balsero", 1, &"raft", 0, arrivals, GameState.content, "es", true)
-	assert_eq(made.entries[0]["line_id"], &"arrival_wrecked_1")
-	assert_eq(made.speak_anew(1, ["arrival_wrecked_1"], "", 0, GameState.content, "es"), PackedStringArray(["arrival_wrecked_2"]))
 	assert_eq(made.entries[0]["line_id"], &"arrival_wrecked_2")
+	assert_eq(made.speak_anew(1, ["arrival_wrecked_1"], "", GameState.content, "es"), PackedStringArray(["arrival_wrecked_2"]))
 
 
-# Two players: the one-liners are the run seed's on every screen, and each reads a tip of their own.
+# Two players: nobody's own reading changes a one-liner, which every screen shows, and each reads a tip of their own.
 func test_with_a_friend_the_joke_is_the_same_on_every_screen() -> void:
 	var made := _made_of([_dead(&"thirst", 1), _dead(&"thirst", 7)] as Array[Dictionary])
-	made.speak_anew(7, ["death_thirst_1", "tip_thirst_1"], "", 0, GameState.content, "es")
+	made.speak_anew(7, ["death_thirst_1", "tip_thirst_1"], "", GameState.content, "es")
 	assert_eq(made.entries[1]["line_id"], &"death_thirst_1")
 	assert_eq(made.entries[1]["tip"], _texts(&"thirst")[1])
-	assert_eq(made.entries[0]["tip"], "la de la semilla", "a friend's row is not this player's")
 
 
 func test_nobody_to_speak_to_changes_nothing() -> void:
 	var made := _made_of([_dead(&"thirst", 0)] as Array[Dictionary])
-	assert_eq(made.speak_anew(0, [], "", 0, GameState.content, "es"), PackedStringArray())
+	assert_eq(made.speak_anew(0, [], "", GameState.content, "es"), PackedStringArray(["death_thirst_1"]), "the joke is read all the same")
 	assert_eq(made.entries[0]["tip"], "la de la semilla")
 
 
@@ -149,7 +149,7 @@ func test_a_run_cut_at_sea_reads_nothing_of_the_way_off() -> void:
 	var made := RunSummary.new()
 	made.add_survivor("Balsero", 5, &"raft", 0, DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID), GameState.content, "es")
 	made.cut_short()
-	assert_eq(made.speak_anew(5, [], "", 0, GameState.content, "es"), PackedStringArray())
+	assert_eq(made.speak_anew(5, [], "", GameState.content, "es"), PackedStringArray())
 	assert_eq(made.entries[0]["line"], "")
 
 
@@ -157,8 +157,8 @@ func test_a_run_cut_at_sea_reads_nothing_of_the_way_off() -> void:
 func test_a_run_sent_back_reads_nothing_of_the_way_off() -> void:
 	var made := RunSummary.new()
 	made.add_survivor("Balsero", 1, &"raft", 0, DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID), GameState.content, "es")
-	assert_eq(made.speak_anew(1, [], "", 0, GameState.content, "es", true), PackedStringArray())
-	assert_eq(made.speak_anew(1, [], "", 0, GameState.content, "es"), PackedStringArray(["arrival_raft_1"]))
+	assert_eq(made.speak_anew(1, [], "", GameState.content, "es", true), PackedStringArray())
+	assert_eq(made.speak_anew(1, [], "", GameState.content, "es"), PackedStringArray(["arrival_raft_1"]))
 
 
 func test_the_common_ends_have_more_than_one_thing_to_say() -> void:

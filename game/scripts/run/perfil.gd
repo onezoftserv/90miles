@@ -11,9 +11,9 @@ const FILE_NAME: String = "perfil.cfg"
 const VERSION: int = 1
 const META: String = "perfil"
 const SECTION: String = "libreta"
-## te-conozco: a sanity bound on the lines remembered: the libreta's, and since la-misma-piedra those of this
-## player's own row on the summary (a death's or a way off's, and the tips). There are about 240.
-const MAX_READ: int = 256
+## te-conozco: a sanity bound on the lines remembered: the libreta's, and since la-misma-piedra and ese-ya-me-lo-se
+## the summary's (the deaths', the ways off and the tips). There are about 240.
+const MAX_READ: int = 320
 ## la-cruz: the cross the last lone balsero left (the island, the cell and the epitaph's id).
 const CRUZ_SECTION: String = "cruz"
 const NO_CELL: Vector2i = Vector2i(-1, -1)

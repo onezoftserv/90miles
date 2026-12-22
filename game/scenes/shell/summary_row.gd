@@ -19,8 +19,8 @@ func _init() -> void:
 	tip = _make_label("Tip")
 
 
-## Shows a RunSummary entry: fate, one-liner and tip (each hidden when there is none).
-func show_entry(entry: Dictionary) -> void:
+## Shows a RunSummary entry: fate, one-liner and tip (each hidden when there is none). `own`: the reader's own row.
+func show_entry(entry: Dictionary, own: bool = true) -> void:
 	var player_name: String = entry.get("name", GameSettings.DEFAULT_NAME)
 	if entry.get("dead", false):
 		fate.text = Habla.t("%s: Murió (%s)") % [player_name, entry.get("cause_label", "")]
@@ -36,9 +36,14 @@ func show_entry(entry: Dictionary) -> void:
 	line.text = entry.get("line", "")
 	line.visible = not line.text.is_empty()
 	var advice: String = entry.get("tip", "")
-	# la-misma-piedra: the run before ended the same way.
-	var lead: String = Habla.t("Otra vez la misma piedra. A ver si con esto: %s") if entry.get("again", false) else Habla.t("Pa' que no te pase otra vez: %s")
-	set_tip(lead % advice if not advice.is_empty() else "")
+	var lead: String = "Pa' que no te pase otra vez: %s"
+	if not own:
+		# ese-ya-me-lo-se: it happened to them, not to the reader.
+		lead = "Pa' que no te pase a ti: %s"
+	elif entry.get("again", false):
+		# la-misma-piedra: the run before ended the same way.
+		lead = "Otra vez la misma piedra. A ver si con esto: %s"
+	set_tip(Habla.t(lead) % advice if not advice.is_empty() else "")
 
 
 ## Shows `text` under the one-liner; an empty text hides the line again.

@@ -802,6 +802,9 @@ msgstr "For next time: %s. %s"
 msgid "Pa' la próxima: en %s hay otra manera de salir, y no la has probao."
 msgstr "Next time: there's another way off %s, and you haven't tried it."
 
+msgid "Pa' que no te pase a ti: %s"
+msgstr "So it won't happen to you: %s"
+
 msgid "Pa' que no te pase otra vez: %s"
 msgstr "So it won't happen again: %s"
 
@@ -1065,6 +1068,9 @@ msgstr "Your public IP"
 
 msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo."
 msgstr "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host."
+
+msgid "Tu gente llegó, y te vale de %s."
+msgstr "Your party landed, and it counts for you as %s."
 
 msgid "Tu gente llegó. Que te guarden café."
 msgstr "Your people made it. They'd better save you some coffee."

@@ -100,12 +100,26 @@ func end_run() -> bool:
 	var host: GameShell = shells[0]
 	for id: int in host.session.peer_ids():
 		host.session.body(id).meters.dead = true
-	var shown := func() -> bool:
-		for shell: GameShell in shells:
-			if _connected(shell) and shell.flow != GameShell.Flow.SUMMARY:
-				return false
-		return true
-	return await wait(shown)
+	return await wait(_all_on_the_summary)
+
+
+## Lands the run with everyone alive in it, without the crossing that would bring them, and waits until every
+## connected shell shows its summary.
+func land_run() -> bool:
+	for shell: GameShell in shells:
+		if not _connected(shell):
+			continue
+		shell.travel._mark_landed()
+		# With no island after this one for whoever has left it, the run is over.
+		shell.travel.stayed = true
+		for id: int in shell.session.peer_ids():
+			shell.session.body(id).left_island = true
+		shell._check_run_over()
+	return await wait(_all_on_the_summary)
+
+
+func _all_on_the_summary() -> bool:
+	return shells.all(func(shell: GameShell) -> bool: return not _connected(shell) or shell.flow == GameShell.Flow.SUMMARY)
 
 
 func wait(condition: Callable, timeout_s: float = TIMEOUT_S) -> bool:
