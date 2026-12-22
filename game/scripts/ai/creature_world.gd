@@ -55,7 +55,7 @@ var _food_read: Array[int] = []
 
 
 ## A world on `on`'s sea for the creatures that ride along with it, writing its session's record.
-## Its dice are seeded from the run seed and the crossing's number.
+## la-misma-mar: its dice are the crossing's own (Crossing.sea_seed).
 static func for_crossing(on: Crossing) -> CreatureWorld:
 	var made := CreatureWorld.new()
 	made.crossing = on
@@ -65,7 +65,7 @@ static func for_crossing(on: Crossing) -> CreatureWorld:
 		made.record = session.run_record
 		made.pickups = session.pickups
 		made.events = session.events if is_instance_valid(session.events) else null
-	made.rng.seed = hash([made.run_seed(), on.serial])
+	made.rng.seed = hash([made.run_seed(), on.sea_seed, "creatures"])
 	return made
 
 
@@ -125,7 +125,8 @@ func light_radius_px() -> float:
 
 ## Living player bodies in play (a body held out of play, a rider waiting on the next shore, a taken
 ## captive or a player in the capture scene, is nobody's target: guardacostas-capture design.md §7); on
-## a crossing, its riders that are not dead.
+## a crossing, its riders that are not dead. el-cocodrilo-se-queda: an island does not count whoever
+## rides a crossing, so its creatures let go of them as they leave.
 func players() -> Array[PlayerBody]:
 	var found: Array[PlayerBody] = []
 	if crossing != null:
@@ -136,7 +137,7 @@ func players() -> Array[PlayerBody]:
 		return found
 	for node: Node in _tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
-		if body != null and CoopSession.is_alive(body) and not body.left_island:
+		if body != null and CoopSession.is_alive(body) and not body.left_island and Crossing.ridden_by(CoopSession.of(body), peer_of(body)) == null:
 			found.append(body)
 	return found
 

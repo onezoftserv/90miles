@@ -89,7 +89,7 @@ func test_the_window_counts_the_sand_down_from_the_landing() -> void:
 	keeper.advance_bar(180.0 - keeper.bar_clock_s)
 	assert_eq(hud.flood_watch.hint("es"), "Sube la marea 3:00", "a step's own words keep the time")
 	keeper.advance_bar(270.0 - keeper.bar_clock_s)
-	assert_eq(hud.flood_watch.hint("en"), "Only the ridge left 1:30")
+	assert_eq(hud.flood_watch.hint("en"), "Only the hump left 1:30")
 	keeper.advance_bar(360.0 - keeper.bar_clock_s)
 	assert_eq(keeper.bar_left_s(), -1.0)
 	assert_eq(hud.flood_watch.hint("es"), "Se fue el banco", "and nothing left to count")

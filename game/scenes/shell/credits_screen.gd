@@ -1,9 +1,10 @@
 class_name CreditsScreen
 extends Control
-## art-pass "Credits screen" (design.md D10, K20): every entry of the credits data in Spanish, the
+## art-pass "Credits screen" (design.md D10, K20): what the game says of itself (whose it is, that AI helped and
+## that it is fiction: las-cuentas-claras), then every entry of the credits data in the shown language, the
 ## CC BY packs first, each with its licence's address as plain text (CREDITS.md and License.txt do
-## not ship in an exported build), then the courtesy lines (the CC0 packs and the palette) and the
-## OFL fonts, in a list that scrolls. It reads only the credits data and needs no network; the
+## not ship in an exported build), then the courtesy lines (the CC0 packs and recordings and the palette), the
+## OFL fonts and the engine with its licence, in a list that scrolls. It reads only the credits data and needs no network; the
 ## shell decides where "Volver" and Esc go.
 
 signal back_requested
@@ -24,10 +25,14 @@ var credits: ArtCredits
 @onready var scroll: ScrollContainer = %Scroll
 @onready var back_button: Button = %Back
 @onready var more: Label = %More
+## The game's own lines, above every pack.
+@onready var about: Label = %About
+## Godot's licence, word for word: whoever hands out a game made with it must carry it.
+@onready var engine_licence: Label = %EngineLicence
 @onready var _list: VBoxContainer = %List
 ## One list per ArtCredit.Group, in the screen's order, each under its heading.
-@onready var _groups: Array[VBoxContainer] = [%Attribution as VBoxContainer, %Courtesy as VBoxContainer, %Fonts as VBoxContainer]
-@onready var _headings: Array[Label] = [%AttributionHeading as Label, %CourtesyHeading as Label, %FontsHeading as Label]
+@onready var _groups: Array[VBoxContainer] = [%Attribution as VBoxContainer, %Courtesy as VBoxContainer, %Fonts as VBoxContainer, %Engine as VBoxContainer]
+@onready var _headings: Array[Label] = [%AttributionHeading as Label, %CourtesyHeading as Label, %FontsHeading as Label, %EngineHeading as Label]
 
 
 ## The text the screen shows for `entry`: its line in the shown language, marked when modified. A CC BY pack's
@@ -37,6 +42,14 @@ static func entry_text(entry: ArtCredit) -> String:
 	if entry.modified:
 		text += Habla.t(MODIFIED_MARK)
 	return text
+
+
+## `text` with the line breaks inside a paragraph as spaces: a licence is broken for a terminal, not for this list.
+static func unwrapped(text: String) -> String:
+	var paragraphs: PackedStringArray = []
+	for paragraph: String in text.strip_edges().split("\n\n"):
+		paragraphs.append(paragraph.replace("\n", " "))
+	return "\n\n".join(paragraphs)
 
 
 func _ready() -> void:
@@ -61,6 +74,10 @@ func show_credits(shown: ArtCredits) -> void:
 	for i: int in _groups.size():
 		_headings[i].visible = _groups[i].get_child_count() > 0
 		_groups[i].visible = _headings[i].visible
+	about.text = Habla.field(shown, "about")
+	about.visible = not about.text.is_empty()
+	engine_licence.text = unwrapped(Engine.get_license_text())
+	engine_licence.visible = _headings[ArtCredit.Group.ENGINE].visible
 	_headings[0].text = ATTRIBUTION_HEADING
 	for entry: ArtCredit in shown.in_screen_order():
 		if entry.attribution_required and not entry.licence_url.is_empty():
@@ -97,11 +114,15 @@ func entry_labels() -> Array[Label]:
 ## Every line the list shows, headings included, top to bottom.
 func list_texts() -> Array[String]:
 	var texts: Array[String] = []
+	if about.visible:
+		texts.append(about.text)
 	for i: int in _groups.size():
 		if _headings[i].visible:
 			texts.append(_headings[i].text)
 		for child: Node in _groups[i].get_children():
 			texts.append((child as Label).text)
+	if engine_licence.visible:
+		texts.append(engine_licence.text)
 	return texts
 
 

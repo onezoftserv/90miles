@@ -18,7 +18,7 @@ effects = Array[ExtResource("1_eff")]([SubResource("Resource_hunger")])
 [resource]
 script = ExtResource("3_item")
 description_es = "Arroz con frijoles «sabor latino», dice el paquete amarillo. El que lo cocinó no ha visto a un latino ni en postal. Pero llena, no se echa a perder y trae hasta cucharita."
-description_en = "Rice and beans, \"Latin flavor,\" says the yellow package. Whoever cooked it has never seen a Latino, not even on a postcard. But it fills you up, it never goes off, and it even comes with a little spoon."
+description_en = "Rice and beans, \"Latin flavor,\" says the yellow package. Whoever cooked it has never seen a Latino, not even on a postcard. But it fills you up, it never spoils, and it even comes with a little spoon."
 sprite = ExtResource("4_tex")
 category = 1
 tags = Array[int]([0])

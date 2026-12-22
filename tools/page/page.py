@@ -116,6 +116,8 @@ def problems(cut: dict, takes_text: str) -> list[str]:
     for group in ("shots", "covers"):
         names = [each["name"] for each in cut[group]]
         found += [f"{group}: two are called {name}" for name in sorted(set(names)) if names.count(name) > 1]
+    if not (ROOT / "game" / cut["music"]).is_file():
+        found.append(f"the trailer's music, {cut['music']}, is not in the game")
     return found
 
 

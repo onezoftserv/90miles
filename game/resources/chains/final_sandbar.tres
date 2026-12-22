@@ -14,7 +14,7 @@ script = ExtResource("2_route")
 route_id = &"tarp_sail"
 guaranteed = true
 hint_es = "Si la balsa tiene la vela puesta y entra la brisa, sale volando. Si no, a remo y a pulmón."
-hint_en = "If the raft has its sail up and the breeze comes in, it flies. If not, it's oars and lungs."
+hint_en = "If the raft has its sail up and the trade wind comes in, it flies. If not, it's oars and lungs."
 
 [sub_resource type="Resource" id="Resource_gulf_stream"]
 script = ExtResource("2_route")

@@ -113,12 +113,47 @@ static func item_name(id: StringName, locale: String) -> String:
 ## The first item by Spanish name that carries `capability`, by its name in `locale`: "Fosforera" for
 ## lighting a fire. "" when no item does.
 static func tool_name(capability: DataEnums.Capability, locale: String) -> String:
+	var first: ItemData = tool_item(capability)
+	return first.get_display_name(locale) if first != null else ""
+
+
+static func tool_item(capability: DataEnums.Capability) -> ItemData:
+	return _first_item(func(item: ItemData) -> bool: return item.capabilities.has(capability))
+
+
+## con-su-dibujo: the picture of item `id`, or null.
+static func item_picture(id: StringName) -> Texture2D:
+	var item := GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
+	return item.sprite if item != null else null
+
+
+## con-su-dibujo: a picture for something with `tag`: what `inventory` holds of it, else the first by name.
+static func tag_picture(tag: DataEnums.ItemTag, inventory: Inventory = null) -> Texture2D:
+	return _picture_of(func(item: ItemData) -> bool: return item.tags.has(tag), inventory)
+
+
+## con-su-dibujo: a picture for a tool with `capability`: the one `inventory` holds, else `tool_name`'s.
+static func tool_picture(capability: DataEnums.Capability, inventory: Inventory = null) -> Texture2D:
+	return _picture_of(func(item: ItemData) -> bool: return item.capabilities.has(capability), inventory)
+
+
+static func _picture_of(fits: Callable, inventory: Inventory) -> Texture2D:
+	if inventory != null:
+		for slot: InventorySlot in inventory.slots:
+			var held := GameState.content.get_entry(&"items", slot.item_id) as ItemData if slot != null and not slot.is_empty() else null
+			if held != null and fits.call(held):
+				return held.sprite
+	var first: ItemData = _first_item(fits)
+	return first.sprite if first != null else null
+
+
+static func _first_item(fits: Callable) -> ItemData:
 	var first: ItemData = null
 	for id: StringName in GameState.content.list_ids(&"items"):
 		var item := GameState.content.get_entry(&"items", id) as ItemData
-		if item != null and item.capabilities.has(capability) and (first == null or item.name_es.naturalnocasecmp_to(first.name_es) < 0):
+		if item != null and fits.call(item) and (first == null or item.name_es.naturalnocasecmp_to(first.name_es) < 0):
 			first = item
-	return first.get_display_name(locale) if first != null else ""
+	return first
 
 
 func use_verb(action: ItemUseData.UseAction, locale: String = Habla.locale) -> String:

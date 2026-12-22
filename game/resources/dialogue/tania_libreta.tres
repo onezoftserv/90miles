@@ -16,7 +16,7 @@ script = ExtResource("3_line")
 id = &"tania_libreta_2"
 speaker_id = &"player"
 text_es = "Si desembarca la tropa, se tira al agua. Hay que ir a buscarla antes que los tiburones."
-text_en = "If the soldiers land, she jumps in the water. Someone has to fetch her before the sharks do."
+text_en = "If the guards land, she jumps in the water. Someone has to fetch her before the sharks do."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

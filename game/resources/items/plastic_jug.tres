@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 description_es = "Un pomo plástico vacío, de los que el mar bota por docenas. Con un nailon tendido arriba y al sol es un destilador. En la mano, sobre el caldero vacío en una candela fuerte, destila agua de mar."
-description_en = "An empty plastic jug, the kind the sea throws up by the dozen. With a nailon sheet stretched over it in the sun it's a still. In your hand, over the empty pot on a strong fire, it distills seawater."
+description_en = "An empty plastic jug, the kind the sea tosses out by the dozen. With a plastic sheet stretched over it in the sun it's a still. In your hand, over the empty pot on a strong fire, it distills seawater."
 sprite = ExtResource("icon_plastic_jug")
 tags = Array[int]([4, 9])
 stack_size = 3

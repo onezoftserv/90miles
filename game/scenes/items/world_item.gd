@@ -131,6 +131,18 @@ func hold_stack(stack: InventorySlot, from: Inventory) -> void:
 	set_physics_process(spoil_left_s > 0.0 or not bundle.is_empty())
 
 
+## Host: what this pick-up has, for whoever carries it somewhere else (`carried_in` on the new one).
+func carried_out() -> Dictionary:
+	return {"count": count, "uses_left": uses_left, "spoil_left_s": spoil_left_s, "set_down": set_down}
+
+
+func carried_in(kept: Dictionary) -> void:
+	uses_left = kept["uses_left"]
+	spoil_left_s = kept["spoil_left_s"]
+	set_down = kept["set_down"]
+	set_physics_process(set_down and spoil_left_s > 0.0)
+
+
 ## suelta-algo, host: `delta` seconds of freshness pass for what was set down here, at the pace it had in
 ## the bag (a sealed bundle's own), so the ground is no icebox.
 func age(delta: float) -> void:

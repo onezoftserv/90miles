@@ -58,7 +58,7 @@ script = ExtResource("3_dl")
 id = &"libreta_promise_8"
 speaker_id = &"player"
 text_es = "No le dijiste na' a nadie. Dejaste la llave bajo la maceta y una nota pa' tu hermana: «No me esperes a comer. Te llamo de allá». Son noventa millas."
-text_en = "You told nobody. You left the key under the flowerpot and a note for your sister: \"Don't wait for me to eat. I'll call from over there.\" It's ninety miles."
+text_en = "You told nobody. You left the key under the flowerpot and a note for your sister: \"Don't hold dinner for me. I'll call from over there.\" It's ninety miles."
 
 [sub_resource type="Resource" id="State_promise"]
 script = ExtResource("2_ds")
@@ -249,7 +249,7 @@ script = ExtResource("3_dl")
 id = &"libreta_stop_5_3"
 speaker_id = &"player"
 text_es = "El sol aquí no pide carné: le da a to' el mundo por igual. Por fin algo bien repartido."
-text_en = "The sun out here asks for no carné: everybody gets the same. Finally something shared out fairly."
+text_en = "The sun out here asks for no ID: everybody gets the same. Finally something shared out fairly."
 
 [sub_resource type="Resource" id="Line_libreta_stop_5_4"]
 script = ExtResource("3_dl")
@@ -337,14 +337,14 @@ script = ExtResource("3_dl")
 id = &"libreta_night_1"
 speaker_id = &"player"
 text_es = "Llegué de noche, a tientas. La arena es la misma que de día, pero uno se lo agradece más."
-text_en = "I landed at night, feeling my way. The sand is the same as by day, but you thank it more."
+text_en = "I landed at night, feeling my way. It's the same sand as by day, but at night you're gladder to find it."
 
 [sub_resource type="Resource" id="Line_libreta_night_2"]
 script = ExtResource("3_dl")
 id = &"libreta_night_2"
 speaker_id = &"player"
 text_es = "Toqué tierra sin verme las manos. Como en los apagones, pero con más estrellas."
-text_en = "I touched land without seeing my own hands. Like the apagones, but with more stars."
+text_en = "I touched land without seeing my own hands. Like the blackouts, but with more stars."
 
 [sub_resource type="Resource" id="State_night"]
 script = ExtResource("2_ds")

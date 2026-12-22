@@ -22,7 +22,7 @@ hint_en = "The binoculars are beside the cairn, up on the cliff. On a clear day 
 script = ExtResource("2_route")
 route_id = &"fishing_boat"
 hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, por la playa de piedras. Candela en la orilla, o en el farallón: esa la ve seguro… y la guardia también. Al mediodía, un espejo."
-hint_en = "The fishing boat passes at night, early and before dawn, off the stony beach. A fire on the shore, or on the cliff: that one it sees for sure… and so does the guard. At noon, a mirror."
+hint_en = "The fishing boat passes at night, early and before dawn, off the stony beach. A fire on the shore, or on the cliff: it'll see that one for sure… and so will the guard. At noon, a mirror."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")

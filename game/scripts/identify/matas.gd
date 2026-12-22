@@ -21,8 +21,9 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	if session == null or built == null or layout == null or layout.off_graph or not session.multiplayer.is_server():
 		return laid
 	var tuning: IdentifyTuning = numbers if numbers != null else IdentifyTuning.standard()
-	# What the island's furnishings already laid (salt, the nailon, route finds) is not grown over. What
-	# lay on the island before is still in the tree this frame, on its way out, and takes no cell.
+	# What the island's furnishings already laid (salt, the nailon, route finds) is not grown over.
+	# la-misma-mar: what the party left on the island before is still in the tree, on its way out, and counts for
+	# nothing: the same run seed grows the same plants whatever was left lying there.
 	var lying: Dictionary[Vector2i, bool] = {}
 	for node: Node in session.pickups.get_children():
 		if node is Node2D and not node.is_queued_for_deletion():

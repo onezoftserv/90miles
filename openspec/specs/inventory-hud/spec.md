@@ -559,7 +559,7 @@ An open sign note SHALL close when the player presses interact or pause, leaves 
 - THEN the host's HUD shows the note and the client's HUD shows no note
 
 ### Requirement: Launch warning
-While a launch from a built vessel would be seen by a patrol (guardacostas-stealth "Launch in view"), its launch prompt SHALL add warning lines from the HUD text file, each within the prompt's 30-glyph line: by day "De día te ve la lancha." and "Sal de noche o con turbonada.", at night "La luz te 'tá alumbrando." Each peer works it out from the phase, the weather and the boats' synced state. The warning never refuses: holding still asks the host, which decides. Solo the same.
+While a launch from a built vessel would be seen by a patrol (guardacostas-stealth "Launch in view"), its launch prompt SHALL add warning lines from the HUD text file, each within one line of the prompt: by day "De día te ve la lancha." and "Sal de noche o con turbonada.", at night "La luz te 'tá alumbrando." Each peer works it out from the phase, the weather and the boats' synced state. The warning never refuses: holding still asks the host, which decides. Solo the same.
 
 #### Scenario: Solo by day
 - **GIVEN** a solo player beside a built raft on the sandbar at 14:00 in calm weather
@@ -716,12 +716,17 @@ A built raft's launch prompt SHALL add a line with its integrity and maximum as 
 #### Scenario: Four fittings wrap whole
 - **GIVEN** a solo player beside a beached raft at 90 of 120 with the clavazón, the defensas, a toldo and the tarp sail
 - **WHEN** the HUD is drawn
-- **THEN** its lines read "Balsa 90/120", "Clavazón · Defensas · Toldo" and "Vela de lona"
+- **THEN** its lines read "Balsa 90/120" and "Clavazón · Defensas · Toldo · Vela de lona"
+
+#### Scenario: Five fittings wrap whole
+- **GIVEN** a solo player beside a beached raft at 90 of 120 with the clavazón, the defensas, a toldo, the tarp sail and the lantern
+- **WHEN** the HUD is drawn
+- **THEN** its lines read "Balsa 90/120", "Clavazón · Defensas · Toldo · Vela de lona" and "Farol"
 
 #### Scenario: Nine fittings end on a count
 - **GIVEN** the same raft with all nine fittings, the locker first
 - **WHEN** the HUD is drawn or the raft's list opens
-- **THEN** the fittings read "Cajón · Clavazón · Defensas" and "Farol · Fogón de lata · +4"
+- **THEN** the fittings read "Cajón · Clavazón · Defensas · Farol" and "Fogón de lata · Relleno de goma · +3"
 
 ### Requirement: Raft work list
 Pressing interact at a built raft's work point with no job open SHALL open the raft's list where the crafting list opens: the raft's state line (and its fittings' line when it has any), then every known mend and fitting recipe by Spanish name, the mend first and highlighted while the raft is under its maximum, with carried/needed counts as on the workbench list. A row the raft cannot take now (at its maximum, a fitting it has) is dimmed, and choosing it shows a Spanish reason and sends nothing; another starts that job. Solo the same.
@@ -798,7 +803,7 @@ With exactly 1 player the button never gives: it always sets down.
 - **THEN** no hand-over is sent, no refusal line shows and the 2 coconuts lie at their feet; a tap leaves them in the bag
 
 ### Requirement: Give key on the item line
-While a standing teammate is within 1 tile and the player is not on a crossing, the selected item's line SHALL end with the give key, the give verb and that teammate's name: "Coco · [F] Beber · [G] Dar: Papo". When that does not fit the line's 41 glyphs the name is left out ("· [G] Dar"), and when that does not fit either the give part is left out; the button works all the same. The verb comes from `hud_text.tres` (`give`) and the key follows the device.
+While a standing teammate is within 1 tile and the player is not on a crossing, the selected item's line SHALL end with the give key, the give verb and that teammate's name: "Coco · [F] Beber · [G] Dar: Papo". When that does not fit the line's width the name is left out ("· [G] Dar"), and when that does not fit either the give part is left out; the button works all the same. The verb comes from `hud_text.tres` (`give`) and the key follows the device.
 
 With no teammate in reach the line ends with "· [G] Soltar" instead, when it fits and the stack may be set down. With exactly 1 player it is always that.
 
@@ -881,7 +886,7 @@ The interact prompt SHALL show a ground craft like any other interactable: "[E] 
 - **THEN** the prompt reads "[E] Cavar Hueco" and its hold is 8 s
 
 ### Requirement: The effect line names the cooling
-The selected item's effect line SHALL name a use's lowering of Calor with the meter's word and the signed amount, after the use's other effects ("Calor -20", English "Heat -20"), cut at the row's 50 glyphs like any line. Solo the same.
+The selected item's effect line SHALL name a use's lowering of Calor with the meter's word and the signed amount, after the use's other effects ("Calor -20", English "Heat -20"), cut at the row's width like any line. Solo the same.
 
 #### Scenario: Solo selects a coconut
 - **GIVEN** one offline player with a knife and a coconut, thirst, hunger and energy at 50
@@ -1017,7 +1022,7 @@ While the local player holds a timed interaction on a target that is not a playe
 - **THEN** the prompt stays above the teammate's head
 
 ### Requirement: The launch names who stays
-A launch prompt SHALL add one line naming each companion who joined the party and whom the launch would leave on the island. This covers a built raft's launch prompt and the prompt of a carrier ready to take riders. A companion stays when it stands beyond the route's boarding radius of the launch point, or when the vessel would have no room for it after the players who would ride and the companions before it (the boarding rule). The line comes from the HUD text file and fits within 29 glyphs:
+A launch prompt SHALL add one line naming each companion who joined the party and whom the launch would leave on the island. This covers a built raft's launch prompt and the prompt of a carrier ready to take riders. A companion stays when it stands beyond the route's boarding radius of the launch point, or when the vessel would have no room for it after the players who would ride and the companions before it (the boarding rule). The line comes from the HUD text file and fits one line of the prompt:
 - one companion: "Papo se queda";
 - two: "Papo y Dayana se quedan";
 - more, or two whose names do not fit: "Se quedan 3 compañeros".
@@ -1095,12 +1100,17 @@ An interact prompt SHALL NOT be drawn over the drawn body of any player of the r
 - **THEN** the prompt does not cover that player's body
 
 ### Requirement: A long notice shows in two rows
-A line on the notice row longer than its 50 glyphs SHALL show whole, broken at its spaces into two rows, the row growing up one row so its bottom stays where one row's is. The row SHALL still report the whole line as shown. A short line keeps the one row.
+A line on the notice row wider than the row SHALL show whole, broken at its spaces into two rows, the row growing up one row so its bottom stays where one row's is. The row SHALL still report the whole line as shown. A short line keeps the one row.
+
+#### Scenario: Solo, a line wider than the row
+- **GIVEN** a 1-player run, offline
+- **WHEN** a line half as wide again as the row shows
+- **THEN** it shows whole in two rows above the selected item's line
 
 #### Scenario: Solo, the raid leaves its nest
 - **GIVEN** a 1-player run on an island with a raid, offline
 - **WHEN** the raid line ("¡Los cangrejos, caballero! Pa'l agua o pa' la candela.") shows
-- **THEN** it shows whole in two rows above the selected item's line
+- **THEN** it shows whole above the selected item's line
 
 ### Requirement: Poison and burn rows
 The meters panel SHALL show a row "Envenenao" while its player is poisoned and a row "Quemao" while they are burnt, under the other status rows, each with a full bar, and drop it when the status ends. Every peer shows them from the synced status flags. A lone player's panel the same.
@@ -1193,7 +1203,7 @@ The item's description SHALL take the rows the card's other rows leave, up to th
 #### Scenario: Solo, an unknown fruit
 - **GIVEN** exactly one player, offline, holding a fruit nobody has named
 - **WHEN** its card shows
-- **THEN** the note reads "Ni idea de qué es: comida o veneno" whole, on two rows
+- **THEN** the note reads "Ni idea de qué es: comida o veneno" whole
 
 #### Scenario: No room
 - **GIVEN** a card whose numbers fill every row

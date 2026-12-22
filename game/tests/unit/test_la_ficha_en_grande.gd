@@ -113,7 +113,7 @@ func test_no_window_covers_another_and_normal_puts_them_back() -> void:
 		"the card": strip.card.get_global_rect(),
 		"the tallest card": ItemCard.card_rect(tuning.max_rows, tuning),
 		"the crafting list": CraftList.window(),
-		"the panels": HudHoldPanel.window(HudHoldPanel.PANEL_LINES * Letra.list_row_px()),
+		"the panels": HudHoldPanel.tallest(),
 	}
 	for what: String in windows:
 		assert_true(VIEW.encloses(windows[what]), "%s is inside the view" % what)
@@ -130,11 +130,11 @@ func test_no_window_covers_another_and_normal_puts_them_back() -> void:
 	assert_eq(strip.card.get_global_rect().size.x, tuning.width_px)
 	assert_false(strip.item_line.has_theme_font_override(&"font"))
 	assert_eq(CraftList.window(), CraftList.RECT)
-	assert_eq(HudHoldPanel.window(0.0), HudHoldPanel.RECT)
+	assert_true(HudHoldPanel.RECT.encloses(HudHoldPanel.tallest()))
 
 
 func test_the_crafting_list_names_every_recipe_whole() -> void:
-	var room: float = CraftList.window().size.x - 2.0 * CraftList.PADDING.x
+	var room: float = CraftList.names_px()
 	var wrong := PackedStringArray()
 	for id: StringName in GameState.content.list_ids(&"recipes"):
 		var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
@@ -146,7 +146,7 @@ func test_the_crafting_list_names_every_recipe_whole() -> void:
 
 
 func test_every_set_piece_fits_the_panel_in_large_letters() -> void:
-	var panel: Rect2 = HudHoldPanel.window(HudHoldPanel.PANEL_LINES * Letra.list_row_px())
+	var panel: Rect2 = HudHoldPanel.tallest()
 	var room: float = panel.size.x - 2.0 * HudHoldPanel.PADDING.x
 	var wrong := PackedStringArray()
 	var pieces: int = 0
@@ -165,12 +165,16 @@ func test_every_set_piece_fits_the_panel_in_large_letters() -> void:
 func test_an_open_panel_takes_the_size_picked() -> void:
 	var panel := HudHoldPanel.new()
 	add_child_autofree(panel)
-	var row: Label = panel._rows[HudHoldPanel.PANEL_LINES - 1]
+	# con-su-dibujo: the window is as tall as its rows, so it is filled first.
+	for index: int in HudHoldPanel.PANEL_LINES:
+		panel._set_row(index, "Fila %d" % index)
+	panel._lay_out()
+	var row: Label = panel._rows[HudHoldPanel.FOOT_ROW]
 	assert_true(row.has_theme_font_override(&"font"), "large when made with Grande")
 	assert_true(panel.panel_rect().encloses(Rect2(row.position, row.size)), "the last row is inside")
-	assert_eq(row.position.y - panel._rows[HudHoldPanel.PANEL_LINES - 2].position.y, Letra.LIST_ROW_PX[Letra.Size.LARGE])
+	assert_eq(row.position.y - panel._rows[HudHoldPanel.FOOT_ROW - 1].position.y, Letra.LIST_ROW_PX[Letra.Size.LARGE] + HudHoldPanel.GAP_PX[Letra.Size.LARGE])
 	Letra.size = Letra.Size.NORMAL
 	panel._lay_out()
 	assert_false(row.has_theme_font_override(&"font"))
-	assert_eq(panel._panel.size, HudHoldPanel.RECT.size)
+	assert_eq(panel._panel.size, HudHoldPanel.RECT.size, "every row, the normal size")
 	assert_true(HudHoldPanel.RECT.encloses(Rect2(row.position, row.size)))

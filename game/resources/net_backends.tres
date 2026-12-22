@@ -17,7 +17,7 @@ default_id = &"enet"
 profiles = Array[ExtResource("2_profile")]([SubResource("Resource_enet")])
 failure_texts = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("No se pudo conectar.", "Could not connect."),
-2: PackedStringArray("Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora del anfitrión. Si están en casas distintas, pídele la invitación de «Desde otra casa».", "Nobody answered at that address. Check that the game is open and that Windows lets it through on the host's computer. If you are in different houses, ask for the invitation from \"From another house.\""),
+2: PackedStringArray("Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora del anfitrión. Si están en casas distintas, pídele la invitación de «Desde otra casa».", "Nobody answered at that address. Check that the game is open and that Windows lets it through on the host's computer. If you are in different houses, ask for the \"From another house\" invitation."),
 3: PackedStringArray("La partida está llena.", "The game is full."),
 4: PackedStringArray("Esa partida ya no existe.", "That game no longer exists."),
 6: PackedStringArray("Esta versión del juego no puede hacer eso.", "This version of the game cannot do that."),
@@ -31,6 +31,6 @@ failure_texts = Dictionary[int, PackedStringArray]({
 14: PackedStringArray("Tu juego y el del anfitrión no son la misma copia. Actualicen los dos y prueben otra vez.", "Your game and the host's are not the same copy. Update both and try again."),
 15: PackedStringArray("No se encontró ese nombre en la red. Usa la IP del anfitrión.", "That name was not found on the network. Use the host's IP."),
 16: PackedStringArray("Se cortó la conexión antes de entrar. Prueba otra vez.", "The connection dropped before you got in. Try again."),
-17: PackedStringArray("Esa dirección solo sirve dentro de la casa del anfitrión. Pídele la invitación de «Desde otra casa».", "That address only works inside the host's house. Ask for the invitation from \"From another house.\""),
+17: PackedStringArray("Esa dirección solo sirve dentro de la casa del anfitrión. Pídele la invitación de «Desde otra casa».", "That address only works inside the host's house. Ask for the \"From another house\" invitation."),
 18: PackedStringArray("Nadie respondió. La partida tiene que estar abierta, y el anfitrión tiene que abrir el puerto UDP %d en su router y dejar pasar el juego en Windows. Si están en la misma casa, pídele la otra invitación.", "Nobody answered. The game has to be open, and the host has to forward UDP port %d on their router and let the game through on Windows. If you are in the same house, ask for the other invitation.")
 })

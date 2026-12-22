@@ -1,27 +1,40 @@
 # Releasing v1 on Windows
 
-Nothing here is published. The accounts, the price and the "Public" button are the owner's.
+Nothing here is published. The accounts and the "Public" button are the owner's. The price is decided: pay what you want (owner, 2026-12-22).
 
 - [page.es.md](page.es.md) and [page.en.md](page.en.md): the page's text, and what the store's form asks
 - The trailer, the screenshots and the cover are filmed from the running game, never drawn by hand: see below
 
 ## Where
 
-**itch.io, free, for v1. Steam waits for v2**, when joining through Steam exists. Read on 2026-12-22; look again before paying for anything.
+**itch.io, pay what you want, for v1. Steam waits for v2**, when joining through Steam exists. Read on 2026-12-22; look again before paying for anything.
 
 | Place | It costs | Wait before it is up | For v1 |
 | --- | --- | --- | --- |
-| [itch.io](https://itch.io/docs/creators/faq) | nothing; on a sale you choose its share (10% by default) | none by its link; a new account waits days or more to show in search | **yes**: a private draft until the day, no company, a tip box if wanted |
+| [itch.io](https://itch.io/docs/creators/faq) | nothing; on a sale you choose its share (10% by default) | none by its link; a new account waits days or more to show in search | **yes**: a private draft until the day, no company, any price or none |
 | [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) | nothing | none | **yes, as the second door**: the same zip, the same day, linked from the page for whoever cannot get it from itch.io |
 | [Microsoft Store](https://learn.microsoft.com/en-us/windows/apps/get-started/sign-up) | nothing | about three business days | later, maybe: it signs the program for free, but wants another package and little swearing |
 | [Steam](https://partner.steamgames.com/doc/gettingstarted/appfee) | $100 a game, back only after $1,000 of sales | 30 days from the payment, the Coming Soon page two weeks, reviews of days to weeks | not yet: its reviewers try online play, and today that needs an open port on the router |
 | [Epic](https://store.epicgames.com/distribution/revenue-programs/revenue-share) | $100 a game | not published | no |
 
 - **When.** itch.io holds [its own festival in late February 2027](https://itch.io/jam/new-games-demos-and-more), after Steam cancelled the one it had then. Entries close on February 15, a private draft can enter, and it wants games never released before. So the page is made ready and stays private until then.
-- **Free**, because these places take no money from some of the players the game is about, and because it spares v1 the tax papers and the refunds. Keep the zip small: not everybody's connection is good.
+- **Pay what you want**, with $4.99 suggested and nothing also allowed. Whoever cannot pay, or has no bank that these places take, gets the same whole game, and a friend who joins does not have to buy a copy. The festival's page names no rule about price. Keep the zip small: not everybody's connection is good.
 - **Steam's calendar.** The next Next Fest is [June 14 to 21, 2027](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027) (register by April 25, demo in by May 17). A game gets one, ever, and must not be out on Steam yet. Whether a free release elsewhere counts against it is not clear from the pages read: ask Valve.
 - **AI is declared** on itch.io and on Steam: art, sound, text and code were made with its help, and nothing is generated during play. On itch.io that takes the game out of the "No AI" filter. Saying otherwise can get a page hidden.
 - **The name** clashes with no other game we found, but alone a search brings up a 2007 record: always write the subtitle beside it.
+
+## The money
+
+On itch.io, read on 2026-12-22 ([payments](https://itch.io/docs/creators/payments), [pricing](https://itch.io/docs/creators/pricing), [how buying works](https://itch.io/docs/creators/how-buying-works)):
+
+- **Who sells: "Collected by itch.io, paid later"**, in the seller settings. Then itch.io is the seller: it charges and hands in foreign sales tax and answers for disputed charges. With "Direct to you" both fall on the owner.
+- **It asks for** its seller terms, a tax form with the owner's tax number (without a valid one it holds back 30%), and a PayPal or Payoneer account.
+- **It costs** $3 once, for checking the tax form, then its share (10% unless changed) and $0.30 plus 2.9% a payment. Of $4.99 about $4.05 is left, before the fee of the transfer.
+- **The money** can be asked for seven days after a sale, from $5 up. The first payout is reviewed for 10 to 14 days, sometimes longer.
+- **On the page:** "$0 or donate", with 4.99 as the suggested donation. The buyer sees the amount filled in and "No thanks, just take me to the downloads" below it.
+- **In January, not February.** A new account that sells its first game [waits some business days for a review](https://itch.io/docs/creators/getting-indexed) before search shows it, and the festival takes only pages that search can show.
+
+Everything a copy carries may be sold inside a game: CC0, CC BY 4.0 (with the credit), the SIL Open Font License and MIT all allow it, and nothing that ships is "non-commercial". When something new comes in, look at that before anything else.
 
 ## The pictures
 
@@ -46,6 +59,7 @@ By a person:
 - [ ] The one sitting in [PLAYTEST.md](../PLAYTEST.md), with a friend in another house
 - [ ] The zip opened on a Windows computer that never saw the game, as a player would: the warning, the first start, the sound
 - [ ] The itch.io account, and the name that goes on the page as its maker
+- [ ] Being paid there, in January: the steps of "The money" above
 - [ ] The page as a private draft, read on a phone and on a computer by one Spanish and one English speaker
 - [ ] Comments closed the first days, or somebody to read them: the subject brings out politics
 - [ ] The draft entered in the festival by February 15, then Public when it opens

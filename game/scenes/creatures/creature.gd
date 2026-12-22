@@ -472,6 +472,7 @@ func _die() -> void:
 		session.tell_feat(StringName("kill_%s" % data.id))
 	if world != null:
 		world.record.count_kill(data.id)
+		world.record.set_flag(RunRecord.HUNTED_FLAG)
 	queue_free()
 
 

@@ -11,7 +11,7 @@ id = &"combustible"
 heading_es = "Guardia de 0600 a 1200"
 heading_en = "Watch, 0600 to 1200"
 body_es = "Sin novedad en el sector. Se recorre el cayo por tercera vez. El combustible asignado no alcanza para la cuarta. Se solicita combustible. Se adjunta la solicitud anterior, que no ha sido respondida."
-body_en = "Nothing to report in the sector. The cay is patrolled for the third time. The fuel assigned does not reach a fourth. Fuel is requested. The previous request is attached, still unanswered."
+body_en = "Nothing to report in the sector. The cay is patrolled for the third time. The fuel assigned is not enough for a fourth. Fuel is requested. The previous request is attached, still unanswered."
 
 [sub_resource type="Resource" id="Entry_almuerzo"]
 script = ExtResource("2_entry")
@@ -27,7 +27,7 @@ id = &"humo"
 heading_es = "Guardia de 1800 a 2400"
 heading_en = "Watch, 1800 to 2400"
 body_es = "Se avista humo en la punta del cayo. Desembarca la escuadra para registrar. Se encuentra una lata de carne rusa vacía y ningún ciudadano. La lata queda decomisada."
-body_en = "Smoke is sighted on the point of the cay. The squad goes ashore to search. One empty can of carne rusa is found and no citizens. The can is confiscated."
+body_en = "Smoke is sighted on the point of the cay. The squad goes ashore to search. One empty can of Russian meat is found and no citizens. The can is confiscated."
 
 [sub_resource type="Resource" id="Entry_chalupa"]
 script = ExtResource("2_entry")
@@ -51,7 +51,7 @@ entries = Array[ExtResource("2_entry")]([SubResource("Entry_combustible"), SubRe
 generation = 0
 sprite = ExtResource("icon")
 description_es = "Una hoja arrancada del libro de bitácora de la lancha, con su membrete de formulario y la letra apurada de algún guardia. Venía en la chalupa. Se lee una guardia a la vez."
-description_en = "A page torn from the patrol launch's logbook, with its printed form header and some guard's hurried hand. It was in the dinghy. You read one watch at a time."
+description_en = "A page torn from the patrol boat's logbook, with its printed form header and some guard's hurried hand. It was in the dinghy. You read one watch at a time."
 category = 8
 tags = Array[int]([8])
 weight = 0.1

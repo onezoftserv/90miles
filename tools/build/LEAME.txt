@@ -37,5 +37,7 @@ ENGLISH
    for "Allow an app through Windows Firewall" and tick 90 Millas.
 4. Saves are in %APPDATA%\Godot\app_userdata\90 Millas and carry over to new versions.
 
-Las licencias de terceros están en la carpeta LICENCIAS.
-Third-party licences are in the LICENCIAS folder.
+Lo que puedes hacer con el juego está en LICENCIA.txt, y lo que es de otros autores, en la
+carpeta LICENCIAS.
+What you may do with the game is in LICENCIA.txt, and what belongs to other authors is in
+the LICENCIAS folder.

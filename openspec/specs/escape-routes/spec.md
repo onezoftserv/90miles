@@ -590,7 +590,7 @@ A tended carrier SHALL take, after its feeding, each of its care steps in order:
 - **THEN** the client's wreck shows the caulking prompt
 
 ### Requirement: Route finds
-An island that offers a route with `island_finds` SHALL lay those items as host pick-ups, one stack per item, on land a player can walk to from the landing, at least 10 steps from it and 8 apart, never scaled by party size. The binoculars swim SHALL lay one pair of binoculars. Solo alternative: none needed.
+An island that offers a route with `island_finds` SHALL lay those items as host pick-ups, one stack per item, on land a player can walk to from the landing, at least 10 steps from it and 8 apart, never scaled by party size. Where no such cell is left (the last buoy's deck), a find SHALL lie on a free dry cell a player walks to from the landing, clear of the ground the raft is worked on, 2 tiles from the other finds while they fit and never on top of anything else that lies there. The binoculars swim SHALL lay one pair of binoculars. Solo alternative: none needed.
 
 #### Scenario: The wreck's parts are on the island
 - **GIVEN** an island offering the wreck
@@ -601,6 +601,11 @@ An island that offers a route with `island_finds` SHALL lay those items as host 
 - **GIVEN** exactly one offline player on the sandbar, which offers the binoculars swim
 - **WHEN** its pick-ups are laid
 - **THEN** one pair of binoculars lies on walkable land at least 10 steps from the landing
+
+#### Scenario: Solo, the instruments on the buoy's deck
+- **GIVEN** exactly one offline player landed on the last buoy, which offers the Gulf Stream
+- **WHEN** its pick-ups are laid
+- **THEN** a compass and the charts lie apart on the deck, off the raft's ground
 
 ### Requirement: Repair the wreck
 The `wreck_repair` route SHALL be a SIGHTING route (`game/resources/routes/wreck_repair.tres`) whose launch lies in the water by the beach at any hour, found within 12 tiles. It is bailed in a 10 s hold, then takes 4 nails, 2 resin and an oar or a fuel drum; then it takes everyone within 6 tiles. Its crossing is the boat (integrity 200, not beached), 60–75 s, threats, sharks and squall damage ×0.5, nobody dumped. Once it leaves it is gone for every peer. The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; one rider is everyone.
@@ -987,7 +992,7 @@ When the host refuses to start a route for a player, it SHALL tell that player t
 - **THEN** the row reads "Sin candela al lado no te ven."
 
 ### Requirement: A found route's hint
-When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of 50 glyphs, 6 s each, as few as hold it and about as long as each other, so none is left with a last word alone. A route SHALL be told once per island. A route with no hint SHALL show nothing.
+When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of the notice, 6 s each, as few as hold it and about as long as each other, so none is left with a last word alone. A route SHALL be told once per island. A route with no hint SHALL show nothing.
 
 #### Scenario: The pod at dawn
 - **GIVEN** exactly one offline player on an island offering the dolphins

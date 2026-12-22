@@ -241,7 +241,7 @@ Four items tagged `secret`, for the hidden cay (`ISLANDS.md`, "El cayo sin norte
 - **Sombrero de yarey con cinta roja** / *Yarey hat with a red band* (`sombrero_cinta_roja`, wearable, head, weight 0.3, heat gain ×0.7, no weather knocks it off). "Yarey de verdad, cinta roja sencilla y barbiquejo: a este no se lo lleva el viento." / "Real yarey, a plain red band and a chin cord: the wind won't take this one." One per cay, whoever takes it first. Later, everyone present unlocks it as a cosmetic for future runs (no stats from run start).
 - **Llegaste tarde** / *Too slow* (`nota_llegaste_tarde`, text, handwritten, one entry picked at random when the chest opens). Every entry is written by someone alive who left minutes ago and is coming back on Thursday; the hat's owner appears only in the last one. No entry has a swear, so the soft bodies stay empty (already clean). Each entry gives its heading, then its body:
   1. `llegaste_tarde` (*Llegaste tarde* / *Too slow*): "Llegaste tarde, mi hermano. Aquí el que no madruga no coge ni la nota, y esta te la dejé por lástima. Vuelvo el jueves." / "Too slow, mi hermano. Around here, whoever doesn't get up early doesn't even get the note, and I left you this one out of pity. Back on Thursday."
-  2. `decomisado` (*Acta de decomiso* / *Seizure notice*): "Contenido: DECOMISADO. Motivo: tesoro sin factura. Para reclamar, traiga el carné, tres fotos y el tesoro. Oficina cerrada; vuelvo el jueves." / "Contents: CONFISCATED. Reason: treasure without a receipt. To file a claim, bring your carné, three photos and the treasure. Office closed; back on Thursday."
+  2. `decomisado` (*Acta de decomiso* / *Seizure notice*): "Contenido: DECOMISADO. Motivo: tesoro sin factura. Para reclamar, traiga el carné, tres fotos y el tesoro. Oficina cerrada; vuelvo el jueves." / "Contents: CONFISCATED. Reason: treasure without a receipt. To file a claim, bring your ID, three photos and the treasure. Office closed; back on Thursday."
   3. `la_cola` (*¿Quién es el último?* / *Who's last in line?*): "Pa'l tesoro hubo cola. Yo marqué, me fui a resolver una cosa y cuando volví ya no había ni cola. Ahora voy a marcar en otra. Vuelvo el jueves." / "There was a line for the treasure. I marked my place, went off to resolver something, and when I got back there wasn't even a line. Now I'm off to mark my place in another one. Back on Thursday."
   4. `ni_el_norte` (*Sobre la brújula* / *About the compass*): "Si llegaste con esa brújula, felicidades: te perdiste igualito que yo. Con ella dibujé el mapa. Por eso aquí no hay na'. Ni el Norte. Vuelvo el jueves, si la brújula me deja." / "If you got here with that compass, congratulations: you got lost just like I did. I drew the map with it. That's why there's nothing here. Not even el Norte. Back on Thursday, if the compass lets me."
   5. `el_sombrero` (*Sobre el sombrero* / *About the hat*): "Ese sombrero tiene dueño, y no eres tú. Dijo que volvía por él. Yo vuelvo el jueves, a ver quién llega primero. Mientras, póntelo, que este sol no perdona. Pero no le cojas cariño." / "That hat has an owner, and it isn't you. He said he's coming back for it. I'm back on Thursday; we'll see who gets here first. Meanwhile, put it on, this sun doesn't forgive. But don't get attached."
@@ -251,8 +251,8 @@ The map's hint phrases (`spot_hints_es` / `spot_hints_en` in `secret_tuning.tres
 | Spot kind | `{pista}` (es) | `{pista}` (en) |
 | --- | --- | --- |
 | `palm` | una palma | a palm |
-| `flotsam` | un reguero de cosas que trajo el mar | a reguero of junk the sea brought in |
-| `hut` | un bohío sin techo | a bohío with no roof |
+| `flotsam` | un reguero de cosas que trajo el mar | a mess of junk the sea brought in |
+| `hut` | un bohío sin techo | a hut with no roof |
 | `beach` | un pedazo de playa | a stretch of beach |
 | `dune` | una loma de arena | a hill of sand |
 | `tide_pool` | un charco entre las piedras | a pool among the rocks |

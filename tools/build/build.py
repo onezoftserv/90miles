@@ -4,12 +4,16 @@
     python3 -I tools/build/build.py --for android
 
 writes build/90-millas-<version>-windows.zip: one folder with the program (nothing to install, no
-Godot needed), LEAME.txt and the licences. It builds the last commit, never the files being edited,
+Godot needed), LEAME.txt, LICENCIA.txt (what a player may do with it) and other people's licences. It builds the last commit, never the files being edited,
 from a copy of it, so the checkout is left alone.
 
 The version is the project's own number and how many commits led to the one built, "0.1.863": the same
 commit gives the same version on any machine and nobody raises it by hand. A commit that is not on
 main also names itself, "0.1.863-1a2b3c4".
+
+Two builds play together only when they are the same one, unless the newer names the older (OpenSpec
+change nos-entendemos): --meets 0.1.863 lets this build play with that release. Name only a release that
+was played with this build, each hosting once: check.py new.zip --with old.zip.
 
 --for android writes build/90-millas-<version>-android.apk instead, for a phone (con-los-dedos). It
 asks for more: ANDROID_HOME with platform-tools and build-tools, JAVA_HOME, and the key that signs it in
@@ -49,9 +53,14 @@ ANDROID_MACHINES = {"android": "arm64-v8a", "android-emulator": "x86_64"}
 TRIAL_FEATURE = "phone_trial"
 ANDROID_NEEDS = ["ANDROID_HOME", "JAVA_HOME", *(f"GODOT_ANDROID_KEYSTORE_RELEASE_{part}" for part in ("PATH", "USER", "PASSWORD"))]
 VERSION_LINE = re.compile(r'^config/version="([^"]*)"$', re.M)
+BUILD_VERSION = re.compile(r"\d+\.\d+\.\d+(-[0-9a-f]{7})?")
+# NetVersion.MAX_MEETS: the most releases a copy tells the other.
+MAX_MEETS = 64
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):", re.M)
 COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
+# What only the engine can write: the script that writes it and the name it gets in the zip.
+WRITTEN_BY_THE_GAME = {"credits_text.gd": "CREDITOS.txt", "engine_licence.gd": "Godot Engine.txt"}
 
 
 class BuildError(Exception):
@@ -86,6 +95,18 @@ def base_version(project: str) -> str:
 def with_version(project: str, version: str) -> str:
     base_version(project)
     return VERSION_LINE.sub(lambda _line: f'config/version="{version}"', project)
+
+
+def with_meets(project: str, releases: list[str]) -> str:
+    """The project with the older releases this build may meet (NetVersion.MEETS_SETTING), newest first."""
+    wrong = [name for name in releases if not BUILD_VERSION.fullmatch(name)]
+    if wrong or len(releases) > MAX_MEETS:
+        raise BuildError(f"--meets takes the versions of at most {MAX_MEETS} builds, like 0.1.863: {', '.join(wrong) or len(releases)}")
+    if not releases:
+        return project
+    base_version(project)
+    named = ", ".join(f'"{name}"' for name in releases)
+    return VERSION_LINE.sub(lambda line: f"{line.group(0)}\nconfig/meets=PackedStringArray({named})", project)
 
 
 def presets_with_version(presets: str, version: str) -> str:
@@ -177,15 +198,15 @@ def readme(version: str, commit: str) -> str:
     return text.replace("{version}", version).replace("{commit}", commit[:10])
 
 
-def licence_files(game: Path) -> dict[str, str]:
-    """The third-party licences a copy handed out must carry, by the name they get in the zip."""
-    found: dict[str, str] = {}
-    for path in sorted((game / "assets").rglob("*.txt")):
-        inside = path.relative_to(game / "assets").as_posix()
-        if path.name == "License.txt" or path.name.endswith("-OFL.txt"):
-            found[inside.replace("/", " - ")] = path.read_text(encoding="utf-8")
-    found["CREDITS.md"] = (game / "assets/CREDITS.md").read_text(encoding="utf-8")
-    return found
+def terms() -> str:
+    """What a player may do with the copy."""
+    return (Path(__file__).parent / "LICENCIA.txt").read_text(encoding="utf-8")
+
+
+def font_licences(game: Path) -> dict[str, str]:
+    """The fonts' licences, which must travel word for word, by the name they get in the zip. Everybody else is in
+    CREDITOS.txt; the License.txt files beside the art are the repository's own notes."""
+    return {path.name: path.read_text(encoding="utf-8") for path in sorted((game / "assets/fonts").glob("*-OFL.txt"))}
 
 
 def pack(target: Path, folder: str, program: Path, texts: dict[str, str]) -> None:
@@ -212,9 +233,9 @@ def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool
     return said
 
 
-def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = False, debug: bool = False) -> list[Path]:
+def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str], trial: bool = False, debug: bool = False) -> list[Path]:
     version, commit = commit_version(ref)
-    print(f"{NAME} {version} ({commit[:10]})", flush=True)
+    print(f"{NAME} {version} ({commit[:10]})" + (f", meets {', '.join(meets)}" if meets else ""), flush=True)
     out.mkdir(parents=True, exist_ok=True)
     made: list[Path] = []
     with tempfile.TemporaryDirectory(prefix="90-millas-") as held:
@@ -223,7 +244,7 @@ def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = Fal
             copy.extractall(folder, filter="data")
         game = folder / "game"
         project = game / "project.godot"
-        written = with_version(project.read_text(encoding="utf-8"), version)
+        written = with_meets(with_version(project.read_text(encoding="utf-8"), version), meets)
         phones = [target for target in targets if target in ANDROID_MACHINES]
         env = android_settings(folder) if phones else None
         project.write_text(with_phone_textures(written) if phones else written, encoding="utf-8", newline="\n")
@@ -232,10 +253,12 @@ def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = Fal
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
         run_godot(godot, ["--path", "game", "--import"], folder, "the first import", strict=False)
         run_godot(godot, ["--path", "game", "--import"], folder, "the import")
-        shutil.copy(Path(__file__).parent / "engine_licence.gd", folder)
-        run_godot(godot, ["--path", "game", "-s", str(folder / "engine_licence.gd"), "--", str(folder / "godot.txt")], folder, "Godot's licence")
-        texts = {"LEAME.txt": readme(version, commit), "LICENCIAS/Godot Engine.txt": (folder / "godot.txt").read_text(encoding="utf-8")}
-        texts |= {f"LICENCIAS/{name}": text for name, text in licence_files(game).items()}
+        texts = {"LEAME.txt": readme(version, commit), "LICENCIA.txt": terms()}
+        for script, name in WRITTEN_BY_THE_GAME.items():
+            shutil.copy(Path(__file__).parent / script, folder)
+            run_godot(godot, ["--path", "game", "-s", str(folder / script), "--", str(folder / "written.txt")], folder, name)
+            texts[f"LICENCIAS/{name}"] = (folder / "written.txt").read_text(encoding="utf-8")
+        texts |= {f"LICENCIAS/{name}": text for name, text in font_licences(game).items()}
         for target in targets:
             preset, file = PROGRAMS[target]
             program = folder / target / file
@@ -265,11 +288,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ref", default="HEAD", help="the commit to build (default: HEAD)")
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
     parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android or android-emulator; may be given twice")
+    parser.add_argument("--meets", action="append", default=[], help="an older release this build may play with, newest first; may be given again")
     parser.add_argument("--trial", action="store_true", help="an Android copy that says how fast it goes")
     parser.add_argument("--debug", action="store_true", help="an Android copy that writes the game's own errors, and is slower")
     asked = parser.parse_args(argv)
     try:
-        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.trial, asked.debug)
+        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.meets, asked.trial, asked.debug)
     except (BuildError, subprocess.TimeoutExpired) as error:
         print(f"build: {error}", file=sys.stderr)
         return 1
