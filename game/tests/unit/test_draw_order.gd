@@ -2,10 +2,11 @@ extends GutTest
 ## art-pass "Draw order by foot position" ("Behind and in front of a palm"; design.md D15, P9, T5,
 ## T6), with exactly 1 player, offline: through the game shell, a solo player one tile north of a
 ## palm is drawn under it and, after walking to one tile south, over it, and no node changes its
-## parent; ground layers sit below 0, the crossing's sea at -40 and its deck at -20 under the
-## riders, and the name tag and speech bubble at 20 over any crown; after travelling to the coast
-## cay, a player on its land is drawn over its terrain. The order is read from the tree by Godot's
-## 2D rules (DrawOrder; a headless run renders nothing), whose own reading is checked first.
+## parent; ground layers sit below 0, the trees and plants on them at the players' own level, the
+## crossing's sea at -40 and its deck at -20 under the riders, and the name tag and speech bubble at
+## 20 over any crown; after travelling to the coast cay, a player on its land is drawn over its
+## terrain. The order is read from the tree by Godot's 2D rules (DrawOrder; a headless run renders
+## nothing), whose own reading is checked first.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const NAME_TAG_SCENE: PackedScene = preload("res://scenes/ui/name_tag.tscn")
@@ -74,9 +75,10 @@ func _crown(palm: Palm) -> Sprite2D:
 	return look.still
 
 
-# The island's ground layers: every tile layer it builds (task 4.5), however it is made.
+# The island's ground layers: every tile layer it builds (task 4.5), however it is made, but the trees
+# and plants standing on it (monte-adentro), which sort by their foot.
 func _ground_layers(island: SandbarIsland) -> Array[Node]:
-	return island.find_children("*", "TileMapLayer", true, false)
+	return island.find_children("*", "TileMapLayer", true, false).filter(func(layer: Node) -> bool: return layer is not GrowthView)
 
 
 # --- DrawOrder's reading of Godot's rules --------------------------------------------------------
@@ -201,6 +203,11 @@ func test_ground_is_under_the_player_and_overhead_text_over_a_crown() -> void:
 	body.global_position = palm.global_position + Vector2(0.0, -TILE)
 	for layer: Node in _ground_layers(shell.island):
 		assert_lt(DrawOrder.absolute_z(layer as CanvasItem), 0, "ground layer %s below 0" % layer.name)
+	assert_gt(_ground_layers(shell.island).size(), 0, "the island builds its ground")
+	var growth := shell.island.get_node(^"Growth") as GrowthView
+	assert_true(growth.y_sort_enabled, "what grows on it sorts by its foot")
+	assert_eq(DrawOrder.absolute_z(growth), DrawOrder.absolute_z(palm), "with the palms")
+	assert_eq(DrawOrder.absolute_z(growth), DrawOrder.absolute_z(body), "and the player")
 	assert_true(DrawOrder.drawn_after(body, shell.island), "the player over the island's own drawing")
 	var tag := NAME_TAG_SCENE.instantiate() as NameTag
 	tag.name = "NameTag"

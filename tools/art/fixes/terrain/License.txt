@@ -17,3 +17,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: decor_cigar.png, post_ripple.png, decor_rope.png and decor_drag.png (art-prop-polish D6: the hidden cay's stub and wisp, a post's ripple foot, the cut line's end and the drag mark, drawn by hand in the master palette and copied as they are by the recipe's "copies")
+
+Work: 90 Millas inland grounds and growth
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: thicket.png, thicket_front.png, mud.png, leaf_litter.png, trees.png, shrubs.png and low_plants.png (monte-adentro: drawn whole on the master palette, each with its own outline, and copied as they are by the recipe's "copies"; the clumps of thicket.png and thicket_front.png are the CC0 bush of the pack above, as recoloured in the game's brush.png)

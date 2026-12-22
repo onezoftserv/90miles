@@ -4,6 +4,13 @@
 [ext_resource type="PackedScene" path="res://scenes/art/terrain_view.tscn" id="2_terrain"]
 [ext_resource type="Script" path="res://scenes/art/decor_view.gd" id="3_decor"]
 [ext_resource type="Script" path="res://scenes/creatures/wildlife_view.gd" id="4_wildlife"]
+[ext_resource type="Script" path="res://scenes/art/growth_view.gd" id="5_growth"]
+[ext_resource type="Shader" path="res://scenes/art/growth.gdshader" id="6_growth"]
+[ext_resource type="TileSet" path="res://assets/art/terrain/growth_tiles.tres" id="7_growth"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_growth"]
+resource_local_to_scene = true
+shader = ExtResource("6_growth")
 
 [node name="SandbarIsland" type="Node2D"]
 y_sort_enabled = true
@@ -16,3 +23,9 @@ script = ExtResource("3_decor")
 
 [node name="Wildlife" type="Node2D" parent="."]
 script = ExtResource("4_wildlife")
+
+[node name="Growth" type="TileMapLayer" parent="."]
+y_sort_enabled = true
+material = SubResource("ShaderMaterial_growth")
+tile_set = ExtResource("7_growth")
+script = ExtResource("5_growth")

@@ -51,6 +51,11 @@ const CORNER_CELLS: Dictionary[int, Array] = {
 	SW: [Vector2i(-1, 0), Vector2i(0, 0), Vector2i(-1, 1), Vector2i(0, 1)],
 	SE: [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)],
 }
+## The point each corner of a cell is, numbered by the cell whose north-west corner it is.
+const CORNER_POINTS: Dictionary[int, Vector2i] = {NW: Vector2i(0, 0), NE: Vector2i(1, 0), SW: Vector2i(0, 1), SE: Vector2i(1, 1)}
+## monte-adentro: tells the patches' hash from the points' own, and how much the point's own weighs.
+const PATCH_SALT: int = 0x3ad8025f
+const OWN_SHARE: float = 0.3
 
 static var _data: TerrainArtData
 
@@ -158,7 +163,12 @@ static func tile(layer: StringName, cell: Vector2i, layout_id: StringName, terra
 	var art: TerrainArtData = data()
 	var own: int = corner_mask(layer, cell, terrain, pools, palms)
 	var sand: int = own if layer == SAND else corner_mask(SAND, cell, terrain, pools)
-	var row: int = art.plain_row.get(terrain.terrain_at(cell), 0) if layer == PLAIN else 0
+	var kind: DataEnums.Terrain = terrain.terrain_at(cell)
+	if own == FULL and sand == FULL and art.layer_of.get(kind, SAND) == layer:
+		var inland: Dictionary = inland_tile(layer, cell, layout_id, terrain, pools, palms)
+		if not inland.is_empty():
+			return inland
+	var row: int = art.plain_row.get(kind, 0) if layer == PLAIN else 0
 	var source: int = art.source_of[layer]
 	var atlas: Vector2i
 	if sand != FULL and layer != SAND:
@@ -177,6 +187,58 @@ static func tile(layer: StringName, cell: Vector2i, layout_id: StringName, terra
 		@warning_ignore("integer_division")
 		atlas = Vector2i(own % COLUMNS, own / COLUMNS) if piece < 0 else Vector2i(piece % COLUMNS, art.slope_row + piece / COLUMNS)
 	return {&"source": source, &"atlas": atlas, &"alternative": 0}
+
+
+## monte-adentro: the tile a whole inland `cell` of a ground with an inland look (InlandLook) takes on its
+## own layer: the column of its corners that hold the ground's feature, on a row picked by the cell's
+## hash; {} for a ground with none, and for a cell that keeps its layer's own full tile.
+static func inland_tile(layer: StringName, cell: Vector2i, layout_id: StringName, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i] = []) -> Dictionary:
+	var look: InlandLook = data().inland_of(terrain.terrain_at(cell))
+	if look == null:
+		return {}
+	var inside: bool = _all_count(layer, cell, -2, 2, terrain, pools, palms)
+	var seed_value: int = hash(layout_id)
+	var mask: int = 0
+	for corner: int in CORNER_POINTS:
+		var point: Vector2i = cell + CORNER_POINTS[corner]
+		var deep: bool = inside or _all_count(layer, point, -2, 1, terrain, pools, palms)
+		if has_feature(seed_value, point, look) if deep else look.on_edges:
+			mask |= corner
+	if mask == FULL and look.full_keeps_own:
+		return {}
+	return {&"source": look.source, &"atlas": Vector2i(mask, point_hash(seed_value, cell) % look.variants), &"alternative": 0}
+
+
+## Whether the corner `point` (the north-west corner of the cell of that number) holds the feature of
+## `look` on the island of `seed_value`: value noise `patch_cells` wide with a little of the point's
+## own, so the feature lies in patches with ragged edges.
+static func has_feature(seed_value: int, point: Vector2i, look: InlandLook) -> bool:
+	var at: Vector2 = Vector2(point) / look.patch_cells
+	var from := Vector2i(floori(at.x), floori(at.y))
+	var part: Vector2 = at - Vector2(from)
+	var patches: int = seed_value ^ PATCH_SALT
+	var north: float = lerpf(_share(patches, from), _share(patches, from + Vector2i(1, 0)), part.x)
+	var south: float = lerpf(_share(patches, from + Vector2i(0, 1)), _share(patches, from + Vector2i(1, 1)), part.x)
+	return lerpf(lerpf(north, south, part.y), _share(seed_value, point), OWN_SHARE) < look.share
+
+
+## mix32 of `point` on the island of `seed_value`: a cheaper cell_hash for the many points a ground asks.
+static func point_hash(seed_value: int, point: Vector2i) -> int:
+	return mix32(seed_value ^ (point.x * 73856093) ^ (point.y * 19349663))
+
+
+static func _share(seed_value: int, point: Vector2i) -> float:
+	return float(point_hash(seed_value, point) & 0xffff) / 65536.0
+
+
+# Whether every cell from `from` to `to` on both axes round `at` counts for `layer`.
+static func _all_count(layer: StringName, at: Vector2i, from: int, to: int, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i]) -> bool:
+	var own: DataEnums.Terrain = terrain.terrain_at(at)
+	for y: int in range(from, to + 1):
+		for x: int in range(from, to + 1):
+			if not _counts(layer, at + Vector2i(x, y), own, terrain, pools, palms):
+				return false
+	return true
 
 
 ## art-rampas: the 45° slope piece `cell` takes on `layer`, 0 to 7, or -1 for its square tile. A
