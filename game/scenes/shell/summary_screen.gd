@@ -256,15 +256,15 @@ func _show_experiencia(shown: RunSummary) -> void:
 	line.set_meta(&"experiencia_text", true)
 	box.add_child(line)
 	if not shown.carried.is_empty():
-		var learned := _libreta_label(CARRIED % shown.carried)
+		var learned := _libreta_label(Habla.t(CARRIED) % shown.carried)
 		learned.set_meta(&"experiencia_text", true)
 		box.add_child(learned)
 	if shown.points_earned > 0:
-		var points := _libreta_label(POINTS % [shown.points_earned, shown.points_banked])
+		var points := _libreta_label(Habla.t(POINTS) % [shown.points_earned, shown.points_banked])
 		points.set_meta(&"experiencia_text", true)
 		box.add_child(points)
 	for keepsake_name: String in shown.new_keepsakes:
-		var opened := _libreta_label(NEW_KEEPSAKE % keepsake_name)
+		var opened := _libreta_label(Habla.t(NEW_KEEPSAKE) % keepsake_name)
 		opened.set_meta(&"experiencia_text", true)
 		box.add_child(opened)
 

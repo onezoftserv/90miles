@@ -4,6 +4,7 @@ extends GutTest
 ## keeps its placeholders.
 
 const SHELL_SCENES: String = "res://scenes/shell"
+const HUD_METERS: String = "res://scenes/ui/meters_hud.tscn"
 const MENU_SCENES: PackedStringArray = ["res://scenes/ui/pause_menu.tscn", "res://scenes/ui/host_lost_screen.tscn"]
 ## Shown as written in both languages: names, and texts the screen replaces before it shows.
 const KEPT: PackedStringArray = ["90 Millas", "Balsero", "Tu oficio: Pescador", "Oficio: Pescador", "Solo", "Recuerdos", "Libreta", "-", "+"]
@@ -40,6 +41,24 @@ func _scene_texts() -> PackedStringArray:
 	return texts
 
 
+## ingles-que-falta: the menu words that live in scripts and in the HUD's scene, which the scan of
+## the shell's scenes never sees.
+func _script_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	texts.append_array(PackedStringArray(TitleScreen.DESCRIPTIONS))
+	texts.append_array(PackedStringArray(PauseMenu.ABANDON_LINES.values()))
+	texts.append_array(PackedStringArray([
+		PauseMenu.ABANDON_QUESTION, PauseMenu.ABANDON_ACTION, GameShell.HOST_FAILED,
+		SummaryScreen.LANDED_HEADING, SummaryScreen.LIBRETA_HEADING, SummaryScreen.EXPERIENCIA_HEADING,
+		SummaryScreen.EXPERIENCIA_UP, SummaryScreen.EXPERIENCIA_DOWN, SummaryScreen.EXPERIENCIA_SAME,
+		SummaryScreen.NEW_KEEPSAKE, SummaryScreen.CARRIED, SummaryScreen.POINTS,
+	]))
+	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")
+	for found: RegExMatch in word.search_all(FileAccess.get_file_as_string(HUD_METERS)):
+		texts.append(found.get_string(1))
+	return texts
+
+
 func _catalog() -> Translation:
 	return load("res://locale/en.po") as Translation
 
@@ -57,6 +76,28 @@ func test_every_menu_text_of_the_shell_has_english() -> void:
 		if Habla.t(text) == text:
 			missing.append(text)
 	assert_eq(missing.size(), 0, "no English for: " + " | ".join(missing))
+
+
+func test_the_texts_in_scripts_and_the_meters_have_english() -> void:
+	Habla.set_locale("en")
+	var texts := _script_texts()
+	assert_gt(texts.size(), 25, "the scan reads the title, the pause, the summary and the meters")
+	var missing := PackedStringArray()
+	for text: String in texts:
+		if text != "Solo" and Habla.t(text) == text:
+			missing.append(text)
+	assert_eq(missing.size(), 0, "no English for: " + " | ".join(missing))
+
+
+## Solo first: one player, offline, reads their own end of the run in English.
+func test_one_players_summary_row_reads_in_english() -> void:
+	Habla.set_locale("en")
+	var row := SummaryRow.new()
+	add_child_autofree(row)
+	row.show_entry({"name": "Yuni", "dead": true, "cause_label": "thirst"})
+	assert_eq(row.fate.text, "Yuni: Died (thirst)")
+	row.show_entry({"name": "Yuni", "dead": false, "route": "Raft"})
+	assert_eq(row.fate.text, "Yuni: Survived (left by: Raft)")
 
 
 func test_every_entry_keeps_its_placeholders() -> void:
