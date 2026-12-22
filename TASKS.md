@@ -9,7 +9,7 @@ Every open box was checked against main `cfb729f`, and every table of the design
 - **For a person:** one sitting with a friend, `docs/PLAYTEST.md`, the box just below. The hand checks were played on 2026-12-22 in two real windows, and what only a person can say is in that list. Two more wait on the owner: getting in without touching the router, and signing the program.
 - **Built by other threads:** set pieces 7 and 15 (`la-cola`, `la-boda`) are built. Built since the audit too: what Caridad left on the dark lighthouse (`la-luz-de-caridad`) and staying with the storm key's family (`los-que-se-quedan`).
 - **To build:** the "Follow-ups" and "Open" boxes left under Milestones B to G, and the section "Designed, never listed" before v2. The yacht graveyard is the owner's Duet chat's (2026-12-22); the shipwreck's interior is built (2026-12-22: the walk-in ship, the captain's chest, the engine room dives, the drowned man).
-- **v2 and v3:** the two sections before "Done". The AWS box in section 0 is v3.
+- **After v1:** 1.5 (Android), v2, the iPhone and v3, the four sections before "Done". The order is the owner's (2026-12-22): v1 on Windows, then Android as 1.5, then v2, then the iPhone. The AWS box in section 0 is v3.
 
 A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `openspec/changes/` is being built or waits for the next docs PR to archive it. What a change left open in its archived `tasks.md` is either a box here or was built later.
 
@@ -801,12 +801,28 @@ The audit of 2026-12-22 read every table of the design docs against `game/resour
 - [x] Hats and hairs unlocked in a run and kept by the install (`pelos-ganados`): the yarey hat and the red-band one for the whole party when anyone wears them, a red cap for a landing, the *espendrú* for getting up three times, the castaway's beard for five runs
 - [x] Yusnavy and El Viejo Tomás on the islands the design gives them, the rocky key and the shipwreck reef (`cada-cual-en-su-cayo`, 2026-12-22): `test_cada_cual_en_su_cayo.gd` (1 player, offline). They were stood on reef cays before those islands existed
 
-## v2 (after the first release; decided by the owner on 2026-11-08)
+## v1.5 (Android, right after v1; decided by the owner on 2026-12-22)
+
+The same game on an Android phone, solo and in a run with friends on a computer. Nothing here changes how the Windows game looks or plays: a phone gets its own layer, and anything the two would share waits until v1 is out.
+
+- [ ] A phone copy from the build tool, the same commit and version as the Windows one, so the two can play together
+- [ ] Touch controls: a stick and buttons beside the picture, taps on the prompt, the bag and the lists, and the keys' names on screen saying what to touch
+- [ ] Large letters from the first start, rows and buttons a finger can hit, the picture clear of the camera hole and round corners
+- [ ] Leaving the app: the run is kept and paused, the back gesture, the screen kept awake in play, and what a friend sees when a phone goes quiet
+- [ ] Playing with a friend on a computer: joining by address from a phone, hosting on a phone
+- [ ] Speed and memory measured on a real phone, and what is too slow for one
+- [ ] Handing it out: a signing key the owner keeps, Google Play (an account, a fee and a test with other people first) or a file to install by hand
+
+## v2 (after 1.5; decided by the owner on 2026-11-08)
 
 Both were in Milestone G:
 
 - [ ] Challenges, seeds, daily run
 - [ ] Steam/relay joining: a Steam backend behind the `net-platform-seam` seam; its plan, data row, two-machine verify list and open questions Q3–Q7 are in that change's design.md, "Deferred to the Steam change (v2)"
+
+## iPhone (after v2; decided by the owner on 2026-12-22)
+
+- [ ] The phone version on an iPhone: it starts from 1.5's touch controls, and needs a Mac to build it and a paid Apple developer account
 
 ## v3 (after v2; moved from v2 by the owner on 2026-12-22)
 

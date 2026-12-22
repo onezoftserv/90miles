@@ -54,6 +54,7 @@ Run from the repo root. Do not skip ahead to code.
 - Engine Godot 4, GDScript, 2D top-down pixel art, 16×16 tiles, 640×360
 - Real-time (not turn-based), host-and-join co-op, 1–4 players
 - v1 scope (owner, 2026-11-08; AI and voices moved from v2 to v3 on 2026-12-22): challenges, seeded and daily runs, and Steam joining are v2; AI dialogue, voice acting and runtime TTS are v3. v1 keeps music, the profanity toggle, the English translation pass and the six set pieces, and ships handwritten lines only (TASKS.md "v2" and "v3").
+- Order of the releases (owner, 2026-12-22): v1 on Windows, 1.5 on Android, v2, then the iPhone. Work for the phone never changes how the Windows game looks or plays, and what the two would share waits until v1 is out (TASKS.md "v1.5").
 - Player looks (2026-11-08): the background sets the outfit and one signature item drawn on the body; the player picks man or woman, skin, hair and clothing colour in the lobby; extra hairs, hats and outfits unlock when found in a run, remembered per install (`player-looks`, after `art-pass`).
 - Movement sync: host authority with client prediction and reconciliation, driven by `MoveIntent` (2026-11-05)
 - Heat rises 0 → 100 with sunstroke at 100; meter drains get retuned in `survival-meters` so thirst empties in about 1–1.5 in-game days (2026-11-05)
