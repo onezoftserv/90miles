@@ -232,3 +232,20 @@ func test_a_second_scream_adds_no_gulls_beyond_two() -> void:
 	_pace(body, 36.0)
 	assert_gt(colony.stir.swarms, 1)
 	assert_eq(spawned.size(), 2)
+
+
+# --- 7: a kicked nest stays kicked until the night ends -----------------------------------------
+
+func test_a_nest_kicked_by_day_is_not_kicked_again_after_its_raid() -> void:
+	var nest := rig.creature(&"crab_nest", Vector2i(3, 10))
+	var brain := nest.brain as Nest
+	var body := rig.player(Vector2i(3, 11))
+	rig.run(STEP_S)
+	assert_true(nest.shoo(body), "the kick by day")
+	# What the RaidDirector does that night: the warning, then the raiders are home.
+	brain.stir()
+	brain.settle()
+	assert_eq(nest.state_name(), &"KICKED")
+	assert_false(nest.shoo(body), "not until the night has ended")
+	brain.grow()
+	assert_true(nest.shoo(body), "whole again after the night")
