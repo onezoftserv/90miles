@@ -703,6 +703,9 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `que-se-lea`: a line said at the map's edge moves out from under the meters, one at sea out from behind the crossing's bar, the night leaves speech clear, and an island's name takes no capital inside a sentence (2026-12-22)
 - [x] `la-gaviota-de-verdad` (2026-12-22): what the game says of the gull is true, and its first theft says how to keep the next coconut
 - [x] `lo-que-se-lee-entero` (2026-12-22): a refused rest says when, long lines page evenly, a second call never covers a note, a companion's need shows whole
+- [x] `el-espejo-brilla`: the signal mirror flashes at the fishing boat while the hail is held, and the boat and the dolphins float off the beach they are called from (2026-12-22)
+- [x] `el-palo-arde`: a sail struck by lightning burns on its yard, smokes and is left black, a bolt in the sea throws up water, and the sail is heard: worked, torn and burning (2026-12-22)
+- [x] `las-estampas-guardadas`: the "Finales" page shows the picture of each ending read, and an empty page for the others; "Comodidad" and "Sonido" dim the settings behind them (2026-12-22)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
