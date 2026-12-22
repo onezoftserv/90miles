@@ -685,6 +685,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `la-pausa-larga` (2026-12-22): a solo run can be left ("Guardar y salir") or cut by a crash and gone on with from its island's shore; nothing lost comes back and a death is final (`RunSave`)
 - [ ] The same for a co-op run: the host's file with every player's part, given back as each one joins
 - [x] `suelta-al-caer` (2026-12-22): one press instead of a hold tried between two programs, and whole runs with a gamepad alone. Fixed what they showed: whoever drops lets go of the teammate they dragged, a press that comes just after the work ended starts nothing, a parted line ends its press, a client gives a silent host up after 30 s, the quick-chat wheel follows only the stick on a gamepad, the map closes back to play, the title's pages give the focus back, and "Mantén [E] apretá." shows only for work that waits for the button. Hand checks `one_press_coop` and `pad_run`. Tests `test_suelta_al_caer.gd` (1 player)
+- [x] `el-corte-en-windows` (2026-12-22): every build is also killed five times in the middle of a solo run on Windows, and must go on with it each time
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
