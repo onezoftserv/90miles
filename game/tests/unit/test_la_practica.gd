@@ -153,7 +153,7 @@ func test_what_a_level_gives_fits_the_notice_at_both_letter_sizes() -> void:
 				for reached: int in range(1, 6):
 					for top: bool in [false, true]:
 						var line: String = "%s. %s" % [tuning.gained_line(skill, reached, top, locale), tuning.gives_line(skill, reached, locale)]
-						assert_lte(Letra.wrap(line, HudNotice.GLYPHS * HudStyle.GLYPH_PX).size(), HudNotice.ROWS_MAX, line)
+						assert_lte(Letra.wrap(line, HudNotice.TEXT_PX).size(), HudNotice.ROWS_MAX, line)
 	Letra.size = Letra.Size.NORMAL
 
 

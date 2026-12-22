@@ -40,7 +40,7 @@ func test_solo_the_medal_says_it_raised_you() -> void:
 
 func test_the_line_fits_the_notice_whole() -> void:
 	for locale: String in ["es", "en"]:
-		assert_lte(Letra.wrap(text.line(&"medal_raised", locale), HudNotice.GLYPHS * HudStyle.GLYPH_PX).size(), HudNotice.ROWS_MAX, locale)
+		assert_lte(Letra.wrap(text.line(&"medal_raised", locale), HudNotice.TEXT_PX).size(), HudNotice.ROWS_MAX, locale)
 
 
 func test_the_host_tells_only_the_client_it_raised() -> void:
