@@ -590,7 +590,8 @@ static func roll_patrol(data: CreatureData, rule: CreatureSpawnRuleData, dice: R
 
 ## el-chivato (guardacostas-stealth "An informer calls the patrol"): host: an island whose patrol
 ## rule rolled no boat gets the boats of that rule now, as the rule itself counts and places them
-## (the chance is not rolled again: somebody called them). An island that has its boats gets none.
+## (the chance is not rolled again: somebody called them). An island that has its boats gets none, and
+## neither does one whose patrol is standing off in port (el-acta).
 ## Returns the boats that came.
 func call_patrol() -> Array[Creature]:
 	var came: Array[Creature] = []
@@ -602,7 +603,7 @@ func call_patrol() -> Array[Creature]:
 			continue
 		for index: int in data.spawn_rules.size():
 			var key := "%s:%d" % [id, index]
-			if not _matches(data.spawn_rules[index], null) or _has_live(key):
+			if not _matches(data.spawn_rules[index], null) or _has_live(key) or _in_port.has(key):
 				continue
 			_live[key] = _spawn_rule(data, data.spawn_rules[index])
 			for boat: Variant in _live[key]:

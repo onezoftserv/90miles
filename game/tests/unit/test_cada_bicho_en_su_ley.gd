@@ -138,3 +138,25 @@ func test_blows_struck_while_it_swarms_do_not_set_it_off_again() -> void:
 		it.queue_free()
 		body.queue_free()
 		await wait_physics_frames(1)
+
+
+# --- 3: a patrol in port is not called ----------------------------------------------------------
+
+func test_a_call_brings_no_boat_while_the_patrol_is_in_port() -> void:
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	session.world_state = {"run_seed": 7}
+	var spawner := CreatureSpawner.new()
+	spawner.party_size = 1
+	session.add_child(spawner)
+	spawner.setup(session, load("res://resources/islands/sandbar.tres") as IslandLayoutData)
+	spawner.set_physics_process(false)
+	spawner.spawn_permanent()
+	assert_false(spawner.creatures(&"patrol_boat").is_empty(), "the sandbar has its boat")
+	spawner.send_patrol_to_port()
+	var left: float = spawner.patrol_in_port_s()
+	assert_gt(left, 0.0)
+	assert_eq(spawner.call_patrol().size(), 0, "not even when called")
+	assert_true(spawner.creatures(&"patrol_boat").is_empty())
+	assert_eq(spawner.patrol_in_port_s(), left, "it goes on standing off")
