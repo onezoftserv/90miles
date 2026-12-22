@@ -311,7 +311,7 @@ During a run the HUD's bottom band (y 306 to 360) SHALL hold the local player's 
 - **THEN** the strip and its lines lie inside y 306 to 360 and overlap neither the meters, the clock row nor the teammate list
 
 ### Requirement: Teammate state word
-In co-op, a teammate's row SHALL end with one state word, the first that applies: "Muerto" when their meters say dead, "Desconectado" while their client is disconnected and their body waits, "Caído" when they are downed, "Sin señal" in the same grey as "Desconectado" while they are silent (coop-networking "A silent teammate is said"), else none. The word for a given teammate is the same on the host, on every client and on a client that joined later. Solo has no teammate rows.
+In co-op, a teammate's row SHALL end with one state word, the first that applies: "Muerto" when dead, "Desconectado" while disconnected with their body waiting, "Caído" when downed, "Sin señal" while silent (coop-networking "A silent teammate is said"), "Descansa" while they lie down to rest (not at the dominoes table), else none. "Desconectado", "Sin señal" and "Descansa" are grey. Every peer, a later joiner included, reads the same word for a teammate. Solo has no teammate rows.
 
 #### Scenario: A dropped teammate on a client
 - **GIVEN** a host and two clients, Dayana and Papo, in a run
@@ -342,6 +342,11 @@ In co-op, a teammate's row SHALL end with one state word, the first that applies
 - **GIVEN** Papo's connection still open
 - **WHEN** nothing has come from his game for 2 seconds
 - **THEN** his row reads "Sin señal" on every other player's HUD until he is heard or given up
+
+#### Scenario: A teammate lies down
+- **GIVEN** a host and a client on an island
+- **WHEN** the client's player lies down to rest, then gets up
+- **THEN** their row on the host reads "Descansa", then nothing
 
 ### Requirement: Spectating a teammate
 In co-op, a player whose meters say dead SHALL watch a living teammate instead of their own body: their view follows that teammate's body and stays inside that body's view limits, on the island or on a crossing's sea. A rider waiting on the next island's shore watches the same way until the party lands. The run summary still shows when every player still in the run is dead. Solo has no teammate to watch: a solo death goes straight to the run summary.
@@ -2395,3 +2400,62 @@ On the Recuerdos page every keepsake's button SHALL show its whole name with the
 - **GIVEN** one offline player who has opened every keepsake
 - **WHEN** they choose the Medalla de la Caridad
 - **THEN** the button reads "Medalla de la Caridad  ✓", tick included
+
+### Requirement: The quick press
+In co-op the quick-chat button let go within 0.2 s SHALL point: at the spot under the mouse, or on a gamepad at the thing nearest where the walk stick leans. Held longer, it opens the wheel, whose phrases all fit inside its window with a line under them saying what the quick press does. The Controles card has a row for it.
+
+#### Scenario: A quick press
+- **WHEN** a player presses and lets go of Q within 0.1 s
+- **THEN** the wheel never shows, no phrase is said and the spot under the mouse is pointed at
+
+### Requirement: Marks from the party
+A pointed spot SHALL show for 6 s on every peer ashore as four corners in the pointer's clothing colour, with a plate giving their name and what this peer sees there, in its own language. It follows a creature that moves. A concealed item or a creature in hiding is never named. When the spot is out of view the plate stands at the edge of the view with an arrow, clear of the HUD's windows and the other arrows.
+
+#### Scenario: A coconut in view
+- **WHEN** Papo points at a coconut in Yuni's view
+- **THEN** Yuni reads "Papo: ¡Mira! Coco" over it
+
+#### Scenario: Something hidden
+- **WHEN** Papo points where a concealed item lies
+- **THEN** Yuni reads "Papo: ¡Mira!" and no name
+
+### Requirement: Words from out of view
+A quick-chat phrase said by a teammate ashore who is out of view SHALL show at the edge of the view for 4 s, with an arrow toward them. While they are in view their bubble is enough. Solo has no teammate and shows none.
+
+#### Scenario: Help from far away
+- **GIVEN** Papo is out of Yuni's view to the east
+- **WHEN** he says "¡Ayuda!"
+- **THEN** Yuni reads "Papo: ¡Ayuda!" at the east edge
+
+### Requirement: The raft is everyone's
+In co-op, the counts of "Objective while building the raft" SHALL also include what teammates carry who are standing, connected, free and on the same island. When they cover everything still missing and the local player carries none of it, the row reads "Otros traen lo que falta" ("The others have the rest"). With exactly 1 player the counts are the player's own.
+
+#### Scenario: A teammate has a tube
+- **GIVEN** an empty raft site, Papo carrying 1 inner tube and Yuni nothing
+- **WHEN** the HUD is drawn on either screen
+- **THEN** both rows read "Arma la balsa: 1/2 cámaras"
+
+#### Scenario: Nothing left to fetch
+- **GIVEN** Papo carries all the current stage still needs and Yuni none of it
+- **THEN** Yuni's row reads "Otros traen lo que falta" and Papo's "Lleva to' pa' la balsa"
+
+#### Scenario: Papo goes down
+- **WHEN** Papo is downed
+- **THEN** what he carries no longer counts
+
+#### Scenario: Alone
+- **GIVEN** exactly 1 player, offline, carrying 1 inner tube
+- **THEN** the row reads "Arma la balsa: 1/2 cámaras"
+
+### Requirement: Friends who rest say so
+While teammates rest and the local player is on their feet and free to rest, the hint row SHALL read how many of the party rest and how to join them, or what is missing where they stand (shade, a fire, a roof in the hurricane). While teammates only take a siesta, a player who cannot take one there reads nothing. A resting player whose party has one player up reads that player's name after the count. Solo shows none of it.
+
+#### Scenario: One waits, one works
+- **GIVEN** a host and a client by day beside a raft that waits for the dark, the client resting in shade
+- **WHEN** the host's player stands in shade, then in the sun
+- **THEN** the host reads "1 de 2 descansan. [R] y el tiempo vuela", then "1 de 2 descansan. [R] a la sombra", and the client reads "1 de 2 descansando. Falta" and the host's name
+
+#### Scenario: Alone
+- **GIVEN** exactly 1 player, offline, in shade beside a raft that waits for the dark
+- **WHEN** they stand, then lie down
+- **THEN** the hint reads "[R] Esperar la noche", and no count or name shows over their closed eyes
