@@ -7,7 +7,7 @@ extends Node
 ## scale; the window goes back to where the command line put it after the shell centres it:
 ##   godot --position -32000,-32000 --resolution 640x360 --path game res://tests/manual/capture_hud_clarity.tscn -- --out=<dir> [--scale=3]
 ## Writes <dir>/first_frame.png (the whole window on the first settled frame), top_band.png (the top
-## 72 px rows), meters_bleeding.png (the meters window 60 s into a bite), sunstroke.png (the whole
+## 72 px rows), meters_bleeding.png (the meters window 60 s into a bite), meters_owed.png (poisoned as well), sunstroke.png (the whole
 ## window at heat 100), and, where the pieces exist, arrow.png (the player far east of the raft site),
 ## hut_note.png (the hut note read) and night_built.png (the top band at night with the raft built).
 
@@ -108,6 +108,11 @@ func _capture_bleeding() -> void:
 		meters.tick(1.0, MeterContext.new())
 	await _frames(SETTLE_FRAMES)
 	await _save("meters_bleeding.png", METERS_WINDOW)
+	# aviso-a-tiempo: the Salud fill's dark part with a poison on top of the bite.
+	meters.start_draining_status(DataEnums.Status.POISON, 40.0, 20.0)
+	await _frames(SETTLE_FRAMES)
+	await _save("meters_owed.png", METERS_WINDOW)
+	meters.set_status(DataEnums.Status.POISON, false)
 	meters.set_status(DataEnums.Status.BLEEDING, false)
 	meters.health = SurvivalMeters.MAX_VALUE
 
