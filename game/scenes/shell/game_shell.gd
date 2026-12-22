@@ -51,6 +51,8 @@ const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 ## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
 const PUT_AWAY_S: float = 3.0
+## aunque-se-caiga: a run lost with the player alive counts from this island on.
+const CUT_FROM_ISLAND: int = 2
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -113,6 +115,11 @@ var _seen_at: Dictionary[String, float] = {}
 # By file, the kept run (its last save) the player said may go for a new one.
 var _may_go: Dictionary[String, float] = {}
 var _next_look: SceneTreeTimer = null
+# aunque-se-caiga: what the run a guest lost was worth, counted and not shown yet, with their player's id and the
+# line for under it.
+var _cut: RunSummary = null
+var _cut_peer: int = 0
+var _cut_note: String = ""
 ## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
@@ -148,6 +155,12 @@ func _exit_tree() -> void:
 	GameState.experiencia_level = 0
 	InputLabels.forget()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# aunque-se-caiga: closing the window is leaving the run too.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and flow == Flow.RUN:
+		_leave_dead()
 
 
 func _ready() -> void:
@@ -794,12 +807,15 @@ func _on_host_lost() -> void:
 		_end_run.call_deferred()
 		return
 	# vuelve-a-entrar: in a run the body waits, so the way back is one press.
-	var way_back: NetJoinTarget = _request.target if flow == Flow.RUN and _request != null and _request.kind == NetRequest.Kind.JOIN else null
+	var in_run: bool = flow == Flow.RUN
+	var way_back: NetJoinTarget = _request.target if in_run and _request != null and _request.kind == NetRequest.Kind.JOIN else null
 	_close_screen()
 	# An open run menu closes first, so it neither keeps the focus nor holds the input (design D8).
 	if hud != null and hud.pause_menu != null:
 		hud.pause_menu.resume()
 	flow = Flow.HOST_LOST
+	if in_run and session != null and not session.put_away:
+		_add_up_cut(SummaryScreen.CUT_NOTE)
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
 	host_lost_screen.back_requested.connect(_leave_host_lost)
@@ -977,7 +993,15 @@ func _abandon() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null:
 		saving.over()
+	_leave_dead()
 	back_to_title()
+
+
+# aunque-se-caiga: a guest who leaves dead has nothing left to do in the run, and it was their run too.
+func _leave_dead() -> void:
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null and not session.multiplayer.is_server() and recuerdos.own_body() != null and recuerdos.own_body().meters.dead:
+		_add_up_cut(SummaryScreen.LEFT_NOTE)
 
 
 # la-pausa-larga: "Guardar y salir". A disk that refuses keeps the player in the run, told so.
@@ -997,7 +1021,8 @@ func _leave_for_later() -> void:
 		hud.notice.show_line(RunSaveKeeper.REFUSED)
 
 
-## Ends the run (if any), cancels a host or join under way, goes offline and shows the title.
+## Ends the run (if any), cancels a host or join under way, goes offline and shows the title; before it, once, the
+## summary of a run a guest did not get back into (aunque-se-caiga).
 func back_to_title() -> void:
 	_request = null
 	_joining = false
@@ -1005,7 +1030,10 @@ func back_to_title() -> void:
 	_going_on = {}
 	_end_run()
 	NetManager.leave()
-	show_title()
+	if _cut != null:
+		_show_cut()
+	else:
+		show_title()
 
 
 # A client's session exists before its connection completes, so only the caller knows it will not
@@ -1068,6 +1096,7 @@ func _build_run(as_client: bool = false) -> void:
 	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
 	# travel-fade: an island's line is also read on the fade that brings the island in.
 	LibretaKeeper.of(session).line_written.connect(_on_libreta_line)
+	LibretaKeeper.of(session).taken_up.connect(_put_cut_by)
 	# first-voices: the run's standing NPCs (Ramón on the first reef).
 	NpcKeeper.attach(travel)
 	# recetas-de-oficio: the run's found pages (the mechanic's page beside the first empty raft).
@@ -1422,9 +1451,7 @@ func _check_run_over() -> void:
 	for node: Node in crossings:
 		if is_instance_valid(node):
 			node.set_physics_process(false)
-	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
-			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
-	made.mile = _furthest_mile()
+	var made: RunSummary = _collect()
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
@@ -1467,6 +1494,58 @@ func _check_run_over() -> void:
 		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
 	summary.restart_requested.connect(_restart_solo if solo else (_rematch if hosting else _to_the_boat))
+
+
+func _collect() -> RunSummary:
+	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
+			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
+	made.mile = _furthest_mile()
+	return made
+
+
+# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it dead). What it was
+# worth to them is counted now, while it stands; the run's end takes its place if they come back into it. The
+# summary shows on their way to the title. Nothing for a run hardly begun: the first island with the player alive.
+func _add_up_cut(why: String) -> void:
+	if _cut != null:
+		return
+	var libreta := LibretaKeeper.of(session)
+	var recuerdos := RecuerdosKeeper.of(session)
+	var body: PlayerBody = recuerdos.own_body() if recuerdos != null else null
+	if libreta == null or body == null or (travel.islands_reached < CUT_FROM_ISLAND and not body.meters.dead):
+		return
+	# As it is, for the way back.
+	libreta.put_aside()
+	_cut = _collect()
+	_cut.cut_short()
+	_cut.guest = true
+	_cut_peer = session.peer_of(body)
+	_cut_note = why
+	libreta.close_run(_cut)
+	_cut.unsaved = libreta.perfil.unsaved
+
+
+# aunque-se-caiga: they are not going back, and the run is gone: what it was worth.
+func _show_cut() -> void:
+	var made: RunSummary = _cut
+	_cut = null
+	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
+	summary.clock = clock
+	summary.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
+	# They may have been in a lobby since, and spent some there.
+	made.count_points_left(summary.perfil)
+	made.closest = Recuerdos.closest_text(summary.perfil)
+	summary.show_summary(made, "", _cut_peer)
+	summary.show_host_left(_cut_note)
+	summary.home_requested.connect(back_to_title)
+
+
+# aunque-se-caiga: a guest is in a run again. In the one they lost, its end tells what nobody has read yet.
+func _put_cut_by() -> void:
+	var libreta := LibretaKeeper.of(session)
+	if _cut != null and GuestBook.fits(travel, libreta.perfil.guest_run):
+		libreta.unread = _cut
+	_cut = null
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was

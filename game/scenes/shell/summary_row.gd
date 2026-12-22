@@ -24,6 +24,9 @@ func show_entry(entry: Dictionary) -> void:
 	var player_name: String = entry.get("name", GameSettings.DEFAULT_NAME)
 	if entry.get("dead", false):
 		fate.text = Habla.t("%s: Murió (%s)") % [player_name, entry.get("cause_label", "")]
+	elif entry.get("cut", false):
+		# aunque-se-caiga: nobody here knows how it ended for them.
+		fate.text = Habla.t("%s: Sigue de viaje") % player_name
 	else:
 		fate.text = Habla.t("%s: Sobrevivió") % player_name
 		if entry.has("route"):

@@ -13,6 +13,8 @@ extends Node
 ## top has shown this peer's player (`Libreta.seen_to`), for the libreta page's route.
 
 signal line_written(entry: Dictionary)
+## aunque-se-caiga: this guest is in the run and knows which it is.
+signal taken_up
 
 const NODE_NAME: StringName = &"Libreta"
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
@@ -41,6 +43,8 @@ var perfil: Perfil
 var libreta: Libreta
 ## The card on the HUD, or null before `open` and after the HUD goes.
 var card: LibretaCard
+## aunque-se-caiga: what this same run was worth when its host was lost, while its summary has not been read.
+var unread: RunSummary = null
 var _closed: bool = false
 # tu-parte-del-viaje: this peer plays on somebody else's run; the run has begun on this peer's screen; and what
 # it held of this player from before has gone back on.
@@ -199,6 +203,10 @@ func _take_up() -> void:
 	if perfil != null and GuestBook.fits(travel, perfil.guest_run):
 		GuestBook.put(travel, perfil.guest_run)
 		arrive()
+	# aunque-se-caiga: only the host knows whose body this is.
+	if perfil != null and session.world_state.get(CoopSession.OWN_BODY_KEY, 0) == 0:
+		perfil.forget_counted_body(travel.run_seed())
+	taken_up.emit()
 
 
 ## The run is over: `summary` gets the libreta (its lines so far; after a landing also the line on
@@ -209,7 +217,11 @@ func close_run(summary: RunSummary) -> void:
 		return
 	_closed = true
 	perfil.run_key = travel.run_seed()
-	if GuestBook.fits(travel, perfil.guest_run):
+	# aunque-se-caiga: a run counted as it stood and closed again now is one run.
+	var counted: Dictionary = perfil.recount_cut_run()
+	summary.islands_paid = counted.get("islands", 0)
+	summary.paid = counted.get(Perfil.LOG_PAID, {})
+	if not summary.cut and GuestBook.fits(travel, perfil.guest_run):
 		perfil.guest_run = {}
 	if card != null and is_instance_valid(card):
 		card.clear()
@@ -236,9 +248,11 @@ func close_run(summary: RunSummary) -> void:
 		perfil.keep_line(last["es"], last["en"])
 	# hasta-donde-llegaste: how far it got, against the best run before it.
 	summary.best_mile_before = perfil.keep_mile(summary.mile)
+	if not summary.paid.is_empty() and summary.best_mile_before == counted.get("mile", -1):
+		summary.best_mile_before = summary.paid[Perfil.PAID_BEST]
 	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
 	summary.experiencia_before = perfil.experiencia_level
-	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed)
+	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed or summary.cut)
 	summary.has_landed = perfil.landings > 0
 	# el-premio-en-la-mano: the album first, so a creature killed this run opens its keepsake tonight.
 	var album := AlbumKeeper.of(session)
@@ -247,6 +261,9 @@ func close_run(summary: RunSummary) -> void:
 	var recuerdos := RecuerdosKeeper.of(session)
 	if recuerdos != null:
 		recuerdos.close_run(summary)
+	if unread != null:
+		summary.take_in(unread)
+		unread = null
 
 
 # lo-ganado: the backgrounds a first landing opens.
@@ -266,7 +283,10 @@ func left_note() -> IslandSign:
 
 func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	_place_note()
-	arrive()
+	# aunque-se-caiga: a guest coming back has this island's line in what they kept, which goes on in a moment
+	# (`_take_up`), and there it says it is read.
+	if _taken_up or perfil == null or session.multiplayer.is_server() or not GuestBook.fits(travel, perfil.guest_run):
+		arrive()
 	_follow_lookouts()
 	put_aside.call_deferred()
 
@@ -430,6 +450,10 @@ func _day() -> int:
 
 
 func _local_body() -> PlayerBody:
+	# aunque-se-caiga: a guest who has lost the host has no peer id to ask by.
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null and recuerdos.own_body() != null:
+		return recuerdos.own_body()
 	return session.body(session.multiplayer.get_unique_id())
 
 

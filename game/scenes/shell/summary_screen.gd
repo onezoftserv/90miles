@@ -29,6 +29,10 @@ signal home_requested
 signal restart_requested
 
 const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
+## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
+const CUT_NOTE: String = "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
+const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+const CUT_HEADING: String = "Se cayó la conexión"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando al anfitrión…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
@@ -237,19 +241,10 @@ func _close_recuerdos() -> void:
 	recuerdos.queue_free()
 	recuerdos = null
 	panel.visible = true
-	_count_points_left()
+	if summary != null:
+		summary.count_points_left(perfil)
 	_refill_experiencia()
 	recuerdos_button.grab_focus()
-
-
-# el-premio-en-la-mano: back from the page, the summary says the points that are left now.
-func _count_points_left() -> void:
-	if summary == null or (summary.points_banked == perfil.puntos and summary.points_useful == Puntos.left_to_buy(perfil)):
-		return
-	summary.points_banked = perfil.puntos
-	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
-	summary.points_useful = Puntos.left_to_buy(perfil)
-	summary.points_spent = true
 
 
 ## antes-de-zarpar: opens the oficio window over the summary, on the oficio this run opened when there is
@@ -635,6 +630,8 @@ func _on_ending_finished() -> void:
 ## "Llegaste" when `local_peer`'s entry is alive and left by a route, else "Fin del viaje" (also
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
+	if shown.cut and not _is_dead(shown, local_peer):
+		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:
 		return RETURNED_HEADING
@@ -691,8 +688,9 @@ func show_boat_ready() -> void:
 
 
 ## A client whose host left after the run: the summary stays, with a note and only the way home.
-func show_host_left() -> void:
-	note.text = HOST_LEFT_NOTE
+## aunque-se-caiga: `text` says it another way.
+func show_host_left(text: String = HOST_LEFT_NOTE) -> void:
+	note.text = text
 	note.visible = true
 	restart_button.visible = false
 	home_button.grab_focus()

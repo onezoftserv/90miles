@@ -132,6 +132,20 @@ func test_a_keepsake_put_back_stays_back() -> void:
 	assert_eq(Array(Perfil.load_from(_path).chosen_keepsakes), ["foto"])
 
 
+# aunque-se-caiga: the host refuses whoever brings three.
+func test_each_window_puts_one_on_and_no_more_than_two_stay() -> void:
+	var start := Perfil.new(_path)
+	start.keepsakes = ["casete_son", "cuchillo_abuelo", "foto_familia"]
+	start.chosen_keepsakes = ["casete_son"]
+	start.save()
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	two.toggle_chosen(&"cuchillo_abuelo", Recuerdos.MAX_CHOSEN)
+	one.chosen_keepsakes.append("foto_familia")
+	one.save()
+	assert_eq(Perfil.load_from(_path).chosen(), [&"casete_son", &"cuchillo_abuelo"] as Array[StringName], "the one there first stays")
+
+
 func test_a_broken_file_never_takes_from_what_this_window_holds() -> void:
 	_start()
 	var perfil := Perfil.load_from(_path)
@@ -174,7 +188,7 @@ func test_a_turn_left_by_a_dead_game_is_taken_over() -> void:
 
 
 func test_every_kept_field_is_named() -> void:
-	var apart: Array[String] = ["path", "unsaved"]
+	var apart: Array[String] = ["path", "unsaved", "held"]
 	for property: Dictionary in Perfil.new(_path).get_property_list():
 		var field: String = property["name"]
 		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not field.begins_with("_") and not apart.has(field):

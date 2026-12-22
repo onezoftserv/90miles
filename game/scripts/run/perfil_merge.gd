@@ -36,6 +36,8 @@ static func merge_into(theirs: Perfil, mine: Perfil, base: Dictionary[StringName
 			theirs.set(field, now)
 	theirs.experiencia_level = Experiencia.clamp_level(theirs.experiencia_level)
 	theirs.puntos = mini(theirs.puntos, most)
+	# aunque-se-caiga: each side may have put on another; what is in the file already comes first.
+	theirs.chosen_keepsakes = theirs.chosen_keepsakes.slice(0, Recuerdos.MAX_CHOSEN)
 	theirs.run_key = mine.run_key
 
 

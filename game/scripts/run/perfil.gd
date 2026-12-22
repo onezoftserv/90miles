@@ -54,6 +54,15 @@ const MAX_LOG: int = 100
 ##   it in the language of now; "end" stays the word of then, for a run written before and an id since gone.
 const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
 const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of"]
+## aunque-se-caiga: the run went on without this player when it was counted (their host was lost, or they left
+## it dead). Should they come back into it and see it end, that count takes this one's place.
+const LOG_CUT: String = "cut"
+## aunque-se-caiga: on such an entry, what that count has paid beside its islands: the XP it left carried (a
+## DataEnums.Skill number to XP), what it added to the counts, and the best mile before the run.
+const LOG_PAID: String = "paid"
+const PAID_XP: String = "xp"
+const PAID_COUNTS: String = "counts"
+const PAID_BEST: String = "best"
 ## A sanity bound on a cause label read from the file.
 const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
@@ -298,7 +307,26 @@ static func _log_details(d: Dictionary) -> Dictionary:
 	for key: String in LOG_TEXTS:
 		if (d.get(key) is String or d.get(key) is StringName) and not String(d[key]).is_empty():
 			kept[key] = String(d[key]).left(MAX_COUNT_KEY)
+	if d.get(LOG_CUT) is bool and d[LOG_CUT]:
+		kept[LOG_CUT] = true
+		if d.get(LOG_PAID) is Dictionary:
+			kept[LOG_PAID] = _paid(d[LOG_PAID])
 	return kept
+
+
+# aunque-se-caiga: what `d` says a run counted as it stood has paid, checked.
+static func _paid(d: Dictionary) -> Dictionary:
+	var xp: Dictionary = {}
+	if d.get(PAID_XP) is Dictionary:
+		for skill: int in Practica.SKILL_COUNT:
+			if _count(d[PAID_XP].get(skill, 0)) > 0:
+				xp[skill] = d[PAID_XP][skill]
+	var added: Dictionary = {}
+	if d.get(PAID_COUNTS) is Dictionary:
+		for key: Variant in d[PAID_COUNTS]:
+			if key is String and key.length() <= MAX_COUNT_KEY and _count(d[PAID_COUNTS][key]) > 0:
+				added[key] = d[PAID_COUNTS][key]
+	return {PAID_XP: xp, PAID_COUNTS: added, PAID_BEST: _count(d.get(PAID_BEST, 0))}
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -392,7 +420,8 @@ func save() -> bool:
 	if not _base.is_empty() and (_apart or SafeConfig.stamp(path, _is_ours) != _stamp) and SafeConfig.current(path, _is_ours) != null:
 		_apart = true
 		out = _load(path)
-		if run_key != 0 and out.run_key == run_key and not out._stamp.ends_with(_writer()):
+		# aunque-se-caiga: the other copy may have left the run before it ended, and more was saved since.
+		if run_key != 0 and ((out.run_key == run_key and not out._stamp.ends_with(_writer())) or (_logged(out.run_log, run_key) and not _logged(_base[&"run_log"], run_key))):
 			_shared_run = run_key
 		PerfilMerge.merge_into(out, self, _base, run_key != 0 and _shared_run == run_key)
 	unsaved = SafeConfig.save(out._to_config(), path, _is_ours, _writer()) != OK
@@ -402,6 +431,10 @@ func save() -> bool:
 			_base = _fields()
 	SafeConfig.let_go(path)
 	return not unsaved
+
+
+static func _logged(log: Array, key: int) -> bool:
+	return log.any(func(entry: Dictionary) -> bool: return entry.get("run", 0) == key)
 
 
 ## dos-ventanas: takes in what another copy of the game saved since this profile was read. Nothing when
@@ -575,6 +608,30 @@ func log_run(islands_reached: int, days: int, landed: bool, cause: String, detai
 	run_log[0].merge(_log_details(details))
 	if run_log.size() > MAX_LOG:
 		run_log.resize(MAX_LOG)
+
+
+## aunque-se-caiga: takes the run being closed (`run_key`) out of the log and the count when it was counted as
+## it stood before, the runs after it moving up one, and returns its entry: its islands and its LOG_PAID are paid
+## already. Empty when it was not. Does not save.
+func recount_cut_run() -> Dictionary:
+	for i: int in run_log.size():
+		if run_key != 0 and run_log[i].get("run", 0) == run_key and run_log[i].get(LOG_CUT, false):
+			var entry: Dictionary = run_log[i]
+			run_log.remove_at(i)
+			for newer: int in i:
+				run_log[newer]["number"] = maxi(run_log[newer]["number"] - 1, 0)
+			runs = maxi(runs - 1, 0)
+			return entry
+	return {}
+
+
+## aunque-se-caiga: this peer's player is in run `key` again, but not in the body that was counted: what that one
+## learned is carried like anything learned before, and this one starts from there.
+func forget_counted_body(key: int) -> void:
+	for entry: Dictionary in run_log:
+		if entry.get("run", 0) == key and entry.has(LOG_PAID) and not entry[LOG_PAID][PAID_XP].is_empty():
+			entry[LOG_PAID][PAID_XP] = {}
+			save()
 
 
 ## lo-ganado: this peer's player read ending `id`: the newest run in the log is named after it, and it is

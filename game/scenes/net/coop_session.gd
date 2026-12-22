@@ -26,7 +26,7 @@ signal player_disconnected(peer_id: int)
 ## Host: a dropped player was removed. Its inventory is dropped at `last_position` (session
 ## coordinates) once players carry inventories (crafting-inventory).
 signal player_removed(peer_id: int, last_position: Vector2)
-## Client: the host went away; the session has ended and its players are gone.
+## Client: the host went away; the session has ended and its players go right after this.
 signal host_lost
 ## me-estan-llamando, a client: the host's phone stopped the game for everybody (`host_away`), or lets it go on.
 signal host_away_changed
@@ -173,6 +173,8 @@ const INTENT_PRESSES_SHIFT: int = 3
 const RUN_AGE_KEY: String = "run_s"
 ## aunque-se-vaya-la-luz: the furthest mile the party has sailed to, for whoever joins.
 const SEA_MILE_KEY: String = "sea_mile"
+## aunque-se-caiga: 1 in the state of a client whose player is in the body it had in this run before.
+const OWN_BODY_KEY: String = "own_body"
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -186,6 +188,7 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# una-sola-cuenta: seconds the run has lasted, by the host.
 	RUN_AGE_KEY: TYPE_FLOAT,
 	SEA_MILE_KEY: TYPE_INT,
+	OWN_BODY_KEY: TYPE_INT,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,
@@ -777,7 +780,7 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 	rebind_player.rpc(old_peer, new_peer)
 	# lo-que-se-perdio: the flags first, as for a joiner (_admit).
 	_send_run_flags(new_peer)
-	receive_world_state.rpc_id(new_peer, join_state())
+	_tell_world(new_peer, true)
 	return true
 
 
@@ -2479,7 +2482,15 @@ func _admit(peer_id: int) -> void:
 		# lo-que-se-perdio: the flags first: the island and the crossing the world state brings are
 		# built by them (the almendrón's gate, Caridad's lamp).
 		_send_run_flags(peer_id)
-		receive_world_state.rpc_id(peer_id, join_state())
+		_tell_world(peer_id, _returned.has(peer_id))
+
+
+# Host: the run as it is, and whether `peer_id` plays the body it had in it before (aunque-se-caiga).
+func _tell_world(peer_id: int, own_body: bool) -> void:
+	var state: Dictionary = join_state()
+	if own_body:
+		state[OWN_BODY_KEY] = 1
+	receive_world_state.rpc_id(peer_id, state)
 
 
 # Host (coop-full-run): the run's kills so far, to a joiner or a player back in the run, so its
@@ -2634,6 +2645,8 @@ func _remove_player(peer_id: int) -> void:
 
 # Client: the session is over. Players and entities go; the level shows the host-lost screen.
 func _on_server_disconnected() -> void:
+	# aunque-se-caiga: told while everybody still stands, so the shell can add up what the run was worth.
+	host_lost.emit()
 	_bodies.clear()
 	_spawn_peer.clear()
 	for child: Node in players.get_children():
@@ -2642,7 +2655,6 @@ func _on_server_disconnected() -> void:
 		child.queue_free()
 	for child: Node in pickups.get_children():
 		child.queue_free()
-	host_lost.emit()
 
 
 func _add_player(peer_id: int) -> void:

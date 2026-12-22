@@ -55,6 +55,9 @@ msgstr "%s or %s"
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
+msgid "%s: Sigue de viaje"
+msgstr "%s: Still on the way"
+
 msgid "%s: Sobrevivió"
 msgstr "%s: Survived"
 
@@ -372,6 +375,9 @@ msgstr "The run is saved here with what each player has, and the others leave. W
 
 msgid "El viaje se para hasta que cuelgue. ¿Tú le colgarías a tu mamá?"
 msgstr "The run stops until they hang up. Would you hang up on your mom?"
+
+msgid "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+msgstr "The run goes on without you. If you change your mind, join again."
 
 msgid "Elegir objeto"
 msgstr "Pick item"
@@ -925,6 +931,9 @@ msgstr "Can make: what everybody can"
 msgid "Sales de %s."
 msgstr "You set out as %s."
 
+msgid "Sales de la partida y se te cuenta lo ganado hasta aquí."
+msgstr "You leave the game, and what you won so far counts."
+
 msgid "Sales de la partida. Tu balsero espera 90 s por si vuelves."
 msgstr "You leave the game. Your balsero waits 90 s in case you come back."
 
@@ -948,6 +957,9 @@ msgstr "No more sea."
 
 msgid "Se cambió con: %s"
 msgstr "Swapped with: %s"
+
+msgid "Se cayó la conexión"
+msgstr "The connection dropped"
 
 msgid "Se perdió la conexión con el anfitrión."
 msgstr "The connection to the host was lost."
@@ -978,6 +990,9 @@ msgstr "Point (quick press)"
 
 msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
+
+msgid "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
+msgstr "If the host opens the run again, join and go on where you were."
 
 msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
 msgstr "If the game is still open, your body waits for you for %d seconds."
@@ -1135,6 +1150,9 @@ msgstr "Go back to the title to join again or play solo."
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
+msgid "Y si se cerró, el anfitrión puede abrir el viaje otra vez con lo tuyo dentro."
+msgstr "And if it closed, the host can open the run again with your things in it."
+
 msgid "Ya conoces: %s."
 msgstr "Now you know: %s."
 
@@ -1239,6 +1257,9 @@ msgstr "eight"
 
 msgid "palos en el agua"
 msgstr "debris in the water"
+
+msgid "se cayó la conexión"
+msgstr "the connection dropped"
 
 msgid "se quedaron en el cayo"
 msgstr "stayed on the cay"

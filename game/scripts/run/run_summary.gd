@@ -74,6 +74,13 @@ var entries: Array[Dictionary] = []
 var landed: bool = false
 ## los-que-se-quedan: the party chose to stay with the family on the storm key: no landing and no loss.
 var stayed: bool = false
+## aunque-se-caiga: the run may go on without this peer's player, who lost its host or left it dead: it is
+## counted as it stood, and nothing of it is an ending.
+var cut: bool = false
+## aunque-se-caiga: the islands of this run paid when it was counted so before, and the rest that count paid
+## (Perfil.LOG_PAID); on a run cut short, once it is closed, what the two have paid.
+var islands_paid: int = 0
+var paid: Dictionary = {}
 ## This peer's libreta so far, one page per island reached: `header` ("Día 2 · Milla 20") and `text`.
 var libreta: Array[Dictionary] = []
 ## After a landing this peer lived through: the line written on land, then the promise's answer
@@ -123,6 +130,38 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 		var cause: StringName = causes[index] if index < causes.size() else DeathCause.REMOVED
 		made._add_dead(removed[index], 0, cause, run_seed, lines, catalog, session.locale)
 	return made
+
+
+## aunque-se-caiga: the run is counted as it stands: whoever is alive is still in it.
+func cut_short() -> void:
+	cut = true
+	for entry: Dictionary in entries:
+		if not entry["dead"]:
+			entry["cut"] = true
+			# At sea when it was cut: the way off's line says they arrived.
+			entry["line"] = ""
+			entry["line_id"] = &""
+			entry.erase("route")
+			entry.erase("route_id")
+
+
+## aunque-se-caiga: `unread` is this same run counted before as it stood, which nobody has read: what it won is
+## told here.
+func take_in(unread: RunSummary) -> void:
+	prizes.append_array(unread.prizes)
+	points_earned += unread.points_earned
+	if carried.is_empty():
+		carried = unread.carried
+
+
+## el-premio-en-la-mano: what is left in `perfil`'s bank now, some of it spent since the run ended.
+func count_points_left(perfil: Perfil) -> void:
+	if points_banked == perfil.puntos and points_useful == Puntos.left_to_buy(perfil):
+		return
+	points_banked = perfil.puntos
+	points_full = perfil.puntos >= Puntos.tuning().max_banked
+	points_useful = Puntos.left_to_buy(perfil)
+	points_spent = true
 
 
 ## The names of the prizes of `kind`, in order.

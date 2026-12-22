@@ -44,9 +44,14 @@ func add_host(player_name: String, seeds: Callable) -> GameShell:
 
 ## seguir-juntos: the host's shell, back at its title, opens the lobby of the co-op run it left for later.
 func go_on_group() -> void:
+	var save := shells[0].group_save()
+	shells[0]._going_on = save.worst(save.read())
+	host_again()
+
+
+## The host's shell, back at its title, opens a lobby on another port.
+func host_again() -> void:
 	var shell: GameShell = shells[0]
-	var save := shell.group_save()
-	shell._going_on = save.worst(save.read())
 	var peer := NetPeers.create_server(0)
 	port = NetPeers.bound_port(peer)
 	apis[0].multiplayer_peer = peer
