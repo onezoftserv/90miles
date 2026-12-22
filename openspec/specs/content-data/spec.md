@@ -637,6 +637,14 @@ The bale SHALL be data. Its set piece (`set_pieces/the_bale.tres`): its name and
 - **WHEN** the content check runs
 - **THEN** it reports that POI and that NPC
 
+### Requirement: A choice that takes time
+`ChoiceData` SHALL carry `after_s` (0: at once) with the lines said when the wait starts and when it is due, in both languages, and `SetPieceData` SHALL carry `holds_water_tiles`, the reach within which drinking spots are shut while the piece is open (0: none).
+
+#### Scenario: The queue's data
+- **GIVEN** `la_cola` for one offline player
+- **WHEN** its files are read
+- **THEN** only the choice that asks who is last has a wait, and its words fit the panel in both languages
+
 ### Requirement: The chain variant condition
 A condition of kind `CHAIN_VARIANT_IS` SHALL hold when the island the actor is on is the variant of its chain that the condition names. On a standard island, and with no session or island keeper, it SHALL not hold; `negate` inverts it as for any condition. Solo: it reads the same with one player.
 
