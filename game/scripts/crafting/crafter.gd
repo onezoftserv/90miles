@@ -317,7 +317,8 @@ func advance(delta: float) -> void:
 
 
 func _advance_station(delta: float) -> void:
-	if not is_instance_valid(_station) or not _in_reach(_station):
+	# A body that is down (a solo last stand too), captive or dead finishes nothing.
+	if body.downed or body.captive or body.meters.dead or not is_instance_valid(_station) or not _in_reach(_station):
 		cancel()
 		return
 	# rope-refining (crafting-inventory "Refining costs energy"): a bench recipe with a work cost
@@ -425,7 +426,7 @@ func _finish(recipe: RecipeData) -> bool:
 			inventory.from_net(before)
 			return false
 		if short > 0:
-			inventory.overflowed.emit(recipe.output_item_id, short)
+			inventory.overflowed.emit(recipe.output_item_id, short, -1, -1.0)
 	# el-manual "Te tiro un cabo": a lent recipe has one make fewer (a raft job spends it when it opens).
 	if oficio != null:
 		oficio.spend(recipe.id)
