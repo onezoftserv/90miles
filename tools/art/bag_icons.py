@@ -68,33 +68,34 @@ def icon(name):
 # --- Water, bottles, jars and cans ------------------------------------------------------------------
 
 draw("agua_de_piscina", """
-......gGG
-.....gGGv
-.....Gvv.
-wCCCvCCCs
-wggvggggs
-wGGGGGGvs
-wGGOGkGvs
-wGGGGGOvs
-CGOGGvvva
-CCCCCCssa
-.ssssaaa.
+.....gGG
+....gGGv
+.wwwGvv.
+wsssvsC.
+wGgvGgs.
+wgOOOvs.
+wOOOOvs.
+wOkOOvs.
+wOOgOvs.
+CgOOkvs.
+COOvvva.
+CCsssaa.
 """)
 
 draw("agua_hervida", """
-...k..k..
-..k..k...
-...k..k..
-.........
-.........
-wCCCCCCCs
-wzczzczcs
-wMMMMMMLs
-wMzMMMMLs
-wMMMMzLLs
-CMMMMLLLa
-CCCCCCssa
-.ssssaaa.
+...k..k.
+..kk.kk.
+..k..k..
+........
+........
+.wwwww..
+wsssssC.
+wzwwzws.
+wzMMMMs.
+wMMMzLs.
+CMMMLLs.
+CCsssaa.
+.sssaa..
 """)
 
 draw("bolsa_de_agua", """
@@ -113,29 +114,33 @@ sasasasasa
 """)
 
 draw("bottle_note", """
-.eGGGGGe....
-eGwwwwGGe...
-GwGGGGGGGesT
-GG44r444GGtT
-Gg44r444eet6
-eGTTrTTTee6B
-eGGGGGGve...
-.eeeeeee....
+...66B..
+...6Bb..
+..gGGe..
+...wGe..
+..gwGe..
+.gGwGGe.
+gGGwGGGe
+gW5GGGGe
+gW5GW5Ge
+gW5GW5Ge
+gT6GT6ee
+.GeeeeE.
 """)
 
 draw("broken_bottle", """
-..sCCa..
-...wG...
-..gwGe..
-..gwGe..
-.gwGGGe.
-gw4444Ge
-gw4rr4Ge
-gw4444Ge
-gwGGGeGe
-gGGeGG.w
-gG.wG...
-w...w...
+..TToBb..
+...yoB...
+...yoB...
+...yoB...
+..yooBb..
+.yooooBb.
+yooooooBb
+yW444456b
+yW4rr456b
+yo4oooBBb
+yT.oo.1Bb
+1...1...T
 """)
 
 draw("bidon", """
@@ -154,18 +159,18 @@ rrrrrrrrrpp
 """)
 
 draw("botija", """
-........kkk.
-........k.k.
-........k.k.
-.rrRRRkkkkk.
-.nnRkRRkk.kk
-RRRRRRRrr.kk
-RmRRRRRrr...
-RRrRRrRrr...
-RRRrrRRrp...
-RRrRRrRrp...
-RRRRRRrrp...
-rrrrrrrpp...
+.mRR........
+mnnnR.......
+rRRRr.RRRR..
+.RRr.RkkkRr.
+RRRRRRRRRRr.
+RmRRRRRRRrr.
+RRrRRRRrRr..
+RRRrRRrRrp..
+RRRRrrRRrp..
+RRRrRRrRRrp.
+RRrRRRRrRrp.
+rrrrrrrrrpp.
 """)
 
 draw("chismosa", """
@@ -184,16 +189,17 @@ Csssssaa
 """)
 
 draw("chismosa_seca", """
-...n....
-...k....
-...E4...
+...bb...
+...4b...
+...44...
 .dsssad.
 .daaadD.
-CwaE4aas
-Cwaa4das
-CwaE4dds
-Cwaadads
-Cwadddds
+CwCCCCCs
+Cwsss4sa
+Cwss44sa
+Cws44ssa
+C444sssa
+CBBBBBba
 Csssssaa
 """)
 
@@ -216,12 +222,12 @@ draw("canned_food", """
 ..CwwwwCCs..
 .CsssssssCa.
 sCCwwCCCCsad
-RR4B444B4rrp
-RR44BBB44rrp
-RR44kBk44rrp
-RR4422244rrp
-RR4444444rrp
-Rrrrrrrrrrpp
+RwRRRRRRwrrp
+RwwBBBBwwrrp
+RRBBWWBBrrrp
+RbBkWWkBbrrp
+RRB2222Brrrp
+Rrr2p2prrrpp
 sCwCCCssaaad
 .saaaaaaadd.
 """)
@@ -457,10 +463,10 @@ draw("libreta_ramon", """
 89CC6wwC9w.
 89CBBBBB9E.
 89UlUlUU9w.
-TTTT66TTTT6
-6B6T66B66BB
-8996T6999w.
-888688688E.
+TTTTTTTTT66
+66666666666
+899999999E.
+888888888w.
 .EwEwEwEw..
 """)
 
@@ -480,11 +486,11 @@ draw("fish_raw", """
 
 draw("fish_cooked", """
 .....bBB6...
-bB..B6ttt66.
-bBbB6tb6bttt
-.bBb6ttb6nTt
-.bB66tb6bTTt
-bB.ttTtbtTt.
+bB..B6btb66.
+bBbB6tbtbttt
+.bBb6bTbttnt
+.bB66bTbtTTt
+bB.ttTTtttt.
 b...tTTTtt..
 .....6h.....
 .....6h.....
@@ -493,11 +499,11 @@ b...tTTTtt..
 """)
 
 draw("carnada_dormida", """
-....4WPW....
-...WWWWWPT..
-...5PWWWTT..
-.....4E.....
-.....899E...
+...WWWP.....
+..WPWWWT....
+..5TTPTT....
+....4E......
+....4E899...
 98..899999s.
 989899s9asss
 .989s9skksCs
@@ -533,31 +539,30 @@ r..r....r..r
 """)
 
 draw("conch", """
-.....4......
-....454.....
-..4.565.4...
-.4545554T4..
-..5W454T55..
-.65WT1mm15..
-..65T1mRm15.
-..6551RRR1..
-...6551RR1..
-....655mR1..
-.....65m1...
-......61....
+....4.......
+...454......
+.4.565.4....
+..45554T111.
+4.5W4541mmm1
+.455T51mmRm1
+..655T1mRRm1
+..655T1mRr1.
+...6551mRm1.
+...6551mR1..
+....6651m1..
+.....6611...
 """)
 
 draw("hutia_raw", """
-....BBBB....
-..BB66BBBb..
-.B666BBBB2B.
-B66BBBBBB2Bb
-B6BBBBBBBBBB
-BBBBBbBBkkBR
-bBBbbbBBBBTb
-.bbbbbTTb4b.
-b...........
-.bbbpppp....
+....666.....
+...66BBB.66.
+..66BBBBB6B.
+..6BBBBBBBBB
+..BBBBBBBk4B
+b.BBBBbBBBBR
+bB.BBBbTT44.
+bBBbbBTTTT..
+.bbb.bb.bb..
 """)
 
 draw("hutia_cooked", """
@@ -575,15 +580,18 @@ draw("hutia_cooked", """
 """)
 
 draw("iguana_raw", """
-.....y.y....
-G...y.GGGG..
-vG.y.GgGkGGG
-.GG.GgGGGGGO
-.vGGGgGGvOO.
-..GgGGGGvhh.
-..GGgGGvv.h.
-.GGGvvvGG...
-.vG....vGG..
+....gGG.....
+...GkGkG....
+G...gGG...G.
+GG..gyG..GG.
+.GGgGhGvGG..
+...gGyGv....
+...gGhGv....
+.GGgGyGvGG..
+GG..GhGv.GG.
+G....GOv..G.
+......vGv..G
+.......GvGG.
 """)
 
 draw("iguana_cooked", """
@@ -602,15 +610,17 @@ draw("iguana_cooked", """
 """)
 
 draw("bird_eggs", """
-...wzz.wzz..
-..wzzMwzzM..
-.bzzBzzzzMb.
-tbzzzMwzzBbB
-BtbzzwzzzMbb
-hBtbbzzMbbBb
-bhtBtbbBtBbp
-.bBtBhtBBbp.
-..bbBbbbpp..
+.......wzM..
+..wwz.wwzzM.
+.wwzzKzzbzM.
+.wzBzzKzzzM.
+.zzzzzKBzMM.
+6zzzBzKzzMLb
+B6zzzMKzMLBb
+tBB6LLBBttbb
+bttBBbbttBbp
+.bbbttttbbp.
+..pbbbbbpp..
 """)
 
 draw("bistec_toronja", """
@@ -672,16 +682,16 @@ GGGvGGwkwwC
 
 draw("guao", """
 .....g......
-...g.Gre.e..
-....gGrGe...
-...gGGrGGe..
-....GGrGe...
-g.....r...e.
-.gG.p.r.gG..
-gGrGe.rgGrGe
-GGGrGrrrGGG.
-.GGGre.rGGe.
-..e.e.p..e..
+....grG.....
+..gggrGGe...
+...ggrGe....
+....grG.....
+.....r......
+.gg..r...GG.
+gggg.r..GGGG
+.ggrrr.rrGGe
+gGGG..rrGGe.
+.GG...r..ee.
 ......p.....
 """)
 
@@ -741,17 +751,18 @@ TttTTa......
 """)
 
 draw("hardwood", """
-..666.......
-.6tTt6333333
-.6TBt63B333B
-.6ttt6BBBBBB
-..666bbbBbbp
-.666........
-6tTt6333333.
-6TBt6B333B33
-6ttt6BBBBBBB
-.666bbBbbbbp
-...pppppppp.
+.........66.
+...TT..6bB..
+..T66TBBBBBB
+..T6bTbbbbBb
+..T66TbBBbbb
+...TTbbbbbbp
+.TT..ppppppp
+T66TBBBBBB..
+T6bTbbbBbb..
+T66TbBbbbb..
+.TTbbbbbbp..
+....pppppp..
 """)
 
 draw("habanos", """
@@ -785,18 +796,18 @@ zcMLKkkzcMLK
 """)
 
 draw("bomba_achique", """
-BBBB........
-.ss.........
-ytthaaa.....
-ytth..ca....
-ytth..c.....
-ytth..c.....
-ytthkCCcCCCs
-ytthkCcccccs
-ytthkswssssa
-ytthkCwsssad
-ddddkswsssad
-DDDDk.ssaa..
+6B..........
+66BB........
+..6BBs......
+....Bosaaaa.
+...too..saa.
+...too...cC.
+...too...c..
+...too.CCcCs
+...too.wcccs
+...too.wCssa
+..ttoorwCsa.
+..ooorr.....
 """)
 
 draw("compass", """
@@ -815,31 +826,33 @@ twwwUUwwwwCh
 """)
 
 draw("brujula_rota", """
-....yttt....
-..yyWWWW....
-.ytWWaWW.n..
-.tWWWWaaWnh.
-yWWWWaRWaWWh
-tWWWWRRWWWWh
-tWWWakRWWWWh
-tWWas.WWWWCh
-.tWsaWWWWCV.
-.thWWWWWWCV.
-..thWWWWhV..
-....hhVV....
+....ttt.....
+..ttWWWk.Bb.
+.ttWWaWWk.B.
+.tWWWWWkWWB.
+tWWWWWkWWWWB
+tWaWWWDkWWaB
+tWWWWRRWkWWB
+tWWWRRWWWkWB
+.tWRRrWWWWB.
+.tBWWWaWWBb.
+..BBWWWWBb..
+....BBBb....
 """)
 
 draw("conch_horn", """
-........11..
-.....4.4mm1.
-...4.T5WmRm1
-..4TrTT5mRr1
-4WT5rT5WmRr1
-nTT5rT5TmRr1
-n5T6r6TTmRr1
-.565r665mRm1
-....r66.mmm.
-.....r..11..
+..1nn1......
+..T115..4...
+.lUlUUi45.4.
+111T4Ui5556.
+1mm1T4Ui5566
+1mRm1455Ui6.
+1mRRm15556..
+.1rRm15566..
+..1Rm15566..
+...1m1556...
+....11566...
+.....66.....
 """)
 
 draw("cuchillo_abuelo", """
@@ -849,12 +862,12 @@ draw("cuchillo_abuelo", """
 .......wCCsa
 ......wCCsa.
 ...y.wCCsa..
-...tyCCsa...
-..WytyCa....
-.WW4tth.....
-W4b4T.h.....
-44T4T.......
-.T55........
+...yyCCsa...
+....tyha....
+..bB.tyh....
+.bbBB.h.....
+bBtbb.......
+.pbp........
 """)
 
 draw("knife", """
@@ -873,18 +886,18 @@ wwCs........
 """)
 
 draw("fishing_line", """
-.CwwwCs.....
-CsaaaaCa....
-sCwCCssa....
-wwwwwCCs....
-lllllUUi....
-wwwwwCCskkk.
-lllllUUi...k
-wwwwwCCs...k
-lllllUUi..ss
-sCwCCssa.s.s
-.saaaad....s
-........ssss
+.....kkk....
+.CCCk...k...
+CnnDs....k..
+.CCs......w.
+wCCCs.....w.
+CllUU.....C.
+wCCCs..w..C.
+CllUU..C..C.
+wCCCs..CCsC.
+CllUU...ss..
+.CCs........
+CCssa.......
 """)
 
 draw("flare", """
@@ -903,18 +916,18 @@ RRrp........
 """)
 
 draw("flint_steel", """
-..CCssssa...
-.CsaaaaadD..
-.Cs.....sd..
-.sCs...sa...
-....y.......
-..y.wy..y...
-...ywwy.....
-....DsFa....
-...DsFaadD..
-..DdFaaddDq.
-.DddaadDDqq.
-..DDDDDqq...
+.....CCCCCs.
+....CCsssssa
+....Cs....sa
+.....ss..ss.
+............
+.y.ww.......
+..ywwy......
+.y.yy.y.....
+...WEEFF....
+.WWEEFFDDq..
+.EEFFDDDDqq.
+..FFDDDqqq..
 """)
 
 draw("gps", """
@@ -994,16 +1007,18 @@ XJNJK..XJNJK
 """)
 
 draw("inner_tube", """
-...adaadd...
-.dssaaaaddD.
-dsCsaaaaddDD
-dsad....ddDq
-dsa......dDq
-ddad....dDDq
-dddaaaadDDqq
-DddoodddDDqq
-.DdTodDDDqq.
-...DDDqqqq..
+.........Cs.
+....aadd.sa.
+..assaaadds.
+.asDDDDDDdd.
+asa......ddD
+sa........dD
+sa........dD
+da........dD
+dsa......ddD
+ddsaaaaaddDq
+.dda66ddDDq.
+...ddBDDqq..
 """)
 
 draw("camara_bici", """

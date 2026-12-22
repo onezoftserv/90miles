@@ -25,6 +25,11 @@ const LEAST_PIXELS: int = 80
 const LEAST_TONES: int = 4
 ## A person is 16 px wide by 28 tall (docs/ART_RULES.md): nothing one carries is taller than half of them.
 const PERSON_PX: int = 28
+## Where the ground shows through the middle of a tube: a ring reads by its hole, 6x3 px of it at least.
+const TUBE_HOLES: Dictionary[String, Rect2i] = {
+	"inner_tube": Rect2i(5, 7, 6, 3),
+	"camara_bici": Rect2i(5, 6, 6, 3),
+}
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
@@ -96,9 +101,15 @@ func test_none_is_flat_and_none_is_mostly_outline() -> void:
 
 func test_what_is_one_kind_of_thing_looks_like_one() -> void:
 	for pair: Array in [["agua_de_piscina", "agua_hervida"], ["chismosa", "chismosa_seca"], ["bidon", "botija"],
-			["bottle_note", "broken_bottle"], ["cloth", "gloves"], ["cloth", "jaba_amarrada"], ["fish_raw", "carnada_dormida"],
-			["charts", "cartas_de_caridad"], ["conch", "conch_horn"]]:
+			["broken_bottle", "rum"], ["cloth", "gloves"], ["cloth", "jaba_amarrada"], ["fish_raw", "carnada_dormida"],
+			["charts", "cartas_de_caridad"], ["conch", "conch_horn"], ["compass", "brujula_rota"]]:
 		assert_gte(_shared_tones(pair[0], pair[1]), 0.5, "%s and %s share their materials" % pair)
+
+
+func test_the_ground_shows_through_a_tube() -> void:
+	for id: String in TUBE_HOLES:
+		var hole: Rect2i = TUBE_HOLES[id]
+		assert_true(_image(id).get_region(hole).is_invisible(), "%s is open in the middle" % id)
 
 
 func test_raw_and_cooked_are_told_apart_by_colour() -> void:

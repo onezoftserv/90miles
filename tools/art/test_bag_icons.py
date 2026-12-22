@@ -31,8 +31,11 @@ class BagIconTests(unittest.TestCase):
             self.assertEqual(foot, (bag_icons.LOW_FOOT if len(rows) <= bag_icons.LOW else bag_icons.FOOT) + 1, name)
 
     def test_a_line_drawn_in_the_clear_stays_one_pixel(self):
-        steam = [(x, y) for y in range(5) for x in range(16) if bag_icons.icon("agua_hervida").alpha(x, y)]
-        self.assertEqual(len(steam), 6, "two wisps of three pixels, with no outline round them")
+        steam = [(x, y) for y in range(4) for x in range(16) if bag_icons.icon("agua_hervida").alpha(x, y)]
+        self.assertEqual(len(steam), 8, "two wisps of four pixels, with no outline round them")
+        for x, y in steam:
+            sides = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            self.assertTrue(any(side in steam for side in sides), f"{x},{y} hangs on to its wisp by a side")
 
     def test_uneven_rows_and_a_second_drawing_are_refused(self):
         with self.assertRaises(ValueError):
