@@ -1,0 +1,183 @@
+extends GutTest
+## la-sala-de-maquinas with exactly 1 player, offline, through the game shell on a journey whose second
+## stop is the shipwreck reef (island-generation "The flooded engine room"; art-pass "The drowned
+## engine"): the warning reads by the catwalk; the lone player's three dives over the engine raise the
+## outboard onto the catwalk, the notice row telling each and the engine drawn without it from then on;
+## the reef's tiger hears the first; and the lone player drags the outboard forward over the rotten
+## passage on all fours and out at the bow, with no plate gone.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const CARGUERO_SOLO: GDScript = preload("res://tests/unit/test_el_carguero_solo.gd")
+const PLAN: HullPlanData = preload("res://resources/hull_carguero.tres")
+const T := DataEnums.Terrain
+const CHAIN: StringName = &"wreck_freighter"
+const HULL: StringName = &"casco_carguero"
+const MOTOR: StringName = &"wreck_motor"
+const RUN_SEED: int = 3
+const LAND_S: float = 20.0
+const STEP_S: float = 0.1
+
+var settings_path: String = UserTmp.path("test_la_sala_de_maquinas_solo_settings.cfg")
+var shell: GameShell
+
+
+func before_each() -> void:
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+	Journey.use(CARGUERO_SOLO._carguero_journey())
+
+
+func after_each() -> void:
+	Journey.use(null)
+	WeatherManager.stop()
+	NetManager.leave()
+	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+# The lone player on the reef, stepped by the test; null when it was not reached.
+func _aboard() -> PlayerBody:
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	shell.seed_source = func() -> int: return RUN_SEED
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell.session.body(1).player_input.enabled = false
+	shell.island.with_creatures = false
+	shell.travel.travel(shell.travel.next_id())
+	await wait_until(func() -> bool: return shell.travel.history.current_id() == CHAIN and is_instance_valid(shell.island) and shell.island.layout.id == StringName("%s_2" % CHAIN), LAND_S)
+	if shell.travel.history.current_id() != CHAIN:
+		return null
+	var body := shell.session.body(1)
+	body.player_input.enabled = false
+	body.auto_advance = false
+	body.set_physics_process(false)
+	return body
+
+
+func _cell(at: Vector2i) -> Vector2i:
+	return PLAN.origin_from(shell.island.built.poi_cells[HULL]) + at
+
+
+# The lone player over the engine holding crouch (a dive) for `seconds`, then a breath.
+func _dive(body: PlayerBody, dive: HoleDive, seconds: float) -> void:
+	var bodies: Array[PlayerBody] = [body]
+	body.meters.energy = 100.0
+	body.global_position = IslandLayout.cell_center(dive.middle_cell)
+	body.velocity = Vector2.ZERO
+	body.intent = MoveIntent.create(Vector2.ZERO, false, true)
+	for i: int in roundi(seconds / STEP_S):
+		body.advance(STEP_S)
+		dive.watch(bodies, STEP_S)
+	body.intent = MoveIntent.create()
+	body.advance(STEP_S)
+	dive.watch(bodies, STEP_S)
+
+
+func test_the_warning_is_painted_by_the_catwalk() -> void:
+	var body: PlayerBody = await _aboard()
+	assert_not_null(body, "the lone player lands on the reef")
+	if body == null:
+		return
+	var at: Vector2i = _cell(PLAN.spot(&"maquinas"))
+	var found: IslandSign = null
+	for node: Node in shell.session.get_children():
+		if node is IslandSign and CreatureNav.cell_of((node as IslandSign).position) == at:
+			found = node as IslandSign
+	assert_not_null(found, "on the bulkhead over the aft passage")
+	if found == null:
+		return
+	assert_eq(found.look, &"pintada")
+	assert_string_contains(found.line("es"), "PÉGATE A LA PARED")
+	assert_string_contains(found.line("en"), "HUG THE WALL")
+
+
+func test_three_dives_raise_the_outboard_and_the_lone_player_drags_it_ashore() -> void:
+	var body: PlayerBody = await _aboard()
+	assert_not_null(body)
+	if body == null:
+		return
+	var dive := HoleDive.of(shell.session)
+	assert_not_null(dive, "the engine room keeps its dives")
+	if dive == null:
+		return
+	dive.set_physics_process(false)
+	var look := shell.island.get_node_or_null(NodePath(SandbarIsland.SHELTER_NAME)) as HullLook
+	look.step(0.0)
+	assert_eq(look.sunk_frame, 0, "the outboard shows through the water, chained on the engine")
+	var lines: DiveWatch = shell.hud.dive_watch
+	lines.step()
+	var keeper := HeavyLoads.of(shell.session)
+	var before: int = keeper.loads.size()
+	var sounds := shell.find_child("WorldSounds", true, false) as WorldSounds
+	assert_not_null(sounds)
+	sounds.step()
+	_dive(body, dive, 3.5)
+	assert_eq(dive.count, 1)
+	assert_true(sounds.played.has(&"deck_creak"), "the iron rings")
+	assert_eq(lines.last_line, "Un tirón más al motor (1/3). El hierro suena, y afuera alguien lo oye.")
+	_dive(body, dive, 3.5)
+	_dive(body, dive, 3.5)
+	assert_true(dive.raised)
+	assert_eq(lines.last_line, "¡Salió el motor! Quedó en la pasarela. Sal del agua, que ahí viene la Jefa.")
+	look.step(0.0)
+	assert_eq(look.sunk_frame, 1, "and the engine is drawn without it")
+	assert_eq(keeper.loads.size(), before + 1)
+	if keeper.loads.size() != before + 1:
+		return
+	var outboard: HeavyLoad = keeper.loads[before]
+	assert_eq(outboard.item_id, MOTOR)
+	assert_eq(PLAN.room_at(CreatureNav.cell_of(outboard.position) - _cell(Vector2i.ZERO)), &"pasarela", "on the catwalk")
+	# Forward to the bow, on all fours, alone.
+	var deck := DeckKeeper.of(shell.session)
+	body.global_position = outboard.global_position + Vector2.LEFT * 6.0
+	body.intent = MoveIntent.create()
+	body.advance(STEP_S)
+	keeper.advance(STEP_S)
+	body.intent = MoveIntent.create(Vector2.LEFT, false, true, true)
+	var steps: int = 0
+	while CreatureNav.cell_of(outboard.global_position).x > _cell(Vector2i(4, 0)).x and steps < 3000:
+		body.meters.energy = 100.0
+		body.advance(STEP_S)
+		keeper.advance(STEP_S)
+		deck.advance(STEP_S)
+		steps += 1
+	assert_lte(CreatureNav.cell_of(outboard.global_position).x, _cell(Vector2i(4, 0)).x, "through the passage and into the camp")
+	assert_eq(deck.broken.size(), 0, "no plate gave under them")
+	gut.p("dragged in %.0f s" % (steps * STEP_S))
+
+
+func test_the_reefs_tiger_hears_the_first_pull() -> void:
+	# The fifth island of the run, where the reef's boss lives.
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	var session: CoopSession = shell.session
+	session.world_state["run_seed"] = RUN_SEED
+	var reef: GeneratedIsland = IslandSource.generated_island(GameState.content.get_entry(&"chains", CHAIN) as ChainData, 5, RUN_SEED, GameState.content)
+	session.travel_to(CHAIN, 5, reef.island_hash, {1: {"health": 100.0, "energy": 100.0}}, 0.0)
+	await wait_process_frames(2)
+	var body := session.body(1)
+	body.player_input.enabled = false
+	body.auto_advance = false
+	body.set_physics_process(false)
+	var spawner := session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	var tigers: Array[Creature] = spawner.creatures(&"el_tigre")
+	assert_eq(tigers.size(), 1, "the reef's boss is out there")
+	var dive := HoleDive.of(session)
+	assert_not_null(dive)
+	if tigers.is_empty() or dive == null:
+		return
+	var tiger: Creature = tigers[0]
+	dive.set_physics_process(false)
+	tiger.set_physics_process(false)
+	_dive(body, dive, 2.0)
+	assert_eq(tiger.prowl_range(), 0.0, "a dive too short to pull makes no noise")
+	_dive(body, dive, 3.5)
+	assert_eq(dive.count, 1)
+	assert_eq(CreatureNav.cell_of(tiger.nest), dive.middle_cell, "the engine room is hers now")
+	assert_eq(tiger.prowl_range(), dive.poi.dive_calls_range_tiles)
+	assert_true(tiger.world.nav.joined(tiger.data.keep_off_shore_tiles, CreatureNav.cell_of(tiger.position), dive.middle_cell), "and she can get there")

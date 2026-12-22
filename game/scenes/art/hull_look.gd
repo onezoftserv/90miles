@@ -10,6 +10,8 @@ extends Node2D
 ## - The walls (`wall_sheet`, `lip` pixels of margin over the plan's first row) are drawn in one strip a
 ##   plan row, sorted by that row's back edge: a wall covers the feet of whoever stands behind it and
 ##   is covered by whoever stands in front, and what hangs on it (a sign on its cell) is drawn over it.
+## - The drowned engine (`sunk_sheet`) shows through the water at the plan's spot `motor`, with the outboard
+##   chained on it until the party's dives raise it (la-sala-de-maquinas).
 ## - Whatever else the scene holds (the camp's tarp, the deckhouse) sorts by its own position.
 
 const TILE: int = IslandLayout.TILE
@@ -20,6 +22,8 @@ const HOLE_FRAME: int = 3
 ## A loaded plate shakes this many pixels, this many times a second.
 const SHAKE_PX: float = 1.0
 const SHAKE_HZ: float = 14.0
+## The plan's spot of what `sunk_sheet` draws.
+const SUNK_SPOT: StringName = &"motor"
 
 @export var plan: HullPlanData = null
 ## The plan's first cell from this node, in pixels.
@@ -30,6 +34,10 @@ const SHAKE_HZ: float = 14.0
 @export var lip: int = 5
 ## 16x16 frames: WHOLE_FRAMES whole rotten plates, one bent under a weight, one gone.
 @export var plate_sheet: Texture2D = null
+## la-sala-de-maquinas: the engine at the bottom of the engine room in two frames, with its prize on it and
+## without, and the water's colour over it.
+@export var sunk_sheet: Texture2D = null
+@export var sunk_tint: Color = Color(0.62, 0.75, 0.9, 0.7)
 ## The shade a wall casts on the ground south of it.
 @export var shade: Color = Color(0.13, 0.125, 0.2, 0.4)
 @export var shade_px: float = 4.0
@@ -37,6 +45,11 @@ const SHAKE_HZ: float = 14.0
 ## The island's deck keeper, handed over by the island as it furnishes the session; null before (and
 ## in a capture with no session), when no plate is loaded.
 var deck: DeckKeeper = null
+## la-sala-de-maquinas: the island's keeper of the engine room's dives, handed over the same way; null
+## before, when what it raises still lies there.
+var dive: HoleDive = null
+## The frame of `sunk_sheet` shown, for tests; -1 with no engine.
+var sunk_frame: int = -1
 ## The strips by plan row, for tests.
 var strips: Dictionary[int, Node2D] = {}
 ## What each rotten plate shows, by plan cell (a frame of `plate_sheet`), for tests.
@@ -93,8 +106,12 @@ func step(delta: float) -> void:
 				elif ground.terrain_at(cell) == DataEnums.Terrain.ROTTEN_DECK:
 					now[Vector2i(x, y)] = LOADED_FRAME if loaded.has(cell) else posmod(x * 3 + y, WHOLE_FRAMES)
 	var shaking: bool = now.values().has(LOADED_FRAME)
-	if now != plates or shaking or _shaking:
+	var sunk: int = -1
+	if sunk_sheet != null and plan.spot(SUNK_SPOT) != HullPlanData.NO_CELL:
+		sunk = 1 if is_instance_valid(dive) and dive.raised else 0
+	if now != plates or shaking or _shaking or sunk != sunk_frame:
 		plates = now
+		sunk_frame = sunk
 		_floor.queue_redraw()
 	_shaking = shaking
 
@@ -107,6 +124,10 @@ func origin_cell() -> Vector2i:
 func _draw_floor() -> void:
 	if floor_sheet != null:
 		_floor.draw_texture(floor_sheet, hull_offset)
+	if sunk_frame >= 0:
+		var frame_size := Vector2(sunk_sheet.get_width() / 2.0, sunk_sheet.get_height())
+		var middle: Vector2 = hull_offset + (Vector2(plan.spot(SUNK_SPOT)) + Vector2(0.5, 0.5)) * TILE
+		_floor.draw_texture_rect_region(sunk_sheet, Rect2((middle - frame_size / 2.0).round(), frame_size), Rect2(Vector2(sunk_frame * frame_size.x, 0), frame_size), sunk_tint)
 	for cell: Vector2i in plates:
 		var frame: int = plates[cell]
 		var at: Vector2 = hull_offset + Vector2(cell * TILE)
