@@ -19,6 +19,7 @@ A standing NPC is one figure (`NpcBody`) with a talk point, placed by the host f
 - **D7. They remember by a run flag.** `balseros_robados` closes their trade, favour and small talk everywhere, and hides the pile on later islands. They do not call the patrol: people without papers do not call the guard.
 - **D8. The credits.** Helped and never robbed: a line in every ending with an arrival. Robbed: another line, in every ending.
 - **D9. Every peer.** The host sends the camp whole (looks, spots, goods, robbed) to every peer and to a joiner; a trip is one message with its path, and each peer walks the mate itself. A joiner sees a mate under way at its spot.
+- **D10. Bands.** Careful solo (attentive, sight 11), seeds 1 to 20, against main: 11 won with and without the camp, the same seeds; 19 of the 20 runs are the same second for second, and seed 19 only spends its fourth stay differently and loses to thirst either way. Four players, seeds 1 to 4: identical. The bot neither trades, helps nor robs, so this measures only the competing: two units each stay do not move it.
 
 ## References
 
