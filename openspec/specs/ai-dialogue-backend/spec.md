@@ -1,7 +1,7 @@
 # ai-dialogue-backend
 
 ## Purpose
-AWS backend that generates dialogue for important NPCs and found texts with Claude Haiku 4.5 on Bedrock.
+AWS backend that generates dialogue for important NPCs and found texts with Claude Haiku 4.5 on Bedrock. Planned for v3 (owner, 2026-12-22): v1 and v2 ship handwritten lines and call no backend.
 
 ## Requirements
 
@@ -56,9 +56,9 @@ Per API key: 60 requests/min, 2,000/day. Lambda timeout 6 s. Target cost ≤ $0.
 - THEN the request is rejected by the rate limit
 
 ### Requirement: Voice
-A separate offline tool (`tools/gen_voice.py`) SHALL pre-generate Chatterbox audio for all handwritten lines. Runtime TTS for AI lines (Kokoro) is a stretch goal behind a flag; v1 shows text with a short voice "grunt" clip per emotion.
+A separate offline tool (`tools/gen_voice.py`) SHALL pre-generate Chatterbox audio for all handwritten lines. Runtime TTS for AI lines (Kokoro) is a stretch goal behind a flag; without it an AI line shows its text with a short voice "grunt" clip per emotion.
 
-#### Scenario: AI line in v1
+#### Scenario: AI line without runtime TTS
 - GIVEN the runtime TTS flag is off
 - WHEN an AI-generated line with an emotion is shown
 - THEN the text is displayed with that emotion's short voice "grunt" clip and no synthesized speech

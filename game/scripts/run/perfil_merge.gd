@@ -5,7 +5,7 @@ extends RefCounted
 ## played together (the same seed: the owner's two windows, host and client) counts once.
 
 ## Ids kept for good, or put on and off: what one side added is added, what it took out goes.
-const LISTS: Array[StringName] = [&"read_lines", &"album_seen", &"album_noted", &"album_killed", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings"]
+const LISTS: Array[StringName] = [&"read_lines", &"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings"]
 const COUNTS: Array[StringName] = [&"runs", &"landings", &"puntos", &"experiencia_level"]
 const TABLES: Array[StringName] = [&"counts", &"carried_xp", &"boost_ranks"]
 ## Kept apart from the rest, which are the last writer's when it changed them.

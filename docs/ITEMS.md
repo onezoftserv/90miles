@@ -208,15 +208,15 @@ See `GAME_DESIGN.md` §14 for unlocks. Each is one inventory slot and cannot be 
 
 ## Found texts (16 types)
 
-Readable items. Important ones (marked AI) are generated per run.
+Readable items. Important ones (marked AI) are generated per run in v3; until then every text is handwritten (HW).
 
 | Text | Where | AI |
 | --- | --- | --- |
-| La libreta de Ramón | Beside him on island 3. Built by `los-papeles-que-faltan` (2026-12-22): `libreta_ramon`, four rafts he sold rope to, the next one a read | AI (v2); HW now |
-| El diario del Período Especial | Camp ruins. Built by `el-diario-y-el-sobre` (2026-12-15): `diario_periodo_especial`, beside the mangrove's old camp on its hardwood hammock, once a run; four handwritten days, one a read, in order | AI (v2); HW now |
-| Las cartas de la Yuma | El ahogado, on the shore by the wreck. Built by `el-ahogado` (2026-12-22): `cartas_de_la_yuma`, given by either choice at the drowned man, once a run; five handwritten pages read in order | AI (v2); HW now |
-| La lista | Lighthouse wall. Built by `los-papeles-que-faltan` (2026-12-22): `la_lista`, a copy of the names, by the tower, read whole | AI (v2); HW now |
-| Bottle note | Any beach. Built by `las-botellas` (2026-12-16): `bottle_note`, *Una botella con papeles*, beside the flotsam line of the first generated island, once a run; four handwritten papers in four hands, the next one a read (ninety miles, the cousin carried to Carolina, the packing list, the curse at the current) | AI (v2); HW now |
+| La libreta de Ramón | Beside him on island 3. Built by `los-papeles-que-faltan` (2026-12-22): `libreta_ramon`, four rafts he sold rope to, the next one a read | AI (v3); HW now |
+| El diario del Período Especial | Camp ruins. Built by `el-diario-y-el-sobre` (2026-12-15): `diario_periodo_especial`, beside the mangrove's old camp on its hardwood hammock, once a run; four handwritten days, one a read, in order | AI (v3); HW now |
+| Las cartas de la Yuma | El ahogado, on the shore by the wreck. Built by `el-ahogado` (2026-12-22): `cartas_de_la_yuma`, given by either choice at the drowned man, once a run; five handwritten pages read in order | AI (v3); HW now |
+| La lista | Lighthouse wall. Built by `los-papeles-que-faltan` (2026-12-22): `la_lista`, a copy of the names, by the tower, read whole | AI (v3); HW now |
+| Bottle note | Any beach. Built by `las-botellas` (2026-12-16): `bottle_note`, *Una botella con papeles*, beside the flotsam line of the first generated island, once a run; four handwritten papers in four hands, the next one a read (ninety miles, the cousin carried to Carolina, the packing list, the curse at the current) | AI (v3); HW now |
 | Reply bottle (to your own note) | Later island | AI |
 | Wall slogan | Bunkers, wrecks. Built as island signs (the coast cay's post, the fishing village) and the consignas walls; none quotes a real person (`las-botellas`, 2026-12-16, swapped the post's one that did for the gusano slogan and its reply) | HW |
 | Radio fragment | Radio + battery. Built by `la-onda-corta` (2026-12-15): four broadcasts on the cave's radio data (`pois/cueva_de_la_radio.tres`), heard and never carried: each listener within 8 tiles reads it on the note label, 10 Ánimo the first hearing of a stay | HW |

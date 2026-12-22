@@ -71,7 +71,8 @@ const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, AL
 ## the profile goes here too.
 const FIELDS: Array[StringName] = [
 	&"last_line_es", &"last_line_en", &"read_lines", &"cruz_layout", &"cruz_index", &"cruz_cell", &"cruz_line", &"won",
-	&"album_seen", &"album_noted", &"album_killed", &"experiencia_level", &"runs", &"landings", &"best_island", &"best_mile",
+	&"album_seen", &"album_noted", &"album_killed", &"places", &"experiencia_level", &"runs", &"landings", &"best_island",
+	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
 	&"run_log", &"plants", &"looks", &"endings", &"run_key",
 ]
@@ -95,6 +96,8 @@ var won: bool = false
 var album_seen: PackedStringArray = []
 var album_noted: PackedStringArray = []
 var album_killed: PackedStringArray = []
+## este-lugar: the places told so far, by POI id.
+var places: PackedStringArray = []
 ## la-experiencia: the Experiencia level the next run starts at (0..max), and the runs this install
 ## finished (every player dead, returned or landed), the landings among them and the furthest
 ## island any of them reached.
@@ -190,6 +193,7 @@ static func _load(file_path: String) -> Perfil:
 	made.album_seen = _ids(config.get_value(ALBUM_SECTION, "seen", PackedStringArray()))
 	made.album_noted = _ids(config.get_value(ALBUM_SECTION, "noted", PackedStringArray()))
 	made.album_killed = _ids(config.get_value(ALBUM_SECTION, "killed", PackedStringArray()))
+	made.places = _ids(config.get_value(ALBUM_SECTION, "places", PackedStringArray()))
 	made.experiencia_level = Experiencia.clamp_level(_count(config.get_value(EXPERIENCIA_SECTION, "level", 0)))
 	made.runs = _count(config.get_value(EXPERIENCIA_SECTION, "runs", 0))
 	made.landings = mini(_count(config.get_value(EXPERIENCIA_SECTION, "landings", 0)), made.runs)
@@ -402,6 +406,8 @@ func _to_config() -> ConfigFile:
 		config.set_value(ALBUM_SECTION, "noted", album_noted)
 	if not album_killed.is_empty():
 		config.set_value(ALBUM_SECTION, "killed", album_killed)
+	if not places.is_empty():
+		config.set_value(ALBUM_SECTION, "places", places)
 	if runs > 0 or experiencia_level > 0:
 		config.set_value(EXPERIENCIA_SECTION, "level", experiencia_level)
 		config.set_value(EXPERIENCIA_SECTION, "runs", runs)
@@ -568,6 +574,15 @@ func keep_killed(ids: Array[StringName]) -> int:
 	if fresh > 0:
 		save()
 	return fresh
+
+
+## este-lugar: keeps the place `id` as told and saves. False when it was already kept.
+func keep_place(id: StringName) -> bool:
+	return _keep(&"places", id)
+
+
+func knows_place(id: StringName) -> bool:
+	return places.has(String(id))
 
 
 func has_seen(id: StringName) -> bool:
