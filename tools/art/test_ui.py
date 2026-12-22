@@ -49,7 +49,7 @@ class RealKit(UiBase):
             "ramp_health": (1, 5), "ramp_thirst": (1, 5), "ramp_hunger": (1, 5), "ramp_heat": (1, 5),
             "ramp_energy": (1, 5), "ramp_morale": (1, 5), "digits_3x5": (60, 14),
             "eye_open_plate": (11, 7), "boat_chip_day": (9, 7), "boat_chip_night": (9, 7),
-            "boat_chip_outline": (9, 7), "title_raft": (160, 44), "app_icon": (64, 64),
+            "boat_chip_outline": (9, 7), "title_raft": (352, 108), "app_icon": (64, 64),
         }
         self.assertEqual(set(sizes), set(self.images))
         for name, size in sizes.items():
@@ -268,6 +268,19 @@ class Kinds(UiBase):
             out = pathlib.Path(root) / "out"
             self.assertNotEqual(self.run_cli(recipe, out), 0)
             self.assertFalse(out.exists() and any(out.iterdir()))
+
+    def test_a_painted_picture_is_copied_or_refused(self):
+        allowed = palette.load_palette()
+        whole = ui.build(ui.load_recipe(), allowed)["title_raft"]
+        self.assertEqual(whole, png.read_png(ui.FIXES / "title_raft.png"))
+        piece = {"name": "p", "kind": "painted", "size": [8, 8], "source": "title_raft.png"}
+        with self.assertRaisesRegex(ui.UiError, "not 8x8"):
+            ui.build({"pieces": [piece]}, allowed)
+        for pixel in ((18, 52, 86, 255), (255, 255, 255, 128)):
+            image = png.blank(1, 1)
+            image.set(0, 0, pixel)
+            with self.assertRaisesRegex(ui.UiError, "whole master palette colour"):
+                ui.check_painted("p", image, allowed)
 
     def test_the_meter_ramps(self):
         # hud-window-kit design D4: rows highlight, base x3, shade, per meter.

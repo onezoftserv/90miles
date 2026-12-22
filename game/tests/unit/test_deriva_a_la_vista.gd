@@ -230,7 +230,7 @@ func test_the_launch_sails_on_its_own_mended_deck() -> void:
 	assert_true(deck.visible)
 	assert_eq(deck.frame_name, StructureArt.RAFT_WHOLE)
 	assert_eq(deck.texture, launch.get_frame_texture(StructureArt.RAFT_WHOLE, 0), "the mended launch, not the fishing boat")
-	assert_eq(deck.texture.get_size(), Vector2(64, 32))
+	assert_eq(deck.texture.get_size(), Vector2(96, 80), "a boat's frame, the 4x2 deck in its middle")
 	var boat := CrossingRig.make(self, &"fishing_boat", 1, 100.0, 60.0)
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	var boat_deck := boat.get_node("Deck") as CrossingDeck

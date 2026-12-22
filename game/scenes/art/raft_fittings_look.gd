@@ -6,9 +6,10 @@ extends Node2D
 ## - the defensas' tube fenders on both edges (the right one mirrored);
 ## - the clavazón's nailed planks at the near corners;
 ## - lo-pesao's drum lashed at the stern and relleno-de-goma's tube under the bow.
-## It reads its parent each frame: a beached Raft (its look stands bottom-centre on the raft's
-## origin, so the 64x32 raft's centre is 16 px up, leaning toward land as the raft's look leans), or
-## a Crossing (the deck's centre, nothing once
+## la-balsa-de-verdad: the toldo and the tube under the bow stand behind the deck (BEHIND), so a swimmer
+## north of it is seen before them.
+## It reads its parent each frame: a beached Raft (the middle of the raft's own picture, which stands
+## bottom-centre on the raft's origin and leans toward land), or a Crossing (the deck's centre, nothing once
 ## it sank). Drawing only: it never writes the raft or the crossing, and each peer draws the
 ## fittings it holds. It names neither class, so loading it loads neither scene.
 
@@ -17,16 +18,20 @@ const ART: SpriteFrames = preload("res://assets/art/structures/raft_fittings_fra
 ## Fitting id -> [its look in ART, its spots from the raft's centre]. A fitting with no entry draws
 ## nothing. (vela-de-lona's sail has no entry: at sea its mast point draws it.)
 const PIECES: Dictionary = {
-	&"raft_toldo": [&"toldo", [Vector2(0.0, -6.0)]],
-	&"raft_defensas": [&"defensa", [Vector2(-30.0, 2.0), Vector2(30.0, 2.0)]],
-	&"raft_clavazon": [&"clavazon", [Vector2(-18.0, 8.0), Vector2(18.0, 8.0)]],
-	&"raft_tanque": [&"tanque", [Vector2(0.0, 10.0)]],
-	&"raft_relleno": [&"relleno", [Vector2(0.0, -12.0)]],
+	&"raft_toldo": [&"toldo", [Vector2(0.0, -37.0)]],
+	&"raft_defensas": [&"defensa", [Vector2(-40.0, -5.0), Vector2(40.0, -5.0)]],
+	&"raft_clavazon": [&"clavazon", [Vector2(-26.0, 13.0), Vector2(26.0, 13.0)]],
+	&"raft_tanque": [&"tanque", [Vector2(0.0, 20.0)]],
+	&"raft_relleno": [&"relleno", [Vector2(0.0, -24.0)]],
 }
 ## The looks drawn mirrored on the right of the deck.
 const MIRRORED: Array[StringName] = [&"defensa"]
-## A beached raft's centre from its origin.
-const ISLAND_CENTER: Vector2 = Vector2(0.0, -16.0)
+## The looks drawn behind the deck, and how far under the rest: beneath the crossing's deck (-20) and a
+## swimmer under its edge (-21), over the sea.
+const BEHIND: Array[StringName] = [&"toldo", &"relleno"]
+const BEHIND_Z: int = -3
+## Over a beached raft and under whoever is on it (StructureLook.UNDERFOOT_Z).
+const ISLAND_Z: int = -2
 
 var _shown: Array[StringName] = []
 var _sprites: Array[Sprite2D] = []
@@ -54,7 +59,8 @@ func step() -> void:
 		if vessel is VesselIntegrity and (vessel as VesselIntegrity).intact():
 			fitted.assign(source.get(&"fittings"))
 	else:
-		position = ISLAND_CENTER + _lean(source)
+		position = _island_center(source)
+		z_index = ISLAND_Z
 		if source.get(&"fittings") is Array:
 			fitted.assign(source.get(&"fittings"))
 	if fitted == _shown:
@@ -63,15 +69,18 @@ func step() -> void:
 	_rebuild()
 
 
-# The beached raft leans toward land by its look offset (art-terrain-polish C14), read from the same
-# terrain and data the raft's own look reads, so the fittings sit on the raft as it is drawn.
-func _lean(source: Node) -> Vector2:
-	if not source is Node2D:
-		return Vector2.ZERO
-	var session := CoopSession.of(source)
-	var terrain: TerrainQuery = session.terrain if session != null else TerrainQuery.new()
-	var cell := Vector2i(((source as Node2D).position / float(IslandLayout.TILE)).floor())
-	return StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, StructureArt.land_side(terrain, cell))
+# The middle of a beached raft's picture: it leans toward land by its look offset (art-terrain-polish C14),
+# read from the same terrain and data the raft's own look reads, so the fittings sit on the raft as it is
+# drawn.
+func _island_center(source: Node) -> Vector2:
+	var data := StructureArtData.standard()
+	var size: Vector2 = data.raft.get_frame_texture(StructureArt.RAFT_WHOLE, 0).get_size()
+	var side: int = 0
+	if source is Node2D:
+		var session := CoopSession.of(source)
+		var terrain: TerrainQuery = session.terrain if session != null else TerrainQuery.new()
+		side = StructureArt.land_side(terrain, Vector2i(((source as Node2D).position / float(IslandLayout.TILE)).floor()))
+	return StructureArt.frame_offset(size) + size / 2.0 + data.look_offset(StructureArt.KIND_RAFT, side)
 
 
 ## The fitting frames on show, for tests.
@@ -101,5 +110,6 @@ func _rebuild() -> void:
 			sprite.position = spot
 			sprite.flip_h = MIRRORED.has(look) and (spot as Vector2).x > 0.0
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sprite.z_index = BEHIND_Z if BEHIND.has(look) else 0
 			add_child(sprite)
 			_sprites.append(sprite)

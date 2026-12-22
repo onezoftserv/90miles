@@ -258,7 +258,7 @@ func test_the_rowboat_has_its_own_sheets() -> void:
 	for name: StringName in [StructureArt.RAFT_WHOLE, StructureArt.RAFT_WORN, StructureArt.RAFT_BREAKING]:
 		assert_true(deck.has_animation(name), name)
 		if deck.has_animation(name):
-			assert_eq(deck.get_frame_texture(name, 0).get_size(), Vector2(64, 32), "the raft's cell")
+			assert_eq(deck.get_frame_texture(name, 0).get_size(), Vector2(96, 80), "a boat's frame, the 4x2 deck in its middle")
 
 
 func test_the_rowboat_rides_out_a_squall_with_nobody_thrown_off() -> void:

@@ -15,17 +15,29 @@ const ART: SpriteFrames = preload("res://assets/art/structures/raft_sail_frames.
 const ART_FOOT_PX: float = 0.0
 ## Below the riders, above the deck and its fittings.
 const MAST_Z: int = -18
+## la-balsa-de-verdad: the cloth hangs on the far side of the mast, under the deck's own z and under a
+## swimmer at its north edge, so a sail as wide as the raft never hides a head in the water.
+const CLOTH_Z: int = -22
+## The cloth of a look is its frame's name with this after it.
+const CLOTH: String = "_cloth"
 
 var crossing: Crossing = null
 var sail: CrossingSail = null
 var is_seat: bool = false
 
 var _drawn: StringName = &""
+var _cloth: Node2D = null
 
 
 func _ready() -> void:
-	if not is_seat:
-		z_index = MAST_Z
+	if is_seat:
+		return
+	z_index = MAST_Z
+	_cloth = Node2D.new()
+	_cloth.name = &"Cloth"
+	_cloth.z_index = CLOTH_Z - MAST_Z
+	_cloth.draw.connect(_draw_cloth)
+	add_child(_cloth)
 
 
 func _physics_process(_delta: float) -> void:
@@ -40,6 +52,7 @@ func _physics_process(_delta: float) -> void:
 	elif _drawn != look():
 		_drawn = look()
 		queue_redraw()
+		_cloth.queue_redraw()
 
 
 func usable_by(by: Node) -> bool:
@@ -71,11 +84,21 @@ func _lone_rider() -> PlayerBody:
 
 
 func _draw() -> void:
+	if _stands():
+		PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+# The yard and its cloth, behind the mast.
+func _draw_cloth() -> void:
+	if _stands():
+		PropLook.draw(_cloth, ART, StringName(String(look()) + CLOTH), ART_FOOT_PX)
+
+
+# Whether there is a mast to draw: a sail aboard a vessel still afloat.
+func _stands() -> bool:
 	if is_seat or sail == null or sail.state == CrossingSail.State.NONE:
-		return
-	if is_instance_valid(crossing) and not crossing.integrity.intact():
-		return
-	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+		return false
+	return not is_instance_valid(crossing) or crossing.integrity.intact()
 
 
 ## The sail's frame for its state: set, furled, ripped or burnt (none when there is no sail).

@@ -18,6 +18,8 @@ Piece kinds ("pieces" is a list of objects with a "name" and a "kind"):
 - box: {size, outline, fill, tick?: {colour, pixels: [[x, y], ...]}}: a checkbox; ring 0 outline
   with the 4 outer corners transparent, fill inside, an optional tick over it.
 - icon: {size, layers: [{colour, rows: ["#..", ...]}, ...]}: ASCII masks drawn in order, "#" paints.
+- painted: {size, source}: a picture whole in tools/art/fixes/ui/ (the title screen's raft, painted by
+  title_raft.py), copied when its size, its colours and its alpha are right.
 - ramp: {highlight, base, shade}: a 1x5 strip, rows [highlight, base, base, base, shade].
 - digits: {colours: [...], outline, glyphs?: {char: [5 rows of 3]}}: a strip of 12 cells (the glyph
   order "0123456789-=") of 5x7 pixels, one row of cells per colour. The 3x5 glyph sits at the
@@ -41,6 +43,7 @@ import png  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_RECIPE = HERE / "ui_kit.json"
 DEFAULT_OUT = palette.ART / "ui"
+FIXES = HERE / "fixes" / "ui"
 COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 GLYPH_ORDER = "0123456789-="
 CELL_W, CELL_H = 5, 7
@@ -207,6 +210,14 @@ def draw_icon(piece):
     return image
 
 
+def draw_painted(piece):
+    w, h = size_of(piece)
+    image = png.read_png(FIXES / need(piece, "source"))
+    if (image.width, image.height) != (w, h):
+        raise UiError(f"piece {piece['name']!r}: {piece['source']} is {image.width}x{image.height}, not {w}x{h}")
+    return image
+
+
 def draw_ramp(piece):
     highlight, base, shade = (rgba(need(piece, k)) for k in ("highlight", "base", "shade"))
     image = png.blank(1, 5)
@@ -241,8 +252,18 @@ def draw_digits(piece):
 
 DRAWERS = {
     "window": draw_window, "tab": draw_tab, "selected": draw_selected, "focus": draw_focus,
-    "box": draw_box, "icon": draw_icon, "ramp": draw_ramp, "digits": draw_digits,
+    "box": draw_box, "icon": draw_icon, "painted": draw_painted, "ramp": draw_ramp, "digits": draw_digits,
 }
+
+
+def check_painted(name, image, allowed):
+    """Raises UiError when a painted picture holds a colour outside the palette or a half-clear pixel."""
+    allowed = {tuple(c[:3]) for c in allowed}
+    for y in range(image.height):
+        for x in range(image.width):
+            pixel = image.get(x, y)
+            if pixel[3] not in (0, 255) or pixel[3] and pixel[:3] not in allowed:
+                raise UiError(f"piece {name!r}: pixel ({x}, {y}) is not a whole master palette colour")
 
 
 def load_recipe(path=DEFAULT_RECIPE):
@@ -268,6 +289,8 @@ def build(recipe, allowed):
         if kind not in DRAWERS:
             raise UiError(f"piece {name!r}: unknown kind {kind!r}")
         images[name] = DRAWERS[kind](piece)
+        if kind == "painted":
+            check_painted(name, images[name], allowed)
     return images
 
 

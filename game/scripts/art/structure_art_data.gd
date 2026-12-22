@@ -22,22 +22,22 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var fire: SpriteFrames
 ## CATCHER_EMPTY and CATCHER_WATER.
 @export var rain_catcher: SpriteFrames
-## RAFT_WHOLE, RAFT_WORN and RAFT_BREAKING, 64x32 each.
+## RAFT_WHOLE, RAFT_WORN and RAFT_BREAKING, 96x64 each, the 64x32 deck in the middle (DeckArt).
 @export var raft: SpriteFrames
 ## The almendrón on its drums on the crossing (vessel-car-board): the raft's three frames, 64x32.
 @export var car: SpriteFrames
 ## One rider's board on the crossing (vessel-car-board): the raft's three frames, 16x32, nose north.
 @export var board: SpriteFrames
 ## The fishing boat's open deck on the crossing (route sightings art pass): the raft's three frames,
-## 64x32, bow toward +x.
+## 96x80, bow north, the way it sails (la-balsa-de-verdad).
 @export var boat: SpriteFrames
 ## deriva-a-la-vista: a route's own deck on the crossing, by route id, over its vessel's (the mended
-## launch of wreck_repair over the fishing boat's deck): the raft's three frames, 64x32.
+## launch of wreck_repair over the fishing boat's deck): the raft's three frames, 96x80, bow north.
 @export var route_decks: Dictionary[StringName, SpriteFrames] = {}
-## La Vieja's back on the crossing: the raft's three frames, 64x32, head toward +x; worn and breaking
+## La Vieja's back on the crossing: the raft's three frames, 128x112, head north; worn and breaking
 ## are her tiring (lower in the water, scratched, then cracked and barnacled).
 @export var turtle: SpriteFrames
-## el-cajon: the cajón's LOCKER_EMPTY, LOCKER_STOCKED and LOCKER_FULL, 16x16.
+## el-cajon: the cajón's LOCKER_EMPTY, LOCKER_STOCKED and LOCKER_FULL, 24x24.
 @export var raft_locker: SpriteFrames
 ## el-cajon: the fogón's FIRE_LIT (a 3-frame flicker) and FIRE_OUT, 16x16.
 @export var raft_stove: SpriteFrames
@@ -63,6 +63,9 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 ## the structure, its interactable and its prompt stay on the origin, and the crossing deck never
 ## reads this.
 @export var look_offsets: Dictionary[StringName, Vector2] = {}
+## la-balsa-de-verdad: the kinds that lie under everybody's feet: a deck is walked on, so whoever is on it
+## or beside it is drawn over it, never behind it, and so is what lies on it.
+@export var underfoot: Array[StringName] = []
 ## la-marca: the tide mark's notched stone, 16x16 (TideKeeper draws its waterline over it).
 @export var tide_mark: Texture2D
 ## la-marca: the cave's low-tide chamber, dry on the first row and flooded on the second. el-farallon: 16
@@ -109,6 +112,23 @@ func look_offset(kind: StringName, side: int) -> Vector2:
 ## The shadow of `kind` showing `frame`: the frame's own, else the kind's; -1 for none.
 func shadow_for(kind: StringName, frame: StringName) -> int:
 	return frame_shadows.get(frame, shadows.get(kind, -1))
+
+
+## The deck a crossing of `route` draws: the route's own (deriva-a-la-vista: the mended launch), else its
+## vessel's.
+func deck_frames(route: RouteData) -> SpriteFrames:
+	if route == null:
+		return null
+	if route_decks.has(route.id):
+		return route_decks[route.id]
+	match route.vessel:
+		DataEnums.Vessel.CAR:
+			return car
+		DataEnums.Vessel.BOAT:
+			return boat
+		DataEnums.Vessel.TURTLE:
+			return turtle
+	return raft
 
 
 ## The stages of the site of `recipe_id`, or null for a stake marker.

@@ -13,7 +13,7 @@ enum Size {
 	SMALL,
 	## 23x5: a downed or dead player lying along the ground (art-sprite-polish D8).
 	LYING,
-	## 30x11: a raft, or its half-built site, resting on the sand (art-terrain-polish D3).
+	## 84x22: a raft, or its half-built site, resting on the sand (art-terrain-polish D3).
 	WIDE,
 	## 64x12, 86x14 and 132x16: a shack or a tower, a house, the hotel (a-la-medida).
 	SHACK,

@@ -11,8 +11,7 @@ extends GutTest
 ##   walking past it is drawn in front of it from the south and behind it from the north.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-const RAFT_SHEET: String = "res://assets/art/structures/raft.png"
-const RAFT_CELL: Vector2i = Vector2i(64, 32)
+const RAFT_DECK: Vector2i = Vector2i(64, 32)
 const TILE: float = 16.0
 const NIGHT_S: float = 430.0
 var settings_path: String = UserTmp.path("test_guardacostas_art_settings.cfg")
@@ -74,16 +73,11 @@ func test_three_soldier_looks_dealt_by_the_number_in_the_node_name() -> void:
 	assert_ne(three[0], three[2])
 
 
-# Spec "The boat is bigger than the raft".
-func test_every_hull_frame_is_wider_and_taller_than_every_raft_frame() -> void:
-	var raft: Image = (load(RAFT_SHEET) as Texture2D).get_image()
-	var raft_w: int = 0
-	var raft_h: int = 0
-	for x: int in range(0, raft.get_width(), RAFT_CELL.x):
-		var used: Rect2i = raft.get_region(Rect2i(Vector2i(x, 0), RAFT_CELL)).get_used_rect()
-		raft_w = maxi(raft_w, used.size.x)
-		raft_h = maxi(raft_h, used.size.y)
-	assert_gt(raft_w, 0, "the raft has frames")
+# Spec "The boat is bigger than the raft's deck" (la-balsa-de-verdad: the raft's picture reaches past its
+# 4x2 deck now and is seen from its stern, the boat from its side, so the deck is what is compared).
+func test_every_hull_frame_is_wider_and_taller_than_the_rafts_deck() -> void:
+	var raft_w: int = RAFT_DECK.x
+	var raft_h: int = RAFT_DECK.y
 	assert_not_null(art.hull_frames)
 	var frames: int = 0
 	for animation: StringName in [&"move", &"idle"]:

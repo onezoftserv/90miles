@@ -18,14 +18,14 @@
 script = ExtResource("2_sight")
 id = &"balsa_vacia"
 texture = ExtResource("t_balsa_vacia")
-region = Rect2(0, 5, 64, 23)
+region = Rect2(0, 0, 96, 57)
 line = PackedStringArray("Una balsa vacía. Ojalá los hayan recogido, y con café.", "An empty raft. I hope somebody picked them up, and had coffee on.")
 
 [sub_resource type="Resource" id="s_balsa_marcada"]
 script = ExtResource("2_sight")
 id = &"balsa_marcada"
 texture = ExtResource("t_balsa_marcada")
-region = Rect2(0, 5, 64, 23)
+region = Rect2(0, 0, 96, 57)
 line = PackedStringArray("Esa 'tá marcá: a los de esa ya los recogieron. O eso dicen.", "That one's marked: those people got picked up. Or so they say.")
 
 [sub_resource type="Resource" id="s_almendron"]
@@ -60,7 +60,7 @@ line = PackedStringArray("Una cama tendía. Alguien se fue con cuarto y to'.", "
 script = ExtResource("2_sight")
 id = &"bote_con_hueco"
 texture = ExtResource("t_bote_con_hueco")
-region = Rect2(128, 4, 64, 24)
+region = Rect2(192, 8, 96, 56)
 line = PackedStringArray("Un bote con un hueco. Con razón lo vendían tan barato.", "A boat with a hole in it. No wonder it was going so cheap.")
 
 [sub_resource type="Resource" id="s_flores"]

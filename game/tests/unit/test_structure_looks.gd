@@ -307,7 +307,7 @@ func test_a_solo_build_shows_every_site_stage_then_the_raft_in_its_place() -> vo
 	assert_eq(_drawn(site).frame(), StructureArt.SITE_MARKED)
 	_assert_rests_toward_land(_look(site), StructureArt.KIND_RAFT_SITE, -1, "the raft site")
 	_assert_wide_shadow(_look(site), false, "a marked site")
-	assert_eq(StructureArt.foot_rect(at + lean, Vector2(64, 32)), Rect2(at + _look(site).sprite.offset, Vector2(64, 32)), "beside the B cell, toward land")
+	assert_eq(StructureArt.foot_rect(at + lean, Vector2(96, 64)), Rect2(at + _look(site).sprite.offset, Vector2(96, 64)), "beside the B cell, toward land")
 	body.inventory.add(&"driftwood", 6)
 	body.inventory.add(&"inner_tube", 2)
 	body.inventory.add(&"rope", 3)

@@ -90,9 +90,9 @@ shadow_offsets = Dictionary[StringName, Vector2]({
 &"island_sign": Vector2(0, -1),
 &"palm": Vector2(0, -2),
 &"rain_catcher": Vector2(0, -2),
-&"raft": Vector2(0, -2),
+&"raft": Vector2(0, -8),
 &"raft_locker": Vector2(0, -1),
-&"raft_site": Vector2(0, -2),
+&"raft_site": Vector2(0, -8),
 &"raft_stove": Vector2(0, -1),
 &"stake": Vector2(0, -1)
 })
@@ -100,6 +100,7 @@ frame_shadows = Dictionary[StringName, int]({
 &"half_built": 4
 })
 look_offsets = Dictionary[StringName, Vector2]({
-&"raft": Vector2(24, 0),
-&"raft_site": Vector2(24, 0)
+&"raft": Vector2(36, 5),
+&"raft_site": Vector2(36, 5)
 })
+underfoot = Array[StringName]([&"raft", &"raft_site"])

@@ -55,7 +55,7 @@ const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.t
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
 ## The raft's two frames stand side by side in its texture; the second has the raft a pixel higher
 ## on the swell, and they swap every RAFT_BOB_S.
-const RAFT_FRAME: Vector2 = Vector2(80.0, 44.0)
+const RAFT_FRAME: Vector2 = Vector2(176.0, 108.0)
 const RAFT_BOB_S: float = 0.9
 
 ## The first-launch name window while it is open (run-menu design D7), else null.
@@ -76,7 +76,7 @@ var settings: GameSettings = null
 ## A failure to host, on a red band under the description; hidden until show_error (design D6).
 @onready var status: Label = %Status
 @onready var _menu: VBoxContainer = %Menu
-## The raft silhouette on the sea, bobbing between its two frames.
+## The raft against the last sun, bobbing between its two frames.
 @onready var raft: TextureRect = %Raft
 
 var _bob_s: float = 0.0

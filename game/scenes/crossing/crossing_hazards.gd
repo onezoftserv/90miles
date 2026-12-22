@@ -19,7 +19,7 @@ const NEAR_Z: int = 1
 ## coop-hands "Vigía": the lookout's early mark sits this far inside the sea's north edge.
 const EARLY_MARK_INSET_PX: float = 6.0
 
-## art-crossing-hazards D2-D4: the rock (32x16) and its collar (3 frames of 36x6), the debris (16x10)
+## art-crossing-hazards D2-D4: the rock (32x28) and its collar (3 frames of 36x6), the debris (16x19)
 ## and its collar (2 frames of 18x4), and the leak's jet (3 frames of 9x12).
 @export var rock_texture: Texture2D
 @export var rock_surf_texture: Texture2D

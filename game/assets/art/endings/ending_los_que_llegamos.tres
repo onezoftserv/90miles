@@ -18,15 +18,15 @@ flat = true
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_prop")
 texture = ExtResource("4_raft")
-region = Rect2i(64, 0, 64, 32)
-at = Vector2(232, 62)
+region = Rect2i(96, 0, 96, 64)
+at = Vector2(232, 78)
 vessel = 0
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_prop")
 texture = ExtResource("5_boat")
-region = Rect2i(0, 0, 64, 32)
-at = Vector2(232, 64)
+region = Rect2i(0, 0, 96, 80)
+at = Vector2(232, 88)
 vessel = 1
 
 [sub_resource type="Resource" id="Resource_car"]
@@ -39,8 +39,8 @@ vessel = 5
 [sub_resource type="Resource" id="Resource_turtle"]
 script = ExtResource("2_prop")
 texture = ExtResource("7_turtle")
-region = Rect2i(0, 0, 64, 32)
-at = Vector2(232, 64)
+region = Rect2i(0, 0, 128, 112)
+at = Vector2(232, 104)
 vessel = 2
 
 [resource]

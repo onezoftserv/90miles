@@ -84,14 +84,14 @@ func test_the_crossing_holds_the_boat_deck_and_the_turtle_back() -> void:
 			continue
 		for frame: StringName in [StructureArt.RAFT_WHOLE, StructureArt.RAFT_WORN, StructureArt.RAFT_BREAKING]:
 			assert_true(frames.has_animation(frame), "%s" % frame)
-			assert_eq(frames.get_frame_texture(frame, 0).get_size(), Vector2(64, 32), "covers the 4x2 deck")
+			assert_eq(frames.get_frame_texture(frame, 0).get_size(), Vector2(96, 80) if frames == art.boat else Vector2(128, 112), "the 4x2 deck in its middle, and what reaches past it")
 
 
 func test_the_cajon_and_the_fogon_have_their_frames() -> void:
 	var art := StructureArtData.standard()
 	for frame: StringName in [StructureArt.LOCKER_EMPTY, StructureArt.LOCKER_STOCKED, StructureArt.LOCKER_FULL]:
 		assert_true(art.raft_locker.has_animation(frame), "cajón %s" % frame)
-		assert_eq(art.raft_locker.get_frame_texture(frame, 0).get_size(), Vector2(16, 16))
+		assert_eq(art.raft_locker.get_frame_texture(frame, 0).get_size(), Vector2(24, 24))
 	assert_eq(art.raft_stove.get_frame_count(StructureArt.FIRE_LIT), 3, "the fogón flickers in 3 frames")
 	assert_eq(art.raft_stove.get_frame_count(StructureArt.FIRE_OUT), 1)
 	assert_true(art.shadows.has(StructureArt.KIND_LOCKER))

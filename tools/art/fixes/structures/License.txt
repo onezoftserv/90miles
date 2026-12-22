@@ -4,7 +4,7 @@ Work: 90 Millas structure hand work
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: palm_trunk.png and palm_crown.png (the palm's curved, ringed trunk and its crown of seven fronds); coconut.png and nest.png (the overlays' coconut and twig nest); fire_flames.png (four flicker frames on one foot row, in the Zelda-like flame's colours), fire_logs.png and fire_embers.png; catcher_tops.png (the open barrel top, empty and holding water); sign_post.png (the post under the board); bench_tools.png (a hammer and a knife on the bench); stake.png (the build-site marker); raft_tubes.png and raft_tubes_flat.png (the inner tubes, one going flat), raft_ropes.png, raft_ropes_worn.png and raft_ropes_breaking.png (the lashings), raft_worn.png and raft_breaking.png (cracks and chips, with #ff00ff erasing); site_stakes.png, site_pile.png, site_half.png and site_half_ropes.png (the raft site's stakes and string, the deposited tube and rope, the half-built deck's tubes and lashing); car_body.png, car_worn.png and car_breaking.png (the almendrón from above, a 1950s sedan with no maker's mark, its rust and dents, and its holes, with #ff00ff erasing); board.png, board_worn.png and board_breaking.png (a longboard with a tarp sail on a short mast, its dings, and a crack with the sail torn away). All drawn in master palette colours, without outlines: the builder rims each frame.
+Files: palm_trunk.png and palm_crown.png (the palm's curved, ringed trunk and its crown of seven fronds); coconut.png and nest.png (the overlays' coconut and twig nest); fire_flames.png (four flicker frames on one foot row, in the Zelda-like flame's colours), fire_logs.png and fire_embers.png; catcher_tops.png (the open barrel top, empty and holding water); sign_post.png (the post under the board); bench_tools.png (a hammer and a knife on the bench); stake.png (the build-site marker); car_body.png, car_worn.png and car_breaking.png (the almendrón from above, a 1950s sedan with no maker's mark, its rust and dents, and its holes, with #ff00ff erasing); board.png, board_worn.png and board_breaking.png (a longboard with a tarp sail on a short mast, its dings, and a crack with the sail torn away). All drawn in master palette colours, without outlines: the builder rims each frame.
 
 Work: 90 Millas hidden cay decor sources
 Author: 90 Millas
@@ -22,13 +22,7 @@ Work: 90 Millas crossing deck and raft base hand work
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: boat_deck.png and turtle_back.png (three 64x32 frames each: the fishing boat's deck and La Vieja's back, whole, worn and breaking); raft_locker.png (three 16x16 frames of the cajón: shut, lid lifted, full) and raft_stove.png (four 16x16 frames of the fogón: three lit, one cold). All drawn in master palette colours; the builder rims each frame
-
-Work: 90 Millas launch deck hand work (deriva-a-la-vista)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: launch_deck.png (three 64x32 frames: our own boat_deck.png whole, worn and breaking with three plank patches nailed across the deck and a resin seam along the gunwale: the wreck-repair launch at sea), in master palette colours; the builder rims each frame
+Files: raft_stove.png (four 16x16 frames of the fogón: three lit, one cold). All drawn in master palette colours; the builder rims each frame
 
 Work: 90 Millas turtle nest hand work (el-nido)
 Author: 90 Millas
@@ -42,11 +36,7 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nasa.png, tendedero.png, jaba_abierta.png, caldero.png, animo_places.png, chest.png, domino_box.png, comite_post.png, bottle_wreck.png, buried_cache.png, manual_stand.png, manual_page.png, cave_cache.png, rite_flowers.png and promise_candle.png (the fifteen world objects that drew themselves from rectangles, one frame per look), in master palette colours; the builder rims each frame
 
-Work: 90 Millas raft fittings and tarp sail hand work (art-balsa)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: raft_fittings.png and raft_sail.png (the raft's fittings drawn as fittings in place of the item icons that stood in for them, and the tarp sail in its four states; drawn by hand, pixel by pixel, in master palette colours)
+in master palette colours; the builder rims it
 
 Work: 90 Millas reef landmarks hand work (parajes-del-arrecife)
 Author: 90 Millas
@@ -59,12 +49,6 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: red_fantasma.png (one 32x16 frame: a heap of lost green fishing net with two orange floats and a white one, its mesh spreading out round it with the ground showing through), in master palette colours; the builder rims the frame in #323c39
-
-Work: 90 Millas haul-out hand work (el-varadero)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: varadero.png (one 32x16 frame: two log rollers, a rope coil with a trailing end and a tar can), in master palette colours; the builder rims the frame in #45283c
 
 Work: 90 Millas dug pit hand work (la-pala)
 Author: 90 Millas
@@ -88,7 +72,7 @@ Work: 90 Millas mangrove key hand work (el-manglar)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: lancha_turistica.png (redrawn at people's size, see barcos-de-verdad at the end); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab); esquife_varado.png (32x16: a mooring stake, its painter, a stove-in plank and a drag mark); esquife_deck.png (three 64x32 frames: the skiff from above, whole, worn and breaking), in master palette colours; the builder rims each frame
+Files: lancha_turistica.png (redrawn at people's size, see barcos-de-verdad at the end); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab), in master palette colours; the builder rims each frame
 
 Work: 90 Millas shipwreck reef hand work (el-casco-por-dentro)
 Author: 90 Millas
@@ -118,13 +102,7 @@ Work: 90 Millas yacht graveyard hand work (los-yates)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: yates.png (thirteen 112x96 frames: six sunk yachts with their goods on deck, the same six with the hatch forced, and a mast and a rail out of a sand bank), painted in master palette colours by tools/art/yachts.py (yates-de-verdad); the builder rims each frame
-
-Work: 90 Millas rowboat hand work (los-remos)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: bote_remos_deck.png (three 64x32 frames: the rowboat from above on the skiff deck's footprint, whole, worn and breaking: floorboards, three thwarts and a pair of oars inside a wooden rail, a white hull with a red bottom; worn with scuffs and a cracked thwart, breaking with water over the boards and a plank stove in), in master palette colours; the builder rims each frame
+Files: yates.png (thirteen 112x96 frames: six sunk yachts with their goods on deck, the same six with the hatch forced, and a mast and a rail out of a sand bank), painted in master palette colours by tools/art/yachts.py (yates-de-verdad)
 
 Work: 90 Millas ending pictures hand work (las-estampas)
 Author: 90 Millas
@@ -216,17 +194,11 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: muelle_pescadores.png (redrawn at people's size, see barcos-de-verdad at the end), boda_arco.png (the wedding's arch, 48x48: two posts, palm leaves, flowers and a string of bottle caps), boda_mesa.png (32x24: a white cloth, the cake, rum, a beer and glasses), boda_radio.png (16x24: a radio cassette player on a crate), cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat) and cola_lista.png (16x24: the queue's list on a stick), in master palette colours; the builder rims each frame
 
-Work: 90 Millas rafts run aground (la-balsa-encalla)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: balsa_vacia.png, balsa_marcada.png and balsa_del_hijo.png (64x32 each: the built raft.png broken and empty; the same with an orange cross sprayed over its planks; and a worn one on blue tubes with a pale house door laid across it, a scrap nailed to the door), in master palette colours; the logs and tubes come from the built raft.png
-
 Work: 90 Millas reef scenes hand work (una-vez-por-viaje)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: parada.png (48x40: the bus stop), valla.png (64x48: the billboard), antena.png (32x56: the tray antenna), espantapajaros.png (32x40: the straw militiaman with his gull), ciclo_balsa.png (56x40: the bicycle on floats) and refri.png (24x40: the refrigerator), in master palette colours; the builder rims each frame
+Files: parada.png (48x40: the bus stop), valla.png (64x48: the billboard), antena.png (32x56: the tray antenna), espantapajaros.png (32x40: the straw militiaman with his gull), and refri.png (24x40: the refrigerator), in master palette colours; the builder rims each frame
 
 Work: 90 Millas buildings at people's size (a-la-medida)
 Author: 90 Millas
@@ -239,3 +211,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: muelle_pescadores.png (128x54: the village dock, odd boards laid across two beams on piles, two gone, tyres for the boats to lean on), muelle_faro.png (64x48) and muelle_faro_sur.png (40x68) (the lighthouse's little dock running out to the side, and up or down the picture), lancha_turistica.png (two 112x80 parts: the sunk tour boat's hull with her benches on a mud bank, and her striped awning with the menu board and its lobster), lancha_de_pasaje.png (two 112x80 parts: the old bay launch's hull and deck run up on the mud, and her long cabin with open windows and the life vests on their hooks), campo_de_restos.png (two 96x60 parts: a boat's keel, far ribs and stem with a buoy and a net, and her near ribs with some planks still on), avioneta.png (two 96x48 frames: the white high-winged patrol twin with an orange band, its propellers a blade then a blur), paquete_avioneta.png (40x56: a strapped crate under a white and orange parachute), dron.png (two 24x16 frames: a white quadcopter with a dark eye under it); no name, mark, flag or number on any; the menu board shows a lobster and strokes for letters, in master palette colours; painted by tools/art/boats.py; the builder rims each frame
+
+Work: 90 Millas rafts, boats and turtle (la-balsa-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: raft.png, raft_site.png, raft_fittings.png, raft_sail.png, raft_locker.png, balsa_vacia.png, balsa_marcada.png, balsa_del_hijo.png and ciclo_balsa.png (painted whole by tools/art/rafts.py); boat_deck.png, launch_deck.png, esquife_deck.png, bote_remos_deck.png, turtle_back.png, esquife_varado.png and varadero.png (painted whole by tools/art/vessels.py). A re-run writes the same bytes; the builder copies each frame

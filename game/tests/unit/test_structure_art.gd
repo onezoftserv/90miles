@@ -304,7 +304,7 @@ func test_raft_site_stages_follow_any_deposit_and_half_the_work() -> void:
 	if stages != null:
 		for stage: StringName in [StructureArt.SITE_MARKED, StructureArt.SITE_MATERIALS, StructureArt.SITE_HALF_BUILT]:
 			assert_eq(stages.get_frame_count(stage), 1, String(stage))
-			assert_eq(stages.get_frame_texture(stage, 0).get_size(), Vector2(64, 32))
+			assert_eq(stages.get_frame_texture(stage, 0).get_size(), Vector2(96, 64))
 	assert_null(data.site_frames_for(&"fire"), "any other site is the stake marker")
 
 
@@ -352,7 +352,7 @@ func test_raft_frames_by_integrity() -> void:
 		assert_eq(StructureArt.raft_frame(integrity), cases[integrity], "integrity %s" % integrity)
 	for frame: StringName in [StructureArt.RAFT_WHOLE, StructureArt.RAFT_WORN, StructureArt.RAFT_BREAKING]:
 		assert_eq(data.raft.get_frame_count(frame), 1, String(frame))
-		assert_eq(data.raft.get_frame_texture(frame, 0).get_size(), Vector2(64, 32))
+		assert_eq(data.raft.get_frame_texture(frame, 0).get_size(), Vector2(96, 64))
 	assert_false(data.raft.has_animation(&"broken"), "no deck is drawn at 0")
 
 
@@ -368,14 +368,15 @@ func test_a_raft_whose_integrity_is_set_in_the_tree_shows_the_new_value() -> voi
 
 
 func test_the_site_and_raft_stand_bottom_centre_on_the_b_cell() -> void:
-	var size := Vector2(64, 32)
+	# la-balsa-de-verdad: 96x64 px, the 64x32 the rules know and what reaches past it.
+	var size := Vector2(96, 64)
 	var sandbar: Vector2 = IslandLayout.cell_center(IslandLayout.build(SANDBAR).raft_site)
 	assert_eq(sandbar, Vector2(504, 472), "(31,29)")
-	assert_eq(StructureArt.foot_rect(sandbar, size), Rect2(472, 440, 64, 32))
+	assert_eq(StructureArt.foot_rect(sandbar, size), Rect2(456, 408, 96, 64))
 	var cay: Vector2 = IslandLayout.cell_center(IslandLayout.build(COAST_CAY).raft_site)
 	assert_eq(cay, Vector2(312, 728), "(19,45)")
-	assert_eq(StructureArt.foot_rect(cay, size), Rect2(280, 696, 64, 32))
-	assert_eq(StructureArt.frame_offset(size), Vector2(-32, -32), "the offset of an uncentred sprite")
+	assert_eq(StructureArt.foot_rect(cay, size), Rect2(264, 664, 96, 64))
+	assert_eq(StructureArt.frame_offset(size), Vector2(-48, -64), "the offset of an uncentred sprite")
 	assert_eq(data.raft.get_frame_texture(StructureArt.RAFT_WHOLE, 0).get_size(), size)
 
 
@@ -445,7 +446,8 @@ func test_every_raft_frame_and_the_half_built_site_rest_on_land_at_each_site() -
 			var kind: StringName = case[0]
 			var frames: SpriteFrames = case[1]
 			var offset: Vector2 = data.look_offset(kind, side)
-			assert_between(-offset.x, 16.0, 24.0, "%s leans 16 to 24 px toward land" % kind)
+			# la-balsa-de-verdad: the picture is half as wide again, so it leans that much more to lie on the sand.
+			assert_between(-offset.x, 24.0, 40.0, "%s leans 24 to 40 px toward land" % kind)
 			for frame: StringName in case[2]:
 				var texture: Texture2D = frames.get_frame_texture(frame, 0)
 				var image := _frame_pixels(texture)
@@ -454,9 +456,9 @@ func test_every_raft_frame_and_the_half_built_site_rest_on_land_at_each_site() -
 				assert_eq(wet, [] as Array[String], "%s %s %s: its bottom rows over land" % [layout.id, kind, frame])
 				assert_eq(data.shadow_for(kind, frame), wide, "%s %s casts the WIDE shadow" % [kind, frame])
 				var shadow_at: Vector2 = origin + offset + data.shadow_offsets.get(kind, Vector2.ZERO)
-				var shadow := Image.create(30, 11, false, Image.FORMAT_RGBA8)
+				var shadow := Image.create(84, 22, false, Image.FORMAT_RGBA8)
 				shadow.fill(Color.BLACK)
-				var shadow_wet := _wet_cells(shadow, shadow_at - Vector2(15.0, 5.5), -INF, INF, built.terrain)
+				var shadow_wet := _wet_cells(shadow, shadow_at - Vector2(42.0, 11.0), -INF, INF, built.terrain)
 				assert_eq(shadow_wet, [] as Array[String], "%s %s %s: its shadow over land" % [layout.id, kind, frame])
 		for frame: StringName in [StructureArt.SITE_MARKED, StructureArt.SITE_MATERIALS]:
 			assert_eq(data.shadow_for(StructureArt.KIND_RAFT_SITE, frame), -1, "a %s site casts no shadow" % frame)

@@ -16,6 +16,10 @@ const NODE_NAME: StringName = &"Look"
 ## The fire's light reaches as far as its company (art-mood-pass D2).
 const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning.tres")
 
+## la-balsa-de-verdad: under every actor and its shadow, over the ground and its decals: a raft's deck is
+## walked on, so nobody is drawn behind it.
+const UNDERFOOT_Z: int = -2
+
 ## Read once per look; every look shares the one resource.
 var data: StructureArtData = StructureArtData.standard()
 ## A palm's look (art-prop-polish D4): picked once from its island's art key (IslandSource.art_key) and its cell, and
@@ -58,6 +62,7 @@ func step() -> void:
 	if stages != null:
 		kind = StructureArt.KIND_RAFT_SITE
 	var lean: Vector2 = _lean(structure, kind)
+	z_index = UNDERFOOT_Z if data.underfoot.has(kind) else 0
 	still.visible = false
 	coconuts.visible = false
 	nest.visible = false

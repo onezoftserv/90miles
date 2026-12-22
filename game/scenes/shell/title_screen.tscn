@@ -6,7 +6,7 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_raft"]
 atlas = ExtResource("3_raft")
-region = Rect2(0, 0, 80, 44)
+region = Rect2(0, 0, 176, 108)
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -31,10 +31,10 @@ mouse_filter = 2
 [node name="Raft" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 421.0
-offset_top = 252.0
-offset_right = 501.0
-offset_bottom = 296.0
+offset_left = 373.0
+offset_top = 236.0
+offset_right = 549.0
+offset_bottom = 344.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_raft")
 
