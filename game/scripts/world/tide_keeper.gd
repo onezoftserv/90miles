@@ -709,6 +709,13 @@ func bind(nav: CreatureNav) -> void:
 	_push_nav()
 
 
+## Host (el-casco-por-dentro): something other than the tide changed the live ground at `cell` (a deck
+## plate that gave): the creatures' grids follow it.
+func ground_changed(cell: Vector2i) -> void:
+	if _nav != null:
+		_nav.set_tide_cell(cell, live.terrain_at(cell))
+
+
 func _push_nav() -> void:
 	for cell: Vector2i in band:
 		_nav.set_tide_cell(cell, live.cells[cell])
@@ -759,8 +766,10 @@ func _unstick() -> void:
 
 ## Whether a creature of `domains` can stand on ground of `kind`: anything in the air; a land
 ## creature on dry ground, and in the shallows only if it also wades; a water creature in the water
-## of its depth.
+## of its depth; nothing in a bulkhead.
 static func suits(domains: Array, kind: DataEnums.Terrain) -> bool:
+	if TerrainQuery.blocks(kind):
+		return false
 	if domains.has(CreatureData.Domain.AIR) or domains.is_empty():
 		return true
 	if kind == DataEnums.Terrain.DEEP:

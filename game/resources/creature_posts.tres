@@ -124,13 +124,13 @@ script = ExtResource("1_rule")
 creature_id = &"rata"
 chance = 1.0
 first_island_index = 2
-terrain = Array[int]([7, 3, 4, 6])
+terrain = Array[int]([14])
 min_landing_tiles = 6
 clear_tiles = 1
 chain_ids = Array[StringName]([&"wreck_freighter"])
 count = Vector2i(3, 4)
 near_poi_id = &"casco_carguero"
-near_tiles = 4
+near_tiles = 18
 
 [resource]
 script = ExtResource("2_table")

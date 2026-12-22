@@ -181,6 +181,10 @@ var companion_badges: CompanionBadges = null
 var body_tells: BodyTells = null
 # la-piedra: the local body's falls already told.
 var _falls_seen: int = 0
+# el-casco-por-dentro: the deck keeper read last (its instance id, 0 for none) and the local player's
+# falls through its plates.
+var _deck_id: int = 0
+var _deck_falls_seen: int = 0
 ## The island the objective row's launch line comes from; null reads the session's IslandTravel.
 var island_layout: IslandLayoutData = null
 @onready var weather_panel: PanelContainer = $WeatherPanel
@@ -667,6 +671,7 @@ func refresh() -> void:
 	refresh_weather()
 	refresh_watching()
 	_refresh_fall(locale)
+	_refresh_deck_fall(locale)
 	if solo:
 		return
 	var others: Array[int] = []
@@ -702,6 +707,19 @@ func _refresh_fall(locale: String) -> void:
 		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
+
+
+# el-casco-por-dentro (player-movement "Rotten deck plates"): the wreck's deck gave under the local
+# player since the last refresh: one line that says what the plate does and how to cross it (its
+# sounds come from its cell, WorldSounds). An island whose keeper this HUD has not read starts over.
+func _refresh_deck_fall(locale: String) -> void:
+	var keeper := DeckKeeper.of(session)
+	var id: int = keeper.get_instance_id() if keeper != null else 0
+	var falls: int = keeper.falls_of(local_peer) if keeper != null else 0
+	if falls > (_deck_falls_seen if id == _deck_id else 0):
+		notice.show_line(_text.line(&"deck_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+	_deck_id = id
+	_deck_falls_seen = falls
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,

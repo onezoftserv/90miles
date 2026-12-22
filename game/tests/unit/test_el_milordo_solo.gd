@@ -6,6 +6,7 @@ extends GutTest
 ## with no bench. Drunk, the milordo gives +20 thirst and +3 Ánimo; a second one the same day gives
 ## the thirst and no more Ánimo.
 
+const PLAN: HullPlanData = preload("res://resources/hull_carguero.tres")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CHAIN: StringName = &"wreck_freighter"
 const HULL: StringName = &"casco_carguero"
@@ -15,7 +16,6 @@ const RAIN_CUP: StringName = &"rain_cup"
 const SEAWATER_CUP: StringName = &"seawater_cup"
 const RUN_SEED: int = 3
 const LAND_S: float = 20.0
-const NEAR_CELLS: int = 4
 const LOW: float = 40.0
 
 var settings_path: String = UserTmp.path("test_el_milordo_solo_settings.cfg")
@@ -86,7 +86,7 @@ func test_solo_picks_up_the_galley_sugar_and_stirs_a_milordo() -> void:
 		if find == null or find.item_id != SUGAR or find.is_queued_for_deletion():
 			continue
 		var cell := Vector2i((find.global_position / IslandLayout.TILE).floor())
-		assert_lte(maxi(absi(cell.x - hull.x), absi(cell.y - hull.y)), NEAR_CELLS, "the sugar lies by the hull")
+		assert_eq(PLAN.room_on(cell, hull), &"cocina", "the sugar lies in the galley")
 		picked += find.count
 		body.global_position = find.global_position
 		find.interactable.interacted.emit(body)

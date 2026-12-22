@@ -511,8 +511,10 @@ func _update_interaction(delta: float) -> void:
 
 # move_and_slide() takes its time step from the engine, which makes hand-stepped tests inexact;
 # moving by an explicit motion and sliding along what was hit gives the same feel and exact
-# numbers.
+# numbers. el-casco-por-dentro: the ground's walls (a ship's bulkheads) take their part of the motion
+# first, the same on every peer.
 func _move(motion: Vector2) -> void:
+	motion = Bulkheads.clip(terrain, position, motion)
 	var collision := move_and_collide(motion)
 	if collision != null:
 		move_and_collide(collision.get_remainder().slide(collision.get_normal()))

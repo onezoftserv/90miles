@@ -281,6 +281,12 @@ func furnish(session: CoopSession) -> void:
 	# la-trocha-y-el-alicate (player-movement "A trail cut through the mangrove"): where the ground has
 	# mangrove, the machete's trail: cut on the host as players wade through with it, kept on every peer.
 	TrochaKeeper.furnish(session, terrain)
+	# el-casco-por-dentro (player-movement "Rotten deck plates"): where the ground has rotten plates (the
+	# freighter's decks), their keeper: the host breaks them, every peer hears and sees them.
+	var deck: DeckKeeper = DeckKeeper.furnish(session, terrain)
+	var ship := get_node_or_null(NodePath(SHELTER_NAME)) as HullLook
+	if ship != null:
+		ship.deck = deck
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()

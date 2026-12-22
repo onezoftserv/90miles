@@ -9,9 +9,7 @@ script = ExtResource("2_spawn")
 ref_id = &"nails"
 count = Vector2i(8, 8)
 per_cell = 8
-on_terrain = Array[int]([3, 6, 7])
-within_tiles = 4
-apart_tiles = 2
+room = &"cocina"
 group = &"cocina"
 
 [sub_resource type="Resource" id="Resource_cans"]
@@ -19,9 +17,7 @@ script = ExtResource("2_spawn")
 ref_id = &"canned_food"
 count = Vector2i(3, 3)
 per_cell = 1
-on_terrain = Array[int]([3, 6, 7])
-within_tiles = 4
-apart_tiles = 2
+room = &"cocina"
 group = &"cocina"
 
 [sub_resource type="Resource" id="Resource_pot"]
@@ -29,9 +25,7 @@ script = ExtResource("2_spawn")
 ref_id = &"caldero"
 count = Vector2i(1, 1)
 per_cell = 1
-on_terrain = Array[int]([3, 6, 7])
-within_tiles = 4
-apart_tiles = 2
+room = &"cocina"
 group = &"cocina"
 
 [sub_resource type="Resource" id="Resource_cloth"]
@@ -39,9 +33,7 @@ script = ExtResource("2_spawn")
 ref_id = &"cloth"
 count = Vector2i(2, 2)
 per_cell = 1
-on_terrain = Array[int]([3, 6, 7])
-within_tiles = 4
-apart_tiles = 2
+room = &"campamento"
 group = &"campamento"
 
 [sub_resource type="Resource" id="Resource_rope"]
@@ -49,9 +41,7 @@ script = ExtResource("2_spawn")
 ref_id = &"rope"
 count = Vector2i(1, 1)
 per_cell = 1
-on_terrain = Array[int]([3, 6, 7])
-within_tiles = 4
-apart_tiles = 2
+room = &"campamento"
 group = &"campamento"
 
 [sub_resource type="Resource" id="Resource_binoculars"]
@@ -59,9 +49,7 @@ script = ExtResource("2_spawn")
 ref_id = &"binoculars"
 count = Vector2i(1, 1)
 per_cell = 1
-on_terrain = Array[int]([3, 6, 7])
-within_tiles = 4
-apart_tiles = 2
+room = &"camarote"
 group = &"camarote"
 
 [sub_resource type="Resource" id="Resource_azucar"]
@@ -69,9 +57,7 @@ script = ExtResource("2_spawn")
 ref_id = &"azucar"
 count = Vector2i(1, 2)
 per_cell = 1
-on_terrain = Array[int]([3, 6, 7])
-within_tiles = 4
-apart_tiles = 2
+room = &"cocina"
 group = &"cocina"
 
 [sub_resource type="Resource" id="Resource_pry"]
@@ -79,6 +65,7 @@ script = ExtResource("3_pry")
 item_id = &"nails"
 per_pull = 2
 pulls = 4
+spot = &"planchas"
 tool_kind = &"nail_plate"
 
 [resource]
@@ -95,7 +82,6 @@ anchor_terrain = Array[int]([6])
 anchor_min_water_tiles = 5
 shade_tiles = 1
 stands = true
-rows_behind = 3
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_cans"), SubResource("Resource_pot"), SubResource("Resource_cloth"), SubResource("Resource_rope"), SubResource("Resource_binoculars"), SubResource("Resource_azucar")])
 features = Array[int]([1, 2, 3])
 hazards = Array[int]([2])

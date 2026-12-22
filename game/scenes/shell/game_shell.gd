@@ -383,7 +383,7 @@ func _show_host_failure() -> void:
 	if title == null:
 		return
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	title.show_error(text if not text.is_empty() else HOST_FAILED % port)
+	title.show_error(text if not text.is_empty() else Habla.t(HOST_FAILED) % port)
 
 
 # Hosting failed after the request returned: back to the title, which says why.
@@ -899,11 +899,11 @@ static func waiting_text(run_session: CoopSession) -> String:
 		if not other.left_island and not other.meters.dead:
 			var shown: String = run_session.player_name(peer_id)
 			if run_session.is_dropped(peer_id):
-				shown += " (desconectado)"
+				shown += Habla.t(" (desconectado)")
 			names.append(shown)
 	if names.is_empty():
 		return ""
-	return "En la orilla. Esperando a: %s" % ", ".join(names)
+	return Habla.t("En la orilla. Esperando a: %s") % ", ".join(names)
 
 
 func _make_wait_label() -> Label:
