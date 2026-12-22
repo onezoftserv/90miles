@@ -116,7 +116,7 @@ script = ExtResource("3_line")
 id = &"el_loco_greet_de_siempre_1"
 speaker_id = &"el_loco"
 text_es = "Interrumpimos este programa: llegó la visita de siempre. Eso lo dijo el radio, no yo."
-text_en = "We interrupt this programme: the usual visitor is here. The radio said it, not me."
+text_en = "We interrupt this program: the usual visitor is here. The radio said it, not me."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_2"]

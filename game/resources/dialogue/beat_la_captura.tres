@@ -812,7 +812,7 @@ script = ExtResource("6_ofart")
 id = &"captura_open_de_siempre_singular"
 speaker_id = &"rodriguez"
 text_es = "Contigo ya ni lleno planilla: tengo una con tus datos y na' más le cambio la fecha."
-text_en = "For you I don't even fill in the planilla: I've one with your details and I just change the date."
+text_en = "For you I don't even fill in the planilla: I've got one with your details and I just change the date."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -821,7 +821,7 @@ script = ExtResource("6_ofart")
 id = &"captura_open_de_siempre_plural"
 speaker_id = &"rodriguez"
 text_es = "Con ustedes ya ni lleno planilla: tengo una con los datos y na' más le cambio la fecha."
-text_en = "For you lot I don't even fill in the planilla: I've one with the details and I just change the date."
+text_en = "For you lot I don't even fill in the planilla: I've got one with the details and I just change the date."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 
