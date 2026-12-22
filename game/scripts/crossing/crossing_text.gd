@@ -24,11 +24,15 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## line when it floats again.
 @export var broke_refloat: PackedStringArray
 @export var refloated: PackedStringArray
-## coop-hands "Vigía": the line when a lookout takes the bow, and the lookout's early call of a rock
-## and of debris still beyond the sea's north edge.
+## coop-hands "Vigía": the line when a lookout takes the bow.
 @export var lookout_on: PackedStringArray
-@export var early_rock: PackedStringArray
-@export var early_debris: PackedStringArray
+## piedra-al-frente: a rock or debris on the vessel's course, with the way to paddle, and the word after
+## a rock has hit.
+@export var rock_go_east: PackedStringArray
+@export var rock_go_west: PackedStringArray
+@export var debris_go_east: PackedStringArray
+@export var debris_go_west: PackedStringArray
+@export var rock_struck: PackedStringArray
 ## detalles-de-la-fauna: a navigator aboard reads a jellyfish bloom still beyond the north edge: on the
 ## vessel's own course, to its west, to its east.
 @export var bloom_ahead: PackedStringArray
@@ -43,9 +47,10 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var stream_opening: PackedStringArray
 @export var stream_line_s: float = 6.0
 ## las-manos-libres: a rider with free hands and a quiet row for `job_quiet_s` is told a job nobody is
-## at, for `job_show_s`: the watch at the bow, or the hand line at the stern.
+## at, for `job_show_s`: the paddle, the watch at the bow, or the hand line at the stern.
 @export var job_quiet_s: float = 8.0
 @export var job_show_s: float = 5.0
+@export var job_paddle: PackedStringArray
 @export var job_bow: PackedStringArray
 @export var job_stern: PackedStringArray
 ## The vessel's name before its integrity on the strip, by DataEnums.Vessel.

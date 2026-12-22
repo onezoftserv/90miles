@@ -1,8 +1,8 @@
 class_name CrossingJobs
 extends RefCounted
 ## las-manos-libres (crossing "Free hands are told a job"): when the viewer has stood on the deck a while
-## with nothing asked of them and nothing on the line row, the row names one job nobody is at: the watch
-## at the bow, or the hand line at the stern. Each is named at most once a crossing, and never again in
+## with nothing asked of them and nothing on the line row, the row names one job nobody is at: the paddle
+## (piedra-al-frente), the watch at the bow, or the hand line at the stern. Each is named at most once a crossing, and never again in
 ## this game once the viewer has done it. Riders begin with different jobs, by their place in the crew,
 ## so four idle hands are not all sent to the bow. Each peer keeps its own; it reads the crossing and
 ## changes nothing.
@@ -11,6 +11,7 @@ enum Job {
 	NONE,
 	BOW,
 	STERN,
+	PADDLE,
 }
 
 ## A frame counts for at most this long, so a hitch is not a quiet spell.
@@ -32,6 +33,8 @@ var _left_s: float = 0.0
 ## the line row.
 func step(crossing: Crossing, peer: int, row_free: bool, delta: float) -> void:
 	var spent: float = clampf(delta, 0.0, MAX_FRAME_S)
+	if crossing.is_at_paddle(peer):
+		learned[Job.PADDLE] = true
 	if crossing.lookout == peer and peer != 0:
 		learned[Job.BOW] = true
 	if crossing.troll.reeler == peer and peer != 0:
@@ -48,7 +51,7 @@ func step(crossing: Crossing, peer: int, row_free: bool, delta: float) -> void:
 	_quiet_s += spent
 	if _quiet_s < text.job_quiet_s or crossing.plan.length_s - crossing.elapsed_s < text.job_show_s:
 		return
-	var order: Array[Job] = [Job.BOW, Job.STERN]
+	var order: Array[Job] = [Job.PADDLE, Job.BOW, Job.STERN]
 	if crossing.peers().find(peer) % 2 == 1:
 		order.reverse()
 	for job: Job in order:
@@ -66,6 +69,8 @@ func line(locale: String) -> String:
 			return CrossingText.pick(text.job_bow, locale)
 		Job.STERN:
 			return CrossingText.pick(text.job_stern, locale)
+		Job.PADDLE:
+			return CrossingText.pick(text.job_paddle, locale)
 	return ""
 
 
@@ -79,6 +84,8 @@ func _is_idle(crossing: Crossing, peer: int) -> bool:
 # Whether nobody is at `job` and `peer` could take it.
 func _is_open(crossing: Crossing, peer: int, job: Job) -> bool:
 	match job:
+		Job.PADDLE:
+			return crossing.may_paddle(peer) and absf(crossing.steer.velocity) <= crossing.tuning.pull_back_tiles_per_s + Crossing.EPSILON_S
 		Job.BOW:
 			return crossing.lookout == 0 and not crossing.bow_spots().is_empty()
 		Job.STERN:
