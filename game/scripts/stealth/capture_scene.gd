@@ -510,6 +510,12 @@ func current_text(locale: String) -> String:
 	return line.text_in(locale)
 
 
+## la-habladera: how the current line is said.
+func current_emotion() -> DataEnums.Emotion:
+	var line := _line(current_scene_id, current_line_id)
+	return line.emotion if line != null else DataEnums.Emotion.NEUTRAL
+
+
 func current_speaker_name(locale: String) -> String:
 	if current_speaker_id == PLAYER_SPEAKER:
 		return _session.player_name(current_speaker_peer) if _session != null else ""

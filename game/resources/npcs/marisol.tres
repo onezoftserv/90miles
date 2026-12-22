@@ -99,3 +99,5 @@ id = &"marisol"
 name_es = "Marisol"
 name_en = "Marisol"
 remembers_across_runs = true
+talk_sound_id = &"habla_flauta"
+talk_pitch = 1.06

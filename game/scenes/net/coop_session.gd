@@ -35,6 +35,8 @@ signal party_pointed(peer_id: int, at: Vector2)
 ## art-guardacostas D6: a loudhailer line or a squad call is shown over `speaker` (on this peer); the
 ## HUD's call windows show it.
 signal call_shown(speaker: Node2D, text: String)
+## la-habladera: `text` is shown over `speaker` in a bubble that has no recorded voice of its own (on this peer).
+signal bubble_shown(speaker: Node2D, text: String)
 ## The solo pause started or ended.
 signal paused_changed(paused: bool)
 ## The roster changed (a name arrived or a lobby player left).
@@ -2046,6 +2048,8 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 	bubble.voice = voice
 	bubble.show_s = show_s
 	speaker.add_child(bubble)
+	if voice == null:
+		bubble_shown.emit(speaker, text)
 	return bubble
 
 

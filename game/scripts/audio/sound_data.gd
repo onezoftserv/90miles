@@ -4,18 +4,23 @@ extends Resource
 ## Content data: replacing a file or retuning a level edits only the bank.
 
 ## Efectos carries every cue and the patrol motor (a warning); Ambiente the sea, wind and night beds;
-## Música the scores, the songs and the radios (cada-cosa-a-su-volumen).
+## Música the scores, the songs and the radios (cada-cosa-a-su-volumen); Voces what people talk with (la-habladera).
 enum Bus {
 	SFX,
 	AMBIENCE,
 	MUSIC,
+	TALK,
 }
+
+## la-habladera: the files of a voice (a sound on Voces): its a, and a take each for e, i, o and u.
+const SYLLABLES: int = 5
 
 ## What callers ask for: AudioManager.play_sfx(id) or set_loop_level(id, level).
 @export var id: StringName = &""
 @export var stream: AudioStream = null
 ## las-tomas: other takes of the same sound, for a one-shot heard over and over (a step, a knock): each play is
 ## one of them or `stream`, never the one just heard. Empty for a sound that is a signal, which is always itself.
+## la-habladera: a `habla_*` voice's takes are its syllables e, i, o and u (`stream` is its a), asked for by number.
 @export var takes: Array[AudioStream] = []
 @export var bus: Bus = Bus.SFX
 ## The level at which it plays, before the volume setting and any loop level or db offset.

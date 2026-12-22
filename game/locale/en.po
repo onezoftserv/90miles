@@ -931,6 +931,9 @@ msgstr "New run"
 msgid "Vibración del mando"
 msgstr "Controller vibration"
 
+msgid "Voces"
+msgstr "Voices"
+
 msgid "Volumen"
 msgstr "Volume"
 

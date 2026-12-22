@@ -22,7 +22,7 @@ const MAX_SCALE: int = 4
 const MAX_VOLUME: int = 10
 const DEFAULT_VOLUME: int = 8
 ## cada-cosa-a-su-volumen: the volumes under `volume`, by their names here and in the file.
-const VOLUME_PARTS: Array[StringName] = [&"music", &"ambience", &"effects"]
+const VOLUME_PARTS: Array[StringName] = [&"music", &"ambience", &"effects", &"voices"]
 ## recetas-de-oficio: the background a fresh install plays (a BackgroundData id), and the longest id
 ## the file may hold.
 const DEFAULT_BACKGROUND: StringName = &"pescador"
@@ -55,7 +55,7 @@ var vibration: bool = true
 var volume: int = DEFAULT_VOLUME:
 	set(value):
 		volume = clampi(value, 0, MAX_VOLUME)
-## cada-cosa-a-su-volumen: the music's, the ambience's and the effects' own volume, 0 to MAX_VOLUME, under
+## cada-cosa-a-su-volumen: the music's, the ambience's, the effects' and the voices' own volume, 0 to MAX_VOLUME, under
 ## `volume`; whole on a fresh install, so the mix is the game's own.
 var music: int = MAX_VOLUME:
 	set(value):
@@ -66,6 +66,9 @@ var ambience: int = MAX_VOLUME:
 var effects: int = MAX_VOLUME:
 	set(value):
 		effects = clampi(value, 0, MAX_VOLUME)
+var voices: int = MAX_VOLUME:
+	set(value):
+		voices = clampi(value, 0, MAX_VOLUME)
 ## sonidos-por-escrito "Escribir los sonidos": the run's HUD names what is heard, and from which side.
 var written_sounds: bool = false
 ## las-malas-palabras "Sin malas palabras": handwritten lines and found texts show their clean

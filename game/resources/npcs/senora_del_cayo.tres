@@ -25,3 +25,5 @@ id = &"senora_del_cayo"
 name_es = "La señora del cayo"
 name_en = "The lady of the cay"
 remembers_across_runs = true
+talk_sound_id = &"habla_peine"
+talk_pitch = 1.33

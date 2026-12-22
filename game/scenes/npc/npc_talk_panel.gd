@@ -10,6 +10,8 @@ extends Control
 ## screen or the capture scene takes the HUD, or when the NPC goes. While it is open, and until
 ## interact is let go after it closes, the player's intent carries no interact press
 ## (`PlayerBody.hud_holds_interact`), as under a sign note. Its bottom sits above the inventory band.
+## la-habladera: as the line shows, whoever says it is heard saying it on their instrument (Habladera); a press
+## that shows the whole line hushes them.
 
 signal opened
 signal closed
@@ -33,6 +35,8 @@ const TEXT_LEFT: float = ScenePanel.TEXT_LEFT
 const TEXT_WIDTH: float = ScenePanel.TEXT_WIDTH
 const KEY_FORMAT: String = "[%s]"
 const INTERACT_ACTION: StringName = &"interact"
+## Whose lines are told and not said: nobody talks.
+const NARRATOR: StringName = &"narrator"
 ## The talk ends when the player is farther than this from the NPC (3 tiles).
 const LEAVE_PX: float = 48.0
 ## A press this soon after the panel opens is the hold that opened it: it skips nothing.
@@ -51,6 +55,9 @@ var _index: int = -1
 var _open: bool = false
 var _open_s: float = 0.0
 var _hold_s: float = 0.0
+# la-habladera: the tune of the line on show and whose instrument it is said on.
+var _saying: Habladera = null
+var _voice: HablaVoice = null
 # The body whose interact press this panel holds, until interact is let go.
 var _held_body: PlayerBody = null
 var _card: PanelContainer = PanelContainer.new()
@@ -168,6 +175,7 @@ func press() -> void:
 	if revealed_chars() < _text.text.length():
 		elapsed_s = float(_text.text.length()) / CaptureScene.REVEAL_CHARS_PER_S
 		_text.visible_characters = -1
+		_saying.hush()
 	else:
 		_next()
 
@@ -193,6 +201,7 @@ func step(delta: float) -> void:
 		if not _open:
 			return
 	_text.visible_characters = revealed_chars()
+	_voice.say(_saying.due(elapsed_s * CaptureScene.REVEAL_CHARS_PER_S))
 	var revealed: bool = revealed_chars() >= _text.text.length()
 	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ScenePanel.ARROW_ON_S + ScenePanel.ARROW_OFF_S) < ScenePanel.ARROW_ON_S
 	_arrow.visible = revealed and lit
@@ -227,6 +236,8 @@ func _next() -> void:
 	_portrait.texture = NpcBody.portrait_of(voice)
 	_text.text = DeathLines.text(_lines[_index], locale)
 	_text.visible_characters = 0
+	_saying = Habladera.of(_text.text, _lines[_index].emotion)
+	_voice = _voice_for(_lines[_index], voice)
 	# The hold of the Spanish text, as the capture scene's, whatever this peer reads.
 	_hold_s = CaptureScene.hold_s(_lines[_index].text_es)
 	for label: Label in [_name, _text, _key]:
@@ -241,6 +252,16 @@ static func voice_of(line: DialogueLineData, npc: NpcData) -> NpcData:
 		return npc
 	var other := GameState.content.get_entry(&"npcs", line.speaker_id) as NpcData
 	return other if other != null else npc
+
+
+# la-habladera: the instrument `line` is said on: this peer's own player's for a line of theirs, nobody's for the
+# narrator's, `who`'s for the rest.
+func _voice_for(line: DialogueLineData, who: NpcData) -> HablaVoice:
+	if line.speaker_id == NARRATOR:
+		return HablaVoice.new()
+	if line.speaker_id == CaptureScene.PLAYER_SPEAKER:
+		return HablaVoice.of(_body())
+	return HablaVoice.of_npc(who)
 
 
 func _may_stay_open() -> bool:
