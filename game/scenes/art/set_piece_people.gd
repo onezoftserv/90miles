@@ -9,6 +9,8 @@ extends Node2D
 @export var looks: Array[StringName] = []
 @export var places: PackedVector2Array = PackedVector2Array()
 @export var stances: Array[StringName] = []
+## la-boda: the figures drawn mirrored, by index: they face left in a side stance.
+@export var mirrored: Array[int] = []
 ## The choices after which nobody is left here.
 @export var gone_on: Array[StringName] = []
 
@@ -26,7 +28,7 @@ func _ready() -> void:
 		figure.setup(looks[at], at, places[at] * IslandLayout.TILE)
 		add_child(figure)
 		if at < stances.size():
-			figure.stand(stances[at])
+			figure.stand(stances[at], mirrored.has(at))
 		figures.append(figure)
 
 

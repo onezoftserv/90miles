@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/set_piece_people.gd" id="1_people"]
+
+[node name="LaBodaLook" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_people")
+looks = Array[StringName]([&"balsera_novia", &"balsero_novio", &"balsero_viejo", &"balsera_trenza", &"balsero_gorra"])
+places = PackedVector2Array(-0.5, 0, 0.5, 0, 0, -1.1, -1.9, 0.5, 1.9, 0.5)
+stances = Array[StringName]([&"idle_side", &"idle_side", &"idle_down", &"idle_side", &"idle_side"])
+mirrored = Array[int]([1, 4])

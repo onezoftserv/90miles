@@ -260,6 +260,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"open_chest": PackedStringArray("el cofre", "the chest"),
 &"look_set_piece": PackedStringArray("eso", "at that"),
 &"look_set_piece.balsa_en_la_sala": PackedStringArray("adentro de la casa", "inside the house"),
+&"look_set_piece.the_wedding": PackedStringArray("la boda en la playa", "the wedding on the beach"),
 &"look_set_piece.la_cola": PackedStringArray("la cola del pozo", "the queue at the well"),
 &"paddle_east": PackedStringArray("hacia el este", "east"),
 &"paddle_west": PackedStringArray("hacia el oeste", "west"),
