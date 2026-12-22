@@ -54,6 +54,8 @@ var talks: Dictionary[StringName, NpcTalk] = {}
 var panel: NpcTalkPanel
 ## This peer: the line ids its player heard last.
 var last_heard: Array[StringName] = []
+## lo-que-me-pidieron, this peer: the favours whose offer its player heard, quest id -> true.
+var offers_heard: Dictionary[StringName, bool] = {}
 ## This peer: the id of the line an NPC last called out over its head.
 var last_call: StringName = &""
 # Every peer: NPC id -> {index: int, position: Vector2}, as the host said.
@@ -93,6 +95,7 @@ var _cells: Dictionary[StringName, Vector2i] = {}
 # Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
 # the island it was granted on, so that island loading anew grants it again where he stands again.
 var _granted: Dictionary[StringName, Dictionary] = {}
+var _errand_text: HudText = HudText.load_default()
 # This peer: the NPC whose talk its panel is playing.
 var _talking_to: StringName = &""
 
@@ -435,7 +438,11 @@ func place(npc_id: String, index: int, at: Vector2, quest_done: bool) -> void:
 func _show_placed() -> void:
 	for id: StringName in _placements:
 		var spot: Dictionary = _placements[id]
-		if spot["index"] != travel.history.current_index() or body_of(id) != null:
+		if spot["index"] != travel.history.current_index():
+			continue
+		# lo-que-si-hay: what this island has nothing for is neither asked nor kept in the libreta here.
+		talks[id].set_not_here(FavourLays.laid_elsewhere(talks[id].npc, favour_lays.rule_here(talks[id].npc, spot["index"])))
+		if body_of(id) != null:
 			continue
 		var body := BODY_SCENE.instantiate() as NpcBody
 		body.name = _body_name(id)
@@ -628,6 +635,7 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 		if line != null:
 			lines.append(line)
 			ids.append(line.id)
+			_note_offer(talk, line.id)
 	if lines.is_empty():
 		return
 	last_heard = ids
@@ -646,6 +654,21 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 		panel.play(talk.npc, lines, body_of(id))
 	else:
 		_after_talk()
+
+
+# lo-que-me-pidieron: a line of a favour's offer was heard: the libreta keeps what was asked.
+func _note_offer(talk: NpcTalk, line_id: StringName) -> void:
+	var entry := talk.entry_of(line_id)
+	if entry == null:
+		return
+	for favour: QuestData in talk.favours:
+		if entry.state == StringName(NpcTalk.OFFER % favour.id):
+			offers_heard[favour.id] = true
+
+
+## lo-que-me-pidieron: what the libreta page says this peer's player was asked for (Encargos).
+func errand_lines() -> PackedStringArray:
+	return Encargos.lines(self, session.body(session.multiplayer.get_unique_id()), _errand_text, CoopSession.locale_of(session))
 
 
 # The talk is over (the panel closed, or there is no panel): after a first meeting this peer's

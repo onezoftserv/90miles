@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
 
 [sub_resource type="Resource" id="Line_el_chino_greet_1"]
 script = ExtResource("3_line")
@@ -58,14 +60,47 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_roots_1")
 script = ExtResource("3_line")
 id = &"el_chino_join_1"
 speaker_id = &"el_chino"
-text_es = "Mira, yo me pego. Yo sé esconderme: diez años vendiendo tarjetas y nunca me agarraron. Pero de noche, candela no, ¿oíste? Una candela de noche se ve desde Varadero."
-text_en = "Look, I'm tagging along. I know how to hide: ten years selling cards and they never caught me. But at night, no fire, you hear? A fire at night can be seen from Varadero."
+text_es = "Mira, si me dejas, yo me pego. Yo sé esconderme: diez años vendiendo tarjetas y nunca me agarraron. Pero de noche, candela no, ¿oíste? Una candela de noche se ve desde Varadero."
+text_en = "Look, if you let me, I'll tag along. I know how to hide: ten years selling cards and they never caught me. But at night, no fire, you hear? A fire at night can be seen from Varadero."
 emotion = 4
+
+[sub_resource type="Resource" id="Effect_come"]
+script = ExtResource("j_effect_data")
+kind = 29
+ref_id = &"el_chino"
+
+[sub_resource type="Resource" id="Choice_come"]
+script = ExtResource("j_choice_data")
+id = &"come"
+label_es = "Vente conmigo"
+label_en = "Come with me"
+effects = Array[ExtResource("j_effect_data")]([SubResource("Effect_come")])
+
+[sub_resource type="Resource" id="Choice_stay"]
+script = ExtResource("j_choice_data")
+id = &"stay"
+label_es = "Todavía no"
+label_en = "Not yet"
 
 [sub_resource type="Resource" id="State_join"]
 script = ExtResource("2_state")
 state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_join_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
+[sub_resource type="Resource" id="Line_el_chino_join_again"]
+script = ExtResource("3_line")
+id = &"el_chino_join_again"
+speaker_id = &"el_chino"
+text_es = "Asere, yo aquí ya vendí to'a la recarga que se podía vender. ¿Me pego o no me pego?"
+text_en = "Asere, I've sold all the phone credit there is to sell here. Do I tag along or not?"
+emotion = 4
+
+[sub_resource type="Resource" id="State_join_again"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_join_again")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
 [sub_resource type="Resource" id="Line_el_chino_prompt_talk"]
 script = ExtResource("3_line")
@@ -367,5 +402,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_deck")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"el_chino_talk"

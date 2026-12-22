@@ -129,6 +129,9 @@ func test_a_client_pulls_the_traps_and_rides_la_esperanza_with_every_peer_knowin
 	assert_true(await wait_until(func() -> bool: return client_keeper.last_heard.size() >= 2, TIMEOUT_S), "the trap's thanks reach the client")
 	assert_eq(client_keeper.last_heard.slice(-2), OFFER, "and the traps' ask after them")
 	assert_true(NpcKeeper.of(host).last_heard.is_empty(), "not to the host's player")
+	# lo-que-me-pidieron: kept in the libreta of whoever was asked.
+	assert_eq(client_keeper.errand_lines().size(), 1, "the client's libreta keeps the ask")
+	assert_true(NpcKeeper.of(host).errand_lines().is_empty(), "the host's player was asked nothing")
 	# The host's four traps and two morays lie at the same spots on the client.
 	var traps := _traps(host)
 	assert_eq(traps.size(), 4, "four traps on the host")

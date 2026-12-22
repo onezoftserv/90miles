@@ -172,6 +172,22 @@ func set_not_here(quest_ids: Array[StringName]) -> void:
 	_not_here.assign(quest_ids)
 
 
+## lo-que-me-pidieron: whether favour `quest_id` is one of those.
+func is_not_here(quest_id: StringName) -> bool:
+	return _not_here.has(quest_id)
+
+
+## lo-que-me-pidieron: whether the NPC has words to ask for `of_favour`.
+func has_offer(of_favour: QuestData) -> bool:
+	return of_favour != null and _state(_favour_state(of_favour, OFFER)) != null
+
+
+## lo-que-me-pidieron: whether the NPC reminds of `of_favour` while it is open; one it does not is taken
+## by hand (Ramón's photo).
+func is_reminded(of_favour: QuestData) -> bool:
+	return of_favour != null and _state(_favour_state(of_favour, ACTIVE)) != null
+
+
 ## las-nasas: whether anyone in the party has heard favour `quest_id`'s offer this run.
 func was_asked(quest_id: StringName) -> bool:
 	return _asked.has(quest_id)

@@ -133,6 +133,10 @@ func decide(peer: int, id: StringName, line_id: StringName, choice_id: StringNam
 		return false
 	_offered.erase(peer)
 	for effect: EffectData in choice.effects:
+		# vente-conmigo: "Vente conmigo" is the companion keeper's, from where the NPC stands.
+		if effect != null and effect.kind == EffectData.Kind.JOIN_PARTY:
+			keeper.companions.join_later(effect.ref_id if not effect.ref_id.is_empty() else id, npc_body.position)
+			continue
 		EffectApplier.apply(effect, player, player)
 	picked.emit(id, choice_id)
 	if not choice.next_state.is_empty():

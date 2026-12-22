@@ -75,6 +75,7 @@ func _join(body: PlayerBody) -> CompanionBody:
 	var standing := NpcKeeper.of(shell.session).body_of(PAPO)
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
+	PeopleRig.say_yes(body, standing)
 	await wait_process_frames(2)
 	return _keeper().body_of(PAPO)
 

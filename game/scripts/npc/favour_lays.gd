@@ -45,9 +45,7 @@ func npc_placed(id: StringName, index: int, cell: Vector2i) -> void:
 		return
 	_follow_island()
 	var npc_talk := keeper.talk_of(id)
-	var rule := _rule_here(npc_talk.npc if npc_talk != null else null, index)
-	if npc_talk != null:
-		npc_talk.set_not_here(laid_elsewhere(npc_talk.npc, rule))
+	var rule := rule_here(npc_talk.npc if npc_talk != null else null, index)
 	if rule == null:
 		_standing.erase(id)
 		return
@@ -229,9 +227,9 @@ static func _beside(built: IslandLayout, cell: Vector2i, sides: Array) -> bool:
 	return false
 
 
-# The rule that stands `npc` on the island loaded, as island number `index`, when it lays something;
-# else null.
-func _rule_here(npc: NpcData, index: int) -> NpcSpawnRuleData:
+## Every peer: the rule that stands `npc` on the island loaded, as island number `index`, when it lays
+## something; else null.
+func rule_here(npc: NpcData, index: int) -> NpcSpawnRuleData:
 	if npc == null or keeper.travel.island == null:
 		return null
 	var routes := keeper.session.get_node_or_null(^"Routes") as IslandRoutes

@@ -84,6 +84,7 @@ func _assert_joins(id: StringName, body: PlayerBody) -> void:
 	var standing := _npcs().body_of(id)
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
+	assert_true(PeopleRig.say_yes(body, standing), "%s asks, and the lone player says yes" % id)
 	await wait_process_frames(2)
 	assert_not_null(CompanionKeeper.of(shell.session).body_of(id), "%s joins on the first talk" % id)
 

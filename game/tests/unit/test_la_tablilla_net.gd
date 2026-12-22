@@ -95,6 +95,7 @@ func test_a_client_draws_her_splint_and_takes_it_off_with_the_cure() -> void:
 	var on_host: PlayerBody = host.body(net.peer_id(client))
 	on_host.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(on_host)
+	assert_true(PeopleRig.say_yes(on_host, standing), "she asks, and the client says yes")
 	var host_keeper := CompanionKeeper.of(host)
 	assert_true(await wait_until(func() -> bool: return CompanionKeeper.of(client).body_of(DAYANA) != null, TIMEOUT_S), "her body reaches the client")
 	assert_true(_splinted(host), "the host draws the splint")

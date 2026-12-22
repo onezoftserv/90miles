@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
 
 [sub_resource type="Resource" id="Line_dayana_greet_1"]
 script = ExtResource("3_line")
@@ -39,14 +41,47 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_1"), SubRes
 script = ExtResource("3_line")
 id = &"dayana_join_1"
 speaker_id = &"dayana"
-text_es = "Trato hecho: tú me traes la sábila que hay por aquí cerca y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
-text_en = "Deal: you bring me the aloe that grows around here and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
+text_es = "Te propongo un trato: tú me traes la sábila que hay por aquí cerca y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
+text_en = "I'll offer you a deal: you bring me the aloe that grows around here and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
 emotion = 5
+
+[sub_resource type="Resource" id="Effect_come"]
+script = ExtResource("j_effect_data")
+kind = 29
+ref_id = &"dayana"
+
+[sub_resource type="Resource" id="Choice_come"]
+script = ExtResource("j_choice_data")
+id = &"come"
+label_es = "Vente conmigo"
+label_en = "Come with me"
+effects = Array[ExtResource("j_effect_data")]([SubResource("Effect_come")])
+
+[sub_resource type="Resource" id="Choice_stay"]
+script = ExtResource("j_choice_data")
+id = &"stay"
+label_es = "Todavía no"
+label_en = "Not yet"
 
 [sub_resource type="Resource" id="State_join"]
 script = ExtResource("2_state")
 state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_join_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
+[sub_resource type="Resource" id="Line_dayana_join_again"]
+script = ExtResource("3_line")
+id = &"dayana_join_again"
+speaker_id = &"dayana"
+text_es = "El trato sigue en pie. El tobillo no, por eso te lo pregunto otra vez."
+text_en = "The deal still stands. My ankle doesn't, that's why I'm asking you again."
+emotion = 5
+
+[sub_resource type="Resource" id="State_join_again"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_join_again")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
 [sub_resource type="Resource" id="Line_dayana_prompt_talk"]
 script = ExtResource("3_line")
@@ -370,5 +405,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_deck")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"dayana_talk"

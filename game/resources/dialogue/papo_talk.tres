@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
 
 [sub_resource type="Resource" id="Line_papo_greet_1"]
 script = ExtResource("3_line")
@@ -40,10 +42,43 @@ text_es = "Te propongo una cosa: yo arreglo y tú cargas. Pa' donde vayas tú, v
 text_en = "Here's the deal: I fix, you haul. Wherever you go, I go. One thing though: my flask can't run dry, you hear?"
 emotion = 1
 
+[sub_resource type="Resource" id="Effect_come"]
+script = ExtResource("j_effect_data")
+kind = 29
+ref_id = &"papo"
+
+[sub_resource type="Resource" id="Choice_come"]
+script = ExtResource("j_choice_data")
+id = &"come"
+label_es = "Vente conmigo"
+label_en = "Come with me"
+effects = Array[ExtResource("j_effect_data")]([SubResource("Effect_come")])
+
+[sub_resource type="Resource" id="Choice_stay"]
+script = ExtResource("j_choice_data")
+id = &"stay"
+label_es = "Todavía no"
+label_en = "Not yet"
+
 [sub_resource type="Resource" id="State_join"]
 script = ExtResource("2_state")
 state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_join_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
+
+[sub_resource type="Resource" id="Line_papo_join_again"]
+script = ExtResource("3_line")
+id = &"papo_join_again"
+speaker_id = &"papo"
+text_es = "¿Y qué, lo pensaste? Yo arreglo y tú cargas. El pomo lleno, eso sí."
+text_en = "So, did you think it over? I fix, you haul. With my flask full, mind."
+emotion = 1
+
+[sub_resource type="Resource" id="State_join_again"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_join_again")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
 [sub_resource type="Resource" id="Line_papo_prompt_talk"]
 script = ExtResource("3_line")
@@ -313,5 +348,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_deck")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"papo_talk"

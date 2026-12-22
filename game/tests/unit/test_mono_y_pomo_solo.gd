@@ -108,6 +108,7 @@ func _join(body: PlayerBody, id: StringName) -> CompanionBody:
 		return null
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
+	PeopleRig.say_yes(body, standing)
 	await wait_process_frames(2)
 	return CompanionKeeper.of(shell.session).body_of(id)
 

@@ -369,6 +369,7 @@ func test_the_host_refuses_picks_out_of_reach_spent_unknown_or_stale() -> void:
 	if keeper.body_of(ALFREDO) == null:
 		return
 	PeopleRig.talk(shell, ALFREDO)
+	assert_true(PeopleRig.say_yes(body, keeper.body_of(ALFREDO)), "he asks, and the lone player says yes")
 	await wait_process_frames(3)
 	assert_true(CompanionKeeper.of(shell.session).has_joined(ALFREDO), "the doctor joins")
 	_at(NIGHT_10PM + 3.0 * DayClock.HOUR_S, day + 1)

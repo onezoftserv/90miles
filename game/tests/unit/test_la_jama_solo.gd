@@ -58,6 +58,7 @@ func _run_with_him() -> CompanionBody:
 		return null
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
+	assert_true(PeopleRig.say_yes(body, standing), "he asks, and the lone player says yes")
 	await wait_process_frames(2)
 	return _keeper().body_of(CHINO)
 

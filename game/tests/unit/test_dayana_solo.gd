@@ -79,6 +79,7 @@ func _join(body: PlayerBody) -> CompanionBody:
 		return null
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
+	PeopleRig.say_yes(body, standing)
 	await wait_process_frames(2)
 	return _keeper().body_of(DAYANA)
 
@@ -121,6 +122,8 @@ func test_solo_meets_splints_rests_and_lands_with_her() -> void:
 		if item != null and item.item_id == &"aloe" and item.position.distance_to(standing_at) <= 15.0 * PlayerBody.TILE_SIZE:
 			aloes.append(item)
 	assert_eq(aloes.size(), 1, "one aloe, a short walk from her")
+	# lo-que-me-pidieron: and the libreta keeps what she asked for.
+	assert_eq(talk.errand_lines(), PackedStringArray(["Dayana (tobillo partido): 0/1 Sábila, 0/1 Trapo."]))
 	assert_true(shell.session.run_record.has_flag(&"companion_dayana_alive"))
 	var state := CompanionState.of_node(dayana)
 	assert_eq(state.statuses, [&"tobillo"] as Array[StringName], "her body shows the ankle")
@@ -151,6 +154,7 @@ func test_solo_meets_splints_rests_and_lands_with_her() -> void:
 	assert_eq(body.inventory.count_id(&"aloe") + body.inventory.count_id(&"cloth"), 0, "both taken")
 	state = CompanionState.of_node(dayana)
 	assert_true(state.statuses.is_empty(), "the ankle is cured")
+	assert_true(talk.errand_lines().is_empty(), "nothing left to bring her")
 	assert_eq(CompanionNeed.of(state, block, CompanionBadgeTuning.new()), CompanionNeed.Kind.NONE)
 	assert_true(CompanionKeeper.may_ride(block, dolphins, 1, keeper.members[DAYANA].state), "healed, she swims")
 	assert_true(AnimoAuras.around(body).has(&"company"), "she keeps the lone balsero company")

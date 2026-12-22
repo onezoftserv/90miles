@@ -163,6 +163,7 @@ func test_solo_a_cup_of_rain_goes_in_her_flask_and_she_drinks() -> void:
 		return
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
+	assert_true(PeopleRig.say_yes(body, standing), "she asks, and the lone player says yes")
 	await wait_process_frames(2)
 	var keeper := CompanionKeeper.of(shell.session)
 	var dayana := keeper.body_of(DAYANA)

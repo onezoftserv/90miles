@@ -230,6 +230,7 @@ func test_with_alfredo_along_she_can_be_told_the_truth() -> void:
 		return
 	# He joins on a talk.
 	PeopleRig.talk(shell, ALFREDO)
+	assert_true(PeopleRig.say_yes(body, keeper.body_of(ALFREDO)), "he asks, and the lone player says yes")
 	await wait_process_frames(3)
 	assert_true(CompanionKeeper.of(shell.session).has_joined(ALFREDO), "the doctor joins")
 	assert_eq(_light(shell).slice(-3), CARTA_OFFER)
