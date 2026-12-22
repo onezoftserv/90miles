@@ -1,0 +1,4 @@
+- [x] 1.1 `tools/art/title.py`: sky, clouds, shore
+- [x] 1.2 `sea.gdshader` and one material for the title and the backdrop
+- [x] 1.3 Look at the title, the join and name windows and the lobby in the running game
+- [x] 1.4 Tests, licence, `docs/ASSETS.md`

@@ -45,10 +45,22 @@ lays a pixel only where the grown body the figure comes from and the part's own 
 an arm swung forward stays in front of the belly; "over" lays it on the shirt. The grown body is the
 entry's "from" for a body and its body's "from" for an outfit.
 
+cada-cual-con-lo-suyo: the recipe's "clothes" are outfits cut from a tracked one ("from"), so an
+NPC can wear a housecoat, a guayabera or a baseball uniform and still walk, crouch and lie by the
+rules every outfit follows. On each of the source's walk frames, in this order: "map" swaps colours
+from the shoulders to the belt and "legs" from the first row under it (LEGS_ROW), "cut" takes pixels
+away so the skin shows (a vest's sleeves), and each "lay" draws a piece like a facing of a part,
+its first row at "top". A piece laid "on" stays on the cloth of the frame (a print, a tie), one laid
+"over" goes anywhere (a skirt). All of it is raised by the walk's bob. The shades at SLEEVE_CELLS of
+the standing front frame are the ones the drawn arms of a gesture take, so they stay the source's.
+
 Recipe: {"parts": [{"id": "hair_papo", "over": "body_man", "outline": "#000000",
 "legend": {"K": "#000000", ...}, "down": [rows], "side": [rows], "up": [rows]}],
 "recolours": [{"id": "outfit_tracksuit", "from": "outfit_uniform", "over": "body_man",
 "map": {"#8f974a": "#ffffff", ...}}],
+"clothes": [{"id": "outfit_bata", "from": "outfit_tee_shorts", "over": "body_woman",
+"outline": "#000000", "map": {...}, "legs": {...}, "cut": {"down": {"top": 18, "rows": [rows]}},
+"lay": {"down": [{"mode": "over", "top": 25, "legend": {...}, "rows": [rows]}]}}],
 "overlays": [{"id": "splint_dayana", "legend": {...}, "rows": [rows]}],
 "figures": [{"id": "body_boy", "from": "body_man", "figure": "boy", "outline": "#000000"},
 {"id": "outfit_tee_shorts_boy", "from": "outfit_tee_shorts", "figure": "boy", "over": "body_boy",
@@ -57,7 +69,7 @@ Recipe: {"parts": [{"id": "hair_papo", "over": "body_man", "outline": "#000000",
 holds 1 to 32 rows of exactly 32 characters, top row first; missing rows are empty. Row 0 stays
 empty (the bob would raise it out of the cell), and every legend key is drawn somewhere.
 
-Usage: python -I tools/art/companions.py [part, recolour, overlay or figure ids] [--recipe tools/art/companions.json]
+Usage: python -I tools/art/companions.py [part, recolour, clothes, overlay or figure ids] [--recipe tools/art/companions.json]
        [--parts game/assets/art/characters/parts] [--out game/assets/art/characters/parts] [--fixes tools/art/fixes]
        [--status-out game/assets/art/characters/status]
        [--palette game/assets/art/palette/master_palette.png] [--tuning game/resources/art_tuning.tres]
@@ -89,6 +101,12 @@ RECOLOUR_ID = re.compile(r"^outfit_[a-z0-9_]+$")
 BODY_ID = re.compile(r"^body_[a-z0-9_]+$")
 FIGURE_PART_ID = re.compile(r"^(body|outfit)_[a-z0-9_]+$")
 OVERLAY_ID = re.compile(r"^[a-z][a-z0-9_]*$")
+## cada-cual-con-lo-suyo: a frame at rest's first row under the belt, and how a piece of clothing lies.
+LEGS_ROW = 25
+LAY_MODES = ("on", "over")
+CUT_KEY = "x"
+## The standing front frame's cells a gesture's arms take their four shades from (GesturePainter).
+SLEEVE_CELLS = ((13, 22), (15, 22), (14, 22), (12, 22))
 LEGEND_KEY = re.compile(r"^[A-Za-z0-9]$")
 EMPTY = "."
 
@@ -272,6 +290,118 @@ def build_recolour(entry, parts_dir, palette_colours, outline_colours):
     return sheet
 
 
+def _swap_of(entry, key, source_colours, palette_colours):
+    """cada-cual-con-lo-suyo: an entry's "map" or "legs" as RGB pairs, empty when it has none."""
+    if key not in entry:
+        return {}
+    return _colour_map({"from": entry["from"], "map": entry[key]}, str(entry["id"]), source_colours, palette_colours)
+
+
+def _from_top(entry_id, piece, facing):
+    """A piece's rows with the empty ones above its "top" put back."""
+    top, rows = piece.get("top", 0), piece.get("rows")
+    if not isinstance(top, int) or not 0 <= top < poses.CELL or not isinstance(rows, list):
+        raise CompanionError(f"{entry_id}: a {facing} piece needs \"rows\" and a \"top\" from 0 to {poses.CELL - 1}")
+    return [EMPTY * poses.CELL] * top + rows
+
+
+def _cuts(entry_id, cut):
+    """Per facing, the pixels of frame 0 taken away."""
+    found = {}
+    for facing, piece in cut.items():
+        if facing not in poses.FACINGS:
+            raise CompanionError(f"{entry_id}: cut facing {facing!r} is not one of {', '.join(poses.FACINGS)}")
+        drawing = {"id": f"{entry_id} cut", facing: _from_top(entry_id, piece, facing)}
+        frame = frame_of(drawing, facing, {CUT_KEY: (0, 0, 0)})
+        found[facing] = [(x, y) for y in range(poses.CELL) for x in range(poses.CELL) if frame.get(x, y)[3]]
+    return found
+
+
+def _lays(entry_id, lay, palette_colours):
+    """Per facing, the pieces laid on frame 0 in order, each (mode, pixels)."""
+    found = {}
+    for facing, pieces in lay.items():
+        if facing not in poses.FACINGS:
+            raise CompanionError(f"{entry_id}: lay facing {facing!r} is not one of {', '.join(poses.FACINGS)}")
+        found[facing] = []
+        for piece in pieces:
+            if piece.get("mode") not in LAY_MODES:
+                raise CompanionError(f"{entry_id}: a {facing} piece's \"mode\" must be one of {', '.join(LAY_MODES)}")
+            drawing = {"id": f"{entry_id} {facing}", "legend": piece.get("legend"), facing: _from_top(entry_id, piece, facing)}
+            colours = _legend(drawing, palette_colours)
+            frame = frame_of(drawing, facing, colours)
+            unused = sorted(set(colours) - {key for row in piece["rows"] for key in row})
+            if unused:
+                raise CompanionError(f"{entry_id}: a {facing} piece's legend {', '.join(unused)} is never drawn")
+            pixels = [(x, y, frame.get(x, y)) for y in range(poses.CELL) for x in range(poses.CELL) if frame.get(x, y)[3]]
+            found[facing].append((piece["mode"], pixels))
+    return found
+
+
+def _dressed(source, bob, maps, cuts, lays, outline):
+    """One walk frame of the source outfit, recoloured, cut and laid on."""
+    upper, legs = maps
+    frame = source.copy()
+    for y in range(poses.CELL):
+        mapping = legs if y >= LEGS_ROW + bob else upper
+        for x in range(poses.CELL):
+            pixel = source.get(x, y)
+            if pixel[3] and pixel[:3] in mapping:
+                frame.set(x, y, mapping[pixel[:3]] + (pixel[3],))
+    for x, y in cuts:
+        if 0 <= y + bob:
+            frame.set(x, y + bob, (0, 0, 0, 0))
+    for mode, pixels in lays:
+        cloth = frame.copy()
+        for x, y, rgba in pixels:
+            at = cloth.get(x, y + bob)
+            if mode == "on" and (at[3] == 0 or at[:3] in outline):
+                continue
+            frame.set(x, y + bob, rgba)
+    return frame
+
+
+def build_clothes(entry, parts_dir, palette_colours, outline_colours):
+    """cada-cual-con-lo-suyo: one outfit cut from the tracked one "from" names; raises CompanionError
+    when it breaks the invariant or changes a shade the arms of a gesture take."""
+    for key in ("id", "from", "over", "outline"):
+        if key not in entry:
+            raise CompanionError(f"clothes {entry.get('id', '?')} has no \"{key}\"")
+    entry_id, source_id = str(entry["id"]), str(entry["from"])
+    if not RECOLOUR_ID.match(entry_id) or not RECOLOUR_ID.match(source_id) or source_id == entry_id:
+        raise CompanionError(f"clothes {entry_id!r} and their \"from\" must be two outfit_ parts")
+    outline = png.parse_colour(entry["outline"])
+    rims = {tuple(c[:3]) for c in outline_colours}
+    if outline not in rims:
+        raise CompanionError(f"{entry_id}: outline {entry['outline']} is not in the outline set")
+    source_path = pathlib.Path(parts_dir) / f"{source_id}.png"
+    if not source_path.is_file():
+        raise CompanionError(f"{entry_id}: its source {source_path} is not built")
+    body = _body(entry, entry_id, parts_dir)
+    source = png.read_png(source_path)
+    maps = tuple(_swap_of(entry, key, source.colours(), palette_colours) for key in ("map", "legs"))
+    cuts = _cuts(entry_id, entry.get("cut", {}))
+    lays = _lays(entry_id, entry.get("lay", {}), palette_colours)
+    walk = {}
+    for facing, frames in poses.walk_cells(source).items():
+        walk[facing] = [_dressed(frame, BOB[i], maps, cuts.get(facing, ()), lays.get(facing, ()), {outline})
+                        for i, frame in enumerate(frames)]
+    standing = poses.cell(source, 0, 0)
+    for x, y in SLEEVE_CELLS:
+        shade = standing.get(x, y)[:3]
+        if walk["down"][0].get(x, y)[:3] != maps[0].get(shade, shade):
+            raise CompanionError(f"{entry_id}: the sleeve shade at ({x}, {y}) is covered; the arms of a gesture take it")
+    try:
+        sheet = poses.build_sheet(walk, entry_id, _figure(entry, entry_id))
+    except poses.PoseError as error:
+        raise CompanionError(str(error)) from error
+    sheet = rim.rim(sheet, outline_colours, cell=poses.CELL, over=body, outline=outline)
+    problems = poses.invariant_problems(sheet, entry_id, outline_colours, over=body, figure=_figure(entry, entry_id))
+    if problems:
+        raise CompanionError("\n".join(problems))
+    return sheet
+
+
 def _bumps(entry_id, bump, palette_colours):
     """la-panza: an entry's "bump" as poses.bump_walk takes it, {facing: (mode, pixels)}."""
     if not isinstance(bump, dict) or not bump:
@@ -411,7 +541,7 @@ def build_parts(parts, parts_dir, out, palette_colours, outline_colours, log=pri
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("ids", nargs="*", help="the parts, recolours and overlays to build (default: all, in file order)")
+    parser.add_argument("ids", nargs="*", help="the parts, recolours, clothes and overlays to build (default: all, in file order)")
     parser.add_argument("--recipe", default=str(DEFAULT_RECIPE))
     parser.add_argument("--parts", default=str(DEFAULT_PARTS), help="the folder holding the body sheets")
     parser.add_argument("--out", default=str(DEFAULT_PARTS))
@@ -425,18 +555,20 @@ def main(argv=None):
         parts = recipe["parts"]
         overlays = recipe.get("overlays", [])
         recolours = recipe.get("recolours", [])
+        clothes = recipe.get("clothes", [])
         figures = recipe.get("figures", [])
-        for name, entries in (("overlays", overlays), ("recolours", recolours), ("figures", figures)):
+        for name, entries in (("overlays", overlays), ("recolours", recolours), ("clothes", clothes), ("figures", figures)):
             if not isinstance(entries, list):
                 raise CompanionError(f"{args.recipe}: \"{name}\" is not a list")
         sources = {str(f.get("id")): str(f.get("from")) for f in figures if isinstance(f, dict)}
         if args.ids:
-            known = {e.get("id") for e in (*parts, *recolours, *overlays, *figures)}
+            known = {e.get("id") for e in (*parts, *recolours, *clothes, *overlays, *figures)}
             unknown = set(args.ids) - known
             if unknown:
-                raise CompanionError(f"no such part, recolour, overlay or figure part: {', '.join(sorted(unknown))}")
+                raise CompanionError(f"no such part, recolour, clothes, overlay or figure part: {', '.join(sorted(unknown))}")
             parts = [p for p in parts if p.get("id") in args.ids]
             recolours = [r for r in recolours if r.get("id") in args.ids]
+            clothes = [c for c in clothes if c.get("id") in args.ids]
             overlays = [o for o in overlays if o.get("id") in args.ids]
             figures = [f for f in figures if f.get("id") in args.ids]
         colours = palette.load_palette(args.palette)
@@ -448,6 +580,7 @@ def main(argv=None):
             built_parts[str(entry.get("id"))] = build_figure(entry, args.parts, outline, built_parts, args.fixes, colours, sources)
         built_parts.update({str(p.get("id")): build_part(p, args.parts, colours, outline, built_parts) for p in parts})
         built_parts.update({str(r.get("id")): build_recolour(r, args.parts, colours, outline) for r in recolours})
+        built_parts.update({str(c.get("id")): build_clothes(c, args.parts, colours, outline) for c in clothes})
         built_overlays = {str(o.get("id")): build_overlay(o, colours) for o in overlays}
         if built_parts:
             _write(built_parts, args.out, print)

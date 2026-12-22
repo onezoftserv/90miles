@@ -27,4 +27,4 @@ offset = Vector2(-28, -13)
 position = Vector2(170, -31)
 texture = ExtResource("7_caseta")
 centered = false
-offset = Vector2(-32, -42)
+offset = Vector2(-56, -106)

@@ -8,6 +8,8 @@ extends Node
 ## climb halfway, its ring half full), craft_list.png (the bench's list), hidden_day.png and
 ## hidden_night.png (a player crouching in the brush with the hidden mark, by day and at Noche).
 ## --only=icons writes only strip_five.png: the strip holding art-prop-polish D2's five redrawn icons.
+## --lay=<id>,<id>,... writes only items_day.png and items_night.png: those items lying on the sand in
+## rows north of the player, and as many of the first ones as fit in the strip (cada-cosa-de-la-bolsa).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SETTINGS_PATH: String = "user://capture_inventory_hud.cfg"
@@ -21,10 +23,16 @@ const HALF_CLIMB_FRAMES: int = 60
 const DAY_S: float = 200.0
 const NIGHT_S: float = 440.1
 const AT_BENCH: Vector2 = Vector2(0.0, 10.0)
+## The pick-ups of --lay: how many a row, and how far apart.
+const LAY_COLUMNS: int = 16
+const LAY_STEP: Vector2 = Vector2(22.0, 26.0)
+## The middle of the first row, from the player's feet.
+const LAY_FROM: Vector2 = Vector2(0.0, -88.0)
 
 var _out_dir: String = ""
 var _scale: int = DEFAULT_SCALE
 var _only: String = ""
+var _lay: PackedStringArray = []
 var _shell: GameShell
 var _body: PlayerBody
 
@@ -37,6 +45,8 @@ func _ready() -> void:
 			_scale = arg.trim_prefix("--scale=").to_int()
 		elif arg.begins_with("--only="):
 			_only = arg.trim_prefix("--only=")
+		elif arg.begins_with("--lay="):
+			_lay = arg.trim_prefix("--lay=").split(",", false)
 	if _out_dir.is_empty() or DisplayServer.get_name() == "headless" or _scale < 1 or _scale > MAX_SCALE:
 		push_error("capture_inventory_hud: run windowed and pass --out=<dir> and optionally --scale=1..%d" % MAX_SCALE)
 		get_tree().quit(1)
@@ -53,6 +63,11 @@ func _ready() -> void:
 	_body.player_input.enabled = false
 	if _only == "icons":
 		await _capture_five()
+		_shell.back_to_title()
+		get_tree().quit()
+		return
+	if not _lay.is_empty():
+		await _capture_laid()
 		_shell.back_to_title()
 		get_tree().quit()
 		return
@@ -122,6 +137,40 @@ func _capture_five() -> void:
 	_shell.hud.strip.select(0)
 	await _place(IslandLayout.cell_center(_shell.island.built.solo_spawn))
 	await _save("strip_five.png")
+
+
+# The items of --lay on the ground north of the player, LAY_COLUMNS a row, with only the strip of the HUD.
+func _capture_laid() -> void:
+	var inventory := _body.inventory
+	for slot: InventorySlot in inventory.slots:
+		slot.clear()
+	for id: String in _lay.slice(0, inventory.slots.size()):
+		inventory.add(StringName(id), 1)
+	_shell.hud.strip.select(0)
+	var spawn: Vector2 = IslandLayout.cell_center(_shell.island.built.solo_spawn)
+	for index: int in _lay.size():
+		var item := CoopSession.WORLD_ITEM_SCENE.instantiate() as WorldItem
+		item.item_id = StringName(_lay[index])
+		var column: float = index % LAY_COLUMNS - (LAY_COLUMNS - 1) * 0.5
+		@warning_ignore("integer_division")
+		var row: int = index / LAY_COLUMNS
+		item.position = spawn + LAY_FROM + Vector2(column * LAY_STEP.x, row * LAY_STEP.y)
+		_shell.session.add_child(item)
+	_body.meters.process_mode = Node.PROCESS_MODE_DISABLED
+	await _place(spawn)
+	_hide_all_but_the_strip()
+	await _save("items_day.png")
+	WeatherManager.sky.start_at(NIGHT_S)
+	await _frames(SETTLE_FRAMES)
+	_hide_all_but_the_strip()
+	await _save("items_night.png")
+
+
+func _hide_all_but_the_strip() -> void:
+	for layer: Node in _shell.find_children("*", "CanvasLayer", true, false):
+		for child: Node in layer.get_children():
+			if child is CanvasItem and child != _shell.hud.strip and layer.layer > 0:
+				(child as CanvasItem).modulate.a = 0.0
 
 
 # Halfway up the nearest palm: "[E] Trepar la mata de coco" with its ring half full.

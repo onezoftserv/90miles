@@ -21,3 +21,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: decor_rope.png (art-prop-polish D6: the cut line's frayed end floating, with two ripples); decor_drag.png (the trough the raft left in the sand, one band down a slope of one row per two cells, 32x16, a pair of cells per copy); both drawn by hand in tools/art/fixes/terrain/ and copied by tools/art/terrain.py
+
+Work: 90 Millas porch floors (a-la-medida)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: portal_tablas.png (a porch of planks), portal_losas.png (a porch of worn chequered tiles) and portal_cemento.png (a cracked cement slab), 48x48 each, three tiles by three, on the master palette; painted by tools/art/houses.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py

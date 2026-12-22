@@ -1,9 +1,10 @@
 """fruta-roja: the identify game's look icons (game/assets/art/items/looks/), own work.
 
-Each look is drawn from a few primitives (a shaded disc, a berry cluster, a mushroom, a leaf, grass
-blades) in master palette colours, then outlined in black on the four sides of every filled pixel,
-so the item rim rule holds (check.py: actors are outlined in black). Looks of one shape share their
-silhouette on purpose: the colour is the look, and nothing else may tell two plants apart.
+Each look is one of five shapes (a round fruit, a bunch of berries, a mushroom, a leaf, a tuft of
+grass) drawn by hand in rows of tones (lo-que-faltaba) and coloured from the master palette, then outlined
+in black on the four sides of every filled pixel, so the item rim rule holds (check.py: actors are
+outlined in black). Looks of one shape share their silhouette on purpose: the colour is the look, and
+nothing else may tell two plants apart.
 
 Usage: python -I tools/art/plant_looks.py [--out <folder>] [--check]
 --check writes nothing and exits 1 when a tracked icon differs from what this script draws.
@@ -32,7 +33,8 @@ C = {
     "fawn": (0xC0, 0x8A, 0x5A), "sienna": (0xB5, 0x72, 0x51), "skin": (0xEE, 0xC3, 0x9A),
     "white": (0xFF, 0xFF, 0xFF), "grey": (0x9B, 0xAD, 0xB7), "bark": (0x66, 0x39, 0x31),
     "sea": (0x37, 0x94, 0x6E), "jade": (0x2B, 0xB8, 0x8A), "mint": (0x5E, 0xF0, 0xBC),
-    "pine": (0x15, 0x7A, 0x5C), "olive": (0x8F, 0x97, 0x4A),
+    "pine": (0x15, 0x7A, 0x5C), "olive": (0x8F, 0x97, 0x4A), "umber": (0x52, 0x4B, 0x24), "stone": (0x84, 0x7E, 0x87),
+    "ice": (0xCB, 0xDB, 0xFC),
 }
 
 
@@ -45,99 +47,92 @@ def _put(canvas, x, y, colour):
         canvas[y][x] = colour
 
 
-def disc(canvas, cx, cy, r, main, light, dark):
-    """A shaded disc: light up and left, dark down and right, one highlight pixel."""
-    for y in range(SIZE):
-        for x in range(SIZE):
-            dx, dy = x - cx, y - cy
-            if dx * dx + dy * dy > r * r + r * 0.6:
-                continue
-            side = dx + dy
-            colour = main
-            if side >= r * 0.9:
-                colour = dark
-            elif side <= -r * 1.0:
-                colour = light
-            _put(canvas, x, y, colour)
-    _put(canvas, round(cx - r * 0.45), round(cy - r * 0.45), light)
+# The five shapes, in tones: H the gleam, L lit, M the plain colour, D in shade, X the deepest line. The
+# small letters are the same on every look: b a stalk, g G e a leaf, c s the pale foot of a mushroom.
+FRUIT = (
+    "......b.gg..",
+    "......bgGGe.",
+    "...LLMbMGe..",
+    "..LLLMXMMM..",
+    ".LLHLMMMMMM.",
+    ".LHHLMMMMMD.",
+    ".LLLMMMMMMD.",
+    ".LMMMMMMMDD.",
+    ".MMMMMMMMDD.",
+    ".MMMMMMMDDD.",
+    "..MMMMDDDD..",
+    "...MDDDDD...",
+)
+BERRIES = (
+    ".....bb.gg..",
+    "......bgGGe.",
+    "..LLM.bLLe..",
+    ".LHMMXLHMMX.",
+    ".LMMDXLMMMD.",
+    ".MMDDXMMMDD.",
+    "..XXLLMXDX..",
+    ".LLXLHMMXMM.",
+    "LHMMXMMDXMMD",
+    "LMMDXDDXLMDD",
+    ".MDDX.XMMDD.",
+    "..DD...DDD..",
+)
+MUSHROOM = (
+    "....LMMM....",
+    "..LLLMMMMM..",
+    ".LLHLMMMMMM.",
+    ".LHLMMMMMMD.",
+    "LLLMMMMMMMDD",
+    "LMMMMMMMMDDD",
+    "XDDDDDDDDDXX",
+    "..scscscss..",
+    "....cccs....",
+    "....cccs....",
+    "...ccccss...",
+    "...cccsss...",
+)
+LEAF = (
+    ".........LM.",
+    ".......LLLM.",
+    ".....LLLMXM.",
+    "...LLLLMXMM.",
+    "..LLHLMXMMD.",
+    "..LHLXXMMMD.",
+    ".LLLMXMMMD..",
+    ".LLXXXMMMD..",
+    ".LMXMMMMD...",
+    "..XMMMDD....",
+    ".bXDDD......",
+    "b...........",
+)
+GRASS = (
+    ".....L......",
+    ".....LM.....",
+    "L....LM....L",
+    "LM...LM...LM",
+    ".M...LM...M.",
+    ".MM..LM..LM.",
+    "..M..LM..M..",
+    "..MM.MM.LM..",
+    "...M.MM.M...",
+    "...MMMMMD...",
+    "....MMDD....",
+    "....DDXD....",
+)
+SHARED = {"b": "bark", "g": "green_light", "G": "green", "e": "sea", "c": "cream", "s": "grey"}
 
 
-def stem_and_leaf(canvas, x, y):
-    """A stem rising from (x, y) with a leaf to its right."""
-    _put(canvas, x, y, C["brown"])
-    _put(canvas, x, y - 1, C["brown"])
-    _put(canvas, x + 1, y - 1, C["green"])
-    _put(canvas, x + 2, y - 1, C["green"])
-    _put(canvas, x + 2, y - 2, C["sea"])
-
-
-def round_fruit(main, light, dark, spots=None, hairs=None):
+def coloured(shape, gleam, light, main, dark, deep, marks=None):
+    """`shape` in one look's colours; `marks` maps a tone's name to the cells of the shape it dots."""
     canvas = _canvas()
-    disc(canvas, 7.5, 8.5, 4.6, main, light, dark)
-    stem_and_leaf(canvas, 7, 4)
-    for x, y in spots or ():
-        _put(canvas, x, y, dark)
-    for x, y in hairs or ():
-        _put(canvas, x, y, dark)
-    return canvas
-
-
-def berries(main, light, dark):
-    canvas = _canvas()
-    for cx, cy in ((5.5, 6.5), (10.0, 7.0), (7.5, 10.5)):
-        disc(canvas, cx, cy, 2.4, main, light, dark)
-    _put(canvas, 7, 4, C["brown"])
-    _put(canvas, 8, 3, C["brown"])
-    _put(canvas, 9, 3, C["green"])
-    return canvas
-
-
-def mushroom(cap, cap_light, cap_dark, dots=None):
-    canvas = _canvas()
-    for y in range(SIZE):
-        for x in range(SIZE):
-            dx, dy = (x - 7.5) / 5.6, (y - 8.0) / 4.4
-            if dy <= 0.15 and dx * dx + dy * dy <= 1.0:
-                colour = cap_dark if (y >= 7 and x >= 9) or y >= 8 else cap
-                if dx < -0.35 and dy < -0.35:
-                    colour = cap_light
-                _put(canvas, x, y, colour)
-    for y in range(9, 13):
-        for x in range(6, 10):
-            _put(canvas, x, y, C["grey"] if x == 9 else C["cream"])
-    for x, y in dots or ():
-        _put(canvas, x, y, C["white"])
-    return canvas
-
-
-def leaf(main, light, vein, hairs=None):
-    canvas = _canvas()
-    # A pointed leaf lying from the lower left to the upper right, its vein along the diagonal.
-    for y in range(SIZE):
-        for x in range(SIZE):
-            u = (x - 7.5 + (y - 7.5)) / 2.0 ** 0.5   # across the leaf
-            v = (x - 7.5 - (y - 7.5)) / 2.0 ** 0.5   # along the leaf
-            if abs(v) > 6.2:
-                continue
-            width = 3.4 * (1.0 - (v / 6.4) ** 2)
-            if abs(u) <= width:
-                colour = light if u < -width * 0.35 else main
-                if abs(u) < 0.5:
-                    colour = vein
-                _put(canvas, x, y, colour)
-    _put(canvas, 3, 12, C["brown"])
-    _put(canvas, 2, 13, C["brown"])
-    for x, y in hairs or ():
-        _put(canvas, x, y, C["white"])
-    return canvas
-
-
-def blades(main, light, dark):
-    canvas = _canvas()
-    for x0, lean, top in ((5, -1, 3), (8, 0, 2), (11, 1, 4)):
-        for y in range(top, 13):
-            x = x0 + round(lean * (12 - y) / 4.0)
-            _put(canvas, x, y, light if y < top + 3 else (dark if y > 10 else main))
+    names = dict(SHARED, H=gleam, L=light, M=main, D=dark, X=deep)
+    for y, row in enumerate(shape):
+        for x, key in enumerate(row):
+            if key != ".":
+                _put(canvas, x + 2, y + 2, C[names[key]])
+    for name, cells in (marks or {}).items():
+        for x, y in cells:
+            _put(canvas, x + 2, y + 2, C[name])
     return canvas
 
 
@@ -163,21 +158,21 @@ def outlined(canvas):
 def looks():
     """Look id -> its 16x16 image."""
     drawn = {
-        "fruta_roja": round_fruit(C["red"], C["red_light"], C["plum"]),
-        "fruta_verde": round_fruit(C["green"], C["green_light"], C["green_dark"]),
-        "fruta_amarilla": round_fruit(C["yellow"], C["cream"], C["tan"]),
-        "fruta_anaranjada": round_fruit(C["orange"], C["peach"], C["brown"]),
-        "fruta_pinta": round_fruit(C["skin"], C["cream"], C["red"], spots=((6, 8), (9, 7), (8, 10), (5, 11), (10, 10))),
-        "fruta_peluda": round_fruit(C["fawn"], C["peach"], C["sienna"], hairs=((5, 7), (7, 6), (9, 8), (6, 10), (8, 11), (10, 9), (4, 9))),
-        "baya_morada": berries(C["purple"], C["pink"], C["plum"]),
-        "baya_negra": berries(C["indigo"], C["blue"], C["night"]),
-        "hongo_blanco": mushroom(C["white"], C["cream"], C["grey"]),
-        "hongo_pardo": mushroom(C["fawn"], C["peach"], C["brown"]),
-        "hongo_rojo": mushroom(C["red"], C["red_light"], C["plum"], dots=((5, 6), (8, 5), (10, 7))),
-        "hoja_ancha": leaf(C["green"], C["green_light"], C["green_dark"]),
-        "hoja_brillosa": leaf(C["jade"], C["mint"], C["pine"]),
-        "hoja_peluda": leaf(C["olive"], C["green_light"], C["green_dark"], hairs=((6, 5), (11, 6), (4, 9), (9, 10))),
-        "yerba_roja": blades(C["red"], C["red_light"], C["plum"]),
+        "fruta_roja": coloured(FRUIT, "cream", "red_light", "red", "bark", "plum"),
+        "fruta_verde": coloured(FRUIT, "cream", "green_light", "green", "green_dark", "umber"),
+        "fruta_amarilla": coloured(FRUIT, "white", "cream", "yellow", "tan", "brown"),
+        "fruta_anaranjada": coloured(FRUIT, "cream", "tan", "orange", "brown", "bark"),
+        "fruta_pinta": coloured(FRUIT, "white", "cream", "skin", "peach", "brown", marks={"red": ((3, 7), (5, 5), (8, 5), (6, 8), (9, 8), (4, 9), (7, 10), (2, 5), (10, 6))}),
+        "fruta_peluda": coloured(FRUIT, "skin", "peach", "fawn", "sienna", "bark", marks={"bark": ((2, 7), (4, 6), (6, 5), (8, 6), (5, 8), (7, 9), (9, 8), (3, 9), (5, 10)), "skin": ((3, 8), (6, 7), (8, 8))}),
+        "baya_morada": coloured(BERRIES, "cream", "pink", "purple", "plum", "night"),
+        "baya_negra": coloured(BERRIES, "ice", "blue", "indigo", "night", "night"),
+        "hongo_blanco": coloured(MUSHROOM, "white", "white", "cream", "grey", "stone"),
+        "hongo_pardo": coloured(MUSHROOM, "skin", "peach", "fawn", "brown", "bark"),
+        "hongo_rojo": coloured(MUSHROOM, "cream", "red_light", "red", "bark", "plum", marks={"white": ((3, 4), (4, 4), (6, 2), (7, 2), (8, 4), (9, 4), (6, 5), (1, 5))}),
+        "hoja_ancha": coloured(LEAF, "cream", "green_light", "green", "sea", "green_dark"),
+        "hoja_brillosa": coloured(LEAF, "white", "mint", "jade", "pine", "pine", marks={"white": ((5, 3), (4, 4), (3, 5), (3, 6), (7, 2))}),
+        "hoja_peluda": coloured(LEAF, "cream", "olive", "green_dark", "umber", "umber", marks={"cream": ((3, 4), (6, 3), (8, 2), (2, 6), (4, 6), (8, 5), (6, 7), (3, 8), (9, 3))}),
+        "yerba_roja": coloured(GRASS, "cream", "red_light", "red", "bark", "plum"),
     }
     return {name: outlined(canvas) for name, canvas in drawn.items()}
 

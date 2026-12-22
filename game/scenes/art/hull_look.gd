@@ -12,7 +12,8 @@ extends Node2D
 ##   is covered by whoever stands in front, and what hangs on it (a sign on its cell) is drawn over it.
 ## - The drowned engine (`sunk_sheet`) shows through the water at the plan's spot `motor`, with the outboard
 ##   chained on it until the party's dives raise it (la-sala-de-maquinas).
-## - Whatever else the scene holds (the camp's tarp, the deckhouse) sorts by its own position.
+## - Whatever else the scene holds (the camp's tarp, the deckhouse) sorts by its own position, and what is
+##   tall of it goes see-through round whoever stands behind it (a-la-medida).
 
 const TILE: int = IslandLayout.TILE
 ## The rotten plates' frames in `plate_sheet`: how many whole ones, then the loaded one and the hole.
@@ -73,6 +74,8 @@ func _ready() -> void:
 	add_child(_floor)
 	move_child(_floor, 0)
 	_stand_walls()
+	for child: Node in get_children():
+		SeeThrough.over(child as Sprite2D)
 	step(0.0)
 
 

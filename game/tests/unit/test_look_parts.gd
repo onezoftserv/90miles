@@ -20,13 +20,20 @@ const FIXTURE_ROOT: String = "res://tests/fixtures/art/look"
 ## outfit_tee_shorts with the recipe's belly laid on, and hair_marisol is drawn on it.
 ## la-farera: hair_caridad is Caridad's grey bun, Dayana's rows in a grey ramp.
 ## pelos-ganados: hair_barba, hair_cinta_roja, hair_espendru, hair_gorra_roja and hair_yarey are won in a run.
+## cada-cual-con-lo-suyo: hair_ramon to hair_novio and every outfit but the first five are what the people
+## of the cays wear, drawn or cut by tools/art/companions.py.
 const SHIPPED: Array[String] = [
-	"body_boy", "body_man", "body_woman", "body_woman_panza", "hair_0", "hair_1", "hair_2", "hair_3",
-	"hair_4", "hair_5", "hair_6", "hair_7", "hair_alfredo", "hair_barba", "hair_cap", "hair_caridad", "hair_cinta_roja",
-	"hair_dayana", "hair_el_chino", "hair_espendru", "hair_gorra_roja", "hair_marisol", "hair_papo", "hair_tania",
-	"hair_tomas", "hair_yarey", "hair_yunior", "hair_yusnavy",
-	"item_flask_papo", "outfit_tee_shorts", "outfit_tee_shorts_boy", "outfit_tee_shorts_panza",
-	"outfit_tracksuit", "outfit_uniform",
+	"body_boy", "body_man", "body_woman", "body_woman_panza", "hair_0", "hair_1", "hair_2", "hair_3", "hair_4",
+	"hair_5", "hair_6", "hair_7", "hair_alfredo", "hair_barba", "hair_cap", "hair_caridad", "hair_cinta_roja",
+	"hair_dayana", "hair_el_chino", "hair_el_loco", "hair_espendru", "hair_eusebio", "hair_fefa", "hair_garrido",
+	"hair_gorra_roja", "hair_lanchero", "hair_lanchero_rojo", "hair_marisol", "hair_mirta", "hair_novia",
+	"hair_novio", "hair_papo", "hair_ramon", "hair_rosita", "hair_senora_del_cayo", "hair_suset", "hair_tania",
+	"hair_tito", "hair_tomas", "hair_turista", "hair_yamile", "hair_yarey", "hair_yoyo", "hair_yunior",
+	"hair_yusnavy", "item_flask_papo", "outfit_bata", "outfit_delantal", "outfit_enfermera", "outfit_farera",
+	"outfit_futbol", "outfit_guayabera", "outfit_harapos", "outfit_hawaiana", "outfit_inspector", "outfit_jean",
+	"outfit_lanchero", "outfit_marinera", "outfit_merolico", "outfit_mono", "outfit_novia", "outfit_pelota",
+	"outfit_pescador", "outfit_sayon", "outfit_tee_shorts", "outfit_tee_shorts_boy", "outfit_tee_shorts_panza",
+	"outfit_tracksuit", "outfit_traje", "outfit_uniform", "outfit_vestido",
 ]
 const BODIES: Array[String] = ["body_boy", "body_man", "body_woman", "body_woman_panza"]
 ## The grown bodies, which share one alpha mask.
@@ -91,7 +98,7 @@ func _colours(image: Image) -> Dictionary:
 	return keys
 
 
-func test_the_shipped_parts_are_four_bodies_twenty_four_hairs_an_item_and_five_outfits() -> void:
+func test_the_shipped_parts_are_four_bodies_forty_one_hairs_an_item_and_twenty_five_outfits() -> void:
 	var ids: Array[String] = []
 	for id: StringName in _catalog().list_ids(&"parts"):
 		ids.append(String(id))
