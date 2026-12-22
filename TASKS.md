@@ -436,7 +436,8 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 
 - [ ] The art and sound of what was added since 2026-12-12 (review of 2026-12-22, ranked in `docs/art-pass/review-2026-12-22/`), one change at a time:
   - [x] `monte-adentro` (2026-12-22): mangroves, almácigos, sea grape and undergrowth; scrub, mangrove and hammock no longer repeat one tile; whoever stands behind a tree is seen through it. `test_monte_adentro.gd` (1 player, offline)
-  - [ ] Your own footsteps by ground and swim strokes, and a sound bed for each island family
+  - [x] `los-pasos` (2026-12-22): your own footsteps can be heard, and sand, rock, brush, mud, reef, planks and steel each have their own. `test_los_pasos.gd` (1 player, offline)
+  - [ ] A sound of its own for each new island (the mangrove's frogs, the rocky key's cliff) and for the places that should be heard (the buoy's bell, the well, the wedding, the dominoes)
   - [ ] The rocky key's cliff and seams, and the tide chamber's black squares
   - [ ] The village's dock and houses, the dark lighthouse's lamp, lit windows at night, the wedding's arch and the queue's jugs
   - [ ] The waterspout and the sargassum drawn from rectangles; speech bubbles with empty rows

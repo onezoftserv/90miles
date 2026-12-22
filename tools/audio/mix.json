@@ -11,7 +11,7 @@
     "feedback": {"target_db": -20.0, "tolerance_db": 2.5, "sustain_max_db": -23.0, "about": "Answers to the player's own actions, heard often: a pickup, a use done, a page, a choice, a swing, a refusal.",
       "ids": ["pickup", "use_done", "page_turn", "keepsake_pick", "swing", "refuse", "trade_done", "line_snap"]},
     "soft": {"target_db": -23.0, "tolerance_db": 2.5, "sustain_max_db": -26.0, "about": "Constant small sounds: steps, strokes, work ticks, the crab's click, the compass, the UI tick.",
-      "ids": ["footstep", "swim_stroke", "work_wood", "work_sand", "work_leaf", "crab_click", "compass_rattle", "ui_tick", "mosquito_whine"]},
+      "ids": ["footstep", "swim_stroke", "work_wood", "work_sand", "work_leaf", "crab_click", "compass_rattle", "ui_tick", "mosquito_whine", "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel"]},
     "bed": {"target_db": -25.0, "tolerance_db": 4.0, "about": "Ambience beds under everything.",
       "ids": ["sea", "wind", "surf", "monte", "laguna", "birds_day", "rain"]},
     "night_bed": {"target_db": -30.0, "tolerance_db": 2.5, "about": "The night's crickets: sparse and quiet.",

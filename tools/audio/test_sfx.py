@@ -60,6 +60,8 @@ GENERATED_IDS = {
     # 2026-12-16, change lo-que-no-suena: creatures, boats and the stern line that were silent.
     "whale_blow", "remora_suck", "snake_hiss", "dog_growl", "mosquito_whine", "gofast_motor",
     "line_bite", "line_snap", "jetski_motor",
+    # los-pasos: a step for each ground.
+    "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.

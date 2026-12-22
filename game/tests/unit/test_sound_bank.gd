@@ -43,6 +43,8 @@ const SPEC_IDS: PackedStringArray = [
 	# line_snap) and the jet-ski's own motor (jetski_motor, a loop on the effects bus like the patrol's).
 	# 2026-12-22, change la-avioneta: re-pinned on purpose, the bank gains the patrol plane's engines
 	# (plane_engine, a loop on the effects bus like the drone's), heard while the plane is over the island.
+	# 2026-12-22, change los-pasos: re-pinned on purpose, the bank gains a step for each ground (step_brush,
+	# step_mud, step_rock, step_steel, step_wet, step_wood).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
 	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dog_bark", "dog_growl",
 	"dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light",
@@ -53,7 +55,8 @@ const SPEC_IDS: PackedStringArray = [
 	"music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
 	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "plane_engine", "radio_concurso", "radio_faena",
 	"radio_sintonia", "raft_hit", "rain", "refuse", "remora_suck", "rite_bell", "rooster", "sea", "shark_lunge",
-	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "surf", "swell_call",
+	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "step_brush", "step_mud",
+	"step_rock", "step_steel", "step_wet", "step_wood", "surf", "swell_call",
 	"swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge",
 	"trade_done", "ui_tick", "use_done", "voice_call", "whale_blow", "wind", "work_leaf", "work_sand",
 	"work_wood",

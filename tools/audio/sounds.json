@@ -1226,6 +1226,76 @@
         {"wave": "square", "freq": 362, "duty": 0.25, "lowpass": 3200, "volume": 0.25, "vibrato": {"rate": 1.5, "depth": 0.04}, "tremolo": {"rate": 45, "depth": 0.3}},
         {"wave": "noise", "freq": 9000, "seed": 771, "highpass": 1500, "lowpass": 6000, "volume": 0.15, "tremolo": {"rate": 2, "depth": 0.5}}
       ]
+    },
+    {
+      "id": "step_rock",
+      "folder": "sfx",
+      "length_s": 0.12,
+      "about": "los-pasos: one step on bare rock, a hard sole's click over a short thock.",
+      "parts": [
+        {"wave": "noise", "freq": 16000, "seed": 311, "highpass": 1800, "lowpass": 5200, "length": 0.03, "volume": 0.5, "env": {"attack": 0.001, "decay": 0.012, "sustain": 0.15, "release": 0.015}},
+        {"wave": "triangle", "freq": 430, "to": 250, "length": 0.06, "volume": 0.55, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.15, "release": 0.03}},
+        {"wave": "brown", "seed": 312, "lowpass": 1400, "length": 0.07, "volume": 0.45, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.15, "release": 0.04}},
+        {"wave": "noise", "freq": 7000, "seed": 313, "highpass": 2200, "lowpass": 4200, "start": 0.05, "length": 0.05, "volume": 0.1, "env": {"attack": 0.004, "decay": 0.015, "sustain": 0.2, "release": 0.03}}
+      ]
+    },
+    {
+      "id": "step_brush",
+      "folder": "sfx",
+      "length_s": 0.2,
+      "about": "los-pasos: one step through grass and dry leaves, a soft pat and three crackles of litter.",
+      "parts": [
+        {"wave": "noise", "freq": 18000, "seed": 321, "highpass": 1500, "lowpass": 6000, "length": 0.13, "volume": 0.42, "env": {"attack": 0.018, "decay": 0.04, "sustain": 0.35, "release": 0.06}},
+        {"wave": "noise", "freq": 5200, "seed": 322, "highpass": 2400, "lowpass": 7000, "start": 0.02, "length": 0.02, "volume": 0.5, "env": {"attack": 0.001, "decay": 0.006, "sustain": 0.2, "release": 0.01}, "repeat": {"count": 3, "every_s": 0.037, "decay": 0.65}},
+        {"wave": "brown", "seed": 323, "lowpass": 700, "length": 0.09, "volume": 0.6, "env": {"attack": 0.003, "decay": 0.03, "sustain": 0.2, "release": 0.05}}
+      ]
+    },
+    {
+      "id": "step_mud",
+      "folder": "sfx",
+      "length_s": 0.26,
+      "about": "los-pasos: one step in the mangrove's mud, the foot sinking and the mud letting it go.",
+      "parts": [
+        {"wave": "brown", "seed": 331, "lowpass": 800, "length": 0.13, "volume": 0.8, "env": {"attack": 0.012, "decay": 0.04, "sustain": 0.3, "release": 0.06}},
+        {"wave": "sine", "freq": 150, "to": 82, "length": 0.12, "volume": 0.45, "env": {"attack": 0.008, "decay": 0.04, "sustain": 0.3, "release": 0.05}},
+        {"wave": "noise", "freq": 6000, "seed": 332, "highpass": 500, "lowpass": 2200, "start": 0.12, "length": 0.1, "volume": 0.3, "env": {"attack": 0.03, "decay": 0.02, "sustain": 0.4, "release": 0.03}},
+        {"wave": "sine", "freq": 240, "to": 560, "start": 0.17, "length": 0.06, "volume": 0.28, "env": {"attack": 0.012, "decay": 0.015, "sustain": 0.4, "release": 0.02}}
+      ]
+    },
+    {
+      "id": "step_wet",
+      "folder": "sfx",
+      "length_s": 0.24,
+      "about": "los-pasos: one step on the reef flat, a slap in a finger of water and one drop falling back.",
+      "parts": [
+        {"wave": "noise", "freq": 15000, "seed": 341, "highpass": 700, "lowpass": 4800, "length": 0.16, "volume": 0.62, "env": {"attack": 0.004, "decay": 0.045, "sustain": 0.25, "release": 0.09}},
+        {"wave": "brown", "seed": 342, "lowpass": 900, "length": 0.08, "volume": 0.5, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.2, "release": 0.04}},
+        {"wave": "sine", "freq": 720, "to": 1180, "start": 0.13, "length": 0.035, "volume": 0.16, "env": {"attack": 0.003, "decay": 0.01, "sustain": 0.4, "release": 0.015}}
+      ]
+    },
+    {
+      "id": "step_wood",
+      "folder": "sfx",
+      "length_s": 0.18,
+      "about": "los-pasos: one step on planks over a hollow.",
+      "parts": [
+        {"wave": "triangle", "freq": 205, "to": 150, "length": 0.13, "volume": 0.7, "env": {"attack": 0.001, "decay": 0.04, "sustain": 0.2, "release": 0.07}},
+        {"wave": "sine", "freq": 92, "to": 74, "length": 0.15, "volume": 0.45, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.25, "release": 0.07}},
+        {"wave": "noise", "freq": 9000, "seed": 351, "highpass": 900, "lowpass": 2800, "length": 0.025, "volume": 0.42, "env": {"attack": 0.001, "decay": 0.01, "sustain": 0.15, "release": 0.01}}
+      ]
+    },
+    {
+      "id": "step_steel",
+      "folder": "sfx",
+      "length_s": 0.32,
+      "about": "los-pasos: one step on the buoy's steel deck, a dull clang that rings a moment.",
+      "parts": [
+        {"wave": "sine", "freq": 412, "length": 0.3, "volume": 0.34, "env": {"attack": 0.001, "decay": 0.08, "sustain": 0.16, "release": 0.2}},
+        {"wave": "sine", "freq": 1093, "length": 0.22, "volume": 0.16, "env": {"attack": 0.001, "decay": 0.05, "sustain": 0.14, "release": 0.15}},
+        {"wave": "sine", "freq": 1787, "length": 0.14, "volume": 0.08, "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.12, "release": 0.09}},
+        {"wave": "brown", "seed": 361, "lowpass": 1100, "length": 0.08, "volume": 0.6, "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.2, "release": 0.04}},
+        {"wave": "noise", "freq": 12000, "seed": 362, "highpass": 1600, "lowpass": 4600, "length": 0.02, "volume": 0.3, "env": {"attack": 0.001, "decay": 0.008, "sustain": 0.15, "release": 0.01}}
+      ]
     }
   ]
 }
