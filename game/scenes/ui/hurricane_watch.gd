@@ -7,6 +7,8 @@ extends Node
 ## window its countdown ("Ciclón 2:00"); while it blows the window shows the weather's own name. It
 ## reads the island's keeper and the sky this peer already holds and writes nothing to the run, so it
 ## is the same on the host, a client and a solo player, and never changes the simulation.
+## el-parte-del-ciclon: a moment that comes while this peer's screen is covered (the crossing's black, a
+## screen over the run, a sleeper's closed eyes) is told as soon as they can see again.
 
 const WARNED: StringName = &"warned"
 const STARTED: StringName = &"started"
@@ -15,8 +17,10 @@ const PASSED: StringName = &"passed"
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
 var notice: HudNotice = null
-## Nothing is said while a screen is over the run.
+## Nothing is said while a screen is over the run; the moment waits for it to go.
 var screen_shown: bool = false
+## el-parte-del-ciclon: whether this peer's screen is anything but clear now (RunHud answers).
+var covered: Callable = func() -> bool: return false
 ## The moments told so far, in order, and the line said last ("" before the first), for tests.
 var told: Array[StringName] = []
 var last_line: String = ""
@@ -30,7 +34,8 @@ func _init() -> void:
 
 
 func _process(_delta: float) -> void:
-	step()
+	if not covered.call():
+		step()
 
 
 ## Follows `run_session`'s island from now on as `peer_id`'s player, writing on `row` when that player
@@ -68,8 +73,11 @@ func hint(locale: String = Habla.locale) -> String:
 
 
 ## One frame of reading: each new moment is told once; a new island's hurricane is told from its
-## warning.
+## warning. Under a screen nothing is read, so what the storm did meanwhile is told after it, as it
+## stands then.
 func step() -> void:
+	if screen_shown:
+		return
 	var keeper: HurricaneKeeper = _keeper()
 	var id: int = keeper.get_instance_id() if keeper != null else 0
 	if id != _keeper_id:
@@ -83,7 +91,7 @@ func step() -> void:
 
 func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 	told.append(now)
-	if screen_shown or keeper.tuning == null:
+	if keeper.tuning == null:
 		return
 	var tuning: HurricaneTuning = keeper.tuning
 	var locale: String = CoopSession.locale_of(session)

@@ -132,6 +132,7 @@ var world_view: Control = null
 var spectate: SpectateView = SpectateView.new()
 ## The local player's body, or null before it spawns.
 var _local_body: PlayerBody = null
+var _screen_fade: ScreenFade = null
 var _text: HudText = HudText.load_default()
 
 @onready var meters: MetersHud = %Meters
@@ -350,6 +351,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	dive_watch.bind(session, notice)
 	# el-ciclon: the local player tells the hurricane; its bar while it blows.
 	hurricane_watch = HurricaneWatch.new()
+	hurricane_watch.covered = screen_covered
 	add_child(hurricane_watch)
 	hurricane_watch.bind(session, local_peer_id, notice)
 	storm_bar = StormBar.new()
@@ -357,6 +359,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	storm_bar.bind(session)
 	# el-faro-apagado: the local player tells a chain variant's island once it has landed.
 	variant_watch = VariantWatch.new()
+	variant_watch.covered = screen_covered
 	add_child(variant_watch)
 	variant_watch.bind(session, local_peer_id, notice)
 	# los-rayos: the local player tells the first bolt that falls close on an island.
@@ -449,6 +452,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if session != null:
 		refresh()
+
+
+## el-parte-del-ciclon: whether the shell's fade is over this peer's picture (the crossing's black, the
+## closed eyes of a sleeper): a line said now would be gone before they see it.
+func screen_covered() -> bool:
+	if not is_instance_valid(_screen_fade):
+		_screen_fade = ScreenFade.over(self)
+	return _screen_fade != null and _screen_fade.is_busy()
 
 
 ## Every key this HUD names is `value`'s from now on.

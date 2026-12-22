@@ -83,6 +83,18 @@ func _input(event: InputEvent) -> void:
 		skip()
 
 
+## The fade over `node`'s screen: the first one that is a child of `node` or of one of its ancestors (the
+## shell's), or null in a bare test.
+static func over(node: Node) -> ScreenFade:
+	var at: Node = node
+	while at != null:
+		for child: Node in at.get_children():
+			if child is ScreenFade:
+				return child as ScreenFade
+		at = at.get_parent()
+	return null
+
+
 ## Whether the screen is anything but clear.
 func is_busy() -> bool:
 	return phase != Phase.IDLE
