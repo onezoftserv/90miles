@@ -303,7 +303,7 @@ script = ExtResource("3_dl")
 id = &"propia_llegada_caracol_2"
 speaker_id = &"player"
 text_es = "Un cayo enroscao como cola de pan. Pa'l {rumbo} vi una balsa vacía, y pa' llegar hay que darle la vuelta entera."
-text_en = "A cay curled up like a bread line. There's an empty raft off to the {rumbo}, and it's all the way round to get there."
+text_en = "A cay curled up like a bread line. There's an empty raft off to the {rumbo}, and it's all the way around to get there."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_caracol_3"]
