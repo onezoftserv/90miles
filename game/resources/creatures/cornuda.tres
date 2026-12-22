@@ -28,6 +28,7 @@ health = 30
 speed_tiles_s = 2.5
 damage = 40.0
 domains = Array[int]([2])
+creature_tags = Array[int]([0])
 behavior = 25
 disposition = 0
 circle_time_s = Vector2(6, 6)

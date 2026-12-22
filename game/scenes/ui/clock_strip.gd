@@ -21,7 +21,7 @@ var counts_to_dawn: bool = false
 var shown_day: int = 0
 var new_day_left_s: float = 0.0
 
-@onready var day_label: Label = $Day
+@onready var day_label: Label = $Words/Day
 @onready var strip: DayStripView = $Strip
 @onready var mark: TextureRect = $Left/Mark
 @onready var left_label: Label = $Left/Time

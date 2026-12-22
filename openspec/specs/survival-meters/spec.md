@@ -776,7 +776,7 @@ When a player dies on walkable land of the island, the host SHALL stand a cross 
 - **THEN** their libreta gained one line, from the visit pool
 
 ### Requirement: Luto
-When a player dies, the host SHALL apply the ally's-death morale change to every player still alive and each of them SHALL carry that death, marked with the number of the island the party was on (the island left, for a death during a crossing). A player's morale ceiling is 100 less 15 for each death carried, and never less than 55; morale SHALL never rise above the ceiling, and lowering the ceiling takes morale down to it at once. The ceiling reaches every peer. A dead player carries nothing. The game never shows how many deaths a player carries. Luto needs a teammate: with exactly 1 player nobody else can die, so a solo player never carries it (see "The rite" for what solo has instead).
+When a player dies, the host SHALL apply the ally's-death morale change to every player still alive and each of them SHALL carry that death, marked with the number of the island the party was on (the island left, for a death during a crossing). A player's morale ceiling is 100 less 15 for each death carried, and never less than 55; morale SHALL never rise above the ceiling, and lowering the ceiling takes morale down to it at once. The ceiling reaches every peer. A dead player carries nothing. When a dead teammate comes back (coop-networking "A dead friend comes back once"), each living player puts down one death of the island the party leaves, and the ceiling rises with it. The game never shows how many deaths a player carries. Luto needs a teammate: with exactly 1 player nobody else can die, so a solo player never carries it (see "The rite" for what solo has instead).
 
 #### Scenario: A teammate dies
 - **GIVEN** three players on island 2, one of them with morale 60
@@ -797,6 +797,11 @@ When a player dies, the host SHALL apply the ally's-death morale change to every
 - **GIVEN** one offline player on island 3
 - **WHEN** they play the island through
 - **THEN** their ceiling is 100 throughout and nothing was sent
+
+#### Scenario: The teammate is back
+- **GIVEN** a player carrying the death of a teammate who died on this island
+- **WHEN** the party lands on the next one and the teammate comes back
+- **THEN** the player's ceiling is 100 again
 
 ### Requirement: The rite
 From island 2 on, an on-graph island with a sand cell beside water SHALL have a rite point on its shore, on the same cell on every peer, and a memorial set piece SHALL have one beside it. A living player who carries a death from an earlier island may hold interact at either for 3 s; so may anyone at a memorial that has not been tended. If the holder carries 2 driftwood and no cross stands at that point, the rite plants a cross (the wood is taken, and the cross stands there carrying the rite's aura); otherwise it casts a flower to the sea and takes nothing. The host then lifts every death from an earlier island off the holder and off each living teammate within 5 tiles of the point, gives +10 morale to each player it lifted something from (and to the holder of a memorial's first rite), and each of those players' libretas gains one line. A memorial that has been tended carries the rite's aura instead of its own. Deaths from the island the party is on are not lifted. Solo alternative: a solo player carries no luto, so the shore's point offers them nothing; the rite at a memorial is theirs as an optional comfort, with the same +10, the same change to the place and a line in la libreta.

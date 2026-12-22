@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cap6e86dl7jbv"
+path="res://.godot/imported/touch_symbols.fnt-46cc1cf6616204549d245d26e1a13124.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/touch_symbols.fnt"
+dest_files=["res://.godot/imported/touch_symbols.fnt-46cc1cf6616204549d245d26e1a13124.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

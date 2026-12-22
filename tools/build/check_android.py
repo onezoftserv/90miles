@@ -1,0 +1,290 @@
+"""Plays the Android copy on a phone or an emulator joined by adb (OpenSpec change con-los-dedos).
+
+    python3 -I tools/build/build.py --for android-emulator --trial
+    python3 -I tools/build/check_android.py --emulator build/90-millas-0.1.900-android-emulator.apk
+
+Installs it over nothing, then plays its first minute with fingers: the name window, a run, the stick, the
+phone's back, leaving the app and coming back, and going on with the run after the phone ended it. The copy
+must be a --trial one: it writes what is on screen, the player's name and how far east they stand in the
+phone's log ("PHONE RUN PLAY · Yunior @ 312 ..."), which is what this reads. Pictures of each step and the whole log go to build/check-android/. Everything the app kept on
+that phone is erased first, so never point it at a phone somebody plays on.
+
+Standard library only, with adb on the PATH (or in ANDROID_HOME).
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import NamedTuple
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "build/check-android"
+PACKAGE = "io.github.onezoftserv.noventamillas"
+PICTURE = (640, 360)
+# Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
+# with, the name window's field and its button, an oficio.
+SOLO = (160, 178)
+GO_ON = (160, 156)
+NAME = (320, 179)
+NAME_DONE = (320, 200)
+OFICIO = (176, 133)
+WHO = "Yunior"
+# In units from the glass's left and bottom edges: clear of a camera hole, and pushed too little to run.
+STICK = (110, 60)
+PUSH = 38
+# This much further east, in the picture's pixels, is a walk.
+WALKED = 12
+SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (.*?) @ (-?\d+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
+BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
+KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
+
+
+class CheckError(Exception):
+    pass
+
+
+class Screen(NamedTuple):
+    """What a line of the trial copy says."""
+    flow: str
+    mode: str
+    name: str
+    x: int
+    width: int
+    height: int
+
+
+def picture_scale(width: int, height: int) -> int:
+    """PhoneFit's whole-number scale of the picture on a screen."""
+    return max(1, min(width // PICTURE[0], height // PICTURE[1]))
+
+
+def on_glass(point: tuple[int, int], width: int, height: int) -> tuple[int, int]:
+    """Where a point of the picture is on a screen: the picture is in its middle."""
+    scale = picture_scale(width, height)
+    return ((width - PICTURE[0] * scale) // 2 + point[0] * scale, (height - PICTURE[1] * scale) // 2 + point[1] * scale)
+
+
+def last_screen(log: str) -> Screen | None:
+    """The last line the trial copy wrote."""
+    found = SCREEN_LINE.findall(log)
+    if not found:
+        return None
+    flow, mode, name, x, *_speed, width, height = found[-1]
+    return Screen(flow, mode, name, int(x), int(width), int(height))
+
+
+def errors_in(log: str) -> list[str]:
+    return [line.strip() for line in log.splitlines() if BROKEN.search(line)]
+
+
+def key_devices(state: str) -> list[str]:
+    """The /dev/input paths of the keyboards with letters in what "dumpsys input" says."""
+    found: list[str] = []
+    for device in re.split(r"\n\s+(?=-?\d+: )", state.split("Input Reader State")[0]):
+        path = re.search(r"Path: (/dev/input/\w+)", device)
+        if path and re.search(r"Classes: .*ALPHAKEY", device):
+            found.append(path.group(1))
+    return found
+
+
+class Phone:
+    def __init__(self) -> None:
+        self.adb = shutil.which("adb") or str(Path(os.environ.get("ANDROID_HOME", "")) / "platform-tools/adb")
+        self.width, self.height = 0, 0
+        self.shots = 0
+
+    def run(self, *args: str, binary: bool = False, seconds: int = 120):
+        done = subprocess.run([self.adb, *args], capture_output=True, check=False, timeout=seconds)
+        if done.returncode != 0:
+            raise CheckError(f"adb {' '.join(args[:3])}: {(done.stderr or done.stdout).decode(errors='replace').strip()[:400]}")
+        return done.stdout if binary else done.stdout.decode("utf-8", errors="replace")
+
+    def shell(self, *args: str) -> str:
+        return self.run("shell", *args)
+
+    def log(self) -> str:
+        return self.run("logcat", "-d", "-v", "tag", "-s", "godot:*", "AndroidRuntime:E", "libc:F", "DEBUG:F", "ActivityManager:E")
+
+    def shot(self, called: str) -> None:
+        self.shots += 1
+        (OUT / f"{self.shots:02d}_{called}.png").write_bytes(self.run("exec-out", "screencap", "-p", binary=True))
+
+    def tap(self, point: tuple[int, int]) -> None:
+        x, y = on_glass(point, self.width, self.height)
+        self.shell("input", "tap", str(x), str(y))
+        time.sleep(2.0)
+
+    def finger(self, what: str, x: float, y: float) -> None:
+        self.shell("input", "motionevent", what, str(round(x)), str(round(y)))
+
+    def start(self) -> None:
+        """As a tap on its icon does: starts it, or brings back the one that is running."""
+        found = self.shell("cmd", "package", "resolve-activity", "--brief", "-c", "android.intent.category.LAUNCHER", PACKAGE)
+        name = found.strip().splitlines()[-1]
+        if not name.startswith(PACKAGE):
+            raise CheckError(f"the program has no icon to start it by: {found.strip()}")
+        said = self.shell("am", "start", "-f", "0x10200000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", name)
+        if "Error" in said:
+            raise CheckError(f"it does not start: {said.strip()}")
+
+    def pid(self) -> str:
+        done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
+        return done.stdout.decode().strip()
+
+    def take_keys_away(self) -> None:
+        """An emulator always has a keyboard with letters, and Godot brings up a phone's own only without one."""
+        self.run("root")
+        self.run("wait-for-device")
+        for path in key_devices(self.shell("dumpsys", "input")):
+            self.shell("rm", path)
+            print(f"PHONE CHECK took away the emulator's keyboard {path}", flush=True)
+        self.run("unroot")
+        self.run("wait-for-device")
+        time.sleep(2.0)
+
+    def keyboard(self, seconds: float) -> bool:
+        """Whether the phone's keyboard comes up within `seconds`."""
+        end = time.monotonic() + seconds
+        while "mInputShown=true" not in self.shell("dumpsys", "input_method"):
+            if time.monotonic() >= end:
+                return False
+            time.sleep(1.0)
+        return True
+
+    def until(self, flow: str, mode: str, what: str, seconds: float) -> Screen:
+        """Waits for the log to say that `flow mode` is on screen."""
+        return self.until_true(lambda now: (now.flow, now.mode) == (flow, mode), what, seconds)
+
+    def until_true(self, wanted: Callable[[Screen], bool], what: str, seconds: float) -> Screen:
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            now = last_screen(self.log())
+            if now is not None and wanted(now):
+                print(f"PHONE CHECK {what}", flush=True)
+                return now
+            time.sleep(1.0)
+        self.shot("stuck")
+        raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
+
+
+def play(phone: Phone, apk: Path) -> list[str]:
+    """Plays the first minute; what went wrong without stopping it."""
+    wrong: list[str] = []
+    if phone.pid() or PACKAGE in phone.shell("pm", "list", "packages", PACKAGE):
+        phone.run("uninstall", PACKAGE)
+    phone.run("install", str(apk), seconds=300)
+    phone.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
+    phone.shell("input", "keyevent", KEY_WAKE)
+    phone.shell("wm", "dismiss-keyguard")
+    phone.run("logcat", "-c")
+    begun = time.monotonic()
+    phone.start()
+    shown = phone.until("TITLE", "MENU", "the title shows", 120)
+    print(f"PHONE CHECK the title took {time.monotonic() - begun:.0f} s", flush=True)
+    phone.width, phone.height = shown.width, shown.height
+    if phone.width < phone.height:
+        raise CheckError(f"the game stands upright: {phone.width}x{phone.height}")
+    time.sleep(3.0)
+    phone.shot("title")
+    phone.tap(NAME)
+    if phone.keyboard(20.0):
+        time.sleep(2.0)
+        phone.shot("keyboard")
+        phone.shell("input", "text", WHO)
+        phone.shell("input", "keyevent", "66")
+        time.sleep(3.0)
+        phone.shot("named")
+        if phone.keyboard(0.0):
+            wrong.append("the keyboard stays after the name is given")
+        phone.until_true(lambda now: now.name == WHO, "the name is the one written", 10)
+    else:
+        phone.shot("no_keyboard")
+        wrong.append("a tap on the name brings no keyboard: " + phone.shell("am", "get-config").splitlines()[0])
+        phone.tap(NAME_DONE)
+    phone.tap(SOLO)
+    phone.shot("oficio")
+    phone.tap(OFICIO)
+    phone.shot("oficio_shown")
+    phone.tap(OFICIO)
+    phone.until("RUN", "PLAY", "a run starts by fingers", 90)
+    time.sleep(4.0)
+    stood = phone.until("RUN", "PLAY", "the player stands on the island", 10)
+    phone.shot("run")
+    scale = picture_scale(phone.width, phone.height)
+    x, y = STICK[0] * scale, phone.height - STICK[1] * scale
+    phone.finger("DOWN", x, y)
+    phone.finger("MOVE", x + PUSH * scale, y)
+    phone.until_true(lambda now: now.x >= stood.x + WALKED, "a thumb on the stick walks east", 30)
+    phone.shot("walking")
+    phone.finger("UP", x + PUSH * scale, y)
+    phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("RUN", "MENU", "the phone's back opens the menu", 20)
+    phone.shot("menu")
+    phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("RUN", "PLAY", "and closes it", 20)
+    before = phone.pid()
+    phone.shell("input", "keyevent", KEY_HOME)
+    time.sleep(5.0)
+    phone.start()
+    time.sleep(5.0)
+    if not before or phone.pid() != before:
+        raise CheckError("the game ended when it was left for a moment")
+    phone.until("RUN", "MENU", "a run that was left waits in the menu", 20)
+    phone.shot("back_again")
+    (OUT / "memory.txt").write_text(phone.shell("dumpsys", "meminfo", PACKAGE), encoding="utf-8")
+    # The phone may end a game that is out of sight: the run must be there the next time.
+    phone.shell("input", "keyevent", KEY_HOME)
+    time.sleep(3.0)
+    phone.shell("am", "force-stop", PACKAGE)
+    phone.start()
+    time.sleep(2.0)
+    phone.until("TITLE", "MENU", "it starts again after the phone ended it", 90)
+    time.sleep(3.0)
+    phone.shot("title_again")
+    phone.tap(GO_ON)
+    on = phone.until("RUN", "PLAY", "and the run that was left goes on", 90)
+    if abs(on.x - stood.x) > 200:
+        wrong.append(f"the run goes on far from where it was: {on.x} and not about {stood.x}")
+    phone.shot("gone_on")
+    return wrong
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Play the Android copy on the phone or emulator joined by adb.")
+    parser.add_argument("apk", type=Path)
+    parser.add_argument("--emulator", action="store_true", help="it is an emulator, whose own keyboard is taken away first")
+    asked = parser.parse_args(argv)
+    OUT.mkdir(parents=True, exist_ok=True)
+    phone = Phone()
+    problem = ""
+    log = ""
+    try:
+        if asked.emulator:
+            phone.take_keys_away()
+        problem = "; ".join(play(phone, asked.apk))
+    except (CheckError, subprocess.TimeoutExpired) as error:
+        problem = str(error)
+    try:
+        log = phone.run("logcat", "-d", "-v", "time")
+    except (CheckError, subprocess.TimeoutExpired) as error:
+        problem = problem or str(error)
+    (OUT / "log.txt").write_text(log, encoding="utf-8")
+    broken = errors_in(phone.log()) if log else []
+    for line in broken[:20]:
+        print(line)
+    for line in SCREEN_LINE.finditer(log):
+        print(line.group(0))
+    if problem or broken:
+        print(f"check_android: {problem or f'{len(broken)} errors in the log'}", file=sys.stderr)
+        return 1
+    print("PHONE CHECK PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

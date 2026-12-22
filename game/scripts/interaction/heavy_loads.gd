@@ -511,7 +511,9 @@ func _unload_cargo(built: IslandLayout) -> void:
 	var laid: int = 0
 	for id: Variant in items:
 		if id is StringName:
-			lay(id, IslandLayout.cell_center(spots[laid % spots.size()]))
+			var made := lay(id, IslandLayout.cell_center(spots[laid % spots.size()]))
+			if made != null:
+				made.brought = true
 			laid += 1
 
 

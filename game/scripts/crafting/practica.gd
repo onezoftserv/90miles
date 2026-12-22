@@ -259,6 +259,12 @@ func gained_line(skill: DataEnums.Skill, reached: int, locale: String) -> String
 	return tuning.gained_line(skill, reached, reached >= cap(skill), locale) if tuning != null else ""
 
 
+## lo-que-ya-sabes: the notice whole: `gained_line`, and what the levels give this player now.
+func news_line(skill: DataEnums.Skill, reached: int, locale: String) -> String:
+	var gained: String = gained_line(skill, reached, locale)
+	return "%s. %s" % [gained, tuning.gives_line(skill, reached, locale)] if not gained.is_empty() else ""
+
+
 # Host: every other peer hears this player's XP, now and whenever a peer joins. Nothing outside a
 # session.
 func _tell(quiet: bool) -> void:

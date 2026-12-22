@@ -34,6 +34,10 @@ var _camp_at: Vector2 = Vector2.ZERO
 var _camps: Array[Vector2] = []
 var _scan_in_s: float = 0.0
 var _sent: float = -1.0
+## la-vitrola: the programme on the air (an index of WorkRadioTuning.programmes, -1 before the first), and the
+## seconds left of it.
+var _on: int = -1
+var _left_s: float = 0.0
 
 
 func _init() -> void:
@@ -83,7 +87,39 @@ func step(delta: float) -> void:
 		return
 	_now_s += delta
 	_scan_in_s -= delta
-	_send(level_now())
+	var level: float = level_now()
+	if level > 0.0:
+		_follow_the_programme(delta)
+	_send(level)
+
+
+## la-vitrola: the loop on the air, &"" before the first.
+func programme() -> StringName:
+	return tuning.programmes[_on] if _on >= 0 and _on < tuning.programmes.size() else &""
+
+
+# The next programme when the radio comes on anew or the one on the air has played once through. While
+# another music has the turn the radio waits where it was, so its time does not run.
+func _follow_the_programme(delta: float) -> void:
+	var out: Node = _out()
+	if tuning.programmes.is_empty() or not is_instance_valid(out):
+		return
+	if _sent > 0.0:
+		if not (out.has_method(&"turn_taken") and bool(out.call(&"turn_taken", programme()))):
+			_left_s -= delta
+		if _left_s > 0.0:
+			return
+	_send(0.0)
+	_on = (_on + 1) % tuning.programmes.size() if _on >= 0 else _first()
+	var bank := out.get(&"bank") as SoundBank
+	var sound: SoundData = bank.entry(programme()) if bank != null else null
+	_left_s = sound.stream.get_length() if sound != null and sound.stream != null else tuning.linger_s
+
+
+# The programme a run begins with: another one another run, from the run's own seed.
+func _first() -> int:
+	var run_seed: Variant = session.world_state.get("run_seed", 0)
+	return posmod(run_seed if run_seed is int else 0, tuning.programmes.size())
 
 
 ## The level asked of the radio now (0 to 1).
@@ -143,9 +179,13 @@ func _send(level: float) -> void:
 	if is_equal_approx(level, _sent):
 		return
 	_sent = level
-	var out: Node = audio if audio != null else AudioManager
-	if is_instance_valid(out) and out.has_method(&"has_loop") and out.call(&"has_loop", tuning.loop_id):
-		out.call(&"set_loop_level", tuning.loop_id, level)
+	var out: Node = _out()
+	if is_instance_valid(out) and out.has_method(&"has_loop") and out.call(&"has_loop", programme()):
+		out.call(&"set_loop_level", programme(), level)
+
+
+func _out() -> Node:
+	return audio if audio != null else AudioManager
 
 
 # This peer's player while they can hear the camp: alive, with a body, on an island.
