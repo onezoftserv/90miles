@@ -9,6 +9,8 @@ extends Node
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 ## A phone's screen may ask for 120 pictures a second: the game moves at 60 and the battery matters.
 const MAX_FPS: int = 60
+## What a tap on the readout changes to and back, so whoever tries it can choose with their own eyes.
+const FEWER_FPS: int = 30
 ## A phone that falls behind makes at most this many steps of the world a picture: a slow moment, and not
 ## pictures longer and longer (the engine's own 8).
 const MAX_STEPS: int = 4
@@ -54,9 +56,7 @@ func _ready() -> void:
 	_teach_symbols()
 	_first_choices()
 	if OS.has_feature(TRIAL_FEATURE):
-		_speed = PhoneSpeed.new()
-		OS.add_logger(_speed)
-		readout.visible = true
+		say_speed()
 	_before = {
 		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame,
 		&"back": get_tree().quit_on_go_back,
@@ -89,6 +89,13 @@ func _first_choices() -> void:
 	settings.text_size = Letra.Size.LARGE
 	settings.one_press = true
 	settings.save()
+
+
+## Shows how fast it goes and what went wrong, as a copy made to be tried does.
+func say_speed() -> void:
+	_speed = PhoneSpeed.new()
+	OS.add_logger(_speed)
+	readout.visible = true
 
 
 func _exit_tree() -> void:
@@ -150,7 +157,7 @@ func _say_speed(delta: float) -> void:
 	if _readout_s > 0.0:
 		return
 	_readout_s = READOUT_S
-	readout.text = (_speed.text() + "\n" + _speed.trouble()).strip_edges()
+	readout.text = ("%s (%d)\n%s" % [_speed.text(), Engine.max_fps, _speed.trouble()]).strip_edges()
 	_log(READOUT_S)
 
 
@@ -229,6 +236,9 @@ func _input(event: InputEvent) -> void:
 
 func _land(finger: int, at: Vector2) -> void:
 	if controls.press(finger, fit.to_units(at)) or _picture_finger >= 0:
+		return
+	if _speed != null and readout.get_global_rect().has_point(at):
+		Engine.max_fps = FEWER_FPS if Engine.max_fps == MAX_FPS else MAX_FPS
 		return
 	_picture_finger = finger
 	var on: Vector2 = _aimed(_on_picture(at))

@@ -348,6 +348,15 @@ func test_only_a_copy_to_try_says_how_fast_it_goes() -> void:
 	var frame := _frame()
 	assert_false(frame.readout.visible)
 	assert_null(frame._speed)
+	frame.say_speed()
+	await _frames(2)
+	assert_true(frame.readout.text.ends_with("(60)"), frame.readout.text)
+	var top: Vector2 = frame.readout.get_global_rect().get_center()
+	assert_true(Rect2(Vector2.ZERO, frame.fit.screen).encloses(frame.readout.get_global_rect()))
+	for fps: int in [PhoneFrame.FEWER_FPS, PhoneFrame.MAX_FPS]:
+		for down: bool in [true, false]:
+			get_window().push_input(_touch_event(top, down), true)
+		assert_eq(Engine.max_fps, fps, "a tap on the numbers changes how many pictures it asks for")
 	var speed := PhoneSpeed.new()
 	var at_us: int = 5_000_000
 	speed.frame(at_us, 300)

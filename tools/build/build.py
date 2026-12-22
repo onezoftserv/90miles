@@ -15,8 +15,10 @@ main also names itself, "0.1.863-1a2b3c4".
 asks for more: ANDROID_HOME with platform-tools and build-tools, JAVA_HOME, and the key that signs it in
 GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD. A phone takes a new copy over the old one only
 when the same key signed both, so keep the key, and keep it out of the repository. --trial makes a copy
-that says how fast it goes at the top of the screen. --for android-emulator is the same program for the
-emulator of a computer (tools/build/check_android.py).
+that says how fast it goes at the top of the screen; a tap there changes between 60 and 30 pictures a
+second. --debug makes a slower one that also writes the game's own errors: a release copy goes on in
+silence after one, or just closes. --for android-emulator is that debug copy for the emulator of a
+computer (tools/build/check_android.py).
 
 Needs git with the whole history and Godot's export templates of the same version, where
 the editor installs them (Editor > Manage Export Templates).
@@ -131,7 +133,14 @@ def android_settings(folder: Path) -> dict[str, str]:
         '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
         f'export/android/android_sdk_path = "{Path(os.environ["ANDROID_HOME"]).as_posix()}"\n'
         f'export/android/java_sdk_path = "{Path(os.environ["JAVA_HOME"]).as_posix()}"\n', encoding="utf-8")
-    return os.environ | {"XDG_CONFIG_HOME": str(folder / "config")}
+    # The same key for a debug copy: a phone takes either over the other and keeps its run.
+    debug = {name.replace("RELEASE", "DEBUG"): os.environ[name] for name in ANDROID_NEEDS if "KEYSTORE" in name}
+    return os.environ | debug | {"XDG_CONFIG_HOME": str(folder / "config")}
+
+
+def export_mode(target: str, debug: bool) -> str:
+    """How Godot exports `target`: only a debug copy writes a script's errors, and the emulator's is there to find them."""
+    return "--export-debug" if target == "android-emulator" or debug and target in ANDROID_MACHINES else "--export-release"
 
 
 def commit_version(ref: str, root: Path = ROOT) -> tuple[str, str]:
@@ -186,7 +195,7 @@ def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool
     return said
 
 
-def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = False) -> list[Path]:
+def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = False, debug: bool = False) -> list[Path]:
     version, commit = commit_version(ref)
     print(f"{NAME} {version} ({commit[:10]})", flush=True)
     out.mkdir(parents=True, exist_ok=True)
@@ -216,12 +225,12 @@ def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = Fal
             program.parent.mkdir()
             if target in phones:
                 presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, ANDROID_MACHINES[target], trial), encoding="utf-8", newline="\n")
-            run_godot(godot, ["--path", "game", "--export-release", preset, str(program)], folder, f"the {preset} export", env=env)
+            run_godot(godot, ["--path", "game", export_mode(target, debug), preset, str(program)], folder, f"the {preset} export", env=env)
             if not program.is_file():
                 raise BuildError(f"the {preset} export wrote no program")
             if target in phones:
                 # A phone opens the program itself, not a zip.
-                kept = out / f"90-millas-{version}-{target}.apk"
+                kept = out / f"90-millas-{version}-{target}{'-debug' if debug and target == 'android' else ''}.apk"
                 shutil.copy(program, kept)
                 print(f"{kept} ({kept.stat().st_size / 1e6:.0f} MB)", flush=True)
                 made.append(kept)
@@ -240,9 +249,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
     parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android or android-emulator; may be given twice")
     parser.add_argument("--trial", action="store_true", help="an Android copy that says how fast it goes")
+    parser.add_argument("--debug", action="store_true", help="an Android copy that writes the game's own errors, and is slower")
     asked = parser.parse_args(argv)
     try:
-        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.trial)
+        build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.trial, asked.debug)
     except (BuildError, subprocess.TimeoutExpired) as error:
         print(f"build: {error}", file=sys.stderr)
         return 1

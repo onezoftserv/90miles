@@ -38,7 +38,7 @@ icons = ExtResource("3_icons")
 [node name="Readout" type="Label" parent="Glass"]
 visible = false
 texture_filter = 1
-offset_right = 320.0
+offset_right = 400.0
 offset_bottom = 22.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.929412, 0.870588, 1)

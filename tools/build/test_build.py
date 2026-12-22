@@ -124,6 +124,12 @@ class Android(unittest.TestCase):
             with self.assertRaisesRegex(build.BuildError, "KEYSTORE_RELEASE_PATH"):
                 build.android_settings(Path(held))
 
+    def test_only_a_copy_to_find_faults_is_a_debug_one(self):
+        self.assertEqual(build.export_mode("windows", True), "--export-release")
+        self.assertEqual(build.export_mode("android", False), "--export-release")
+        self.assertEqual(build.export_mode("android", True), "--export-debug")
+        self.assertEqual(build.export_mode("android-emulator", False), "--export-debug")
+
     def test_no_key_is_in_the_repository(self):
         kept = subprocess.run(["git", "ls-files", "*.keystore", "*.jks", "*.p12"], cwd=ROOT, capture_output=True, check=True)
         self.assertEqual(kept.stdout, b"")

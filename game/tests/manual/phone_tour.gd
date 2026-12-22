@@ -1,7 +1,7 @@
 extends Node
 ## con-los-dedos: the phone's version played by fingers on a computer, with a picture of each step:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_tour.tscn -- --out=<folder> [--lang=en]
+##     --resolution 2400x1080 res://tests/manual/phone_tour.tscn -- --out=<folder> [--lang=en] [--trial]
 ## Prints "PHONE ok|BAD <what>" for each thing checked and "PHONE done <bad>".
 
 const FRAME: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
@@ -34,6 +34,8 @@ func _ready() -> void:
 	frame = FRAME.instantiate() as PhoneFrame
 	frame.settings_path = path
 	add_child(frame)
+	if "--trial" in OS.get_cmdline_user_args():
+		frame.say_speed()
 	await wait(1.0)
 	await tour()
 	print("PHONE done %d" % bad)
