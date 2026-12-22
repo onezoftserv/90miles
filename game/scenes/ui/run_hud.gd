@@ -182,6 +182,8 @@ var meter_voices: MeterVoices = null
 var written_sounds: WrittenSounds = null
 ## el-humito: the smoke of the people inland this peer's player has not met.
 var smoke: SmokeSigns = null
+## mira-pa-lla: what teammates point at, and the words of those out of view; null in solo.
+var party_marks: PartyMarks = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
 var companion_badges: CompanionBadges = null
 ## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
@@ -254,6 +256,14 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		add_child(wheel)
 		wheel.rebuild()
 		wheel.phrase_picked.connect(session.say)
+		party_marks = PartyMarks.new()
+		add_child(party_marks)
+		move_child(party_marks, teammate_pointers.get_index() + 1)
+		party_marks.arrows = teammate_pointers
+		party_marks.to_hud = world_to_hud
+		party_marks.avoid = shout_avoid_rects
+		party_marks.bind(session, local_peer_id)
+		wheel.pointed.connect(func() -> void: party_marks.point(device))
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
 	pause_menu.session = session
 	add_child(pause_menu)
@@ -634,6 +644,16 @@ func mate_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
+## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows.
+func shout_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = mate_avoid_rects()
+	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
+		rects.append(mark.rect)
+		if mark.name_rect.has_area():
+			rects.append(mark.name_rect)
+	return rects
+
+
 # dicho-a-tiempo: the notice row says that this work wants the button held.
 func _say_hold() -> void:
 	notice.show_line(prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session)))
@@ -738,6 +758,9 @@ func refresh() -> void:
 		smoke.held = site_arrow.held
 		smoke.tick(get_process_delta_time())
 	teammate_pointers.tick(get_process_delta_time())
+	if party_marks != null:
+		party_marks.held = site_arrow.held
+		party_marks.tick(get_process_delta_time())
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or danger_called()

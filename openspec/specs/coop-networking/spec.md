@@ -1130,3 +1130,117 @@ The host alone SHALL decide that a plate gives. It SHALL send each broken cell, 
 - **GIVEN** a host whose player broke two plates
 - **WHEN** another player joins on the island
 - **THEN** the joiner's copy of the ground has the same two holes
+
+### Requirement: A teammate's work is shown
+The host SHALL send each player's timed hold to every peer with that player's state: the work's prompt id, where the worked thing stands, the seconds held and the seconds the hold takes, or nothing when no timed hold is under way (none started, released, done, or on a thing gone or disabled). It SHALL be sent at the player's spawn, so a joiner has it. A client SHALL keep the newest such state and run its seconds on by its own clock until the next one, and SHALL show nothing for a state that is malformed, not finite, longer than 120 s or held past its length. A client SHALL NOT use, finish or cancel anything because of it; the host still runs every hold. With exactly one player, offline, the hold runs as before and nothing is sent.
+
+#### Scenario: A client sees the host's take-down
+- **GIVEN** a host and a client, and the host's player holding interact on a rain catcher's take-down point
+- **WHEN** the client has the host's next player state
+- **THEN** on the client that player is shown working, the catcher's prompt id and place are known, and how far along it is rises with the hold
+
+#### Scenario: Letting go
+- **GIVEN** a client showing the host's player half way through a take-down
+- **WHEN** the host's player lets go before it is done
+- **THEN** after the next player state the client shows that player working on nothing, and the catcher still stands
+
+#### Scenario: A bad state
+- **GIVEN** a client
+- **WHEN** a player state names a hold of 500 s, or a hold held past its length, or a position that is not finite
+- **THEN** the client shows that player working on nothing
+
+### Requirement: The trail on every peer
+The machete's trail SHALL be kept on every peer by a keeper at the same path in the session, furnished with the island where its ground has mangrove. The host decides every cut and sends each physics frame's new cells to every client with a player in the run in one reliable message. A player who joins or comes back during a stay SHALL be sent the whole trail after the join state. Each peer reads its own copy for its players' steps, so a client predicts its own walk on the trail and, with a cutting tool in hand, on uncut roots. Solo: nothing is sent.
+
+#### Scenario: A client hears the host's trail
+- **GIVEN** a host and a client on the mangrove key
+- **WHEN** the host's player cuts three cells with the machete in hand
+- **THEN** the client's copy has the three cells cut, and the client's player wades them at the trail's share while the roots beside stay at half
+
+#### Scenario: A joiner finds the whole trail
+- **GIVEN** a trail cut on the host
+- **WHEN** a third player joins the run on the key
+- **THEN** their copy holds every cell of the host's trail
+
+### Requirement: The freighter's nails on every peer
+The freighter's plates SHALL stand on every peer at the same path in the session (`Pry_<poi id>`). A client's pull is its own body's interaction, held on the host with the tool in that body's hand; the host gives the nails into the client's bag there, which reaches the client as its inventory does, and sends every client with a player the count left. A player who joins or comes back during a stay SHALL be sent the count left after the join state. Solo: nothing is sent.
+
+#### Scenario: A client pries
+- **GIVEN** a host and a client on the shipwreck reef, the client's player with pliers in hand
+- **WHEN** the client's pull completes on the host
+- **THEN** the client's bag holds two nails and the client's copy of the plates has six left
+
+#### Scenario: A joiner finds what is left
+- **GIVEN** plates with six nails left on the host
+- **WHEN** a third player joins the run on the reef
+- **THEN** their copy has six left
+
+### Requirement: What a player did before a drop is still theirs
+When a player rejoins under a new peer id, the host SHALL hold as theirs what it had written down for them: the seconds slept this night and in a bed this stay, the found texts read this run, the first hearing of a radio, the time an inspector leaves them alone, the rocks and debris that have already cut them in this crossing, and, on every peer, their place in the crossings that ended before the party moves on. Nothing paid once SHALL be paid again for having dropped, and nothing earned SHALL be lost. A game of dominoes ends with the drop. Solo is unchanged: the lone player never drops.
+
+#### Scenario: Slept before the drop
+- **GIVEN** Papo has slept a full night's seconds by a fire, before dawn
+- **WHEN** his connection drops, he rejoins, and dawn comes
+- **THEN** he gets the full night's energy
+
+#### Scenario: Read before the drop
+- **GIVEN** Papo has read the diary and gained its Ánimo
+- **WHEN** his connection drops, he rejoins and reads it again
+- **THEN** its page opens and he gains no Ánimo
+
+#### Scenario: Ashore before the others
+- **GIVEN** Papo's crossing has ended and he waits for a rider still at sea
+- **WHEN** his connection drops and he rejoins
+- **THEN** every peer reads his crossing's result under his new peer id
+
+#### Scenario: Solo
+- **GIVEN** one offline player who sleeps in two stretches of one night and reads the diary twice
+- **WHEN** dawn comes
+- **THEN** both stretches count toward the night and the diary paid once
+
+### Requirement: A silent host is said
+When a client has heard nothing from the host about its own player for 2 seconds, its player SHALL stand still, sending no intents, and its notice row SHALL say that the host's signal is gone for as long as that lasts. When the host is heard again the player SHALL move again and the row SHALL say once that the signal is back. The host shows nothing, and solo has no host to wait for.
+
+#### Scenario: The line stops and comes back
+- **GIVEN** Papo walking on his client in a run Yuni hosts
+- **WHEN** nothing arrives from Yuni's game for more than 2 seconds, and then it does
+- **THEN** Papo's player stands and his row says the signal is gone, and then he walks again and the row says it is back, while Yuni's row says nothing
+
+#### Scenario: A short gap
+- **WHEN** nothing arrives for 1 second
+- **THEN** Papo's player walks on and the row says nothing
+
+#### Scenario: Solo
+- **GIVEN** one offline player
+- **WHEN** they play
+- **THEN** their player never waits and the line never shows
+
+### Requirement: A silent teammate is said
+When the host has heard nothing from a client for 2 seconds and has not given it up as disconnected, every peer SHALL hold that player as silent, and every other player's notice row SHALL say once that their signal is gone, and once that it is back when they are heard again. Solo has no client, so nobody is ever silent.
+
+#### Scenario: A friend's line stops and comes back
+- **GIVEN** Yuni hosting, Dayana and Papo in a run
+- **WHEN** nothing arrives from Papo's game for more than 2 seconds, and then it does
+- **THEN** Yuni and Dayana read "Se fue la señal de Papo." within a few seconds, and then "Volvió la señal de Papo."
+
+#### Scenario: Given up
+- **GIVEN** Papo held as silent
+- **WHEN** his connection is given up
+- **THEN** he is held as disconnected, not silent, and no row says that he is back
+
+#### Scenario: Back before the drop was noticed
+- **GIVEN** Papo's game crashed and he is held as silent
+- **WHEN** he joins again before his old connection is given up
+- **THEN** the others read once that his signal is back
+
+#### Scenario: Solo
+- **GIVEN** one offline player
+- **WHEN** they play
+- **THEN** they are never silent and the line never shows
+
+### Requirement: A client's sign of life
+Every client in a run SHALL give the host a sign of life several times a second whatever its player is doing, except while it waits for a silent host. Solo sends none.
+
+#### Scenario: Downed, not silent
+- **WHEN** Papo lies downed for longer than 2 seconds with his connection working
+- **THEN** nobody holds him as silent

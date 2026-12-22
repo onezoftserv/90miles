@@ -493,6 +493,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"effect_useful": PackedStringArray("%s (+%d útil)", "%s (+%d useful)"),
 &"faster": PackedStringArray("Más rápido con: %s", "Faster with: %s"),
 &"craft_foot": PackedStringArray("[%s/%s] Mover  [%s] Hacer", "[%s/%s] Move  [%s] Make"),
+&"party_mark": PackedStringArray("¡Mira!", "Look!"),
+&"party_mark_thing": PackedStringArray("¡Mira! %s", "Look! %s"),
 &"hold_it": PackedStringArray("Mantén [%s] apretá.", "Hold [%s] down."),
 &"give": PackedStringArray("Dar", "Give"),
 &"give_float": PackedStringArray("+1 %s", "+1 %s"),

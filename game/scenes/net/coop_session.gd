@@ -28,6 +28,8 @@ signal player_removed(peer_id: int, last_position: Vector2)
 signal host_lost
 ## A quick-chat phrase is shown over `peer_id`'s player (on every peer).
 signal quick_chat_shown(peer_id: int, slot: int)
+## mira-pa-lla: `peer_id`'s player points at `at` (session coordinates), on every peer.
+signal party_pointed(peer_id: int, at: Vector2)
 ## art-guardacostas D6: a loudhailer line or a squad call is shown over `speaker` (on this peer); the
 ## HUD's call windows show it.
 signal call_shown(speaker: Node2D, text: String)
@@ -905,6 +907,32 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 	quick_chat_shown.emit(peer_id, slot)
 
 
+## mira-pa-lla (coop-networking "Pointing for the party"): this peer's player points at `at` (session
+## coordinates). Alone there is nobody to point for.
+func point_at(at: Vector2) -> void:
+	request_point.rpc_id(HOST_ID, at)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_point(at: Vector2) -> void:
+	if not multiplayer.is_server() or multiplayer.get_peers().is_empty():
+		return
+	var sender: int = _sender()
+	if not PartyMark.may_point(self, sender, at):
+		return
+	# It shares the phrases' limit: both are a player calling out.
+	var limits: PeerLimits = _limits.get(sender)
+	if limits == null or not limits.allow_quick_chat(clock.call()):
+		return
+	show_point.rpc(sender, at)
+
+
+@rpc("authority", "call_local", "reliable")
+func show_point(peer_id: int, at: Vector2) -> void:
+	if _is_from_host() and body(peer_id) != null and at.is_finite():
+		party_pointed.emit(peer_id, at)
+
+
 ## anima (coop-networking "Ánima"): this peer's dead player asks to do `act` (an Anima.Act) at `at`
 ## (session coordinates). The host decides; nothing happens here until it answers.
 func ask_anima(act: int, at: Vector2) -> void:
@@ -1414,7 +1442,7 @@ func deposit_for(peer: int, site_path: NodePath) -> bool:
 	var site := get_node_or_null(site_path) as BuildSite
 	if player == null or site == null or site.built:
 		return false
-	if player.global_position.distance_to(site.global_position) > PlayerBody.HOLD_REACH_PX:
+	if site.interactable.distance_from(player.global_position) > PlayerBody.HOLD_REACH_PX:
 		return false
 	site.deposit(player)
 	return player.crafter.start_work(site)

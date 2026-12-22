@@ -90,6 +90,19 @@ func walks_while_held() -> bool:
 	return false
 
 
+## lo-que-se-ve (player-movement "A long thing answers along its length"): how far `from` (global) is
+## from this thing: from its point, or from the nearest spot of the line its parent says it lies along
+## (`reach_span(point)`, the raft and its site), so either end of it answers as it is drawn.
+func distance_from(from: Vector2) -> float:
+	var whole: Node = get_parent()
+	if whole == null or not whole.has_method(&"reach_span"):
+		return from.distance_to(global_position)
+	var span: Vector2 = whole.call(&"reach_span", self)
+	if span.is_zero_approx():
+		return from.distance_to(global_position)
+	return from.distance_to(Geometry2D.get_closest_point_to_segment(from, global_position, global_position + span))
+
+
 ## The prompt id the HUD shows `by` (inventory-hud "Prompt verbs and targets"): `prompt_id`,
 ## unless a kind's verb follows its state for that player (the crossing's lashing: tie or untie).
 func prompt_id_for(by: Node) -> StringName:

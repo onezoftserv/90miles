@@ -187,7 +187,8 @@ func test_the_profile_keeps_the_last_line_across_runs() -> void:
 	var config := ConfigFile.new()
 	config.load(perfil_path)
 	assert_eq(config.get_value(Perfil.META, "version"), Perfil.VERSION)
-	assert_eq(Array(config.get_sections()), ["perfil", "libreta"], "a version and the line: no name, nothing else")
+	# guardado-entero: between the marks of a whole file.
+	assert_eq(Array(config.get_sections()), [SafeConfig.HEAD_SECTION, "perfil", "libreta", SafeConfig.TAIL_SECTION], "a version and the line: no name, nothing else")
 	assert_eq(Array(config.get_section_keys(Perfil.SECTION)), ["last_line_es", "last_line_en"])
 
 

@@ -17,6 +17,8 @@ signal completed(structure: Node)
 
 ## Every build site joins it, so the HUD and the host can find the unfinished ones.
 const GROUP: StringName = &"build_sites"
+## The recipe of the raft, the one thing built that lies long on the beach.
+const RAFT: StringName = &"raft"
 const STRUCTURE_PATH: String = "res://scenes/structures/%s.tscn"
 ## A synced site pushes its state to the clients each time progress moved this much (1/120 of
 ## the build; provisional).
@@ -57,6 +59,14 @@ var _state_received: bool = false
 
 func _enter_tree() -> void:
 	add_to_group(GROUP)
+
+
+## lo-que-se-ve: the raft's site answers along the raft being built, not only at its cell.
+func reach_span(_point: Interactable) -> Vector2:
+	if recipe == null or recipe.id != RAFT:
+		return Vector2.ZERO
+	var session := CoopSession.of(self)
+	return Raft.length_from(session.terrain if session != null else TerrainQuery.new(), Vector2i((position / float(IslandLayout.TILE)).floor()))
 
 
 func _ready() -> void:

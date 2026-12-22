@@ -16,10 +16,10 @@ script = ExtResource("1_wheel")
 
 [node name="Backdrop" type="Panel" parent="."]
 layout_mode = 0
-offset_left = -80.0
+offset_left = -140.0
 offset_top = -72.0
-offset_right = 80.0
-offset_bottom = 72.0
+offset_right = 140.0
+offset_bottom = 90.0
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
 

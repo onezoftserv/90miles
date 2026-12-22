@@ -162,7 +162,7 @@ The join screen SHALL take a host's IP or name with an optional `:port` (default
 - **THEN** the title shows, the game is offline, and no session starts later
 
 ### Requirement: Lobby
-The lobby SHALL show four seats, the host first and marked, then the others in join order, with empty seats reading "Libre"; its heading counts who is aboard ("A bordo (2/4)"). Only the host can start ("Empezar viaje"), alone or with others; clients see that they wait for the host. The host's lobby shows its local addresses first, then how others join from the active backend (with ENet, the UDP port the host opened, 7777 by default). A lobby opened by "Otra vez" says "Otro viaje con el mismo grupo.". Solo never shows the lobby.
+The lobby SHALL show four seats, the host first and marked, then the others in join order, with empty seats reading "Libre"; its heading counts who is aboard ("A bordo (2/4)"). Only the host can start ("Empezar viaje"), alone or with others; clients see that they wait for the host. The host's lobby shows its local addresses first, then how others join from the active backend ("Inviting from the lobby"). A lobby opened by "Otra vez" says "Otro viaje con el mismo grupo.". Solo never shows the lobby.
 
 #### Scenario: Two players meet
 - **GIVEN** a host named Yuni in the lobby
@@ -172,7 +172,7 @@ The lobby SHALL show four seats, the host first and marked, then the others in j
 #### Scenario: Host on another port
 - **GIVEN** a host that opened UDP port 7780
 - **WHEN** its lobby shows
-- **THEN** the host's LAN addresses show first, then the note naming port 7780
+- **THEN** the host's LAN addresses show with ":7780", and the steps under "Desde otra casa" name port 7780
 
 #### Scenario: A host alone
 - **GIVEN** exactly 1 player hosting, with nobody joined
@@ -280,7 +280,7 @@ The player name SHALL be at most 16 characters, default "Balsero". Cleaning remo
 - **THEN** it reads "Yuni", with no direction marks left
 
 ### Requirement: Run summary
-The run summary SHALL show what endings-progression's "Run summary", "Run summary totals", "Cause of death on the run summary", "Death one-liners" and "Restart from the summary" define, one row per player of the run with their name and fate, in the shell's theme. Those requirements own the summary's content and buttons. In solo it lists the one player.
+The run summary SHALL show what endings-progression's "Run summary", "Run summary totals", "Cause of death on the run summary", "Death one-liners" and "Restart from the summary" define, one row per player of the run with their name and fate, in the shell's theme. Those requirements own the summary's content and buttons. In solo it lists the one player. What the run won SHALL stand right under the players, above the libreta. "Recuerdos" SHALL open the Recuerdos page over the summary on every peer, and Volver or Esc SHALL come back to it. Up and down SHALL scroll the list, so a keyboard or a gamepad reaches all of it.
 
 #### Scenario: Solo summary
 - **GIVEN** a solo player who died after 3 minutes
@@ -291,6 +291,11 @@ The run summary SHALL show what endings-progression's "Run summary", "Run summar
 - **GIVEN** a host Yuni and a client Papo who both died
 - **WHEN** their summaries show
 - **THEN** each lists Yuni and Papo as dead; Yuni's offers "Otra vez" and "Volver al inicio", and Papo's only "Volver al inicio"
+
+#### Scenario: Solo, points spent before going again
+- **GIVEN** a solo player whose run has just banked 3 points
+- **WHEN** they press "Recuerdos", buy Soga, go back and press "Otra vez"
+- **THEN** the new run starts with 1 rope, with no title in between
 
 ### Requirement: Inventory band and world marks
 During a run the HUD's bottom band (y 306 to 360) SHALL hold the local player's inventory strip, its selected item's line and refusal line, and the crafting list opens above it at the left edge (4,162 to 244,302) while the player is at a workbench (inventory-hud). In the centre the HUD draws only marks anchored to something in the world: a teammate's name tag, the interact prompt, the hidden mark and, on the frame of the view, the raft-site arrow ("Raft-site arrow"). Solo the same.
@@ -306,7 +311,7 @@ During a run the HUD's bottom band (y 306 to 360) SHALL hold the local player's 
 - **THEN** the strip and its lines lie inside y 306 to 360 and overlap neither the meters, the clock row nor the teammate list
 
 ### Requirement: Teammate state word
-In co-op, a teammate's row SHALL end with one state word, the first that applies: "Muerto" when their meters say dead, "Desconectado" while their client is disconnected and their body waits, "Caído" when they are downed, else none. The word for a given teammate is the same on the host, on every client and on a client that joined later. Solo has no teammate rows.
+In co-op, a teammate's row SHALL end with one state word, the first that applies: "Muerto" when their meters say dead, "Desconectado" while their client is disconnected and their body waits, "Caído" when they are downed, "Sin señal" in the same grey as "Desconectado" while they are silent (coop-networking "A silent teammate is said"), else none. The word for a given teammate is the same on the host, on every client and on a client that joined later. Solo has no teammate rows.
 
 #### Scenario: A dropped teammate on a client
 - **GIVEN** a host and two clients, Dayana and Papo, in a run
@@ -332,6 +337,11 @@ In co-op, a teammate's row SHALL end with one state word, the first that applies
 - **GIVEN** a solo run, offline
 - **WHEN** the HUD is shown
 - **THEN** there is no teammate row and no state word anywhere
+
+#### Scenario: A silent teammate
+- **GIVEN** Papo's connection still open
+- **WHEN** nothing has come from his game for 2 seconds
+- **THEN** his row reads "Sin señal" on every other player's HUD until he is heard or given up
 
 ### Requirement: Spectating a teammate
 In co-op, a player whose meters say dead SHALL watch a living teammate instead of their own body: their view follows that teammate's body and stays inside that body's view limits, on the island or on a crossing's sea. A rider waiting on the next island's shore watches the same way until the party lands. The run summary still shows when every player still in the run is dead. Solo has no teammate to watch: a solo death goes straight to the run summary.
@@ -1157,7 +1167,7 @@ Each client SHALL draw a small mark (three dots drifting over the head) over eve
 - **THEN** no mark is drawn
 
 ### Requirement: Spoken meter lines
-When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or below 25, or their Calor rises above 50 or above 75, their character SHALL say one short handwritten line in the speech bubble over their head. The lines are content (`game/resources/dialogue/meter_voices.tres`): at least three per meter and step, in Spanish with the spoken contractions and in English, some of them hints about what to do. The nth time a player says a step, the variant is (run seed + the player's look slot + n) modulo the number of variants, so the same line is never said twice running. Every peer works this out from the meters the host replicates and shows the line over the speaker, so teammates see it; nothing is sent for it and it never changes the simulation. A solo player, offline, sees their own lines the same way.
+When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or below 25, or their Calor rises above 50 or above 75, their character SHALL say one short handwritten line in the speech bubble over their head. When their thirst or hunger reaches 0 they SHALL say a line that names it as what is killing them (at least two lines each), and while either is at 0 that line is said in place of any Salud line. The heat lines name a roof or the water, and never a palm as shade. The lines are content (`game/resources/dialogue/meter_voices.tres`): at least three per meter and step, in Spanish with the spoken contractions and in English, some of them hints about what to do. The nth time a player says a step, the variant is (run seed + the player's look slot + n) modulo the number of variants, so the same line is never said twice running. Every peer works this out from the meters the host replicates and shows the line over the speaker, so teammates see it; nothing is sent for it and it never changes the simulation. A solo player, offline, sees their own lines the same way.
 
 #### Scenario: A solo player gets thirsty
 - **GIVEN** a solo run, offline, with exactly 1 player whose meters are full
@@ -1173,6 +1183,11 @@ When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or
 - **GIVEN** a player at full Salud
 - **WHEN** one hit leaves them at 20
 - **THEN** they say a `health_25` line and no `health_50` line
+
+#### Scenario: Solo, thirst is what kills
+- **GIVEN** one offline player whose thirst has just reached 0
+- **WHEN** their Salud falls past 50 and past 25
+- **THEN** they say `thirst_0` lines and no `health_50` or `health_25` line
 
 ### Requirement: Spoken meter lines never spam
 A step SHALL be said once and not again until the meter has climbed at least the re-arm margin above it. At least the cooldown SHALL pass between any two lines of one player, and at least the repeat time before the same player says the same step again; a step that falls due meanwhile waits and is said afterwards only if the meter is still below it, the lowest step first. A player who is downed, in a last stand, hidden, already under a speech bubble, or whose HUD shows a full screen says no line until that ends; a dead player says none. A meter already below a step when the player is first seen is not spoken about. The steps, the margin, both times, the settle time, the show time and the wrap width are data (`game/resources/meter_voice_tuning.tres`). Solo, the rule is the same.
@@ -1416,12 +1431,17 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 - **THEN** the host still holds Médico and the client is told so
 
 ### Requirement: Eyes closed
-While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta or a wait for the dark, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu the peer reads what it is doing ("Echando una siesta…", "Esperando la noche a la sombra…" or "Durmiendo…"), the party count in a party of two or more ("X de N durmiendo" asleep, "X de N descansando" in a siesta or a wait), and "Cualquier tecla pa' levantarte". Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
+While this peer's own player rests, its screen SHALL be covered by the screen fade (`ScreenFade.fade_out`, held for as long as the rest lasts, past the fade's safety time): a warm dark for a siesta or a wait for the dark, night blue for sleep (`rest_tuning.tres`). The cover hides the picture and the whole HUD, so the player sees no creature, no boat, no warning and no prompt; sound is unchanged. Over the cover and under the run menu, drawn on the same screen as the cover (not in the world's picture under it), the peer reads the hour now (which runs as fast as the night does), what it is doing ("Echando una siesta…", "Esperando la noche a la sombra…" or "Durmiendo…"), the party count in a party of two or more ("X de N durmiendo" asleep, "X de N descansando" in a siesta or a wait), and "Cualquier tecla para levantarte", with three small "z" rising and fading beside the title. No hint or short line shows through a cover that is not the rest's own (travel, the run's end). Any key, button or mouse press asks the host to get the player up. When the rest ends the cover clears in `open_eyes_s`, and a reason from the host shows as one line for `note_s` seconds. Every peer draws a small "z z" over each resting body. This is drawing only: it changes nothing on the host. One offline player sees all of it on their own screen.
 
 #### Scenario: Solo closes and opens their eyes
 - **GIVEN** one offline player who starts a siesta
 - **WHEN** 0.6 s pass, then 8 s more, then they press a key
 - **THEN** the screen is fully covered after 0.6 s and still covered 8 s later, the title reads "Echando una siesta…", and after the press the cover clears and the mark over the body is gone
+
+#### Scenario: The lines are seen in a real run
+- **GIVEN** one offline player on the first island, under the hut at night, in the game's shell
+- **WHEN** they lie down to sleep
+- **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…" and "Cualquier tecla para levantarte"; when they get up the lines go and the cover clears
 
 ### Requirement: Rest button and hint
 The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; otherwise no hint. A solo player sees the same hint.
@@ -2282,3 +2302,69 @@ The "Sonido" window SHALL have "Escribir en pantalla lo que suena", off on a fre
 - **GIVEN** a player with a gamepad who unticks "Vibración del mando"
 - **WHEN** they are hit, now or after the next launch
 - **THEN** the gamepad stays still
+
+### Requirement: Status rows count down
+The "Picao" row SHALL show the sting's synced time left out of the tuned sting time, and the "Envenenao" row the poison's synced time left out of the time its latest dose left, each bar emptying as the time runs out and starting full again when the status starts again. A status that is on with no time to count shows a full bar. With exactly 1 player, offline, the rows work the same.
+
+#### Scenario: Solo sting halfway
+- **GIVEN** a 1-player run, offline, whose player was stung 15 s ago with a 30 s sting time
+- **WHEN** the HUD draws the "Picao" row
+- **THEN** its bar is half full
+
+#### Scenario: A second dose fills the bar
+- **GIVEN** a solo player with 10 s left of a 40 s poison
+- **WHEN** a 30 s dose lands
+- **THEN** the "Envenenao" bar is full again and empties over 30 s
+
+### Requirement: The way back into a run
+When a client loses the host during a run, the host-lost screen SHALL say that the player's body waits 90 seconds if the game is still open, and SHALL offer "Volver a entrar", with the focus, above "Volver". It joins the same host again through the join screen, which says how the try goes and keeps the address for another. With no host to go back to, or outside a run, the screen is as before. Solo never shows it.
+
+#### Scenario: One press back
+- **GIVEN** a client that lost its host during a run
+- **WHEN** the player presses "Volver a entrar"
+- **THEN** the join screen shows the same address, connecting
+
+#### Scenario: Leaving instead
+- **WHEN** the player presses "Volver" or Esc
+- **THEN** the title shows
+
+### Requirement: Nothing covers what the player is saying
+While the local player has a speech bubble, the coast guard's loudhailer window SHALL be placed clear of it, and the libreta's card SHALL move to the foot of the screen when the bubble reaches it and stay there until it leaves. Solo the same.
+
+#### Scenario: Solo, the first sight of the coast guard
+- **GIVEN** one offline player whose bubble names the patrol boat
+- **WHEN** the boat hails and a libreta page shows
+- **THEN** neither the hail's window nor the card overlaps the bubble
+
+### Requirement: Pasting an invitation
+The join screen SHALL take the whole message the host sent and keep only its address. "Pegar" reads what was copied, only when pressed, and leaves the focus on "Conectar"; with no address in it, the screen says so and keeps what was there.
+
+#### Scenario: The invitation pasted whole
+- **GIVEN** the host's invitation copied from a chat
+- **WHEN** the player picks "Pegar"
+- **THEN** the field shows only the host's address and port, and one press on "Conectar" tries it
+
+### Requirement: Inviting from the lobby
+With ENet, the host's lobby SHALL offer "Copiar invitación" beside its likeliest address, say that its addresses work in the same house and that Windows may ask about the network, and offer "Desde otra casa" ("Inviting from another house").
+
+#### Scenario: The lobby's own invitation
+- **GIVEN** a host whose likeliest address is 192.168.1.70 on port 7777
+- **WHEN** they pick "Copiar invitación"
+- **THEN** the message copied holds the game's version, how to join and that address
+
+### Requirement: Inviting from another house
+"Desde otra casa" in the host's lobby and "Invitar" in the host's run menu SHALL open a window with the steps for a friend in another house: the router's usual page, the UDP port the host opened and this computer's address, and the public address to look up and write. "Copiar invitación" copies a message with the version, how to join and that address, and keeps the address on this computer for next time. Solo and clients never see it.
+
+#### Scenario: The invitation is copied
+- **GIVEN** a host on UDP port 7780 who wrote a public address with no port
+- **WHEN** they pick "Copiar invitación"
+- **THEN** the message copied holds that address with port 7780, and the window says to send it
+
+#### Scenario: An address that cannot work from outside
+- **WHEN** the host writes 192.168.1.70, or one that is badly written
+- **THEN** the window says why and nothing is copied
+
+#### Scenario: A run already going
+- **GIVEN** exactly 1 player hosting, in a run
+- **WHEN** they open the run menu
+- **THEN** "Invitar" is there and opens the same window, while a solo run's menu has no "Invitar"

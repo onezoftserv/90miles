@@ -75,7 +75,7 @@ func reset() -> void:
 func keeps(by: Node2D, reach_px: float) -> bool:
 	var holds: bool = is_instance_valid(target) and target.enabled
 	if holds and not completed:
-		holds = by.global_position.distance_to(target.global_position) <= reach_px
+		holds = target.distance_from(by.global_position) <= reach_px
 	if not holds:
 		reset()
 	return holds

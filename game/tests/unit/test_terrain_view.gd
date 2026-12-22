@@ -466,15 +466,16 @@ func test_a_shelters_shaded_cells_take_the_hut_shade_by_depth_from_its_north_edg
 		var source := _layer(island, &"Decals").tile_set.get_source(SHADE_SOURCE) as TileSetAtlasSource
 		assert_gt(terrain.shaded.size(), 0)
 		for cell: Vector2i in terrain.shaded:
+			# lo-que-se-ve: the ground behind the hut is shade too, but the roof is what is drawn.
 			var depth: int = 0
-			while terrain.is_shaded(cell - Vector2i(0, depth + 1)):
+			while terrain.is_roofed(cell - Vector2i(0, depth + 1)):
 				depth += 1
 			var mask: int = 0
 			for corner: int in TerrainArt.CORNER_CELLS:
 				var whole: bool = true
 				for offset: Vector2i in TerrainArt.CORNER_CELLS[corner]:
 					var near: Vector2i = cell + offset
-					whole = whole and (terrain.is_shaded(near) or terrain.is_shaded(near + Vector2i.DOWN))
+					whole = whole and (terrain.is_roofed(near) or terrain.is_roofed(near + Vector2i.DOWN))
 				if whole:
 					mask |= corner
 			@warning_ignore("integer_division")
