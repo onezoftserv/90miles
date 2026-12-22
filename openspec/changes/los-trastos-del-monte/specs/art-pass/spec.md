@@ -37,7 +37,7 @@ A place that is looked down into (the hotel's pool, the quarry's pit) SHALL be d
 - **THEN** the well is drawn before them, as before
 
 ### Requirement: The almendrón shows its care
-The almendrón SHALL have a picture for each step of its care: beached, a rusted wreck with no tyres; bailed, the same wreck with its drums tied to its sides; mended, painted, with a deck of planks over its back and a propeller. The crossing and the car seen adrift SHALL draw the mended one, and the endings' pictures the one the crossing wore. On the crossing its riders SHALL stand on the same deck as before, and the sea SHALL cut its near side at the row its sheet names (`water_row`). Two worn pictures show its damage on the way. Every peer reads the step from the synced state, and a solo player sees the same.
+The almendrón SHALL have a picture for each step of its care: beached, a rusted wreck with no tyres; bailed, the same wreck with its drums tied to its sides; mended, painted, with a deck of planks over its back and a propeller. The car seen adrift SHALL draw the mended one, and the endings' pictures that one or one of its two worn pictures. On the crossing the same red car on the same drums is seen from behind, its bow north, its riders SHALL stand on the same deck as before, and the sea SHALL cut it at the row its sheet names (`water_row`). Every peer reads the step from the synced state, and a solo player sees the same.
 
 #### Scenario: Three steps on the beach
 - **GIVEN** the beached almendrón

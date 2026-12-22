@@ -7,6 +7,7 @@
 ## 2. The other vessels and rafts
 
 - [x] 2.1 `tools/art/vessels.py`: fishing boat, launch, skiff, rowing boat and turtle, bow to the north, three states each
+- [x] 2.1b `tools/art/almendron.py`: the almendrón seen from behind, its bow north, in three states
 - [x] 2.2 The blue raft, the empty one and its marked twin, the sea bicycle, the skiff's stake, the haul-out
 - [x] 2.3 Plank, debris and rock; hazards stand on their waterline
 - [x] 2.4 The other balseros' raft, the sights at sea and the endings that use these pictures

@@ -6,8 +6,8 @@ extends RefCounted
 ## - `metadata/hull`: what of it touches the water, from the deck's centre in px (the wake runs round it);
 ## - `metadata/water_row`: the frame row the sea comes up to;
 ## - `metadata/bow_px`: how wide the ripple before a round bow is, in the middle of it.
-## A sheet that says none (the car, a board) is drawn as before: its hull is the deck itself, and the
-## ripple runs its whole width, as it does before the raft's square one. Drawing only.
+## A sheet that says none is drawn as before: its hull is the deck itself, and the ripple runs its whole
+## width, as it does before the raft's square one. Drawing only.
 
 const HULL: StringName = &"hull"
 const WATER_ROW: StringName = &"water_row"

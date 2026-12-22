@@ -144,7 +144,7 @@ func test_solo_the_car_sails_on_the_same_deck_with_its_side_in_the_sea() -> void
 	var picture := Rect2(deck.position - deck.texture.get_size() / 2.0, deck.texture.get_size())
 	assert_true(picture.encloses(rules), "which it covers whole")
 	var row: int = car.get_meta(&"water_row")
-	assert_between(row, 48, 63, "the sea comes up its side, under the deck")
+	assert_between(row, deck.texture.get_height() / 2 + 16, deck.texture.get_height() - 1, "the sea comes up to its bumper, under the deck")
 	assert_eq((deck.material as ShaderMaterial).get_shader_parameter(&"water_line_y"), row - deck.texture.get_height() / 2.0)
 
 

@@ -24,7 +24,8 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var rain_catcher: SpriteFrames
 ## RAFT_WHOLE, RAFT_WORN and RAFT_BREAKING, 96x64 each, the 64x32 deck in the middle (DeckArt).
 @export var raft: SpriteFrames
-## The almendrón on its drums on the crossing (vessel-car-board): the raft's three frames, 64x32.
+## The almendrón between its drums on the crossing, seen from behind (la-balsa-de-verdad): the raft's three
+## states, 96x80 each, the 64x32 deck in the middle. car.png is the same car from the side, ashore.
 @export var car: SpriteFrames
 ## One rider's board on the crossing (vessel-car-board): the raft's three frames, 16x32, nose north.
 @export var board: SpriteFrames

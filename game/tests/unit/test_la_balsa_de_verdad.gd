@@ -11,7 +11,7 @@ const SHARES: Array[float] = [1.0, 0.5, 0.2]
 const DECK: Vector2 = Vector2(64.0, 32.0)
 const PERSON: Vector2i = Vector2i(16, 28)
 ## The routes whose decks these are.
-const ROUTES: Array[StringName] = [&"raft", &"fishing_boat", &"wreck_repair", &"esquife", &"bote_remos", &"turtle"]
+const ROUTES: Array[StringName] = [&"raft", &"fishing_boat", &"wreck_repair", &"esquife", &"bote_remos", &"almendron", &"turtle"]
 
 
 func before_each() -> void:
@@ -69,10 +69,10 @@ func test_every_deck_says_where_it_meets_the_sea() -> void:
 		for side: float in [-1.0, 1.0]:
 			var before := Vector2(side * (ripple / 2.0 - 2.0), hull.position.y + 8.0)
 			assert_true(_drawn_at(bow, before), "%s: the ripple ends before the hull at %s" % [route_id, before])
-	# A deck that names neither is drawn as it was: the car.
-	var car: SpriteFrames = StructureArtData.standard().car
-	assert_eq(DeckArt.hull(car, deck), deck)
-	assert_eq(DeckArt.water_row(car, 27), 27)
+	# A sheet that names neither is drawn as before.
+	var plain := SpriteFrames.new()
+	assert_eq(DeckArt.hull(plain, deck), deck)
+	assert_eq(DeckArt.water_row(plain, 27), 27)
 
 
 ## What a rider sees of the state of the vessel, worst case: whole beside worn, worn beside breaking.

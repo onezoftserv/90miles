@@ -5,7 +5,7 @@ The owner asked for a full pass over the art, "even the pixel art decisions and 
 ## What Changes
 
 - **Twenty-nine pictures drawn again**, each as big as it is beside a person: the almendrón, the bus stop, the billboard, the antenna, the dead light, the pole of names, the generator, the comité's porch, both wells, the pool, the quarry, the rock pools, the bird colony, the radio's cave, the turtle's and the crabs' nests, the crab mounds, the hideout, the ghost net, the wedding's arch, table and radio, the queue's list, the Ánimo places, the drowned man, the tide pool, the cave's chamber and the cut trail.
-- **The almendrón is three cars, not one worn backwards.** Beached, it has no tyres and no paint. Bailed, its drums are tied on. Mended, it has a deck of sticks and a propeller. On the crossing the sea comes up its side.
+- **The almendrón is three cars, not one worn backwards.** Beached, it has no tyres and no paint. Bailed, its drums are tied on. Mended, it has a deck of sticks and a propeller.
 - **The pool and the quarry's pit lie in the ground**, so whoever walks round them is never under them, and no bush grows in the water.
 - **What lies behind a tall picture shows through it**: signs, chests and heavy finds too, as people and pick-ups already did.
 - **A painter without packs**, `tools/art/monte.py`. `structures.py` and `creatures.py` can build named sheets alone, and `terrain.py` named copies.

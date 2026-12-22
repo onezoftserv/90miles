@@ -1,18 +1,18 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/structures/car.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/car_deck.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_whole_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(192, 0, 96, 64)
+region = Rect2(0, 0, 96, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_worn_1"]
 atlas = ExtResource("1_sheet")
-region = Rect2(288, 0, 96, 64)
+region = Rect2(96, 0, 96, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_breaking_2"]
 atlas = ExtResource("1_sheet")
-region = Rect2(384, 0, 96, 64)
+region = Rect2(192, 0, 96, 80)
 
 [resource]
 animations = [{
@@ -22,7 +22,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"whole",
-"speed": 5.0
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -30,7 +30,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"worn",
-"speed": 5.0
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -38,7 +38,8 @@ animations = [{
 }],
 "loop": true,
 "name": &"breaking",
-"speed": 5.0
+"speed": 1.0
 }]
-metadata/hull = Rect2(-46, -14, 90, 40)
-metadata/water_row = 57
+metadata/bow_px = 32.0
+metadata/hull = Rect2(-39, -27, 78, 56)
+metadata/water_row = 66

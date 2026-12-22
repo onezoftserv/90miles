@@ -12,7 +12,8 @@
 - **D8 A rock stands on its line.** Rocks and debris are as wide as the lane they hit, and taller than they were. They were centred on their beat; now their waterline is half a tile south of it, where it already was for the old 16 px pictures, whatever their height.
 - **D9 Painted by code, no packs.** `rafts.py`, `vessels.py` and `title_raft.py` paint every one of these pictures from a brush box and hand-set stamps, the same bytes each run. The structure builder copies them whole, and can now build one named sheet, so nobody needs the packs for it. The eleven hand sources that were glued together before are gone.
 - **D10 The title.** The old one was a flat black silhouette. The raft is seen from the side, at dusk, with the light behind the sail: its patches show through, one lamp is lit on the mast, and the four are one at the steering oar, a woman sitting on a crate, one looking ahead and an old man fishing. Two frames on the swell, as before.
-- **D11 What stays.** The coast guard's launch, the lagoon's car and the vessels ashore belong to the change that takes boats. Until then the launch's picture (94×37 px) is as wide as the raft's and lower than it, so the spec compares it with the raft's deck.
+- **D11 The almendrón sails like the rest.** Ashore it is seen from the side; on the water it is seen from behind, with its bow north like every vessel: the red sedan with its roof sawn off, two cream benches for the crew, tail fins, a chrome bumper, a drum at each corner and a propeller where the shaft came out. A car that crossed sideways was the one vessel that did not point where it was going. Painted by `almendron.py`. No maker's mark and no plate number.
+- **D12 What stays.** The coast guard's launch and the vessels ashore belong to the change that takes boats.
 
 ## Reference games
 

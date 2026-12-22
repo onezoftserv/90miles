@@ -1079,6 +1079,49 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/car_deck.png",
+      "frame": [
+        96,
+        80
+      ],
+      "frames": [
+        [
+          {
+            "hand": "car_deck.png",
+            "rect": [
+              0,
+              0,
+              96,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "car_deck.png",
+            "rect": [
+              96,
+              0,
+              96,
+              80
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "car_deck.png",
+            "rect": [
+              192,
+              0,
+              96,
+              80
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/launch_deck.png",
       "frame": [
         96,
