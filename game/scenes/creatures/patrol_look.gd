@@ -152,7 +152,7 @@ func _speak(creature: Creature, state: int) -> bool:
 	if session == null:
 		return false
 	var alerting: bool = PatrolRoute.is_alert_state(state)
-	var text: String = line_for(creature.data.patrol, CoopSession.locale_of(session), alerting, serial)
+	var text: String = line_for(creature.data.patrol, CoopSession.locale_of(session), alerting, serial, creature.alert_cause)
 	if text.is_empty():
 		return false
 	last_line = text
@@ -193,8 +193,12 @@ static func reach_scale(patrol: PatrolData, level: int) -> float:
 
 ## The loudhailer line for `serial`: the alert lines while the boat is alerting, else the give-up lines,
 ## in `locale` ("es", else English), picked by serial mod the line count. "" without any.
-static func line_for(patrol: PatrolData, locale: String, alerting: bool, serial: int) -> String:
+## por-que-vinieron: an alert says what it is about when the patrol has a line for its cause.
+static func line_for(patrol: PatrolData, locale: String, alerting: bool, serial: int, cause: int = 0) -> String:
 	var spanish: bool = locale == "es"
+	var about: String = patrol.cause_line(cause, locale) if alerting else ""
+	if not about.is_empty():
+		return about
 	var lines: PackedStringArray
 	if alerting:
 		lines = patrol.alert_lines_es if spanish else patrol.alert_lines_en
