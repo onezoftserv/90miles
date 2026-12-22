@@ -615,11 +615,33 @@ func has_returned(peer_id: int) -> bool:
 	return _returned.has(peer_id)
 
 
-## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`).
+## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`). Whoever waited in
+## the lobby hears it now (quien-ya-no-viene); a later joiner does as they join (receive_lobby).
 func restore_removed(names: Array, causes: Array) -> void:
 	for index: int in names.size():
 		_removed.append(names[index])
 		_removed_causes.append(causes[index])
+	for peer_id: int in roster:
+		if multiplayer.get_peers().has(peer_id):
+			receive_removed.rpc_id(peer_id, _removed, _removed_causes)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_removed(names: Array, causes: Array) -> void:
+	if _is_from_host():
+		_take_removed(names, causes)
+
+
+# Client: the host's whole list of removed players in place of this peer's.
+func _take_removed(names: Array, causes: Array) -> void:
+	_removed.clear()
+	_removed_causes.clear()
+	for index: int in names.size():
+		var removed_name: Variant = names[index]
+		if removed_name is String:
+			_removed.append(GameSettings.clean_name(removed_name))
+			var sent: Variant = causes[index] if index < causes.size() else null
+			_removed_causes.append(DeathCause.checked(sent, _catalog(), DeathCause.REMOVED))
 
 
 ## seguir-juntos, host: `removed_name` is among the players again, dead as they were.
@@ -690,14 +712,7 @@ func receive_group(runs: int, mile: int) -> void:
 func receive_lobby(roster_data: Dictionary, in_run: bool, owners: Dictionary, removed: Array, removed_causes_data: Array) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
 		return
-	_removed.clear()
-	_removed_causes.clear()
-	for index: int in removed.size():
-		var removed_name: Variant = removed[index]
-		if removed_name is String:
-			_removed.append(GameSettings.clean_name(removed_name))
-			var sent: Variant = removed_causes_data[index] if index < removed_causes_data.size() else null
-			_removed_causes.append(DeathCause.checked(sent, _catalog(), DeathCause.REMOVED))
+	_take_removed(removed, removed_causes_data)
 	# Bodies re-bound before this peer joined still carry their first peer in the spawn data.
 	for spawned_as: Variant in owners:
 		var current: Variant = owners[spawned_as]

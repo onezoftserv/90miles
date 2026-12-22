@@ -159,6 +159,28 @@ func test_the_dead_stay_dead_and_a_crash_is_no_better() -> void:
 	assert_true(_on_host(friends[0]).meters.dead)
 
 
+## quien-ya-no-viene: Marta left the run for good before it was put away. Everybody who goes on with it knows, and
+## reads her name at the end.
+func test_everybody_knows_who_had_left_the_run() -> void:
+	var friends := await _begin(["Papo", "Marta"])
+	var peer: int = shells.peer_id(friends[1])
+	shells.drop(friends[1])
+	assert_true(await shells.wait(func() -> bool: return host.session.is_dropped(peer), SYNC_S))
+	host.session._remove_player(peer)
+	assert_true(await shells.wait(func() -> bool: return friends[0].session.removed_names() == ["Marta"], SYNC_S))
+	await _leave([friends[0]])
+	shells.go_on_group()
+	assert_true(await _back(friends[0]))
+	assert_true(await shells.begin_run())
+	assert_eq(host.session.removed_names(), ["Marta"] as Array[String])
+	assert_true(await shells.wait(func() -> bool: return friends[0].session.removed_names() == ["Marta"], SYNC_S), "Papo knows too")
+	assert_eq(friends[0].session.removed_causes(), host.session.removed_causes())
+	assert_true(await shells.end_run())
+	for shell: GameShell in [host, friends[0]] as Array[GameShell]:
+		var names: Array = (shell.screen as SummaryScreen).summary.entries.map(func(entry: Dictionary) -> String: return entry["name"])
+		assert_eq(names, ["Yuni", "Papo", "Marta"])
+
+
 func test_a_dead_host_needs_somebody_alive() -> void:
 	var friends := await _begin(["Papo"])
 	host.session.body(1).meters.dead = true
