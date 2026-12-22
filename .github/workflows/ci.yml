@@ -102,7 +102,7 @@ jobs:
       - name: Audio tool tests (Python)
         run: python3 -I -m unittest discover -s tools/audio -p 'test_*.py'
 
-      # The GUT shards' splitter (job `gut` below): offline, standard library only.
+      # The unit tests' runner (job `gut` below): offline, standard library only.
       - name: CI tool tests (Python)
         run: python3 -I -m unittest discover -s tools/ci -p 'test_*.py'
 
@@ -120,25 +120,23 @@ jobs:
             echo "::error::errors while running the game"; exit 1
           fi
 
-  # The unit tests, split into shards that run side by side: tools/ci/gut_shard.py puts each test
-  # script .gutconfig.json collects in the shard a hash of its path picks (so a new test file moves
-  # no other file to another shard), in name order, with the same settings and hooks; together they
-  # run every script once. The suite took about 16 minutes at 4,100 tests (2026-12-10) and 30 to 35
-  # at 4,900 (2026-12-12). On 2026-12-14 at 6,220 tests in 794 scripts it took 43 minutes on a fast
-  # runner, about 73 on most and over 90 on a slow one, so the single run passed its 4,200 s limit
-  # on main (94746303, 399483fe). Split in three, those logs give the longest shard about 16 minutes
-  # on a fast runner, 27 on most and 33 on a slow one. Add a number to `shard` when the slowest shard
-  # passes 35 minutes on most runs: the splitter reads the count from the matrix. A test that fails
-  # only in its shard leans on the script before it: make it stand alone (the overlay test after
-  # test_status_net, 2026-12-14).
+  # The unit tests, side by side: GUT runs one test after another on one core, so tools/ci/gut_run.py
+  # deals the test scripts .gutconfig.json collects into groups of about equal length and runs one
+  # Godot process a core on each of these runners; together they run every script once, with the same
+  # settings and hooks, and the job fails on any failure, crash, time-out or script that never ran.
+  # The suite: about 16 minutes at 4,100 tests (2026-12-10), 73 at 6,220 (2026-12-14, then split in
+  # three jobs of one process each), 67 at 982 scripts (2026-12-22, when the longest of the three took
+  # 18 to 39 minutes on one core of four; on all four, three jobs took 9 to 12 minutes). To rebalance
+  # the groups from fresh runs, see gut_run.py's --record. Every run shares the free plan's 20 jobs at
+  # once with the others, so use every core before adding a number to `shard` for another runner.
   gut:
     name: Unit tests (GUT ${{ matrix.shard }} of ${{ strategy.job-total }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -168,11 +166,8 @@ jobs:
           timeout 300 "$GODOT" --headless --path game --import > import-warmup.log 2>&1 || true
           timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
 
-      - name: Unit tests (GUT shard)
-        run: |
-          set -euo pipefail
-          python3 -I tools/ci/gut_shard.py --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --out "$RUNNER_TEMP/gut_shard.json"
-          timeout 3300 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gconfig="$RUNNER_TEMP/gut_shard.json" -gexit
+      - name: Unit tests (GUT, one process a core)
+        run: python3 -I tools/ci/gut_run.py --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --timeout 2400
 
   # The verdict under the check's old name: it passes only when the import, smoke and tool tests and
   # every GUT shard passed, so a green "Godot headless checks" still means every headless check.

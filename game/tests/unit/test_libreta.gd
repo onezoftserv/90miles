@@ -299,6 +299,10 @@ func test_an_interact_press_dismisses_the_card_and_still_reaches_the_game() -> v
 	add_child_autofree(card)
 	card.set_process(false)
 	card.show_page("", "Son noventa millas.")
+	# The viewport remembers that its last event was handled until the next one comes, and that one may
+	# be an earlier script's (test_el_mapa_solo's map key): an event nobody takes starts it clean.
+	get_viewport().push_input(InputEventAction.new())
+	assert_false(get_viewport().is_input_handled(), "nothing handled yet")
 	var press := InputEventAction.new()
 	press.action = LibretaCard.DISMISS_ACTION
 	press.pressed = true
