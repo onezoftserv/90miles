@@ -40,4 +40,4 @@ Work: 90 Millas things that lie on the sand (los-trastos-de-la-playa)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: pebbles.png, decor_rope.png, decor_drag.png (painted by tools/art/trastos.py and copied as they are by the recipe's "copies"; run it again to change them).
+Files: pebbles.png, decor_rope.png, decor_drag.png, hueco.png, buried_cache.png and stake.png (painted by tools/art/trastos.py and copied as they are by the recipe's "copies"; run it again to change them).

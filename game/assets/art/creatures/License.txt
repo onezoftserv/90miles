@@ -46,6 +46,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: agujon.png, alacran.png, boa.png, cachalote.png, cocodrilo.png, cornuda.png, dolphin_pod.png, el_tigre.png, el_viejo.png, erizos.png, fisherman_dog.png, hormigas.png, hutia.png, iguana.png, morena.png, pajarito.png, pajaro_bobo.png, pelican.png, perro_jibaro.png, picua.png, rabihorcado.png, rata.png, raya.png, reef_shark.png, remora.png, serpiente.png, stray_dog.png, tiburon_toro.png and the _frames.tres of each: the twenty-eight animals redrawn on 2026-12-22 at one size beside a person, each. Painted by tools/art/beasts.py from its outline, its colours and its pose, in master palette colours with a black edge. The four sharks, the whale and the crocodiles are drawn whole, the part under the water line included; the game shows that part through the water.
 
+Work: 90 Millas small flies
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: mosquitos.png and jejenes.png (a cloud of mosquitoes and one of sandflies, four 16x16 frames each).
+
 Work: 90 Millas trees and plants (las-matas-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -57,9 +63,3 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: fishing_boat.png (two 96x72 frames, side-on: a white planked hull with a blue rail and a red boot top, a caseta with a blue roof and an open door, the mast with its derrick and its lamp bright then dim, a net heap, a coil of rope, tyres along the side); bote_del_68.png (two 96x72 frames: the same yard's hull, green, with no light on); wreck.png (six 96x72 frames: the lancha varada sunk to her rail, bailed with her side stove in, and mended with pale planks); esquife.png (six 64x40 frames: the green skiff capsized, bailed with a hole in her, and mended with her outboard on); bote_remos.png (six 64x40 frames: the keeper's white rowboat full of rainwater, bailed, and with her oars aboard); bote_familia.png (six 88x56 frames: the storm family's boat of odd planks with her outboard, moored loose, and tied fore and aft under a lashed blue tarp); patrol_boat.png (four 112x76 frames: the coast guard launch, grey with a blue stripe, a white wheelhouse, a rail round the bow and the searchlight on its post amidships; two with bow foam, two riding); dinghy.png (three 56x40 frames: the squad's grey dinghy, two strokes of the oars and drawn up with them laid in); jet_ski.png (four 52x48 frames: two soldiers in caps and dark glasses on a white jet ski with a red stripe); lancha_lancheros.png (two 96x48 frames: the smugglers' dark go-fast with two motors tilted up, blue drums and a load under a tarp); cutter.png and cutter_us.png (four 160x96 frames each: a two-storey cutter with doors a person fits through, portholes, a bridge with its searchlight, a funnel, a mast with a siren, her lamp dark then lit and her bow foam; the grey one with a blue stripe, the white one with one slanted orange band); no name, mark, flag, number or lettering on any. Painted by tools/art/boats.py into tools/art/fixes/creatures/ and rimmed in black by tools/art/creatures.py.
-
-Work: 90 Millas small flies
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: mosquitos.png and jejenes.png (a cloud of mosquitoes and one of sandflies, four 16x16 frames each).

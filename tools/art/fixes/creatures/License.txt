@@ -36,6 +36,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: agujon.png, alacran.png, boa.png, cachalote.png, cocodrilo.png, cornuda.png, dolphin_pod.png, el_tigre.png, el_viejo.png, erizos.png, fisherman_dog.png, hormigas.png, hutia.png, iguana.png, morena.png, pajarito.png, pajaro_bobo.png, pelican.png, perro_jibaro.png, picua.png, rabihorcado.png, rata.png, raya.png, reef_shark.png, remora.png, serpiente.png, stray_dog.png, tiburon_toro.png: the sheets that tools/art/beasts.py paints (a re-run writes the same bytes; test_beasts.py says so), in master palette colours; creatures.py rims each cell.
 
+Work: 90 Millas small flies
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: mosquitos.png and jejenes.png (a cloud of mosquitoes and one of sandflies, four 16x16 frames each).
+
 Work: 90 Millas trees and plants (las-matas-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -53,9 +59,3 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: crab_nest.png (four 28x20 frames: a heap of dug sand with three burrows, eyes looking out, crabs coming out, and the heap kicked in; painted by tools/art/monte.py), in master palette colours; creatures.py rims each cell.
-
-Work: 90 Millas small flies
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: mosquitos.png and jejenes.png (a cloud of mosquitoes and one of sandflies, four 16x16 frames each).

@@ -12,18 +12,6 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: raft_stove.png (four 16x16 frames of the fogón: three lit, one cold). All drawn in master palette colours; the builder rims each frame.
 
-Work: 90 Millas world object hand work (art-objetos)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: buried_cache.png (one frame per look), in master palette colours; the builder rims each frame.
-
-Work: 90 Millas dug pit hand work (la-pala)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: hueco.png (two 16x16 frames: an open pit in the sand with its dug heap, and the pit with a tied cloth at its bottom), in master palette colours; the builder rims the frames in #45283c.
-
 Work: 90 Millas shipwreck reef hand work (el-casco-por-dentro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -64,7 +52,7 @@ Work: 90 Millas things people use (los-trastos-de-la-playa)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: workbench.png, chest.png, rain_catcher.png, destilador.png, caldero.png, tendedero.png, nasa.png, jaba_abierta.png, nevera_abierta.png, cama_familia.png, board.png, cave_cache.png, cofre_capitan.png, domino_box.png, manual_stand.png, manual_page.png, rite_flowers.png and promise_candle.png, bottle_wreck.png, refri.png, hamaca_dura.png, sign_post.png, sign_sticks.png, sign_slogan.png, sign_pintada.png, sign_radio.png, sign_boya.png, sign_pilote.png, mojon.png, decor_post.png, tide_mark.png and rumbo_post.png (all painted by tools/art/trastos.py, whole and with their own outline; run it again to change them).
+Files: workbench.png, chest.png, rain_catcher.png, destilador.png, caldero.png, tendedero.png, nasa.png, jaba_abierta.png, nevera_abierta.png, cama_familia.png, board.png, cave_cache.png, cofre_capitan.png, domino_box.png, manual_stand.png, manual_page.png, rite_flowers.png, sea_flowers.png, promise_candle.png, bottle_wreck.png, refri.png, hamaca_dura.png, sign_post.png, sign_sticks.png, sign_slogan.png, sign_pintada.png, sign_radio.png, sign_boya.png, sign_pilote.png, mojon.png, decor_post.png, tide_mark.png and rumbo_post.png (all painted by tools/art/trastos.py, whole and with their own outline; run it again to change them).
 
 Work: 90 Millas things of the wild hand work (los-trastos-del-monte)
 Author: 90 Millas
