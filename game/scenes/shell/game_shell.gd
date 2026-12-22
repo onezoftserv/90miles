@@ -56,6 +56,8 @@ const PUT_AWAY_S: float = 3.0
 @export var settings_path: String = GameSettings.DEFAULT_PATH
 ## The port to host on; tests use 0 (any free port).
 @export var port: int = NetPeers.DEFAULT_PORT
+## con-los-dedos: this shell is inside a phone's frame (PhoneFrame), which fits the picture to the glass.
+var framed: bool = false
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
 ## The run's HUD, or null outside a run.
@@ -180,7 +182,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## scale of 640×360 that fits the usable screen. Does nothing on the headless display server.
 func apply_display() -> void:
 	_display_applied = _display_wanted()
-	if DisplayServer.get_name() == "headless":
+	if framed or DisplayServer.get_name() == "headless":
 		return
 	if settings.fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -204,6 +206,8 @@ func _display_wanted() -> Vector2i:
 ## canvas is drawn at the window's resolution and the world view runs the Scale2x shader.
 func apply_pixel_filter() -> void:
 	world_view.material = PixelFilter.material_for(settings.pixel_filter)
+	if framed:
+		return
 	get_window().content_scale_mode = PixelFilter.stretch_mode(settings.pixel_filter)
 	get_window().oversampling = PixelFilter.font_oversampling(settings.pixel_filter)
 
@@ -726,7 +730,7 @@ func go_on_solo() -> bool:
 ## la-pausa-larga: whether this shell keeps its solo runs: the game itself does; a shell that a test, a
 ## bot or a recording holds does not.
 func saves_runs() -> bool:
-	return RunSave.enabled or (is_inside_tree() and get_tree().current_scene == self)
+	return RunSave.enabled or framed or (is_inside_tree() and get_tree().current_scene == self)
 
 
 func run_save() -> RunSave:

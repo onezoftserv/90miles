@@ -456,7 +456,7 @@ When the watched teammate dies, is removed, or leaves play, the spectator's view
 - **THEN** Yuni's view never points at a body that is gone: it follows a watchable teammate or goes back to Yuni's own body
 
 ### Requirement: The HUD while watching
-While a player watches a teammate, the HUD's bottom band SHALL read "Mirando a: <name>" with the keys that switch. The meters panel shows the watched teammate's meters. The inventory strip and the interact prompt are hidden, and quick chat still works. When watching ends, the HUD shows the player's own meters again. The line's text is HUD text data. Solo never shows the line.
+While a player watches a teammate, the HUD's bottom band SHALL read "Mirando a: <name>" with the keys that switch. The meters panel shows the watched teammate's meters. The inventory strip and the interact prompt are hidden, and quick chat still works. When watching ends, the HUD shows the player's own meters again. The line's text is HUD text data. A dead player SHALL also read, above the ánima keys, whether they come back at the next landing or no more this run; 5 s after a teammate dies who can still come back, the living SHALL read that they do if the party reaches the next island; and at that landing everyone SHALL read who is back. Solo never shows any of these lines.
 
 #### Scenario: The line and the meters
 - **GIVEN** Yuni is dead and watches Papo, whose thirst is 30
@@ -472,6 +472,11 @@ While a player watches a teammate, the HUD's bottom band SHALL read "Mirando a: 
 - **GIVEN** a 2-player run where Yuni waits on the shore and watches Papo
 - **WHEN** the party lands on the next island
 - **THEN** Yuni's meters panel shows Yuni's meters, the strip shows again and the "Mirando a:" line hides
+
+#### Scenario: Whether you come back
+- **GIVEN** Yuni is dead, has not come back this run, and the island leads to another
+- **WHEN** Yuni looks at the HUD
+- **THEN** it reads "Vuelves en la próxima isla.", and after a second death or on the last island "Ya no vuelves en este viaje."
 
 ### Requirement: Spectating on every peer
 Spectating SHALL be worked out on each peer from the state it already holds, with nothing sent over the network. It works the same for the host, a client, a client who joined during the run, and a player who took back a body that died while they were away. That last player watches as soon as they are back. Solo has no peer to reach.
@@ -2600,3 +2605,19 @@ While a co-op run waits, "Hospedar partida" SHALL say so and ask "¿Seguir el vi
 - **GIVEN** one player on the settings, on the title or in a run
 - **WHEN** they open "Sonido"
 - **THEN** the settings behind it are darker than the window, and are bright again when it closes
+
+### Requirement: Opening the game to the internet
+The host's window for a friend in another house SHALL offer "Abrir por internet", which asks the router to let the game's port in. Nothing is asked before that press. While the router answers the button waits and the window says so. Once open, the public address is written in its place, with its port where the router gave another, the steps by hand go away, "Copiar invitación" has the focus and the button reads "Cerrar por internet". When the router does not answer or says no, the window says which and keeps the steps by hand. When the router has no public address, it says that a friend should host. A platform whose friends need no port has no button, and solo and clients never see it.
+
+#### Scenario: One press, exactly 1 player hosting
+- **GIVEN** exactly 1 player hosting on UDP port 7780, with a router that says yes
+- **WHEN** they press "Abrir por internet" and then "Copiar invitación"
+- **THEN** the message copied holds the router's public address and port 7780
+
+#### Scenario: Only looking
+- **WHEN** the host opens the window and closes it again
+- **THEN** the router was asked nothing
+
+#### Scenario: A router with it turned off
+- **WHEN** no router answers
+- **THEN** the window says it may have UPnP turned off and shows the steps by hand

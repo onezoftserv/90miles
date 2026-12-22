@@ -856,6 +856,9 @@ msgstr "Screen shake"
 msgid "Textos: %s"
 msgstr "Texts: %s"
 
+msgid "Toca otra vez para elegirlo"
+msgstr "Tap again to pick it"
+
 msgid "Todavía no has salido al mar."
 msgstr "You haven't gone to sea yet."
 

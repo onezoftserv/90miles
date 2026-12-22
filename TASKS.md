@@ -385,6 +385,9 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `el-palo-a-la-vista`: the raft no longer covers the buoy's mast (it did on one buoy in ten), and the domino box and its clue are never laid under it (2026-12-22)
 - [x] `el-que-no-tenia-bote`: the fishing village's landing line says where the houses are and no longer that nobody is there, and the wedding stands clear of Ramón's boat and of the water (2026-12-22)
 - [x] `otro-cartel`: the camp, the stranded boat and the raft for sale have three signs each, and islands 1 and 2 never show the same one (2026-12-22)
+- [x] `abrir-por-internet` (2026-12-22): the host's "Abrir por internet" asks the router to open the game's port and writes the address for friends; it closes with the game
+- [ ] Try "Abrir por internet" on a real router, with a friend outside
+- [x] `lo-que-traia`: what an item carries stays with it (2026-12-22): a jaba opens with the military belt on, the chamber's flood leaves a full jaba and worn gear alone, a ghost's nudge no longer disarms a snare, what falls when a belt goes keeps its uses and rot, and a downed player finishes no bench craft
 
 ## 6. Milestone D — Threats and stealth
 
@@ -784,6 +787,10 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `suelta-algo`: the give button held with no teammate in reach sets the selected stack down, and the full bag's row names the key (2026-12-22; `docs/reviews/2026-12-22-bag-and-bench-review.md`)
 - [x] `cada-cosa-a-mano`: beside the fishing boat E hails it and no longer builds the raft (from the beach it could not be hailed on 26 of 72 islands, and from nowhere on 4), the dolphins the same, and no person, find or page lies under anything else (2026-12-22)
 - [x] `lo-que-te-cura`: bleeding, a sting, poison and sunstroke are said with what cures them as they start, and the line names the cure when it is in the bag (2026-12-22)
+- [x] `el-que-vuelve`: a friend who dies lands with the others on the next island, once a run, weak and with an empty bag (owner, 2026-12-22); leaving and joining again brings a dead player in dead
+- [x] `este-lugar`: the first time ever near a landmark, the libreta's card tells its name and its words (2026-12-22)
+- [x] `la-ficha-del-banco`: the crafting list shows the highlighted recipe's own words, at the bench and at the raft (2026-12-22)
+- [x] `pa-que-sirve`: the raft's work list says what each mend and fitting brings, finished work is said with what it added, and the launch warns when half-done work would be lost (2026-12-22)
 
 ### Designed, never listed (added 2026-12-22)
 
