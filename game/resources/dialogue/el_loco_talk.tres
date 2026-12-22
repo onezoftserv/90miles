@@ -305,10 +305,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_el_loco_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"el_loco_noticias_turbonada_b"
+speaker_id = &"el_loco"
+text_es = "El pronóstico era sol. La lluvia no oye esa emisora. Yo tampoco le hago mucho caso."
+text_en = "The forecast was sunshine. The rain doesn't listen to that station. I don't pay it much mind either."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_el_loco_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"el_loco_noticias_neblina_b"
+speaker_id = &"el_loco"
+text_es = "Quitaron la imagen y dejaron el sonido. No pasa na': el radio siempre fue así."
+text_en = "They cut the picture and left the sound. No problem: radio was always like that."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_el_loco_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"el_loco_noticias_caloron_b"
+speaker_id = &"el_loco"
+text_es = "Hoy el calor viene en onda larga. Eso no lo cambia nadie con el botoncito."
+text_en = "Today the heat's on long wave. Nobody's changing that with the little knob."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_el_loco_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"el_loco_noticias_acta_b"
+speaker_id = &"el_loco"
+text_es = "Saliste en el noticiero, entre el récord de la papa y el estado del tiempo. Yo te subí el volumen."
+text_en = "You were on the news, between the record potato crop and the weather. I turned you up."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_noticias_murio"), SubResource("Line_el_loco_noticias_turbonada"), SubResource("Line_el_loco_noticias_neblina"), SubResource("Line_el_loco_noticias_caloron"), SubResource("Line_el_loco_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_noticias_murio"), SubResource("Line_el_loco_noticias_turbonada"), SubResource("Line_el_loco_noticias_turbonada_b"), SubResource("Line_el_loco_noticias_neblina"), SubResource("Line_el_loco_noticias_neblina_b"), SubResource("Line_el_loco_noticias_caloron"), SubResource("Line_el_loco_noticias_caloron_b"), SubResource("Line_el_loco_noticias_acta"), SubResource("Line_el_loco_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")

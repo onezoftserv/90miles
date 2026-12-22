@@ -91,12 +91,6 @@ text_es = "En la lancha hay lona. A mí me da cosa meterme: ahí se quedó mi ca
 text_en = "There's a tarp on the boat. I'd rather not go in: my purse stayed there and I don't want to know."
 emotion = 6
 
-[sub_resource type="Resource" id="State_yamile_la_lona_active"]
-script = ExtResource("2_state")
-state = &"yamile_la_lona_active"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_active_1"), SubResource("Line_yamile_la_lona_active_2")])
-
 [sub_resource type="Resource" id="Line_yamile_la_lona_done_1"]
 script = ExtResource("3_line")
 id = &"yamile_la_lona_done_1"
@@ -140,12 +134,6 @@ speaker_id = &"yamile"
 text_es = "El caño que engaña es el que se ve más bonito. Eso no es del manglar na' más."
 text_en = "The channel that lies is the prettiest one. That's not only true of mangroves."
 emotion = 5
-
-[sub_resource type="Resource" id="State_yamile_la_lona_after"]
-script = ExtResource("2_state")
-state = &"yamile_la_lona_after"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_after_1"), SubResource("Line_yamile_la_lona_after_2")])
 
 [sub_resource type="Resource" id="Line_yamile_la_lona_met_after_1"]
 script = ExtResource("3_line")
@@ -332,13 +320,125 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_yamile_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_turbonada_b"
+speaker_id = &"yamile"
+text_es = "Se me corrió el maquillaje, Suset. Si preguntan, es la moda de Milán."
+text_en = "My makeup's running, Suset. If anybody asks, it's what they're wearing in Milan."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_yamile_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_neblina_b"
+speaker_id = &"yamile"
+text_es = "No había espejo que valiera, así que Suset se peinó mirándome a mí. Quedamos igual de mal."
+text_en = "No mirror's any good in this, so Suset did her hair looking at me. Now we both look awful."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_yamile_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_caloron_b"
+speaker_id = &"yamile"
+text_es = "Suset, tú me echas fresco a mí y yo a ti. Sudamos las dos, pero en equipo."
+text_en = "Suset, you fan me and I'll fan you. We'll both sweat, but as a team."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_yamile_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_acta_b"
+speaker_id = &"yamile"
+text_es = "Sonríe siempre pa' esa foto, mi amor. Una planilla de esas dura más que un matrimonio."
+text_en = "Always smile for that photo, mi amor. One of those forms will outlast a marriage."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_noticias_murio"), SubResource("Line_yamile_noticias_turbonada"), SubResource("Line_yamile_noticias_neblina"), SubResource("Line_yamile_noticias_caloron"), SubResource("Line_yamile_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_noticias_murio"), SubResource("Line_yamile_noticias_turbonada"), SubResource("Line_yamile_noticias_turbonada_b"), SubResource("Line_yamile_noticias_neblina"), SubResource("Line_yamile_noticias_neblina_b"), SubResource("Line_yamile_noticias_caloron"), SubResource("Line_yamile_noticias_caloron_b"), SubResource("Line_yamile_noticias_acta"), SubResource("Line_yamile_noticias_acta_b")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_active_3"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_active_3"
+speaker_id = &"yamile"
+text_es = "La lona, mi vida, que anoche el rocío me hizo una permanente que yo no pedí."
+text_en = "The tarp, my dear. Last night the dew gave me a perm I never asked for."
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_active_4"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_active_4"
+speaker_id = &"yamile"
+text_es = "¿No ha aparecido la lona? Suset ya calculó el techo completo. Na' más falta el techo."
+text_en = "No tarp yet? Suset's already worked out the whole roof. All we're missing is the roof."
+
+[sub_resource type="Resource" id="State_yamile_la_lona_active"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_active_1"), SubResource("Line_yamile_la_lona_active_2"), SubResource("Line_yamile_la_lona_active_3"), SubResource("Line_yamile_la_lona_active_4")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_after_3"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_after_3"
+speaker_id = &"yamile"
+text_es = "Con techo ya somos residentes. Gary pregunta si le toca cuarto con vista."
+text_en = "With a roof, we're residents now. Gary's asking if he gets a room with a view."
+emotion = 1
+
+[sub_resource type="Resource" id="State_yamile_la_lona_after"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_after_1"), SubResource("Line_yamile_la_lona_after_2"), SubResource("Line_yamile_la_lona_after_3")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_offer_b_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_offer_b_1"
+speaker_id = &"yamile"
+text_es = "Este manglar me lo sé de memoria. Aquí no hay televisor, mi vida, y el agua es lo único que da capítulo nuevo."
+text_en = "I know this mangrove by heart. There's no TV here, my dear, and the water's the only thing with a new episode."
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_offer_b_2"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_offer_b_2"
+speaker_id = &"yamile"
+text_es = "Consígueme una lona, que el rocío nos moja más que el naufragio, y te lo enseño completo: los caños y por dónde se sale."
+text_en = "Get me a tarp: the dew soaks us worse than the shipwreck did. In return I'll show you the whole thing, the channels and the ways out."
+
+[sub_resource type="Resource" id="State_yamile_la_lona_offer_b"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_offer_b_1"), SubResource("Line_yamile_la_lona_offer_b_2")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_offer_c_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_offer_c_1"
+speaker_id = &"yamile"
+text_es = "¿Vas por estos caños sin saber por dónde se sale? Ay, mi vida. El guía iba igual, y mira."
+text_en = "You're going through these channels without knowing the way out? Oh, my dear. So was the guide, and look how that turned out."
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_offer_c_2"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_offer_c_2"
+speaker_id = &"yamile"
+text_es = "Una lona es lo único que pido. Con techo yo me concentro, y te pinto el manglar entero, con las salidas."
+text_en = "A tarp is all I ask. With a roof I can concentrate, and I'll draw you the whole mangrove, exits and all."
+
+[sub_resource type="Resource" id="State_yamile_la_lona_offer_c"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_offer_c_1"), SubResource("Line_yamile_la_lona_offer_c_2")])
 
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yamile"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_yamile_la_lona_offer"), SubResource("State_yamile_la_lona_active"), SubResource("State_yamile_la_lona_done"), SubResource("State_yamile_la_lona_after"), SubResource("State_yamile_la_lona_met_after"), SubResource("State_yamile_la_lona_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_yamile_la_lona_offer"), SubResource("State_yamile_la_lona_active"), SubResource("State_yamile_la_lona_done"), SubResource("State_yamile_la_lona_after"), SubResource("State_yamile_la_lona_met_after"), SubResource("State_yamile_la_lona_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_yamile_la_lona_offer_b"), SubResource("State_yamile_la_lona_offer_c")])
 id = &"yamile_talk"
