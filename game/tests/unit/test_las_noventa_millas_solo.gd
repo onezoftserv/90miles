@@ -241,14 +241,14 @@ func test_the_player_says_each_step_and_the_hud_shows_it() -> void:
 	hud.flood_watch.step()
 	hud.refresh()
 	assert_eq(hud.flood_watch.last_line, "Sube la marea. El banco se 'tá achicando por la orilla.", "the lone player says the first step")
-	assert_eq(hud.weather_label.text, "Sube la marea", "the weather window shows it")
+	assert_eq(hud.weather_label.text, "Sube la marea 3:00", "the weather window shows it, and how long the sand has left")
 	assert_eq(mark.pips_lit, 2)
 	assert_false(mark.warning, "out of the warning once the step came")
 	assert_eq(hud.norte_watch.hint(), "", "the norte keeps quiet on the bar")
 	keeper.advance_bar(270.0 - keeper.bar_clock_s)
 	hud.flood_watch.step()
 	hud.refresh()
-	assert_eq(hud.weather_label.text, "Queda el lomo")
+	assert_eq(hud.weather_label.text, "Queda el lomo 1:30")
 	assert_eq(mark.pips_lit, 1)
 
 
