@@ -8,7 +8,7 @@
 
 - [x] 2.1 The prompts to talk to the tourist and the lady of the cay read as sentences.
 - [x] 2.2 A float over a player at the edge of the picture is read whole.
-- [x] 2.3 A row of effects too long for its 50 glyphs says the risk first, solo test in both languages.
+- [x] 2.3 A row of effects too long for its line says the risk first, solo test in both languages.
 
 ## 3. Checks
 

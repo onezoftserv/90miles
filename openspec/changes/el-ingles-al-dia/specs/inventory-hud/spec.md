@@ -58,4 +58,4 @@ Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a 
 #### Scenario: Solo, a raw fish nearly full
 - **GIVEN** a solo player at hunger 90 and energy 95 with a raw fish selected
 - **WHEN** the strip is drawn in Spanish or in English
-- **THEN** the row starts with "A veces veneno" or "Sometimes poison", whole, and stays within 50 glyphs
+- **THEN** the row starts with "A veces veneno" or "Sometimes poison", whole, and stays within the row's width
