@@ -1,3 +1,9 @@
+Work: 90 Millas signs of what is coming (lo-que-viene)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: crossing_marks.png (cells of 18x12: the shores and what the party rides), tide_mark.png (cells of 14x18), boat_chip_day.png, boat_chip_night.png and boat_chip_outline.png (17x10) and squall_bank.png (128x18, repeats), drawn by tools/art/horizon.py in the master palette
+
 Work: 90 Millas smoke inland (el-humo-se-ve)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

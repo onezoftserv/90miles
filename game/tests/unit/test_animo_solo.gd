@@ -236,7 +236,7 @@ func test_solo_false_marks_flicker_on_the_hud() -> void:
 	_watch(0.1)
 	assert_eq(view.shown().kind, Aparecidos.Kind.FALSE_PATROL)
 	assert_eq(view.chip_rect().size, PatrolHorizon.CHIP_SIZE)
-	assert_true(Rect2(0.0, 0.0, PatrolHorizon.BAND_WIDTH, 8.0).encloses(view.chip_rect()), "on the horizon band")
+	assert_true(Rect2(0.0, 0.0, PatrolHorizon.BAND_WIDTH, PatrolHorizon.BAND_HEIGHT).encloses(view.chip_rect()), "on the horizon band")
 
 
 func test_solo_phantoms_never_touch_the_body_or_the_run() -> void:

@@ -105,14 +105,14 @@ func test_the_strip_and_line_are_kit_windows() -> void:
 	assert_false(strip.get_global_rect().intersects(line.get_global_rect()), "the two do not overlap")
 
 
-func test_the_track_and_marker_are_palette_colours() -> void:
+func test_the_water_is_in_palette_colours() -> void:
 	var palette: PackedStringArray = []
 	var file := FileAccess.open("res://assets/art/palette/master_palette.gpl", FileAccess.READ)
 	while not file.eof_reached():
 		var parts := file.get_line().strip_edges().split(" ", false)
 		if parts.size() >= 3 and parts[0].is_valid_int():
 			palette.append(Color8(parts[0].to_int(), parts[1].to_int(), parts[2].split("\t")[0].to_int()).to_html(false))
-	for colour: Color in [CrossingHud.TRACK_AHEAD, CrossingHud.TRACK_DONE, HudStyle.SUN, HudStyle.OUTLINE]:
+	for colour: Color in [CrossingHud.TRACK_AHEAD, CrossingHud.TRACK_DONE, CrossingHud.CREST_AHEAD, CrossingHud.CREST_DONE, CrossingHud.WAKE]:
 		assert_true(palette.has(colour.to_html(false)), "%s is a master palette colour" % colour.to_html(false))
 
 

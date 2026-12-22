@@ -167,7 +167,8 @@ func arrow_rect() -> Rect2:
 func chip_rect() -> Rect2:
 	if _shown == null or _shown.kind != Aparecidos.Kind.FALSE_PATROL:
 		return Rect2()
-	var left: float = roundf(_shown.band * (PatrolHorizon.BAND_WIDTH - PatrolHorizon.CHIP_SIZE.x))
+	var room: float = PatrolHorizon.BAND_WIDTH - PatrolHorizon.CHIP_SIZE.x - 2.0 * PatrolHorizon.edge_px()
+	var left: float = PatrolHorizon.edge_px() + roundf(_shown.band * room)
 	return Rect2(Vector2(left, PatrolHorizon.MARK_TOP_PX), PatrolHorizon.CHIP_SIZE)
 
 

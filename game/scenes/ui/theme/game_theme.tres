@@ -33,6 +33,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/boat_chip_day.png" id="k_boat_chip_day"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/boat_chip_night.png" id="k_boat_chip_night"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/boat_chip_outline.png" id="k_boat_chip_outline"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/squall_bank.png" id="k_squall_bank"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/tide_mark.png" id="k_tide_mark"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/crossing_marks.png" id="k_crossing_marks"]
 
 [sub_resource type="StyleBoxTexture" id="hud_panel"]
 content_margin_left = 4.0
@@ -587,6 +590,9 @@ HudDigits/icons/atlas = ExtResource("k_digits_3x5")
 HudHorizon/icons/boat_chip_day = ExtResource("k_boat_chip_day")
 HudHorizon/icons/boat_chip_night = ExtResource("k_boat_chip_night")
 HudHorizon/icons/boat_chip_outline = ExtResource("k_boat_chip_outline")
+HudHorizon/icons/squall_bank = ExtResource("k_squall_bank")
+HudHorizon/icons/tide_mark = ExtResource("k_tide_mark")
+HudHorizon/icons/crossing_marks = ExtResource("k_crossing_marks")
 HudMarks/icons/eye_open_plate = ExtResource("k_eye_open_plate")
 HudChip/base_type = &"PanelContainer"
 HudChip/styles/panel = SubResource("hud_chip")

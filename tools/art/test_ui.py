@@ -57,10 +57,10 @@ class RealKit(UiBase):
             "arrow_straight": (9, 9), "arrow_diagonal": (9, 9),
             "ramp_health": (1, 5), "ramp_thirst": (1, 5), "ramp_hunger": (1, 5), "ramp_heat": (1, 5),
             "ramp_energy": (1, 5), "ramp_morale": (1, 5), "digits_3x5": (60, 14),
-            "eye_open_plate": (11, 7), "boat_chip_day": (9, 7), "boat_chip_night": (9, 7),
+            "eye_open_plate": (11, 7),
             "window_alert": (10, 10),
             **{name: (11, 11) for name in MENU_PICTURES},
-            "boat_chip_outline": (9, 7), "title_raft": (352, 108), "app_icon": (64, 64),
+            "title_raft": (352, 108), "app_icon": (64, 64),
             "key_cap": (9, 12), "key_cap_hover": (9, 12), "key_cap_waiting": (9, 12),
             "note_scrap": (20, 9), "note_pencil": (8, 8),
         }
@@ -251,26 +251,6 @@ class RealKit(UiBase):
         self.assertEqual(eye.get(1, 1), dark, "the plate outside the almond")
         colours = {eye.get(x, y) for x in range(11) for y in range(7)}
         self.assertEqual(colours, {T, dark, cream})
-
-    def test_boat_chips(self):
-        """art-guardacostas D8: a black-outlined hull, grey with a white cabin by day, lit at night."""
-        day, night, outline = (self.images[n] for n in ("boat_chip_day", "boat_chip_night", "boat_chip_outline"))
-        black = rgba("#000000")
-        for y in range(7):
-            for x in range(9):
-                drawn = outline.get(x, y)
-                self.assertIn(drawn, (T, black), (x, y))
-                if drawn == black:
-                    self.assertEqual(day.get(x, y), black, ("day outline", x, y))
-                    self.assertEqual(night.get(x, y), black, ("night outline", x, y))
-        self.assertEqual(day.get(4, 4), rgba("#9badb7"), "a grey hull by day")
-        self.assertEqual(day.get(4, 1), rgba("#ffffff"), "a white cabin")
-        self.assertEqual(night.get(4, 4), rgba("#3f3f74"), "a dark hull at night")
-        self.assertEqual(night.get(4, 1), rgba("#fbf236"), "a lit lamp")
-        self.assertEqual(outline.get(4, 4), T, "the outline chip is hollow")
-        for image in (day, night, outline):
-            for x, y in ((0, 0), (8, 0), (0, 6), (8, 6)):
-                self.assertEqual(image.get(x, y), T)
 
 
 class Kinds(UiBase):

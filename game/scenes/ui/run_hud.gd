@@ -826,7 +826,7 @@ func refresh() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
 	# mareas (ui-shell "Tide mark"): the tide beside the clock, on an island.
-	TideMark.refresh_on(self, session, clock.get_parent() as Control)
+	TideMark.refresh_on(self, session, clock.get_parent() as Control, session.off_island(local_peer))
 	refresh_objective(locale)
 	refresh_journey(locale)
 	refresh_raft(locale)

@@ -15,6 +15,8 @@ extends Node
 ##   npc        the first person of the island spoken to (where the island has one)
 ##   signs      the small signs together: a crab being studied, a dog that barks, two companions, what is heard in writing, what a teammate points at
 ##              and what another says out of view, the raft's arrow, a promise's candle and the hurricane's bar
+##   coming     what says something is coming: the clouds of a squall, the tide at each height, the patrol boat, and
+##              the crossing's strip with each thing one can ride (coming_strips)
 ##   phantoms   the figures of los aparecidos side by side, on the sand and in the water
 ##   sky, sky_guided   the night sky window, with her charts and on her first ask
 ##   said, trade, choice, piece, locker, dials   the windows people and things open, set up at the player
@@ -73,6 +75,7 @@ func _ready() -> void:
 		await _signs()
 		await _bosses()
 		await _smoke()
+		await _coming()
 		await _phantoms()
 		await _sky()
 	_shell.back_to_title()
@@ -378,6 +381,81 @@ func _smoke() -> void:
 		await _save("smoke_%s" % side[0])
 	person.queue_free()
 	await _frames(2)
+
+
+# lo-que-viene: a strip told what to show, with no crossing under it.
+class ToldStrip:
+	extends CrossingHud
+
+	var gone: float = 0.5
+	var ride: int = CrossingHud.Mark.RIDES
+	var far: int = CrossingHud.Mark.AHEAD
+	var drifts: bool = false
+
+	func progress() -> float:
+		return gone
+
+	func ride_cell() -> int:
+		return ride
+
+	func shore_cell() -> int:
+		return far
+
+	func shows_drift() -> bool:
+		return drifts
+
+	func drift_share() -> float:
+		return 0.6
+
+	func _refresh() -> void:
+		_track_left_px = TRACK_END_PX
+		_label.visible = false
+		_line.visible = false
+		_line_panel.visible = false
+		_lay_out()
+
+
+func _coming() -> void:
+	if not _wanted("coming"):
+		return
+	await _place(IslandLayout.cell_center(_shell.island.built.solo_spawn))
+	(_shell.hud.find_child("LibretaCard", true, false) as LibretaCard).clear()
+	WeatherManager.sky.weather.warn_weather(&"squall")
+	for i: int in TideMark.CELLS + 2:
+		var tide := TideMark.new()
+		tide.size = TideMark.MARK_SIZE
+		tide.position = Vector2(150.0 + 32.0 * i, 60.0)
+		_shell.hud.add_child(tide)
+		if i < TideMark.CELLS:
+			tide.show_flood(i, TideMark.CELLS - 1, i % 2 == 1)
+		else:
+			tide.show_tide(i == TideMark.CELLS, 0.4, false)
+	var boats := PatrolHorizon.new()
+	_shell.hud.add_child(boats)
+	boats.set_process(false)
+	for i: int in 4:
+		boats._rects.append(Rect2(Vector2([150.0, 440.0, 470.0, 500.0][i], PatrolHorizon.MARK_TOP_PX), PatrolHorizon.CHIP_SIZE))
+		boats._hulls.append(i % 2 == 0)
+		boats._lit.append(i != 3)
+		boats._steps.append(1 if i == 2 else PatrolHorizon.NOT_A_LANDING)
+		boats._vigil.append(i)
+	await _frames(4)
+	await _save("coming")
+	var strips: Array[ToldStrip] = []
+	for i: int in DataEnums.Vessel.size():
+		var strip := ToldStrip.new()
+		strip.ride = CrossingHud.Mark.RIDES + i
+		strip.gone = float(i) / float(DataEnums.Vessel.size() - 1)
+		strip.far = CrossingHud.Mark.COAST if i % 3 == 2 else CrossingHud.Mark.AHEAD
+		strip.drifts = i == 3
+		strip.offset = Vector2(0.0, 26.0 * i)
+		_shell.hud.add_child(strip)
+		strips.append(strip)
+	await _frames(4)
+	await _save("coming_strips")
+	for strip: ToldStrip in strips:
+		strip.queue_free()
+	boats.queue_free()
 
 
 func _phantoms() -> void:
