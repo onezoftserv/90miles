@@ -18,8 +18,14 @@ extends DataPart
 @export var release_window_s: float = 0.0
 ## Chance per second (0..1) that mashing frees the victim alone.
 @export_range(0.0, 1.0) var solo_escape_chance_per_s: float = 0.0
-## Health cost per second of mashing to escape alone.
+## Health a mashed second costs when its escape roll fails (a second without a mash rolls nothing
+## and costs nothing).
 @export var solo_escape_health_cost_per_s: float = 0.0
 ## la-boa-suelta: the hold lets go in place of a squeeze that would leave the holder at or below this
 ## health (the boa never squeezes anyone to death); 0 squeezes to the end.
 @export var spare_health: float = 0.0
+## el-cocodrilo: health lost once if a drag runs its course (deep water reached, or `max_duration_s`
+## out): the death roll. 0 means the drag just ends.
+@export var drag_end_damage: float = 0.0
+## el-cocodrilo: the death roll leaves the victim bleeding.
+@export var drag_end_bleeds: bool = false

@@ -85,7 +85,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Behavior.** `submerged → lunge → death roll`. Invisible in still brackish water (no ripples). Lunges at anything within 2 tiles of the water edge at night or in fog: 40 damage and **grab**: the player is dragged one tile per second toward deep water; teammates must hit it (any weapon) three times in 5 s to make it release. The grabbed player can always mash to escape, solo or not: 50% chance per second, rolled first, and only a failed second costs 10 health. If the drag reaches deep water it death-rolls: 20 damage and bleeding, then it lets go.
 
-**Old crocodile (mangrove boss).** Same but 80 damage, needs 6 hits, and it guards the boat. One tuning for every party size: a solo player takes the same 80 and mashes the same way. Trick: it leaves the nest at dusk to hunt. Players have 90 s to clear the nest, which makes it return early; or feed it a whole cooked crab pile (5) and it sleeps for a full night.
+**Built as (`el-cocodrilo`, 2026-12-22).** One or two on every mangrove key, sunk against the bank of an inland channel or pond, 10 tiles clear of El Viejo's skiff. 1 s of tell, 40 damage, then the drag down its water: the roll (20 and bleeding) comes in deep water or after 6 s, whichever is first, because most channels are far from the sea. A second without a mash costs nothing. It lets go in place of anything that would leave 15 health or less. By day it lunges at nobody, unless there is fog (`la-neblina`); a crouched player and one in a lit fire's light are left alone; a crab or a fish thrown within its 2 tiles is eaten first, and after any lunge it stays down 30 s. 90 health, 2 raw fish.
+
+**Old crocodile (mangrove boss).** 80 damage and no grab (`el-viejo`), needs 6 hits, and it guards the boat. One tuning for every party size. Trick: it leaves the nest at dusk to hunt. Players have 90 s to clear the nest, which makes it return early; or feed it a whole cooked crab pile (5) and it sleeps for a full night.
 
 **Counters.** Avoid still water at night. Throw a crab to see if it lunges. Travel in pairs in the mangroves.
 

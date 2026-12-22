@@ -13,6 +13,8 @@ const OFFSHORE_MAX_TILES: int = 10
 const WORLD_SEED: int = 90
 ## el-viejo: how far from a POI's anchor a creature it names may be placed, in tiles.
 const POI_REACH_TILES: int = 6
+## el-cocodrilo: a channel's water lies more than this many tiles from deep water (as PoiPlacer reads one).
+const CHANNEL_FROM_SEA_TILES: int = 3
 
 ## The party the counts scale for; the island sets `auto_party` to read it from the session.
 var party_size: int = 1
@@ -451,12 +453,49 @@ func _beach_spots(group: PackedVector2Array, count: int) -> Array[Vector2]:
 
 func _offshore_spots(data: CreatureData, rule: CreatureSpawnRuleData, count: int, dice: RandomNumberGenerator) -> Array[Vector2]:
 	var cells: Array[Vector2i] = _cells_for(rule.terrain, maxi(rule.min_shore_distance_tiles, data.keep_off_shore_tiles))
+	cells = _narrowed(cells, rule)
 	var picked: Array[Vector2] = []
 	if rule.group_radius_tiles > 0.0 and not cells.is_empty() and count > 0:
 		return _school_spots(cells, count, rule.group_radius_tiles, dice)
 	for i: int in mini(count, cells.size()):
 		picked.append(CreatureNav.center_of(cells.pop_at(dice.randi_range(0, cells.size() - 1))))
 	return picked
+
+
+# el-cocodrilo: `cells` without those the rule's own place filters refuse: too far from land, not in a
+# channel, or too near a POI it keeps clear of. A rule with none of them gets its list back.
+func _narrowed(cells: Array[Vector2i], rule: CreatureSpawnRuleData) -> Array[Vector2i]:
+	var channels: bool = rule.zone_feature == DataEnums.TerrainFeature.CHANNELS
+	if rule.max_shore_distance_tiles <= 0 and not channels and rule.clear_poi_ids.is_empty():
+		return cells
+	var kept: Array[Vector2i] = []
+	for cell: Vector2i in cells:
+		if rule.max_shore_distance_tiles > 0 and nav.land_distance(cell) > rule.max_shore_distance_tiles:
+			continue
+		if channels and _near_deep(cell):
+			continue
+		if _near_poi(cell, rule.clear_poi_ids, rule.clear_poi_tiles):
+			continue
+		kept.append(cell)
+	return kept
+
+
+func _near_deep(cell: Vector2i) -> bool:
+	for dy: int in range(-CHANNEL_FROM_SEA_TILES, CHANNEL_FROM_SEA_TILES + 1):
+		for dx: int in range(-CHANNEL_FROM_SEA_TILES, CHANNEL_FROM_SEA_TILES + 1):
+			if built.terrain.terrain_at(cell + Vector2i(dx, dy)) == DataEnums.Terrain.DEEP:
+				return true
+	return false
+
+
+func _near_poi(cell: Vector2i, poi_ids: Array[StringName], tiles: int) -> bool:
+	if poi_ids.is_empty() or tiles <= 0:
+		return false
+	for poi: Dictionary in island_pois():
+		var anchor: Vector2i = poi.get("anchor", Vector2i.ZERO)
+		if poi_ids.has(poi.get("id", &"")) and maxi(absi(cell.x - anchor.x), absi(cell.y - anchor.y)) < tiles:
+			return true
+	return false
 
 
 # The cells of `kinds` at least `margin` tiles from land and within OFFSHORE_MAX_TILES of it, in the

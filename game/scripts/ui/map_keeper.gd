@@ -40,6 +40,8 @@ var layout: IslandLayout = null
 var layout_data: IslandLayoutData = null
 ## Whether the charts showed this island (the page says so).
 var charted: bool = false
+## la-gente-del-cayo: whether someone who knows it showed this island, not the charts.
+var guided: bool = false
 
 ## One Known per cell, row by row.
 var _known: PackedByteArray = PackedByteArray()
@@ -93,6 +95,9 @@ func step() -> void:
 	see(body.cell(), tuning.seen_tiles(phase))
 	if carries_charts(body):
 		chart()
+	elif is_guided():
+		guided = true
+		chart()
 
 
 ## This peer's own player, or null.
@@ -107,6 +112,15 @@ func viewer() -> PlayerBody:
 ## never do: neither reveals a layout (the broken compass only points the way).
 static func carries_charts(body: PlayerBody) -> bool:
 	return body != null and body.inventory != null and body.inventory.capability_slot(DataEnums.Capability.REVEAL_LAYOUT) >= 0
+
+
+## la-gente-del-cayo (ui-shell "Someone drew you the island"): whether someone who knows this island showed
+## it to the party: the run flag the tuning names for its chain is set (every peer has the run's flags).
+func is_guided() -> bool:
+	if session == null or session.run_record == null:
+		return false
+	var flag: StringName = tuning.guide_flags.get(IslandSource.source_id(layout_data), &"")
+	return not flag.is_empty() and session.run_record.has_flag(flag)
 
 
 ## Marks as seen every cell of the island within `tiles` of `center`.
@@ -183,6 +197,7 @@ func _reset(built: IslandLayout, data: IslandLayoutData) -> void:
 	layout = built
 	layout_data = data
 	charted = false
+	guided = false
 	_known = PackedByteArray()
 	if layout != null:
 		_known.resize(maxi(layout.size.x, 0) * maxi(layout.size.y, 0))

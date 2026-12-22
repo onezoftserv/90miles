@@ -134,3 +134,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: rata.png (the freighter's ship rat, eight 16x16 cells side-on: a grey rat with a pale belly, pink ears, nose and tail; two idle, a two-beat scurry, two running off with a chunk of food in its teeth and two lunging with a tooth bared); rata_frames.tres
+
+Work: 90 Millas crocodile (el-cocodrilo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cocodrilo.png (seven 32x16 cells, side-on and facing right, placed pixel by pixel: two with only the eyes and the nostril over the ripples, the head coming up with the jaws shut and then open, the lunge with the jaws wide on red, and two thrashing with the jaws clamped in foam); cocodrilo_frames.tres

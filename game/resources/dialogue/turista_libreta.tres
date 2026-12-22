@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_turista_met_1"]
+script = ExtResource("3_line")
+id = &"turista_met_1"
+speaker_id = &"player"
+text_es = "Hay un canadiense colora'o como langosta en el manglar, con un teléfono de satélite y una rayita. Espera la toalla."
+text_en = "There's a Canadian red as a lobster in the mangrove, with a satellite phone and one bar. He's waiting for his towel."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_met_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"turista"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"turista_libreta"

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="3_quest"]
+[ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="4_step"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"mangrove_maze"])
+poi_id = &"lancha_turistica"
+stand_terrains = Array[int]([0, 5, 9])
+
+[sub_resource type="Resource" id="Condition_has"]
+script = ExtResource("5_condition")
+kind = 2
+ref_id = &"coco"
+scope = 0
+
+[sub_resource type="Resource" id="Effect_take"]
+script = ExtResource("6_effect")
+kind = 9
+ref_id = &"coco"
+
+[sub_resource type="Resource" id="Step_bring"]
+script = ExtResource("4_step")
+id = &"bring_coco"
+description_es = "Llévale un coco al turista."
+description_en = "Bring the tourist a coconut."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_has")])
+on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take")])
+
+[sub_resource type="Resource" id="Effect_call"]
+script = ExtResource("6_effect")
+target = 4
+meter = 5
+amount = 12.0
+
+[sub_resource type="Resource" id="Quest"]
+script = ExtResource("3_quest")
+id = &"turista_el_coco"
+name_es = "Una rayita"
+name_en = "One bar"
+description_es = "Gary presta su teléfono de satélite un minuto, por un coco. Alguien del otro la'o va a oír que siguen vivos."
+description_en = "Gary lends his satellite phone for a minute, for a coconut. Someone on the other end will hear you're still alive."
+steps = Array[ExtResource("4_step")]([SubResource("Step_bring")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_call")])
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Gary, un canadiense colora'o de sol con una pulsera de todo incluido y un teléfono de satélite con una rayita."
+description_en = "Gary, a sunburned Canadian with an all-inclusive wristband and a satellite phone with one bar."
+category = 2
+age = 52
+dialogue_mode = 1
+dialogue_id = &"turista_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+quests = Array[ExtResource("3_quest")]([SubResource("Quest")])
+id = &"turista"
+name_es = "El turista"
+name_en = "The tourist"

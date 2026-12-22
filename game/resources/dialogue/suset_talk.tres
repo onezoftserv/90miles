@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_suset_greet_1"]
+script = ExtResource("3_line")
+id = &"suset_greet_1"
+speaker_id = &"suset"
+text_es = "Yo soy Suset. Soy maestra de Física. Era, los días que había clases."
+text_en = "I'm Suset. I teach physics. I did, on the days there was school."
+
+[sub_resource type="Resource" id="Line_suset_greet_2"]
+script = ExtResource("3_line")
+id = &"suset_greet_2"
+speaker_id = &"suset"
+text_es = "La lancha se hundió por exceso de peso y por falta de corcho. Eso lo pongo yo de examen."
+text_en = "The boat sank from too much weight and too little cork. I set that as an exam question."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_greet_1"), SubResource("Line_suset_greet_2")])
+
+[sub_resource type="Resource" id="Line_suset_chat_1"]
+script = ExtResource("3_line")
+id = &"suset_chat_1"
+speaker_id = &"suset"
+text_es = "Con lo que pagaban en la escuela alcanzaba pa' un cartón de huevos. El hotel pagaba el cartón y la gallina."
+text_en = "What the school paid would buy a carton of eggs. The hotel paid for the carton and the hen."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_suset_chat_2"]
+script = ExtResource("3_line")
+id = &"suset_chat_2"
+speaker_id = &"suset"
+text_es = "Si oyes un ronquido en la orilla, no es Gary. Gary ronca en inglés. Eso es un cocodrilo."
+text_en = "If you hear snoring by the shore, it isn't Gary. Gary snores in English. That's a crocodile."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_suset_chat_3"]
+script = ExtResource("3_line")
+id = &"suset_chat_3"
+speaker_id = &"suset"
+text_es = "La marea sube y baja dos veces al día. Es lo único puntual que hay en este país."
+text_en = "The tide comes in and out twice a day. It's the only punctual thing in this country."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_suset_chat_4"]
+script = ExtResource("3_line")
+id = &"suset_chat_4"
+speaker_id = &"suset"
+text_es = "Yamilé habla por las dos. Yo calculo por las dos. Así hemos llega'o hasta aquí."
+text_en = "Yamilé talks for the two of us. I do the sums for the two of us. That's how we got this far."
+emotion = 7
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_chat_1"), SubResource("Line_suset_chat_2"), SubResource("Line_suset_chat_3"), SubResource("Line_suset_chat_4")])
+
+[sub_resource type="Resource" id="Line_suset_prompt_1"]
+script = ExtResource("3_line")
+id = &"suset_prompt_1"
+speaker_id = &"suset"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_prompt_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"suset"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt")])
+id = &"suset_talk"
