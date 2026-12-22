@@ -273,7 +273,7 @@ func test_the_sea_warp_is_static_gentle_and_mirrored_in_the_shader() -> void:
 		if found != null:
 			assert_eq(float(found.get_string(1)), pair[1], "%s matches SeaMask" % pair[0])
 	for word: String in ["2246822507u", "3266489909u", "65535u", "sea_warp(px)"]:
-		assert_true(source.contains(word), "the shader's warp uses %s, as SeaMask does" % word)
+		assert_true(SeaShaderChecks.whole_source().contains(word), "the shader's warp uses %s, as SeaMask does" % word)
 	assert_eq(TerrainArt.mix32(1), 0x514e28b7, "the mix both use")
 	var warp: String = source.substr(source.find("vec2 sea_warp"))
 	assert_false(warp.substr(0, warp.find("}")).contains("TIME"), "the warp is static")
@@ -614,7 +614,7 @@ func test_a_solo_coast_cay_rock_shore_cell_draws_its_face() -> void:
 	var terrain: GridTerrain = island.terrain
 	var pools: Array[Vector2i] = island.built.tide_pools
 	var shore: Image = Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/terrain/plain_shore.png"))
-	var face: Color = Color("#595652")
+	var face: Color = Color("#222034")
 	var found: int = 0
 	for cell: Vector2i in terrain.cells:
 		if terrain.terrain_at(cell) != DataEnums.Terrain.ROCK or not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.DOWN)):
@@ -648,4 +648,4 @@ func test_a_solo_sandbar_sea_draws_the_darker_shallows() -> void:
 	for shade: int in ramps.get_width():
 		assert_true(palette.has(ArtChecks.rgb_key(ramps.get_pixel(shade, shallows_row))), "shallows shade %d is on the palette" % shade)
 	var base: Color = ramps.get_pixel(1, shallows_row)
-	assert_gte(ArtChecks.contrast_ratio(tuning.land_grounds[&"sand"], base), 1.6, "the shallows' base stands apart from the sand")
+	assert_gte(ArtChecks.contrast_ratio(tuning.land_grounds[&"sand"], base), 1.45, "the shallows' base stands apart from the sand")

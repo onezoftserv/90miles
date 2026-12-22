@@ -19,6 +19,7 @@ func _same(paint: TerrainPaint, whole: TerrainPaint, why: String) -> void:
 		assert_true(paint.tiles[layer] == whole.tiles[layer], "%s: %s tiles" % [why, layer])
 	assert_true(paint.depth_bytes == whole.depth_bytes, "%s: depths" % why)
 	assert_true(paint.sea_channels == whole.sea_channels, "%s: sea mask" % why)
+	assert_true(paint.shore_channels == whole.shore_channels, "%s: shore mask" % why)
 	assert_true(paint.phase_bytes == whole.phase_bytes, "%s: foam phases" % why)
 
 
