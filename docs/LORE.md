@@ -89,7 +89,7 @@ The status column was checked against `game/resources` on 2026-12-14 (lore revie
 | 5 floating truck and car | *El almendrón flotante* (merged and invented; nothing retold) | Route | Built (`almendron`) |
 | 5 living-room raft | *La balsa en la sala* (no names, date or place) | Set piece | Built (`la-balsa-en-la-sala`, 2026-12-15: in the fishing village's middle house; nobody named, no year, no town) |
 | 5 windsurf boards | *La tabla* (no times, places or numbers) | Route | Built (`tabla`) |
-| 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI | Built (`balsa_vacia`) |
+| 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI | Built (`balsa_vacia`; drawn, some with the orange cross, by `la-balsa-encalla`, 2026-12-22) |
 | 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); envelope entries 4–5 built (`el-diario-y-el-sobre`: the January 2017 note, the bombo form never sent); wet foot, dry foot in Tomás's lines |
 | 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item | *El galleguito* built (the ride in `creature-perch-ride`; the shipped gull and its lines in `el-galleguito`, 2026-12-16), and *La botija* (`la-botija`, 2026-12-15: the emptied fuel jug blown at a fire, a fictional stand-in for the son groups' jar). *Pasajeros de pluma* built as three creatures: the songbird and the booby (`el-pajarito-y-el-bobo`, 2026-12-16) and the frigatebird (`ladrones-de-pesca`, 2026-12-14) |
 

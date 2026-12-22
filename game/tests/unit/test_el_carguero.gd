@@ -67,7 +67,7 @@ func test_every_seed_holds_the_hull_the_raft_the_flotsam_and_the_palms() -> void
 		var layout: IslandLayoutData = island.layout
 		var built: IslandLayout = island.built
 		assert_eq(layout.id, StringName("%s_5" % CHAIN))
-		assert_eq(layout.poi_cells.keys(), [HULL] as Array[StringName], "seed %d: only the hull stands" % seed_value)
+		assert_eq(layout.poi_cells.keys(), [HULL, &"balsa_del_hijo"] as Array[StringName], "seed %d: only the hull and the blue raft stand" % seed_value)
 		assert_eq(built.poi_cells, layout.poi_cells, "seed %d: the built island reads it back" % seed_value)
 		var hull: Vector2i = layout.poi_cells[HULL]
 		var pickup_cells: Dictionary[Vector2i, bool] = {}

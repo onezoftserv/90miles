@@ -52,7 +52,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 - [ ] one per POI row in `docs/ISLANDS.md` chain tables (ruined_hut, palm_grove, flotsam_line, tide_pools, … , captains_cabin, engine_room, galley, hull_camp, sons_raft, the_buoy). Done: the_buoy (`mastil_de_la_boya` and `resaca_de_la_boya`, `la-boya`) · lobster_traps · limestone_cave · flotsam_line · palm_grove (the reef cay's, `island-generator`)
 - [x] the storm key's resort (3, `el-hotel`): hotel_a_medio_hacer · piscina · planta_electrica
-- [ ] balsero lore (5, content-batch-12): almendron_varado · caseta_alquiler · balsa_se_vende · balsa_marcada · balsa_vacia (the piling is a landmark inside its set piece, not a POI)
+- [x] balsero lore (5, content-batch-12): almendron_varado · caseta_alquiler · balsa_se_vende (the paraje `se_vende_balsa`) · balsa_marcada (a look of `balsa_vacia`, `la-balsa-encalla`) · balsa_vacia (the piling is a landmark inside its set piece, not a POI)
 
 ## game/resources/set_pieces/ (18 designed; the freighter's `cofre_del_capitan` besides)
 

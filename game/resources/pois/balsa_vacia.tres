@@ -45,6 +45,30 @@ group = &"pelota"
 laid_last = true
 own_dice = true
 
+[sub_resource type="Resource" id="Resource_tube"]
+script = ExtResource("2_spawn")
+ref_id = &"inner_tube"
+count = Vector2i(1, 1)
+per_cell = 1
+chance = 0.7
+on_terrain = Array[int]([6])
+within_tiles = 4
+group = &"wreck"
+laid_last = true
+own_dice = true
+
+[sub_resource type="Resource" id="Resource_jug"]
+script = ExtResource("2_spawn")
+ref_id = &"plastic_jug"
+count = Vector2i(1, 1)
+per_cell = 1
+chance = 0.5
+on_terrain = Array[int]([6])
+within_tiles = 4
+group = &"wreck"
+laid_last = true
+own_dice = true
+
 [resource]
 script = ExtResource("1_poi")
 id = &"balsa_vacia"
@@ -57,4 +81,6 @@ placement = 5
 needs_shoreline_access = true
 min_distance_tiles = 16
 anchor_terrain = Array[int]([6])
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope"), SubResource("Resource_lamp"), SubResource("Resource_pelota")])
+drawn = true
+other_look = &"balsa_marcada"
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope"), SubResource("Resource_lamp"), SubResource("Resource_pelota"), SubResource("Resource_tube"), SubResource("Resource_jug")])

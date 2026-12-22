@@ -95,6 +95,15 @@ enum Vantage {
 ## written); one the chain requires that fits nowhere fails the attempt. Ignored for a starter.
 @export var placed_last: bool = false
 
+## la-balsa-encalla (island-generation "The rafts run aground are drawn"): what the POI is about is drawn
+## at its anchor, flat under its finds (its decor look), and the island's text keeps the anchor, but
+## nothing stands there: no cell is taken and no find, starter or route moves. A standing POI is drawn
+## already.
+@export var drawn: bool = false
+## la-balsa-encalla: the decor id drawn in place of the POI's own on about half its islands (PoiLooks), or
+## empty for none: the empty raft with the rescue's paint on it.
+@export var other_look: StringName = &""
+
 @export_group("Sign")
 ## las-noventa-millas (island-generation "A POI's sign"): a sign stands on the anchor with these
 ## lines (no sign when the Spanish line is empty): E opens the note on the reader's HUD, like every
