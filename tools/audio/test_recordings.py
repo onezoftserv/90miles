@@ -152,6 +152,7 @@ SPEC_IDS = {
     "wings_up", "crab_scurry", "morale_up", "morale_down",
     # cada-cayo-suena: the sounds of single islands and places.
     "manglar", "ranas", "rompiente", "murmullo", "fiesta", "campana_boya", "ficha_domino",
+    "pesquero_motor",
 }
 
 

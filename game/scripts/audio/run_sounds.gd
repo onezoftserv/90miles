@@ -25,6 +25,8 @@ const TILE_PX: float = 16.0
 const HIT_EPSILON: float = 0.01
 ## Seconds a client lets a new body, vessel or boat settle before it trusts a change in it.
 const CLIENT_SETTLE_S: float = 1.5
+## el-bote-del-68: the Miami fisherman's diesel, on the Strait.
+const FISHERMAN_MOTOR: StringName = &"pesquero_motor"
 ## The patrol boats' motor loop, which the cutter shares.
 const PATROL_MOTOR: StringName = &"patrol_motor"
 
@@ -54,6 +56,8 @@ var _hails := ChangeWatch.new()
 var _spots := ChangeWatch.new()
 # el-megafono: the side the cutter of the crossing ridden was last heard from (for the arrest line).
 var _cutter_pan: float = 0.0
+# el-bote-del-68: whether the Miami fisherman's motor was asked for on the last step.
+var _diesel_heard: bool = false
 var _body: PlayerBody = null
 var _inventory: Inventory = null
 var _was_squall: bool = false
@@ -234,6 +238,12 @@ func _step_patrol() -> void:
 	_out().set_loop_level(&"patrol_motor", maxf(loudest, cutter))
 	if not is_equal_approx(float(_out().loop_pan(&"patrol_motor")), side):
 		_out().set_loop_pan(&"patrol_motor", side)
+	# el-bote-del-68: the Miami fisherman's old diesel is a loop of its own: nobody takes him for a patrol.
+	var diesel: float = FishermanTow.motor_level(ride, bank)
+	if diesel > 0.0 or _diesel_heard:
+		_out().set_loop_level(FISHERMAN_MOTOR, diesel)
+		_out().set_loop_pan(FISHERMAN_MOTOR, FishermanTow.motor_pan(ride, bank))
+	_diesel_heard = diesel > 0.0
 
 
 func _step_crossings() -> void:

@@ -55,6 +55,10 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## His pages from his beat (es, en, ...), in turn, together lasting `fisherman_line_s`.
 @export var fisherman_pages: PackedStringArray = PackedStringArray()
 @export var fisherman_line_s: float = 8.0
+## el-bote-del-68: seconds his boat is seen and heard coming before his beat, and leaving once he
+## has let go (`fisherman_let_go_s`).
+@export var fisherman_lead_s: float = 8.0
+@export var fisherman_leave_s: float = 6.0
 
 static var _standard: EstrechoTuning = null
 
@@ -123,6 +127,13 @@ func fisherman_line(since_s: float, locale: String = Habla.locale) -> String:
 		return ""
 	var page: int = clampi(floori(since_s / (fisherman_line_s / float(count))), 0, count - 1)
 	return CrossingText.pick(fisherman_pages.slice(page * 2, page * 2 + 2), locale)
+
+
+## el-bote-del-68: seconds after his beat he lets go of the vessel: when the last of his pages, which
+## says so, comes up.
+func fisherman_let_go_s() -> float:
+	var count: int = fisherman_pages.size() / 2
+	return fisherman_line_s * float(count - 1) / float(count) if count > 1 else fisherman_line_s
 
 
 # The opening's pages, es then en (el-canal-68: the fisherman's when `met` and it has pages), with the

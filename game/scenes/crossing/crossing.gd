@@ -361,6 +361,8 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 		troll.roll_bites(self)
 	# Drawing only (el-guardacostas): the cutter, its light and its beam.
 	add_child(CrossingCutterLook.new())
+	# Drawing only (el-bote-del-68): the Miami fisherman's boat and his line, on the Strait.
+	add_child(CrossingFishermanLook.new())
 	# Drawing only (a-bordo): the companions aboard, seated on the deck or swimming beside it.
 	var companions := CrossingCompanionsLook.new()
 	companions.name = "Companions"
@@ -1255,7 +1257,8 @@ func _fire(event: CrossingBeat) -> void:
 			# el-guardacostas: the cutter's pass runs every step (`cutter.step`), not at its time.
 			pass
 		CrossingBeat.Kind.FISHERMAN:
-			# el-canal-68: his tow is in the plan already; his beat only carries his lines (CrossingHud).
+			# el-canal-68: his tow is in the plan already; his beat carries his lines (CrossingHud), his
+			# boat (CrossingFishermanLook) and his motor (RunSounds).
 			pass
 		_:
 			threats.resolve(event, self)

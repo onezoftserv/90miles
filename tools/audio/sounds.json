@@ -1623,6 +1623,21 @@
         {"wave": "noise", "freq": 9000, "seed": 742, "highpass": 2400, "lowpass": 5200, "start": 0.13, "length": 0.1, "volume": 0.1, "env": {"attack": 0.02, "decay": 0.02, "sustain": 0.5, "release": 0.04}},
         {"wave": "triangle", "freq": 1180, "start": 0.235, "length": 0.025, "volume": 0.16, "env": {"attack": 0.0005, "decay": 0.01, "sustain": 0.2, "release": 0.01}}
       ]
+    },
+    {
+      "id": "pesquero_motor",
+      "folder": "loops",
+      "length_s": 2.0,
+      "loop": true,
+      "crossfade_s": 0.25,
+      "crossfade": "linear",
+      "about": "el-bote-del-68: the Miami fisherman's old diesel: a low, slow, round putt-putt, one stroke every sixth of a second, with a little water at the exhaust. Slower and softer than the patrol boat's chug.",
+      "parts": [
+        {"wave": "triangle", "freq": 58, "lowpass": 700, "volume": 0.7, "tremolo": {"rate": 6, "depth": 0.85}},
+        {"wave": "square", "freq": 87, "duty": 0.4, "lowpass": 500, "volume": 0.35, "tremolo": {"rate": 6, "depth": 0.9}},
+        {"wave": "sine", "freq": 174, "volume": 0.2, "tremolo": {"rate": 6, "depth": 0.9}},
+        {"wave": "noise", "freq": 3000, "seed": 822, "highpass": 250, "lowpass": 1400, "volume": 0.14, "tremolo": {"rate": 6, "depth": 0.7}}
+      ]
     }
   ]
 }
