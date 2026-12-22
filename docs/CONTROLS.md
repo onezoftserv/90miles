@@ -30,7 +30,7 @@ No key, mouse button or gamepad button is bound to two of these actions (`test_i
 | `list_up` | Crafting list: row up | Arrow up | D-pad up (button 11) |
 | `list_down` | Crafting list: row down | Arrow down | D-pad down (button 12) |
 | `list_left`, `list_right` | The night sky's window: the star to the left or right | Arrow left, arrow right | D-pad left and right, through `slot_prev` and `slot_next` |
-| `quick_chat` | Quick-chat wheel while held (co-op only) | Q | RB (button 10) |
+| `quick_chat` | A quick press points at the spot under the mouse (gamepad: the thing nearest where the walk stick leans) for the whole party; held, the quick-chat wheel (co-op only) | Q | RB (button 10) |
 | `toggle_fullscreen` | Fullscreen on or off | F11 or Alt+Enter | none |
 | `pause` | Close the crafting list or any other window of the run (a gamepad's B does too); else open or close the run menu (Seguir, Libreta, Ajustes, Controles, Abandonar viaje; "Libreta" is the libreta so far and the route, and up and down scroll its lines), which freezes the run in solo only (run-menu) | Esc | Start (button 6) |
 

@@ -38,6 +38,17 @@ func test_the_wheel_shows_the_phrase_file_text() -> void:
 		assert_eq(wheel.slot_label(slot).text, wheel.phrases.text(slot))
 
 
+func test_every_phrase_fits_inside_the_window() -> void:
+	var wheel := _wheel()
+	var window: Rect2 = (wheel.get_node(^"Backdrop") as Control).get_global_rect()
+	for slot: int in wheel.phrases.size():
+		for locale: String in ["es", "en"]:
+			var label := wheel.slot_label(slot)
+			label.text = wheel.phrases.text(slot, locale)
+			assert_lte(label.get_minimum_size().x, label.size.x, label.text)
+			assert_true(window.encloses(label.get_global_rect()), label.text)
+
+
 func test_it_is_hidden_until_opened() -> void:
 	var wheel := _wheel()
 	assert_false(wheel.visible)
@@ -69,8 +80,24 @@ func test_holding_the_button_opens_the_wheel() -> void:
 	var wheel := _wheel()
 	Input.action_press(QuickChatWheel.ACTION)
 	wheel._process(0.0)
+	assert_false(wheel.visible, "a press may still be a quick one")
+	wheel._process(QuickChatWheel.TAP_S)
 	Input.action_release(QuickChatWheel.ACTION)
 	assert_true(wheel.visible)
+
+
+func test_a_quick_press_points_and_opens_nothing() -> void:
+	var wheel := _wheel()
+	watch_signals(wheel)
+	Input.action_press(QuickChatWheel.ACTION)
+	wheel._process(0.0)
+	wheel._process(0.1)
+	Input.action_release(QuickChatWheel.ACTION)
+	wheel._process(0.016)
+	wheel._process(0.016)
+	assert_false(wheel.visible)
+	assert_signal_emit_count(wheel, "pointed", 1)
+	assert_signal_not_emitted(wheel, "phrase_picked")
 
 
 func test_typing_a_q_in_a_text_field_does_not_open_the_wheel() -> void:

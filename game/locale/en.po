@@ -676,6 +676,9 @@ msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer t
 msgid "Seguir"
 msgstr "Resume"
 
+msgid "Señalar (un toque)"
+msgstr "Point (quick press)"
+
 msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
 
@@ -738,6 +741,9 @@ msgstr "Your look"
 
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"
+
+msgid "Un toque: señalar"
+msgstr "Quick press: point"
 
 msgid "Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla."
 msgstr "One person, offline: nobody waits for anybody. Survive and find a way off the island."
