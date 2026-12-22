@@ -55,6 +55,12 @@ func walk(path: PackedVector2Array, tiles_s: float, icon: Texture2D) -> void:
 	carried.texture = icon
 
 
+## la-cola: it stands in `animation` until it walks.
+func stand(animation: StringName) -> void:
+	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(animation):
+		sprite.play(animation)
+
+
 func _process(delta: float) -> void:
 	step(delta)
 

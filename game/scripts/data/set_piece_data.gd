@@ -63,6 +63,9 @@ extends ContentData
 ## la-balsa-en-la-sala: the living players within this many tiles of the one choosing are the party
 ## its choices' `needs` read (a Mecánico among them, two of them).
 @export var party_radius_tiles: float = 5.0
+## la-cola: while the piece is open nobody drinks at the drinking spots within this many tiles of its
+## site (the well the queue is for); 0 closes none.
+@export var holds_water_tiles: float = 0.0
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

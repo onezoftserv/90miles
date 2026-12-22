@@ -147,7 +147,7 @@ func test_the_village_names_its_cell_on_the_middle_house_s_floor() -> void:
 	assert_not_null(village)
 	if village == null:
 		return
-	assert_eq(village.set_piece_cells, {PIECE: CELL} as Dictionary[StringName, Vector2i])
+	assert_eq(village.set_piece_cells.get(PIECE), CELL)
 	assert_true(MIDDLE_HOUSE.has_point(CELL), "on the middle house's floor")
 	assert_eq(village.rows[CELL.y][CELL.x], "K", "a free floor cell, nothing drawn on it")
 	var built := IslandLayout.build(village)
