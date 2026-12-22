@@ -1,0 +1,397 @@
+class_name HandSounds
+extends Node
+## las-manos-suenan: one per peer, under the run's HUD beside IslandSounds. Each frame it reads what every peer
+## already holds of the players in this peer's run, and plays what their hands do, from where they are:
+## - Holds that throw no chips (WorkFx plays the ones that do): as they start, while they last and as they are
+##   done (HandSoundTuning.holds, by the prompt's id). A teammate's is read off the row the host sends (WorkShown).
+## - This peer's own player eating, drinking, bandaging (by the action of what they use), fishing from the shore,
+##   setting things down, breaking a tool, losing a hat, and pressing for what will not fit in the bag.
+## - Anybody going under and coming up for air, lying down to sleep, or lifting, dragging and dropping a heavy find.
+## - A thing handed over, a branch cut in the mangrove, a flare thrown, a net over an animal, and the dominoes lock.
+## The first sight of anything only seeds. It writes nothing to the session, adds no synced property or RPC and
+## draws no random number, so it never changes the simulation, and it works the same solo and offline.
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: HandSoundTuning = null
+## Plays what this notices, around this peer's player.
+var out := CueOut.new()
+## This peer's interact prompt and pockets, or null (a test, a peer with no HUD).
+var prompt: InteractPrompt = null
+var strip: InventoryStrip = null
+
+# One player's hold under way: its prompt, where, how long it has lasted and takes.
+class Held extends RefCounted:
+	var prompt_id: StringName = &""
+	var at: Vector2 = Vector2.ZERO
+	var lasted_s: float = 0.0
+	var takes_s: float = 0.0
+	var next_tick_s: float = 0.0
+
+
+# By peer: the hold under way, the way they last moved (MovementStep.Move) and rested (RestKeeper.State).
+var _held: Dictionary[int, Held] = {}
+var _moves: Dictionary[int, int] = {}
+var _rests: Dictionary[int, int] = {}
+# The own bag as last seen: each slot's item and uses, how many fish it held, and what is due to leave it by hand.
+var _slots: Array[Array] = []
+var _fish: int = -1
+var _fished_s: float = -INF
+var _left_hand_s: float = -INF
+var _pressed: bool = false
+# Each heavy find's carriers and place, and how far it has been dragged since its last scrape.
+var _loads: Dictionary[int, Dictionary] = {}
+var _cuts: int = -1
+var _flares: Dictionary[int, bool] = {}
+var _seen_flares: bool = false
+var _tangled: Dictionary[int, bool] = {}
+var _dials: PackedInt32Array = PackedInt32Array()
+var _box_open: int = -1
+var _locks: DominoKeeper = null
+var _body: PlayerBody = null
+var _now_s: float = 0.0
+var _bound: bool = false
+
+
+func _init() -> void:
+	name = "HandSounds"
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## Follows `run_session` from now on as `peer_id`'s player, with that peer's prompt and pockets if it has them.
+func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = null, hud_strip: InventoryStrip = null) -> void:
+	session = run_session
+	local_peer = peer_id
+	prompt = hud_prompt
+	strip = hud_strip
+	if tuning == null:
+		tuning = HandSoundTuning.standard()
+	out.bind(run_session, peer_id)
+	if strip != null:
+		strip.use_sent.connect(_on_use_sent)
+		strip.set_down_sent.connect(_on_set_down)
+		strip.give_sent.connect(_on_give_sent)
+	session.item_handed.connect(_on_handed)
+	_bound = true
+	step(0.0)
+
+
+## The hat (`WornWatch.blown_off`): the wind took something this peer's player wore.
+func hat_gone(_item_id: StringName) -> void:
+	out.play(tuning.hat_id)
+
+
+## One frame of reading, `delta` seconds after the last.
+func step(delta: float) -> void:
+	if not _bound or not is_instance_valid(session):
+		return
+	# A hold follows its bar; what is only heard keeps the listener's time.
+	_now_s += EarClock.s(delta)
+	_follow_body()
+	var here: Dictionary[int, bool] = {}
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if not is_instance_valid(body):
+			continue
+		here[peer] = true
+		_step_hold(peer, body, delta)
+		_step_moves(peer, body)
+		_step_rest(peer, body)
+	for marks: Dictionary in [_held, _moves, _rests]:
+		for peer: int in marks.keys():
+			if not here.has(peer):
+				marks.erase(peer)
+	_step_bag()
+	_step_press()
+	_step_loads()
+	_step_trail()
+	_step_flares()
+	_step_nets()
+	_step_lock()
+
+
+# How far below this player's own a sound of `peer`'s is.
+func _of(peer: int) -> float:
+	return 0.0 if peer == local_peer else tuning.mate_db
+
+
+# --- holds ----------------------------------------------------------------------------------------
+
+func _step_hold(peer: int, body: PlayerBody, delta: float) -> void:
+	var row: Array = _row_of(peer, body)
+	var was: Held = _held.get(peer)
+	if row.is_empty() or (was != null and was.prompt_id != StringName(row[0])):
+		if was != null:
+			_held.erase(peer)
+			_end_hold(peer, was)
+		if row.is_empty():
+			return
+		was = null
+	var sound: HoldSound = tuning.hold_for(row[0])
+	if was == null:
+		was = Held.new()
+		was.prompt_id = row[0]
+		_held[peer] = was
+		if sound != null:
+			was.next_tick_s = sound.tick_every_s
+			out.place(sound.start_id, row[1], _of(peer))
+	was.at = row[1]
+	was.takes_s = row[3]
+	was.lasted_s = maxf(was.lasted_s + delta, float(row[2]))
+	if sound != null and not sound.tick_id.is_empty() and was.lasted_s >= was.next_tick_s and was.lasted_s < was.takes_s:
+		was.next_tick_s += sound.tick_every_s
+		out.place(sound.tick_id, was.at, _of(peer))
+
+
+# The hold of `peer`'s player: [prompt id, where, seconds held, seconds it takes], or [].
+func _row_of(peer: int, body: PlayerBody) -> Array:
+	if peer == local_peer and is_instance_valid(prompt):
+		var held: Interactable = prompt.held_target()
+		if held != null and held.hold_time_for(body) > 0.0:
+			return [held.prompt_id_for(body), held.global_position, 0.0, held.hold_time_for(body)]
+	var row: Array = WorkShown.to_net(body.interaction_hold, body)
+	if row.is_empty() and peer != local_peer and body.work_shown.active():
+		var shown: WorkShown = body.work_shown
+		return [shown.prompt_id, shown.at, shown.fraction() * shown.duration_s, shown.duration_s]
+	return row
+
+
+func _end_hold(peer: int, held: Held) -> void:
+	var near_s: float = tuning.done_within_s if peer == local_peer else tuning.mate_done_within_s
+	if held.takes_s - held.lasted_s > near_s:
+		return
+	var sound: HoldSound = tuning.hold_for(held.prompt_id)
+	if sound != null:
+		out.place(sound.done_id, held.at, _of(peer))
+	if peer == local_peer and tuning.fishing_prompts.has(held.prompt_id):
+		_fished_s = _now_s
+
+
+# --- bodies ---------------------------------------------------------------------------------------
+
+func _step_moves(peer: int, body: PlayerBody) -> void:
+	var now: int = int(body.movement_state)
+	var was: int = _moves.get(peer, now)
+	_moves[peer] = now
+	if now == was or body.left_island:
+		return
+	if now == MovementStep.Move.DIVE:
+		out.place(tuning.dive_id, body.global_position, _of(peer))
+	elif was == MovementStep.Move.DIVE:
+		out.place(tuning.surface_id, body.global_position, _of(peer))
+
+
+func _step_rest(peer: int, body: PlayerBody) -> void:
+	var now: int = body.rest_state
+	var was: int = _rests.get(peer, now)
+	_rests[peer] = now
+	if was == RestKeeper.State.AWAKE and now != was and now != RestKeeper.State.DOMINO:
+		out.place(tuning.lie_down_id, body.global_position, _of(peer))
+
+
+# --- this player's bag ----------------------------------------------------------------------------
+
+func _follow_body() -> void:
+	var body: PlayerBody = session.body(local_peer)
+	if body == _body:
+		return
+	if is_instance_valid(_body) and _body.fished.is_connected(_on_fished):
+		_body.fished.disconnect(_on_fished)
+	_body = body
+	_slots.clear()
+	_fish = -1
+	if is_instance_valid(_body):
+		_body.fished.connect(_on_fished)
+
+
+func _step_bag() -> void:
+	if not is_instance_valid(_body) or _body.inventory == null:
+		return
+	var bag: Inventory = _body.inventory
+	var fish: int = bag.count_id(Spoilage.tuning().cast_item_id)
+	if _fish >= 0 and fish > _fish and _now_s - _fished_s <= tuning.landed_within_s:
+		_fished_s = -INF
+		out.play(tuning.landed_id)
+	_fish = fish
+	var now: Array[Array] = []
+	for slot: InventorySlot in bag.slots:
+		now.append([slot.item_id, slot.uses_left])
+	if _slots.size() == now.size() and _slots != now and _now_s - _left_hand_s > 1.0:
+		for i: int in now.size():
+			if _worn_out(bag, _slots[i], now):
+				out.play(tuning.broke_id)
+				break
+	_slots = now
+
+
+# Whether the tool that was in a slot, on its last use, is nowhere in the bag any more.
+func _worn_out(bag: Inventory, was: Array, now: Array[Array]) -> bool:
+	if StringName(was[0]).is_empty() or int(was[1]) != 1:
+		return false
+	var item: ItemData = bag.item_for(was[0])
+	if item == null or item.durability <= 1 or (item.capabilities.is_empty() and item.weapon_class == ItemData.WeaponClass.NONE):
+		return false
+	return not now.has(was)
+
+
+func _on_fished(line_key: StringName) -> void:
+	_fished_s = -INF
+	out.play(tuning.landed_id if line_key == HandWork.NO_ROOM else tuning.nothing_id)
+
+
+func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
+	if not is_instance_valid(_body) or slot < 0 or slot >= _slots.size():
+		return
+	# The host may have spent it already: what was in the slot is what was used.
+	var item: ItemData = _body.inventory.item_for(_slots[slot][0]) if not StringName(_slots[slot][0]).is_empty() else null
+	if item == null or use_index < 0 or use_index >= item.uses.size():
+		return
+	out.play(tuning.use_ids.get(int(item.uses[use_index].action), &""))
+
+
+func _on_set_down(_slot: int) -> void:
+	_left_hand_s = _now_s
+	out.play(tuning.set_down_id)
+
+
+func _on_give_sent(_slot: int, _target_peer: int) -> void:
+	_left_hand_s = _now_s
+
+
+# Every peer: one player handed something to another.
+func _on_handed(from_peer: int, to_peer: int, _item_id: StringName) -> void:
+	var giver: PlayerBody = session.body(from_peer)
+	if is_instance_valid(giver):
+		out.place(tuning.hand_over_id, giver.global_position, 0.0 if to_peer == local_peer else _of(from_peer))
+
+
+# The own player's press: a thing done at a tap is heard at once, and so is one the bag has no room for.
+func _step_press() -> void:
+	var down: bool = is_instance_valid(_body) and _body.intent != null and _body.intent.interact_held
+	var fresh: bool = down and not _pressed
+	_pressed = down
+	if not fresh or not is_instance_valid(prompt) or not is_instance_valid(prompt.target):
+		return
+	var key: StringName = BagRoom.row_key(prompt.target, _body)
+	if not key.is_empty() and key != BagRoom.SIP_KEY:
+		out.play(tuning.no_room_id)
+		return
+	if prompt.target.hold_time_for(_body) > 0.0:
+		return
+	var sound: HoldSound = tuning.hold_for(prompt.target.prompt_id_for(_body))
+	if sound != null:
+		out.place(sound.done_id if not sound.done_id.is_empty() else sound.tick_id, prompt.target.global_position)
+
+
+# --- heavy finds ----------------------------------------------------------------------------------
+
+func _step_loads() -> void:
+	var keeper: HeavyLoads = HeavyLoads.of(session)
+	var seen: Dictionary[int, bool] = {}
+	for find: HeavyLoad in keeper.loads if keeper != null else []:
+		if not is_instance_valid(find):
+			continue
+		var key: int = find.get_instance_id()
+		seen[key] = true
+		var at: Vector2 = find.global_position
+		var was: Dictionary = _loads.get(key, {})
+		var held: bool = not find.carriers.is_empty()
+		if was.is_empty():
+			_loads[key] = {"held": held, "at": at, "far": 0.0}
+			continue
+		if held != bool(was["held"]):
+			out.place(tuning.lift_id if held else tuning.drop_id, at)
+			was["far"] = 0.0
+		elif held:
+			var moved: float = at.distance_to(was["at"])
+			was["far"] = float(was["far"]) + (moved if moved < tuning.drag_jump_px else 0.0)
+			if float(was["far"]) >= tuning.drag_step_px:
+				was["far"] = 0.0
+				out.place(tuning.drag_id, at)
+		was["held"] = held
+		was["at"] = at
+	_prune(_loads, seen)
+
+
+# --- around ---------------------------------------------------------------------------------------
+
+func _step_trail() -> void:
+	var trail: TrochaKeeper = TrochaKeeper.of(session)
+	var now: int = trail.cut_cells.size() if trail != null else -1
+	# One more is a branch cut just now; many at once are a joiner told of the whole trail.
+	if _cuts >= 0 and now > _cuts and now - _cuts <= 3:
+		var cell: Vector2i = trail.cut_cells.keys()[now - 1]
+		out.place(tuning.cut_id, session.to_global(IslandLayout.cell_center(cell)))
+	_cuts = now
+
+
+func _step_flares() -> void:
+	var keeper: LightKeeper = LightKeeper.of(session)
+	if keeper == null:
+		_seen_flares = false
+		return
+	var burning: Dictionary[int, bool] = {}
+	for mark: Array in keeper.flare_marks():
+		var serial: int = mark[0]
+		burning[serial] = true
+		if _seen_flares and not _flares.has(serial):
+			out.place(tuning.flare_id, session.to_global(mark[1]))
+	_flares = burning
+	_seen_flares = true
+
+
+func _step_nets() -> void:
+	var seen: Dictionary[int, bool] = {}
+	var fell: bool = false
+	for node: Node in session.entities.get_children():
+		var creature := node as Creature
+		if creature == null or creature.is_queued_for_deletion():
+			continue
+		var key: int = creature.get_instance_id()
+		seen[key] = true
+		# One net over three thieves is one net.
+		if creature.tangled and not _tangled.get(key, creature.tangled) and not fell:
+			fell = true
+			out.place(tuning.net_id, creature.global_position)
+		_tangled[key] = creature.tangled
+	_prune(_tangled, seen)
+
+
+func _step_lock() -> void:
+	var npcs: NpcKeeper = NpcKeeper.of(session)
+	var locks: DominoKeeper = npcs.locks if npcs != null else null
+	if locks != _locks:
+		if is_instance_valid(_locks) and _locks.scored.is_connected(_on_scored):
+			_locks.scored.disconnect(_on_scored)
+		_locks = locks
+		_box_open = -1
+		if _locks != null:
+			_locks.scored.connect(_on_scored)
+	if _locks == null:
+		return
+	var box: DominoBox = _locks.box()
+	var open: int = (1 if box.opened else 0) if box != null else -1
+	if _box_open == 0 and open == 1:
+		out.place(tuning.open_id, box.global_position)
+	_box_open = open
+	if _locks.panel == null or not is_instance_valid(_locks.panel):
+		return
+	var dials: PackedInt32Array = _locks.panel.dials
+	if dials != _dials and dials.size() == _dials.size():
+		out.play(tuning.dial_id)
+	_dials = dials.duplicate()
+
+
+func _on_scored(in_place: int, _out_of_place: int) -> void:
+	if _dials.is_empty() or in_place < _dials.size():
+		out.play(tuning.wrong_id)
+
+
+func _prune(marks: Dictionary, seen: Dictionary[int, bool]) -> void:
+	for key: int in marks.keys():
+		if not seen.has(key):
+			marks.erase(key)

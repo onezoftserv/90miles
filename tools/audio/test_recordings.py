@@ -166,6 +166,12 @@ SPEC_IDS = {
     "coco_thud", "night_falls", "casuarinas", "cave_drip", "great_lamp", "fire_crackle", "fire_catch",
     "fire_feed", "fire_stamp", "fire_low", "roast_ready", "sizzle_on", "pot_stir", "pot_bubble",
     "well_down", "well_up",
+    # 2026-12-22, change las-manos-suenan: what hands do: a hammer, a saw, a machete in the mangrove, water poured and scooped, a gulp, a bandage, a net, a spear and what they bring up or do not, a find under the sand, a chest, a lock's dials, a thing set down, handed over, broken or with no room, a flare, a heavy load, maracas, a wall coming down, a hat gone with the wind; and a body diving, coming up and lying down.
+    "work_hammer", "work_saw", "machete_cut", "water_pour", "sea_scoop", "drink_gulp", "bandage",
+    "care_done", "dive_under", "come_up", "lie_down", "maracas", "wall_fall", "tool_break", "hat_off",
+    "find_box", "net_cast", "spear_jab", "fish_landed", "empty_try", "caught_small", "net_over",
+    "chest_open", "dial_tick", "lock_wrong", "lock_give", "put_down", "hand_over", "bag_full",
+    "flare_throw", "heavy_lift", "heavy_drag", "heavy_drop",
 }
 
 

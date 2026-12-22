@@ -47,6 +47,8 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## A tended carrier cut free of its net, and fed one item.
 @export var carrier_freed_id: StringName = &"net_cut"
 @export var carrier_fed_id: StringName = &"munch"
+## las-manos-suenan: a step done on a boat or a car being repaired.
+@export var repair_step_id: StringName = &"care_done"
 
 @export_group("Noises")
 ## la-botija: a noise source on the host's bus -> the one-shot every peer near it hears (the session

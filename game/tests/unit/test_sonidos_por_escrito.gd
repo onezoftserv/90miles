@@ -39,6 +39,11 @@ const UNWRITTEN: Array[StringName] = [
 	# la-candela-y-el-ciclon: what answers the player's own hands, and what is only the island's air.
 	&"scorch", &"night_falls", &"casuarinas", &"cave_drip", &"fire_crackle", &"fire_catch", &"fire_feed",
 	&"fire_stamp", &"sizzle_on", &"pot_stir", &"pot_bubble", &"well_down", &"well_up",
+	# las-manos-suenan: what the player's own hands and body do, shown as they do it.
+	&"work_hammer", &"work_saw", &"machete_cut", &"water_pour", &"sea_scoop", &"drink_gulp", &"bandage",
+	&"care_done", &"dive_under", &"come_up", &"lie_down", &"net_cast", &"spear_jab", &"empty_try", &"caught_small",
+	&"net_over", &"chest_open", &"dial_tick", &"lock_wrong", &"put_down", &"hand_over", &"bag_full", &"heavy_lift",
+	&"heavy_drag", &"heavy_drop",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

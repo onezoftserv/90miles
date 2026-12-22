@@ -1,0 +1,96 @@
+class_name HandSoundTuning
+extends Resource
+## las-manos-suenan: the ids and numbers of what players' hands are heard doing (HandSounds), saved as
+## res://resources/hand_sounds.tres. Sound only: the simulation never reads it.
+
+const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
+
+@export_group("Holds")
+@export var holds: Array[HoldSound] = []
+## A hold that goes this near its end was done, not let go. A teammate's comes over the network, so it is given more.
+@export var done_within_s: float = 0.2
+@export var mate_done_within_s: float = 0.45
+
+@export_group("Uses")
+## What this peer's own player is heard doing with an item, by its action (ItemUseData.UseAction).
+@export var use_ids: Dictionary[int, StringName] = {}
+
+@export_group("Fishing from the shore")
+## The holds that fish, what a fish on the sand sounds like, and a try that brought up nothing.
+@export var fishing_prompts: Array[StringName] = []
+@export var landed_id: StringName = &"fish_landed"
+@export var nothing_id: StringName = &"empty_try"
+## A fish in the bag this soon after such a hold came from it.
+@export var landed_within_s: float = 1.5
+
+@export_group("Things in hand")
+## A tool that wore out; a thing set down, handed over, or that would not fit; the hat the wind takes.
+@export var broke_id: StringName = &"tool_break"
+@export var set_down_id: StringName = &"put_down"
+@export var hand_over_id: StringName = &"hand_over"
+@export var no_room_id: StringName = &"bag_full"
+@export var hat_id: StringName = &"hat_off"
+
+@export_group("The body")
+## Under the water and out of it again; and down to sleep.
+@export var dive_id: StringName = &"dive_under"
+@export var surface_id: StringName = &"come_up"
+@export var lie_down_id: StringName = &"lie_down"
+## A teammate's, against this player's own.
+@export var mate_db: float = -4.0
+
+@export_group("Heavy finds")
+@export var lift_id: StringName = &"heavy_lift"
+@export var drag_id: StringName = &"heavy_drag"
+@export var drop_id: StringName = &"heavy_drop"
+## Dragged this many pixels, it scrapes again; a jump further than `drag_jump_px` in a frame is not a drag.
+@export var drag_step_px: float = 14.0
+@export var drag_jump_px: float = 40.0
+
+@export_group("Around")
+## A branch cut in the mangrove, a flare thrown, a net over an animal.
+@export var cut_id: StringName = &"machete_cut"
+@export var flare_id: StringName = &"flare_throw"
+@export var net_id: StringName = &"net_over"
+## The dominoes box: a dial turned, a wrong try, and the lock giving in.
+@export var dial_id: StringName = &"dial_tick"
+@export var wrong_id: StringName = &"lock_wrong"
+@export var open_id: StringName = &"lock_give"
+
+# The row of each prompt id, built on the first ask.
+var _by_prompt: Dictionary[StringName, HoldSound] = {}
+
+
+static func standard() -> HandSoundTuning:
+	return load(STANDARD_PATH) as HandSoundTuning
+
+
+## The row that lists `prompt_id`, or null.
+func hold_for(prompt_id: StringName) -> HoldSound:
+	if _by_prompt.is_empty():
+		for row: HoldSound in holds:
+			if row != null:
+				for id: StringName in row.prompt_ids:
+					_by_prompt[id] = row
+	return _by_prompt.get(prompt_id)
+
+
+## What is wrong with it, one line each.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	var seen: Dictionary[StringName, bool] = {}
+	for row: HoldSound in holds:
+		if row == null or row.prompt_ids.is_empty():
+			found.append("a hold names no prompt")
+			continue
+		if row.start_id.is_empty() and row.tick_id.is_empty() and row.done_id.is_empty():
+			found.append("the hold of %s makes no sound" % row.prompt_ids[0])
+		if row.tick_every_s <= 0.0:
+			found.append("the hold of %s never ticks" % row.prompt_ids[0])
+		for id: StringName in row.prompt_ids:
+			if seen.has(id):
+				found.append("%s is listed twice" % id)
+			seen[id] = true
+	if done_within_s <= 0.0 or mate_done_within_s <= 0.0 or landed_within_s <= 0.0 or drag_step_px <= 0.0 or drag_jump_px <= drag_step_px:
+		found.append("its times and steps must be above 0, and a jump longer than a drag's step")
+	return found

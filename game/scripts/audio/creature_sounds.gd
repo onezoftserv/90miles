@@ -217,7 +217,8 @@ func _step_sightings() -> void:
 		if now[1] and not was[1]:
 			_place(tuning.carrier_freed_id, at)
 		if int(now[2]) > int(was[2]):
-			_place(tuning.carrier_fed_id, at)
+			# las-manos-suenan: a step of a repair is a job done, not a mouthful.
+			_place(tuning.repair_step_id if sighting.route.care_is_repair else tuning.carrier_fed_id, at)
 
 
 func _step_stoves() -> void:

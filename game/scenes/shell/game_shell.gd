@@ -1014,6 +1014,11 @@ func _enter_run() -> void:
 	var island_sounds := IslandSounds.new()
 	hud.add_child(island_sounds)
 	island_sounds.bind(session, session.multiplayer.get_unique_id())
+	# las-manos-suenan: what the players' hands and bodies do ashore; freed with the HUD.
+	var hand_sounds := HandSounds.new()
+	hud.add_child(hand_sounds)
+	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
+	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
