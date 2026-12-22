@@ -27,7 +27,9 @@ extends GutTest
 ## else moves); it was 8af1d45a…1d0b.
 ## Re-recorded 2026-12-22 (la-balsa-encalla: the empty raft is drawn, so its cell is written, and it may
 ## hold a tube and a jug, laid last); it was 7bbccfd4…6735.
-const RECORDED_HASH: String = "b9c94b90eead0a140e1f130c1e9d0be282248bd9ab5855e5205a4aeb2485e987"
+## Re-recorded 2026-12-22 (toronjas-y-camaras: bicycle tubes on the flotsam line on this seed, and
+## nothing else moves); it was b9c94b90…e987.
+const RECORDED_HASH: String = "3a0ec0a80dd4cbf341737b09895801d440c245f1709c1e127fc9c75e37c279b7"
 
 var island: GeneratedIsland
 

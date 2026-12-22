@@ -1,6 +1,6 @@
 # 90 Millas — Lore
 
-The historical backdrop for writers, with a source for every claim. The run is set in the present day. 1994 and the older waves live in found texts, wrecks and the memories of older characters (Ramón, Tomás, Alfredo), never in the run's date. The canonical present year is still open (`TASKS.md` §11).
+The historical backdrop for writers, with a source for every claim. The run is set in the present day. 1994 and the older waves live in found texts, wrecks and the memories of older characters (Ramón, Tomás, Alfredo), never in the run's date. The present year is 2024 (settled 2026-12-22): every age and "years ago" in the game was already written to fit it. No text says it.
 
 Rules for using it:
 
@@ -56,7 +56,7 @@ Rules for using it:
 ## 6. The rules of the water
 
 - In the September 1994 accord the U.S. promised at least 20,000 legal entries a year. In the May 1995 accord it agreed that Cubans intercepted at sea would be taken back to Cuba. https://clintonwhitehouse6.archives.gov/1994/09/1994-09-09-press-secretary-statement-on-agreement-with-cuba.html · https://www.presidency.ucsb.edu/documents/joint-statement-with-the-republic-cuba-normalization-migration
-- Part of that quota was a visa lottery Cubans called *el bombo*. About 189,000 people entered the first draw and about 435,000 the second, in 1996. https://migration.ucdavis.edu/mn/more.php?id=1574 · https://www.spokesman.com/stories/1996/mar/13/cubans-play-lottery-for-us-visas/
+- Part of that quota was a visa lottery Cubans called *el bombo*. About 189,000 people entered the first draw and about 435,000 the second, in 1996. The third, in 1998, was the last. Since then *el bombo internacional* is the yearly Diversity Visa lottery, open to Cubans and entered online only, in autumn. https://www.everycrsreport.com/files/20090507_R40566_854542eaa6e5a893104d1943a4c824af5b3c782f.html · https://www.cubanet.org/abierto-bombo-internacional-para-emigrar-a-estados-unidos/ · https://migration.ucdavis.edu/mn/more.php?id=1574 · https://www.spokesman.com/stories/1996/mar/13/cubans-play-lottery-for-us-visas/
 - The result was "wet foot, dry foot": caught on the water, sent back; on dry land, allowed to stay. The policy ended on 12 January 2017. https://en.wikipedia.org/wiki/Wet_feet,_dry_feet_policy · https://fox61.com/2017/01/12/us-ending-wet-foot-dry-foot-policy-for-cubans/ · https://www.aljazeera.com/news/2017/01/14/us-policy-change-leaves-cuban-migrants-stranded/
 - Officials and courts argued about what counts as land (inspiration only). In 2006 fifteen Cubans who reached a disconnected piling of an old Keys bridge were sent back as "wet foot", and a judge later ruled the removal wrong. In 2016 a court ruled that an offshore reef lighthouse was not dry land. https://www.sunjournal.com/2006/01/10/15-cubans-reach-abandoned-bridge-florida-sent-home-dispute-dry-foot-policy/ · https://www.jurist.org/news/2006/03/federal-judge-says-deported-cubans/?edition=US · https://www.foxnews.com/world/judge-rules-against-cuban-migrants-who-clung-to-florida-keys-lighthouse
 
@@ -90,7 +90,7 @@ The status column was checked against `game/resources` on 2026-12-14 (lore revie
 | 5 living-room raft | *La balsa en la sala* (no names, date or place) | Set piece | Built (`la-balsa-en-la-sala`, 2026-12-15: in the fishing village's middle house; nobody named, no year, no town) |
 | 5 windsurf boards | *La tabla* (no times, places or numbers) | Route | Built (`tabla`) |
 | 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI | Built (`balsa_vacia`; drawn, some with the orange cross, by `la-balsa-encalla`, 2026-12-22) |
-| 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); envelope entries 4–5 built (`el-diario-y-el-sobre`: the January 2017 note, the bombo form never sent); wet foot, dry foot in Tomás's lines |
+| 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); envelope entries 4–5 built (`el-diario-y-el-sobre`: the January 2017 note, a printout of the international bombo's form, never sent); wet foot, dry foot in Tomás's lines |
 | 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item | *El galleguito* built (the ride in `creature-perch-ride`; the shipped gull and its lines in `el-galleguito`, 2026-12-16), and *La botija* (`la-botija`, 2026-12-15: the emptied fuel jug blown at a fire, a fictional stand-in for the son groups' jar). *Pasajeros de pluma* built as three creatures: the songbird and the booby (`el-pajarito-y-el-bobo`, 2026-12-16) and the frigatebird (`ladrones-de-pesca`, 2026-12-14) |
 
 The change `openspec/changes/archive/2026-12-10-balsero-lore/` holds the per-addition source table in its `design.md`.
