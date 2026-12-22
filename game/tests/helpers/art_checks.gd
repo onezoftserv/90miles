@@ -14,6 +14,8 @@ const PARTIAL_ALPHA_DIRS: PackedStringArray = ["shadows", "decals"]
 ## A source on one of these hosts is a licence deed, never a pack's page.
 const LICENCE_HOSTS: PackedStringArray = ["creativecommons.org", "opensource.org", "gnu.org", "spdx.org", "opendatacommons.org"]
 const REFERRER_EXTENSIONS: PackedStringArray = ["tscn", "tres"]
+## The project's settings refer to the program's icon.
+const PROJECT_FILE: String = "res://project.godot"
 ## How many offending pixels a check lists per file before it only counts them.
 const MAX_LISTED: int = 3
 ## The outline families (art-prop-polish D1; owner Q15 (a), QO1 (a)), by the folder under art/:
@@ -208,7 +210,7 @@ static func is_licence_deed(url: String) -> bool:
 
 ## Every PNG in `pngs` is named by a scene or resource under `referrer_roots`.
 static func check_referred(pngs: PackedStringArray, referrer_roots: PackedStringArray, skipped: PackedStringArray = []) -> PackedStringArray:
-	var referrers: String = ""
+	var referrers: String = FileAccess.get_file_as_string(PROJECT_FILE)
 	for root: String in referrer_roots:
 		for path: String in files_under(root, REFERRER_EXTENSIONS, skipped):
 			referrers += FileAccess.get_file_as_string(path)
