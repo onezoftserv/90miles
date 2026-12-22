@@ -31,6 +31,10 @@ signal restart_requested
 const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando al anfitrión…"
+## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
+## the way there.
+const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo con calma."
+const BOAT_TEXT: String = "Al bote"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
@@ -378,7 +382,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	_show_libreta(shown)
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
-	(restart_button if restart_button.visible else home_button).grab_focus()
+	_first_button().grab_focus()
 	_fit_inset()
 	# el-estrecho: a `devuelto` run is no landing, but its scene still plays on the card (a player dead
 	# at a landing still sees none).
@@ -625,7 +629,7 @@ func _on_ending_finished() -> void:
 	panel.visible = true
 	shown_at_s = clock.call()
 	_hold_buttons(true)
-	(restart_button if restart_button.visible else home_button).grab_focus()
+	_first_button().grab_focus()
 
 
 ## "Llegaste" when `local_peer`'s entry is alive and left by a route, else "Fin del viaje" (also
@@ -665,6 +669,25 @@ func _fit_inset() -> void:
 func show_waiting_for_host() -> void:
 	note.text = WAITING_NOTE
 	note.visible = true
+
+
+# al-bote: the button in focus when the summary shows: the way on, else (a client who waits) what they won.
+# Leaving the party is never one careless press away.
+func _first_button() -> Button:
+	if restart_button.visible:
+		return restart_button
+	return recuerdos_button if recuerdos_button.visible else home_button
+
+
+## al-bote: a client's host has the next run's lobby open. Nothing on show closes, the landing card
+## included; "Al bote" (`restart_requested`) takes this player there when they are done.
+func show_boat_ready() -> void:
+	note.text = BOAT_NOTE
+	note.visible = true
+	restart_button.text = BOAT_TEXT
+	restart_button.visible = true
+	if ending == null and recuerdos == null and window == null:
+		restart_button.grab_focus()
 
 
 ## A client whose host left after the run: the summary stays, with a note and only the way home.

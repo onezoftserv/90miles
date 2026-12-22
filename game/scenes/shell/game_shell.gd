@@ -548,10 +548,12 @@ func show_lobby(is_host: bool) -> void:
 	lobby.rematch = _rematch_lobby
 	# oficio-cierto: each player picks their oficio in the lobby, kept in these settings.
 	lobby.settings = settings
+	# al-bote: what they have won, to pick from before the run.
+	lobby.perfil_source = func() -> Perfil: return Perfil.load_from(Perfil.path_beside(settings_path))
 	lobby.pinta_changed.connect(func(pinta: String) -> void:
 		if is_instance_valid(session):
 			session.change_pinta(pinta))
-	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
+	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
 	if is_host:
@@ -696,7 +698,7 @@ func _on_joining() -> void:
 	session.lobby_received.connect(func(in_run: bool) -> void:
 		if in_run:
 			_enter_run()
-		else:
+		elif not (session.local_reading and flow == Flow.SUMMARY):
 			show_lobby(false))
 	session.run_started.connect(_enter_run)
 	session.start()
@@ -769,7 +771,7 @@ func _take_outside_join() -> void:
 func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
-		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
+		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
 		if not session.kept_run.is_empty():
 			_show_kept_run(lobby)
 
@@ -952,7 +954,22 @@ func _on_rematch_called() -> void:
 	if session == null or session.multiplayer.is_server():
 		return
 	_rematch_lobby = true
+	# al-bote: whoever is still reading how it went keeps their summary up, and goes when they are done.
+	var reading: SummaryScreen = screen as SummaryScreen if flow == Flow.SUMMARY else null
 	_on_joining()
+	if reading == null:
+		show_lobby(false)
+		return
+	session.local_reading = true
+	_backdrop.visible = true
+	reading.show_boat_ready()
+
+
+# al-bote: a client's "Al bote" on its summary: the lobby it is already in shows, and the host is told.
+func _to_the_boat() -> void:
+	if session == null:
+		return
+	session.done_reading()
 	show_lobby(false)
 
 
@@ -1439,16 +1456,17 @@ func _check_run_over() -> void:
 	# Solo starts again alone; a co-op host starts a rematch; a client waits for the host. The
 	# heading reads this peer's own fate, and the 0.8 s gate runs on the shell's clock.
 	summary.clock = clock
+	# The run's own profile object: a keeper still standing behind the summary never saves over it. al-bote:
+	# before the summary shows, so a client's focus is on what they won and not on the way out.
+	summary.perfil = run_perfil
 	summary.show_summary(made, "Otra vez" if solo or hosting else "", session.multiplayer.get_unique_id())
 	if not solo and not hosting:
 		summary.show_waiting_for_host()
-	# The run's own profile object: a keeper still standing behind the summary never saves over it.
-	summary.perfil = run_perfil
 	# antes-de-zarpar: a lone player goes again with no lobby in between, so the summary has its windows.
 	if solo:
 		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
-	summary.restart_requested.connect(_restart_solo if solo else _rematch)
+	summary.restart_requested.connect(_restart_solo if solo else (_rematch if hosting else _to_the_boat))
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was

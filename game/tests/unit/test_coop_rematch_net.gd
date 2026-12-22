@@ -58,9 +58,21 @@ func _pick_otra_vez(host: GameShell) -> void:
 	_summary_of(host).restart_button.pressed.emit()
 
 
-# The client's lobby lists exactly `rows`, from a session that is not `old_session_id`.
+# al-bote: the client's "Al bote", once its summary offers it. As if the 0.8 s gate had passed.
+func _press_al_bote(shell: GameShell) -> bool:
+	var summary := _summary_of(shell)
+	if summary == null or not summary.restart_button.visible:
+		return false
+	summary.shown_at_s -= SummaryScreen.ACCEPT_DELAY_S
+	summary.restart_button.pressed.emit()
+	return true
+
+
+# The client's lobby lists exactly `rows`, from a session that is not `old_session_id`; on its way it
+# presses "Al bote" on the summary it was left on.
 func _in_new_lobby(shell: GameShell, old_session_id: int, rows: Array[String]) -> Callable:
 	return func() -> bool:
+		_press_al_bote(shell)
 		if shell.flow != GameShell.Flow.LOBBY or shell.session == null or shell.session.get_instance_id() == old_session_id:
 			return false
 		return _lobby_of(shell) != null and _lobby_of(shell).rows() == rows
@@ -99,6 +111,89 @@ func test_two_players_again() -> void:
 	assert_eq(host.session._identities.peer_for(papo.settings.identity.id), papo_id, "the host knows Papo by the same player id")
 	assert_eq(host.session.phase, CoopSession.Phase.LOBBY)
 	assert_eq(host.session.peer_ids().size(), 0, "nobody spawns in the lobby")
+
+
+# al-bote (endings-progression "Rematch from a co-op summary"): the host's "Otra vez" closes nothing of
+# a friend's: they go to the boat when they are done, and the host sees who is not there yet.
+func test_a_friend_still_reading_keeps_their_summary_until_al_bote() -> void:
+	var pair := await _pair_in_run()
+	if pair.is_empty():
+		return
+	var host := pair[0]
+	var papo := pair[1]
+	assert_true(await shells.end_run())
+	var summary := _summary_of(papo)
+	assert_not_null(summary.perfil, "Papo's page of what he won is there")
+	summary.shown_at_s -= SummaryScreen.ACCEPT_DELAY_S
+	summary.open_recuerdos()
+	var old_session: int = papo.session.get_instance_id()
+	_pick_otra_vez(host)
+	assert_true(await shells.wait(func() -> bool: return summary.restart_button.visible), "the summary offers the way to the boat")
+	assert_same(papo.screen, summary, "and it is the same summary")
+	assert_eq(papo.flow, GameShell.Flow.SUMMARY)
+	assert_not_null(summary.recuerdos, "the page over it stays open")
+	assert_ne(papo.session.get_instance_id(), old_session, "with the new session already behind it")
+	assert_eq(summary.restart_button.text, "Al bote")
+	assert_eq(summary.note.text, SummaryScreen.BOAT_NOTE)
+	assert_true(summary.home_button.visible, "or home")
+	var rows := func() -> Array[String]: return _lobby_of(host).rows()
+	assert_true(await shells.wait(func() -> bool: return rows.call() == (["Yuni (anfitrión)", "Papo (mirando lo que ganó)"] as Array[String])), "the host sees he is not there yet")
+	summary._close_recuerdos()
+	assert_true(_press_al_bote(papo))
+	assert_eq(papo.flow, GameShell.Flow.LOBBY, "his lobby shows")
+	assert_eq(_lobby_of(papo).rows(), ["Yuni (anfitrión)", "Papo"] as Array[String])
+	assert_true(await shells.wait(func() -> bool: return rows.call() == (["Yuni (anfitrión)", "Papo"] as Array[String])), "and the host sees him aboard")
+	assert_true(await shells.begin_run(), "the new run starts on both")
+
+
+func test_what_a_friend_picked_after_the_call_comes_along() -> void:
+	var pair := await _pair_in_run()
+	if pair.is_empty():
+		return
+	var host := pair[0]
+	var papo := pair[1]
+	assert_true(await shells.end_run())
+	var summary := _summary_of(papo)
+	summary.perfil.keepsakes = PackedStringArray(["foto_familia"])
+	summary.perfil.chosen_keepsakes = PackedStringArray()
+	summary.perfil.save()
+	_pick_otra_vez(host)
+	assert_true(await shells.wait(func() -> bool: return summary.restart_button.visible))
+	assert_true(summary.perfil.toggle_chosen(&"foto_familia"), "picked with the next run already open behind")
+	assert_true(_press_al_bote(papo))
+	assert_true(await shells.begin_run())
+	var papo_id: int = shells.peer_id(papo)
+	assert_true(await shells.wait(func() -> bool: return host.session.body(papo_id) != null and host.session.body(papo_id).keepsake_ids.has(&"foto_familia")), "it comes along")
+
+
+func test_the_host_starting_takes_a_friend_still_reading() -> void:
+	var pair := await _pair_in_run()
+	if pair.is_empty():
+		return
+	var host := pair[0]
+	var papo := pair[1]
+	assert_true(await shells.end_run())
+	_pick_otra_vez(host)
+	assert_true(await shells.wait(func() -> bool: return _summary_of(papo) != null and _summary_of(papo).restart_button.visible))
+	assert_true(await shells.wait(func() -> bool: return host.session.roster.size() == 2))
+	assert_true(host.session.begin_run())
+	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.RUN and papo.hud != null), "nobody is left on the shore")
+
+
+func test_the_host_leaving_the_lobby_leaves_the_reader_their_summary() -> void:
+	var pair := await _pair_in_run()
+	if pair.is_empty():
+		return
+	var host := pair[0]
+	var papo := pair[1]
+	assert_true(await shells.end_run())
+	_pick_otra_vez(host)
+	var summary := _summary_of(papo)
+	assert_true(await shells.wait(func() -> bool: return summary.restart_button.visible))
+	shells.go_home(host)
+	assert_true(await shells.wait(func() -> bool: return summary.note.text == HOST_LEFT_NOTE))
+	assert_same(papo.screen, summary)
+	assert_false(summary.restart_button.visible, "there is no boat any more")
 
 
 func test_the_new_island_is_whole_and_clean() -> void:

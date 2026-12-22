@@ -249,6 +249,11 @@ var run_age: Callable
 var join_extras: Callable
 ## Player names by peer id (ui-shell). The host sets its own; the lobby fills in the others.
 var roster: Dictionary[int, String] = {}
+## al-bote: host, in a lobby: the clients still on the summary of the run before (peer id -> true), so the host
+## can wait for them.
+var reading: Dictionary[int, bool] = {}
+## al-bote: this client joined the new lobby from its summary, which is still up.
+var local_reading: bool = false
 ## The name this peer plays under (the host's goes into the roster at start(); a client sends
 ## it in its join request). Set by the shell from the settings.
 var local_name: String = GameSettings.DEFAULT_NAME
@@ -684,7 +689,31 @@ func receive_lobby(roster_data: Dictionary, in_run: bool, owners: Dictionary, re
 	roster = clean_roster(roster_data)
 	_crew_looks = CrewLooks.read(roster_data)
 	phase = Phase.RUN if in_run else Phase.LOBBY
+	if local_reading and not in_run:
+		note_reading.rpc_id(HOST_ID, true)
 	lobby_received.emit(in_run)
+
+
+## al-bote, client: this player is done with their summary.
+func done_reading() -> void:
+	if not local_reading:
+		return
+	local_reading = false
+	if phase == Phase.LOBBY and not multiplayer.is_server():
+		note_reading.rpc_id(HOST_ID, false)
+
+
+# al-bote, host: a client in the lobby is still on the summary of the run before, or is done with it.
+@rpc("any_peer", "call_remote", "reliable")
+func note_reading(on: bool) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or phase != Phase.LOBBY or not roster.has(sender) or reading.has(sender) == on:
+		return
+	if on:
+		reading[sender] = true
+	else:
+		reading.erase(sender)
+	roster_updated.emit()
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -2556,6 +2585,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		# Nobody is in the world yet: the name just leaves the roster.
 		_limits.erase(peer_id)
 		_identities.release_peer(peer_id)
+		reading.erase(peer_id)
 		if roster.erase(peer_id):
 			_share_roster()
 		return

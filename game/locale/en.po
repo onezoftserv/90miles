@@ -13,6 +13,9 @@ msgstr " (disconnected)"
 msgid " (en grupo)"
 msgstr " (in a group)"
 
+msgid " (mirando lo que ganó)"
+msgstr " (looking at what they won)"
+
 msgid " (modificado)"
 msgstr " (modified)"
 
@@ -120,6 +123,9 @@ msgstr "Now: your own look. Your clothes keep your player color."
 
 msgid "Ajustes"
 msgstr "Settings"
+
+msgid "Al bote"
+msgstr "To the boat"
 
 msgid "Al teléfono"
 msgstr "On the phone"
@@ -1158,6 +1164,9 @@ msgstr "You've crossed with every one of them. Now what will you come up with?"
 
 msgid "Ya saliste de to' las maneras. Na' más te falta la visa."
 msgstr "You've left every way there is. All that's missing is the visa."
+
+msgid "Ya se está armando otro viaje. Mira lo tuyo con calma."
+msgstr "Another run is getting ready. Take your time."
 
 msgid "Ya va en tu bulto."
 msgstr "It's already packed for your next run."

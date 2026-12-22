@@ -61,6 +61,8 @@ static func of(of_session: CoopSession) -> RecuerdosKeeper:
 func bring(body: PlayerBody) -> void:
 	if body == null or perfil == null:
 		return
+	# al-bote: what they picked or bought on the summary or in the lobby, after this keeper read the profile.
+	perfil.refresh()
 	watch(body)
 	var ids: Array[StringName] = perfil.chosen()
 	var row: PackedInt32Array = perfil.carried_row()

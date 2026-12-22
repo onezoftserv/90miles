@@ -47,6 +47,10 @@ const MAX_OTHER_ADDRESSES: int = 2
 const OFICIO_TEXT: String = "Tu oficio: %s"
 ## la-pinta: loaded when the button is pressed, never preloaded.
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
+## al-bote: loaded when the button is pressed too.
+const RECUERDOS_SCENE: String = "res://scenes/shell/recuerdos_screen.tscn"
+## al-bote: beside a friend still on the summary of the run before (the host's lobby only).
+const READING_TAG: String = " (mirando lo que ganó)"
 
 ## Set before the screen enters the tree, or later (the buttons follow).
 var is_host: bool = true:
@@ -65,14 +69,24 @@ var confirm: ConfirmBox = null
 ## oficio-cierto: the install's settings (the shell sets them); without them there is no oficio row.
 var settings: GameSettings = null:
 	set(value):
+		var changed: bool = settings != value
 		settings = value
-		_refresh_oficio()
+		# al-bote: with the oficio row there, the focus is on it (dos-tocayos), whichever came first.
+		if changed:
+			_refresh_role()
 ## oficio-cierto: the oficio window while it is open, else null.
 var oficio_screen: OficioScreen = null
 ## la-invitacion: the window for friends in other houses while it is open, else null.
 var invite_screen: InviteScreen = null
 ## la-pinta: the look window while it is open, else null.
 var pinta_screen: PintaScreen = null
+## al-bote: reads this install's profile for "Recuerdos" (the shell sets it); without it the button hides.
+var perfil_source: Callable = Callable():
+	set(value):
+		perfil_source = value
+		_refresh_oficio()
+## al-bote: the Recuerdos page while it is open, else null.
+var recuerdos: RecuerdosScreen = null
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -103,6 +117,7 @@ var _aboard: int = 0
 @onready var _rows: HBoxContainer = %Rows
 @onready var oficio_button: Button = %Oficio
 @onready var pinta_button: Button = %Pinta
+@onready var recuerdos_button: Button = %Recuerdos
 
 
 func _ready() -> void:
@@ -116,6 +131,7 @@ func _ready() -> void:
 	rematch_line.visible = rematch
 	oficio_button.pressed.connect(ask_oficio)
 	pinta_button.pressed.connect(ask_pinta)
+	recuerdos_button.pressed.connect(ask_recuerdos)
 	_refresh_oficio()
 	_refresh_role()
 
@@ -123,7 +139,7 @@ func _ready() -> void:
 # Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that; on a phone
 # the back button and gesture press it (con-los-dedos).
 func _unhandled_input(event: InputEvent) -> void:
-	if oficio_screen != null or pinta_screen != null or invite_screen != null:
+	if _window_open():
 		return
 	if event.is_action_pressed(&"ui_cancel") and (not is_host or TouchNames.on):
 		_on_leave()
@@ -131,10 +147,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _window_open() -> bool:
+	return oficio_screen != null or pinta_screen != null or invite_screen != null or recuerdos != null
+
+
 ## Four seats: the host first, then the others in join order, then "Libre"; the heading counts
 ## who is aboard. While the session opens there are no seats. `looks` is each peer's [look slot, pinta]
-## (CoopSession.looks_aboard); a peer without one stands in the look of their seat.
-func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOST_ID, looks: Dictionary[int, Array] = {}) -> void:
+## (CoopSession.looks_aboard); a peer without one stands in the look of their seat. al-bote: the peers in `reading`
+## are still on the summary of the run before: their rows say so, and their place on the raft waits for them.
+func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOST_ID, looks: Dictionary[int, Array] = {}, reading: Dictionary[int, bool] = {}) -> void:
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -147,8 +168,9 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		if peer_id != host_id:
 			order.append(peer_id)
 	for peer_id: int in order:
-		_add_row(roster[peer_id] + (Habla.t(HOST_TAG) if peer_id == host_id else ""))
-		standing.append(looks.get(peer_id, [standing.size(), ""]))
+		var tag: String = HOST_TAG if peer_id == host_id else READING_TAG if reading.has(peer_id) else ""
+		_add_row(roster[peer_id] + (Habla.t(tag) if not tag.is_empty() else ""))
+		standing.append([] if tag == READING_TAG else looks.get(peer_id, [standing.size(), ""]))
 	_aboard = _rows.get_child_count()
 	crew.show_crew(standing)
 	if _opening:
@@ -287,7 +309,7 @@ signal pinta_changed(pinta: String)
 
 ## la-pinta: opens the look window over the lobby.
 func ask_pinta() -> void:
-	if pinta_screen != null or oficio_screen != null or settings == null:
+	if _window_open() or settings == null:
 		return
 	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	add_child(pinta_screen)
@@ -308,7 +330,7 @@ func _on_pinta_closed() -> void:
 
 ## oficio-cierto: opens the oficio window over the lobby; closing it shows the oficio kept.
 func ask_oficio() -> void:
-	if oficio_screen != null or settings == null:
+	if _window_open() or settings == null:
 		return
 	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
 	add_child(oficio_screen)
@@ -327,6 +349,27 @@ func _on_oficio_closed() -> void:
 		oficio_button.grab_focus()
 
 
+## al-bote: opens the Recuerdos page over the lobby: what goes along, the points and the endings.
+func ask_recuerdos() -> void:
+	if _window_open() or not perfil_source.is_valid():
+		return
+	recuerdos = (load(RECUERDOS_SCENE) as PackedScene).instantiate() as RecuerdosScreen
+	panel.visible = false
+	add_child(recuerdos)
+	recuerdos.back_requested.connect(_on_recuerdos_closed)
+	recuerdos.pinta = settings.pinta if settings != null else ""
+	recuerdos.show_profile(perfil_source.call())
+
+
+func _on_recuerdos_closed() -> void:
+	panel.visible = true
+	if recuerdos != null:
+		recuerdos.queue_free()
+		recuerdos = null
+	if recuerdos_button.visible:
+		recuerdos_button.grab_focus()
+
+
 func _refresh_oficio() -> void:
 	if not is_node_ready():
 		return
@@ -337,6 +380,7 @@ func _refresh_oficio() -> void:
 	oficio_button.visible = settings != null and not _opening
 	pinta_button.visible = oficio_button.visible
 	_yours_rule.visible = oficio_button.visible
+	recuerdos_button.visible = oficio_button.visible and perfil_source.is_valid()
 
 
 func _refresh_role() -> void:
