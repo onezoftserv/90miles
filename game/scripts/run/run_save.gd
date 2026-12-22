@@ -112,6 +112,7 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 		if now["flags"].has(id):
 			run["state"][RunSnapshot.RECORD][&"flags"][id] = true
 	run["sky"] = now["sky"]
+	run["squall"] = now.get("squall", {})
 	run["played_s"] = now["played_s"]
 	run["stay_s"] = now["stay_s"]
 

@@ -110,6 +110,22 @@ func test_the_cajon_laid_round_a_raft_that_came_apart_is_there_on_going_on() -> 
 	assert_eq(_lying(&"machete") + _bag(&"machete"), 1, "and again, never twice over")
 
 
+# 3
+func test_the_squall_comes_when_it_was_due() -> void:
+	_shell.start_solo()
+	var pressure: SquallPressure = WeatherManager.sky.weather.pressure
+	pressure.broken = 1
+	pressure.goal = SquallPressure.goal_for(pressure.tuning, pressure.run_seed, 1)
+	pressure.value = pressure.goal - 0.5
+	pressure.dry_left_s = 0.0
+	var goal: float = pressure.goal
+	await _close_and_go_on()
+	assert_eq(pressure.broken, 1)
+	assert_eq(pressure.goal, goal)
+	assert_almost_eq(pressure.value, goal - 0.5, 0.4)
+	assert_eq(pressure.dry_left_s, 0.0, "no opening grace again")
+
+
 func _stove() -> RaftStove:
 	return _shell.session.get_node(NodePath("%s/%s" % [IslandTravel.RAFT_NAME, RaftStove.NODE_NAME])) as RaftStove
 

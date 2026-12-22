@@ -73,7 +73,7 @@ func go_on(run: Dictionary) -> void:
 	var session: CoopSession = travel.session
 	RunSnapshot.put(travel, run["state"])
 	_fill_bag(run["bag"], _body())
-	session.sky.apply_state(run["sky"])
+	_sky_in(run)
 	if run["landing"].is_empty():
 		begin()
 	else:
@@ -82,6 +82,19 @@ func go_on(run: Dictionary) -> void:
 		_body().set_captive(true)
 		CaptureScene.of(session).queue_check()
 	_go_on_with_stay(run["stay_s"])
+
+
+# The sky as the run left it, and what goes with it (seguir-sin-perder).
+func _sky_in(run: Dictionary) -> void:
+	travel.session.sky.apply_state(run["sky"])
+	# The squall builds from where it was; a run kept before has no record of it.
+	var pressure: SquallPressure = travel.session.sky.weather.pressure
+	var squall: Dictionary = run.get("squall", {})
+	if pressure != null and not squall.is_empty():
+		pressure.value = squall["value"]
+		pressure.broken = squall["broken"]
+		pressure.dry_left_s = squall["dry_left_s"]
+		pressure.goal = SquallPressure.goal_for(pressure.tuning, pressure.run_seed, pressure.broken)
 
 
 # The island counts its stay from its own first frame.
@@ -196,7 +209,9 @@ func _shared_cost() -> Dictionary:
 	for id: StringName in file.tuning.kept_flags:
 		if travel.session.run_record.has_flag(id):
 			kept_flags[id] = true
+	var pressure: SquallPressure = travel.session.sky.weather.pressure
 	return {
+		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(), "raft": raft.integrity if raft != null else 0.0,
 		"members": RunSnapshot._members_out(NpcKeeper.of(travel.session).companions), "flags": kept_flags,
 		"sky": travel.session.sky.to_state(), "played_s": played.call(),

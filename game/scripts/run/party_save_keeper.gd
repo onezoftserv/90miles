@@ -45,7 +45,7 @@ func go_on(run: Dictionary) -> void:
 	RunSnapshot.put(travel, run["state"])
 	_meet_book(_mine["key"], CoopSession.HOST_ID)
 	_fill_bag(_mine["bag"], _body())
-	session.sky.apply_state(run["sky"])
+	_sky_in(run)
 	if run["landing"].is_empty():
 		begin()
 	else:
