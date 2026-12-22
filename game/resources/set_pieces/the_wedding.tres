@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="PackedScene" path="res://scenes/art/la_boda_look.tscn" id="5_look"]
+
+[sub_resource type="Resource" id="Effect_joy"]
+script = ExtResource("3_effect")
+meter = 5
+target = 3
+amount = 30.0
+radius_tiles = 10.0
+
+[sub_resource type="Resource" id="Effect_flag"]
+script = ExtResource("3_effect")
+kind = 13
+ref_id = &"boda_en_el_cayo"
+
+[sub_resource type="Resource" id="Effect_rum"]
+script = ExtResource("3_effect")
+kind = 9
+ref_id = &"rum"
+
+[sub_resource type="Resource" id="Effect_kiss"]
+script = ExtResource("3_effect")
+meter = 5
+amount = 5.0
+
+[sub_resource type="Resource" id="Condition_no_thieves"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"balseros_robados"
+negate = true
+
+[sub_resource type="Resource" id="Condition_rum"]
+script = ExtResource("4_condition")
+kind = 2
+scope = 0
+ref_id = &"rum"
+
+[sub_resource type="Resource" id="Choice_quedarse"]
+script = ExtResource("2_choice")
+id = &"quedarse"
+label_es = "Quedarse: es al final del día"
+label_en = "Stay: it's at the end of the day"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_joy"), SubResource("Effect_flag")])
+needs = Array[ExtResource("4_condition")]([SubResource("Condition_no_thieves")])
+after_s = 360.0
+refusal_es = "A los que robaron a los otros balseros no los convidan."
+refusal_en = "Whoever robbed the other balseros isn't invited."
+waiting_es = "«¡Quédense, que falta público!» La boda es en medio día. Vayan resolviendo."
+waiting_en = "«Stay, we're short of an audience!» The wedding is in half a day. Get your things done."
+ready_es = "¡Empieza la boda en la playa! No los casan sin ustedes."
+ready_en = "The wedding on the beach is starting! They won't do it without you."
+outcome_es = "Se casaron con dos anillos de alambre. Hubo baile, hubo llanto y nadie pidió papeles."
+outcome_en = "They married with two wire rings. There was dancing, there was crying, and nobody asked for papers."
+
+[sub_resource type="Resource" id="Choice_brindar"]
+script = ExtResource("2_choice")
+id = &"brindar"
+label_es = "Poner el ron y casarlos ya"
+label_en = "Bring the rum: marry them now"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_rum"), SubResource("Effect_joy"), SubResource("Effect_flag")])
+needs = Array[ExtResource("4_condition")]([SubResource("Condition_no_thieves"), SubResource("Condition_rum")])
+refusal_es = "Pa' adelantar la boda hace falta una botella de ron, y manos limpias."
+refusal_en = "Moving the wedding up takes a bottle of rum, and clean hands."
+outcome_es = "Apareció el ron y apareció la prisa. Se casaron ahí mismo, y el primer trago fue pa' los santos."
+outcome_en = "Out came the rum, and suddenly nobody could wait. They married right there, and the first sip went to the saints."
+
+[sub_resource type="Resource" id="Choice_felicitarlos"]
+script = ExtResource("2_choice")
+id = &"felicitarlos"
+label_es = "Felicitarlos y seguir"
+label_en = "Wish them well and go on"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_kiss")])
+outcome_es = "Un abrazo, dos besos, y cada cual pa' su balsa."
+outcome_en = "A hug, two kisses, and everyone back to their own raft."
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Dos balseros se casan en la playa antes de irse. En dos balsas distintas no se van, y solteros tampoco."
+description_en = "Two rafters are marrying on the beach before they go. They won't leave on separate rafts, nor single."
+min_island = 2
+chance = 0.2
+scene = ExtResource("5_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_quedarse"), SubResource("Choice_brindar"), SubResource("Choice_felicitarlos")])
+party_radius_tiles = 5.0
+id = &"the_wedding"
+name_es = "La boda"
+name_en = "The wedding"
