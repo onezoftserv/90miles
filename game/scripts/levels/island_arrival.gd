@@ -32,7 +32,7 @@ static func land(body: PlayerBody, at: Vector2, ground: TerrainQuery) -> void:
 		body.collision_mask = 1
 	body.left_island = false
 	body.visible = true
-	body.pinned = false
+	body.set_gripped(false)
 	# guardacostas-capture: a taken captive lands with the party, no longer taken.
 	body.taken = false
 	body.swim_energy_factor = 1.0

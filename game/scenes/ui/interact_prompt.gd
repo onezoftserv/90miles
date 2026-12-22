@@ -48,6 +48,8 @@ signal set_piece_pressed(site: SetPieceSite)
 
 const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
+## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
+const GRIP_VERB: StringName = &"break_free"
 const LINE_HEIGHT: float = 10.0
 ## Each line's text starts 1 px down its 10 px row, inside the thin window's 1 px frame (hud-window-kit
 ## design D8).
@@ -479,6 +481,10 @@ func tick(delta: float) -> void:
 	if not _can_show():
 		_hide()
 		return
+	# el-cocodrilo: held by a creature, the one thing the button does is get loose.
+	if body.gripped:
+		_show_grip()
+		return
 	if not held:
 		_press.reset()
 		target = _pick()
@@ -682,6 +688,23 @@ func _show(shown: PackedStringArray) -> void:
 	_set_lines(shown, indents)
 	visible = true
 	_mark_s += get_physics_process_delta_time()
+	queue_redraw()
+
+
+# el-cocodrilo: the mash, over the held player's own head.
+func _show_grip() -> void:
+	_hide()
+	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
+	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(GRIP_VERB, _locale())]])
+	var rect: Rect2 = place(_over_player(body), Vector2(shown[0].length() * GLYPH_PX, LINE_HEIGHT), 0.0, avoid.call())
+	position = rect.position
+	size = rect.size
+	panel.position = Vector2.ZERO
+	panel.size = rect.size
+	ring.visible = false
+	_show_bar(0)
+	_set_lines(shown, [0.0] as Array[float])
+	visible = true
 	queue_redraw()
 
 

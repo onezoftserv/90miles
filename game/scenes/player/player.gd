@@ -61,6 +61,10 @@ var left_island: bool = false
 var falls: int = 0
 ## A tied-down rider (crossing) cannot move but still interacts.
 var pinned: bool = false
+## el-cocodrilo: a creature holds this body (the boa, the crocodile): it cannot move but may mash to get
+## free. The host sets it (`set_gripped`), clients take it from the host's capture code, so a held
+## client predicts no step of its own and its HUD shows the mash.
+var gripped: bool = false
 ## Host (guardacostas-capture "Captives"): a captured player cannot move, use, craft or pick up; they
 ## keep quick chat and their meters run. Their soldier leads them by the drag handle's dragger at drag
 ## speed, or they sit in the dinghy, or ride aboard the boat that hauled them (`captive_aboard`, never
@@ -192,7 +196,7 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		var cell := cell()
 		stepped_from = cell
 		_update_winded(cell)
-		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 or winded else intent
+		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or gripped or rest_state != 0 or winded else intent
 		if heavy_hands:
 			step_intent = MoveIntent.create(step_intent.direction, false, step_intent.crouch, step_intent.interact_held)
 		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell) * _worn_speed_factor(cell) * _trail_factor(cell), terrain.is_shaded(cell))
@@ -257,13 +261,20 @@ func seat_captive(at: Vector2) -> void:
 	model.reset()
 
 
-## The capture state PlayerNet sends: 0 none, 1 a captive, 2 a captive aboard the boat, 3 taken.
+## Host (el-cocodrilo): a creature takes hold of this body, or lets go of it.
+func set_gripped(value: bool) -> void:
+	pinned = value
+	gripped = value
+
+
+## The capture state PlayerNet sends: 0 none, 1 a captive, 2 a captive aboard the boat, 3 taken, 4 held
+## by a creature.
 func capture_code() -> int:
 	if taken:
 		return 3
 	if captive:
 		return 2 if captive_aboard else 1
-	return 0
+	return 4 if gripped else 0
 
 
 ## Client: the host's capture state (the flags only: a taken player leaves play by the host's
@@ -273,6 +284,7 @@ func apply_capture_code(code: int) -> void:
 	captive = code == 1 or code == 2
 	captive_aboard = code == 2
 	taken = code == 3
+	gripped = code == 4
 
 
 ## Whether this body is a captive a teammate may free: led to the dinghy or sitting in it, never one
