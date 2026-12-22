@@ -372,8 +372,8 @@ enum BossKind {
 ## cada-cual-en-su-cubierta (NIGHT_THIEF): ground it never steps on, whatever lies there (the land crab
 ## and a ship's plates): it goes for no food on it and gives up whoever stands on it.
 @export var shunned_terrain: Array[DataEnums.Terrain] = []
-## lo-armado-cumple (NIGHT_THIEF): a lit lamp or torch holds it out of its own crab radius
-## (LightKind; a flare has none), as a lit fire holds it out of its light. false: it minds only a fire (the ship's rat).
+## lo-armado-cumple (NIGHT_THIEF): a lit lamp, torch or flare holds it out of its own crab
+## radius (LightKind), as a lit fire holds it out of its light. false: it minds only a fire (the ship's rat).
 @export var fears_lamps: bool = false
 ## cada-cual-en-su-cubierta (PATROL_CIRCLE_STRIKE): how many times faster than `speed_tiles_s` it swims
 ## to where it was called (`PatrolCircleStrike.call_to`), until it is there or has somebody to circle.

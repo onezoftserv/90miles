@@ -19,7 +19,7 @@ extends CreatureBrain
 ## next to, for as long as it has somewhere to go, and leaves the food for when they are gone: it bites
 ## whoever walks up to it and stays, never comes to be stepped on. One with `shunned_terrain` never sets
 ## foot on that ground (the land crab and a ship's plates).
-## lo-armado-cumple: one whose data `fears_lamps` (the land crab) takes a lit lamp or torch as it
+## lo-armado-cumple: one whose data `fears_lamps` (the land crab) takes a lit lamp, torch or flare as it
 ## takes a fire, out of the light's own crab radius (RaidLights, as the raid's crabs do). The rats mind
 ## only a fire.
 
