@@ -1521,7 +1521,7 @@ A killed creature's drops SHALL land a short way round its body, apart from each
 - **THEN** its meat flies out and lands the same way
 
 ### Requirement: The boss bar sits under the HUD's rows
-The bar a bodied boss shows near it SHALL be drawn below the clock, journey and objective rows and below the libreta's card under them, so it never covers them. Its line SHALL fit one line at 8 px glyphs.
+The bar a bodied boss shows near it SHALL be drawn below the clock, journey and objective rows and below the libreta's card under them, so it never covers them. Its line SHALL fit one line of the small font.
 
 #### Scenario: Solo, near el tigre
 - **GIVEN** a 1-player run on island 5 within 18 tiles of el tigre, offline

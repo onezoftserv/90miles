@@ -197,7 +197,7 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - **THEN** the summary has no line about points
 
 ### Requirement: NPC memory
-A person whose data says they remember (`remembers_across_runs`: Ramón, Caridad, Fefa, Mirta, Tito, El Loco, Rosita and Rodríguez) SHALL greet a player who met them in an earlier finished run with other lines than a stranger's; all but Rosita SHALL have a further set from the fourth such run on. The profile SHALL count the runs in which its player met each of them, once a run; for Rodríguez, being questioned by him is meeting him. The counts SHALL reach the host with the player's keepsakes, checked there, and each player SHALL be greeted by their own past; Rodríguez opens so when anyone he holds is known to him. A greeting that answers this run (a trip shared, the photo in hand, the hurricane, a colleague, the stolen dinghy, a second capture) SHALL come first. A known face's greeting SHALL still say what a player needs to know there, and none SHALL say how an earlier run ended. It changes words only: no price, favour or trust. In v3 the AI context of an important NPC SHALL include `returning: true` for such a player.
+Everybody a player can talk to on the way SHALL remember them (`remembers_across_runs`), except the drowned man, the smugglers and Teniente Delgado: they SHALL greet a player who met them in an earlier finished run with other lines than a stranger's, everyone but Rodríguez in at least two ways that take turns as "Nobody starts over" says. Ramón, Caridad, Fefa, Mirta, Tito, El Loco and Rodríguez SHALL have a further set from the fourth such run on. The profile SHALL count the runs in which its player met each of them, once a run; for Rodríguez, being questioned by him is meeting him. The counts SHALL reach the host with the player's keepsakes, checked there, and each player SHALL be greeted by their own past; Rodríguez opens so when anyone he holds is known to him. A greeting that answers this run or its place (a trip shared, the photo in hand, the hurricane, a colleague, the stolen dinghy, a second capture, the mangrove, the dark lighthouse, the freighter) SHALL come first. A known face's greeting SHALL still say what a player needs to know there, in every one of its ways, and none SHALL say where they met before, what was traded or how an earlier run ended. It changes words only: no price, favour or trust. In v3 the AI context of an important NPC SHALL include `returning: true` for such a player.
 
 #### Scenario: Returning player
 - **GIVEN** a 1-player offline profile whose last run talked to Ramón twice
@@ -218,6 +218,11 @@ A person whose data says they remember (`remembers_across_runs`: Ramón, Caridad
 - **GIVEN** a lone player Rodríguez questioned in an earlier run
 - **WHEN** he first catches them in this one
 - **THEN** he opens with the face he has on a planilla, in the singular
+
+#### Scenario: A third and a fourth meeting
+- **GIVEN** exactly one player offline who met Yoyo in each of three finished runs
+- **WHEN** they first talk to him in the next one
+- **THEN** he greets them with other words than in the run before, and still says that the tow costs three parts
 
 ### Requirement: Seeds and dailies
 Players SHALL be able to enter a seed; the daily run uses the UTC date. Seeded runs do not unlock keepsakes.
