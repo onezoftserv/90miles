@@ -134,25 +134,29 @@ func write_note(key: StringName, index: int, day: int, line: DialogueLineData, s
 
 ## Writes island `index`'s line on `day` and returns its entry, or an empty Dictionary when the
 ## island writes none: island 1, or an island that already has its line. `facts` is what the peer
-## holds on arrival: `deaths` (how many teammates have died so far), `worn` (the raft is badly worn)
-## and `night`. A new death is always written, with respect; a worn raft and a night arrival take
-## the stop's line at most once per kind a run, so most stops still read their own pool.
+## holds on arrival: `deaths` (how many teammates have died so far), `isle` (the cay's place in the
+## profile's counts, LoVisto.key_of), `worn` (the raft is badly worn) and `night`. A new death is always
+## written, with respect; then a cay this player has never written about (cada-cayo-su-linea); a worn raft
+## and a night arrival take the stop's line at most once per kind a run, so most stops still read their own.
 func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
 	if index < FIRST_STOP or has_entry(index):
 		return {}
 	var line: DialogueLineData = null
 	var deaths: int = facts.get("deaths", 0)
+	var isle: Array[DialogueLineData] = _pool_of(StringName(facts.get("isle", "")))
 	# el-que-vuelve: whoever came back is mourned again if they die again.
 	_mourned = mini(_mourned, deaths)
 	if deaths > _mourned and lines.count(MOURNING) > 0:
 		_mourned = deaths
 		line = _next_of(MOURNING)
+	elif not isle.is_empty() and _unread(isle).size() == isle.size():
+		line = isle[slot % isle.size()]
 	elif facts.get("worn", false) and _used.get(WORN, 0) == 0 and lines.count(WORN) > 0:
 		line = _next_of(WORN)
 	elif facts.get("night", false) and _used.get(NIGHT, 0) == 0 and lines.count(NIGHT) > 0:
 		line = _next_of(NIGHT)
 	else:
-		line = _stop_line(index)
+		line = _stop_line(index, isle)
 	if line == null:
 		return {}
 	var entry: Dictionary = _entry(index, day, Journey.mile_at(index), line)
@@ -204,12 +208,16 @@ static func left_note(from: DeathLines, locale: String, left_es: String = "", le
 	return form % text(left, locale) if form.contains("%s") else text(left, locale)
 
 
-# The stop's own line, from its pool (or the shared one), by a roll of the run seed, the slot and
-# the island, so two runs whose seeds differ by the pool's size still read differently.
-func _stop_line(index: int) -> DialogueLineData:
+# The stop's own line: what is left unread about the cay (`isle`), then its pool (or the shared one), by a
+# roll of the run seed, the slot and the island, so two runs whose seeds differ by the pool's size still
+# read differently.
+func _stop_line(index: int, isle: Array[DialogueLineData]) -> DialogueLineData:
+	var left: Array[DialogueLineData] = _unread(isle)
+	if not left.is_empty():
+		return left[slot % left.size()]
 	var state := StringName(STOP_STATE % index)
-	var pool: StringName = state if lines.count(state) > 0 else DeathCause.OTHER
-	return _fresh(pool, _roll(index, lines.count(pool)))
+	var pool: Array[DialogueLineData] = lines.pool(state if lines.count(state) > 0 else DeathCause.OTHER)
+	return _oldest(pool, _roll(index, pool.size()), isle)
 
 
 func _next_of(kind: StringName) -> DialogueLineData:
@@ -221,15 +229,32 @@ func _next_of(kind: StringName) -> DialogueLineData:
 # te-conozco: the line of `pool` at `start`, or the first after it that no run before and no entry of
 # this one has read; when all of them were, the one read longest ago.
 func _fresh(pool: StringName, start: int) -> DialogueLineData:
-	var found: Array[DialogueLineData] = lines.pool(pool)
-	if found.is_empty():
-		return null
-	var read: PackedStringArray = read_before.duplicate()
-	read.append_array(read_ids())
+	return _oldest(lines.pool(pool), start)
+
+
+# The lines of `pool`, none when the content has no such pool.
+func _pool_of(pool: StringName) -> Array[DialogueLineData]:
+	return lines.pool(pool) if lines.count(pool) > 0 else ([] as Array[DialogueLineData])
+
+
+# The lines of `found` that no run before and no entry of this one has read.
+func _unread(found: Array[DialogueLineData]) -> Array[DialogueLineData]:
+	var read: PackedStringArray = _read()
+	return found.filter(func(line: DialogueLineData) -> bool: return not read.has(String(line.id)))
+
+
+func _read() -> PackedStringArray:
+	return read_before + read_ids()
+
+
+# The first of `found`, from `start` on, that was never read, or the one read longest ago; the lines of `after`
+# are looked at last.
+func _oldest(found: Array[DialogueLineData], start: int, after: Array[DialogueLineData] = []) -> DialogueLineData:
+	var read: PackedStringArray = _read()
 	var best: DialogueLineData = null
 	var best_at: int = 0
-	for i: int in found.size():
-		var line: DialogueLineData = found[posmod(start + i, found.size())]
+	for i: int in found.size() + after.size():
+		var line: DialogueLineData = found[posmod(start + i, found.size())] if i < found.size() else after[i - found.size()]
 		var at: int = read.rfind(String(line.id))
 		if best == null or at < best_at:
 			best = line

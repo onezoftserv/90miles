@@ -444,6 +444,7 @@ func _facts() -> Dictionary:
 	var raft := session.get_node_or_null(NodePath(RAFT_NAME)) as Raft
 	return {
 		"deaths": deaths,
+		"isle": LoVisto.key_of(travel.island.layout) if travel.island != null else "",
 		"worn": raft != null and raft.integrity < WORN_BELOW,
 		"night": WeatherManager.phase() == DataEnums.DayPhase.NIGHT,
 	}
