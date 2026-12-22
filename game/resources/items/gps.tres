@@ -28,8 +28,8 @@ effects = Array[ExtResource("3_effect")]([SubResource("Effect_fix")])
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon")
-description_es = "Un GPS de pesca con la pila muerta y un cable pelao colgando. Con una batería de carro al lao arranca pa' una lectura, y con saber dónde 'tás una vez, la corriente no te saca del rumbo en la próxima travesía."
-description_en = "A fishing GPS with a dead battery and a bare wire hanging off it. Beside a car battery it wakes for one reading, and knowing where you are just once keeps the current from pushing you off course on the next crossing."
+description_es = "Un GPS de pesca con la pila muerta y un cable pelao colgando. Con una batería de camión al lao arranca pa' una lectura, y con saber dónde 'tás una vez, la corriente no te saca del rumbo en la próxima travesía."
+description_en = "A fishing GPS with a dead battery and a bare wire hanging off it. Beside a truck battery it wakes for one reading, and knowing where you are just once keeps the current from pushing you off course on the next crossing."
 category = 6
 short_name_es = "gps"
 short_name_en = "gps"

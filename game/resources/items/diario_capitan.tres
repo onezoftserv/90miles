@@ -35,7 +35,7 @@ id = &"la_ultima"
 heading_es = "Sin fecha"
 heading_en = "No date"
 body_es = "Me quedo hasta que aclare, por si vuelve la luz aquella. Dejo el azúcar, los motores y este libro. Lo que sirva, que le sirva a alguien."
-body_en = "I am staying until it gets light, in case that lamp comes back. I leave the sugar, the motors and this book. Whatever is of use, let it be of use to someone."
+body_en = "I am staying until daybreak, in case that light comes back. I leave the sugar, the motors and this book. Whatever is of use, let it be of use to someone."
 
 [sub_resource type="Resource" id="Use_read"]
 script = ExtResource("3_use")

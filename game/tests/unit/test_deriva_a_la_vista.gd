@@ -106,7 +106,7 @@ func test_solo_the_warning_shows_near_the_line_and_a_navigator_cancels_it() -> v
 	CrossingRig.run(crossing, 0.5)
 	assert_true(crossing.drift.warning(crossing.route))
 	assert_eq(hud.current_line("es"), "¡Nos vamos pa'l este!")
-	assert_eq(hud.current_line("en"), "We're going east, asere!")
+	assert_eq(hud.current_line("en"), "We're drifting east!")
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_true((hud.get_node("LinePanel") as Control).visible, "the line row shows it")
 	assert_eq(hud.drift_color(), HudStyle.ALERT, "the gauge turns alert red")

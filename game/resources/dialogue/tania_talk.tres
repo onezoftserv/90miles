@@ -324,7 +324,7 @@ script = ExtResource("3_line")
 id = &"tania_ending_table"
 speaker_id = &"narrator"
 text_es = "Tania escribe la fecha en una tabla del portal, con los nombres de to's. Hashtag NosQuedamos. Aquí no hay quien se la borre."
-text_en = "Tania writes the date on a porch plank, with everybody's names. Hashtag NosQuedamos. There's nobody here to wipe it off."
+text_en = "Tania writes the date on a porch plank, with everybody's names. Hashtag WeStayed. There's nobody here to wipe it off."
 
 [sub_resource type="Resource" id="State_ending_table"]
 script = ExtResource("2_state")
@@ -336,7 +336,7 @@ script = ExtResource("3_line")
 id = &"tania_ending_deck"
 speaker_id = &"narrator"
 text_es = "Tania apunta la hora, el número del guardacostas y la cara del oficial. Hashtag ContinuaráPorqueSí."
-text_en = "Tania writes down the time, the cutter's number and the officer's face. Hashtag ToBeContinued."
+text_en = "Tania writes down the time, the cutter's number and the officer's face. Hashtag ToBeContinuedLikeItOrNot."
 
 [sub_resource type="Resource" id="State_ending_deck"]
 script = ExtResource("2_state")

@@ -21,6 +21,7 @@ tag_notes = Dictionary[int, PackedStringArray]({
 tool_kind_words = Dictionary[StringName, PackedStringArray]({
 &"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what's buried"),
 &"car_shaft": PackedStringArray("destrabar el eje del almendrón", "free the almendrón's drive shaft"),
+&"domino_lock": PackedStringArray("forzar candados", "force padlocks"),
 &"harvest": PackedStringArray("cosechar más rápido", "harvest faster"),
 &"net": PackedStringArray("zafar a la Vieja de la red", "cut La Vieja out of the net"),
 &"nail_plate": PackedStringArray("sacarle clavos al carguero", "pry nails out of the freighter"),
@@ -31,7 +32,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"cooks": PackedStringArray("Candela %s: %s", "Fire %s: %s"),
 &"dries": PackedStringArray("Tendido al sol: %s", "Hung in the sun: %s"),
 &"fuel": PackedStringArray("Leña: +%s de candela", "Fuel: +%s of fire"),
-&"good_for": PackedStringArray("Sirve pa' %s", "Good to %s"),
+&"good_for": PackedStringArray("Sirve pa' %s", "Use it to %s"),
 &"hint": PackedStringArray("[%s] Ficha", "[%s] Card"),
 &"hit": PackedStringArray("Golpe: %d", "Hit: %d"),
 &"hit_bleeds": PackedStringArray("lo deja sangrando", "leaves it bleeding"),

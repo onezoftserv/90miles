@@ -49,7 +49,7 @@ script = ExtResource("3_dl")
 id = &"arrival_binoculars_swim_2"
 speaker_id = &"narrator"
 text_es = "Nadó como si atrás viniera el CDR con la lista."
-text_en = "Swam like the CDR was right behind with the list."
+text_en = "Swam like the block committee was right behind with the list."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_other_1"]
@@ -65,7 +65,7 @@ script = ExtResource("3_dl")
 id = &"arrival_other_2"
 speaker_id = &"narrator"
 text_es = "Un pie en tierra y ya 'tá pensando en mandar remesas pa' la casa."
-text_en = "One foot on land and already thinking about sending remesas back home."
+text_en = "One foot on land and already thinking about sending money back home."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_arrival_tarp_sail_1"]
@@ -137,7 +137,7 @@ script = ExtResource("3_dl")
 id = &"arrival_esperanza_nasas_1"
 speaker_id = &"narrator"
 text_es = "Le haló las nasas a un viejo y el viejo lo cruzó. Allá eso se llama trabajo voluntario; aquí, pasaje."
-text_en = "Pulled an old man's traps and the old man took him across. Back home that's volunteer work; here, a fare."
+text_en = "Pulled an old man's traps and got a ride across for it. Back home that's volunteer work; here, it's the fare."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_esperanza_nasas_2"]
@@ -193,7 +193,7 @@ script = ExtResource("3_dl")
 id = &"arrival_turtle_2"
 speaker_id = &"narrator"
 text_es = "Despacito, sin apuro, como la guagua, pero sin cola: la Vieja cumplió."
-text_en = "Slowly, in no hurry, like the bus, but with no line: La Vieja delivered."
+text_en = "Slowly, in no hurry, like the guagua, but with no line: La Vieja delivered."
 emotion = 5
 
 [sub_resource type="Resource" id="State_raft"]
@@ -291,7 +291,7 @@ script = ExtResource("3_dl")
 id = &"arrival_almendron_2"
 speaker_id = &"narrator"
 text_es = "Cruzó en un carro más viejo que el sistema, y el carro sí aguantó."
-text_en = "Crossed in a car older than the system, and the car held up."
+text_en = "Crossed in a car older than the system. The car, at least, held up."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_esquife_1"]
@@ -337,7 +337,7 @@ script = ExtResource("3_dl")
 id = &"arrival_bote_familia_1"
 speaker_id = &"narrator"
 text_es = "Salió del cayo de la tormenta en el bote de unos cubanos de Bahamas, que no cobraron ni un peso."
-text_en = "Left the storm cay in the boat of some Bahamas Cubans, who didn't charge a cent."
+text_en = "Got a ride off the storm cay from some Cubans living in the Bahamas, who didn't charge a cent."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_bote_familia_2"]
@@ -345,7 +345,7 @@ script = ExtResource("3_dl")
 id = &"arrival_bote_familia_2"
 speaker_id = &"narrator"
 text_es = "El viejo dio la vuelta en la barra y se fue pa' su cayo sin mirar pa'trás."
-text_en = "The old man turned around at the bar and headed back to his cay without looking back."
+text_en = "The old man turned around at the sandbar and headed home to his cay without looking back."
 emotion = 5
 
 [sub_resource type="Resource" id="State_bote_familia"]

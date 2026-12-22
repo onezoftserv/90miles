@@ -55,7 +55,7 @@ hint_en = "A launch lies aground at the haul-out, beside the log rollers on the 
 script = ExtResource("2_route")
 route_id = &"gulf_stream"
 hint_es = "La brújula y las cartas andan por el cayo. Con un maestro o con mar en el cuerpo, la corriente te lleva rápido; no te caigas."
-hint_en = "The compass and the charts are somewhere on the cay. With a Maestro or sea behind you, the current takes you fast; don't fall in."
+hint_en = "The compass and the charts are somewhere on the cay. With a Maestro or sea time behind you, the current takes you fast; don't fall in."
 
 [sub_resource type="Resource" id="Resource_tabla"]
 script = ExtResource("2_route")
@@ -132,7 +132,7 @@ name_en = "The blue hole"
 description_es = "Un cayo de caliza con un hueco redondo en el medio, azul oscuro, que baja hasta el mar por debajo de la piedra. Ni una cueva pa' coger sombra. Los peces león se pasean por el borde y abajo, en el fondo, brilla un motor."
 description_en = "A limestone cay with a round hole in its middle, dark blue, going down to the sea under the rock. Not one cave to get out of the sun. Lionfish drift around its edge, and down at the bottom a motor shines."
 landing_line_es = "Desde la balsa se veía un hoyo azul, allá pa'l {rumbo}, con algo brillando en el fondo. Y ni una cueva pa' coger sombra."
-landing_line_en = "From the raft you could see a blue hole, off to the {rumbo}, with something shining at the bottom. And not one cave to get some shade."
+landing_line_en = "From the raft you could see a blue hole, off to the {rumbo}, with something shining at the bottom. And not one cave for shade."
 signature_poi_id = &"hoyo_azul"
 poi_walk_s = Dictionary[StringName, Vector2]({
 &"hoyo_azul": Vector2(0, 60)
