@@ -151,8 +151,11 @@ func test_the_card_of_an_unknown_plant_tells_nothing() -> void:
 	assert_true(card.begins_with("Fruta verde"), card)
 	assert_true(card.contains("Comer: ¿?"), "its verb, what it does unknown: %s" % card)
 	assert_true(card.contains("Ni idea de qué es"), "the unknown note")
+	# la-ficha-entera: the note itself says "comida o veneno", whole now; the rest must not name either.
+	var rest: String = " ".join(card.split("\n")).replace("Ni idea de qué es: comida o   veneno", "")
+	assert_ne(rest, " ".join(card.split("\n")), "the note is whole: %s" % card)
 	for word: String in ["Salud", "Sed", "veneno", "manzanita", "Manzanillo"]:
-		assert_false(card.contains(word), "no %s on the card: %s" % [word, card])
+		assert_false(rest.contains(word), "no %s on the card: %s" % [word, card])
 	keeper.identify(&"manzanillo")
 	var named: String = _card(&"manzanillo")
 	assert_true(named.begins_with("Manzanillo"), named)
