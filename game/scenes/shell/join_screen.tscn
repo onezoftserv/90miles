@@ -36,7 +36,7 @@ horizontal_alignment = 1
 [node name="Hint" type="Label" parent="Panel/Rows"]
 layout_mode = 2
 theme_type_variation = &"PanelLabel"
-text = "IP del anfitrión (puerto opcional, :7777)"
+text = "Pega la invitación o escribe la IP"
 
 [node name="Address" type="LineEdit" parent="Panel/Rows"]
 unique_name_in_owner = true
@@ -54,6 +54,11 @@ autowrap_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
+
+[node name="Paste" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pegar"
 
 [node name="Connect" type="Button" parent="Panel/Rows/Buttons"]
 unique_name_in_owner = true

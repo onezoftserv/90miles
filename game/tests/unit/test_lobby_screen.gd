@@ -40,7 +40,7 @@ func test_the_host_sees_the_roster_and_the_start_button() -> void:
 	lobby.show_roster({5: "Papo", 1: "Yuni"} as Dictionary[int, String])
 	assert_eq(lobby.rows(), ["Yuni (anfitrión)", "Papo"] as Array[String], "the host first")
 	assert_true(lobby.start_button.visible)
-	assert_string_contains(lobby.note.text, "7777")
+	assert_string_contains(lobby.note.text, "la misma casa")
 	assert_false(lobby.waiting.visible)
 
 

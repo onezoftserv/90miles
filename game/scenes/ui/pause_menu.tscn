@@ -78,6 +78,12 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Mapa"
 
+[node name="Invite" type="Button" parent="Frame/Window/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Invitar"
+
 [node name="Settings" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2

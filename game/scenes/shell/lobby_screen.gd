@@ -32,7 +32,8 @@ const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn
 const ADDRESS_TEXT: String = "Para unirse: %s"
 const OTHER_ADDRESSES_TEXT: String = "Si no entran con esa: %s"
 const NO_NETWORK: String = "Esta computadora no está en ninguna red: nadie podrá unirse."
-const COPY_TEXT: String = "Copiar"
+const INVITE_SCENE: PackedScene = preload("res://scenes/shell/invite_screen.tscn")
+const COPY_TEXT: String = "Copiar invitación"
 const COPIED_TEXT: String = "Copiada"
 const MAX_OTHER_ADDRESSES: int = 2
 const OFICIO_TEXT: String = "Tu oficio: %s"
@@ -60,6 +61,8 @@ var settings: GameSettings = null:
 		_refresh_oficio()
 ## oficio-cierto: the oficio window while it is open, else null.
 var oficio_screen: OficioScreen = null
+## la-invitacion: the window for friends in other houses while it is open, else null.
+var invite_screen: InviteScreen = null
 ## la-pinta: the look window while it is open, else null.
 var pinta_screen: PintaScreen = null
 
@@ -68,6 +71,9 @@ var _opening: bool = false
 # What a friend types to join, and whether there are more addresses to try.
 var _spoken: String = ""
 var _has_others: bool = false
+# la-invitacion: this computer's address at home and the port opened, for the window about other houses.
+var _home_address: String = ""
+var _port: int = 0
 # How many seats are filled.
 var _aboard: int = 0
 
@@ -79,6 +85,7 @@ var _aboard: int = 0
 @onready var addresses: Label = %Addresses
 @onready var address_row: Control = %AddressRow
 @onready var copy_button: Button = %Copy
+@onready var invite_button: Button = %Invite
 @onready var other_addresses: Label = %OtherAddresses
 @onready var heading: Label = %Heading
 @onready var rematch_line: Label = %RematchLine
@@ -91,6 +98,7 @@ func _ready() -> void:
 	start_button.pressed.connect(start_requested.emit)
 	leave_button.pressed.connect(_on_leave)
 	copy_button.pressed.connect(_on_copy)
+	invite_button.pressed.connect(ask_invite)
 	rematch_line.text = REMATCH_LINE
 	rematch_line.visible = rematch
 	oficio_button.pressed.connect(ask_oficio)
@@ -101,7 +109,7 @@ func _ready() -> void:
 
 # Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that.
 func _unhandled_input(event: InputEvent) -> void:
-	if oficio_screen != null or pinta_screen != null:
+	if oficio_screen != null or pinta_screen != null or invite_screen != null:
 		return
 	if event.is_action_pressed(&"ui_cancel") and not is_host:
 		back_requested.emit()
@@ -140,10 +148,12 @@ func show_opening() -> void:
 		show_roster({} as Dictionary[int, String])
 
 
-## How a friend on the same network joins: `list` with the likeliest address first, which "Copiar"
-## puts on the clipboard, and the rest under it. `port` is named only when it is not the usual one.
+## How a friend on the same network joins: `list` with the likeliest address first, whose invitation
+## the button beside it copies, and the rest under it. `port` is named only when it is not the usual one.
 func set_addresses(list: PackedStringArray, port: int = NetPeers.DEFAULT_PORT) -> void:
 	_spoken = NetPeers.spoken_address(list[0], port) if not list.is_empty() else ""
+	_home_address = list[0] if not list.is_empty() else ""
+	_port = port
 	if not _spoken.is_empty():
 		addresses.text = Habla.t(ADDRESS_TEXT) % _spoken
 	else:
@@ -160,8 +170,27 @@ func set_addresses(list: PackedStringArray, port: int = NetPeers.DEFAULT_PORT) -
 
 
 func _on_copy() -> void:
-	DisplayServer.clipboard_set(_spoken)
+	DisplayServer.clipboard_set(NetPeers.invitation(_spoken))
 	copy_button.text = COPIED_TEXT
+
+
+## la-invitacion: opens the window about friends in other houses over the lobby.
+func ask_invite() -> void:
+	if invite_screen != null:
+		return
+	invite_screen = INVITE_SCENE.instantiate() as InviteScreen
+	add_child(invite_screen)
+	panel.visible = false
+	invite_screen.back_requested.connect(_on_invite_closed)
+	invite_screen.bind(settings, _port, _home_address)
+
+
+func _on_invite_closed() -> void:
+	panel.visible = true
+	if invite_screen != null:
+		invite_screen.queue_free()
+		invite_screen = null
+	invite_button.grab_focus()
 
 
 ## The filled seats' names, top to bottom.
@@ -285,6 +314,8 @@ func _refresh_role() -> void:
 	note.visible = host_view
 	address_row.visible = host_view and not addresses.text.is_empty()
 	other_addresses.visible = host_view and _has_others
+	# A backend with no port is joined by invite of its own: no router to open.
+	invite_button.visible = host_view and _port > 0 and not _spoken.is_empty()
 	waiting.visible = not host_view
 	leave_button.text = CLOSE_TEXT if host_view else LEAVE_TEXT
 	if _opening:

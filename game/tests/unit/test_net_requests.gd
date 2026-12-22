@@ -149,7 +149,7 @@ func test_enet_requests_are_ready_before_they_return() -> void:
 		assert_eq(NetManager.host_info().port, NetPeers.bound_port(hosting.peer))
 		assert_signal_emitted_with_parameters(NetManager, "hosted", [NetManager.host_info().port])
 		assert_eq(NetManager.lobby_note(),
-				"Eso vale en la misma red. Por internet, abre el puerto UDP %d en tu router y da tu IP pública." % NetManager.host_info().port)
+				"Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego.")
 	assert_null(NetManager.pending_request())
 	var joining := NetManager.request_join(NetJoinTarget.at_address("127.0.0.1", NOBODY_PORT))
 	assert_eq(joining.state, NetRequest.State.READY)
@@ -261,7 +261,7 @@ func test_a_join_nobody_answers_times_out() -> void:
 	assert_eq(request.state, NetRequest.State.FAILED)
 	assert_eq(request.reason, NetFailure.Reason.TIMED_OUT)
 	assert_eq(NetManager.last_failure, NetFailure.Reason.TIMED_OUT)
-	assert_eq(NetManager.failure_text(NetManager.last_failure), "Nadie respondió en esa dirección. Revisa la IP, que la partida esté abierta y que el cortafuegos del anfitrión deje pasar el juego.")
+	assert_eq(NetManager.failure_text(NetManager.last_failure), "Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora del anfitrión. Si están en casas distintas, pídele la invitación de «Desde otra casa».")
 	assert_true(_offline())
 	assert_has(fake.calls, "leave")
 
@@ -401,7 +401,7 @@ func test_failure_lines_and_the_lobby_note_come_from_the_table() -> void:
 	assert_eq(NetManager.lobby_note(), "", "no note while not hosting")
 	NetManager.host(0)
 	var port: int = NetManager.host_info().port
-	assert_eq(NetManager.lobby_note("en"), "That works on the same network. Over the internet, forward UDP port %d on your router and give your public IP." % port)
+	assert_eq(NetManager.lobby_note("en"), "That works in the same house. If Windows asks about the network, allow the game.")
 
 
 func test_an_outside_join_is_kept_until_taken() -> void:

@@ -11,6 +11,7 @@ const SCREENS: Dictionary[String, String] = {
 	"settings": "res://scenes/shell/settings_screen.tscn",
 	"join": "res://scenes/shell/join_screen.tscn",
 	"lobby": "res://scenes/shell/lobby_screen.tscn",
+	"invite": "res://scenes/shell/invite_screen.tscn",
 	"credits": "res://scenes/shell/credits_screen.tscn",
 	"summary": "res://scenes/shell/summary_screen.tscn",
 	"controls": "res://scenes/shell/controls_card.tscn",

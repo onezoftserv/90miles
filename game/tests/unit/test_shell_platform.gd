@@ -8,7 +8,7 @@ extends GutTest
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 var settings_path: String = UserTmp.path("test_shell_platform_settings.cfg")
 const NOBODY_PORT: int = 7999
-const ENET_NOTE: String = "Eso vale en la misma red. Por internet, abre el puerto UDP %d en tu router y da tu IP pública."
+const ENET_NOTE: String = "Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego."
 
 var _shells: Array[GameShell] = []
 var _held: Array[MultiplayerPeer] = []
@@ -263,7 +263,7 @@ func test_the_lobby_names_the_port_opened() -> void:
 	assert_not_null(info)
 	if info != null:
 		assert_eq(info.port, port)
-		assert_eq(lobby.note.text, ENET_NOTE % port, "the port actually opened")
+		assert_eq(lobby.note.text, ENET_NOTE)
 		var listed := LobbyScreen.ADDRESS_TEXT % NetPeers.spoken_address(info.addresses[0], port) if not info.addresses.is_empty() else LobbyScreen.NO_NETWORK
 		assert_eq(lobby.addresses.text, listed, "the addresses come from the backend")
 	assert_eq(lobby.rows(), ["Balsero (anfitrión)"] as Array[String])
