@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="4_status"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
 [ext_resource type="Texture2D" path="res://assets/art/endings/gorra.png" id="chair_icon"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
 
 [sub_resource type="Resource" id="Rule_wreck"]
 script = ExtResource("2_rule")
@@ -86,6 +87,32 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Condition_aboard"]
+script = ExtResource("9_condition")
+kind = 5
+ref_id = &"companion_tomas_alive"
+
+[sub_resource type="Resource" id="Role_beach_nino"]
+script = ExtResource("5_role")
+endings = Array[int]([4])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach"
+
+[sub_resource type="Resource" id="Role_alone"]
+script = ExtResource("5_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"alone"
+dialogue_state = &"ending_alone"
+
+[sub_resource type="Resource" id="Role_deck"]
+script = ExtResource("5_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("9_condition")]([SubResource("Condition_aboard")])
+slot = &"deck"
+dialogue_state = &"ending_deck"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Ochenta años, pescador de Cojímar. Se tiró en el noventa y cuatro y desde la base de Guantánamo viró por su madre; en el dos mil cinco lo devolvieron. Esta es la tercera. Lo encontraron sentado al lado de unos restos, contándole a nadie un cuento que empieza con un año."
@@ -97,7 +124,7 @@ dialogue_id = &"tomas_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_wreck"), SubResource("Rule_hull")])
 companion = SubResource("Companion_tomas")
 ending_flags = Array[StringName]([&"companion_tomas_alive", &"companion_tomas_left_behind", &"companion_tomas_stayed"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_wave"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_wave"), SubResource("Role_table"), SubResource("Role_beach_nino"), SubResource("Role_alone"), SubResource("Role_deck")])
 id = &"tomas"
 name_es = "El Viejo Tomás"
 name_en = "Old Tomás"

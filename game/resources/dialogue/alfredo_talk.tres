@@ -388,8 +388,44 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_alfredo_ending_beach_kid"]
+script = ExtResource("3_line")
+id = &"alfredo_ending_beach_kid"
+speaker_id = &"narrator"
+text_es = "El doctor Alfredo le toma el pulso a Yunior, después se lo toma él, y dice que los dos llegan a viejos."
+text_en = "Doctor Alfredo takes Yunior's pulse, then his own, and says the two of them will live to be old."
+
+[sub_resource type="Resource" id="State_ending_beach_kid"]
+script = ExtResource("2_state")
+state = &"ending_beach_kid"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_beach_kid")])
+
+[sub_resource type="Resource" id="Line_alfredo_ending_alone"]
+script = ExtResource("3_line")
+id = &"alfredo_ending_alone"
+speaker_id = &"narrator"
+text_es = "La muchacha de la caja es de Hialeah. Vas a decirle que conociste a un doctor de allá, y no te sale."
+text_en = "The girl at the register is from Hialeah. You start to tell her you knew a doctor from there, and it won't come out."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_alone")])
+
+[sub_resource type="Resource" id="Line_alfredo_ending_deck"]
+script = ExtResource("3_line")
+id = &"alfredo_ending_deck"
+speaker_id = &"narrator"
+text_es = "El doctor Alfredo le explica al oficial, en inglés, que él vive en Hialeah. «Vivía», le contesta el oficial, en español."
+text_en = "Doctor Alfredo explains to the officer, in English, that he lives in Hialeah. \"Lived,\" the officer answers, in Spanish."
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"alfredo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_dark"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_dark"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"alfredo_talk"

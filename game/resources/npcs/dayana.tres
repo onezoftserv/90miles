@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="6_status"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/status/splint_dayana.png" id="7_splint"]
 [ext_resource type="Texture2D" path="res://assets/art/items/aloe.png" id="chair_icon"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
 
 [sub_resource type="Resource" id="Rule_reef"]
 script = ExtResource("2_rule")
@@ -74,6 +75,39 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Condition_aboard"]
+script = ExtResource("9_condition")
+kind = 5
+ref_id = &"companion_dayana_alive"
+
+[sub_resource type="Resource" id="Role_pier"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 1
+slot = &"pier"
+dialogue_state = &"ending_calls"
+
+[sub_resource type="Resource" id="Role_beach_nino"]
+script = ExtResource("5_role")
+endings = Array[int]([4])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach_kid"
+
+[sub_resource type="Resource" id="Role_alone"]
+script = ExtResource("5_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"alone"
+dialogue_state = &"ending_alone"
+
+[sub_resource type="Resource" id="Role_deck"]
+script = ExtResource("5_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("9_condition")]([SubResource("Condition_aboard")])
+slot = &"deck"
+dialogue_state = &"ending_deck"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Una enfermera de veintinueve años, de Holguín, que se fue porque el salario le alcanzaba pa' ocho huevos. La encontraron en un cayo del arrecife con el tobillo partido, entablillándoselo ella misma."
@@ -85,7 +119,7 @@ dialogue_id = &"dayana_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_reef")])
 companion = SubResource("Companion_dayana")
 ending_flags = Array[StringName]([&"companion_dayana_alive", &"companion_dayana_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_phone"), SubResource("Role_chair"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_phone"), SubResource("Role_chair"), SubResource("Role_table"), SubResource("Role_pier"), SubResource("Role_beach_nino"), SubResource("Role_alone"), SubResource("Role_deck")])
 id = &"dayana"
 name_es = "Dayana"
 name_en = "Dayana"

@@ -270,8 +270,32 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_marisol_ending_alone"]
+script = ExtResource("3_line")
+id = &"marisol_ending_alone"
+speaker_id = &"narrator"
+text_es = "Compras un coco que no te hace falta y le marcas un buchito con la uña. Marisol tomaba así: por dos."
+text_en = "You buy a coconut you don't need and mark one sip on it with a fingernail. That's how Marisol drank: for two."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_alone")])
+
+[sub_resource type="Resource" id="Line_marisol_ending_deck"]
+script = ExtResource("3_line")
+id = &"marisol_ending_deck"
+speaker_id = &"narrator"
+text_es = "A Marisol le traen una silla y una frazada. «Tranquilo, polizón», le dice a la barriga. «A ti todavía no te vieron»."
+text_en = "They bring Marisol a chair and a blanket. \"Easy, stowaway,\" she tells her belly. \"They haven't spotted you yet.\""
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"marisol_talk"

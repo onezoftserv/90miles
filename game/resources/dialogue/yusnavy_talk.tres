@@ -284,8 +284,32 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_yusnavy_ending_alone"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_alone"
+speaker_id = &"narrator"
+text_es = "En el televisor de la gasolinera van por la novena. El que lanza es zurdo. No te quedas a ver quién gana."
+text_en = "The gas station TV is in the ninth inning. The pitcher is a lefty. You don't stay to see who wins."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_alone")])
+
+[sub_resource type="Resource" id="Line_yusnavy_ending_deck"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_deck"
+speaker_id = &"narrator"
+text_es = "Yusnavy saca la última piedra del bolsillo y se la tira a la raya de luces. Se queda corta. «Juego suspendío», dice."
+text_en = "Yusnavy takes the last stone out of his pocket and throws it at the line of lights. It falls short. \"Game suspended,\" he says."
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"yusnavy_talk"

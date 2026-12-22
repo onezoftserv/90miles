@@ -286,8 +286,32 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_papo_ending_alone"]
+script = ExtResource("3_line")
+id = &"papo_ending_alone"
+speaker_id = &"narrator"
+text_es = "En la gasolinera hay un carro que no arranca. Por poco dices que conoces a uno que en diez minutos lo deja nuevo."
+text_en = "A car at the gas station won't start. You almost say you know a man who'd have it good as new in ten minutes."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_alone")])
+
+[sub_resource type="Resource" id="Line_papo_ending_deck"]
+script = ExtResource("3_line")
+id = &"papo_ending_deck"
+speaker_id = &"narrator"
+text_es = "Papo le pega la oreja al motor del guardacostas. «Tiene una válvula cansada», dice. «Como to' el mundo aquí»."
+text_en = "Papo puts his ear to the cutter's engine. \"She's got a tired valve,\" he says. \"Like everyone here.\""
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"papo_talk"

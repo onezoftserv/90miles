@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
 [ext_resource type="Texture2D" path="res://assets/art/endings/tarjeta.png" id="chair_icon"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
 
 [sub_resource type="Resource" id="Rule_coast"]
 script = ExtResource("2_rule")
@@ -68,6 +69,39 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Condition_aboard"]
+script = ExtResource("9_condition")
+kind = 5
+ref_id = &"companion_el_chino_alive"
+
+[sub_resource type="Resource" id="Role_credits_l"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 1
+slot = &"credits"
+dialogue_state = &"ending_credits"
+
+[sub_resource type="Resource" id="Role_beach_nino"]
+script = ExtResource("5_role")
+endings = Array[int]([4])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach_kid"
+
+[sub_resource type="Resource" id="Role_alone"]
+script = ExtResource("5_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"alone"
+dialogue_state = &"ending_alone"
+
+[sub_resource type="Resource" id="Role_deck"]
+script = ExtResource("5_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("9_condition")]([SubResource("Condition_aboard")])
+slot = &"deck"
+dialogue_state = &"ending_deck"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Treinta y cuatro años, del Barrio Chino de La Habana: chino no es, el apodo es de la primaria. Vendía tarjetas de internet por la izquierda y se sabe to' las consignas, en broma. Lo encuentran agachado, escondido de la lancha: en la manigua del cayo de la costa o entre las raíces del manglar."
@@ -80,7 +114,7 @@ dialogue_id = &"el_chino_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_coast"), SubResource("Rule_hideout")])
 companion = SubResource("Companion_el_chino")
 ending_flags = Array[StringName]([&"companion_el_chino_alive", &"companion_el_chino_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_chair"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_chair"), SubResource("Role_table"), SubResource("Role_credits_l"), SubResource("Role_beach_nino"), SubResource("Role_alone"), SubResource("Role_deck")])
 id = &"el_chino"
 name_es = "El Chino"
 name_en = "El Chino"
