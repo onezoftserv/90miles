@@ -160,7 +160,7 @@ func test_the_feathers_are_a_tinder_and_never_a_fuel() -> void:
 	assert_true(item.uses.is_empty(), "no use of its own")
 	assert_true(item.pickup_effects.is_empty(), "no risk in taking it")
 	assert_true(item.description_es.contains("peste a pluma quemá"), "the stink, in the Cuban voice")
-	assert_true(item.description_en.contains("burnt-feather stink"))
+	assert_true(item.description_en.contains("burned-feather stink"))
 	assert_not_null(item.sprite, "its icon")
 	if item.sprite != null:
 		assert_eq(Vector2i(item.sprite.get_width(), item.sprite.get_height()), Vector2i(16, 16))

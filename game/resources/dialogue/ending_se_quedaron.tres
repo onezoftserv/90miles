@@ -79,7 +79,7 @@ script = ExtResource("3_dl")
 id = &"ending_se_quedaron_hint"
 speaker_id = &"narrator"
 text_es = "En el cayo del ciclón hay una silla vacía. Espera a que pase el huracán y duerme en esa casa."
-text_en = "On the hurricane key there is an empty chair. Wait out the hurricane and sleep in that house."
+text_en = "On the storm cay there's an empty chair. Wait out the hurricane and sleep in that house."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")

@@ -17,14 +17,14 @@ guaranteed = true
 starter_poi_id = &"lighthouse_dock"
 starter_required = true
 hint_es = "Al bote del muelle le faltan los remos. Achícalo y tállale dos de madera dura, o ponle un remo pala; la madera anda tirá por el cayo."
-hint_en = "The rowboat at the dock has no oars. Bail it and shape two from hardwood, or give it a shovel oar; the hardwood lies about the key."
+hint_en = "The rowboat at the dock has no oars. Bail it and shape two from hardwood, or give it a shovel oar; the hardwood lies around the cay."
 
 [sub_resource type="Resource" id="Resource_gulf_stream"]
 script = ExtResource("2_route")
 route_id = &"gulf_stream"
 weight = 1.5
 hint_es = "Desde el faro se ve la raya oscura de la corriente. La brújula y las cartas andan por el cayo; con un maestro o con mar en el cuerpo, la corriente te lleva rápido."
-hint_en = "From the lighthouse you can see the dark line of the current. The compass and the charts are somewhere on the key; with a Maestro or sea behind you, the current takes you fast."
+hint_en = "From the lighthouse you can see the dark line of the current. The compass and the charts are somewhere on the cay; with a Maestro or sea behind you, the current takes you fast."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
@@ -36,7 +36,7 @@ hint_en = "The fishing boat passes at night, early and before dawn, and steers b
 script = ExtResource("2_route")
 route_id = &"dolphins"
 hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
-hint_en = "At dawn, if it is clear, the dolphins pass the shore by the raft."
+hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
 
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
@@ -93,11 +93,11 @@ broken_poi_ids = Array[StringName]([&"lighthouse_well"])
 script = ExtResource("1_chain")
 id = &"lighthouse_caridad"
 name_es = "El cayo del faro"
-name_en = "The lighthouse key"
+name_en = "The lighthouse cay"
 short_name_es = "Faro"
 short_name_en = "Lighthouse"
 description_es = "Un faro español de 1859, apagao desde el 91, con la casa del farero al lado, un pozo y un muelle viejo. El que pasa por aquí raya su nombre en la pared. Es el último resuello antes del mar grande."
-description_en = "A Spanish lighthouse from 1859, dark since '91, with the keeper's house beside it, a well and an old dock. Whoever passes through scratches their name on the wall. It is the last breath before the open sea."
+description_en = "A Spanish lighthouse from 1859, dark since '91, with the keeper's house beside it, a well and an old dock. Whoever passes through scratches their name on the wall. It's the last breath before the open sea."
 family = 5
 distance_band = 1
 fixed_slot = 0

@@ -86,7 +86,7 @@ script = ExtResource("3_line")
 id = &"caridad_greet_1"
 speaker_id = &"caridad"
 text_es = "Pasen, pasen, que el sol de este cayo no perdona. Yo soy Caridad. Aquí me dicen la del faro, aunque el faro no prende desde el noventa y uno."
-text_en = "Come in, come in, the sun on this key forgives nobody. I am Caridad. Here they call me the lighthouse woman, though the light has not burned since ninety-one."
+text_en = "Come in, come in, the sun on this cay forgives nobody. I am Caridad. Here they call me the lighthouse woman, though the light has not burned since ninety-one."
 
 [sub_resource type="Resource" id="Line_caridad_greet_2"]
 script = ExtResource("3_line")
@@ -136,7 +136,7 @@ script = ExtResource("3_line")
 id = &"caridad_chat_2"
 speaker_id = &"caridad"
 text_es = "No se dice «pa'llá», se dice «para allá». ¡Mira que tú eres bruto! Y ese nudo tampoco: así se suelta con la primera ola."
-text_en = "It is not \"pa'llá\", it is \"para allá\". ¡Mira que tú eres bruto! And that knot is wrong too: it slips with the first wave."
+text_en = "It is not \"pa'llá,\" it is \"para allá.\" ¡Mira que tú eres bruto! And that knot is wrong too: it slips with the first wave."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_caridad_chat_3"]
@@ -151,14 +151,14 @@ script = ExtResource("3_line")
 id = &"caridad_chat_4"
 speaker_id = &"caridad"
 text_es = "«Honrar, honra», también es de Martí. Yo honré a mi hermano y me costó la academia. Lo volvería a hacer, pero más temprano."
-text_en = "\"To honour is to be honoured\": Martí again. I honoured my brother and it cost me the academy. I would do it again, only sooner."
+text_en = "\"To honor is to be honored\": Martí again. I honored my brother and it cost me the academy. I would do it again, only sooner."
 
 [sub_resource type="Resource" id="Line_caridad_chat_5"]
 script = ExtResource("3_line")
 id = &"caridad_chat_5"
 speaker_id = &"caridad"
 text_es = "Uno de los muchachos de la lancha fue alumno mío. De noche apaga el reflector frente al cayo y sigue. El as de guía nunca lo aprendió; eso, sí."
-text_en = "One of the boys on the patrol boat was my student. At night he turns off the searchlight by the key and goes on. The bowline he never learned; that, he did."
+text_en = "One of the boys on the patrol boat was my student. At night he turns off the searchlight by the cay and goes on. The bowline he never learned; that, he did."
 emotion = 7
 
 [sub_resource type="Resource" id="State_03_chat"]
@@ -218,14 +218,14 @@ script = ExtResource("3_line")
 id = &"caridad_el_queroseno_active_2"
 speaker_id = &"caridad"
 text_es = "Sin queroseno no hay faro, y sin faro el estrecho es un cuarto oscuro con la puerta cerrada."
-text_en = "No kerosene, no lighthouse, and without the lighthouse the strait is a dark room with the door shut."
+text_en = "No kerosene, no lighthouse, and without the lighthouse the Straits are a dark room with the door shut."
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_active_3"]
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_active_3"
 speaker_id = &"caridad"
 text_es = "Pesan, ya lo sé. Pero los quiero los dos juntos: una lámpara no se prende a plazos."
-text_en = "They are heavy, I know. But I want both together: nobody lights a lamp in instalments."
+text_en = "They are heavy, I know. But I want both together: nobody lights a lamp in installments."
 emotion = 5
 
 [sub_resource type="Resource" id="State_06_caridad_el_queroseno_active"]
@@ -347,7 +347,7 @@ script = ExtResource("3_line")
 id = &"caridad_la_carta_offer_2"
 speaker_id = &"caridad"
 text_es = "Vive en Hialeah. Le escribí una carta hace años y nunca encontré quién se la llevara. El correo de aquí abre las cartas; el de allá, por lo menos, las entrega."
-text_en = "He lives in Hialeah. I wrote him a letter years ago and never found anyone to carry it. The post here opens letters; the one over there at least delivers them."
+text_en = "He lives in Hialeah. I wrote him a letter years ago and never found anyone to carry it. The mail here opens letters; the one over there at least delivers them."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_offer_3"]
@@ -413,7 +413,7 @@ script = ExtResource("3_line")
 id = &"caridad_la_carta_done_alfredo_1"
 speaker_id = &"caridad"
 text_es = "Aquí está. Sobre amarillo, cerrado con goma de la de antes: «Sr. Octavio Valdés, Hialeah». No la abran."
-text_en = "Here it is. A yellow envelope, sealed with the old kind of glue: \"Mr. Octavio Valdés, Hialeah\". Do not open it."
+text_en = "Here it is. A yellow envelope, sealed with the old kind of glue: \"Mr. Octavio Valdés, Hialeah.\" Do not open it."
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_done_alfredo_2"]
 script = ExtResource("3_line")
@@ -716,7 +716,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_credits_todos"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, Caridad apagó la lámpara cuando aclaró. Esa noche había pasado una balsa entera, sin que faltara nadie."
-text_en = "On the lighthouse key, Caridad put out the lamp at first light. That night a whole raft had gone by, with nobody missing."
+text_en = "On the lighthouse cay, Caridad put out the lamp at first light. That night a whole raft had gone by, with nobody missing."
 emotion = 1
 
 [sub_resource type="Resource" id="State_33_ending_credits_todos"]
@@ -729,7 +729,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_credits_los_que_llegamos"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, Caridad dejó la lámpara prendida hasta el mediodía, por si alguien seguía en el agua."
-text_en = "On the lighthouse key, Caridad left the lamp burning until noon, in case someone was still out on the water."
+text_en = "On the lighthouse cay, Caridad left the lamp burning until noon, in case someone was still out on the water."
 emotion = 2
 
 [sub_resource type="Resource" id="State_34_ending_credits_los_que_llegamos"]
@@ -742,7 +742,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_credits_solo"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, Caridad vio cruzar una sola lucecita y le habló toda la noche, como a un alumno que se sienta al fondo."
-text_en = "On the lighthouse key, Caridad watched one small light cross and talked to it all night, like a student who sits at the back."
+text_en = "On the lighthouse cay, Caridad watched one small light cross and talked to it all night, like a student who sits at the back."
 emotion = 7
 
 [sub_resource type="Resource" id="State_35_ending_credits_solo"]
@@ -755,7 +755,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_credits_devuelto"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, Caridad vio pasar la lancha de vuelta, con ustedes en la cubierta. A la noche siguiente prendió la lámpara otra vez, pa' los próximos."
-text_en = "On the lighthouse key, Caridad watched the patrol boat go back with you on deck. The next night she lit the lamp again, for the next ones."
+text_en = "On the lighthouse cay, Caridad watched the patrol boat go back with you on deck. The next night she lit the lamp again, for the next ones."
 emotion = 2
 
 [sub_resource type="Resource" id="State_36_ending_credits_devuelto"]
@@ -768,7 +768,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_credits_el_nino"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, Caridad le contó a la lámpara que esa noche había pasado un niño. Fue la primera vez en treinta años que la apagó sonriendo."
-text_en = "On the lighthouse key, Caridad told the lamp a child had gone by that night. For the first time in thirty years, she put it out smiling."
+text_en = "On the lighthouse cay, Caridad told the lamp a child had gone by that night. For the first time in thirty years, she put it out smiling."
 emotion = 1
 
 [sub_resource type="Resource" id="State_37_ending_credits_el_nino"]
@@ -794,7 +794,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_letter_kept"
 speaker_id = &"narrator"
 text_es = "En Hialeah, una vecina de Octavio recibió la carta, se persignó y la guardó en una gaveta sin abrirla. Hay cartas que se cuidan solas."
-text_en = "In Hialeah, a neighbour of Octavio's took the letter, crossed herself and put it in a drawer unopened. Some letters look after themselves."
+text_en = "In Hialeah, a neighbor of Octavio's took the letter, crossed herself and put it in a drawer unopened. Some letters look after themselves."
 emotion = 7
 
 [sub_resource type="Resource" id="State_39_ending_letter_kept"]
@@ -820,7 +820,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_lamp_unkept"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, la lámpara alumbró cinco noches sin nadie que la cuidara. A la sexta, uno que iba de paso le echó otro bidón."
-text_en = "On the lighthouse key, the lamp burned five nights with nobody to tend it. On the sixth, someone passing through gave it another jug."
+text_en = "On the lighthouse cay, the lamp burned five nights with nobody to tend it. On the sixth, someone passing through gave it another drum."
 emotion = 7
 
 [sub_resource type="Resource" id="State_41_ending_lamp_unkept"]
@@ -846,7 +846,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_letter_found"
 speaker_id = &"narrator"
 text_es = "En Hialeah llegó una carta de una hermana muerta a un hermano muerto. Una vecina la puso en la tumba, con una piedra encima, pa' que no se volara."
-text_en = "In Hialeah, a letter came from a dead sister to a dead brother. A neighbour laid it on the grave with a stone on top, so it wouldn't blow away."
+text_en = "In Hialeah, a letter came from a dead sister to a dead brother. A neighbor laid it on the grave with a stone on top, so it wouldn't blow away."
 emotion = 7
 
 [sub_resource type="Resource" id="State_43_ending_letter_found"]

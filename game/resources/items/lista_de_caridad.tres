@@ -35,7 +35,7 @@ id = &"la_ultima"
 heading_es = "Esta semana"
 heading_en = "This week"
 body_es = "Ya no puedo con la escalera. La lámpara está limpia, arriba en la torre: con un bidón alumbra cinco noches. La carta de Octavio está aquí. Úsenlas bien las dos."
-body_en = "I can't manage the stairs any more. The lamp is clean, up in the tower: one jug gives it five nights. Octavio's letter is here. Make good use of both."
+body_en = "I can no longer manage the stairs. The lamp is clean, up in the tower: one drum gives it five nights. Octavio's letter is here. Make good use of both."
 
 [sub_resource type="Resource" id="Use_read"]
 script = ExtResource("3_use")
@@ -51,7 +51,7 @@ entries = Array[ExtResource("2_entry")]([SubResource("Entry_noventa_y_uno"), Sub
 generation = 0
 sprite = ExtResource("icon")
 description_es = "Una libreta de guardia, azul, con esquineras rojas y letra de maestra. Son balsas: fecha, cuántos iban y si llevaban luz. Treinta años de balsas, sin una falta."
-description_en = "A blue watch log with red corners, in a teacher's hand. It is rafts: the date, how many aboard and whether they had a light. Thirty years of rafts, without one spelling mistake."
+description_en = "A blue watch log with red corners, in a teacher's hand. It lists rafts: the date, how many aboard and whether they had a light. Thirty years of rafts, without one spelling mistake."
 category = 8
 tags = Array[int]([8])
 short_name_es = "lista"

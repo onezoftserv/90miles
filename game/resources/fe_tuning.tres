@@ -16,4 +16,4 @@ light_gap_px = 6.0
 flicker_hz = 7.0
 flicker_lit_share = 0.6
 notice_es = "Esas luces no se acercan na'. Las de verdad no parpadean."
-notice_en = "Those lights are not getting any closer. The real ones do not flicker."
+notice_en = "Those lights aren't getting any closer. Real ones don't flicker."

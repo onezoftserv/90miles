@@ -10,7 +10,7 @@ script = ExtResource("3_line")
 id = &"el_chino_greet_1"
 speaker_id = &"el_chino"
 text_es = "¡Shhh! Agáchate, socio, agáchate. La lancha pasó dos veces ya. ¿Tú tienes cara de chivato? No, tú tienes cara de balsero. Bien."
-text_en = "Shhh! Get down, socio, get down. The launch went by twice already. You got a snitch's face? No, you got a balsero's face. Good."
+text_en = "Shhh! Get down, socio, get down. The patrol boat went by twice already. You got a snitch's face? No, you got a balsero's face. Good."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_el_chino_greet_2"]
@@ -18,7 +18,7 @@ script = ExtResource("3_line")
 id = &"el_chino_greet_2"
 speaker_id = &"el_chino"
 text_es = "Me dicen el Chino. Chino no soy: del Barrio Chino, que no es lo mismo. Desde la primaria, socio, y ya no hay quien me lo quite."
-text_en = "They call me el Chino. I'm not Chinese: from Chinatown, not the same thing. Since grade school, socio, and nobody can take it off me now."
+text_en = "They call me El Chino. I'm not Chinese: from Chinatown, not the same thing. Since grade school, socio, and nobody can take it off me now."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_chino_greet_3"]
@@ -26,7 +26,7 @@ script = ExtResource("3_line")
 id = &"el_chino_greet_3"
 speaker_id = &"el_chino"
 text_es = "Yo vendía tarjetas de internet en el parque, por la izquierda. «¡Conectados con la Revolución!», decía el cartel. Conectados una hora, socio, y si había corriente."
-text_en = "I sold internet cards in the park, under the table. 'Connected with the Revolution!' said the sign. Connected for an hour, socio, if there was power."
+text_en = "I sold internet cards in the park, under the table. \"Connected with the Revolution!\" said the sign. Connected for an hour, socio, if there was power."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet"]
@@ -44,7 +44,7 @@ script = ExtResource("3_line")
 id = &"el_chino_greet_roots_1"
 speaker_id = &"el_chino"
 text_es = "¡Shhh! Agáchate, socio, métete en el mangle. La lancha subió por el caño dos veces ya, y entre estas raíces no me ve ni el satélite. ¿Tú tienes cara de chivato? No, tú tienes cara de balsero. Bien."
-text_en = "Shhh! Get down, socio, get into the mangrove. The launch came up the channel twice already, and in these roots not even the satellite can see me. You got a snitch's face? No, you got a balsero's face. Good."
+text_en = "Shhh! Get down, socio, get into the mangrove. The patrol boat came up the channel twice already, and in these roots not even the satellite can see me. You got a snitch's face? No, you got a balsero's face. Good."
 emotion = 4
 
 [sub_resource type="Resource" id="State_greet_roots"]
@@ -84,7 +84,7 @@ script = ExtResource("3_line")
 id = &"el_chino_chat_1"
 speaker_id = &"el_chino"
 text_es = "«Navegar es tarea de todos». Eso lo pintaron en un muro del Malecón, socio. Y míranos: aquí 'tamos, cumpliendo."
-text_en = "'Sailing is everyone's task.' They painted that on a Malecón wall, socio. And look at us: doing our part."
+text_en = "\"Sailing is everyone's task.\" They painted that on a Malecón wall, socio. And look at us: doing our part."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_chino_chat_2"]
@@ -92,7 +92,7 @@ script = ExtResource("3_line")
 id = &"el_chino_chat_2"
 speaker_id = &"el_chino"
 text_es = "Agáchate en la manigua y no te muevas. La lancha mira lo que se mueve, igualito que el CDR."
-text_en = "Crouch in the brush and don't move. The launch watches whatever moves, just like the block committee."
+text_en = "Crouch in the brush and don't move. The patrol boat watches whatever moves, just like the block committee."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_chino_chat_3"]
@@ -130,9 +130,9 @@ script = ExtResource("3_line")
 id = &"el_chino_fire_2"
 speaker_id = &"el_chino"
 text_es = "Una candela de noche es un cartel que dice «aquí 'tán». Coño, apágala."
-text_en = "A fire at night is a sign that says 'here they are.' Coño, put it out."
+text_en = "A fire at night is a sign that says \"here they are.\" Coño, put it out."
 text_es_soft = "Una candela de noche es un cartel que dice «aquí 'tán». Ay, apágala."
-text_en_soft = "A fire at night is a sign that says 'here they are.' Come on, put it out."
+text_en_soft = "A fire at night is a sign that says \"here they are.\" Come on, put it out."
 emotion = 3
 
 [sub_resource type="Resource" id="State_fire_afraid"]
@@ -146,7 +146,7 @@ script = ExtResource("3_line")
 id = &"el_chino_ending_credits_1"
 speaker_id = &"narrator"
 text_es = "Y el Chino, que no se calla ni en tierra firme, lo cuenta to' de un tirón: «Noventa millas, socio. Sin tarjeta, sin wifi, sin permiso. Conectados de verdad»."
-text_en = "And el Chino, who won't shut up even on dry land, tells it all in one breath: 'Ninety miles, socio. No card, no wifi, no permit. Connected for real.'"
+text_en = "And El Chino, who won't shut up even on dry land, tells it all in one breath: \"Ninety miles, socio. No card, no wifi, no permit. Connected for real.\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_el_chino_ending_credits_2"]
@@ -210,7 +210,7 @@ script = ExtResource("3_line")
 id = &"el_chino_flask_empty_1"
 speaker_id = &"el_chino"
 text_es = "Me quedé seco, socio. Sin agua ni el Chino tiene señal."
-text_en = "I've run dry, socio. Without water even el Chino gets no signal."
+text_en = "I've run dry, socio. Without water even El Chino gets no signal."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_el_chino_flask_empty_2"]
@@ -257,7 +257,7 @@ script = ExtResource("3_line")
 id = &"el_chino_hungry_2"
 speaker_id = &"el_chino"
 text_es = "«La canasta básica está garantizada», decía el cartel. Garantízame algo tú, socio, que me muero."
-text_en = "'The basic food basket is guaranteed,' said the sign. You guarantee me something, socio, I'm dying here."
+text_en = "\"The basic food basket is guaranteed,\" said the sign. You guarantee me something, socio, I'm dying here."
 emotion = 6
 
 [sub_resource type="Resource" id="State_hungry"]

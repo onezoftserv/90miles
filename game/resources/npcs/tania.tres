@@ -62,7 +62,7 @@ dialogue_state = &"ending_table"
 [resource]
 script = ExtResource("1_npc")
 description_es = "Veintisiete años, bloguera. Escribía de las colas y los apagones hasta que le tocaron la puerta. La encontraron escondida en la garita del cayo de la costa, escribiendo en las paredes la hora de cada vuelta de la lancha."
-description_en = "Twenty-seven, a blogger. She wrote about the queues and the blackouts until someone knocked on her door. Found hiding in the guard post on the coast cay, writing the time of every round of the launch on the walls."
+description_en = "Twenty-seven, a blogger. She wrote about the lines and the blackouts until someone knocked on her door. Found hiding in the guard post on the coast cay, writing the time of every round of the patrol boat on the walls."
 category = 1
 age = 27
 dialogue_mode = 1

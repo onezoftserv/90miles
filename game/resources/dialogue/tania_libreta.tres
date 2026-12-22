@@ -9,7 +9,7 @@ script = ExtResource("3_line")
 id = &"tania_libreta_1"
 speaker_id = &"player"
 text_es = "Tania. Bloguera. Habla en hashtags y apunta a qué hora pasa la lancha."
-text_en = "Tania. Blogger. Talks in hashtags and writes down when the launch goes by."
+text_en = "Tania. Blogger. Talks in hashtags and writes down when the patrol boat goes by."
 
 [sub_resource type="Resource" id="Line_tania_libreta_2"]
 script = ExtResource("3_line")

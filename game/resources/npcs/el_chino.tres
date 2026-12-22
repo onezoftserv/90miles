@@ -71,7 +71,7 @@ dialogue_state = &"ending_table"
 [resource]
 script = ExtResource("1_npc")
 description_es = "Treinta y cuatro años, del Barrio Chino de La Habana: chino no es, el apodo es de la primaria. Vendía tarjetas de internet por la izquierda y se sabe to' las consignas, en broma. Lo encuentran agachado, escondido de la lancha: en la manigua del cayo de la costa o entre las raíces del manglar."
-description_en = "Thirty-four, from Havana's Chinatown: he isn't Chinese, the nickname is from grade school. Sold black-market internet cards and knows every slogan, as a joke. Found crouched, hiding from the launch: in the brush of the coast cay or among the mangrove's roots."
+description_en = "Thirty-four, from Havana's Chinatown: he isn't Chinese, the nickname is from grade school. Sold black-market internet cards and knows every slogan, as a joke. Found crouched, hiding from the patrol boat: in the brush of the coast cay or among the mangrove's roots."
 category = 1
 age = 34
 shows_smoke = false

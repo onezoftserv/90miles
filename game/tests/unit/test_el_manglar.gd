@@ -70,7 +70,7 @@ func test_the_chain_is_the_mangrove_family_in_the_mid_band() -> void:
 	assert_true(chain.terrain_features.has(DataEnums.TerrainFeature.CHANNELS))
 	assert_true(chain.terrain_features.has(DataEnums.TerrainFeature.SAND_SPIT))
 	assert_eq(chain.name_es, "El cayo del manglar")
-	assert_eq(chain.name_en, "The mangrove key")
+	assert_eq(chain.name_en, "The mangrove cay")
 	assert_eq(chain.signature_poi_id, &"lancha_turistica")
 	for id: StringName in POIS:
 		assert_not_null(catalog.get_entry(&"pois", id), "%s loads" % id)

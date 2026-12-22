@@ -36,7 +36,7 @@ script = ExtResource("3_line")
 id = &"eusebio_demand_1"
 speaker_id = &"eusebio"
 text_es = "Sin detallito no hay miopía, compañero. Y el día se va."
-text_en = "No little something, no short sight, compañero. And the day is going."
+text_en = "No little something, no bad eyesight, compañero. And the day is going."
 
 [sub_resource type="Resource" id="Line_eusebio_demand_2"]
 script = ExtResource("3_line")
@@ -51,7 +51,7 @@ script = ExtResource("3_line")
 id = &"eusebio_demand_3"
 speaker_id = &"eusebio"
 text_es = "Trae en la mano algo que valga, que con las manos vacías yo veo clarito."
-text_en = "Hold out something of worth, because with empty hands I see perfectly."
+text_en = "Bring me something worth having, because empty hands I see perfectly."
 
 [sub_resource type="Resource" id="State_demand"]
 script = ExtResource("2_state")
@@ -72,7 +72,7 @@ script = ExtResource("3_line")
 id = &"eusebio_paid_2"
 speaker_id = &"eusebio"
 text_es = "Hasta mañana, compañero. La miopía se me cura con el sol que sale."
-text_en = "Until tomorrow, compañero. My short sight clears up with the rising sun."
+text_en = "Until tomorrow, compañero. My eyesight comes back when the sun comes up."
 
 [sub_resource type="Resource" id="State_paid"]
 script = ExtResource("2_state")
@@ -84,7 +84,7 @@ script = ExtResource("3_line")
 id = &"eusebio_chat_paid_1"
 speaker_id = &"eusebio"
 text_es = "Aquí no ha pasa'o na'. En el informe pongo: sin novedad en el cayo."
-text_en = "Nothing has happened here. In the report I'll put: nothing to report on the cayo."
+text_en = "Nothing has happened here. In the report I'll put: nothing to report on the cay."
 
 [sub_resource type="Resource" id="Line_eusebio_chat_paid_2"]
 script = ExtResource("3_line")
@@ -165,7 +165,7 @@ script = ExtResource("3_line")
 id = &"eusebio_call_inform_1"
 speaker_id = &"eusebio"
 text_es = "¡Guardia! ¡Se informa de movimiento sospechoso en el cayo!"
-text_en = "Guard! Reporting suspicious movement on the cayo!"
+text_en = "Guard! Reporting suspicious movement on the cay!"
 
 [sub_resource type="Resource" id="State_call_inform"]
 script = ExtResource("2_state")

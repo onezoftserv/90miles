@@ -148,7 +148,7 @@ func test_the_words_are_in_the_hud_text() -> void:
 	assert_eq(text.prompt_verbs[&"nevera_close"][0], "Cerrar")
 	assert_eq(text.prompt_labels[&"nevera_close"][0], "la nevera")
 	assert_eq(text.refusal(&"nevera_no_room", "es"), "No te cabe na' de lo que hay en la nevera.")
-	assert_eq(text.refusal(&"nevera_no_room", "en"), "Nothing in the cooler fits on you.")
+	assert_eq(text.refusal(&"nevera_no_room", "en"), "You have no room for what's in the cooler.")
 	assert_eq(text.prompt_verbs[&"pick_up"][0], "Recoger")
 
 

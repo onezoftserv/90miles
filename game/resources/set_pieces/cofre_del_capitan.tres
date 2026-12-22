@@ -17,7 +17,7 @@ label_es = "Los prismáticos: pa' ver la próxima cayería"
 label_en = "The binoculars: to see the next cay"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_prismaticos")])
 outcome_es = "Los prismáticos. Las otras dos gavetas hicieron clac: el capitán no comparte ni muerto."
-outcome_en = "The binoculars. The other two drawers went clack: not even dead does the captain share."
+outcome_en = "The binoculars. The other two drawers went clack: even dead, the captain doesn't share."
 
 [sub_resource type="Resource" id="Effect_atarraya"]
 script = ExtResource("3_effect")

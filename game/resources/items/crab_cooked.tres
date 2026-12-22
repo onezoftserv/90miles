@@ -20,7 +20,7 @@ effects = Array[ExtResource("1_orjuj")]([SubResource("Resource_h707o")])
 [resource]
 script = ExtResource("3_uciwf")
 description_es = "Cangrejo asado en la candela. Rojo, caliente y sin sorpresas. Eso sí, hay que pelearlo pa' sacarle la carne."
-description_en = "Crab roasted over the candela. Red, hot and no surprises. You do have to fight it to get the meat out."
+description_en = "Crab roasted over the fire. Red, hot and no surprises. You do have to fight it to get the meat out."
 sprite = ExtResource("4_fpjf3")
 category = 1
 tags = Array[int]([0, 14])

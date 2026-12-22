@@ -19,9 +19,9 @@ const FONT_PX: int = 8
 ## How much larger than its kind the boss is drawn.
 const BOSS_SCALE: float = 1.6
 const LINES: Dictionary[StringName, Array] = {
-	&"hunting": ["Ronda el cayo: sigue la balsa que sale", "It circles the cay: it follows a raft out"],
-	&"driven": ["Se fue mar afuera... por ahora", "It went out to sea... for now"],
-	&"enraged": ["¡Está brava!", "It is enraged!"],
+	&"hunting": ["Ronda el cayo: sigue la balsa que sale", "It circles the cay: it'll follow any raft that leaves"],
+	&"driven": ["Se fue mar afuera... por ahora", "Gone out to sea... for now"],
+	&"enraged": ["¡Está brava!", "It's furious!"],
 }
 
 ## What is drawn now (tests read these).

@@ -13,7 +13,7 @@ spends_use = false
 [resource]
 script = ExtResource("1_item")
 description_es = "Un trapo amarrao con soga y cuatro nudos, con lo tuyo adentro. Ni la gaviota ni el cangrejo ni el ladrón de noche la abren, y si se va al agua, flota. Lo de comer se pone viejo igual: el trapo no es nevera. Pa' sacar algo hay que abrirla, y la soga se queda en los nudos."
-description_en = "A rag tied with rope and four knots, with your things inside. No gull, crab or night thief opens it, and if it goes in the water, it floats. Food still goes off the same: a rag is no fridge. To get anything out you open it, and the rope stays in the knots."
+description_en = "A rag tied with rope and four knots, with your things inside. No gull, crab or night thief opens it, and if it goes in the water, it floats. Food still spoils all the same: a rag is no fridge. To get anything out you open it, and the rope stays in the knots."
 sprite = ExtResource("icon")
 category = 4
 tags = Array[int]([9])
