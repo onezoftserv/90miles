@@ -8,6 +8,8 @@ extends Node
 ## prints the raft's integrity and lateral position at each capture, and quits.
 ##   godot --path game res://tests/manual/capture_crossing_gameplay.tscn [-- --out=<dir>]
 ## Writes <dir>/gameplay_<name>.png (default dir: user://crossing_gameplay_captures).
+## With `--sea` it saves the waterspout and the sargassum instead, ahead of the raft, beside it and
+## past it, and a long line spoken aboard.
 ## With `rolled` set (capture_crossing_timeline.tscn) it keeps the shell's rolled plan instead, rides
 ## it idle and prints the timeline second by second: what is on the sea and the rider's choices then
 ## (crossing-gameplay task 9.2), and the longest gap between decisions outside a squall's blow.
@@ -21,6 +23,7 @@ const K := CrossingBeat.Kind
 @export var rolled: bool = false
 
 var _out_dir: String = ProjectSettings.globalize_path("user://crossing_gameplay_captures")
+var _sea: bool = false
 var _crossing: Crossing
 var _body: PlayerBody
 
@@ -29,6 +32,7 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")
+		_sea = _sea or arg == "--sea"
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	WeatherManager.stop()
 	var config := ConfigFile.new()
@@ -53,6 +57,15 @@ func _ready() -> void:
 		return
 	if rolled:
 		await _timeline()
+		get_tree().quit()
+		return
+	if _sea:
+		for shot: int in [2, 4, 6, 8, 10, 12]:
+			await _until(float(shot) - 0.5)
+			if shot == 12:
+				session.show_bubble(_body, "Compay, eso que viene ahí no es una nube: es el mar subiendo pa'l cielo. Rema y no mires pa' atrás.")
+			await _until(float(shot))
+			_save("sea_%02d" % shot)
 		get_tree().quit()
 		return
 	await _until(4.5)
@@ -116,6 +129,13 @@ func _launch_raft(session: CoopSession) -> Crossing:
 			CrossingBeat.create(24.0, K.ROCK, -3),
 			CrossingBeat.create(24.0, K.ROCK, 7),
 		]
+		if _sea:
+			beats = [
+				CrossingBeat.create(6.0, K.DEBRIS, -6, CrossingBeat.SARGASSUM),
+				CrossingBeat.create(7.0, K.ROCK, 4, CrossingBeat.WATERSPOUT),
+				CrossingBeat.create(11.0, K.DEBRIS, 6, CrossingBeat.SARGASSUM),
+				CrossingBeat.create(12.0, K.ROCK, -4, CrossingBeat.WATERSPOUT),
+			]
 		crossing.plan = CrossingPlan.create(30.0, beats)
 	return crossing
 
