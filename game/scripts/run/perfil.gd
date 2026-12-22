@@ -42,7 +42,16 @@ const MAX_PLANTS: int = 32
 ## la-bitacora: the last runs, newest first: {number, islands, days, landed, end} ("end" is how the
 ## run ended, as the summary said it; the key is not "cause", which la-cruz keeps out of the file).
 const BITACORA_SECTION: String = "bitacora"
-const MAX_LOG: int = 8
+## la-bitacora-larga: the Recuerdos page shows the newest few; the rest is kept for later versions (v2's daily
+## run and its records), which cannot ask for what was never written.
+const MAX_LOG: int = 100
+## la-bitacora-larga: what a run's entry also says when it is known (`RecuerdosKeeper.log_details`), whole
+## numbers from 0 up and short texts:
+##   at: when it ended (seconds since 1970, UTC); version: the game's; oficio: this peer's player's;
+##   party: how many players the summary listed; level: the Experiencia level it was played at;
+##   seconds: how long it lasted; mile: the furthest from Cuba the party got.
+const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
+const LOG_TEXTS: Array[String] = ["version", "oficio"]
 ## A sanity bound on a cause label read from the file.
 const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
@@ -257,7 +266,20 @@ static func _log_entry(raw: Variant) -> Dictionary:
 		entry["ending"] = (d["ending"] as String).left(MAX_COUNT_KEY)
 	if d.get("run") is int:
 		entry["run"] = d["run"]
+	entry.merge(_log_details(d))
 	return entry
+
+
+# la-bitacora-larga: what `d` says of a run beyond its line, checked; anything malformed is left out.
+static func _log_details(d: Dictionary) -> Dictionary:
+	var kept: Dictionary = {}
+	for key: String in LOG_NUMBERS:
+		if d.get(key) is int and d[key] >= 0:
+			kept[key] = d[key]
+	for key: String in LOG_TEXTS:
+		if (d.get(key) is String or d.get(key) is StringName) and not String(d[key]).is_empty():
+			kept[key] = String(d[key]).left(MAX_COUNT_KEY)
+	return kept
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -509,10 +531,12 @@ func toggle_chosen(id: StringName, most: int = 2) -> bool:
 
 ## la-bitacora: writes the run just counted (`runs` is its number) at the top of the log, keeping
 ## the last MAX_LOG. `cause` is what ended this peer's player ("" for one who lived). Does not save.
-func log_run(islands_reached: int, days: int, landed: bool, cause: String) -> void:
+## la-bitacora-larga: `details` holds the rest of what is known of it (LOG_NUMBERS, LOG_TEXTS).
+func log_run(islands_reached: int, days: int, landed: bool, cause: String, details: Dictionary = {}) -> void:
 	run_log.push_front({"number": runs, "islands": maxi(islands_reached, 0), "days": maxi(days, 0), "landed": landed, "end": cause.left(MAX_CAUSE)})
 	if run_key != 0:
 		run_log[0]["run"] = run_key
+	run_log[0].merge(_log_details(details))
 	if run_log.size() > MAX_LOG:
 		run_log.resize(MAX_LOG)
 

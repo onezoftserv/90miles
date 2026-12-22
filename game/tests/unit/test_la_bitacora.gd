@@ -1,6 +1,7 @@
 extends GutTest
-## la-bitacora: the profile keeps the last 8 runs (number, islands, days, landed, what ended this
-## peer's player), newest first, and the Recuerdos page lists the last 4. Through the shell with
+## la-bitacora: the profile keeps the last 100 runs (number, islands, days, landed, what ended this
+## peer's player; la-bitacora-larga: and when, the version, the oficio, the party, the level, how long and
+## the mile), newest first, and the Recuerdos page lists the last 4. Through the shell with
 ## exactly 1 player, offline. Every profile here is a scratch file, wiped.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -31,17 +32,37 @@ func _forget() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-func test_the_log_keeps_the_last_8_newest_first() -> void:
+func test_the_log_keeps_the_last_100_newest_first() -> void:
 	var perfil := Perfil.load_from(perfil_path)
-	for i: int in 10:
-		perfil.keep_run(false, i + 1)
+	for i: int in 102:
+		perfil.runs = i + 1
 		perfil.log_run(i + 1, 2, false, "Sed")
 	perfil.save()
 	var read := Perfil.load_from(perfil_path)
-	assert_eq(read.run_log.size(), 8)
-	assert_eq(read.run_log[0]["number"], 10, "newest first")
-	assert_eq(read.run_log[0]["islands"], 10)
-	assert_eq(read.run_log[7]["number"], 3)
+	assert_eq(read.run_log.size(), 100)
+	assert_eq(read.run_log[0]["number"], 102, "newest first")
+	assert_eq(read.run_log[0]["islands"], 102)
+	assert_eq(read.run_log[99]["number"], 3)
+
+
+func test_an_entry_keeps_what_later_versions_will_ask() -> void:
+	var perfil := Perfil.load_from(perfil_path)
+	var details: Dictionary = {"at": 1797966000, "version": "0.1.863", "oficio": "pescador", "party": 3, "level": 4, "seconds": 5400, "mile": 52}
+	perfil.keep_run(false, 5)
+	perfil.log_run(5, 6, false, "Sed", details)
+	perfil.save()
+	var entry: Dictionary = Perfil.load_from(perfil_path).run_log[0]
+	for key: String in details:
+		assert_eq(entry.get(key), details[key], key)
+
+
+func test_a_malformed_detail_is_left_out_and_the_run_kept() -> void:
+	var config := ConfigFile.new()
+	config.set_value(Perfil.META, "version", 1)
+	config.set_value(Perfil.BITACORA_SECTION, "runs", [{"number": 1, "islands": 2, "days": 1, "landed": false, "end": "Sed",
+			"at": "yesterday", "party": -1, "level": 2.5, "mile": 6, "oficio": 7, "version": "", "more": true}])
+	config.save(perfil_path)
+	assert_eq(Perfil.load_from(perfil_path).run_log, [{"number": 1, "islands": 2, "days": 1, "landed": false, "end": "Sed", "mile": 6}] as Array[Dictionary])
 
 
 func test_a_broken_entry_is_dropped() -> void:
@@ -90,8 +111,22 @@ func test_solo_a_finished_run_is_logged_with_its_cause() -> void:
 	var summary := RunSummary.new()
 	summary.islands_reached = 2
 	summary.days = 3
+	summary.mile = 13
+	summary.length_s = 754.6
+	GameState.experiencia_level = 2
 	summary.entries.append({"name": "Yo", "dead": true, "cause": &"thirst", "cause_label": "Sed", "peer": 1})
 	LibretaKeeper.of(shell.session).close_run(summary)
 	var read := Perfil.load_from(Perfil.path_beside(settings_path))
 	assert_eq(read.run_log.size(), 1)
-	assert_eq(read.run_log[0], {"number": 1, "islands": 2, "days": 3, "landed": false, "end": "Sed", "run": read.run_key})
+	var entry: Dictionary = read.run_log[0]
+	assert_almost_eq(float(entry["at"]), Time.get_unix_time_from_system(), 60.0, "la-bitacora-larga: when it ended")
+	entry.erase("at")
+	assert_eq(entry, {"number": 1, "islands": 2, "days": 3, "landed": false, "end": "Sed", "run": read.run_key,
+			"version": NetVersion.version(), "oficio": String(shell.session.body(1).background_id), "party": 1, "level": 2, "seconds": 755, "mile": 13})
+
+
+func test_the_kept_run_says_which_game_wrote_it() -> void:
+	var save := RunSave.new(perfil_path)
+	assert_true(save.write({"state": {}}, {}, false))
+	assert_eq(save.read().get("version"), NetVersion.version())
+	save.forget()
