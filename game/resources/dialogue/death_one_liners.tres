@@ -388,9 +388,31 @@ state = &"lightning"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_death_lightning_1"), SubResource("Line_death_lightning_2")])
 
+[sub_resource type="Resource" id="Line_death_waterspout_1"]
+script = ExtResource("3_dl")
+id = &"death_waterspout_1"
+speaker_id = &"narrator"
+text_es = "La tromba lo subió pa'l cielo sin pedirle carta de invitación. Fue el único trámite rápido de su vida."
+text_en = "The waterspout lifted them to heaven without asking for a letter of invitation. The only quick paperwork of their life."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_waterspout_2"]
+script = ExtResource("3_dl")
+id = &"death_waterspout_2"
+speaker_id = &"narrator"
+text_es = "Vio que algo bajaba del cielo y se puso en la cola. Costumbre de allá."
+text_en = "Saw something coming down from the sky and got in line for it. A habit from back home."
+emotion = 2
+
+[sub_resource type="Resource" id="State_waterspout"]
+script = ExtResource("2_ds")
+state = &"waterspout"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_waterspout_1"), SubResource("Line_death_waterspout_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de muerte (borrador)"
 kind = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning"), SubResource("State_waterspout")])
 id = &"death_one_liners"

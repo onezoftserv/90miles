@@ -40,14 +40,21 @@ static func applied(plan: CrossingPlan, hit: float, tuning: CrossingTuning) -> C
 	return placed
 
 
-## When her pass comes in `plan`: `boss_pass_at_s`, or just after a squall's blow it would meet;
-## never past a second before the end.
+## When her pass comes in `plan`: `boss_pass_at_s`, or just after a squall's blow or the cutter's
+## window it would meet (letra-chica: her fin shows only once the cutter is done, so nobody has to
+## leave hiding to shoo her); never past a second before the end.
 static func time_s(plan: CrossingPlan, tuning: CrossingTuning) -> float:
-	var at: float = tuning.boss_pass_at_s
+	var closed: Array[Vector2] = []
 	var hit: float = plan.squall_hit_s()
 	if hit >= 0.0:
-		var danger_from: float = hit - tuning.pre_squall_window_s
-		var danger_to: float = hit + tuning.squall_blow_s + tuning.min_gap_s
-		if at > danger_from and at < danger_to:
-			at = danger_to
+		closed.append(Vector2(hit - tuning.pre_squall_window_s, hit + tuning.squall_blow_s + tuning.min_gap_s))
+	var cutter := CutterPass.beat_of(plan)
+	if cutter != null and cutter.extra != CrossingBeat.CUTTER_IN_PORT:
+		var numbers := CutterTuning.standard()
+		closed.append(Vector2(cutter.time_s - numbers.lead_s, cutter.time_s + numbers.sweep_s + numbers.chase_s + numbers.after_s + tuning.shark_lead_s))
+	closed.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var at: float = tuning.boss_pass_at_s
+	for window: Vector2 in closed:
+		if at > window.x and at < window.y:
+			at = window.y
 	return clampf(at, 0.0, maxf(plan.length_s - 1.0, 0.0))

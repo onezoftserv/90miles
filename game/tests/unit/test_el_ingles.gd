@@ -96,6 +96,13 @@ func test_data_reads_its_english_field_and_falls_back_to_spanish() -> void:
 	assert_eq(Habla.field(null, "name"), "")
 
 
+func test_every_cause_of_death_has_english() -> void:
+	var catalog := _catalog()
+	for cause: StringName in DeathCause.FIXED:
+		assert_true(DeathCause.LABELS.has(cause), "%s has a label" % cause)
+		assert_ne(String(catalog.get_message(DeathCause.LABELS[cause])), "", "%s has English" % cause)
+
+
 func test_the_setting_is_spanish_on_a_fresh_install_and_is_kept() -> void:
 	var fresh := GameSettings.load_from(settings_path)
 	assert_eq(fresh.language, "es")
