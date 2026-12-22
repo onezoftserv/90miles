@@ -1,6 +1,6 @@
 ## 1. The bars
 
-- [x] 1.1 Bar lines per boss and state in the creature's data; El Viejo's own, the tiger's as they were.
+- [x] 1.1 Bar lines per boss and state in the creature's data; El Viejo's own, the tiger's, with a warning for the swimmer.
 - [x] 1.2 Bubbles and marks clear of the bars; the bar under a tall card.
 
 ## 2. The storm in the goal row

@@ -24,9 +24,10 @@ const GROUP: StringName = &"boss_bars"
 ## The keys of `CreatureData.bar_lines` that are not a state of the boss's brain.
 const ASLEEP: StringName = &"asleep"
 const ENRAGED: StringName = &"enraged"
+const WINDUP: StringName = &"windup"
 const DEFAULT: StringName = &"default"
 ## The lines drawn in the warning colour: what is about to hurt.
-const WARNINGS: Array[StringName] = [ENRAGED, &"rise"]
+const WARNINGS: Array[StringName] = [ENRAGED, WINDUP, &"rise", &"circle", &"strike"]
 
 ## What is drawn now (tests read these).
 var shown: bool = false
@@ -75,13 +76,15 @@ func step() -> void:
 	_panel.queue_redraw()
 
 
-## Which of its bar lines `creature` reads now, from what every peer holds: asleep, else what it is
-## doing, else furious under half its health, else its usual one. A moment it has no line for falls to
+## Which of its bar lines `creature` reads now, from what every peer holds: asleep, else about to
+## hit, else what it is doing, else furious under half its health, else its usual one. A moment it has no line for falls to
 ## the next.
 static func key_of(creature: Creature) -> StringName:
 	var lines: Dictionary[StringName, PackedStringArray] = creature.data.bar_lines
 	if creature.asleep and lines.has(ASLEEP):
 		return ASLEEP
+	if creature.windup > 0.0 and lines.has(WINDUP):
+		return WINDUP
 	var state: StringName = CreatureTell.state_of(creature)
 	if lines.has(state):
 		return state

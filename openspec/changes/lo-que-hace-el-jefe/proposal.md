@@ -3,6 +3,7 @@
 Playing islands 4 and 5 for the first time, two bosses leave the player without the one thing they need to know.
 
 - **El Viejo**, the old crocodile that nests on the mangrove's skiff, wears the tiger shark's bar: "Ronda el cayo: sigue la balsa que sale". He does neither. The first step to the skiff costs 80 of 100 health while the bar talks about rafts, and nothing says when he has gone hunting and the boat is free.
+- **El Tigre** circles a swimmer and takes 60 health while her own bar still talks only about rafts.
 - **The hurricane** gives two and a half minutes to tie the raft and find a roof. One bubble says it, for a few seconds. The goal row goes on asking for inner tubes, or to set off into a closed sea, and nothing says which way a roof lies.
 - The bar and what the player says are drawn over each other, and a tall card of the libreta covers the bar.
 

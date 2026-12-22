@@ -46,10 +46,20 @@ func test_el_viejos_bar_follows_what_he_does() -> void:
 	assert_eq(_said(croc), &"asleep")
 
 
-func test_the_tigers_bar_reads_as_it_did() -> void:
+func test_the_tigers_bar_warns_the_swimmer() -> void:
 	var tiger: Creature = rig.creature(&"el_tigre", Vector2i(10, 10))
 	assert_eq(_said(tiger), BossBar.DEFAULT)
 	assert_eq(tiger.data.bar_lines[BossBar.DEFAULT][0], "Ronda el cayo: sigue la balsa que sale")
+	tiger.brain.enter(TigerHunt.State.CIRCLE)
+	assert_eq(_said(tiger), &"circle", "round a swimmer")
+	tiger.windup = 0.5
+	assert_eq(_said(tiger), BossBar.WINDUP, "the moment for the gills")
+	tiger.windup = 0.0
+	tiger.brain.enter(TigerHunt.State.STRIKE)
+	assert_eq(_said(tiger), &"strike")
+	for key: StringName in [&"circle", BossBar.WINDUP, &"strike"]:
+		assert_true(BossBar.WARNINGS.has(key), "%s in the warning colour" % key)
+	tiger.brain.enter(TigerHunt.State.PATROL)
 	tiger.health_left = tiger.data.health * TigerHunt.RAGE_SHARE - 1.0
 	assert_eq(_said(tiger), BossBar.ENRAGED)
 	(tiger.brain as TigerHunt).drive_off(tiger, tiger.global_position + Vector2.LEFT)
