@@ -176,6 +176,8 @@ var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var teammate_pointers: TeammatePointers = $TeammatePointers
 ## meter-voices: the lines players say when a meter of theirs runs low.
 var meter_voices: MeterVoices = null
+## sonidos-por-escrito: what is heard, in writing, for a player who asked for it.
+var written_sounds: WrittenSounds = null
 ## el-humito: the smoke of the people inland this peer's player has not met.
 var smoke: SmokeSigns = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
@@ -267,6 +269,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	meter_voices.name = &"MeterVoices"
 	add_child(meter_voices)
 	meter_voices.bind(session)
+	written_sounds = WrittenSounds.new()
+	add_child(written_sounds)
+	move_child(written_sounds, strip.get_index())
 	floats.locale = CoopSession.locale_of(session)
 	floats.bind(session)
 	# el-humito: the smoke of the people inland, at the view's edge.
@@ -700,6 +705,8 @@ func refresh() -> void:
 	# en-alta-mar: while a cutter bears down its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or cutter_bears_down()
+	if written_sounds != null:
+		written_sounds.held = screen_shown
 	refresh_weather()
 	refresh_watching()
 	_refresh_fall(locale)

@@ -1,11 +1,12 @@
 class_name SoundScreen
 extends Control
 ## cada-cosa-a-su-volumen "Sonido": the whole game's volume and, under it, the music's, the ambience's and
-## the effects', each 0 to 100 % in steps of 10. Each step is saved and heard at once. It opens over
-## Ajustes, on paper from the title and dark inside a run.
+## the effects', each 0 to 100 % in steps of 10. Each step is saved and heard at once. Under them,
+## whether the run's HUD writes what is heard (sonidos-por-escrito). It opens over Ajustes, on paper
+## from the title and dark inside a run.
 
 signal closed
-## A volume changed, already saved: the shell applies it.
+## A volume or "Escribir en pantalla lo que suena" changed, already saved: the shell applies it.
 signal changed
 
 ## The rows, by GameSettings' names.
@@ -21,18 +22,24 @@ var downs: Dictionary[StringName, Button] = {}
 var ups: Dictionary[StringName, Button] = {}
 
 @onready var list: VBoxContainer = %List
+@onready var written_box: CheckBox = %Written
 @onready var back_button: Button = %Back
 
 
 func _ready() -> void:
 	for part: StringName in ROWS:
 		_add_row(part)
+	written_box.toggled.connect(func(on: bool) -> void:
+		settings.written_sounds = on
+		settings.save()
+		changed.emit())
 	back_button.pressed.connect(closed.emit)
 
 
 ## Shows `source` and saves into it from now on.
 func ask(source: GameSettings) -> void:
 	settings = source
+	written_box.set_pressed_no_signal(settings.written_sounds)
 	_show()
 	var first: Button = downs[&"volume"]
 	(first if not first.disabled else ups[&"volume"]).grab_focus()

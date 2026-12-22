@@ -274,6 +274,9 @@ msgstr "Choose one and press the new one. If another action uses it, they swap."
 msgid "Escribe la IP del anfitrión."
 msgstr "Type the host's IP."
 
+msgid "Escribir en pantalla lo que suena"
+msgstr "Show sounds as text"
+
 msgid "Eso vale en la misma red. Por internet, abre el puerto UDP 7777 en tu router y da tu IP pública."
 msgstr "That works on the same network. Over the internet, forward UDP port 7777 on your router and give your public IP."
 

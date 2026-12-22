@@ -28,3 +28,8 @@ enum Bus {
 ## True for a file made by tools/audio/sfx.py; false for an approved recording (owner Q2 B), whose
 ## author, licence and source its folder's License.txt carries.
 @export var generated: bool = true
+## sonidos-por-escrito: what is heard, as the HUD writes it for a player who asked for it ("" for a sound
+## that tells nothing the screen does not already say: a hand's own work, a menu, a bed, a score). It
+## names the sound, not who made it: several creatures share one. At most WrittenSounds.GLYPHS letters.
+@export var caption_es: String = ""
+@export var caption_en: String = ""

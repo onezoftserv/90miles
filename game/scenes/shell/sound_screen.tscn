@@ -38,6 +38,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="Written" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Escribir en pantalla lo que suena"
+
 [node name="Back" type="Button" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2

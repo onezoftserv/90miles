@@ -167,6 +167,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 0.6
 generated = true
+caption_es = "Motor: patrulla"
+caption_en = "Patrol motor"
 
 [sub_resource type="Resource" id="Resource_pickup"]
 script = ExtResource("2_data")
@@ -251,6 +253,8 @@ pitch_spread = 0.1
 min_interval_s = 0.12
 fade_s = 1.0
 generated = true
+caption_es = "Golpe al casco"
+caption_en = "Hull hit"
 
 [sub_resource type="Resource" id="Resource_loudhailer"]
 script = ExtResource("2_data")
@@ -263,6 +267,8 @@ pitch_spread = 0.04
 min_interval_s = 0.4
 fade_s = 1.0
 generated = true
+caption_es = "Altavoz"
+caption_en = "Bullhorn"
 
 [sub_resource type="Resource" id="Resource_thunder"]
 script = ExtResource("2_data")
@@ -275,6 +281,8 @@ pitch_spread = 0.08
 min_interval_s = 1.0
 fade_s = 1.0
 generated = false
+caption_es = "Trueno"
+caption_en = "Thunder"
 
 [sub_resource type="Resource" id="Resource_arrival"]
 script = ExtResource("2_data")
@@ -299,6 +307,8 @@ pitch_spread = 0.05
 min_interval_s = 0.25
 fade_s = 1.0
 generated = true
+caption_es = "Cascabeleo"
+caption_en = "Rattling"
 
 [sub_resource type="Resource" id="Resource_footstep"]
 script = ExtResource("2_data")
@@ -335,6 +345,8 @@ pitch_spread = 0.03
 min_interval_s = 0.2
 fade_s = 1.0
 generated = true
+caption_es = "Remos"
+caption_en = "Oars"
 
 [sub_resource type="Resource" id="Resource_music_danger"]
 script = ExtResource("2_data")
@@ -515,6 +527,8 @@ pitch_spread = 0.06
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Chasquido"
+caption_en = "Clicking"
 
 [sub_resource type="Resource" id="Resource_shark_lunge"]
 script = ExtResource("2_data")
@@ -527,6 +541,8 @@ pitch_spread = 0.05
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Embestida"
+caption_en = "Lunge"
 
 [sub_resource type="Resource" id="Resource_moray_rise"]
 script = ExtResource("2_data")
@@ -539,6 +555,8 @@ pitch_spread = 0.05
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Algo asoma"
+caption_en = "Water stirs"
 
 [sub_resource type="Resource" id="Resource_moray_bite"]
 script = ExtResource("2_data")
@@ -551,6 +569,8 @@ pitch_spread = 0.05
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Mordida"
+caption_en = "Bite"
 
 [sub_resource type="Resource" id="Resource_jelly_sting"]
 script = ExtResource("2_data")
@@ -575,6 +595,8 @@ pitch_spread = 0.08
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Salto de pez"
+caption_en = "Fish leaps"
 
 [sub_resource type="Resource" id="Resource_gull_squawk"]
 script = ExtResource("2_data")
@@ -587,6 +609,8 @@ pitch_spread = 0.08
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Graznido"
+caption_en = "Squawk"
 
 [sub_resource type="Resource" id="Resource_hutia_squeak"]
 script = ExtResource("2_data")
@@ -599,6 +623,8 @@ pitch_spread = 0.08
 min_interval_s = 0.2
 fade_s = 1.0
 generated = true
+caption_es = "Chillido"
+caption_en = "Squeak"
 
 [sub_resource type="Resource" id="Resource_boss_sting"]
 script = ExtResource("2_data")
@@ -623,6 +649,8 @@ pitch_spread = 0.0
 min_interval_s = 2.0
 fade_s = 1.0
 generated = true
+caption_es = "Rugido"
+caption_en = "Roar"
 
 [sub_resource type="Resource" id="Resource_big_splash"]
 script = ExtResource("2_data")
@@ -635,6 +663,8 @@ pitch_spread = 0.04
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
+caption_es = "Chapuzón"
+caption_en = "Big splash"
 
 [sub_resource type="Resource" id="Resource_dolphin_chatter"]
 script = ExtResource("2_data")
@@ -647,6 +677,8 @@ pitch_spread = 0.05
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Delfines"
+caption_en = "Dolphins"
 
 [sub_resource type="Resource" id="Resource_boat_horn"]
 script = ExtResource("2_data")
@@ -659,6 +691,8 @@ pitch_spread = 0.0
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Pitazo"
+caption_en = "Boat horn"
 
 [sub_resource type="Resource" id="Resource_net_cut"]
 script = ExtResource("2_data")
@@ -815,6 +849,8 @@ pitch_spread = 0.04
 min_interval_s = 2.0
 fade_s = 1.0
 generated = true
+caption_es = "Gallo"
+caption_en = "Rooster"
 
 [sub_resource type="Resource" id="Resource_refuse"]
 script = ExtResource("2_data")
@@ -863,6 +899,8 @@ pitch_spread = 0.0
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Sirena"
+caption_en = "Siren"
 
 [sub_resource type="Resource" id="Resource_botija_note"]
 script = ExtResource("2_data")
@@ -875,6 +913,8 @@ pitch_spread = 0.0
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Botija"
+caption_en = "Jug note"
 
 [sub_resource type="Resource" id="Resource_song_son"]
 script = ExtResource("2_data")
@@ -971,6 +1011,8 @@ pitch_spread = 0.0
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Viene una ola"
+caption_en = "Wave coming"
 
 [sub_resource type="Resource" id="Resource_swell_crash"]
 script = ExtResource("2_data")
@@ -983,6 +1025,8 @@ pitch_spread = 0.04
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
+caption_es = "Rompe la ola"
+caption_en = "Wave breaks"
 
 [sub_resource type="Resource" id="Resource_voice_call"]
 script = ExtResource("2_data")
@@ -1007,6 +1051,8 @@ pitch_spread = 0.03
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Arranca motor"
+caption_en = "Motor starts"
 
 [sub_resource type="Resource" id="Resource_dog_bark"]
 script = ExtResource("2_data")
@@ -1019,6 +1065,8 @@ pitch_spread = 0.06
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Ladrido"
+caption_en = "Barking"
 
 [sub_resource type="Resource" id="Resource_gull_scream"]
 script = ExtResource("2_data")
@@ -1031,6 +1079,8 @@ pitch_spread = 0.06
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
+caption_es = "Gaviotas"
+caption_en = "Gulls scream"
 
 [sub_resource type="Resource" id="Resource_rite_bell"]
 script = ExtResource("2_data")
@@ -1055,6 +1105,8 @@ pitch_spread = 0.06
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
+caption_es = "Crepitar"
+caption_en = "Crackling"
 
 [sub_resource type="Resource" id="Resource_trade_done"]
 script = ExtResource("2_data")
@@ -1078,6 +1130,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 0.6
 generated = true
+caption_es = "Avioneta"
+caption_en = "Light plane"
 
 [sub_resource type="Resource" id="Resource_drone_buzz"]
 script = ExtResource("2_data")
@@ -1090,6 +1144,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 0.6
 generated = true
+caption_es = "Dron"
+caption_en = "Drone"
 
 [sub_resource type="Resource" id="Resource_radio_concurso"]
 script = ExtResource("2_data")
@@ -1102,6 +1158,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 1.5
 generated = true
+caption_es = "Radio"
+caption_en = "Radio"
 
 [sub_resource type="Resource" id="Resource_tide_flood"]
 script = ExtResource("2_data")
@@ -1114,6 +1172,8 @@ pitch_spread = 0.04
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Sube la marea"
+caption_en = "Tide coming in"
 
 [sub_resource type="Resource" id="Resource_tide_ebb"]
 script = ExtResource("2_data")
@@ -1126,6 +1186,8 @@ pitch_spread = 0.04
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Baja la marea"
+caption_en = "Tide going out"
 
 [sub_resource type="Resource" id="Resource_tide_surge"]
 script = ExtResource("2_data")
@@ -1138,6 +1200,8 @@ pitch_spread = 0.04
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Marejada"
+caption_en = "Sea surge"
 
 [sub_resource type="Resource" id="Resource_radio_sintonia"]
 script = ExtResource("2_data")
@@ -1150,6 +1214,8 @@ pitch_spread = 0.0
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Radio"
+caption_en = "Radio"
 
 [sub_resource type="Resource" id="Resource_generator_hum"]
 script = ExtResource("2_data")
@@ -1162,6 +1228,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 0.8
 generated = true
+caption_es = "Planta"
+caption_en = "Generator"
 
 [sub_resource type="Resource" id="Resource_generator_cough"]
 script = ExtResource("2_data")
@@ -1174,6 +1242,8 @@ pitch_spread = 0.04
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Tose la planta"
+caption_en = "Engine coughs"
 
 [sub_resource type="Resource" id="Resource_whale_blow"]
 script = ExtResource("2_data")
@@ -1186,6 +1256,8 @@ pitch_spread = 0.05
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Resoplido"
+caption_en = "Whale blow"
 
 [sub_resource type="Resource" id="Resource_remora_suck"]
 script = ExtResource("2_data")
@@ -1198,6 +1270,8 @@ pitch_spread = 0.06
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
+caption_es = "Algo se pega"
+caption_en = "Latching on"
 
 [sub_resource type="Resource" id="Resource_snake_hiss"]
 script = ExtResource("2_data")
@@ -1210,6 +1284,8 @@ pitch_spread = 0.06
 min_interval_s = 0.6
 fade_s = 1.0
 generated = true
+caption_es = "Siseo"
+caption_en = "Hissing"
 
 [sub_resource type="Resource" id="Resource_dog_growl"]
 script = ExtResource("2_data")
@@ -1222,6 +1298,8 @@ pitch_spread = 0.06
 min_interval_s = 0.8
 fade_s = 1.0
 generated = true
+caption_es = "Gruñido"
+caption_en = "Growling"
 
 [sub_resource type="Resource" id="Resource_mosquito_whine"]
 script = ExtResource("2_data")
@@ -1234,6 +1312,8 @@ pitch_spread = 0.08
 min_interval_s = 2.0
 fade_s = 1.0
 generated = true
+caption_es = "Mosquitos"
+caption_en = "Mosquitoes"
 
 [sub_resource type="Resource" id="Resource_gofast_motor"]
 script = ExtResource("2_data")
@@ -1246,6 +1326,8 @@ pitch_spread = 0.03
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Lancha rápida"
+caption_en = "Speedboat"
 
 [sub_resource type="Resource" id="Resource_line_bite"]
 script = ExtResource("2_data")
@@ -1258,6 +1340,8 @@ pitch_spread = 0.04
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
+caption_es = "Pican"
+caption_en = "A bite"
 
 [sub_resource type="Resource" id="Resource_line_snap"]
 script = ExtResource("2_data")
@@ -1270,6 +1354,8 @@ pitch_spread = 0.05
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Nylon partido"
+caption_en = "Line snaps"
 
 [sub_resource type="Resource" id="Resource_jetski_motor"]
 script = ExtResource("2_data")
@@ -1282,6 +1368,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 0.6
 generated = true
+caption_es = "Moto de agua"
+caption_en = "Jet ski"
 
 [sub_resource type="Resource" id="Resource_step_rock"]
 script = ExtResource("2_data")
@@ -1366,6 +1454,8 @@ pitch_spread = 0.08
 min_interval_s = 0.25
 fade_s = 1.0
 generated = true
+caption_es = "Crujido"
+caption_en = "Creaking"
 
 [sub_resource type="Resource" id="Resource_deck_break"]
 script = ExtResource("2_data")
@@ -1378,6 +1468,8 @@ pitch_spread = 0.05
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+caption_es = "Algo se parte"
+caption_en = "Breaking"
 
 [sub_resource type="Resource" id="Resource_pesquero_motor"]
 script = ExtResource("2_data")
@@ -1390,6 +1482,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 0.6
 generated = true
+caption_es = "Pesquero"
+caption_en = "Fishing boat"
 
 [sub_resource type="Resource" id="Resource_wings_up"]
 script = ExtResource("2_data")
@@ -1402,6 +1496,8 @@ pitch_spread = 0.08
 min_interval_s = 1.5
 fade_s = 1.0
 generated = true
+caption_es = "Aleteo"
+caption_en = "Wingbeats"
 
 [sub_resource type="Resource" id="Resource_crab_scurry"]
 script = ExtResource("2_data")
@@ -1414,6 +1510,8 @@ pitch_spread = 0.12
 min_interval_s = 0.6
 fade_s = 1.0
 generated = true
+caption_es = "Correteo"
+caption_en = "Scurrying"
 
 [sub_resource type="Resource" id="Resource_morale_up"]
 script = ExtResource("2_data")
@@ -1486,6 +1584,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 1.5
 generated = true
+caption_es = "Murmullo"
+caption_en = "Murmuring"
 
 [sub_resource type="Resource" id="Resource_fiesta"]
 script = ExtResource("2_data")
@@ -1498,6 +1598,8 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 1.5
 generated = true
+caption_es = "Fiesta"
+caption_en = "Party"
 
 [sub_resource type="Resource" id="Resource_campana_boya"]
 script = ExtResource("2_data")
@@ -1510,6 +1612,8 @@ pitch_spread = 0.01
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Campana"
+caption_en = "Bell"
 
 [sub_resource type="Resource" id="Resource_ficha_domino"]
 script = ExtResource("2_data")
@@ -1522,6 +1626,8 @@ pitch_spread = 0.08
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
+caption_es = "Dominó"
+caption_en = "Dominoes"
 
 [resource]
 script = ExtResource("1_bank")

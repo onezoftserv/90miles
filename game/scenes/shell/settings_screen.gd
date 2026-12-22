@@ -12,7 +12,7 @@ signal comfort_changed
 signal speech_changed
 ## el-ingles: "Idioma" changed; the shell applies it and redraws the screen.
 signal language_changed
-## "Volumen" or a volume of the "Sonido" window changed: the shell applies them at once (sound-pass
+## "Volumen" or something in the "Sonido" window changed: the shell applies them at once (sound-pass
 ## "Volume level").
 signal volume_changed
 
