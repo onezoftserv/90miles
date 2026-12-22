@@ -646,6 +646,9 @@ msgstr "Libreta"
 msgid "Licencia: %s"
 msgstr "License: %s"
 
+msgid "Licencias"
+msgstr "Licenses"
+
 msgid "Lista de fabricar"
 msgstr "Craft list"
 

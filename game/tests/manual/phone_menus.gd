@@ -69,6 +69,12 @@ func _settings(shell: GameShell) -> void:
 	await look("credits", credits)
 	(credits.get_node(^"%Scroll") as ScrollContainer).scroll_vertical = 100000
 	await look("credits_end", credits)
+	await tap_button(credits.find_child("Licences", true, false) as Button)
+	var licences := credits.find_children("*", "LicencesPage", true, false)[0] as LicencesPage
+	await look("licences", licences)
+	await tap_button(licences.rows()[2])
+	await look("licences_long", licences)
+	licences.closed.emit()
 	var lost := GameShell.HOST_LOST_SCENE.instantiate() as HostLostScreen
 	shell.add_child(lost)
 	lost.offer_return()

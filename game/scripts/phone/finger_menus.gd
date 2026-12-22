@@ -53,7 +53,8 @@ static func knows(node: Node) -> bool:
 			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen \
 			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
 			or node is CreditsScreen or node is HostLostScreen \
-			or node is TitleScreen or node is PauseMenu or node is LobbyScreen or node is ControlsCard
+			or node is TitleScreen or node is PauseMenu or node is LobbyScreen or node is ControlsCard \
+			or node is LicencesPage
 
 
 static func lay_out(screen: Node) -> void:
@@ -96,6 +97,8 @@ static func lay_out(screen: Node) -> void:
 		_lobby(screen as LobbyScreen)
 	elif screen is ControlsCard:
 		_controls(screen as ControlsCard)
+	elif screen is LicencesPage:
+		_licences(screen as LicencesPage)
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -313,7 +316,26 @@ static func _join(screen: JoinScreen) -> void:
 
 
 static func _credits(screen: CreditsScreen) -> void:
-	_page(screen.get_node(^"Panel") as Control)
+	var panel := screen.get_node(^"Panel") as Control
+	_page(panel)
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.add_theme_constant_override(&"separation", GAP * 2)
+	screen.back_button.add_sibling(foot)
+	var licences := Button.new()
+	licences.name = &"Licences"
+	licences.text = LicencesPage.TITLE
+	licences.pressed.connect(func() -> void: LicencesPage.over(screen, panel, licences))
+	foot.add_child(licences)
+	_move(screen.back_button, foot)
+	_foot(licences)
+	_foot(screen.back_button)
+
+
+static func _licences(screen: LicencesPage) -> void:
+	_page(screen.get_node(^"%Panel") as Control)
+	scrolled(screen.list)
+	scrolled(screen.text)
 	_foot(screen.back_button)
 
 
