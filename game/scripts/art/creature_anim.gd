@@ -29,6 +29,8 @@ var moving: bool = false
 ## The facing drawn: a long animal's turns (SideTurn), any other's own.
 var facing_drawn: Vector2 = Vector2.ZERO
 var turn: SideTurn = SideTurn.new()
+## Whether it turns by itself: one that sits on a head faces as its rider does, at once.
+var turns: bool = true
 
 var _last_position: Vector2 = Vector2.ZERO
 var _seen_position: bool = false
@@ -131,6 +133,9 @@ func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, faci
 
 # A long animal's facing goes through its turn; with no frames to measure it is taken as it is.
 func _drawn_facing(frames: SpriteFrames, names: PackedStringArray, state: StringName, facing: Vector2, delta: float) -> Vector2:
+	if not turns:
+		turn.drawn = facing
+		return facing
 	if names.is_empty() or frames.get_frame_count(names[0]) == 0 or frames.get_frame_texture(names[0], 0) == null:
 		return facing
 	if frames.get_frame_texture(names[0], 0).get_size().x < LONG_PX:

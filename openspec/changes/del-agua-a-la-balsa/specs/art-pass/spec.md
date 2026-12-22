@@ -157,7 +157,7 @@ A shark that hunts swimmers off an island (the reef shark, the bull shark, El Ti
 - **THEN** it passes under the raft, and at its strike it is beside the swimmer
 
 ### Requirement: Long animals turn
-An animal whose frames are 24 px wide or more SHALL turn and not flip: to face the other side it passes through its up or down view, or through a `turn` picture where its sheet has one, and it leaves one view for another only once the new way is clearly the larger, so that one that swims along a diagonal keeps its view. A sheet with one view only waits a moment between two flips. A shorter animal faces as before. Drawing only, the same on every peer and for one offline player.
+An animal whose frames are 24 px wide or more SHALL turn and not flip: to face the other side it passes through its up or down view, or through a `turn` picture where its sheet has one, and it leaves one view for another only once the new way is clearly the larger, so that one that swims along a diagonal keeps its view. A sheet with one view only waits a moment between two flips. A shorter animal faces as before, and one that sits on a player's head turns with them at once. Drawing only, the same on every peer and for one offline player.
 
 #### Scenario: Solo, a shark comes about
 - **GIVEN** a solo player watching a reef shark that swims east

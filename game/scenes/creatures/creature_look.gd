@@ -103,7 +103,8 @@ func step(delta: float) -> void:
 		facing = swim.heading
 	elif motion.heading != Vector2.ZERO:
 		facing = motion.heading
-	# On a head it stands still, however its rider moves.
+	# On a head it stands still, however its rider moves, and turns with them.
+	_anim.turns = rider == null
 	_anim.observe(Vector2.ZERO if rider != null else creature.position, delta)
 	var key: StringName = motion.key_of(frames, entry, animation_key(creature, frames, state))
 	var animation: StringName = _anim.update(frames, entry, key, facing, delta)
