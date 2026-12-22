@@ -119,3 +119,13 @@ func test_the_last_tide_does_not_board_a_captive() -> void:
 	assert_eq(routes.force_out(), &"raft")
 	await wait_process_frames(2)
 	assert_false(routes.has_left(2), "the captive stays in the dinghy")
+
+
+func test_a_rider_on_the_tube_keeps_it_after_a_rejoin() -> void:
+	var rock: Array[RefCounted] = [CrossingBeat.create(1.0, CrossingBeat.Kind.ROCK, 0)]
+	var crossing := CrossingRig.make(self, &"raft", 2, 30.0, 60.0, rock)
+	CrossingRig.run(crossing, 1.5)
+	assert_true(crossing.clinging(2), "on the tube before the drop")
+	(crossing.get_parent() as CoopSession)._rebind_body(2, 9)
+	assert_true(crossing.clinging(9), "on the tube after the rejoin")
+	assert_false(crossing.clinging(2), "and the old peer holds none")

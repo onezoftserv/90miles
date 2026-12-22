@@ -1653,6 +1653,9 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	if _states.has(old_peer):
 		_states[new_peer] = _states[old_peer]
 		_states.erase(old_peer)
+	if _clinging.has(old_peer):
+		_clinging[new_peer] = true
+		_clinging.erase(old_peer)
 	if boards.has(old_peer):
 		boards[new_peer] = boards[old_peer]
 		boards.erase(old_peer)
