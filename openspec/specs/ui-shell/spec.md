@@ -619,7 +619,7 @@ The title, settings, lobby, join, credits and run summary screens SHALL draw the
 - **THEN** its rows and buttons sit centred inside a paper window, and the panel's edges show the same border along their whole length
 
 ### Requirement: Run menu
-The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Mapa" (el-mapa, "The map page"), "Ajustes", "Controles" and "Abandonar viaje", with "Seguir" focused when it opens. Its tab reads "Pausa" in solo and "Menú" in co-op, with "La partida sigue." under it. "Ajustes" and "Controles" open inside it in the dark run look, and Ajustes holds every setting but the name. Esc and the gamepad back button close one layer: an open view, else the menu. A solo run also has "Guardar y salir".
+The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Mapa" (el-mapa, "The map page"), "Ajustes", "Controles" and "Abandonar viaje", with "Seguir" focused when it opens. Its tab reads "Pausa" in solo and "Menú" in co-op, with "La partida sigue." under it. "Ajustes" and "Controles" open inside it in the dark run look, and Ajustes holds every setting but the name. Esc and the gamepad back button close one layer: an open view, else the menu. Solo and the host of a co-op run also have "Guardar y salir".
 
 #### Scenario: Solo menu
 - **GIVEN** a solo run, offline, with exactly 1 player
@@ -629,7 +629,7 @@ The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ma
 #### Scenario: Co-op menu
 - **GIVEN** a host with a client in a run
 - **WHEN** the host presses Start on the gamepad
-- **THEN** the host's menu shows "Menú", the line "La partida sigue." and six buttons, with no "Guardar y salir", and nothing pauses
+- **THEN** the host's menu shows "Menú", the line "La partida sigue." and "Guardar y salir", which the client's menu lacks, and nothing pauses
 
 #### Scenario: Settings from a run
 - **GIVEN** a solo run with the run menu open
@@ -2494,7 +2494,7 @@ A client's lobby SHALL open with its trade button selected, so a second press of
 - **THEN** their trade window opens and they are still aboard
 
 ### Requirement: Leaving a run for later
-In solo "Guardar y salir" SHALL ask first, saying where the run goes on and what is lost, with "Cancelar" focused. Confirming keeps the run and shows the title. At sea, caught, or fallen, the menu SHALL say why not and ask nothing. When the file can't be written the run SHALL go on and a notice say so.
+"Guardar y salir" SHALL ask first, saying where the run goes on and what is lost, with "Cancelar" focused. Confirming keeps the run and shows the title. While anybody in the run is at sea, caught or fallen, the menu SHALL say why not and ask nothing. When the file can't be written the run SHALL go on and a notice say so.
 
 #### Scenario: Solo leaves
 - **GIVEN** a solo run, offline, with exactly 1 player on an island
@@ -2505,6 +2505,11 @@ In solo "Guardar y salir" SHALL ask first, saying where the run goes on and what
 - **GIVEN** a solo player crossing on a raft
 - **WHEN** they pick "Guardar y salir"
 - **THEN** the menu says there is nowhere to stop on the open sea and stays open
+
+#### Scenario: A teammate down
+- **GIVEN** a host with a client whose player lies downed
+- **WHEN** the host picks "Guardar y salir"
+- **THEN** the menu says somebody is down and stays open
 
 ### Requirement: Nothing is said in the dark
 The hurricane's lines and an island's landing line SHALL wait until this peer's picture is clear: not under the crossing's black, a sleeper's closed eyes or a screen over the run. What the storm did meanwhile is told as it then stands. A landing line also waits while the player's own bubble is up, so the hurricane's warning is read whole first. It may name the way from the landing to the island's signature place (north, south, east or west). The same with exactly 1 player, offline.
@@ -2539,3 +2544,21 @@ Closing a page opened from the title ("Ajustes", "Créditos", "Controles", "Recu
 - **GIVEN** the title, offline, with exactly 1 player on a gamepad
 - **WHEN** they open "Ajustes" with A and close it with B
 - **THEN** the title shows with "Ajustes" focused, and another A opens it again
+
+### Requirement: Going on with the party's run
+While a co-op run waits, "Hospedar partida" SHALL say so and ask "¿Seguir el viaje del grupo?", naming the island, the day and the companions still alive, with "Seguir" focused, "Viaje nuevo" and "Cancelar". "Viaje nuevo" asks again before the kept run is lost. The lobby of a run gone on with SHALL say its island and day, and to the host who has not come yet; who was in it picks no oficio or look.
+
+#### Scenario: Going on
+- **GIVEN** a host whose run with Papo waits on island 2
+- **WHEN** they pick "Hospedar partida" and "Seguir"
+- **THEN** the lobby says "Sigue el viaje: isla 2, día 1." and that Papo is missing, until he joins
+
+#### Scenario: A new run instead
+- **GIVEN** a host whose run waits
+- **WHEN** they pick "Viaje nuevo"
+- **THEN** "¿Empezar otro viaje?" shows with "Cancelar" focused
+
+#### Scenario: Solo is not asked
+- **GIVEN** a solo player, offline, with a co-op run waiting and no solo one
+- **WHEN** they pick "Jugar solo"
+- **THEN** the oficio window opens with no question
