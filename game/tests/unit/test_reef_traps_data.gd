@@ -187,9 +187,11 @@ func test_the_flotsam_line() -> void:
 		# squall.
 		var once: bool = [&"bidon", &"flare"].has(entry.ref_id)
 		assert_eq(entry.respawn, DataEnums.RespawnTrigger.NEVER if once else DataEnums.RespawnTrigger.SQUALL, "%s respawn" % entry.ref_id)
-		assert_almost_eq(entry.chance, 0.25 if once else 1.0, 0.0001, "%s chance" % entry.ref_id)
+		# toronjas-y-camaras: the bicycle tubes are a chance too, and come back after a squall.
+		var chance: float = 0.25 if once else (0.3 if entry.ref_id == &"camara_bici" else 1.0)
+		assert_almost_eq(entry.chance, chance, 0.0001, "%s chance" % entry.ref_id)
 		assert_eq(entry.group, &"flotsam")
-	assert_eq(counts, {&"inner_tube": Vector2i(2, 2), &"plastic_jug": Vector2i(2, 3), &"rope": Vector2i(2, 2), &"bidon": Vector2i(1, 1), &"flare": Vector2i(1, 1)})
+	assert_eq(counts, {&"inner_tube": Vector2i(2, 2), &"plastic_jug": Vector2i(2, 3), &"rope": Vector2i(2, 2), &"bidon": Vector2i(1, 1), &"flare": Vector2i(1, 1), &"camara_bici": Vector2i(1, 2)})
 
 
 func test_the_palm_grove() -> void:
