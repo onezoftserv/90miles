@@ -31,8 +31,8 @@ def sea(image):
     rect(image, 0, 0, w, h, "K")
     for y in range(h):
         for x in range(w):
-            # Darker away from the raft, in a few whole steps.
-            if (y < 6 and (x + y) % 2 == 0) or y < 3:
+            # Darker away from the raft, its edge in long streaks as the water lies.
+            if y < 3 + int(noise((x + int(noise(y, 7) * 16)) // 16, y, 8) * 4):
                 dot(image, x, y, "J")
     for i in range(46):
         x, y = int(noise(i, 1) * w), 4 + int(noise(i, 2) * (h - 7))
