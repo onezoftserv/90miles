@@ -10,7 +10,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/rain_catcher_frames.tres" id="8_catcher"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_frames.tres" id="9_raft"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/workbench.png" id="10_bench"]
-[ext_resource type="Texture2D" path="res://assets/art/structures/stake.png" id="11_stake"]
+[ext_resource type="Texture2D" path="res://assets/art/decals/stake.png" id="11_stake"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_post.png" id="12_sign"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_site_frames.tres" id="13_site"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/car_deck_frames.tres" id="14_car"]
@@ -84,7 +84,7 @@ shadows = Dictionary[StringName, int]({
 &"raft_locker": 1,
 &"raft_site": -1,
 &"raft_stove": 2,
-&"stake": 2,
+&"stake": -1,
 &"workbench": -1
 })
 shadow_offsets = Dictionary[StringName, Vector2]({

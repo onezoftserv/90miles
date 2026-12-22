@@ -245,7 +245,7 @@ func test_the_rain_catcher_wears_a_tarp_funnel_whose_mouth_shows_the_water() -> 
 					tarp[hex] += 1
 		assert_gt(tarp["5b6ee1"], 8, "the tarp's blue over the barrel's rim")
 		assert_gt(tarp["3f3f74"], 4, "and its shade, where it dips into the mouth")
-	assert_eq(empty.get_pixel(16, 9).to_html(false), "222034", "an empty funnel's mouth is dark")
+	assert_eq(empty.get_pixel(16, 12).to_html(false), "222034", "an empty funnel's mouth is dark")
 	assert_eq(water.get_pixel(16, 9).to_html(false), "5fcde4", "at one cup, water shows in its mouth")
 
 
@@ -338,10 +338,10 @@ func test_a_bench_placed_site_hides_its_stake_marker_once_built() -> void:
 	site.spawned = true
 	arena.add_child(site)
 	assert_eq(_drawn(site).frame(), StructureArt.KIND_STAKE, "the stake marker")
-	assert_true(_look(site).shadow.visible)
+	assert_false(_look(site).shadow.visible, "a plot pegged out on the ground throws none")
 	site.built = true
 	assert_eq(_drawn(site).frame(), StructureArt.NO_FRAME, "hidden once built (design.md T10)")
-	assert_false(_look(site).shadow.visible, "its shadow with it")
+	assert_false(_look(site).shadow.visible, "and still no shadow")
 
 
 func test_a_raft_look_follows_integrity_set_after_it_enters_the_tree_every_frame() -> void:

@@ -229,7 +229,7 @@ func test_a_sign_draws_its_look_or_the_board() -> void:
 	assert_same(data.sign_texture(&""), board, "no look: the board")
 	assert_same(data.sign_texture(&"no_such_look"), board, "an unknown look: the board")
 	var sizes: Dictionary[StringName, Vector2] = {
-		&"radio": Vector2(26, 28), &"sticks": Vector2(22, 27), &"slogan": Vector2(32, 22)}
+		&"radio": Vector2(28, 32), &"sticks": Vector2(22, 27), &"slogan": Vector2(32, 22)}
 	for look: StringName in sizes:
 		var texture: Texture2D = data.sign_texture(look)
 		assert_not_null(texture, "%s has a texture" % look)

@@ -6,7 +6,7 @@ extends GutTest
 
 const STILL_SCENE: PackedScene = preload("res://scenes/structures/destilador.tscn")
 const LOOKS: Array[StringName] = [&"empty", &"empty_drip", &"one", &"one_drip", &"two"]
-const CELL: Vector2 = Vector2(30, 22)
+const CELL: Vector2 = Vector2(32, 22)
 
 
 func after_each() -> void:
@@ -56,7 +56,7 @@ func test_the_look_follows_the_cups_and_the_drip() -> void:
 
 func test_the_frame_stands_where_the_old_drawing_stood() -> void:
 	# The old drawing's feet were 1 px below the still's position, centred on it; the wider one's too.
-	assert_eq(PropLook.top_left(CELL, SolarStill.ART_FOOT_PX), Vector2(-15, -21))
+	assert_eq(PropLook.top_left(CELL, SolarStill.ART_FOOT_PX), Vector2(-16, -21))
 
 
 func test_solo_offline_a_still_in_the_sun_draws_from_its_frames_and_keeps_its_state() -> void:

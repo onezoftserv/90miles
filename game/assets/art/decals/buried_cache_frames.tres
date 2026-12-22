@@ -1,14 +1,14 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/structures/hueco.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/decals/buried_cache.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 28, 24)
+region = Rect2(0, 0, 28, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("1_sheet")
-region = Rect2(28, 0, 28, 24)
+region = Rect2(28, 0, 28, 18)
 
 [resource]
 animations = [{
@@ -17,7 +17,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_0")
 }],
 "loop": false,
-"name": &"open",
+"name": &"buried",
 "speed": 1.0
 }, {
 "frames": [{
@@ -25,6 +25,6 @@ animations = [{
 "texture": SubResource("AtlasTexture_1")
 }],
 "loop": false,
-"name": &"stash",
+"name": &"dug",
 "speed": 1.0
 }]

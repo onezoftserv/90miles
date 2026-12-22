@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn2n610o6inu8"
-path="res://.godot/imported/hueco.png-974bc76dc1b2977b16f8002422016542.ctex"
+uid="uid://cq1l5x53oxv3j"
+path="res://.godot/imported/stake.png-ad0a2aa3aef17301e7974d6bedec0aa5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/hueco.png"
-dest_files=["res://.godot/imported/hueco.png-974bc76dc1b2977b16f8002422016542.ctex"]
+source_file="res://assets/art/decals/stake.png"
+dest_files=["res://.godot/imported/stake.png-ad0a2aa3aef17301e7974d6bedec0aa5.ctex"]
 
 [params]
 

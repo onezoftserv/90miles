@@ -26,6 +26,14 @@ func _drawn(texture: Texture2D) -> Vector2i:
 	return texture.get_image().get_used_rect().size
 
 
+func _has(image: Image, color: Color) -> bool:
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			if image.get_pixel(x, y).is_equal_approx(color):
+				return true
+	return false
+
+
 func _still(sheet: String) -> Vector2i:
 	return ArtChecks.read_png(ROOT % sheet).get_used_rect().size
 
@@ -41,7 +49,7 @@ func test_things_are_at_their_size_beside_a_person() -> void:
 	assert_gt(_drawn(data.tide_mark).y, PERSON.y, "the tide's staff is over a person")
 	assert_gt(_still("hamaca_dura").y, 2 * PERSON.y, "the hammock hangs between trees")
 	assert_gt(_drawn(PropLook.frame_of(Tendedero.ART, &"rack")).x, 2 * PERSON.x, "four fish hang on a rack")
-	assert_lt(_drawn(PropLook.frame_of(Caldero.ART, &"empty")).y, PERSON.y / 2.0, "a pot is a pot")
+	assert_lte(_drawn(PropLook.frame_of(Caldero.ART, &"empty")).y, PERSON.y / 2.0, "a pot is a pot, up to a knee")
 
 
 func test_every_sign_is_wide_enough_to_read_as_one() -> void:
@@ -55,6 +63,58 @@ func test_every_sign_is_wide_enough_to_read_as_one() -> void:
 		var size: Vector2i = _drawn(texture)
 		assert_gt(size.x, PERSON.x, "%s: wider than a person" % look)
 		assert_gt(size.y, PERSON.y * 0.6, "%s: not lost in the sand" % look)
+
+
+func test_a_pit_and_an_emptied_cache_are_two_dark_holes_flat_on_the_sand() -> void:
+	NetManager.start_solo()
+	var pit: Image = PropLook.frame_of(Hueco.ART, Hueco.LOOK_OPEN).get_image()
+	var cache: Image = PropLook.frame_of(BuriedCache.ART, &"dug").get_image()
+	var dark: Color = Color("222034")
+	var wide: Dictionary[Image, int] = {}
+	for hole: Image in [pit, cache] as Array[Image]:
+		var row: int = 0
+		for y: int in hole.get_height():
+			var run: int = 0
+			for x: int in hole.get_width():
+				run += int(hole.get_pixel(x, y).is_equal_approx(dark))
+			row = maxi(row, run)
+		wide[hole] = row
+	assert_gte(wide[pit], PERSON.x + 4, "a person lies low in the pit")
+	assert_between(wide[cache], 10, wide[pit] - 6, "the cache's hole is a small one")
+	assert_false(_has(pit, Color("d95763")), "no rag by the pit")
+	assert_true(_has(cache, Color("d95763")), "the rag lies by the emptied cache")
+
+
+func test_a_robbed_trap_shows_the_sand_through_it() -> void:
+	var torn: Dictionary[StringName, int] = {}
+	for look: StringName in [&"empty", &"baited", &"full", &"full_2", &"robbed"]:
+		var image: Image = PropLook.frame_of(Nasa.ART, look).get_image()
+		# Clear pixels in the middle row of the trap, between its first and its last drawn one.
+		var row: int = image.get_used_rect().get_center().y
+		var drawn: Array[int] = []
+		for x: int in image.get_width():
+			if image.get_pixel(x, row).a > 0.0:
+				drawn.append(x)
+		torn[look] = drawn[-1] - drawn[0] + 1 - drawn.size()
+	assert_gte(torn[&"robbed"], 5, "torn right through")
+	for look: StringName in [&"empty", &"baited", &"full", &"full_2"]:
+		assert_eq(torn[look], 0, "%s is whole" % look)
+
+
+func test_what_must_be_read_is_dark_red_on_white() -> void:
+	assert_gte(ArtChecks.contrast_ratio(Color("ac3232"), Color.WHITE), 3.0)
+	for look: StringName in [&"boya", &"pintada"]:
+		var image: Image = data.sign_texture(look).get_image()
+		assert_true(_has(image, Color("ac3232")) and _has(image, Color.WHITE), "%s is painted so" % look)
+
+
+func test_the_flowers_adrift_are_cut_ones_not_the_shores_tuft() -> void:
+	var table := load("res://resources/sea_sights.tres") as SeaSightTable
+	for sight: SeaSightData in table.sights:
+		assert_true(Rect2(Vector2.ZERO, sight.texture.get_size()).encloses(sight.region), "%s: its cut-out is inside its picture" % sight.id)
+		if sight.id == &"flores":
+			assert_ne(sight.texture.resource_path, ROOT % "rite_flowers", "a picture of their own")
+			assert_gt(sight.region.size.x, 2.0 * sight.region.size.y - 1.0, "lying flat")
 
 
 func test_a_wider_picture_still_stands_on_its_feet() -> void:

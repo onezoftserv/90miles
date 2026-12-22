@@ -4,8 +4,9 @@ extends Node
 ## under Xvfb (it needs a real renderer, so never headless and never in CI):
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
 ##       res://tests/manual/capture_los_trastos.tscn -- --out=<dir>
-## Writes <dir>/trastos_day.png and <dir>/trastos_night.png, one screen pixel to a world pixel, and then
-## <dir>/trastos_board.png: the same player out on a board of their own (the tests' fixture route).
+## Writes <dir>/trastos_day.png and <dir>/trastos_night.png, one screen pixel to a world pixel, then
+## <dir>/trastos_finds.png and <dir>/trastos_finds_night.png: the finds and the other states on the same
+## sand, and <dir>/trastos_board.png: the same player out on a board of their own (the tests' fixture route).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SCENES: Dictionary[StringName, PackedScene] = {
@@ -27,9 +28,24 @@ const MIDDLE: Vector2 = Vector2(-84.0, 600.0)
 const BACK: float = -32.0
 const FRONT: float = 14.0
 const SIGNS: float = 58.0
+## The second picture: a look of a sheet of frames, or a whole picture, and where its feet stand.
+const ART_ROOT: String = "res://assets/art/%s"
+const FINDS: Array[Array] = [
+	["structures/workbench.png", &"", Vector2(-124.0, -34.0)], ["structures/rain_catcher_frames.tres", &"empty", Vector2(-80.0, -34.0)],
+	["structures/cama_familia_frames.tres", &"slept", Vector2(-30.0, -36.0)], ["structures/domino_box_frames.tres", &"open", Vector2(34.0, -34.0)],
+	["structures/manual_stand_frames.tres", &"found_3", Vector2(72.0, -34.0)], ["structures/refri.png", &"", Vector2(114.0, -34.0)],
+	["structures/nasa_frames.tres", &"baited", Vector2(-124.0, 12.0)], ["structures/nasa_frames.tres", &"full_2", Vector2(-80.0, 12.0)],
+	["structures/nasa_frames.tres", &"robbed", Vector2(-36.0, 12.0)], ["decals/hueco_frames.tres", &"stash", Vector2(36.0, 12.0)],
+	["decals/buried_cache_frames.tres", &"dug", Vector2(74.0, 12.0)], ["structures/cave_cache_frames.tres", &"closed", Vector2(112.0, 12.0)],
+	["decals/stake.png", &"", Vector2(150.0, 12.0)], ["structures/bottle_wreck_frames.tres", &"marker", Vector2(-76.0, 62.0)],
+	["structures/mojon.png", &"", Vector2(-28.0, 62.0)], ["structures/jaba_abierta_frames.tres", &"open", Vector2(14.0, 62.0)],
+	["structures/caldero_frames.tres", &"broth_2", Vector2(48.0, 62.0)], ["structures/rite_flowers_frames.tres", &"wild", Vector2(82.0, 62.0)],
+	["structures/rumbo_post_frames.tres", &"right", Vector2(120.0, 62.0)],
+]
 
 var _out_dir: String = ""
 var _shell: GameShell
+var _laid: Array[Node2D] = []
 
 
 func _ready() -> void:
@@ -45,6 +61,8 @@ func _ready() -> void:
 	_shell.settings_path = SETTINGS_PATH
 	add_child(_shell)
 	await _frames(5)
+	# Seed 0 keeps the first island as it was drawn, so the beach is always where MIDDLE says.
+	_shell.seed_source = func() -> int: return 0
 	_shell.start_solo()
 	WeatherManager.sky.weather.rolls_enabled = false
 	WeatherManager.sky.start_at(DAY_S)
@@ -63,6 +81,17 @@ func _ready() -> void:
 	if bubble != null:
 		bubble.hide()
 	await _save("trastos_night")
+	WeatherManager.sky.start_at(DAY_S)
+	for index: int in _laid.size():
+		if is_instance_valid(_laid[index]):
+			_laid[index].queue_free()
+	for find: Array in FINDS:
+		_still(String(find[0]), StringName(find[1]), _shell.session.to_local(middle) + Vector2(find[2]))
+	await _frames(SETTLE_FRAMES)
+	await _save("trastos_finds")
+	WeatherManager.sky.start_at(NIGHT_S)
+	await _frames(SETTLE_FRAMES)
+	await _save("trastos_finds_night")
 	WeatherManager.sky.start_at(DAY_S)
 	for boat: Creature in LaunchSight.boats_of(_shell.session):
 		boat.free()
@@ -123,10 +152,23 @@ func _put(id: StringName, at: Vector2) -> Node2D:
 func _add(node: Node2D, at: Vector2) -> Node2D:
 	node.position = at
 	_shell.session.add_child(node)
+	_laid.append(node)
 	# The posed state holds: no host step answers for it.
 	node.set_physics_process(false)
 	node.queue_redraw()
 	return node
+
+
+# A picture on its feet at `at`, sorted among the people like the thing it stands for.
+func _still(path: String, look: StringName, at: Vector2) -> void:
+	var art: Resource = load(ART_ROOT % path)
+	var frames := art as SpriteFrames
+	var sprite := Sprite2D.new()
+	sprite.texture = art as Texture2D if frames == null else PropLook.frame_of(frames, look)
+	sprite.centered = false
+	sprite.offset = PropLook.top_left(sprite.texture.get_size(), 0.0)
+	sprite.position = at
+	_shell.session.add_child(sprite)
 
 
 func _frames(count: int) -> void:

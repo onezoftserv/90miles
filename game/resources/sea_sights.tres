@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/boda_mesa.png" id="t_cake"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/cama_familia.png" id="t_cama"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/bote_remos_deck.png" id="t_bote_con_hueco"]
-[ext_resource type="Texture2D" path="res://assets/art/structures/rite_flowers.png" id="t_flores"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sea_flowers.png" id="t_flores"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/domino_box.png" id="t_domino"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/board.png" id="t_tabla"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/nevera_abierta.png" id="t_nevera"]
@@ -53,7 +53,7 @@ line = PackedStringArray("Un cake con mesa y to'. Ni en mis quince vi uno así."
 script = ExtResource("2_sight")
 id = &"cama"
 texture = ExtResource("t_cama")
-region = Rect2(0, 17, 42, 17)
+region = Rect2(0, 17, 44, 17)
 line = PackedStringArray("Una cama tendía. Alguien se fue con cuarto y to'.", "A made bed. Somebody left and took the bedroom along.")
 
 [sub_resource type="Resource" id="s_bote_con_hueco"]
@@ -67,7 +67,7 @@ line = PackedStringArray("Un bote con un hueco. Con razón lo vendían tan barat
 script = ExtResource("2_sight")
 id = &"flores"
 texture = ExtResource("t_flores")
-region = Rect2(0, 0, 28, 17)
+region = Rect2(0, 0, 36, 16)
 line = PackedStringArray("Flores en el medio del mar. Alguien quedó bien con alguien.", "Flowers, way out here. Somebody just scored points with somebody.")
 
 [sub_resource type="Resource" id="s_domino"]

@@ -63,6 +63,30 @@ class TrastosTest(unittest.TestCase):
                         if any(0 <= a < frame.width and 0 <= b < frame.height and not frame.alpha(a, b) for a, b in beside):
                             self.assertIn(tuple(frame.get(x, y)[:3]), dark, f"{name} at {start + x},{y}")
 
+    def test_a_hole_is_dark_and_flat_and_the_two_holes_differ(self):
+        dark = {trastos.paint.RGBA[key][:3] for key in "np"}
+        for name, frame in (("hueco", 0), ("buried_cache", 1)):
+            sheet = self.pictures[name]
+            hole = sheet.crop(frame * sheet.width // 2, 0, sheet.width // 2, sheet.height)
+            pixels = [hole.get(x, y)[:3] for y in range(hole.height) for x in range(hole.width) if hole.alpha(x, y)]
+            self.assertGreater(sum(p in dark for p in pixels), len(pixels) * 0.3, f"{name}: the dark is its biggest shape")
+        pit, cache = self.pictures["hueco"], self.pictures["buried_cache"]
+        red = trastos.paint.RGBA["R"][:3]
+        self.assertNotIn(red, [pit.get(x, y)[:3] for y in range(pit.height) for x in range(pit.width // 2)])
+        self.assertIn(red, [cache.get(x, y)[:3] for y in range(cache.height) for x in range(cache.width // 2, cache.width)], "the rag lies by the emptied one")
+
+    def test_a_dark_part_at_the_edge_keeps_its_line(self):
+        image = trastos.canvas(5, 5)
+        trastos.rect(image, 1, 1, 3, 1, "B")
+        trastos.rect(image, 1, 2, 3, 2, "p")
+        trastos.outline(image, "p")
+        for x, y in ((0, 2), (0, 3), (4, 2), (4, 3), (2, 4)):
+            self.assertTrue(image.alpha(x, y), f"no line at {x},{y}")
+        thing = trastos.canvas(7, 7)
+        trastos.lay(thing, ("R",), 3, 3, "p")
+        trastos.outline(thing, "p")
+        self.assertEqual(drawn(thing), (3, 3), "a line that is there already gets no second one")
+
     def test_sizes_beside_a_person(self):
         wide, tall = PERSON
         self.assertGreaterEqual(drawn(self.first("workbench"))[0], 2 * wide, "a bench is two people wide")
