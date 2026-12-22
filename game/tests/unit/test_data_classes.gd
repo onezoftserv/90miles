@@ -102,7 +102,8 @@ func test_data_folder_declares_exactly_the_model_classes() -> void:
 	# Re-pinned 2026-12-15 (la-onda-corta): 46 with RadioData.
 	# Re-pinned 2026-12-16 (la-trocha-y-el-alicate): 47 with PryData.
 	# Re-pinned 2026-12-22 (los-que-se-quedan): 48 with StayData.
-	assert_eq(_model_classes().size(), 48, "the data model has 48 classes")
+	# Re-pinned 2026-12-22 (los-yates): 49 with SunkenVaultData.
+	assert_eq(_model_classes().size(), 49, "the data model has 49 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)
