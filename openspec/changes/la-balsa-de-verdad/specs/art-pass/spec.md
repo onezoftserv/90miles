@@ -1,0 +1,145 @@
+## ADDED Requirements
+
+### Requirement: The raft is as big as the people on it
+Every vessel's deck at sea (the balsa, the fishing boat, the mended launch, the skiff, the rowing boat and the turtle's back) SHALL be drawn at people's size: at least four people wide, the balsa at least five, with its bow to the north, the way it sails. The 4×2-tile deck of the crossing's rules SHALL lie in the very middle of the picture, which reaches past it to the sides and to the south; it never reaches north over the head of a swimmer holding on at the deck's north edge. Every rider's feet SHALL be on drawn boards in each of the three states, and whole, worn and breaking SHALL differ in more than one drawn pixel in twenty. A deck's sheet says in its own data what of it touches the water and how high the sea comes up; one that says neither is drawn as its deck rect. Drawing only: the deck's rect, the seats, the reach of each point aboard, the hold cells and the lanes are the crossing's own. With exactly 1 player, offline, the same is drawn.
+
+#### Scenario: Solo on a balsa of their own
+- **GIVEN** one offline player on a raft crossing at integrity 100
+- **WHEN** the deck is drawn, and then again at 50 and at 20
+- **THEN** a 96×64 frame is centred on the crossing's deck, whole, then worn, then breaking, and the player's place on the deck, its 64×32 rect and every rule are what they were
+
+#### Scenario: Four aboard
+- **GIVEN** four players on each vessel with a deck of its own
+- **WHEN** it is drawn whole, worn and breaking
+- **THEN** all eight feet are on opaque pixels of the deck
+
+#### Scenario: A head in the water to the north
+- **GIVEN** a swimmer who holds on at the north edge of any of these decks
+- **WHEN** the deck is drawn over them
+- **THEN** at least the top 8 rows of their head are not covered by it
+
+### Requirement: A raft ashore is underfoot
+A raft, its build site and the other balseros' raft SHALL be drawn over the sand and under every person, creature, item and shadow, so nobody who walks by or over them is hidden. What is built on a beached raft lies on it and under people too. Drawing only; interaction and collisions do not move. The same holds with exactly 1 player, offline.
+
+#### Scenario: A solo player walks behind their raft
+- **GIVEN** one offline player and a built raft on the sandbar
+- **WHEN** they stand north of it, where its picture is
+- **THEN** they are drawn whole, over its boards
+
+### Requirement: What other people sailed is told apart
+The rafts and gear left ashore SHALL be drawn at people's size and tell their story without a sign: the blue raft with a house door for a deck and something nailed to it (96×64), the empty raft of plywood with a mast's stump (96×64), the same raft with a wide orange cross sprayed on it, a bicycle bolted over two drums (72×56), a stake with its rope, an oar and a bailing tin where a skiff was hidden (56×32), and three rollers with a coil of rope and a tin of tar (72×40). Drawing only, and the same for one offline player.
+
+#### Scenario: Solo finds the marked raft
+- **GIVEN** one offline player who has seen the empty raft
+- **WHEN** they come to one the patrol has marked
+- **THEN** it is the same raft with an orange cross of more than 150 px over it
+
+## MODIFIED Requirements
+
+### Requirement: Raft site and raft
+The raft build site SHALL show its stage: a rope round four stakes while empty, the deposited materials once any are in (tubes, a drum, planks and a door), and a half-built frame from half its work; once built, the raft replaces it. The raft SHALL be one 96×64 sprite set, a home-made balsa of inner tubes, drums, planks and a door under two poles, used on the beach, a beached raft included, and as the crossing deck: whole above 66 integrity, worn from 66, breaking from 33; at 0 the deck sinks at once and no raft is drawn. On the beach, the site's frames and the raft are drawn shifted toward the land beside the site by an art-data offset, so the hull rests on the sand, and the half-built frame and the raft have a wide soft shadow under the hull while the marked site and its materials have none; the structure itself, its interaction and the crossing deck do not move. With exactly 1 player the same stages show.
+
+#### Scenario: A solo build
+- **GIVEN** a solo player at the empty raft site
+- **WHEN** they deposit every material, work half the build and then finish it
+- **THEN** the site shows the outline, then the materials, then the half-built frame, and then the whole raft in its place
+
+#### Scenario: Damage states
+- **GIVEN** a raft on the crossing at integrity 100
+- **WHEN** it drops to 60, to 30 and to 0
+- **THEN** the deck shows worn, then breaking, and then no deck, because it sank
+
+#### Scenario: The hull rests on the sand
+- **GIVEN** the sandbar and the coast cay built for one offline player, each with a built raft at its site
+- **WHEN** the raft's look is drawn
+- **THEN** its frame is moved toward the land beside the site by the art data's offset, the opaque pixels of its bottom rows lie over land cells, and the structure's own position is unchanged
+
+#### Scenario: The shadow follows the stage
+- **GIVEN** a solo player's raft site
+- **WHEN** it is marked, holds materials, is half built and is built
+- **THEN** it has no shadow while marked or holding materials, and the wide shadow under the hull once half built and once it is the raft
+
+#### Scenario: The crossing deck does not move
+- **GIVEN** a solo raft crossing
+- **WHEN** the deck is drawn
+- **THEN** it stands on the crossing's deck rect exactly as before, with no beach offset
+
+### Requirement: Life on the open sea
+The crossing SHALL draw crests on its sea in the deep water's own colours, never white, so none reads as a fin; a wake at the bow and stern of the hull as it is drawn, for the shared vessel and for each intact board, none for a sunk deck or a swimmers' route; and each flotsam piece as its item riding a waterline, or as a plank, readable as loot. All of it follows the scroll and lateral position every peer receives, and nothing is synced. A solo crossing looks the same.
+
+#### Scenario: A solo raft crossing has crests and a wake
+- **GIVEN** one offline player on a raft crossing at integrity 100
+- **WHEN** the crossing is drawn
+- **THEN** crests are shown on the sea under the wake, every crest pixel a deep-ramp colour or the deep glint, none white, and a wake is shown at the north and south edges of what the raft's picture has in the water, under the deck
+
+#### Scenario: No wake when there is no vessel
+- **GIVEN** one offline player on a swimmers' route, and later a raft crossing whose deck has sunk
+- **WHEN** each crossing is drawn
+- **THEN** no wake is shown in either
+
+#### Scenario: A solo player sees a coconut to grab
+- **GIVEN** one offline player on a raft crossing whose plan carries a coconut down lane 3
+- **WHEN** the coconut is in view
+- **THEN** it is drawn from the coconut's own icon with at least 9 of its rows above its waterline and a ring at the line, and its grab point is where the piece is
+
+#### Scenario: Same sea on every peer
+- **GIVEN** a host and a client in a raft crossing
+- **WHEN** both draw it at the same plan time, scroll and lateral position
+- **THEN** both show the same crests and the same wake
+
+### Requirement: Patrol boat and dinghy look
+Every peer SHALL draw the patrol boat, while it is in sight, as a launch whose opaque bounds are wider and taller than the raft's 64×32 deck, seen side-on and mirrored by its heading, with its searchlight starting at the lamp on its roof. Its dinghy, while out, SHALL show with oars: rowing between the boat and the landing, and lying on the landing beach while the squad is ashore, sorted by its own place on the beach. Both are outlined in black.
+
+#### Scenario: The boat is bigger than the raft's deck
+- **GIVEN** the boat's frames and the crossing's 4×2-tile deck
+- **WHEN** their opaque bounds are measured
+- **THEN** the boat's are wider and taller than the deck in every frame
+
+#### Scenario: A solo player sees the dinghy land
+- **GIVEN** a solo player on the sandbar whose spot brings a squad
+- **WHEN** the dinghy reaches the landing and the squad steps ashore
+- **THEN** the dinghy shows rowing on the way in, then lying on the landing beach with its oars in, and a player walking past it sorts in front of or behind it by foot position
+
+#### Scenario: A client sees the dinghy beached
+- **GIVEN** a host and a client on the sandbar with a squad ashore
+- **WHEN** both peers draw the island
+- **THEN** both show the dinghy lying at the same landing cell and the boat docked offshore, and drawing them changes no synced value
+
+### Requirement: Crossing rocks and debris look
+The crossing SHALL draw each rock and each piece of debris on the sea from its own hand-drawn art: an outlined body exactly as wide as the lane it hits, at the vessel's pixel scale, standing in its lane with its waterline half a tile south of the place the crossing gives it, whatever its height, with a foam collar at its waterline that reaches at most 2 px past it a side. Each outline ring and collar reaches 3:1 on the deep ground, and no hazard uses the fin's white foam. A rock is at least 24 px tall, nearly a person. A solo crossing draws the same.
+
+#### Scenario: A solo raft crossing's rock and debris
+- **GIVEN** one offline player on a raft crossing whose plan brings a rock in one lane and debris in another
+- **WHEN** both are on the sea
+- **THEN** each is drawn from its art, in its lane, its bottom row 8 px south of the place the crossing gives it, its outlined body exactly its lane's width, with a collar at its waterline in light foam colours that are not white
+
+#### Scenario: Readable on deep water
+- **GIVEN** the rock, the debris and their collars
+- **WHEN** their contrast is measured against the deep ground
+- **THEN** each outline ring and each collar reaches at least 3:1
+
+### Requirement: Raft fittings and the sail are drawn as themselves
+Each fitting shown on a raft, beached or at sea, SHALL be drawn from its own frame of the raft fittings sheet (the toldo's awning over the crew's heads, the defensas' tube fenders, the clavazón's planks, the float drum and the stuffed tube), never from the icon of the item it is made from; a fender on the deck's right half is drawn mirrored. The tarp sail SHALL be drawn from a frame of the sail sheet for its state: set, furled or ripped, and nothing when the vessel has no sail or has sunk. The mast SHALL be drawn on the deck, under the riders; the yard and its cloth, a frame of their own, behind the deck, and the awning and the stuffed tube behind it too, so a sail as wide as the raft never covers its crew or a swimmer at its edge. Drawing never changes the raft, the crossing or the sail, and the same holds with exactly 1 player, offline.
+
+#### Scenario: A raft fitted for the crossing
+- **GIVEN** a beached raft with the toldo, the defensas, the clavazón, the drum and the stuffed tube
+- **WHEN** it is drawn
+- **THEN** it shows seven frames of the fittings sheet, the right fender mirrored, and no item icon
+
+#### Scenario: The sail through a squall
+- **GIVEN** a raft at sea with the tarp sail
+- **WHEN** the sail is set, then furled, then ripped
+- **THEN** the mast draws `set`, `furled` and `ripped` in turn, and behind the deck its cloth draws the frame of the same state
+
+#### Scenario: A solo crossing under sail
+- **GIVEN** a single offline player on a raft with the toldo, the defensas and the tarp sail
+- **WHEN** the crossing is drawn and the sail is furled
+- **THEN** the deck shows the tarp and two fenders, the mast draws the furled sail, and the sail, the integrity and the fittings are unchanged by drawing
+
+### Requirement: The title screen shows a raft
+The title screen SHALL show the game's raft from the side under a patched sail, with four people aboard who can be told apart and the light behind them, on the sea, clear of the menu and the description panel and never taking a click, swapping between two frames of 176×108 of the raft on the swell. Swapping frames on one title screen never changes another's.
+
+#### Scenario: The raft bobs
+- **GIVEN** the title screen
+- **WHEN** its raft shows frame 0 and then frame 1
+- **THEN** its texture window moves from the first frame to the second and the image changes, while a second title screen still shows frame 0
