@@ -26,6 +26,8 @@ const SHADOW_FIELDS: Array[String] = [
 	"SurvivalMeters:bleeding_left_s",
 	# quemao (2026-12-13): the burn's time, so a client's "Quemao" bar empties with the host's.
 	"SurvivalMeters:burn_left_s",
+	# el-que-vuelve: whether they have come back once, so a client reads whether they will.
+	"SurvivalMeters:came_back",
 	"SurvivalMeters:dead",
 	"SurvivalMeters:death_cause",
 	"SurvivalMeters:downed",

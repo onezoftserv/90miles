@@ -415,6 +415,9 @@ msgstr "Host a game"
 msgid "IP del anfitrión"
 msgstr "Host IP"
 
+msgid "Igualito que tu mejor viaje."
+msgstr "Same as your best run."
+
 msgid "Insolación"
 msgstr "Sunstroke"
 
@@ -540,6 +543,9 @@ msgstr "Shift"
 
 msgid "Menú"
 msgstr "Menu"
+
+msgid "Milla %d de %d. %s"
+msgstr "Mile %d of %d. %s"
 
 msgid "Mojao"
 msgstr "Soaked"
@@ -667,6 +673,9 @@ msgstr "Skin: Dark"
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host forwards UDP port 7777 on their router."
 
+msgid "Primera marca: ya hay a quién ganarle."
+msgstr "First mark: now there's someone to beat."
+
 msgid "Pulsa el botón para: %s"
 msgstr "Press the button for: %s"
 
@@ -721,6 +730,9 @@ msgstr "Health"
 msgid "Sangrando"
 msgstr "Bleeding"
 
+msgid "Se acabó el mar."
+msgstr "No more sea."
+
 msgid "Se cambió con: %s"
 msgstr "Swapped with: %s"
 
@@ -772,6 +784,12 @@ msgstr "Sound"
 msgid "Suave"
 msgstr "Smooth"
 
+msgid "Te faltaron %d pa' tu marca."
+msgstr "%d short of your best."
+
+msgid "Te faltó una pa' tu marca."
+msgstr "One short of your best."
+
 msgid "Teclado"
 msgstr "Keyboard"
 
@@ -787,14 +805,23 @@ msgstr "You haven't gone to sea yet."
 msgid "Todavía no tienes recuerdos. Se abren jugando."
 msgstr "You have no keepsakes yet. They open as you play."
 
-msgid "Travesías: %d · Llegaste: %d · Isla más lejana: %d"
-msgstr "Runs: %d · Made it: %d · Farthest island: %d"
+msgid "Travesías: %d · Llegaste: %d · Milla más lejana: %d de %d"
+msgstr "Runs: %d · Made it: %d · Farthest mile: %d of %d"
 
 msgid "Trigueño"
 msgstr "Olive"
 
 msgid "Tu IP pública"
 msgstr "Your public IP"
+
+msgid "Tu gente llegó. Que te guarden café."
+msgstr "Your people made it. They'd better save you some coffee."
+
+msgid "Tu marca: %d."
+msgstr "Your best: %d."
+
+msgid "Tu marca: la otra orilla."
+msgstr "Your best: the other shore."
 
 msgid "Tu nombre, la pantalla, la escala y el volumen."
 msgstr "Your name, the screen, the scale and the volume."
@@ -852,6 +879,9 @@ msgstr "Back to the title"
 
 msgid "Vuelve al inicio para unirte otra vez o jugar solo."
 msgstr "Go back to the title to join again or play solo."
+
+msgid "Y aquí se está de lo más bien."
+msgstr "And it's real nice here."
 
 msgid "Ya llevas %d. Quita uno para escoger otro."
 msgstr "You already carry %d. Drop one to pick another."
@@ -952,8 +982,17 @@ msgstr "one"
 msgid "veneno"
 msgstr "poison"
 
+msgid "¡A %d millas de la Yuma!"
+msgstr "%d miles from la Yuma!"
+
+msgid "¡A una milla de la Yuma!"
+msgstr "One mile from la Yuma!"
+
 msgid "¡JAU!"
 msgstr "WOOF!"
+
+msgid "¡Más lejos que nunca! Antes: %d."
+msgstr "Farther than ever! Before: %d."
 
 msgid "¿?"
 msgstr "???"

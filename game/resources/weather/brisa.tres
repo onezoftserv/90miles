@@ -11,6 +11,7 @@ description_es = "La brisa del este, parejita y fresca: se queda soplando despu√
 description_en = "The east wind, steady and cool: it stays on after the squall, and out on the reef some mornings it rises on its own. The bushes lean and a sail catches the wind; a raft nobody steers slides off east."
 hint_es = "Con vela, zarpa ahora: la brisa no dura."
 hint_en = "With a sail, leave now: the wind doesn't last."
+sail_line = PackedStringArray("Se levant√≥ la brisa. Con la vela es ahora, que esto no dura.", "The breeze is up. Time to use that sail: this won't last.")
 kind = 0
 context = 2
 is_clear = true

@@ -3,10 +3,15 @@ extends Node
 ## la-marea-roja: this peer's own player says once that the water smells of the red tide, when the
 ## run flag MareaRoja.FLAG turns on (the host sets it on a covered reef; it reaches every client),
 ## and (la-marea-viva) once before each king tide comes in on this peer's island (TideKeeper).
+## la-cueva-avisa (weather-daynight "The cave's tide is told"): near a cave with an inner chamber the
+## player says, once an island each, that it is under water or that the low tide opened it; in there, that
+## the water is coming in; and, caught by it, what it took.
 ## In a bubble only this peer sees, or on the notice row when the player cannot speak. Drawing only:
 ## it writes nothing to the run.
 
 const LINE_S: float = 5.0
+## How near the chamber is told, in tiles.
+const CAVE_TILES: float = 5.0
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -19,6 +24,11 @@ var last_line: String = ""
 
 var _was_on: bool = false
 var _viva_was: bool = false
+## la-cueva-avisa: the island's keeper heard now, and what was said of its cave.
+var _keeper: TideKeeper = null
+var _cave_shut_said: bool = false
+var _cave_open_said: bool = false
+var _get_out_said: bool = false
 
 
 func _init() -> void:
@@ -58,6 +68,50 @@ func step() -> void:
 		if body != null:
 			_say(body, text.line(&"marea_viva_coming", CoopSession.locale_of(session)))
 	_viva_was = coming
+	_follow_cave(keeper)
+
+
+func _follow_cave(keeper: TideKeeper) -> void:
+	if keeper != _keeper:
+		_keeper = keeper
+		_cave_shut_said = false
+		_cave_open_said = false
+		_get_out_said = false
+		if keeper != null:
+			keeper.caught_me.connect(_on_caught)
+	if keeper == null or keeper.chamber.is_empty() or keeper.cache == null:
+		return
+	if not keeper.low:
+		_get_out_said = false
+	var player: PlayerBody = session.body(local_peer)
+	if player == null or session.off_island(local_peer) or not ConditionCheck.can_speak(player):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	if keeper.low and keeper.warn_fraction() > 0.0:
+		if not _get_out_said and keeper.chamber.has(player.cell()):
+			_get_out_said = true
+			_say(player, text.line(&"cave_get_out", locale))
+		return
+	if keeper.cache.opened or player.position.distance_to(keeper.cache.position) > CAVE_TILES * float(IslandLayout.TILE):
+		return
+	if keeper.low and not _cave_open_said:
+		_cave_open_said = true
+		_say(player, text.line(&"cave_open", locale))
+	elif not keeper.low and not _cave_shut_said and not _cave_open_said:
+		_cave_shut_said = true
+		_say(player, text.line(&"cave_shut", locale))
+
+
+# The flood caught this peer's player in the chamber: said with what it took from their hand.
+func _on_caught(swept: StringName) -> void:
+	# Whoever it caught needs no telling that the chamber floods.
+	_cave_shut_said = true
+	var player: PlayerBody = session.body(local_peer) if is_instance_valid(session) else null
+	if player == null:
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var item := GameState.content.get_entry(&"items", swept) as ItemData if not swept.is_empty() else null
+	_say(player, text.line(&"cave_caught", locale) if item == null else text.line(&"cave_caught_took", locale) % item.get_display_name(locale))
 
 
 func _say(player: PlayerBody, line: String) -> void:

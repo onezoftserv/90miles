@@ -30,8 +30,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_greet_1"),
 script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_offer_1"
 speaker_id = &"los_del_motor"
-text_es = "Necesitamos un mecánico. Uno de verdad, no mi cuñado. O por lo menos cuatro clavos pa' que la base no baile."
-text_en = "We need a mechanic. A real one, not my brother-in-law. Or at least four nails, so the mount stops dancing."
+text_es = "Necesitamos un mecánico. Uno de verdad, no mi cuñado. O cuatro clavos pa' la base. Por aquí siempre aparecen; el que no aparece es el que se agache a buscarlos."
+text_en = "We need a mechanic. A real one, not my brother-in-law. Or four nails for the mount. They always turn up around here; what never turns up is somebody to bend down and look."
 
 [sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_offer_2"]
 script = ExtResource("3_line")

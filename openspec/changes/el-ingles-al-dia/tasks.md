@@ -14,4 +14,4 @@
 
 - [x] 3.1 `test_el_ingles_parejo.gd`: the settled names, and every talk prompt one offline player can read; `test_change_floats.gd`: the edge of the picture, solo.
 - [x] 3.2 Twelve whole runs in English with a watcher on every label (seeds 1, 4, 5, 7, 8, 11, 12, 15, 16, 18, 21 and 23; one, two and four players): none in Spanish; what they showed cut or odd is fixed.
-- [ ] 3.3 Import, smoke, the tests that read text; the full suite in CI.
+- [x] 3.3 Import, smoke, the tests that read text; the full suite in CI.
