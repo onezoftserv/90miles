@@ -209,8 +209,9 @@ func _paddling_side(body: PlayerBody) -> int:
 	if session == null:
 		return 0
 	for child: Node in session.get_children():
+		# Two crossings can be under way at once: the one this body rides.
 		var crossing := child as Crossing
-		if crossing != null and not crossing.finished:
+		if crossing != null and not crossing.finished and crossing.peers().has(crossing.peer_of(body)):
 			return crossing.paddling_side(crossing.peer_of(body))
 	return 0
 
@@ -452,12 +453,13 @@ func _thud() -> void:
 		PropPop.thud(body.get_parent() as Node2D, body.position + Vector2(0.0, 2.0), GroundDust.colours(body.terrain.terrain_at(body.cell())))
 
 
-# body-tells "Meter idles": the worst need shows only on a body that stands.
+# body-tells "Meter idles": the worst need shows only on a body that stands, and on no sleeper in a bed, who is
+# not drawn (la-cama D7).
 func _step_need(body: PlayerBody, meters: SurvivalMeters, delta: float) -> void:
 	if need_mark == null or need_tell.tuning == null:
 		return
 	var need: NeedTell.Need = NeedTell.Need.NONE
-	if pose == PlayerPose.Pose.STANDING and meters != null:
+	if pose == PlayerPose.Pose.STANDING and meters != null and body.rest_state != PlayerBody.REST_BED:
 		need = need_tell.observe(meters, delta)
 	else:
 		need_tell.reset()

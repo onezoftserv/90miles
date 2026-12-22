@@ -239,7 +239,7 @@ func test_what_is_made_fills_on_the_bench_and_flies_to_the_hands() -> void:
 	assert_eq(look.gesture.now, BodyGesture.WORK, "the hands work it")
 	assert_gt(ticked.size(), 3)
 	assert_eq(ticked[0], &"bench", "and it ticks")
-	var row: Array = WorkShown.craft_to_net(me.crafter, BodyTask.BENCH)
+	var row: Array = WorkShown.craft_to_net(me.crafter)
 	assert_eq(row.size(), WorkShown.CRAFT_ROW_SIZE)
 	assert_eq(row[4], String(RECIPE), "the row every peer is sent names what is made")
 	assert_true(WorkShown.valid(row))
@@ -253,7 +253,7 @@ func test_what_is_made_fills_on_the_bench_and_flies_to_the_hands() -> void:
 	assert_eq(flies.size(), 1, "and it goes to the hands")
 	if flies.size() == 1:
 		assert_eq(flies[0].from, bench.global_position + MakingLook.OVER_PX, "from where it was drawn")
-	assert_eq(WorkShown.craft_to_net(me.crafter, BodyTask.BENCH), [], "nothing made, nothing sent")
+	assert_eq(WorkShown.craft_to_net(me.crafter), [], "nothing made, nothing sent")
 
 
 func _craft_step(fx: WorkFx) -> void:

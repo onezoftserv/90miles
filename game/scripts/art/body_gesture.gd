@@ -92,8 +92,8 @@ func step(delta: float, upright: bool, moving: bool, doing: StringName = &"", at
 	_struck_s += delta
 	_step_blink(delta)
 	if _once != &"":
-		if now == _once:
-			_once_s += delta
+		# Its time runs also while the feet hide it, or a sip on the way would be drunk again at the next stop.
+		_once_s += delta
 		if _once_s >= ONCE_S[_once] or not upright:
 			_once = &""
 	now = &""

@@ -12,6 +12,8 @@ extends RefCounted
 ## being made, so every peer can show what it is.
 const ROW_SIZE: int = 4
 const CRAFT_ROW_SIZE: int = 5
+## The time in a site worker's row, which has none of its own (a row's time is above 0).
+const SITE_ROW_S: float = 1.0
 ## The longest prompt id a client takes (the ids are short words like `dig_cache_tool`).
 const MAX_PROMPT_LENGTH: int = 32
 ## The longest hold a client takes, in seconds: a sanity bound on a host message, far above any hold.
@@ -54,14 +56,17 @@ static func to_net(hold: InteractionHold, by: Node) -> Array:
 	return [target.prompt_id_for(by), target.global_position, hold.progress_s, target.hold_time_for(by)]
 
 
-## las-manos-en-la-obra: the row the host writes while `crafter` makes something at a bench: `prompt_id`, the
-## bench's place, the seconds worked, the seconds it takes and the recipe; [] when it makes nothing there.
-static func craft_to_net(crafter: Crafter, prompt_id: StringName) -> Array:
+## las-manos-en-la-obra: the row the host writes while `crafter` makes something at a bench: BodyTask.BENCH, the
+## bench's place, the seconds worked, the seconds it takes and the recipe. While it works a build's site: only
+## that it does, and where (the site sends its own progress). [] when it does neither.
+static func craft_to_net(crafter: Crafter) -> Array:
+	if crafter != null and crafter.is_at_site():
+		return [BodyTask.SITE, crafter.work_at(), 0.0, SITE_ROW_S]
 	var recipe: RecipeData = crafter.recipe_at_bench() if crafter != null else null
 	var takes_s: float = crafter.bench_time_s() if recipe != null else 0.0
 	if takes_s <= 0.0:
 		return []
-	return [prompt_id, crafter.work_at(), minf(crafter.bench_worked_s(), takes_s), takes_s, String(recipe.id)]
+	return [BodyTask.BENCH, crafter.work_at(), minf(crafter.bench_worked_s(), takes_s), takes_s, String(recipe.id)]
 
 
 ## How far along `by`'s `hold` is, 0 to 1, or -1 when no timed press is under way.

@@ -132,6 +132,37 @@ func test_a_client_sees_its_own_craft_and_the_thing_made_come_to_its_hands() -> 
 	assert_true(await wait_until(flies, TIMEOUT_S), "and it flies to the client's hands on the client")
 
 
+func test_the_client_sees_who_works_a_build_itself_included() -> void:
+	var host := net.add_host(_shore)
+	var client := await net.join(_shore)
+	assert_not_null(client)
+	if client == null:
+		return
+	assert_true(await net.settle())
+	var own_id: int = net.peer_id(client)
+	_still(host.body(CoopSession.HOST_ID))
+	_still(net.own_body(client))
+	for id: int in [CoopSession.HOST_ID, own_id]:
+		var builder := host.body(id)
+		var site := builder.crafter.place_site(GameState.content.get_entry(&"recipes", &"fire") as RecipeData, builder.position + Vector2(0.0, -10.0), host.entities)
+		site.put_in({&"driftwood": 9, &"dry_leaves": 9, &"stone": 9, &"coconut_husk": 9})
+		var who: String = "the client itself" if id == own_id else "the host's player"
+		assert_true(builder.crafter.start_work(site), who)
+		var drawn := client.body(id)
+		var works := func() -> bool: return _look(drawn).gesture.now == BodyGesture.WORK
+		assert_true(await wait_until(works, TIMEOUT_S), "%s is seen at work on the client" % who)
+		assert_true(builder.crafter.is_at_site(), "while the host has them at it")
+		assert_false(drawn.crafter.is_crafting(), "which runs none of it")
+		assert_eq(drawn.work_shown.prompt_id, BodyTask.SITE)
+		assert_eq(drawn.work_shown.at, site.global_position, "at the build")
+		assert_eq(drawn.work_fraction(), -1.0, "with no ring")
+		assert_false(_look(drawn).hands.making.visible, "and nothing on a bench")
+		builder.crafter.cancel()
+		var stopped := func() -> bool: return _look(drawn).gesture.now != BodyGesture.WORK
+		assert_true(await wait_until(stopped, TIMEOUT_S), "and seen to stop")
+		site.queue_free()
+
+
 func test_the_client_sees_the_hosts_line_in_the_water() -> void:
 	var host := net.add_host(_shore)
 	var client := await net.join(_shore)

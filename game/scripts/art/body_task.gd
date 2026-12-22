@@ -6,6 +6,8 @@ extends RefCounted
 
 ## The prompt id a craft at a bench is shown under (WorkFxTuning lists its material).
 const BENCH: StringName = &"bench_craft"
+## The one the host's row has while a player works a build's site. No material: the site shows its own work.
+const SITE: StringName = &"build_site_work"
 
 ## The work's prompt id, where the worked thing stands (global pixels), how long it takes and how far along
 ## it is (0 to 1), and the item being made, if it is a craft.
@@ -38,8 +40,11 @@ static func of(body: PlayerBody) -> BodyTask:
 			task.takes_s = body.crafter.bench_time_s()
 			task.fraction = clampf(body.crafter.bench_worked_s() / maxf(task.takes_s, 0.001), 0.0, 1.0)
 		return task
-	task.prompt_id = body.work_shown.prompt_id
 	task.at = body.work_shown.at
+	if body.work_shown.prompt_id == SITE:
+		# As where the work runs: the site's own bar says how far it is.
+		return task
+	task.prompt_id = body.work_shown.prompt_id
 	task.takes_s = body.work_shown.duration_s
 	task.fraction = body.work_shown.fraction()
 	task.recipe_id = body.work_shown.recipe_id

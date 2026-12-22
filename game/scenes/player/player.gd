@@ -255,7 +255,7 @@ func work_fraction() -> float:
 	var live: float = WorkShown.hold_fraction(interaction_hold, self)
 	if live >= 0.0:
 		return live
-	return work_shown.fraction() if work_shown.prompt_id != BodyTask.BENCH else -1.0
+	return work_shown.fraction() if work_shown.prompt_id not in [BodyTask.BENCH, BodyTask.SITE] else -1.0
 
 
 ## The spot meter as a fraction of this player's spot time, 0 to 1 (the HUD's open eye).

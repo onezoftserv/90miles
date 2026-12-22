@@ -103,6 +103,11 @@ func work_at() -> Vector2:
 	return thing.global_position if is_instance_valid(thing) else body.global_position
 
 
+## Whether a build's site that still stands is being worked now.
+func is_at_site() -> bool:
+	return _site != null and is_instance_valid(_site)
+
+
 ## las-manos-en-la-obra: the recipe being made at a bench now (null: none, or a build's site), the seconds of
 ## it done and the seconds it takes, for the row every peer draws it from.
 func recipe_at_bench() -> RecipeData:
