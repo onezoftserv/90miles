@@ -34,3 +34,28 @@ The veteran row is one win over its cap in 12 runs, which is noise. No script er
 | 15 | The clock reads "Cen 14h": the moon sits against "en" | small-fixes pull request |
 
 Not reviewed: what survives a rematch, joining while the whole party is at sea, the hurricane and lightning keepers, trades.
+
+## Second pass (2026-12-22)
+
+Thirteen more, each reproduced by a script or traced through its whole call path, plus one lead confirmed afterwards.
+
+| # | What the player sees | Fixed in |
+|---|---|---|
+| 16 | The secret cay keeps the last reef's norte: no sun for the still, a rougher crossing | `el-ultimo-en-llegar` |
+| 17 | A heavy find that sails to the secret cay vanishes | `el-ultimo-en-llegar` |
+| 18 | A friend who joins at the summary lands alone on the dead run's island | `el-ultimo-en-llegar` |
+| 19 | Reconnecting after the cutter's devuelto reads "Llegaste" and banks a win | `el-ultimo-en-llegar` |
+| 20 | A raft lost at sea still brings its heavy find | `el-ultimo-en-llegar` |
+| 21 | After a rejoin, a trader already met never trades, and an informer or inspector takes the held item unannounced | `lo-de-la-mano` |
+| 22 | Using or paying takes the unit from another stack | `lo-de-la-mano` |
+| 23 | A craft with a full bag spends the time and energy and makes nothing | `lo-de-la-mano` |
+| 24 | "Echar el cordel" follows every step along a shore, and swimmers | `lo-de-la-mano` |
+| 25 | "Cómo se juega" covers what the balsero says | `lo-de-la-mano` |
+| 26 | A trader and a trap name an unknown plant | `lo-de-la-mano` |
+| 27 | Four item descriptions promise what the rules do not do | `lo-de-la-mano` |
+| 28 | Rotten food comes back fresh from a trap or a dead fire, a swig of rum as a bottle | `lo-de-la-mano` |
+| 29 | A split party's second raft overwrites the first's heavy find | `el-ultimo-en-llegar` |
+
+Run bot with every fix in (careful, solo, seeds 1 to 20): 10 wins of 20, the same as before the fixes. Four careful players, seeds 1 to 12: 6 of 12; the earlier 5 of 12 used other seeds.
+
+Left as it is: a player who joins on the final sandbar after the tide forced the party out plays on alone on the flooded bar while the others wait. That is the split-party rule every island has, and the raft site still takes a raft there (read, not played).
