@@ -68,6 +68,8 @@ GENERATED_IDS = {
     "wings_up", "crab_scurry", "morale_up", "morale_down",
     # cada-cayo-suena: the sounds of single islands and places.
     "manglar", "ranas", "rompiente", "murmullo", "fiesta", "campana_boya", "ficha_domino",
+    # 2026-12-22, change el-bote-del-68: the Miami fisherman's diesel.
+    "pesquero_motor",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -84,6 +86,8 @@ LOOPS |= {"generator_hum"}
 LOOPS |= {"jetski_motor"}
 # cada-cayo-suena: the beds of single grounds, the queue and the wedding.
 LOOPS |= {"manglar", "ranas", "rompiente", "murmullo", "fiesta"}
+# 2026-12-22, change el-bote-del-68.
+LOOPS |= {"pesquero_motor"}
 
 
 def rms(samples):
