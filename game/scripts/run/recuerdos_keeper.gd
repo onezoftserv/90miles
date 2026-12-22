@@ -140,7 +140,7 @@ func close_run(summary: RunSummary) -> void:
 		perfil.add_count(key, run_counts[key])
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
-		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
+		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed), true)
 	# fruta-roja: every plant the party named this run, kept for good, however the run ended.
 	var plants_known := IdentifyKeeper.of(session)
 	if plants_known != null:

@@ -63,15 +63,18 @@ static func keep(perfil: Perfil, body: PlayerBody, landed: bool) -> Array[Dictio
 	return kept
 
 
-## The summary's line for `kept` (Herencia.keep's rows): "Pesca 1 · Construcción 2"; "" for none. The
-## summary has room for whole names (el-ingles-al-dia: "Bui 1" said nothing in English).
-static func kept_line(kept: Array[Dictionary]) -> String:
+## The line for `kept` (Herencia.keep's rows): "Pes 1 · Con 2" on the Recuerdos page; `whole`, the
+## skills' whole names ("Pesca 1 · Construcción 2"), on the summary, which has the room
+## (el-ingles-al-dia: "Bui 1" said nothing in English). "" for none.
+static func kept_line(kept: Array[Dictionary], whole: bool = false) -> String:
 	var tuning := PracticaTuning.standard()
 	if tuning == null:
 		return ""
 	var parts := PackedStringArray()
 	for row: Dictionary in kept:
-		parts.append(tuning.row_entry % [tuning.skill_name(row["skill"], Habla.locale), row["level"]])
+		var skill: DataEnums.Skill = row["skill"]
+		var named: String = tuning.skill_name(skill, Habla.locale) if whole else tuning.short_name(skill, Habla.locale)
+		parts.append(tuning.row_entry % [named, row["level"]])
 	return tuning.row_separator.join(parts)
 
 
