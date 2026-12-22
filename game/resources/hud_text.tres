@@ -405,6 +405,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s."),
 &"sky_day": PackedStringArray("Las estrellas salen de noche.", "Stars come out at night."),
 &"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered."),
+&"need_power": PackedStringArray("Le hace falta una batería al la'o. De carro, no de linterna.", "It needs a battery beside it. A car's, not a torch's."),
 &"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here."),
 &"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")
 })
@@ -741,6 +742,7 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 })
 flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_radio": PackedStringArray("La radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
+&"gps_rumbo": PackedStringArray("El GPS arrancó pa' una sola lectura: ya saben dónde 'tán. La próxima travesía no los saca del rumbo.", "The GPS woke up for a single reading: now you know where you are. The next crossing won't push you off course."),
 &"pescador_farol": PackedStringArray("A lo lejos, una lancha prendió y apagó las luces tres veces. ¡Alguien vio el farol!", "Far off, a boat flashed its lights three times. Someone saw the lamp!"),
 &"pescador_dron": PackedStringArray("El dron les dio una vuelta encima y se fue pa'l norte. Esa noticia llega a Miami antes que ustedes.", "The drone circled over you and went north. That news will reach Miami before you do."),
 &"avioneta_aviso": PackedStringArray("La avioneta los vio. Ahora les tira una caja... y ya dio el aviso: el guardacostas americano los va a buscar en la próxima travesía.", "The plane saw you. Next it drops you a box... and it has called you in: the American cutter will be looking for you on the next crossing."),

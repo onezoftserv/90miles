@@ -176,6 +176,10 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		K.BEACON_LIT:
 			# la-candela-del-farallon (content-data "The beacon condition"): the island's cliff-fire keeper.
 			return CandelaKeeper.lit_on(CoopSession.of(actor))
+		K.POWER_NEARBY:
+			# las-rarezas (content-data "Power nearby"): the session's heavy finds, as the radio reads them.
+			var finds: HeavyLoads = HeavyLoads.of(CoopSession.of(actor))
+			return finds != null and not finds.loads_near(actor.global_position, condition.ref_id, condition.radius_tiles * PlayerBody.TILE_SIZE).is_empty()
 		K.CHAIN_VARIANT_IS:
 			return not condition.ref_id.is_empty() and chain_variant_of(actor) == condition.ref_id
 	if not _warned.has(condition.kind):

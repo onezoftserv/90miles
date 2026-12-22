@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="TextData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/text_data.gd" id="1_text"]
+[ext_resource type="Script" path="res://scripts/data/text_entry_data.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/periodico.png" id="icon"]
+
+[sub_resource type="Resource" id="Entry_titular"]
+script = ExtResource("2_entry")
+id = &"titular"
+heading_es = "Primera plana"
+heading_en = "Front page"
+body_es = "Sobrecumplido el plan de producción de papa. La papa se encuentra en fase de distribución. Se exhorta a la población a mantener la confianza en la fase."
+body_en = "Potato production plan overfulfilled. The potato is in its distribution phase. The population is urged to keep its trust in the phase."
+
+[sub_resource type="Resource" id="Entry_tiempo"]
+script = ExtResource("2_entry")
+id = &"tiempo"
+heading_es = "El tiempo"
+heading_en = "The weather"
+body_es = "Mar tranquila, ideal para la recreación sana en la orilla. No se recomienda alejarse de la orilla. No se recomienda preguntar por qué."
+body_en = "Calm seas, ideal for healthy recreation at the shore. Moving away from the shore is not recommended. Asking why is not recommended."
+
+[sub_resource type="Resource" id="Entry_cartas"]
+script = ExtResource("2_entry")
+id = &"cartas"
+heading_es = "Acuse de recibo"
+heading_en = "Letters answered"
+body_es = "El compañero de la calle Séptima nos escribió por el salidero frente a su casa. Le informamos que el salidero ha sido felicitado por su constancia."
+body_en = "The comrade from Seventh Street wrote to us about the leak outside his house. We inform him that the leak has been congratulated on its perseverance."
+
+[sub_resource type="Resource" id="Entry_deportes"]
+script = ExtResource("2_entry")
+id = &"deportes"
+heading_es = "Deportes"
+heading_en = "Sports"
+body_es = "Nuestros remeros lograron tiempos nunca vistos en aguas del norte. Se espera su regreso."
+body_en = "Our rowers achieved times never seen before in northern waters. Their return is awaited."
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+
+[resource]
+script = ExtResource("1_text")
+pick_mode = 1
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_titular"), SubResource("Entry_tiempo"), SubResource("Entry_cartas"), SubResource("Entry_deportes")])
+morale_on_first_read = 5
+max_per_run = 0
+generation = 0
+sprite = ExtResource("icon")
+description_es = "Un periódico oficial de hace unos años, seco y completico. Cada hoja prende una candela. Leerlo también calienta, pero por dentro."
+description_en = "An official newspaper from some years ago, dry and whole. Each sheet lights a candela. Reading it warms you too, but on the inside."
+category = 8
+short_name_es = "hojas"
+short_name_en = "sheets"
+tags = Array[int]([8, 13])
+stack_size = 10
+weight = 0.05
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"periodico"
+name_es = "Periódico viejo"
+name_en = "Old newspaper"

@@ -72,6 +72,16 @@ group = &"lancha"
 laid_last = true
 own_dice = true
 
+[sub_resource type="Resource" id="Resource_habanos"]
+script = ExtResource("2_spawn")
+ref_id = &"habanos"
+count = Vector2i(3, 5)
+per_cell = 5
+chance = 0.25
+within_tiles = 4
+laid_last = true
+own_dice = true
+
 [resource]
 script = ExtResource("1_poi")
 id = &"lancha_turistica"
@@ -85,4 +95,4 @@ min_distance_tiles = 12
 anchor_terrain = Array[int]([5])
 stands = true
 rows_behind = 1
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_flare"), SubResource("Resource_nevera"), SubResource("Resource_board")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_flare"), SubResource("Resource_nevera"), SubResource("Resource_habanos"), SubResource("Resource_board")])

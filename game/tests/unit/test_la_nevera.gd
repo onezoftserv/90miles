@@ -516,7 +516,7 @@ func test_the_cooler_moves_nothing_on_the_key() -> void:
 		assert_eq(with_cooler.pois, without.pois, "seed %d: every POI and the skiff where they were" % seed_value)
 		assert_eq(with_cooler.layout.route_ids, without.layout.route_ids, "seed %d: the same routes" % seed_value)
 		# la-caseta-caida: the boat's board is the row after the cooler, so without it that row has other dice.
-		var no_board := func(pickup: Dictionary) -> bool: return pickup["item_id"] != &"tabla_surf" or pickup["group"] != &"lancha"
+		var no_board := func(pickup: Dictionary) -> bool: return not [&"tabla_surf", &"habanos"].has(pickup["item_id"])
 		assert_eq(_others(with_cooler, COOLER).filter(no_board), _others(without, COOLER).filter(no_board), "seed %d: every other pick-up where it was" % seed_value)
 
 

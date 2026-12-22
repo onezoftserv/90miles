@@ -73,6 +73,17 @@ morale_first_hear = 10
 sound_id = &"radio_sintonia"
 broadcasts = Array[ExtResource("4_entry")]([SubResource("Broadcast_abandono"), SubResource("Broadcast_la_bola"), SubResource("Broadcast_el_parte_de_pesca"), SubResource("Broadcast_la_dedicatoria")])
 
+[sub_resource type="Resource" id="Resource_gps"]
+script = ExtResource("2_spawn")
+ref_id = &"gps"
+count = Vector2i(1, 1)
+per_cell = 1
+chance = 0.5
+on_terrain = Array[int]([6])
+within_tiles = 4
+laid_last = true
+own_dice = true
+
 [resource]
 script = ExtResource("1_poi")
 id = &"cueva_de_la_radio"
@@ -88,7 +99,7 @@ anchor_min_water_tiles = 3
 shade_tiles = 1
 stands = true
 rows_behind = 1
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rope"), SubResource("Resource_cloth")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rope"), SubResource("Resource_cloth"), SubResource("Resource_gps")])
 features = Array[int]([1])
 noise_multiplier = 2.0
 radio = SubResource("Radio_cueva")

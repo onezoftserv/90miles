@@ -20,6 +20,9 @@ var last_noise: NoiseEvent = null
 var noise_count: int = 0
 var last_smoke_position: Vector2 = Vector2.ZERO
 var smoke_count: int = 0
+## Host, las-rarezas: smoke with no fire to point at (a cigar): how many puffs, and where the last rose.
+var puff_count: int = 0
+var last_puff_position: Vector2 = Vector2.ZERO
 
 
 ## One noise as the bus saw it.
@@ -53,6 +56,9 @@ func raise_smoke(position: Vector2, fire: Node2D) -> void:
 		return
 	last_smoke_position = position
 	smoke_count += 1
+	if fire == null:
+		puff_count += 1
+		last_puff_position = position
 	smoke_rose.emit(position, fire)
 
 

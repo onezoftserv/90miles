@@ -242,6 +242,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		crossing.boss_pass = rolled.index_of(rolled.boss_beat as CrossingBeat)
 		crossing.boss_hit = tiger_hit
 	if rolled != null:
+		# las-rarezas: the GPS's one reading steers the first crossing that could drift.
+		crossing.drift.take_fix(crossing.route, session.run_record)
 		crossing.stove.seed(crossing, stove_state)
 		# Every peer in the run heard the route start just before, so it has this crossing. A peer
 		# still joining gets the snapshot once its join is answered (IslandRoutes.send_progress).
@@ -570,10 +572,23 @@ func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 ## a fitted raft (island-stop "Defensas at sea"), 1 otherwise. Squalls and sharks never use it.
 ## los-recuerdos: times the vessel factor of the keepsakes its living riders carry (the knot: x0.75).
 func hazard_factor() -> float:
+	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE) * Recuerdos.riders_factor(_living_bodies(), ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+
+
+## las-rarezas: what the gear of a living rider aboard makes of a leak or a squall's hit, as a share of
+## the usual (the hand pump); two pumps bail no better than one, and nobody aboard bails nothing.
+func bail_factor(stat: ModifierData.Stat) -> float:
+	var best: float = 1.0
+	for body: PlayerBody in CrossingDrift.riders_aboard(self):
+		best = minf(best, Equipo.vessel_factor(body, stat))
+	return best
+
+
+func _living_bodies() -> Array:
 	var riders: Array = []
 	for peer: int in _peers:
 		riders.append(body_of(peer))
-	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE) * Recuerdos.riders_factor(riders, ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+	return riders
 
 
 ## Whether the raft's deck is shade for riders aboard: it has a toldo (island-stop "Toldo at sea").
@@ -1253,7 +1268,7 @@ func _squall() -> void:
 	sail.on_squall(self)
 	# fogon-a-bordo: and puts the stove out.
 	stove.douse(self)
-	hit_every_vessel(tuning.squall_hit * route.squall_damage_multiplier)
+	hit_every_vessel(tuning.squall_hit * route.squall_damage_multiplier * bail_factor(ModifierData.Stat.VESSEL_SQUALL_DAMAGE))
 	if not route.dump_triggers.has(RouteData.DumpTrigger.SQUALL):
 		return
 	for peer: int in _peers:
@@ -1792,11 +1807,14 @@ func _peek_next_board() -> int:
 
 # Host: each open leak drains its vessel (crossing "Leaks").
 func _drain_leaks(delta: float) -> void:
+	if leaks.list.is_empty():
+		return
+	var bailed: float = bail_factor(ModifierData.Stat.VESSEL_LEAK_RATE)
 	for leak: Dictionary in leaks.list.duplicate():
 		var vessel_peer: int = leak["vessel"]
 		var vessel: VesselIntegrity = boards.get(vessel_peer) as VesselIntegrity if vessel_peer != 0 else integrity
 		if vessel != null and vessel.intact():
-			vessel.hit(tuning.leak_drain_per_s * delta)
+			vessel.hit(tuning.leak_drain_per_s * bailed * delta)
 
 
 # Every peer: one plug point on each open leak, for the riders aboard that vessel.

@@ -683,9 +683,10 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 The audit of 2026-12-22 read every table of the design docs against `game/resources`. These were designed and never had a box here.
 
 - [x] Keepsakes: *Pedazo de mapa*, *Pelota firmada* and *Casete de son* (`los-recuerdos-que-faltan`, 2026-12-22)
-- [ ] Wreck oddities: the GPS, the cigars, the pages to burn or read, the baseball, the hand pump (`docs/ITEMS.md` "Wreck loot and oddities")
+- [x] Wreck oddities: the GPS, the cigars, the pages to burn or read, the hand pump (`las-rarezas`, 2026-12-22; `docs/ITEMS.md` "Wreck loot and oddities")
+- [ ] The baseball as a thrown weapon
 - [x] Minor people: *La señora del cayo*, the two women of the tour boat (Yamilé and Suset), *El turista* (`docs/CHARACTERS.md`); `la-gente-del-cayo` (2026-12-22)
-- [ ] Found text: the freighter captain's log, with the shipwreck's cabin
+- [x] Found text: the freighter captain's log, by the hull (`las-rarezas`, 2026-12-22)
 - [x] Found texts: Ramón's libreta, Yunior's school notebook, *La lista*, the tour boat's menu board (`docs/ITEMS.md` "Found texts"); handwritten in v1; `los-papeles-que-faltan` (2026-12-22)
 - [x] Fog as a weather: `la-neblina` (OpenSpec change, built 2026-12-22): Neblina comes in at dawn or nightfall for 2 minutes on six chains; 8 tiles of sight (`FogOverlay`); patrols, soldiers, searchlights and the cutter see nobody; lookouts and binoculars show nothing; no sun for the still and the rack; at sea sharks come by blood only. `test_la_neblina.gd` (1 player, offline), `test_el_faro_net.gd`. Left: a hand playtest
 - [x] The ordinary crocodile, with its grab, away from El Viejo's nest (`docs/BESTIARY.md` "Sea crocodile"): `el-cocodrilo` (OpenSpec change, built and archived 2026-12-22): one or two in the mangrove's channels, at night or in fog; the drag, the mash with a prompt, the death roll; crouch, fire or a thrown crab gets you past
