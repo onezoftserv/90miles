@@ -10,6 +10,7 @@ config/description="Co-op survival roguelite: Cuban balseros island-hop across t
 config/version="0.1"
 run/main_scene="res://scenes/shell/game_shell.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/art/ui/app_icon.png"
 
 [autoload]
 
@@ -31,6 +32,12 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+
+[editor]
+
+; el-paquete: an exported copy keeps the text files the source has. Godot's binary form drops the types
+; of lists inside a dictionary, and a chain variant's overrides are such lists.
+export/convert_text_resources_to_binary=false
 
 [editor_plugins]
 

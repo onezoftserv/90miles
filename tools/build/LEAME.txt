@@ -1,0 +1,35 @@
+90 MILLAS, versión {version} ({commit})
+
+PARA JUGAR
+1. Saca la carpeta entera del zip (botón derecho, "Extraer todo").
+2. Abre "90 Millas.exe". No hay que instalar nada.
+
+La primera vez Windows puede decir "Windows protegió su PC", porque el programa no
+está firmado. Dale a "Más información" y a "Ejecutar de todas formas", si el zip te
+lo dio alguien de confianza.
+
+PARA JUGAR JUNTOS
+- Todos necesitan la misma versión. El número sale en la esquina del título.
+- Uno entra en "Hospedar partida" y les pasa a los demás la dirección que sale en la sala.
+- Los demás entran en "Unirse" y la escriben.
+- Si Windows pregunta por la red al crear la partida, dale permiso en redes privadas.
+- En la misma casa, con el mismo router, no hace falta más. Para jugar por internet,
+  el que crea la partida tiene que abrir el puerto UDP 7777 en su router.
+
+LO GUARDADO
+Está en %APPDATA%\Godot\app_userdata\90 Millas. Una versión nueva lo sigue usando.
+
+
+ENGLISH
+1. Extract the whole folder from the zip and open "90 Millas.exe". Nothing to install.
+   Windows may say "Windows protected your PC" because the program is not signed:
+   "More info", then "Run anyway", if you trust who gave you the zip.
+2. The language is under "Ajustes" on the title screen.
+3. To play together everyone needs the same version (it is on the title screen). One
+   player hosts and passes on the address shown in the lobby; the rest join with it.
+   Allow the game on private networks if Windows asks. Over the internet the host's
+   router must forward UDP port 7777.
+4. Saves are in %APPDATA%\Godot\app_userdata\90 Millas and carry over to new versions.
+
+Las licencias de terceros están en la carpeta LICENCIAS.
+Third-party licences are in the LICENCIAS folder.
