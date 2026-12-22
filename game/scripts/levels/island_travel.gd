@@ -88,6 +88,9 @@ var landed: bool = false
 ## True on every peer once the run ended as `devuelto` (el-estrecho): the whole party was caught on
 ## the final crossing.
 var devuelto: bool = false
+## los-que-se-quedan: true on every peer once the party chose to stay with the storm key's family. No
+## landing, no loss, and no next island: the run is over.
+var stayed: bool = false
 ## los-rumbos: the heading the party chose at each fork, by the index of the stop it is for (the
 ## host's; every peer keeps the host's copy). A fork with none, or with one the run is not offered,
 ## heads for its first offer (`heading_for`).
@@ -246,7 +249,7 @@ func check() -> Outcome:
 			for peer_id: int in dropped_here:
 				session.shorten_drop(peer_id, DROPPED_HOLD_S)
 		return Outcome.PLAYING
-	if waiting == 0 or next_id().is_empty():
+	if waiting == 0 or stayed or next_id().is_empty():
 		if waiting > 0 and not _off_chain and on_last_island():
 			# devuelto-para-todos: a final crossing the cutter rammed with the whole party is the host's
 			# capture router's to end (devuelto); no peer lands it while that word is on its way.
@@ -666,6 +669,16 @@ func _on_run_devuelto(keeper: CaptureScene) -> void:
 ## (the keepsakes' capture count) has heard it before the summary is made.
 func end_devuelto() -> void:
 	devuelto = true
+	end_off_the_chain.call_deferred()
+
+
+## Every peer (los-que-se-quedan "Staying ends the run"): the whole living party chose to stay. Every
+## living player is held out of play and the run is OVER, though the island names a next one: no landing
+## and no loss. After this frame, as `end_devuelto`.
+func end_stayed() -> void:
+	if stayed:
+		return
+	stayed = true
 	end_off_the_chain.call_deferred()
 
 

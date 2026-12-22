@@ -74,6 +74,13 @@ npc_state = 5
 slot = &"wave"
 dialogue_state = &"ending_wave"
 
+[sub_resource type="Resource" id="Role_table"]
+script = ExtResource("5_role")
+endings = Array[int]([5])
+npc_state = 1
+slot = &"table"
+dialogue_state = &"ending_table"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Ochenta años, pescador de Cojímar. Se tiró en el noventa y cuatro y desde la base de Guantánamo viró por su madre; en el dos mil cinco lo devolvieron. Esta es la tercera. Lo encontraron en la balsa vacía del arrecife, contándole a nadie un cuento que empieza con un año."
@@ -85,7 +92,7 @@ dialogue_id = &"tomas_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_wreck")])
 companion = SubResource("Companion_tomas")
 ending_flags = Array[StringName]([&"companion_tomas_alive", &"companion_tomas_left_behind", &"companion_tomas_stayed"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_wave")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_wave"), SubResource("Role_table")])
 id = &"tomas"
 name_es = "El Viejo Tomás"
 name_en = "Old Tomás"

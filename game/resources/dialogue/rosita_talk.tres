@@ -199,6 +199,13 @@ speaker_id = &"rosita"
 text_es = "¿Ven? Un día en mi cama y parecen otros. Quédense, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
 text_en = "See? A day in my bed and you look like other people. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."
 
+[sub_resource type="Resource" id="Line_rosita_silla"]
+script = ExtResource("3_line")
+id = &"rosita_silla"
+speaker_id = &"rosita"
+text_es = "Esa silla de afuera no es de nadie. El que se sienta, se queda: aquí se le acaba el viaje. Pero se sientan to's o no se sienta ninguno, que yo no parto familias."
+text_en = "That chair outside is nobody's. Whoever sits, stays: the journey ends here. But everybody sits or nobody does. I don't split up families."
+
 [sub_resource type="Resource" id="Line_rosita_prompt_1"]
 script = ExtResource("3_line")
 id = &"rosita_prompt_1"
@@ -283,8 +290,7 @@ script = ExtResource("2_state")
 state = &"chat"
 conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_slept")])
 priority = 3
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_cama_quedense")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_cama_quedense"), SubResource("Line_rosita_silla")])
 
 [sub_resource type="Resource" id="State_prompt"]
 script = ExtResource("2_state")

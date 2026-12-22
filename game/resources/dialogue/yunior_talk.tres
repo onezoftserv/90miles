@@ -604,8 +604,20 @@ script = ExtResource("2_state")
 state = &"ending_deck_call"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_deck_call_1"), SubResource("Line_yunior_ending_deck_call_2")])
 
+[sub_resource type="Resource" id="Line_ending_table"]
+script = ExtResource("3_line")
+id = &"yunior_ending_table"
+speaker_id = &"narrator"
+text_es = "Yunior les enseña a los nietos de Rosita a patear una pelota. De noche sube a la duna con el teléfono, a ver si le entra una raya pa' llamar a su mamá."
+text_en = "Yunior teaches Rosita's grandkids to kick a ball. At night he climbs the dune with his phone, hoping for one bar to call his mom."
+
+[sub_resource type="Resource" id="State_ending_table"]
+script = ExtResource("2_state")
+state = &"ending_table"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yunior"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ask_food"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_chat_phone"), SubResource("State_chat_told"), SubResource("State_chat_lied"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_shark_panic"), SubResource("State_refuse_vessel"), SubResource("State_ending_chair"), SubResource("State_ending_last_wall"), SubResource("State_yunior_el_telefono_prompt"), SubResource("State_yunior_el_telefono_done"), SubResource("State_yunior_tio_prompt"), SubResource("State_yunior_tio_done"), SubResource("State_yunior_tio_callado_prompt"), SubResource("State_yunior_tio_callado_done"), SubResource("State_phone_call"), SubResource("State_ending_chair_charged"), SubResource("State_ending_beach_phone"), SubResource("State_ending_beach_watch"), SubResource("State_ending_beach_cap"), SubResource("State_ending_deck_call")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ask_food"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_chat_phone"), SubResource("State_chat_told"), SubResource("State_chat_lied"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_shark_panic"), SubResource("State_refuse_vessel"), SubResource("State_ending_chair"), SubResource("State_ending_last_wall"), SubResource("State_yunior_el_telefono_prompt"), SubResource("State_yunior_el_telefono_done"), SubResource("State_yunior_tio_prompt"), SubResource("State_yunior_tio_done"), SubResource("State_yunior_tio_callado_prompt"), SubResource("State_yunior_tio_callado_done"), SubResource("State_phone_call"), SubResource("State_ending_chair_charged"), SubResource("State_ending_beach_phone"), SubResource("State_ending_beach_watch"), SubResource("State_ending_beach_cap"), SubResource("State_ending_deck_call"), SubResource("State_ending_table")])
 id = &"yunior_talk"

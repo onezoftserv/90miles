@@ -258,8 +258,20 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_food_refused")])
 
+[sub_resource type="Resource" id="Line_ending_table"]
+script = ExtResource("3_line")
+id = &"marisol_ending_table"
+speaker_id = &"narrator"
+text_es = "Marisol pare en la cama de la familia, con el viento del este. Esteban, como su papá. Rosita dice que ese no es ningún polizón: ese es de aquí."
+text_en = "Marisol gives birth in the family's bed, with the wind from the east. Esteban, like his dad. Rosita says that one's no stowaway: that one's from here."
+
+[sub_resource type="Resource" id="State_ending_table"]
+script = ExtResource("2_state")
+state = &"ending_table"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
 id = &"marisol_talk"

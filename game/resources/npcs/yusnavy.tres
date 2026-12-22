@@ -69,6 +69,13 @@ slot = &"empty_chair"
 dialogue_state = &"ending_chair"
 chair_icon = ExtResource("chair_icon")
 
+[sub_resource type="Resource" id="Role_table"]
+script = ExtResource("5_role")
+endings = Array[int]([5])
+npc_state = 1
+slot = &"table"
+dialogue_state = &"ending_table"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Treinta y un años, lanzador zurdo de Las Tunas. Tuvo una prueba con una academia dominicana y la visa nunca llegó. Lo encontraron en las rocas de un cayo del arrecife, ponchando gaviotas a pedradas con una puntería que da miedo."
@@ -80,7 +87,7 @@ dialogue_id = &"yusnavy_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks")])
 companion = SubResource("Companion_yusnavy")
 ending_flags = Array[StringName]([&"companion_yusnavy_alive", &"companion_yusnavy_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_inning"), SubResource("Role_chair")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_inning"), SubResource("Role_chair"), SubResource("Role_table")])
 id = &"yusnavy"
 name_es = "Yusnavy"
 name_en = "Yusnavy"

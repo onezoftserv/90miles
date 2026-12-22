@@ -38,6 +38,8 @@ var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.
 var landed: bool = false
+## los-que-se-quedan: the party chose to stay with the family on the storm key: no landing and no loss.
+var stayed: bool = false
 ## This peer's libreta so far, one page per island reached: `header` ("Día 2 · Milla 20") and `text`.
 var libreta: Array[Dictionary] = []
 ## After a landing this peer lived through: the line written on land, then the promise's answer

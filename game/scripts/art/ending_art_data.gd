@@ -45,6 +45,12 @@ const VIEW: Vector2i = Vector2i(320, 180)
 @export var guards: PackedVector2Array = PackedVector2Array()
 @export var guard_pose: StringName = &"idle_down"
 
+## los-que-se-quedan: the people whose place it is (NPC ids: Rosita on her porch), each drawn in their NPC
+## look on the spot of the same number (px); one with no look or no spot is left out.
+@export var hosts: Array[StringName] = []
+@export var hosts_at: PackedVector2Array = PackedVector2Array()
+@export var host_pose: StringName = &"idle_down"
+
 @export_group("Chairs")
 ## One empty chair per loss, drawn with this texture; null draws none.
 @export var chair: Texture2D = null
@@ -92,6 +98,8 @@ func problems() -> PackedStringArray:
 		found.append("the ground does not cover the %dx%d view" % [VIEW.x, VIEW.y])
 	if party_per_row < 1:
 		found.append("party_per_row is under 1")
+	if hosts.size() != hosts_at.size():
+		found.append("%d hosts for %d spots" % [hosts.size(), hosts_at.size()])
 	for index: int in props.size():
 		if props[index] == null or props[index].texture == null:
 			found.append("prop %d names no texture" % index)

@@ -121,6 +121,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_set_pieces(catalog, where, data))
 		errors.append_array(_check_generator(catalog, where, data))
 		errors.append_array(_check_bed(where, data))
+		errors.append_array(_check_stay(where, data))
 		errors.append_array(_check_radio(where, data))
 		errors.append_array(_check_bundle_kind(catalog, where, data))
 		errors.append_array(_check_take_down_word(where, data))
@@ -317,6 +318,24 @@ static func _check_bed(where: String, data: ContentData) -> PackedStringArray:
 		errors.append("%s: its bed's day is not positive (day_s)" % where)
 	if poi.bed.hold_s <= 0.0:
 		errors.append("%s: its bed's hold is not positive (hold_s)" % where)
+	return errors
+
+
+# los-que-se-quedan (content-data "Stay data"): a POI's chair takes some time to say yes at, asks the
+# party to be near it, waits for a flag (never offered on landing) and has cells to stand on.
+static func _check_stay(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null or poi.stay == null:
+		return errors
+	if poi.stay.hold_s <= 0.0:
+		errors.append("%s: its chair's hold is not positive (hold_s)" % where)
+	if poi.stay.within_tiles <= 0.0:
+		errors.append("%s: its chair's reach is not positive (within_tiles)" % where)
+	if poi.stay.needs_flags.is_empty() or poi.stay.needs_flags.has(&""):
+		errors.append("%s: its chair waits for no run flag (needs_flags)" % where)
+	if poi.stay.cell_offsets.is_empty():
+		errors.append("%s: its chair has no cell to stand on (cell_offsets)" % where)
 	return errors
 
 
