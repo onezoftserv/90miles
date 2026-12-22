@@ -221,6 +221,14 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_19_0")
+}],
+"loop": true,
+"name": &"dart",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_19_0")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_20_0")

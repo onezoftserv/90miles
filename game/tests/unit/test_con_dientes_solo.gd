@@ -1,7 +1,7 @@
 extends GutTest
 ## con-dientes (art-pass "Animals have a picture for their moments", "A dive has its four pictures") with
 ## exactly 1 player, offline: the animals named have their own warning, bite and death, a few pictures each; a rat
-## shows its own to the player it bites; a killed dog is thrown and then lies; a pelican's head goes under in water
+## shows its own to the player it bites; a feral dog springs once and bites once; a killed dog is thrown and then lies; a pelican's head goes under in water
 ## and never into the sand; a hidden crocodile blinks; and nobody is hurt or moved by a picture.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
@@ -111,6 +111,45 @@ func test_solo_a_rat_warns_and_bites_in_its_own_pictures() -> void:
 	assert_ne(look.sprite.animation, &"bite", "and it is over")
 	assert_eq(rat.position, stood, "it was never where it was drawn")
 	assert_eq(body.meters.health, 100.0, "a picture hurts nobody")
+
+
+func test_solo_a_feral_dog_springs_once_and_bites_where_its_run_ends() -> void:
+	rig = CreatureRig.make(self)
+	rig.player(Vector2i(6, 10))
+	var dog := rig.creature(&"perro_jibaro", Vector2i(3, 10))
+	var look := _look(dog)
+	_state(dog, &"SET")
+	look.step(FRAME)
+	watch_signals(look)
+	for windup: float in [0.2, 0.9]:
+		dog.windup = windup
+		look.step(FRAME)
+		assert_eq(look.sprite.animation, &"windup", "it crouches")
+	# It lets go: a run-in with its jaws open, and nothing bitten yet.
+	dog.windup = 0.0
+	_state(dog, &"DART")
+	for frame: int in 20:
+		dog.position.x += 1.5
+		look.step(FRAME)
+		assert_eq(look.sprite.animation, &"dart", "one leap all the way")
+	assert_signal_emit_count(look, "snapped", 0)
+	_state(dog, &"BACK")
+	var bitten: Array[int] = []
+	for frame: int in 30:
+		look.step(FRAME)
+		if look.sprite.animation == &"bite" and not bitten.has(look.sprite.frame):
+			bitten.append(look.sprite.frame)
+	assert_eq(bitten, [0, 1, 2] as Array[int], "it opens, shuts and lands")
+	assert_signal_emit_count(look, "snapped", 1)
+	# Sent back by a blow as it circles, it bites nobody.
+	_state(dog, &"STALK")
+	look.step(FRAME)
+	dog.hit_serial += 1
+	_state(dog, &"BACK")
+	for frame: int in 30:
+		look.step(FRAME)
+		assert_ne(look.sprite.animation, &"bite", "a blow is no bite")
+	assert_signal_emit_count(look, "snapped", 1)
 
 
 func test_solo_a_killed_dog_is_thrown_and_then_lies() -> void:

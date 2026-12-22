@@ -555,7 +555,7 @@ def moments(b):
         kinds = ["leap", "snap"] if warns else []
         out = {"die": (6.0, False, [New(len(kinds)), New(len(kinds) + 1)])}
         if warns:
-            out.update({"windup": (6.0, False, [9, 10]), "bite": (8.0, False, [New(0), New(1), 10])})
+            out.update({"windup": (6.0, False, [9, 10]), "dart": (8.0, True, [New(0)]), "bite": (8.0, False, [New(0), New(1), 10])})
         return (lambda: [dog_moment(b, spec, kind) for kind in kinds + ["thrown", "dead"]]), out
 
     def snakes(name):

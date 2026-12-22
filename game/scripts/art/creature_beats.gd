@@ -60,7 +60,7 @@ func step(creature: Creature, entry: CreatureArtEntry, state: StringName, prey: 
 	_state_s += delta
 	if state != _state:
 		if _seen:
-			_change(entry, state, prey, at)
+			_change(creature, entry, state, prey, at)
 		_first_state = not _seen
 		_state = state
 		_state_s = 0.0
@@ -78,7 +78,7 @@ func step(creature: Creature, entry: CreatureArtEntry, state: StringName, prey: 
 	var windup: float = clampf(creature.windup, 0.0, 1.0)
 	if windup > 0.0:
 		_toward = _way(creature, prey)
-	elif _windup >= _tuning.release_from:
+	elif _windup >= _tuning.release_from and entry.bite_states.is_empty():
 		_bite(entry, prey)
 	_windup = windup
 	if creature.asleep != _asleep:
@@ -129,17 +129,25 @@ func _way(creature: Creature, prey: Vector2) -> Vector2:
 	return creature.facing.normalized() if creature.facing != Vector2.ZERO else Vector2.DOWN
 
 
-func _change(entry: CreatureArtEntry, state: StringName, prey: Vector2, at: Vector2) -> void:
+func _change(creature: Creature, entry: CreatureArtEntry, state: StringName, prey: Vector2, at: Vector2) -> void:
 	if entry.startle_states.has(String(state)) and not entry.startle_states.has(String(_state)):
 		_startle_s = 0.0
 		_left_at = at
 		startled = true
 	if entry.leap_states.has(String(state)):
 		_leap_s = 0.0
-	if entry.bite_states.has(String(state)):
+	if _bites_on(creature, entry, state):
 		if prey != Vector2.INF and prey.length() > 0.5:
 			_toward = prey.normalized()
 		_bite(entry, prey)
+
+
+# con-dientes D3: one that runs in to bite (a feral dog, a barracuda) shuts its jaws where the run ends, not
+# where it lets go, and not when a blow is what sends it back.
+func _bites_on(creature: Creature, entry: CreatureArtEntry, state: StringName) -> bool:
+	if not entry.bite_states.has(String(state)) or creature.hit_serial > _hits:
+		return false
+	return entry.leap_states.is_empty() or entry.leap_states.has(String(_state))
 
 
 func _bite(entry: CreatureArtEntry, prey: Vector2) -> void:

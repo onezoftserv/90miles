@@ -17,4 +17,5 @@
 - **D5. Sharks and crocodiles turn over about their own middle**, so the water line they had still cuts them where it should. The tiger keeps its drum.
 - **D6. Ashore a pelican does not bury its head.** Its third picture is a head under water; over sand or a deck the plunge is held for that moment.
 - **D7. The scorpion, the fish and the crab keep a death turned over**: at their size it is what the picture would be.
+- **D8. A dog that runs in bites once, where the run ends.** Its warning ends as it lets go, a second before it is on anybody, so the bite waits for the state that follows the run (`bite_states`), and the run is one held leap with the jaws open. A dog a blow sends back bites nobody. The barracuda, which goes through its prey the same way, follows the same rule.
 - **Solo.** Everything is drawing on each peer: one offline player sees all of it.

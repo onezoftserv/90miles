@@ -60,7 +60,8 @@ enum Death {PUFF, FALL, SINK, FLOAT, BIG}
 ## the start, 1 never.
 @export var mark_from: float = 0.7
 ## The farthest a bite throws the drawing (0: it never does), how far its mouth is from its middle, and
-## the states that are a bite as it enters them (a dart through somebody).
+## the states that are a bite as it enters them (a dart through somebody): with any, it bites there and not
+## as its warning ends.
 @export var bite_px: float = 0.0
 @export var mouth_px: float = 7.0
 @export var bite_states: PackedStringArray = []
