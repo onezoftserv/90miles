@@ -528,6 +528,12 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		lines = npc_talk.state_lines(NO_DOSES_TALK, key)
 	if lines.is_empty():
 		lines = _chat_with_other(member, npc_talk, key)
+	if lines.is_empty():
+		# se-corrio-la-bola: what just happened comes before the sky and the small talk.
+		var line := npc_talk.fresh_news(key, by)
+		if line != null:
+			npc_talk.mark_told(line, key)
+			lines.append(line.id)
 	if lines.is_empty() and block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
 		# tania: she reads the patrol's log: when the boat comes round.
 		var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
@@ -1341,6 +1347,10 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
 			var line: DialogueLineData = state.lines[index % state.lines.size()]
 			last_call = line.id
+			# nadie-empieza-de-cero: what is said over a head was said too.
+			var recuerdos := RecuerdosKeeper.of(session())
+			if recuerdos != null:
+				recuerdos.note_said([line.id])
 			session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
 			return
 

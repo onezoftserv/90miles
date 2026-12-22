@@ -624,8 +624,88 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_greet_otra_vez_c_1"), SubResource("Line_otros_balseros_greet_otra_vez_c_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_murio"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_murio"
+speaker_id = &"otros_balseros"
+text_es = "Supimos lo de tu gente. Mi socio dejó un coco en la orilla, y él no le deja un coco a nadie."
+text_en = "We heard about your people. My buddy left a coconut on the shore, and he doesn't leave anybody a coconut."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_turbonada"
+speaker_id = &"otros_balseros"
+text_es = "¡Agua! Abre la boca y mira pa'rriba, que esto no lo dan por la libreta."
+text_en = "Water! Open your mouth and look up: you don't get this on the ration book."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_neblina"
+speaker_id = &"otros_balseros"
+text_es = "Con esta neblina mi socio saludó a una palma. Dice que le cayó mejor que yo."
+text_en = "In this fog my buddy said hello to a palm tree. He says he likes it better than me."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_caloron"
+speaker_id = &"otros_balseros"
+text_es = "Hoy el que rema se fríe. Nosotros 'tamos en la sombra, entrenando."
+text_en = "Row today and you'll fry. We're in the shade, training."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_otros_balseros_noticias_acta"]
+script = ExtResource("3_line")
+id = &"otros_balseros_noticias_acta"
+speaker_id = &"otros_balseros"
+text_es = "¿Te cogieron y 'tás aquí otra vez? Mi socio quiere que vengas con nosotros, pa' la suerte. O que te alejes. No se decide."
+text_en = "They caught you and here you are again? My buddy wants you with us, for luck. Or far away. He can't decide."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_noticias_murio"), SubResource("Line_otros_balseros_noticias_turbonada"), SubResource("Line_otros_balseros_noticias_neblina"), SubResource("Line_otros_balseros_noticias_caloron"), SubResource("Line_otros_balseros_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"otros_balseros"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"otros_balseros_talk"

@@ -263,8 +263,88 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_greet_otra_vez_c_1"), SubResource("Line_yoyo_greet_otra_vez_c_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_murio"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_murio"
+speaker_id = &"yoyo"
+text_es = "Lo siento, de verdad. Cuando yo salga paso despacito por ahí, y pito. El pito sí funciona."
+text_en = "I'm sorry, I mean it. When I head out I'll go by nice and slow, and blow the horn. The horn does work."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_turbonada"
+speaker_id = &"yoyo"
+text_es = "Con esta agua se me ahoga el motor. Menos mal que ya 'taba roto."
+text_en = "This rain'll flood the motor. Good thing it was already broken."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_neblina"
+speaker_id = &"yoyo"
+text_es = "Con esta neblina la patrulla no me ve a mí ni yo a ella. Es la primera vez que 'tamos iguales."
+text_en = "In this fog the patrol can't see me and I can't see them. First time we've ever been even."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_caloron"
+speaker_id = &"yoyo"
+text_es = "Con este calor hasta al motor le da sueño. Bueno, a ese to' le da sueño."
+text_en = "This heat puts even the motor to sleep. Well, everything puts that one to sleep."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_acta"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_acta"
+speaker_id = &"yoyo"
+text_es = "¿Planilla? Por eso yo tengo la lancha a nombre de mi cuñao."
+text_en = "A planilla? That's why I've got the boat in my brother-in-law's name."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_noticias_murio"), SubResource("Line_yoyo_noticias_turbonada"), SubResource("Line_yoyo_noticias_neblina"), SubResource("Line_yoyo_noticias_caloron"), SubResource("Line_yoyo_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yoyo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"yoyo_talk"

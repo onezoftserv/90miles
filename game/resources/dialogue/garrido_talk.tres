@@ -258,8 +258,88 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_otra_vez_c_1"), SubResource("Line_garrido_greet_otra_vez_c_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_garrido_noticias_murio"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_murio"
+speaker_id = &"garrido"
+text_es = "La Inspección le expresa su pésame. Para esto no existe formulario. Proceda a sentarse a la sombra."
+text_en = "The Inspection offers its condolences. There is no form for this. Proceed to sit in the shade."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_garrido_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_turbonada"
+speaker_id = &"garrido"
+text_es = "La inspección se suspende por lluvia. La lluvia será inspeccionada posteriormente."
+text_en = "The inspection is suspended due to rain. The rain will be inspected at a later date."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_garrido_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_neblina"
+speaker_id = &"garrido"
+text_es = "En estas condiciones no se aprecia infracción alguna. Al infractor tampoco."
+text_en = "Under these conditions no infraction can be observed. Neither can the offender."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_garrido_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_caloron"
+speaker_id = &"garrido"
+text_es = "Se informa que la temperatura excede lo autorizado. El sol ha sido citado para el lunes."
+text_en = "Be advised that the temperature exceeds what is authorized. The sun has been summoned for Monday."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_garrido_noticias_acta"]
+script = ExtResource("3_line")
+id = &"garrido_noticias_acta"
+speaker_id = &"garrido"
+text_es = "Consta en mis registros que usted ya tiene planilla. Se le felicita: así se ahorra tiempo."
+text_en = "My records show that you already have a planilla. You are congratulated: it saves time."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_noticias_murio"), SubResource("Line_garrido_noticias_turbonada"), SubResource("Line_garrido_noticias_neblina"), SubResource("Line_garrido_noticias_caloron"), SubResource("Line_garrido_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"garrido"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"garrido_talk"

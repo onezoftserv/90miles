@@ -287,8 +287,88 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_otra_vez_b_1"), SubResource("Line_tito_greet_otra_vez_b_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_tito_noticias_murio"]
+script = ExtResource("3_line")
+id = &"tito_noticias_murio"
+speaker_id = &"tito"
+text_es = "Me enteré. Hoy las preguntas no se cobran, y el abrazo tampoco. No te acostumbres."
+text_en = "I heard. Today questions are free, and so are hugs. Don't get used to it."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_tito_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"tito_noticias_turbonada"
+speaker_id = &"tito"
+text_es = "¡Vayaaa, el agua fresca! La única mercancía que llega sola, y no la puedo cobrar."
+text_en = "Come and get iiit, fresh water! The only merchandise that delivers itself, and I can't charge for it."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_tito_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"tito_noticias_neblina"
+speaker_id = &"tito"
+text_es = "Con esta neblina no me encuentra el inspector. El cliente tampoco. Este negocio es así: o me ven los dos o no me ve ninguno."
+text_en = "In this fog the inspector can't find me. Neither can the customers. That's this business: they both see me, or nobody does."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_tito_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"tito_noticias_caloron"
+speaker_id = &"tito"
+text_es = "Hoy tengo sombra en rebaja. Se acabó. Era la mía."
+text_en = "Shade's on sale today. Sold out. It was mine."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_tito_noticias_acta"]
+script = ExtResource("3_line")
+id = &"tito_noticias_acta"
+speaker_id = &"tito"
+text_es = "¿Planilla? Yo las colecciono. Te cambio dos de decomiso por una de salida ilegal, que esa me falta."
+text_en = "A planilla? I collect them. I'll trade you two confiscations for one illegal exit: that's the one I'm missing."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_noticias_murio"), SubResource("Line_tito_noticias_turbonada"), SubResource("Line_tito_noticias_neblina"), SubResource("Line_tito_noticias_caloron"), SubResource("Line_tito_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tito"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
 id = &"tito_talk"

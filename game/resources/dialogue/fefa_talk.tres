@@ -364,8 +364,88 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_greet_otra_vez_b_1"), SubResource("Line_fefa_greet_otra_vez_b_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_fefa_noticias_murio"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_murio"
+speaker_id = &"fefa"
+text_es = "Me enteré, mijo. De eso yo no hago acta. Ven, siéntate, que hoy la sombra va por el Comité."
+text_en = "I heard, mijo. I don't take minutes on that. Come, sit down: today the shade's on the Comité."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_fefa_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_turbonada"
+speaker_id = &"fefa"
+text_es = "Con este aguacero se suspende la reunión. ¡Qué lástima! Llevo treinta años diciendo «qué lástima»."
+text_en = "With this downpour the meeting's off. What a shame! I've been saying \"what a shame\" for thirty years."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_fefa_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_neblina"
+speaker_id = &"fefa"
+text_es = "Con esta neblina no puedo vigilar a nadie. Voy a tener que inventar el parte. Como siempre."
+text_en = "In this fog I can't keep watch on anybody. I'll have to make up the report. Same as always."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_fefa_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_caloron"
+speaker_id = &"fefa"
+text_es = "Con este calor no conspira nadie. Lo pongo en el acta: «Masas tranquilas. Causa: el sol»."
+text_en = "Nobody plots in this heat. I'm putting it in the minutes: \"Masses calm. Cause: the sun.\""
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_fefa_noticias_acta"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_acta"
+speaker_id = &"fefa"
+text_es = "¡Ay, mijo, ya supe lo de tu planilla! Y que conste que esa no la mandé yo. Esa semana yo 'taba sin bolígrafo."
+text_en = "Oh, mijo, I heard about your planilla! And for the record, it wasn't me. I was out of pens that week."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_noticias_murio"), SubResource("Line_fefa_noticias_turbonada"), SubResource("Line_fefa_noticias_neblina"), SubResource("Line_fefa_noticias_caloron"), SubResource("Line_fefa_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"fefa"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_night"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_call_forget"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_night"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_call_forget"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
 id = &"fefa_talk"

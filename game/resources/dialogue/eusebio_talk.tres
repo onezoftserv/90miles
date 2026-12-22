@@ -268,8 +268,88 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_otra_vez_c_1"), SubResource("Line_eusebio_greet_otra_vez_c_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_murio"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_murio"
+speaker_id = &"eusebio"
+text_es = "De eso no informo, compañero. Hay cosas que no son asunto de nadie. Y mire que a mí me gusta informar."
+text_en = "That I don't report, compañero. Some things are nobody's business. And you know how I love to report."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_turbonada"
+speaker_id = &"eusebio"
+text_es = "Con esta lluvia se me moja la libreta. Hoy informo de memoria, y yo tengo una memoria muy creativa."
+text_en = "This rain's soaking my notebook. Today I report from memory, and I have a very creative memory."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_neblina"
+speaker_id = &"eusebio"
+text_es = "No veo na'. Y que conste que hoy es verdad."
+text_en = "I can't see a thing. And let the record show that today it's true."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_caloron"
+speaker_id = &"eusebio"
+text_es = "Con este calor hasta la vigilancia suda. Yo vigilo mejor sentao, a la sombra y con los ojos cerraos."
+text_en = "In this heat even vigilance sweats. I keep watch best sitting down, in the shade, with my eyes shut."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_acta"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_acta"
+speaker_id = &"eusebio"
+text_es = "¿Planilla? Esa no la hice yo. Las mías llevan margen, y las firmo con cariño."
+text_en = "A planilla? That one wasn't mine. Mine have margins, and I sign them with affection."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_noticias_murio"), SubResource("Line_eusebio_noticias_turbonada"), SubResource("Line_eusebio_noticias_neblina"), SubResource("Line_eusebio_noticias_caloron"), SubResource("Line_eusebio_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"eusebio"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"eusebio_talk"

@@ -7,7 +7,7 @@ extends GutTest
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const RAMON: StringName = &"ramon"
 const RODRIGUEZ: StringName = &"rodriguez"
-## caras-conocidas: everybody who greets by it, with the dialogue that says it, and how many ways they have to
+## otra-vez-tu: everybody who greets by it, with the dialogue that says it, and how many ways they have to
 ## greet a face they know.
 const PEOPLE: Dictionary[StringName, StringName] = {
 	&"ramon": &"ramon_talk", &"caridad": &"caridad_talk", &"fefa": &"fefa_talk", &"mirta": &"mirta_talk",

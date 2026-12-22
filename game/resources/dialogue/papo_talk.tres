@@ -434,8 +434,265 @@ state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_join_2")])
 choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_papo_noticias_murio"]
+script = ExtResource("3_line")
+id = &"papo_noticias_murio"
+speaker_id = &"papo"
+text_es = "Le guardé su trago, mijo. Se lo voy a echar al mar, pa' que no se lo tome la lancha."
+text_en = "I saved their drink, mijo. I'll pour it in the sea, so the patrol boat doesn't get it."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"murio_un_companero"
+
+[sub_resource type="Resource" id="Line_papo_noticias_companero_murio"]
+script = ExtResource("3_line")
+id = &"papo_noticias_companero_murio"
+speaker_id = &"papo"
+text_es = "En la guagua se deja un asiento pa'l que falta. Aquí igual. Y sin pagar pasaje."
+text_en = "On the guagua you leave a seat for whoever's missing. Here too. And they ride free."
+emotion = 7
+slot = &"companero_murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_companero_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_volvio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_volvio"
+
+[sub_resource type="Resource" id="Line_papo_noticias_volvio"]
+script = ExtResource("3_line")
+id = &"papo_noticias_volvio"
+speaker_id = &"papo"
+text_es = "¡Mira quién arrancó otra vez! Como mi Chevy: lo daban por perdío y suena."
+text_en = "Look who started up again! Like my Chevy: they wrote it off, and listen to it run."
+emotion = 1
+slot = &"volvio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_volvio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_papo_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"papo_noticias_turbonada"
+speaker_id = &"papo"
+text_es = "Lavado gratis, mijo. Lástima de carro. Saca los pomos."
+text_en = "Free car wash, mijo. Shame about the car. Get the bottles out."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_papo_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"papo_noticias_neblina"
+speaker_id = &"papo"
+text_es = "En neblina así manejé yo la última guagua, y sin luces. Pégate a mí y camina."
+text_en = "I've driven the last guagua in fog like this, no headlights. Stay close and walk."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_papo_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"papo_noticias_caloron"
+speaker_id = &"papo"
+text_es = "Esto ya es recalentamiento. Sombra y agua, mijo, que al chofer también se le funde la junta."
+text_en = "This is overheating, mijo. Shade and water: a driver can blow a gasket too."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_rota"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"se_partio_la_balsa"
+
+[sub_resource type="Resource" id="Line_papo_noticias_rota"]
+script = ExtResource("3_line")
+id = &"papo_noticias_rota"
+speaker_id = &"papo"
+text_es = "Lo que se partió era de piezas, mijo. Y piezas hay por to' esto."
+text_en = "What broke was made of parts, mijo. And there are parts all over this place."
+emotion = 5
+slot = &"rota"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_rota")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_quedo"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"se_quedo_un_companero"
+
+[sub_resource type="Resource" id="Line_papo_noticias_companero_quedo"]
+script = ExtResource("3_line")
+id = &"papo_noticias_companero_quedo"
+speaker_id = &"papo"
+text_es = "Quedó uno en la parada. En mi guagua eso no pasaba. Bueno, pasaba, pero gritaban."
+text_en = "Somebody got left at the stop. That never happened on my guagua. Well, it did, but they yelled."
+emotion = 7
+slot = &"companero_quedo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_companero_quedo")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_papo_noticias_acta"]
+script = ExtResource("3_line")
+id = &"papo_noticias_acta"
+speaker_id = &"papo"
+text_es = "Así que planilla. A mí me llenaron tantas que un día me pidieron que llevara yo el papel."
+text_en = "A planilla, huh? They did so many on me that one day they asked me to bring the paper."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Cond_noticias_ciclon"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"huracan_paso"
+
+[sub_resource type="Resource" id="Line_papo_noticias_ciclon"]
+script = ExtResource("3_line")
+id = &"papo_noticias_ciclon"
+speaker_id = &"papo"
+text_es = "Pasó el ciclón y aquí 'tamos. Mi techo de La Habana se iba con menos."
+text_en = "The hurricane passed and here we are. My roof in Havana took off for less."
+emotion = 5
+slot = &"ciclon"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_ciclon")])
+
+[sub_resource type="Resource" id="Cond_noticias_final"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 8
+
+[sub_resource type="Resource" id="Line_papo_noticias_final"]
+script = ExtResource("3_line")
+id = &"papo_noticias_final"
+speaker_id = &"papo"
+text_es = "Ya se huele la gasolina de allá, mijo. Sin agua y sin cola. Me tiembla la llave."
+text_en = "You can smell the gas from over there, mijo. No water in it, no line. My wrench is shaking."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Cond_noticias_cielo"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 6
+
+[sub_resource type="Resource" id="Cond_noticias_cielo_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"huracan_paso"
+negate = true
+
+[sub_resource type="Resource" id="Line_papo_noticias_cielo"]
+script = ExtResource("3_line")
+id = &"papo_noticias_cielo"
+speaker_id = &"papo"
+text_es = "Ese cielo 'tá pidiendo soga. Amarra la balsa, mijo, que el viento también viaja sin pagar."
+text_en = "That sky's asking for rope. Tie the raft down, mijo: the wind rides for free too."
+emotion = 5
+slot = &"cielo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_manglar"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 2
+
+[sub_resource type="Resource" id="Line_papo_noticias_manglar"]
+script = ExtResource("3_line")
+id = &"papo_noticias_manglar"
+speaker_id = &"papo"
+text_es = "Por estas raíces no pasa ni una bicicleta china. Los mosquitos sí, y sin frenos."
+text_en = "Not even a Chinese bicycle gets through these roots. The mosquitoes do, and with no brakes."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Cond_noticias_faro"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 5
+
+[sub_resource type="Resource" id="Cond_noticias_faro_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"faro_prendido"
+negate = true
+
+[sub_resource type="Resource" id="Line_papo_noticias_faro"]
+script = ExtResource("3_line")
+id = &"papo_noticias_faro"
+speaker_id = &"papo"
+text_es = "Lo que ese faro tiene es un falso contacto. Treinta años, y nadie ha mirao el cable."
+text_en = "All that lighthouse has is a loose wire. Thirty years, and nobody's checked the cable."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_piedra"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 4
+
+[sub_resource type="Resource" id="Line_papo_noticias_piedra"]
+script = ExtResource("3_line")
+id = &"papo_noticias_piedra"
+speaker_id = &"papo"
+text_es = "Aquí pisa en segunda, mijo, que la piedra no tiene barandas."
+text_en = "Keep it in second gear here, mijo. This rock has no guardrails."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_naufragio"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 7
+
+[sub_resource type="Resource" id="Line_papo_noticias_naufragio"]
+script = ExtResource("3_line")
+id = &"papo_noticias_naufragio"
+speaker_id = &"papo"
+text_es = "¡Un barco entero de piezas! Déjame un ratico aquí y te saco un Chevy."
+text_en = "A whole ship full of parts! Give me a little while and I'll get you a Chevy out of it."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_noticias_murio"), SubResource("Line_papo_noticias_companero_murio"), SubResource("Line_papo_noticias_volvio"), SubResource("Line_papo_noticias_turbonada"), SubResource("Line_papo_noticias_neblina"), SubResource("Line_papo_noticias_caloron"), SubResource("Line_papo_noticias_rota"), SubResource("Line_papo_noticias_companero_quedo"), SubResource("Line_papo_noticias_acta"), SubResource("Line_papo_noticias_ciclon"), SubResource("Line_papo_noticias_final"), SubResource("Line_papo_noticias_cielo"), SubResource("Line_papo_noticias_manglar"), SubResource("Line_papo_noticias_faro"), SubResource("Line_papo_noticias_piedra"), SubResource("Line_papo_noticias_naufragio")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
 id = &"papo_talk"

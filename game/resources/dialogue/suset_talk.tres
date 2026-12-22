@@ -147,8 +147,88 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_suset_greet_otra_vez_c_1"), SubResource("Line_suset_greet_otra_vez_c_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_suset_noticias_murio"]
+script = ExtResource("3_line")
+id = &"suset_noticias_murio"
+speaker_id = &"suset"
+text_es = "A los que faltan yo les sigo pasando lista. Y contesto yo por ellos. Es trampa, pero es mi aula."
+text_en = "I still call the roll for whoever's missing. And I answer for them. It's cheating, but it's my classroom."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_suset_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"suset_noticias_turbonada"
+speaker_id = &"suset"
+text_es = "Evaporación, condensación y aguacero en la cabeza de la maestra. Quinto grado, capítulo dos. Saca los pomos."
+text_en = "Evaporation, condensation, and a downpour on the teacher's head. Fifth grade, chapter two. Get the bottles out."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_suset_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"suset_noticias_neblina"
+speaker_id = &"suset"
+text_es = "Es una nube que se acostó. No es científico, pero los alumnos no lo olvidan."
+text_en = "It's a cloud lying down. That's not scientific, but the students never forget it."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_suset_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"suset_noticias_caloron"
+speaker_id = &"suset"
+text_es = "Hoy la clase es a la sombra y el tema es la sombra. Asistencia obligatoria."
+text_en = "Today class is in the shade, and the topic is shade. Attendance is required."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_suset_noticias_acta"]
+script = ExtResource("3_line")
+id = &"suset_noticias_acta"
+speaker_id = &"suset"
+text_es = "¿Te llenaron una planilla? A ver. Tres faltas de ortografía y un acento de más. Reprobada."
+text_en = "They filled out a planilla on you? Let me see. Three spelling mistakes and one accent too many. It fails."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_noticias_murio"), SubResource("Line_suset_noticias_turbonada"), SubResource("Line_suset_noticias_neblina"), SubResource("Line_suset_noticias_caloron"), SubResource("Line_suset_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"suset"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"suset_talk"

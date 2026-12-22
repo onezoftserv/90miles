@@ -505,8 +505,88 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_greet_otra_vez_c_1"), SubResource("Line_los_del_motor_greet_otra_vez_c_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_murio"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_murio"
+speaker_id = &"los_del_motor"
+text_es = "Se hizo un minuto sin pelear. Lo propusimos los tres a la vez. Consta en acta, porque no se va a repetir."
+text_en = "We held one minute without fighting. All three of us proposed it at once. It's in the minutes, because it won't happen again."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_turbonada"
+speaker_id = &"los_del_motor"
+text_es = "¡Que conste en acta que llueve! ¿Quién trajo los pomos? ¡Yo dije pomos!"
+text_en = "Let the minutes show that it's raining! Who brought the bottles? I said bottles!"
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_neblina"
+speaker_id = &"los_del_motor"
+text_es = "Con esta neblina no sabemos con quién 'tamos peleando. Seguimos por disciplina."
+text_en = "In this fog we can't tell who we're fighting with. We keep going out of discipline."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_caloron"
+speaker_id = &"los_del_motor"
+text_es = "Se suspende la pelea por calor. Se reanuda a la sombra."
+text_en = "The fight is adjourned on account of the heat. It resumes in the shade."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_los_del_motor_noticias_acta"]
+script = ExtResource("3_line")
+id = &"los_del_motor_noticias_acta"
+speaker_id = &"los_del_motor"
+text_es = "¿A ti también te hicieron acta? La nuestra la hacemos nosotros mismos, y sale igual de injusta."
+text_en = "They wrote you up too? We write our own minutes, and they come out just as unfair."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_noticias_murio"), SubResource("Line_los_del_motor_noticias_turbonada"), SubResource("Line_los_del_motor_noticias_neblina"), SubResource("Line_los_del_motor_noticias_caloron"), SubResource("Line_los_del_motor_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"los_del_motor"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_motor_de_la_discordia_offer"), SubResource("State_motor_de_la_discordia_active"), SubResource("State_motor_de_la_discordia_done"), SubResource("State_motor_de_la_discordia_after"), SubResource("State_motor_de_la_discordia_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_motor_de_la_discordia_prompt"), SubResource("State_pelea"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_fixed"), SubResource("State_ending_robbed"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_motor_de_la_discordia_offer"), SubResource("State_motor_de_la_discordia_active"), SubResource("State_motor_de_la_discordia_done"), SubResource("State_motor_de_la_discordia_after"), SubResource("State_motor_de_la_discordia_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_motor_de_la_discordia_prompt"), SubResource("State_pelea"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_fixed"), SubResource("State_ending_robbed"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"los_del_motor_talk"

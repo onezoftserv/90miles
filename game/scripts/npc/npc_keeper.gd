@@ -90,6 +90,8 @@ var choices: NpcChoices
 var leccion: LeccionRole
 ## pies-secos: who talks about a sign a player has read (the piling's board).
 var sign_talk: SignTalkKeeper
+## se-corrio-la-bola: what the companions say about what just happened.
+var news: NewsKeeper
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
 # Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
@@ -294,6 +296,9 @@ func _add_roles() -> void:
 	# papo: the companions who join the party (asked last: it answers only for NPCs with a companion block).
 	companions = CompanionKeeper.new()
 	roles.append(companions)
+	# se-corrio-la-bola: what the companions say about what just happened (it never answers a talk).
+	news = NewsKeeper.new()
+	roles.append(news)
 	# pies-secos: the exchange about a sign that was read (it never answers a talk).
 	sign_talk = SignTalkKeeper.new()
 	roles.append(sign_talk)
@@ -544,6 +549,9 @@ func _on_talked(by: Node, id: StringName) -> void:
 		result["lines"] = said
 	var said_ids: Array[StringName] = []
 	said_ids.assign(result["lines"])
+	# se-corrio-la-bola: what the NPC heard about the party goes into the talk.
+	if not result["paid"]:
+		said_ids = talk.with_news(said_ids, key, player)
 	# la-farera: the talk's last line is the one a choice may answer (every talk replaces it).
 	if choices != null:
 		choices.note_said(player, id, said_ids)

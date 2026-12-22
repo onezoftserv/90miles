@@ -417,8 +417,265 @@ state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_join_2")])
 choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_murio"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_murio"
+speaker_id = &"marisol"
+text_es = "El polizón no ha dao ni una patada hoy. Él sabe. Ven, siéntate, que mi coco da pa' dos."
+text_en = "The stowaway hasn't kicked once today. He knows. Come, sit, my coconut's enough for two."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"murio_un_companero"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_companero_murio"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_companero_murio"
+speaker_id = &"marisol"
+text_es = "El niño va a llevar su nombre, de segundo. El primero no, que ese es pa' regañarlo."
+text_en = "The baby gets their name, as a middle name. The first one's for yelling at him."
+emotion = 7
+slot = &"companero_murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_companero_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_volvio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_volvio"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_volvio"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_volvio"
+speaker_id = &"marisol"
+text_es = "¡Ay! El polizón dio una voltereta. A una embarazada se le avisa antes de volver."
+text_en = "Ay! The stowaway did a somersault. You warn a pregnant woman before you come back."
+emotion = 1
+slot = &"volvio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_volvio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_turbonada"
+speaker_id = &"marisol"
+text_es = "¡Que llueva! Mis pies llevan un mes pidiendo palangana. Y saca los pomos, que tomo por dos."
+text_en = "Let it rain! My feet have wanted a basin for a month. And get the bottles: I drink for two."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_neblina"
+speaker_id = &"marisol"
+text_es = "No veo ni mis pies. Bueno, eso es desde el quinto mes."
+text_en = "I can't see my feet. Well, that's since the fifth month."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_caloron"
+speaker_id = &"marisol"
+text_es = "Yo traigo una estufa adentro. La cola pa' la sombra es por orden de barriga."
+text_en = "I've got a stove inside me. The line for the shade goes by belly size."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_rota"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"se_partio_la_balsa"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_rota"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_rota"
+speaker_id = &"marisol"
+text_es = "Se partió, y el polizón durmiendo. Ese va a ser marinero. O director de empresa."
+text_en = "It broke up, and the stowaway slept through it. He'll be a sailor. Or run a state company."
+emotion = 5
+slot = &"rota"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_rota")])
+
+[sub_resource type="Resource" id="Cond_noticias_companero_quedo"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"se_quedo_un_companero"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_companero_quedo"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_companero_quedo"
+speaker_id = &"marisol"
+text_es = "Le debo una postal al que quedó, con foto del niño. De los pañales no se salva nadie."
+text_en = "I owe a postcard to the one we left, with a baby picture. Nobody's getting out of diapers."
+emotion = 7
+slot = &"companero_quedo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_companero_quedo")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_acta"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_acta"
+speaker_id = &"marisol"
+text_es = "A mí me preguntaron cuántos éramos. Dije que uno y medio, y no había casilla."
+text_en = "They asked me how many of us there were. I said one and a half. There was no box for it."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Cond_noticias_ciclon"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"huracan_paso"
+
+[sub_resource type="Resource" id="Line_marisol_noticias_ciclon"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_ciclon"
+speaker_id = &"marisol"
+text_es = "Pasó el ciclón. No le voy a poner Ciclón al niño. Bueno, de apodo sí."
+text_en = "The hurricane's gone. I'm not naming the baby Hurricane. Well, as a nickname."
+emotion = 5
+slot = &"ciclon"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_ciclon")])
+
+[sub_resource type="Resource" id="Cond_noticias_final"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 8
+
+[sub_resource type="Resource" id="Line_marisol_noticias_final"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_final"
+speaker_id = &"marisol"
+text_es = "El polizón se viró pa'l norte. Eso, o tiene hambre. Con él siempre es una de las dos."
+text_en = "The stowaway just turned north. That, or he's hungry. With him it's always one of the two."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Cond_noticias_cielo"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 6
+
+[sub_resource type="Resource" id="Cond_noticias_cielo_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"huracan_paso"
+negate = true
+
+[sub_resource type="Resource" id="Line_marisol_noticias_cielo"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_cielo"
+speaker_id = &"marisol"
+text_es = "Ese cielo tiene más barriga que yo. Cuando rompa aguas, que nos coja bajo techo."
+text_en = "That sky's got a bigger belly than I do. When its water breaks, let's be under a roof."
+emotion = 5
+slot = &"cielo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_manglar"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 2
+
+[sub_resource type="Resource" id="Line_marisol_noticias_manglar"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_manglar"
+speaker_id = &"marisol"
+text_es = "Por ahí yo quepo de lao. Bueno, de lao tampoco. Búscame una vereda, anda."
+text_en = "I can fit through there sideways. Well, not sideways either. Find me a path, go on."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Cond_noticias_faro"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 5
+
+[sub_resource type="Resource" id="Cond_noticias_faro_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"faro_prendido"
+negate = true
+
+[sub_resource type="Resource" id="Line_marisol_noticias_faro"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_faro"
+speaker_id = &"marisol"
+text_es = "¿Subir? Yo subo dos escalones y el polizón pide parada. Cuéntame tú qué se ve."
+text_en = "Climb? Two steps up and the stowaway wants to get off. You tell me what you can see."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_piedra"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 4
+
+[sub_resource type="Resource" id="Line_marisol_noticias_piedra"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_piedra"
+speaker_id = &"marisol"
+text_es = "Yo por esta piedra voy como un cangrejo preñao. Despacito, que se llega igual."
+text_en = "On this rock I go like a pregnant crab. Nice and slow. We'll get there all the same."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_naufragio"]
+script = ExtResource("k_condition")
+kind = 29
+chain_family = 7
+
+[sub_resource type="Resource" id="Line_marisol_noticias_naufragio"]
+script = ExtResource("3_line")
+id = &"marisol_noticias_naufragio"
+speaker_id = &"marisol"
+text_es = "Un barco de verdad, y encallao. Así me salieron a mí to's los novios."
+text_en = "A real ship, and run aground. Just like every boyfriend I ever had."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_noticias_murio"), SubResource("Line_marisol_noticias_companero_murio"), SubResource("Line_marisol_noticias_volvio"), SubResource("Line_marisol_noticias_turbonada"), SubResource("Line_marisol_noticias_neblina"), SubResource("Line_marisol_noticias_caloron"), SubResource("Line_marisol_noticias_rota"), SubResource("Line_marisol_noticias_companero_quedo"), SubResource("Line_marisol_noticias_acta"), SubResource("Line_marisol_noticias_ciclon"), SubResource("Line_marisol_noticias_final"), SubResource("Line_marisol_noticias_cielo"), SubResource("Line_marisol_noticias_manglar"), SubResource("Line_marisol_noticias_faro"), SubResource("Line_marisol_noticias_piedra"), SubResource("Line_marisol_noticias_naufragio")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
 id = &"marisol_talk"

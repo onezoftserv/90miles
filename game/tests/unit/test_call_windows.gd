@@ -2,7 +2,7 @@ extends GutTest
 ## art-guardacostas group 1 (design.md D6; spec "Call windows", "Patrol cues", "Capture cues"): the
 ## loudhailer's lines and the squad's calls show in the HUD's call windows, not in world speech bubbles.
 ## - Every alert, give-up, landing, spot and leaving line of every patrol, in Spanish and English, wraps to
-##   at most 3 rows of 30 glyphs.
+##   at most 4 rows of 30 glyphs (se-corrio-la-bola).
 ## - A call stays max(3, 1 + length / 15) s.
 ## - A speaker off screen puts the window at the nearest edge with its tail toward the speaker.
 ## - A window never overlaps a top HUD window or the prompt, and stays above y 326.

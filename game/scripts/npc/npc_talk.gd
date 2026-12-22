@@ -43,9 +43,15 @@ extends RefCounted
 ## nadie-empieza-de-cero (npcs-dialogue "Nobody starts over"): a rotating state starts, for each player, at the line they
 ## have not heard in the runs before, else at the one heard longest ago; and of the variants of a state with
 ## the same priority and the same conditions, the one they have not heard plays (YaDicho).
+## se-corrio-la-bola (npcs-dialogue "Word gets round"): the lines of the state `noticias` are what the NPC has to say about
+## what is going on: each names its topic (`slot`) and when it holds (`conditions`), and a player is told a
+## topic once a run by each NPC (`fresh_news`, `mark_told`, `with_news`).
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
+const NEWS: StringName = &"noticias"
+## Talk a role words with something to know in it: the news goes before it, not in its place.
+const TELLS: Array[StringName] = [&"waiting", &"demand", &"chat_paid", &"chat_bribed"]
 ## The prompt's words, with one %s for the NPC's name: talking, and handing over the favour.
 const PROMPT: StringName = &"prompt"
 const QUEST_PROMPT: String = "%s_prompt"
@@ -81,6 +87,8 @@ var _visits: Dictionary[String, int] = {}
 var _heard: Dictionary[String, bool] = {}
 # las-nasas: quest id -> someone in the party heard its offer.
 var _asked: Dictionary[StringName, bool] = {}
+# se-corrio-la-bola: "topic|player key" -> that player was told about it.
+var _told: Dictionary[String, bool] = {}
 # lo-que-si-hay: the favours the island the NPC stands on has nothing for.
 var _not_here: Array[StringName] = []
 
@@ -270,6 +278,57 @@ func state_lines(named: StringName, key: int, actor: PlayerBody = null) -> Array
 	return _lines_of(named, key, actor)
 
 
+## se-corrio-la-bola: what the NPC has to say to `actor` about what is going on: a line of the first topic, in file
+## order, that holds for them and that the player `key` was not told; of a topic's ways to say it, the one
+## not heard yet, or heard longest ago. Null with nothing new.
+func fresh_news(key: int, actor: PlayerBody) -> DialogueLineData:
+	var best: DialogueLineData = null
+	for line: DialogueLineData in _news_lines():
+		if best != null and line.slot != best.slot:
+			continue
+		if _told.has("%s|%d" % [line.slot, key]) or not ConditionCheck.all_hold(line.conditions, actor):
+			continue
+		if best == null or YaDicho.place_for(key, line.id) < YaDicho.place_for(key, best.id):
+			best = line
+	return best
+
+
+## se-corrio-la-bola: the player `key` was told the topic of `line`.
+func mark_told(line: DialogueLineData, key: int) -> void:
+	_told["%s|%d" % [line.slot, key]] = true
+
+
+## se-corrio-la-bola: the place of `line` in the state `noticias` (a call over the head names it so).
+func news_index(line: DialogueLineData) -> int:
+	return _news_lines().find(line)
+
+
+## se-corrio-la-bola: the talk `lines` with the news for `actor` in it, if there is any: in the place of the chat, before
+## what a role tells (`TELLS`), or after the greeting of somebody the NPC knows from another run. A
+## stranger is introduced first, and a talk about anything else stays as it is.
+func with_news(lines: Array[StringName], key: int, actor: PlayerBody) -> Array[StringName]:
+	var opens := entry_of(lines[0]) if not lines.is_empty() else null
+	if opens == null or actor == null:
+		return lines
+	var known: bool = actor.known_by.get(npc.id, 0) > 0
+	# A chat with conditions is already about this very moment (the hurricane blowing).
+	if not ((opens.state == CHAT and opens.conditions.is_empty()) or TELLS.has(opens.state) or (opens.state == GREET and known)):
+		return lines
+	var line := fresh_news(key, actor)
+	if line == null:
+		return lines
+	mark_told(line, key)
+	var out: Array[StringName] = lines.duplicate()
+	var at: int = 0
+	if opens.state == CHAT:
+		out.remove_at(0)
+	elif opens.state == GREET:
+		while at < out.size() and entry_of(out[at]).state == GREET:
+			at += 1
+	out.insert(at, line.id)
+	return out
+
+
 ## The one-line form of state `named` in `locale`, its %s filled with the NPC's name (a role's
 ## prompt: "Darle algo a %s"); "" when the dialogue has no such state.
 func form_text(named: StringName, locale: String) -> String:
@@ -325,6 +384,12 @@ func prompt_text(locale: String, give: bool = false, held: QuestData = null) -> 
 func done_flag(of_favour: QuestData = null) -> StringName:
 	var asked: QuestData = of_favour if of_favour != null else quest
 	return StringName(DONE_FLAG % asked.id) if asked != null else &""
+
+
+# se-corrio-la-bola: every line of the state `noticias`, in file order.
+func _news_lines() -> Array[DialogueLineData]:
+	var state := _state(NEWS)
+	return state.lines if state != null else [] as Array[DialogueLineData]
 
 
 func _quest_state(form: String) -> StringName:
