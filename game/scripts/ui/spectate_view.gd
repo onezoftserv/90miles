@@ -22,6 +22,8 @@ var _camera_on: PlayerBody = null
 ## Where the last watched teammate stood, to pick the nearest one after they are lost.
 var _view_at: Vector2 = Vector2.ZERO
 var _watching: bool = false
+## de-cangrejo: while the local player walks as a crab, the crab that holds the view.
+var crab: CangrejoLook = null
 
 
 func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
@@ -143,6 +145,9 @@ func _show() -> void:
 	if is_instance_valid(own) and own.camera.enabled:
 		own.camera.enabled = false
 	var camera: Camera2D = _watched.camera
+	if is_instance_valid(crab):
+		crab.hold_camera(camera)
+		return
 	if not camera.enabled or (camera.is_inside_tree() and not camera.is_current()):
 		camera.enabled = true
 		if camera.is_inside_tree():

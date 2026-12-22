@@ -35,6 +35,20 @@ class Versions(unittest.TestCase):
         presets = build.presets_with_version((ROOT / "game/export_presets.cfg").read_text(encoding="utf-8"), "0.1.863")
         self.assertEqual(presets.count('_version="0.1.863.0"'), 2)
 
+    def test_a_build_names_the_older_releases_it_meets(self):
+        # nos-entendemos: read by NetVersion.meets(), under its own setting.
+        real = (ROOT / "game/project.godot").read_text(encoding="utf-8")
+        rule = (ROOT / "game/scripts/net/net_version.gd").read_text(encoding="utf-8")
+        self.assertIn('MEETS_SETTING: String = "application/config/meets"', rule)
+        self.assertIn(f"MAX_MEETS: int = {build.MAX_MEETS}\n", rule)
+        self.assertNotIn("config/meets", real)
+        self.assertEqual(build.with_meets(real, []), real)
+        named = build.with_meets(build.with_version(real, "0.1.950"), ["0.1.920", "0.1.900-1a2b3c4"])
+        self.assertIn('config/version="0.1.950"\nconfig/meets=PackedStringArray("0.1.920", "0.1.900-1a2b3c4")\n', named)
+        for wrong in (["0.1"], ['0.1.9")'], ["0.1.9"] * (build.MAX_MEETS + 1)):
+            with self.assertRaises(build.BuildError):
+                build.with_meets(real, wrong)
+
     def test_the_project_names_two_numbers(self):
         # A copy run from the source is told by its two numbers (NetVersion.same_version).
         self.assertRegex(build.base_version((ROOT / "game/project.godot").read_text(encoding="utf-8")), r"^\d+\.\d+$")
@@ -90,10 +104,23 @@ class Zips(unittest.TestCase):
             self.assertIn(f'text = "{button}"', title)
             self.assertIn(f'"{button}"', guide)
 
-    def test_every_licence_file_goes_along(self):
-        found = build.licence_files(ROOT / "game")
-        for name in ("CREDITS.md", "fonts - PressStart2P-OFL.txt", "art - creatures - License.txt"):
-            self.assertIn(name, found)
+    def test_every_font_that_ships_brings_its_licence(self):
+        found = build.font_licences(ROOT / "game")
+        fonts = (ROOT / "game/assets/art/credits.tres").read_text(encoding="utf-8")
+        self.assertEqual(len(found), fonts.count('licence = "SIL OFL 1.1"'))
+        for name, text in found.items():
+            self.assertIn("SIL OPEN FONT LICENSE", text.upper(), name)
+
+    def test_the_terms_say_the_same_in_both_languages_and_the_guide_names_them(self):
+        spanish, english = build.terms().split("\nENGLISH\n")
+        for text in (spanish, english):
+            self.assertIn("© 2026 onezoftserv", text)
+        self.assertEqual(spanish.count("\n- "), english.count("\n- "))
+        self.assertIn("LICENCIA.txt", build.readme("0.1.9", "1a2b3c4d5e6f"))
+
+    def test_the_scripts_that_write_a_licence_exist(self):
+        for script in build.WRITTEN_BY_THE_GAME:
+            self.assertIn("extends SceneTree", (ROOT / "tools/build" / script).read_text(encoding="utf-8"))
 
 
 class Android(unittest.TestCase):

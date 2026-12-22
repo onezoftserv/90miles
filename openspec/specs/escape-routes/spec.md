@@ -987,7 +987,7 @@ When the host refuses to start a route for a player, it SHALL tell that player t
 - **THEN** the row reads "Sin candela al lado no te ven."
 
 ### Requirement: A found route's hint
-When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of 50 glyphs, 6 s each, as few as hold it and about as long as each other, so none is left with a last word alone. A route SHALL be told once per island. A route with no hint SHALL show nothing.
+When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of the notice, 6 s each, as few as hold it and about as long as each other, so none is left with a last word alone. A route SHALL be told once per island. A route with no hint SHALL show nothing.
 
 #### Scenario: The pod at dawn
 - **GIVEN** exactly one offline player on an island offering the dolphins

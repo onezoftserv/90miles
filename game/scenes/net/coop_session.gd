@@ -184,6 +184,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"island": TYPE_STRING_NAME,
 	"island_index": TYPE_INT,
 	"island_hash": TYPE_STRING_NAME,
+	# lo-que-se-perdio: the islands stood on, oldest first, as "index|id" (IslandTravel.history_text).
+	"history": TYPE_PACKED_STRING_ARRAY,
 	"waiting": TYPE_ARRAY,
 	"raft": TYPE_FLOAT,
 	# los-rumbos: the party's heading at each stop of the journey (the island id, stop 1 first, empty
@@ -204,6 +206,9 @@ const MAX_ARRIVALS: int = 2 * MAX_PLAYERS
 ## The highest island index a travel message may carry (island-generator design §6): a run's chain
 ## is far shorter, and a chain's island is generated from its index.
 const MAX_ISLAND_INDEX: int = 8
+## lo-que-se-perdio: the most islands in a `history` entry, each counted once: every stop and detour
+## several times over.
+const MAX_HISTORY: int = 32
 ## The longest island text a client accepts from the host: 128 rows of 128 cells and the legend.
 const MAX_ISLAND_TEXT: int = 65536
 
@@ -353,6 +358,8 @@ func _ready() -> void:
 	LightKeeper.of(self)
 	# fruta-roja: the identify game's looks and what the party knows, on every peer.
 	IdentifyKeeper.of(self)
+	# de-cangrejo: the dead who walk as crabs, on every peer.
+	Cangrejos.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -513,7 +520,6 @@ func _catch_up(peer_id: int) -> void:
 	if has_node(^"Routes"):
 		(get_node(^"Routes") as IslandRoutes).send_progress(peer_id)
 	_send_kills(peer_id)
-	_send_run_flags(peer_id)
 	join_state_sent.emit(peer_id)
 
 
@@ -689,6 +695,8 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 		reclaimed.set_downed(false)
 	PeerBook.move(_returned, old_peer, new_peer)
 	rebind_player.rpc(old_peer, new_peer)
+	# lo-que-se-perdio: the flags first, as for a joiner (_admit).
+	_send_run_flags(new_peer)
 	receive_world_state.rpc_id(new_peer, join_state())
 	return true
 
@@ -1115,11 +1123,16 @@ func request_anima(act: int, at: Vector2) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender: int = _sender()
-	if not _allow_request(sender):
-		return
-	var shown: Dictionary = anima.answer(self, sender, act, at, clock.call())
+	if _allow_request(sender):
+		answer_anima(sender, act, at)
+
+
+## Host: does `act` for the dead player of `peer` and shows it to everybody. Whether there was anything to do.
+func answer_anima(peer: int, act: int, at: Vector2) -> bool:
+	var shown: Dictionary = anima.answer(self, peer, act, at, clock.call())
 	if not shown.is_empty():
-		show_anima.rpc(sender, act, shown["at"], shown["to"])
+		show_anima.rpc(peer, act, shown["at"], shown["to"])
+	return not shown.is_empty()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1580,6 +1593,11 @@ func receive_site_built(site_path: NodePath) -> void:
 
 # Host: whether `peer` may ask for something now (a site's live state): the host always, a client
 # within its action limit.
+## Host: whether `peer` may ask for one more thing now (its requests are counted).
+func may_ask(peer: int) -> bool:
+	return _allow_request(peer)
+
+
 func _allow_request(peer: int) -> bool:
 	if peer == HOST_ID:
 		return true
@@ -2134,7 +2152,9 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 					clean[key] = peers
 			TYPE_PACKED_STRING_ARRAY:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
-				if value is PackedStringArray and (value as PackedStringArray).size() <= MAX_ISLAND_INDEX:
+				# lo-que-se-perdio: the history holds more than one island a stop.
+				var most: int = MAX_HISTORY if key == "history" else MAX_ISLAND_INDEX
+				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
 			TYPE_PACKED_INT32_ARRAY:
 				# seguir-la-aguja: island indexes, one per stop at most, each in the journey's range.
@@ -2160,6 +2180,9 @@ func _on_peer_connected(peer_id: int) -> void:
 func _admit(peer_id: int) -> void:
 	_add_player(peer_id)
 	if body(peer_id) != null:
+		# lo-que-se-perdio: the flags first: the island and the crossing the world state brings are
+		# built by them (the almendrón's gate, Caridad's lamp).
+		_send_run_flags(peer_id)
 		receive_world_state.rpc_id(peer_id, join_state())
 
 
@@ -2301,6 +2324,9 @@ func _remove_player(peer_id: int) -> void:
 	player_removed.emit(peer_id, last_position)
 	record_removed.rpc(peer_id, removed_name, cause)
 	_record_removal(peer_id, removed_name, cause)
+	# Nobody aboard has the name now: the same friend joins again under it.
+	roster.erase(peer_id)
+	_share_roster()
 	# Freed on the host; the spawner removes it on every client.
 	leaving.queue_free()
 

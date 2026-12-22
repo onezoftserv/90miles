@@ -187,6 +187,12 @@ msgstr "Companions: %s"
 msgid "Completo"
 msgstr "Full"
 
+msgid "Con este oficio ya llegaste %d veces."
+msgstr "You've landed with this oficio %d times."
+
+msgid "Con este oficio ya llegaste una vez."
+msgstr "You've landed with this oficio once."
+
 msgid "Con la patrulla encima de alguien no se puede."
 msgstr "Not while the patrol has somebody."
 
@@ -283,8 +289,8 @@ msgstr "The host saved the run."
 msgid "El mar todavía no te afloja nada."
 msgstr "The sea isn't going easy on you yet."
 
-msgid "El más duro de to's, pa'l que ya cruzó una vez. Escógelo antes de zarpar."
-msgstr "The hardest of them all, for someone who's already crossed. Pick it before you set out."
+msgid "El más duro de to's, pa'l que ya cruzó una vez. Escógelo en Tu oficio."
+msgstr "The hardest of them all, for someone who's already crossed. Pick it in Your oficio."
 
 msgid "El puerto debe ser un número del 1 al 65535."
 msgstr "The port must be a number from 1 to 65535."
@@ -324,6 +330,9 @@ msgstr "You died in this run: wait for somebody alive to join."
 
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
+
+msgid "En tu bulto: %s."
+msgstr "In your bag: %s."
 
 msgid "Energía"
 msgstr "Energy"
@@ -378,6 +387,9 @@ msgstr "Waiting for the host…"
 
 msgid "Esta computadora no está en ninguna red: nadie podrá unirse."
 msgstr "This computer is not on any network: nobody can join."
+
+msgid "Este todavía no ha visto la Yuma."
+msgstr "This one hasn't seen la Yuma yet."
 
 msgid "Este viaje se pierde."
 msgstr "This run is lost."
@@ -595,6 +607,9 @@ msgstr "Soaked"
 msgid "Moreno"
 msgstr "Dark"
 
+msgid "Motor del juego"
+msgstr "Game engine"
+
 msgid "Moverse"
 msgstr "Move"
 
@@ -715,11 +730,17 @@ msgstr "Skin: Dark"
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host forwards UDP port 7777 on their router."
 
+msgid "Primera llegada de %s."
+msgstr "First landing as %s."
+
 msgid "Primera marca: ya hay a quién ganarle."
 msgstr "First mark: now there's someone to beat."
 
 msgid "Primera vez en: %s."
 msgstr "First time at: %s."
+
+msgid "Pruébatela en Tu pinta."
+msgstr "Try it on in Your look."
 
 msgid "Pulsa el botón para: %s"
 msgstr "Press the button for: %s"
@@ -741,9 +762,6 @@ msgstr "Experience points: you have %d and there's no room for more. Spend them 
 
 msgid "Puntos: %d"
 msgstr "Points: %d"
-
-msgid "Póntela en Ajustes, en Tu pinta."
-msgstr "Put it on in Settings, under Your look."
 
 msgid "Quemao"
 msgstr "Burned"
@@ -771,6 +789,9 @@ msgstr "Can make: %s"
 
 msgid "Sabe hacer: lo de to' el mundo"
 msgstr "Can make: what everybody can"
+
+msgid "Sales de %s."
+msgstr "You set out as %s."
 
 msgid "Sales de la partida. Tu balsero espera 90 s por si vuelves."
 msgstr "You leave the game. Your balsero waits 90 s in case you come back."
@@ -846,6 +867,12 @@ msgstr "%d short of your best."
 
 msgid "Te faltó una pa' tu marca."
 msgstr "One short of your best."
+
+msgid "Te queda un solo oficio por pasar al otro lado."
+msgstr "Just one oficio left to take across."
+
+msgid "Te quedan %d oficios por pasar al otro lado."
+msgstr "%d oficios left to take across."
 
 msgid "Teclado"
 msgstr "Keyboard"
@@ -963,6 +990,9 @@ msgstr "You've read this one."
 
 msgid "Ya los leíste todos."
 msgstr "You've read them all."
+
+msgid "Ya pasaste con to's. ¿Y ahora qué vas a inventar?"
+msgstr "You've crossed with every one of them. Now what will you come up with?"
 
 msgid "Ya va en tu bulto."
 msgstr "It's already packed for your next run."

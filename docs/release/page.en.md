@@ -40,6 +40,10 @@ The game starts in Spanish. For English, open "Ajustes" on the title screen: the
 
 **The first time,** Windows may say "Windows protected your PC", because the program isn't signed. If you downloaded it from this page, choose "More info" and then "Run anyway".
 
+## What it costs
+
+Whatever you want. We suggest $4.99. If you can't, or your bank won't let you, press "No thanks, just take me to the downloads" and you get the whole game, same as everyone. No forms to fill in. Each friend needs the game on their own PC, and they can take it for nothing too.
+
 ## Playing together
 
 One player opens "Host a game", copies the invitation and sends it. The rest paste it under "Join". Everyone needs the same version.
@@ -65,6 +69,7 @@ It was made with the help of artificial intelligence, directed by its author: th
 ## For the store's form
 
 - **Tags:** survival, roguelite, co-op, pixel art, 2D, top-down, comedy, Cuba, singleplayer, Spanish
+- **Price:** "$0 or donate", with $4.99 as the suggested donation
 - **Our own rating:** 16+
 - **AI (the store's question):** yes, for graphics, sound, text and code; nothing is generated during play
 - **Co-op:** networked, 1 to 4, each on their own PC
