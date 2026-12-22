@@ -141,3 +141,5 @@ id = &"dayana"
 name_es = "Dayana"
 name_en = "Dayana"
 remembers_across_runs = true
+talk_sound_id = &"habla_flauta"
+talk_pitch = 0.89

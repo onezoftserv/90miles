@@ -170,7 +170,7 @@ func test_the_coast_cays_post_gets_the_garita_on_its_back_edge() -> void:
 	var back_edge: float = _back_row(post) * TILE
 	assert_eq(garita.position, Vector2(_hut_centre_x(post), back_edge), "origin on the post's back edge, centred on the post")
 	var rect: Rect2 = garita.get_rect()
-	assert_eq(rect.size, Vector2(80, 48), "about 80x48")
+	assert_eq(rect.size, Vector2(96, 80), "a post a sentry fits in (a-la-medida)")
 	assert_eq(garita.position.y + rect.end.y, back_edge, "the frame stands on the back edge")
 	assert_lte(garita.position.y + rect.position.y, back_edge - TILE, "its roof rises over the row north of the post")
 	for node: Node in [garita] + garita.find_children("*", "", true, false):
@@ -186,10 +186,12 @@ func test_the_coast_cays_post_gets_the_garita_on_its_back_edge() -> void:
 
 # --- art-prop-polish D5: a frond shelter, its post shadows and the hut's shade ------------------
 
-## The roof band: the frame's top rows, where only the roof is drawn.
-const ROOF_BAND_ROWS: int = 16
-## D5's slight sag in the ridge: the most the roof's top may vary across its width.
-const RIDGE_SAG_PX: int = 2
+## The roof band (a-la-medida): the frame's top rows, where only the thatch is drawn.
+const ROOF_BAND_ROWS: int = 28
+## The frame's size: a hut whose eave a grown person stands under.
+const FRAME: Vector2i = Vector2i(80, 72)
+## A column's eave: the first row from which the hut's dark inside goes on for this many rows.
+const INSIDE_ROWS: int = 4
 ## The structures' dark tones: the back wall and the outline, never the thatch.
 const DARK_TONES: PackedStringArray = ["222034", "45283c", "323c39"]
 ## The hut-shade rows of decals/shade.png (TerrainPaint.HUT_SHADE_ROW): one corner set per depth band.
@@ -208,95 +210,64 @@ func _opaque(image: Image, x: int, y: int) -> bool:
 	return image.get_pixel(x, y).a > 0.0
 
 
-# The posts: runs of columns of wood on the frame's second-last row (its last is outline), as
-# (first, last) x. The back wall and the outline are dark tones, never wood.
-func _posts(image: Image) -> Array[Vector2i]:
-	var posts: Array[Vector2i] = []
-	var row: int = image.get_height() - 2
-	for x: int in image.get_width():
-		var pixel: Color = image.get_pixel(x, row)
-		if pixel.a == 0.0 or DARK_TONES.has(pixel.to_html(false)):
-			continue
-		if not posts.is_empty() and posts[-1].y == x - 1:
-			posts[-1].y = x
-		else:
-			posts.append(Vector2i(x, x))
-	return posts
-
-
-## A closed roof (D5, the spec's "A closed roof"): every column of the roof's width, the columns with
-## any pixel in the roof band, is opaque from its top down through the band, and the tops differ by
-## no more than the ridge's sag. A stepped corner fails: its outer columns start rows lower, and
-## the transparent step between them lies inside the roof's outline.
-func test_the_lean_to_frame_is_64x48_with_a_closed_roof() -> void:
+## A closed roof (the spec's "A closed roof"): every column of the frame is opaque from its top down
+## through the roof band, so nothing shows through the thatch or its corners.
+func test_the_lean_to_is_a_huts_size_with_a_closed_roof() -> void:
 	var image := _frame()
-	assert_eq(image.get_size(), Vector2i(64, 48), "the same 64x48 frame")
-	var tops: Array[int] = []
+	assert_eq(image.get_size(), FRAME, "an 80x72 frame")
+	var spanned: int = 0
 	var holes: Array[String] = []
 	for x: int in image.get_width():
 		var top: int = -1
 		for y: int in ROOF_BAND_ROWS:
-			if _opaque(image, x, y):
+			if top < 0 and _opaque(image, x, y):
 				top = y
-				break
-		if top < 0:
-			continue
-		tops.append(top)
-		for y: int in range(top, ROOF_BAND_ROWS):
-			if not _opaque(image, x, y):
+				spanned += 1
+			elif top >= 0 and not _opaque(image, x, y):
 				holes.append("(%d, %d)" % [x, y])
-	assert_gt(tops.size(), 56, "the roof spans the frame")
-	assert_lte(tops.max() - tops.min(), RIDGE_SAG_PX, "closed top corners: the roof's top varies by the sag only (%d to %d)" % [tops.min(), tops.max()])
+	assert_gt(spanned, 72, "the roof spans the frame")
 	assert_eq(holes, [] as Array[String], "no transparent pixel inside the roof")
 
 
-## A ragged eave: between the posts, each column's lowest thatch pixel (the lowest that is not a dark
-## tone of the back wall or the outline) is not on one row; frond tips hang 2 to 4 px below the eave.
-func test_the_lean_to_eave_is_ragged_with_frond_tips_hanging_2_to_4_px() -> void:
+## A ragged eave: between the posts the thatch ends on no one row; tips hang 2 to 8 px below the
+## shortest of it.
+func test_the_lean_to_eave_is_ragged() -> void:
 	var image := _frame()
-	var posts := _posts(image)
-	assert_eq(posts.size(), 2, "two posts reach the ground: %s" % [posts])
-	if posts.size() != 2:
-		return
 	var lows: Array[int] = []
-	for x: int in range(posts[0].y + 1, posts[1].x):
-		var low: int = -1
-		for y: int in image.get_height():
-			var pixel: Color = image.get_pixel(x, y)
-			if pixel.a > 0.0 and not DARK_TONES.has(pixel.to_html(false)):
-				low = y
-		lows.append(low)
-	var line: int = lows.min()
+	for x: int in range(14, image.get_width() - 14):
+		for y: int in range(ROOF_BAND_ROWS - 4, image.get_height() - INSIDE_ROWS):
+			var inside: bool = true
+			for down: int in INSIDE_ROWS:
+				inside = inside and DARK_TONES.has(image.get_pixel(x, y + down).to_html(false))
+			if inside:
+				lows.append(y)
+				break
+	assert_gt(lows.size(), 40, "the dark inside shows under the eave")
+	if lows.is_empty():
+		return
+	assert_between(lows.max() - lows.min(), 2, 8, "the tips hang below the eave: %s" % [lows])
 	var tips: int = 0
-	for index: int in lows.size():
-		if lows[index] >= line + 2 and (index == 0 or lows[index - 1] < line + 2):
+	for index: int in range(1, lows.size()):
+		if lows[index] >= lows.min() + 2 and lows[index - 1] < lows.min() + 2:
 			tips += 1
-	assert_between(lows.max() - line, 2, 4, "the tips hang 2 to 4 px below the eave line (row %d)" % line)
 	assert_gte(tips, 3, "at least three separate tips: %s" % [lows])
 
 
-func test_each_lean_to_post_has_a_contact_shadow_behind_it() -> void:
+## a-la-medida: one shadow lies along the hut's whole foot, under it.
+func test_the_lean_to_has_a_shadow_along_its_foot() -> void:
 	var lean_to := (load(LEAN_TO_PATH) as PackedScene).instantiate() as Sprite2D
 	add_child_autofree(lean_to)
-	var posts := _posts(_frame())
-	assert_eq(posts.size(), 2, "two posts")
 	var shadows: Array[DropShadow] = []
 	for child: Node in lean_to.get_children():
 		if child is DropShadow:
 			shadows.append(child as DropShadow)
-	assert_eq(shadows.size(), posts.size(), "a shadow per post")
-	for post: Vector2i in posts:
-		var foot_x: float = (post.x + post.y + 1) / 2.0 + lean_to.offset.x
-		var found: DropShadow = null
-		for shadow: DropShadow in shadows:
-			if absf(shadow.position.x - foot_x) <= 1.0:
-				found = shadow
-		assert_not_null(found, "a shadow under the post at x %.1f" % foot_x)
-		if found == null:
-			continue
-		assert_between(found.position.y, -2.0, 0.0, "at the post's foot, on the back edge")
-		assert_true(found.show_behind_parent, "drawn under the post, not over its foot")
-		assert_true(found.visible)
+	assert_eq(shadows.size(), 1, "one shadow")
+	if shadows.is_empty():
+		return
+	assert_gte(shadows[0].texture.get_width(), FRAME.x - 16, "as wide as the hut's walls")
+	assert_between(shadows[0].position.y, -4.0, 0.0, "at its foot, on the back edge")
+	assert_true(shadows[0].show_behind_parent, "drawn under the hut, not over its foot")
+	assert_true(shadows[0].visible)
 
 
 ## The 1-player test of art-prop-polish 5.1: on the sandbar built for one offline player, all 12

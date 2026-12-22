@@ -35,6 +35,17 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var debris_go_east: PackedStringArray
 @export var debris_go_west: PackedStringArray
 @export var rock_struck: PackedStringArray
+## a-nado: the same dangers called to a rider in the water, whom they cut: the way to swim out of their lane,
+## and the cutter's light, which does not find a head in the water.
+@export var rock_swim_east: PackedStringArray
+@export var rock_swim_west: PackedStringArray
+@export var debris_swim_east: PackedStringArray
+@export var debris_swim_west: PackedStringArray
+@export var spout_swim_east: PackedStringArray
+@export var spout_swim_west: PackedStringArray
+@export var squall_swim: PackedStringArray
+@export var cutter_swim_east: PackedStringArray
+@export var cutter_swim_west: PackedStringArray
 ## detalles-de-la-fauna: a navigator aboard reads a jellyfish bloom still beyond the north edge: on the
 ## vessel's own course, to its west, to its east.
 @export var bloom_ahead: PackedStringArray

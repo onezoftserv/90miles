@@ -62,7 +62,7 @@ func test_the_window_steps_saves_and_tells_the_shell() -> void:
 	assert_signal_emit_count(screen, "changed", 4)
 	assert_eq(screen.values[&"music"].text, "70 %")
 	var kept := GameSettings.load_from(settings_path)
-	assert_eq([kept.volume, kept.music, kept.ambience, kept.effects], [7, 7, 10, 10])
+	assert_eq([kept.volume, kept.music, kept.ambience, kept.effects, kept.voices], [7, 7, 10, 10, 10])
 	var config := ConfigFile.new()
 	config.set_value("audio", "music", 11)
 	config.set_value("audio", "effects", "mucho")

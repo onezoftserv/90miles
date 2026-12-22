@@ -132,15 +132,15 @@ func test_the_cc_by_packs_come_first_with_the_licence_address_and_source() -> vo
 	for entry: ArtCredit in credits.entries:
 		if entry.attribution_required:
 			attribution.append(entry)
-	assert_eq(attribution.size(), 3, "DawnLike, Tiny, Tiny Heroes - Animals and Kyrise")
+	assert_eq(attribution.size(), 2, "DawnLike and Tiny, Tiny Heroes - Animals")
 	for i: int in attribution.size():
 		var entry := attribution[i]
 		assert_string_contains(texts[i], entry.line_es)
 		assert_string_contains(texts[i], CC_BY)
 		assert_string_contains(texts[i], _bare(entry.source))
-	var first_three := "\n".join(PackedStringArray(texts.slice(0, attribution.size())))
-	for part: String in ["DawnLike", "DragonDePlatino", "paleta de DawnBringer", "Tiny, Tiny Heroes - Animals", "Kacper Woźniak", "Kyrise's Free 16x16 RPG Icon Pack"]:
-		assert_string_contains(first_three, part)
+	var first_ones := "\n".join(PackedStringArray(texts.slice(0, attribution.size())))
+	for part: String in ["DawnLike", "DragonDePlatino", "paleta de DawnBringer", "Tiny, Tiny Heroes - Animals", "Kacper Woźniak"]:
+		assert_string_contains(first_ones, part)
 	_assert_offline(shell, "while the credits show")
 
 
@@ -149,12 +149,13 @@ func test_then_the_cc0_and_ofl_lines_from_the_credits_data() -> void:
 	var texts := _open_credits(shell).entry_texts()
 	var last_courtesy: int = -1
 	var first_font: int = texts.size()
+	var cc_by: int = _credits().entries.filter(func(entry: ArtCredit) -> bool: return entry.attribution_required).size()
 	for entry: ArtCredit in _credits().entries:
 		var at := _index_of(texts, entry.line_es)
 		assert_gt(at, -1, "%s is listed" % entry.pack)
 		if entry.attribution_required:
 			continue
-		assert_gt(at, 2, "%s after the CC BY packs" % entry.pack)
+		assert_gte(at, cc_by, "%s after the CC BY packs" % entry.pack)
 		assert_false(texts[at].contains(CC_BY_URL), "%s carries no CC BY address" % entry.pack)
 		if entry.licence.begins_with("SIL OFL"):
 			first_font = mini(first_font, at)

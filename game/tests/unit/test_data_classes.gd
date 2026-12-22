@@ -538,6 +538,9 @@ func _samples(elem_hint: String, depth: int, problems: PackedStringArray, where:
 		TYPE_VECTOR2I:
 			# la-red-fantasma: IslandLayoutData.route_starts holds cells.
 			return [Vector2i(2, 3), Vector2i(4, 5)]
+		TYPE_PACKED_STRING_ARRAY:
+			# lo-que-hace-el-jefe: CreatureData.bar_lines holds a line in both languages by state.
+			return [PackedStringArray(["~-.", "río"]), PackedStringArray(["rt_second"])]
 		TYPE_OBJECT:
 			var first := _sample_resource(detail, depth + 1, problems, where)
 			return [first] if first != null else []

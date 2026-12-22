@@ -10,8 +10,9 @@ const PATH: String = "res://resources/dialogue/death_one_liners.tres"
 # 2026-12-14 (el-ciclon): the hurricane's 2 make 35. Re-pinned 2026-12-14 (los-rayos): the
 # lightning's 2 make 37. Re-pinned 2026-12-22 (letra-chica): the waterspout's 2 make 39.
 # Re-pinned 2026-12-22 (que-no-te-pase): 11 more creatures and `creature`, for any other, make 63.
+# Re-pinned 2026-12-22 (una-meta-a-tu-alcance): drowning 6, thirst 6 and hunger 3 make 68.
 const EXPECTED_COUNTS: Dictionary = {
-	&"thirst": 4, &"hunger": 2, &"drowning": 4, &"reef_shark": 4, &"land_crab": 2, &"removed": 3, &"other": 3,
+	&"thirst": 6, &"hunger": 3, &"drowning": 6, &"reef_shark": 4, &"land_crab": 2, &"removed": 3, &"other": 3,
 	&"rock": 3, &"debris": 2, &"rotten": 2, &"poison": 2, &"fall": 2, &"hurricane": 2, &"lightning": 2,
 	&"waterspout": 2,
 	&"raid_crab": 2, &"perro_jibaro": 2, &"morena": 2, &"el_viejo": 2, &"cocodrilo": 2, &"boa": 2, &"alacran": 2,
@@ -56,7 +57,7 @@ func test_thirty_three_lines_split_by_cause() -> void:
 	for state: DialogueStateData in _data().states:
 		counts[state.state] = state.lines.size()
 	assert_eq(counts, EXPECTED_COUNTS)
-	assert_eq(_all_lines().size(), 63)
+	assert_eq(_all_lines().size(), 68)
 
 
 func test_every_line_is_spanish_and_english_within_120_characters() -> void:
@@ -119,10 +120,10 @@ func test_the_content_validates() -> void:
 
 func test_the_seed_picks_the_line() -> void:
 	assert_eq(_id_of(_lines.line_for(&"thirst", 0, 0)), &"death_thirst_1")
-	assert_eq(_id_of(_lines.line_for(&"thirst", 5, 0)), &"death_thirst_2")
+	assert_eq(_id_of(_lines.line_for(&"thirst", 7, 0)), &"death_thirst_2")
 	assert_eq(_id_of(_lines.line_for(&"thirst", 0, 1)), &"death_thirst_2")
-	assert_eq(_id_of(_lines.line_for(&"thirst", -1, 0)), &"death_thirst_4")
-	assert_eq(_id_of(_lines.line_for(&"thirst", 4, 0)), &"death_thirst_1")
+	assert_eq(_id_of(_lines.line_for(&"thirst", -1, 0)), &"death_thirst_6")
+	assert_eq(_id_of(_lines.line_for(&"thirst", 6, 0)), &"death_thirst_1")
 
 
 func test_a_cause_without_lines_uses_the_other_lines() -> void:

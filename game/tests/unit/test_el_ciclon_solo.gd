@@ -592,3 +592,47 @@ func test_the_familys_house_the_grove_and_the_wreck_field_are_drawn() -> void:
 		assert_eq(piece["kind"], DecorView.PIECE_UPRIGHT, "%s is drawn upright" % id)
 		var look := piece["look"] as DecorLook
 		assert_true(look != null and look.texture != null and look.texture.resource_path.ends_with("%s.png" % id), "%s from its own picture" % id)
+
+
+## lo-que-hace-el-jefe (ui-shell "The objective follows the hurricane"): the row asks for the tie, then for
+## a roof and which way it lies, then to stay put; it never says to set off while the sea is closed.
+func test_the_objective_follows_the_storm() -> void:
+	var shell: GameShell = await _on_the_key()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var text: HudText = HudText.load_default()
+	var body := shell.session.body(1)
+	var goal := func(locale: String = "es") -> Objective.Goal: return Objective.from(shell.session, 1, shell.island.layout, text, locale)
+	body.global_position = shell.session.to_global(IslandLayout.cell_center(_open_scrub(shell)))
+	assert_eq((goal.call() as Objective.Goal).step, Objective.Step.GATHER, "two minutes and a half left: the raft's parts still count")
+	var raft := _build_raft(shell)
+	assert_not_null(raft)
+	if raft == null:
+		return
+	assert_eq((goal.call() as Objective.Goal).line, "Amarra la balsa ya")
+	_turn(shell, 5.0)
+	raft.tied = true
+	assert_eq((goal.call() as Objective.Goal).line, "Espera que pase el ciclón", "tied, with time to spare")
+	_turn(shell, WARNING_S - 45.0)
+	var near: Objective.Goal = goal.call()
+	assert_eq(near.step, Objective.Step.STORM_ROOF, "less than a minute left, in the open")
+	assert_true(near.line.begins_with("Busca techo al "), near.line)
+	assert_true((goal.call("en") as Objective.Goal).line.begins_with("Find a roof: "))
+	raft.tied = false
+	assert_eq((goal.call() as Objective.Goal).step, Objective.Step.STORM_TIE, "an untied raft first, while there is time for both")
+	raft.tied = true
+	body.global_position = shell.session.to_global(IslandLayout.cell_center(_roofed_cell(shell)))
+	assert_eq((goal.call() as Objective.Goal).line, "Aguanta aquí a que pase", "under the family's roof")
+	_turn(shell, 60.0)
+	assert_true(HurricaneKeeper.of(shell.session).is_blowing())
+	assert_eq((goal.call() as Objective.Goal).step, Objective.Step.STORM_HOLD, "and while it blows")
+	body.global_position = shell.session.to_global(IslandLayout.cell_center(_open_scrub(shell)))
+	assert_eq((goal.call() as Objective.Goal).step, Objective.Step.STORM_ROOF, "out in it")
+	_turn(shell, STORM_S)
+	assert_true(HurricaneKeeper.of(shell.session).gone)
+	assert_false([Objective.Step.STORM_TIE, Objective.Step.STORM_ROOF, Objective.Step.STORM_HOLD, Objective.Step.STORM_WAIT].has((goal.call() as Objective.Goal).step), "it passed: the usual goals")
+	for way: String in ["north", "south", "east", "west", "northeast", "northwest", "southeast", "southwest"]:
+		for locale: String in ["es", "en"]:
+			var line: String = text.objective_line(&"storm_roof", locale) % text.line(StringName("heading_%s" % way), locale)
+			assert_lte(line.length(), 27, line)

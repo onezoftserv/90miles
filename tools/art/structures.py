@@ -24,7 +24,7 @@ again on the same packs and sources it gives the same files byte for byte.
 Outline family (art-prop-polish D1): a structure is scenery, outlined in the dark tones (#222034,
 #45283c or #323c39), never black, so it stays a step behind the actors.
 
-Usage: python -I tools/art/structures.py [--packs <dir>] [--recipe tools/art/structure_sheets.json]
+Usage: python -I tools/art/structures.py [sheet ...] [--packs <dir>] [--recipe tools/art/structure_sheets.json]
        [--fixes tools/art/fixes/structures] [--out game/assets/art]
 """
 import argparse
@@ -294,6 +294,7 @@ def build(recipe, packs, fixes, out, palette_colours, outline_colours, log=print
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("sheets", nargs="*", help="only these, by file name without .png (own sources need no pack); default all")
     parser.add_argument("--packs", default=str(palette.DEFAULT_PACKS), help="the folder holding itch/ and oga/")
     parser.add_argument("--recipe", default=str(DEFAULT_RECIPE))
     parser.add_argument("--fixes", default=str(DEFAULT_FIXES))
@@ -301,7 +302,14 @@ def main(argv=None):
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
     args = parser.parse_args(argv)
     try:
-        build(load_recipe(args.recipe), args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set())
+        recipe = load_recipe(args.recipe)
+        if args.sheets:
+            known = {pathlib.PurePath(str(entry.get("out"))).stem: entry for entry in recipe["sheets"]}
+            missing = sorted(set(args.sheets) - set(known))
+            if missing:
+                raise StructureError(f"no sheet named {', '.join(missing)}")
+            recipe = dict(recipe, sheets=[known[name] for name in args.sheets])
+        build(recipe, args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set())
     except (StructureError, png.PngError) as error:
         print(f"structures: {error}", file=sys.stderr)
         return 1

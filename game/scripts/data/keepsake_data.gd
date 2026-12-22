@@ -5,6 +5,9 @@ extends ItemData
 ## Adds perks, run-event effects and the profile unlock; content sets category and tags KEEPSAKE.
 ## Sources: ITEMS.md Keepsakes, endings-progression spec.
 
+## una-meta-a-tu-alcance: `try_from_island` past any island: only once a run has landed.
+const ONCE_LANDED: int = 7
+
 ## Profile event that unlocks the keepsake.
 enum UnlockKind {
 	NONE,
@@ -63,6 +66,10 @@ enum CountScope {
 @export var unlock_endings: Array[DataEnums.Ending] = []
 ## Every player in the session unlocks it.
 @export var unlock_for_party: bool = false
+## una-meta-a-tu-alcance: how far a player must have got before the run summary names this keepsake as what
+## to try next: the furthest island any run of theirs reached (0: at once), or ONCE_LANDED for one that asks
+## for a landing first. It opens by its own rule all the same.
+@export var try_from_island: int = 0
 ## Profile-screen unlock hint in Spanish.
 @export var unlock_hint_es: String = ""
 ## Profile-screen unlock hint in English.

@@ -52,6 +52,11 @@ const PATH: String = "res://resources/hurricane_tuning.tres"
 @export var bar_falling_es: String
 @export var bar_falling_en: String
 
+## lo-que-hace-el-jefe: the objective row asks for the raft's tie until this many seconds are left before
+## the storm comes in, and for a roof from this many on.
+@export var goal_tie_until_s: float = 30.0
+@export var goal_roof_from_s: float = 60.0
+
 static var _standard: HurricaneTuning = null
 
 

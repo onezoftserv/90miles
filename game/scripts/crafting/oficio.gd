@@ -297,7 +297,8 @@ func learn(recipe_id: StringName) -> bool:
 
 
 ## Host, each step the player is on an island: the manía's meter wear. A player who is down, dead,
-## captive or taken pays nothing.
+## captive or taken pays nothing. el-aire-de-todos: it is wear and not an effort, so an oficio that
+## tires sooner still gets its breath back standing still.
 func tick(delta: float) -> void:
 	if body == null or delta <= 0.0 or body.downed or body.captive or body.taken or body.meters.dead:
 		return
@@ -309,7 +310,7 @@ func tick(delta: float) -> void:
 	for meter: DataEnums.Meter in data.meter_drain_per_min:
 		var per_min: float = data.meter_drain_per_min[meter]
 		if per_min > 0.0:
-			body.meters.add(meter, -per_min * delta / SECONDS_PER_MINUTE)
+			body.meters.wear(meter, per_min * delta / SECONDS_PER_MINUTE)
 
 
 # oficio-cierto: whether a water cell lies within `tiles` of the player's cell (their own included),

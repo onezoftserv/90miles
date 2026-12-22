@@ -21,6 +21,8 @@ extends Resource
 @export var frames: SpriteFrames
 ## A flat texture under an upright piece, centred on its foot (a post's ripple in the shallows).
 @export var foot: Texture2D
+## Where `foot` lies from there, in pixels: a building's shadow on the ground it stands on.
+@export var foot_offset: Vector2 = Vector2.ZERO
 ## A flat piece two cells wide: a cell whose west neighbour holds the same decor draws the
 ## texture's east half, any other its west half, so a run of pairs joins up (the drag mark).
 @export var pair: bool = false
