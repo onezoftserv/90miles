@@ -75,6 +75,9 @@ const REFUSAL_KEYS: Dictionary[ItemUser.Reason, StringName] = {
 	ItemUser.Reason.NO_USE: &"no_use",
 	ItemUser.Reason.DOWN: &"down",
 	ItemUser.Reason.AT_SEA: &"at_sea",
+	ItemUser.Reason.FLARE_LOST: &"flare_lost",
+	ItemUser.Reason.FLARES_ENOUGH: &"flares_enough",
+	ItemUser.Reason.LIGHT_WATER: &"light_water",
 }
 const NOT_NOW_KEY: StringName = &"not_now"
 const CONDITION_KEY: StringName = &"condition"

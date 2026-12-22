@@ -120,6 +120,9 @@ enum IdentifyGroup {
 ## lo-que-se-lleva-el-mar (crossing "What the sea takes"): true keeps the item in the hand of a rider
 ## who falls into the sea on a crossing (the knife, on its lanyard). Keepsakes never drop, flag or not.
 @export var kept_overboard: bool = false
+## lo-armado-cumple: it floats: the sea (the king tide, the hurricane's surge) leaves it where it lies,
+## with what is tied up in it, and leaves it in a pit it floods.
+@export var floats: bool = false
 
 @export_group("Weapon")
 ## Attack style; THROWN gets Yusnavy's THROWN_DAMAGE bonus.

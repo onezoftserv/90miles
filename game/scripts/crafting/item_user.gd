@@ -8,7 +8,9 @@ extends RefCounted
 ## Why a use would be refused (inventory-hud design D5), shared by the host and the HUD. The
 ## item's own reasons follow `use`'s checks in their order (EMPTY, NO_USE, NOT_TARGETABLE,
 ## TARGET_DEAD, NOT_DOWNED_TARGET, CONDITION, then NOTHING_TO_DO); the acting player's are DOWN,
-## AT_SEA and OUT_OF_REACH. OK: nothing stands in the way. NOTHING_TO_DO (damage-feedback,
+## AT_SEA and OUT_OF_REACH. lo-armado-cumple: a flare that would fall in the water (FLARE_LOST) or where
+## as many burn already as may (FLARES_ENOUGH), and a lamp set down in the water (LIGHT_WATER). OK:
+## nothing stands in the way. NOTHING_TO_DO (damage-feedback,
 ## crafting-inventory "A use that changes nothing is refused"): no effect would change anything for
 ## whoever it goes on (UseOutcome.changes_nothing) and the item leaves no remainder.
 enum Reason {
@@ -23,6 +25,9 @@ enum Reason {
 	AT_SEA,
 	OUT_OF_REACH,
 	NOTHING_TO_DO,
+	FLARE_LOST,
+	FLARES_ENOUGH,
+	LIGHT_WATER,
 }
 
 
@@ -141,6 +146,12 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 	# el-diario-y-el-sobre: a found text with pages can always be read again; one with none shows nothing.
 	if reads_text(action, item):
 		return Reason.OK if not (item as TextData).entries.is_empty() else Reason.NOTHING_TO_DO
+	# lo-armado-cumple: a light that would go nowhere stays in the hand.
+	for effect: EffectData in action.effects:
+		if effect.kind == EffectData.Kind.DECOY:
+			var light: Reason = LightKeeper.decoy_reason(effect, actor)
+			if light != Reason.OK:
+				return light
 	# An item that leaves a remainder (a conch's horn) always gives something. fruta-roja: an unknown
 	# plant the party does not know is never "nothing to do": eating it is the test, and a refusal
 	# at full meters would tell a safe fruit from the manchineel.

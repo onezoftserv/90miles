@@ -3,8 +3,9 @@ extends Node2D
 ## The drying rack (salpreso, crafting-inventory "Drying rack"): two sticks and a line. A player
 ## hangs the raw fish or lobster in their hand on it; under the day's sun, with no rain, it dries in
 ## the item's dry_time_s into what the item dries into (salpreso), which never spoils. What hangs
-## keeps spoiling until it is dry, so fish hung at dusk can rot on the line. Host state; `item_id`,
-## `count` and `dried` reach every client (`attach_sync`). It draws itself.
+## keeps spoiling until it is dry, so fish hung at dusk can rot on the line: then it never dries, the
+## rack says so and it is taken down as it is (lo-armado-cumple). A podrido catch is never hung. Host
+## state; `item_id`, `count`, `dried` and `rotten` reach every client (`attach_sync`). It draws itself.
 
 const SYNC_NAME: StringName = &"StateSync"
 const PROMPT_HANG: StringName = &"rack_hang"
@@ -17,10 +18,11 @@ const ART_SLOT_PX: float = 5.0
 
 var tuning: FoodTuning = null
 var climate: ClimateState = null
-## What hangs, how many, and whether it is dry.
+## What hangs, how many, whether it is dry, and whether it rotted before it dried.
 var item_id: StringName = &""
 var count: int = 0
 var dried: bool = false
+var rotten: bool = false
 ## Host: seconds of sun still needed, and the freshness the hung stack has left.
 var dry_left_s: float = 0.0
 var spoil_left_s: float = 0.0
@@ -37,15 +39,15 @@ func _ready() -> void:
 
 
 func attach_sync() -> void:
-	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:item_id", ".:count", ".:dried"])))
+	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:item_id", ".:count", ".:dried", ".:rotten"])))
 
 
-## Whether the sun is drying now: day, none of the tuning's wet weathers and no norte's grey sky
-## (el-norte: from its cloud level on).
+## Whether the sun is drying now: day, no rain of any weather, none of the tuning's other wet weathers
+## and no norte's grey sky (el-norte: from its cloud level on).
 func sunny() -> bool:
 	if climate == null or climate.phase != DataEnums.DayPhase.DAY:
 		return false
-	if tuning.rack_wet_weather_ids.has(climate.weather_id):
+	if climate.rain or tuning.rack_wet_weather_ids.has(climate.weather_id):
 		return false
 	return not NorteTuning.standard().clouds(_norte_level())
 
@@ -58,8 +60,8 @@ func _norte_level() -> int:
 	return session.sky.norte
 
 
-## What `by` would do: hang what is in their hand (something that dries, the same as what hangs,
-## while there is room and nothing is dry yet), else take what hangs, else nothing.
+## What `by` would do: hang what is in their hand (something sound that dries, the same as what hangs,
+## while there is room and nothing hung is dry or rotten), else take what hangs, else nothing.
 func point_prompt(by: Node) -> StringName:
 	if _hangable(by) != null:
 		return PROMPT_HANG
@@ -80,18 +82,23 @@ func prompt_target(by: Node, locale: String) -> String:
 ## lo-que-espera: the line that says what the rack waits for ("" once what hangs is dry).
 func wait_key(by: Node) -> StringName:
 	if count <= 0:
-		return &"wait_rack_empty" if _hangable(by) == null else &""
+		if _hangable(by) != null:
+			return &""
+		return &"wait_rack_refused" if _holds_rotten(by) else &"wait_rack_empty"
 	if dried:
 		return &""
+	if rotten:
+		return &"wait_rack_rotten"
 	return &"wait_rack_sun" if sunny() else &"wait_rack_dark"
 
 
 ## Host: `delta` seconds pass: the hung food spoils, and dries while the sun is on it.
 func advance(delta: float) -> void:
-	if count <= 0 or dried:
+	if count <= 0 or dried or rotten:
 		return
 	spoil_left_s = maxf(spoil_left_s - delta, 0.0)
-	if spoil_left_s <= 0.0 or not sunny():
+	rotten = spoil_left_s <= 0.0
+	if rotten or not sunny():
 		return
 	dry_left_s -= delta
 	if dry_left_s <= 0.0:
@@ -123,9 +130,18 @@ static func hung_drawn(items: int, slots: int) -> int:
 # The item in `by`'s hand when it can be hung now, else null.
 func _hangable(by: Node) -> ItemData:
 	var held: ItemData = ToolVerbs.held_item(by)
-	if held == null or held.dries_into.is_empty() or dried or count >= tuning.rack_slots:
+	if held == null or held.dries_into.is_empty() or dried or rotten or count >= tuning.rack_slots or _holds_rotten(by):
 		return null
 	return held if count == 0 or held.id == item_id else null
+
+
+# lo-armado-cumple: whether what `by` holds would dry had it not gone podrido.
+func _holds_rotten(by: Node) -> bool:
+	var body := by as PlayerBody
+	var held: ItemData = ToolVerbs.held_item(by)
+	if body == null or held == null or held.dries_into.is_empty():
+		return false
+	return Spoilage.state_at(body, ToolVerbs.held_slot(body)) == Spoilage.State.PODRIDO
 
 
 # What taking gives: the dried item once dry, else what was hung.
@@ -167,5 +183,6 @@ func _on_interacted(by: Node) -> void:
 	if count <= 0:
 		item_id = &""
 		dried = false
+		rotten = false
 		dry_left_s = 0.0
 		spoil_left_s = 0.0

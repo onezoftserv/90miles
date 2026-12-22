@@ -417,6 +417,9 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered."),
 &"need_power": PackedStringArray("Le hace falta una batería al lao. De camión, no de linterna.", "It needs a battery beside it. A truck's, not a flashlight's."),
 &"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here."),
+&"flare_lost": PackedStringArray("Pa' ese lao cae al agua y se apaga. Mira pa' tierra.", "That way it drops in the water and dies. Face the land."),
+&"flares_enough": PackedStringArray("Ya hay bastantes bengalas ardiendo. Guárdala.", "There are enough flares burning. Save it."),
+&"light_water": PackedStringArray("En el agua no alumbra: eso va en tierra.", "It gives no light in the water: set it on land."),
 &"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
@@ -517,11 +520,13 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"fish_net_empty": PackedStringArray("La atarraya salió vacía. Dale otra vez.", "The net came up empty. Go again."),
 &"fish_no_room": PackedStringArray("Picó, pero no te cabe: 'tá a tus pies.", "A catch, but no room for it: it's at your feet."),
 &"wait_nasa_empty": PackedStringArray("Nasa vacía: tráele carnada en la mano.", "Empty trap: bring bait in your hand."),
-&"wait_nasa_robbed": PackedStringArray("Te robaron la carnada. Con candela al lado no se arriman.", "The bait was stolen. A fire beside it keeps them off."),
+&"wait_nasa_robbed": PackedStringArray("Te robaron la carnada. Al cangrejo lo aguanta una candela; a la gaviota, la noche.", "The bait was stolen. A fire stops the crabs; the dark stops the gull."),
 &"wait_nasa_baited": PackedStringArray("Déjala la noche entera: al amanecer se sabe.", "Leave it all night: dawn will tell."),
 &"wait_rack_empty": PackedStringArray("Tendedero vacío: trae pesca cruda en la mano.", "Empty rack: bring a raw catch in your hand."),
 &"wait_rack_sun": PackedStringArray("Se 'tá secando al sol.", "Drying in the sun."),
 &"wait_rack_dark": PackedStringArray("Sin sol del día no se seca.", "It won't dry without the day's sun."),
+&"wait_rack_rotten": PackedStringArray("Se pudrió ahí tendío: ya no se seca.", "It rotted hanging there: it won't dry now."),
+&"wait_rack_refused": PackedStringArray("Eso ya 'tá podrío: no se seca.", "That's gone rotten: it won't dry."),
 &"wait_catcher_rain": PackedStringArray("Vacío: se 'tá llenando.", "Empty: it's filling."),
 &"wait_catcher_dry": PackedStringArray("Vacío hasta que llueva.", "Empty until it rains."),
 &"wait_still_drips": PackedStringArray("Vacío, pero gotea: vuelve en un rato.", "Empty, but dripping: come back in a while."),

@@ -39,6 +39,9 @@ steal_item_tags = Array[int]([0])
 steal_count = 1
 flees_after_steal = true
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_flee")])
+trap_loot = Dictionary[StringName, int]({
+&"crab_raw": 1
+})
 spawn_rules = Array[ExtResource("2_rule")]([])
 leash_tiles = 12.0
 give_up_s = 1.0
