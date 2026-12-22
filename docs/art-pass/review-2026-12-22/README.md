@@ -23,7 +23,7 @@ Looked good, no action: the item icons, the ending pictures, the new creatures, 
 
 ## Sound
 
-1. **Your own footsteps make no sound on any ground**, and neither do your swim strokes. Only the patrol's boots are heard. It is the sound a player would hear most.
+1. **Your own footsteps cannot be heard**, and are the same step on sand, rock, mud and planks. They do play (Pisadas, `PatrolCues`), but at the level that says "no patrol hears this", 18 dB down: about -39 dBFS at their loudest, under beds that sit at -25. It is the sound a player would hear most.
 2. **The new islands share the sandbar's beds**: the mangrove has no life in it, the rocky key's cliff no surf, the resort nothing of its own.
 3. **Set pieces and places that should be heard**: the wedding, the queue, the dominoes, the buoy's bell, the well's bucket.
 
