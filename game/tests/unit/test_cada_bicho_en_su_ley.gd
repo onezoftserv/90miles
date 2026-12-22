@@ -197,3 +197,27 @@ func test_a_boa_squeezing_a_mate_takes_a_plain_knife_blow() -> void:
 	var friend := rig.player(Vector2i(2, 20))
 	friend.inventory.add(&"knife", 1)
 	assert_eq(Pelea.new().damage_for(friend, _item(&"knife"), boa), _item(&"knife").weapon_damage)
+
+
+# --- 5: a struck shark turns on its attacker ----------------------------------------------------
+
+func test_a_struck_shark_turns_on_the_swimmer_it_had_let_be() -> void:
+	for id: StringName in [&"reef_shark", &"tiburon_toro"]:
+		var shark := rig.creature(id, Vector2i(20, 12))
+		var body := rig.player(Vector2i(21, 12))
+		body.movement_state = MovementStep.Move.SWIM
+		var brain := shark.brain as PatrolCircleStrike
+		brain._ignored_until[body.get_instance_id()] = 20.0
+		rig.run(STEP_S)
+		assert_eq(shark.state_name(), &"PATROL", "it circled them and let them be")
+		shark.struck(1.0, body)
+		rig.run(STEP_S)
+		assert_eq(brain.chase_target, body, "%s turns on its attacker" % id)
+		assert_ne(shark.state_name(), &"PATROL")
+		# A nose hit's flight is not cut short by the next blow.
+		brain.flee_from(shark, body, 10.0)
+		shark.struck(1.0, body)
+		assert_eq(shark.state_name(), &"LEAVE", "%s still swims off" % id)
+		shark.queue_free()
+		body.queue_free()
+		await wait_physics_frames(1)

@@ -54,6 +54,8 @@ var _patrol_goal: Vector2 = Vector2.ZERO
 var _has_goal: bool = false
 # cada-cual-en-su-cubierta: on its way to where it was called, at its data's `called_speed_mult`.
 var _called: bool = false
+# Its LEAVE is a flight (a nose hit, a noise), which a further blow does not cut short.
+var _fleeing: bool = false
 # la-desembocadura: until this clock reading a noise keeps it off everyone; where it swims away from.
 var _scared_until: float = -INF
 var _away_from: Vector2 = Vector2.ZERO
@@ -131,13 +133,23 @@ func circles(body: PlayerBody) -> bool:
 
 ## el-hocico: a hit in its tell (the fin up, `windup` above 0) with a weapon one of its data's
 ## WEAPON_HIT → FLEE counters names sends it away from everyone for that counter's duration, and
-## it ignores the striker that long. Any other hit is the base rule (it turns on the striker).
+## it ignores the striker that long. Any other hit turns it on a striker it can reach, forgetting
+## that it was ignoring them; not while it flees, or while it already circles or strikes.
 func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
 	var counter := nose_counter(creature.data, by)
 	if counter != null and creature.windup > 0.0:
 		flee_from(creature, by, counter.duration_s)
 		return
-	super.on_struck(creature, world, by)
+	var busy: bool = state == State.CIRCLE or state == State.STRIKE or state == State.RETREAT
+	if busy or (state == State.LEAVE and _fleeing) or not _reachable(creature, world, by):
+		return
+	_ignored_until.erase(by.get_instance_id())
+	_target = by
+	give_up_phase = GiveUp.NONE
+	end_chase()
+	begin_chase(creature, world, by)
+	forget_path()
+	enter(State.INVESTIGATE)
 
 
 ## The WEAPON_HIT → FLEE counter of `data` that the weapon `by` holds fires, or null.
@@ -165,6 +177,7 @@ func flee_from(creature: Creature, by: PlayerBody, seconds: float) -> void:
 	end_chase()
 	forget_path()
 	_leave_left_s = seconds
+	_fleeing = true
 	flees += 1
 	enter(State.LEAVE)
 
@@ -239,6 +252,7 @@ func _end_circle(creature: Creature, world: CreatureWorld) -> void:
 	if not qualifies(_target, creature.data, world):
 		_ignored_until[_target.get_instance_id()] = _clock_s + IGNORE_S
 		_leave_left_s = LEAVE_S
+		_fleeing = false
 		enter(State.LEAVE)
 		return
 	enter(State.STRIKE)
@@ -389,5 +403,6 @@ func scare(creature: Creature, at: Vector2, seconds: float) -> void:
 	forget_path()
 	give_up_phase = GiveUp.NONE
 	_leave_left_s = seconds
+	_fleeing = true
 	scares += 1
 	enter(State.LEAVE)
