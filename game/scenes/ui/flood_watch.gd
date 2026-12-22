@@ -24,6 +24,9 @@ var last_line: String = ""
 var _was_step: int = 0
 # The step whose line is still to be said (0: none).
 var _untold: int = 0
+# por-encima-de-lo-dicho: this peer's player had left the island by the last look. The last step, which floats a
+# loose raft off with them, is still theirs.
+var _was_away: bool = false
 
 
 func _init() -> void:
@@ -41,6 +44,7 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	local_peer = peer_id
 	notice = row
 	_was_step = flood_step()
+	_was_away = false
 	_untold = 0
 
 
@@ -61,15 +65,16 @@ func hint(locale: String = Habla.locale) -> String:
 
 
 ## One frame of reading: a new step breaks its wave at once and is told once, when the picture is `clear`
-## and no screen is over the run; a fall (a new island) is quiet.
+## and no screen is over the run; a fall (a new island) is quiet, and so is a step on a bar already left.
 func step(clear: bool = true) -> void:
 	var now: int = flood_step()
-	if now > _was_step:
+	if now > _was_step and not _was_away:
 		_untold = now
 		_break_wave()
 	elif now < _was_step:
 		_untold = 0
 	_was_step = now
+	_was_away = is_instance_valid(session) and session.off_island(local_peer)
 	if _untold > 0 and clear and not screen_shown:
 		_untold = 0
 		_announce(now)
