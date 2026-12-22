@@ -18,7 +18,7 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 			continue
 		if exclude_parent != null and not candidate.usable_by(exclude_parent):
 			continue
-		var distance: float = origin.distance_to(candidate.global_position)
+		var distance: float = candidate.distance_from(origin)
 		if distance > REACH_PX:
 			continue
 		var outranks: bool = best == null or candidate.priority > best.priority

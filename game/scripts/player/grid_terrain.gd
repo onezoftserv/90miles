@@ -11,8 +11,8 @@ var revision: int = 0
 ## Cells with a roof over them (a hut, a post, a canopy, the raft's toldo): shade that keeps the rain
 ## off too.
 var shaded: Dictionary[Vector2i, bool] = {}
-## la-pala: cells a structure shades from the sun but leaves open to the sky (a dug pit), counted per
-## structure. They are shade to the sun's rules and hide a player (`is_shaded`), but they keep no
+## la-pala: cells a structure shades from the sun but leaves open to the sky (a dug pit; lo-que-se-ve: the ground
+## behind a hut, under the back of its roof), counted per structure. They are shade to the sun's rules and hide a player (`is_shaded`), but they keep no
 ## rain off and hide no fire's smoke (`is_roofed`), and the structure draws itself, so the terrain
 ## view leaves them alone.
 var structure_shade: Dictionary[Vector2i, int] = {}

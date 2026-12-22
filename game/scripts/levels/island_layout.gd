@@ -273,6 +273,7 @@ func _read(layout: IslandLayoutData) -> void:
 			_problems.append("row %d has %d cells, not %d" % [y, row.length(), size.x])
 		for x: int in row.length():
 			_read_cell(Vector2i(x, y), row[x], spawns)
+	_shade_back_rows()
 	_share_coconuts()
 	for glyph: String in layout.coop_spawn_glyphs:
 		if spawns.has(glyph):
@@ -290,6 +291,18 @@ func _read(layout: IslandLayoutData) -> void:
 			_problems.append("nest palm %d is not a palm" % index)
 	_read_starts()
 	_read_pois()
+
+
+# lo-que-se-ve: the ground right behind the hut, which its roof leans over and hides, is shade too. It is
+# open to the rain and no cell of the hut: nothing is laid, built or drawn by it.
+func _shade_back_rows() -> void:
+	for cell: Vector2i in shelter_cells:
+		if shelter_cells.has(cell + Vector2i.UP):
+			continue
+		for row: int in range(1, _layout.roof_back_rows + 1):
+			var behind: Vector2i = cell + Vector2i.UP * row
+			if LAND.has(terrain.terrain_at(behind)):
+				terrain.shade_by_structure(behind, true)
 
 
 # el-faro: each standing POI, by POI id as text: its anchor in `poi_cells` and standing in `decor`

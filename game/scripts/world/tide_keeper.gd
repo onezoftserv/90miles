@@ -201,6 +201,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	live.default_terrain = built.terrain.default_terrain
 	live.current = built.terrain.current
 	live.shaded = built.terrain.shaded
+	live.structure_shade = built.terrain.structure_shade.duplicate()
 	live.built = built.terrain
 	if bar_floods:
 		rings = rings_of(built)
