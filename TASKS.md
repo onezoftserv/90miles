@@ -684,7 +684,7 @@ The audit of 2026-12-22 read every table of the design docs against `game/resour
 
 - [x] Keepsakes: *Pedazo de mapa*, *Pelota firmada* and *Casete de son* (`los-recuerdos-que-faltan`, 2026-12-22)
 - [x] Wreck oddities: the GPS, the cigars, the pages to burn or read, the hand pump (`las-rarezas`, 2026-12-22; `docs/ITEMS.md` "Wreck loot and oddities")
-- [ ] The baseball as a thrown weapon
+- [x] The baseball as a thrown weapon (`la-pelota`, 2026-12-22): `test_la_pelota.gd` (1 player, offline)
 - [x] Minor people: *La señora del cayo*, the two women of the tour boat (Yamilé and Suset), *El turista* (`docs/CHARACTERS.md`); `la-gente-del-cayo` (2026-12-22)
 - [x] Found text: the freighter captain's log, by the hull (`las-rarezas`, 2026-12-22)
 - [x] Found texts: Ramón's libreta, Yunior's school notebook, *La lista*, the tour boat's menu board (`docs/ITEMS.md` "Found texts"); handwritten in v1; `los-papeles-que-faltan` (2026-12-22)

@@ -148,6 +148,7 @@
     {"id": "fardo", "hand": "fardo.png"},
     {"id": "lista_de_caridad", "hand": "lista_de_caridad.png"},
     {"id": "pedazo_mapa", "hand": "pedazo_mapa.png"},
+    {"id": "pelota", "hand": "pelota.png"},
     {"id": "pelota_firmada", "hand": "pelota_firmada.png"},
     {"id": "casete_son", "hand": "casete_son.png"},
     {"id": "bolsa_de_agua", "hand": "bolsa_de_agua.png"},
