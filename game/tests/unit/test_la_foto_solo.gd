@@ -140,7 +140,7 @@ func test_solo_finds_the_photo_hands_it_over_and_lands_with_ramon() -> void:
 	if recuerdos != null:
 		assert_false(recuerdos.perfil.has_keepsake(KNOT), "not before the run ends")
 		recuerdos.close_run(made)
-		assert_true(made.new_keepsakes.has("Nudo del pescador"), "the summary names it")
+		assert_true(made.prize_names(RunPrize.Kind.KEEPSAKE).has("Nudo del pescador"), "the summary names it")
 		assert_true(Perfil.load_from(Perfil.path_beside(rig.settings_path)).has_keepsake(KNOT), "for good")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
 

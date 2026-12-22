@@ -148,7 +148,7 @@ func test_two_players_with_one_cause_get_different_lines() -> void:
 	assert_eq(entries[1]["line_id"], &"death_thirst_2")
 	assert_eq(entries[1]["peer"], 7)
 	assert_ne(entries[0]["tip"], "", "que-no-te-pase: what to do about it")
-	assert_eq(entries[1]["tip"], "", "is said once")
+	assert_eq((shell.screen as SummaryScreen).tips().filter(func(tip: String) -> bool: return not tip.is_empty()).size(), 1, "is said once")
 
 
 func test_a_survivor_row() -> void:
