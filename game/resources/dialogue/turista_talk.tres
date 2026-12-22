@@ -93,12 +93,6 @@ text_es = "El teléfono espera. La rayita espera. Yo espero también, no tengo o
 text_en = "The phone waits. The bar waits. I wait too, I have no other excursion."
 emotion = 6
 
-[sub_resource type="Resource" id="State_turista_el_coco_active"]
-script = ExtResource("2_state")
-state = &"turista_el_coco_active"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_active_1"), SubResource("Line_turista_el_coco_active_2")])
-
 [sub_resource type="Resource" id="Line_turista_el_coco_done_1"]
 script = ExtResource("3_line")
 id = &"turista_el_coco_done_1"
@@ -135,12 +129,6 @@ speaker_id = &"turista"
 text_es = "Llamé a la embajada. Me pusieron música. Muy bonita la música."
 text_en = "I called the embassy. They put me on hold. Very nice music."
 emotion = 5
-
-[sub_resource type="Resource" id="State_turista_el_coco_after"]
-script = ExtResource("2_state")
-state = &"turista_el_coco_after"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_after_1"), SubResource("Line_turista_el_coco_after_2")])
 
 [sub_resource type="Resource" id="Line_turista_el_coco_met_after_1"]
 script = ExtResource("3_line")
@@ -331,8 +319,70 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_turista_noticias_murio"), SubResource("Line_turista_noticias_turbonada"), SubResource("Line_turista_noticias_neblina"), SubResource("Line_turista_noticias_caloron"), SubResource("Line_turista_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_turista_el_coco_active_3"]
+script = ExtResource("3_line")
+id = &"turista_el_coco_active_3"
+speaker_id = &"turista"
+text_es = "¿Coco? ¿No? No hay problema. Yo practico la paciencia. Es gratis y viene incluida."
+text_en = "Coconut? No? No problem. I practice the patience. It is free and it is included."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_turista_el_coco_active_4"]
+script = ExtResource("3_line")
+id = &"turista_el_coco_active_4"
+speaker_id = &"turista"
+text_es = "El coco está arriba, en la mata. Yo miré el coco. El coco me miró a mí. Ganó el coco."
+text_en = "The coconut is up, in the tree. I looked at the coconut. The coconut looked at me. The coconut won."
+emotion = 1
+
+[sub_resource type="Resource" id="State_turista_el_coco_active"]
+script = ExtResource("2_state")
+state = &"turista_el_coco_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_active_1"), SubResource("Line_turista_el_coco_active_2"), SubResource("Line_turista_el_coco_active_3"), SubResource("Line_turista_el_coco_active_4")])
+
+[sub_resource type="Resource" id="Line_turista_el_coco_after_3"]
+script = ExtResource("3_line")
+id = &"turista_el_coco_after_3"
+speaker_id = &"turista"
+text_es = "Mi hermana mandó un mensaje antes de morir la rayita: «Gary, ¿quién usa tu teléfono para llorar?»"
+text_en = "My sister sent a message before the bar died: \"Gary, who is using your phone to cry?\""
+emotion = 2
+
+[sub_resource type="Resource" id="State_turista_el_coco_after"]
+script = ExtResource("2_state")
+state = &"turista_el_coco_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_after_1"), SubResource("Line_turista_el_coco_after_2"), SubResource("Line_turista_el_coco_after_3")])
+
+[sub_resource type="Resource" id="Line_turista_el_coco_offer_b_1"]
+script = ExtResource("3_line")
+id = &"turista_el_coco_offer_b_1"
+speaker_id = &"turista"
+text_es = "Yo cambio: un coco por un minuto de teléfono. En el hotel el minuto es más caro, y el coco viene de lata."
+text_en = "I trade: one coconut for one minute of phone. In the hotel the minute is more expensive, and the coconut comes from a can."
+emotion = 1
+
+[sub_resource type="Resource" id="State_turista_el_coco_offer_b"]
+script = ExtResource("2_state")
+state = &"turista_el_coco_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_offer_b_1")])
+
+[sub_resource type="Resource" id="Line_turista_el_coco_offer_c_1"]
+script = ExtResource("3_line")
+id = &"turista_el_coco_offer_c_1"
+speaker_id = &"turista"
+text_es = "Tú traes un coco, yo presto el teléfono un minuto. Yo digo que eso es economía. Suset dice otra palabra."
+text_en = "You bring a coconut, I lend the phone one minute. I say this is economy. Suset says another word."
+emotion = 1
+
+[sub_resource type="Resource" id="State_turista_el_coco_offer_c"]
+script = ExtResource("2_state")
+state = &"turista_el_coco_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_offer_c_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"turista"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_turista_el_coco_offer"), SubResource("State_turista_el_coco_active"), SubResource("State_turista_el_coco_done"), SubResource("State_turista_el_coco_after"), SubResource("State_turista_el_coco_met_after"), SubResource("State_turista_el_coco_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_turista_el_coco_offer"), SubResource("State_turista_el_coco_active"), SubResource("State_turista_el_coco_done"), SubResource("State_turista_el_coco_after"), SubResource("State_turista_el_coco_met_after"), SubResource("State_turista_el_coco_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_turista_el_coco_offer_b"), SubResource("State_turista_el_coco_offer_c")])
 id = &"turista_talk"

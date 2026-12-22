@@ -261,23 +261,11 @@ script = ExtResource("2_state")
 state = &"prompt_flask"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_prompt_flask")])
 
-[sub_resource type="Resource" id="State_flask_filled"]
-script = ExtResource("2_state")
-state = &"flask_filled"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_filled_1"), SubResource("Line_el_chino_flask_filled_2")])
-
 [sub_resource type="Resource" id="State_flask_full"]
 script = ExtResource("2_state")
 state = &"flask_full"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_full")])
-
-[sub_resource type="Resource" id="State_flask_empty"]
-script = ExtResource("2_state")
-state = &"flask_empty"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_empty_1"), SubResource("Line_el_chino_flask_empty_2")])
 
 [sub_resource type="Resource" id="Line_el_chino_hungry_1"]
 script = ExtResource("3_line")
@@ -295,12 +283,6 @@ text_es = "«La canasta básica está garantizada», decía el cartel. Garantíz
 text_en = "\"The basic food basket is guaranteed,\" said the sign. You guarantee me something, socio, I'm dying here."
 emotion = 6
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_hungry_1"), SubResource("Line_el_chino_hungry_2")])
-
 [sub_resource type="Resource" id="Line_el_chino_fed_1"]
 script = ExtResource("3_line")
 id = &"el_chino_fed_1"
@@ -317,12 +299,6 @@ text_es = "Gracias. Te lo apunto con la hora de internet: ya te debo dos."
 text_en = "Thanks. I'll put it on your tab with the hour of internet: that's two I owe you."
 emotion = 5
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_fed_1"), SubResource("Line_el_chino_fed_2")])
-
 [sub_resource type="Resource" id="Line_el_chino_food_full"]
 script = ExtResource("3_line")
 id = &"el_chino_food_full"
@@ -331,12 +307,6 @@ text_es = "No, no, ya 'toy lleno, socio. Guárdalo, que mañana lo racionan."
 text_en = "No, no, I'm full, socio. Keep it, tomorrow they'll ration it."
 emotion = 5
 
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_food_full")])
-
 [sub_resource type="Resource" id="Line_el_chino_food_refused"]
 script = ExtResource("3_line")
 id = &"el_chino_food_refused"
@@ -344,12 +314,6 @@ speaker_id = &"el_chino"
 text_es = "¿Eso? Ni regalao, socio. Crudo, podrío o sin etiqueta: eso es de lo que vendían por la izquierda."
 text_en = "That? Not even free, socio. Raw, rotten or no label: that's the stuff they sold under the table."
 emotion = 3
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_food_refused")])
 
 [sub_resource type="Resource" id="Line_ending_table"]
 script = ExtResource("3_line")
@@ -785,6 +749,138 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_noticias_murio"), SubResource("Line_el_chino_noticias_companero_murio"), SubResource("Line_el_chino_noticias_volvio"), SubResource("Line_el_chino_noticias_turbonada"), SubResource("Line_el_chino_noticias_neblina"), SubResource("Line_el_chino_noticias_caloron"), SubResource("Line_el_chino_noticias_rota"), SubResource("Line_el_chino_noticias_companero_quedo"), SubResource("Line_el_chino_noticias_acta"), SubResource("Line_el_chino_noticias_ciclon"), SubResource("Line_el_chino_noticias_final"), SubResource("Line_el_chino_noticias_cielo"), SubResource("Line_el_chino_noticias_manglar"), SubResource("Line_el_chino_noticias_faro"), SubResource("Line_el_chino_noticias_piedra"), SubResource("Line_el_chino_noticias_naufragio")])
+
+[sub_resource type="Resource" id="Line_el_chino_fed_3"]
+script = ExtResource("3_line")
+id = &"el_chino_fed_3"
+speaker_id = &"el_chino"
+text_es = "Comida sin cola, sin carné y sin que nadie lo apunte. Me da miedo, socio. Un miedo riquísimo."
+text_en = "Food with no line, no ID and nobody writing it down. It scares me, socio. A delicious kind of scared."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_fed_4"]
+script = ExtResource("3_line")
+id = &"el_chino_fed_4"
+speaker_id = &"el_chino"
+text_es = "Esto merece un «me gusta», socio. Yo se lo pongo, pero con otro nombre."
+text_en = "This deserves a like, socio. I'll give it one, but under another name."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_fed_5"]
+script = ExtResource("3_line")
+id = &"el_chino_fed_5"
+speaker_id = &"el_chino"
+text_es = "Barriga llena, batería llena. Ya puedo pasarme dos horas mirando pa'trás."
+text_en = "Full belly, full battery. Now I can spend two hours looking over my shoulder."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_fed_1"), SubResource("Line_el_chino_fed_2"), SubResource("Line_el_chino_fed_3"), SubResource("Line_el_chino_fed_4"), SubResource("Line_el_chino_fed_5")])
+
+[sub_resource type="Resource" id="Line_el_chino_hungry_3"]
+script = ExtResource("3_line")
+id = &"el_chino_hungry_3"
+speaker_id = &"el_chino"
+text_es = "Socio, tengo el estómago en modo avión. Mándame algo cocinao."
+text_en = "Socio, my stomach's in airplane mode. Send me something cooked."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_chino_hungry_4"]
+script = ExtResource("3_line")
+id = &"el_chino_hungry_4"
+speaker_id = &"el_chino"
+text_es = "La jama se fue como se va la luz, socio: sin aviso y sin hora de vuelta."
+text_en = "The grub went the way the power goes, socio: no warning, and no word on when it's coming back."
+emotion = 5
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_hungry_1"), SubResource("Line_el_chino_hungry_2"), SubResource("Line_el_chino_hungry_3"), SubResource("Line_el_chino_hungry_4")])
+
+[sub_resource type="Resource" id="Line_el_chino_flask_filled_3"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_filled_3"
+speaker_id = &"el_chino"
+text_es = "Pomo lleno, socio. To's las rayitas."
+text_en = "Flask's full, socio. All the bars."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_flask_filled_4"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_filled_4"
+speaker_id = &"el_chino"
+text_es = "Gracias. ¿Y de dónde salió? No, no me digas: lo que no sé, no lo confieso."
+text_en = "Thanks. And where'd it come from? No, don't tell me: what I don't know, I can't confess."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_flask_filled_5"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_filled_5"
+speaker_id = &"el_chino"
+text_es = "Se agradece, socio. El agua es el único paquete de datos que no se vence a fin de mes."
+text_en = "Much appreciated, socio. Water's the only data plan that doesn't expire at the end of the month."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_filled_1"), SubResource("Line_el_chino_flask_filled_2"), SubResource("Line_el_chino_flask_filled_3"), SubResource("Line_el_chino_flask_filled_4"), SubResource("Line_el_chino_flask_filled_5")])
+
+[sub_resource type="Resource" id="Line_el_chino_flask_empty_3"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_empty_3"
+speaker_id = &"el_chino"
+text_es = "Saldo agotao, socio. Recárgame el pomo."
+text_en = "Balance is zero, socio. Top up my flask."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_el_chino_flask_empty_4"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_empty_4"
+speaker_id = &"el_chino"
+text_es = "Tengo la garganta como un cable pelao. Un buchito, socio, y sigo transmitiendo."
+text_en = "My throat's like a stripped wire. One sip, socio, and I'm back on the air."
+emotion = 3
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_empty_1"), SubResource("Line_el_chino_flask_empty_2"), SubResource("Line_el_chino_flask_empty_3"), SubResource("Line_el_chino_flask_empty_4")])
+
+[sub_resource type="Resource" id="Line_el_chino_food_full_2"]
+script = ExtResource("3_line")
+id = &"el_chino_food_full_2"
+speaker_id = &"el_chino"
+text_es = "Memoria llena, socio. Bórrame un almuerzo y hablamos."
+text_en = "Storage full, socio. Delete a lunch and we'll talk."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_food_full"), SubResource("Line_el_chino_food_full_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_food_refused_2"]
+script = ExtResource("3_line")
+id = &"el_chino_food_refused_2"
+speaker_id = &"el_chino"
+text_es = "Ese archivo trae virus, socio. Cocínalo primero, y dime qué cosa es."
+text_en = "That file's got a virus, socio. Cook it first, and tell me what it is."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_food_refused"), SubResource("Line_el_chino_food_refused_2")])
 
 [resource]
 script = ExtResource("1_dialogue")

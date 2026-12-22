@@ -140,12 +140,6 @@ text_es = "Ahí viene, a su hora. Lo único puntual en este país es la lancha. 
 text_en = "Here it comes, right on time. The only punctual thing in this country is the patrol boat. Hashtag GetDown."
 emotion = 4
 
-[sub_resource type="Resource" id="State_forecast_soon"]
-script = ExtResource("2_state")
-state = &"forecast_soon"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_soon_1"), SubResource("Line_tania_forecast_soon_2")])
-
 [sub_resource type="Resource" id="Line_tania_forecast_later_1"]
 script = ExtResource("3_line")
 id = &"tania_forecast_later_1"
@@ -161,12 +155,6 @@ speaker_id = &"tania"
 text_es = "La lancha da la vuelta y se va a fumar. Ahora es cuando: muévete. Hashtag Ventana."
 text_en = "The patrol boat makes its round and goes off for a smoke. Now's the time: move. Hashtag Window."
 emotion = 5
-
-[sub_resource type="Resource" id="State_forecast_later"]
-script = ExtResource("2_state")
-state = &"forecast_later"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_later_1"), SubResource("Line_tania_forecast_later_2")])
 
 [sub_resource type="Resource" id="Line_tania_talked_back_1"]
 script = ExtResource("3_line")
@@ -264,12 +252,6 @@ text_es = "Llevo horas sin comer y no es por dieta. Hashtag DietaRevolucionaria.
 text_en = "Hours without food, and it's not a diet. Hashtag RevolutionaryDiet."
 emotion = 5
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tania_hungry_1"), SubResource("Line_tania_hungry_2")])
-
 [sub_resource type="Resource" id="Line_tania_fed_1"]
 script = ExtResource("3_line")
 id = &"tania_fed_1"
@@ -286,24 +268,12 @@ text_es = "Gracias. Lo escribo en la pared: hoy alguien compartió. Hashtag Noti
 text_en = "Thanks. I'm writing it on the wall: today someone shared. Hashtag News."
 emotion = 7
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tania_fed_1"), SubResource("Line_tania_fed_2")])
-
 [sub_resource type="Resource" id="Line_tania_food_full"]
 script = ExtResource("3_line")
 id = &"tania_food_full"
 speaker_id = &"tania"
 text_es = "Ya comí. Guárdalo, que mañana no hay. Hashtag Previsión."
 text_en = "I've eaten. Keep it, tomorrow there's none. Hashtag Foresight."
-
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_full")])
 
 [sub_resource type="Resource" id="Line_tania_food_refused"]
 script = ExtResource("3_line")
@@ -312,12 +282,6 @@ speaker_id = &"tania"
 text_es = "¿Eso? Crudo, podrido o sin nombre, no me lo como. Hashtag VerificaLaFuente."
 text_en = "That? Raw, rotten or nameless, I'm not eating it. Hashtag CheckTheSource."
 emotion = 3
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_refused")])
 
 [sub_resource type="Resource" id="Line_ending_table"]
 script = ExtResource("3_line")
@@ -692,6 +656,129 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_noticias_murio"), SubResource("Line_tania_noticias_companero_murio"), SubResource("Line_tania_noticias_volvio"), SubResource("Line_tania_noticias_turbonada"), SubResource("Line_tania_noticias_neblina"), SubResource("Line_tania_noticias_caloron"), SubResource("Line_tania_noticias_rota"), SubResource("Line_tania_noticias_companero_quedo"), SubResource("Line_tania_noticias_acta"), SubResource("Line_tania_noticias_ciclon"), SubResource("Line_tania_noticias_final"), SubResource("Line_tania_noticias_cielo"), SubResource("Line_tania_noticias_manglar"), SubResource("Line_tania_noticias_faro"), SubResource("Line_tania_noticias_piedra"), SubResource("Line_tania_noticias_naufragio")])
+
+[sub_resource type="Resource" id="Line_tania_fed_3"]
+script = ExtResource("3_line")
+id = &"tania_fed_3"
+speaker_id = &"tania"
+text_es = "Le iba a tomar una foto al plato, pero me lo comí. Hashtag PeriodismoLento."
+text_en = "I was going to take a picture of the plate, but I ate it. Hashtag SlowJournalism."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tania_fed_4"]
+script = ExtResource("3_line")
+id = &"tania_fed_4"
+speaker_id = &"tania"
+text_es = "Fuente confirmada: estaba rico. Hashtag Primicia."
+text_en = "Source confirmed: it was delicious. Hashtag Scoop."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tania_fed_5"]
+script = ExtResource("3_line")
+id = &"tania_fed_5"
+speaker_id = &"tania"
+text_es = "Comí, y nadie me lo pesó en gramos. Hashtag LibertadDePlato."
+text_en = "I ate, and nobody weighed it out in grams. Hashtag FreedomOfPlate."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_fed_1"), SubResource("Line_tania_fed_2"), SubResource("Line_tania_fed_3"), SubResource("Line_tania_fed_4"), SubResource("Line_tania_fed_5")])
+
+[sub_resource type="Resource" id="Line_tania_hungry_3"]
+script = ExtResource("3_line")
+id = &"tania_hungry_3"
+speaker_id = &"tania"
+text_es = "Última hora: tengo hambre. Lo confirman fuentes cercanas al estómago. Hashtag Urgente."
+text_en = "Breaking news: I'm hungry. Sources close to the stomach confirm it. Hashtag Urgent."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_tania_hungry_4"]
+script = ExtResource("3_line")
+id = &"tania_hungry_4"
+speaker_id = &"tania"
+text_es = "Si alguien tiene comida, que me etiquete. Hashtag BarrigaVacía."
+text_en = "If anybody has food, tag me. Hashtag EmptyBelly."
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_hungry_1"), SubResource("Line_tania_hungry_2"), SubResource("Line_tania_hungry_3"), SubResource("Line_tania_hungry_4")])
+
+[sub_resource type="Resource" id="Line_tania_food_full_2"]
+script = ExtResource("3_line")
+id = &"tania_food_full_2"
+speaker_id = &"tania"
+text_es = "Llena. Repito: llena. Nunca pensé publicar eso. Hashtag Histórico."
+text_en = "Full. I repeat: full. Never thought I'd get to post that. Hashtag Historic."
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_full"), SubResource("Line_tania_food_full_2")])
+
+[sub_resource type="Resource" id="Line_tania_food_refused_2"]
+script = ExtResource("3_line")
+id = &"tania_food_refused_2"
+speaker_id = &"tania"
+text_es = "Crudo, pasado o anónimo no me pasa la edición. Hashtag Rechazado."
+text_en = "Raw, spoiled or anonymous doesn't get past the editor. Hashtag Rejected."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_refused"), SubResource("Line_tania_food_refused_2")])
+
+[sub_resource type="Resource" id="Line_tania_forecast_soon_3"]
+script = ExtResource("3_line")
+id = &"tania_forecast_soon_3"
+speaker_id = &"tania"
+text_es = "Según mis notas, la lancha entra en escena ya. Escóndete, que yo sigo narrando bajito. Hashtag EnVivo."
+text_en = "According to my notes, the patrol boat comes on any second. Hide; I'll keep narrating quietly. Hashtag Live."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_tania_forecast_soon_4"]
+script = ExtResource("3_line")
+id = &"tania_forecast_soon_4"
+speaker_id = &"tania"
+text_es = "¿Oyes eso? Yo tampoco, pero mis apuntes sí. Abajo, ya. Hashtag Spoiler."
+text_en = "Hear that? Me neither, but my notes do. Down, now. Hashtag Spoiler."
+emotion = 4
+
+[sub_resource type="Resource" id="State_forecast_soon"]
+script = ExtResource("2_state")
+state = &"forecast_soon"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_soon_1"), SubResource("Line_tania_forecast_soon_2"), SubResource("Line_tania_forecast_soon_3"), SubResource("Line_tania_forecast_soon_4")])
+
+[sub_resource type="Resource" id="Line_tania_forecast_later_3"]
+script = ExtResource("3_line")
+id = &"tania_forecast_later_3"
+speaker_id = &"tania"
+text_es = "La lancha anda lejos, enamorando a las boyas. Aprovecha. Hashtag HoraLibre."
+text_en = "The patrol boat's a long way off, flirting with the buoys. Make the most of it. Hashtag FreePeriod."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tania_forecast_later_4"]
+script = ExtResource("3_line")
+id = &"tania_forecast_later_4"
+speaker_id = &"tania"
+text_es = "Falta un rato pa' la próxima ronda. Lo sé porque ellos tienen horario y yo tengo lápiz. Hashtag Datos."
+text_en = "It's a while till the next round. I know because they've got a schedule and I've got a pencil. Hashtag Data."
+emotion = 5
+
+[sub_resource type="Resource" id="State_forecast_later"]
+script = ExtResource("2_state")
+state = &"forecast_later"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_later_1"), SubResource("Line_tania_forecast_later_2"), SubResource("Line_tania_forecast_later_3"), SubResource("Line_tania_forecast_later_4")])
 
 [resource]
 script = ExtResource("1_dialogue")

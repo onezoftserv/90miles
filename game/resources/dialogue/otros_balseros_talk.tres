@@ -68,12 +68,6 @@ text_es = "Dos sogas, asere. El peluquero dice que con pelo no aguanta."
 text_en = "Two ropes, asere. The hairdresser says hair won't hold."
 emotion = 5
 
-[sub_resource type="Resource" id="State_balseros_la_soga_active"]
-script = ExtResource("2_state")
-state = &"balseros_la_soga_active"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_active_1"), SubResource("Line_otros_balseros_balseros_la_soga_active_2")])
-
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_done_1"]
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_done_1"
@@ -109,12 +103,6 @@ id = &"otros_balseros_balseros_la_soga_after_2"
 speaker_id = &"otros_balseros"
 text_es = "Salimos con la próxima calma. O con la otra. Aquí na' más hay que saber esperar, y a eso nos entrenaron desde chiquitos."
 text_en = "We leave with the next calm. Or the one after. You just have to know how to wait, and we've trained for that since we were kids."
-
-[sub_resource type="Resource" id="State_balseros_la_soga_after"]
-script = ExtResource("2_state")
-state = &"balseros_la_soga_after"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_after_1"), SubResource("Line_otros_balseros_balseros_la_soga_after_2")])
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_met_after_1"]
 script = ExtResource("3_line")
@@ -704,8 +692,87 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_noticias_murio"), SubResource("Line_otros_balseros_noticias_turbonada"), SubResource("Line_otros_balseros_noticias_neblina"), SubResource("Line_otros_balseros_noticias_caloron"), SubResource("Line_otros_balseros_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_active_3"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_active_3"
+speaker_id = &"otros_balseros"
+text_es = "Dos rollos de soga, y esto deja de ser una reunión y pasa a ser una balsa."
+text_en = "Two coils of rope, and this stops being a meeting and becomes a raft."
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_active_4"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_active_4"
+speaker_id = &"otros_balseros"
+text_es = "Probamos a amarrarla con las promesas que nos hicieron. Había de sobra, pero no aguantan peso. Dos rollos de soga, asere."
+text_en = "We tried lashing it with the promises they made us. We had plenty, but they don't hold weight. Two coils of rope, asere."
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_active_5"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_active_5"
+speaker_id = &"otros_balseros"
+text_es = "¿Soga? ¿No? Seguimos ensayando la salida, entonces. Nos queda lindísima. Faltan los dos rollos."
+text_en = "Rope? No? Then we'll keep rehearsing our departure. It looks beautiful. All it's missing is two coils."
+
+[sub_resource type="Resource" id="State_balseros_la_soga_active"]
+script = ExtResource("2_state")
+state = &"balseros_la_soga_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_active_1"), SubResource("Line_otros_balseros_balseros_la_soga_active_2"), SubResource("Line_otros_balseros_balseros_la_soga_active_3"), SubResource("Line_otros_balseros_balseros_la_soga_active_4"), SubResource("Line_otros_balseros_balseros_la_soga_active_5")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_after_3"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_after_3"
+speaker_id = &"otros_balseros"
+text_es = "El peluquero 'tá ofendío: dice que con laca también aguantaba."
+text_en = "The hairdresser's offended: he says hairspray would've held too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_balseros_la_soga_after"]
+script = ExtResource("2_state")
+state = &"balseros_la_soga_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_after_1"), SubResource("Line_otros_balseros_balseros_la_soga_after_2"), SubResource("Line_otros_balseros_balseros_la_soga_after_3")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_offer_b_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_offer_b_1"
+speaker_id = &"otros_balseros"
+text_es = "La balsa 'tá lista, caballero. Lo único que le falta es 'tar amarrá. Dos rollos de soga y nos fuimos."
+text_en = "The raft's ready, people. All it's missing is being tied together. Two coils of rope and we're gone."
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_offer_b_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_offer_b_2"
+speaker_id = &"otros_balseros"
+text_es = "Por los dos rollos te llevas una cámara de tractor soviético. Se cayó el país que la hizo, y ella sigue inflá."
+text_en = "For the two coils you take a Soviet tractor tube. The country that made it collapsed, and it's still full of air."
+
+[sub_resource type="Resource" id="State_balseros_la_soga_offer_b"]
+script = ExtResource("2_state")
+state = &"balseros_la_soga_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_offer_b_1"), SubResource("Line_otros_balseros_balseros_la_soga_offer_b_2")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_offer_c_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_offer_c_1"
+speaker_id = &"otros_balseros"
+text_es = "Aquí se votó, y ganó la soga: dos rollos. El peluquero votó por la laca."
+text_en = "We took a vote here, and rope won: two coils. The hairdresser voted for hairspray."
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_offer_c_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_offer_c_2"
+speaker_id = &"otros_balseros"
+text_es = "El que los traiga se lleva una cámara de tractor. Y se la damos ese mismo día, que esto no es un ministerio."
+text_en = "Whoever brings them gets a tractor tube. And gets it that same day: this isn't a ministry."
+
+[sub_resource type="Resource" id="State_balseros_la_soga_offer_c"]
+script = ExtResource("2_state")
+state = &"balseros_la_soga_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_offer_c_1"), SubResource("Line_otros_balseros_balseros_la_soga_offer_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"otros_balseros"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_balseros_la_soga_offer_b"), SubResource("State_balseros_la_soga_offer_c")])
 id = &"otros_balseros_talk"

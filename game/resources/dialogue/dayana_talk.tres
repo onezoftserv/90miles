@@ -251,23 +251,11 @@ script = ExtResource("2_state")
 state = &"prompt_flask"
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_prompt_flask")])
 
-[sub_resource type="Resource" id="State_flask_filled"]
-script = ExtResource("2_state")
-state = &"flask_filled"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_filled_1"), SubResource("Line_dayana_flask_filled_2")])
-
 [sub_resource type="Resource" id="State_flask_full"]
 script = ExtResource("2_state")
 state = &"flask_full"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_full")])
-
-[sub_resource type="Resource" id="State_flask_empty"]
-script = ExtResource("2_state")
-state = &"flask_empty"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_empty_1"), SubResource("Line_dayana_flask_empty_2")])
 
 [sub_resource type="Resource" id="Line_dayana_hungry_1"]
 script = ExtResource("3_line")
@@ -287,12 +275,6 @@ text_es_soft = "Horas sin comer. En el provincial eso era normal; aquí no."
 text_en_soft = "Hours without eating. At the provincial hospital that was normal; not out here."
 emotion = 6
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_hungry_1"), SubResource("Line_dayana_hungry_2")])
-
 [sub_resource type="Resource" id="Line_dayana_fed_1"]
 script = ExtResource("3_line")
 id = &"dayana_fed_1"
@@ -309,12 +291,6 @@ text_es = "Ocho huevos me daba el salario. Esto vale más que un mes de guardias
 text_en = "My salary bought eight eggs. This is worth more than a month of night shifts."
 emotion = 5
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_fed_1"), SubResource("Line_dayana_fed_2")])
-
 [sub_resource type="Resource" id="Line_dayana_food_full"]
 script = ExtResource("3_line")
 id = &"dayana_food_full"
@@ -323,12 +299,6 @@ text_es = "Ya comí, mi amor. Guárdalo, que mañana hace falta y aquí no hay f
 text_en = "I've eaten, love. Keep it; tomorrow we'll need it and there's no pharmacy out here."
 emotion = 7
 
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_full")])
-
 [sub_resource type="Resource" id="Line_dayana_food_refused"]
 script = ExtResource("3_line")
 id = &"dayana_food_refused"
@@ -336,12 +306,6 @@ speaker_id = &"dayana"
 text_es = "Eso no. Crudo o podrío es una diarrea, y en el mar eso es una tragedia. Y si no sabes qué es, menos."
 text_en = "Not that. Raw or rotten means diarrhea, and at sea that's a tragedy. And if you don't know what it is, even less."
 emotion = 3
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_refused")])
 
 [sub_resource type="Resource" id="Line_ending_table"]
 script = ExtResource("3_line")
@@ -752,6 +716,140 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_noticias_murio"), SubResource("Line_dayana_noticias_companero_murio"), SubResource("Line_dayana_noticias_volvio"), SubResource("Line_dayana_noticias_turbonada"), SubResource("Line_dayana_noticias_neblina"), SubResource("Line_dayana_noticias_caloron"), SubResource("Line_dayana_noticias_rota"), SubResource("Line_dayana_noticias_companero_quedo"), SubResource("Line_dayana_noticias_acta"), SubResource("Line_dayana_noticias_ciclon"), SubResource("Line_dayana_noticias_final"), SubResource("Line_dayana_noticias_cielo"), SubResource("Line_dayana_noticias_manglar"), SubResource("Line_dayana_noticias_faro"), SubResource("Line_dayana_noticias_piedra"), SubResource("Line_dayana_noticias_naufragio")])
+
+[sub_resource type="Resource" id="Line_dayana_fed_3"]
+script = ExtResource("3_line")
+id = &"dayana_fed_3"
+speaker_id = &"dayana"
+text_es = "Come tú también, mi amor, que a los desmayaos los tengo que cargar yo."
+text_en = "You eat too, love. When somebody faints, I'm the one who carries them."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_dayana_fed_4"]
+script = ExtResource("3_line")
+id = &"dayana_fed_4"
+speaker_id = &"dayana"
+text_es = "Mira eso: comida que no viene en bandeja con huequitos. Me acostumbro rápido."
+text_en = "Look at that: food that doesn't come on a tray with little compartments. I could get used to this."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_dayana_fed_5"]
+script = ExtResource("3_line")
+id = &"dayana_fed_5"
+speaker_id = &"dayana"
+text_es = "Se me quitó el mal humor. Si 'tás escondiendo una herida, enséñamela ahora, que no regaño."
+text_en = "There goes my bad mood. If you're hiding a wound, show me now, while I'm not scolding."
+emotion = 7
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_fed_1"), SubResource("Line_dayana_fed_2"), SubResource("Line_dayana_fed_3"), SubResource("Line_dayana_fed_4"), SubResource("Line_dayana_fed_5")])
+
+[sub_resource type="Resource" id="Line_dayana_hungry_3"]
+script = ExtResource("3_line")
+id = &"dayana_hungry_3"
+speaker_id = &"dayana"
+text_es = "Me tiemblan las manos, y no es miedo: es que no he comido. Y con estas manos te coso yo."
+text_en = "My hands are shaking, and it isn't fear: I haven't eaten. And these are the hands that stitch you up."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_dayana_hungry_4"]
+script = ExtResource("3_line")
+id = &"dayana_hungry_4"
+speaker_id = &"dayana"
+text_es = "Diagnóstico: hambre. Tratamiento: lo que tengas cocinao. Es urgente, mi amor."
+text_en = "Diagnosis: hunger. Treatment: whatever you've got cooked. It's urgent, love."
+emotion = 3
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_hungry_1"), SubResource("Line_dayana_hungry_2"), SubResource("Line_dayana_hungry_3"), SubResource("Line_dayana_hungry_4")])
+
+[sub_resource type="Resource" id="Line_dayana_flask_filled_3"]
+script = ExtResource("3_line")
+id = &"dayana_flask_filled_3"
+speaker_id = &"dayana"
+text_es = "Un pomo lleno. Con menos que esto pasé yo guardias enteras."
+text_en = "A full flask. I've worked whole shifts on less than this."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_dayana_flask_filled_4"]
+script = ExtResource("3_line")
+id = &"dayana_flask_filled_4"
+speaker_id = &"dayana"
+text_es = "Gracias, mi amor. Ahora toma tú, que los riñones no hacen cola."
+text_en = "Thanks, love. Now you drink: kidneys don't wait in line."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_dayana_flask_filled_5"]
+script = ExtResource("3_line")
+id = &"dayana_flask_filled_5"
+speaker_id = &"dayana"
+text_es = "La miro a contraluz por costumbre, no por desconfianza. Bueno, por desconfianza. 'Tá limpia."
+text_en = "I hold it up to the light out of habit, not mistrust. Well, out of mistrust. It's clean."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_filled_1"), SubResource("Line_dayana_flask_filled_2"), SubResource("Line_dayana_flask_filled_3"), SubResource("Line_dayana_flask_filled_4"), SubResource("Line_dayana_flask_filled_5")])
+
+[sub_resource type="Resource" id="Line_dayana_flask_empty_3"]
+script = ExtResource("3_line")
+id = &"dayana_flask_empty_3"
+speaker_id = &"dayana"
+text_es = "Boca seca, dolor de cabeza y mal genio. El mal genio ya lo traía. Necesito agua."
+text_en = "Dry mouth, headache and a bad temper. The temper I came with. I need water."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_dayana_flask_empty_4"]
+script = ExtResource("3_line")
+id = &"dayana_flask_empty_4"
+speaker_id = &"dayana"
+text_es = "Pomo vacío. Te lo digo como enfermera y te lo digo como Dayana: agua, coño."
+text_en = "Empty flask. I'm telling you as a nurse and I'm telling you as Dayana: water, coño."
+text_es_soft = "Pomo vacío. Te lo digo como enfermera y te lo digo como Dayana: agua, caramba."
+text_en_soft = "Empty flask. I'm telling you as a nurse and I'm telling you as Dayana: water, caramba."
+emotion = 3
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_empty_1"), SubResource("Line_dayana_flask_empty_2"), SubResource("Line_dayana_flask_empty_3"), SubResource("Line_dayana_flask_empty_4")])
+
+[sub_resource type="Resource" id="Line_dayana_food_full_2"]
+script = ExtResource("3_line")
+id = &"dayana_food_full_2"
+speaker_id = &"dayana"
+text_es = "No me cabe, mi amor. Cómetelo tú, es orden médica. Bueno, de enfermería."
+text_en = "No room, love. You eat it, doctor's orders. Well, nurse's."
+emotion = 7
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_full"), SubResource("Line_dayana_food_full_2")])
+
+[sub_resource type="Resource" id="Line_dayana_food_refused_2"]
+script = ExtResource("3_line")
+id = &"dayana_food_refused_2"
+speaker_id = &"dayana"
+text_es = "Eso se cocina o se entierra, mi amor. Y si 'tá podrío, se entierra lejos."
+text_en = "That gets cooked or it gets buried, love. And if it's rotten, buried far away."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_refused"), SubResource("Line_dayana_food_refused_2")])
 
 [resource]
 script = ExtResource("1_dialogue")

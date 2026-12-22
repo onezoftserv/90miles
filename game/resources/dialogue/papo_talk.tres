@@ -158,12 +158,6 @@ speaker_id = &"papo"
 text_es = "Agua. Le falta algo, pero se agradece."
 text_en = "Water. It's missing something, but I appreciate it."
 
-[sub_resource type="Resource" id="State_flask_filled"]
-script = ExtResource("2_state")
-state = &"flask_filled"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_filled_1"), SubResource("Line_papo_flask_filled_2")])
-
 [sub_resource type="Resource" id="Line_papo_flask_rum"]
 script = ExtResource("3_line")
 id = &"papo_flask_rum"
@@ -205,12 +199,6 @@ speaker_id = &"papo"
 text_es = "Ni una gota. Así no se aprieta ni una tuerca."
 text_en = "Not a drop. Can't tighten a single nut like this."
 emotion = 2
-
-[sub_resource type="Resource" id="State_flask_empty"]
-script = ExtResource("2_state")
-state = &"flask_empty"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_empty_1"), SubResource("Line_papo_flask_empty_2")])
 
 [sub_resource type="Resource" id="Line_papo_ending_beach"]
 script = ExtResource("3_line")
@@ -254,12 +242,6 @@ text_es = "Motor sin gasolina no camina, y mecánico sin jama tampoco. ¿Qué ha
 text_en = "An engine with no gas won't go, and a mechanic with no grub won't either. What's to eat, mijo?"
 emotion = 5
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_hungry_1"), SubResource("Line_papo_hungry_2")])
-
 [sub_resource type="Resource" id="Line_papo_fed_1"]
 script = ExtResource("3_line")
 id = &"papo_fed_1"
@@ -276,12 +258,6 @@ text_es = "En las guaguas del Estado almorzábamos pan con na'. Esto es un banqu
 text_en = "On the state's guaguas we had bread with nothing for lunch. This is a banquet, mijo."
 emotion = 5
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_fed_1"), SubResource("Line_papo_fed_2")])
-
 [sub_resource type="Resource" id="Line_papo_food_full"]
 script = ExtResource("3_line")
 id = &"papo_food_full"
@@ -290,12 +266,6 @@ text_es = "No, no, mijo, que reviento como una goma vieja. Guárdalo pa' despué
 text_en = "No, no, mijo, I'll blow like an old tire. Save it for later."
 emotion = 5
 
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_full")])
-
 [sub_resource type="Resource" id="Line_papo_food_refused"]
 script = ExtResource("3_line")
 id = &"papo_food_refused"
@@ -303,12 +273,6 @@ speaker_id = &"papo"
 text_es = "¿Eso? No, mijo. Lo crudo, lo podrío y lo que no conozco no entra en este motor."
 text_en = "That? No, mijo. Raw, rotten or something I don't know: none of it goes in this engine."
 emotion = 3
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused")])
 
 [sub_resource type="Resource" id="Line_ending_table"]
 script = ExtResource("3_line")
@@ -696,6 +660,138 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_noticias_murio"), SubResource("Line_papo_noticias_companero_murio"), SubResource("Line_papo_noticias_volvio"), SubResource("Line_papo_noticias_turbonada"), SubResource("Line_papo_noticias_neblina"), SubResource("Line_papo_noticias_caloron"), SubResource("Line_papo_noticias_rota"), SubResource("Line_papo_noticias_companero_quedo"), SubResource("Line_papo_noticias_acta"), SubResource("Line_papo_noticias_ciclon"), SubResource("Line_papo_noticias_final"), SubResource("Line_papo_noticias_cielo"), SubResource("Line_papo_noticias_manglar"), SubResource("Line_papo_noticias_faro"), SubResource("Line_papo_noticias_piedra"), SubResource("Line_papo_noticias_naufragio")])
+
+[sub_resource type="Resource" id="Line_papo_fed_3"]
+script = ExtResource("3_line")
+id = &"papo_fed_3"
+speaker_id = &"papo"
+text_es = "Ya cogió carga la batería, mijo. Tírame una tuerca, que la aprieto con los dientes."
+text_en = "That charged the battery, mijo. Toss me a nut, I'll tighten it with my teeth."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_fed_4"]
+script = ExtResource("3_line")
+id = &"papo_fed_4"
+speaker_id = &"papo"
+text_es = "Por un plato así en el taller se paraba el trabajo. Bueno, se paraba igual, pero con alegría."
+text_en = "A plate like this would've stopped all work at the shop. Well, it stopped anyway, but not this happily."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_fed_5"]
+script = ExtResource("3_line")
+id = &"papo_fed_5"
+speaker_id = &"papo"
+text_es = "Sabroso, mijo. Y no me suena na' raro por dentro, que a mi edad es lo que uno oye primero."
+text_en = "Delicious, mijo. And no strange noises inside, which at my age is what you listen for first."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_fed_1"), SubResource("Line_papo_fed_2"), SubResource("Line_papo_fed_3"), SubResource("Line_papo_fed_4"), SubResource("Line_papo_fed_5")])
+
+[sub_resource type="Resource" id="Line_papo_hungry_3"]
+script = ExtResource("3_line")
+id = &"papo_hungry_3"
+speaker_id = &"papo"
+text_es = "'Toy en la reserva, mijo. En la reserva de la reserva. ¿Queda algo de comer?"
+text_en = "I'm running on the reserve tank, mijo. The reserve's reserve. Anything left to eat?"
+emotion = 6
+
+[sub_resource type="Resource" id="Line_papo_hungry_4"]
+script = ExtResource("3_line")
+id = &"papo_hungry_4"
+speaker_id = &"papo"
+text_es = "Me pita la barriga y yo sin tocar el claxon. Dame algo cocinao, mijo."
+text_en = "My belly's honking and I never touched the horn. Give me something cooked, mijo."
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_hungry_1"), SubResource("Line_papo_hungry_2"), SubResource("Line_papo_hungry_3"), SubResource("Line_papo_hungry_4")])
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_3"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_3"
+speaker_id = &"papo"
+text_es = "Radiador lleno, mijo. Ahora sí subo la loma."
+text_en = "Radiator's full, mijo. Now I can take the hill."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_4"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_4"
+speaker_id = &"papo"
+text_es = "Gracias. El agua es como los frenos: nadie se acuerda de ella hasta que falta."
+text_en = "Thanks. Water's like brakes: nobody thinks about it till it's gone."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_5"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_5"
+speaker_id = &"papo"
+text_es = "Se agradece. Y el ron también lo tomo, ¿eh? Por si un día te equivocas de pomo."
+text_en = "Much obliged. And I take rum too, you know. In case you ever mix up the bottles."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_filled_1"), SubResource("Line_papo_flask_filled_2"), SubResource("Line_papo_flask_filled_3"), SubResource("Line_papo_flask_filled_4"), SubResource("Line_papo_flask_filled_5")])
+
+[sub_resource type="Resource" id="Line_papo_flask_empty_3"]
+script = ExtResource("3_line")
+id = &"papo_flask_empty_3"
+speaker_id = &"papo"
+text_es = "Se me prendió el bombillito del agua, mijo. Cuando ese se prende, uno se arrima a la cuneta."
+text_en = "My water light just came on, mijo. When that one comes on, you pull over."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_papo_flask_empty_4"]
+script = ExtResource("3_line")
+id = &"papo_flask_empty_4"
+speaker_id = &"papo"
+text_es = "Recalentao y sin una gota. Si me ves echando humo no te asustes: échame agua."
+text_en = "Overheating, and not a drop left. If you see me smoking, don't panic: add water."
+emotion = 3
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_empty_1"), SubResource("Line_papo_flask_empty_2"), SubResource("Line_papo_flask_empty_3"), SubResource("Line_papo_flask_empty_4")])
+
+[sub_resource type="Resource" id="Line_papo_food_full_2"]
+script = ExtResource("3_line")
+id = &"papo_food_full_2"
+speaker_id = &"papo"
+text_es = "Tanque lleno, mijo. Si echas más, se bota."
+text_en = "Tank's full, mijo. Pour any more and it spills."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_full"), SubResource("Line_papo_food_full_2")])
+
+[sub_resource type="Resource" id="Line_papo_food_refused_2"]
+script = ExtResource("3_line")
+id = &"papo_food_refused_2"
+speaker_id = &"papo"
+text_es = "Ese combustible me funde el motor, mijo. Cocinao y conocío, o na'."
+text_en = "That fuel would blow my engine, mijo. Cooked, and something I know, or nothing."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused"), SubResource("Line_papo_food_refused_2")])
 
 [resource]
 script = ExtResource("1_dialogue")

@@ -351,12 +351,6 @@ text_es = "En el noventa y tres me comí una cáscara de toronja frita y dije qu
 text_en = "In ninety-three I ate fried grapefruit peel and called it steak. Bring me something, I don't want a repeat."
 emotion = 5
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_hungry_1"), SubResource("Line_tomas_hungry_2")])
-
 [sub_resource type="Resource" id="Line_tomas_fed_1"]
 script = ExtResource("3_line")
 id = &"tomas_fed_1"
@@ -375,12 +369,6 @@ text_es = "Gracias, mijo. Un viejo come poco, pero come."
 text_en = "Thanks, mijo. An old man eats little, but he eats."
 emotion = 7
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_fed_1"), SubResource("Line_tomas_fed_2")])
-
 [sub_resource type="Resource" id="Line_tomas_food_full"]
 script = ExtResource("3_line")
 id = &"tomas_food_full"
@@ -388,12 +376,6 @@ speaker_id = &"tomas"
 text_es = "No, no, que a mi edad se come poquito. Guárdalo pa' los muchachos."
 text_en = "No, no, at my age you eat a little. Save it for the young ones."
 emotion = 7
-
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_full")])
 
 [sub_resource type="Resource" id="Line_tomas_food_refused"]
 script = ExtResource("3_line")
@@ -404,12 +386,6 @@ text_en = "That? In ninety-four I saw a man eat that on a tractor inner tube. Th
 text_es_soft = "¿Eso? En el noventa y cuatro vi a uno comerse eso en una cámara de tractor. Se enteró el Estrecho entero."
 text_en_soft = "That? In ninety-four I saw a man eat that on a tractor inner tube. The whole Straits found out."
 emotion = 4
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_refused")])
 
 [sub_resource type="Resource" id="Line_tomas_sign_el_pilote_1"]
 script = ExtResource("3_line")
@@ -853,6 +829,90 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_noticias_murio"), SubResource("Line_tomas_noticias_companero_murio"), SubResource("Line_tomas_noticias_volvio"), SubResource("Line_tomas_noticias_turbonada"), SubResource("Line_tomas_noticias_neblina"), SubResource("Line_tomas_noticias_caloron"), SubResource("Line_tomas_noticias_rota"), SubResource("Line_tomas_noticias_companero_quedo"), SubResource("Line_tomas_noticias_acta"), SubResource("Line_tomas_noticias_ciclon"), SubResource("Line_tomas_noticias_final"), SubResource("Line_tomas_noticias_cielo"), SubResource("Line_tomas_noticias_manglar"), SubResource("Line_tomas_noticias_faro"), SubResource("Line_tomas_noticias_piedra"), SubResource("Line_tomas_noticias_naufragio")])
+
+[sub_resource type="Resource" id="Line_tomas_fed_3"]
+script = ExtResource("3_line")
+id = &"tomas_fed_3"
+speaker_id = &"tomas"
+text_es = "En el setenta corté caña por un plato peor que este. Este me lo dieron de gratis. Voy ganando."
+text_en = "In seventy I cut cane for a worse plate than this. This one I got for free. I'm coming out ahead."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tomas_fed_4"]
+script = ExtResource("3_line")
+id = &"tomas_fed_4"
+speaker_id = &"tomas"
+text_es = "En el noventa y uno me comí un picadillo que nunca dijo de qué era. Esto por lo menos se presenta."
+text_en = "In ninety-one I ate a ground meat that never said what it was. This at least introduces itself."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tomas_fed_5"]
+script = ExtResource("3_line")
+id = &"tomas_fed_5"
+speaker_id = &"tomas"
+text_es = "Barriga llena, carajo. En el noventa y tres eso se celebraba con himno y to'."
+text_en = "A full belly, carajo. In ninety-three that called for the anthem."
+text_es_soft = "Barriga llena, caray. En el noventa y tres eso se celebraba con himno y to'."
+text_en_soft = "A full belly, caray. In ninety-three that called for the anthem."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_fed_1"), SubResource("Line_tomas_fed_2"), SubResource("Line_tomas_fed_3"), SubResource("Line_tomas_fed_4"), SubResource("Line_tomas_fed_5")])
+
+[sub_resource type="Resource" id="Line_tomas_hungry_3"]
+script = ExtResource("3_line")
+id = &"tomas_hungry_3"
+speaker_id = &"tomas"
+text_es = "En el sesenta y dos me dieron la libreta y me dijeron que era por un ratico. Tengo hambre, mijo."
+text_en = "In sixty-two they handed me the ration book and said it was just for a little while. I'm hungry, mijo."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_tomas_hungry_4"]
+script = ExtResource("3_line")
+id = &"tomas_hungry_4"
+speaker_id = &"tomas"
+text_es = "En el ochenta y uno juré que no pasaba más hambre. Y mírame. ¿Qué hay de comer, carajo?"
+text_en = "In eighty-one I swore I'd never go hungry again. And look at me. What's to eat, carajo?"
+text_es_soft = "En el ochenta y uno juré que no pasaba más hambre. Y mírame. ¿Qué hay de comer, caray?"
+text_en_soft = "In eighty-one I swore I'd never go hungry again. And look at me. What's to eat, caray?"
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_hungry_1"), SubResource("Line_tomas_hungry_2"), SubResource("Line_tomas_hungry_3"), SubResource("Line_tomas_hungry_4")])
+
+[sub_resource type="Resource" id="Line_tomas_food_full_2"]
+script = ExtResource("3_line")
+id = &"tomas_food_full_2"
+speaker_id = &"tomas"
+text_es = "En el noventa y tres yo soñaba con decir esto: no, gracias, 'toy lleno."
+text_en = "In ninety-three I used to dream of saying this: no, thanks, I'm full."
+emotion = 7
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_full"), SubResource("Line_tomas_food_full_2")])
+
+[sub_resource type="Resource" id="Line_tomas_food_refused_2"]
+script = ExtResource("3_line")
+id = &"tomas_food_refused_2"
+speaker_id = &"tomas"
+text_es = "Crudo, podrido o sin nombre, no, mijo. Yo llegué a viejo por lo que no me comí."
+text_en = "Raw, rotten or nameless: no, mijo. I got this old because of what I didn't eat."
+emotion = 4
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_food_refused"), SubResource("Line_tomas_food_refused_2")])
 
 [resource]
 script = ExtResource("1_dialogue")

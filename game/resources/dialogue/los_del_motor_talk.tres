@@ -62,12 +62,6 @@ text_es = "Cuatro clavos o un mecánico, mi vida. Opiniones ya tenemos."
 text_en = "Four nails or a mechanic, sweetheart. Opinions we've got."
 emotion = 5
 
-[sub_resource type="Resource" id="State_motor_de_la_discordia_active"]
-script = ExtResource("2_state")
-state = &"motor_de_la_discordia_active"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_motor_de_la_discordia_active_1"), SubResource("Line_los_del_motor_motor_de_la_discordia_active_2")])
-
 [sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_done_1"]
 script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_done_1"
@@ -103,12 +97,6 @@ id = &"los_del_motor_motor_de_la_discordia_after_2"
 speaker_id = &"los_del_motor"
 text_es = "Ya no discutimos. Bueno: ya no discutimos del motor."
 text_en = "We've stopped fighting. Well: we've stopped fighting about the motor."
-
-[sub_resource type="Resource" id="State_motor_de_la_discordia_after"]
-script = ExtResource("2_state")
-state = &"motor_de_la_discordia_after"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_motor_de_la_discordia_after_1"), SubResource("Line_los_del_motor_motor_de_la_discordia_after_2")])
 
 [sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_met_after_1"]
 script = ExtResource("3_line")
@@ -585,8 +573,82 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_noticias_murio"), SubResource("Line_los_del_motor_noticias_turbonada"), SubResource("Line_los_del_motor_noticias_neblina"), SubResource("Line_los_del_motor_noticias_caloron"), SubResource("Line_los_del_motor_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_active_3"]
+script = ExtResource("3_line")
+id = &"los_del_motor_motor_de_la_discordia_active_3"
+speaker_id = &"los_del_motor"
+text_es = "Cuatro clavos, mi vida, o un mecánico. El motor ya oyó to's los discursos y no se conmueve."
+text_en = "Four nails, sweetheart, or a mechanic. The motor's heard every speech we've got, and it isn't moved."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_active_4"]
+script = ExtResource("3_line")
+id = &"los_del_motor_motor_de_la_discordia_active_4"
+speaker_id = &"los_del_motor"
+text_es = "Mi cuñado dice que él lo arregla. Por eso mismo: cuatro clavos o un mecánico, y rápido."
+text_en = "My brother-in-law says he'll fix it himself. Exactly why we need four nails or a mechanic, and fast."
+emotion = 6
+
+[sub_resource type="Resource" id="State_motor_de_la_discordia_active"]
+script = ExtResource("2_state")
+state = &"motor_de_la_discordia_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_motor_de_la_discordia_active_1"), SubResource("Line_los_del_motor_motor_de_la_discordia_active_2"), SubResource("Line_los_del_motor_motor_de_la_discordia_active_3"), SubResource("Line_los_del_motor_motor_de_la_discordia_active_4")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_after_3"]
+script = ExtResource("3_line")
+id = &"los_del_motor_motor_de_la_discordia_after_3"
+speaker_id = &"los_del_motor"
+text_es = "Suena tan lindo que lo prendemos cuando hay visita. Un minutico, y se guarda."
+text_en = "It sounds so pretty we turn it on for company. Just a minute, and back it goes."
+emotion = 5
+
+[sub_resource type="Resource" id="State_motor_de_la_discordia_after"]
+script = ExtResource("2_state")
+state = &"motor_de_la_discordia_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_motor_de_la_discordia_after_1"), SubResource("Line_los_del_motor_motor_de_la_discordia_after_2"), SubResource("Line_los_del_motor_motor_de_la_discordia_after_3")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_offer_b_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_motor_de_la_discordia_offer_b_1"
+speaker_id = &"los_del_motor"
+text_es = "El motor no arranca porque la base baila, y la base baila porque la clavó mi cuñado. Hace falta un mecánico, o cuatro clavos."
+text_en = "The motor won't start because the mount dances, and the mount dances because my brother-in-law nailed it. We need a mechanic, or four nails."
+
+[sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_offer_b_2"]
+script = ExtResource("3_line")
+id = &"los_del_motor_motor_de_la_discordia_offer_b_2"
+speaker_id = &"los_del_motor"
+text_es = "El que lo resuelva se lleva dos cámaras. Y el aplauso, que es lo único que aquí no 'tá racionao."
+text_en = "Whoever fixes it takes two tubes. And the applause, the only thing around here that isn't rationed."
+
+[sub_resource type="Resource" id="State_motor_de_la_discordia_offer_b"]
+script = ExtResource("2_state")
+state = &"motor_de_la_discordia_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_motor_de_la_discordia_offer_b_1"), SubResource("Line_los_del_motor_motor_de_la_discordia_offer_b_2")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_offer_c_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_motor_de_la_discordia_offer_c_1"
+speaker_id = &"los_del_motor"
+text_es = "Punto uno: el motor. Se acordó buscar un mecánico de verdad o cuatro clavos. Faltaba decidir quién va, y saliste tú."
+text_en = "Item one: the motor. It was agreed to find a real mechanic or four nails. We still had to decide who goes, and it's you."
+
+[sub_resource type="Resource" id="Line_los_del_motor_motor_de_la_discordia_offer_c_2"]
+script = ExtResource("3_line")
+id = &"los_del_motor_motor_de_la_discordia_offer_c_2"
+speaker_id = &"los_del_motor"
+text_es = "Si arranca, te tocan dos cámaras. Si no arranca, te toca venir a la próxima reunión."
+text_en = "If it starts, you get two tubes. If it doesn't, you get to come to the next meeting."
+
+[sub_resource type="Resource" id="State_motor_de_la_discordia_offer_c"]
+script = ExtResource("2_state")
+state = &"motor_de_la_discordia_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_motor_de_la_discordia_offer_c_1"), SubResource("Line_los_del_motor_motor_de_la_discordia_offer_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"los_del_motor"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_motor_de_la_discordia_offer"), SubResource("State_motor_de_la_discordia_active"), SubResource("State_motor_de_la_discordia_done"), SubResource("State_motor_de_la_discordia_after"), SubResource("State_motor_de_la_discordia_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_motor_de_la_discordia_prompt"), SubResource("State_pelea"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_fixed"), SubResource("State_ending_robbed"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_motor_de_la_discordia_offer"), SubResource("State_motor_de_la_discordia_active"), SubResource("State_motor_de_la_discordia_done"), SubResource("State_motor_de_la_discordia_after"), SubResource("State_motor_de_la_discordia_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_motor_de_la_discordia_prompt"), SubResource("State_pelea"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_fixed"), SubResource("State_ending_robbed"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_motor_de_la_discordia_offer_b"), SubResource("State_motor_de_la_discordia_offer_c")])
 id = &"los_del_motor_talk"

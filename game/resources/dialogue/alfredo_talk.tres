@@ -354,12 +354,6 @@ text_es_soft = "Se me 'tá cayendo el azúcar, mijo. Algo de comer, que el coraz
 text_en_soft = "My blood sugar's dropping, mijo. Something to eat, the heart doesn't run on empty."
 emotion = 6
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_hungry_1"), SubResource("Line_alfredo_hungry_2")])
-
 [sub_resource type="Resource" id="Line_alfredo_fed_1"]
 script = ExtResource("3_line")
 id = &"alfredo_fed_1"
@@ -376,12 +370,6 @@ text_es = "Gracias, mijo. Ahora sí el motor tiene aceite."
 text_en = "Thanks, mijo. Now the engine's got oil."
 emotion = 1
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_fed_1"), SubResource("Line_alfredo_fed_2")])
-
 [sub_resource type="Resource" id="Line_alfredo_food_full"]
 script = ExtResource("3_line")
 id = &"alfredo_food_full"
@@ -390,12 +378,6 @@ text_es = "No, no, I'm full. El médico recomienda no comer de más, y el médic
 text_en = "No, no, I'm full. Doctor's orders: don't overeat. And the doctor is me."
 emotion = 5
 
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_full")])
-
 [sub_resource type="Resource" id="Line_alfredo_food_refused"]
 script = ExtResource("3_line")
 id = &"alfredo_food_refused"
@@ -403,12 +385,6 @@ speaker_id = &"alfredo"
 text_es = "No way. Crudo, podrido o sin saber qué es: eso es una intoxicación con fecha y hora."
 text_en = "No way. Raw, rotten or unknown: that's food poisoning with a date and a time."
 emotion = 3
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_refused")])
 
 [sub_resource type="Resource" id="Line_ending_table"]
 script = ExtResource("3_line")
@@ -853,6 +829,86 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_noticias_murio"), SubResource("Line_alfredo_noticias_companero_murio"), SubResource("Line_alfredo_noticias_volvio"), SubResource("Line_alfredo_noticias_turbonada"), SubResource("Line_alfredo_noticias_neblina"), SubResource("Line_alfredo_noticias_caloron"), SubResource("Line_alfredo_noticias_rota"), SubResource("Line_alfredo_noticias_companero_quedo"), SubResource("Line_alfredo_noticias_acta"), SubResource("Line_alfredo_noticias_ciclon"), SubResource("Line_alfredo_noticias_final"), SubResource("Line_alfredo_noticias_cielo"), SubResource("Line_alfredo_noticias_manglar"), SubResource("Line_alfredo_noticias_faro"), SubResource("Line_alfredo_noticias_piedra"), SubResource("Line_alfredo_noticias_naufragio")])
+
+[sub_resource type="Resource" id="Line_alfredo_fed_3"]
+script = ExtResource("3_line")
+id = &"alfredo_fed_3"
+speaker_id = &"alfredo"
+text_es = "Delicious. No preguntes las calorías, mijo: aquí la dieta la manda el mar."
+text_en = "Delicious. Don't ask about the calories, mijo: out here the sea sets the diet."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_alfredo_fed_4"]
+script = ExtResource("3_line")
+id = &"alfredo_fed_4"
+speaker_id = &"alfredo"
+text_es = "Esto con un cafecito... Ay, el cafecito. My God, lo que yo daría por un cafecito."
+text_en = "This with a cafecito... Ay, a cafecito. My God, what I'd give for a cafecito."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_alfredo_fed_5"]
+script = ExtResource("3_line")
+id = &"alfredo_fed_5"
+speaker_id = &"alfredo"
+text_es = "Receta: lo mismo, cada ocho horas. With refills, please."
+text_en = "Prescription: same thing, every eight hours. With refills, please."
+emotion = 5
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_fed_1"), SubResource("Line_alfredo_fed_2"), SubResource("Line_alfredo_fed_3"), SubResource("Line_alfredo_fed_4"), SubResource("Line_alfredo_fed_5")])
+
+[sub_resource type="Resource" id="Line_alfredo_hungry_3"]
+script = ExtResource("3_line")
+id = &"alfredo_hungry_3"
+speaker_id = &"alfredo"
+text_es = "El paciente presenta ruidos en el abdomen, mijo. El paciente soy yo. Food, please."
+text_en = "Patient presents with abdominal noises, mijo. The patient is me. Food, please."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_alfredo_hungry_4"]
+script = ExtResource("3_line")
+id = &"alfredo_hungry_4"
+speaker_id = &"alfredo"
+text_es = "My God, 'toy viendo un sándwich cubano en cada piedra. Tráeme lo que sea, que el pan me lo imagino."
+text_en = "My God, I'm seeing a Cuban sandwich in every rock. Bring me anything, I'll imagine the bread."
+emotion = 2
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_hungry_1"), SubResource("Line_alfredo_hungry_2"), SubResource("Line_alfredo_hungry_3"), SubResource("Line_alfredo_hungry_4")])
+
+[sub_resource type="Resource" id="Line_alfredo_food_full_2"]
+script = ExtResource("3_line")
+id = &"alfredo_food_full_2"
+speaker_id = &"alfredo"
+text_es = "Thank you, mijo, pero no. A mi edad la digestión es un deporte extremo."
+text_en = "Thank you, mijo, but no. At my age, digestion's an extreme sport."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_full"), SubResource("Line_alfredo_food_full_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_food_refused_2"]
+script = ExtResource("3_line")
+id = &"alfredo_food_refused_2"
+speaker_id = &"alfredo"
+text_es = "Excuse me? Lo crudo, lo pasao y lo misterioso se lo mandas a mi seguro médico, no a mí."
+text_en = "Excuse me? Raw, spoiled or mysterious: send that to my insurance company, not to me."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_refused"), SubResource("Line_alfredo_food_refused_2")])
 
 [resource]
 script = ExtResource("1_dialogue")
