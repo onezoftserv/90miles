@@ -198,7 +198,7 @@ func test_the_credits_read_in_english() -> void:
 	add_child_autofree(screen)
 	screen.show_credits(load(CREDITS) as ArtCredits)
 	assert_eq(_wrong_on(screen), "", "no Spanish on the credits")
-	assert_true(screen.list_texts()[0].begins_with("Licensed under CC BY 4.0"), screen.list_texts()[0])
+	assert_true(screen.list_texts()[1].begins_with("Licensed under CC BY 4.0"), screen.list_texts()[1])
 	var marked: int = 0
 	for text: String in screen.entry_texts():
 		assert_false(text.contains(", de ") or text.contains("(modificado)"), text)

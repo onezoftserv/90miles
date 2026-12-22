@@ -4,7 +4,7 @@
     python3 -I tools/build/build.py --for android
 
 writes build/90-millas-<version>-windows.zip: one folder with the program (nothing to install, no
-Godot needed), LEAME.txt and the licences. It builds the last commit, never the files being edited,
+Godot needed), LEAME.txt, LICENCIA.txt (what a player may do with it) and other people's licences. It builds the last commit, never the files being edited,
 from a copy of it, so the checkout is left alone.
 
 The version is the project's own number and how many commits led to the one built, "0.1.863": the same
@@ -52,6 +52,8 @@ VERSION_LINE = re.compile(r'^config/version="([^"]*)"$', re.M)
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):", re.M)
 COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
+# What only the engine can write: the script that writes it and the name it gets in the zip.
+WRITTEN_BY_THE_GAME = {"credits_text.gd": "CREDITOS.txt", "engine_licence.gd": "Godot Engine.txt"}
 
 
 class BuildError(Exception):
@@ -177,15 +179,15 @@ def readme(version: str, commit: str) -> str:
     return text.replace("{version}", version).replace("{commit}", commit[:10])
 
 
-def licence_files(game: Path) -> dict[str, str]:
-    """The third-party licences a copy handed out must carry, by the name they get in the zip."""
-    found: dict[str, str] = {}
-    for path in sorted((game / "assets").rglob("*.txt")):
-        inside = path.relative_to(game / "assets").as_posix()
-        if path.name == "License.txt" or path.name.endswith("-OFL.txt"):
-            found[inside.replace("/", " - ")] = path.read_text(encoding="utf-8")
-    found["CREDITS.md"] = (game / "assets/CREDITS.md").read_text(encoding="utf-8")
-    return found
+def terms() -> str:
+    """What a player may do with the copy."""
+    return (Path(__file__).parent / "LICENCIA.txt").read_text(encoding="utf-8")
+
+
+def font_licences(game: Path) -> dict[str, str]:
+    """The fonts' licences, which must travel word for word, by the name they get in the zip. Everybody else is in
+    CREDITOS.txt; the License.txt files beside the art are the repository's own notes."""
+    return {path.name: path.read_text(encoding="utf-8") for path in sorted((game / "assets/fonts").glob("*-OFL.txt"))}
 
 
 def pack(target: Path, folder: str, program: Path, texts: dict[str, str]) -> None:
@@ -232,10 +234,12 @@ def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = Fal
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
         run_godot(godot, ["--path", "game", "--import"], folder, "the first import", strict=False)
         run_godot(godot, ["--path", "game", "--import"], folder, "the import")
-        shutil.copy(Path(__file__).parent / "engine_licence.gd", folder)
-        run_godot(godot, ["--path", "game", "-s", str(folder / "engine_licence.gd"), "--", str(folder / "godot.txt")], folder, "Godot's licence")
-        texts = {"LEAME.txt": readme(version, commit), "LICENCIAS/Godot Engine.txt": (folder / "godot.txt").read_text(encoding="utf-8")}
-        texts |= {f"LICENCIAS/{name}": text for name, text in licence_files(game).items()}
+        texts = {"LEAME.txt": readme(version, commit), "LICENCIA.txt": terms()}
+        for script, name in WRITTEN_BY_THE_GAME.items():
+            shutil.copy(Path(__file__).parent / script, folder)
+            run_godot(godot, ["--path", "game", "-s", str(folder / script), "--", str(folder / "written.txt")], folder, name)
+            texts[f"LICENCIAS/{name}"] = (folder / "written.txt").read_text(encoding="utf-8")
+        texts |= {f"LICENCIAS/{name}": text for name, text in font_licences(game).items()}
         for target in targets:
             preset, file = PROGRAMS[target]
             program = folder / target / file
