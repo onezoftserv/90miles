@@ -123,9 +123,14 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 			EffectData.Kind.APPLY_STATUS:
 				# cae-mal: the harm a draining status does is said: "veneno", or "A veces veneno" when
 				# it is a chance (raw fish). Visions keep their own words elsewhere.
-				if EffectApplier.DRAINING.has(effect.status):
+				# por-encima-de-lo-dicho: once, however many ways there are to it (raw fish and the red tide),
+				# and never one that can't happen to who eats it now (the Pescador's raw fish).
+				if EffectApplier.DRAINING.has(effect.status) and (actor == null or ConditionCheck.all_hold(effect.conditions, actor)):
 					var status: String = words.status_word(effect.status, locale)
-					(harms if brief else parts).append(words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status)
+					var harm: String = words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status
+					var told: PackedStringArray = harms if brief else parts
+					if not told.has(harm):
+						told.append(harm)
 	if cure_at >= 0:
 		var cured: String = _list(cures, words, locale)
 		if brief and cures.size() > 1:

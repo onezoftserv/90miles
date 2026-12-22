@@ -58,7 +58,7 @@ func test_the_lines_are_content_in_both_languages() -> void:
 	for meter: DataEnums.Meter in MeterVoice.METERS:
 		for threshold: int in tuning.thresholds:
 			var key := MeterVoice.key(meter, threshold)
-			assert_gte(lines.count(key), 3, "three or more variants for %s" % key)
+			assert_gte(lines.count(key), 8, "eight or more variants for %s" % key)
 			for nth: int in lines.count(key):
 				var line := lines.line_for(key, 0, nth)
 				assert_false(ids.has(line.id), "the id %s is used once" % line.id)

@@ -153,9 +153,8 @@ class TrackedTests(unittest.TestCase):
         # el-palo-arde the burning yard and the struck water; el-espejo-brilla the signal mirror.
         self.assertEqual(sorted(images), ["fx/compass_dial.png", "fx/compass_needle.png",
                                           "fx/espejo_senas.png", "fx/flare_burn.png",
-                                          "fx/hand_flame.png", "fx/leak_spurt.png", "fx/rain.png",
-                                          "fx/secret_glint.png", "fx/splash.png",
-                                          "fx/trail_marks.png", "sea/cardumen.png",
+                                          "fx/hand_flame.png", "fx/leak_spurt.png",
+                                          "fx/secret_glint.png", "fx/trail_marks.png", "sea/cardumen.png",
                                           "sea/crests.png", "sea/debris.png", "sea/debris_surf.png",
                                           "sea/flotsam_ring.png", "sea/golpe_de_mar.png", "sea/naufrago.png",
                                           "sea/palo_ardiendo.png", "sea/plank.png", "sea/rayo_en_el_mar.png",
@@ -179,12 +178,6 @@ class TrackedTests(unittest.TestCase):
                 png.write_png(pathlib.Path(scratch) / name, image)
                 with self.assertRaisesRegex(mood.MoodError, r"not one of its colours"):
                     mood.build({"pieces": [piece]}, scratch, palette.load_palette())
-
-    def test_the_rain_has_a_light_and_a_heavy_stage(self):
-        rain = png.read_png(palette.ART / "fx" / "rain.png")
-        light, heavy = rain.crop(0, 0, 64, 64), rain.crop(64, 0, 64, 64)
-        shares = [sum(1 for a in frame.pixels[3::4] if a) / 4096 for frame in (light, heavy)]
-        self.assertTrue(0 < shares[0] <= 0.12 < shares[1] <= 0.25, f"light {shares[0]:.0%}, heavy {shares[1]:.0%}")
 
 
 if __name__ == "__main__":

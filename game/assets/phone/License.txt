@@ -1,0 +1,5 @@
+Work: 90 Millas icon for phones
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: every PNG in this folder, drawn from game/assets/art/ui/app_icon.png by tools/art/phone_icon.py

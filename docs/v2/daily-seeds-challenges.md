@@ -1,8 +1,8 @@
 # v2: the daily run, shared seeds and challenges
 
-Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change when v2 starts (after v1 on Windows and 1.5 on Android). Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
+Plan of 2026-12-22. Nothing here is built (v2 comes after v1 on Windows and 1.5 on Android). The daily, the clave and the score list are written as ten OpenSpec changes, in the order of `docs/v2/README.md`; this plan was brought up to date with them, "What writing them settled" says where they moved from the first idea, and where the two still differ the change is right. The challenges have no change yet. Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
 
-**In short.** The daily needs no server and works alone and offline: every copy of the game turns the date into the same islands. The work that mattered most was the sea, which came out different for every player even with the same seed; since `la-misma-mar` (2026-12-22, in v1) the seed deals it too. Nothing has to change in v1; a few small things are worth doing there because they are cheap.
+**In short.** The daily needs no server and works alone and offline: every copy of the game turns the date into the same islands. The work that mattered most was the sea, which came out different for every player even with the same seed; since `la-misma-mar` (2026-12-22, in v1) the seed deals it too. Nothing has to change in v1.
 
 | | What it is for | Counts for your profile | Score table |
 | --- | --- | --- | --- |
@@ -20,29 +20,29 @@ The name is the ration shop's: today everybody gets the same.
 
 1. **Two trips a day**, dealt from the date: one alone, one for a group of 2 to 4. They are different islands, so whoever played alone at noon can play with friends at night knowing nothing. Seed: the first 32 bits of SHA-256 over `diario|<date>|solo` or `diario|<date>|grupo` (0 becomes 1).
 2. **The day turns at 07:00 UTC**, worked out from UTC seconds and never from the local calendar. That is 2 or 3 in the morning in Miami and Havana and 8 or 9 in Madrid. Midnight UTC, which the spec says today, is 7 or 8 in the evening in Miami and Havana, the hour people play. The screen counts down the hours left.
-3. **The date is the one the islands were dealt for**: when the trip starts alone, when the lobby opens in a group. On Steam the date comes from Steam's clock. Elsewhere it comes from the machine, which refuses a date older than the game or than the last daily played ("mira el reloj de la máquina"). A clock whose hour was corrected by hand can still be a day off near the turn, so the screen and the shared text always show the date. A guest whose date is not the host's is told in the lobby and spends no try.
-4. **Everybody starts the same.** Five things a player brings today stay home: the host's Experiencia (level 0 for all), what `RecuerdosKeeper.bring` brings (keepsakes, practice, recipes, boosts, known plants), the cross where you last died, the album's faster notes, and the oficio you chose. The day deals the oficio ("Hoy te tocó Músico"), a different one to each seat, never El Recomendado (the hard one you have to win). The host refuses what a client asks to bring (`CoopSession.request_carried`). Your look, your name and the comfort settings are yours.
-5. **One try counts.** It is spent when the trip starts, because a run given up is not counted anywhere today. Giving up ends it where it stands, and it counts like any other end. Once it has ended you can play the same trip again "por amor al arte": no score and no profile.
+3. **The date is the one the trip starts on**, alone and in a group: a lobby that waited past the turn gets the new day's trip before anybody leaves. On Steam the date comes from Steam's clock. Elsewhere it comes from the machine, which refuses only a date older than the islands themselves ("Tu reloj dice que hoy es 1 de enero de 2019. Ponlo en hora"). A clock whose hour was corrected by hand can still be a day off near the turn, so the screen and the shared text always show the date. A guest whose date is not the host's is told in the lobby, and their try is spent on the host's date, since those are the islands they will see.
+4. **Everybody starts the same.** Five things a player brings today stay home: the host's Experiencia (level 0 for all), what `RecuerdosKeeper.bring` brings (keepsakes, practice, recipes, boosts, known plants), the cross where you last died, the album's faster notes, and the oficio you chose. The date deals the oficio ("Hoy te tocó Músico") from a shuffled deck of the six, so alone it never repeats two days running, with a different one for each seat, never El Recomendado (the hard one you have to win). The host refuses what a client asks to bring (`CoopSession.request_carried`). Your look, your name and the comfort settings are yours.
+5. **One try counts.** It is spent when the trip starts, because a run given up is not counted anywhere today. Giving up ends it where it stands: that mile is the day's result, and for the profile it counts no more than giving up any run. Once it has ended you can play the same trip again "por amor al arte": no score and no profile.
 6. **It can be put down and gone on with**, because a phone rings and the power goes. It has a file of its own (`viaje-diario.cfg`, and one for a group), so it never pushes out your other trip. Going on begins the island again from its shore, and by then you know it, so:
    - the result says in how many sittings it was done ("en 3 tandas"), however it was closed: the menu, the window, the phone or the light going out;
    - playing it again "por amor al arte" stays shut until the counted try has ended;
-   - one gone on with after its day has turned goes on your month's page and not on the score table. An evening that runs past the hour in one sitting still counts.
+   - one gone on with after its day has turned, or after an update that dealt other islands, goes on your month's page and not on the score table. An evening that runs past the hour in one sitting still counts.
 7. **The whole trip, six islands.** The aim is 60 to 90 minutes for a person. Nobody has timed a person yet; the careful bot lands in about 37.
 8. **Plain from Sunday to Friday; Saturday brings one medida** (a challenge), the same for all, also for whoever has not opened them yet. Only those the run bot shows do not cut the trip by more than one island. No medida changes how the score is counted.
 9. **The daily can hold the secret cay**, the same for everybody. The score table, the shared text and the island count never tell.
 10. **It opens after your first finished run**, whatever its end, so nobody's first sight of the game is a race.
-11. **Being let go does not carry you.** Today a Médico or a Maestro with good Ánimo talks the coast guard into setting the party down on the next island with everything they hold. As the day may deal just that oficio, in a daily (and with Operativo nacional) they are set down on the island where they were caught, as the last island already does.
+11. **Being let go does not carry you.** Today a Médico or a Maestro with good Ánimo talks the coast guard into setting the party down on the next island with everything they hold. As the day may deal just that oficio, in a daily (and with Operativo nacional) they are set down on the island where they were caught, or at sea on the one they had left, as the last island already does.
 
 **What counts for the profile.** The first try earns what any run earns (Experiencia, points, practice, keepsakes); it brought nothing in, so it is as honest as a normal one. One thing needs care: `Herencia.keep` measures practice from what the profile would have brought, so in a daily it has to measure from nothing, or a veteran's practice is thrown away.
 
-**The month's page ("El mes").** Your results drawn as a stamped card, a square a day with its date in the corner and the mile stamped across it. A missed day is an empty square, not a punishment, and there are no streaks.
+**The month's page ("El mes").** Your results drawn as a stamped card, a square a day (seven a row from the 1st, not by weekdays) with its date in the corner and the mile stamped across it. A missed day is an empty square, not a punishment, and there are no streaks.
 
 **The text to share**, copied with one button; no server, no link, no island named:
 
 ```
-90 MILLAS · Lo que toca hoy, 14 mar · solo · serie 3
-Milla 52 de 90 · día 4 · Músico
-Papo, tiburón: «El tiburón tampoco tenía qué comer. En este mar nadie come completo.»
+90 MILLAS · Lo que toca hoy, 13 de marzo · solo · serie 3
+Milla 52, día 4 · Músico · en 3 tandas
+Papo: Murió (Tiburón de arrecife). «El tiburón tampoco tenía qué comer. En este mar nadie come completo.»
 ¿Quién es el último?
 ```
 
@@ -67,7 +67,7 @@ people     10 + companions ashore - players dead at the end, kept in 0..99; 10 f
 earliness  9_999 - world clock in 5-minute steps, never below 0 (34 days of world time)
 ```
 
-The player never sees that number. The row says "Milla 52, día 4" or "Llegó, día 6, con 2", and names an end that is neither: "Se quedaron, milla 52", "Devuelto, milla 88".
+The player never sees that number. The row says "Milla 52, día 4" or "Llegó, día 6, con 2 más", and names an end that is neither: "Se quedaron en el cayo, milla 52", "Devuelto, milla 88", "Abandonó en la milla 20".
 
 **The score record** (whole numbers, in this order): record layout, seed version, party size, landed, ending, world minutes, days, companions ashore, players dead, oficio, medida (0 for none), sittings. The profile keeps it with the date; a table takes it as the entry's extras.
 
@@ -85,7 +85,7 @@ The player never sees that number. The row says "Milla 52, día 4" or "Llegó, d
 ## Shared seeds: "La clave"
 
 - **Every run has a name of four words**, shown in the run menu and on the summary: `guagua mango chancleta bolero`. A list of 256 harmless words makes 4 words exactly 32 bits, so every seed has a name. Easy to say over the phone, and the same in both languages.
-- **"Tengo una clave"** on the new trip screen takes the four words, a whole pasted message, or any phrase at all (`PAN CON TIMBA` is a trip too). Capitals, accents and double spaces do not matter. Four words with one off the list are a slip and not a phrase: the game names the word it does not know and asks. The name for 0, which is no trip, opens 1.
+- **"Tengo una clave"**, in the oficio window alone and in the host's lobby with friends, takes the four words, a whole pasted message, or any phrase at all (`PAN CON TIMBA` is a trip too). Capitals, accents and double spaces do not matter. Four words with one off the list are a slip and not a phrase: the game names the word it does not know, offers the one it may be, and opens nothing. The name for 0, which is no trip, opens 1.
 - **It starts like the daily** (level 0, nothing brought), and you choose the oficio.
 - **It counts for nothing**: no Experiencia, points, keepsakes, looks, log or stamp. Keepsakes open from lifetime totals, so the run must leave the totals alone, and with them the album's kills and the cross. What you saw in the album and the notes you read stay.
 - **It never holds the secret cay**, or its words would go round in a day. The game does not say so.
@@ -115,7 +115,7 @@ What v2 adds:
 2. **Give island spawns their own dice** (`own_dice` already does it for four creatures) and leave the shared ones to movement. In a group, start them when the trip starts: the first island already runs while the lobby waits.
 3. **Deal the loose rolls** by run seed, seat, action and count, so your third cast on this island answers the same for everybody. Fishing and food poisoning first.
 4. **Use the seat, never the network id**, wherever players are put in order before a roll (lightning, the plane, the drone and five more): the ids are new on every connection.
-5. **A seed version** ("serie"), one whole number in one file, raised when an island, a crossing, a number that changes the difficulty or the version of Godot changes. A test keeps the hashes of a fixed list of seeds and fails when they move and the number does not; it runs on Linux and on Windows, and it covers the set pieces and the other places (about 45) that seed their dice with Godot's own `hash()`, not only the land. Neither half of `NetVersion` can do this: the stamp ignores number changes on purpose, and the version number changes with every build even when no island moved.
+5. **A seed version** ("serie"), one whole number in one file, raised when an island, a crossing, a number that changes the difficulty or the version of Godot changes. A card keeps the hashes of a fixed list of seeds. It is compared when a release is made and not in every pull request, because islands change every week and ten open pull requests must not fight over one file. Linux, Windows and Android each make theirs, and it covers the set pieces and the other places (about 45) that seed their dice with Godot's own `hash()`, not only the land. Neither half of `NetVersion` can do this: the stamp ignores number changes on purpose, and the version number changes with every build even when no island moved.
 6. **A run knows its kind** (normal, counted daily, "por amor al arte", clave), its date, its medidas and an id of its own. The host decides them, they travel in `world_state` and stay in the kept run, and every write to the profile asks the kind first. Today the seed is the run's identity (`Perfil.run_key`), so two windows playing the same daily would count as one run.
 7. **The kept daily holds** the furthest mile, the clock when it was gained and the number of sittings.
 8. **A look ahead.** Each release generates the next 90 days and the bot plays them, so a day that cannot be left is found before the players find it.
@@ -154,9 +154,9 @@ None of the difficulty is measured yet. The bot can measure the first four with 
 ## Alone, with friends, on a phone
 
 - **Alone and offline** everything works except the shared table, which waits.
-- **In a group** of 2 or more the host picks the daily on the title, before the lobby opens. Everybody's try is spent when the trip starts. If somebody in the lobby already played today's group trip, it says so and the trip is "por amor al arte" for all, because they know the way.
+- **In a group** of 2 or more the host picks the daily on the day's page, or in the lobby with everybody already in it. Everybody's try is spent when the trip starts. If somebody in the lobby already played today's group trip, it says so and the trip is "por amor al arte" for all, because they know the way; whoever had not been spends the day too, because after it they know it as well.
   - The row is the group's result, the same for all who started, dead or alive at the end. The size is the most who were aboard at once.
-  - Whoever joins halfway plays without a row, and their try is spent, because they have seen the islands. Whoever already played today's cannot join one that counts. Whoever dropped and comes back is still one of those who started.
+  - Whoever joins halfway plays without a row, and their try is spent, because they have seen the islands. Whoever already played today's cannot join one that counts. Whoever dropped and comes back is still one of those who started. A guest who leaves by the menu ends nothing: if they are not back before it ends, their day has no result.
 - **On a phone** the daily is the same trip with the same seed, and it can be put down and picked up. No Steam there: its own scores and the text to share. Google Play's own table is left out of v2: it is one more sign-in, it shows only Android players, and we found nothing that says whether it works in Cuba. Its day turns at 07:00 UTC like ours, so it can be added later.
 - **A price on Android would leave Cuba out**, and that is wider than the daily: [Google's list](https://support.google.com/googleplay/android-developer/answer/138294) (version of October 2023) lets people there download free apps and not buy any, nor pay inside one.
 - **PC and phone get the same islands only on the same series**, so a v2 update should reach both stores together.
@@ -181,30 +181,47 @@ One thing would need a server of ours: **one table for PC and phones together**.
 
 **Nothing.** v2 can keep the daily in a section of its own in `perfil.cfg`, which a v1 build carries through untouched. Two rules for v2: never raise the profile's `VERSION` for this (a v1 build would set the file aside and start empty), and put nothing new inside sections v1 already knows (it drops the keys).
 
-Worth doing in v1 because it is cheap, in this order:
+Four things were worth doing in v1 because they were cheap, and all four are in it since 2026-12-22:
 
-1. **Date, version, oficio, party size, level, length and mile in each log entry.** The only thing that cannot be recovered later: v1's runs will have none of it.
-2. **Seed the crossings** (point 1 above). It also makes the seed in a bug report repeat the bad crossing. Built: `la-misma-mar`.
-3. **The game's version in the kept run**, so an update can tell that the island under a kept run was drawn by another build.
-4. Two small faults found on the way, both from reading the code and not from playing: a shark killed this run opens Grandpa's knife one run late (`LibretaKeeper.close_run` checks keepsakes before the album adds its kills), and unknown plants avoid what is still lying from the island before (`Matas.furnish` runs before it is gone), so their cells can depend on what was picked up. The plants are mended in `la-misma-mar`.
+1. **Date, version, oficio, party size, level, length and mile in each log entry** (`la-bitacora-larga`). The only thing that could not be recovered later.
+2. **The crossings from the seed** (point 1 above, `la-misma-mar`). It also makes the seed in a bug report repeat the bad crossing.
+3. **The game's version in the kept run** (#514), so an update can tell that the island under a kept run was drawn by another build.
+4. **Two small faults found on the way**: a shark killed this run opened Grandpa's knife one run late (mended in `el-premio-en-la-mano`), and unknown plants avoided what was still lying from the island before, so their cells depended on what was picked up (mended in `la-misma-mar`).
 
 ## Scope of v2, in building order
 
 | # | Change | Size |
 | --- | --- | --- |
-| 1 | The rest of the same seed: spawns and loose rolls (the crossings are in v1, `la-misma-mar`) | S |
-| 2 | La clave: four words, a field to type them, copy and paste, the run's kind, the series and its test | M |
-| 3 | Lo que toca hoy. First, teach the bot the six oficios (it plays with none today) and deal only those that land about as often. Then the date, the equal start, one try, its own kept run, the month's page and the text; alone first, then the group | L |
-| 4 | La cola: the score record, the seam, your own list; Steam's row goes with the Steam change | S |
+| 1 | The rest of the same seed: `la-misma-suerte` (the crossings are in v1, `la-misma-mar`) | S |
+| 2 | La clave: `la-serie`, `que-viaje-es`, `la-clave` | M |
+| 3 | Lo que toca hoy: `soltar-no-es-llevar`, `el-oficio-que-te-toque`, `la-cuenta-del-viaje`, `lo-que-toca-hoy`, `lo-que-toca-al-grupo` | L |
+| 4 | La cola and the month's page: `la-cola-de-hoy`; Steam's row goes with the Steam change | M |
 | 5 | Las medidas: the mechanism with Operativo nacional and La venganza del cangrejo | M |
 | 6 | The other six, one small change each | S each |
 | 7 | Saturday's medida in the daily | S |
 
-If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
+1 to 4 are written, about 8,700 lines with tests and documents. If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
 
 **Not in v2:** a server of ours, Google Play's table, a weekly trip, a short daily, points for challenges, replays or ghosts.
 
-Texts that change when it is built: `endings-progression` "Seeds and dailies" (07:00 UTC; a daily's first try unlocks keepsakes, a typed seed does not) and "Challenges" (the list, the last bar); `secret-cay` (daily yes, typed seed no); `guardacostas-stealth` "Release at the next island" (not in a daily nor with Operativo); `docs/GAME_DESIGN.md` §14, "Seeded and daily runs earn Experiencia but do not spend it" (true for the daily only). The set piece called "La cola" becomes "La cola del pozo", as the HUD already calls it.
+Texts that change when it is built are in the ten changes, but for the challenges': `endings-progression` "Challenges" (the list, the last bar) and `guardacostas-stealth` "Release at the next island" (Operativo asks for the daily's rule).
+
+## What writing them settled
+
+The first idea, what the changes say, and why. All of it is in the text above already.
+
+| The first idea | Now | Why |
+| --- | --- | --- |
+| A test in CI fails when the deal moves and the series does not | The card is compared when a release is made | Every change of an island would edit one file that every other open pull request edits, to keep a promise nobody has made between two releases |
+| The oficio comes from the trip's seed | It comes from the date: a deck of six, shuffled again each round | With the seed, one day in six repeats the day before |
+| The clock is refused when it is older than the last daily played | Only when it is older than the islands | A machine that once woke up in 2035 would be locked out for years, and it protects nothing |
+| The date is fixed when the lobby opens | When the trip starts | A lobby can wait for hours |
+| A guest on another date spends no try | Theirs is spent on the host's date | Moving one clock, the same friends could play tomorrow's twice |
+| Giving up counts like any other end | It is a result, and counts for the profile no more than giving up any run | Or the first minute of a daily would be worth something, and of no other run |
+| Friends of somebody who already went play for the love of it | They do, and it spends their day | They could walk the six islands with a guide and then make them count |
+| One player can host the group's trip | It takes two to start | Alone it is a second try under a friendlier name |
+
+**One number for the owner's Duet chat:** with the dice of `la-misma-suerte` the sand flies come on the sandbar's first evening 6 times in 10, as their file says, and not nearly always, as today.
 
 ## The owner's choices
 
@@ -218,8 +235,8 @@ Each has a default, which is what gets built if nothing is said.
 
 | From | Taken | Left out |
 | --- | --- | --- |
-| Shattered Pixel Dungeon (`HeroSelectScene`, `Dungeon.initSeed`, `DungeonSeed`, `Rankings`) | A daily from the UTC day that cannot be typed (theirs is outside the typed range; ours is refused); the ranked try spent at the start; replays that count for nothing; a wrong clock locks it; any text is a seed; typed seeds unlock nothing | One mixed score with a multiplier for challenges; the daily only after a win; choosing the hero |
-| Brogue CE (`SeedCatalog.c`, the "dungeon version" string) | A seed version apart from the game's, and a catalogue checked in CI | Seeded and normal runs in one table; proving a run by replaying its keys (ours is real time and online) |
+| Shattered Pixel Dungeon (`HeroSelectScene`, `Dungeon.initSeed`, `DungeonSeed`, `Rankings`) | A daily from the UTC day that cannot be typed (theirs is outside the typed range; ours is refused); the ranked try spent at the start; replays that count for nothing; any text is a seed; typed seeds unlock nothing | One mixed score with a multiplier for challenges; the daily only after a win; choosing the hero; days locked for a clock that was ahead |
+| Brogue CE (`SeedCatalog.c`, the "dungeon version" string) | A seed version apart from the game's, and a catalogue compared by a machine when a release is made | Seeded and normal runs in one table; proving a run by replaying its keys (ours is real time and online) |
 | DCSS (`hiscores.cc`, separate score files for seeded games) | Seeded games kept apart; time counts only after how far you got | Points for everything |
 | Don't Starve Together (wiki: Lights Out, server presets) | A challenge is the normal game plus one rule, as data | No daily or seed found there to compare |
 | Other games' dailies | One counted try (Spelunky, Slay the Spire, Isaac); the same setup for all (Shovel Knight Pocket Dungeon); friends first (Slay the Spire 2, after its tables filled with impossible scores; it says a table for everybody will come back later); a result without spoilers (Wordle); the coming maps checked ahead (PEAK nearly shipped one with a campfire nobody could reach) | Unlimited tries (Dead Cells): here knowing where the water is wins the day |

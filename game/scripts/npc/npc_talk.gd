@@ -50,6 +50,9 @@ extends RefCounted
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
 const NEWS: StringName = &"noticias"
+## hablando-se-entiende (npcs-dialogue "Two companions talk"): the state with what this companion says to
+## the one named, and the other's answer (that line's `speaker_id` is the other).
+const EXCHANGE: String = "con_%s"
 ## Talk a role words with something to know in it: the news goes before it, not in its place.
 const TELLS: Array[StringName] = [&"waiting", &"demand", &"chat_paid", &"chat_bribed"]
 ## The prompt's words, with one %s for the NPC's name: talking, and handing over the favour.
@@ -301,6 +304,13 @@ func mark_told(line: DialogueLineData, key: int) -> void:
 ## se-corrio-la-bola: the place of `line` in the state `noticias` (a call over the head names it so).
 func news_index(line: DialogueLineData) -> int:
 	return _news_lines().find(line)
+
+
+## hablando-se-entiende: what this companion says to `other` and the answer; empty when it never opens with them.
+func exchange_with(other: StringName) -> Array[DialogueLineData]:
+	var none: Array[DialogueLineData] = []
+	var state := _state(StringName(EXCHANGE % other))
+	return state.lines if state != null else none
 
 
 ## se-corrio-la-bola: the talk `lines` with the news for `actor` in it, if there is any: in the place of the chat, before

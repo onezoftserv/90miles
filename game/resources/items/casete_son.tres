@@ -27,6 +27,7 @@ uses = Array[ExtResource("4_use")]([SubResource("Use_play")])
 granted_perks = Array[int]([4])
 unlock = 7
 unlock_ref_ids = Array[StringName]([&"musico"])
+try_from_island = 7
 unlock_hint_es = "Llega a tierra de músico."
 unlock_hint_en = "Reach land as a Músico."
 effect_es = "Pone un son sin músico, una vez al día."

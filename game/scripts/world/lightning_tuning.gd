@@ -49,8 +49,13 @@ const PATH: String = "res://resources/lightning_tuning.tres"
 ## Seconds the screen's flash takes to fade, and how white it starts.
 @export var flash_s: float
 @export var flash_alpha: float
-## Seconds between the crackle's two looks while a strike is marked.
+## Seconds the crackle's sparks stay before they jump, while a strike is marked.
 @export var crackle_step_s: float
+## el-tiempo-se-ve-venir: seconds the broken glow hangs after the bolt, seconds a scorched spot stays on
+## the ground, and its sheet (tools/art/storm.py).
+@export var glow_s: float
+@export var scorch_s: float
+@export var scorch: Texture2D
 ## Tiles from the viewed player within which the thunder plays at full; further, at the far level.
 @export var thunder_near_tiles: float
 

@@ -2,15 +2,17 @@ class_name LightningView
 extends Node
 ## los-rayos (art-pass "Lightning on screen", "The flash and the thunder"): how this peer sees and hears
 ## its island's lightning, from the keeper's `marked` and `fell` (the host's own strikes, a client's
-## from the host's messages). A marked strike is a crackle of sparks on the ground at its spot for the
-## whole tell; a fallen one is a jagged bolt from the top of the view down to the spot with a burst at
-## its foot, for the tuning's `bolt_s`. The jags come from the island and the strike's number, so every
+## from the host's messages). A marked strike is a crackle of sparks on the ground at its spot that closes
+## on it through the whole tell; a fallen one is a jagged bolt from the top of the view down to the spot,
+## for the tuning's `bolt_s`. The jags come from the island and the strike's number, so every
 ## peer draws the same bolt. Both are drawn on a layer above the night's darkness (NightDarkness, layer
 ## 1) and below the HUD (3), following the view, so the storm's dark never hides them. On the fall the
 ## whole view flashes white and fades (not with "Reducir destellos", which also holds the crackle
 ## and the bolt still in one pale colour) and the thunder cracks at once,
 ## at full near the viewed player and at the bank's far level away. Drawing and sound only: it writes
 ## nothing to the session, the keeper or the bodies.
+## el-tiempo-se-ve-venir: BoltArt draws the shapes; after the bolt a broken glow hangs for the tuning's
+## `glow_s`, and on land the foot throws up earth and leaves a scorched spot (ScorchMarks).
 
 const NAME: StringName = &"LightningView"
 ## Above NightDarkness (1), below the run's HUD (3), like KeyWestGlow.
@@ -21,13 +23,10 @@ const TOP_MARGIN_PX: float = 8.0
 ## Each step of a bolt climbs this many pixels (inclusive) and leans this many sideways.
 const STEP_PX := Vector2i(6, 10)
 const LEAN_PX := Vector2i(1, 3)
-## The crackle's ring, in pixels from the spot, and its sparks.
-const RING_PX: float = 8.0
-const SPARKS: int = 8
+## How long the foot of a bolt is drawn at most (its specks fall back by then).
+const FOOT_S: float = 0.5
 ## A mark never told its fall is dropped this long after its tell.
 const STALE_S: float = 1.0
-const WHITE := Color(1.0, 1.0, 1.0, 1.0)
-const PALE := Color(1.0, 0.95, 0.63, 1.0)
 
 var keeper: LightningKeeper = null
 var tuning: LightningTuning = null
@@ -40,6 +39,10 @@ var reduce_override: int = -1
 var marks: Dictionary[int, Dictionary] = {}
 ## The bolts being drawn: strike -> {point, left_s}.
 var bolts: Dictionary[int, Dictionary] = {}
+## What lasts longer than the bolt, its foot and its glow: strike -> {point, age_s, land}.
+var embers: Dictionary[int, Dictionary] = {}
+## The burnt spots on the ground.
+var scorches: ScorchMarks = null
 ## Seconds of the flash left, and how many flashes and thunders this view gave (tests read them).
 var flash_left_s: float = 0.0
 var flashes: int = 0
@@ -68,6 +71,11 @@ func bind(lightning: LightningKeeper) -> void:
 	_sky_layer.layer = LAYER
 	_sky_layer.follow_viewport_enabled = true
 	add_child(_sky_layer)
+	scorches = ScorchMarks.new()
+	scorches.name = &"Scorches"
+	scorches.sheet = tuning.scorch
+	scorches.stays_s = tuning.scorch_s
+	add_child(scorches)
 	_canvas = Node2D.new()
 	_canvas.name = &"Strikes"
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -93,7 +101,7 @@ func _process(delta: float) -> void:
 
 ## `delta` seconds of drawing: the crackles flicker, the bolts and the flash run out.
 func step(delta: float) -> void:
-	var drawing: bool = not marks.is_empty() or not bolts.is_empty()
+	var drawing: bool = not marks.is_empty() or not bolts.is_empty() or not embers.is_empty()
 	var tell: float = keeper.weather.warning_lead_s if keeper != null and keeper.weather != null else 1.5
 	for strike: int in marks.keys():
 		marks[strike]["age_s"] = float(marks[strike]["age_s"]) + delta
@@ -103,13 +111,16 @@ func step(delta: float) -> void:
 		bolts[strike]["left_s"] = float(bolts[strike]["left_s"]) - delta
 		if float(bolts[strike]["left_s"]) <= 0.0:
 			bolts.erase(strike)
+	for strike: int in embers.keys():
+		embers[strike]["age_s"] = float(embers[strike]["age_s"]) + delta
+		if float(embers[strike]["age_s"]) >= maxf(tuning.bolt_s + tuning.glow_s, FOOT_S):
+			embers.erase(strike)
 	if flash_left_s > 0.0:
 		flash_left_s = maxf(flash_left_s - delta, 0.0)
-	if _flash != null:
-		var share: float = flash_left_s / tuning.flash_s if tuning.flash_s > 0.0 else 0.0
-		_flash.visible = share > 0.0
-		_flash.color = Color(1.0, 1.0, 1.0, tuning.flash_alpha * share)
-	if (drawing or not marks.is_empty() or not bolts.is_empty()) and _canvas != null:
+		_show_flash()
+	if scorches != null:
+		scorches.step(delta)
+	if drawing and _canvas != null:
 		_canvas.queue_redraw()
 
 
@@ -159,9 +170,14 @@ func _on_marked(point: Vector2, strike: int) -> void:
 func _on_fell(point: Vector2, strike: int) -> void:
 	marks.erase(strike)
 	bolts[strike] = {"point": point, "left_s": tuning.bolt_s}
+	var land: bool = _on_land(point)
+	embers[strike] = {"point": point, "age_s": 0.0, "land": land}
+	if land and scorches != null:
+		scorches.add(point, _global(CoopSession.of(keeper) if keeper != null else null, point), strike)
 	if not reduces_flashes():
 		flash_left_s = tuning.flash_s
 		flashes += 1
+		_show_flash()
 	var level: float = 0.0 if _near_viewer(point) else bank.thunder_far_db
 	thunders.append(level)
 	_out().play_sfx(&"thunder", level)
@@ -187,39 +203,45 @@ func _out() -> Node:
 	return audio if audio != null else AudioManager
 
 
-# The canvas's drawing: every crackle and every bolt, in canvas space.
+# The flash's white over the view, for the seconds it has left: in the same frame as the bolt.
+func _show_flash() -> void:
+	if _flash == null:
+		return
+	var share: float = flash_left_s / tuning.flash_s if tuning.flash_s > 0.0 else 0.0
+	_flash.visible = share > 0.0
+	_flash.color = Color(1.0, 1.0, 1.0, tuning.flash_alpha * share)
+
+
+# Whether `point` (session space) is ground a bolt can burn: on an island, and not water. A crossing's
+# bolts leave their own marks (CrossingStrikeLook).
+func _on_land(point: Vector2) -> bool:
+	if keeper == null or keeper is SeaLightning:
+		return false
+	var session := CoopSession.of(keeper)
+	var body: PlayerBody = session.body(session.multiplayer.get_unique_id()) if session != null and session.is_inside_tree() else null
+	if body == null or body.terrain == null:
+		return false
+	return not TerrainQuery.is_water(body.terrain.terrain_at(Vector2i((point / TILE).floor())))
+
+
+# The canvas's drawing: every crackle, every bolt and what hangs on after it, in canvas space.
 func _draw_strikes() -> void:
 	var session := CoopSession.of(keeper) if keeper != null else null
 	var top_y: float = (_canvas.get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO).y - TOP_MARGIN_PX
+	var island: int = keeper.journey_index if keeper != null else 0
+	var tell: float = keeper.weather.warning_lead_s if keeper != null and keeper.weather != null else 1.5
+	var calm: bool = reduces_flashes()
 	for strike: int in marks:
-		var at: Vector2 = _global(session, marks[strike]["point"])
-		var phase: int = int(floorf(float(marks[strike]["age_s"]) / maxf(tuning.crackle_step_s, 0.01)))
-		for k: int in SPARKS:
-			var angle: float = TAU * float(k) / float(SPARKS)
-			var spark: Vector2 = (at + Vector2(cos(angle), sin(angle)) * RING_PX).round()
-			_canvas.draw_rect(Rect2(spark, Vector2.ONE), WHITE if (k + phase) % 2 == 0 and not reduces_flashes() else PALE)
-		_canvas.draw_rect(Rect2(at.round(), Vector2.ONE), PALE)
+		BoltArt.draw_mark(_canvas, _global(session, marks[strike]["point"]), bolt_seed(island, strike), float(marks[strike]["age_s"]), tell, tuning.crackle_step_s, calm)
+	for strike: int in embers:
+		var foot: Vector2 = _global(session, embers[strike]["point"])
+		var age_s: float = embers[strike]["age_s"]
+		if not calm and age_s >= tuning.bolt_s and age_s < tuning.bolt_s + tuning.glow_s:
+			BoltArt.draw_glow(_canvas, jags(foot, top_y, bolt_seed(island, strike)), strike, (age_s - tuning.bolt_s) / tuning.glow_s)
+		BoltArt.draw_foot(_canvas, foot, strike, age_s, bool(embers[strike]["land"]))
 	for strike: int in bolts:
-		var foot: Vector2 = _global(session, bolts[strike]["point"])
-		var line: PackedVector2Array = jags(foot, top_y, bolt_seed(keeper.journey_index if keeper != null else 0, strike))
-		# A bolt that falls above the top of the view has no jags on it (a lone point): only its burst,
-		# off the view too, is drawn.
-		if line.size() >= 2:
-			var left := PackedVector2Array()
-			var right := PackedVector2Array()
-			for p: Vector2 in line:
-				left.append(p + Vector2(-1.0, 0.0))
-				right.append(p + Vector2(1.0, 0.0))
-			_canvas.draw_polyline(left, PALE, 1.0)
-			_canvas.draw_polyline(right, PALE, 1.0)
-			_canvas.draw_polyline(line, PALE if reduces_flashes() else WHITE, 1.0)
-		var young: bool = float(bolts[strike]["left_s"]) > tuning.bolt_s * 0.5
-		var size: float = 3.0 if young else 5.0
-		var burst := Rect2(foot.round() - Vector2(floorf(size / 2.0), floorf(size / 2.0)), Vector2(size, size))
-		if young:
-			_canvas.draw_rect(burst, PALE if reduces_flashes() else WHITE)
-		else:
-			_canvas.draw_rect(burst, PALE, false, 1.0)
+		var line: PackedVector2Array = jags(_global(session, bolts[strike]["point"]), top_y, bolt_seed(island, strike))
+		BoltArt.draw_bolt(_canvas, line, strike, 1.0 - float(bolts[strike]["left_s"]) / maxf(tuning.bolt_s, 0.01), calm)
 
 
 static func _global(session: CoopSession, point: Vector2) -> Vector2:

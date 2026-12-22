@@ -10,6 +10,8 @@ of the zip is started as a player would start it, in a folder and with saves of 
 - another launch finds the name and the settings as they were left;
 - a solo run is cut by killing the program, over and over, and goes on each time with nothing given
   back; then it is left for later and given up from its menu;
+- after a kill the title says so, and the text a player would send ("Contar un fallo") tells the run that
+  was cut, with nobody's name in it;
 - a whole solo run is played by the run bot;
 - two programs play a co-op run together, one hosting and one joining (coop_full_run.gd).
 
@@ -93,7 +95,7 @@ class Copy:
         settings.unlink(missing_ok=True)
         if on:
             player = (HERE / "player.gd").as_posix()
-            settings.write_text('[application]\nrun/flush_stdout_on_print=true\n\n[autoload]\nPlayer="*%s"\n' % player, encoding="utf-8")
+            settings.write_text('[autoload]\nPlayer="*%s"\n' % player, encoding="utf-8")
 
     def start(self, name: str, *options: str, headless: bool = True, before: tuple[str, ...] = ()) -> tuple[str, subprocess.Popen]:
         env = dict(os.environ, APPDATA=str(self.saves), LOCALAPPDATA=str(self.saves), XDG_DATA_HOME=str(self.saves))
@@ -147,6 +149,7 @@ def cut(copy: Copy) -> None:
     said = copy.finish(copy.start("leave", "--do=leave"), 240)
     need(said, "BUILD done leave fails=0", "leave")
     goes_on("leave", said, last)
+    need(said, f"BUILD told {last[0]}", "leave")
 
 
 def goes_on(name: str, said: str, last: tuple[str, float] | None) -> tuple[str, float]:

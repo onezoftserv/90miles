@@ -7,9 +7,6 @@ extends Control
 
 const NODE_NAME: StringName = &"StormBar"
 const BAR_SIZE: Vector2 = Vector2(180.0, 6.0)
-## Where the tiger's bar stands (BossBar.TOP_PX): under the clock, journey and objective rows and
-## the libreta's card.
-const TOP_PX: float = 94.0
 const FONT_PX: int = 8
 
 var session: CoopSession = null
@@ -27,6 +24,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_to_group(BossBar.GROUP)
 
 
 func _process(_delta: float) -> void:
@@ -54,20 +52,26 @@ func step() -> void:
 	queue_redraw()
 
 
+## Where the bar is drawn on screen, as a boss's is; an empty rect while it does not show.
+func drawn_rect() -> Rect2:
+	return BossBar.rect_of(get_viewport_rect().size.x, line, BossBar.top_px(self, line)) if shown and is_visible_in_tree() else Rect2()
+
+
 func _draw() -> void:
 	if not shown:
 		return
 	var width: float = get_viewport_rect().size.x
 	var left: float = (width - BAR_SIZE.x) / 2.0
+	var top: float = BossBar.top_px(self, line)
 	var font: Font = get_theme_default_font()
 	if font != null:
-		_outlined(font, Vector2(left, TOP_PX - 2.0), title, HudStyle.CREAM)
-	var bar := Rect2(Vector2(left, TOP_PX), BAR_SIZE)
+		_outlined(font, Vector2(left, top - 2.0), title, HudStyle.CREAM)
+	var bar := Rect2(Vector2(left, top), BAR_SIZE)
 	draw_rect(bar.grow(1.0), HudStyle.OUTLINE)
 	draw_rect(bar, HudStyle.TRACK)
 	draw_rect(Rect2(bar.position, Vector2(BAR_SIZE.x * share, BAR_SIZE.y)), HudStyle.ALERT)
 	if font != null:
-		_outlined(font, Vector2(left, TOP_PX + BAR_SIZE.y + FONT_PX + 2.0), line, HudStyle.CREAM)
+		_outlined(font, Vector2(left, top + BAR_SIZE.y + FONT_PX + 2.0), line, HudStyle.CREAM)
 
 
 func _outlined(font: Font, at: Vector2, text: String, colour: Color) -> void:

@@ -1,0 +1,27 @@
+## ADDED Requirements
+
+### Requirement: Players in seat order before a die
+Where the host puts the players in order and then rolls which of them, or rolls for each in turn, the order SHALL be that of their seats (0 to 3, the host's first), and between two who hold one seat for a while, who joined first. The number a connection has SHALL decide nothing. These are the lightning, the plane, the drone and a scattered landing. With exactly 1 player there is nobody to order and nothing changes.
+
+#### Scenario: Two parties, one number
+- **GIVEN** two parties of three on the storm key with one run number, whose connections have other numbers, standing in the same places at the same moment
+- **WHEN** the lightning falls for the third time
+- **THEN** it falls on the player of the same seat in both
+
+#### Scenario: Solo
+- **GIVEN** one offline player on the storm key
+- **WHEN** the lightning falls
+- **THEN** it falls where it did before this change for the same run number and the same place
+
+### Requirement: The first island waits for the trip
+With a lobby open, the first island's creatures SHALL not be placed nor move until the trip starts, so that everybody finds the sandbar as its number laid it, however long the lobby took. A player who joins a trip under way finds it as it is. Alone there is no lobby and the creatures begin with the run, as before.
+
+#### Scenario: A slow lobby
+- **GIVEN** a host who waits 3 minutes for a friend, on a run number whose sandbar has a gull and sea grapes on the sand
+- **WHEN** the trip starts
+- **THEN** every sea grape is there
+
+#### Scenario: Solo
+- **GIVEN** one offline player who picks "Jugar solo"
+- **WHEN** the run starts
+- **THEN** the sandbar's creatures are placed on the first frame, as before

@@ -5,7 +5,8 @@ extends Node
 ##   --do=first    names the player, starts a solo run with the keyboard, walks, changes the settings, leaves
 ##   --do=second   another launch: the name and the settings are the ones left
 ##   --do=cut      begins a solo run, or goes on with the one kept, and is hurt until the program is killed
-##   --do=leave    goes on with the kept run, leaves it for later, goes on again and gives it up
+##   --do=leave    reads what "Contar un fallo" says of the launch that was killed, goes on with the kept
+##                 run, leaves it for later, goes on again and gives it up
 ##   --tests=ZIP --scene=RES   mounts the repository's test scripts and shows one of their scenes
 ##   --shot=PNG    saves the window after the walk
 ## Prints "BUILD PASS|FAIL <what>" and quits with 1 when anything failed.
@@ -121,7 +122,27 @@ func _cut(shell: GameShell) -> void:
 	_say(false, "the run goes on until it is cut (%.1f)" % tuning.every_s)
 
 
+# contar-un-fallo: the launch before this one was killed in a run, so the title says it and the text has it.
+func _report(shell: GameShell) -> void:
+	var title := shell.screen as TitleScreen
+	_say(title.status.visible and title.status.text == TitleScreen.CRASHED, "the title says the game closed suddenly")
+	shell.show_settings()
+	var ajustes := shell.screen as SettingsScreen
+	ajustes.open_report()
+	var told: String = ajustes.report_screen.text.text
+	var stood := RegEx.create_from_string("run: solo, seed (\\d+), island 1 ").search(told)
+	_say(stood != null, "the report tells the run that was cut")
+	print("BUILD told ", stood.get_string(1) if stood != null else "nothing")
+	var user: String = OS.get_environment("USERNAME" if OS.has_feature("windows") else "USER")
+	_say(not told.contains(NAME) and (user.length() < 3 or not told.contains("/%s/" % user) and not told.contains("\\%s\\" % user)), "nobody's name is in the report")
+	ajustes.report_screen.show_file = func(_path: String) -> void: pass
+	_say(ajustes.report_screen.keep(), "the report is saved as a file (%s)" % ajustes.report_screen.status.text)
+	shell.back_to_title()
+	_say(not (shell.screen as TitleScreen).status.visible, "the title says it once")
+
+
 func _leave(shell: GameShell) -> void:
+	_report(shell)
 	if not await _go_on(shell, shell.screen as TitleScreen):
 		return
 	var walked: float = await _walk(_body(shell))

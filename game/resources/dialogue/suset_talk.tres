@@ -222,10 +222,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_suset_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"suset_noticias_turbonada_b"
+speaker_id = &"suset"
+text_es = "¡Recreo! Nadie sale sin su pomo. El que lo traiga lleno tiene cinco puntos."
+text_en = "Recess! Nobody goes out without a bottle. Whoever brings it back full gets five points."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_suset_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"suset_noticias_neblina_b"
+speaker_id = &"suset"
+text_es = "Me dejaron la pizarra en blanco, y no la borré yo. ¿Quién me dice dónde 'tá el norte?"
+text_en = "Somebody left my board blank, and I'm not the one who erased it. Who can tell me where north is?"
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_suset_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"suset_noticias_caloron_b"
+speaker_id = &"suset"
+text_es = "Pregunta de examen: ¿qué se evapora primero, el charco o la maestra? Piénsalo en la sombra."
+text_en = "Exam question: which evaporates first, the puddle or the teacher? Think it over in the shade."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_suset_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"suset_noticias_acta_b"
+speaker_id = &"suset"
+text_es = "¿Ausencia por detención? Trae la planilla firmada y te la pongo justificada."
+text_en = "Absent due to detention? Bring me the signed form and I'll mark it excused."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_suset_noticias_murio"), SubResource("Line_suset_noticias_turbonada"), SubResource("Line_suset_noticias_neblina"), SubResource("Line_suset_noticias_caloron"), SubResource("Line_suset_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_suset_noticias_murio"), SubResource("Line_suset_noticias_turbonada"), SubResource("Line_suset_noticias_turbonada_b"), SubResource("Line_suset_noticias_neblina"), SubResource("Line_suset_noticias_neblina_b"), SubResource("Line_suset_noticias_caloron"), SubResource("Line_suset_noticias_caloron_b"), SubResource("Line_suset_noticias_acta"), SubResource("Line_suset_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")
