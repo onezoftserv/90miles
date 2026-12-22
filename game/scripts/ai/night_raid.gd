@@ -7,6 +7,8 @@ extends CreatureBrain
 ## (water, a lit fire's light, a beached raft), RETREAT home when it has bitten enough or the raid is
 ## called off. Home is `creature.nest`; a raider that got home is `gone` and the director removes it.
 ## It never enters water, so it never follows a player into the shallows.
+## rodear-la-balsa: its way is planned round a beached raft and the lights it may not enter, and one
+## called home that has no way there digs itself in where it is, so a raid always ends.
 ## creature-tells "Se cansan y se van": once it has its quarry in sight the march is a chase. A
 ## chase that outruns its leash, or whose player steps into the water, is given up: GIVE_UP (the
 ## tell), RETREAT to the nest, a rest there, and out again while the raid lasts. The raiders its
@@ -27,6 +29,8 @@ const ADJACENT_TILES: float = 1.5
 const HOME_TILES: float = 0.75
 const WANDER_RANGE_TILES: int = 3
 const WANDER_S: float = 3.0
+## rodear-la-balsa: a raider going home that stands still this long digs in.
+const DIG_IN_S: float = 8.0
 
 ## Host: the director released the wave.
 var released: bool = false
@@ -42,6 +46,9 @@ var bites: int = 0
 var _windup_s: float = 0.0
 var _wander_left_s: float = 0.0
 var _wander_goal: Vector2 = Vector2.ZERO
+var _still_s: float = 0.0
+# The world of this tick, for the way planned in it.
+var _world: CreatureWorld = null
 
 
 func names() -> Array[StringName]:
@@ -77,6 +84,7 @@ func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> b
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if gone:
 		return
+	_world = world
 	if not released:
 		enter(State.GATHER)
 		return
@@ -184,7 +192,51 @@ func _go_home(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if creature.position.distance_to(creature.nest) <= HOME_TILES * CreatureNav.TILE:
 		gone = true
 		return
+	var from: Vector2 = creature.position
 	follow_path(creature, world, world.nav.dry(), creature.nest, creature.data.speed_tiles_s, delta)
+	_still_s = _still_s + delta if creature.position.is_equal_approx(from) else 0.0
+	gone = _still_s >= DIG_IN_S
+
+
+# rodear-la-balsa: the way round what a raider may not step on. With no way round (the player is behind
+# the light, say) it is the straight one, and the raider stops at the edge.
+func _compute(grid: AStarGrid2D, from: Vector2i, to: Vector2i) -> void:
+	var shut: Array[Vector2i] = []
+	for cell: Vector2i in _guarded(grid):
+		if cell != from and cell != to and not grid.is_point_solid(cell):
+			grid.set_point_solid(cell)
+			shut.append(cell)
+	super(grid, from, to)
+	for cell: Vector2i in shut:
+		grid.set_point_solid(cell, false)
+	if _path.is_empty() and not shut.is_empty():
+		super(grid, from, to)
+
+
+# The cells of `grid` too near a beached raft, a lit fire or a lamp to walk through.
+func _guarded(grid: AStarGrid2D) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	if _world == null:
+		return found
+	for raft: Node2D in _world.rafts():
+		_add_round(found, grid, raft.global_position, _world.threat.raft_safe_tiles)
+	for fire: Node2D in _world.lit_fires():
+		_add_round(found, grid, fire.global_position, _world.light_radius_px() / CreatureNav.TILE)
+	for spot: LightSpot in RaidLights.holding(_world):
+		_add_round(found, grid, spot.global_position, spot.crab_radius_tiles)
+	return found
+
+
+# Half a tile more than `tiles`: a step from one cell to the next cuts the corner.
+static func _add_round(to: Array[Vector2i], grid: AStarGrid2D, centre: Vector2, tiles: float) -> void:
+	var reach: float = (tiles + 0.5) * CreatureNav.TILE
+	var middle: Vector2i = CreatureNav.cell_of(centre)
+	var span: int = ceili(tiles) + 1
+	for y: int in range(-span, span + 1):
+		for x: int in range(-span, span + 1):
+			var cell := middle + Vector2i(x, y)
+			if grid.is_in_boundsv(cell) and CreatureNav.center_of(cell).distance_to(centre) <= reach:
+				to.append(cell)
 
 
 # The player to go for: the quarry while it can be reached (alive, out of shelter, and carrying

@@ -20,6 +20,14 @@ func _raider(cell: Vector2i, released: bool = true) -> Creature:
 	return crab
 
 
+func _raft(cell: Vector2i) -> Raft:
+	var raft := RAFT_SCENE.instantiate() as Raft
+	raft.position = CreatureRig.center(cell)
+	add_child_autofree(raft)
+	raft.on_built(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
+	return raft
+
+
 func _in_water(crab: Creature) -> bool:
 	return TerrainQuery.is_water(rig.terrain.terrain_at(crab.cell()))
 
@@ -104,10 +112,7 @@ func test_solo_a_raider_caught_in_new_light_leaves_it_without_biting() -> void:
 
 
 func test_solo_standing_on_the_beached_raft_keeps_the_player_unbitten() -> void:
-	var raft := RAFT_SCENE.instantiate() as Raft
-	raft.position = CreatureRig.center(Vector2i(4, 15))
-	add_child_autofree(raft)
-	raft.on_built(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
+	var raft := _raft(Vector2i(4, 15))
 	var body := rig.player(Vector2i(4, 15))
 	body.inventory.add(&"coco", 2)
 	var crab := _raider(Vector2i(1, 4))
@@ -166,6 +171,33 @@ func test_a_raider_called_home_goes_back_to_its_nest() -> void:
 	assert_eq(crab.state_name(), &"RETREAT")
 	assert_true((crab.brain as NightRaid).gone)
 	assert_eq(body.meters.health, 100.0)
+
+
+## rodear-la-balsa: the straight way home crosses the raft; it used to stand there until the raft left.
+func test_solo_a_raider_goes_round_a_beached_raft_out_and_home() -> void:
+	_raft(Vector2i(3, 12))
+	var body := rig.player(Vector2i(3, 22))
+	body.inventory.add(&"coco", 1)
+	var crab := _raider(Vector2i(3, 4))
+	rig.run(40.0)
+	assert_eq(body.meters.health, 97.0, "it came round and bit")
+	assert_true((crab.brain as NightRaid).gone, "and went home round it")
+	assert_lt(crab.position.distance_to(crab.nest), 16.0, "to the nest itself")
+
+
+## rodear-la-balsa: a fire that shuts the whole beach leaves no way home.
+func test_solo_a_raider_with_no_way_home_digs_in() -> void:
+	var body := rig.player(Vector2i(3, 28))
+	body.inventory.add(&"coco", 1)
+	var crab := _raider(Vector2i(3, 2))
+	rig.run(7.0)
+	rig.fire(Vector2i(3, 8))
+	(crab.brain as NightRaid).call_home()
+	rig.run(3.0)
+	assert_false((crab.brain as NightRaid).gone, "not at once")
+	rig.run(25.0)
+	assert_true((crab.brain as NightRaid).gone)
+	assert_gt(crab.position.y, CreatureRig.center(Vector2i(3, 8)).y, "it never crossed the light")
 
 
 func test_a_raider_without_the_hosts_world_does_nothing() -> void:
