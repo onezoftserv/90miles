@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
 [ext_resource type="Script" path="res://scripts/data/generator_data.gd" id="2_generator"]
 [ext_resource type="Script" path="res://scripts/light/light_kind.gd" id="3_light"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_lamp_light"]
 script = ExtResource("3_light")
@@ -28,6 +29,12 @@ night_flag = &"pescador_farol"
 exhaust = false
 lamp_offset = Vector2(0, -28)
 
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"campana_boya"
+gap_min_s = 6.0
+gap_max_s = 14.0
+
 [resource]
 script = ExtResource("1_poi")
 id = &"mastil_de_la_boya"
@@ -45,3 +52,4 @@ sign_es = "Pinta'o a brocha en el mástil: «PESCADOR. CANAL 68. SI TE VES BOTA'
 sign_en = "Brush-painted on the mast: \"FISHERMAN. CHANNEL 68. IF YOU'RE STRANDED, CALL.\" Underneath, in another hand: \"and whoever has no radio, shout loud.\""
 sign_look = &"boya"
 generator = SubResource("Resource_lamp")
+voice = SubResource("Resource_voice")

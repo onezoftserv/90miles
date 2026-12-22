@@ -32,6 +32,12 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 		if poi == null:
 			continue
 		var at: Vector2 = IslandLayout.cell_center(built.poi_cells[StringName(id)])
+		# cada-cayo-suena: what the place sounds like by itself. No fitting: it offers nothing.
+		if poi.stands and poi.voice != null:
+			var speaker := PlaceSpeaker.make(poi.voice)
+			speaker.name = PlaceSpeaker.NODE_NAME + id
+			speaker.position = at
+			session.add_child(speaker)
 		if is_well(poi):
 			var well := Well.new()
 			well.name = Well.NAME_PREFIX + id

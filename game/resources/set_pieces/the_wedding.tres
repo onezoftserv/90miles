@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 [ext_resource type="PackedScene" path="res://scenes/art/la_boda_look.tscn" id="5_look"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Effect_joy"]
 script = ExtResource("3_effect")
@@ -78,6 +79,11 @@ effects = Array[ExtResource("3_effect")]([SubResource("Effect_kiss")])
 outcome_es = "Un abrazo, dos besos, y cada cual pa' su balsa."
 outcome_en = "A hug, two kisses, and everyone back to their own raft."
 
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"fiesta"
+when_closed = true
+
 [resource]
 script = ExtResource("1_piece")
 description_es = "Dos balseros se casan en la playa antes de irse. En dos balsas distintas no se van, y solteros tampoco."
@@ -90,3 +96,4 @@ party_radius_tiles = 5.0
 id = &"the_wedding"
 name_es = "La boda"
 name_en = "The wedding"
+voice = SubResource("Resource_voice")

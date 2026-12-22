@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 [ext_resource type="PackedScene" path="res://scenes/art/la_cola_look.tscn" id="5_look"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Effect_turn"]
 script = ExtResource("3_effect")
@@ -96,6 +97,10 @@ refusal_en = "It takes a Maestro: these people don't listen to just anyone."
 outcome_es = "Pasaste lista, diste números y tomó to' el mundo. En la isla esto lleva tres reuniones."
 outcome_en = "You called the roll, gave out numbers and everybody drank. Back home this takes three meetings."
 
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"murmullo"
+
 [resource]
 script = ExtResource("1_piece")
 description_es = "Tres balseros hacen cola en el pozo. Nadie sabe quién la organizó, pero hay lista. El agua buena 'tá abajo."
@@ -109,3 +114,4 @@ holds_water_tiles = 2.0
 id = &"la_cola"
 name_es = "La cola"
 name_en = "The queue"
+voice = SubResource("Resource_voice")
