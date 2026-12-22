@@ -103,3 +103,27 @@ func test_a_radio_heard_from_far_off_silences_nobody() -> void:
 	assert_true(out.turn_taken(&"tune_reef"))
 	out.stop_run_loops()
 	assert_false(out.turn_taken(&"tune_reef"), "a run that ended leaves nobody's turn behind")
+
+
+# --- el-sueno-no-corre-la-musica: the ear's clock ---
+
+
+func test_the_ears_clock_does_not_run_with_the_world() -> void:
+	assert_almost_eq(EarClock.at_rate(0.6, 6.0), 0.1, 0.0001, "a sixth of the world's frame, at rest")
+	assert_almost_eq(EarClock.at_rate(0.1, 1.0), 0.1, 0.0001)
+	assert_almost_eq(EarClock.at_rate(0.1, 0.0), 0.1, 0.0001, "a stopped world divides nothing by nothing")
+
+
+func test_whoever_times_a_sound_asks_the_ears_clock() -> void:
+	const FOLDER := "res://scripts/audio"
+	var asked: int = 0
+	var paths: Array[String] = ["res://scripts/autoload/audio_manager.gd"]
+	for file: String in DirAccess.get_files_at(FOLDER):
+		if file.ends_with(".gd"):
+			paths.append(FOLDER.path_join(file))
+	for path: String in paths:
+		var code: String = FileAccess.get_file_as_string(path)
+		if code.contains("func _process(delta"):
+			asked += 1
+			assert_true(code.contains("EarClock.s(delta)"), "%s times what is heard by the world's clock" % path)
+	assert_gt(asked, 7)

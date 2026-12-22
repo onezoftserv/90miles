@@ -1,0 +1,2 @@
+### Whole-run review (2026-12-22)
+- [x] `por-encima-de-lo-dicho`: what fifty merges in a day left half drawn (2026-12-22), found by watching two whole runs shot by shot: "+20 Hambre" no longer covers what the player says, a food names its poison once and only when there is one, no bright strip under a bubble at night, the body no longer vanishes on a slow machine, nobody at sea talks about the bar flooding behind them, and no word is left alone on the landing's line

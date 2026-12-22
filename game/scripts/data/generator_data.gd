@@ -69,6 +69,9 @@ extends DataPart
 ## el-generador-suena: the one-shot heard near it as it starts, runs dry or is cut (the resort's
 ## `generator_cough`). Empty: silent.
 @export var cough_id: StringName = &""
+## la-candela-y-el-ciclon: the one-shot heard near it as it starts, over that cough (the dead lighthouse's lamp
+## coming back, a wick lamp catching). Empty: none.
+@export var started_id: StringName = &""
 
 
 ## Seconds of running a fuel item with `uses` uses left gives.

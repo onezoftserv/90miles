@@ -39,6 +39,9 @@ enum Phase {
 const TUNING: FadeTuning = preload("res://resources/fade_tuning.tres")
 # Frame times do not add up exactly: a phase ends this close to its length.
 const EPSILON_S: float = 0.0001
+# The widest a row of the libreta line gets, and the middle of the picture it stands on.
+const LINE_PX: float = 400.0
+const MIDDLE_PX: float = 320.0
 
 var tuning: FadeTuning = TUNING
 var phase: Phase = Phase.IDLE
@@ -146,9 +149,21 @@ func set_line(header: String, body: String) -> void:
 		return
 	header_label.text = header
 	text_label.text = body
+	_fit_rows()
 	if phase == Phase.HOLD:
 		_length_s = _phase_s + tuning.line_hold_s
 	_draw_state()
+
+
+# por-encima-de-lo-dicho: the rows as even as they go (lo-justo), so the last is not a word alone.
+func _fit_rows() -> void:
+	var font: Font = text_label.get_theme_font(&"font")
+	var font_px: int = text_label.get_theme_font_size(&"font_size")
+	# A Label counts the space after a row's last word.
+	var space: float = HudStyle.text_px(" ", font, font_px) + 1.0
+	var wide: float = ceilf(HudStyle.snug_px(text_label.text, LINE_PX - space, font, font_px) + space)
+	text_label.offset_left = roundf(MIDDLE_PX - wide / 2.0)
+	text_label.offset_right = text_label.offset_left + wide
 
 
 ## The line showing, or "".

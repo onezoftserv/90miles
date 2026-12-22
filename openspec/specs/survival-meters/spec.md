@@ -480,6 +480,8 @@ On a jump or a cure, every peer SHALL float a line from just above that body's h
 - a jump: its signed change and meter word in the meter's colour ("+15 Sed");
 - a cure: "Sin " and the status ("Sin sangrado").
 
+A line over a body on the picture SHALL be moved in when an end of it would fall off the side, so it is read whole in both languages; the lines of a body off the picture stay off it.
+
 Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same way with exactly 1 player, offline.
 
 #### Scenario: Solo coconut floats two lines
@@ -501,6 +503,11 @@ Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same 
 - **GIVEN** a solo player whose thirst is 0
 - **WHEN** health drains for 3 seconds
 - **THEN** nothing floats over them
+
+#### Scenario: Solo at the edge of the picture
+- **GIVEN** a solo player 2 px from the left or the right edge of the picture
+- **WHEN** a line floats over them
+- **THEN** the whole line is on the view
 
 ### Requirement: Hurt cue on the body
 On a hit, every peer SHALL draw the hurt body white for one frame, then blink it for 0.6 s. A drain shows nothing on the body. The cue is drawing only: it writes no position, meter, synced value or input, and a run with every art node stripped plays the same. With "Reducir destellos" on, the blink is a steady red tint for the same 0.6 s. Solo shows it the same way with exactly 1 player, offline.
