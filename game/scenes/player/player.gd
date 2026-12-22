@@ -83,6 +83,9 @@ var hud_holds_interact: bool = false
 ## sin-apretar: this peer's HUD says so while what the local interact press began still goes on (a hold
 ## that fills, a site being built, a drag), so one press of it can stay down (PlayerInput.one_press).
 var hud_keeps_press: bool = false
+## suelta-al-caer: and that it is work that lasts as long as the button (a paddle, a drag, a fish on the
+## line), not a hold that fills and is done.
+var hud_press_lasts: bool = false
 ## The run menu is open on this peer in co-op (coop-networking "Pause", run-menu design D2): the
 ## local intent moves, runs and interacts with nothing, and keeps the last intent's crouch.
 var menu_holds_input: bool = false
@@ -315,6 +318,11 @@ func _on_free_handle_used(by: Node) -> void:
 func set_downed(value: bool) -> void:
 	downed = value
 	model.reset()
+	if value:
+		# suelta-al-caer: whoever goes down lets go at once. A dropped player's body steps no more, so
+		# nothing else would take its press off the teammate it dragged.
+		interaction_hold.cancel(self)
+		_interact_was_held = false
 	# A captive (dropped while led or sitting in the dinghy) is nobody's to drag away.
 	drag_handle.enabled = value and not captive
 	if not value and not captive:

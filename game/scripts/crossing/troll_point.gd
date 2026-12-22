@@ -21,6 +21,8 @@ const NEAR_PX: float = 10.0
 const BAR_SIZE: Vector2 = Vector2(16.0, 2.0)
 ## Under the riders, over the deck.
 const LINE_Z: int = -18
+## suelta-al-caer: how long past the cast's own hold its press waits for the host's answer.
+const ANSWER_S: float = 0.5
 
 var crossing: Crossing = null
 var troll: CrossingTroll = null
@@ -58,9 +60,15 @@ func prompt_target(_by: Node, _locale: String) -> String:
 	return ""
 
 
-## sin-apretar: the reeling lasts while there is a fish on.
-func lasts_while_held(by: Node, _held_s: float) -> bool:
-	return usable_by(by)
+## sin-apretar: the reeling lasts while there is a fish on. suelta-al-caer: a line that parted is aboard
+## again and could be cast, but the press that reeled is over.
+func lasts_while_held(by: Node, held_s: float) -> bool:
+	if not usable_by(by):
+		return false
+	if troll.state != CrossingTroll.State.IN:
+		return true
+	var since_cast_s: float = held_s - troll.tuning.cast_hold_s
+	return since_cast_s >= -InteractionHold.TOLERANCE_S and since_cast_s < ANSWER_S
 
 
 func release(by: Node) -> void:

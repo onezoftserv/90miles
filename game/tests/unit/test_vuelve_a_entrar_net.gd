@@ -57,3 +57,24 @@ func test_a_silent_host_is_said_and_the_player_waits() -> void:
 	mine.intent.direction = Vector2.LEFT
 	var from: float = host.session.body(peer).position.x
 	assert_true(await shells.wait(func() -> bool: return absf(host.session.body(peer).position.x - from) > 4.0, SYNC_S), "he walks again on the host")
+
+
+# suelta-al-caer: ENet asks a silent host again after twice as long each time and can take over a minute to
+# give it up; the client's own game does after HOST_GIVEN_UP_S, and offers the way back.
+func test_a_host_silent_for_too_long_is_given_up() -> void:
+	shells.add_host("Yuni", func() -> int: return 7)
+	var papo := await shells.join_lobby("Papo")
+	assert_not_null(papo)
+	if papo == null:
+		return
+	assert_true(await shells.begin_run(), "in the run")
+	var mine := papo.session.body(shells.peer_id(papo))
+	await wait_seconds(0.5)
+	get_tree().multiplayer_poll = false
+	mine.net.silent_s = CoopSession.HOST_GIVEN_UP_S - 1.0
+	await wait_physics_frames(3)
+	assert_eq(papo.session.multiplayer.multiplayer_peer.get_connection_status(), MultiplayerPeer.CONNECTION_CONNECTED, "not a moment sooner")
+	mine.net.silent_s = CoopSession.HOST_GIVEN_UP_S
+	await wait_physics_frames(3)
+	get_tree().multiplayer_poll = true
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, 2.0), "the lost-connection screen")

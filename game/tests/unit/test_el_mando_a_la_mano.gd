@@ -88,6 +88,12 @@ func test_the_view_button_opens_the_map_and_b_puts_it_away() -> void:
 	await _tap(JOY_BUTTON_BACK)
 	assert_false(menu.visible, "and another goes on")
 	assert_false(get_tree().paused)
+	await _tap(JOY_BUTTON_BACK)
+	assert_true(menu.view is MapPage)
+	await _tap(JOY_BUTTON_B)
+	assert_false(menu.visible, "B goes on too")
+	await wait_physics_frames(3)
+	assert_false(shell.session.body(1).intent.crouch, "and is no crouch")
 
 
 func test_b_closes_the_crafting_list_and_the_player_does_not_duck() -> void:
@@ -223,3 +229,17 @@ func test_the_picked_names_show_at_once_and_are_kept() -> void:
 	await _open_shell()
 	assert_eq(shell.settings.pad_names, 1 + PLAYSTATION)
 	assert_eq(InputLabels.label_for(&"use_item", PAD), "□", "kept")
+
+
+func test_a_page_closed_with_b_leaves_the_title_on_the_button_that_opened_it() -> void:
+	await _open_shell()
+	for named: StringName in [&"Settings", &"Credits", &"Controls", &"Recuerdos"]:
+		(shell.screen as TitleScreen).focus_button(named)
+		await _tap(JOY_BUTTON_A)
+		await wait_process_frames(2)
+		assert_ne(shell.flow, GameShell.Flow.TITLE, "%s opens" % named)
+		await _tap(JOY_BUTTON_B)
+		await wait_process_frames(2)
+		assert_eq(shell.flow, GameShell.Flow.TITLE, "B closes %s" % named)
+		var focused: Control = shell.get_viewport().gui_get_focus_owner()
+		assert_eq(focused.name if focused != null else &"", named)

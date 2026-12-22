@@ -23,6 +23,8 @@ const RADIUS_PX: float = 56.0
 const SIDE_PX: float = 84.0
 ## Said under the open wheel.
 const TAP_HINT: String = "Un toque: señalar"
+## How long one press keeps the phrase a stick pointed at after the stick springs back.
+const KEEP_S: float = 1.5
 ## The selected phrase in the kit's sun yellow, the others in the HUD cream (hud-window-kit design D9).
 const SELECTED_COLOR: Color = HudStyle.SUN
 const IDLE_COLOR: Color = HudStyle.CREAM
@@ -36,6 +38,8 @@ var _hint: Label = null
 var _press: PressLatch = PressLatch.new()
 # Seconds the button has been held, or -1 while it is up.
 var _held_s: float = -1.0
+# Seconds since the stick last pointed at the phrase it left picked.
+var _since_stick_s: float = 0.0
 
 @onready var _slots: Control = $Slots
 
@@ -95,6 +99,18 @@ func aim(direction: Vector2) -> void:
 	_highlight()
 
 
+## suelta-al-caer: a frame of a gamepad's stick. With "Un toque en vez de mantener la tecla" the stick may
+## spring back before the press that picks: the phrase it pointed at stays KEEP_S, and then nothing is.
+func aim_stick(stick: Vector2, delta: float) -> void:
+	if slot_for(stick) >= 0:
+		_since_stick_s = 0.0
+	elif PlayerInput.one_press and selected >= 0:
+		_since_stick_s += delta
+		if _since_stick_s < KEEP_S:
+			return
+	aim(stick)
+
+
 ## Closes the wheel and returns the picked slot (-1 for none), emitting phrase_picked.
 func release() -> int:
 	var picked: int = selected
@@ -127,8 +143,10 @@ func _process(delta: float) -> void:
 		pointed.emit()
 	if not held:
 		_held_s = -1.0
-	if visible:
-		aim(_aim_direction())
+	if visible and _by_pad():
+		aim_stick(_stick(), delta)
+	elif visible:
+		aim((get_global_mouse_position() - global_position) / RADIUS_PX)
 
 
 # The run menu is open over the run (run-menu design D2): quick chat waits until it closes.
@@ -137,13 +155,20 @@ func _menu_open() -> bool:
 	return hud != null and hud.pause_menu != null and hud.pause_menu.visible
 
 
-func _aim_direction() -> Vector2:
+# suelta-al-caer: a pad's stick alone points for a pad. The mouse beside it rests somewhere too, and used to
+# pick what lay under it whenever the stick was at its centre.
+func _by_pad() -> bool:
+	var hud := get_parent() as RunHud
+	return (hud.device if hud != null else InputLabels.current) == InputLabels.Device.GAMEPAD
+
+
+func _stick() -> Vector2:
 	# Any connected gamepad: one plugged in after another is not device 0.
 	for device: int in Input.get_connected_joypads():
 		var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
 		if stick.length() >= DEAD_ZONE:
 			return stick
-	return (get_global_mouse_position() - global_position) / RADIUS_PX
+	return Vector2.ZERO
 
 
 func _highlight() -> void:
