@@ -2298,6 +2298,9 @@ func _remove_player(peer_id: int) -> void:
 	player_removed.emit(peer_id, last_position)
 	record_removed.rpc(peer_id, removed_name, cause)
 	_record_removal(peer_id, removed_name, cause)
+	# Nobody aboard has the name now: the same friend joins again under it.
+	roster.erase(peer_id)
+	_share_roster()
 	# Freed on the host; the spawner removes it on every client.
 	leaving.queue_free()
 
