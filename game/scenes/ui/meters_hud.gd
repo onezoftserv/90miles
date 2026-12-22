@@ -201,6 +201,8 @@ func step(delta: float) -> void:
 		if shown_meters != null:
 			jumped = _sort(bar, shown_meters, delta) or jumped
 			_step_trend(bar, shown_meters, delta)
+			if bar.meter == DataEnums.Meter.HEALTH:
+				bar.show_owed(shown_meters.health_owed)
 		bar.step(delta)
 	if jumped:
 		_cue(&"use_done")

@@ -22,6 +22,7 @@ loss_color = Color(0.85098039, 0.34117647, 0.38823529, 1)
 shake_px = 1.0
 shake_s = 0.2
 glow_linger_s = 1.0
+owed_color = Color(0.4, 0.2235294, 0.19215686, 1)
 glow_color = Color(0.6745098, 0.19607843, 0.19607843, 1)
 gain_hold_s = 0.6
 gain_fade_s = 0.4

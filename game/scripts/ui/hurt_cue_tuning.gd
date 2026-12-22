@@ -43,6 +43,8 @@ extends Resource
 @export var shake_s: float = 0.2
 ## The drain glow stays this long after the last loss.
 @export var glow_linger_s: float = 1.0
+## aviso-a-tiempo: the part of the Salud fill the drains on the body will still take.
+@export var owed_color: Color = Color(0.27, 0.16, 0.24)
 @export var glow_color: Color = Color(0.75, 0.12, 0.1, 0.85)
 ## A gained slice holds this long, then blends into the fill over gain_fade_s.
 @export var gain_hold_s: float = 0.6

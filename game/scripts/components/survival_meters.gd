@@ -284,6 +284,10 @@ var burn_left_s: float = 0.0
 var stung_left_s: float = 0.0
 ## cuenta-regresiva: seconds of poison (POISON) left, 0 while not poisoned or poisoned until cured. Synced.
 var poison_left_s: float = 0.0
+## aviso-a-tiempo (survival-meters "The health still to be lost"): the whole points of health that
+## what is on this body now will still take (bleeding, bad food, a burn, a loss spread over time) if
+## nothing changes. The host writes it each tick; it is synced, so every peer's Salud bar shows it.
+var health_owed: float = 0.0
 ## cuenta-regresiva: the poison's time when it last started (a new dose sets it to the time left after the
 ## dose), the "Envenenao" bar's full length; 0 while not poisoned. Poison has no tuned time, so the
 ## bar needs it. Synced.
@@ -796,6 +800,25 @@ func _write_bleeding_left() -> void:
 	poison_left_s = _status_left_s.get(DataEnums.Status.POISON, 0.0)
 	if not has_status(DataEnums.Status.POISON):
 		poison_span_s = 0.0
+	health_owed = _owed()
+
+
+# What the drains on the body still take: bleeding and the draining statuses stop at the floor, as
+# `_bleed` and `_drain_statuses` do (one with no time runs down to it); a loss spread over time does not.
+func _owed() -> float:
+	if dead or downed:
+		return 0.0
+	var drained: float = 0.0
+	if has_status(DataEnums.Status.BLEEDING):
+		drained += tuning.bleeding_health_per_s * _status_left_s.get(DataEnums.Status.BLEEDING, INF)
+	for status: int in _status_drain_per_s:
+		if has_status(status as DataEnums.Status):
+			drained += _status_drain_per_s[status] * _status_drain_left_s.get(status, INF)
+	drained = minf(drained, maxf(health - tuning.bleeding_floor, 0.0))
+	for change: MeterOverTime in _timed:
+		if change.meter == DataEnums.Meter.HEALTH and change.rate_per_s < 0.0:
+			drained -= change.left()
+	return roundf(minf(drained, health))
 
 
 ## Host, empapao: sets how wet the player is (held to 0..`soak.wet_max`) and the SOAKED status with

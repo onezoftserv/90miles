@@ -259,6 +259,16 @@ static func sea_closed_lines(run_session: CoopSession, words: HudText, locale: S
 	return shown
 
 
+## aviso-a-tiempo (inventory-hud "The launch's strength warning"): the line any launch prompt adds while
+## `player` has less energy than the crossing tuning's `launch_tired_below`: at sea a fall costs energy and
+## a swimmer with none is lost. It never refuses the launch.
+static func tired_lines(player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if player != null and player.meters != null and player.meters.energy < CrossingTuning.standard().launch_tired_below:
+		shown.append(words.line(&"launch_tired", locale))
+	return shown
+
+
 ## la-jefa-avisa: the line a raft's launch prompt adds while el tigre hunts within earshot of the
 ## raft, so a launch now would carry her pass at sea (TigerHunt.rammer). It never refuses the launch.
 static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -492,6 +502,7 @@ func tick(delta: float) -> void:
 	if raft != null and target == raft.interactable:
 		shown.append_array(raft_lines(raft, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
+		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
 		shown.append_array(companion_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, raft.global_position, body, session, text, _locale()))
 	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too;
@@ -501,6 +512,7 @@ func tick(delta: float) -> void:
 		# el-bote-amarrado: on the storm key a carrier waits out the hurricane as the raft does, and says so.
 		shown.append_array(sea_closed_lines(session, text, _locale()))
 		shown.append_array(route_launch_lines(sighting.route, body, session, text, _locale()))
+		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(companion_lines(sighting.route, sighting.global_position, body, session, text, _locale()))
 	# rutas-claras: a carrier being tended says what the step under way still takes.
 	if sighting != null:

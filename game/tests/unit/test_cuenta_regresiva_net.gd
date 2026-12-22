@@ -50,6 +50,7 @@ func test_a_clients_hud_counts_down_the_hosts_sting_and_poison() -> void:
 	hud.step(0.1)
 	assert_true(stung_row.visible, "the client's HUD says Picao")
 	assert_true(poisoned_row.visible, "and Envenenao")
+	assert_true(await wait_until(func() -> bool: return own.meters.health_owed == on_host.meters.health_owed and own.meters.health_owed > 9.0, TIMEOUT_S), "aviso-a-tiempo: and what the poison still takes")
 	assert_gt(stung_row.fill_ratio(), 0.9)
 	assert_gt(poisoned_row.fill_ratio(), 0.9)
 	# 20 s on the host: the client's bars follow.
