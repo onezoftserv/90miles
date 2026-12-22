@@ -138,8 +138,8 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"dayana_chat_4"
 speaker_id = &"dayana"
-text_es = "Si te muerde algo, no lo chupes, que eso es de película. Me lo traes a mí."
-text_en = "If something bites you, don't suck it, that's from the movies. Bring it to me."
+text_es = "Si te muerde algo, no lo chupes, que eso es de película. Pa'l veneno, noni; la herida me la dejas a mí."
+text_en = "If something bites you, don't suck it, that's from the movies. For venom, noni; the wound you leave to me."
 emotion = 5
 
 [sub_resource type="Resource" id="State_chat"]
