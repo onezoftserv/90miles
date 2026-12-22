@@ -377,6 +377,11 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `te-esperan` (2026-12-22): a player still up reads that friends rest and wait for them, and the sleepers read who is missing. Tests in `test_rest_and_sleep_net.gd` (2 players) and `test_la_espera.gd` (1 alone)
 - [x] `la-marea-avisada`: on the last bar and the buoy the player says on landing that the tide is rising, the weather window counts the time the ground has left, and a step that comes behind a screen is told after it (2026-12-22)
 - [x] `pa-donde-queda`: what a player says on landing names the way to the place it speaks of, one of eight, and the lived-in lighthouse and the family's storm cay say theirs too (2026-12-22)
+- [x] `cada-cayo-su-nombre`: each shape of the reef has a name and a line on landing that says which way its empty raft lies (2026-12-22); the conch-shaped reef, which no run ever had, is dealt to island 5
+- [x] `cada-cosa-sirve`: every item does something and says it on its card, held by a test that reads the whole catalog; expired pills can be swallowed, bicycle tubes join with a cloth, a tire is cut into sandals in hand, one conch horn is enough, the ration book is tinder; the run bot counts every item laid, taken, spent and left (2026-12-22)
+- [x] `cada-uno-en-su-lao`: the two crews of balseros camp 12 tiles from everyone, Yoyo waits on the fourth island's reef, and a reef's wrecked raft is its empty raft (2026-12-22)
+- [x] `que-te-vean`: the fishing boat passes at noon too and sees a mirror under a clear sky; the conch horn in hand stops it for sure and is heard by every player near, and by the guard (2026-12-22)
+- [x] `una-vez-por-viaje`: the reefs' scenes are met once a run (2026-12-22): seven new ones (the bus stop, the billboard, the tray antenna, the straw militiaman, the sea bicycle, the refrigerator, the hut of the bad weather), nine dealt to the run's reefs with none twice, and one blue hole a run at most
 
 ## 6. Milestone D — Threats and stealth
 
@@ -686,6 +691,12 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `seguir-juntos` (2026-12-22): the host can leave a co-op run ("Guardar y salir") or lose it to a crash and go on with it another day; each friend who joins, then or later, takes back their own part, and the dead stay dead (`PartySave`)
 - [x] `suelta-al-caer` (2026-12-22): one press instead of a hold tried between two programs, and whole runs with a gamepad alone. Fixed what they showed: whoever drops lets go of the teammate they dragged, a press that comes just after the work ended starts nothing, a parted line ends its press, a client gives a silent host up after 30 s, the quick-chat wheel follows only the stick on a gamepad, the map closes back to play, the title's pages give the focus back, and "Mantén [E] apretá." shows only for work that waits for the button. Hand checks `one_press_coop` and `pad_run`. Tests `test_suelta_al_caer.gd` (1 player)
 - [x] `el-corte-en-windows` (2026-12-22): every build is also killed five times in the middle of a solo run on Windows, and must go on with it each time
+- [x] `aguanta-ahi` (2026-12-22): "Hold on!" no longer unties a tied rider before a swell, and a rider who holds on is told not to let go until it passes
+- [x] `donde-da-pie` (2026-12-22): a player out of energy in the shallows stands and wades instead of being carried out to sea
+- [x] `la-borda` (2026-12-22): a walk stops at the raft's edge, and only pushing on steps into the sea
+- [x] `lo-que-si-puedes` (2026-12-22): with a full bag, a log on the ground no longer keeps the button from building the raft
+- [x] `primero-remienda` (2026-12-22): on landing with a broken raft the goal says to mend it, and the raft's list opens on the mend
+- [x] `rodear-la-balsa`: a raid crab goes round a beached raft, a fire or a lamp instead of standing before it for good, and one with no way home digs in, so a raid always ends (2026-12-22)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -748,6 +759,12 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [ ] A written target for the novice with everything carried, measured by every change to the difficulty (the drop from 14 to 0 went unseen for nine days)
 - [x] `lo-que-si-hay` (`docs/reviews/2026-12-22-companions-quests-endings-review.md`, findings 4 and 5): Ramón asks for his traps only where they lie, and the aloe Dayana asks for grows near her (2026-12-22)
 - [x] `nadie-falta` (`docs/reviews/2026-12-22-companions-quests-endings-review.md`, finding 3): everyone who came along has a page in the ending the run gets, arrived, lost or on the cutter's deck (2026-12-22)
+- [x] `lo-que-me-pidieron` (`docs/reviews/2026-12-22-companions-quests-endings-review.md`, finding 2): the libreta keeps what people asked and still need, with how much of it is carried (2026-12-22)
+- [x] `piedra-al-frente`: a rock or debris on the vessel's course is called with the way to paddle, a rock that hit says so, and the paddle is the first job free hands hear of (2026-12-22)
+- [x] `por-que-vinieron`: the patrol boat's loudhailer says what it is answering (smoke, noise, a swimmer...), and the act read at a capture says how the party was found (2026-12-22)
+- [x] `que-no-te-pase`: a death on the summary says what to do about it next time, and the creatures that kill most have their own one-liners (2026-12-22)
+- [x] `sin-que-te-vea`: a weapon's card says its hit, its hit on a creature that has not seen you, its reach and whether it leaves it bleeding (2026-12-22)
+- [x] `vente-conmigo` (`docs/reviews/2026-12-22-companions-quests-endings-review.md`, finding 1): a companion asks before joining, "Vente conmigo" or "Todavía no"; nobody joins by being talked to (2026-12-22)
 
 ### Designed, never listed (added 2026-12-22)
 
