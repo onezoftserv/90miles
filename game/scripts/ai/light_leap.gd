@@ -4,7 +4,9 @@ extends CreatureBrain
 ## station off the vessel's side. For every minute (ROLL_S) the raft's stove burns aboard it rolls
 ## `attack_chance_per_min`; a hit sends it in a LEAP at the fire for `windup_s`, and at the end of
 ## it the rider aboard or tied nearest the fire, if within FIRE_REACH_TILES of it, takes `damage`.
-## Then it lurks again. With day come (a phase not in its `active_phases`) it is GONE within
+## Then it lurks again. detalles-de-la-fauna: while a rider aboard holds a lit light (a torch, the
+## chismosa) farther than FIRE_REACH_TILES from the fire, the leap goes at that light instead, passes
+## over the rail and hits nobody. With day come (a phase not in its `active_phases`) it is GONE within
 ## LEAVE_S. No fire aboard at night is the counter. It never touches the vessel. Off a crossing it
 ## does nothing.
 
@@ -24,6 +26,10 @@ const EPSILON_S: float = 0.0001
 ## How many rolls it has taken and how many leaps landed on a rider (tests read them).
 var rolls: int = 0
 var hits: int = 0
+## How many leaps a light held away from the fire drew off.
+var decoyed: int = 0
+var _to: Vector2 = Vector2.ZERO
+var _drawn_off: bool = false
 var _lit_s: float = 0.0
 var _leap_s: float = 0.0
 var _gone_s: float = 0.0
@@ -54,16 +60,22 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 				if world.rng.randf() < creature.data.attack_chance_per_min:
 					_from = creature.position
 					_leap_s = 0.0
+					var bearer := decoy(crossing, world)
+					_drawn_off = bearer != null
+					_to = bearer.global_position if _drawn_off else fire_spot(crossing)
 					enter(State.LEAP)
 					break
 		State.LEAP:
 			_leap_s += delta
 			var tell_s: float = maxf(creature.data.windup_s, EPSILON_S)
 			var t: float = clampf(_leap_s / tell_s, 0.0, 1.0)
-			creature.position = _from.lerp(fire_spot(crossing), t)
+			creature.position = _from.lerp(_to if _drawn_off else fire_spot(crossing), t)
 			creature.windup = t
 			if _leap_s + EPSILON_S >= tell_s:
-				_land(creature, world)
+				if _drawn_off:
+					decoyed += 1
+				else:
+					_land(creature, world)
 				enter(State.LURK)
 		State.GONE:
 			_gone_s += delta
@@ -94,6 +106,26 @@ static func target(crossing: Crossing, world: CreatureWorld) -> PlayerBody:
 			continue
 		var d: float = body.global_position.distance_to(spot)
 		if d <= best_d:
+			best_d = d
+			best = body
+	return best
+
+
+## detalles-de-la-fauna: the rider aboard or tied who holds a lit light away from the fire, more than
+## FIRE_REACH_TILES from it (the farthest when several do); null with none.
+static func decoy(crossing: Crossing, world: CreatureWorld) -> PlayerBody:
+	var lights := LightKeeper.of(crossing.session())
+	if lights == null:
+		return null
+	var spot: Vector2 = fire_spot(crossing)
+	var best: PlayerBody = null
+	var best_d: float = FIRE_REACH_TILES * CreatureNav.TILE
+	for body: PlayerBody in world.players():
+		var rider_state: Crossing.Rider = crossing.rider_state(crossing.peer_of(body))
+		if rider_state != Crossing.Rider.ABOARD and rider_state != Crossing.Rider.TIED:
+			continue
+		var d: float = body.global_position.distance_to(spot)
+		if d > best_d and lights.carried_kind(body) != null:
 			best_d = d
 			best = body
 	return best

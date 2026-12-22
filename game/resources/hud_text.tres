@@ -465,6 +465,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"effect_cure": PackedStringArray("Cura %s", "Cures %s"),
 &"effect_delay": PackedStringArray("%s a los %d s", "%s after %d s"),
 &"effect_give": PackedStringArray("Da %s", "Gives %s"),
+&"effect_more": PackedStringArray(" y más", " and more"),
 &"effect_noise": PackedStringArray("Hace ruido", "Makes noise"),
 &"effect_over": PackedStringArray("%s en %d s", "%s over %d s"),
 &"effect_revive": PackedStringArray("Levanta", "Revives"),

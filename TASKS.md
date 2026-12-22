@@ -661,7 +661,7 @@ The audit of 2026-12-22 read every table of the design docs against `game/resour
 - [x] Found texts: Ramón's libreta, Yunior's school notebook, *La lista*, the tour boat's menu board (`docs/ITEMS.md` "Found texts"); handwritten in v1; `los-papeles-que-faltan` (2026-12-22)
 - [x] Fog as a weather: `la-neblina` (OpenSpec change, built 2026-12-22): Neblina comes in at dawn or nightfall for 2 minutes on six chains; 8 tiles of sight (`FogOverlay`); patrols, soldiers, searchlights and the cutter see nobody; lookouts and binoculars show nothing; no sun for the still and the rack; at sea sharks come by blood only. `test_la_neblina.gd` (1 player, offline), `test_el_faro_net.gd`. Left: a hand playtest
 - [x] The ordinary crocodile, with its grab, away from El Viejo's nest (`docs/BESTIARY.md` "Sea crocodile"): `el-cocodrilo` (OpenSpec change, built and archived 2026-12-22): one or two in the mangrove's channels, at night or in fog; the drag, the mash with a prompt, the death roll; crouch, fire or a thrown crab gets you past
-- [ ] Creature details: the aloe on a jellyfish sting, the remora at the fishing lines, the torch as the needlefish's decoy, the bloom seen early with Navegación, the scorpion in the boots
+- [x] Creature details (`detalles-de-la-fauna`): the aloe on a jellyfish sting, the torch as the needlefish's decoy, the bloom called early by a navigator. Dropped: the remora at the fishing lines (no line is left in the water on a crossing) and the scorpion in the boots (no boots, and no tell)
 - [ ] Hats and hairs unlocked in a run and kept by the install (`player-looks`)
 
 ## v2 (after the first release; decided by the owner on 2026-11-08)
