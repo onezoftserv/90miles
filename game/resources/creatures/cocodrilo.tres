@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/grab_data.gd" id="3_grab"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="4_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/cocodrilo_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_channels"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([2])
+chain_ids = Array[StringName]([&"mangrove_maze"])
+terrain = Array[int]([1, 2])
+zone_feature = 2
+count = Vector2i(1, 2)
+max_shore_distance_tiles = 1
+clear_poi_ids = Array[StringName]([&"esquife_varado"])
+clear_poi_tiles = 10
+own_dice = true
+
+[sub_resource type="Resource" id="Resource_drag"]
+script = ExtResource("3_grab")
+drag_speed_tiles_s = 1.0
+drags_to_deep_water = true
+max_duration_s = 6.0
+release_hits = 3
+release_window_s = 5.0
+solo_escape_chance_per_s = 0.5
+solo_escape_health_cost_per_s = 10.0
+spare_health = 15.0
+drag_end_damage = 20.0
+drag_end_bleeds = true
+
+[sub_resource type="Resource" id="Resource_crab"]
+script = ExtResource("4_counter")
+trigger = 2
+item_ids = Array[StringName]([&"crab_raw", &"crab_cooked", &"fish_raw", &"fish_cooked"])
+response = 1
+radius_tiles = 2.0
+
+[sub_resource type="Resource" id="Resource_fire"]
+script = ExtResource("4_counter")
+trigger = 9
+response = 5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"cocodrilo"
+name_es = "Cocodrilo"
+name_en = "Crocodile"
+sight_line_es = "Esos dos bultos en el agua me están mirando."
+sight_line_en = "Those two bumps in the water are looking at me."
+description_es = "Vive en los canales del manglar y no cree en fronteras. De día no se mete con nadie. De noche se queda hundío pega'o a la orilla, con los ojitos fuera, y al que pasa parao por al lao lo agarra y se lo lleva canal abajo."
+description_en = "It lives in the mangrove's channels and doesn't believe in borders. By day it bothers nobody. By night it lies sunk against the bank with only its eyes out, and whoever walks upright past it gets grabbed and hauled off down the channel."
+hint_es = "De noche, lejos del agua mansa, o agachao, o al lao de la candela. Tírale un cangrejo o un pescao: si hay uno ahí, sale, se lo come y te deja pasar un rato. Si te agarra, dale al botón como loco; tres golpes de un socio también lo hacen soltar."
+hint_en = "At night keep off still water, or go crouched, or stay by the fire. Throw it a crab or a fish: if one is there it comes out, eats it and leaves you a while to pass. If it grabs you, mash the button; three blows from a partner make it let go too."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 90
+speed_tiles_s = 2.0
+damage = 40.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 2.0
+domains = Array[int]([1, 2])
+behavior = 2
+disposition = 0
+visibility = 1
+active_phases = Array[int]([3])
+active_weather_ids = Array[StringName]([&"neblina"])
+retreat_time_s = 30.0
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_channels")])
+counters = Array[ExtResource("4_counter")]([SubResource("Resource_crab"), SubResource("Resource_fire")])
+windup_s = 1.0
+grab = SubResource("Resource_drag")
+loot = Dictionary[StringName, int]({
+&"fish_raw": 2
+})
+hurt_sound_id = &"hit_flesh"
+death_sound_id = &"big_splash"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"RISE": &"moray_rise",
+&"HOLD": &"big_splash"
+})

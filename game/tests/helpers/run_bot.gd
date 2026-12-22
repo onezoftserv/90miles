@@ -1517,6 +1517,9 @@ func _evade(agent: Agent) -> bool:
 			var lurker := creature.brain as HiddenAmbush
 			if lurker.state == HiddenAmbush.State.HIDDEN and lurker.bites == 0:
 				continue
+			# el-cocodrilo: a crocodile harms nobody by day, nor while it sinks.
+			if creature.data.grab.drag_speed_tiles_s > 0.0 and (lurker.state == HiddenAmbush.State.SINK or not lurker.is_awake(creature, creature.world)):
+				continue
 		if creature.position.distance_to(body.global_position) <= reach_tiles * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
 			threat = creature
 	if threat == null:

@@ -118,3 +118,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: rata.png (eight 16x16 cells, side-on and facing right, drawn pixel by pixel: a grey rat with a darker back, a pale belly, pink ears, nose and a long pink tail; two idle, a two-beat scurry, two carrying a tan chunk of food in its teeth, and two lunging with a white tooth bared), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas crocodile hand work (el-cocodrilo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cocodrilo.png (seven 32x16 cells, side-on and facing right, placed pixel by pixel: two with only the eyes and the nostril over the ripples, the head coming up with the jaws shut and then open, the lunge with the jaws wide on red, and two thrashing with the jaws clamped in foam), in master palette colours; creatures.py rims each cell
