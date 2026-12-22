@@ -143,6 +143,12 @@ func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void
 		begin_chase(creature, world, by, true)
 
 
+## el-cocodrilo: host: the creature is gone (killed, removed) or its brain stops running for a while
+## (tangled, asleep): a brain that holds a player lets go.
+func drop_hold(_creature: Creature) -> void:
+	pass
+
+
 func end_chase() -> void:
 	chase_target = null
 

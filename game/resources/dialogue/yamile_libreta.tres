@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_yamile_met_1"]
+script = ExtResource("3_line")
+id = &"yamile_met_1"
+speaker_id = &"player"
+text_es = "Yamilé y Suset llevan once días en el manglar, desde que se hundió la lancha. Se saben los caños de memoria."
+text_en = "Yamilé and Suset have been eleven days in the mangrove, since the boat sank. They know the channels by heart."
+
+[sub_resource type="Resource" id="Line_yamile_met_2"]
+script = ExtResource("3_line")
+id = &"yamile_met_2"
+speaker_id = &"player"
+text_es = "Yamilé dice que to' el mundo le ve la historia en la cara y nadie se la pregunta. Le pregunté. No era esa."
+text_en = "Yamilé says everyone sees her story in her face and nobody asks. I asked. It wasn't that one."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_met_1"), SubResource("Line_yamile_met_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"yamile"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"yamile_libreta"

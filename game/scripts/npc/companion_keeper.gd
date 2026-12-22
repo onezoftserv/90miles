@@ -141,7 +141,7 @@ const MAX_RIDERS: int = 8
 const GROUP: StringName = &"companion_keepers"
 
 
-## One companion's record. The host holds all of it; a client holds `where`, `fate` and `riders`
+## One companion's record. The host holds all of it; a client holds `where`, `fate`, `stays` and `riders`
 ## as the host sent them, and reads the meters from the body.
 class Member extends RefCounted:
 	var npc: NpcData
@@ -151,6 +151,9 @@ class Member extends RefCounted:
 	var where: Where = Where.ISLAND
 	## EndingRoleData.NpcEndState once settled: DIED, LEFT_BEHIND or STAYED; ANY while it travels.
 	var fate: int = EndingRoleData.NpcEndState.ANY
+	## A client's copy of whether it asked to stay (tomas), as the host sent it: a client works out the
+	## ending the moment it lands, with no meters of its own to ask.
+	var stays: bool = false
 	## The route it boarded and the peers that rode it.
 	var route_id: StringName = &""
 	var riders: Array[int] = []
@@ -255,7 +258,7 @@ func fates() -> Dictionary[StringName, int]:
 		elif fate == EndingRoleData.NpcEndState.ANY and landed:
 			if member.where == Where.ABOARD:
 				fate = EndingRoleData.NpcEndState.ARRIVED if _a_rider_lives(member) else EndingRoleData.NpcEndState.DIED
-			elif member.state != null and CompanionVitals.stays(member.state, member.npc.companion):
+			elif _asked_to_stay(member):
 				fate = EndingRoleData.NpcEndState.STAYED
 			else:
 				fate = EndingRoleData.NpcEndState.LEFT_BEHIND
@@ -411,7 +414,7 @@ func island_ready() -> void:
 func tell_joiner(peer_id: int) -> void:
 	for id: StringName in members:
 		var member: Member = members[id]
-		receive_member.rpc_id(peer_id, String(id), member.where, member.fate, PackedInt32Array(member.riders))
+		receive_member.rpc_id(peer_id, String(id), member.where, member.fate, PackedInt32Array(member.riders), _asked_to_stay(member))
 
 
 ## The prompt over `body` for `by`: pour into the flask while `by` holds something it takes and it
@@ -977,6 +980,8 @@ func _arrived(member: Member) -> void:
 	if not member.state.statuses.has(block.stay_status_id):
 		member.state.statuses.append(block.stay_status_id)
 	member.body.show_state(member.state)
+	# el-mismo-final: every peer knows before anyone sails, so every card counts it as staying.
+	_tell(member)
 	_call(member, ASK_STAY_CALL)
 
 
@@ -1038,7 +1043,7 @@ func _leave_behind(member: Member) -> void:
 	member.where = Where.GONE
 	session().run_record.clear_flag(StringName(ALIVE_FLAG % member.npc.id))
 	# tomas: one that asked to stay stays, alive and of its own will: no loss.
-	if member.state != null and CompanionVitals.stays(member.state, member.npc.companion):
+	if _asked_to_stay(member):
 		member.fate = EndingRoleData.NpcEndState.STAYED
 		session().run_record.set_flag(StringName(STAYED_FLAG % member.npc.id))
 		_tell(member)
@@ -1294,7 +1299,7 @@ func _hunger_line() -> float:
 
 func _tell(member: Member) -> void:
 	if is_host() and not session().multiplayer.get_peers().is_empty():
-		receive_member.rpc(String(member.npc.id), member.where, member.fate, PackedInt32Array(member.riders))
+		receive_member.rpc(String(member.npc.id), member.where, member.fate, PackedInt32Array(member.riders), _asked_to_stay(member))
 
 
 ## Every client, from the host: companion `npc_id` joined the party; its standing figure goes.
@@ -1355,9 +1360,18 @@ func call_routes(npc_id: String, state_name: String, index: int, route_ids: Pack
 			return
 
 
-## Every client, from the host: where companion `npc_id` is, its fate and its route's riders.
+# tomas: whether an active status keeps `member` where it is of its own will: the host asks its
+# state, a client what the host told it.
+func _asked_to_stay(member: Member) -> bool:
+	if member.state != null:
+		return CompanionVitals.stays(member.state, member.npc.companion)
+	return member.stays
+
+
+## Every client, from the host: where companion `npc_id` is, its fate, its route's riders and whether
+## it asked to stay.
 @rpc("authority", "call_remote", "reliable")
-func receive_member(npc_id: String, where: int, fate: int, riders: PackedInt32Array) -> void:
+func receive_member(npc_id: String, where: int, fate: int, riders: PackedInt32Array, stays: bool) -> void:
 	if not _is_from_host() or where < 0 or where >= Where.size() or fate < 0 or fate >= EndingRoleData.NpcEndState.size() or riders.size() > MAX_RIDERS:
 		return
 	var member := _member_of(StringName(npc_id))
@@ -1365,6 +1379,7 @@ func receive_member(npc_id: String, where: int, fate: int, riders: PackedInt32Ar
 		return
 	member.where = where as Where
 	member.fate = fate
+	member.stays = stays
 	member.riders.assign(Array(riders))
 
 

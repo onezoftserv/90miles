@@ -316,6 +316,16 @@
       "outline": "#000000"
     },
     {
+      "id": "cocodrilo",
+      "size": [224, 16],
+      "cell": [32, 16],
+      "layers": [
+        {"hand": "cocodrilo.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "el_viejo",
       "size": [384, 24],
       "cell": [48, 24],

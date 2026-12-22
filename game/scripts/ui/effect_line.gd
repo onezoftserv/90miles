@@ -6,7 +6,7 @@ extends RefCounted
 ## when only part fits (Brogue's food check), "Salud -50 en 60 s", "Cura quemadura y sangrado",
 ## "Levanta", "Hace ruido", "Navegación +2" (la-leccion). It knows exactly the kinds EffectApplier
 ## interprets (HANDLED, kept equal by a test);
-## flags, keepsakes opened by a favour, a route granted by one (las-nasas) and the capture scene's kinds
+## flags, keepsakes opened by a favour, a route granted by one (las-nasas), the ways out one shows (la-gente-del-cayo) and the capture scene's kinds
 ## (taking fire sources, the two travels: no item uses them) say nothing, and kinds the host skips are left out. Words come from hud_text.tres.
 
 ## The notice row's width in the 8 px pixel font (400 px).
@@ -23,7 +23,7 @@ const HANDLED: Array[EffectData.Kind] = [
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
 	EffectData.Kind.GRANT_ROUTE, EffectData.Kind.ADD_SKILL_LEVEL,
-	EffectData.Kind.DRAIN_MULTIPLIER,
+	EffectData.Kind.DRAIN_MULTIPLIER, EffectData.Kind.REVEAL_ROUTES,
 ]
 
 

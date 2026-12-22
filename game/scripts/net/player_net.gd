@@ -71,6 +71,11 @@ var _send: Callable
 var _queue: Array[PendingIntent] = []
 var _last_queued_seq: int = 0
 var _sent_seq: int = 0
+# la-tecla-que-no-se-pierde: this peer's own presses of the interact button so far, and whether it was
+# down in the last intent; on the host, the press count of the last intent it stepped.
+var _presses: int = 0
+var _was_down: bool = false
+var _presses_seen: int = 0
 
 
 func _init() -> void:
@@ -119,17 +124,20 @@ func rebind(peer_id: int, net_role: Role, send: Callable) -> void:
 	_queue.clear()
 	_last_queued_seq = 0
 	_sent_seq = 0
+	_presses = 0
+	_was_down = false
+	_presses_seen = 0
 	net_ack_seq = 0
 	buffer.clear()
 	interpolator.clear()
 
 
 ## Host: queues an intent from this body's peer. Refuses one that is not newer than the last.
-func enqueue(seq: int, intent: MoveIntent, delta: float) -> bool:
+func enqueue(seq: int, intent: MoveIntent, delta: float, presses: int = 0) -> bool:
 	if role != Role.HOST or seq <= _last_queued_seq:
 		return false
 	_last_queued_seq = seq
-	_queue.append(PendingIntent.create(seq, intent, delta))
+	_queue.append(PendingIntent.create(seq, intent, delta, presses))
 	while _queue.size() > MAX_QUEUED:
 		_queue.pop_front()
 	return true
@@ -175,7 +183,7 @@ func _physics_process(delta: float) -> void:
 		Role.HOST:
 			if owner_peer == multiplayer.get_unique_id():
 				_sent_seq += 1
-				var own: Array[PendingIntent] = [PendingIntent.create(_sent_seq, _body().intent, delta)]
+				var own: Array[PendingIntent] = [PendingIntent.create(_sent_seq, _body().intent, delta, _count_press(_body().intent))]
 				_send_intents(own)
 			_step_host(delta)
 			_write_shadow()
@@ -197,16 +205,39 @@ func _step_host(delta: float) -> void:
 		# soldier) and a captive's handle is refreshed by its own step.
 		if not _queue.is_empty():
 			net_ack_seq = _queue[_queue.size() - 1].seq
+			_presses_seen = _queue[_queue.size() - 1].presses
 			_queue.clear()
 		body.advance(delta)
 		return
 	var steps: int = 0
 	while not _queue.is_empty() and steps < MAX_STEPS_PER_FRAME:
 		var pending: PendingIntent = _queue.pop_front()
+		_recover_press(pending, body)
 		body.intent = pending.intent
 		body.advance(pending.delta)
 		net_ack_seq = pending.seq
 		steps += 1
+
+
+# la-tecla-que-no-se-pierde: the press count of `intent`, this peer's next one.
+func _count_press(intent: MoveIntent) -> int:
+	if intent.interact_held and not _was_down:
+		_presses = (_presses + 1) % PendingIntent.PRESS_CYCLE
+	_was_down = intent.interact_held
+	return _presses
+
+
+# Host (la-tecla-que-no-se-pierde): intents between the last one stepped and `pending` may never have
+# been applied (over the rate limits after a freeze of the host, or lost on the way). The press count
+# tells a press that began in them: whatever press the host still had was let go before it, and
+# `pending` begins the new one, even with the button up again by then (a tap). Several lost presses
+# count as one.
+func _recover_press(pending: PendingIntent, body: PlayerBody) -> void:
+	if pending.presses == _presses_seen:
+		return
+	_presses_seen = pending.presses
+	body.let_go()
+	pending.intent.interact_held = true
 
 
 func _write_shadow() -> void:
@@ -230,7 +261,7 @@ func _write_shadow() -> void:
 
 func _predict(delta: float) -> void:
 	var body := _body()
-	buffer.push(body.intent, delta)
+	buffer.push(body.intent, delta, _count_press(body.intent))
 	_send_intents(buffer.newest(MAX_INTENTS_PER_SEND))
 	body.advance(delta, false)
 

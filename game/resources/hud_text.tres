@@ -96,6 +96,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"hail_raft": PackedStringArray("Saludar a", "Hail"),
 &"rob_boat": PackedStringArray("Registrar", "Search"),
 &"rob_balseros": PackedStringArray("Robarles", "Steal"),
+&"break_free": PackedStringArray("Zafarte: dale seguido", "Break free: keep tapping"),
 &"brace": PackedStringArray("Agarrarse", "Hold on"),
 &"cast_line": PackedStringArray("Echar", "Pay out"),
 &"reel_line": PackedStringArray("Recoger", "Reel in"),
