@@ -506,6 +506,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"way_out_title": PackedStringArray("Pa' salir de aquí", "The ways off"),
 &"way_out_raft": PackedStringArray("La balsa: %s.", "The raft: %s."),
 &"way_out_more": PackedStringArray("Dicen que hay otra manera de salir. Mira bien, lee los letreros y pregunta.", "They say there's another way off. Look around, read the signs and ask."),
+&"errand_title": PackedStringArray("Lo que te pidieron", "What they asked of you"),
+&"errand_cure": PackedStringArray("%s (%s): %s.", "%s (%s): %s."),
 &"album_title": PackedStringArray("Álbum · %d de %d", "Album · %d of %d"),
 &"album_row": PackedStringArray("· %s: %s", "· %s: %s"),
 &"album_killed": PackedStringArray(" (cazado)", " (hunted)"),

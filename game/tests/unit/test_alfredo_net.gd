@@ -85,6 +85,7 @@ func test_his_pills_his_plants_and_his_heart_reach_every_peer() -> void:
 	var on_host: PlayerBody = host.body(client_id)
 	on_host.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(on_host)
+	PeopleRig.say_yes(on_host, standing)
 	var host_keeper := CompanionKeeper.of(host)
 	var client_keeper := CompanionKeeper.of(client)
 	assert_true(await wait_until(func() -> bool: return client_keeper.body_of(ALFREDO) != null, TIMEOUT_S), "his body reaches the client")

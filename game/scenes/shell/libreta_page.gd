@@ -37,6 +37,8 @@ const APUNTE_KEPT: String = "· %s"
 const APUNTE_WITH_PERK: String = "%s: %s"
 ## la-libreta-contesta: the ways off are read again this often while the page is open.
 const WAYS_EVERY_MS: int = 500
+## lo-que-me-pidieron: the people's keeper, by name for the same reason as the others.
+const NPCS_PATH: NodePath = ^"Travel/Npcs"
 const SCROLL_STEP_PX: int = 20
 const SCROLL_UP: StringName = &"ui_up"
 const SCROLL_DOWN: StringName = &"ui_down"
@@ -93,6 +95,10 @@ var seen_to: int = 0
 ## la-libreta-contesta: what still stands between the viewer and the sea, first on the page (WayOut);
 ## `follow` reads it, and it is empty at sea.
 var way_out: PackedStringArray = []
+## lo-que-me-pidieron: what people asked of the viewer and can still be done here (NpcKeeper's
+## `errand_lines`, by name), after the ways off; read and emptied like them.
+var asked: PackedStringArray = []
+var _written_asked: PackedStringArray = []
 # One column of name labels per fork marked (deal order, top to bottom), and each column's stop.
 var _fork_rows: Array[Array] = []
 var _fork_stops: PackedInt32Array = []
@@ -154,6 +160,8 @@ func follow() -> void:
 	if Time.get_ticks_msec() >= _ways_at_ms:
 		_ways_at_ms = Time.get_ticks_msec() + WAYS_EVERY_MS
 		way_out = _ways_off()
+		var people: Node = session.get_node_or_null(NPCS_PATH)
+		asked = people.call(&"errand_lines") if people != null else PackedStringArray()
 	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session), stop_path, next_heading)
 
 
@@ -169,7 +177,7 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	var album_version: Array = [album.album_seen.size(), album.album_killed.size()] if album != null else []
 	var book_seed: int = libreta.run_seed if libreta != null else 0
 	var book_seen: int = libreta.seen_to if libreta != null else 0
-	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading, way_out]
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading, way_out, asked]
 	if signature == _signature:
 		return
 	_signature = signature
@@ -184,9 +192,10 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	route_title.text = text.line(&"libreta_route", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
 	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
-	if pages != _pages or way_out != _written_ways or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
+	if pages != _pages or way_out != _written_ways or asked != _written_asked or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
 		_pages = pages
 		_written_ways = way_out
+		_written_asked = asked
 		_notes_version = notes_version
 		_album_version = album_version
 		_written_locale = in_locale
@@ -414,16 +423,8 @@ func _write_pages() -> void:
 	for child: Node in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
-	if not way_out.is_empty():
-		var ways := VBoxContainer.new()
-		ways.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ways.add_theme_constant_override(&"separation", 2)
-		var ways_head := _label(text.line(&"way_out_title", locale), true)
-		ways_head.modulate.a = HEADER_ALPHA
-		ways.add_child(ways_head)
-		for line: String in way_out:
-			ways.add_child(_label(line, true))
-		_lines.add_child(ways)
+	_write_section(&"way_out_title", way_out)
+	_write_section(&"errand_title", asked)
 	for entry: Dictionary in _pages:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -435,6 +436,21 @@ func _write_pages() -> void:
 		_lines.add_child(box)
 	_write_apuntes()
 	_write_album()
+
+
+# One headed block of `lines` at the page's foot so far; nothing without lines.
+func _write_section(title: StringName, lines: PackedStringArray) -> void:
+	if lines.is_empty():
+		return
+	var block := VBoxContainer.new()
+	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_theme_constant_override(&"separation", 2)
+	var head := _label(text.line(title, locale), true)
+	head.modulate.a = HEADER_ALPHA
+	block.add_child(head)
+	for line: String in lines:
+		block.add_child(_label(line, true))
+	_lines.add_child(block)
 
 
 ## el-album-page: the album's rows as shown, in order (tests read them).

@@ -66,6 +66,7 @@ func _join(shell: GameShell) -> CompanionBody:
 	PeopleRig.empty_hands(body)
 	PeopleRig.hold(body, &"fish_cooked")
 	standing.interactable.use(body)
+	PeopleRig.say_yes(body, standing)
 	npc_keeper.panel.close()
 	await wait_process_frames(2)
 	PeopleRig.empty_hands(body)
