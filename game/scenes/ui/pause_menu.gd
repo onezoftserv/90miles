@@ -13,14 +13,18 @@ extends CanvasLayer
 
 ## "Abandonar" was confirmed: the shell ends this player's run and goes to the title.
 signal abandon_confirmed
+## la-pausa-larga: "Guardar y salir" was confirmed: the shell keeps the run and goes to the title.
+signal leave_confirmed
 ## Ajustes changed the display or "Reducir destellos": the shell applies it, as on the title.
 signal display_changed
-signal flashes_changed
+signal comfort_changed
 signal volume_changed
 ## las-malas-palabras: "Sin malas palabras" changed in the run menu's Ajustes.
 signal speech_changed
 ## el-ingles: "Idioma" changed in the run menu's Ajustes.
 signal language_changed
+## las-teclas-tuyas: a key or a button changed in the run menu's Controles.
+signal keys_changed
 
 enum Role {
 	SOLO,
@@ -40,12 +44,17 @@ const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.HOST: "La partida se cierra para todos.",
 	Role.CLIENT: "Sales de la partida. Tu balsero espera 90 s por si vuelves.",
 }
+const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
+const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
+const LEAVE_ACTION: String = "Guardar y salir"
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://scenes/shell/controls_card.tscn")
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 ## Loaded when the page opens, not preloaded: the page's script names the session, whose scripts
 ## lead back to the run HUD that preloads this menu.
 const LIBRETA_SCENE: String = "res://scenes/shell/libreta_page.tscn"
+## la-invitacion: how a friend gets into a run that is already going, for its host.
+const INVITE_SCENE: String = "res://scenes/shell/invite_screen.tscn"
 ## el-mapa: loaded when the page opens, for the same reason.
 const MAP_SCENE: String = "res://scenes/shell/map_page.tscn"
 ## el-mapa: the key that opens the menu on the map and closes it (M; a gamepad opens "Mapa").
@@ -57,7 +66,12 @@ var settings: GameSettings
 ## The open view (Ajustes, Controles or the question), or null when the buttons show.
 var view: Control = null
 var _opener: Button = null
+# The open view came straight from play, by the map's own button.
+var _from_play: bool = false
 var _held_body: PlayerBody = null
+# el-mando-entero: a panel (the crafting list, a talk) already held the player when the menu opened
+# over it, so closing the menu leaves the hold to that panel.
+var _held_before: bool = false
 
 @onready var frame: Control = %Frame
 @onready var title: Label = %Title
@@ -67,8 +81,10 @@ var _held_body: PlayerBody = null
 @onready var resume_button: Button = %Resume
 @onready var libreta_button: Button = %Libreta
 @onready var map_button: Button = %Mapa
+@onready var invite_button: Button = %Invite
 @onready var settings_button: Button = %Settings
 @onready var controls_button: Button = %Controls
+@onready var leave_button: Button = %Leave
 @onready var abandon_button: Button = %Abandon
 @onready var views: Control = %Views
 
@@ -79,9 +95,36 @@ func _ready() -> void:
 	resume_button.pressed.connect(resume)
 	libreta_button.pressed.connect(open_libreta)
 	map_button.pressed.connect(open_map)
+	invite_button.pressed.connect(open_invite)
 	settings_button.pressed.connect(open_settings)
 	controls_button.pressed.connect(open_controls)
+	leave_button.pressed.connect(ask_leave)
 	abandon_button.pressed.connect(ask_abandon)
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+
+
+## el-mando-entero: a solo run stops by itself when the player cannot be playing it: the game's window
+## lost the focus. It waits on the menu until they press "Seguir".
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pause_alone()
+
+
+# The gamepad was unplugged or ran out of battery mid-run.
+func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if not connected:
+		pause_alone()
+
+
+## Opens the menu on a solo run that is going; false when it is not solo, is already stopped, or the
+## run is over. A co-op run never stops, so nothing opens over it.
+func pause_alone() -> bool:
+	if not is_node_ready() or visible or role() != Role.SOLO or get_tree().paused:
+		return false
+	var hud := get_parent() as RunHud
+	if hud != null and hud.screen_shown:
+		return false
+	return open()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -98,7 +141,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if view != null:
-		close_view()
+		_back()
 	else:
 		resume()
 	if is_inside_tree():
@@ -117,6 +160,9 @@ func open() -> bool:
 	title.text = SOLO_TAB if frozen else COOP_TAB
 	line.text = COOP_LINE
 	line.visible = not frozen
+	var info: NetHostInfo = NetManager.host_info()
+	leave_button.visible = RunSaveKeeper.of(session) != null
+	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
 	visible = true
 	_hold(not frozen)
@@ -166,7 +212,7 @@ func open_map() -> void:
 	var page := (load(MAP_SCENE) as PackedScene).instantiate() as MapPage
 	_open_view(page, map_button)
 	page.bind(session)
-	page.back_requested.connect(close_view)
+	page.back_requested.connect(_back)
 
 
 ## el-mapa: the map key. With the map open it closes the menu; otherwise it opens the menu, if it is
@@ -174,10 +220,24 @@ func open_map() -> void:
 func toggle_map() -> bool:
 	if visible and view is MapPage:
 		return resume()
-	if not visible and not open():
+	var from_play: bool = not visible
+	if from_play and not open():
 		return false
 	open_map()
+	_from_play = from_play
 	return true
+
+
+## la-invitacion: the window about friends in other houses, in the dark run look.
+func open_invite() -> void:
+	var info: NetHostInfo = NetManager.host_info()
+	if info == null:
+		return
+	var screen := (load(INVITE_SCENE) as PackedScene).instantiate() as InviteScreen
+	_open_view(screen, invite_button)
+	MenuLook.to_run(screen)
+	screen.bind(settings, info.port, info.addresses[0] if not info.addresses.is_empty() else "")
+	screen.back_requested.connect(close_view)
 
 
 func open_settings() -> void:
@@ -190,7 +250,7 @@ func open_settings() -> void:
 	MenuLook.to_run(screen)
 	screen.back_requested.connect(close_view)
 	screen.display_changed.connect(display_changed.emit)
-	screen.flashes_changed.connect(flashes_changed.emit)
+	screen.comfort_changed.connect(comfort_changed.emit)
 	screen.volume_changed.connect(volume_changed.emit)
 	screen.speech_changed.connect(speech_changed.emit)
 	screen.language_changed.connect(language_changed.emit)
@@ -200,8 +260,31 @@ func open_controls() -> void:
 	var card := CONTROLS_SCENE.instantiate() as ControlsCard
 	_open_view(card, controls_button)
 	card.for_run(role() == Role.SOLO)
+	if settings != null:
+		card.offer_keys(settings)
+		card.keys_changed.connect(keys_changed.emit)
 	MenuLook.to_run(card)
 	card.back_requested.connect(close_view)
+
+
+## la-pausa-larga: asks whether to leave the run for later, or says on the menu's line why not now.
+func ask_leave() -> void:
+	var refused: String = RunSaveKeeper.of(session).why_not()
+	if not refused.is_empty():
+		line.text = refused
+		line.visible = true
+		return
+	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
+	_open_view(box, leave_button)
+	MenuLook.to_run(box)
+	box.ask(LEAVE_QUESTION, LEAVE_LINE, LEAVE_ACTION)
+	box.confirmed.connect(_on_leave_confirmed)
+	box.cancelled.connect(close_view)
+
+
+func _on_leave_confirmed() -> void:
+	resume()
+	leave_confirmed.emit()
 
 
 func ask_abandon() -> void:
@@ -213,8 +296,18 @@ func ask_abandon() -> void:
 	box.cancelled.connect(close_view)
 
 
+# suelta-al-caer: B, Esc or "Volver" on an open view. The map its own button opened from play goes back to
+# play, as that button does; any other view goes back to the menu it was opened from.
+func _back() -> void:
+	if _from_play:
+		resume()
+	else:
+		close_view()
+
+
 ## Closes the open view and gives the focus back to the button that opened it.
 func close_view() -> void:
+	_from_play = false
 	if view == null:
 		return
 	var closing: Control = view
@@ -242,11 +335,12 @@ func _on_abandon_confirmed() -> void:
 # Holds (or lets go of) this peer's player while the menu is open in co-op (run-menu design D2).
 func _hold(on: bool) -> void:
 	if is_instance_valid(_held_body):
-		_held_body.menu_holds_input = false
+		_held_body.menu_holds_input = _held_before
 	_held_body = null
 	if not on or session == null or not is_instance_valid(session):
 		return
 	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
 	if body != null:
+		_held_before = body.menu_holds_input
 		body.menu_holds_input = true
 		_held_body = body

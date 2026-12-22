@@ -754,7 +754,7 @@ Each peer in a crossing SHALL draw, top-centre below the day phase and clear of 
 - **THEN** "¡Aleta! Por la izquierda." shows at 25 s and "¡Un hueco! Tápalo." at 40 s
 
 ### Requirement: Crossing play state on every peer
-The host SHALL send each peer that has the crossing the vessel's lateral position and paddling, its open leaks, the flotsam taken and by whom, and the shark passes shooed, on change and with each resync; a joiner gets them in the snapshot. Clients show what they receive and decide none of it; hazards and flotsam move by the plan and the received position. With exactly 1 player, offline, nothing is sent.
+The host SHALL send each peer that has the crossing the vessel's lateral position and paddling, its open leaks, the flotsam taken and by whom, and the shark passes shooed, on change and with each resync; a joiner gets them in the snapshot. What was already settled (the bottle fished out, an encounter taken or lost) SHALL travel with the crossing time it happened at, so a joiner or a rider who comes back knows it and is told none of it as new: no line shows again after its time, and the bottle's note does not open again. Clients show what they receive and decide none of it; hazards and flotsam move by the plan and the received position. With exactly 1 player, offline, nothing is sent.
 
 #### Scenario: A client sees the host paddle
 - **GIVEN** a host and a client riding a raft on the line
@@ -770,6 +770,16 @@ The host SHALL send each peer that has the crossing the vessel's lateral positio
 - **GIVEN** a 1-player run, offline, whose player paddles, plugs a leak, takes a coconut and shoos the shark
 - **WHEN** the crossing runs to its end
 - **THEN** every change applied and nothing was sent to anyone
+
+#### Scenario: A rider comes back to old news
+- **GIVEN** a client who fished the bottle out and pulled the castaway aboard, read the note and both lines, and dropped
+- **WHEN** they come back to the same crossing after the lines' time
+- **THEN** their crossing knows both were taken, the note stays shut and neither line shows
+
+#### Scenario: Solo reads each line once
+- **GIVEN** a 1-player crossing, offline, whose player pulls the castaway aboard
+- **WHEN** the line's time is over
+- **THEN** it never shows again
 
 ### Requirement: Raft maximum and fittings at sea
 A raft SHALL enter the crossing with the integrity, maximum and fittings it had on the beach. Its maximum is its recipe's integrity (raft 100) plus its fittings' bonuses, and nothing on the crossing raises integrity above it. Only a raft takes fittings: boards, the car and swimmers never do. With exactly 1 player the same holds.
@@ -1649,7 +1659,7 @@ A rider in the water at sea with no energy left SHALL take no drowning harm whil
 - **THEN** their health is unchanged, and without the vest it would fall
 
 ### Requirement: A broken raft floats once more
-While a raft's shared deck lies broken (not a boat, a board or a swimmers' route), a rider in the water who is alive and carries `refloat_count` (2) of `refloat_item` (driftwood) SHALL be offered "Reflotar la balsa" at the sunk deck. Holding interact for `refloat_hold_s` (4 s) makes the host take the 2 pieces and float the raft again at `refloat_integrity` (20, never above its maximum): its deck is back under the riders with its toldo's shade and no leaks, nobody clings to its tubes any more, and riders climb aboard as usual. A raft floats again once a crossing; a second break is final. Driftwood a swimmer takes from the flotsam counts. When the raft breaks and can float again, the crossing's line says how ("¡Se desbarató la balsa! Con 2 maderas se reflota, una vez na' más.") for twice a warning line's time; when it floats, the line says so ("¡Flota otra vez! Súbanse, que no aguanta mucho."). Clients float the raft when the host's vessel value comes back above 0, and a joiner's snapshot carries whether the raft was floated already. Values live in `crossing_tuning.tres`. Solo: the lone rider floats the raft with their own wood and climbs back alone.
+While a raft's shared deck lies broken (not a boat, a board or a swimmers' route), a rider in the water who is alive and carries `refloat_count` (2) of `refloat_item` (driftwood) SHALL be offered "Reflotar la balsa" at the sunk deck. Holding interact for `refloat_hold_s` (4 s) makes the host take the 2 pieces and float the raft again at `refloat_integrity` (20, never above its maximum): its deck is back under the riders with its toldo's shade and no leaks, nobody clings to its tubes any more, and riders climb aboard as usual. A raft floats again once a crossing; a second break is final. Driftwood a swimmer takes from the flotsam counts. When the raft breaks and can float again, the crossing's line says how ("¡Se desbarató la balsa! Con 2 maderas se reflota, una vez na' más.") for twice a warning line's time; when it floats, the line says so ("¡Flota otra vez! Súbete, que no aguanta mucho."). Clients float the raft when the host's vessel value comes back above 0, and a joiner's snapshot carries whether the raft was floated already. Values live in `crossing_tuning.tres`. Solo: the lone rider floats the raft with their own wood and climbs back alone.
 
 #### Scenario: Solo rider floats the raft
 - GIVEN a 1-player run whose raft broke at sea, its rider in the water carrying 3 driftwood
@@ -1901,3 +1911,130 @@ The run flag `faro_prendido` (the lamp the party lit on the dark lighthouse) SHA
 - **GIVEN** one offline player who lit the lamp on the dark lighthouse
 - **WHEN** the final crossing starts
 - **THEN** the Strait's push is halved and the beam shows
+
+### Requirement: The American cutter
+A crossing that is not the final one, launched while a run flag the American cutter's tuning lists is set, SHALL meet the American cutter in place of any other: one cutter beat, in the same window and with the same sweep, chase and ram, that names whose it is, so every peer shows its own hull and lines from the plan alone. The launch SHALL spend the flag. A party it takes SHALL play its own capture scene. Solo: the same with one rider.
+
+#### Scenario: Solo, called in by the plane
+- **GIVEN** one offline player whose run holds `avioneta_aviso` and `lancha_seis_aviso`
+- **WHEN** they launch the raft
+- **THEN** the plan holds one cutter beat, the American one's, the crossing opens with its line, and neither flag is set any more
+
+#### Scenario: Tied down under its beam
+- **GIVEN** one offline player tied down on the raft as its beam sweeps
+- **WHEN** the sweep ends
+- **THEN** it passes without seeing them, as Rodríguez's does
+
+#### Scenario: A malformed beat
+- **WHEN** a client reads a cutter beat whose side is none of the three of either cutter
+- **THEN** the beat is refused
+
+### Requirement: The cutter in the fog
+While the weather takes the creatures' sight (fog), the cutter's beam SHALL NOT shine and a vessel it is chasing SHALL be lost at the chase's end. The same holds with exactly 1 player.
+
+#### Scenario: One offline rider stands up under the cutter
+- **GIVEN** one offline player standing untied on a raft in fog
+- **WHEN** the cutter's sweep passes
+- **THEN** no beam shines, the raft is not spotted and the crossing goes on
+
+#### Scenario: Fog comes in during the chase
+- **GIVEN** one offline player on a raft the cutter has spotted
+- **WHEN** fog comes in before the chase ends
+- **THEN** the cutter loses it and nobody is captured
+
+### Requirement: Sharks in the fog
+The plan of a crossing that starts in fog SHALL hold no shark pass by chance, and its other dice SHALL be the ones it would have had. The blood of landed fish SHALL draw at most `fog_blood_sharks` (1) more shark passes there than in other weather, never two at once. The final crossing's scripted sharks stay. The same holds with exactly 1 player.
+
+#### Scenario: One offline rider lands two fish in the fog
+- **GIVEN** one offline player whose first landed fish drew a shark
+- **WHEN** a second fish is landed after that shark has passed
+- **THEN** its blood draws another in fog, and none in the calm
+
+### Requirement: A bloom called early
+With a navigator aboard, a jellyfish bloom SHALL be called on every rider's crossing HUD from about 10 tiles before it comes in at the north edge until it does: ahead, to the left or to the right of the vessel as it steers. Without one it is seen when it comes in. Solo: the lone player may be the navigator.
+
+#### Scenario: Solo, a Maestro
+- **GIVEN** one offline Maestro on a calm crossing with a bloom due
+- **WHEN** it is less than 10 tiles from coming in on the raft's course
+- **THEN** the HUD says there are jellyfish ahead
+
+#### Scenario: Nobody can read the water
+- **WHEN** no navigator is aboard
+- **THEN** nothing is called
+
+### Requirement: The fisherman's boat
+On a crossing whose plan holds a fisherman beat, every peer SHALL see his boat: from 8 s (data) before the beat it comes from the west, unlit; from the beat it holds ahead of the vessel with his line on it; when his last page comes up it lets go and leaves east within 6 s (data). Its place SHALL be worked out from the plan and the crossing clock, so nothing is sent. It is drawing only. Solo: one offline player sees the same.
+
+#### Scenario: Solo, he comes, tows and leaves
+- **GIVEN** one offline player on a Strait with the fisherman's beat
+- **WHEN** the crossing reaches the beat
+- **THEN** his boat lies ahead of the deck with a line from its stern to the vessel
+- **AND** by the reef line it is gone
+
+#### Scenario: Without him
+- **GIVEN** a crossing with no fisherman beat
+- **WHEN** it runs
+- **THEN** no boat is drawn
+
+### Requirement: Who clings, on every peer
+The riders who cling to a broken raft's inner tubes SHALL be part of the crossing's play state, so every client and every late joiner holds the same list as the host; a list that is malformed changes nothing and an id that is no rider is left out. Solo: the lone peer is the host.
+
+#### Scenario: A client hears it
+- **WHEN** the host's play state names rider 1 as clinging
+- **THEN** the client's crossing says rider 1 clings and nobody else does
+
+#### Scenario: The raft floats again
+- **WHEN** a rider refloats the raft
+- **THEN** nobody clings on any peer
+
+### Requirement: The GPS holds one crossing
+A run with the flag `gps_rumbo` SHALL have it spent by the first crossing whose route has a current, and on that crossing the vessel SHALL be held on course while anyone is aboard, as with a navigator. A crossing with no current SHALL leave the flag. A set sail in a squall still catches the wrong wind.
+
+#### Scenario: Solo, one reading, one crossing
+- **GIVEN** one offline player whose run has the reading, on a tarp-sail raft
+- **WHEN** they cross, and later cross again under sail
+- **THEN** the first crossing does not drift and the second does
+
+### Requirement: The hand pump
+While a living rider aboard carries an item with vessel-scoped `VESSEL_LEAK_RATE` or `VESSEL_SQUALL_DAMAGE` factors, open leaks SHALL drain by the first and a squall's hit SHALL be taken by the second. With several, the best one SHALL count, once.
+
+#### Scenario: Solo with the pump
+- **GIVEN** one offline player carrying the hand pump on a raft with an open leak
+- **WHEN** 10 s pass and then a squall hits
+- **THEN** the leak has taken half its usual, and the squall seven tenths
+
+### Requirement: Lightning at sea
+A squall of a crossing SHALL bring lightning on every peer: the first bolt falls as the blow lands, the next about every 5 s, none after the blow. Each spot is marked 1.5 s ahead. While the sail is set a bolt falls on the mast: it burns the sail as the blow rips it, and takes 20 health from each rider aboard within a tile of the mast who is neither crouched nor tied down. Otherwise it falls in the water, 4 to 7 tiles off, and harms nobody. The host decides. Solo: the same, with nothing sent.
+
+#### Scenario: Solo, a sail left set
+- **GIVEN** one offline rider standing at the mast of a raft at 100 with its sail set, in a warned squall
+- **WHEN** the blow lands
+- **THEN** the mast is marked 1.5 s before, the bolt takes 20 health, the sail is lost and the raft is at 60: the squall's 30 and one rip
+
+#### Scenario: Solo, a sail lowered
+- **GIVEN** the same raft with its sail lowered before the blow
+- **WHEN** the squall passes
+- **THEN** every bolt falls in the water, the sail is kept and nobody is struck
+
+#### Scenario: A sail raised inside the blow
+- **GIVEN** a lowered sail set again while the squall still blows
+- **WHEN** the next bolt is marked
+- **THEN** it falls on the mast and burns the sail
+
+#### Scenario: A client aboard
+- **GIVEN** a host and a client on one raft with the sail set
+- **WHEN** the bolt falls
+- **THEN** the client draws the same mark and the same bolt on its own mast, and harms nobody itself
+
+### Requirement: Gear in the flotsam
+The crossing's flotsam table SHALL include the fuel drum (`bidon`), the dry blackout lamp (`chismosa_seca`) and the flare (`flare`), appended after the twelve pieces it held before so that no earlier piece changes its index, each at weight 0.25. A rider or swimmer takes one as any flotsam item (crossing "Flotsam"). A solo rider takes them alone.
+
+#### Scenario: Solo takes a drifting flare
+- **GIVEN** a 1-player raft crossing with the raft on the line and a flare in lane 3 at 40 s
+- **WHEN** the player stands at the raft's east edge and holds interact on it as it passes
+- **THEN** the take prompt names the flare and the player carries one more flare
+
+#### Scenario: The old pieces keep their indexes
+- **GIVEN** the standard crossing tuning
+- **WHEN** its flotsam table is read
+- **THEN** pieces 0 to 11 are the coconut, driftwood, rope, plastic jug, cloth, inner tube, plank, bottle, hardwood, castaway, tangled turtle and shoal, and pieces 12 to 14 are the drum, the dry lamp and the flare

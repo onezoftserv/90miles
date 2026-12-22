@@ -24,7 +24,7 @@ func test_every_piece_is_a_looping_bank_entry() -> void:
 		assert_not_null(entry, "%s is in the bank" % id)
 		if entry != null:
 			assert_true(entry.loop, "%s loops" % id)
-			assert_eq(entry.bus, SoundData.Bus.AMBIENCE, "%s is on the ambience bus" % id)
+			assert_eq(entry.bus, SoundData.Bus.MUSIC, "%s is on the music bus" % id)
 
 
 func test_each_song_names_its_own_loop() -> void:

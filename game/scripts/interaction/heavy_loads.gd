@@ -57,8 +57,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var fixed: Array[Dictionary] = poi_finds(built)
 	for entry: Dictionary in fixed:
 		avoid.append(entry["cell"])
-	var rolled: bool = layout != null and not layout.off_graph and keeper.table.families.has(layout.chain_family)
-	keeper.setup(session, built, layout_seed(layout, journey_index), rolled, avoid, fixed)
+	keeper.setup(session, built, layout_seed(layout, journey_index), rolls_on(layout), avoid, fixed)
 	return keeper
 
 
@@ -109,6 +108,30 @@ static func battery_cell(built: IslandLayout, at: Vector2i, tiles: int) -> Vecto
 		if best != NO_CELL:
 			return best
 	return NO_CELL
+
+
+## los-pies-de-el-loco (island-generation "Heavy finds and the people"): the cells the finds of the island
+## `built` from `layout` are laid on (the rolled one and the POIs' own), as `furnish` lays them: the
+## people keep clear of them, since a find under somebody's feet can be neither seen nor told apart
+## from them by the interact button. What rode with the raft lies by its site and is not in it.
+static func laid_cells(built: IslandLayout, layout: IslandLayoutData, journey_index: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if built == null or layout == null:
+		return cells
+	var fixed: Array[Dictionary] = poi_finds(built)
+	for entry: Dictionary in fixed:
+		cells.append(entry["cell"])
+	if rolls_on(layout):
+		var avoid: Array[Vector2i] = BuriedCaches.pick_cells(built, BuriedCacheTable.standard(), BuriedCaches.layout_seed(layout, journey_index))
+		avoid.append_array(cells)
+		for entry: Dictionary in pick(built, HeavyTable.standard(), layout_seed(layout, journey_index), avoid):
+			cells.append(entry["cell"])
+	return cells
+
+
+## Whether islands of `layout`'s kind roll a find of the table.
+static func rolls_on(layout: IslandLayoutData) -> bool:
+	return layout != null and not layout.off_graph and HeavyTable.standard().families.has(layout.chain_family)
 
 
 ## The keeper of `session`'s island, or null.
@@ -222,6 +245,13 @@ func can_carry(thing: Variant, by: Variant) -> bool:
 	if find.carriers.has(peer):
 		return true
 	return not player.heavy_hands and find.carriers.size() < table.max_carriers
+
+
+## Whether `by` is one of `thing`'s carriers, as this peer has it.
+func carries(thing: Variant, by: Variant) -> bool:
+	var find := thing as HeavyLoad
+	var player := by as PlayerBody
+	return find != null and player != null and find.carriers.has(_peer_of(player))
 
 
 ## Host: `by` takes hold of `thing`. False, changing nothing, when they may not.
@@ -389,10 +419,32 @@ func _follow(find: HeavyLoad) -> void:
 		target += away.normalized() * gap_px
 	var at: Vector2 = to_local(target)
 	var cell := Vector2i((at / TILE).floor())
-	if _session != null and TerrainQuery.is_water(_session.terrain.terrain_at(cell)):
+	var ground: DataEnums.Terrain = _session.terrain.terrain_at(cell) if _session != null else DataEnums.Terrain.BEACH
+	if TerrainQuery.is_water(ground) or TerrainQuery.blocks(ground):
 		return
 	find.position = at
 	find.net_target = at
+
+
+## Host (el-motor-al-lado): `player` feeds the build site or raft job `site`: every find it still needs
+## that lies within a hold's reach of it, in nobody's hands or in theirs, goes in as their deposit, the
+## nearest first. So an outboard dragged up to the raft before its job was opened is not left out.
+## Returns the units put in.
+func hand_in(site: BuildSite, player: PlayerBody) -> int:
+	if not _is_host() or site == null or site.built or site.recipe == null or player == null:
+		return 0
+	var moved: int = 0
+	for row: HeavyRow in table.rows:
+		if not site.recipe.inputs.has(row.item_id):
+			continue
+		for find: HeavyLoad in loads_near(site.global_position, row.item_id, PlayerBody.HOLD_REACH_PX):
+			if not find.carriers.is_empty() and not find.carriers.has(_peer_of(player)):
+				continue
+			if not site.take_unit(find.item_id, player):
+				break
+			consume(find)
+			moved += 1
+	return moved
 
 
 # A carried find within reach of an unfinished build site or raft job that still needs it goes in.

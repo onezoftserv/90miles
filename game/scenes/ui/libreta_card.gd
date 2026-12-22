@@ -37,6 +37,10 @@ const DISMISS_ACTION: StringName = &"interact"
 ## A press this soon after a page shows is the press that was already under way: it dismisses nothing.
 const DISMISS_AFTER_S: float = 0.4
 
+## en-alta-mar: while a cutter bears down (its HUD, asked by name) no page shows: the one on show steps
+## aside with the time it has left, and comes back after.
+var held: bool = false
+
 # Pages waiting: {header, body, hold_s}.
 var _queue: Array[Dictionary] = []
 var _showing: bool = false
@@ -114,8 +118,13 @@ func clear() -> void:
 func _process(delta: float) -> void:
 	if not _showing:
 		return
+	held = _is_held()
+	visible = not held
+	if held:
+		return
 	_shown_s += delta
 	_left_s -= delta
+	_step_down()
 	if _left_s <= 0.0:
 		_next()
 	elif origin() != _origin:
@@ -124,7 +133,7 @@ func _process(delta: float) -> void:
 
 # The press is not taken: it still reaches the player, so the card never blocks play.
 func _input(event: InputEvent) -> void:
-	if _showing and _shown_s >= DISMISS_AFTER_S and not event.is_echo() and event.is_action_pressed(DISMISS_ACTION):
+	if _showing and not held and _shown_s >= DISMISS_AFTER_S and not event.is_echo() and event.is_action_pressed(DISMISS_ACTION):
 		dismiss()
 
 
@@ -140,8 +149,27 @@ func _next() -> void:
 	_low = page["low"]
 	_shown_s = 0.0
 	_lay_out(page["header"], page["body"])
-	visible = true
+	_step_down()
+	if origin() != _origin:
+		_lay_out(page["header"], page["body"])
+	held = _is_held()
+	visible = not held
 	page_shown.emit(page["header"], page["body"])
+
+
+# dicho-a-tiempo: a page never covers what the player is saying: it goes to the foot of the screen the
+# moment their bubble (the HUD's, asked by name) reaches it, and stays there until it leaves.
+func _step_down() -> void:
+	var hud: Node = get_parent()
+	if _low or hud == null or not hud.has_method(&"local_bubble_rect"):
+		return
+	var bubble: Rect2 = hud.call(&"local_bubble_rect")
+	_low = bubble.has_area() and bubble.intersects(card_rect())
+
+
+func _is_held() -> bool:
+	var hud: Node = get_parent()
+	return hud != null and hud.has_method(&"danger_called") and hud.call(&"danger_called") == true
 
 
 ## Where the card's top-left corner goes now: under the rows (and under the HUD's note label while
@@ -150,27 +178,32 @@ func _next() -> void:
 func origin() -> Vector2:
 	var hud: Node = get_parent()
 	if hud == null:
-		return UNDER_ROWS
+		return Vector2(SignNote.left(), UNDER_ROWS.y)
 	if _low or hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
 		# letra-clara: at sea what matters comes down from ahead, so the card sits low, its bottom
 		# at SEA_BOTTOM_Y over the strip's lines, never over the water the rocks come through.
-		return Vector2(POSITION.x, SEA_BOTTOM_Y - card.size.y)
+		return Vector2(SignNote.left(), SEA_BOTTOM_Y - card.size.y)
 	var label := hud.get(&"note_label") as Control
 	if label != null and label.visible:
-		return Vector2(UNDER_ROWS.x, maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
-	return UNDER_ROWS
+		return Vector2(SignNote.left(), maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
+	return Vector2(SignNote.left(), UNDER_ROWS.y)
 
 
 # The header on one line, the text wrapped under it, the card as tall as both.
 func _lay_out(header: String, body: String) -> void:
-	_origin = origin()
+	var row: float = Letra.row_px()
+	var wide: float = SignNote.text_width()
+	Letra.dress(header_label)
+	Letra.dress(text_label)
 	header_label.text = header
-	header_label.position = _origin + PADDING
-	header_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
-	text_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
+	header_label.size = Vector2(wide, row)
+	text_label.size = Vector2(wide, row)
 	text_label.text = body
-	var text_height: float = maxi(text_label.get_line_count(), 1) * LINE_HEIGHT
-	text_label.size = Vector2(TEXT_WIDTH, text_height)
-	text_label.position = _origin + PADDING + Vector2(0.0, LINE_HEIGHT + GAP)
+	var text_height: float = Letra.text_px(maxi(text_label.get_line_count(), 1))
+	card.size = Vector2(SignNote.width(), 2.0 * PADDING.y + row + GAP + text_height)
+	# At sea the card stands on its bottom edge, so its place follows its height.
+	_origin = origin()
 	card.position = _origin
-	card.size = Vector2(WIDTH, 2.0 * PADDING.y + LINE_HEIGHT + GAP + text_height)
+	header_label.position = _origin + PADDING
+	text_label.size = Vector2(wide, text_height)
+	text_label.position = _origin + PADDING + Vector2(0.0, row + GAP)

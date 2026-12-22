@@ -44,6 +44,12 @@ speaker_id = &"player"
 text_es = "Esto no es Miami. Pero hay café, y nadie me anda buscando."
 text_en = "This isn't Miami. But there's coffee, and nobody's looking for me."
 
+[sub_resource type="Resource" id="Line_credits"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_credits"
+speaker_id = &"narrator"
+slot = &"credits"
+
 [sub_resource type="Resource" id="Line_letter"]
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_letter"
@@ -55,23 +61,35 @@ text_en = "The next bottle that drifts south carries a paper inside: \"I'm alive
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_loss_line"
 speaker_id = &"narrator"
-text_es = "Un plato se queda servi'o toda la noche. Rosita no lo recoge: así se hace en su casa."
+text_es = "Un plato se queda servío toda la noche. Rosita no lo recoge: así se hace en su casa."
 text_en = "One plate stays full all night. Rosita doesn't clear it: that's how it's done in her house."
 
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_plates"), SubResource("Line_table"), SubResource("Line_loss"), SubResource("Line_coast"), SubResource("Line_words"), SubResource("Line_letter")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_plates"), SubResource("Line_table"), SubResource("Line_loss"), SubResource("Line_coast"), SubResource("Line_words"), SubResource("Line_credits"), SubResource("Line_letter")])
 
 [sub_resource type="Resource" id="State_loss"]
 script = ExtResource("2_ds")
 state = &"loss"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_loss_line")])
 
+[sub_resource type="Resource" id="Line_hint"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_hint"
+speaker_id = &"narrator"
+text_es = "En el cayo de la tormenta hay una silla vacía. Espera a que pase el ciclón y duerme en esa casa."
+text_en = "On the storm cay there's an empty chair. Wait out the hurricane and sleep in that house."
+
+[sub_resource type="Resource" id="State_hint"]
+script = ExtResource("2_ds")
+state = &"hint"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Los que se quedan"
 kind = 2
 ending = 5
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_loss")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_loss"), SubResource("State_hint")])
 id = &"ending_se_quedaron"

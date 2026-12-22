@@ -18,7 +18,10 @@ const DARK: StringName = &"apagado"
 const CARIDAD: StringName = &"caridad"
 const PAPO: StringName = &"papo"
 const ROPE: StringName = &"rope"
-const LINE_ES: String = "Esa casa 'tá a oscuras... Aquí no queda nadie."
+## pa-donde-queda: with the way the house lies on this seed.
+const LINE_ES: String = "La casa del farero, allá pa'l este, 'tá a oscuras... Ahí no queda nadie."
+## What the standard lighthouse says: somebody lives in the same house.
+const LIVED_IN_ES: String = "Allá pa'l este 'tá la casa del farero, y hay alguien viviendo ahí."
 const RUN_SEED: int = 3
 const LAND_S: float = 20.0
 const NIGHT_10PM: float = 480.0
@@ -123,7 +126,7 @@ func test_the_lone_player_says_the_dark_house_line_once() -> void:
 	assert_not_null(bubble, "the lone player says it")
 	if bubble != null:
 		assert_eq(bubble.text, LINE_ES)
-		assert_eq(bubble.show_s, VariantWatch.LINE_S)
+		assert_eq(bubble.show_s, VariantWatch.show_s(LINE_ES))
 	# Never again on this island.
 	watch.step(60.0)
 	await wait_physics_frames(10)
@@ -173,7 +176,7 @@ func test_the_well_gives_nothing_until_the_house_rope_fixes_it() -> void:
 		body.inventory.remove_id(ROPE, 1)
 	body.global_position = well.global_position
 	# No rope: it says what it needs, and a press does nothing.
-	assert_eq(InteractPrompt.head_text(well, body, "E", words, "es"), "[E] Falta una soga para el pozo")
+	assert_eq(InteractPrompt.head_text(well, body, "E", words, "es"), "[E] Falta una soga pa'l pozo")
 	assert_eq(InteractPrompt.head_text(well, body, "E", words, "en"), "[E] Needs a rope for the well")
 	assert_eq(well.hold_time_for(body), 0.0, "nothing to hold")
 	well.use(body)
@@ -261,9 +264,9 @@ func test_the_standard_lighthouse_keeps_caridad_and_its_well() -> void:
 	body.global_position = well.global_position
 	well.use(body)
 	assert_eq(body.inventory.count_id(&"well_cup"), 1, "it draws at once")
-	# Nobody says a word about the island.
+	# pa-donde-queda: the house is out of the picture here too, and there is somebody in it.
 	var watch: VariantWatch = shell.hud.variant_watch
 	watch.step(VariantWatch.DELAY_S + 0.1)
 	await wait_physics_frames(10)
-	assert_true(watch.told.is_empty(), "no variant line")
-	assert_eq(watch.last_line, "")
+	assert_eq(watch.told, [CHAIN] as Array[StringName], "the chain's own line, never the dark house's")
+	assert_eq(watch.last_line, LIVED_IN_ES)

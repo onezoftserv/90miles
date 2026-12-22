@@ -49,4 +49,4 @@ remainder_item_id = &"caldero"
 uses = Array[ExtResource("5_o1aog")]([SubResource("Resource_dsgng")])
 id = &"canned_food"
 name_es = "Lata de carne rusa"
-name_en = "Canned meat (carne rusa)"
+name_en = "Can of Russian meat"

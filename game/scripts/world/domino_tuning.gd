@@ -29,6 +29,9 @@ const PATH: String = "res://resources/domino_tuning.tres"
 ## Tiles from where the game was dealt beyond which a companion who took the seat has left the table.
 @export var companion_stray_tiles: float
 
+## cada-cayo-suena: the tiles slapped down while a game is on.
+@export var voice: PlaceVoice
+
 @export_group("The feast")
 ## Tiles from where the game was dealt within which the crabs eat what was left out.
 @export var feast_tiles: float

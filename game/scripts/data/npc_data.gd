@@ -58,6 +58,8 @@ enum AmbientBehavior {
 @export var look_variants: Array[SpriteFrames] = []
 ## Portraits matching look_variants by index.
 @export var portrait_variants: Array[Texture2D] = []
+## el-humito: their fire's smoke is seen from anywhere on the island. False for somebody who hides.
+@export var shows_smoke: bool = true
 ## Cloned voice for gen_voice.py and the per-emotion grunt set.
 @export var voice_id: StringName = &""
 
@@ -90,7 +92,7 @@ enum AmbientBehavior {
 @export var trust_carries_over: bool = false
 ## Background id -> trust-gain multiplier. The only home of the Pescador softening.
 @export var background_trust_mult: Dictionary[StringName, float] = {}
-## Minor NPC picks RETURNING dialogue variants across runs.
+## te-conozco: counts the runs a player met them in, for their RETURNING dialogue variants.
 @export var remembers_across_runs: bool = false
 
 @export_group("Quests")

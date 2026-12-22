@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
 [ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="4_variant"]
+[ext_resource type="Resource" path="res://resources/hull_carguero.tres" id="4_hull"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -16,7 +17,7 @@ route_id = &"wreck_repair"
 starter_poi_id = &"varadero"
 weight = 1.5
 hint_es = "Hay una lancha varada en el varadero, al lado de los rodillos de la playa. Los clavos 'tán en la cocina del carguero; la resina y el bidón, regaos por el cayo."
-hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails are in the freighter's galley; the resin and the fuel drum are scattered round the key."
+hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails are in the freighter's galley; the resin and the fuel drum are scattered around the cay."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
@@ -28,12 +29,12 @@ hint_en = "The fishing boat passes at night, early and before dawn, and gives th
 script = ExtResource("2_route")
 route_id = &"dolphins"
 hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
-hint_en = "At dawn, if it is clear, the dolphins pass the shore by the raft."
+hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
 
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
 route_id = &"tarp_sail"
-hint_es = "Con la vela puesta en la balsa, espera la brisa: la deja la turbonada, y algunas mañanas se levanta sola. Recógela si avisan otro chubasco."
+hint_es = "Con la vela puesta en la balsa, espera la brisa: la deja la turbonada, y algunas mañanas se levanta sola. Recógela si avisan otra turbonada."
 hint_en = "With the sail on the raft, wait for the trade wind: the squall leaves it behind, and some mornings it rises on its own. Furl it if another squall is called."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
@@ -74,7 +75,7 @@ route_id = &"wreck_repair"
 starter_poi_id = &"varadero"
 weight = 1.5
 hint_es = "Hay una lancha varada en el varadero, al lado de los rodillos de la playa. Los clavos, la resina y el bidón andan regaos por el cayo, y el «Segunda Hipoteca» tiene más allá abajo."
-hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails, the resin and the fuel drum are scattered round the key, and the 'Second Mortgage' has more down below."
+hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails, the resin and the fuel drum are scattered around the cay, and the 'Second Mortgage' has more down below."
 
 [sub_resource type="Resource" id="Resource_yates_tabla"]
 script = ExtResource("2_route")
@@ -92,9 +93,9 @@ weight = 0.5
 name_es = "El cementerio de yates"
 name_en = "The yacht graveyard"
 description_es = "Un cayo de piedra con un bajo enorme al lado, y en el bajo seis yates hundíos: gente con dinero que tampoco llegó. El banco 'tá flojo y no aguanta que lo toquen mucho. Y el tiburón tigre les da la vuelta como si fueran suyos."
-description_en = "A rock key with a huge flat beside it, and on the flat six sunken yachts: people with money who did not make it either. The bank is loose and will not take much handling. And the tiger shark goes round them as if they were hers."
-landing_line_es = "Mira pa'llá: seis yates hundíos en el bajo. Y esa aleta que les da la vuelta es la Jefa."
-landing_line_en = "Look over there: six yachts sunk on the flat. And that fin going round them is la Jefa."
+description_en = "A rocky cay with a huge flat beside it, and on the flat six sunken yachts: people with money who didn't make it either. The bank is loose and won't take much handling. And the tiger shark circles them as if they were hers."
+landing_line_es = "Mira, allá pa'l {rumbo}: seis yates hundíos en el bajo. Y esa aleta que les da la vuelta es la Jefa."
+landing_line_en = "Look, off to the {rumbo}: six yachts sunk on the flat. And that fin circling them is La Jefa."
 signature_poi_id = &"yate_tabla"
 poi_walk_s = Dictionary[StringName, Vector2]({
 &"caseta_club": Vector2(3, 28)
@@ -113,6 +114,8 @@ name_es = "El arrecife del naufragio"
 name_en = "The shipwreck reef"
 short_name_es = "Naufragio"
 short_name_en = "Wreck"
+landing_line_es = "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar."
+landing_line_en = "Way over east there's a freighter up on the reef. There's got to be something good left in there."
 description_es = "Un carguero de los sesenta partío en el arrecife, la mitad fuera del agua. Treinta años de balseros han acampao en su casco. Alrededor, la laja del arrecife y una playita de na'. Por aquí ronda el tiburón tigre."
 description_en = "A sixties freighter broken on the reef, half out of the water. Thirty years of balseros have camped in its hull. Around it, the reef flats and a scrap of beach. The tiger shark hunts these waters."
 family = 7
@@ -121,7 +124,7 @@ boss_stage = 1
 distance_band = 2
 fixed_slot = 0
 layout_rule = 13
-land_fraction = Vector2(0.16, 0.26)
+land_fraction = Vector2(0.14, 0.21)
 landmass_count = 1
 max_inland_distance_tiles = 14
 shallows_width_tiles = Vector2i(4, 5)
@@ -130,7 +133,7 @@ biome_weights = Dictionary[int, float]({
 6: 0.6,
 7: 0.4
 })
-grid_size = Vector2i(96, 72)
+grid_size = Vector2i(120, 72)
 edge_margin_tiles = 8
 land_cells = Vector2i(1300, 1700)
 shore_terrain = 6
@@ -139,6 +142,7 @@ lee_facing = Vector2i(-1, 0)
 shape_length_tiles = Vector2i(40, 56)
 shape_bend_degrees = Vector2i(20, 80)
 shape_half_width_tiles = Vector2i(8, 11)
+hull = ExtResource("4_hull")
 landing_cell_count = 4
 landing_spread_tiles = 5
 raft_site_walk_s = Vector2(3, 8)

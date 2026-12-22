@@ -100,6 +100,8 @@ var early: Dictionary[int, bool] = {}
 var bailers: Dictionary[int, float] = {}
 ## vela-de-lona (crossing "Tarp sail"): a fitted raft's sail: its state, its pace and its points.
 var sail: CrossingSail = CrossingSail.new()
+## el-rayo-en-el-palo: the lightning of this crossing's squall.
+var lightning: SeaLightning = null
 ## tarp-sail, gulf-stream: the sideways drift of a route that rides a wind or a current.
 var drift: CrossingDrift = CrossingDrift.new()
 ## lo-que-se-lleva-el-mar (crossing "What the sea takes"): what fell from riders' hands and floats.
@@ -141,7 +143,8 @@ var _bow_s: Dictionary[int, float] = {}
 ## Host: the peers that have this crossing, so the only ones sent its messages (crossing-late-join).
 var _recipients: Array[int] = []
 var _peers: Array[int] = []
-## Host: el-salvavidas, the riders clinging to a broken raft's inner tubes.
+## el-salvavidas, the riders clinging to a broken raft's inner tubes (every peer since
+## el-que-se-agarra: the play state carries them, for the look).
 var _clinging: Dictionary[int, bool] = {}
 var _states: Dictionary[int, int] = {}
 var _points: Dictionary[int, Interactable] = {}
@@ -215,8 +218,14 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# this launch spends; the final crossing keeps the Strait's own last cutter.
 		var cutter_tuning: CutterTuning = CutterTuning.standard()
 		var radioed: bool = not final and cutter_tuning.radioed(session.run_record)
-		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning, cutter_tuning, radioed)
+		# la-avioneta: a party the American patrol plane reported meets the American cutter in its place.
+		var americans: CutterTuning = CutterTuning.of_americans()
+		if not final and americans.radioed(session.run_record):
+			rolled = CutterPass.applied(rolled, -1, crossing.tuning, americans, true)
+		else:
+			rolled = CutterPass.applied(rolled, closes_act, crossing.tuning, cutter_tuning, radioed)
 		cutter_tuning.spend_radio(session.run_record)
+		americans.spend_radio(session.run_record)
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
 		# el-canal-68: a run that called the fisherman (the VHF, the buoy's lamp) meets him in the last
 		# cutter's place, and his tow takes part of the last stretch.
@@ -235,6 +244,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		crossing.boss_pass = rolled.index_of(rolled.boss_beat as CrossingBeat)
 		crossing.boss_hit = tiger_hit
 	if rolled != null:
+		# las-rarezas: the GPS's one reading steers the first crossing that could drift.
+		crossing.drift.take_fix(crossing.route, session.run_record)
 		crossing.stove.seed(crossing, stove_state)
 		# Every peer in the run heard the route start just before, so it has this crossing. A peer
 		# still joining gets the snapshot once its join is answered (IslandRoutes.send_progress).
@@ -350,9 +361,12 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	stove.setup(self)
 	if rolled != null and session.multiplayer.is_server():
 		troll.roll_bites(self)
-	add_child(CrossingSwellLook.new())
+	# el-rayo-en-el-palo: the squall's lightning, on every peer.
+	lightning = SeaLightning.furnish_sea(self)
 	# Drawing only (el-guardacostas): the cutter, its light and its beam.
 	add_child(CrossingCutterLook.new())
+	# Drawing only (el-bote-del-68): the Miami fisherman's boat and his line, on the Strait.
+	add_child(CrossingFishermanLook.new())
 	# Drawing only (a-bordo): the companions aboard, seated on the deck or swimming beside it.
 	var companions := CrossingCompanionsLook.new()
 	companions.name = "Companions"
@@ -514,6 +528,9 @@ func advance(delta: float) -> void:
 	swell.step(self)
 	troll.step(self, delta)
 	stove.step(self, delta)
+	# el-rayo-en-el-palo: before the beats, so the first bolt finds the sail as the blow does.
+	if lightning != null:
+		lightning.step(delta)
 	var reached_s: float = elapsed_s + EPSILON_S
 	for item: RefCounted in plan.due(_fired_to_s, reached_s):
 		_fire(item as CrossingBeat)
@@ -564,10 +581,23 @@ func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 ## a fitted raft (island-stop "Defensas at sea"), 1 otherwise. Squalls and sharks never use it.
 ## los-recuerdos: times the vessel factor of the keepsakes its living riders carry (the knot: x0.75).
 func hazard_factor() -> float:
+	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE) * Recuerdos.riders_factor(_living_bodies(), ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+
+
+## las-rarezas: what the gear of a living rider aboard makes of a leak or a squall's hit, as a share of
+## the usual (the hand pump); two pumps bail no better than one, and nobody aboard bails nothing.
+func bail_factor(stat: ModifierData.Stat) -> float:
+	var best: float = 1.0
+	for body: PlayerBody in CrossingDrift.riders_aboard(self):
+		best = minf(best, Equipo.vessel_factor(body, stat))
+	return best
+
+
+func _living_bodies() -> Array:
 	var riders: Array = []
 	for peer: int in _peers:
 		riders.append(body_of(peer))
-	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE) * Recuerdos.riders_factor(riders, ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+	return riders
 
 
 ## Whether the raft's deck is shade for riders aboard: it has a toldo (island-stop "Toldo at sea").
@@ -623,12 +653,12 @@ func bow_spots() -> Array[Vector2]:
 
 ## el-sargazo: what a mat holds, and what the riders say while one floats ahead.
 const SARGASSUM_FISH: StringName = &"fish_raw"
-const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum. If it grabs us we paddle twice as hard... but there's fish under it."]
+const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish."]
 
 
 ## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
-const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout to the right! Paddle left, now!"]
-const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout to the left! Paddle right, now!"]
+const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout on the right! Paddle left, now!"]
+const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout on the left! Paddle right, now!"]
 
 
 ## Seconds earlier than usual a beat is warned now: the vigía's lead while a rider is on watch.
@@ -1076,14 +1106,15 @@ func play_state() -> Dictionary:
 	play["swell"] = swell.to_array()
 	play["troll"] = troll.to_array()
 	play["late"] = plan.late_array() if plan != null else []
-	play["bottle"] = bottle.taker
+	play["bottle"] = bottle.to_array()
 	play["fardo"] = fardo.to_array()
-	play["encounters"] = encounters.map(func(encounter: CrossingEncounter) -> int: return encounter.state)
+	play["encounters"] = encounters.map(func(encounter: CrossingEncounter) -> Array: return encounter.to_array())
 	play["drift"] = drift.offset_tiles
 	play["drift_mode"] = int(drift.mode)
 	play["stove"] = stove.to_array()
 	play["cutter"] = cutter.to_array()
 	play["boss"] = boss_pass
+	play["cling"] = _clinging.keys()
 	return play
 
 
@@ -1105,6 +1136,7 @@ func apply_play(play: Dictionary) -> void:
 	stove.read(play.get("stove"), self)
 	cutter.read(play.get("cutter"))
 	_read_boss(play.get("boss"))
+	_read_clinging(play.get("cling"))
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):
@@ -1232,7 +1264,8 @@ func _fire(event: CrossingBeat) -> void:
 			# el-guardacostas: the cutter's pass runs every step (`cutter.step`), not at its time.
 			pass
 		CrossingBeat.Kind.FISHERMAN:
-			# el-canal-68: his tow is in the plan already; his beat only carries his lines (CrossingHud).
+			# el-canal-68: his tow is in the plan already; his beat carries his lines (CrossingHud), his
+			# boat (CrossingFishermanLook) and his motor (RunSounds).
 			pass
 		_:
 			threats.resolve(event, self)
@@ -1245,7 +1278,7 @@ func _squall() -> void:
 	sail.on_squall(self)
 	# fogon-a-bordo: and puts the stove out.
 	stove.douse(self)
-	hit_every_vessel(tuning.squall_hit * route.squall_damage_multiplier)
+	hit_every_vessel(tuning.squall_hit * route.squall_damage_multiplier * bail_factor(ModifierData.Stat.VESSEL_SQUALL_DAMAGE))
 	if not route.dump_triggers.has(RouteData.DumpTrigger.SQUALL):
 		return
 	for peer: int in _peers:
@@ -1337,7 +1370,17 @@ func _grab_wreck() -> void:
 		left -= 1
 
 
-## el-salvavidas: whether `peer` clings to a broken raft's inner tube (host).
+# Clients: who clings now; anyone who is no rider is left out, a malformed list changes nothing.
+func _read_clinging(held: Variant) -> void:
+	if not held is Array:
+		return
+	_clinging.clear()
+	for peer: Variant in held:
+		if peer is int and _peers.has(peer):
+			_clinging[peer] = true
+
+
+## el-salvavidas: whether `peer` clings to a broken raft's inner tube.
 func clinging(peer: int) -> bool:
 	return _clinging.has(peer)
 
@@ -1621,6 +1664,9 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	for index: int in taken:
 		if taken[index] == old_peer:
 			taken[index] = new_peer
+	# lo-que-ya-llevaba: a rock that has cut them does not cut them again.
+	for index: int in _cut:
+		PeerBook.rename(_cut[index], old_peer, new_peer)
 	for offset: int in 2:
 		var point := _points.get(old_peer * 2 + offset) as RescuePoint
 		_points.erase(old_peer * 2 + offset)
@@ -1774,11 +1820,14 @@ func _peek_next_board() -> int:
 
 # Host: each open leak drains its vessel (crossing "Leaks").
 func _drain_leaks(delta: float) -> void:
+	if leaks.list.is_empty():
+		return
+	var bailed: float = bail_factor(ModifierData.Stat.VESSEL_LEAK_RATE)
 	for leak: Dictionary in leaks.list.duplicate():
 		var vessel_peer: int = leak["vessel"]
 		var vessel: VesselIntegrity = boards.get(vessel_peer) as VesselIntegrity if vessel_peer != 0 else integrity
 		if vessel != null and vessel.intact():
-			vessel.hit(tuning.leak_drain_per_s * delta)
+			vessel.hit(tuning.leak_drain_per_s * bailed * delta)
 
 
 # Every peer: one plug point on each open leak, for the riders aboard that vessel.
@@ -1971,6 +2020,10 @@ func catch_all() -> void:
 		if body != null and not body.meters.dead:
 			body.set_captive(true, null, true)
 			body.spot_meter.clear()
+	# la-avioneta: the American cutter's own scene.
+	var scene := CaptureScene.of(self)
+	if scene != null:
+		scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
 	_finish(true)
 
 

@@ -34,16 +34,16 @@ script = ExtResource("2_entry")
 id = &"nota_2017"
 heading_es = "Hialeah, enero de 2017"
 heading_en = "Hialeah, January 2017"
-body_es = "Daylin: se acabó lo de pies secos, pies mojados. No te tires al mar, mi niña. Ahí te va la planilla del bombo: llénala, que a alguien le tiene que tocar. Tío Alexis."
-body_en = "Daylin: wet foot, dry foot is over. Don't take to the sea, my girl. Here's the form for el bombo: fill it in, somebody has to win. Uncle Alexis."
+body_es = "Daylin: se acabó lo de pies secos, pies mojados. No te tires al mar, mi niña. En octubre abre el bombo internacional, por internet. Ahí te va la planilla impresa. Tío Alexis."
+body_en = "Daylin: wet foot, dry foot is over. Don't take to the sea, my girl. In October the international bombo opens, online. Here's the form, printed out. Uncle Alexis."
 
 [sub_resource type="Resource" id="Entry_planilla"]
 script = ExtResource("2_entry")
 id = &"planilla"
 heading_es = "La planilla del bombo"
 heading_en = "The lottery form"
-body_es = "SOLICITUD DE VISA POR SORTEO. Nombre: Daylin. Motivo: tachado. Firma: ninguna. Al dorso, a lápiz: 'Tío, no la mandé. El bombo es pa'l que tiene paciencia. El sobre va conmigo.'"
-body_en = "VISA LOTTERY APPLICATION. Name: Daylin. Reason: crossed out. Signed: no. On the back, in pencil: 'Uncle, I never sent it. El bombo is for the patient. The envelope comes with me.'"
+body_es = "SORTEO DE VISAS. Se envía solo por internet. Nombre: Daylin. Al dorso, a lápiz: «Tío, no la mandé. El bombo es pa'l que tiene paciencia. El sobre va conmigo»."
+body_en = "VISA LOTTERY. Sent online only. Name: Daylin. On the back, in pencil: \"Uncle, I never sent it. El bombo is for the patient. The envelope comes with me.\""
 
 [sub_resource type="Resource" id="Use_read"]
 script = ExtResource("3_use")
@@ -59,7 +59,7 @@ entries = Array[ExtResource("2_entry")]([SubResource("Entry_carta_1965"), SubRes
 generation = 0
 sprite = ExtResource("icon")
 description_es = "Un sobre de manila amarrao con un cordón, gordo de papeles doblaos. En el frente, nombres con letras distintas, uno debajo del otro, to's tachaos menos el último. Se lee entero, en orden."
-description_en = "A manila envelope tied with string, fat with folded papers. On the front, names in different hands, one under the other, all crossed out but the last. It reads whole, in order."
+description_en = "A manila envelope tied with string, fat with folded papers. On the front, names in different hands, one under the other, all crossed out but the last. You read it whole, in order."
 category = 8
 tags = Array[int]([8])
 weight = 0.1

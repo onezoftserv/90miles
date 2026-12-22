@@ -95,12 +95,12 @@ func test_the_rocky_key_lists_the_quarry() -> void:
 
 func test_the_landing_line_is_cuban_speech_in_both_languages() -> void:
 	var quarry: ChainVariantData = chain.variant(QUARRY)
-	assert_eq(quarry.landing_line("es"), "Bloques corta'os... Esto fue una cantera. Por ahí tiene que haber agua.")
-	assert_eq(quarry.landing_line("en"), "Cut blocks... This was a quarry. There's got to be water somewhere.")
+	assert_eq(quarry.landing_line("es"), "Bloques cortaos... Esto fue una cantera. Allá pa'l {rumbo} tiene que haber agua.")
+	assert_eq(quarry.landing_line("en"), "Cut blocks... This was a quarry. There's got to be water, off to the {rumbo}.")
 	var digits := RegEx.create_from_string("[0-9]")
 	for line: String in [quarry.landing_line_es, quarry.landing_line_en, quarry.description_es, quarry.description_en]:
 		assert_null(digits.search(line), "no digits: %s" % line)
-	assert_string_contains(quarry.landing_line_es, "corta'os", "spoken contractions")
+	assert_string_contains(quarry.landing_line_es, "cortaos", "spoken contractions")
 	assert_string_contains(quarry.description_es, "pa' ", "and in its lore")
 
 
@@ -439,7 +439,8 @@ func test_the_scorpions_stand_round_the_quarry_and_move_no_other_post() -> void:
 	# la-desembocadura re-pin (2026-12-14): the river mouth's bull sharks are appended after the dogs,
 	# and el-hoyo-azul's lionfish (2026-12-15) after them, and las-gaviotas' garden gulls (2026-12-15)
 	# after those.
-	assert_eq(later_ids, [&"iguana", &"perro_jibaro", &"tiburon_toro", &"pez_leon", &"seagull", &"rata"] as Array[StringName], "only rules appended after it (la-iguana, la-jauria, la-desembocadura, el-hoyo-azul, las-gaviotas, los-ratones), so no older rule's roll moves")
+	# los-bobos-de-la-boya re-pin (2026-12-22): then the buoy's boobies.
+	assert_eq(later_ids, [&"iguana", &"perro_jibaro", &"tiburon_toro", &"pez_leon", &"seagull", &"rata", &"pajaro_bobo"] as Array[StringName], "only rules appended after it (la-iguana, la-jauria, la-desembocadura, el-hoyo-azul, las-gaviotas, los-ratones), so no older rule's roll moves")
 	var before := CreaturePostTable.new()
 	before.rules = table.rules.slice(0, at)
 	for seed_value: int in SEEDS:

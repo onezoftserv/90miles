@@ -72,3 +72,7 @@ Her own rule spawns her; once the spawner has begun, the keeper gives her the si
 ## Measured
 
 To fill in: attempts over the seeds, and the bands with the yachts pinned against the freighter.
+
+## Since the freighter's rooms (merged 2026-12-22)
+
+The chain now lays a ship (`ChainData.hull`) by a painter of her own. What belongs to her (the hull and its rooms, the chest, the engine room, the drowned man, the rats, Tomás, the lamp) hangs on her POI, which this variant does not place, so none of it is here and `YachtFlatPainter` still paints the plain reef key. Two things followed her chain and not her POI: `TideKeeper` closed the tide's caves (now only where she lies), and Yunior's uncle's watch moved to the drowned man (here it keeps its place by the blue raft). The landing line names the way to the yachts, as every line about something out of the picture does. `PatrolCircleStrike.call_to` (the engine room's call) and `Creature.beat` do not meet: no island has both.

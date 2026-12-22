@@ -77,10 +77,21 @@ text = "Filtro de píxeles"
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ReduceFlashes" type="CheckBox" parent="Panel/Rows"]
+[node name="Windows" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Comfort" type="Button" parent="Panel/Rows/Windows"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Reducir destellos"
+size_flags_horizontal = 3
+text = "Comodidad"
+
+[node name="Sound" type="Button" parent="Panel/Rows/Windows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sonido"
 
 [node name="SoftSpeech" type="CheckBox" parent="Panel/Rows"]
 unique_name_in_owner = true
@@ -101,6 +112,7 @@ text = "Volumen"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
+focus_neighbor_right = NodePath("../VolumeUp")
 text = "-"
 
 [node name="VolumeValue" type="Label" parent="Panel/Rows/VolumeRow"]
@@ -115,6 +127,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
+focus_neighbor_left = NodePath("../VolumeDown")
 text = "+"
 
 [node name="Back" type="Button" parent="Panel/Rows"]

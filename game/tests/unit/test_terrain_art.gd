@@ -33,8 +33,6 @@ const SHADE_SHEET: String = "res://assets/art/decals/shade.png"
 const PLAIN_SHEET: String = "res://assets/art/terrain/plain.png"
 ## la-boya: the tenth row is the steel deck.
 const PLAIN_ROWS: int = 10
-## The most full-tile variants a plain row has (the rock's), on columns 16 and after.
-const PLAIN_VARIANTS_MAX: int = 3
 const WATER_RAMPS: String = "res://assets/art/sea/water_ramps.png"
 ## The shore sheets (design.md K39): column = the cell's sand mask, row = the layer's own mask
 ## (plain: 16 rows per terrain).
@@ -338,7 +336,7 @@ func test_each_plain_tile_has_the_outline_of_the_sand_tile_of_its_column() -> vo
 	var plain: Image = _sheet(PLAIN_SHEET)
 	if sand == null or plain == null:
 		return
-	assert_eq(plain.get_size(), Vector2i((16 + PLAIN_VARIANTS_MAX) * TILE, PLAIN_ROWS * TILE))
+	assert_eq(plain.get_size(), Vector2i(16 * TILE, PLAIN_ROWS * TILE))
 	for row: int in PLAIN_ROWS:
 		for mask: int in 16:
 			var tile: Image = plain.get_region(Rect2i(mask * TILE, row * TILE, TILE, TILE))
@@ -701,18 +699,28 @@ func _row_luminance(tile: Image, y: int) -> float:
 	return total / TILE
 
 
-## Design.md K39 (art round 2): the cliff reads as a height, not as dark rock: its top row is
-## lighter and its bottom row darker than its middle. The wreck interior is long boards, not
+## The cliff reads as a height, not as dark rock: spikes of stone lit from the upper left with their
+## shade beside them (el-farallon; a ledge a cell before, which ran in stripes like a stair), darker
+## than the rock behind. The wreck interior is long boards, not
 ## brick paving: whole rows of one colour (the seams and the boards' lit tops) cross the tile,
 ## and at most one vertical joint breaks a board.
-func test_the_cliff_has_a_lit_lip_and_a_dark_foot_and_the_wreck_has_long_boards() -> void:
+func test_the_cliff_is_broken_teeth_and_the_wreck_has_long_boards() -> void:
 	var plain: Image = _sheet(PLAIN_SHEET)
 	if plain == null:
 		return
 	var cliff: Image = plain.get_region(Rect2i(15 * TILE, 2 * TILE, TILE, TILE))
-	var middle: float = (_row_luminance(cliff, 7) + _row_luminance(cliff, 8)) / 2.0
-	assert_gt(_row_luminance(cliff, 0), middle, "the cliff's top row is lit")
-	assert_lt(_row_luminance(cliff, TILE - 1), middle, "the cliff's foot is dark")
+	var rock: Image = plain.get_region(Rect2i(15 * TILE, 0, TILE, TILE))
+	var lit: int = 0
+	var shaded: int = 0
+	var light: float = 0.0
+	for y: int in TILE:
+		light += _row_luminance(cliff, y) - _row_luminance(rock, y)
+		for x: int in TILE:
+			lit += 1 if cliff.get_pixel(x, y) == Color("9badb7") else 0
+			shaded += 1 if cliff.get_pixel(x, y) == Color("323c39") else 0
+	assert_between(lit, 8, 40, "a few lit points")
+	assert_gt(shaded, lit, "and more shade than light")
+	assert_lt(light, 0.0, "the brink is darker than the flat rock")
 	var wreck: Image = plain.get_region(Rect2i(15 * TILE, 8 * TILE, TILE, TILE))
 	var whole_rows: int = 0
 	for y: int in TILE:
@@ -730,30 +738,6 @@ func test_the_cliff_has_a_lit_lip_and_a_dark_foot_and_the_wreck_has_long_boards(
 			if dark_run == 4:
 				joints += 1
 	assert_lte(joints, 1, "at most one board joint in the tile")
-
-
-## Design.md K39: a plain row's full-tile variants sit on columns 16 and after, as many as
-## `terrain_art.tres` counts for the row; each is a whole tile and none repeats the full tile
-## (column 15) or another variant.
-func test_the_plain_variants_are_whole_tiles_that_differ_and_match_the_data() -> void:
-	var plain: Image = _sheet(PLAIN_SHEET)
-	if plain == null:
-		return
-	var counts: Dictionary[int, int] = TerrainArt.data().plain_variants
-	assert_eq(counts.get(0, 0), 3, "the rock has the pack variant and two hand ones")
-	@warning_ignore("integer_division")
-	var columns: int = plain.get_width() / TILE
-	for row: int in PLAIN_ROWS:
-		var seen: Array[PackedByteArray] = [plain.get_region(Rect2i(15 * TILE, row * TILE, TILE, TILE)).get_data()]
-		for column: int in range(16, columns):
-			var tile: Image = plain.get_region(Rect2i(column * TILE, row * TILE, TILE, TILE))
-			var expected: bool = column - 16 < counts.get(row, 0)
-			assert_eq(not tile.is_invisible(), expected, "plain row %d column %d" % [row, column])
-			if not expected:
-				continue
-			assert_eq(_off_the_sand(tile, _sheet(SAND_SHEET), 15, true), 0, "plain row %d column %d is a whole tile" % [row, column])
-			assert_false(seen.has(tile.get_data()), "plain row %d column %d repeats another tile" % [row, column])
-			seen.append(tile.get_data())
 
 
 # --- The rules that pick a tile for a cell (task 4.1; design.md D11, D14, K39, K40) ---
@@ -871,34 +855,29 @@ func test_a_plain_cell_inland_takes_the_tile_of_its_own_mask() -> void:
 	assert_eq(_pick(TerrainArt.PLAIN, rows, Vector2i(0, 0)), {}, "sand is not in the plain layer")
 
 
-## Design.md K39: an inland whole plain tile (own mask 15, sand mask 15) takes the full tile or
-## one of its row's variants by the cell's hash, the same on every build; an edge or a shore cell
-## of the same patch never does.
-func test_an_inland_whole_rock_cell_takes_a_variant_by_its_hash() -> void:
+## An inland whole plain tile (own mask 15, sand mask 15) takes its ground's inland look when it has
+## one, on a row picked by the cell's hash (el-farallon: the rock's), and the row's full tile when it
+## has none; an edge or a shore cell of the same patch keeps its own mask.
+func test_an_inland_whole_rock_cell_takes_its_look_by_its_hash() -> void:
 	var rows: PackedStringArray = PackedStringArray(["sssssssss"])
 	for _y: int in 7:
 		rows.append("srrrrrrrs")
 	rows.append("sssssssss")
-	var terrain: GridTerrain = TerrainRows.build(rows)
-	var columns: Dictionary[int, bool] = {}
+	var look: InlandLook = TerrainArt.data().inland_of(DataEnums.Terrain.ROCK)
+	var picks: Dictionary[int, bool] = {}
 	for y: int in range(2, 7):
 		for x: int in range(2, 7):
 			var at: Vector2i = Vector2i(x, y)
 			var tile: Dictionary = _pick(TerrainArt.PLAIN, rows, at)
-			var atlas: Vector2i = tile.get(&"atlas", Vector2i(-1, -1))
-			assert_eq(tile.get(&"source"), 3, "%s: the plain sheet" % at)
-			assert_eq(atlas.y, 0, "%s: the rock's row" % at)
-			assert_eq(atlas.x, 15 + (TerrainArt.cell_hash(&"test", at) >> 1) % 4, "%s: the full tile or a variant by the hash" % at)
-			assert_eq(TerrainArt.tile(TerrainArt.PLAIN, at, &"test", terrain, []), tile, "%s: the same on every build" % at)
-			columns[atlas.x] = true
-	assert_gt(columns.size(), 2, "25 inland cells show more than two of the four tiles")
+			assert_eq(tile.get(&"source"), look.source, "%s: the bare rock's sheet" % at)
+			picks[(tile.get(&"atlas", Vector2i(-1, -1)) as Vector2i).y] = true
+	assert_gt(picks.size(), 3, "25 inland cells show more than three of the six variants")
 	assert_eq(_pick(TerrainArt.PLAIN, rows, Vector2i(1, 4)).get(&"atlas"), Vector2i(10, 0), "an edge cell keeps its own mask")
-	var hammock: GridTerrain = GridTerrain.new()
-	hammock.default_terrain = DataEnums.Terrain.BEACH
-	hammock.fill_rect(Rect2i(1, 1, 3, 3), DataEnums.Terrain.HAMMOCK)
-	var whole: Dictionary = TerrainArt.tile(TerrainArt.PLAIN, Vector2i(2, 2), &"test", hammock, [] as Array[Vector2i])
-	assert_eq(whole.get(&"atlas"), Vector2i(15, 3), "a row with no variants keeps its full tile")
-
+	var needles: GridTerrain = GridTerrain.new()
+	needles.default_terrain = DataEnums.Terrain.BEACH
+	needles.fill_rect(Rect2i(1, 1, 3, 3), DataEnums.Terrain.CASUARINA)
+	var whole: Dictionary = TerrainArt.tile(TerrainArt.PLAIN, Vector2i(2, 2), &"test", needles, [] as Array[Vector2i])
+	assert_eq(whole.get(&"atlas"), Vector2i(15, 4), "a ground with no look keeps its full tile")
 
 
 func test_tide_pool_cells_count_as_land_for_the_sand_layer_only() -> void:
@@ -937,7 +916,7 @@ func test_each_land_terrain_has_a_tile_in_the_terrain_art_data() -> void:
 				assert_not_null(source, "%s on %s at %s has a source" % [label, layer, at])
 				if source != null:
 					assert_true(source.has_tile(tile[&"atlas"]), "%s on %s at %s: tile %s" % [label, layer, at, tile[&"atlas"]])
-	assert_eq(land, 13, "thirteen land kinds (la-boya: the steel deck)")
+	assert_eq(land, 15, "fifteen land kinds (el-casco-por-dentro: the rotten plates and the bulkheads)")
 
 
 func test_the_three_water_kinds_have_their_own_depth_step() -> void:
@@ -1224,7 +1203,8 @@ const FULL_PICK_ROW: int = PICK_ROW + 1
 
 func test_a_whole_scrub_cell_takes_a_full_pick_and_a_lone_bush_an_islet_pick() -> void:
 	assert_eq(TerrainArt.data().variant_masks.get(TerrainArt.BRUSH, PackedInt32Array()), PackedInt32Array([0, 15]), "the brush picks its islet and its full tile")
-	var rows := PackedStringArray(["..........", ".ssssssss.", ".sbbbbsss.", ".sbbbbsss.", ".sbbbbsbs.", ".sbbbbsss.", ".ssssssss.", ".........."])
+	# monte-adentro: every corner of the whole cell lies on the thicket's edge, so it keeps its bush.
+	var rows := PackedStringArray(["..........", ".ssssssss.", ".sbbbssss.", ".sbbbssss.", ".sbbbssbs.", ".ssssssss.", ".ssssssss.", ".........."])
 	var whole: Dictionary = _pick(TerrainArt.BRUSH, rows, Vector2i(3, 3))
 	assert_eq(whole.get(&"source"), TerrainArt.data().source_of[TerrainArt.BRUSH])
 	assert_eq(Vector2i(whole.get(&"atlas", Vector2i(-1, -1))).y, FULL_PICK_ROW, "a whole scrub cell: a full-tile pick")

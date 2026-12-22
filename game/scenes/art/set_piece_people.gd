@@ -11,11 +11,19 @@ extends Node2D
 @export var stances: Array[StringName] = []
 ## la-boda: the figures drawn mirrored, by index: they face left in a side stance.
 @export var mirrored: Array[int] = []
-## The choices after which nobody is left here.
+## las-cosas-del-caserio: what they brought (an arch, a table, their jugs), each standing bottom-centre
+## on its place from the site in tiles, sorted by its foot with the figures and the players.
+@export var things: Array[Texture2D] = []
+@export var thing_places: PackedVector2Array = PackedVector2Array()
+## The choices after which nobody is left here, and nothing of theirs.
 @export var gone_on: Array[StringName] = []
 
-## The figures standing.
+## A thing's foot is this far under the point it sorts by, as a figure's is.
+const FOOT_PX: float = 5.0
+
+## The figures standing, and what they brought.
 var figures: Array[BalseroMate] = []
+var props: Array[Sprite2D] = []
 
 
 func _init() -> void:
@@ -30,6 +38,17 @@ func _ready() -> void:
 		if at < stances.size():
 			figure.stand(stances[at], mirrored.has(at))
 		figures.append(figure)
+	for at: int in mini(things.size(), thing_places.size()):
+		var prop := Sprite2D.new()
+		prop.name = "Thing%d" % at
+		prop.texture = things[at]
+		prop.centered = false
+		prop.offset = StructureArt.frame_offset(things[at].get_size()) + Vector2(0.0, FOOT_PX)
+		prop.position = thing_places[at] * IslandLayout.TILE
+		prop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		prop.add_to_group(&"art_view")
+		add_child(prop)
+		props.append(prop)
 
 
 ## Every peer: the piece's state is `now` (empty while it is open).

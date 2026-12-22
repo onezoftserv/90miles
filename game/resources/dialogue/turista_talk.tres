@@ -16,8 +16,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"turista_greet_2"
 speaker_id = &"turista"
-text_es = "La pulsera dice \"todo incluido\". Once días aquí. Nadie trae la toalla."
-text_en = "The wristband says \"all inclusive\". Eleven days here. Nobody brings the towel."
+text_es = "La pulsera dice «todo incluido». Once días aquí. Nadie trae la toalla."
+text_en = "The wristband says \"all inclusive.\" Eleven days here. Nobody brings the towel."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet"]
@@ -110,7 +110,7 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"turista_el_coco_done_2"
 speaker_id = &"turista"
-text_es = "...Yo no entendí na' de lo que dijiste. Pero yo también lloré un poco. ¿Se dice así, \"na'\"? Suset me enseña."
+text_es = "...Yo no entendí na' de lo que dijiste. Pero yo también lloré un poco. ¿Se dice así, «na'»? Suset me enseña."
 text_en = "...I understood na' of what you said. But I cried a little too. Is \"na'\" right? Suset is teaching me."
 emotion = 7
 

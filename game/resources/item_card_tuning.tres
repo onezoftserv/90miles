@@ -8,10 +8,10 @@ width_px = 264.0
 bottom_y = 304.0
 pad_px = 4.0
 row_px = 10.0
-max_rows = 10
+max_rows = 16
 max_uses = 3
 max_recipes = 3
-description_rows = 2
+description_rows = 12
 spoil_fields = Array[StringName]([&"spoil_s"])
 spoil_left_fields = Array[StringName]([&"spoil_left_s"])
 tag_notes = Dictionary[int, PackedStringArray]({
@@ -19,7 +19,7 @@ tag_notes = Dictionary[int, PackedStringArray]({
 12: PackedStringArray("Ni idea de qué es: comida o veneno", "No idea what it is: food or poison")
 })
 tool_kind_words = Dictionary[StringName, PackedStringArray]({
-&"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what is buried"),
+&"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what's buried"),
 &"car_shaft": PackedStringArray("destrabar el eje del almendrón", "free the almendrón's drive shaft"),
 &"harvest": PackedStringArray("cosechar más rápido", "harvest faster"),
 &"nail_plate": PackedStringArray("sacarle clavos al carguero", "pry nails out of the freighter"),
@@ -40,7 +40,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"stack": PackedStringArray("Caben %d en una casilla", "%d fit in one slot"),
 &"unknown_does": PackedStringArray("¿?", "?"),
 &"use": PackedStringArray("%s: %s", "%s: %s"),
-&"use_other": PackedStringArray("A otro: %s", "On a mate: %s"),
+&"use_other": PackedStringArray("A otro: %s", "On others: %s"),
 &"use_needs": PackedStringArray("pide con qué %s", "needs something to %s"),
 &"uses_left": PackedStringArray("Le quedan %d de %d usos", "%d of %d uses left"),
 &"weight_one": PackedStringArray("Peso %s de %s", "Weight %s of %s"),
@@ -51,7 +51,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"in_water": PackedStringArray("en el agua", "in the water"),
 &"on_land": PackedStringArray("en tierra", "on land"),
 &"aboard": PackedStringArray("a bordo", "aboard"),
-&"blows_off": PackedStringArray("el turbión se lo lleva", "a squall blows it off"),
+&"blows_off": PackedStringArray("la turbonada se lo lleva", "a squall blows it off"),
 &"stat_heat_gain": PackedStringArray("calor", "heat"),
 &"stat_walk_speed": PackedStringArray("caminar", "walking"),
 &"stat_swim_speed": PackedStringArray("nadar", "swimming"),

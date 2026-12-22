@@ -49,7 +49,7 @@
     "shape": "sand",
     "shore": {"inset": 0},
     "rows": [
-      {"id": "rock", "tile": [12, 13], "variants": [[12, 14], "15", "15"], "rim": "#323c39", "lip": "#9badb7", "face": ["#696a6a", "#595652"], "map": {"#79584f": "#595652", "#94785c": "#847e87", "#bc9a78": "#696a6a"}},
+      {"id": "rock", "tile": [12, 13], "rim": "#323c39", "lip": "#9badb7", "face": ["#696a6a", "#595652"], "map": {"#79584f": "#595652", "#94785c": "#847e87", "#bc9a78": "#696a6a"}},
       {"id": "shingle", "tile": [14, 11], "map": {"#c0c0c0": "#847e87", "#a3aab1": "#9badb7", "#848a96": "#696a6a"}},
       {"id": "cliff", "tile": [12, 13], "rim": "#323c39", "map": {"#79584f": "#323c39", "#94785c": "#696a6a", "#bc9a78": "#595652"}},
       {"id": "hammock", "tile": [2, 16], "map": {"#2eca5c": "#4b692f", "#50eb6c": "#6abe30"}},
@@ -99,6 +99,18 @@
     {"from": "post_ripple.png", "to": "fx/post_ripple.png"},
     {"from": "decor_rope.png", "to": "decals/decor_rope.png"},
     {"from": "decor_drag.png", "to": "decals/decor_drag.png"},
-    {"from": "pebbles.png", "to": "decals/pebbles.png"}
+    {"from": "pebbles.png", "to": "decals/pebbles.png"},
+    {"from": "trees.png", "to": "terrain/trees.png"},
+    {"from": "shrubs.png", "to": "terrain/shrubs.png"},
+    {"from": "low_plants.png", "to": "terrain/low_plants.png"},
+    {"from": "thicket.png", "to": "terrain/thicket.png"},
+    {"from": "thicket_front.png", "to": "terrain/thicket_front.png"},
+    {"from": "mud.png", "to": "terrain/mud.png"},
+    {"from": "leaf_litter.png", "to": "terrain/leaf_litter.png"},
+    {"from": "penon.png", "to": "terrain/penon.png"},
+    {"from": "farallon.png", "to": "terrain/farallon.png"},
+    {"from": "chinas.png", "to": "terrain/chinas.png"},
+    {"from": "tide_chamber.png", "to": "terrain/tide_chamber.png"},
+    {"from": "trocha.png", "to": "terrain/trocha.png"}
   ]
 }

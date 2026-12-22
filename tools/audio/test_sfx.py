@@ -47,6 +47,8 @@ GENERATED_IDS = {
     "botija_note",
     # 2026-12-15, change el-dron: the drone's rotors overhead.
     "drone_buzz",
+    # 2026-12-22, change la-avioneta: the patrol plane's engines overhead.
+    "plane_engine",
     # 2026-12-15, change el-concurso: El Loco's radio on the Miami station.
     "radio_concurso",
     # 2026-12-15, change el-repunte: the tide coming in and going out, and the sea rising over the land.
@@ -58,6 +60,16 @@ GENERATED_IDS = {
     # 2026-12-16, change lo-que-no-suena: creatures, boats and the stern line that were silent.
     "whale_blow", "remora_suck", "snake_hiss", "dog_growl", "mosquito_whine", "gofast_motor",
     "line_bite", "line_snap", "jetski_motor",
+    # los-pasos: a step for each ground.
+    "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel",
+    # 2026-12-22, change el-casco-por-dentro: the wreck's rotten plates.
+    "deck_creak", "deck_break",
+    # 2026-12-22, change el-animo-se-oye: a flock taking off, a sand crab, and Ánimo up and down.
+    "wings_up", "crab_scurry", "morale_up", "morale_down",
+    # cada-cayo-suena: the sounds of single islands and places.
+    "manglar", "ranas", "rompiente", "murmullo", "fiesta", "campana_boya", "ficha_domino",
+    # 2026-12-22, change el-bote-del-68: the Miami fisherman's diesel.
+    "pesquero_motor",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -65,13 +77,17 @@ LOOPS |= {"radio_faena", "surf", "monte", "laguna"}
 # 2026-12-12, change el-ambiente.
 LOOPS |= {"birds_day", "rain", "music_night", "music_boss"}
 # 2026-12-15, change el-dron.
-LOOPS |= {"drone_buzz"}
+LOOPS |= {"drone_buzz", "plane_engine"}
 # 2026-12-15, change el-concurso.
 LOOPS |= {"radio_concurso"}
 # 2026-12-16, change el-generador-suena.
 LOOPS |= {"generator_hum"}
 # 2026-12-16, change lo-que-no-suena.
 LOOPS |= {"jetski_motor"}
+# cada-cayo-suena: the beds of single grounds, the queue and the wedding.
+LOOPS |= {"manglar", "ranas", "rompiente", "murmullo", "fiesta"}
+# 2026-12-22, change el-bote-del-68.
+LOOPS |= {"pesquero_motor"}
 
 
 def rms(samples):

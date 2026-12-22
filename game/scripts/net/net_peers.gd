@@ -15,6 +15,16 @@ const MAX_PORT: int = 65535
 const TIMEOUT_LIMIT: int = 32
 const TIMEOUT_MIN_MS: int = 15000
 const TIMEOUT_MAX_MS: int = 30000
+const MAX_NAME_CHARS: int = 253
+const NAME_CHARS: String = "abcdefghijklmnopqrstuvwxyz0123456789.-_"
+## Network adapters that are not the home network: virtual machines, containers and VPNs. Their
+## addresses are offered last, because a friend in the same house cannot reach most of them.
+const SIDE_ADAPTERS: PackedStringArray = ["virtual", "vmware", "vmnet", "vbox", "vethernet", "hyper-v", "wsl",
+		"docker", "veth", "virbr", "br-", "tun", "tap", "utun", "wg", "vpn", "tailscale", "zerotier", "hamachi",
+		"radmin", "wireguard", "bluetooth"]
+
+## What is wrong with a typed address (read_address()).
+enum Slip { NONE, BLANK, PORT, ADDRESS }
 
 
 ## A server peer on `port` (0 picks a free one), or null. It takes MAX_PLAYERS clients, one more than
@@ -29,7 +39,8 @@ static func create_server(port: int) -> MultiplayerPeer:
 	return peer
 
 
-## A client peer connecting to `address`:`port`, or null for a blank address or a bad port.
+## A client peer connecting to `address`:`port`, or null for an address or port nobody can have.
+## A name is looked up inside the call; EnetBackend looks it up first, without stopping the game.
 static func create_client(address: String, port: int) -> MultiplayerPeer:
 	if not is_valid_address(address, port):
 		return null
@@ -46,9 +57,113 @@ static func set_lenient_timeout(connection: ENetPacketPeer) -> void:
 		connection.set_timeout(TIMEOUT_LIMIT, TIMEOUT_MIN_MS, TIMEOUT_MAX_MS)
 
 
-## Whether `address`:`port` can be joined at all (not blank, port 1 to 65535).
+## Whether `address`:`port` can be joined at all (a well-formed IP or name, port 1 to 65535).
 static func is_valid_address(address: String, port: int) -> bool:
-	return not address.strip_edges().is_empty() and port >= 1 and port <= MAX_PORT
+	return is_well_formed(address.strip_edges()) and port >= 1 and port <= MAX_PORT
+
+
+## Whether `address` could be somebody: a whole IP, or a name. Digits and dots alone must be a
+## whole IPv4 ("192.168.1" is a slip, not a name).
+static func is_well_formed(address: String) -> bool:
+	if address.is_empty() or address.length() > MAX_NAME_CHARS or address == "0.0.0.0":
+		return false
+	if is_ip(address):
+		return true
+	var has_letter: bool = false
+	for i: int in address.length():
+		var letter: String = address[i]
+		if not NAME_CHARS.contains(letter.to_lower()):
+			return false
+		has_letter = has_letter or not "0123456789.-".contains(letter)
+	return has_letter and not address.contains("..") and not address.begins_with(".") and not address.begins_with("-")
+
+
+static func is_ip(address: String) -> bool:
+	return address.is_valid_ip_address()
+
+
+## la-invitacion: what a host sends a friend, address and all; the join screen takes it pasted whole.
+const INVITATION: String = "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
+
+
+## The invitation to join at `spoken` (spoken_address()), with this copy's version.
+static func invitation(spoken: String) -> String:
+	return Habla.t(INVITATION) % [NetVersion.version(), spoken]
+
+
+## la-invitacion: the last whole IPv4 in `text`, with its port when it has one: the address in a pasted
+## invitation, whatever else came with it. "" when there is none.
+static func find_address(text: String) -> String:
+	var found: String = ""
+	var word: String = ""
+	for letter: String in text + " ":
+		if "0123456789.:".contains(letter):
+			word += letter
+			continue
+		word = word.rstrip(".:").lstrip(".:")
+		if word.get_slice(":", 0).count(".") == 3 and is_ip(word.get_slice(":", 0)) and word.count(":") <= 1:
+			found = word
+		word = ""
+	return found
+
+
+## la-invitacion: whether `address` is one that only works inside a house or a private network: the
+## ranges routers hand out, this computer itself, and the one internet companies share among clients.
+static func is_home_address(address: String) -> bool:
+	if not is_ip(address) or address.contains(":"):
+		return false
+	var second: int = address.get_slice(".", 1).to_int()
+	return address.begins_with("192.168.") or address.begins_with("10.") or address.begins_with("127.") \
+			or address.begins_with("169.254.") or (address.begins_with("172.") and second >= 16 and second <= 31) \
+			or (address.begins_with("100.") and second >= 64 and second <= 127)
+
+
+## la-invitacion: whether `address` looks like one of the network this computer is on, given its `own`
+## addresses. Two houses may use the same numbers, so true is no proof.
+static func shares_network(address: String, own: PackedStringArray) -> bool:
+	var parts: int = 3 if address.begins_with("192.168.") else 2
+	for mine: String in own:
+		if mine.split(".").slice(0, parts) == address.split(".").slice(0, parts):
+			return true
+	return false
+
+
+## Reads what a player typed or pasted: {address, port, has_port, slip}. A text with more than an address
+## in it (an invitation) is read for the address it holds. The port is DEFAULT_PORT unless
+## given; an IPv6 takes one only in brackets ("[fe80::1]:7780"). `slip` is NONE when it can be tried.
+static func read_address(text: String) -> Dictionary:
+	var trimmed := text.strip_edges()
+	if trimmed.contains(" ") or trimmed.contains("\n"):
+		var held: String = find_address(trimmed)
+		trimmed = held if not held.is_empty() else trimmed
+	var address := trimmed
+	var port_text: String = ""
+	var has_port: bool = false
+	if trimmed.begins_with("[") and trimmed.contains("]"):
+		address = trimmed.substr(1, trimmed.find("]") - 1)
+		var rest := trimmed.substr(trimmed.find("]") + 1)
+		has_port = not rest.is_empty()
+		port_text = rest.substr(1) if rest.begins_with(":") else rest
+	elif trimmed.count(":") == 1:
+		address = trimmed.get_slice(":", 0).strip_edges()
+		port_text = trimmed.get_slice(":", 1).strip_edges()
+		has_port = true
+	var port: int = DEFAULT_PORT
+	if has_port:
+		if not port_text.is_valid_int() or port_text.to_int() < 1 or port_text.to_int() > MAX_PORT:
+			return {"address": address, "port": DEFAULT_PORT, "has_port": true, "slip": Slip.PORT}
+		port = port_text.to_int()
+	if address.is_empty():
+		return {"address": "", "port": port, "has_port": has_port, "slip": Slip.BLANK}
+	return {"address": address, "port": port, "has_port": has_port, "slip": Slip.NONE if is_well_formed(address) else Slip.ADDRESS}
+
+
+## "address:port", or only the address on DEFAULT_PORT: what a host reads out to a friend, and what
+## the join screen takes.
+static func spoken_address(address: String, port: int) -> String:
+	if port == DEFAULT_PORT or port <= 0:
+		return address
+	return ("[%s]:%d" if address.contains(":") else "%s:%d") % [address, port]
 
 
 ## The local port a server peer is bound to (0 if unknown).
@@ -59,13 +174,38 @@ static func bound_port(peer: MultiplayerPeer) -> int:
 	return enet.host.get_local_port()
 
 
-## The LAN IPv4 addresses worth showing in the host's lobby (no loopback, no link-local), sorted.
-## `all` is IP.get_local_addresses(). Moved here from LobbyScreen.
-static func lan_addresses(all: PackedStringArray) -> PackedStringArray:
+## The LAN IPv4 addresses worth showing in the host's lobby (no loopback, no link-local), the one a
+## friend on the same network most likely needs first. `interfaces` is IP.get_local_interfaces().
+static func lan_addresses(interfaces: Array[Dictionary]) -> PackedStringArray:
+	var ranked: Array[Array] = []
+	for adapter: Dictionary in interfaces:
+		var label: String = ("%s %s" % [adapter.get("name", ""), adapter.get("friendly", "")]).to_lower()
+		for address: String in adapter.get("addresses", []):
+			if not is_ip(address) or address.contains(":") or address.begins_with("127.") \
+					or address.begins_with("169.254.") or address == "0.0.0.0":
+				continue
+			ranked.append([_distance(label, address), address])
+	# Same rank: by text, so the order never depends on the machine's.
+	ranked.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] if a[0] != b[0] else String(a[1]) < String(b[1]))
 	var shown: PackedStringArray = []
-	for address: String in all:
-		if address.is_valid_ip_address() and not address.contains(":") \
-				and not address.begins_with("127.") and not address.begins_with("169.254."):
-			shown.append(address)
-	shown.sort()
+	for row: Array in ranked:
+		if not shown.has(row[1]):
+			shown.append(row[1])
 	return shown
+
+
+# How unlikely `address` is to be the house's network: routers give 192.168.x, then 10.x, then
+# 172.16-31.x (what containers use too); a side adapter's address comes after all of them.
+static func _distance(label: String, address: String) -> int:
+	var rank: int = 3
+	if address.begins_with("192.168."):
+		rank = 0
+	elif address.begins_with("10."):
+		rank = 1
+	elif address.begins_with("172.") and address.get_slice(".", 1).to_int() in range(16, 32):
+		rank = 2
+	for word: String in SIDE_ADAPTERS:
+		if label.contains(word):
+			return rank + 10
+	return rank

@@ -56,6 +56,8 @@ var _patrol_goal: Vector2 = Vector2.ZERO
 var _has_goal: bool = false
 # los-yates: the place of its beat it swims to next.
 var _beat_at: int = 0
+# cada-cual-en-su-cubierta: on its way to where it was called, at its data's `called_speed_mult`.
+var _called: bool = false
 # la-desembocadura: until this clock reading a noise keeps it off everyone; where it swims away from.
 var _scared_until: float = -INF
 var _away_from: Vector2 = Vector2.ZERO
@@ -182,9 +184,10 @@ func _patrol(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, delta:
 		_investigate(creature, world, grid, delta)
 		return
 	if not _has_goal or creature.position.distance_to(_patrol_goal) < CreatureNav.TILE:
+		_called = false
 		_has_goal = _choose_goal(creature, world, grid)
 	if _has_goal:
-		follow_path(creature, world, grid, _patrol_goal, creature.data.speed_tiles_s, delta)
+		follow_path(creature, world, grid, _patrol_goal, _travel_speed(creature), delta)
 
 
 func _investigate(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, delta: float) -> void:
@@ -193,10 +196,16 @@ func _investigate(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, d
 	if creature.position.distance_to(_target.global_position) <= CIRCLE_ENTER_TILES * CreatureNav.TILE:
 		_angle = (creature.position - _target.global_position).angle()
 		_circle_left_s = world.rng.randf_range(creature.data.circle_time_s.x, creature.data.circle_time_s.y)
+		_called = false
 		enter(State.CIRCLE)
 		_circle(creature, world, delta)
 		return
-	follow_path(creature, world, grid, _target.global_position, creature.data.speed_tiles_s, delta)
+	follow_path(creature, world, grid, _target.global_position, _travel_speed(creature), delta)
+
+
+# cada-cual-en-su-cubierta: its own speed, or the hurry it comes at while it is called.
+func _travel_speed(creature: Creature) -> float:
+	return creature.data.speed_tiles_s * (creature.data.called_speed_mult if _called else 1.0)
 
 
 func _circle(creature: Creature, world: CreatureWorld, delta: float) -> void:
@@ -364,6 +373,20 @@ func _on_noise(at: Vector2, radius_tiles: float, _source: StringName) -> void:
 	if counter == null or at.distance_to(_creature.position) > radius_tiles * CreatureNav.TILE:
 		return
 	scare(_creature, at, counter.duration_s)
+
+
+## Host (la-sala-de-maquinas, creatures-ai "A call to the engine room"): from now on it lives round `at`
+## (session space), `range_tiles` wide. With nobody to hunt it swims there now, if its water joins it, and
+## then keeps to that range; whoever it is after it goes on with first. cada-cual-en-su-cubierta: it comes
+## in a hurry (`called_speed_mult`) until it is there or has somebody to circle; the circle is its usual one.
+func call_to(creature: Creature, at: Vector2, range_tiles: float) -> void:
+	creature.nest = at
+	creature.home_range_tiles = range_tiles
+	_patrol_goal = at
+	_has_goal = true
+	_called = state == State.PATROL or state == State.INVESTIGATE
+	if state == State.PATROL:
+		forget_path()
 
 
 ## Host (la-desembocadura): it gives up whatever it was doing and swims away from `at` for `seconds`,

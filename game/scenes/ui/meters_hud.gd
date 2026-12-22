@@ -20,7 +20,8 @@ extends Control
 ## cuenta-regresiva (ui-shell "Status rows count down"): "Picao" and "Envenenao" empty with their synced time
 ## left too, so every timed status row counts down on every peer.
 
-## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done); tests listen here.
+## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
+## morale_up, morale_down); tests listen here.
 signal hurt_cued(id: StringName)
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
@@ -29,6 +30,8 @@ const MORALE_REST: float = 80.0
 ## the sunstroke blur, while the prompt stayed sharp): the speech bubbles on screen stay clear of the
 ## blur, up to this many at once (the shader's array), each grown by CLEAR_PAD_PX for its outline.
 const BLUR_CLEAR_MAX: int = 8
+## el-aviso-primero: the HUD windows the blur leaves sharp as well: the crossing's strip and its line.
+const SHARP_GROUP: StringName = &"hud_sharp_under_blur"
 const CLEAR_PAD_PX: float = 1.0
 
 var _meters: SurvivalMeters = null
@@ -50,6 +53,9 @@ var _flash_peak: float = 0.0
 var _flash_age_s: float = 0.0
 var _since_flash_start_s: float = INF
 var _flashes_started: int = 0
+# el-animo-se-oye: Ánimo fell at once this frame, and the tier last seen (-1 for none yet).
+var _disheartened: bool = false
+var _animo_tier: int = -1
 var _draining: bool = false
 var _since_drain_s: float = INF
 
@@ -197,15 +203,23 @@ func blurred() -> bool:
 func step(delta: float) -> void:
 	var shown_meters: SurvivalMeters = _meters if _meters != null and is_instance_valid(_meters) else null
 	var jumped: bool = false
+	var cheered: bool = false
 	for bar: MeterBar in bars():
 		if shown_meters != null:
-			jumped = _sort(bar, shown_meters, delta) or jumped
+			var jump: bool = _sort(bar, shown_meters, delta)
+			if bar.meter == DataEnums.Meter.MORALE:
+				cheered = jump
+			else:
+				jumped = jumped or jump
 			_step_trend(bar, shown_meters, delta)
 			if bar.meter == DataEnums.Meter.HEALTH:
 				bar.show_owed(shown_meters.health_owed)
 		bar.step(delta)
 	if jumped:
 		_cue(&"use_done")
+	elif cheered:
+		_cue(&"morale_up")
+	_step_animo_cue(shown_meters)
 	_fill_status_rows()
 	_veil.step(delta)
 	_clear_bubbles()
@@ -223,7 +237,7 @@ func blur_clear_rects() -> Array[Rect2]:
 	return _clear_rects.duplicate()
 
 
-# en-la-mala: hands the blur the speech bubbles' plates as rects to leave sharp.
+# en-la-mala: hands the blur the crossing's warning windows and the speech bubbles' plates as rects to leave sharp.
 func _clear_bubbles() -> void:
 	var material := _blur.material as ShaderMaterial
 	if material == null:
@@ -232,15 +246,23 @@ func _clear_bubbles() -> void:
 	_clear_rects.clear()
 	if _blur.visible and is_inside_tree():
 		var to_blur: Transform2D = _blur.get_global_transform_with_canvas().affine_inverse()
+		# el-aviso-primero: the crossing's strip and its warning line, before any bubble.
+		for node: Node in get_tree().get_nodes_in_group(SHARP_GROUP):
+			var window := node as Control
+			if window == null or not window.is_visible_in_tree() or window.is_queued_for_deletion() or rects.size() >= BLUR_CLEAR_MAX:
+				continue
+			var sharp: Rect2 = (to_blur * (window.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, window.size))).grow(CLEAR_PAD_PX)
+			_clear_rects.append(sharp)
+			rects.append(Vector4(sharp.position.x, sharp.position.y, sharp.size.x, sharp.size.y))
 		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
 			var bubble := node as SpeechBubble
 			if bubble == null or bubble.label == null or not bubble.is_visible_in_tree() or bubble.is_queued_for_deletion():
 				continue
+			if rects.size() >= BLUR_CLEAR_MAX:
+				break
 			var plate: Rect2 = (to_blur * bubble.screen_rect()).grow(CLEAR_PAD_PX)
 			_clear_rects.append(plate)
 			rects.append(Vector4(plate.position.x, plate.position.y, plate.size.x, plate.size.y))
-			if rects.size() >= BLUR_CLEAR_MAX:
-				break
 	var count: int = rects.size()
 	while rects.size() < BLUR_CLEAR_MAX:
 		rects.append(Vector4.ZERO)
@@ -351,7 +373,20 @@ func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 			_on_hit(-watch.last_change)
 		elif change == MeterWatch.Change.DRAIN:
 			_on_drain()
+	elif bar.meter == DataEnums.Meter.MORALE and change == MeterWatch.Change.HIT:
+		_disheartened = true
 	return change == MeterWatch.Change.JUMP
+
+
+# el-animo-se-oye: Ánimo lost at once, or a slow fall that has just reached a lower tier, sounds once.
+# The first tier seen of a body only sets where it starts.
+func _step_animo_cue(meters: SurvivalMeters) -> void:
+	var tier: int = meters.animo_tier if meters != null else -1
+	var dead: bool = meters == null or meters.dead
+	if not dead and (_disheartened or (_animo_tier >= 0 and tier > _animo_tier)):
+		_cue(&"morale_down")
+	_disheartened = false
+	_animo_tier = -1 if dead else tier
 
 
 # A health hit of `amount`: a flash scaled by the share of Salud lost, from a floor, unless one
@@ -410,6 +445,8 @@ func _forget() -> void:
 	_since_flash_start_s = INF
 	_draining = false
 	_since_drain_s = INF
+	_disheartened = false
+	_animo_tier = -1
 	if _overlay.is_inside_tree():
 		_overlay.show_strength(0.0)
 

@@ -16,6 +16,11 @@ extends Control
 ## las-estampas: the card is handed the ending's picture (EndingPicture, built here from this peer's
 ## own summary) and draws it behind the scene's pages.
 
+## lo-ganado: what the run won for the next one stands right under the players, above the libreta (which a
+## landing has just read back): the ending by name with how many of them this install has read, what
+## opened, the points while they buy something, and the closest thing left to win. "Recuerdos" opens that
+## page over the summary, so the points are spent before "Otra vez". Up and down scroll the list.
+
 signal home_requested
 signal restart_requested
 
@@ -29,8 +34,6 @@ const ENDED_HEADING: String = "Fin del viaje"
 const RETURNED_HEADING: String = "Devuelto"
 ## los-que-se-quedan: the heading of a run whose party stayed with the family.
 const STAYED_HEADING: String = "Se quedaron"
-## The endings that are no landing and still play their scene on the card.
-const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
 ## The heading of a win: this peer's player landed at the end of the journey.
 const LANDED_HEADING: String = "Llegaste: noventa millas"
 const LIBRETA_HEADING: String = "La libreta"
@@ -42,10 +45,20 @@ const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
 const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
 const EXPERIENCIA_SAME: String = "Nivel %d. %s"
 ## los-recuerdos: a keepsake this run opened, one line each under the level.
+const NEW_LOOK: String = "Pa' tu pinta: %s."
 const NEW_KEEPSAKE: String = "Nuevo recuerdo: %s. Escógelo en Recuerdos."
 ## la-herencia: the skills the next run starts with.
 const CARRIED: String = "Lo aprendido se queda: %s."
 ## los-puntos: the points this run banked.
+const POINTS_FULL: String = "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
+## lo-ganado: the ending read, a background opened.
+const ENDING_READ: String = "Final: %s. Llevas %d de %d."
+const ENDING_FIRST: String = "Final nuevo: %s. Llevas %d de %d."
+const NEW_BACKGROUND: String = "Nuevo oficio: %s. Escógelo antes de zarpar."
+## guardado-entero: the profile could not be written.
+const UNSAVED: String = "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
+const SCROLL_STEP_PX: int = 32
+const RECUERDOS_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
@@ -59,6 +72,14 @@ var summary: RunSummary
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
+## lo-ganado: the profile the run was counted in, for the Recuerdos page; null hides the button.
+var perfil: Perfil = null:
+	set(value):
+		perfil = value
+		if is_node_ready():
+			recuerdos_button.visible = perfil != null
+## The Recuerdos page while it is open over the summary, else null.
+var recuerdos: RecuerdosScreen = null
 ## The landing card while it plays, else null.
 var ending: LibretaEnding
 # el-album: "Álbum: 5 de 13" beside the other totals, made once from the texts label.
@@ -76,6 +97,7 @@ var _album: Label = null
 @onready var note: Label = %Note
 @onready var restart_button: Button = %Restart
 @onready var home_button: Button = %Home
+@onready var recuerdos_button: Button = %Recuerdos
 @onready var _rows: VBoxContainer = %Rows
 
 
@@ -100,6 +122,8 @@ static func format_texts(found: int) -> String:
 func _ready() -> void:
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
+	recuerdos_button.pressed.connect(open_recuerdos)
+	recuerdos_button.visible = perfil != null
 	shown_at_s = clock.call()
 	_hold_buttons(true)
 	home_button.grab_focus()
@@ -136,11 +160,47 @@ func _on_restart() -> void:
 		restart_requested.emit()
 
 
+## lo-ganado: opens the Recuerdos page over the summary, on the run's own profile; Volver and Esc come
+## back to it.
+func open_recuerdos() -> void:
+	if not accepts_presses() or perfil == null or recuerdos != null:
+		return
+	panel.visible = false
+	recuerdos = RECUERDOS_SCENE.instantiate() as RecuerdosScreen
+	add_child(recuerdos)
+	recuerdos.back_requested.connect(_close_recuerdos)
+	recuerdos.show_profile(perfil)
+
+
+func _close_recuerdos() -> void:
+	if recuerdos == null:
+		return
+	recuerdos.queue_free()
+	recuerdos = null
+	panel.visible = true
+	recuerdos_button.grab_focus()
+
+
+# The buttons stand in one row, so up and down are free to scroll the list.
+func _unhandled_input(event: InputEvent) -> void:
+	if recuerdos != null or ending != null:
+		return
+	if event.is_action_pressed(&"ui_down", true):
+		scroll.scroll_vertical += SCROLL_STEP_PX
+	elif event.is_action_pressed(&"ui_up", true):
+		scroll.scroll_vertical -= SCROLL_STEP_PX
+	else:
+		return
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
+
+
 # The pointer passes through the buttons during the gate; the focus stays where it is.
 func _hold_buttons(held: bool) -> void:
 	var filter: Control.MouseFilter = Control.MOUSE_FILTER_IGNORE if held else Control.MOUSE_FILTER_STOP
 	home_button.mouse_filter = filter
 	restart_button.mouse_filter = filter
+	recuerdos_button.mouse_filter = filter
 
 
 ## Shows `shown`: the heading for `local_peer`'s own fate, the totals, a row per entry, and "Otra
@@ -172,8 +232,8 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 		var row := SummaryRow.new()
 		_rows.add_child(row)
 		row.show_entry(entry)
-	_show_libreta(shown)
 	_show_experiencia(shown)
+	_show_libreta(shown)
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
 	(restart_button if restart_button.visible else home_button).grab_focus()
@@ -181,7 +241,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	# el-estrecho: a `devuelto` run is no landing, but its scene still plays on the card (a player dead
 	# at a landing still sees none).
 	# los-que-se-quedan: so does the scene of a party that stayed.
-	if shown.ending or (OFF_LAND_ENDINGS.has(shown.ending_id) and not shown.ending_pages.is_empty()):
+	if shown.plays_ending():
 		_play_ending(shown)
 
 
@@ -252,21 +312,37 @@ func _show_experiencia(shown: RunSummary) -> void:
 	box.add_theme_constant_override(&"separation", 1)
 	_rows.add_child(box)
 	box.add_child(_libreta_label(EXPERIENCIA_HEADING, &"PanelHeading"))
-	var line := _libreta_label(text)
-	line.set_meta(&"experiencia_text", true)
-	box.add_child(line)
-	if not shown.carried.is_empty():
-		var learned := _libreta_label(CARRIED % shown.carried)
-		learned.set_meta(&"experiencia_text", true)
-		box.add_child(learned)
-	if shown.points_earned > 0:
-		var points := _libreta_label(POINTS % [shown.points_earned, shown.points_banked])
-		points.set_meta(&"experiencia_text", true)
-		box.add_child(points)
+	for won: String in won_lines(shown):
+		var label := _libreta_label(won)
+		label.set_meta(&"experiencia_text", true)
+		box.add_child(label)
+
+
+## lo-ganado: the lines under "La experiencia", top to bottom: what is new first (the ending, a
+## background, keepsakes, looks), then the points, the skills kept and the level, and last the closest
+## thing left to win. The points say nothing once every boost is bought.
+static func won_lines(shown: RunSummary) -> Array[String]:
+	var lines: Array[String] = []
+	if shown.unsaved:
+		lines.append(Habla.t(UNSAVED))
+	if not shown.ending_name.is_empty():
+		lines.append(Habla.t(ENDING_FIRST if shown.ending_new else ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total])
+	for background_name: String in shown.new_backgrounds:
+		lines.append(Habla.t(NEW_BACKGROUND) % background_name)
 	for keepsake_name: String in shown.new_keepsakes:
-		var opened := _libreta_label(NEW_KEEPSAKE % keepsake_name)
-		opened.set_meta(&"experiencia_text", true)
-		box.add_child(opened)
+		lines.append(Habla.t(NEW_KEEPSAKE) % keepsake_name)
+	for look_name: String in shown.new_looks:
+		lines.append(Habla.t(NEW_LOOK) % look_name)
+	if shown.points_useful and shown.points_full:
+		lines.append(Habla.t(POINTS_FULL) % shown.points_banked)
+	elif shown.points_useful and shown.points_earned > 0:
+		lines.append(Habla.t(POINTS) % [shown.points_earned, shown.points_banked])
+	if not shown.carried.is_empty():
+		lines.append(Habla.t(CARRIED) % shown.carried)
+	lines.append(experiencia_text(shown))
+	if not shown.closest.is_empty():
+		lines.append(shown.closest)
+	return lines
 
 
 func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Label:

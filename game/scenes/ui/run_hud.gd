@@ -83,13 +83,17 @@ var pause_menu: PauseMenu
 # la-practica: the local player's Practica, whose level gains the notice row tells.
 var _practica: Practica = null
 ## The last device the local player used; the HUD's key labels follow it.
-var device: InputLabels.Device = InputLabels.Device.KEYBOARD
+var device: InputLabels.Device = InputLabels.current
 ## The refusal line above the strip.
 var notice: HudNotice
 var raid_warning: RaidWarning
 var squall_forecast: SquallForecast
 ## el-norte: the local player tells the reef's sea building; the weather window reads its level.
 var norte_watch: NorteWatch
+## vuelve-a-entrar: a client's word that the host has gone silent, on the notice row.
+var host_watch: HostWatch
+## amigo-sin-senal: the word that a teammate's signal went or came back, on the notice row.
+var friend_watch: FriendWatch
 ## las-noventa-millas: the local player tells the final bar going under; the weather window reads it.
 var flood_watch: FloodWatch
 ## el-hoyo-azul: the party's dives into a hole and the prize they raise, on the notice row.
@@ -128,6 +132,7 @@ var world_view: Control = null
 var spectate: SpectateView = SpectateView.new()
 ## The local player's body, or null before it spawns.
 var _local_body: PlayerBody = null
+var _screen_fade: ScreenFade = null
 var _text: HudText = HudText.load_default()
 
 @onready var meters: MetersHud = %Meters
@@ -174,6 +179,12 @@ var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var teammate_pointers: TeammatePointers = $TeammatePointers
 ## meter-voices: the lines players say when a meter of theirs runs low.
 var meter_voices: MeterVoices = null
+## sonidos-por-escrito: what is heard, in writing, for a player who asked for it.
+var written_sounds: WrittenSounds = null
+## el-humito: the smoke of the people inland this peer's player has not met.
+var smoke: SmokeSigns = null
+## mira-pa-lla: what teammates point at, and the words of those out of view; null in solo.
+var party_marks: PartyMarks = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
 var companion_badges: CompanionBadges = null
 ## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
@@ -181,6 +192,10 @@ var companion_badges: CompanionBadges = null
 var body_tells: BodyTells = null
 # la-piedra: the local body's falls already told.
 var _falls_seen: int = 0
+# el-casco-por-dentro: the deck keeper read last (its instance id, 0 for none) and the local player's
+# falls through its plates.
+var _deck_id: int = 0
+var _deck_falls_seen: int = 0
 ## The island the objective row's launch line comes from; null reads the session's IslandTravel.
 var island_layout: IslandLayoutData = null
 @onready var weather_panel: PanelContainer = $WeatherPanel
@@ -210,14 +225,19 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído" or "" for a teammate.
-static func state_word(player: PlayerBody, dropped: bool) -> String:
+## "Muerto", "Desconectado", "Caído", "Sin señal", "Descansa" or "" for a teammate, the first that applies.
+static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
 	if dropped:
 		return "Desconectado"
 	if player.downed:
 		return "Caído"
+	if silent:
+		return TeammateBlock.SILENT_WORD
+	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
+	if player.rest_state != RestKeeper.State.AWAKE and player.rest_state != RestKeeper.State.DOMINO:
+		return TeammateBlock.RESTING_WORD
 	return ""
 
 
@@ -240,6 +260,14 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		add_child(wheel)
 		wheel.rebuild()
 		wheel.phrase_picked.connect(session.say)
+		party_marks = PartyMarks.new()
+		add_child(party_marks)
+		move_child(party_marks, teammate_pointers.get_index() + 1)
+		party_marks.arrows = teammate_pointers
+		party_marks.to_hud = world_to_hud
+		party_marks.avoid = shout_avoid_rects
+		party_marks.bind(session, local_peer_id)
+		wheel.pointed.connect(func() -> void: party_marks.point(device))
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
 	pause_menu.session = session
 	add_child(pause_menu)
@@ -259,8 +287,19 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	meter_voices.name = &"MeterVoices"
 	add_child(meter_voices)
 	meter_voices.bind(session)
+	written_sounds = WrittenSounds.new()
+	add_child(written_sounds)
+	move_child(written_sounds, strip.get_index())
 	floats.locale = CoopSession.locale_of(session)
 	floats.bind(session)
+	# el-humito: the smoke of the people inland, at the view's edge.
+	smoke = SmokeSigns.new()
+	add_child(smoke)
+	move_child(smoke, teammate_pointers.get_index())
+	smoke.session = session
+	smoke.local_peer = local_peer_id
+	smoke.to_hud = world_to_hud
+	smoke.avoid = pointer_avoid_rects
 	scene_panel = ScenePanel.new()
 	add_child(scene_panel)
 	scene_panel.bind(session)
@@ -272,7 +311,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	call_windows.avoid = call_avoid_rects
 	call_windows.screen_shown = screen_shown
 	call_windows.bind(session, local_peer_id)
-	scene_panel.device = device
+	set_device(device)
 	capture_stage = CaptureStage.new()
 	capture_stage.name = &"CaptureStage"
 	add_child(capture_stage)
@@ -297,16 +336,26 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	norte_watch = NorteWatch.new()
 	add_child(norte_watch)
 	norte_watch.bind(session, local_peer_id, notice)
+	# vuelve-a-entrar: a client is told when the host goes silent.
+	host_watch = HostWatch.new()
+	add_child(host_watch)
+	host_watch.bind(session, local_peer_id, notice)
+	# amigo-sin-senal: and everyone when a teammate does.
+	friend_watch = FriendWatch.new()
+	add_child(friend_watch)
+	friend_watch.bind(session, local_peer_id, notice)
 	# las-noventa-millas: the local player tells the last tide taking the final bar.
 	flood_watch = FloodWatch.new()
 	add_child(flood_watch)
 	flood_watch.bind(session, local_peer_id, notice)
+	flood_watch.covered = screen_covered
 	# el-hoyo-azul: the party's dives into a hole and the prize they raise.
 	dive_watch = DiveWatch.new()
 	add_child(dive_watch)
 	dive_watch.bind(session, notice)
 	# el-ciclon: the local player tells the hurricane; its bar while it blows.
 	hurricane_watch = HurricaneWatch.new()
+	hurricane_watch.covered = screen_covered
 	add_child(hurricane_watch)
 	hurricane_watch.bind(session, local_peer_id, notice)
 	storm_bar = StormBar.new()
@@ -314,6 +363,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	storm_bar.bind(session)
 	# el-faro-apagado: the local player tells a chain variant's island once it has landed.
 	variant_watch = VariantWatch.new()
+	variant_watch.covered = screen_covered
 	add_child(variant_watch)
 	variant_watch.bind(session, local_peer_id, notice)
 	# los-rayos: the local player tells the first bolt that falls close on an island.
@@ -378,6 +428,7 @@ func _ready() -> void:
 	craft_list.opened.connect(func() -> void: list_open = true)
 	craft_list.closed.connect(func() -> void: list_open = false)
 	prompt.bench_pressed.connect(craft_list.open)
+	prompt.tapped_a_hold.connect(_say_hold)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
 	sign_note.opened.connect(func() -> void: list_open = true)
@@ -395,7 +446,7 @@ func _ready() -> void:
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = panel_rects
 	teammate_pointers.to_hud = world_to_hud
-	teammate_pointers.avoid = pointer_avoid_rects
+	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
@@ -407,16 +458,30 @@ func _process(_delta: float) -> void:
 		refresh()
 
 
+## el-parte-del-ciclon: whether the shell's fade is over this peer's picture (the crossing's black, the
+## closed eyes of a sleeper): a line said now would be gone before they see it.
+func screen_covered() -> bool:
+	if not is_instance_valid(_screen_fade):
+		_screen_fade = ScreenFade.over(self)
+	return _screen_fade != null and _screen_fade.is_busy()
+
+
+## Every key this HUD names is `value`'s from now on.
+func set_device(value: InputLabels.Device) -> void:
+	device = value
+	strip.set_device(device)
+	craft_list.device = device
+	prompt.set_device(device)
+	sign_note.set_device(device)
+	if scene_panel != null:
+		scene_panel.device = device
+
+
 # Before the GUI: the last device, and the wheel, which a slot under the pointer would swallow.
 func _input(event: InputEvent) -> void:
 	var next: InputLabels.Device = InputLabels.device_after(event, device)
 	if next != device:
-		device = next
-		strip.set_device(device)
-		prompt.set_device(device)
-		sign_note.set_device(device)
-		if scene_panel != null:
-			scene_panel.device = device
+		set_device(next)
 	if _step_spectate(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -579,7 +644,34 @@ func pointer_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
 	if site_arrow.shown():
 		rects.append(site_arrow.arrow_rect())
+	# dicho-a-tiempo: nor over what the player is saying.
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		rects.append(bubble)
 	return rects
+
+
+## el-humito: and a teammate pointer keeps clear of the smoke too.
+func mate_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = pointer_avoid_rects()
+	if smoke != null and smoke.shown():
+		rects.append(smoke.smoke_rect())
+	return rects
+
+
+## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows.
+func shout_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = mate_avoid_rects()
+	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
+		rects.append(mark.rect)
+		if mark.name_rect.has_area():
+			rects.append(mark.name_rect)
+	return rects
+
+
+# dicho-a-tiempo: the notice row says that this work wants the button held.
+func _say_hold() -> void:
+	notice.show_line(prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session)))
 
 
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
@@ -589,9 +681,26 @@ func call_avoid_rects() -> Array[Rect2]:
 	if prompt.panel.is_visible_in_tree():
 		rects.append(prompt.panel.get_global_rect())
 	var figure: Rect2 = local_figure_rect()
+	# dicho-a-tiempo: what the player is saying is kept clear with them, as one piece (their first
+	# sight of the patrol boat and its loudhailer come at the same moment).
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		figure = figure.merge(bubble) if figure.has_area() else bubble
 	if figure.has_area():
 		rects.append(figure)
 	return rects
+
+
+## The local player's speech bubble in HUD pixels, or an empty rect while they say nothing.
+func local_bubble_rect() -> Rect2:
+	if not is_instance_valid(_local_body) or not _local_body.is_inside_tree() or _local_body.left_island:
+		return Rect2()
+	var bubble := _local_body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	if bubble == null or bubble.label == null:
+		return Rect2()
+	var drawn: Rect2 = bubble.screen_rect()
+	var from: Vector2 = world_to_hud(drawn.position)
+	return Rect2(from, world_to_hud(drawn.end) - from)
 
 
 ## The local player's drawn figure in HUD pixels, from its feet to its head and the mark over it, or an
@@ -660,12 +769,22 @@ func refresh() -> void:
 	site_arrow.held = screen_shown or list_open
 	site_arrow.tick()
 	teammate_pointers.held = site_arrow.held
+	if smoke != null:
+		smoke.held = site_arrow.held
+		smoke.tick(get_process_delta_time())
 	teammate_pointers.tick(get_process_delta_time())
+	if party_marks != null:
+		party_marks.held = site_arrow.held
+		party_marks.tick(get_process_delta_time())
+	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
-		meter_voices.held = screen_shown
+		meter_voices.held = screen_shown or danger_called()
+	if written_sounds != null:
+		written_sounds.held = screen_shown
 	refresh_weather()
 	refresh_watching()
 	_refresh_fall(locale)
+	_refresh_deck_fall(locale)
 	if solo:
 		return
 	var others: Array[int] = []
@@ -682,7 +801,7 @@ func refresh() -> void:
 		_teammates.add_child(TEAMMATE_SCENE.instantiate())
 	for i: int in others.size():
 		var player := session.body(others[i])
-		var state := state_word(player, session.is_dropped(others[i]))
+		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
@@ -698,9 +817,22 @@ func _refresh_fall(locale: String) -> void:
 		_falls_seen = 0
 		return
 	if body.falls > _falls_seen:
-		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
+
+
+# el-casco-por-dentro (player-movement "Rotten deck plates"): the wreck's deck gave under the local
+# player since the last refresh: one line that says what the plate does and how to cross it (its
+# sounds come from its cell, WorldSounds). An island whose keeper this HUD has not read starts over.
+func _refresh_deck_fall(locale: String) -> void:
+	var keeper := DeckKeeper.of(session)
+	var id: int = keeper.get_instance_id() if keeper != null else 0
+	var falls: int = keeper.falls_of(local_peer) if keeper != null else 0
+	if falls > (_deck_falls_seen if id == _deck_id else 0):
+		notice.show_line(_text.line(&"deck_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+	_deck_id = id
+	_deck_falls_seen = falls
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
@@ -711,6 +843,11 @@ func refresh_objective(locale: String) -> void:
 	if not screen_shown and not paper_over_rows():
 		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
 	objective_row.show_line(line)
+
+
+## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
+func way_out_lines() -> PackedStringArray:
+	return WayOut.lines(session, local_peer, objective_layout(), _text, CoopSession.locale_of(session))
 
 
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
@@ -769,6 +906,19 @@ func journey_index() -> int:
 	var travel: Node = session.get_node_or_null(TRAVEL_NAME) if is_instance_valid(session) else null
 	var history := travel.get(&"history") as IslandHistory if travel != null else null
 	return history.current_index() if history != null else 1
+
+
+## en-alta-mar: whether a cutter bears down on the crossing the viewer rides (tests ask it).
+func cutter_bears_down() -> bool:
+	var at_sea: Node = viewer_crossing_hud()
+	return at_sea != null and at_sea.has_method(&"cutter_bears_down") and at_sea.call(&"cutter_bears_down") == true
+
+
+## el-aviso-primero: whether a danger is called on the crossing the viewer rides, a cutter's included
+## (the libreta's card asks it by name).
+func danger_called() -> bool:
+	var at_sea: Node = viewer_crossing_hud()
+	return at_sea != null and at_sea.has_method(&"danger_called") and at_sea.call(&"danger_called") == true
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.
@@ -958,6 +1108,8 @@ func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> vo
 # Everything that shows or acts for the local player follows `player` from now on.
 func _bind_local(player: PlayerBody) -> void:
 	_local_body = player
+	if not player.robbed.is_connected(_on_robbed):
+		player.robbed.connect(_on_robbed)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -969,6 +1121,16 @@ func _bind_local(player: PlayerBody) -> void:
 	needle.bind(player, session)
 	note_label.bind(session)
 	_follow_practica(Practica.of(player))
+
+
+# dicho-a-tiempo: a creature took food out of the local player's bag: what, and which.
+func _on_robbed(item_id: StringName, thief: StringName) -> void:
+	var item := GameState.content.get_entry(&"items", item_id) as ItemData
+	var creature := GameState.content.get_entry(&"creatures", thief) as CreatureData
+	if item == null or creature == null or not is_instance_valid(session):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	notice.show_line(_text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)], HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo

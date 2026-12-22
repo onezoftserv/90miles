@@ -29,7 +29,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_greet_1"), SubRe
 script = ExtResource("3_line")
 id = &"marisol_join_1"
 speaker_id = &"marisol"
-text_es = "Me voy con ustedes, pero óiganme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
+text_es = "Me voy contigo, pero óyeme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
 text_en = "I'm coming with you, but listen: I can't swim at all, not even in the bathtub. Raft or launch, and don't let it flip. And water, double, there's two of us."
 
 [sub_resource type="Resource" id="State_join"]
@@ -54,7 +54,7 @@ script = ExtResource("3_line")
 id = &"marisol_chat_1"
 speaker_id = &"marisol"
 text_es = "El polizón patea cada vez que alguien dice «Florida». Ya sabe pa' dónde va."
-text_en = "The stowaway kicks every time someone says 'Florida'. He already knows where he's headed."
+text_en = "The stowaway kicks every time someone says \"Florida.\" He already knows where he's headed."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_marisol_chat_2"]
@@ -99,7 +99,7 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"marisol_refuse_vessel_2"
 speaker_id = &"marisol"
-text_es = "Vayan, vayan. Yo me quedo aquí con mi coco. Sin balsa yo no me muevo."
+text_es = "Dale, vete tú. Yo me quedo aquí con mi coco. Sin balsa yo no me muevo."
 text_en = "Go on, go. I'll stay here with my coconut. Without a raft I'm not moving."
 emotion = 2
 
@@ -113,7 +113,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_refuse_vessel_1"
 script = ExtResource("3_line")
 id = &"marisol_refuse_tabla_1"
 speaker_id = &"marisol"
-text_es = "¿En una tabla, con el polizón? Ni que yo fuera sirena. Vayan ustedes."
+text_es = "¿En una tabla, con el polizón? Ni que yo fuera sirena. Vete tú."
 text_en = "On a board, with the stowaway? Like I'm a mermaid. You go."
 emotion = 4
 
@@ -122,7 +122,7 @@ script = ExtResource("3_line")
 id = &"marisol_refuse_tabla_2"
 speaker_id = &"marisol"
 text_es = "Una tabla de alquiler... y yo con siete meses. Mejor me quedo con mi coco."
-text_en = "A rental board... and me seven months gone. I'd better stay with my coconut."
+text_en = "A rental board... and me seven months along. I'd better stay with my coconut."
 emotion = 2
 
 [sub_resource type="Resource" id="State_refuse_tabla"]
@@ -270,8 +270,32 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_marisol_ending_alone"]
+script = ExtResource("3_line")
+id = &"marisol_ending_alone"
+speaker_id = &"narrator"
+text_es = "Compras un coco que no te hace falta y le marcas un buchito con la uña. Marisol tomaba así: por dos."
+text_en = "You buy a coconut you don't need and mark one sip on it with a fingernail. That's how Marisol drank: for two."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_alone")])
+
+[sub_resource type="Resource" id="Line_marisol_ending_deck"]
+script = ExtResource("3_line")
+id = &"marisol_ending_deck"
+speaker_id = &"narrator"
+text_es = "A Marisol le traen una silla y una frazada. «Tranquilo, polizón», le dice a la barriga. «A ti todavía no te vieron»."
+text_en = "They bring Marisol a chair and a blanket. \"Easy, stowaway,\" she tells her belly. \"They haven't spotted you yet.\""
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"marisol_talk"

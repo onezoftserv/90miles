@@ -123,7 +123,7 @@ The party SHALL have one heading at each fork, the host's, which every peer keep
 - **THEN** that fork's heading can be turned
 
 ### Requirement: The arrow post
-An island with a fork ahead SHALL have the arrow post: a driftwood arrow nailed to a post on the free dry cell nearest the raft site at least 3 cells from it (the solo spawn, then the landing, on an island with no site), from the cells a player can walk to from the landing, ties to the upper and then the left cell, so every peer puts it on the same cell with nothing sent; no NPC stands on that cell. Holding interact at it for 0.6 s turns the heading. Its prompt is "Cambiar rumbo" with the heading now ("[E] Cambiar rumbo (ahora: El cayo del arrecife)"), and its board points left for the first offer and right for the second, alternating. While the heading holds it cannot be used. An island with no fork ahead has no post. Three seconds after the party lands on an island with a fork ahead, each peer's notice row names the islands offered and the arrow; a turn is told on every peer ("<name> cambió el rumbo: …", "Rumbo: …" to the player who turned it), and once the heading holds, a player still ashore reads where the party went. Drawing and words are client-side and change nothing. With exactly 1 player the post and its words are the same.
+An island with a fork ahead SHALL have the arrow post: a driftwood arrow nailed to a post on the free dry cell nearest the raft site at least 3 cells from it (the solo spawn, then the landing, on an island with no site), from the cells a player can walk to from the landing, ties to the upper and then the left cell, so every peer puts it on the same cell with nothing sent; no NPC stands on that cell. Holding interact at it for 0.6 s turns the heading. Its prompt is "Cambiar el rumbo" with the heading now ("[E] Cambiar el rumbo (ahora: El cayo del arrecife)"), and its board points left for the first offer and right for the second, alternating. While the heading holds it cannot be used. An island with no fork ahead has no post. Three seconds after the party lands on an island with a fork ahead, each peer's notice row names the islands offered and the arrow; a turn is told on every peer ("<name> cambió el rumbo: …", "Rumbo: …" to the player who turned it), and once the heading holds, a player still ashore reads where the party went. Drawing and words are client-side and change nothing. With exactly 1 player the post and its words are the same.
 
 #### Scenario: Solo finds the post
 - **GIVEN** a 1-player run, offline, landing on an island with a fork ahead
@@ -154,7 +154,7 @@ The shipped journey (`journey.tres`) SHALL give every island a stop: islands 1, 
 - **THEN** the party lands on island 4 `lighthouse_caridad` at mile 35, stage 2
 
 ### Requirement: The island 3 fork
-The shipped journey's island 3 stop SHALL hold `reef_traps` (weight 1), `mangrove_maze` (weight 1) and `rock_colony` (weight 0.25) and offer two of them, dealt by the run seed, so island 3 is a fork on every run. Island 3's mile (20), stage and act are the same whichever is taken; the second act opens there under the name "Los cayos" ("The keys"). Run seed 0 deals `reef_traps` and `mangrove_maze`. A run offered the mangrove or the rocky key at island 3 is not offered it again at island 4. With exactly 1 player, offline, the lone player's heading picks it.
+The shipped journey's island 3 stop SHALL hold `reef_traps` (weight 1), `mangrove_maze` (weight 1) and `rock_colony` (weight 0.25) and offer two of them, dealt by the run seed, so island 3 is a fork on every run. Island 3's mile (20), stage and act are the same whichever is taken; the second act opens there under the name "Los cayos" ("The cays"). Run seed 0 deals `reef_traps` and `mangrove_maze`. A run offered the mangrove or the rocky key at island 3 is not offered it again at island 4. With exactly 1 player, offline, the lone player's heading picks it.
 
 #### Scenario: Island 3 is a fork
 - **GIVEN** the shipped journey
@@ -214,3 +214,16 @@ The shipped journey's island 5 SHALL hold the reef (`reef_traps`) and the storm 
 - **GIVEN** a 1-player run, offline, on island 4
 - **WHEN** the lone player turns the post to the storm key and the raft crosses
 - **THEN** the party lands on island 5, `storm_family_5`, and the hurricane is warned
+
+### Requirement: The island 5 fork
+The shipped journey's island 5 stop SHALL hold `reef_traps`, `storm_family` (`el-ciclon`) and `wreck_freighter`, weight 1 each, and offer two, so the run seed deals two of the three, as island 4 deals two of its three since `la-piedra`. Island 5's mile (52), stage and act are the same whichever is taken. Run seed 0 deals the pool as drawn, `reef_traps` then `storm_family`. The shipwreck reef is in island 5's pool only. While Yunior is with the party, his uncle's watch is laid beside the hull on the shipwreck reef, as it is beside an empty raft elsewhere. With exactly 1 player, offline, the lone player's heading picks it.
+
+#### Scenario: Island 5 deals two of three
+- **GIVEN** the shipped journey
+- **WHEN** island 5's offers are dealt for run seeds 1 to 300
+- **THEN** every deal offers two chains, `wreck_freighter` is offered at least 150 times and comes first at least 70 times, seed 0 deals `reef_traps` and `storm_family`, and no other stop holds `wreck_freighter`
+
+#### Scenario: Solo sails to the wreck
+- **GIVEN** a 1-player run, offline, landed on island 4, on a seed that deals the shipwreck reef
+- **WHEN** the player turns the post to `wreck_freighter` and the crossing ends
+- **THEN** the party lands on island 5 `wreck_freighter` at mile 52

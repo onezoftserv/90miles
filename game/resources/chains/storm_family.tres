@@ -16,7 +16,7 @@ script = ExtResource("2_route")
 route_id = &"tarp_sail"
 guaranteed = true
 hint_es = "Después del ciclón sopla una brisa que es una bendición. Con una vela, esa brisa te lleva."
-hint_en = "After the hurricane a trade wind blows that is a blessing. With a sail, that wind carries you."
+hint_en = "After the hurricane a trade wind blows that's a blessing. With a sail, that wind carries you."
 
 [sub_resource type="Resource" id="Resource_wreck"]
 script = ExtResource("2_route")
@@ -24,7 +24,7 @@ route_id = &"wreck_repair"
 chance = 0.5
 starter_poi_id = &"varadero"
 hint_es = "Hay una lancha varada en el varadero. Los clavos, la resina y el bidón andan regaos por el cayo."
-hint_en = "A launch lies aground at the haul-out. The nails, the resin and the fuel drum are scattered round the key."
+hint_en = "A launch lies aground at the haul-out. The nails, the resin and the fuel drum are scattered around the cay."
 
 [sub_resource type="Resource" id="Resource_bote"]
 script = ExtResource("2_route")
@@ -33,7 +33,7 @@ guaranteed = true
 starter_poi_id = &"casa_de_la_familia"
 starter_required = true
 hint_es = "El bote de la familia 'tá fondeado frente a la casa. Si ayudas a amarrarlo antes del ciclón, después el marido de Rosita te saca de aquí."
-hint_en = "The family's boat is moored off the house. Help tie it down before the hurricane, and afterwards Rosita's husband will take you off the key."
+hint_en = "The family's boat is moored off the house. Help tie it down before the hurricane, and afterwards Rosita's husband will take you off the cay."
 
 [sub_resource type="Resource" id="Resource_not_sunk"]
 script = ExtResource("90_condition")
@@ -48,7 +48,7 @@ weight = 0.8
 starter_poi_id = &"almendron_varado"
 starter_required = true
 hint_es = "Detrás de la playa del hotel hay un almendrón varao. Flotar, no flota... todavía. En la planta eléctrica hay tanques."
-hint_en = "Behind the hotel's beach sits a beached almendrón. Float, it does not... yet. The generator shed has drums."
+hint_en = "Behind the hotel's beach an almendrón ran aground. It doesn't float... yet. The generator shed has drums."
 
 [sub_resource type="Resource" id="Resource_hotel_tabla"]
 script = ExtResource("2_route")
@@ -65,9 +65,9 @@ weight = 0.5
 name_es = "El hotel a medio hacer"
 name_en = "The half-built hotel"
 description_es = "El último cayo de las Bahamas antes del mar abierto, y en el medio el esqueleto de un hotel que empezaron en 2008 y nunca acabaron: una piscina verde, una planta eléctrica muerta y ni un alma. Aquí nadie te avisa cuando viene el ciclón."
-description_en = "The last Bahamian key before open water, and in the middle the skeleton of a hotel they started in 2008 and never finished: a green pool, a dead generator and not a soul. Here nobody warns you when the hurricane comes."
-landing_line_es = "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro."
-landing_line_en = "A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside."
+description_en = "The last Bahamian cay before open water, and in the middle the skeleton of a hotel they started in 2008 and never finished: a green pool, a dead generator and not a soul. Here nobody warns you when the hurricane comes."
+landing_line_es = "¡Un hotel a medio hacer, allá pa'l {rumbo}! Si aguantó tanto ciclón, aguanta otro con nosotros adentro."
+landing_line_en = "A half-built hotel, off to the {rumbo}! If it's stood this many hurricanes, it'll stand one more with us inside."
 absent_npc_ids = Array[StringName]([&"rosita"])
 signature_poi_id = &"hotel_a_medio_hacer"
 poi_walk_s = Dictionary[StringName, Vector2]({
@@ -97,11 +97,13 @@ party_scaling_per_extra_player = 0.8
 script = ExtResource("1_chain")
 id = &"storm_family"
 name_es = "El cayo de la tormenta"
-name_en = "The storm key"
+name_en = "The storm cay"
 short_name_es = "Tormenta"
 short_name_en = "Storm"
+landing_line_es = "Allá pa'l {rumbo} hay una casa de tablas, con gente. Si llevan años aquí, esa casa aguanta un ciclón."
+landing_line_en = "Off to the {rumbo} there's a plank house, with people in it. If they've been here for years, that house can take a hurricane."
 description_es = "El último cayo de las Bahamas antes del mar abierto: largo y bajito, con una duna que lo recorre de punta a punta, casuarinas que chillan con el viento y una familia cubana que se quedó aquí. Ellos saben cuándo viene el ciclón."
-description_en = "The last Bahamian key before open water: long and low, with a dune that runs it end to end, casuarinas that scream in the wind and a Cuban family who stayed here. They know when the hurricane comes."
+description_en = "The last Bahamian cay before open water: long and low, with a dune that runs it end to end, casuarinas that scream in the wind and a Cuban family who stayed here. They know when the hurricane comes."
 family = 6
 distance_band = 2
 fixed_slot = 0

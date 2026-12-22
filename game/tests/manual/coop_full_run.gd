@@ -17,8 +17,8 @@ extends Node
 ## playing; client 2 is killed on island 4 and its program started again with `--resume` (a crash
 ## and a rejoin); client 3 joins the run already under way, on island 2.
 ## `--islands=N` stops after N islands; `--seed=N` fixes the run seed; `--deadline=S` is the real time
-## allowed (1500 s); `--speed=X` runs the processes' game time X times as fast (Engine.time_scale;
-## the network keeps real time). `--sea=quiet` keeps every crossing a short quiet one; by default
+## allowed (1500 s); `--speed=X` plays the run X times as fast (`_set_speed`): the same steps of a
+## sixtieth of a game second, more of them a real second; the network keeps real time. `--sea=quiet` keeps every crossing a short quiet one; by default
 ## the first two crossings are quiet and the rest are the rolled ones, with the riders' meters and
 ## the vessel kept up by hooks.
 ##
@@ -26,6 +26,10 @@ extends Node
 ## Experiencia level 2, and each client with chosen keepsakes, a bought boost and (client 1) carried
 ## fishing XP. The host checks each player brings them once, a rejoin and a crash included, and at
 ## the summary each profile must have counted the landing.
+##
+## `--langs=es,en,...` gives each program its language by slot, the host first (all Spanish without it),
+## and every program checks that no line of the other language is drawn on its own screen
+## (LanguageWatch). `--words` also prints every text each program drew.
 ##
 ## Each check prints "COOPRUN PASS|FAIL <who>: <what> | <detail>". A process quits non-zero on a
 ## fail or on any engine or script error logged. What a player cannot reach quickly by playing
@@ -41,7 +45,16 @@ const METER_TOLERANCE: float = 3.0
 const PROGRESS_TOLERANCE: float = 0.03
 const QUIET_CROSSING_S: float = 20.0
 const QUIET_CROSSINGS: int = 2
+## The first raft crossing is a quiet one with work for the clients: long enough for it, in s.
+const WORK_CROSSING_S: float = 60.0
+## How long after the leak is plugged the shark pass strikes, in s (the fin shows `shark_lead_s` before).
+const WORK_SHARK_S: float = 9.0
+## Presses the host's player makes for the coco at its feet before the check fails.
+const HOST_PRESSES: int = 4
 const STALL_MS: int = 400
+## Physics steps and drawn frames a game second, as players have. Without the cap a headless program
+## draws frames as fast as its core allows, and four of them left no core for the network.
+const FRAMES_PER_S: int = 60
 ## Exit code a client's program would die with when killed (SIGKILL); the run script restarts it.
 const CRASH_MARK: String = "COOPRUN crashing"
 ## The island a party of four's third client joins on, and the one the second client crashes on.
@@ -101,6 +114,8 @@ var dir: String = "/tmp/coop_full_run"
 var max_islands: int = 99
 var speed: float = 1.0
 var quiet_sea: bool = false
+## Host: whether the clients have done their work at sea (`_host_sea_work`).
+var _sea_worked: bool = false
 ## `--party=N` (host): players in the run, the host included.
 var party: int = 2
 ## `--slot=K` (client): which client this program is, 1 to 3.
@@ -109,10 +124,17 @@ var slot: int = 1
 var resume: bool = false
 ## `--crash-island=N` (host): the island client 2's program is killed on (4).
 var crash_island: int = 4
+# amigo-sin-senal: the players whose signal is gone, by name (one who comes back has a new peer).
+var _silent_seen: Dictionary[String, bool] = {}
 ## `--seed=N`: the run's seed (0: a random one, printed).
 var run_seed: int = 0
 ## `--deadline=S`: real seconds before the run is called stalled.
 var deadline_s: float = 1500.0
+## `--langs=`: the program's own language; its screen is watched when the option is given.
+var language: String = "es"
+var language_watch: LanguageWatch = null
+var _langs: PackedStringArray = []
+var _print_words: bool = false
 var shell: GameShell = null
 var session: CoopSession = null
 var passes: int = 0
@@ -142,8 +164,21 @@ func _init() -> void:
 	OS.add_logger(collector)
 
 
+# `--sounds`: every sound this process plays goes to its log as `SFX <id>` (a loop once, as it starts), so
+# the two sides' logs say which sounds only one of them heard.
+func _log_sounds() -> void:
+	var sounding: Dictionary[StringName, bool] = {}
+	AudioManager.sfx_played.connect(func(id: StringName) -> void: print("SFX %s" % id))
+	AudioManager.loop_level_set.connect(func(id: StringName, level: float) -> void:
+		if level > 0.05 and not sounding.get(id, false):
+			print("SFX loop:%s" % id)
+		sounding[id] = level > 0.05)
+
+
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--sounds":
+			_log_sounds()
 		if arg.begins_with("--mode="):
 			mode = arg.trim_prefix("--mode=")
 		elif arg.begins_with("--port="):
@@ -166,6 +201,10 @@ func _ready() -> void:
 			resume = true
 		elif arg.begins_with("--crash-island="):
 			crash_island = int(arg.trim_prefix("--crash-island="))
+		elif arg.begins_with("--langs="):
+			_langs = arg.trim_prefix("--langs=").split(",", false)
+		elif arg == "--words":
+			_print_words = true
 		elif arg == "--sea=quiet":
 			quiet_sea = true
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -174,25 +213,63 @@ func _ready() -> void:
 	else:
 		for file: String in DirAccess.get_files_at(dir):
 			_stale[file] = true
-	Engine.time_scale = speed
+	_set_speed()
 	var who: int = 0 if mode == "host" else slot
 	settings_path = "user://coop_full_run_%s.cfg" % ("host" if who == 0 else "client%d" % who)
+	if who < _langs.size() and Habla.is_locale(_langs[who]):
+		language = _langs[who]
+	if not _langs.is_empty():
+		language_watch = LanguageWatch.made(language)
+		add_child(language_watch)
 	# A program started again after its crash keeps its settings: its player id and secret are
 	# how the host knows it is the same player.
 	if not resume:
 		var config := ConfigFile.new()
 		config.set_value("player", "name", NAMES[who])
 		config.set_value("display", "fullscreen", false)
+		config.set_value("text", "language", language)
 		config.save(settings_path)
 		_seed_profile(who)
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child(shell)
+	shell.clock = _clock_s
 	if run_seed != 0:
 		var fixed: int = run_seed
 		shell.seed_source = func() -> int: return fixed
 	get_tree().create_timer(deadline_s, true, false, true).timeout.connect(_on_deadline)
 	_main()
+
+
+## `speed` game seconds a real second, in the very steps a player's game takes: both the clock and the
+## number of physics steps a second go up, so each step still simulates 1/60 s.
+func _set_speed() -> void:
+	Engine.time_scale = speed
+	Engine.physics_ticks_per_second = roundi(FRAMES_PER_S * speed)
+	Engine.max_fps = roundi(FRAMES_PER_S * speed)
+
+
+## The clock the shell and the session read (the summary's run time, the host's rate limits on what
+## clients send), in game seconds, so a faster run stays inside the same limits.
+func _clock_s() -> float:
+	return Time.get_ticks_usec() / 1000000.0 * speed
+
+
+## Game seconds this program has simulated: the pauses below count these, so a slow machine gets the
+## game time it was promised.
+func _game_s() -> float:
+	return float(Engine.get_physics_frames()) / FRAMES_PER_S
+
+
+## A time limit of `seconds` from now, for `_is_past`: it holds in game time and in real time both,
+## since some of what the run waits for keeps real time (the network noticing a lost client, a program
+## starting, an island being made).
+func _limit(seconds: float) -> Vector2:
+	return Vector2(_game_s() + seconds, Time.get_ticks_usec() / 1000000.0 + seconds)
+
+
+func _is_past(limit: Vector2) -> bool:
+	return _game_s() >= limit.x and Time.get_ticks_usec() / 1000000.0 >= limit.y
 
 
 ## coop-party-run: a fresh profile for this program: the host's at Experiencia level 2, every one
@@ -233,6 +310,7 @@ func _process(_delta: float) -> void:
 	if _last_frame_ms > 0 and now - _last_frame_ms > STALL_MS:
 		_note("a %d ms frame (island %d, flow %d)" % [now - _last_frame_ms, _island_index() if session != null and is_instance_valid(session) else -1, shell.flow if shell != null else -1])
 	_last_frame_ms = now
+	_note_silent()
 
 
 func _on_deadline() -> void:
@@ -240,6 +318,19 @@ func _on_deadline() -> void:
 		return
 	_check("finished before the %d s deadline" % int(deadline_s), false)
 	_report_and_quit()
+
+
+# amigo-sin-senal: a note each time a player's signal goes or comes back, so a run over a bad line shows
+# whether a friend who was there all along was ever called silent.
+func _note_silent() -> void:
+	if session == null or not is_instance_valid(session) or not session.is_inside_tree():
+		return
+	for peer: int in session.peer_ids():
+		var who: String = session.player_name(peer)
+		if session.is_silent(peer) != _silent_seen.has(who):
+			_note("%s's signal is %s" % [who, "back" if _silent_seen.has(who) else "gone"])
+			if not _silent_seen.erase(who):
+				_silent_seen[who] = true
 
 
 # --- small helpers ------------------------------------------------------------------------------
@@ -266,17 +357,17 @@ func _note(text: String) -> void:
 
 
 func _seconds(seconds: float) -> void:
-	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0 / speed)
-	while Time.get_ticks_msec() < until:
+	var until: float = _game_s() + seconds
+	while _game_s() < until:
 		_serve()
 		await get_tree().physics_frame
 
 
-## Waits until `ready` holds, `timeout_s` game seconds at most; a timeout is a fail unless `quiet`.
+## Waits until `ready` holds, `timeout_s` at most (`_limit`); a timeout is a fail unless `quiet`.
 ## A client answers the host meanwhile.
 func _wait_for(what: String, ready: Callable, timeout_s: float, quiet: bool = false) -> bool:
-	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
-	while Time.get_ticks_msec() < until:
+	var limit: Vector2 = _limit(timeout_s)
+	while not _is_past(limit):
 		_serve()
 		if ready.call():
 			return true
@@ -767,6 +858,7 @@ func _host() -> void:
 	shell.port = port
 	shell.start_host()
 	session = shell.session
+	session.clock = _clock_s
 	if not _check("start_host opened port %d" % port, session != null and not (session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer)):
 		return
 	var first: int = mini(party, 3)
@@ -943,8 +1035,8 @@ func _pick_route() -> StringName:
 ## item by the site, and holding on does not pick again (player.gd); a player presses again.
 func _press_until(ready: Callable, timeout_s: float, press_s: float = 2.5) -> bool:
 	_pressing = true
-	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
-	while _pressing and Time.get_ticks_msec() < until and not ready.call():
+	var limit: Vector2 = _limit(timeout_s)
+	while _pressing and not _is_past(limit) and not ready.call():
 		_intent(Vector2.ZERO, true)
 		await _seconds(press_s)
 		if ready.call() or not _pressing:
@@ -957,20 +1049,33 @@ func _press_until(ready: Callable, timeout_s: float, press_s: float = 2.5) -> bo
 	return ok
 
 
-## Host: its own player takes a coco laid at its feet with one press of interact (the host's own
-## presses, which no client task covers).
+## Host: its own player takes a coco laid at its feet, one press of interact for each thing there (the
+## host's own presses, which no client task covers). What the island laid on the landing spot may be
+## picked first (seed 4's last bar has a nailon there), so a press that takes something else is
+## followed by another; a press that takes nothing fails.
 func _host_presses(island_number: int, when: String) -> void:
 	var mine := _body(_me())
 	_intent()
 	await _seconds(0.3)
 	var before: int = mine.inventory.count_id(&"coco")
-	session.spawn_pickup(&"coco", 1, mine.global_position)
+	var coco: Variant = session.spawn_pickup(&"coco", 1, mine.global_position)
 	await _seconds(0.3)
-	_intent(Vector2.ZERO, true)
 	var took := func() -> bool: return mine.inventory.count_id(&"coco") > before
-	var ok: bool = await _wait_for("the host's coco", took, 3.0, true)
+	var ok: bool = false
+	for press: int in HOST_PRESSES:
+		var bag: Array = mine.inventory.to_net()
+		var something := func() -> bool: return mine.inventory.to_net() != bag
+		_intent(Vector2.ZERO, true)
+		var pressed: bool = await _wait_for("the host's press", something, 3.0, true)
+		ok = took.call()
+		if ok or not pressed:
+			break
+		_note("island %d (%s): the host's press took what lay there first" % [island_number, when])
+		_intent()
+		await _seconds(0.3)
 	if not ok:
 		_note("island %d (%s): the host's press: target %s, was held %s, role %d, queue %d, ack %d, sent %d, input %s" % [island_number, when, mine.interaction_hold.target, mine._interact_was_held, mine.net.role, mine.net._queue.size(), mine.net.net_ack_seq, mine.net._sent_seq, mine.player_input.enabled])
+		_why_not_taken(island_number, mine, coco, &"coco")
 	_intent()
 	_check("island %d: the host's own press takes a coco (%s)" % [island_number, when], ok)
 	if ok:
@@ -1112,11 +1217,11 @@ func _press_state(player: PlayerBody, item: Variant) -> String:
 		player.left_island, player.captive, player.downed, player.pinned, player.taken]
 
 
-## Host: why client 1's player did not take `item` (twice on island 6, 2026-12-14, cause unknown):
+## Host: why `player` did not take `item`, an `id` (client 1's rope, twice on island 6, 2026-12-14, cause unknown):
 ## the room in their bag, what lies within a hand's reach, what a fresh press would take there, and
 ## where they stand.
-func _why_not_taken(island_number: int, player: PlayerBody, item: Variant) -> void:
-	var room: Inventory.Room = player.inventory.room_for(&"rope")
+func _why_not_taken(island_number: int, player: PlayerBody, item: Variant, id: StringName = &"rope") -> void:
+	var room: Inventory.Room = player.inventory.room_for(id)
 	var bag: PackedStringArray = PackedStringArray()
 	for bag_slot: InventorySlot in player.inventory.slots:
 		if not bag_slot.is_empty():
@@ -1135,9 +1240,9 @@ func _why_not_taken(island_number: int, player: PlayerBody, item: Variant) -> vo
 	var rope_at: String = ("%.1f px away" % item.global_position.distance_to(player.global_position)) if is_instance_valid(item) else "gone"
 	var tide := TideKeeper.of(session)
 	var tide_text: String = ("bar step %d of %d at %.0f s" % [tide.bar_step, tide.bar_steps(), tide.bar_clock_s]) if tide != null and tide.bar_floods else "no bar tide"
-	_note("island %d: not taken: room %s, weight %.1f of %.1f, bag [%s]; the rope %s; a press takes %s; within 2 tiles [%s]; client 1's player at %s on terrain %s (move %d, downed %s, held %s); %s" % [
+	_note("island %d: not taken: room %s, weight %.1f of %.1f, bag [%s]; the %s %s; a press takes %s; within 2 tiles [%s]; the player at %s on terrain %s (move %d, downed %s, held %s); %s" % [
 		island_number, Inventory.Room.keys()[room], player.inventory.weight(), player.inventory.tuning.weight_limit, ", ".join(bag),
-		rope_at, ("%s/%s" % [picked.get_parent().name, picked.name]) if picked != null else "nothing", ", ".join(within),
+		id, rope_at, ("%s/%s" % [picked.get_parent().name, picked.name]) if picked != null else "nothing", ", ".join(within),
 		player.global_position, str(session.terrain.terrain_at(player.cell())) if session.terrain != null else "?",
 		player.movement_state, player.meters.downed, player.intent.interact_held, tide_text])
 
@@ -1586,7 +1691,10 @@ func _host_crossing(island_number: int) -> bool:
 		var crossing := node as Crossing
 		if crossing == null or not is_instance_valid(crossing):
 			continue
-		if quiet_sea or island_number <= QUIET_CROSSINGS:
+		if not _sea_worked and crossing.integrity.intact() and not crossing.is_board_route() and crossing.peers().has(_peer_of(1)):
+			_sea_worked = true
+			await _host_sea_work(island_number, crossing)
+		elif quiet_sea or island_number <= QUIET_CROSSINGS:
 			crossing.plan = CrossingPlan.create(QUIET_CROSSING_S)
 			_hooked("crossing %d (%s): a quiet %d s sea" % [island_number, crossing.name, int(QUIET_CROSSING_S)])
 		else:
@@ -1596,6 +1704,44 @@ func _host_crossing(island_number: int) -> bool:
 	if shell.crossings.any(func(node: Node) -> bool: return is_instance_valid(node) and not (node as Crossing).finished):
 		await _compare("crossing%d_mid" % island_number)
 	return true
+
+
+## Host: the clients' work at sea, on the run's first raft: every client aboard ties down and unties,
+## client 1 plugs a leak, and the last client aboard shoos a shark's fin. The rest of the sea is quiet;
+## each client makes its own plan as quiet as the host's, so the pass added late has the same number
+## on every peer.
+func _host_sea_work(island_number: int, crossing: Crossing) -> void:
+	crossing.plan = CrossingPlan.create(WORK_CROSSING_S)
+	_hooked("crossing %d (%s): a quiet %d s sea with a leak and a shark" % [island_number, crossing.name, int(WORK_CROSSING_S)])
+	await _seconds(1.0)
+	var hands: Array[int] = []
+	for which: int in _live_slots():
+		if crossing.peers().has(_peer_of(which)):
+			hands.append(which)
+	for work: String in ["tie", "untie"]:
+		var wanted: Crossing.Rider = Crossing.Rider.TIED if work == "tie" else Crossing.Rider.ABOARD
+		for which: int in hands:
+			_body(_peer_of(which)).global_position = crossing.deck_center()
+		await _ask_all(hands, "sea", {"work": work}, 20.0)
+		for which: int in hands:
+			var state: Crossing.Rider = crossing.rider_state(_peer_of(which))
+			_check("crossing %d: client %d's press: %s" % [island_number, which, work], state == wanted, Crossing.Rider.keys()[state])
+	var leak: int = crossing.leaks.open(0, false, crossing.tuning.max_leaks)
+	crossing._dirty = true
+	crossing._sync_plug_points()
+	_body(_peer_of(1)).global_position = crossing.leak_position(crossing.leaks.get_leak(leak))
+	await _ask(1, "sea", {"work": "plug", "id": leak}, 20.0)
+	_check("crossing %d: client 1 plugged the leak" % island_number, crossing.leaks.get_leak(leak).is_empty(), "%d open" % crossing.leaks.list.size())
+	var last: int = hands[hands.size() - 1]
+	var strike_s: float = crossing.elapsed_s + WORK_SHARK_S
+	var index: int = crossing.plan.append_late(CrossingBeat.create(strike_s, CrossingBeat.Kind.SHARK_PASS, 0, CrossingBeat.Side.EAST))
+	crossing._dirty = true
+	if not await _wait_for("the shark's fin", func() -> bool: return crossing.fins.has(index), WORK_SHARK_S):
+		return
+	var deck: Rect2 = crossing.deck_rect().grow(-TILE * 0.25)
+	_body(_peer_of(last)).global_position = (crossing.fins[index] as Vector2).clamp(deck.position, deck.end)
+	await _ask(last, "sea", {"work": "shoo", "id": index}, 20.0)
+	_check("crossing %d: client %d shooed the shark" % [island_number, last], crossing.shooed.has(index), "struck at %.1f, now %.1f" % [strike_s, crossing.elapsed_s])
 
 
 ## devuelto-para-todos: the run checks replication, not the cutter's ram (the final crossing's last
@@ -1700,6 +1846,7 @@ func _wait_run(timeout_s: float) -> bool:
 		if shell.flow != GameShell.Flow.RUN or shell.session == null:
 			return false
 		session = shell.session
+		session.clock = _clock_s
 		return session.body(session.multiplayer.get_unique_id()) != null
 	return await _wait_for("the run", ready, timeout_s)
 
@@ -1797,6 +1944,8 @@ func _run_task(serial: int, task: Dictionary) -> void:
 			answer = await _do_stow(StringName(str(task.id)))
 		"take_locker":
 			answer = await _do_take_locker(StringName(str(task.id)))
+		"sea":
+			answer = await _do_sea(str(task.work), int(task.get("id", 0)))
 		"feed":
 			answer = await _do_feed(int(task.count))
 		"route":
@@ -1847,6 +1996,39 @@ func _do_tiger() -> Dictionary:
 		session.attack()
 		await _seconds(1.0)
 	return {"blows": 3}
+
+
+## One job aboard, where the host put this player: "tie" down, "untie", "plug" leak `id` or "shoo" the
+## shark pass of beat `id`. Answers once this peer sees it done.
+func _do_sea(work: String, id: int) -> Dictionary:
+	var crossing: Crossing = null
+	for node: Node in shell.crossings:
+		var each := node as Crossing
+		if each != null and is_instance_valid(each) and each.peers().has(_me()):
+			crossing = each
+	if not _check("this player rides a crossing here", crossing != null):
+		return {"done": false}
+	if crossing.plan == null or crossing.plan.length_s != WORK_CROSSING_S:
+		crossing.plan = CrossingPlan.create(WORK_CROSSING_S)
+	var shown := func() -> bool: return true
+	var ready: Callable
+	match work:
+		"tie":
+			ready = func() -> bool: return crossing.rider_state(_me()) == Crossing.Rider.TIED
+		"untie":
+			ready = func() -> bool: return crossing.rider_state(_me()) == Crossing.Rider.ABOARD
+		"plug":
+			shown = func() -> bool: return not crossing.leaks.get_leak(id).is_empty()
+			ready = func() -> bool: return crossing.leaks.get_leak(id).is_empty()
+		"shoo":
+			shown = func() -> bool: return crossing.fins.has(id)
+			ready = func() -> bool: return crossing.shooed.has(id)
+		_:
+			return {"done": false, "why": "unknown " + work}
+	if not _check("this peer sees what to %s" % work, await _wait_for("what to %s here" % work, shown, 5.0)):
+		return {"done": false}
+	await _seconds(0.3)
+	return {"done": _check("this peer sees its press at sea: %s" % work, await _press_until(ready, 10.0, 3.5))}
 
 
 func _do_take(item_name: String, id: StringName) -> Dictionary:
@@ -2024,5 +2206,10 @@ func _report_and_quit() -> void:
 	for text: String in errors:
 		print("COOPRUN engine error: ", text)
 	_check("no engine or script errors logged", errors.is_empty(), "%d error(s)" % errors.size())
+	if language_watch != null:
+		_check("every line on the screen is in its own language (%s)" % language, language_watch.wrong.is_empty() and not language_watch.seen.is_empty(), str(language_watch.wrong))
+		if _print_words:
+			for text: String in language_watch.seen:
+				print("WORDS %s\t%s\t%s" % [language, text.c_escape(), language_watch.seen[text]])
 	print("COOPRUN summary %s: %d passed, %d failed" % [_who(), passes, fails])
 	get_tree().quit(0 if fails == 0 else 1)

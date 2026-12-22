@@ -27,6 +27,10 @@ const MAX_QUEUED: int = 90
 ## Intents in one message: the newest and up to 7 unacknowledged ones before it, so 7 lost
 ## messages in a row lose no movement (intent-delivery design D2).
 const MAX_INTENTS_PER_SEND: int = 8
+## vuelve-a-entrar: seconds without a word from the host after which this peer's player stands still. The
+## host writes every frame, so this is a line that has stopped, not a slow one; and it is what
+## PredictionBuffer can replay, so a player who walks on past it would be thrown back.
+const SILENCE_S: float = 2.0
 
 var role: Role = Role.INACTIVE
 ## The peer whose player this is.
@@ -49,6 +53,9 @@ var net_spot: float = 0.0
 ## The session writes it on the host (at the drop and at a reclaim), never `_write_shadow`: the body
 ## does not know it was dropped. Every peer reads it, late joiners with the spawn state.
 var net_dropped: bool = false
+## amigo-sin-senal: nothing has come from this player's client for SILENCE_S and it is not given up yet.
+## The session writes it on the host; every peer reads it.
+var net_silent: bool = false
 ## The player's inventory as Inventory.to_net() writes it: the host's, shown on every peer.
 var net_inventory: Array = []
 ## guardacostas-capture: the player's capture state as PlayerBody.capture_code() writes it (none, a
@@ -64,6 +71,9 @@ var net_work: Array = []
 var buffer: PredictionBuffer = PredictionBuffer.new()
 ## Host states of this body, for drawing it (REMOTE, or PREDICTED while downed).
 var interpolator: SnapshotInterpolator = SnapshotInterpolator.new()
+
+## vuelve-a-entrar (PREDICTED): seconds since the host's last word on this player.
+var silent_s: float = 0.0
 
 # send_intents(intents: Array[PendingIntent]): hands one message to the session, oldest first,
 # numbered in a row.
@@ -128,8 +138,14 @@ func rebind(peer_id: int, net_role: Role, send: Callable) -> void:
 	_was_down = false
 	_presses_seen = 0
 	net_ack_seq = 0
+	silent_s = 0.0
 	buffer.clear()
 	interpolator.clear()
+
+
+## vuelve-a-entrar: whether this peer waits for a host that has gone silent. Never on the host nor solo.
+func waits_for_host() -> bool:
+	return role == Role.PREDICTED and silent_s >= SILENCE_S
 
 
 ## Host: queues an intent from this body's peer. Refuses one that is not newer than the last.
@@ -153,6 +169,7 @@ func last_queued_seq() -> int:
 func apply_host_state() -> void:
 	if not net_position.is_finite() or not is_finite(net_energy):
 		return
+	silent_s = 0.0
 	_body().inventory.from_net(net_inventory)
 	_body().spot_shown = clampf(net_spot, 0.0, 1.0) if is_finite(net_spot) else 0.0
 	_body().apply_capture_code(net_capture)
@@ -188,6 +205,7 @@ func _physics_process(delta: float) -> void:
 			_step_host(delta)
 			_write_shadow()
 		Role.PREDICTED:
+			silent_s += delta
 			# A downed body or a captive is never predicted: its owner draws it as the host has it.
 			if not _body().downed and not _body().captive:
 				_predict(delta)
@@ -260,6 +278,8 @@ func _write_shadow() -> void:
 
 
 func _predict(delta: float) -> void:
+	if waits_for_host():
+		return
 	var body := _body()
 	buffer.push(body.intent, delta, _count_press(body.intent))
 	_send_intents(buffer.newest(MAX_INTENTS_PER_SEND))

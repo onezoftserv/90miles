@@ -68,3 +68,51 @@ func test_four_riders_two_tubes() -> void:
 			held += 1
 	assert_eq(held, 2, "a raft is lashed on two tubes")
 	assert_true(crossing.clinging(1) and crossing.clinging(2), "first in rider order")
+
+
+# --- el-que-se-agarra: the look -------------------------------------------------------------------
+
+func test_solo_the_one_who_clings_is_drawn_in_the_tube() -> void:
+	var crossing := _broken(1, 2)
+	var look := crossing.body_of(1).get_node(^"Look") as PlayerLook
+	look.step(0.0)
+	assert_true(PlayerPose.shows_swim_ring(look.pose), "in the water")
+	assert_true(look.tube_back.visible and look.tube_front.visible)
+	assert_false(look.swim_ring.visible, "the tube stands for the ring")
+	assert_lt(look.tube_back.get_index(), look.sprite.get_index(), "its far side behind the body")
+	assert_gt(look.tube_front.get_index(), look.sprite.get_index(), "its near side over the chest")
+	var plain := _broken(1, 0)
+	var bare := plain.body_of(1).get_node(^"Look") as PlayerLook
+	bare.step(0.0)
+	assert_false(bare.tube_back.visible or bare.tube_front.visible, "a plain swimmer has none")
+	assert_true(bare.swim_ring.visible)
+
+
+func test_solo_an_inner_tube_in_hand_is_drawn_in_the_water_and_not_on_deck() -> void:
+	var crossing := _broken(1, 0)
+	var body := crossing.body_of(1)
+	PeopleRig.empty_hands(body)
+	PeopleRig.hold(body, &"inner_tube")
+	var look := body.get_node(^"Look") as PlayerLook
+	look.step(0.0)
+	assert_true(look.tube_front.visible)
+	var dry := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, [])
+	PeopleRig.empty_hands(dry.body_of(1))
+	PeopleRig.hold(dry.body_of(1), &"inner_tube")
+	var aboard := dry.body_of(1).get_node(^"Look") as PlayerLook
+	aboard.step(0.0)
+	assert_false(aboard.tube_front.visible)
+
+
+func test_the_play_state_tells_every_peer_who_clings() -> void:
+	var host := _broken(2, 1)
+	var play := host.play_state()
+	assert_eq(play["cling"], [1])
+	var other := CrossingRig.make(self, &"raft", 2, 30.0, 60.0, [])
+	other.apply_play({"cling": [1, 99, "x"]})
+	assert_true(other.clinging(1))
+	assert_false(other.clinging(2) or other.clinging(99), "only riders")
+	other.apply_play({"cling": "nonsense"})
+	assert_true(other.clinging(1), "a malformed list changes nothing")
+	other.apply_play({"cling": []})
+	assert_false(other.clinging(1), "a raft floated again takes its tubes back")

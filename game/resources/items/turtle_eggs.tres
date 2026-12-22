@@ -27,7 +27,7 @@ effects = Array[ExtResource("1_eff")]([SubResource("Resource_hunger"), SubResour
 [resource]
 script = ExtResource("3_item")
 description_es = "Huevos de caguama, blanditos como pelotas de ping-pong mojadas. Crudos se tragan, pero a veces caen mal. Mejor a la candela. Y la Vieja no te lo va a perdonar."
-description_en = "Caguama eggs, soft as wet ping-pong balls. You can swallow them raw, but sometimes they go down wrong. Better over the candela. And la Vieja won't forgive you."
+description_en = "Turtle eggs, soft as wet ping-pong balls. You can swallow them raw, but sometimes they go down wrong. Better over the fire. And La Vieja won't forgive you."
 sprite = ExtResource("4_tex")
 category = 1
 tags = Array[int]([0])

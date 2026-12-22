@@ -17,8 +17,13 @@
 [ext_resource type="Texture2D" path="res://assets/art/sea/debris.png" id="15_debris"]
 [ext_resource type="Texture2D" path="res://assets/art/sea/debris_surf.png" id="16_debris_surf"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/leak_spurt.png" id="17_spurt"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/tromba.png" id="20_spout"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/sargazo.png" id="21_mat"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_swell_look.gd" id="22_swell"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/golpe_de_mar.png" id="23_swell"]
 [ext_resource type="Script" path="res://scenes/creatures/wildlife_view.gd" id="18_wildlife"]
 [ext_resource type="Script" path="res://scenes/crossing/crossing_pod_look.gd" id="19_pod"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_sights.gd" id="24_sights"]
 
 [node name="Crossing" type="Node2D"]
 script = ExtResource("1_crossing")
@@ -38,6 +43,10 @@ script = ExtResource("7_wake")
 bow_texture = ExtResource("9_bow")
 stern_texture = ExtResource("10_stern")
 
+[node name="Sights" type="Node2D" parent="." groups=["art_view"]]
+z_index = -31
+script = ExtResource("24_sights")
+
 [node name="Hazards" type="Node2D" parent="." groups=["art_view"]]
 z_index = -30
 script = ExtResource("5_hazards")
@@ -48,6 +57,13 @@ rock_surf_texture = ExtResource("14_rock_surf")
 debris_texture = ExtResource("15_debris")
 debris_surf_texture = ExtResource("16_debris_surf")
 spurt_texture = ExtResource("17_spurt")
+spout_texture = ExtResource("20_spout")
+mat_texture = ExtResource("21_mat")
+
+[node name="Swell" type="Node2D" parent="." groups=["art_view"]]
+z_index = -25
+script = ExtResource("22_swell")
+texture = ExtResource("23_swell")
 
 [node name="Pod" type="Node2D" parent="." groups=["art_view"]]
 z_index = -21

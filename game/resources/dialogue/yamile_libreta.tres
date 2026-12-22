@@ -9,7 +9,7 @@ script = ExtResource("3_line")
 id = &"yamile_met_1"
 speaker_id = &"player"
 text_es = "Yamilé y Suset llevan once días en el manglar, desde que se hundió la lancha. Se saben los caños de memoria."
-text_en = "Yamilé and Suset have been eleven days in the mangrove, since the boat sank. They know the channels by heart."
+text_en = "Yamilé and Suset have spent eleven days in the mangrove, since the boat sank. They know the channels by heart."
 
 [sub_resource type="Resource" id="Line_yamile_met_2"]
 script = ExtResource("3_line")

@@ -12,6 +12,7 @@ const MAX_PART_DEPTH := 16
 const SET_PIECE_GROUND: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
 	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF, DataEnums.Terrain.STEEL_DECK,
+	DataEnums.Terrain.WRECK_INTERIOR, DataEnums.Terrain.ROTTEN_DECK,
 ]
 ## el-canal-68: the HUD text a generator's words are read from (HudText.PATH, not named: see
 ## `_check_generator_words`); kept once loaded.
@@ -119,6 +120,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_hud_words(where, data))
 		errors.append_array(_check_variant_overrides(where, data))
 		errors.append_array(_check_set_pieces(catalog, where, data))
+		errors.append_array(_check_hull(catalog, where, data))
 		errors.append_array(_check_generator(catalog, where, data))
 		errors.append_array(_check_bed(where, data))
 		errors.append_array(_check_stay(where, data))
@@ -128,9 +130,47 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_own_dice(where, data))
 		errors.append_array(_check_pry(where, data))
 		errors.append_array(check_sunken_vault(where, data))
+		errors.append_array(_check_dives(where, data))
 		errors.append_array(check_sign_reads(where, data))
 		errors.append_array(check_sign_talk(catalog, where, data))
 		errors.append_array(check_perch_lines(where, data))
+	return errors
+
+
+# el-cofre-del-capitan (island-generation "Set pieces aboard a ship"): a chain's ship has a plan that can be
+# stamped, with every spot, sign and set piece where it says. la-sala-de-maquinas: and the spots its POI
+# names (the dives', the pry job's, the lamp's) are on that plan.
+static func _check_hull(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var chain := data as ChainData
+	if chain == null or chain.hull == null:
+		return errors
+	for problem: String in chain.hull.problems():
+		errors.append("%s: hull: %s" % [where, problem])
+	if not catalog.has_entry(&"pois", chain.signature_poi_id):
+		return errors
+	var poi := catalog.get_entry(&"pois", chain.signature_poi_id) as PoiData
+	for spot: StringName in [poi.dive_spot, poi.pry.spot if poi.pry != null else &"", poi.generator.spot if poi.generator != null else &""] as Array[StringName]:
+		if not spot.is_empty() and chain.hull.spot(spot) == HullPlanData.NO_CELL:
+			errors.append("%s: hull: its POI %s names the spot %s, which the plan lacks" % [where, poi.id, spot])
+	return errors
+
+
+# la-sala-de-maquinas (island-generation "The flooded engine room"): a POI that names what its dives call
+# or sound like has dives, a range for the caller, and a sound the bank holds.
+static func _check_dives(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null:
+		return errors
+	if poi.dive_count <= 0 or poi.dive_prize_id.is_empty():
+		if not poi.dive_calls_id.is_empty() or not poi.dive_sound.is_empty() or not poi.dive_spot.is_empty():
+			errors.append("%s: it says how its dives go, and has none" % where)
+		return errors
+	if not poi.dive_calls_id.is_empty() and poi.dive_calls_range_tiles <= 0.0:
+		errors.append("%s: what its dives call needs a range to hunt in" % where)
+	if not poi.dive_sound.is_empty() and not _sound_in_bank(poi.dive_sound):
+		errors.append("%s: its dives' sound %s is not in the sound bank" % [where, poi.dive_sound])
 	return errors
 
 
@@ -375,6 +415,8 @@ static func _check_stay(where: String, data: ContentData) -> PackedStringArray:
 static func _check_radio(where: String, data: ContentData) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	var poi := data as PoiData
+	if poi != null:
+		errors.append_array(_check_voice(where, poi.voice))
 	if poi == null or poi.radio == null:
 		return errors
 	var radio: RadioData = poi.radio
@@ -405,6 +447,18 @@ static func _check_radio(where: String, data: ContentData) -> PackedStringArray:
 			errors.append("%s: its radio's broadcast %s has no station in Spanish and English" % [where, named])
 		if entry.body_es.strip_edges().is_empty() or entry.body_en.strip_edges().is_empty():
 			errors.append("%s: its radio's broadcast %s has no words in Spanish and English" % [where, named])
+	return errors
+
+
+# cada-cayo-suena: the voice of a POI or a set piece is sound and its sound is in the sound bank.
+static func _check_voice(where: String, voice: PlaceVoice) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if voice == null:
+		return errors
+	for problem: String in voice.problems():
+		errors.append("%s: its voice: %s" % [where, problem])
+	if not voice.sound_id.is_empty() and not _sound_in_bank(voice.sound_id):
+		errors.append("%s: its voice's sound %s is not in the sound bank" % [where, voice.sound_id])
 	return errors
 
 
@@ -515,6 +569,7 @@ static func _check_set_pieces(catalog: ContentCatalog, where: String, data: Cont
 	var errors: PackedStringArray = []
 	var piece := data as SetPieceData
 	if piece != null:
+		errors.append_array(_check_voice(where, piece.voice))
 		var ids: Dictionary[StringName, bool] = {}
 		for i: int in piece.choices.size():
 			var choice: ChoiceData = piece.choices[i]

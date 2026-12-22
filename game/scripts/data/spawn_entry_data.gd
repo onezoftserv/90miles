@@ -35,6 +35,10 @@ enum Kind {
 @export var beside_terrain: Array[DataEnums.Terrain] = []
 ## Tiles from the POI's anchor (0 is the anchor itself); ignored for ambient entries.
 @export var within_tiles: int = 0
+## el-casco-por-dentro, a generated island's POI loot only: the room of the chain's hull (HullPlanData)
+## the row's cells lie in, whatever their ground; `within_tiles` and the terrain are then not read. A
+## room the island does not have fits nowhere.
+@export var room: StringName = &""
 ## Least distance in tiles from the entry's other cells.
 @export var apart_tiles: int = 0
 ## islas-grandes, ambient entries on a generated island only: the least walk from the first landing

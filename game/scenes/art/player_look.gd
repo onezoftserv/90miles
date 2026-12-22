@@ -12,6 +12,8 @@ extends Node2D
 
 const RIPPLE_ANIMATION: StringName = &"dive"
 const SWIM_RING_ANIMATION: StringName = &"swim"
+## el-que-se-agarra: the float a player carries that is drawn round them in the water.
+const TUBE_ITEM: StringName = &"inner_tube"
 ## art-sprite-polish D5 ("Cover over a crouched body"): the rows of a Brush tile that hold the bush's
 ## front, drawn over the body so a crouched player is covered to about the chin and a standing one
 ## to mid-thigh; the rows above stay behind it.
@@ -75,6 +77,8 @@ var _last_hunger: float = -1.0
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var ripple: AnimatedSprite2D = $Ripple
 @onready var swim_ring: AnimatedSprite2D = $SwimRing
+@onready var tube_back: Sprite2D = $TubeBack
+@onready var tube_front: Sprite2D = $TubeFront
 @onready var shadow: DropShadow = $Shadow
 @onready var bush_front: Sprite2D = $BushFront
 
@@ -88,6 +92,8 @@ func _ready() -> void:
 		_material.set_shader_parameter(&"water_line_y", water_line_y)
 	# The ring's middle row on the line the body is cut at (its offset centres it, in the scene).
 	swim_ring.position = Vector2(0.0, water_line_y)
+	tube_back.position = swim_ring.position
+	tube_front.position = swim_ring.position
 	need_mark = NeedTellMark.new()
 	add_child(need_mark)
 	run_dust = RunDust.new()
@@ -119,6 +125,7 @@ func step(delta: float) -> void:
 	if body.rest_state == PlayerBody.REST_BED:
 		sprite.visible = false
 		shadow.visible = false
+	_draw_tube(body)
 	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
 	_draw_bush_front(body)
 	_rustle(delta)
@@ -188,7 +195,7 @@ func _draw_bush_front(body: PlayerBody) -> void:
 		if atlas_source != null:
 			var atlas: Vector2i = brush.get_cell_atlas_coords(cell)
 			bush_tile = [source, atlas, brush.get_cell_alternative_tile(cell)]
-			bush_front.texture = atlas_source.texture
+			bush_front.texture = TerrainArt.data().front_sheet(source, atlas_source.texture)
 			bush_front.region_rect = Rect2(Vector2(atlas) * TILE_PX + Vector2(0.0, BUSH_FRONT_TOP), Vector2(TILE_PX, BUSH_FRONT_ROWS))
 			var top_left: Vector2 = brush.to_global(brush.map_to_local(cell)) - Vector2(TILE_PX, TILE_PX) / 2.0
 			bush_front.global_position = top_left + Vector2(0.0, BUSH_FRONT_TOP)
@@ -240,6 +247,32 @@ func _north_of_a_deck(body: PlayerBody) -> bool:
 		for deck: Rect2 in CrossingArt.drawn_decks(crossing):
 			if at.y < deck.position.y and at.x >= deck.position.x - reach and at.x <= deck.end.x + reach:
 				return true
+	return false
+
+
+# el-que-se-agarra: a swimmer on a broken raft's tube, or with an inner tube of their own in hand,
+# is drawn in it: its far side behind the body, its near side over the chest. It hides the dashed
+# ring the water draws round a plain swimmer.
+func _draw_tube(body: PlayerBody) -> void:
+	var shown: bool = PlayerPose.shows_swim_ring(pose) and on_a_tube(body)
+	tube_back.visible = shown
+	tube_front.visible = shown
+	if shown:
+		swim_ring.visible = false
+
+
+## Whether `body` floats on an inner tube: its own, or one of a broken raft's on its crossing.
+static func on_a_tube(body: PlayerBody) -> bool:
+	var own: ItemData = ToolVerbs.held_item(body)
+	if own != null and own.id == TUBE_ITEM:
+		return true
+	var session := CoopSession.of(body)
+	if session == null:
+		return false
+	for child: Node in session.get_children():
+		var crossing := child as Crossing
+		if crossing != null and not crossing.finished and crossing.clinging(crossing.peer_of(body)):
+			return true
 	return false
 
 

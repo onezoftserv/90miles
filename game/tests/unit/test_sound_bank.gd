@@ -41,22 +41,36 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-16, change lo-que-no-suena: re-pinned on purpose, the bank gains eight generated one-shots
 	# (whale_blow, remora_suck, snake_hiss, dog_growl, mosquito_whine, gofast_motor, line_bite,
 	# line_snap) and the jet-ski's own motor (jetski_motor, a loop on the effects bus like the patrol's).
+	# 2026-12-22, change el-casco-por-dentro: re-pinned on purpose, the bank gains two generated one-shots:
+	# a rotten deck plate taking a weight (deck_creak) and one giving (deck_break).
+	# 2026-12-22, change la-avioneta: re-pinned on purpose, the bank gains the patrol plane's engines
+	# (plane_engine, a loop on the effects bus like the drone's), heard while the plane is over the island.
+	# 2026-12-22, change los-pasos: re-pinned on purpose, the bank gains a step for each ground (step_brush,
+	# step_mud, step_rock, step_steel, step_wet, step_wood).
+	# 2026-12-22, change el-animo-se-oye: re-pinned on purpose, the bank gains four generated one-shots: a
+	# flock taking off (wings_up), a sand crab (crab_scurry), and Ánimo up and down (morale_up, morale_down).
+	# 2026-12-22, change cada-cayo-suena: re-pinned on purpose, the bank gains the mangrove's bed and its
+	# frogs, the cliff's waves, the queue's murmur and the wedding's music (loops), the buoy's bell and a
+	# domino on the table.
+	# 2026-12-22, change el-bote-del-68: re-pinned on purpose, the bank gains the Miami fisherman's
+	# diesel (pesquero_motor, a loop on the effects bus like the patrol motor's).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
-	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dog_bark", "dog_growl",
-	"dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light",
-	"footstep", "generator_cough", "generator_hum", "gofast_motor", "gull_scream", "gull_squawk", "hit_fish",
-	"hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting",
-	"jetski_motor", "keepsake_pick", "laguna", "landing_tune", "line_bite", "line_snap", "locker_open",
-	"lost_tune", "loudhailer", "monte", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch",
-	"music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
-	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_concurso", "radio_faena",
-	"radio_sintonia", "raft_hit", "rain", "refuse", "remora_suck", "rite_bell", "rooster", "sea", "shark_lunge",
-	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "surf", "swell_call",
-	"swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge",
-	"trade_done", "ui_tick", "use_done", "voice_call", "whale_blow", "wind", "work_leaf", "work_sand",
-	"work_wood",
+	"campana_boya", "compass_rattle", "crab_click", "crab_scurry", "creature_death", "cutter_siren", "deck_break",
+	"deck_creak", "dog_bark", "dog_growl", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada",
+	"ending_solo", "ficha_domino", "fiesta", "fire_light", "footstep", "generator_cough", "generator_hum",
+	"gofast_motor", "gull_scream", "gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain",
+	"hurt_hit", "hutia_squeak", "jelly_sting", "jetski_motor", "keepsake_pick", "laguna", "landing_tune",
+	"line_bite", "line_snap", "locker_open", "lost_tune", "loudhailer", "manglar", "monte", "morale_down",
+	"morale_up", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch", "murmullo", "music_boss",
+	"music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night", "oar_stroke", "page_turn",
+	"patrol_motor", "pesquero_motor", "pickup", "picua_dart", "plane_engine", "radio_concurso", "radio_faena", "radio_sintonia",
+	"raft_hit", "rain", "ranas", "refuse", "remora_suck", "rite_bell", "rompiente", "rooster", "sea", "shark_lunge",
+	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "step_brush", "step_mud",
+	"step_rock", "step_steel", "step_wet", "step_wood", "surf", "swell_call", "swell_crash", "swim_stroke", "swing",
+	"thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "trade_done", "ui_tick", "use_done",
+	"voice_call", "whale_blow", "wind", "wings_up", "work_leaf", "work_sand", "work_wood",
 ]
-const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "generator_hum", "jetski_motor", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "radio_concurso", "radio_faena", "rain", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
+const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fiesta", "generator_hum", "jetski_motor", "laguna", "manglar", "monte", "murmullo", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "pesquero_motor", "plane_engine", "radio_concurso", "radio_faena", "rain", "ranas", "rompiente", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
 const RECORDING_IDS: PackedStringArray = ["sea", "thunder", "wind"]
 
@@ -105,12 +119,21 @@ func test_the_loops_loop_and_the_one_shots_do_not() -> void:
 
 ## The patrol motor warns, and the drone's buzz (el-dron D9) asks for an answer: both are loops on the
 ## effects bus, so turning the ambience down never hides them.
-const WARNING_LOOPS: Array[StringName] = [&"patrol_motor", &"drone_buzz", &"jetski_motor"]
+const WARNING_LOOPS: Array[StringName] = [&"patrol_motor", &"drone_buzz", &"plane_engine", &"jetski_motor", &"pesquero_motor"]
 
 
-func test_loops_are_ambience_and_effects_are_effects_but_the_motor_warns() -> void:
+## cada-cosa-a-su-volumen: the scores, the songs and the radios, which have a volume of their own.
+const MUSIC_LOOPS: Array[StringName] = [
+	&"music_danger", &"music_patrol", &"music_night", &"music_boss", &"music_title", &"song_son", &"song_guaguanco",
+	&"song_bolero", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"radio_faena", &"radio_concurso",
+]
+
+
+func test_loops_are_music_or_ambience_and_effects_are_effects_but_the_motor_warns() -> void:
 	for entry: SoundData in bank.entries:
 		var expected: SoundData.Bus = SoundData.Bus.AMBIENCE if entry.loop and not WARNING_LOOPS.has(entry.id) else SoundData.Bus.SFX
+		if MUSIC_LOOPS.has(entry.id):
+			expected = SoundData.Bus.MUSIC
 		assert_eq(entry.bus, expected, "%s's bus" % entry.id)
 
 

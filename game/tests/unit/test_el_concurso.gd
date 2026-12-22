@@ -181,7 +181,7 @@ func test_its_tuning_names_the_piece_and_its_sounds() -> void:
 	assert_not_null(sound, "the loop is in the bank")
 	if sound != null:
 		assert_true(sound.loop, "a loop")
-		assert_eq(sound.bus, SoundData.Bus.AMBIENCE, "on the ambience bus, like the songs")
+		assert_eq(sound.bus, SoundData.Bus.MUSIC, "on the music bus, like the songs")
 	assert_gt(tuning.hear_far_tiles, tuning.hear_near_tiles)
 	assert_gt(tuning.hear_near_tiles, 0.0)
 	assert_true(tuning.note_every_s > 0.0 and tuning.note_rise_px > 0.0 and tuning.note_life_s > 0.0, "its notes")
@@ -196,7 +196,7 @@ func test_its_prompt_and_lines_in_both_languages() -> void:
 		assert_false(words.line(ConcursoKeeper.LOST_LINE, locale).is_empty(), "somebody else won (%s)" % locale)
 		assert_false(words.flag_line(FLAG, locale).is_empty(), "the flag's line (%s)" % locale)
 	assert_eq(words.prompt_verb(PROMPT, "es"), "Llamar")
-	assert_eq(words.prompt_label(PROMPT, "es"), "a la emisora")
+	assert_eq(words.prompt_label(PROMPT, "es"), "a la emisora (gastas el radio de mano)", "and its price")
 	assert_string_contains(words.line(ConcursoKeeper.ON_AIR_LINE, "es"), "primer balsero que llame", "the doc's prize")
 	assert_string_contains(words.flag_line(FLAG, "es"), "canal 68", "the boats on his channel")
 

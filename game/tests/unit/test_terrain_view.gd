@@ -3,8 +3,8 @@ extends GutTest
 ## changes the simulation" through the island's TerrainView (task 4.3; design.md D11, D13, D15, T3,
 ## T12, T14, K39): a host and a client on the net harness build every layer cell alike, no land cell
 ## is left empty, building leaves the grid as it was, no tile set can block, a solo player walks
-## across tile edges, pools and palm bases get their decals, rock and dune shores get their layer's
-## shore tiles, and the build of both islands is timed and bounded.
+## across tile edges, pools and palm bases get their decals, and rock and dune shores get their
+## layer's shore tiles. How long the build takes is test_terrain_build_time.gd's.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -30,8 +30,6 @@ const PALM_SHADE: Vector2i = Vector2i(0, 4)
 ## art-terrain-polish D3 (C14) moved the raft's shade to its look; they stay on the sheet, laid
 ## nowhere.
 const WIDE_HALVES: Array[Vector2i] = [Vector2i(1, 4), Vector2i(2, 4)]
-## The bound on one island's layer build (design.md T12); about 300 ms on the dev laptop.
-const BUILD_BOUND_MS: float = 1500.0
 ## Frames a one-tile walk may take at walking speed, with room to spare.
 const WALK_FRAMES: int = 240
 
@@ -468,15 +466,16 @@ func test_a_shelters_shaded_cells_take_the_hut_shade_by_depth_from_its_north_edg
 		var source := _layer(island, &"Decals").tile_set.get_source(SHADE_SOURCE) as TileSetAtlasSource
 		assert_gt(terrain.shaded.size(), 0)
 		for cell: Vector2i in terrain.shaded:
+			# lo-que-se-ve: the ground behind the hut is shade too, but the roof is what is drawn.
 			var depth: int = 0
-			while terrain.is_shaded(cell - Vector2i(0, depth + 1)):
+			while terrain.is_roofed(cell - Vector2i(0, depth + 1)):
 				depth += 1
 			var mask: int = 0
 			for corner: int in TerrainArt.CORNER_CELLS:
 				var whole: bool = true
 				for offset: Vector2i in TerrainArt.CORNER_CELLS[corner]:
 					var near: Vector2i = cell + offset
-					whole = whole and (terrain.is_shaded(near) or terrain.is_shaded(near + Vector2i.DOWN))
+					whole = whole and (terrain.is_roofed(near) or terrain.is_roofed(near + Vector2i.DOWN))
 				if whole:
 					mask |= corner
 			@warning_ignore("integer_division")
@@ -529,22 +528,6 @@ func test_dune_and_scrub_shore_cells_on_the_sandbar_take_their_shore_sheets() ->
 		seen[layer] += 1
 	assert_gt(seen[TerrainArt.DUNE], 0, "the sandbar has dune shore cells")
 	assert_gt(seen[TerrainArt.BRUSH], 0, "the sandbar has scrub shore cells")
-
-
-func test_the_layer_build_of_both_islands_is_timed_and_bounded() -> void:
-	for layout: IslandLayoutData in [SANDBAR, COAST_CAY]:
-		var island := _island(layout)
-		var view := _view(island)
-		assert_not_null(view)
-		if view == null:
-			continue
-		var ms: float = view.build_usec / 1000.0
-		var counts: PackedStringArray = []
-		for layer: StringName in TILE_LAYERS:
-			counts.append("%s %d" % [layer, _cells(island, layer).size()])
-		gut.p("%s: layers built in %.1f ms (%s)" % [layout.id, ms, ", ".join(counts)])
-		assert_gt(view.build_usec, 0, "%s: the build was timed" % layout.id)
-		assert_lt(ms, BUILD_BOUND_MS, "%s: built within %d ms" % [layout.id, BUILD_BOUND_MS])
 
 
 # --- one player, offline ------------------------------------------------------------------------

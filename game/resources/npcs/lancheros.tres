@@ -13,7 +13,7 @@ max_island = 6
 [resource]
 script = ExtResource("1_npc")
 description_es = "La tripulación de una lancha rápida sin luces. De noche varan en una playa de los cayos de afuera. Te llevan por to' lo que tengas encima, o te lo quitan."
-description_en = "The crew of a fast boat with no lights. By night they beach on a far key. They will carry you for everything you hold, or take it from you."
+description_en = "The crew of a fast boat with no lights. By night they beach on a far cay. They'll take you across for everything you're carrying, or just take it."
 category = 2
 age = 35
 dialogue_mode = 1

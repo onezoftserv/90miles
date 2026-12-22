@@ -151,9 +151,15 @@ func test_the_lone_player_says_the_holes_line_once_and_the_map_names_it() -> voi
 	assert_not_null(watch, "the run HUD watches the island's variant")
 	if watch == null:
 		return
+	# el-parte-del-ciclon: the line waits for whatever they are saying (an animal's sight line, here).
+	var earlier: Node = shell.session.body(1).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME))
+	if earlier != null:
+		watch.step(VariantWatch.DELAY_S + 0.1)
+		assert_eq(watch.told.size(), 0, "not over their own words")
+		earlier.free()
 	watch.step(VariantWatch.DELAY_S + 0.1)
 	assert_eq(watch.told, [HOLE] as Array[StringName], "told once")
-	assert_eq(watch.last_line, hole.landing_line_es)
+	assert_eq(watch.last_line, hole.landing_line_es.replace(VariantWatch.HEADING, "este"), "with the way it lies on this seed")
 	watch.step(60.0)
 	assert_eq(watch.told.size(), 1, "once only")
 	# The map's keeper looks every quarter second; one look now, so the page reads the island landed

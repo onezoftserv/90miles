@@ -25,6 +25,8 @@ const JOB_NAME: StringName = &"Job"
 ## would load in a cycle.
 const JOB_SCENE_PATH: String = "res://scenes/structures/raft_job.tscn"
 const HOST_ID: int = 1
+## lo-que-se-ve: the far end of the raft from its own cell, less the half tile a hand has to spare.
+const FAR_END_PX: float = 48.0
 ## The work point's side is the first of these with the most land around it, the same on every peer.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
 ## A raft takes at most this many fittings, whatever a forged message says.
@@ -75,6 +77,21 @@ func offers(recipe: RecipeData) -> bool:
 func _ties_open() -> bool:
 	var keeper := HurricaneKeeper.of(CoopSession.of(self))
 	return keeper != null and keeper.ties_open()
+
+
+## lo-que-se-ve: from the raft's cell to the far end of the raft as it lies on the beach: it is drawn
+## four tiles long, leaning toward the land beside `cell` (its look offset); zero between two waters.
+static func length_from(terrain: TerrainQuery, cell: Vector2i) -> Vector2:
+	return Vector2(StructureArt.land_side(terrain, cell) * FAR_END_PX, 0.0)
+
+
+## The launch answers at the raft's own cell; its jobs along the rest of it, on the land side.
+func reach_span(point: Interactable) -> Vector2:
+	if point != work_point:
+		return Vector2.ZERO
+	var session := CoopSession.of(self)
+	var far: Vector2 = length_from(session.terrain if session != null else TerrainQuery.new(), Vector2i((position / float(IslandLayout.TILE)).floor()))
+	return far - work_point.position if signf(work_point.position.x) == signf(far.x) and is_zero_approx(work_point.position.y) else Vector2.ZERO
 
 
 func _ready() -> void:
@@ -154,7 +171,7 @@ func open_job_for(player: PlayerBody, recipe: RecipeData) -> bool:
 		return false
 	if recipe.availability != RecipeData.Availability.KNOWN:
 		return false
-	if player.global_position.distance_to(work_point.global_position) > PlayerBody.HOLD_REACH_PX:
+	if work_point.distance_from(player.global_position) > PlayerBody.HOLD_REACH_PX:
 		return false
 	_open_job(recipe.id)
 	_push_state()

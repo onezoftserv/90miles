@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AvionetaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/avioneta_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/avioneta.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/paquete_avioneta.png" id="3_box"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_30x11.png" id="4_shadow"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"patrol_plane"
+flag = &"avioneta_aviso"
+met_flag = &"avioneta_vino"
+after_landing_s = Vector2(20, 45)
+phases = Array[int]([1])
+speed_tiles_s = 9.0
+leg_tiles = 90.0
+lead_s = 8.0
+looks = 2
+sight_tiles = 7.0
+spot_s = 0.5
+fall_s = 4.0
+supplies = Dictionary[StringName, int]({
+&"bolsa_de_agua": 3,
+&"racion_americana": 2
+})
+per_extra_player = Dictionary[StringName, int]({
+&"bolsa_de_agua": 1,
+&"racion_americana": 1
+})
+sprite = ExtResource("2_sprite")
+parachute = ExtResource("3_box")
+shadow = ExtResource("4_shadow")
+altitude_px = 64.0
+rock_s = 2.1
+rock_rad = 0.2
+engine_near_tiles = 10.0
+engine_far_tiles = 95.0

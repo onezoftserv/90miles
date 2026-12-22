@@ -32,7 +32,7 @@ func test_the_chain_is_the_lighthouse_family_in_the_mid_band() -> void:
 	assert_eq(chain.family, DataEnums.ChainFamily.LIGHTHOUSE)
 	assert_eq(chain.layout_rule, ChainData.LayoutRule.LIGHTHOUSE_ISLAND)
 	assert_eq(chain.name_es, "El cayo del faro")
-	assert_eq(chain.name_en, "The lighthouse key")
+	assert_eq(chain.name_en, "The lighthouse cay")
 	for id: StringName in POIS:
 		assert_not_null(catalog.get_entry(&"pois", id), "%s loads" % id)
 
@@ -148,11 +148,12 @@ func test_bad_poi_lines_are_refused() -> void:
 	assert_true(" ".join(IslandLayout.build(off).problems()).contains("standing POI lighthouse_well at (900, 900) is off the map"))
 
 
-func test_a_reef_writes_no_poi_line() -> void:
+func test_a_reef_writes_only_its_empty_rafts_line() -> void:
 	var reef := catalog.get_entry(&"chains", &"reef_traps") as ChainData
 	var island := IslandGenerator.generate(1, 4, reef)
-	assert_true(island.layout.poi_cells.is_empty(), "no reef POI stands")
-	assert_false(IslandLayoutWriter.write(island.layout).contains("\npoi "), "so its text, and its hash, are as before")
+	# la-balsa-encalla: the empty raft is drawn, so its cell travels; nothing else of the reef stands.
+	assert_eq(island.layout.poi_cells.keys(), [&"balsa_vacia"] as Array[StringName], "no other reef POI stands or is drawn")
+	assert_eq(IslandLayoutWriter.write(island.layout).count("\npoi "), 1)
 
 
 func test_island_four_offers_the_reef_and_the_lighthouse() -> void:
@@ -196,7 +197,7 @@ func test_the_lookout_names_what_lies_ahead() -> void:
 	var words := RumboWords.new()
 	var ahead: Array[Array] = [[&"reef_traps"], [&"reef_traps", CHAIN], [&"coast_cay"]]
 	assert_eq(words.lookout_line(ahead, false, "es"), "Desde arriba se ve lo que queda: El cayo del arrecife, y después El cayo del arrecife o El cayo del faro, y después El cayo de la costa.")
-	assert_eq(words.lookout_line(ahead, false, "en"), "From up top you can see what is left: The reef cay, then The reef cay or The lighthouse key, then The coast cay.")
+	assert_eq(words.lookout_line(ahead, false, "en"), "From up top you can see what's left: The reef cay, then The reef cay or The lighthouse cay, then The coast cay.")
 	assert_eq(words.lookout_line(ahead, true, "es"), "Desde arriba se ve el próximo cayo: El cayo del arrecife.")
 	assert_eq(words.lookout_line([] as Array[Array], false, "es"), "Desde arriba no se ve na' más que agua... y al norte, un resplandor: la Florida.")
 	words.free()

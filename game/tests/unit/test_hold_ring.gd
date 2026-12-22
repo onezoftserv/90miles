@@ -94,11 +94,11 @@ func test_letting_go_empties_it_and_takes_nothing() -> void:
 	assert_eq(palm.coconuts, 2)
 
 
-func test_walking_beyond_18_px_resets_it() -> void:
+func test_walking_beyond_the_reach_and_its_slack_resets_it() -> void:
 	var body := _run()
 	_press(body, true)
 	_step(body, 1.0)
-	body.global_position = palm.global_position + Vector2(19.0, 0.0)
+	body.global_position = palm.global_position + Vector2(PlayerBody.HOLD_REACH_PX + 1.0, 0.0)
 	_step(body, STEP_S)
 	assert_eq(hud.prompt.ring.value, 0.0, "beyond reach and the slack")
 	assert_null(hud.prompt.target, "nothing is locked while the press is still held")
@@ -115,7 +115,7 @@ func test_a_pickup_landing_nearer_mid_climb_leaves_the_prompt_on_the_palm() -> v
 	var coconut := session.spawn_pickup(&"coco", 1, body.global_position)
 	_step(body, 0.5)
 	assert_same(hud.prompt.target, palm.interactable, "the prompt stays on the palm")
-	assert_eq(hud.prompt.lines()[0], "[E] Trepar Mata de coco")
+	assert_eq(hud.prompt.lines()[0], "[E] Trepar la mata de coco")
 	assert_almost_eq(hud.prompt.ring.value, 0.75, 0.001, "and its ring keeps filling")
 	_step(body, 0.5)
 	assert_eq(body.inventory.count_id(&"coco"), 1, "the palm's coconut arrives at 2 s")

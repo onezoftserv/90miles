@@ -46,6 +46,13 @@ var palms: Array[Vector2i] = []
 var coconuts: int = 0
 ## The POI whose palms these are (its harvest effects are the climb's cost).
 var climb_poi: StringName = &""
+## el-casco-por-dentro: the POIs the painter itself has a place for (POI id -> its anchor: the
+## freighter's hull, where the ship lies), and the ship's rooms (room id -> their cells, which a loot
+## row names with `SpawnEntryData.room`). Both empty on every island without a ship.
+var anchors: Dictionary[StringName, Vector2i] = {}
+var rooms: Dictionary[StringName, Array] = {}
+## el-casco-por-dentro: what is written on the ship: {cell, sign: IslandSignData}, for the island's text.
+var hull_signs: Array[Dictionary] = []
 ## Each pick-up: {cell, item_id, count, respawn, group, scaling}.
 var pickups: Array[Dictionary] = []
 var routes: Array[StringName] = []
@@ -65,6 +72,9 @@ var _last_rows: Array[Dictionary] = []
 # el-escondite: the island's POIs marked `placed_last`, in the chain's order, waiting for
 # `place_last_pois`: {poi, required}.
 var _last_pois: Array[Dictionary] = []
+# el-casco-por-dentro: cell index -> true for every cell of the ship's rooms: only a loot row naming a
+# room lays there, and no other POI stands there.
+var _aboard: Dictionary[int, bool] = {}
 
 
 func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) -> void:
@@ -79,6 +89,17 @@ func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) ->
 		sites.assign(painted["sites"])
 	# el-manglar: a cost mask, so a walk through the roots counts their half speed.
 	walkable = grid.walk_costs(terrain)
+	anchors.assign(painted.get("anchors", {}))
+	rooms.assign(painted.get("rooms", {}))
+	hull_signs.assign(painted.get("signs", []))
+	for written: Dictionary in hull_signs:
+		_taken[grid.index_of(written["cell"])] = true
+	# el-cofre-del-capitan: nothing is laid where a set piece aboard stands.
+	for held: Vector2i in (painted.get("set_piece_cells", {}) as Dictionary).values():
+		_taken[grid.index_of(held)] = true
+	for cells: Array in rooms.values():
+		for cell: Vector2i in cells:
+			_aboard[grid.index_of(cell)] = true
 
 
 ## Runs every step; failures says why the attempt cannot be used (empty when it can).
@@ -379,7 +400,7 @@ static func _cells_of(anchor: Vector2i, pieces: Dictionary) -> Array[Vector2i]:
 
 func _anchor_fits(poi: PoiData, cell: Vector2i, band: Vector2i) -> bool:
 	var i: int = grid.index_of(cell)
-	if _taken.has(i) or walk[i] < 0 or walk[i] < band.x or walk[i] > band.y:
+	if _taken.has(i) or _aboard.has(i) or walk[i] < 0 or walk[i] < band.x or walk[i] > band.y:
 		return false
 	if not poi.anchor_terrain.is_empty() and not poi.anchor_terrain.has(terrain[i]):
 		return false
@@ -479,10 +500,16 @@ func _find_spot(poi: PoiData, rng: RandomNumberGenerator) -> Dictionary:
 	var slack: int = 3 * _reach(poi)
 	var loose := Vector2i(maxi(0, band.x - slack), band.y + slack)
 	var candidates: Array[Vector2i] = []
-	for i: int in terrain.size():
-		var cell: Vector2i = grid.cell_of(i)
-		if _anchor_fits(poi, cell, loose):
-			candidates.append(cell)
+	# el-casco-por-dentro: a POI the painter made a place for stands there and nowhere else; only its
+	# pieces are drawn again, as often as another POI's anchor is.
+	if anchors.has(poi.id):
+		for attempt: int in ANCHOR_TRIES:
+			candidates.append(anchors[poi.id])
+	else:
+		for i: int in terrain.size():
+			var cell: Vector2i = grid.cell_of(i)
+			if _anchor_fits(poi, cell, loose):
+				candidates.append(cell)
 	for attempt: int in mini(ANCHOR_TRIES, candidates.size()):
 		var anchor: Vector2i = candidates.pop_at(rng.randi_range(0, candidates.size() - 1))
 		var pieces: Dictionary = _pieces(poi, anchor, rng)
@@ -590,7 +617,15 @@ func _lay_entry(entry: SpawnEntryData, poi_id: StringName, anchor: Vector2i, amb
 		return {"ok": true, "pickups": laid}
 	var per_cell: int = maxi(1, entry.per_cell)
 	var cells_needed: int = ceili(float(units) / float(per_cell))
+	# el-casco-por-dentro: a row that names a room lies in it, and no other row does.
+	var aboard: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in rooms.get(entry.room, []):
+		aboard[cell] = true
 	var fits := func(cell: Vector2i) -> bool:
+		if not entry.room.is_empty():
+			return aboard.has(cell)
+		if _aboard.has(grid.index_of(cell)):
+			return false
 		var kind: int = _at(cell)
 		if entry.on_terrain.is_empty():
 			if not LAND_TERRAIN.has(kind):
@@ -604,7 +639,7 @@ func _lay_entry(entry: SpawnEntryData, poi_id: StringName, anchor: Vector2i, amb
 		if entry.within_tiles <= 0:
 			return cell == anchor
 		return _squared(cell, anchor) <= entry.within_tiles * entry.within_tiles
-	var cells: Array[Vector2i] = _pick_cells(cells_needed, entry.apart_tiles, anchor, -1 if ambient else entry.within_tiles, fits, taken, rng)
+	var cells: Array[Vector2i] = _pick_cells(cells_needed, entry.apart_tiles, anchor, -1 if ambient or not entry.room.is_empty() else entry.within_tiles, fits, taken, rng)
 	# islas-grandes: a far-arm entry lays what fits; it never costs the island its attempt.
 	# las-plumas: nor does a row laid last, even when nothing fits.
 	if cells.size() < cells_needed and not entry.laid_last and not (ambient and entry.far_share > 0.0 and not cells.is_empty()):

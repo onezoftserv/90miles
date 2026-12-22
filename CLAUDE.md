@@ -10,8 +10,9 @@ Godot 4 (GDScript) co-op survival roguelite, 1–4 players, real-time, 2D top-do
 
 - Every feature starts as an OpenSpec change: `/opsx:propose`, review, `/opsx:apply`, `/opsx:archive`. Do not write gameplay code without a change in `openspec/changes/`.
 - Use the Godot MCP to run the project and read errors after every change. A feature is not done until the project runs clean.
-- Keep `TASKS.md` current: tick tasks as they ship, add new ones below the current milestone.
+- Keep the task list current, without editing `TASKS.md`: a pull request adds `tasks/<change>.md` with the box it closes and the ones it opens (`tasks/README.md` has the format), so parallel pull requests never conflict over the list. A documents-only pull request folds the waiting entries into `TASKS.md` now and then (`python3 -I tools/tasks.py fold`). Read the list with `python3 -I tools/tasks.py show`.
 - Small PRs, one capability each. Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`).
+- Just before you merge a green pull request, run `python3 -I tools/ci/merge_check.py <number>` (two to three minutes, on your own machine) and merge when it passes. Its checks ran with the main of that moment, and two pull requests that are each green alone can break main together. If it fails, merge main into the branch and fix it there.
 - Solo is a first-class mode: every feature must work, be winnable and be tested with exactly 1 player, offline (no hosting, no port, no second peer). A rule that needs a teammate (revive, drag, pooled materials, shared seats) must state its solo alternative in the spec, and each change adds at least one 1-player test.
 - Reference games first: before designing any mechanic (for example how fast time passes, hunger and thirst rates, stealth, level generation, AI, items), check how Shattered Pixel Dungeon, Brogue CE and DCSS handle it in `reference/`, and how Don't Starve Together does (owner, 2026-11-14). Record in the change's `design.md` which ideas are borrowed or rejected and why: file and function names for the three roguelikes, and wiki page names for DST. Ideas and structure only; never copy code, data tables or text.
   - DST is the closest match: co-op survival with meters, seasons, boats, ghosts and revival, creatures, crafting, and servers you join. It is closed source (Klei), so read it through the community wiki (dontstarve.wiki.gg) and our own notes in `docs/REFERENCE_DST.md`. Never use its code, data, numbers tables, text or art.
@@ -51,7 +52,7 @@ Godot 4 (GDScript) co-op survival roguelite, 1–4 players, real-time, 2D top-do
 - The project lives in `game/`, so every command passes `--path game`. On a fresh checkout run the import twice so `class_name` types resolve (the first pass prints load errors for the project theme, which loads before its fonts and textures are imported; the second must be clean):
   - `godot --headless --path game --import`
   - `godot --headless --path game -s res://tests/smoke.gd` (smoke run; must pass in CI)
-  - `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit` (GUT)
+  - `python3 -I tools/ci/gut_run.py --godot godot` (GUT, the whole suite: one Godot process a core, as CI runs it; `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit` runs the same tests on one core, over an hour)
 - GUT skips test scripts that fail to parse and still exits 0; `test_suite_integrity.gd` fails the run instead, so keep it.
 - `Array[StringName].sort()` does not sort by text; sort with a `String` comparator or compare as `PackedStringArray`.
 - Co-op: run host + client locally before merging any networking change.

@@ -26,9 +26,15 @@ extends Node
 ##   (SmugglersKeeper.is_ashore, as the host told every peer), from where their crew stands; and the
 ##   stern line of the crossing this peer's player rides (Crossing.troll, in the play state every
 ##   peer holds): a fish taking it, and the line parting or the fish landed as the fight ends.
+## - el-casco-por-dentro: the wreck's rotten plates (DeckKeeper): a plate taking somebody's weight, and
+##   one giving, each from its own cell; the plate that drops this peer's own player splashes too.
+## - el-animo-se-oye: ambient animals bolting before a threat (WildlifeView.scattered).
+## - cada-cayo-suena: the places with a voice of their own (PlaceSpeaker): a set piece while it is open,
+##   a standing POI, and the dominoes table while a game is on. A loop is heard as a generator's hum is;
+##   a one-shot comes back after a gap drawn by this peer's own dice, which nothing else reads.
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
-## session, adds no synced property or RPC and draws no random number, so it never changes the
-## simulation, and it works the same solo and offline.
+## session, adds no synced property or RPC and never draws from the simulation's dice, so it never
+## changes the simulation, and it works the same solo and offline.
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -72,14 +78,23 @@ var _gofast: Dictionary[int, Array] = {}
 var _line_key: int = 0
 var _line_state: int = 0
 var _line_end_s: float = -1.0
+# The deck keeper whose plates are heard (held weakly: the island takes it along).
+var _deck: WeakRef = null
+var _dive: WeakRef = null
+## cada-cayo-suena: this peer's phase of the day; tests replace it.
+var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
+# Seconds until each speaking place is heard again (instance id of its PlaceVoice's owner -> seconds).
+var _gaps: Dictionary[int, float] = {}
+var _dice := RandomNumberGenerator.new()
+var _bank: SoundBank = null
 
 
 func _init() -> void:
 	name = "WorldSounds"
 
 
-func _process(_delta: float) -> void:
-	step()
+func _process(delta: float) -> void:
+	step(delta)
 
 
 func _exit_tree() -> void:
@@ -90,6 +105,8 @@ func _exit_tree() -> void:
 	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
 	if trade != null and trade.answered.is_connected(_on_answered):
 		trade.answered.disconnect(_on_answered)
+	_hear_deck(null)
+	_hear_dive(null)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -100,12 +117,13 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = CreatureSoundTuning.standard()
 	if not session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.connect(_on_call_shown)
+	_dice.randomize()
 	_bound = true
 	step()
 
 
-## One frame of reading.
-func step() -> void:
+## One frame of reading, `delta` seconds after the last.
+func step(delta: float = 0.0) -> void:
 	if not _bound or not is_instance_valid(session) or tuning == null:
 		return
 	_step_swell()
@@ -113,10 +131,13 @@ func step() -> void:
 	_step_rites()
 	_step_smoke()
 	_step_tide()
-	_step_generators()
+	_step_hums(delta)
 	_step_gofast()
 	_step_line()
 	_watch_trade()
+	_hear_deck(DeckKeeper.of(session))
+	_hear_dive(HoleDive.of(session))
+	_watch_wildlife()
 
 
 # --- the swell ------------------------------------------------------------------------------------
@@ -265,6 +286,20 @@ func _on_answered(_npc_id: StringName, answer: int) -> void:
 	_play(tuning.trade_done_id if taken else tuning.trade_refused_id)
 
 
+# --- wildlife -------------------------------------------------------------------------------------
+
+# el-animo-se-oye: the flock and the sand crabs of every island and crossing drawn, heard as they bolt.
+func _watch_wildlife() -> void:
+	for node: Node in get_tree().get_nodes_in_group(WildlifeView.GROUP):
+		if node.has_signal(&"scattered") and not node.is_connected(&"scattered", _on_scattered):
+			node.connect(&"scattered", _on_scattered)
+
+
+func _on_scattered(at: Vector2, sound_id: StringName) -> void:
+	if is_instance_valid(session) and tuning != null:
+		_place(sound_id, at)
+
+
 # --- boats and lines ------------------------------------------------------------------------------
 
 func _step_gofast() -> void:
@@ -316,6 +351,52 @@ func _step_line() -> void:
 				_play(tuning.line_snap_id)
 			CrossingTroll.Outcome.LANDED:
 				_play(tuning.line_landed_id)
+
+
+# --- the wreck's plates ---------------------------------------------------------------------------
+
+func _hear_deck(keeper: DeckKeeper) -> void:
+	var held := _deck.get_ref() as DeckKeeper if _deck != null else null
+	if keeper == held:
+		return
+	if held != null and held.creaked.is_connected(_on_plate_creaked):
+		held.creaked.disconnect(_on_plate_creaked)
+		held.gave.disconnect(_on_plate_gave)
+	_deck = weakref(keeper) if keeper != null else null
+	if keeper != null:
+		keeper.creaked.connect(_on_plate_creaked)
+		keeper.gave.connect(_on_plate_gave)
+
+
+func _on_plate_creaked(cell: Vector2i) -> void:
+	_place(_deck.get_ref().tuning.creak_sound, IslandLayout.cell_center(cell))
+
+
+# A hole a joiner is told of (nobody's fall) is an old one, and silent.
+func _on_plate_gave(cell: Vector2i, peer: int) -> void:
+	if peer == 0:
+		return
+	_place(_deck.get_ref().tuning.break_sound, IslandLayout.cell_center(cell))
+	if peer == local_peer:
+		_play(tuning.swell_swept_id)
+
+
+# la-sala-de-maquinas: the pulls at the drowned engine, where its POI has a sound for them.
+func _hear_dive(keeper: HoleDive) -> void:
+	var held := _dive.get_ref() as HoleDive if _dive != null else null
+	if keeper == held:
+		return
+	if held != null and held.dive_counted.is_connected(_on_dive_counted):
+		held.dive_counted.disconnect(_on_dive_counted)
+	_dive = weakref(keeper) if keeper != null else null
+	if keeper != null:
+		keeper.dive_counted.connect(_on_dive_counted)
+
+
+func _on_dive_counted(_count: int, _needed: int) -> void:
+	var keeper := _dive.get_ref() as HoleDive
+	if keeper != null and not keeper.poi.dive_sound.is_empty():
+		_place(keeper.poi.dive_sound, IslandLayout.cell_center(keeper.middle_cell))
 
 
 # --- the tide -------------------------------------------------------------------------------------
@@ -387,9 +468,9 @@ func _place_nearest(id: StringName, cells: Array[Vector2i]) -> void:
 	_place(id, best)
 
 
-# --- the generators -------------------------------------------------------------------------------
+# --- the generators and the places ----------------------------------------------------------------
 
-func _step_generators() -> void:
+func _step_hums(delta: float) -> void:
 	var seen: Dictionary[int, bool] = {}
 	var loudest: Dictionary[StringName, Vector2] = {}
 	var from: Variant = ear()
@@ -417,11 +498,59 @@ func _step_generators() -> void:
 	for key: int in _generators.keys():
 		if not seen.has(key):
 			_generators.erase(key)
+	_step_places(delta, from, loudest)
 	for hum: StringName in hum_levels.keys():
 		if not loudest.has(hum):
 			loudest[hum] = Vector2(0.0, 0.0)
 	for hum: StringName in loudest.keys():
 		_ask_hum(hum, loudest[hum].x, loudest[hum].y)
+
+
+# cada-cayo-suena: every place that speaks now: a loop joins `loudest`, a one-shot waits its gap out.
+func _step_places(delta: float, from: Variant, loudest: Dictionary[StringName, Vector2]) -> void:
+	var seen: Dictionary[int, bool] = {}
+	var phase: DataEnums.DayPhase = phase_source.call()
+	for node: Node in get_tree().get_nodes_in_group(PlaceSpeaker.GROUP) if is_inside_tree() else []:
+		var speaker := node as PlaceSpeaker
+		if speaker == null or speaker.is_queued_for_deletion() or not session.is_ancestor_of(speaker) or not speaker.is_speaking(phase):
+			continue
+		seen[speaker.get_instance_id()] = true
+		_speak(speaker.get_instance_id(), speaker.voice, speaker.global_position, delta, from, loudest)
+	var rest := session.get_node_or_null(DominoNight.REST_NAME) as RestKeeper
+	var voice: PlaceVoice = DominoTuning.standard().voice
+	if rest != null and voice != null:
+		for peer: int in rest.table_peers():
+			var body: PlayerBody = session.body(peer)
+			if is_instance_valid(body):
+				seen[rest.get_instance_id()] = true
+				_speak(rest.get_instance_id(), voice, body.global_position, delta, from, loudest)
+				break
+	for key: int in _gaps.keys():
+		if not seen.has(key):
+			_gaps.erase(key)
+
+
+func _speak(key: int, voice: PlaceVoice, at: Vector2, delta: float, from: Variant, loudest: Dictionary[StringName, Vector2]) -> void:
+	if _is_loop(voice.sound_id):
+		var heard: Variant = tuning.placement(at, from) if from != null else null
+		var level: float = db_to_linear(heard.x + voice.level_db) if heard != null else 0.0
+		if level > loudest.get(voice.sound_id, Vector2(-1.0, 0.0)).x:
+			loudest[voice.sound_id] = Vector2(level, heard.y if heard != null else 0.0)
+		return
+	if not _gaps.has(key):
+		_gaps[key] = _dice.randf_range(0.0, voice.gap_max_s)
+		return
+	_gaps[key] -= delta
+	if _gaps[key] <= 0.0:
+		_gaps[key] = _dice.randf_range(voice.gap_min_s, voice.gap_max_s)
+		_place(voice.sound_id, at, voice.level_db)
+
+
+func _is_loop(id: StringName) -> bool:
+	if _bank == null:
+		_bank = load(SoundBank.STANDARD_PATH) as SoundBank
+	var entry: SoundData = _bank.entry(id)
+	return entry != null and entry.loop
 
 
 func _ask_hum(hum: StringName, level: float, side: float) -> void:

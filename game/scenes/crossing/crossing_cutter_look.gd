@@ -81,6 +81,8 @@ static func animation_for(phase: CrossingCutter.Phase) -> StringName:
 static func frame_index(phase: CrossingCutter.Phase, elapsed_s: float) -> int:
 	if phase != CrossingCutter.Phase.CALLED and phase != CrossingCutter.Phase.CHASE:
 		return 0
+	if HurtCues.reduce_flashes:
+		return 0
 	return 0 if fmod(maxf(elapsed_s, 0.0), BLINK_S) < BLINK_S * 0.5 else 1
 
 
@@ -174,11 +176,20 @@ func glints(step_tiles: float) -> Array[Vector3]:
 	return found
 
 
+# la-avioneta: the sheet of the cutter this crossing meets.
+func _frames(crossing: Crossing) -> SpriteFrames:
+	if _art == null:
+		return null
+	if crossing != null and crossing.cutter.tuning.american and _art.american_cutter_frames != null:
+		return _art.american_cutter_frames
+	return _art.cutter_frames
+
+
 ## Shows the hull's frame as it is now.
 func step() -> void:
 	var crossing := get_parent() as Crossing
 	var rect := hull_rect()
-	var frames: SpriteFrames = _art.cutter_frames if _art != null else null
+	var frames: SpriteFrames = _frames(crossing)
 	if hull == null or rect.size == Vector2.ZERO or frames == null:
 		if hull != null:
 			hull.visible = false

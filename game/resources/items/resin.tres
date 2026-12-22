@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 sprite = ExtResource("icon_resin")
 description_es = "Savia de pino de Australia cocinada al fuego hasta que se pone negra. Pega y tapa huecos: pa' sellar un casco no hay otra."
-description_en = "Sap of pino de Australia (casuarina) cooked on the fire till it goes black. It sticks and plugs holes: for sealing a hull there's nothing else."
+description_en = "Casuarina sap cooked on the fire till it goes black. It sticks and plugs holes: for sealing a hull there's nothing else."
 category = 4
 tags = Array[int]([4])
 stack_size = 5

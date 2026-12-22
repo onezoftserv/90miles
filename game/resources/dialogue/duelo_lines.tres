@@ -118,7 +118,7 @@ script = ExtResource("3_dl")
 id = &"duelo_memorial_rite_3"
 speaker_id = &"player"
 text_es = "Salió igual que yo, con lo mismo que yo. Le hice su despedida, por si nadie más pudo."
-text_en = "They set out the same as me, with the same as me. I said their goodbye, in case nobody else could."
+text_en = "They set out just like me, with no more than I have. I said their goodbye, in case nobody else could."
 
 [sub_resource type="Resource" id="State_memorial_rite"]
 script = ExtResource("2_ds")
@@ -138,7 +138,7 @@ script = ExtResource("3_dl")
 id = &"duelo_cruz_visit_2"
 speaker_id = &"player"
 text_es = "Le conté cuánto falta. Creo que le hubiera gustado saberlo."
-text_en = "I told them how far is left. I think they'd have liked to know."
+text_en = "I told them how far we have left. I think they'd have liked to know."
 
 [sub_resource type="Resource" id="Line_duelo_cruz_visit_3"]
 script = ExtResource("3_dl")

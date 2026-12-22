@@ -95,6 +95,15 @@ enum Vantage {
 ## written); one the chain requires that fits nowhere fails the attempt. Ignored for a starter.
 @export var placed_last: bool = false
 
+## la-balsa-encalla (island-generation "The rafts run aground are drawn"): what the POI is about is drawn
+## at its anchor, flat under its finds (its decor look), and the island's text keeps the anchor, but
+## nothing stands there: no cell is taken and no find, starter or route moves. A standing POI is drawn
+## already.
+@export var drawn: bool = false
+## la-balsa-encalla: the decor id drawn in place of the POI's own on about half its islands (PoiLooks), or
+## empty for none: the empty raft with the rescue's paint on it.
+@export var other_look: StringName = &""
+
 @export_group("Sign")
 ## las-noventa-millas (island-generation "A POI's sign"): a sign stands on the anchor with these
 ## lines (no sign when the Spanish line is empty): E opens the note on the reader's HUD, like every
@@ -157,6 +166,16 @@ enum Vantage {
 @export var dive_reach_tiles: float = 1.5
 ## el-hoyo-azul: the heavy find (HeavyLoads) the last dive raises onto the rim; never a pick-up.
 @export var dive_prize_id: StringName = &""
+## la-sala-de-maquinas: the spot of the POI's ship the dives are made at (HullPlanData.spots: the engine
+## room); empty, or with no ship, the middle of the water the POI stands by.
+@export var dive_spot: StringName = &""
+## la-sala-de-maquinas: the creature every counted dive calls (the freighter's tiger shark), and how far
+## round the dives' middle, in tiles, it hunts from then on; empty calls nobody.
+@export var dive_calls_id: StringName = &""
+@export var dive_calls_range_tiles: float = 10.0
+## la-sala-de-maquinas: the sound (SoundBank) every peer hears from the dives' middle as one counts; empty
+## is silent.
+@export var dive_sound: StringName = &""
 ## Costs that belong to the place (palm climbing energy); item harm stays on ItemData.
 @export var harvest_effects: Array[EffectData] = []
 
@@ -182,6 +201,8 @@ enum Vantage {
 ## el-apagon (island-generation "The resort's generator"): the generator that stands on this POI (the
 ## resort's generator shed), started with a fuel item and lighting a place while it runs; null, none.
 @export var generator: GeneratorData = null
+## cada-cayo-suena: what it sounds like by itself (the buoy's bell), or null. A standing POI's.
+@export var voice: PlaceVoice = null
 ## la-cama (island-generation "A bed in a house"): the bed that stands on this POI (the family's house),
 ## where a player sleeps a whole day and gets up restored; null, none.
 @export var bed: BedData = null
@@ -217,6 +238,8 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"water_item_id": &"items",
 		&"fix_item_id": &"items",
 		&"sign_talk_npcs": &"npcs",
+		&"dive_prize_id": &"items",
+		&"dive_calls_id": &"creatures",
 	}
 
 

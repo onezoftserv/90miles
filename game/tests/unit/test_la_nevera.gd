@@ -148,7 +148,7 @@ func test_the_words_are_in_the_hud_text() -> void:
 	assert_eq(text.prompt_verbs[&"nevera_close"][0], "Cerrar")
 	assert_eq(text.prompt_labels[&"nevera_close"][0], "la nevera")
 	assert_eq(text.refusal(&"nevera_no_room", "es"), "No te cabe na' de lo que hay en la nevera.")
-	assert_eq(text.refusal(&"nevera_no_room", "en"), "Nothing in the cooler fits on you.")
+	assert_eq(text.refusal(&"nevera_no_room", "en"), "You have no room for what's in the cooler.")
 	assert_eq(text.prompt_verbs[&"pick_up"][0], "Recoger")
 
 
@@ -515,7 +515,9 @@ func test_the_cooler_moves_nothing_on_the_key() -> void:
 		assert_eq(with_cooler.attempts, without.attempts, "seed %d: the same attempt" % seed_value)
 		assert_eq(with_cooler.pois, without.pois, "seed %d: every POI and the skiff where they were" % seed_value)
 		assert_eq(with_cooler.layout.route_ids, without.layout.route_ids, "seed %d: the same routes" % seed_value)
-		assert_eq(_others(with_cooler, COOLER), _others(without, COOLER), "seed %d: every other pick-up where it was" % seed_value)
+		# la-caseta-caida: the boat's board is the row after the cooler, so without it that row has other dice.
+		var no_board := func(pickup: Dictionary) -> bool: return not [&"tabla_surf", &"habanos"].has(pickup["item_id"])
+		assert_eq(_others(with_cooler, COOLER).filter(no_board), _others(without, COOLER).filter(no_board), "seed %d: every other pick-up where it was" % seed_value)
 
 
 func test_the_river_mouth_lays_no_cooler() -> void:

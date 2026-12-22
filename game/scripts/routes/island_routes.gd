@@ -63,6 +63,9 @@ const RODE_FLAG: String = "rode_with_%s"
 
 var offered: Array[RouteData] = []
 var discovered: Dictionary[StringName, bool] = {}
+## Every peer (la-libreta-contesta): the routes found on this island, whose hints the HUD has shown, in
+## the order they were found; the libreta keeps them.
+var told: Array[StringName] = []
 ## rutas-claras: the chain the island was generated from (its route rows carry the hints), or empty
 ## for a handmade island.
 var chain_id: StringName = &""
@@ -971,6 +974,7 @@ func receive_refusal(route_id: StringName, key: StringName, ref: StringName, amo
 func _tell_found(route_id: StringName) -> void:
 	if not is_instance_valid(_session):
 		return
+	_keep_told(route_id)
 	_session.route_found.emit(route_id)
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_found.rpc(route_id)
@@ -981,7 +985,30 @@ func _tell_found(route_id: StringName) -> void:
 func receive_found(route_id: StringName) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or _route(route_id) == null or not is_instance_valid(_session):
 		return
+	_keep_told(route_id)
 	_session.route_found.emit(route_id)
+
+
+## A joiner (la-libreta-contesta): the routes already found here, for the libreta; no hint shows again.
+@rpc("authority", "call_remote", "reliable")
+func receive_told(route_ids: Array) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	for id: Variant in route_ids:
+		if (id is String or id is StringName) and _route(StringName(id)) != null:
+			_keep_told(StringName(id))
+
+
+func _keep_told(route_id: StringName) -> void:
+	if not told.has(route_id):
+		told.append(route_id)
+
+
+## la-libreta-contesta: whether the island offers a way off, with a hint of its own, that this peer has
+## not been told of (the raft, known from the start, has its own line).
+func has_untold() -> bool:
+	return offered.any(func(route: RouteData) -> bool:
+		return not route.starts_discovered and not told.has(route.id) and not hint_of(route.id).is_empty())
 
 
 ## Clients: the host started a route; its riders leave here too.
@@ -1025,6 +1052,11 @@ func send_progress(peer: int) -> void:
 		var grant_of: Dictionary = granted[route_id]
 		receive_grant.rpc_id(peer, String(route_id), String(grant_of["npc"]), grant_of["cell"])
 	receive_progress.rpc_id(peer, departures, Crossing.next_serial(_session), snapshots)
+	if not told.is_empty():
+		var found: Array[String] = []
+		for route_id: StringName in told:
+			found.append(String(route_id))
+		receive_told.rpc_id(peer, found)
 	# turtle-route: the tended carriers' care as the host has it. la-caleta: and whether a named
 	# skipper's boat already sailed.
 	for route_id: StringName in sightings:

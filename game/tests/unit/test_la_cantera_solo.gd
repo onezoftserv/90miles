@@ -18,7 +18,8 @@ const QUARRY: StringName = &"cantera"
 const COLONY: StringName = &"colonia_de_aves"
 const SCORPION: StringName = &"alacran"
 const RAIN: StringName = &"rain_cup"
-const LINE_ES: String = "Bloques corta'os... Esto fue una cantera. Por ahí tiene que haber agua."
+## pa-donde-queda: with the way the pit lies on this seed.
+const LINE_ES: String = "Bloques cortaos... Esto fue una cantera. Allá pa'l sur tiene que haber agua."
 const RUN_SEED: int = 1
 const LAND_S: float = 20.0
 var settings_path: String = UserTmp.path("test_la_cantera_solo_settings.cfg")

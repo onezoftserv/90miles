@@ -113,7 +113,7 @@ func _refresh() -> void:
 	_clear_rows(row)
 	# The trader's answer above the keys, at the foot of the window.
 	var foot: int = PANEL_LINES - 1
-	_set_row(foot, text.line(&"trade_foot", locale) % [_key(INTERACT_ACTION), _key(PAUSE_ACTION)])
+	_set_row(foot, text.line(&"trade_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
 	var answer_rows: PackedStringArray = wrapped(_answer)
 	for index: int in mini(answer_rows.size(), ANSWER_LINES):
 		_set_row(foot - ANSWER_LINES + index, answer_rows[index])

@@ -252,3 +252,34 @@ func test_a_grant_refuses_what_it_cannot_float_and_an_effect_grants_by_the_actor
 	if boat != null:
 		assert_eq(CreatureNav.cell_of(boat.position), IslandRoutes.shore_water_cell(shell.session.terrain, shell.island.built.size, spot, [] as Array[Vector2i]), "the shore water nearest the actor")
 	assert_eq(routes.granted.get(BOAT, {}).get("npc", &"x"), &"")
+
+
+func test_solo_on_the_last_cay_he_does_not_ask_for_traps_that_are_not_there() -> void:
+	var shell := rig.shell(RUN_SEED)
+	var body := shell.session.body(1)
+	await rig.go_to(shell, 4)
+	var keeper := NpcKeeper.of(shell.session)
+	assert_not_null(keeper.body_of(RAMON), "Ramón waits on the last cay")
+	PeopleRig.talk(shell, RAMON)
+	var mended: Array[StringName] = _mend(shell)
+	assert_eq(mended[0], &"ramon_la_nasa_done_1", "his thanks")
+	assert_false(mended.has(OFFER[0]), "and no traps to pull")
+	assert_false(keeper.talk_of(RAMON).was_asked(NASAS))
+	assert_eq(_traps(shell).size(), 0)
+	var later: Array[StringName] = PeopleRig.talk(shell, RAMON)
+	assert_true((later[later.size() - 1] as String).begins_with("ramon_la_nasa_after"), "nor a reminder of them")
+	# Four carried from the first reef are still his, and still paid for.
+	body.inventory.add(TRAP, 4)
+	assert_eq(PeopleRig.talk(shell, RAMON), DONE)
+
+
+func test_solo_asked_on_the_first_reef_he_drops_it_on_the_last_cay() -> void:
+	var shell := rig.shell(RUN_SEED)
+	await rig.go_to(shell, 3)
+	PeopleRig.talk(shell, RAMON)
+	_mend(shell)
+	var keeper := NpcKeeper.of(shell.session)
+	assert_true(keeper.talk_of(RAMON).was_asked(NASAS))
+	await rig.go_to(shell, 4)
+	var later: Array[StringName] = PeopleRig.talk(shell, RAMON)
+	assert_true((later[later.size() - 1] as String).begins_with("ramon_la_nasa_after"), "the traps stayed on the other reef")

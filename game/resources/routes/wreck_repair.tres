@@ -24,7 +24,7 @@ prompt_id = &"oar_wreck_repair"
 [resource]
 script = ExtResource("1_route")
 description_es = "Una lancha de pesca varada en la orilla, medio hundida. Hay que achicarla, clavarle cuatro tablas, calafatearla con resina y ponerle un remo o un bidón pa'l motor; las piezas andan regadas por el cayo. Es lo más seguro que hay pa' cruzar, y caben to'."
-description_en = "A fishing launch run aground on the shore, half sunk. Bail it out, nail on four planks, caulk it with resin and give it an oar or a fuel drum for the motor; the parts lie scattered round the cay. It is the safest way across there is, and everyone fits."
+description_en = "A fishing launch run aground on the shore, half sunk. Bail it out, nail on four planks, caulk it with resin and give it an oar or a fuel drum for the motor; the parts lie scattered around the cay. It's the safest way across there is, and everyone fits."
 capacity_mode = 0
 board_radius_tiles = 6
 starter_kind = 4

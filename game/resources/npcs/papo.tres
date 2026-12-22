@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
 [ext_resource type="Texture2D" path="res://assets/art/endings/pomo.png" id="chair_icon"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
 
 [sub_resource type="Resource" id="Rule_wreck"]
 script = ExtResource("2_rule")
@@ -70,10 +71,43 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Condition_aboard"]
+script = ExtResource("9_condition")
+kind = 5
+ref_id = &"companion_papo_alive"
+
+[sub_resource type="Resource" id="Role_pier"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 1
+slot = &"pier"
+dialogue_state = &"ending_beach"
+
+[sub_resource type="Resource" id="Role_beach_nino"]
+script = ExtResource("5_role")
+endings = Array[int]([4])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach"
+
+[sub_resource type="Resource" id="Role_alone"]
+script = ExtResource("5_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"alone"
+dialogue_state = &"ending_alone"
+
+[sub_resource type="Resource" id="Role_deck"]
+script = ExtResource("5_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("9_condition")]([SubResource("Condition_aboard")])
+slot = &"deck"
+dialogue_state = &"ending_deck"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un mecánico de cincuenta y dos años, de las guaguas del Estado, que le hizo tres balsas a otros antes de hacerse la suya. Lo encontraron solo en un cayo, arreglando la lancha varada. Carga un pomo de metal en el bolsillo de atrás."
-description_en = "A fifty-two-year-old mechanic from the state buses who built three rafts for others before building his own. Found alone on a cay, fixing the launch run aground. Keeps a metal flask in his back pocket."
+description_en = "A fifty-two-year-old mechanic from the state buses who built three rafts for others before building his own. Found alone on a cay, fixing the stranded launch. Keeps a metal flask in his back pocket."
 category = 1
 age = 52
 dialogue_mode = 1
@@ -81,7 +115,7 @@ dialogue_id = &"papo_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_wreck")])
 companion = SubResource("Companion_papo")
 ending_flags = Array[StringName]([&"companion_papo_alive", &"companion_papo_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_chair"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_chair"), SubResource("Role_table"), SubResource("Role_pier"), SubResource("Role_beach_nino"), SubResource("Role_alone"), SubResource("Role_deck")])
 id = &"papo"
 name_es = "Papo"
 name_en = "Papo"

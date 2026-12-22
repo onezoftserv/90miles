@@ -74,6 +74,10 @@ const DROP_STEPS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEF
 const WET_SPECK: Color = Color("#8f563b")
 const WATER: Color = Color("#5b6ee1")
 const NOTCH: Color = Color("#ac3232")
+## el-farallon: the chamber's neighbours by bit (north 1, east 2, south 4, west 8), and how much of the
+## flood shows over the dry floor when the turn is due.
+const CHAMBER_STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+const COMING_WATER: float = 0.75
 
 var tuning: TideTuning = null
 ## The ground the players read: the island's terrain with the tide on it.
@@ -98,6 +102,9 @@ var king: bool = false
 ## la-marea-baja: whether this island's layout is one the king tide covers (set by `furnish`; true
 ## for a keeper set up by hand, as the tests do).
 var king_ground: bool = true
+## la-proa-no-es-cueva: whether shade over rock is a cave here, with a chamber the tide floods. Not on an
+## island with a ship aground (set by `furnish`): what shades the rock there is her bow.
+var caves: bool = true
 ## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
 ## the low tides have left in them and how many the high tides took back (tests read them).
 var pools: Array[Vector2i] = []
@@ -154,7 +161,8 @@ var _art: StructureArtData = null
 ## is never named here: this script is read by the HUD, and the island preloads scenes that read
 ## the HUD.) An off-graph layout (the secret cay) has a band and, with no cave, no chamber.
 ## las-noventa-millas: a `chain` submerged at high tide with a time limit floods instead. la-boya: the
-## keeper keeps the island's chain variant for its flood lines.
+## keeper keeps the island's chain variant for its flood lines. la-proa-no-es-cueva: a `chain` with a ship
+## has no cave, so no chamber opens in her camp or before her bow.
 static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int, chain: ChainData = null) -> TideKeeper:
 	var keeper := TideKeeper.new()
 	keeper.name = NAME
@@ -166,6 +174,8 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var viva_numbers: MareaViva = MareaViva.standard()
 	keeper.king_ground = layout != null and not layout.off_graph and viva_numbers.layout_ids.has(layout.id)
 	keeper.variant = ChainVariants.variant_of(layout)
+	# los-yates: her variant without the ship (the yacht graveyard) has its caves like any other key.
+	keeper.caves = chain == null or chain.hull == null or (built != null and not built.poi_cells.has(chain.signature_poi_id))
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -192,6 +202,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	live.default_terrain = built.terrain.default_terrain
 	live.current = built.terrain.current
 	live.shaded = built.terrain.shaded
+	live.structure_shade = built.terrain.structure_shade.duplicate()
 	live.built = built.terrain
 	if bar_floods:
 		rings = rings_of(built)
@@ -199,7 +210,8 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 			deepest_ring = maxi(deepest_ring, rings[cell])
 	else:
 		band = TideBand.cells(built, tuning.band_tiles)
-		chamber = TideBand.chamber(built, tuning, chamber_seed)
+		if caves:
+			chamber = TideBand.chamber(built, tuning, chamber_seed)
 		mark = TideBand.mark_cell(built, chamber)
 		pools = built.tide_pools.duplicate()
 		rim = TideBand.mangrove_rim(built, tuning.mangrove_flood_tiles)
@@ -391,6 +403,12 @@ func next_bar_step_in_s() -> float:
 	if bar_step >= steps:
 		return -1.0
 	return maxf(0.0, tuning.flood_at[bar_step] * bar_limit_s - bar_clock_s)
+
+
+## la-marea-avisada: seconds until the flood's last step, when the raft leaves, on this peer's clock; -1
+## once it has come.
+func bar_left_s() -> float:
+	return -1.0 if bar_step >= bar_steps() else maxf(0.0, bar_limit_s - bar_clock_s)
 
 
 ## Whether the next flood step is near (inside the tuning's warning seconds).
@@ -709,6 +727,13 @@ func bind(nav: CreatureNav) -> void:
 	_push_nav()
 
 
+## Host (el-casco-por-dentro): something other than the tide changed the live ground at `cell` (a deck
+## plate that gave): the creatures' grids follow it.
+func ground_changed(cell: Vector2i) -> void:
+	if _nav != null:
+		_nav.set_tide_cell(cell, live.terrain_at(cell))
+
+
 func _push_nav() -> void:
 	for cell: Vector2i in band:
 		_nav.set_tide_cell(cell, live.cells[cell])
@@ -747,6 +772,9 @@ func _unstick() -> void:
 			continue
 		if suits(data.domains, live.terrain_at(cell)):
 			continue
+		# el-agua-mala-en-la-orilla: a drifting thing is left where the sea leaves it.
+		if data.behavior == CreatureData.Behavior.DRIFT_TRAP and not TerrainQuery.blocks(live.terrain_at(cell)) and not TerrainQuery.is_water(live.terrain_at(cell)):
+			continue
 		var to: Vector2i = nearest_suited(cell, data.domains)
 		if to == TideBand.NO_CELL:
 			continue
@@ -759,8 +787,10 @@ func _unstick() -> void:
 
 ## Whether a creature of `domains` can stand on ground of `kind`: anything in the air; a land
 ## creature on dry ground, and in the shallows only if it also wades; a water creature in the water
-## of its depth.
+## of its depth; nothing in a bulkhead.
 static func suits(domains: Array, kind: DataEnums.Terrain) -> bool:
+	if TerrainQuery.blocks(kind):
+		return false
 	if domains.has(CreatureData.Domain.AIR) or domains.is_empty():
 		return true
 	if kind == DataEnums.Terrain.DEEP:
@@ -869,12 +899,24 @@ func _draw() -> void:
 		for cell: Vector2i in band:
 			var origin: Vector2 = Vector2(cell) * TILE
 			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
-	for cell: Vector2i in chamber:
-		var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
-		draw_texture_rect_region(_tide_art().tide_chamber, at, Rect2(Vector2(0.0 if low else TILE, 0.0), Vector2(TILE, TILE)))
-		if low and coming > 0.0:
-			draw_rect(Rect2(at.position + Vector2(1.0, TILE - 1.0 - floorf((TILE - 2.0) * coming * 0.75)), Vector2(TILE - 2.0, floorf((TILE - 2.0) * coming * 0.75))), Color(WATER, 0.7))
+		# At high tide the TerrainView draws the chamber as the sea it is.
+		for cell: Vector2i in chamber:
+			var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
+			var dry := Rect2(Vector2(chamber_sides(cell, chamber) * TILE, 0.0), Vector2(TILE, TILE))
+			draw_texture_rect_region(_tide_art().tide_chamber, at, dry)
+			if coming > 0.0:
+				draw_texture_rect_region(_tide_art().tide_chamber, at, Rect2(dry.position + Vector2(0.0, TILE), dry.size), Color(1.0, 1.0, 1.0, coming * COMING_WATER))
 	_draw_mark()
+
+
+## el-farallon: the sides on which `cell`'s chamber goes on (north 1, east 2, south 4, west 8), the column
+## of its tile in StructureArtData.tide_chamber: a hollow of several cells has one rim round it all.
+static func chamber_sides(cell: Vector2i, cells: Array[Vector2i]) -> int:
+	var sides: int = 0
+	for index: int in CHAMBER_STEPS.size():
+		if cells.has(cell + CHAMBER_STEPS[index]):
+			sides |= 1 << index
+	return sides
 
 
 # The tide mark on the rocks: a notched stone with the waterline on it. Wet up to the line; one red

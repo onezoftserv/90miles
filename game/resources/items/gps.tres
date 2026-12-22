@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="2_use"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="Texture2D" path="res://assets/art/items/gps.png" id="icon"]
+
+[sub_resource type="Resource" id="Condition_power"]
+script = ExtResource("4_condition")
+kind = 42
+scope = 0
+ref_id = &"wreck_battery"
+radius_tiles = 2.0
+
+[sub_resource type="Resource" id="Effect_fix"]
+script = ExtResource("3_effect")
+kind = 13
+ref_id = &"gps_rumbo"
+
+[sub_resource type="Resource" id="Use_charge"]
+script = ExtResource("2_use")
+action = 11
+time_s = 4.0
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_power")])
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_fix")])
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon")
+description_es = "Un GPS de pesca con la pila muerta y un cable pelao colgando. Con una batería de carro al lao arranca pa' una lectura, y con saber dónde 'tás una vez, la corriente no te saca del rumbo en la próxima travesía."
+description_en = "A fishing GPS with a dead battery and a bare wire hanging off it. Beside a car battery it wakes for one reading, and knowing where you are just once keeps the current from pushing you off course on the next crossing."
+category = 6
+short_name_es = "gps"
+short_name_en = "gps"
+tags = Array[int]([6])
+weight = 0.5
+spawn_weight = 0.0
+durability = 1
+uses = Array[ExtResource("2_use")]([SubResource("Use_charge")])
+id = &"gps"
+name_es = "GPS sin pila"
+name_en = "Dead GPS"

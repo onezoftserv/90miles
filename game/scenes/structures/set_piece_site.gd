@@ -13,7 +13,8 @@ extends Node2D
 ## - The host then rolls the choice's effects (EffectApplier.rolled) and does each in order: a
 ##   GIVE_ITEM to POSITION lies at the site, flung from its door; ALERT_PATROL reports the party
 ##   (InformerKeeper.hurry); LAY_VESSEL lays the vessel (VesselLay); every other effect goes to
-##   EffectApplier with the picker as actor. It sets the run flag (SetPieceSites.flag_of) and tells
+##   EffectApplier with the picker as actor; an effect whose own conditions fail for the picker is
+##   skipped (el-ahogado). It sets the run flag (SetPieceSites.flag_of) and tells
 ##   every peer the piece closed by that choice: each draws it as that choice left it (its look) and
 ##   reads the choice's line, with the vessel's and the report's. A joiner, or a body taken back,
 ##   hears the state with no line once the world state that loads its island has gone
@@ -91,6 +92,9 @@ func setup(of_piece: SetPieceData, at_cell: Vector2i, over: Node2D) -> void:
 	house = over
 	name = NAME_FORMAT % (piece.id if piece != null else &"none")
 	position = IslandLayout.cell_center(cell)
+	# cada-cayo-suena: what it sounds like while it is open, or for good.
+	if piece != null and piece.voice != null:
+		add_child(PlaceSpeaker.make(piece.voice, func() -> bool: return is_open() or piece.voice.when_closed))
 	if piece != null and piece.scene != null:
 		look = piece.scene.instantiate()
 		look.name = LOOK_NAME
@@ -313,6 +317,10 @@ func _take(picked: ChoiceData, player: PlayerBody, session: CoopSession) -> void
 	if session != null:
 		session.run_record.set_flag(SetPieceSites.flag_of(piece.id, picked.id))
 	for effect: EffectData in EffectApplier.rolled(picked.effects):
+		# el-ahogado: an effect that names conditions is done only while they hold for the picker, as a
+		# favour's reward is (NpcKeeper._pay); a nearby-players one is read for each of them by the applier.
+		if not EffectApplier.reaches_players_nearby(effect) and not ConditionCheck.all_hold(effect.conditions, player):
+			continue
 		match effect.kind:
 			EffectData.Kind.GIVE_ITEM:
 				if effect.target == EffectData.Target.POSITION:

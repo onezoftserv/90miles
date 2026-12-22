@@ -91,7 +91,7 @@ func test_the_needle_points_at_the_chest_and_the_chest_opens_once() -> void:
 	assert_eq(_lying(tuning.compass_item_id).size() + _lying(&"nota_llegaste_tarde").size(), 1, "one note and nothing else beside it")
 	_hold(1.0)
 	await get_tree().process_frame
-	assert_eq(_lying(&"nota_llegaste_tarde").size(), 1, "it opens once")
+	assert_eq(_lying(&"nota_llegaste_tarde").size() + body.inventory.count_id(&"nota_llegaste_tarde"), 1, "it opens once")
 	needle.step(0.05)
 	assert_true(needle.spinning, "the needle spins once the chest is open")
 

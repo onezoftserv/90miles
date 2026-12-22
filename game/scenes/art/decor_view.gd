@@ -115,8 +115,10 @@ func _upright(look: DecorLook, cell: Vector2i) -> Node2D:
 		sprite.offset = StructureArt.frame_offset(look.frames.get_frame_texture(animation, 0).get_size())
 		node = sprite
 	else:
-		var still := Sprite2D.new()
+		var still: Sprite2D = look.scene.instantiate() as Sprite2D if look.scene != null else Sprite2D.new()
 		still.texture = look.texture
+		if still.has_method(&"stand_on"):
+			still.call(&"stand_on", get_parent().get(&"layout"))
 		still.centered = false
 		still.offset = StructureArt.frame_offset(look.texture.get_size())
 		node = still

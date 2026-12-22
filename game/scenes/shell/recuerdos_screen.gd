@@ -7,6 +7,9 @@ extends Control
 ## at once. A closed one shows how it opens. The list is read from the keepsake files, so a new
 ## keepsake shows with no script change. Volver and Esc go back; the shell decides where.
 
+## lo-ganado: "Finales" turns the page to the endings: the ones read by name, the others as "¿?", each
+## with how it is reached; "Recuerdos" turns it back. The run summary opens this page too.
+
 signal back_requested
 
 ## la-bulla: the page turning as it opens or a boost is given back, and the chime of a choice.
@@ -50,10 +53,23 @@ const LOG_LOST: String = "%d · Isla %d, día %d · %s"
 const LOG_SHOWN: int = 4
 const COST_LINE: String = "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 
+## lo-ganado: the endings' side of the page.
+const ENDINGS_HEADING: String = "Finales"
+const ENDINGS_NOTE: String = "Has leído %d de %d. Los que faltan dicen cómo se llega."
+const ENDINGS_ALL_NOTE: String = "Ya los leíste todos."
+const UNREAD_NAME: String = "¿?"
+const ENDING_READ: String = "Ya lo leíste."
+const LOG_LANDED_ONE_DAY: String = "%d · Llegaste en un día"
+## A run named after its ending: "5 · Solo, día 4".
+const LOG_ENDING: String = "%d · %s, día %d"
+
 ## The profile on show (beside the settings file), or null before `show_profile`.
 var perfil: Perfil = null
 ## The keepsake ids on show, top to bottom.
 var ids: Array[StringName] = []
+## lo-ganado: whether the page shows the endings, and their buttons' ids, top to bottom.
+var showing_endings: bool = false
+var ending_ids: Array[StringName] = []
 
 @onready var heading: Label = %Heading
 @onready var level: Label = %Level
@@ -64,6 +80,8 @@ var ids: Array[StringName] = []
 @onready var back_button: Button = %Back
 @onready var points: Label = %Points
 @onready var log_label: Label = %Log
+@onready var turn_button: Button = %Turn
+@onready var _endings: VBoxContainer = %Endings
 @onready var _list: VBoxContainer = %List
 @onready var _boosts: VBoxContainer = %Boosts
 
@@ -72,11 +90,13 @@ func _ready() -> void:
 	heading.text = HEADING
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(back_requested.emit)
+	turn_button.pressed.connect(func() -> void: turn_page(not showing_endings))
 
 
 ## Shows `shown` (this install's profile): the level, the record and the keepsakes. The first
 ## keepsake (or Volver, with none) takes the focus.
 func show_profile(shown: Perfil) -> void:
+	shown.refresh()
 	perfil = shown
 	AudioManager.play_sfx(PAGE_SOUND)
 	var tuning := Experiencia.tuning()
@@ -89,9 +109,9 @@ func show_profile(shown: Perfil) -> void:
 	var learned := PackedStringArray()
 	var carried: String = Herencia.kept_line(Herencia.carried_levels(shown))
 	if not carried.is_empty():
-		learned.append(CARRIED_LINE % carried)
+		learned.append(Habla.t(CARRIED_LINE) % carried)
 	if not shown.taught_recipes.is_empty():
-		learned.append(TAUGHT_LINE % shown.taught_recipes.size())
+		learned.append(Habla.t(TAUGHT_LINE) % shown.taught_recipes.size())
 	if not learned.is_empty():
 		record.text += "\n" + " · ".join(learned)
 	log_label.text = log_text(shown)
@@ -129,6 +149,8 @@ func show_profile(shown: Perfil) -> void:
 		row.add_child(buy)
 		row.add_child(back)
 		_boosts.add_child(row)
+	_list_endings()
+	turn_page(false)
 	_refresh()
 	var shown_buttons := buttons()
 	if shown_buttons.is_empty():
@@ -136,6 +158,57 @@ func show_profile(shown: Perfil) -> void:
 	else:
 		shown_buttons[0].grab_focus()
 		describe(ids[0])
+
+
+# lo-ganado: one button per ending, in the endings' order.
+func _list_endings() -> void:
+	for child: Node in _endings.get_children():
+		_endings.remove_child(child)
+		child.queue_free()
+	ending_ids = Finales.ids()
+	for id: StringName in ending_ids:
+		var button := Button.new()
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.clip_text = true
+		var read: bool = perfil != null and perfil.endings.has(String(id))
+		button.text = Finales.title(id) if read else UNREAD_NAME
+		button.modulate.a = 1.0 if read else LOCKED_ALPHA
+		button.focus_entered.connect(describe_ending.bind(id))
+		button.mouse_entered.connect(button.grab_focus)
+		_endings.add_child(button)
+
+
+## lo-ganado: the ending buttons, top to bottom (one per id in `ending_ids`).
+func ending_buttons() -> Array[Button]:
+	var found: Array[Button] = []
+	for child: Node in _endings.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			found.append(child as Button)
+	return found
+
+
+## lo-ganado: how ending `id` is reached, and whether it was read.
+func describe_ending(id: StringName) -> void:
+	effect.text = Finales.hint(id)
+	hint.text = ENDING_READ if perfil != null and perfil.endings.has(String(id)) else ""
+
+
+## lo-ganado: turns to the endings, or back to the keepsakes and boosts.
+func turn_page(to_endings: bool) -> void:
+	var turned: bool = showing_endings != to_endings
+	showing_endings = to_endings
+	heading.text = ENDINGS_HEADING if to_endings else HEADING
+	turn_button.text = HEADING if to_endings else ENDINGS_HEADING
+	_list.visible = not to_endings
+	_boosts.visible = not to_endings
+	_endings.visible = to_endings
+	if not turned:
+		return
+	AudioManager.play_sfx(PAGE_SOUND)
+	_refresh()
+	var first: Array[Button] = ending_buttons() if to_endings else buttons()
+	if not first.is_empty():
+		first[0].grab_focus()
 
 
 ## sin-regalo: what Experiencia `level` eases, in the tuning's numbers, and how a run moves it:
@@ -146,7 +219,7 @@ static func easing_text(level: int) -> String:
 	var at: int = Experiencia.clamp_level(level, tuning)
 	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
 	if at <= 0:
-		return EASING_NONE + " " + steps
+		return Habla.t(EASING_NONE) + " " + steps
 	var nuts: int = roundi(Experiencia.island_share(at, tuning.palm_item_id, tuning) * 100.0)
 	var wood: int = roundi(Experiencia.island_share(at, &"driftwood", tuning) * 100.0)
 	var items: String = Habla.t(EASING_ITEMS) % nuts if nuts == wood else Habla.t(EASING_ITEMS_APART) % [nuts, wood]
@@ -156,7 +229,7 @@ static func easing_text(level: int) -> String:
 
 static func _levels_text(count: int) -> String:
 	if count == 1:
-		return ONE_LEVEL
+		return Habla.t(ONE_LEVEL)
 	return Habla.t(LEVELS) % (Habla.t(COUNT_WORDS[count]) if count >= 0 and count < COUNT_WORDS.size() else str(count))
 
 
@@ -188,7 +261,7 @@ func describe(id: StringName) -> void:
 		return
 	var open: bool = perfil != null and perfil.has_keepsake(id)
 	effect.text = Habla.field(keepsake, "effect")
-	hint.text = Habla.t(HINT_LINE) % Habla.field(keepsake, "unlock_hint") if not open else ""
+	hint.text = Habla.t(HINT_LINE) % Recuerdos.hint_text(keepsake, perfil) if not open else ""
 
 
 ## Chooses `id` for the next run, or puts it back. A closed keepsake, or a third one, is only
@@ -211,13 +284,18 @@ func toggle(id: StringName) -> bool:
 static func log_text(shown: Perfil) -> String:
 	if shown == null or shown.run_log.is_empty():
 		return ""
-	var lines := PackedStringArray([LOG_HEADING])
+	var lines := PackedStringArray([Habla.t(LOG_HEADING)])
 	for entry: Dictionary in shown.run_log.slice(0, LOG_SHOWN):
-		if entry["landed"]:
-			lines.append(LOG_LANDED % [entry["number"], entry["days"]])
+		var read: String = Finales.title(StringName(entry.get("ending", "")))
+		if not read.is_empty():
+			lines.append(Habla.t(LOG_ENDING) % [entry["number"], read, entry["days"]])
+		elif entry["landed"] and entry["days"] == 1:
+			lines.append(Habla.t(LOG_LANDED_ONE_DAY) % entry["number"])
+		elif entry["landed"]:
+			lines.append(Habla.t(LOG_LANDED) % [entry["number"], entry["days"]])
 		else:
 			var cause: String = Habla.t(entry["end"]) if not (entry["end"] as String).is_empty() else "—"
-			lines.append(LOG_LOST % [entry["number"], entry["islands"], entry["days"], cause])
+			lines.append(Habla.t(LOG_LOST) % [entry["number"], entry["islands"], entry["days"], cause])
 	return "\n".join(lines)
 
 
@@ -270,11 +348,18 @@ func _refresh() -> void:
 		var shown_boosts := boost_buttons()
 		for i: int in mini(shown_boosts.size(), boost_list.size()):
 			shown_boosts[i].text = boost_text(boost_list[i])
+			# lo-ganado: a rank the bank can't pay for yet reads dimmed; one owned never does.
+			var reach: bool = Puntos.rank(perfil, boost_list[i]) > 0 or Puntos.can_buy(perfil, boost_list[i])
+			shown_boosts[i].modulate.a = 1.0 if reach else LOCKED_ALPHA
 	var shown_buttons := buttons()
 	for i: int in mini(shown_buttons.size(), ids.size()):
 		shown_buttons[i].text = button_text(ids[i])
 		var open: bool = perfil != null and perfil.has_keepsake(ids[i])
 		shown_buttons[i].modulate.a = 1.0 if open else LOCKED_ALPHA
+	if showing_endings:
+		var read: int = Finales.seen(perfil)
+		note.text = Habla.t(ENDINGS_NOTE) % [read, ending_ids.size()] if read < ending_ids.size() else ENDINGS_ALL_NOTE
+		return
 	note.text = Habla.t(NOTE) % Recuerdos.MAX_CHOSEN if perfil != null and not perfil.keepsakes.is_empty() else NONE_OPEN_NOTE
 
 

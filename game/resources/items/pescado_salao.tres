@@ -23,7 +23,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_hunger"), SubResou
 [resource]
 script = ExtResource("2_item")
 sprite = ExtResource("icon")
-description_es = "Lo que dio el mar, abierto, sala'o y seca'o al sol. No necesita candela ni te cae mal; lo único es que da sed."
+description_es = "Lo que dio el mar, abierto, salao y secao al sol. No necesita candela ni te cae mal; lo único es que da sed."
 description_en = "What the sea gave, split open, salted and dried in the sun. It needs no fire and never sits badly; it just makes you thirsty."
 category = 1
 tags = Array[int]([0])
@@ -32,5 +32,5 @@ weight = 0.3
 spawn_weight = 0.0
 uses = Array[ExtResource("3_use")]([SubResource("Use_eat")])
 id = &"pescado_salao"
-name_es = "Pesca'o sala'o"
-name_en = "Pesca'o sala'o (salt-dried catch)"
+name_es = "Pescao salao"
+name_en = "Pescao salao (salt-dried catch)"

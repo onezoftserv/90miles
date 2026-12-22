@@ -96,6 +96,16 @@
       "outline": "#000000"
     },
     {
+      "id": "bote_del_68",
+      "size": [96, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "bote_del_68.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "fishing_boat",
       "size": [96, 32],
       "cell": [48, 32],
@@ -171,6 +181,16 @@
       "cell": [96, 48],
       "layers": [
         {"hand": "cutter.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "cutter_us",
+      "size": [384, 48],
+      "cell": [96, 48],
+      "layers": [
+        {"hand": "cutter_us.png"}
       ],
       "rim": true,
       "outline": "#000000"
@@ -477,8 +497,8 @@
     },
     {
       "id": "cachalote",
-      "size": [288, 24],
-      "cell": [48, 24],
+      "size": [720, 40],
+      "cell": [80, 40],
       "layers": [
         {"hand": "cachalote.png"}
       ],

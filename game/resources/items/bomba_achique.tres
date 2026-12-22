@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="5_modifier"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bomba_achique.png" id="icon"]
+
+[sub_resource type="Resource" id="Modifier_leaks"]
+script = ExtResource("5_modifier")
+stat = 13
+value = 0.5
+context = 3
+scope = 2
+
+[sub_resource type="Resource" id="Modifier_squall"]
+script = ExtResource("5_modifier")
+stat = 12
+value = 0.7
+context = 3
+scope = 2
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon")
+description_es = "Una bomba de achique de palanca y su cubo. Con alguien a bordo que la lleve, los huecos hunden la embarcación la mitad de rápido y la turbonada pega menos: el agua que entra, sale."
+description_en = "A lever bilge pump and its bucket. With someone aboard carrying it, leaks sink the vessel half as fast and the squall hits less: the water that comes in goes out."
+category = 3
+short_name_es = "bomba"
+short_name_en = "pump"
+tags = Array[int]([2])
+weight = 2.0
+spawn_weight = 0.0
+modifiers = Array[ExtResource("5_modifier")]([SubResource("Modifier_leaks"), SubResource("Modifier_squall")])
+id = &"bomba_achique"
+name_es = "Bomba de achique"
+name_en = "Hand pump"

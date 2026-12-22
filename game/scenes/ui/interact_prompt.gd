@@ -45,11 +45,21 @@ signal sign_pressed(sign_node: IslandSign)
 ## la-balsa-en-la-sala: the local player's press landed on a set piece's site: the HUD opens the
 ## set-piece panel there, on this peer only.
 signal set_piece_pressed(site: SetPieceSite)
+## dicho-a-tiempo: the local player tapped a thing whose work asks for the button held: the HUD says so.
+signal tapped_a_hold
 
 const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
+## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
+const TAP_S: float = 0.5
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
 const GRIP_VERB: StringName = &"break_free"
+## comodidad: the same, for a player who holds the key instead.
+const HOLD_FREE_VERB: StringName = &"break_free_held"
+## sin-apretar: the same, for a player whose one press does it; and the verb of the press that lets go of
+## what one press holds.
+const PRESS_FREE_VERB: StringName = &"break_free_once"
+const LET_GO_VERB: StringName = &"let_go"
 const LINE_HEIGHT: float = 10.0
 ## Each line's text starts 1 px down its 10 px row, inside the thin window's 1 px frame (hud-window-kit
 ## design D8).
@@ -117,6 +127,13 @@ var target: Interactable = null
 var _labels: Array[Label] = []
 var _press: PressTimer = PressTimer.new()
 var _was_held: bool = false
+# dicho-a-tiempo: how long the press on `target` has lasted.
+var _held_s: float = 0.0
+# They have held a press on something already: a tap of theirs (laying wood down) is no question.
+var _knows_hold: bool = false
+# sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
+var _pressed_s: float = 0.0
+var _stood: bool = false
 var _bar_value: float = NO_BAR
 var _working: bool = false
 var _mark_at: Vector2 = NO_MARK
@@ -268,6 +285,18 @@ static func tired_lines(player: PlayerBody, words: HudText, locale: String) -> P
 	var shown: PackedStringArray = []
 	if player != null and player.meters != null and player.meters.energy < CrossingTuning.standard().launch_tired_below:
 		shown.append(words.line(&"launch_tired", locale))
+	return shown
+
+
+## no-te-cabe (crafting-inventory "A full bag says so"): the row over a thing that would go in `player`'s
+## bag when it has no room for it, before they press; none for a thing the prompt does not name.
+static func bag_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if on == null or on.hides_contents:
+		return shown
+	var key: StringName = BagRoom.row_key(on, player)
+	if not key.is_empty():
+		shown.append(words.line(key, locale))
 	return shown
 
 
@@ -477,7 +506,15 @@ func set_device(value: InputLabels.Device) -> void:
 func tick(delta: float) -> void:
 	var held: bool = is_instance_valid(body) and body.intent.interact_held
 	var fresh: bool = held and not _was_held
+	var let_go: bool = _was_held and not held
 	_was_held = held
+	if fresh:
+		_held_s = 0.0
+	elif held:
+		_held_s += delta
+	if is_instance_valid(body):
+		body.hud_keeps_press = false
+		body.hud_press_lasts = false
 	if not _can_show():
 		_hide()
 		return
@@ -486,6 +523,9 @@ func tick(delta: float) -> void:
 		_show_grip()
 		return
 	if not held:
+		_knows_hold = _knows_hold or let_go and _held_s >= TAP_S and is_instance_valid(target)
+		if let_go and not PlayerInput.one_press and not _knows_hold and _held_s < TAP_S and is_instance_valid(target) and _wanted_holding(target):
+			tapped_a_hold.emit()
 		_press.reset()
 		target = _pick()
 	elif fresh:
@@ -497,13 +537,21 @@ func tick(delta: float) -> void:
 		return
 	if held:
 		_press.advance(delta)
+		_pressed_s += delta
+		body.hud_keeps_press = _goes_on()
+		body.hud_press_lasts = body.hud_keeps_press and not _press.running
 	var shown := _lines_for(target)
+	shown.append_array(bag_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:
 		var bar: Array[float] = [NO_BAR]
 		shown.append_array(build_lines(site, body, text, _locale(), bar))
 		_bar_value = bar[0]
+	# dicho-a-tiempo: a palm that has given its last coconut says so before anybody climbs it.
+	var palm := target.get_parent() as Palm
+	if palm != null and palm.coconuts <= 0:
+		shown.append(text.line(&"palm_bare", _locale()))
 	var raft := target.get_parent() as Raft
 	if raft != null and target == raft.interactable:
 		shown.append_array(raft_lines(raft, text, _locale()))
@@ -568,6 +616,18 @@ func bar_progress() -> float:
 	return _bar_value if visible and bar.visible else NO_BAR
 
 
+# sin-apretar: whether what the press began goes on: a timed hold still filling, or work that lasts as long
+# as the button is held. Walking off after standing at it ends it, but for a drag or a carry.
+func _goes_on() -> bool:
+	if body.intent.direction == Vector2.ZERO:
+		_stood = true
+	elif _stood and not target.walks_while_held():
+		return false
+	if _press.running:
+		return _press.duration_s > 0.0
+	return target.lasts_while_held(body, _pressed_s)
+
+
 func _can_show() -> bool:
 	if not is_instance_valid(body) or body.left_island or body.downed or screen_shown:
 		return false
@@ -587,6 +647,8 @@ func _lock_pressed() -> void:
 	if pressed_on != null and pressed_on.enabled:
 		target = pressed_on
 		_press.lock(target, body)
+		_pressed_s = 0.0
+		_stood = false
 		var bench := target.get_parent() as Workbench
 		if bench != null:
 			bench_pressed.emit(bench)
@@ -604,6 +666,18 @@ func _lock_pressed() -> void:
 			set_piece_pressed.emit(set_piece)
 
 
+# dicho-a-tiempo: whether the press just let go was on work that goes on only while the button is held:
+# a timed hold still running, or a staged build site with all its stage needs.
+func _wanted_holding(on: Interactable) -> bool:
+	if not is_instance_valid(on) or not on.enabled:
+		return false
+	if _press.target == on and _press.running and _press.duration_s > 0.0:
+		return true
+	var site := on.get_parent() as BuildSite
+	# suelta-al-caer: only staged work waits for the button. A fire and the raft's jobs go on by themselves.
+	return site != null and site.recipe != null and site.recipe.is_staged() and not site.built and site_lines(site, text, _locale()).is_empty()
+
+
 # What the host's press would reach now: the picker's choice among this peer's interactables.
 func _pick() -> Interactable:
 	var nearby: Array[Interactable] = []
@@ -615,14 +689,20 @@ func _pick() -> Interactable:
 	return InteractionPicker.pick(body.global_position, nearby, body)
 
 
-# The head line, or the key with the verb and then the target when one line is too wide.
+# The head line, or the key with the verb and then the target when one line is too wide for both.
 func _lines_for(on: Interactable) -> PackedStringArray:
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
+	if body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press():
+		# sin-apretar: one press holds it, so what the button does now is let go.
+		return PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(LET_GO_VERB, _locale())]])
 	var parts := head_parts(on, body, key, text, _locale())
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
 	var whole: String = "%s %s" % [parts[0], parts[1]]
-	if whole.length() <= _first_line_chars(on):
+	var room: int = _first_line_chars(on)
+	# el-precio-dicho: a half too wide for its own line, or a key left alone, runs on as one sentence
+	# instead (rows_of).
+	if whole.length() <= room or parts[0].ends_with("]") or parts[0].length() > room or parts[1].length() > FITTING_LINE_CHARS:
 		return PackedStringArray([whole])
 	return parts
 
@@ -639,8 +719,23 @@ func _has_ring(on: Interactable) -> bool:
 	return on.tool_verb_for(body) != null and on.hold_time_for(body) > 0.0
 
 
-# Lays out `shown` over the target; with a bar, the last line is its percentage.
-func _show(shown: PackedStringArray) -> void:
+## el-precio-dicho: `said` as the prompt draws it: a line wider than the prompt goes on under itself,
+## broken at its words, so what a press costs is never the part cut off. The first line has room for
+## `first_chars` glyphs (a hold's ring stands beside it); a last line with a bar is short and stays one.
+static func rows_of(said: PackedStringArray, first_chars: int) -> PackedStringArray:
+	var rows := PackedStringArray()
+	for i: int in said.size():
+		var room: int = first_chars if i == 0 else FITTING_LINE_CHARS
+		if said[i].length() <= room:
+			rows.append(said[i])
+		else:
+			rows.append_array(HudStyle.wrap(said[i], room))
+	return rows
+
+
+# Lays out `said` over the target; with a bar, the last line is its percentage.
+func _show(said: PackedStringArray) -> void:
+	var shown := rows_of(said, _first_line_chars(target))
 	var indents: Array[float] = []
 	var width: float = 0.0
 	for i: int in shown.size():
@@ -651,8 +746,8 @@ func _show(shown: PackedStringArray) -> void:
 			indent = BAR_SPACE
 		indents.append(indent)
 		shown[i] = InventoryStrip.cut(shown[i], floori((MAX_WIDTH - indent) / GLYPH_PX))
-		width = maxf(width, shown[i].length() * GLYPH_PX + indent)
-	var box := Vector2(width, shown.size() * LINE_HEIGHT)
+		width = maxf(width, Letra.width_px(shown[i]) + indent)
+	var box := Vector2(width, shown.size() * Letra.row_px())
 	var player: PlayerBody = target.prompt_player()
 	var rect: Rect2
 	_mark_at = NO_MARK
@@ -691,12 +786,18 @@ func _show(shown: PackedStringArray) -> void:
 	queue_redraw()
 
 
+static func _free_verb() -> StringName:
+	if PlayerInput.one_press:
+		return PRESS_FREE_VERB
+	return HOLD_FREE_VERB if PlayerInput.hold_to_break_free else GRIP_VERB
+
+
 # el-cocodrilo: the mash, over the held player's own head.
 func _show_grip() -> void:
 	_hide()
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
-	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(GRIP_VERB, _locale())]])
-	var rect: Rect2 = place(_over_player(body), Vector2(shown[0].length() * GLYPH_PX, LINE_HEIGHT), 0.0, avoid.call())
+	var shown := PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(_free_verb(), _locale())]])
+	var rect: Rect2 = place(_over_player(body), Vector2(Letra.width_px(shown[0]), Letra.row_px()), 0.0, avoid.call())
 	position = rect.position
 	size = rect.size
 	panel.position = Vector2.ZERO
@@ -788,7 +889,7 @@ func _show_bar(line: int) -> void:
 	if not bar.visible:
 		return
 	var width: float = BAR_SPACE - BAR_GAP
-	bar.position = Vector2(0.0, line * LINE_HEIGHT + floorf((LINE_HEIGHT - bar.size.y) / 2.0))
+	bar.position = Vector2(0.0, line * Letra.row_px() + floorf((Letra.row_px() - bar.size.y) / 2.0))
 	bar.size = Vector2(width, bar.size.y)
 	_bar_fill.size = Vector2(roundf(width * clampf(_bar_value, 0.0, 1.0)), bar.size.y)
 
@@ -807,9 +908,10 @@ func _set_lines(shown: PackedStringArray, indents: Array[float]) -> void:
 		if not label.visible:
 			continue
 		var left: float = indents[i]
+		Letra.dress(label)
 		label.text = shown[i]
-		label.position = Vector2(left, i * LINE_HEIGHT + TEXT_TOP)
-		label.size = Vector2(size.x - left, LINE_HEIGHT - TEXT_TOP)
+		label.position = Vector2(left, i * Letra.row_px() + TEXT_TOP)
+		label.size = Vector2(size.x - left, Letra.row_px() - TEXT_TOP)
 
 
 func _hide() -> void:

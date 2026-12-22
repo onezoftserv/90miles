@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 sprite = ExtResource("icon_lighter")
 description_es = "Una fosforera de gas que todavía prende. Fuego en un segundo; veinte llamas y se acabó."
-description_en = "A gas lighter that still sparks. Fire in a second; twenty flames and it is done."
+description_en = "A gas lighter that still sparks. Fire in a second; twenty flames and it's done."
 category = 3
 tags = Array[int]([2])
 weight = 0.1

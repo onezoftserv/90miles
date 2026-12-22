@@ -324,7 +324,7 @@ While the party carries both pieces between them on a journey island that is not
 #### Scenario: A lone player turns away from the needle
 - **GIVEN** one offline player on island 3 holding the map and the compass
 - **WHEN** they look at the arrow post, then hold interact at it and cross
-- **THEN** the post read "Cambiar rumbo (ahora: seguir la aguja)", the turn names the journey's island, and they land on island 4, where the needle is offered again
+- **THEN** the post read "Cambiar el rumbo (ahora: seguir la aguja)", the turn names the journey's island, and they land on island 4, where the needle is offered again
 
 #### Scenario: A joiner hears the choice
 - **GIVEN** a host whose party turned island 3's departure away from the needle

@@ -102,7 +102,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_epilogue_pilote"
 speaker_id = &"narrator"
 text_es = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "We're on the sand. Now the other queue starts: the one for papers."
+text_en = "We're on the sand. Now the other line starts: the one for papers."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_credits"]
@@ -174,7 +174,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_count"
 speaker_id = &"narrator"
 text_es = "Cuando llega a los que faltan se le traba la cuenta. No la termina. Se queda mirando el mar un rato largo."
-text_en = "When he gets to the ones who are missing, the count sticks. He doesn't finish it. He stays looking at the sea for a long while."
+text_en = "When he gets to the ones who are missing, the count sticks. He doesn't finish it. He stands looking at the sea for a long while."
 emotion = 2
 
 [sub_resource type="Resource" id="Cond_trato"]
@@ -231,10 +231,22 @@ script = ExtResource("2_ds")
 state = &"loss"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_count")])
 
+[sub_resource type="Resource" id="Line_hint"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_hint"
+speaker_id = &"narrator"
+text_es = "Hay quien anda solo por los cayos con hambre. Dale de comer y llévalo hasta el final."
+text_en = "Somebody is out on the cays alone and hungry. Feed them and take them all the way."
+
+[sub_resource type="Resource" id="State_hint"]
+script = ExtResource("2_ds")
+state = &"hint"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: El Niño"
 kind = 2
 ending = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss"), SubResource("State_hint")])
 id = &"ending_el_nino"

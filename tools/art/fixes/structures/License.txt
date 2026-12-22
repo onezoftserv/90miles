@@ -96,11 +96,29 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_turistica.png (48x32: the sunk eco-tour launch with its torn canopy and menu board, a mangrove over its stern); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab); esquife_varado.png (32x16: a mooring stake, its painter, a stove-in plank and a drag mark); esquife_deck.png (three 64x32 frames: the skiff from above, whole, worn and breaking), in master palette colours; the builder rims each frame
 
-Work: 90 Millas shipwreck reef hand work (el-carguero)
+Work: 90 Millas shipwreck reef hand work (el-casco-por-dentro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casco_carguero.png (48x48: the freighter's broken bow aground, rust streaks, portholes, the deckhouse and funnel stub, graffiti painted over and again, the camp's torn hole with a blue tarp), in master palette colours; the builder rims each frame
+Files: casco_piso.png (384x176: the freighter's floor from above, one picture: grey steel deck plates with rivets and rust in the seams, the galley's grimy checked lino with tiles gone, the cabin's planks with a rag rug, and on the camp's bare rock a ring of stones with ashes and a sleeping mat); casco_muros.png (384x181: her walls, cut in a strip a row: dark plated tops with a worn grey gunwale, grey bulkhead faces streaked with rust, the galley's shelf of tins, stove and pans, the cabin's portholes, bunk and calendar, and the rust-red hull side with its boot-top stripe, a slogan rolled over in grey and painted again in white, and her worn name); casco_planchas.png (four 16x16 frames of a rotten deck plate: two rusted through, one bent and cracking under a weight, one gone with the flooded hold under it); casco_lona.png (56x30: the camp's patched blue tarp tied to the wall on two sticks); casco_caseta.png (64x40: the grey deckhouse with its windows, the leaning rust funnel with a red band and a mast); sign_pintada.png (16x16: a whitewashed tin plate with a scrawl in red paint), in master palette colours; the builder rims each frame
+
+Work: 90 Millas captain's chest hand work (el-cofre-del-capitan)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cofre_capitan.png (four 26x28 frames of a sailor's chest painted sea blue with three drawers, brass corners and a lock on each: shut, then the top, the middle and the bottom drawer pulled out and empty), in master palette colours; the builder rims each frame
+
+Work: 90 Millas engine room hand work (la-sala-de-maquinas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casco_motor.png (two 40x28 frames of the freighter's drowned diesel from above, a long block with six covers and a flywheel: with a red outboard chained across it, and without; the game draws them through the water), in master palette colours; the builder rims each frame
+
+Work: 90 Millas drowned man hand work (el-ahogado)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: ahogado.png (three 44x30 frames seen from above: a man lashed with rope to what is left of a raft, his cap over his face and a plastic packet in his shirt pocket; his grave of stones with a cross of two planks and the cap on it; the man again, the pocket empty), in master palette colours; the builder rims each frame
 
 Work: 90 Millas yacht graveyard hand work (los-yates)
 Author: 90 Millas
@@ -124,7 +142,7 @@ Work: 90 Millas rocky key hand work (la-piedra)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: colonia_de_aves.png (48x32: a rock ridge spattered with droppings, three twig nests with eggs and two boobies); cueva_radio.png (48x32: a rock hump with a cave mouth, a pole antenna and a radio on a crate); mojon.png (16x32: a cairn of flat stones with a red rag); pocetas.png (32x16: three rock hollows holding rain water), in master palette colours; the builder rims each frame
+Files: colonia_de_aves.png (48x32: a rock ridge spattered with droppings, three twig nests with eggs and two boobies); cueva_radio.png (48x32: a rock hump with a cave mouth, a pole antenna and a radio on a crate); mojon.png (16x32: a cairn of flat stones with a red rag); pocetas.png (56x36: six rock hollows holding rain water), in master palette colours; the builder rims each frame
 
 Work: 90 Millas final bar hand work (las-noventa-millas)
 Author: 90 Millas
@@ -172,7 +190,7 @@ Work: 90 Millas tide hand work (la-marca)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_mark.png (16x16: a grey stone post on a rock foot with a notch, white ticks and weed at its foot); tide_chamber.png (32x16, two 16x16 frames: the cave chamber's dry rock floor with cracks and a pool, and the same floor under dark rippled water), in master palette colours; the builder rims each frame
+Files: tide_mark.png (16x16: a grey stone post on a rock foot with a notch, white ticks and weed at its foot), in master palette colours; the builder rims each frame
 
 Work: 90 Millas passenger launch hand work (la-desembocadura)
 Author: 90 Millas
@@ -203,3 +221,34 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nevera_abierta.png (32x16, two 16x16 frames: a white cooler with a blue foot band, its blue-rimmed lid swung up behind it and its grey inside showing; and one tan lump of load), in master palette colours; the builder rims each frame
+
+Work: 90 Millas patrol plane hand work (la-avioneta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: avioneta.png (two 64x24 frames of a two-engined patrol plane, side-on with its nose toward +x: a white body with a pale belly, a high wing, an upswept tail with an orange tip, one orange band behind the cockpit and four small windows, the propeller a full blade then a blur) and paquete_avioneta.png (24x32: a white and orange parachute with a strapped cardboard box under it); no mark, flag, number or lettering, in master palette colours; structures.py rims them
+
+Work: 90 Millas rental shack (la-caseta-caida)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: caseta_alquiler.png (48x40: the fallen shack's plank floor, slumped thatch, post and chalkboard, in master palette colours; the thatch pixels come from the built lean_to.png)
+
+Work: 90 Millas dark lighthouse hand work (hay-gente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: faro_apagado.png (32x80: faro.png repainted by hand: panes out, paint gone, rust, creeper up the west side, the door ajar) and casa_farero_cerrada.png (48x48: casa_farero.png repainted by hand: boards over the windows, a black bow on the door, tiles gone, weeds), in master palette colours; the builder rims each frame
+
+Work: 90 Millas fishing village things hand work (las-cosas-del-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador_azul.png (the village's north house, 48x48: casa_pescador.png repainted by hand: blue planks, a string of fish and an oar in the shed, a starfish on the corner), casa_pescador_guano.png (the south house, 48x48: the same house repainted by hand: salmon planks under a roof of palm thatch, washing in the shed, a tyre by the corner), muelle_pescadores.png (the wrecked dock, 80x24: posts, two beams and the planks that are left, a rope on one post and a tyre on the side), boda_arco.png (the wedding's arch, 48x48: two posts, palm leaves, flowers and a string of bottle caps), boda_mesa.png (32x24: a white cloth, the cake, rum, a beer and glasses), boda_radio.png (16x24: a radio cassette player on a crate), cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat) and cola_lista.png (16x24: the queue's list on a stick), in master palette colours; the builder rims each frame
+
+
+Work: 90 Millas rafts run aground (la-balsa-encalla)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: balsa_vacia.png, balsa_marcada.png and balsa_del_hijo.png (64x32 each: the built raft.png broken and empty; the same with an orange cross sprayed over its planks; and a worn one on blue tubes with a pale house door laid across it, a scrap nailed to the door), in master palette colours; the logs and tubes come from the built raft.png

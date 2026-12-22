@@ -11,6 +11,8 @@ const FILE_NAME: String = "perfil.cfg"
 const VERSION: int = 1
 const META: String = "perfil"
 const SECTION: String = "libreta"
+## te-conozco: a sanity bound on the libreta lines remembered (there are about forty).
+const MAX_READ: int = 96
 ## la-cruz: the cross the last lone balsero left (the island, the cell and the epitaph's id).
 const CRUZ_SECTION: String = "cruz"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
@@ -52,13 +54,34 @@ const CAPTURED_COUNT: String = "captured"
 const FAMILY_COUNT: String = "family_%d"
 const LANDED_AS_COUNT: String = "landed_as_%s"
 const NPC_LANDED_COUNT: String = "npc_landed_%s"
+## pelos-ganados: the hairs and hats this install has won for Tu pinta.
+const PINTA_SECTION: String = "pinta"
+## lo-ganado: the endings this install's player has read (Finales, by dialogue id).
+const FINALES_SECTION: String = "finales"
+## A sanity bound on them.
+const MAX_ENDINGS: int = 32
+## A sanity bound on the looks.
+const MAX_LOOKS: int = 64
 ## A sanity bound on a count key read from the file.
 const MAX_COUNT_KEY: int = 48
+## guardado-entero: the sections this build writes; any other one in the file is a newer build's and is
+## saved back as it was. A new section of the profile goes here too.
+const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION]
+## dos-ventanas: what the profile keeps, by name (PerfilMerge says how each is put together). A new field of
+## the profile goes here too.
+const FIELDS: Array[StringName] = [
+	&"last_line_es", &"last_line_en", &"read_lines", &"cruz_layout", &"cruz_index", &"cruz_cell", &"cruz_line", &"won",
+	&"album_seen", &"album_noted", &"album_killed", &"experiencia_level", &"runs", &"landings", &"best_island",
+	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
+	&"run_log", &"plants", &"looks", &"endings", &"run_key",
+]
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
 var last_line_es: String = ""
 var last_line_en: String = ""
+## te-conozco: the ids of the libreta lines read in the runs before, the last read at the end.
+var read_lines: PackedStringArray = []
 ## la-cruz: where the last lone balsero fell, for the next run: the id the island's layout was built
 ## from, the island's number in the run, the cell (NO_CELL when the sea kept them) and the id of the
 ## epitaph. No name, no cause and no count. Empty layout: no cross waits.
@@ -94,6 +117,25 @@ var boost_ranks: Dictionary[String, int] = {}
 var run_log: Array[Dictionary] = []
 ## fruta-roja: plant ids identified in any run, in the order first kept.
 var plants: PackedStringArray = []
+## pelos-ganados: LookPart ids won, in the order won.
+var looks: PackedStringArray = []
+## lo-ganado: ending dialogue ids read, in the order first read.
+var endings: PackedStringArray = []
+## guardado-entero: the last save could not be written (a full disk): what was won is only in memory.
+var unsaved: bool = false
+## dos-ventanas: the run being closed (its seed), so two copies of the game that played it together count
+## it once; 0 before any.
+var run_key: int = 0
+# The file as it was read, for what this build does not know in it.
+var _read_file: ConfigFile = null
+# dos-ventanas: this profile as last read or saved (its fields by name), and which save that was. Empty for
+# one never read from its file, which saves over what is there.
+var _base: Dictionary[StringName, Variant] = {}
+var _stamp: String = ""
+# Whether the file holds what another copy saved and this object has not taken in; and the run (its seed)
+# that another copy was seen closing too.
+var _apart: bool = false
+var _shared_run: int = 0
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -113,14 +155,25 @@ static func path_beside(settings_path: String) -> String:
 
 
 static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
+	SafeConfig.hold(file_path)
+	var made := _load(file_path)
+	SafeConfig.let_go(file_path)
+	return made
+
+
+static func _load(file_path: String) -> Perfil:
 	var made := Perfil.new(file_path)
 	var config := SafeConfig.open(file_path, _is_ours)
 	if config == null:
+		made._base = made._fields()
 		return made
+	made._read_file = config
+	made._stamp = SafeConfig.stamp(file_path, _is_ours)
 	var es: Variant = config.get_value(SECTION, "last_line_es", "")
 	var en: Variant = config.get_value(SECTION, "last_line_en", "")
 	made.last_line_es = es if es is String else ""
 	made.last_line_en = en if en is String else ""
+	made.read_lines = _ids(config.get_value(SECTION, "read", PackedStringArray())).slice(-MAX_READ)
 	var layout: Variant = config.get_value(CRUZ_SECTION, "layout", "")
 	var index: Variant = config.get_value(CRUZ_SECTION, "index", 0)
 	var cell: Variant = config.get_value(CRUZ_SECTION, "cell", NO_CELL)
@@ -159,12 +212,17 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 				if ranks > 0:
 					made.boost_ranks[key] = ranks
 	made.plants = _ids(config.get_value(PLANTAS_SECTION, "known", PackedStringArray())).slice(0, MAX_PLANTS)
+	made.looks = _ids(config.get_value(PINTA_SECTION, "won", PackedStringArray())).slice(0, MAX_LOOKS)
+	made.endings = _ids(config.get_value(FINALES_SECTION, "seen", PackedStringArray())).slice(0, MAX_ENDINGS)
 	var logged: Variant = config.get_value(BITACORA_SECTION, "runs", [])
 	if logged is Array:
 		for raw: Variant in (logged as Array).slice(0, MAX_LOG):
 			var entry: Dictionary = _log_entry(raw)
 			if not entry.is_empty():
 				made.run_log.append(entry)
+	var key_value: Variant = config.get_value(META, "run", 0)
+	made.run_key = key_value if key_value is int else 0
+	made._base = made._fields()
 	return made
 
 
@@ -184,7 +242,13 @@ static func _log_entry(raw: Variant) -> Dictionary:
 			return {}
 	if not d.get("landed") is bool or not d.get("end") is String:
 		return {}
-	return {"number": d["number"], "islands": d["islands"], "days": d["days"], "landed": d["landed"], "end": (d["end"] as String).left(MAX_CAUSE)}
+	var entry: Dictionary = {"number": d["number"], "islands": d["islands"], "days": d["days"], "landed": d["landed"], "end": (d["end"] as String).left(MAX_CAUSE)}
+	# lo-ganado: the ending read, when there was one.
+	if d.get("ending") is String:
+		entry["ending"] = (d["ending"] as String).left(MAX_COUNT_KEY)
+	if d.get("run") is int:
+		entry["run"] = d["run"]
+	return entry
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -211,6 +275,18 @@ func keep_line(es: String, en: String) -> bool:
 	last_line_es = es
 	last_line_en = en
 	return save()
+
+
+## te-conozco: keeps `ids` as the libreta lines read last, each once, up to MAX_READ. Does not save.
+func keep_read(ids: PackedStringArray) -> void:
+	for id: String in ids:
+		if id.is_empty():
+			continue
+		var at: int = read_lines.find(id)
+		if at >= 0:
+			read_lines.remove_at(at)
+		read_lines.append(id)
+	read_lines = read_lines.slice(-MAX_READ)
 
 
 ## la-cruz: whether a cross waits for the next run.
@@ -247,11 +323,67 @@ func keep_win() -> bool:
 	return save()
 
 
+## Saves the profile. What another copy of the game saved since this one read it stays, with this one's
+## changes on top (dos-ventanas, PerfilMerge); this object keeps its own view of a run until `refresh`.
 func save() -> bool:
+	SafeConfig.hold(path)
+	var out: Perfil = self
+	if not _base.is_empty() and (_apart or SafeConfig.stamp(path, _is_ours) != _stamp) and SafeConfig.current(path, _is_ours) != null:
+		_apart = true
+		out = _load(path)
+		if run_key != 0 and out.run_key == run_key and not out._stamp.ends_with(_writer()):
+			_shared_run = run_key
+		PerfilMerge.merge_into(out, self, _base, run_key != 0 and _shared_run == run_key)
+	unsaved = SafeConfig.save(out._to_config(), path, _is_ours, _writer()) != OK
+	if not unsaved:
+		_stamp = SafeConfig.stamp(path, _is_ours)
+		if not _base.is_empty():
+			_base = _fields()
+	SafeConfig.let_go(path)
+	return not unsaved
+
+
+## dos-ventanas: takes in what another copy of the game saved since this profile was read. Nothing when
+## none did, or while this one has something it has not saved.
+func refresh() -> void:
+	var now: String = SafeConfig.stamp(path, _is_ours)
+	if _base.is_empty() or _base != _fields() or now.is_empty() or (now == _stamp and not _apart):
+		return
+	var there := load_from(path)
+	for field: StringName in FIELDS:
+		set(field, there.get(field))
+	_read_file = there._read_file
+	_stamp = there._stamp
+	_apart = false
+	_base = _fields()
+
+
+# Every field a copy of the game may change, by name, as they are now.
+func _fields() -> Dictionary[StringName, Variant]:
+	var now: Dictionary[StringName, Variant] = {}
+	for field: StringName in FIELDS:
+		var value: Variant = get(field)
+		if value is Array or value is Dictionary:
+			value = value.duplicate(true)
+		elif value is PackedStringArray:
+			value = (value as PackedStringArray).duplicate()
+		now[field] = value
+	return now
+
+
+func _writer() -> String:
+	return "%d-%d" % [OS.get_process_id(), get_instance_id()]
+
+
+func _to_config() -> ConfigFile:
 	var config := ConfigFile.new()
 	config.set_value(META, "version", VERSION)
+	if run_key != 0:
+		config.set_value(META, "run", run_key)
 	config.set_value(SECTION, "last_line_es", last_line_es)
 	config.set_value(SECTION, "last_line_en", last_line_en)
+	if not read_lines.is_empty():
+		config.set_value(SECTION, "read", read_lines)
 	if has_cruz():
 		config.set_value(CRUZ_SECTION, "layout", String(cruz_layout))
 		config.set_value(CRUZ_SECTION, "index", cruz_index)
@@ -285,11 +417,16 @@ func save() -> bool:
 		config.set_value(BITACORA_SECTION, "runs", run_log)
 	if not plants.is_empty():
 		config.set_value(PLANTAS_SECTION, "known", plants)
+	if not looks.is_empty():
+		config.set_value(PINTA_SECTION, "won", looks)
+	if not endings.is_empty():
+		config.set_value(FINALES_SECTION, "seen", endings)
 	if puntos > 0 or not boost_ranks.is_empty():
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:
 			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
-	return SafeConfig.save(config, path, _is_ours) == OK
+	SafeConfig.keep_unknown(_read_file, config, SECTIONS)
+	return config
 
 
 ## fruta-roja: adds every id of `ids` not kept yet, up to MAX_PLANTS. Does not save. Returns how
@@ -345,6 +482,7 @@ func chosen() -> Array[StringName]:
 ## los-recuerdos: chooses or puts back keepsake `id` for the next run and saves. A keepsake not
 ## opened, or a third one, changes nothing. Returns whether it is chosen now.
 func toggle_chosen(id: StringName, most: int = 2) -> bool:
+	refresh()
 	var at: int = chosen_keepsakes.find(String(id))
 	if at >= 0:
 		chosen_keepsakes.remove_at(at)
@@ -361,8 +499,24 @@ func toggle_chosen(id: StringName, most: int = 2) -> bool:
 ## the last MAX_LOG. `cause` is what ended this peer's player ("" for one who lived). Does not save.
 func log_run(islands_reached: int, days: int, landed: bool, cause: String) -> void:
 	run_log.push_front({"number": runs, "islands": maxi(islands_reached, 0), "days": maxi(days, 0), "landed": landed, "end": cause.left(MAX_CAUSE)})
+	if run_key != 0:
+		run_log[0]["run"] = run_key
 	if run_log.size() > MAX_LOG:
 		run_log.resize(MAX_LOG)
+
+
+## lo-ganado: this peer's player read ending `id`: the newest run in the log is named after it, and it is
+## kept for good. Saves. Returns whether it is new.
+func keep_ending(id: String) -> bool:
+	if id.is_empty():
+		return false
+	if not run_log.is_empty():
+		run_log[0]["ending"] = id
+	var fresh: bool = not endings.has(id) and endings.size() < MAX_ENDINGS
+	if fresh:
+		endings.append(id)
+	save()
+	return fresh
 
 
 ## la-experiencia: a run of this install ended, `landed` or not, having reached island

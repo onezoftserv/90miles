@@ -22,6 +22,7 @@ signal cut(peer: int, cell: Vector2i)
 const NAME: StringName = &"Trocha"
 const HOST_ID: int = CoopSession.HOST_ID
 const TILE: float = IslandLayout.TILE
+const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 var tuning: TrochaTuning = null
 ## The island's ground (the tide's live ground).
@@ -195,13 +196,22 @@ func receive_cuts(cells: PackedInt32Array) -> void:
 
 
 func _draw() -> void:
-	if tuning == null:
+	if tuning == null or tuning.trail_art == null:
 		return
 	for cell: Vector2i in cut_cells:
-		var origin: Vector2 = Vector2(cell) * TILE
-		draw_rect(Rect2(origin + Vector2(2.0, 2.0), Vector2(TILE - 4.0, TILE - 4.0)), tuning.mud_color)
-		# Two stumps a cell, placed by the cell so every peer draws the same.
-		var a := Vector2(float(posmod(cell.x * 7 + cell.y * 3, 9)) + 3.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0)
-		var b := Vector2(float(posmod(cell.x * 3 + cell.y * 13, 9)) + 3.0, float(posmod(cell.x * 11 + cell.y * 7, 9)) + 3.0)
-		draw_rect(Rect2(origin + a, Vector2(2.0, 2.0)), tuning.stump_color)
-		draw_rect(Rect2(origin + b, Vector2(2.0, 1.0)), tuning.stump_color)
+		draw_texture_rect_region(tuning.trail_art, Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE)), tile_of(cell))
+
+
+## el-golpe-dibujado: `cell`'s part of TrochaTuning.trail_art: its shape by the sides on which the trail
+## goes on, its marks by the cell, so every peer draws the same.
+func tile_of(cell: Vector2i) -> Rect2:
+	return Rect2(Vector2(sides(cell), posmod(cell.x + cell.y, 2)) * TILE, Vector2(TILE, TILE))
+
+
+## The sides of `cell` on which the trail goes on: north 1, east 2, south 4, west 8.
+func sides(cell: Vector2i) -> int:
+	var found: int = 0
+	for index: int in STEPS.size():
+		if cut_cells.has(cell + STEPS[index]):
+			found |= 1 << index
+	return found

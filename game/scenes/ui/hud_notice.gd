@@ -1,7 +1,7 @@
 class_name HudNotice
 extends Control
 ## The refusal line above the selected item's line (inventory-hud "Refused uses", design D1): one
-## short Spanish reason on a HUD panel at 120,306 (400×10) for 2 s, then nothing. No log: a new
+## short Spanish reason on a HUD panel at 120,306 (400×10) for 2 s (longer for a long one), then nothing. No log: a new
 ## line replaces the old one. Between refusals the row shows its resting line, the selected item's
 ## effect line (inventory-hud "Effect line"; damage-feedback design D11), when it has one.
 ## letra-entera: a line longer than the row's GLYPHS shows in two rows, broken at its spaces, the
@@ -13,6 +13,12 @@ extends Control
 ## line over a plain one; one slot here, not a log). A line waits at most WAIT_MAX_S: older news is gone.
 
 const SHOW_S: float = 2.0
+## el-precio-dicho: a line given no time stays SHOW_S, and READ_S_PER_GLYPH more for each glyph past
+## SHORT_GLYPHS: two full rows were gone before a newcomer had read the first. A refusal still up after
+## SHOW_S no longer holds an alert back: the alert covers it.
+const AUTO_S: float = -1.0
+const SHORT_GLYPHS: int = 30
+const READ_S_PER_GLYPH: float = 0.05
 ## el-aviso (Don't Starve Together's spoken refusals, which pop up and fade): a refusal rises into
 ## its row from POP_PX lower, a pixel each POP_STEP_S, and fades out over its last FADE_S. The
 ## resting line neither pops nor fades.
@@ -21,6 +27,9 @@ const POP_STEP_S: float = 1.0 / 30.0
 const FADE_S: float = 0.3
 ## The row's place, as the scene lays it out.
 const ROW_Y: float = 306.0
+## la-ficha-en-grande: how far the row stands over that with large letters, for the taller item line
+## under it.
+const LARGE_RISE_PX: float = 8.0
 ## letra-entera: the glyphs one row holds (400 px of 8 px glyphs) and the most rows a line takes.
 const GLYPHS: int = 50
 const ROWS_MAX: int = 2
@@ -53,17 +62,26 @@ var _waited_s: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A two-row refusal reaches over the foot of the panel that was refused (the set-piece panel).
+	z_index = 1
 	# en-la-mala: the row ends a line before a writer reads it in the same frame, so a standing
 	# warning's writer sees the row free on the frame its line ends (RaidWarning).
 	process_priority = -10
 	clear()
 
 
-## Shows `text` for `seconds` at `priority` (a refusal unless told): at once over a line of the same or
-## lower priority, else after it (en-la-mala).
-func show_line(text: String, seconds: float = SHOW_S, priority: Priority = Priority.REFUSAL) -> void:
+## el-precio-dicho: how long `text` stays when nobody says.
+static func read_s(text: String) -> float:
+	return SHOW_S + READ_S_PER_GLYPH * maxi(text.length() - SHORT_GLYPHS, 0)
+
+
+## Shows `text` for `seconds` (AUTO_S: as long as it takes to read) at `priority` (a refusal unless
+## told): at once over a line of the same or lower priority, else after it (en-la-mala).
+func show_line(text: String, seconds: float = AUTO_S, priority: Priority = Priority.REFUSAL) -> void:
+	if seconds == AUTO_S:
+		seconds = read_s(text)
 	var on_show: bool = _left_s > 0.0
-	if on_show and priority < _priority:
+	if on_show and priority < _priority and not (priority == Priority.ALERT and _yields()):
 		_wait(text, seconds, priority)
 		return
 	if on_show and priority > _priority and not _text.is_empty():
@@ -76,9 +94,17 @@ func shown_text() -> String:
 	return _text if panel.visible and _left_s > 0.0 else ""
 
 
-## en-la-mala: the priority of the line on show, or -1 (nothing, or the resting line).
+## en-la-mala: the priority of the line on show, or -1 (nothing, or the resting line). A refusal that
+## yields counts as news, so a standing warning's writer sees it may cover it (el-precio-dicho).
 func shown_priority() -> int:
-	return _priority if _left_s > 0.0 else -1
+	if _left_s <= 0.0:
+		return -1
+	return Priority.NEWS if _yields() else _priority
+
+
+# el-precio-dicho: whether the line on show is a refusal that has had its SHOW_S: an alert covers it.
+func _yields() -> bool:
+	return _priority == Priority.REFUSAL and _up_s >= SHOW_S
 
 
 ## en-la-mala: the line waiting for the row, or "".
@@ -122,7 +148,7 @@ func rows() -> int:
 
 ## letra-entera: `text` as the row shows it: broken at its spaces into rows of GLYPHS, at most ROWS_MAX.
 static func rows_of(text: String) -> PackedStringArray:
-	return HudStyle.wrap(text, GLYPHS).slice(0, ROWS_MAX)
+	return Letra.wrap(text, GLYPHS * HudStyle.GLYPH_PX).slice(0, ROWS_MAX)
 
 
 ## Drops the line on show; a waiting line shows next, else the resting line comes back.
@@ -183,7 +209,8 @@ func _process(delta: float) -> void:
 		return
 	_left_s -= delta
 	_up_s += delta
-	if _left_s <= 0.0:
+	var alert_waits: bool = not _waiting_text.is_empty() and _waiting_priority == Priority.ALERT
+	if _left_s <= 0.0 or (alert_waits and _yields()):
 		clear()
 	else:
 		_place()
@@ -207,11 +234,12 @@ func fade() -> float:
 func _place() -> void:
 	var dy: float = pop_px()
 	# letra-entera: a second row grows the window up, keeping its bottom where one row's is.
-	var grow: float = HudStyle.ROW_PX * (_rows - 1)
+	var tall: float = Letra.row_px() * _rows
+	var grow: float = tall - HudStyle.ROW_PX + (LARGE_RISE_PX if Letra.is_large() else 0.0)
 	panel.position.y = ROW_Y - grow + dy
 	line.position.y = ROW_Y - grow + dy
-	panel.size.y = HudStyle.ROW_PX * _rows
-	line.size.y = HudStyle.ROW_PX * _rows
+	panel.size.y = tall
+	line.size.y = tall
 	var alpha: float = fade()
 	panel.modulate.a = alpha
 	line.modulate.a = alpha
@@ -221,6 +249,7 @@ func _set_text(text: String) -> void:
 	_text = text
 	var broken: PackedStringArray = rows_of(text)
 	_rows = maxi(broken.size(), 1)
+	Letra.dress(line)
 	line.text = "\n".join(broken)
 
 

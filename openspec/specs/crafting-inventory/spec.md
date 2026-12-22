@@ -1300,7 +1300,7 @@ A found page with a `while_flag` SHALL be laid only on islands that load while t
 - **THEN** the page lies beside island 4's point, island 3 having loaded before the flag was set
 
 ### Requirement: Yunior's errands lie where he travels
-While Yunior travels with the party (`companion_yunior_alive`), the run SHALL lay the solar charger (`cargador_solar`) beside the flotsam line from island 3 on and his uncle's watch (`reloj_del_tio`) beside an empty raft from island 4 on, each on one island of the run, by "A found page that waits for a run flag". Both are oddities that never appear as random loot, worth 3 and 4 in trade, and kept when their carrier goes overboard. Solo: the one player finds both.
+While Yunior travels with the party (`companion_yunior_alive`), the run SHALL lay the solar charger (`cargador_solar`) beside the flotsam line from island 3 on and his uncle's watch (`reloj_del_tio`) beside an empty raft from island 4 on, each on one island of the run, by "A found page that waits for a run flag". The watch may instead be on the drowned man of the shipwreck reef, who has it only while the run has not given it out: a page that lays an item, and the drowned man giving the watch, SHALL leave the run flag `found_page:<item>`, and an item whose flag was set otherwise SHALL be laid by no page. Both are oddities that never appear as random loot, worth 3 and 4 in trade, and kept when their carrier goes overboard. Solo: the one player finds both.
 
 #### Scenario: Solo, not before he joins
 - **GIVEN** one offline player who never meets Yunior
@@ -1321,6 +1321,11 @@ While Yunior travels with the party (`companion_yunior_alive`), the run SHALL la
 - **GIVEN** the charger laid on island 3 and the watch on island 4, with Yunior in the party
 - **WHEN** a restart sends the party back to island 3
 - **THEN** the charger lies beside its flotsam line again, and no watch
+
+#### Scenario: Solo, one watch a run
+- **GIVEN** one offline player with Yunior who took the watch from the drowned man
+- **WHEN** they reach a later island with an empty raft
+- **THEN** no watch lies there; and had an empty raft given it first, the drowned man would have had only his letters
 
 ### Requirement: A snare catches a hutía
 The snare SHALL list the hutía after the land crab among the creatures it catches, so a hutía that came within reach of a set snare during the night can be the dawn's catch on the same odds, hold and wear as a crab. A snare that noted both catches one of them. The net SHALL keep catching crabs only. Taking raw hutía out of a trap SHALL be Pesca practice for a trap's catch. Solo: one offline player sets, waits and takes it alone.
@@ -1494,7 +1499,7 @@ An effect that names a limit SHALL fire at most once a day, once a run, or once 
 - **THEN** they gain 5 morale on day 1 and 5 on day 2
 
 ### Requirement: The botija
-The botija (`botija`) SHALL be an item, the fuel jug with nothing left in it (`docs/ITEMS.md` "Oddities"; the old *son* groups blew their bass into a botija, `docs/LORE.md` §8). Its one use is to play it: 20 s, only within 2 tiles of a lit fire, never spent. When the use ends, every living player within 5 tiles of the one who played it gains 5 morale, once a day for each of them; when a Músico is among those players, each of them gains 5 more, also once a day. The note is a noise of 8 tiles at the player, heard by the patrol and the creatures by their own noise rules and by every peer as the botija's sound, so playing it again on the same day still sounds and gives no morale. Without a lit fire within 2 tiles the use is refused with the fire line. It plays no tune. With exactly 1 player, offline, the lone player gains the 5 (and the Músico's 5 when they are the Músico) once a day. ITEMS.md's "+5 more with the cassette present" is not built: there is no cassette.
+The botija (`botija`) SHALL be an item, the fuel jug with nothing left in it (`docs/ITEMS.md` "Oddities"; the old *son* groups blew their bass into a botija, `docs/LORE.md` §8). Its one use is to play it: 20 s, only within 2 tiles of a lit fire, never spent. When the use ends, every living player within 5 tiles of the one who played it gains 5 morale, once a day for each of them; when one of those players plays songs (a Músico, or whoever carries the *Casete de son*), each of them gains 5 more, also once a day. The note is a noise of 8 tiles at the player, heard by the patrol and the creatures by their own noise rules and by every peer as the botija's sound, so playing it again on the same day still sounds and gives no morale. Without a lit fire within 2 tiles the use is refused with the fire line. It plays no tune. With exactly 1 player, offline, the lone player gains the 5 (and the songs' 5 when they are the Músico or carry the cassette) once a day.
 
 #### Scenario: Solo, a note at the fire
 - **GIVEN** one offline player at morale 50 holding a botija, a lit fire 1 tile away, on day 1
@@ -1520,6 +1525,11 @@ The botija (`botija`) SHALL be an item, the fuel jug with nothing left in it (`d
 - **GIVEN** a host whose background is the Músico and a client 3 tiles away, a lit fire beside the client
 - **WHEN** the client plays the botija
 - **THEN** both gain 10 morale; played again that day, neither gains any
+
+#### Scenario: With the cassette and no Músico
+- **GIVEN** one offline player at morale 40, a Pescador with the *Casete de son* and a botija, a lit fire 1 tile away
+- **WHEN** they play the botija
+- **THEN** their morale is 50
 
 ### Requirement: A meter effect for the players nearby
 An effect that adds to a meter and names the players nearby as its target SHALL land on every living player within its radius (in tiles) of the player whose action it is, that player included, on the host. Each of them claims the effect's limit on their own, so a limited effect skips only those who already claimed it. The effect's conditions SHALL hold for each player it lands on, read with those players as the party: a party-scoped background condition holds when one of them has that background. A body in no session is the only player nearby. With exactly 1 player the effect lands on that player alone.
@@ -1898,7 +1908,7 @@ Gull feathers (`plumas`, `docs/ITEMS.md` Materials: "Plumas de gaviota", "Gull f
 - One feather SHALL stand for the one tinder that the fogata (3 driftwood + 1 tinder), the fogatica (2 driftwood + 1 tinder) and the raft's tin stove (1 driftwood + 1 tinder) ask for, exactly as one dry grass does.
 - A player carrying both feathers and dry grass spends whichever comes first in their strip.
 - A feather SHALL stack to 10 and weigh 0.1. It has no use of its own, no harvest hold and no risk.
-- Its text SHALL say, in the Cuban voice, that it lights but stinks: "Plumas de gaviota del farallón, secas y livianitas. Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." ("Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burnt-feather stink off you.")
+- Its text SHALL say, in the Cuban voice, that it lights but stinks: "Plumas de gaviota del farallón, secas y livianitas. Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." ("Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burned-feather stink off you.")
 - It SHALL have its own 16×16 icon (art-pass "Item icons" and "Item icons read at a glance").
 
 A lone player lights fires with feathers as a party does.
@@ -2099,3 +2109,97 @@ Raw food in a pot or on the roasting sticks when their fire goes for good, and b
 - **GIVEN** one offline player whose pot holds a rotten raw fish and a swig of rum
 - **WHEN** the fogatica dies
 - **THEN** the fish on the ground is still rotten and the rum has one swig
+
+### Requirement: The solar charger in the sun
+The solar charger SHALL have one use, *Cargar*: 10 seconds, by day (08:00 to 18:00) under a clear sky, which gives +6 morale to every living player within 5 tiles, the user included, once a day each. It is never spent and makes no noise. At any other hour or under any other sky the use SHALL be refused with a line that says it wants the sun. One player offline: the same.
+
+#### Scenario: Solo, a clear morning
+- **GIVEN** one offline player with the charger at 50 morale, by day under a clear sky
+- **WHEN** they use it twice
+- **THEN** their morale is 56 and the charger is still in the bag
+
+#### Scenario: No sun
+- **GIVEN** the same player at night, or by day under a squall
+- **WHEN** they try to use it
+- **THEN** nothing happens and the line says it charges by day under a clear sky
+
+### Requirement: The old baseball
+The old baseball (`pelota`) SHALL be a thrown weapon of 8 damage and 6 tiles of reach. Used ("Tirar", 3 s) it SHALL give 5 Ánimo to every living player within 5 tiles of its user, the user included, once a day each, and is not spent. It MAY lie by the reef's empty raft (40%) and by the blue raft beside the freighter (60%), laid after everything else on dice of its own. Solo: one offline player is lifted by tossing it up alone.
+
+#### Scenario: Tossed up alone
+- **GIVEN** a lone player, offline, with the ball
+- **WHEN** they toss it up twice the same day
+- **THEN** they gain 5 Ánimo once and still hold the ball
+
+### Requirement: Wreck oddities
+The content SHALL hold the GPS, the boxed cigars, the old newspaper, the hand pump and the freighter's log, each found in at least one place of a run, laid after every other find by its own dice. A cigar SHALL need a lit fire near, give +15 Ánimo and send up a puff the patrol boat sees by the rule it sees a fire's smoke by, once. A newspaper sheet SHALL serve as tinder, and reading one SHALL give +5 Ánimo the first time and spend no sheet.
+
+#### Scenario: Solo, a cigar by the shore by day
+- **GIVEN** one offline player beside a fire, four tiles from the water by day, with the patrol boat in sight
+- **WHEN** they smoke a cigar
+- **THEN** their Ánimo rises by 15 and the boat goes to look at the smoke
+
+### Requirement: The signed baseball
+The keepsake *Pelota firmada* (`pelota_firmada`) SHALL have one use, to throw it: 3 s, never spent. Every living player within 8 tiles of the thrower, the thrower included, gains 10 Ánimo, once a day for each of them. The throw is a noise of 4 tiles heard on every screen, so a second throw the same day still sounds and gives nothing. Solo alternative: with exactly 1 player, offline, the thrower gains the 10.
+
+#### Scenario: Solo, twice in a day
+- **GIVEN** one offline player at Ánimo 40 with the ball
+- **WHEN** they throw it twice on one day
+- **THEN** their Ánimo is 50 and the ball is still in the bag
+
+### Requirement: The other four background recipes are taught
+The run SHALL lay four found pages, one for each other background recipe: the clinic's prescription (suero casero) by the flotsam line from island 4, the teacher's notebook (agua de sereno) by the limestone cave from island 4, the songbook (maracas de coco) by the palm grove from island 4, and the reservist's manual (pala de campaña) by the empty raft from island 5, each also by a point every storm key has. Each teaches its recipe in a 2 s read and stays in the bag. Solo the same.
+
+#### Scenario: A lone Pescador reads the songbook
+- **GIVEN** one offline player who is the Pescador, carrying the songbook
+- **WHEN** they read it
+- **THEN** the notice row reads "Aprendiste: Maracas de coco", the bench lists the maracas, and the songbook is still in the bag
+
+#### Scenario: A solo run lays all four
+- **GIVEN** one offline player
+- **WHEN** they reach the sandbar, the coast cay, the mangrove, the lighthouse key and then the storm key, or a reef with no cave
+- **THEN** by island 5 each page has lain once, within 6 tiles of its point, where they can walk, on no island before its own
+
+### Requirement: Stirring an item into another
+An item use MAY have the action *Batir* (`MIX`): the item is stirred into something its conditions ask for, and its effects make the result. Such a use SHALL run like any other use (its conditions, its hold, its effects, spending the item) and SHALL be named *Batir* / *Stir* on the HUD and the item card. The same with one player offline.
+
+#### Scenario: The verb is named
+- **GIVEN** an item whose use is *Batir*
+- **WHEN** a player looks at it in the inventory, in Spanish or in English
+- **THEN** the use reads *Batir* or *Stir*
+
+#### Scenario: No bench needed
+- **GIVEN** one offline player on the shipwreck reef, which has no workbench, with a sugar and a rain cup
+- **WHEN** they use the sugar's *Batir*
+- **THEN** it makes a milordo
+
+#### Scenario: Refused for the ordinary reasons
+- **GIVEN** one offline player with a sugar and no rain cup
+- **WHEN** they try the sugar's *Batir*
+- **THEN** it is refused as any use whose condition fails, and the sugar stays
+
+### Requirement: A full bag says so
+Over a thing that would put an item in the player's bag, the prompt SHALL add a row while the bag has no room for it: "No te cabe: suelta algo." for the slots, "Pesa mucho: suelta algo." for the weight. Clean water drawn in cups (a well, the quarry's pit, a rain catcher, a still) is then drunk on the spot by a thirsty player, with the cup's effect and one cup spent, and the row says "No te cabe: lo bebes aquí."; the pool's never is. One offline player is the same.
+
+#### Scenario: Solo with every slot taken
+- **GIVEN** one offline player with no free slot beside a rope on the ground
+- **WHEN** the prompt is drawn, then they press
+- **THEN** it reads "No te cabe: suelta algo." under the rope's name, and the rope stays where it lies
+
+#### Scenario: Solo dying of thirst at the well
+- **GIVEN** one offline player with no free slot and thirst 40 at the lighthouse well
+- **WHEN** they hold interact
+- **THEN** their thirst is 70, no cup is in the bag and the bucket has gone down
+
+#### Scenario: The pool is not for that
+- **GIVEN** one offline player with no free slot and thirst 10 at the hotel's pool
+- **WHEN** they hold interact
+- **THEN** nothing is drawn and nothing is drunk
+
+### Requirement: A page among the roots
+A found page whose point of interest has no free dry cell within 3 tiles SHALL be laid on the nearest free cell a player can walk to of dry ground or mangrove roots. A page with dry ground that near is laid as before. The same with exactly 1 player, offline.
+
+#### Scenario: Solo reads the menu by the boat
+- **GIVEN** one offline player on the mangrove cay, run seed 3
+- **WHEN** they walk to the sunk tour boat
+- **THEN** its menu lies within 3 tiles of it and can be picked up

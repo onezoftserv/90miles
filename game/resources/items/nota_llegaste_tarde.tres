@@ -18,15 +18,15 @@ id = &"decomisado"
 heading_es = "Acta de decomiso"
 heading_en = "Seizure notice"
 body_es = "Contenido: DECOMISADO. Motivo: tesoro sin factura. Para reclamar, traiga el carné, tres fotos y el tesoro. Oficina cerrada; vuelvo el jueves."
-body_en = "Contents: DECOMISADO. Reason: treasure without a receipt. To file a claim, bring your carné, three photos and the treasure. Office closed; back on Thursday."
+body_en = "Contents: CONFISCATED. Reason: treasure without a receipt. To file a claim, bring your carné, three photos and the treasure. Office closed; back on Thursday."
 
 [sub_resource type="Resource" id="Resource_la_cola"]
 script = ExtResource("2_entry")
 id = &"la_cola"
 heading_es = "¿Quién es el último?"
-heading_en = "Who's last in the cola?"
+heading_en = "Who's last in line?"
 body_es = "Pa'l tesoro hubo cola. Yo marqué, me fui a resolver una cosa y cuando volví ya no había ni cola. Ahora voy a marcar en otra. Vuelvo el jueves."
-body_en = "There was a cola for the treasure. I marked my place, went off to resolver something, and when I got back there wasn't even a cola. Now I'm off to mark my place in another one. Back on Thursday."
+body_en = "There was a line for the treasure. I marked my place, went off to resolver something, and when I got back there wasn't even a line. Now I'm off to mark my place in another one. Back on Thursday."
 
 [sub_resource type="Resource" id="Resource_ni_el_norte"]
 script = ExtResource("2_entry")

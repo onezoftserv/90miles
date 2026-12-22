@@ -1,0 +1,181 @@
+extends GutTest
+## dos-ventanas: two copies of the game open on one computer share the profile and the settings, and
+## neither wipes what the other saved. One install; a solo run in each window, or one run played by both.
+
+var _path: String
+
+
+func before_each() -> void:
+	_path = UserTmp.path("test_dos_ventanas.cfg")
+	_forget()
+
+
+func after_each() -> void:
+	_forget()
+
+
+func _forget() -> void:
+	for end: String in SafeConfig.ALL_ENDS:
+		if FileAccess.file_exists(_path + end):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(_path + end))
+	SafeConfig.let_go(_path)
+
+
+func _start() -> void:
+	var perfil := Perfil.new(_path)
+	perfil.runs = 4
+	perfil.puntos = 5
+	perfil.album_seen = ["cangrejo"]
+	perfil.counts = {"route_raft": 2}
+	perfil.carried_xp = {0: 10}
+	perfil.experiencia_level = 2
+	assert_true(perfil.save())
+
+
+# A run's end as the keepers write it, in their order.
+func _end_run(perfil: Perfil, seed_value: int, islands: int, seen: String) -> void:
+	perfil.run_key = seed_value
+	perfil.keep_line("línea %s" % seen, "line %s" % seen)
+	perfil.keep_run(false, islands)
+	perfil.add_count("route_raft")
+	perfil.carried_xp[0] = perfil.carried_xp.get(0, 0) + islands
+	perfil.log_run(islands, 2, false, seen)
+	Puntos.earn(perfil, islands)
+	perfil.save()
+	perfil.keep_seen(StringName(seen))
+
+
+func test_two_solo_runs_at_once_both_count() -> void:
+	_start()
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	_end_run(one, 11, 2, "medusa")
+	_end_run(two, 22, 3, "tiburon")
+	var kept := Perfil.load_from(_path)
+	assert_eq(kept.runs, 6)
+	assert_eq(kept.puntos, 10)
+	assert_eq(kept.counts["route_raft"], 4)
+	assert_eq(kept.carried_xp[0], 15)
+	assert_eq(kept.experiencia_level, 4)
+	assert_eq(kept.best_island, 3)
+	assert_eq(Array(kept.album_seen), ["cangrejo", "medusa", "tiburon"])
+	assert_eq(kept.run_log.map(func(e: Dictionary) -> String: return e["end"]), ["tiburon", "medusa"])
+	assert_eq(kept.run_log.map(func(e: Dictionary) -> int: return e["number"]), [6, 5])
+
+
+func test_one_run_played_in_both_windows_counts_once() -> void:
+	_start()
+	var host := Perfil.load_from(_path)
+	var client := Perfil.load_from(_path)
+	_end_run(host, 11, 3, "medusa")
+	_end_run(client, 11, 3, "tiburon")
+	client.keep_ending("final")
+	_check_shared()
+
+
+func test_one_run_closed_by_both_windows_at_the_same_moment_counts_once() -> void:
+	_start()
+	var host := Perfil.load_from(_path)
+	var client := Perfil.load_from(_path)
+	for perfil: Perfil in [host, client]:
+		perfil.run_key = 11
+		perfil.keep_line("a", "b")
+	client.keep_run(false, 3)
+	host.keep_run(false, 3)
+	for perfil: Perfil in [host, client]:
+		perfil.add_count("route_raft")
+		perfil.log_run(3, 2, false, "sed")
+		Puntos.earn(perfil, 3)
+		perfil.keep_seen(&"medusa")
+	client.keep_seen(&"tiburon")
+	host.keep_ending("final")
+	_check_shared()
+
+
+func _check_shared() -> void:
+	var kept := Perfil.load_from(_path)
+	assert_eq(kept.runs, 5)
+	assert_eq(kept.puntos, 8)
+	assert_eq(kept.counts["route_raft"], 3)
+	assert_eq(kept.experiencia_level, 3)
+	assert_eq(kept.run_log.size(), 1)
+	assert_eq(kept.run_log[0]["ending"], "final")
+	assert_eq(Array(kept.album_seen), ["cangrejo", "medusa", "tiburon"], "what either saw")
+
+
+func test_points_are_spent_once() -> void:
+	_start()
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	var boost: StringName = Puntos.tuning().boosts[0]
+	one.puntos = Puntos.tuning().cost[boost]
+	one.save()
+	two.refresh()
+	assert_true(Puntos.buy(one, boost))
+	assert_false(Puntos.buy(two, boost), "the other window spent them")
+	assert_eq(Perfil.load_from(_path).puntos, 0)
+	assert_true(Puntos.refund(two, boost))
+	assert_eq(Perfil.load_from(_path).puntos, Puntos.tuning().cost[boost])
+	assert_true(Perfil.load_from(_path).boost_ranks.is_empty())
+
+
+func test_a_keepsake_put_back_stays_back() -> void:
+	var first := Perfil.new(_path)
+	first.keepsakes = ["medalla", "foto"]
+	first.chosen_keepsakes = ["medalla"]
+	assert_true(first.save())
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	two.keep_seen(&"cangrejo")
+	assert_false(one.toggle_chosen(&"medalla"))
+	assert_true(two.toggle_chosen(&"foto"))
+	assert_eq(Array(Perfil.load_from(_path).chosen_keepsakes), ["foto"])
+
+
+func test_a_broken_file_never_takes_from_what_this_window_holds() -> void:
+	_start()
+	var perfil := Perfil.load_from(_path)
+	perfil.keep_run(false, 2)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
+	file.store_string("")
+	file.close()
+	perfil.keep_run(false, 2)
+	assert_eq(Perfil.load_from(_path).runs, 6)
+
+
+func test_settings_changed_in_each_window_both_stay() -> void:
+	var first := GameSettings.load_from(_path)
+	first.keys = {&"run": "k70"}
+	assert_eq(first.save(), OK)
+	var one := GameSettings.load_from(_path)
+	var two := GameSettings.load_from(_path)
+	one.volume = 3
+	one.keys = {}
+	assert_eq(one.save(), OK)
+	two.player_name = "Yuni"
+	assert_eq(two.save(), OK)
+	two.fullscreen = true
+	assert_eq(two.save(), OK)
+	var kept := GameSettings.load_from(_path)
+	assert_eq(kept.volume, 3)
+	assert_eq(kept.player_name, "Yuni")
+	assert_true(kept.fullscreen)
+	assert_true(kept.keys.is_empty())
+	assert_eq(kept.identity.id, first.identity.id)
+
+
+func test_a_turn_left_by_a_dead_game_is_taken_over() -> void:
+	_start()
+	SafeConfig.hold(_path)
+	var perfil := Perfil.load_from(_path)
+	assert_eq(perfil.puntos, 5)
+	assert_true(perfil.keep_seen(&"medusa"))
+	assert_false(DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(_path + SafeConfig.LOCK)))
+
+
+func test_every_kept_field_is_named() -> void:
+	var apart: Array[String] = ["path", "unsaved"]
+	for property: Dictionary in Perfil.new(_path).get_property_list():
+		var field: String = property["name"]
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not field.begins_with("_") and not apart.has(field):
+			assert_has(Perfil.FIELDS, StringName(field))

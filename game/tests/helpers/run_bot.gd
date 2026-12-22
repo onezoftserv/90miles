@@ -106,6 +106,7 @@ const GROUND_TASKS: Array[StringName] = [&"still", &"fire", &"fish", &"dig"]
 const DEADLINE_S: float = 7200.0
 ## A task that takes longer than this is dropped and its target is not tried again on this island.
 const TASK_LIMIT_S: float = 240.0
+const EXPLORE_SPARE_S: float = 10.0
 ## At sea (the attentive rider of tests/unit/test_crossing_balance.gd, with odds).
 const LOOK_AHEAD_S: float = 4.0
 const ANSWER_S: float = 2.5
@@ -143,6 +144,7 @@ const RED_THIRST: float = 20.0
 const RED_HUNGER: float = 15.0
 ## The novice explores in blocks of this many tiles a side.
 const BLOCK_TILES: int = 10
+const PATCH_TILES: int = 4
 ## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
 ## stand-up once a crossing, and 25% less raft damage).
 const META_KEEPSAKES: Array[StringName] = [&"medalla_caridad", &"nudo_pescador"]
@@ -192,6 +194,8 @@ class Agent extends RefCounted:
 	var goal: Vector2 = Vector2.ZERO
 	var path: Array[Vector2] = []
 	var task_s: float = 0.0
+	## A walk into a block nobody has walked is given up after this many seconds (0: no such walk).
+	var explore_limit_s: float = 0.0
 	var hold_s: float = 0.0
 	## The game second until which a drink that could not be had is not tried for again mid-task.
 	var dry_until_s: float = 0.0
@@ -307,6 +311,12 @@ var frame_every_s: float = 0.0
 var hold_end_frames: int = 0
 
 var shell: GameShell
+## aguante: a shell to play in, on its title or its summary, instead of one made for this run. The
+## bot starts the run as that screen does and leaves the shell as the run left it.
+var lent_shell: GameShell = null
+## aguante: halfway through this crossing (1 the first) the bot stops and leaves the run under way
+## (0: never).
+var quit_crossing: int = 0
 var session: CoopSession
 var sky: WorldSky
 var agents: Array[Agent] = []
@@ -353,6 +363,8 @@ var _entered_id: int = 0
 # The novice's knowledge of the island it stands on: nodes seen, blocks walked, and when it last looked.
 var _known: Dictionary[int, bool] = {}
 var _walked: Dictionary[Vector2i, bool] = {}
+## el-novato: the patches of PATCH_TILES cells the bot has had in sight on this island.
+var _sighted: Dictionary[Vector2i, bool] = {}
 var _looked_at_s: float = -100.0
 var _skipped_at_s: float = -100.0
 var _stopped: bool = false
@@ -386,6 +398,8 @@ var _ducks: int = 0
 # el-dron: each far island's drone as last read (keeper instance id -> passes, waves seen). No bot rule
 # waves (design D11): the counts show it flew.
 var _drones: Dictionary[int, Vector2i] = {}
+## la-avioneta: per plane keeper, its passes and whether it saw the party.
+var _planes: Dictionary[int, Vector2i] = {}
 # el-concurso: each rocky key's radio contest as last read (keeper instance id -> shows aired, calls
 # won). No bot rule calls (design D11): the counts show it aired.
 var _contests: Dictionary[int, Vector2i] = {}
@@ -532,18 +546,28 @@ func _start() -> void:
 	seed(run_seed)
 	_dice.seed = hash([run_seed, "run-bot", int(policy), players])
 	_settings_path = UserTmp.path("run_bot_%d_%d_%d.cfg" % [run_seed, int(policy), players])
-	var config := ConfigFile.new()
-	config.set_value("player", "name", "Yuni")
-	config.set_value("player", "name_asked", true)
-	config.set_value("display", "fullscreen", false)
-	config.save(_settings_path)
-	var perfil: Perfil = _meta_profile()
-	shell = SHELL_SCENE.instantiate() as GameShell
-	shell.settings_path = _settings_path
-	_host.add_child(shell)
+	var perfil: Perfil = null
+	if lent_shell != null:
+		shell = lent_shell
+	else:
+		var config := ConfigFile.new()
+		config.set_value("player", "name", "Yuni")
+		config.set_value("player", "name_asked", true)
+		config.set_value("display", "fullscreen", false)
+		config.save(_settings_path)
+		perfil = _meta_profile()
+		shell = SHELL_SCENE.instantiate() as GameShell
+		shell.settings_path = _settings_path
+		_host.add_child(shell)
 	shell.seed_source = func() -> int: return run_seed
 	shell.clock = func() -> float: return game_s
-	(shell.screen as TitleScreen).solo_requested.emit()
+	if shell.screen is SummaryScreen:
+		(shell.screen as SummaryScreen).restart_requested.emit()
+	elif (shell.screen as TitleScreen).go_on.visible:
+		# la-pausa-larga: a lent shell that keeps its runs goes on with the one it has.
+		(shell.screen as TitleScreen).go_on_requested.emit()
+	else:
+		(shell.screen as TitleScreen).solo_requested.emit()
 	WeatherManager.stop()
 	sky = WeatherManager.sky
 	sky.weather.set(&"_rng", _seeded("weather"))
@@ -666,12 +690,14 @@ func _finish() -> void:
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"food": _food_counts.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
 
 func _end() -> void:
+	if lent_shell != null:
+		return
 	if is_instance_valid(shell):
 		shell.back_to_title()
 		shell.queue_free()
@@ -742,6 +768,22 @@ func _step() -> void:
 		if _drones.get(drone.get_instance_id(), Vector2i.ZERO) != drone_counts:
 			_note("drone passes %d seen %d" % [drone_counts.x, drone_counts.y])
 		_drones[drone.get_instance_id()] = drone_counts
+	# las-noventa-millas: the last tide over the final bar, whose clock the paused tree holds. Without
+	# it a loose raft there never floated off and the bar stood for good (el-novato, 2026-12-22).
+	var tide := TideKeeper.of(session)
+	if tide != null and not tide.is_queued_for_deletion():
+		var stood: int = tide.bar_step
+		tide.advance_bar(delta)
+		if tide.bar_step != stood:
+			_note("the bar floods, step %d of %d" % [tide.bar_step, tide.bar_steps()])
+	# la-avioneta: the patrol plane over a mid or far island, stepped the same way; the bot does not hide.
+	var plane := AvionetaKeeper.of(session)
+	if plane != null and not plane.is_queued_for_deletion():
+		plane.step(delta)
+		var plane_counts := Vector2i(plane.passes, 1 if plane.seen else 0)
+		if _planes.get(plane.get_instance_id(), Vector2i.ZERO) != plane_counts:
+			_note("plane passes %d seen %d" % [plane_counts.x, plane_counts.y])
+		_planes[plane.get_instance_id()] = plane_counts
 	# el-concurso: the radio contest at El Loco's cave, stepped the same way; the bot never calls.
 	var contest := ConcursoKeeper.of(session)
 	if contest != null and not contest.is_queued_for_deletion():
@@ -954,6 +996,9 @@ func _enter_island() -> void:
 			# el-manglar: the roots halve the walk, so a way through them costs what it takes.
 			elif MovementModel.ground_factor(ground) < 1.0:
 				_land.set_point_weight_scale(cell, 1.0 / MovementModel.ground_factor(ground))
+			# el-casco-por-dentro: a rotten plate is crossed crouched, so it costs what that takes.
+			elif ground == DataEnums.Terrain.ROTTEN_DECK:
+				_land.set_point_weight_scale(cell, MovementModel.WALK_SPEED / MovementModel.CROUCH_SPEED)
 	_dry = AStarGrid2D.new()
 	_dry.region = _land.region
 	_dry.cell_size = Vector2.ONE
@@ -970,6 +1015,7 @@ func _enter_island() -> void:
 	_bad.clear()
 	_known.clear()
 	_walked.clear()
+	_sighted.clear()
 	_looked_at_s = -100.0
 	_pinchers.clear()
 	_pinchers_at = -100
@@ -2147,6 +2193,7 @@ func _begin_pickup(agent: Agent, item: WorldItem) -> void:
 
 func _begin_wait(agent: Agent, at: Vector2, seconds: float) -> void:
 	agent.task = &"wait"
+	agent.explore_limit_s = 0.0
 	agent.target = null
 	agent.goal = at
 	agent.task_s = 0.0
@@ -2237,6 +2284,14 @@ func _run_task(agent: Agent) -> void:
 		_clear(agent)
 		return
 	if agent.task == &"shallows" and not _raid_on() and not _hunted(body):
+		_clear(agent)
+		return
+	# el-novato: something it steps away from can stand by the very cell it walks to. A novice stepped up
+	# and back there for five minutes, until it died of thirst; now it leaves that corner unwalked.
+	if agent.task == &"wait" and agent.explore_limit_s > 0.0 and not agent.arrived and agent.task_s > agent.explore_limit_s:
+		_walked[_block(_cell(agent.goal))] = true
+		_sighted[_patch(_cell(agent.goal))] = true
+		_note("peer %d: leaves %s unexplored" % [agent.peer, _cell(agent.goal)])
 		_clear(agent)
 		return
 	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover" and agent.task != &"lie_low" and agent.task != &"shelter":
@@ -2556,12 +2611,21 @@ func _walk(agent: Agent) -> bool:
 	var push_px: Vector2 = StormExposure.push(body.climate, session.terrain, _cell(body.global_position), body.storm_out_in_it()) * dt * TILE
 	var to: Vector2 = agent.path[0] - body.global_position - push_px
 	var exhausted: bool = body.meters.energy <= MovementModel.EXHAUSTED_EPSILON
-	var crouch: bool = agent.sneaking and not exhausted
+	var crouch: bool = (agent.sneaking or _on_rotten_deck(agent)) and not exhausted
 	var run: bool = agent.running and not exhausted and not crouch
 	var speed: float = (MovementModel.CRAWL_SPEED if exhausted else (MovementModel.CROUCH_SPEED if crouch else (MovementModel.RUN_SPEED if run else MovementModel.WALK_SPEED))) * body.meters.speed_factor()
 	var stride_px: float = maxf(speed * dt * TILE, 0.001)
 	body.intent = MoveIntent.create(to / stride_px if to.length() < stride_px else to.normalized(), run, crouch, false)
 	return false
+
+
+# el-casco-por-dentro: whether the next step is on the wreck's rotten plates, which every policy but the
+# novice (and the idle bot) crosses crouched, as the warning by them says.
+func _on_rotten_deck(agent: Agent) -> bool:
+	if policy == Policy.NOVICE or policy == Policy.IDLE:
+		return false
+	const ROTTEN: DataEnums.Terrain = DataEnums.Terrain.ROTTEN_DECK
+	return session.terrain.terrain_at(_cell(agent.body.global_position)) == ROTTEN or session.terrain.terrain_at(_cell(agent.path[0])) == ROTTEN
 
 
 func _path(from: Vector2, to: Vector2, energy: float = 100.0) -> Array[Vector2]:
@@ -3804,6 +3868,15 @@ func _drone_report() -> Dictionary:
 	return out
 
 
+# la-avioneta: the run's patrol planes: how many stays had one, its passes and the parties it saw.
+func _plane_report() -> Dictionary:
+	var out: Dictionary = {"stood": _planes.size(), "passes": 0, "seen": 0}
+	for counts: Vector2i in _planes.values():
+		out["passes"] += counts.x
+		out["seen"] += counts.y
+	return out
+
+
 # el-concurso: the run's radio contests: how many rocky key stays stood one, the shows that aired and
 # the calls that won.
 func _contest_report() -> Dictionary:
@@ -4397,6 +4470,11 @@ func _look() -> void:
 		for dy: int in range(-1, 2):
 			for dx: int in range(-1, 2):
 				_walked[_block(cell + Vector2i(dx, dy) * (BLOCK_TILES / 2))] = true
+		var patches: int = floori(sight_tiles / PATCH_TILES)
+		for dy: int in range(-patches, patches + 1):
+			for dx: int in range(-patches, patches + 1):
+				if Vector2(dx, dy).length() * PATCH_TILES <= sight_tiles:
+					_sighted[_patch(cell) + Vector2i(dx, dy)] = true
 		for node: Node in session.pickups.get_children():
 			var item := node as Node2D
 			if item != null and not _known.has(item.get_instance_id()) and item.global_position.distance_to(body.global_position) <= reach:
@@ -4415,6 +4493,10 @@ func _block(cell: Vector2i) -> Vector2i:
 	return Vector2i(floori(float(cell.x) / BLOCK_TILES), floori(float(cell.y) / BLOCK_TILES))
 
 
+func _patch(cell: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(cell.x) / PATCH_TILES), floori(float(cell.y) / PATCH_TILES))
+
+
 # The novice walks to the nearest dry ground in a block nobody has walked. False when the bot knows
 # the island already or every block it can reach has been walked.
 func _explore(agent: Agent) -> bool:
@@ -4422,11 +4504,17 @@ func _explore(agent: Agent) -> bool:
 		return false
 	var at: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
 		return not _walked.has(_block(cell)) and not TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+	# el-novato: every block walked, and still something to look for: the ground between them that
+	# never came into sight. A novice stood half an hour a few steps from the tube it lacked.
+	if at == Vector2.INF:
+		at = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
+			return not _sighted.has(_patch(cell)) and not TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
 	if at == Vector2.INF:
 		return false
 	if trace:
 		_note("peer %d: explore %s" % [agent.peer, _cell(at)])
 	_begin_wait(agent, at, 0.5)
+	agent.explore_limit_s = EXPLORE_SPARE_S + 2.0 * _walk_s(agent.body, at)
 	return true
 
 
@@ -4660,6 +4748,9 @@ func _at_sea() -> void:
 		if not _over and is_instance_valid(crossing) and not crossing.finished:
 			await _watch()
 		sea_s += dt
+		if quit_crossing > 0 and _stops.size() >= quit_crossing and is_instance_valid(crossing) and sea_s > crossing.plan.length_s * 0.5:
+			_stopped = true
+			_over = true
 		if log_events and is_instance_valid(crossing):
 			# What the sea took, and when: a hit is noted at once, a leak's slow drain as a total.
 			var now: float = crossing.integrity.value

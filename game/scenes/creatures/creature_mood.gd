@@ -114,7 +114,7 @@ func _draw() -> void:
 	elif level == 2:
 		_mark(top, ALERT)
 	elif level >= 3:
-		var colour: Color = Color.WHITE if fmod(_clock_s, BLINK_S * 2.0) < BLINK_S else SWARM
+		var colour: Color = Color.WHITE if not HurtCues.reduce_flashes and fmod(_clock_s, BLINK_S * 2.0) < BLINK_S else SWARM
 		_mark(top + Vector2(-3.0, 0.0), colour)
 		_mark(top + Vector2(3.0, 0.0), colour)
 	if bark_left_s > 0.0:
@@ -164,7 +164,7 @@ func _draw_bark() -> void:
 		draw_arc(mouth, radius, from, from + 1.4, 6, ALERT, 1.0)
 	var font: Font = ThemeDB.fallback_font
 	if font != null:
-		draw_string(font, Vector2(-10.0, HEAD_Y - 4.0), BARK_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, ALERT)
+		draw_string(font, Vector2(-10.0, HEAD_Y - 4.0), Habla.t(BARK_TEXT), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, ALERT)
 
 
 func _draw_shape() -> void:

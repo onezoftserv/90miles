@@ -13,14 +13,20 @@ const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"us
 ## Pixels between the card's frame and its rows, and one row's height.
 @export var pad_px: float = 4.0
 @export var row_px: float = 10.0
+## la-ficha-en-grande: the same with large letters: a wider card, a bottom above the notice row where it
+## stands then, and the glyphs a row holds (large letters are not all as wide).
+@export var large_width_px: float = 360.0
+@export var large_bottom_y: float = 290.0
+@export var large_row_chars: int = 36
 ## The most rows the card shows; what does not fit is left out, last rows first.
-@export var max_rows: int = 10
+@export var max_rows: int = 16
 
 @export_group("Content")
 ## The most uses listed, the most recipe names in "Pa' hacer", and the most rows of the description.
+## la-ficha-entera: the description takes what the rows above it leave, up to this many.
 @export var max_uses: int = 3
 @export var max_recipes: int = 3
-@export var description_rows: int = 2
+@export var description_rows: int = 12
 ## The ItemData field names read for the seconds an item takes to spoil; the first one found above
 ## 0 is shown. A field no item has yet (another change's) is simply not shown.
 @export var spoil_fields: Array[StringName] = [&"spoil_s"]
@@ -47,7 +53,19 @@ func tool_kind_word(kind: StringName, locale: String = Habla.locale) -> String:
 
 ## Glyphs of the HUD's font that fit one row.
 func row_chars() -> int:
-	return floori((width_px - 2.0 * pad_px) / HudStyle.GLYPH_PX)
+	return large_row_chars if Letra.is_large() else floori((width_px - 2.0 * pad_px) / HudStyle.GLYPH_PX)
+
+
+## The height of a row now.
+func row_height() -> float:
+	return Letra.list_row_px() if Letra.is_large() else row_px
+
+
+## Where a card of `rows` rows sits, in a view this wide: centred, its bottom over the notice row.
+func rect(rows: int, view_width: float) -> Rect2:
+	var wide: float = large_width_px if Letra.is_large() else width_px
+	var tall: float = rows * row_height() + 2.0 * pad_px + Letra.tail_px()
+	return Rect2(floorf((view_width - wide) / 2.0), (large_bottom_y if Letra.is_large() else bottom_y) - tall, wide, tall)
 
 
 ## What is wrong with the table, one line each; empty when it is sound.

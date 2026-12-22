@@ -35,7 +35,7 @@ ref_id = &"cama_familia_dormida"
 script = ExtResource("3_line")
 id = &"rosita_greet_1"
 speaker_id = &"rosita"
-text_es = "¡Ay, mijo, llegaste en mal día! Mira el cielo, verde como un aguacate, y el mar aplasta'o como un plato. Eso es ciclón."
+text_es = "¡Ay, mijo, llegaste en mal día! Mira el cielo, verde como un aguacate, y el mar aplastao como un plato. Eso es ciclón."
 text_en = "Ay, mijo, you picked a bad day! Look at the sky, green as an avocado, and the sea flat as a plate. That's a hurricane."
 
 [sub_resource type="Resource" id="Line_rosita_greet_2"]
@@ -64,7 +64,7 @@ script = ExtResource("3_line")
 id = &"rosita_after_greet"
 speaker_id = &"rosita"
 text_es = "Pasó. Siempre pasa. Aquí llevamos desde el quince y la casa sigue en pie... casi to'a."
-text_en = "It passed. It always does. We've been here since 'fifteen and the house is still standing... most of it."
+text_en = "It passed. It always does. We've been here since twenty fifteen and the house is still standing... most of it."
 
 [sub_resource type="Resource" id="Line_rosita_warn_1"]
 script = ExtResource("3_line")
@@ -77,7 +77,7 @@ text_en = "The ropes, mijo. Two, not one. The wind cuts a single one like sewing
 script = ExtResource("3_line")
 id = &"rosita_warn_2"
 speaker_id = &"rosita"
-text_es = "Mi casa es de tabla de naufragio y zinc amarra'o con alambre. No es el Capitolio, pero no se vuela."
+text_es = "Mi casa es de tabla de naufragio y zinc amarrao con alambre. No es el Capitolio, pero no se vuela."
 text_en = "My house is wreck planks and zinc tied down with wire. It's no Capitolio, but it doesn't blow away."
 
 [sub_resource type="Resource" id="Line_rosita_warn_3"]
@@ -91,7 +91,7 @@ text_en = "Don't dig on the shore: the sea climbs three steps and fills your hol
 script = ExtResource("3_line")
 id = &"rosita_warn_4"
 speaker_id = &"rosita"
-text_es = "Los fogones, los alambiques, lo que tengas arma'o afuera... despídete. El ciclón no deja na' de pie."
+text_es = "Los fogones, los alambiques, lo que tengas armao afuera... despídete. El ciclón no deja na' de pie."
 text_en = "Your fires, your stills, whatever you've got set up outside... say goodbye. The hurricane leaves nothing standing."
 
 [sub_resource type="Resource" id="Line_rosita_warn_5"]
@@ -105,7 +105,7 @@ text_en = "My grandmother knew it without a radio or a bulletin: when the sea go
 script = ExtResource("3_line")
 id = &"rosita_storm_1"
 speaker_id = &"rosita"
-text_es = "¡No te quedes ahí para'o! ¡Pa' dentro, que el viento te tira pa'l agua!"
+text_es = "¡No te quedes ahí parao! ¡Pa' dentro, que el viento te tira pa'l agua!"
 text_en = "Don't just stand there! Inside, the wind'll throw you in the water!"
 
 [sub_resource type="Resource" id="Line_rosita_storm_2"]
@@ -120,14 +120,14 @@ script = ExtResource("3_line")
 id = &"rosita_storm_3"
 speaker_id = &"rosita"
 text_es = "Mi marido decía que el ciclón es como el jefe de sector: hace mucho ruido, pero si te quedas quieto, pasa."
-text_en = "My husband used to say the hurricane is like the jefe de sector: lots of noise, but if you keep still, it passes."
+text_en = "My husband used to say the hurricane is like the neighborhood cop: lots of noise, but if you keep still, it passes."
 
 [sub_resource type="Resource" id="Line_rosita_after_1"]
 script = ExtResource("3_line")
 id = &"rosita_after_1"
 speaker_id = &"rosita"
 text_es = "Íbamos pa' Miami en el quince. La balsa dijo hasta aquí, y mi marido dijo: pues aquí. Y aquí seguimos."
-text_en = "We were headed for Miami in 'fifteen. The raft said this far, and my husband said: here, then. And here we still are."
+text_en = "We were headed for Miami in twenty fifteen. The raft said this far, and my husband said: here, then. And here we still are."
 
 [sub_resource type="Resource" id="Line_rosita_after_2"]
 script = ExtResource("3_line")
@@ -161,8 +161,8 @@ text_en = "Now's the time, the trade wind is good. Go now, mijo, before the sea 
 script = ExtResource("3_line")
 id = &"rosita_greet_bote"
 speaker_id = &"rosita"
-text_es = "Y el bote de mi marido 'tá suelto en la orilla. Ayúdenlo a amarrarlo, que solo no puede, y cuando pase esto él los saca de aquí."
-text_en = "And my husband's boat is loose by the shore. Help him tie it down, he can't do it alone, and when this is over he'll take you off the key."
+text_es = "Y el bote de mi marido 'tá suelto en la orilla. Ayúdalo a amarrarlo, que solo no puede, y cuando pase esto él te saca de aquí."
+text_en = "And my husband's boat is loose by the shore. Help him tie it down, he can't do it alone, and when this is over he'll take you off the cay."
 
 [sub_resource type="Resource" id="Line_rosita_warn_bote"]
 script = ExtResource("3_line")
@@ -175,8 +175,8 @@ text_en = "And the boat? If the hurricane catches it loose, tomorrow we'll be lo
 script = ExtResource("3_line")
 id = &"rosita_after_bote"
 speaker_id = &"rosita"
-text_es = "El bote aguantó gracias a ustedes. Cuando digan, mi marido los lleva hasta la última barra. Más allá no se mete, que allá 'tán los americanos."
-text_en = "The boat held, thanks to you. Whenever you say, my husband will take you as far as the last bar. He won't go further: the Americans are out there."
+text_es = "El bote aguantó gracias a ti. Cuando digas, mi marido te lleva hasta la última barra. Más allá no se mete, que allá 'tán los americanos."
+text_en = "The boat held, thanks to you. Whenever you say, my husband will take you as far as the last bar. He won't go any farther: the Americans are out there."
 
 [sub_resource type="Resource" id="Line_rosita_after_perdido"]
 script = ExtResource("3_line")
@@ -189,15 +189,15 @@ text_en = "It took the boat. Well, a boat can be built again. What can't be buil
 script = ExtResource("3_line")
 id = &"rosita_after_cama"
 speaker_id = &"rosita"
-text_es = "Si 'tán molío', acuéstense en mi cama. Duerman un día entero, que aquí nadie los apura. Mañana salen como nuevos."
+text_es = "Si 'tás molío, acuéstate en mi cama. Duerme un día entero, que aquí nadie te apura. Mañana sales como nuevo."
 text_en = "If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."
 
 [sub_resource type="Resource" id="Line_rosita_cama_quedense"]
 script = ExtResource("3_line")
 id = &"rosita_cama_quedense"
 speaker_id = &"rosita"
-text_es = "¿Ven? Un día en mi cama y parecen otros. Quédense, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
-text_en = "See? A day in my bed and you look like other people. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."
+text_es = "¿Ves? Un día en mi cama y pareces otro. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
+text_en = "See? A day in my bed and you're like new. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."
 
 [sub_resource type="Resource" id="Line_rosita_silla"]
 script = ExtResource("3_line")
@@ -297,8 +297,35 @@ script = ExtResource("2_state")
 state = &"prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"rosita"
+
+[sub_resource type="Resource" id="Line_rosita_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"rosita_greet_otra_vez_1"
+speaker_id = &"rosita"
+text_es = "¡Ay, mijo, otra vez tú, y otra vez con ciclón! Mira ese cielo: parece que lo traes a remolque."
+text_en = "¡Ay, mijo, you again, and a hurricane again! Look at that sky: you must be towing it."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_rosita_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"rosita_greet_otra_vez_2"
+speaker_id = &"rosita"
+text_es = "Ya tú sabes: la balsa a los palos gordos, con dos sogas. Y cuando llegue, pa' dentro de mi casa, o un hueco en la duna."
+text_en = "You know how it goes: the raft to the thick posts, with two ropes. And when it hits, into my house, or a hole in the dune."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_otra_vez_1"), SubResource("Line_rosita_greet_otra_vez_2"), SubResource("Line_rosita_greet_bote")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"rosita"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt"), SubResource("State_greet_otra_vez")])
 id = &"rosita_talk"

@@ -32,7 +32,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_wet"), SubResource
 [resource]
 script = ExtResource("2_item")
 description_es = "Una lata de cerveza caliente que venía en la nevera de alguien. No quita la sed, pero alegra a to' el que esté cerca: una lata sola da la vuelta entera."
-description_en = "A warm can of beer that came in somebody's cooler. It doesn't quench your thirst, but it cheers up everyone nearby: one can goes all the way round."
+description_en = "A warm can of beer that came in somebody's cooler. It doesn't quench your thirst, but it cheers up everyone nearby: one can goes all the way around."
 sprite = ExtResource("icon")
 category = 0
 short_name_es = "cerveza"

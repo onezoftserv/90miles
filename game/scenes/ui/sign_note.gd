@@ -17,6 +17,9 @@ signal closed
 
 const POSITION: Vector2 = Vector2(200.0, 22.0)
 const WIDTH: float = 240.0
+## comodidad: the card with large text, between the meters and the teammate list.
+const LARGE_LEFT: float = 152.0
+const LARGE_WIDTH: float = 336.0
 ## Space inside the card's edge.
 const PADDING: Vector2 = Vector2(4.0, 3.0)
 const LINE_HEIGHT: float = 10.0
@@ -27,7 +30,6 @@ const MAX_LINES: int = 8
 const TEXT_WIDTH: float = WIDTH - 2.0 * PADDING.x
 const TEXT_VARIATION: StringName = &"HudNoteText"
 const INTERACT_ACTION: StringName = &"interact"
-const PAUSE_ACTION: StringName = &"pause"
 const CLOSE_LINE: StringName = &"close_note"
 
 ## The local player, or null.
@@ -144,7 +146,7 @@ func card_rect() -> Rect2:
 func _input(event: InputEvent) -> void:
 	if not _open or event.is_echo():
 		return
-	if event.is_action_pressed(PAUSE_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+	if event.is_action_pressed(INTERACT_ACTION) or InputLabels.closes(event):
 		close()
 		get_viewport().set_input_as_handled()
 
@@ -166,19 +168,36 @@ func _may_stay_open() -> bool:
 	return body.global_position.distance_to(sign_node.global_position) <= PlayerBody.HOLD_REACH_PX
 
 
+## comodidad: with large text the card is wider, about the same middle, so a long sign grows down less.
+static func left() -> float:
+	return LARGE_LEFT if Letra.is_large() else POSITION.x
+
+
+static func width() -> float:
+	return LARGE_WIDTH if Letra.is_large() else WIDTH
+
+
+static func text_width() -> float:
+	return width() - 2.0 * PADDING.x
+
+
 # The text wrapped to the card, the card as tall as it, the close line under it.
 func _lay_out() -> void:
-	text_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
+	var row: float = Letra.row_px()
+	var at := Vector2(left(), POSITION.y)
+	Letra.dress(text_label)
+	Letra.dress(close_label)
+	text_label.size = Vector2(text_width(), row)
 	text_label.text = sign_node.line(CoopSession.locale_of(session))
 	var lines: int = maxi(text_label.get_line_count(), 1)
-	var text_height: float = lines * LINE_HEIGHT
-	text_label.size = Vector2(TEXT_WIDTH, text_height)
-	text_label.position = POSITION + PADDING
+	var text_height: float = Letra.text_px(lines)
+	text_label.size = Vector2(text_width(), text_height)
+	text_label.position = at + PADDING
 	close_label.text = _close_line()
-	close_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
-	close_label.position = POSITION + PADDING + Vector2(0.0, text_height + GAP)
-	card.position = POSITION
-	card.size = Vector2(WIDTH, 2.0 * PADDING.y + text_height + GAP + LINE_HEIGHT)
+	close_label.size = Vector2(text_width(), row)
+	close_label.position = at + PADDING + Vector2(0.0, text_height + GAP)
+	card.position = at
+	card.size = Vector2(width(), 2.0 * PADDING.y + text_height + GAP + row)
 
 
 func _close_line() -> String:

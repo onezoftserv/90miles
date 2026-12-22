@@ -27,7 +27,7 @@ within_tiles = 2
 [resource]
 script = ExtResource("1_paraje")
 description_es = "Un bote de pesca que el mar tiró en la arena con el fondo abierto. Pa' navegar ya no sirve, pero los clavos, el trapo y el nylon siguen ahí."
-description_en = "A fishing boat the sea threw up on the sand with its bottom stove in. It won't sail again, but the nails, the rag and the line are still there."
+description_en = "A fishing boat the sea threw up on the sand with its bottom smashed in. It won't sail again, but the nails, the rag and the line are still there."
 layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
 shore_tiles = Vector2i(1, 4)
 anchor_terrain = Array[int]([3, 4])
@@ -36,7 +36,7 @@ coast_cells = Vector2i(6, 12)
 coast_terrain = 4
 landmark_id = &"bote_varado"
 sign_es = "En la proa, todavía pintao: «YOLANDA — Cojímar». El fondo 'tá abierto como una lata de leche condensá."
-sign_en = "On the bow, still painted: «YOLANDA — Cojímar». The bottom is open like a can of condensed milk."
+sign_en = "On the bow, still painted: \"YOLANDA — Cojímar.\" The bottom is open like a can of condensed milk."
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_cloth"), SubResource("Resource_line")])
 id = &"bote_varado"
 name_es = "El bote varao"

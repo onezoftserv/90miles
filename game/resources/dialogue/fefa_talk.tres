@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_fefa_greet_1"]
 script = ExtResource("3_line")
@@ -17,7 +18,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_2"
 speaker_id = &"fefa"
 text_es = "Fefa, presidenta del Comité del cayo. Somos tres vecinos y una chiva, y la chiva no falta a una reunión."
-text_en = "Fefa, president of the Comité of the cay. We are three neighbours and a goat, and the goat never misses a meeting."
+text_en = "Fefa, president of the cay's Comité. We are three neighbors and a goat, and the goat never misses a meeting."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_fefa_greet_3"]
@@ -44,7 +45,7 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"fefa_chat_2"
 speaker_id = &"fefa"
-text_es = "A Mirta no le compres pesca'o sin probarlo. Bueno es, pero ella le echa sal como si al mar le faltara."
+text_es = "A Mirta no le compres pescao sin probarlo. Bueno es, pero ella le echa sal como si al mar le faltara."
 text_en = "Don't buy fish from Mirta without tasting it. It's good, but she salts it as if the sea were short of it."
 emotion = 5
 
@@ -83,7 +84,7 @@ script = ExtResource("3_line")
 id = &"fefa_chat_7"
 speaker_id = &"fefa"
 text_es = "No pases de noche por la luz, mijo. De noche yo cumplo, y la que cumple no tiene vecinos."
-text_en = "Don't walk through the light at night, mijo. At night I do my duty, and she who does her duty has no neighbours."
+text_en = "Don't walk through the light at night, mijo. At night I do my duty, and she who does her duty has no neighbors."
 emotion = 7
 
 [sub_resource type="Resource" id="State_chat"]
@@ -239,8 +240,65 @@ script = ExtResource("2_state")
 state = &"trade_sold_out"
 lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_sold_out_1")])
 
+[sub_resource type="Resource" id="Condition_de_siempre"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"fefa"
+amount = 4.0
+
+[sub_resource type="Resource" id="Line_fefa_greet_de_siempre_1"]
+script = ExtResource("3_line")
+id = &"fefa_greet_de_siempre_1"
+speaker_id = &"fefa"
+text_es = "Otra vez tú. Con lo que vienes te voy a contar pa'l quórum: ya somos cuatro y la chiva."
+text_en = "You again. The way you keep coming I'll count you for the quorum: that makes four of us and the goat."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_fefa_greet_de_siempre_2"]
+script = ExtResource("3_line")
+id = &"fefa_greet_de_siempre_2"
+speaker_id = &"fefa"
+text_es = "Del bombillo no te digo na', que ya tú sabes. Y si no sabes, yo no te dije na'."
+text_en = "About the bulb I'll say nothing, you already know. And if you don't, I never said a thing."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_de_siempre"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_greet_de_siempre_1"), SubResource("Line_fefa_greet_de_siempre_2")])
+
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"fefa"
+
+[sub_resource type="Resource" id="Line_fefa_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"fefa_greet_otra_vez_1"
+speaker_id = &"fefa"
+text_es = "¡Ay, si yo a ti te tengo en el acta de la reunión! Pasa, mijo, que de día esto sigue siendo una casa."
+text_en = "Why, I've got you in the minutes of the meeting! Come in, mijo, by day this is still a house."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_fefa_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"fefa_greet_otra_vez_2"
+speaker_id = &"fefa"
+text_es = "Lo mismo de siempre: de día cambio lo que haya, y cuando se enciende el bombillo 'toy de guardia y no te conozco."
+text_en = "Same as always: by day I trade what there is, and once the bulb is lit I'm on guard and I don't know you."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_greet_otra_vez_1"), SubResource("Line_fefa_greet_otra_vez_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"fefa"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_night"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_call_forget"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_night"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_call_forget"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
 id = &"fefa_talk"

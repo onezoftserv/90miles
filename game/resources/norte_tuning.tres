@@ -14,6 +14,6 @@ sound_id = &"thunder"
 sound_db = -24.0
 line_s = 5.0
 lines_es = PackedStringArray("El mar se 'tá picando del norte y vienen nubes. Mientras más esperemos, peor.", "Se nubló to'. Sin sol no se saca agua, y el mar sigue creciendo.", "Entró el norte con to'. Salir es jugársela, pero quedarse no lo arregla.")
-lines_en = PackedStringArray("The sea's picking up from the north, clouds coming. The longer we wait, the worse.", "The sky's closed over. No sun, no water drawn, and the sea keeps building.", "The norte's in for real. Going out's a gamble, but staying won't fix it.")
+lines_en = PackedStringArray("The sea's picking up from the north, clouds coming. The longer we wait, the worse.", "The sky's closed over. No sun, no water from the still, and the sea keeps building.", "The norte's in for real. Going out's a gamble, but staying won't fix it.")
 hints_es = PackedStringArray("Mar picado", "Norte nublado", "Norte duro")
 hints_en = PackedStringArray("Choppy sea", "Overcast norte", "Hard norte")

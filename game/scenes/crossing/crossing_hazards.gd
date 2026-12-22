@@ -9,19 +9,13 @@ extends Node2D
 ## It only reads its parent, every frame, so a client and a late joiner draw what they received;
 ## the crossing never names it. `Hazards` in crossing.tscn, at z −30: over the sea, under the deck.
 ## Open leaks are drawn by a child at z −19, just over the deck, as jets of water rising from a crack
-## (crossing "Leaks"; art-crossing-hazards D4).
-
-## la-tromba: the waterspout's drawn colours (master palette).
-const WATERSPOUT_DARK: Color = Color("#696a6a")
-const WATERSPOUT_LIGHT: Color = Color("#9badb7")
-const WATERSPOUT_FOAM: Color = Color("#cbdbfc")
-## el-sargazo: the mat's drawn colours (master palette).
-const SARGASSUM_DARK: Color = Color("#8a6f30")
-const SARGASSUM_GOLD: Color = Color("#d9a066")
-const SARGASSUM_BLADDER: Color = Color("#fbf236")
+## (crossing "Leaks"; art-crossing-hazards D4). A waterspout and a mat of sargassum have pictures of
+## their own (la-mar-dibujada): the mat lies on the sea, the spout stands behind the vessel or before it.
 
 ## Leak spurts sit just over the deck and under the riders.
 const SPURT_Z: int = -19
+## la-mar-dibujada: a waterspout south of the deck stands before the vessel and its riders.
+const NEAR_Z: int = 1
 ## coop-hands "Vigía": the lookout's early mark sits this far inside the sea's north edge.
 const EARLY_MARK_INSET_PX: float = 6.0
 
@@ -32,8 +26,12 @@ const EARLY_MARK_INSET_PX: float = 6.0
 @export var debris_texture: Texture2D
 @export var debris_surf_texture: Texture2D
 @export var spurt_texture: Texture2D
+## la-mar-dibujada: the waterspout (6 frames of 56x88) and the sargassum (2 mats, 2 frames each, 80x24).
+@export var spout_texture: Texture2D
+@export var mat_texture: Texture2D
 
 var _spurts: Node2D
+var _near: Node2D
 
 var _items: Dictionary[StringName, Texture2D] = {}
 ## art-mood-pass D8: each item icon's part above its waterline, cut once.
@@ -55,12 +53,19 @@ func _ready() -> void:
 	_spurts.z_index = SPURT_Z
 	_spurts.draw.connect(_draw_spurts)
 	add_child(_spurts)
+	_near = Node2D.new()
+	_near.name = "Near"
+	_near.z_as_relative = false
+	_near.z_index = NEAR_Z
+	_near.draw.connect(_draw_near)
+	add_child(_near)
 
 
 func _process(_delta: float) -> void:
 	queue_redraw()
 	if _spurts != null:
 		_spurts.queue_redraw()
+		_near.queue_redraw()
 
 
 ## Where each open leak is drawn, in the crossing's coordinates.
@@ -96,10 +101,17 @@ func _draw_spurts() -> void:
 	if crossing == null or crossing.finished:
 		return
 	# coop-hands "Vigía": the bow spot on each deck, a 3 px mark that lights while a rider is on watch.
+	# las-manos-libres: a ring opens round it while the viewer is told of the watch.
+	# (Asked by name: a type here would tie the sea's drawing to the whole HUD.)
+	var hud: Node = crossing.get_node_or_null(^"Hud")
+	var named: bool = hud != null and hud.has_method(&"names_the_bow") and hud.call(&"names_the_bow") == true
 	for spot: Vector2 in crossing.bow_spots():
 		var at: Vector2 = (spot - _spurts.global_position).round()
 		_spurts.draw_rect(Rect2(at - Vector2(2.0, 2.0), Vector2(5.0, 5.0)), HudStyle.OUTLINE)
 		_spurts.draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(3.0, 3.0)), HudStyle.SUN if crossing.lookout != 0 else HudStyle.CREAM)
+		if named:
+			var reach: float = 4.0 + 2.0 * float(CrossingArt.hazard_frame(0, 3, crossing.elapsed_s))
+			_spurts.draw_rect(Rect2(at - Vector2(reach, reach) + Vector2(0.5, 0.5), Vector2(reach, reach) * 2.0), HudStyle.SUN, false, 1.0)
 	for index: int in crossing.leaks.list.size():
 		var look := CrossingArt.spurt_look(crossing, index)
 		if look.is_empty():
@@ -165,47 +177,31 @@ func _draw() -> void:
 		var beat := pair[0] as CrossingBeat
 		match beat.kind:
 			CrossingBeat.Kind.ROCK, CrossingBeat.Kind.DEBRIS:
-				if beat.is_waterspout():
-					_draw_waterspout(crossing, beat)
-				elif beat.is_sargassum():
-					_draw_sargassum(crossing, beat)
+				if beat.is_waterspout() or beat.is_sargassum():
+					_draw_drift(self, CrossingArt.drift_look(crossing, beat), false)
 				else:
 					_draw_hazard(crossing, beat)
 			CrossingBeat.Kind.FLOTSAM:
 				_draw_piece(beat)
 
 
-# la-tromba: a waterspout drawn from simple shapes in the master palette: a grey column narrowing to
-# the sky, its spray ring at the base turning with the crossing clock. Drawing only.
-func _draw_waterspout(crossing: Crossing, beat: CrossingBeat) -> void:
-	var base: Vector2 = to_local(crossing.to_global(crossing.beat_center(beat)))
-	var width: float = crossing.beat_width_tiles(beat) * Crossing.TILE_PX
-	var rows: int = 10
-	for row: int in rows:
-		var half: float = lerpf(width * 0.18, width * 0.5, float(row) / float(rows - 1))
-		var wobble: float = sin(crossing.elapsed_s * 3.0 + row * 0.7) * 2.0
-		var y: float = base.y - (rows - row) * 6.0
-		draw_rect(Rect2(base.x - half * 0.35 + wobble, y, half * 0.7, 6.0), WATERSPOUT_DARK)
-		draw_rect(Rect2(base.x - half * 0.2 + wobble, y, half * 0.25, 6.0), WATERSPOUT_LIGHT)
-	var spin: int = int(crossing.elapsed_s * 8.0) % 4
-	for i: int in 6:
-		var angle: float = TAU * float(i) / 6.0 + spin * 0.4
-		draw_rect(Rect2(base + Vector2(cos(angle) * width * 0.5, sin(angle) * width * 0.18) - Vector2(2, 2), Vector2(4, 3)), WATERSPOUT_FOAM)
+# la-mar-dibujada: the waterspouts south of the deck, over the vessel and its riders.
+func _draw_near() -> void:
+	var crossing := get_parent() as Crossing
+	if crossing == null:
+		return
+	for pair: Array in shown_beats():
+		var beat := pair[0] as CrossingBeat
+		if beat.is_waterspout():
+			_draw_drift(_near, CrossingArt.drift_look(crossing, beat), true)
 
 
-# el-sargazo: a sargassum mat drawn from simple shapes in the master palette: olive and gold clumps
-# across its width, a few bladders catching the light. Drawing only.
-func _draw_sargassum(crossing: Crossing, beat: CrossingBeat) -> void:
-	var centre: Vector2 = to_local(crossing.to_global(crossing.beat_center(beat)))
-	var width: float = crossing.beat_width_tiles(beat) * Crossing.TILE_PX
-	var clumps: int = int(width / 5.0)
-	for i: int in clumps:
-		var x: float = centre.x - width * 0.5 + i * 5.0
-		var y: float = centre.y - 4.0 + float((i * 7) % 5)
-		draw_rect(Rect2(x, y, 6.0, 4.0), SARGASSUM_DARK)
-		draw_rect(Rect2(x + 1.0, y + 1.0, 3.0, 2.0), SARGASSUM_GOLD)
-		if i % 3 == 0:
-			draw_rect(Rect2(x + 4.0, y - 1.0, 2.0, 2.0), SARGASSUM_BLADDER)
+# la-mar-dibujada: a waterspout or a mat of sargassum on `canvas`, when it is on that side of the deck.
+static func _draw_drift(canvas: CanvasItem, look: Dictionary, near: bool) -> void:
+	if look.is_empty() or bool(look["near"]) != near:
+		return
+	var region: Rect2 = look["region"]
+	canvas.draw_texture_rect_region(look["texture"], Rect2(look["at"], region.size), region)
 
 
 # art-crossing-hazards D1-D3: a rock or debris body, then its collar over its base.

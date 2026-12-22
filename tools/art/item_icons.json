@@ -148,7 +148,20 @@
     {"id": "fardo", "hand": "fardo.png"},
     {"id": "lista_de_caridad", "hand": "lista_de_caridad.png"},
     {"id": "pedazo_mapa", "hand": "pedazo_mapa.png"},
+    {"id": "pelota", "hand": "pelota.png"},
     {"id": "pelota_firmada", "hand": "pelota_firmada.png"},
-    {"id": "casete_son", "hand": "casete_son.png"}
+    {"id": "casete_son", "hand": "casete_son.png"},
+    {"id": "bolsa_de_agua", "hand": "bolsa_de_agua.png"},
+    {"id": "racion_americana", "hand": "racion_americana.png"},
+    {"id": "libreta_ramon", "hand": "libreta_ramon.png"},
+    {"id": "cuaderno_yunior", "hand": "cuaderno_yunior.png"},
+    {"id": "la_lista", "hand": "la_lista.png"},
+    {"id": "menu_lancha", "hand": "menu_lancha.png"},
+    {"id": "cartas_de_la_yuma", "hand": "cartas_de_la_yuma.png"},
+    {"id": "diario_capitan", "hand": "diario_capitan.png"},
+    {"id": "gps", "hand": "gps.png"},
+    {"id": "habanos", "hand": "habanos.png"},
+    {"id": "periodico", "hand": "periodico.png"},
+    {"id": "bomba_achique", "hand": "bomba_achique.png"}
   ]
 }

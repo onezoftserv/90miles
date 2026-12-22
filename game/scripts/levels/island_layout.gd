@@ -9,11 +9,12 @@ const OPEN_GROUND: Array[int] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE
 const SHELTER_META: StringName = &"shelter_glyphs"
 const TILE: int = DevIslandTerrain.TILE
 ## el-manglar: mangrove (slow, shaded) and the hardwood hammock are walked too. la-piedra: and the
-## cliff tops. la-boya: and the buoy's steel deck.
+## cliff tops. la-boya: and the buoy's steel deck. el-casco-por-dentro: and the freighter's decks, sound
+## and rotten; her bulkheads are the one ground on land nobody walks (they stop a step).
 const WALKABLE: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
 	DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF,
-	DataEnums.Terrain.STEEL_DECK,
+	DataEnums.Terrain.STEEL_DECK, DataEnums.Terrain.WRECK_INTERIOR, DataEnums.Terrain.ROTTEN_DECK,
 ]
 ## Land a secret piece may hide on: walkable ground that is not shallows or rock (secret-cay
 ## "Hiding spots").
@@ -78,6 +79,11 @@ func is_of(layout: IslandLayoutData) -> bool:
 	return _layout == layout
 
 
+## The chain that generated the layout (its text's `chain` line); empty for a drawn island.
+func chain_id() -> StringName:
+	return _layout.get_meta(IslandLayoutWriter.CHAIN_META, &"") if _layout != null else &""
+
+
 ## Where arriving players stand, in join order: the co-op spawn points. The first is also the
 ## solo spawn, so a lone arrival always stands on the first landing cell.
 func landing_cells() -> Array[Vector2i]:
@@ -136,7 +142,7 @@ func walk_distances_from(start: Vector2i) -> Dictionary[Vector2i, int]:
 ## cell that is not taken. Empty only when the island has no such cell.
 func hiding_spots(tuning: SecretTuning, catalog: ContentCatalog = null) -> Array[Vector2i]:
 	var distances: Dictionary[Vector2i, int] = walk_distances_from(solo_spawn)
-	var taken: Dictionary[Vector2i, bool] = _taken_cells()
+	var taken: Dictionary[Vector2i, bool] = taken_cells()
 	var features: Array[Dictionary] = _features(tuning, catalog)
 	var land_steps: Array[int] = []
 	var candidates: Array[Vector2i] = []
@@ -217,16 +223,20 @@ func _nearest_feature(cell: Vector2i, features: Array[Dictionary]) -> Dictionary
 	return best
 
 
-## los-que-se-quedan: whether `cell` is dry open ground with nothing standing or lying on it.
-func is_open_ground(cell: Vector2i) -> bool:
-	if not OPEN_GROUND.has(terrain.terrain_at(cell)) or hut_cells.has(cell):
-		return false
-	return not _taken_cells().has(cell) and not poi_cells.values().has(cell) and not route_starts.values().has(cell)
+## los-que-se-quedan: whether `cell` is dry open ground (of the `kinds` asked for) with nothing standing
+## or lying on it.
+func is_open_ground(cell: Vector2i, kinds: Array[int] = OPEN_GROUND) -> bool:
+	return kinds.has(terrain.terrain_at(cell)) and is_free(cell)
 
 
-# Every cell something already stands on: spawns, palms, pick-ups, tide pools, the workbench, the
-# raft site, drinking spots, signs, the chest and the decor.
-func _taken_cells() -> Dictionary[Vector2i, bool]:
+## el-ahogado: whether nothing stands or lies on `cell`, whatever its ground.
+func is_free(cell: Vector2i) -> bool:
+	return not hut_cells.has(cell) and not taken_cells().has(cell) and not poi_cells.values().has(cell) and not route_starts.values().has(cell)
+
+
+## Every cell something already stands on: spawns, palms, pick-ups, tide pools, the workbench, the
+## raft site, drinking spots, signs, the chest and the decor.
+func taken_cells() -> Dictionary[Vector2i, bool]:
 	var taken: Dictionary[Vector2i, bool] = {solo_spawn: true}
 	var lists: Array[Array] = [coop_spawns, palms, tide_pools, drink_spots, [workbench, raft_site, chest]]
 	for list: Array in lists:
@@ -263,6 +273,7 @@ func _read(layout: IslandLayoutData) -> void:
 			_problems.append("row %d has %d cells, not %d" % [y, row.length(), size.x])
 		for x: int in row.length():
 			_read_cell(Vector2i(x, y), row[x], spawns)
+	_shade_back_rows()
 	_share_coconuts()
 	for glyph: String in layout.coop_spawn_glyphs:
 		if spawns.has(glyph):
@@ -280,6 +291,18 @@ func _read(layout: IslandLayoutData) -> void:
 			_problems.append("nest palm %d is not a palm" % index)
 	_read_starts()
 	_read_pois()
+
+
+# lo-que-se-ve: the ground right behind the hut, which its roof leans over and hides, is shade too. It is
+# open to the rain and no cell of the hut: nothing is laid, built or drawn by it.
+func _shade_back_rows() -> void:
+	for cell: Vector2i in shelter_cells:
+		if shelter_cells.has(cell + Vector2i.UP):
+			continue
+		for row: int in range(1, _layout.roof_back_rows + 1):
+			var behind: Vector2i = cell + Vector2i.UP * row
+			if LAND.has(terrain.terrain_at(behind)):
+				terrain.shade_by_structure(behind, true)
 
 
 # el-faro: each standing POI, by POI id as text: its anchor in `poi_cells` and standing in `decor`
@@ -300,7 +323,7 @@ func _read_pois() -> void:
 			continue
 		poi_cells[poi_id] = cell
 		# los-remos: a route that starts at a standing POI (the rowboat at the dock) drew it already.
-		var look: Dictionary = {"cell": cell, "decor_id": poi_id}
+		var look: Dictionary = {"cell": cell, "decor_id": PoiLooks.decor_id(poi_id, cell)}
 		if not decor.has(look):
 			decor.append(look)
 	decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:

@@ -31,6 +31,9 @@ enum Kind {
 
 ## el-guardacostas: a cutter beat's `extra` when the cutter stayed in port.
 const CUTTER_IN_PORT: int = 2
+## la-avioneta (crossing "The American cutter"): added to a cutter beat's `extra` when it is the American
+## one, out looking for a party its patrol plane reported.
+const CUTTER_AMERICAN: int = 4
 ## la-tromba: a rock beat's `extra` when it is a waterspout (a wider column that hits harder).
 const WATERSPOUT: int = 1
 ## el-sargazo: a debris beat's `extra` when it is a sargassum mat (wide; no leak; it clings and holds
@@ -83,6 +86,16 @@ func is_waterspout() -> bool:
 	return kind == Kind.ROCK and extra == WATERSPOUT
 
 
+## la-avioneta: whether a cutter beat is the American cutter's.
+func is_american() -> bool:
+	return kind == Kind.CUTTER and extra >= CUTTER_AMERICAN
+
+
+## A cutter beat's side, or CUTTER_IN_PORT, whoever's cutter it is.
+func cutter_side() -> int:
+	return extra - CUTTER_AMERICAN if is_american() else extra
+
+
 ## The old two-value form when lane and extra are both 0, so plans without lanes read as before.
 func to_array() -> Array:
 	if lane == 0 and extra == 0:
@@ -91,7 +104,7 @@ func to_array() -> Array:
 
 
 ## Null for anything that is not a [time, kind] pair or a [time, kind, lane, extra] four of a known
-## kind, a lane within ±MAX_LANE, a side of 0 or 1 for a shark pass or a swell, 0 to 2 for a cutter, an index below `pieces` for
+## kind, a lane within ±MAX_LANE, a side of 0 or 1 for a shark pass or a swell, 0 to 2 for a cutter (la-avioneta: 4 to 6 for the American one), an index below `pieces` for
 ## flotsam and 0 for every other kind.
 static func from_array(data: Variant, pieces: int = MAX_PIECES) -> CrossingBeat:
 	if not data is Array:
@@ -121,7 +134,8 @@ static func from_array(data: Variant, pieces: int = MAX_PIECES) -> CrossingBeat:
 			if with_extra != Side.WEST and with_extra != Side.EAST:
 				return null
 		Kind.CUTTER:
-			if with_extra < Side.WEST or with_extra > CUTTER_IN_PORT:
+			var in_waters: int = with_extra - CUTTER_AMERICAN if with_extra >= CUTTER_AMERICAN else with_extra
+			if in_waters < Side.WEST or in_waters > CUTTER_IN_PORT:
 				return null
 		Kind.FLOTSAM:
 			if with_extra < 0 or with_extra >= pieces:

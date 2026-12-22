@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/structures/casa_familia.png" id="1_casa"]
 [ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/light/window_lights.gd" id="3_windows"]
 
 [node name="CasaFamilia" type="Sprite2D" groups=["art_view"]]
 texture = ExtResource("1_casa")
@@ -17,3 +18,8 @@ size = 2
 show_behind_parent = true
 position = Vector2(18, -1)
 size = 2
+
+[node name="WindowLights" type="Node2D" parent="."]
+script = ExtResource("3_windows")
+panes = Array[Rect2i]([Rect2i(-6, -17, 2, 2), Rect2i(-3, -17, 2, 2), Rect2i(-6, -14, 2, 2), Rect2i(-3, -14, 2, 2)])
+pool_at = Vector2(-4, -7)

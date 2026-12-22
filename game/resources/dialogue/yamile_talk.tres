@@ -9,7 +9,7 @@ script = ExtResource("3_line")
 id = &"yamile_greet_1"
 speaker_id = &"yamile"
 text_es = "¡Suset, llegó gente! Y sin guía ni sombrilla. Turistas no son."
-text_en = "Suset, we've got company! And no guide, no parasol. They're not tourists."
+text_en = "Suset, we've got company! And no guide, no umbrella. They're not tourists."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_yamile_greet_2"]
@@ -38,7 +38,7 @@ script = ExtResource("3_line")
 id = &"yamile_chat_2"
 speaker_id = &"yamile"
 text_es = "En el hotel yo sabía por la suela del zapato de qué país era cada uno. Aquí to'l mundo anda descalzo. Qué descanso."
-text_en = "At the hotel I could tell anyone's country by the sole of their shoe. Here everybody goes barefoot. What a rest."
+text_en = "At the hotel I could tell anyone's country by the sole of their shoe. Here everybody goes barefoot. What a relief."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yamile_chat_3"]
@@ -66,8 +66,8 @@ text_en = "Eleven days watching the water drain down the channels. I know this m
 script = ExtResource("3_line")
 id = &"yamile_la_lona_offer_2"
 speaker_id = &"yamile"
-text_es = "Tráeme una lona, que de noche el rocío nos tiene arruga'as, y te lo enseño entero: los caños y por dónde se sale."
-text_en = "Bring me a tarp, the night dew has us wrinkled, and I'll show you all of it: the channels and the ways out."
+text_es = "Tráeme una lona, que de noche el rocío nos tiene arrugás, y te lo enseño entero: los caños y por dónde se sale."
+text_en = "Bring me a tarp, the night dew has us wrinkled as prunes, and I'll show you all of it: the channels and the ways out."
 emotion = 1
 
 [sub_resource type="Resource" id="State_yamile_la_lona_offer"]
@@ -109,14 +109,14 @@ script = ExtResource("3_line")
 id = &"yamile_la_lona_done_2"
 speaker_id = &"yamile"
 text_es = "Esto es el manglar. Este caño engaña, este no. Y por aquí es por donde se sale de este cayo."
-text_en = "This is the mangrove. This channel lies, this one doesn't. And here's where you get off this cayo."
+text_en = "This is the mangrove. This channel lies, this one doesn't. And here's where you get off this cay."
 
 [sub_resource type="Resource" id="Line_yamile_la_lona_done_3"]
 script = ExtResource("3_line")
 id = &"yamile_la_lona_done_3"
 speaker_id = &"yamile"
 text_es = "Ya quisiera el guía. Y él tenía uniforme."
-text_en = "The guide should be so good. And he had a uniform."
+text_en = "The guide wishes he were this good. And he had a uniform."
 emotion = 5
 
 [sub_resource type="Resource" id="State_yamile_la_lona_done"]
@@ -150,7 +150,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_after_1")
 script = ExtResource("3_line")
 id = &"yamile_la_lona_met_after_1"
 speaker_id = &"yamile"
-text_es = "Ya los tuyos nos trajeron la lona. Pregúntales a ellos, que tienen el manglar pinta'o en la libreta."
+text_es = "Ya los tuyos nos trajeron la lona. Pregúntales a ellos, que tienen el manglar pintao en la libreta."
 text_en = "Your people already brought us the tarp. Ask them, they've got the mangrove drawn in the notebook."
 emotion = 1
 

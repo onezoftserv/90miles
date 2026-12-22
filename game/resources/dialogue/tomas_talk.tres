@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_tomas_greet_1"]
 script = ExtResource("3_line")
@@ -19,19 +20,39 @@ script = ExtResource("3_line")
 id = &"tomas_greet_2"
 speaker_id = &"tomas"
 text_es = "Tomás. Ochenta años. Me conozco cada cayo de aquí a Cayo Hueso: por dónde se sale, cuándo pasa la lancha, dónde comen los delfines."
-text_en = "Tomás. Eighty years old. I know every cay from here to Key West: the way out, when the launch passes, where the dolphins feed."
+text_en = "Tomás. Eighty years old. I know every cay from here to Key West: the way out, when the patrol boat passes, where the dolphins feed."
 
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")
 state = &"greet"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_greet_1"), SubResource("Line_tomas_greet_2")])
 
+[sub_resource type="Resource" id="Condition_shipwreck"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 7
+
+[sub_resource type="Resource" id="Line_tomas_greet_hull_1"]
+script = ExtResource("3_line")
+id = &"tomas_greet_hull_1"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro yo hubiera dao un riñón por un barco así. Ahora tengo uno pa' mí solo, y no camina. Siéntate, que 'tás en tu casa."
+text_en = "In ninety-four I'd have given a kidney for a ship like this. Now I've got one all to myself, and it doesn't run. Sit down, make yourselves at home."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_hull"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_shipwreck")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_greet_hull_1"), SubResource("Line_tomas_greet_1"), SubResource("Line_tomas_greet_2")])
+
 [sub_resource type="Resource" id="Line_tomas_join_1"]
 script = ExtResource("3_line")
 id = &"tomas_join_1"
 speaker_id = &"tomas"
-text_es = "Voy. Pero despacio, que las rodillas son del cuarenta y ocho. Y en balsa no me monto: vi tres partirse en dos. Lancha, tortuga o delfín. ¿En balsa? Ni muerto."
-text_en = "I'm coming. But slowly, the knees are from forty-eight. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Not even dead."
+text_es = "Voy. Pero despacio, que las rodillas son del cuarenta y cuatro. Y en balsa no me monto: vi tres partirse en dos. Lancha, tortuga o delfín. ¿En balsa? Ni muerto."
+text_en = "I'm coming. But slowly, my knees are from forty-four. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="State_join"]
@@ -74,7 +95,7 @@ script = ExtResource("3_line")
 id = &"tomas_chat_3"
 speaker_id = &"tomas"
 text_es = "En el noventa y cuatro el mar era una autopista de balsas. Uno saludaba a los vecinos a mitad de camino."
-text_en = "In ninety-four the sea was a highway of rafts. You'd wave to the neighbours halfway across."
+text_en = "In ninety-four the sea was a highway of rafts. You'd wave to the neighbors halfway across."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tomas_chat_4"]
@@ -82,7 +103,7 @@ script = ExtResource("3_line")
 id = &"tomas_chat_4"
 speaker_id = &"tomas"
 text_es = "En el dos mil cinco la lancha me sacó del agua con un gancho, como a un pargo. Todavía tengo la marca, mira."
-text_en = "In two thousand five the launch fished me out with a hook, like a snapper. I've still got the mark, look."
+text_en = "In two thousand five the patrol boat fished me out with a hook, like a snapper. I've still got the mark, look."
 emotion = 5
 
 [sub_resource type="Resource" id="State_chat"]
@@ -96,9 +117,9 @@ script = ExtResource("3_line")
 id = &"tomas_chat_marisol_1"
 speaker_id = &"tomas"
 text_es = "En el cincuenta y ocho mi abuela parió en un bote de remos, y el cabrón del cura... Ay, perdón, mija. Perdón, polizón. Tu abuelo Tomás es un mal hablado."
-text_en = "In fifty-eight my grandmother gave birth in a rowing boat, and that bastard of a priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
+text_en = "In fifty-eight my grandmother gave birth in a rowboat, and that bastard of a priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
 text_es_soft = "En el cincuenta y ocho mi abuela parió en un bote de remos, y el dichoso cura... Ay, perdón, mija. Perdón, polizón. Tu abuelo Tomás es un mal hablado."
-text_en_soft = "In fifty-eight my grandmother gave birth in a rowing boat, and that blessed priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
+text_en_soft = "In fifty-eight my grandmother gave birth in a rowboat, and that blessed priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
 emotion = 7
 
 [sub_resource type="Resource" id="State_chat_marisol"]
@@ -131,17 +152,17 @@ script = ExtResource("3_line")
 id = &"tomas_refuse_vessel_1"
 speaker_id = &"tomas"
 text_es = "¿En balsa? Ni muerto."
-text_en = "On a raft? Not even dead."
+text_en = "On a raft? Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_tomas_refuse_vessel_2"]
 script = ExtResource("3_line")
 id = &"tomas_refuse_vessel_2"
 speaker_id = &"tomas"
-text_es = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas, carajo. Pa' morirme ahogado me quedaba en Cojímar."
-text_en = "Not even dead. You go, I saw three snap in half. I'll wait for something with an engine or with flippers, damn it. If I wanted to drown I'd have stayed in Cojímar."
-text_es_soft = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas."
-text_en_soft = "Not even dead. You go, I saw three snap in half. I'll wait for something with an engine or with flippers."
+text_es = "Ni muerto. Vete tú, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas, carajo. Pa' morirme ahogado me quedaba en Cojímar."
+text_en = "Over my dead body. You go, I saw three snap in half. I'll wait for something with an engine or with flippers, damn it. If I wanted to drown I'd have stayed in Cojímar."
+text_es_soft = "Ni muerto. Vete tú, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas."
+text_en_soft = "Over my dead body. You go, I saw three snap in half. I'll wait for something with an engine or with flippers."
 emotion = 3
 
 [sub_resource type="Resource" id="State_refuse_vessel"]
@@ -155,15 +176,15 @@ script = ExtResource("3_line")
 id = &"tomas_refuse_tabla_1"
 speaker_id = &"tomas"
 text_es = "¿En una tabla? ¿Yo? Eso es pa' los muchachos que alquilaban en Varadero. Ni muerto."
-text_en = "On a board? Me? That's for the boys who rented them in Varadero. Not even dead."
+text_en = "On a board? Me? That's for the boys who rented them in Varadero. Over my dead body."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_tomas_refuse_tabla_2"]
 script = ExtResource("3_line")
 id = &"tomas_refuse_tabla_2"
 speaker_id = &"tomas"
-text_es = "Ochenta años tengo, mijo, no veinte. Yo en eso no me paro ni en tierra. Vayan, que yo espero algo con motor."
-text_en = "I'm eighty, son, not twenty. I couldn't stand on that thing on dry land. Go on, I'll wait for something with an engine."
+text_es = "Ochenta años tengo, mijo, no veinte. Yo en eso no me paro ni en tierra. Vete tú, que yo espero algo con motor."
+text_en = "I'm eighty, mijo, not twenty. I couldn't stand on that thing on dry land. Go on, I'll wait for something with an engine."
 emotion = 3
 
 [sub_resource type="Resource" id="State_refuse_tabla"]
@@ -176,8 +197,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_tabla_1"), 
 script = ExtResource("3_line")
 id = &"tomas_ask_stay_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, muchachos. Déjenme en este cayo, que aquí no me devuelve nadie."
-text_en = "In ninety-five came dry feet; in seventeen they ended. This is as far as I go, kids. Leave me on this cay, nobody sends me back from here."
+text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, mijo. Déjame en este cayo, que aquí no me devuelve nadie."
+text_en = "In ninety-five came dry feet; in seventeen they ended. This is as far as I go, mijo. Leave me on this cay, nobody sends me back from here."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ask_stay"]
@@ -189,9 +210,9 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ask_stay_1")])
 script = ExtResource("3_line")
 id = &"tomas_stay_wave_1"
 speaker_id = &"tomas"
-text_es = "¡Vayan, coño, vayan! ¡Y no miren pa'trás, que trae mala suerte!"
+text_es = "¡Dale, coño, dale! ¡Y no mires pa'trás, que trae mala suerte!"
 text_en = "Go, coño, go! And don't look back, it's bad luck!"
-text_es_soft = "¡Vayan, vayan! ¡Y no miren pa'trás, que trae mala suerte!"
+text_es_soft = "¡Dale, dale! ¡Y no mires pa'trás, que trae mala suerte!"
 text_en_soft = "Go, go! And don't look back, it's bad luck!"
 emotion = 7
 
@@ -204,9 +225,9 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_stay_wave_1")])
 script = ExtResource("3_line")
 id = &"tomas_insisted_1"
 speaker_id = &"tomas"
-text_es = "'Tá bien, 'tá bien, cojones. Voy. Pero si me devuelven una cuarta vez, la culpa es de ustedes."
+text_es = "'Tá bien, 'tá bien, cojones. Voy. Pero si me devuelven una cuarta vez, la culpa es tuya."
 text_en = "Fine, fine, damn it. I'm coming. But if they send me back a fourth time, it's on you."
-text_es_soft = "'Tá bien, 'tá bien. Voy. Pero si me devuelven una cuarta vez, la culpa es de ustedes."
+text_es_soft = "'Tá bien, 'tá bien. Voy. Pero si me devuelven una cuarta vez, la culpa es tuya."
 text_en_soft = "Fine, fine. I'm coming. But if they send me back a fourth time, it's on you."
 emotion = 3
 
@@ -316,7 +337,7 @@ script = ExtResource("3_line")
 id = &"tomas_fed_2"
 speaker_id = &"tomas"
 text_es = "Gracias, mijo. Un viejo come poco, pero come."
-text_en = "Thanks, son. An old man eats little, but he eats."
+text_en = "Thanks, mijo. An old man eats little, but he eats."
 emotion = 7
 
 [sub_resource type="Resource" id="State_fed"]
@@ -395,8 +416,32 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_tomas_ending_alone"]
+script = ExtResource("3_line")
+id = &"tomas_ending_alone"
+speaker_id = &"narrator"
+text_es = "Tomás llevaba tres fechas en la gorra, y a la última le faltaba el día. Preguntas qué día es hoy y te lo apuntas en la mano."
+text_en = "Tomás kept three dates in his cap, and the last one was missing its day. You ask what day it is and write it on your hand."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_alone")])
+
+[sub_resource type="Resource" id="Line_tomas_ending_deck"]
+script = ExtResource("3_line")
+id = &"tomas_ending_deck"
+speaker_id = &"narrator"
+text_es = "Tomás escribe la fecha de hoy debajo de las otras, dentro de la gorra. Deja sitio pa' una más."
+text_en = "Tomás writes today's date under the others, inside his cap. He leaves room for one more."
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tomas"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_hull"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"tomas_talk"

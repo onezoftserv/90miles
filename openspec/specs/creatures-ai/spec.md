@@ -14,7 +14,7 @@ Each creature SHALL be a `.tres` with: id, sprite, health, speed, damage, domain
 - THEN the creature spawns per its rules and no script was changed to add it
 
 ### Requirement: Behavior state machines
-Behaviors SHALL be implemented as reusable state machines in `game/scripts/ai/`: `patrol_circle_strike` (sharks), `hidden_ambush` (eels, crocodile), `pack_swarm` (barracuda), `drift_trap` (man o' war), `night_thief` (crabs), `swoop_steal` (gulls, frigatebird), `gas_cloud` (mosquitoes), `grab_drag` (crocodile), `static_hazard` (ants, manchineel), `ambient` (sperm whale, pelican, songbird, booby), `perch_ride` (the final gull).
+Behaviors SHALL be implemented as reusable state machines in `game/scripts/ai/`: `patrol_circle_strike` (sharks), `hidden_ambush` (eels, crocodile), `pack_swarm` (barracuda), `drift_trap` (man o' war), `night_thief` (crabs), `swoop_steal` (gulls), `catch_thief` (pelican, frigatebird), `gas_cloud` (mosquitoes), `grab_drag` (crocodile), `static_hazard` (ants, manchineel), `ambient` (sperm whale, songbird, booby), `perch_ride` (the final gull).
 
 #### Scenario: Shared ambush behavior
 - GIVEN an eel and a crocodile
@@ -25,6 +25,11 @@ Behaviors SHALL be implemented as reusable state machines in `game/scripts/ai/`:
 - GIVEN a songbird and a booby, each with `ambient` and no other script
 - WHEN a solo player's mid crossing spawns both
 - THEN both use the same `ambient` state machine and each gives its +5 morale once a day to that player
+
+#### Scenario: Shared catch thief behavior
+- GIVEN a pelican and a rabihorcado, each with `catch_thief` and no other script
+- WHEN they are loaded
+- THEN both use the same `catch_thief` state machine, and only their data differs
 
 ### Requirement: Shark targeting
 Sharks SHALL only strike a target that is bleeding or has energy < 20, or one that is ALONE when the shark strikes on ALONE (the bull shark); otherwise they circle for 6–10 s and leave. ALONE holds when no other player and no living companion is within 5 tiles of the target. A noise event that reaches a shark striking on ALONE makes it leave for 20 s instead of investigating. A thrown raw fish SHALL decoy all sharks within 8 tiles for 10 s. (Defines docs/BESTIARY.md #16.)
@@ -50,7 +55,7 @@ Sharks SHALL only strike a target that is bleeding or has energy < 20, or one th
 - THEN the bull shark leaves for 20 s without striking
 
 ### Requirement: Grab and rescue
-The crocodile grab SHALL drag 1 tile/s toward deep water; three weapon hits within 5 s by teammates release the player (the old crocodile needs six). In any party size the grabbed player may mash interact: each second first rolls a 50% escape, and only a failed roll costs that second's 10 health. The grab, its damage and the mash are the same for every party size. (Changes docs/BESTIARY.md "Sea crocodile".)
+The crocodile grab SHALL drag 1 tile/s down its water toward deep water, for at most 6 s; three weapon hits within 5 s by teammates release the player. In any party size the grabbed player may mash interact: each second first rolls a 50% escape, and only a failed roll costs that second's 10 health; a second without a mash rolls nothing and costs nothing. In place of a cost that would leave the player at 15 health or below, the crocodile SHALL let go. The grab, its damage and the mash are the same for every party size. The old crocodile has no grab ("The old crocodile guards its nest"). (Changes docs/BESTIARY.md "Sea crocodile".)
 
 #### Scenario: Teammates break the grab
 - GIVEN a crocodile dragging a player 1 tile/s toward deep water
@@ -64,8 +69,8 @@ The crocodile grab SHALL drag 1 tile/s toward deep water; three weapon hits with
 
 #### Scenario: Solo player and the old crocodile
 - GIVEN a 1-player run whose player at 100 health is lunged at by the old crocodile for 80 damage
-- WHEN the player mashes and the first roll succeeds
-- THEN the player is released at 20 health, the same as in co-op
+- WHEN the lunge lands
+- THEN the player is at 20 health and bleeding, held by nobody, the same as in co-op
 
 ### Requirement: Bosses
 Tiger shark, old crocodile and the cutter SHALL be set-piece encounters with a trick (drive-off, dusk window, go dark), not kill targets. The hurricane and the Straits are weather bosses in `weather-daynight` and `crossing`.
@@ -112,12 +117,22 @@ Land creatures SHALL use the island `AStarGrid2D`; sea creatures the water grid.
 - THEN its path has been recomputed at most 2 times
 
 ### Requirement: Crocodile death roll
-When a crocodile's drag reaches deep water before the grab ends, the crocodile SHALL death-roll: the player takes 20 damage and starts bleeding, and the grab ends there.
+When a crocodile's drag reaches deep water, or its 6 s are up, before the grab ends, the crocodile SHALL death-roll: the player takes 20 damage and starts bleeding, and the grab ends there. In place of a roll that would leave the player at 15 health or below, it SHALL let go.
 
 #### Scenario: Solo player dragged into deep water
 - GIVEN a 1-player run whose player, at 60 health after the lunge, is grabbed 2 tiles from deep water and does not mash
 - WHEN the drag reaches deep water after 2 s
 - THEN the player takes 20 damage (40 health), starts bleeding and is released in deep water
+
+#### Scenario: Solo in a closed pond
+- GIVEN a 1-player run whose player is grabbed in a pond that joins no deep water and does not mash
+- WHEN 6 s have passed
+- THEN the roll comes there and the player is released, still in the pond
+
+#### Scenario: Solo and weak
+- GIVEN a 1-player run whose player is at 30 health after the lunge
+- WHEN the drag runs its course
+- THEN the crocodile lets go without the roll
 
 ### Requirement: Boa grab
 The boa grab SHALL constrict the player for 10 health/s for up to 5 s. Two weapon hits by teammates free the player. In any party size the grabbed player may mash interact: each second first rolls a 50% escape, and a success frees them before that second's damage. (Defines docs/BESTIARY.md #30.)
@@ -471,7 +486,7 @@ The crossing threat roll SHALL place every creature whose CROSSING spawn rule ma
 - THEN the galleguito is still placed, with 1 player or 4
 
 ### Requirement: Frigatebird
-The `rabihorcado` SHALL use `swoop_steal` on the fishing catch at 20%, flee after one steal, stay airborne and never be catchable, and replace the pelican where it spawns (reef and rock cays, 40%) so two catch thieves never stack.
+The `rabihorcado` SHALL use `catch_thief` on the shore line's catch: by day it comes to a player waiting at a line within 12 tiles of its station, and when a fish bites after it has watched that wait for 3 s it takes the fish at 20%, then flees for 60 s before it comes home (the theft ends its visit). It stays airborne and is never catchable. It replaces the pelican where it spawns (reef and rock cays, 40%, rolled once per island from its own dice) so two catch thieves never stack.
 
 #### Scenario: Solo fisher on a reef cay
 - GIVEN a 1-player run fishing on a reef cay where a rabihorcado spawned in place of the pelican
@@ -1063,7 +1078,7 @@ A creature with none of these set behaves exactly as the hutía did before.
 - **THEN** it does not notice the croucher, never enters BASK or BAY, cowers in the corner and never harms anyone
 
 ### Requirement: The iguana
-The iguana (`iguana`, `docs/BESTIARY.md` row 27) SHALL be a land creature of the PASSIVE_FLEE behaviour and passive disposition: 10 health, 8 damage, a reach of 1 tile, a 0.5 s windup and a 1.5 s cooldown. Its sight is 5 tiles in front and a quarter of that behind it, it looks round every 4–8 s, and at noon it has half its sight, half its speed and half as many glances. It notices crouching players. Its speed is 5 tiles a second, faster than a walk and slower than a run, with a leash of 9 tiles and 3 s of cowering when tired. Its catch is a 1 s hold in reach, or a press with the cast net or the snare in hand. Caught or killed, it gives 1 raw iguana. A walking player can get within reach of the catch unnoticed only from behind it at noon: from behind at any other hour, or from in front or the side at noon, it notices them first. The bestiary's "passive by day" is its disposition: it never attacks a player who has not cornered it, by day or by night. Solo: one offline player catches it from behind at noon, or runs it to its leash at noon and catches it while it cowers, or takes the bite and catches it at bay. None needs a second player.
+The iguana (`iguana`, `docs/BESTIARY.md` row 27) SHALL be a land creature of the PASSIVE_FLEE behaviour and passive disposition: 10 health, 8 damage, a reach of 1 tile, a 0.5 s windup and a 1.5 s cooldown. Its sight is 5 tiles in front and just under a third (0.3175) of that behind it, it looks round every 4–8 s, and at noon it has half its sight, half its speed and half as many glances. It notices crouching players. Its speed is 5 tiles a second, faster than a walk and slower than a run, with a leash of 9 tiles and 3 s of cowering when tired. Its catch is a 1 s hold in reach, or a press with the cast net or the snare in hand. Caught or killed, it gives 1 raw iguana. A walking player can get within reach of the catch unnoticed only from behind it at noon: from behind at any other hour, or from in front or the side at noon, it notices them first. The bestiary's "passive by day" is its disposition: it never attacks a player who has not cornered it, by day or by night. Solo: one offline player catches it from behind at noon, or runs it to its leash at noon and catches it while it cowers, or takes the bite and catches it at bay. None needs a second player.
 
 #### Scenario: Solo, from behind at noon
 - **GIVEN** an iguana resting at noon and facing east, and one offline player walking up to it from the west
@@ -1778,3 +1793,397 @@ A creature a set piece spawns MAY be given a post and a home range of its own, i
 - **GIVEN** a reef shark spawned by the island's own spawn rule
 - **WHEN** its patrol goals are drawn
 - **THEN** they are drawn round where it swims, as before, and the reef shark's data names no home range
+
+### Requirement: The crocodile in the channels
+Every mangrove key SHALL hide one or two crocodiles in its inland water: shallow or brackish cells within 1 tile of land, more than 3 tiles from deep water and at least 10 tiles from the stranded skiff. A crocodile SHALL lie sunk with only its eyes out. At night, or in fog, it SHALL rise, over a 1 s tell, at a player within 2 tiles, and if they are still in reach take 40 health and grab them ("Grab and rescue"). It SHALL NOT rise by day without fog, at a crouched or crawling player, at one in a lit fire's light, or at one who is down, captive or already held. Raw or roasted crab or fish lying within 2 tiles SHALL draw it first: it eats one piece and stays down 30 s. After any lunge it SHALL swim back to its spot and stay down 30 s. With exactly 1 player, offline, the same rules hold.
+
+#### Scenario: Solo, fog by day
+- **GIVEN** one offline player walking within 2 tiles of a crocodile by day
+- **WHEN** the fog is in
+- **THEN** it rises at them as at night
+
+#### Scenario: Solo steps back from the tell
+- **GIVEN** one offline player on the bank within 2 tiles of a crocodile at night
+- **WHEN** its head comes up and they walk out of reach within the second
+- **THEN** it bites the air, they lose nothing, and it stays down 30 s
+
+#### Scenario: Solo passes by day, crouched or by firelight
+- **GIVEN** one offline player beside a crocodile
+- **WHEN** it is day, or they crouch, or they stand in a lit fire's light
+- **THEN** it does not rise
+
+#### Scenario: Solo throws it a crab
+- **GIVEN** one offline player beside a crocodile at night with raw crab on the ground in its reach
+- **WHEN** it rises
+- **THEN** it eats one crab, the player loses nothing, and they have 30 s to pass
+
+#### Scenario: Two crocodiles, one player
+- **GIVEN** a player within reach of two crocodiles
+- **WHEN** both rise at them
+- **THEN** one grabs them and the other bites the air
+
+### Requirement: A creature that is gone holds nobody
+When a creature that holds a player is killed, tangled in a net, put to sleep or removed from the island, the player SHALL be free at once and able to move.
+
+#### Scenario: Solo kills the boa that holds them
+- **GIVEN** one offline player held by a boa or a crocodile
+- **WHEN** a blow kills it
+- **THEN** the player can walk
+
+### Requirement: Searching the ground is shared
+Creatures that look for food on the ground SHALL share one reading of it a tick, read again when a pick-up comes or goes, and SHALL choose what they would choose by looking at every thing on the ground themselves.
+
+#### Scenario: One offline player and a night of crabs
+- **GIVEN** one offline player, food and a lit fire on a beach at night
+- **WHEN** the land crabs and the raid crabs look for food
+- **THEN** each goes for the nearest food its rules allow, never the food in the fire's light
+
+#### Scenario: Another crab took it first
+- **GIVEN** two crabs after the same last piece of food
+- **WHEN** one takes it
+- **THEN** the other, asking in the same tick, no longer finds it
+
+### Requirement: An empty island rests
+While every living player is at sea or waiting past a crossing, the host SHALL stop the creatures of the island left behind, except the patrol's. They SHALL go on from where they stopped as soon as a living player is on the island. A crossing's own creatures SHALL never stop.
+
+#### Scenario: One offline player sails
+- **GIVEN** one offline player and a hutía on the island
+- **WHEN** the player's raft leaves
+- **THEN** the hutía stops, and the creatures that swim with the raft go on
+
+#### Scenario: A split party
+- **GIVEN** two players, one at sea and one still ashore
+- **WHEN** the crossing is under way
+- **THEN** the island's creatures go on, and stop only when the second player has left too
+
+#### Scenario: Somebody joins under way
+- **GIVEN** an island at rest
+- **WHEN** a new player appears on it
+- **THEN** its creatures go on
+
+### Requirement: Breaking free by holding
+With "Zafarse manteniendo la tecla" on, holding interact while a creature grips the player SHALL count as tapping it: the escape rolls once a second with the same odds and cost, alone or in a party, for the host and for a client. The prompt then says to hold. Off, or with nothing gripping the player, a held key is a held key.
+
+#### Scenario: Alone in the boa's coils
+- **GIVEN** exactly 1 player with the option on, gripped by a boa
+- **WHEN** they hold interact
+- **THEN** each second rolls the 50% escape, as for a player who taps
+
+#### Scenario: A timed hold
+- **GIVEN** the option on and nothing gripping the player
+- **WHEN** they hold interact on a palm
+- **THEN** the hold fills without a break
+
+### Requirement: Creatures and bulkheads
+A bulkhead cell SHALL be solid on every navigation grid of the island: creatures that walk go round by a door, companions too, and none is ever placed in one. Rotten and sound decks SHALL be ground as rock is, and the engine room deep water joined to the sea. A plate that gives SHALL become shallows on the grids at once. The ship's rats SHALL nest aboard, on the sound decks.
+
+#### Scenario: Round by the door
+- **GIVEN** a generated shipwreck reef
+- **WHEN** a path on the land grid is asked from the galley to the hold
+- **THEN** it exists, passes the passage and holds no bulkhead cell
+
+#### Scenario: Solo meets the rats aboard
+- **GIVEN** a 1-player run, offline, on the shipwreck reef, for each of six run seeds
+- **WHEN** the island's posts are laid
+- **THEN** 3 or 4 rats stand on sound deck, none on a rotten plate, in a wall or in the water
+
+### Requirement: A call to the engine room
+Each dive that counts in the freighter's engine room SHALL call the reef's tiger shark: the middle of the room becomes her post, with a home range of 10 tiles, for the rest of the stay. With nobody to hunt she swims there at once, if the water she keeps to joins it; whoever she is already after comes first. A dive too short to count calls nobody. Everything else of her machine stays: she keeps two tiles off land and off bulkheads, so nobody against a wall of the room or on the catwalk is circled, and anybody over the engine is. Only the host runs it; one offline player is the host.
+
+#### Scenario: Solo, the iron rings
+- **GIVEN** one offline player, and the tiger shark 20 tiles out to sea
+- **WHEN** a dive counts and the player leaves the water
+- **THEN** within 20 s she is in the engine room, and for the next minute she stays round it
+
+#### Scenario: Hugging the wall
+- **GIVEN** the tiger shark called, and a swimmer in the deep water right under a bulkhead of the room
+- **WHEN** 40 s pass
+- **THEN** she has not circled them; and once they swim out over the engine she circles and strikes
+
+#### Scenario: Already hunting
+- **GIVEN** the tiger shark circling somebody
+- **WHEN** a dive counts
+- **THEN** she goes on circling them, and the engine room is her post from then on
+
+### Requirement: The needlefish's decoy
+When the needlefish begins its leap and a rider aboard or tied holds a lit light more than 1.5 tiles from the stove's fire, the leap SHALL go at that light and hit nobody; with several, the farthest from the fire. Solo: the lone rider may hold it.
+
+#### Scenario: Solo, a torch held away
+- **GIVEN** one offline player at night on a raft whose stove burns
+- **WHEN** a leap begins while they hold a lit torch 2 tiles from the stove
+- **THEN** it leaps at the torch and they lose no health
+
+#### Scenario: A torch beside the fire
+- **WHEN** the torch is half a tile from the stove
+- **THEN** the leap goes at the fire and hits the rider beside it
+
+### Requirement: Aloe on a sting
+Sábila SHALL cure a jellyfish's sting, on its user or a teammate in reach, and SHALL be usable for the sting alone. Solo: on oneself.
+
+#### Scenario: Solo, stung
+- **GIVEN** one offline player at full health with the sting
+- **WHEN** they use a sábila
+- **THEN** the sting is gone
+
+### Requirement: A weapon that is thrown
+A landed hit with a thrown weapon that lands SHALL take one of it from the hand and lay it by what it hit, at the first place a player can stand on back towards the thrower. With no such place, or with nothing in reach, it SHALL stay in the hand. Its damage SHALL follow the thrower's THROWN_DAMAGE factor instead of the melee one. The host decides it and every peer sees it. Solo: one offline player throws and fetches it by the same rules.
+
+#### Scenario: Thrown at a crab
+- **GIVEN** a lone player with the old baseball in hand and a land crab five tiles off
+- **WHEN** the player attacks
+- **THEN** the crab is hurt, the hand is empty, and one ball lies on ground the player can stand on
+
+#### Scenario: Over deep water
+- **GIVEN** a target over deep water beyond the sand
+- **WHEN** the ball hits it
+- **THEN** the ball lies at the edge of the sand
+
+#### Scenario: Nothing in reach
+- **GIVEN** a lone player with the ball in hand and no creature within its reach
+- **WHEN** the player attacks
+- **THEN** the ball stays in the hand
+
+### Requirement: Boobies on the buoy
+Two brown boobies SHALL roost on the final approach's buoy, on its deck within 3 tiles of the mast. A player who comes within 8 tiles of one SHALL gain its Ánimo, once a day in all, whether the bird is met here or on a crossing. They SHALL leave in a squall, and SHALL never take, harm or be harmed. No other island gets them and no other creature's place moves. Solo: the same with one player.
+
+#### Scenario: Solo on the buoy
+- **GIVEN** one offline player landing on the buoy with Ánimo 50
+- **WHEN** they come near the mast
+- **THEN** two boobies stand on the deck and the player's Ánimo rises by 5, once that day
+
+#### Scenario: The bar has none
+- **GIVEN** the standard final bar
+- **WHEN** its creatures are placed
+- **THEN** no booby stands on it and every other creature stands where it did
+
+### Requirement: Drift trap in the wind
+A drift trap whose data drifts with the wind SHALL be carried the way the weather carries loose things, at up to twice its pace and twice its leash, and never out of the water. Solo: the same.
+
+#### Scenario: Solo, the trade wind
+- **GIVEN** a man o' war in the shallows of a 1-player reef
+- **WHEN** the trade wind blows for 12 s
+- **THEN** it is more than 2 tiles downwind of where it was, still in the water
+
+### Requirement: Drift trap on the sand
+When the tide leaves its cell dry, a drift trap SHALL stay where it is, lie still, and sting whoever steps on it unless they wear what its data names (tire sandals), with its retreat time between stings. When the water comes back it SHALL drift again. Solo: the same.
+
+#### Scenario: Solo, a bare foot
+- **GIVEN** a man o' war the tide left on the sand
+- **WHEN** the only player steps on it barefoot
+- **THEN** they take its damage and are stung, once in 6 s
+
+#### Scenario: Tire sandals
+- **GIVEN** the same one
+- **WHEN** a player wearing tire sandals steps on it
+- **THEN** nothing happens
+
+### Requirement: A wary thief
+A night thief whose data gives it `wary_tiles` (the ship's rat: 3) SHALL keep that far off every player it is not already next to, for as long as it has somewhere to go, and SHALL leave food alone while one is that near. With nowhere to go it sits where it is. It still holds still and bites a player who walks up to it and stays. One with none (the land crab) minds nobody. The same with exactly 1 player.
+
+#### Scenario: Solo, in its way
+- **GIVEN** one offline player standing two tiles from a rat's nest, with coconuts lying by it
+- **WHEN** 90 s pass
+- **THEN** they are at 100 health and the coconuts are all there; and once they walk away the rat takes one
+
+#### Scenario: Solo, crowding one
+- **GIVEN** a rat in a corner and one offline player two tiles off
+- **WHEN** they stand there for 5 s, and then step up to it for a second
+- **THEN** nothing happens at first, and then it bites them for 3
+
+### Requirement: Ground a thief shuns
+A night thief whose data lists `shunned_terrain` (the land crab: a ship's sound and rotten plates) SHALL never step on it, SHALL go for no food that lies on it, and SHALL give up with its tell whoever it was after who stands on it. The tide moves the rest of its ground as ever. The same with exactly 1 player.
+
+#### Scenario: Solo, the galley at night
+- **GIVEN** a 1-player night, food on a ship's deck 4 tiles from a land crab and food on the sand 9 tiles from it
+- **WHEN** 130 s pass
+- **THEN** the crab was never on the plates, the food aboard is all there, and the food on the sand is not
+
+#### Scenario: Solo, climbing aboard
+- **GIVEN** one offline player whom a land crab has just pinched
+- **WHEN** they step onto the ship's deck
+- **THEN** it gives them up, and 20 s later they have lost nothing more
+
+### Requirement: A called hunter hurries
+A shark called to a place (the freighter's engine room) SHALL swim there, and to a swimmer it finds on the way, at its speed times its data's `called_speed_mult` (El Tigre: 2), until it is there or has somebody to circle. Its circle, its tell and its strike are its usual ones. One offline player is the host.
+
+#### Scenario: Solo, the fin comes fast
+- **GIVEN** one offline player over the engine and El Tigre 20 tiles away
+- **WHEN** a dive counts
+- **THEN** she swims five tiles a second until she circles them, and 5 s into the circle they are unhurt
+
+### Requirement: Pelican
+The `pelican` SHALL use `catch_thief`: one on a beach cell of every island past the sandbar and the coast cays (its station). By day a player waiting at a line (not diving) within 10 tiles of the station draws it to hover over them; while it hovers within 1.5 tiles of that spot it counts the current wait, shown as its drawn windup filling, and the count starts again when the player lets go. When a fish bites on the line after it has watched 5 s, it takes the fish at 30% (the bait is spent either way) and goes on watching the same player. At night it stays at its station and takes nothing. It takes only a fish off the line: never the spear's or the net's catch, nor food on the ground or in hand. More players bring no more pelicans.
+
+#### Scenario: A lone fisher waits too long
+- GIVEN one offline player with no lure and no Pesca practice fishing with a line from the shore by day under the pelican
+- WHEN 10 fish bite with the dice set so the bird's roll succeeds on 3
+- THEN the player lands 7 fish and the pelican, still over them, has taken 3
+
+#### Scenario: Reeling fast
+- GIVEN one offline player with a lure (a 4 s wait) fishing under the pelican
+- WHEN a fish bites
+- THEN the pelican has watched less than 5 s and the player lands the fish
+
+#### Scenario: Fishing at night
+- GIVEN one offline player fishing with a line at night near the pelican's station
+- WHEN a fish bites
+- THEN the pelican stays at its station and the player lands the fish
+
+### Requirement: Catch thief spawning
+A spawn rule with `own_dice` SHALL roll its chance, its count and its spots from a stream seeded with the run seed, the island and the creature id, and SHALL roll its chance once per island stay. When a creature spawns on an island, the creatures it lists in `replaces_creature_ids` SHALL be removed from that island and SHALL NOT spawn on it again during that stay.
+
+#### Scenario: The pelican and the frigatebird never share a cay
+- GIVEN a solo run on a reef cay whose rabihorcado roll succeeds
+- WHEN the island's creatures spawn
+- THEN there is one rabihorcado and no pelican, and no later phase brings the pelican back
+
+#### Scenario: Adding the birds moves no other roll
+- GIVEN the same run seed and island with and without the pelican and rabihorcado files
+- WHEN the island's creatures spawn
+- THEN every other creature spawns in the same place
+
+#### Scenario: The first islands have no catch thief
+- GIVEN the sandbar furnished with its creatures
+- WHEN it starts
+- THEN there is no pelican and no frigatebird on it
+
+### Requirement: Sea creatures of the crossing
+From the third island's crossing on, a crossing SHALL be able to roll the remora, a jellyfish bloom and (at night) the needlefish; from the fifth island's crossing on, also the hammerhead and (rarely, once a run) the sperm whale. No crossing creature SHALL ride along off the sandbar or the coast cay. The crossing creature roll SHALL use the crossing's real distance band: islands 1 and 2 COAST, 3 and 4 MID, 5 FAR and the last FINAL.
+
+#### Scenario: The band follows the island
+- **GIVEN** a journey of six islands
+- **WHEN** the band is asked for islands 1 to 6
+- **THEN** it is COAST, COAST, MID, MID, FAR and FINAL
+
+#### Scenario: Nothing rides off the sandbar
+- **GIVEN** one offline player leaving the sandbar
+- **WHEN** the crossing launches
+- **THEN** no crossing creature rides along
+
+### Requirement: The remora steals fish until shooed
+A remora SHALL cling beside the deck and, every steal interval, take one raw or cooked fish from the rider aboard or tied who carries the most. A shoo from a rider within reach SHALL make it let go and swim away; it SHALL take nothing more.
+
+#### Scenario: A lone rider loses a fish, then shoos it off
+- **GIVEN** one offline rider carrying two raw fish on a crossing with a remora clinging
+- **WHEN** a steal interval passes
+- **THEN** the rider carries one raw fish
+- **WHEN** the rider shoos it from the deck
+- **THEN** it swims off and the rider keeps the last fish
+
+### Requirement: The jellyfish bloom stings in its lane
+A jellyfish bloom SHALL drift down a lane near the vessel's course. A rider SHALL be stung as it reaches them and lose health while inside it. A vessel steered out of its lane SHALL pass it unhurt.
+
+#### Scenario: Steering away misses it
+- **GIVEN** one offline rider on a crossing with a bloom in the lane ahead
+- **WHEN** the rider steers well to one side before it arrives
+- **THEN** the bloom passes and the rider is not stung
+
+### Requirement: The needlefish leaps at a fire at night
+A needlefish SHALL only leap while the phase is night and the stove burns aboard, and its leap SHALL hit only a rider beside the fire.
+
+#### Scenario: No fire, no leap
+- **GIVEN** one offline rider on a night crossing with a needlefish and the stove out
+- **WHEN** several minutes pass
+- **THEN** it never leaps
+
+### Requirement: The hammerhead only strikes a swimmer who stays in
+A hammerhead SHALL never harm a rider aboard or tied. A rider in the water SHALL be stalked and, if still in the water when its circle ends, struck once with bleeding.
+
+#### Scenario: A lone rider who stays aboard is safe
+- **GIVEN** one offline rider aboard on a crossing with a hammerhead
+- **WHEN** the crossing runs for a minute
+- **THEN** the rider loses no health to it
+
+#### Scenario: A lone rider who stays in the water is struck
+- **GIVEN** the same rider in the water
+- **WHEN** the circle time passes and they are still in the water
+- **THEN** they lose health and are bleeding
+
+### Requirement: The sperm whale lifts spirits and rocks the raft
+A sperm whale SHALL surface beside the vessel, raise each rider's Ánimo once a run, then dive, its wake taking integrity from the vessel once. It SHALL attack nobody.
+
+#### Scenario: A lone rider sees the whale
+- **GIVEN** one offline rider on a crossing with a sperm whale
+- **WHEN** it surfaces and dives
+- **THEN** the rider's Ánimo rises once and the vessel loses integrity once
+
+### Requirement: Rats in the freighter's hull
+Every shipwreck reef (chain `wreck_freighter`) SHALL stand three or four ship rats (`rata`) by the freighter's hull. They are a creature posts rule appended after every other: each within 4 tiles (Chebyshev) of the hull's cell, on scrub, beach, dune or rock, at least 6 tiles walked from the landing, and more than 1 tile from anything else that stands on the island and from each other. Each nests where it stands. A rat runs the land crab's night-thief machine with three rules of its own data, by day and by night alike (it names no active phases and never leaves):
+- Every 30 s it takes one food item lying on the ground within 6 tiles of its nest (`prowl_tiles`) and runs off with it. It never takes a sealed tin (`spared_item_ids`: `canned_food`), and never food a player carries.
+- It wanders only within 6 tiles of its nest. A thief whose `prowl_tiles` is 0 (the land crab) roams as before.
+- It never enters within 5 tiles of a lit fire, and inside that light it runs out of it.
+- It nips a player who stays next to it for 3 damage, once a second, at most `thief_bites` (3) times in its life, then keeps away from players.
+- A player holding the galley's caldero within 1.5 tiles of a rat may trap it (a 1 s hold, prompt "Tapar con el caldero" / "Trap under the pot"). The rat is gone, and what it carried goes into that player's inventory (what does not fit falls where it stood). With anything else in hand, or nothing, there is no prompt and the host refuses the interaction.
+
+No other island stands them, and every other rule's posts are where they were before this rule was added. With exactly 1 player nothing differs: one player traps them alone with the pot, and keeps food in tins or in the pack.
+
+#### Scenario: Rats by the hull
+- **GIVEN** island 5 of `wreck_freighter` built for a 1-player run, offline, for each of run seeds 1 to 40
+- **WHEN** its creature posts are placed
+- **THEN** three or four rats stand within 4 tiles of the hull, on land, more than a tile from each other, and every other rule's posts are the ones the island stands without this rule
+
+#### Scenario: Only on the shipwreck reef
+- **GIVEN** the shipped posts table
+- **WHEN** posts are rolled for a reef, a rocky key, a mangrove, a storm key, a lighthouse key or the final sandbar
+- **THEN** no rat stands on them, and their posts are where they were before the rule
+
+#### Scenario: Solo, food by the hull by day
+- **GIVEN** exactly one offline player on the shipwreck reef by day, far from the hull, and a coconut lying on a rat's nest
+- **WHEN** 32 s pass
+- **THEN** the coconut is gone, a rat carries it, and the galley's tins lie where they were
+
+#### Scenario: Solo, and by night
+- **GIVEN** the same at night
+- **WHEN** 32 s pass
+- **THEN** the coconut is gone and the tins are where they were
+
+#### Scenario: A tin is never taken
+- **GIVEN** a rat beside a pick-up of 3 tins of canned food
+- **WHEN** 120 s pass
+- **THEN** the pick-up still holds 3 tins
+
+#### Scenario: Food beyond its prowl is left
+- **GIVEN** a rat and a pick-up of coconuts 11 tiles from its nest
+- **WHEN** 180 s pass
+- **THEN** the pick-up still holds its coconuts, and the rat was never more than 7.5 tiles from its nest
+
+#### Scenario: Solo, the pot traps a rat
+- **GIVEN** exactly one offline player holding the galley's caldero beside a rat that carries a coconut
+- **WHEN** they hold interact on it
+- **THEN** the rat is gone, the coconut is in their inventory, and the caldero is still in their hand
+
+#### Scenario: Bare hands trap nothing
+- **GIVEN** exactly one offline player with nothing in hand, or a coconut, beside a rat
+- **WHEN** they look at it
+- **THEN** no prompt is offered, and an interaction the host receives anyway changes nothing
+
+#### Scenario: Every peer sees the theft and the trap
+- **GIVEN** a host and a client on the shipwreck reef by day
+- **WHEN** a host rat takes a coconut, and then the host traps a rat under the caldero the client's player holds
+- **THEN** the client sees the rats where the host's are, the coconut gone, and one rat fewer
+
+### Requirement: Ambient visitors fly off at a noise
+An `ambient` creature with a NOISE counter that answers FLEE or REMOVE SHALL leave when a noise on the session's bus reaches it: the creature lies within the noise's radius, and the radius is at least the counter's `min_noise_radius_tiles`. A noise that falls short changes nothing. An `ambient` creature with no such counter never listens. With exactly 1 player it behaves the same.
+
+#### Scenario: Solo songbird and a noise on the raft
+- **GIVEN** a 1-player mid crossing at dawn with the songbird and the booby settled on the deck
+- **WHEN** a noise of 4 tiles is made at the deck's centre
+- **THEN** the songbird leaves and is gone within 5 s, and the booby stays
+
+#### Scenario: Solo songbird and a noise far off
+- **GIVEN** a 1-player crossing with the songbird settled on the deck
+- **WHEN** a noise of 3 tiles is made 20 tiles from it
+- **THEN** it does not hear it and stays
+
+### Requirement: Songbird and booby
+The `pajarito` SHALL ride 10% of mid and far crossings that leave at dawn, and the `pajaro_bobo` 15% of mid, far and final crossings; neither rides off the first two islands. Each settles on a corner of the deck, never attacks, steals or touches the vessel, and gives each player who sees it +5 Ánimo once a day. The songbird leaves at a noise that reaches it; the booby leaves once the weather is a squall.
+
+#### Scenario: Solo rider sees both
+- **GIVEN** a 1-player mid crossing at dawn with both birds placed
+- **WHEN** they settle and the crossing runs on 20 s
+- **THEN** the player's Ánimo rose by 10 once, and their health and the raft's integrity are unchanged
+
+#### Scenario: Solo booby in a squall
+- **GIVEN** a 1-player crossing with the booby settled on the deck and the player carrying food
+- **WHEN** a squall starts
+- **THEN** the booby leaves within 5 s, and the player's food, health and the raft's integrity are unchanged

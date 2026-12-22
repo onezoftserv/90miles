@@ -30,12 +30,12 @@ var credits: ArtCredits
 @onready var _headings: Array[Label] = [%AttributionHeading as Label, %CourtesyHeading as Label, %FontsHeading as Label]
 
 
-## The text the screen shows for `entry`: its Spanish line, marked when modified. A CC BY pack's
+## The text the screen shows for `entry`: its line in the shown language, marked when modified. A CC BY pack's
 ## licence address is given once, under its group's heading (menu-clarity design D9).
 static func entry_text(entry: ArtCredit) -> String:
 	var text: String = Habla.field(entry, "line")
 	if entry.modified:
-		text += MODIFIED_MARK
+		text += Habla.t(MODIFIED_MARK)
 	return text
 
 
@@ -64,7 +64,7 @@ func show_credits(shown: ArtCredits) -> void:
 	_headings[0].text = ATTRIBUTION_HEADING
 	for entry: ArtCredit in shown.in_screen_order():
 		if entry.attribution_required and not entry.licence_url.is_empty():
-			_headings[0].text = "%s\n%s" % [ATTRIBUTION_HEADING, entry.licence_url]
+			_headings[0].text = "%s\n%s" % [Habla.t(ATTRIBUTION_HEADING), entry.licence_url]
 			break
 	_show_more.call_deferred()
 

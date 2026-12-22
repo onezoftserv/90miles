@@ -2,10 +2,11 @@ extends GutTest
 ## art-pass "Draw order by foot position" ("Behind and in front of a palm"; design.md D15, P9, T5,
 ## T6), with exactly 1 player, offline: through the game shell, a solo player one tile north of a
 ## palm is drawn under it and, after walking to one tile south, over it, and no node changes its
-## parent; ground layers sit below 0, the crossing's sea at -40 and its deck at -20 under the
-## riders, and the name tag and speech bubble at 20 over any crown; after travelling to the coast
-## cay, a player on its land is drawn over its terrain. The order is read from the tree by Godot's
-## 2D rules (DrawOrder; a headless run renders nothing), whose own reading is checked first.
+## parent; ground layers sit below 0, the trees and plants on them at the players' own level, the
+## crossing's sea at -40 and its deck at -20 under the riders, and the name tag and speech bubble at
+## 20 over any crown; after travelling to the coast cay, a player on its land is drawn over its
+## terrain. The order is read from the tree by Godot's 2D rules (DrawOrder; a headless run renders
+## nothing), whose own reading is checked first.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const NAME_TAG_SCENE: PackedScene = preload("res://scenes/ui/name_tag.tscn")
@@ -18,6 +19,8 @@ const COAST: StringName = &"coast_cay"
 const CROSSING_SEA_Z: int = -40
 const CROSSING_DECK_Z: int = -20
 const OVERHEAD_Z: int = 20
+## una-sola-cuenta: speech over every name, so a teammate standing close covers no word.
+const SPEECH_Z: int = OVERHEAD_Z + 1
 ## Frames a two-tile walk may take at walking speed, with room to spare.
 const WALK_FRAMES: int = 240
 ## The session's own containers, filled by its spawners.
@@ -74,9 +77,10 @@ func _crown(palm: Palm) -> Sprite2D:
 	return look.still
 
 
-# The island's ground layers: every tile layer it builds (task 4.5), however it is made.
+# The island's ground layers: every tile layer it builds (task 4.5), however it is made, but the trees
+# and plants standing on it (monte-adentro), which sort by their foot.
 func _ground_layers(island: SandbarIsland) -> Array[Node]:
-	return island.find_children("*", "TileMapLayer", true, false)
+	return island.find_children("*", "TileMapLayer", true, false).filter(func(layer: Node) -> bool: return layer is not GrowthView)
 
 
 # --- DrawOrder's reading of Godot's rules --------------------------------------------------------
@@ -201,23 +205,28 @@ func test_ground_is_under_the_player_and_overhead_text_over_a_crown() -> void:
 	body.global_position = palm.global_position + Vector2(0.0, -TILE)
 	for layer: Node in _ground_layers(shell.island):
 		assert_lt(DrawOrder.absolute_z(layer as CanvasItem), 0, "ground layer %s below 0" % layer.name)
+	assert_gt(_ground_layers(shell.island).size(), 0, "the island builds its ground")
+	var growth := shell.island.get_node(^"Growth") as GrowthView
+	assert_true(growth.y_sort_enabled, "what grows on it sorts by its foot")
+	assert_eq(DrawOrder.absolute_z(growth), DrawOrder.absolute_z(palm), "with the palms")
+	assert_eq(DrawOrder.absolute_z(growth), DrawOrder.absolute_z(body), "and the player")
 	assert_true(DrawOrder.drawn_after(body, shell.island), "the player over the island's own drawing")
 	var tag := NAME_TAG_SCENE.instantiate() as NameTag
 	tag.name = "NameTag"
 	body.add_child(tag)
 	var bubble := shell.session.show_bubble(body, "¡Ayuda!")
 	assert_eq(tag.z_index, OVERHEAD_Z, "the name tag's z")
-	assert_eq(bubble.z_index, OVERHEAD_Z, "the speech bubble's z")
+	assert_eq(bubble.z_index, SPEECH_Z, "the speech bubble's z")
 	assert_true(DrawOrder.drawn_after(tag, _crown(palm)), "a tag over a player behind a palm shows over the crown")
 	assert_true(DrawOrder.drawn_after(bubble, _crown(palm)), "so does a bubble")
 
 
-func test_the_name_tag_and_speech_bubble_scenes_draw_at_20() -> void:
+func test_the_name_tag_draws_at_20_and_the_speech_bubble_over_it() -> void:
 	var tag := NAME_TAG_SCENE.instantiate() as Node2D
 	var bubble := SPEECH_BUBBLE_SCENE.instantiate() as Node2D
 	assert_eq(tag.z_index, OVERHEAD_Z)
 	assert_true(tag.z_as_relative)
-	assert_eq(bubble.z_index, OVERHEAD_Z)
+	assert_eq(bubble.z_index, SPEECH_Z)
 	assert_true(bubble.z_as_relative)
 	tag.free()
 	bubble.free()

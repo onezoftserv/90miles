@@ -18,6 +18,8 @@ extends CanvasLayer
 ## under its track, filling east toward the overshoot line (orange, alert red past the warn share),
 ## and the line row moves down under it; the line says "¡Nos vamos pa'l este!" while the vessel is
 ## still pushed past the warn share, and tells when a navigator aboard holds the course.
+## el-aviso-primero: a danger that was called has the row before anything else (`danger_line`), and the
+## crossing's opening pages wait for it.
 ## It only reads its parent crossing, every frame, so every peer draws what it has; only that
 ## crossing's riders see it.
 
@@ -54,6 +56,9 @@ const ALERT_SHARE: float = 0.25
 var local_peer: int = 0
 var text: CrossingText = CrossingText.standard()
 
+## las-manos-libres: the job the row names to a viewer with nothing to do.
+var jobs: CrossingJobs = CrossingJobs.new()
+
 var _panel: PanelContainer
 var _label: Label
 var _track: Control
@@ -72,6 +77,10 @@ var _broke_line_until_s: float = -1.0
 var _refloated_line_until_s: float = -1.0
 # letra-entera: how many rows the line on show takes.
 var _line_rows: int = 1
+# el-aviso-primero: how long dangers have kept the crossing's opening pages off the row, and the
+# crossing's time on the last frame.
+var _opening_held_s: float = 0.0
+var _seen_s: float = -1.0
 
 
 func _ready() -> void:
@@ -82,6 +91,7 @@ func _ready() -> void:
 	_panel.theme_type_variation = &"HudPanel"
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_to_group(RunHud.OUTSIDE_PANEL_GROUP)
+	_panel.add_to_group(MetersHud.SHARP_GROUP)
 	add_child(_panel)
 	_place(_panel, STRIP_RECT)
 	_label = Label.new()
@@ -103,6 +113,7 @@ func _ready() -> void:
 	_line_panel.theme_type_variation = &"HudPanelThin"
 	_line_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line_panel.add_to_group(RunHud.OUTSIDE_PANEL_GROUP)
+	_line_panel.add_to_group(MetersHud.SHARP_GROUP)
 	add_child(_line_panel)
 	_place(_line_panel, LINE_RECT)
 	_line = Label.new()
@@ -244,75 +255,80 @@ func integrity_color() -> Color:
 	return HudStyle.CREAM
 
 
-## The warning line showing now, or "" (the squall's two lines, a fin as it shows, a leak as it
-## opens), each for `line_s`.
+## en-alta-mar: whether a cutter bears down on the vessel (from its call to the end of its chase): the
+## run HUD, which asks by name, keeps the libreta's page and the players' spoken needs out of the way.
+func cutter_bears_down() -> bool:
+	var crossing := get_parent() as Crossing
+	if crossing == null or crossing.plan == null or crossing.finished:
+		return false
+	var phase: CrossingCutter.Phase = crossing.cutter.phase(crossing)
+	return phase == CrossingCutter.Phase.CALLED or phase == CrossingCutter.Phase.SWEEP or phase == CrossingCutter.Phase.CHASE
+
+
+## el-aviso-primero: one danger the riders have been called to: when it was called, when it lands (INF
+## for one that is already here, a leak) and what the row says of it.
+class Call:
+	var at_s: float
+	var due_s: float
+	var line: String
+
+
+	func _init(called_at_s: float, lands_at_s: float, words: String) -> void:
+		at_s = called_at_s
+		due_s = lands_at_s
+		line = words
+
+
+## The line showing now, or "". el-aviso-primero: a raft just broken or afloat again first, then the
+## dangers called (`danger_line`), and only with none of them the crossing's opening pages, how the last
+## one went, and the news.
 func current_line(locale: String = Habla.locale) -> String:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.plan == null:
 		return ""
 	var now: float = crossing.elapsed_s
-	if now < _leak_line_until_s:
-		return HudText.pick(text.leak, locale)
 	# a-flote: a broken raft says how it floats again, and says it when it does.
 	if now < _broke_line_until_s:
 		return HudText.pick(text.broke_refloat, locale) % crossing.tuning.refloat_count
 	if now < _refloated_line_until_s:
 		return HudText.pick(text.refloated, locale)
-	# el-estrecho: the Strait's opening line, as the final crossing starts (letra-entera: page by page;
-	# la-farera: with the beam's page after the others when Caridad's lamp lights it; el-canal-68: the
-	# fisherman's opening when he comes).
-	var fisherman: CrossingBeat = EstrechoPass.fisherman_of(crossing.plan) if crossing.in_strait else null
-	if crossing.in_strait:
-		var opening: String = EstrechoTuning.standard().opening_line(now, locale, crossing.lamp_lit, fisherman != null)
-		if not opening.is_empty():
-			return opening
-	# la-corriente: the Gulf Stream's line as a mid or far crossing in it starts.
-	if crossing.in_stream and now < text.stream_line_s:
-		return HudText.pick(text.stream_opening, locale)
-	# el-guardacostas: the cutter's warning, its loudhailer and how its pass ended (its window holds no
-	# other beat).
+	var danger: String = danger_line(locale)
+	if not danger.is_empty():
+		return danger
+	# The squall while it is still far: news, which asks nothing yet.
+	for item: RefCounted in crossing.plan.events:
+		var squall := item as CrossingBeat
+		if squall.kind == CrossingBeat.Kind.SQUALL and _showing(now, squall.time_s - text.squall_far_s - crossing.early_lead_s()):
+			return HudText.pick(text.squall_far, locale)
+	# golpe-de-mar: whether the viewer held or was swept.
+	var swell_line: String = crossing.swell.outcome_line(crossing, _viewer(), locale)
+	if not swell_line.is_empty():
+		return swell_line
+	var opening: String = _opening_line(crossing, locale)
+	if not opening.is_empty():
+		return opening
+	# el-guardacostas: the cutter's loudhailer and how its pass ended.
 	var cutter_line: String = crossing.cutter.line_for(crossing, locale)
 	if not cutter_line.is_empty():
 		return cutter_line
 	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
+	var fisherman: CrossingBeat = _fisherman(crossing)
 	if fisherman != null:
 		var his_line: String = EstrechoTuning.standard().fisherman_line(now - fisherman.time_s, locale)
 		if not his_line.is_empty():
 			return his_line
-	# golpe-de-mar: the swell's call, and whether the viewer held or was swept, before anything else.
-	var swell_line: String = crossing.swell.line_for(crossing, _viewer(), locale)
-	if not swell_line.is_empty():
-		return swell_line
-	# la-tromba: a waterspout bearing down, from its call until it passes.
-	var spout_line: String = crossing.waterspout_line(locale)
-	if not spout_line.is_empty():
-		return spout_line
-	# el-sargazo: a mat on the sea ahead, until it has let go.
+	# el-sargazo: a mat on the sea ahead, until it has let go. It asks nothing at once, so it is no call.
 	var mat_line: String = crossing.sargassum_line(locale)
 	if not mat_line.is_empty():
 		return mat_line
-	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, a
-	# fin's line shows from when it was seen, and a rock or debris still beyond the north edge is
-	# called.
-	var lead: float = crossing.early_lead_s()
-	for index: int in crossing.plan.events.size():
-		var beat := crossing.plan.events[index] as CrossingBeat
-		match beat.kind:
-			CrossingBeat.Kind.SQUALL:
-				if _showing(now, beat.time_s - text.squall_near_s - lead):
-					return HudText.pick(text.squall_near, locale)
-				if _showing(now, beat.time_s - text.squall_far_s - lead):
-					return HudText.pick(text.squall_far, locale)
-			CrossingBeat.Kind.SHARK_PASS:
-				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
-				var warn_at: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
-				if _showing(now, warn_at) and not crossing.is_shooed(beat):
-					# la-jefa-avisa: the tiger's pass is named as hers.
-					if crossing.is_boss_pass(index):
-						return HudText.pick(text.boss_east if beat.side() == CrossingBeat.Side.EAST else text.boss_west, locale)
-					return HudText.pick(text.fin_east if beat.side() == CrossingBeat.Side.EAST else text.fin_west, locale)
+	# coop-hands "Vigía": a rock or debris still beyond the north edge.
 	for beat: CrossingBeat in crossing.early_beats():
 		return HudText.pick(text.early_rock if beat.kind == CrossingBeat.Kind.ROCK else text.early_debris, locale)
+	# detalles-de-la-fauna: a bloom a navigator aboard sees coming.
+	var bloom := DriftField.called_on(crossing)
+	if bloom != null:
+		var side: int = DriftField.side_of(bloom, crossing)
+		return HudText.pick(text.bloom_ahead if side == 0 else (text.bloom_west if side < 0 else text.bloom_east), locale)
 	# lo-que-se-lleva-el-mar, pesca-de-arrastre, botella-al-mar, el-fardo, fogon-a-bordo: the viewer's
 	# dropped item, the stern line's fish, the bottle fished out, the bale in sight or taken, the stove
 	# doused or a portion eaten.
@@ -322,7 +338,115 @@ func current_line(locale: String = Habla.locale) -> String:
 	if now < _lookout_line_until_s:
 		return HudText.pick(text.lookout_on, locale)
 	# deriva-a-la-vista: the navigator's tell, or the warning near the overshoot line.
-	return crossing.drift.line_for(crossing, text, locale)
+	var drift_line: String = crossing.drift.line_for(crossing, text, locale)
+	return drift_line if not drift_line.is_empty() else jobs.line(locale)
+
+
+## el-aviso-primero: what the row says of the dangers called and not landed yet, or "" with none. The
+## newest call has the row for `line_s`; past that it goes to the one that lands soonest. So each is
+## read when it is called, and the last seconds belong to what is about to hit.
+func danger_line(locale: String = Habla.locale) -> String:
+	var crossing := get_parent() as Crossing
+	if crossing == null or crossing.plan == null or crossing.finished:
+		return ""
+	var now: float = crossing.elapsed_s
+	var newest: Call = null
+	var soonest: Call = null
+	for call: Call in _calls(crossing, locale):
+		if now < call.at_s + text.line_s - Crossing.EPSILON_S and (newest == null or call.at_s > newest.at_s \
+				or (is_equal_approx(call.at_s, newest.at_s) and call.due_s < newest.due_s)):
+			newest = call
+		if soonest == null or call.due_s < soonest.due_s or (is_equal_approx(call.due_s, soonest.due_s) and call.at_s < soonest.at_s):
+			soonest = call
+	if newest != null:
+		return newest.line
+	return soonest.line if soonest != null else ""
+
+
+## el-aviso-primero: whether a danger is called now, or a cutter bears down: the run HUD, which asks by
+## name, keeps the libreta's page and the players' spoken needs out of the way meanwhile.
+func danger_called() -> bool:
+	return cutter_bears_down() or not danger_line().is_empty()
+
+
+## las-manos-libres: whether the row names the watch at the bow now (the deck's mark opens a ring then).
+func names_the_bow() -> bool:
+	return jobs.showing == CrossingJobs.Job.BOW and shown_to_viewer()
+
+
+# Every danger called now. A line that asks something of the viewer stays until it lands or they have
+# done it: tied down for a squall, holding on for a swell, the fin shooed.
+func _calls(crossing: Crossing, locale: String) -> Array[Call]:
+	var calls: Array[Call] = []
+	var now: float = crossing.elapsed_s
+	if now < _leak_line_until_s:
+		calls.append(Call.new(_leak_line_until_s - text.line_s, INF, HudText.pick(text.leak, locale)))
+	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
+	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
+	if cutter_at_s >= 0.0 and now < cutter_at_s + text.line_s:
+		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale)))
+	# la-tromba: from its call until it passes, with the side it bears down on now.
+	var spout: CrossingBeat = crossing.waterspout_coming()
+	if spout != null:
+		calls.append(Call.new(maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0), spout.time_s, crossing.waterspout_line(locale)))
+	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, and a
+	# fin's line shows from when it was seen.
+	var lead: float = crossing.early_lead_s()
+	# Tied already, or with nothing left to tie to (a broken vessel, a crossing swum), a call is said once.
+	var settled: bool = crossing.rider_state(_viewer()) == Crossing.Rider.TIED or not _has_deck(crossing)
+	for index: int in crossing.plan.events.size():
+		var beat := crossing.plan.events[index] as CrossingBeat
+		if now >= beat.time_s - Crossing.EPSILON_S:
+			continue
+		match beat.kind:
+			CrossingBeat.Kind.SQUALL:
+				var near_s: float = maxf(beat.time_s - text.squall_near_s - lead, 0.0)
+				if now >= near_s - Crossing.EPSILON_S and (not settled or _showing(now, near_s)):
+					calls.append(Call.new(near_s, beat.time_s, HudText.pick(text.squall_near, locale)))
+			CrossingBeat.Kind.SHARK_PASS:
+				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
+				var fin_s: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
+				if now >= fin_s - Crossing.EPSILON_S and not crossing.is_shooed(beat):
+					# la-jefa-avisa: the tiger's pass is named as hers.
+					var east: bool = beat.side() == CrossingBeat.Side.EAST
+					var words: PackedStringArray = text.fin_east if east else text.fin_west
+					if crossing.is_boss_pass(index):
+						words = text.boss_east if east else text.boss_west
+					calls.append(Call.new(fin_s, beat.time_s, HudText.pick(words, locale)))
+			CrossingBeat.Kind.SWELL:
+				var swell_s: float = maxf(beat.time_s - crossing.swell.lead_s(crossing), 0.0)
+				if now >= swell_s - Crossing.EPSILON_S and (not (settled or crossing.swell.is_holding(_viewer())) or _showing(now, swell_s)):
+					calls.append(Call.new(swell_s, beat.time_s, crossing.swell.call_line(beat, locale)))
+	return calls
+
+
+# What the crossing opens with, on the opening's own clock, which stands still while a danger has the
+# row (`_hold_opening`): the Strait's pages (el-estrecho; la-farera's beam and el-canal-68's fisherman
+# among them), the Gulf Stream's line (la-corriente) or the cutter's warning (el-guardacostas).
+func _opening_line(crossing: Crossing, locale: String) -> String:
+	var clock_s: float = crossing.elapsed_s - _opening_held_s
+	if crossing.in_strait:
+		var page: String = EstrechoTuning.standard().opening_line(clock_s, locale, crossing.lamp_lit, _fisherman(crossing) != null)
+		if not page.is_empty():
+			return page
+	if crossing.in_stream and clock_s < text.stream_line_s:
+		return HudText.pick(text.stream_opening, locale)
+	return crossing.cutter.opening_line(crossing, clock_s, locale)
+
+
+# The opening's clock waits for the dangers called over it, so its pages are read whole after them.
+func _hold_opening(crossing: Crossing, locale: String, passed_s: float) -> void:
+	if passed_s > 0.0 and not danger_line(locale).is_empty() and not _opening_line(crossing, locale).is_empty():
+		_opening_held_s += passed_s
+
+
+# Whether the viewer has a vessel afloat to hold on to: the shared one, or their own board.
+func _has_deck(crossing: Crossing) -> bool:
+	return crossing.is_board_route() or crossing.integrity.intact()
+
+
+func _fisherman(crossing: Crossing) -> CrossingBeat:
+	return EstrechoPass.fisherman_of(crossing.plan) if crossing.in_strait else null
 
 
 ## body-tells "Leak drip": the open leaks of the vessel the viewer rides (the shared raft, or the
@@ -377,7 +501,12 @@ func _refresh() -> void:
 	_label.size.x = _track_left_px - LABEL_INSET_PX
 	_label.add_theme_color_override(&"font_color", integrity_color())
 	# letra-entera: a long line shows whole, in two rows.
+	var passed_s: float = crossing.elapsed_s - _seen_s if _seen_s >= 0.0 else 0.0
+	_seen_s = crossing.elapsed_s
+	_hold_opening(crossing, locale, passed_s)
 	var said: String = current_line(locale)
+	var job_line: String = jobs.line(locale)
+	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
 	_line_rows = maxi(rows.size(), 1)
 	_line.text = "\n".join(rows)

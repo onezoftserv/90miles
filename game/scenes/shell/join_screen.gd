@@ -1,6 +1,7 @@
 class_name JoinScreen
 extends Control
-## ui-shell "Join screen": the host's address with an optional :port (7777 by default). A bad
+## ui-shell "Join screen": the host's address with an optional :port (7777 by default), or the whole
+## invitation the host sent, pasted (la-invitacion). A bad
 ## address is refused here, before anything connects. A join from outside the game shows its
 ## target's label, which cannot be edited while it connects; a failure shows the reason's line and
 ## the screen stays open for another try. "Volver" asks the shell, which cancels a join under way.
@@ -9,13 +10,26 @@ signal connect_requested(address: String, port: int)
 signal back_requested
 
 const CONNECTING: String = "Conectando…"
+const ASKS: String = "IP del anfitrión"
 const FAILED: String = "No se pudo conectar."
+## la-invitacion: "Pegar" with no address in what was copied.
+const NOTHING_TO_PASTE: String = "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
+## What to fix in a typed address, by NetPeers.Slip.
+const SLIPS: Dictionary[int, String] = {
+	NetPeers.Slip.BLANK: "Pega la invitación o escribe la IP del anfitrión.",
+	NetPeers.Slip.PORT: "El puerto debe ser un número del 1 al 65535.",
+	NetPeers.Slip.ADDRESS: "Esa dirección no está bien escrita. Una IP son cuatro números con puntos, como 192.168.1.20.",
+}
 ## The status line's looks: a failure in cream on a red band, anything else as panel text
 ## (ui-shell "Menu windows"; hud-window-kit design D10).
 const ERROR_STYLE: StringName = &"ErrorLabel"
 const STATUS_STYLE: StringName = &"PanelLabel"
 
 @onready var address_field: LineEdit = %Address
+## Reads the clipboard. Tests replace it.
+var clipboard: Callable = DisplayServer.clipboard_get
+
+@onready var paste_button: Button = %Paste
 @onready var connect_button: Button = %Connect
 @onready var back_button: Button = %Back
 @onready var status: Label = %Status
@@ -23,25 +37,58 @@ const STATUS_STYLE: StringName = &"PanelLabel"
 
 ## {address, port, error}: error is "" when the address can be tried.
 static func parse_address(text: String) -> Dictionary:
-	var trimmed := text.strip_edges()
-	var address := trimmed
-	var port: int = NetPeers.DEFAULT_PORT
-	if trimmed.contains(":"):
-		address = trimmed.get_slice(":", 0).strip_edges()
-		var port_text := trimmed.get_slice(":", 1).strip_edges()
-		if not port_text.is_valid_int() or port_text.to_int() < 1 or port_text.to_int() > NetPeers.MAX_PORT:
-			return {"address": address, "port": port, "error": "El puerto debe ser un número del 1 al 65535."}
-		port = port_text.to_int()
-	if address.is_empty():
-		return {"address": "", "port": port, "error": "Escribe la IP del anfitrión."}
-	return {"address": address, "port": port, "error": ""}
+	var read: Dictionary = NetPeers.read_address(text)
+	return {"address": read["address"], "port": read["port"], "error": SLIPS.get(read["slip"], "")}
 
 
 func _ready() -> void:
 	connect_button.pressed.connect(_try)
+	paste_button.pressed.connect(paste)
+	address_field.text_changed.connect(_on_text_changed)
 	address_field.text_submitted.connect(func(_text: String) -> void: _try())
 	back_button.pressed.connect(back_requested.emit)
+	PadKeyboard.serve(address_field, PadKeyboard.Kind.ADDRESS, ASKS)
+	address_field.select_all_on_focus = true
 	address_field.grab_focus()
+
+
+## letras-con-el-mando: the field opens with the address tried last, ready to be written over. With a
+## gamepad "Conectar" is the one under A, since joining the same friend again is what it is mostly for.
+func remember(address: String) -> void:
+	address_field.text = address
+	if address.is_empty():
+		return
+	address_field.select_all()
+	if InputLabels.current == InputLabels.Device.GAMEPAD:
+		connect_button.grab_focus()
+
+
+## la-invitacion: takes the address out of what was copied, the whole invitation or only the address, and
+## leaves "Conectar" one press away.
+func paste() -> void:
+	if paste_button.disabled:
+		return
+	var copied: String = String(clipboard.call()).strip_edges()
+	var read: Dictionary = NetPeers.read_address(copied)
+	if read["slip"] != NetPeers.Slip.NONE:
+		_show_status(NOTHING_TO_PASTE, true)
+		return
+	address_field.text = _held_address(copied)
+	_show_status("", false)
+	connect_button.grab_focus()
+
+
+# An invitation pasted into the field itself leaves only its address there.
+func _on_text_changed(text: String) -> void:
+	var held: String = _held_address(text)
+	if held != text:
+		address_field.text = held
+		address_field.caret_column = held.length()
+
+
+static func _held_address(text: String) -> String:
+	var held: String = NetPeers.find_address(text) if text.strip_edges().contains(" ") else ""
+	return held if not held.is_empty() else text
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,6 +104,9 @@ func show_failed(text: String = FAILED) -> void:
 	_show_status(text if not text.is_empty() else FAILED, true)
 	address_field.editable = true
 	connect_button.disabled = false
+	paste_button.disabled = false
+	# One press tries again; the field is a step up for another address.
+	connect_button.grab_focus()
 
 
 ## A join from outside the game: the field shows the target's `label` and cannot be edited, and
@@ -65,6 +115,8 @@ func show_connecting(label: String) -> void:
 	address_field.text = label
 	address_field.editable = false
 	connect_button.disabled = true
+	paste_button.disabled = true
+	back_button.grab_focus()
 	_show_status(CONNECTING, false)
 
 
@@ -76,7 +128,11 @@ func _try() -> void:
 		_show_status(parsed["error"], true)
 		return
 	_show_status(CONNECTING, false)
+	# What is being tried stays readable, and "Volver" is the one thing left to press.
+	address_field.editable = false
 	connect_button.disabled = true
+	paste_button.disabled = true
+	back_button.grab_focus()
 	connect_requested.emit(parsed["address"], parsed["port"])
 
 

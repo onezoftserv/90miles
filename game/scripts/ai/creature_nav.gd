@@ -1,7 +1,7 @@
 class_name CreatureNav
 extends RefCounted
 ## The two navigation grids of an island (creatures-ai "Creature navigation"): `land` (beach 1,
-## dune 1.5, mangrove 3, shallows 2, deep water solid) and `water(margin)` (deep, shallow and
+## dune 1.5, mangrove 3, shallows 2, deep water and a ship's bulkheads solid) and `water(margin)` (deep, shallow and
 ## brackish water only, cells closer to land than `margin` tiles solid). Cells are 16 px.
 
 const TILE: float = 16.0
@@ -22,6 +22,8 @@ var size: Vector2i = Vector2i.ZERO
 
 var _terrain: GridTerrain
 var _dry: AStarGrid2D = null
+# cada-cual-en-su-cubierta: the land grid less some kinds of ground, by the kinds' bits (1 << kind).
+var _shunning: Dictionary[int, AStarGrid2D] = {}
 var _distance: Dictionary[Vector2i, int] = {}
 var _water: Dictionary[int, AStarGrid2D] = {}
 # mareas: the cells the tide has changed, and what each is now. Everything else reads `_terrain`.
@@ -80,11 +82,14 @@ func set_tide_cell(cell: Vector2i, kind: DataEnums.Terrain) -> void:
 	if not Rect2i(Vector2i.ZERO, size).has_point(cell):
 		return
 	_tide[cell] = kind
-	land.set_point_solid(cell, kind == DataEnums.Terrain.DEEP)
+	land.set_point_solid(cell, not _land_open(kind))
 	land.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
 	if _dry != null:
-		_dry.set_point_solid(cell, TerrainQuery.is_water(kind))
+		_dry.set_point_solid(cell, not _land_open(kind) or TerrainQuery.is_water(kind))
 		_dry.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
+	for bits: int in _shunning:
+		_shunning[bits].set_point_solid(cell, not _land_open(kind) or bits & (1 << kind) != 0)
+		_shunning[bits].set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
 	for margin: int in _water:
 		_water[margin].set_point_solid(cell, not _water_open(cell, kind, margin))
 	_bodies.clear()
@@ -93,6 +98,11 @@ func set_tide_cell(cell: Vector2i, kind: DataEnums.Terrain) -> void:
 ## What `cell` is now: what the tide made it, else the island's terrain.
 func kind_at(cell: Vector2i) -> DataEnums.Terrain:
 	return _tide.get(cell, _terrain.terrain_at(cell))
+
+
+# What a creature on foot can stand on: anything but deep water and (el-casco-por-dentro) a bulkhead.
+static func _land_open(kind: DataEnums.Terrain) -> bool:
+	return kind != DataEnums.Terrain.DEEP and not TerrainQuery.blocks(kind)
 
 
 # la-desembocadura: brackish water (a river, a lagoon) is water as deep and shallow water are.
@@ -168,9 +178,29 @@ func dry() -> AStarGrid2D:
 			for x: int in size.x:
 				var cell := Vector2i(x, y)
 				var kind := kind_at(cell)
-				_dry.set_point_solid(cell, TerrainQuery.is_water(kind))
+				_dry.set_point_solid(cell, not _land_open(kind) or TerrainQuery.is_water(kind))
 				_dry.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
 	return _dry
+
+
+## cada-cual-en-su-cubierta: the land grid without any cell of `kinds` (a land crab never climbs a ship's
+## plates), built on first use; the land grid itself when there are none.
+func land_without(kinds: Array[DataEnums.Terrain]) -> AStarGrid2D:
+	if kinds.is_empty():
+		return land
+	var bits: int = 0
+	for kind: DataEnums.Terrain in kinds:
+		bits |= 1 << kind
+	if not _shunning.has(bits):
+		var grid := _new_grid()
+		for y: int in size.y:
+			for x: int in size.x:
+				var cell := Vector2i(x, y)
+				var kind := kind_at(cell)
+				grid.set_point_solid(cell, not _land_open(kind) or kinds.has(kind))
+				grid.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
+		_shunning[bits] = grid
+	return _shunning[bits]
 
 
 ## Every 4-connected group of at least `min_cells` beach cells, as arrays of cells.
@@ -215,7 +245,7 @@ func _build_land() -> void:
 		for x: int in size.x:
 			var cell := Vector2i(x, y)
 			var kind := _terrain.terrain_at(cell)
-			land.set_point_solid(cell, kind == DataEnums.Terrain.DEEP)
+			land.set_point_solid(cell, not _land_open(kind))
 			land.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
 
 

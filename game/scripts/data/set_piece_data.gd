@@ -50,6 +50,9 @@ extends ContentData
 ## luto: a place of someone lost (a wrecked raft). The rite can be held beside it, once, and from
 ## then on it carries the rite's aura instead of its own.
 @export var memorial: bool = false
+## cada-cayo-suena: what it sounds like while it is open (the queue's murmur, the wedding's music), or
+## null.
+@export var voice: PlaceVoice = null
 
 @export_group("Contents")
 ## Creatures and NPCs it brings (the only place SpawnEntryData CREATURE/NPC is allowed).

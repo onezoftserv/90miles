@@ -36,7 +36,7 @@ Unit tests SHALL run headless from the command line and exit non-zero when any t
 - **THEN** it exits with a non-zero code and names the failing test
 
 ### Requirement: Continuous integration gate
-Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails.
+Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails. A pull request whose every changed file is a document (under `docs/`, `openspec/` or `tasks/`, or a Markdown file at the top of the repository) SHALL run the import, the smoke run and the tool tests and MAY skip the unit tests and the co-op full run; a pull request that changes any other file, and every push to `main`, SHALL skip nothing.
 
 #### Scenario: Passing change
 - **WHEN** a pull request whose smoke run and tests pass is opened
@@ -45,6 +45,18 @@ Every push to `main` and every pull request SHALL run the import, the smoke run 
 #### Scenario: Failing change
 - **WHEN** a commit that makes a unit test fail is pushed to `main`
 - **THEN** the CI check reports failure and shows the failing test
+
+#### Scenario: Documents only
+- **WHEN** a pull request changes only `TASKS.md` and files under `openspec/`
+- **THEN** the import, the smoke run and the tool tests run, the unit tests and the co-op run are skipped, and the CI check reports the result of what ran
+
+#### Scenario: One script among the documents
+- **WHEN** a pull request changes ten files under `docs/` and one script under `game/`, or moves a script from `game/` to `docs/`
+- **THEN** the unit tests and the co-op run run too
+
+#### Scenario: Nobody could tell what changed
+- **WHEN** the list of changed files cannot be read
+- **THEN** the unit tests run, or the CI check reports failure
 
 ### Requirement: Pinned engine version
 The project SHALL declare the engine version it targets, and CI SHALL run that exact engine release.
@@ -134,3 +146,133 @@ The run bot's careful policy SHALL, by default (`norte_read`), once the sky's no
 - **GIVEN** a rusher bot with `norte_read` on and the norte at level 1
 - **WHEN** it weighs a still's cup
 - **THEN** the seconds to the clouds read INF
+
+### Requirement: The co-op run may outpace the clock
+The co-op full run MAY play several game seconds in a real second (`--speed`), and SHALL then simulate the same physics steps of 1/60 of a game second, hold the clients to the host's rate limits in game time, count its own pauses in simulated game time, and end a wait as too long only when its limit has passed both in game time and in real time. Its programs SHALL draw no more than 60 frames a game second. The deadline of the whole run stays in real time.
+
+#### Scenario: Double speed
+- **WHEN** the co-op full run plays seed 1 with four players at `--speed=2`
+- **THEN** each physics step still simulates 1/60 s, every check and comparison of the run is made, and the run ends in about half the time
+
+#### Scenario: A machine that cannot keep up
+- **WHEN** a program's machine is too slow for the speed asked
+- **THEN** its game runs slower than asked, and no pause or time limit of the run ends before its game time has been simulated
+
+#### Scenario: Solo
+- **WHEN** one player plays offline
+- **THEN** this does not apply; the run bot's whole solo runs cover it
+
+### Requirement: Frame-time probe
+The project SHALL have a headless probe that plays the real shell solo on named islands and reports, for each, the wall time of a frame (mean, median, 99th percentile and worst) and the scripts that take the most of it, so a slow build is compared with another on the same machine. CI does not run it.
+
+#### Scenario: One offline player on the biggest reef
+- **GIVEN** the probe asked for the reef as island 6 with one offline player
+- **WHEN** it runs headless
+- **THEN** it prints that island's frame times and its dearest scripts with their time a frame, and exits with code 0
+
+### Requirement: A landing reads its island once
+An island whose preparation has finished SHALL be landed on with the reading made then, given to one island only and only for the layout it was read from; any other island SHALL be read once, when first asked for. Creature rules SHALL pick their cells from one reading of the grid, with the same cells in the same order as a scan of the whole grid, so a seed plays out the same.
+
+#### Scenario: One offline player lands on a prepared island
+- **GIVEN** one offline player and the next island prepared while they were on this one
+- **WHEN** they land
+- **THEN** the island is not read from its rows again, and its creatures and finds are those the seed gives
+
+#### Scenario: The same island made twice
+- **GIVEN** a prepared reading already handed to one island
+- **WHEN** another island is made from the same layout
+- **THEN** it gets a reading of its own, equal to the first
+
+### Requirement: A copy to hand to a friend
+The repository SHALL be able to make, with one command and with one workflow started by hand, a zip with a Windows program that runs without Godot, the way to play and host, and the third-party licences. The workflow SHALL NOT run on pull requests or pushes, and SHALL keep the zip only as a file of its own run.
+
+#### Scenario: One command
+- **GIVEN** a checkout with its whole history and Godot's export templates
+- **WHEN** `tools/build/build.py` runs
+- **THEN** one zip with one folder is written, and the checkout is as it was
+
+#### Scenario: Only by hand
+- **WHEN** a pull request is opened or main is pushed
+- **THEN** no build is made
+
+### Requirement: A build names its commit
+A build's version SHALL be the project's number followed by the count of commits that led to it, with the commit's short hash when it is not on main. Nobody writes it by hand, and the title shows it.
+
+#### Scenario: The same commit twice
+- **WHEN** two machines build the same commit
+- **THEN** both copies show the same version
+
+#### Scenario: Part of the history
+- **GIVEN** a shallow checkout
+- **WHEN** a build is asked for
+- **THEN** it is refused and says how to get the rest
+
+### Requirement: The exported program is played
+Every build made by the workflow SHALL be played on Windows from its zip: opening, a solo run started and walked with the keyboard, settings found again at the next launch, a whole run by the bot, and a co-op run between two programs. Any engine or script error fails it, except the ones the release engine is known to log as a run is taken down.
+
+#### Scenario: Alone
+- **GIVEN** exactly 1 player and a program just unzipped
+- **WHEN** they give their name and pick "Jugar solo"
+- **THEN** the run starts and the keys walk the player, with no port opened
+
+#### Scenario: The next launch
+- **WHEN** the program is closed and opened again
+- **THEN** the name and the settings are the ones left
+
+#### Scenario: Two programs
+- **WHEN** one program hosts and another joins it
+- **THEN** both play the islands and agree on what they see
+
+### Requirement: An export plays as the source does
+An exported copy SHALL hold the data files as the source has them, so a seed gives the same run in both.
+
+#### Scenario: The blue hole
+- **GIVEN** a run whose reef is the blue hole variant
+- **WHEN** it is played in an exported copy
+- **THEN** its places of interest are the ones the source gives it
+
+### Requirement: The run bot fishes and roasts
+The run bot's careful policy and its rusher SHALL, by default (`RunBot.fish` -1), fish and roast; `--fish=0` on `run_bot_table` turns both off for every policy and `--fish=1` turns them on for every policy. With exactly 1 player, offline, the same holds.
+
+- **Fishing for a need:** with hunger under its eat threshold, nothing carried or known on the island that feeds it, a line or a spear in its bags (`LINE_FISH`, `SPEAR_FISH`) and room in them for a fish, the bot walks to the nearest cell it can fish from (for the line, dry ground with deep water within the food tuning's `line_reach_tiles`; for the spear, one of `spear_terrain`, and only with the energy a strike wants), clear of any creature that stings or pinches, holds the work for the hand's own time (`HandWork.hold_time_for`) and has the hand do it (`HandWork.work`). The need ends at the first fish.
+- **Fishing for spares (careful only):** with a raft, no norte heard (`WorldSky.norte` 0), fewer spare food items than it carries for a crossing, a launch held by a squall felt coming, warned or falling, and standing within 4 tiles of its raft (`RunBot.SPARES_NEAR_RAFT_TILES`), the careful bot fishes from a cell as close to the raft until it has its spares or the squall's wait ends. It does not fish for spares while a lookout holds the launch (that wait ends in seconds), nor away from the raft.
+- **Limits:** thirst with a drink in reach ends any fishing; a raid, a patrol's light or a hunting soldier end it as they end every task; an island gives 150 s of fishing at most and none after 60 s without a fish.
+- **The tool (careful only):** the careful bot without one picks up a line or a spear lying where it knows, else makes a spear at the island's workbench with its blade and one driftwood beyond what the raft wants; never once the norte has been heard.
+- **Roasting:** before eating raw food that roasts (`cooks_into`), the bot puts it on the sticks of a burning fire within 20 tiles (an empty pot on the fire comes off first), waits out the roast, takes it off and eats it roasted. The careful bot lights a fogatica just for it only for a need (hunger under its eat threshold or energy under its own), when the island has two driftwood beyond what the raft wants (carried or lying where it knows), tinder at hand and no patrol's light near; spares are roasted only on a fire already burning, and a top-up never eats raw food a fire could roast later. A player who roasts eats raw food after any other food.
+- **Counted:** each run's report has `food` (spears made, fish on the line and with the spear, seconds fished, pieces roasted, fires lit to roast, pieces eaten raw and roasted), printed on a `RUNBOT food` line.
+
+#### Scenario: A hungry bot with a line
+- **GIVEN** a careful solo bot on the sandbar with a fishing line, hunger 30, nothing on the island to eat, and the hand's dice pinned to a bite
+- **WHEN** it is driven
+- **THEN** it walks to dry ground with deep water within the line's reach, brings up one fish, ends the task and eats the fish
+
+#### Scenario: A raw fish and a burning fire
+- **GIVEN** a careful solo bot, hungry, with one raw fish and a lit fire near
+- **WHEN** it is driven
+- **THEN** the fish goes on the sticks, comes off roasted after its cook time and is eaten roasted; nothing is eaten raw
+
+#### Scenario: Fishing off
+- **GIVEN** the same bot with `fish` 0
+- **WHEN** it is driven
+- **THEN** it eats the raw fish raw and the sticks stay bare
+
+#### Scenario: Spares are fished only by the raft
+- **GIVEN** a careful solo bot, fed but short of spare food, with a fishing line and a built raft 16 tiles away
+- **WHEN** it looks for somewhere to fish for spares
+- **THEN** it does not go fishing; standing on the raft, it counts as by the raft
+
+### Requirement: One press between two programs
+The project SHALL have a check, run by hand, that plays a host and a client as two programs with one press instead of a hold and gamepad events: each drags the other's downed player, each carries a heavy find, each fishes from the raft, and the client's line stops in the middle of a hold for a few seconds and for good. It can be played over a line that delays and loses messages. With 1 player the same holds are covered by the unit tests.
+
+#### Scenario: On a bad line
+- **GIVEN** a line with 80 ms, 30 ms of jitter and 2 % loss
+- **WHEN** the check is played
+- **THEN** every press holds as long as its work, on both peers, and what the dropped client dragged is free
+
+### Requirement: A run by gamepad alone
+The project SHALL have a check, run by hand, that plays a whole run with exactly 1 player, offline, from a first launch to the title again, with gamepad events and nothing else and with the comfort options turned on in their own window. It opens and closes the windows of a run, and it says each time a button did not do what the prompt or the window promised.
+
+#### Scenario: From the first launch
+- **GIVEN** an install with no settings
+- **WHEN** the check is played
+- **THEN** it writes a name, turns the options on, crosses the islands and comes back to the title, and its report lists what got in the way

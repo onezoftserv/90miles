@@ -46,6 +46,12 @@ const CUT_LINE: String = "cut"
 const FIXED_LINE: String = "fixed"
 ## A sanity bound on a client's fuel from a message: this many uses of the fuel item.
 const MAX_USES: int = 64
+## el-farol-del-carguero: the ship's lamp it draws, in the master palette's colours (DB32 valhalla,
+## twine, smokey ash's blue and golden fizz).
+const LAMP_OUTLINE: Color = Color("222034")
+const LAMP_BRASS: Color = Color("d9a066")
+const LAMP_GLASS: Color = Color("847e87")
+const LAMP_LIT: Color = Color("fbf236")
 
 ## Append-only: sent.
 enum State {
@@ -270,7 +276,7 @@ func hold_time_for(by: Node) -> float:
 	return maxf(data.start_hold_s, 0.0) if not needs_fuel() or carries_fuel(by) else 0.0
 
 
-## Running, the prompt names the hours of fuel left ("la planta (combustible para 3 h)"); else the
+## Running, the prompt names the hours of fuel left ("la planta (combustible pa' 3 h)"); else the
 ## prompt's own label. el-canal-68: words with no such line (or one with no hours in it) keep the label.
 func prompt_target(_by: Node, locale: String) -> String:
 	if state == State.RUNNING and data != null:
@@ -414,8 +420,10 @@ func _is_host() -> bool:
 
 # Drawing only, over the shed: running, a lit bulb by the door and exhaust puffs; cut, a wisp of black
 # smoke. el-canal-68: the bulb (a lamp's flame) glows at the data's `lamp_offset`; a lamp has no exhaust
-# and its flame flickers taller.
+# and its flame flickers taller. el-farol-del-carguero: one that draws its lamp hangs it there first.
 func _draw() -> void:
+	if data != null and data.draws_lamp:
+		_draw_lamp(data.lamp_offset)
 	var exhaust: bool = data == null or data.exhaust
 	var lamp: Vector2 = data.lamp_offset if data != null else Vector2(0.0, -14.0)
 	if state == State.RUNNING:
@@ -432,3 +440,12 @@ func _draw() -> void:
 		for k: int in 3:
 			var rise: float = fposmod(_clock_s * 3.0 + float(k) * 5.0, 15.0)
 			draw_rect(Rect2(4.0 + float(k % 2) * 2.0, -14.0 - rise, 2.0, 2.0), Color(0.13, 0.13, 0.2, 1.0 - rise / 15.0))
+
+
+# A ship's lamp on its bracket, its glass round `at` (dark, or warm while it burns).
+func _draw_lamp(at: Vector2) -> void:
+	draw_rect(Rect2(at.x - 4.0, at.y - 6.0, 8.0, 12.0), LAMP_OUTLINE)
+	draw_rect(Rect2(at.x - 3.0, at.y - 5.0, 6.0, 2.0), LAMP_BRASS)
+	draw_rect(Rect2(at.x - 3.0, at.y + 3.0, 6.0, 2.0), LAMP_BRASS)
+	draw_rect(Rect2(at.x - 3.0, at.y - 2.0, 6.0, 4.0), LAMP_LIT if state == State.RUNNING else LAMP_GLASS)
+	draw_rect(Rect2(at.x - 1.0, at.y - 8.0, 2.0, 2.0), LAMP_OUTLINE)

@@ -53,7 +53,7 @@ The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/
 - AND about 22 s later they have 25 energy and swim the way they hold
 
 ### Requirement: Interaction
-The player SHALL interact with one interactable within 1 tile via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within 1 tile that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within 1 tile and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
+The player SHALL interact with one interactable within reach (1.5 tiles, "The interact reach") via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within reach that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within reach and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
 
 #### Scenario: Drag a downed teammate
 - GIVEN a downed teammate adjacent to the player
@@ -71,7 +71,7 @@ The player SHALL interact with one interactable within 1 tile via a single butto
 - **THEN** the net is not cut and holding again starts from 0 s
 
 #### Scenario: A solo player shoos the gull perched over a palm
-- **GIVEN** one offline player at the foot of a nest palm whose gull is perched there, both within 1 tile
+- **GIVEN** one offline player at the foot of a nest palm whose gull is perched there, both within reach
 - **WHEN** the player presses interact
 - **THEN** the gull flees and the palm's climb does not start
 
@@ -255,7 +255,7 @@ A press of `attack` (Space, the right trigger) SHALL ask the host to swing what 
 - **THEN** it carries half the tuning's swing radius
 
 ### Requirement: The camera shakes on a big hit
-The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, settle within half a second at full shake, and stay still with "Reducir destellos" on.
+The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, and settle within half a second at full shake. "Temblor de pantalla" sets how much of it shows: all, 0.4 of it, or none.
 
 #### Scenario: A shark's strike
 - **WHEN** the local player loses 25 health at once
@@ -268,3 +268,173 @@ The local player's camera SHALL shake when their health drops by 12 or more at o
 #### Scenario: Solo
 - **WHEN** one player offline is struck by a shark
 - **THEN** their camera shakes
+
+#### Scenario: No shake
+- **GIVEN** "Temblor de pantalla" on "Nada"
+- **WHEN** the local player loses 25 health at once
+- **THEN** the camera stays still
+
+### Requirement: Bulkheads stop a step
+A player's own step, a drag and a current SHALL stop at a bulkhead cell: the body's feet, a box 10 px wide and 6 px deep, never enter one. A step into a wall at a slant SHALL slide along it. A body that somehow stands in a wall SHALL walk out freely. Every other ground SHALL be walked as before. Every peer SHALL compute the same step from the same ground, so a client's prediction holds at a wall. Nothing thrown, dropped or laid SHALL come to rest in a bulkhead.
+
+#### Scenario: Solo walks into a wall
+- **GIVEN** a 1-player run, offline, with the player in the galley
+- **WHEN** they hold up against the hull's north side for 2 s
+- **THEN** they stand still beside the wall, still in the galley
+
+#### Scenario: Sliding along a wall
+- **GIVEN** a player beside a bulkhead
+- **WHEN** they walk at a slant into it for 1 s
+- **THEN** they move along the wall at that direction's share of their speed and never enter it
+
+### Requirement: Rotten deck plates
+A rotten plate SHALL hold a player who crouches or crawls for as long as they like. The host SHALL count the time a player spends upright on rotten plates, in a row, whichever plates they are; the count empties when they crouch or step onto anything else. At `hold_s` (0.6 s) the plate underfoot SHALL give: it becomes a hole into the flooded hold (shallows) for the rest of the stay, the player loses `fall_health` (10) with the cause `fall` and starts bleeding, and they read that the deck gave. So one or two plates can be walked over, and three cannot. A player who is downed, dead, captive or gone SHALL break nothing, nor SHALL a companion or a creature. From the moment they stand upright on a rotten plate the player SHALL hear it creak and see it shake. Bulkheads and sound decks never give.
+
+#### Scenario: Solo falls through the passage
+- **GIVEN** a 1-player run, offline, at the passage's sound end, with full health
+- **WHEN** they walk straight down it, upright
+- **THEN** the third rotten plate gives under them, they have lost 10 health with the cause `fall`, they bleed, and that cell is shallows
+
+#### Scenario: Solo goes on all fours
+- **GIVEN** a 1-player run, offline, at the same place
+- **WHEN** they cross the passage crouching
+- **THEN** they reach the far side with no health lost and every plate whole
+
+#### Scenario: A hole is no dead end
+- **GIVEN** every rotten plate of the ship broken
+- **WHEN** the cells one player can reach are listed
+- **THEN** they are the same as before, the holes included
+
+#### Scenario: A step or two holds
+- **GIVEN** a player walking upright over two rotten plates in a row onto sound deck
+- **WHEN** they have crossed
+- **THEN** both plates are whole
+
+### Requirement: A heavy find already at the site
+When a player presses at an unfinished build site or raft job to put in what they have, every heavy find it still needs that lies within a hold's reach of it, in nobody's hands or in the presser's, SHALL go in too, the nearest first, as that player's deposit. It SHALL wait for that press, and a find in another player's hands SHALL stay there. One offline player needs nobody else for it.
+
+#### Scenario: Solo, the motor was there first
+- **GIVEN** one offline player with two ropes who dragged an outboard up to the built raft and then opened *Motor en la popa*
+- **WHEN** they press at the job
+- **THEN** the ropes and the motor are in and the work has started; a second motor out of reach and a drum beside the first stay where they lie
+
+#### Scenario: Solo, a launch lays it back
+- **GIVEN** a job that took a motor with a press
+- **WHEN** the job ends unfinished
+- **THEN** the motor lies by the raft again
+
+#### Scenario: Somebody else's hands
+- **GIVEN** two players at the job, one of them holding the motor it needs
+- **WHEN** the other presses
+- **THEN** the motor stays in its carrier's hands
+
+#### Scenario: A client's press
+- **GIVEN** a host and a client, and an outboard lying by the raft before its job is opened
+- **WHEN** the client, with the ropes, presses at the job
+- **THEN** the job has all it needs on both peers and the motor is gone from both
+
+### Requirement: One press instead of a hold
+With "Un toque en vez de mantener la tecla" a press of interact SHALL stay held after the key comes up for as long as what it began goes on: a timed hold still filling, a staged site with work left, a paddle, the hold-on point before a swell, a fish on the line, a downed teammate dragged or a heavy find carried. It lets go with the next press, which does nothing else; when the player walks after standing still at the work, except while dragging or carrying; and when the work ends, a line parts, a window opens or the player falls. When work that lasts as long as the button (a stage, a paddle, a drag, a carry, a fish) ends by itself with the player standing, a press in the next 0.3 s SHALL begin nothing: it was on its way to let go. While something grips the player one press gets loose as steady tapping does. It shapes only this peer's own intents, so the host's rules, times and costs are the same. Keeping the key down works as without it. The keys that use an item, hand one over, show its card and open the quick chat take one press as well. With 1 player it works offline.
+
+#### Scenario: The raft by one press
+- **GIVEN** exactly 1 player with the option on at the raft's site, the stage's inputs in
+- **WHEN** they press interact once and let go
+- **THEN** the work goes on until they press again, walk away or the stage is done
+
+#### Scenario: A quick press stays a quick press
+- **GIVEN** the option on and two things to pick up
+- **WHEN** the player taps interact twice
+- **THEN** both are picked up
+
+#### Scenario: Option off
+- **GIVEN** the option off
+- **WHEN** the player lets go of interact
+- **THEN** the work stops at once
+
+#### Scenario: A press that came late
+- **GIVEN** exactly 1 player with the option on, reeling a fish by one press
+- **WHEN** the fish comes aboard and they press interact 0.1 s later, and again a second later
+- **THEN** the first press starts nothing and the second begins what the prompt says
+
+#### Scenario: The line parts
+- **GIVEN** exactly 1 player with the option on, reeling a fish by one press
+- **WHEN** the line parts
+- **THEN** the press is over and the line is not cast again by itself
+
+### Requirement: Crouch and run by one press
+With "Agacharse y correr con un toque" a press of crouch SHALL duck the player until the next press, and a press of run SHALL make them run until the next press or until they have stood still for 0.5 s. A dive begun by one press lasts until the next press or the end of the air, and the next dive takes a press of its own. Walking into the water while ducked does not dive.
+
+#### Scenario: Past the guard
+- **GIVEN** exactly 1 player with the option on
+- **WHEN** they press crouch once and walk
+- **THEN** they walk crouched until they press it again
+
+#### Scenario: Out of air
+- **GIVEN** a player diving by one press
+- **WHEN** the air runs out
+- **THEN** they come up, and one press dives again
+
+### Requirement: A trail cut through the mangrove
+A player who stands on mangrove ground with an item in hand that can cut a path (the trail's data names the capability: CUT_PATH, the machete's) SHALL cut the cell they stand on, once: the host decides it each physics frame for every player on the island who is alive, on their feet, nobody's captive and not taken. A cut cell lasts the stay. On a cut mangrove cell any player wades at the trail's share of their speed (0.8) instead of the mangrove's half, and with a cutting tool in hand a player wades uncut mangrove at the trail's share too. The tool in hand loses one use for every 10 new cells that player cut; a cell already cut costs nothing. A cut cell is still mangrove for everything else: it still hides a player, still shades, keeps no rain off and floods with the tide (flooded, it is water). Bare hands and tools without the capability cut nothing. Each peer draws the cut cells as trampled mud and stumps, under the players; drawing never changes the simulation. Solo: the one offline player cuts and wades the trail alone.
+
+#### Scenario: Solo, the machete opens the roots
+- **GIVEN** one offline player on the mangrove key, walking east through the roots for half a second
+- **WHEN** they walk bare-handed, then again with the machete in hand, then again with nothing in hand
+- **THEN** they cover half a walk the first time, 0.8 of a walk the second, and 0.8 of a walk the third on the trail the machete left, and they are hidden in the roots each time
+
+#### Scenario: The machete wears every ten cells
+- **GIVEN** a player with a fresh machete in hand
+- **WHEN** they cut nine new mangrove cells, then a tenth, then walk the same ten again
+- **THEN** the machete loses no use after nine, one use at the tenth, and none for the cells already cut
+
+#### Scenario: Nothing is cut without the tool
+- **GIVEN** a player on mangrove ground with nothing in hand, or with pliers
+- **WHEN** the host steps the trail
+- **THEN** no cell is cut and the player wades at the mangrove's half
+
+### Requirement: The interact reach
+A player's hands SHALL reach 1.5 tiles, from the player's position to the thing's, so a thing answers from each of the eight cells around it. Wherever a requirement says that a player acts on something, or on a teammate, within 1 tile (pick-ups, palms, benches, build sites, signs, the raft's locker, handing over, a cure or a revive), it is this reach. A press being held keeps its target for 2 px more. Exactly 1 player, offline, has the same reach.
+
+#### Scenario: The corner cell reaches, solo
+- **GIVEN** one offline player standing in the cell diagonal to a coconut palm
+- **WHEN** they look at the prompt and hold interact for the climb's time
+- **THEN** the prompt names the palm and the player gets a coconut
+
+#### Scenario: Two cells away does not
+- **GIVEN** one offline player two cells from a palm with nothing nearer
+- **WHEN** they press interact
+- **THEN** no prompt shows and nothing happens
+
+### Requirement: A long thing answers along its length
+A thing drawn along several cells SHALL be measured from the nearest spot of the line it lies along, not from one point: the raft's building site from its cell to the raft's far end, and the finished raft's jobs along its land side. The launch stays at the raft's own cell. The prompt, the hold, the materials laid down and the work all use the same measure. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, at the raft's far end
+- **GIVEN** one offline player carrying the first stage's materials, beside the end of the raft away from the water
+- **WHEN** they hold interact
+- **THEN** the prompt names the raft, the materials are laid down and the work goes on
+
+### Requirement: A nest is a thing
+The crab nest SHALL have the base interact priority, a thing's: among it and the pick-ups, caches and structures within reach the nearest wins ("Interaction"). A creature that can be shooed keeps the higher one. The same with exactly 1 player, offline.
+
+#### Scenario: Solo picks up the rope beside the nest
+- **GIVEN** one offline player standing on a rope a tile from a quiet crab nest
+- **WHEN** they press interact once
+- **THEN** the rope is in their bag and the nest is as it was
+
+#### Scenario: Solo at the nest
+- **GIVEN** the same player standing at the nest, with the rope still a tile away
+- **WHEN** they hold interact
+- **THEN** the nest is kicked in
+
+### Requirement: Going down lets go
+A player who goes down, or whose client drops, SHALL let go at once of whatever their press held: the hold is cancelled on the host and a teammate they were dragging can be taken by the next player. With exactly 1 player nobody is dragged, and a last stand cancels the hold the same way.
+
+#### Scenario: Whoever drags drops
+- **GIVEN** three players, Dayana dragging Papo by one press
+- **WHEN** Dayana's client disconnects
+- **THEN** Papo lies where he was, and the host can drag him at once
+
+#### Scenario: Solo
+- **GIVEN** exactly 1 player halfway through a hold
+- **WHEN** they fall into their last stand
+- **THEN** the hold is over and gives nothing

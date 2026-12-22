@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_piece")
 description_es = "Cuando se pierde a alguien del grupo, el mar lo devuelve a la orilla del próximo cayo, o se queda donde cayó. Enterrarlo cuesta trabajo y tiempo al descubierto, y alivia a los que están al lado; dejarlo pesa en to' el grupo, y las gaviotas no perdonan."
-description_en = "When someone in the group is lost, the sea brings them back to the shore of the next cay, or they lie where they fell. Burying them costs work and time out in the open, and eases those who stand by; leaving them weighs on the whole group, and the gulls do not wait."
+description_en = "When someone in the group is lost, the sea brings them back to the shore of the next cay, or they lie where they fell. Burying them costs work and time out in the open, and eases those who stand by; leaving them weighs on the whole group, and the gulls don't wait."
 once_per_run = false
 placement = 5
 id = &"the_funeral"

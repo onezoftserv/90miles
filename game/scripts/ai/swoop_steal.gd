@@ -75,7 +75,7 @@ func _swoop(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		if world.take_from_pickup(target as WorldItem, creature.data.steal_count) <= 0:
 			id = &""
 	else:
-		id = world.take_held(target as PlayerBody)
+		id = world.take_held(target as PlayerBody, creature.data.id)
 	if id.is_empty():
 		return
 	creature.carried[id] = creature.carried.get(id, 0) + 1

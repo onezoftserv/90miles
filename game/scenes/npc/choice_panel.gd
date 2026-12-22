@@ -71,4 +71,4 @@ func _refresh() -> void:
 		_set_row(row, label_of(shown[index], locale), false, index == highlighted)
 		row += 1
 	_clear_rows(row)
-	_set_row(PANEL_LINES - 1, text.line(&"choice_foot", locale) % [_key(INTERACT_ACTION), _key(PAUSE_ACTION)])
+	_set_row(PANEL_LINES - 1, text.line(&"choice_foot", locale) % [_key(INTERACT_ACTION), _close_key()])

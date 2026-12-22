@@ -7,11 +7,56 @@ extends Node
 var enabled: bool = true
 ## la-pelea: the attack button's press is a request to the host, not part of the intent.
 const ATTACK_ACTION: StringName = &"attack"
+## comodidad "Zafarse manteniendo": while something holds this player, a held interact is sent as a
+## steady tapping, HOLD_TAP_TICKS down and as many up, so the host rolls the same escape as for a player
+## who taps. The shell writes it from the settings; it only shapes this peer's own intents.
+static var hold_to_break_free: bool = false
+const HOLD_TAP_TICKS: int = 8
+## sin-apretar, both written by the shell from the settings like the one above, and shaping only this
+## peer's own intents. "Un toque en vez de mantener": a press of interact stays down for as long as the
+## work it began goes on (PlayerBody.hud_keeps_press), and gets loose of a grip by itself.
+static var one_press: bool = false
+## suelta-al-caer: how long after the work one press was holding ended by itself (the fish is in, the
+## teammate is up) the next press begins nothing: a hand on its way to let go is that late.
+const END_REST_TICKS: int = 18
+## "Agacharse y correr con un toque": a press ducks or runs until the next one.
+static var toggles_pace: bool = false
+## A run by one press outlasts a stop this short: changing direction is no stop.
+const RUN_REST_S: float = 0.5
+## The buttons of the intent, which a window may take a press of.
+const INTENT_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact"]
+# el-mando-a-la-mano: the buttons whose press a window took: they do nothing until let go.
+static var _taken: Array[StringName] = []
+var _interact: PressLatch = PressLatch.new()
+var _crouch: PressLatch = PressLatch.new()
+var _run: PressLatch = PressLatch.new()
+var _stood_s: float = 0.0
+var _was_gripped: bool = false
+# What the press was on, as the HUD last said: work that lasts, not a hold that fills.
+var _lasted: bool = false
 
 
 func _init() -> void:
 	# Run before the body so its intent is current in the same physics frame.
 	process_physics_priority = -10
+
+
+## A window used `event` (a gamepad's B closed it, and B is also crouch): the actions it pressed do
+## nothing in the player's intent until they are let go.
+static func take(event: InputEvent) -> void:
+	for action: StringName in INTENT_ACTIONS:
+		if event.is_action_pressed(action) and not _taken.has(action):
+			_taken.append(action)
+
+
+# Whether `action` is held for the intent: down, and not a press some window took.
+static func _held(action: StringName) -> bool:
+	var down: bool = Input.is_action_pressed(action)
+	if not _taken.has(action):
+		return down
+	if not down:
+		_taken.erase(action)
+	return false
 
 
 func build_intent() -> MoveIntent:
@@ -22,12 +67,59 @@ func build_intent() -> MoveIntent:
 		intent.crouch = holder.intent.crouch
 		return intent
 	intent.direction = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	intent.run = Input.is_action_pressed(&"run")
-	intent.crouch = Input.is_action_pressed(&"crouch")
-	var body := get_parent() as PlayerBody
-	var held_by_hud: bool = body != null and body.hud_holds_interact
-	intent.interact_held = Input.is_action_pressed(&"interact") and not held_by_hud
+	intent.run = _run_wanted(intent.direction)
+	intent.crouch = _crouch_wanted(holder)
+	intent.interact_held = _interact_wanted(holder)
+	if (hold_to_break_free or one_press) and intent.interact_held and holder != null and holder.gripped:
+		intent.interact_held = (Engine.get_physics_frames() / HOLD_TAP_TICKS) % 2 == 0
 	return intent
+
+
+## sin-apretar: the interact button is up and one press of it still holds.
+func keeps_press() -> bool:
+	return _interact.holds()
+
+
+func _interact_wanted(body: PlayerBody) -> bool:
+	var down: bool = _held(&"interact")
+	var held_by_hud: bool = body != null and body.hud_holds_interact
+	var gripped: bool = body != null and body.gripped
+	if held_by_hud or (_was_gripped and not gripped):
+		# The press went to a window, or got the player loose: it holds nothing after that.
+		_interact.let_go()
+	_was_gripped = gripped
+	var was_holding: bool = _interact.holds() and _lasted
+	var wanted: bool = _interact.read(one_press, down, gripped or (body != null and body.hud_keeps_press))
+	_lasted = body != null and body.hud_press_lasts
+	if was_holding and not down and not _interact.on and body.intent.direction == Vector2.ZERO:
+		_interact.rest(END_REST_TICKS)
+	return wanted and not held_by_hud
+
+
+func _crouch_wanted(body: PlayerBody) -> bool:
+	var down: bool = _held(&"crouch")
+	return _crouch.read(toggles_pace, down, _stays_low(body))
+
+
+# Whether one press of crouch still holds: on land until the water, in the water for as long as the dive
+# lasts (the next dive takes a press of its own), and never for a player who is down or taken.
+static func _stays_low(body: PlayerBody) -> bool:
+	if body == null:
+		return true
+	if body.downed or body.captive:
+		return false
+	match body.movement_state:
+		MovementStep.Move.DIVE:
+			return true
+		MovementStep.Move.SWIM, MovementStep.Move.FLOAT:
+			return false
+	return body.terrain == null or not TerrainQuery.is_water(body.terrain.terrain_at(body.cell()))
+
+
+func _run_wanted(direction: Vector2) -> bool:
+	var down: bool = _held(&"run")
+	_stood_s = 0.0 if down or direction != Vector2.ZERO else _stood_s + get_physics_process_delta_time()
+	return _run.read(toggles_pace, down, _stood_s < RUN_REST_S)
 
 
 func _physics_process(_delta: float) -> void:

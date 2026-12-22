@@ -48,9 +48,13 @@ var outcome: Outcome = Outcome.NONE
 var outcome_at_s: float = -1.0
 
 
-## The plan's cutter beat, or null.
+## The plan's cutter beat, or null. la-avioneta: the numbers and lines follow whose cutter it is, on
+## every peer, from the plan alone.
 func beat(crossing: Crossing) -> CrossingBeat:
-	return CutterPass.beat_of(crossing.plan) if crossing != null else null
+	var at := CutterPass.beat_of(crossing.plan) if crossing != null else null
+	if at != null and at.is_american() != tuning.american:
+		tuning = CutterTuning.of_beat(at)
+	return at
 
 
 ## Where the pass is now, as this peer has it.
@@ -58,7 +62,7 @@ func phase(crossing: Crossing) -> Phase:
 	var at := beat(crossing)
 	if at == null:
 		return Phase.NONE
-	if at.extra == CrossingBeat.CUTTER_IN_PORT:
+	if at.cutter_side() == CrossingBeat.CUTTER_IN_PORT:
 		return Phase.IN_PORT
 	match outcome:
 		Outcome.PASSED:
@@ -82,7 +86,7 @@ func phase(crossing: Crossing) -> Phase:
 ## +1 when the cutter is on the east side, −1 on the west.
 func side_sign(crossing: Crossing) -> float:
 	var at := beat(crossing)
-	return 1.0 if at != null and at.extra == CrossingBeat.Side.EAST else -1.0
+	return 1.0 if at != null and at.cutter_side() == CrossingBeat.Side.EAST else -1.0
 
 
 ## The vessel's centre lane now (the sea frame).
@@ -155,7 +159,7 @@ func dark_lane(crossing: Crossing) -> float:
 ## Host: one step of the pass.
 func step(crossing: Crossing, delta: float) -> void:
 	var at := beat(crossing)
-	if at == null or at.extra == CrossingBeat.CUTTER_IN_PORT or outcome != Outcome.NONE:
+	if at == null or at.cutter_side() == CrossingBeat.CUTTER_IN_PORT or outcome != Outcome.NONE:
 		return
 	var now: float = crossing.elapsed_s
 	if spotted_at_s >= 0.0:
@@ -206,6 +210,25 @@ func read(data: Variant) -> void:
 	outcome_at_s = float(raw[3])
 
 
+## el-aviso-primero: the warning a crossing opens with, `clock_s` into its opening, while the cutter is
+## still away; "" after it, and on the final crossing, whose own pages name the last pass (el-estrecho).
+func opening_line(crossing: Crossing, clock_s: float, locale: String) -> String:
+	if crossing.in_strait or phase(crossing) != Phase.AWAY or clock_s >= tuning.line_s * 2.0:
+		return ""
+	return CrossingText.pick(tuning.warn_start, locale)
+
+
+## el-aviso-primero: when the riders last called the cutter out: its light on one side, or that it has
+## seen them; -1.0 while neither is so.
+func called_at_s(crossing: Crossing) -> float:
+	match phase(crossing):
+		Phase.CALLED, Phase.SWEEP:
+			return beat(crossing).time_s - tuning.lead_s
+		Phase.CHASE:
+			return spotted_at_s
+	return -1.0
+
+
 ## The line the riders read now in `locale`, or "".
 func line_for(crossing: Crossing, locale: String) -> String:
 	var at := beat(crossing)
@@ -213,18 +236,15 @@ func line_for(crossing: Crossing, locale: String) -> String:
 		return ""
 	var now: float = crossing.elapsed_s
 	var hold: float = tuning.line_s
-	if at.extra == CrossingBeat.CUTTER_IN_PORT:
+	if at.cutter_side() == CrossingBeat.CUTTER_IN_PORT:
 		return CrossingText.pick(tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
 	match phase(crossing):
 		Phase.AWAY:
-			# el-estrecho: the final crossing's own opening line names the last pass instead.
-			if crossing.in_strait:
-				return ""
-			return CrossingText.pick(tuning.warn_start, locale) if now < hold * 2.0 else ""
+			return opening_line(crossing, now, locale)
 		Phase.CALLED, Phase.SWEEP:
 			var called_at: float = at.time_s - tuning.lead_s
 			if now < called_at + hold:
-				return CrossingText.pick(tuning.called_east if at.extra == CrossingBeat.Side.EAST else tuning.called_west, locale)
+				return CrossingText.pick(tuning.called_east if at.cutter_side() == CrossingBeat.Side.EAST else tuning.called_west, locale)
 			return tuning.loudhailer_line(floori((now - called_at - hold) / maxf(hold, 0.1)), locale)
 		Phase.CHASE:
 			return CrossingText.pick(tuning.spotted if now < spotted_at_s + hold else tuning.chase_hail, locale)

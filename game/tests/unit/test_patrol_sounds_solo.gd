@@ -203,14 +203,14 @@ func test_a_boat_first_seen_mid_row_only_seeds() -> void:
 
 # --- pisadas ----------------------------------------------------------------------------------------
 
-func test_steps_on_land_are_quiet_and_draw_no_ring_because_the_patrol_does_not_hear_them() -> void:
+func test_steps_on_land_draw_no_ring_because_the_patrol_does_not_hear_them() -> void:
 	for movement: Move in [Move.WALK, Move.RUN, Move.CROUCH]:
 		placed.clear()
 		_move(movement, 2.0)
 		assert_eq(placed.size(), int(2.0 / tuning.stride_tiles), "one step per stride (move %d)" % movement)
 		for row: Array in placed:
 			assert_eq(row[0], tuning.land_cue_id)
-			assert_almost_eq(row[1] as float, tuning.quiet_db, 0.0001)
+			assert_lt(row[1] as float, tuning.loud_db, "under a noise the patrol answers")
 			assert_eq(row[2], 0.0, "your own feet are in the middle")
 	assert_eq(cues.ring.pulse_count(), 0)
 
@@ -222,7 +222,7 @@ func test_a_stroke_is_as_loud_as_the_boats_water_rule_makes_it_and_the_ring_is_i
 	assert_eq(placed[0][0], tuning.water_cue_id)
 	var loudness: float = patrol.water_spot_radius_tiles / patrol.noise_alert_min_radius_tiles
 	assert_almost_eq(placed[0][1] as float, lerpf(tuning.quiet_db, tuning.loud_db, loudness), 0.0001)
-	assert_gt(placed[0][1] as float, tuning.quiet_db, "louder than a step on land")
+	assert_gt(placed[0][1] as float, tuning.run_db, "louder than any step on land")
 	assert_eq(cues.ring.pulse_count(), placed.size(), "a ripple per stroke")
 	assert_almost_eq(cues.ring.pulse_reach(0), patrol.water_spot_radius_tiles * TILE, 0.001, "out to the boat's own radius")
 	assert_eq(cues.heard_now().reach_tiles, patrol.water_spot_radius_tiles)

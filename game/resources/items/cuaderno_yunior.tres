@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="TextData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/text_data.gd" id="1_text"]
+[ext_resource type="Script" path="res://scripts/data/text_entry_data.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cuaderno_yunior.png" id="icon"]
+
+[sub_resource type="Resource" id="Entry_matematicas"]
+script = ExtResource("2_entry")
+id = &"matematicas"
+heading_es = "Matemáticas"
+heading_en = "Math"
+body_es = "Una balsa sale a las nueve con cuatro personas y seis litros de agua. ¿Cuántos días dura el agua? R/: No dura. Mi tío dijo que alcanzaba. Hay que revisar el problema."
+body_en = "A raft leaves at nine with four people and six liters of water. How many days does the water last? A: It doesn't. My uncle said it was enough. The problem needs checking."
+
+[sub_resource type="Resource" id="Entry_composicion"]
+script = ExtResource("2_entry")
+id = &"composicion"
+heading_es = "Composición: Mis vacaciones"
+heading_en = "Composition: My vacation"
+body_es = "Este año fuimos a la playa de noche. No llevamos cubo ni palita. Mi mamá me abrochó el pulóver hasta arriba y no me dijo que tuviera cuidado. Me dijo que comiera."
+body_en = "This year we went to the beach at night. We took no bucket and no shovel. My mom buttoned my shirt to the top and didn't tell me to be careful. She told me to eat."
+
+[sub_resource type="Resource" id="Entry_ciencias"]
+script = ExtResource("2_entry")
+id = &"ciencias"
+heading_es = "Ciencias Naturales"
+heading_en = "Natural sciences"
+body_es = "El cangrejo camina de lao porque pa'lante se le enredan las patas. Lo comprobé con doce cangrejos. El trece me comprobó a mí. Dibujo: mi dedo."
+body_en = "The crab walks sideways because its legs tangle going forward. I tested it on twelve crabs. The thirteenth tested me. Drawing: my finger."
+
+[sub_resource type="Resource" id="Entry_asistencia"]
+script = ExtResource("2_entry")
+id = &"asistencia"
+heading_es = "Asistencia"
+heading_en = "Attendance"
+body_es = "Lunes: presente. Martes: presente. Miércoles: presente. No hay nadie más en el aula, pero yo la paso igual, pa' que no me pongan falta cuando vuelva."
+body_en = "Monday: present. Tuesday: present. Wednesday: present. There's nobody else in class, but I call the roll anyway, so they don't mark me absent when I get back."
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+
+[resource]
+script = ExtResource("1_text")
+presentation = 0
+pick_mode = 1
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_matematicas"), SubResource("Entry_composicion"), SubResource("Entry_ciencias"), SubResource("Entry_asistencia")])
+generation = 0
+sprite = ExtResource("icon")
+description_es = "Una libreta escolar mojada y vuelta a secar, con un cohete en la tapa. Yunior hizo la tarea hasta donde llegó. Se lee una hoja a la vez."
+description_en = "A school notebook, soaked and dried again, with a rocket on the cover. Yunior did his homework as far as he got. You read one page at a time."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"cuaderno_yunior"
+name_es = "La libreta de Yunior"
+name_en = "Yunior's school notebook"

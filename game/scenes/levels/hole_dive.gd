@@ -12,6 +12,9 @@ extends Node2D
 ## the party travels. PoiFittings stands it on its POI's cell, on every peer, under the same name; a
 ## joiner hears the count with the join state, and is told nothing as news. Solo has no client, so
 ## nothing is sent.
+## la-sala-de-maquinas: a ship's POI names the spot aboard the dives are made at (`dive_spot`: the
+## freighter's engine room, whose water joins the sea), and the creature each counted dive calls there
+## (`dive_calls_id`: El Tigre): the host makes the dives' middle its home and sends it to them.
 ##
 ## Borrowed (design.md "Reference games"): Brogue CE's `updatePlayerUnderwaterness` (only a body in
 ## deep water is under), as the dive rule; Don't Starve Together's sunken chest that comes up from the
@@ -56,17 +59,27 @@ func _init() -> void:
 
 
 ## Every peer: follows `data` (its dives, reach and prize) for the hole beside `anchor` on `built`, in
-## `session`. Call once, with this node in the session. With no session (unit tests) it keeps its
-## count as the host and sends nothing.
-func setup(session: CoopSession, data: PoiData, built: IslandLayout, anchor: Vector2i) -> void:
+## `session`, whose middle is `at` when the POI's ship names it (`dive_spot`). Call once, with this node in
+## the session. With no session (unit tests) it keeps its count as the host and sends nothing.
+func setup(session: CoopSession, data: PoiData, built: IslandLayout, anchor: Vector2i, at: Vector2i = NO_CELL) -> void:
 	_session = session
 	poi = data
 	needed = maxi(data.dive_count, 0)
 	_ground = built.terrain
-	middle_cell = middle_of(built.terrain, built.size, anchor)
+	middle_cell = at if at != NO_CELL else middle_of(built.terrain, built.size, anchor)
 	prize_cell = rim_cell(built.terrain, built.size, middle_cell, anchor)
 	if session != null and not session.join_state_sent.is_connected(_send_to):
 		session.join_state_sent.connect(_send_to)
+
+
+## The first keeper of dives `session` stands (an island has one at most), or null.
+static func of(session: CoopSession) -> HoleDive:
+	if session == null or not session.is_inside_tree():
+		return null
+	for node: Node in session.get_tree().get_nodes_in_group(GROUP):
+		if node is HoleDive and node.get_parent() == session and not node.is_queued_for_deletion():
+			return node as HoleDive
+	return null
 
 
 ## Whether `data` asks for dives that raise a prize.
@@ -202,6 +215,7 @@ func _count_one() -> void:
 	raised = count >= needed
 	if raised:
 		_lay_prize()
+	_call_hunter()
 	dive_counted.emit(count, needed)
 	if raised:
 		prize_raised.emit(poi.dive_prize_id)
@@ -218,6 +232,19 @@ func _lay_prize() -> void:
 	var keeper: HeavyLoads = HeavyLoads.of(_session)
 	if keeper != null:
 		keeper.lay(poi.dive_prize_id, IslandLayout.cell_center(prize_cell))
+
+
+# Host: every creature of the kind the POI names comes to the dives' middle and hunts round it from now on.
+func _call_hunter() -> void:
+	if _session == null or poi.dive_calls_id.is_empty() or middle_cell.x < 0:
+		return
+	for node: Node in _session.entities.get_children():
+		var creature := node as Creature
+		if creature == null or creature.data == null or creature.data.id != poi.dive_calls_id or creature.is_queued_for_deletion():
+			continue
+		var hunter := creature.brain as PatrolCircleStrike
+		if hunter != null:
+			hunter.call_to(creature, IslandLayout.cell_center(middle_cell), poi.dive_calls_range_tiles)
 
 
 ## Clients: the host's party has made `value` dives; a new one is news, and the last raised the prize.

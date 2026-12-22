@@ -41,6 +41,11 @@ func join(request: NetRequest) -> void:
 	request.fail(NetFailure.Reason.UNSUPPORTED)
 
 
+## Client: why nobody answered at `target` before the join timed out, as far as the address itself tells.
+func silence_reason(_target: NetJoinTarget) -> NetFailure.Reason:
+	return NetFailure.Reason.TIMED_OUT
+
+
 ## Leaves the platform session (lobby, presence) and drops its own pending work. Never closes the
 ## peer: NetManager does. Safe with nothing open.
 func leave() -> void:

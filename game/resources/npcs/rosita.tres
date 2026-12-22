@@ -11,11 +11,12 @@ poi_id = &"casa_de_la_familia"
 [resource]
 script = ExtResource("1_npc")
 description_es = "La abuela de una familia cubana que se quedó en este cayo en el quince, cuando la balsa no dio pa' más. Pesca, remienda redes y sabe cuándo viene el ciclón antes que el cielo."
-description_en = "The grandmother of a Cuban family that stayed on this key in 'fifteen, when the raft couldn't go on. She fishes, mends nets and knows the hurricane is coming before the sky does."
+description_en = "The grandmother of a Cuban family that stayed on this cay in twenty fifteen, when the raft couldn't go on. She fishes, mends nets and knows the hurricane is coming before the sky does."
 category = 2
 age = 74
 dialogue_mode = 1
 dialogue_id = &"rosita_talk"
+remembers_across_runs = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
 id = &"rosita"
 name_es = "Rosita"

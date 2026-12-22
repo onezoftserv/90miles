@@ -39,8 +39,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_1"), SubRes
 script = ExtResource("3_line")
 id = &"dayana_join_1"
 speaker_id = &"dayana"
-text_es = "Trato hecho: tú me consigues una sábila y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
-text_en = "Deal: you find me an aloe and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
+text_es = "Trato hecho: tú me traes la sábila que hay por aquí cerca y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
+text_en = "Deal: you bring me the aloe that grows around here and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
 emotion = 5
 
 [sub_resource type="Resource" id="State_join"]
@@ -77,7 +77,7 @@ script = ExtResource("3_line")
 id = &"dayana_chat_1"
 speaker_id = &"dayana"
 text_es = "En el hospital no había gasa, no había guantes, no había agua. Había un cartel: «La salud del pueblo es lo primero». Eso sí había."
-text_en = "At the hospital there was no gauze, no gloves, no water. There was a sign: 'The people's health comes first.' That, we had."
+text_en = "At the hospital there was no gauze, no gloves, no water. There was a sign: \"The people's health comes first.\" That, we had."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_dayana_chat_2"]
@@ -143,7 +143,7 @@ script = ExtResource("3_line")
 id = &"dayana_ending_phone"
 speaker_id = &"narrator"
 text_es = "En el muelle, Dayana le pide el teléfono a un señor que no entiende na'. Marca de memoria, uno por uno, a la familia de cada cual: «Llegaron. 'Tán vivos. Sí, comen. No llore, señora, que se le acaba el saldo al señor»."
-text_en = "On the pier, Dayana borrows a phone from a man who doesn't understand a thing. She dials from memory, one by one, everyone's family: 'They made it. They're alive. Yes, they're eating. Don't cry, señora, you're burning through the man's credit.'"
+text_en = "On the pier, Dayana borrows a phone from a man who doesn't understand a thing. She dials from memory, one by one, everyone's family: \"They made it. They're alive. Yes, they're eating. Don't cry, señora, you're using up the man's minutes.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_phone"]
@@ -298,7 +298,7 @@ script = ExtResource("3_line")
 id = &"dayana_food_refused"
 speaker_id = &"dayana"
 text_es = "Eso no. Crudo o podrío es una diarrea, y en el mar eso es una tragedia. Y si no sabes qué es, menos."
-text_en = "Not that. Raw or rotten means diarrhoea, and at sea that's a tragedy. And if you don't know what it is, even less."
+text_en = "Not that. Raw or rotten means diarrhea, and at sea that's a tragedy. And if you don't know what it is, even less."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -312,15 +312,63 @@ script = ExtResource("3_line")
 id = &"dayana_ending_table"
 speaker_id = &"narrator"
 text_es = "Dayana le mira la rodilla a Rosita y le pone sábila. Desde hoy en este cayo hay enfermera, y la cola es de una."
-text_en = "Dayana looks at Rosita's knee and puts aloe on it. From today this key has a nurse, and the queue is one person long."
+text_en = "Dayana looks at Rosita's knee and puts aloe on it. From today this cay has a nurse, and the line is one person long."
 
 [sub_resource type="Resource" id="State_ending_table"]
 script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_dayana_ending_calls"]
+script = ExtResource("3_line")
+id = &"dayana_ending_calls"
+speaker_id = &"narrator"
+text_es = "Dayana pide un teléfono prestado y hace primero la llamada mala. Las buenas las deja pa'l final, pa' que la voz le aguante."
+text_en = "Dayana borrows a phone and makes the bad call first. She saves the good ones for last, so her voice will hold."
+
+[sub_resource type="Resource" id="State_ending_calls"]
+script = ExtResource("2_state")
+state = &"ending_calls"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_calls")])
+
+[sub_resource type="Resource" id="Line_dayana_ending_beach_kid"]
+script = ExtResource("3_line")
+id = &"dayana_ending_beach_kid"
+speaker_id = &"narrator"
+text_es = "Dayana le revisa los pies a Yunior antes de dejarlo correr. «Diez dedos. Dale»."
+text_en = "Dayana checks Yunior's feet before she lets him run. \"Ten toes. Go.\""
+
+[sub_resource type="Resource" id="State_ending_beach_kid"]
+script = ExtResource("2_state")
+state = &"ending_beach_kid"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_beach_kid")])
+
+[sub_resource type="Resource" id="Line_dayana_ending_alone"]
+script = ExtResource("3_line")
+id = &"dayana_ending_alone"
+speaker_id = &"narrator"
+text_es = "En el baño de la gasolinera te lavas las heridas con jabón, dos veces. Una sola y Dayana te mata."
+text_en = "In the gas station restroom you wash your cuts with soap, twice. Once, and Dayana would kill you."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_alone")])
+
+[sub_resource type="Resource" id="Line_dayana_ending_deck"]
+script = ExtResource("3_line")
+id = &"dayana_ending_deck"
+speaker_id = &"narrator"
+text_es = "Dayana le venda la mano a un guardacostas que se cortó con la soga. Le aprieta un poquito de más."
+text_en = "Dayana bandages a coast guard who cut his hand on the rope. She pulls it a little too tight."
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"dayana_talk"

@@ -39,6 +39,7 @@ domains = Array[int]([2])
 behavior = 26
 disposition = 3
 circle_time_s = Vector2(15, 15)
+station_off_tiles = 3.5
 sighting_effects = Array[ExtResource("4_effect")]([SubResource("Resource_awe")])
 max_per_run = 1
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])

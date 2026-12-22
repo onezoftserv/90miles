@@ -47,18 +47,46 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Addresses" type="Label" parent="Panel/Box"]
+[node name="AddressRow" type="HBoxContainer" parent="Panel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Addresses" type="Label" parent="Panel/Box/AddressRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PanelLabel"
+autowrap_mode = 2
+
+[node name="Copy" type="Button" parent="Panel/Box/AddressRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "Copiar invitación"
+
+[node name="OtherAddresses" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+autowrap_mode = 2
 
 [node name="Note" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
 theme_type_variation = &"PanelLabel"
-text = "Los demás se unen por IP en el puerto UDP 7777. Por internet, abre ese puerto en tu router."
+text = "Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego."
 autowrap_mode = 2
+
+[node name="Invite" type="Button" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Desde otra casa"
 
 [node name="Waiting" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true

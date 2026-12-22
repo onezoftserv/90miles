@@ -21,6 +21,10 @@ const MAX_CHOSEN: int = 2
 ## la-foto: the run flag an UNLOCK_KEEPSAKE effect sets (a favour that opens a keepsake: Ramón's photo
 ## opens the fisherman's knot); `open_from_flags` opens it at the run's end.
 const UNLOCK_FLAG: String = "keepsake_%s"
+## lo-ganado: how far a closed keepsake is, and the run summary's line for what is close.
+const PROGRESS: String = "(%d de %d)"
+const CLOSEST: String = "Pa' la próxima: %s. %s"
+const UNREAD_ENDING: String = "Pa' la próxima, otro final: %s"
 
 
 ## Every keepsake file, sorted by Spanish name.
@@ -64,35 +68,80 @@ static func checked(ids: Array, catalog: ContentCatalog = null) -> Array[StringN
 static func earned(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog = null) -> bool:
 	if keepsake == null or perfil == null:
 		return false
+	var at: Vector2i = progress(keepsake, perfil, catalog)
+	return at.x >= at.y
+
+
+## lo-ganado: how far the profile's record is toward `keepsake`: x done of y asked. QUEST_COMPLETED
+## stays at 0 of 1.
+static func progress(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog = null) -> Vector2i:
 	var needed: int = maxi(keepsake.unlock_count, 1)
 	match keepsake.unlock:
 		KeepsakeData.UnlockKind.NONE:
-			return true
+			return Vector2i(needed, needed)
 		KeepsakeData.UnlockKind.FINISH_RUN:
-			return perfil.runs >= needed
+			return Vector2i(perfil.runs, needed)
 		KeepsakeData.UnlockKind.LAND:
-			return perfil.landings >= needed
+			return Vector2i(perfil.landings, needed)
 		KeepsakeData.UnlockKind.KILL_CREATURE:
 			var killed: int = 0
 			for id: StringName in keepsake.unlock_ref_ids:
 				if perfil.album_killed.has(String(id)):
 					killed += 1
-			return killed >= mini(needed, maxi(keepsake.unlock_ref_ids.size(), 1))
+			return Vector2i(killed, mini(needed, maxi(keepsake.unlock_ref_ids.size(), 1)))
 		KeepsakeData.UnlockKind.KILL_CREATURE_WITH_TAG:
-			return _killed_with_tag(perfil, keepsake.unlock_creature_tag, catalog) >= needed
+			return Vector2i(_killed_with_tag(perfil, keepsake.unlock_creature_tag, catalog), needed)
 		KeepsakeData.UnlockKind.CROSSINGS_BY_ROUTE:
-			return _counted(perfil, Perfil.ROUTE_COUNT, keepsake.unlock_ref_ids) >= needed
+			return Vector2i(_counted(perfil, Perfil.ROUTE_COUNT, keepsake.unlock_ref_ids), needed)
 		KeepsakeData.UnlockKind.STOOD_UP:
-			return perfil.count_of(Perfil.STOOD_UP_COUNT) >= needed
+			return Vector2i(perfil.count_of(Perfil.STOOD_UP_COUNT), needed)
 		KeepsakeData.UnlockKind.CAPTURED:
-			return perfil.count_of(Perfil.CAPTURED_COUNT) >= needed
+			return Vector2i(perfil.count_of(Perfil.CAPTURED_COUNT), needed)
 		KeepsakeData.UnlockKind.REACH_CHAIN_FAMILY:
-			return perfil.count_of(Perfil.FAMILY_COUNT % keepsake.unlock_chain_family) >= needed
+			return Vector2i(perfil.count_of(Perfil.FAMILY_COUNT % keepsake.unlock_chain_family), needed)
 		KeepsakeData.UnlockKind.FINISH_WITH_BACKGROUND:
-			return _counted(perfil, Perfil.LANDED_AS_COUNT, keepsake.unlock_ref_ids) >= needed
+			return Vector2i(_counted(perfil, Perfil.LANDED_AS_COUNT, keepsake.unlock_ref_ids), needed)
 		KeepsakeData.UnlockKind.NPC_REACHES_LAND:
-			return _counted(perfil, Perfil.NPC_LANDED_COUNT, keepsake.unlock_ref_ids) >= needed
-	return false
+			return Vector2i(_counted(perfil, Perfil.NPC_LANDED_COUNT, keepsake.unlock_ref_ids), needed)
+	return Vector2i(0, 1)
+
+
+## lo-ganado: `keepsake`'s unlock hint, with how far the record is when it asks for more than one
+## ("Cruza tres veces en balsa... (2 de 3)").
+static func hint_text(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog = null) -> String:
+	var text: String = Habla.field(keepsake, "unlock_hint")
+	if perfil == null:
+		return text
+	var at: Vector2i = progress(keepsake, perfil, catalog)
+	if at.y > 1 and at.x > 0 and at.x < at.y:
+		text += " " + Habla.t(PROGRESS) % [at.x, at.y]
+	return text
+
+
+## lo-ganado: the closest thing left to win, in one line for the run summary: the closed keepsake whose
+## record is furthest along; with none begun, one closed keepsake or unread ending, a different one each run
+## (the profile's run count picks it), so every run ends on something to try. "" with nothing left.
+static func closest_text(perfil: Perfil, catalog: ContentCatalog = null) -> String:
+	if perfil == null:
+		return ""
+	var best: KeepsakeData = null
+	var best_share: float = 0.0
+	var lines: Array[String] = []
+	for keepsake: KeepsakeData in all(catalog):
+		if perfil.has_keepsake(keepsake.id):
+			continue
+		var at: Vector2i = progress(keepsake, perfil, catalog)
+		var share: float = float(at.x) / float(maxi(at.y, 1))
+		if share > best_share:
+			best = keepsake
+			best_share = share
+		lines.append(Habla.t(CLOSEST) % [Habla.field(keepsake, "name"), hint_text(keepsake, perfil, catalog)])
+	if best != null:
+		return Habla.t(CLOSEST) % [Habla.field(best, "name"), hint_text(best, perfil, catalog)]
+	for id: StringName in Finales.ids():
+		if not perfil.endings.has(String(id)) and not Finales.hint(id, catalog).is_empty():
+			lines.append(Habla.t(UNREAD_ENDING) % Finales.hint(id, catalog))
+	return lines[perfil.runs % lines.size()] if not lines.is_empty() else ""
 
 
 # The profile's counts of `key` (a Perfil key with one id in it) over `ids`, together.

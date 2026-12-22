@@ -38,4 +38,5 @@ func _process(delta: float) -> void:
 	_has_seen = typeof(serial) == TYPE_INT
 	if _left_s > 0.0:
 		_left_s -= delta
-		creature.modulate = BRIGHT if _left_s > 0.0 else Color.WHITE
+		# comodidad: "Reducir destellos" leaves the spark to tell the blow.
+		creature.modulate = BRIGHT if _left_s > 0.0 and not HurtCues.reduce_flashes else Color.WHITE

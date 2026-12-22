@@ -40,7 +40,7 @@ func test_the_host_sees_the_roster_and_the_start_button() -> void:
 	lobby.show_roster({5: "Papo", 1: "Yuni"} as Dictionary[int, String])
 	assert_eq(lobby.rows(), ["Yuni (anfitrión)", "Papo"] as Array[String], "the host first")
 	assert_true(lobby.start_button.visible)
-	assert_string_contains(lobby.note.text, "7777")
+	assert_string_contains(lobby.note.text, "la misma casa")
 	assert_false(lobby.waiting.visible)
 
 
@@ -61,8 +61,11 @@ func test_buttons_ask_the_shell() -> void:
 
 
 func test_only_lan_ipv4_addresses_are_shown() -> void:
-	var shown := LobbyScreen.local_addresses(PackedStringArray(["127.0.0.1", "192.168.1.20", "::1", "fe80::1", "10.0.0.5", "169.254.3.4"]))
-	assert_eq(shown, PackedStringArray(["10.0.0.5", "192.168.1.20"]))
+	var adapters: Array[Dictionary] = [
+		{"name": "lo", "friendly": "lo", "addresses": ["127.0.0.1", "::1"]},
+		{"name": "eth0", "friendly": "Ethernet", "addresses": ["fe80::1", "10.0.0.5", "169.254.3.4", "192.168.1.20"]},
+	]
+	assert_eq(NetPeers.lan_addresses(adapters), PackedStringArray(["192.168.1.20", "10.0.0.5"]))
 
 
 func test_host_and_start() -> void:
@@ -147,8 +150,8 @@ func test_four_seats_under_a_count() -> void:
 func test_the_hosts_addresses_come_before_the_port_note() -> void:
 	var lobby := _lobby(true)
 	lobby.set_addresses(PackedStringArray(["192.168.1.70"]))
-	assert_lt(lobby.addresses.get_index(), lobby.note.get_index(), "Tu IP first")
-	assert_eq(lobby.addresses.text, "Tu IP: 192.168.1.70")
+	assert_lt(lobby.address_row.get_index(), lobby.note.get_index(), "the address first")
+	assert_eq(lobby.addresses.text, "Para unirse: 192.168.1.70")
 
 
 func test_a_rematch_lobby_says_so() -> void:

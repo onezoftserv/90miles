@@ -3,7 +3,7 @@ extends GutTest
 ## bite", "The iguana", "Iguanas on the rocky key and the storm key"; crafting-inventory "Raw iguana";
 ## ui-shell "The iguana in the album and the libreta"). On the creature rig's test beach (6 columns of
 ## sand, 2 of shallows, then deep water) with exactly 1 offline player: while it rests it sees 5 tiles
-## in front and a quarter of that behind it, crouchers included; at noon it basks with half its sight,
+## in front and about a third of that behind it, crouchers included; at noon it basks with half its sight,
 ## its speed and its glances, so only a walker from behind at noon gets within a hand's reach
 ## unnoticed; it rests facing a side and looks round every 4-8 s (8-16 at noon); cornered it turns at
 ## bay and bites twice in 3 s, flees again when a way opens and calms when it notices nobody; tired
@@ -85,7 +85,7 @@ func test_the_numbers_are_data() -> void:
 	assert_eq(data.windup_s, 0.5)
 	assert_eq(data.attack_cooldown_s, 1.5)
 	assert_eq(data.sight_radius_tiles, 5.0)
-	assert_eq(data.rear_sight_factor, 0.25)
+	assert_eq(data.rear_sight_factor, 0.3175)
 	assert_eq(data.midday_factor, 0.5)
 	assert_eq(data.look_round_s, Vector2(4.0, 8.0))
 	assert_true(data.notices_crouching)
@@ -118,13 +118,13 @@ func test_the_numbers_are_data() -> void:
 
 # --- the blind side, the noon, the crouch ---------------------------------------------------------
 
-func test_solo_while_it_rests_it_sees_five_tiles_in_front_and_a_quarter_of_that_behind() -> void:
+func test_solo_while_it_rests_it_sees_five_tiles_in_front_and_a_third_of_that_behind() -> void:
 	_at(MORNING_S)
 	var iguana := _iguana(Vector2i(3, 10))
 	var home: Vector2 = iguana.position
-	var body := _walker(home + Vector2(-1.3 * TILE, 0.0))
+	var body := _walker(home + Vector2(-1.7 * TILE, 0.0))
 	rig.run(1.0)
-	assert_eq(iguana.state_name(), &"IDLE", "1.3 tiles behind: unnoticed")
+	assert_eq(iguana.state_name(), &"IDLE", "1.7 tiles behind: unnoticed")
 	assert_eq(iguana.position, home)
 	body.global_position = home + Vector2(5.1 * TILE, 0.0)
 	rig.run(1.0)

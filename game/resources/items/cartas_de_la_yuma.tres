@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="TextData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/text_data.gd" id="1_text"]
+[ext_resource type="Script" path="res://scripts/data/text_entry_data.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cartas_de_la_yuma.png" id="icon"]
+
+[sub_resource type="Resource" id="Entry_enero"]
+script = ExtResource("2_entry")
+id = &"enero"
+heading_es = "Hialeah, enero"
+heading_en = "Hialeah, January"
+body_es = "Nano: te escribo a mano porque tú nunca tienes datos. Aquí to' el mundo habla como en la cuadra, pero con apuro. Doblo sábanas de hotel, de noche. Y hace frío. Oda."
+body_en = "Nano: I'm writing by hand because you never have data. Everyone here talks like back on the block, but in a hurry. I fold hotel sheets, nights. And it's cold. Oda."
+
+[sub_resource type="Resource" id="Entry_mayo"]
+script = ExtResource("2_entry")
+id = &"mayo"
+heading_es = "Hialeah, mayo"
+heading_en = "Hialeah, May"
+body_es = "Nano: ahí va el paquete con la mula. El jabón es pa' Mami. Los tenis son pa' ti, y no los vendas. Bueno, véndelos, pero no me lo digas. Oda."
+body_en = "Nano: the mule has the package. The soap is for Mami. The sneakers are for you, so don't sell them. Fine, sell them, but don't tell me. Oda."
+
+[sub_resource type="Resource" id="Entry_agosto"]
+script = ExtResource("2_entry")
+id = &"agosto"
+heading_es = "Hialeah, agosto"
+heading_en = "Hialeah, August"
+body_es = "Nano: lo de la balsa, ni jugando. 'Toy juntando pa' sacarte por los papeles. Falta dinero, falta una planilla y falta que tú sepas esperar, que eso nunca se te dio. Oda."
+body_en = "Nano: that raft business, not even as a joke. I'm saving to bring you over on paper. I'm short some money, short one form, and short of you learning to wait, which was never your thing. Oda."
+
+[sub_resource type="Resource" id="Entry_noviembre"]
+script = ExtResource("2_entry")
+id = &"noviembre"
+heading_es = "Hialeah, noviembre"
+heading_en = "Hialeah, November"
+body_es = "Nano: dice Mami que ya tienes las cámaras y que no vienes solo. Si vas a venir, amárrate. Te compré una cama. Llama a la hora que sea, que yo no apago el teléfono. Oda."
+body_en = "Nano: Mami says you've got the inner tubes and you're not coming alone. If you're going to come, tie yourself on. I bought you a bed. Call at any hour, I don't turn the phone off. Oda."
+
+[sub_resource type="Resource" id="Entry_al_dorso"]
+script = ExtResource("2_entry")
+id = &"al_dorso"
+heading_es = "Al dorso, a lápiz"
+heading_en = "On the back, in pencil"
+body_es = "Oda: salimos el jueves. La cama dásela al niño, que yo duermo en el piso. Esta no te la mando: te la doy en la mano, que el correo es una falta de respeto. Nano."
+body_en = "Oda: we leave on Thursday. Give the bed to the boy, I'll sleep on the floor. I'm not mailing this one: I'll put it in your hand, the mail is an insult. Nano."
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+
+[resource]
+script = ExtResource("1_text")
+presentation = 2
+pick_mode = 2
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_enero"), SubResource("Entry_mayo"), SubResource("Entry_agosto"), SubResource("Entry_noviembre"), SubResource("Entry_al_dorso")])
+generation = 0
+sprite = ExtResource("icon")
+description_es = "Cuatro cartas de Hialeah en dos bolsas de nailon, una dentro de la otra, amarrás con liga. Las bolsas aguantaron más que la balsa. Se leen enteras, en orden."
+description_en = "Four letters from Hialeah in two plastic bags, one inside the other, held with a rubber band. The bags outlasted the raft. You read them whole, in order."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"cartas_de_la_yuma"
+name_es = "Las cartas de la Yuma"
+name_en = "The letters from la Yuma"

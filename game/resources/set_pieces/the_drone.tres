@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_piece")
-description_es = "Un dron de los guardacostas americanos viene zumbando bajito, da vueltas encima de alguien y se va. Si lo saludan, alguien en Miami se entera; si se esconden, no pasa na'."
+description_es = "Un dron de los guardacostas americanos viene zumbando bajito, da vueltas encima de alguien y se va. Si lo saludas, alguien en Miami se entera; si te escondes, no pasa na'."
 description_en = "A US Coast Guard drone comes buzzing in low, circles over someone and leaves. Wave, and someone in Miami hears of you; hide, and nothing happens."
 distance_bands = Array[int]([2, 3])
 chance = 0.1

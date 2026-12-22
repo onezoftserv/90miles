@@ -48,7 +48,10 @@ const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(12
 ## the rolled routes and what they bring); it was ebf6bda7…1866.
 ## Re-recorded 2026-12-14 (lo-que-flota: the empty raft's dry lamp and the flotsam line's chance of a
 ## drum or a flare move the pick-ups); it was dd3c34c9…fe28.
-const LAST_REEF_HASH: String = "91cede0e780ddb11647b17c594f519fcb7f8150db994f6a090b8a2af90fab1d7"
+## Re-recorded 2026-12-22 (la-pelota: the ball that may lie by the empty raft); it was 91cede0e…b1d7.
+## Re-recorded 2026-12-22 (la-balsa-encalla: the empty raft is drawn, so its cell is written, and it may
+## hold a tube and a jug, laid last); it was 27250276…5b99.
+const LAST_REEF_HASH: String = "122fe7b6b8b2927d5872d26ff211d5a2decb24b33ae2b5cb166e79fe409572e1"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData
@@ -272,7 +275,8 @@ func test_zones_by_stage() -> void:
 				units[pickup["item_id"]] = int(units.get(pickup["item_id"], 0)) + int(pickup["count"])
 			assert_eq(units.get(&"driftwood", 0), 8, "%s: a raft's and a mend's driftwood" % what)
 			assert_eq(units.get(&"rope", 0), 9, "%s: its rope" % what)
-			assert_eq(units.get(&"inner_tube", 0), 2, "%s: its inner tubes" % what)
+			# la-balsa-encalla: the flotsam's two, and sometimes one left on the empty raft.
+			assert_between(int(units.get(&"inner_tube", 0)), 2, 3, "%s: its inner tubes" % what)
 			assert_eq(island.built.palms.size(), 3, "%s: the grove's palms" % what)
 			assert_eq(row.rolled_poi_count.y >= 0, index <= 4, "%s: early reefs draw a number of zones, late ones roll the thicket" % what)
 
@@ -460,5 +464,5 @@ func test_one_player_lands_on_four_growing_reefs() -> void:
 				rope_laid += int(pickup["count"])
 		assert_gte(rope_laid, 9, "island %d: the generator's rope at least" % index)
 		assert_eq(lying.get(&"rope", 0), rope_laid, "island %d: its rope" % index)
-		assert_eq(lying.get(&"inner_tube", 0), 2, "island %d: its inner tubes" % index)
+		assert_between(int(lying.get(&"inner_tube", 0)), 2, 3, "island %d: its inner tubes, and the empty raft's when it has one" % index)
 		assert_eq(shell.island.palms.size(), 3, "island %d: the grove" % index)

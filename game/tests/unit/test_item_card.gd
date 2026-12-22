@@ -202,7 +202,13 @@ func test_the_standard_fields_are_the_ones_items_and_slots_have_when_they_have_t
 		var item := _item(id)
 		var says: float = float(item.get(&"spoil_s")) if &"spoil_s" in item else 0.0
 		assert_eq(ItemCardText.spoil_seconds(item, tuning), maxf(says, 0.0), id)
-		assert_eq(_card(id).text().contains("perder") or _card(id).text().contains("Fresco"), says > 0.0, "%s's card" % id)
+		# Only a row of numbers counts: an item's own words may say it never goes off.
+		var card := _card(id)
+		var tells: bool = false
+		for row: int in card.lines.size():
+			for word: StringName in [&"spoils", &"spoils_left"] as Array[StringName]:
+				tells = tells or (card.tone(row) == ItemCardText.Tone.WARN and card.lines[row].begins_with(tuning.word(word, "es").get_slice("%s", 0)))
+		assert_eq(tells, says > 0.0, "%s's card" % id)
 
 
 ## Changed 2026-12-12 (equipment): worn slots and passive modifiers now run, so the hat's card says
@@ -217,7 +223,7 @@ func test_gear_says_what_it_gives_and_cooking_stays_off_the_card() -> void:
 	assert_eq(hat.lines[0], _item(&"straw_hat").name_es)
 	assert_string_contains(hat.text(), "Ponerse")
 	assert_string_contains(hat.text(), "Puesto: calor -30%")
-	assert_string_contains(hat.text(), "el turbión se lo lleva")
+	assert_string_contains(hat.text(), "la turbonada se lo lleva")
 	var raw := _card(&"fish_raw").text()
 	assert_false(raw.contains(_item(&"fish_cooked").name_es), "no cooking promise:\n%s" % raw)
 
@@ -247,10 +253,39 @@ func test_every_item_of_the_game_makes_a_card_that_fits() -> void:
 	assert_eq(ItemCardText.build(null, null, body, tuning, words).size(), 0, "no item, no card")
 
 
+## la-ficha-entera: the words of an item say what it is for ("llévalo en la mano y dáselo al perro"),
+## and two rows of them cut most items mid-sentence.
+func test_every_card_shows_its_words_whole_in_both_languages() -> void:
+	var cut_cards := PackedStringArray()
+	for id: StringName in GameState.content.list_ids(&"items"):
+		for locale: String in ["es", "en"]:
+			if _card(id, 1, locale).text().contains(ItemCardText.ELLIPSIS):
+				cut_cards.append("%s (%s)" % [id, locale])
+	assert_eq(cut_cards.size(), 0, "cut: " + ", ".join(cut_cards))
+
+
+## la-ficha-entera: sábila has one use, for a teammate or for oneself; alone its card said nothing.
+func test_solo_a_use_that_also_works_on_oneself_is_listed() -> void:
+	assert_eq(session.peer_ids().size(), 1, "one offline player")
+	var aloe := _card(&"aloe")
+	assert_string_contains(aloe.text(), "Untar: Cura")
+	assert_false(aloe.text().contains("A otro: "), aloe.text())
+
+
+## la-ficha-entera: the words take the rows left, never a row of what the item does.
+func test_the_words_give_way_to_the_numbers() -> void:
+	var small := tuning.duplicate() as ItemCardTuning
+	small.max_rows = 6
+	var card := ItemCardText.build(_item(&"coco"), _held(&"coco"), body, small, words, "es")
+	assert_eq(card.size(), 6)
+	assert_string_contains(card.text(), "Beber: Sed +10")
+
+
 func test_wrapping_never_splits_a_part_and_indents_what_follows() -> void:
 	var rows: PackedStringArray = ItemCardText.wrap_parts(PackedStringArray(["Beber: Sed +15", "Hambre +5", "Energía +10", "Calor -20"]), " · ", 32)
 	assert_eq(rows, PackedStringArray(["Beber: Sed +15 · Hambre +5 ·", "  Energía +10 · Calor -20"]))
 	assert_eq(ItemCardText.wrap_parts(PackedStringArray(["x".repeat(40)]), " · ", 10), PackedStringArray(["xxxxxxxxx…"]))
+	assert_eq(ItemCardText.wrap_parts(PackedStringArray(["Gasta Madera de la costa"]), " · ", 14), PackedStringArray(["Gasta Madera", "  de la costa"]), "a part too long breaks at its words")
 	assert_eq(ItemCardText.wrap_words("uno dos tres cuatro", 8), PackedStringArray(["uno dos", "tres", "cuatro"]))
 
 

@@ -2409,7 +2409,7 @@
       "outline": "#222034"
     },
     {
-      "out": "structures/casco_carguero.png",
+      "out": "structures/boda_arco.png",
       "frame": [
         48,
         48
@@ -2417,12 +2417,120 @@
       "frames": [
         [
           {
-            "hand": "casco_carguero.png",
+            "hand": "boda_arco.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/boda_mesa.png",
+      "frame": [
+        32,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "boda_mesa.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/boda_radio.png",
+      "frame": [
+        16,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "boda_radio.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador_azul.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_azul.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador_guano.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_guano.png"
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cola_cosas.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cola_cosas.png",
             "rect": [
               0,
               0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cola_cosas.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cola_cosas.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cola_cosas.png",
+            "rect": [
               48,
-              48
+              0,
+              16,
+              16
             ]
           }
         ]
@@ -2430,157 +2538,352 @@
       "outline": "#222034"
     },
     {
-      "out": "structures/yates.png",
+      "out": "structures/cola_lista.png",
       "frame": [
-        48,
-        32
+        16,
+        24
       ],
       "frames": [
         [
           {
-            "hand": "yates.png",
-            "rect": [
-              0,
-              0,
-              48,
-              32
-            ]
+            "hand": "cola_lista.png"
           }
-        ],
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/muelle_pescadores.png",
+      "frame": [
+        80,
+        24
+      ],
+      "frames": [
         [
           {
-            "hand": "yates.png",
-            "rect": [
-              48,
-              0,
-              48,
-              32
-            ]
+            "hand": "muelle_pescadores.png"
           }
-        ],
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_farero_cerrada.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
         [
           {
-            "hand": "yates.png",
-            "rect": [
-              96,
-              0,
-              48,
-              32
-            ]
+            "hand": "casa_farero_cerrada.png"
           }
-        ],
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/faro_apagado.png",
+      "frame": [
+        32,
+        80
+      ],
+      "frames": [
         [
           {
-            "hand": "yates.png",
-            "rect": [
-              144,
-              0,
-              48,
-              32
-            ]
+            "hand": "faro_apagado.png"
           }
-        ],
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_piso.png",
+      "frame": [
+        384,
+        176
+      ],
+      "frames": [
         [
           {
-            "hand": "yates.png",
+            "hand": "casco_piso.png",
             "rect": [
-              192,
               0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
-              240,
               0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
-              288,
-              0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
-              336,
-              0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
               384,
-              0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
-              432,
-              0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
-              480,
-              0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
-              528,
-              0,
-              48,
-              32
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "yates.png",
-            "rect": [
-              576,
-              0,
-              48,
-              32
+              176
             ]
           }
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_muros.png",
+      "frame": [
+        384,
+        181
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_muros.png",
+            "rect": [
+              0,
+              0,
+              384,
+              181
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_planchas.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_planchas.png",
+            "rect": [
+              48,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/casco_lona.png",
+      "frame": [
+        56,
+        30
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_lona.png",
+            "rect": [
+              0,
+              0,
+              56,
+              30
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_caseta.png",
+      "frame": [
+        64,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_caseta.png",
+            "rect": [
+              0,
+              0,
+              64,
+              40
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cofre_capitan.png",
+      "frame": [
+        26,
+        28
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              0,
+              0,
+              26,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              26,
+              0,
+              26,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              52,
+              0,
+              26,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cofre_capitan.png",
+            "rect": [
+              78,
+              0,
+              26,
+              28
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casco_motor.png",
+      "frame": [
+        40,
+        28
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_motor.png",
+            "rect": [
+              0,
+              0,
+              40,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_motor.png",
+            "rect": [
+              40,
+              0,
+              40,
+              28
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/ahogado.png",
+      "frame": [
+        44,
+        30
+      ],
+      "frames": [
+        [
+          {
+            "hand": "ahogado.png",
+            "rect": [
+              0,
+              0,
+              44,
+              30
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "ahogado.png",
+            "rect": [
+              44,
+              0,
+              44,
+              30
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "ahogado.png",
+            "rect": [
+              88,
+              0,
+              44,
+              30
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/sign_pintada.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_pintada.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
     },
     {
       "out": "structures/lancha_turistica.png",
@@ -2818,8 +3121,8 @@
     {
       "out": "structures/pocetas.png",
       "frame": [
-        32,
-        16
+        56,
+        36
       ],
       "frames": [
         [
@@ -2828,8 +3131,8 @@
             "rect": [
               0,
               0,
-              32,
-              16
+              56,
+              36
             ]
           }
         ]
@@ -3250,38 +3553,6 @@
       ]
     },
     {
-      "out": "structures/tide_chamber.png",
-      "frame": [
-        16,
-        16
-      ],
-      "frames": [
-        [
-          {
-            "hand": "tide_chamber.png",
-            "rect": [
-              0,
-              0,
-              16,
-              16
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "tide_chamber.png",
-            "rect": [
-              16,
-              0,
-              16,
-              16
-            ]
-          }
-        ]
-      ],
-      "outline": "#222034"
-    },
-    {
       "out": "structures/lancha_de_pasaje.png",
       "frame": [
         48,
@@ -3335,6 +3606,59 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/avioneta.png",
+      "frame": [
+        64,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "avioneta.png",
+            "rect": [
+              0,
+              0,
+              64,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "avioneta.png",
+            "rect": [
+              64,
+              0,
+              64,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/paquete_avioneta.png",
+      "frame": [
+        24,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "paquete_avioneta.png",
+            "rect": [
+              0,
+              0,
+              24,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/cama_familia.png",
       "frame": [
         24,
@@ -3381,6 +3705,243 @@
               0,
               32,
               16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/caseta_alquiler.png",
+      "frame": [
+        48,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "caseta_alquiler.png",
+            "rect": [
+              0,
+              0,
+              48,
+              40
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/balsa_vacia.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "balsa_vacia.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/balsa_marcada.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "balsa_marcada.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/balsa_del_hijo.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "balsa_del_hijo.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/yates.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              48,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              96,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              144,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              192,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              240,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              288,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              336,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              384,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              432,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              480,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              528,
+              0,
+              48,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "yates.png",
+            "rect": [
+              576,
+              0,
+              48,
+              32
             ]
           }
         ]

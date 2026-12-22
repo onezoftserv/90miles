@@ -25,7 +25,7 @@ script = ExtResource("3_dl")
 id = &"arrival_raft_3"
 speaker_id = &"narrator"
 text_es = "Remó tanto que ya no siente los brazos, pero respira, y eso no viene en la libreta."
-text_en = "Rowed so much the arms are gone, but still breathing, and that never came in the libreta."
+text_en = "Rowed so much the arms are gone, but still breathing, and that never came on the ration book."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_arrival_raft_4"]
@@ -73,7 +73,7 @@ script = ExtResource("3_dl")
 id = &"arrival_tarp_sail_1"
 speaker_id = &"narrator"
 text_es = "Cruzó a vela con una lona del agro. El viento, por una vez, del lado de uno."
-text_en = "Crossed under a tarp from the farmers' market. The wind, for once, on your side."
+text_en = "Crossed under a tarp from the farmers' market. The wind, for once, on our side."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_tarp_sail_2"]
@@ -153,7 +153,7 @@ script = ExtResource("3_dl")
 id = &"arrival_wreck_repair_1"
 speaker_id = &"narrator"
 text_es = "Llegó en una lancha que estaba muerta en la orilla. Cuatro tablas y resina, y resucitó."
-text_en = "Made it in a lancha that lay dead on the beach. Four planks and resin, and she came back to life."
+text_en = "Made it in a launch that lay dead on the beach. Four planks and resin, and she came back to life."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_wreck_repair_2"]
@@ -193,7 +193,7 @@ script = ExtResource("3_dl")
 id = &"arrival_turtle_2"
 speaker_id = &"narrator"
 text_es = "Despacito, sin apuro, como la guagua, pero sin cola: la Vieja cumplió."
-text_en = "Slowly, in no hurry, like the bus, but with no queue: La Vieja delivered."
+text_en = "Slowly, in no hurry, like the bus, but with no line: La Vieja delivered."
 emotion = 5
 
 [sub_resource type="Resource" id="State_raft"]
@@ -337,15 +337,15 @@ script = ExtResource("3_dl")
 id = &"arrival_bote_familia_1"
 speaker_id = &"narrator"
 text_es = "Salió del cayo de la tormenta en el bote de unos cubanos de Bahamas, que no cobraron ni un peso."
-text_en = "Left the storm key in the boat of some Bahamas Cubans, who didn't charge a cent."
+text_en = "Left the storm cay in the boat of some Bahamas Cubans, who didn't charge a cent."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_bote_familia_2"]
 script = ExtResource("3_dl")
 id = &"arrival_bote_familia_2"
 speaker_id = &"narrator"
-text_es = "El viejo los dejó en la barra, dio la vuelta y se fue pa' su cayo sin mirar pa'trás."
-text_en = "The old man left them at the bar, turned round and headed back to his key without looking back."
+text_es = "El viejo dio la vuelta en la barra y se fue pa' su cayo sin mirar pa'trás."
+text_en = "The old man turned around at the bar and headed back to his cay without looking back."
 emotion = 5
 
 [sub_resource type="Resource" id="State_bote_familia"]

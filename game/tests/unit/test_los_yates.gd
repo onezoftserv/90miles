@@ -205,6 +205,20 @@ func test_a_lone_player_has_a_raft_and_the_board_brings_the_clubs_shed() -> void
 	assert_gt(boards, 0, "the board is offered on some")
 
 
+func test_nothing_of_the_ship_is_among_the_yachts() -> void:
+	for seed_value: int in SEEDS.slice(0, 6):
+		var island: GeneratedIsland = _graveyard(seed_value)
+		assert_true(island.layout.set_piece_cells.is_empty(), "seed %d: no captain's chest" % seed_value)
+		assert_true(SetPieceSites.ashore(island.built, seed_value, INDEX, catalog).is_empty(), "seed %d: no drowned man" % seed_value)
+		for at: Vector2i in island.built.terrain.cells:
+			if island.built.terrain.cells[at] in [T.ROTTEN_DECK, T.BULKHEAD, T.WRECK_INTERIOR]:
+				fail_test("seed %d: the ship's deck at %s" % [seed_value, at])
+				break
+	assert_eq(ChainVariants.signature_poi(_graveyard(1).layout, catalog), &"yate_tabla", "the landing line points at the yachts")
+	for locale: String in ["es", "en"]:
+		assert_string_contains(ChainVariants.landing_line(_graveyard(1).layout, locale, catalog), VariantWatch.HEADING)
+
+
 func test_the_same_text_reads_back_and_the_freighter_is_the_island_it_was() -> void:
 	var island: GeneratedIsland = _graveyard(1)
 	var text: String = IslandLayoutWriter.write(island.layout)
@@ -414,6 +428,6 @@ func test_yuniors_watch_lies_by_the_blue_raft_only_among_the_yachts() -> void:
 	for page: FoundPage in FoundPageTable.standard().pages:
 		if page.item_id == &"reloj_del_tio" and page.poi_id == &"balsa_del_hijo":
 			found = true
-			assert_eq(page.variant_id, YATES, "the freighter keeps it by the hull")
+			assert_eq(page.variant_id, YATES, "on the freighter the drowned man has it")
 			assert_eq(page.while_flag, &"companion_yunior_alive")
 	assert_true(found)

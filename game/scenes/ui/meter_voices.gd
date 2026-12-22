@@ -24,6 +24,11 @@ const BURNT_KEY: StringName = &"burnt"
 const STILL_HINT_KEY: StringName = &"still_hint"
 const DISTIL_HINT_KEY: StringName = &"distil_hint"
 const RAIN_HINT_KEY: StringName = &"rain_hint"
+## dicho-a-tiempo (ui-shell "What is killing them is said"): an empty stomach or a dry throat takes
+## health; these name it, said when it starts and in place of every health line while it lasts.
+const DRY_KEY: StringName = &"thirst_0"
+const STARVED_KEY: StringName = &"hunger_0"
+const HEALTH_KEYS: String = "health_"
 const RAIN_WEATHER_ID: StringName = &"squall"
 const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
@@ -44,6 +49,8 @@ var _swam: Dictionary[int, bool] = {}
 var _winded_said: Dictionary[int, bool] = {}
 ## quemao: the players who have said their line for the burn they have now.
 var _burnt_said: Dictionary[int, bool] = {}
+## dicho-a-tiempo: what is killing each player now, once said.
+var _draining_said: Dictionary[int, StringName] = {}
 # el-recomendado: dialogue id -> its line sets, read once.
 var _own_lines: Dictionary[StringName, DeathLines] = {}
 # agua-dulce: "peer/key/island" for each know-how line said, and the peers who heard the rain line
@@ -93,9 +100,13 @@ func tick(delta: float) -> void:
 		if key == &"":
 			key = _burn_key(peer_id, player)
 		if key == &"":
+			key = _draining_key(peer_id, player)
+		if key == &"":
 			key = _know_how_key(peer_id, player)
 		if key == &"":
 			key = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
+			if key.begins_with(HEALTH_KEYS) and draining_of(meters) != &"":
+				key = draining_of(meters)
 		if key == &"":
 			continue
 		# el-recomendado: a background with a voice of its own speaks from its own dialogue.
@@ -139,6 +150,26 @@ func _burn_key(peer_id: int, player: PlayerBody) -> StringName:
 		return &""
 	_burnt_said[peer_id] = true
 	return BURNT_KEY
+
+
+## What is taking `meters`' health now because it ran out: DRY_KEY (thirst, the faster), STARVED_KEY,
+## or "" while there is some of both.
+static func draining_of(meters: SurvivalMeters) -> StringName:
+	if meters.thirst <= 0.0:
+		return DRY_KEY
+	return STARVED_KEY if meters.hunger <= 0.0 else &""
+
+
+# The line for what has just started to kill `player`, once each time it runs out.
+func _draining_key(peer_id: int, player: PlayerBody) -> StringName:
+	var now: StringName = draining_of(player.meters)
+	if now == &"":
+		_draining_said.erase(peer_id)
+		return &""
+	if _draining_said.get(peer_id, &"") == now or _quiet(player):
+		return &""
+	_draining_said[peer_id] = now
+	return now
 
 
 ## agua-dulce (ui-shell "Spoken water know-how"): the line that tells `player` how to make water with

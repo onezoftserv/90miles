@@ -13,11 +13,12 @@ max_island = 5
 [resource]
 script = ExtResource("1_npc")
 description_es = "La presidenta del Comité del cayo, de sesenta y siete años. De día cambia cosas y chismes en su portal; de noche enciende el bombillo y hace la guardia, y ahí no conoce a nadie."
-description_en = "The president of the Comité of the cay, sixty-seven. By day she swaps goods and gossip on her porch; at night she lights the bulb and keeps watch, and then she knows nobody."
+description_en = "The president of the cay's Comité, sixty-seven. By day she swaps goods and gossip on her porch; at night she lights the bulb and keeps watch, and then she knows nobody."
 category = 2
 age = 67
 dialogue_mode = 1
 dialogue_id = &"fefa_talk"
+remembers_across_runs = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
 id = &"fefa"
 name_es = "Fefa"

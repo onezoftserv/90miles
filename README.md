@@ -17,6 +17,7 @@ Spanish is the original language. The writing is full of Cuban slang, political 
 | `docs/ASSETS.md` | Free assets to download and where they go |
 | `openspec/` | OpenSpec project context and capability specs |
 | `TASKS.md` | Ordered task list, from tooling to first playable |
+| `tasks/` | Entries waiting to be folded into `TASKS.md`, one file per pull request |
 | `START.md` | The prompt to paste when starting a coding session |
 | `CLAUDE.md` | Conventions Claude Code follows in this repo |
 
@@ -159,6 +160,7 @@ The game reads the API URL from `game/config/backend.cfg`. Never put AWS keys in
 ## Running
 
 - From Godot: open `game/project.godot`, press F5.
+- A copy for a friend who has no Godot: on GitHub, Actions > Build > "Run workflow". When it ends, the zip is under "Artifacts" on that run's page. On your own machine, with the export templates installed: `python -I tools/build/build.py --godot <your Godot>` writes it in `build/`, and `python -I tools/build/check.py build/<the zip>` plays it. The version comes from the commit; everyone in a party needs the same zip.
 - From Claude Code with the Godot MCP: "run the project and show me the errors".
 - Co-op test: run two instances; one hosts (`--host`), one joins (`--join 127.0.0.1`).
 

@@ -88,7 +88,7 @@ func test_both_peers_land_on_the_same_dark_lighthouse() -> void:
 		var watch: VariantWatch = shell.hud.variant_watch
 		assert_true(await shells.wait(func() -> bool: return not watch.told.is_empty(), SYNC_S), "the line is told")
 		assert_eq(watch.told.size(), 1, "once")
-		assert_eq(watch.last_line, "Esa casa 'tá a oscuras... Aquí no queda nadie.")
+		assert_eq(watch.last_line, "La casa del farero, allá pa'l este, 'tá a oscuras... Ahí no queda nadie.")
 		var own := shell.session.body(shells.peer_id(shell))
 		var bubble := own.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 		assert_true(bubble != null and bubble.text == watch.last_line, "over this peer's own player")

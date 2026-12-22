@@ -181,7 +181,7 @@ The creature cues' tuning SHALL map noise sources to one-shot sounds of the stan
 - **THEN** the first client plays `botija_note` once and the second plays nothing; a noise with an unmapped source (the guamo's) reaches neither client
 
 ### Requirement: Sounds are data
-Every sound the game plays SHALL be listed by id in one sound bank content file, with its audio file, bus (Efectos or Ambiente), level, loop flag, random pitch spread and shortest repeat interval. The cue thresholds (motor swell, low thirst, thunder interval) SHALL live in the same file. Every id SHALL resolve to a tracked audio file, and every loop's file SHALL loop. Adding, replacing or retuning a sound SHALL edit only content data and the credits, never a script.
+Every sound the game plays SHALL be listed by id in one sound bank content file, with its audio file, bus (Efectos, Ambiente or Música), level, loop flag, random pitch spread and shortest repeat interval. The cue thresholds (motor swell, low thirst, thunder interval) SHALL live in the same file. Every id SHALL resolve to a tracked audio file, and every loop's file SHALL loop. Adding, replacing or retuning a sound SHALL edit only content data and the credits, never a script.
 
 #### Scenario: Every id resolves
 - **WHEN** the verification checks run
@@ -369,7 +369,7 @@ Every loop SHALL stop when its run ends, however it ends: death, the run summary
 - **THEN** no loop is playing
 
 ### Requirement: Volume level
-Each install SHALL keep a volume level that scales every sound. It lasts across launches and is never synced to other players. A malformed stored value SHALL fall back to the default. Setting the level to 0 silences the game and changes nothing else. With exactly 1 player (solo, offline) it applies the same way.
+Each install SHALL keep a volume level that scales every sound and, under it, one for the music (scores, songs and radios), one for the ambience (sea, wind, rain, places) and one for the effects, each 0 to 100 % in steps of 10 and whole on a fresh install. Warnings that loop (a patrol motor, the drone) are effects, so lowering the ambience or the music never hides them. It lasts across launches and is never synced to other players. A malformed stored value SHALL fall back to the default. Setting the level to 0 silences the game and changes nothing else. With exactly 1 player (solo, offline) it applies the same way.
 
 #### Scenario: Default level on a fresh install
 - **GIVEN** a fresh install with no settings file
@@ -380,6 +380,11 @@ Each install SHALL keep a volume level that scales every sound. It lasts across 
 - **GIVEN** a player who sets the volume to 30 %
 - **WHEN** they quit and launch the game again
 - **THEN** the volume is 30 %
+
+#### Scenario: Only the music
+- **GIVEN** exactly 1 player, offline, who sets the music to 0 %
+- **WHEN** a run is played
+- **THEN** no score, song or radio is heard, the sea and every effect sound as before, and it is so at the next launch
 
 ### Requirement: Generated sounds are reproducible and credited
 Every generated sound file SHALL come from the repository's own sound generator and its stored parameters, and running the generator again SHALL rebuild the same files. Every shipped sound file SHALL be listed with its origin in the asset credits and in its folder's licence file.
@@ -463,20 +468,25 @@ While a boss's bar shows for this peer's player, the boss stem SHALL play and th
 - **THEN** the boss stem is at its level and the danger stem at 0; with the tiger 40 tiles away the boss stem is at 0
 
 ### Requirement: Effects duck the beds
-The Ambiente bus SHALL carry a compressor keyed to the Efectos bus, so loud effects press the beds and music down for a moment.
+The Ambiente and Música buses SHALL each carry a compressor keyed to the Efectos bus, so loud effects press the beds and music down for a moment.
 
 #### Scenario: The duck is there
 - **GIVEN** the game's buses
 - **WHEN** they are made
-- **THEN** the Ambiente bus has one compressor whose sidechain is Efectos
+- **THEN** the Ambiente and Música buses have one compressor each, whose sidechain is Efectos
 
 ### Requirement: Every sound sits in a mix tier
-Every sound of the sound bank SHALL be in exactly one tier of `tools/audio/mix.json` and play within the tier's tolerance of its target loudness (its file's loudest 50 ms window plus its bank level).
+Every sound of the sound bank SHALL be in exactly one tier of `tools/audio/mix.json` and play within the tier's tolerance of its target loudness (its file's loudest 50 ms window plus its bank level). In a tier with a `sustain_max_db`, what a sound holds (its file's loudest `sustain_window_s` window, silence past its end, plus its bank level) SHALL NOT be above that ceiling. The alarm, cue, feedback and soft tiers SHALL each have a ceiling under their target.
 
 #### Scenario: The tracked bank
 - **GIVEN** the tracked bank and files
 - **WHEN** `tools/audio/mix.py --check` runs
 - **THEN** it reports nothing and exits 0
+
+#### Scenario: A long sound held too loud
+- **GIVEN** a cue whose file holds a two-second wash at its peak level
+- **WHEN** `mix.py --check` runs
+- **THEN** it fails naming the sound and what it holds, and `mix.py --apply` lowers its bank level until it holds no more than the ceiling
 
 ### Requirement: The cutter's engine follows its pass
 While this peer's player rides a crossing with a coast guard cutter, the patrol motor loop SHALL be at the louder of the island's boats and the cutter. The cutter SHALL be silent before its call and in port. Through its call it SHALL rise steadily in dB from the bank's `motor_low_db` to `motor_high_db`, stay there through the sweep, the chase and the ram, and after a pass or a loss fade linearly to silence over the bank's `cutter_fade_s`.
@@ -549,7 +559,7 @@ A moray SHALL play its bite sound, a jaw snap and a splash, as it sinks after a 
 - **THEN** its bite sound plays as it sinks
 
 ### Requirement: Music is data in the sound bank
-The music SHALL be loops in the sound bank on the ambience bus, rendered from a text score by a tool in `tools/audio/`, with a check that fails when a tracked file differs from a fresh render. Each Músico song SHALL name its loop in its own data, and the bank SHALL name the title's loop, a theme for each ending and a theme for a run with no ending.
+The music SHALL be loops in the sound bank on the music bus, rendered from a text score by a tool in `tools/audio/`, with a check that fails when a tracked file differs from a fresh render. Each Músico song SHALL name its loop in its own data, and the bank SHALL name the title's loop, a theme for each ending and a theme for a run with no ending.
 
 #### Scenario: A stale file
 - **GIVEN** a piece's score changed and its WAV was not rendered again
@@ -620,3 +630,184 @@ A broadcast on El Loco's radio SHALL play the one-shot `radio_sintonia` (data, t
 - **GIVEN** the sound bank and the sound tool's recipes
 - **WHEN** they are checked
 - **THEN** `radio_sintonia` is a one-shot with a generated file and its recipe, credited like the others
+
+### Requirement: The patrol plane's engine
+While the plane flies, each peer SHALL play its engine loop on the effects bus at a level set by the distance from its own player to the point under the plane (data), heard from its side, and silent once it has gone.
+
+#### Scenario: Solo, it grows
+- **GIVEN** one offline player as the plane comes in
+- **WHEN** it goes from its start to overhead
+- **THEN** the engine's level rises from nearly nothing to full
+
+### Requirement: Each island has its own bed
+Beside the surf, the inland bed and the lagoon, a kind of ground MAY have a bed of its own, as rows of the ambience's data (`MonteTuning.beds`: the loop, the grounds, the near and far distances, the day and night levels). Each peer SHALL hear it by the distance from its own player to the nearest cell of those grounds, and not on a crossing, dead or gone. A row that is the sea on that ground SHALL also fall with the distance to the sea and be heard from the sea's side. The mangrove has one by day and its frogs at night (the hammock too); the cliff has the waves breaking on it. It SHALL work the same with one offline player.
+
+#### Scenario: Solo in the mangrove, day and night
+- **GIVEN** one offline player on a beach eight tiles from the mangrove
+- **WHEN** they walk into it by day, and night comes
+- **THEN** its bed goes from silent to full, and at night the frogs are heard and the bed falls
+
+#### Scenario: A cliff with no sea
+- **GIVEN** a cliff inland, and one with the sea at its foot to the east
+- **WHEN** a solo player stands on each
+- **THEN** the waves are heard only on the second, from the right
+
+### Requirement: Places are heard
+A set piece, a standing POI and the dominoes table MAY name a voice in their data (`PlaceVoice`): a sound of the bank, the phases it is heard in and its level. A loop SHALL be heard all the while, louder the nearer and from its side, within the placed cues' hearing; a one-shot SHALL come back after a gap drawn between the voice's least and most by each peer's own dice, never the simulation's. A set piece speaks while it is open, or for good when its voice says so; the table, while a game is on. The queue at the well murmurs, the wedding plays, the buoy rings its bell, the dominoes clack. Nothing of the game hears them: they are no noise on the host's bus. One offline player hears them the same. A voice whose sound the bank does not have, or whose gap does not rise from above 0, SHALL be a content error.
+
+#### Scenario: Solo walks up to the queue
+- **GIVEN** one offline player four tiles from the queue at the well
+- **WHEN** they listen, walk out of earshot, come back, and the queue comes apart
+- **THEN** the murmur is full, silent, heard again, and silent for good
+
+#### Scenario: The bell
+- **GIVEN** a voice with a gap of 2 to 3 seconds, to the east
+- **WHEN** 20 seconds pass
+- **THEN** it is heard 6 to 10 times, always from the right, and the game's dice have not moved
+
+### Requirement: Scattering wildlife is heard
+When an ambient animal bolts from a threat, each peer SHALL play its kind's scatter sound placed at the animal, by the same hearing distance and side as the placed world cues, and nothing beyond that distance. A flock bolting together SHALL sound once. It SHALL change nothing on the simulation. One offline player hears it the same way.
+
+#### Scenario: Solo, a flock goes up on the left
+- **GIVEN** one offline player with a flock 5 tiles to their left
+- **WHEN** a threat reaches it and every gull bolts within half a second
+- **THEN** `wings_up` plays once, from the left
+
+#### Scenario: Across the island
+- **GIVEN** a sand crab 30 tiles from the player
+- **WHEN** it bolts
+- **THEN** nothing is heard
+
+### Requirement: Ánimo is heard
+For the body whose meters the HUD shows, Ánimo falling at once by the hit margin, or falling into a lower Ánimo tier, SHALL play `morale_down` once; Ánimo jumping up SHALL play `morale_up`, unless another meter jumped in the same frame, which plays `use_done` alone. The first tier seen of a body SHALL only set where it starts.
+
+#### Scenario: Solo, a slow fall into the low tier
+- **GIVEN** one offline player at 50.5 Ánimo
+- **WHEN** it drifts down to 49 in small steps
+- **THEN** `morale_down` plays once, as the tier changes
+
+#### Scenario: Solo, a joke lifts them
+- **WHEN** Ánimo rises by 10 at once and nothing else moves
+- **THEN** `morale_up` plays, and `use_done` does not
+
+### Requirement: The fisherman's diesel
+While the Miami fisherman's boat is on the sea of the crossing a peer rides, that peer SHALL hear its motor on a loop of its own (`pesquero_motor`), louder the nearer he is and from the side he is on, and silent once he is gone. It SHALL never play on the patrol's loop. Solo: one offline player hears the same.
+
+#### Scenario: Solo, heard from his side
+- **GIVEN** one offline player on a Strait with the fisherman's beat
+- **WHEN** he comes, tows and leaves
+- **THEN** his motor is heard from the west, then loudest, then from the east, then not at all
+
+### Requirement: Sounds have words
+Each sound in the bank SHALL carry the words that name what is heard, in Spanish and in English, of at most 15 letters, unless the screen already tells what it tells (a bed, a score, the player's own body and work, a menu). The verification checks SHALL fail for a sound that has no words and is not on their list of such sounds. The words SHALL name the sound and not its source when several sources share it.
+
+#### Scenario: A new sound with no words
+- **GIVEN** a sound added to the bank with no words
+- **WHEN** the verification checks run
+- **THEN** they fail and name it, until it gets its words or a place on the list
+
+### Requirement: The gamepad shakes with what happens to its player
+A sound in the bank MAY say how a gamepad shakes with it: its light and its heavy motor, 0 to 1, and for how long, at most 0.5 s and never for a loop. When such a sound plays on this peer and the last thing its player pressed was a gamepad, that gamepad SHALL shake so, less for a sound placed far off. No other gamepad shakes, none does while the player uses keys, and the volume changes nothing. It never changes the simulation.
+
+#### Scenario: A hit
+- **GIVEN** exactly 1 player, offline, with a gamepad in hand
+- **WHEN** a crab hits them
+- **THEN** that gamepad shakes for a moment, and more for a bigger blow
+
+#### Scenario: Keys in hand
+- **GIVEN** a gamepad plugged in and a player who uses the keyboard
+- **WHEN** they are hit
+- **THEN** the gamepad stays still
+
+### Requirement: People and places are heard
+Each peer SHALL play, from the state it already holds: the swell's call once as it is called, panned toward its side, and its crash once as it lands, with a splash if this peer's player was swept; a person's voice, at their own pitch and placed by distance and side, each time their call is shown, if their `NpcData` names a call sound; a boatman's motor once as it catches; a bell for each flower and for the cross laid at a rite point; a crackle as the scrub starts to smoulder and a louder one as it flares; a creature's voice as its voice count grows; and, on the peer that asked, a coin clink for a trade taken or given and the refuse sound for any other answer. The first state seen of anything only seeds. Every id SHALL be a one-shot of the standard sound bank.
+
+#### Scenario: A swell from the east
+- **GIVEN** one player riding a raft with a swell from the east at 20 s
+- **WHEN** the crossing runs past 20 s
+- **THEN** `swell_call` is played once from the right, then `swell_crash` once
+
+#### Scenario: Two people call out
+- **GIVEN** a solo run with Fefa 3 tiles east and Garrido 3 tiles west of the player
+- **WHEN** each of their calls is shown
+- **THEN** `voice_call` is played twice, Fefa's from the right at her pitch and Garrido's from the left at his lower pitch
+
+#### Scenario: A trade
+- **GIVEN** a solo player at a trade panel
+- **WHEN** the trade is taken, then given, then refused as short
+- **THEN** `trade_done`, `trade_done` and `refuse` are played, unplaced
+
+#### Scenario: Far off or silent
+- **GIVEN** Papo, who has no call sound, beside the player, and Eusebio beyond the hearing distance
+- **WHEN** both calls are shown
+- **THEN** nothing is played
+
+### Requirement: The new cues never change the simulation
+The cues SHALL write nothing to the session, its bodies, its people or its keepers, add no synced property or RPC and draw no random number.
+
+#### Scenario: Reading only
+- **GIVEN** Fefa beside the solo player
+- **WHEN** her call is shown and the cues run five times
+- **THEN** the player's place and hers are what they were
+
+### Requirement: The tide is heard
+Each peer SHALL play, from the island's tide it already holds: `tide_flood` once as the tide comes in and `tide_ebb` once as it goes out, placed at the tidal ground (band, cave chamber, mangrove rim, tide pools) nearest its player and not at all beyond hearing; `big_splash` once if its player stands in the cave's chamber as the tide comes in; `tide_surge` once as the king tide comes in, placed at its nearest flooded cell, and `tide_ebb` as it goes out; `tide_surge` once for each step of the last tide on the final bar, unplaced, the last step `tide_last_db` louder; and `tide_surge` once for each rise of the hurricane's surge, unplaced, and `tide_ebb` once when it falls to nothing. A tide first seen (a new island) only seeds. Every id SHALL be a one-shot of the standard sound bank.
+
+#### Scenario: The tide turns
+- **GIVEN** one player offline standing near the sandbar's band at low tide
+- **WHEN** the clock passes the next turn, then the one after
+- **THEN** `tide_flood` is played once from the band, then `tide_ebb` once
+
+#### Scenario: Caught in the chamber
+- **GIVEN** a solo player standing in the cave's chamber at low tide
+- **WHEN** the tide comes in
+- **THEN** `tide_flood` and `big_splash` are played
+
+#### Scenario: The last tide
+- **GIVEN** a solo player on the final bar
+- **WHEN** the last tide takes its first step, then its last
+- **THEN** `tide_surge` is played once at its bank level, then once `tide_last_db` louder
+
+#### Scenario: Far inland
+- **GIVEN** a solo player beyond the hearing distance of every tidal cell
+- **WHEN** the tide turns
+- **THEN** nothing is played
+
+### Requirement: The tide cues never change the simulation
+The tide cues SHALL write nothing to the session, its bodies or the tide keeper, add no synced property or RPC and draw no random number.
+
+#### Scenario: Reading only
+- **GIVEN** a solo player after the tide has turned
+- **WHEN** the cues run three times
+- **THEN** the tide, the ground's revision and the player's meters are what they were
+
+### Requirement: What was silent is heard
+Each peer SHALL play, from state it already holds: `whale_blow` as the sperm whale turns to BREATHE; `remora_suck` as the remora turns to CLING; `snake_hiss` as the boa turns to RISE and as the iguana's windup starts; `dog_growl` as a feral dog turns to GROWL and `dog_bark` as it turns to DART; `mosquito_whine` as the mosquitoes or the jejenes turn to BITE; all placed as creature cues are. A patrol SHALL be heard on the loop its `PatrolData.motor_sound_id` names (the jet-ski on `jetski_motor`, the boats and the cutter on `patrol_motor`), at the loudest level of the patrols on that loop, and silent once none is near. `gofast_motor` SHALL play, placed at the smugglers' figure, when they come ashore, when they put out, and when they leave for good while ashore. On the crossing its player rides, `line_bite` SHALL play once as a fish takes the stern line, `line_snap` once as the line parts and `hit_fish` once as a fish is landed. A first look only seeds. Every one-shot id SHALL be a one-shot of the standard sound bank and `jetski_motor` a loop on the effects bus.
+
+#### Scenario: The whale blows
+- **GIVEN** one player offline with the sperm whale beside them
+- **WHEN** the whale turns to BREATHE
+- **THEN** `whale_blow` is played once from its side
+
+#### Scenario: The jet-ski whines
+- **GIVEN** one player offline and the jet-ski coming over the horizon
+- **WHEN** the run's cues are read
+- **THEN** the `jetski_motor` loop is asked for the jet-ski's swell level, and once it is gone for 0
+
+#### Scenario: A fish on the stern line
+- **GIVEN** a solo rider on a raft whose stern line is out
+- **WHEN** a fish bites, and the rider reels through its runs until the line parts
+- **THEN** `line_bite` is played once, then `line_snap` once
+
+#### Scenario: The go-fast boat
+- **GIVEN** a solo player hidden near the smugglers' beach by day
+- **WHEN** night falls, day comes, and night falls again, and then seen, they rob and leave
+- **THEN** `gofast_motor` is played four times
+
+### Requirement: The cues of what was silent never change the simulation
+The cues of this change SHALL write nothing to the session, its bodies, creatures, crossings or keepers, add no synced property or RPC and draw no random number.
+
+#### Scenario: Reading only, alone
+- **GIVEN** exactly 1 offline player in a run where these cues play
+- **WHEN** the cues read the creatures, the patrols and the crossing
+- **THEN** none of them, nor the player, is changed by it, and nothing is sent to other peers

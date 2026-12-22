@@ -40,8 +40,8 @@ within_tiles = 3
 
 [resource]
 script = ExtResource("1_paraje")
-description_es = "Un pedazo de monte bajo metido en la arena: uva caleta, yerba seca y, si tienes suerte, una jutía que se asusta hasta de su sombra."
-description_en = "A patch of low scrub out in the sand: sea grapes, dry grass and, with luck, a hutía that is scared of its own shadow."
+description_es = "Un pedazo de monte bajo metido en la arena: uva caleta, hierba seca y, si tienes suerte, una jutía que se asusta hasta de su sombra."
+description_en = "A patch of low scrub out in the sand: sea grapes, dry grass and, with luck, a hutía that's scared of its own shadow."
 layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
 chain_ids = Array[StringName]([&"reef_traps"])
 shore_tiles = Vector2i(3, 99)

@@ -5,6 +5,14 @@ extends Resource
 ## measured from the vessel's line toward the cutter's side (positive) or away from it (negative).
 
 const PATH: String = "res://resources/cutter_tuning.tres"
+## la-avioneta (crossing "The American cutter"): the American cutter's own numbers and lines.
+const AMERICAN_PATH: String = "res://resources/cutter_us_tuning.tres"
+
+## la-avioneta: this is the American cutter: its beats carry CrossingBeat.CUTTER_AMERICAN and it shows
+## its own hull.
+@export var american: bool = false
+## la-avioneta: the scene a whole party it takes plays (DialogueData), empty for `la_captura`.
+@export var capture_dialogue_id: StringName = &""
 
 ## The acts (0-based, Journey.act) whose closing crossing meets the cutter.
 @export var acts: PackedInt32Array = PackedInt32Array([0])
@@ -56,6 +64,7 @@ const PATH: String = "res://resources/cutter_tuning.tres"
 @export var in_port: PackedStringArray = PackedStringArray()
 
 static var _standard: CutterTuning = null
+static var _american: CutterTuning = null
 
 
 ## The game's tuning, loaded once.
@@ -65,6 +74,21 @@ static func standard() -> CutterTuning:
 		if _standard == null:
 			_standard = CutterTuning.new()
 	return _standard
+
+
+## la-avioneta: the American cutter's tuning, loaded once.
+static func of_americans() -> CutterTuning:
+	if _american == null:
+		_american = load(AMERICAN_PATH) as CutterTuning
+		if _american == null:
+			_american = CutterTuning.new()
+			_american.american = true
+	return _american
+
+
+## la-avioneta: the tuning of the cutter `beat` brings.
+static func of_beat(beat: CrossingBeat) -> CutterTuning:
+	return of_americans() if beat != null and beat.is_american() else standard()
 
 
 ## la-lancha-de-las-seis: whether `record` holds a report that radios the cutter.

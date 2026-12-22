@@ -20,8 +20,9 @@ const TERRAIN_GLYPHS: Dictionary[int, String] = {
 ## so every reef keeps its text and hash. la-piedra: the cliff tops. el-ciclon: the storm key's dune
 ## (a reef's dressing paints dune with a glyph of its own, DRESSED_TERRAIN). la-boya: the buoy's deck.
 ## la-desembocadura: the river mouth's brackish river (a dressed reef, whose dresser may write "(", never
-## has brackish water).
-const EXTRA_TERRAIN_GLYPHS: Dictionary[int, String] = {T.MANGROVE: ";", T.HAMMOCK: ":", T.CLIFF: "|", T.DUNE: ")", T.STEEL_DECK: "_", T.BRACKISH: "("}
+## has brackish water). el-casco-por-dentro: the freighter's sound deck, rotten plates and bulkheads (the
+## dresser never touches her island).
+const EXTRA_TERRAIN_GLYPHS: Dictionary[int, String] = {T.MANGROVE: ";", T.HAMMOCK: ":", T.CLIFF: "|", T.DUNE: ")", T.STEEL_DECK: "_", T.BRACKISH: "(", T.WRECK_INTERIOR: "[", T.ROTTEN_DECK: "<", T.BULKHEAD: "]"}
 const LANDING_GLYPHS: String = "1234"
 const RAFT_GLYPH: String = "B"
 const PALM_GLYPH: String = "P"
@@ -104,6 +105,18 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 		# el-fallo: the sign knows its POI, so the host can land the POI's read effects on its reader.
 		sign_data.poi_id = signed.id
 		signs.append(sign_data)
+	# el-casco-por-dentro: what is written on the island's ship, a glyph each, after the POIs' signs.
+	for written: Dictionary in placer.hull_signs:
+		var at: int = grid.index_of(written["cell"])
+		if marks.has(at):
+			continue
+		var glyph: String = POOL[glyph_of.size()]
+		glyph_of["scrawl|%d" % at] = glyph
+		glyph_terrain[glyph] = placer.terrain[at] as DataEnums.Terrain
+		marks[at] = glyph
+		var scrawl := (written["sign"] as IslandSignData).duplicate() as IslandSignData
+		scrawl.glyph = glyph
+		signs.append(scrawl)
 	var shade_glyphs: String = ""
 	var pickups: Array[IslandGlyphData] = []
 	var rows := PackedStringArray()
@@ -161,10 +174,11 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	for route_id: StringName in placer.starters:
 		layout.route_starts[route_id] = placer.starters[route_id]["anchor"]
 		layout.route_start_pois[route_id] = placer.starters[route_id]["id"]
-	# el-faro: where each placed POI that stands is (the keeper's house, the lighthouse, the well).
+	# el-faro: where each placed POI that stands is (the keeper's house, the lighthouse, the well);
+	# la-balsa-encalla: or is drawn (the rafts run aground).
 	for placed: Dictionary in placer.pois:
 		var poi := catalog.get_entry(&"pois", placed["id"]) as PoiData
-		if poi != null and poi.stands:
+		if poi != null and (poi.stands or poi.drawn):
 			layout.poi_cells[placed["id"]] = placed["anchor"]
 	layout.pickups = pickups
 	layout.signs = signs
@@ -199,6 +213,11 @@ static func dress(layout: IslandLayoutData, catalog: ContentCatalog) -> bool:
 			layout.description_es = chosen.description_es
 		if not chosen.description_en.is_empty():
 			layout.description_en = chosen.description_en
+	# el-cofre-del-capitan: a ship's set pieces stand at the plan's spots, so where her POI lies says
+	# where they are and the island's text needs no line for them.
+	layout.set_piece_cells = {}
+	if chain.hull != null and layout.poi_cells.has(chain.signature_poi_id):
+		layout.set_piece_cells = chain.hull.set_piece_cells(layout.poi_cells[chain.signature_poi_id])
 	layout.next_island = &""
 	layout.climb_hold_s = CLIMB_HOLD_S
 	var climb_id: StringName = layout.get_meta(CLIMB_META, &"")

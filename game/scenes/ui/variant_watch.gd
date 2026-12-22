@@ -2,15 +2,22 @@ class_name VariantWatch
 extends Node
 ## el-faro-apagado (ui-shell "Telling a chain variant"): how this peer learns that its island is a chain
 ## variant. When the island this peer stands on turns out to be a variant with a landing line (the
-## dark lighthouse), this peer's own player says it once, a moment after the landing, in a bubble only
-## this peer sees (or, with no standing player of its own, the notice row shows it). A peer that joins
-## on such an island hears it on joining; a standard island says nothing. It reads the island by name
-## (ChainVariants.layout_on), never the island's classes, writes nothing to the run, and is the same on
-## the host, a client and a solo player.
+## dark lighthouse), or a standard island whose chain has one (un-barco-a-la-vista: the freighter, out
+## of sight of the landing), this peer's own player says it once, a moment after the landing, in a
+## bubble only this peer sees (or, with no standing player of its own, the notice row shows it). A peer
+## that joins on such an island hears it on joining; any other island says nothing. It reads the island
+## by name (ChainVariants.layout_on), never the island's classes, writes nothing to the run, and is the
+## same on the host, a client and a solo player.
+## el-parte-del-ciclon: it waits for the crossing's black to clear and for whatever the player is saying
+## to be over (the hurricane's warning), and a line that holds `{rumbo}` names which way the island's
+## signature POI lies from the landing (pa-donde-queda: every island whose line speaks of a place that is
+## out of the picture there).
 
 ## Seconds the island stands before the line, so the landing has settled (the fork's words wait 3 s).
 const DELAY_S: float = 1.5
-## Seconds the bubble or the notice shows.
+## Stands in a landing line for the way to the island's signature POI: "norte", "noreste", "este"...
+const HEADING: String = "{rumbo}"
+## The least the bubble or the notice shows, in seconds; a longer line shows for its reading time.
 const LINE_S: float = 4.0
 
 var session: CoopSession = null
@@ -18,13 +25,17 @@ var local_peer: int = CoopSession.HOST_ID
 var notice: HudNotice = null
 ## Nothing is said while a screen is over the run; the line waits for it to go.
 var screen_shown: bool = false
-## The variants told so far, in order, and the line said last ("" before the first), for tests.
+## el-parte-del-ciclon: whether this peer's screen is anything but clear now (RunHud answers).
+var covered: Callable = func() -> bool: return false
+## The variants told so far, in order (a standard island by its chain's id), and the line said last (""
+## before the first), for tests.
 var told: Array[StringName] = []
 var last_line: String = ""
 
 var _layout_id: int = 0
-var _pending: ChainVariantData = null
+var _pending: IslandLayoutData = null
 var _left_s: float = 0.0
+var _text: HudText = HudText.load_default()
 
 
 func _init() -> void:
@@ -32,7 +43,8 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	if not covered.call():
+		step(delta)
 
 
 ## Follows `run_session`'s island from now on as `peer_id`'s player, writing on `row` when that player
@@ -45,8 +57,8 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	_pending = null
 
 
-## `delta` seconds of reading: a new island's variant line is told once, DELAY_S after it stands and
-## once no screen is over the run.
+## `delta` seconds of reading: a new island's line is told once, DELAY_S after it stands and once no
+## screen is over the run.
 func step(delta: float) -> void:
 	# The run's session goes before its HUD when a run ends.
 	if not is_instance_valid(session):
@@ -55,33 +67,67 @@ func step(delta: float) -> void:
 	var id: int = layout.get_instance_id() if layout != null else 0
 	if id != _layout_id:
 		_layout_id = id
-		_pending = _with_line(layout)
+		_pending = layout if not ChainVariants.landing_line(layout, "es").is_empty() else null
 		_left_s = DELAY_S
 	if _pending == null:
 		return
 	_left_s -= delta
-	if _left_s > 0.0 or screen_shown:
+	if _left_s > 0.0 or screen_shown or _is_speaking():
 		return
-	var chosen: ChainVariantData = _pending
+	var landed: IslandLayoutData = _pending
 	_pending = null
-	_announce(chosen)
+	_announce(landed)
 
 
-# The variant `layout` is when it has a landing line, else null.
-func _with_line(layout: IslandLayoutData) -> ChainVariantData:
-	var chosen: ChainVariantData = ChainVariants.variant_of(layout)
-	if chosen == null or chosen.landing_line_es.is_empty():
-		return null
-	return chosen
+## Seconds a landing line shows: its reading time, as a page of the libreta, and never under LINE_S.
+static func show_s(line: String) -> float:
+	return maxf(LINE_S, Libreta.reading_time(line))
 
 
-func _announce(chosen: ChainVariantData) -> void:
-	told.append(chosen.id)
-	var line: String = chosen.landing_line(CoopSession.locale_of(session))
+func _announce(landed: IslandLayoutData) -> void:
+	var variant: StringName = ChainVariants.variant_id(landed)
+	told.append(variant if not variant.is_empty() else IslandSource.source_id(landed))
+	var locale: String = CoopSession.locale_of(session)
+	var line: String = ChainVariants.landing_line(landed, locale)
+	if line.contains(HEADING):
+		line = line.replace(HEADING, _text.line(_heading_key(), locale))
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):
 		last_line = line
-		session.show_bubble(player, line, null, LINE_S)
+		session.show_bubble(player, line, null, show_s(line))
 	elif is_instance_valid(notice):
 		last_line = line
-		notice.show_line(line, LINE_S)
+		notice.show_line(line, show_s(line))
+
+
+# Whether this peer's own player has a bubble up: two lines at once would leave only the second.
+func _is_speaking() -> bool:
+	var player: PlayerBody = session.body(local_peer)
+	return player != null and player.has_node(NodePath(CoopSession.BUBBLE_NAME))
+
+
+# The word for the way from the landing to the island's signature POI (read by name, as ChainVariants
+# reads the island).
+func _heading_key() -> StringName:
+	var travel: Node = session.get_node_or_null(ChainVariants.TRAVEL_PATH)
+	var island: Variant = travel.get(ChainVariants.ISLAND_PROPERTY) if travel != null else null
+	var built: IslandLayout = (island as Object).get(&"built") as IslandLayout if is_instance_valid(island) else null
+	var poi: StringName = ChainVariants.signature_poi(ChainVariants.layout_on(session))
+	if built == null or not built.poi_cells.has(poi) or built.landing_cells().is_empty():
+		return heading_key(Vector2i.ZERO)
+	return heading_key(built.poi_cells[poi] - built.landing_cells()[0])
+
+
+## The words key for the way `offset` points (cells, y down the screen): the longer of its two sides, or
+## between the two where the shorter is at least half the longer (pa-donde-queda: "pa'l este" sent the
+## party past a house that lay as far to the south).
+static func heading_key(offset: Vector2i) -> StringName:
+	var across: int = absi(offset.x)
+	var along: int = absi(offset.y)
+	var side: String = "east" if offset.x > 0 else "west"
+	var end: String = "south" if offset.y > 0 else "north"
+	if along * 2 < across:
+		return StringName("heading_%s" % side)
+	if across * 2 < along or across == 0:
+		return StringName("heading_%s" % end)
+	return StringName("heading_%s%s" % [end, side])

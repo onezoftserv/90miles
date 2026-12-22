@@ -941,7 +941,7 @@ A route MAY say it is not offered on the journey's last island (`RouteData.offer
 - **THEN** nothing starts, no binoculars were laid on that island, and the notice row reads "Aquí eso no sirve de na'."
 
 ### Requirement: The binoculars swim is found with the binoculars
-The binoculars swim SHALL be discovered when a player on the island holds binoculars on a clear day, and SHALL then show its hint (rutas-claras). The binoculars' use SHALL read "Otear" ("Look out").
+The binoculars swim SHALL be discovered when a player on the island holds binoculars on a clear day, and SHALL then show its hint (rutas-claras). The binoculars' use SHALL read "Otear" ("Scan").
 
 #### Scenario: Found on a clear day
 - **GIVEN** exactly one offline player on the sandbar who picked up its binoculars
@@ -1175,7 +1175,7 @@ Route `bote_familia` SHALL be the fishing boat of Rosita's family on the storm k
 - **THEN** the boat's route is discovered, and the boat floats on the water by the shore nearest the family's house
 
 ### Requirement: Tying the family's boat down
-A carrier whose route is tied against the hurricane (`RouteData.storm_tie`: the family's boat) SHALL take its care only while the island's hurricane is warned and more than 2 s from coming in, the same window as the raft's tie. A player beside it holds "Amarrar el bote" for 8 s, with nothing in hand needed and nothing spent, and it is tied: ready to ride, and the run flag `bote_familia_amarrado` (the route's id and `_amarrado`) is set, whose line every peer reads ("Amarraron el bote de la familia. Cuando pase el ciclón, el marido de Rosita los saca de aquí."). Outside that window no tie is offered, and a hold that ends outside it on the host ties nothing. When the hurricane comes in, a carrier not tied SHALL be lost: gone for every peer, carrying nobody, and the run flag `bote_familia_perdido` is set, whose line every peer reads ("El ciclón se llevó el bote de la familia."); a tied one holds. The tie and the loss are the host's, and every client and a late joiner see them. With exactly 1 player, offline, the lone player ties it alone.
+A carrier whose route is tied against the hurricane (`RouteData.storm_tie`: the family's boat) SHALL take its care only while the island's hurricane is warned and more than 2 s from coming in, the same window as the raft's tie. A player beside it holds "Amarrar el bote" for 8 s, with nothing in hand needed and nothing spent, and it is tied: ready to ride, and the run flag `bote_familia_amarrado` (the route's id and `_amarrado`) is set, whose line every peer reads ("El bote de la familia 'tá amarrao. Cuando pase el ciclón, el marido de Rosita te saca de aquí."). Outside that window no tie is offered, and a hold that ends outside it on the host ties nothing. When the hurricane comes in, a carrier not tied SHALL be lost: gone for every peer, carrying nobody, and the run flag `bote_familia_perdido` is set, whose line every peer reads ("El ciclón se llevó el bote de la familia."); a tied one holds. The tie and the loss are the host's, and every client and a late joiner see them. With exactly 1 player, offline, the lone player ties it alone.
 
 #### Scenario: Solo ties the boat down
 - **GIVEN** exactly one offline player beside the family's boat, 30 s after landing on the storm key, with an empty bag
@@ -1267,3 +1267,45 @@ A player within reach holds 1 s, *Robar la chalupa de la guardia*, and the host 
 - **GIVEN** the offered dinghy
 - **WHEN** it is drawn on any peer
 - **THEN** its carrier shows no picture of its own, and the squad's beached dinghy is drawn on its landing cell
+
+### Requirement: Someone who shows the ways out
+An effect of kind `REVEAL_ROUTES` applied to a player SHALL, on the host, discover up to `count` routes their island offers that nobody has found, the last offered first, and tell every peer as for any found route. On an island with nothing hidden it does nothing. Solo: the same.
+
+#### Scenario: Solo, the tarp
+- **GIVEN** one offline player who hands Yamilé a tarp on a mangrove key with hidden routes
+- **WHEN** she takes it
+- **THEN** every route the key offers is discovered
+
+### Requirement: The piece of map
+A living player on the island who carries the keepsake *Pedazo de mapa* SHALL, once a run, have the host discover one route the island offers that nobody has found: the last of them in the order offered, 15 s of island time after the landing. It is told to every peer as any found route is, with its hint. On an island with nothing hidden it shows nothing and is kept for a later one; it never shows a route on the secret cay. With exactly 1 player, offline, the rule is the same.
+
+#### Scenario: Solo, a hidden carrier
+- **GIVEN** one offline player with the piece of map, 15 s ashore on an island with one route nobody has found
+- **WHEN** the next second passes
+- **THEN** that route is discovered and its hint shows; no other route is shown for the rest of the run
+
+#### Scenario: Nothing hidden
+- **GIVEN** the same player on an island whose routes are all known
+- **WHEN** 60 s pass
+- **THEN** nothing is shown and the map still works on the next island
+
+### Requirement: Pliers make repairs quicker
+A player with a tool in hand whose verb works repairs (the pliers' REPAIR: half the hold, no wear) SHALL hold half as long on a repair hold: a repair route's freeing hold and its care steps that have a hold of their own (the ones a mending companion shortens), a broken well's fix and a cut generator's fix. It multiplies with a mending companion's shortening. A stage whose own tool verb already sets its hold (the almendrón's shaft) keeps that hold with no second half. The tool never wears for it, and the hold's ring on every peer shows the host's hold. Solo: the one offline player bails, fixes and mends alone at that pace.
+
+#### Scenario: Solo bails the wreck in half the hold
+- **GIVEN** one offline player at the sandbar's wreck, which bails in 10 s
+- **WHEN** they take pliers in hand and hold interact 5.2 s
+- **THEN** the wreck is bailed and asks for nails, and the pliers lost no use
+
+#### Scenario: A broken well
+- **GIVEN** a broken well whose fix holds 6 s and a player carrying its rope
+- **WHEN** the player takes pliers in hand
+- **THEN** the fix holds 3 s, and fixing it wears the pliers nothing
+
+### Requirement: The skiff's keeper is told
+The mangrove's hint for the skiff ("A found route's hint") SHALL name the old crocodile that guards it on its first page and say that it leaves at dusk to hunt, before it lists the skiff's work. It is read on seeing the skiff, out of the crocodile's reach. The same on both faces of the cay and with exactly 1 player, offline.
+
+#### Scenario: Solo sees the skiff
+- **GIVEN** one offline player on the mangrove cay by day
+- **WHEN** they first come within 12 tiles of the skiff
+- **THEN** the notice row's first page reads "En un caño del manglar hay un esquife virao de lao, y un cocodrilo viejo que lo cuida: cuando cae", the next goes on with "la tarde se va a cazar un rato.", and they have not been touched

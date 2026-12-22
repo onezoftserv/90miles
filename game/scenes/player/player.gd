@@ -8,6 +8,9 @@ extends CharacterBody2D
 ## la-piedra: the body fell off a cliff (on the host as it steps the body; on every other peer when
 ## the host tells it).
 signal fell
+## dicho-a-tiempo: the creature `thief` took one `item_id` out of the bag (on the host as it happens; on
+## the robbed player's own peer when the host tells it).
+signal robbed(item_id: StringName, thief: StringName)
 
 ## Every player body, for teammate checks.
 const GROUP: StringName = &"players"
@@ -26,10 +29,10 @@ const REST_TABLE: int = 4
 const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
 const HANDS_PX: Vector2 = Vector2(0.0, -10.0)
-## Leeway beyond the 1 tile reach before a timed press is dropped.
+## Leeway beyond the picker's reach before a timed press is dropped.
 const REACH_SLACK_PX: float = 2.0
 ## How far a held press, a use on a teammate or a request at a bench or a site reaches: the
-## picker's 1 tile and the slack. The host and the HUD read this one number.
+## picker's reach and the slack. The host and the HUD read this one number.
 const HOLD_REACH_PX: float = InteractionPicker.REACH_PX + REACH_SLACK_PX
 
 ## What this player wants to do now. Set by PlayerInput, tests or the network.
@@ -77,6 +80,12 @@ var taken: bool = false
 ## A HUD panel holds the interact button (inventory-hud's crafting list, until interact is let go
 ## after it closes): the local intent carries no interact press meanwhile.
 var hud_holds_interact: bool = false
+## sin-apretar: this peer's HUD says so while what the local interact press began still goes on (a hold
+## that fills, a site being built, a drag), so one press of it can stay down (PlayerInput.one_press).
+var hud_keeps_press: bool = false
+## suelta-al-caer: and that it is work that lasts as long as the button (a paddle, a drag, a fish on the
+## line), not a hold that fills and is done.
+var hud_press_lasts: bool = false
 ## The run menu is open on this peer in co-op (coop-networking "Pause", run-menu design D2): the
 ## local intent moves, runs and interacts with nothing, and keeps the last intent's crouch.
 var menu_holds_input: bool = false
@@ -96,6 +105,9 @@ var background_id: StringName = &""
 ## los-recuerdos: the keepsakes this player brought into the run (host state, set once by
 ## Recuerdos.equip).
 var keepsake_ids: Array[StringName] = []
+## te-conozco: NPC id -> the runs before this one in which this player met them (host state, set once
+## from their profile, Conocidos), read by a RETURNING condition.
+var known_by: Dictionary[StringName, int] = {}
 ## los-puntos: the profile's boosts are on this player this run (host state, set once).
 var boosts_applied: bool = false
 ## los-puntos: the downed seconds the boosts add (Experiencia.apply_to adds them to the level's).
@@ -306,6 +318,11 @@ func _on_free_handle_used(by: Node) -> void:
 func set_downed(value: bool) -> void:
 	downed = value
 	model.reset()
+	if value:
+		# suelta-al-caer: whoever goes down lets go at once. A dropped player's body steps no more, so
+		# nothing else would take its press off the teammate it dragged.
+		interaction_hold.cancel(self)
+		_interact_was_held = false
 	# A captive (dropped while led or sitting in the dinghy) is nobody's to drag away.
 	drag_handle.enabled = value and not captive
 	if not value and not captive:
@@ -496,7 +513,7 @@ func _update_interaction(delta: float) -> void:
 	# A press still counting down is dropped when its target is out of reach; a completed one
 	# (a drag) stays, because the dragger walks faster than the body it drags.
 	var target: Interactable = interaction_hold.target
-	if is_instance_valid(target) and not interaction_hold.completed 			and global_position.distance_to(target.global_position) > HOLD_REACH_PX:
+	if is_instance_valid(target) and not interaction_hold.completed 			and target.distance_from(global_position) > HOLD_REACH_PX:
 		interaction_hold.cancel(self)
 	# Only a fresh press picks a target; holding while walking into reach does nothing.
 	if pressed:
@@ -511,8 +528,10 @@ func _update_interaction(delta: float) -> void:
 
 # move_and_slide() takes its time step from the engine, which makes hand-stepped tests inexact;
 # moving by an explicit motion and sliding along what was hit gives the same feel and exact
-# numbers.
+# numbers. el-casco-por-dentro: the ground's walls (a ship's bulkheads) take their part of the motion
+# first, the same on every peer.
 func _move(motion: Vector2) -> void:
+	motion = Bulkheads.clip(terrain, position, motion)
 	var collision := move_and_collide(motion)
 	if collision != null:
 		move_and_collide(collision.get_remainder().slide(collision.get_normal()))

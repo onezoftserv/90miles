@@ -20,8 +20,8 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_teach")])
 [resource]
 script = ExtResource("2_item")
 sprite = ExtResource("icon")
-description_es = "Un papelito del recetario del policlínico, envuelto en un nylon que trajo el mar, con cuño y to': 'Agua de coco y una pizca de sal. Tomar a buchitos.' Abajo, en letra de médico: 'En la farmacia no hay suero.' Quien lo lea aprende el suero casero; después pásaselo a otro."
-description_en = "A slip from the polyclinic's prescription pad, wrapped in a plastic bag the sea brought in, stamp and all: 'Coconut water and a pinch of salt. Take in small sips.' Below, in a doctor's scrawl: 'The pharmacy has no suero.' Whoever reads it learns the homemade suero; then pass it on."
+description_es = "Un papelito del recetario del policlínico, envuelto en un nailon que trajo el mar, con cuño y to': «Agua de coco y una pizca de sal. Tomar a buchitos». Abajo, en letra de médico: «En la farmacia no hay suero». Quien lo lea aprende el suero casero; después pásaselo a otro."
+description_en = "A slip from the polyclinic's prescription pad, wrapped in a plastic bag the sea brought in, stamp and all: \"Coconut water and a pinch of salt. Take in small sips.\" Below, in a doctor's scrawl: \"The pharmacy has no suero.\" Whoever reads it learns the homemade suero; then pass it on."
 category = 8
 tags = Array[int]([8])
 weight = 0.1

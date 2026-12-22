@@ -13,11 +13,12 @@ max_island = 5
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un merolico de cuarenta años que montó su venta en el último arrecife: soga, tela, clavos y un termo de café. A los desconocidos les cobra más caro."
-description_en = "A forty-year-old merolico who set up shop on the last reef: rope, cloth, nails and a flask of coffee. Strangers pay more."
+description_en = "A forty-year-old merolico who set up shop on the last reef: rope, cloth, nails and a thermos of coffee. Strangers pay more."
 category = 2
 age = 40
 dialogue_mode = 1
 dialogue_id = &"tito_talk"
+remembers_across_runs = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
 id = &"tito"
 name_es = "Tito"

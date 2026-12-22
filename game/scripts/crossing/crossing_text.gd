@@ -9,7 +9,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## Shown this many seconds before a squall's hit: the far line, then the near one.
 @export var squall_far_s: float
 @export var squall_near_s: float
-## How long each warning line stays up.
+## How long each warning line has the row to itself; one that asks something of the reader stays past
+## it until it lands or is done (el-aviso-primero).
 @export var line_s: float
 @export var squall_far: PackedStringArray
 @export var squall_near: PackedStringArray
@@ -28,6 +29,11 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var lookout_on: PackedStringArray
 @export var early_rock: PackedStringArray
 @export var early_debris: PackedStringArray
+## detalles-de-la-fauna: a navigator aboard reads a jellyfish bloom still beyond the north edge: on the
+## vessel's own course, to its west, to its east.
+@export var bloom_ahead: PackedStringArray
+@export var bloom_west: PackedStringArray
+@export var bloom_east: PackedStringArray
 ## deriva-a-la-vista: the warning while the current or the wind carries the vessel toward its
 ## overshoot line, and the tell when a navigator aboard holds the course.
 @export var drift_warn: PackedStringArray
@@ -36,6 +42,12 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## with, shown from its start for `stream_line_s`: two rows, so longer than a warning's `line_s`.
 @export var stream_opening: PackedStringArray
 @export var stream_line_s: float = 6.0
+## las-manos-libres: a rider with free hands and a quiet row for `job_quiet_s` is told a job nobody is
+## at, for `job_show_s`: the watch at the bow, or the hand line at the stern.
+@export var job_quiet_s: float = 8.0
+@export var job_show_s: float = 5.0
+@export var job_bow: PackedStringArray
+@export var job_stern: PackedStringArray
 ## The vessel's name before its integrity on the strip, by DataEnums.Vessel.
 @export var vessel_names: Dictionary[int, PackedStringArray]
 ## What the strip says for a rider with no vessel (swimming).

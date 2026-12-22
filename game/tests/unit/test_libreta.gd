@@ -187,7 +187,8 @@ func test_the_profile_keeps_the_last_line_across_runs() -> void:
 	var config := ConfigFile.new()
 	config.load(perfil_path)
 	assert_eq(config.get_value(Perfil.META, "version"), Perfil.VERSION)
-	assert_eq(Array(config.get_sections()), ["perfil", "libreta"], "a version and the line: no name, nothing else")
+	# guardado-entero: between the marks of a whole file.
+	assert_eq(Array(config.get_sections()), [SafeConfig.HEAD_SECTION, "perfil", "libreta", SafeConfig.TAIL_SECTION], "a version and the line: no name, nothing else")
 	assert_eq(Array(config.get_section_keys(Perfil.SECTION)), ["last_line_es", "last_line_en"])
 
 
@@ -299,6 +300,10 @@ func test_an_interact_press_dismisses_the_card_and_still_reaches_the_game() -> v
 	add_child_autofree(card)
 	card.set_process(false)
 	card.show_page("", "Son noventa millas.")
+	# The viewport remembers that its last event was handled until the next one comes, and that one may
+	# be an earlier script's (test_el_mapa_solo's map key): an event nobody takes starts it clean.
+	get_viewport().push_input(InputEventAction.new())
+	assert_false(get_viewport().is_input_handled(), "nothing handled yet")
 	var press := InputEventAction.new()
 	press.action = LibretaCard.DISMISS_ACTION
 	press.pressed = true

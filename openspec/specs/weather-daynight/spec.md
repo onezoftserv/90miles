@@ -344,7 +344,7 @@ In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL b
 - **THEN** it is taken
 
 ### Requirement: The night goes faster while the party sleeps
-While every living player on the island is asleep (dead players, players who left by a route and taken captives are not counted; a downed, captive or disconnected player is counted and is not asleep; a player at the dominoes table counts as asleep, survival-meters "A night at the dominoes table"), the host SHALL run its simulation `sleep_rate` (6) times faster, and at the ordinary pace at every other time. A player asleep in a bed is asleep at any hour (survival-meters "A day in the family's bed"), so a party that all sleeps, some in a bed and the rest the night's sleep, or all in a bed in daylight, goes faster too. The faster pace is one switch on the host's time, so the clock, the weather cycle and its warnings, the raid's delay, warning and length, the patrols' laps, the fires' burn and the meters all advance through the same seconds they would have taken awake, in the same fixed steps: no time of day is set, no phase is skipped and no schedule is moved. The pace returns to ordinary the moment any counted player is not asleep, and when the island is left. Clients are not sped up: they follow the host's state, and the host sends the sky when the pace returns to ordinary. A party of one is everyone: a lone sleeping player's night goes faster, and so does a lone player's day in a bed (720 s of the clock in 120 s).
+While every living player on the island is asleep (dead players, players who left by a route and taken captives are not counted; a downed, captive or disconnected player is counted and is not asleep; a player at the dominoes table counts as asleep, survival-meters "A night at the dominoes table"), the host SHALL run its simulation `sleep_rate` (6) times faster, and at the ordinary pace at every other time. A player asleep in a bed is asleep at any hour (survival-meters "A day in the family's bed"), so a party that all sleeps, some in a bed and the rest the night's sleep, or all in a bed in daylight, goes faster too. A player in a siesta or waiting for the dark (survival-meters "Waiting for the dark") counts as asleep too, so a party that all rests by day lets the day go by at the same pace. The faster pace is one switch on the host's time, so the clock, the weather cycle and its warnings, the raid's delay, warning and length, the patrols' laps, the fires' burn and the meters all advance through the same seconds they would have taken awake, in the same fixed steps: no time of day is set, no phase is skipped and no schedule is moved. The pace returns to ordinary the moment any counted player is not asleep, and when the island is left. Clients are not sped up: they follow the host's state, and the host sends the sky when the pace returns to ordinary. A party of one is everyone: a lone sleeping player's night goes faster, and so does a lone player's day in a bed (720 s of the clock in 120 s).
 
 #### Scenario: Solo
 - **GIVEN** one offline player asleep by a fire at night
@@ -375,6 +375,11 @@ While every living player on the island is asleep (dead players, players who lef
 - **GIVEN** a host and a client at night, the host's player at the dominoes table with a companion and the client's player asleep by the fire
 - **WHEN** the host next steps
 - **THEN** the pace is 6
+
+#### Scenario: One waits, one works
+- **GIVEN** a host and a client by day with the raft ready, the client's player waiting for the dark and the host's on their feet
+- **WHEN** time passes
+- **THEN** the pace stays 1; when the host's player waits too it becomes 6
 
 ### Requirement: The tide band is drawn as the island's ground
 The cells the tide uncovers SHALL be drawn by the island's own terrain art: as beach, with the island's shore foam where they meet water, while the tide is low, and as shallows while it is high. The island's ground SHALL be drawn again at each turn of the tide on every peer. Nothing but small wet marks is drawn over the band by the tide itself. Drawing changes nothing in the simulation.
@@ -759,3 +764,35 @@ Reaching the secret cay SHALL set the norte to 0 on every peer, as reaching any 
 - **GIVEN** a solo player who left a reef at norte level 3
 - **WHEN** they land on the secret cay
 - **THEN** the level is 0: the still and the rack get sun, and the crossing off the cay is no rougher for the reef's norte
+
+### Requirement: The fog's edge
+The fog on screen SHALL close in banks: from half the player's sight outwards grey rises in whole dithered steps, pushed in and out by banks that lie on the ground and drift, so the edge is no ring; at the end of the sight it is thick enough that nothing shows through. Past it the banks differ in shade only. Each peer draws its own; nothing in the simulation reads it. With exactly 1 player, offline, it is the same.
+
+#### Scenario: Walking in fog
+- **GIVEN** one offline player in fog, seeing 8 tiles
+- **WHEN** they walk along a shore
+- **THEN** the ground near them is clear, tongues of grey cross it further out as they pass, and beyond 8 tiles there is only grey
+
+### Requirement: Fog
+Fog (`neblina`) SHALL be a phase-roll weather of the dawn and night phases, weighed by chain family: 1 in 10 on the coast cay, 1 in 3 on the mangrove, 1 in 5 on the reef and the rocky key, 1 in 4 on the lighthouse key and the shipwreck, and never on the sandbar, the storm key, the final approach or with no island known. It SHALL be warned 15 s, last 120 s and give way to calm. The same holds with exactly 1 player.
+
+#### Scenario: When and where it rolls
+- **GIVEN** the shipped weather
+- **WHEN** the dawn and night rolls are weighed on a reef, on the mangrove and on the sandbar
+- **THEN** fog's chance is 1 in 5, 1 in 3 and none, and in the day and dusk rolls it is none everywhere
+
+### Requirement: What fog hides
+While fog holds, no creature SHALL use sight: no searchlight is on, and no boat or soldier spots a player, a light, a flare or a launch by sight. It SHALL NOT count as a clear sky, binoculars see nothing through it, heat does not rise, and neither the solar still nor the drying rack counts its sun. The player says one line when it starts. The same holds with exactly 1 player.
+
+#### Scenario: One offline player's still in the fog
+- **GIVEN** one offline player's still and drying rack in the sun
+- **WHEN** fog comes in
+- **THEN** neither counts sun until it lifts
+
+### Requirement: Fog on screen
+Each peer SHALL draw the fog round the body it watches: through the warning, grey creeps in from the screen's edges; while it holds, only the weather's `visibility_tiles` (8) are clear; over its last 8 s it opens again. A weather warned while the fog holds leaves it closed until that weather starts. It draws in the tinted world, over the actors and under the HUD, and changes nothing in the simulation. A peer that joins in fog sees it as the others do.
+
+#### Scenario: One offline player sees it come and go
+- **GIVEN** one offline player in the calm
+- **WHEN** fog is warned, holds and ends
+- **THEN** the grey is half closed half way through the warning, closed to 8 tiles while it holds, half open 4 s before its end and gone after it

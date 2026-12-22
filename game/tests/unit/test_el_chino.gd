@@ -51,7 +51,7 @@ func test_his_fear_sinks_animo_and_shows_on_the_badge() -> void:
 	assert_false(aura.keeps_company)
 	var tuning := load("res://resources/companion_badge_tuning.tres") as CompanionBadgeTuning
 	assert_eq(CompanionNeed.of(state, block, tuning), CompanionNeed.Kind.FIRE)
-	assert_eq(CompanionNeed.line(state, block, tuning, "es"), "Apaguen esa candela")
+	assert_eq(CompanionNeed.line(state, block, tuning, "es"), "Apaga esa candela")
 	assert_eq(CompanionNeed.line(state, block, tuning, "en"), "Put that fire out")
 	assert_true(tuning.problems().is_empty())
 	state.thirst = 10.0

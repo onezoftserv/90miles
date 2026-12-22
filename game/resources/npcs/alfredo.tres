@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
 [ext_resource type="Texture2D" path="res://assets/art/items/pastillas_vencidas.png" id="chair_icon"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
 
 [sub_resource type="Resource" id="Rule_rocks"]
 script = ExtResource("2_rule")
@@ -80,10 +81,36 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Condition_aboard"]
+script = ExtResource("9_condition")
+kind = 5
+ref_id = &"companion_alfredo_alive"
+
+[sub_resource type="Resource" id="Role_beach_nino"]
+script = ExtResource("5_role")
+endings = Array[int]([4])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach_kid"
+
+[sub_resource type="Resource" id="Role_alone"]
+script = ExtResource("5_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"alone"
+dialogue_state = &"ending_alone"
+
+[sub_resource type="Resource" id="Role_deck"]
+script = ExtResource("5_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("9_condition")]([SubResource("Condition_aboard")])
+slot = &"deck"
+dialogue_state = &"ending_deck"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Sesenta y siete años, médico. Se fue en el noventa y cuatro, vivió veinticinco años en Hialeah y volvió en el diecinueve a enterrar a su mamá; cerraron las fronteras y no pudo salir. Lo encontraron en las piedras de un cayo, discutiendo solo sobre Martí."
-description_en = "Sixty-seven, a doctor. He left in ninety-four, lived twenty-five years in Hialeah and came back in nineteen to bury his mother; the borders closed and he could not get out. Found on the rocks of a cay, arguing with nobody about Martí."
+description_en = "Sixty-seven, a doctor. He left in ninety-four, lived twenty-five years in Hialeah and came back in nineteen to bury his mother; the borders closed and he couldn't get out. Found on the rocks of a cay, arguing with nobody about Martí."
 category = 1
 age = 67
 dialogue_mode = 1
@@ -91,7 +118,7 @@ dialogue_id = &"alfredo_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks"), SubResource("Rule_lighthouse")])
 companion = SubResource("Companion_alfredo")
 ending_flags = Array[StringName]([&"companion_alfredo_alive", &"companion_alfredo_left_behind"])
-ending_roles = Array[ExtResource("5_role")]([SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_stayed"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_stayed"), SubResource("Role_table"), SubResource("Role_beach_nino"), SubResource("Role_alone"), SubResource("Role_deck")])
 id = &"alfredo"
 name_es = "Doctor Alfredo"
 name_en = "Doctor Alfredo"

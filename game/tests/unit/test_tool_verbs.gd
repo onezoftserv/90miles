@@ -167,7 +167,7 @@ func test_the_host_drops_a_slot_that_is_not_there() -> void:
 
 func test_solo_bare_handed_the_palm_is_climbed_as_before() -> void:
 	var palm := _palm(2)
-	assert_eq(_head(palm.interactable), "[E] Trepar Mata de coco")
+	assert_eq(_head(palm.interactable), "[E] Trepar la mata de coco")
 	assert_eq(palm.interactable.hold_time_for(me), 2.0)
 	_hold(2.0)
 	assert_eq(me.inventory.count_id(&"coco"), 1)
@@ -196,7 +196,7 @@ func test_solo_a_carried_machete_that_is_not_in_hand_changes_nothing() -> void:
 	me.inventory.add(&"machete", 1)
 	me.held_slot = _slot_of(&"coco")
 	var palm := _palm(1)
-	assert_eq(_head(palm.interactable), "[E] Trepar Mata de coco")
+	assert_eq(_head(palm.interactable), "[E] Trepar la mata de coco")
 	assert_eq(palm.interactable.hold_time_for(me), 2.0)
 
 

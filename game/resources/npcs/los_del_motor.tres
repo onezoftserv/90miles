@@ -55,7 +55,7 @@ negate = true
 script = ExtResource("4_step")
 id = &"fix_motor"
 description_es = "Arréglales el motor: con un Mecánico (o Papo) en el grupo, o con cuatro clavos."
-description_en = "Fix their motor: with a Mechanic (or Papo) in the party, or with four nails."
+description_en = "Fix their motor: with a Mecánico (or Papo) in the party, or with four nails."
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_fix")])
 
 [sub_resource type="Resource" id="Effect_take_nails"]
@@ -87,7 +87,7 @@ id = &"motor_de_la_discordia"
 name_es = "El motor de la discordia"
 name_en = "The motor of discord"
 description_es = "Tres balseros discuten junto a una balsa con motor de lavadora. Un Mecánico lo echa a andar; cuatro clavos, también. Pagan con las dos cámaras que les sobran."
-description_en = "Three balseros argue beside a raft with a washing-machine motor. A Mechanic can get it going; so can four nails. They pay with their two spare tubes."
+description_en = "Three balseros argue beside a raft with a washing-machine motor. A Mecánico can get it going; so can four nails. They pay with their two spare tubes."
 steps = Array[ExtResource("4_step")]([SubResource("Step_fix")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_take_nails"), SubResource("Effect_give_tubes"), SubResource("Effect_morale"), SubResource("Effect_flag_fixed")])
 
@@ -103,14 +103,14 @@ ref_id = &"otra_balsa_robada"
 
 [sub_resource type="Resource" id="Role_fixed"]
 script = ExtResource("7_role")
-endings = Array[int]([0, 1, 2, 4])
+endings = Array[int]([0, 1, 2, 4, 5])
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_fixed")])
 slot = &"credits"
 dialogue_state = &"ending_fixed"
 
 [sub_resource type="Resource" id="Role_robbed"]
 script = ExtResource("7_role")
-endings = Array[int]([0, 1, 2, 3, 4])
+endings = Array[int]([0, 1, 2, 3, 4, 5])
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_robbed")])
 slot = &"credits"
 dialogue_state = &"ending_robbed"

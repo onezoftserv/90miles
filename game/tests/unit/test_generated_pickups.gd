@@ -82,7 +82,7 @@ func test_the_reefs_driftwood_by_party_size() -> void:
 		assert_eq(scene._session.island_difficulty().players, players, "%d living, connected players" % players)
 		assert_eq(_units(scene, &"driftwood"), expected[players - 1], "driftwood for %d players" % players)
 		assert_eq(_units(scene, &"rope"), 9 + players - 1, "6 trap rope, 2 flotsam rope and the empty raft's 1, and 1 per extra player")
-		assert_eq(_units(scene, &"inner_tube"), 2, "the tubes are the same for any party")
+		assert_eq(_units(scene, &"inner_tube"), 3, "the flotsam's 2 tubes and the empty raft's 1 (la-balsa-encalla, a 70% roll this seed has), the same for any party")
 		assert_eq(_units(scene, &"rain_cup"), players + 1, "the seep gives 2, 3, 4, 5 cups")
 		var crewed: RecipeData = DifficultyScaling.for_players(players).crewed(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
 		for item_id: StringName in crewed.inputs:
@@ -106,7 +106,7 @@ func test_a_solo_reef_keeps_every_driftwood() -> void:
 	assert_eq(_units(scene, &"driftwood"), 8)
 	assert_eq(_units(scene, &"lobster"), 2, "two traps hold a lobster")
 	var lying: int = 0
-	for item_id: StringName in [&"driftwood", &"rope", &"inner_tube", &"plastic_jug", &"rain_cup", &"lobster", &"sea_grapes", &"dry_grass", &"chismosa_seca", &"bidon", &"flare"]:
+	for item_id: StringName in [&"driftwood", &"rope", &"inner_tube", &"plastic_jug", &"rain_cup", &"lobster", &"sea_grapes", &"dry_grass", &"chismosa_seca", &"bidon", &"flare", &"camara_bici"]:
 		lying += _lying(scene, item_id).size()
 	assert_eq(lying, island.built.pickups.size(), "every pick-up lies there")
 
@@ -114,7 +114,7 @@ func test_a_solo_reef_keeps_every_driftwood() -> void:
 func test_four_players_never_lose_the_raft() -> void:
 	var scene := _placed(4)
 	assert_eq(_units(scene, &"driftwood"), 14)
-	assert_eq(_units(scene, &"inner_tube"), 2)
+	assert_eq(_units(scene, &"inner_tube"), 3, "the flotsam's 2 and the empty raft's 1")
 	assert_eq(_units(scene, &"rope"), 12, "6 trap rope, 2 flotsam rope, the empty raft's 1 and 3 for the party")
 	assert_eq(IslandSource.hash_of(scene.layout), island.island_hash, "the island hash is the 1-player one")
 	assert_eq(IslandLayoutWriter.digest(scene.layout), island.island_hash)

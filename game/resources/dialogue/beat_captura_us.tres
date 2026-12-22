@@ -1,0 +1,181 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_flm6x"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_tfpqk"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_gvtwb"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="6_ofart"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="7_ove2u"]
+
+[sub_resource type="Resource" id="Cond_one"]
+script = ExtResource("4_gvtwb")
+kind = 32
+negate = true
+amount = 2.0
+
+[sub_resource type="Resource" id="Cond_many"]
+script = ExtResource("4_gvtwb")
+kind = 32
+amount = 2.0
+
+[sub_resource type="Resource" id="Cond_car"]
+script = ExtResource("4_gvtwb")
+ref_id = &"almendron_a_bordo"
+
+[sub_resource type="Resource" id="Effect_car"]
+script = ExtResource("7_ove2u")
+kind = 13
+ref_id = &"almendron_hundido"
+
+[sub_resource type="Resource" id="Effect_previous"]
+script = ExtResource("7_ove2u")
+kind = 13
+ref_id = &"captura_previa"
+
+[sub_resource type="Resource" id="Effect_water"]
+script = ExtResource("7_ove2u")
+target = 2
+meter = 1
+amount = 30.0
+
+[sub_resource type="Resource" id="Effect_food"]
+script = ExtResource("7_ove2u")
+target = 2
+meter = 2
+amount = 30.0
+
+[sub_resource type="Resource" id="Effect_back"]
+script = ExtResource("7_ove2u")
+kind = 38
+
+[sub_resource type="Resource" id="Line_us_open_one"]
+script = ExtResource("6_ofart")
+id = &"us_open_one"
+speaker_id = &"teniente_delgado"
+text_es = "Ya, ya pasó. Soy la teniente Delgado. Toma agua, despacito, que no se va a acabar."
+text_en = "There, it's over. I'm Lieutenant Delgado. Drink some water, slowly, it isn't going to run out."
+emotion = 7
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
+
+[sub_resource type="Resource" id="Line_us_open_many"]
+script = ExtResource("6_ofart")
+id = &"us_open_many"
+speaker_id = &"teniente_delgado"
+text_es = "Ya, ya pasó. Soy la teniente Delgado. Tomen agua, despacito, que no se va a acabar."
+text_en = "There, it's over. I'm Lieutenant Delgado. All of you, drink some water, slowly, it isn't going to run out."
+emotion = 7
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
+
+[sub_resource type="Resource" id="Line_us_open_abuela"]
+script = ExtResource("6_ofart")
+id = &"us_open_abuela"
+speaker_id = &"teniente_delgado"
+text_es = "Yo soy de Hialeah. Mi abuela vino en una igualita a esa, con un motor de tractor. A ella la dejaron quedarse."
+text_en = "I'm from Hialeah. My grandmother came over on one just like that, with a tractor engine. They let her stay."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_us_act_acta"]
+script = ExtResource("6_ofart")
+id = &"us_act_acta"
+speaker_id = &"teniente_delgado"
+text_es = "Ahora me toca leerlo como está escrito. «Toda persona interceptada en el mar será devuelta a su punto de partida.»"
+text_en = "Now I have to read it the way it's written. \"Any person intercepted at sea will be returned to their point of departure.\""
+
+[sub_resource type="Resource" id="Line_us_act_pie"]
+script = ExtResource("6_ofart")
+id = &"us_act_pie"
+speaker_id = &"teniente_delgado"
+text_es = "Antes el pie seco se quedaba y el pie mojado viraba. Ahora viran los dos, pa' que no haya discusión."
+text_en = "It used to be dry foot stays, wet foot goes back. Now they both go back, so there's nothing to argue about."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_us_act_camara_one"]
+script = ExtResource("6_ofart")
+id = &"us_act_camara_one"
+speaker_id = &"teniente_delgado"
+text_es = "No me mires así, que aquí hay cámaras hasta en la cocina. Si por mí fuera..."
+text_en = "Don't look at me like that, there are cameras here even in the galley. If it were up to me..."
+emotion = 2
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
+
+[sub_resource type="Resource" id="Line_us_act_camara_many"]
+script = ExtResource("6_ofart")
+id = &"us_act_camara_many"
+speaker_id = &"teniente_delgado"
+text_es = "No me miren así, que aquí hay cámaras hasta en la cocina. Si por mí fuera..."
+text_en = "Don't look at me like that, all of you, there are cameras here even in the galley. If it were up to me..."
+emotion = 2
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
+
+[sub_resource type="Resource" id="Line_us_out_firma"]
+script = ExtResource("6_ofart")
+id = &"us_out_firma"
+speaker_id = &"rodriguez"
+text_es = "Buenas, teniente. ¿Dónde firmo? Tres copias, como siempre. ¿No le sobrará un papelito carbón?"
+text_en = "Evening, Lieutenant. Where do I sign? Three copies, as always. You wouldn't have a spare sheet of carbon paper?"
+emotion = 6
+
+[sub_resource type="Resource" id="Line_us_out_acta"]
+script = ExtResource("6_ofart")
+id = &"us_out_acta"
+speaker_id = &"rodriguez"
+text_es = "Se hace constar la entrega de los interceptados: hidratados, alimentados y con frazada."
+text_en = "Let it be recorded that the intercepted were handed over: hydrated, fed and with a blanket."
+
+[sub_resource type="Resource" id="Line_us_out_one"]
+script = ExtResource("6_ofart")
+id = &"us_out_one"
+speaker_id = &"rodriguez"
+text_es = "Por lo menos comiste. Los fósforos no te los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
+text_en = "At least you ate. I'm not taking your matches, I've signed already. Back you go, to the cay before."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
+
+[sub_resource type="Resource" id="Line_us_out_many"]
+script = ExtResource("6_ofart")
+id = &"us_out_many"
+speaker_id = &"rodriguez"
+text_es = "Por lo menos comieron. Los fósforos no se los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
+text_en = "At least you all ate. I'm not taking your matches, I've signed already. Back you go, to the cay before."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
+
+[sub_resource type="Resource" id="Line_us_out_carro"]
+script = ExtResource("6_ofart")
+id = &"us_out_carro"
+speaker_id = &"teniente_delgado"
+text_es = "El carro no lo pude salvar. Lo hundieron, y mandaron una foto a la oficina porque allá nadie se lo iba a creer."
+text_en = "I couldn't save the car. They sank it, and sent the office a photo because nobody there was going to believe it."
+emotion = 2
+
+[sub_resource type="Resource" id="State_open"]
+script = ExtResource("2_tfpqk")
+state = &"open"
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_open_one"), SubResource("Line_us_open_many"), SubResource("Line_us_open_abuela")])
+next_state = &"act"
+
+[sub_resource type="Resource" id="State_act"]
+script = ExtResource("2_tfpqk")
+state = &"act"
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_act_acta"), SubResource("Line_us_act_pie"), SubResource("Line_us_act_camara_one"), SubResource("Line_us_act_camara_many")])
+next_state = &"outcome"
+
+[sub_resource type="Resource" id="State_car"]
+script = ExtResource("2_tfpqk")
+state = &"outcome"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_car")])
+priority = 1
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_out_carro"), SubResource("Line_us_out_firma"), SubResource("Line_us_out_acta"), SubResource("Line_us_out_one"), SubResource("Line_us_out_many")])
+on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_car"), SubResource("Effect_previous"), SubResource("Effect_water"), SubResource("Effect_food"), SubResource("Effect_back")])
+
+[sub_resource type="Resource" id="State_outcome"]
+script = ExtResource("2_tfpqk")
+state = &"outcome"
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_out_firma"), SubResource("Line_us_out_acta"), SubResource("Line_us_out_one"), SubResource("Line_us_out_many")])
+on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_previous"), SubResource("Effect_water"), SubResource("Effect_food"), SubResource("Effect_back")])
+
+[resource]
+script = ExtResource("1_flm6x")
+kind = 1
+npc_id = &"teniente_delgado"
+states = Array[ExtResource("2_tfpqk")]([SubResource("State_open"), SubResource("State_act"), SubResource("State_car"), SubResource("State_outcome")])
+id = &"beat_captura_us"

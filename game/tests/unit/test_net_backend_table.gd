@@ -54,16 +54,14 @@ func test_enet_profile_keeps_the_transport_timeout() -> void:
 	var table := NetBackendTable.load_shipped()
 	var enet := table.profile(&"enet")
 	assert_not_null(enet)
-	assert_eq(enet.join_timeout_s, 0.0, "ENet keeps its own timeout")
+	assert_eq(enet.join_timeout_s, 10.0, "nobody there is said in ten seconds")
 	assert_eq(enet.backend_script, ENET_SCRIPT)
 	assert_eq(enet.lobby_note.size(), 2, "[es, en]")
-	assert_string_contains(enet.lobby_note[0], "%d")
-	assert_string_contains(enet.lobby_note[1], "%d")
 	assert_eq(table.lobby_note(enet, 7780),
-			"Los demás se unen por IP en el puerto UDP 7780. Por internet, abre ese puerto en tu router.")
-	assert_eq(table.lobby_note(enet, 7777),
-			"Los demás se unen por IP en el puerto UDP 7777. Por internet, abre ese puerto en tu router.",
-			"port 7777 reads as the lobby scene's own note")
+			"Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego.")
+	var numbered := enet.duplicate() as NetBackendProfile
+	numbered.lobby_note = PackedStringArray(["Puerto %d.", "Port %d."])
+	assert_eq(table.lobby_note(numbered, 7780), "Puerto 7780.", "a note may name the port opened")
 	assert_eq(table.lobby_note(_profile(&"bare", ""), 7777), "", "no note keeps the scene's own")
 
 
@@ -85,7 +83,7 @@ func test_every_reason_but_none_and_cancelled_has_a_spanish_line() -> void:
 
 func test_each_line_sits_on_its_reason() -> void:
 	var table := NetBackendTable.load_shipped()
-	assert_eq(table.failure_text(NetFailure.Reason.TIMED_OUT), "El anfitrión no respondió.")
+	assert_eq(table.failure_text(NetFailure.Reason.TIMED_OUT), "Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora del anfitrión. Si están en casas distintas, pídele la invitación de «Desde otra casa».")
 	assert_eq(table.failure_text(NetFailure.Reason.FULL), "La partida está llena.")
 	assert_eq(table.failure_text(NetFailure.Reason.NOT_FOUND), "Esa partida ya no existe.")
 	assert_eq(table.failure_text(NetFailure.Reason.UNSUPPORTED), "Esta versión del juego no puede hacer eso.")
@@ -98,7 +96,7 @@ func test_each_line_sits_on_its_reason() -> void:
 func test_enet_lines_match_the_screens() -> void:
 	var table := NetBackendTable.load_shipped()
 	assert_eq(table.failure_text(NetFailure.Reason.UNREACHABLE), JoinScreen.FAILED)
-	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777]), "No se pudo abrir el puerto 7777.")
+	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777]), "No se pudo abrir el puerto 7777. Si hay otra partida abierta en esta computadora, ciérrala y prueba otra vez.")
 	var host_lost := HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child_autofree(host_lost)
 	assert_eq(table.failure_text(NetFailure.Reason.HOST_LEFT), host_lost.message.text)
@@ -107,15 +105,15 @@ func test_enet_lines_match_the_screens() -> void:
 func test_english_is_picked_when_asked() -> void:
 	var table := NetBackendTable.load_shipped()
 	assert_eq(table.failure_text(NetFailure.Reason.UNREACHABLE, [], "en"), "Could not connect.")
-	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7780], "en"), "Could not open port 7780.")
+	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7780], "en"), "Could not open port 7780. If another game is open on this computer, close it and try again.")
 	assert_eq(table.failure_text(NetFailure.Reason.FULL, [], "en_US"), "The game is full.")
 	assert_eq(table.lobby_note(table.profile(&"enet"), 7780, "en"),
-			"Others join by IP on UDP port 7780. Over the internet, forward that port on your router.")
+			"That works in the same house. If Windows asks about the network, allow the game.")
 
 
 func test_a_line_without_its_arguments_is_left_as_written() -> void:
 	var table := NetBackendTable.load_shipped()
-	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE), "No se pudo abrir el puerto %d.",
+	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE), "No se pudo abrir el puerto %d. Si hay otra partida abierta en esta computadora, ciérrala y prueba otra vez.",
 			"no arguments: no format error")
 	assert_eq(table.failure_text(NetFailure.Reason.FULL, [3]), "La partida está llena.",
 			"a line with no placeholder ignores extra arguments")

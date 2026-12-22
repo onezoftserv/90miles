@@ -6,24 +6,24 @@ Tick when the file exists and loads in Godot.
 
 ## game/resources/creatures/ (39 + 5 bosses) — `docs/BESTIARY.md`
 
-- [ ] reef_shark · moray_eel · barracuda_school · man_o_war · land_crab · seagull · mosquito_cloud · crocodile · fire_ants · manchineel_tree
-- [ ] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale (the bull shark ships as `tiburon_toro`, `la-desembocadura`; the lionfish as `pez_leon`, `el-hoyo-azul`)
-- [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (the feral dogs ship as `perro_jibaro`, `la-jauria`; the pelican as `ladrones-de-pesca`; the rats as `rata`, `los-ratones`)
-- [ ] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture; smugglers: los-lancheros, as a standing NPC, and the bale's owners `lancheros_del_fardo`, a second crew: el-fardo; jet_ski: la-moto)
+- [x] reef_shark · moray_eel · barracuda_school · man_o_war · land_crab · seagull · mosquito_cloud · crocodile · fire_ants · manchineel_tree (shipped as: moray_eel `morena`, barracuda_school `picua`, man_o_war `aguaviva`, mosquito_cloud `mosquitos`, crocodile `cocodrilo`, fire_ants `hormigas`, manchineel_tree `manzanillo_arbol`)
+- [x] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale (the bull shark ships as `tiburon_toro`, `la-desembocadura`; the lionfish as `pez_leon`, `el-hoyo-azul`; the others as `raya`, `erizos`, `medusas`, `agujon`, `serpiente`, `cornuda` and `cachalote`)
+- [x] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (the feral dogs ship as `perro_jibaro`, `la-jauria`; the pelican as `ladrones-de-pesca`; the rats as `rata`, `los-ratones`; sand_fleas as `jejenes`, the scorpion as `alacran`)
+- [x] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture; smugglers: los-lancheros, as a standing NPC, and the bale's owners `lancheros_del_fardo`, a second crew: el-fardo; jet_ski: la-moto)
 - [x] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado (rabihorcado: `ladrones-de-pesca`; pajarito and pajaro_bobo: `el-pajarito-y-el-bobo`; galleguito: `el-galleguito`, 2026-12-16)
-- [ ] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script)
+- [x] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script) (shipped as: the cutter by `cutter_tuning.tres`, `el_viejo`, `el_tigre`, `el_ciclon`, and the Strait by `estrecho_tuning.tres`)
 
-## game/resources/items/ (121) — `docs/ITEMS.md`
+## game/resources/items/ (123) — `docs/ITEMS.md`
 
-- [ ] water (10, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s, the can of beer is the floating cooler's, `la-nevera-a-la-deriva`): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida · cerveza
+- [x] water (10, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s, the can of beer is the floating cooler's, `la-nevera-a-la-deriva`): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida · cerveza
 - [x] food (16; `toronja` and `bistec_toronja` ship with the fishing village, `el-caserio`; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
 - [x] plants (10; sábila ships as `aloe` and is always known): manzanillo · guao · jaguey · uva_caleta_unripe · hicaco · guanabana · noni · aloe · hongo_playa · tabaco_silvestre
-- [ ] tools (19; all but `tabla_surf` and `tabla_vela` exist, which wait for content-batch-11; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
-- [ ] materials (17; all but `tanque_55`, `propela` and `bidon_combustible` exist, which wait for content-batch-11; `azucar` ships with `el-milordo`; `camara_bici` ships with the fishing village, `el-caserio`): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
+- [x] tools (19; all exist; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
+- [x] materials (17; all exist; `bidon_combustible` ships as `bidon`; `azucar` ships with `el-milordo`; `camara_bici` ships with the fishing village, `el-caserio`): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
 - [x] wearables (9): straw_hat · life_vest · wetsuit_top · fins · sandals · gloves · sunglasses · military_belt · sombrero_cinta_roja (secret)
-- [ ] oddities (16; `brujula_rota`, `mapa_sin_norte`, `botija` (`la-botija`, 2026-12-15), `vhf` (`el-canal-68`, 2026-12-15), `dominoes` (`el-domino`, 2026-12-16) and `fardo` (`el-fardo`, 2026-12-16) exist): flare · radio · car_battery · solar_charger · vhf · gps · expired_medicine · cigars · fire_pages · baseball · dominoes · bilge_pump · botija · brujula_rota (secret) · mapa_sin_norte (secret) · fardo
+- [x] oddities (16; `gps`, `habanos` (cigars), `periodico` (fire_pages), `bomba_achique` (bilge_pump) (`las-rarezas`, 2026-12-22), `pelota` (baseball; `la-pelota`, 2026-12-22), `brujula_rota`, `mapa_sin_norte`, `botija` (`la-botija`, 2026-12-15), `vhf` (`el-canal-68`, 2026-12-15), `dominoes` (`el-domino`, 2026-12-16) and `fardo` (`el-fardo`, 2026-12-16) exist): flare · radio · car_battery · solar_charger · vhf · gps · expired_medicine · cigars · fire_pages · baseball · dominoes · bilge_pump · botija · brujula_rota (secret) · mapa_sin_norte (secret) · fardo (and `radio` is El Loco's set, `la-onda-corta`; `car_battery` `wreck_battery`; `solar_charger` `cargador_solar`; `expired_medicine` `pastillas_vencidas`)
 - [x] keepsakes (9): foto_familia · cuchillo_abuelo · medalla_caridad · nudo_pescador · pedazo_mapa · casete_son · pelota_firmada · llave_almendron · pluma_galleguito
-- [ ] texts (16; `nota_llegaste_tarde`, `diario_periodo_especial`, `sobre_tres_generaciones` and `bottle_note` exist, the middle two from `el-diario-y-el-sobre`, 2026-12-15, the last from `las-botellas`, 2026-12-16; the patrol logbook page ships as `bitacora_guardia`, `la-chalupa`, 2026-12-16; `fallo_del_pilote` ships as the piling board's own line, `las-noventa-millas`, read for Ánimo since `el-fallo`, 2026-12-16; `lista_de_caridad`, Caridad's own watch log on the dark lighthouse, `la-luz-de-caridad`, 2026-12-21, is not `la_lista`, the wall's names): libreta_ramon · diario_periodo_especial · cartas_yuma · la_lista · bottle_note · reply_bottle · wall_slogan · radio_fragment · menu_board · bitacora_guardia · yunior_notebook · captain_log · nota_se_vende · fallo_del_pilote · sobre_tres_generaciones · nota_llegaste_tarde (secret)
+- [ ] texts (16; `nota_llegaste_tarde`, `diario_periodo_especial`, `sobre_tres_generaciones` and `bottle_note` exist, the middle two from `el-diario-y-el-sobre`, 2026-12-15, the last from `las-botellas`, 2026-12-16; `cartas_de_la_yuma` too, `el-ahogado`, 2026-12-22; the patrol logbook page ships as `bitacora_guardia`, `la-chalupa`, 2026-12-16; `libreta_ramon`, `la_lista`, `yunior_notebook` as `cuaderno_yunior`, and `menu_board` as `menu_lancha`, `los-papeles-que-faltan`, 2026-12-22; `fallo_del_pilote` ships as the piling board's own line, `las-noventa-millas`, read for Ánimo since `el-fallo`, 2026-12-16; `lista_de_caridad`, Caridad's own watch log on the dark lighthouse, `la-luz-de-caridad`, 2026-12-21, is not `la_lista`, the wall's names): libreta_ramon · diario_periodo_especial · cartas_yuma · la_lista · bottle_note · reply_bottle · wall_slogan · radio_fragment · menu_board · bitacora_guardia · yunior_notebook · captain_log · nota_se_vende · fallo_del_pilote · sobre_tres_generaciones · nota_llegaste_tarde (secret)
 
 ## game/resources/recipes/ (22)
 
@@ -33,10 +33,10 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 ## game/resources/npcs/ (24) — `docs/CHARACTERS.md`
 
-- [ ] important (4): ramon · caridad · yunior · rodriguez (rodriguez: guardacostas-capture, handwritten in v1)
-- [ ] companions (8): dayana · papo · el_chino · marisol · alfredo · yusnavy · tania · tomas
-- [ ] minor (8): otros_balseros · pescador_miami · loco_radio · cubanos_bahamas · ahogado. Done: senora_del_cayo, yamile and suset (the two women of the tour boat) and turista (`la-gente-del-cayo`), otros_balseros (`los-otros-balseros`, with its set piece `balseros_camp` and five looks for its mates)
-- [ ] animals (2): vieja_turtle · dolphin_pod
+- [x] important (4): ramon · caridad · yunior · rodriguez (rodriguez: guardacostas-capture, handwritten in v1)
+- [x] companions (8): dayana · papo · el_chino · marisol · alfredo · yusnavy · tania · tomas
+- [ ] minor (8): otros_balseros · pescador_miami · loco_radio · cubanos_bahamas. Done: senora_del_cayo, yamile and suset (the two women of the tour boat) and turista (`la-gente-del-cayo`), otros_balseros (`los-otros-balseros`, with its set piece `balseros_camp` and five looks for its mates); ahogado (`el_ahogado`, `el-ahogado`: a set piece of the same id, and an NPC entry for his two lines in the credits)
+- [x] animals (2): vieja_turtle · dolphin_pod (drawn by their routes, `turtle` and `dolphins`, and no NPC files: neither talks)
 - [ ] profiles for AI NPCs → `backend/prompts/npcs/<id>.md` (12)
 
 ## game/resources/dialogue/ (handwritten, es + en)
@@ -53,23 +53,23 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 - [ ] one per POI row in `docs/ISLANDS.md` chain tables (ruined_hut, palm_grove, flotsam_line, tide_pools, … , captains_cabin, engine_room, galley, hull_camp, sons_raft, the_buoy). Done: the_buoy (`mastil_de_la_boya` and `resaca_de_la_boya`, `la-boya`) · lobster_traps · limestone_cave · flotsam_line · palm_grove (the reef cay's, `island-generator`)
 - [x] the storm key's resort (3, `el-hotel`): hotel_a_medio_hacer · piscina · planta_electrica
 - [x] the yacht graveyard (7, `los-yates`): yate_tabla · yate_cocina · yate_taller · yate_velas · yate_buzo · yate_impuestos · caseta_club
-- [ ] balsero lore (5, content-batch-12): almendron_varado · caseta_alquiler · balsa_se_vende · balsa_marcada · balsa_vacia (the piling is a landmark inside its set piece, not a POI)
+- [x] balsero lore (5, content-batch-12): almendron_varado · caseta_alquiler · balsa_se_vende (the paraje `se_vende_balsa`) · balsa_marcada (a look of `balsa_vacia`, `la-balsa-encalla`) · balsa_vacia (the piling is a landmark inside its set piece, not a POI)
 
-## game/resources/set_pieces/ (17)
+## game/resources/set_pieces/ (18 designed; the freighter's `cofre_del_capitan` besides)
 
-- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: other_raft (`la-balsa-del-motor`) · la_cola (`la-cola`) · the_wedding (`la-boda`) · el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`) · others_fire (`la-humareda`) · patrol_dinghy (`la-chalupa`) · dominoes_night (`el-domino`) · the_funeral (`el-entierro`) · patrol_stops (`el-chapuzon`) · the_bale (`el-fardo`) · el_pilote (a POI, `las-noventa-millas`; its board's Ánimo, `el-fallo`)
+- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · patrol_plane · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: other_raft (`la-balsa-del-motor`) · la_cola (`la-cola`) · the_wedding (`la-boda`) · el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`) · others_fire (`la-humareda`) · patrol_dinghy (`la-chalupa`) · dominoes_night (`el-domino`) · the_funeral (`el-entierro`) · patrol_stops (`el-chapuzon`) · the_bale (`el-fardo`) · el_pilote (a POI, `las-noventa-millas`; its board's Ánimo, `el-fallo`)
 
 ## game/resources/routes/ (10)
 
-- [ ] raft · repair_wreck · turtle · binoculars_swim · tarp_sail · dolphins · signal_boat · gulf_stream · almendron · tabla
+- [x] raft · repair_wreck · turtle · binoculars_swim · tarp_sail · dolphins · signal_boat · gulf_stream · almendron · tabla (repair_wreck ships as `wreck_repair`, signal_boat as `fishing_boat`)
 
 ## game/resources/backgrounds/ (6)
 
-- [ ] pescador · mecanico · medico · maestro · musico · ex_militar (medico and maestro: stubs from guardacostas-capture, for the persuasion check; the backgrounds change fills them)
+- [x] pescador · mecanico · medico · maestro · musico · ex_militar (and `el_recomendado`)
 
 ## game/resources/weather/ (11)
 
-- [ ] calm · trade_wind · squall · fog · hurricane · waterspout · red_tide · king_tide · heat_dome · sargassum · lightning
+- [x] calm · trade_wind · squall · fog · hurricane · waterspout · red_tide · king_tide · heat_dome · sargassum · lightning (shipped as: trade_wind `brisa`, fog `neblina`, hurricane `huracan`, heat_dome `caloron`, lightning `rayos`, red_tide `marea_roja.tres`, king_tide `marea_viva.tres`; waterspout and sargassum are crossing events, `crossing_plan.gd`)
 
 ## game/resources/islands/ (3)
 
@@ -98,10 +98,10 @@ Batch 12 also edits existing entries (no new files; do these in the batch that c
 - Chains: the `almendron` and `tabla` route rows on `coast_village`, `storm_resort`, `mangrove_maze` and `wreck_yachts`, the empty-raft and raft-for-sale `poi_chances`.
 - POI loot: `fishermen_houses` (toronja, camara_bici, tanque_55, botija), `village_dock` (bidon_combustible), `resort_generator` (tanque_55, bidon_combustible, botija), the galley (azucar: done in `el-milordo`, 1 to 2 in the freighter hull's `cocina` group).
 
-Not built: the patrol plane (`cutter_us`, `beat_captura_us`, the reworked `the_drone`) has its own box in `TASKS.md` (the guardacostas-stealth work it waited for has shipped). The drone itself is built as `docs/ISLANDS.md` set piece 9 has it (`el-dron`, 2026-12-15): 10%, far chains, a wave sets a Miami fisherman flag.
+The patrol plane (`patrol_plane`, `cutter_us`, `beat_captura_us`) is built by `la-avioneta` (2026-12-22) as `docs/ISLANDS.md` set piece 18. The drone was not reworked into it: it stays as set piece 9 has it (`el-dron`, 2026-12-15): 10%, far chains, a wave sets a Miami fisherman flag.
 
 Ids are proposals. POI ids such as `fishermen_houses`, `village_dock`, `resort_generator`, `hull_camp`, `camp_ruin` and `keepers_house` follow the chain tables; confirm them in content-batch-8.
 
 ## Totals
 
-44 creatures, 117 items, 22 recipes, 24 NPCs, 18 chains, ~50 POIs, 17 set pieces, 10 routes, 6 backgrounds, 11 weather, 2 handmade islands = **~320 resource files** (the handwritten dialogue files are listed separately). At the reference games' scale for a 7-island run. The creature and NPC counts still carry the mismatches in review item 47.
+44 creatures, 119 items, 22 recipes, 29 NPCs, 18 chains, ~50 POIs, 18 set pieces, 10 routes, 6 backgrounds, 11 weather, 2 handmade islands = **~320 resource files** (the handwritten dialogue files are listed separately). At the reference games' scale for a 7-island run. The creature and NPC counts still carry the mismatches in review item 47.

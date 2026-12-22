@@ -7,7 +7,8 @@ extends Node
 ## its foot, for the tuning's `bolt_s`. The jags come from the island and the strike's number, so every
 ## peer draws the same bolt. Both are drawn on a layer above the night's darkness (NightDarkness, layer
 ## 1) and below the HUD (3), following the view, so the storm's dark never hides them. On the fall the
-## whole view flashes white and fades (not with "Reducir destellos") and the thunder cracks at once,
+## whole view flashes white and fades (not with "Reducir destellos", which also holds the crackle
+## and the bolt still in one pale colour) and the thunder cracks at once,
 ## at full near the viewed player and at the bank's far level away. Drawing and sound only: it writes
 ## nothing to the session, the keeper or the bodies.
 
@@ -196,7 +197,7 @@ func _draw_strikes() -> void:
 		for k: int in SPARKS:
 			var angle: float = TAU * float(k) / float(SPARKS)
 			var spark: Vector2 = (at + Vector2(cos(angle), sin(angle)) * RING_PX).round()
-			_canvas.draw_rect(Rect2(spark, Vector2.ONE), WHITE if (k + phase) % 2 == 0 else PALE)
+			_canvas.draw_rect(Rect2(spark, Vector2.ONE), WHITE if (k + phase) % 2 == 0 and not reduces_flashes() else PALE)
 		_canvas.draw_rect(Rect2(at.round(), Vector2.ONE), PALE)
 	for strike: int in bolts:
 		var foot: Vector2 = _global(session, bolts[strike]["point"])
@@ -211,12 +212,12 @@ func _draw_strikes() -> void:
 				right.append(p + Vector2(1.0, 0.0))
 			_canvas.draw_polyline(left, PALE, 1.0)
 			_canvas.draw_polyline(right, PALE, 1.0)
-			_canvas.draw_polyline(line, WHITE, 1.0)
+			_canvas.draw_polyline(line, PALE if reduces_flashes() else WHITE, 1.0)
 		var young: bool = float(bolts[strike]["left_s"]) > tuning.bolt_s * 0.5
 		var size: float = 3.0 if young else 5.0
 		var burst := Rect2(foot.round() - Vector2(floorf(size / 2.0), floorf(size / 2.0)), Vector2(size, size))
 		if young:
-			_canvas.draw_rect(burst, WHITE)
+			_canvas.draw_rect(burst, PALE if reduces_flashes() else WHITE)
 		else:
 			_canvas.draw_rect(burst, PALE, false, 1.0)
 

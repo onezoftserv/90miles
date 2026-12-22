@@ -22,6 +22,8 @@ func _init() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.theme_type_variation = PANEL_STYLE
 	add_child(panel)
+	# la-ficha-en-grande: over the libreta's card, which its tallest rows reach with large letters.
+	z_index = 1
 	visible = false
 
 
@@ -56,8 +58,9 @@ func show_card(card: ItemCardText) -> void:
 			label.text = ""
 			continue
 		label.text = card.lines[i]
-		label.position = Vector2(tuning.pad_px, tuning.pad_px + i * tuning.row_px)
-		label.size = Vector2(rect.size.x - 2.0 * tuning.pad_px, tuning.row_px)
+		Letra.dress(label)
+		label.position = Vector2(tuning.pad_px, tuning.pad_px + i * tuning.row_height())
+		label.size = Vector2(rect.size.x - 2.0 * tuning.pad_px, tuning.row_height())
 		label.add_theme_color_override(&"font_color", tone_color(card.tone(i)))
 	visible = true
 
@@ -72,10 +75,9 @@ func shown() -> ItemCardText:
 	return _shown if visible else null
 
 
-## Where a card of `rows` rows sits, in HUD coordinates: centred, its bottom on `bottom_y`.
+## Where a card of `rows` rows sits, in HUD coordinates.
 static func card_rect(rows: int, numbers: ItemCardTuning) -> Rect2:
-	var height: float = rows * numbers.row_px + 2.0 * numbers.pad_px
-	return Rect2(floorf((VIEW_WIDTH - numbers.width_px) / 2.0), numbers.bottom_y - height, numbers.width_px, height)
+	return numbers.rect(rows, VIEW_WIDTH)
 
 
 static func tone_color(row_tone: ItemCardText.Tone) -> Color:

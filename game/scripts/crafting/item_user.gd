@@ -41,7 +41,9 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		return Jaba.open(actor.inventory, slot_index) > 0
 	# equipment: putting an item on or taking it off spends nothing and has no effects of its own.
 	if Equipo.wears(action):
-		return Equipo.toggle(actor.inventory, slot_index)
+		var done: bool = Equipo.toggle(actor.inventory, slot_index)
+		_note_worn(actor, slot_index)
+		return done
 	# la-leccion: holding Caridad's charts up to the night sky spends nothing and has no effects of its
 	# own; her lesson's role, listening to the session, opens the sky for the user (or says why not).
 	if looks_up(action):
@@ -96,6 +98,11 @@ static func looks_up(action: ItemUseData) -> bool:
 ## el-domino: whether `action` deals the dominoes (DEAL).
 static func deals(action: ItemUseData) -> bool:
 	return action != null and action.action == ItemUseData.UseAction.DEAL
+
+
+## el-cofre-del-capitan: whether `action` lays something in the sun to charge (CHARGE: the solar charger).
+static func charges(action: ItemUseData) -> bool:
+	return action != null and action.action == ItemUseData.UseAction.CHARGE
 
 
 ## el-diario-y-el-sobre: whether `action` of `item` reads a found text (a READ use of a TextData).
@@ -191,3 +198,11 @@ static func _spend_consumed_tools(action: ItemUseData, actor: PlayerBody) -> voi
 	for condition: ConditionData in action.conditions:
 		if condition.kind == ConditionData.Kind.HAS_CAPABILITY and condition.consume and not condition.negate:
 			actor.inventory.spend_use(actor.inventory.capability_slot(condition.capability))
+
+
+# pelos-ganados, host: the run remembers each item anyone of the party put on, by a flag every peer holds.
+static func _note_worn(actor: PlayerBody, slot_index: int) -> void:
+	var slot := actor.inventory.slots[slot_index]
+	var session := CoopSession.of(actor)
+	if session != null and not slot.is_empty() and slot.worn:
+		session.run_record.set_flag(Pinta.worn_flag(slot.item_id))

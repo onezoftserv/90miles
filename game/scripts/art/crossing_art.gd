@@ -19,6 +19,13 @@ const SMALL_STERN_SIZE: Vector2 = Vector2(16.0, 12.0)
 ## art-crossing-hazards D2-D4: the frames in the rock's collar, the debris's and the leak's jet.
 const ROCK_SURF_FRAMES: int = 3
 const DEBRIS_SURF_FRAMES: int = 2
+## la-mar-dibujada: the waterspout's frames, one turn, and its foot in a frame: the middle of its ring.
+const SPOUT_FRAMES: int = 6
+const SPOUT_FOOT: Vector2 = Vector2(28.0, 78.0)
+## The sargassum's sheet: this many mats of its own shape, each this many frames.
+const MAT_KINDS: int = 2
+const MAT_FRAMES: int = 2
+const MAT_MIDDLE: Vector2 = Vector2(40.0, 10.0)
 const SPURT_FRAMES: int = 3
 
 
@@ -189,6 +196,42 @@ static func hazard_look_at(crossing: Crossing, beat: CrossingBeat, elapsed_s: fl
 		"surf_size": surf_size,
 		"surf_at": Vector2(at.x - floorf((surf_size.x - size.x) / 2.0), line_y - floorf(surf_size.y / 2.0)),
 		"surf_frame": hazard_frame(crossing.plan.index_of(beat), frames, elapsed_s),
+	}
+
+
+## la-mar-dibujada: how waterspout or sargassum beat `beat` is drawn now: {"texture", "region" (its
+## frame), "at" (its top left in the Hazards node's coordinates), "near" (whether it is a
+## spout south of the deck's middle, drawn over the vessel and not under it)}. A spout stands with its
+## foot on the beat and turns a whole turn; a mat lies centred on it, its shape by its place in the
+## plan. Empty for any other beat or with no art.
+static func drift_look(crossing: Crossing, beat: CrossingBeat) -> Dictionary:
+	var hazards := _hazards_of(crossing)
+	if hazards == null or beat == null or crossing.plan == null:
+		return {}
+	var index: int = crossing.plan.index_of(beat)
+	var texture: Texture2D = null
+	var frames: int = 1
+	var frame: int = 0
+	var middle := Vector2.ZERO
+	if beat.is_waterspout():
+		texture = hazards.spout_texture
+		frames = SPOUT_FRAMES
+		frame = posmod(floori(crossing.elapsed_s * ArtTuning.standard().hazard_fps * 2.0) + index, frames)
+		middle = SPOUT_FOOT
+	elif beat.is_sargassum():
+		texture = hazards.mat_texture
+		frames = MAT_KINDS * MAT_FRAMES
+		frame = posmod(index, MAT_KINDS) * MAT_FRAMES + posmod(floori(crossing.elapsed_s * ArtTuning.standard().hazard_fps / 4.0), MAT_FRAMES)
+		middle = MAT_MIDDLE
+	if texture == null:
+		return {}
+	var at: Vector2 = crossing.beat_center(beat)
+	var size := Vector2(texture.get_width() / float(frames), texture.get_height())
+	return {
+		"texture": texture,
+		"region": Rect2(Vector2(frame * size.x, 0.0), size),
+		"at": (at - hazards.global_position).round() - middle,
+		"near": beat.is_waterspout() and at.y > crossing.deck_center().y,
 	}
 
 

@@ -131,6 +131,8 @@ SPEC_IDS = {
     "botija_note",
     # 2026-12-15, change el-dron: the drone's rotors overhead.
     "drone_buzz",
+    # 2026-12-22, change la-avioneta: the patrol plane's engines overhead.
+    "plane_engine",
     # 2026-12-15, change el-concurso: El Loco's radio on the Miami station.
     "radio_concurso",
     # 2026-12-15, change el-repunte: the tide coming in and going out, and the sea rising over the land.
@@ -142,6 +144,15 @@ SPEC_IDS = {
     # 2026-12-16, change lo-que-no-suena: creatures, boats and the stern line that were silent.
     "whale_blow", "remora_suck", "snake_hiss", "dog_growl", "mosquito_whine", "gofast_motor",
     "line_bite", "line_snap", "jetski_motor",
+    # los-pasos: a step for each ground.
+    "step_rock", "step_brush", "step_mud", "step_wet", "step_wood", "step_steel",
+    # 2026-12-22, change el-casco-por-dentro: the wreck's rotten plates.
+    "deck_creak", "deck_break",
+    # 2026-12-22, change el-animo-se-oye: a flock taking off, a sand crab, and Ánimo up and down.
+    "wings_up", "crab_scurry", "morale_up", "morale_down",
+    # cada-cayo-suena: the sounds of single islands and places.
+    "manglar", "ranas", "rompiente", "murmullo", "fiesta", "campana_boya", "ficha_domino",
+    "pesquero_motor",
 }
 
 

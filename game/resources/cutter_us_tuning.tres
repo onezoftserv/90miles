@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CutterTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/cutter_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+american = true
+capture_dialogue_id = &"beat_captura_us"
+acts = PackedInt32Array()
+radio_flags = Array[StringName]([&"avioneta_aviso"])
+at_share = 0.45
+lead_s = 8.0
+sweep_s = 10.0
+chase_s = 5.0
+after_s = 6.0
+beam_half_tiles = 1.5
+beam_near_lane = 7.0
+beam_far_lane = -0.5
+sweep_period_s = 5.0
+spot_s = 0.6
+line_s = 3.0
+warn_start = PackedStringArray("Ojo: la avioneta dio el aviso. Nos busca el guardacostas americano.", "Heads up: the plane called us in. The American cutter is out looking for us.")
+called_west = PackedStringArray("¡Los americanos, por la izquierda! ¡Al piso o rema pa'l otro lado!", "The American cutter, on the left! Get down or paddle the other way!")
+called_east = PackedStringArray("¡Los americanos, por la derecha! ¡Al piso o rema pa'l otro lado!", "The American cutter, on the right! Get down or paddle the other way!")
+loudhailer = PackedStringArray("Atención, la balsa: Guardia Costera de los Estados Unidos. Alto, por favor.", "Attention, the raft: United States Coast Guard. Please stop.", "No tengan miedo. A bordo tenemos agua, frazadas y un formulario.", "Do not be afraid. On board we have water, blankets and a form.", "Permanezcan sentados y pónganse los chalecos, si tienen chalecos.", "Remain seated and put on your life vests, if you have life vests.")
+spotted = PackedStringArray("¡Nos vieron! ¡Esos también viran pa'trás! ¡Rema pa' lo oscuro!", "They saw us! That lot send you back too! Paddle for the dark!")
+chase_hail = PackedStringArray("Balsa iluminada: no remen más. Vamos a subirlos a bordo.", "Illuminated raft: stop paddling. We are going to bring you aboard.")
+passed = PackedStringArray("Pasó la luz. Siguieron de largo, buscando otra balsa.", "The light passed. They went on by, looking for some other raft.")
+lost = PackedStringArray("¡Se quedaron alumbrando el agua! Dale, que no nos ven.", "They're lighting up empty water! Go, they can't see us.")
+caught = PackedStringArray("Con cuidado, que resbala. Ya pasó lo peor.", "Careful, it's slippery. The worst is over.")
+in_port = PackedStringArray("Con esta turbonada, ni los americanos salen a buscarnos.", "In this squall not even the Americans come out looking for us.")

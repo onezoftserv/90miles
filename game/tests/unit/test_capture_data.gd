@@ -8,7 +8,7 @@ extends GutTest
 const FIXTURES: String = "res://tests/fixtures/content"
 const BROKEN: String = "res://tests/fixtures/squad_broken"
 const TOLERANCE: float = 0.000001
-const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "saca'o", "pasa'o"]
+const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "sacao", "pasao"]
 
 
 func _boat() -> CreatureData:
@@ -163,7 +163,8 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 	# marisol (2026-12-12): a fifth open entry, the captain softening toward a party with Marisol,
 	# closes the scene by itself (it is its own outcome: the release, once a run).
 	# la-chalupa (2026-12-16): a sixth, Rodríguez remembering the dinghy a run stole (priority 5).
-	assert_eq(by_state[&"open"].size(), 6, "marisol, the dinghy, again + plural, again, plural, singular")
+	# te-conozco (2026-12-22): two more, Rodríguez knowing a player he took in earlier runs (a few, many).
+	assert_eq(by_state[&"open"].size(), 8, "marisol, the dinghy, known + long known, again + plural, again, plural, singular")
 	assert_eq(by_state[&"act"].size(), 1)
 	# el-trato (2026-12-14): two more plea entries, Rodríguez's favour for Caridad's letter (it closes the
 	# scene itself: its own release, once a run) and his line once it is spent.

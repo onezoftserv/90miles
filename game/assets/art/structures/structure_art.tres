@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/palm_upright.png" id="17_palm_upright"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_radio.png" id="18_sign_radio"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_sticks.png" id="19_sign_sticks"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sign_pintada.png" id="95_sign_pintada"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_pilote.png" id="28_sign_pilote"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_boya.png" id="90_sign_boya"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_slogan.png" id="20_sign_slogan"]
@@ -31,7 +32,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/turtle_nest.png" id="26_turtle_nest"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/tide_mark.png" id="40_tide_mark"]
-[ext_resource type="Texture2D" path="res://assets/art/structures/tide_chamber.png" id="41_tide_chamber"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/tide_chamber.png" id="41_tide_chamber"]
 
 [resource]
 script = ExtResource("1_data")
@@ -65,6 +66,7 @@ stills = Dictionary[StringName, Texture2D]({
 sign_looks = Dictionary[StringName, Texture2D]({
 &"boya": ExtResource("90_sign_boya"),
 &"pilote": ExtResource("28_sign_pilote"),
+&"pintada": ExtResource("95_sign_pintada"),
 &"radio": ExtResource("18_sign_radio"),
 &"slogan": ExtResource("20_sign_slogan"),
 &"sticks": ExtResource("19_sign_sticks")

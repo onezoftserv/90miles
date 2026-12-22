@@ -32,6 +32,12 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 		if poi == null:
 			continue
 		var at: Vector2 = IslandLayout.cell_center(built.poi_cells[StringName(id)])
+		# cada-cayo-suena: what the place sounds like by itself. No fitting: it offers nothing.
+		if poi.stands and poi.voice != null:
+			var speaker := PlaceSpeaker.make(poi.voice)
+			speaker.name = PlaceSpeaker.NODE_NAME + id
+			speaker.position = at
+			session.add_child(speaker)
 		if is_well(poi):
 			var well := Well.new()
 			well.name = Well.NAME_PREFIX + id
@@ -51,12 +57,15 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			dive.name = HoleDive.NAME_PREFIX + id
 			dive.position = at
 			session.add_child(dive)
-			dive.setup(session, poi, built, built.poi_cells[StringName(id)])
+			# la-sala-de-maquinas: aboard a ship, at the spot the POI names (her engine room).
+			var under: Vector2i = _spot_cell(content, built, StringName(id), poi.dive_spot) if not poi.dive_spot.is_empty() else HoleDive.NO_CELL
+			dive.setup(session, poi, built, built.poi_cells[StringName(id)], under)
 			placed.append(dive)
 		if poi.generator != null and (poi.generator.variant_id.is_empty() or poi.generator.variant_id == variant_id):
 			var generator := Generator.new()
 			generator.name = Generator.NAME_PREFIX + id
-			generator.position = at
+			# el-farol-del-carguero: aboard a ship, on the spot its data names (the captain's cabin).
+			generator.position = IslandLayout.cell_center(_spot_cell(content, built, StringName(id), poi.generator.spot))
 			session.add_child(generator)
 			generator.setup(session, poi, built, journey_index)
 			placed.append(generator)
@@ -89,7 +98,7 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 		if poi.pry != null:
 			var pry := PrySpot.new()
 			pry.name = PrySpot.NAME_PREFIX + id
-			pry.position = at
+			pry.position = IslandLayout.cell_center(_spot_cell(content, built, StringName(id), poi.pry.spot))
 			session.add_child(pry)
 			pry.setup(session, poi)
 			placed.append(pry)
@@ -100,3 +109,16 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 ## quarry's pit, its capacity), not laid as a pick-up.
 static func is_well(poi: PoiData) -> bool:
 	return poi != null and poi.is_drawn_water()
+
+
+# el-casco-por-dentro: the cell of the spot `spot` on the ship of `built`'s chain, whose POI is `poi_id`;
+# the POI's own cell with no spot named, no ship, or no such spot.
+static func _spot_cell(content: ContentCatalog, built: IslandLayout, poi_id: StringName, spot: StringName) -> Vector2i:
+	var anchor: Vector2i = built.poi_cells[poi_id]
+	if spot.is_empty() or not content.has_entry(&"chains", built.chain_id()):
+		return anchor
+	var chain := content.get_entry(&"chains", built.chain_id()) as ChainData
+	if chain == null or chain.hull == null or chain.signature_poi_id != poi_id:
+		return anchor
+	var cell: Vector2i = chain.hull.spot_on(spot, anchor)
+	return cell if cell != HullPlanData.NO_CELL else anchor

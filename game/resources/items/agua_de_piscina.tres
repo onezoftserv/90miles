@@ -28,7 +28,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Resource_thirst"), SubRes
 [resource]
 script = ExtResource("2_item")
 description_es = "Agua verde de la piscina del hotel, con su hojita y su bichito. Quita la sed, pero cruda es una lotería con la barriga: en los palitos de la candela se hierve y queda buena."
-description_en = "Green water from the hotel pool, with its little leaf and its little bug. It quenches thirst, but raw it's a lottery for your stomach: on the fire's sticks it boils and comes out fine."
+description_en = "Green water from the hotel pool, with its little leaf and its little bug. It quenches thirst, but raw it's a lottery for your stomach: boil it on the fire's sticks and it comes out fine."
 category = 0
 tags = Array[int]([1])
 stack_size = 4

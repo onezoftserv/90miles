@@ -15,7 +15,7 @@ const PATH: String = "res://resources/hud_text.tres"
 ## several statuses to cure and none present, and a teammate who does not need it ("%s" is the
 ## name). One meter or one status has its own line (wasted_meters, wasted_statuses).
 ## el-canal-68 adds a use that works only so far out (the VHF) on an island nearer Cuba: no signal.
-const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"no_signal"]
+const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"need_sun", &"no_signal", &"need_power"]
 ## The fixed lines: a required tool ("%s" is its phrase), the speed-up tool (the same), the
 ## head of a build site's missing inputs, the weight readout's label, a missing input with its
 ## count ("%s x%d"), a build's progress ("%d %%"), what the list says is carried of an input
@@ -37,7 +37,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"
 ## a-bordo adds the launch prompt's warning of who stays ashore: one companion named, two, or a count.
 ## primera-vez adds the first runs' "how to play" page: its header and its line, which takes the
 ## bound keys for walking, running, crouching, interacting and using the held item.
-const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count"]
+const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").
@@ -61,10 +61,16 @@ const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wa
 @export var refusals: Dictionary[StringName, PackedStringArray] = {}
 ## Fixed lines by key (LINES).
 @export var lines: Dictionary[StringName, PackedStringArray] = {}
-## Gamepad button names by JoyButton index (Xbox names until a glyph set exists).
+## Gamepad button names by JoyButton index: Xbox names, and whatever every gamepad calls the same.
 @export var joy_buttons: Dictionary[int, PackedStringArray] = {}
 ## Gamepad axis names by JoyAxis index.
 @export var joy_axes: Dictionary[int, PackedStringArray] = {}
+## el-mando-a-la-mano: what PlayStation and Nintendo gamepads print instead, by the same indices. The
+## PlayStation shapes are drawn by assets/fonts/pad_symbols.fnt, one glyph each.
+@export var playstation_buttons: Dictionary[int, PackedStringArray] = {}
+@export var playstation_axes: Dictionary[int, PackedStringArray] = {}
+@export var nintendo_buttons: Dictionary[int, PackedStringArray] = {}
+@export var nintendo_axes: Dictionary[int, PackedStringArray] = {}
 ## Mouse button names by MouseButton index.
 @export var mouse_buttons: Dictionary[int, PackedStringArray] = {}
 ## The word for each meter in a float and the effect line, as its HUD bar names it: "Sed".
@@ -102,6 +108,17 @@ static func pick(pair: PackedStringArray, locale: String) -> String:
 static func item_name(id: StringName, locale: String) -> String:
 	var item := GameState.content.get_entry(&"items", id) as ItemData
 	return item.get_display_name(locale) if item != null else ""
+
+
+## The first item by Spanish name that carries `capability`, by its name in `locale`: "Fosforera" for
+## lighting a fire. "" when no item does.
+static func tool_name(capability: DataEnums.Capability, locale: String) -> String:
+	var first: ItemData = null
+	for id: StringName in GameState.content.list_ids(&"items"):
+		var item := GameState.content.get_entry(&"items", id) as ItemData
+		if item != null and item.capabilities.has(capability) and (first == null or item.name_es.naturalnocasecmp_to(first.name_es) < 0):
+			first = item
+	return first.get_display_name(locale) if first != null else ""
 
 
 func use_verb(action: ItemUseData.UseAction, locale: String = Habla.locale) -> String:
@@ -145,12 +162,24 @@ func flag_line(id: StringName, locale: String = Habla.locale) -> String:
 	return pick(flag_lines.get(id, PackedStringArray()), locale)
 
 
-func joy_button(index: int, locale: String = Habla.locale) -> String:
-	return pick(joy_buttons.get(index, PackedStringArray()), locale)
+## `whose` is an InputLabels.Pad: a button its maker calls the same as Xbox's has no line of its own.
+func joy_button(index: int, locale: String = Habla.locale, whose: InputLabels.Pad = InputLabels.Pad.XBOX) -> String:
+	var own: Dictionary[int, PackedStringArray] = _own_names(whose, playstation_buttons, nintendo_buttons)
+	return pick(own.get(index, joy_buttons.get(index, PackedStringArray())), locale)
 
 
-func joy_axis(axis: int, locale: String = Habla.locale) -> String:
-	return pick(joy_axes.get(axis, PackedStringArray()), locale)
+func joy_axis(axis: int, locale: String = Habla.locale, whose: InputLabels.Pad = InputLabels.Pad.XBOX) -> String:
+	var own: Dictionary[int, PackedStringArray] = _own_names(whose, playstation_axes, nintendo_axes)
+	return pick(own.get(axis, joy_axes.get(axis, PackedStringArray())), locale)
+
+
+static func _own_names(whose: InputLabels.Pad, playstation: Dictionary[int, PackedStringArray], nintendo: Dictionary[int, PackedStringArray]) -> Dictionary[int, PackedStringArray]:
+	match whose:
+		InputLabels.Pad.PLAYSTATION:
+			return playstation
+		InputLabels.Pad.NINTENDO:
+			return nintendo
+	return {}
 
 
 func mouse_button(index: int, locale: String = Habla.locale) -> String:

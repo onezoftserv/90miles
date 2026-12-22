@@ -18,6 +18,8 @@ var session: CoopSession = null
 var perfil: Perfil = null
 ## What this run counted for this peer, by Perfil count key.
 var run_counts: Dictionary[String, int] = {}
+## te-conozco: the people who remember that this peer's player met this run.
+var _people: Dictionary[StringName, bool] = {}
 var _closed: bool = false
 var _body: PlayerBody = null
 
@@ -34,6 +36,7 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
 	if scene != null:
 		scene.scene_started.connect(made._on_capture_scene)
+		scene.line_changed.connect(func() -> void: made.met(scene.current_speaker_id))
 		# el-estrecho: returned on the final crossing is caught by the coast guard too (the Pluma).
 		scene.devuelto_reached.connect(made._on_capture_scene)
 	return made
@@ -59,7 +62,8 @@ func bring(body: PlayerBody) -> void:
 	var ids: Array[StringName] = perfil.chosen()
 	var row: PackedInt32Array = perfil.carried_row()
 	var boosts: PackedStringArray = Puntos.to_list(perfil)
-	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
+	var known: Dictionary[StringName, int] = Conocidos.of_profile(perfil)
+	if known.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
@@ -67,18 +71,27 @@ func bring(body: PlayerBody) -> void:
 		Herencia.apply(body, row, perfil.taught_recipes)
 		# los-puntos: the boosts bought with Experiencia points.
 		Puntos.apply(body, Puntos.checked(boosts))
+		# te-conozco: the people this profile has met greet this player so.
+		body.known_by = known
 		# fruta-roja: the plants this profile knows, known to the party, unsaid.
 		var keeper := IdentifyKeeper.of(session)
 		if keeper != null:
 			keeper.bring(perfil.plants)
 	else:
-		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants)
+		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants, known)
 
 
 ## Counts one more `key` this run (a test, or the shell).
 func count(key: String, amount: int = 1) -> void:
 	if amount > 0:
 		run_counts[key] = run_counts.get(key, 0) + amount
+
+
+## te-conozco: this peer's player met NPC `id` this run (once a run; nothing for one who does not remember).
+func met(id: StringName) -> void:
+	if not id.is_empty() and not _people.has(id) and Conocidos.remembers(id):
+		_people[id] = true
+		count(Conocidos.COUNT_KEY % id)
 
 
 ## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its
@@ -144,6 +157,8 @@ func close_run(summary: RunSummary) -> void:
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
 	summary.points_banked = perfil.puntos
+	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
+	summary.points_useful = Puntos.left_to_buy(perfil)
 	perfil.save()
 	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).
 	var opened: Array[StringName] = Recuerdos.open_from_flags(perfil, summary.flags)
@@ -152,6 +167,9 @@ func close_run(summary: RunSummary) -> void:
 		var keepsake := Recuerdos.data(id)
 		if keepsake != null:
 			summary.new_keepsakes.append(Habla.field(keepsake, "name"))
+	# pelos-ganados: the hairs and hats this run won (a hat anyone wore reaches every peer as a flag).
+	for part: LookPart in Estrenos.newly_won(perfil, summary.flags):
+		summary.new_looks.append(Habla.field(part, "name"))
 
 
 func _on_downed_changed(active: bool) -> void:

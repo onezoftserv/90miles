@@ -49,6 +49,9 @@ var _host_info: NetHostInfo
 var _outside_join: NetJoinTarget
 # Seconds left before a join that has not reached the host fails as timed out; 0 = not watching.
 var _watch_left_s: float = 0.0
+# Client: the host's socket answered, and then: the versions agreed (`joined` was emitted).
+var _met_host: bool = false
+var _joined: bool = false
 
 
 func _ready() -> void:
@@ -57,6 +60,12 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	# Two copies compare their versions before either hears anything else (NetVersion).
+	var scene_api := multiplayer as SceneMultiplayer
+	scene_api.auth_callback = _on_hello
+	scene_api.auth_timeout = NetVersion.HELLO_TIMEOUT_S
+	scene_api.peer_authenticating.connect(_on_peer_met)
+	scene_api.peer_authentication_failed.connect(_on_hello_failed)
 	# The one place the backend is chosen. No peer changes at boot.
 	table = NetBackendTable.load_shipped()
 	use_backend(_startup_backend(), OS.get_cmdline_args() + OS.get_cmdline_user_args())
@@ -239,6 +248,8 @@ func _open(request: NetRequest) -> void:
 	_go_offline()
 	last_failure = NetFailure.Reason.NONE
 	last_failure_args = []
+	# Made here, in the menu, so the first hello costs no frame of play.
+	NetVersion.stamp()
 	_request = request
 	_session_open = true
 	_calling = request
@@ -257,6 +268,8 @@ func _refuse(request: NetRequest, why: NetFailure.Reason) -> void:
 # installs a fresh offline peer. Keeps last_failure.
 func _go_offline() -> void:
 	_watch_left_s = 0.0
+	_met_host = false
+	_joined = false
 	_host_info = null
 	var current := _request
 	_request = null
@@ -312,12 +325,22 @@ func _on_join_timed_out() -> void:
 		return
 	if request.is_pending():
 		# Answers in the backend's place; the late-failure path takes it from there.
-		request.fail(NetFailure.Reason.TIMED_OUT)
+		request.fail(_silence_of(request), _silence_args(request))
 		return
-	_go_offline()
-	last_failure = NetFailure.Reason.TIMED_OUT
-	last_failure_args = []
-	join_failed.emit()
+	# A host that answers the socket and never says its version is a copy from before versions met.
+	if _met_host:
+		_fail_join(NetFailure.Reason.BUILD_DIFFERS)
+	else:
+		_fail_join(_silence_of(request), _silence_args(request))
+
+
+# la-invitacion: why nobody answered, as far as the address tells, and its line's arguments.
+func _silence_of(request: NetRequest) -> NetFailure.Reason:
+	return backend.silence_reason(request.target) if backend != null else NetFailure.Reason.TIMED_OUT
+
+
+func _silence_args(request: NetRequest) -> Array:
+	return [request.target.port] if _silence_of(request) == NetFailure.Reason.NO_ANSWER_OUTSIDE else []
 
 
 func _on_backend_join_requested(target: NetJoinTarget) -> void:
@@ -329,7 +352,43 @@ func _on_backend_join_requested(target: NetJoinTarget) -> void:
 
 func _on_connected_to_server() -> void:
 	_watch_left_s = 0.0
+	_joined = true
 	joined.emit()
+
+
+# Both sides: a socket connected. Each says its version; nothing else passes until both agree.
+func _on_peer_met(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		_met_host = true
+	(multiplayer as SceneMultiplayer).send_auth(peer_id, NetVersion.hello())
+
+
+# The other side's version. The same: let it in. Another: the client leaves and says why; the
+# host only waits for it to go (HELLO_TIMEOUT_S at most).
+func _on_hello(peer_id: int, data: PackedByteArray) -> void:
+	var differs: NetFailure.Reason = NetVersion.compare(data)
+	if differs == NetFailure.Reason.NONE:
+		(multiplayer as SceneMultiplayer).complete_auth(peer_id)
+	elif not multiplayer.is_server():
+		var named: Array = [NetVersion.version(), NetVersion.version_in(data)]
+		# After the poll that brought it: the peer closes under it otherwise.
+		_fail_join.call_deferred(differs, named if differs == NetFailure.Reason.VERSION_DIFFERS else [])
+
+
+# Client: the host let the hello run out, or went away before it was done.
+func _on_hello_failed(peer_id: int) -> void:
+	if peer_id == MultiplayerPeer.TARGET_PEER_SERVER and _met_host and not _joined:
+		_fail_join.call_deferred(NetFailure.Reason.JOIN_DROPPED)
+
+
+# The join under way ends here: offline, the reason, the signal. A join already over is left alone.
+func _fail_join(reason: NetFailure.Reason, args: Array = []) -> void:
+	if _request == null or _request.kind != NetRequest.Kind.JOIN:
+		return
+	_go_offline()
+	last_failure = reason
+	last_failure_args = args
+	join_failed.emit()
 
 
 ## Client (coop-party-run): the host answered the join with a refusal (`reason`, a full party): the
@@ -342,13 +401,17 @@ func refuse_join(reason: NetFailure.Reason) -> void:
 
 
 func _on_connection_failed() -> void:
+	var dropped: bool = _met_host
 	_go_offline()
-	last_failure = NetFailure.Reason.UNREACHABLE
+	last_failure = NetFailure.Reason.JOIN_DROPPED if dropped else NetFailure.Reason.UNREACHABLE
 	last_failure_args = []
 	join_failed.emit()
 
 
 func _on_server_disconnected() -> void:
+	if _met_host and not _joined:
+		_fail_join(NetFailure.Reason.JOIN_DROPPED)
+		return
 	_go_offline()
 	last_failure = NetFailure.Reason.HOST_LEFT
 	last_failure_args = []

@@ -4,7 +4,9 @@ extends GutTest
 ## 4 tiles of the hull, every older rule's posts where they were, no other chain), and its ways on the
 ## land-crab machine: day or night it takes food lying near its nest every 30 s, never a sealed tin,
 ## never food beyond its prowl; it keeps to its nest and out of a fire's light; and a player holding
-## the galley's caldero claps it under the pot, taking back what it carried. The 1-player run through
+## the galley's caldero claps it under the pot, taking back what it carried. cada-cual-en-su-cubierta: it
+## keeps three tiles off a player while it can, leaves the food at their feet for later, and bites only
+## one who walks up to it and stays. The 1-player run through
 ## the shell is in test_los_ratones_solo.gd.
 
 const RAT: StringName = &"rata"
@@ -71,6 +73,7 @@ func test_the_rat_is_a_small_thief_of_the_hull() -> void:
 	assert_eq(data.steal_interval_s, 30.0)
 	assert_eq(data.spared_item_ids, [TIN] as Array[StringName], "the sealed tins")
 	assert_eq(data.prowl_tiles, 6.0)
+	assert_eq(data.wary_tiles, 3.0, "it keeps its distance (cada-cual-en-su-cubierta)")
 	assert_true(data.spawn_rules.is_empty(), "it stands only at the hull's posts")
 	assert_not_null(data.sprite_frames)
 	var pot := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
@@ -83,22 +86,25 @@ func test_the_rat_is_a_small_thief_of_the_hull() -> void:
 	var crab := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
 	assert_eq(crab.prowl_tiles, 0.0, "the land crab still roams the whole beach")
 	assert_true(crab.spared_item_ids.is_empty(), "and takes tins")
+	assert_eq(crab.wary_tiles, 0.0, "and minds nobody")
 
 
-func test_the_row_is_the_last_and_names_the_hull() -> void:
+func test_the_row_comes_after_every_older_one_and_names_the_hull() -> void:
 	var standard: CreaturePostTable = CreaturePostTable.standard()
 	var at: int = _row_at(standard)
-	assert_eq(at, standard.rules.size() - 1, "after every older rule, so no other rule's roll moves")
+	# los-bobos-de-la-boya re-pin (2026-12-22): the buoy's boobies are appended after the rats.
+	assert_eq(at, 10, "after every older rule, so no other rule's roll moves")
 	var rule: CreaturePostRule = standard.rules[at]
 	assert_eq(rule.chance, 1.0, "on every shipwreck reef")
 	assert_eq(rule.chain_ids, [CHAIN] as Array[StringName])
 	assert_eq(rule.count, Vector2i(3, 4))
 	assert_eq(rule.near_poi_id, HULL)
-	assert_eq(rule.near_tiles, 4)
-	assert_eq(rule.terrain, [T.SCRUB, T.BEACH, T.DUNE, T.ROCK] as Array[DataEnums.Terrain])
+	# el-casco-por-dentro: on the sound decks anywhere aboard, never on a plate about to give.
+	assert_eq(rule.near_tiles, 18)
+	assert_eq(rule.terrain, [T.WRECK_INTERIOR] as Array[DataEnums.Terrain])
 
 
-func test_three_or_four_rats_stand_by_the_hull_and_no_older_post_moves() -> void:
+func test_three_or_four_rats_stand_aboard_and_no_older_post_moves() -> void:
 	var catalog: ContentCatalog = GameState.content
 	var chain := catalog.get_entry(&"chains", CHAIN) as ChainData
 	var tables := _tables()
@@ -117,8 +123,8 @@ func test_three_or_four_rats_stand_by_the_hull_and_no_older_post_moves() -> void
 		for k: int in mine.size():
 			var cell: Vector2i = mine[k]["cell"]
 			assert_eq(mine[k]["id"], RAT)
-			assert_lte(_cheb(cell, hull), 4, "seed %d: within 4 tiles of the hull" % seed_value)
-			assert_true([T.SCRUB, T.BEACH, T.DUNE, T.ROCK].has(built.terrain.terrain_at(cell)), "seed %d: on land" % seed_value)
+			assert_ne(chain.hull.glyph_at(cell - chain.hull.origin_from(hull)), HullPlanData.OUTSIDE, "seed %d: aboard" % seed_value)
+			assert_eq(built.terrain.terrain_at(cell), T.WRECK_INTERIOR, "seed %d: on sound deck" % seed_value)
 			for j: int in k:
 				assert_gt(_cheb(cell, mine[j]["cell"]), 1, "seed %d: clear of each other" % seed_value)
 
@@ -224,3 +230,30 @@ func test_out_of_reach_the_pot_does_nothing() -> void:
 	assert_false(rat.shoo(body), "4 tiles off")
 	await wait_process_frames(1)
 	assert_true(is_instance_valid(rat))
+
+
+# cada-cual-en-su-cubierta.
+func test_solo_a_rat_keeps_its_distance_and_comes_back_for_the_food() -> void:
+	var stash := rig.pickup(&"coco", 3, Vector2i(4, 15))
+	var rat := rig.creature(RAT, Vector2i(4, 14))
+	var body := rig.player(Vector2i(3, 16))
+	for step: int in 900:
+		rig.run(CreatureRig.STEP_S)
+		if step > 20:
+			assert_gt(rat.position.distance_to(body.global_position), NightThief.ADJACENT_TILES * 16.0, "never next to them")
+	assert_eq(body.meters.health, 100.0, "a minute and a half in its way, and not one bite")
+	assert_eq(stash.count, 3, "nor does it take what lies at their feet")
+	body.global_position = CreatureRig.center(Vector2i(4, 28))
+	rig.run(40.0)
+	assert_lt(stash.count, 3, "it comes back for it when they are gone")
+
+
+func test_solo_walking_up_to_a_rat_and_staying_gets_a_bite() -> void:
+	var rat := rig.creature(RAT, Vector2i(0, 0))
+	var body := rig.player(Vector2i(2, 2))
+	rig.run(5.0)
+	assert_eq(CreatureNav.cell_of(rat.position), Vector2i(0, 0), "in a corner it sits where it is")
+	assert_eq(body.meters.health, 100.0, "and two tiles off it leaves them alone")
+	body.global_position = CreatureRig.center(Vector2i(1, 0))
+	rig.run(1.1)
+	assert_eq(body.meters.health, 97.0, "crowded for a second, it bites")

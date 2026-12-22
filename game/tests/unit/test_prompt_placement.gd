@@ -177,7 +177,7 @@ func test_over_a_downed_teammate_it_sits_above_the_name_tag() -> void:
 	assert_true(rect.end.y <= label_rect.position.y, "above it")
 
 
-func test_at_most_240_px_wide_and_cut_with_an_ellipsis() -> void:
+func test_at_most_240_px_wide_and_whole() -> void:
 	var body := _start()
 	var session := shell.session
 	session._add_player(TEAMMATE)
@@ -190,12 +190,9 @@ func test_at_most_240_px_wide_and_cut_with_an_ellipsis() -> void:
 	_stand(body, spot)
 	var prompt := shell.hud.prompt
 	var lines := prompt.lines()
-	assert_eq(lines.size(), 2, "too wide for one line: the name goes on the next")
-	assert_eq(lines[0], "[E] Arrastrar a")
-	assert_true(lines[1].begins_with("Papo de los Palotes"), lines[1])
-	assert_true(lines[1].ends_with("…"), "still too wide: cut with an ellipsis: %s" % lines[1])
-	assert_eq(lines[1].length(), 30, "30 glyphs of 8 px")
-	assert_eq(prompt.prompt_rect().size, Vector2(240.0, 20.0), "at most 240 px wide, two 10 px lines")
+	assert_eq(lines, PackedStringArray(["[E] Arrastrar a Papo de los", "Palotes y Compañía Limitada"]), "too wide: it goes on under itself, whole")
+	assert_lte(prompt.prompt_rect().size.x, 240.0, "at most 240 px wide")
+	assert_eq(prompt.prompt_rect().size.y, 20.0, "10 px a line")
 
 
 func test_near_each_view_edge_it_stays_inside_and_off_every_panel() -> void:

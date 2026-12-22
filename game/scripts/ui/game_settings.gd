@@ -4,6 +4,9 @@ extends RefCounted
 ## scale, pixel filter, volume), in one ConfigFile. Nothing here is synced to other players. Values read from the file are checked; anything malformed falls
 ## back to its default.
 
+## el-mando-entero: F11 switched fullscreen, so an open Ajustes shows it.
+signal fullscreen_switched
+
 const DEFAULT_PATH: String = "user://settings.cfg"
 const DEFAULT_NAME: String = "Balsero"
 const MAX_NAME_LENGTH: int = 16
@@ -18,6 +21,8 @@ const MAX_SCALE: int = 4
 ## sound-pass "Volume level" (owner Q1 A): steps of 10 %, 80 % on a fresh install.
 const MAX_VOLUME: int = 10
 const DEFAULT_VOLUME: int = 8
+## cada-cosa-a-su-volumen: the volumes under `volume`, by their names here and in the file.
+const VOLUME_PARTS: Array[StringName] = [&"music", &"ambience", &"effects"]
 ## recetas-de-oficio: the background a fresh install plays (a BackgroundData id), and the longest id
 ## the file may hold.
 const DEFAULT_BACKGROUND: StringName = &"pescador"
@@ -32,13 +37,37 @@ var ui_scale: int = 0:
 	set(value):
 		ui_scale = clampi(value, 0, MAX_SCALE)
 var pixel_filter: PixelFilter.Mode = PixelFilter.Mode.SHARP
-## "Reducir destellos" (damage-feedback): hit and change cues without flashes, blinks or shakes.
+## "Reducir destellos" (damage-feedback): cues, creatures, lightning and lamps without flashes or blinks.
 var reduce_flashes: bool = false
+## comodidad: how much the camera shakes, the size of the words read in a run, and whether holding the
+## key breaks free of a grip as tapping it does.
+enum Shake { FULL, SOFT, NONE }
+var screen_shake: Shake = Shake.FULL
+var text_size: Letra.Size = Letra.Size.NORMAL
+var hold_to_break_free: bool = false
+## sin-apretar: one press does what holding a key does, and crouch and run turn on and off with one.
+var one_press: bool = false
+var toggles_pace: bool = false
+## el-mando-tiembla: a gamepad in hand shakes with what happens to the player.
+var vibration: bool = true
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
 	set(value):
 		volume = clampi(value, 0, MAX_VOLUME)
+## cada-cosa-a-su-volumen: the music's, the ambience's and the effects' own volume, 0 to MAX_VOLUME, under
+## `volume`; whole on a fresh install, so the mix is the game's own.
+var music: int = MAX_VOLUME:
+	set(value):
+		music = clampi(value, 0, MAX_VOLUME)
+var ambience: int = MAX_VOLUME:
+	set(value):
+		ambience = clampi(value, 0, MAX_VOLUME)
+var effects: int = MAX_VOLUME:
+	set(value):
+		effects = clampi(value, 0, MAX_VOLUME)
+## sonidos-por-escrito "Escribir los sonidos": the run's HUD names what is heard, and from which side.
+var written_sounds: bool = false
 ## las-malas-palabras "Sin malas palabras": handwritten lines and found texts show their clean
 ## variants on this install's screen (Habla.soft). Off on a fresh install: the swearing is intended.
 var soft_speech: bool = false
@@ -49,6 +78,21 @@ var language: String = "es"
 ## recetas-de-oficio: the background this install's player plays (a BackgroundData id), picked on the
 ## oficio screen. Sent to the host when a run starts; the host checks it names a background.
 var background_id: StringName = DEFAULT_BACKGROUND
+## las-teclas-tuyas: the keys and the gamepad buttons this install's player chose (action id -> KeyBinds
+## code); empty for the game's own.
+var keys: Dictionary[StringName, String] = {}
+var pads: Dictionary[StringName, String] = {}
+## el-mando-a-la-mano: whose names the gamepad's buttons go by: 0 the gamepad's own, else an InputLabels.Pad
+## and one.
+var pad_names: int = 0:
+	set(value):
+		pad_names = clampi(value, 0, InputLabels.Pad.size())
+## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
+## leaves this computer.
+var last_address: String = ""
+## la-invitacion: the public address this install's player wrote for friends in other houses, "" before
+## the first. It leaves this computer only inside the invitation they copy.
+var public_address: String = ""
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
@@ -56,6 +100,12 @@ var name_asked: bool = false
 var identity: PlayerIdentity = PlayerIdentity.create()
 ## Whether `identity` came from the file or has been saved (false: made now, not kept yet).
 var identity_stored: bool = false
+# guardado-entero: the file as it was read, for what this build does not know in it.
+var _read_file: ConfigFile = null
+# dos-ventanas: this copy's own options as last read or saved, and which save that was.
+var _base: ConfigFile = null
+var _stamp: String = ""
+var _apart: bool = false
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -63,10 +113,18 @@ func _init(file_path: String = DEFAULT_PATH) -> void:
 
 
 static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
+	SafeConfig.hold(file_path)
+	var settings := _load(file_path)
+	SafeConfig.let_go(file_path)
+	return settings
+
+
+static func _load(file_path: String) -> GameSettings:
 	var settings := GameSettings.new(file_path)
 	var config := SafeConfig.open(file_path, _is_ours)
 	if config == null:
 		return settings
+	settings._read_file = config
 	var name_value: Variant = config.get_value("player", "name", DEFAULT_NAME)
 	if name_value is String:
 		settings.player_name = name_value
@@ -95,6 +153,26 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var flashes_value: Variant = config.get_value("display", "reduce_flashes", false)
 	if flashes_value is bool:
 		settings.reduce_flashes = flashes_value
+	# Before "Temblor de pantalla" was its own, "Reducir destellos" stopped the shake too: a file without
+	# it keeps what that player chose.
+	var shake_value: Variant = config.get_value("display", "screen_shake", Shake.NONE if settings.reduce_flashes else Shake.FULL)
+	if shake_value is int and Shake.values().has(shake_value):
+		settings.screen_shake = shake_value as Shake
+	var size_value: Variant = config.get_value("text", "size", Letra.Size.NORMAL)
+	if size_value is int and Letra.Size.values().has(size_value):
+		settings.text_size = size_value as Letra.Size
+	var hold_value: Variant = config.get_value("play", "hold_to_break_free", false)
+	if hold_value is bool:
+		settings.hold_to_break_free = hold_value
+	var press_value: Variant = config.get_value("play", "one_press", false)
+	if press_value is bool:
+		settings.one_press = press_value
+	var pace_value: Variant = config.get_value("play", "toggles_pace", false)
+	if pace_value is bool:
+		settings.toggles_pace = pace_value
+	var vibration_value: Variant = config.get_value("play", "vibration", true)
+	if vibration_value is bool:
+		settings.vibration = vibration_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -107,7 +185,35 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var volume_value: Variant = config.get_value("audio", "volume", DEFAULT_VOLUME)
 	if volume_value is int and volume_value >= 0 and volume_value <= MAX_VOLUME:
 		settings.volume = volume_value
+	for part: StringName in VOLUME_PARTS:
+		var part_value: Variant = config.get_value("audio", part, MAX_VOLUME)
+		if part_value is int and part_value >= 0 and part_value <= MAX_VOLUME:
+			settings.set(part, part_value)
+	var written_value: Variant = config.get_value("audio", "written", false)
+	if written_value is bool:
+		settings.written_sounds = written_value
+	var names_value: Variant = config.get_value("play", "pad_names", 0)
+	if names_value is int and names_value >= 0 and names_value <= InputLabels.Pad.size():
+		settings.pad_names = names_value
+	var address_value: Variant = config.get_value("play", "last_address", "")
+	if address_value is String and NetPeers.read_address(address_value)["slip"] == NetPeers.Slip.NONE:
+		settings.last_address = address_value
+	var public_value: Variant = config.get_value("play", "public_address", "")
+	if public_value is String:
+		settings.public_address = public_value
+	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
+	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
+	settings._base = settings._to_config()
+	settings._stamp = SafeConfig.stamp(file_path, _is_ours)
 	return settings
+
+
+static func _section(config: ConfigFile, section: String) -> Dictionary:
+	var found: Dictionary = {}
+	if config.has_section(section):
+		for key: String in config.get_section_keys(section):
+			found[key] = config.get_value(section, key)
+	return found
 
 
 # lo-guardado: a settings file has something in it (it carries no version).
@@ -115,7 +221,27 @@ static func _is_ours(config: ConfigFile) -> bool:
 	return not config.get_sections().is_empty()
 
 
+## Saves the settings. An option another copy of the game changed since, and this one did not, keeps the
+## other's value (dos-ventanas).
 func save() -> Error:
+	SafeConfig.hold(path)
+	var mine := _to_config()
+	var out: ConfigFile = mine
+	if _base != null and (_apart or SafeConfig.stamp(path, _is_ours) != _stamp):
+		_apart = true
+		var theirs := SafeConfig.current(path, _is_ours)
+		if theirs != null:
+			out = SafeConfig.merged(mine, _base, theirs)
+	var saved := SafeConfig.save(out, path, _is_ours, "%d-%d" % [OS.get_process_id(), get_instance_id()])
+	if saved == OK:
+		identity_stored = true
+		_base = mine
+		_stamp = SafeConfig.stamp(path, _is_ours)
+	SafeConfig.let_go(path)
+	return saved
+
+
+func _to_config() -> ConfigFile:
 	var config := ConfigFile.new()
 	config.set_value("player", "name", player_name)
 	config.set_value("player", "id", identity.id)
@@ -126,14 +252,28 @@ func save() -> Error:
 	config.set_value("display", "ui_scale", ui_scale)
 	config.set_value("display", "pixel_filter", pixel_filter)
 	config.set_value("display", "reduce_flashes", reduce_flashes)
+	config.set_value("display", "screen_shake", screen_shake)
+	config.set_value("text", "size", text_size)
+	config.set_value("play", "hold_to_break_free", hold_to_break_free)
+	config.set_value("play", "one_press", one_press)
+	config.set_value("play", "toggles_pace", toggles_pace)
+	config.set_value("play", "vibration", vibration)
+	config.set_value("play", "pad_names", pad_names)
+	config.set_value("play", "last_address", last_address)
+	config.set_value("play", "public_address", public_address)
 	config.set_value("audio", "volume", volume)
+	for part: StringName in VOLUME_PARTS:
+		config.set_value("audio", part, get(part))
+	config.set_value("audio", "written", written_sounds)
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
 	config.set_value("player", "pinta", pinta)
-	var saved := SafeConfig.save(config, path, _is_ours)
-	if saved == OK:
-		identity_stored = true
-	return saved
+	for action: StringName in keys:
+		config.set_value("keys", action, keys[action])
+	for action: StringName in pads:
+		config.set_value("pad", action, pads[action])
+	SafeConfig.keep_unknown(_read_file, config, ["keys", "pad"])
+	return config
 
 
 ## Whether `raw` is shaped like a content id (lower-case letters, digits and underscores, not empty,

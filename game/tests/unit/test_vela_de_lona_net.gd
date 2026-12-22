@@ -145,6 +145,25 @@ func test_a_sail_left_set_rips_in_the_hosts_squall_on_both_peers() -> void:
 	assert_lt(theirs.integrity.value, 100.0)
 
 
+func test_the_bolt_on_the_mast_is_marked_and_falls_on_the_client_too() -> void:
+	# el-rayo-en-el-palo: the host aims; the client draws the same mark and the same bolt, and harms nobody.
+	var beats: Array[RefCounted] = [CrossingBeat.create(1.0, K.SQUALL_WARN), CrossingBeat.create(4.0, K.SQUALL)]
+	var both := await _crossings(beats)
+	if both.is_empty():
+		return
+	var mine: Crossing = both[0]
+	var theirs: Crossing = both[1]
+	var marked: Array[Vector2] = []
+	var fallen: Array[Vector2] = []
+	theirs.lightning.marked.connect(func(point: Vector2, _strike: int) -> void: marked.append(point))
+	theirs.lightning.fell.connect(func(point: Vector2, _strike: int) -> void: fallen.append(point))
+	assert_true(await wait_until(func() -> bool: return not fallen.is_empty(), TIMEOUT_S), "the bolt falls on the client")
+	assert_eq(marked, fallen, "where it was marked")
+	assert_eq(fallen[0], theirs.session().to_local(theirs.sail.mast.global_position), "on the client's own mast")
+	assert_eq(mine.lightning.strikes, theirs.lightning.strikes)
+	assert_eq(theirs.lightning.hits, 0, "only the host strikes")
+
+
 func test_a_hold_the_clients_own_mast_reports_changes_nothing() -> void:
 	var both := await _crossings()
 	if both.is_empty():

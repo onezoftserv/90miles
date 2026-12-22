@@ -2,8 +2,8 @@ extends GutTest
 ## el-carguero: the shipwreck reef (island-generation "Shipwreck reef contents", "Shipwreck reef
 ## threats"; journey "The shipped forks"). The chain generates on every seed with the freighter's hull
 ## standing as its signature (its text keeps the hull's `poi` line, its 3x3 camp is the island's
-## shelter, nothing hides behind its art), the flotsam line, the palms and Ramón's son's blue raft
-## beside it; a lone player finds a whole raft and the galley, camp and captain's things by the hull;
+## shelter, no drawing hides ground behind it), the flotsam line, the palms and Ramón's son's blue raft
+## beside it; a lone player finds a whole raft and the galley, camp and captain's things aboard;
 ## island 5 of the shipped journey deals two of the reef, the storm key and the shipwreck reef; land
 ## crabs, morays, the reef sharks and the tiger shark come to it and the patrol never does; Yunior's
 ## two errands still have a home on it. The 1-player cases through the shell are in
@@ -67,7 +67,7 @@ func test_every_seed_holds_the_hull_the_raft_the_flotsam_and_the_palms() -> void
 		var layout: IslandLayoutData = island.layout
 		var built: IslandLayout = island.built
 		assert_eq(layout.id, StringName("%s_5" % CHAIN))
-		assert_eq(layout.poi_cells.keys(), [HULL] as Array[StringName], "seed %d: only the hull stands" % seed_value)
+		assert_eq(layout.poi_cells.keys(), [HULL, &"balsa_del_hijo"] as Array[StringName], "seed %d: only the hull and the blue raft stand" % seed_value)
 		assert_eq(built.poi_cells, layout.poi_cells, "seed %d: the built island reads it back" % seed_value)
 		var hull: Vector2i = layout.poi_cells[HULL]
 		var pickup_cells: Dictionary[Vector2i, bool] = {}
@@ -76,9 +76,8 @@ func test_every_seed_holds_the_hull_the_raft_the_flotsam_and_the_palms() -> void
 		assert_false(TerrainQuery.is_water(built.terrain.terrain_at(hull)), "seed %d: the hull stands on land" % seed_value)
 		assert_false(pickup_cells.has(hull), "seed %d: nothing lies on the hull's cell" % seed_value)
 		var poi := catalog.get_entry(&"pois", HULL) as PoiData
-		for behind: Vector2i in PoiPlacer.behind_cells(poi, hull):
-			assert_false(pickup_cells.has(behind), "seed %d: nothing hides behind the hull at %s" % [seed_value, behind])
-			assert_false(TerrainQuery.is_water(built.terrain.terrain_at(behind)), "seed %d: the hull's back at %s is on land" % [seed_value, behind])
+		# el-casco-por-dentro: the ship is ground now, not a drawing with cells behind it.
+		assert_eq(PoiPlacer.behind_cells(poi, hull), [] as Array[Vector2i])
 		# The camp in the hull's belly: the island's one shelter, 3x3 round the hull's cell.
 		assert_eq(built.shelter_cells.size(), 9, "seed %d: a camp of 3x3" % seed_value)
 		for cell: Vector2i in built.shelter_cells:
@@ -90,18 +89,20 @@ func test_every_seed_holds_the_hull_the_raft_the_flotsam_and_the_palms() -> void
 		assert_eq(built.terrain.terrain_at(son), DataEnums.Terrain.ROCK, "seed %d: the blue raft lies on the rocks" % seed_value)
 
 
-func test_the_galley_the_camp_and_the_captains_things_lie_by_the_hull() -> void:
-	var wanted: Dictionary[StringName, int] = {&"nails": 8, &"canned_food": 3, &"caldero": 1, &"cloth": 2, &"binoculars": 1}
+func test_the_galley_and_the_camps_things_lie_aboard() -> void:
+	# el-casco-por-dentro: in the ship's rooms, not by a hull that was one drawing.
+	var plan: HullPlanData = chain.hull
+	var wanted: Dictionary[StringName, int] = {&"nails": 8, &"canned_food": 3, &"caldero": 1, &"cloth": 2}
 	for seed_value: int in SEEDS:
 		var island := _island(seed_value)
 		var hull: Vector2i = island.layout.poi_cells[HULL]
 		var near: Dictionary[StringName, int] = {}
 		for pickup: Dictionary in island.built.pickups:
 			var cell: Vector2i = pickup["cell"]
-			if maxi(absi(cell.x - hull.x), absi(cell.y - hull.y)) <= 4:
+			if not plan.room_on(cell, hull).is_empty():
 				near[pickup["item_id"]] = near.get(pickup["item_id"], 0) + int(pickup["count"])
 		for id: StringName in wanted:
-			assert_gte(near.get(id, 0), wanted[id], "seed %d: %d %s within 4 tiles of the hull" % [seed_value, wanted[id], id])
+			assert_gte(near.get(id, 0), wanted[id], "seed %d: %d %s aboard" % [seed_value, wanted[id], id])
 
 
 func test_a_lone_player_finds_a_whole_raft_on_it() -> void:
@@ -171,7 +172,7 @@ func test_the_sea_creatures_come_and_the_patrol_never_lands() -> void:
 
 
 # los-encargos: Yunior's charger lies beside a flotsam line and his uncle's watch beside an empty raft
-# or, here, the freighter's camp (the drowned man below it); every path through island 5 keeps both.
+# or, here, on the drowned man at the freighter's shore (el-ahogado); every path through island 5 keeps both.
 func test_yuniors_errands_have_a_home_on_it() -> void:
 	var table := FoundPageTable.standard()
 	var homes: Dictionary[StringName, Array] = {}
@@ -181,7 +182,12 @@ func test_yuniors_errands_have_a_home_on_it() -> void:
 			list.append(page.poi_id)
 			homes[page.item_id] = list
 	assert_true(homes.get(&"cargador_solar", []).has(&"flotsam_line"), "the charger beside the flotsam")
-	assert_true(homes.get(&"reloj_del_tio", []).has(HULL), "the watch beside the hull's camp")
+	var on_him: bool = false
+	for piece_id: StringName in chain.hull.shore_pieces:
+		for choice: ChoiceData in (GameState.content.get_entry(SetPieceSites.SET_PIECES, piece_id) as SetPieceData).choices:
+			for effect: EffectData in choice.effects:
+				on_him = on_him or effect.kind == EffectData.Kind.GIVE_ITEM and effect.ref_id == &"reloj_del_tio"
+	assert_true(on_him, "the watch is on the drowned man")
 	assert_true(homes.get(&"reloj_del_tio", []).has(&"balsa_vacia"), "and still beside an empty raft")
 	var island := _island(1)
 	assert_true(_ids(island).has(&"flotsam_line"))

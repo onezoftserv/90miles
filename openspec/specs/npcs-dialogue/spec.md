@@ -634,7 +634,7 @@ A companion that fears fire SHALL be afraid, decided by the host each step, whil
 #### Scenario: A fire by night
 - **GIVEN** one offline player at night with El Chino a tile away
 - **WHEN** a fire burns two tiles off
-- **THEN** he is afraid, the player's Ánimo sinks near him and his badge says "Apaguen esa candela"
+- **THEN** he is afraid, the player's Ánimo sinks near him and his badge says "Apaga esa candela"
 
 #### Scenario: A fire by day
 - **GIVEN** one offline player by day with El Chino beside a lit fire
@@ -1759,7 +1759,7 @@ When island 3 of a run is the rocky key (`rock_colony`) instead of the first ree
 - **THEN** Ramón is not among them
 
 ### Requirement: Rosita and the bed
-Once the hurricane has passed, one of Rosita's chat lines SHALL offer her bed: "Si 'tán molío', acuéstense en mi cama. Duerman un día entero, que aquí nadie los apura. Mañana salen como nuevos." ("If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."). Once any player of the run has slept a whole day in the family's bed (the run flag `cama_familia_dormida`, set by the host and told to every peer), her talk SHALL say "¿Ven? Un día en mi cama y parecen otros. Quédense, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa." ("See? A day in my bed and you look like other people. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."). It SHALL then end on the chair: "Esa silla de afuera no es de nadie. El que se sienta, se queda: aquí se le acaba el viaje. Pero se sientan to's o no se sienta ninguno, que yo no parto familias." ("That chair outside is nobody's. Whoever sits, stays: the journey ends here. But everybody sits or nobody does. I don't split up families."). Her words SHALL change nothing in the run: only the chair does ("The chair on the family's porch"). Solo: the one player hears the offer and, after their day in the bed, the invitation.
+Once the hurricane has passed, one of Rosita's chat lines SHALL offer her bed: "Si 'tás molío, acuéstate en mi cama. Duerme un día entero, que aquí nadie te apura. Mañana sales como nuevo." ("If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."). Once any player of the run has slept a whole day in the family's bed (the run flag `cama_familia_dormida`, set by the host and told to every peer), her talk SHALL say "¿Ves? Un día en mi cama y pareces otro. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa." ("See? A day in my bed and you're like new. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."). It SHALL then end on the chair: "Esa silla de afuera no es de nadie. El que se sienta, se queda: aquí se le acaba el viaje. Pero se sientan to's o no se sienta ninguno, que yo no parto familias." ("That chair outside is nobody's. Whoever sits, stays: the journey ends here. But everybody sits or nobody does. I don't split up families."). Her words SHALL change nothing in the run: only the chair does ("The chair on the family's porch"). Solo: the one player hears the offer and, after their day in the bed, the invitation.
 
 #### Scenario: Solo, the offer and the invitation
 - **GIVEN** one offline player on the storm key after the hurricane, who has met Rosita
@@ -2061,3 +2061,185 @@ When Caridad's letter decides a capture and it was found (`caridad_carta_hallada
 - **GIVEN** a solo player carrying the letter Caridad gave
 - **WHEN** the scene plays
 - **THEN** the player answers that she gave it, as before
+
+### Requirement: The American capture
+A whole party the American cutter takes SHALL play `beat_captura_us` instead of `la_captura`: Lieutenant Delgado gives water and food, reads the rule and hands the party to Rodríguez. Its outcome SHALL raise every player's thirst and hunger meters, set `captura_previa`, take no fire source and land the party on the island before. No plea is offered. The next capture is Rodríguez's own again.
+
+#### Scenario: Solo, taken and fed
+- **GIVEN** one offline player with thirst and hunger at 20, rammed by the American cutter
+- **WHEN** the scene ends
+- **THEN** both meters are at least 45 and they stand on the island before
+
+#### Scenario: The car
+- **GIVEN** a party taken with the almendrón aboard
+- **WHEN** the outcome plays
+- **THEN** the lieutenant says it was sunk, and `almendron_hundido` is set
+
+### Requirement: Las cartas de la Yuma
+*Las cartas de la Yuma* SHALL be a handwritten found text of five pages read all in order: four letters from Oda in Hialeah to her brother Nano (January, May, August, November) and the one he wrote on the back and never sent. First names only, nobody real, Spanish first; each page SHALL fit the note card in both languages. Only the drowned man has them. The same with one player offline.
+
+#### Scenario: A lone player reads them
+- **GIVEN** one offline player at 42 Ánimo with the letters in their bag
+- **WHEN** they read them twice
+- **THEN** the five pages open in order each time, they still have the letters, and they are at 52 Ánimo
+
+### Requirement: Yusnavy at the bird colony
+Yusnavy SHALL also stand on the rocky key when the party lands there before he has stood anywhere else that run and while fewer than three companions have stood: on the free rock or cliff cell nearest the bird colony that a player can walk to, or near the landing on the quarry look, which has no colony. Where the companion lot places him is unchanged. Solo: one player meets him and he joins.
+
+#### Scenario: Solo, by the colony
+- **GIVEN** one offline player in a run whose companion lot did not pick Yusnavy
+- **WHEN** the party lands on the rocky key as island 4
+- **THEN** Yusnavy stands on rock or cliff by the colony, and a talk has him join
+
+#### Scenario: Met on the reef first
+- **GIVEN** a run in which he stood on an earlier island
+- **WHEN** the party lands on the rocky key
+- **THEN** he does not stand there
+
+### Requirement: Tomás by the hull
+El Viejo Tomás SHALL also stand beside the freighter's hull on the shipwreck reef when the party lands there before he has stood anywhere else that run and while fewer than three companions have stood. There his greeting SHALL open with a line about the ship; anywhere else it plays as before. Where the companion lot places him is unchanged. Solo: one player meets him and he joins.
+
+#### Scenario: Solo, by the hull
+- **GIVEN** one offline player in a run whose companion lot did not pick Tomás
+- **WHEN** the party lands on the shipwreck reef as island 5
+- **THEN** he stands beside the hull, his greeting opens with the ship, and a talk has him join
+
+#### Scenario: Three companions already
+- **GIVEN** a run in which three companions have stood
+- **WHEN** the party lands on the shipwreck reef
+- **THEN** he does not stand there
+
+### Requirement: A rolled chance
+An NPC spawn rule marked `rolled` SHALL place its NPC only when a draw from the run seed, the NPC's id and the island's number falls under the rule's `chance`; the same run and island always give the same answer. A rule not marked places whenever it matches. Solo: the same.
+
+#### Scenario: Half the runs
+- **GIVEN** the rule of *La señora del cayo* with chance 0.5
+- **WHEN** 400 run seeds are asked, each twice
+- **THEN** about half place her, and each seed answers the same both times
+
+### Requirement: La señora del cayo
+On half the runs she SHALL stand by a palm on island 1. Her talk SHALL end with the stories the party has not told her yet, of three: the barrio, why they leave, who stays. Telling one gives the teller one cup of rain water and her answer, and hides it for the whole party for the run. With all three told she only chats. With exactly 1 player, offline, that player may tell all three.
+
+#### Scenario: Solo, three stories
+- **GIVEN** one offline player at her palm
+- **WHEN** they tell the three stories
+- **THEN** they hold three cups of rain water, none can be told again, and her next talk offers none
+
+### Requirement: The people of the tour boat
+On the mangrove key in its standard look, *Yamilé*, *Suset* and *El turista* SHALL stand near the sunk tour boat, on beach, hammock or the edge of the roots, each on their own cell; on the river mouth none does. Yamilé asks for one tarp and pays by showing the key (escape-routes "Someone who shows the ways out", ui-shell "Someone drew you the island"). The tourist asks for one coconut and pays every player of the session 12 Ánimo, once a run. Suset asks for nothing. Solo: the same favours with 1 player.
+
+#### Scenario: Solo, one bar
+- **GIVEN** one offline player who has met the tourist and carries two coconuts
+- **WHEN** they talk to him twice
+- **THEN** the first coconut buys 12 Ánimo and the second stays in the bag
+
+#### Scenario: The river mouth
+- **GIVEN** one offline player on the river mouth
+- **WHEN** the island is loaded
+- **THEN** none of the three stands on it
+
+### Requirement: The last found texts
+Four handwritten texts SHALL be found once a run each and read as every found text is: *La libreta de Ramón* beside his traps, the mangrove's old camp or the flotsam line, from island 3; *La lista* by the lighthouse tower; *El menú de la lancha* by the tour boat; and *La libreta de Yunior*, which he gives to the player who charges his phone. The list and the menu are read whole; the others one page a read. None SHALL lie on or next to a standing person's cell. Solo: the same with 1 player.
+
+#### Scenario: Solo, the list
+- **GIVEN** one offline player on the lighthouse key
+- **WHEN** they pick up *La lista* by the tower and read it
+- **THEN** its pages show in order and they gain 10 Ánimo, once a run
+
+#### Scenario: Yunior's thanks
+- **GIVEN** one offline player with Yunior along and a solar charger
+- **WHEN** they give him the charger
+- **THEN** his school notebook is in their bag, or at his feet when it does not fit
+
+### Requirement: The smugglers
+A standing NPC with a smugglers file SHALL be the crew of a go-fast boat. Whether they turn up SHALL be one roll from the run seed and their id at the file's chance; on a run where they do not, they are never stood. They stand on a beach of a far island and SHALL be shown, with their talk point, only in the file's ashore phases (night); in other phases every peer hides them. The first time they see a visible player within the file's sight (never a hidden player or one under water), or when a player talks to them first, the island's roll SHALL decide the deal or the robbery at the file's deal chance, except that a party with a living player of one of the file's deal backgrounds, or one of its deal companions joined, always gets the deal. They leave on every peer, with a notice, once they have been paid, have robbed or lost everyone they saw, or at dawn after being seen, and are not stood on that island again that run. One offline player meets them exactly as four do.
+
+#### Scenario: By day nobody stands there
+- **GIVEN** one offline player on the island where the smugglers were stood, at midday
+- **WHEN** the host steps them
+- **THEN** their figure is hidden, their talk point is off and they have seen nobody
+
+#### Scenario: A hidden player is never seen
+- **GIVEN** the same player hidden 3 tiles from them at night
+- **WHEN** the host steps them for 12 s
+- **THEN** they are ashore and have still seen nobody, and at dawn nothing has been taken
+
+#### Scenario: A Músico always gets the deal
+- **GIVEN** a solo Músico seen by them on an island whose roll says robbery
+- **WHEN** the host steps them
+- **THEN** tonight is the deal
+
+### Requirement: The smugglers' deal
+On the deal they SHALL call it. A player carrying something who talks to them hears the offer and is then offered "Pagar el viaje"; their next talk pays: the host SHALL take every unit the player carries except keepsakes and secret things, set the run's tow flag and the dealt flag, and they shove off. The next crossing SHALL be towed by the boatman's tow rule with the smugglers file's cut, once. A player carrying nothing hears that they have nothing to pay with and is offered no payment.
+
+#### Scenario: Solo pays for the ride
+- **GIVEN** one offline player carrying 3 coconuts, 2 ropes and a keepsake, who has heard the offer
+- **WHEN** they hold interact on them again
+- **THEN** the coconuts and ropes are gone, the keepsake stays, the tow flag is set and the smugglers leave
+
+#### Scenario: The ride cuts the next crossing
+- **GIVEN** the tow flag set by the smugglers
+- **WHEN** the next crossing's plan is made
+- **THEN** its length is cut by the smugglers' share and the flag is spent
+
+### Requirement: The smugglers' robbery
+On the robbery they SHALL call it and mark every player they saw for the file's robbery time. When a mark runs out and that player is still within the file's run reach, the host SHALL take every unit the player carries except keepsakes and secret things. A player beyond the run reach before then keeps everything and the mark ends. Once no mark is left they shove off. Nobody is hurt; talking to them does not stop it.
+
+#### Scenario: Solo is robbed
+- **GIVEN** one offline player 3 tiles from them carrying 3 coconuts, 2 ropes and a keepsake, on a robbery night
+- **WHEN** the robbery time passes with the player still there
+- **THEN** 5 units are gone, the keepsake stays, the player is alive and the smugglers leave
+
+#### Scenario: Solo runs and keeps it all
+- **GIVEN** the same player, marked
+- **WHEN** they get beyond 8 tiles before the robbery falls
+- **THEN** they keep everything, nothing is robbed and the smugglers leave
+
+### Requirement: The bottle of notes
+*Una botella con papeles* (`bottle_note`) SHALL be a handwritten found text of four papers read one at a time, the next unread each read and the first again after the last: a joke about the ninety miles, a cousin the current carried past Florida to Carolina, a packing list for the raft and a curse at the current (with a clean version for "Sin malas palabras"). The papers name no one and give no year, and each fits the sign-note card in both languages. One bottle lies beside the flotsam line of the first generated island the party reaches, once a run. The same with one player offline.
+
+#### Scenario: Paper after paper
+- **GIVEN** one offline player at morale 40 on the first generated island of a run, beside its flotsam line
+- **WHEN** they pick up the bottle and read it twice
+- **THEN** the first read opens the ninety-miles paper, the second the Carolina paper, and their morale is 50
+
+#### Scenario: One bottle a run
+- **GIVEN** a run that found the bottle beside the flotsam line on island 3
+- **WHEN** the party lands on another island with a flotsam line
+- **THEN** no bottle lies beside it
+
+#### Scenario: Clean words
+- **GIVEN** one offline player with "Sin malas palabras" on
+- **WHEN** they read the paper that curses the current
+- **THEN** the card shows its clean version, with no swearing
+
+### Requirement: Una persona es una persona
+Solo is a first-class mode, so the game's Spanish SHALL speak to the player as one person: *tú*, and Caridad's *usted*. This covers what the people of the cays and the companions say, the HUD's notices, the crossing's lines and every description. A line SHALL say *ustedes* only in a variant for a party of two or more (`PLAYERS_AT_LEAST`), when it truly speaks to several (El Chino signing off to his listeners, a balsero shouting to his own people), or when it is official (a loudhailer, a radio station). In co-op each player reads or hears the line as said to them, so the same words serve one player and four. With exactly 1 player, offline, no line speaks to a crowd.
+
+#### Scenario: Solo, what a lone player hears
+- **GIVEN** every line of every talk, less those in a state or a line for a party of two or more
+- **WHEN** they are read in Spanish, the clean variants included
+- **THEN** none says *ustedes* or gives an order to several, except the lines that do speak to several
+
+#### Scenario: Solo, the notices
+- **GIVEN** one offline player who sees the drone, ties the family's boat and gets a reading from the GPS
+- **WHEN** each notice shows
+- **THEN** it asks "¿Lo saludas o te escondes?", says "el marido de Rosita te saca de aquí" and "ya sabes dónde 'tás"
+
+#### Scenario: Caridad, one teacher to another
+- **GIVEN** one offline player whose background is *Maestro*, alone, holding the two drums
+- **WHEN** they hand them to Caridad
+- **THEN** she gives the medal "de maestra a maestro", and speaks of nobody else's teacher
+
+### Requirement: Out of the hurricane's sea
+On an island where a hurricane comes, nobody SHALL be placed on ground its sea will cover: no standing NPC, nor a balseros camp's mates, pile or raft. From the warning until it passes, a camp that sees a player calls the storm out instead of its hail, *los otros balseros* and *los del motor* greet and chat about it (before, during and after), and no mate walks out while it blows. Other islands place their people as before. The same for one offline player as for four.
+
+#### Scenario: Solo is warned by the camp
+- **GIVEN** one offline player landing on the storm cay with a camp on it
+- **WHEN** the camp first sees them
+- **THEN** it calls "¡Eh, familia! ¡Viene un ciclón! ¡Busca techo!", and everybody and everything of it stands above the third step of the sea
+
+#### Scenario: Nobody goes for coconuts in it
+- **GIVEN** the hurricane blowing by day
+- **WHEN** a mate's next trip is due
+- **THEN** nobody walks out until it has passed

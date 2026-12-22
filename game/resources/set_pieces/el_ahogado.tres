@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="PackedScene" path="res://scenes/art/ahogado_look.tscn" id="5_look"]
+
+[sub_resource type="Resource" id="Effect_letters"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"cartas_de_la_yuma"
+
+[sub_resource type="Resource" id="Condition_yunior"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"companion_yunior_alive"
+
+[sub_resource type="Resource" id="Condition_watch_not_found"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"found_page:reloj_del_tio"
+negate = true
+
+[sub_resource type="Resource" id="Effect_watch"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"reloj_del_tio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_yunior"), SubResource("Condition_watch_not_found")])
+
+[sub_resource type="Resource" id="Effect_watch_given"]
+script = ExtResource("3_effect")
+kind = 13
+ref_id = &"found_page:reloj_del_tio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_yunior")])
+
+[sub_resource type="Resource" id="Effect_stones"]
+script = ExtResource("3_effect")
+meter = 4
+amount = -20.0
+
+[sub_resource type="Resource" id="Effect_peace"]
+script = ExtResource("3_effect")
+meter = 5
+target = 3
+amount = 12.0
+radius_tiles = 10.0
+
+[sub_resource type="Resource" id="Effect_shame"]
+script = ExtResource("3_effect")
+meter = 5
+target = 3
+amount = -8.0
+radius_tiles = 10.0
+
+[sub_resource type="Resource" id="Condition_strength"]
+script = ExtResource("4_condition")
+kind = 18
+scope = 0
+meter = 4
+amount = 25.0
+
+[sub_resource type="Resource" id="Choice_enterrar"]
+script = ExtResource("2_choice")
+id = &"enterrar"
+label_es = "Cubrirlo con piedras: hora y media, y te cuesta Energía"
+label_en = "Cover him with stones: an hour and a half, costs Energy"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_stones"), SubResource("Effect_letters"), SubResource("Effect_watch"), SubResource("Effect_watch_given"), SubResource("Effect_peace")])
+needs = Array[ExtResource("4_condition")]([SubResource("Condition_strength")])
+after_s = 45.0
+refusal_es = "Pa' cargar piedras hacen falta fuerzas. Descansa primero."
+refusal_en = "Hauling stones takes strength. Rest first."
+waiting_es = "Piedra no falta. Es un rato: el que esté aquí al final pone la última."
+waiting_en = "There's no lack of stones. It takes a while: whoever's here at the end lays the last one."
+ready_es = "Falta la última piedra del ahogado."
+ready_en = "The drowned man is one stone short."
+outcome_es = "Piedras, dos tablas en cruz y la gorra arriba. Nadie sabía rezar completo. Las cartas siguen viaje."
+outcome_en = "Stones, two planks for a cross and his cap on top. Nobody knew a whole prayer. The letters travel on."
+
+[sub_resource type="Resource" id="Choice_registrar"]
+script = ExtResource("2_choice")
+id = &"registrar"
+label_es = "Sacarle el paquete y seguir"
+label_en = "Take the packet and go on"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_letters"), SubResource("Effect_watch"), SubResource("Effect_watch_given"), SubResource("Effect_shame")])
+outcome_es = "El paquete 'taba seco. Él se quedó ahí, amarrao, de cara al norte. Nadie dijo na'."
+outcome_en = "The packet was dry. He stayed there, lashed down, facing north. Nobody said a word."
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Un hombre amarrao a lo que quedó de su balsa. El mar lo trajo hace días. En el bolsillo lleva un paquete de nailon."
+description_en = "A man lashed to what's left of his raft. The sea brought him days ago. There's a plastic packet in his pocket."
+chain_ids = Array[StringName]([&"wreck_freighter"])
+scene = ExtResource("5_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_enterrar"), SubResource("Choice_registrar")])
+party_radius_tiles = 5.0
+id = &"el_ahogado"
+name_es = "El ahogado"
+name_en = "The drowned man"

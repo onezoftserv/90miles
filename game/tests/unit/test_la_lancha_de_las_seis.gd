@@ -178,7 +178,7 @@ func test_its_loop_is_the_day_at_any_experiencia() -> void:
 func test_the_report_has_its_line_and_its_words() -> void:
 	var words := HudText.load_default()
 	assert_string_contains(words.flag_line(FLAG, "es"), "La lancha de las seis siguió de largo")
-	assert_string_contains(words.flag_line(FLAG, "es"), "el guardacostas los va a estar esperando")
+	assert_string_contains(words.flag_line(FLAG, "es"), "el guardacostas te va a estar esperando")
 	assert_string_contains(words.flag_line(FLAG, "en"), "The six o'clock launch went on by")
 	var data := _data()
 	assert_eq(data.name_es, "La lancha de las seis")

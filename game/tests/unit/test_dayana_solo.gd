@@ -104,6 +104,7 @@ func test_solo_meets_splints_rests_and_lands_with_her() -> void:
 	assert_gt(her_island, 2, "a reef cay")
 	var standing := NpcKeeper.of(shell.session).body_of(DAYANA)
 	assert_not_null(standing, "the lot stood her on island %d" % her_island)
+	var standing_at: Vector2 = standing.position
 	var dayana := await _join(body)
 	# Meet and join.
 	assert_not_null(dayana, "one talk and she joins")
@@ -113,6 +114,13 @@ func test_solo_meets_splints_rests_and_lands_with_her() -> void:
 	var talk := NpcKeeper.of(shell.session)
 	assert_eq(talk.last_heard[0], &"dayana_greet_1", "the lone player hears her")
 	assert_true(talk.last_heard.has(&"dayana_join_1"))
+	# lo-que-si-hay: the aloe her deal asks for grows near her (a reef has none of its own).
+	var aloes: Array[WorldItem] = []
+	for node: Node in shell.session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and item.item_id == &"aloe" and item.position.distance_to(standing_at) <= 15.0 * PlayerBody.TILE_SIZE:
+			aloes.append(item)
+	assert_eq(aloes.size(), 1, "one aloe, a short walk from her")
 	assert_true(shell.session.run_record.has_flag(&"companion_dayana_alive"))
 	var state := CompanionState.of_node(dayana)
 	assert_eq(state.statuses, [&"tobillo"] as Array[StringName], "her body shows the ankle")

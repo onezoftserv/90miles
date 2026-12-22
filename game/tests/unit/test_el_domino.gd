@@ -678,7 +678,7 @@ func test_after_a_full_game_with_nothing_left_out_the_crabs_find_nothing() -> vo
 	_dawn()
 	assert_eq(night.eaten, 0)
 	assert_eq(night.said, [DominoNight.NO_FEAST_LINE] as Array[StringName])
-	assert_eq(words.line(DominoNight.NO_FEAST_LINE), "Los cangrejos rondaron la mesa to' la noche, pero no encontraron na' destapa'o.")
+	assert_eq(words.line(DominoNight.NO_FEAST_LINE), "Los cangrejos rondaron la mesa to' la noche, pero no encontraron na' destapao.")
 
 
 # --- the use ----------------------------------------------------------------------------------------------

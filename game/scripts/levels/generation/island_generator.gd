@@ -11,7 +11,8 @@ extends RefCounted
 ## Layout rule -> painter (a class with a static `paint`). A new chain with an existing painter is
 ## data only. el-faro: the lighthouse key is the reef's painter with its own numbers (a short, wide
 ## spine: a compact oval), so its rule names the same painter. el-carguero: the shipwreck reef is the reef
-## painter too, a long rocky key with the freighter hull aground on it. el-manglar: the mangrove maze has its own.
+## painter too, a long rocky key with the freighter hull aground on it; el-casco-por-dentro: her painter
+## moves that key west and lays the hull across its east end. el-manglar: the mangrove maze has its own.
 ## la-piedra: so do the rocky key's bird cliffs. las-noventa-millas: and the final bar its own. la-boya:
 ## and the buoy (a chain variant's override of the final bar's rule). la-desembocadura: and the river
 ## mouth (the mangrove's variant). el-hoyo-azul: and the blue hole (the reef's variant: the reef's
@@ -20,7 +21,7 @@ extends RefCounted
 const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.REEF_RING: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
 	ChainData.LayoutRule.LIGHTHOUSE_ISLAND: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
-	ChainData.LayoutRule.FREIGHTER: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
+	ChainData.LayoutRule.FREIGHTER: preload("res://scripts/levels/generation/freighter_painter.gd"),
 	ChainData.LayoutRule.MANGROVE_MAZE: preload("res://scripts/levels/generation/mangrove_maze_painter.gd"),
 	ChainData.LayoutRule.BIRD_CLIFFS: preload("res://scripts/levels/generation/rock_colony_painter.gd"),
 	ChainData.LayoutRule.TIDAL_SANDBAR: preload("res://scripts/levels/generation/final_bar_painter.gd"),

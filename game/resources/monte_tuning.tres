@@ -1,9 +1,37 @@
 [gd_resource type="Resource" script_class="MonteTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/monte_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/audio/place_bed.gd" id="2_bed"]
+
+[sub_resource type="Resource" id="Bed_manglar"]
+script = ExtResource("2_bed")
+id = &"manglar"
+terrains = Array[int]([5])
+near_tiles = 1.0
+far_tiles = 7.0
+day_level = 1.0
+night_level = 0.45
+
+[sub_resource type="Resource" id="Bed_ranas"]
+script = ExtResource("2_bed")
+id = &"ranas"
+terrains = Array[int]([5, 9])
+near_tiles = 1.0
+far_tiles = 10.0
+day_level = 0.0
+night_level = 0.8
+
+[sub_resource type="Resource" id="Bed_rompiente"]
+script = ExtResource("2_bed")
+id = &"rompiente"
+terrains = Array[int]([13])
+near_tiles = 2.0
+far_tiles = 12.0
+of_the_sea = true
 
 [resource]
 script = ExtResource("1_tuning")
+beds = Array[ExtResource("2_bed")]([SubResource("Bed_manglar"), SubResource("Bed_ranas"), SubResource("Bed_rompiente")])
 surf_id = &"surf"
 monte_id = &"monte"
 lagoon_id = &"laguna"

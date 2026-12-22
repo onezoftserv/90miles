@@ -58,7 +58,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_down"
 speaker_id = &"narrator"
 text_es = "La balsa toca fondo y nadie se tira primero: se bajan juntos, agarrados de los hombros, como en la cola del pan."
-text_en = "The raft touches bottom and nobody jumps first: you climb down together, holding each other's shoulders, like in the bread queue."
+text_en = "The raft touches bottom and nobody jumps first: you climb down together, holding each other's shoulders, like in the bread line."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_down_boat"]
@@ -66,7 +66,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_down_boat"
 speaker_id = &"narrator"
 text_es = "El bote se arrima a la orilla y nadie se tira primero: se bajan juntos, agarrados de los hombros, como en la cola del pan."
-text_en = "The boat noses up to the shore and nobody jumps first: you climb down together, holding each other's shoulders, like in the bread queue."
+text_en = "The boat noses up to the shore and nobody jumps first: you climb down together, holding each other's shoulders, like in the bread line."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_down_turtle"]
@@ -74,7 +74,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_down_turtle"
 speaker_id = &"narrator"
 text_es = "La Vieja toca fondo y se sacude la gente de encima. Nadie se suelta primero: se bajan juntos, agarrados de los hombros, como en la cola del pan."
-text_en = "La Vieja touches bottom and shakes the people off her back. Nobody lets go first: you climb off together, holding each other's shoulders, like in the bread queue."
+text_en = "La Vieja touches bottom and shakes the people off her back. Nobody lets go first: you climb off together, holding each other's shoulders, like in the bread line."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_down_swimmers"]
@@ -82,7 +82,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_down_swimmers"
 speaker_id = &"narrator"
 text_es = "Llegan nadando, con unos brazos que ya no son de ellos. Nadie sale primero: salen juntos, agarrados de los hombros, como en la cola del pan."
-text_en = "You arrive swimming, on arms that aren't yours anymore. Nobody gets out first: you walk out together, holding each other's shoulders, like in the bread queue."
+text_en = "You arrive swimming, on arms that aren't yours anymore. Nobody gets out first: you walk out together, holding each other's shoulders, like in the bread line."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_down_dolphin_pod"]
@@ -90,7 +90,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_down_dolphin_pod"
 speaker_id = &"narrator"
 text_es = "Los delfines los dejan donde el agua da por la cintura y siguen de largo, jugando. Salen juntos, agarrados de los hombros, como en la cola del pan."
-text_en = "The dolphins leave you where the water is waist-deep and carry on, playing. You wade out together, holding each other's shoulders, like in the bread queue."
+text_en = "The dolphins leave you where the water is waist-deep and carry on, playing. You wade out together, holding each other's shoulders, like in the bread line."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_down_any"]
@@ -98,7 +98,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_down_any"
 speaker_id = &"narrator"
 text_es = "Tocan tierra y nadie se baja primero: se bajan juntos, agarrados de los hombros, como en la cola del pan."
-text_en = "You touch land and nobody gets off first: you get off together, holding each other's shoulders, like in the bread queue."
+text_en = "You touch land and nobody gets off first: you get off together, holding each other's shoulders, like in the bread line."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_wave"]
@@ -158,7 +158,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_epilogue_pilote"
 speaker_id = &"narrator"
 text_es = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "We're on the sand. Now the other queue starts: the one for papers."
+text_en = "We're on the sand. Now the other line starts: the one for papers."
 emotion = 0
 
 [sub_resource type="Resource" id="Cond_trato"]
@@ -210,10 +210,22 @@ script = ExtResource("2_ds")
 state = &"vessel_any"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_down_any")])
 
+[sub_resource type="Resource" id="Line_hint"]
+script = ExtResource("3_dl")
+id = &"ending_todos_hint"
+speaker_id = &"narrator"
+text_es = "Llega con to' los que conociste en el camino, sin perder a nadie."
+text_en = "Land with everyone you met on the way, without losing anybody."
+
+[sub_resource type="Resource" id="State_hint"]
+script = ExtResource("2_ds")
+state = &"hint"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Todos"
 kind = 2
 ending = 0
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_hint")])
 id = &"ending_todos"

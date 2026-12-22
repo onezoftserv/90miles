@@ -15,6 +15,8 @@ extends NpcRole
 ## - Every peer: the pile shows the trade's stock, so nothing more is sent for it.
 ## - la-balsa-del-motor: a group may have its raft beside it, broken until its favour is done, not trade,
 ##   and argue: its people call its lines out in turn while a player is near (`bicker`).
+## - los-de-la-duna: where a hurricane comes, the camp stands above its sea, they call the storm out
+##   instead of their hail, and no mate walks out while it blows.
 ## Solo is the same: one player trades, helps or robs, and nothing is sent.
 
 ## Every peer: group `npc_id` stands with its mates and its pile.
@@ -28,6 +30,7 @@ const NODE_NAME: StringName = &"Balseros"
 ## Their dialogue states.
 const ROBBED_TALK: StringName = &"robbed_talk"
 const CALL_HAIL: StringName = &"call_hail"
+const CALL_STORM: StringName = &"call_storm"
 const CALL_THIEVES: StringName = &"call_thieves"
 const CALL_ROBBED: StringName = &"call_robbed"
 const ROBBED_NOTICE: StringName = &"robbed_notice"
@@ -197,7 +200,7 @@ func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 	camp.pile = centre
 	var built: IslandLayout = keeper.travel.island.built
 	var spots: Array[Vector2] = []
-	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken()):
+	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken() + keeper.sea_takes() + keeper.finds_take()):
 		var spot: Vector2 = IslandLayout.cell_center(cell)
 		if spot.distance_to(centre) <= data.camp_tiles * IslandLayout.TILE:
 			spots.append(spot)
@@ -338,6 +341,7 @@ func _physics_process(delta: float) -> void:
 
 ## Host: one step of every group on the island the party is on.
 func step(delta: float) -> void:
+	var storm := HurricaneKeeper.of(session())
 	for id: StringName in _camps:
 		var data := balseros_of(id)
 		var body := keeper.body_of(id)
@@ -346,11 +350,12 @@ func step(delta: float) -> void:
 		var camp := _camps[id]
 		if not camp.hailed and not NpcSight.seen(session(), body.global_position, data.sight_tiles).is_empty():
 			camp.hailed = true
-			keeper.call_out.rpc(String(id), String(CALL_THIEVES if was_robbed(id) else CALL_HAIL), camp.index)
+			var hail: StringName = CALL_STORM if storm != null and storm.sea_closed() else CALL_HAIL
+			keeper.call_out.rpc(String(id), String(CALL_THIEVES if was_robbed(id) else hail), camp.index)
 		_step_argument(id, data, camp, body, delta)
 		if camp.trip != null:
 			_step_trip(id, data, camp, delta)
-		elif not camp.looks.is_empty() and data.gather_phases.has(sky().clock.phase()):
+		elif not camp.looks.is_empty() and not (storm != null and storm.is_blowing()) and data.gather_phases.has(sky().clock.phase()):
 			camp.wait_s -= delta
 			if camp.wait_s <= 0.0:
 				camp.wait_s = data.gather_every_s
@@ -590,7 +595,7 @@ func tell_robbed(npc_id: String) -> void:
 		return
 	last_notice = keeper.talk_of(id).form_text(ROBBED_NOTICE, CoopSession.locale_of(session()))
 	if not last_notice.is_empty() and is_instance_valid(_hud) and _hud.notice != null:
-		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 
 static func _packed(ids: Array[StringName]) -> PackedStringArray:

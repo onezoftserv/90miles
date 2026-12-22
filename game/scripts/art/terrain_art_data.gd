@@ -40,14 +40,17 @@ const STANDARD_PATH: String = "res://assets/art/terrain/terrain_art.tres"
 ## Per layer, a weight for each pick (art-terrain-polish D4): a cell takes pick i with weight i
 ## over their sum, by its hash. A layer with no entry picks evenly.
 @export var variant_weights: Dictionary[StringName, PackedInt32Array]
-## Per `plain.png` row, how many full-tile variants follow its full tile (columns 16 and after).
-## An inland whole tile takes the full tile or one of them; a row with none has no entry.
-@export var plain_variants: Dictionary[int, int]
 ## art-rampas: the layers whose sheets hold the eight 45° slope pieces, and the first of their two
 ## rows. Piece k (0 to 3: the land corner NW, NE, SW, SE; 4 to 7: the water corner, same order) is
 ## at column k % 4, row slope_row + k / 4. A layer with none keeps its square corners.
 @export var slope_layers: Array[StringName] = []
 @export var slope_row: int
+## monte-adentro: how the inside of some grounds is drawn, one entry a ground at most; a ground with
+## none keeps its layer's full tile.
+@export var inland: Array[InlandLook] = []
+## monte-adentro: the trees, shrubs and low plants of each ground, the first look that takes a cell
+## keeping it.
+@export var growth: Array[GrowthLook] = []
 ## The depth-mask step of each water kind: deep, shallows and brackish all differ.
 @export var depth_steps: Dictionary[DataEnums.Terrain, int]
 ## What a land cell with no water beside it holds in the depth mask (its sea is never seen).
@@ -56,3 +59,20 @@ const STANDARD_PATH: String = "res://assets/art/terrain/terrain_art.tres"
 
 static func standard() -> TerrainArtData:
 	return load(STANDARD_PATH) as TerrainArtData
+
+
+## The inland look of `kind`, or null.
+func inland_of(kind: DataEnums.Terrain) -> InlandLook:
+	for look: InlandLook in inland:
+		if look.terrain == kind:
+			return look
+	return null
+
+
+## The sheet that stands before a body on a tile of `source`: an inland look's front, else `sheet`, the
+## tile's own.
+func front_sheet(source: int, sheet: Texture2D) -> Texture2D:
+	for look: InlandLook in inland:
+		if look.source == source and look.front != null:
+			return look.front
+	return sheet

@@ -22,6 +22,28 @@ env:
   GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
 
 jobs:
+  # A pull request that changes documents alone (docs/, openspec/, tasks/, the Markdown at the top) skips the
+  # unit tests and the co-op run: nothing they load has changed. It still gets the job below it. A
+  # push to main always runs everything, so main's newest code is tested even when the commit after
+  # it only touched documents and replaced its waiting run.
+  changes:
+    name: What changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.changed.outputs.full }}
+    steps:
+      # The pull request's merge commit and its first parent, the base branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Are they all documents?
+        id: changed
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 -I tools/ci/changed.py --base "$BASE" >> "$GITHUB_OUTPUT"
+
   # The import, the smoke run, the tool tests and the headless launches. The unit tests run in the
   # `gut` job's shards beside it, and "Godot headless checks" below passes only when both do.
   godot:
@@ -102,9 +124,20 @@ jobs:
       - name: Audio tool tests (Python)
         run: python3 -I -m unittest discover -s tools/audio -p 'test_*.py'
 
-      # The GUT shards' splitter (job `gut` below): offline, standard library only.
+      # Each pull request's entry for TASKS.md sits in a file of its own under tasks/.
+      - name: Task entries
+        run: |
+          python3 -I -m unittest discover -s tools -p 'test_tasks.py'
+          python3 -I tools/tasks.py check
+
+      # The unit tests' runner (job `gut` below): offline, standard library only.
       - name: CI tool tests (Python)
         run: python3 -I -m unittest discover -s tools/ci -p 'test_*.py'
+
+      # tools/build makes and plays the copy of the game for a friend (build.yml, by hand). Its tests
+      # need neither Godot nor the network, and hold that workflow to this one's Godot.
+      - name: Build tool tests (Python)
+        run: python3 -I -m unittest discover -s tools/build -p 'test_*.py'
 
       # Runs the real game loop (autoloads first, then the main scene) to catch runtime errors in
       # autoloads and scenes outside the smoke script, and resource leaks reported at exit.
@@ -120,25 +153,25 @@ jobs:
             echo "::error::errors while running the game"; exit 1
           fi
 
-  # The unit tests, split into shards that run side by side: tools/ci/gut_shard.py puts each test
-  # script .gutconfig.json collects in the shard a hash of its path picks (so a new test file moves
-  # no other file to another shard), in name order, with the same settings and hooks; together they
-  # run every script once. The suite took about 16 minutes at 4,100 tests (2026-12-10) and 30 to 35
-  # at 4,900 (2026-12-12). On 2026-12-14 at 6,220 tests in 794 scripts it took 43 minutes on a fast
-  # runner, about 73 on most and over 90 on a slow one, so the single run passed its 4,200 s limit
-  # on main (94746303, 399483fe). Split in three, those logs give the longest shard about 16 minutes
-  # on a fast runner, 27 on most and 33 on a slow one. Add a number to `shard` when the slowest shard
-  # passes 35 minutes on most runs: the splitter reads the count from the matrix. A test that fails
-  # only in its shard leans on the script before it: make it stand alone (the overlay test after
-  # test_status_net, 2026-12-14).
+  # The unit tests, side by side: GUT runs one test after another on one core, so tools/ci/gut_run.py
+  # deals the test scripts .gutconfig.json collects into groups of about equal length and runs one
+  # Godot process a core on each of these runners; together they run every script once, with the same
+  # settings and hooks, and the job fails on any failure, crash, time-out or script that never ran.
+  # The suite: about 16 minutes at 4,100 tests (2026-12-10), 73 at 6,220 (2026-12-14, then split in
+  # three jobs of one process each), 67 at 982 scripts (2026-12-22, when the longest of the three took
+  # 18 to 39 minutes on one core of four; on all four, three jobs took 9 to 12 minutes). To rebalance
+  # the groups from fresh runs, see gut_run.py's --record. Every run shares the free plan's 20 jobs at
+  # once with the others, so use every core before adding a number to `shard` for another runner.
   gut:
     name: Unit tests (GUT ${{ matrix.shard }} of ${{ strategy.job-total }})
+    needs: changes
+    if: ${{ needs.changes.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -168,28 +201,33 @@ jobs:
           timeout 300 "$GODOT" --headless --path game --import > import-warmup.log 2>&1 || true
           timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
 
-      - name: Unit tests (GUT shard)
-        run: |
-          set -euo pipefail
-          python3 -I tools/ci/gut_shard.py --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --out "$RUNNER_TEMP/gut_shard.json"
-          timeout 3300 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gconfig="$RUNNER_TEMP/gut_shard.json" -gexit
+      - name: Unit tests (GUT, one process a core)
+        run: python3 -I tools/ci/gut_run.py --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --timeout 2400
 
   # The verdict under the check's old name: it passes only when the import, smoke and tool tests and
-  # every GUT shard passed, so a green "Godot headless checks" still means every headless check.
+  # every GUT shard passed, so a green "Godot headless checks" still means every headless check. The
+  # shards may be missing only when `changes` ran and said that the change is documents alone.
   headless:
     name: Godot headless checks
-    needs: [godot, gut]
+    needs: [changes, godot, gut]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Every headless check passed
         env:
+          CHANGES: ${{ needs.changes.result }}
+          FULL: ${{ needs.changes.outputs.full }}
           CHECKS: ${{ needs.godot.result }}
           GUT: ${{ needs.gut.result }}
         run: |
-          echo "import, smoke and tool tests: $CHECKS; unit tests, every shard: $GUT"
-          [ "$CHECKS" = success ] && [ "$GUT" = success ]
+          echo "what changed: $CHANGES (full run: $FULL); import, smoke and tool tests: $CHECKS; unit tests, every shard: $GUT"
+          [ "$CHANGES" = success ] && [ "$CHECKS" = success ] || exit 1
+          if [ "$FULL" = false ]; then
+            [ "$GUT" = skipped ]
+          else
+            [ "$GUT" = success ]
+          fi
 
   # coop-full-run, coop-party-run: a whole four-player run, a host and three clients as headless
   # processes over UDP on localhost (one joins late, one is killed and started again), comparing
@@ -197,6 +235,8 @@ jobs:
   # shards, so it adds no time to them.
   coop:
     name: Co-op full run (host + three clients)
+    needs: changes
+    if: ${{ needs.changes.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -228,7 +268,7 @@ jobs:
           timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
 
       - name: Four players play a whole run
-        run: COOP_PARTY=4 COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2300 tools/net/coop_full_run.sh --seed=1 --deadline=2200
+        run: COOP_PARTY=4 COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2300 tools/net/coop_full_run.sh --seed=1 --speed=2 --deadline=2200 --langs=es,en,es,en
 
       - name: Show the logs
         if: failure()

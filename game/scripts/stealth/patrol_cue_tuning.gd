@@ -26,14 +26,24 @@ const STANDARD_PATH: String = "res://resources/patrol_cue_tuning.tres"
 ## The sound bank ids of a step on land and of a stroke in the water.
 @export var land_cue_id: StringName = &""
 @export var water_cue_id: StringName = &""
+## los-pasos: the step's cue on each ground; a ground that is not here plays `land_cue_id`.
+@export var ground_cue_ids: Dictionary[DataEnums.Terrain, StringName] = {}
+## los-pasos: a step's level on land by the gait, in dB on top of its cue's bank level. No patrol hears
+## a step on land, so each stays under `loud_db`: the ripple and the stroke are the warnings.
+@export var walk_db: float = -6.0
+@export var run_db: float = -3.0
+@export var crouch_db: float = -12.0
+## los-pasos: every other step is the other foot, this much softer and at this pitch.
+@export var other_foot_db: float = -2.5
+@export var other_foot_pitch: float = 0.93
 ## Tiles walked, run or crawled per step, and swum per stroke.
 @export var stride_tiles: float = 0.9
 @export var stroke_tiles: float = 1.2
 ## Seconds between ripples while the player keeps still and still gives themselves away (floating).
 @export var still_ripple_s: float = 1.6
-## The cue's level, in dB on top of its bank level, for a movement no patrol picks up and for one
+## A stroke's level, in dB on top of its bank level, for a movement no patrol picks up and for one
 ## that carries as far as a noise the patrol answers (PatrolData.noise_alert_min_radius_tiles).
-@export var quiet_db: float = -18.0
+@export var quiet_db: float = -9.0
 @export var loud_db: float = 0.0
 ## The ripple: seconds it takes to grow from the feet to the reach, its line and its colour (it
 ## fades to nothing as it grows).
@@ -65,6 +75,22 @@ func step_pitch_scale(index: int) -> float:
 	return step_pitch[clampi(index, 0, step_pitch.size() - 1)]
 
 
+## los-pasos: the cue of a step on `ground`.
+func ground_cue(ground: DataEnums.Terrain) -> StringName:
+	return ground_cue_ids.get(ground, land_cue_id)
+
+
+## los-pasos: a step's level on land for `movement` and the foot it falls on.
+func ground_level_db(movement: MovementStep.Move, other_foot: bool) -> float:
+	var level: float = walk_db
+	match movement:
+		MovementStep.Move.RUN:
+			level = run_db
+		MovementStep.Move.CROUCH, MovementStep.Move.CRAWL:
+			level = crouch_db
+	return level + (other_foot_db if other_foot else 0.0)
+
+
 ## What is wrong with the numbers, one line each (none when they are sound).
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
@@ -81,4 +107,6 @@ func problems() -> PackedStringArray:
 		found.append("a stride, a stroke, the still ripple and the ring's time must be above 0")
 	if quiet_db >= loud_db:
 		found.append("quiet_db is not under loud_db")
+	if run_db > loud_db or walk_db >= run_db or crouch_db >= walk_db or other_foot_db > 0.0 or other_foot_pitch <= 0.0:
+		found.append("crouch, walk, run and loud must rise in that order, and the other foot is never louder")
 	return found

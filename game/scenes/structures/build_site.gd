@@ -17,12 +17,16 @@ signal completed(structure: Node)
 
 ## Every build site joins it, so the HUD and the host can find the unfinished ones.
 const GROUP: StringName = &"build_sites"
+## The recipe of the raft, the one thing built that lies long on the beach.
+const RAFT: StringName = &"raft"
 const STRUCTURE_PATH: String = "res://scenes/structures/%s.tscn"
 ## A synced site pushes its state to the clients each time progress moved this much (1/120 of
 ## the build; provisional).
 const PUSH_EVERY: float = 1.0 / 120.0
 ## Progress this close to a stage's end counts as at it.
 const STAGE_EPSILON: float = 0.000001
+## sin-apretar: how long a client may wait to hear what its press put in.
+const ANSWER_S: float = 0.5
 
 var recipe: RecipeData
 var climate: ClimateState = null
@@ -57,6 +61,14 @@ func _enter_tree() -> void:
 	add_to_group(GROUP)
 
 
+## lo-que-se-ve: the raft's site answers along the raft being built, not only at its cell.
+func reach_span(_point: Interactable) -> Vector2:
+	if recipe == null or recipe.id != RAFT:
+		return Vector2.ZERO
+	var session := CoopSession.of(self)
+	return Raft.length_from(session.terrain if session != null else TerrainQuery.new(), Vector2i((position / float(IslandLayout.TILE)).floor()))
+
+
 func _ready() -> void:
 	interactable.hold_time_s = 0.0
 	interactable.interacted.connect(_on_interacted)
@@ -83,7 +95,15 @@ func deposit(player: PlayerBody) -> int:
 		moved += taken.size()
 	if moved > 0:
 		_push_state()
-	return moved
+	return moved + _hand_in(player)
+
+
+# el-motor-al-lado: a heavy find the recipe still needs, lying by the site, goes in with `player`'s
+# press (HeavyLoads.hand_in); it is never in their inventory. Units put in.
+func _hand_in(player: PlayerBody) -> int:
+	var session := CoopSession.of(self)
+	var keeper: HeavyLoads = HeavyLoads.of(session) if session != null else null
+	return keeper.hand_in(self, player) if keeper != null else 0
 
 
 ## lo-pesao: one unit of the heavy find `id` that `_player` carried here goes in, when the recipe
@@ -271,6 +291,17 @@ func work_room() -> float:
 ## player has none (inventory-hud "Sin fuerzas").
 func needs_strength(player: PlayerBody) -> bool:
 	return recipe != null and recipe.work_energy_per_s > 0.0 and player != null and player.meters.energy <= SurvivalMeters.EMPTY_EPSILON
+
+
+## sin-apretar: whether `by`'s held press still works here: a staged site with work left in the stage it is
+## at, and strength to do it. The press itself puts in what the player carries, which a client hears
+## `ANSWER_S` later at most.
+func lasts_while_held(by: Node, held_s: float) -> bool:
+	if built or recipe == null or not recipe.is_staged():
+		return false
+	if needs_strength(by as PlayerBody) and recipe.exhausted_work_factor <= 0.0:
+		return false
+	return held_s < ANSWER_S or work_room() > STAGE_EPSILON
 
 
 ## Adds `fraction` of the build, never past `work_limit()`. Does nothing (false) while the inputs

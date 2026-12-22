@@ -67,7 +67,7 @@ When a run ends on land, by `devuelto` or by the party staying with the family o
 - **THEN** it is `se_quedaron`, not `el_nino`
 
 ### Requirement: Keepsakes
-Keepsakes SHALL be KeepsakeData item files. They SHALL open on this install's lifetime record in `user://perfil.cfg` at a run's end (first run finished, a shark killed, three raft crossings finished alive, getting up after going down, a coast guard capture, a landing), be chosen on the Recuerdos page of the title screen (at most 2, opened ones only), and ride in the bag from the run's start. In co-op each player brings their own: the client sends its choice and the host keeps keepsake files only, at most 2, no repeats, once a run. Every unlock SHALL be earnable by exactly one player offline.
+Keepsakes SHALL be KeepsakeData item files. They SHALL open on this install's lifetime record in `user://perfil.cfg` at a run's end (first run finished, a shark killed, three raft crossings finished alive, getting up after going down, a coast guard capture, a landing, the storm key reached, Yusnavy ashore on a landing, a landing as a Músico), be chosen on the Recuerdos page of the title screen (at most 2, opened ones only), and ride in the bag from the run's start. In co-op each player brings their own: the client sends its choice and the host keeps keepsake files only, at most 2, no repeats, once a run. Every unlock SHALL be earnable by exactly one player offline.
 
 #### Scenario: Choosing keepsakes
 - GIVEN a profile with three opened keepsakes
@@ -83,6 +83,16 @@ Keepsakes SHALL be KeepsakeData item files. They SHALL open on this install's li
 - GIVEN exactly one player offline with Foto de la familia and Medalla de la Caridad chosen
 - WHEN the run starts
 - THEN both are in the bag, Ánimo falls 30% slower, and the first time health reaches 0 the player stands up instead
+
+#### Scenario: What a landing opens
+- **GIVEN** exactly one player offline, a Músico, whose run lands with Yusnavy aboard alive
+- **WHEN** the run ends
+- **THEN** *Pelota firmada* and *Casete de son* are opened and the summary names them; the same run lost at sea opens neither
+
+#### Scenario: The storm key opens the piece of map
+- **GIVEN** a profile without *Pedazo de mapa*
+- **WHEN** a run that reached the storm key ends, however it ends
+- **THEN** *Pedazo de mapa* is opened
 
 ### Requirement: Difficulty baseline
 Run 1 SHALL use full difficulty: no drain reductions, full patrol rate, no tutorial beyond the intro.
@@ -159,7 +169,7 @@ At a run's end each peer SHALL keep in its profile (`user://perfil.cfg`): per sk
 - THEN the profile holds no map knowledge, route or hiding spot from the cay or the pieces
 
 ### Requirement: Experiencia points
-Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. The run summary SHALL name the points a run banked, say when the bank holds no more, and say nothing of points once every boost is bought. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
 #### Scenario: Bank cap
 - GIVEN a player with 9 banked points
@@ -181,13 +191,33 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - WHEN the run ends
 - THEN it banks 4 points: the cay is not an island reached
 
+#### Scenario: Nothing left to buy
+- **GIVEN** exactly one player offline who owns every rank of every boost
+- **WHEN** a run ends
+- **THEN** the summary has no line about points
+
 ### Requirement: NPC memory
-Important NPCs SHALL read carried trust and greet returning players differently (`returning: true` in the AI context; handwritten variants for minor NPCs).
+A person whose data says they remember (`remembers_across_runs`: Ramón, Caridad, Fefa, Mirta, Tito, El Loco, Rosita and Rodríguez) SHALL greet a player who met them in an earlier finished run with other lines than a stranger's; all but Rosita SHALL have a further set from the fourth such run on. The profile SHALL count the runs in which its player met each of them, once a run; for Rodríguez, being questioned by him is meeting him. The counts SHALL reach the host with the player's keepsakes, checked there, and each player SHALL be greeted by their own past; Rodríguez opens so when anyone he holds is known to him. A greeting that answers this run (a trip shared, the photo in hand, the hurricane, a colleague, the stolen dinghy, a second capture) SHALL come first. A known face's greeting SHALL still say what a player needs to know there, and none SHALL say how an earlier run ended. It changes words only: no price, favour or trust. In v2 the AI context of an important NPC SHALL include `returning: true` for such a player.
 
 #### Scenario: Returning player
-- GIVEN carried trust with an important NPC from a previous run
-- WHEN a player talks to that NPC in the new run
-- THEN the AI context includes `returning: true`
+- **GIVEN** a 1-player offline profile whose last run talked to Ramón twice
+- **WHEN** the next run's player first talks to him
+- **THEN** he greets them as a face he knows, and the profile counted one run
+
+#### Scenario: A party with one veteran
+- **GIVEN** a client who has met Ramón in two runs and a host who never has
+- **WHEN** each first talks to him
+- **THEN** the client is greeted as a known face and the host as a stranger
+
+#### Scenario: What happened this run
+- **GIVEN** a player he has met in five runs, who left the sandbar in his boat this run
+- **WHEN** they first talk to him on the reef
+- **THEN** he speaks of the trip
+
+#### Scenario: Caught in another run
+- **GIVEN** a lone player Rodríguez questioned in an earlier run
+- **WHEN** he first catches them in this one
+- **THEN** he opens with the face he has on a planilla, in the singular
 
 ### Requirement: Seeds and dailies
 Players SHALL be able to enter a seed; the daily run uses the UTC date. Seeded runs do not unlock keepsakes.
@@ -854,7 +884,7 @@ When the run is marked by Rodríguez's favour (`captura_trato`), each of the fiv
 - **THEN** neither line is on it
 
 ### Requirement: Run log
-Each install SHALL keep its last 8 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, and how the run ended. The Recuerdos page SHALL show the last 4. A malformed entry in the file SHALL be dropped, not shown. Solo and co-op log the same way; nothing is synced between peers.
+Each install SHALL keep its last 8 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, how the run ended, and the ending its player read, if any. A run with an ending SHALL be listed by the ending's name. The Recuerdos page SHALL show the last 4. A malformed entry in the file SHALL be dropped, not shown. Solo and co-op log the same way; nothing is synced between peers.
 
 #### Scenario: Solo run logged
 - GIVEN exactly one player offline
@@ -865,6 +895,11 @@ Each install SHALL keep its last 8 runs, newest first, in its profile: run numbe
 - GIVEN a profile with 8 logged runs
 - WHEN another run ends
 - THEN the profile still holds 8, and the oldest is gone
+
+#### Scenario: A landing is listed by its ending
+- **GIVEN** exactly one player offline whose fifth run landed alone on day 4
+- **WHEN** the Recuerdos page shows
+- **THEN** the Bitácora's first line reads "5 · Solo, día 4"
 
 ### Requirement: The between-runs layer is held to a measured band
 The run bot's table SHALL measure difficulty with a careful player who knows only what it has seen (`--policies=attentive --sight=11`), over run seeds 1 to 20, solo and with four players. With nothing carried between runs that player SHALL win 35% to 55% of runs; at Experiencia level 0 with every keepsake opened (the Medalla and the Nudo chosen), every skill carried to its cap and every boost at its top rank (`--meta=0`) it SHALL win at most 65%. The novice SHALL win at most 15% with nothing carried. The permanent layer is held to that band by these numbers: carried skill XP never lifts a skill past level 2 (`experiencia_tuning.tres` `carry_cap_level`), the Nudo del pescador cuts rock and debris damage to the raft by 15%, and Pomo de agua, Soga and Cuero curtido have one rank each (Aguante two, Chispa one). Experiencia levels themselves are not held to a win rate: a level is gained per lost run and two are lost per landing, so a player settles where they land about one run in three. With exactly 1 player the same holds.
@@ -953,10 +988,10 @@ Every ending scene SHALL hold a `wave` slot right after its title, which Tomás 
 - **THEN** Yusnavy's inning comes before El Chino's credits, and El Chino has the last word
 
 ### Requirement: The other balseros in the credits
-A run that did the other balseros' favour and never robbed them SHALL carry their line in the credits of every ending with an arrival; a run that robbed them SHALL carry another line in every ending's credits. One player's run reads them exactly as a party's does.
+A run that did the other balseros' favour and never robbed them SHALL carry their line in the credits of every ending but Devuelto, staying with the storm key's family included; a run that robbed them SHALL carry another line in every ending's credits. The balseros with the washing-machine motor SHALL follow the same rule with their own two lines. One player's run reads them exactly as a party's does.
 
 #### Scenario: Solo helped them
-- **GIVEN** one offline player whose run did the favour and arrived
+- **GIVEN** one offline player whose run did the favour and arrived, or stayed on the storm key
 - **WHEN** the credits are read
 - **THEN** the balseros' line of thanks is among them
 
@@ -966,7 +1001,7 @@ A run that did the other balseros' favour and never robbed them SHALL carry thei
 - **THEN** only the line of the robbery is read
 
 ### Requirement: The couple in the credits
-With the run flag `boda_en_el_cayo`, the credits of every ending, Devuelto included, SHALL have the couple's line, from the other balseros' own dialogue by an ending role.
+With the run flag `boda_en_el_cayo`, the credits of every ending, Devuelto and staying included, SHALL have the couple's line, from the other balseros' own dialogue by an ending role.
 
 #### Scenario: A solo ending after the wedding
 - **GIVEN** a run of one offline player who attended the wedding
@@ -987,7 +1022,7 @@ While `faro_prendido` is set, an ending's credits SHALL say that the lamp burned
 - **THEN** *Devuelto*'s own two lines show, and the landings' do not
 
 ### Requirement: Los que se quedan
-A run whose party stays with the family (island-generation "The chair on the family's porch") SHALL end there, though its island names a next one, with an ending of its own: "Los que se quedan." It is no landing and no loss. The run SHALL be counted, bank its islands' points and open what any run opens, but it SHALL move no Experiencia level, count no landing and carry skills at a lost run's share. The summary's heading SHALL read "Se quedaron" for a living player, and the runs log SHALL say "se quedaron en el cayo". Every living companion of the run SHALL count as arrived, each with one line at the family's table; someone lost, player or companion, SHALL leave one plate that stays full. The scene SHALL play on the card, over a picture of the house at dusk with Rosita on her porch, the living in their own looks, one empty chair for each loss and Florida's lights across the water. The other endings' epilogue lines (the gull, the piling, the car) SHALL not show: they belong to a last crossing nobody made. Solo: one player's stay is the whole ending.
+A run whose party stays with the family (island-generation "The chair on the family's porch") SHALL end there, though its island names a next one, with an ending of its own: "Los que se quedan." It is no landing and no loss. The run SHALL be counted, bank its islands' points and open what any run opens, but it SHALL move no Experiencia level, count no landing and carry skills at a lost run's share. The summary's heading SHALL read "Se quedaron" for a living player, and the runs log SHALL name the run by that ending ("se quedaron en el cayo" for one logged before endings were kept). Every living companion of the run SHALL count as arrived, each with one line at the family's table; someone lost, player or companion, SHALL leave one plate that stays full. The scene SHALL play on the card, over a picture of the house at dusk with Rosita on her porch, the living in their own looks, one empty chair for each loss and Florida's lights across the water. The other endings' epilogue lines (the gull, the piling, the car) SHALL not show: they belong to a last crossing nobody made. Solo: one player's stay is the whole ending.
 
 #### Scenario: Solo, the lone player stays
 - **GIVEN** one offline player at Experiencia level 3 on the storm key, after the hurricane and a day in the bed
@@ -1006,3 +1041,76 @@ An ending's picture MAY name hosts, NPCs whose place it is, and SHALL draw each 
 - **GIVEN** a run of one player that ended with them staying
 - **WHEN** the picture is drawn
 - **THEN** it shows one player and Rosita, and no empty chair
+
+### Requirement: Every peer reads the same ending
+At the run's end every peer, a player who joined late or came back included, SHALL hold the same ending, the same scene pages, the same list of who arrived and who died of what, and the same companions' fates as the host. A companion who asked to stay SHALL be known to every peer from the moment it asks. The landing card and the libreta stay each player's own. With exactly 1 player nothing is sent.
+
+#### Scenario: Tomás stays while the last one ashore dies
+- **GIVEN** a host, a client and a late joiner on the last island, where Tomás has asked to stay
+- **WHEN** the first two leave on the raft and the third dies ashore
+- **THEN** all three read that Tomás stayed, no companion lost, and the same pages with his wave
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run, offline, on the last island with Tomás
+- **WHEN** the player leaves on the raft and lands
+- **THEN** the ending is *Solo*, Tomás stayed and nobody was lost
+
+### Requirement: The door in Hialeah
+Every ending in which somebody lands SHALL carry one line in its credits for a run that took the drowned man's letters: they were delivered at a door in Hialeah, and the party could say where he lies (when it covered him) or could not (when it only took the packet). A run that never found him, and *Devuelto*, SHALL have none. The same with one survivor.
+
+#### Scenario: A lone survivor who covered him
+- **GIVEN** a run of one offline player that covered the drowned man and landed
+- **WHEN** the ending is read
+- **THEN** its credits say she was told where he is, with his cross and his cap
+
+#### Scenario: Sent back
+- **GIVEN** the same run, captured on the last crossing
+- **WHEN** *Devuelto* is read
+- **THEN** it has no line about Hialeah
+
+### Requirement: Hairs and hats won
+When a run ends, each peer's profile SHALL keep every head it wins then and does not hold: one won by an item when anyone of the party put that item on during the run, one won by a count when the profile's lifetime count reaches it. The summary names each new one. A head is drawing only. Solo: the lone player's own deeds win them all.
+
+#### Scenario: Solo, the yarey hat
+- **GIVEN** one offline player who puts on a yarey hat
+- **WHEN** the run ends, landed or not
+- **THEN** the summary names it and *Tu pinta* offers it from then on
+
+#### Scenario: Carried in the bag
+- **WHEN** nobody puts the hat on
+- **THEN** nothing is won
+
+#### Scenario: One hat, four players
+- **WHEN** one of four players wears the secret cay's hat
+- **THEN** all four profiles keep it at the run's end
+
+### Requirement: Endings seen
+Each install SHALL keep the endings whose scene its player has read, in `user://perfil.cfg`. A player who died before the party landed reads none. The Recuerdos page SHALL list every ending: a read one by its name, any other as "¿?", each with one line on how it is reached. The run summary SHALL name the ending read, whether it is new, and how many of them are read. An ending's name and hint are read from its dialogue file. Nothing is synced between peers.
+
+#### Scenario: A first landing alone
+- **GIVEN** a new profile and exactly one player offline
+- **WHEN** the player lands with nobody
+- **THEN** the summary reads "Final nuevo: Solo. Llevas 1 de 6."
+
+#### Scenario: An ending not read
+- **GIVEN** a profile that has read only *Solo*
+- **WHEN** the player turns the Recuerdos page to "Finales"
+- **THEN** the other five read "¿?", and each says how it is reached when focused
+
+#### Scenario: Dead before the landing
+- **GIVEN** a party of 2 in which the client died and the host lands
+- **WHEN** the summaries show
+- **THEN** the host's profile keeps the ending and the client's does not
+
+### Requirement: The closest thing to win
+The run summary SHALL end what was won with one thing to try next: the closed keepsake whose count is furthest along, with that count; with none begun, a closed keepsake or an unread ending, a different one each run; with nothing left, no line. The Recuerdos page SHALL show the count of a closed keepsake that is begun. Looks left to win are never named.
+
+#### Scenario: Two crossings of three
+- **GIVEN** exactly one player offline who has crossed twice by raft, with Nudo del pescador closed
+- **WHEN** the run ends
+- **THEN** the summary's last line under "La experiencia" names Nudo del pescador and "(2 de 3)"
+
+#### Scenario: Nothing left
+- **GIVEN** a profile with every keepsake open and every ending read
+- **WHEN** a run ends
+- **THEN** the summary has no such line

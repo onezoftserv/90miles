@@ -26,7 +26,9 @@ terrain_inks = Dictionary[int, Color]({
 12: Color(0.8627451, 0.6509804, 0.5529412, 1),
 13: Color(0.34901962, 0.3372549, 0.32156864, 1),
 14: Color(0.4, 0.22352941, 0.19215687, 1),
-15: Color(0.79607844, 0.85882354, 0.9882353, 1)
+15: Color(0.79607844, 0.85882354, 0.9882353, 1),
+16: Color(0.5411765, 0.43529412, 0.1882353, 1),
+17: Color(0.13333334, 0.1254902, 0.20392157, 1)
 })
 charted_alpha = 0.45
 mark_inks = Dictionary[StringName, Color]({
@@ -56,7 +58,7 @@ guide_flags = Dictionary[StringName, StringName]({
 })
 words = Dictionary[StringName, PackedStringArray]({
 &"title": PackedStringArray("Mapa", "Map"),
-&"seen": PackedStringArray("Lo que has visto", "What you have seen"),
+&"seen": PackedStringArray("Lo que has visto", "What you've seen"),
 &"charted": PackedStringArray("Con las cartas: la isla entera", "With the charts: the whole island"),
 &"guided": PackedStringArray("Como te lo enseñaron: entero", "As you were shown it: all of it"),
 &"at_sea": PackedStringArray("En el mar", "At sea"),

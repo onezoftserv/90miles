@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shell/comfort_screen.gd" id="1_comfort"]
+
+[node name="ComfortScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_comfort")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -184.0
+offset_right = 184.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"PanelHeading"
+text = "Comodidad"
+horizontal_alignment = 1
+
+[node name="SizeLabel" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+text = "Letra de los diálogos y avisos"
+
+[node name="TextSize" type="OptionButton" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Sample" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 20)
+theme_type_variation = &"PanelLabel"
+vertical_alignment = 1
+
+[node name="ShakeLabel" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+text = "Temblor de pantalla"
+
+[node name="Shake" type="OptionButton" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ReduceFlashes" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reducir destellos"
+
+[node name="HoldToBreakFree" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zafarse manteniendo la tecla"
+
+[node name="OnePress" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Un toque en vez de mantener la tecla"
+
+[node name="TogglesPace" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Agacharse y correr con un toque"
+
+[node name="Vibration" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Vibración del mando"
+
+[node name="Back" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Volver"

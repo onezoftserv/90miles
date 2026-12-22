@@ -24,6 +24,8 @@ const SKIFF_ROUTE: StringName = &"esquife"
 const HIDEOUT: StringName = &"escondite"
 ## la-nevera: the tour boat's cooler, laid last too, on its own dice after every shared row.
 const COOLER: StringName = &"nevera"
+## The later rows on their own dice: the board (la-caseta-caida), the cigars and the skiff's pump (las-rarezas), the ball (la-pelota).
+const BOAT_LATE: Array[StringName] = [&"tabla_surf", &"habanos", &"bomba_achique", &"pelota"]
 
 var catalog: ContentCatalog
 var chain: ChainData
@@ -88,7 +90,7 @@ static func _others(island: GeneratedIsland, id: StringName) -> Array[Dictionary
 static func _early(island: GeneratedIsland) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for spec: Dictionary in _others(island, FEATHERS):
-		if spec["group"] != HIDEOUT and spec["item_id"] != COOLER:
+		if spec["group"] != HIDEOUT and spec["item_id"] != COOLER and not BOAT_LATE.has(spec["item_id"]):
 			found.append(spec)
 	return found
 
@@ -158,7 +160,7 @@ func test_the_feathers_are_a_tinder_and_never_a_fuel() -> void:
 	assert_true(item.uses.is_empty(), "no use of its own")
 	assert_true(item.pickup_effects.is_empty(), "no risk in taking it")
 	assert_true(item.description_es.contains("peste a pluma quemá"), "the stink, in the Cuban voice")
-	assert_true(item.description_en.contains("burnt-feather stink"))
+	assert_true(item.description_en.contains("burned-feather stink"))
 	assert_not_null(item.sprite, "its icon")
 	if item.sprite != null:
 		assert_eq(Vector2i(item.sprite.get_width(), item.sprite.get_height()), Vector2i(16, 16))

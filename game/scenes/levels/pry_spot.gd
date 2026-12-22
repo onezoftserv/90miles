@@ -118,6 +118,11 @@ func _draw() -> void:
 		draw_rect(Rect2(PLATE_OFFSET + Vector2(1.0 + float(i) * 2.5, 1.0), Vector2(1.0, 1.0)), NAIL)
 
 
+## no-te-cabe: what a pull gives a player with the tool in hand.
+func bag_item(by: Node) -> StringName:
+	return data.item_id if data != null and not is_stripped() and tool_verb_for(by) != null else &""
+
+
 # Host: a hold completed. Only a tool's verb pries (`used_verb`, set while this signal is emitted); the
 # player takes what fits of a pull and the rest stays in the plate.
 func _on_interacted(by: Node) -> void:

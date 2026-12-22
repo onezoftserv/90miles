@@ -30,6 +30,12 @@ var tuning: DriftTuning = DriftTuning.standard()
 var mode: Mode = Mode.NONE
 ## Plan time when a navigator last began holding the course (-1: never), on every peer.
 var held_at_s: float = -1.0
+## Host, las-rarezas: the party left knowing its position (the GPS's reading), so whoever is aboard
+## holds the course as a navigator does.
+var fixed: bool = false
+
+## The run flag the GPS's reading sets; the first crossing that can drift spends it.
+const FIX_FLAG: StringName = &"gps_rumbo"
 
 
 ## Host: `delta` seconds of push on `crossing`.
@@ -39,6 +45,15 @@ func step(crossing: Crossing, delta: float) -> void:
 		return
 	_set_mode(mode_of(crossing), crossing)
 	offset_tiles = minf(offset_tiles + rate_of(mode, crossing.route) * delta, cap)
+
+
+## Host, as a crossing starts on `route`: spends the GPS's reading in `record`, if the run has one and
+## the route has a current to be pushed by. Any other crossing leaves it for a later one.
+func take_fix(route: RouteData, record: RunRecord) -> void:
+	if record == null or cap_of(route) <= 0.0 or not record.has_flag(FIX_FLAG):
+		return
+	fixed = true
+	record.clear_flag(FIX_FLAG)
 
 
 ## Tiles per second the vessel drifts now.
@@ -57,7 +72,7 @@ func mode_of(crossing: Crossing) -> Mode:
 	if aboard.is_empty():
 		return Mode.PUSHED
 	for body: PlayerBody in aboard:
-		if is_navigator(body):
+		if fixed or is_navigator(body):
 			return Mode.HELD
 	return Mode.STEERED
 

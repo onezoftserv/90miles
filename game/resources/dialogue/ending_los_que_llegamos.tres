@@ -44,7 +44,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push"
 speaker_id = &"narrator"
 text_es = "Se tiran al agua bajita y empujan la balsa los últimos metros, por costumbre."
-text_en = "You drop into the shallows and push the raft the last few metres, out of habit."
+text_en = "You drop into the shallows and push the raft the last few meters, out of habit."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_boat"]
@@ -52,7 +52,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_boat"
 speaker_id = &"narrator"
 text_es = "Se tiran del bote al agua bajita y caminan los últimos metros con el agua al pecho."
-text_en = "You drop from the boat into the shallows and wade the last few metres, chest-deep."
+text_en = "You drop from the boat into the shallows and wade the last few meters, chest-deep."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_turtle"]
@@ -68,7 +68,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_swimmers"
 speaker_id = &"narrator"
 text_es = "Los últimos metros se nadan con los ojos cerrados. Alguien cuenta las brazadas en voz alta pa' no dormirse."
-text_en = "The last few metres are swum with your eyes closed. Someone counts the strokes out loud to stay awake."
+text_en = "You swim the last few meters with your eyes closed. Someone counts the strokes out loud to stay awake."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_dolphin_pod"]
@@ -76,7 +76,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_dolphin_pod"
 speaker_id = &"narrator"
 text_es = "Los delfines dan la vuelta en el agua bajita. Los últimos metros se nadan solos."
-text_en = "The dolphins turn back in the shallows. The last few metres you swim on your own."
+text_en = "The dolphins turn back in the shallows. You swim the last few meters on your own."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_any"]
@@ -84,7 +84,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_any"
 speaker_id = &"narrator"
 text_es = "Los últimos metros se hacen a pie, con el agua al pecho."
-text_en = "The last few metres you walk, chest-deep."
+text_en = "You walk the last few meters, chest-deep."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_chair"]
@@ -146,7 +146,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_epilogue_pilote"
 speaker_id = &"narrator"
 text_es = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "We're on the sand. Now the other queue starts: the one for papers."
+text_en = "We're on the sand. Now the other line starts: the one for papers."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_credits"]
@@ -209,10 +209,22 @@ script = ExtResource("2_ds")
 state = &"loss"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_chair")])
 
+[sub_resource type="Resource" id="Line_hint"]
+script = ExtResource("3_dl")
+id = &"ending_los_que_llegamos_hint"
+speaker_id = &"narrator"
+text_es = "Llega acompañado, aunque falte alguien."
+text_en = "Land in company, even with somebody missing."
+
+[sub_resource type="Resource" id="State_hint"]
+script = ExtResource("2_ds")
+state = &"hint"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Los que llegamos"
 kind = 2
 ending = 1
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss"), SubResource("State_hint")])
 id = &"ending_los_que_llegamos"

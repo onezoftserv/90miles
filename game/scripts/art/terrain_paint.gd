@@ -45,6 +45,9 @@ var palms: Array[Vector2i] = []
 var spots: Array[Vector2i] = []
 ## Whether the shaded cells take the hut shade.
 var sheltered: bool = false
+## monte-adentro: the trees and plants standing on the ground, cell -> (source, piece, 1 when tall),
+## from the ground the island was drawn with, so the tide never moves them; none on a bare grid.
+var growth: Dictionary[Vector2i, Vector3i] = {}
 
 ## Layer name -> cell -> its tile as (source, atlas x, atlas y).
 var tiles: Dictionary[StringName, Dictionary] = {}
@@ -62,6 +65,9 @@ var work_usec: int = 0
 # The terrain the beach is drawn as.
 var _beach: DataEnums.Terrain = DataEnums.Terrain.BEACH
 var _still: Dictionary[Vector2i, bool] = {}
+# The island's ground as it was drawn, and where nothing grows on it and nothing tall does.
+var _root: GridTerrain = null
+var _clearings: Array[Dictionary] = []
 # The paint this one follows, let go when the work is done.
 var _after: TerrainPaint = null
 
@@ -96,6 +102,10 @@ static func of(ground: GridTerrain, layout: IslandLayoutData, built: IslandLayou
 	if after != null and after.work_usec > 0 and paint._follows(after):
 		paint._after = after
 		paint.after_id = after.get_instance_id()
+	elif built != null:
+		# IslandLayout.terrain is never written once built (the tide turns its own copy).
+		paint._root = built.terrain
+		paint._clearings = GrowthRule.clearings(built)
 	return paint
 
 
@@ -134,9 +144,14 @@ func work() -> void:
 	_draw_beach_as(grid, _beach)
 	var dirty: Dictionary[Vector2i, bool] = {}
 	if _after != null:
+		growth = _after.growth
 		dirty = _reached(_after)
 		if dirty.is_empty():
 			_take(_after)
+	elif _root != null:
+		growth = GrowthRule.pieces(art_key, _root, TerrainArt.data().growth, _clearings[0], _clearings[1])
+		_root = null
+		_clearings = []
 	if _after == null or not dirty.is_empty():
 		_work_land(dirty)
 		_work_shore(dirty)
@@ -297,8 +312,8 @@ func _work_shore(dirty: Dictionary[Vector2i, bool]) -> void:
 	phase_bytes = SeaMask.phase_bytes(art_key, size, grid, pools, shore)
 
 
-# Tide pools, then the shade of shaded cells as a corner set, then a foot shade under each palm
-# and the workbench whose cell holds no decal yet, then the pebbles. The raft and its site cast
+# Tide pools, then the shade of shaded cells as a corner set, then a foot shade under each palm,
+# the workbench and each tree whose cell holds no decal yet, then the pebbles. The raft and its site cast
 # their own WIDE drop shadow from their look (art-terrain-polish D3), so no decal lies under them.
 # Only the pebbles read the terrain, so only they follow a change.
 func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
@@ -327,6 +342,9 @@ func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
 			_put(DECALS, cell, Vector3i(SHADE_SOURCE, mask % TerrainArt.COLUMNS, mask / TerrainArt.COLUMNS))
 	for foot: Vector2i in palms + spots:
 		if foot.x >= 0 and not into.has(foot):
+			_put(DECALS, foot, Vector3i(SHADE_SOURCE, PALM_SHADE.x, PALM_SHADE.y))
+	for foot: Vector2i in growth:
+		if growth[foot].z > 0 and not into.has(foot):
 			_put(DECALS, foot, Vector3i(SHADE_SOURCE, PALM_SHADE.x, PALM_SHADE.y))
 	for cell: Vector2i in grid.cells:
 		var side: Vector2i = _pebble_side(cell, grid, pools)
@@ -368,14 +386,14 @@ static func _pebble_side(cell: Vector2i, terrain: GridTerrain, tide_pools: Array
 ## as shaded, so the shade is whole up to the roof line instead of fading at the posts.
 static func hut_shade_tile(cell: Vector2i, terrain: GridTerrain) -> Vector2i:
 	var depth: int = 0
-	while terrain.is_roofed(cell - Vector2i(0, depth + 1)):
+	while terrain.shaded.has(cell - Vector2i(0, depth + 1)):
 		depth += 1
 	var mask: int = 0
 	for corner: int in TerrainArt.CORNER_CELLS:
 		var whole: bool = true
 		for offset: Vector2i in TerrainArt.CORNER_CELLS[corner]:
 			var near: Vector2i = cell + offset
-			whole = whole and (terrain.is_roofed(near) or terrain.is_roofed(near + Vector2i.DOWN))
+			whole = whole and (terrain.shaded.has(near) or terrain.shaded.has(near + Vector2i.DOWN))
 		if whole:
 			mask |= corner
 	@warning_ignore("integer_division")
@@ -388,7 +406,7 @@ static func shade_mask(cell: Vector2i, terrain: GridTerrain) -> int:
 	for corner: int in TerrainArt.CORNER_CELLS:
 		var whole: bool = true
 		for offset: Vector2i in TerrainArt.CORNER_CELLS[corner]:
-			whole = whole and terrain.is_roofed(cell + offset)
+			whole = whole and terrain.shaded.has(cell + offset)
 		if whole:
 			mask |= corner
 	return mask

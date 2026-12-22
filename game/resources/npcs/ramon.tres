@@ -161,7 +161,7 @@ script = ExtResource("3_quest")
 id = &"ramon_la_foto"
 name_es = "La foto"
 name_en = "The photo"
-description_es = "El hijo de Ramón salió en una balsa azul hace tres años y no ha llama'o. Si la balsa aparece, adentro hay una foto clavada, y Ramón la quiere ver."
+description_es = "El hijo de Ramón salió en una balsa azul hace tres años y no ha llamao. Si la balsa aparece, adentro hay una foto clavada, y Ramón la quiere ver."
 description_en = "Ramón's son left on a blue raft three years ago and hasn't called. If the raft turns up, there's a photo nailed inside, and Ramón wants to see it."
 kind = 2
 steps = Array[ExtResource("4_step")]([SubResource("Step_bring_photo")])
@@ -291,7 +291,7 @@ id = &"ramon_la_nasa"
 name_es = "La nasa"
 name_en = "The trap"
 description_es = "Ramón tiene una nasa desfondada y la espalda no le da. Con dos palos de madera de la costa la arregla, y él no pide de gratis."
-description_en = "Ramón has a trap with its bottom out and a bad back. Two pieces of driftwood mend it, and he doesn't ask for free."
+description_en = "Ramón has a trap with its bottom out and a bad back. Two pieces of driftwood will mend it, and he doesn't ask for free."
 kind = 2
 steps = Array[ExtResource("4_step")]([SubResource("Step_bring_wood")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_lobster"), SubResource("Effect_give_rope"), SubResource("Effect_teach_salao")])
@@ -303,6 +303,13 @@ npc_state = 1
 slot = &"table"
 dialogue_state = &"ending_table"
 
+[sub_resource type="Resource" id="Role_alone"]
+script = ExtResource("8_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"alone"
+dialogue_state = &"ending_alone"
+
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un pescador de sesenta y un años que cuida sus nasas en el arrecife, a veces amarra La Esperanza II en la caleta del cayo de la costa y espera en el último cayo antes de allá. Habla despacio, y a to' el que pasa le pregunta por una balsa azul."
@@ -311,12 +318,13 @@ category = 0
 age = 61
 dialogue_mode = 1
 dialogue_id = &"ramon_talk"
+remembers_across_runs = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_first_reef"), SubResource("Rule_cove"), SubResource("Rule_last_island"), SubResource("Rule_first_mangrove"), SubResource("Rule_first_rock")])
 max_per_run = 3
 quests = Array[ExtResource("3_quest")]([SubResource("Quest_la_nasa"), SubResource("Quest_las_nasas"), SubResource("Quest_la_foto")])
 companion = SubResource("Companion_ramon")
 ending_flags = Array[StringName]([&"rode_with_ramon", &"ramon_photo", &"companion_ramon_alive", &"companion_ramon_left_behind"])
-ending_roles = Array[ExtResource("8_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_left"), SubResource("Role_deck"), SubResource("Role_boat"), SubResource("Role_table")])
+ending_roles = Array[ExtResource("8_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_left"), SubResource("Role_deck"), SubResource("Role_boat"), SubResource("Role_table"), SubResource("Role_alone")])
 id = &"ramon"
 name_es = "Ramón"
 name_en = "Ramón"

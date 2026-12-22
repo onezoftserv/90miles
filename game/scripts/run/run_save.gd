@@ -1,0 +1,149 @@
+class_name RunSave
+extends RefCounted
+## la-pausa-larga: the one solo run kept beside the profile, so it can stop and go on another day.
+## The file holds the run as it reached the island it is on (`arrival`) and what the stay has cost since
+## (`now`). Going on begins that island again with what was lost still lost and what was gained not kept
+## (`worst`), so stopping never undoes anything. A run that ends takes its file with it.
+
+const FILE_NAME: String = "viaje.cfg"
+const SECTION: String = "viaje"
+const FORMAT: int = 1
+## What is good to have much of: the least of the two is kept.
+const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"energy", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
+const COMPANION_GOOD: Array[String] = ["health", "thirst", "hunger", "flask", "doses"]
+
+## Off in a game shell that a test, a bot or a recording runs: only the game itself keeps runs.
+static var enabled: bool = false
+## This launch of the game, in the file it writes.
+static var _writer: String = ""
+
+var path: String = ""
+var tuning: RunSaveTuning = RunSaveTuning.standard()
+
+
+func _init(profile_path: String) -> void:
+	# Two installs of settings (the tests', two people's) each have their own.
+	var stem: String = profile_path.get_file().trim_suffix(Perfil.FILE_NAME)
+	path = profile_path.get_base_dir().path_join(stem + FILE_NAME)
+
+
+static func writer() -> String:
+	if _writer.is_empty():
+		_writer = "%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	return _writer
+
+
+## The run kept, or empty: {format, arrival, now, writer, open, at}.
+func read() -> Dictionary:
+	SafeConfig.hold(path)
+	var config := SafeConfig.open(path, _reads)
+	SafeConfig.let_go(path)
+	return config.get_value(SECTION, "run") if config != null else {}
+
+
+## Whether another copy of the game is playing the run kept here.
+func in_use(kept: Dictionary) -> bool:
+	return not kept.is_empty() and kept["open"] and kept["writer"] != writer() \
+			and absf(Time.get_unix_time_from_system() - float(kept["at"])) < tuning.silent_after_s
+
+
+## Keeps the run. `open`: it goes on being played. False when the disk refuses.
+func write(arrival: Dictionary, now: Dictionary, open: bool) -> bool:
+	var config := ConfigFile.new()
+	config.set_value(SECTION, "run", {"format": FORMAT, "arrival": arrival, "now": now, "writer": writer(),
+			"open": open, "at": Time.get_unix_time_from_system()})
+	SafeConfig.hold(path)
+	var done: Error = SafeConfig.save(config, path, _reads, writer())
+	SafeConfig.let_go(path)
+	return done == OK
+
+
+## The run is over: nothing of it can be gone on with.
+func forget() -> void:
+	SafeConfig.hold(path)
+	for end: String in SafeConfig.ALL_ENDS:
+		if FileAccess.file_exists(path + end):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + end))
+	SafeConfig.let_go(path)
+
+
+## The run to go on with: `kept["arrival"]` with everything the stay on the island cost.
+func worst(kept: Dictionary) -> Dictionary:
+	var run: Dictionary = (kept["arrival"] as Dictionary).duplicate(true)
+	var now: Dictionary = kept["now"]
+	# What ails the player is what ails them now; what keeps them alive is the least of the two.
+	var before: Dictionary = run["state"][RunSnapshot.METERS]
+	var after: Dictionary = (now["meters"] as Dictionary).duplicate(true)
+	for meter: StringName in GOOD_METERS:
+		after[meter] = minf(before[meter], after[meter]) if before[meter] is float else mini(before[meter], after[meter])
+	run["state"][RunSnapshot.METERS] = after
+	run["state"][&"timed"] = now["timed"]
+	run["state"][RunSnapshot.PLAYER][&"falls"] = now["falls"]
+	var left: Dictionary = (now["items"] as Dictionary).duplicate(true)
+	run["bag"] = _still_there(run["bag"], left)
+	var landing: Dictionary = run["landing"]
+	if not landing.is_empty():
+		landing["cargo"] = _still_there(landing["cargo"], left)
+		landing["raft"] = minf(landing["raft"], now["raft"])
+	var lent: Dictionary = run["state"].get(RunSnapshot.OFICIO, {}).get(&"_lent", {})
+	for id: StringName in lent:
+		lent[id] = mini(lent[id], now["lent"].get(id, 0))
+	_companions(run["state"][&"members"], now["members"], run["state"][RunSnapshot.RECORD][&"flags"])
+	for id: StringName in tuning.kept_flags:
+		if now["flags"].has(id):
+			run["state"][RunSnapshot.RECORD][&"flags"][id] = true
+	run["sky"] = now["sky"]
+	run["played_s"] = now["played_s"]
+	run["stay_s"] = now["stay_s"]
+	run["captive"] = now["captive"]
+	return run
+
+
+# Of `stacks`, what `left` still holds ({id: {count, uses, spoil}}), taking it out of `left`.
+static func _still_there(stacks: Array, left: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for stack: Dictionary in stacks:
+		var kept: Dictionary = stack.duplicate(true)
+		var rest: Dictionary = left.get(stack[&"item_id"], {"count": 0, "uses": 0, "spoil": 0.0})
+		kept[&"count"] = mini(stack[&"count"], rest["count"])
+		if kept[&"count"] <= 0:
+			# A bundle that was opened gives back what of it is still about.
+			out.append(_empty())
+			out.append_array(_still_there(stack[&"bundle"], left).filter(func(each: Dictionary) -> bool: return each[&"count"] > 0))
+			continue
+		rest["count"] -= kept[&"count"]
+		kept[&"uses_left"] = int(minf(stack[&"uses_left"], rest["uses"]))
+		kept[&"spoil_left_s"] = minf(stack[&"spoil_left_s"], rest["spoil"])
+		kept[&"bundle"] = _still_there(stack[&"bundle"], left)
+		out.append(kept)
+	return out
+
+
+static func _empty() -> Dictionary:
+	return RunSnapshot.stacks_out([InventorySlot.new()] as Array[InventorySlot])[0]
+
+
+# Whoever came to the island with the party and has died, or been left, since then stays so.
+static func _companions(members: Dictionary, now: Dictionary, flags: Dictionary) -> void:
+	for id: StringName in members:
+		if not now.has(id):
+			continue
+		var member: Dictionary = members[id]
+		var later: Dictionary = now[id]
+		if member[&"fate"] != EndingRoleData.NpcEndState.ANY:
+			continue
+		if later[&"fate"] == EndingRoleData.NpcEndState.DIED:
+			member[&"fate"] = later[&"fate"]
+			member[&"where"] = later[&"where"]
+			member[&"state"] = later[&"state"]
+			flags.erase(StringName(CompanionKeeper.ALIVE_FLAG % id))
+			continue
+		for key: String in COMPANION_GOOD:
+			if member[&"state"].has(key) and later[&"state"].has(key):
+				member[&"state"][key] = minf(member[&"state"][key], later[&"state"][key])
+		member[&"state"]["statuses"] = later[&"state"].get("statuses", member[&"state"].get("statuses", []))
+
+
+static func _reads(config: ConfigFile) -> bool:
+	var kept: Variant = config.get_value(SECTION, "run", null)
+	return kept is Dictionary and kept.get("format") == FORMAT and kept.get("arrival") is Dictionary and kept.get("now") is Dictionary

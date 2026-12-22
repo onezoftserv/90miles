@@ -79,14 +79,14 @@ negate = true
 
 [sub_resource type="Resource" id="Role_helped"]
 script = ExtResource("7_role")
-endings = Array[int]([0, 1, 2, 4])
+endings = Array[int]([0, 1, 2, 4, 5])
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_helped"), SubResource("Condition_not_robbed")])
 slot = &"credits"
 dialogue_state = &"ending_helped"
 
 [sub_resource type="Resource" id="Role_robbed"]
 script = ExtResource("7_role")
-endings = Array[int]([0, 1, 2, 3, 4])
+endings = Array[int]([0, 1, 2, 3, 4, 5])
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_robbed")])
 slot = &"credits"
 dialogue_state = &"ending_robbed"
@@ -98,14 +98,14 @@ ref_id = &"boda_en_el_cayo"
 
 [sub_resource type="Resource" id="Role_wedding"]
 script = ExtResource("7_role")
-endings = Array[int]([0, 1, 2, 3, 4])
+endings = Array[int]([0, 1, 2, 3, 4, 5])
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_wedding")])
 slot = &"credits"
 dialogue_state = &"ending_wedding"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Otra gente que se fue en otra balsa: dos o tres, según el cayo. Quieren los mismos cocos que ustedes y los mismos palos. Se les puede cambiar, ayudar o robar, y se acuerdan."
+description_es = "Otra gente que se fue en otra balsa: dos o tres, según el cayo. Quieren los mismos cocos que tú y los mismos palos. Se les puede cambiar, ayudar o robar, y se acuerdan."
 description_en = "Other people who left on another raft: two or three of them, depending on the cay. They want the same coconuts you do and the same driftwood. You can trade with them, help them or rob them, and they remember."
 category = 2
 dialogue_mode = 1

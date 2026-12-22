@@ -46,6 +46,8 @@ const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
 const RUN_START_TIME_S: float = 0.0
 ## The title's line when hosting failed and the backend table has no line for the reason (an
 ## unreadable table): ENet's own wording.
+## comodidad "Temblor de pantalla": the share of the shake kept, by GameSettings.Shake.
+const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 
 ## Where the settings live; tests point it elsewhere.
@@ -83,7 +85,15 @@ var arrival_lines: DeathLines
 var rematch: RunRematch
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
+## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
+var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
+# la-pausa-larga: the kept run that is being gone on with, while its session is made.
+var _going_on: Dictionary = {}
+## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
+var _run_age_heard: bool = false
+# el-mando-entero: the fullscreen and scale settings the window was last fitted to.
+var _display_applied: Vector2i = Vector2i(-1, -1)
 ## While the local rider waits on the shore: who is still playing (null outside a run).
 var _wait_label: Label
 var _crossing_rng := RandomNumberGenerator.new()
@@ -113,6 +123,8 @@ func _init() -> void:
 # (another shell, a test) starts on a level it never chose.
 func _exit_tree() -> void:
 	GameState.experiencia_level = 0
+	InputLabels.forget()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _ready() -> void:
@@ -133,11 +145,22 @@ func _ready() -> void:
 	add_child(fade)
 	apply_display()
 	apply_pixel_filter()
-	apply_flashes()
+	apply_comfort()
 	apply_speech()
 	apply_language()
 	apply_volume()
+	apply_keys()
 	show_title()
+
+
+# el-mando-a-la-mano: which device is in use, for every key a screen or a HUD names. The mouse's pointer
+# goes while the gamepad plays and comes back as the mouse moves.
+func _input(event: InputEvent) -> void:
+	InputLabels.note(event)
+	pointer_hidden = InputLabels.current == InputLabels.Device.GAMEPAD and not event is InputEventMouse
+	var wanted: Input.MouseMode = Input.MOUSE_MODE_HIDDEN if pointer_hidden else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != wanted:
+		Input.mouse_mode = wanted
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -145,23 +168,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		settings.fullscreen = not settings.fullscreen
 		settings.save()
 		apply_display()
+		settings.fullscreen_switched.emit()
 		get_viewport().set_input_as_handled()
 
 
 ## Fits the window to the settings: fullscreen, or the largest (or the fixed) whole-number
 ## scale of 640×360 that fits the usable screen. Does nothing on the headless display server.
 func apply_display() -> void:
+	_display_applied = _display_wanted()
 	if DisplayServer.get_name() == "headless":
 		return
 	if settings.fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	# el-mando-entero: below 640×360 the whole-number scale has no size left and cuts the view.
+	DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
 	var screen_index := DisplayServer.window_get_current_screen()
 	var usable := DisplayServer.screen_get_usable_rect(screen_index)
 	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size))
 	DisplayServer.window_set_size(size)
 	DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
+
+
+# What of the settings sizes the window: fullscreen and the scale.
+func _display_wanted() -> Vector2i:
+	return Vector2i(int(settings.fullscreen), settings.ui_scale)
 
 
 ## Nítido: the window enlarges the whole 640×360 picture with nearest filtering. Suave: the root
@@ -183,6 +215,8 @@ func show_title() -> void:
 	title.settings_requested.connect(show_settings)
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
+	title.go_on_requested.connect(_on_go_on)
+	_offer_run()
 	title.quit_requested.connect(func() -> void: get_tree().quit())
 	# ui-shell "First-launch name": once per install, while the name is still the default.
 	if settings.player_name == GameSettings.DEFAULT_NAME and not settings.name_asked:
@@ -192,12 +226,38 @@ func show_title() -> void:
 	_take_outside_join.call_deferred()
 
 
+# la-pausa-larga: the title offers the run left halfway. One that another copy of the game seems to be
+# playing is asked about again: after a crash the file still says so for a few seconds.
+func _offer_run() -> void:
+	var title := screen as TitleScreen
+	if title == null or not is_instance_valid(title) or not saves_runs():
+		return
+	var save := run_save()
+	var kept: Dictionary = save.read()
+	if save.in_use(kept):
+		get_tree().create_timer(1.0).timeout.connect(_offer_run)
+	elif not kept.is_empty():
+		title.offer_run(int(kept["arrival"]["island"]), int(kept["now"]["sky"]["day"]))
+
+
+func _on_go_on() -> void:
+	if not go_on_solo():
+		show_title()
+
+
+# suelta-al-caer: the title again, on the button that opened the page just closed, so a pad or the keys go
+# on from there.
+func _title_at(button: StringName) -> void:
+	show_title()
+	(screen as TitleScreen).focus_button(button)
+
+
 func show_settings() -> void:
 	var settings_screen := _show(SETTINGS_SCENE, Flow.SETTINGS) as SettingsScreen
 	settings_screen.bind(settings)
-	settings_screen.back_requested.connect(show_title)
+	settings_screen.back_requested.connect(_title_at.bind(&"Settings"))
 	settings_screen.display_changed.connect(_on_display_changed)
-	settings_screen.flashes_changed.connect(apply_flashes)
+	settings_screen.comfort_changed.connect(apply_comfort)
 	settings_screen.speech_changed.connect(apply_speech)
 	settings_screen.language_changed.connect(apply_language)
 	settings_screen.volume_changed.connect(apply_volume)
@@ -208,16 +268,16 @@ func show_settings() -> void:
 func show_credits() -> void:
 	var credits_screen := _show(CREDITS_SCENE, Flow.CREDITS) as CreditsScreen
 	credits_screen.show_credits(load(ArtCredits.STANDARD_PATH) as ArtCredits)
-	credits_screen.back_requested.connect(show_title)
+	credits_screen.back_requested.connect(_title_at.bind(&"Credits"))
 
 
 ## ui-shell "Controles card" (run-menu design D6): on paper, offline; Volver and Esc go back to the
 ## title with "Controles" focused.
 func show_controls() -> void:
 	var card := _show(CONTROLS_SCENE, Flow.CONTROLS) as ControlsCard
-	card.back_requested.connect(func() -> void:
-		show_title()
-		(screen as TitleScreen).focus_button(&"Controls"))
+	card.offer_keys(settings)
+	card.keys_changed.connect(apply_keys)
+	card.back_requested.connect(_title_at.bind(&"Controls"))
 
 
 ## los-recuerdos: the Recuerdos page, with this install's profile; Volver and Esc go back to the
@@ -225,14 +285,20 @@ func show_controls() -> void:
 func show_recuerdos() -> void:
 	var page := _show(RECUERDOS_SCENE, Flow.RECUERDOS) as RecuerdosScreen
 	page.show_profile(Perfil.load_from(Perfil.path_beside(settings_path)))
-	page.back_requested.connect(func() -> void:
-		show_title()
-		(screen as TitleScreen).focus_button(&"Recuerdos"))
+	page.back_requested.connect(_title_at.bind(&"Recuerdos"))
 
 
-## damage-feedback "Reducir destellos": every hit and change cue reads it from HurtCues.
-func apply_flashes() -> void:
+## comodidad: what every cue, window and grip on this screen reads.
+func apply_comfort() -> void:
 	HurtCues.reduce_flashes = settings.reduce_flashes
+	HurtCues.shake_share = SHAKE_SHARES[settings.screen_shake]
+	Letra.size = settings.text_size
+	PlayerInput.hold_to_break_free = settings.hold_to_break_free
+	PlayerInput.one_press = settings.one_press
+	PlayerInput.toggles_pace = settings.toggles_pace
+	PadShake.on = settings.vibration
+	if hud != null and hud.strip != null:
+		hud.strip.refresh()
 
 
 ## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
@@ -248,20 +314,41 @@ func apply_language() -> void:
 		session.locale = Habla.locale
 
 
-## sound-pass "Volume level": the stored volume, on every sound. Ajustes calls it after a change.
+## las-teclas-tuyas: the player's own keys and buttons, in the input map; a run's strip names them at
+## once (every other line reads the map as it draws).
+func apply_keys() -> void:
+	KeyBinds.apply(settings.keys, settings.pads)
+	InputLabels.picked_pad = settings.pad_names - 1
+	if hud != null and hud.strip != null:
+		hud.strip.refresh()
+
+
+## sound-pass "Volume level": the stored volume, on every sound, and each part's own under it. Ajustes
+## calls it after a change.
 func apply_volume() -> void:
-	AudioManager.set_volume(float(settings.volume) / float(GameSettings.MAX_VOLUME))
+	var most: float = float(GameSettings.MAX_VOLUME)
+	AudioManager.set_volume(settings.volume / most)
+	AudioBuses.set_share(AudioBuses.MUSIC, settings.music / most)
+	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience / most)
+	AudioBuses.set_share(AudioBuses.SFX, settings.effects / most)
+	WrittenSounds.on = settings.written_sounds
 
 
+# el-mando-entero: the pixel filter alone leaves the window as the player sized it.
 func _on_display_changed() -> void:
-	apply_display()
+	if _display_wanted() != _display_applied:
+		apply_display()
 	apply_pixel_filter()
 
 
 func show_join() -> void:
 	var join := _show(JOIN_SCENE, Flow.JOIN) as JoinScreen
 	join.back_requested.connect(back_to_title)
-	join.connect_requested.connect(_join)
+	join.remember(settings.last_address)
+	join.connect_requested.connect(func(address: String, join_port: int) -> void:
+		settings.last_address = NetPeers.spoken_address(address, join_port)
+		settings.save()
+		_join(address, join_port))
 
 
 ## Hosting: ask the backend for a session on `port`, gather players in the lobby, start when the
@@ -298,7 +385,8 @@ func show_lobby(is_host: bool) -> void:
 	if is_host:
 		# How others join comes from the backend: the port opened and, on ENet, the LAN addresses.
 		var info := NetManager.host_info()
-		lobby.set_addresses(info.addresses if info != null else PackedStringArray())
+		if info != null:
+			lobby.set_addresses(info.addresses, info.port)
 		var note: String = NetManager.lobby_note()
 		if not note.is_empty():
 			lobby.note.text = note
@@ -383,7 +471,7 @@ func _show_host_failure() -> void:
 	if title == null:
 		return
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	title.show_error(text if not text.is_empty() else HOST_FAILED % port)
+	title.show_error(text if not text.is_empty() else Habla.t(HOST_FAILED) % port)
 
 
 # Hosting failed after the request returned: back to the title, which says why.
@@ -445,12 +533,23 @@ func _refresh_lobby() -> void:
 
 
 func _on_host_lost() -> void:
+	if _joining:
+		# Lost before the lobby or the run showed: a join that failed, said where it was asked.
+		_joining = false
+		_request = null
+		_end_run.call_deferred()
+		if not screen is JoinScreen:
+			show_join()
+		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED))
+		return
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
 		_backdrop.visible = true
 		_end_run.call_deferred()
 		return
+	# vuelve-a-entrar: in a run the body waits, so the way back is one press.
+	var way_back: NetJoinTarget = _request.target if flow == Flow.RUN and _request != null and _request.kind == NetRequest.Kind.JOIN else null
 	_close_screen()
 	# An open run menu closes first, so it neither keeps the focus nor holds the input (design D8).
 	if hud != null and hud.pause_menu != null:
@@ -459,11 +558,25 @@ func _on_host_lost() -> void:
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
 	host_lost_screen.back_requested.connect(_leave_host_lost)
+	if way_back != null:
+		host_lost_screen.return_requested.connect(_return_to_run.bind(way_back))
+		host_lost_screen.offer_return()
 	# The HUD reads bodies that are going: it takes no input until it is freed with the run.
 	if hud != null:
 		hud.set_screen_shown(true)
 	# The session is inside its own signal: free it after this frame.
 	_end_run.call_deferred()
+
+
+# vuelve-a-entrar: joins the same host again, from the join screen, which says how it goes and keeps the
+# address for another try.
+func _return_to_run(target: NetJoinTarget) -> void:
+	if host_lost_screen != null:
+		host_lost_screen.queue_free()
+		host_lost_screen = null
+	show_join()
+	(screen as JoinScreen).show_connecting(target.label)
+	_join_target(target)
 
 
 func _leave_host_lost() -> void:
@@ -476,14 +589,49 @@ func _leave_host_lost() -> void:
 ## Solo: the offline peer, a session that spawns the one player at once, straight to the run. Any
 ## host or join under way is cancelled; the backend is asked for nothing.
 func start_solo() -> void:
+	_begin_solo({})
+	if saves_runs():
+		var keeper := RunSaveKeeper.attach(travel, run_save(), _run_age)
+		if keeper != null:
+			keeper.begin()
+
+
+## la-pausa-larga: goes on with the solo run kept beside the profile. False, with nothing changed, when
+## there is none or another copy of the game is playing it.
+func go_on_solo() -> bool:
+	var save := run_save()
+	var kept: Dictionary = save.read()
+	if kept.is_empty() or save.in_use(kept):
+		return false
+	var run: Dictionary = save.worst(kept)
+	_begin_solo(run)
+	_run_started_s = clock.call() - float(run["played_s"])
+	RunSaveKeeper.attach(travel, save, _run_age).go_on(run)
+	return true
+
+
+## la-pausa-larga: whether this shell keeps its solo runs: the game itself does; a shell that a test, a
+## bot or a recording holds does not.
+func saves_runs() -> bool:
+	return RunSave.enabled or (is_inside_tree() and get_tree().current_scene == self)
+
+
+func run_save() -> RunSave:
+	return RunSave.new(Perfil.path_beside(settings_path))
+
+
+# Straight into a solo run: a new one, or (`going_on`) the kept one's first moment.
+func _begin_solo(going_on: Dictionary) -> void:
 	_request = null
 	_joining = false
 	# The old run goes before the peer is swapped.
 	_end_run()
 	NetManager.start_solo()
+	_going_on = going_on
 	_build_run()
 	session.local_name = settings.player_name
 	session.start()
+	_going_on = {}
 	_enter_run()
 
 
@@ -521,6 +669,22 @@ func _on_rematch_called() -> void:
 	show_lobby(false)
 
 
+func _abandon() -> void:
+	var saving := RunSaveKeeper.of(session)
+	if saving != null:
+		saving.over()
+	back_to_title()
+
+
+# la-pausa-larga: "Guardar y salir". A disk that refuses keeps the player in the run, told so.
+func _leave_for_later() -> void:
+	var saving := RunSaveKeeper.of(session)
+	if saving != null and saving.leave():
+		back_to_title()
+	elif hud != null:
+		hud.notice.show_line(RunSaveKeeper.REFUSED)
+
+
 ## Ends the run (if any), cancels a host or join under way, goes offline and shows the title.
 func back_to_title() -> void:
 	_request = null
@@ -537,6 +701,8 @@ func _build_run(as_client: bool = false) -> void:
 	_end_run()
 	var solo: bool = not as_client and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	var run_seed: Variant = seed_source.call() if not as_client else 0
+	if not _going_on.is_empty():
+		run_seed = _going_on["seed"]
 	island = ISLAND_SCENE.instantiate() as SandbarIsland
 	# los-parajes: the first island is the run's own, its far ground dressed from the run seed. A
 	# client builds it as drawn until the host's world state names the seed; IslandTravel.follow
@@ -548,21 +714,25 @@ func _build_run(as_client: bool = false) -> void:
 	_world.add_child(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
 	session.locale = Habla.locale
-	session.local_pinta = settings.pinta
+	session.local_pinta = _going_on.get("pinta", settings.pinta)
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky
+	_run_age_heard = false
 	if not as_client:
+		session.run_age = _run_age
 		# A run starts on day 1 at dawn, calm, before the island's creatures read the hour, and
 		# with a seed of its own (endings-progression "A fresh run starts clean").
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
 		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
 	else:
 		GameState.experiencia_level = 0
 		session.world_state_received.connect(_on_world_state)
+		session.run_age_received.connect(_on_run_age)
 	session.spawn_points = island.spawn_points(solo)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
@@ -606,7 +776,8 @@ func _enter_run() -> void:
 	_close_screen()
 	flow = Flow.RUN
 	play_shell_music(Flow.RUN)
-	_run_started_s = clock.call()
+	if not _run_age_heard:
+		_run_started_s = clock.call()
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
 	# without restarting the day or rolling weather.
 	if session.multiplayer.is_server():
@@ -636,11 +807,13 @@ func _enter_run() -> void:
 	# with the HUD.
 	var menu: PauseMenu = hud.pause_menu
 	menu.settings = settings
-	menu.abandon_confirmed.connect(back_to_title, CONNECT_DEFERRED)
+	menu.abandon_confirmed.connect(_abandon, CONNECT_DEFERRED)
+	menu.leave_confirmed.connect(_leave_for_later, CONNECT_DEFERRED)
 	menu.display_changed.connect(_on_display_changed)
-	menu.flashes_changed.connect(apply_flashes)
+	menu.comfort_changed.connect(apply_comfort)
 	menu.speech_changed.connect(apply_speech)
 	menu.language_changed.connect(apply_language)
+	menu.keys_changed.connect(apply_keys)
 	menu.volume_changed.connect(apply_volume)
 	# sound-pass: this peer's cues; freed with the HUD, which stops every loop when the run ends.
 	var sounds := RunSounds.new()
@@ -663,6 +836,8 @@ func _enter_run() -> void:
 	var world_sounds := WorldSounds.new()
 	hud.add_child(world_sounds)
 	world_sounds.bind(session, session.multiplayer.get_unique_id())
+	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
+	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
 	var danger_music := DangerMusic.new()
 	hud.add_child(danger_music)
@@ -684,6 +859,19 @@ func _enter_run() -> void:
 	monte.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
 	hud.add_child(_wait_label)
+
+
+# Host, una-sola-cuenta: seconds since the run began, under 0 with no run under way: nothing to tell.
+# (A clock sent as the summary went up said 0, and a client yet to make its own read a run of no length.)
+func _run_age() -> float:
+	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else -1.0
+
+
+# Client: the run began when the host says it did, so a player who joined later or loaded slower reads
+# the same length on the summary.
+func _on_run_age(seconds: float) -> void:
+	_run_age_heard = true
+	_run_started_s = clock.call() - seconds
 
 
 # la-experiencia: a joiner hears the host's level and puts it on the players it already holds.
@@ -752,7 +940,7 @@ func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void
 func _choose_oficio(body: PlayerBody) -> void:
 	var oficio := Oficio.of(body)
 	if oficio != null:
-		oficio.choose(settings.background_id)
+		oficio.choose(settings.background_id if _going_on.is_empty() else _going_on["state"][RunSnapshot.PLAYER][&"background_id"])
 
 
 # The riders of a started route enter the crossing on every peer; it keeps the run open until it
@@ -841,11 +1029,21 @@ func _check_run_over() -> void:
 		return
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	session.run_over = true
+	# la-pausa-larga: a run that ended is not one to go on with.
+	var saving := RunSaveKeeper.of(session)
+	if saving != null:
+		saving.over()
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
+	# lo-ganado: the ending read is kept, then the summary says what is closest now.
+	var libreta := LibretaKeeper.of(session)
+	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
+	Finales.close_run(run_perfil, made)
+	made.closest = Recuerdos.closest_text(run_perfil)
+	made.unsaved = run_perfil.unsaved
 	# travel-fade: white for this peer's landing, black for every other ending. The summary is
 	# already up under it.
 	fade.cover(fade.ending_colour(made.ending))
@@ -865,6 +1063,8 @@ func _check_run_over() -> void:
 	summary.show_summary(made, "Otra vez" if solo or hosting else "", session.multiplayer.get_unique_id())
 	if not solo and not hosting:
 		summary.show_waiting_for_host()
+	# The run's own profile object: a keeper still standing behind the summary never saves over it.
+	summary.perfil = run_perfil
 	summary.home_requested.connect(back_to_title)
 	summary.restart_requested.connect(_restart_solo if solo else _rematch)
 
@@ -899,11 +1099,11 @@ static func waiting_text(run_session: CoopSession) -> String:
 		if not other.left_island and not other.meters.dead:
 			var shown: String = run_session.player_name(peer_id)
 			if run_session.is_dropped(peer_id):
-				shown += " (desconectado)"
+				shown += Habla.t(" (desconectado)")
 			names.append(shown)
 	if names.is_empty():
 		return ""
-	return "En la orilla. Esperando a: %s" % ", ".join(names)
+	return Habla.t("En la orilla. Esperando a: %s") % ", ".join(names)
 
 
 func _make_wait_label() -> Label:

@@ -4,7 +4,7 @@ extends VBoxContainer
 ## hud-window-kit design D7, owner answer B1): a 128x20 block of two 10 px lines. The first line is
 ## the teammate's name, whole (16 glyphs fit); the second a 6x6 chip in the teammate's clothing base
 ## colour, a 22x6 health bar on the Salud ramp and the state word ("Caído" and "Muerto" in the alert
-## red, "Desconectado" in grey). Brogue's sidebar gives every ally the player's health row and a state
+## red, "Desconectado" and "Sin señal" in grey). Brogue's sidebar gives every ally the player's health row and a state
 ## line (`printMonsterInfo`); SPD's `HealthBar.level` rounds a sliver of health up to a whole pixel.
 ## la-travesia (ui-shell "Teammates show thirst"): the bar cell stacks two bars, health over a
 ## thinner thirst bar on the Sed ramp (22x6 over 22x4, sharing a 1 px line), from the thirst every
@@ -17,6 +17,10 @@ const BASE_SHADE: int = 1
 ## "Desconectado" in the kit's grey (#9badb7, 6.84:1 on the dark window).
 const DROPPED_COLOR: Color = Color(0.60784314, 0.67843137, 0.71764706)
 const DROPPED_WORD: String = "Desconectado"
+## amigo-sin-senal: a teammate whose client has gone quiet, in the same grey.
+const SILENT_WORD: String = "Sin señal"
+## te-esperan: a teammate lying down to rest, whom the rest of the party can join.
+const RESTING_WORD: String = "Descansa"
 
 static var _ramps: Image = null
 
@@ -64,7 +68,7 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	if shown_state.is_empty():
 		state_label.theme_type_variation = &""
 		state_label.remove_theme_color_override(&"font_color")
-	elif shown_state == DROPPED_WORD:
+	elif shown_state == DROPPED_WORD or shown_state == SILENT_WORD or shown_state == RESTING_WORD:
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
 	else:

@@ -7,6 +7,7 @@ extends GutTest
 ## The rats are stepped by hand from landing (their own ticks off), so a minute of theirs takes no
 ## time and nothing else on the island moves meanwhile.
 
+const PLAN: HullPlanData = preload("res://resources/hull_carguero.tres")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CARGUERO := preload("res://tests/unit/test_el_carguero_solo.gd")
 const CHAIN: StringName = &"wreck_freighter"
@@ -119,7 +120,7 @@ func _step(shell: GameShell, seconds: float) -> void:
 		t += STEP_S
 
 
-func test_three_or_four_rats_live_by_the_hull() -> void:
+func test_three_or_four_rats_live_aboard() -> void:
 	var shell: GameShell = await _on_the_wreck()
 	assert_not_null(shell, "the lone player lands on the shipwreck reef with its rats")
 	if shell == null:
@@ -129,7 +130,7 @@ func test_three_or_four_rats_live_by_the_hull() -> void:
 	var hull: Vector2i = shell.island.built.poi_cells[HULL]
 	for rat: Creature in rats:
 		var cell := Vector2i((rat.nest / TILE).floor())
-		assert_lte(maxi(absi(cell.x - hull.x), absi(cell.y - hull.y)), 4, "posted within 4 tiles of the hull")
+		assert_ne(PLAN.glyph_at(cell - PLAN.origin_from(hull)), HullPlanData.OUTSIDE, "posted aboard")
 	assert_gte(_tins_by_the_hull(shell), 3, "the galley's tins lie by the hull")
 
 

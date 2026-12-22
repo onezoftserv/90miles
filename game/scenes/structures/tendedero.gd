@@ -129,6 +129,11 @@ func _item(id: StringName) -> ItemData:
 	return GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
 
 
+## no-te-cabe: what comes off the line when that is what the press does.
+func bag_item(by: Node) -> StringName:
+	return _yield_id() if count > 0 and _hangable(by as PlayerBody) == null else &""
+
+
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or not multiplayer.is_server():

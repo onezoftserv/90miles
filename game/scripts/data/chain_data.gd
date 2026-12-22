@@ -63,6 +63,10 @@ enum CrossingEvent {
 ## la-ruta-marcada: the short name the libreta's route lists at a fork ("Faro"); empty: the name.
 @export var short_name_es: String = ""
 @export var short_name_en: String = ""
+## un-barco-a-la-vista: what each player says once on landing on this chain's standard island (ui-shell
+## "Telling a chain variant"); empty says nothing. A variant says its own line or none, never this one.
+@export var landing_line_es: String = ""
+@export var landing_line_en: String = ""
 
 @export_group("Run")
 ## Chain family; used by the run graph, filters and carry-over.
@@ -163,6 +167,9 @@ enum ShapeTurns { ARC, HOOK, ESE }
 ## the raft's work point, on its landward side, never falls on the deck's middle where the mast stands.
 ## Off on every other island, whose raft sites are drawn as before.
 @export var raft_site_beside_water: bool = false
+## el-casco-por-dentro (island-generation "The freighter's hull"): the deck plan of the ship aground on
+## the chain's east coast, which the FREIGHTER painter lays there; its anchor is the signature POI's.
+@export var hull: HullPlanData = null
 ## Seconds a lone arrival walks to the farthest land (min, max).
 @export var far_end_walk_s: Vector2 = Vector2(0.0, 60.0)
 ## POI id -> seconds a lone arrival walks to its anchor (min, max).
@@ -245,6 +252,14 @@ func short_name(locale: String = Habla.locale) -> String:
 	if not short_name_es.is_empty():
 		return short_name_es
 	return get_display_name(locale)
+
+
+## un-barco-a-la-vista: the standard island's landing line in `locale` (the Spanish one where the
+## English is empty), "" for none.
+func landing_line(locale: String) -> String:
+	if locale.begins_with("en") and not landing_line_en.is_empty():
+		return landing_line_en
+	return landing_line_es
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

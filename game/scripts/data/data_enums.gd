@@ -185,6 +185,11 @@ enum Terrain {
 	## la-boya: the buoy's steel deck, dry walkable ground in open water. Appended, so every saved
 	## terrain number stays.
 	STEEL_DECK,
+	## el-casco-por-dentro: the freighter's rotten deck plates, walked like the sound deck
+	## (WRECK_INTERIOR) but giving way under whoever stands on them upright (DeckKeeper), and its
+	## bulkheads and hull sides, the only ground that stops a step (TerrainQuery.blocks). Appended.
+	ROTTEN_DECK,
+	BULKHEAD,
 }
 
 enum TerrainFeature {

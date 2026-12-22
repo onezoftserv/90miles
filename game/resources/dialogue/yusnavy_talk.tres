@@ -29,8 +29,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_greet_1"), SubRe
 script = ExtResource("3_line")
 id = &"yusnavy_join_1"
 speaker_id = &"yusnavy"
-text_es = "Me apunto. Lo que se les acerque, le tiro una piedra. Y si alguien se 'tá ahogando, le tiro la soga, diez brazadas pa' fuera. Eso sí: a mí no me pongan a nadar mucho. El brazo es lo único que tengo."
-text_en = "I'm in. Anything that comes near you, I throw a stone at it. And if somebody's drowning, I throw them the rope, ten strokes out. But don't make me swim much. This arm is all I've got."
+text_es = "Me apunto. Lo que se te acerque, le tiro una piedra. Y si alguien se 'tá ahogando, le tiro la soga, diez brazadas pa' fuera. Eso sí: a mí no me pongas a nadar mucho. El brazo es lo único que tengo."
+text_en = "I'm in. Anything that comes near you, I throw a rock at it. And if somebody's drowning, I throw them the rope, ten strokes out. But don't make me swim much. This arm is all I've got."
 emotion = 1
 
 [sub_resource type="Resource" id="State_join"]
@@ -71,7 +71,7 @@ script = ExtResource("3_line")
 id = &"yusnavy_chat_3"
 speaker_id = &"yusnavy"
 text_es = "En el estadio había un cartel: «Cada pelota, una trinchera». Y era verdad: pelota había una sola, y la defendíamos con la vida."
-text_en = "There was a sign at the ballpark: 'Every ball, a trench.' And it was true: there was only one ball, and we defended it with our lives."
+text_en = "There was a sign at the ballpark: \"Every ball, a trench.\" And it was true: there was only one ball, and we defended it with our lives."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_yusnavy_chat_4"]
@@ -284,8 +284,32 @@ script = ExtResource("2_state")
 state = &"ending_table"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 
+[sub_resource type="Resource" id="Line_yusnavy_ending_alone"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_alone"
+speaker_id = &"narrator"
+text_es = "En el televisor de la gasolinera van por la novena. El que lanza es zurdo. No te quedas a ver quién gana."
+text_en = "The gas station TV is in the ninth inning. The pitcher is a lefty. You don't stay to see who wins."
+
+[sub_resource type="Resource" id="State_ending_alone"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_alone")])
+
+[sub_resource type="Resource" id="Line_yusnavy_ending_deck"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_deck"
+speaker_id = &"narrator"
+text_es = "Yusnavy saca la última piedra del bolsillo y se la tira a la raya de luces. Se queda corta. «Juego suspendío», dice."
+text_en = "Yusnavy takes the last stone out of his pocket and throws it at the line of lights. It falls short. \"Game suspended,\" he says."
+
+[sub_resource type="Resource" id="State_ending_deck"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_deck")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck")])
 id = &"yusnavy_talk"

@@ -144,6 +144,13 @@ enum BossKind {
 @export_multiline var sight_line_es: String = ""
 ## el-album: the English sight line.
 @export_multiline var sight_line_en: String = ""
+## la-lancha-con-foco: what they say instead when that first time is at night, for a kind whose rules
+## change with the dark; empty says the line above at any hour.
+@export_multiline var night_sight_line_es: String = ""
+@export_multiline var night_sight_line_en: String = ""
+## la-lancha-con-foco: a big kind that keeps its distance is seen as soon as it is well inside the
+## view (AlbumKeeper.VIEW_TILES), not at a creature's few tiles.
+@export var seen_from_afar: bool = false
 ## Codex section.
 @export var category: Category = Category.SEA
 ## Codex sort order; expansion entries use the bestiary # (16-35).
@@ -192,6 +199,8 @@ enum BossKind {
 @export var drifts_with_wind: bool = false
 ## Escorts or attaches to the vessel for the whole crossing.
 @export var follows_vessel: bool = false
+## lo-que-quedaba: how far off the deck's side a water creature keeps its station on a crossing, in tiles.
+@export var station_off_tiles: float = 2.0
 ## Radius in tiles of an AREA trigger or aura (cloud, canopy). TBD: the docs give no sizes.
 @export var area_radius_tiles: float = 0.0
 ## Min (x) and max (y) circling time in seconds before it strikes or leaves.
@@ -349,6 +358,15 @@ enum BossKind {
 ## of its den. los-ratones (NIGHT_THIEF): it wanders and seeks food only within this many tiles of
 ## its nest (the cell it was posted on); 0 means anywhere (the land crab).
 @export var prowl_tiles: float = 0.0
+## cada-cual-en-su-cubierta (NIGHT_THIEF): with nothing next to it, it keeps this many tiles off every
+## player while there is somewhere to go, food or no food; 0 means it minds nobody (the land crab).
+@export var wary_tiles: float = 0.0
+## cada-cual-en-su-cubierta (NIGHT_THIEF): ground it never steps on, whatever lies there (the land crab
+## and a ship's plates): it goes for no food on it and gives up whoever stands on it.
+@export var shunned_terrain: Array[DataEnums.Terrain] = []
+## cada-cual-en-su-cubierta (PATROL_CIRCLE_STRIKE): how many times faster than `speed_tiles_s` it swims
+## to where it was called (`PatrolCircleStrike.call_to`), until it is there or has somebody to circle.
+@export var called_speed_mult: float = 1.0
 ## la-jauria (PACK_HUNT): it circles the player it hunts this many tiles out between darts.
 @export var circle_tiles: float = 0.0
 ## la-jauria (PACK_HUNT): bites one creature lands between one dawn and the next; after the last it

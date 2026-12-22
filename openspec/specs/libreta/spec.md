@@ -25,7 +25,7 @@ When a run starts, each player SHALL see on their own HUD a cream paper card (th
 - THEN the four promises are different
 
 ### Requirement: A line per island
-Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL come from the island's own pool (`stop_<index>`, at least 4 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. An island that already has its line SHALL write nothing more, so an island restarted after a capture, or reached again after being sent back, never writes twice. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
+Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL come from the island's own pool (`stop_<index>`, at least 4 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. A line of any pool (an island's, the shared one, the mourning, worn and night ones and the landing's) that this install's player read in an earlier finished run SHALL be passed over for the next in the pool, until all of them were read; then the one read longest ago is written. The profile keeps the ids read, bounded; the promise is not passed over. An island that already has its line SHALL write nothing more, so an island restarted after a capture, or reached again after being sent back, never writes twice. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
 
 #### Scenario: Solo arrival on the coast cay
 - GIVEN a 1-player offline run on the sandbar
@@ -36,6 +36,11 @@ Each time the party arrives on an island of index 2 or more, each living player'
 - GIVEN a 1-player run whose libreta holds island 2's line
 - WHEN a capture restarts the previous island and the player then reaches island 2 again
 - THEN the libreta still holds exactly one line, the same one
+
+#### Scenario: Solo, four runs to island 2
+- GIVEN a 1-player profile and a pool of four lines for island 2
+- WHEN four runs in a row reach it and end
+- THEN each run's libreta holds another of the four, and the fifth run reads the first one's again
 
 ### Requirement: Lines that answer the run
 An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, with respect and no joke, never a name or a count); else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the stop's own line.
@@ -116,15 +121,15 @@ The game SHALL keep, per machine and across runs, the creature kinds its players
 - **THEN** the album fills, lines are said and the count shows exactly as with more players
 
 ### Requirement: The album on the libreta page
-The libreta page SHALL list, after the notes, every creature kind that has a sight line: kinds this install has met with their name and line, killed kinds marked, and unmet kinds hidden.
+The libreta page SHALL list, after the notes, every creature kind this install has met with its name and line, killed kinds marked, and then one line with how many kinds are still to be met, naming none.
 
 #### Scenario: A kind met
 - **WHEN** the libreta page opens and the album has seen the land crab
 - **THEN** the land crab's row shows its name and its sight line, and the heading counts 1 of all kinds
 
 #### Scenario: A kind never met
-- **WHEN** a kind has never been seen on this install
-- **THEN** its row shows neither its name nor its line
+- **WHEN** some kinds have never been seen on this install
+- **THEN** one line says how many, with neither their names nor their lines, and there is none once all have been met
 
 #### Scenario: Solo
 - **WHEN** one player plays offline
@@ -181,3 +186,29 @@ On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" pa
 - **GIVEN** a solo player on their first run with the page showing
 - **WHEN** their balsero says a line of two rows
 - **THEN** the bubble and the page do not overlap
+
+### Requirement: The libreta says how to leave
+Ashore, the libreta page SHALL open with "Pa' salir de aquí" ("The ways off"), before the promise. Its first line is the raft's: every input of the whole build as have/need by name, counting what is laid down and what this player carries, or, once nothing is missing, the objective row's line; an island with no raft has none. Under it goes the hint of each other way off found on this island, in the order found, for as long as the party is on the island. While the island offers one that has a hint and has not been found, a last line says that there is another way and to look, read the signs and ask, naming nothing. At sea the section is absent. A player who joins gets the ways off already found, with no notice shown for them. The page reads what this peer holds and changes nothing; with exactly 1 player, offline, it is the same.
+
+#### Scenario: What the raft still takes, solo
+- **GIVEN** one offline player on the sandbar with 2 inner tubes laid down and 2 driftwood in the bag
+- **WHEN** they open the libreta
+- **THEN** its first line reads "La balsa: 2/6 Madera de la costa, 2/2 Cámara, 0/3 Soga."
+
+#### Scenario: A hint is kept
+- **GIVEN** one offline player who found another way off and let its notice go
+- **WHEN** they open the libreta
+- **THEN** that way's hint is there
+
+#### Scenario: A joiner reads what the party found
+- **GIVEN** a host whose party has found a way off this island
+- **WHEN** a friend joins and opens the libreta
+- **THEN** the hint is there, and the friend saw no notice for it
+
+### Requirement: Kinds seen from afar and by night
+A creature kind marked as seen from afar SHALL count as seen once it is within 18 tiles to either side and 9 tiles up or down of the player, instead of within 7 tiles; the patrol boat is the one kind so marked. A kind that has a night line SHALL have it said, in place of its sight line, when the first sight is at night. Either way the kind is kept as seen and nothing more is said of it. It is local to each player: alone and in co-op it works the same.
+
+#### Scenario: Off the view
+- **GIVEN** a solo player, offline, who has never seen the patrol boat
+- **WHEN** it is 12 tiles below them
+- **THEN** nothing is said, and it is said when the boat is 8 tiles below them

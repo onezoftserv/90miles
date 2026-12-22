@@ -43,7 +43,7 @@ func test_host_answers_before_returning() -> void:
 	assert_not_null(request.info)
 	assert_gt(request.info.port, 0)
 	assert_eq(request.info.port, NetPeers.bound_port(request.peer))
-	assert_eq(request.info.addresses, NetPeers.lan_addresses(IP.get_local_addresses()))
+	assert_eq(request.info.addresses, NetPeers.lan_addresses(IP.get_local_interfaces()))
 	for address: String in request.info.addresses:
 		assert_true(address.is_valid_ip_address() and not address.contains(":"), "%s is IPv4" % address)
 		assert_false(address.begins_with("127."), "%s is not loopback" % address)

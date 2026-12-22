@@ -10,6 +10,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: swim_ring.png (3 frames of 20x5: a dashed 1 px oval, #ffffff on its front half and #cbdbfc on its back, the dashes moving one pixel a frame; drawn by tools/art/fx.py from fx.json; played at 4 fps by swim_ring.tres round a swimmer at the water line)
 
+Work: 90 Millas swim tube (el-que-se-agarra)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: swim_tube.png (2 frames of 24x12: the far half and the near half of a rubber inner tube on the water, #323c39 with a #847e87 light inside a black edge; drawn by tools/art/fx.py from fx.json; laid behind and over a swimmer who holds one)
+
 Work: 90 Millas squall rain
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

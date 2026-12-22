@@ -76,6 +76,33 @@ func release(_by: Node) -> void:
 	pass
 
 
+## sin-apretar: whether what `by`'s press began here still goes on `held_s` seconds into it, for the
+## kinds whose work lasts as long as the button is held (a paddle, a drag, a site's stage): one press can
+## then hold it. Asked of the owner, this node's parent, unless the kind answers itself. A timed hold
+## needs no answer: the HUD times it.
+func lasts_while_held(by: Node, held_s: float) -> bool:
+	var owner_node := get_parent()
+	return owner_node != null and owner_node.has_method(&"lasts_while_held") and owner_node.call(&"lasts_while_held", by, held_s) == true
+
+
+## sin-apretar: whether the player walks with it (a drag, a carry): walking then lets go of nothing.
+func walks_while_held() -> bool:
+	return false
+
+
+## lo-que-se-ve (player-movement "A long thing answers along its length"): how far `from` (global) is
+## from this thing: from its point, or from the nearest spot of the line its parent says it lies along
+## (`reach_span(point)`, the raft and its site), so either end of it answers as it is drawn.
+func distance_from(from: Vector2) -> float:
+	var whole: Node = get_parent()
+	if whole == null or not whole.has_method(&"reach_span"):
+		return from.distance_to(global_position)
+	var span: Vector2 = whole.call(&"reach_span", self)
+	if span.is_zero_approx():
+		return from.distance_to(global_position)
+	return from.distance_to(Geometry2D.get_closest_point_to_segment(from, global_position, global_position + span))
+
+
 ## The prompt id the HUD shows `by` (inventory-hud "Prompt verbs and targets"): `prompt_id`,
 ## unless a kind's verb follows its state for that player (the crossing's lashing: tie or untie).
 func prompt_id_for(by: Node) -> StringName:
@@ -97,6 +124,23 @@ func prompt_target(by: Node, locale: String) -> String:
 	if owner_node != null and owner_node.has_method(&"prompt_target"):
 		return owner_node.call(&"prompt_target", by, locale)
 	return ""
+
+
+## no-te-cabe (crafting-inventory "A full bag says so"): the item a use by `by` would put in their bag now,
+## or &"" for none. The prompt reads it to say when the bag has no room. Asked of the owner, this node's
+## parent; kinds that are Interactables themselves override it.
+func bag_item(by: Node) -> StringName:
+	var owner_node := get_parent()
+	if owner_node != null and owner_node.has_method(&"bag_item"):
+		return owner_node.call(&"bag_item", by)
+	return &""
+
+
+## no-te-cabe: whether that item is water drawn here in cups, which a player with no room for the cup
+## drinks on the spot (the well, the rain catcher, the still).
+func pours() -> bool:
+	var owner_node := get_parent()
+	return owner_node != null and owner_node.has_method(&"pours") and owner_node.call(&"pours") == true
 
 
 ## The player this interactable stands for, whose name tag the prompt clears, or null. Kinds that

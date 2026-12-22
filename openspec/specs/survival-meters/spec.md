@@ -850,7 +850,7 @@ Each background SHALL have exactly one mild drawback in its data. A meter manía
 - **THEN** his Ánimo is unchanged after the first two minutes and 0.5 lower after the third
 
 ### Requirement: La siesta
-A player SHALL be able to lie down for a siesta with the rest button, on the ground of any island, when the clock reads 12:00 to 15:00 (`rest_tuning.tres` `siesta_start_s`, `siesta_end_s`), they stand on land on a shaded cell, their thirst is not empty and they are alive, on their feet and not a captive. The host decides; a refusal changes nothing and tells that player why in one line. While the siesta lasts the body lies still and the host gives back `siesta_energy_per_s` (0.4) energy per second, never past the starving cap, and takes `siesta_thirst_per_s` (0.1) thirst per second on top of the ordinary drain. It ends at once when the player presses anything or their intent moves, runs or interacts; when they lose more than `hit_epsilon` (0.25) health in one host step; when thirst is empty; when the clock leaves the siesta hours; and when they are downed, captured or leave the island. Nothing about a siesta changes how fast time runs. It needs no teammate: one offline player takes a siesta alone.
+A player SHALL be able to lie down for a siesta with the rest button, on the ground of any island, when the clock reads 12:00 to 15:00 (`rest_tuning.tres` `siesta_start_s`, `siesta_end_s`), they stand on land on a shaded cell, their thirst is not empty and they are alive, on their feet and not a captive. The host decides; a refusal changes nothing and tells that player why in one line. While the siesta lasts the body lies still and the host gives back `siesta_energy_per_s` (0.4) energy per second, never past the starving cap, and takes `siesta_thirst_per_s` (0.1) thirst per second on top of the ordinary drain. It ends at once when the player presses anything or their intent moves, runs or interacts; when they lose more than `hit_epsilon` (0.25) health in one host step; when thirst is empty; when the clock leaves the siesta hours; and when they are downed, captured or leave the island. While the raft waits for the dark (survival-meters "Waiting for the dark") the end of the siesta hours does not get the player up: they stay down and wait. A siesta counts as resting for the faster pace (weather-daynight "The night goes faster while the party sleeps"), is refused while a raid is warned or marching or a patrol squad is out, and ends when one comes. It needs no teammate: one offline player takes a siesta alone.
 
 #### Scenario: Solo siesta in shade
 - **GIVEN** one offline player at 12:40 on a shaded beach cell with energy 20 and thirst 80
@@ -860,7 +860,7 @@ A player SHALL be able to lie down for a siesta with the rest button, on the gro
 #### Scenario: Refused in the sun
 - **GIVEN** one offline player at 12:40 on an unshaded cell
 - **WHEN** they press rest
-- **THEN** they stay on their feet and read "Al sol no hay siesta: busca sombra."
+- **THEN** they stay on their feet and read "Al sol no hay siesta: busca un techo."
 
 #### Scenario: A hit ends it and a slow drain does not
 - **GIVEN** one offline player in a siesta who is bleeding
@@ -871,6 +871,11 @@ A player SHALL be able to lie down for a siesta with the rest button, on the gro
 - **GIVEN** one offline player in a siesta
 - **WHEN** the clock reaches 15:00
 - **THEN** they get up and read "Se acabó la siesta."
+
+#### Scenario: Three o'clock with the raft ready
+- **GIVEN** one offline player in a siesta, the raft built and a patrol boat that would see it launch
+- **WHEN** the clock reaches 15:00
+- **THEN** they stay down, now waiting for the dark
 
 ### Requirement: Sleeping the night
 A player SHALL be able to lie down to sleep with the rest button during the night phase, on land, within `sleep_fire_radius_tiles` (5) of a lit fire or on a cell under the island's roof (the layout's hut cells), with thirst not empty, while no raid is warned or marching and no patrol squad is out. The host counts the seconds of that night each player sleeps. A sleeper wakes at once on their own press or intent, on a hit, on an empty thirst, when no lit fire is in reach and no roof is overhead, and with every other sleeper when a raid is warned or a patrol squad lands. When the night phase ends every sleeper gets up, and each player who slept at least `full_night_s` (150 s) of that night receives the full night's energy (`SurvivalMeters.sleep_night`, `sleep_energy` 50), once; a player who slept less receives nothing. Waking and sleeping again in the same night keeps the seconds already slept. A rule that speaks of the party holds for a party of one: one offline player sleeps by their own fire.
@@ -1326,7 +1331,7 @@ At the table a player's rest state is `DOMINO`: they stand still where they sat,
 
 When the night phase ends the game ends. If it was played at least `full_night_s` (150 s) of the night, every player at the table gets Ánimo to its ceiling (100, or the luto's ceiling for a player who carries a death) and reads «¡Amaneció jugando dominó! El ánimo por las nubes... y los ojos, por el piso.»; no player at the table receives the full night's energy at that dawn, even one who slept `full_night_s` of the night before sitting down. A shorter game gives nothing: «Amaneció con la partida a medias.»
 
-At the dawn after a full game the host SHALL take, within 12 tiles of where the game was dealt, every loose food pick-up (an item with the food tag lying on the ground, all of its stack) and every food stack on an open bundle (a jaba spread open or a cooler with its lid up); a sealed bundle or closed cooler, lying or carried, the raft's locker, racks, pots and everything any player carries are left. Every player on the island reads «Mientras ustedes jugaban, los cangrejos se dieron banquete con to' lo que quedó destapa'o.» when anything was taken, else «Los cangrejos rondaron la mesa to' la noche, pero no encontraron na' destapa'o.» A game that broke up, or a shorter game, takes nothing. Every number is data (`domino_tuning.tres`, the rest's tuning).
+At the dawn after a full game the host SHALL take, within 12 tiles of where the game was dealt, every loose food pick-up (an item with the food tag lying on the ground, all of its stack) and every food stack on an open bundle (a jaba spread open or a cooler with its lid up); a sealed bundle or closed cooler, lying or carried, the raft's locker, racks, pots and everything any player carries are left. Every player on the island reads «Mientras se jugaba, los cangrejos se dieron banquete con to' lo que quedó destapao.» when anything was taken, else «Los cangrejos rondaron la mesa to' la noche, pero no encontraron na' destapao.» A game that broke up, or a shorter game, takes nothing. Every number is data (`domino_tuning.tres`, the rest's tuning).
 
 #### Scenario: Solo, a night with a companion
 - **GIVEN** one offline player at 22:00 by a lit fire with Ánimo 40 and energy 30, a companion 2 tiles away, a raw fish lying 6 tiles away and a sealed jaba with food in their bag
@@ -1426,3 +1431,132 @@ A swimmer cut where a waterspout comes down in a crossing SHALL lose the same he
 - **GIVEN** a 1-player swim crossing with the swimmer at 10 health in the line of a waterspout
 - **WHEN** it passes over them
 - **THEN** the swimmer is dead, the cause is `waterspout` and its label is "la tromba"
+
+### Requirement: Waiting for the dark
+By dawn, day or dusk, while the island's raft is built and a patrol boat would see it launch (the rule of the goal row's "Espera la noche pa' zarpar"), a player SHALL be able to lie down with the rest button on a shaded land cell and wait. In the siesta hours the siesta comes first. The wait gives nothing and takes nothing of its own: thirst, hunger, the weather, the patrols and every other clock run through the same seconds. It needs no teammate: one offline player waits alone.
+
+#### Scenario: Solo waits out the day
+- **GIVEN** one offline player at 08:00 in shade with the raft built and a boat that would see it launch
+- **WHEN** they press rest
+- **THEN** the pace is 6 until night falls, and then they get up at the ordinary pace and read "Cayó la noche. ¡Pa' la balsa!"
+
+#### Scenario: The sky clears the way
+- **GIVEN** one offline player waiting for the dark
+- **WHEN** a squall sends the patrol boats to port
+- **THEN** they get up and read "Ya no hay quien te vea zarpar. ¡Arriba!"
+
+#### Scenario: Nothing to wait for
+- **GIVEN** one offline player at 08:00 in shade with no raft built
+- **WHEN** they press rest
+- **THEN** they stay on their feet and read "No es hora de siesta ni de dormir."
+
+#### Scenario: Too thirsty to wait
+- **GIVEN** one offline player waiting for the dark
+- **WHEN** their thirst comes down to 20
+- **THEN** they get up, before the thirst costs any health
+
+### Requirement: The health still to be lost
+The Salud bar SHALL draw the last part of its fill dark: the whole points of health that the bleeding, the draining statuses and the losses spread over time on that body will still take if nothing changes. Bleeding and draining statuses stop at 1 health, so they never owe that last point; a loss spread over time can owe the whole bar. The host works the number out and syncs it to every peer. A cure takes its share off at once. With exactly 1 player, offline, the bar shows the same and nothing is sent.
+
+#### Scenario: Solo, a bite
+- **GIVEN** one offline player at 100 health who starts bleeding (0.1 a second for 120 s)
+- **WHEN** the HUD is drawn
+- **THEN** the fill's last 12 points are dark, and none are once the bleeding ends
+
+#### Scenario: Poison near death
+- **GIVEN** one offline player at 10 health with a poison that would take 50
+- **WHEN** the HUD is drawn
+- **THEN** 9 points are dark and 1 stays bright
+
+#### Scenario: A client's bar
+- **GIVEN** a client poisoned on the host
+- **WHEN** the state arrives
+- **THEN** the client's Salud bar shows the host's number
+
+### Requirement: A song on tape
+A player who uses the keepsake *Casete de son* SHALL start the *son* on the host around themselves, whoever they are: the same song a Músico's 30 Sabor opens, with its listeners, its Ánimo, its call, its sound on every peer and its calm for the dogs. It spends no Sabor, gives no one a meter and draws no pips. It plays once a day for each holder and never over a song the holder already has playing; any other use that day only crackles. The songs above the son stay the Músico's. Solo alternative: with exactly 1 player, offline, the song's Ánimo lands on its holder.
+
+#### Scenario: Solo, a Pescador's son
+- **GIVEN** exactly one offline player, a Pescador at Ánimo 40 with the cassette
+- **WHEN** they play it and 10 s pass
+- **THEN** the son plays and their Ánimo is 42; used again later that day it plays nothing, and the next day it plays
+
+#### Scenario: A client puts it on
+- **GIVEN** a host and a client 2 tiles apart, neither a Músico
+- **WHEN** the client plays the cassette
+- **THEN** both peers hear the son and both players gain its Ánimo
+
+### Requirement: Under a ship's deck
+The floor of a ship's rooms (sound plate or rotten) SHALL be shade and a roof: heat falls there as in any shade, no sunstroke or sunburn builds, rain and the hurricane do not reach a player, and a siesta can be taken. A hole where a plate gave way and a flooded room are water. A steel deck open to the sky is not shade. With exactly 1 player, offline, nothing differs.
+
+#### Scenario: Solo, noon in the galley
+- **GIVEN** one offline player with heat 60 in the freighter's galley at 12:00 in clear weather
+- **WHEN** 40 s pass
+- **THEN** heat is 30, and on the shore beside her it would have climbed
+
+#### Scenario: Rain on the ship
+- **GIVEN** one offline player, soaked, in the freighter's cabin
+- **WHEN** a squall's rain falls
+- **THEN** they dry as in any shade
+
+#### Scenario: Siesta aboard
+- **GIVEN** one offline player in the galley at 12:40
+- **WHEN** they press rest
+- **THEN** they lie down for the siesta
+
+### Requirement: Sting and poison time on every peer
+The host SHALL keep each player's sting time left, poison time left, and the time the latest dose of poison left when it started, in plain meter properties synced like the other meters, each set to 0 when its status ends. Clients only read them. A late joiner gets them with the rest of the player's state. With exactly 1 player, offline, the properties are the host's own and nothing is sent.
+
+#### Scenario: A client reads the poison time
+- **GIVEN** a host and a client, the client's player poisoned on the host by a 40 s dose 20 s ago
+- **WHEN** the client's game reads its own player's poison time and its length
+- **THEN** it reads 20 s of 40 s, to within one sync interval
+
+#### Scenario: Solo poison until cured
+- **GIVEN** a 1-player run, offline, whose player is poisoned with no time given
+- **WHEN** the game reads the poison time
+- **THEN** it reads 0, and the poison lasts until cured
+
+### Requirement: The back of the hut's roof is shade
+On an island whose layout says that its hut's roof leans over the ground behind, that ground SHALL be shade: the sun does not heat a player on it, a siesta is allowed there, and it hides them as the hut does. It keeps no rain off and is no cell of the hut to anything that stands, spawns or is drawn by it. The sandbar, its twin bars and the hidden cay have one such row. Solo the same.
+
+#### Scenario: Solo at noon behind the hut
+- **GIVEN** one offline player at noon on the row right behind the sandbar's hut
+- **WHEN** 5 s pass
+- **THEN** their Calor falls
+
+#### Scenario: Two rows behind
+- **GIVEN** the same player one row further north
+- **WHEN** 5 s pass
+- **THEN** they are in the sun
+
+### Requirement: Waiting out the hurricane
+While the island's hurricane blows, a player on a sheltered land cell (a roof, or a pit the sea has not reached) SHALL be able to lie down with the rest button and wait it out, as "Waiting for the dark" does: nothing given, every clock running. The siesta and the night's sleep come first in their hours. It ends when the storm passes (a siesta does too, a night's sleep goes on), when the sea takes the shelter, at thirst 20, or at a threat, a hit or their own press. One offline player waits alone.
+
+#### Scenario: Solo rides it out
+- **GIVEN** one offline player under the family's roof at 11:00 with the hurricane blowing
+- **WHEN** they press rest
+- **THEN** the pace is 6 until it passes, and then they get up at the ordinary pace with their health as it was
+
+#### Scenario: Out in the wind
+- **GIVEN** one offline player on the open dune with the hurricane blowing
+- **WHEN** they press rest
+- **THEN** they stay on their feet and read "Aquí afuera el viento te lleva: busca un techo o un hueco."
+
+#### Scenario: Still only warned
+- **GIVEN** one offline player under the family's roof with the hurricane warned
+- **WHEN** they press rest in the morning
+- **THEN** they stay on their feet: there is a raft to tie down
+
+#### Scenario: Three o'clock under the storm
+- **GIVEN** one offline player in a siesta under a roof with the hurricane blowing
+- **WHEN** the clock reaches 15:00
+- **THEN** they stay down, now waiting it out
+
+### Requirement: What refuses and what ends a wait
+A wait for the dark SHALL be refused, with a line saying why, in the sun, in the water, with thirst at or under `wait_thirst_min` (20), while a raid is warned or marching or a patrol squad is out, and while the hurricane is warned; while it blows, "Waiting out the hurricane" holds. It ends at nightfall, as soon as no boat would see the launch, at thirst 20, on a threat, the hurricane's warning, a hit, or the player's own press or move, and the player reads which, except for their own press.
+
+#### Scenario: Solo is not hurried past the warning
+- **GIVEN** one offline player at 08:00 waiting for the dark on the storm cay
+- **WHEN** the hurricane is warned
+- **THEN** they get up, and a new wait is refused until it blows

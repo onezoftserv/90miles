@@ -229,6 +229,35 @@ static func variant_of(layout: IslandLayoutData, catalog: ContentCatalog = null)
 	return handmade.variant(id) if handmade != null else null
 
 
+## What each player says once on landing on `layout`'s island, in `locale`: its variant's line, or on a
+## standard island its chain's (un-barco-a-la-vista); "" for none. A variant with no line says nothing,
+## never the standard's: what that one speaks of may not be there.
+static func landing_line(layout: IslandLayoutData, locale: String, catalog: ContentCatalog = null) -> String:
+	if layout == null:
+		return ""
+	if not variant_id(layout).is_empty():
+		var chosen: ChainVariantData = variant_of(layout, catalog)
+		return chosen.landing_line(locale) if chosen != null else ""
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	if content == null:
+		return ""
+	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData
+	return chain.landing_line(locale) if chain != null else ""
+
+
+## el-parte-del-ciclon: the signature POI of `layout`'s island: its variant's own when it names one, else
+## its chain's; &"" for a handmade island.
+static func signature_poi(layout: IslandLayoutData, catalog: ContentCatalog = null) -> StringName:
+	if layout == null:
+		return &""
+	var chosen: ChainVariantData = variant_of(layout, catalog)
+	if chosen != null and not chosen.signature_poi_id.is_empty():
+		return chosen.signature_poi_id
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData if content != null else null
+	return chain.signature_poi_id if chain != null else &""
+
+
 ## The NPC ids that do not stand on `layout`'s island (none on a standard island).
 static func absent_npc_ids(layout: IslandLayoutData, catalog: ContentCatalog = null) -> Array[StringName]:
 	var ids: Array[StringName] = []

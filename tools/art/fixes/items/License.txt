@@ -149,3 +149,28 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lista_de_caridad.png (a closed watch log seen from the front: a navy hard cover with two red corners, a cream label ruled with two strokes that read nothing, its page edges showing at the right and the bottom). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas plane drop icons (la-avioneta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bolsa_de_agua.png (a foil water pouch seen from the front, lit pale at its left, with a white label holding a blue drop) and racion_americana.png (a yellow ration packet with tan edges and three dark strokes that read nothing). Drawn by hand, pixel by pixel, in master palette colours
+
+Work: 90 Millas letters icon (el-ahogado)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cartas_de_la_yuma.png (a clear plastic bag seen from the front, folded letters inside it with their lines of writing that read nothing, held round the middle by a red rubber band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+
+Work: 90 Millas wreck oddity icons (las-rarezas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: diario_capitan.png (a swollen log with a mould-green cover), gps.png (a dark handheld with a green screen and a bare red wire), habanos.png (two banded cigars, one with ash at its tip), periodico.png (a folded newspaper with a red masthead and no words), bomba_achique.png (an orange lever pump beside a blue bucket). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas baseball icon (la-pelota)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pelota.png (a grubby baseball with a flap of its leather come loose)

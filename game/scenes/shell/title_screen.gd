@@ -9,6 +9,8 @@ extends Control
 ## for the solo run (`solo_requested`); "Volver" or Esc leaves the menu as it was.
 
 signal solo_requested
+## la-pausa-larga: "Seguir el viaje": the solo run left halfway goes on.
+signal go_on_requested
 signal host_requested
 signal join_requested
 ## los-recuerdos: the Recuerdos page (what carries between runs, and the keepsakes to bring).
@@ -30,6 +32,14 @@ const DESCRIPTIONS: Array[String] = [
 	"Cierra el juego.",
 ]
 
+## la-pausa-larga: the button's own line (which island and which day), and the question a new run asks
+## while there is one to go on with.
+const GO_ON_LINE: String = "Tu viaje a medias: isla %d, día %d. Empiezas otra vez en la orilla de esa isla."
+const NEW_QUESTION: String = "¿Empezar otro viaje?"
+const NEW_LINE: String = "El que dejaste a medias se pierde."
+const NEW_ACTION: String = "Empezar"
+
+const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
 ## The raft's two frames stand side by side in its texture; the second has the raft a pixel higher
@@ -45,6 +55,8 @@ var oficio_screen: OficioScreen = null
 ## shell sets them). Without them the window marks the fresh install's background and keeps nothing.
 var settings: GameSettings = null
 
+## la-pausa-larga: "Seguir el viaje", above the rest; hidden with no run to go on with.
+@onready var go_on: Button = %GoOn
 @onready var sea: ColorRect = %Sea
 @onready var logo: Label = %Logo
 @onready var flavour: Label = %Flavour
@@ -57,6 +69,8 @@ var settings: GameSettings = null
 @onready var raft: TextureRect = %Raft
 
 var _bob_s: float = 0.0
+var _go_on_line: String = ""
+var _question: ConfirmBox = null
 # oficio-cierto: the open oficio window had a pick, so its closing asks for the solo run.
 var _oficio_picked: bool = false
 
@@ -70,13 +84,64 @@ func _ready() -> void:
 	for i: int in menu.size():
 		# oficio-cierto: "Jugar solo" asks the oficio before it asks for the run.
 		if i == 0:
-			menu[i].pressed.connect(ask_oficio)
+			menu[i].pressed.connect(ask_solo)
 		else:
 			menu[i].pressed.connect(requests[i].emit)
 		menu[i].focus_entered.connect(_describe.bind(i))
 		menu[i].mouse_entered.connect(menu[i].grab_focus)
+	go_on.pressed.connect(go_on_requested.emit)
+	go_on.focus_entered.connect(func() -> void: description.text = _go_on_line)
+	go_on.mouse_entered.connect(go_on.grab_focus)
 	menu[0].grab_focus()
 	_describe(0)
+
+
+## la-pausa-larga: there is a run to go on with, on island `index` on day `day`. The focus goes to it
+## unless the player has already moved.
+func offer_run(index: int, day: int) -> void:
+	if go_on.visible:
+		return
+	_go_on_line = Habla.t(GO_ON_LINE) % [index, day]
+	var untouched: bool = buttons()[0].has_focus()
+	go_on.visible = true
+	_menu.offset_top -= go_on.custom_minimum_size.y + float(_menu.get_theme_constant(&"separation"))
+	if untouched:
+		go_on.grab_focus()
+
+
+## "Jugar solo": straight to the oficio, or the question first while a run is waiting.
+func ask_solo() -> void:
+	if not go_on.visible:
+		ask_oficio()
+		return
+	if _question != null or oficio_screen != null or name_prompt != null:
+		return
+	_give_focus_up()
+	_question = CONFIRM_SCENE.instantiate() as ConfirmBox
+	add_child(_question)
+	_question.ask(NEW_QUESTION, NEW_LINE, NEW_ACTION, true)
+	_question.cancelled.connect(_on_answered.bind(false))
+	_question.confirmed.connect(_on_answered.bind(true))
+
+
+func _on_answered(new_run: bool) -> void:
+	_question.queue_free()
+	_question = null
+	_take_focus_back()
+	if new_run:
+		ask_oficio()
+	else:
+		focus_button(&"Solo")
+
+
+func _give_focus_up() -> void:
+	for button: Button in buttons():
+		button.focus_mode = Control.FOCUS_NONE
+
+
+func _take_focus_back() -> void:
+	for button: Button in buttons():
+		button.focus_mode = Control.FOCUS_ALL
 
 
 func _process(delta: float) -> void:
@@ -92,12 +157,12 @@ func raft_frame(index: int) -> void:
 		window.region = region
 
 
-## The menu buttons, top to bottom.
+## The menu buttons that show, top to bottom.
 func buttons() -> Array[Button]:
 	var found: Array[Button] = []
 	for child: Node in _menu.get_children():
 		var button := child as Button
-		if button != null:
+		if button != null and button.visible:
 			found.append(button)
 	return found
 
@@ -114,8 +179,7 @@ func show_error(text: String) -> void:
 func ask_name(source: GameSettings) -> void:
 	if name_prompt != null:
 		return
-	for button: Button in buttons():
-		button.focus_mode = Control.FOCUS_NONE
+	_give_focus_up()
 	name_prompt = NAME_PROMPT_SCENE.instantiate() as NamePrompt
 	add_child(name_prompt)
 	name_prompt.closed.connect(_on_name_given)
@@ -126,10 +190,8 @@ func _on_name_given() -> void:
 	if name_prompt != null:
 		name_prompt.queue_free()
 		name_prompt = null
-	var menu := buttons()
-	for button: Button in menu:
-		button.focus_mode = Control.FOCUS_ALL
-	menu[0].grab_focus()
+	_take_focus_back()
+	buttons()[0].grab_focus()
 
 
 ## oficio-cierto: opens the oficio window over the menu (the buttons give up the focus until it
@@ -137,8 +199,7 @@ func _on_name_given() -> void:
 func ask_oficio() -> void:
 	if oficio_screen != null or name_prompt != null:
 		return
-	for button: Button in buttons():
-		button.focus_mode = Control.FOCUS_NONE
+	_give_focus_up()
 	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
 	oficio_screen.heading_text = OficioScreen.START_HEADING
 	add_child(oficio_screen)
@@ -155,20 +216,18 @@ func _on_oficio_closed() -> void:
 	if oficio_screen != null:
 		oficio_screen.queue_free()
 		oficio_screen = null
-	var menu := buttons()
-	for button: Button in menu:
-		button.focus_mode = Control.FOCUS_ALL
-	menu[0].grab_focus()
+	_take_focus_back()
+	buttons()[0].grab_focus()
 	if _oficio_picked:
 		_oficio_picked = false
 		solo_requested.emit()
 
 
 ## Puts the focus on the button named `node_name` (as in the scene: "Settings", "Controls"), as
-## when a screen it opened closes.
+## when a screen it opened closes. A window over the title (the first launch's name) keeps the focus.
 func focus_button(node_name: StringName) -> void:
 	var button := _menu.get_node_or_null(NodePath(String(node_name))) as Button
-	if button != null:
+	if button != null and button.focus_mode != Control.FOCUS_NONE:
 		button.grab_focus()
 
 

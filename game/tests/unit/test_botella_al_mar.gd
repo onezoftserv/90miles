@@ -238,5 +238,10 @@ func test_a_crossing_with_no_keeper_still_lets_the_bottle_be_taken() -> void:
 	var mirror := CrossingBottle.new()
 	mirror.read(crossing.play_state()["bottle"], crossing)
 	assert_eq(mirror.taker, 1)
-	mirror.read(77, crossing)
+	assert_eq(mirror.taken_at_s, crossing.bottle.taken_at_s, "fished when the host says, not when it was heard")
+	mirror.read([77, 39.0], crossing)
 	assert_eq(mirror.taker, 1)
+	var other := CrossingBottle.new()
+	for bad: Variant in [1, [1], [77, 39.0], [1, "x"], [1, INF], "x"]:
+		other.read(bad, crossing)
+		assert_eq(other.taker, 0, "%s is refused" % [bad])
