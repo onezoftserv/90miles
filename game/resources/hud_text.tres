@@ -512,6 +512,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"way_out_raft": PackedStringArray("La balsa: %s.", "The raft: %s."),
 &"way_out_more": PackedStringArray("Dicen que hay otra manera de salir. Mira bien, lee los letreros y pregunta.", "They say there's another way off. Look around, read the signs and ask."),
 &"errand_title": PackedStringArray("Lo que te pidieron", "What they asked of you"),
+&"goal_title": PackedStringArray("Pa' ganarte esta vez", "To win this time"),
 &"fish_missed": PackedStringArray("Se te fue el pescao. Dale otra vez.", "It got away. Go again."),
 &"fish_no_bite": PackedStringArray("No picó na'. Dale otra vez.", "No bite. Go again."),
 &"fish_net_empty": PackedStringArray("La atarraya salió vacía. Dale otra vez.", "The net came up empty. Go again."),

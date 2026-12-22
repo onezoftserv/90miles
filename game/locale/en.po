@@ -724,6 +724,9 @@ msgstr "Oficio: %s"
 msgid "Otra vez"
 msgstr "Again"
 
+msgid "Otro final: %s"
+msgstr "Another ending: %s"
+
 msgid "Otro viaje con el mismo grupo."
 msgstr "Another run with the same party."
 
@@ -994,6 +997,9 @@ msgstr "Your look"
 msgid "Tu viaje a medias: isla %d, día %d. Empiezas otra vez en la orilla de esa isla."
 msgstr "The run you left: island %d, day %d. You start again on that island's shore."
 
+msgid "Un final: %s"
+msgstr "An ending: %s"
+
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"
 
@@ -1053,6 +1059,9 @@ msgstr "Now you know: %s."
 
 msgid "Ya es tuyo. Con − te devuelven %d puntos."
 msgstr "It's yours. Press − to get %d points back."
+
+msgid "Ya está: al acabar el viaje, %s entra en tus recuerdos."
+msgstr "Done: %s joins your keepsakes when the run ends."
 
 msgid "Ya llevas %d. Quita uno para escoger otro."
 msgstr "You already carry %d. Drop one to pick another."

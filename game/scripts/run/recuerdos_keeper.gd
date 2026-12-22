@@ -98,6 +98,21 @@ func watch(body: PlayerBody) -> void:
 		body.meters.last_stand_changed.connect(_on_downed_changed)
 
 
+## la-medalla-avisa: what this peer's player can win in this run, for their libreta page (which asks by name).
+func goal_lines() -> PackedStringArray:
+	var now: Dictionary = {}
+	now.merge(run_counts)
+	if is_instance_valid(session):
+		for id: StringName in session.run_record.kills:
+			now[Recuerdos.KILLED_NOW % id] = 1
+		for keepsake: KeepsakeData in Recuerdos.all():
+			if session.run_record.has_flag(Recuerdos.unlock_flag(keepsake.id)):
+				now[String(Recuerdos.unlock_flag(keepsake.id))] = 1
+	if is_instance_valid(_body) and not _body.background_id.is_empty():
+		now[Recuerdos.OFICIO_NOW] = String(_body.background_id)
+	return Recuerdos.goal_lines(perfil, now)
+
+
 ## Counts one more `key` this run (a test, or the shell).
 func count(key: String, amount: int = 1) -> void:
 	if amount > 0:
