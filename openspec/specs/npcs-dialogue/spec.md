@@ -773,12 +773,17 @@ A talk with Yunior's standing figure SHALL play his greeting on a player's first
 - **THEN** the fish stays in the bag, he says he will not eat it and does not join
 
 ### Requirement: Yunior follows his first feeder
-A companion whose follow mode is FIRST_FEEDER SHALL walk after the player who fed it first while that player is alive and on the island, and after the nearest player otherwise. When its feeder is dead or off the island, the next player to feed it SHALL become its feeder. Solo: the lone player is his feeder.
+A companion whose follow mode is FIRST_FEEDER SHALL walk after the player who fed it first while that player is alive and on the island, and after the nearest player otherwise. A feeder who has launched is off the island from the launch, not from the landing. When its feeder is dead or off the island, the next player to feed it SHALL become its feeder. Solo: the lone player is his feeder.
 
 #### Scenario: Two players
 - **GIVEN** a host and a client, and the client's player fed Yunior first
 - **WHEN** the host's player stands nearer him than the client's
 - **THEN** he walks after the client's player
+
+#### Scenario: The feeder sails first
+- **GIVEN** Yunior ashore, the player who fed him at sea on a crossing and a teammate still on the island
+- **WHEN** the teammate walks away from him
+- **THEN** he walks after the teammate
 
 ### Requirement: Yunior's needs
 Yunior SHALL eat half rations (hunger at the players' rate ×0.5) and start at hunger 15, with 60 health and a flask of 40. He SHALL take no seat on any vessel, so he rides any vessel the riders fit on, a full turtle included. A swimmers' route longer than 12 tiles SHALL leave him behind, and he says so as it leaves. Left behind, every living player SHALL lose 20 morale.
@@ -1892,3 +1897,24 @@ The bale's owners SHALL decide the deal or the robbery by the smugglers' rule (n
 - **GIVEN** one offline player carrying the bale and 2 ropes, 3 tiles from the owners on a robbery night
 - **WHEN** the robbery time passes with the player still there
 - **THEN** the bale and the ropes are gone, the player is alive and the owners leave
+
+### Requirement: The smugglers' deal and price are plain to every player
+The next talk with a crew that has made its offer hands over the price, so the prompt over them SHALL read the pay words ("Pagar el viaje") on the screen of the player who heard it, host or client, while that player carries something they would take. A player who has not heard the offer keeps the ordinary talk words. A deal companion (El Chino) guarantees the deal only while alive and with the party: one dead, left behind or lost at sea does not.
+
+#### Scenario: A client hears the offer
+- **GIVEN** a host and a client carrying 2 rope, and a crew that deals tonight
+- **WHEN** the client talks to them once
+- **THEN** nothing is taken, and the client's prompt reads "Pagar el viaje" while the host's own player's does not
+
+#### Scenario: Solo, El Chino lost at sea
+- **GIVEN** one offline player with no deal background whose El Chino was lost at sea
+- **WHEN** a crew sees them
+- **THEN** the island's own roll decides between the deal and the robbery
+
+### Requirement: Met again after a dropped connection
+A peer SHALL count an NPC as met from any talk it hears, not only the first, so a player who takes their body back on a new connection gets the trade window, and the prompts that say an item will be handed over, after one more talk.
+
+#### Scenario: Back at Ramón's
+- **GIVEN** a client who met Ramón, dropped and took their body back
+- **WHEN** they talk to him to the end
+- **THEN** the trade window opens

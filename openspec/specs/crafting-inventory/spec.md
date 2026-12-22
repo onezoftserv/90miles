@@ -835,12 +835,22 @@ An item with `spoil_s` above 0 SHALL spoil while a player carries it: each stack
 - **THEN** the client's copy of the stack is pasado, then podrido
 
 ### Requirement: Salting
-The salt item SHALL have one use per raw catch it salts (fish, lobster, crab): with that catch carried, a 4 s use takes one unit of it and one salt and gives one salted catch (`pescado_salao`), which never spoils. With none of them carried the use is refused, naming the missing fish. It needs no bench and no fire. Solo: one offline player salts alone.
+The salt item SHALL have one use per raw catch it salts (fish, lobster, crab): with that catch carried, a 4 s use takes one unit of it and one salt and gives one salted catch (`pescado_salao`), which never spoils. Only a catch that is not podrido is salted: the sound stack is the one taken when both are carried. With none of them carried the use is refused; with only podrido catch carried the refusal says salt does not save it. The Pescador's craft (*Salar la pesca*) SHALL take the same three raw catches (the `CATCH` tag), never cooked food, a pot or land meat. No recipe that asks for an input by tag takes podrido food. It needs no bench and no fire. Solo: one offline player salts alone.
 
 #### Scenario: Solo salts a lobster on a reef
 - **GIVEN** one offline player on a reef carrying 2 salt and 1 lobster
 - **WHEN** they use the salt
 - **THEN** they carry 1 salt, no lobster and 1 salted catch, which is still fresh 5000 s later
+
+#### Scenario: Solo carries only a rotten fish
+- **GIVEN** one offline Pescador carrying salt and 1 podrido raw fish
+- **WHEN** they use the salt, or open *Salar la pesca*
+- **THEN** both are refused and the fish is still podrido in the bag
+
+#### Scenario: The pot is not the catch
+- **GIVEN** one offline Pescador carrying a sancocho in the first slot and a sound raw fish in the second
+- **WHEN** they craft *Salar la pesca*
+- **THEN** the raw fish becomes a salted catch and the sancocho is untouched
 
 ### Requirement: Ground craft in hand
 A ground recipe that lists `ground_in_hand_ids` SHALL be offered only while one of those items is the item in the player's hand (the selected slot), and SHALL be tried before the ground recipes that list none. A ground recipe that lists none is offered as before, whatever is in hand, when no in-hand recipe can be made.
@@ -1012,7 +1022,7 @@ In the inventory the host sends (one entry per slot, `[id, count, uses]`, with a
 - **THEN** the junk is left out and at most 8 stacks are kept
 
 ### Requirement: A remainder with no room
-When the last use of an item leaves a remainder item and the player's inventory cannot take it (no slot, or the weight limit), the host SHALL lay the remainder on the ground where the player stands, as an ordinary pick-up that every player sees and anyone may take. It SHALL NOT be lost without a trace on an island. On a crossing, where nothing can lie on the ground, the remainder is lost. A remainder that fits goes into the inventory as before. With exactly 1 player, offline, the rule is the same.
+When the last use of an item leaves a remainder item and the player's inventory cannot take it (no slot, or the weight limit), the host SHALL lay the remainder on the ground where the player stands, as an ordinary pick-up that every player sees and anyone may take. It SHALL NOT be lost without a trace on an island. An item given by a use's effect (the packed kit taken apart, the milordo) SHALL follow the same rule: the units that do not fit lie at the feet of the player who gets them. On a crossing, where nothing can lie on the ground, what does not fit is lost. A remainder that fits goes into the inventory as before. With exactly 1 player, offline, the rule is the same.
 
 #### Scenario: Solo, an empty can and a full bag
 - **GIVEN** one offline player on an island with two canned foods in one slot and every other slot full
@@ -1023,6 +1033,11 @@ When the last use of an item leaves a remainder item and the player's inventory 
 - **GIVEN** a player with one canned food and empty slots
 - **WHEN** they finish the can
 - **THEN** the pot is in their inventory and nothing is laid on the ground
+
+#### Scenario: Solo takes a kit apart with a full bag
+- **GIVEN** one offline player on an island with a packed rain catcher and every other slot full
+- **WHEN** they take it apart
+- **THEN** the tarp and both sticks are in their bag or on the ground where they stand
 
 ### Requirement: The solar still
 The solar still (`destilador.tres`) SHALL be a ground recipe: 1 plastic jug and 1 nailon, 3 s, offered while either is in hand, on the packed kit's ground (beach, dune, rock, scrub or shingle), with no bench. It counts sun only while the sun is up (the dawn, day and dusk phases), with no rain falling, under no norte's grey sky (`weather-daynight` "The norte's grey sky") and on a cell with no shade; night, rain, the grey sky and shade pause it and keep what it counted. A press takes the cups that fit. Its cups SHALL reach every client.
@@ -1090,7 +1105,7 @@ The host SHALL give every unknown plant a look at the start of each run: a look 
 - **THEN** the manchineel's look is "Fruta verde" and no other plant's is
 
 ### Requirement: An unknown plant hides what it is
-While its party does not know it, an unknown plant SHALL show only its look: the look's name and icon wherever a player sees the item (on the ground, in the bag, on its card, on the item line, flying into a player's hands, in a bundle's, locker's or pit's list). Its card SHALL show its name, weight, each use's verb with "¿?" for what it does, and the unknown note, and nothing else: no effect, capability, tool verb, fuel, keeping time, touch, recipe or note. Its use SHALL never be refused for changing nothing. A trader's list and a recipe still name it.
+While its party does not know it, an unknown plant SHALL show only its look: the look's name and icon wherever a player sees the item (on the ground, in the bag, on its card, on the item line, flying into a player's hands, in a bundle's, locker's or pit's list, as the item offered to a trader, and in a trap's prompt). Its card SHALL show its name, weight, each use's verb with "¿?" for what it does, and the unknown note, and nothing else: no effect, capability, tool verb, fuel, keeping time, touch, recipe or note. Its use SHALL never be refused for changing nothing. What a trader sells and a recipe still name it.
 
 #### Scenario: A fruit at full meters
 - **GIVEN** one player at full hunger, thirst and health holding an unidentified jagüey fig
@@ -1101,6 +1116,11 @@ While its party does not know it, an unknown plant SHALL show only its look: the
 - **GIVEN** one player holding an unidentified manchineel
 - **WHEN** its card is built
 - **THEN** its title is "Fruta verde" and no row names health, thirst, poison or its notes
+
+#### Scenario: Solo offers a trader an unknown fruit
+- **GIVEN** one offline player holding an unidentified manchineel
+- **WHEN** the trade window opens
+- **THEN** no row says "Manzanillo"
 
 ### Requirement: What names a plant
 The host SHALL identify a plant for the party when: a player finishes a use of it; a player picks it up and one of its pick-up effects lands on them (its conditions hold); a player whose background carries the identify-plants perk, or is listed in the plant's `identified_on_sight_by`, has it in their bag, sees it on the ground within 3 tiles or in another player's bag within 2 tiles; a player stands within the reach of a companion who identifies plants and whose skill works now (the same sight, for every plant); a trader sells it; or an `IDENTIFY_ITEM` effect names it. The Médico carries the perk, and the ex-militar is listed on the wild tobacco. Every peer SHALL say each plant so named once, on the notice row ("Fruta roja: ¡era noni!"). A plant known from the profile at the start is not said.
@@ -1165,7 +1185,7 @@ While a container that scoops (the plastic jug) is the item in a player's hand a
 - **THEN** no cup of seawater is offered
 
 ### Requirement: The line in hand
-While an item that line-fishes is the item in a player's hand and deep water lies within 2 tiles of where they stand, interact SHALL offer a cast of the line: an 8 s hold after which, on half the holds, the host adds one raw fish and takes one use of it; a hold with no fish costs nothing. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit is lost. Solo: one offline player fishes alone.
+While an item that line-fishes is the item in a player's hand deep water lies within 2 tiles of where they stand, and they stand still on land or in the shallows (not swimming, and not walking unless interact is already held), interact SHALL offer a cast of the line: an 8 s hold after which, on half the holds, the host adds one raw fish and takes one use of it; a hold with no fish costs nothing. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit is lost. Solo: one offline player fishes alone.
 
 #### Scenario: Solo fishes from the shore
 - **GIVEN** one offline player on a cell with deep water within 2 tiles and a fishing line (25 uses) in hand
@@ -1181,6 +1201,11 @@ While an item that line-fishes is the item in a player's hand and deep water lie
 - **GIVEN** one offline player inland, with no deep water within 2 tiles, and a line in hand
 - **WHEN** they press interact
 - **THEN** no cast is offered
+
+#### Scenario: Solo walks the shore with the line in hand
+- **GIVEN** one offline player in the shallows by deep water with the line in hand
+- **WHEN** they walk, or swim out over the deep
+- **THEN** no cast is offered; standing still in the shallows offers it again
 
 ### Requirement: The lure and Pesca shorten the wait
 The line's hold SHALL be divided by the line-fishing rate of what the player carries (the lure: ×2) and both holds by the player's Pesca level, as the net's cast is. A catch SHALL count as Pesca practice.
@@ -2024,3 +2049,27 @@ The game SHALL have a bale (`fardo`, "Fardo"): a bundle wrapped in black plastic
 - **GIVEN** the game's content
 - **WHEN** every chain, POI, layout and trader is read for where a bale is laid or sold
 - **THEN** none lays or sells it, and the bale's tuning floats it
+
+### Requirement: What is used leaves the hand
+Using up an item SHALL take the unit from the stack used, never from another stack of the same item. Paying a trader, an informer or an inspector SHALL take from the stack in hand first and only then from other stacks of that item.
+
+#### Scenario: Solo eats the rotten one
+- **GIVEN** one offline player with two fresh cooked fish in one slot and a rotten one in another
+- **WHEN** they eat the rotten one
+- **THEN** the two fresh ones are left
+
+### Requirement: A craft with no room
+When a finished craft's output does not fit the inventory on an island, the host SHALL lay what does not fit on the ground where the player stands, and the inputs are spent. Off the island nothing is crafted and nothing is spent.
+
+#### Scenario: Solo, a rope and a full bag
+- **GIVEN** one offline player with every slot full after the inputs are spent
+- **WHEN** they finish twisting a rope
+- **THEN** the rope lies where they stand
+
+### Requirement: What a fire or a trap gives back
+Raw food in a pot or on the roasting sticks when their fire goes for good, and bait taken back from a trap, SHALL come back with the freshness it had, and an item with uses SHALL come back with the one use it gave.
+
+#### Scenario: Solo, a dying fogatica
+- **GIVEN** one offline player whose pot holds a rotten raw fish and a swig of rum
+- **WHEN** the fogatica dies
+- **THEN** the fish on the ground is still rotten and the rum has one swig

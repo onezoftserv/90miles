@@ -955,3 +955,40 @@ A sign whose POI names read effects SHALL tell the host when a peer's sign note 
 - **GIVEN** a host and a client whose player stands at the board on its own screen and 3 tiles from it on the host's
 - **WHEN** the client's note opens at the board
 - **THEN** nothing lands, and the host's own player reading it after gains 5 Ánimo on the host at once while the client's player gains nothing from it
+
+### Requirement: A dropped player's time is real time
+A player whose connection drops while resting, in a bed or at the dominoes SHALL get up at once on the host, so the faster night stops and their countdown runs in ordinary seconds. A dropped player SHALL NOT be given a seat at the dominoes. Solo is unchanged: the lone player is never dropped.
+
+#### Scenario: Dropped in the night
+- **GIVEN** a host and a client both asleep, the night running fast
+- **WHEN** the client's connection drops
+- **THEN** the client's player is awake, the host's sleeps on at the ordinary pace, and the client has its 90 s to come back
+
+#### Scenario: Solo sleeps on
+- **GIVEN** one offline player asleep
+- **WHEN** the night passes
+- **THEN** it runs at the faster pace as before
+
+### Requirement: A companion's rider who rejoins is the same rider
+When a player rejoins under a new peer id, every peer SHALL hold them as the rider of each companion they sail with, so the companion is drawn beside them, lands with them and counts as arrived at the end.
+
+#### Scenario: Rejoined at sea
+- **GIVEN** a client alone at sea with Papo
+- **WHEN** they drop, rejoin and land
+- **THEN** Papo lands beside them, alive
+
+### Requirement: Joining a run that is over
+Once the host's summary shows, a player who joins and has no body to take back SHALL wait in the lobby, without a body in the run that ended, and SHALL be in the rematch the host starts. Those waiting hold a place in the party. A dropped player still takes their body back and sees the summary. Solo has nobody to join it.
+
+#### Scenario: A friend arrives at the summary
+- **GIVEN** a host and a client on their summaries
+- **WHEN** a third player joins
+- **THEN** they see the lobby, have no body, and are in the run when the host picks "Otra vez" and "Empezar viaje"
+
+### Requirement: Back to a run that ended without a landing
+A player who takes their body back after the run ended as devuelto, or by a release from the last island, SHALL be told how it ended before the crossing's results reach them, so their summary, keepsakes and profile never count a landing.
+
+#### Scenario: Back after the cutter
+- **GIVEN** a client who dropped on the final crossing before the cutter took the whole party
+- **WHEN** they rejoin within 90 s
+- **THEN** their summary says devuelto, as the host's does, and nothing counts as a win
