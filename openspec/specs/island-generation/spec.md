@@ -912,7 +912,7 @@ After an island is built, its keeper SHALL roll buried caches from `game/resourc
 - **THEN** it has no buried cache
 
 ### Requirement: Places with an aura
-An on-graph island SHALL stand at most one set piece that names an Ánimo aura. The piece is picked on every peer from the layout alone (its rows and the island's number in the run): by weight among the island set pieces whose `min_island` is at most the island's number, after which the piece's own `chance` decides whether it stands. It stands on a free sand cell that is at least `place_min_walk_tiles` of walking from the first landing cell and `place_clear_tiles` clear of everything else standing on the island and of its buried caches. Nothing is sent for it. The piece is a flavour sign: looking at it opens its text on the reader's HUD and changes nothing. The sandbar (island 1) and an off-graph layout get none. A one-player island gets the same piece on the same cell.
+An on-graph island SHALL stand at most one set piece that names an Ánimo aura. The piece is picked on every peer from the layout alone (its rows and the island's number in the run): by weight among the island set pieces whose `min_island` is at most the island's number, after which the piece's own `chance` decides whether it stands. It stands on a free sand cell that is at least `place_min_walk_tiles` of walking from the first landing cell and `place_clear_tiles` clear of everything else standing on the island and of its buried caches. A piece that names a standing POI (the wrecked raft: `balsa_vacia`) is that POI on an island that has it under its own look: its aura and its rite are there, nothing more is drawn, and it reads the POI's description. Nothing is sent for it. The piece is a flavour sign: looking at it opens its text on the reader's HUD and changes nothing. The sandbar (island 1) and an off-graph layout get none. A one-player island gets the same piece on the same cell.
 
 #### Scenario: Every peer stands the same place
 - **GIVEN** the coast cay as island 2 worked out twice
@@ -928,6 +928,11 @@ An on-graph island SHALL stand at most one set piece that names an Ánimo aura. 
 - **GIVEN** one offline player on the sandbar, and later on the secret cay
 - **WHEN** each island is furnished
 - **THEN** neither has a set piece with an aura
+
+#### Scenario: One raft with nobody
+- **GIVEN** one offline player on a reef that draws the wrecked raft
+- **WHEN** the island is furnished
+- **THEN** its rite is held at the empty raft and no other raft lies on the sand; where the empty raft is marked as rescued, the wreck stands on its own sand
 
 ### Requirement: The domino lock
 On each island the box table names, the host SHALL stand one locked box on a free dry cell a player can walk to, at least the table's distance from the landing, and one clue on a free cell within the table's range of the box, both picked from the run seed. The lock's code is the table's number of domino faces (blank to six), rolled on the host from the run seed and the island's number; the code SHALL never be sent to a client. The clue is a note read in the sign-note window that names the code's faces in order, as words, in Spanish and English. Every peer, and a peer that joins later, sees the box, the clue and whether the box is open. The same seed gives the same box, clue and code.
@@ -1226,12 +1231,12 @@ An island's consumables (coconuts and food pick-ups) SHALL be laid at ×(1 + 1.0
 - **THEN** it holds what it held before this change
 
 ### Requirement: Shape families
-A generated chain MAY have shape families, rows of `res://resources/island_shapes.tres`, each with a name, a turn pattern (one arc, a hook at one end, an S), a bend, the ramp stages it is dealt at, and optionally a spine of its own. The run seed SHALL shuffle a chain's families once per run. The run's islands of that chain SHALL take a family in journey order: of the families that hold at the island's stage, one the run has not had yet (the one that holds for the fewest later stages first, then the shuffled order); when every such family has been had, one that is not the family of the island before, while another holds. An island SHALL be generated at its stage's grid, land and zones whatever its family. A family with a spine of its own SHALL fit that spine to the stage's grid and widen the land to hold the stage's land, and its `walk_scale` SHALL lower the least walks the island is checked against. A chain with no family SHALL be generated from its stage alone. The reef cay SHALL have five families (`herradura`, `anzuelo`, `ese`, `barra`, `caracol`) such that islands 3 to 6 of every run are of four different families. The generator's report SHALL name the family. With exactly 1 player, offline, the islands are the same as for any party.
+A generated chain MAY have shape families, rows of `res://resources/island_shapes.tres`, each with a name, a turn pattern (one arc, a hook at one end, an S), a bend, the ramp stages it is dealt at, and optionally a spine of its own. The run seed SHALL shuffle a chain's families once per run. The run's islands of that chain SHALL take a family in journey order: of the families that hold at the island's stage, one the run has not had yet (the one that holds for the fewest later stages at which the journey may have the chain first, then the shuffled order); when every such family has been had, one that is not the family of the island before, while another holds. An island SHALL be generated at its stage's grid, land and zones whatever its family. A family with a spine of its own SHALL fit that spine to the stage's grid and widen the land to hold the stage's land, and its `walk_scale` SHALL lower the least walks the island is checked against. A chain with no family SHALL be generated from its stage alone. The reef cay SHALL have five families (`herradura`, `anzuelo`, `ese`, `barra`, `caracol`) such that the reefs of every run, islands 3 to 5, are of three different families, and each family is dealt to some run. The generator's report SHALL name the family. With exactly 1 player, offline, the islands are the same as for any party.
 
 #### Scenario: Solo, the four reefs of a run
 - **GIVEN** one offline player and run seed 1
-- **WHEN** islands 3, 4, 5 and 6 are generated
-- **THEN** each is valid without the fallback, and the four reports name four different families
+- **WHEN** islands 3, 4 and 5 are generated as reefs
+- **THEN** each is valid without the fallback, and the three reports name three different families
 
 #### Scenario: Another seed, another order
 - **GIVEN** run seeds 1 to 40
@@ -1575,7 +1580,7 @@ Island `storm_family` SHALL be a generated island (a long key: 64×104 cells, it
 - **THEN** none falls back to the fallback island (measured by hand and recorded in the change's design)
 
 ### Requirement: Chain variants
-A chain MAY list variants. When a run generates a chain's island, its variant SHALL be drawn from the run seed, the island's index and the chain id, weighing the chain's own weight (the standard) against each variant's weight; a weight of 0 is never drawn. Run seed 0 always gives the standard. The draw has its own dice: the island's ground, places, pick-ups and landings are the same whichever variant comes. With exactly 1 player, offline, the same draw holds.
+A chain MAY list variants. When a run generates a chain's island, its variant SHALL be drawn from the run seed, the island's index and the chain id, weighing the chain's own weight (the standard) against each variant's weight; a weight of 0 is never drawn. Run seed 0 always gives the standard. The draw has its own dice: the island's ground, places, pick-ups and landings are the same whichever variant comes. A variant marked once a run stands as the standard on an island whose earlier stop offered the chain and drew it. With exactly 1 player, offline, the same draw holds.
 
 #### Scenario: The same variant every time
 - **GIVEN** the shipped `lighthouse_caridad` chain, island index 4 and a run seed
@@ -1596,6 +1601,11 @@ A chain MAY list variants. When a run generates a chain's island, its variant SH
 - **GIVEN** a run seed whose lighthouse key draws the dark lighthouse
 - **WHEN** that island is compared with the same seed's island generated with the variant left out
 - **THEN** every row, pick-up, landing, standing POI and route is the same
+
+#### Scenario: Once a run
+- **GIVEN** a run whose draws give the blue hole at islands 3 and 5, with the reef offered at both
+- **WHEN** the variant of island 5 is asked
+- **THEN** it is the standard, and island 3 keeps the hole
 
 ### Requirement: Every peer reads the same variant
 A variant island's canonical text SHALL name its variant in one `variant <id>` line, and parsing that text SHALL give back the same variant; a standard island's text, and so its island hash, stays exactly as it was before variants. A text naming a variant its chain does not list does not read. A client and a joiner build the variant from the run seed like the host, and when the host sends the island's text they read the variant from it.
@@ -2040,7 +2050,7 @@ The `BLUE_HOLE` layout rule SHALL be painted from seeded integer steps: the reef
 - **THEN** every pick-up, palm, POI anchor and the raft site can be reached, and every POI's centre is inside its walk band
 
 ### Requirement: The blue hole
-The reef chain (`reef_traps`) SHALL list the variant `hoyo` with weight 0.5 against the standard's 1.0, so about one reef cay in three is the blue hole (`docs/ISLANDS.md` "Chain variants", reef Variant B). The island is named "El hoyo azul" ("The blue hole") with its own description, and each player says one line on landing. Its signature POI is the hole (`hoyo_azul`), placed first, and its overrides set the layout rule to `BLUE_HOLE`, the guaranteed POIs to the lobster traps (with the NPCs who stand there), the flotsam line, the palm grove and the empty raft, the rolled zones to the sea grape alone and the POI count to 5–6: on no stage of the reef's growth is the limestone cave built, so the island has no cave shade, no seep and no low-tide chamber. Its size and growth, routes, pick-ups and creature rules are the chain's. The hole's POI anchors on its rim (`LAGOON_EDGE`, within 60 s of the landing) and stands a sign there: «CUIDAO: HOYO AZUL. EL FONDO NO SE VE.», and under it «Ahí abajo 'tá el motor de Chicho. El que lo saque, que lo use... si los peces león lo dejan». Five to seven lionfish hang on the hole's brackish ring, at least 2 cells apart; their posts roll after every other post rule, so no other island's creatures move, and the standard reef (which has no brackish water) has none. A standard reef's text and hash are unchanged. Exactly 1 player can build a raft from what the island holds and reach every POI without swimming.
+The reef chain (`reef_traps`) SHALL list the variant `hoyo` with the standard's weight and once a run, so a run meets it on one reef at most (`docs/ISLANDS.md` "Chain variants", reef Variant B). The island is named "El hoyo azul" ("The blue hole") with its own description, and each player says one line on landing. Its signature POI is the hole (`hoyo_azul`), placed first, and its overrides set the layout rule to `BLUE_HOLE`, the guaranteed POIs to the lobster traps (with the NPCs who stand there), the flotsam line, the palm grove and the empty raft, the rolled zones to the sea grape alone and the POI count to 5–6: on no stage of the reef's growth is the limestone cave built, so the island has no cave shade, no seep and no low-tide chamber. Its size and growth, routes, pick-ups and creature rules are the chain's. The hole's POI anchors on its rim (`LAGOON_EDGE`, within 60 s of the landing) and stands a sign there: «CUIDAO: HOYO AZUL. EL FONDO NO SE VE.», and under it «Ahí abajo 'tá el motor de Chicho. El que lo saque, que lo use... si los peces león lo dejan». Five to seven lionfish hang on the hole's brackish ring, at least 2 cells apart; their posts roll after every other post rule, so no other island's creatures move, and the standard reef (which has no brackish water) has none. A standard reef's text and hash are unchanged. Exactly 1 player can build a raft from what the island holds and reach every POI without swimming.
 
 #### Scenario: Solo, landing at the blue hole
 - **GIVEN** exactly one offline player whose next island is a reef cay that draws the blue hole
@@ -2048,9 +2058,9 @@ The reef chain (`reef_traps`) SHALL list the variant `hoyo` with weight 0.5 agai
 - **THEN** the map page names it "El hoyo azul", their player says the hole's line once, the hole's sign stands on its rim, the lobster traps are placed and no cave is, and five to seven lionfish hang on the brackish ring
 
 #### Scenario: The weights hold over many runs
-- **GIVEN** the shipped `reef_traps` chain (standard 1.0, the blue hole 0.5)
-- **WHEN** the variant is drawn at island 4's index for run seeds 1 to 400
-- **THEN** the blue hole comes on 25% to 42% of them and the standard reef on the rest
+- **GIVEN** the shipped `reef_traps` chain (standard 1.0, the blue hole 1.0)
+- **WHEN** the variant is drawn at island 3's index for run seeds 1 to 400
+- **THEN** the blue hole comes on 40% to 60% of them, and no run has it on two of its reefs
 
 #### Scenario: A standard reef keeps its hash
 - **GIVEN** run seeds 1 to 40 whose reef cays draw the standard
@@ -2420,12 +2430,12 @@ When `land_per_zone` is above 0, the count of parajes an island gets SHALL be it
 - **THEN** the mean is under 30%, and under 70% of the mean as generated
 
 ### Requirement: Reef parajes
-Five parajes SHALL be able to stand on a reef: the camp of the ones who left, the dogtooth rock and the thicket (also on the handmade islands), and two reef-only ones: the dead light (`faro_muerto`: a light tower with its plate, gull eggs and a rope) and the pole of names (`palo_de_los_nombres`: names and rags, cloth and a rope). The raft for sale, the stranded boat and the rookery SHALL NOT stand on a reef. No paraje that names a reef SHALL lay driftwood or an inner tube, so a reef's raft and mend wood stays exact.
+Eleven parajes SHALL be able to stand on a reef. Two are ground and may stand on any: the dogtooth rock and the thicket (also on the handmade islands). Nine are scenes, reef-only and once a run: the dead light, the pole of names, the bus stop, the billboard, the tray antenna, the straw militiaman, the sea bicycle, the refrigerator and the hut of the bad weather. The raft for sale, the stranded boat, the rookery and the camp of the ones who left SHALL NOT stand on a reef. No reef paraje SHALL lay driftwood or an inner tube.
 
 #### Scenario: Each reef paraje is laid with its landmark
-- **GIVEN** islands 3, 4 and 6 dressed for three run seeds
+- **GIVEN** islands 3, 4 and 5 dressed for a set of run seeds
 - **WHEN** the parajes laid are read
-- **THEN** each of the five is laid at least once, with its landmark look on its site, and none of the three kept off reefs is
+- **THEN** each of the eleven is laid at least once, with its landmark look on its site, and none of the four kept off reefs is
 
 #### Scenario: No raft wood is laid on a reef
 - **GIVEN** a dressed reef
@@ -2995,7 +3005,7 @@ The coast cay's village SHALL stand set piece `la_cola` on 40% of its runs, once
 - **THEN** 3 cups lie at the well and they gain 10 Ánimo
 
 ### Requirement: The wedding
-The coast cay's village SHALL stand set piece `the_wedding` on 20% of its runs, once a run, by its own dice, on the beach. Its choices: stay, a wait of 360 s, for 30 Ánimo to each living player within 10 tiles; pour a bottle of rum, which is taken, for the same at once; or wish them well for 5 Ánimo. The first two SHALL set the run flag `boda_en_el_cayo` and SHALL be refused, with their line, to a party that robbed the other balseros.
+The coast cay's village SHALL stand set piece `the_wedding` on 20% of its runs, once a run, by its own dice, on the beach west of the houses: everyone and everything of it on dry land and more than four tiles from where Ramón ties his boat. Its choices: stay, a wait of 360 s, for 30 Ánimo to each living player within 10 tiles; pour a bottle of rum, which is taken, for the same at once; or wish them well for 5 Ánimo. The first two SHALL set the run flag `boda_en_el_cayo` and SHALL be refused, with their line, to a party that robbed the other balseros.
 
 #### Scenario: A lone player stays
 - **GIVEN** one offline player who chose to stay
@@ -3011,6 +3021,11 @@ The coast cay's village SHALL stand set piece `the_wedding` on 20% of its runs, 
 - **GIVEN** one offline player who robbed the other balseros
 - **WHEN** they ask to stay
 - **THEN** they are told thieves are not invited, and nothing starts
+
+#### Scenario: A lone player at Ramón's boat
+- **GIVEN** one offline player in a village with the wedding on and Ramón at his boat
+- **WHEN** they step up to the boat
+- **THEN** no guest stands in the water or beside Ramón
 
 ### Requirement: The dark lighthouse's lamp
 The tower of the dark lighthouse SHALL hold a lamp that any player can light: with a fuel jug in hand, a 6 s hold at the tower pours the jug in whole and lights it, at any hour. It burns five days on a full jug, cannot be put out, and lights the foot of the tower at night. Lighting it sets the run flag `faro_prendido` for every peer. A player with no jug in hand, or at a lit lamp, is offered the climb as on the standard island. The standard lighthouse has no such lamp: hers is lit through *El queroseno*. Solo: the lone player lights it alone.
@@ -3422,3 +3437,63 @@ No standing NPC and nobody and nothing of a balseros camp SHALL be placed on a c
 - **GIVEN** one offline player on the rocky cay, on either of its faces
 - **WHEN** they stand at El Loco's feet and press interact, then at the battery's cell
 - **THEN** the first talks to him and the second takes hold of the battery, which lies two tiles or more from him
+
+### Requirement: A scene once a run
+A paraje MAY be marked as met once a run. The parajes of a chain so marked SHALL be shuffled once with the run seed and dealt round the stops of the journey that may hold the chain, the last stop first; an island of the chain SHALL lay only those dealt to its stop, by the rules every paraje follows. An island at no such stop may lay them all. Every peer reads the same deal from the run seed, and nothing is sent. The same with exactly 1 player, offline.
+
+#### Scenario: Two reefs, no scene twice
+- **GIVEN** one offline player and run seeds whose reefs are islands 3, 4 and 5
+- **WHEN** the three reefs are generated
+- **THEN** no scene marked once a run stands on two of them, and each reef lays at least one
+
+#### Scenario: Every scene has its turn
+- **GIVEN** the reef's nine scenes and 40 run seeds
+- **WHEN** the deal is read for islands 3, 4 and 5
+- **THEN** each island is dealt three, all nine are dealt in every run, and each scene comes to each island on some run
+
+### Requirement: A roof is no cave
+The low-tide chamber SHALL open only beside a cave the island was generated or drawn with. The shade of a route's starter (the car run aground) and of a paraje SHALL open none, on whatever ground it falls. The same with exactly 1 player, offline.
+
+#### Scenario: Solo by the stranded car
+- **GIVEN** one offline player on a blue-hole reef, which has no cave, with a stranded car whose shade falls on rock
+- **WHEN** the tide comes in
+- **THEN** no cell of rock near the car floods
+
+### Requirement: A reef's own name
+A shape family MAY have a name and a landing line in both languages, and the standing POI the line points at. A standard island of a chain with families SHALL take its family's name, kept beside the island's text, so its text and hash are as they were; a chain variant SHALL keep its own. The reef's five families SHALL each have a name and a line. The fork's words name the chain, not the family. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, the reefs of a run have different names
+- **GIVEN** one offline player and run seeds 1 to 20
+- **WHEN** the plain reefs of each run are generated
+- **THEN** no two of a run have the same name, and each has the same hash as with the name left out
+
+#### Scenario: The hole keeps its name
+- **GIVEN** a reef cay that draws the blue hole
+- **WHEN** it is generated
+- **THEN** it is named "El hoyo azul"
+
+### Requirement: Another sign on the next island
+A paraje MAY list further signs, each in Spanish with its English. The run seed SHALL roll which of its signs comes first, by a seeded integer draw, and each island of the journey SHALL take the next, so two islands in a row that stand the same paraje never say the same, on every peer alike. The camp of the ones who left, the stranded boat and the raft for sale have three signs each. The same with exactly 1 player, offline.
+
+#### Scenario: Solo at the second camp
+- **GIVEN** one offline player who read the camp's sign on island 1
+- **WHEN** they find a camp of the ones who left on island 2
+- **THEN** its sign is another one's
+
+#### Scenario: One sign only
+- **GIVEN** a paraje that lists no further signs
+- **WHEN** it stands on any island
+- **THEN** it says its one sign
+
+### Requirement: Nothing to read under the raft
+The ground the raft is drawn over SHALL be the four cells from its site toward the land beside it and the four behind them. On a chain whose raft is tied at the water's edge (the buoy), the raft's site SHALL be one from which that ground holds no cell as far from the water as the signature POI asks for, so the mast is never hidden. The domino box and its clue SHALL never be laid on that ground. The same with exactly 1 player, offline.
+
+#### Scenario: Solo on the buoy
+- **GIVEN** one offline player on any run's buoy, with their raft tied on the rim
+- **WHEN** they look at the deck
+- **THEN** the raft lies clear of the mast and the painted channel shows whole
+
+#### Scenario: Solo by the domino box
+- **GIVEN** one offline player on an island that holds the domino box
+- **WHEN** the box and its clue are laid
+- **THEN** neither is under the raft
