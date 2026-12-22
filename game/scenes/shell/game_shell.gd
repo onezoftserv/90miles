@@ -83,6 +83,8 @@ var crossing_results: Array[RefCounted] = []
 var clock: Callable
 ## Rolls the run seed the host (or solo) starts every run with. Tests replace it.
 var seed_source: Callable
+## la-misma-mar: 0, or a number the run bot and tests put here to play the run's islands with other seas.
+var another_sea: int = 0
 ## The death one-liners the summary picks from (the content's unless a test sets others).
 var death_lines: DeathLines
 ## endings-progression "Survivor one-liners": one line set per route id.
@@ -102,7 +104,6 @@ var _run_age_heard: bool = false
 var _display_applied: Vector2i = Vector2i(-1, -1)
 ## While the local rider waits on the shore: who is still playing (null outside a run).
 var _wait_label: Label
-var _crossing_rng := RandomNumberGenerator.new()
 # This shell's last host or join request (pending, or ready with its peer installed), or null.
 var _request: NetRequest
 # A join of this shell is under way: from the request until it fails, is cancelled, or its lobby
@@ -1094,7 +1095,11 @@ func _on_route_started(route_id: StringName, peer_ids: Array[int]) -> void:
 	var stove_state: Dictionary = routes.departure_stove.get(route_id, {})
 	# la-jefa-avisa: the tiger that heard this raft leave follows it out (the host's; 0 on a client).
 	var tiger_hit: float = routes.departure_ram.get(route_id, 0.0)
-	var crossing := Crossing.launch(session, route, peer_ids, integrity, DataEnums.DistanceBand.COAST, _crossing_rng, fitted, stove_state, tiger_hit)
+	# la-misma-mar: the run's seed deals this sea.
+	var dice: RandomNumberGenerator = null
+	if session.multiplayer.is_server():
+		dice = SeaDice.for_launch(session.run_record, travel.run_seed(), travel.journey_index(), route_id, another_sea)
+	var crossing := Crossing.launch(session, route, peer_ids, integrity, DataEnums.DistanceBand.COAST, dice, fitted, stove_state, tiger_hit)
 	# la-fauna-del-cruce: the creatures ride along by how far out the island left is.
 	CrossingCreatures.attach(crossing, island.layout.chain_family, CrossingCreatures.band_for_island(island.journey_index, Journey.data().islands.size()))
 	crossing.ended.connect(_on_crossing_ended.bind(crossing))

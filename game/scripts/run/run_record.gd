@@ -15,6 +15,8 @@ var creature_counts: Dictionary[StringName, int] = {}
 ## la-pelea: creature id -> how many a player killed this run. A client counts the kills the host
 ## shows it (coop-full-run), for its album.
 var kills: Dictionary[StringName, int] = {}
+## la-misma-mar: "island index|route id" -> how many crossings left there by it (SeaDice).
+var launches: Dictionary[String, int] = {}
 ## Claim key to the day it was last claimed.
 var claims: Dictionary[String, int] = {}
 
@@ -68,3 +70,19 @@ func count_kill(id: StringName) -> void:
 
 func kill_count(id: StringName) -> int:
 	return kills.get(id, 0)
+
+
+## la-misma-mar: a crossing by `route_id` leaves island `left_index`. Returns how many did before it.
+func count_launch(left_index: int, route_id: StringName) -> int:
+	var key: String = "%d|%s" % [left_index, route_id]
+	var before: int = launches.get(key, 0)
+	launches[key] = before + 1
+	return before
+
+
+## la-misma-mar: how many crossings the run has launched.
+func launched() -> int:
+	var total: int = 0
+	for key: String in launches:
+		total += launches[key]
+	return total

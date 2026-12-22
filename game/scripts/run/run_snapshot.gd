@@ -18,7 +18,7 @@ const PLANTS: StringName = &"plants"
 
 const KEPT: Dictionary[StringName, Array] = {
 	WALK: [&"islands_reached", &"headings", &"needle_declined"],
-	RECORD: [&"flags", &"creature_counts", &"kills", &"claims"],
+	RECORD: [&"flags", &"creature_counts", &"kills", &"launches", &"claims"],
 	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
@@ -188,6 +188,8 @@ static func put(travel: IslandTravel, from: Dictionary) -> void:
 		var values: Variant = kept.get(part)
 		if thing != null and values is Dictionary and not OWN.has(part):
 			fields_in(thing, values, KEPT[part])
+	# la-misma-mar: the next crossing goes on from the number it would have had.
+	Crossing.follow_serial(travel.session, travel.session.run_record.launched())
 	travel.history.entries.clear()
 	for each: Dictionary in kept[&"history"]:
 		var entry := IslandHistory.Entry.new()
