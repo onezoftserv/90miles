@@ -7,7 +7,7 @@ The questions: is there always something worth deciding at sea, do the events re
 | # | What happens | Fix |
 | --- | --- | --- |
 | 1 | The warning is on the screen's one line, and other messages sat on it. 28 of 156 shark fins and 22 of 79 squalls struck with their call never shown, or shown under a second and a half. Launching under a running squall gave 10 s to tie down, and the line spent them on the Gulf Stream | `el-aviso-primero` |
-| 2 | Three of four riders have nothing asked of them, and nothing says what they could do. Riders were free 77 to 79% of the time in short and middle crossings, up to 107 s in a row. A lookout sees rocks, fins and squalls 2 s sooner, and the only sign of it in the game is a 5-pixel square at the bow | next change |
+| 2 | Three of four riders have nothing asked of them, and nothing says what they could do. Riders were free 77 to 79% of the time in short and middle crossings, up to 107 s in a row. A lookout sees rocks, fins and squalls 2 s sooner, and the only sign of it in the game is a 5-pixel square at the bow | `las-manos-libres` |
 | 3 | Sunstroke, which mostly comes at sea, blurs the warning line with everything else. A swell was called and could not be read | `el-aviso-primero` |
 | 4 | "¡Aleta! Por la izquierda." never said what to do. Only the boss's line told you to shoo her | `el-aviso-primero` |
 | 5 | "¡Amárrate, que ahí viene!" left after 3 s with the rider still loose and the squall 7 s away | `el-aviso-primero` |

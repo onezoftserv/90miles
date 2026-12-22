@@ -1,0 +1,86 @@
+class_name CrossingJobs
+extends RefCounted
+## las-manos-libres (crossing "Free hands are told a job"): when the viewer has stood on the deck a while
+## with nothing asked of them and nothing on the line row, the row names one job nobody is at: the watch
+## at the bow, or the hand line at the stern. Each is named at most once a crossing, and never again in
+## this game once the viewer has done it. Riders begin with different jobs, by their place in the crew,
+## so four idle hands are not all sent to the bow. Each peer keeps its own; it reads the crossing and
+## changes nothing.
+
+enum Job {
+	NONE,
+	BOW,
+	STERN,
+}
+
+## A frame counts for at most this long, so a hitch is not a quiet spell.
+const MAX_FRAME_S: float = 0.25
+
+## The jobs the viewer has done since the game was opened (Job -> true).
+static var learned: Dictionary[int, bool] = {}
+
+var text: CrossingText = CrossingText.standard()
+## The jobs named on this crossing (Job -> true).
+var told: Dictionary[int, bool] = {}
+## The job on the row now.
+var showing: Job = Job.NONE
+var _quiet_s: float = 0.0
+var _left_s: float = 0.0
+
+
+## One frame of `delta` seconds of the crossing for the rider `peer`; `row_free` while nothing else has
+## the line row.
+func step(crossing: Crossing, peer: int, row_free: bool, delta: float) -> void:
+	var spent: float = clampf(delta, 0.0, MAX_FRAME_S)
+	if crossing.lookout == peer and peer != 0:
+		learned[Job.BOW] = true
+	if crossing.troll.reeler == peer and peer != 0:
+		learned[Job.STERN] = true
+	if showing != Job.NONE:
+		_left_s -= spent
+		if _left_s <= 0.0 or not row_free or not _is_open(crossing, peer, showing):
+			showing = Job.NONE
+			_quiet_s = 0.0
+		return
+	if not row_free or not _is_idle(crossing, peer):
+		_quiet_s = 0.0
+		return
+	_quiet_s += spent
+	if _quiet_s < text.job_quiet_s or crossing.plan.length_s - crossing.elapsed_s < text.job_show_s:
+		return
+	var order: Array[Job] = [Job.BOW, Job.STERN]
+	if crossing.peers().find(peer) % 2 == 1:
+		order.reverse()
+	for job: Job in order:
+		if not told.has(job) and not learned.has(job) and _is_open(crossing, peer, job):
+			told[job] = true
+			showing = job
+			_left_s = text.job_show_s
+			return
+
+
+## What the row says of the job on it, or "".
+func line(locale: String) -> String:
+	match showing:
+		Job.BOW:
+			return CrossingText.pick(text.job_bow, locale)
+		Job.STERN:
+			return CrossingText.pick(text.job_stern, locale)
+	return ""
+
+
+# Whether `peer` stands aboard with their hands free.
+func _is_idle(crossing: Crossing, peer: int) -> bool:
+	var body := crossing.body_of(peer)
+	return body != null and crossing.rider_state(peer) == Crossing.Rider.ABOARD and not body.downed \
+		and not body.intent.interact_held and crossing.lookout != peer
+
+
+# Whether nobody is at `job` and `peer` could take it.
+func _is_open(crossing: Crossing, peer: int, job: Job) -> bool:
+	match job:
+		Job.BOW:
+			return crossing.lookout == 0 and not crossing.bow_spots().is_empty()
+		Job.STERN:
+			return crossing.troll.state == CrossingTroll.State.IN and crossing.troll.can_fish(crossing, crossing.body_of(peer))
+	return false
