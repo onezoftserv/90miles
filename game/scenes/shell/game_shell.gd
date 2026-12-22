@@ -300,6 +300,7 @@ func apply_volume() -> void:
 	AudioBuses.set_share(AudioBuses.MUSIC, settings.music / most)
 	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience / most)
 	AudioBuses.set_share(AudioBuses.SFX, settings.effects / most)
+	WrittenSounds.on = settings.written_sounds
 
 
 # el-mando-entero: the pixel filter alone leaves the window as the player sized it.
