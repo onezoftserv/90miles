@@ -130,6 +130,9 @@ var _cargo: Dictionary[StringName, Inventory] = {}
 # Host (los-restos): what the raft this travel lands leaves on the next island's site when the landing
 # wears it to nothing, set by `travel` alone (a capture's restart or release salvages nothing) and
 # taken by the `_load` it starts.
+## Host (seguir-sin-perder): the pick-ups the last landing laid of what the party brought (a raft that came
+## apart, a stew cooked at sea), by instance id: they are not the island's own.
+var brought_pickups: Dictionary[int, bool] = {}
 var _salvage: Dictionary[StringName, int] = {}
 # Host (el-acta): the load about to run comes from a whole-party capture (a restart or a release), so
 # the island it builds keeps its patrol in port at first. Set by `_relocate` alone, taken by `_load`.
@@ -1104,6 +1107,7 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	if session.multiplayer.is_server():
 		# el-cajon: taken whether or not a raft came ashore, so nothing lost waits for a later one.
 		var cargo: Array[InventorySlot] = _take_cargo()
+		var before: Array[Node] = session.pickups.get_children()
 		if raft_integrity > 0.0:
 			fresh.refit_raft(_beached_fittings())
 			fresh.restock_raft(cargo)
@@ -1120,6 +1124,10 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# las-noventa-millas: a landing with no raft at all (a swim, a carrier, a release) finds the
 			# chain's raftless kit on the site: on the final bar, someone else's raft.
 			fresh.lay_raftless_kit()
+		brought_pickups.clear()
+		for node: Node in session.pickups.get_children():
+			if not before.has(node):
+				brought_pickups[node.get_instance_id()] = true
 		fresh.place_pickups(session)
 		if not _capture_landing:
 			# el-almendron-flotante: the car that brought the party lies off the landing.

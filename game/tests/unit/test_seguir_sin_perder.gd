@@ -1,0 +1,136 @@
+extends GutTest
+## seguir-sin-perder with exactly 1 player, offline, through the game shell: going on with a kept run
+## takes nothing the player still had, gives back nothing they used up, and puts the weather where it was.
+
+const SHELL: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const Ciclon := preload("res://tests/unit/test_el_ciclon_solo.gd")
+const RAFT: StringName = &"raft"
+const CAR: StringName = &"almendron"
+const FOGON: StringName = &"raft_fogon"
+
+var _shell: GameShell
+var _path: String
+
+
+func before_each() -> void:
+	RunSave.enabled = true
+	_path = UserTmp.path("test_seguir_sin_perder.cfg")
+	_forget()
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+	_shell = SHELL.instantiate() as GameShell
+	_shell.settings_path = _path
+	_shell.port = 0
+	_shell.seed_source = func() -> int: return 7
+	add_child_autofree(_shell)
+
+
+func after_each() -> void:
+	_shell._end_run()
+	get_tree().paused = false
+	ChainVariants.unpin_all()
+	Journey.use(null)
+	WeatherManager.stop()
+	NetManager.leave()
+	_forget()
+	RunSave.enabled = false
+
+
+func _forget() -> void:
+	RunSave.new(Perfil.path_beside(_path)).forget()
+	PartySave.new(Perfil.path_beside(_path)).forget()
+	for base: String in [_path, Perfil.path_beside(_path)]:
+		for end: String in SafeConfig.ALL_ENDS:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(base + end))
+
+
+func _body() -> PlayerBody:
+	return _shell.session.body(1)
+
+
+func _bag(id: StringName) -> int:
+	return _body().inventory.count_id(id)
+
+
+func _lying(id: StringName) -> int:
+	var found: int = 0
+	for node: Node in _shell.session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion() and item.item_id == id:
+			found += item.count
+	return found
+
+
+func _keeper() -> RunSaveKeeper:
+	return RunSaveKeeper.of(_shell.session)
+
+
+# As the game closed with no warning and opened again, going on with the run.
+func _close_and_go_on() -> void:
+	assert_true(_keeper().save())
+	_keeper()._done = true
+	_shell.back_to_title()
+	await wait_process_frames(2)
+	assert_true(_shell.go_on_solo())
+	await wait_process_frames(3)
+
+
+func _result(route_id: StringName, launched: float, integrity: float) -> CrossingResult:
+	var result := CrossingResult.new()
+	result.route_id = route_id
+	result.launched = launched
+	result.maximum = 100.0
+	result.integrity = integrity
+	return result
+
+
+func _sail(result: CrossingResult) -> void:
+	_shell.travel._results.append(result)
+	_shell.travel.travel(_shell.travel.next_id())
+	await wait_process_frames(3)
+
+
+func _stacks(id: StringName, count: int) -> Array[InventorySlot]:
+	var slot := InventorySlot.new()
+	slot.item_id = id
+	slot.count = count
+	return [slot] as Array[InventorySlot]
+
+
+# 1
+func test_the_cajon_laid_round_a_raft_that_came_apart_is_there_on_going_on() -> void:
+	_shell.start_solo()
+	_shell.travel.stow_cargo(RAFT, _stacks(&"machete", 1))
+	await _sail(_result(RAFT, 50.0, 20.0))
+	assert_eq(_lying(&"machete"), 1, "laid round the site")
+	await _close_and_go_on()
+	assert_eq(_lying(&"machete") + _bag(&"machete"), 1)
+	await _close_and_go_on()
+	assert_eq(_lying(&"machete") + _bag(&"machete"), 1, "and again, never twice over")
+
+
+func _stove() -> RaftStove:
+	return _shell.session.get_node(NodePath("%s/%s" % [IslandTravel.RAFT_NAME, RaftStove.NODE_NAME])) as RaftStove
+
+
+func _sail_with_a_pot_of_fish() -> void:
+	_shell.start_solo()
+	var result := _result(RAFT, 100.0, 100.0)
+	result.fittings.append(FOGON)
+	result.stove = {"lit": false, "burn_left_s": 0.0, "mounted": true,
+			"ids": [&"fish_raw", &"fish_raw"] as Array[StringName], "spoiled": false, "fresh": [100.0, 100.0] as Array[float],
+			"dish": &"fish_cooked", "portions": 2}
+	await _sail(result)
+	assert_eq(_stove().pot.ids().size(), 2)
+
+
+func _to_the_storm_key() -> void:
+	Journey.use(Ciclon.storm_journey())
+	ChainVariants.pin(Ciclon.CHAIN, &"")
+	_shell.seed_source = func() -> int: return Ciclon.RUN_SEED
+	_shell.start_solo()
+	_shell.island.with_creatures = false
+	_shell.travel.travel(_shell.travel.next_id())
+	await wait_process_frames(3)
+	assert_not_null(HurricaneKeeper.of(_shell.session))

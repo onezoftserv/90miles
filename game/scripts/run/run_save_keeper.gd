@@ -269,7 +269,7 @@ func _fill_bag(stacks: Array, body: PlayerBody) -> void:
 func _note_lying() -> void:
 	_lying.clear()
 	for node: Node in travel.session.pickups.get_children():
-		if not node.is_queued_for_deletion():
+		if not node.is_queued_for_deletion() and not travel.brought_pickups.has(node.get_instance_id()):
 			_lying[node.get_instance_id()] = true
 
 
