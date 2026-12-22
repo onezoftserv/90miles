@@ -684,6 +684,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `la-lancha-con-foco`: the patrol boat is named when it comes into view, and by night the line is about its light (2026-12-22)
 - [x] `la-pausa-larga` (2026-12-22): a solo run can be left ("Guardar y salir") or cut by a crash and gone on with from its island's shore; nothing lost comes back and a death is final (`RunSave`)
 - [ ] The same for a co-op run: the host's file with every player's part, given back as each one joins
+- [x] `suelta-al-caer` (2026-12-22): one press instead of a hold tried between two programs, and whole runs with a gamepad alone. Fixed what they showed: whoever drops lets go of the teammate they dragged, a press that comes just after the work ended starts nothing, a parted line ends its press, a client gives a silent host up after 30 s, the quick-chat wheel follows only the stick on a gamepad, the map closes back to play, the title's pages give the focus back, and "Mantén [E] apretá." shows only for work that waits for the button. Hand checks `one_press_coop` and `pad_run`. Tests `test_suelta_al_caer.gd` (1 player)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -740,10 +741,12 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `te-conozco` (finding 8): the libreta passes over the lines the last runs read (2026-12-22)
 - [ ] The easing no longer carries a novice to land, and points run out after three runs: numbers for the Duet chat (play-again review)
 - [x] `el-aviso-primero` (`docs/reviews/2026-12-22-crossing-review.md`): a danger's call comes before every other line at sea and stays until it is done or lands; the opening waits; sunstroke and the libreta leave it readable (2026-12-22)
-- [ ] The riders with nothing to do: say what a third and a fourth person aboard can do (lookout, fishing, bailing)
-- [ ] Middle crossings: eight or more rocks, debris and flotsam in a row with nothing between, in a third of them
+- [x] `las-manos-libres` (`docs/reviews/2026-12-22-crossing-review.md`, finding 2): a rider with nothing to do at sea is told a job nobody is at, the watch at the bow or the hand line, once a crossing (2026-12-22)
+- [x] `lo-que-pasa-flotando` (`docs/reviews/2026-12-22-crossing-review.md`, finding 7): one or two things float by in a crossing's quiet stretches, from an empty raft to the list for a line, and a rider says something (2026-12-22)
 - [x] `la-soga-del-banco` (`docs/reviews/2026-12-22-play-again-review.md`, "The novice's fall"): a raft that falls apart landing on the final bar can be built again there; the run bot runs the last tide and explores without getting stuck (2026-12-22)
 - [ ] A written target for the novice with everything carried, measured by every change to the difficulty (the drop from 14 to 0 went unseen for nine days)
+- [x] `lo-que-si-hay` (`docs/reviews/2026-12-22-companions-quests-endings-review.md`, findings 4 and 5): Ramón asks for his traps only where they lie, and the aloe Dayana asks for grows near her (2026-12-22)
+- [x] `nadie-falta` (`docs/reviews/2026-12-22-companions-quests-endings-review.md`, finding 3): everyone who came along has a page in the ending the run gets, arrived, lost or on the cutter's deck (2026-12-22)
 
 ### Designed, never listed (added 2026-12-22)
 
