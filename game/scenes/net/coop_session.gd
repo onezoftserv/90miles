@@ -1846,10 +1846,11 @@ const LIBRETA_PATH: NodePath = ^"Travel/Libreta"
 
 
 ## Host (la-hazana): the party did the feat `key`; every peer writes its line in its libreta (once a
-## run). Nothing when `key` has no line.
+## run). Nothing when `key` has no line. lo-vivido-cuenta: the run remembers it too.
 func tell_feat(key: StringName) -> void:
 	if not multiplayer.is_server() or not FeatLines.standard().has_feat(key):
 		return
+	run_record.set_flag(StringName(RunRecord.FEAT_FLAG % key))
 	hear_feat.rpc(key)
 
 

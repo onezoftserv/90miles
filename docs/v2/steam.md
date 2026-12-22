@@ -204,11 +204,11 @@ A first set of 25. "v1" means the profile already keeps the fact, so whoever pla
 | A ese lo conozco | Every creature in the album | v1 |
 | Se viró la tortilla * | A shark killed by your party | v1 |
 | Hay más de una manera | All six endings | v1 |
-| Ni el polvo me vieron | Landing without ever being caught | new |
-| No maté ni una mosca | Landing without killing anything | new |
-| Favor con favor se paga | Five favours finished | new |
-| Un día de fiesta | Living the wedding, the dominoes night, the queue at the well and the radio contest | new |
-| Cada cual en su casa | Driving off El Tigre or El Viejo without killing it | new |
+| Ni el polvo me vieron | Landing without ever being caught | v1 |
+| No maté ni una mosca | Landing without killing an animal or catching one for its meat; fishing is allowed | v1 |
+| Favor con favor se paga | Five favours finished | v1 |
+| Un día de fiesta | Living the wedding, the dominoes night, the queue at the well and the radio contest | v1 |
+| Cada cual en su casa | Driving off El Tigre or El Viejo without killing it | v1 |
 | Diez en la cola | Ten dailies counted | v2 |
 
 \* These six are the feats that already open a keepsake. In Recuerdos they are one row, the keepsake with the logro's name on it, and not two prizes for the same thing.
@@ -301,7 +301,7 @@ The rest is already right. Five rules keep it so:
 4. **The kept run is the opposite:** its `FORMAT` rises whenever an older copy would read it wrong. `la-bitacora-larga` (PR #514, merged) writes the version in it; v2 reads it and says so when the island has changed since.
 5. **All copies of a release come from one commit**, always: the version they compare is its commit count.
 
-**Also worth doing before people play, because it is cheap:** a few more lifetime counts, which the profile already accepts (`RecuerdosKeeper.close_run`): landings the player lived through, landings without being caught, landings without killing, favours finished, a boss driven off, and one count for each of the four scenes of "Un día de fiesta". The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
+**Also done before people play, because it was cheap** (`lo-vivido-cuenta`): the lifetime counts the new logros need, which no later version could have counted for a run already played. Each run adds, by name: a landing the player lived through (`landed_alive`), one with nobody of the party caught (`landed_free`), one with no animal killed or caught for its meat (`landed_clean`; fishing is allowed), every favour finished (`favour_...`), every feat (`feat_drive_off_el_tigre` only when nobody killed it later), and every scene lived, with its choice (`scene_la_cola_colarse`). For "Un día de fiesta", the wedding is `quedarse` or `brindar`, not `felicitarlos`. The names never change. The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
 
 ## Borrowed and rejected
 
