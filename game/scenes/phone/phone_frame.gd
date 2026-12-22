@@ -75,6 +75,7 @@ var _before: Dictionary[StringName, Variant] = {}
 @onready var picture: SubViewportContainer = $Picture
 @onready var view: SubViewport = $Picture/View
 @onready var controls: TouchControls = $Glass/TouchControls
+@onready var bag: TouchBag = $Glass/TouchBag
 @onready var readout: Label = $Glass/Readout
 
 
@@ -113,6 +114,8 @@ func _ready() -> void:
 	view.add_child(shell)
 	wait.follow(shell)
 	controls.shell = shell
+	controls.bag = bag
+	bag.shell = shell
 	get_window().size_changed.connect(_lay_out)
 	_lay_out()
 
@@ -170,6 +173,8 @@ func _exit_tree() -> void:
 	get_tree().quit_on_go_back = _before[&"back"]
 	get_window().content_scale_mode = _before[&"scale"]
 	(multiplayer as SceneMultiplayer).root_path = _before[&"root"]
+	# Last: the window laid the glass out once more as it got its scale back.
+	SiteArrow.frame = SiteArrow.FRAME
 
 
 # The prompts' letters for the buttons, after every other letter of the game's two fonts.
@@ -190,6 +195,8 @@ func _lay_out() -> void:
 	readout.scale = picture.scale
 	readout.position = Vector2(readout_numbers().end.x - readout.size.x * fit.scale, readout_numbers().position.y)
 	controls.lay_out(fit)
+	bag.lay_out(fit, controls.bag_room(TouchBag.TOP_PX))
+	SiteArrow.frame = controls.arrow_frame()
 	_place_picture()
 
 
@@ -297,6 +304,7 @@ func _notification(what: int) -> void:
 			surface.left()
 			if is_node_ready():
 				controls.let_all_go()
+				bag.let_go()
 				_lift_picture_finger()
 				_lift_panel_finger()
 				keep_run()
@@ -335,7 +343,9 @@ func _input(event: InputEvent) -> void:
 	if touch != null:
 		if touch.canceled:
 			# The phone took the finger away (a gesture of its own, a call): it chose nothing.
-			if not controls.release(touch.index) and touch.index == _picture_finger:
+			if controls.release(touch.index) or bag.release(touch.index):
+				pass
+			elif touch.index == _picture_finger:
 				_lift_picture_finger()
 			elif touch.index == _panel_finger:
 				_lift_panel_finger()
@@ -344,7 +354,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			_lift(touch.index, touch.position)
 	elif moved != null:
-		if controls.drag(moved.index, fit.to_units(moved.position)):
+		if controls.drag(moved.index, fit.to_units(moved.position)) or bag.drag(moved.index, _on_picture(moved.position)):
 			pass
 		elif moved.index == _picture_finger:
 			_point(_on_picture(moved.position), true)
@@ -358,7 +368,11 @@ func _input(event: InputEvent) -> void:
 func _land(finger: int, at: Vector2) -> void:
 	if shell.load_wait.is_up():
 		return
-	if controls.press(finger, fit.to_units(at)) or _picture_finger >= 0:
+	if controls.press(finger, fit.to_units(at)):
+		return
+	if not _asleep() and not _list_open() and bag.press(finger, _on_picture(at)):
+		return
+	if _picture_finger >= 0:
 		return
 	if _speed != null and readout_numbers().has_point(at):
 		Engine.max_fps = FEWER_FPS if Engine.max_fps == MAX_FPS else MAX_FPS
@@ -385,13 +399,18 @@ func _land(finger: int, at: Vector2) -> void:
 # en-la-mano: a tap anywhere gets a player who sleeps or sits up, as any key does; the island never hears the
 # pointer. It touches nothing else.
 func _get_up() -> bool:
-	if controls.mode != TouchControls.Mode.PLAY or not is_instance_valid(shell.session):
+	if not _asleep():
 		return false
-	var keeper := shell.session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
-	if keeper == null or keeper.local_state() == RestKeeper.State.AWAKE:
-		return false
-	keeper.ask_wake()
+	_keeper().ask_wake()
 	return true
+
+
+func _asleep() -> bool:
+	return controls.mode == TouchControls.Mode.PLAY and _keeper() != null and _keeper().local_state() != RestKeeper.State.AWAKE
+
+
+func _keeper() -> RestKeeper:
+	return shell.session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper if is_instance_valid(shell.session) else null
 
 
 # The run's HUD, or null outside one.
@@ -409,7 +428,7 @@ func _lift(finger: int, at: Vector2) -> void:
 		_panel_finger = -1
 		panels.release()
 		return
-	if controls.release(finger) or finger != _picture_finger:
+	if controls.release(finger) or bag.release(finger) or finger != _picture_finger:
 		return
 	var on: Vector2 = _on_picture(at)
 	# A fingertip rolls as it lifts: near what it pressed, it lifts from there.
