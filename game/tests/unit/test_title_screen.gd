@@ -59,6 +59,14 @@ func test_logo_flavour_and_version() -> void:
 	assert_false(String(ProjectSettings.get_setting("application/config/version", "")).is_empty())
 
 
+# el-paquete: the longest number a build shows (one that is not on main) fits its corner.
+func test_a_builds_number_fits() -> void:
+	var title := _title()
+	var room: float = title.version.size.x
+	title.version.text = "v0.1.12345-1a2b3c4"
+	assert_lte(title.version.get_minimum_size().x, room)
+
+
 func test_the_sea_moves() -> void:
 	var title := _title()
 	assert_not_null(title.sea)

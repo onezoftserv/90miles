@@ -134,6 +134,11 @@ jobs:
       - name: CI tool tests (Python)
         run: python3 -I -m unittest discover -s tools/ci -p 'test_*.py'
 
+      # tools/build makes and plays the copy of the game for a friend (build.yml, by hand). Its tests
+      # need neither Godot nor the network, and hold that workflow to this one's Godot.
+      - name: Build tool tests (Python)
+        run: python3 -I -m unittest discover -s tools/build -p 'test_*.py'
+
       # Runs the real game loop (autoloads first, then the main scene) to catch runtime errors in
       # autoloads and scenes outside the smoke script, and resource leaks reported at exit.
       - name: Run the game headless
