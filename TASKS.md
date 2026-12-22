@@ -484,6 +484,9 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
   - [x] `la-memoria`: the "Recuerdos" page on the title screen (built in `los-recuerdos`; run log and album count in `la-bitacora`)
 - [x] Backgrounds: six, with starting items and skill growth; done: seven backgrounds (`game/resources/backgrounds/`), starting kits (`oficio-cierto`, `recetas-de-oficio`) and skill growth (`la-practica`); the Ex-militar's belt is `el-cinto`
 - [x] `reirse-de-to`: people laugh at their problems (owner, 2026-12-22; built 2026-12-22). About 115 lines that were only sad now laugh too, in Spanish and English: Ramón, Caridad, Alfredo, Marisol, Yunior, Tomás, the endings with a loss, the rites and the crosses, the libreta; the facts stay. `docs/LORE.md` has the new rule and `test_reirse_de_to.gd` lists every line that speaks of a death with its laugh.
+- [x] `nadie-empieza-de-cero`: people do not start over every run (2026-12-22). The profile remembers the last 600 lines people said to its player; a rotating list starts at the ones not heard yet, and several ways to say one thing take turns. `tools/text/voices.py` measures the repeats over many runs: before it, 85% of what a player hears from run 5 on was heard in an earlier run.
+- [x] `otra-vez-tu`: everybody met before greets the face they know (2026-12-22). 25 people instead of 7 know a player from an earlier run, each in two to three ways that take turns, and the nine recruits have a second way to say they are coming along: 165 new lines in Spanish and English.
+- [x] `se-corrio-la-bola`: people speak of what just happened (2026-12-22). A death, somebody back, a companion lost or left, a broken raft, a capture, the weather and the kind of island each have a line from everybody who could know, told once a run, and companions say theirs over their heads without being asked: 230 lines in Spanish and English.
 
 ## 8. Milestone F — AI dialogue: moved to v3
 
@@ -727,6 +730,14 @@ Challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11
 - [ ] Which versions may play together, before v1 is handed out: the hello carries a list of older releases, empty in v1, and two copies meet when they are the same release or one names the other; otherwise every fix to v1 splits its players for good (`docs/v2/steam.md`, "What v1 has to change")
 - [ ] With the first release that wants to name an older one: the check that says whether it may, and the old copy and the new one playing a run together, each hosting once
 - [ ] Cheap now and impossible afterwards: a few more lifetime counts in the profile for v2's logros (`RecuerdosKeeper.close_run`): landings the player lived through, landings without being caught, landings without killing, favours finished, a boss driven off, and one count for each of the wedding, the dominoes night, the queue at the well and the radio contest
+- [x] `el-tablero`: the HUD looked at piece by piece (2026-12-22): a picture for each meter, slots lit when full and dark when free, the day and the way in one window in the middle of the screen, lines as wide as their words, wider bars for teammates and the raft
+- [x] `la-mano-ocupada`: a window closing no longer frees the interact press or the HUD's input another window holds: a trade panel after a talk, a talk answering a choice (2026-12-22)
+- [x] `la-vitrola`: a tune of its own for each kind of island, three for any, three for the crossings and a second night song, played one at a time with quiet between; the danger, a song and a party take their turn before them; the work radio has three programmes (2026-12-22)
+- [x] `las-tomas`: 29 sounds heard all the time (steps, strokes, work, hits, animals) have two to five takes, and the same one never plays twice running (2026-12-22)
+- [x] `lo-justo`: notices, notes, pages and bubbles as wide as their words with even rows (2026-12-22), the quick-chat wheel as a dial, and no window over one the player opened
+- [x] `los-bichos-de-nuevo`: 28 animals drawn new at one size beside a person (2026-12-22): sharks, dolphins, the sperm whale, crocodiles, ray, snakes, fish, dogs, birds, rat, hutía and small ones, each with its own movement; a swimmer's body shows dark through the water and passes under the raft; foam keeps no black outline (`tools/art/beasts.py`)
+- [x] `pa-que-nadie-reclame`: what would bring a complaint on release day (2026-12-22): no icon carries a red cross (a protected emblem; the medicines have a green one), two descriptions without the words "Sin malas palabras" cannot reach, and a drowning line that laughs at the luggage
+- [ ] Nobody is met at sea on the second crossing, though the crossing spec allows it from there on (the four `encounter_*.tres` have `min_stage` 1 and island 2 is stage 0). Fix it by the island's number: lowering the gate would open the first crossing too
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -816,6 +827,7 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `la-caridad-te-levanto`: the Caridad medal says that it raised you and that it will not again this run (2026-12-22)
 - [x] `la-cueva-avisa`: the reef cave says when its back room is under water, when the low tide opens it, when to get out and what the flood took (2026-12-22)
 - [x] `lo-que-ya-sabes`: a skill gained says what it gives, not only its level (2026-12-22)
+- [x] `cada-hilo-con-lo-suyo`: the thread that makes the next island ahead reads its own catalog, never the game's (2026-12-22)
 
 ### Designed, never listed (added 2026-12-22)
 
@@ -878,6 +890,15 @@ Both were in Milestone G:
 - [ ] La cola's Steam row (after the daily's own list)
 - [ ] Two houses and the plan's list by hand, with real people; a Steam Deck
 - [ ] The profile on two computers through Steam's cloud, joined and never replaced
+- [x] The plan for v2's new content (2026-12-22): `docs/v2/new-content.md`, with what a player with 20 runs has seen, six additions in order with their lines, sizes and building order, one new island after them, what the documents promised and what becomes of it, and the owner's choices. Nothing built
+- [ ] ¿Quién es el último?: the host picks the seed that brings what did not come out last time, and new cards take turns
+- [ ] Vecinos de mar: ten people going about their day on the first two crossings, each asking for one small thing
+- [ ] ¿Y la balsa?: somebody has your raft on island 3 or 4 (Retenida and En venta; then your raft for sale on the next island; then the other three)
+- [ ] Felo y el tareco: a closed business on island 1 and the big thing it leaves on the raft; then who wants it, and the last page
+- [ ] El amarillo: the man at the arrow, the price of each heading and the vote; then three passengers; then three more and the other six prices
+- [ ] ¿Dónde caímos?: three true lights and four places to land, then four more
+- [ ] Lo guardao: bury one thing for the next run
+- [ ] Todo incluido, after the six: the open hotel on island 2 where you hide by walking slowly
 
 ## iPhone (after v2; decided by the owner on 2026-12-22)
 
