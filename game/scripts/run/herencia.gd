@@ -38,8 +38,9 @@ static func carries(id: StringName) -> bool:
 
 
 ## The run is over for this peer: `body`'s skills and taught recipes go to `perfil` (half the XP
-## earned after a loss, all after a landing). Does not save. Returns, per skill that carries
-## anything, {skill, level} with the level the next run starts at, in the tuning's order.
+## earned after a loss, all after a landing). Does not save. Returns, per skill whose carried level
+## this run raised, {skill, level} with the level the next run starts at, in the tuning's order
+## (el-premio-en-la-mano: a level carried before is no news; `carried_levels` has them all).
 static func keep(perfil: Perfil, body: PlayerBody, landed: bool) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []
 	var oficio := Oficio.of(body)
@@ -55,7 +56,7 @@ static func keep(perfil: Perfil, body: PlayerBody, landed: bool) -> Array[Dictio
 		if after > 0:
 			perfil.carried_xp[int(skill)] = after
 		var level: int = practica.tuning.level_for(after, tuning.carry_cap_level)
-		if level > 0:
+		if level > practica.tuning.level_for(before, tuning.carry_cap_level):
 			kept.append({"skill": skill, "level": level})
 	for id: String in oficio.learned_ids():
 		if carries(StringName(id)) and not perfil.taught_recipes.has(id) and perfil.taught_recipes.size() < Perfil.MAX_TAUGHT:
@@ -72,6 +73,18 @@ static func kept_line(kept: Array[Dictionary]) -> String:
 	for row: Dictionary in kept:
 		parts.append(tuning.row_entry % [tuning.short_name(row["skill"], Habla.locale), row["level"]])
 	return tuning.row_separator.join(parts)
+
+
+## el-premio-en-la-mano: `raised` (Herencia.keep's rows) in whole words: "Pesca 1, Construcción 2"; "" for
+## none.
+static func raised_line(raised: Array[Dictionary]) -> String:
+	var tuning := PracticaTuning.standard()
+	if tuning == null:
+		return ""
+	var parts := PackedStringArray()
+	for row: Dictionary in raised:
+		parts.append(tuning.row_entry % [tuning.skill_name(row["skill"], Habla.locale), row["level"]])
+	return ", ".join(parts)
 
 
 ## The rows `perfil` carries now ({skill, level}, levels above 0), in the tuning's order.
