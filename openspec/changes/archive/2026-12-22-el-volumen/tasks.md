@@ -14,7 +14,7 @@ Built on 2026-12-16 from the owner's sound pass ("Both": levels and missing soun
 ## 3. Checks
 
 - [x] 3.1 `python3 -I -m unittest discover -s tools/audio`; import, smoke and the sound GUT suites pass.
-- [ ] 3.2 The full suite in CI.
+- [x] 3.2 The full suite in CI. (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)
 
 ## 4. After playing (owner)
 

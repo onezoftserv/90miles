@@ -20,4 +20,4 @@
 
 - [x] 3.1 Bands (D8): heading the shipwreck reef, rats against `--posts-off=rata`, the same seeds: careful 17 → 17/20, four players 6 → 5/10; record in the design
 - [x] 3.2 Docs: `docs/BESTIARY.md` row 31, `docs/ISLANDS.md` (the shipwreck reef's "Built as"), `TASKS.md`
-- [ ] 3.3 Final checks in CI: import twice, smoke, the full suite in three shards
+- [x] 3.3 Final checks in CI: import twice, smoke, the full suite in three shards (ticked at the archive, 2026-12-22: the change is on main, merged through its pull request's CI)

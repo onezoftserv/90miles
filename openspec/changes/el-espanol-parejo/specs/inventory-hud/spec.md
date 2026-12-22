@@ -71,3 +71,11 @@ When a weather is warned that would knock off something the local player wears, 
 - **GIVEN** a client whose player wears the yarey hat
 - **WHEN** the host's sky warns a squall and it falls
 - **THEN** the client's player says the warning and then the loss, and the hat is gone from the client's inventory
+
+### Requirement: The prompt of a press that holds
+While one press holds the work ("Un toque en vez de mantener la tecla") and the key is up, the prompt's first line SHALL read "[E] Soltar" with the player's own key, beside the ring or over the bar of what is being done. While something grips the player it reads "[E] Zafarse: un toque".
+
+#### Scenario: What the key does now
+- **GIVEN** 1 player building the raft by one press
+- **WHEN** the key is up
+- **THEN** the prompt reads "[E] Soltar" with the stage's bar
