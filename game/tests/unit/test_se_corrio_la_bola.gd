@@ -84,7 +84,9 @@ func test_everybody_has_something_to_say_in_both_languages() -> void:
 			continue
 		var topics: Array[StringName] = []
 		for line: DialogueLineData in state.lines:
-			topics.append(line.slot)
+			# no-me-repito: the ways to tell one topic stand together.
+			if topics.is_empty() or topics.back() != line.slot:
+				topics.append(line.slot)
 			assert_false(line.conditions.is_empty(), "%s says when it holds" % line.id)
 			for text: String in [line.text_es, line.text_en]:
 				assert_ne(text, "", String(line.id))
