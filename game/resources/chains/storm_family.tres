@@ -16,7 +16,7 @@ script = ExtResource("2_route")
 route_id = &"tarp_sail"
 guaranteed = true
 hint_es = "Después del ciclón sopla una brisa que es una bendición. Con una vela, esa brisa te lleva."
-hint_en = "After the hurricane a trade wind blows that's a blessing. With a sail, that wind carries you."
+hint_en = "After the hurricane comes a trade wind that's a blessing. With a sail, it carries you."
 
 [sub_resource type="Resource" id="Resource_wreck"]
 script = ExtResource("2_route")
@@ -56,7 +56,7 @@ route_id = &"tabla"
 starter_poi_id = &"caseta_alquiler"
 starter_required = true
 hint_es = "En la caseta de alquiler del hotel hay tablas, lona, madera dura y soga, y un banco pa' armarles vela. Con la brisa de después del ciclón, cada uno en su tabla."
-hint_en = "The hotel's rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the wind after the hurricane, each on their own board."
+hint_en = "The hotel's rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the trade wind after the hurricane, each on their own board."
 
 [sub_resource type="Resource" id="Resource_hotel"]
 script = ExtResource("4_variant")

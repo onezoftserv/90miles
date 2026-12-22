@@ -402,7 +402,7 @@ func test_the_lines_name_the_yacht_and_count_what_is_left() -> void:
 	assert_eq(keeper.opened_line(3, "es"), "¡Cedió la escotilla del «Miss Hialeah»! Al banco le quedan 2.")
 	keeper.states[2] = SunkenVaults.State.OPENED
 	assert_string_contains(keeper.opened_line(2, "es"), "uno más")
-	assert_string_contains(keeper.opened_line(2, "en"), "'Zero Taxes'")
+	assert_string_contains(keeper.opened_line(2, "en"), "\"Zero Taxes\"")
 	keeper.states[1] = SunkenVaults.State.OPENED
 	keeper.states[0] = SunkenVaults.State.BURIED
 	assert_string_contains(keeper.opened_line(1, "es"), "tapó los otros yates")

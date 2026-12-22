@@ -246,7 +246,7 @@ func test_cabos_sueltos_four_or_more_fittings_wrap_whole_onto_two_lines() -> voi
 		assert_lte(Letra.width_px(line), room, "%s fits a list row" % line)
 		assert_false(line.ends_with("…"), "%s names its fittings whole" % line)
 	_open_list()
-	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 90/120"]) + nine, "the list's head too")
+	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 90/120", "Cajón · Clavazón · Defensas · Farol · Fogón de lata", "Relleno de goma · Tanque de flote · Toldo · +1"]), "the list's head too, as wide as the list")
 	assert_gte(_row("Remiendo"), 0, "the rows still show below the three head lines")
 	for child: Node in hud.craft_list.get_children():
 		var label := child as Label

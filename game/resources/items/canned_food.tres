@@ -38,7 +38,7 @@ effects = Array[ExtResource("1_npmbr")]([SubResource("Resource_lg2e4"), SubResou
 [resource]
 script = ExtResource("3_pchxe")
 description_es = "Lata de carne rusa de los noventa. La fecha se borró, igualito que la Unión Soviética. Pa' abrirla hace falta un cuchillo; pa' comérsela, fe."
-description_en = "A can of carne rusa from the nineties. The date wore off, just like the Soviet Union. Opening it takes a knife; eating it takes faith."
+description_en = "A can of Russian meat from the nineties. The date wore off, just like the Soviet Union. Opening it takes a knife; eating it takes faith."
 sprite = ExtResource("4_obtls")
 category = 1
 tags = Array[int]([0])

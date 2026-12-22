@@ -8,12 +8,15 @@ extends Node
 ##   talk       a speech bubble, a notice, the note over the bench and the prompt
 ##   card       the item card held open over the strip
 ##   list       the crafting list with its recipe note
+##   raftlist   the raft's list at a battered raft with five fittings
 ##   wheel      the quick-chat wheel
 ##   note       the hut's note read
 ##   page       a page of the libreta, and the hint that one can rest here
 ##   npc        the first person of the island spoken to (where the island has one)
+##   said, trade, choice, piece, locker, dials   the windows people and things open, set up at the player
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 const SETTINGS_PATH: String = "user://capture_hud_pieces.cfg"
 const BASE: Vector2i = Vector2i(640, 360)
 const SETTLE_FRAMES: int = 30
@@ -57,10 +60,12 @@ func _ready() -> void:
 		await _talk()
 		await _card()
 		await _list()
+		await _raft_list()
 		await _wheel()
 		await _note()
 		await _page()
 		await _npc()
+		await _windows()
 	_shell.back_to_title()
 	await _frames(2)
 	get_tree().quit()
@@ -158,7 +163,7 @@ func _card() -> void:
 	_shell.hud.notice.clear()
 	var strip := _shell.hud.strip
 	strip.select(1)
-	strip.card.show_card(strip.card_text(1))
+	strip.card.show_card(strip.card_text(1), HudText.item_picture(_body.inventory.slots[1].item_id))
 	strip.set_process(false)
 	await _frames(4)
 	await _save("card")
@@ -173,6 +178,27 @@ func _list() -> void:
 	await _press()
 	await _save("list")
 	_shell.hud.craft_list.close()
+	await _frames(4)
+
+
+# The raft's list: a battered raft with five fittings.
+func _raft_list() -> void:
+	if not _wanted("raftlist"):
+		return
+	var raft := RAFT_SCENE.instantiate() as Raft
+	raft.name = RaftChip.RAFT_NAME.get_name(0)
+	_shell.session.add_child(raft)
+	raft.recipe_id = &"raft"
+	raft.max_integrity = 100.0
+	raft.integrity = 48.0
+	raft.fittings = [&"raft_clavazon", &"raft_defensas", &"raft_toldo", &"raft_vela", &"raft_farol"] as Array[StringName]
+	raft.global_position = _body.global_position - raft.work_offset()
+	await _frames(8)
+	_shell.hud.craft_list.open_raft(raft)
+	await _frames(8)
+	await _save("raftlist")
+	_shell.hud.craft_list.close()
+	raft.queue_free()
 	await _frames(4)
 
 
@@ -223,6 +249,92 @@ func _npc() -> void:
 		await _press()
 		await _save("npc")
 		return
+
+
+# The windows people and things open, each at a node of its own under the player.
+func _windows() -> void:
+	var hud := _shell.hud
+	var keeper := NpcKeeper.of(_shell.session)
+	await _place(IslandLayout.cell_center(_shell.island.built.solo_spawn))
+	_shell.hud.notice.clear()
+	(_shell.hud.find_child("LibretaCard", true, false) as LibretaCard).clear()
+	_body.inventory.add(&"coco", 3)
+	_hold(&"coco")
+	if _wanted("said"):
+		var ramon := GameState.content.get_entry(&"npcs", &"ramon") as NpcData
+		var talk := NpcTalk.create(ramon, GameState.content)
+		var lines: Array[DialogueLineData] = [talk.dialogue.states[0].lines[0]]
+		keeper.panel.play(ramon, lines)
+		for i: int in 40:
+			await _frames(3)
+			keeper.panel.elapsed_s = 5.0
+		await _save("said")
+		keeper.panel.close()
+	if _wanted("trade"):
+		keeper.trade.panel.show_for(GameState.content.get_entry(&"npcs", &"tito") as NpcData, TraderData.of(&"tito"), _body)
+		keeper.trade.panel._move(1)
+		keeper.trade.panel.show_answer("Tú sabes que yo no cojo cualquier cosa, pero contigo hacemos una excepción, consorte.")
+		await _frames(8)
+		await _save("trade")
+		keeper.trade.panel.close()
+	if _wanted("choice"):
+		var dayana := GameState.content.get_entry(&"npcs", &"dayana") as NpcData
+		for state: DialogueStateData in NpcTalk.create(dayana, GameState.content).dialogue.states:
+			if not state.choices.is_empty():
+				keeper.choices.panel.show_for(dayana, state.lines[0].id, state.choices, _body)
+				break
+		await _frames(8)
+		await _save("choice")
+		keeper.choices.panel.close()
+	if _wanted("piece"):
+		var site := SetPieceSite.new()
+		site.setup(GameState.content.get_entry(&"set_pieces", &"balsa_en_la_sala") as SetPieceData, _body.cell(), null)
+		_shell.session.add_child(site)
+		hud.set_piece_panel.show_for(site)
+		await _frames(8)
+		await _save("piece")
+		hud.set_piece_panel.close()
+		site.queue_free()
+	if _wanted("locker"):
+		var locker := RaftLocker.new()
+		locker.contents.slots.resize(6)
+		for i: int in 6:
+			locker.contents.slots[i] = InventorySlot.new()
+		_shell.session.add_child(locker)
+		locker.global_position = _body.global_position
+		locker.contents.add(&"coco", 3)
+		locker.contents.add(&"rope", 2)
+		locker.contents.add(&"cloth", 4)
+		hud.cajon_panel.show_for(locker)
+		hud.cajon_panel._move(1)
+		await _frames(8)
+		await _save("locker")
+		hud.cajon_panel.close()
+		locker.queue_free()
+	if _wanted("dials"):
+		var box := DominoBox.new()
+		_shell.session.add_child(box)
+		box.global_position = _body.global_position
+		var locks := _shell.session.find_children("*", "DominoKeeper", true, false)
+		var dials: DominoDialPanel = (locks[0] as DominoKeeper).panel if not locks.is_empty() else null
+		if dials == null:
+			dials = DominoDialPanel.new()
+			hud.add_child(dials)
+			dials.bind(_shell.session, hud)
+		dials.show_for(box, 4, 48.0)
+		dials.turn(1)
+		dials.show_result(PackedInt32Array([1, 2, 3, 4]), Vector2i(1, 2))
+		await _frames(8)
+		await _save("dials")
+		dials.close()
+		box.queue_free()
+
+
+func _hold(id: StringName) -> void:
+	for index: int in _body.inventory.slots.size():
+		if _body.inventory.slots[index].item_id == id:
+			_shell.hud.strip.select(index)
+			_body.held_slot = index
 
 
 func _to_bench() -> void:

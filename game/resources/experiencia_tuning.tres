@@ -15,6 +15,11 @@ island_share_per_level = Dictionary[StringName, float]({
 &"coco": 0.25,
 &"driftwood": 0.25
 })
+last_bar_per_level = Dictionary[StringName, float]({
+&"rope": 0.25
+})
+raft_wear_less_per_level = 0.1
+raft_hit_less_per_level = 0.05
 palm_item_id = &"coco"
 carry_share_loss = 0.5
 carry_share_win = 1.0

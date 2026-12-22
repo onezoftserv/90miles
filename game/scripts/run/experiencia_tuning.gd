@@ -22,6 +22,13 @@ extends Resource
 ## to the nearest unit per island, so the late islands stay thinner than the early ones at every
 ## level. An item the island lays none of gets none, and the secret cay gets none.
 @export var island_share_per_level: Dictionary[StringName, float] = {&"driftwood": 0.25, &"coco": 0.25}
+## la-mano-del-mar: what the sea leaves with the wrack line of the run's last bar, which has wood but no
+## rope to mend a raft with: units per level and player by item id, rounded.
+@export var last_bar_per_level: Dictionary[StringName, float] = {}
+## la-mano-del-mar: the share of every hit on the party's shared raft that a level takes off.
+@export var raft_hit_less_per_level: float = 0.0
+## la-mano-del-mar: the share of the landing's wear on the raft (CrossingTuning.wear_at) a level takes off.
+@export var raft_wear_less_per_level: float = 0.0
 ## The item the palms hold: they grow by its share of their own coconuts.
 @export var palm_item_id: StringName = &"coco"
 ## la-herencia: the share of the skill XP a run earned that the next run starts with, after a

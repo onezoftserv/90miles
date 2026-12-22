@@ -124,7 +124,7 @@ func test_a_lone_player_starts_on_the_twin_bars_by_the_hut() -> void:
 	assert_eq(layout.id, SANDBAR, "the sandbar's place")
 	assert_eq(ChainVariants.variant_id(layout), TWINS, "the twin bars")
 	assert_eq(layout.get_display_name("es"), "Los bancos gemelos")
-	assert_eq(layout.get_display_name("en"), "The twin bars")
+	assert_eq(layout.get_display_name("en"), "The twin sandbars")
 	var body := shell.session.body(1)
 	var start: Vector2i = body.cell()
 	var nearest: float = INF

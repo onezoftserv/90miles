@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CangrejoTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/animo/cangrejo_tuning.gd" id="1_tuning"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/land_crab_frames.tres" id="2_frames"]
+
+[resource]
+script = ExtResource("1_tuning")
+speed_tiles = 4.5
+loaded_speed_tiles = 3.0
+walk_tiles = 14.0
+left_behind_tiles = 20.0
+joke_every_s = 25.0
+laugh_tiles = 6.0
+laugh_animo = 3.0
+laugh_every_s = 120.0
+jokes_es = PackedStringArray("Tanto nadar pa' terminar de enchilao.", "Ahora sí camino pa' atrás, como la economía.", "Me morí y en el trabajo me pusieron ausente.", "Ocho patas y ni un par de zapatos.", "Pedí volver de turista. No había en existencia.", "Oye, si ves un caldero, avísame con tiempo.", "Allá arriba también hay cola. Marqué y viré.", "San Pedro me pidió la carta de invitación.", "Ya no pago la luz. Total, no había.", "Por fin tengo casa propia. Me la llevo puesta.", "No me pises, que soy patrimonio.", "Me tocó cangrejo. A mi primo le tocó inspector.", "Con estas dos tenazas y todavía no agarro na'.", "De aquí nadie me saca. Ni en jaba.")
+jokes_en = PackedStringArray("All that swimming to end up in a pot of enchilado.", "Now I really walk backwards, like the economy.", "I died, and work marked me absent.", "Eight legs and not one pair of shoes.", "I asked to come back as a tourist. Out of stock.", "If you see a cooking pot, warn me early.", "There's a line up there too. I saved my spot.", "Saint Peter asked me for a letter of invitation.", "No more electric bill. No electricity either.", "A home of my own at last. I'm wearing it.", "Don't step on me, I'm national heritage.", "I got crab. My cousin got inspector.", "Two big claws and still nothing to grab.", "Nobody's taking me out of here. Not even in a bag.")
+frames = ExtResource("2_frames")
+come_cue = &"crab_scurry"
+snap_cue = &"crab_click"

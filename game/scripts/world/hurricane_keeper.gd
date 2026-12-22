@@ -28,6 +28,9 @@ const NAME: StringName = &"Hurricane"
 const TIE_CLOSE_S: float = 2.0
 const WARNED_FLAG: StringName = &"huracan_avisado"
 const PASSED_FLAG: StringName = &"huracan_paso"
+## Session meta (seguir-sin-perder), the host's: the island being built is one a kept run goes on with,
+## and its storm has passed already. The keeper takes it.
+const PASSED_META: StringName = &"hurricane_passed"
 
 ## The weather this island's boss is.
 var weather: WeatherData = null
@@ -84,8 +87,17 @@ func setup(session: CoopSession, data: WeatherData, sky: WorldSky = null) -> voi
 		_sky = session.sky if session != null and session.sky != null else WeatherManager.sky
 	_sky.weather.weather_changed.connect(_on_weather_changed)
 	came = is_blowing()
-	if is_host() and not came:
-		_sky.weather.warn_weather(weather.id)
+	if session != null and session.has_meta(PASSED_META):
+		# seguir-sin-perder: going on is not a restart: no second storm.
+		session.remove_meta(PASSED_META)
+		came = true
+		gone = true
+		_session.run_record.set_flag(WARNED_FLAG)
+		_session.run_record.set_flag(PASSED_FLAG)
+	elif is_host() and not came:
+		# A warning the sky came back with keeps the time it had left.
+		if not is_warned():
+			_sky.weather.warn_weather(weather.id)
 		_session.run_record.set_flag(WARNED_FLAG)
 		_session.run_record.clear_flag(PASSED_FLAG)
 

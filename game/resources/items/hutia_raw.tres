@@ -27,7 +27,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Resource_fill"), SubResou
 [resource]
 script = ExtResource("3_item")
 description_es = "Una jutía recién cogía. Cruda llena poco y a veces cae mal; a la candela es otra cosa."
-description_en = "A hutía, just caught. Raw it fills little and sometimes goes down wrong; over the fire it's another story."
+description_en = "A hutía, just caught. Raw it fills little and sometimes makes you sick; over the fire it's another story."
 sprite = ExtResource("4_icon")
 category = 1
 tags = Array[int]([0, 14])

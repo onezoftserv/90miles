@@ -44,8 +44,8 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	# its look, its weight, its verbs with what they do unknown, its notes on the unknown, and no more.
 	var hidden: bool = PlantLooks.hides(item, body)
 	var title: String = PlantLooks.shown_name(item, body, locale)
-	card._add(words.line(&"count", locale) % [title, count] if count > 1 else title, Tone.TITLE, width)
-	card._add(weight_row(item, count, body, tuning, words, locale), Tone.PLAIN, width)
+	card._add(words.line(&"count", locale) % [title, count] if count > 1 else title, Tone.TITLE, tuning.head_width())
+	card._add(weight_row(item, count, body, tuning, words, locale), Tone.PLAIN, tuning.head_width())
 	if hidden:
 		return _unnamed(card, item, tuning, words, locale, solo, width)
 	# jaba-amarra: what is tied up in a sealed bundle.

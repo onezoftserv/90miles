@@ -40,7 +40,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_first"
 speaker_id = &"narrator"
 text_es = "Yunior es el primero en pisar la arena. Se vira pa' contar con los dedos, como le enseñaron en la escuela."
-text_en = "Yunior is the first to set foot on the sand. He turns to count on his fingers, the way they taught him at school."
+text_en = "Yunior is the first to set foot on the sand. He turns around to count on his fingers, the way they taught him at school."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_beach"]
@@ -68,7 +68,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_call"
 speaker_id = &"yunior"
 text_es = "—Mami, soy yo. No, no llores. 'Toy bien. Llegué. ¡Llegamos, mami!"
-text_en = "—Mami, it's me. No, don't cry. I'm fine. I made it. We made it, mami!"
+text_en = "\"Mami, it's me. No, don't cry. I'm fine. I made it. We made it, mami!\""
 emotion = 7
 
 [sub_resource type="Resource" id="Line_offside"]
@@ -76,7 +76,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_offside"
 speaker_id = &"yunior"
 text_es = "—Los tiburones estuvieron en fuera de juego to' el viaje. Yo se lo dije. Na', nadie me hace caso."
-text_en = "—The sharks were offside the whole trip. I told them. Nah, nobody listens to me."
+text_en = "\"The sharks were offside the whole trip. I told them. Nah, nobody listens to me.\""
 emotion = 5
 
 [sub_resource type="Resource" id="Line_epilogue_galleguito"]
@@ -116,7 +116,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_fin"
 speaker_id = &"yunior"
 text_es = "—Y ahora los créditos, como en las películas. Esto lo hicieron: los que vinieron, el mar, que se portó más o menos, y yo, Yunior, que soy el que 'tá hablando. ¡Fin! ¿Así se dice? Fin."
-text_en = "—And now the credits, like in the movies. This was made by: everyone who came, the sea, which behaved more or less, and me, Yunior, the one talking. The end! Is that how you say it? The end."
+text_en = "\"And now the credits, like in the movies. This was made by: everyone who came, the sea, which behaved more or less, and me, Yunior, the one talking. The end! Is that how you say it? The end.\""
 emotion = 5
 
 [sub_resource type="Resource" id="Line_vessel_raft"]
@@ -124,7 +124,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_vessel_raft"
 speaker_id = &"yunior"
 text_es = "—¡La balsa tocó fondo, asere! ¡Fondo de verdad, con arena y to'!"
-text_en = "—The raft hit bottom, asere! Real bottom, with sand and everything!"
+text_en = "\"The raft hit bottom, asere! Real bottom, with sand and everything!\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_vessel_boat"]
@@ -132,7 +132,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_vessel_boat"
 speaker_id = &"yunior"
 text_es = "—¡El bote se paró! ¿Tú viste? ¡Ya no se mueve na'!"
-text_en = "—The boat stopped! Did you see? It's not moving at all!"
+text_en = "\"The boat stopped! Did you see? It's not moving at all!\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_vessel_turtle"]
@@ -140,7 +140,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_vessel_turtle"
 speaker_id = &"yunior"
 text_es = "—¡La Vieja nos trajo hasta aquí! Dile adiós, dile adiós, que ella es educada."
-text_en = "—La Vieja brought us all the way here! Say goodbye, say goodbye, she's polite."
+text_en = "\"La Vieja brought us all the way here! Say goodbye, say goodbye, she's polite.\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_vessel_swimmers"]
@@ -148,7 +148,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_vessel_swimmers"
 speaker_id = &"yunior"
 text_es = "—Nadé to' el último pedazo solo. Bueno, casi solo. Bueno, me cargaron. Pero nadé."
-text_en = "—I swam the whole last bit on my own. Well, almost on my own. Well, they carried me. But I swam."
+text_en = "\"I swam the whole last bit on my own. Well, almost on my own. Well, they carried me. But I swam.\""
 emotion = 5
 
 [sub_resource type="Resource" id="Line_vessel_dolphin_pod"]
@@ -156,7 +156,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_vessel_dolphin_pod"
 speaker_id = &"yunior"
 text_es = "—¡Los delfines nos dejaron en la orilla! ¡En la escuela no me lo va a creer nadie!"
-text_en = "—The dolphins dropped us at the shore! Nobody at school is going to believe me!"
+text_en = "\"The dolphins dropped us at the shore! Nobody at school is going to believe me!\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_vessel_any"]
@@ -164,9 +164,9 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_vessel_any"
 speaker_id = &"yunior"
 text_es = "—¡Llegamos, coño! Perdón. ¡Pero llegamos, coño!"
-text_en = "—We made it, coño! Sorry. But we made it, coño!"
+text_en = "\"We made it, coño! Sorry. But we made it, coño!\""
 text_es_soft = "—¡Llegamos, cará! Perdón. ¡Pero llegamos, cará!"
-text_en_soft = "—We made it, cará! Sorry. But we made it, cará!"
+text_en_soft = "\"We made it, cará! Sorry. But we made it, cará!\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_count"]

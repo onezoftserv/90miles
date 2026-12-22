@@ -17,4 +17,4 @@ placement = 0
 contents = Array[ExtResource("2_row")]([SubResource("Row_dominoes")])
 id = &"dominoes_night"
 name_es = "La noche del dominó"
-name_en = "The dominoes night"
+name_en = "Domino night"

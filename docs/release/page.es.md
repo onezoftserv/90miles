@@ -38,6 +38,10 @@ Es difícil. Las primeras veces no vas a llegar. Lo que aprendes se queda en la 
 
 **La primera vez** Windows puede decir «Windows protegió su PC», porque el programa no está firmado. Si lo bajaste de esta página, dale a «Más información» y a «Ejecutar de todas formas».
 
+## Lo que cuesta
+
+Lo que tú quieras. Nosotros sugerimos 4,99 dólares. Si no puedes, o el banco no te deja, dale a «No thanks, just take me to the downloads» y te llevas el juego completo, igual que todo el mundo. Aquí no hay que llenar planilla. Cada socio necesita el juego en su computadora, y también se lo puede llevar gratis.
+
 ## Pa' jugar juntos
 
 Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás la pegan en «Unirse». Todos necesitan la misma versión.
@@ -63,6 +67,7 @@ Está hecho con ayuda de inteligencia artificial, dirigida por su autor: el cód
 ## Pa' llenar la ficha
 
 - **Etiquetas:** supervivencia, roguelite, cooperativo, pixel art, 2D, vista desde arriba, humor, Cuba, un jugador, en español
+- **Precio:** «$0 or donate», con 4,99 dólares de donación sugerida
 - **Clasificación propia:** 16+
 - **IA (pregunta de la tienda):** sí, en gráficos, sonido, texto y código; nada se genera durante la partida
 - **Cooperativo:** en red, de 1 a 4, cada uno en su computadora

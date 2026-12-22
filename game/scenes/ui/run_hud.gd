@@ -143,6 +143,8 @@ var world_view: Control = null
 var spectate: SpectateView = SpectateView.new()
 # el-que-vuelve: the lines about coming back still to be said.
 var _return_lines: Array[String] = []
+# de-cangrejo: whose crab was already told of, since they last died.
+var _crabs_said: Array[int] = []
 var _return_said: String = ""
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
@@ -415,6 +417,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	# los-restos: the raft the landing took apart, on the notice row.
 	session.raft_salvaged.connect(_on_raft_salvaged)
 	session.friends_back.connect(_on_friends_back)
+	Cangrejos.of(session).came.connect(_on_crab_came)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -1111,7 +1114,7 @@ func refresh_watching() -> void:
 	watching_panel.visible = target != null and not screen_shown
 	if target != null:
 		var locale: String = CoopSession.locale_of(session)
-		watching_label.text = watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale)
+		watching_label.text = _text.line(&"crab_near", locale) % session.player_name(session.peer_of(target)) if is_instance_valid(spectate.crab) else watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale)
 
 
 ## The spectator's line: "Mirando a: Papo  [A] [D] Cambiar", the keys for `input_device`, and
@@ -1143,7 +1146,7 @@ static func spectate_step(event: InputEvent) -> int:
 
 # A spectate key steps the view while the local player watches; true when it did.
 func _step_spectate(event: InputEvent) -> bool:
-	if not spectate.active() or not input_open():
+	if not spectate.active() or not input_open() or is_instance_valid(spectate.crab):
 		return false
 	var direction: int = spectate_step(event)
 	if direction == 0:
@@ -1176,10 +1179,19 @@ func _on_moment(peer_id: int, dead: bool) -> void:
 # el-que-vuelve: who came back with this landing.
 func _on_friends_back(peers: Array[int]) -> void:
 	for peer_id: int in peers:
+		_crabs_said.erase(peer_id)
 		if peer_id == local_peer:
 			_say_return(&"returned_self")
 		else:
 			_say_return(&"returned_friend", session.player_name(peer_id))
+
+
+# de-cangrejo: the others read it once for each death.
+func _on_crab_came(peer_id: int) -> void:
+	if peer_id == local_peer or _crabs_said.has(peer_id):
+		return
+	_crabs_said.append(peer_id)
+	_say_return(&"crab_came", session.player_name(peer_id))
 
 
 func _say_return(key: StringName, named: String = "") -> void:

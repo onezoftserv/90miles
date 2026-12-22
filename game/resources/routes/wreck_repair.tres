@@ -48,4 +48,4 @@ shark_multiplier = 0.5
 squall_damage_multiplier = 0.5
 id = &"wreck_repair"
 name_es = "La lancha varada"
-name_en = "Repair the wreck"
+name_en = "The stranded launch"

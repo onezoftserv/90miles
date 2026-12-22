@@ -1,12 +1,12 @@
 Pack: DawnLike - 16x16 Universal Rogue-like tileset v1.81
 Author: DragonDePlatino; palette by DawnBringer
-Licence: CC BY 4.0
+Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 Source: https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181
 Files: platino.png (art-prop-polish D6: Platino, Characters/Reptile0.png at x 48, y 192, 16x16, cut by tools/art/creatures.py, its seven DB16 colours mapped to the master palette and its edge rimmed in black; shape unchanged; hidden on the hidden cay's chest ledge, as the pack's README asks); otherwise none copied since 2026-11-13
 
 Pack: Tiny, Tiny Heroes - Animals
 Author: Kacper Woźniak (thkaspar)
-Licence: CC BY 4.0
+Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 Source: https://thkaspar.itch.io/tth-animals
 Files: seagull.png (animals/spritesheet.png: the seagull at columns 8-15 of rows 15-17, its side, front and back facings with 4 standing and 4 flying frames each, recoloured to the master palette; layout and shapes unchanged; modified: in the back facing (row 2, idle_up and move_up) a few navy pixels on the upper left are recoloured to the gull's own grey #847e87 as a wing highlight and the tail's middle pixels to white #ffffff, from tools/art/fixes/creatures/seagull_back.png); seagull_flight.png (the same gull's four flying frames per facing, set in 24x16 cells with the front and back facings' wing roots widened by 2 px a side, from tools/art/fixes/creatures/seagull_flight.png; played while it swoops, flees and returns)
 

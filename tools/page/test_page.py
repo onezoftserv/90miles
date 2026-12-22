@@ -38,9 +38,9 @@ class TheCut(unittest.TestCase):
 
     def test_a_wrong_cut_is_refused_before_filming(self) -> None:
         cut = {"trailer": [{"take": "nadie", "at": 0, "s": 1}, {"take": "mar", "at": 0, "s": 0, "es": "Hola"}, {"take": "mar", "at": 1, "s": 1, "zoom": 1.5}],
-               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie"}], "covers": []}
+               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie"}], "covers": [], "music": "assets/audio/loops/nada.ogg"}
         found = "\n".join(page.problems(cut, TAKES))
-        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "zoom is 1 or 2", "screenshot a: there is no take nadie", "two are called a"):
+        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "zoom is 1 or 2", "screenshot a: there is no take nadie", "two are called a", "nada.ogg, is not in the game"):
             self.assertIn(words, found)
 
 

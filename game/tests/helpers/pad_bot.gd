@@ -196,7 +196,6 @@ func _start() -> void:
 		return
 	sky = WeatherManager.sky
 	sky.weather.set(&"_rng", _seeded("weather"))
-	shell.set(&"_crossing_rng", _seeded("crossing"))
 	session = shell.session
 	session.clock = func() -> float: return game_s
 	var agent := Agent.new()

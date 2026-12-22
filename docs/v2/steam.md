@@ -57,8 +57,8 @@ Words: a **lobby** is Steam's meeting room, where invitations point to. The **ba
 
 | # | Change | Size | Needs Steam |
 | --- | --- | --- | --- |
-| 0 | *Before v1 goes out:* a newer copy can say which older releases it may meet, and v1 believes it ("What v1 has to change") | S | No |
-| 0b | *With the first release that wants to name an older one:* the check that says whether it may, and `check.py` playing the old copy against the new one, each hosting once | M | No |
+| 0 | *Before v1 goes out:* a newer copy can say which older releases it may meet, and v1 believes it ("What v1 has to change"). Built: `nos-entendemos` | S | No |
+| 0b | *With the first release that wants to name an older one:* `check.py new.zip --with old.zip` already plays a whole run between the two, each hosting once, and compares the journey, the set pieces and the stamp each one works out by itself. Left: the rest of the list below, which somebody reads in the changes between the two commits | S | No |
 | 1 | The seam learns to invite: doors, lines for each way, last friend or address remembered, "Sacar del grupo", and a proof of who you are that no host can use elsewhere | M | No |
 | 2 | An invitation in the middle of something (Q3), and the two leftover messages of Q5 | S | No |
 | 3 | The Steam copy: add-on, preset, `build.py`, `build.yml` | M | The app number |
@@ -204,11 +204,11 @@ A first set of 25. "v1" means the profile already keeps the fact, so whoever pla
 | A ese lo conozco | Every creature in the album | v1 |
 | Se viró la tortilla * | A shark killed by your party | v1 |
 | Hay más de una manera | All six endings | v1 |
-| Ni el polvo me vieron | Landing without ever being caught | new |
-| No maté ni una mosca | Landing without killing anything | new |
-| Favor con favor se paga | Five favours finished | new |
-| Un día de fiesta | Living the wedding, the dominoes night, the queue at the well and the radio contest | new |
-| Cada cual en su casa | Driving off El Tigre or El Viejo without killing it | new |
+| Ni el polvo me vieron | Landing without ever being caught | v1 |
+| No maté ni una mosca | Landing without killing an animal or catching one for its meat; fishing is allowed | v1 |
+| Favor con favor se paga | Five favours finished | v1 |
+| Un día de fiesta | Living the wedding, the dominoes night, the queue at the well and the radio contest | v1 |
+| Cada cual en su casa | Driving off El Tigre or El Viejo without killing it | v1 |
 | Diez en la cola | Ten dailies counted | v2 |
 
 \* These six are the feats that already open a keepsake. In Recuerdos they are one row, the keepsake with the logro's name on it, and not two prizes for the same thing.
@@ -284,9 +284,10 @@ Trading cards (offered only after a sales threshold Valve does not publish, and 
 
 ## What v1 has to change
 
-**One small thing, before it goes out: which versions may play together.** Today two built copies meet only if they come from the same commit (`NetVersion.compare`), and a copy already handed out can never be taught otherwise. So every fix to v1 splits its players, however small. The change has to be in v1 itself: if it waits for 1.5, the copies of v1 stay alone for good.
+**One small thing, before it goes out: which versions may play together.** Until now two built copies met only if they came from the same commit (`NetVersion.compare`), and a copy already handed out can never be taught otherwise. So every fix to v1 would have split its players, however small. The change has to be in v1 itself: if it waits for 1.5, the copies of v1 stay alone for good.
 
-- **The newer copy says which older releases it can meet, and the older one believes it.** The hello carries one more thing, a short list of releases, empty in v1. Two copies meet when they are the same release, as today, or when one of them names the other. v1 only has to read that list, believe it without comparing stamps, and accept a longer hello (today one over 256 bytes is refused). That is four places in `net_version.gd`, and nothing else goes in v1. The newer copy may still compare the stamp on its own side, where a later release can change the check.
+- **The newer copy says which older releases it can meet, and the older one believes it.** The hello carries one more thing, a short list of releases, empty in v1. Two copies meet when they are the same release, as today, or when one of them names the other. A release that is named is believed, and its stamp is not compared. Both sides read the same two lists, so both answer the same. Built on 2026-12-22 (`nos-entendemos`, in `net_version.gd`), with room for a longer hello.
+- **The name goes in one build, never in the source:** `build.py --meets 0.1.863`. If the source carried it, every later release would go on naming a copy nobody had tried it with.
 - **A release that names nobody meets only itself, as today.** So forgetting is safe, and a wrong name is taken off in the next release.
 - **Why not compare only a stamp, even a wider one.** Each friend's game works out a lot by itself from the seed and its own files, and says nothing when it comes out different: the islands each fork offers and which one is the last, what appears by chance (the plane, the drone, the cooler), which use, offer or floating thing a number stands for. Only the ground of an island is checked and asked for again (`IslandTravel._ask_for`). A stamp that covered all of it would change with nearly every fix, and the one inside v1 could never be corrected.
 - **When a release may name an older one** (change 0b): the messages, the synced properties and the names of the content are the same; nothing a guest works out by itself has changed (the journey, the islands and their variants, what appears by chance, lists sent by position, how fast they walk and swim, the version of Godot); and the two have played a whole run together, each hosting once. The wording of a text, a sound, a screen or a number only the host uses (a crab's health) can change freely. So small fixes keep everybody together, and a big release like 1.5 will probably still ask everybody to download it.
@@ -300,7 +301,7 @@ The rest is already right. Five rules keep it so:
 4. **The kept run is the opposite:** its `FORMAT` rises whenever an older copy would read it wrong. `la-bitacora-larga` (PR #514, merged) writes the version in it; v2 reads it and says so when the island has changed since.
 5. **All copies of a release come from one commit**, always: the version they compare is its commit count.
 
-**Also worth doing before people play, because it is cheap:** a few more lifetime counts, which the profile already accepts (`RecuerdosKeeper.close_run`): landings the player lived through, landings without being caught, landings without killing, favours finished, a boss driven off, and one count for each of the four scenes of "Un día de fiesta". The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
+**Also done before people play, because it was cheap** (`lo-vivido-cuenta`): the lifetime counts the new logros need, which no later version could have counted for a run already played. Each run adds, by name: a landing the player lived through (`landed_alive`), one with nobody of the party caught (`landed_free`), one with no animal killed or caught for its meat (`landed_clean`; fishing is allowed), every favour finished (`favour_...`), every feat (`feat_drive_off_el_tigre` only when nobody killed it later), and every scene lived, with its choice (`scene_la_cola_colarse`). For "Un día de fiesta", the wedding is `quedarse` or `brindar`, not `felicitarlos`. The names never change. The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
 
 ## Borrowed and rejected
 

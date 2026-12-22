@@ -7,7 +7,7 @@
 script = ExtResource("2_row")
 creature_id = &"land_crab"
 text_es = "El cangrejo de noche primero mira lo que tú cargas y después levanta las muelas. Si lo veo fijarse en alguien, ya sé lo que viene."
-text_en = "The night crab first eyes what you carry, then raises its claws. If I see it fix on someone, I know what's coming."
+text_en = "At night the crab first eyes what you carry, then raises its claws. If I see it fix on someone, I know what's coming."
 perk = 1
 perk_es = "Marca al cangrejo en cuanto se fija en alguien."
 perk_en = "Marks a crab the moment it fixes on someone."
@@ -69,7 +69,7 @@ aware_states = Array[StringName]([&"FLEE", &"COWER"])
 script = ExtResource("2_row")
 creature_id = &"stray_dog"
 text_es = "El perro flaco le ladra a lo que viene antes de que llegue, y mira pa' donde viene. Cuando se acaba la comida, se acaba la amistad."
-text_en = "The skinny dog barks at what's coming before it arrives, and faces where it comes from. When the food runs out, so does the friendship."
+text_en = "The stray dog barks at what's coming before it arrives, and faces where it comes from. When the food runs out, so does the friendship."
 perk = 1
 perk_es = "Marca al perro cuando ya le suena la barriga."
 perk_en = "Marks the dog once its belly is growling."
@@ -210,10 +210,10 @@ mark_states = Array[StringName]([&"HIDDEN"])
 script = ExtResource("2_row")
 creature_id = &"boa"
 text_es = "El majá duerme en la maleza del jardín viejo y agarra al que pasa parao por al lao. Por el trillo o agachao no se despierta."
-text_en = "The majá sleeps in the old garden's scrub and grabs whoever walks upright past it. On the path or crouched it never wakes."
+text_en = "The boa sleeps in the old garden's scrub and grabs whoever walks upright past it. Keep to the path or crouch and it never wakes."
 perk = 1
 perk_es = "Marca la maleza donde duerme el majá."
-perk_en = "Marks the scrub where the majá sleeps."
+perk_en = "Marks the scrub where the boa sleeps."
 aware_states = Array[StringName]([&"RISE"])
 mark_states = Array[StringName]([&"HIDDEN"])
 
@@ -251,10 +251,10 @@ mark_states = Array[StringName]([&"HOVER", &"BITE"])
 script = ExtResource("2_row")
 creature_id = &"jejenes"
 text_es = "Los jejenes son de la arena, al atardecer. No hacen daño de verdad, pero te ponen de mal humor."
-text_en = "Jejenes belong to the sand, at dusk. They do no real harm, but they put you in a foul mood."
+text_en = "Sand flies belong to the beach, at dusk. They do no real harm, but they put you in a foul mood."
 perk = 1
 perk_es = "Marca los jejenes en la playa."
-perk_en = "Marks the jejenes on the beach."
+perk_en = "Marks the sand flies on the beach."
 mark_states = Array[StringName]([&"HOVER", &"BITE"])
 
 [sub_resource type="Resource" id="Apunte_picua"]
@@ -272,7 +272,7 @@ mark_states = Array[StringName]([&"MILL"])
 script = ExtResource("2_row")
 creature_id = &"pelican"
 text_es = "El pelícano no se apura: se te para encima y cuenta. Si demoras en sacar el pez, el pez es suyo."
-text_en = "The pelican is in no hurry: it hovers over you and counts. If you're slow to land the fish, the fish is his."
+text_en = "The pelican is in no hurry: it hovers over you and counts. If you're slow to land the fish, it's the pelican's."
 aware_states = Array[StringName]([&"WATCH", &"DIVE"])
 
 [sub_resource type="Resource" id="Apunte_rabihorcado"]
@@ -296,7 +296,7 @@ mark_states = Array[StringName]([&"CLING"])
 script = ExtResource("2_row")
 creature_id = &"medusas"
 text_es = "Las medusas suben con el mar en calma y van a la deriva. Se ven venir: tuerce el rumbo a tiempo."
-text_en = "Jellyfish rise when the sea is calm and drift. You see them coming: steer off in time."
+text_en = "When the sea is calm, jellyfish rise and drift. You can see them coming: steer off in time."
 
 [sub_resource type="Resource" id="Apunte_agujon"]
 script = ExtResource("2_row")
@@ -341,7 +341,7 @@ mark_states = Array[StringName]([&"SET"])
 script = ExtResource("2_row")
 creature_id = &"iguana"
 text_es = "La iguana coge sol mirando pa' un lao y de vez en cuando vira la cabeza. Por el lao de la cola no ve na', y al mediodía, llena de sol, menos todavía."
-text_en = "The iguana suns itself looking one way and turns its head now and then. On its tail's side it sees nothing, and at midday, full of sun, even less."
+text_en = "The iguana suns itself looking one way and turns its head now and then. It sees nothing on its tail side, and at midday, full of sun, even less."
 perk = 1
 perk_es = "Marca la iguana cuando se tira a coger sol."
 perk_en = "Marks the iguana when it lies down to sun itself."
@@ -384,7 +384,7 @@ mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 script = ExtResource("2_row")
 creature_id = &"lancha_de_las_seis"
 text_es = "La lancha de las seis pasa a las seis en punto, da una vuelta rápida y se va: no para por na'. Pero el que ve, lo cuenta por el radio, y el guardacostas te espera a la salida. Al amanecer, bajo techo o agachao en el monte."
-text_en = "The six o'clock launch comes at six on the dot, makes one quick round and goes: it stops for nothing. But whoever it sees goes out over the radio, and the cutter waits for you when you leave. At dawn, under a roof or crouched in the brush."
+text_en = "The six o'clock launch comes at six on the dot, makes one quick round and goes: it stops for nothing. But it radios in whoever it sees, and the cutter waits for you when you leave. At dawn, under a roof or crouched in the brush."
 away_states = Array[StringName]([&"AWAY", &"HORIZON"])
 needs_unspotted = true
 sight_tiles = 18.0

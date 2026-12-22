@@ -70,6 +70,7 @@ func shoo(creature: Creature, by: Node2D) -> bool:
 	if body.meters.energy < threat.kick_energy:
 		return false
 	body.meters.spend_energy(threat.kick_energy)
+	creature.world.record.set_flag(RunRecord.HUNTED_FLAG)
 	var session := CoopSession.of(creature)
 	for id: StringName in creature.data.loot:
 		var count: int = creature.data.loot[id] + threat.kick_loot_per_night * nights

@@ -38,16 +38,16 @@ radius_tiles = 6.0
 script = ExtResource("2_choice")
 id = &"llamar"
 label_es = "Llamar a la emisora (gastas el radio de mano)"
-label_en = "Call the station (it uses up the handheld radio)"
+label_en = "Call the station (it uses up the VHF radio)"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_radio_spent"), SubResource("Effect_fisherman"), SubResource("Effect_names_on_air")])
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_radio")])
 refusal_es = "Sin un radio de mano no hay con qué llamar."
-refusal_en = "Without a handheld radio there's nothing to call with."
+refusal_en = "Without a VHF radio there's nothing to call with."
 
 [resource]
 script = ExtResource("1_piece")
 description_es = "De noche, el radio de El Loco, sin pilas y to', coge una emisora de Miami que regala un premio al primer balsero que llame. Con el alambre de la antena, un radio de mano llega."
-description_en = "At night El Loco's radio, no batteries and all, picks up a Miami station giving a prize to the first balsero who calls in. With the antenna wire, a handheld radio reaches it."
+description_en = "At night El Loco's radio, no batteries and all, picks up a Miami station giving a prize to the first balsero who calls in. With the antenna wire, a VHF radio reaches it."
 chain_ids = Array[StringName]([&"rock_colony"])
 required_poi_ids = Array[StringName]([&"cueva_de_la_radio"])
 trigger_conditions = Array[ExtResource("4_condition")]([SubResource("Condition_night")])

@@ -1,5 +1,5 @@
 {
-  "music": "assets/audio/loops/song_son.wav",
+  "music": "assets/audio/loops/song_son.ogg",
   "music_level": 0.5,
   "trailer": [
     {"take": "mar", "at": 0.5, "s": 4.2, "zoom": 2, "es": "Le dijiste a tu vieja que era un trabajo en Varadero.", "en": "You told your mom it was a job in Varadero."},

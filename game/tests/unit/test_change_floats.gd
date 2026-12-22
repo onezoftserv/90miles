@@ -140,3 +140,22 @@ func test_nothing_floats_while_a_screen_is_over_the_run() -> void:
 	floats.step(FRAME)
 	assert_eq(floats.shown_count(), 0)
 	hud.set_screen_shown(false)
+
+
+## el-ingles-al-dia: a player at the edge of the picture reads the whole float; one off it does not
+## leave words stuck to the edge.
+func test_a_float_at_the_edge_of_the_picture_is_read_whole() -> void:
+	var view: float = ChangeFloats.VIEW_WIDTH_PX
+	me.meters.thirst = 50.0
+	floats.step(FRAME)
+	_steps(tuning.float_s + 0.1)
+	_drink_coconut()
+	for x: float in [2.0, view / 2.0, view - 2.0]:
+		floats.to_hud = func(_point: Vector2) -> Vector2: return Vector2(x, 200.0)
+		floats.step(FRAME)
+		var rect: Rect2 = floats.rect_of(me, "+15 Sed")
+		assert_gt(rect.size.x, 20.0, "it is drawn")
+		assert_between(rect.position.x, 0.0, view - rect.size.x, "whole on the view with the player at %.0f" % x)
+	assert_eq(ChangeFloats.left_of(320.0, 100.0), 270.0, "centred while there is room")
+	assert_eq(ChangeFloats.left_of(630.0, 176.0), 464.0, "moved in from the right edge")
+	assert_eq(ChangeFloats.left_of(-20.0, 100.0), -70.0, "a body off the picture keeps its floats there")

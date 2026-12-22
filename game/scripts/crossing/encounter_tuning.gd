@@ -8,11 +8,12 @@ extends Resource
 
 ## The encounter's id in the crossing tuning's flotsam table (weight 0 there).
 @export var piece_id: StringName = &""
-## Chance that a vessel's crossing meets it, plus the step for each Journey.stage of the island
-## left; never on a crossing left from a stage below `min_stage`.
+## Chance that a vessel's crossing meets it, plus the step for each Journey.stage of the island left.
 @export_range(0.0, 1.0) var chance: float = 0.1
 @export var stage_chance: float = 0.0
-@export var min_stage: int = 1
+## desde-el-cayo: never on a crossing that leaves an island before this one (its place in the journey: 1 the
+## sandbar, 2 the coast cay). Not a Journey.stage, which is 0 on both.
+@export_range(1, 12) var from_island: int = 2
 ## What floats down the lane (drawing only).
 @export var float_sprite: Texture2D = null
 ## Ánimo every rider gains when it is taken, and loses when it drifts past untaken.
@@ -46,9 +47,9 @@ extends Resource
 @export var moods: Array[EncounterMood] = []
 
 
-## The chance a crossing left from `stage` meets it.
-func chance_at(stage: int) -> float:
-	if stage < min_stage:
+## The chance a crossing that leaves the journey's island `left` at ramp `stage` meets it.
+func chance_at(stage: int, left: int) -> float:
+	if left < from_island:
 		return 0.0
 	return clampf(chance + stage_chance * maxi(stage, 0), 0.0, 1.0)
 

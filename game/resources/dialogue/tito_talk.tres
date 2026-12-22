@@ -26,7 +26,7 @@ script = ExtResource("3_line")
 id = &"tito_greet_3"
 speaker_id = &"tito"
 text_es = "Aquí tengo soga, tela, clavos y un termo de café. Yo no te conozco, así que el precio es de desconocido. Regálame algo y nos vamos conociendo."
-text_en = "I've got rope, cloth, nails and a thermos of coffee. I don't know you, so you get the stranger's price. Give me a little gift and we'll get acquainted."
+text_en = "I've got rope, rags, nails and a thermos of coffee. I don't know you, so you get the stranger's price. Give me a little gift and we'll get acquainted."
 
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")

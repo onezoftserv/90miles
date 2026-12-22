@@ -13,6 +13,8 @@ extends Resource
 ## The row's words for a favour ("Un plato caliente"); goods use the item's name.
 @export var name_es: String = ""
 @export var name_en: String = ""
+## con-su-dibujo: a favour's picture in the trade panel; goods show their item's.
+@export var icon: Texture2D
 ## The price in trade value, before the trader's wariness.
 @export var value: int = 1
 ## How many times the party can take it in a run; 0 means no limit.

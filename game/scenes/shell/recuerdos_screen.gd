@@ -22,11 +22,11 @@ const PICK_SOUND: StringName = &"keepsake_pick"
 const HEADING: String = "Recuerdos"
 const LEVEL_LINE: String = "Experiencia %d de %d. %s"
 ## sin-regalo: under the level, what it eases and how it moves, in the tuning's own numbers.
-const EASING_LINE: String = "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más."
+const EASING_LINE: String = "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más. La balsa pierde %d%% menos con cada golpe y %d%% menos al llegar."
 const EASING_ITEMS: String = "coco y madera +%d%%"
 const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
 ## una-meta-a-tu-alcance: the same for the run summary, without the patrol and the fall.
-const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla."
+const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
 const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
 const ONE_LEVEL: String = "un nivel"
@@ -241,18 +241,24 @@ static func easing_text(level: int) -> String:
 	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
 	if at <= 0:
 		return Habla.t(EASING_NONE) + " " + steps
-	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning))] + " " + steps
+	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
+		_eased_hits(at), roundi((1.0 - Experiencia.raft_wear_factor(at, tuning)) * 100.0)] + " " + steps
 
 
 ## una-meta-a-tu-alcance: what `level` eases, in one short line for the run summary; "" for none.
 static func short_easing_text(level: int) -> String:
 	var at: int = Experiencia.clamp_level(level, Experiencia.tuning())
-	return Habla.t(EASING_SHORT) % [_eased_drains(at), _eased_items(at)] if at > 0 else ""
+	return Habla.t(EASING_SHORT) % [_eased_drains(at), _eased_items(at), _eased_hits(at)] if at > 0 else ""
 
 
 # How much slower thirst and hunger are at level `at`, in per cent.
 static func _eased_drains(at: int) -> int:
 	return roundi((1.0 - Experiencia.drain_factor(at, Experiencia.tuning())) * 100.0)
+
+
+# How much less every hit takes off the raft at level `at`, in per cent.
+static func _eased_hits(at: int) -> int:
+	return roundi((1.0 - Experiencia.raft_hit_factor(at, Experiencia.tuning())) * 100.0)
 
 
 # "coco y madera +75%" at level `at`, or each apart when they differ.

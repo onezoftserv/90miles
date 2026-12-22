@@ -42,7 +42,7 @@ short_names = Dictionary[int, PackedStringArray]({
 4: PackedStringArray("Nav", "Nav")
 })
 level_line = PackedStringArray("Le vas cogiendo la vuelta: %s %d", "Getting the hang of it: %s %d")
-top_line = PackedStringArray("Ya eres un bárbaro: %s %d", "You're a bárbaro now: %s %d")
+top_line = PackedStringArray("Ya eres un bárbaro: %s %d", "You're a beast now: %s %d")
 gives_lines = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("Pescas un %d%% más rápido.", "You fish %d%% faster."),
 2: PackedStringArray("Trabajas un %d%% más rápido.", "You work %d%% faster."),

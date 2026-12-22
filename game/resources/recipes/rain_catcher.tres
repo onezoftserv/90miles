@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_8cbrf"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rain_catcher_kit.png" id="icon"]
 
 [resource]
 script = ExtResource("1_8cbrf")
+icon = ExtResource("icon")
 description_es = "Una lona y cuatro palos pa' cazar el aguacero: un vaso cada medio minuto de lluvia, hasta tres."
 description_en = "A tarp and four sticks to catch the squall: a cup every half minute of rain, up to three."
 inputs = Dictionary[StringName, int]({

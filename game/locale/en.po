@@ -17,7 +17,7 @@ msgid " (modificado)"
 msgstr " (modified)"
 
 msgid " (se fue en: %s)"
-msgstr " (left by: %s)"
+msgstr " (way out: %s)"
 
 msgid " · Álbum: %d de %d"
 msgstr " · Album: %d of %d"
@@ -77,10 +77,10 @@ msgid "Abandonar"
 msgstr "Abandon"
 
 msgid "Abandonar viaje"
-msgstr "Abandon the trip"
+msgstr "Abandon the run"
 
 msgid "Abierto, pero el router no dice tu IP pública. Busca en internet «cuál es mi IP» y escríbela aquí."
-msgstr "Open, but the router doesn't tell your public IP. Search the web for \"what is my IP\" and type it here."
+msgstr "Open, but the router won't say what your public IP is. Search the web for \"what is my IP\" and type it here."
 
 msgid "Abierto. Copia la invitación y mándala. Se cierra cuando acabe la partida."
 msgstr "Open. Copy the invitation and send it. It closes when the game ends."
@@ -95,7 +95,7 @@ msgid "Abrir por internet"
 msgstr "Open to the internet"
 
 msgid "Agacharse y correr con un toque"
-msgstr "Crouch and run with one press"
+msgstr "Toggle crouch and run"
 
 msgid "Agacharse, bucear"
 msgstr "Crouch, dive"
@@ -158,7 +158,7 @@ msgid "Caído"
 msgstr "Down"
 
 msgid "Cerrado. Se abre cuando una travesía tuya llegue al otro lado."
-msgstr "Locked. It opens when one of your crossings reaches the other side."
+msgstr "Locked. It opens when one of your runs reaches the other side."
 
 msgid "Cerrar"
 msgstr "Close"
@@ -233,7 +233,7 @@ msgid "Créditos"
 msgstr "Credits"
 
 msgid "Cuando lo abra otra vez, entra igual que hoy y sigues con lo tuyo."
-msgstr "When they open it again, join the same way and go on with what is yours."
+msgstr "When they open it again, join the same way and you'll have your things."
 
 msgid "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
 msgstr "When you come back, you start on this island's shore. What you lost on it stays lost, and what you did or found on it is lost too."
@@ -302,10 +302,10 @@ msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
 
 msgid "El router dijo que no. A mano:"
-msgstr "The router said no. By hand:"
+msgstr "The router said no. To do it by hand:"
 
 msgid "El router no contesta: puede que tenga eso apagado (se llama UPnP). A mano:"
-msgstr "The router doesn't answer: it may have this turned off (it's called UPnP). By hand:"
+msgstr "No answer from the router: it may have this turned off (it's called UPnP). To do it by hand:"
 
 msgid "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 msgstr "The party's run is saved: island %d, day %d. Continue it here."
@@ -323,7 +323,7 @@ msgid "Empezar"
 msgstr "Start"
 
 msgid "Empezar viaje"
-msgstr "Start the trip"
+msgstr "Start the run"
 
 msgid "En alta mar no hay dónde parar."
 msgstr "There is nowhere to stop on the open sea."
@@ -362,7 +362,7 @@ msgid "Escala"
 msgstr "Scale"
 
 msgid "Escoge hasta %d para la próxima travesía. Ocupan un hueco en el bulto."
-msgstr "Pick up to %d for the next crossing. Each takes a slot in your bundle."
+msgstr "Pick up to %d for the next run. Each takes a slot in your bag."
 
 msgid "Escoge una y pulsa la nueva. Si otra acción la usa, se cambian."
 msgstr "Choose one and press the new one. If another action uses it, they swap."
@@ -413,7 +413,7 @@ msgid "Filtro de píxeles"
 msgstr "Pixel filter"
 
 msgid "Fin del viaje"
-msgstr "End of the trip"
+msgstr "End of the run"
 
 msgid "Final nuevo: %s."
 msgstr "New ending: %s."
@@ -515,10 +515,10 @@ msgid "La partida sigue."
 msgstr "The game goes on."
 
 msgid "La próxima vez no hay quien te haga el cuento."
-msgstr "Next time nobody can tell you stories about it."
+msgstr "Next time, nobody's fooling you."
 
-msgid "La próxima viene más suave: sed y hambre −%d%%, %s por isla."
-msgstr "The next one goes easier on you: thirst and hunger −%d%%, %s per island."
+msgid "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
+msgstr "The next one goes easier on you: thirst and hunger −%d%%, %s per island, hits to the raft −%d%%."
 
 msgid "La ruta"
 msgstr "The route"
@@ -527,7 +527,7 @@ msgid "Las teclas y los botones del mando para cada cosa."
 msgstr "The keys and gamepad buttons for everything."
 
 msgid "Letra de los diálogos y avisos"
-msgstr "Text of dialogue and notices"
+msgstr "Dialogue and notice text"
 
 msgid "Leve"
 msgstr "Slight"
@@ -584,7 +584,7 @@ msgid "Lo que ganaste"
 msgstr "What you won"
 
 msgid "Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje."
-msgstr "What you carry from one run to the next: experience, and the keepsakes you pick for the trip."
+msgstr "What you carry from one run to the next: experience, and the keepsakes you pick for it."
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
@@ -593,7 +593,7 @@ msgid "Mando"
 msgstr "Gamepad"
 
 msgid "Mando: automático"
-msgstr "Controller: automatic"
+msgstr "Gamepad: automatic"
 
 msgid "Manía: %s"
 msgstr "Quirk: %s"
@@ -615,6 +615,9 @@ msgstr "Soaked"
 
 msgid "Moreno"
 msgstr "Dark"
+
+msgid "Motor del juego"
+msgstr "Game engine"
 
 msgid "Moverse"
 msgstr "Move"
@@ -653,7 +656,7 @@ msgid "No se pudo conectar."
 msgstr "Could not connect."
 
 msgid "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
-msgstr "This trip could not be saved: see if the disk has room."
+msgstr "This run could not be saved: see if the disk has room."
 
 msgid "Nombre"
 msgstr "Name"
@@ -674,7 +677,7 @@ msgid "Otra vez"
 msgstr "Again"
 
 msgid "Otro viaje con el mismo grupo."
-msgstr "Another trip with the same group."
+msgstr "Another run with the same party."
 
 msgid "Oye, asere, ¿tú también vas pa'l norte?"
 msgstr "Hey, asere, you headed norte too?"
@@ -728,7 +731,7 @@ msgid "Pelo: Peinado 1"
 msgstr "Hair: Hairstyle 1"
 
 msgid "Perder sube %s; llegar baja %s."
-msgstr "Losing raises it %s; making it lowers it %s."
+msgstr "Losing raises it %s; arriving lowers it %s."
 
 msgid "Picao"
 msgstr "Stung"
@@ -740,7 +743,7 @@ msgid "Piel: Moreno"
 msgstr "Skin: Dark"
 
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
-msgstr "Over the internet, the host opens UDP port 7777 on their router."
+msgstr "Over the internet, the host forwards UDP port 7777 on their router."
 
 msgid "Primera llegada de %s."
 msgstr "First landing as %s."
@@ -835,8 +838,8 @@ msgstr "They'll remember you, for better or for worse."
 msgid "Sed"
 msgstr "Thirst"
 
-msgid "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más."
-msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer to come back and, if you go down, you hold on %d s longer."
+msgid "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más. La balsa pierde %d%% menos con cada golpe y %d%% menos al llegar."
+msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer to come back and, if you go down, you hold on %d s longer. The raft loses %d%% less to each hit and %d%% less on landing."
 
 msgid "Seguir"
 msgstr "Resume"
@@ -914,7 +917,7 @@ msgid "Tu IP pública"
 msgstr "Your public IP"
 
 msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo."
-msgstr "Your internet company shares one address among several houses. It can't be done from here: let a friend host."
+msgstr "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host."
 
 msgid "Tu gente llegó. Que te guarden café."
 msgstr "Your people made it. They'd better save you some coffee."
@@ -1046,7 +1049,7 @@ msgid "el ciclón"
 msgstr "the hurricane"
 
 msgid "el rayo"
-msgstr "the lightning"
+msgstr "lightning"
 
 msgid "esta computadora"
 msgstr "this computer"
@@ -1115,7 +1118,7 @@ msgid "¿?"
 msgstr "???"
 
 msgid "¿Abandonar el viaje?"
-msgstr "Abandon the trip?"
+msgstr "Abandon the run?"
 
 msgid "¿Cerrar la partida?"
 msgstr "Close the game?"
