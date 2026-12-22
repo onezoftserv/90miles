@@ -680,6 +680,21 @@ GGGvGGwkwwC
 ....vCCC...
 """)
 
+draw("mango", """
+........bGG.
+.......bvGGv
+...ottobGGv.
+..otyytooR..
+.otyWyttooR.
+.otyyyttoooR
+otyyytttooRR
+ottytttoooRR
+.ottttoooRRr
+.oottoooRRRr
+..ooooRRRrr.
+....RRrrr...
+""")
+
 draw("guao", """
 .....g......
 ....grG.....
