@@ -55,4 +55,12 @@ animations = [{
 "loop": true,
 "name": &"rest",
 "speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5_0")
+}],
+"loop": false,
+"name": &"beached",
+"speed": 1.0
 }]

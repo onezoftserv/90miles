@@ -57,7 +57,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Lore.** The blue balloon that every Cuban kid has been warned about. It is not a jellyfish; it is a colony. That does not help when it stings.
 
-**Behavior.** `drift → rest` (built in `la-aguaviva`, 2026-12-11). Drifts slowly through the reef shallows (0.35 tiles/s), wandering, turning back off the shore, never more than 6 tiles from where it spawned. A player in the water who touches it: 8 damage and **Picao** (stung) for 30 s, thirst ×1.5. Then it rests 6 s with its threads drawn in. Struck, it is pushed away; struck bare-handed, it stings the striker. 2 health. Not built yet: wind and tides moving it, beaching at high tide, paralysis.
+**Behavior.** `drift → rest` (built in `la-aguaviva`, 2026-12-11). Drifts slowly through the reef shallows (0.35 tiles/s), wandering, turning back off the shore, never more than 6 tiles from where it spawned. A player in the water who touches it: 8 damage and **Picao** (stung) for 30 s, thirst ×1.5. Then it rests 6 s with its threads drawn in. Struck, it is pushed away; struck bare-handed, it stings the striker. 2 health. The trade wind carries it to the lee, and the falling tide leaves it on the sand, where it still stings a bare foot (`el-agua-mala-en-la-orilla`, 2026-12-22; tire sandals step on it). No paralysis: alone in the water there would be no answer to it.
 
 **Counters.** Look before stepping in shallows (a blue float with a pink crest). Push it away or pop it with a stick or spear; never with your hand. Aloe takes the sting away (`aloe.tres`).
 
