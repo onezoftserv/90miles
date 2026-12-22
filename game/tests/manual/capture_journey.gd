@@ -8,6 +8,8 @@ extends Node
 ## --marks, each pick-up the layout lists is drawn as its item's icon and each creature it stands as
 ## a red ring. --islands=<n> stops after island n. --undressed (parajes-del-arrecife) draws every
 ## island with no parajes: handmade ones as drawn, reefs as the generator made them for the seed.
+## --chain=<id> (el-casco-por-dentro) draws that generated chain at the one stop --at=<n> (5) instead of
+## the journey's islands: how the shipwreck reef is looked at, which no main line lands on.
 ## Writes <dir>/island_<index>_<id>.png.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
@@ -18,6 +20,8 @@ var _seed: int = 1
 var _islands: int = 0
 var _marks: bool = false
 var _undressed: bool = false
+var _chain: StringName = &""
+var _at: int = 5
 
 
 func _ready() -> void:
@@ -28,6 +32,10 @@ func _ready() -> void:
 			_seed = int(arg.trim_prefix("--seed="))
 		elif arg.begins_with("--islands="):
 			_islands = int(arg.trim_prefix("--islands="))
+		elif arg.begins_with("--chain="):
+			_chain = StringName(arg.trim_prefix("--chain="))
+		elif arg.begins_with("--at="):
+			_at = int(arg.trim_prefix("--at="))
 		elif arg == "--marks":
 			_marks = true
 		elif arg == "--undressed":
@@ -38,8 +46,9 @@ func _ready() -> void:
 		return
 	WeatherManager.stop()
 	var last: int = Journey.island_count() if _islands <= 0 else mini(_islands, Journey.island_count())
-	for index: int in range(1, last + 1):
-		var id: StringName = Journey.island_id(index)
+	var stops: Array = range(1, last + 1) if _chain.is_empty() else [_at]
+	for index: int in stops:
+		var id: StringName = Journey.island_id(index) if _chain.is_empty() else _chain
 		var resolved: Dictionary = IslandSource.resolve(id, index, _seed)
 		if _undressed:
 			var chain := GameState.content.get_entry(&"chains", id) as ChainData

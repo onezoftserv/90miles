@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bq78iddd4csxa"
-path="res://.godot/imported/casco_carguero.png-7791176867244d187933674386d142f6.ctex"
+uid="uid://dk8qmlxpcwee7"
+path="res://.godot/imported/casco_caseta.png-aacb0787acd54259e56ad5a12f902a0f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/structures/casco_carguero.png"
-dest_files=["res://.godot/imported/casco_carguero.png-7791176867244d187933674386d142f6.ctex"]
+source_file="res://assets/art/structures/casco_caseta.png"
+dest_files=["res://.godot/imported/casco_caseta.png-aacb0787acd54259e56ad5a12f902a0f.ctex"]
 
 [params]
 

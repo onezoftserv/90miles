@@ -33,10 +33,11 @@ const ITEM_SUBCLASSES: Array[StringName] = [&"KeepsakeData", &"TextData"]
 ## Re-pinned 2026-12-15 (la-cama): BedData, a POI's bed.
 ## Re-pinned 2026-12-15 (la-onda-corta): RadioData, a POI's radio.
 ## Re-pinned 2026-12-22 (los-que-se-quedan): StayData, a POI's chair to stay at.
+## Re-pinned 2026-12-22 (el-casco-por-dentro): HullPlanData, a wreck's deck plan.
 const PART_CLASSES: Array[StringName] = [
 	&"BedData", &"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChainVariantData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
-	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GeneratorData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
+	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GeneratorData", &"GrabData", &"HullPlanData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
 	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"PryData", &"QuestData",
 	&"QuestStepData", &"RadioData", &"SpawnEntryData", &"StayData", &"StirData", &"TextEntryData",
 ]
@@ -101,7 +102,8 @@ func test_data_folder_declares_exactly_the_model_classes() -> void:
 	# Re-pinned 2026-12-15 (la-onda-corta): 46 with RadioData.
 	# Re-pinned 2026-12-16 (la-trocha-y-el-alicate): 47 with PryData.
 	# Re-pinned 2026-12-22 (los-que-se-quedan): 48 with StayData.
-	assert_eq(_model_classes().size(), 48, "the data model has 48 classes")
+	# Re-pinned 2026-12-22 (el-casco-por-dentro): 49 with HullPlanData.
+	assert_eq(_model_classes().size(), 49, "the data model has 49 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)

@@ -94,11 +94,12 @@ func test_the_row_is_the_last_and_names_the_hull() -> void:
 	assert_eq(rule.chain_ids, [CHAIN] as Array[StringName])
 	assert_eq(rule.count, Vector2i(3, 4))
 	assert_eq(rule.near_poi_id, HULL)
-	assert_eq(rule.near_tiles, 4)
-	assert_eq(rule.terrain, [T.SCRUB, T.BEACH, T.DUNE, T.ROCK] as Array[DataEnums.Terrain])
+	# el-casco-por-dentro: on the sound decks anywhere aboard, never on a plate about to give.
+	assert_eq(rule.near_tiles, 18)
+	assert_eq(rule.terrain, [T.WRECK_INTERIOR] as Array[DataEnums.Terrain])
 
 
-func test_three_or_four_rats_stand_by_the_hull_and_no_older_post_moves() -> void:
+func test_three_or_four_rats_stand_aboard_and_no_older_post_moves() -> void:
 	var catalog: ContentCatalog = GameState.content
 	var chain := catalog.get_entry(&"chains", CHAIN) as ChainData
 	var tables := _tables()
@@ -117,8 +118,8 @@ func test_three_or_four_rats_stand_by_the_hull_and_no_older_post_moves() -> void
 		for k: int in mine.size():
 			var cell: Vector2i = mine[k]["cell"]
 			assert_eq(mine[k]["id"], RAT)
-			assert_lte(_cheb(cell, hull), 4, "seed %d: within 4 tiles of the hull" % seed_value)
-			assert_true([T.SCRUB, T.BEACH, T.DUNE, T.ROCK].has(built.terrain.terrain_at(cell)), "seed %d: on land" % seed_value)
+			assert_ne(chain.hull.glyph_at(cell - chain.hull.origin_from(hull)), HullPlanData.OUTSIDE, "seed %d: aboard" % seed_value)
+			assert_eq(built.terrain.terrain_at(cell), T.WRECK_INTERIOR, "seed %d: on sound deck" % seed_value)
 			for j: int in k:
 				assert_gt(_cheb(cell, mine[j]["cell"]), 1, "seed %d: clear of each other" % seed_value)
 
