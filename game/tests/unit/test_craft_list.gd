@@ -248,10 +248,11 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	# rows end at Mechón, fourteen in all, and the grass row this test dims moves to 12.
 	# 2026-12-14 (cabos-sueltos): the rows leave room for the longest recipe's four lines, not the
 	# fire's three, so the panel shows nine rows and Mechón goes below the fold too.
-	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza", "Lazo"]), "the two structures first, then by Spanish name")
-	assert_eq(list.recipe_count(), 14, "Mechón, Rajar madera dura, Tabla con vela, Torcer soga and Trenzar trapos are below the fold")
+	# 2026-12-22 (dicho-a-tiempo): the foot line with the keys takes one row, so eight show.
+	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza"]), "the two structures first, then by Spanish name")
+	assert_eq(list.recipe_count(), 14, "Lazo, Mechón, Rajar madera dura, Tabla con vela, Torcer soga and Trenzar trapos are below the fold")
 	assert_eq(list.highlighted, 0)
-	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido: prender candela"]))
+	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido con: Fosforera"]))
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
 	assert_true(list.detail_dimmed(1), "no tinder")
 	assert_false(list.detail_dimmed(2), "the speed-up tool is never dimmed")

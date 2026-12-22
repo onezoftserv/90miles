@@ -124,6 +124,7 @@ func _process(delta: float) -> void:
 		return
 	_shown_s += delta
 	_left_s -= delta
+	_step_down()
 	if _left_s <= 0.0:
 		_next()
 	elif origin() != _origin:
@@ -148,9 +149,22 @@ func _next() -> void:
 	_low = page["low"]
 	_shown_s = 0.0
 	_lay_out(page["header"], page["body"])
+	_step_down()
+	if origin() != _origin:
+		_lay_out(page["header"], page["body"])
 	held = _is_held()
 	visible = not held
 	page_shown.emit(page["header"], page["body"])
+
+
+# dicho-a-tiempo: a page never covers what the player is saying: it goes to the foot of the screen the
+# moment their bubble (the HUD's, asked by name) reaches it, and stays there until it leaves.
+func _step_down() -> void:
+	var hud: Node = get_parent()
+	if _low or hud == null or not hud.has_method(&"local_bubble_rect"):
+		return
+	var bubble: Rect2 = hud.call(&"local_bubble_rect")
+	_low = bubble.has_area() and bubble.intersects(card_rect())
 
 
 func _is_held() -> bool:

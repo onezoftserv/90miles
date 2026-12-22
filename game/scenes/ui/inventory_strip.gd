@@ -496,6 +496,9 @@ func _card_down(holds_item: bool) -> bool:
 # One frame of the use button: a fresh press picks and checks the use, a held one times it.
 func _update_use(delta: float) -> void:
 	if not _use_down():
+		# dicho-a-tiempo: a use let go almost at once was a tap: say that it is held.
+		if not PlayerInput.one_press and _use_plan != null and _use_timer.running and _use_timer.elapsed_s < InteractPrompt.TAP_S:
+			notice.show_line(text.line(&"hold_it", _locale()) % _use_key)
 		_use_latched = false
 		_cancel_use()
 		return

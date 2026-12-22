@@ -191,7 +191,7 @@ func test_a_late_joiner_gets_the_rows_the_chip_and_their_own_promise() -> void:
 	assert_true(keeper.card.is_showing(), "the promise card on join")
 	assert_eq(keeper.card.text_shown(), keeper.book().promise().text_es)
 	assert_eq(keeper.card.header_shown(), "Día 1 · Milla 0")
-	assert_eq(keeper.card.card_rect().position, LibretaCard.UNDER_ROWS, "under the rows")
+	_under_the_rows(tito, keeper.card)
 	assert_false(tito.hud.paper_over_rows())
 	gut.p("joiner's waiting pages: %d, entries: %s" % [keeper.card.waiting(), keeper.book().entries])
 	# primera-vez: a joiner on their first runs has only their own how-to-play page behind it.
@@ -201,6 +201,15 @@ func test_a_late_joiner_gets_the_rows_the_chip_and_their_own_promise() -> void:
 		assert_eq(entry["index"], 2, "no line for an island they never stood on")
 	assert_false(tito.hud.sign_note.is_open())
 	assert_eq([host_card.header_shown(), host_card.text_shown(), host_card.waiting()], host_page, "the join puts no page on the host's card")
+
+
+# dicho-a-tiempo: the card ashore is under the rows, or at the foot when `shell`'s player, who may have
+# just seen their first gull, was saying something there.
+func _under_the_rows(shell: GameShell, card: LibretaCard) -> void:
+	if card._low:
+		assert_false(card.card_rect().intersects(shell.hud.local_bubble_rect()), "at the foot, clear of what they say")
+	else:
+		assert_eq(card.card_rect().position, LibretaCard.UNDER_ROWS, "under the rows")
 
 
 func test_a_joiner_during_a_crossing_reads_a_sane_hud() -> void:
@@ -229,7 +238,8 @@ func test_a_joiner_during_a_crossing_reads_a_sane_hud() -> void:
 	assert_true(tito.hud.journey_row.is_visible_in_tree())
 	var card: LibretaCard = LibretaKeeper.of(tito.session).card
 	assert_true(card.is_showing(), "the promise card")
-	assert_eq(card.card_rect().position, LibretaCard.UNDER_ROWS, "under the rows: this viewer rides no crossing")
+	assert_null(tito.hud.viewer_crossing_hud(), "this viewer rides no crossing")
+	_under_the_rows(tito, card)
 	assert_true(_reads(host)["at_sea"], "the riders' rows stay at sea")
 
 
