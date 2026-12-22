@@ -115,6 +115,13 @@ func _fill_disk(full: bool) -> void:
 	assert_eq(DirAccess.make_dir_absolute(scratch) if full else DirAccess.remove_absolute(scratch), OK)
 
 
+# Neither the profile nor the kept run can be written, or they can again.
+func _fill_whole_disk(full: bool) -> void:
+	_fill_disk(full)
+	var scratch: String = ProjectSettings.globalize_path(_shell.run_save().path + SafeConfig.TMP)
+	assert_eq(DirAccess.make_dir_absolute(scratch) if full else DirAccess.remove_absolute(scratch), OK)
+
+
 # Nobody has written to the file for as long as a window that plays it could be silent.
 func _silence_passes() -> void:
 	_tuning.silent_after_s = 0.0
@@ -196,6 +203,33 @@ func test_a_disk_with_room_again_gets_the_end_after_all() -> void:
 	assert_eq(Perfil.load_from(Perfil.path_beside(_path)).run_log.size(), 1)
 	assert_true(_shell.run_save().read().is_empty())
 	assert_false(_title().go_on.visible)
+
+
+# A run never kept: the disk was full before it began.
+func test_a_run_with_no_file_gets_its_end_after_all() -> void:
+	_fill_whole_disk(true)
+	_shell.start_solo()
+	_shell.session.body(1).meters.dead = true
+	assert_true((_shell.screen as SummaryScreen).summary.unsaved)
+	_fill_whole_disk(false)
+	_shell.back_to_title()
+	assert_eq(Perfil.load_from(Perfil.path_beside(_path)).run_log.size(), 1)
+	assert_eq(Perfil.load_from(Perfil.path_beside(_path)).runs, 1, "counted once")
+
+
+# Nor is one that still waited for its file, and that file is let be.
+func test_a_run_that_waited_gets_its_end_after_all() -> void:
+	_shell.start_solo()
+	_another_window(_shell.run_save())
+	_shell._end_run()
+	_shell.start_solo()
+	assert_true(_keeper().waits())
+	_fill_disk(true)
+	_shell.session.body(1).meters.dead = true
+	_fill_disk(false)
+	_shell._restart_solo()
+	assert_eq(Perfil.load_from(Perfil.path_beside(_path)).run_log.size(), 1)
+	assert_eq(_shell.run_save().read()["writer"], "another window")
 
 
 func test_the_power_goes_and_the_profile_is_whole() -> void:

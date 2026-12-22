@@ -69,3 +69,25 @@ func test_a_guest_hears_the_partys_furthest_mile() -> void:
 	assert_true(await shells.end_run())
 	assert_eq((papo.screen as SummaryScreen).summary.mile, mile, "the same summary for both")
 	assert_eq((host.screen as SummaryScreen).summary.mile, mile)
+
+
+# The raft sails no further behind the summary: a friend whose line fell at sea comes back to the same mile.
+func test_who_comes_back_to_the_summary_reads_the_same_mile() -> void:
+	var papo := await shells.join_lobby("Papo")
+	assert_true(await shells.begin_run())
+	var peer: int = shells.peer_id(papo)
+	(host.session.get_node(^"Routes") as IslandRoutes).route_started.emit(&"raft", [CoopSession.HOST_ID, peer] as Array[int])
+	var crossing := host.crossings[0] as Crossing
+	crossing.plan.length_s = 4.0
+	crossing.elapsed_s = 1.2
+	shells.drop(papo)
+	assert_true(await shells.wait(func() -> bool: return host.session.is_dropped(peer), SYNC_S))
+	for id: int in host.session.peer_ids():
+		host.session.body(id).meters.dead = true
+	assert_eq(host.flow, GameShell.Flow.SUMMARY)
+	var mile: int = (host.screen as SummaryScreen).summary.mile
+	assert_between(mile, Journey.mile_at(1), Journey.mile_between(1, 0.9))
+	await wait_seconds(4.0)
+	shells.rejoin(papo)
+	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.SUMMARY, SYNC_S), "back at the summary")
+	assert_eq((papo.screen as SummaryScreen).summary.mile, mile)

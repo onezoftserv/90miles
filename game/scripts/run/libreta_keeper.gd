@@ -71,6 +71,12 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 	return keeper
 
 
+# aunque-se-vaya-la-luz: a disk that was full when the profile was last saved may have room by now.
+func _exit_tree() -> void:
+	if perfil != null and perfil.unsaved:
+		perfil.save()
+
+
 ## The keeper of `of_session`'s run, or null.
 static func of(of_session: CoopSession) -> LibretaKeeper:
 	var keeper_travel := IslandTravel.of(of_session) if of_session != null else null

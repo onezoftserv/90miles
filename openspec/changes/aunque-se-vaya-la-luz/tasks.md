@@ -1,7 +1,7 @@
 ## 1. A run's end
 
 - [x] 1.1 The profile is written before the kept run goes, and the file goes with the summary; test the order, and a power cut with and without the profile.
-- [x] 1.2 A profile that can't be saved leaves the kept run; test it, and a disk that has room again when the summary is left.
+- [x] 1.2 A profile that can't be saved leaves the kept run; test it, and a disk that has room again when the summary is left, with a kept run, with none, and with one that still waited for its file.
 - [x] 1.3 Nothing is written to the file after the end; test a run that ends with the player alive.
 - [x] 1.4 A kept run whose end the log has is over, solo and the party's; test the same seed played again.
 
@@ -16,7 +16,7 @@
 
 - [x] 3.1 Kept with the run and put back, solo and the party's; an older file still loads.
 - [x] 3.2 Only a landing has the last mile.
-- [x] 3.3 The host tells it to whoever joins; test a guest who comes back.
+- [x] 3.3 The host tells it to whoever joins; test a guest who comes back, and one who comes back to the summary of a run that ended at sea.
 
 ## 4. Checks
 

@@ -1271,6 +1271,10 @@ func _check_run_over() -> void:
 		return
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	session.run_over = true
+	# aunque-se-vaya-la-luz: nor does the raft sail on behind the summary: whoever comes back to it reads this mile.
+	for node: Node in crossings:
+		if is_instance_valid(node):
+			node.set_physics_process(false)
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
 	made.mile = _furthest_mile()
