@@ -152,6 +152,8 @@
 "Cerrado. Se abre cuando una travesía tuya llegue al otro lado.": "Locked. It opens when one of your crossings reaches the other side.",
 "Conectando…": "Connecting…",
 "No se pudo conectar.": "Could not connect.",
+"No se pudo guardar lo de este viaje: mira si queda espacio en el disco.": "This trip could not be saved: see if the disk has room.",
+"Sin señal": "No signal",
 "El puerto debe ser un número del 1 al 65535.": "The port must be a number from 1 to 65535.",
 "Automática": "Automatic",
 "Oficio: %s": "Oficio: %s",

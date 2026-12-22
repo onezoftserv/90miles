@@ -15,7 +15,7 @@ func after_each() -> void:
 
 
 func _forget() -> void:
-	for end: String in ["", SafeConfig.TMP, SafeConfig.BACKUP, SafeConfig.ASIDE]:
+	for end: String in SafeConfig.ALL_ENDS:
 		if FileAccess.file_exists(_path + end):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(_path + end))
 

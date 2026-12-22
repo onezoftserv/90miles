@@ -90,7 +90,7 @@ func _main() -> void:
 	WeatherManager.stop()
 	AudioManager.stop_loops()
 	for file: String in [path, Perfil.path_beside(path)]:
-		for end: String in ["", SafeConfig.TMP, SafeConfig.BACKUP, SafeConfig.ASIDE]:
+		for end: String in SafeConfig.ALL_ENDS:
 			if FileAccess.file_exists(file + end):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(file + end))
 	get_tree().quit(0)

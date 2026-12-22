@@ -64,6 +64,9 @@ const MAX_ENDINGS: int = 32
 const MAX_LOOKS: int = 64
 ## A sanity bound on a count key read from the file.
 const MAX_COUNT_KEY: int = 48
+## guardado-entero: the sections this build writes; any other one in the file is a newer build's and is
+## saved back as it was. A new section of the profile goes here too.
+const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION]
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
@@ -110,6 +113,10 @@ var plants: PackedStringArray = []
 var looks: PackedStringArray = []
 ## lo-ganado: ending dialogue ids read, in the order first read.
 var endings: PackedStringArray = []
+## guardado-entero: the last save could not be written (a full disk): what was won is only in memory.
+var unsaved: bool = false
+# The file as it was read, for what this build does not know in it.
+var _read_file: ConfigFile = null
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -133,6 +140,7 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 	var config := SafeConfig.open(file_path, _is_ours)
 	if config == null:
 		return made
+	made._read_file = config
 	var es: Variant = config.get_value(SECTION, "last_line_es", "")
 	var en: Variant = config.get_value(SECTION, "last_line_en", "")
 	made.last_line_es = es if es is String else ""
@@ -330,7 +338,9 @@ func save() -> bool:
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:
 			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
-	return SafeConfig.save(config, path, _is_ours) == OK
+	SafeConfig.keep_unknown(_read_file, config, SECTIONS)
+	unsaved = SafeConfig.save(config, path, _is_ours) != OK
+	return not unsaved
 
 
 ## fruta-roja: adds every id of `ids` not kept yet, up to MAX_PLANTS. Does not save. Returns how

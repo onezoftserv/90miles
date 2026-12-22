@@ -523,6 +523,9 @@ msgstr "Could not open port %d."
 msgid "No se pudo conectar."
 msgstr "Could not connect."
 
+msgid "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
+msgstr "This trip could not be saved: see if the disk has room."
+
 msgid "Nombre"
 msgstr "Name"
 

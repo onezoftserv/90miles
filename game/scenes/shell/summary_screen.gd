@@ -55,6 +55,8 @@ const POINTS_FULL: String = "Puntos de experiencia: tienes %d y no caben más. G
 const ENDING_READ: String = "Final: %s. Llevas %d de %d."
 const ENDING_FIRST: String = "Final nuevo: %s. Llevas %d de %d."
 const NEW_BACKGROUND: String = "Nuevo oficio: %s. Escógelo antes de zarpar."
+## guardado-entero: the profile could not be written.
+const UNSAVED: String = "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
 const SCROLL_STEP_PX: int = 32
 const RECUERDOS_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
@@ -321,6 +323,8 @@ func _show_experiencia(shown: RunSummary) -> void:
 ## thing left to win. The points say nothing once every boost is bought.
 static func won_lines(shown: RunSummary) -> Array[String]:
 	var lines: Array[String] = []
+	if shown.unsaved:
+		lines.append(Habla.t(UNSAVED))
 	if not shown.ending_name.is_empty():
 		lines.append(Habla.t(ENDING_FIRST if shown.ending_new else ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total])
 	for background_name: String in shown.new_backgrounds:
