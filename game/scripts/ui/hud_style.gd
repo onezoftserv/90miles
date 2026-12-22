@@ -35,6 +35,7 @@ const GREEN: Color = Color(0.41568627, 0.74509804, 0.18823529)
 ## as each needs, so a line is measured in pixels, never counted in letters.
 const FONT: Font = preload("res://assets/fonts/NoventaChica.ttf")
 const FONT_PX: int = 8
+const DOT: String = "·"
 ## letra-entera: the height of one row of the HUD's font in a thin window (two rows show in 20).
 const ROW_PX: float = 10.0
 const ELLIPSIS: String = "…"
@@ -138,12 +139,15 @@ static func cut(text: String, width: float, font: Font = FONT, font_px: int = FO
 	return text.left(_fitting(text, room, font, font_px)).strip_edges(false, true) + ELLIPSIS
 
 
-## The words of `text`, a bracketed key's name whole.
+## The words of `text`, a bracketed key's name whole. lo-chiquito: so is a short aside ("(+6 útil)"), and
+## the dot between two things stays with the first, so no row starts with it.
 static func words_of(text: String) -> PackedStringArray:
 	var words := PackedStringArray()
 	for word: String in text.split(" ", false):
 		var last: int = words.size() - 1
 		if last >= 0 and words[last].rfind("[") > words[last].rfind("]") and text.find("]") >= 0:
+			words[last] += " " + word
+		elif last >= 0 and (word == DOT or (words[last].begins_with("(") and not words[last].contains(" ") and not words[last].contains(")") and word.contains(")"))):
 			words[last] += " " + word
 		else:
 			words.append(word)

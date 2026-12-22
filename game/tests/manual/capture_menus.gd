@@ -6,7 +6,7 @@ extends Node
 ## (640x360) with its own settings file in user://; each shot is the whole 640x360 picture enlarged
 ## ×2 with nearest filtering. The machine's LAN addresses are replaced by an example so the
 ## pictures can be shared. Shots (names are stable across runs, so before/after pairs line up):
-##   menu_name_prompt (a first launch), menu_title, menu_settings, menu_controls, menu_credits,
+##   menu_name_prompt (a first launch), menu_title, menu_settings, menu_controls, menu_keys, menu_keys_waiting, menu_credits,
 ##   menu_join, menu_join_failed, menu_lobby_host, menu_pause_solo, menu_run_settings,
 ##   menu_run_controls, menu_run_abandon, menu_summary_death, menu_pause_coop (a host alone in a
 ##   run), menu_host_lost; menu-clarity adds menu_title_error, menu_lobby_rematch (a staged
@@ -130,6 +130,14 @@ func _menus() -> void:
 		shell.call("show_controls")
 		await _frames(10)
 		await _shot("menu_controls")
+		var card := shell.screen as ControlsCard
+		if card != null:
+			card.open_keys()
+			await _frames(6)
+			await _shot("menu_keys")
+			card.keys_screen.wait_for(&"move_down", true)
+			await _frames(4)
+			await _shot("menu_keys_waiting")
 	shell.show_credits()
 	await _frames(10)
 	await _shot("menu_credits")

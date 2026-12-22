@@ -9,8 +9,17 @@ extends Control
 ## goes off. It is drawn here, in the HUD layer, from state this peer already has: nothing is sent,
 ## nothing is read back, and the simulation never knows a phantom was shown. With "Reducir destellos"
 ## the false marks do not blink. Drawing only.
+## lo-chiquito: the figure is a person of the game's own crowd with nothing left but three pale tones
+## (phantom.gdshader), its legs coming apart above the ground; on water, a dark head and shoulders. Which
+## person is the slot's own, so everyone who looks twice sees the same one.
 
 const HEAD_GAP_PX: float = 5.0
+const FIGURE_SHADER: Shader = preload("res://scenes/ui/phantom.gdshader")
+## The row of a person's 32x32 frame the feet stand on, and the one the sea closes at.
+const FEET_ROW: float = 31.0
+const WATER_ROW: float = 20.0
+## The shader's three tones, in the order of the tuning's.
+const TONES: Array[StringName] = [&"line_tone", &"body_tone", &"light_tone"]
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -23,6 +32,9 @@ var screen_shown: bool = false
 ## The two arrow textures the false arrow borrows (the real SiteArrow, set by RunHud).
 var arrow_source: SiteArrow = null
 var tuning: AnimoTuning = AnimoTuning.load_default()
+
+## The figure on show; hidden while there is none.
+var figure: Sprite2D = Sprite2D.new()
 
 var _shown: Aparecidos.Phantom = null
 var _alpha: float = 0.0
@@ -39,6 +51,14 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	figure.name = &"Figure"
+	figure.centered = false
+	figure.visible = false
+	var ghost := ShaderMaterial.new()
+	ghost.shader = FIGURE_SHADER
+	ghost.set_shader_parameter(&"cut_row", WATER_ROW)
+	figure.material = ghost
+	add_child(figure)
 
 
 func _process(delta: float) -> void:
@@ -93,6 +113,7 @@ func step(delta: float) -> void:
 			_alpha = 0.0
 		if not stays and _alpha <= 0.0:
 			_shown = null
+	_place_figure(body)
 	queue_redraw()
 
 
@@ -166,10 +187,6 @@ func _draw() -> void:
 	var now: float = _now()
 	var lit: bool = HurtCues.reduce_flashes or Aparecidos.blink_on(now, _shown.start_s, tuning)
 	match _shown.kind:
-		Aparecidos.Kind.WORLD:
-			var body := _local()
-			if body != null:
-				_draw_figure(_hud_point(body, _anchor))
 		Aparecidos.Kind.FALSE_ARROW:
 			if lit:
 				_draw_arrow()
@@ -180,18 +197,24 @@ func _draw() -> void:
 					draw_texture(chip, chip_rect().position)
 
 
-# A standing figure, feet at `feet`: head, shoulders and legs as flat pale blocks; on water, a low
-# dark shape instead.
-func _draw_figure(feet: Vector2) -> void:
-	if _on_water:
-		var dark: Color = Color(tuning.water_color, tuning.water_color.a * _alpha)
-		draw_rect(Rect2(feet + Vector2(-7.0, -2.0), Vector2(14.0, 3.0)), dark)
-		draw_rect(Rect2(feet + Vector2(-4.0, -4.0), Vector2(8.0, 2.0)), dark)
+# The figure, feet at its anchor: the slot's own person, or their head and shoulders on water.
+func _place_figure(body: PlayerBody) -> void:
+	figure.visible = _shown != null and _shown.kind == Aparecidos.Kind.WORLD and _alpha > 0.0 and body != null
+	if not figure.visible:
 		return
-	var pale: Color = Color(tuning.figure_color, tuning.figure_color.a * _alpha)
-	draw_rect(Rect2(feet + Vector2(-2.0, -25.0), Vector2(4.0, 5.0)), pale)
-	draw_rect(Rect2(feet + Vector2(-4.0, -20.0), Vector2(8.0, 9.0)), pale)
-	draw_rect(Rect2(feet + Vector2(-3.0, -11.0), Vector2(6.0, 11.0)), pale)
+	figure.texture = figure_of(_shown.slot)
+	figure.position = _hud_point(body, _anchor) - Vector2(16.0, WATER_ROW if _on_water else FEET_ROW)
+	var ghost := figure.material as ShaderMaterial
+	ghost.set_shader_parameter(&"in_water", _on_water)
+	ghost.set_shader_parameter(&"solid", _alpha)
+	var tones: PackedColorArray = tuning.water_tones if _on_water else tuning.figure_tones
+	for i: int in TONES.size():
+		ghost.set_shader_parameter(TONES[i], tones[i])
+
+
+## Who the figure of slot `slot` was: one of the tuning's people, none of them a person with a name.
+func figure_of(slot: int) -> Texture2D:
+	return NpcLookData.frame_of(tuning.figure_looks[posmod(slot, tuning.figure_looks.size())])
 
 
 func _draw_arrow() -> void:

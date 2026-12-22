@@ -448,5 +448,68 @@
     "kTk........",
     "kTk........",
     ".k........."
+  ]},
+  {"name": "key_cap", "kind": "picture", "size": [9, 12], "keys": {"L": "#c08a5a", "e": "#e4b488", "f": "#ffedde", "h": "#ffffff", "k": "#222034"}, "rows": [
+    ".kkkkkkk.",
+    "khhhhhhhk",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "keeeeeeek",
+    "kLLLLLLLk",
+    "kLLLLLLLk",
+    ".kkkkkkk."
+  ]},
+  {"name": "key_cap_hover", "kind": "picture", "size": [9, 12], "keys": {"L": "#c08a5a", "e": "#fae8c4", "f": "#ffffff", "h": "#ffffff", "k": "#222034"}, "rows": [
+    ".kkkkkkk.",
+    "khhhhhhhk",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "keeeeeeek",
+    "kLLLLLLLk",
+    "kLLLLLLLk",
+    ".kkkkkkk."
+  ]},
+  {"name": "key_cap_waiting", "kind": "picture", "size": [9, 12], "keys": {"L": "#8f563b", "e": "#df7126", "f": "#fbf236", "h": "#ffffff", "k": "#222034"}, "rows": [
+    ".........",
+    ".kkkkkkk.",
+    "khhhhhhhk",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "keeeeeeek",
+    "kLLLLLLLk",
+    ".kkkkkkk."
+  ]},
+  {"name": "note_scrap", "kind": "picture", "size": [20, 9], "keys": {"k": "#222034", "s": "#e4b488", "w": "#ffedde"}, "rows": [
+    ".kkkkkkkkkkkkkkkkkk.",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kssssssssssssssssssk",
+    ".kkkkkkkkkkkkkkkkkk."
+  ]},
+  {"name": "note_pencil", "kind": "picture", "size": [8, 8], "keys": {"k": "#222034", "o": "#df7126", "r": "#d95763", "t": "#eec39a", "y": "#fbf236"}, "rows": [
+    ".....kk.",
+    "....krrk",
+    "...kyyrk",
+    "..kyyok.",
+    ".ktyok..",
+    ".kttk...",
+    ".kkk....",
+    "k......."
   ]}
 ]}

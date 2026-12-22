@@ -13,6 +13,10 @@ extends Node
 ##   note       the hut's note read
 ##   page       a page of the libreta, and the hint that one can rest here
 ##   npc        the first person of the island spoken to (where the island has one)
+##   signs      the small signs together: a crab being studied, a dog that barks, two companions, what is heard in writing, what a teammate points at
+##              and what another says out of view, the raft's arrow, a promise's candle and the hurricane's bar
+##   phantoms   the figures of los aparecidos side by side, on the sand and in the water
+##   sky, sky_guided   the night sky window, with her charts and on her first ask
 ##   said, trade, choice, piece, locker, dials   the windows people and things open, set up at the player
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -66,6 +70,9 @@ func _ready() -> void:
 		await _page()
 		await _npc()
 		await _windows()
+		await _signs()
+		await _phantoms()
+		await _sky()
 	_shell.back_to_title()
 	await _frames(2)
 	get_tree().quit()
@@ -249,6 +256,121 @@ func _npc() -> void:
 		await _press()
 		await _save("npc")
 		return
+
+
+# A companion that says how it is and does nothing else.
+class Told:
+	extends Node2D
+	var state: Dictionary = {}
+
+	func _ready() -> void:
+		add_to_group(CompanionState.GROUP)
+
+	func companion_state() -> Dictionary:
+		return state
+
+
+func _signs() -> void:
+	if not _wanted("signs"):
+		return
+	var session := _shell.session
+	var hud := _shell.hud
+	await _place(IslandLayout.cell_center(_shell.island.built.solo_spawn) + Vector2(-60.0, 0.0))
+	hud.notice.clear()
+	(hud.find_child("LibretaCard", true, false) as LibretaCard).clear()
+	var told: Array[Dictionary] = [
+		{"npc_id": &"ramon", "has_meters": true, "health": 34.0, "thirst": 21.0, "hunger": 60.0},
+		{"npc_id": &"marisol", "has_meters": true, "health": 82.0, "thirst": 70.0, "hunger": 15.0},
+	]
+	for state: Dictionary in told:
+		var one := Told.new()
+		one.state = state
+		session.add_child(one)
+		one.global_position = _body.global_position + Vector2(30.0, 10.0)
+	for peer_id: int in [5, 7]:
+		if session.body(peer_id) == null:
+			session._add_player(peer_id)
+			session.roster[peer_id] = CREW[peer_id]
+			session.body(peer_id).player_input.enabled = false
+	session.body(5).global_position = _body.global_position + Vector2(500.0, 40.0)
+	session.body(7).global_position = _body.global_position + Vector2(40.0, 24.0)
+	var dog := Creature.make(GameState.content.get_entry(&"creatures", &"stray_dog") as CreatureData)
+	session.entities.add_child(dog)
+	dog.process_mode = Node.PROCESS_MODE_DISABLED
+	dog.global_position = _body.global_position + Vector2(-26.0, 22.0)
+	var notes := ApuntesKeeper.of(session)
+	notes.set_process(false)
+	var crab := Creature.make(GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData)
+	session.entities.add_child(crab)
+	crab.global_position = _body.global_position + Vector2(-64.0, 6.0)
+	crab.process_mode = Node.PROCESS_MODE_DISABLED
+	notes.apuntes._watched_s[&"land_crab"] = notes.table.watch_s * 0.7
+	notes.watching.append(crab)
+	notes.queue_redraw()
+	_body.meters.health_max = 75.0
+	_body.meters.promise = SurvivalMeters.Promise.OWED
+	WrittenSounds.on = true
+	await _frames(SETTLE_FRAMES)
+	session.party_pointed.emit(7, session.to_local(_body.global_position + Vector2(70.0, -30.0)))
+	(hud.party_marks._add(5, false, "¡Corre!" if not Habla.english() else "Run!", 20.0) as PartyMarks.Shout).follows = session.body(5)
+	hud.storm_bar.set_process(false)
+	hud.storm_bar.title = "EL CICLÓN"
+	hud.storm_bar.line = "La mar sigue subiendo." if not Habla.english() else "The sea is still rising."
+	hud.storm_bar.share = 0.6
+	hud.storm_bar.shown = true
+	hud.storm_bar.visible = true
+	hud.storm_bar.queue_redraw()
+	await _frames(40)
+	AudioManager.play_sfx_at(&"thunder", 0.0, 0.7)
+	AudioManager.play_sfx_at(&"dog_bark", 0.0, -0.6)
+	var mood := dog.find_child("Mood", true, false) as CreatureMood
+	mood.bark_left_s = CreatureMood.BARK_S * 0.5
+	mood.visible = true
+	mood.queue_redraw()
+	await _frames(4)
+	await _save("signs")
+	WrittenSounds.on = false
+
+
+func _phantoms() -> void:
+	if not _wanted("phantoms"):
+		return
+	await _place(IslandLayout.cell_center(_shell.island.built.solo_spawn) + Vector2(-60.0, 0.0))
+	var view: AparecidosView = _shell.hud.aparecidos
+	view.set_process(false)
+	for i: int in view.tuning.figure_looks.size():
+		var one := AparecidosView.new()
+		_shell.hud.add_child(one)
+		one.set_process(false)
+		one.to_hud = view.to_hud
+		var phantom := Aparecidos.Phantom.new()
+		phantom.slot = i
+		for water: bool in [false, true]:
+			var spot := one if not water else AparecidosView.new()
+			if water:
+				_shell.hud.add_child(spot)
+				spot.set_process(false)
+				spot.to_hud = view.to_hud
+			spot._shown = phantom
+			spot._alpha = 1.0
+			spot._on_water = water
+			spot._anchor = _body.global_position + Vector2(-80.0 + 40.0 * float(i), 128.0 if water else 40.0)
+			spot._place_figure(_body)
+	await _frames(4)
+	await _save("phantoms")
+
+
+func _sky() -> void:
+	if not _wanted("sky"):
+		return
+	for mode: LeccionTuning.SkyMode in [LeccionTuning.SkyMode.CHARTS, LeccionTuning.SkyMode.GUIDED]:
+		var panel := SkyPanel.new()
+		_shell.hud.add_child(panel)
+		var tuning := LeccionTuning.standard()
+		panel.show_sky(PolarisSky.make(tuning, 4242, 17), 210.0 if mode == LeccionTuning.SkyMode.CHARTS else 60.0, mode, _body, 48.0, "Caridad")
+		await _frames(8)
+		await _save("sky" if mode == LeccionTuning.SkyMode.CHARTS else "sky_guided")
+		panel.queue_free()
 
 
 # The windows people and things open, each at a node of its own under the player.

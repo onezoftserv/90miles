@@ -22,6 +22,9 @@ const BLINK_S: float = 0.2
 ## Seconds a bark stays drawn.
 const BARK_S: float = 0.7
 const BARK_TEXT: String = "¡JAU!"
+## lo-chiquito: how tall the word's plate is, and how far it rises as it fades out of hearing.
+const BARK_PLATE_PX: float = 11.0
+const BARK_RISE_PX: float = 3.0
 const HUNGRY_STATE: StringName = &"hungry"
 const HEAR_PX: Vector2 = Vector2(320.0, 180.0)
 const DOG: Color = Color(0.72, 0.56, 0.36)
@@ -162,9 +165,18 @@ func _draw_bark() -> void:
 		var radius: float = 3.0 + index * 3.0 + grown * 3.0
 		var from: float = -0.7 if side > 0.0 else PI - 0.7
 		draw_arc(mouth, radius, from, from + 1.4, 6, ALERT, 1.0)
-	var font: Font = ThemeDB.fallback_font
-	if font != null:
-		draw_string(font, Vector2(-10.0, HEAD_Y - 4.0), Habla.t(BARK_TEXT), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, ALERT)
+	# lo-chiquito: the word in the game's own letters on a dark plate, so it reads on sand and on grass.
+	var plate: Rect2 = bark_plate(Habla.t(BARK_TEXT))
+	plate.position.y -= roundf(grown * BARK_RISE_PX)
+	draw_rect(plate.grow_individual(-1.0, 0.0, -1.0, 0.0), OUTLINE)
+	draw_rect(plate.grow_individual(0.0, -1.0, 0.0, -1.0), OUTLINE)
+	draw_string(HudStyle.FONT, plate.position + Vector2(3.0, plate.size.y - 2.0), Habla.t(BARK_TEXT), HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.FONT_PX, ALERT)
+
+
+## lo-chiquito: the plate `word` is barked on, over the creature's head and about its middle.
+static func bark_plate(word: String) -> Rect2:
+	var wide: float = HudStyle.text_px(word) + 5.0
+	return Rect2(-roundf(wide * 0.5), HEAD_Y - 6.0 - BARK_PLATE_PX, wide, BARK_PLATE_PX)
 
 
 func _draw_shape() -> void:

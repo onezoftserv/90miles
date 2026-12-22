@@ -16,6 +16,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/button_hover.png" id="k_button_hover"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/button_pressed.png" id="k_button_pressed"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/focus_ring.png" id="k_focus_ring"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/key_cap.png" id="k_key_cap"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/key_cap_hover.png" id="k_key_cap_hover"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/key_cap_waiting.png" id="k_key_cap_waiting"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/line_edit.png" id="k_line_edit"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/check_off.png" id="k_check_off"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/check_on.png" id="k_check_on"]
@@ -54,6 +57,7 @@ texture_margin_left = 2.0
 texture_margin_top = 2.0
 texture_margin_right = 2.0
 texture_margin_bottom = 2.0
+expand_margin_bottom = 1.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 modulate_color = Color(1, 1, 1, 0.94)
@@ -246,6 +250,45 @@ texture_margin_left = 3.0
 texture_margin_top = 3.0
 texture_margin_right = 3.0
 texture_margin_bottom = 3.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="key_cap"]
+content_margin_left = 7.0
+content_margin_top = 3.0
+content_margin_right = 7.0
+content_margin_bottom = 5.0
+texture = ExtResource("k_key_cap")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 4.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="key_cap_hover"]
+content_margin_left = 7.0
+content_margin_top = 3.0
+content_margin_right = 7.0
+content_margin_bottom = 5.0
+texture = ExtResource("k_key_cap_hover")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 4.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="key_cap_waiting"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+content_margin_bottom = 4.0
+texture = ExtResource("k_key_cap_waiting")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 4.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
@@ -596,6 +639,28 @@ PanelHeading/colors/font_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 PanelHeading/colors/font_shadow_color = Color(0, 0, 0, 0)
 PaperBands/base_type = &"GridContainer"
 PaperBands/colors/band = Color(0.85098039, 0.62745098, 0.4, 0.4)
+KeyCap/base_type = &"Button"
+KeyCap/colors/font_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCap/colors/font_focus_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCap/colors/font_hover_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCap/colors/font_hover_pressed_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCap/colors/font_pressed_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCap/styles/focus = SubResource("focus")
+KeyCap/styles/hover = SubResource("key_cap_hover")
+KeyCap/styles/hover_pressed = SubResource("key_cap_waiting")
+KeyCap/styles/normal = SubResource("key_cap")
+KeyCap/styles/pressed = SubResource("key_cap_waiting")
+KeyCapWaiting/base_type = &"Button"
+KeyCapWaiting/colors/font_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCapWaiting/colors/font_focus_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCapWaiting/colors/font_hover_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCapWaiting/colors/font_hover_pressed_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCapWaiting/colors/font_pressed_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+KeyCapWaiting/styles/focus = SubResource("focus")
+KeyCapWaiting/styles/hover = SubResource("key_cap_waiting")
+KeyCapWaiting/styles/hover_pressed = SubResource("key_cap_waiting")
+KeyCapWaiting/styles/normal = SubResource("key_cap_waiting")
+KeyCapWaiting/styles/pressed = SubResource("key_cap_waiting")
 NoteButton/base_type = &"Button"
 NoteButton/colors/font_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
 NoteButton/colors/font_focus_color = Color(0.6745098, 0.19607843, 0.19607843, 1)

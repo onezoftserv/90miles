@@ -4,6 +4,8 @@ extends Control
 ## then press the new one. An input another action has is swapped with it (KeyBinds), so nothing is
 ## left without a key. Each change is saved and applied at once. It opens over the Controles card, on
 ## paper from the title and dark inside a run.
+## lo-chiquito: drawn as that card is, a banded row for each action under "Teclado" and "Mando", with
+## every key as a key: the one that waits is pressed down and yellow.
 
 signal closed
 ## A key or a button changed, already saved: the shell writes the input map.
@@ -28,7 +30,11 @@ const WAITING: String = "..."
 ## Whose names the gamepad's buttons go by, in the order of GameSettings.pad_names. The makers' names are
 ## the same in every language.
 const PAD_NAMES: Array[String] = ["Mando: automático", "Xbox", "PlayStation", "Nintendo"]
-const CELL_WIDTH: float = 120.0
+## lo-chiquito: a column of keys, the narrowest key, and how a key looks standing and waiting.
+const CELL_WIDTH: float = 96.0
+const KEY_WIDTH: float = 26.0
+const KEY_CAP: StringName = &"KeyCap"
+const KEY_CAP_WAITING: StringName = &"KeyCapWaiting"
 
 var settings: GameSettings = null
 ## The action waiting for its new input ("" for none), and whether it waits for a key or a button.
@@ -38,7 +44,12 @@ var waiting_keyboard: bool = true
 var key_buttons: Dictionary[StringName, Button] = {}
 var pad_buttons: Dictionary[StringName, Button] = {}
 
-@onready var list: VBoxContainer = %List
+# The words' room from the band's left end.
+var _row_room: StyleBoxEmpty = StyleBoxEmpty.new()
+
+@onready var list: GridContainer = %List
+@onready var heads: HBoxContainer = %Heads
+@onready var scroll: ScrollContainer = %Scroll
 @onready var hint: Label = %Hint
 @onready var names_picker: OptionButton = %PadNames
 @onready var reset_button: Button = %Reset
@@ -53,6 +64,20 @@ func _ready() -> void:
 		_keep())
 	reset_button.pressed.connect(reset)
 	back_button.pressed.connect(closed.emit)
+	_row_room.content_margin_left = ControlsCard.BAND_OUT
+	list.draw.connect(_draw_bands)
+	list.sort_children.connect(list.queue_redraw)
+	for word: String in [ControlsCard.KEYBOARD_HEADING, ControlsCard.GAMEPAD_HEADING]:
+		var head := Label.new()
+		head.text = word
+		head.theme_type_variation = ControlsCard.HEADS
+		head.custom_minimum_size.x = CELL_WIDTH
+		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		heads.add_child(head)
+	# The headings stay over their columns beside the scroll bar the rows leave room for.
+	var beside := Control.new()
+	beside.custom_minimum_size.x = scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	heads.add_child(beside)
 
 
 ## Shows `source`'s keys and keeps every change in it. `solo_run`: no row played only with others.
@@ -68,34 +93,54 @@ func ask(source: GameSettings, solo_run: bool = false) -> void:
 
 
 func _add_row(action: StringName) -> void:
-	var row := HBoxContainer.new()
 	var label := Label.new()
 	label.text = LABELS[action]
 	label.theme_type_variation = &"PanelLabel"
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	key_buttons[action] = _add_button(row, action, true)
+	label.add_theme_stylebox_override(&"normal", _row_room)
+	list.add_child(label)
+	key_buttons[action] = _add_button(action, true)
 	if KeyBinds.PAD_ACTIONS.has(action):
-		pad_buttons[action] = _add_button(row, action, false)
+		pad_buttons[action] = _add_button(action, false)
 	else:
-		var space := Control.new()
-		space.custom_minimum_size.x = CELL_WIDTH
-		row.add_child(space)
-	list.add_child(row)
+		var none := Label.new()
+		none.text = ControlsCard.NO_BUTTON
+		none.theme_type_variation = ControlsCard.HEADS
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		list.add_child(none)
 
 
-func _add_button(row: HBoxContainer, action: StringName, keyboard: bool) -> Button:
+func _add_button(action: StringName, keyboard: bool) -> Button:
+	var cell := CenterContainer.new()
+	cell.custom_minimum_size.x = CELL_WIDTH
 	var button := Button.new()
-	button.custom_minimum_size.x = CELL_WIDTH
+	button.theme_type_variation = KEY_CAP
+	button.custom_minimum_size.x = KEY_WIDTH
 	# A key's name is what it prints, in no language.
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.pressed.connect(wait_for.bind(action, keyboard))
-	row.add_child(button)
+	cell.add_child(button)
+	list.add_child(cell)
 	return button
+
+
+# Every other row on a band, as on the Controles card.
+func _draw_bands() -> void:
+	var band: Color = list.get_theme_color(&"band")
+	for i: int in range(0, list.get_child_count(), list.columns * 2):
+		var top: float = INF
+		var end: float = 0.0
+		for column: int in list.columns:
+			var cell := list.get_child(i + column) as Control
+			top = minf(top, cell.position.y)
+			end = maxf(end, cell.position.y + cell.size.y)
+		list.draw_rect(Rect2(0.0, top - 1.0, list.size.x, end - top + 2.0), band)
 
 
 ## Names every key and button as the settings have them.
 func refresh() -> void:
+	for button: Button in key_buttons.values() + pad_buttons.values():
+		button.theme_type_variation = KEY_CAP
 	for action: StringName in key_buttons:
 		var code: String = KeyBinds.code_for(settings.keys, action, true)
 		key_buttons[action].text = ControlsCard.key_word(int(code.substr(1)) as Key)
@@ -113,6 +158,7 @@ func wait_for(action: StringName, keyboard: bool) -> void:
 	waiting = action
 	waiting_keyboard = keyboard
 	_button().text = WAITING
+	_button().theme_type_variation = KEY_CAP_WAITING
 	hint.text = Habla.t(ASK_KEY if keyboard else ASK_PAD) % Habla.t(LABELS[action])
 
 

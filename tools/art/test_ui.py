@@ -61,6 +61,8 @@ class RealKit(UiBase):
             "window_alert": (10, 10),
             **{name: (11, 11) for name in MENU_PICTURES},
             "boat_chip_outline": (9, 7), "title_raft": (160, 44), "app_icon": (64, 64),
+            "key_cap": (9, 12), "key_cap_hover": (9, 12), "key_cap_waiting": (9, 12),
+            "note_scrap": (20, 9), "note_pencil": (8, 8),
         }
         self.assertEqual(set(sizes), set(self.images))
         for name, size in sizes.items():
@@ -68,7 +70,7 @@ class RealKit(UiBase):
 
     def test_outer_corners_transparent(self):
         for name, image in self.images.items():
-            if name in ("arrow_down", "digits_3x5", "goal_mark") + MENU_PICTURES or name.startswith("ramp_"):
+            if name in ("arrow_down", "digits_3x5", "goal_mark", "note_pencil") + MENU_PICTURES or name.startswith("ramp_"):
                 continue
             w, h = image.width, image.height
             corners = [(0, 0), (w - 1, 0)] + ([] if name == "tab_dark" else [(0, h - 1), (w - 1, h - 1)])

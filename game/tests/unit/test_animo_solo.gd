@@ -262,3 +262,26 @@ func test_solo_the_dead_and_the_downed_see_nothing() -> void:
 	assert_true(view.seeing())
 	me.meters.dead = true
 	assert_false(view.seeing())
+
+
+# lo-chiquito: the figure is a person of the crowd, never one with a name, and it is a node of the HUD.
+func test_solo_the_figure_is_a_person_nobody_knows() -> void:
+	me.meters.morale = 10.0
+	_run(STEP_S)
+	var figure := _slot_of(Aparecidos.Kind.WORLD)
+	now_s = figure.start_s
+	_watch(1.0)
+	assert_true(view.figure.visible)
+	assert_eq(view.figure.texture, view.figure_of(figure.slot))
+	var feet: Vector2 = view.figure.position + Vector2(16.0, AparecidosView.WATER_ROW if view.on_water() else AparecidosView.FEET_ROW)
+	assert_eq(feet, view._hud_point(me, view.anchor()), "it stands at its anchor")
+	now_s = figure.end_s
+	_watch(1.0)
+	if view.shown() == null:
+		assert_false(view.figure.visible, "and goes with it")
+	assert_gt(view.tuning.figure_looks.size(), 1)
+	for id: StringName in view.tuning.figure_looks:
+		assert_not_null(NpcLookData.frame_of(id), "%s is a look" % id)
+		assert_false(GameState.content.has_entry(&"npcs", id), "%s is nobody with a name" % id)
+	for tones: PackedColorArray in [view.tuning.figure_tones, view.tuning.water_tones]:
+		assert_eq(tones.size(), AparecidosView.TONES.size())

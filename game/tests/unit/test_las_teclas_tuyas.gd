@@ -220,3 +220,26 @@ func test_in_a_solo_run_the_strip_and_the_window() -> void:
 	await _key(KEY_ESCAPE, false)
 	assert_null(card.keys_screen, "Esc closes the window")
 	assert_eq(menu.view, card, "and leaves Controles open")
+
+
+# lo-chiquito: the window is drawn as the Controles card is.
+func test_each_key_is_a_key_under_its_heading_and_the_one_that_waits_is_down() -> void:
+	await _open_shell()
+	var screen := await _open_keys()
+	await wait_process_frames(2)
+	var run: Button = screen.key_buttons[&"run"]
+	var pad: Button = screen.pad_buttons[&"run"]
+	assert_eq([run.theme_type_variation, pad.theme_type_variation], [KeysScreen.KEY_CAP, KeysScreen.KEY_CAP])
+	for pair: Array in [[screen.heads.get_child(1), run], [screen.heads.get_child(2), pad]]:
+		var head := pair[0] as Label
+		assert_almost_eq(head.get_global_rect().get_center().x, (pair[1] as Button).get_global_rect().get_center().x, 1.0, "%s stands over its keys" % head.text)
+	assert_eq(screen.list.get_child_count() % screen.list.columns, 0, "whole rows")
+	run.pressed.emit()
+	assert_eq(run.theme_type_variation, KeysScreen.KEY_CAP_WAITING)
+	await _key(KEY_ESCAPE, true)
+	await _key(KEY_ESCAPE, false)
+	assert_eq(run.theme_type_variation, KeysScreen.KEY_CAP, "up again")
+	for action: StringName in screen.key_buttons:
+		var button: Button = screen.key_buttons[action]
+		assert_gte(button.size.x, HudStyle.text_px(button.text), "%s shows its key whole" % action)
+		assert_lte(button.size.x, KeysScreen.CELL_WIDTH, "%s keeps to its column" % action)
