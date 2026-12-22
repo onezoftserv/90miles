@@ -1184,7 +1184,7 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 ## taught, and (los-puntos) the boost ranks it bought. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
 ## keepsakes once; like the background, the message goes through the session. A message after its
 ## run ended finds no body and is dropped.
-func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray(), known: Dictionary[StringName, int] = {}) -> void:
+func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray(), known: Dictionary[StringName, int] = {}, heard: PackedInt32Array = PackedInt32Array()) -> void:
 	var names := PackedStringArray()
 	for id: StringName in ids:
 		names.append(String(id))
@@ -1194,12 +1194,12 @@ func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedS
 	for id: StringName in known:
 		people.append(String(id))
 		times.append(known[id])
-	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants, people, times)
+	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants, people, times, heard)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray, people: PackedStringArray, times: PackedInt32Array) -> void:
-	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT or plants.size() > Perfil.MAX_PLANTS:
+func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray, people: PackedStringArray, times: PackedInt32Array, heard: PackedInt32Array) -> void:
+	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT or plants.size() > Perfil.MAX_PLANTS or heard.size() > YaDicho.MAX_LINES:
 		return
 	var holder := body(multiplayer.get_remote_sender_id())
 	if holder == null or _returned.has(multiplayer.get_remote_sender_id()):
@@ -1211,6 +1211,9 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 	# te-conozco: the people the client's profile has met greet them so.
 	if holder.known_by.is_empty():
 		holder.known_by = Conocidos.checked(people, times)
+	# nadie-empieza-de-cero: and start with what the client has not heard.
+	if holder.heard_before.is_empty():
+		holder.heard_before = YaDicho.places(heard)
 	# fruta-roja: the plants the client's profile knows, known to the party (unknown plants only).
 	var keeper := IdentifyKeeper.of(self)
 	if keeper != null:

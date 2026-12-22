@@ -20,6 +20,8 @@ var perfil: Perfil = null
 var run_counts: Dictionary[String, int] = {}
 ## te-conozco: the people who remember that this peer's player met this run.
 var _people: Dictionary[StringName, bool] = {}
+## nadie-empieza-de-cero: the lines people said to this peer's player this run, in the order heard.
+var _heard: PackedStringArray = []
 var _closed: bool = false
 var _body: PlayerBody = null
 
@@ -63,7 +65,8 @@ func bring(body: PlayerBody) -> void:
 	var row: PackedInt32Array = perfil.carried_row()
 	var boosts: PackedStringArray = Puntos.to_list(perfil)
 	var known: Dictionary[StringName, int] = Conocidos.of_profile(perfil)
-	if known.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
+	var heard: PackedInt32Array = YaDicho.row(perfil)
+	if known.is_empty() and heard.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
@@ -73,12 +76,14 @@ func bring(body: PlayerBody) -> void:
 		Puntos.apply(body, Puntos.checked(boosts))
 		# te-conozco: the people this profile has met greet this player so.
 		body.known_by = known
+		# nadie-empieza-de-cero: and start with what this player has not heard.
+		body.heard_before = YaDicho.places(heard)
 		# fruta-roja: the plants this profile knows, known to the party, unsaid.
 		var keeper := IdentifyKeeper.of(session)
 		if keeper != null:
 			keeper.bring(perfil.plants)
 	else:
-		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants, known)
+		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants, known, heard)
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -92,6 +97,13 @@ func met(id: StringName) -> void:
 	if not id.is_empty() and not _people.has(id) and Conocidos.remembers(id):
 		_people[id] = true
 		count(Conocidos.COUNT_KEY % id)
+
+
+## nadie-empieza-de-cero: somebody said `lines` to this peer's player.
+func note_said(lines: Array[StringName]) -> void:
+	for id: StringName in lines:
+		if not _heard.has(String(id)):
+			_heard.append(String(id))
 
 
 ## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its
@@ -138,6 +150,8 @@ func close_run(summary: RunSummary) -> void:
 	_count_landing(summary)
 	for key: String in run_counts:
 		perfil.add_count(key, run_counts[key])
+	# nadie-empieza-de-cero: what people said this run is the last to be said again.
+	perfil.keep_heard(_heard)
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
 		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))

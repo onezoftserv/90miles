@@ -40,6 +40,9 @@ extends RefCounted
 ## la-farera: a talk returns as `offered` the favour whose offer it played, the first favour's on a
 ## first meeting included (`asked` stays the favour asked in turn), and that offer counts as heard, so
 ## what a rule lays for the first favour (Caridad's drums) goes down at its offer too.
+## nadie-empieza-de-cero (npcs-dialogue "Nobody starts over"): a rotating state starts, for each player, at the line they
+## have not heard in the runs before, else at the one heard longest ago; and of the variants of a state with
+## the same priority and the same conditions, the one they have not heard plays (YaDicho).
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
@@ -377,24 +380,35 @@ func _asked_first(actor: PlayerBody) -> QuestData:
 
 ## The entry of state `named` that plays for `actor`: of those whose conditions hold for them, the
 ## one with the highest priority, the first in file order on a tie. An entry with no conditions
-## always holds; with no actor, only those do. Null when the dialogue has no such state.
-func _state(named: StringName, actor: PlayerBody = null) -> DialogueStateData:
+## always holds; with no actor, only those do. Null when the dialogue has no such state. nadie-empieza-de-cero: of
+## the entries tied under the same conditions, the one the player `key` has not heard, or heard longest ago.
+func _state(named: StringName, actor: PlayerBody = null, key: int = 0) -> DialogueStateData:
 	if dialogue == null:
 		return null
 	var best: DialogueStateData = null
 	for state: DialogueStateData in dialogue.states:
-		if state == null or state.state != named or (best != null and state.priority <= best.priority):
+		if state == null or state.state != named or (best != null and state.priority < best.priority):
+			continue
+		if best != null and state.priority == best.priority and not _fresher(state, best, key):
 			continue
 		if state.conditions.is_empty() or (actor != null and ConditionCheck.all_hold(state.conditions, actor)):
 			best = state
 	return best
 
 
+# nadie-empieza-de-cero: whether `state` says to the player `key` what `best` would, in words heard less lately.
+func _fresher(state: DialogueStateData, best: DialogueStateData, key: int) -> bool:
+	if state.lines.is_empty() or best.lines.is_empty() or state.conditions != best.conditions:
+		return false
+	return YaDicho.place_for(key, state.lines[0].id) < YaDicho.place_for(key, best.lines[0].id)
+
+
 # The ids `key` hears from the state `named`: all of a SEQUENCE in order; of a CYCLE the next
-# one for that player; of a RANDOM_ONE one picked from the run seed and their visit.
+# one for that player (nadie-empieza-de-cero: the ones never heard first); of a RANDOM_ONE one picked from the run
+# seed and their visit.
 func _lines_of(named: StringName, key: int, actor: PlayerBody = null) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	var state := _state(named, actor)
+	var state := _state(named, actor, key)
 	if state == null or state.lines.is_empty():
 		return ids
 	if state.pick == DialogueStateData.Pick.SEQUENCE:
@@ -404,8 +418,8 @@ func _lines_of(named: StringName, key: int, actor: PlayerBody = null) -> Array[S
 	var count_key: String = "%s|%d" % [named, key]
 	var visit: int = _visits.get(count_key, 0)
 	_visits[count_key] = visit + 1
-	var at: int = visit
 	if state.pick == DialogueStateData.Pick.RANDOM_ONE:
-		at = absi(hash(Vector3i(run_seed, key, visit)))
-	ids.append(state.lines[at % state.lines.size()].id)
+		ids.append(state.lines[absi(hash(Vector3i(run_seed, key, visit))) % state.lines.size()].id)
+	else:
+		ids.append(YaDicho.in_order(state.lines, key)[visit % state.lines.size()].id)
 	return ids

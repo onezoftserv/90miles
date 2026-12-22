@@ -19,7 +19,7 @@ const PLANTS: StringName = &"plants"
 const KEPT: Dictionary[StringName, Array] = {
 	WALK: [&"islands_reached", &"headings", &"needle_declined"],
 	RECORD: [&"flags", &"creature_counts", &"kills", &"claims"],
-	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"boosts_applied", &"boost_downed_s"],
+	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
@@ -57,7 +57,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Apuntes": [],
 	&"Album": [&"said"],
 	&"Lugares": [],
-	&"Recuerdos": [&"run_counts", &"_people"],
+	&"Recuerdos": [&"run_counts", &"_people", &"_heard"],
 }
 
 ## What is not kept: the nodes, the tables and the panels a run makes again, what each island starts anew,

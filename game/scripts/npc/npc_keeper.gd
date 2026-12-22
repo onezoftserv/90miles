@@ -685,6 +685,7 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 	var recuerdos := RecuerdosKeeper.of(session)
 	if recuerdos != null:
 		recuerdos.met(id)
+		recuerdos.note_said(ids)
 	if first:
 		_note_for = id
 	heard.emit(id, ids, first)

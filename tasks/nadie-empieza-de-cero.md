@@ -1,0 +1,2 @@
+## 7. Milestone E
+- [x] `nadie-empieza-de-cero`: people do not start over every run (2026-12-22). The profile remembers the last 600 lines people said to its player; a rotating list starts at the ones not heard yet, and several ways to say one thing take turns. `tools/text/voices.py` measures the repeats over many runs: before it, 85% of what a player hears from run 5 on was heard in an earlier run.
