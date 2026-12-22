@@ -48,6 +48,8 @@ const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 ## Loaded when the page opens, not preloaded: the page's script names the session, whose scripts
 ## lead back to the run HUD that preloads this menu.
 const LIBRETA_SCENE: String = "res://scenes/shell/libreta_page.tscn"
+## la-invitacion: how a friend gets into a run that is already going, for its host.
+const INVITE_SCENE: String = "res://scenes/shell/invite_screen.tscn"
 ## el-mapa: loaded when the page opens, for the same reason.
 const MAP_SCENE: String = "res://scenes/shell/map_page.tscn"
 ## el-mapa: the key that opens the menu on the map and closes it (M; a gamepad opens "Mapa").
@@ -72,6 +74,7 @@ var _held_before: bool = false
 @onready var resume_button: Button = %Resume
 @onready var libreta_button: Button = %Libreta
 @onready var map_button: Button = %Mapa
+@onready var invite_button: Button = %Invite
 @onready var settings_button: Button = %Settings
 @onready var controls_button: Button = %Controls
 @onready var abandon_button: Button = %Abandon
@@ -84,6 +87,7 @@ func _ready() -> void:
 	resume_button.pressed.connect(resume)
 	libreta_button.pressed.connect(open_libreta)
 	map_button.pressed.connect(open_map)
+	invite_button.pressed.connect(open_invite)
 	settings_button.pressed.connect(open_settings)
 	controls_button.pressed.connect(open_controls)
 	abandon_button.pressed.connect(ask_abandon)
@@ -147,6 +151,8 @@ func open() -> bool:
 	title.text = SOLO_TAB if frozen else COOP_TAB
 	line.text = COOP_LINE
 	line.visible = not frozen
+	var info: NetHostInfo = NetManager.host_info()
+	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
 	visible = true
 	_hold(not frozen)
@@ -208,6 +214,18 @@ func toggle_map() -> bool:
 		return false
 	open_map()
 	return true
+
+
+## la-invitacion: the window about friends in other houses, in the dark run look.
+func open_invite() -> void:
+	var info: NetHostInfo = NetManager.host_info()
+	if info == null:
+		return
+	var screen := (load(INVITE_SCENE) as PackedScene).instantiate() as InviteScreen
+	_open_view(screen, invite_button)
+	MenuLook.to_run(screen)
+	screen.bind(settings, info.port, info.addresses[0] if not info.addresses.is_empty() else "")
+	screen.back_requested.connect(close_view)
 
 
 func open_settings() -> void:

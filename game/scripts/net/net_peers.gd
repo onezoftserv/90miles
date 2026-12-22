@@ -82,10 +82,60 @@ static func is_ip(address: String) -> bool:
 	return address.is_valid_ip_address()
 
 
-## Reads what a player typed or pasted: {address, port, slip}. The port is DEFAULT_PORT unless
+## la-invitacion: what a host sends a friend, address and all; the join screen takes it pasted whole.
+const INVITATION: String = "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
+
+
+## The invitation to join at `spoken` (spoken_address()), with this copy's version.
+static func invitation(spoken: String) -> String:
+	return Habla.t(INVITATION) % [NetVersion.version(), spoken]
+
+
+## la-invitacion: the last whole IPv4 in `text`, with its port when it has one: the address in a pasted
+## invitation, whatever else came with it. "" when there is none.
+static func find_address(text: String) -> String:
+	var found: String = ""
+	var word: String = ""
+	for letter: String in text + " ":
+		if "0123456789.:".contains(letter):
+			word += letter
+			continue
+		word = word.rstrip(".:").lstrip(".:")
+		if word.get_slice(":", 0).count(".") == 3 and is_ip(word.get_slice(":", 0)) and word.count(":") <= 1:
+			found = word
+		word = ""
+	return found
+
+
+## la-invitacion: whether `address` is one that only works inside a house or a private network: the
+## ranges routers hand out, this computer itself, and the one internet companies share among clients.
+static func is_home_address(address: String) -> bool:
+	if not is_ip(address) or address.contains(":"):
+		return false
+	var second: int = address.get_slice(".", 1).to_int()
+	return address.begins_with("192.168.") or address.begins_with("10.") or address.begins_with("127.") \
+			or address.begins_with("169.254.") or (address.begins_with("172.") and second >= 16 and second <= 31) \
+			or (address.begins_with("100.") and second >= 64 and second <= 127)
+
+
+## la-invitacion: whether `address` looks like one of the network this computer is on, given its `own`
+## addresses. Two houses may use the same numbers, so true is no proof.
+static func shares_network(address: String, own: PackedStringArray) -> bool:
+	var parts: int = 3 if address.begins_with("192.168.") else 2
+	for mine: String in own:
+		if mine.split(".").slice(0, parts) == address.split(".").slice(0, parts):
+			return true
+	return false
+
+
+## Reads what a player typed or pasted: {address, port, has_port, slip}. A text with more than an address
+## in it (an invitation) is read for the address it holds. The port is DEFAULT_PORT unless
 ## given; an IPv6 takes one only in brackets ("[fe80::1]:7780"). `slip` is NONE when it can be tried.
 static func read_address(text: String) -> Dictionary:
 	var trimmed := text.strip_edges()
+	if trimmed.contains(" ") or trimmed.contains("\n"):
+		var held: String = find_address(trimmed)
+		trimmed = held if not held.is_empty() else trimmed
 	var address := trimmed
 	var port_text: String = ""
 	var has_port: bool = false
@@ -101,11 +151,11 @@ static func read_address(text: String) -> Dictionary:
 	var port: int = DEFAULT_PORT
 	if has_port:
 		if not port_text.is_valid_int() or port_text.to_int() < 1 or port_text.to_int() > MAX_PORT:
-			return {"address": address, "port": DEFAULT_PORT, "slip": Slip.PORT}
+			return {"address": address, "port": DEFAULT_PORT, "has_port": true, "slip": Slip.PORT}
 		port = port_text.to_int()
 	if address.is_empty():
-		return {"address": "", "port": port, "slip": Slip.BLANK}
-	return {"address": address, "port": port, "slip": Slip.NONE if is_well_formed(address) else Slip.ADDRESS}
+		return {"address": "", "port": port, "has_port": has_port, "slip": Slip.BLANK}
+	return {"address": address, "port": port, "has_port": has_port, "slip": Slip.NONE if is_well_formed(address) else Slip.ADDRESS}
 
 
 ## "address:port", or only the address on DEFAULT_PORT: what a host reads out to a friend, and what

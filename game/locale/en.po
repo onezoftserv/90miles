@@ -58,6 +58,9 @@ msgstr "%s: delete · %s: done"
 msgid "(%d de %d)"
 msgstr "(%d of %d)"
 
+msgid "1. Abre la página de tu router en el navegador (suele ser %s) y abre el puerto UDP %d para %s.\n2. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces."
+msgstr "1. Open your router's page in the browser (usually %s) and forward UDP port %d to %s.\n2. Search the web for \"what is my IP\" and type it here. It changes sometimes."
+
 msgid "A bordo"
 msgstr "Aboard"
 
@@ -181,8 +184,11 @@ msgstr "Controls"
 msgid "Copiada"
 msgstr "Copied"
 
-msgid "Copiar"
-msgstr "Copy"
+msgid "Copiada. Mándasela a tu amigo: la pega entera en «Unirse»."
+msgstr "Copied. Send it to your friend: they paste all of it under \"Join.\""
+
+msgid "Copiar invitación"
+msgstr "Copy invitation"
 
 msgid "Correr"
 msgstr "Run"
@@ -216,6 +222,9 @@ msgstr "Rest, sleep"
 
 msgid "Desconectado"
 msgstr "Disconnected"
+
+msgid "Desde otra casa"
+msgstr "From another house"
 
 msgid "Devuelto"
 msgstr "Sent back"
@@ -256,8 +265,14 @@ msgstr "Join a friend's game with their IP address."
 msgid "Envenenao"
 msgstr "Poisoned"
 
+msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
+msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
+
 msgid "Esa dirección no está bien escrita. Una IP son cuatro números con puntos, como 192.168.1.20."
 msgstr "That address isn't written right. An IP is four numbers with dots, like 192.168.1.20."
+
+msgid "Esa dirección solo sirve dentro de tu casa. Busca «cuál es mi IP»."
+msgstr "That address only works inside your house. Search for \"what is my IP.\""
 
 msgid "Esa la usan los menús. Escoge otra."
 msgstr "The menus use that one. Choose another."
@@ -271,14 +286,14 @@ msgstr "Pick up to %d for the next crossing. Each takes a slot in your bundle."
 msgid "Escoge una y pulsa la nueva. Si otra acción la usa, se cambian."
 msgstr "Choose one and press the new one. If another action uses it, they swap."
 
-msgid "Escribe la IP del anfitrión."
-msgstr "Type the host's IP."
+msgid "Escribe tu IP pública, la que sale al buscar «cuál es mi IP»."
+msgstr "Type your public IP, the one you get by searching for \"what is my IP.\""
 
 msgid "Escribir en pantalla lo que suena"
 msgstr "Show sounds as text"
 
-msgid "Eso vale en la misma red. Por internet, abre el puerto UDP 7777 en tu router y da tu IP pública."
-msgstr "That works on the same network. Over the internet, forward UDP port 7777 on your router and give your public IP."
+msgid "Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego."
+msgstr "That works in the same house. If Windows asks about the network, allow the game."
 
 msgid "Espacio"
 msgstr "Space"
@@ -349,9 +364,6 @@ msgstr "Host a game"
 msgid "IP del anfitrión"
 msgstr "Host IP"
 
-msgid "IP del anfitrión (puerto opcional, :7777)"
-msgstr "Host IP (port optional, :7777)"
-
 msgid "Insolación"
 msgstr "Sunstroke"
 
@@ -361,11 +373,17 @@ msgstr "Interact"
 msgid "Intro"
 msgstr "Enter"
 
+msgid "Invitar"
+msgstr "Invite"
+
 msgid "Islas: %d"
 msgstr "Islands: %d"
 
 msgid "Izquierda"
 msgstr "Left"
+
+msgid "Jugar desde otra casa"
+msgstr "Playing from another house"
 
 msgid "Jugar solo"
 msgstr "Play solo"
@@ -496,6 +514,9 @@ msgstr "Level %d (was %d): you made it, so the sea gets hard again. %s"
 msgid "Nivel %d. %s"
 msgstr "Level %d. %s"
 
+msgid "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
+msgstr "No address has been copied. Copy the invitation the host sent you."
+
 msgid "No se pudo abrir el puerto %d."
 msgstr "Could not open port %d."
 
@@ -549,6 +570,15 @@ msgstr "To join: %s"
 
 msgid "Pausa"
 msgstr "Paused"
+
+msgid "Pega la invitación o escribe la IP"
+msgstr "Paste the invitation or type the IP"
+
+msgid "Pega la invitación o escribe la IP del anfitrión."
+msgstr "Paste the invitation or type the host's IP."
+
+msgid "Pegar"
+msgstr "Paste"
 
 msgid "Peinado %d"
 msgstr "Hairstyle %d"
@@ -646,6 +676,9 @@ msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer t
 msgid "Seguir"
 msgstr "Resume"
 
+msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
+msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
+
 msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
 msgstr "If the game is still open, your body waits for you for %d seconds."
 
@@ -688,6 +721,9 @@ msgstr "Crossings: %d · Made it: %d · Farthest island: %d"
 msgid "Trigueño"
 msgstr "Olive"
 
+msgid "Tu IP pública"
+msgstr "Your public IP"
+
 msgid "Tu nombre, la pantalla, la escala y el volumen."
 msgstr "Your name, the screen, the scale and the volume."
 
@@ -711,6 +747,9 @@ msgstr "Join"
 
 msgid "Usar objeto"
 msgstr "Use item"
+
+msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
+msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
 
 msgid "Vibración del mando"
 msgstr "Controller vibration"
@@ -777,6 +816,9 @@ msgstr "the hurricane"
 
 msgid "el rayo"
 msgstr "the lightning"
+
+msgid "esta computadora"
+msgstr "this computer"
 
 msgid "hambre"
 msgstr "hunger"

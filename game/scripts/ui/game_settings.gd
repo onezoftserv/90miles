@@ -90,6 +90,9 @@ var pad_names: int = 0:
 ## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
 ## leaves this computer.
 var last_address: String = ""
+## la-invitacion: the public address this install's player wrote for friends in other houses, "" before
+## the first. It leaves this computer only inside the invitation they copy.
+var public_address: String = ""
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
@@ -181,6 +184,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var address_value: Variant = config.get_value("play", "last_address", "")
 	if address_value is String and NetPeers.read_address(address_value)["slip"] == NetPeers.Slip.NONE:
 		settings.last_address = address_value
+	var public_value: Variant = config.get_value("play", "public_address", "")
+	if public_value is String:
+		settings.public_address = public_value
 	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
 	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
 	return settings
@@ -218,6 +224,7 @@ func save() -> Error:
 	config.set_value("play", "vibration", vibration)
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("play", "last_address", last_address)
+	config.set_value("play", "public_address", public_address)
 	config.set_value("audio", "volume", volume)
 	for part: StringName in VOLUME_PARTS:
 		config.set_value("audio", part, get(part))
