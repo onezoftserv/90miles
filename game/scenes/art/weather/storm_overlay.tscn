@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/weather/storm_overlay.gd" id="1_storm"]
+[ext_resource type="Script" path="res://scripts/art/rain_plane.gd" id="2_plane"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/rain_drizzle.png" id="3_drizzle"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/wind_litter.png" id="4_litter"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/cloud_edge.png" id="5_edge"]
+
+[sub_resource type="Resource" id="Drizzle"]
+script = ExtResource("2_plane")
+tile = ExtResource("3_drizzle")
+slant = Vector2i(1, 2)
+speed_px_s = 190.0
+
+[node name="StormOverlay" type="Node2D"]
+process_mode = 3
+z_index = 10
+texture_filter = 1
+texture_repeat = 2
+script = ExtResource("1_storm")
+drizzle = SubResource("Drizzle")
+litter = ExtResource("4_litter")
+cloud_edge = ExtResource("5_edge")

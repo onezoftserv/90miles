@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgw0dko1tnowe"
-path="res://.godot/imported/rain.png-4315ed9462aa96f000069cac0933acb8.ctex"
+uid="uid://k68ol24llvxs"
+path="res://.godot/imported/rain_splash.png-24ddf7fc94b2a24a5b529a4b2d868a7f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/fx/rain.png"
-dest_files=["res://.godot/imported/rain.png-4315ed9462aa96f000069cac0933acb8.ctex"]
+source_file="res://assets/art/fx/rain_splash.png"
+dest_files=["res://.godot/imported/rain_splash.png-24ddf7fc94b2a24a5b529a4b2d868a7f.ctex"]
 
 [params]
 

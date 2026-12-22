@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="StormRampTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/storm_ramp_tuning.gd" id="1_ramp"]
+
+[resource]
+script = ExtResource("1_ramp")
+weather_id = &"huracan"
+forecast_strength = 0.0
+warning_from = 0.15
+warning_to = 0.6
+warning_steps = 5
+arrive_s = 15.0
+arrive_from = 0.7
+arrive_to = 1.0
+arrive_steps = 3
+passing_from = 0.6
+passing_steps = 4
+passing_s = 20.0
+veil_color = Color(0.21568627, 0.50196078, 0.42352941, 1)
+veil_alpha = 0.55
+arrive_veil_color = Color(0.16470588, 0.33333333, 0.47058824, 1)
+arrive_veil_alpha = 0.6
+front_px_s = 260.0
+rain_from = 0.65
+rain_alpha = 0.7
+streaks_from = 0.65
+streaks_max = 30
+streak_px = 48.0
+streak_px_s = 520.0
+streak_slant = 5.0
+streak_s = 0.5
+streak_color = Color(1, 1, 1, 0.7)
+litter_max = 10
+litter_kinds = 3
+litter_px_s = 300.0
+wind_side = -1.0
+wind_lead_s = 15.0
+wind_from = 0.0
+wind_to = 0.6
+gust_period_s = 4.8
+gust_px_s = 320.0
+palm_lean_rad = 0.2
+palm_sway_rad = 0.05
+palm_sway_period_s = 1.2
+gust_lean = 0.4
+gust_sheet = Color(0.60784314, 0.67843137, 0.71764706, 0.14)
+flicker_color = Color(0.79607843, 0.85882353, 0.98823529, 0.3)
+shelter_factor = 0.35
+shelter_ease_s = 0.5
