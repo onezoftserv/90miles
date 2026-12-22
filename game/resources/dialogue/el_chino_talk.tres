@@ -1154,8 +1154,193 @@ state = &"join_again"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_join_again_b_1")])
 choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
+[sub_resource type="Resource" id="Line_el_chino_mar_salida_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_salida_1"
+speaker_id = &"el_chino"
+text_es = "Nadie nos vio salir, socio. Eso me preocupa."
+text_en = "Nobody saw us leave, socio. That worries me."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_salida_2"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_salida_2"
+speaker_id = &"el_chino"
+text_es = "Si preguntan, socio, vamos a pescar."
+text_en = "If anybody asks, socio, we're going fishing."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_salida_3"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_salida_3"
+speaker_id = &"el_chino"
+text_es = "Sin dejar estela, socio. Las estelas hablan."
+text_en = "Don't leave a wake, socio. Wakes talk."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_calma_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_calma_1"
+speaker_id = &"el_chino"
+text_es = "'Tá muy tranquilo, socio. Así empieza siempre."
+text_en = "It's too quiet, socio. That's how it always starts."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_calma_2"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_calma_2"
+speaker_id = &"el_chino"
+text_es = "Esa ola ya pasó dos veces, socio."
+text_en = "That wave's been by twice, socio."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_calma_3"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_calma_3"
+speaker_id = &"el_chino"
+text_es = "Ni una rayita de señal, socio. Qué paz."
+text_en = "Not one bar of signal out here, socio. Finally, peace."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_calma_4"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_calma_4"
+speaker_id = &"el_chino"
+text_es = "Habla bajito, socio, que el agua conduce."
+text_en = "Keep it down, socio. Water conducts."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_tiburon_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_tiburon_1"
+speaker_id = &"el_chino"
+text_es = "Eso no era un tiburón, socio. Era un compañero."
+text_en = "That was no shark, socio. That was a comrade."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_tiburon_2"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_tiburon_2"
+speaker_id = &"el_chino"
+text_es = "¿Viste la aleta, socio? Eso es una antena."
+text_en = "See that fin, socio? That's an antenna."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_golpe_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_golpe_1"
+speaker_id = &"el_chino"
+text_es = "Eso fue un aviso, socio. Falta la citación."
+text_en = "That was a warning, socio. The summons comes next."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_golpe_2"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_golpe_2"
+speaker_id = &"el_chino"
+text_es = "Nos la tiraron, socio. No sé quién, pero nos la tiraron."
+text_en = "Somebody sent that, socio. I don't know who, but somebody."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_turbonada_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_turbonada_1"
+speaker_id = &"el_chino"
+text_es = "Es una cortina de humo, socio. Mojá, pero cortina."
+text_en = "It's a smoke screen, socio. A wet one, but still."
+emotion = 5
+slot = &"turbonada"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_tierra_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_tierra_1"
+speaker_id = &"el_chino"
+text_es = "Tierra. Entra sin saludar a nadie, socio."
+text_en = "Land. Go in without saying hi to anybody, socio."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_tierra_2"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_tierra_2"
+speaker_id = &"el_chino"
+text_es = "Ese cayo no sale en mi mapa, socio. Perfecto."
+text_en = "That cay's not on my map, socio. Perfect."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_tierra_3"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_tierra_3"
+speaker_id = &"el_chino"
+text_es = "Primero mira y después pisa, socio."
+text_en = "Look first, socio. Then step."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_yuma_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_yuma_1"
+speaker_id = &"el_chino"
+text_es = "Dicen que ahí la señal es gratis, socio. Qué raro."
+text_en = "They say the signal's free there, socio. Suspicious."
+emotion = 1
+slot = &"yuma"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_borda_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_borda_1"
+speaker_id = &"el_chino"
+text_es = "¡Por ahí no es la salida, socio! ¡Vuelve!"
+text_en = "That's not the way out, socio! Come back!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_borda_2"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_borda_2"
+speaker_id = &"el_chino"
+text_es = "¡Eso fue un empujón, socio! ¡Yo lo vi! ¡Sube!"
+text_en = "That was a shove, socio! I saw it! Climb up!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_agua_1"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_agua_1"
+speaker_id = &"el_chino"
+text_es = "¡Agáchate, socio, que nos ven nadando!"
+text_en = "Get down, socio, they'll see us swimming!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="Line_el_chino_mar_agua_2"]
+script = ExtResource("3_line")
+id = &"el_chino_mar_agua_2"
+speaker_id = &"el_chino"
+text_es = "¡Se me mojó la tarjeta que guardaba, socio!"
+text_en = "The one card I was saving got wet, socio!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="State_mar"]
+script = ExtResource("2_state")
+state = &"mar"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_mar_salida_1"), SubResource("Line_el_chino_mar_salida_2"), SubResource("Line_el_chino_mar_salida_3"), SubResource("Line_el_chino_mar_calma_1"), SubResource("Line_el_chino_mar_calma_2"), SubResource("Line_el_chino_mar_calma_3"), SubResource("Line_el_chino_mar_calma_4"), SubResource("Line_el_chino_mar_tiburon_1"), SubResource("Line_el_chino_mar_tiburon_2"), SubResource("Line_el_chino_mar_golpe_1"), SubResource("Line_el_chino_mar_golpe_2"), SubResource("Line_el_chino_mar_turbonada_1"), SubResource("Line_el_chino_mar_tierra_1"), SubResource("Line_el_chino_mar_tierra_2"), SubResource("Line_el_chino_mar_tierra_3"), SubResource("Line_el_chino_mar_yuma_1"), SubResource("Line_el_chino_mar_borda_1"), SubResource("Line_el_chino_mar_borda_2"), SubResource("Line_el_chino_mar_agua_1"), SubResource("Line_el_chino_mar_agua_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_raices_otra_vez"), SubResource("State_greet_raices_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_raices_otra_vez"), SubResource("State_greet_raices_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"el_chino_talk"

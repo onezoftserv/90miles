@@ -1036,8 +1036,193 @@ state = &"join_again"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_join_again_b_1")])
 choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
+[sub_resource type="Resource" id="Line_yusnavy_mar_salida_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_salida_1"
+speaker_id = &"yusnavy"
+text_es = "¡Play ball, compadre! Sin himno, que vamos tarde."
+text_en = "Play ball, compadre! No anthem, we're running late."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_salida_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_salida_2"
+speaker_id = &"yusnavy"
+text_es = "Sin guante y sin bate, compadre. Como en Las Tunas."
+text_en = "No glove and no bat, compadre. Like in Las Tunas."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_salida_3"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_salida_3"
+speaker_id = &"yusnavy"
+text_es = "Sin señas, compadre. Aquí se rema y ya."
+text_en = "No signs from the dugout, compadre. We just go."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_calma_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_calma_1"
+speaker_id = &"yusnavy"
+text_es = "Entre entradas, compadre. Estira las piernas."
+text_en = "Between innings, compadre. Stretch your legs."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_calma_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_calma_2"
+speaker_id = &"yusnavy"
+text_es = "Dos jonrones y un toque, y 'tamos en la orilla."
+text_en = "Two homers and a bunt, and we're ashore."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_calma_3"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_calma_3"
+speaker_id = &"yusnavy"
+text_es = "Un estadio sin cercas, compadre. Qué peligro."
+text_en = "A ballpark with no fences, compadre. Dangerous."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_calma_4"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_calma_4"
+speaker_id = &"yusnavy"
+text_es = "Me pica el brazo, compadre. Quiere lanzar algo."
+text_en = "My arm itches, compadre. It wants to throw something."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_tiburon_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_tiburon_1"
+speaker_id = &"yusnavy"
+text_es = "Strike uno, compadre. Y seguimos al bate."
+text_en = "Strike one, compadre. We're still at bat."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_tiburon_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_tiburon_2"
+speaker_id = &"yusnavy"
+text_es = "Ese venía a robarse la base. Pa' atrás."
+text_en = "He was trying to steal. Back to first with him."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_golpe_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_golpe_1"
+speaker_id = &"yusnavy"
+text_es = "¡Pelotazo, compadre! Sacúdete, y a primera."
+text_en = "Hit by a pitch, compadre! Shake it off, take your base."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_golpe_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_golpe_2"
+speaker_id = &"yusnavy"
+text_es = "Esa curva no la vi venir, compadre."
+text_en = "Never saw that curve coming, compadre."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_turbonada_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_turbonada_1"
+speaker_id = &"yusnavy"
+text_es = "Terreno mojao, compadre, pero no se suspende."
+text_en = "Wet field, compadre, but nobody's calling the game."
+emotion = 5
+slot = &"turbonada"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_tierra_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_tierra_1"
+speaker_id = &"yusnavy"
+text_es = "¡Base a la vista, compadre! ¡Corre!"
+text_en = "Base in sight, compadre! Run!"
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_tierra_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_tierra_2"
+speaker_id = &"yusnavy"
+text_es = "Base por base, compadre. No te embales."
+text_en = "One base at a time, compadre. Don't get greedy."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_tierra_3"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_tierra_3"
+speaker_id = &"yusnavy"
+text_es = "Ahí 'tá el banco, compadre. A coger aire."
+text_en = "There's the bench, compadre. Catch your breath."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_yuma_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_yuma_1"
+speaker_id = &"yusnavy"
+text_es = "Las Grandes Ligas, compadre. Huele a yerba cortá."
+text_en = "The big leagues, compadre. Smells like cut grass."
+emotion = 1
+slot = &"yuma"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_borda_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_borda_1"
+speaker_id = &"yusnavy"
+text_es = "¡Te sacaron de base, compadre! ¡Regresa!"
+text_en = "They picked you off base, compadre! Get back!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_borda_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_borda_2"
+speaker_id = &"yusnavy"
+text_es = "¡Corre pa' home, compadre! ¡Bueno, nada!"
+text_en = "Run for home, compadre! Okay, swim!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_agua_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_agua_1"
+speaker_id = &"yusnavy"
+text_es = "¡El equipo completo al agua! ¡Mete brazo!"
+text_en = "The whole team's in the water! Use those arms!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="Line_yusnavy_mar_agua_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_mar_agua_2"
+speaker_id = &"yusnavy"
+text_es = "¡Barrida de cabeza, compadre! ¡Hasta la orilla!"
+text_en = "Headfirst slide, compadre! All the way to shore!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="State_mar"]
+script = ExtResource("2_state")
+state = &"mar"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_mar_salida_1"), SubResource("Line_yusnavy_mar_salida_2"), SubResource("Line_yusnavy_mar_salida_3"), SubResource("Line_yusnavy_mar_calma_1"), SubResource("Line_yusnavy_mar_calma_2"), SubResource("Line_yusnavy_mar_calma_3"), SubResource("Line_yusnavy_mar_calma_4"), SubResource("Line_yusnavy_mar_tiburon_1"), SubResource("Line_yusnavy_mar_tiburon_2"), SubResource("Line_yusnavy_mar_golpe_1"), SubResource("Line_yusnavy_mar_golpe_2"), SubResource("Line_yusnavy_mar_turbonada_1"), SubResource("Line_yusnavy_mar_tierra_1"), SubResource("Line_yusnavy_mar_tierra_2"), SubResource("Line_yusnavy_mar_tierra_3"), SubResource("Line_yusnavy_mar_yuma_1"), SubResource("Line_yusnavy_mar_borda_1"), SubResource("Line_yusnavy_mar_borda_2"), SubResource("Line_yusnavy_mar_agua_1"), SubResource("Line_yusnavy_mar_agua_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"yusnavy_talk"

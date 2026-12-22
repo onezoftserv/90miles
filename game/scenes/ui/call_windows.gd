@@ -12,8 +12,11 @@ extends Control
 ## theme variation (VARIATION), not one of RunHud.HUD_PANELS, so the interact prompt never dodges a
 ## call. It reads the speakers' positions and draws; it never writes game state. Quick chat and signs
 ## keep their world speech bubbles.
-## letra-entera: every speaker is on the island, so a player away from it (at sea, or waiting on the
-## next shore) gets no call window, and those on show close as they leave.
+## letra-entera: a player away from the island (at sea, or waiting on the next shore) gets no window of a
+## speaker on it, and those on show close as they leave.
+## se-habla-a-bordo: a companion aboard a crossing is heard by its riders alone (`hears`), and its window
+## goes under the vessel (`place_under`), out to the side it sits on, with the tail up: whatever comes at
+## the riders comes from the north and the sides, and the words never cover it, nor what the prompt says.
 
 enum Side { BOTTOM, TOP, LEFT, RIGHT }
 
@@ -37,6 +40,10 @@ const MIN_S: float = 3.0
 const READ_CHARS_PER_S: float = 15.0
 ## The tail's colour: the window's own dark fill (#222034).
 const TAIL_COLOR: Color = HudStyle.OUTLINE
+## se-habla-a-bordo: how far in from the speaker's middle a window at sea starts.
+const SEA_REACH_PX: float = 8.0
+## The node that draws the companions aboard a crossing (CrossingCompanionsLook), found by its group.
+const SEA_SPEAKERS_GROUP: StringName = &"sea_speakers"
 ## A speaker's top over its origin when its look gives none.
 const DEFAULT_TOP_Y: float = -16.0
 
@@ -90,6 +97,23 @@ func away() -> bool:
 	return session.off_island(local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
 
 
+## se-habla-a-bordo: whether the viewing player hears `speaker`: one aboard a crossing if they ride it, any
+## other while they are on the island.
+func hears(speaker: Node2D) -> bool:
+	var aboard := sea_look_of(speaker)
+	if aboard == null:
+		return not away()
+	if not is_instance_valid(session):
+		return false
+	return aboard.call(&"heard_by", local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
+
+
+## The node that draws `speaker` aboard a crossing, or null for one ashore.
+static func sea_look_of(speaker: Node2D) -> Node:
+	var drawn_by: Node = speaker.get_parent() if is_instance_valid(speaker) else null
+	return drawn_by if drawn_by != null and drawn_by.is_in_group(SEA_SPEAKERS_GROUP) else null
+
+
 ## `text` split into rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
 static func rows(text: String) -> PackedStringArray:
 	return HudStyle.wrap(text, TEXT_PX)
@@ -119,6 +143,21 @@ static func place(anchor: Vector2, size: Vector2, avoid_rects: Array[Rect2], tak
 			spot.y = other.position.y - 1.0 - size.y
 			spot = _inside(spot, size)
 	return Rect2(_clear_spot(spot, size, avoid_rects + taken), size)
+
+
+## se-habla-a-bordo: the window's rect for a speaker at sea whose words start at `anchor` (HUD pixels): under
+## it and out to the `west` or the east, pushed further out past any of `others` it would cover, and up or
+## down past them with no room left on that side.
+static func place_under(anchor: Vector2, size: Vector2, others: Array[Rect2], west: bool) -> Rect2:
+	var from := Vector2(roundf(anchor.x) + SEA_REACH_PX - size.x if west else roundf(anchor.x) - SEA_REACH_PX, roundf(anchor.y) + TAIL_PX)
+	var spot := from
+	for _pass: int in others.size():
+		for other: Rect2 in others:
+			if Rect2(spot, size).intersects(other):
+				spot.x = other.position.x - 1.0 - size.x if west else other.end.x + 1.0
+	if _inside(spot, size) == spot and _is_clear(spot, size, others):
+		return Rect2(spot, size)
+	return Rect2(_clear_spot(_inside(from, size), size, others), size)
 
 
 ## lo-que-se-lee-entero: `spot`, or, when a window of `size` there still covers one of `others` (a second
@@ -169,7 +208,7 @@ static func top_of(speaker: Node2D) -> float:
 
 ## Shows `text` over `speaker`, replacing that speaker's call on show.
 func show_call(speaker: Node2D, text: String) -> void:
-	if speaker == null or text.is_empty() or away():
+	if speaker == null or text.is_empty() or not hears(speaker):
 		return
 	var shown: Shown = null
 	for each: Shown in _calls:
@@ -223,10 +262,9 @@ func side_of(index: int) -> int:
 
 ## Runs the calls' clocks `delta` seconds on and places the windows for this frame.
 func tick(delta: float) -> void:
-	var gone: bool = away()
 	for shown: Shown in _calls.duplicate():
 		shown.left_s -= delta
-		if gone or shown.left_s <= 0.0 or not is_instance_valid(shown.speaker) or not shown.speaker.is_inside_tree():
+		if shown.left_s <= 0.0 or not is_instance_valid(shown.speaker) or not shown.speaker.is_inside_tree() or not hears(shown.speaker):
 			_calls.erase(shown)
 			shown.panel.queue_free()
 			shown.panel.visible = false
@@ -239,10 +277,11 @@ func tick(delta: float) -> void:
 		var size: Vector2 = shown.panel.get_combined_minimum_size()
 		shown.panel.size = size
 		var canvas: Transform2D = shown.speaker.get_global_transform_with_canvas()
-		var top: Vector2 = to_hud.call(canvas * Vector2(0.0, top_of(shown.speaker)))
-		shown.anchor = top.round()
-		shown.rect = place(shown.anchor, size, avoid_rects, taken)
-		shown.side = tail_side(shown.anchor, shown.rect)
+		var aboard := sea_look_of(shown.speaker)
+		var from: Vector2 = aboard.call(&"words_from", shown.speaker) if aboard != null else Vector2(0.0, top_of(shown.speaker))
+		shown.anchor = (to_hud.call(canvas * Vector2(0.0, from.y)) as Vector2).round()
+		shown.rect = place_under(shown.anchor, size, avoid_rects + taken, from.x < 0.0) if aboard != null else place(shown.anchor, size, avoid_rects, taken)
+		shown.side = tail_side(shown.anchor, shown.rect) if aboard == null else Side.TOP
 		shown.panel.position = shown.rect.position
 		taken.append(shown.rect)
 	queue_redraw()
