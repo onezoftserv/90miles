@@ -1,0 +1,86 @@
+{
+ "id": "radio_faena",
+ "about": "What the radio plays while you work: a guaracha in F by an orchestra nobody remembers, on a station that comes and goes.",
+ "bpm": 120,
+ "clave": "2-3",
+ "seed": 71,
+ "room": "sala",
+ "speaker": true,
+ "form": ["A", "B", "M"],
+ "band": {
+  "trumpet": {
+   "db": 0
+  },
+  "clarinet": {
+   "db": -1
+  },
+  "trombone": {
+   "db": -3
+  },
+  "piano": {
+   "play": "piano_montuno",
+   "db": -6,
+   "center": 66,
+   "gate": 0.7
+  },
+  "bass": {
+   "play": "bass_tumbao",
+   "db": 0
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -6.5
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -14
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -7
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_son",
+   "db": -11
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "F | Dm | Gm7 | C7",
+    "F | Dm | Gm7 | C7 F"],
+   "who": ["piano", "bass", "conga", "maracas", "clave"],
+   "lines": {
+    "trumpet": [
+     "C5e F5e re A5e G5e F5e re C5e | D5e F5e re A5e F5q rq | Bb4e D5e re G5e F5e D5e re Bb4e | C5e E5e re G5e E5q rq",
+     "C5e F5e re A5e C6e A5e re F5e | D5e F5e re D5e A4q rq | Bb5e A5e G5e F5e D5e F5e G5q | E5e C5e re E5e F5q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Bb | F | C7 | F",
+    "Bb | F | G7 | C7"],
+   "who": ["piano", "bass", "conga", "maracas", "clave"],
+   "lines": {
+    "clarinet": [
+     "D5q. Bb4e F5q D5q | C5q. A4e F4h | E5q. C5e G4q Bb4q | A4q. C5e F5h",
+     "D5q. F5e Bb5q A5e G5e | A5q. F5e C5h | B4q D5q G5q F5q | E5q. D5e C5q rq"]
+   }
+  },
+  "M": {
+   "chords": [
+    "F | C7 | C7 | F",
+    "F | C7 | C7 | F"],
+   "who": ["piano", "bass", "conga", "maracas", "bell"],
+   "lines": {
+    "trumpet": [
+     "A5+F5e re A5+F5e F5+C5e re A5+F5e C6+A5q | Bb5+G5e re Bb5+G5e G5+E5e re E5+C5e G5+E5q | G5+E5e re G5+E5e Bb5+G5e re G5+E5e E5+C5q | F5+C5e A5+F5e re F5+C5e F5+A4q rq",
+     "A5+F5e re A5+F5e F5+C5e re A5+F5e C6+A5q | Bb5+G5e re Bb5+G5e G5+E5e re E5+C5e G5+E5q | G5+E5e re G5+E5e Bb5+G5e re G5+E5e E5+C5q | F5+C5e A5+F5e re F5+C5e F5+A4q rq"],
+    "trombone": [
+     "rw | rw | rw | rw",
+     "F3q A3q C4h | E4q C4q Bb3h | G3q Bb3q E4h | C4e A3e re C4e F3q rq"]
+   }
+  }
+ }
+}

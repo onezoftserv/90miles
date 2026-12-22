@@ -1,0 +1,69 @@
+{
+ "id": "music_patrol",
+ "about": "The patrol: a parade-ground march in F, very sure of itself, for piccolo, tuba and a snare drum. A trombone at the back is not taking it seriously.",
+ "bpm": 110,
+ "seed": 42,
+ "room": "patio",
+ "form": ["A", "B"],
+ "band": {
+  "piccolo": {
+   "db": -3,
+   "octave": 1
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": -2
+  },
+  "tuba": {
+   "play": "bass_march",
+   "db": -3
+  },
+  "horns": {
+   "voice": "trombone",
+   "play": "march_off",
+   "db": -11,
+   "center": 57,
+   "gate": 0.4
+  },
+  "snare": {
+   "play": "snare_march",
+   "db": -6
+  },
+  "bombo": {
+   "play": "bombo_march",
+   "db": -8
+  },
+  "wood": {
+   "voice": "wood_block",
+   "play": "wood_march",
+   "db": -15
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "F | F | C7 | C7",
+    "C7 | C7 | F | F"],
+   "who": ["tuba", "horns", "snare", "bombo"],
+   "lines": {
+    "piccolo": [
+     "C5q F5e F5e A5e G5e F5q | C5q A4e A4e C5h | E5q E5e F5e G5e F5e E5q | C5q Bb4e Bb4e G4h",
+     "C5q E5e E5e G5e F5e E5q | D5q D5e E5e F5e E5e D5q | C5e D5e E5e F5e G5e A5e Bb5e C6e | F5q re F5e F5q rq"],
+    "wah": [
+     "rw | rh re C4e*0.6 A3q*0.6 | rw | rh re Bb3e*0.6 G3q*0.6",
+     "rw | rw | rw | rh rq F2q"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Dm | A7 | Dm | A7",
+    "Bb | F | G7 | C7"],
+   "who": ["tuba", "horns", "snare", "bombo", "wood"],
+   "lines": {
+    "wah": [
+     "re D4e F4e D4e E4q D4q | re C#4e E4e C#4e A3h | re D4e F4e D4e A4q F4q | G4e F4e E4e D4e C#4h",
+     "D4q. F4e Bb4q A4e G4e | F4q. C4e A3h | B3q D4q F4e E4e D4e B3e | C4q re C4e C4q rq"]
+   }
+  }
+ }
+}
