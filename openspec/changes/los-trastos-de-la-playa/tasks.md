@@ -15,3 +15,10 @@
 
 - [x] 3.1 Tests: sizes beside a person, feet, a solo camp, the staff, a solo board; the painter gives the same bytes and the game holds them
 - [x] 3.2 Every picture looked at in the running game on sand, scrub, rock and water, by day, and the camp at night
+
+## 4. A second pair of eyes
+
+- [x] 4.1 Twenty-four pictures drawn again after a review: the pit and the caches as holes, the plot and its string, the wreck with a hull, the trap's states, the net without noise, the cairn stone by stone, the bench, the catcher, the domino's tiles, the manual's pages, the radio, the arrow, the bundle's rope, the pot's feet, the hammock's trees
+- [x] 4.2 The writing on the buoy and the plate in dark red on white; the flowers adrift as a picture of their own
+- [x] 4.3 The line is grown from the silhouette, so no dark band leaves a nick
+- [x] 4.4 Tests for the holes, the trap's torn side, the writing's contrast and the sights' flowers; captures of the finds by day and by night

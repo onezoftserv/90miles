@@ -18,6 +18,27 @@ A thing that people use, open, read or lie on SHALL be drawn at its size beside 
 - **WHEN** the board and its wake are drawn
 - **THEN** the board they stand on is still two tiles, the picture reaches past both ends, and the ripple and the wake start at the drawn nose and tail
 
+### Requirement: What is dug or pegged out is ground
+A dug pit, a hidden cache and the plot of a thing to be built SHALL be drawn as marks in the ground: decals with no closed outline of their own, while what stands or lies in them (pegs, crossed sticks, a rag, a tied cloth) keeps its line. In a dug pit and in an emptied cache the dark SHALL be the biggest shape, under a lit far wall, and the two SHALL be told apart by shape: the pit as long as a person, the emptied cache smaller, with its sticks and its rag thrown beside it. A solo player sees the same.
+
+#### Scenario: A lone digger tells the two holes apart
+- **GIVEN** one offline player who dug a pit with the shovel-oar and emptied a hidden cache
+- **WHEN** both are drawn
+- **THEN** both show a dark hole flat on the sand, the pit is the wider one, and only the cache has the sticks and the red rag beside it
+
+### Requirement: A state is read first
+The look that says what a thing holds or does SHALL differ from its other looks in the brightest or the darkest shape of the picture, not in a few pixels: bait, a catch and a torn side in the fish trap (the ground shows through a robbed one), whole tiles in the open domino box, the sleeper's head and body under the bed's net, each page laid in the manual. Writing that a player must read SHALL reach 3:1 against its board. What drifts by on the crossing SHALL be drawn as something afloat: flowers thrown on the water lie cut and flat, never as a growing plant.
+
+#### Scenario: A solo player comes back to their trap
+- **GIVEN** one offline player's fish trap
+- **WHEN** it is empty, baited, holds a catch and is robbed
+- **THEN** each look is a frame of its own, and only through the robbed one is the sand seen
+
+#### Scenario: Flowers on the crossing, solo
+- **GIVEN** one offline player on the crossing
+- **WHEN** the flowers drift by
+- **THEN** the picture is three cut flowers lying on the water, not the shore's tuft
+
 ## MODIFIED Requirements
 
 ### Requirement: The solar still is drawn from frames
