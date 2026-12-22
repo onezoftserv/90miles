@@ -21,6 +21,8 @@ signal volume_changed
 signal speech_changed
 ## el-ingles: "Idioma" changed in the run menu's Ajustes.
 signal language_changed
+## las-teclas-tuyas: a key or a button changed in the run menu's Controles.
+signal keys_changed
 
 enum Role {
 	SOLO,
@@ -58,6 +60,9 @@ var settings: GameSettings
 var view: Control = null
 var _opener: Button = null
 var _held_body: PlayerBody = null
+# el-mando-entero: a panel (the crafting list, a talk) already held the player when the menu opened
+# over it, so closing the menu leaves the hold to that panel.
+var _held_before: bool = false
 
 @onready var frame: Control = %Frame
 @onready var title: Label = %Title
@@ -82,6 +87,31 @@ func _ready() -> void:
 	settings_button.pressed.connect(open_settings)
 	controls_button.pressed.connect(open_controls)
 	abandon_button.pressed.connect(ask_abandon)
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+
+
+## el-mando-entero: a solo run stops by itself when the player cannot be playing it: the game's window
+## lost the focus. It waits on the menu until they press "Seguir".
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pause_alone()
+
+
+# The gamepad was unplugged or ran out of battery mid-run.
+func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if not connected:
+		pause_alone()
+
+
+## Opens the menu on a solo run that is going; false when it is not solo, is already stopped, or the
+## run is over. A co-op run never stops, so nothing opens over it.
+func pause_alone() -> bool:
+	if not is_node_ready() or visible or role() != Role.SOLO or get_tree().paused:
+		return false
+	var hud := get_parent() as RunHud
+	if hud != null and hud.screen_shown:
+		return false
+	return open()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -200,6 +230,9 @@ func open_controls() -> void:
 	var card := CONTROLS_SCENE.instantiate() as ControlsCard
 	_open_view(card, controls_button)
 	card.for_run(role() == Role.SOLO)
+	if settings != null:
+		card.offer_keys(settings)
+		card.keys_changed.connect(keys_changed.emit)
 	MenuLook.to_run(card)
 	card.back_requested.connect(close_view)
 
@@ -242,11 +275,12 @@ func _on_abandon_confirmed() -> void:
 # Holds (or lets go of) this peer's player while the menu is open in co-op (run-menu design D2).
 func _hold(on: bool) -> void:
 	if is_instance_valid(_held_body):
-		_held_body.menu_holds_input = false
+		_held_body.menu_holds_input = _held_before
 	_held_body = null
 	if not on or session == null or not is_instance_valid(session):
 		return
 	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
 	if body != null:
+		_held_before = body.menu_holds_input
 		body.menu_holds_input = true
 		_held_body = body
