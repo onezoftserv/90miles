@@ -287,7 +287,6 @@ func test_coming_back_to_the_party_keeps_the_downed_seconds_bought() -> void:
 	saving._arrival["players"][id] = saving._row(body)
 	body.boost_downed_s = 0.0
 	saving._away[id] = true
-	saving._resumed = true
 	# The one body there is here is watched already: a friend's would not be yet.
 	for sig: Signal in [body.meters.last_stand_changed, body.meters.died]:
 		for each: Dictionary in sig.get_connections():
