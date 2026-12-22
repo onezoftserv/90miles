@@ -22,7 +22,7 @@ env:
   GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
 
 jobs:
-  # A pull request that changes documents alone (docs/, openspec/, the Markdown at the top) skips the
+  # A pull request that changes documents alone (docs/, openspec/, tasks/, the Markdown at the top) skips the
   # unit tests and the co-op run: nothing they load has changed. It still gets the job below it. A
   # push to main always runs everything, so main's newest code is tested even when the commit after
   # it only touched documents and replaced its waiting run.
@@ -123,6 +123,12 @@ jobs:
       # tracked WAV under game/assets/audio/ against a fresh render of tools/audio/sounds.json.
       - name: Audio tool tests (Python)
         run: python3 -I -m unittest discover -s tools/audio -p 'test_*.py'
+
+      # Each pull request's entry for TASKS.md sits in a file of its own under tasks/.
+      - name: Task entries
+        run: |
+          python3 -I -m unittest discover -s tools -p 'test_tasks.py'
+          python3 -I tools/tasks.py check
 
       # The unit tests' runner (job `gut` below): offline, standard library only.
       - name: CI tool tests (Python)
@@ -257,7 +263,7 @@ jobs:
           timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
 
       - name: Four players play a whole run
-        run: COOP_PARTY=4 COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2300 tools/net/coop_full_run.sh --seed=1 --deadline=2200
+        run: COOP_PARTY=4 COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2300 tools/net/coop_full_run.sh --seed=1 --deadline=2200 --langs=es,en,es,en
 
       - name: Show the logs
         if: failure()

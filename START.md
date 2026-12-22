@@ -21,7 +21,7 @@ This is the first coding session of 90 Millas. Nothing under `game/` or `backend
 3. Project skeleton (TASKS §2) as an OpenSpec change: `/opsx:propose project-skeleton`. Include the resource scripts from `docs/CONTENT_MANIFEST.md` (CreatureData, ItemData, NpcData, RecipeData, ChainData, SetPieceData, RouteData, TextData, KeepsakeData, BackgroundData), the five autoload stubs, GUT, a smoke test and the CI workflow. Show me the proposal before applying. Run the project through the Godot MCP after applying; it must open and quit clean.
 4. Then start Milestone A (TASKS §3) with `player-movement` as its own change.
 
-Rules: follow `CLAUDE.md`. One OpenSpec change per capability. Run the project after every change and read the errors. Data goes in `.tres` resources, never in scripts. Never copy code from `reference/`. Keep `TASKS.md` ticked as you go. At the end of the session, complete the checklist in `HANDOFF.md` section 7 and commit.
+Rules: follow `CLAUDE.md`. One OpenSpec change per capability. Run the project after every change and read the errors. Data goes in `.tres` resources, never in scripts. Never copy code from `reference/`. Record each change in `tasks/<change>.md` (`tasks/README.md`). At the end of the session, complete the checklist in `HANDOFF.md` section 7 and commit.
 
 ---
 

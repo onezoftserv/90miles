@@ -40,6 +40,8 @@ SWAYING_HAIRS = ("hair_0", "hair_3", "hair_5")
 COMPANION_PARTS = (
     "hair_papo", "hair_dayana", "hair_caridad", "hair_el_chino", "item_flask_papo",
     "hair_yusnavy", "hair_tania", "hair_marisol", "hair_alfredo", "hair_tomas", "hair_yunior",
+    # pelos-ganados: the heads a player wins for Tu pinta.
+    "hair_yarey", "hair_cinta_roja", "hair_gorra_roja", "hair_espendru", "hair_barba",
 )
 ## The layer each part's .tres names, by id prefix (LookPart.Layer: OUTFIT 1, HAIR 2, ITEM 3).
 LAYERS = {"hair_": 2, "item_": 3, "outfit_": 1}

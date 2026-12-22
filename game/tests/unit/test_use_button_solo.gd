@@ -274,10 +274,13 @@ func test_without_a_knife_the_coconut_is_refused_with_a_reason() -> void:
 	assert_eq(_sent(hud), 0, "nothing is sent")
 	assert_eq(me.inventory.count_id(&"coco"), 1, "the coconut stays")
 	assert_eq(me.meters.hunger, 50.0)
-	hud.notice._process(1.8)
-	assert_eq(hud.notice.shown_text(), "Te falta con qué abrir el coco.", "shown for 2 s")
-	hud.notice._process(0.2)
-	assert_eq(hud.notice.shown_text(), "", "gone after 2 s")
+	# el-precio-dicho: 2 s, and a little more for each glyph past 30.
+	var stays_s: float = HudNotice.read_s("Te falta con qué abrir el coco.")
+	assert_between(stays_s, 2.0, 2.1, "about 2 s for a line this short")
+	hud.notice._process(stays_s - 0.2)
+	assert_eq(hud.notice.shown_text(), "Te falta con qué abrir el coco.", "shown for its time")
+	hud.notice._process(0.25)
+	assert_eq(hud.notice.shown_text(), "", "gone after it")
 
 
 func test_solo_without_a_knife_a_thirsty_player_cracks_the_coconut_in_6_s() -> void:

@@ -42,6 +42,7 @@ const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
 const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
 const EXPERIENCIA_SAME: String = "Nivel %d. %s"
 ## los-recuerdos: a keepsake this run opened, one line each under the level.
+const NEW_LOOK: String = "Pa' tu pinta: %s."
 const NEW_KEEPSAKE: String = "Nuevo recuerdo: %s. Escógelo en Recuerdos."
 ## la-herencia: the skills the next run starts with.
 const CARRIED: String = "Lo aprendido se queda: %s."
@@ -267,6 +268,10 @@ func _show_experiencia(shown: RunSummary) -> void:
 		var opened := _libreta_label(Habla.t(NEW_KEEPSAKE) % keepsake_name)
 		opened.set_meta(&"experiencia_text", true)
 		box.add_child(opened)
+	for look_name: String in shown.new_looks:
+		var won := _libreta_label(Habla.t(NEW_LOOK) % look_name)
+		won.set_meta(&"experiencia_text", true)
+		box.add_child(won)
 
 
 func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Label:

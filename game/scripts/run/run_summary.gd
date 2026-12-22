@@ -29,6 +29,8 @@ var experiencia_before: int = -1
 var experiencia_after: int = -1
 ## los-recuerdos: the Spanish names of the keepsakes this run opened on this peer's install.
 var new_keepsakes: Array[String] = []
+## pelos-ganados: the names of the hairs and hats this peer's profile won with this run.
+var new_looks: Array[String] = []
 ## la-herencia: the skill levels the next run starts with ("Pes 1 · Con 2"); "" for none.
 var carried: String = ""
 ## los-puntos: the Experiencia points this run banked on this peer's install, and the bank after.

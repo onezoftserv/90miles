@@ -9,6 +9,14 @@ extends Interactable
 var effects: Array[EffectData] = []
 
 
+## el-precio-dicho: what its prompt says ("[E] Beber agua salobre"); it was a bare key.
+const PROMPT: StringName = &"drink_shore"
+
+
+func _init() -> void:
+	prompt_id = PROMPT
+
+
 func _ready() -> void:
 	interacted.connect(_on_interacted)
 

@@ -10,6 +10,12 @@ signal back_requested
 
 const CONNECTING: String = "Conectando…"
 const FAILED: String = "No se pudo conectar."
+## What to fix in a typed address, by NetPeers.Slip.
+const SLIPS: Dictionary[int, String] = {
+	NetPeers.Slip.BLANK: "Escribe la IP del anfitrión.",
+	NetPeers.Slip.PORT: "El puerto debe ser un número del 1 al 65535.",
+	NetPeers.Slip.ADDRESS: "Esa dirección no está bien escrita. Una IP son cuatro números con puntos, como 192.168.1.20.",
+}
 ## The status line's looks: a failure in cream on a red band, anything else as panel text
 ## (ui-shell "Menu windows"; hud-window-kit design D10).
 const ERROR_STYLE: StringName = &"ErrorLabel"
@@ -23,18 +29,8 @@ const STATUS_STYLE: StringName = &"PanelLabel"
 
 ## {address, port, error}: error is "" when the address can be tried.
 static func parse_address(text: String) -> Dictionary:
-	var trimmed := text.strip_edges()
-	var address := trimmed
-	var port: int = NetPeers.DEFAULT_PORT
-	if trimmed.contains(":"):
-		address = trimmed.get_slice(":", 0).strip_edges()
-		var port_text := trimmed.get_slice(":", 1).strip_edges()
-		if not port_text.is_valid_int() or port_text.to_int() < 1 or port_text.to_int() > NetPeers.MAX_PORT:
-			return {"address": address, "port": port, "error": "El puerto debe ser un número del 1 al 65535."}
-		port = port_text.to_int()
-	if address.is_empty():
-		return {"address": "", "port": port, "error": "Escribe la IP del anfitrión."}
-	return {"address": address, "port": port, "error": ""}
+	var read: Dictionary = NetPeers.read_address(text)
+	return {"address": read["address"], "port": read["port"], "error": SLIPS.get(read["slip"], "")}
 
 
 func _ready() -> void:
@@ -57,6 +53,8 @@ func show_failed(text: String = FAILED) -> void:
 	_show_status(text if not text.is_empty() else FAILED, true)
 	address_field.editable = true
 	connect_button.disabled = false
+	# One press tries again; the field is a step up for another address.
+	connect_button.grab_focus()
 
 
 ## A join from outside the game: the field shows the target's `label` and cannot be edited, and
@@ -65,6 +63,7 @@ func show_connecting(label: String) -> void:
 	address_field.text = label
 	address_field.editable = false
 	connect_button.disabled = true
+	back_button.grab_focus()
 	_show_status(CONNECTING, false)
 
 
@@ -76,7 +75,10 @@ func _try() -> void:
 		_show_status(parsed["error"], true)
 		return
 	_show_status(CONNECTING, false)
+	# What is being tried stays readable, and "Volver" is the one thing left to press.
+	address_field.editable = false
 	connect_button.disabled = true
+	back_button.grab_focus()
 	connect_requested.emit(parsed["address"], parsed["port"])
 
 

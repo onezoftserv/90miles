@@ -8,7 +8,8 @@ extends Node
 ##   PatrolCueTuning.step_fractions the dinghy's synced row (dinghy_t) passes plays that step's cue,
 ##   louder and higher than the last, panned to the side of the viewer the landing is on. The first
 ##   sight of a boat only seeds, so a joiner hears nothing old. PatrolHorizon draws the same steps.
-## - Pisadas: every stride the local player walks, runs, crawls or swims plays a step or a stroke at
+## - Pisadas: every stride the local player walks, runs or crawls plays the step of the ground under
+##   them, one foot and then the other, at the gait's level (los-pasos); every stroke they swim plays at
 ##   the level StepNoise gives the movement, and the NoiseRing at their feet ripples out to its reach.
 ##   A player who keeps still and still gives themselves away (floating near a patrol) ripples every
 ##   `still_ripple_s`. Nothing plays for a player who is dead, downed, captive, dragged or gone.
@@ -38,6 +39,8 @@ var _body: PlayerBody = null
 var _last_px: Vector2 = Vector2.ZERO
 var _stride: float = 0.0
 var _still_s: float = 0.0
+# los-pasos: whether the next step on land falls on the other foot.
+var _other_foot: bool = false
 
 
 func _init() -> void:
@@ -152,7 +155,13 @@ func _step_pisadas(delta: float) -> void:
 
 # One step or stroke: its cue at the movement's level, and the ripple out to its reach.
 func _sound(heard: StepNoise.Heard, water: bool) -> void:
-	_out().play_sfx_at(tuning.water_cue_id if water else tuning.land_cue_id, StepNoise.level_db(heard.loudness, tuning))
+	if water:
+		_out().play_sfx_at(tuning.water_cue_id, StepNoise.level_db(heard.loudness, tuning))
+	else:
+		var ground: DataEnums.Terrain = _body.terrain.terrain_at(_body.cell()) if _body.terrain != null else DataEnums.Terrain.BEACH
+		_out().play_sfx_at(tuning.ground_cue(ground), tuning.ground_level_db(_body.movement_state, _other_foot),
+			0.0, tuning.other_foot_pitch if _other_foot else 1.0)
+		_other_foot = not _other_foot
 	if is_instance_valid(ring):
 		ring.pulse(heard.reach_tiles * TILE_PX)
 

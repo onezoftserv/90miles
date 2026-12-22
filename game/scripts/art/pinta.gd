@@ -4,7 +4,9 @@ extends RefCounted
 ## string, "body:skin:hair" (e.g. "body_woman:1:hair_3"), so it fits a join request and the
 ## player spawner's data. Empty means the slot's own look (art-pass "Four slots, four looks"). The
 ## clothing keeps the slot's colour, so players are still told apart. Drawing only: a pinta never
-## changes the simulation.
+## changes the simulation. pelos-ganados: beside the pack's eight hairs there are heads to win
+## (`LookPart.is_won`): an install offers the ones its profile holds (`Estrenos`, `Perfil.looks`). The host takes any
+## of them from a client, as it takes a keepsake: a profile is its owner's, and a hat changes nothing.
 
 const SEPARATOR: String = ":"
 ## The bodies a player may pick, in the order the picker steps through them.
@@ -17,15 +19,45 @@ const SKIN_NAMES: PackedStringArray = ["Claro", "Trigueño", "Moreno"]
 ## the olive cap (worn by Yusnavy and Tomás, and read as a soldier's colour) stay theirs.
 const HAIRS: Array[StringName] = [&"hair_0", &"hair_1", &"hair_2", &"hair_3", &"hair_4", &"hair_5", &"hair_6", &"hair_7"]
 const HAIR_NAME: String = "Peinado %d"
+## pelos-ganados: the run flag of an item anyone put on this run.
+const WORN_FLAG: String = "puesto_%s"
 ## A pinta is never longer than this (the longest valid one is well under it).
 const MAX_LENGTH: int = 40
+
+# The parts to win, by id in the order they are offered; read once.
+static var _won_parts: Array[LookPart] = []
 
 
 ## `body`, `skin` and `hair` as a pinta string, or "" when any is not on the lists.
 static func make(body: StringName, skin: int, hair: StringName) -> String:
-	if not BODIES.has(body) or skin < 0 or skin >= SKIN_NAMES.size() or not HAIRS.has(hair):
+	if not BODIES.has(body) or skin < 0 or skin >= SKIN_NAMES.size() or not (HAIRS.has(hair) or part_of(hair) != null):
 		return ""
 	return "%s%s%d%s%s" % [body, SEPARATOR, skin, SEPARATOR, hair]
+
+
+## pelos-ganados: every head there is to win, in id order.
+static func won_parts() -> Array[LookPart]:
+	if _won_parts.is_empty():
+		var catalog := ContentCatalog.new(LookComposer.DEFAULT_ROOT, {LookComposer.PARTS: LookPart})
+		for id: StringName in catalog.list_ids(LookComposer.PARTS):
+			var part := catalog.get_entry(LookComposer.PARTS, id) as LookPart
+			if part != null and part.is_won():
+				_won_parts.append(part)
+		_won_parts.sort_custom(func(a: LookPart, b: LookPart) -> bool: return String(a.id) < String(b.id))
+	return _won_parts
+
+
+## The head to win with this id, or null.
+static func part_of(hair: StringName) -> LookPart:
+	for part: LookPart in won_parts():
+		if part.id == hair:
+			return part
+	return null
+
+
+## The run flag that says `item_id` was put on.
+static func worn_flag(item_id: StringName) -> StringName:
+	return StringName(WORN_FLAG % String(item_id))
 
 
 ## `raw` when it is a valid pinta, else "" (the slot's look). The host checks every pinta it is
@@ -74,26 +106,28 @@ static func apply(base: PlayerLookData, pinta: String) -> PlayerLookData:
 	return look
 
 
-## `pinta` with its body (`part` 0), skin (1) or hair (2) stepped by `step` around its list.
-static func stepped(pinta: String, part: int, step: int) -> String:
+## `pinta` with its body (`part` 0), skin (1) or hair (2) stepped by `step` around its list; the hairs
+## are `hairs` (what this install is `offered`). A hair not on it steps as the first one does.
+static func stepped(pinta: String, part: int, step: int, hairs: Array[StringName] = HAIRS) -> String:
 	if checked(pinta).is_empty():
 		return pinta
 	var body: int = BODIES.find(body_of(pinta))
 	var skin: int = skin_of(pinta)
-	var hair: int = HAIRS.find(hair_of(pinta))
+	var hair_id: StringName = hair_of(pinta)
 	match part:
 		0:
 			body = posmod(body + step, BODIES.size())
 		1:
 			skin = posmod(skin + step, SKIN_NAMES.size())
 		2:
-			hair = posmod(hair + step, HAIRS.size())
-	return make(BODIES[body], skin, HAIRS[hair])
+			hair_id = hairs[posmod(maxi(hairs.find(hair_id), 0) + step, hairs.size())]
+	return make(BODIES[body], skin, hair_id)
 
 
 ## The words the picker shows for `pinta`'s body, skin and hair, in this install's language.
 static func words(pinta: String) -> PackedStringArray:
 	if checked(pinta).is_empty():
 		return PackedStringArray(["", "", ""])
-	var hair_word: String = Habla.t(HAIR_NAME) % (HAIRS.find(hair_of(pinta)) + 1)
+	var own := part_of(hair_of(pinta))
+	var hair_word: String = Habla.field(own, "name") if own != null else Habla.t(HAIR_NAME) % (HAIRS.find(hair_of(pinta)) + 1)
 	return PackedStringArray([Habla.t(BODY_NAMES[BODIES.find(body_of(pinta))]), Habla.t(SKIN_NAMES[skin_of(pinta)]), hair_word])

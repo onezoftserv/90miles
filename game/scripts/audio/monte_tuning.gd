@@ -11,6 +11,9 @@ const STANDARD_PATH: String = "res://resources/monte_tuning.tres"
 @export var monte_id: StringName = &"monte"
 @export var lagoon_id: StringName = &"laguna"
 
+## cada-cayo-suena: the beds of single grounds (the mangrove's, the cliff's), beside the three above.
+@export var beds: Array[PlaceBed] = []
+
 @export_group("Listening")
 ## Tiles around the listener that are read (a square of this half-width).
 @export var reach_tiles: int = 12
@@ -85,4 +88,9 @@ func problems() -> PackedStringArray:
 		found.append("each far distance must be beyond its near distance")
 	if surf_far_tiles > float(reach_tiles) or lagoon_far_tiles > float(reach_tiles):
 		found.append("a bed is heard no further than the reach read")
+	for bed: PlaceBed in beds:
+		if bed == null or bed.id == &"" or bed.terrains.is_empty():
+			found.append("a ground's bed needs a loop and a ground")
+		elif bed.far_tiles <= bed.near_tiles or bed.far_tiles > float(reach_tiles):
+			found.append("%s must fade out beyond its near distance and within the reach read" % bed.id)
 	return found

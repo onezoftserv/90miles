@@ -250,7 +250,7 @@ func test_a_join_nobody_answers_says_so_on_the_join_screen() -> void:
 	assert_true(await wait_for_signal(NetManager.join_failed, 3.0), "the watchdog fired")
 	assert_eq(shell.flow, GameShell.Flow.JOIN)
 	assert_eq(shell.screen, join, "the same join screen")
-	assert_eq(join.status.text, "El anfitrión no respondió.")
+	assert_eq(join.status.text, "Nadie respondió en esa dirección. Revisa la IP, que la partida esté abierta y que el cortafuegos del anfitrión deje pasar el juego.")
 	assert_true(join.address_field.editable, "the player can try again")
 	assert_false(join.connect_button.disabled)
 	assert_null(shell.session)

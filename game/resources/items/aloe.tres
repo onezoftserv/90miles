@@ -17,6 +17,12 @@ kind = 5
 target = 1
 status = 1
 
+[sub_resource type="Resource" id="Resource_sting"]
+script = ExtResource("1_effect")
+kind = 5
+target = 1
+status = 6
+
 [sub_resource type="Resource" id="Resource_heal"]
 script = ExtResource("1_effect")
 target = 1
@@ -28,13 +34,13 @@ script = ExtResource("2_use")
 action = 2
 time_s = 1.0
 can_target_others = true
-effects = Array[ExtResource("1_effect")]([SubResource("Resource_sunburn"), SubResource("Resource_bleeding"), SubResource("Resource_heal")])
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_sunburn"), SubResource("Resource_bleeding"), SubResource("Resource_sting"), SubResource("Resource_heal")])
 
 [resource]
 script = ExtResource("3_item")
 sprite = ExtResource("icon_aloe")
-description_es = "La conoce cualquier cubano de más de cuarenta. Corta el sangrado y cierra la herida. Pa' la quemadura también sirve."
-description_en = "Any Cuban over forty knows it. Stops the bleeding and closes the wound. Good for sunburn too."
+description_es = "La conoce cualquier cubano de más de cuarenta. Corta el sangrado y cierra la herida. Pa' la quemadura y la picada también sirve."
+description_en = "Any Cuban over forty knows it. Stops the bleeding and closes the wound. Good for burns and stings too."
 category = 2
 tags = Array[int]([11])
 stack_size = 4

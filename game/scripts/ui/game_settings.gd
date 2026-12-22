@@ -4,6 +4,9 @@ extends RefCounted
 ## scale, pixel filter, volume), in one ConfigFile. Nothing here is synced to other players. Values read from the file are checked; anything malformed falls
 ## back to its default.
 
+## el-mando-entero: F11 switched fullscreen, so an open Ajustes shows it.
+signal fullscreen_switched
+
 const DEFAULT_PATH: String = "user://settings.cfg"
 const DEFAULT_NAME: String = "Balsero"
 const MAX_NAME_LENGTH: int = 16
@@ -49,6 +52,10 @@ var language: String = "es"
 ## recetas-de-oficio: the background this install's player plays (a BackgroundData id), picked on the
 ## oficio screen. Sent to the host when a run starts; the host checks it names a background.
 var background_id: StringName = DEFAULT_BACKGROUND
+## las-teclas-tuyas: the keys and the gamepad buttons this install's player chose (action id -> KeyBinds
+## code); empty for the game's own.
+var keys: Dictionary[StringName, String] = {}
+var pads: Dictionary[StringName, String] = {}
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
@@ -107,7 +114,17 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var volume_value: Variant = config.get_value("audio", "volume", DEFAULT_VOLUME)
 	if volume_value is int and volume_value >= 0 and volume_value <= MAX_VOLUME:
 		settings.volume = volume_value
+	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
+	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
 	return settings
+
+
+static func _section(config: ConfigFile, section: String) -> Dictionary:
+	var found: Dictionary = {}
+	if config.has_section(section):
+		for key: String in config.get_section_keys(section):
+			found[key] = config.get_value(section, key)
+	return found
 
 
 # lo-guardado: a settings file has something in it (it carries no version).
@@ -130,6 +147,10 @@ func save() -> Error:
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
 	config.set_value("player", "pinta", pinta)
+	for action: StringName in keys:
+		config.set_value("keys", action, keys[action])
+	for action: StringName in pads:
+		config.set_value("pad", action, pads[action])
 	var saved := SafeConfig.save(config, path, _is_ours)
 	if saved == OK:
 		identity_stored = true

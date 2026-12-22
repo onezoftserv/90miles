@@ -141,7 +141,8 @@ var _bow_s: Dictionary[int, float] = {}
 ## Host: the peers that have this crossing, so the only ones sent its messages (crossing-late-join).
 var _recipients: Array[int] = []
 var _peers: Array[int] = []
-## Host: el-salvavidas, the riders clinging to a broken raft's inner tubes.
+## el-salvavidas, the riders clinging to a broken raft's inner tubes (every peer since
+## el-que-se-agarra: the play state carries them, for the look).
 var _clinging: Dictionary[int, bool] = {}
 var _states: Dictionary[int, int] = {}
 var _points: Dictionary[int, Interactable] = {}
@@ -1090,6 +1091,7 @@ func play_state() -> Dictionary:
 	play["stove"] = stove.to_array()
 	play["cutter"] = cutter.to_array()
 	play["boss"] = boss_pass
+	play["cling"] = _clinging.keys()
 	return play
 
 
@@ -1111,6 +1113,7 @@ func apply_play(play: Dictionary) -> void:
 	stove.read(play.get("stove"), self)
 	cutter.read(play.get("cutter"))
 	_read_boss(play.get("boss"))
+	_read_clinging(play.get("cling"))
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):
@@ -1343,7 +1346,17 @@ func _grab_wreck() -> void:
 		left -= 1
 
 
-## el-salvavidas: whether `peer` clings to a broken raft's inner tube (host).
+# Clients: who clings now; anyone who is no rider is left out, a malformed list changes nothing.
+func _read_clinging(held: Variant) -> void:
+	if not held is Array:
+		return
+	_clinging.clear()
+	for peer: Variant in held:
+		if peer is int and _peers.has(peer):
+			_clinging[peer] = true
+
+
+## el-salvavidas: whether `peer` clings to a broken raft's inner tube.
 func clinging(peer: int) -> bool:
 	return _clinging.has(peer)
 
@@ -1980,7 +1993,7 @@ func catch_all() -> void:
 	# la-avioneta: the American cutter's own scene.
 	var scene := CaptureScene.of(self)
 	if scene != null:
-		scene.play_next(cutter.tuning.capture_dialogue_id)
+		scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
 	_finish(true)
 
 

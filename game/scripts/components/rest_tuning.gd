@@ -19,11 +19,17 @@ const PATH: String = "res://resources/rest_tuning.tres"
 @export_group("Night")
 ## Lying down at night needs a lit fire within this many tiles, or a roof (a hut cell).
 @export var sleep_fire_radius_tiles: float
-## How many times faster the host's whole simulation runs while everyone on the island sleeps.
+## How many times faster the host's whole simulation runs while everyone on the island rests.
 @export var sleep_rate: float
 ## Seconds of the night (on the clock) a player must have slept for dawn to give the full night's
 ## energy (SurvivalMeters.sleep_night).
 @export var full_night_s: float
+
+@export_group("Waiting for the dark")
+## la-espera: a thirst at or under this refuses the wait and ends it: it is met before it hurts.
+@export var wait_thirst_min: float
+## Tiles from the ready raft within which a player in the sun is told where to wait.
+@export var wait_hint_tiles: float
 
 @export_group("Waking")
 ## A loss of health larger than this in one host step wakes the player.

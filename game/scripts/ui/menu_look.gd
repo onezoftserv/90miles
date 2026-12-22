@@ -22,6 +22,12 @@ static func to_run(root: Node) -> void:
 		_swap(node)
 
 
+## el-mando-entero: a window opened over `panel` keeps the focus: with the arrows or a gamepad it
+## never walks to the buttons behind. `on` false gives them back.
+static func hold_behind(panel: Control, on: bool) -> void:
+	panel.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if on else Control.FOCUS_BEHAVIOR_INHERITED
+
+
 static func _swap(node: Node) -> void:
 	var label := node as Label
 	if label != null:

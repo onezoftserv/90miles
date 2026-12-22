@@ -9,6 +9,8 @@ extends Control
 ## lost (`CaptureScene.confiscation_shown`), the notice row shows "Te quitaron: …" with the items' names
 ## for NOTICE_S. View only: the camera offset is this peer's own and is never synced, and nothing here
 ## writes game state.
+## en-alta-mar: a scene that follows a ram at sea stands before the open sea and the cutter that rammed the
+## vessel (CaptureSea, behind the bars), not the island the crossing left; the camera stays.
 
 const BAR_PX: float = 28.0
 const BAR_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
@@ -37,6 +39,7 @@ var _frame_t: float = 1.0
 var _easing: bool = false
 var _camera: Camera2D = null
 var _text: HudText = HudText.load_default()
+var _sea: CaptureSea = null
 
 
 func _ready() -> void:
@@ -44,6 +47,9 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	position = Vector2.ZERO
 	size = VIEW
+	_sea = CaptureSea.new()
+	_sea.name = &"Sea"
+	add_child(_sea)
 
 
 func _process(delta: float) -> void:
@@ -68,6 +74,8 @@ func tick(delta: float) -> void:
 	bars_in = move_toward(bars_in, goal, delta / SLIDE_S)
 	if _frame_t < 1.0:
 		_frame_t = minf(1.0, _frame_t + delta / FRAME_S)
+	if _sea != null:
+		_sea.show_share(bars_in)
 	# The camera is written only while it eases or the scene is staged; otherwise it is left alone.
 	var camera: Camera2D = _local_camera()
 	if camera != null and (staged or _easing):
@@ -120,8 +128,10 @@ func _on_started() -> void:
 	staged = true
 	if hud != null:
 		hud.set_staged(true)
-	var body: PlayerBody = _local_body()
-	_ease_to(framing_offset(session, body))
+	var at_sea: bool = scene.backdrop != CaptureScene.Backdrop.ISLAND
+	if _sea != null:
+		_sea.cutter = scene.backdrop
+	_ease_to(Vector2.ZERO if at_sea else framing_offset(session, _local_body()))
 
 
 func _on_ended() -> void:

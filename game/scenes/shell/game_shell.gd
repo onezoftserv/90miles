@@ -84,6 +84,8 @@ var rematch: RunRematch
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
 var _run_started_s: float = 0.0
+# el-mando-entero: the fullscreen and scale settings the window was last fitted to.
+var _display_applied: Vector2i = Vector2i(-1, -1)
 ## While the local rider waits on the shore: who is still playing (null outside a run).
 var _wait_label: Label
 var _crossing_rng := RandomNumberGenerator.new()
@@ -137,6 +139,7 @@ func _ready() -> void:
 	apply_speech()
 	apply_language()
 	apply_volume()
+	apply_keys()
 	show_title()
 
 
@@ -145,23 +148,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		settings.fullscreen = not settings.fullscreen
 		settings.save()
 		apply_display()
+		settings.fullscreen_switched.emit()
 		get_viewport().set_input_as_handled()
 
 
 ## Fits the window to the settings: fullscreen, or the largest (or the fixed) whole-number
 ## scale of 640×360 that fits the usable screen. Does nothing on the headless display server.
 func apply_display() -> void:
+	_display_applied = _display_wanted()
 	if DisplayServer.get_name() == "headless":
 		return
 	if settings.fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	# el-mando-entero: below 640×360 the whole-number scale has no size left and cuts the view.
+	DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
 	var screen_index := DisplayServer.window_get_current_screen()
 	var usable := DisplayServer.screen_get_usable_rect(screen_index)
 	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size))
 	DisplayServer.window_set_size(size)
 	DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
+
+
+# What of the settings sizes the window: fullscreen and the scale.
+func _display_wanted() -> Vector2i:
+	return Vector2i(int(settings.fullscreen), settings.ui_scale)
 
 
 ## Nítido: the window enlarges the whole 640×360 picture with nearest filtering. Suave: the root
@@ -215,6 +227,8 @@ func show_credits() -> void:
 ## title with "Controles" focused.
 func show_controls() -> void:
 	var card := _show(CONTROLS_SCENE, Flow.CONTROLS) as ControlsCard
+	card.offer_keys(settings)
+	card.keys_changed.connect(apply_keys)
 	card.back_requested.connect(func() -> void:
 		show_title()
 		(screen as TitleScreen).focus_button(&"Controls"))
@@ -248,13 +262,23 @@ func apply_language() -> void:
 		session.locale = Habla.locale
 
 
+## las-teclas-tuyas: the player's own keys and buttons, in the input map; a run's strip names them at
+## once (every other line reads the map as it draws).
+func apply_keys() -> void:
+	KeyBinds.apply(settings.keys, settings.pads)
+	if hud != null and hud.strip != null:
+		hud.strip.refresh()
+
+
 ## sound-pass "Volume level": the stored volume, on every sound. Ajustes calls it after a change.
 func apply_volume() -> void:
 	AudioManager.set_volume(float(settings.volume) / float(GameSettings.MAX_VOLUME))
 
 
+# el-mando-entero: the pixel filter alone leaves the window as the player sized it.
 func _on_display_changed() -> void:
-	apply_display()
+	if _display_wanted() != _display_applied:
+		apply_display()
 	apply_pixel_filter()
 
 
@@ -298,7 +322,8 @@ func show_lobby(is_host: bool) -> void:
 	if is_host:
 		# How others join comes from the backend: the port opened and, on ENet, the LAN addresses.
 		var info := NetManager.host_info()
-		lobby.set_addresses(info.addresses if info != null else PackedStringArray())
+		if info != null:
+			lobby.set_addresses(info.addresses, info.port)
 		var note: String = NetManager.lobby_note()
 		if not note.is_empty():
 			lobby.note.text = note
@@ -445,6 +470,15 @@ func _refresh_lobby() -> void:
 
 
 func _on_host_lost() -> void:
+	if _joining:
+		# Lost before the lobby or the run showed: a join that failed, said where it was asked.
+		_joining = false
+		_request = null
+		_end_run.call_deferred()
+		if not screen is JoinScreen:
+			show_join()
+		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED))
+		return
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
@@ -641,6 +675,7 @@ func _enter_run() -> void:
 	menu.flashes_changed.connect(apply_flashes)
 	menu.speech_changed.connect(apply_speech)
 	menu.language_changed.connect(apply_language)
+	menu.keys_changed.connect(apply_keys)
 	menu.volume_changed.connect(apply_volume)
 	# sound-pass: this peer's cues; freed with the HUD, which stops every loop when the run ends.
 	var sounds := RunSounds.new()

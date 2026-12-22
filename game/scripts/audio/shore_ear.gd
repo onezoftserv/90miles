@@ -15,6 +15,8 @@ class Reading extends RefCounted:
 	var lagoon_tiles: float = INF
 	## The share (0 to 1) of the tiles within MonteTuning.green_tiles that are growth.
 	var green_share: float = 0.0
+	## cada-cayo-suena: tiles to the nearest ground of each of MonteTuning.beds, INF with none in reach.
+	var bed_tiles: PackedFloat32Array = []
 
 
 ## The reading for a listener on `cell`.
@@ -23,6 +25,8 @@ static func read(terrain: TerrainQuery, cell: Vector2i, tuning: MonteTuning) -> 
 	if terrain == null or tuning == null:
 		return reading
 	var reach: int = maxi(tuning.reach_tiles, 1)
+	reading.bed_tiles.resize(tuning.beds.size())
+	reading.bed_tiles.fill(INF)
 	var pull := Vector2.ZERO
 	var pull_total: float = 0.0
 	var green: int = 0
@@ -36,6 +40,9 @@ static func read(terrain: TerrainQuery, cell: Vector2i, tuning: MonteTuning) -> 
 				counted += 1
 				if tuning.green_terrains.has(kind):
 					green += 1
+			for i: int in tuning.beds.size():
+				if tiles < reading.bed_tiles[i] and tuning.beds[i].terrains.has(kind):
+					reading.bed_tiles[i] = tiles
 			if tuning.sea_terrains.has(kind):
 				reading.sea_tiles = minf(reading.sea_tiles, tiles)
 				if tiles > 0.0:

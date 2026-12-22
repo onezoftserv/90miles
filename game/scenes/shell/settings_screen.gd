@@ -30,6 +30,7 @@ var oficio_screen: OficioScreen = null
 ## la-pinta: the look window while it is open, else null.
 var pinta_screen: PintaScreen = null
 
+@onready var panel: Control = $Panel
 @onready var name_label: Label = %NameLabel
 @onready var name_field: LineEdit = %Name
 @onready var oficio_button: Button = %Oficio
@@ -83,6 +84,13 @@ func bind(source: GameSettings) -> void:
 	soft_speech_box.set_pressed_no_signal(settings.soft_speech)
 	language_picker.select(maxi(Habla.LOCALES.find(settings.language), 0))
 	_show_volume()
+	if not settings.fullscreen_switched.is_connected(_show_fullscreen):
+		settings.fullscreen_switched.connect(_show_fullscreen)
+
+
+# F11 was pressed with Ajustes open.
+func _show_fullscreen() -> void:
+	fullscreen_box.set_pressed_no_signal(settings.fullscreen)
 
 
 ## Inside a run the session already sent the name, so the run menu shows every setting but it
@@ -101,6 +109,7 @@ func open_oficio() -> void:
 		return
 	oficio_screen = (load(OFICIO_SCENE) as PackedScene).instantiate() as OficioScreen
 	add_child(oficio_screen)
+	MenuLook.hold_behind(panel, true)
 	oficio_screen.closed.connect(_on_oficio_closed)
 	oficio_screen.ask(settings)
 
@@ -112,11 +121,13 @@ func open_pinta() -> void:
 		return
 	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	add_child(pinta_screen)
+	MenuLook.hold_behind(panel, true)
 	pinta_screen.closed.connect(_on_pinta_closed)
 	pinta_screen.ask(settings)
 
 
 func _on_pinta_closed() -> void:
+	MenuLook.hold_behind(panel, false)
 	if pinta_screen != null:
 		pinta_screen.queue_free()
 		pinta_screen = null
@@ -124,6 +135,7 @@ func _on_pinta_closed() -> void:
 
 
 func _on_oficio_closed() -> void:
+	MenuLook.hold_behind(panel, false)
 	if oficio_screen != null:
 		oficio_screen.queue_free()
 		oficio_screen = null

@@ -182,6 +182,8 @@ enum Vantage {
 ## el-apagon (island-generation "The resort's generator"): the generator that stands on this POI (the
 ## resort's generator shed), started with a fuel item and lighting a place while it runs; null, none.
 @export var generator: GeneratorData = null
+## cada-cayo-suena: what it sounds like by itself (the buoy's bell), or null. A standing POI's.
+@export var voice: PlaceVoice = null
 ## la-cama (island-generation "A bed in a house"): the bed that stands on this POI (the family's house),
 ## where a player sleeps a whole day and gets up restored; null, none.
 @export var bed: BedData = null

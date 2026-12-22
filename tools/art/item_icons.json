@@ -151,6 +151,10 @@
     {"id": "pelota_firmada", "hand": "pelota_firmada.png"},
     {"id": "casete_son", "hand": "casete_son.png"},
     {"id": "bolsa_de_agua", "hand": "bolsa_de_agua.png"},
-    {"id": "racion_americana", "hand": "racion_americana.png"}
+    {"id": "racion_americana", "hand": "racion_americana.png"},
+    {"id": "libreta_ramon", "hand": "libreta_ramon.png"},
+    {"id": "cuaderno_yunior", "hand": "cuaderno_yunior.png"},
+    {"id": "la_lista", "hand": "la_lista.png"},
+    {"id": "menu_lancha", "hand": "menu_lancha.png"}
   ]
 }

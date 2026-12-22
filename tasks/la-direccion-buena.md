@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `la-direccion-buena` (2026-12-22): every way a join can fail has its own line and a way to try again (a badly written address, a name nobody knows, nobody there in 10 s, another version, a full party, a connection cut before getting in, a taken port); two copies compare versions before anything else; the host's lobby names the one address to give, with "Copiar". Tests `test_la_direccion_buena.gd`

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="TextData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/text_data.gd" id="1_text"]
+[ext_resource type="Script" path="res://scripts/data/text_entry_data.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/libreta_ramon.png" id="icon"]
+
+[sub_resource type="Resource" id="Entry_veinte_brazas"]
+script = ExtResource("2_entry")
+id = &"veinte_brazas"
+heading_es = "Casilla del arroz"
+heading_en = "The box for rice"
+body_es = "Veinte brazas de soga a dos hermanos. Uno quería polea y el otro discutir. Salieron de noche y con marea, como les dije. Me quedaron debiendo dos brazas."
+body_en = "Twenty fathoms of rope to two brothers. One wanted a pulley, the other an argument. They left at night and on the tide, as I told them. They still owe me two fathoms."
+
+[sub_resource type="Resource" id="Entry_el_profesor"]
+script = ExtResource("2_entry")
+id = &"el_profesor"
+heading_es = "Casilla de los frijoles"
+heading_en = "The box for beans"
+body_es = "Doce brazas a un profesor de Geografía. Me explicó la corriente con un mapa. Yo se la expliqué con la mano en el agua. Se llevó las dos explicaciones."
+body_en = "Twelve fathoms to a geography teacher. He explained the current to me with a map. I explained it to him with my hand in the water. He took both explanations along."
+
+[sub_resource type="Resource" id="Entry_la_novia"]
+script = ExtResource("2_entry")
+id = &"la_novia"
+heading_es = "Casilla del jabón"
+heading_en = "The box for soap"
+body_es = "Seis brazas a una muchacha con el vestido de novia en una jaba. Que el novio estaba allá, me dijo. No le cobré. Eso no se cobra."
+body_en = "Six fathoms to a girl with her wedding dress in a jaba. The groom was over there, she told me. I didn't charge her. You don't charge for that."
+
+[sub_resource type="Resource" id="Entry_la_azul"]
+script = ExtResource("2_entry")
+id = &"la_azul"
+heading_es = "Casilla del aceite"
+heading_en = "The box for oil"
+body_es = "Treinta brazas, la mejor que tenía. Balsa azul. La pintamos entre los dos y nos quedó azul hasta el perro. No hay precio apunta'o. No hay fecha de vuelta."
+body_en = "Thirty fathoms, the best I had. Blue raft. We painted it between the two of us and even the dog came out blue. There's no price written down. There's no date of return."
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+
+[resource]
+script = ExtResource("1_text")
+presentation = 0
+pick_mode = 1
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_veinte_brazas"), SubResource("Entry_el_profesor"), SubResource("Entry_la_novia"), SubResource("Entry_la_azul")])
+generation = 0
+sprite = ExtResource("icon")
+description_es = "Una libreta de abastecimiento donde Ramón apuntó, en las casillas del arroz, las balsas a las que les vendió soga. Dice que la leas, que él se la sabe. Se lee una hoja a la vez."
+description_en = "A ration book where Ramón wrote down, in the boxes for rice, the rafts he sold rope to. He says to read it, he knows it by heart. It reads one page at a time."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"libreta_ramon"
+name_es = "La libreta de Ramón"
+name_en = "Ramón's libreta"

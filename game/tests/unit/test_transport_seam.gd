@@ -21,6 +21,7 @@ const NAMES: PackedStringArray = [
 	"NetPeers.create_client",
 	"NetPeers.bound_port",
 	"IP.get_local_addresses",
+	"IP.get_local_interfaces",
 ]
 
 var _patterns: Dictionary[String, RegEx] = {}

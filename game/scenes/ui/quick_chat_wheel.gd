@@ -102,9 +102,11 @@ func _menu_open() -> bool:
 
 
 func _aim_direction() -> Vector2:
-	var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if stick.length() >= DEAD_ZONE:
-		return stick
+	# Any connected gamepad: one plugged in after another is not device 0.
+	for device: int in Input.get_connected_joypads():
+		var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
+		if stick.length() >= DEAD_ZONE:
+			return stick
 	return (get_global_mouse_position() - global_position) / RADIUS_PX
 
 

@@ -1,0 +1,115 @@
+class_name NetVersion
+extends RefCounted
+## net-platform "Versions meet before the session": what one copy of the game tells another the
+## moment their sockets meet, before any of the session's own messages (SceneMultiplayer's
+## authentication step). Two copies play together only when the version, the network messages and
+## the content names are the same; anything else would break half way in, with nothing on screen.
+##
+## The stamp is made of what both sides must agree on by name, never of file bytes, so a copy run
+## from the editor and an exported one of the same version agree. A change of numbers alone (a
+## crab's health) keeps the stamp: the host's numbers rule. Raising config/version tells releases apart.
+
+const VERSION_SETTING: String = "application/config/version"
+## Only the game's own scripts: tests, addons and playgrounds are not in an exported copy.
+const CODE_ROOTS: PackedStringArray = ["res://scenes/", "res://scripts/"]
+const NOT_SHIPPED: String = "res://scenes/dev/"
+## A hello longer than this is not one of ours.
+const MAX_HELLO_BYTES: int = 256
+const MAX_VERSION_CHARS: int = 16
+## How long a socket may stay connected without a hello before it is closed.
+const HELLO_TIMEOUT_S: float = 10.0
+
+static var _stamp: String = ""
+
+
+## This copy's version as the title shows it, without the "v".
+static func version() -> String:
+	return String(ProjectSettings.get_setting(VERSION_SETTING, ""))
+
+
+## This copy's stamp, made once (about a tenth of a second the first time).
+static func stamp() -> String:
+	if _stamp.is_empty():
+		var lines: PackedStringArray = messages()
+		lines.append_array(content_names())
+		_stamp = "\n".join(lines).sha256_text().left(16)
+	return _stamp
+
+
+## The hello sent to the other side.
+static func hello(own_version: String = version(), own_stamp: String = stamp()) -> PackedByteArray:
+	return JSON.stringify({"version": own_version, "stamp": own_stamp}).to_utf8_buffer()
+
+
+## Why the two copies cannot play together, reading the other side's `data`: NONE when they can,
+## VERSION_DIFFERS when the numbers differ, BUILD_DIFFERS when only the contents do (or the hello
+## cannot be read).
+static func compare(data: PackedByteArray) -> NetFailure.Reason:
+	var theirs: Dictionary = _read(data)
+	if theirs.is_empty():
+		return NetFailure.Reason.BUILD_DIFFERS
+	if theirs["version"] != version():
+		return NetFailure.Reason.VERSION_DIFFERS
+	return NetFailure.Reason.NONE if theirs["stamp"] == stamp() else NetFailure.Reason.BUILD_DIFFERS
+
+
+## The version named in the other side's `data`, short enough to show; "?" when there is none.
+static func version_in(data: PackedByteArray) -> String:
+	var theirs: Dictionary = _read(data)
+	var named: String = String(theirs.get("version", "")).left(MAX_VERSION_CHARS)
+	return named if not named.is_empty() else "?"
+
+
+## One line per network message: its script, its name, how many arguments it takes and its rules.
+static func messages() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for row: Dictionary in ProjectSettings.get_global_class_list():
+		var path: String = row["path"]
+		if path.begins_with(NOT_SHIPPED) or not _is_game_code(path):
+			continue
+		var script := load(path) as Script
+		if script == null:
+			continue
+		var rules: Dictionary = script.get_rpc_config()
+		if rules.is_empty():
+			continue
+		var arguments: Dictionary[String, int] = {}
+		for method: Dictionary in script.get_script_method_list():
+			arguments[String(method["name"])] = (method["args"] as Array).size()
+		for message: Variant in rules:
+			var rule: Dictionary = rules[message]
+			lines.append("%s %s %d %d %d" % [row["class"], message, arguments.get(String(message), -1),
+					int(rule.get("rpc_mode", 0)), int(rule.get("transfer_mode", 0))])
+	lines.sort()
+	return lines
+
+
+## One line per content entry (items, creatures, islands...): its type and its name.
+static func content_names() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var catalog: ContentCatalog = GameState.content if GameState.content != null else ContentCatalog.new()
+	for type: StringName in catalog.types():
+		for entry_id: StringName in catalog.list_ids(type):
+			lines.append("%s/%s" % [type, entry_id])
+	lines.sort()
+	return lines
+
+
+static func _is_game_code(path: String) -> bool:
+	for root: String in CODE_ROOTS:
+		if path.begins_with(root):
+			return true
+	return false
+
+
+# {version, stamp}, both text; empty when `data` is not a hello.
+static func _read(data: PackedByteArray) -> Dictionary:
+	if data.is_empty() or data.size() > MAX_HELLO_BYTES:
+		return {}
+	var parser := JSON.new()
+	if parser.parse(data.get_string_from_utf8()) != OK or not parser.data is Dictionary:
+		return {}
+	var said: Dictionary = parser.data
+	if not said.get("version") is String or not said.get("stamp") is String:
+		return {}
+	return {"version": said["version"], "stamp": said["stamp"]}

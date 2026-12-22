@@ -101,6 +101,7 @@ text = "Volumen"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
+focus_neighbor_right = NodePath("../VolumeUp")
 text = "-"
 
 [node name="VolumeValue" type="Label" parent="Panel/Rows/VolumeRow"]
@@ -115,6 +116,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
+focus_neighbor_left = NodePath("../VolumeDown")
 text = "+"
 
 [node name="Back" type="Button" parent="Panel/Rows"]

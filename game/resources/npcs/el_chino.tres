@@ -74,6 +74,7 @@ description_es = "Treinta y cuatro años, del Barrio Chino de La Habana: chino n
 description_en = "Thirty-four, from Havana's Chinatown: he isn't Chinese, the nickname is from grade school. Sold black-market internet cards and knows every slogan, as a joke. Found crouched, hiding from the launch: in the brush of the coast cay or among the mangrove's roots."
 category = 1
 age = 34
+shows_smoke = false
 dialogue_mode = 1
 dialogue_id = &"el_chino_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_coast"), SubResource("Rule_hideout")])
