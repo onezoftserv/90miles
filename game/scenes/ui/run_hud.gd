@@ -224,7 +224,7 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído", "Sin señal" or "" for a teammate, the first that applies.
+## "Muerto", "Desconectado", "Caído", "Sin señal", "Descansa" or "" for a teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
@@ -234,6 +234,9 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 		return "Caído"
 	if silent:
 		return TeammateBlock.SILENT_WORD
+	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
+	if player.rest_state != RestKeeper.State.AWAKE and player.rest_state != RestKeeper.State.DOMINO:
+		return TeammateBlock.RESTING_WORD
 	return ""
 
 

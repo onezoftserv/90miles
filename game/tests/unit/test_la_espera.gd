@@ -208,3 +208,15 @@ func test_solo_on_the_first_island_the_games_own_raft_and_boat() -> void:
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## te-esperan: with exactly 1 player there is nobody to wait for: the hint, the count and the rows are
+## the ones they were.
+func test_alone_nobody_is_waited_for() -> void:
+	await _bare()
+	assert_eq(keeper.hint_text(), "[R] Esperar la noche")
+	keeper.ask_rest()
+	keeper.step(STEP_S)
+	assert_eq(keeper.local_state(), S.WAIT)
+	assert_eq(keeper.waiting_text(), "")
+	assert_false(keeper.party_waits(true))

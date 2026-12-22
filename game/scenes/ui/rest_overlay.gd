@@ -101,7 +101,10 @@ func _draw_zs() -> void:
 ## (the libreta's card, the note label), so two papers never stack on each other; it goes back up
 ## when they leave.
 func _place_line() -> void:
-	var rect := LINE_RECT
+	# te-esperan: a line longer than the strip (a gamepad's button has a long name) grows to both sides.
+	_line_panel.size = LINE_RECT.size
+	var width: float = maxf(LINE_RECT.size.x, _line_panel.get_combined_minimum_size().x)
+	var rect := Rect2(Vector2(floorf(LINE_RECT.get_center().x - width * 0.5), LINE_RECT.position.y), Vector2(width, LINE_RECT.size.y))
 	var own: CoopSession = session if is_instance_valid(session) else CoopSession.of(self)
 	if own != null and is_inside_tree():
 		for node: Node in get_tree().get_nodes_in_group(RunHud.GROUP):
@@ -122,7 +125,7 @@ func _place_line() -> void:
 
 ## Where the line sits now (letra-clara).
 func line_rect() -> Rect2:
-	return Rect2(_line_panel.position, LINE_RECT.size)
+	return Rect2(_line_panel.position, Vector2(_line_panel.size.x, LINE_RECT.size.y))
 
 
 ## Eyes closed: `title`, the party count (may be empty), how to get up, and the hour now (may be
