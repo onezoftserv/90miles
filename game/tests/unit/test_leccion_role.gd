@@ -35,6 +35,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	# As in test_la_leccion.gd: the next island's thread reads the journey, so it ends first.
+	IslandSource.settle()
 	Journey.use(null)
 	rig.after()
 
