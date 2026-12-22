@@ -43,6 +43,9 @@ const RAIN_HINT_KEY: StringName = &"rain_hint"
 const DRY_KEY: StringName = &"thirst_0"
 const STARVED_KEY: StringName = &"hunger_0"
 const HEALTH_KEYS: String = "health_"
+## al-agua (ui-shell "Heat where there is no shade"): added to a line set's key, the set said in its place on
+## an island with no shade at all, where only the sea cools.
+const NO_SHADE_SUFFIX: String = "_no_shade"
 const RAIN_WEATHER_ID: StringName = &"squall"
 const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
@@ -128,6 +131,9 @@ func tick(delta: float) -> void:
 		if spoken.count(key) == 0:
 			spoken = lines
 		var nth: int = voice.said_counts.get(key, 1) - 1
+		var bare: StringName = StringName(key + NO_SHADE_SUFFIX)
+		if spoken.count(bare) > 0 and session.terrain != null and not session.terrain.has_shade():
+			key = bare
 		var line := spoken.line_for(key, pick_seed(player), nth) if spoken.count(key) > 0 else null
 		if line == null:
 			continue

@@ -53,6 +53,15 @@ func is_shaded(cell: Vector2i) -> bool:
 	return is_roofed(cell) or structure_shade.has(cell) or terrain_at(cell) == DataEnums.Terrain.MANGROVE
 
 
+func has_shade() -> bool:
+	if not shaded.is_empty() or not structure_shade.is_empty():
+		return true
+	for cell: Vector2i in cells:
+		if is_shaded(cell):
+			return true
+	return false
+
+
 ## bajo-cubierta: a ship's rooms have a roof with no cell of `shaded`: the ship draws herself.
 func is_roofed(cell: Vector2i) -> bool:
 	return shaded.has(cell) or under_deck(terrain_at(cell))

@@ -1030,7 +1030,8 @@ func refresh_weather() -> void:
 		shown = squall_forecast.hint(locale)
 	if shown.is_empty() and hurricane_watch != null:
 		shown = hurricane_watch.hint(locale)
-	if shown.is_empty() and flood_watch != null:
+	# al-agua: the bar's tide is no news to a player who has left it.
+	if shown.is_empty() and flood_watch != null and not session.off_island(local_peer):
 		shown = flood_watch.hint(locale)
 	if shown.is_empty() and norte_watch != null:
 		shown = norte_watch.hint(locale)

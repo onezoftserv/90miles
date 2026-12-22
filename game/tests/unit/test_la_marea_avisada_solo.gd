@@ -154,3 +154,56 @@ func test_no_other_island_counts_a_tide() -> void:
 	var tuning := TideTuning.standard()
 	assert_eq(tuning.flood_window("", 360.0, "es"), "Marea 6:00")
 	assert_eq(tuning.flood_window("", 0.4, "en"), "Tide 0:01", "a second left until it is over")
+
+
+# al-agua: the last bar has no roof and no shade, so the heat lines there name the water.
+func test_where_there_is_no_shade_the_heat_sends_you_to_the_water() -> void:
+	var shell: GameShell = await _on_the_last_island(&"")
+	assert_not_null(shell)
+	if shell == null:
+		return
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	assert_false(shell.session.terrain.has_shade(), "nothing on the bar gives shade")
+	var voices := shell.hud.meter_voices
+	var body := shell.session.body(1)
+	body.set_physics_process(false)
+	voices.tick(voices.tuning.settle_s + 0.1)
+	watch_signals(voices)
+	body.meters.heat = 60.0
+	voices.tick(0.1)
+	assert_signal_emit_count(voices, "line_spoken", 1)
+	assert_eq(get_signal_parameters(voices, "line_spoken")[1], &"heat_50_no_shade")
+	# The first roof over the bar, and the usual lines are true again.
+	(shell.session.terrain as GridTerrain).set_shaded(Rect2i(0, 0, 1, 1))
+	assert_true(shell.session.terrain.has_shade())
+	var bubble := body.get_node_or_null(^"SpeechBubble")
+	if bubble != null:
+		bubble.free()
+	body.meters.heat = 80.0
+	voices.tick(voices.tuning.cooldown_s)
+	assert_eq(get_signal_parameters(voices, "line_spoken")[1], &"heat_25")
+
+
+func test_every_no_shade_line_names_the_water_and_no_shelter() -> void:
+	var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
+	for key: StringName in [&"heat_50", &"heat_25", &"burnt", &"sunstroke"] as Array[StringName]:
+		var bare := StringName(key + MeterVoices.NO_SHADE_SUFFIX)
+		assert_gt(lines.count(key), 0, "%s is a line set" % key)
+		assert_gt(lines.count(bare), 0, "%s has its own words" % bare)
+		for nth: int in lines.count(bare):
+			var line := lines.line_for(bare, 0, nth)
+			assert_true(line.text_es.contains("agua") or line.text_es.contains("chapuzón"), line.text_es)
+			assert_true(line.text_en.contains("water") or line.text_en.contains("dip"), line.text_en)
+
+
+func test_the_tide_window_stays_behind_with_the_bar() -> void:
+	var shell: GameShell = await _on_the_last_island(&"")
+	assert_not_null(shell)
+	if shell == null:
+		return
+	shell.island.beach_raft(30.0)
+	var keeper := TideKeeper.of(shell.session)
+	keeper.advance_bar(360.0 - keeper.bar_clock_s)
+	assert_true(shell.session.has_left(1), "the tide takes the raft and its lone player")
+	shell.hud.refresh()
+	assert_false(shell.hud.weather_label.text.contains("banco"), "the bar's tide is no news at sea: %s" % shell.hud.weather_label.text)

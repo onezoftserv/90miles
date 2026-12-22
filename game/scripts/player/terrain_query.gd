@@ -26,6 +26,11 @@ func is_shaded(_cell: Vector2i) -> bool:
 	return false
 
 
+## al-agua: whether any cell of the island gives shade (`is_shaded`).
+func has_shade() -> bool:
+	return false
+
+
 ## True under a roof, a tarp or a canopy, which keep the rain off as well as the sun; the shade of a
 ## pit open to the sky is not a roof (la-pala).
 func is_roofed(_cell: Vector2i) -> bool:
