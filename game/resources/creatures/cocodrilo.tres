@@ -80,8 +80,9 @@ hurt_sound_id = &"hit_flesh"
 death_sound_id = &"big_splash"
 state_sound_ids = Dictionary[StringName, StringName]({
 &"RISE": &"croc_rise",
-&"SINK": &"croc_snap",
-&"HOLD": &"big_splash"
+&"RISE>HOLD": &"croc_snap",
+&"RISE>SINK": &"croc_snap",
+&"SINK": &"big_splash"
 })
 state_loop_ids = Dictionary[StringName, StringName]({
 &"HOLD": &"squeeze"

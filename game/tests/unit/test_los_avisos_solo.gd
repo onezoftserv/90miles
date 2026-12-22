@@ -231,6 +231,21 @@ func test_dying_is_heard_and_stops_the_heart() -> void:
 	assert_eq(ear.loops.get(&"last_stand", 0.0), 0.0)
 
 
+func test_a_death_of_the_last_sitting_is_not_mourned_again() -> void:
+	_start()
+	_listen()
+	_run(0.5)
+	# PartySaveKeeper puts it back once the run is on the screen.
+	body.meters.set_block_signals(true)
+	body.meters.dead = true
+	body.meters.set_block_signals(false)
+	_run(ALARMS.settle_s + 1.0)
+	assert_eq(_heard(), NONE)
+	body.meters.dead = false
+	_run(STEP_S)
+	assert_eq(_heard(), [&"back_up"] as Array[StringName], "getting up is news")
+
+
 func test_a_promise_kept_speaks_for_getting_up() -> void:
 	_begin()
 	body.meters.last_stand = true
@@ -379,6 +394,30 @@ func test_favours_friends_animals_and_pages_in_a_run() -> void:
 	npcs.companions.members.erase(&"papo")
 
 
+func test_the_death_that_ends_a_run_is_heard_and_the_tune_answers_it() -> void:
+	var shell := _shell()
+	(shell.screen as TitleScreen).solo_requested.emit()
+	session = shell.session
+	alarms = shell.hud.get_node("AlarmSounds") as AlarmSounds
+	alarms.set_process(false)
+	alarms.out.audio = ear
+	_run(ALARMS.settle_s + 1.0)
+	_heard()
+	watch_signals(AudioManager)
+	# The host's meters tick in the physics frame, and the HUD goes in the same call: nobody looks again.
+	session.body(CoopSession.HOST_ID).meters.dead = true
+	assert_eq(_heard(), [&"died"] as Array[StringName])
+	var card := shell.screen as SummaryScreen
+	assert_not_null(card, "a lone player's death ends the run")
+	assert_signal_not_emitted(AudioManager, "sfx_played", "the bells ring alone")
+	card._process(SummaryScreen.LOST_TUNE_AFTER_S - 0.1)
+	assert_signal_not_emitted(AudioManager, "sfx_played")
+	card._process(0.2)
+	assert_signal_emitted_with_parameters(AudioManager, "sfx_played", [&"lost_tune"])
+	card._process(5.0)
+	assert_signal_emit_count(AudioManager, "sfx_played", 1, "once")
+
+
 # --- menus --------------------------------------------------------------------------------------
 
 func test_buttons_are_heard_without_the_screen_knowing() -> void:
@@ -431,6 +470,16 @@ func test_a_window_of_choices_and_the_map() -> void:
 	assert_eq(_menus_said(), [&"ui_press"] as Array[StringName], "one sound a frame, the one that says most")
 	panel.dismissed.emit()
 	assert_eq(_menus_said(), [&"ui_back"] as Array[StringName])
+	# The key itself: one tick, not the window's old one with it.
+	panel._start(panel.get_parent() as Node2D, 100.0)
+	_menus_said()
+	watch_signals(AudioManager)
+	var down := InputEventAction.new()
+	down.action = HudHoldPanel.DOWN_ACTION
+	down.pressed = true
+	panel._input(down)
+	assert_eq(_menus_said(), [&"ui_move"] as Array[StringName])
+	assert_signal_not_emitted(AudioManager, "sfx_played")
 	panel.free()
 
 

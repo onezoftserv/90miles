@@ -81,6 +81,8 @@ const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Rec
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
+## Seconds the bells of a death ring before a lost run's tune answers them.
+const LOST_TUNE_AFTER_S: float = 2.4
 ## The list's inset grows with its rows up to this height, then scrolls.
 const INSET_CAP_PX: float = 200.0
 
@@ -90,6 +92,8 @@ var summary: RunSummary
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
+# Seconds until a lost run's tune, 0 with none to come.
+var _lost_tune_in_s: float = 0.0
 ## lo-ganado: the profile the run was counted in, for the Recuerdos page; null hides the button.
 var perfil: Perfil = null:
 	set(value):
@@ -181,6 +185,10 @@ func accepts_presses() -> bool:
 
 func _process(delta: float) -> void:
 	step_prizes(delta)
+	if _lost_tune_in_s > 0.0:
+		_lost_tune_in_s -= delta
+		if _lost_tune_in_s <= 0.0:
+			AudioManager.play_sfx(&"lost_tune")
 	if home_button.mouse_filter == Control.MOUSE_FILTER_IGNORE and accepts_presses():
 		_hold_buttons(false)
 	# Wrapped one-liners know their height only once laid out at the inset's width.
@@ -332,7 +340,11 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	summary = shown
 	shown_at_s = clock.call()
 	# el-ambiente: the summary opens on a tune, bright for a landing, falling for a lost run.
-	AudioManager.play_sfx(&"landing_tune" if shown.ending or shown.stayed else &"lost_tune")
+	# A lost run's falls after the bells of whoever died last (AlarmSounds), never over them.
+	if shown.ending or shown.stayed:
+		AudioManager.play_sfx(&"landing_tune")
+	else:
+		_lost_tune_in_s = LOST_TUNE_AFTER_S
 	# la-musica: then the ending's theme, which fades in under the tune and stays until a menu.
 	if AudioManager.bank != null:
 		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)

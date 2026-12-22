@@ -4539,8 +4539,8 @@ pitch_spread = 0.02
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
-caption_es = "Te vieron"
-caption_en = "Boat saw you"
+caption_es = "Dan la alarma"
+caption_en = "Boat on alert"
 
 [sub_resource type="Resource" id="Resource_patrol_calm"]
 script = ExtResource("2_data")

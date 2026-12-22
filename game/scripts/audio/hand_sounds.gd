@@ -8,7 +8,8 @@ extends Node
 ##   setting things down, breaking a tool, losing a hat, and pressing for what will not fit in the bag.
 ## - Anybody going under and coming up for air, lying down to sleep, or lifting, dragging and dropping a heavy find.
 ## - A thing handed over, a branch cut in the mangrove, a flare thrown, a net over an animal, and the dominoes lock.
-## The first sight of anything only seeds. It writes nothing to the session, adds no synced property or RPC and
+## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
+## joins, or goes on with a run, learns how everybody is a moment after seeing them. It writes nothing to the session, adds no synced property or RPC and
 ## draws no random number, so it never changes the simulation, and it works the same solo and offline.
 
 var session: CoopSession = null
@@ -34,6 +35,8 @@ class Held extends RefCounted:
 var _held: Dictionary[int, Held] = {}
 var _moves: Dictionary[int, int] = {}
 var _rests: Dictionary[int, int] = {}
+# Since when each player is here.
+var _seen := ChangeWatch.new()
 # The own bag as last seen: each slot's item and uses, how many fish it held, and what is due to leave it by hand.
 var _slots: Array[Array] = []
 var _fish: int = -1
@@ -71,6 +74,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 	if tuning == null:
 		tuning = HandSoundTuning.standard()
 	out.bind(run_session, peer_id)
+	_seen.settle_s = tuning.settle_s
 	if strip != null:
 		strip.use_sent.connect(_on_use_sent)
 		strip.set_down_sent.connect(_on_set_down)
@@ -99,12 +103,14 @@ func step(delta: float) -> void:
 			continue
 		here[peer] = true
 		_step_hold(peer, body, delta)
+		_seen.observe(peer, 0.0, _now_s)
 		_step_moves(peer, body)
 		_step_rest(peer, body)
 	for marks: Dictionary in [_held, _moves, _rests]:
 		for peer: int in marks.keys():
 			if not here.has(peer):
 				marks.erase(peer)
+	_seen.keep_only(here.keys())
 	_step_bag()
 	_step_press()
 	_step_loads()
@@ -177,7 +183,7 @@ func _step_moves(peer: int, body: PlayerBody) -> void:
 	var now: int = int(body.movement_state)
 	var was: int = _moves.get(peer, now)
 	_moves[peer] = now
-	if now == was or body.left_island:
+	if now == was or body.left_island or not _seen.settled(peer, _now_s):
 		return
 	if now == MovementStep.Move.DIVE:
 		out.place(tuning.dive_id, body.global_position, _of(peer))
@@ -189,7 +195,7 @@ func _step_rest(peer: int, body: PlayerBody) -> void:
 	var now: int = body.rest_state
 	var was: int = _rests.get(peer, now)
 	_rests[peer] = now
-	if was == RestKeeper.State.AWAKE and now != was and now != RestKeeper.State.DOMINO:
+	if was == RestKeeper.State.AWAKE and now != was and now != RestKeeper.State.DOMINO and _seen.settled(peer, _now_s):
 		out.place(tuning.lie_down_id, body.global_position, _of(peer))
 
 
@@ -217,6 +223,8 @@ func _step_bag() -> void:
 		_fished_s = -INF
 		out.play(tuning.landed_id)
 	_fish = fish
+	if _may_leave_whole():
+		_left_hand_s = _now_s
 	var now: Array[Array] = []
 	for slot: InventorySlot in bag.slots:
 		now.append([slot.item_id, slot.uses_left])
@@ -226,6 +234,15 @@ func _step_bag() -> void:
 				out.play(tuning.broke_id)
 				break
 	_slots = now
+
+
+# Whether a tool can go from this player's bag now without wearing out: at a window (the raft's locker, a trade), in
+# the guards' hands, down, dead or overboard.
+func _may_leave_whole() -> bool:
+	if _body.captive or _body.taken or _body.meters.downed or _body.meters.dead or get_tree().get_node_count_in_group(HudHoldPanel.OPEN_GROUP) > 0:
+		return true
+	var crossing: Crossing = Crossing.ridden_by(session, local_peer)
+	return crossing != null and crossing.rider_state(local_peer) == Crossing.Rider.IN_WATER
 
 
 # Whether the tool that was in a slot, on its last use, is nowhere in the bag any more.
@@ -276,6 +293,9 @@ func _step_press() -> void:
 	_pressed = down
 	if not fresh or not is_instance_valid(prompt) or not is_instance_valid(prompt.target):
 		return
+	# What goes into the dug pit is in the pit.
+	if prompt.target.prompt_id_for(_body) == Hueco.PROMPT_PUT:
+		_left_hand_s = _now_s
 	var key: StringName = BagRoom.row_key(prompt.target, _body)
 	if not key.is_empty() and key != BagRoom.SIP_KEY:
 		out.play(tuning.no_room_id)
@@ -378,7 +398,9 @@ func _step_lock() -> void:
 	if _box_open == 0 and open == 1:
 		out.place(tuning.open_id, box.global_position)
 	_box_open = open
-	if _locks.panel == null or not is_instance_valid(_locks.panel):
+	if _locks.panel == null or not is_instance_valid(_locks.panel) or not _locks.panel.is_open():
+		# Opened again it starts from nought: nobody turned it back.
+		_dials.clear()
 		return
 	var dials: PackedInt32Array = _locks.panel.dials
 	if dials != _dials and dials.size() == _dials.size():
@@ -387,7 +409,8 @@ func _step_lock() -> void:
 
 
 func _on_scored(in_place: int, _out_of_place: int) -> void:
-	if _dials.is_empty() or in_place < _dials.size():
+	var dials: int = _locks.panel.dials.size() if is_instance_valid(_locks) and is_instance_valid(_locks.panel) else 0
+	if dials == 0 or in_place < dials:
 		out.play(tuning.wrong_id)
 
 

@@ -29,3 +29,9 @@ A lone player hears the whole hunt, their own handcuffs and their own way out of
 
 - **The colony is a loop next to a place where players stop.** It is a bed (the quietest tier), by day only, and gone 16 tiles away.
 - **The eye's string could wear.** It only plays while something looks at the player, which is when they want to leave.
+
+## What the second reading changed (2026-12-22)
+
+- An arrest of the last sitting is not heard again as the run opens: a player's first two seconds only seed (`settle_s`).
+- The crocodile's jaws close as it bites, on somebody or on nobody. When it lets go there is a splash and no second bite.
+- The patrol boat's alert is written "Dan la alarma": it may have heard a noise or seen smoke, and not you.

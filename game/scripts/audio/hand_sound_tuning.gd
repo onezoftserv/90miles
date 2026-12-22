@@ -56,6 +56,9 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var dial_id: StringName = &"dial_tick"
 @export var wrong_id: StringName = &"lock_wrong"
 @export var open_id: StringName = &"lock_give"
+## Seconds after a player is first seen before a change in them is news: whoever joins a run, or goes on with one,
+## learns how everybody is a moment after seeing them.
+@export var settle_s: float = 2.0
 
 # The row of each prompt id, built on the first ask.
 var _by_prompt: Dictionary[StringName, HoldSound] = {}
@@ -91,6 +94,6 @@ func problems() -> PackedStringArray:
 			if seen.has(id):
 				found.append("%s is listed twice" % id)
 			seen[id] = true
-	if done_within_s <= 0.0 or mate_done_within_s <= 0.0 or landed_within_s <= 0.0 or drag_step_px <= 0.0 or drag_jump_px <= drag_step_px:
+	if done_within_s <= 0.0 or mate_done_within_s <= 0.0 or landed_within_s <= 0.0 or drag_step_px <= 0.0 or drag_jump_px <= drag_step_px or settle_s < 0.0:
 		found.append("its times and steps must be above 0, and a jump longer than a drag's step")
 	return found

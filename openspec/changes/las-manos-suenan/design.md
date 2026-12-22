@@ -29,3 +29,9 @@ A lone player hears their own hands, which is most of this change, with no serve
 
 - **Too much of it.** A hammer that repeats every half second is tier "soft", with four takes and a spread of pitch.
 - **A last sound by guess.** A hold interrupted in its last fifth of a second is heard as finished. The wrong sound once is cheaper than a new message.
+
+## What the second reading changed (2026-12-22)
+
+- Who was already asleep or under water as a player joins does not lie down or dive again: a player's first two seconds only seed (`settle_s`).
+- A tool on its last use that goes into the raft's locker or the dug pit, to the guards, or overboard is not broken. The windows say when they are open (`HudHoldPanel.OPEN_GROUP`); a tool wears in too many places (a swing, a hold, a recipe, a light, the stern line) to ask each.
+- The dominoes lock opened again starts from nought, and nobody turned it back: its dials are only compared while it is open.

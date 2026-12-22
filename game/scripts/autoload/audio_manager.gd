@@ -358,6 +358,12 @@ func _take_ui_voice() -> AudioStreamPlayer:
 		add_child(voice)
 		_ui_voices.append(voice)
 		return voice
+	# One that has finished first, as the run's.
+	for voice: AudioStreamPlayer in _ui_voices:
+		if not voice.playing:
+			_ui_voices.erase(voice)
+			_ui_voices.append(voice)
+			return voice
 	var reused: AudioStreamPlayer = _ui_voices.pop_front()
 	_ui_voices.append(reused)
 	reused.stop()

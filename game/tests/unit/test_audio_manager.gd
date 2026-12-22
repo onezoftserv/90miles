@@ -49,6 +49,27 @@ func test_a_one_shot_plays_and_is_reported() -> void:
 	assert_almost_eq(voice.volume_db, -10.0, 0.001)
 
 
+func test_a_menu_sound_takes_a_voice_that_has_finished_before_one_still_heard() -> void:
+	var voices: Array[AudioStreamPlayer] = []
+	for i: int in AudioBuses.UI_VOICES:
+		manager.play_ui(&"blip")
+		voices.append(manager.last_voice())
+		now_s += 1.0
+	voices[3].stop()
+	manager.play_ui(&"blip")
+	assert_eq(manager.last_voice(), voices[3], "not the oldest, which may still ring")
+
+
+func test_the_bank_finds_an_id_again_after_its_entries_change() -> void:
+	assert_eq(bank.entry(&"bed").id, &"bed")
+	var blip: SoundData = bank.entry(&"blip")
+	bank.entries = [bank.entry(&"bed"), blip]
+	assert_eq(bank.entry(&"bed").id, &"bed")
+	assert_eq(bank.entry(&"blip"), blip)
+	bank.entries = [blip]
+	assert_null(bank.entry(&"bed"))
+
+
 func test_requests_inside_the_repeat_interval_play_once() -> void:
 	manager.play_sfx(&"blip")
 	manager.play_sfx(&"blip")

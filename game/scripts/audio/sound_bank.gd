@@ -95,14 +95,22 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## lo-que-trae-la-mar: the sea lapping at the planks on a crossing by night.
 @export var laps_night_level: float = 1.0
 
+# Where each id was found.
+var _places: Dictionary[StringName, int] = {}
+
 
 ## The entry for `id`, or null (an empty id included).
 func entry(id: StringName) -> SoundData:
 	if id == &"":
 		return null
-	for sound: SoundData in entries:
-		if sound != null and sound.id == id:
-			return sound
+	# Looked up many times a frame: the place found last is looked at first, and it still has to be the one.
+	var at: int = _places.get(id, -1)
+	if at >= 0 and at < entries.size() and entries[at] != null and entries[at].id == id:
+		return entries[at]
+	for index: int in entries.size():
+		if entries[index] != null and entries[index].id == id:
+			_places[id] = index
+			return entries[index]
 	return null
 
 

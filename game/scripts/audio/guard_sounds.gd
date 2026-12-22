@@ -21,7 +21,7 @@ var _body: PlayerBody = null
 var _hidden: bool = false
 var _hidden_s: float = -INF
 # By peer: in a soldier's hands as last seen.
-var _captive: Dictionary[int, bool] = {}
+var _captive := ChangeWatch.new()
 # A chase is on, and the seconds since the last guard who ran after somebody.
 var _chase: bool = false
 var _quiet_s: float = 0.0
@@ -48,6 +48,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if tuning == null:
 		tuning = GuardSoundTuning.standard()
 	out.bind(run_session, peer_id)
+	_captive.settle_s = tuning.settle_s
 	_bound = true
 	step(0.0)
 
@@ -95,23 +96,20 @@ func _step_eye(about: bool) -> void:
 # Whether anybody is in their hands now.
 func _step_captives() -> bool:
 	var any: bool = false
-	var here: Dictionary[int, bool] = {}
+	var here: Array[int] = []
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
 		if not is_instance_valid(body):
 			continue
-		here[peer] = true
+		here.append(peer)
 		var now: bool = body.captive or body.taken
-		var was: bool = _captive.get(peer, now)
-		_captive[peer] = now
 		any = any or now
-		if now and not was:
+		var change: float = _captive.observe(peer, 1.0 if now else 0.0, _now_s)
+		if change > 0.0:
 			out.place(tuning.grab_id, body.global_position)
-		elif was and not now and not body.meters.dead:
+		elif change < 0.0 and not body.meters.dead:
 			out.place(tuning.free_id, body.global_position)
-	for peer: int in _captive.keys():
-		if not here.has(peer):
-			_captive.erase(peer)
+	_captive.keep_only(here)
 	return any
 
 

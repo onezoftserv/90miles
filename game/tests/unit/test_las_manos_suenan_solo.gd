@@ -260,6 +260,39 @@ func _slot_of(id: StringName) -> int:
 	return -1
 
 
+func test_a_tool_put_away_or_taken_on_its_last_use_is_not_broken() -> void:
+	_start()
+	_listen()
+	_run(2.0)
+	var window := HudHoldPanel.new()
+	add_child_autofree(window)
+	window.set_process(false)
+	var tool: ItemData = _tool()
+	body.inventory.add(tool.id, 1, 1)
+	_run(0.1)
+	window._start(body, 100.0)
+	_run(0.5)
+	body.inventory.remove_id(tool.id)
+	_run(0.5)
+	window.close()
+	_run(1.5)
+	assert_eq(_heard(), NONE, "it lies whole in the raft's locker")
+	body.inventory.add(tool.id, 1, 1)
+	_run(0.1)
+	body.set_captive(true)
+	_run(0.1)
+	body.inventory.remove_id(tool.id)
+	_run(0.1)
+	assert_eq(_heard(), NONE, "the guards have it")
+	body.set_captive(false)
+	_run(1.5)
+	body.inventory.add(tool.id, 1, 1)
+	_run(0.1)
+	body.inventory.spend_use(_slot_of(tool.id))
+	_run(0.1)
+	assert_eq(_heard(), [&"tool_break"] as Array[StringName])
+
+
 func test_what_is_used_is_heard_by_what_it_is() -> void:
 	_start()
 	var strip := load("res://scenes/ui/inventory_strip.tscn").instantiate() as InventoryStrip
@@ -298,9 +331,28 @@ func test_a_thing_handed_over_and_a_hat_gone() -> void:
 
 # --- bodies -------------------------------------------------------------------------------------
 
+func test_who_is_asleep_as_you_join_does_not_lie_down_again() -> void:
+	_start()
+	_listen()
+	# The host tells a joiner a moment after the players are on the screen.
+	_run(0.5)
+	body.rest_state = RestKeeper.State.SIESTA
+	body.movement_state = MovementStep.Move.DIVE
+	_run(TUNING.settle_s)
+	assert_eq(_heard(), NONE)
+	body.rest_state = RestKeeper.State.AWAKE
+	body.movement_state = MovementStep.Move.SWIM
+	_run(0.1)
+	assert_eq(_heard(), [&"come_up"] as Array[StringName])
+	body.rest_state = RestKeeper.State.SIESTA
+	_run(0.1)
+	assert_eq(_heard(), [&"lie_down"] as Array[StringName])
+
+
 func test_a_dive_a_breath_and_lying_down() -> void:
 	_start()
 	_listen()
+	_run(TUNING.settle_s)
 	body.movement_state = MovementStep.Move.SWIM
 	_run(0.3)
 	assert_eq(_heard(), NONE)
@@ -400,6 +452,11 @@ func test_solo_the_lock_ticks_refuses_and_gives() -> void:
 	locks.panel.turn(1)
 	hands.step(STEP_S)
 	assert_eq(_heard(), [&"dial_tick"] as Array[StringName])
+	locks.panel.close()
+	hands.step(STEP_S)
+	locks.box().interactable.use(body_here)
+	hands.step(STEP_S)
+	assert_eq(_heard(), NONE, "opened again it starts from nought, and nobody turned it back")
 	var code: PackedInt32Array = locks.code_of(LOCK_ISLAND)
 	var wrong: PackedInt32Array = code.duplicate()
 	wrong[0] = posmod(wrong[0] + 1, DominoCode.FACES)

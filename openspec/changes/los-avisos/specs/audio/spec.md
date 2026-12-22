@@ -20,7 +20,8 @@
 - Two of these warnings SHALL be at least `gap_s` apart, the worst first.
 - Every peer SHALL hear a player fall, die and get up: its own at full level, a teammate's from their side and at no loss for distance. While its own player is on their last stand the loop `last_stand` SHALL be held, and stop as they are up or dead.
 - Every peer SHALL hear `night_near` once as dusk begins.
-- What was so when the run was joined or gone on with SHALL make no sound.
+- What was so when the run was joined or gone on with SHALL make no sound, a death or an arrest of the last sitting among it.
+- The death that ends a run SHALL be heard too, solo and on the host. The tune of a lost run's summary SHALL wait until its bells have rung (`LOST_TUNE_AFTER_S`), never over them.
 
 #### Scenario: Solo, hungry
 - **GIVEN** one offline player

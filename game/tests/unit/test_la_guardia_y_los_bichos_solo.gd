@@ -65,7 +65,7 @@ func before_each() -> void:
 	beasts = shell.hud.get_node("CreatureSounds") as CreatureSounds
 	beasts.set_process(false)
 	beasts.audio = ear
-	_run(STEP_S)
+	_run(GUARDS.settle_s + STEP_S)
 	_heard()
 
 
@@ -189,6 +189,23 @@ func test_caught_and_free_again() -> void:
 	assert_eq(_heard(), [&"guard_free"] as Array[StringName])
 
 
+func test_an_arrest_of_the_last_sitting_is_not_heard_again() -> void:
+	var late := GuardSounds.new()
+	late.out.audio = ear
+	add_child_autofree(late)
+	late.set_process(false)
+	late.bind(session, CoopSession.HOST_ID)
+	# RunSaveKeeper.go_on puts it back once the run is on the screen.
+	body.set_captive(true)
+	late.step(STEP_S)
+	assert_eq(_heard(), NONE)
+	for i: int in roundi((GUARDS.settle_s + STEP_S) / STEP_S):
+		late.step(STEP_S)
+	body.set_captive(false)
+	late.step(STEP_S)
+	assert_eq(_heard(), [&"guard_free"] as Array[StringName], "but its end is")
+
+
 # --- the animals --------------------------------------------------------------------------------
 
 func test_a_shark_is_heard_as_its_fin_rises_and_as_it_strikes() -> void:
@@ -208,13 +225,19 @@ func test_a_crocodile_rises_snaps_and_squeezes() -> void:
 	_run(STEP_S)
 	_state(croc, &"HOLD")
 	_run(STEP_S)
-	assert_eq(_heard(), [&"croc_rise", &"big_splash"] as Array[StringName])
+	assert_eq(_heard(), [&"croc_rise", &"croc_snap"] as Array[StringName], "its jaws close on somebody")
 	assert_gt(ear.loops.get(&"squeeze", 0.0), 0.0, "its grip lasts")
 	assert_gt(ear.pans.get(&"squeeze", 0.0), 0.0, "from its side")
 	_state(croc, &"SINK")
 	_run(STEP_S)
-	assert_eq(_heard(), [&"croc_snap"] as Array[StringName])
+	assert_eq(_heard(), [&"big_splash"] as Array[StringName], "it lets go and is gone: no second bite")
 	assert_eq(ear.loops.get(&"squeeze", 0.0), 0.0)
+	_state(croc, &"RISE")
+	_run(STEP_S)
+	_heard()
+	_state(croc, &"SINK")
+	_run(STEP_S)
+	assert_eq(_heard(), [&"croc_snap"] as Array[StringName], "and on nobody, when they were quick")
 
 
 func test_the_raid_marches_nearer() -> void:

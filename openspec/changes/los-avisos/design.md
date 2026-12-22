@@ -7,7 +7,7 @@
 - **D1 One listener for every menu.** `MenuSounds` hooks each button, slider, window and paper as it enters the tree (`SceneTree.node_added`). The other way, a line in each of some thirty screens, is thirty places to forget. A button that is not a plain press says so by its node name in `menu_sounds.tres`.
 - **D2 One sound a frame.** A press that opens the map is a press, a highlight and a paper. Only the one that says most is heard, and none when the screen already plays its own (`spoken_for`).
 - **D3 The highlight ticks only for a hand.** A screen that opens with its first button lit, or a list that rebuilds, moves the focus by itself. It is heard only within 0.12 s of a key, a stick or the mouse.
-- **D4 The menus have their own voices.** The solo pause freezes the run's sounds, and the pause menu is where most presses of a run are. Three voices that are never frozen.
+- **D4 The menus have their own voices.** The solo pause freezes the run's sounds, and the pause menu is where most presses of a run are. Six voices that are never frozen: a long prize is not cut by the four short ones after it.
 - **D5 Warnings wait their turn.** Hunger and tiredness often reach the red together, after a night. Two at once are noise, so they are said 1.4 s apart, the worst first: health, breath, sun, hunger, tiredness.
 - **D6 A warning arms again only once things are well.** Low at 25, armed again over 35. A bite of coconut and a minute of work would otherwise ring it all afternoon.
 - **D7 A teammate down has no distance.** Every other sound of the world comes from a place and fades. This one is for running, so it is loud wherever they are, and its side says which way.
@@ -32,3 +32,9 @@ A lone player hears every menu, meter, wound, prize and piece of news, offline, 
 
 - **A new button that opens something with its own sound is heard twice.** Only one sound a frame plays, and a named row silences it.
 - **Too much good news at once** (a feat, a page and a skill in one blow). The page is dropped; the others are short, and rare enough to earn it.
+
+## What the second reading changed (2026-12-22)
+
+- **The death that ends a run was never heard**: the HUD, and this listener in it, goes in the same call. It is played from `SurvivalMeters.died`, at once. The summary's trombone waits for the bells and then answers them: the sad thing first, then the joke.
+- A friend who falls out of hearing is heard from the middle no more: the side is told at any distance.
+- The windows ticked twice as their highlight moved: once for themselves and once for the menus. Theirs is gone.

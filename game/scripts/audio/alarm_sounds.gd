@@ -29,7 +29,7 @@ var out := CueOut.new()
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
 
 # By peer: how each player was last seen.
-var _standing: Dictionary[int, int] = {}
+var _standing := ChangeWatch.new()
 var _body: PlayerBody = null
 var _practica: Practica = null
 var _oficio: Oficio = null
@@ -76,6 +76,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if tuning == null:
 		tuning = AlarmSoundTuning.standard()
 	out.bind(run_session, peer_id)
+	_standing.settle_s = tuning.settle_s
 	_hunger = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_health = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_energy = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
@@ -212,32 +213,44 @@ func _on_learned(_recipe_id: StringName) -> void:
 # --- the party ------------------------------------------------------------------------------------
 
 func _step_party() -> void:
-	var here: Dictionary[int, bool] = {}
+	var here: Array[int] = []
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
 		if not is_instance_valid(body):
 			continue
-		here[peer] = true
+		here.append(peer)
 		var meters: SurvivalMeters = body.meters
+		if not meters.died.is_connected(_on_died):
+			meters.died.connect(_on_died.bind(peer))
 		var now: int = Standing.DEAD if meters.dead else (Standing.DOWN if meters.downed or meters.last_stand else Standing.UP)
-		var was: int = _standing.get(peer, now)
-		_standing[peer] = now
-		if now == was:
-			continue
-		var own: bool = peer == local_peer
-		var side: float = 0.0 if own else out.side_of(body.global_position)
-		match now:
-			Standing.DOWN:
-				if was == Standing.UP:
-					out.play(tuning.self_down_id if own else tuning.mate_down_id, 0.0, side)
-			Standing.DEAD:
-				out.play(tuning.died_id, 0.0 if own else tuning.mate_db, side)
-			Standing.UP:
-				if not own or _now_s - _promise_s > PROMISE_S:
-					out.play(tuning.up_id, 0.0 if own else tuning.mate_db, side)
-	for peer: int in _standing.keys():
-		if not here.has(peer):
-			_standing.erase(peer)
+		_tell_standing(peer, body, now)
+	_standing.keep_only(here)
+
+
+# What `peer`'s player is `now`, told if it is news: a run gone on with, or a friend whose first news comes a moment
+# after them, only says how things stand.
+func _tell_standing(peer: int, body: PlayerBody, now: int) -> void:
+	var change: int = roundi(_standing.observe(peer, now, _now_s))
+	if change == 0:
+		return
+	var own: bool = peer == local_peer
+	var side: float = 0.0 if own else out.bearing(body.global_position)
+	match now:
+		Standing.DOWN:
+			if change > 0:
+				out.play(tuning.self_down_id if own else tuning.mate_down_id, 0.0, side)
+		Standing.DEAD:
+			out.play(tuning.died_id, 0.0 if own else tuning.mate_db, side)
+		Standing.UP:
+			if not own or _now_s - _promise_s > PROMISE_S:
+				out.play(tuning.up_id, 0.0 if own else tuning.mate_db, side)
+
+
+# At once, and not on the next look: the death that ends a run takes the HUD with it, and this listener too.
+func _on_died(peer: int) -> void:
+	var body: PlayerBody = session.body(peer) if is_instance_valid(session) else null
+	if is_instance_valid(body):
+		_tell_standing(peer, body, Standing.DEAD)
 
 
 func _step_companions() -> void:

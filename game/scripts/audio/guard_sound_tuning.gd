@@ -23,6 +23,10 @@ const STANDARD_PATH: String = "res://resources/guard_sounds.tres"
 @export var grab_id: StringName = &"guard_grab"
 @export var free_id: StringName = &"guard_free"
 
+## Seconds after a player is first seen before a change in them is news: whoever joins a run, or goes on with one,
+## learns how everybody is a moment after seeing them.
+@export var settle_s: float = 2.0
+
 
 static func standard() -> GuardSoundTuning:
 	return load(STANDARD_PATH) as GuardSoundTuning
@@ -31,6 +35,6 @@ static func standard() -> GuardSoundTuning:
 ## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	if hidden_gap_s < 0.0 or lost_after_s <= 0.0:
+	if hidden_gap_s < 0.0 or lost_after_s <= 0.0 or settle_s < 0.0:
 		found.append("its times must be above 0")
 	return found
