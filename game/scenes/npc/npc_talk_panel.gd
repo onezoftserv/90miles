@@ -135,6 +135,18 @@ func is_open() -> bool:
 	return _open
 
 
+## la-gente-tambien: the NPC whose words are coming out now (their body moves its hands): none once the line
+## is all said, and none for the narrator's lines and the player's own.
+func talking_id() -> StringName:
+	if not _open or _npc == null or _index < 0 or _index >= _lines.size() or revealed_chars() >= _text.text.length():
+		return &""
+	var said_by: StringName = _lines[_index].speaker_id
+	if said_by.is_empty() or said_by == _npc.id:
+		return _npc.id
+	var other: NpcData = voice_of(_lines[_index], _npc)
+	return other.id if other != _npc else &""
+
+
 ## The speaker's name, the line on show and its id; "" while closed.
 func shown_name() -> String:
 	return _name.text if _open else ""

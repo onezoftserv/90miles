@@ -1364,6 +1364,7 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 	var body := body_of(id)
 	if npc_talk == null or npc_talk.dialogue == null or body == null:
 		return
+	body.called.emit(StringName(state_name))
 	for state: DialogueStateData in npc_talk.dialogue.states:
 		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
 			var line: DialogueLineData = state.lines[index % state.lines.size()]

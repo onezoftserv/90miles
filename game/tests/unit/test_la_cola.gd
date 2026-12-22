@@ -131,7 +131,15 @@ func test_solo_asking_who_is_last_waits_on_the_clock_and_pays_at_the_well() -> v
 	assert_eq(site.choice_id, &"pedir_el_ultimo")
 	assert_eq(_cups(), 2)
 	assert_almost_eq(body.meters.morale, 50.0, 1.0, "waiting costs nothing but the time")
-	assert_false((site.look as SetPiecePeople).visible, "the queue went")
+	# la-gente-tambien: they walk off with their jugs, one after the other, before one's eyes.
+	var people := site.look as SetPiecePeople
+	assert_true(people.visible, "on their way")
+	assert_gte(people.leaving_s, 0.0)
+	for i: int in 80:
+		people.step(0.1)
+		for figure: BalseroMate in people.figures:
+			figure.step(0.1)
+	assert_false(people.visible, "the queue went")
 	assert_true(_well().enabled, "and the well is free")
 	assert_true(shell.session.run_record.has_flag(&"set_piece:la_cola:pedir_el_ultimo"))
 

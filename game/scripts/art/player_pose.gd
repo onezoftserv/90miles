@@ -33,8 +33,11 @@ const MIN_PACE: float = 0.4
 static func pick(movement: MovementStep.Move, stealth: MovementStep.Stealth, downed: bool, dead: bool, moving: bool, seat: Seat = Seat.NONE) -> Pose:
 	if dead:
 		return Pose.DEAD
-	if downed or movement == MovementStep.Move.DRAGGED:
+	if downed:
 		return Pose.DRAGGED if movement == MovementStep.Move.DRAGGED else Pose.DOWNED
+	# la-gente-tambien: a captive moves as a dragged body does, but on their own feet.
+	if movement == MovementStep.Move.DRAGGED:
+		return Pose.WALK if moving else Pose.STANDING
 	if stealth == MovementStep.Stealth.SUBMERGED:
 		return Pose.SUBMERGED
 	match movement:

@@ -23,6 +23,8 @@ var brought: bool = false
 var net_target: Vector2 = Vector2.ZERO
 var handle: HeavyHandle = null
 var icon: Sprite2D = null
+## la-gente-tambien: how it is drawn while it is carried (drawing only).
+var look: HeavyLook = null
 
 
 static func create(load_item: StringName, at: Vector2, keeper: Node) -> HeavyLoad:
@@ -41,6 +43,8 @@ static func create(load_item: StringName, at: Vector2, keeper: Node) -> HeavyLoa
 	made.handle.name = HANDLE_NAME
 	made.handle.keeper = keeper
 	made.add_child(made.handle)
+	made.look = HeavyLook.new(made)
+	made.add_child(made.look)
 	return made
 
 

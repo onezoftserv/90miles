@@ -290,8 +290,12 @@ func set_ashore(npc_id: String, ashore: bool) -> void:
 	var id := StringName(npc_id)
 	if not _is_from_host() or smugglers_of(id) == null:
 		return
+	var crew := keeper.body_of(id)
+	var was: bool = crew != null and crew.visible
 	_ashore[id] = ashore
 	_show(id)
+	if crew != null and crew.visible != was:
+		LanchaTrip.go(crew, ashore)
 	ashore_changed.emit(id, ashore)
 
 
@@ -312,6 +316,8 @@ func leave(npc_id: String, dealt: bool) -> void:
 	if not _is_from_host() or smugglers_of(id) == null:
 		return
 	var npc_talk := keeper.talk_of(id)
+	if is_ashore(id):
+		LanchaTrip.go(keeper.body_of(id), false)
 	keeper.withdraw(id)
 	_ashore.erase(id)
 	_offered.erase(id)

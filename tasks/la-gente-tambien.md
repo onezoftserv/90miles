@@ -1,0 +1,4 @@
+## 9. Milestone G
+- [x] `la-gente-tambien`: everybody else moves too (2026-12-22): companions walk, swim, work, throw and fall, stand apart and live aboard; neighbours breathe, look at who comes near and talk with their hands; soldiers start, run and search, and come ashore from the boat they row; captives walk on a rope; what is dragged has weight; the dominoes have a table and the smugglers come and go in their boat. Closes "Gestures for soldiers, companions and neighbours" of `la-gente-se-mueve`
+- [ ] Sounds for the people's moments: `CompanionLook.fell_down` and `threw`, `CrossingCompanionsLook.fell_in`, `SquadLook.noticed`, `grabbed` and `beached`, `HeavyLook.set_down`, `DominoTable.slapped`, `LanchaTrip.beached` and `shoved_off`
+- [ ] The gap between who drags and who is dragged grows on a long drag, because the dragged body is slower by the rules: decide whether the pace of the two should be one

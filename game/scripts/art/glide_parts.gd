@@ -7,6 +7,8 @@ extends Node
 
 const NODE_NAME: StringName = &"Glide"
 
+## How far from the body's own place its parts are drawn now.
+var off: Vector2 = Vector2.ZERO
 var _parts: Array[Node2D] = []
 var _homes: Array[Vector2] = []
 var _glide: DrawnGlide = DrawnGlide.new()
@@ -35,6 +37,6 @@ func step(delta: float) -> void:
 	var body := get_parent() as Node2D
 	if body == null:
 		return
-	var off: Vector2 = _glide.follow(body.position, delta)
+	off = _glide.follow(body.position, delta)
 	for index: int in _parts.size():
 		_parts[index].position = _homes[index] + off

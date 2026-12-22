@@ -90,6 +90,8 @@ var gesture: BodyGesture = BodyGesture.new()
 ## las-manos-en-la-obra: what its hands hold and do: a tool, a line in the water, a meal, a thing on the bench.
 var hands: HandsLook = HandsLook.new()
 var _shown: StringName = &""
+## la-gente-tambien: what others do to this body, and what it says with itself.
+var acts: PlayerActs = PlayerActs.new()
 var _shown_frame: int = -1
 var _was_moving: bool = false
 ## la-balsa-se-mece: how far the planks under this body are drawn from their place (CrossingRide sets it, every
@@ -133,6 +135,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	step(delta)
+	acts.place(self)
 
 
 ## One frame: follows the body's slot, drawn position and states now.
@@ -150,6 +153,7 @@ func step(delta: float) -> void:
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
 	pose = water.pose_for(PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body)))
+	acts.step(delta, self, body)
 	_step_fall(delta)
 	_step_need(body, meters, delta)
 	hands.read(body, self, delta)
@@ -252,7 +256,7 @@ func _hold_frame(animation: StringName, frame: int) -> void:
 func _draw_pose(heavy: bool = false) -> void:
 	var body_shown: bool = PlayerPose.shows_body(pose)
 	sprite.visible = body_shown
-	shadow.visible = PlayerPose.shows_shadow(pose)
+	shadow.visible = PlayerPose.shows_shadow(pose) and not acts.captive.seated
 	var shadow_size: DropShadow.Size = DropShadow.Size.LYING if PlayerPose.lies(pose) else DropShadow.Size.LARGE
 	if shadow.size != shadow_size:
 		shadow.size = shadow_size
@@ -267,13 +271,16 @@ func _draw_pose(heavy: bool = false) -> void:
 	var drawn: PlayerPose.Pose = PlayerPose.Pose.STANDING if falling() else pose
 	var moving: bool = facing.moving() or water.keeps_up()
 	var animation: StringName = PlayerPose.animation(drawn, facing.dir, moving)
-	if heavy and drawn in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK]:
+	if (heavy or acts.hands_full) and drawn in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK]:
 		animation = StringName("carry_" + String(Facing.row_name(facing.dir)))
 	if not sprite.sprite_frames.has_animation(animation):
 		return
 	sprite.offset = PlayerPose.sprite_offset(drawn) + Vector2(0.0, _need_sink())
 	sprite.rotation = fall_angle()
 	sprite.flip_h = PlayerPose.flip_h(drawn, facing.dir, facing.last_side)
+	if acts.held != &"" and sprite.sprite_frames.has_animation(acts.held):
+		_hold_frame(acts.held, acts.held_frame)
+		return
 	var doing: StringName = _gesture_animation() if not heavy else &""
 	if water.flails():
 		_hold_frame(BodyGesture.animation(BodyGesture.CHEER, Facing.row_name(facing.dir)), water.flail_frame())
@@ -590,7 +597,7 @@ func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
 	var drawn: Vector2 = bounce.scale(FIGURE_PX)
 	sprite.scale = drawn
 	# Pivot on the feet line, FEET_PX under the body's origin, so the feet never leave the ground.
-	sprite.position = Vector2(0.0, roundf(FEET_PX * (1.0 - drawn.y)))
+	sprite.position = Vector2(0.0, roundf(FEET_PX * (1.0 - drawn.y)) - bounce.hop_px())
 
 
 func _show_swim_ring(shown: bool) -> void:

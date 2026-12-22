@@ -11,6 +11,8 @@ extends Resource
 
 const LOOKS_PATH: String = "res://scenes/npc/looks/%s.tres"
 const STILL_ANIMATION: StringName = &"idle_down"
+## la-gente-tambien: the still frames other than the standing one that somebody asks for by themselves.
+const STILLS: Array[StringName] = [&"crouch_down", &"swim_down", &"sit_down", &"float_down", &"stroke_up"]
 
 ## The parts, as a player's look.
 @export var look: PlayerLookData
@@ -25,7 +27,7 @@ const STILL_ANIMATION: StringName = &"idle_down"
 static var _frames: Dictionary[StringName, Texture2D] = {}
 # a-bordo: "<NPC id>/<animation>" -> frame 0 of that animation, recoloured (null when missing).
 static var _poses: Dictionary[String, Texture2D] = {}
-# los-otros-balseros: NPC id -> its standing and walking animations, recoloured.
+# los-otros-balseros: NPC id -> every animation of its look, recoloured.
 static var _walks: Dictionary[StringName, SpriteFrames] = {}
 
 
@@ -65,35 +67,56 @@ static func pose_frame_of(id: StringName, animation: StringName, index: int = 0)
 	return _poses[key]
 
 
-## los-otros-balseros: the standing and walking animations (`idle_*`, `walk_*`) of NPC `id`'s look, the
-## clothing recoloured, for a figure that walks; null for an NPC with no look file.
+## los-otros-balseros, la-gente-tambien: every animation of NPC `id`'s look (standing, walking and all the
+## body's gestures), the clothing recoloured, for a figure that moves; null for an NPC with no look file.
+## Its first standing, crouched and swimming frames are the very textures `frame_of` and `pose_frame_of`
+## give, so a figure at rest shows the same picture as its portrait.
 static func frames_of(id: StringName) -> SpriteFrames:
 	if not _walks.has(id):
 		var found := of(id)
-		_walks[id] = found.walking() if found != null else null
+		var made: SpriteFrames = found.walking() if found != null else null
+		if made != null:
+			made.set_frame(STILL_ANIMATION, 0, frame_of(id))
+			for still: StringName in STILLS:
+				if made.has_animation(still):
+					made.set_frame(still, 0, pose_frame_of(id, still))
+		_walks[id] = made
 	return _walks[id]
+
+
+## la-gente-tambien: the top of NPC `id`'s drawn head when it stands, from its feet position (negative).
+static func head_y_of(id: StringName) -> float:
+	var found := of(id)
+	if found == null or found.look == null:
+		return PlayerPose.OFFSET.y
+	return float(LookComposer.compose(found.look).head_anchor(&"walk") + BodyArt.standard().head_gap_px)
 
 
 ## los-otros-balseros: this look's own `frames_of`.
 func walking() -> SpriteFrames:
 	if look == null:
 		return null
-	var source: SpriteFrames = LookComposer.compose(look).frames
-	var ramps: Image = _ramps() if clothing.size() >= PaletteSwap.SHADES else null
+	var composed: ComposedLook = LookComposer.compose(look)
+	var source: SpriteFrames = composed.frames
+	# la-gente-tambien: the two sheets are recoloured whole, once a look.
+	var own: Dictionary[Texture2D, Texture2D] = {}
+	if clothing.size() >= PaletteSwap.SHADES:
+		var ramps: Image = _ramps()
+		own[composed.texture] = ImageTexture.create_from_image(PaletteSwap.swap_sheet(composed.image, ramps, PaletteSwap.KEY_ROW, 1))
+		if composed.gesture_texture != null:
+			own[composed.gesture_texture] = ImageTexture.create_from_image(PaletteSwap.swap_sheet(composed.gesture_image, ramps, PaletteSwap.KEY_ROW, 1))
 	var made := SpriteFrames.new()
 	made.remove_animation(&"default")
 	for animation: StringName in source.get_animation_names():
-		var named: String = String(animation)
-		if not named.begins_with("idle_") and not named.begins_with("walk_"):
-			continue
 		made.add_animation(animation)
-		made.set_animation_loop(animation, true)
+		made.set_animation_loop(animation, source.get_animation_loop(animation))
 		made.set_animation_speed(animation, source.get_animation_speed(animation))
 		for at: int in source.get_frame_count(animation):
-			var frame_texture: Texture2D = source.get_frame_texture(animation, at)
-			if ramps != null and frame_texture != null:
-				frame_texture = ImageTexture.create_from_image(PaletteSwap.swap_rows(frame_texture.get_image(), ramps, PaletteSwap.KEY_ROW, 1))
-			made.add_frame(animation, frame_texture, source.get_frame_duration(animation, at))
+			var drawn := source.get_frame_texture(animation, at) as AtlasTexture
+			var region := AtlasTexture.new()
+			region.atlas = own.get(drawn.atlas, drawn.atlas)
+			region.region = drawn.region
+			made.add_frame(animation, region, source.get_frame_duration(animation, at))
 	return made
 
 

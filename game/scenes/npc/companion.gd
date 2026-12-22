@@ -17,6 +17,7 @@ const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", 
 ## The session's entity payload kind.
 const KIND: String = "companion"
 const CONTENT_TYPE: StringName = &"npcs"
+const DEAD_TINT: Color = Color(0.75, 0.75, 0.75)
 
 var npc_id: StringName = &""
 var data: NpcData = null
@@ -62,6 +63,12 @@ var animo_aura_id: StringName:
 	get:
 		return CompanionVitals.aura_of(CompanionState.from_variant(companion_state()), data.companion if data != null else null)
 
+## la-gente-tambien: it called out a line of `state` (yusnavy's stone and rope, every peer).
+signal called(state: StringName)
+
+## la-gente-tambien: how it is drawn (drawing only; null with the art stripped).
+var look: CompanionLook = null
+
 @onready var interactable: Interactable = $Interactable
 ## Drawing only (`art_view`).
 @onready var sprite: Sprite2D = get_node_or_null(^"Sprite") as Sprite2D
@@ -104,6 +111,7 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_used)
 	# los-bichos-vivos: on a client its figure and shadow walk between two synced places.
 	GlideParts.give(self, [sprite, get_node_or_null(^"Shadow") as Node2D])
+	look = CompanionLook.give(self)
 
 
 ## The host's values reach every client (a joiner gets them with its first sync).
@@ -180,10 +188,10 @@ func _draw_statuses() -> void:
 		StatusOverlays.draw(sprite, data.companion.statuses, statuses)
 
 
-# A dead companion lies on its side and offers nothing.
+# A dead companion lies on its side and offers nothing (la-gente-tambien: its look has it fall first).
 func _draw_alive() -> void:
 	if interactable != null:
 		interactable.enabled = alive
 	if sprite != null:
 		sprite.rotation = 0.0 if alive else -PI / 2.0
-		sprite.modulate = Color.WHITE if alive else Color(0.75, 0.75, 0.75)
+		sprite.modulate = Color.WHITE if alive else DEAD_TINT
