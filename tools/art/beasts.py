@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import beast_moments  # noqa: E402
 import paint  # noqa: E402
 import png  # noqa: E402
 
@@ -1770,6 +1771,11 @@ FRAMES = {
     "hormigas": ((24, 18), 4, {"idle": (1.5, True, [0, 1]), "prick": (6.0, True, [2, 3])}),
     "erizos": ((26, 20), 4, {"idle": (1.5, True, [0, 1]), "prick": (4.0, True, [2, 3])}),
 }
+
+
+# con-dientes: the warnings, bites, deaths and dives, after the cells above.
+for _name, _moment in beast_moments.moments(sys.modules[__name__]).items():
+    MAKERS[_name], FRAMES[_name] = beast_moments.with_moments(sys.modules[__name__], MAKERS[_name], FRAMES[_name], _moment)
 
 
 def frames_text(name):

@@ -122,8 +122,8 @@ func test_an_ambusher_holds_its_jaws_open_through_the_bite_then_is_a_hiding_plac
 	_state(eel, &"SINK")
 	look.step(FRAME)
 	look.step(FRAME * 3.0)
-	assert_eq(look.sprite.animation, &"rise", "the jaws stay open while they are on the player")
-	assert_eq(look.sprite.frame, 2)
+	assert_eq(look.sprite.animation, &"bite", "it bites with its own picture, jaws wide")
+	assert_eq(look.sprite.frame, 0)
 	assert_gte(look.position.x, 4.0, "and they are on the player")
 	watch_signals(look)
 	for frame: int in 60:
@@ -258,7 +258,9 @@ func test_solo_a_killed_animal_falls_away_from_the_blow_lies_and_leaves_nothing(
 	for frame: int in 14:
 		left.step(FRAME)
 	assert_signal_emit_count(left, "fell", 1)
-	assert_true(sprite.flip_v, "it lies on its back")
+	var frames: SpriteFrames = hutia.data.sprite_frames
+	assert_eq(sprite.texture, frames.get_frame_texture(&"die", 1), "it lies on its back")
+	assert_false(sprite.flip_v, "in a picture of its own, not one turned over")
 	assert_almost_eq(left.position.x, at.x + 5.0, 0.6, "knocked away from the player")
 	var steps: Array[int] = []
 	var life: float = 0.25

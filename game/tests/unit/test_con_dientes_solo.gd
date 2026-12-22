@@ -1,0 +1,175 @@
+extends GutTest
+## con-dientes (art-pass "Animals have a picture for their moments", "A dive has its four pictures") with
+## exactly 1 player, offline: the animals named have their own warning, bite and death, a few pictures each; a rat
+## shows its own to the player it bites; a killed dog is thrown and then lies; a pelican's head goes under in water
+## and never into the sand; a hidden crocodile blinks; and nobody is hurt or moved by a picture.
+
+const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
+const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
+const FRAME: float = 1.0 / 60.0
+const WARN: Array[StringName] = [&"perro_jibaro", &"rata", &"iguana"]
+const BITE: Array[StringName] = [&"perro_jibaro", &"rata", &"iguana", &"morena", &"serpiente", &"boa"]
+const DIE: Array[StringName] = [
+	&"perro_jibaro", &"stray_dog", &"rata", &"hutia", &"iguana", &"morena", &"serpiente", &"boa", &"reef_shark",
+	&"tiburon_toro", &"cornuda", &"el_tigre", &"cocodrilo", &"el_viejo", &"pelican", &"rabihorcado",
+]
+const DIVE: Array[StringName] = [&"pelican", &"rabihorcado"]
+
+var rig: CreatureRig
+
+
+func before_each() -> void:
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+
+
+func after_each() -> void:
+	WeatherManager.stop()
+	NetManager.leave()
+
+
+func _frames(id: StringName) -> SpriteFrames:
+	return (GameState.content.get_entry(&"creatures", id) as CreatureData).sprite_frames
+
+
+func _look(creature: Creature) -> CreatureLook:
+	var look := creature.get_node(^"Look") as CreatureLook
+	look.set_process(false)
+	return look
+
+
+func _state(creature: Creature, state: StringName) -> void:
+	creature.state_id = creature.brain.names().find(state)
+	assert_gte(creature.state_id, 0, "%s has %s" % [creature.data.id, state])
+
+
+func _session() -> CoopSession:
+	var island := ISLAND_SCENE.instantiate() as SandbarIsland
+	add_child_autofree(island)
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	session.terrain = island.terrain
+	session.spawn_points = island.spawn_points(true)
+	add_child_autofree(session)
+	island.with_creatures = false
+	island.furnish(session)
+	session.start()
+	await wait_process_frames(1)
+	return session
+
+
+# A creature of the session at `at`, its brain and its own drawing off.
+func _put(session: CoopSession, id: StringName, at: Vector2) -> Creature:
+	var creature := session.spawn_creature(GameState.content.get_entry(&"creatures", id) as CreatureData, at)
+	creature.set_physics_process(false)
+	creature.world = CreatureWorld.new()
+	creature.world.record = session.run_record
+	_look(creature).step(FRAME)
+	return creature
+
+
+func test_every_animal_named_has_its_pictures() -> void:
+	for row: Array in [[&"windup", WARN], [&"bite", BITE], [&"die", DIE], [&"dive", DIVE]]:
+		var animation: StringName = row[0]
+		for id: StringName in row[1]:
+			var frames := _frames(id)
+			assert_true(frames.has_animation(animation), "%s: %s" % [id, animation])
+			if not frames.has_animation(animation):
+				continue
+			assert_between(frames.get_frame_count(animation), 2, 4, "%s: %s" % [id, animation])
+			assert_false(frames.get_animation_loop(animation), "%s: %s goes by the moment, not round" % [id, animation])
+			var seen: Array[Texture2D] = []
+			for index: int in frames.get_frame_count(animation):
+				var picture: Texture2D = frames.get_frame_texture(animation, index)
+				assert_does_not_have(seen, picture, "%s: %s shows each once" % [id, animation])
+				seen.append(picture)
+
+
+func test_solo_a_rat_warns_and_bites_in_its_own_pictures() -> void:
+	rig = CreatureRig.make(self)
+	var body := rig.player(Vector2i(4, 10))
+	var rat := rig.creature(&"rata", Vector2i(3, 10))
+	var look := _look(rat)
+	look.step(FRAME)
+	var stood: Vector2 = rat.position
+	var warned: Array[int] = []
+	for windup: float in [0.2, 0.8]:
+		rat.windup = windup
+		look.step(FRAME)
+		assert_eq(look.sprite.animation, &"windup", "its back goes up")
+		warned.append(look.sprite.frame)
+	assert_eq(warned, [0, 1] as Array[int], "with the warning")
+	rat.windup = 0.0
+	var bitten: Array[int] = []
+	for frame: int in 12:
+		look.step(FRAME)
+		if look.sprite.animation == &"bite" and not bitten.has(look.sprite.frame):
+			bitten.append(look.sprite.frame)
+	assert_eq(bitten, [0, 1] as Array[int], "jaws open on the way out, shut on the way back")
+	for frame: int in 20:
+		look.step(FRAME)
+	assert_ne(look.sprite.animation, &"bite", "and it is over")
+	assert_eq(rat.position, stood, "it was never where it was drawn")
+	assert_eq(body.meters.health, 100.0, "a picture hurts nobody")
+
+
+func test_solo_a_killed_dog_is_thrown_and_then_lies() -> void:
+	var session := await _session()
+	var body := session.body(CoopSession.HOST_ID)
+	var dog := _put(session, &"perro_jibaro", body.position + Vector2(18.0, 0.0))
+	assert_true(dog.struck(500.0, body))
+	var frames := _frames(&"perro_jibaro")
+	var fallen: FallenLook = null
+	for node: Node in session.entities.get_children():
+		if node is FallenLook:
+			fallen = node as FallenLook
+	assert_not_null(fallen)
+	if fallen == null:
+		return
+	fallen.set_process(false)
+	var sprite := fallen.get_node(^"Body") as Sprite2D
+	fallen.step(FRAME)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"die", 0), "thrown by the blow")
+	for frame: int in 20:
+		fallen.step(FRAME)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"die", 1), "then on its side")
+	assert_false(sprite.flip_v, "and not turned over")
+
+
+func test_solo_a_pelican_wets_its_head_and_never_buries_it() -> void:
+	var session := await _session()
+	var body := session.body(CoopSession.HOST_ID)
+	var wet := Vector2.INF
+	for x: int in range(0, 60):
+		for y: int in range(0, 40):
+			if wet == Vector2.INF and session.terrain.terrain_at(Vector2i(x, y)) == DataEnums.Terrain.DEEP:
+				wet = (Vector2(x, y) + Vector2(0.5, 0.5)) * IslandLayout.TILE
+	assert_ne(wet, Vector2.INF)
+	for over: Array in [[wet, [0, 1, 2, 3]], [body.position + Vector2(24.0, 0.0), [0, 1, 3]]]:
+		var bird := _put(session, &"pelican", over[0])
+		var look := _look(bird)
+		_state(bird, &"WATCH")
+		for frame: int in 60:
+			look.step(FRAME)
+		_state(bird, &"DIVE")
+		var shown: Array = []
+		for frame: int in 50:
+			look.step(FRAME)
+			if look.sprite.animation == &"dive" and (shown.is_empty() or shown.back() != look.sprite.frame):
+				shown.append(look.sprite.frame)
+		assert_eq(shown, over[1], "over the water" if over[0] == wet else "over the sand")
+		bird.queue_free()
+
+
+func test_a_hidden_crocodile_blinks() -> void:
+	for row: Array in [[&"cocodrilo", &"hidden"], [&"el_viejo", &"guard"]]:
+		var frames := _frames(row[0])
+		var open: Texture2D = frames.get_frame_texture(row[1], 0)
+		var count: int = frames.get_frame_count(row[1])
+		assert_true(frames.get_animation_loop(row[1]))
+		var shut: int = 0
+		for index: int in count:
+			if frames.get_frame_texture(row[1], index) != open and frames.get_frame_texture(row[1], index) == frames.get_frame_texture(row[1], count - 1):
+				shut += 1
+		assert_eq(shut, 1, "%s: once a round" % row[0])
+		assert_almost_eq(float(count) / frames.get_animation_speed(row[1]), 2.7, 0.4, "%s: every three seconds or so" % row[0])

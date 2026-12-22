@@ -1,0 +1,20 @@
+## Context
+
+`los-bichos-vivos` made the time of a warning, a bite, a death and a dive, and shows a sheet's `windup`, `bite`, `die` and four-picture `dive` when it has them. Only the land crab had. This change draws them.
+
+## Reference games
+
+- **Shattered Pixel Dungeon** (`sprites/RatSprite.java`, `CrabSprite.java`, `SnakeSprite.java`: an `attack` of three to five pictures and a `die` of three or four for each animal; `CharSprite.die()`, `MobSprite`, `FADE_TIME`): borrowed, that every animal, however small, has an attack and a death of its own. Rejected, its three seconds of fading over the ground: ours is gone in one, for a dead dog must not hide what it left.
+- **Brogue CE** (`Combat.c`, `inflictDamage()`) and **DCSS** (`tilepick.cc`): a kill there is a line and a stain; nothing to borrow for a picture.
+- **Don't Starve Together** (wiki: Hound/DST, "Guides/Mob Killing Guide"): players learn to step away by watching the body of the animal. Borrowed: the first picture of a bite is the widest pose the animal has, because it is the one the player must learn.
+
+## Decisions
+
+- **D1. Two pictures are enough for a bite**: jaws open on the way out, shut on the way back. The feral dog has a third, for it lands. The rule of four different pictures an animation stands.
+- **D2. A death is two**: thrown, with the eyes crossed, and lying. Crossed eyes and feet in the air are the joke the game wants: nobody has to feel sorry for the shark.
+- **D3. Cells go after the ones that were there.** A sheet of one row grows to the right, any other downward, so no cell changes its number and no other animation moves.
+- **D4. The poses live in a file of their own** (`beast_moments.py`), handed the painter that `beasts.py` is; one run still writes every sheet.
+- **D5. Sharks and crocodiles turn over about their own middle**, so the water line they had still cuts them where it should. The tiger keeps its drum.
+- **D6. Ashore a pelican does not bury its head.** Its third picture is a head under water; over sand or a deck the plunge is held for that moment.
+- **D7. The scorpion, the fish and the crab keep a death turned over**: at their size it is what the picture would be.
+- **Solo.** Everything is drawing on each peer: one offline player sees all of it.

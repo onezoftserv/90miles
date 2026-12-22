@@ -31,6 +31,8 @@ var _state: StringName = &""
 var _windup: float = 0.0
 var _spent: bool = false
 var _rode: bool = false
+# Whether the dive under way met water, and not sand or a deck.
+var _wet_dive: bool = false
 ## Whether this bite's picture is the first of the animation after its warning.
 var _opens: bool = false
 
@@ -64,7 +66,9 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 	heading = beats.aim() if entry.bite_px > 0.0 and entry.tell == CreatureArtEntry.Tell.BODY else Vector2.ZERO
 	_fly(entry, state, riding, delta)
 	_sink(creature, entry, state)
-	if flight != null and flight.splashed and BeastFx.over_water(creature):
+	if flight != null and flight.splashed:
+		_wet_dive = BeastFx.over_water(creature)
+	if flight != null and flight.splashed and _wet_dive:
 		BeastFx.stamp(creature, creature.position + offset + Vector2(0.0, entry.foot_px), BeastFx.Kind.SPLASH)
 	if beats.skidded:
 		BeastFx.stamp(creature, creature.position + offset + Vector2(0.0, entry.foot_px), BeastFx.Kind.SKID)
@@ -158,6 +162,9 @@ func _wings(sprite: AnimatedSprite2D, entry: CreatureArtEntry, animation: String
 	var count: int = sprite.sprite_frames.get_frame_count(animation)
 	var part: int = flight.dive_part()
 	if part >= 0 and animation == entry.dive_state:
+		# con-dientes: its head goes under only in water: ashore it comes down on the ground and up again.
+		if part == BirdFlight.Dive.SPLASH and not _wet_dive and count == 4:
+			part = BirdFlight.Dive.PLUNGE
 		_hold(sprite, mini(floori(float(part) * float(count) / 4.0), count - 1))
 		return
 	var flaps: bool = flight.flying() and entry.airborne_states.has(String(_state)) and entry.glide_frame >= 0 and entry.glide_frame < count and count >= 4

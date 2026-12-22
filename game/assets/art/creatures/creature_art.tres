@@ -81,7 +81,7 @@ tell_back_px = 3.0
 head_px = 17.0
 mark_from = 0.0
 bite_px = 6.0
-mouth_px = 15.0
+mouth_px = 16.0
 bite_states = PackedStringArray("back")
 startle_states = PackedStringArray("growl")
 leap_states = PackedStringArray("dart")
@@ -137,7 +137,7 @@ tell_low_px = 1.0
 head_px = 15.0
 mark_from = 0.0
 bite_px = 8.0
-mouth_px = 15.0
+mouth_px = 16.0
 startle_states = PackedStringArray("flee")
 
 [sub_resource type="Resource" id="Resource_dog"]
@@ -164,7 +164,7 @@ tell_back_px = 1.0
 tell_low_px = 0.0
 head_px = 27.0
 bite_px = 10.0
-mouth_px = 11.0
+mouth_px = 12.0
 after = Dictionary[StringName, StringName]({
 &"sink": &"hidden"
 })
@@ -183,7 +183,7 @@ tell_back_px = 1.0
 tell_low_px = 0.0
 head_px = 23.0
 bite_px = 10.0
-mouth_px = 8.0
+mouth_px = 11.0
 after = Dictionary[StringName, StringName]({
 &"sink": &"hidden"
 })
@@ -199,7 +199,7 @@ tell_back_px = 1.0
 tell_low_px = 0.0
 head_px = 28.0
 bite_px = 10.0
-mouth_px = 9.0
+mouth_px = 15.0
 after = Dictionary[StringName, StringName]({
 &"sink": &"hidden"
 })
