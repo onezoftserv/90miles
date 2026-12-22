@@ -2822,6 +2822,49 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/ahogado.png",
+      "frame": [
+        44,
+        30
+      ],
+      "frames": [
+        [
+          {
+            "hand": "ahogado.png",
+            "rect": [
+              0,
+              0,
+              44,
+              30
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "ahogado.png",
+            "rect": [
+              44,
+              0,
+              44,
+              30
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "ahogado.png",
+            "rect": [
+              88,
+              0,
+              44,
+              30
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/sign_pintada.png",
       "frame": [
         16,

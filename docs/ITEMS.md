@@ -214,7 +214,7 @@ Readable items. Important ones (marked AI) are generated per run.
 | --- | --- | --- |
 | La libreta de Ramón | Beside him on island 3. Built by `los-papeles-que-faltan` (2026-12-22): `libreta_ramon`, four rafts he sold rope to, the next one a read | AI (v2); HW now |
 | El diario del Período Especial | Camp ruins. Built by `el-diario-y-el-sobre` (2026-12-15): `diario_periodo_especial`, beside the mangrove's old camp on its hardwood hammock, once a run; four handwritten days, one a read, in order | AI (v2); HW now |
-| Las cartas de la Yuma | El ahogado, wreck hull | AI |
+| Las cartas de la Yuma | El ahogado, on the shore by the wreck. Built by `el-ahogado` (2026-12-22): `cartas_de_la_yuma`, given by either choice at the drowned man, once a run; five handwritten pages read in order | AI (v2); HW now |
 | La lista | Lighthouse wall. Built by `los-papeles-que-faltan` (2026-12-22): `la_lista`, a copy of the names, by the tower, read whole | AI (v2); HW now |
 | Bottle note | Any beach. Built by `las-botellas` (2026-12-16): `bottle_note`, *Una botella con papeles*, beside the flotsam line of the first generated island, once a run; four handwritten papers in four hands, the next one a read (ninety miles, the cousin carried to Carolina, the packing list, the curse at the current) | AI (v2); HW now |
 | Reply bottle (to your own note) | Later island | AI |

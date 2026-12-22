@@ -1,0 +1,4 @@
+## 5. Milestone C
+closes: Follow-ups: the signal boat
+- [x] `el-ahogado`: the drowned man on the shore by the freighter (2026-12-22): cover him with stones (45 s, 20 Energía, +12 Ánimo to whoever stands by) or take the packet and go (−8). Either gives *Las cartas de la Yuma* and, with Yunior along, his uncle's watch, which no longer lies by the hull. Where he lies is worked out by every peer from the island as built (`HullPlanData.shore_pieces`, `SetPieceSites.ashore`), the run flag `found_page:<item>` keeps a found page to one a run, a set piece's effect reads its own conditions, and the credits have a line for each choice. Tests `test_el_ahogado.gd`, `_solo.gd` (1 player, offline), `_net.gd`
+- [ ] Shipwreck reef, still open: the signal boat (El pescador de Miami); the old cans' poison chance (the difficulty thread's call); the yacht-graveyard variant (`los-yates`); a wreck on island 6 once a pool can skip a visited chain
