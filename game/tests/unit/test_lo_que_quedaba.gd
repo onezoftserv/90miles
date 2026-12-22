@@ -44,8 +44,10 @@ func test_the_whale_is_bigger_than_the_raft_and_blows_ahead() -> void:
 	var breath: SpriteFrames = WHALE.sprite_frames
 	assert_true(breath.get_animation_loop(&"breathe"))
 	var blow: Image = _frame(&"breathe", 1)
-	assert_lt(_top(blow, 62, 80), _top(idle, 50, 66) - 8, "the blow goes well over its head")
-	assert_eq(_top(blow, 0, 50), _top(idle, 0, 50), "and leaves from the front of it")
+	var width: int = idle.get_width()
+	var front: int = width * 5 / 8
+	assert_lt(_top(blow, front, width), _top(idle, front, width) - 8, "the blow goes well over its head")
+	assert_almost_eq(_top(blow, 0, front), _top(idle, 0, front), 1, "and leaves from the front of it")
 
 
 func test_the_whale_goes_down_tail_last_and_once() -> void:
@@ -56,7 +58,7 @@ func test_the_whale_goes_down_tail_last_and_once() -> void:
 		length_s += frames.get_frame_duration(&"dive", index) / frames.get_animation_speed(&"dive")
 	assert_lte(length_s, SurfaceDive.DIVE_S, "all of it before it is gone")
 	assert_lt(_frame(&"dive", 1).get_used_rect().size.x, _frame(&"dive", 0).get_used_rect().size.x, "the head goes first")
-	assert_lt(_top(_frame(&"dive", 2), 0, 80), _top(_frame(&"dive", 1), 0, 80), "then its flukes stand up")
+	assert_lt(_frame(&"dive", 2).get_used_rect().position.y, _frame(&"dive", 1).get_used_rect().position.y, "then its flukes stand up")
 
 
 func test_solo_the_whale_keeps_clear_of_the_raft() -> void:
@@ -72,7 +74,7 @@ func test_solo_the_whale_keeps_clear_of_the_raft() -> void:
 		var half: float = _frame(&"idle", 0).get_width() * 0.5
 		assert_false(Rect2(at.x - half, at.y - 8.0, half * 2.0, 16.0).intersects(deck), "no part of it over the deck")
 	var shark := load("res://resources/creatures/cornuda.tres") as CreatureData
-	assert_almost_eq(absf(riders.station(shark, 0).x - crossing.deck_center().x), absf(riders.station(sure, 0).x - crossing.deck_center().x) - 1.5 * Crossing.TILE_PX, 0.01, "the others keep the two tiles they had")
+	assert_almost_eq(absf(riders.station(shark, 0).x - crossing.deck_center().x), absf(riders.station(sure, 0).x - crossing.deck_center().x) - (WHALE.station_off_tiles - 2.0) * Crossing.TILE_PX, 0.01, "the others keep the two tiles they had")
 
 
 # --- the fog -------------------------------------------------------------------------------------

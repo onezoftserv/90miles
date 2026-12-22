@@ -129,6 +129,9 @@ func test_the_note_keeps_clear_of_every_hud_piece() -> void:
 	longest.global_position = mine.global_position
 	hud.sign_note.open(longest)
 	assert_true(hud.sign_note.is_open())
+	# el-tablero: the top window closes up to the clock's line while a note covers its second one.
+	hud.refresh()
+	await wait_process_frames(2)
 	var rect: Rect2 = hud.sign_note.card_rect()
 	var others: Dictionary = {
 		"phase": hud.get_node("PhasePanel").get_global_rect(),

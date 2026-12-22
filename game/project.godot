@@ -9,6 +9,7 @@ config/name="90 Millas"
 config/description="Co-op survival roguelite: Cuban balseros island-hop across the Florida Straits."
 config/version="0.1"
 run/main_scene="res://scenes/shell/game_shell.tscn"
+run/main_scene.mobile="res://scenes/phone/phone_frame.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/art/ui/app_icon.png"
 
@@ -32,6 +33,7 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+window/handheld/orientation=4
 
 [editor]
 

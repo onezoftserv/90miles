@@ -32,6 +32,7 @@ damage = 60.0
 attack_cooldown_s = 1.0
 vessel_damage = 25.0
 domains = Array[int]([2])
+creature_tags = Array[int]([0])
 behavior = 18
 disposition = 0
 keep_off_shore_tiles = 2

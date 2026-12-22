@@ -28,30 +28,23 @@ anti_aliasing = false
 texture = ExtResource("3_thirst")
 
 [node name="TeammateBlock" type="VBoxContainer"]
-custom_minimum_size = Vector2(128, 20)
+custom_minimum_size = Vector2(104, 20)
 mouse_filter = 2
 theme_override_constants/separation = 0
 script = ExtResource("1_block")
 
-[node name="Name" type="Label" parent="."]
-custom_minimum_size = Vector2(128, 10)
+[node name="Head" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(104, 10)
 layout_mode = 2
 mouse_filter = 2
-vertical_alignment = 1
-clip_text = true
+theme_override_constants/separation = 3
 
-[node name="Row" type="HBoxContainer" parent="."]
-custom_minimum_size = Vector2(128, 10)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="ChipCell" type="Control" parent="Row"]
+[node name="ChipCell" type="Control" parent="Head"]
 custom_minimum_size = Vector2(6, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Ring" type="ColorRect" parent="Row/ChipCell"]
+[node name="Ring" type="ColorRect" parent="Head/ChipCell"]
 layout_mode = 0
 offset_top = 2.0
 offset_right = 6.0
@@ -59,7 +52,7 @@ offset_bottom = 8.0
 mouse_filter = 2
 color = Color(1, 0.92941176, 0.87058824, 1)
 
-[node name="Chip" type="ColorRect" parent="Row/ChipCell/Ring"]
+[node name="Chip" type="ColorRect" parent="Head/ChipCell/Ring"]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
@@ -67,14 +60,27 @@ offset_right = 5.0
 offset_bottom = 5.0
 mouse_filter = 2
 
+[node name="Name" type="Label" parent="Head"]
+custom_minimum_size = Vector2(95, 10)
+layout_mode = 2
+mouse_filter = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="Row" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(104, 10)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
 [node name="BarCell" type="Control" parent="Row"]
-custom_minimum_size = Vector2(22, 10)
+custom_minimum_size = Vector2(34, 10)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Outline" type="Panel" parent="Row/BarCell"]
 layout_mode = 0
-offset_right = 22.0
+offset_right = 34.0
 offset_bottom = 6.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_outline")
@@ -83,7 +89,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_outline")
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
-offset_right = 21.0
+offset_right = 33.0
 offset_bottom = 5.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_empty")
@@ -96,13 +102,13 @@ show_percentage = false
 visible = false
 layout_mode = 0
 offset_top = 5.0
-offset_right = 22.0
+offset_right = 34.0
 offset_bottom = 9.0
 mouse_filter = 2
 
 [node name="Outline" type="Panel" parent="Row/BarCell/Thirst"]
 layout_mode = 0
-offset_right = 22.0
+offset_right = 34.0
 offset_bottom = 4.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_outline")
@@ -111,7 +117,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_outline")
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
-offset_right = 21.0
+offset_right = 33.0
 offset_bottom = 3.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_dry")
@@ -121,7 +127,7 @@ value = 100.0
 show_percentage = false
 
 [node name="State" type="Label" parent="Row"]
-custom_minimum_size = Vector2(96, 10)
+custom_minimum_size = Vector2(67, 10)
 layout_mode = 2
 mouse_filter = 2
 vertical_alignment = 1

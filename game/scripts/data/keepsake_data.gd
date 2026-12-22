@@ -51,7 +51,7 @@ enum CountScope {
 @export var unlock: UnlockKind = UnlockKind.NONE
 ## Ids the trigger matches (any): creatures, quest ids, routes, backgrounds or NPCs, by unlock.
 @export var unlock_ref_ids: Array[StringName] = []
-## For KILL_CREATURE_WITH_TAG. The tiger shark has health 0 and cannot count.
+## For KILL_CREATURE_WITH_TAG.
 @export var unlock_creature_tag: DataEnums.CreatureTag = DataEnums.CreatureTag.SHARK
 ## For REACH_CHAIN_FAMILY.
 @export var unlock_chain_family: DataEnums.ChainFamily = DataEnums.ChainFamily.SANDBAR
