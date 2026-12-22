@@ -274,6 +274,15 @@ func storm_damage(damage: float, floor_integrity: float) -> void:
 	_push_state()
 
 
+## Host (seguir-sin-perder): the raft a kept run goes on with had been tied down, so it is still, with
+## the ties open or closed; every client hears it.
+func tie_again() -> void:
+	if not multiplayer.is_server():
+		return
+	tied = true
+	_push_state()
+
+
 ## Host: the raft is launching, so an unfinished job ends: each deposit goes back to the player who
 ## made it, or lies on the raft's cell when they cannot carry it all (island-stop "A launch ends an
 ## unfinished job"). The work done is lost.

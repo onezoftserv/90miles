@@ -6,11 +6,14 @@ at 22 050 Hz to <--out>/<its "folder">/<its id>.wav, --out being game/assets/aud
 from a seeded random.Random per part, so two runs give the same files byte for byte, and nothing
 is written outside --out.
 
-A sound: {id, folder ("sfx" or "loops"), length_s, parts, [loop, crossfade_s, crossfade, peak]}.
+A sound: {id, folder ("sfx" or "loops"), length_s, parts, [loop, crossfade_s, crossfade, peak, takes]}.
 Its parts are mixed, each from its "start" (s) for its "length" (s; default: to the end). A loop
 is rendered crossfade_s longer and its tail folded over its head ("power" or "linear" crossfade),
 so the last sample runs straight on into the first. A loop's mix is DC-blocked; every mix is scaled so its peak
 is `peak` (default 0.89): the game sets each sound's level in its sound bank, not here.
+`takes` (las-tomas) is how many times a one-shot heard over and over is "recorded" (default 1): the first take
+is the recipe as written, in <id>.wav, and the others go to <id>_2.wav, <id>_3.wav..., each the same gesture a
+little different, as no two steps are alike (see `take`).
 
 A part, in the order it is applied:
 - wave: square [duty], triangle, sine, saw, noise (a new random value `freq` times a second, the
@@ -46,6 +49,9 @@ WAVES = ("square", "triangle", "sine", "saw", "noise", "brown")
 DEFAULT_PEAK = 0.89
 DC_BLOCK_R = 0.995
 TAU = 2.0 * math.pi
+# How far a take may stray from its recipe, as shares of the recipe's own numbers.
+TAKE_PEAK = 0.97
+TAKE = {"pitch": 0.07, "tone": 0.14, "level": 0.18, "time": 0.14}
 
 
 def load_recipe(path=DEFAULT_RECIPE):
@@ -287,6 +293,56 @@ def render_sound(sound, rate=RATE, normalise=True):
     return mix[:length]
 
 
+def take(sound, number):
+    """The sound as its `number`-th take (1 is the recipe itself): each part a little higher or lower, longer
+    or shorter, brighter or duller, louder or softer, a hair early or late, and its noise another noise.
+    Seeded by the id and the number, so a take is the same on every machine and in every build."""
+    if number <= 1:
+        return sound
+    rng = random.Random(f"{sound['id']} {number}")
+    parts = []
+    for part in sound["parts"]:
+        other = dict(part)
+        tune = 1.0 + rng.uniform(-TAKE["pitch"], TAKE["pitch"])
+        for key in ("freq", "to"):
+            if key in other and part["wave"] not in ("noise", "brown"):
+                other[key] = part[key] * tune
+        if "steps" in part:
+            other["steps"] = [[t, hz * tune] for t, hz in part["steps"]]
+        bright = 1.0 + rng.uniform(-TAKE["tone"], TAKE["tone"])
+        for key in ("lowpass", "highpass"):
+            if isinstance(part.get(key), (int, float)):
+                other[key] = part[key] * bright
+        other["volume"] = part.get("volume", 1.0) * (1.0 + rng.uniform(-TAKE["level"], TAKE["level"]))
+        if "env" in part:
+            slow = 1.0 + rng.uniform(-TAKE["time"], TAKE["time"])
+            other["env"] = {key: value if key == "sustain" else value * slow for key, value in part["env"].items()}
+        if part.get("start", 0.0) > 0.0:
+            latest = max(part["start"], sound["length_s"] - part.get("length", 0.0))
+            other["start"] = min(part["start"] * (1.0 + rng.uniform(-TAKE["time"], TAKE["time"])), latest)
+        if "seed" in part:
+            other["seed"] = part["seed"] + 1000 * number
+        parts.append(other)
+    return dict(sound, parts=parts)
+
+
+def render_takes(sound, rate=RATE):
+    """[(file name, samples)] of every take, the recipe's own first; the others as loud as it is."""
+    first = render_sound(sound, rate)
+    found = [(f"{sound['id']}.wav", first)]
+    for number in range(2, int(sound.get("takes", 1)) + 1):
+        other = render_sound(take(sound, number), rate)
+        scale = min(_loudest(first, rate) / _loudest(other, rate), TAKE_PEAK / max(abs(s) for s in other))
+        found.append((f"{sound['id']}_{number}.wav", [s * scale for s in other]))
+    return found
+
+
+def _loudest(samples, rate):
+    """The RMS of the loudest twentieth of a second."""
+    size = max(rate // 20, 1)
+    return max(math.sqrt(sum(s * s for s in samples[i:i + size]) / size) for i in range(0, len(samples), size))
+
+
 def _dc_block(samples):
     out = [0.0] * len(samples)
     last_x = 0.0
@@ -355,25 +411,27 @@ def build(recipe, out_root=DEFAULT_OUT, only=None):
             continue
         if sound["folder"] not in FOLDERS:
             raise ValueError(f"{sound['id']}: folder must be one of {FOLDERS}")
-        path = pathlib.Path(out_root) / sound["folder"] / f"{sound['id']}.wav"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(wav_bytes(render_sound(sound, RATE), RATE))
-        written.append(path)
+        for name, samples in render_takes(sound):
+            path = pathlib.Path(out_root) / sound["folder"] / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(wav_bytes(samples, RATE))
+            written.append(path)
     return written
 
 
 def check(recipe, out_root=DEFAULT_OUT):
-    """The ids whose tracked file is missing or differs from a fresh render by more than one step."""
+    """The files (without .wav) that are missing or differ from a fresh render by more than one step."""
     stale = []
     for sound in recipe["sounds"]:
-        path = pathlib.Path(out_root) / sound["folder"] / f"{sound['id']}.wav"
-        if not path.exists():
-            stale.append(sound["id"])
-            continue
-        fresh = read_wav(wav_bytes(render_sound(sound, RATE), RATE))[1]
-        _, tracked = read_wav(path.read_bytes())
-        if len(fresh) != len(tracked) or any(abs(a - b) > 1 for a, b in zip(fresh, tracked)):
-            stale.append(sound["id"])
+        for name, samples in render_takes(sound):
+            path = pathlib.Path(out_root) / sound["folder"] / name
+            if not path.exists():
+                stale.append(path.stem)
+                continue
+            fresh = read_wav(wav_bytes(samples, RATE))[1]
+            _, tracked = read_wav(path.read_bytes())
+            if len(fresh) != len(tracked) or any(abs(a - b) > 1 for a, b in zip(fresh, tracked)):
+                stale.append(path.stem)
     return stale
 
 

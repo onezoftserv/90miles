@@ -14,7 +14,7 @@ A run can have up to three companions, and in all the game no two of them ever s
 ### New Capabilities
 
 ### Modified Capabilities
-- `npcs-dialogue`: "Two companions talk" added.
+- `npcs-dialogue`: "Two companions talk" added; "Word gets round" corrected (every loss gets its quiet minute, and what is said over a head is told to everybody on the island).
 
 ## Impact
 

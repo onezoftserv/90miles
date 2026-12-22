@@ -151,22 +151,22 @@ A standing NPC SHALL have a talk point with a held interact of 0.5 s whose promp
 - THEN the panel opens on the client's HUD with his first line and the host's HUD shows none
 
 ### Requirement: Talk order
-Per player and per run, a standing NPC's talks SHALL play, from the NPC's `DialogueData`: on the first talk, every line of `greet` in order, then every line of `<quest>_offer` (or of `<quest>_met_after` when the party has already done the favour); on a later talk, one line of `chat` followed by one closing line, from `<quest>_active` while the favour is open and from `<quest>_after` once it is done. A state whose pick is `CYCLE` gives each player its lines in file order, one per talk, and starts again after the last. Ramón's first talk SHALL be 5 to 7 lines that say who he is, that half the traps are his, that he asks about a blue raft with a boy who left three years ago, and that he expects no answer; his `chat` SHALL hold 6 or more lines. He SHALL never name a real person, a brand or a song, never name his son, never say a year in digits, and no line SHALL joke about the missing. Nothing about a talk is kept after the run.
+Per player and per run, a standing NPC's talks SHALL play, from the NPC's `DialogueData`: on the first talk, every line of `greet` in order, then every line of `<quest>_offer` (or of `<quest>_met_after` when the party has already done the favour); on a later talk, one line of `chat` followed by one closing line, from `<quest>_active` while the favour is open and from `<quest>_after` once it is done. News the NPC has for the player takes the place of the `chat` line ("Word gets round"). A state whose pick is `CYCLE` gives each player its lines one per talk, in file order for a player who has heard none of them in an earlier run ("Nobody starts over"), and starts again after the last. Ramón's first talk SHALL be 5 to 7 lines that say who he is, that half the traps are his, that he asks about a blue raft with a boy who left three years ago, and that he expects no answer; his `chat` SHALL hold 6 or more lines. He SHALL never name a real person, a brand or a song, never name his son, and never say a year in digits; he may laugh at himself and at the sea while he asks, never at the boy ("Reírse de to'"). Of a talk, a run leaves only who was met ("NPC memory") and which lines were heard; favours, trust and answers start anew.
 
 #### Scenario: Solo, first meeting then rotation
-- GIVEN a 1-player offline run on island 3
-- WHEN the player talks to Ramón nine times without driftwood
-- THEN the first talk plays `greet` then `ramon_la_nasa_offer` (7 lines), talks 2 to 8 each play a different `chat` line and a closing line, and talk 9 plays the first `chat` line again
+- **GIVEN** a 1-player offline run on island 3, the profile's first
+- **WHEN** the player talks to Ramón nine times without driftwood
+- **THEN** the first talk plays `greet` then `ramon_la_nasa_offer` (7 lines), talks 2 to 8 each play a different `chat` line and a closing line, and talk 9 plays the first `chat` line again
 
 #### Scenario: Solo, a new run
-- GIVEN a 1-player offline run in which Ramón was met and helped
-- WHEN the player starts a new run and reaches island 3
-- THEN he introduces himself again and the favour is open
+- **GIVEN** a 1-player offline run in which Ramón was met and helped
+- **WHEN** the player starts a new run and reaches island 3
+- **THEN** he greets them as a face he knows and the favour is open again
 
 #### Scenario: Two players rotate apart
-- GIVEN two players who have both met Ramón (with 1 player there is one rotation)
-- WHEN the first talks twice and then the second talks once
-- THEN the second hears the first `chat` line
+- **GIVEN** two players who have both met Ramón in this run for the first time (with 1 player there is one rotation)
+- **WHEN** the first talks twice and then the second talks once
+- **THEN** the second hears the first `chat` line
 
 ### Requirement: One favour
 A standing NPC's first quest SHALL be its one favour, kept in the libreta of each player who was asked ("What people asked, in the libreta") and in no other quest log. While it is open, a player who has already met the NPC and for whom every step's conditions hold SHALL see the favour's prompt line ("[E] Darle la madera a Ramón"); their completed hold SHALL make the host apply every step's `on_complete` effects to that player, pay the quest's rewards to that player (an item that does not fit their inventory is laid at the NPC's feet), mark the favour done for the whole party, set the run flag `<quest id>_done`, tell every peer, and play `<quest>_done` to that player. A first talk SHALL never take anything. A player for whom the conditions do not hold gets the `<quest>_active` closing line and nothing is taken or paid. Once done, the favour SHALL never be taken or paid again in that run, by any player. Ramón's favour (`ramon_la_nasa`) SHALL ask for 2 driftwood held by the talking player and pay 1 lobster and 2 rope; his first refusal line SHALL be "Con eso no arreglo ni una jaula de grillos." Solo: one player does the whole favour alone, and the reef's own beach holds the driftwood. Co-op: any one player does it, once, for the party.
@@ -915,7 +915,7 @@ A companion whose data names a last-island call SHALL call out that line to ever
 - **THEN** both peers show his `phone_call` line over him
 
 ### Requirement: Yunior's errands in the endings
-Yunior's ending roles SHALL read his errands from the run's flags. *El Niño* (arrived): with the charger, his phone finds signal and a message from his mother; told, his uncle's watch is on his wrist; lied to and never told, he looks out to sea for a blue cap. *Devuelto*, alive with the charger: his mother's call reaches the cutter's deck. *Los que llegamos*, lost: the empty chair's phone has the charger plugged in, in place of the plain line. Solo: the same with one player.
+Yunior's ending roles SHALL read his errands from the run's flags. *El Niño* (arrived): with the charger, his phone finds signal and a message from his mother; told, his uncle's watch is on his wrist; lied to and never told, he leaves word with the shore for a man in a blue cap, that he went ahead. *Devuelto*, alive with the charger: his mother's call reaches the cutter's deck. *Los que llegamos*, lost: the empty chair's phone has the charger plugged in, in place of the plain line. Solo: the same with one player.
 
 #### Scenario: El Niño, both errands
 - **GIVEN** a 1-player run ending in El Niño with `yunior_el_telefono_done` and `yunior_tio_done` set
@@ -2294,3 +2294,78 @@ A spawn rule MAY keep its NPC a number of tiles from everybody else who stands o
 - **GIVEN** an island with no free sand 12 tiles from its people
 - **WHEN** a crew camps there
 - **THEN** it stands on the free sand nearest its palm
+
+### Requirement: Reírse de to'
+What the people of the cays, the companions, the libreta, the rites and the endings say SHALL be fun to read more often than it is sad: people laugh at their own troubles, at the system, and with the quirks of whoever they miss. A line that tells of a death, a loss or a missing person SHALL keep its fact and SHALL end on a laugh or on going on, not on silence. No line SHALL laugh at a death itself, or be cruel to a teammate, and no line SHALL give a count of the dead. Quiet warmth is allowed, and so is the dry Spanish of officials. The same words serve one player and four: with exactly 1 player, offline, the lone player reads no other tone.
+
+#### Scenario: Solo, a line that speaks of a death
+- **GIVEN** every line a lone player can hear in every talk, rite and ending
+- **WHEN** they are searched for the words of death and weeping
+- **THEN** each line found is listed with the laugh or the way on it carries, and a new one that is not listed fails the check
+
+#### Scenario: Solo, beside a wrecked raft
+- **GIVEN** one offline player beside the empty life vest of a wrecked raft
+- **WHEN** they hold the rite there
+- **THEN** the line their libreta gains tells the goodbye and has a laugh in it
+
+#### Scenario: Marisol's husband
+- **GIVEN** one offline player who meets Marisol under the palm
+- **WHEN** she tells of the raft that flipped
+- **THEN** she says she has not seen her husband since and that he must be looking for parking, and nobody in the game says he drowned
+
+### Requirement: Nobody starts over
+The profile SHALL keep the ids of the last 600 lines that people and companions said to its player in finished runs, each once, the last heard at the end. They SHALL reach the host with the player's keepsakes, bounded there and taken once a run, and each player SHALL be talked to by their own past. A state whose pick is `CYCLE` SHALL give a player first the lines they have not heard in the runs before, in file order, and then the ones heard longest ago; a player with nothing behind them hears the list in file order. Among the entries of one state that hold with the same priority and the same conditions, the one whose first line the player has not heard, or heard longest ago, SHALL play. Priority and conditions SHALL decide first: a line that answers this run is never held back because it was heard. It chooses words only. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the next run
+- **GIVEN** a 1-player offline profile whose last run heard Ramón's first two `chat` lines
+- **WHEN** the next run's player chats with him
+- **THEN** he says the third
+
+#### Scenario: Solo, all heard
+- **GIVEN** a lone player who has heard every line of a rotating list in earlier runs
+- **WHEN** they chat
+- **THEN** the line heard longest ago plays
+
+#### Scenario: What happened this run
+- **GIVEN** a lone player who has heard Ramón's greeting about the photo in an earlier run
+- **WHEN** they meet him with the photo in hand
+- **THEN** he speaks of the photo
+
+#### Scenario: A party with one veteran
+- **GIVEN** a client who heard Ramón's first two `chat` lines in an earlier run and a host who never met him
+- **WHEN** each chats with him
+- **THEN** the client hears the third line and the host the first
+
+### Requirement: Word gets round
+A person's `DialogueData` MAY hold a state `noticias`: lines whose `slot` names a topic and whose conditions say when it holds. The ten companions SHALL each have a line for a player who lies dead, a companion dead, a player who came back, a squall, fog, a heat wave, a raft broken in the crossing just ended, a companion left behind, a capture, the hurricane gone and the hurricane coming, the mangrove, the lighthouse key while its lamp is out, the rocky key, the shipwreck key and the last island; the people who stand on an island have a line for what they could know. The host SHALL keep the run flags `alguien_murio` (a player lies dead), `alguien_volvio` (one who died has come back), `murio_un_companero`, `se_quedo_un_companero` and `se_partio_la_balsa` (until the next landing).
+
+Each person SHALL tell each player a topic at most once a run, the first in file order that holds and was not told, and what was told SHALL come back with a saved run. In a talk it SHALL take the place of an unconditioned `chat` line, go before a price or warning of the person's own trade, or follow the greeting of somebody the person knows from another run. It SHALL never be put in a stranger's introduction, a favour's offer or thanks, or a `chat` line with conditions of its own.
+
+Ashore, the host SHALL let one companion at a time say its news over its head in a call window, the one who has spoken least this run first, to the players within 7 tiles, who have then been told: the first no sooner than 10 s after landing, then no sooner than 100 s apart, and no sooner than 60 s after a player or a companion is lost. A companion who is frightened, hiding, in the water or dead SHALL say nothing, and nobody SHALL speak up while the hurricane blows.
+
+No line SHALL say how anybody died or laugh at a death ("Reírse de to'"). It chooses words only: no meter, price, route or creature changes. Solo: the same with exactly 1 player, offline; the topics of a dead or returned player hold only in a party.
+
+#### Scenario: Solo, after a capture
+- **GIVEN** a 1-player offline run in which the coast guard has written the player up and let them go on, and Mirta already met
+- **WHEN** the player talks to her twice
+- **THEN** the first talk brings up the planilla in the place of the small talk, and the second is small talk again
+
+#### Scenario: Solo, a stranger
+- **GIVEN** a lone player with a capture behind them who has never met Mirta in any run
+- **WHEN** they talk to her
+- **THEN** she introduces herself and offers her trade, with no news in it
+
+#### Scenario: Solo, nobody pressed a button
+- **GIVEN** a lone player ashore with El Chino beside them while a squall falls
+- **WHEN** ten seconds have gone by
+- **THEN** he says his line about the rain over his head, and does not say it again when the player talks to him
+
+#### Scenario: Quiet when it counts
+- **GIVEN** a lone player with two companions while the hurricane blows, or half a minute after one of three was lost
+- **WHEN** time goes by
+- **THEN** no companion speaks up
+
+#### Scenario: A friend died
+- **GIVEN** two players with Papo along, one of whom has died on this island
+- **WHEN** a minute has gone by and the living player stands near Papo
+- **THEN** Papo says he kept the friend's drink for them, once

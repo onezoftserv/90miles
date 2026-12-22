@@ -1635,12 +1635,12 @@ When a raft breaks during a crossing, the first `wreck_floats` (2) riders in the
 - THEN the first two riders in rider order cling and the other two swim plain
 
 ### Requirement: The line row shows a long line whole
-The crossing HUD's line row SHALL show a line longer than its 40 glyphs whole, broken at its spaces into at most two rows, the row growing to two rows' height (under the drift gauge when one shows) and back to one row for a short line. Every line the row can show (the crossing text, the cutter's lines, the Strait's opening pages, the swell's, the stern line's, the overboard item's, the bottle's and the stove's sea lines, in both languages) SHALL fit two rows. The Strait's opening SHALL show page by page, the pages sharing its time in turn.
+The crossing HUD's line row SHALL show a line wider than the row whole, broken at its spaces into at most two rows, the row growing to two rows' height (under the drift gauge when one shows) and back to one row for a short line. Every line the row can show (the crossing text, the cutter's lines, the Strait's opening pages, the swell's, the stern line's, the overboard item's, the bottle's and the stove's sea lines, in both languages) SHALL fit two rows. The Strait's opening SHALL show page by page, the pages sharing its time in turn.
 
 #### Scenario: Solo, the cutter warns as the crossing starts
 - **GIVEN** a 1-player crossing that closes act 1, offline
 - **WHEN** the cutter's warning shows
-- **THEN** the whole line shows in two rows and nothing is cut from its ends
+- **THEN** the whole line shows and nothing is cut from its ends
 
 #### Scenario: Solo, the Strait's opening
 - **GIVEN** a 1-player final crossing, offline
