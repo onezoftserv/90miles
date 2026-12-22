@@ -1,0 +1,3 @@
+- [x] 1.1 The posts row, the bird's sight radius and its first-sight line
+- [x] 1.2 `test_los_bobos_de_la_boya.gd`: 1 player, offline
+- [x] 1.3 `docs/ISLANDS.md`, `docs/BESTIARY.md`, `TASKS.md`

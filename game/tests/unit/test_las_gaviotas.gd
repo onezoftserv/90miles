@@ -51,7 +51,8 @@ func test_the_row_is_the_last_and_names_the_garden() -> void:
 	var later_ids: Array[StringName] = []
 	for later: CreaturePostRule in standard.rules.slice(at + 1):
 		later_ids.append(later.creature_id)
-	assert_eq(later_ids, [&"rata"] as Array[StringName], "only the hull rats' rule (los-ratones) comes after it")
+	# los-bobos-de-la-boya re-pin (2026-12-22): then the buoy's boobies.
+	assert_eq(later_ids, [&"rata", &"pajaro_bobo"] as Array[StringName], "only the hull rats' rule (los-ratones) comes after it")
 	var rule: CreaturePostRule = standard.rules[at]
 	assert_eq(rule.creature_id, GULL, "after every older rule, so no other rule's roll moves")
 	assert_eq(rule.chance, 1.0, "on every lighthouse key")
