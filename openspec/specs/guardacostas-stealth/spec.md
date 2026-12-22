@@ -302,7 +302,7 @@ Each island SHALL get its patrol boats when it is set up: one on the sandbar, on
 - **THEN** it has no patrol boat and nothing is drawn on the horizon
 
 ### Requirement: Alert
-When a boat spots a player or raises a smoke or noise alert, it SHALL stop and run an alert: its loudhailer calls out, and at night its light aims at the cause. A spotted swimmer is chased (Boat chase at sea). An alert whose cause is on land lands the squad when none is ashore, and lasts until the squad is back aboard. Otherwise a spotted player stays locked while visible within 10 tiles, then the light sweeps 30° round the last known position and the alert ends 20 s later unless a new spot restarts it. The boat then resumes its lap where it stopped. One player meets the same alert.
+When a boat spots a player or raises a smoke or noise alert, it SHALL stop and run an alert: its loudhailer calls out what it is answering, in formal Spanish (someone in sight, a swimmer, a launch, smoke, noises, a flare or a search of the shore), and at night its light aims at the cause. A spotted swimmer is chased (Boat chase at sea). An alert whose cause is on land lands the squad when none is ashore, and lasts until the squad is back aboard. Otherwise a spotted player stays locked while visible within 10 tiles, then the light sweeps 30° round the last known position and the alert ends 20 s later unless a new spot restarts it. The boat then resumes its lap where it stopped. One player meets the same alert.
 
 #### Scenario: Solo player spotted, hides and gets away
 - **GIVEN** a solo player spotted on the sandbar at night, 3 tiles from a scrub patch
@@ -338,6 +338,16 @@ When a boat spots a player or raises a smoke or noise alert, it SHALL stop and r
 - **GIVEN** a coast cay with two boats, a squad from the first ashore, and the second boat in sight at night
 - **WHEN** the second boat spots a player on the beach
 - **THEN** it runs the plain alert and lands no squad, and the squad's last known position moves to where that player was spotted
+
+#### Scenario: Solo, the smoke is named
+- **GIVEN** a solo player's fire by the shore at night and a boat in sight
+- **WHEN** the boat raises the smoke alert
+- **THEN** its call window says that smoke was seen on the shore, and when it later sees the player, that they can be seen from the vessel
+
+#### Scenario: The same reason on every peer
+- **GIVEN** a host and a client
+- **WHEN** the boat spots the client's player
+- **THEN** the client's boat carries the same cause and both read the same line
 
 ### Requirement: Patrols on every peer
 The host SHALL run every patrol boat, spot meter and trigger; a client never decides a spot or a hidden state. Every peer SHALL draw each boat in sight and its cone from the host's loop clock and beam aim, so a client's cone matches the host's to within one sync interval. A client that joins mid-lap SHALL get every boat's clock and aim with the island. One offline player is the host.
@@ -614,7 +624,7 @@ When the squad leaves with captives while a free player is left, each captive SH
 - **THEN** the coast cay loads, and both players land on it
 
 ### Requirement: The capture scene
-Every whole-party capture on an island SHALL play `la_captura` on every peer. Rodríguez reads the interception act in formal Spanish and speaks Baracoa Spanish in person. Lines address one captured player in the singular and two or more in the plural, and a party captured before in the run hears the second-capture opening. The host paces the lines, and every player is out of play while the scene plays. One player plays it alone.
+Every whole-party capture on an island SHALL play `la_captura` on every peer. Rodríguez reads the interception act in formal Spanish and speaks Baracoa Spanish in person. After the act's heading he reads how the party was found: what began the alert that brought the boat, not what a soldier saw later. Lines address one captured player in the singular and two or more in the plural, and a party captured before in the run hears the second-capture opening. The host paces the lines, and every player is out of play while the scene plays. One player plays it alone.
 
 #### Scenario: Alone with the captain
 - **GIVEN** a solo player whose language is Spanish
@@ -635,6 +645,11 @@ Every whole-party capture on an island SHALL play `la_captura` on every peer. Ro
 - **GIVEN** a host in a whole-party capture, its scene on its third line
 - **WHEN** a client joins
 - **THEN** the client sees the scene from its current line, stays out of play, and lands with the party
+
+#### Scenario: Solo, how they were found
+- **GIVEN** a solo player whose fire brought the boat and whom a soldier then saw and caught
+- **WHEN** the act is read
+- **THEN** its second line says "Medio de localización: humo en la costa, visible desde la embarcación."
 
 ### Requirement: Persuasion check
 The host SHALL decide `la_captura` by one check: it passes when a captured, standing player has the Maestro or Médico background and morale 60 or more, and then that player's plea is shown. A player with no background never passes. A party that used the almendrón and fails gets the car variant (escape-routes "Almendrón capture"). In a run that stole a guard's dinghy a check that passes still shows the plea but releases nobody (guardacostas-stealth "Rodríguez remembers the dinghy"). With 1 player, only that player is checked.
