@@ -90,7 +90,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Hicaco (coco plum) | +8, thirst +3 | Safe; the dunes' coco plum |
 | Guanábana (rare) | +25, thirst +15, morale +10 | Grandmother's fruit |
 | Noni | +5 hunger, heals 10, cures poison | Smells like vomit, works |
-| Sábila (aloe) | Stops bleeding and heals 5 at once, on you or a bleeding teammate within 1 tile; refused at full health with nothing to cure. Its sunburn cure waits for a sunburn source (`bleeding-and-sabila`, owner 2026-11-15) | Known to any Cuban over 40, so always identified (`aloe`) |
+| Sábila (aloe) | Stops bleeding, cures sunburn and a jellyfish's sting (`detalles-de-la-fauna`), and heals 5 at once, on you or a bleeding teammate within 1 tile; refused at full health with nothing to cure. | Known to any Cuban over 40, so always identified (`aloe`) |
 | Hongo de playa | 40% hallucinations for 2 min, 60% +10 hunger | A coin flip. Ramón sells it on the first reef; with a raw fish in the bag its first use rubs it in (6 s) and makes the *carnada dormilona* anywhere, no bench (`todo-aparece`) |
 | Hierba de tabaco silvestre | Morale +10 when smoked (needs fire) | Ex-militar identifies on sight |
 
@@ -156,7 +156,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Gloves (cloth) | Oysters and traps without bleeding | — |
 | Sunglasses (shiny) | Binoculars work in scorching calm glare | Barracuda |
 | Military belt | +2 inventory slots | Ex-militar start |
-| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Only one, hanging on the lean-to of the secret cay |
+| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Worn once, everyone in the party keeps it for *Tu pinta* (`pelos-ganados`). Only one, hanging on the lean-to of the secret cay |
 
 Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube; all but the fuel jug have shipped since, sugar with `el-milordo`). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
 
@@ -212,17 +212,17 @@ Readable items. Important ones (marked AI) are generated per run.
 
 | Text | Where | AI |
 | --- | --- | --- |
-| La libreta de Ramón | Ramón's boat | AI |
+| La libreta de Ramón | Beside him on island 3. Built by `los-papeles-que-faltan` (2026-12-22): `libreta_ramon`, four rafts he sold rope to, the next one a read | AI (v2); HW now |
 | El diario del Período Especial | Camp ruins. Built by `el-diario-y-el-sobre` (2026-12-15): `diario_periodo_especial`, beside the mangrove's old camp on its hardwood hammock, once a run; four handwritten days, one a read, in order | AI (v2); HW now |
 | Las cartas de la Yuma | El ahogado, wreck hull | AI |
-| La lista | Lighthouse wall | AI |
+| La lista | Lighthouse wall. Built by `los-papeles-que-faltan` (2026-12-22): `la_lista`, a copy of the names, by the tower, read whole | AI (v2); HW now |
 | Bottle note | Any beach. Built by `las-botellas` (2026-12-16): `bottle_note`, *Una botella con papeles*, beside the flotsam line of the first generated island, once a run; four handwritten papers in four hands, the next one a read (ninety miles, the cousin carried to Carolina, the packing list, the curse at the current) | AI (v2); HW now |
 | Reply bottle (to your own note) | Later island | AI |
 | Wall slogan | Bunkers, wrecks. Built as island signs (the coast cay's post, the fishing village) and the consignas walls; none quotes a real person (`las-botellas`, 2026-12-16, swapped the post's one that did for the gusano slogan and its reply) | HW |
 | Radio fragment | Radio + battery. Built by `la-onda-corta` (2026-12-15): four broadcasts on the cave's radio data (`pois/cueva_de_la_radio.tres`), heard and never carried: each listener within 8 tiles reads it on the note label, 10 Ánimo the first hearing of a stay | HW |
-| Tourist menu board | Tourist wreck | HW |
+| Tourist menu board | Tourist wreck. Built by `los-papeles-que-faltan` (2026-12-22): `menu_lancha`, not at the river mouth | HW |
 | Patrol logbook page | Patrol dinghy. Built by `la-chalupa` (2026-12-16): `bitacora_guardia`, *Hoja de la bitácora de la guardia*, given to the player who steals the guard's dinghy (nothing when it does not fit their bag); four watches of the patrol boat's log in formal Spanish, the next unread one a read | HW |
-| Yunior's school notebook | Yunior | HW |
+| Yunior's school notebook | Yunior. Built by `los-papeles-que-faltan` (2026-12-22): `cuaderno_yunior`, his thanks for the solar charger; four pages of homework | HW |
 | Captain's log (the freighter) | Captain's cabin | HW |
 | Se vende (note) | The raft-for-sale POI on sandbar and coast cays | HW |
 | El fallo del pilote (the board) | The piling off the final sandbar | HW |

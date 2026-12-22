@@ -22,8 +22,14 @@ extends Node
 ## envelope lies beside the keeper's house or the mangrove's old camp 40% each, once a run at most.
 ## la-luz-de-caridad: a page with a `variant_id` is laid only on an island that is that variant of its
 ## chain (the dark lighthouse's list and letter).
+## los-papeles-que-faltan: a page keeps a cell away from whoever stands by the same point of interest
+## (Ramón by his traps and his libreta), or its prompt would hide theirs.
 
 const NODE_NAME: StringName = &"FoundPages"
+## NpcBody.GROUP, by name.
+const PEOPLE_GROUP: StringName = &"npcs"
+## Cells kept free around a standing person.
+const PEOPLE_GAP: int = 1
 
 var travel: IslandTravel
 var session: CoopSession
@@ -64,7 +70,7 @@ func lay() -> Array[WorldItem]:
 		return laid
 	var index: int = travel.history.current_index()
 	var pois: Array[Dictionary] = _pois(IslandSource.source_id(travel.island.layout), index)
-	var used: Array[Vector2i] = []
+	var used: Array[Vector2i] = _beside_people()
 	var rate: float = find_rate()
 	# la-foto: an item two rows lay (the photo beside either raft) goes down once per load.
 	var laid_now: Dictionary[StringName, bool] = {}
@@ -144,6 +150,21 @@ func find_rate() -> float:
 		if node.multiplayer == session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"party_factor"):
 			return float(node.call(&"party_factor", ModifierData.Stat.TEXT_FIND_RATE))
 	return 1.0
+
+
+# The cells the island's standing people are on and the ones around each: no page lies there. Found by
+# their group, so this layer loads nothing of the run's NPCs.
+func _beside_people() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for node: Node in get_tree().get_nodes_in_group(PEOPLE_GROUP):
+		var body := node as Node2D
+		if body == null or body.is_queued_for_deletion() or body.multiplayer != session.multiplayer:
+			continue
+		var at := Vector2i((body.position / float(IslandLayout.TILE)).floor())
+		for y: int in range(-PEOPLE_GAP, PEOPLE_GAP + 1):
+			for x: int in range(-PEOPLE_GAP, PEOPLE_GAP + 1):
+				cells.append(at + Vector2i(x, y))
+	return cells
 
 
 # The points of interest of the island the host is on: a chain's generated island keeps them; a

@@ -61,6 +61,17 @@ group = &"lancha"
 laid_last = true
 own_dice = true
 
+[sub_resource type="Resource" id="Resource_board"]
+script = ExtResource("2_spawn")
+ref_id = &"tabla_surf"
+count = Vector2i(1, 1)
+per_cell = 1
+chance = 0.3
+within_tiles = 3
+group = &"lancha"
+laid_last = true
+own_dice = true
+
 [resource]
 script = ExtResource("1_poi")
 id = &"lancha_turistica"
@@ -74,4 +85,4 @@ min_distance_tiles = 12
 anchor_terrain = Array[int]([5])
 stands = true
 rows_behind = 1
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_flare"), SubResource("Resource_nevera")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_flare"), SubResource("Resource_nevera"), SubResource("Resource_board")])

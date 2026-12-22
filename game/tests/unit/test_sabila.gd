@@ -125,8 +125,9 @@ func test_sabila_on_a_teammate_with_nothing_to_treat_is_refused() -> void:
 
 
 func test_the_effect_line_reads_the_cures_then_the_heal() -> void:
+	# detalles-de-la-fauna: re-pinned on purpose, the leaf also cures the sting; with the "(+2 útil)" the line only fits shortened.
 	_start()
 	me.meters.health = 90.0
-	assert_eq(EffectLine.text(_sabila(), me, null, words), "Cura quemadura y sangrado · Salud +5")
+	assert_eq(EffectLine.text(_sabila(), me, null, words), "Cura quemadura, sangrado y picada · Salud +5")
 	me.meters.health = 98.0
-	assert_eq(EffectLine.text(_sabila(), me, null, words), "Cura quemadura y sangrado · Salud +5 (+2 útil)")
+	assert_eq(EffectLine.text(_sabila(), me, null, words), "Cura quemadura y más · Salud +5 (+2 útil)")

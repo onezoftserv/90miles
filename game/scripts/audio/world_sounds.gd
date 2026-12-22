@@ -28,6 +28,7 @@ extends Node
 ##   peer holds): a fish taking it, and the line parting or the fish landed as the fight ends.
 ## - el-casco-por-dentro: the wreck's rotten plates (DeckKeeper): a plate taking somebody's weight, and
 ##   one giving, each from its own cell; the plate that drops this peer's own player splashes too.
+## - el-animo-se-oye: ambient animals bolting before a threat (WildlifeView.scattered).
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and draws no random number, so it never changes the
 ## simulation, and it works the same solo and offline.
@@ -126,6 +127,7 @@ func step() -> void:
 	_watch_trade()
 	_hear_deck(DeckKeeper.of(session))
 	_hear_dive(HoleDive.of(session))
+	_watch_wildlife()
 
 
 # --- the swell ------------------------------------------------------------------------------------
@@ -272,6 +274,20 @@ func _watch_trade() -> void:
 func _on_answered(_npc_id: StringName, answer: int) -> void:
 	var taken: bool = answer == TradeRules.Answer.OK or answer == TradeRules.Answer.GIFT
 	_play(tuning.trade_done_id if taken else tuning.trade_refused_id)
+
+
+# --- wildlife -------------------------------------------------------------------------------------
+
+# el-animo-se-oye: the flock and the sand crabs of every island and crossing drawn, heard as they bolt.
+func _watch_wildlife() -> void:
+	for node: Node in get_tree().get_nodes_in_group(WildlifeView.GROUP):
+		if node.has_signal(&"scattered") and not node.is_connected(&"scattered", _on_scattered):
+			node.connect(&"scattered", _on_scattered)
+
+
+func _on_scattered(at: Vector2, sound_id: StringName) -> void:
+	if is_instance_valid(session) and tuning != null:
+		_place(sound_id, at)
 
 
 # --- boats and lines ------------------------------------------------------------------------------

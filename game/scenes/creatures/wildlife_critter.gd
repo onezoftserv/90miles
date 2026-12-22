@@ -16,6 +16,9 @@ enum State {
 	ASLEEP,
 }
 
+## el-animo-se-oye: it bolted from `at` (global pixels); `sound_id` is its kind's sound, empty for none.
+signal scattered(at: Vector2, sound_id: StringName)
+
 const TILE: float = 16.0
 ## Tiles per second of a sidestep and of the walk back to its spot.
 const SIDESTEP_TILES_S: float = 2.0
@@ -87,8 +90,7 @@ func step(delta: float, threats: PackedVector3Array, players: PackedVector2Array
 			if _state_s >= react_s:
 				_enter(State.FLEE)
 				scatters += 1
-				if not kind.scatter_sound_id.is_empty():
-					AudioManager.play_sfx(kind.scatter_sound_id)
+				scattered.emit(global_position, kind.scatter_sound_id)
 		State.FLEE:
 			_flee(delta)
 		State.AWAY:

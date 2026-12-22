@@ -177,3 +177,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: bolsa_de_agua.png (a foil water pouch seen from the front, lit pale at its left, with a white label holding a blue drop) and racion_americana.png (a yellow ration packet with tan edges and three dark strokes that read nothing). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json
+
+Work: 90 Millas found text icons (los-papeles-que-faltan)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: libreta_ramon.png (a tan ration book with a small raft, a white sail over a blue hull, tied round the middle with rope), cuaderno_yunior.png (a blue school notebook with a white rocket on its cover), la_lista.png (loose white sheets ruled with short grey names, one line in red), menu_lancha.png (a dark board in a brown frame on two short legs, three white words that read nothing over a red lobster). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

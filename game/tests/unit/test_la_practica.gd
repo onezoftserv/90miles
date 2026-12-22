@@ -220,9 +220,11 @@ func test_a_vessel_and_a_mend_are_worth_more_than_a_craft() -> void:
 func test_a_medicine_used_is_practice_and_a_medico_gets_more_health_from_it() -> void:
 	var aloe := GameState.content.get_entry(&"items", &"aloe") as ItemData
 	var heal: float = 0.0
+	var healing: EffectData = null
 	for effect: EffectData in aloe.uses[0].effects:
 		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == M.HEALTH:
 			heal += effect.amount
+			healing = effect
 	assert_gt(heal, 0.0)
 	body.inventory.add(&"aloe", 2)
 	body.inventory.add(&"sea_grapes", 1)
@@ -230,7 +232,7 @@ func test_a_medicine_used_is_practice_and_a_medico_gets_more_health_from_it() ->
 	assert_true(ItemUser.use(body, 0, 0))
 	assert_almost_eq(body.meters.health, 50.0 + heal, 0.0001, "no level: the item's own health")
 	assert_eq(practica.xp(S.MEDICINE), tuning.event_xp[PracticaTuning.HEAL])
-	assert_eq(aloe.uses[0].effects[2].amount, heal, "the item's file is not touched")
+	assert_eq(healing.amount, heal, "the item's file is not touched")
 	practica.practise(S.MEDICINE, PracticaTuning.REVIVE)
 	var level: int = practica.level(S.MEDICINE)
 	assert_gt(level, 0)

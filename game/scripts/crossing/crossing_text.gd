@@ -28,6 +28,11 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var lookout_on: PackedStringArray
 @export var early_rock: PackedStringArray
 @export var early_debris: PackedStringArray
+## detalles-de-la-fauna: a navigator aboard reads a jellyfish bloom still beyond the north edge: on the
+## vessel's own course, to its west, to its east.
+@export var bloom_ahead: PackedStringArray
+@export var bloom_west: PackedStringArray
+@export var bloom_east: PackedStringArray
 ## deriva-a-la-vista: the warning while the current or the wind carries the vessel toward its
 ## overshoot line, and the tell when a navigator aboard holds the course.
 @export var drift_warn: PackedStringArray

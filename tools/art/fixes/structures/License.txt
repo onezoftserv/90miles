@@ -215,3 +215,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: avioneta.png (two 64x24 frames of a two-engined patrol plane, side-on with its nose toward +x: a white body with a pale belly, a high wing, an upswept tail with an orange tip, one orange band behind the cockpit and four small windows, the propeller a full blade then a blur) and paquete_avioneta.png (24x32: a white and orange parachute with a strapped cardboard box under it); no mark, flag, number or lettering, in master palette colours; structures.py rims them
+
+Work: 90 Millas rental shack (la-caseta-caida)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: caseta_alquiler.png (48x40: the fallen shack's plank floor, slumped thatch, post and chalkboard, in master palette colours; the thatch pixels come from the built lean_to.png)

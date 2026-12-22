@@ -3510,6 +3510,27 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/caseta_alquiler.png",
+      "frame": [
+        48,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "caseta_alquiler.png",
+            "rect": [
+              0,
+              0,
+              48,
+              40
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }
