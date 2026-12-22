@@ -64,8 +64,8 @@ func seed(crossing: Crossing, state: Dictionary) -> void:
 		return
 	var burn: Variant = state.get("burn_left_s", 0.0)
 	burn_left_s = clampf(float(burn), 0.0, tuning.stove_burn_s) if (burn is float or burn is int) and is_finite(float(burn)) else 0.0
-	lit = state.get("lit", false) == true and burn_left_s > 0.0
-	mounted = state.get("mounted", false) == true
+	lit = _flag(state, "lit") and burn_left_s > 0.0
+	mounted = _flag(state, "mounted")
 	ids.clear()
 	fresh.clear()
 	if mounted and state.get("ids") is Array:
@@ -75,7 +75,7 @@ func seed(crossing: Crossing, state: Dictionary) -> void:
 	if mounted and state.get("fresh") is Array:
 		for left: Variant in state["fresh"]:
 			fresh.append(float(left) if (left is float or left is int) else -1.0)
-	spoiled = mounted and not ids.is_empty() and state.get("spoiled", false) == true
+	spoiled = mounted and not ids.is_empty() and _flag(state, "spoiled")
 	crossing.touch()
 
 
@@ -229,6 +229,12 @@ func line_for(crossing: Crossing, viewer: int, locale: String) -> String:
 	if eater != 0 and eater == viewer and eaten_at_s >= 0.0 and now >= eaten_at_s and now < eaten_at_s + tuning.sea_line_s:
 		return CrossingText.pick(tuning.sea_eaten, locale)
 	return ""
+
+
+# A flag of the seeded state; anything but a bool is false.
+func _flag(state: Dictionary, key: String) -> bool:
+	var value: Variant = state.get(key, false)
+	return value is bool and value
 
 
 func _empty() -> void:

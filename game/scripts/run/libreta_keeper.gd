@@ -64,6 +64,8 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 	ApuntesKeeper.attach(keeper)
 	# el-album: what this peer's player has learned about the creatures, kept between runs.
 	AlbumKeeper.attach(keeper)
+	# este-lugar: the places told the first time this peer's player comes near them.
+	LugaresKeeper.attach(keeper)
 	# los-recuerdos: the keepsakes this peer brings, and what it does toward new ones.
 	RecuerdosKeeper.attach(keeper)
 	return keeper

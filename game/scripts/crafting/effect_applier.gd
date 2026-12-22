@@ -187,7 +187,7 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			# lo-tuyo: what has no room is laid at the subject's feet, as an item's remainder is.
 			var short: int = effect.count - subject.inventory.add(effect.ref_id, effect.count)
 			if short > 0:
-				subject.inventory.overflowed.emit(effect.ref_id, short)
+				subject.inventory.overflowed.emit(effect.ref_id, short, -1, -1.0)
 		EffectData.Kind.TAKE_ITEM:
 			subject.inventory.remove_id(effect.ref_id, effect.count, effect.sound_only)
 		EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY:
