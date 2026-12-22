@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/sea/golpe_de_mar.png" id="23_swell"]
 [ext_resource type="Script" path="res://scenes/creatures/wildlife_view.gd" id="18_wildlife"]
 [ext_resource type="Script" path="res://scenes/crossing/crossing_pod_look.gd" id="19_pod"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_sights.gd" id="24_sights"]
 
 [node name="Crossing" type="Node2D"]
 script = ExtResource("1_crossing")
@@ -41,6 +42,10 @@ z_index = -35
 script = ExtResource("7_wake")
 bow_texture = ExtResource("9_bow")
 stern_texture = ExtResource("10_stern")
+
+[node name="Sights" type="Node2D" parent="." groups=["art_view"]]
+z_index = -31
+script = ExtResource("24_sights")
 
 [node name="Hazards" type="Node2D" parent="." groups=["art_view"]]
 z_index = -30

@@ -12,7 +12,7 @@ The questions: is there always something worth deciding at sea, do the events re
 | 4 | "¡Aleta! Por la izquierda." never said what to do. Only the boss's line told you to shoo her | `el-aviso-primero` |
 | 5 | "¡Amárrate, que ahí viene!" left after 3 s with the rider still loose and the squall 7 s away | `el-aviso-primero` |
 | 6 | The libreta's pages open over the sea in front of the raft while something is bearing down | `el-aviso-primero` |
-| 7 | Middle crossings run long on the same three things: rocks, debris and flotsam. 35 of the 103 had eight or more in a row with nothing else between them, and about half of the rocks and debris pass off the raft's course and ask nothing | open |
+| 7 | Middle crossings run long on the same three things: rocks, debris and flotsam. 35 of the 103 had eight or more in a row with nothing else between them, and about half of the rocks and debris pass off the raft's course and ask nothing | `lo-que-pasa-flotando` puts something to look at between them; the hazards are as they were |
 
 ### Played again with `el-aviso-primero`
 
