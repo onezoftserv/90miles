@@ -11,5 +11,5 @@ closes: Steam/relay joining
 - [ ] The profile on two computers through Steam's cloud, joined and never replaced
 
 ## 9. Milestone G
-- [ ] With the first release that wants to name an older one: the check that says whether it may, and the old copy and the new one playing a run together, each hosting once
+- [ ] With the first release that wants to name an older one (`docs/v2/steam.md`, "When a release may name an older one"): play the two with `check.py new.zip --with old.zip`, and see that it says no when the synced properties, the version of Godot or a list sent by position changed, which it does not compare yet
 - [ ] Cheap now and impossible afterwards: a few more lifetime counts in the profile for v2's logros (`RecuerdosKeeper.close_run`): landings the player lived through, landings without being caught, landings without killing, favours finished, a boss driven off, and one count for each of the wedding, the dominoes night, the queue at the well and the radio contest

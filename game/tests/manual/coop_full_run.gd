@@ -606,7 +606,24 @@ func _snapshot() -> Dictionary:
 	shot["entities"] = session.entities.get_child_count()
 	shot["pickup_count"] = session.pickups.get_child_count()
 	shot["kills"] = JSON.stringify(session.run_record.kills)
+	shot["dealt"] = _dealt()
 	return shot
+
+
+## nos-entendemos: what each program works out by itself from the run's seed and its own files and never asks
+## the host: the islands every stop of the journey offers and the set pieces that stand on each; with them the
+## stamp of its messages and content names. Two programs of one commit always agree; two releases may not, and
+## nothing on screen would say so.
+func _dealt() -> Dictionary:
+	var run_seed: int = session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0
+	var dealt: Dictionary = {"stamp": NetVersion.stamp()}
+	for index: int in range(1, Journey.island_count() + 1):
+		var pieces: PackedStringArray = []
+		for id: StringName in GameState.content.list_ids(SetPieceSites.SET_PIECES):
+			if SetPieceSites.rolled(GameState.content.get_entry(SetPieceSites.SET_PIECES, id) as SetPieceData, run_seed, index):
+				pieces.append(id)
+		dealt["stop %d" % index] = "%s with %s" % [" or ".join(Journey.offers(index, run_seed)), ", ".join(pieces)]
+	return dealt
 
 
 ## Host: every client in the run writes what it sees; the host compares each with its own.
@@ -691,6 +708,12 @@ func _diff(host: Dictionary, client: Dictionary) -> PackedStringArray:
 	for key: String in ["island", "island_hash", "index", "flow", "experiencia", "day", "weather", "pending", "entities", "pickup_count", "kills"]:
 		if str(host.get(key)) != str(client.get(key)):
 			out.append("%s host %s client %s" % [key, host.get(key), client.get(key)])
+	var hd: Dictionary = host.get("dealt", {})
+	var cd: Dictionary = client.get("dealt", {})
+	_diff_keys("dealt", hd, cd, out)
+	for part: String in hd:
+		if cd.has(part) and str(hd[part]) != str(cd[part]):
+			out.append("each deals its own %s: host %s, client %s" % [part, hd[part], cd[part]])
 	if absf(float(host.get("time_s", 0.0)) - float(client.get("time_s", 0.0))) > 5.0:
 		out.append("clock host %.1f client %.1f" % [host.get("time_s"), client.get("time_s")])
 	var own: String = str(int(client.get("me", 0)))

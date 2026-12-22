@@ -11,11 +11,11 @@
 - **D5. The copy from the source keeps today's rule** (its number is the start of a build's, and the stamp decides), because it is how the owner tests.
 - **D6. 4096 bytes and 64 names.** The limit of a copy handed out is fixed for ever, so it is generous; what it does not know in a hello it skips, as before.
 
-- **D7. The two copies play the whole journey, not two islands.** What a guest works out by itself shows only where it is used: a journey dealt otherwise looks the same until the third island. So `check.py --with` goes to the shore, twice. The run is the one of the newer checkout, mounted over both programs.
+- **D7. What each program deals by itself is compared too, and the run goes to the shore.** Two copies with different journeys played two islands together with no complaint, because the host says where to go. So in the co-op run every program now writes down the journey and the set pieces it dealt from the seed, with its stamp, and the first comparison fails if they differ. The rest of a release's differences show only where they are used, so `check.py --with` plays every island, twice. The run is the one of the newer checkout, mounted over both programs.
 
 ## Left for the first release that names an older one
 
-A check that says whether it may: the same messages, synced properties and content names, and nothing changed that a guest works out by itself.
+The run compares the stamp, the journey and the set pieces. It does not compare the synced properties, the version of Godot, the islands' own generation beyond the ones it visits, or the lists sent by position. Whoever names a release still reads what changed between the two commits (`docs/v2/steam.md`, "When a release may name an older one").
 
 ## References
 

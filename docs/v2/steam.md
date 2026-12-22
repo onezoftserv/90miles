@@ -58,7 +58,7 @@ Words: a **lobby** is Steam's meeting room, where invitations point to. The **ba
 | # | Change | Size | Needs Steam |
 | --- | --- | --- | --- |
 | 0 | *Before v1 goes out:* a newer copy can say which older releases it may meet, and v1 believes it ("What v1 has to change"). Built: `nos-entendemos` | S | No |
-| 0b | *With the first release that wants to name an older one:* the check that says whether it may. `check.py new.zip --with old.zip` already plays a whole run between the two, each hosting once | M | No |
+| 0b | *With the first release that wants to name an older one:* `check.py new.zip --with old.zip` already plays a whole run between the two, each hosting once, and compares the journey, the set pieces and the stamp each one works out by itself. Left: the rest of the list below, which somebody reads in the changes between the two commits | S | No |
 | 1 | The seam learns to invite: doors, lines for each way, last friend or address remembered, "Sacar del grupo", and a proof of who you are that no host can use elsewhere | M | No |
 | 2 | An invitation in the middle of something (Q3), and the two leftover messages of Q5 | S | No |
 | 3 | The Steam copy: add-on, preset, `build.py`, `build.yml` | M | The app number |
