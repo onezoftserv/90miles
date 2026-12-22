@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A copy for an Android phone
-The build tool SHALL make an Android program from a commit, with the same version as the Windows copy of that commit, a code that grows with each commit, and a signature made with a key given from outside. No key SHALL be in the repository. A copy made to be tried SHALL say on screen how fast it goes.
+The build tool SHALL make an Android program from a commit, with the same version as the Windows copy of that commit, a code that grows with each commit, and a signature made with a key given from outside. No key SHALL be in the repository. A copy made to be tried SHALL say on screen how fast it goes and the last error, if there was one.
 
 #### Scenario: No key
 - **WHEN** the copy is asked for and no key is given
