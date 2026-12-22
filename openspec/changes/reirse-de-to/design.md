@@ -22,4 +22,4 @@ No text was taken from any of them.
 
 ## Risks
 
-- A joke wears out faster than a plain line. The next change (`lo-ya-dicho`) makes people avoid the lines a player already heard in earlier runs.
+- A joke wears out faster than a plain line. The next change (`nadie-empieza-de-cero`) makes people avoid the lines a player already heard in earlier runs.

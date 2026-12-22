@@ -79,7 +79,7 @@ const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, AL
 ## dos-ventanas: what the profile keeps, by name (PerfilMerge says how each is put together). A new field of
 ## the profile goes here too.
 const FIELDS: Array[StringName] = [
-	&"last_line_es", &"last_line_en", &"read_lines", &"cruz_layout", &"cruz_index", &"cruz_cell", &"cruz_line", &"won",
+	&"last_line_es", &"last_line_en", &"read_lines", &"heard_lines", &"cruz_layout", &"cruz_index", &"cruz_cell", &"cruz_line", &"won",
 	&"album_seen", &"album_noted", &"album_killed", &"places", &"experiencia_level", &"runs", &"landings", &"best_island",
 	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
@@ -92,6 +92,9 @@ var last_line_es: String = ""
 var last_line_en: String = ""
 ## te-conozco: the ids of the libreta lines read in the runs before, the last read at the end.
 var read_lines: PackedStringArray = []
+## nadie-empieza-de-cero: the ids of the lines people said to this player in the runs before, the last heard at the end
+## (at most YaDicho.MAX_LINES).
+var heard_lines: PackedStringArray = []
 ## la-cruz: where the last lone balsero fell, for the next run: the id the island's layout was built
 ## from, the island's number in the run, the cell (NO_CELL when the sea kept them) and the id of the
 ## epitaph. No name, no cause and no count. Empty layout: no cross waits.
@@ -188,6 +191,7 @@ static func _load(file_path: String) -> Perfil:
 	made.last_line_es = es if es is String else ""
 	made.last_line_en = en if en is String else ""
 	made.read_lines = _ids(config.get_value(SECTION, "read", PackedStringArray())).slice(-MAX_READ)
+	made.heard_lines = _ids(config.get_value(SECTION, "heard", PackedStringArray())).slice(-YaDicho.MAX_LINES)
 	var layout: Variant = config.get_value(CRUZ_SECTION, "layout", "")
 	var index: Variant = config.get_value(CRUZ_SECTION, "index", 0)
 	var cell: Variant = config.get_value(CRUZ_SECTION, "cell", NO_CELL)
@@ -310,14 +314,25 @@ func keep_line(es: String, en: String) -> bool:
 
 ## te-conozco: keeps `ids` as the libreta lines read last, each once, up to MAX_READ. Does not save.
 func keep_read(ids: PackedStringArray) -> void:
+	read_lines = _last_at_end(read_lines, ids, MAX_READ)
+
+
+## nadie-empieza-de-cero: keeps `ids` as the lines people said last, each once, up to YaDicho.MAX_LINES. Does not save.
+func keep_heard(ids: PackedStringArray) -> void:
+	heard_lines = _last_at_end(heard_lines, ids, YaDicho.MAX_LINES)
+
+
+# `list` with `ids` moved or added to its end, each once, and at most `most` of them.
+static func _last_at_end(list: PackedStringArray, ids: PackedStringArray, most: int) -> PackedStringArray:
+	var out: PackedStringArray = list.duplicate()
 	for id: String in ids:
 		if id.is_empty():
 			continue
-		var at: int = read_lines.find(id)
+		var at: int = out.find(id)
 		if at >= 0:
-			read_lines.remove_at(at)
-		read_lines.append(id)
-	read_lines = read_lines.slice(-MAX_READ)
+			out.remove_at(at)
+		out.append(id)
+	return out.slice(-most)
 
 
 ## la-cruz: whether a cross waits for the next run.
@@ -415,6 +430,8 @@ func _to_config() -> ConfigFile:
 	config.set_value(SECTION, "last_line_en", last_line_en)
 	if not read_lines.is_empty():
 		config.set_value(SECTION, "read", read_lines)
+	if not heard_lines.is_empty():
+		config.set_value(SECTION, "heard", heard_lines)
 	if has_cruz():
 		config.set_value(CRUZ_SECTION, "layout", String(cruz_layout))
 		config.set_value(CRUZ_SECTION, "index", cruz_index)

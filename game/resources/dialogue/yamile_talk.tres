@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_yamile_greet_1"]
 script = ExtResource("3_line")
@@ -183,8 +184,161 @@ script = ExtResource("2_state")
 state = &"prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("k_condition")
+kind = 22
+ref_id = &"yamile"
+
+[sub_resource type="Resource" id="Line_yamile_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"yamile_greet_otra_vez_1"
+speaker_id = &"yamile"
+text_es = "¡Suset, mira quién volvió! La misma cara, y otra vez sin sombrilla."
+text_en = "Suset, look who's back! Same face, and no umbrella again."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yamile_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"yamile_greet_otra_vez_2"
+speaker_id = &"yamile"
+text_es = "La lancha sigue hundida y la excursión sigue andando. Ya nos deben un descuento."
+text_en = "The boat's still sunk and the excursion's still going. They owe us a discount by now."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_greet_otra_vez_1"), SubResource("Line_yamile_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_yamile_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"yamile_greet_otra_vez_b_1"
+speaker_id = &"yamile"
+text_es = "Otra vez tú. Si esto fuera el hotel, ya tendrías mesa fija."
+text_en = "You again. If this were the hotel, you'd have your own table by now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yamile_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"yamile_greet_otra_vez_b_2"
+speaker_id = &"yamile"
+text_es = "Siéntate, que Suset 'tá calculando algo y Gary 'tá preguntando a qué hora es el show."
+text_en = "Sit down: Suset's calculating something and Gary's asking what time the show is."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_greet_otra_vez_b_1"), SubResource("Line_yamile_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_yamile_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"yamile_greet_otra_vez_c_1"
+speaker_id = &"yamile"
+text_es = "¡Ay, visita conocida! Gary, esconde la toalla. Ah, verdad, que toalla no hay."
+text_en = "Oh, a familiar face! Gary, hide the towel. Oh, right, there is no towel."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yamile_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"yamile_greet_otra_vez_c_2"
+speaker_id = &"yamile"
+text_es = "Aquí seguimos, acompañando al mar. Paga mal, pero no da conversación."
+text_en = "Still here, keeping the sea company. It pays badly, but at least it doesn't talk."
+emotion = 6
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_greet_otra_vez_c_1"), SubResource("Line_yamile_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_yamile_noticias_murio"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_murio"
+speaker_id = &"yamile"
+text_es = "Suset me dijo que no te preguntara. No te pregunto. Te guardé un pedazo de sombra."
+text_en = "Suset told me not to ask. I'm not asking. I saved you a piece of shade."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_yamile_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_turbonada"
+speaker_id = &"yamile"
+text_es = "¡Suset, corre, que por fin funciona la ducha del hotel!"
+text_en = "Suset, run, the hotel shower's finally working!"
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_yamile_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_neblina"
+speaker_id = &"yamile"
+text_es = "Con esta neblina no se sabe quién es turista y quién es cubano. Aprovecha, que eso se quita."
+text_en = "In this fog you can't tell the tourists from the Cubans. Make the most of it, it won't last."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("k_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_yamile_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_caloron"
+speaker_id = &"yamile"
+text_es = "En el hotel, con este calor, nos mandaban a sonreír más."
+text_en = "At the hotel, in heat like this, they'd tell us to smile more."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_yamile_noticias_acta"]
+script = ExtResource("3_line")
+id = &"yamile_noticias_acta"
+speaker_id = &"yamile"
+text_es = "¿Planilla? A nosotras nos hicieron una a cada una y les pusieron la misma foto."
+text_en = "A form? They made one for each of us, and put the same photo on both."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_noticias_murio"), SubResource("Line_yamile_noticias_turbonada"), SubResource("Line_yamile_noticias_neblina"), SubResource("Line_yamile_noticias_caloron"), SubResource("Line_yamile_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yamile"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_yamile_la_lona_offer"), SubResource("State_yamile_la_lona_active"), SubResource("State_yamile_la_lona_done"), SubResource("State_yamile_la_lona_after"), SubResource("State_yamile_la_lona_met_after"), SubResource("State_yamile_la_lona_prompt"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_yamile_la_lona_offer"), SubResource("State_yamile_la_lona_active"), SubResource("State_yamile_la_lona_done"), SubResource("State_yamile_la_lona_after"), SubResource("State_yamile_la_lona_met_after"), SubResource("State_yamile_la_lona_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"yamile_talk"

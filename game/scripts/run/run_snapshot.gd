@@ -19,7 +19,7 @@ const PLANTS: StringName = &"plants"
 const KEPT: Dictionary[StringName, Array] = {
 	WALK: [&"islands_reached", &"headings", &"needle_declined"],
 	RECORD: [&"flags", &"creature_counts", &"kills", &"claims"],
-	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"boosts_applied", &"boost_downed_s"],
+	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
@@ -47,6 +47,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"_told"],
 	&"Npcs/Companions": [],
 	&"Npcs/SignTalk": [&"said", &"_told"],
+	&"Npcs/Noticias": [&"spoken"],
 	&"Npcs/Leccion": [&"_progress", &"_charts_given"],
 	&"Npcs/Choices": [],
 	&"FoundPages": [&"_laid_on"],
@@ -57,7 +58,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Apuntes": [],
 	&"Album": [&"said"],
 	&"Lugares": [],
-	&"Recuerdos": [&"run_counts", &"_people"],
+	&"Recuerdos": [&"run_counts", &"_people", &"_heard"],
 }
 
 ## What is not kept: the nodes, the tables and the panels a run makes again, what each island starts anew,
@@ -79,7 +80,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
 	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"_note_for", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
-		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"_cells", &"_talking_to",
+		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"_cells", &"_talking_to",
 		&"_errand_text"],
 	&"Npcs/Chivato": [&"watches"],
 	&"Npcs/Lanchero": [&"jobs", &"last_notice", &"_hud"],
@@ -95,6 +96,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"last_notice", &"last_argued", &"_camps", &"_grid", &"_hud"],
 	&"Npcs/Companions": [&"members", &"last_call", &"_loads", &"_was_night", &"_badge_tuning", &"_hud_text"],
 	&"Npcs/SignTalk": [&"_readers", &"_lines", &"_npc_id", &"_reader_peer", &"_wait_s", &"_hud"],
+	&"Npcs/Noticias": [&"_wait_s"],
 	&"Npcs/Leccion": [&"tuning", &"panel", &"offered", &"_talker", &"_was_met", &"_favour_talk"],
 	&"Npcs/Choices": [&"panel", &"_offered"],
 	&"FoundPages": [&"travel", &"session", &"table"],
@@ -110,7 +112,7 @@ const LEFT: Dictionary[StringName, Array] = {
 
 ## The parts that are one player's own; every other is the run's, or the host's own book.
 const OWN: Array[StringName] = [PLAYER, METERS, OFICIO, PRACTICA, SABOR]
-const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_heard", &"_asked"]
+const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_heard", &"_asked", &"_told"]
 const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"gone"]
 const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s"]
 const BOOK: Array[StringName] = [&"day", &"bribed", &"called", &"signal_s"]

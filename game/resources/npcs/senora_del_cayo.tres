@@ -24,3 +24,4 @@ spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
 id = &"senora_del_cayo"
 name_es = "La señora del cayo"
 name_en = "The lady of the cay"
+remembers_across_runs = true
