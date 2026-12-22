@@ -49,6 +49,9 @@ enum Timing {
 ## yunior: a companion's rule that rolls its own chance from the run seed (the lot's draws) and
 ## stands it on one island of its range, or none, outside the companion lot and its count of three.
 @export var own_roll: bool = false
+## la-gente-del-cayo: this rule's `chance` is rolled from the run seed and the island's number
+## (NpcPlacement.rolls_in), for an NPC who is no companion; off, a rule that matches always places.
+@export var rolled: bool = false
 ## All must hold at roll time.
 @export var conditions: Array[ConditionData] = []
 ## When these hold, bonus_chance is added.

@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_yamile_greet_1"]
+script = ExtResource("3_line")
+id = &"yamile_greet_1"
+speaker_id = &"yamile"
+text_es = "¡Suset, llegó gente! Y sin guía ni sombrilla. Turistas no son."
+text_en = "Suset, we've got company! And no guide, no parasol. They're not tourists."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yamile_greet_2"]
+script = ExtResource("3_line")
+id = &"yamile_greet_2"
+speaker_id = &"yamile"
+text_es = "Yamilé. Esa es Suset. Vinimos en la excursión de la lancha, a acompañar. La lancha se hundió y la excursión sigue."
+text_en = "Yamilé. That's Suset. We came on the boat excursion, as company. The boat sank and the excursion goes on."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_greet_1"), SubResource("Line_yamile_greet_2")])
+
+[sub_resource type="Resource" id="Line_yamile_chat_1"]
+script = ExtResource("3_line")
+id = &"yamile_chat_1"
+speaker_id = &"yamile"
+text_es = "El guía se fue nadando a buscar ayuda. Hace once días. Era de los que cobran por adelantado."
+text_en = "The guide swam off to get help. Eleven days ago. He was the kind that charges up front."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yamile_chat_2"]
+script = ExtResource("3_line")
+id = &"yamile_chat_2"
+speaker_id = &"yamile"
+text_es = "En el hotel yo sabía por la suela del zapato de qué país era cada uno. Aquí to'l mundo anda descalzo. Qué descanso."
+text_en = "At the hotel I could tell anyone's country by the sole of their shoe. Here everybody goes barefoot. What a rest."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yamile_chat_3"]
+script = ExtResource("3_line")
+id = &"yamile_chat_3"
+speaker_id = &"yamile"
+text_es = "La gente nos mira y ya sabe la historia. Nadie pregunta si es esa."
+text_en = "People look at us and already know the story. Nobody asks if that's the one."
+emotion = 6
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_chat_1"), SubResource("Line_yamile_chat_2"), SubResource("Line_yamile_chat_3")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_offer_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_offer_1"
+speaker_id = &"yamile"
+text_es = "Once días mirando el agua bajar por los caños. Yo me sé este manglar mejor que el que lo sembró."
+text_en = "Eleven days watching the water drain down the channels. I know this mangrove better than whoever planted it."
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_offer_2"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_offer_2"
+speaker_id = &"yamile"
+text_es = "Tráeme una lona, que de noche el rocío nos tiene arruga'as, y te lo enseño entero: los caños y por dónde se sale."
+text_en = "Bring me a tarp, the night dew has us wrinkled, and I'll show you all of it: the channels and the ways out."
+emotion = 1
+
+[sub_resource type="Resource" id="State_yamile_la_lona_offer"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_offer_1"), SubResource("Line_yamile_la_lona_offer_2")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_active_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_active_1"
+speaker_id = &"yamile"
+text_es = "Una lona, mi vida. Y te enseño por dónde se sale."
+text_en = "A tarp, my dear. And I'll show you the ways out."
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_active_2"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_active_2"
+speaker_id = &"yamile"
+text_es = "En la lancha hay lona. A mí me da cosa meterme: ahí se quedó mi cartera y no quiero saber."
+text_en = "There's tarp on the boat. I'd rather not go in: my purse stayed there and I don't want to know."
+emotion = 6
+
+[sub_resource type="Resource" id="State_yamile_la_lona_active"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_active_1"), SubResource("Line_yamile_la_lona_active_2")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_done_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_done_1"
+speaker_id = &"yamile"
+text_es = "¡Techo! Suset, tenemos techo. Mira, préstame la libreta."
+text_en = "A roof! Suset, we've got a roof. Here, lend me your notebook."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_done_2"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_done_2"
+speaker_id = &"yamile"
+text_es = "Esto es el manglar. Este caño engaña, este no. Y por aquí es por donde se sale de este cayo."
+text_en = "This is the mangrove. This channel lies, this one doesn't. And here's where you get off this cayo."
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_done_3"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_done_3"
+speaker_id = &"yamile"
+text_es = "Ya quisiera el guía. Y él tenía uniforme."
+text_en = "The guide should be so good. And he had a uniform."
+emotion = 5
+
+[sub_resource type="Resource" id="State_yamile_la_lona_done"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_done_1"), SubResource("Line_yamile_la_lona_done_2"), SubResource("Line_yamile_la_lona_done_3")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_after_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_after_1"
+speaker_id = &"yamile"
+text_es = "Cuando pase una lancha con dos asientos y sin preguntas, nos vamos. Mientras tanto, tenemos techo."
+text_en = "When a boat comes by with two seats and no questions, we're off. Meanwhile, we have a roof."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_after_2"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_after_2"
+speaker_id = &"yamile"
+text_es = "El caño que engaña es el que se ve más bonito. Eso no es del manglar na' más."
+text_en = "The channel that lies is the prettiest one. That's not only true of mangroves."
+emotion = 5
+
+[sub_resource type="Resource" id="State_yamile_la_lona_after"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_after_1"), SubResource("Line_yamile_la_lona_after_2")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_met_after_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_met_after_1"
+speaker_id = &"yamile"
+text_es = "Ya los tuyos nos trajeron la lona. Pregúntales a ellos, que tienen el manglar pinta'o en la libreta."
+text_en = "Your people already brought us the tarp. Ask them, they've got the mangrove drawn in the notebook."
+emotion = 1
+
+[sub_resource type="Resource" id="State_yamile_la_lona_met_after"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_met_after"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_met_after_1")])
+
+[sub_resource type="Resource" id="Line_yamile_la_lona_prompt_1"]
+script = ExtResource("3_line")
+id = &"yamile_la_lona_prompt_1"
+speaker_id = &"yamile"
+text_es = "Darle la lona a %s"
+text_en = "Give %s the tarp"
+
+[sub_resource type="Resource" id="State_yamile_la_lona_prompt"]
+script = ExtResource("2_state")
+state = &"yamile_la_lona_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_prompt_1")])
+
+[sub_resource type="Resource" id="Line_yamile_prompt_1"]
+script = ExtResource("3_line")
+id = &"yamile_prompt_1"
+speaker_id = &"yamile"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_prompt_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"yamile"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_yamile_la_lona_offer"), SubResource("State_yamile_la_lona_active"), SubResource("State_yamile_la_lona_done"), SubResource("State_yamile_la_lona_after"), SubResource("State_yamile_la_lona_met_after"), SubResource("State_yamile_la_lona_prompt"), SubResource("State_prompt")])
+id = &"yamile_talk"

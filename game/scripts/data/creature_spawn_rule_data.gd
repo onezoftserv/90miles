@@ -36,7 +36,8 @@ enum Anchor {
 @export var terrain: Array[DataEnums.Terrain] = []
 ## Anchor at one of these PoiData ids (the only place creatures are tied to POIs).
 @export var poi_ids: Array[StringName] = []
-## Limits the creature to one island feature (mangrove patrols: SAND_SPIT).
+## Limits the creature to one island feature (mangrove patrols: SAND_SPIT). The spawner reads CHANNELS
+## (el-cocodrilo): water more than CreatureSpawner.CHANNEL_FROM_SEA_TILES tiles from deep water.
 @export var zone_feature: DataEnums.TerrainFeature = DataEnums.TerrainFeature.NONE
 ## true means `count` is per beach (a 4-connected group of at least 8 beach cells), not per island.
 @export var per_beach: bool = false
@@ -55,6 +56,11 @@ enum Anchor {
 @export_range(0.0, 1.0) var chance: float = 1.0
 ## Minimum distance from the shoreline, in tiles.
 @export var min_shore_distance_tiles: int = 0
+## el-cocodrilo: maximum distance from land, in tiles; 0 means no maximum.
+@export var max_shore_distance_tiles: int = 0
+## el-cocodrilo: PoiData ids it keeps `clear_poi_tiles` away from (the crocodile: El Viejo's skiff).
+@export var clear_poi_ids: Array[StringName] = []
+@export var clear_poi_tiles: int = 0
 ## el-tigre: the island numbers of the run (1-based) it spawns on; empty means any island.
 @export var island_indices: Array[int] = []
 ## false means it spawns but ignores players (lighthouse dawn patrol).
@@ -70,4 +76,5 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"weather_ids": &"weather",
 		&"excluded_weather_ids": &"weather",
 		&"poi_ids": &"pois",
+		&"clear_poi_ids": &"pois",
 	}

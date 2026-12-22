@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="3_quest"]
+[ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="4_step"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"mangrove_maze"])
+poi_id = &"lancha_turistica"
+stand_terrains = Array[int]([0, 5, 9])
+
+[sub_resource type="Resource" id="Condition_has"]
+script = ExtResource("5_condition")
+kind = 2
+ref_id = &"tarp"
+scope = 0
+
+[sub_resource type="Resource" id="Effect_take"]
+script = ExtResource("6_effect")
+kind = 9
+ref_id = &"tarp"
+
+[sub_resource type="Resource" id="Step_bring"]
+script = ExtResource("4_step")
+id = &"bring_tarp"
+description_es = "Llévale una lona a Yamilé."
+description_en = "Bring Yamilé a tarp."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_has")])
+on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take")])
+
+[sub_resource type="Resource" id="Effect_guide"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"guia_del_manglar"
+
+[sub_resource type="Resource" id="Effect_ways"]
+script = ExtResource("6_effect")
+kind = 22
+count = 8
+
+[sub_resource type="Resource" id="Quest"]
+script = ExtResource("3_quest")
+id = &"yamile_la_lona"
+name_es = "La lona"
+name_en = "The tarp"
+description_es = "Yamilé y Suset duermen al sereno desde que se hundió la lancha. Por una lona te enseñan el manglar entero y por dónde se sale."
+description_en = "Yamilé and Suset have slept in the open since the boat sank. For a tarp they show you the whole mangrove and the ways out."
+steps = Array[ExtResource("4_step")]([SubResource("Step_bring")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_guide"), SubResource("Effect_ways")])
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Vino de acompañante en la excursión de la lancha que se hundió. Once días después se sabe el manglar de memoria."
+description_en = "She came as company on the excursion whose boat sank. Eleven days on, she knows the mangrove by heart."
+category = 2
+age = 28
+dialogue_mode = 1
+dialogue_id = &"yamile_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+quests = Array[ExtResource("3_quest")]([SubResource("Quest")])
+id = &"yamile"
+name_es = "Yamilé"
+name_en = "Yamilé"

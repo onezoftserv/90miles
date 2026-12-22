@@ -140,6 +140,8 @@ const MAX_DIRECTION_LENGTH_SQUARED: float = 1.001
 const INTENT_RUN: int = 1
 const INTENT_CROUCH: int = 2
 const INTENT_INTERACT: int = 4
+## la-tecla-que-no-se-pierde: the flags' upper 5 bits hold the press count (PendingIntent.presses).
+const INTENT_PRESSES_SHIFT: int = 3
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -771,7 +773,7 @@ func send_intents(intents: Array[PendingIntent]) -> void:
 	var deltas := PackedFloat64Array()
 	for pending: PendingIntent in intents:
 		directions.append(pending.intent.direction)
-		flags.append(_intent_flags(pending.intent))
+		flags.append(_intent_flags(pending.intent) | pending.presses << INTENT_PRESSES_SHIFT)
 		deltas.append(pending.delta)
 	submit_intents.rpc_id(HOST_ID, intents[0].seq, directions, flags, deltas)
 
@@ -806,17 +808,17 @@ func _receive_intents(sender: int, first_seq: int, directions: PackedVector2Arra
 	for i: int in count:
 		var bits: int = flags[i]
 		_receive_intent(sender, first_seq + i, directions[i], (bits & INTENT_RUN) != 0,
-			(bits & INTENT_CROUCH) != 0, (bits & INTENT_INTERACT) != 0, deltas[i])
+			(bits & INTENT_CROUCH) != 0, (bits & INTENT_INTERACT) != 0, deltas[i], bits >> INTENT_PRESSES_SHIFT)
 
 
 # Host: one intent from `sender`. A number the body has already queued (a repeat from an
 # earlier message, or a late message) is skipped before the rate limits, so it costs nothing.
-func _receive_intent(sender: int, seq: int, direction: Vector2, run: bool, crouch: bool, interact: bool, delta: float) -> void:
+func _receive_intent(sender: int, seq: int, direction: Vector2, run: bool, crouch: bool, interact: bool, delta: float, presses: int = 0) -> void:
 	var target := body(sender)
 	if target == null or seq <= target.net.last_queued_seq() or not is_valid_intent(direction, delta) \
 			or not accept_intent(sender, delta):
 		return
-	target.net.enqueue(seq, MoveIntent.create(direction, run, crouch, interact), delta)
+	target.net.enqueue(seq, MoveIntent.create(direction, run, crouch, interact), delta, presses)
 
 
 static func _intent_flags(intent: MoveIntent) -> int:

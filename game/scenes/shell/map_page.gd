@@ -78,7 +78,7 @@ func where_line() -> String:
 		return tuning.word(&"no_island", locale)
 	if at_sea():
 		return tuning.word(&"at_sea", locale)
-	var how: String = tuning.word(&"charted" if keeper.charted else &"seen", locale)
+	var how: String = tuning.word(&"guided" if keeper.guided else (&"charted" if keeper.charted else &"seen"), locale)
 	var named: String = keeper.layout_data.get_display_name(locale) if keeper.layout_data != null else ""
 	return how if named.is_empty() else "%s · %s" % [named, how]
 

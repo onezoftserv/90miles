@@ -38,6 +38,11 @@ extends GutHookScript
 ## unless a test pins it: SetPieceSites.hold_off() when each script starts and after each test ends. A
 ## test that wants the piece pins it in its before_each (SetPieceSites.pin(&"balsa_en_la_sala", true));
 ## a test of the natural roll calls SetPieceSites.unpin_all().
+##
+## la-gente-del-cayo (2026-12-22): la señora del cayo stands on half the sandbars, by a palm, and suites
+## count that island's people and use its palms. So nobody whose rule is `rolled` stands unless a test
+## pins them in its before_each (NpcPlacement.pin(&"senora_del_cayo", true)); a test of the natural roll
+## calls NpcPlacement.unpin_all().
 
 const DICE_SEED: int = 90
 const CRESCENT_OWNER: StringName = &"sandbar"
@@ -69,3 +74,4 @@ func _hold_crescent(_what: Variant = null) -> void:
 	ChainVariants.pin(REEF, &"")
 	ChainVariants.pin(WRECK, &"")
 	SetPieceSites.hold_off()
+	NpcPlacement.hold_off()

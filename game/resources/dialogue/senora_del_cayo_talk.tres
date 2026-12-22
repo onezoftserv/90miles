@@ -1,0 +1,217 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="5_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+
+[sub_resource type="Resource" id="Effect_water"]
+script = ExtResource("6_effect")
+kind = 8
+ref_id = &"rain_cup"
+
+[sub_resource type="Resource" id="Condition_no_senora_cuento_barrio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"senora_cuento_barrio"
+negate = true
+
+[sub_resource type="Resource" id="Effect_told_barrio"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"senora_cuento_barrio"
+
+[sub_resource type="Resource" id="Choice_barrio"]
+script = ExtResource("5_choice")
+id = &"barrio"
+label_es = "De mi barrio"
+label_en = "About my barrio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_no_senora_cuento_barrio")])
+effects = Array[ExtResource("6_effect")]([SubResource("Effect_told_barrio"), SubResource("Effect_water")])
+next_state = &"senora_cuento_barrio"
+
+[sub_resource type="Resource" id="Condition_no_senora_cuento_porque"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"senora_cuento_porque"
+negate = true
+
+[sub_resource type="Resource" id="Effect_told_porque"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"senora_cuento_porque"
+
+[sub_resource type="Resource" id="Choice_porque"]
+script = ExtResource("5_choice")
+id = &"porque"
+label_es = "Por qué me voy"
+label_en = "Why I am leaving"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_no_senora_cuento_porque")])
+effects = Array[ExtResource("6_effect")]([SubResource("Effect_told_porque"), SubResource("Effect_water")])
+next_state = &"senora_cuento_porque"
+
+[sub_resource type="Resource" id="Condition_no_senora_cuento_quien"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"senora_cuento_quien"
+negate = true
+
+[sub_resource type="Resource" id="Effect_told_quien"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"senora_cuento_quien"
+
+[sub_resource type="Resource" id="Choice_quien"]
+script = ExtResource("5_choice")
+id = &"quien"
+label_es = "De quien se queda"
+label_en = "About who stays"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_no_senora_cuento_quien")])
+effects = Array[ExtResource("6_effect")]([SubResource("Effect_told_quien"), SubResource("Effect_water")])
+next_state = &"senora_cuento_quien"
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Buenas. Siéntate en la sombra, que el sol no cobra pero pasa la cuenta."
+text_en = "Good day. Sit in the shade. The sun doesn't charge, but it sends the bill."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_2"
+speaker_id = &"senora_del_cayo"
+text_es = "Yo nací en este cayo y nunca me fui. He visto salir a medio mundo por esa orilla."
+text_en = "I was born on this cayo and never left. I've watched half the world set off from that shore."
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_3"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_3"
+speaker_id = &"senora_del_cayo"
+text_es = "Agua tengo, de lluvia y colá con un pañuelo limpio. No la vendo. La cambio por un cuento."
+text_en = "I've got water, from the rain, strained through a clean handkerchief. I don't sell it. I trade it for a story."
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_1"), SubResource("Line_senora_del_cayo_greet_2"), SubResource("Line_senora_del_cayo_greet_3")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_chat_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_chat_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Los cuentos no se echan a perder ni pesan. Por eso es lo único que guardo."
+text_en = "Stories don't spoil and don't weigh. That's why they're the only thing I keep."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_chat_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_chat_2"
+speaker_id = &"senora_del_cayo"
+text_es = "Un año pasó un censo. Me preguntaron cuántos vivimos aquí. Dije que una, y me pidieron la libreta de los demás."
+text_en = "One year the census came. They asked how many of us live here. I said one, and they asked for the others' ration books."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_chat_3"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_chat_3"
+speaker_id = &"senora_del_cayo"
+text_es = "To' el mundo pregunta cuánto falta. Nadie pregunta cuánto queda."
+text_en = "Everyone asks how far there is to go. Nobody asks how much is left."
+emotion = 6
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_chat_1"), SubResource("Line_senora_del_cayo_chat_2"), SubResource("Line_senora_del_cayo_chat_3")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_barrio_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_senora_cuento_barrio_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Un barrio con apagón, cola y un vecino que lo sabe to'. Mira tú, igualito al que me contaron en el ochenta."
+text_en = "A barrio with blackouts, a queue and a neighbour who knows it all. Look at that, just like the one they told me about in nineteen eighty."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_barrio_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_senora_cuento_barrio_2"
+speaker_id = &"senora_del_cayo"
+text_es = "Ya lo tengo. Cuando alguien me pregunte por tu calle, le digo que ahí se vivía. Toma, tu agua."
+text_en = "I have it now. When someone asks me about your street, I'll say people lived there. Here, your water."
+emotion = 7
+
+[sub_resource type="Resource" id="State_senora_cuento_barrio"]
+script = ExtResource("2_state")
+state = &"senora_cuento_barrio"
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_senora_cuento_barrio_1"), SubResource("Line_senora_del_cayo_senora_cuento_barrio_2")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_porque_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_senora_cuento_porque_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Eso mismo me dijo uno en el noventa y cuatro, con las mismas palabras y la misma cara."
+text_en = "A man told me the very same in 'ninety-four, in the same words, with the same face."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_porque_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_senora_cuento_porque_2"
+speaker_id = &"senora_del_cayo"
+text_es = "No te voy a decir que te quedes. El que lo dice nunca ha visto el fondo del vaso. Toma, tu agua."
+text_en = "I won't tell you to stay. Whoever says that has never seen the bottom of the glass. Here, your water."
+emotion = 7
+
+[sub_resource type="Resource" id="State_senora_cuento_porque"]
+script = ExtResource("2_state")
+state = &"senora_cuento_porque"
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_senora_cuento_porque_1"), SubResource("Line_senora_del_cayo_senora_cuento_porque_2")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_quien_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_senora_cuento_quien_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Dime el nombre otra vez. Despacio. Así."
+text_en = "Tell me the name again. Slowly. Like that."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_quien_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_senora_cuento_quien_2"
+speaker_id = &"senora_del_cayo"
+text_es = "Yo se lo digo al mar por las noches, con los otros. Son muchos ya, pero no me equivoco. Toma, tu agua."
+text_en = "I say it to the sea at night, with the others. There are many by now, but I don't mix them up. Here, your water."
+emotion = 2
+
+[sub_resource type="Resource" id="State_senora_cuento_quien"]
+script = ExtResource("2_state")
+state = &"senora_cuento_quien"
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_senora_cuento_quien_1"), SubResource("Line_senora_del_cayo_senora_cuento_quien_2")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_prompt_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_prompt_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_prompt_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"senora_del_cayo"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_senora_cuento_barrio"), SubResource("State_senora_cuento_porque"), SubResource("State_senora_cuento_quien"), SubResource("State_prompt")])
+id = &"senora_del_cayo_talk"

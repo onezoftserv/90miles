@@ -164,6 +164,13 @@ func _ready() -> void:
 		view().step_client(self, 0.0)
 
 
+# el-cocodrilo: whoever it holds is free when it leaves the island for any reason (host only: a client's
+# brain holds nobody).
+func _exit_tree() -> void:
+	if brain != null:
+		brain.drop_hold(self)
+
+
 ## Adds the synchronizer that sends position, facing, state and whose head it sits on to the
 ## clients; the session does it for the creatures it spawns, so a creature outside the session has
 ## none.
@@ -252,6 +259,8 @@ func advance(delta: float) -> void:
 	if tangled_s > 0.0:
 		tangled_s = maxf(tangled_s - delta, 0.0)
 		windup = 0.0
+		if brain != null:
+			brain.drop_hold(self)
 		return
 	if world == null or data == null:
 		return
@@ -264,6 +273,8 @@ func advance(delta: float) -> void:
 	# sueno-acumulado: asleep, its brain does not run.
 	if asleep:
 		windup = 0.0
+		if brain != null:
+			brain.drop_hold(self)
 		sleep_left_s -= delta
 		if sleep_left_s <= 0.0:
 			wake()
@@ -393,6 +404,8 @@ func _die() -> void:
 	slain = true
 	health_left = 0.0
 	bleed_left_s = 0.0
+	if brain != null:
+		brain.drop_hold(self)
 	interactable.enabled = false
 	var session := CoopSession.of(self)
 	if session != null:
