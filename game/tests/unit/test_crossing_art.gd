@@ -730,7 +730,9 @@ func test_a_solo_swimmer_north_of_the_deck_goes_under_it_and_nowhere_else() -> v
 	crossing.bring_aboard(1)
 	CrossingRig.run(crossing, 0.2)
 	look = _player_look(body)
-	look.step(0.0)
+	# del-agua-a-la-balsa: it heaves itself over the edge first.
+	for i: int in 90:
+		look.step(1.0 / 60.0)
 	assert_false(PlayerPose.shows_swim_ring(look.pose), "aboard")
 	assert_eq(look.z_index, 0, "a rider aboard")
 	crossing.throw_in(1)
@@ -768,30 +770,6 @@ func test_a_solo_island_swimmer_keeps_z_0() -> void:
 
 # --- art-sprite-polish D3 (SP1): the fin stays off the deck -------------------------------------
 
-## The rows the water-line shader draws under the line (art_common.gdshaderinc ART_FADE_ROWS).
-const FIN_FADE_ROWS: int = 4
-
-
-# The box of the drawn pixels of `shark`'s current frame, where its look draws it: the frame's
-# non-clear texels down to the water line's last faded row, mirrored as the sprite is.
-func _fin_box(shark: Creature) -> Rect2:
-	var sprite := shark.get_node(^"Look/Sprite") as AnimatedSprite2D
-	var atlas := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) as AtlasTexture
-	var cell: Image = ArtChecks.read_png(atlas.atlas.resource_path).get_region(Rect2i(atlas.region))
-	var entry := (load("res://assets/art/creatures/creature_art.tres") as CreatureArt).entry(&"reef_shark")
-	var rows: int = mini(cell.get_height(), int(entry.water_line_px) + FIN_FADE_ROWS)
-	var low := Vector2i(cell.get_width(), rows)
-	var high := Vector2i(-1, -1)
-	for y: int in rows:
-		for x: int in cell.get_width():
-			if cell.get_pixel(x, y).a8 > 0:
-				var drawn_x: int = cell.get_width() - 1 - x if sprite.flip_h else x
-				low = Vector2i(mini(low.x, drawn_x), mini(low.y, y))
-				high = Vector2i(maxi(high.x, drawn_x), maxi(high.y, y))
-	var top_left: Vector2 = sprite.global_position - Vector2(cell.get_size()) / 2.0
-	return Rect2(top_left + Vector2(low), Vector2(high - low + Vector2i.ONE))
-
-
 func _crossing_sharks(crossing: Crossing) -> Array[Creature]:
 	var found: Array[Creature] = []
 	for child: Node in (crossing.get_parent() as CoopSession).entities.get_children():
@@ -800,30 +778,36 @@ func _crossing_sharks(crossing: Crossing) -> Array[Creature]:
 	return found
 
 
-# Runs `crossing` past its shark pass at 6 s and the shark's circle, drawing each shark every step,
-# and returns what the fin's drawn box did: the steps it was drawn, and every overlap of an intact
-# deck or board rect or step outside the sea.
+# Runs `crossing` past its shark pass at 6 s and the shark's circle, drawing the pass every step
+# (del-agua-a-la-balsa: CrossingSharks draws it, the creature's own look is put out), and returns what
+# the shark's drawn box did: the steps it was drawn, and every overlap of an intact deck or board rect
+# or step outside the sea.
 func _fin_pass(crossing: Crossing, rects: Callable) -> Dictionary:
 	var drawn: int = 0
 	var spots: Dictionary[Vector2i, bool] = {}
 	var bad: PackedStringArray = []
+	var sharks := CrossingSharks.of(crossing)
+	sharks.set_process(false)
 	for step: int in 140:
 		crossing.advance(CrossingRig.STEP_S)
+		sharks.step(CrossingRig.STEP_S)
 		for peer: int in crossing.peers():
 			crossing.body_of(peer).advance(CrossingRig.STEP_S)
 		for shark: Creature in _crossing_sharks(crossing):
 			shark.advance(CrossingRig.STEP_S)
 			if shark.is_queued_for_deletion():
 				continue
-			(shark.get_node(^"Look") as CreatureLook).step(CrossingRig.STEP_S)
-			var box := _fin_box(shark)
-			drawn += 1
-			spots[Vector2i(shark.position.round())] = true
-			for rect: Rect2 in rects.call():
-				if box.intersects(rect):
-					bad.append("%.1f s: %s over %s (%s)" % [crossing.elapsed_s, box, rect, (shark.get_node(^"Look/Sprite") as AnimatedSprite2D).animation])
-			if not crossing.sea_rect().encloses(box):
-				bad.append("%.1f s: %s outside the sea" % [crossing.elapsed_s, box])
+			assert_false((shark.get_node(^"Look") as CanvasItem).visible, "one shark is drawn, not two")
+		var box: Rect2 = sharks.drawn_box(0)
+		if not box.has_area():
+			continue
+		drawn += 1
+		spots[Vector2i(sharks.shown(0).pass_look.at.round())] = true
+		for rect: Rect2 in rects.call():
+			if box.intersects(rect):
+				bad.append("%.1f s: %s over %s (%s)" % [crossing.elapsed_s, box, rect, sharks.shown(0).sprite.animation])
+		if not crossing.sea_rect().encloses(box):
+			bad.append("%.1f s: %s outside the sea" % [crossing.elapsed_s, box])
 	return {"drawn": drawn, "spots": spots.size(), "bad": bad}
 
 

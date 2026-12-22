@@ -37,6 +37,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/sea/burbujas.png" id="35_bubbles"]
 [ext_resource type="Script" path="res://scenes/crossing/crossing_weed.gd" id="36_weed"]
 [ext_resource type="Texture2D" path="res://assets/art/sea/sargazo_prendido.png" id="37_tufts"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_sharks.gd" id="38_sharks"]
+[ext_resource type="Resource" path="res://assets/art/creatures/creature_art.tres" id="39_beasts"]
 
 [node name="Crossing" type="Node2D"]
 script = ExtResource("1_crossing")
@@ -93,6 +95,11 @@ script = ExtResource("29_hits")
 splash_texture = ExtResource("30_splash")
 small_splash_texture = ExtResource("31_small")
 splinter_texture = ExtResource("32_chips")
+
+[node name="Sharks" type="Node2D" parent="." groups=["art_view"]]
+z_index = -21
+script = ExtResource("38_sharks")
+art = ExtResource("39_beasts")
 
 [node name="Pod" type="Node2D" parent="." groups=["art_view"]]
 z_index = -21

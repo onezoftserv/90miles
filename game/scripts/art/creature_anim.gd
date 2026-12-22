@@ -18,10 +18,17 @@ const UP: StringName = &"up"
 const DOWN: StringName = &"down"
 const MOVE: StringName = &"move"
 const IDLE: StringName = &"idle"
+## del-agua-a-la-balsa: the picture of an animal half turned, for a sheet that has one, and the width of frame from
+## which an animal is long enough to be seen turning.
+const TURN: StringName = &"turn"
+const LONG_PX: float = 24.0
 
 ## What `update` last returned.
 var animation: StringName = &""
 var moving: bool = false
+## The facing drawn: a long animal's turns (SideTurn), any other's own.
+var facing_drawn: Vector2 = Vector2.ZERO
+var turn: SideTurn = SideTurn.new()
 
 var _last_position: Vector2 = Vector2.ZERO
 var _seen_position: bool = false
@@ -104,6 +111,7 @@ func observe(position: Vector2, delta: float) -> bool:
 func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, facing: Vector2, delta: float) -> StringName:
 	var state_name := StringName(String(state).to_lower())
 	var names: PackedStringArray = frames.get_animation_names() if frames != null else PackedStringArray()
+	facing_drawn = _drawn_facing(frames, names, state_name, facing, delta)
 	if _one_shot_left_s > 0.0:
 		_one_shot_left_s -= delta
 	if state_name != _state:
@@ -115,5 +123,16 @@ func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, faci
 		animation = _one_shot
 		return animation
 	var airborne: bool = art.airborne_states.has(String(state_name))
-	animation = pick(names, state_name, facing, moving or airborne)
+	animation = pick(names, state_name, facing_drawn, moving or airborne)
+	if turn.turning() and names.has(String(TURN)):
+		animation = TURN
 	return animation
+
+
+# A long animal's facing goes through its turn; with no frames to measure it is taken as it is.
+func _drawn_facing(frames: SpriteFrames, names: PackedStringArray, state: StringName, facing: Vector2, delta: float) -> Vector2:
+	if names.is_empty() or frames.get_frame_count(names[0]) == 0 or frames.get_frame_texture(names[0], 0) == null:
+		return facing
+	if frames.get_frame_texture(names[0], 0).get_size().x < LONG_PX:
+		return facing
+	return turn.step(facing, SideTurn.has_views(names, state), delta)

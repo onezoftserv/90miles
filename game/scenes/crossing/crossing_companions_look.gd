@@ -5,9 +5,9 @@ extends Node2D
 ## A companion that boarded with this crossing's riders (CompanionKeeper.aboard_with) is drawn in its
 ## composed look (NpcLookData): seated (`crouch_down`) at a seat spot near the ends of an intact
 ## shared deck, clear of the riders' spots in its middle; on a swimmers' route, a board route or once
-## the deck is broken it swims (`swim_down`, cut at the water line like a swimming player, with a 1 px
-## bob on the crossing clock) beside the riders east of the deck. Nothing is drawn once the crossing
-## has ended. The keeper is found by its group, never by its class (the import loads in a cycle).
+## the deck is broken it swims (`stroke_up`, its strokes and a 1 px bob on the crossing clock, cut at the
+## water line like a swimming player that keeps up) beside the riders east of the deck. Nothing is drawn once
+## the crossing has ended. The keeper is found by its group, never by its class (the import loads in a cycle).
 
 ## Over the deck and its fittings (z -20 and -19), under the riders.
 const LOOK_Z: int = -18
@@ -18,8 +18,12 @@ const SEATS: Array[Vector2] = [Vector2(-24.0, 3.0), Vector2(24.0, 3.0), Vector2(
 const SWIM_FROM_PX: float = 12.0
 const SWIM_STEP_PX: float = 14.0
 const SEATED: StringName = &"crouch_down"
-const SWIMMING: StringName = &"swim_down"
+const SWIMMING: StringName = &"stroke_up"
 const BOB_S: float = 0.5
+## del-agua-a-la-balsa: the frames of its strokes, their pace, and how far apart two swimmers' strokes are.
+const STROKES: int = 4
+const STROKE_FPS: float = 4.0
+const STROKES_APART: int = 3
 const KEEPERS_GROUP: StringName = &"companion_keepers"
 const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 
@@ -101,7 +105,8 @@ func step() -> void:
 	for index: int in ids.size():
 		var id: StringName = ids[index]
 		var sprite := _sprite_for(id)
-		var texture: Texture2D = NpcLookData.pose_frame_of(id, SEATED if on_deck else SWIMMING)
+		var stroke: int = posmod(floori(crossing.elapsed_s * STROKE_FPS) + index * STROKES_APART, STROKES)
+		var texture: Texture2D = NpcLookData.pose_frame_of(id, SEATED) if on_deck else NpcLookData.pose_frame_of(id, SWIMMING, stroke)
 		sprite.texture = texture
 		sprite.visible = texture != null
 		var at: Vector2 = spot(crossing, index, on_deck)

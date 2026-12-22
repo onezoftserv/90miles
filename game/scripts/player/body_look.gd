@@ -15,6 +15,8 @@ var _art: BodyArt = null
 var _composed: ComposedLook = null
 var _composed_slot: int = -1
 var _composed_pinta: String = ""
+var _wade_at: Vector2 = Vector2.INF
+var _wade_px: float = 0.0
 
 
 func _ready() -> void:
@@ -38,7 +40,20 @@ func head_y() -> float:
 
 ## The head anchor: 1 px above the drawn head in the current pose, in the body's own pixels.
 func head_anchor_y() -> float:
-	return float(composed_look().head_anchor(PlayerPose.family(_pose_now())))
+	var drawn: PlayerPose.Pose = _pose_now()
+	return float(composed_look().head_anchor(PlayerPose.family(drawn))) - (_wade_rise() if PlayerPose.shows_water_line(drawn) else 0.0)
+
+
+# del-agua-a-la-balsa: how much higher than a swimmer's the head of a body that wades is, from the ground and its
+# place alone, read again only when it has moved.
+func _wade_rise() -> float:
+	var body := get_parent() as PlayerBody
+	if body == null:
+		return 0.0
+	if body.global_position != _wade_at:
+		_wade_at = body.global_position
+		_wade_px = float(WaterTuning.SWIM_SINK - WadeDepth.depth_of(body, WaterTuning.standard()))
+	return _wade_px
 
 
 ## The composed look of the body's slot and pinta, kept until either changes: the anchor is read every frame

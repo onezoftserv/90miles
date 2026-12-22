@@ -1,0 +1,326 @@
+class_name BodyWater
+extends RefCounted
+## del-agua-a-la-balsa (art-pass "Into the water and out of it", "Wading", "A swimmer keeps up"): a look's
+## dealings with the water. It reads what its body is in (`read`, before the pose is drawn), says how the figure
+## stands in for its pose, and then puts the drawn figure at its depth and leaves its marks on the water
+## (`finish`). Drawing only: it reads the body, the ground and the crossing it rides, and writes nothing back. The
+## signals are for the ear: nothing here plays a sound.
+
+## The body went through the water at `at` (world px): `hard` from a deck, a wreck or a cliff.
+signal plunged(at: Vector2, hard: bool)
+## Its head came up again, after a plunge or a dive.
+signal surfaced(at: Vector2)
+## It went under by itself.
+signal dived(at: Vector2)
+## It heaves itself out over an edge.
+signal climbed_out(at: Vector2)
+## A foot came down in the shallows.
+signal waded(at: Vector2)
+
+const FEET: Vector2 = Vector2(0.0, PlayerLook.FEET_PX)
+## A stroke that is heard, and a step.
+const STROKE: StringName = &"stroke"
+const STEPS: Array[StringName] = [&"walk", &"run", &"carry"]
+const CLIMB_PROMPT: StringName = &"climb_aboard"
+const PULL_PROMPT: StringName = &"pull"
+## Where the water runs off a body, from its feet up.
+const WET_FROM: Vector2 = Vector2(-5.0, -17.0)
+const WET_TO: Vector2 = Vector2(5.0, -3.0)
+## A steady trickle while it hangs on the side of a hull, drops a second.
+const HANGING_DRIPS: float = 7.0
+## Arms thrown up: frames a second.
+const FLAIL_FPS: float = 9.0
+
+var tuning: WaterTuning = null
+var passage: WaterPassage = null
+## The marks under the figure and over it.
+var under: SeaMarks = null
+var over: SeaMarks = null
+## The crossing the body rides now, or null.
+var crossing: Crossing = null
+## Seconds it has kept still in the water beside a vessel, and whether it swims to keep up.
+var _still_s: float = 0.0
+var _now: WaterPassage.Moment = WaterPassage.Moment.new()
+var _look: PlayerLook = null
+var _ring_in_s: float = 0.0
+var _drip: float = 0.0
+## Whether the last dry ground it stood on was a cliff's.
+var _on_cliff: bool = false
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _init(look: PlayerLook) -> void:
+	_look = look
+	tuning = WaterTuning.standard()
+	passage = WaterPassage.new(tuning)
+	under = SeaMarks.new(tuning, true)
+	under.name = &"MarksUnder"
+	over = SeaMarks.new(tuning)
+	over.name = &"MarksOver"
+	look.add_child(under)
+	look.add_child(over)
+	look.gesture_beat.connect(_on_beat)
+
+
+## One frame: what the body is in now, from what this peer has, and the way it is drawn from there.
+func read(body: PlayerBody, delta: float) -> void:
+	var session := CoopSession.of(body)
+	crossing = Crossing.ridden_by(session, session.peer_of(body)) if session != null else null
+	_now.at = body.global_position + _look.ride_px
+	_now.pushing = Vector2.ZERO
+	_now.hauling = false
+	_now.put = false
+	_now.depth = WaterTuning.SWIM_SINK
+	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
+	if body.downed or (meters != null and meters.dead) or body.movement_state == MovementStep.Move.DRAGGED:
+		_now.is_in = WaterPassage.In.NOWHERE
+	elif crossing != null:
+		_read_sea(body)
+	else:
+		_read_ground(body)
+	passage.step(delta, _now)
+	var keeps: bool = crossing != null and passage.act == WaterPassage.Act.NONE and _now.is_in == WaterPassage.In.WATER and not _now.hauling and not _look.facing.moving()
+	_still_s = _still_s + delta if keeps else 0.0
+	if _now.hauling:
+		_look.facing.turn(_now.edge - _now.at)
+	elif keeps_up():
+		_look.facing.turn(Vector2.UP)
+	elif passage.figure == WaterPassage.Figure.TOTTER:
+		_look.facing.turn(_now.pushing)
+
+
+## How far from its body the figure is drawn, in whole pixels.
+func lag() -> Vector2:
+	return passage.lag
+
+
+## The same, by going somewhere alone: what the figure faces by.
+func way() -> Vector2:
+	return passage.way()
+
+
+## The pose drawn for `picked`, the one the body's states pick.
+func pose_for(picked: PlayerPose.Pose) -> PlayerPose.Pose:
+	if _now.is_in == WaterPassage.In.NOWHERE:
+		return picked
+	match passage.figure:
+		WaterPassage.Figure.UPRIGHT:
+			return PlayerPose.Pose.WALK if _look.facing.moving() else PlayerPose.Pose.STANDING
+		WaterPassage.Figure.TOTTER, WaterPassage.Figure.FLAIL:
+			return PlayerPose.Pose.STANDING
+		WaterPassage.Figure.KNEEL:
+			return PlayerPose.Pose.CROUCH
+		WaterPassage.Figure.SWIM, WaterPassage.Figure.NOTHING:
+			return PlayerPose.Pose.SWIM
+	# The states of a body lag a frame behind the deck it stands on or the sea it is in.
+	var swims: bool = picked == PlayerPose.Pose.SWIM or picked == PlayerPose.Pose.FLOAT
+	if swims and _now.is_in == WaterPassage.In.DRY:
+		return PlayerPose.Pose.WALK if _look.facing.moving() else PlayerPose.Pose.STANDING
+	if crossing != null and _now.is_in == WaterPassage.In.WATER and (picked == PlayerPose.Pose.STANDING or picked == PlayerPose.Pose.WALK or picked == PlayerPose.Pose.RUN):
+		return PlayerPose.Pose.SWIM
+	return picked
+
+
+## Whether the figure's own frames stand in for the pose's (its arms are up), and the frame.
+func flails() -> bool:
+	return passage.figure == WaterPassage.Figure.FLAIL or passage.figure == WaterPassage.Figure.TOTTER
+
+
+func flail_frame() -> int:
+	return floori(passage.act_s * FLAIL_FPS) % 2
+
+
+## Whether it swims on the spot to keep up with the vessel: its arms go, and the sea parts behind it.
+func keeps_up() -> bool:
+	return _still_s > tuning.keep_after_s
+
+
+## Whether the figure stands in water or over it, so nothing of the dry ground (its spring, its shadow) shows.
+func holds() -> bool:
+	return passage.wet() or passage.aloft()
+
+
+## Whether it is in the water by its drawing: a deck south of it hides it.
+func in_water() -> bool:
+	return passage.wet() and not passage.boarding()
+
+
+## After the pose is drawn: the figure at its depth, the water line, what is hidden meanwhile, and the marks.
+func finish(delta: float, material: ShaderMaterial, on_tube: bool) -> void:
+	if _now.is_in != WaterPassage.In.NOWHERE:
+		_place_figure(material)
+	under.drift = Vector2(0.0, over.throws.drift_px) if crossing != null else Vector2.ZERO
+	over.drift = under.drift
+	# Rings lie on the sea, under the planks beside them.
+	under.z_index = PlayerLook.UNDER_DECK_Z - _look.z_index if crossing != null else 0
+	_leave_marks(delta, on_tube)
+	under.wake_on = keeps_up() and not on_tube
+	under.legs_on = passage.wading()
+	under.wake_at = _look.global_position + FEET + Vector2(0.0, -1.0)
+	under.step(delta)
+	over.step(delta)
+
+
+func _place_figure(material: ShaderMaterial) -> void:
+	var sprite: AnimatedSprite2D = _look.sprite
+	if passage.figure == WaterPassage.Figure.NOTHING:
+		sprite.visible = false
+	if not sprite.visible:
+		if passage.act != WaterPassage.Act.NONE:
+			_look.shadow.visible = passage.aloft()
+			_look.swim_ring.visible = false
+		return
+	var wet: bool = passage.wet()
+	if wet or passage.aloft() or PlayerPose.shows_water_line(_look.pose):
+		sprite.offset.y = PlayerPose.OFFSET.y + passage.sink_px()
+	if material != null:
+		material.set_shader_parameter(&"water_line_on", wet)
+	if wet:
+		_look.shadow.visible = false
+	var floats: bool = wet and passage.act != WaterPassage.Act.PLUNGE and not passage.boarding() and passage.sink >= WaterPassage.CLIMBS_FROM
+	if not floats:
+		_look.swim_ring.visible = false
+		_look.tube_back.visible = false
+		_look.tube_front.visible = false
+
+
+# What is in the sea off a vessel, and what holds on to its side.
+func _read_sea(body: PlayerBody) -> void:
+	var peer: int = crossing.peer_of(body)
+	var state: Crossing.Rider = crossing.rider_state(peer)
+	var afloat: bool = crossing.vessel_of(peer).intact()
+	_now.by = WaterPassage.By.HULL if afloat else WaterPassage.By.WRECK
+	if state == Crossing.Rider.DEAD:
+		_now.is_in = WaterPassage.In.NOWHERE
+		return
+	var deck: Rect2 = crossing.deck_rect_of(peer)
+	if state != Crossing.Rider.IN_WATER:
+		_now.is_in = WaterPassage.In.DRY
+		_now.edge = _edge_of(deck, passage_place())
+		if state == Crossing.Rider.ABOARD and crossing.paddling_side(peer) == 0:
+			_now.pushing = DeckEdge.pushes_off(deck, body)
+		return
+	_now.is_in = WaterPassage.In.UNDER if body.movement_state == MovementStep.Move.DIVE or body.stealth_state == MovementStep.Stealth.SUBMERGED else WaterPassage.In.WATER
+	_now.edge = _edge_of(deck, _now.at)
+	_now.hauling = afloat and _hauls(body, peer)
+
+
+# The place on the side of `deck`, as it is drawn, nearest to `from`.
+func _edge_of(deck: Rect2, from: Vector2) -> Vector2:
+	var edge: Vector2 = from.clamp(deck.position, deck.end)
+	return edge + CrossingRide.at(crossing, edge)
+
+
+## Where the figure is drawn now.
+func passage_place() -> Vector2:
+	return _look.global_position
+
+
+# Whether the body holds on to climb aboard, or somebody aboard pulls it out.
+func _hauls(body: PlayerBody, peer: int) -> bool:
+	if _works_on(body, CLIMB_PROMPT, body, peer):
+		return true
+	for other: int in crossing.peers():
+		var mate := crossing.body_of(other)
+		if other != peer and mate != null and _works_on(mate, PULL_PROMPT, body, peer):
+			return true
+	return false
+
+
+# Whether `worker` holds a point of the kind `prompt` that belongs to `swimmer` (played by `peer`), by its own
+# hold or by what this peer is shown of it.
+static func _works_on(worker: PlayerBody, prompt: StringName, swimmer: PlayerBody, peer: int) -> bool:
+	if WorkShown.hold_under_way(worker.interaction_hold, worker):
+		var point := worker.interaction_hold.target as RescuePoint
+		return point != null and point.swimmer == peer and point.prompt_id_for(worker) == prompt
+	return worker.work_shown.active() and worker.work_shown.prompt_id == prompt and (prompt == CLIMB_PROMPT or worker.work_shown.at.distance_to(swimmer.global_position) <= PlayerLook.TILE_PX)
+
+
+# On an island: the state says whether it is in the water, the ground how deep it stands.
+func _read_ground(body: PlayerBody) -> void:
+	var was: WaterPassage.In = _now.is_in
+	if body.stealth_state == MovementStep.Stealth.SUBMERGED or body.movement_state == MovementStep.Move.DIVE:
+		_now.is_in = WaterPassage.In.UNDER
+	elif body.movement_state == MovementStep.Move.SWIM or body.movement_state == MovementStep.Move.FLOAT:
+		_now.is_in = WaterPassage.In.WATER
+		if was != WaterPassage.In.WATER:
+			_now.by = WaterPassage.By.CLIFF if _on_cliff else WaterPassage.By.GROUND
+		_now.depth = WadeDepth.depth_of(body, tuning)
+	else:
+		_now.is_in = WaterPassage.In.DRY
+		_now.by = WaterPassage.By.GROUND
+		_now.edge = _now.at
+		var ground: DataEnums.Terrain = body.terrain.terrain_at(body.cell())
+		if not TerrainQuery.is_water(ground):
+			_on_cliff = ground == DataEnums.Terrain.CLIFF
+	# With no water about, nothing is known of how it got in or out.
+	_now.put = _now.is_in != was and not WadeDepth.by_water(body)
+
+
+func _on_beat(gesture: StringName, _frame: int) -> void:
+	var at: Vector2 = _look.global_position + FEET
+	if passage.wading() and STEPS.has(gesture):
+		under.ring(at + Vector2(_rng.randi_range(-3, 3), 0.0), 0.0, _ring_reach())
+		over.crown(at, 2, 0.0, _rng)
+		_ring_in_s = tuning.ring_every_s
+		waded.emit(at)
+	elif gesture == STROKE and passage.act == WaterPassage.Act.NONE and passage.wet():
+		var way: Vector2 = _look.facing_way()
+		under.foam(at - way * 9.0)
+		over.crown(at + way * 6.0, 2, 0.0, _rng)
+
+
+# Near the shore the ring has no room to open.
+func _ring_reach() -> int:
+	return clampi(1 + floori(passage.sink / 4.0), 1, SeaMarks.RING_FRAMES)
+
+
+func _leave_marks(delta: float, on_tube: bool) -> void:
+	var at: Vector2 = _look.global_position + FEET
+	if passage.plunged:
+		over.throws.splash(at, not passage.hard)
+		over.crown(at, 9 if passage.hard else 5, 0.0, _rng)
+		under.ring(at, 0.2)
+		under.ring(at, 0.42)
+		if passage.hard:
+			under.foam(at + Vector2(-7.0, 1.0))
+			under.foam(at + Vector2(7.0, 2.0))
+		plunged.emit(at, passage.hard)
+	if passage.surfaced:
+		under.ring(at)
+		over.crown(at, 5, 0.0, _rng)
+		surfaced.emit(at)
+	if passage.ducked:
+		under.ring(at)
+		under.ring(at, 0.25)
+		over.throws.splash(at, true)
+		dived.emit(at)
+	if passage.swam_off:
+		under.ring(at)
+		over.crown(at, 4, 0.0, _rng)
+	if passage.climbed:
+		under.ring(at)
+		over.crown(at, 6, 0.0, _rng)
+		climbed_out.emit(at)
+	_ring_in_s -= delta
+	if _ring_in_s <= 0.0:
+		_ring_in_s = tuning.ring_every_s
+		if passage.wading():
+			under.ring(at, 0.0, _ring_reach())
+		elif on_tube and crossing != null and passage.act == WaterPassage.Act.NONE and passage.wet():
+			under.foam(at + Vector2(0.0, 7.0))
+	_drip_on(delta, at)
+
+
+# The water runs off a body that has come out of it, less and less, and off one that hangs on a hull's side.
+func _drip_on(delta: float, at: Vector2) -> void:
+	var rate: float = 0.0
+	if passage.dry_s < tuning.drip_s and not passage.wet():
+		rate = tuning.drips_per_s * (1.0 - passage.dry_s / tuning.drip_s)
+	elif passage.hauling() or passage.act == WaterPassage.Act.HEAVE:
+		rate = HANGING_DRIPS
+	_drip += rate * delta
+	while _drip >= 1.0:
+		_drip -= 1.0
+		var from := Vector2(_rng.randi_range(int(WET_FROM.x), int(WET_TO.x)), _rng.randi_range(int(WET_FROM.y), int(WET_TO.y)))
+		over.drop(at + from, Vector2(0.0, 8.0), at.y + _rng.randf_range(-1.0, 1.0))

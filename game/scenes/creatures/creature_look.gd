@@ -46,6 +46,8 @@ var _anim: CreatureAnim = CreatureAnim.new()
 var _art_tuning: ArtTuning = ArtTuning.standard()
 ## los-bichos-vivos: how it moves: where a client draws it, its pictures' pace, its beats and its flight.
 var motion: CreatureMotion = CreatureMotion.new()
+## del-agua-a-la-balsa: a hunter's turn, rush and bite at a swimmer.
+var swim: HunterSwim = HunterSwim.new()
 # Seconds since the last step while out of the picture (at once for the first).
 var _unseen_s: float = AWAY_S
 var _stepped: bool = false
@@ -59,6 +61,7 @@ func _ready() -> void:
 	# turns in their own _process, so a creature on that player's head is placed from where the
 	# player is drawn this frame, never one frame behind (creature-perch-ride D8).
 	process_priority = 1
+	swim.bit.connect(func(_at: Vector2) -> void: snapped.emit())
 
 
 func _process(delta: float) -> void:
@@ -93,8 +96,12 @@ func step(delta: float) -> void:
 	var rider := _rider(creature)
 	var facing: Vector2 = _rider_facing(rider, creature.facing) if rider != null else creature.facing
 	motion.read(creature, entry, state, rider != null, delta)
+	swim.step(creature, entry, state, self, motion.offset, delta)
+	motion.offset += swim.offset
 	_tell_moments()
-	if motion.heading != Vector2.ZERO:
+	if swim.heading != Vector2.ZERO:
+		facing = swim.heading
+	elif motion.heading != Vector2.ZERO:
 		facing = motion.heading
 	# On a head it stands still, however its rider moves.
 	_anim.observe(Vector2.ZERO if rider != null else creature.position, delta)
@@ -112,6 +119,13 @@ func step(delta: float) -> void:
 	if started:
 		sprite.play(animation)
 	motion.show(sprite, entry, animation, delta, started)
+	facing = _anim.facing_drawn
+	if swim.bite >= 0 and frames.has_animation(FishSize.STRIKE):
+		facing = swim.heading
+		animation = FishSize.STRIKE
+		sprite.animation = animation
+		sprite.pause()
+		sprite.frame = mini(swim.bite, frames.get_frame_count(animation) - 1)
 	sprite.flip_h = CreatureAnim.flipped(animation, facing)
 	var frame_height: float = frames.get_frame_texture(animation, 0).get_size().y
 	if rider != null:

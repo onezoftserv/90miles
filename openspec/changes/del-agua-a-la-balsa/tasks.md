@@ -1,0 +1,14 @@
+# Tasks: del-agua-a-la-balsa
+
+- [x] 1. `tools/art/water_fx.txt`: the ring, the swimmer's wake and the loose foam, through `ride_fx.py`; `test_water_fx.py`
+- [x] 2. `WaterTuning` and `water_tuning.tres`; `WadeDepth`; `WaterPassage`, the way in and out as pure drawing state
+- [x] 3. `SeaMarks`: rings, foam, drops, splashes, wake, in one node each
+- [x] 4. `BodyWater` in `PlayerLook`: totter, fall, plunge, rise, hang, heave, board, drip, wade, duck, keep up; the head anchor of a wader
+- [x] 5. Companions beside a vessel stroke
+- [x] 6. `FishSize` and `SharkPass`: a pass by the clock, for an animal of any length
+- [x] 7. `CrossingSharks` in `crossing.tscn`: the reef shark's and the tiger's pass, at a hull, a board and a swimmer; sent off
+- [x] 8. `HunterSwim`: the reef shark, the bull shark, El Tigre and the hammerhead turn, rush and bite
+- [x] 9. `SideTurn` in `CreatureAnim`: long animals turn
+- [x] 10. The tell, the mood marks, the blood and the notes bar follow the drawn animal
+- [x] 11. `test_del_agua_a_la_balsa_solo.gd`, `test_del_agua_a_la_balsa_net.gd`; the fin's and the climb's tests say the new rule
+- [x] 12. Watched in the running game: fall, climb, wreck, wading, diving, a pass at a hull, at a swimmer and at a board, the tiger's pass, a shark sent off, the four hunters

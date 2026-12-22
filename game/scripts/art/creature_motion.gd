@@ -63,7 +63,7 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 	low_px = beats.low_px
 	height_px = beats.hop_px
 	# It faces the one it warns and bites, whichever way it came.
-	heading = beats.aim() if beats.striking() or beats.bite_t() >= 0.0 or (entry.bite_px > 0.0 and entry.tell == CreatureArtEntry.Tell.BODY) else Vector2.ZERO
+	heading = beats.aim() if beats.bite_t() >= 0.0 or (entry.bite_px > 0.0 and entry.tell == CreatureArtEntry.Tell.BODY) else Vector2.ZERO
 	_fly(entry, state, riding, delta)
 	_sink(creature, entry, state)
 	if flight != null and flight.splashed:

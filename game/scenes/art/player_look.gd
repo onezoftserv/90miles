@@ -95,6 +95,8 @@ var _was_moving: bool = false
 ## la-balsa-se-mece: how far the planks under this body are drawn from their place (CrossingRide sets it, every
 ## frame of a crossing), so the figure stands on them. The body itself never moves.
 var ride_px: Vector2 = Vector2.ZERO
+## del-agua-a-la-balsa: this figure's dealings with the water: the way in and out, wading, what it leaves on it.
+var water: BodyWater = null
 var _last_thirst: float = -1.0
 var _last_hunger: float = -1.0
 
@@ -125,6 +127,7 @@ func _ready() -> void:
 	run_dust = RunDust.new()
 	run_dust.name = &"RunDust"
 	add_child(run_dust)
+	water = BodyWater.new(self)
 	step(0.0)
 
 
@@ -140,11 +143,12 @@ func step(delta: float) -> void:
 	if body.look_slot != _slot or body.pinta != _pinta:
 		_pinta = body.pinta
 		_show_slot(body.look_slot)
-	facing.observe(body.global_position, delta)
-	position = ride_px
+	water.read(body, delta)
+	facing.observe(body.global_position + water.way(), delta)
+	position = ride_px + water.lag()
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
-	pose = PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body))
+	pose = water.pose_for(PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body)))
 	_step_fall(delta)
 	_step_need(body, meters, delta)
 	hands.read(body, self, delta)
@@ -158,6 +162,7 @@ func step(delta: float) -> void:
 		shadow.visible = false
 	_draw_tube(body)
 	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
+	water.finish(delta, _material, tube_back.visible)
 	_draw_bush_front(body)
 	_rustle(delta)
 	_draw_hurt(meters, delta)
@@ -259,7 +264,8 @@ func _draw_pose(heavy: bool = false) -> void:
 	# body-tells "Death moment": while it falls the figure is still its standing frame, turning
 	# over its feet toward the side it last faced; then it lies still for the hold.
 	var drawn: PlayerPose.Pose = PlayerPose.Pose.STANDING if falling() else pose
-	var animation: StringName = PlayerPose.animation(drawn, facing.dir, facing.moving())
+	var moving: bool = facing.moving() or water.keeps_up()
+	var animation: StringName = PlayerPose.animation(drawn, facing.dir, moving)
 	if heavy and drawn in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK]:
 		animation = StringName("carry_" + String(Facing.row_name(facing.dir)))
 	if not sprite.sprite_frames.has_animation(animation):
@@ -268,10 +274,13 @@ func _draw_pose(heavy: bool = false) -> void:
 	sprite.rotation = fall_angle()
 	sprite.flip_h = PlayerPose.flip_h(drawn, facing.dir, facing.last_side)
 	var doing: StringName = _gesture_animation() if not heavy else &""
+	if water.flails():
+		_hold_frame(BodyGesture.animation(BodyGesture.CHEER, Facing.row_name(facing.dir)), water.flail_frame())
+		return
 	if doing != &"":
 		_hold_frame(doing, gesture.frame)
 		return
-	var fps: float = PlayerPose.fps(drawn, facing.moving(), facing.speed()) if _still_left_s <= 0.0 else 0.0
+	var fps: float = PlayerPose.fps(drawn, moving, facing.speed()) if _still_left_s <= 0.0 else 0.0
 	if fps <= 0.0:
 		_hold_frame(animation, 1 if drawn == PlayerPose.Pose.SITTING and gesture.eyes_shut else PlayerPose.still_frame(pose))
 		return
@@ -345,7 +354,7 @@ func _rustle(delta: float) -> void:
 # widened by the sprite's half-width. Swimmers are drawn SWIM_DROP_PX lower than their feet, so a
 # swimmer just north of the top edge would otherwise be drawn over the deck's top rows.
 func _north_of_a_deck(body: PlayerBody) -> bool:
-	if not PlayerPose.shows_swim_ring(pose):
+	if not water.in_water():
 		return false
 	var session := CoopSession.of(body)
 	if session == null:
@@ -545,7 +554,7 @@ func cheer() -> void:
 ## el-rebote: whether the pose takes squash and stretch: a figure on its feet (standing, walking,
 ## running, crouched), never falling, lying, swimming or under water.
 func bounces() -> bool:
-	if falling():
+	if falling() or water.holds():
 		return false
 	return pose in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK, PlayerPose.Pose.RUN, PlayerPose.Pose.CROUCH]
 
