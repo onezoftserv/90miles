@@ -199,7 +199,7 @@ script = ExtResource("3_line")
 id = &"fefa_trade_ok_3"
 speaker_id = &"fefa"
 text_es = "Llévatelo tapao, mijo, que la gente habla. Yo la primera."
-text_en = "Cover it up on your way out, mijo: people talk. Me first of all."
+text_en = "Cover it up on your way out, mijo: people talk. Starting with me."
 
 [sub_resource type="Resource" id="State_trade_ok"]
 script = ExtResource("2_state")
@@ -219,7 +219,7 @@ script = ExtResource("3_line")
 id = &"fefa_trade_gift_2"
 speaker_id = &"fefa"
 text_es = "¿Pa' mí? Ay, mijo, hoy en el informe sales con alas y to'."
-text_en = "For me? Oh, mijo, today's report is going to give you wings."
+text_en = "For me? Oh, mijo, in today's report you're getting wings and a halo."
 
 [sub_resource type="Resource" id="State_trade_gift"]
 script = ExtResource("2_state")

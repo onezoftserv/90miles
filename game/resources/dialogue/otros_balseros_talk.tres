@@ -237,8 +237,8 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"otros_balseros_trade_gift_2"
 speaker_id = &"otros_balseros"
-text_es = "¿Y esto por qué? No, no lo pienses más, que te arrepientes."
-text_en = "And what's this for? No, don't think about it, or you'll change your mind."
+text_es = "¿Pa' nosotros? A mi socio se le aguaron los ojos, asere. Dice que es el salitre."
+text_en = "For us? My buddy's eyes are watering, asere. He says it's the salt air."
 emotion = 7
 
 [sub_resource type="Resource" id="State_trade_gift"]
@@ -768,8 +768,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_calor
 script = ExtResource("3_line")
 id = &"otros_balseros_noticias_acta_b"
 speaker_id = &"otros_balseros"
-text_es = "¿Planilla? Mi socio las guarda to'as. Dice que cuando lleguemos hace un álbum."
-text_en = "A form? My buddy keeps every one. He says when we get there he's making an album."
+text_es = "¿Planilla? Mi socio llenó la suya. Donde dice «destino», puso «ojalá»."
+text_en = "A form? My buddy filled his out. Under \"destination\" he put \"hopefully.\""
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])

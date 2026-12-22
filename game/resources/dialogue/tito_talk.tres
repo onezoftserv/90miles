@@ -134,8 +134,8 @@ text_en = "Little gifts like that build trust."
 script = ExtResource("3_line")
 id = &"tito_trade_gift_3"
 speaker_id = &"tito"
-text_es = "¿Gratis? Esa palabra la digo yo to' los días, pero nunca me la habían hecho."
-text_en = "Free? I say that word every day, but nobody ever did it to me."
+text_es = "¿Gratis? Esa palabra la pregono yo to' los días, pero a mí nunca me había tocao."
+text_en = "Free? I shout that word every day, but it never once happened to me."
 
 [sub_resource type="Resource" id="State_trade_gift"]
 script = ExtResource("2_state")
@@ -155,14 +155,14 @@ script = ExtResource("3_line")
 id = &"tito_trade_short_2"
 speaker_id = &"tito"
 text_es = "Casi, campeón. Y por casi yo vendo casi."
-text_en = "Almost, champ. And for almost, I sell you almost."
+text_en = "Almost, champ. And almost buys you almost."
 
 [sub_resource type="Resource" id="Line_tito_trade_short_3"]
 script = ExtResource("3_line")
 id = &"tito_trade_short_3"
 speaker_id = &"tito"
 text_es = "Tú me enseñas eso y yo te enseño el artículo. De lejos."
-text_en = "You show me that, and I'll show you the goods. From over there."
+text_en = "You show me that, and I'll show you the goods. From a distance."
 
 [sub_resource type="Resource" id="State_trade_short"]
 script = ExtResource("2_state")
@@ -415,8 +415,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta"
 script = ExtResource("3_line")
 id = &"tito_noticias_turbonada_b"
 speaker_id = &"tito"
-text_es = "¡Vayaaa, la capa de agua! Con cada capa, un hueco de regalo."
-text_en = "Get your raincoaaat! Every coat comes with a free hole."
+text_es = "¡Vayaaa, la capa de agua! La última se la llevó el viento, y sin pagar."
+text_en = "Get your raincoaaat! The wind took the last one, and didn't even pay."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
@@ -435,8 +435,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"tito_noticias_caloron_b"
 speaker_id = &"tito"
-text_es = "¡Vayaaa, el abanico! Es un cartón, pero tiene ganas. Échate fresco."
-text_en = "Get your faaan! It's a piece of cardboard, but it's trying. Cool yourself off."
+text_es = "¡Vayaaa, el abanico! Es un cartón, y es el mío. Tú coge sombra, que esa no la cobro."
+text_en = "Get your faaan! It's a piece of cardboard, and it's mine. You take the shade: I don't charge for that."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])

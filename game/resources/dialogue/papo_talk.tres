@@ -182,8 +182,8 @@ text_en = "It's full already. Keep it for you, you've got a throat too."
 script = ExtResource("3_line")
 id = &"papo_flask_full_2"
 speaker_id = &"papo"
-text_es = "No le cabe más, mijo. Dale tú un buche, que el radiador tuyo también cuenta."
-text_en = "It won't take any more, mijo. You have a sip: your radiator counts too."
+text_es = "No le cabe más, mijo. Date tú un buche, que el radiador tuyo también cuenta."
+text_en = "It won't take any more, mijo. Take a swig yourself: your radiator counts too."
 
 [sub_resource type="Resource" id="State_flask_full"]
 script = ExtResource("2_state")

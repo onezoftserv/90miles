@@ -55,8 +55,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"meter_thirst_50_7"
 speaker_id = &"player"
-text_es = "En mi casa el agua venía a las seis. Aquí no viene ni a las siete."
-text_en = "Back home the water came on at six. Here it doesn't even come at seven."
+text_es = "En mi casa el agua venía un día sí y otro no. Aquí, un día no y otro tampoco."
+text_en = "Back home the water came every other day. Here it's off one day, and off the next one too."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_thirst_50_8"]
@@ -110,7 +110,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_25_5"
 speaker_id = &"player"
 text_es = "Ya ni saliva pa' quejarme me queda. ¡Un coco, un pozo, algo!"
-text_en = "I'm out of spit to complain with. A coconut, a well, something!"
+text_en = "I don't even have the spit left to complain. A coconut, a well, something!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_thirst_25_6"]
@@ -134,7 +134,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_25_8"
 speaker_id = &"player"
 text_es = "Tengo la boca como el tanque de mi edificio: seca y con eco. ¡Agua!"
-text_en = "My mouth's like the tank on my building: dry, with an echo. Water!"
+text_en = "My mouth's like my building's water tank: dry, with an echo. Water!"
 emotion = 4
 
 [sub_resource type="Resource" id="State_thirst_25"]
@@ -186,8 +186,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_hunger_50_6"
 speaker_id = &"player"
-text_es = "En alguna parte del mundo ya es hora de almuerzo."
-text_en = "It's lunchtime somewhere in the world."
+text_es = "En alguna parte del mundo 'tán almorzando. Qué lástima que no es aquí."
+text_en = "Somewhere in the world they're having lunch. Shame it isn't here."
 
 [sub_resource type="Resource" id="Line_meter_hunger_50_7"]
 script = ExtResource("3_dl")
@@ -201,8 +201,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_hunger_50_8"
 speaker_id = &"player"
-text_es = "Un pescadito a la brasa me arreglaba el carácter."
-text_en = "A little fish on the coals would fix my mood."
+text_es = "Un pescadito asao me arreglaba el carácter."
+text_en = "A little grilled fish would fix my mood."
 
 [sub_resource type="Resource" id="State_hunger_50"]
 script = ExtResource("2_ds")
@@ -246,8 +246,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"meter_hunger_25_5"
 speaker_id = &"player"
-text_es = "Si un cangrejo me mira de frente, uno de los dos no sale de aquí."
-text_en = "If a crab looks me in the eye, one of us isn't leaving."
+text_es = "Con esta hambre, cangrejo que me mire de frente, cangrejo que me como."
+text_en = "This hungry, any crab that looks me in the eye is a crab I'm eating."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_hunger_25_6"]
@@ -270,7 +270,7 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"meter_hunger_25_8"
 speaker_id = &"player"
-text_es = "Con esta hambre firmo lo que sea. ¡Pescado, coco, lo que haya!"
+text_es = "Con esta hambre firmo lo que sea. ¡Pescao, coco, lo que haya!"
 text_en = "This hungry, I'd sign anything. Fish, coconut, whatever there is!"
 emotion = 4
 
@@ -339,8 +339,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"meter_heat_50_8"
 speaker_id = &"player"
-text_es = "Aquí se fríe un huevo solo, si hubiera huevo. Techo o agua."
-text_en = "You could fry an egg out here, if there were an egg. A roof or the water."
+text_es = "Me echan polvo de café en la cabeza y cuela. Un techo, o al agua."
+text_en = "Put coffee grounds on my head and it'd brew. A roof, or into the water."
 emotion = 5
 
 [sub_resource type="Resource" id="State_heat_50"]
@@ -471,7 +471,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_50_7"
 speaker_id = &"player"
 text_es = "Esto cansa más que un domingo de trabajo voluntario."
-text_en = "This is more tiring than a Sunday of volunteer work."
+text_en = "This is more tiring than a Sunday of mandatory volunteer work."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_energy_50_8"]
@@ -592,8 +592,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_morale_50_5"
 speaker_id = &"player"
-text_es = "Vamos a ver el lao bueno. 'Tá tardando en aparecer, pero lo hay."
-text_en = "Let's look on the bright side. It's running late, but there is one."
+text_es = "Vamos a ver el lao bueno. 'Tá demorao, como la guagua, pero viene."
+text_en = "Let's look on the bright side. It's running late, like the guagua, but it's coming."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_morale_50_6"]
@@ -662,8 +662,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"meter_morale_25_5"
 speaker_id = &"player"
-text_es = "Hoy no me río ni de mí, y mira que hay material. Una candela y un descanso."
-text_en = "I can't even laugh at myself today, and there's plenty of material. A fire and a rest."
+text_es = "Hoy no me río ni de mí, y mira que hay material. Una candela, o compañía."
+text_en = "I can't even laugh at myself today, and there's plenty of material. A fire, or some company."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_morale_25_6"]
@@ -678,8 +678,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_morale_25_7"
 speaker_id = &"player"
-text_es = "Voy a cantar, aunque sea mal, que el silencio canta peor."
-text_en = "I'm going to sing, even if it's bad: the silence sings worse."
+text_es = "Voy a cantar, aunque sea mal. Al lao de una candela desafino menos."
+text_en = "I'm going to sing, even if it's bad. Next to a fire I'm less off-key."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_morale_25_8"]
@@ -723,8 +723,8 @@ text_en = "A bit of aloe on this, like the old lady used to do."
 script = ExtResource("3_dl")
 id = &"meter_health_50_4"
 speaker_id = &"player"
-text_es = "He salido peor de un juego de pelota. Pero poco."
-text_en = "I've walked away worse from a ball game. Not by much."
+text_es = "De un juego de pelota he salido peor. Un poquito peor na' más."
+text_en = "I've come out of a ball game in worse shape. Only a little worse."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_health_50_5"]
@@ -756,7 +756,7 @@ script = ExtResource("3_dl")
 id = &"meter_health_50_8"
 speaker_id = &"player"
 text_es = "Con una curita y un cuento se me pasa. Me falta la curita."
-text_en = "A bandage and a good story and I'll be fine. I'm short a bandage."
+text_en = "A bandage and a good story and I'll be fine. All I'm missing is the bandage."
 emotion = 5
 
 [sub_resource type="Resource" id="State_health_50"]
@@ -793,8 +793,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"meter_health_25_4"
 speaker_id = &"player"
-text_es = "Este cuerpo 'tá pegao con saliva. ¡Sábila, una venda, algo!"
-text_en = "This body's held together with spit. Aloe, a bandage, something!"
+text_es = "Este cuerpo 'tá pegao con saliva. ¡Sábila, un noni, algo!"
+text_en = "This body's held together with spit. Aloe, a noni, something!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_health_25_5"]
@@ -802,23 +802,23 @@ script = ExtResource("3_dl")
 id = &"meter_health_25_5"
 speaker_id = &"player"
 text_es = "Un golpe más y se entera mi vieja. ¡A curarme!"
-text_en = "One more hit and my vieja's going to hear about it. Time to patch up!"
+text_en = "One more hit and my vieja's going to hear about it. Time to patch myself up!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_health_25_6"]
 script = ExtResource("3_dl")
 id = &"meter_health_25_6"
 speaker_id = &"player"
-text_es = "Esto no lo arregla ni la curita ni el santo. Los dos juntos, a lo mejor."
-text_en = "No bandage can fix this, and no saint either. Maybe both together."
+text_es = "Pa' esto no alcanza el santo solo. ¡Sábila, y que él ayude!"
+text_en = "This is too much for the saint alone. Aloe, and he can lend a hand!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_health_25_7"]
 script = ExtResource("3_dl")
 id = &"meter_health_25_7"
 speaker_id = &"player"
-text_es = "¡Retirada táctica! Que es correr, pero con dignidad."
-text_en = "Tactical retreat! Which is running away, but with dignity."
+text_es = "¡Retirada táctica, y a curarme! Que es correr, pero con dignidad."
+text_en = "Tactical retreat, then patch myself up! It's running away, but with dignity."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_health_25_8"]
@@ -826,7 +826,7 @@ script = ExtResource("3_dl")
 id = &"meter_health_25_8"
 speaker_id = &"player"
 text_es = "A mí todavía me quedan muchas colas por hacer. ¡A curarme!"
-text_en = "I've still got plenty of lines left to stand in. Time to patch up!"
+text_en = "I've still got plenty of lines left to stand in. Time to patch myself up!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_health_25"]

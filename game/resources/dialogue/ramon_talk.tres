@@ -336,8 +336,8 @@ text_en = "That won't cover it. I charge by the meter."
 script = ExtResource("3_line")
 id = &"ramon_trade_short_2"
 speaker_id = &"ramon"
-text_es = "Falta un poquito, mijo. Búscalo con calma, que yo no salgo hasta que deje de dolerme la espalda."
-text_en = "You're a little short, mijo. Take your time: I'm not going anywhere till my back stops hurting."
+text_es = "Falta un poquito, mijo. Búscalo con calma, que yo no 'toy pa' correr."
+text_en = "You're a little short, mijo. Take your time: my running days are over."
 
 [sub_resource type="Resource" id="State_trade_short"]
 script = ExtResource("2_state")
@@ -357,7 +357,7 @@ script = ExtResource("3_line")
 id = &"ramon_trade_no_value_2"
 speaker_id = &"ramon"
 text_es = "Eso lo echas al mar y el mar te lo devuelve, mijo."
-text_en = "Throw that in the sea and the sea would give it back, mijo."
+text_en = "Throw that in the sea and the sea'll throw it right back, mijo."
 
 [sub_resource type="Resource" id="State_trade_no_value"]
 script = ExtResource("2_state")
@@ -376,8 +376,8 @@ text_en = "None of that left, compadre."
 script = ExtResource("3_line")
 id = &"ramon_trade_sold_out_2"
 speaker_id = &"ramon"
-text_es = "Se acabó, mijo. Lo que queda es mi encanto, y ese no se vende."
-text_en = "All gone, mijo. All that's left is my charm, and that's not for sale."
+text_es = "Se acabó, mijo. No vendía así desde el noventa y cuatro."
+text_en = "All gone, mijo. I haven't sold like this since ninety-four."
 
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")
@@ -1524,7 +1524,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"ramon_noticias_caloron_b"
 speaker_id = &"ramon"
-text_es = "Con este sol se cocina hasta la carnada. Al fresco, mijo, que el mar no se va."
+text_es = "Con este sol se cocina hasta la carnada. A la sombra, mijo, que el mar no se va."
 text_en = "In this sun even the bait's cooking. Get in the shade, mijo: the sea's not going anywhere."
 emotion = 5
 slot = &"caloron"
@@ -1544,8 +1544,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta"
 script = ExtResource("3_line")
 id = &"ramon_noticias_final_b"
 speaker_id = &"ramon"
-text_es = "Toda la vida mirando pa'llá, mijo. Ahora me da pena llegar sin avisar."
-text_en = "My whole life looking over there, mijo. Now I feel bad showing up without calling first."
+text_es = "Toda la vida mirando pa'llá, mijo, y mira qué cerquita 'taba. Debí saludar antes."
+text_en = "My whole life looking over there, mijo, and look how close it was. I should've waved sooner."
 emotion = 1
 slot = &"final"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_final")])
