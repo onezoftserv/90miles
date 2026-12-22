@@ -70,9 +70,11 @@ var _layout: IslandLayoutData
 var _problems: PackedStringArray = PackedStringArray()
 
 
-static func build(layout: IslandLayoutData) -> IslandLayout:
+## The reading of `layout`. `catalog` (the game's by default) names the looks its standing POIs are drawn
+## under: a worker thread passes its own (cada-hilo-con-lo-suyo).
+static func build(layout: IslandLayoutData, catalog: ContentCatalog = null) -> IslandLayout:
 	var built := IslandLayout.new()
-	built._read(layout)
+	built._read(layout, catalog)
 	return built
 
 
@@ -303,7 +305,7 @@ static func _reading_order(a: Vector2i, b: Vector2i) -> bool:
 	return a.y < b.y or a.y == b.y and a.x < b.x
 
 
-func _read(layout: IslandLayoutData) -> void:
+func _read(layout: IslandLayoutData, catalog: ContentCatalog) -> void:
 	_layout = layout
 	terrain.default_terrain = DataEnums.Terrain.DEEP
 	size = Vector2i(layout.rows[0].length() if not layout.rows.is_empty() else 0, layout.rows.size())
@@ -331,7 +333,7 @@ func _read(layout: IslandLayoutData) -> void:
 		if index < 0 or index >= palms.size():
 			_problems.append("nest palm %d is not a palm" % index)
 	_read_starts()
-	_read_pois()
+	_read_pois(catalog)
 
 
 # lo-que-se-ve: the ground right behind the hut, which its roof leans over and hides, is shade too. It is
@@ -349,7 +351,7 @@ func _shade_back_rows() -> void:
 # el-faro: each standing POI, by POI id as text: its anchor in `poi_cells` and standing in `decor`
 # under its POI id, once (los-remos: a route's start at the same POI and cell already put it there).
 # A cell off the map is a problem.
-func _read_pois() -> void:
+func _read_pois(catalog: ContentCatalog) -> void:
 	if _layout.poi_cells.is_empty():
 		return
 	var ids: Array[String] = []
@@ -364,7 +366,7 @@ func _read_pois() -> void:
 			continue
 		poi_cells[poi_id] = cell
 		# los-remos: a route that starts at a standing POI (the rowboat at the dock) drew it already.
-		var look: Dictionary = {"cell": cell, "decor_id": PoiLooks.decor_id(poi_id, cell)}
+		var look: Dictionary = {"cell": cell, "decor_id": PoiLooks.decor_id(poi_id, cell, catalog)}
 		if not decor.has(look):
 			decor.append(look)
 	decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
