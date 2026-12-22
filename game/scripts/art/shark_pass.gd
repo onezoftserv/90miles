@@ -12,6 +12,10 @@ enum Part {GONE, COMING, CIRCLING, DRAWING_BACK, RUSHING, BITING, AWAY, AGAIN, L
 const COME_S: float = 1.3
 const BACK_FROM: float = -0.5
 const RUSH_FROM: float = -0.2
+## No faster than this at the end of a rush, px a second: one with a long way to the hull starts sooner, but no
+## sooner than RUSH_SOONEST.
+const RUSH_PX_S: float = 330.0
+const RUSH_SOONEST: float = -0.36
 const BITE_HOLD_S: float = 0.26
 const BITE_END: float = 0.46
 const UP_AGAIN: float = 1.5
@@ -55,6 +59,10 @@ var _middle: Vector2 = Vector2.ZERO
 var _ring: Vector2 = Vector2.ZERO
 var _narrow: bool = false
 var _back: Vector2 = Vector2.ZERO
+var _rush_from: float = RUSH_FROM
+## How much wider its last round is, and how far off it leaves to: no farther than the open water goes.
+var _wide_px: float = 6.0
+var _away_px: float = 52.0
 var _fled_s: float = INF
 var _fled_from: Vector2 = Vector2.ZERO
 var _fled_depth: float = 0.0
@@ -77,6 +85,10 @@ func _init(size: FishSize, edge: Vector2, side: float, room: float, from_s: floa
 	_middle = _edge + Vector2(_side * off, 0.0)
 	var back: float = off + _ring.x + BACK_PX
 	_back = _edge + Vector2(_side * maxf(minf(back, room - size.tail_px - 1.0), size.nose_px), 0.0)
+	_rush_from = clampf(-2.0 * _back.distance_to(_at_hull()) / RUSH_PX_S, RUSH_SOONEST, RUSH_FROM)
+	var left: float = maxf(room - long - 2.0 - off - _ring.x, 0.0)
+	_wide_px = 0.0 if _narrow else minf(left / 1.5, 6.0)
+	_away_px = clampf(left - _wide_px * 1.5, 0.0, 52.0)
 
 
 # How far from the hull's edge a ring's middle has to be for the body never to touch the planks, side on at the
@@ -162,16 +174,16 @@ func _place(t: float) -> void:
 			var till: float = BACK_FROM if strikes else UP_AGAIN
 			_circle((t - _from_s - come_s) / maxf(till - _from_s - come_s, 0.01), till - _from_s - come_s)
 			return
-	elif t < RUSH_FROM:
+	elif t < _rush_from:
 		part = Part.DRAWING_BACK
 		depth = 0.0
-		var share: float = (t - BACK_FROM) / (RUSH_FROM - BACK_FROM)
+		var share: float = (t - BACK_FROM) / (_rush_from - BACK_FROM)
 		at = _on_ring(0.0, 0.0).lerp(_back, 1.0 - pow(1.0 - share, 2.0))
 		return
 	elif t < 0.0:
 		part = Part.RUSHING
 		depth = 0.0
-		var share: float = 1.0 - t / RUSH_FROM
+		var share: float = 1.0 - t / _rush_from
 		at = _back.lerp(_at_hull(), share * share)
 		bite = mini(floori(share * _size.bite_frame), maxi(_size.bite_frame - 1, 0))
 		return
@@ -229,8 +241,7 @@ func _bite(t: float, where: Vector2, side: float) -> void:
 
 # Down and away from the hull, up again farther off for a last look round, and gone astern.
 func _after(t: float) -> void:
-	var wide: float = 0.0 if _narrow else 6.0
-	var up_at: Vector2 = _on_ring(0.0, wide)
+	var up_at: Vector2 = _on_ring(0.0, _wide_px)
 	if t < UP_AGAIN and strikes:
 		part = Part.AWAY
 		var from: Vector2 = prey + Vector2(prey_side * (_size.nose_px + PREY_PX + 3.0), 0.0) if hunting() else _at_hull() + Vector2(_side * 3.0, 0.0)
@@ -241,7 +252,7 @@ func _after(t: float) -> void:
 	if t < LEAVE_FROM:
 		part = Part.AGAIN
 		var share: float = (t - UP_AGAIN) / (LEAVE_FROM - UP_AGAIN)
-		at = _on_ring(share * TAU, wide)
+		at = _on_ring(share * TAU, _wide_px)
 		depth = clampf(0.35 - share * 4.0, 0.0, 1.0) if strikes else 0.0
 		return
 	part = Part.LEAVING
@@ -249,7 +260,7 @@ func _after(t: float) -> void:
 	if _narrow:
 		at = up_at + Vector2(0.0, 80.0 * share * share)
 	else:
-		at = _bend(up_at, up_at + Vector2(_side * 6.0, -26.0), up_at + Vector2(_side * 52.0, 18.0), share)
+		at = _bend(up_at, up_at + Vector2(_side * minf(6.0, _away_px), -26.0), up_at + Vector2(_side * _away_px, 18.0), share)
 	depth = clampf((share - 0.35) / 0.55, 0.0, 1.0)
 
 

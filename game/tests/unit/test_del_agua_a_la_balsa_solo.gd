@@ -515,6 +515,7 @@ func test_the_pass_fits_an_animal_of_any_length() -> void:
 		size.bite_frame = 2
 		var look := SharkPass.new(size, Vector2(100.0, 0.0), 1.0, 170.0, -5.0)
 		var turn := SideTurn.new()
+		var last: Vector2 = Vector2.INF
 		var bites: Array[int] = []
 		for step: int in roundi(10.9 / STEP_S):
 			var t: float = -5.0 + step * STEP_S
@@ -523,6 +524,12 @@ func test_the_pass_fits_an_animal_of_any_length() -> void:
 			var half: float = long if CreatureAnim.facing_suffix(facing) == CreatureAnim.SIDE else size.half_wide_px
 			if look.part != SharkPass.Part.GONE and look.depth < 0.9:
 				assert_gte(look.at.x - half, 99.9, "%d px long, %.2f s, %s" % [int(long), t, SharkPass.Part.keys()[look.part]])
+			if look.part != SharkPass.Part.GONE:
+				if look.depth < 1.0:
+					assert_lte(look.at.x + half, 270.1, "%d px long, %.2f s, %s: in the open water" % [int(long), t, SharkPass.Part.keys()[look.part]])
+				if last != Vector2.INF:
+					assert_lt(last.distance_to(look.at), 6.0, "%d px long, %.2f s, %s: no leap" % [int(long), t, SharkPass.Part.keys()[look.part]])
+				last = look.at
 			if look.bite >= 0 and (bites.is_empty() or bites[-1] != look.bite):
 				bites.append(look.bite)
 		assert_eq(bites, [0, 1, 2, 3] as Array[int], "every frame of its strike, the jaws shut at the beat")
