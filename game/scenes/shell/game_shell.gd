@@ -88,6 +88,8 @@ var fade: ScreenFade
 ## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
 var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
+## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
+var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
 var _display_applied: Vector2i = Vector2i(-1, -1)
 ## While the local rider waits on the shore: who is still playing (null outside a run).
@@ -637,7 +639,9 @@ func _build_run(as_client: bool = false) -> void:
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky
+	_run_age_heard = false
 	if not as_client:
+		session.run_age = _run_age
 		# A run starts on day 1 at dawn, calm, before the island's creatures read the hour, and
 		# with a seed of its own (endings-progression "A fresh run starts clean").
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
@@ -648,6 +652,7 @@ func _build_run(as_client: bool = false) -> void:
 	else:
 		GameState.experiencia_level = 0
 		session.world_state_received.connect(_on_world_state)
+		session.run_age_received.connect(_on_run_age)
 	session.spawn_points = island.spawn_points(solo)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
@@ -691,7 +696,8 @@ func _enter_run() -> void:
 	_close_screen()
 	flow = Flow.RUN
 	play_shell_music(Flow.RUN)
-	_run_started_s = clock.call()
+	if not _run_age_heard:
+		_run_started_s = clock.call()
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
 	# without restarting the day or rolling weather.
 	if session.multiplayer.is_server():
@@ -772,6 +778,18 @@ func _enter_run() -> void:
 	monte.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
 	hud.add_child(_wait_label)
+
+
+# Host, una-sola-cuenta: seconds since the run began, 0 in the lobby.
+func _run_age() -> float:
+	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else 0.0
+
+
+# Client: the run began when the host says it did, so a player who joined later or loaded slower reads
+# the same length on the summary.
+func _on_run_age(seconds: float) -> void:
+	_run_age_heard = true
+	_run_started_s = clock.call() - seconds
 
 
 # la-experiencia: a joiner hears the host's level and puts it on the players it already holds.

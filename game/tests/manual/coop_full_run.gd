@@ -164,8 +164,21 @@ func _init() -> void:
 	OS.add_logger(collector)
 
 
+# `--sounds`: every sound this process plays goes to its log as `SFX <id>` (a loop once, as it starts), so
+# the two sides' logs say which sounds only one of them heard.
+func _log_sounds() -> void:
+	var sounding: Dictionary[StringName, bool] = {}
+	AudioManager.sfx_played.connect(func(id: StringName) -> void: print("SFX %s" % id))
+	AudioManager.loop_level_set.connect(func(id: StringName, level: float) -> void:
+		if level > 0.05 and not sounding.get(id, false):
+			print("SFX loop:%s" % id)
+		sounding[id] = level > 0.05)
+
+
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--sounds":
+			_log_sounds()
 		if arg.begins_with("--mode="):
 			mode = arg.trim_prefix("--mode=")
 		elif arg.begins_with("--port="):
