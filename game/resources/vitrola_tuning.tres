@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="VitrolaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/vitrola_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/audio/island_tunes.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Resource_sandbar"]
+script = ExtResource("2_row")
+family = 0
+tunes = Array[StringName]([&"tune_sandbar"])
+
+[sub_resource type="Resource" id="Resource_coast"]
+script = ExtResource("2_row")
+family = 1
+tunes = Array[StringName]([&"tune_coast_cay"])
+
+[sub_resource type="Resource" id="Resource_mangrove"]
+script = ExtResource("2_row")
+family = 2
+tunes = Array[StringName]([&"tune_mangrove"])
+
+[sub_resource type="Resource" id="Resource_reef"]
+script = ExtResource("2_row")
+family = 3
+tunes = Array[StringName]([&"tune_reef"])
+
+[sub_resource type="Resource" id="Resource_rock"]
+script = ExtResource("2_row")
+family = 4
+tunes = Array[StringName]([&"tune_rocky"])
+
+[sub_resource type="Resource" id="Resource_lighthouse"]
+script = ExtResource("2_row")
+family = 5
+tunes = Array[StringName]([&"tune_lighthouse"])
+
+[sub_resource type="Resource" id="Resource_storm"]
+script = ExtResource("2_row")
+family = 6
+tunes = Array[StringName]([&"tune_storm"])
+
+[sub_resource type="Resource" id="Resource_shipwreck"]
+script = ExtResource("2_row")
+family = 7
+tunes = Array[StringName]([&"tune_wreck"])
+
+[sub_resource type="Resource" id="Resource_final"]
+script = ExtResource("2_row")
+family = 8
+tunes = Array[StringName]([&"tune_final"])
+
+[resource]
+script = ExtResource("1_tuning")
+islands = Array[ExtResource("2_row")]([SubResource("Resource_sandbar"), SubResource("Resource_coast"), SubResource("Resource_mangrove"), SubResource("Resource_reef"), SubResource("Resource_rock"), SubResource("Resource_lighthouse"), SubResource("Resource_storm"), SubResource("Resource_shipwreck"), SubResource("Resource_final")])
+anywhere = Array[StringName]([&"tune_pregon", &"tune_sucu", &"tune_siesta"])
+squall = Array[StringName]([&"tune_storm"])
+night = Array[StringName]([&"music_night", &"music_night_criolla"])
+sea_day = Array[StringName]([&"sea_day"])
+sea_night = Array[StringName]([&"sea_night"])
+sea_squall = Array[StringName]([&"sea_storm"])
+first_rest_s = 5.0
+day_rest_s = Vector2(70, 130)
+night_rest_s = Vector2(40, 80)
+sea_rest_s = Vector2(10, 20)
+after_other_s = 25.0

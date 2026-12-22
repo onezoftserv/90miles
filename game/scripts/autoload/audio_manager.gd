@@ -38,6 +38,8 @@ var _volume: float = 1.0
 var _music_target: Dictionary[StringName, float] = {}
 # el-monte-suena: the side each panned loop was last asked for.
 var _loop_pan: Dictionary[StringName, float] = {}
+## la-vitrola: the highest turn (SoundData.turn) among the loops asked for now, 0 with none.
+var _turn: int = 0
 ## la-musica-callada: each loop's stream as played, a copy with no resource path (see _loop_stream).
 var _loop_streams: Dictionary[StringName, AudioStream] = {}
 
@@ -110,6 +112,7 @@ func set_loop_level(id: StringName, level: float) -> void:
 	if _loop_target.get(id, -1.0) == target:
 		return
 	_loop_target[id] = target
+	_turn = _highest_turn()
 	loop_level_set.emit(id, target)
 	if target > 0.0 and not _loops.has(id):
 		var player := AudioStreamPlayer.new()
@@ -149,18 +152,38 @@ func loop_pan(id: StringName) -> float:
 	return _loop_pan.get(id, 0.0)
 
 
-## Moves every loop toward its level by `delta` seconds of fade; stops the ones that reach silence.
+## Moves every loop toward its level by `delta` seconds of fade; stops the ones that reach silence. A score
+## whose turn is taken (turn_taken) fades out too, and waits paused where it was until its turn comes back.
 func step_loops(delta: float) -> void:
 	for id: StringName in _loops.keys():
 		var sound: SoundData = bank.entry(id)
 		var target: float = _loop_target.get(id, 0.0)
-		var level: float = move_toward(_loop_level[id], target, delta / maxf(sound.fade_s, 0.001))
+		var waits: bool = sound.turn > 0 and sound.turn < _turn
+		var level: float = move_toward(_loop_level[id], 0.0 if waits else target, delta / maxf(sound.fade_s, 0.001))
 		_loop_level[id] = level
 		var player: AudioStreamPlayer = _loops[id]
 		if level <= 0.0 and target <= 0.0:
 			_drop_loop(id)
 		else:
 			player.volume_db = sound.volume_db + linear_to_db(maxf(level, AudioBuses.SILENT))
+			player.stream_paused = waits and level <= 0.0
+
+
+## la-vitrola: true while a score with a higher turn than the loop `id` is asked for, so `id` is not heard
+## whatever its level. False for a loop that takes no part.
+func turn_taken(id: StringName) -> bool:
+	var sound: SoundData = bank.entry(id) if bank != null else null
+	return sound != null and sound.turn > 0 and sound.turn < _turn
+
+
+# A score heard from so far off that it is under SoundBank.turn_level takes nobody's turn.
+func _highest_turn() -> int:
+	var highest: int = 0
+	for id: StringName in _loop_target:
+		if _loop_target[id] >= bank.turn_level:
+			var sound: SoundData = bank.entry(id)
+			highest = maxi(highest, sound.turn if sound != null else 0)
+	return highest
 
 
 ## danger-music: asks the music stem `id` for `level` (0 to 1), as set_loop_level does for a loop of
@@ -203,6 +226,7 @@ func stop_loops() -> void:
 	_loop_target.clear()
 	_music_target.clear()
 	_loop_pan.clear()
+	_turn = 0
 
 
 ## la-musica: stops every loop but the shell's music (SoundBank.shell_music), which goes on under
@@ -217,6 +241,7 @@ func stop_run_loops() -> void:
 			_loop_target.erase(id)
 	_music_target.clear()
 	_loop_pan.clear()
+	_turn = _highest_turn()
 
 
 ## Sets the volume setting (0 to 1) on the Master bus; 0 mutes.

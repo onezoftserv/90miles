@@ -3,9 +3,9 @@ extends "res://tests/manual/run_bot_movie.gd"
 ## (run_bot_movie.gd), with no picture, and every sound asked of AudioManager goes to a file, a JSON object a
 ## line, with the game's second it was asked for:
 ##   godot --headless --path game --fixed-fps 30 res://tests/manual/sound_log.tscn -- --seed=2 \
-##       --policy=attentive --party=1 --every=0.1 --log=/tmp/run.jsonl
-## tools/audio/listen.py reads the file: how much of the run has music, what repeats, how often each sound is
-## heard, and the run itself as a sound file. Line kinds: `sfx` (id, db, pan, pitch), `loop` (id, level), `pan`
+##       --policy=attentive --party=1 --every=0.2 --log=/tmp/run.jsonl
+## (0.2 is the bot's own step ashore: with less, what counts its own seconds, such as a tune, lasts too long.)
+## Line kinds: `sfx` (id, db, pan, pitch), `loop` (id, level), `pan`
 ## (id, pan), and `at` when where the player is changes (island, chain, variant, place, phase, weather, riding).
 
 const STATE_EVERY_S: float = 0.5
