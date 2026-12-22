@@ -1,9 +1,9 @@
 class_name SummaryRow
 extends VBoxContainer
 ## One player's row on the run summary (endings-progression "Cause of death on the run summary"):
-## the fate ("Balsero: Murió (sed)"), the Cuban one-liner under it, and a tip line that stays
-## empty and hidden until something sets it (`set_tip`, the controls-onboarding change). Built in
-## code, like the rest of the summary's labels.
+## the fate ("Balsero: Murió (sed)"), the Cuban one-liner under it, and, for a death,
+## what to do next time (que-no-te-pase), hidden when there is nothing to say. Built in code, like the
+## rest of the summary's labels.
 
 var fate: Label
 var line: Label
@@ -17,7 +17,7 @@ func _init() -> void:
 	tip = _make_label("Tip")
 
 
-## Shows a RunSummary entry: fate, one-liner (hidden when there is none) and an untouched tip.
+## Shows a RunSummary entry: fate, one-liner and tip (each hidden when there is none).
 func show_entry(entry: Dictionary) -> void:
 	var player_name: String = entry.get("name", GameSettings.DEFAULT_NAME)
 	if entry.get("dead", false):
@@ -28,6 +28,8 @@ func show_entry(entry: Dictionary) -> void:
 			fate.text += Habla.t(" (se fue en: %s)") % entry["route"]
 	line.text = entry.get("line", "")
 	line.visible = not line.text.is_empty()
+	var advice: String = entry.get("tip", "")
+	set_tip(Habla.t("Pa' que no te pase otra vez: %s") % advice if not advice.is_empty() else "")
 
 
 ## Shows `text` under the one-liner; an empty text hides the line again.

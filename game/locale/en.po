@@ -616,6 +616,9 @@ msgstr "For next time, another ending: %s"
 msgid "Pa' la próxima: %s. %s"
 msgstr "For next time: %s. %s"
 
+msgid "Pa' que no te pase otra vez: %s"
+msgstr "So it won't happen again: %s"
+
 msgid "Pa' tu pinta: %s."
 msgstr "For your look: %s."
 

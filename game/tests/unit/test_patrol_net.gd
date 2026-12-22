@@ -290,6 +290,7 @@ func test_the_client_runs_no_trigger_and_no_spot_and_never_reports() -> void:
 	await wait_seconds(0.4)
 	# guardacostas-capture: a player spotted on land docks the boat for its squad.
 	assert_eq(theirs.state_name(), &"DOCKED", "the client shows the host's alert")
+	assert_eq(PatrolData.ALERT_CAUSES[theirs.alert_cause], &"sight", "por-que-vinieron: and knows what it is about")
 	assert_signal_not_emitted(theirs, "patrol_alerted")
 	assert_null(theirs.world, "a client's boat has no world to read")
 	var brain: PatrolRoute = theirs.brain as PatrolRoute

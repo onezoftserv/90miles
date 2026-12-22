@@ -54,6 +54,8 @@ var perch_peer: int = 0
 var route_t: float = 0.0
 var beam: float = 0.0
 var alert_serial: int = 0
+## por-que-vinieron: what the last alert line is about, an index into PatrolData.ALERT_CAUSES (0: nothing).
+var alert_cause: int = 0
 var light_on: bool = false
 ## Synced, patrol boats (la-vigilancia): the island's vigilance level the boat runs at (0 calm; each
 ## level laps more often, lights farther, searches longer). Written by PatrolRoute; every peer derives
@@ -182,7 +184,7 @@ func attach_sync() -> void:
 		properties.append_array([".:theft_serial", ".:theft_peer"])
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
-		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])
+		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:alert_cause", ".:light_on"])
 		# la-vigilancia: the level, from which every peer derives the period and the reach.
 		properties.append(".:vigilance")
 		# guardacostas-capture design.md §13: the squad's dinghy and its calls.
