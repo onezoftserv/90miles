@@ -447,7 +447,7 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	if not reclaimed:
-		roster[sender] = GameSettings.clean_name(player_name, default_name(roster))
+		roster[sender] = free_name(player_name, roster)
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
 	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
@@ -603,6 +603,19 @@ static func default_name(current: Dictionary[int, String]) -> String:
 	while current.values().has("%s %d" % [GameSettings.DEFAULT_NAME, number]):
 		number += 1
 	return "%s %d" % [GameSettings.DEFAULT_NAME, number]
+
+
+## dos-tocayos: the name a player goes by aboard: `raw` cleaned, with the first number that makes it
+## nobody else's when somebody aboard already has it, and a "Balsero N" when it is empty.
+static func free_name(raw: String, current: Dictionary[int, String]) -> String:
+	var asked := GameSettings.clean_name(raw, default_name(current))
+	var given := asked
+	var number: int = 2
+	while current.values().has(given):
+		var tail := " %d" % number
+		given = asked.left(GameSettings.MAX_NAME_LENGTH - tail.length()).strip_edges() + tail
+		number += 1
+	return given
 
 
 ## The int → cleaned-name pairs of a roster that arrived over the network; anything else is
