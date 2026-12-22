@@ -122,3 +122,31 @@ func test_solo_the_player_smells_it_once() -> void:
 	watch.last_line = ""
 	watch.step()
 	assert_eq(watch.last_line, "", "said once")
+
+
+# por-encima-de-lo-dicho: raw fish read "A veces veneno · A veces veneno", and cooked fish, safe on every
+# other shore, warned of the red tide all year round.
+func test_solo_the_food_line_says_the_risk_there_is_and_once() -> void:
+	var parts: Array = await _solo(_seed(true))
+	var session: CoopSession = parts[0]
+	var body: PlayerBody = parts[1]
+	assert_eq(_risks(&"fish_raw", body), 1, "raw fish, on any shore")
+	assert_eq(_risks(&"fish_cooked", body), 0, "a cooked one is safe")
+	body.background_id = &"pescador"
+	assert_eq(_risks(&"fish_raw", body), 0, "the Pescador eats it raw")
+	MareaRoja.mark(session, _layout(DataEnums.ChainFamily.REEF))
+	assert_eq(_risks(&"fish_raw", body), 1, "but nobody eats the red tide's")
+	body.background_id = &""
+	assert_eq(_risks(&"fish_raw", body), 1, "both ways to it, said once")
+	assert_eq(_risks(&"fish_cooked", body), 1, "the fire does not take it out")
+	assert_eq(_risks(&"crab_cooked", body), 0)
+
+
+# How many times a food's row and its card say "A veces veneno"; both must agree.
+func _risks(id: StringName, body: PlayerBody) -> int:
+	var item := GameState.content.get_entry(&"items", id) as ItemData
+	var words := HudText.load_default()
+	var row: String = EffectLine.text(item.uses[0], body, null, words, "es")
+	var card: String = ItemCardText.build(item, null, body, load(ItemCardTuning.STANDARD_PATH) as ItemCardTuning, words, "es").text()
+	assert_eq(card.count("A veces veneno"), row.count("A veces veneno"), "%s: the card and the row" % id)
+	return row.count("A veces veneno")

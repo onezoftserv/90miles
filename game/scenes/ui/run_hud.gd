@@ -72,6 +72,8 @@ const SALVAGE_NOTICE_S: float = 6.0
 ## itself has no words), and how long the lines about coming back stay.
 const RETURN_WORD_AFTER_S: float = 5.0
 const RETURN_NOTICE_S: float = 6.0
+## What it takes to read one: an alert that covers it sooner has it said again.
+const RETURN_READ_S: float = 4.0
 ## en-la-mala: how long the notice row says Ánimo's new mark ("Ánimo: Bajón").
 const ANIMO_NOTICE_S: float = 3.0
 ## la-caridad-te-levanto: seconds the medal's line stays up.
@@ -146,6 +148,9 @@ var _return_lines: Array[String] = []
 # de-cangrejo: whose crab was already told of, since they last died.
 var _crabs_said: Array[int] = []
 var _return_said: String = ""
+# The seconds `_return_said` still needs on the row, and whether another alert already took the row from it once.
+var _return_left_s: float = 0.0
+var _return_again: bool = false
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
 var _thieves_told: Dictionary[StringName, bool] = {}
@@ -485,10 +490,10 @@ func follow_list(window: Node) -> void:
 	window.connect(&"closed", gone)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if session != null:
 		_follow_raft()
-		_say_returns()
+		_say_returns(delta)
 		refresh()
 
 
@@ -1207,15 +1212,27 @@ func _say_return(key: StringName, named: String = "") -> void:
 	_return_lines.append(line if named.is_empty() else line % named)
 
 
-# Said one at a time once the landing's black is gone. An alert on show (the fork ahead) is said after.
-func _say_returns() -> void:
+# Said one at a time once the landing's black is gone. An alert on show (the fork ahead) is said after. One that
+# comes on top of a line nobody has had time to read does not lose it: the line is said once more.
+func _say_returns(delta: float = 0.0) -> void:
+	if _return_left_s > 0.0:
+		if notice.shown_text() == _return_said:
+			_return_left_s -= delta
+		else:
+			if not _return_again and notice.shown_priority() == HudNotice.Priority.ALERT:
+				_return_lines.push_front(_return_said)
+				_return_again = true
+			_return_left_s = 0.0
 	if _return_lines.is_empty() or screen_covered() or notice.shown_priority() > HudNotice.Priority.ALERT:
 		return
 	if notice.shown_priority() == HudNotice.Priority.ALERT:
 		if notice.shown_text() == _return_said:
 			return
 		_return_lines.append(notice.shown_text())
-	_return_said = _return_lines.pop_front()
+	var line: String = _return_lines.pop_front()
+	_return_again = _return_again and line == _return_said
+	_return_said = line
+	_return_left_s = RETURN_READ_S
 	notice.show_line(_return_said, RETURN_NOTICE_S, HudNotice.Priority.ALERT)
 
 

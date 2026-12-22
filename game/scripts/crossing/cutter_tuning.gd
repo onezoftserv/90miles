@@ -44,6 +44,11 @@ const AMERICAN_PATH: String = "res://resources/cutter_us_tuning.tres"
 ## How long each line shows, and how often the loudhailer's line changes during the sweep.
 @export var line_s: float = 3.0
 
+@export_group("Sounds")
+## lo-que-trae-la-mar: its engine's loop and its siren as it spots the vessel. Sound only (RunSounds).
+@export var motor_sound_id: StringName = &"patrol_motor"
+@export var siren_sound_id: StringName = &"cutter_siren"
+
 @export_group("Lines")
 ## Spanish then English. The riders talk Cuban; the loudhailer speaks formal Spanish.
 ## When the crossing that meets the cutter starts.

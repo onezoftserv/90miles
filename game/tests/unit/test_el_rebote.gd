@@ -50,6 +50,20 @@ func test_a_kick_squashes_then_settles() -> void:
 	assert_gt(bounce.scale(28.0).y, 1.0, "a negative kick stretches")
 
 
+# por-encima-de-lo-dicho: eight frames a second for a minute, and frames of half a second.
+func test_a_slow_machine_settles_too() -> void:
+	for frame_s: float in [0.125, 0.5]:
+		var bounce := BodyBounce.new()
+		for i: int in 480:
+			if i % 40 == 0:
+				bounce.kick(0.2)
+			bounce.step(frame_s, false)
+			if i % 40 > 8:
+				assert_almost_eq(bounce.scale(28.0), Vector2.ONE, Vector2(0.02, 0.02), "at rest a second later, frame %d of %.3f s" % [i, frame_s])
+				if is_failing():
+					return
+
+
 func test_kicks_never_pass_the_limit() -> void:
 	var bounce := BodyBounce.new()
 	for i: int in 10:

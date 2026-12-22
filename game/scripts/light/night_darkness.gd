@@ -76,24 +76,44 @@ func _process(delta: float) -> void:
 	var plates: PackedVector4Array = said_plates()
 	var said_count: int = plates.size()
 	plates.resize(MAX_SAID)
+	var tails: PackedVector3Array = said_tails()
+	tails.resize(MAX_SAID)
 	_material.set_shader_parameter(&"said_count", said_count)
+	_material.set_shader_parameter(&"tails", tails)
 	_material.set_shader_parameter(&"said", plates)
 	_material.set_shader_parameter(&"view_size", get_viewport().get_visible_rect().size)
 
 
-## que-se-lea: the speech bubbles of this session as they are drawn now, in screen pixels (left, top,
+## que-se-lea: the plates of what is said in this session as they are drawn now, in screen pixels (left, top,
 ## right, bottom), MAX_SAID at most.
 func said_plates() -> PackedVector4Array:
 	var plates := PackedVector4Array()
+	for bubble: CanvasItem in _said():
+		var plate: Rect2 = bubble.call(&"plate_rect")
+		plates.append(Vector4(plate.position.x, plate.position.y, plate.end.x, plate.end.y))
+	return plates
+
+
+## por-encima-de-lo-dicho: the tail of each of those plates (SpeechBubble.tail_shape), in the same order, so
+## the dark clears the tail and not the strip of ground beside it.
+func said_tails() -> PackedVector3Array:
+	var tails := PackedVector3Array()
+	for bubble: CanvasItem in _said():
+		tails.append(bubble.call(&"tail_shape"))
+	return tails
+
+
+# The speech bubbles of this session on show, MAX_SAID at most.
+func _said() -> Array[CanvasItem]:
+	var found: Array[CanvasItem] = []
 	for node: Node in get_tree().get_nodes_in_group(SAID_GROUP):
 		var bubble := node as CanvasItem
-		if plates.size() >= MAX_SAID:
+		if found.size() >= MAX_SAID:
 			break
 		if bubble == null or not bubble.is_visible_in_tree() or bubble.get_viewport() != get_viewport() or CoopSession.of(bubble) != session:
 			continue
-		var plate: Rect2 = bubble.call(&"screen_rect")
-		plates.append(Vector4(plate.position.x, plate.position.y, plate.end.x, plate.end.y))
-	return plates
+		found.append(bubble)
+	return found
 
 
 ## How dark this peer's screen is heading for now: as much of the night's darkness (at sea the moonlit

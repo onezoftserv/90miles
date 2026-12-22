@@ -151,6 +151,21 @@ SPEC_IDS = {
     # cada-cayo-suena: the sounds of single islands and places.
     "manglar", "ranas", "rompiente", "murmullo", "campana_boya", "ficha_domino",
     "pesquero_motor",
+    # 2026-12-22, change la-balsa-suena: what a crossing's vessel and its riders do: a paddle, an oar, a leak opened, running and plugged, the hits by what struck, the raft coming apart, floating again and mended, two motors, a dolphin and a turtle, a rider falling in, climbing back and tied, the launch and the cutter's ram.
+    "paddle_dip", "oar_pull", "leak_spurt", "leak_run", "plug_pop", "work_rag", "hit_palos", "hit_rock",
+    "hit_big", "hit_metal", "raft_break", "raft_refloat", "lash_plank", "ram_crunch", "launch_raft",
+    "almendron_start", "almendron_motor", "lancha_motor", "fall_in", "climb_aboard", "rope_tie",
+    "rope_slack", "dolphin_talk", "turtle_sigh",
+    # 2026-12-22, change lo-que-trae-la-mar: what the sea brings to a crossing: a waterspout, water breaking on a rock ahead, a fin, a shark shooed, a mat of sargassum, the current, a lost ship's horn in fog, the night sea on the planks, the stern line, what falls in and sinks, another raft and a castaway, a bottle, the stove put out, Florida far off and its false lights, and the American cutter.
+    "tromba", "rompe_cerca", "fin_rise", "shark_off", "sargassum_grab", "fog_horn", "sea_laps",
+    "current_pull", "line_throw", "line_run", "line_creak", "line_away", "drop_plop", "sink_glug",
+    "balsa_saluda", "silbido", "cork_pop", "stove_hiss", "neon_buzz", "florida_lejos", "gringo_siren",
+    "gringo_motor",
+    # 2026-12-22, change la-candela-y-el-ciclon: fires that crackle, catch, take wood, ask for it and are stamped out, food on the sticks and in the pot, a well's bucket, the hurricane coming, howling and letting go, gusts, the ground before a bolt and the grass after it, palms and coconuts, nightfall, the casuarinas, the cave and the great lamp.
+    "cyclone_howl", "cyclone_warn", "cyclone_gone", "gust", "ground_crackle", "scorch", "palm_shake",
+    "coco_thud", "night_falls", "casuarinas", "cave_drip", "great_lamp", "fire_crackle", "fire_catch",
+    "fire_feed", "fire_stamp", "fire_low", "roast_ready", "sizzle_on", "pot_stir", "pot_bubble",
+    "well_down", "well_up",
 }
 
 

@@ -17,6 +17,8 @@ var recorder: Node = null
 var sounds: RunSounds = null
 var played: Array[StringName] = []
 var placed: Array[float] = []
+## The pitch of each arrival tune placed (the tired one).
+var pitches: Array[float] = []
 
 
 func before_each() -> void:
@@ -25,6 +27,7 @@ func before_each() -> void:
 	WeatherManager.sky.start_at(0.0)
 	played.clear()
 	placed.clear()
+	pitches.clear()
 
 
 func after_each() -> void:
@@ -61,9 +64,11 @@ func _listen(crossing: Crossing) -> void:
 	add_child(recorder)
 	recorder.set(&"clock", func() -> float: return crossing.elapsed_s)
 	recorder.sfx_played.connect(func(id: StringName) -> void: played.append(id))
-	recorder.sfx_placed.connect(func(id: StringName, _db: float, pan: float, _pitch: float) -> void:
+	recorder.sfx_placed.connect(func(id: StringName, _db: float, pan: float, pitch: float) -> void:
 		if id == &"loudhailer" or id == &"cutter_siren":
-			placed.append(pan))
+			placed.append(pan)
+		elif id == &"arrival":
+			pitches.append(pitch))
 	sounds = RunSounds.new()
 	sounds.audio = recorder
 	add_child(sounds)
@@ -266,6 +271,7 @@ func test_solo_ignoring_it_runs_the_engine_hails_the_siren_once_and_the_arrest_n
 	assert_true(not ended.is_empty() and ended[0].caught)
 	assert_eq(_count(&"cutter_siren"), 1, "the siren once, at the spot")
 	assert_eq(_count(&"loudhailer"), hails_before_ram + 1, "every line it called, and the arrest")
+	assert_eq(_count(&"ram_crunch"), 1, "its bow meets the raft (2026-12-22, change la-balsa-suena)")
 	assert_eq(_count(&"arrival"), 0, "a captive has not arrived")
 	for pan: float in placed:
 		assert_almost_eq(pan, -bank.cutter_pan, 0.0001, "every call from its side")
@@ -360,3 +366,18 @@ func test_the_sound_never_changes_the_pass() -> void:
 			return
 	assert_true(quiet[quiet.size() - 1][2], "both runs end in the ram")
 	assert_eq(played.count(&"cutter_siren"), 1, "and the sound run heard it")
+
+
+# 2026-12-22, change la-balsa-suena.
+func test_a_party_carried_past_its_island_lands_to_a_tired_tune() -> void:
+	var crossing := _crossing(WEST)
+	_listen(crossing)
+	var route: RouteData = crossing.route
+	for past: bool in [false, true]:
+		var result := CrossingResult.new()
+		result.riders = {1: {"dead": false}} as Dictionary[int, Dictionary]
+		result.drift_offset_tiles = float(route.overshoot_tiles) if past else 0.0
+		crossing.elapsed_s += 5.0
+		sounds._on_crossing_ended(result, route)
+	assert_eq(_count(&"arrival"), 2, "both are ashore")
+	assert_eq(pitches, [RunSounds.OVERSHOT_PITCH] as Array[float], "one of them lower")

@@ -8,6 +8,7 @@ script = ExtResource("2_mood")
 flag = &"balseros_robados"
 closed = true
 sorrow = 5.0
+sight_sound_id = &"oar_pull"
 sight_line = PackedStringArray("Son los del cayo, a los que les robaste. Ya te vieron.", "The ones you robbed on the cay. They've seen you.")
 lost_line = PackedStringArray("Reman pa'l otro lao sin mirar pa'cá. Con razón.", "They row the other way without looking over. Fair enough.")
 
@@ -29,6 +30,9 @@ from_island = 2
 cheer = 8.0
 sorrow = 0.0
 line_s = 3.5
+sight_sound_id = &"balsa_saluda"
+taken_sound_id = &"balsa_saluda"
+lost_sound_id = &"oar_pull"
 piece_name = PackedStringArray("los otros balseros", "the other balseros")
 taken_line = PackedStringArray("«¡Suerte, familia! ¡El último que apague la luz!»", "\"Good luck, family! Last one out, turn off the light!\"")
 lost_line = PackedStringArray("La otra balsa se va alejando. Nadie alzó la mano.", "The other raft drifts off. Nobody raised a hand.")

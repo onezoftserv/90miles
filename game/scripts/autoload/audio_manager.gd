@@ -54,7 +54,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	step_loops(delta)
+	step_loops(EarClock.s(delta))
 
 
 ## Plays the one-shot `id` at its bank level plus `db_offset`. An empty id does nothing; an id the
