@@ -32,7 +32,8 @@ enum ChanceScope {
 }
 
 ## Warning cue shown before it starts. Read today: HORIZON_LINE (a warned weather's line on the
-## horizon, WorldSky) and PALMS_LEAN (the palms lean while it is warned or blows, PalmWind).
+## horizon, WorldSky), PALMS_LEAN (the palms lean while it is warned or blows, PalmWind) and GRAY_EDGES
+## (the grey creeps in from the screen's edges, FogOverlay).
 enum Tell {
 	NONE,
 	WHITE_SKY,
@@ -130,7 +131,7 @@ enum Hazard {
 @export var heat_gain_mult: float = 1.0
 ## Thirst-drain factor.
 @export var thirst_drain_mult: float = 1.0
-## Outdoors counts as direct sun.
+## The sun gets through: the solar still counts its sun (ClimateState.direct_sun).
 @export var direct_sun: bool = true
 ## One-time morale change for everyone when it starts.
 @export var morale_on_start: float = 0.0
@@ -148,9 +149,9 @@ enum Hazard {
 @export var navigation_needs_instruments: bool = false
 
 @export_group("Visibility")
-## Visibility in tiles; 0 means unlimited.
+## How far the player sees, in tiles (FogOverlay); 0 means unlimited.
 @export var visibility_tiles: int = 0
-## No islands on the horizon.
+## No islands on the horizon: a lookout shows nothing (Lookout).
 @export var islands_hidden: bool = false
 ## CLEAR, GLARE (needs GLARE_PROTECTION) or BLOCKED; the only binocular rule.
 @export var binoculars: Optics = Optics.CLEAR

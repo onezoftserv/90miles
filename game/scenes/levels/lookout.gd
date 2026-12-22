@@ -11,6 +11,9 @@ extends Interactable
 ## Every peer, when a player reaches the top: their peer and the ids of the routes this climb found
 ## (empty once the island's are all found).
 signal looked_out(by_peer: int, found: PackedStringArray)
+## la-neblina, every peer: a player went up in a weather that hides the islands and saw nothing. It
+## cost nothing and found nothing.
+signal fogged_in(by_peer: int)
 
 ## Every lookout joins it (the HUD's journey words follow them).
 const LOOKOUT_GROUP: StringName = &"lookouts"
@@ -55,6 +58,14 @@ func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or player.meters.dead or _session == null or not multiplayer.is_server():
 		return
+	var weather: WeatherData = _session.sky.weather.current if _session.sky != null else null
+	if weather != null and weather.islands_hidden:
+		var blind: int = _session.peer_of(player)
+		fogged_in.emit(blind)
+		for other: int in multiplayer.get_peers():
+			if _session.body(other) != null:
+				receive_fog.rpc_id(other, blind)
+		return
 	if poi != null:
 		for effect: EffectData in poi.harvest_effects:
 			EffectApplier.apply(effect, player, null)
@@ -78,3 +89,11 @@ func receive_look(peer: int, found: PackedStringArray) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or found.size() > MAX_FOUND:
 		return
 	looked_out.emit(peer, found)
+
+
+## Clients (la-neblina): the host's player `peer` went up and the fog hid everything.
+@rpc("authority", "call_remote", "reliable")
+func receive_fog(peer: int) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	fogged_in.emit(peer)

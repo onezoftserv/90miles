@@ -134,3 +134,23 @@ func test_a_client_climbs_and_every_peer_reads_whats_ahead() -> void:
 	assert_eq(host.hud.rumbo_words.last_line, line, "the host reads it")
 	assert_true(await shells.wait(func() -> bool: return papo.hud.rumbo_words.last_line == line, SYNC_S), "and so does Papo")
 	assert_eq(heard, [shells.peer_id(papo)] as Array[int], "Papo's client hears his own climb once")
+
+
+# la-neblina: a client goes up in the fog: the host takes nothing and every peer reads that there is
+# nothing to see.
+func test_a_client_who_climbs_in_the_fog_sees_nothing_on_every_peer() -> void:
+	var pair := await _pair_on_the_lighthouse()
+	if pair.is_empty():
+		return
+	var host: GameShell = pair[0]
+	var papo: GameShell = pair[1]
+	var papo_body := host.session.body(shells.peer_id(papo))
+	WeatherManager.stop()
+	WeatherManager.sky.weather.start_weather(&"neblina")
+	var energy: float = papo_body.meters.energy
+	_lookout(host).use(papo_body)
+	assert_eq(papo_body.meters.energy, energy, "no energy spent")
+	assert_eq(_lookout(host).climbs, 0)
+	var line: String = HudText.load_default().line(&"lookout_fog", "es")
+	assert_eq(host.hud.rumbo_words.last_line, line, "the host reads it")
+	assert_true(await shells.wait(func() -> bool: return papo.hud.rumbo_words.last_line == line, SYNC_S), "and so does Papo")

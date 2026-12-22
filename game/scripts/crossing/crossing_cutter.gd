@@ -6,7 +6,7 @@ extends RefCounted
 ## from that side to just past the vessel's line and back; the vessel is spotted once it has been lit
 ## for `spot_s` while it shows (a rider aboard, untied and out of the water: one tied down lies flat,
 ## a swimmer is only a head in the dark). A spotted vessel is chased for `chase_s`, the beam locked
-## on it, and then rammed unless it is on the dark side, past the beam's reach: a ram captures every
+## on it, and then rammed unless it is on the dark side, past the beam's reach, or in fog: a ram captures every
 ## living rider and ends the crossing caught (Crossing.catch_all), and the capture rules do the rest.
 ## Lanes are tiles across the sea frame, as the beats' lanes are (east +); `u` lanes are measured
 ## toward the cutter's side. The host owns the state; clients hold what it sent in the play state
@@ -90,12 +90,21 @@ static func vessel_lane(crossing: Crossing) -> float:
 	return crossing.steer.position + crossing.vessel_span_tiles().y
 
 
-## The beam's centre lane now, or NAN while it does not shine (before the sweep, after the pass).
+## la-neblina: whether the weather takes the cutter's sight now. Every peer reads it from the one sky.
+static func fogged() -> bool:
+	return not CrossingPlan.sight_works(WeatherManager.sky)
+
+
+## The beam's centre lane now, or NAN while it does not shine (before the sweep, after the pass, in
+## fog).
 ## In the sweep it swings from the near end to the far end and back, a triangle wave of the period;
 ## in the chase it holds the vessel, as far as it reaches.
 func beam_lane(crossing: Crossing) -> float:
 	var at := beat(crossing)
 	var sign_value: float = side_sign(crossing)
+	# la-neblina: no beam gets through the fog.
+	if fogged():
+		return NAN
 	match phase(crossing):
 		Phase.SWEEP:
 			var period: float = maxf(tuning.sweep_period_s, 0.001)
@@ -151,7 +160,7 @@ func step(crossing: Crossing, delta: float) -> void:
 	var now: float = crossing.elapsed_s
 	if spotted_at_s >= 0.0:
 		if now >= spotted_at_s + tuning.chase_s - Crossing.EPSILON_S:
-			if in_dark(crossing):
+			if in_dark(crossing) or fogged():
 				_end(crossing, Outcome.LOST)
 			else:
 				_end(crossing, Outcome.CAUGHT)

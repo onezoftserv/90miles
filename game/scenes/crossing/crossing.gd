@@ -1092,7 +1092,7 @@ func apply_play(play: Dictionary) -> void:
 	# pesca-de-arrastre: the passes blood added come first, so the fins and shooed passes that name
 	# them by index are in range below.
 	if plan != null and play.has("late"):
-		plan.read_late(play["late"], troll.tuning.blood_sharks)
+		plan.read_late(play["late"], troll.tuning.most_blood_sharks())
 	overboard.read(play.get("adrift"), self)
 	swell.read(play.get("swell"), self)
 	troll.read(play.get("troll"), self)

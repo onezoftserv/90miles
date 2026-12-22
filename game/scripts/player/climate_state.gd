@@ -16,6 +16,8 @@ var thirst_factor: float = 1.0
 var weather_id: StringName = &""
 ## empapao: the weather now falling is rain (WeatherData.rain). WorldSky writes it with the rest.
 var rain: bool = false
+## la-neblina: the sun gets through the weather now (WeatherData.direct_sun). WorldSky writes it.
+var direct_sun: bool = true
 ## el-ciclon: the WeatherData id warned to come next, or empty. WorldSky writes it with the rest;
 ## a recipe offered only in some weather reads it (`RecipeData.offered_in`).
 var pending_weather_id: StringName = &""

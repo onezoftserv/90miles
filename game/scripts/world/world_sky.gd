@@ -161,6 +161,7 @@ func _write_climate() -> void:
 	climate.weather_id = weather.current.id
 	climate.pending_weather_id = weather.pending.id if weather.pending != null else &""
 	climate.rain = weather.current.rain
+	climate.direct_sun = weather.current.direct_sun
 	climate.wind_push = weather.current.wind_push
 	climate.exposed_damage_per_s = weather.current.exposed_damage_per_s
 

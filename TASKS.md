@@ -646,7 +646,7 @@ The audit of 2026-12-22 read every table of the design docs against `game/resour
 - [ ] Wreck oddities: the GPS, the cigars, the pages to burn or read, the baseball, the hand pump (`docs/ITEMS.md` "Wreck loot and oddities")
 - [ ] Minor people: *La señora del cayo*, the two women of the tour boat, *El turista* (`docs/CHARACTERS.md`)
 - [ ] Found texts: Ramón's libreta, Yunior's school notebook, the captain's log, *La lista*, the tour boat's menu board (`docs/ITEMS.md` "Found texts"); handwritten in v1
-- [ ] Fog as a weather: the rules read `sight_works` and only a test weather turns it off (`docs/BESTIARY.md`, weather)
+- [x] Fog as a weather: `la-neblina` (OpenSpec change, built 2026-12-22): Neblina comes in at dawn or nightfall for 2 minutes on six chains; 8 tiles of sight (`FogOverlay`); patrols, soldiers, searchlights and the cutter see nobody; lookouts and binoculars show nothing; no sun for the still and the rack; at sea sharks come by blood only. `test_la_neblina.gd` (1 player, offline), `test_el_faro_net.gd`. Left: a hand playtest
 - [ ] The ordinary crocodile, with its grab, away from El Viejo's nest (`docs/BESTIARY.md` "Sea crocodile")
 - [ ] Creature details: the aloe on a jellyfish sting, the remora at the fishing lines, the torch as the needlefish's decoy, the bloom seen early with Navegación, the scorpion in the boots
 - [ ] Hats and hairs unlocked in a run and kept by the install (`player-looks`)
