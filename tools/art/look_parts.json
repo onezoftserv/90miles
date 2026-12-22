@@ -67,24 +67,24 @@
       "id": "hair_3", "layer": "hair", "band": 3, "outline": "#000000", "strict": true, "over": "body_man",
       "file": "itch/metrocity/extracted/MetroCity/MetroCity/Hair/Hairs.png",
       "colour_map": {
-        "#fba327": "#d9a066", "#cc741d": "#df7126", "#9f5413": "#8f563b", "#9e510d": "#8f563b",
-        "#451b1d": "#45283c", "#441319": "#45283c"
+        "#fba327": "#8f563b", "#cc741d": "#663931", "#9f5413": "#45283c", "#9e510d": "#45283c",
+        "#451b1d": "#222034", "#441319": "#222034"
       }
     },
     {
       "id": "hair_4", "layer": "hair", "band": 4, "outline": "#000000", "strict": true, "over": "body_man",
       "file": "itch/metrocity/extracted/MetroCity/MetroCity/Hair/Hairs.png",
       "colour_map": {
-        "#fba327": "#d9a066", "#cc741d": "#df7126", "#9f5413": "#8f563b", "#9e510d": "#8f563b",
-        "#451b1d": "#45283c", "#441319": "#45283c"
+        "#fba327": "#fbf236", "#cc741d": "#d9a066", "#9f5413": "#8f563b", "#9e510d": "#8f563b",
+        "#451b1d": "#8f563b", "#441319": "#8f563b"
       }
     },
     {
       "id": "hair_5", "layer": "hair", "band": 5, "outline": "#000000", "strict": true, "over": "body_man",
       "file": "itch/metrocity/extracted/MetroCity/MetroCity/Hair/Hairs.png",
       "colour_map": {
-        "#fba327": "#d9a066", "#e8941e": "#df7126", "#cc741d": "#df7126", "#bd600f": "#df7126",
-        "#9e510d": "#8f563b", "#591a22": "#45283c", "#441319": "#45283c"
+        "#fba327": "#fbf236", "#e8941e": "#222034", "#cc741d": "#222034", "#bd600f": "#222034",
+        "#9e510d": "#3f3f74", "#591a22": "#45283c", "#441319": "#45283c"
       }
     },
     {
