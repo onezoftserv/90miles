@@ -41,7 +41,8 @@ var panel: DominoDialPanel
 var last_score: Vector2i = Vector2i(-1, -1)
 ## Host: how many forcing noises were made (a test).
 var noises: int = 0
-# Every peer: island index -> {box: Vector2, clue: Vector2, es: String, en: String, opened: bool}.
+# Every peer: island index -> {box: Vector2, clue: Vector2, es: String, en: String, opened: bool,
+# layout: StringName}.
 var _placements: Dictionary[int, Dictionary] = {}
 # Host: island index -> the code.
 var _codes: Dictionary[int, PackedInt32Array] = {}
@@ -98,7 +99,8 @@ func _place() -> void:
 	if not is_host() or keeper.travel.island == null:
 		return
 	var index: int = keeper.travel.history.current_index()
-	if not table.holds_box(index):
+	# The secret cay keeps the number of the island it was reached from, and has no box of its own.
+	if not table.holds_box(index) or keeper.travel.island.layout.off_graph:
 		return
 	var built: IslandLayout = keeper.travel.island.built
 	var seed_value: int = hash(Vector2i(keeper.travel.run_seed(), index))
@@ -110,7 +112,7 @@ func _place() -> void:
 	var pick: int = absi(seed_value) % maxi(table.clues_es.size(), 1)
 	var es: String = DominoCode.clue(code, table.clues_es[pick], table.pip_words_es) if pick < table.clues_es.size() else ""
 	var en: String = DominoCode.clue(code, table.clues_en[pick], table.pip_words_en) if pick < table.clues_en.size() else ""
-	place.rpc(index, IslandLayout.cell_center(cells[0]), IslandLayout.cell_center(cells[1]), es, en, _emptied.has(index))
+	place.rpc(index, IslandLayout.cell_center(cells[0]), IslandLayout.cell_center(cells[1]), es, en, _emptied.has(index), keeper.travel.history.current_id())
 
 
 ## Where a box and its clue go on `built`: [box cell, clue cell], or [] on an island with fewer
@@ -146,14 +148,15 @@ static func spots(built: IslandLayout, box_table: DominoBoxTable, seed_value: in
 
 
 ## Every peer, from the host: island `index` holds a box at `box_at` and its clue at `clue_at`
-## (session coordinates), the clue reading `clue_es` / `clue_en`, the box open or not.
+## (session coordinates), the clue reading `clue_es` / `clue_en`, the box open or not; the island's
+## layout is `layout` (empty: any).
 @rpc("authority", "call_local", "reliable")
-func place(index: int, box_at: Vector2, clue_at: Vector2, clue_es: String, clue_en: String, opened: bool) -> void:
+func place(index: int, box_at: Vector2, clue_at: Vector2, clue_es: String, clue_en: String, opened: bool, layout: StringName = &"") -> void:
 	if not _is_from_host() or not box_at.is_finite() or not clue_at.is_finite() or index < 1 or index > CoopSession.MAX_ISLAND_INDEX:
 		return
 	if clue_es.length() > MAX_CLUE_CHARS or clue_en.length() > MAX_CLUE_CHARS:
 		return
-	_placements[index] = {"box": box_at, "clue": clue_at, "es": clue_es, "en": clue_en, "opened": opened}
+	_placements[index] = {"box": box_at, "clue": clue_at, "es": clue_es, "en": clue_en, "opened": opened, "layout": layout}
 	_show_placed()
 
 
@@ -165,6 +168,8 @@ func _show_placed() -> void:
 	if not _placements.has(index) or box() != null:
 		return
 	var spot: Dictionary = _placements[index]
+	if not keeper.stands_here(index, spot["layout"]):
+		return
 	var stood := DominoBox.new()
 	stood.name = BOX_NAME
 	stood.position = spot["box"]
@@ -183,7 +188,7 @@ func _show_placed() -> void:
 func tell_joiner(peer_id: int) -> void:
 	for index: int in _placements:
 		var spot: Dictionary = _placements[index]
-		place.rpc_id(peer_id, index, spot["box"], spot["clue"], spot["es"], spot["en"], spot["opened"])
+		place.rpc_id(peer_id, index, spot["box"], spot["clue"], spot["es"], spot["en"], spot["opened"], spot["layout"])
 
 
 # --- the lock (host) -------------------------------------------------------------------------------
