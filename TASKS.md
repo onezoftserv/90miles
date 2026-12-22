@@ -432,6 +432,12 @@ Decided by the owner on 2026-11-08: the AI dialogue backend is not part of v1. I
 
 Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11-08). These stay in v1:
 
+- [ ] The art and sound of what was added since 2026-12-12 (review of 2026-12-22, ranked in `docs/art-pass/review-2026-12-22/`), one change at a time:
+  - [x] `monte-adentro` (2026-12-22): mangroves, almácigos, sea grape and undergrowth; scrub, mangrove and hammock no longer repeat one tile; whoever stands behind a tree is seen through it. `test_monte_adentro.gd` (1 player, offline)
+  - [ ] Your own footsteps by ground and swim strokes, and a sound bed for each island family
+  - [ ] The rocky key's cliff and seams, and the tide chamber's black squares
+  - [ ] The village's dock and houses, the dark lighthouse's lamp, lit windows at night, the wedding's arch and the queue's jugs
+  - [ ] The waterspout and the sargassum drawn from rectangles; speech bubbles with empty rows
 - [x] Smooth frames (2026-12-22, measured with `tests/manual/perf_probe.tscn`): `el-paso-parejo` (the HUD keeps the list of its windows), `el-suelo-sin-tirones` (the ground a tide changes is drawn off the main thread: 0.8 s of freeze to 0.03 s on the biggest reef); `el-desembarco-ligero` (a landing reads its island once); `cangrejos-ligeros` (crabs search the ground once a tick: 26 ms a frame to 17 at night with four players); `fuera-de-cuadro` (creatures off the screen are redrawn 8 times a second)
 - [x] `lo-guardado` (2026-12-22): the profile and the settings outlive a save cut short, a broken file and an older build (`SafeConfig`: written beside and put in place, one backup, unreadable files set aside)
 - [x] Music: Músico songs, ending themes. `la-musica` (OpenSpec change, 2026-12-13, archived 2026-12-15): seven original pieces written for the game and rendered by `tools/audio/music.py` from `tools/audio/music.json` (son, guaguancó and bolero for the Músico's three songs, heard only by players who hear him; a theme for each ending under the summary; the title's loop under every menu). Decided 2026-12-13: written and generated in-house instead of CC-BY or commissioned, because the project only takes original or CC0 sound and a generator keeps every note in git. `tools/audio/test_music.py` in CI; `test_la_musica.gd`, `test_la_musica_solo.gd` (1 player, offline). Left: the hand playtest listens and retunes `mix.json`.

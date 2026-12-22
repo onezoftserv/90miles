@@ -18,6 +18,9 @@ const SHEETS: Dictionary = {
 		"res://assets/art/terrain/dune_shore.png",
 		"res://assets/art/terrain/brush_shore.png",
 		"res://assets/art/terrain/plain_shore.png",
+		"res://assets/art/terrain/thicket.png",
+		"res://assets/art/terrain/mud.png",
+		"res://assets/art/terrain/leaf_litter.png",
 	],
 	SHORE_TILES: ["res://assets/art/sea/foam.png", "res://assets/art/sea/foam_still.png"],
 	DECAL_TILES: ["res://assets/art/terrain/tide_pool.png", "res://assets/art/decals/shade.png", "res://assets/art/decals/pebbles.png"],
@@ -27,9 +30,10 @@ const SHEETS: Dictionary = {
 ## 10 terrains (la-boya: the steel deck the tenth) and the rock's 3 full-tile variants; a shore sheet the 65 pairs of an own mask inside a sand mask that has a shore;
 ## foam.png 8 frames of the 15 masks that have a shore and of the 8 slope pieces, and foam_still.png
 ## the same 8 alike (art-terrain-polish D2); shade.png 16 masks and 3 spots, then the hut shade's 3 depth bands of
-## 15 masks each (mask 0 covers nothing; art-prop-polish D5).
+## 15 masks each (mask 0 covers nothing; art-prop-polish D5); an inland sheet 16 corner masks by 4
+## variants (monte-adentro).
 const TILE_COUNTS: Dictionary = {
-	TERRAIN_TILES: [28, 28, 24, 163, 65, 195, 650],
+	TERRAIN_TILES: [28, 28, 24, 163, 65, 195, 650, 64, 64, 64],
 	SHORE_TILES: [184, 184],
 	DECAL_TILES: [1, 64, 4],
 }
