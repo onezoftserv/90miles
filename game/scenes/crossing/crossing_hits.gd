@@ -40,6 +40,8 @@ class Strike:
 	var hull: int = 0
 	var side: float = 1.0
 	var held: float = 0.0
+	## Px it lay aside of its own place as it struck: a piece that only grazed.
+	var aside: float = 0.0
 
 
 ## The camera's kick for each kind.
@@ -83,7 +85,8 @@ static func of(crossing: Crossing) -> CrossingHits:
 	return crossing.get_node_or_null(^"Hits") as CrossingHits if crossing != null else null
 
 
-## How far from its own place beat `beat` (a rock or debris) is drawn now.
+## How far from its own place beat `beat` (a rock or debris) is drawn now. la-balsa-de-verdad: a hull's picture
+## is wider than its deck in the rules, so what the rules let by is drawn clear of the picture as it goes past.
 func shift_of(crossing: Crossing, beat: CrossingBeat) -> Vector2:
 	var index: int = crossing.plan.index_of(beat)
 	var since: float = crossing.elapsed_s - beat.time_s
@@ -91,12 +94,12 @@ func shift_of(crossing: Crossing, beat: CrossingBeat) -> Vector2:
 	var half: float = crossing.beat_width_tiles(beat) * Crossing.TILE_PX / 2.0
 	if _strikes.has(index) and since >= -JUMP_S:
 		var strike: Strike = _strikes[index]
-		var rect: Rect2 = CrossingRide.hull_rect(crossing, mini(strike.hull, _hulls(crossing) - 1))
+		var rect: Rect2 = CrossingRide.drawn_rect(crossing, mini(strike.hull, _hulls(crossing) - 1))
 		var clear: float = rect.size.x / 2.0 + half + BlowPath.CLEAR_PX
-		return BlowPath.glance(maxf(since, 0.0), strike.side, x - rect.get_center().x, clear, strike.held).round()
-	if since > 0.0:
-		return Vector2.ZERO
-	return Vector2(0.0, -roundf(_held(crossing, beat, since)))
+		var shift: Vector2 = BlowPath.glance(maxf(since, 0.0), strike.side, x - rect.get_center().x, clear, strike.held)
+		shift.x = strike.side * maxf(absf(shift.x), strike.aside)
+		return shift.round()
+	return Vector2(_aside(crossing, beat, since), 0.0 if since > 0.0 else -_held(crossing, beat, since)).round()
 
 
 ## Whether beat `beat` struck a hull on this player's screen, and since when its picture has come apart.
@@ -169,13 +172,15 @@ func _meet_lane(crossing: Crossing, beat: CrossingBeat) -> void:
 	var index: int = crossing.plan.index_of(beat)
 	var side: float = signf(apart) if absf(apart) >= 1.0 else (1.0 if index % 2 == 0 else -1.0)
 	var kind: StringName = SPOUT if beat.is_waterspout() else (ROCK if beat.kind == CrossingBeat.Kind.ROCK else DEBRIS)
+	var shown: Rect2 = CrossingRide.drawn_rect(crossing, hull)
 	var edge: float = maxf(rect.size.x / 2.0 - 8.0, 2.0)
-	var at := Vector2(rect.get_center().x + clampf(apart, -edge, edge), rect.position.y + 3.0)
+	var at := Vector2(rect.get_center().x + clampf(apart, -edge, edge), CrossingArt.bow_y(crossing, rect, clampf(apart, -edge, edge)) + 3.0)
 	if kind != SPOUT:
 		var strike := Strike.new()
 		strike.hull = hull
 		strike.side = side
 		strike.held = _held(crossing, beat, 0.0)
+		strike.aside = absf(_aside(crossing, beat, 0.0))
 		_strikes[index] = strike
 	var ride := CrossingRide.of(crossing)
 	var way: int = -int(side)
@@ -190,7 +195,7 @@ func _meet_lane(crossing: Crossing, beat: CrossingBeat) -> void:
 			throws.splinters(at, 5, -side, index)
 			_knock(ride, hull, ride.tuning.knock_debris if ride != null else [], way)
 		SPOUT:
-			for place: Vector2 in [Vector2(rect.position.x + 6.0, rect.end.y - 6.0), Vector2(rect.end.x - 6.0, rect.end.y - 4.0), at]:
+			for place: Vector2 in [Vector2(shown.position.x + 6.0, shown.end.y - 6.0), Vector2(shown.end.x - 6.0, shown.end.y - 4.0), at]:
 				throws.splash(place, false, 0.09 * float(place.x > at.x), place.x > at.x)
 			_washes.append([hull, float(way), 0.0])
 			_knock(ride, hull, ride.tuning.knock_spout if ride != null else [], way)
@@ -201,7 +206,7 @@ func _meet_lane(crossing: Crossing, beat: CrossingBeat) -> void:
 
 # A squall's blow on hull `index`: spray over its windward side, the hull thrown to lee.
 func _blow(crossing: Crossing, index: int) -> void:
-	var rect: Rect2 = CrossingRide.hull_rect(crossing, index)
+	var rect: Rect2 = CrossingRide.drawn_rect(crossing, index)
 	var ride := CrossingRide.of(crossing)
 	throws.splash(Vector2(rect.position.x + 3.0, rect.position.y + 14.0))
 	throws.splash(Vector2(rect.position.x + 2.0, rect.end.y - 3.0), true, 0.08)
@@ -216,7 +221,7 @@ func _blow(crossing: Crossing, index: int) -> void:
 
 # The big swell breaks over hull `index` and runs across it `way`; its ride is CrossingRide's own.
 func _break_over(crossing: Crossing, index: int, way: float) -> void:
-	var rect: Rect2 = CrossingRide.hull_rect(crossing, index)
+	var rect: Rect2 = CrossingRide.drawn_rect(crossing, index)
 	var x: float = rect.get_center().x - way * (rect.size.x / 2.0 - 2.0)
 	throws.splash(Vector2(x, rect.end.y - 6.0), false, 0.0, way < 0.0)
 	throws.splash(Vector2(x, rect.position.y + 12.0), false, 0.08, way < 0.0)
@@ -247,19 +252,45 @@ func _look_for_blows(crossing: Crossing) -> void:
 		struck.emit(BITE, rect.get_center())
 
 
-# How far a piece is held off the hull its lane meets, `since` its time.
+# How far a piece is held off the hull its lane meets, `since` its time. Its waterline lies half a tile south of
+# its beat (CrossingArt.hazard_look), and that is what touches the bow.
 func _held(crossing: Crossing, beat: CrossingBeat, since: float) -> float:
-	if beat.is_waterspout() or beat.is_sargassum() or since < -BlowPath.APPROACH_S:
+	var hull: int = _nears(crossing, beat, since)
+	if hull < 0:
 		return 0.0
-	var x: float = crossing.beat_center(beat).x
-	var hull: int = CrossingRide.hull_at(crossing, Vector2(x, 0.0))
+	var deck: Rect2 = CrossingRide.hull_rect(crossing, hull)
+	# The nearest of it to the vessel's middle is what touches.
+	var aside: float = maxf(absf(crossing.beat_center(beat).x - deck.get_center().x) - crossing.beat_width_tiles(beat) * Crossing.TILE_PX / 2.0, 0.0)
+	var reach: float = deck.get_center().y - CrossingArt.bow_y(crossing, deck, aside)
+	return BlowPath.held_px(since, _overlap(crossing, beat, hull), reach + Crossing.TILE_PX / 2.0 - BlowPath.TOUCH_PX)
+
+
+# How far aside of its own place a piece the rules let by, or that only grazes, is drawn, `since` its time: so
+# far that it goes clear of the hull's picture.
+func _aside(crossing: Crossing, beat: CrossingBeat, since: float) -> float:
+	var hull: int = _nears(crossing, beat, since)
+	if hull < 0:
+		return 0.0
+	var rect: Rect2 = CrossingRide.drawn_rect(crossing, hull)
+	var apart: float = crossing.beat_center(beat).x - rect.get_center().x
+	var clear: float = rect.size.x / 2.0 + crossing.beat_width_tiles(beat) * Crossing.TILE_PX / 2.0 + BlowPath.CLEAR_PX
+	return BlowPath.aside_px(since, _overlap(crossing, beat, hull), apart, clear)
+
+
+# The afloat hull a piece comes near or goes by, `since` its time, or -1.
+func _nears(crossing: Crossing, beat: CrossingBeat, since: float) -> int:
+	if beat.is_waterspout() or beat.is_sargassum() or since < -BlowPath.APPROACH_S or since > BlowPath.BY_S:
+		return -1
+	var hull: int = CrossingRide.hull_at(crossing, Vector2(crossing.beat_center(beat).x, 0.0))
 	if hull < 0 or crossing.vessel_span_tiles().x <= 0.0 or not _vessel(crossing, hull).intact() and not _was_afloat(hull):
-		return 0.0
+		return -1
+	return hull
+
+
+# How far the rules' lane of a piece covers the rules' deck of hull `hull`, in px.
+func _overlap(crossing: Crossing, beat: CrossingBeat, hull: int) -> float:
 	var rect: Rect2 = CrossingRide.hull_rect(crossing, hull)
-	var texture_px: float = 16.0 if beat.kind == CrossingBeat.Kind.ROCK else 10.0
-	var half: float = crossing.beat_width_tiles(beat) * Crossing.TILE_PX / 2.0
-	var overlap: float = BlowPath.overlap_px(x - rect.get_center().x, half, rect.size.x / 2.0)
-	return BlowPath.held_px(since, overlap, rect.size.y / 2.0 + texture_px / 2.0 - BlowPath.TOUCH_PX)
+	return BlowPath.overlap_px(crossing.beat_center(beat).x - rect.get_center().x, crossing.beat_width_tiles(beat) * Crossing.TILE_PX / 2.0, rect.size.x / 2.0)
 
 
 func _knock(ride: CrossingRide, index: int, table: Array[Vector3i], way: int) -> void:
@@ -322,7 +353,7 @@ func _step_washes(delta: float) -> void:
 func _draw_wash(crossing: Crossing, index: int, way: float, age: float) -> void:
 	if index >= _hulls(crossing) or not _vessel(crossing, index).intact():
 		return
-	var rect: Rect2 = CrossingRide.hull_rect(crossing, index)
+	var rect: Rect2 = CrossingRide.drawn_rect(crossing, index)
 	var run: float = floorf(age / SeaThrows.STEP_S) * SeaThrows.STEP_S * WASH_PX_S
 	var half: float = rect.size.x / 2.0 - 4.0
 	for row: int in floori((rect.size.y - 6.0) / 2.0):

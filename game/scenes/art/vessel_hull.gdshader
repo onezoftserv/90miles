@@ -14,6 +14,8 @@ uniform float water_line_y = 0.0;
 uniform vec4 foam_color : source_color = vec4(1.0);
 // The frame's rect in the texture, in UV: left, top, right, bottom.
 uniform vec4 frame_uv = vec4(0.0, 0.0, 1.0, 1.0);
+// The share of the frame's width that is hull: its ends go down the whole roll, and no more past them.
+uniform float hull_share = 1.0;
 // Px the east end is down and the west end up.
 uniform float roll = 0.0;
 
@@ -26,7 +28,7 @@ void vertex() {
 }
 
 void fragment() {
-	float share = clamp((UV.x - frame_uv.x) / (frame_uv.z - frame_uv.x) * 2.0 - 1.0, -1.0, 1.0);
+	float share = clamp(((UV.x - frame_uv.x) / (frame_uv.z - frame_uv.x) * 2.0 - 1.0) / hull_share, -1.0, 1.0);
 	float down = roll * share;
 	float row = UV.y - sign(down) * floor(abs(down) + 0.5) * TEXTURE_PIXEL_SIZE.y;
 	vec4 texel = texture(TEXTURE, vec2(UV.x, row));

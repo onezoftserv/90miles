@@ -321,7 +321,7 @@ func _draw_break(loss: Loss) -> void:
 	var apart: float = absf(loss.parts[0].offset.x)
 	var top: float = loss.center.y + loss.hull.position.y + loss.parts[0].offset.y
 	var down: int = maxi(sunk_px(loss.going, loss.age_s, 0.0, loss.hull.size.y), 0)
-	for row: int in range(3, floori(loss.hull.size.y) - down - 2, 3):
+	for row: int in range(3, floori(loss.hull.size.y) - maxi(down, 12) - 2, 3):
 		var long: float = 1.0 + posmod(row * 7, 3)
 		var at := Vector2(loss.center.x, top + row) - global_position
 		draw_rect(Rect2(at + Vector2(-apart, 0.0), Vector2(minf(long, apart), 1.0)), BREAK)

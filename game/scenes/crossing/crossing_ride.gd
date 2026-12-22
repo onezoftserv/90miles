@@ -120,7 +120,7 @@ func moved_at(point: Vector2) -> Vector2:
 	var index: int = hull_at(crossing, point)
 	if index < 0 or index >= _moved.size():
 		return Vector2.ZERO
-	var rect: Rect2 = hull_rect(crossing, index)
+	var rect: Rect2 = drawn_rect(crossing, index)
 	var share: float = (point.x - rect.get_center().x) / (rect.size.x / 2.0)
 	return _moved[index] + Vector2(0.0, RideMotion.column_px(_rolls[index], share))
 
@@ -139,6 +139,13 @@ static func hull_at(crossing: Crossing, point: Vector2) -> int:
 	return best
 
 
+## Hull `index` as its picture has it in the water (CrossingArt.drawn_hull): bigger than the deck the rules
+## know, whose rect is `hull_rect`.
+static func drawn_rect(crossing: Crossing, index: int) -> Rect2:
+	return CrossingArt.drawn_hull(crossing, hull_rect(crossing, index))
+
+
+## The deck hull `index` is in the rules: where riders stand and lanes are counted.
 static func hull_rect(crossing: Crossing, index: int) -> Rect2:
 	return crossing.deck_rect_of(crossing.peers()[index]) if crossing.is_board_route() else crossing.deck_rect()
 

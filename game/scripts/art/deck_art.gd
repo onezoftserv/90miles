@@ -12,6 +12,10 @@ extends RefCounted
 const HULL: StringName = &"hull"
 const WATER_ROW: StringName = &"water_row"
 const BOW_PX: StringName = &"bow_px"
+## A bow this many times narrower than its hull is a boat's, pointed: its sides fall back this many px for
+## each px out from its middle.
+const POINTED: float = 4.0
+const BOW_SLOPE: float = 0.7
 
 
 ## The frames' hull from the deck's centre, or `deck` (its rect from its centre) when they name none.
@@ -27,3 +31,9 @@ static func water_row(frames: SpriteFrames, fallback: int) -> int:
 ## How wide the ripple before the bow is, or `hull_px` (the whole hull) when the frames name none.
 static func bow_px(frames: SpriteFrames, hull_px: float) -> float:
 	return frames.get_meta(BOW_PX) if frames != null and frames.has_meta(BOW_PX) else hull_px
+
+
+## How far behind the tip of the bow the hull's edge lies `aside_px` out from its middle: a boat's falls back,
+## a raft's square one and the car's do not.
+static func bow_back_px(frames: SpriteFrames, hull_px: float, aside_px: float) -> float:
+	return absf(aside_px) * BOW_SLOPE if bow_px(frames, hull_px) * POINTED < hull_px else 0.0

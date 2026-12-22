@@ -53,7 +53,7 @@ func _follow() -> void:
 	position = crossing.deck_center()
 	if shown != frame_name:
 		frame_name = shown
-		VesselHull.show_frame(self, _frames.get_frame_texture(shown, 0), DeckArt.water_row(_frames, water_line_row))
+		VesselHull.show_frame(self, _frames.get_frame_texture(shown, 0), DeckArt.water_row(_frames, water_line_row), CrossingRide.drawn_rect(crossing, 0).size.x)
 	var ride := CrossingRide.of(crossing)
 	if ride != null:
 		VesselHull.ride(self, ride.moved(0), ride.roll(0), DeckArt.water_row(_frames, water_line_row), ride.water_px(0))
