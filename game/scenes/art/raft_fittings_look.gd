@@ -76,11 +76,14 @@ func _island_center(source: Node) -> Vector2:
 	var data := StructureArtData.standard()
 	var size: Vector2 = data.raft.get_frame_texture(StructureArt.RAFT_WHOLE, 0).get_size()
 	var side: int = 0
+	var drop: float = 0.0
 	if source is Node2D:
 		var session := CoopSession.of(source)
 		var terrain: TerrainQuery = session.terrain if session != null else TerrainQuery.new()
-		side = StructureArt.land_side(terrain, Vector2i(((source as Node2D).position / float(IslandLayout.TILE)).floor()))
-	return StructureArt.frame_offset(size) + size / 2.0 + data.look_offset(StructureArt.KIND_RAFT, side)
+		var cell := Vector2i(((source as Node2D).position / float(IslandLayout.TILE)).floor())
+		side = StructureArt.land_side(terrain, cell)
+		drop = StructureArt.land_drop(terrain, cell, side)
+	return StructureArt.frame_offset(size) + size / 2.0 + data.look_offset(StructureArt.KIND_RAFT, side) + Vector2(0.0, drop)
 
 
 ## The fitting frames on show, for tests.

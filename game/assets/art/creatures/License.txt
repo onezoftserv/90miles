@@ -10,6 +10,12 @@ Licence: CC BY 4.0
 Source: https://thkaspar.itch.io/tth-animals
 Files: seagull.png (animals/spritesheet.png: the seagull at columns 8-15 of rows 15-17, its side, front and back facings with 4 standing and 4 flying frames each, recoloured to the master palette; layout and shapes unchanged; modified: in the back facing (row 2, idle_up and move_up) a few navy pixels on the upper left are recoloured to the gull's own grey #847e87 as a wing highlight and the tail's middle pixels to white #ffffff, from tools/art/fixes/creatures/seagull_back.png); seagull_flight.png (the same gull's four flying frames per facing, set in 24x16 cells with the front and back facings' wing roots widened by 2 px a side, from tools/art/fixes/creatures/seagull_flight.png; played while it swoops, flees and returns).
 
+Pack: Tiny Dungeon
+Author: Kenney (kenney.nl)
+Licence: CC0 1.0
+Source: https://kenney.nl/assets/tiny-dungeon
+Files: none copied; Tiles/tile_0110.png (a crab) was the shape reference for land_crab.png
+
 Work: 90 Millas creatures
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -56,7 +62,7 @@ Work: 90 Millas trees and plants (las-matas-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: manzanillo_arbol.png (the manchineel, four frames of 56x60: a wide crown of glossy leaves with small green apples, two more on the ground, and its white sap dripping in the last two). Painted by tools/art/plants.py and built by tools/art/creatures.py.
+Files: manzanillo_arbol.png (the manchineel, four frames of 56x60: a wide dark crown of glossy leaves with small yellow-green apples in pairs, two more on the ground, and its white sap dripping in the last two). Painted by tools/art/plants.py and built by tools/art/creatures.py.
 
 Work: 90 Millas boats, ships and docks (barcos-de-verdad)
 Author: 90 Millas

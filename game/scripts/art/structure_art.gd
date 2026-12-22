@@ -27,6 +27,15 @@ const RAFT_BREAKING: StringName = &"breaking"
 ## Above it a raft is whole; above RAFT_BREAKING_MAX and up to it, worn (design.md T8).
 const RAFT_WORN_MAX: float = 66.0
 const RAFT_BREAKING_MAX: float = 33.0
+## The cells the raft's picture covers from its site, toward the land and away from us, and how many rows
+## south of its site it may lie (`land_drop`).
+const RAFT_COLUMNS: int = 6
+const RAFT_ROWS: int = 3
+const DROP_ROWS: int = 2
+## Land with bushes or trees on it: no bed for a raft while there is open ground on its other side.
+const BUSHES: Array[DataEnums.Terrain] = [
+	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CASUARINA,
+]
 ## el-cajon, art: the cajón shut and empty, holding something, every slot used; the fogón burns as
 ## a fire does (FIRE_LIT, FIRE_OUT).
 const LOCKER_EMPTY: StringName = &"empty"
@@ -127,18 +136,52 @@ static func vessel_frame(value: float, nominal: float) -> StringName:
 	return raft_frame(value / nominal * 100.0)
 
 
-## The offset of an uncentred sprite whose frame stands bottom-centre on its node's origin.
 ## art-terrain-polish D3 (C14): which way a raft or its site leans toward land from its origin's cell
-## `cell`: -1 (west) when the west neighbour is land, else 1 (east) when the east one is, else 0.
-## It reads the session's terrain, the same on every peer.
+## `cell`: -1 (west) when only the west neighbour is land, 1 (east) when only the east one is, 0 when
+## neither. la-balsa-de-verdad: with land on both sides, toward the better bed for four tiles of raft
+## (`_bed`), west on a tie. It reads the session's terrain, the same on every peer.
 static func land_side(terrain: TerrainQuery, cell: Vector2i) -> int:
-	if not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.LEFT)):
-		return -1
-	if not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.RIGHT)):
-		return 1
-	return 0
+	var west: bool = not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.LEFT))
+	var east: bool = not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.RIGHT))
+	if west and east:
+		return 1 if _bed(terrain, cell, 1) > _bed(terrain, cell, -1) else -1
+	return -1 if west else 1 if east else 0
 
 
+# How good a bed the ground on `side` of `cell` is for a raft (IslandLayout.raft_ground): two for a cell of
+# open ground, one for land with bushes on it, none for water.
+static func _bed(terrain: TerrainQuery, cell: Vector2i, side: int) -> int:
+	var worth: int = 0
+	for under: Vector2i in IslandLayout.raft_ground(cell, side):
+		var ground: DataEnums.Terrain = terrain.terrain_at(under)
+		if not TerrainQuery.is_water(ground):
+			worth += 1 if BUSHES.has(ground) else 2
+	return worth
+
+
+## la-balsa-de-verdad: how many pixels south of its site the raft, its site and its fittings are drawn. The
+## picture is six tiles long and three deep, standing on the site's row: on a shore that looks north it would
+## lie out on the water. There it lies the fewest rows south, up to DROP_ROWS, that put the most of it on
+## land; where two thirds of it are on land already it stays. Drawing only: `side` is `land_side`'s.
+static func land_drop(terrain: TerrainQuery, cell: Vector2i, side: int) -> float:
+	var best: int = 0
+	var most: int = 0
+	for drop: int in DROP_ROWS + 1:
+		var land: int = 0
+		for along: int in RAFT_COLUMNS:
+			for up: int in RAFT_ROWS:
+				var under: Vector2i = cell + Vector2i(along * side if side != 0 else along - RAFT_COLUMNS / 2, drop - up)
+				if not TerrainQuery.is_water(terrain.terrain_at(under)):
+					land += 1
+		if drop == 0 and land * 3 >= RAFT_COLUMNS * RAFT_ROWS * 2:
+			return 0.0
+		if land > most:
+			best = drop
+			most = land
+	return float(best * IslandLayout.TILE)
+
+
+## The offset of an uncentred sprite whose frame stands bottom-centre on its node's origin.
 static func frame_offset(frame_size: Vector2) -> Vector2:
 	return Vector2(-floorf(frame_size.x / 2.0), -frame_size.y)
 

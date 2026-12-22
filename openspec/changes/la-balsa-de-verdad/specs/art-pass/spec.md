@@ -8,6 +8,11 @@ Every vessel's deck at sea (the balsa, the fishing boat, the mended launch, the 
 - **WHEN** the deck is drawn, and then again at 50 and at 20
 - **THEN** a 96×64 frame is centred on the crossing's deck, whole, then worn, then breaking, and the player's place on the deck, its 64×32 rect and every rule are what they were
 
+#### Scenario: Solo, a site on a north shore or on a strip of sand
+- **GIVEN** one offline player at a raft site with water to its north, or with one tile of sand to its west and the island to its east
+- **WHEN** the site, the raft or a fitting is drawn
+- **THEN** it leans to the side with the better ground, up to two rows south, so that at least half of the picture lies on land, and its prompt stays on the site
+
 #### Scenario: Four aboard
 - **GIVEN** four players on each vessel with a deck of its own
 - **WHEN** it is drawn whole, worn and breaking

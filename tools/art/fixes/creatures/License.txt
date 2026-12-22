@@ -1,5 +1,11 @@
 Pipeline source for tools/art/creatures.py (design.md K60): never drawn by the game.
 
+Pack: Tiny Dungeon
+Author: Kenney (kenney.nl)
+Licence: CC0 1.0
+Source: https://kenney.nl/assets/tiny-dungeon
+Files: none copied; Tiles/tile_0110.png (a crab) was the shape reference for land_crab.png
+
 Work: 90 Millas creature hand work
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

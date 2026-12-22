@@ -114,12 +114,22 @@ def cabin(image, state):
         crack(image, [(33, 44), (36, 46), (35, 48)], "b")
         rect(image, 58, 35, 5, 3, "a")
         crack(image, [(60, 18), (57, 20), (58, 22)], "w")
-    if state == 2:
-        # the sea is in: over the floor and the back bench's foot
-        for y in range(38, 52):
-            for x in range(26, 70):
-                if 41 <= y <= 43 or y > 47 or noise(x // 4, y // 2, 8) < 0.35:
-                    dot(image, x, y, "x" if noise(x // 3, y, 9) < 0.16 else "M" if noise(x // 6, y, 10) < 0.4 else "L")
+    if state:
+        bilge(image, ((29, 32), (41, 42)) if state == 1 else ((29, 32), (37, 42), (45, 51)))
+
+
+def bilge(image, bands):
+    """The sea on the car's floor, in the same blues as in the other hulls: what the benches leave of it."""
+    for top, bottom in bands:
+        for x in range(26, 70):
+            brim = top + (noise(x // 5, top, 8) < 0.4 and bottom > top + 1)
+            for y in range(brim, bottom + 1):
+                key = "x" if y == brim else "Q" if noise((x + y) // 6, y // 3, 9) > 0.72 else "N"
+                dot(image, x, y, key)
+        for x in (33 + top % 5, 55 - top % 7):
+            line(image, x, bottom - 1, x + 3, bottom - 1, "w")
+            dot(image, x - 1, bottom, "x")
+            dot(image, x + 4, bottom, "x")
 
 
 def tail(image, state):

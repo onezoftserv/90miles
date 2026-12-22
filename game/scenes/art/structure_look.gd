@@ -197,7 +197,8 @@ func _lean(structure: Node, kind: StringName) -> Vector2:
 	var session := CoopSession.of(structure)
 	var terrain: TerrainQuery = session.terrain if session != null else TerrainQuery.new()
 	var cell := Vector2i(((structure as Node2D).position / float(IslandLayout.TILE)).floor())
-	return data.look_offset(kind, StructureArt.land_side(terrain, cell))
+	var side: int = StructureArt.land_side(terrain, cell)
+	return data.look_offset(kind, side) + Vector2(0.0, StructureArt.land_drop(terrain, cell, side))
 
 
 # art-mood-pass D2 (owner Q13 (a)): a lit fire lights a pool of hard rings exactly as far as its

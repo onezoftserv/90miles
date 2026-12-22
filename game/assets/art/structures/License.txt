@@ -57,7 +57,7 @@ Work: 90 Millas trees and plants (las-matas-de-verdad)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: palm.png, palm_bowed.png and palm_upright.png (the palm's three looks, 80x88, three people tall: a slim curved ringed trunk and a full crown of arching fronds); palm_coconuts_1.png, palm_coconuts_2.png, palm_coconuts_3.png and palm_nest.png (the overlays on the first look's frame); casuarinas.png (96x104: three thin casuarinas bent west by the wind); mata_mango.png (64x72: the old garden's mango tree, its fruit ripe); espantapajaros.png (40x56: the straw militiaman, a cardboard sign on his chest and a gull on his arm). Painted by tools/art/plants.py and built by tools/art/structures.py.
+Files: palm.png, palm_bowed.png and palm_upright.png (the palm's three looks, 80x88, three people tall: a slim curved ringed trunk and a full crown of arching fronds); palm_coconuts_1.png, palm_coconuts_2.png, palm_coconuts_3.png and palm_nest.png (the overlays on the first look's frame: a bunch of green coconuts, a gull's nest with three eggs); casuarinas.png (96x104: three thin casuarinas bent west by the wind); mata_mango.png (64x72: the old garden's mango tree, its fruit ripe); espantapajaros.png (40x56: the straw militiaman, a cardboard sign on his chest and a gull on his arm). Painted by tools/art/plants.py and built by tools/art/structures.py.
 
 Work: 90 Millas rafts (la-balsa-de-verdad)
 Author: 90 Millas

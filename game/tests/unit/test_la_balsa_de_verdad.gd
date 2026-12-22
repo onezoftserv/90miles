@@ -216,3 +216,34 @@ func test_a_rock_and_debris_stand_as_wide_as_their_lane_on_the_line_they_hit() -
 		assert_eq(at.x + size.x / 2.0, centre.x, "in its lane")
 		assert_eq(at.y + size.y, centre.y + 8.0, "its waterline half a tile south of the beat")
 	assert_gte(hazards.rock_texture.get_height(), 24, "a rock as tall as a person")
+
+
+## A shore that looks north, or a strip of sand between the sea and the rock: the raft, its site and its
+## fittings lie on the land beside the site, never out on the water.
+func test_solo_a_raft_ashore_lies_on_land_on_every_shore() -> void:
+	var terrain := GridTerrain.new()
+	var at := Vector2i(20, 20)
+	assert_eq(StructureArt.land_drop(terrain, at, -1), 0.0, "sand all round: on its own row")
+	for x: int in range(10, 31):
+		for y: int in range(10, 20):
+			terrain.set_cell(Vector2i(x, y), DataEnums.Terrain.SHALLOWS)
+	assert_eq(StructureArt.land_drop(terrain, at, StructureArt.land_side(terrain, at)), 32.0, "a north shore: two rows south")
+	for y: int in range(10, 31):
+		for x: int in range(10, 19):
+			terrain.set_cell(Vector2i(x, y), DataEnums.Terrain.DEEP)
+	assert_eq(StructureArt.land_side(terrain, at), 1, "one cell of sand to the west, land to the east: east")
+	var catalog: ContentCatalog = GameState.content
+	for place: Array in [[&"mangrove_maze", 3], [&"rock_colony", 4], [&"lighthouse_caridad", 4], [&"storm_family", 5], [&"wreck_freighter", 5], [&"final_sandbar", 6]]:
+		var chain := catalog.get_entry(&"chains", place[0]) as ChainData
+		for seed_value: int in range(1, 6):
+			var built: IslandLayout = IslandSource.reef_island(chain, place[1], seed_value, catalog).built
+			if built.raft_site.x < 0:
+				continue
+			var side: int = StructureArt.land_side(built.terrain, built.raft_site)
+			var drop: int = int(StructureArt.land_drop(built.terrain, built.raft_site, side)) / IslandLayout.TILE
+			var dry: int = 0
+			for along: int in StructureArt.RAFT_COLUMNS:
+				for up: int in StructureArt.RAFT_ROWS:
+					if not TerrainQuery.is_water(built.terrain.terrain_at(built.raft_site + Vector2i(along * side, drop - up))):
+						dry += 1
+			assert_gte(dry * 2, StructureArt.RAFT_COLUMNS * StructureArt.RAFT_ROWS, "%s, seed %d: %d of 18 cells dry" % [place[0], seed_value, dry])
