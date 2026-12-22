@@ -122,9 +122,18 @@ func test_the_loops_loop_and_the_one_shots_do_not() -> void:
 const WARNING_LOOPS: Array[StringName] = [&"patrol_motor", &"drone_buzz", &"plane_engine", &"jetski_motor", &"pesquero_motor"]
 
 
-func test_loops_are_ambience_and_effects_are_effects_but_the_motor_warns() -> void:
+## cada-cosa-a-su-volumen: the scores, the songs and the radios, which have a volume of their own.
+const MUSIC_LOOPS: Array[StringName] = [
+	&"music_danger", &"music_patrol", &"music_night", &"music_boss", &"music_title", &"song_son", &"song_guaguanco",
+	&"song_bolero", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"radio_faena", &"radio_concurso",
+]
+
+
+func test_loops_are_music_or_ambience_and_effects_are_effects_but_the_motor_warns() -> void:
 	for entry: SoundData in bank.entries:
 		var expected: SoundData.Bus = SoundData.Bus.AMBIENCE if entry.loop and not WARNING_LOOPS.has(entry.id) else SoundData.Bus.SFX
+		if MUSIC_LOOPS.has(entry.id):
+			expected = SoundData.Bus.MUSIC
 		assert_eq(entry.bus, expected, "%s's bus" % entry.id)
 
 

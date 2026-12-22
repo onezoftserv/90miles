@@ -34,6 +34,11 @@ func prompt_target(_by: Node, _locale: String) -> String:
 	return ""
 
 
+## sin-apretar: the hold on lasts while the swell is coming.
+func lasts_while_held(by: Node, _held_s: float) -> bool:
+	return usable_by(by)
+
+
 func release(by: Node) -> void:
 	if is_instance_valid(crossing) and swell != null and by is PlayerBody and crossing.multiplayer.is_server():
 		swell.let_go(crossing, crossing.peer_of(by as PlayerBody))

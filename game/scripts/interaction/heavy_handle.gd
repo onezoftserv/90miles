@@ -9,6 +9,8 @@ const PROMPT_ID: StringName = &"carry_heavy"
 
 ## The HeavyLoads keeper (typed loosely: the keeper names this class).
 var keeper: Node = null
+## sin-apretar: a client hears from the host that it carries within this long of the press.
+const ANSWER_S: float = 0.5
 
 
 func _init() -> void:
@@ -29,6 +31,15 @@ func use(by: Node) -> void:
 func release(by: Node) -> void:
 	if is_instance_valid(keeper):
 		keeper.call(&"let_go", get_parent(), by)
+
+
+## sin-apretar: the carry goes on while `by` is one of the find's carriers.
+func lasts_while_held(by: Node, held_s: float) -> bool:
+	return held_s < ANSWER_S or (is_instance_valid(keeper) and keeper.call(&"carries", get_parent(), by) == true)
+
+
+func walks_while_held() -> bool:
+	return true
 
 
 ## The prompt names the thing.

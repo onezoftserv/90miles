@@ -21,6 +21,8 @@ const MAX_SCALE: int = 4
 ## sound-pass "Volume level" (owner Q1 A): steps of 10 %, 80 % on a fresh install.
 const MAX_VOLUME: int = 10
 const DEFAULT_VOLUME: int = 8
+## cada-cosa-a-su-volumen: the volumes under `volume`, by their names here and in the file.
+const VOLUME_PARTS: Array[StringName] = [&"music", &"ambience", &"effects"]
 ## recetas-de-oficio: the background a fresh install plays (a BackgroundData id), and the longest id
 ## the file may hold.
 const DEFAULT_BACKGROUND: StringName = &"pescador"
@@ -43,11 +45,29 @@ enum Shake { FULL, SOFT, NONE }
 var screen_shake: Shake = Shake.FULL
 var text_size: Letra.Size = Letra.Size.NORMAL
 var hold_to_break_free: bool = false
+## sin-apretar: one press does what holding a key does, and crouch and run turn on and off with one.
+var one_press: bool = false
+var toggles_pace: bool = false
+## el-mando-tiembla: a gamepad in hand shakes with what happens to the player.
+var vibration: bool = true
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
 	set(value):
 		volume = clampi(value, 0, MAX_VOLUME)
+## cada-cosa-a-su-volumen: the music's, the ambience's and the effects' own volume, 0 to MAX_VOLUME, under
+## `volume`; whole on a fresh install, so the mix is the game's own.
+var music: int = MAX_VOLUME:
+	set(value):
+		music = clampi(value, 0, MAX_VOLUME)
+var ambience: int = MAX_VOLUME:
+	set(value):
+		ambience = clampi(value, 0, MAX_VOLUME)
+var effects: int = MAX_VOLUME:
+	set(value):
+		effects = clampi(value, 0, MAX_VOLUME)
+## sonidos-por-escrito "Escribir los sonidos": the run's HUD names what is heard, and from which side.
+var written_sounds: bool = false
 ## las-malas-palabras "Sin malas palabras": handwritten lines and found texts show their clean
 ## variants on this install's screen (Habla.soft). Off on a fresh install: the swearing is intended.
 var soft_speech: bool = false
@@ -67,6 +87,9 @@ var pads: Dictionary[StringName, String] = {}
 var pad_names: int = 0:
 	set(value):
 		pad_names = clampi(value, 0, InputLabels.Pad.size())
+## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
+## leaves this computer.
+var last_address: String = ""
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
@@ -127,6 +150,15 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var hold_value: Variant = config.get_value("play", "hold_to_break_free", false)
 	if hold_value is bool:
 		settings.hold_to_break_free = hold_value
+	var press_value: Variant = config.get_value("play", "one_press", false)
+	if press_value is bool:
+		settings.one_press = press_value
+	var pace_value: Variant = config.get_value("play", "toggles_pace", false)
+	if pace_value is bool:
+		settings.toggles_pace = pace_value
+	var vibration_value: Variant = config.get_value("play", "vibration", true)
+	if vibration_value is bool:
+		settings.vibration = vibration_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -139,9 +171,19 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var volume_value: Variant = config.get_value("audio", "volume", DEFAULT_VOLUME)
 	if volume_value is int and volume_value >= 0 and volume_value <= MAX_VOLUME:
 		settings.volume = volume_value
+	for part: StringName in VOLUME_PARTS:
+		var part_value: Variant = config.get_value("audio", part, MAX_VOLUME)
+		if part_value is int and part_value >= 0 and part_value <= MAX_VOLUME:
+			settings.set(part, part_value)
+	var written_value: Variant = config.get_value("audio", "written", false)
+	if written_value is bool:
+		settings.written_sounds = written_value
 	var names_value: Variant = config.get_value("play", "pad_names", 0)
 	if names_value is int and names_value >= 0 and names_value <= InputLabels.Pad.size():
 		settings.pad_names = names_value
+	var address_value: Variant = config.get_value("play", "last_address", "")
+	if address_value is String and NetPeers.read_address(address_value)["slip"] == NetPeers.Slip.NONE:
+		settings.last_address = address_value
 	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
 	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
 	return settings
@@ -174,8 +216,15 @@ func save() -> Error:
 	config.set_value("display", "screen_shake", screen_shake)
 	config.set_value("text", "size", text_size)
 	config.set_value("play", "hold_to_break_free", hold_to_break_free)
+	config.set_value("play", "one_press", one_press)
+	config.set_value("play", "toggles_pace", toggles_pace)
+	config.set_value("play", "vibration", vibration)
 	config.set_value("play", "pad_names", pad_names)
+	config.set_value("play", "last_address", last_address)
 	config.set_value("audio", "volume", volume)
+	for part: StringName in VOLUME_PARTS:
+		config.set_value("audio", part, get(part))
+	config.set_value("audio", "written", written_sounds)
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
 	config.set_value("player", "pinta", pinta)

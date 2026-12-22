@@ -224,6 +224,13 @@ func can_carry(thing: Variant, by: Variant) -> bool:
 	return not player.heavy_hands and find.carriers.size() < table.max_carriers
 
 
+## Whether `by` is one of `thing`'s carriers, as this peer has it.
+func carries(thing: Variant, by: Variant) -> bool:
+	var find := thing as HeavyLoad
+	var player := by as PlayerBody
+	return find != null and player != null and find.carriers.has(_peer_of(player))
+
+
 ## Host: `by` takes hold of `thing`. False, changing nothing, when they may not.
 func take(thing: Variant, by: Variant) -> bool:
 	var find := thing as HeavyLoad

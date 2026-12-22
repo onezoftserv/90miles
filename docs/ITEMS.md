@@ -55,7 +55,7 @@ Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where th
 
 ### Food that keeps (`salpreso`, `la-nasa`, `enredado`; 2026-12-10)
 
-- **Spoilage.** Food with a `spoil_s` turns while carried, per stack: fresh, *pasao* under 40 % of its time left (every gain halved), *podrío* at 0 (a quarter, and −12 health over 20 s). The item line says so. Raw fish, crab, lobster and conch keep 900 s (1.25 days), oysters 720 s, cooked meat and fish and eggs 1800 s, mango and sea grapes 2400 s. Coconuts, cans, the identify-game plants and salted catch never spoil. Food on the ground has no clock until it is picked up.
+- **Spoilage.** Food with a `spoil_s` turns while carried, per stack: fresh, *pasao* under 40 % of its time left (every gain halved), *podrío* at 0 (a quarter, and −12 health over 20 s). The item line says so, and the slot shows it (a tint, and one or two wisps of smell). Raw fish, crab, lobster and conch keep 900 s (1.25 days), oysters 720 s, cooked meat and fish and eggs 1800 s, mango and sea grapes 2400 s. Coconuts, cans, the identify-game plants and salted catch never spoil. Food on the ground has no clock until it is picked up.
 - **Sal de charco** (`salt`): 2 crusts of 2 on each island's rocks (or tide line), a 3 s hold. Its use salts one carried raw fish, lobster or crab into pesca'o sala'o in 4 s, anywhere.
 - **Amarre marinero** (`raft_amarre`, `el-manual`): a mend no one starts with: 1 rope alone at the raft, 10 s, +45 integrity. Learned for the run by putting together *el manual moja'o* (three loose pages and a stand, on one island of islands 2 to 5), or lent for 2 mends by Tito ("Te tiro un cabo", 4 chavitos, once a run).
 - **Tendedero** (drying rack): 2 driftwood on the ground with the raw catch in hand, 6 s, no bench. Holds 4; dries fish in 180 s and lobster or crab in 240 s of day sun, never at night or in a squall, into pesca'o sala'o. What hangs still spoils until it is dry.
@@ -142,7 +142,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
 | Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench. Since `el-apagon` (2026-12-15) poured whole into the resort's generator: 75 s of running a use left, the hotel lit at night while it runs | Village dock (1), resort generator (1–2); today a buried cache, a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) |
 | Azúcar (sugar) | Milordo; ingredient only, its one use (*Batir*) stirs a rain cup into a milordo, stacks to 5 | Freighter galley (1–2), balseros' camps (trade, not built) |
-| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall) not yet. "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
+| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall; `toronjas-y-camaras`). "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
 ## Wearables (9)
 

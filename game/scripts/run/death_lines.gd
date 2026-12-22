@@ -45,6 +45,11 @@ func count(cause: StringName) -> int:
 	return found.size()
 
 
+## The lines of `cause` in file order, or of `other` when it has none.
+func pool(cause: StringName) -> Array[DialogueLineData]:
+	return _by_cause.get(cause if count(cause) > 0 else DeathCause.OTHER, [] as Array[DialogueLineData])
+
+
 ## The line the `nth` player (from 0) with `cause` gets under `run_seed`, or null with no content.
 func line_for(cause: StringName, run_seed: int, nth: int) -> DialogueLineData:
 	var picked: StringName = cause if count(cause) > 0 else DeathCause.OTHER

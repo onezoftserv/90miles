@@ -266,6 +266,11 @@ func apply_comfort() -> void:
 	HurtCues.shake_share = SHAKE_SHARES[settings.screen_shake]
 	Letra.size = settings.text_size
 	PlayerInput.hold_to_break_free = settings.hold_to_break_free
+	PlayerInput.one_press = settings.one_press
+	PlayerInput.toggles_pace = settings.toggles_pace
+	PadShake.on = settings.vibration
+	if hud != null and hud.strip != null:
+		hud.strip.refresh()
 
 
 ## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
@@ -290,9 +295,15 @@ func apply_keys() -> void:
 		hud.strip.refresh()
 
 
-## sound-pass "Volume level": the stored volume, on every sound. Ajustes calls it after a change.
+## sound-pass "Volume level": the stored volume, on every sound, and each part's own under it. Ajustes
+## calls it after a change.
 func apply_volume() -> void:
-	AudioManager.set_volume(float(settings.volume) / float(GameSettings.MAX_VOLUME))
+	var most: float = float(GameSettings.MAX_VOLUME)
+	AudioManager.set_volume(settings.volume / most)
+	AudioBuses.set_share(AudioBuses.MUSIC, settings.music / most)
+	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience / most)
+	AudioBuses.set_share(AudioBuses.SFX, settings.effects / most)
+	WrittenSounds.on = settings.written_sounds
 
 
 # el-mando-entero: the pixel filter alone leaves the window as the player sized it.
@@ -305,7 +316,11 @@ func _on_display_changed() -> void:
 func show_join() -> void:
 	var join := _show(JOIN_SCENE, Flow.JOIN) as JoinScreen
 	join.back_requested.connect(back_to_title)
-	join.connect_requested.connect(_join)
+	join.remember(settings.last_address)
+	join.connect_requested.connect(func(address: String, join_port: int) -> void:
+		settings.last_address = NetPeers.spoken_address(address, join_port)
+		settings.save()
+		_join(address, join_port))
 
 
 ## Hosting: ask the backend for a session on `port`, gather players in the lobby, start when the
@@ -734,6 +749,8 @@ func _enter_run() -> void:
 	var world_sounds := WorldSounds.new()
 	hud.add_child(world_sounds)
 	world_sounds.bind(session, session.multiplayer.get_unique_id())
+	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
+	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
 	var danger_music := DangerMusic.new()
 	hud.add_child(danger_music)

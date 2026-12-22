@@ -76,6 +76,20 @@ func release(_by: Node) -> void:
 	pass
 
 
+## sin-apretar: whether what `by`'s press began here still goes on `held_s` seconds into it, for the
+## kinds whose work lasts as long as the button is held (a paddle, a drag, a site's stage): one press can
+## then hold it. Asked of the owner, this node's parent, unless the kind answers itself. A timed hold
+## needs no answer: the HUD times it.
+func lasts_while_held(by: Node, held_s: float) -> bool:
+	var owner_node := get_parent()
+	return owner_node != null and owner_node.has_method(&"lasts_while_held") and owner_node.call(&"lasts_while_held", by, held_s) == true
+
+
+## sin-apretar: whether the player walks with it (a drag, a carry): walking then lets go of nothing.
+func walks_while_held() -> bool:
+	return false
+
+
 ## The prompt id the HUD shows `by` (inventory-hud "Prompt verbs and targets"): `prompt_id`,
 ## unless a kind's verb follows its state for that player (the crossing's lashing: tie or untie).
 func prompt_id_for(by: Node) -> StringName:

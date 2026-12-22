@@ -50,6 +50,7 @@ counters = Array[ExtResource("3_counter")]([SubResource("Resource_flee"), SubRes
 interact_hold_s = 1.0
 interact_prompt_id = &"trap_rat"
 prowl_tiles = 6.0
+wary_tiles = 3.0
 spawn_rules = Array[ExtResource("2_rule")]([])
 party_rate_mult_per_extra_player = 1.0
 leash_tiles = 4.0

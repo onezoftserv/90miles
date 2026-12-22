@@ -1,0 +1,194 @@
+extends GutTest
+## sonidos-por-escrito: what is heard, in writing on the run's HUD, for a player who cannot hear it. 1
+## player, offline.
+
+## The strip's left edge with every slot a player can carry.
+const STRIP_LEFT: float = 153.0
+const SOUND: PackedScene = preload("res://scenes/shell/sound_screen.tscn")
+
+## The bank's sounds with no words, and why the screen already tells what they tell.
+const UNWRITTEN: Array[StringName] = [
+	# Beds: the sea, the weather and the hour are drawn.
+	&"sea", &"wind", &"night", &"surf", &"monte", &"laguna", &"birds_day", &"rain", &"manglar", &"ranas", &"rompiente",
+	# Scores, songs and tunes.
+	&"music_danger", &"music_patrol", &"music_night", &"music_boss", &"music_title", &"radio_faena", &"song_son",
+	&"song_guaguanco", &"song_bolero", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"landing_tune",
+	&"lost_tune", &"arrival", &"boss_sting",
+	# The player's own body: the meters, the hit marks and the ripple at their feet.
+	&"hurt_hit", &"hurt_big", &"hurt_drain", &"thirst_low", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
+	&"step_rock", &"step_brush", &"step_mud", &"step_wet", &"step_wood", &"step_steel", &"jelly_sting",
+	# Work, fights and trades in front of them.
+	&"pickup", &"use_done", &"work_wood", &"work_sand", &"work_leaf", &"swing", &"hit_flesh", &"hit_shell", &"hit_fish",
+	&"creature_death", &"net_cut", &"munch", &"fire_light", &"build_done", &"rite_bell", &"trade_done", &"locker_open",
+	# A person's call is written over their head.
+	&"voice_call",
+	# Menus and pages.
+	&"page_turn", &"keepsake_pick", &"refuse", &"ui_tick",
+]
+
+var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")
+var written: WrittenSounds = null
+var _now_s: float = 100.0
+
+
+func before_each() -> void:
+	WrittenSounds.on = true
+	AudioManager.stop_run_loops()
+	AudioManager.reset_guard()
+	AudioManager.clock = func() -> float: return _now_s
+	written = WrittenSounds.new()
+	written.set_process(false)
+	add_child_autofree(written)
+
+
+func after_each() -> void:
+	WrittenSounds.on = false
+	Letra.size = Letra.Size.NORMAL
+	Habla.set_locale("es")
+	AudioManager.stop_run_loops()
+	AudioManager.reset_guard()
+	AudioManager.clock = func() -> float: return Time.get_ticks_msec() / 1000.0
+	if FileAccess.file_exists(settings_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+
+
+func test_every_sound_has_its_words_or_a_reason_not_to() -> void:
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for sound: SoundData in bank.entries:
+		if UNWRITTEN.has(sound.id):
+			assert_eq(sound.caption_es + sound.caption_en, "", "%s is listed as unwritten" % sound.id)
+			continue
+		assert_ne(sound.caption_es, "", "%s: write what is heard, or list it in UNWRITTEN" % sound.id)
+		assert_ne(sound.caption_en, "", String(sound.id))
+		assert_lte(maxi(sound.caption_es.length(), sound.caption_en.length()), WrittenSounds.GLYPHS, String(sound.id))
+	for id: StringName in UNWRITTEN:
+		assert_not_null(bank.entry(id), "%s left the bank" % id)
+
+
+func test_a_bark_is_written_with_its_side_and_goes() -> void:
+	AudioManager.play_sfx_at(&"dog_bark", -6.0, -0.7)
+	written.step(0.0)
+	assert_eq(written.texts(), ["Ladrido"] as Array[String])
+	assert_eq(written.side_of("Ladrido"), -1)
+	assert_true(written.visible)
+	_now_s += 2.0
+	written.step(2.0)
+	AudioManager.play_sfx_at(&"dog_bark", -6.0, 0.7)
+	written.step(1.0)
+	assert_eq(written.texts().size(), 1, "heard again, it keeps its row")
+	assert_eq(written.side_of("Ladrido"), 1)
+	written.step(WrittenSounds.SHOW_S)
+	assert_false(written.visible)
+
+
+func test_a_sound_all_around_has_no_side_and_a_hand_at_work_no_words() -> void:
+	AudioManager.play_sfx(&"thunder")
+	AudioManager.play_sfx(&"pickup")
+	written.step(0.0)
+	assert_eq(written.texts(), ["Trueno"] as Array[String])
+	assert_eq(written.side_of("Trueno"), 0)
+
+
+func test_a_patrols_motor_stays_while_it_is_heard() -> void:
+	AudioManager.set_loop_pan(&"patrol_motor", 0.6)
+	AudioManager.set_loop_level(&"patrol_motor", 0.05)
+	written.step(0.1)
+	assert_false(written.visible, "still too far to be heard")
+	AudioManager.set_loop_level(&"patrol_motor", 0.5)
+	for _i: int in 30:
+		written.step(1.0)
+	assert_eq(written.texts(), ["Motor: patrulla"] as Array[String])
+	assert_eq(written.side_of("Motor: patrulla"), 1)
+	AudioManager.set_loop_level(&"patrol_motor", 0.0)
+	written.step(1.0)
+	assert_true(written.visible)
+	written.step(WrittenSounds.SHOW_S)
+	assert_false(written.visible)
+
+
+func test_a_places_loop_is_written_as_it_starts_to_be_heard() -> void:
+	AudioManager.set_loop_level(&"generator_hum", 0.6)
+	written.step(0.1)
+	assert_eq(written.texts(), ["Planta"] as Array[String])
+	written.step(WrittenSounds.SHOW_S)
+	assert_false(written.visible, "a player who stands beside it is not told all day")
+	AudioManager.set_loop_level(&"generator_hum", 0.0)
+	written.step(0.1)
+	AudioManager.set_loop_level(&"generator_hum", 0.6)
+	written.step(0.1)
+	assert_true(written.visible)
+
+
+func test_the_rows_that_fit_hold_the_newest_and_warnings_leave_one() -> void:
+	for id: StringName in [&"patrol_motor", &"plane_engine", &"drone_buzz"]:
+		AudioManager.set_loop_level(id, 1.0)
+	written.step(0.1)
+	assert_eq(written.texts().size(), 2)
+	AudioManager.play_sfx(&"dog_bark")
+	written.step(0.1)
+	AudioManager.play_sfx(&"thunder")
+	written.step(0.1)
+	assert_eq(written.texts(), ["Motor: patrulla", "Dron", "Trueno"] as Array[String])
+	Letra.size = Letra.Size.LARGE
+	assert_eq(WrittenSounds.most(), 2)
+
+
+func test_the_window_stays_in_its_corner_at_both_sizes() -> void:
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		for locale: String in Habla.LOCALES:
+			Habla.set_locale(locale)
+			for sound: SoundData in (load(SoundBank.STANDARD_PATH) as SoundBank).entries:
+				if sound.caption_es.is_empty():
+					continue
+				_now_s += 10.0
+				if sound.loop:
+					AudioManager.set_loop_level(sound.id, 1.0)
+				else:
+					AudioManager.play_sfx(sound.id)
+				written.step(0.1)
+				AudioManager.stop_run_loops()
+				var rect: Rect2 = written.get_rect()
+				assert_eq(Vector2(rect.position.x, rect.end.y), WrittenSounds.CORNER, String(sound.id))
+				assert_lte(rect.end.x, STRIP_LEFT - 1.0, "%s clear of the strip" % sound.id)
+				assert_gte(rect.position.y, HudNotice.ROW_Y + HudStyle.ROW_PX + 2.0, "%s under the notice row" % sound.id)
+			written.step(WrittenSounds.SHOW_S)
+
+
+func test_it_is_off_until_asked_for_and_the_choice_is_kept() -> void:
+	WrittenSounds.on = false
+	AudioManager.play_sfx(&"thunder")
+	AudioManager.set_loop_level(&"patrol_motor", 1.0)
+	written.step(0.1)
+	assert_false(written.visible)
+	assert_false(GameSettings.new(settings_path).written_sounds)
+	var screen := SOUND.instantiate() as SoundScreen
+	add_child_autofree(screen)
+	screen.ask(GameSettings.new(settings_path))
+	watch_signals(screen)
+	screen.written_box.button_pressed = true
+	assert_signal_emitted(screen, "changed")
+	assert_true(GameSettings.load_from(settings_path).written_sounds)
+	var config := ConfigFile.new()
+	config.set_value("audio", "written", "sí")
+	config.save(settings_path)
+	assert_false(GameSettings.load_from(settings_path).written_sounds)
+
+
+func test_a_solo_run_writes_what_is_heard_once_it_is_on() -> void:
+	NetManager.start_solo()
+	var session := (load("res://scenes/net/coop_session.tscn") as PackedScene).instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	session.body(CoopSession.HOST_ID).player_input.enabled = false
+	var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, CoopSession.HOST_ID, true)
+	AudioManager.play_sfx(&"thunder")
+	hud.written_sounds.step(0.0)
+	assert_eq(hud.written_sounds.texts(), ["Trueno"] as Array[String])
+	assert_true(hud.panel_rects().has(hud.written_sounds.get_global_rect()), "the prompt keeps clear of it")
+	hud.set_screen_shown(true)
+	hud.refresh()
+	hud.written_sounds.step(0.0)
+	assert_false(hud.written_sounds.visible)

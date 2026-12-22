@@ -254,6 +254,9 @@ var _voices_told: Dictionary[int, String] = {}
 var _practica_told: Dictionary[int, PackedInt32Array] = {}
 ## Host: seconds left before each dropped client's player is removed.
 var _dropped: Dictionary[int, float] = {}
+# amigo-sin-senal: the host's count of each client's silence; on a client, seconds to its next sign of life.
+var _line: LineWatch = LineWatch.new()
+var _beat_left_s: float = 0.0
 ## Host: seconds left for each connected peer to send its join request.
 var _awaiting: Dictionary[int, float] = {}
 ## Host: which player id belongs to which peer this run.
@@ -530,6 +533,7 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 	if reclaimed == null or not _dropped.has(old_peer):
 		return false
 	_dropped.erase(old_peer)
+	_line.forget(old_peer)
 	reclaimed.net.net_dropped = false
 	_limits.erase(old_peer)
 	_limits[new_peer] = PeerLimits.new()
@@ -624,6 +628,7 @@ func _share_roster(except: int = 0) -> void:
 # disconnects peers that never sent their join request.
 func _physics_process(delta: float) -> void:
 	_resync_sky(delta)
+	_step_line(delta)
 	for peer_id: int in _awaiting.keys():
 		var waiting: float = _awaiting[peer_id] - delta
 		if waiting > 0.0:
@@ -648,6 +653,48 @@ func is_dropped(peer_id: int) -> bool:
 		return _dropped.has(peer_id)
 	var player := body(peer_id)
 	return player != null and player.net.net_dropped
+
+
+## amigo-sin-senal: whether nothing has come from `peer_id`'s client for PlayerNet.SILENCE_S while the
+## connection still stands. False for the host, for a dropped player and solo. Every peer agrees, as
+## with `is_dropped`.
+func is_silent(peer_id: int) -> bool:
+	var player := body(peer_id)
+	return player != null and player.net.net_silent and not is_dropped(peer_id)
+
+
+# amigo-sin-senal. Host: counts every client's silence and writes it into their bodies' synced state.
+# Client: says it is here, whatever its player is doing (a downed or captive one sends no intents),
+# unless it waits for the host itself: then it is as good as gone to the others.
+func _step_line(delta: float) -> void:
+	# A session whose connection has just closed has nobody to count nor to tell.
+	var line: MultiplayerPeer = multiplayer.multiplayer_peer
+	if line == null or line.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	if multiplayer.is_server():
+		_line.step(delta)
+		for peer_id: int in _bodies:
+			if is_instance_valid(_bodies[peer_id]):
+				_bodies[peer_id].net.net_silent = _line.is_silent(peer_id)
+		return
+	_beat_left_s -= delta
+	var mine := body(multiplayer.get_unique_id())
+	if _beat_left_s > 0.0 or mine == null or mine.net.waits_for_host():
+		return
+	_beat_left_s = LineWatch.BEAT_S
+	still_here.rpc_id(HOST_ID)
+
+
+## amigo-sin-senal: a client's sign of life.
+@rpc("any_peer", "call_remote", "unreliable")
+func still_here() -> void:
+	_hear(multiplayer.get_remote_sender_id())
+
+
+# Host: something came from `sender`, if they are playing.
+func _hear(sender: int) -> void:
+	if multiplayer.is_server() and sender != HOST_ID and body(sender) != null and not _dropped.has(sender):
+		_line.hear(sender)
 
 
 ## Host: seconds before a dropped client's player is removed (0 if it is not dropped).
@@ -782,6 +829,7 @@ func send_intents(intents: Array[PendingIntent]) -> void:
 func submit_intents(first_seq: int, directions: PackedVector2Array, flags: PackedByteArray, deltas: PackedFloat64Array) -> void:
 	if not multiplayer.is_server():
 		return
+	_hear(multiplayer.get_remote_sender_id())
 	_receive_intents(multiplayer.get_remote_sender_id(), first_seq, directions, flags, deltas)
 
 
@@ -942,15 +990,21 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 ## taught, and (los-puntos) the boost ranks it bought. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
 ## keepsakes once; like the background, the message goes through the session. A message after its
 ## run ended finds no body and is dropped.
-func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray()) -> void:
+func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray(), known: Dictionary[StringName, int] = {}) -> void:
 	var names := PackedStringArray()
 	for id: StringName in ids:
 		names.append(String(id))
-	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants)
+	# te-conozco: who the client's profile has met, as two rows.
+	var people := PackedStringArray()
+	var times := PackedInt32Array()
+	for id: StringName in known:
+		people.append(String(id))
+		times.append(known[id])
+	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants, people, times)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray) -> void:
+func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray, people: PackedStringArray, times: PackedInt32Array) -> void:
 	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT or plants.size() > Perfil.MAX_PLANTS:
 		return
 	var holder := body(multiplayer.get_remote_sender_id())
@@ -960,6 +1014,9 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 	Herencia.apply(holder, row, recipes)
 	# los-puntos: the boosts the client's profile bought.
 	Puntos.apply(holder, Puntos.checked(boosts))
+	# te-conozco: the people the client's profile has met greet them so.
+	if holder.known_by.is_empty():
+		holder.known_by = Conocidos.checked(people, times)
 	# fruta-roja: the plants the client's profile knows, known to the party (unknown plants only).
 	var keeper := IdentifyKeeper.of(self)
 	if keeper != null:
@@ -1956,6 +2013,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		return
 	dropped.set_downed(true)
 	dropped.net.net_dropped = true
+	dropped.net.net_silent = false
+	_line.forget(peer_id)
 	_limits.erase(peer_id)
 	_dropped[peer_id] = DISCONNECT_DOWNED_S
 	player_disconnected.emit(peer_id)

@@ -37,6 +37,8 @@ var run_seed: int = 0
 ## The player's slot (0 to 3), so each co-op player draws their own promise and lines.
 var slot: int = 0
 var entries: Array[Dictionary] = []
+## te-conozco: ids of the lines read in runs before, the last read at the end (from the profile).
+var read_before: PackedStringArray = []
 ## The line written on land; empty until `write_landing`.
 var landing: Dictionary = {}
 ## la-ruta-marcada: the farthest stop the top of a lookout has shown this player this run (0: none);
@@ -154,7 +156,7 @@ func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
 ## Writes the line of the landing on `day` (once) and returns its entry.
 func write_landing(day: int) -> Dictionary:
 	if landing.is_empty():
-		var line := lines.line_for(LANDING, _roll(0, lines.count(LANDING)), 0)
+		var line := _fresh(LANDING, _roll(0, lines.count(LANDING)))
 		if line != null:
 			landing = _entry(0, day, Journey.total_miles(), line)
 	return landing
@@ -188,13 +190,44 @@ static func left_note(from: DeathLines, locale: String, left_es: String = "", le
 func _stop_line(index: int) -> DialogueLineData:
 	var state := StringName(STOP_STATE % index)
 	var pool: StringName = state if lines.count(state) > 0 else DeathCause.OTHER
-	return lines.line_for(pool, _roll(index, lines.count(pool)), 0)
+	return _fresh(pool, _roll(index, lines.count(pool)))
 
 
 func _next_of(kind: StringName) -> DialogueLineData:
 	var nth: int = _used.get(kind, 0)
 	_used[kind] = nth + 1
-	return lines.line_for(kind, run_seed + slot, nth)
+	return _fresh(kind, run_seed + slot + nth)
+
+
+# te-conozco: the line of `pool` at `start`, or the first after it that no run before and no entry of
+# this one has read; when all of them were, the one read longest ago.
+func _fresh(pool: StringName, start: int) -> DialogueLineData:
+	var found: Array[DialogueLineData] = lines.pool(pool)
+	if found.is_empty():
+		return null
+	var read: PackedStringArray = read_before.duplicate()
+	read.append_array(read_ids())
+	var best: DialogueLineData = null
+	var best_at: int = 0
+	for i: int in found.size():
+		var line: DialogueLineData = found[posmod(start + i, found.size())]
+		var at: int = read.rfind(String(line.id))
+		if best == null or at < best_at:
+			best = line
+			best_at = at
+	return best
+
+
+## te-conozco: the ids of the lines of the libreta's own pools read this run, in order (a note about
+## somebody met is not one).
+func read_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for entry: Dictionary in entries:
+		if not entry.has("note"):
+			ids.append(String(entry["id"]))
+	if landed():
+		ids.append(String(landing["id"]))
+	return ids
 
 
 # A number from 0 to `count` - 1 that depends only on the run seed, the slot and `salt`.

@@ -18,6 +18,10 @@ const LINE_HEIGHT: float = 10.0
 const ROW_MAX_CHARS: int = floori((RECT.size.x - 2.0 * PADDING.x) / HudStyle.GLYPH_PX)
 ## Text rows the window holds.
 const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y) / LINE_HEIGHT)
+## la-ficha-en-grande: with large letters the window is this wide and ends here, over the notice row
+## where that stands then, and grows up to hold the same rows.
+const LARGE_WIDTH_PX: float = 304.0
+const LARGE_BOTTOM_Y: float = 290.0
 const PANEL_VARIATION: StringName = &"HudPanel"
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.4)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
@@ -51,17 +55,33 @@ func _init() -> void:
 	visible = false
 	_panel.theme_type_variation = PANEL_VARIATION
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.position = RECT.position
-	_panel.size = RECT.size
 	add_child(_panel)
 	for index: int in PANEL_LINES:
 		var row := Label.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.position = RECT.position + PADDING + Vector2(0.0, LINE_HEIGHT * index)
-		row.size = Vector2(RECT.size.x - 2.0 * PADDING.x, LINE_HEIGHT)
 		row.clip_text = true
 		add_child(row)
 		_rows.append(row)
+	_lay_out()
+
+
+## The window that holds `rows_px` of rows: `RECT` at the normal size.
+static func window(rows_px: float) -> Rect2:
+	if not Letra.is_large():
+		return RECT
+	var tall: float = rows_px + 2.0 * PADDING.y + Letra.tail_px()
+	return Rect2(RECT.position.x, LARGE_BOTTOM_Y - tall, LARGE_WIDTH_PX, tall)
+
+
+# The window and its rows at the size the words are read at; again each time it opens.
+func _lay_out() -> void:
+	var rect: Rect2 = panel_rect()
+	_panel.position = rect.position
+	_panel.size = rect.size
+	for index: int in _rows.size():
+		Letra.dress(_rows[index])
+		_rows[index].position = rect.position + PADDING + Vector2(0.0, Letra.list_row_px() * index)
+		_rows[index].size = Vector2(rect.size.x - 2.0 * PADDING.x, Letra.list_row_px())
 
 
 ## Follows `run_session`'s local player, on `run_hud` (null in a test with no HUD).
@@ -77,7 +97,7 @@ func is_open() -> bool:
 
 ## The window's rectangle in the HUD.
 func panel_rect() -> Rect2:
-	return RECT
+	return window(PANEL_LINES * Letra.list_row_px())
 
 
 ## The texts of the rows on show, top first (empty rows left out).
@@ -108,6 +128,7 @@ func _start(at: Node2D, reach: float) -> bool:
 	_open = true
 	_open_s = 0.0
 	_hold()
+	_lay_out()
 	_refresh()
 	visible = true
 	if not was_open:

@@ -92,7 +92,7 @@ enum AmbientBehavior {
 @export var trust_carries_over: bool = false
 ## Background id -> trust-gain multiplier. The only home of the Pescador softening.
 @export var background_trust_mult: Dictionary[StringName, float] = {}
-## Minor NPC picks RETURNING dialogue variants across runs.
+## te-conozco: counts the runs a player met them in, for their RETURNING dialogue variants.
 @export var remembers_across_runs: bool = false
 
 @export_group("Quests")

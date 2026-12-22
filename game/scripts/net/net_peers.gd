@@ -113,7 +113,7 @@ static func read_address(text: String) -> Dictionary:
 static func spoken_address(address: String, port: int) -> String:
 	if port == DEFAULT_PORT or port <= 0:
 		return address
-	return "%s:%d" % [address, port]
+	return ("[%s]:%d" if address.contains(":") else "%s:%d") % [address, port]
 
 
 ## The local port a server peer is bound to (0 if unknown).

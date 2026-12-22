@@ -102,6 +102,9 @@ var king: bool = false
 ## la-marea-baja: whether this island's layout is one the king tide covers (set by `furnish`; true
 ## for a keeper set up by hand, as the tests do).
 var king_ground: bool = true
+## la-proa-no-es-cueva: whether shade over rock is a cave here, with a chamber the tide floods. Not on an
+## island with a ship aground (set by `furnish`): what shades the rock there is her bow.
+var caves: bool = true
 ## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
 ## the low tides have left in them and how many the high tides took back (tests read them).
 var pools: Array[Vector2i] = []
@@ -158,7 +161,8 @@ var _art: StructureArtData = null
 ## is never named here: this script is read by the HUD, and the island preloads scenes that read
 ## the HUD.) An off-graph layout (the secret cay) has a band and, with no cave, no chamber.
 ## las-noventa-millas: a `chain` submerged at high tide with a time limit floods instead. la-boya: the
-## keeper keeps the island's chain variant for its flood lines.
+## keeper keeps the island's chain variant for its flood lines. la-proa-no-es-cueva: a `chain` with a ship
+## has no cave, so no chamber opens in her camp or before her bow.
 static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int, chain: ChainData = null) -> TideKeeper:
 	var keeper := TideKeeper.new()
 	keeper.name = NAME
@@ -170,6 +174,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	var viva_numbers: MareaViva = MareaViva.standard()
 	keeper.king_ground = layout != null and not layout.off_graph and viva_numbers.layout_ids.has(layout.id)
 	keeper.variant = ChainVariants.variant_of(layout)
+	keeper.caves = chain == null or chain.hull == null
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -203,7 +208,8 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 			deepest_ring = maxi(deepest_ring, rings[cell])
 	else:
 		band = TideBand.cells(built, tuning.band_tiles)
-		chamber = TideBand.chamber(built, tuning, chamber_seed)
+		if caves:
+			chamber = TideBand.chamber(built, tuning, chamber_seed)
 		mark = TideBand.mark_cell(built, chamber)
 		pools = built.tide_pools.duplicate()
 		rim = TideBand.mangrove_rim(built, tuning.mangrove_flood_tiles)
@@ -757,6 +763,9 @@ func _unstick() -> void:
 		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell) and not _flood_set.has(cell) and not _rim_set.has(cell) and not (surge != null and rings.has(cell)):
 			continue
 		if suits(data.domains, live.terrain_at(cell)):
+			continue
+		# el-agua-mala-en-la-orilla: a drifting thing is left where the sea leaves it.
+		if data.behavior == CreatureData.Behavior.DRIFT_TRAP and not TerrainQuery.blocks(live.terrain_at(cell)) and not TerrainQuery.is_water(live.terrain_at(cell)):
 			continue
 		var to: Vector2i = nearest_suited(cell, data.domains)
 		if to == TideBand.NO_CELL:

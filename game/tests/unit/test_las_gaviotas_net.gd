@@ -151,7 +151,11 @@ func test_the_client_sees_the_pair_and_the_taken_mango_go() -> void:
 		host.session.body(peer).global_position = _far_from_the_garden(host)
 	var spawner := host.session.get_node(NodePath(String(SandbarIsland.CREATURES_NAME))) as CreatureSpawner
 	spawner.world.phase = DataEnums.DayPhase.DAY
-	# The pair may go for the sea grapes first; a mango's turn comes within one more flight (30 s).
+	# Only the mangoes are left to eat, wherever this seed put the nests: two lie in a heap, and each is
+	# one flight (30 s).
+	for item: WorldItem in spawner.world.food_pickups():
+		if item.item_id != MANGO:
+			item.queue_free()
 	var t: float = 0.0
 	while t < 45.0 and _garden_mangoes(host).size() == mangoes:
 		for gull: Creature in gulls:

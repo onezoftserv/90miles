@@ -124,6 +124,8 @@ var slot: int = 1
 var resume: bool = false
 ## `--crash-island=N` (host): the island client 2's program is killed on (4).
 var crash_island: int = 4
+# amigo-sin-senal: the players whose signal is gone, by name (one who comes back has a new peer).
+var _silent_seen: Dictionary[String, bool] = {}
 ## `--seed=N`: the run's seed (0: a random one, printed).
 var run_seed: int = 0
 ## `--deadline=S`: real seconds before the run is called stalled.
@@ -295,6 +297,7 @@ func _process(_delta: float) -> void:
 	if _last_frame_ms > 0 and now - _last_frame_ms > STALL_MS:
 		_note("a %d ms frame (island %d, flow %d)" % [now - _last_frame_ms, _island_index() if session != null and is_instance_valid(session) else -1, shell.flow if shell != null else -1])
 	_last_frame_ms = now
+	_note_silent()
 
 
 func _on_deadline() -> void:
@@ -302,6 +305,19 @@ func _on_deadline() -> void:
 		return
 	_check("finished before the %d s deadline" % int(deadline_s), false)
 	_report_and_quit()
+
+
+# amigo-sin-senal: a note each time a player's signal goes or comes back, so a run over a bad line shows
+# whether a friend who was there all along was ever called silent.
+func _note_silent() -> void:
+	if session == null or not is_instance_valid(session) or not session.is_inside_tree():
+		return
+	for peer: int in session.peer_ids():
+		var who: String = session.player_name(peer)
+		if session.is_silent(peer) != _silent_seen.has(who):
+			_note("%s's signal is %s" % [who, "back" if _silent_seen.has(who) else "gone"])
+			if not _silent_seen.erase(who):
+				_silent_seen[who] = true
 
 
 # --- small helpers ------------------------------------------------------------------------------

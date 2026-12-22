@@ -77,6 +77,9 @@ var taken: bool = false
 ## A HUD panel holds the interact button (inventory-hud's crafting list, until interact is let go
 ## after it closes): the local intent carries no interact press meanwhile.
 var hud_holds_interact: bool = false
+## sin-apretar: this peer's HUD says so while what the local interact press began still goes on (a hold
+## that fills, a site being built, a drag), so one press of it can stay down (PlayerInput.one_press).
+var hud_keeps_press: bool = false
 ## The run menu is open on this peer in co-op (coop-networking "Pause", run-menu design D2): the
 ## local intent moves, runs and interacts with nothing, and keeps the last intent's crouch.
 var menu_holds_input: bool = false
@@ -96,6 +99,9 @@ var background_id: StringName = &""
 ## los-recuerdos: the keepsakes this player brought into the run (host state, set once by
 ## Recuerdos.equip).
 var keepsake_ids: Array[StringName] = []
+## te-conozco: NPC id -> the runs before this one in which this player met them (host state, set once
+## from their profile, Conocidos), read by a RETURNING condition.
+var known_by: Dictionary[StringName, int] = {}
 ## los-puntos: the profile's boosts are on this player this run (host state, set once).
 var boosts_applied: bool = false
 ## los-puntos: the downed seconds the boosts add (Experiencia.apply_to adds them to the level's).

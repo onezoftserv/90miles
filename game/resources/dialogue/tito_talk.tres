@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_tito_greet_1"]
 script = ExtResource("3_line")
@@ -160,8 +161,65 @@ state = &"trade_sold_out"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_sold_out_1")])
 
+[sub_resource type="Resource" id="Condition_de_siempre"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"tito"
+amount = 4.0
+
+[sub_resource type="Resource" id="Line_tito_greet_de_siempre_1"]
+script = ExtResource("3_line")
+id = &"tito_greet_de_siempre_1"
+speaker_id = &"tito"
+text_es = "¡Mi mejor cliente! Bueno, el único que repite. Voy a poner tu foto en el portal, cuando tenga portal."
+text_en = "My best customer! Well, the only one who comes back. I'll hang your photo in my doorway, once I have a doorway."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tito_greet_de_siempre_2"]
+script = ExtResource("3_line")
+id = &"tito_greet_de_siempre_2"
+speaker_id = &"tito"
+text_es = "Pa' los clientes fijos hay sonrisa, no rebaja. La rebaja va con regalo, como siempre."
+text_en = "Regulars get a smile, not a discount. The discount comes with a gift, as always."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_de_siempre"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_de_siempre_1"), SubResource("Line_tito_greet_de_siempre_2")])
+
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"tito"
+
+[sub_resource type="Resource" id="Line_tito_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"tito_greet_otra_vez_1"
+speaker_id = &"tito"
+text_es = "¡Epa! Yo a ti te conozco. ¿Aquello que te llevaste salió bueno? No me digas: aquí no hay devoluciones."
+text_en = "Hey! I know you. That thing you took, was it any good? Don't tell me: no returns here."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tito_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"tito_greet_otra_vez_2"
+speaker_id = &"tito"
+text_es = "El precio, eso sí, es de desconocido: cada viaje se empieza de cero. Regálame algo y se me refresca la memoria."
+text_en = "The price, mind you, is a stranger's: every trip starts from zero. Give me something and my memory comes back."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_otra_vez_1"), SubResource("Line_tito_greet_otra_vez_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tito"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
 id = &"tito_talk"

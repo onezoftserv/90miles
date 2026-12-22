@@ -181,7 +181,7 @@ The creature cues' tuning SHALL map noise sources to one-shot sounds of the stan
 - **THEN** the first client plays `botija_note` once and the second plays nothing; a noise with an unmapped source (the guamo's) reaches neither client
 
 ### Requirement: Sounds are data
-Every sound the game plays SHALL be listed by id in one sound bank content file, with its audio file, bus (Efectos or Ambiente), level, loop flag, random pitch spread and shortest repeat interval. The cue thresholds (motor swell, low thirst, thunder interval) SHALL live in the same file. Every id SHALL resolve to a tracked audio file, and every loop's file SHALL loop. Adding, replacing or retuning a sound SHALL edit only content data and the credits, never a script.
+Every sound the game plays SHALL be listed by id in one sound bank content file, with its audio file, bus (Efectos, Ambiente or Música), level, loop flag, random pitch spread and shortest repeat interval. The cue thresholds (motor swell, low thirst, thunder interval) SHALL live in the same file. Every id SHALL resolve to a tracked audio file, and every loop's file SHALL loop. Adding, replacing or retuning a sound SHALL edit only content data and the credits, never a script.
 
 #### Scenario: Every id resolves
 - **WHEN** the verification checks run
@@ -369,7 +369,7 @@ Every loop SHALL stop when its run ends, however it ends: death, the run summary
 - **THEN** no loop is playing
 
 ### Requirement: Volume level
-Each install SHALL keep a volume level that scales every sound. It lasts across launches and is never synced to other players. A malformed stored value SHALL fall back to the default. Setting the level to 0 silences the game and changes nothing else. With exactly 1 player (solo, offline) it applies the same way.
+Each install SHALL keep a volume level that scales every sound and, under it, one for the music (scores, songs and radios), one for the ambience (sea, wind, rain, places) and one for the effects, each 0 to 100 % in steps of 10 and whole on a fresh install. Warnings that loop (a patrol motor, the drone) are effects, so lowering the ambience or the music never hides them. It lasts across launches and is never synced to other players. A malformed stored value SHALL fall back to the default. Setting the level to 0 silences the game and changes nothing else. With exactly 1 player (solo, offline) it applies the same way.
 
 #### Scenario: Default level on a fresh install
 - **GIVEN** a fresh install with no settings file
@@ -380,6 +380,11 @@ Each install SHALL keep a volume level that scales every sound. It lasts across 
 - **GIVEN** a player who sets the volume to 30 %
 - **WHEN** they quit and launch the game again
 - **THEN** the volume is 30 %
+
+#### Scenario: Only the music
+- **GIVEN** exactly 1 player, offline, who sets the music to 0 %
+- **WHEN** a run is played
+- **THEN** no score, song or radio is heard, the sea and every effect sound as before, and it is so at the next launch
 
 ### Requirement: Generated sounds are reproducible and credited
 Every generated sound file SHALL come from the repository's own sound generator and its stored parameters, and running the generator again SHALL rebuild the same files. Every shipped sound file SHALL be listed with its origin in the asset credits and in its folder's licence file.
@@ -463,12 +468,12 @@ While a boss's bar shows for this peer's player, the boss stem SHALL play and th
 - **THEN** the boss stem is at its level and the danger stem at 0; with the tiger 40 tiles away the boss stem is at 0
 
 ### Requirement: Effects duck the beds
-The Ambiente bus SHALL carry a compressor keyed to the Efectos bus, so loud effects press the beds and music down for a moment.
+The Ambiente and Música buses SHALL each carry a compressor keyed to the Efectos bus, so loud effects press the beds and music down for a moment.
 
 #### Scenario: The duck is there
 - **GIVEN** the game's buses
 - **WHEN** they are made
-- **THEN** the Ambiente bus has one compressor whose sidechain is Efectos
+- **THEN** the Ambiente and Música buses have one compressor each, whose sidechain is Efectos
 
 ### Requirement: Every sound sits in a mix tier
 Every sound of the sound bank SHALL be in exactly one tier of `tools/audio/mix.json` and play within the tier's tolerance of its target loudness (its file's loudest 50 ms window plus its bank level).
@@ -549,7 +554,7 @@ A moray SHALL play its bite sound, a jaw snap and a splash, as it sinks after a 
 - **THEN** its bite sound plays as it sinks
 
 ### Requirement: Music is data in the sound bank
-The music SHALL be loops in the sound bank on the ambience bus, rendered from a text score by a tool in `tools/audio/`, with a check that fails when a tracked file differs from a fresh render. Each Músico song SHALL name its loop in its own data, and the bank SHALL name the title's loop, a theme for each ending and a theme for a run with no ending.
+The music SHALL be loops in the sound bank on the music bus, rendered from a text score by a tool in `tools/audio/`, with a check that fails when a tracked file differs from a fresh render. Each Músico song SHALL name its loop in its own data, and the bank SHALL name the title's loop, a theme for each ending and a theme for a run with no ending.
 
 #### Scenario: A stale file
 - **GIVEN** a piece's score changed and its WAV was not rendered again
@@ -687,3 +692,24 @@ While the Miami fisherman's boat is on the sea of the crossing a peer rides, tha
 - **GIVEN** one offline player on a Strait with the fisherman's beat
 - **WHEN** he comes, tows and leaves
 - **THEN** his motor is heard from the west, then loudest, then from the east, then not at all
+
+### Requirement: Sounds have words
+Each sound in the bank SHALL carry the words that name what is heard, in Spanish and in English, of at most 15 letters, unless the screen already tells what it tells (a bed, a score, the player's own body and work, a menu). The verification checks SHALL fail for a sound that has no words and is not on their list of such sounds. The words SHALL name the sound and not its source when several sources share it.
+
+#### Scenario: A new sound with no words
+- **GIVEN** a sound added to the bank with no words
+- **WHEN** the verification checks run
+- **THEN** they fail and name it, until it gets its words or a place on the list
+
+### Requirement: The gamepad shakes with what happens to its player
+A sound in the bank MAY say how a gamepad shakes with it: its light and its heavy motor, 0 to 1, and for how long, at most 0.5 s and never for a loop. When such a sound plays on this peer and the last thing its player pressed was a gamepad, that gamepad SHALL shake so, less for a sound placed far off. No other gamepad shakes, none does while the player uses keys, and the volume changes nothing. It never changes the simulation.
+
+#### Scenario: A hit
+- **GIVEN** exactly 1 player, offline, with a gamepad in hand
+- **WHEN** a crab hits them
+- **THEN** that gamepad shakes for a moment, and more for a bigger blow
+
+#### Scenario: Keys in hand
+- **GIVEN** a gamepad plugged in and a player who uses the keyboard
+- **WHEN** they are hit
+- **THEN** the gamepad stays still
