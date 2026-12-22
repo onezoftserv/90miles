@@ -624,6 +624,14 @@ The bale SHALL be data. Its set piece (`set_pieces/the_bale.tres`): its name and
 - **WHEN** the content check runs
 - **THEN** it reports that POI
 
+### Requirement: Sound food only
+A `HAS_ITEM` condition and a `TAKE_ITEM` effect SHALL have a `sound_only` flag, off by default: on, units gone podrido are neither counted nor taken. The item tag `CATCH` marks the raw catch that salt keeps (raw fish, lobster, raw crab); it is appended after `SECRET`, so every saved tag keeps its number.
+
+#### Scenario: One player with a rotten and a sound stack
+- **GIVEN** one offline player with 1 podrido raw fish in one slot and 1 sound raw fish in another
+- **WHEN** a use with `sound_only` counts and takes 1 raw fish
+- **THEN** it counts 1 and takes the sound one
+
 ### Requirement: Who talks about a POI's sign
 `PoiData` SHALL have `sign_talk_npcs`, an array of NPC ids in order of preference, empty by default; `el_pilote.tres` names `tomas` and `ramon`, and no other POI names any. The content check SHALL report a POI that names one but has no sign read effects (its reading is never told to the host), a named NPC that does not exist, one whose dialogue has no `call_sign_<poi id>` state with lines, and a line of that state without its Spanish or its English text or spoken by anyone but that NPC or the player.
 
