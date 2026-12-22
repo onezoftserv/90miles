@@ -306,26 +306,6 @@
       "outline": "#000000"
     },
     {
-      "id": "mosquitos",
-      "size": [64, 16],
-      "cell": [16, 16],
-      "layers": [
-        {"hand": "mosquitos.png"}
-      ],
-      "rim": true,
-      "outline": "#000000"
-    },
-    {
-      "id": "jejenes",
-      "size": [64, 16],
-      "cell": [16, 16],
-      "layers": [
-        {"hand": "jejenes.png"}
-      ],
-      "rim": true,
-      "outline": "#000000"
-    },
-    {
       "id": "manzanillo_arbol",
       "size": [128, 32],
       "cell": [32, 32],

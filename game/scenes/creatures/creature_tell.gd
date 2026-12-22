@@ -2,8 +2,10 @@ class_name CreatureTell
 extends Node2D
 ## creature-tells ("Drawn windups", "Se cansan y se van"): the `Tell` child of creature.tscn, in
 ## `art_view`, on every peer. It reads its creature's synced `windup` and `state_id` and draws:
-## - the windup before a hit, timed by the host: a land creature raises two claws that redden and
-##   blink just before the bite; a water creature's fin rises, then dips as it lunges;
+## - the windup before a hit, timed by the host. A creature whose own body gives the warning
+##   (CreatureArtEntry.tell BODY, los-bichos-vivos) has only a small mark over its head, yellow then red,
+##   from its entry's `mark_from`; for any other, a land creature raises two claws that redden and
+##   blink just before the bite, and a water creature's fin rises, then dips as it lunges;
 ## - the give-up tell while the creature's state is `give_up`: three dots over it, one after the
 ##   other across the data's `give_up_s`, with the data's give-up sound once as it starts (only for a
 ##   creature on this peer's screen).
@@ -44,7 +46,11 @@ var give_ups: int = 0
 var sounds_played: int = 0
 ## True when the windup is drawn as a fin (a creature that never walks on land).
 var fin: bool = false
+## True when the creature's own body gives the warning, and whether its mark shows now.
+var by_body: bool = false
+var marked: bool = false
 
+var _head := Vector2(0.0, HEAD_Y)
 var _clock_s: float = 0.0
 var _give_up_s: float = 0.0
 
@@ -64,8 +70,9 @@ func step(delta: float) -> void:
 	if creature == null or creature.data == null:
 		return
 	_clock_s += delta
-	fin = not creature.data.domains.has(CreatureData.Domain.LAND)
+	fin = not creature.data.domains.has(CreatureData.Domain.LAND) and not creature.data.domains.has(CreatureData.Domain.AIR)
 	windup_shown = clampf(creature.windup, 0.0, 1.0)
+	_read_body(creature)
 	var now: bool = state_of(creature) == GIVE_UP_STATE
 	if now and not giving_up:
 		give_ups += 1
@@ -104,14 +111,32 @@ func dots() -> int:
 
 ## How high the fin stands now, in pixels: it rises through the windup and dips at its end.
 func fin_height() -> float:
-	if windup_shown < BLINK_FROM:
-		return FIN_MAX_PX * windup_shown / BLINK_FROM
-	return FIN_MAX_PX * (1.0 - (windup_shown - BLINK_FROM) / (1.0 - BLINK_FROM) * 0.6)
+	return FIN_MAX_PX * rise_share(windup_shown)
+
+
+## How much of its rise a fin (or a back, los-bichos-vivos) has made at `windup`, 0 to 1.
+static func rise_share(windup: float) -> float:
+	if windup < BLINK_FROM:
+		return windup / BLINK_FROM
+	return 1.0 - (windup - BLINK_FROM) / (1.0 - BLINK_FROM) * 0.6
+
+
+# Where the drawn head is, and whether its body gives the warning (los-bichos-vivos).
+func _read_body(creature: Creature) -> void:
+	var look := creature.get_node_or_null(^"Look") as CreatureLook
+	var entry: CreatureArtEntry = look.art.entry(creature.data.id) if look != null and look.art != null and creature.data.sprite_frames != null else null
+	by_body = entry != null and entry.tell == CreatureArtEntry.Tell.BODY
+	marked = by_body and windup_shown > 0.0 and windup_shown >= entry.mark_from
+	position = Vector2(0.0, SORT_PX) + CreatureLook.offset_of(creature)
+	_head = Vector2(0.0, entry.foot_px - entry.head_px - 2.0 if by_body else HEAD_Y)
 
 
 func _draw() -> void:
-	var top := Vector2(0.0, HEAD_Y - SORT_PX)
-	if windup_shown > 0.0:
+	var top := _head - Vector2(0.0, SORT_PX)
+	if by_body:
+		if marked:
+			_draw_mark(top)
+	elif windup_shown > 0.0:
 		if fin:
 			_draw_fin(top)
 		else:
@@ -121,6 +146,14 @@ func _draw() -> void:
 			var at := top + Vector2((index - 1) * DOT_GAP_PX, 0.0)
 			draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
 			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), DOT)
+
+
+# A small mark over the head: a bar and a dot, yellow, red from the last part on, blinking white.
+func _draw_mark(top: Vector2) -> void:
+	var colour: Color = BLINK if blinking() and not HurtCues.reduce_flashes else (DANGER if windup_shown >= BLINK_FROM else CALM)
+	draw_rect(Rect2(top + Vector2(-1.5, -7.0), Vector2(3.0, 7.0)), OUTLINE)
+	draw_rect(Rect2(top + Vector2(-0.5, -6.0), Vector2(1.0, 3.0)), colour)
+	draw_rect(Rect2(top + Vector2(-0.5, -2.0), Vector2(1.0, 1.0)), colour)
 
 
 # Two claws lifting over the creature: yellow, then red, blinking white before the bite.

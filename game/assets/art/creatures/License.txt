@@ -99,3 +99,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: agujon.png, alacran.png, boa.png, cachalote.png, cocodrilo.png, cornuda.png, dolphin_pod.png, el_tigre.png, el_viejo.png, erizos.png, fisherman_dog.png, hormigas.png, hutia.png, iguana.png, morena.png, pajarito.png, pajaro_bobo.png, pelican.png, perro_jibaro.png, picua.png, rabihorcado.png, rata.png, raya.png, reef_shark.png, remora.png, serpiente.png, stray_dog.png, tiburon_toro.png and the _frames.tres of each: the twenty-eight animals redrawn on 2026-12-22 at one size beside a person, each painted by tools/art/beasts.py from its outline, its colours and its pose, in master palette colours with a black edge. The four sharks, the whale and the crocodiles are drawn whole, the part under the water line included; the game shows that part through the water
+
+Work: 90 Millas animals' beats (los-bichos-vivos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: land_crab_tell.png (the land crab's warning and pinch in five 16x16 frames: low, its claws up, its claws wide open, the claw out and the claw shut); beach_crab.png (the small crab of the beaches in ten 8x8 frames: standing, a claw up, four of its walk and four going into the sand); mosquitos.png and jejenes.png (the two clouds in six 16x16 frames each: every insect going round a short curve of its own, and packed together on whoever it bites); beach_crab_frames.tres, mosquitos_frames.tres and jejenes_frames.tres. Drawn by tools/art/beats.py from tools/art/beats.txt

@@ -80,6 +80,7 @@ func step(delta: float) -> void:
 	var creature := get_parent() as Creature
 	if creature == null or creature.data == null:
 		return
+	position = CreatureLook.offset_of(creature)
 	var data: CreatureData = creature.data
 	var plain: bool = data.stir == null and data.drawn_shape.is_empty() and not creature.asleep and creature.voice_serial == 0 and _serial <= 0
 	_clock_s += delta

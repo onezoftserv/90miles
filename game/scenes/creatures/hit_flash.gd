@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 		var beside := creature.get_parent() as Node2D
 		if _has_seen and serial > _seen and beside != null and creature is Node2D:
 			var spark := HitSpark.new(_side)
-			spark.position += (creature as Node2D).position
+			spark.position += (creature as Node2D).position + CreatureLook.offset_of(creature)
 			beside.add_child(spark)
 			_side = -_side
 		_seen = serial

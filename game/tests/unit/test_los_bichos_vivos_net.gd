@@ -1,0 +1,146 @@
+extends GutTest
+## los-bichos-vivos for a host and a client over ENet on localhost (NetHarness): an animal, a companion and a soldier
+## whose places come ten times a second glide on the client's screen while their nodes keep the synced
+## places, the host draws them where they are, and the client sees a killed animal fall too.
+
+const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]
+const TIMEOUT_S: float = 6.0
+const SPEED_PX_S: float = 80.0
+
+# Reads what is drawn after every node drew itself: a synced place comes just before that.
+class Probe:
+	extends Node
+
+	var real: Node2D
+	var copy: Node2D
+	var drawn: Callable
+	var clock_s: float = 0.0
+	## The most the drawing went in one frame past what twice the body's speed allows, the longest it stood
+	## still, the most it was behind, and the longest hop of the synced place.
+	var leap_px: float = 0.0
+	var still_s: float = 0.0
+	var behind_px: float = 0.0
+	var hop_px: float = 0.0
+	var _was: float = NAN
+	var _raw: float = NAN
+	var _still_s: float = 0.0
+
+	func _init() -> void:
+		process_priority = 1000
+
+	func _process(delta: float) -> void:
+		var now: float = drawn.call()
+		var raw: float = copy.global_position.x
+		clock_s += delta
+		if clock_s > 0.4:
+			hop_px = maxf(hop_px, raw - _raw)
+			leap_px = maxf(leap_px, now - _was - SPEED_PX_S * 2.0 * delta)
+			_still_s = _still_s + delta if now == _was else 0.0
+			still_s = maxf(still_s, _still_s)
+			behind_px = maxf(behind_px, absf(now - raw))
+		_was = now
+		_raw = raw
+		real.position.x += SPEED_PX_S * delta
+
+
+var net: NetHarness
+
+
+func before_each() -> void:
+	net = NetHarness.new(self)
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+
+
+func after_each() -> void:
+	net.teardown()
+	WeatherManager.stop()
+
+
+func _flat(session: CoopSession) -> void:
+	session.spawn_points = SPAWNS.duplicate()
+
+
+# Walks `real` right at SPEED_PX_S for a second and a half and checks what `drawn` says the client drew.
+func _walks(real: Node2D, copy: Node2D, who: String, drawn: Callable) -> void:
+	var probe := Probe.new()
+	probe.real = real
+	probe.copy = copy
+	probe.drawn = drawn
+	add_child_autofree(probe)
+	await wait_seconds(1.5)
+	probe.set_process(false)
+	assert_gt(probe.hop_px, 5.0, "%s: its synced place hops" % who)
+	assert_lte(probe.leap_px, 1.0, "%s: its drawing goes a pixel at a time" % who)
+	assert_lt(probe.still_s, 0.08, "%s: nor stands still between two" % who)
+	assert_lt(probe.behind_px, 16.0, "%s: and is never far behind" % who)
+
+
+func test_an_animal_glides_on_the_clients_screen_and_is_seen_to_die_there() -> void:
+	var host := net.add_host(_flat)
+	var client := await net.join(_flat)
+	assert_not_null(client)
+	if client == null:
+		return
+	var data := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
+	var crab := host.spawn_creature(data, Vector2(60.0, 120.0))
+	crab.set_physics_process(false)
+	crab.facing = Vector2.RIGHT
+	assert_true(await wait_until(func() -> bool: return client.entities.get_node_or_null(NodePath(String(crab.name))) != null, TIMEOUT_S))
+	var copy := client.entities.get_node(NodePath(String(crab.name))) as Creature
+	var look := copy.get_node(^"Look") as CreatureLook
+	await wait_process_frames(4)
+	await _walks(crab, copy, "the crab", func() -> float: return look.global_position.x)
+	assert_eq(look.sprite.animation, &"move")
+	assert_eq((crab.get_node(^"Look") as CreatureLook).position, Vector2.ZERO, "the host draws it where it is")
+	assert_eq((crab.get_node(^"Look") as CreatureLook).motion.pace.phase, look.motion.pace.phase, "in the same time on both")
+	var world := CreatureWorld.new()
+	world.record = host.run_record
+	crab.world = world
+	assert_true(crab.struck(500.0, host.body(CoopSession.HOST_ID)))
+	var seen := func() -> bool:
+		for node: Node in client.entities.get_children():
+			if node is FallenLook and (node as FallenLook).id == &"land_crab":
+				return true
+		return false
+	assert_true(await wait_until(seen, TIMEOUT_S), "the client sees it fall")
+	assert_true(await wait_until(func() -> bool: return not seen.call(), TIMEOUT_S), "and lie no longer than it should")
+
+
+func test_a_companion_glides_on_the_clients_screen() -> void:
+	var host := net.add_host(_flat)
+	var client := await net.join(_flat)
+	assert_not_null(client)
+	if client == null:
+		return
+	var papo := host.spawn_companion(&"papo", Vector2(60.0, 120.0))
+	assert_not_null(papo)
+	assert_true(await wait_until(func() -> bool: return client.entities.get_node_or_null(NodePath(String(papo.name))) != null, TIMEOUT_S))
+	var copy := client.entities.get_node(NodePath(String(papo.name))) as CompanionBody
+	await wait_process_frames(4)
+	assert_null(papo.get_node_or_null(NodePath(String(GlideParts.NODE_NAME))), "the host needs none")
+	await _walks(papo, copy, "the companion", func() -> float: return copy.sprite.global_position.x)
+
+
+func test_a_soldier_glides_on_the_clients_screen() -> void:
+	var host := net.add_host(_flat)
+	var client := await net.join(_flat)
+	assert_not_null(client)
+	if client == null:
+		return
+	var soldier_data: CreatureData = null
+	for id: StringName in GameState.content.list_ids(&"creatures"):
+		var data := GameState.content.get_entry(&"creatures", id) as CreatureData
+		if data.behavior == CreatureData.Behavior.SEARCH_CAPTURE:
+			soldier_data = data
+			break
+	assert_not_null(soldier_data)
+	var soldier := host.spawn_creature(soldier_data, Vector2(60.0, 120.0))
+	soldier.set_physics_process(false)
+	assert_true(await wait_until(func() -> bool: return client.entities.get_node_or_null(NodePath(String(soldier.name))) != null, TIMEOUT_S))
+	var copy := client.entities.get_node(NodePath(String(soldier.name))) as Creature
+	var look := copy.get_node(^"SquadLook") as SquadLook
+	await wait_process_frames(4)
+	await _walks(soldier, copy, "the soldier", func() -> float: return look.global_position.x)
+	assert_eq(look.pose, PlayerPose.Pose.WALK)
+	assert_eq((soldier.get_node(^"SquadLook") as SquadLook).position, Vector2.ZERO)

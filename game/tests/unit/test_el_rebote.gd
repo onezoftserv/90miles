@@ -128,27 +128,37 @@ func test_a_drink_nods_the_body() -> void:
 
 # --- creatures (CreatureRig: no session, the offline case) ---------------------------------------
 
-func test_a_creature_crouches_in_its_windup_lunges_on_release_and_squashes_when_struck() -> void:
+func test_a_creature_crouches_in_its_windup_lunges_on_release_and_recoils_when_struck_in_whole_pixels() -> void:
+	# los-bichos-vivos: an animal's picture is never squeezed or stretched. Its beats are whole pixels of its
+	# place and of its legs in the ground, and a one-pixel outline stays one pixel.
 	var rig := CreatureRig.make(self)
-	var crab := rig.creature(&"raid_crab", Vector2i(3, 10))
-	var look := crab.get_node(^"Look") as CreatureLook
+	var rat := rig.creature(&"rata", Vector2i(3, 10))
+	var player := rig.player(Vector2i(4, 10))
+	var look := rat.get_node(^"Look") as CreatureLook
 	look.step(FRAME)
-	var rest_y: float = look.sprite.position.y
-	assert_eq(look.sprite.scale, Vector2.ONE, "at rest, its own size")
-	crab.windup = 0.9
+	var rest: Vector2 = look.sprite.position
+	rat.windup = 0.6
 	look.step(FRAME)
-	assert_lt(look.sprite.scale.y, 1.0, "crouched in the windup")
-	crab.windup = 0.0
-	look.step(FRAME)
-	assert_gt(look.sprite.scale.y, 1.0, "stretched as the strike goes")
+	assert_gt(look.sprite.position.y, rest.y, "crouched in the windup")
+	assert_lt(look.position.x, 0.0, "and drawn back, away from the player at its right")
+	rat.windup = 0.0
+	for i: int in 4:
+		look.step(FRAME)
+		assert_eq(look.sprite.scale, Vector2.ONE)
+	assert_gt(look.position.x, 3.0, "it lunges at the player as the strike goes")
 	for i: int in 60:
 		look.step(FRAME)
-	assert_almost_eq(look.sprite.scale.y, 1.0, 0.01, "settled")
-	assert_eq(look.sprite.position.y, rest_y, "back on its feet line")
-	crab.hit_serial += 1
+	assert_eq(look.position, Vector2.ZERO, "back on its place")
+	assert_eq(look.sprite.position, rest, "and on its feet line")
+	rat.hit_serial += 1
 	look.step(FRAME)
-	assert_lt(look.sprite.scale.y, 1.0, "a blow squashes it")
-
+	assert_eq(look.position, Vector2(-3.0, 0.0), "a blow pushes it three pixels away from the player")
+	assert_eq(look.sprite.scale, Vector2.ONE)
+	for i: int in 20:
+		look.step(FRAME)
+	assert_eq(look.position, Vector2.ZERO)
+	assert_eq(rat.position, CreatureRig.center(Vector2i(3, 10)), "drawing only")
+	assert_eq(player.meters.health, 100.0)
 
 func test_a_swing_lunges_the_body() -> void:
 	var body := _spawn()

@@ -1918,7 +1918,8 @@ func draw_kill(at: Vector2, id: String = "") -> void:
 	if not at.is_finite():
 		return
 	var puff := DeathPuff.new()
-	puff.stand(entities, at, StringName(id))
+	# los-bichos-vivos: an animal that is seen to fall raises its own dust as it lands.
+	puff.quiet = FallenLook.lay(entities, at, StringName(id)) != null
 	add_child(puff)
 	puff.global_position = at
 	# The host counted it where it died. A client counts only a kind it knows.

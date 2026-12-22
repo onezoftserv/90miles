@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/creatures/beach_crab.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Cell_stand"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_claw"]
+atlas = ExtResource("1_sheet")
+region = Rect2(8, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_out"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_up"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_in"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_up2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(40, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_dig"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_half"]
+atlas = ExtResource("1_sheet")
+region = Rect2(56, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_eyes"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="Cell_hole"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 0, 8, 8)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 8.0,
+"texture": SubResource("Cell_stand")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_claw")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Cell_out")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_up")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_in")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_up2")
+}],
+"loop": true,
+"name": &"move",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Cell_dig")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_half")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_eyes")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_hole")
+}],
+"loop": false,
+"name": &"burrow",
+"speed": 10.0
+}]

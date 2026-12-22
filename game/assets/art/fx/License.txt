@@ -45,3 +45,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: hands.png (40x40 cells round their middle: a blade's sweep and a spear's and a fist's thrust, struck to the right and down the screen, 2 frames each; the spear lying; the fishing float riding, dipped and under; the bare hook; a ring of ripples; a splash; the cast net gathered, opening, open, sunk under its floats and drawn in) and its hands_frames.tres. Drawn by tools/art/hands.py from tools/art/hands.txt
+
+Work: 90 Millas what an animal leaves (los-bichos-vivos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: beast_fx.png (four rows of four 24x16 frames: a puff of dust, a splash, a ring on the water and the dust of a skid) and beast_fx_frames.tres. Drawn by tools/art/beats.py

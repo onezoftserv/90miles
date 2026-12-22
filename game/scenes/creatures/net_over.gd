@@ -19,6 +19,8 @@ func _init() -> void:
 func _process(_delta: float) -> void:
 	var creature := get_parent()
 	var shown: bool = is_instance_valid(creature) and creature.get(&"tangled") == true
+	if shown:
+		position = CreatureLook.offset_of(creature)
 	if shown != visible:
 		visible = shown
 		queue_redraw()
