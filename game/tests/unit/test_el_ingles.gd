@@ -64,7 +64,7 @@ func _script_texts() -> PackedStringArray:
 		LoVisto.WAY_ONCE, SummaryScreen.BOAT_NOTE, SummaryScreen.BOAT_TEXT, LobbyScreen.READING_TAG,
 		RunPrize.LANDED_AS, RunPrize.LANDED_LEFT, RunPrize.LANDED_LEFT_ONE, RunPrize.LANDED_LEFT_NONE,
 		SummaryScreen.CUT_NOTE, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS,
-		PauseMenu.ABANDON_LINE_DEAD,
+		PauseMenu.ABANDON_LINE_DEAD, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")

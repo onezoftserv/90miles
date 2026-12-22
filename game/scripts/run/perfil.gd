@@ -684,6 +684,12 @@ func keep_run(landed: bool, islands_reached: int, stayed: bool = false) -> int:
 	return experiencia_level
 
 
+## otra-vez-de-este-lado: the landings this install's player lived to see. `landings` also counts the ones
+## their party made without them, which the log tells apart.
+func landings_seen() -> int:
+	return maxi(landings - run_log.filter(func(entry: Dictionary) -> bool: return entry["landed"] and entry["end"] != "").size(), 0)
+
+
 ## hasta-donde-llegaste: a run got `mile` miles from Cuba (below 0: not told). Returns the best before it.
 ## Does not save.
 func keep_mile(mile: int) -> int:

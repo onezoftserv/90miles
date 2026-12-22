@@ -880,6 +880,9 @@ msgstr "Press the key for: %s"
 msgid "Pulsa para seguir"
 msgstr "Press to continue"
 
+msgid "Pulsa para seguir · %s: al resumen"
+msgstr "Press to go on · %s: to the summary"
+
 msgid "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 msgstr "Experience points: +%d (you have %d). Spend them in Recuerdos."
 

@@ -433,6 +433,81 @@ state = &"landing"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landing_1"), SubResource("Line_libreta_landing_2"), SubResource("Line_libreta_landing_3"), SubResource("Line_libreta_landing_4")])
 
+[sub_resource type="Resource" id="Line_libreta_landed_again_1"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_again_1"
+speaker_id = &"player"
+text_es = "Segunda vez que llego. Mami no gritó: preguntó qué se me había quedao pa' tener que volver."
+text_en = "Second time I make it. Mami didn't scream: she asked what I'd left behind that I had to go back for."
+
+[sub_resource type="Resource" id="Line_libreta_landed_again_2"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_again_2"
+speaker_id = &"player"
+text_es = "Tercera vez. En la gasolinera ya ni pregunto: me dan el teléfono marcao."
+text_en = "Third time. At the gas station I don't even ask: they hand me the phone already dialed."
+
+[sub_resource type="Resource" id="Line_libreta_landed_again_3"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_again_3"
+speaker_id = &"player"
+text_es = "Cuarta vez. El de la gasolinera me guarda un café. Aguao, pero me lo guarda."
+text_en = "Fourth time. The gas station guy saves me a coffee. Watery, but he saves it."
+
+[sub_resource type="Resource" id="Line_libreta_landed_again_4"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_again_4"
+speaker_id = &"player"
+text_es = "Quinta vez. En la oficina de los papeles me saludan por mi nombre y me mandan pa'l final de la cola."
+text_en = "Fifth time. At the papers office they greet me by name and send me to the back of the line."
+
+[sub_resource type="Resource" id="Line_libreta_landed_again_5"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_again_5"
+speaker_id = &"player"
+text_es = "Sexta vez. Un pelícano me vio salir del agua y ni se movió: ya soy del barrio."
+text_en = "Sixth time. A pelican watched me come out of the water and didn't budge: I'm from the neighborhood now."
+
+[sub_resource type="Resource" id="State_landed_again"]
+script = ExtResource("2_ds")
+state = &"landed_again"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landed_again_1"), SubResource("Line_libreta_landed_again_2"), SubResource("Line_libreta_landed_again_3"), SubResource("Line_libreta_landed_again_4"), SubResource("Line_libreta_landed_again_5")])
+
+[sub_resource type="Resource" id="Line_libreta_landed_often_1"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_often_1"
+speaker_id = &"player"
+text_es = "Otra vez de este lado. Si dieran millas de viajero frecuente, la próxima iba en avión."
+text_en = "On this side again. If they gave frequent flyer miles for this, next time I'd take the plane."
+
+[sub_resource type="Resource" id="Line_libreta_landed_often_2"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_often_2"
+speaker_id = &"player"
+text_es = "Otra vez de este lado. El mar ya me conoce, y me sigue cobrando el pasaje completo."
+text_en = "On this side again. The sea knows me by now, and still charges me full fare."
+
+[sub_resource type="Resource" id="Line_libreta_landed_often_3"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_often_3"
+speaker_id = &"player"
+text_es = "Otra vez de este lado. Mami ya ni llora: me lee la lista de los mandaos."
+text_en = "On this side again. Mami doesn't even cry anymore: she reads me the shopping list."
+
+[sub_resource type="Resource" id="Line_libreta_landed_often_4"]
+script = ExtResource("3_dl")
+id = &"libreta_landed_often_4"
+speaker_id = &"player"
+text_es = "Otra vez de este lado. Me preguntaron si vengo de visita y no supe qué decir."
+text_en = "On this side again. They asked if I'm here on a visit and I didn't know what to say."
+
+[sub_resource type="Resource" id="State_landed_often"]
+script = ExtResource("2_ds")
+state = &"landed_often"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landed_often_1"), SubResource("Line_libreta_landed_often_2"), SubResource("Line_libreta_landed_often_3"), SubResource("Line_libreta_landed_often_4")])
+
 [sub_resource type="Resource" id="Line_libreta_left_note_1"]
 script = ExtResource("3_dl")
 id = &"libreta_left_note_1"
@@ -465,5 +540,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_left_default_1")])
 script = ExtResource("1_dd")
 name_es = "La libreta"
 kind = 1
-states = Array[ExtResource("2_ds")]([SubResource("State_promise"), SubResource("State_promise_kept"), SubResource("State_stop_2"), SubResource("State_stop_3"), SubResource("State_stop_4"), SubResource("State_stop_5"), SubResource("State_stop_6"), SubResource("State_other"), SubResource("State_night"), SubResource("State_worn"), SubResource("State_mourning"), SubResource("State_landing"), SubResource("State_left_note"), SubResource("State_left_default")])
+states = Array[ExtResource("2_ds")]([SubResource("State_promise"), SubResource("State_promise_kept"), SubResource("State_stop_2"), SubResource("State_stop_3"), SubResource("State_stop_4"), SubResource("State_stop_5"), SubResource("State_stop_6"), SubResource("State_other"), SubResource("State_night"), SubResource("State_worn"), SubResource("State_mourning"), SubResource("State_landing"), SubResource("State_landed_again"), SubResource("State_landed_often"), SubResource("State_left_note"), SubResource("State_left_default")])
 id = &"libreta_lines"

@@ -86,6 +86,9 @@ var libreta: Array[Dictionary] = []
 ## After a landing this peer lived through: the line written on land, then the promise's answer
 ## (a page with an empty header). Empty otherwise.
 var landing: Array[Dictionary] = []
+## otra-vez-de-este-lado: what this peer writes on landing again, before the libreta is read back; empty on a
+## first landing.
+var again: Array[Dictionary] = []
 ## Whether the landing card plays for this peer before the summary shows.
 var ending: bool = false
 ## el-estrecho: the run's ending (DataEnums.Ending, or EndingScene.NONE) and its handwritten scene as
@@ -171,6 +174,11 @@ func prize_names(kind: RunPrize.Kind) -> Array[String]:
 		if prize.kind == kind:
 			names.append(prize.thing)
 	return names
+
+
+## otra-vez-de-este-lado: whether this peer had read the ending's scene in a run before.
+func ending_known() -> bool:
+	return not ending_name.is_empty() and not ending_new
 
 
 ## Whether an ending's scene plays for this peer: a landing it lived through, or one of the endings

@@ -15,6 +15,10 @@ const PROMISE: StringName = &"promise"
 ## The line that answers a promise on landing: the same position as the promise in its pool.
 const PROMISE_KEPT: StringName = &"promise_kept"
 const LANDING: StringName = &"landing"
+## otra-vez-de-este-lado: what a player writes who has landed before: a line for each time from the second on,
+## in order, then the others in turn.
+const LANDED_AGAIN: StringName = &"landed_again"
+const LANDED_OFTEN: StringName = &"landed_often"
 ## Arrival lines that answer what the peer already knows; each kind is told apart in `facts`.
 const MOURNING: StringName = &"mourning"
 const WORN: StringName = &"worn"
@@ -163,6 +167,18 @@ func write_landing(day: int) -> Dictionary:
 		if line != null:
 			landing = _entry(0, day, Journey.total_miles(), line)
 	return landing
+
+
+## otra-vez-de-este-lado: the line of this player's landing number `nth` (1: the first ever, which has none).
+static func landed_again(from: DeathLines, nth: int) -> DialogueLineData:
+	var at: int = nth - 2
+	var numbered: Array[DialogueLineData] = from.pool(LANDED_AGAIN)
+	if at < 0:
+		return null
+	if at < numbered.size():
+		return numbered[at]
+	var often: Array[DialogueLineData] = from.pool(LANDED_OFTEN)
+	return often[(at - numbered.size()) % often.size()] if not often.is_empty() else null
 
 
 func landed() -> bool:

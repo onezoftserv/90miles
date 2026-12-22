@@ -238,6 +238,10 @@ func close_run(summary: RunSummary) -> void:
 		summary.libreta.append(_page(entry, locale))
 	if kept.landed():
 		summary.ending = true
+		# otra-vez-de-este-lado: this landing is not counted yet.
+		var again := Libreta.landed_again(kept.lines, perfil.landings_seen() + 1)
+		if again != null:
+			summary.again.append({"header": "", "text": DeathLines.text(again, locale)})
 		summary.landing.append(_page(kept.landing, locale))
 		var answer := kept.promise_kept()
 		if answer != null:

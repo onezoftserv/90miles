@@ -462,7 +462,7 @@ func libreta_lines() -> Array[String]:
 
 # Under the players: "La libreta", then each page's header and line. Nothing for an empty libreta.
 func _show_libreta(shown: RunSummary) -> void:
-	var pages: Array[Dictionary] = shown.libreta + shown.landing
+	var pages: Array[Dictionary] = shown.again + shown.libreta + shown.landing
 	if pages.is_empty():
 		return
 	var box := VBoxContainer.new()
@@ -597,8 +597,9 @@ func _play_ending(shown: RunSummary) -> void:
 	var picture: EndingPicture = picture_for(shown)
 	var scene_pages: int = shown.ending_pages.size() if picture != null else 0
 	# el-estrecho: the ending's scene first; a landing then reads the libreta back.
+	ending.known = shown.ending_known()
 	if shown.ending:
-		ending.play(shown.ending_pages + shown.libreta + shown.landing, scene_pages, picture)
+		ending.play(shown.ending_pages + shown.again + shown.libreta + shown.landing, scene_pages, picture)
 	else:
 		ending.play(shown.ending_pages, scene_pages, picture)
 
