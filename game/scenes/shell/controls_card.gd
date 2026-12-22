@@ -239,7 +239,7 @@ static func key_word(physical: Key) -> String:
 	return InputLabels.key_label(physical)
 
 
-## Whether the body font (the theme's default, Press Start 2P) draws `glyph`.
+## Whether the body font (the theme's default) draws `glyph`.
 static func body_font_has(glyph: String) -> bool:
 	var theme: Theme = ThemeDB.get_project_theme()
 	var font: Font = theme.default_font if theme != null else null

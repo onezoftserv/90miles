@@ -87,7 +87,7 @@ static func is_unaware(creature: Creature) -> bool:
 		return true
 	if creature.brain == null:
 		return true
-	return creature.brain.chase_target == null and creature.windup <= 0.0
+	return not creature.brain.is_after_someone() and creature.windup <= 0.0
 
 
 ## The damage `body`'s swing with `weapon` does to `creature`.

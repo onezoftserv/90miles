@@ -4,7 +4,8 @@ the tier tools/audio/mix.json puts it in.
 A sound's loudness is its file's loudest `window_s` window (RMS, dBFS) plus its bank volume_db. A
 sound out of its tier's tolerance fails --check; --apply rewrites its volume_db in the bank so it
 sits on the target (rounded to 0.5 dB). Every bank id must be in exactly one tier. Standard library
-only; reads WAVs as 16-bit PCM.
+only; reads WAVs as 16-bit PCM. The music is Ogg Vorbis (la-banda), which the standard library cannot
+read: its loudness was measured when music.py rendered it and is in music_lock.json, which names the very file.
 
 el-volumen: the peak alone lets a long sound outshout a short one of the same tier (a two-second
 wash and a 0.2 s click can share a peak, but the ear hears the wash as far louder). So a sound's
@@ -28,6 +29,7 @@ ROOT = HERE.parent.parent
 GAME = ROOT / "game"
 BANK = GAME / "resources" / "sound_bank.tres"
 MIX = HERE / "mix.json"
+MUSIC_LOCK = HERE / "music_lock.json"
 
 
 def load_mix(path=MIX):
@@ -48,7 +50,18 @@ def bank_entries(text):
     return found
 
 
+def _locked(path, key):
+    """What music.py measured of an Ogg file when it rendered it."""
+    with open(MUSIC_LOCK, encoding="utf-8") as handle:
+        entry = json.load(handle)["pieces"].get(pathlib.Path(path).stem)
+    if entry is None:
+        raise ValueError(f"{path} is not in {MUSIC_LOCK.name}: run python tools/audio/music.py")
+    return entry[key]
+
+
 def loudest_window_db(path, window_s):
+    if str(path).endswith(".ogg"):
+        return _locked(path, "loudest_db")
     with wave.open(str(path)) as handle:
         rate = handle.getframerate()
         channels = handle.getnchannels()
@@ -65,6 +78,8 @@ def loudest_window_db(path, window_s):
 def sustain_db(path, window_s):
     """The loudest `window_s` window's RMS in dBFS, every window `window_s` long (silence past the
     end), stepped a quarter window at a time."""
+    if str(path).endswith(".ogg"):
+        return _locked(path, "held_db")
     with wave.open(str(path)) as handle:
         rate = handle.getframerate()
         channels = handle.getnchannels()

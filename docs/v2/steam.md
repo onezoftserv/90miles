@@ -1,0 +1,324 @@
+# v2: playing through Steam
+
+Plan of 2026-12-22. Nothing here is built, no account was opened and nothing was paid. Each part, except change 0, becomes an OpenSpec change when v2 starts (after v1 on Windows and 1.5 on Android). It replaces "Deferred to the Steam change (v2)" in the design of `net-platform-seam` and answers its questions Q3 to Q7. Score tables are planned with the daily in `docs/v2/daily-seeds-challenges.md`; the two plans agree.
+
+**In short.** Steam solves the worst part of playing together: today the friend in another house needs an address and an open port in the host's router. On Steam the host presses "Invitar amigos" and the friend accepts. No router, no address, no server of ours. It costs $100 once and nothing a month, and Valve keeps about 30% of each sale. Phones cannot be Steam players, so the host can also open a second way in, by address, beside the first. One small thing should change before v1 goes out, because the copies already handed out can never learn it: which versions of the game may play together ("What v1 has to change"). It goes in v1 unless the owner says no.
+
+| | What it brings | Verdict |
+| --- | --- | --- |
+| **Invitations and Steam's own network** | A friend in any house joins with one press | The reason to do it |
+| **Two ways into the same party** | Steam friends by invitation, a phone or a copy from elsewhere by address | Yes. Tried with two address doors in a throwaway copy; Steam's own door is still to try, and if it fails the host picks one way at a time |
+| **Achievements** | About 25, all possible alone, most of them granted from what v1 already keeps | Yes |
+| **Score tables for the daily** | Friends first | Yes, one small piece |
+| **"Isla 3, día 4" in the friends list, the player's name, a pause when Steam's window opens** | Small and cheap | Yes |
+| **The profile on two computers (Steam Cloud)** | Keepsakes follow you | Yes, last, because two copies must be merged and not one thrown away |
+| **Steam Deck's "Verified"** | The game already meets most of it | Ask for the review, fix what it says |
+| Trading cards, Steam's copy protection, voice, public list of games, Steam's own control layouts, Remote Play | | No |
+
+![Sketch of the new screens, drawn outside the game](steam.png)
+
+## What the owner has to do, and what it costs
+
+| When | Step | Cost |
+| --- | --- | --- |
+| At least a month before the first test with friends | Open the Steamworks account as a person ("Sole Proprietorship") with the **legal name**, and read and sign its two agreements | Free |
+| Same day | Pay for the app and get its number | **$100** (sales tax may be added in some countries), not refundable. Valve gives it back once this game has earned $1,000 in Steam's shop |
+| Right after | Give a bank account in that same name, the tax form and the identity check. The tax check takes 2 to 7 working days; new partners were waiting longer in November | Free |
+| Next | Make the free test app (Steam Playtest). It has its own number, a small page of its own and a build review. Keys for testers can be asked for only 3 weeks after the app number exists; until then a tester can be added as a user of the account. The real page does not have to be public | Free |
+| When testing | A second computer and a second person whose Steam account has spent $5 in Steam's shop. For one evening near the end, three more people with their computers, a phone, and one new account that has spent nothing | $5 for each account that is new and has to invite |
+| A month or more before release | Publish the "coming soon" page: covers, five pictures of 1920×1080, a trailer of the game being played, and the text in English as well as Spanish. Send it at least 7 working days before it should be up (the review takes 3 to 5) and before the build. It must be up at least 2 weeks, and 30 days must pass from the payment | Free. The tool being made for v1's release page makes the pictures and the trailer |
+| Same time | Answer the content form: AI was used for art, sound, texts and translation; swearing, cartoon violence, death, alcohol and drugs appear, with a note on where to find them. After approval it can only be changed by asking Valve | Free |
+| Release | Send the build with a note telling Valve's testers how two of them play together (one invites the other from the lobby). Reviews took up to 12 working days in November. Then press the button | Free |
+| Every update | Press "make public" and confirm on the phone | Free |
+| After release | Valve pays in US dollars by the 30th of the next month, and may wait until $100 is owed. The tax form decides whether US tax is kept back | Whatever the bank charges to receive it |
+
+**Every month: nothing.** Of each sale Valve keeps a part, 30% by every report we found; the exact figure is in the agreement the owner signs.
+
+**Steam's fair.** Next Fest is June 14 to 21, 2027 (February's was cancelled; the next is in October). A game gets one in its life, before it is out on Steam. **Our advice is not to plan around it.** June would put Steam ahead of Android: account by mid-March, page and registration by April 25, a demo by May 17 and joining that works by early May. And the demo may not be of "existing content available to customers", which v1 will be if it is already out elsewhere. If the fair matters, ask Valve about that **before v1 goes out**, by the ticket link on its help page (the page does not say whether an account is needed, and finishing the account costs the $100). Afterwards the answer cannot change anything.
+
+## The owner's choices
+
+Each has a default, which is what the plan assumes if nothing is said.
+
+1. **When to open the account and pay the $100.** Default: when 1.5 is out. Earlier only makes sense for the fair, or to gather people who want the game while v1 is out.
+2. **Free or paid on Steam.** Default: paid and cheap on Steam (about $6), and free without Steam: the same complete game, the same version on the same day. So Steam's buyers pay for the invitations, the score tables and automatic updates. At $6 the $100 comes back after about 170 copies. The other two ways are free on both (the $100 never comes back, and Valve gives no keys by default) or paid on both (nobody in Cuba could pay). We found no rule of Valve's against a cheaper or free copy elsewhere, only against cheaper *Steam keys*; read the agreement for this before signing.
+3. **A small server so phones always get in with a code**, about $5 a month and somebody who looks after it. Default: no, until 1.5's testers say how often a phone stays out ("Playing with somebody on a phone").
+4. **The name the public sees.** Valve deals with the owner's legal name. Default: a studio name on the page. **Which one is for the owner to say**, any time before the "coming soon" page. We did not find it confirmed that Valve allows it, so nothing is published until the owner has seen the page and said yes.
+5. **Who answers players** once it is on sale. Default: an address made for the game, never the owner's own, with messages and reviews read once a week. We draft, the owner sends.
+6. **The names of the 25 achievements**, in the table under "Achievements". Default: as written there. Any of them can be swapped.
+
+**The work** is nine changes. Three can start before the account exists. The shortest version worth having is invitations, tested by real people in two houses (changes 1 to 5, then 8).
+
+**Everything below is for whoever builds it.**
+
+Words: a **lobby** is Steam's meeting room, where invitations point to. The **backend** is the script that knows one way of connecting (`NetBackend`); a **door** is one way into the host's game. The **stamp** is a short sum of the network messages and the names of the content; two copies compare it, after their version, to know they are the same (`NetVersion`). The **serie** is the daily's number that says two copies deal the same islands, and **la cola** is the daily's score table. The **app number** is what Valve gives a game when the $100 is paid.
+
+## Scope of v2, in building order
+
+| # | Change | Size | Needs Steam |
+| --- | --- | --- | --- |
+| 0 | *Before v1 goes out:* a newer copy can say which older releases it may meet, and v1 believes it ("What v1 has to change") | S | No |
+| 0b | *With the first release that wants to name an older one:* the check that says whether it may, and `check.py` playing the old copy against the new one, each hosting once | M | No |
+| 1 | The seam learns to invite: doors, lines for each way, last friend or address remembered, "Sacar del grupo", and a proof of who you are that no host can use elsewhere | M | No |
+| 2 | An invitation in the middle of something (Q3), and the two leftover messages of Q5 | S | No |
+| 3 | The Steam copy: add-on, preset, `build.py`, `build.yml` | M | The app number |
+| 4 | `SteamBackend`: lobby, host, join, invitations, Steam closed | L | Yes, and two accounts on two computers |
+| 5 | "Unirse" with friends playing, name, friends list text, pause | S | Yes |
+| 6 | Logros, in every copy, and their mirror on Steam | M | Only the mirror |
+| 7 | La cola's Steam row (after the daily's own list) | S | Yes |
+| 8 | Two houses, the list by hand, with real people; a Deck | M | Yes, and people |
+| 9 | The profile on two computers | M | Yes |
+
+S, M and L are small, medium and large. 1, 2 and 6 can be built and tested without an account, so v2 can start before the owner has one.
+
+## Playing together
+
+### What the player sees
+
+The picture shows what is new; every other button keeps today's name and place.
+
+1. **Host.** "Hospedar partida" opens the lobby as today, with one new button: **"Invitar amigos"**. It opens Steam's own list of friends. If Steam's window cannot open, the game shows its own list of the friends who are connected and sends the invitation itself. A friend can come in halfway too: in the run menu today's "Invitar" stays the only button, and in the Steam copy its page has "Invitar amigos" and "Abrir también por dirección".
+2. **Join.** Accepting the invitation is all, when you are not in the middle of something (Q3). If the game is closed, Steam opens it and it goes straight in. **"Unirse"** also lists the friends who are playing now ("Robertico · Por salir, 2/4"), so nobody needs an invitation, nor Steam's window, nor a keyboard. A party that is full, or one whose copy cannot meet yours, shows greyed out and says why before connecting.
+3. **By address, as today.** The host presses "Abrir también por dirección" and the lobby shows the address, "Copiar invitación" and "Desde otra casa". Once open the button reads "Cerrar la entrada por dirección", here and in the run menu. It is not open by default, because opening it makes Windows ask about the network. The join screen keeps its field for an address or a pasted invitation.
+4. **Alone.** Nothing changes. The game starts, plays and saves with Steam closed, offline or absent, and it never waits for Steam.
+
+### The questions that were left open
+
+| | Answer | Why |
+| --- | --- | --- |
+| **Q3.** An invitation arrives in a run | **Ask.** Alone: "¿Dejar este viaje y unirte? Se guarda, pero al volver empiezas en la orilla de esta isla, sin lo que hiciste ni encontraste en ella." A host is told the same and that the others go out. A guest is told that their balsero waits 90 seconds (30 if the others are ready to sail) and is then lost: they can come back to that trip, but as somebody new and with nothing. The game pauses while it asks only when you are alone. The focus is on "Me quedo" | Runs can be kept since `la-pausa-larga` and `seguir-juntos`, so accepting costs what was done on this island and no longer the run. Today the invitation is kept without a word (`GameShell._can_take_outside_join`), which looks broken |
+| The same, where the run cannot be put down | Say why, keep it, and ask when it can: "En alta mar no hay dónde parar. Al tocar tierra te pregunto." / "Con la patrulla encima no se puede. Cuando se vaya te pregunto." / "Así no: primero levántate. Después te pregunto." A guest is always asked, because the run is not theirs to keep. If the disk refuses the save, say so and stay | The same refusals as "Guardar y salir" (`RunSaveKeeper`; in a group `PartySaveKeeper`, for anybody in it) |
+| The same, in a lobby | "¿Salir de este grupo y unirte al otro?" | There is no trip to keep yet |
+| The same, on Recuerdos, Controles or the summary of a trip alone | Go straight in | Today those screens keep it in silence too, and there is nothing to lose there |
+| The same, on a group's summary | The lobby's question | The group is still together, waiting for the host's "Otra vez" |
+| The same, after losing the host in a run | If the invitation is to that same party, go straight in. If it is to another, say that your balsero may still be waiting, and ask | The way back is on that screen, for 90 seconds |
+| **Q4.** Steam is closed, or its account does not own the game | **Open by address and say it**: "Steam no responde. Por ahora, tus amigos entran con la dirección." Joining by address works too. Never in silence, and alone nothing is said | The Steam copy carries today's way whole. Today a backend that fails to start refuses every join, an address included (`NetManager.request_join`) |
+| **Q5.** Player intents sent "unreliable, in order", which Steam turns into reliable | **Already solved** by `intent-delivery` (2026-11-15). Two messages from the host still use that mode. Make them loose and drop the old ones: `crossing.gd` `receive_steer` already carries the time, `heavy_loads.gd` `receive_spots` needs a number | On Steam a lost one would hold up the ones behind it |
+| **Q6.** Test app number or our own | **Our own**, from the first test with a friend. Valve's public test number (480) is only for the first hour on one desk | With 480 the friend sees "Spacewar" and the invitation cannot open our game |
+| **Q7.** Who can find a party | **Friends only**, plus whoever is invited. No public list | Four people who know each other. A public list needs passwords, names to police and somebody to answer. Don't Starve Together has a friends-only setting too (`docs/REFERENCE_DST.md`) |
+
+Rules around Q3:
+
+- **Look before asking.** The game reads the friend's lobby without entering it (`requestLobbyData`). Full, gone or a copy that cannot meet yours: it says that and asks nothing, so nobody leaves a trip for a shut door. A full party you were already in is not shut to you ("Refusing", below). If Steam does not answer in a few seconds, it asks anyway and says it could not check.
+- **The daily.** If the friend's trip is today's daily, the game always asks first, from the title and from "Unirse" too. Already begun: joining spends your try and gives you no row; if you already played today's, the game says so and does not go in. Still in the lobby: your try is spent when the trip starts, and if you already played today's, the trip counts for nobody. If your copy deals other islands (another serie), it says so and does not go in. If yours is the daily, it says that going back counts as another sitting, and that after today it is not on the table.
+- **Several invitations.** One to the party you are in, or to your own, does nothing. The question keeps the target it was asked about (today the newest silently replaces it). A second one waits and is asked after "Me quedo"; a third takes the second's place.
+
+### Who may come in, and who may not
+
+- **The lobby hides the party; it does not guard it.** Anybody who owns the game and knows the host's Steam id can call the host directly, and the add-on, in the source we read, lets them in without looking at the lobby. So the host's Steam door asks who is calling (`get_steam_id_for_peer_id`) and hangs up on whoever is not in the lobby, before the version hello. It takes 4 connections at most, like the address door.
+- **Friends of friends.** Valve's notes say that whoever is in a friends-only lobby can invite their own friends. Whether those friends also get in without an invitation is by-hand case 14.
+- **"Sacar del grupo"**, for the host, in the lobby and the run menu. It asks first ("¿Sacar a Yuni del grupo?") and there is no vote. Hanging up is not enough: today whoever is cut off is offered "Volver a entrar" and can take their body back for 90 seconds, even with the party full, and Steam has no way to put somebody out of a lobby without a server of ours. So the game does it. Their body leaves at once and what they carried stays on the ground; their id and their Steam account are refused at every door until this party ends, and they are not in the kept trip; their screen reads "El anfitrión te sacó del grupo." with no "Volver a entrar", and their copy leaves the lobby by itself. By address, a reinstalled copy looks like somebody new; the remedy there is to shut that door.
+- **Going back in after a crash.** The add-on allows one line per Steam account, and while the old one lives a new one is ignored in silence. Waiting for Steam to say that somebody came into the lobby again is not enough, because it may still count them as inside. So each time a friend's game comes in, it writes a new number beside its name in the lobby. When that number changes, the host closes the old line first, and the friend's game keeps trying until its time limit.
+- **Going back in when the host opens again.** Today the way back repeats the address. On Steam the lobby is a new one each time, so the game remembers the **host** and asks Steam where that friend is now. Steam only answers for friends: a guest who came through somebody else reads "Tu anfitrión no está en tu lista de Steam: pídele otra invitación a quien te trajo." The kept trip remembers whether the address door was open and opens it again, or a phone friend would call a shut door. Shutting that door asks first when somebody who came by it is playing, or inside their 90 seconds.
+- **Who you are** in the party stays the id each installation has, so somebody who played by address finds their place when they come by Steam. The proof of that id is one secret, sent whole to every host you ever play with, so a host you played with once could pass for you at another friend's. Among four people passing an address by hand it mattered little. Change 1 replaces the secret with a signature: the host sends a fresh number, the friend's game signs it with a key that never leaves its computer, and the host keeps only the public half. (Mixing the secret with the host's id would not do: the host says its own id, and could say somebody else's.) A host who passes the question on to the other party at that very moment could still cheat; between friends that is enough, and by Steam the account settles it: the host also notes the Steam account of whoever comes by Steam, and another account cannot take that place.
+- **A group trip kept before that change** still opens. Its `FORMAT` rises and v2 still reads the old one: it forgets the old proofs, so each friend comes in as somebody new and is remembered from then on. Without that step today's code would take them for a guest with no name, and never write them into the trip.
+
+### Two doors into one party
+
+A party had one way in until now: one backend, one peer. With Steam that would force a choice on the host, Steam friends or phone friends. The plan is a small **peer with several doors** on the host (`MultiplayerPeerExtension`): each door is a normal server peer (Steam's, ENet's) and the game sees one party. Friends use a normal peer of the way they came by. A door can open or shut in the middle, and shutting it only drops who came by it.
+
+- **Tried on 2026-12-22, outside the game**, on Godot 4.7.2 with two ENet doors in place of Steam's: a trial of 19 checks (coming in by both doors, late joins, messages to one and to all, order, bodies that move, leaving, being put out, coming back by the other door, shutting one door), and then the game's own network tests in a throwaway copy where every host opened two doors and the friends alternated between them. All 19 checks pass. Of the 952 tests in the game's 260 network test files, 943 pass; the other 9 fail only because they ask for the ordinary ENet peer by name. Both were run again after the correction in the next point. The trial is kept in the project files, `steam-plan/two-doors-trial/`.
+- **A crash found that way.** When Godot gives up on callers who never say the version hello, it hangs up on them while walking its own list of them. ENet tells of the departure a moment later; Steam's peer, in the source we read, tells at once, and that changes the list under Godot's feet. With a pretend door that behaves like Steam's and freed memory overwritten, the host crashes, with or without our peer. **So the peer with several doors holds every departure and tells it at its next poll.** With that the same trial does not crash. It is also the reason to use our peer on Steam even with one door.
+- **The same crash waits on the friend's side**, with one name on the list, the host: a host that accepts the line and never says the hello (a frozen one, or fault #894) crashes the friend's game too, tried the same way. By address nobody sees it, because the join's own limit ends first. So on a friend's side Godot's limit is switched off (`auth_timeout = 0`) and the join's limit, which already covers that host, ends it. Tried: no crash.
+- **Numbers.** Each friend's game makes up its own number and a door only knows its own people, so the peer turns away whoever brings a number already in use at another door. Tried too.
+- **Not tried:** Steam's peer as one of the doors. It needs an account and two computers. If it fails, the way back is a choice on the host's lobby, "Entran: amigos de Steam" or "Entran: por dirección", one at a time.
+
+### How the parts fit
+
+- **`SteamBackend`** (`game/scripts/net/steam_backend.gd`) holds an `EnetBackend` and hands it every address, and with it `poll`, `leave`, `quit`, `silence_reason` and `router_port` (the button of `abrir-por-internet`, PR #512). Shutting the address door also closes the port in the router. It reaches Steam only through `Engine.get_singleton()` and `ClassDB`, never by class name, so the game still opens, plays and passes its tests with no add-on present (`build-verification`, "No platform SDK needed"). It adds no network messages, so the stamp of a Steam copy and of any other copy of the same source is the same.
+- **A small class for the store**, not an autoload and safe with nothing behind it: the name, the friends-list text, Steam's window, the achievements' mirror, the score row, Steam's clock. `NetBackend` stays for connecting only, as `net-platform-seam` decided, because these are wanted when playing alone too.
+- **Hosting:** make a friends-only lobby with room for **5** and not 4, in case Steam still counts the friend who crashed (no page says). The session still seats 4. Write in the lobby: the host's Steam id, its version, its stamp and the older releases it can meet, players, island and day, and, if it is the daily, its date and serie. Then `create_host(0)`.
+- **Joining:** enter the lobby, read the host's id **from the lobby's data** (when an owner leaves, Steam gives the lobby to somebody else, and our host never moves), then `create_client(host id, 0)`. Not `host_with_lobby` / `connect_to_lobby`: those connect everybody with everybody. The tutorial's line `peer.server_relay = true` is not copied either: ours stays off for every way in, because friends only talk to the host.
+- **Arriving from Steam:** `+connect_lobby <id>` when Steam opens the game (read both from the command line and with `getLaunchCommandLine`), and `join_requested` when it is already open.
+- **Refusing:** the friend's game reads the places in the lobby and says "La partida está llena." without connecting, unless it was already in that party: then it calls anyway and the host decides, or a friend who crashed out of a full party could not take their own place back. The same exception holds when looking before asking and in "Unirse". If it does connect, the host sends the reason and lets the friend hang up, closing the line itself only after 2 seconds, because Steam throws away what has not gone out when a line is closed at once.
+- **Leaving:** leave the lobby when the host is lost, close the peer by hand and drop every reference to it.
+
+What the seam needs before any Steam code (all of it testable without Steam):
+
+| Where | Change |
+| --- | --- |
+| `NetBackend` | `can_invite()`, `invite()`, `party_changed(taken, seats, where)` for the lobby's data, `friends_playing()`, `look(target)` (places, version, daily; or no answer), `find_host(host)` for the way back, `way_of(peer)` and `account_of(peer)`, and `open_door(way)` / `close_door(way)` with their own yes or no (a taken port says today's line and the party goes on). `party_changed` also carries the daily's date and serie. All do nothing by default |
+| `NetHostInfo` | Several doors, each with its way and its address. Today a backend with no port leaves the host with no way to invite at all (`lobby_screen.gd`, `pause_menu.gd` hide the button when the port is 0) |
+| `NetBackendProfile` | Lines and a time limit for each *way*, chosen by what is being joined and not by the copy of the game. Today the title says "por IP en el puerto UDP 7777" and a join that times out talks about "esa dirección", Windows and "Desde otra casa", whatever the way |
+| Join screen | Remember the last `NetJoinTarget`. Today "Conectar" after a failed invitation reads the friend's name as an address |
+| Tests | A fake backend with no port, and one with two doors |
+
+**Requirements that change when it is built:** net-platform ("Platform backend", "Join requests from outside the game", "What a request changes", "Versions meet before the session", "A copy from the source meets its builds", "Join timeout"), ui-shell ("Title screen", "Lobby", "Join screen", "The last address", "Inviting from the lobby", "Run menu", "The way back into a run", "First-launch name") and coop-networking ("Player identity", "Disconnect handling", "Reclaiming a player", "Coming back to the party's run").
+
+### Playing with somebody on a phone
+
+**A phone cannot be a Steam player.** Valve counts copies from other stores as players without Steam. Its network opens to them only by arrangement: a service of ours that gives out credentials, and no promise that it will always be there. So:
+
+| The host is on | A friend on Steam | A friend on a PC without Steam | A friend on Android or iPhone |
+| --- | --- | --- | --- |
+| **Steam** | Invitation, any house | Address | Address |
+| **A PC without Steam** | Address | Address | Address |
+| **A phone** | Address | Address | Address |
+
+By address means:
+
+- **In the same house**, as long as the phone may use the house's network: from Android 17 the player is asked, and the iPhone asks too. The game says why before they are asked, and how to turn it on if they said no.
+- **From another house**, when the host's router lets it in: by hand, or with the button of `abrir-por-internet`. A phone on mobile data can join but hardly ever host, because the phone company shares one address among many. So **when somebody is in another house, a computer hosts**, and the phone's "Hospedar partida" says so: "Desde el teléfono casi nunca se puede con gente de otra casa. Mejor que hospede una computadora."
+
+**If the router gets in the way too often**, there is a third door: a short code to type ("mango-balsa-7") and a small server of ours that introduces the two and, when they cannot see each other, passes the traffic. The ways of doing it are compared in `docs/reviews/2026-12-22-playing-from-another-house.md`. The one we would take is **noray** (free, MIT, made for Godot, on top of the ENet we already use). The bill is about **$5 a month** (the smallest AWS Lightsail server, 1 TB of traffic included; we estimate 7 to 200 GB for 50 to 500 evenings a month) and somebody who keeps it running. Because it would be one more door, leaving it out now costs nothing later.
+
+- **How to decide:** 1.5's first testers say how many phones in another house got in by address.
+- **Why not Epic's free service (EOS)?** It is good, it works on phones, and its Godot add-on (EOSG) is reported to split large packets since December 2026, which was the objection in the earlier design. But Epic lists Cuba among the places where its services are not available, which rules it out for this game. NodeTunnel is free but its own page says not to rely on it yet. A network of WebRTC with Cloudflare's relay ($0.05 a GB after 1,000 free) would mean leaving ENet.
+
+### Cuba
+
+A game about Cubans has players there and family on both sides, so nothing may depend on Steam. Buying on Steam from Cuba "sigue siendo un obstáculo", for lack of a way to pay, says a Cuban newspaper in October 2026 ([14ymedio](https://www.14ymedio.com/blogs/consejos/videojuegos-competitivos-crecen-cuba-pesar_132_1131448.html)); people get games through others abroad and by hand. We found no statement by Valve, and players' posts contradict each other on whether it connects at all. So **the copy without Steam stays**, complete, with the same version on the same day, and it plays with the Steam copies by address.
+
+## What else Steam brings
+
+### Achievements ("Logros")
+
+- **They are the game's own**, kept as data (one `LogroData` each: id, name, line, what it reads from the profile) and shown in Recuerdos in **every** copy. Steam only gets a mirror.
+- **Checked from the profile**, not at the moment of the feat: at the start, and at the end of each run after everything is written (`Finales.close_run` is the last to write, or a shark and an ending would count one run late). That makes them work offline, survive a crash, and give a v1 player their past on the first day.
+- **They get a section of their own in the profile, and not `[logros]`**, which v1 already uses: a v1 copy drops any new key inside a section it knows.
+- **The profile belongs to the computer's user and not to the Steam account.** It remembers which account it is mirrored to, and asks before giving everything to another one.
+- **Every one can be earned alone** and none asks for a second player. In a group a landing counts for whoever died on the way too: that is what v1 keeps.
+- A typed seed (clave) adds nothing to the counts, so it earns none, except that a creature first seen in one stays in the album. The daily's first try earns like any run. The secret cay stays a secret: no achievement names it.
+- Steam allows 100 at first. Each needs a name and a line in every language (Spanish twice, for Spain and Latin America, which are separate on Steam and get the same Cuban text) and two pictures of 256×256, made from the game's own art.
+
+A first set of 25. "v1" means the profile already keeps the fact, so whoever played v1 gets it at once.
+
+| Logro | For | From |
+| --- | --- | --- |
+| Llegué * | Landing | v1 |
+| Por algo se empieza * | Finishing the first run: dead, sent back or landed (one given up does not count) | v1 |
+| El mar me conoce | 25 runs | v1 |
+| Esto se me da | 10 landings | v1 |
+| Se ve la luz | Reaching the last bar | v1 |
+| Con lo que había * | Three crossings on a raft | v1 |
+| Taxi con aletas | Riding the dolphins | v1 |
+| Sin apuro | Riding the turtle | v1 |
+| El almendrón flota | Crossing in the fifties car | v1 |
+| De todo menos avión | Eight different ways to cross | v1 |
+| Turismo nacional | Setting foot on every kind of island | v1 |
+| Donde cabe uno caben dos | Bringing a companion ashore | v1 |
+| No se queda nadie | Bringing each of the ten ashore, over the runs | v1 |
+| Pluriempleo | Landing with each of the seven oficios | v1 |
+| Todavía no me toca * | Getting up after falling | v1 |
+| Paseo en lancha, cortesía del Estado * | Being caught by the coast guard | v1 |
+| A ese lo conozco | Every creature in the album | v1 |
+| Se viró la tortilla * | A shark killed by your party | v1 |
+| Hay más de una manera | All six endings | v1 |
+| Ni el polvo me vieron | Landing without ever being caught | new |
+| No maté ni una mosca | Landing without killing anything | new |
+| Favor con favor se paga | Five favours finished | new |
+| Un día de fiesta | Living the wedding, the dominoes night, the queue at the well and the radio contest | new |
+| Cada cual en su casa | Driving off El Tigre or El Viejo without killing it | new |
+| Diez en la cola | Ten dailies counted | v2 |
+
+\* These six are the feats that already open a keepsake. In Recuerdos they are one row, the keepsake with the logro's name on it, and not two prizes for the same thing.
+
+The names are a first draft for a Cuban ear. Their lines and the English are still to be written, in change 6. El entierro and El ahogado never count for a logro: nobody gets a prize for a death.
+
+### Score tables
+
+Agreed with the daily's plan. The game keeps its own scores; a small "score table" seam has three rows: Steam, Google Play (empty) and none. The **Steam** row does six things: tell the date from Steam's clock, find or make today's table by name (`diario-<serie>-<date>-solo` or `-grupo`), read my own entry, send, read friends, read around me.
+
+- One whole number and up to 64 more per entry; we use one and twelve. Steam allows 10,000 tables (two a day last about 13 years) and 10 sends in 10 minutes (we send two a try: a 0 at the start, the result at the end, and Steam keeps the best).
+- If my own entry cannot be read, nothing is sent until it can, so a second computer never slips in a better try. A result made offline waits in the profile: we found no page saying Steam would send it later.
+- In a group each one sends their own row; Steam has no entry for a party.
+- The player's own game writes the score, so anybody can send a false one. Tables that Valve's servers protect need a server of ours with a secret key. Friends first, and an entry can be deleted by hand.
+- A phone cannot write them: every write from outside Steam needs that secret key. An old public page can still be read, but Valve tells games not to count on it, so phones do without.
+
+### The profile on two computers (Steam Cloud)
+
+It needs no code from us to copy files, and that is the danger. Rules:
+
+- **Only `perfil.cfg`**, named exactly. Never `settings.cfg` (it holds the player's id and secret, the last address joined, the player's own public address and this computer's screen), never `viaje.cfg` or `viaje-grupo.cfg` (a dead run would come back, and the second holds other people's data), never the side files (`.bak`, `.tmp`, `.sesion`, `.aparte`, `.turno`).
+- **Merge, not replace.** Steam puts one file in place of the other while the game is closed. `PerfilMerge` already joins two profiles, but only while the game runs. v2 keeps beside the profile, outside the cloud, the last profile this computer wrote and the one it started from, and a count of writes per computer inside the profile, in a section of its own. At the start the game can then tell "theirs already has mine" from "each of us has something", and joins them without counting anything twice.
+- It goes last, and it is off until that is built.
+
+### Small things
+
+- **Friends list:** "Isla 3, día 4", and friends in the same party grouped. The text is uploaded in both languages.
+- **Name:** until the player has chosen one, the game uses Steam's, cut to 16 letters, and the first question proposes it. A friend who arrives by invitation on the first launch never sees that question and would play as "Balsero".
+- **Pause:** when Steam's window opens the game calls `PauseMenu.pause_alone()`, which already does nothing in a group.
+- **Steam Deck:** the game already has its own keyboard for a gamepad, button pictures and gamepad-only play. Its small font comes out at 14 px for capitals and 10 px for small letters; Valve asks for 9 at least and recommends 12. A real Deck still has to be tried, and "Verified" there counts for the Steam Machine too.
+
+### Left out, and why
+
+Trading cards (offered only after a sales threshold Valve does not publish, and a lot of art). Copy protection (it changes the program, can wake up antivirus software, and a copy without Steam exists anyway). Voice (friends already have a call). Remote Play Together (it shares one player's screen; we have no split screen). Replays on score tables. Workshop. Steam's own control layouts (the gamepad already works). A Linux build (the Deck plays the Windows one; only if tests ask for it).
+
+## Building and testing it
+
+- **Add-on:** GodotSteam GDExtension, **4.24 or later** (2026-11-07, MIT, for the stock Godot 4.4 and up). Versions 4.17 to 4.23.2 let any friend in the party pass for the host (CVE-2026-123017). It includes the network peer. Look for new advisories before each release.
+- **The add-on is not committed.** The repository is public, and Valve's agreement allows its library to be handed out with the game and says nothing of source code on its own. One small script downloads the exact version and checks its sum, for `build.yml` and for the owner's computer.
+- **What is only visible after signing stays out of this repository.** One of the two agreements is a promise of secrecy: only facts from Valve's open pages go in documents, tasks and pull requests.
+- **`build.py`:** a "steam" target with its own preset (feature `steam`). Today it packs one program file and would leave the library out; it accepts exactly one Windows preset; and it looks for licences only under `game/assets`. The other copies must not contain the add-on.
+- **`check.py`** hosts by address, so the Steam copy is checked that way with Steam absent.
+- **Uploading:** by hand from the owner's computer the first times. Later from GitHub, with a separate Steam account that can only upload; its login is typed by the owner in GitHub's secrets, never sent to a chat. Making a version public is always the owner's press: Valve asks for the phone.
+- **Never shipped:** `steam_appid.txt`.
+
+**In CI, without Steam:** a pretend Steam registered with `Engine.register_singleton()` and taken out again by each test. A script cannot add a class to `ClassDB`, so `SteamBackend` makes its peer in one small function that a test replaces, and asks `ClassDB.class_exists()` first; ENet doors go in there. It covers the lobby's data, invitations in every state, several invitations, Q3's questions, Steam closed, two doors, a door that tells of departures at once (on the host's side and on the friend's), a number already in use at the other door, somebody who is not in the lobby, somebody put out who tries to come back, the proof of who you are (a wrong one, a trip kept before it, a host with a new id), shutting the address door while a friend's 90 seconds run, the kept trip that opens it again, "Conectar" after a failed invitation, the router's port closed on quitting, and one player alone with and without Steam. A pretend Steam cannot catch a misspelt name, so `build.py`, which has the add-on, checks that every function and signal the backend uses exists in it.
+
+**By hand, in two houses.** Most cases need two Steam accounts on two computers (Steam runs one account at a time on a computer). Cases 3, 6, 11, 12, 13 and 14 need more people: do them in one evening, with four friends, a phone, and one new account that has spent nothing.
+
+1. Invite with the game closed (and never opened before), open, in the lobby, mid-run, at sea; and with Steam's window turned off.
+2. The friend's game crashes and comes back at once, with the lobby full: the host closes the old line, the place is kept, and the friend is in before the time limit.
+3. The host quits, crashes, and opens again: everybody is told within 30 seconds, and "Volver a entrar" works for a friend and for a phone. A friend of a friend reads that they need another invitation, and gets in with one.
+4. Host, leave, join, host again without closing the game (an open fault in the add-on, #894: the old host kept answering).
+5. A computer that freezes for 10 seconds is not dropped. Valve's open library gives up at 10 s and ours waits 15 to 30, so the time has to be set on both ends; how, with this add-on, is still to be found.
+6. A fifth player reads "La partida está llena." and not "se cortó".
+7. A join that never answers ends by itself: the add-on, in the source we read, says nothing, so the time limit of Steam's own way decides (`join_timeout_s`, 15 s; by address it is 10 today).
+8. Steam's window over the game, with the normal picture and with the one for old graphics cards.
+9. A phone by address and a friend by invitation in the same party.
+10. Steam offline, Steam closed, and an account that does not own the game.
+11. A third account that is not in the lobby calls the host directly and is not let in.
+12. Somebody put out, in the lobby and mid-run, cannot come back by invitation, by "Unirse" or by address, and somebody else can take the place.
+13. A new account that never spent $5: can it be invited, and can it come in?
+14. A friend of a friend who is not the host's: do they see the party, and can they come in without an invitation?
+
+**What worries us most**
+
+| Risk | What we do |
+| --- | --- |
+| The add-on's peer has had faults in the last months (#894, "poisoned client", hosting twice) | Pin the version, read its changes before each update, and keep "by address" whole beside it. Its authors do not take reports written by an AI: a fault we find has to be reported by a person |
+| We read the peer's behaviour in its source of August 2025 and in today's documentation, not in the 4.24 source | The list above is the test, and the 4.24 source is read before change 4 |
+| **Different versions.** Steam updates by itself; a phone waits for its store and a downloaded copy for its owner | The list of older releases, below: each release names the ones it was tried with. When it can name none, it goes out everywhere on the same day, and the join screen says who has to update |
+| A new Steam account that has spent less than $5 cannot send friend requests, by the reports we found, and a key or a gift does not count. One of Valve's error codes is for such an account entering a lobby | Testers need an account that has spent $5, or to be added by one that has; and case 13 |
+
+## What v1 has to change
+
+**One small thing, before it goes out: which versions may play together.** Today two built copies meet only if they come from the same commit (`NetVersion.compare`), and a copy already handed out can never be taught otherwise. So every fix to v1 splits its players, however small. The change has to be in v1 itself: if it waits for 1.5, the copies of v1 stay alone for good.
+
+- **The newer copy says which older releases it can meet, and the older one believes it.** The hello carries one more thing, a short list of releases, empty in v1. Two copies meet when they are the same release, as today, or when one of them names the other. v1 only has to read that list, believe it without comparing stamps, and accept a longer hello (today one over 256 bytes is refused). That is four places in `net_version.gd`, and nothing else goes in v1. The newer copy may still compare the stamp on its own side, where a later release can change the check.
+- **A release that names nobody meets only itself, as today.** So forgetting is safe, and a wrong name is taken off in the next release.
+- **Why not compare only a stamp, even a wider one.** Each friend's game works out a lot by itself from the seed and its own files, and says nothing when it comes out different: the islands each fork offers and which one is the last, what appears by chance (the plane, the drone, the cooler), which use, offer or floating thing a number stands for. Only the ground of an island is checked and asked for again (`IslandTravel._ask_for`). A stamp that covered all of it would change with nearly every fix, and the one inside v1 could never be corrected.
+- **When a release may name an older one** (change 0b): the messages, the synced properties and the names of the content are the same; nothing a guest works out by itself has changed (the journey, the islands and their variants, what appears by chance, lists sent by position, how fast they walk and swim, the version of Godot); and the two have played a whole run together, each hosting once. The wording of a text, a sound, a screen or a number only the host uses (a crab's health) can change freely. So small fixes keep everybody together, and a big release like 1.5 will probably still ask everybody to download it.
+- **A group always has one serie**, because a release with another serie names nobody before it.
+
+The rest is already right. Five rules keep it so:
+
+1. **The game's name in `project.godot` (`90 Millas`) and its save folder never change.** The folder is named after it; changing it would leave every profile behind. It also lets the Steam copy find a v1 profile on the same computer by itself.
+2. **Names of content files never change, and lists saved as numbers only grow at the end**: kinds of island and skills in the profile; the filter, the shake, the size of the letters and the names of the buttons in the settings; what became of each companion in the kept run.
+3. **The profile's `VERSION` stays at 1.** A copy of v1 would put a newer one aside and go on from an older copy beside it, or from nothing. New sections pass through it untouched, and so do new whole-number counts in `cuentas` with a name of up to 48 characters. A new key inside any other section it knows is dropped.
+4. **The kept run is the opposite:** its `FORMAT` rises whenever an older copy would read it wrong. `la-bitacora-larga` (PR #514, merged) writes the version in it; v2 reads it and says so when the island has changed since.
+5. **All copies of a release come from one commit**, always: the version they compare is its commit count.
+
+**Also worth doing before people play, because it is cheap:** a few more lifetime counts, which the profile already accepts (`RecuerdosKeeper.close_run`): landings the player lived through, landings without being caught, landings without killing, favours finished, a boss driven off, and one count for each of the four scenes of "Un día de fiesta". The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
+
+## Borrowed and rejected
+
+| From | Taken | Left out |
+| --- | --- | --- |
+| Don't Starve Together (`docs/REFERENCE_DST.md`, under coop-networking: "Client-hosted and dedicated servers", "Server browser, visibility and passwords", "Server settings, admin and votes", "Crossplay and platform accounts") | Friends-only parties; direct connection first and a relay only when it fails; the host alone can put somebody out; no account service of our own | Public list, passwords, votes, servers without a host |
+| Shattered Pixel Dungeon (`Badges.loadGlobal` / `saveGlobal`, `services/updates/UpdateService`) | Achievements that are the game's own, in the player's own file; what each store can do behind one class that answers "supported or not" | Its second set of badges, kept for one run only |
+| Brogue CE (`platform.h`, `brogueConsole`, whose functions marked "Optional" a platform may leave out, `notifyEvent` among them) | Ways of connecting that only fill in what they have | |
+| DCSS (`hiscores.cc`, `hiscores_new_entry`) | The score goes in the game's own file first; anything online comes after | A server that plays the game for you |
+| Valve's own advice | Two copies of a save are the game's problem to solve | One folder for everything |
+
+## Sources
+
+Read on 2026-12-22, several from stored copies of October 2026, and most of them checked by a second reader. Where the text says "by the reports we found", "we found no..." or "we did not find it", it was not on any page we could open. Read the live page again before acting on a date or a price.
+
+- **Money and rules:** [the $100](https://partner.steamgames.com/doc/gettingstarted/appfee), [signing up](https://partner.steamgames.com/doc/gettingstarted/onboarding), [payments](https://partner.steamgames.com/doc/finance/payments_salesreporting/faq), [releasing](https://partner.steamgames.com/doc/store/releasing), [reviews](https://partner.steamgames.com/doc/store/review_process), [content and AI form](https://partner.steamgames.com/doc/gettingstarted/contentsurvey), [prices](https://partner.steamgames.com/doc/store/pricing), [keys](https://partner.steamgames.com/doc/features/keys), [test app](https://partner.steamgames.com/doc/features/playtest), [June's Next Fest](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027), [Valve's share, press](https://fortune.com/2018/12/01/steam-valve-developer-revenue-agreement/). The release thread's notes are in the project files, `release-page/research/steam-store-side.json`
+- **Joining:** [lobbies and invitations](https://partner.steamgames.com/doc/features/multiplayer/matchmaking), [lobby types](https://partner.steamgames.com/doc/api/ISteamMatchmaking), [where a friend is playing](https://partner.steamgames.com/doc/api/ISteamFriends), [putting somebody out needs a server](https://partner.steamgames.com/doc/webapi/ILobbyMatchmakingService), [Valve's network, and who may use it](https://partner.steamgames.com/doc/features/multiplayer/steamdatagramrelay), [its limits](https://partner.steamgames.com/doc/api/steamnetworkingtypes), [its time limits, in the open library](https://github.com/ValveSoftware/GameNetworkingSockets/blob/master/src/steamnetworkingsockets/clientlib/csteamnetworkingsockets.cpp)
+- **Services:** [achievements](https://partner.steamgames.com/doc/features/achievements), [score tables](https://partner.steamgames.com/doc/features/leaderboards), [who may write a score](https://partner.steamgames.com/doc/webapi/ISteamLeaderboards), [Cloud](https://partner.steamgames.com/doc/features/cloud), [friends list text](https://partner.steamgames.com/doc/features/enhancedrichpresence), [Deck](https://partner.steamgames.com/doc/steamhardware/compat), [Steam's window](https://partner.steamgames.com/doc/features/overlay), [uploading](https://partner.steamgames.com/doc/sdk/uploading), [what may be handed out](https://partner.steamgames.com/documentation/sdk_access_agreement)
+- **Godot:** [GodotSteam's versions](https://codeberg.org/godotsteam/godotsteam/releases), [what 4.24 fixes](https://godotsteam.com/blog/2026/11/08/godotsteam-424-and-multiplayerpeer/), [CVE-2026-123017](https://app.opencve.io/cve/CVE-2026-123017), [its peer](https://godotsteam.com/classes/multiplayer_peer/), [#894](https://codeberg.org/godotsteam/godotsteam/issues/894), [the list Godot walks](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/multiplayer/scene_multiplayer.cpp)
+- **Phones and other ways:** [noray](https://github.com/foxssake/noray), [NodeTunnel](https://nodetunnel.github.io/docs), [EOSG](https://github.com/3ddelano/epic-online-services-godot), [Epic's list of places](https://www.epicgames.com/help/billing-and-payment-c-202300000001642/a202300000012931), [Cloudflare's relay](https://developers.cloudflare.com/realtime/turn/faq/), [AWS Lightsail prices](https://aws.amazon.com/lightsail/pricing/), [Android's permission for the house's network](https://developer.android.com/privacy-and-security/local-network-permission)
+- **Cuba:** [14ymedio, 2026-10-02](https://www.14ymedio.com/blogs/consejos/videojuegos-competitivos-crecen-cuba-pesar_132_1131448.html)

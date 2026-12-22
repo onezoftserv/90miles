@@ -69,7 +69,7 @@ func _hud() -> RunHud:
 func test_the_tuning_loads_with_every_word_in_both_languages() -> void:
 	assert_not_null(tuning)
 	assert_eq(tuning.problems(), PackedStringArray())
-	assert_eq(tuning.row_chars(), 32)
+	assert_eq(tuning.row_width(), 256.0)
 
 
 func test_only_tags_the_run_acts_on_have_a_note() -> void:
@@ -95,7 +95,7 @@ func test_a_stack_of_cocos_shows_weight_uses_cooling_and_what_it_asks_for() -> v
 	assert_string_contains(all, "Calor -20", "the wave-1 cooling is on the card")
 	assert_string_contains(all, "pide con qué abrir el coco", "the use that needs a blade says so")
 	for line: String in card.lines:
-		assert_true(line.length() <= tuning.row_chars(), "'%s' fits its row" % line)
+		assert_true(Letra.width_px(line) <= tuning.row_width(), "'%s' fits its row" % line)
 	assert_true(card.size() <= tuning.max_rows)
 
 
@@ -261,7 +261,7 @@ func test_every_item_of_the_game_makes_a_card_that_fits() -> void:
 			var card := _card(id, 2, locale)
 			assert_between(card.size(), 2, tuning.max_rows, "%s has a title and a weight at least" % id)
 			for line: String in card.lines:
-				assert_true(line.length() <= tuning.row_chars(), "%s: '%s' fits" % [id, line])
+				assert_true(Letra.width_px(line) <= tuning.row_width(), "%s: '%s' fits" % [id, line])
 				assert_null(unfilled.search(line), "%s: no unfilled word in '%s'" % [id, line])
 		checked += 1
 	assert_gt(checked, 40)
@@ -297,11 +297,11 @@ func test_the_words_give_way_to_the_numbers() -> void:
 
 
 func test_wrapping_never_splits_a_part_and_indents_what_follows() -> void:
-	var rows: PackedStringArray = ItemCardText.wrap_parts(PackedStringArray(["Beber: Sed +15", "Hambre +5", "Energía +10", "Calor -20"]), " · ", 32)
+	var rows: PackedStringArray = ItemCardText.wrap_parts(PackedStringArray(["Beber: Sed +15", "Hambre +5", "Energía +10", "Calor -20"]), " · ", 160.0)
 	assert_eq(rows, PackedStringArray(["Beber: Sed +15 · Hambre +5 ·", "  Energía +10 · Calor -20"]))
-	assert_eq(ItemCardText.wrap_parts(PackedStringArray(["x".repeat(40)]), " · ", 10), PackedStringArray(["xxxxxxxxx…"]))
-	assert_eq(ItemCardText.wrap_parts(PackedStringArray(["Gasta Madera de la costa"]), " · ", 14), PackedStringArray(["Gasta Madera", "  de la costa"]), "a part too long breaks at its words")
-	assert_eq(ItemCardText.wrap_words("uno dos tres cuatro", 8), PackedStringArray(["uno dos", "tres", "cuatro"]))
+	assert_eq(ItemCardText.wrap_parts(PackedStringArray(["x".repeat(40)]), " · ", Letra.width_px("xxxxxxxxx…")), PackedStringArray(["xxxxxxxxx…"]))
+	assert_eq(ItemCardText.wrap_parts(PackedStringArray(["Gasta Madera de la costa"]), " · ", Letra.width_px("Gasta Madera")), PackedStringArray(["Gasta Madera", "  de la costa"]), "a part too long breaks at its words")
+	assert_eq(ItemCardText.wrap_words("uno dos tres cuatro", Letra.width_px("uno dos")), PackedStringArray(["uno dos", "tres", "cuatro"]))
 
 
 # --- on the HUD, one player --------------------------------------------------------------------------

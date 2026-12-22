@@ -190,7 +190,7 @@ func test_at_most_240_px_wide_and_whole() -> void:
 	_stand(body, spot)
 	var prompt := shell.hud.prompt
 	var lines := prompt.lines()
-	assert_eq(lines, PackedStringArray(["[E] Arrastrar a Papo de los", "Palotes y Compañía Limitada"]), "too wide: it goes on under itself, whole")
+	assert_eq(lines, PackedStringArray(["[E] Arrastrar a", "Papo de los Palotes y Compañía Limitada"]), "too wide: the name goes under the verb, whole")
 	assert_lte(prompt.prompt_rect().size.x, 240.0, "at most 240 px wide")
 	assert_eq(prompt.prompt_rect().size.y, 20.0, "10 px a line")
 

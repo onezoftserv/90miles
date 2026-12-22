@@ -52,7 +52,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Choices": [],
 	&"FoundPages": [&"_laid_on"],
 	&"Lectura": [&"read_by", &"_reads"],
-	&"Botella": [&"owed", &"found_count", &"wreck_index", &"wreck_cell", &"_noted_index"],
+	&"Botella": [&"owed", &"found_count", &"wreck_index", &"wreck_layout", &"wreck_cell", &"_noted_index"],
 	&"Rumbos": [],
 	&"Libreta": [],
 	&"Apuntes": [],

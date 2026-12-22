@@ -11,7 +11,7 @@
 - **D5. The host keeps five flags.** `alguien_murio` holds while a player lies dead, and `alguien_volvio` once one has come back (`el-que-vuelve`); `murio_un_companero`, `se_quedo_un_companero` and `se_partio_la_balsa` (this landing only). Captures, the hurricane and the lamp already had theirs.
 - **D6. Two companions may both speak of a death, in their own way.** Sixteen topics for ten companions, and a run has three at most, so a player hears a different voice each time. Four or five of these come up in an ordinary run.
 - **D7. The tone.** Nobody laughs at a death, nobody says how it happened, and nobody is silent: Papo saves the drink, Dayana sips her water slowly, El Chino keeps the contact. `test_reirse_de_to.gd` lists the ones that name a death with their laugh.
-- **D8. Four rows.** At thirty glyphs a row, three rows cut a joke short in Spanish. The window already grows with its text and keeps clear of the HUD's windows; the coast guard's own calls stay within three.
+- **D8. Four rows.** At a hundred and sixty pixels a row, three rows cut a joke short in Spanish. The window already grows with its text and keeps clear of the HUD's windows; the coast guard's own calls stay within three.
 
 ## Reference games
 

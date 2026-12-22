@@ -1,0 +1,69 @@
+{
+ "id": "ending_solo",
+ "about": "One alone got there: a trova for one guitar in A minor that turns its face to C major half way. A clarinet hums it to itself and the tres keeps it company, so it is not so alone.",
+ "bpm": 76,
+ "seed": 63,
+ "room": "patio",
+ "loud_db": -18.0,
+ "form": ["intro", "A", "B"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "whistle": {
+   "db": -4,
+   "octave": 1
+  },
+  "solo": {
+   "voice": "tres",
+   "db": 3
+  },
+  "guitar": {
+   "play": "guitar_arpeggio",
+   "db": -7,
+   "center": 56
+  },
+  "bass": {
+   "play": "bass_two",
+   "db": -7
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -17
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Am | Dm7 | Am | E7",
+   "who": ["guitar"]
+  },
+  "A": {
+   "chords": [
+    "Am | F | C | E7",
+    "Am | F | G7 | C"],
+   "who": ["guitar", "bass"],
+   "lines": {
+    "clarinet": [
+     "rq E4e A4e C5h | A4q. C5e F4h | G4e C5e E5q D5q C5q | B4h. rq",
+     "rq E4e A4e C5e D5e E5q | F5q. E5e C5h | D5e F5e E5e D5e B4h | C5h. rq"],
+    "solo": [
+     "rw | rw | rw | rh re E5e*0.6 D5e*0.6 B4e*0.6",
+     "rw | rw | rw | rh re E5e*0.6 D5e*0.6 C5e*0.6"]
+   }
+  },
+  "B": {
+   "chords": [
+    "F | G7 | Em7 | Am",
+    "Dm7 | G7 | C | G7 C"],
+   "who": ["guitar", "bass", "maracas"],
+   "lines": {
+    "solo": [
+     "A4e C5e F5q E5q C5q | B4e D5e G5q F5q D5q | E5q. D5e B4q G4q | C5q. B4e A4h",
+     "D5e F5e A5q G5e F5e D5q | F5e E5e D5q B4h | C5q E5q G5h | F5q. D5e C5q rq"],
+    "whistle": [
+     "rw | rw | rw | rw",
+     "F4h A4h | G4h D4h | E4h G4h | D5q. B4e C5q rq"]
+   }
+  }
+ }
+}

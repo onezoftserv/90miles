@@ -1,0 +1,116 @@
+{
+ "id": "ending_todos",
+ "about": "Everybody made it: the raft's tune at last with the whole street behind it, a conga in F with the horn, the pans and the bells. Nobody sleeps tonight in this neighbourhood.",
+ "bpm": 124,
+ "clave": "2-3",
+ "seed": 61,
+ "room": "patio",
+ "form": ["intro", "A", "C", "A2"],
+ "band": {
+  "trumpet": {
+   "db": -1
+  },
+  "corneta": {
+   "db": -2
+  },
+  "trombone": {
+   "db": -4
+  },
+  "flute": {
+   "db": -4
+  },
+  "piano": {
+   "play": "piano_montuno",
+   "db": -10,
+   "center": 64,
+   "gate": 0.7,
+   "double": true
+  },
+  "bass": {
+   "play": "bass_conga",
+   "db": -3
+  },
+  "bombo": {
+   "play": "bombo_conga",
+   "db": -5
+  },
+  "conga": {
+   "play": "conga_comparsa",
+   "db": -6.5
+  },
+  "pans": {
+   "voice": "sarten",
+   "play": "sartenes",
+   "db": -11
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_mambo",
+   "db": -11
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps_clave",
+   "db": -9
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -9
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "F | C7 | C7 | F",
+   "who": ["bass", "bombo", "conga", "pans", "claps"],
+   "lines": {"trombone": "F3e re F3e A3e re F3e C4q | E3e re E3e G3e re E3e C4q | G3e re G3e Bb3e re G3e E4q | F3e A3e C4e A3e F3q rq"}
+  },
+  "A": {
+   "chords": [
+    "F | F6 | Gm7 | C7",
+    "Gm7 | C7 | F | C7 F"],
+   "who": ["piano", "bass", "bombo", "conga", "pans", "clave", "bell"],
+   "lines": {
+    "trumpet": [
+     "re C4e F4e A4e G4q C5e A4e | re G4e F4e D4e F4h | re D4e G4e Bb4e A4q D5e Bb4e | re A4e G4e E4e G4h",
+     "Bb4e Bb4e re A4e G4q. Bb4e | A4e G4e re E4e C4q. E4e | F4q A4e C5q A4e F4q | G4q. E4e F4q rq"],
+    "trombone": [
+     "F3h A3h | D4h C4h | Bb3h G3h | E3h G3h",
+     "Bb3h G3h | G3h E3h | F3h A3h | C4q. Bb3e A3q rq"]
+   }
+  },
+  "C": {
+   "chords": [
+    "F | C7 | C7 | F",
+    "F | C7 | C7 | F"],
+   "who": ["piano", "bass", "bombo", "conga", "pans", "bell", "claps"],
+   "lines": {
+    "corneta": [
+     "A5e A5e re A5e Bb5e A5e F5q | re G5e E5e C5e rh | G5e G5e re G5e A5e G5e E5q | re A5e F5e C5e rh",
+     "C6e Bb5e A5e F5e A5e Bb5e C6q | re Bb5e G5e E5e C5q rq | E5e G5e Bb5e G5e E5e C5e E5q | F5q re F5e F5q rq"],
+    "trombone": [
+     "rw | rh re E3e G3e C4e | rw | rh re F3e A3e C4e",
+     "F3e re F3e A3e re F3e C4q | E3e re E3e G3e re E3e C4q | G3e re G3e Bb3e re G3e E4q | F3e A3e C4e A3e F3q rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "F | F6 | Gm7 | C7",
+    "Gm7 | C7 | F | C7 F"],
+   "who": ["piano", "bass", "bombo", "conga", "pans", "clave", "bell", "claps"],
+   "lines": {
+    "trumpet": [
+     "re C5e F5e A5e G5q C6e A5e | re G5e F5e D5e F5h | re D5e G5e Bb5e A5q D6e Bb5e | re A5e G5e E5e G5h",
+     "Bb5e Bb5e re A5e G5q. Bb5e | A5e G5e re E5e C5q. E5e | F5q A5e C6q A5e F5q | G5q. E5e F5q rq"],
+    "flute": [
+     "rw | rh re C6e D6e F6e | D6h F6h | rh re G6e E6e C6e",
+     "G6q. F6e D6h | rh re C6e E6e G6e | A6q F6e C6q F6e A6q | G6q. E6e F6q rq"],
+    "trombone": [
+     "F3e re F3e A3e re F3e C4q | D4e re D4e C4e re A3e F3q | G3e re G3e Bb3e re G3e D4q | E3e re E3e G3e re E3e C4q",
+     "D4e D4e re C4e Bb3q. D4e | C4e Bb3e re G3e E3q. G3e | F3e re F3e A3e re F3e C4q | C4q. Bb3e A3q rq"],
+    "corneta": [
+     "re A4e C5e F5e D5q A5e F5e | re E5e D5e A4e C5h | re Bb4e D5e G5e F5q Bb5e G5e | re F5e E5e C5e E5h",
+     "G5e G5e re F5e D5q. G5e | F5e E5e re C5e G4q. C5e | C5q F5e A5q F5e C5q | E5q. C5e C5q rq"]
+   }
+  }
+ }
+}

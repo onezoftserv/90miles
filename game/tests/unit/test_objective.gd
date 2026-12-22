@@ -2,11 +2,11 @@ extends GutTest
 ## hud-clarity, ui-shell "Objective row", "Objective while building the raft", "Objective at launch
 ## and at sea", "Objective waits for the dark" and "The objective keeps secrets", with exactly 1
 ## player, offline: a solo sandbar run through the game shell, every step in order, in Spanish and in
-## English, and every line within the row's 27 glyphs.
+## English, and every line within the row.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const COAST: StringName = &"coast_cay"
-const ROW_GLYPHS: int = 27
+const ROW_PX: float = 216.0
 ## weather-daynight: 90 s after dawn is 09:00 (day, the patrol's light off) and 450 s is 21:00 (night).
 const MORNING_S: float = 90.0
 const NIGHT_S: float = 450.0
@@ -197,8 +197,8 @@ func test_no_raft_site_hides_the_goal() -> void:
 
 
 # ui-shell "Objective row": every line, filled to its longest (each vessel build-site recipe's
-# inputs at their real need, 100%), fits the row's 27 glyphs in both languages.
-func test_every_line_fits_27_glyphs() -> void:
+# inputs at their real need, 100%), fits the row in both languages.
+func test_every_line_fits_the_row() -> void:
 	var lines: Array[String] = []
 	for locale: String in ["es", "en"]:
 		for key: StringName in [&"deliver", &"wait_dark", &"launch_default", &"at_sea"]:
@@ -213,7 +213,7 @@ func test_every_line_fits_27_glyphs() -> void:
 			lines.append(layout.launch_line(locale))
 	assert_gt(lines.size(), 12)
 	for line: String in lines:
-		assert_lte(line.length(), ROW_GLYPHS, "\"%s\" fits" % line)
+		assert_lte(HudStyle.text_px(line), ROW_PX, "\"%s\" fits" % line)
 
 
 # ui-shell "The objective keeps secrets": on the hidden cay, carrying the map and the compass, the

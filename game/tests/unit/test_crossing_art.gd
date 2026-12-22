@@ -225,6 +225,24 @@ func test_a_solo_crossing_sea_follows_the_crossing_scroll() -> void:
 	_assert_sea_follows(crossing, "solo")
 
 
+# la-isla-de-nuevo: the water's texture repeats where the scroll wraps, its calm patches do not.
+func test_a_solo_crossings_calm_patches_do_not_jump_when_the_scroll_wraps() -> void:
+	_start_solo()
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
+	await wait_process_frames(2)
+	crossing.set_process(false)
+	var sea := _sea_of(crossing) as CrossingSea
+	sea.set_process(false)
+	crossing.set(&"_scroll_px", 60.0)
+	sea.call(&"_follow")
+	var before: Vector2 = sea.position - sea.laps
+	crossing.set(&"_scroll_px", 2.0)
+	sea.call(&"_follow")
+	assert_eq(sea.position.y, 2.0, "the scroll wrapped")
+	assert_almost_eq((sea.position - sea.laps).y - before.y, 6.0, 0.001, "and the patches went on 6 px")
+	assert_eq((sea.material as ShaderMaterial).get_shader_parameter(&"laps"), sea.laps)
+
+
 func test_the_deck_shows_the_raft_frame_for_its_integrity_and_is_gone_once_sunk() -> void:
 	_start_solo()
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
@@ -270,7 +288,7 @@ const CRESTS_Z: int = -38
 const WAKE_Z: int = -35
 ## The deep ramp and the one lighter blue a crest may hold: never the fin's, the ring's or the
 ## wake's white and pale blue.
-const CREST_COLOURS: PackedStringArray = ["#2a5578", "#306082", "#35678a", "#3a6f92", "#4a85a8"]
+const CREST_COLOURS: PackedStringArray = ["#1f649c", "#2670a8", "#2b93bd", "#45a9cf", "#8fe0f0"]
 const WAKE_COLOURS: PackedStringArray = ["#cbdbfc", "#9badb7"]
 const FLOTSAM := CrossingBeat.Kind.FLOTSAM
 

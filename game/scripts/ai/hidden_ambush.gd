@@ -148,6 +148,10 @@ func on_struck(creature: Creature, _world: CreatureWorld, by: PlayerBody) -> voi
 			_let_go(creature)
 
 
+func is_after_someone() -> bool:
+	return chase_target != null or quarry != null
+
+
 ## la-boa: the player it holds now, or null.
 func held() -> PlayerBody:
 	return quarry if state == State.HOLD else null

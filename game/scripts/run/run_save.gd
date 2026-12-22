@@ -37,7 +37,9 @@ static func writer() -> String:
 	return _writer
 
 
-## The run kept, or empty: {format, arrival, now, writer, open, at}.
+## The run kept, or empty: {format, arrival, now, writer, open, at, version}. la-bitacora-larga: `version` is the
+## game's that wrote it last (missing in a file from before), so an update can tell that another build drew the
+## island; nothing reads it yet.
 func read() -> Dictionary:
 	SafeConfig.hold(path)
 	var config := SafeConfig.open(path, _reads)
@@ -55,7 +57,7 @@ func in_use(kept: Dictionary) -> bool:
 func write(arrival: Dictionary, now: Dictionary, open: bool) -> bool:
 	var config := ConfigFile.new()
 	config.set_value(SECTION, "run", {"format": FORMAT, "arrival": arrival, "now": now, "writer": writer(),
-			"open": open, "at": Time.get_unix_time_from_system()})
+			"open": open, "at": Time.get_unix_time_from_system(), "version": NetVersion.version()})
 	SafeConfig.hold(path)
 	var done: Error = SafeConfig.save(config, path, _reads, writer())
 	SafeConfig.let_go(path)

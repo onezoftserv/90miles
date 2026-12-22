@@ -687,7 +687,7 @@ func start_for(peer: int, route_id: StringName) -> bool:
 
 
 ## las-noventa-millas (escape-routes "The tide takes the bar"), host: the last tide takes the island.
-## Every player still on it who could board (not dead, downed or in a last stand) leaves on the raft
+## Every player still on it who could board (not dead, downed, in a last stand, captive or taken) leaves on the raft
 ## as it stands, wherever they are: no requirement, no refusal line, no patrol sight, nothing spent.
 ## The raft's variant (the sail in the trade wind, the Gulf Stream) sails when it holds for the first
 ## of them, as a launch from the raft picks; companions beside the raft board as on any launch. With
@@ -697,7 +697,7 @@ func force_out() -> StringName:
 		return &""
 	var riders: Array[PlayerBody] = []
 	for player: PlayerBody in _on_island():
-		if player != null and not player.meters.dead and not player.meters.downed and not player.meters.last_stand:
+		if player != null and not player.meters.dead and not player.meters.downed and not player.meters.last_stand and not player.captive and not player.taken:
 			riders.append(player)
 	if riders.is_empty():
 		return &""

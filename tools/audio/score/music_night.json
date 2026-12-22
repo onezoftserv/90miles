@@ -1,0 +1,75 @@
+{
+ "id": "music_night",
+ "about": "A calm night on an island: a slow filin in F, guitar first, then a clarinet that remembers somebody and is not going to make a scene about it.",
+ "bpm": 74,
+ "seed": 21,
+ "room": "patio",
+ "loud_db": -21.0,
+ "form": ["intro", "A", "B"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "guitar": {
+   "play": "guitar_bolero",
+   "db": -7,
+   "center": 57,
+   "count": 4
+  },
+  "pad": {
+   "voice": "vibes",
+   "play": "vibes_pad",
+   "db": -13,
+   "center": 65
+  },
+  "bass": {
+   "play": "bass_long",
+   "db": -7
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -19
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_bolero",
+   "db": -14
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Fmaj7 | Dm7 | Gm7 | C7b9",
+   "who": ["guitar", "pad"]
+  },
+  "A": {
+   "chords": [
+    "Fmaj7 | Abdim7 | Gm7 | C7b9",
+    "Am7 D7 | Gm7 C7 | Fmaj7 | C7"],
+   "who": ["guitar", "pad", "bass", "maracas", "bongo"],
+   "lines": {
+    "clarinet": [
+     "rq A4e C5e E5h | D5q. B4e Ab4h | rq Bb4e D5e F5h | E5q. Db5e Bb4h",
+     "C5q. E5e D5q A4q | Bb4q D5q C5q G4q | A4h. C5q | Bb4h rh"],
+    "bass": [
+     "F1w | Ab1w | G1w | C2w",
+     "A1h D2h | G1h C2h | F1w | C2w"],
+    "pad": [
+     "C4+E4+F4+A4w | B3+D4+F4+Ab4w | D4+F4+G4+Bb4w | Db4+E4+G4+Bb4w",
+     "C4+E4+G4+A4h C4+D4+F#4+A4h | D4+F4+G4+Bb4h C4+E4+G4+Bb4h | C4+E4+F4+A4w | C4+E4+G4+Bb4w"]
+   },
+   "fill": false
+  },
+  "B": {
+   "chords": [
+    "Bbmaj7 | Bbm6 | Am7 | Abdim7",
+    "Gm7 | C7b9 | F6 | C7b9"],
+   "who": ["guitar", "pad", "bass", "maracas", "bongo"],
+   "lines": {
+    "clarinet": [
+     "D5q. F5e A5h | G5q. F5e Db5h | E5q. C5e A4h | B4q D5q F5h",
+     "D5q. Bb4e G4q Bb4q | Db5q. C5e Bb4q E5q | C5q A4q F4h | rw"]
+   },
+   "fill": false
+  }
+ }
+}

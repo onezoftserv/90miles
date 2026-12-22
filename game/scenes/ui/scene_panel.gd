@@ -36,6 +36,8 @@ const ARROW_ON_S: float = 0.3
 const ARROW_OFF_S: float = 0.2
 const ARROW_TINT: Color = HudStyle.OUTLINE
 const KEY_FORMAT: String = "[%s]"
+## The room the key has at the card's lower right, its cap at the right end.
+const KEY_WIDTH_PX: float = 64.0
 ## The client's drain bar.
 const DRAIN_COLOR: Color = HudStyle.OUTLINE
 const INTERACT_ACTION: StringName = &"interact"
@@ -267,7 +269,7 @@ func _layout(lines: int) -> void:
 	_text.size = Vector2(TEXT_WIDTH, row * lines)
 	var bottom_right := Vector2(LEFT + WIDTH - PADDING.x, BOTTOM - PADDING.y)
 	_arrow.position = bottom_right - _arrow.size - Vector2(0.0, 1.0)
-	_key.size = Vector2(6.0 * HudStyle.GLYPH_PX, row)
+	_key.size = Vector2(KEY_WIDTH_PX, row)
 	_key.position = Vector2(_arrow.position.x - 2.0 - _key.size.x, bottom_right.y - row)
 	_drain.position = Vector2(top.x + TEXT_LEFT, BOTTOM - PADDING.y - row / 2.0)
 	_drain.size = Vector2(TEXT_WIDTH, 1.0)

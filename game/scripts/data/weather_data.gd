@@ -71,6 +71,15 @@ enum Hazard {
 @export var hint_en: String = ""
 ## el-caloron: what each player says once when it starts, Spanish then English (empty: nothing).
 @export var start_line: PackedStringArray = PackedStringArray()
+## ahora-es-cuando: said in its place by a player on an island, where the crossing's own shouts say
+## nothing (Spanish then English, as every line here; empty: the start line).
+@export var ashore_line: PackedStringArray = PackedStringArray()
+## The same where the island has a patrol, for a weather that keeps it in port.
+@export var guard_away_line: PackedStringArray = PackedStringArray()
+## The same with a raft on the beach to leave on while the patrol is in port.
+@export var launch_line: PackedStringArray = PackedStringArray()
+## The same with a sail on that raft, for a weather that fills it, when no patrol would see it leave.
+@export var sail_line: PackedStringArray = PackedStringArray()
 
 @export_group("Kind")
 ## STATE (the one sky state), MODIFIER (overlay) or HAZARD (spawned).

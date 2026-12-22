@@ -155,7 +155,7 @@ func test_the_last_address_waits_for_the_next_time() -> void:
 
 
 func test_the_large_font_draws_its_letters_apart() -> void:
-	var font := load("res://assets/fonts/PixelifySans[wght].ttf") as Font
+	var font := load("res://assets/fonts/NoventaGrande.ttf") as Font
 	var shaper: TextServer = TextServerManager.get_primary_interface()
 	var line: RID = shaper.create_shaped_text()
 	shaper.shaped_text_add_string(line, "fi fl ff", font.get_rids(), 16)

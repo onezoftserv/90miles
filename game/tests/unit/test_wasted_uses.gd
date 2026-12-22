@@ -168,7 +168,7 @@ func test_solo_sabila_with_nothing_to_cure_is_refused_on_the_strip() -> void:
 	var hud := _hud()
 	hud.strip.select(_slot_of(&"aloe"))
 	hud.strip._process(0.1)
-	assert_eq(hud.notice.rest_text(), "Cura quemadura y más · Salud +5 (+0 útil)", "the effect line before the press")
+	assert_eq(hud.notice.rest_text(), "Cura quemadura, sangrado y picada · Salud +5 (+0 útil)", "the effect line before the press")
 	watch_signals(hud.strip)
 	_press_f(hud)
 	assert_eq(hud.notice.shown_text(), "'Tás entero.")
@@ -178,7 +178,7 @@ func test_solo_sabila_with_nothing_to_cure_is_refused_on_the_strip() -> void:
 		hud.strip._process(0.1)
 		hud.notice._process(0.1)
 	assert_eq(hud.notice.shown_text(), "", "the refusal goes after 2 s")
-	assert_eq(hud.notice.rest_text(), "Cura quemadura y más · Salud +5 (+0 útil)", "and the effect line comes back")
+	assert_eq(hud.notice.rest_text(), "Cura quemadura, sangrado y picada · Salud +5 (+0 útil)", "and the effect line comes back")
 
 
 func test_the_effect_line_follows_the_selection() -> void:

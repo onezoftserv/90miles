@@ -14,12 +14,12 @@ Work: 90 Millas generated sound loops
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: night.wav, patrol_motor.wav, music_danger.wav, music_patrol.wav, radio_faena.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, music_night.wav, music_boss.wav, drone_buzz.wav, plane_engine.wav, radio_concurso.wav, generator_hum.wav, jetski_motor.wav, manglar.wav, ranas.wav, rompiente.wav, murmullo.wav, fiesta.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
+Files: night.wav, patrol_motor.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, drone_buzz.wav, plane_engine.wav, generator_hum.wav, jetski_motor.wav, manglar.wav, ranas.wav, rompiente.wav, murmullo.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
 
-Files: night.wav, patrol_motor.wav, music_danger.wav, music_patrol.wav, radio_faena.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, music_night.wav, music_boss.wav, drone_buzz.wav, radio_concurso.wav, generator_hum.wav, jetski_motor.wav, pesquero_motor.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
+Files: night.wav, patrol_motor.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, drone_buzz.wav, generator_hum.wav, jetski_motor.wav, pesquero_motor.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
 
-Work: 90 Millas generated music
+Work: 90 Millas music
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: song_son.wav, song_guaguanco.wav, song_bolero.wav, ending_llegada.wav, ending_solo.wav, ending_devuelto.wav, music_title.wav (made by tools/audio/music.py from tools/audio/music.json, openspec change la-musica: original pieces written for the game, played by plucked-string, bass, flute and hand-percussion voices synthesized from scratch, each folded into a seamless loop)
+Files: song_son.ogg, song_guaguanco.ogg, song_bolero.ogg, ending_todos.ogg, ending_llegada.ogg, ending_solo.ogg, ending_devuelto.ogg, ending_nino.ogg, ending_quedaron.ogg, ending_lost.ogg, music_title.ogg, music_night.ogg, music_danger.ogg, music_patrol.ogg, music_boss.ogg, radio_faena.ogg, radio_concurso.ogg, fiesta.ogg (made by tools/audio/music.py from the scores in tools/audio/score/, openspec change la-banda: original pieces written for the game in the styles of the island, never a real song, played by the synthesised instruments of tools/audio/band.py; no recording is used)

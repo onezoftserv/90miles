@@ -223,7 +223,7 @@ func test_the_entry_keys_are_the_contract() -> void:
 # one-liner is never cut.
 func test_the_inset_fits_a_wrapped_one_liner() -> void:
 	var entry := _entry("Balsero", true)
-	entry["line"] = "Una sed más larga que el Período Especial, y eso es mucho decir. " + "Y más."
+	entry["line"] = "Una sed más larga que el Período Especial, y eso es mucho decir. " + "Y más larga que una cola del pan un domingo con apagón, que también es mucho decir."
 	var screen := _screen_with([entry] as Array[Dictionary])
 	await wait_frames(3)
 	var rows := screen.row(0).get_parent() as Control

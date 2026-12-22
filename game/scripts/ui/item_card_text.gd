@@ -38,7 +38,7 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var card := ItemCardText.new()
 	if item == null or tuning == null or words == null:
 		return card
-	var width: int = tuning.row_chars()
+	var width: float = tuning.row_width()
 	var count: int = held.count if held != null else 1
 	# fruta-roja (crafting-inventory "An unknown plant hides what it is"): an unnamed plant's card is
 	# its look, its weight, its verbs with what they do unknown, its notes on the unknown, and no more.
@@ -144,7 +144,7 @@ static func turned_rows(item: ItemData, tuning: ItemCardTuning, locale: String) 
 # fruta-roja: the rest of an unnamed plant's card: each use's verb with "¿?" for what it does (a use
 # on a teammate left out solo), its tag notes with the unknown one, and its stack. Nothing that would
 # tell it apart from the other plants of its group.
-static func _unnamed(card: ItemCardText, item: ItemData, tuning: ItemCardTuning, words: HudText, locale: String, solo: bool, width: int) -> ItemCardText:
+static func _unnamed(card: ItemCardText, item: ItemData, tuning: ItemCardTuning, words: HudText, locale: String, solo: bool, width: float) -> ItemCardText:
 	var listed: int = 0
 	for action: ItemUseData in item.uses:
 		if action == null or listed >= tuning.max_uses or (solo and _is_only_for_others(item, action)):
@@ -348,10 +348,10 @@ static func _is_only_for_others(item: ItemData, action: ItemUseData) -> bool:
 	return false
 
 
-## `parts` joined by `joiner` into rows of at most `width` glyphs; a part never splits unless it is
+## `parts` joined by `joiner` into rows of at most `width` pixels; a part never splits unless it is
 ## longer than a row by itself (then it breaks at its words; a word too long for a row is cut with
 ## "…"). Rows after the first start indented.
-static func wrap_parts(parts: PackedStringArray, joiner: String, width: int) -> PackedStringArray:
+static func wrap_parts(parts: PackedStringArray, joiner: String, width: float) -> PackedStringArray:
 	var rows: PackedStringArray = []
 	var row: String = ""
 	for part: String in parts:
@@ -360,7 +360,7 @@ static func wrap_parts(parts: PackedStringArray, joiner: String, width: int) -> 
 		var lead: String = "" if rows.is_empty() else INDENT
 		if row.is_empty():
 			row = lead + part
-		elif row.length() + joiner.length() + part.length() + (0 if part == parts[-1] else joiner.rstrip(" ").length()) <= width:
+		elif Letra.width_px(row + joiner + part + ("" if part == parts[-1] else joiner.rstrip(" "))) <= width:
 			row += joiner + part
 		else:
 			rows.append(row + joiner.rstrip(" "))
@@ -370,8 +370,10 @@ static func wrap_parts(parts: PackedStringArray, joiner: String, width: int) -> 
 	var broken: PackedStringArray = []
 	for line: String in rows:
 		var at: String = INDENT if line.begins_with(INDENT) else ""
-		while line.length() > width and line.strip_edges().contains(" "):
-			var space: int = line.rfind(" ", width)
+		while Letra.width_px(line) > width and line.strip_edges().contains(" "):
+			var space: int = line.rfind(" ")
+			while space > at.length() and Letra.width_px(line.left(space)) > width:
+				space = line.rfind(" ", space - 1)
 			if space <= at.length():
 				break
 			broken.append(line.left(space))
@@ -381,28 +383,14 @@ static func wrap_parts(parts: PackedStringArray, joiner: String, width: int) -> 
 	return broken
 
 
-## `text` broken at spaces into rows of at most `width` glyphs.
-static func wrap_words(text: String, width: int) -> PackedStringArray:
-	var rows: PackedStringArray = []
-	var row: String = ""
-	for word: String in text.split(" ", false):
-		if row.is_empty():
-			row = cut(word, width)
-		elif row.length() + 1 + word.length() <= width:
-			row += " " + word
-		else:
-			rows.append(row)
-			row = cut(word, width)
-	if not row.is_empty():
-		rows.append(row)
-	return rows
+## `text` broken at spaces into rows of at most `width` pixels.
+static func wrap_words(text: String, width: float) -> PackedStringArray:
+	return Letra.wrap(text, width)
 
 
-## `value` in at most `width` glyphs, ending in "…" when cut.
-static func cut(value: String, width: int) -> String:
-	if value.length() <= width:
-		return value
-	return value.left(maxi(width - 1, 0)) + ELLIPSIS
+## `value` in at most `width` pixels, ending in "…" when cut.
+static func cut(value: String, width: float) -> String:
+	return Letra.cut(value, width)
 
 
 func size() -> int:
@@ -424,13 +412,13 @@ static func _led(lead: String, parts: PackedStringArray) -> PackedStringArray:
 	return led
 
 
-func _add(line: String, row_tone: Tone, width: int) -> void:
+func _add(line: String, row_tone: Tone, width: float) -> void:
 	if line.is_empty():
 		return
 	_wrap(PackedStringArray([line]), "", row_tone, width)
 
 
-func _wrap(parts: PackedStringArray, joiner: String, row_tone: Tone, width: int) -> void:
+func _wrap(parts: PackedStringArray, joiner: String, row_tone: Tone, width: float) -> void:
 	for row: String in wrap_parts(parts, joiner, width):
 		lines.append(row)
 		tones.append(row_tone)

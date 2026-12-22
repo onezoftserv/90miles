@@ -497,6 +497,13 @@ func sea_rect() -> Rect2:
 	return Rect2(origin, Vector2(SEA_TILES) * TILE_PX)
 
 
+## The share of the crossing gone by, 0 to 1 (0 before its plan is here).
+func progress() -> float:
+	if plan == null or plan.length_s <= 0.0:
+		return 0.0
+	return clampf(elapsed_s / plan.length_s, 0.0, 1.0)
+
+
 ## How far the sea has scrolled past the vessel, in px, wrapping at two lengths of the 32 px water
 ## texture (design.md T18). Read-only: the crossing's sea look follows it.
 func scroll_px() -> float:
@@ -622,6 +629,8 @@ func touch() -> void:
 
 ## Host: `peer` stops paddling (they let go of the paddle).
 func stop_paddling(peer: int) -> void:
+	if steer.paddlers.has(peer):
+		_dirty = true
 	steer.stop(peer)
 
 
@@ -1100,7 +1109,9 @@ func play_state() -> Dictionary:
 	shooed_list.append_array(shooed.keys())
 	var bailer_map: Dictionary = {}
 	bailer_map.merge(bailers)
-	var crew: Dictionary = {"lookout": lookout, "early": early.keys(), "bailers": bailer_map}
+	var paddler_map: Dictionary = {}
+	paddler_map.merge(steer.paddlers)
+	var crew: Dictionary = {"lookout": lookout, "early": early.keys(), "bailers": bailer_map, "paddlers": paddler_map}
 	var play: Dictionary = {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list, "crew": crew, "sail": sail.code()}
 	# The four crossing changes of 2026-12-10: floating things, swells, the stern line (and the shark
 	# passes its blood added to the plan) and the bottle.
@@ -1172,7 +1183,8 @@ func apply_play(play: Dictionary) -> void:
 
 
 # Clients: the host's stations (coop-hands "Raft stations"): the lookout (a rider, or 0), the beats
-# warned early (they only add up) and the achicadores' windows. Malformed parts are ignored.
+# warned early (they only add up), the achicadores' windows and who paddles on which side (drawing only).
+# Malformed parts are ignored.
 func _apply_crew(crew: Dictionary) -> void:
 	var watch: Variant = crew.get("lookout")
 	if watch is int and (watch == 0 or _peers.has(watch)):
@@ -1189,6 +1201,13 @@ func _apply_crew(crew: Dictionary) -> void:
 			if peer is int and _peers.has(peer) and (until is float or until is int) and is_finite(float(until)):
 				windows[peer] = float(until)
 		bailers = windows
+	if crew.get("paddlers") is Dictionary:
+		var paddling: Dictionary[int, int] = {}
+		for peer: Variant in crew["paddlers"]:
+			var side: Variant = crew["paddlers"][peer]
+			if peer is int and _peers.has(peer) and side is int and (side == CrossingSteer.WEST or side == CrossingSteer.EAST):
+				paddling[peer] = side
+		steer.paddlers = paddling
 
 
 ## Every board's integrity by rider, as plain values (empty off a board route).
@@ -1597,6 +1616,8 @@ func _on_point_used(by: Node, point: RescuePoint) -> void:
 				tie(user)
 		RescuePoint.Kind.PADDLE:
 			if point.usable_by(by):
+				if steer.paddlers.get(user, 0) != point.side:
+					_dirty = true
 				steer.start(user, point.side)
 		RescuePoint.Kind.PLUG:
 			if point.usable_by(by) and leaks.plug(point.target_id):
@@ -1653,6 +1674,9 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	if _states.has(old_peer):
 		_states[new_peer] = _states[old_peer]
 		_states.erase(old_peer)
+	if _clinging.has(old_peer):
+		_clinging[new_peer] = true
+		_clinging.erase(old_peer)
 	if boards.has(old_peer):
 		boards[new_peer] = boards[old_peer]
 		boards.erase(old_peer)
@@ -1988,6 +2012,17 @@ func is_at_paddle(peer: int) -> bool:
 	return _paddle_in_reach(body, peer, CrossingSteer.WEST) or _paddle_in_reach(body, peer, CrossingSteer.EAST)
 
 
+## la-gente-se-mueve: the side `peer` paddles on now (CrossingSteer.WEST or EAST), or 0, on every peer: the
+## host's own list, or on a client the one the host sent. A rider away from that paddle, tied or in the
+## water does not paddle.
+func paddling_side(peer: int) -> int:
+	var side: int = steer.paddlers.get(peer, 0)
+	if side == 0 or rider_state(peer) != Rider.ABOARD:
+		return 0
+	var body := body_of(peer)
+	return side if body != null and _paddle_in_reach(body, peer, side) else 0
+
+
 # Two paddles on the shared deck, just inside its west and east edges; or two beside each board,
 # for that board's rider. Swimmers' routes have none.
 func _make_paddles() -> void:
@@ -2043,22 +2078,37 @@ func _cut_swimmers() -> void:
 
 
 ## Host (el-guardacostas "The cutter's chase and ram"): the cutter rammed the vessel. Every living
-## rider is captured, aboard the cutter, and the crossing ends caught; the session's capture keeper
-## finds the whole party caught once the island keeper holds the riders, and the capture rules decide
-## the rest (La captura, then a release or the previous island).
+## rider is captured, aboard the cutter, and the crossing ends caught; the capture rules decide the
+## rest: with nobody left free, La captura, then a release or the previous island; with a free player
+## left, the riders are taken (guardacostas-stealth "Taken captives").
 func catch_all() -> void:
 	if finished or not multiplayer.is_server():
 		return
+	var rammed: Array[PlayerBody] = []
 	for peer: int in _peers:
 		var body := body_of(peer)
 		if body != null and not body.meters.dead:
 			body.set_captive(true, null, true)
 			body.spot_meter.clear()
-	# la-avioneta: the American cutter's own scene.
+			rammed.append(body)
 	var scene := CaptureScene.of(self)
 	if scene != null:
-		scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
+		# la-avioneta: the American cutter's own scene. Only when this ram leaves nobody free: a scene
+		# asked for and never played would stage the next capture at sea.
+		if CaptureRules.free_count(CaptureRules.members_of(CoopSession.of(self))) == 0:
+			scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
+		# Before the crossing ends: the island that loads then lands whoever is taken.
+		scene.on_rowed_out(rammed, _shore_px())
 	_finish(true)
+
+
+# Host: the landing beach of the island the party left (session coordinates): where a taken rider's
+# secret items are laid.
+func _shore_px() -> Vector2:
+	var travel := IslandTravel.of(CoopSession.of(self))
+	if travel == null or travel.island == null or travel.island.built.landing_cells().is_empty():
+		return Vector2.ZERO
+	return IslandLayout.cell_center(travel.island.built.landing_cells()[0])
 
 
 func _finish(caught: bool = false) -> void:

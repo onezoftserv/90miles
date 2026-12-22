@@ -1,0 +1,100 @@
+{
+ "id": "song_son",
+ "about": "El Músico's son, in G: the verse, a turn on the tres and the part where everybody would join in if they knew how.",
+ "bpm": 100,
+ "clave": "2-3",
+ "seed": 51,
+ "room": "patio",
+ "wet": 0.7,
+ "form": ["intro", "A", "B", "A2", "M"],
+ "band": {
+  "clarinet": {
+   "db": 0
+  },
+  "solo": {
+   "voice": "tres",
+   "db": 3,
+   "double": true,
+   "octave": -1
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": -4,
+   "center": 66
+  },
+  "bass": {
+   "play": "bass_son",
+   "db": -2
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -13
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -7
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -7
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "G | C | D7 | C",
+   "who": ["tres", "bass", "maracas", "clave"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "G | C | D7 | C",
+    "G | C | D7 | G"],
+   "who": ["tres", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": [
+     "D5q B4e D5q B4e G4q | E5q. C5q. rq | F#5q D5e A4q F#4e A4q | G4q. E4e C5q rq",
+     "D5q B4e D5q B4e G5q | E5q. G5q. rq | F#5e E5e D5e C5e A4q F#4e G4e | G4h. rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "G | C | D7 | G",
+    "G | C | D7 | G"],
+   "who": ["bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "solo": [
+     "B4e D5e re G4e B4e D5e G5q | E5e C5e re G4e C5e E5e G5q | F#5e D5e re A4e C5e D5e F#5q | G5e D5e re B4e G4q rq",
+     "G5e F#5e G5e D5e re B4e D5e G4e | E5e D5e E5e C5e re G4e C5e E5e | D5e C5e A4e F#4e re A4e C5e D5e | B4e A4e G4e B4e G4q rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "G | C | D7 | C",
+    "G | C | D7 | G"],
+   "who": ["tres", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": [
+     "D5q B4e D5q B4e G4q | E5q. C5q. rq | F#5q D5e A4q F#4e A4q | G4q. E4e C5q rq",
+     "D5q B4e D5q B4e G5q | E5q. G5q. rq | F#5e E5e D5e C5e A4q F#4e G4e | G4h. rq"],
+    "solo": [
+     "rw | rh rq G4e C5e | rw | rh re E4e G4e C5e",
+     "rw | rh rq G4e C5e | rw | rq B4e G4e B4e G4e rq"]
+   }
+  },
+  "M": {
+   "chords": [
+    "G | C | D7 | G",
+    "G | C | D7 | G"],
+   "who": ["tres", "bass", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": [
+     "re D5+B4e D5+B4e B4+G4e D5+B4e G5+D5e re E5+C5e | E5+C5q. C5+G4e E5+C5q rq | rw | rw",
+     "re D5+B4e D5+B4e B4+G4e D5+B4e G5+D5e re E5+C5e | E5+C5q. C5+G4e E5+C5q rq | re F#5+D5e F#5+D5e D5+A4e F#5+D5e A5+F#5e re G5+D5e | G5+D5q. B4+G4e G4+D4q rq"],
+    "solo": [
+     "rw | rw | F#5e D5e re A4e C5e D5e re B4e | B4e D5e re B4e G4q rq",
+     "rw | rw | rw | rh rq D5e G5e"]
+   }
+  }
+ }
+}

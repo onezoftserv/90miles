@@ -117,16 +117,6 @@ source = "https://github.com/google/fonts/tree/main/ofl/pressstart2p"
 line_es = "Press Start 2P, de The Press Start 2P Project Authors (CodeMan38) (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pressstart2p"
 line_en = "Press Start 2P, by The Press Start 2P Project Authors (CodeMan38) (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pressstart2p"
 
-[sub_resource type="Resource" id="credit_pixelify_sans"]
-script = ExtResource("2_credit")
-pack = "Pixelify Sans"
-author = "The Pixelify Sans Project Authors"
-licence = "SIL OFL 1.1"
-licence_url = "https://openfontlicense.org/open-font-license-official-text/"
-source = "https://github.com/google/fonts/tree/main/ofl/pixelifysans"
-line_es = "Pixelify Sans, de The Pixelify Sans Project Authors (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pixelifysans"
-line_en = "Pixelify Sans, by The Pixelify Sans Project Authors (SIL OFL 1.1) – github.com/google/fonts/tree/main/ofl/pixelifysans"
-
 [resource]
 script = ExtResource("1_credits")
-entries = Array[ExtResource("2_credit")]([SubResource("credit_dawnlike"), SubResource("credit_tth_animals"), SubResource("credit_kyrise"), SubResource("credit_metrocity"), SubResource("credit_zelda_like"), SubResource("credit_scallywag"), SubResource("credit_eldiran"), SubResource("credit_kenney_tiny_dungeon"), SubResource("credit_db32"), SubResource("credit_press_start_2p"), SubResource("credit_pixelify_sans")])
+entries = Array[ExtResource("2_credit")]([SubResource("credit_dawnlike"), SubResource("credit_tth_animals"), SubResource("credit_kyrise"), SubResource("credit_metrocity"), SubResource("credit_zelda_like"), SubResource("credit_scallywag"), SubResource("credit_eldiran"), SubResource("credit_kenney_tiny_dungeon"), SubResource("credit_db32"), SubResource("credit_press_start_2p")])

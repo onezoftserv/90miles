@@ -15,7 +15,6 @@ signal closed
 const RECT: Rect2 = Rect2(4.0, 162.0, 240.0, 140.0)
 const PADDING: Vector2 = Vector2(4.0, 3.0)
 const LINE_HEIGHT: float = 10.0
-const ROW_MAX_CHARS: int = floori((RECT.size.x - 2.0 * PADDING.x) / HudStyle.GLYPH_PX)
 ## Text rows the window holds.
 const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y) / LINE_HEIGHT)
 ## la-ficha-en-grande: with large letters the window is this wide and ends here, over the notice row
@@ -63,6 +62,11 @@ func _init() -> void:
 		add_child(row)
 		_rows.append(row)
 	_lay_out()
+
+
+## letra-propia: the room a row's words have, at the size they are read at.
+static func row_width() -> float:
+	return (LARGE_WIDTH_PX if Letra.is_large() else RECT.size.x) - 2.0 * PADDING.x
 
 
 ## The window that holds `rows_px` of rows: `RECT` at the normal size.

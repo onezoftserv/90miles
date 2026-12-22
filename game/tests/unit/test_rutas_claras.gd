@@ -100,9 +100,9 @@ func test_every_reason_has_both_languages_and_fits_the_row() -> void:
 		var pair: PackedStringArray = text.refusals.get(key, PackedStringArray())
 		assert_eq(pair.size(), 2, "%s: Spanish and English" % key)
 		for each: String in pair:
-			# A name or a number takes the place of its %s or %d: allow 14 glyphs for it.
-			var room: int = 14 if each.contains("%") else 0
-			assert_lte(each.length() + room, HudNotice.GLYPHS, "%s fits one row" % key)
+			# A name or a number takes the place of its %s or %d: allow 14 letters for it.
+			var room: float = HudStyle.text_px("n".repeat(14)) if each.contains("%") else 0.0
+			assert_lte(HudStyle.text_px(each) + room, HudNotice.TEXT_PX, "%s fits one row" % key)
 	for key: StringName in [&"care_need", &"care_need_none", &"care_or"]:
 		assert_eq((text.lines.get(key, PackedStringArray()) as PackedStringArray).size(), 2, String(key))
 
@@ -120,7 +120,7 @@ func test_the_care_step_under_way_and_how_far_it_is() -> void:
 
 
 func test_a_long_hint_pages_two_rows_at_a_time() -> void:
-	var hint: String = "La brújula y las cartas andan por el cayo. Con un maestro o con mar en el cuerpo, la corriente te lleva rápido; no te caigas."
+	var hint: String = "La brújula y las cartas andan por el cayo. Con un maestro o con mar en el cuerpo, la corriente te lleva rápido; no te caigas. Y si te caes, nada de lao, que el agua no espera por nadie y el cayo tampoco."
 	var pages: PackedStringArray = RouteWords.pages_of(hint)
 	assert_eq(pages.size(), 2)
 	for page: String in pages:
