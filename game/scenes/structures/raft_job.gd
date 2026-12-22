@@ -33,7 +33,7 @@ func deposit(player: PlayerBody) -> int:
 		moved += taken.size()
 	if moved > 0:
 		_push_state()
-	return moved
+	return moved + _hand_in(player)
 
 
 ## lo-pesao: a heavy find carried here goes in as its carrier's deposit.

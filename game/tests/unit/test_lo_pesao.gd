@@ -4,7 +4,7 @@ extends GutTest
 ## battery, an outboard motor) lies on a reef, the same wherever it is worked out; a lone player
 ## rolls it at its slow share of their speed, cannot run and uses no item meanwhile; two carry it at
 ## walking speed; water and letting go drop it; a drum carried to the raft's job goes into it and
-## raises the raft's maximum; a job ended by a launch lays it back; and a find left by the raft
+## raises the raft's maximum; one left lying by the job goes in with a press; a job ended by a launch lays it back; and a find left by the raft
 ## rides to the next island. The body and the keeper are stepped by hand.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -13,6 +13,7 @@ const DRUM: StringName = &"wreck_drum"
 const BATTERY: StringName = &"wreck_battery"
 const MOTOR: StringName = &"wreck_motor"
 const TANQUE: StringName = &"raft_tanque"
+const FUERA_BORDA: StringName = &"raft_fuera_borda"
 const STEP_S: float = 0.1
 const EAST: Vector2 = Vector2.RIGHT
 
@@ -264,6 +265,63 @@ func test_solo_lashes_the_drum_under_the_raft() -> void:
 	assert_true(raft.fittings.has(TANQUE))
 	assert_eq(raft.max_integrity, 130.0, "100 and the drum's 30")
 	assert_eq(VesselFittings.bonus(raft.fittings), 30.0, "and it rides with the raft at sea")
+
+
+# el-motor-al-lado: the outboard was dragged up to the raft before anybody opened its job, so nobody
+# carries it when the job appears; pressing at the job used to say the motor was missing for ever.
+func test_solo_a_motor_left_by_the_raft_goes_in_with_the_press() -> void:
+	_start()
+	var raft := _raft()
+	var recipe := GameState.content.get_entry(&"recipes", FUERA_BORDA) as RecipeData
+	var at: Vector2 = raft.work_point.global_position
+	me.global_position = at
+	me.inventory.add(&"rope", 2)
+	var by_it := keeper.lay(MOTOR, keeper.to_local(at) + Vector2(9.0, 0.0))
+	var far := keeper.lay(MOTOR, keeper.to_local(at) + Vector2(PlayerBody.HOLD_REACH_PX + 8.0, 0.0))
+	var other := keeper.lay(DRUM, keeper.to_local(at) + Vector2(-9.0, 0.0))
+	assert_true(raft.open_job_for(me, recipe))
+	_step(1.0)
+	assert_false(by_it.consumed, "it waits for somebody's press: nobody is carrying it")
+	raft.job.interactable.interacted.emit(me)
+	assert_true(by_it.consumed, "one press puts in the ropes and the motor lying there")
+	assert_true(raft.job.inputs_complete())
+	assert_false(far.consumed, "one out of reach stays where it is")
+	assert_false(other.consumed, "and so does a find the job has no use for")
+	assert_eq(me.inventory.count_id(MOTOR), 0, "never in a pocket")
+	me.crafter.advance(recipe.time_s + 1.0)
+	assert_true(raft.fittings.has(FUERA_BORDA), "and the same press started the work")
+
+
+func test_a_launch_lays_back_the_motor_a_press_put_in() -> void:
+	_start()
+	var raft := _raft()
+	me.global_position = raft.work_point.global_position
+	keeper.lay(MOTOR, keeper.to_local(raft.work_point.global_position))
+	assert_true(raft.open_job_for(me, GameState.content.get_entry(&"recipes", FUERA_BORDA) as RecipeData))
+	assert_eq(raft.job.deposit(me), 1)
+	assert_eq(raft.job.deposit(me), 0, "one motor is all it takes")
+	raft.end_job()
+	assert_eq(keeper.loads_near(raft.work_point.global_position, MOTOR, 16.0).size(), 1, "it lies by the raft again")
+
+
+func test_a_press_leaves_the_find_in_somebody_elses_hands() -> void:
+	_start(2)
+	var raft := _raft()
+	var at: Vector2 = raft.work_point.global_position
+	var mate: PlayerBody = null
+	for peer: int in session.peer_ids():
+		if session.body(peer) != me:
+			mate = session.body(peer)
+	me.global_position = at
+	mate.global_position = at + Vector2(10.0, 0.0)
+	var motor := keeper.lay(MOTOR, keeper.to_local(at) + Vector2(8.0, 0.0))
+	assert_true(raft.open_job_for(me, GameState.content.get_entry(&"recipes", FUERA_BORDA) as RecipeData))
+	assert_true(keeper.take(motor, mate))
+	assert_eq(raft.job.deposit(me), 0, "my press takes nothing out of their hands")
+	assert_false(motor.consumed)
+	assert_eq(raft.job.deposit(mate), 1, "theirs puts it in")
+	assert_true(motor.consumed)
+	assert_false(mate.heavy_hands)
 
 
 func test_a_launch_lays_the_drum_back_by_the_raft() -> void:

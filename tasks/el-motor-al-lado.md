@@ -1,0 +1,2 @@
+## 5. Milestone C
+- [x] `el-motor-al-lado`: found playing the shipwreck reef as one island (2026-12-22): an outboard or a drum dragged up to the raft before its job was opened lay there for ever, with the job saying it was missing. A press at a build site or raft job now also puts in the heavy finds it needs that lie within reach (`HeavyLoads.hand_in`), never out of somebody else's hands. Tests `test_lo_pesao.gd` (1 player, offline), `test_raft_job_net.gd`
