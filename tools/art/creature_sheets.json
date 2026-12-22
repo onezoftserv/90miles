@@ -534,6 +534,14 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "crab_nest",
+      "size": [112, 20],
+      "cell": [28, 20],
+      "layers": [{"hand": "crab_nest.png"}],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

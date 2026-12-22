@@ -171,6 +171,7 @@ offset = Vector2(0, 8)
 script = ExtResource("2_look")
 decor_id = &"red_fantasma"
 texture = ExtResource("13_net")
+offset = Vector2(0, 14)
 
 [sub_resource type="Resource" id="Resource_haul_out"]
 script = ExtResource("2_look")
@@ -219,6 +220,7 @@ offset = Vector2(0, 8)
 script = ExtResource("2_look")
 decor_id = &"cangrejal"
 texture = ExtResource("20_crab_mounds")
+offset = Vector2(0, 14)
 
 [sub_resource type="Resource" id="Resource_skiff_stake"]
 script = ExtResource("2_look")
@@ -250,6 +252,7 @@ offset = Vector2(0, 8)
 script = ExtResource("2_look")
 decor_id = &"pocetas"
 texture = ExtResource("25_rock_pools")
+offset = Vector2(0, 8)
 
 [sub_resource type="Resource" id="Resource_grove"]
 script = ExtResource("2_look")

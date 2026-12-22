@@ -17,5 +17,6 @@ anchor_terrain = Array[int]([6])
 stands = true
 rows_behind = 1
 fitting_frames = ExtResource("2_frames")
+fitting_flat = true
 water_item_id = &"rain_cup"
 water_capacity_cups = 20

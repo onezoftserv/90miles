@@ -10,6 +10,9 @@ extends AnimatedSprite2D
 const NODE_NAME: StringName = &"Look"
 ## Pier.GROUP: named here so that this script, read early, does not read the island's.
 const DOCKS: StringName = &"piers"
+## los-trastos-del-monte: read when it is first needed, as site_placer.gd does: named as a class here it
+## closes a ring of loads with the session that leaves build_site.tscn empty.
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 
 var data: SightingArt = SightingArt.standard()
 ## el-espejo-brilla: how far out the carrier is drawn from its sighting (SightingArt.shift_for), read from
@@ -63,6 +66,9 @@ func step() -> void:
 	# A swimmer keeps the ripple painted in its own frames.
 	if data.water_rows.has(sighting.route.id):
 		BoatAfloat.put(self, data.float_px)
+	elif not has_node(^"SeeThrough"):
+		# los-trastos-del-monte: a car is as tall as who stands behind it.
+		(load(SEE_THROUGH_PATH) as GDScript).call(&"over", self)
 
 
 # The docks of the island `session` plays on (its decor is the session's sibling), in the session's pixels.

@@ -1,0 +1,215 @@
+extends GutTest
+## los-trastos-del-monte (art-pass "The places of the wild at a person's size", "A pit lies in the ground",
+## "The almendrón shows its care", "What lies behind a big picture shows"):
+## the almendrón, the bus stop, the billboard, the wells and the rest are as big as they are beside a person
+## of 16x28, stand on the same foot as before and hide nobody. Drawing only: no cell, reach or deck moved.
+## The last tests play it with exactly 1 player, offline.
+
+const T := DataEnums.Terrain
+const PERSON := Vector2i(16, 28)
+const ART: String = "res://assets/art/structures/"
+## Pictures that stand up, each with the least size its drawn part has beside a person.
+const STANDING: Dictionary[String, Vector2i] = {
+	"parada": Vector2i(64, 52), "valla": Vector2i(110, 80), "antena": Vector2i(44, 84), "faro_muerto": Vector2i(36, 92),
+	"palo_de_los_nombres": Vector2i(28, 48), "planta_electrica": Vector2i(60, 52), "pozo_oxidado": Vector2i(36, 50),
+	"colonia_de_aves": Vector2i(80, 34), "cueva_radio": Vector2i(80, 60), "escondite": Vector2i(64, 36),
+	"boda_arco": Vector2i(60, 64), "boda_mesa": Vector2i(40, 30), "boda_radio": Vector2i(20, 24), "cola_lista": Vector2i(14, 26),
+}
+const CAR_ROUTE: StringName = &"test_car"
+const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
+
+
+func before_each() -> void:
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+	FixtureRoutes.put_in()
+
+
+func after_each() -> void:
+	FixtureRoutes.take_out()
+	WeatherManager.stop()
+	NetManager.leave()
+
+
+func _drawn(texture: Texture2D) -> Rect2i:
+	var atlas := texture as AtlasTexture
+	if atlas == null:
+		return ArtChecks.read_png(texture.resource_path).get_used_rect()
+	return ArtChecks.read_png(atlas.atlas.resource_path).get_region(Rect2i(atlas.region)).get_used_rect()
+
+
+func _decor(id: StringName, terrain: T = T.SCRUB) -> DecorLook:
+	return DecorArtData.standard().look_for(id, terrain)
+
+
+# --- sizes --------------------------------------------------------------------------------------
+
+func test_what_stands_is_as_big_as_it_is_beside_a_person() -> void:
+	for name: String in STANDING:
+		var picture: Image = ArtChecks.read_png(ART + name + ".png")
+		var used: Rect2i = picture.get_used_rect()
+		assert_true(used.size.x >= STANDING[name].x and used.size.y >= STANDING[name].y, "%s is %s" % [name, used.size])
+		assert_lte(picture.get_height() - used.end.y, 3, "%s stands on the foot of its frame" % name)
+	assert_gte(_drawn(_decor(&"valla").texture).size.x, 4 * PERSON.y, "a billboard is a billboard")
+	assert_gte(_drawn(_decor(&"faro_muerto").texture).size.y, 3 * PERSON.y, "a light tower stands over everyone")
+	for name: StringName in [&"up", &"down", &"broken"]:
+		assert_between(_drawn(Well.ART.get_frame_texture(name, 0)).size.y, PERSON.y, 60, "a well's frame is over a head, %s" % name)
+
+
+func test_the_car_is_longer_than_people_lying_down_in_every_state() -> void:
+	var deck: SpriteFrames = StructureArtData.standard().car
+	var beach: SpriteFrames = SightingArt.standard().route_frames[&"almendron"]
+	for frames: SpriteFrames in [deck, beach]:
+		for state: StringName in frames.get_animation_names():
+			var size: Vector2i = _drawn(frames.get_frame_texture(state, 0)).size
+			assert_true(size.x >= 3 * PERSON.y and size.y >= 40, "%s: %s" % [state, size])
+	assert_eq(_region(beach, SightingArt.WRECK_MENDED), _region(deck, StructureArt.RAFT_WHOLE), "mended, it is the car that sails")
+	assert_ne(_region(beach, SightingArt.WRECK_SUNK), _region(beach, SightingArt.WRECK_BAILED), "the drums are seen going on")
+	assert_ne(_region(beach, SightingArt.WRECK_BAILED), _region(beach, SightingArt.WRECK_MENDED), "and the deck")
+
+
+func _region(frames: SpriteFrames, state: StringName) -> Rect2:
+	return (frames.get_frame_texture(state, 0) as AtlasTexture).region
+
+
+# --- places -------------------------------------------------------------------------------------
+
+func test_what_lies_on_the_ground_is_under_everyone_and_the_rest_stands() -> void:
+	for id: StringName in [&"red_fantasma", &"cangrejal", &"pocetas"]:
+		var look: DecorLook = _decor(id)
+		assert_false(look.upright, "%s lies flat" % id)
+		# A flat picture ends on its cell's south edge: its offset lays its middle near the cell's.
+		var middle: float = DecorView.TILE - look.texture.get_height() / 2.0 + look.offset.y
+		assert_almost_eq(middle, DecorView.TILE / 2.0, 10.0, "%s lies round its cell" % id)
+	for id: StringName in [&"piscina", &"cantera", &"lighthouse_well"]:
+		var poi := GameState.content.get_entry(&"pois", id) as PoiData
+		assert_not_null(poi, "%s" % id)
+		var well := Well.new()
+		add_child_autofree(well)
+		well.setup(null, poi)
+		assert_eq(well.z_index < 0, id != &"lighthouse_well", "%s: a pit is under whoever walks round it, a well stands" % id)
+		assert_eq(poi.fitting_flat, id != &"lighthouse_well")
+
+
+func test_no_bush_grows_in_the_pool() -> void:
+	var poi := GameState.content.get_entry(&"pois", &"piscina") as PoiData
+	var size: Vector2 = poi.fitting_frames.get_frame_texture(Well.LOOK_UP, 0).get_size()
+	var cells: Array[Vector2i] = GrowthRule.pit_cells(poi, Vector2i(10, 10))
+	var over := Rect2(StructureArt.foot_rect(IslandLayout.cell_center(Vector2i(10, 10)), size))
+	for y: int in range(4, 13):
+		for x: int in range(5, 16):
+			var cell := Rect2(Vector2(x, y) * IslandLayout.TILE, Vector2.ONE * IslandLayout.TILE)
+			if over.intersects(cell) and y <= 10:
+				assert_has(cells, Vector2i(x, y), "the picture lies on it")
+	assert_true(GrowthRule.pit_cells(GameState.content.get_entry(&"pois", &"lighthouse_well") as PoiData, Vector2i.ZERO).is_empty(), "a well stands")
+	var built := IslandLayout.new()
+	built.poi_cells = {&"piscina": Vector2i(10, 10)}
+	var clear: Dictionary = GrowthRule.clearings(built)[0]
+	assert_true(clear.has(Vector2i(9, 7)), "nothing grows in the water")
+
+
+func test_the_turtles_nest_draws_one_half_of_its_sheet() -> void:
+	var sheet: Texture2D = StructureArtData.standard().still_for(TurtleNest.ART_KIND)
+	var size := Vector2i(sheet.get_width() / TurtleNest.FRAMES, sheet.get_height())
+	var picture: Image = ArtChecks.read_png(sheet.resource_path)
+	for frame: int in TurtleNest.FRAMES:
+		var used: Rect2i = picture.get_region(Rect2i(Vector2i(frame * size.x, 0), size)).get_used_rect()
+		assert_gte(used.size.x, PERSON.x, "a nest a big turtle dug, frame %d" % frame)
+
+
+func test_the_weddings_things_stand_clear_of_each_other() -> void:
+	var look := (load("res://scenes/art/la_boda_look.tscn") as PackedScene).instantiate() as SetPiecePeople
+	add_child_autofree(look)
+	assert_eq(look.props.size(), 3)
+	for a: int in look.props.size():
+		for b: int in range(a + 1, look.props.size()):
+			var one := Rect2(look.props[a].position + look.props[a].get_rect().position, look.props[a].get_rect().size)
+			var other := Rect2(look.props[b].position + look.props[b].get_rect().position, look.props[b].get_rect().size)
+			assert_false(one.intersects(other), "%d and %d" % [a, b])
+
+
+# --- one player, offline ------------------------------------------------------------------------
+
+func test_solo_the_car_sails_on_the_same_deck_with_its_side_in_the_sea() -> void:
+	var crossing := CrossingRig.make(self, CAR_ROUTE, 1, 0.0, 90.0)
+	crossing.tie(1)
+	await wait_process_frames(2)
+	assert_false(NetManager.is_online(), "one player, offline")
+	var deck := crossing.get_node(^"Deck") as Sprite2D
+	var car: SpriteFrames = StructureArtData.standard().car
+	assert_eq(deck.texture, car.get_frame_texture(StructureArt.RAFT_WHOLE, 0))
+	assert_eq(deck.position, crossing.deck_center(), "round the deck the rules know")
+	var rules := Rect2(crossing.deck_center() - Vector2(32, 16), Vector2(64, 32))
+	var picture := Rect2(deck.position - deck.texture.get_size() / 2.0, deck.texture.get_size())
+	assert_true(picture.encloses(rules), "which it covers whole")
+	var row: int = car.get_meta(&"water_row")
+	assert_between(row, 48, 63, "the sea comes up its side, under the deck")
+	assert_eq((deck.material as ShaderMaterial).get_shader_parameter(&"water_line_y"), row - deck.texture.get_height() / 2.0)
+
+
+func test_solo_a_player_and_a_sign_behind_the_bus_stop_are_seen() -> void:
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	var body: PlayerBody = session.body(1)
+	body.player_input.enabled = false
+	var stop := Sprite2D.new()
+	stop.texture = _decor(&"parada").texture
+	stop.centered = false
+	stop.offset = StructureArt.frame_offset(stop.texture.get_size()) + _decor(&"parada").offset
+	add_child_autofree(stop)
+	var clear := SeeThrough.over(stop)
+	assert_not_null(clear, "tall enough to hide somebody")
+	var board := IslandSign.new()
+	add_child_autofree(board)
+	board.global_position = Vector2(-16, -24)
+	body.global_position = Vector2(8, -16)
+	SeeThrough._looked_at_ms = -1
+	var points: PackedVector3Array = clear.points_behind()
+	assert_has(points, Vector3(8, -16, GrowthView.PLAYER_RADIUS), "the player behind it")
+	assert_has(points, Vector3(-16, -24, -SeeThrough.FIND_RADIUS), "and the sign there is to read")
+	board.global_position = Vector2(-16, 24)
+	body.global_position = Vector2(8, 16)
+	assert_true(clear.points_behind().is_empty(), "nobody behind it, it is whole")
+
+
+func test_solo_the_bird_colony_opens_round_an_egg_and_not_round_a_person() -> void:
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	var body: PlayerBody = session.body(1)
+	body.player_input.enabled = false
+	var ridge := Sprite2D.new()
+	ridge.texture = _decor(&"colonia_de_aves").texture
+	ridge.centered = false
+	ridge.offset = StructureArt.frame_offset(ridge.texture.get_size()) + _decor(&"colonia_de_aves").offset
+	add_child_autofree(ridge)
+	assert_null(SeeThrough.over(ridge), "too low to lose a person behind")
+	var clear := SeeThrough.over_finds(ridge)
+	assert_not_null(clear, "but not to lose an egg")
+	body.global_position = Vector2(8, -16)
+	session.spawn_pickup(&"bird_eggs", 1, Vector2(-16, -16))
+	await wait_process_frames(2)
+	SeeThrough._looked_at_ms = -1
+	var points: PackedVector3Array = clear.points_behind()
+	assert_eq(points.size(), 1, "one hole, %s" % points)
+	if points.size() == 1:
+		assert_almost_eq(Vector2(points[0].x, points[0].y), Vector2(-16, -16), Vector2(2, 2), "round the egg")
+
+
+func test_solo_the_beached_car_opens_like_any_place() -> void:
+	var route := (GameState.content.get_entry(&"routes", &"almendron") as RouteData).duplicate() as RouteData
+	route.requirements = [] as Array[ConditionData]
+	var sighting := RouteSighting.new()
+	sighting.name = RouteSighting.node_name(route.id)
+	sighting.route = route
+	sighting.climate = ClimateState.new()
+	add_child_autofree(sighting)
+	await wait_process_frames(3)
+	var look := sighting.get_node_or_null(NodePath(RouteSightingLook.NODE_NAME)) as RouteSightingLook
+	assert_not_null(look, "one offline player finds the car")
+	if look == null:
+		return
+	assert_true(look.visible)
+	assert_not_null(look.get_node_or_null(NodePath(SeeThrough.NODE)), "and nobody is lost behind it")

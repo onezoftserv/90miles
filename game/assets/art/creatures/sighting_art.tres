@@ -28,7 +28,7 @@ crossing_pod_offsets = Array[Vector2]([Vector2(-58, -10), Vector2(54, 8)])
 crossing_pod_phases = Array[int]([0, 1])
 offsets = Dictionary[int, Vector2]({
 4: Vector2(0, -2),
-5: Vector2(0, -6)
+5: Vector2(0, -22)
 })
 keeps_off = Dictionary[StringName, float]({
 &"fishing_boat": 80.0,

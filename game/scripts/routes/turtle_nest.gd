@@ -9,10 +9,10 @@ extends Interactable
 
 ## The node's name under the session: "Nest_" and the route id.
 const NAME_PREFIX: String = "Nest_"
-## Its sheet in StructureArtData's stills: two 16x16 frames side by side, the mound, then the dug pit
+## Its sheet in StructureArtData's stills: two frames side by side, the mound, then the dug pit
 ## (tools/art structure_sheets.json).
 const ART_KIND: StringName = &"turtle_nest"
-const FRAME_PX: int = 16
+const FRAMES: int = 2
 
 ## The route whose carrier this nest is (turtle).
 var route: RouteData = null
@@ -46,6 +46,5 @@ func _draw() -> void:
 	var sheet: Texture2D = StructureArtData.standard().still_for(ART_KIND)
 	if sheet == null:
 		return
-	var frame: int = 1 if dug else 0
-	var half := Vector2(FRAME_PX, FRAME_PX) / 2.0
-	draw_texture_rect_region(sheet, Rect2(-half, half * 2.0), Rect2(frame * FRAME_PX, 0, FRAME_PX, FRAME_PX))
+	var size := Vector2(sheet.get_width() / float(FRAMES), sheet.get_height())
+	draw_texture_rect_region(sheet, Rect2(-size / 2.0, size), Rect2(Vector2(size.x if dug else 0.0, 0.0), size))

@@ -134,7 +134,7 @@ func test_the_hideout_is_content() -> void:
 	if look != null:
 		assert_true(look.upright, "it sorts with the people")
 		assert_eq(look.offset, Vector2(0, 8))
-		assert_eq(look.texture.get_size(), Vector2(56, 36), "a tarp a person sits under (a-la-medida)")
+		assert_eq(look.texture.get_size(), Vector2(80, 48), "a tarp a man lies under")
 
 
 func test_every_mangrove_holds_the_hideout_inland_with_its_stash() -> void:

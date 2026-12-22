@@ -38,6 +38,8 @@ func _init() -> void:
 	interactable.prompt_id = PROMPT_ID
 	interactable.hides_contents = true
 	add_child(interactable)
+	# los-trastos-del-monte: it shows through a tall picture before it (SeeThrough.PLAIN_SIGHT).
+	add_to_group(&"in_plain_sight")
 
 
 func _ready() -> void:

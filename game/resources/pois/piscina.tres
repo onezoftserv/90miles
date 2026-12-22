@@ -17,5 +17,6 @@ anchor_terrain = Array[int]([7])
 stands = true
 rows_behind = 1
 fitting_frames = ExtResource("2_frames")
+fitting_flat = true
 water_item_id = &"agua_de_piscina"
 water_needs_boiling = true

@@ -600,211 +600,62 @@
     {
       "out": "structures/car.png",
       "frame": [
-        64,
-        32
+        96,
+        64
       ],
       "frames": [
         [
           {
-            "cut": "overworld",
+            "hand": "car.png",
             "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              7,
-              -4
-            ]
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              34,
-              -4
-            ]
-          },
-          {
-            "hand": "car_body.png"
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              7,
-              22
-            ]
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              39,
-              22
+              0,
+              0,
+              96,
+              64
             ]
           }
         ],
         [
           {
-            "cut": "overworld",
+            "hand": "car.png",
             "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              7,
-              -4
-            ]
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              34,
-              -4
-            ]
-          },
-          {
-            "hand": "car_body.png"
-          },
-          {
-            "hand": "car_worn.png"
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              7,
-              22
-            ]
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              39,
-              22
+              96,
+              0,
+              96,
+              64
             ]
           }
         ],
         [
           {
-            "cut": "overworld",
+            "hand": "car.png",
             "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              7,
-              -4
+              192,
+              0,
+              96,
+              64
             ]
-          },
+          }
+        ],
+        [
           {
-            "cut": "overworld",
+            "hand": "car.png",
             "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              34,
-              -4
+              288,
+              0,
+              96,
+              64
             ]
-          },
+          }
+        ],
+        [
           {
-            "hand": "car_body.png"
-          },
-          {
-            "hand": "car_worn.png"
-          },
-          {
-            "hand": "car_breaking.png"
-          },
-          {
-            "cut": "overworld",
+            "hand": "car.png",
             "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              7,
-              22
-            ]
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "turn": 90,
-            "map": "barrel",
-            "at": [
-              39,
-              25
+              384,
+              0,
+              96,
+              64
             ]
           }
         ]
@@ -902,8 +753,8 @@
     {
       "out": "structures/faro_muerto.png",
       "frame": [
-        24,
-        48
+        44,
+        104
       ],
       "frames": [
         [
@@ -916,8 +767,8 @@
     {
       "out": "structures/palo_de_los_nombres.png",
       "frame": [
-        16,
-        32
+        40,
+        56
       ],
       "frames": [
         [
@@ -930,8 +781,8 @@
     {
       "out": "structures/parada.png",
       "frame": [
-        48,
-        40
+        76,
+        64
       ],
       "frames": [
         [
@@ -944,8 +795,8 @@
     {
       "out": "structures/valla.png",
       "frame": [
-        64,
-        48
+        120,
+        88
       ],
       "frames": [
         [
@@ -958,8 +809,8 @@
     {
       "out": "structures/antena.png",
       "frame": [
-        32,
-        56
+        52,
+        96
       ],
       "frames": [
         [
@@ -1316,8 +1167,8 @@
     {
       "out": "structures/turtle_nest.png",
       "frame": [
-        16,
-        16
+        36,
+        28
       ],
       "frames": [
         [
@@ -1326,8 +1177,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              36,
+              28
             ]
           }
         ],
@@ -1335,10 +1186,10 @@
           {
             "hand": "turtle_nest.png",
             "rect": [
-              16,
+              36,
               0,
-              16,
-              16
+              36,
+              28
             ]
           }
         ]
@@ -1573,8 +1424,8 @@
     {
       "out": "structures/animo_places.png",
       "frame": [
-        32,
-        24
+        48,
+        44
       ],
       "frames": [
         [
@@ -1583,8 +1434,8 @@
             "rect": [
               0,
               0,
-              32,
-              24
+              48,
+              44
             ]
           }
         ],
@@ -1592,21 +1443,10 @@
           {
             "hand": "animo_places.png",
             "rect": [
-              32,
+              48,
               0,
-              32,
-              24
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "animo_places.png",
-            "rect": [
-              64,
-              0,
-              32,
-              24
+              48,
+              44
             ]
           }
         ],
@@ -1616,13 +1456,23 @@
             "rect": [
               96,
               0,
-              32,
-              24
+              48,
+              44
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "animo_places.png",
+            "rect": [
+              144,
+              0,
+              48,
+              44
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/chest.png",
@@ -1691,8 +1541,8 @@
     {
       "out": "structures/comite_post.png",
       "frame": [
-        24,
-        32
+        48,
+        56
       ],
       "frames": [
         [
@@ -1701,8 +1551,8 @@
             "rect": [
               0,
               0,
-              24,
-              32
+              48,
+              56
             ]
           }
         ],
@@ -1710,15 +1560,14 @@
           {
             "hand": "comite_post.png",
             "rect": [
-              24,
+              48,
               0,
-              24,
-              32
+              48,
+              56
             ]
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/bottle_wreck.png",
@@ -2121,10 +1970,9 @@
     {
       "out": "structures/red_fantasma.png",
       "frame": [
-        32,
-        16
+        72,
+        44
       ],
-      "outline": "#323c39",
       "frames": [
         [
           {
@@ -2286,8 +2134,8 @@
     {
       "out": "structures/pozo_faro.png",
       "frame": [
-        24,
-        24
+        48,
+        60
       ],
       "frames": [
         [
@@ -2296,19 +2144,8 @@
             "rect": [
               0,
               0,
-              24,
-              24
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "pozo_faro.png",
-            "rect": [
-              24,
-              0,
-              24,
-              24
+              48,
+              60
             ]
           }
         ],
@@ -2318,13 +2155,23 @@
             "rect": [
               48,
               0,
-              24,
-              24
+              48,
+              60
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pozo_faro.png",
+            "rect": [
+              96,
+              0,
+              48,
+              60
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/faro.png",
@@ -2422,8 +2269,8 @@
     {
       "out": "structures/boda_arco.png",
       "frame": [
-        48,
-        48
+        76,
+        76
       ],
       "frames": [
         [
@@ -2431,14 +2278,13 @@
             "hand": "boda_arco.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/boda_mesa.png",
       "frame": [
-        32,
-        24
+        52,
+        44
       ],
       "frames": [
         [
@@ -2446,14 +2292,13 @@
             "hand": "boda_mesa.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/boda_radio.png",
       "frame": [
-        16,
-        24
+        28,
+        36
       ],
       "frames": [
         [
@@ -2461,8 +2306,7 @@
             "hand": "boda_radio.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/casa_pescador_azul.png",
@@ -2551,8 +2395,8 @@
     {
       "out": "structures/cola_lista.png",
       "frame": [
-        16,
-        24
+        20,
+        32
       ],
       "frames": [
         [
@@ -2560,8 +2404,7 @@
             "hand": "cola_lista.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/muelle_pescadores.png",
@@ -2835,8 +2678,8 @@
     {
       "out": "structures/ahogado.png",
       "frame": [
-        44,
-        30
+        66,
+        48
       ],
       "frames": [
         [
@@ -2845,8 +2688,8 @@
             "rect": [
               0,
               0,
-              44,
-              30
+              66,
+              48
             ]
           }
         ],
@@ -2854,10 +2697,10 @@
           {
             "hand": "ahogado.png",
             "rect": [
-              44,
+              66,
               0,
-              44,
-              30
+              66,
+              48
             ]
           }
         ],
@@ -2865,15 +2708,14 @@
           {
             "hand": "ahogado.png",
             "rect": [
-              88,
+              132,
               0,
-              44,
-              30
+              66,
+              48
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/sign_pintada.png",
@@ -2952,23 +2794,16 @@
     {
       "out": "structures/cangrejal.png",
       "frame": [
-        32,
-        16
+        60,
+        44
       ],
       "frames": [
         [
           {
-            "hand": "cangrejal.png",
-            "rect": [
-              0,
-              0,
-              32,
-              16
-            ]
+            "hand": "cangrejal.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/esquife_varado.png",
@@ -3080,44 +2915,30 @@
     {
       "out": "structures/colonia_de_aves.png",
       "frame": [
-        48,
-        32
+        92,
+        39
       ],
       "frames": [
         [
           {
-            "hand": "colonia_de_aves.png",
-            "rect": [
-              0,
-              0,
-              48,
-              32
-            ]
+            "hand": "colonia_de_aves.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/cueva_radio.png",
       "frame": [
-        48,
-        32
+        92,
+        72
       ],
       "frames": [
         [
           {
-            "hand": "cueva_radio.png",
-            "rect": [
-              0,
-              0,
-              48,
-              32
-            ]
+            "hand": "cueva_radio.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/mojon.png",
@@ -3143,23 +2964,16 @@
     {
       "out": "structures/pocetas.png",
       "frame": [
-        56,
-        36
+        80,
+        52
       ],
       "frames": [
         [
           {
-            "hand": "pocetas.png",
-            "rect": [
-              0,
-              0,
-              56,
-              36
-            ]
+            "hand": "pocetas.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "endings/silla.png",
@@ -3378,8 +3192,8 @@
     {
       "out": "structures/cantera.png",
       "frame": [
-        32,
-        32
+        88,
+        68
       ],
       "frames": [
         [
@@ -3388,8 +3202,8 @@
             "rect": [
               0,
               0,
-              32,
-              32
+              88,
+              68
             ]
           }
         ],
@@ -3397,10 +3211,10 @@
           {
             "hand": "cantera.png",
             "rect": [
-              32,
+              88,
               0,
-              32,
-              32
+              88,
+              68
             ]
           }
         ],
@@ -3408,15 +3222,14 @@
           {
             "hand": "cantera.png",
             "rect": [
-              64,
+              176,
               0,
-              32,
-              32
+              88,
+              68
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/hotel_shell.png",
@@ -3436,44 +3249,30 @@
     {
       "out": "structures/piscina.png",
       "frame": [
-        48,
-        32
+        100,
+        70
       ],
       "frames": [
         [
           {
-            "hand": "piscina.png",
-            "rect": [
-              0,
-              0,
-              48,
-              32
-            ]
+            "hand": "piscina.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/planta_electrica.png",
       "frame": [
-        32,
-        32
+        68,
+        60
       ],
       "frames": [
         [
           {
-            "hand": "planta_electrica.png",
-            "rect": [
-              0,
-              0,
-              32,
-              32
-            ]
+            "hand": "planta_electrica.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/casa_pescador.png",
@@ -3523,23 +3322,16 @@
     {
       "out": "structures/pozo_oxidado.png",
       "frame": [
-        24,
-        24
+        48,
+        60
       ],
       "frames": [
         [
           {
-            "hand": "pozo_oxidado.png",
-            "rect": [
-              0,
-              0,
-              24,
-              24
-            ]
+            "hand": "pozo_oxidado.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/tide_mark.png",
@@ -3707,8 +3499,8 @@
     {
       "out": "structures/escondite.png",
       "frame": [
-        56,
-        36
+        80,
+        48
       ],
       "frames": [
         [
@@ -3716,8 +3508,7 @@
             "hand": "escondite.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/caseta_alquiler.png",

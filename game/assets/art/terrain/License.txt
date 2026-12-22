@@ -14,10 +14,10 @@ Work: 90 Millas terrain hand work
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_pool.png (the tide pool: an irregular pool with three stones and a wet-sand lip); trees.png (three red mangroves on prop roots, a dead one, an almácigo and a júcaro), shrubs.png (sea grape, guano palm, hicaco and a tall bush) and low_plants.png (prop roots, seedlings, a fallen trunk, breathing roots, grasses, romerillo, a fern, two boulders and a tuft in a crack), all drawn pixel by pixel on the master palette, each with its own outline (monte-adentro)
+Files: tide_pool.png (the tide pool: a dip of still water in the sand with a wet lip and four stones, painted by tools/art/monte.py in los-trastos-del-monte); trees.png (three red mangroves on prop roots, a dead one, an almácigo and a júcaro), shrubs.png (sea grape, guano palm, hicaco and a tall bush) and low_plants.png (prop roots, seedlings, a fallen trunk, breathing roots, grasses, romerillo, a fern, two boulders and a tuft in a crack), all drawn pixel by pixel on the master palette, each with its own outline (monte-adentro)
 
 Work: 90 Millas cave chamber and trail (el-farallon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_chamber.png (the cave's low-tide chamber, dry and under water, 16 shapes by the sides on which it goes on); trocha.png (the trail the machete cuts through the mangrove: trodden mud with cut stems, 16 shapes by the sides on which it goes on, two sets of marks). Drawn whole on the master palette in tools/art/fixes/terrain/ and copied as they are by tools/art/terrain.py
+Files: tide_chamber.png (the cave's low-tide chamber: a hollow in the rock with puddles, weed and a starfish, dry and under water, 16 shapes by the sides on which it goes on); trocha.png (the trail the machete cuts through the mangrove: trodden mud with cut stems, 16 shapes by the sides on which it goes on, two sets of marks). Painted whole on the master palette by tools/art/monte.py (los-trastos-del-monte) into tools/art/fixes/terrain/ and copied as they are by tools/art/terrain.py

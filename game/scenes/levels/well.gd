@@ -33,6 +33,9 @@ const HOST_ID: int = CoopSession.HOST_ID
 ## Its looks: the bucket up on the curb, or the rope down the shaft.
 const ART: SpriteFrames = preload("res://assets/art/structures/well_frames.tres")
 const ART_FOOT_PX: float = 2.0
+## los-trastos-del-monte: a fitting that lies in the ground (PoiData.fitting_flat) is drawn under the
+## actors and their shadows.
+const FLAT_Z: int = -8
 const LOOK_UP: StringName = &"up"
 const LOOK_DOWN: StringName = &"down"
 ## el-faro-apagado: the pulley with a frayed rope end and no bucket.
@@ -84,6 +87,7 @@ func setup(session: CoopSession, data: PoiData, starts_broken: bool = false) -> 
 	cups_left = capacity
 	hold_time_s = HOLD_S
 	prompt_id = PROMPT_DRAW
+	z_index = FLAT_Z if data.fitting_flat else 0
 	broken = starts_broken
 	_started_broken = starts_broken
 	if broken:
