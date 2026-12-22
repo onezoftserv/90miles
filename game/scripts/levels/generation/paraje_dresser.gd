@@ -195,17 +195,21 @@ func _wanted(rng: RandomNumberGenerator) -> int:
 
 
 ## The parajes this island may roll, sorted by id: those naming its layout or (parajes-del-arrecife)
-## the chain that generated it.
+## the chain that generated it; una-vez-por-viaje: of a chain's once-a-run parajes, those the run deals to
+## this island.
 func _pool() -> Array[ParajeData]:
 	var found: Array[ParajeData] = []
 	var chain_id: StringName = StringName(base.get_meta(IslandLayoutWriter.CHAIN_META, &""))
+	var hand: Array[StringName] = ParajeDeck.dealt(chain_id, run_seed, index, catalog)
 	for id: StringName in catalog.list_ids(CATALOG_TYPE):
 		if not rules.pool.is_empty() and not rules.pool.has(id):
 			continue
 		var paraje := catalog.get_entry(CATALOG_TYPE, id) as ParajeData
 		if paraje == null or paraje.weight <= 0.0:
 			continue
-		if paraje.layout_ids.has(base.id) or not chain_id.is_empty() and paraje.chain_ids.has(chain_id):
+		if paraje.layout_ids.has(base.id):
+			found.append(paraje)
+		elif not chain_id.is_empty() and paraje.chain_ids.has(chain_id) and (not paraje.once_per_run or hand.has(id)):
 			found.append(paraje)
 	return found
 

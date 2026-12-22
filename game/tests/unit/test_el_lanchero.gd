@@ -5,7 +5,7 @@ extends GutTest
 ## tow, he hurries the party and leaves at dusk, and the next crossing's plan is cut once.
 
 const YOYO: StringName = &"yoyo"
-const ISLAND: int = 5
+const ISLAND: int = 4
 const STEP_S: float = 1.0 / 60.0
 
 var rig: PeopleRig
@@ -157,7 +157,7 @@ func test_solo_parts_fix_the_motor_and_set_the_tow() -> void:
 	var yoyo := keeper.body_of(YOYO)
 	var data := BoatmanData.of(YOYO)
 	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
-	assert_not_null(yoyo, "he waits on the third reef")
+	assert_not_null(yoyo, "he waits on the second reef")
 	# His parts lie scattered, away from him, where one player can walk.
 	var lying: Array[WorldItem] = _parts_lying(shell)
 	assert_eq(lying.size(), data.scatter_parts.size(), "one pick-up a part")
@@ -254,7 +254,7 @@ func test_solo_he_hurries_and_leaves_at_dusk() -> void:
 	await wait_process_frames(2)
 	assert_eq(shell.travel.history.current_index(), ISLAND)
 	assert_null(keeper.body_of(YOYO), "he left this island for good")
-	assert_not_null(keeper.body_of(&"eusebio"), "the others still stand")
+	assert_not_null(keeper.body_of(&"mirta"), "the others still stand")
 
 
 func test_solo_a_heavy_find_dragged_beside_him_counts_for_two() -> void:

@@ -280,8 +280,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_sol
 script = ExtResource("3_line")
 id = &"otros_balseros_call_hail_1"
 speaker_id = &"otros_balseros"
-text_es = "¡Eh, familia! ¡Aquí, en la mata!"
-text_en = "Hey, family! Over here, by the palm!"
+text_es = "¡Eh, familia! ¡Pa'cá, pa'cá!"
+text_en = "Hey, family! Over here, over here!"
 emotion = 1
 
 [sub_resource type="Resource" id="State_call_hail"]

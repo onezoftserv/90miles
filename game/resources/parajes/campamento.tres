@@ -29,7 +29,6 @@ script = ExtResource("1_paraje")
 description_es = "Un rancho de pencas, la candela fría y el rastro de una balsa arrastrá hasta el agua. Los que 'tuvieron aquí se fueron hace días, y algo dejaron."
 description_en = "A palm-frond lean-to, a cold fire and the drag mark of a raft down to the water. Whoever stayed here left days ago, and they left something behind."
 layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
-chain_ids = Array[StringName]([&"reef_traps"])
 shore_tiles = Vector2i(3, 8)
 anchor_terrain = Array[int]([3, 4, 7])
 landmark_id = &"rancho"

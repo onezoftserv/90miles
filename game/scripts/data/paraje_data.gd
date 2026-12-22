@@ -30,6 +30,10 @@ enum Coast {
 @export var chain_ids: Array[StringName] = []
 ## Pick weight among the parajes that fit a spot.
 @export var weight: float = 1.0
+## una-vez-por-viaje: a place with words or a face of its own, met once a run at most: the run deals it to
+## one of the stops its chain may stand at (ParajeDeck), and no other island of the chain rolls it. Off for
+## ground that may be found on every cay (a thicket, dogtooth rock). Read on generated islands only.
+@export var once_per_run: bool = false
 ## Least and most tiles (Chebyshev) from the anchor to water, after the coast change.
 @export var shore_tiles: Vector2i = Vector2i(0, 99)
 ## Ground the anchor may stand on, after the ground is painted.

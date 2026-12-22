@@ -7,6 +7,7 @@
 script = ExtResource("2_rule")
 chain_ids = Array[StringName]([&"reef_traps"])
 poi_id = &"lobster_traps"
+apart_tiles = 3
 min_island = 3
 max_island = 3
 

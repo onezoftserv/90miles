@@ -325,7 +325,7 @@ func _place_all() -> void:
 	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
 	var closed: Array[Vector2i] = sea_takes()
 	closed.append_array(finds_take())
-	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
+	for id: StringName in _in_turn(island_id, index, offered):
 		if absent.has(id):
 			continue
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
@@ -366,7 +366,7 @@ func _place_all() -> void:
 		if post != RumboKeeper.NO_CELL:
 			occupied.append(post)
 		occupied.append_array(closed)
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains)
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains, cells_taken(), rule.apart_tiles)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		_cells[id] = cell
@@ -382,6 +382,21 @@ func _place_all() -> void:
 			var grant_of: Dictionary = _granted[route_id]
 			if grant_of["npc"] == id and grant_of["index"] == index and routes != null:
 				routes.grant(route_id, id, cell)
+
+
+# Host: every NPC's id in the order they are stood: by id, and those who keep apart from the rest
+# (cada-uno-en-su-lao: `apart_tiles`) after everybody else, so they know who to keep apart from.
+func _in_turn(island_id: StringName, index: int, offered: Array[StringName]) -> Array[StringName]:
+	var first: Array[StringName] = []
+	var last: Array[StringName] = []
+	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
+		var rule := NpcPlacement.rule_for(GameState.content.get_entry(CONTENT_TYPE, id) as NpcData, island_id, index, offered)
+		if rule != null and rule.apart_tiles > 0:
+			last.append(id)
+		else:
+			first.append(id)
+	first.append_array(last)
+	return first
 
 
 # Host, yusnavy: how many companions have stood somewhere this run (la-foto: those that join on a

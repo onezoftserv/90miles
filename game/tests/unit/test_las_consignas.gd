@@ -130,7 +130,7 @@ func test_solo_the_island_carries_slogans_and_a_found_note() -> void:
 	var order: PackedInt32Array = spot["order"]
 	var rows: PackedInt32Array = spot["rows"]
 	assert_eq(rows.size(), table.per_island)
-	var taken: Array[Vector2] = [keeper.body_of(&"eusebio").position, keeper.body_of(&"yoyo").position]
+	var taken: Array[Vector2] = [keeper.body_of(&"eusebio").position, keeper.body_of(&"tito").position]
 	for slot: int in rows.size():
 		var painted := consignas.slogan(slot)
 		assert_not_null(painted, "slogan %d stands" % slot)

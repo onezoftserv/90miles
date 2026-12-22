@@ -100,7 +100,7 @@ func test_solo_unseen_he_owes_nothing_and_seen_the_grace_runs() -> void:
 	var data := InformerData.of(EUSEBIO)
 	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 	assert_not_null(eusebio, "he stands on the third reef")
-	assert_ne(eusebio.position, keeper.body_of(&"yoyo").position, "two people of one island never share a cell")
+	assert_ne(eusebio.position, keeper.body_of(&"tito").position, "two people of one island never share a cell")
 	var watch := informers.watch_of(EUSEBIO)
 	# Out of his reach: nothing.
 	body.global_position = eusebio.global_position + Vector2((data.notice_tiles_day + 2.0) * IslandLayout.TILE, 0.0)

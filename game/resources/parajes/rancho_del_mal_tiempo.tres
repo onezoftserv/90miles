@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(1, 1)
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_grass"]
+script = ExtResource("2_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(2, 2)
+within_tiles = 3
+apart_tiles = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_water"]
+script = ExtResource("2_spawn")
+ref_id = &"rain_cup"
+count = Vector2i(1, 1)
+chance = 0.4
+within_tiles = 1
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Otro rancho de lona, con la candela fría y las rayas de los días en el palo. Aquí se esperó mucho."
+description_en = "Another tarp lean-to, with a cold fire and the days scored on the post. There was a lot of waiting done here."
+chain_ids = Array[StringName]([&"reef_traps"])
+weight = 2.0
+once_per_run = true
+shore_tiles = Vector2i(3, 8)
+anchor_terrain = Array[int]([3, 4, 7])
+landmark_id = &"rancho"
+marks = Array[StringName]([&"embers"])
+trail_id = &"drag_mark"
+shade_tiles = 1
+sign_es = "Once rayitas en el palo, y al lado: «Once días esperando el buen tiempo. No vino. Vino Orlandito con un motor. Quédate con la sombra»."
+sign_en = "Eleven little marks on the post, and beside them: \"Eleven days waiting for good weather. It never came. Orlandito came, with a motor. Keep the shade.\""
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cloth"), SubResource("Resource_grass"), SubResource("Resource_water")])
+id = &"rancho_del_mal_tiempo"
+name_es = "El rancho del mal tiempo"
+name_en = "The bad-weather camp"

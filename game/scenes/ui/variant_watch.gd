@@ -3,7 +3,7 @@ extends Node
 ## el-faro-apagado (ui-shell "Telling a chain variant"): how this peer learns that its island is a chain
 ## variant. When the island this peer stands on turns out to be a variant with a landing line (the
 ## dark lighthouse), or a standard island whose chain has one (un-barco-a-la-vista: the freighter, out
-## of sight of the landing), this peer's own player says it once, a moment after the landing, in a
+## of sight of the landing) or whose shape family has one (cada-cayo-su-nombre: the reefs), this peer's own player says it once, a moment after the landing, in a
 ## bubble only this peer sees (or, with no standing player of its own, the notice row shows it). A peer
 ## that joins on such an island hears it on joining; any other island says nothing. It reads the island
 ## by name (ChainVariants.layout_on), never the island's classes, writes nothing to the run, and is the
@@ -15,7 +15,8 @@ extends Node
 
 ## Seconds the island stands before the line, so the landing has settled (the fork's words wait 3 s).
 const DELAY_S: float = 1.5
-## Stands in a landing line for the way to the island's signature POI: "norte", "noreste", "este"...
+## Stands in a landing line for the way to the POI it points at (ChainVariants.landing_poi: the island's
+## signature POI, or on a standard reef its empty raft): "norte", "noreste", "este"...
 const HEADING: String = "{rumbo}"
 ## The least the bubble or the notice shows, in seconds; a longer line shows for its reading time.
 const LINE_S: float = 4.0
@@ -106,13 +107,13 @@ func _is_speaking() -> bool:
 	return player != null and player.has_node(NodePath(CoopSession.BUBBLE_NAME))
 
 
-# The word for the way from the landing to the island's signature POI (read by name, as ChainVariants
+# The word for the way from the landing to the POI the line points at (read by name, as ChainVariants
 # reads the island).
 func _heading_key() -> StringName:
 	var travel: Node = session.get_node_or_null(ChainVariants.TRAVEL_PATH)
 	var island: Variant = travel.get(ChainVariants.ISLAND_PROPERTY) if travel != null else null
 	var built: IslandLayout = (island as Object).get(&"built") as IslandLayout if is_instance_valid(island) else null
-	var poi: StringName = ChainVariants.signature_poi(ChainVariants.layout_on(session))
+	var poi: StringName = ChainVariants.landing_poi(ChainVariants.layout_on(session))
 	if built == null or not built.poi_cells.has(poi) or built.landing_cells().is_empty():
 		return heading_key(Vector2i.ZERO)
 	return heading_key(built.poi_cells[poi] - built.landing_cells()[0])

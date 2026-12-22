@@ -135,13 +135,17 @@ static func generated_island(chain: ChainData, index: int, run_seed: int, catalo
 ## or the chain has no rules. el-faro-apagado: then made the chain variant the run seed draws for it
 ## (ChainVariants.apply; seed 0 the standard), on dice of its own, so the ground is the same whichever
 ## comes. la-cantera: the draw comes first, so a variant with its own signature POI (the quarry) is
-## generated with it; the draw reads nothing generated, so it is the same draw. Never cached here; safe
+## generated with it; the draw reads nothing generated, so it is the same draw. cada-cayo-su-nombre: a
+## standard island takes its shape family's name. Never cached here; safe
 ## on a worker thread with the thread's own catalog.
 static func reef_island(chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
 	var drawn: ChainVariantData = ChainVariants.pick(chain, index, run_seed)
 	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog, Callable(), drawn)
 	var dressed: GeneratedIsland = ParajeDresser.generated(generated, chain.parajes, run_seed, index, catalog)
-	return ChainVariants.apply(dressed, chain, index, run_seed, catalog)
+	var made: GeneratedIsland = ChainVariants.apply(dressed, chain, index, run_seed, catalog)
+	if made != null:
+		IslandShapes.name_island(made.layout, chain, run_seed, index)
+	return made
 
 
 ## los-parajes: the handmade layout `layout` dressed as island `index` of `run_seed`, from the cache

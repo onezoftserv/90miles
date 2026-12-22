@@ -3,7 +3,7 @@ extends GutTest
 ## blue hole", "Diving for the outboard"; creatures-ai "The lionfish", "Hazards in the water column",
 ## "Water shut in by land is no one's sea"; crossing "The outboard on the raft"). The painter cuts a
 ## deep disc, a brackish ring and a rock rim where the reef is widest and the land count holds; the
-## variant is drawn on about one reef in three, its hole is its signature with the traps kept and no
+## variant is drawn on one reef in two and once a run, its hole is its signature with the traps kept and no
 ## cave on any stage; nothing from the sea is spawned or floated in the hole. The 1-player run through
 ## the shell is in test_el_hoyo_azul_solo.gd, the networked one in test_el_hoyo_azul_net.gd.
 
@@ -20,7 +20,7 @@ const INDEX: int = 3
 const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 ## A seed whose island 3 draws the blue hole, and one whose island 3 draws the standard reef.
 const HOLE_SEED: int = 4
-const STANDARD_SEED: int = 1
+const STANDARD_SEED: int = 3
 
 var catalog: ContentCatalog
 var chain: ChainData
@@ -189,7 +189,8 @@ func test_the_reef_lists_the_blue_hole() -> void:
 	if hole == null:
 		return
 	assert_eq(chain.variant_weight, 1.0, "the standard keeps weight 1")
-	assert_eq(hole.weight, 0.5)
+	assert_eq(hole.weight, 1.0, "as often as the standard")
+	assert_true(hole.once_per_run, "una-vez-por-viaje: and once a run")
 	assert_eq(hole.name_es, "El hoyo azul")
 	assert_eq(hole.name_en, "The blue hole")
 	assert_eq(hole.signature_poi_id, POI, "the hole is the signature")
@@ -218,7 +219,7 @@ func test_the_copy_is_painted_as_a_hole_with_the_traps_and_no_cave() -> void:
 	assert_true(chain.guaranteed_poi_ids.has(CAVE))
 
 
-func test_the_blue_hole_draws_about_one_reef_in_three() -> void:
+func test_the_blue_hole_draws_about_one_reef_in_two() -> void:
 	ChainVariants.unpin(CHAIN)
 	var drawn: int = 0
 	for seed_value: int in range(1, 401):
@@ -226,7 +227,7 @@ func test_the_blue_hole_draws_about_one_reef_in_three() -> void:
 		if picked != null:
 			assert_eq(picked.id, HOLE)
 			drawn += 1
-	assert_between(drawn, 100, 168, "the blue hole on 25%% to 42%% of 400 runs (%d)" % drawn)
+	assert_between(drawn, 160, 240, "the blue hole on 40%% to 60%% of 400 runs (%d)" % drawn)
 	assert_eq(ChainVariants.pick(chain, INDEX, HOLE_SEED), hole, "seed %d draws the hole" % HOLE_SEED)
 	assert_null(ChainVariants.pick(chain, INDEX, STANDARD_SEED), "seed %d draws the standard" % STANDARD_SEED)
 	for index: int in range(1, 7):

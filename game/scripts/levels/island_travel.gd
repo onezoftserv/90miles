@@ -1165,6 +1165,8 @@ func _on_island_text_received(text: String) -> void:
 	if layout == null:
 		push_warning("island-generator: the host's island text does not read; ignored")
 		return
+	# cada-cayo-su-nombre: the text does not carry the reef's name, which every peer knows from the run seed.
+	IslandShapes.name_island(layout, GameState.content.get_entry(&"chains", _pending["island_id"]) as ChainData, run_seed(), _pending["index"])
 	_received[island_hash] = layout
 	var waiting: Dictionary = _pending
 	_load(waiting["island_id"], waiting["arrivals"], waiting["raft"], waiting["index"], island_hash)

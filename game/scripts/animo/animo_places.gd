@@ -458,12 +458,30 @@ func _raise(at: Vector2, line_id: StringName, kind: CrossKind) -> AnimoPlace:
 
 
 func _stand_piece(piece: SetPieceData, rng: RandomNumberGenerator, layout: IslandLayoutData, shore: Vector2i) -> void:
+	var stood: Vector2i = poi_cell(piece, _built)
+	if stood != NO_CELL:
+		var poi := GameState.content.get_entry(&"pois", piece.stands_at_poi_id) as PoiData
+		stand(piece, IslandLayout.cell_center(stood))
+		place.drawn_by_poi = true
+		place.line_es = poi.description_es
+		place.line_en = poi.description_en
+		return
 	var free: Array[Vector2i] = _free_cells(layout, auras.place_min_walk_tiles)
 	if shore != NO_CELL:
 		free = free.filter(func(cell: Vector2i) -> bool: return _apart(cell, shore) > auras.place_clear_tiles)
 	if free.is_empty():
 		return
 	stand(piece, IslandLayout.cell_center(free[rng.randi_range(0, free.size() - 1)]))
+
+
+## cada-uno-en-su-lao: the cell of the POI `piece` is on `built` (`SetPieceData.stands_at_poi_id`), or
+## NO_CELL when it stands on its own: no such POI here, or one under its other look (the raft the coast
+## guard marked as rescued is no place of mourning).
+static func poi_cell(piece: SetPieceData, built: IslandLayout) -> Vector2i:
+	if piece == null or built == null or not built.poi_cells.has(piece.stands_at_poi_id):
+		return NO_CELL
+	var cell: Vector2i = built.poi_cells[piece.stands_at_poi_id]
+	return NO_CELL if PoiLooks.decor_id(piece.stands_at_poi_id, cell) != piece.stands_at_poi_id else cell
 
 
 # A free sand cell with water beside it, for the shore's rite point; NO_CELL when the island has none.
