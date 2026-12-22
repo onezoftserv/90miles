@@ -91,6 +91,8 @@ var arrival_lines: DeathLines
 var rematch: RunRematch
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
+## en-un-dos-por-tres: the line over the picture while a kept run's island is still being made.
+var load_wait: LoadWait
 ## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
 var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
@@ -128,6 +130,7 @@ func _init() -> void:
 # la-experiencia: a shell freed mid-run takes its run's level with it, so nothing after it
 # (another shell, a test) starts on a level it never chose.
 func _exit_tree() -> void:
+	IslandSource.give_up()
 	GameState.experiencia_level = 0
 	InputLabels.forget()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -149,6 +152,8 @@ func _ready() -> void:
 	rematch.called.connect(_on_rematch_called)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
+	load_wait = LoadWait.new()
+	add_child(load_wait)
 	apply_display()
 	apply_pixel_filter()
 	apply_comfort()
@@ -248,6 +253,7 @@ func _offer_run() -> void:
 		get_tree().create_timer(1.0).timeout.connect(_offer_run)
 	elif not kept.is_empty():
 		title.offer_run(int(kept["arrival"]["island"]), int(kept["now"]["sky"]["day"]))
+		KeptIsland.make(kept["arrival"])
 
 
 # seguir-juntos: the same for the run this player hosted.
@@ -262,6 +268,7 @@ func _offer_group_run() -> void:
 	elif not kept.is_empty():
 		var run: Dictionary = save.worst(kept)
 		title.offer_group_run(run["island"], int(run["sky"]["day"]), PartySave.companions_of(run).values())
+		KeptIsland.make(run)
 
 
 func _on_go_on_group() -> void:
@@ -270,8 +277,23 @@ func _on_go_on_group() -> void:
 
 
 func _on_go_on() -> void:
+	var save := run_save()
+	var kept: Dictionary = save.read()
+	if not kept.is_empty() and not save.in_use(kept) and not await _islands_made(kept["arrival"]):
+		return
 	if not go_on_solo():
 		show_title()
+
+
+# en-un-dos-por-tres: waits, behind a line, for the islands that going on with `run` builds. Not at all when they are
+# made. False when another screen came meanwhile (a join from outside the game): nobody goes on then.
+func _islands_made(run: Dictionary) -> bool:
+	if not KeptIsland.make(run):
+		return true
+	var asked: int = screen.get_instance_id()
+	var still_here := func() -> bool: return is_instance_valid(screen) and screen.get_instance_id() == asked
+	await load_wait.cover(func() -> bool: return still_here.call() and KeptIsland.make(run))
+	return still_here.call()
 
 
 # suelta-al-caer: the title again, on the button that opened the page just closed, so a pad or the keys go
@@ -454,6 +476,8 @@ func _show_kept_run(lobby: LobbyScreen) -> void:
 				missing.append(names[id])
 		if not missing.is_empty():
 			line += "\n" + Habla.t(LobbyScreen.MISSING_LINE) % ", ".join(missing)
+	else:
+		KeptIsland.make(session.kept_run["arrival"])
 	if session.kept_run["mine"]:
 		lobby.settings = null
 	lobby.show_line(line)
@@ -461,6 +485,8 @@ func _show_kept_run(lobby: LobbyScreen) -> void:
 
 # "Empezar viaje". A host who died in the run they go on with needs somebody alive in it.
 func _begin_party_run() -> void:
+	if not _going_on.is_empty() and not await _islands_made(_going_on):
+		return
 	if not _going_on.is_empty() and _going_on["players"][_going_on["host"]]["dead"]:
 		var alive: bool = false
 		for peer_id: int in session.roster:
@@ -521,7 +547,7 @@ func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
 	if not _going_on.is_empty():
-		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true}
+		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
 		for id: String in _going_on["players"]:
 			if id != _going_on["host"]:
 				session.remember_player(id, _going_on["players"][id]["hash"])

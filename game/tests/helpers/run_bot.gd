@@ -568,7 +568,9 @@ func _start() -> void:
 	if shell.screen is SummaryScreen:
 		(shell.screen as SummaryScreen).restart_requested.emit()
 	elif (shell.screen as TitleScreen).go_on.visible:
-		# la-pausa-larga: a lent shell that keeps its runs goes on with the one it has.
+		# la-pausa-larga: a lent shell that keeps its runs goes on with the one it has, in this call once its
+		# islands are made (en-un-dos-por-tres).
+		IslandSource.settle()
 		(shell.screen as TitleScreen).go_on_requested.emit()
 	else:
 		(shell.screen as TitleScreen).solo_requested.emit()
