@@ -15,9 +15,9 @@ Main at 0eb6fa7, Godot 4.7.2 under Xvfb. `tests/manual/capture_islands.tscn` pla
 5. **Set pieces without their things**: the wedding is five people standing on sand, with no arch, garland or table; the queue at the well has nobody's jugs. *Fixed in `las-cosas-del-caserio`.*
 6. **Lights that say nothing**: the dark lighthouse looks the same as the lit one, glass bright and all, and no inhabited house has a lit window at night. *Fixed in `hay-gente`.*
 7. **The village**: three identical houses, and a dock that is a short ladder on the sand and never reaches the water. *Fixed in `las-cosas-del-caserio`.*
-8. **The crossing**: the waterspout and the sargassum are drawn from rectangles; the sperm whale is plain. *The first two fixed in `la-mar-dibujada`.*
+8. **The crossing**: the waterspout and the sargassum are drawn from rectangles; the sperm whale is plain. *The first two fixed in `la-mar-dibujada`, the whale in `lo-que-quedaba`.*
 9. **Speech bubbles** sometimes open with two or three empty rows on top. *Fixed in `la-mar-dibujada`.*
-10. Minor: rings in the fog's edge, the resort's small shell, the rain pools' small size.
+10. Minor: rings in the fog's edge, the resort's small shell, the rain pools' small size. *The fog and the pools fixed in `lo-que-quedaba`; the resort's shell left as it is: beside a player it stands as high as the other houses.*
 
 Looked good, no action: the item icons, the ending pictures, the new creatures, the companions, Ramón's boat, the go-fast boat, the raft, the cave, the lighthouse itself.
 
@@ -46,3 +46,7 @@ The sounds of the flock, the crab and the Ánimo messages were already being bui
 ## The crossing and the bubbles, before and after
 
 ![the waterspout, the sargassum and a long spoken line, before and after](mar_before_after.png)
+
+## The whale, the fog and the rain pools, before and after
+
+![the sperm whale breathing and diving, the fog and the rain pools, before and after](sobras_before_after.png)

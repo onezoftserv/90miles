@@ -487,8 +487,8 @@
     },
     {
       "id": "cachalote",
-      "size": [288, 24],
-      "cell": [48, 24],
+      "size": [720, 40],
+      "cell": [80, 40],
       "layers": [
         {"hand": "cachalote.png"}
       ],

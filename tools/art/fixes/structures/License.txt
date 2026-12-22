@@ -124,7 +124,7 @@ Work: 90 Millas rocky key hand work (la-piedra)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: colonia_de_aves.png (48x32: a rock ridge spattered with droppings, three twig nests with eggs and two boobies); cueva_radio.png (48x32: a rock hump with a cave mouth, a pole antenna and a radio on a crate); mojon.png (16x32: a cairn of flat stones with a red rag); pocetas.png (32x16: three rock hollows holding rain water), in master palette colours; the builder rims each frame
+Files: colonia_de_aves.png (48x32: a rock ridge spattered with droppings, three twig nests with eggs and two boobies); cueva_radio.png (48x32: a rock hump with a cave mouth, a pole antenna and a radio on a crate); mojon.png (16x32: a cairn of flat stones with a red rag); pocetas.png (56x36: six rock hollows holding rain water), in master palette colours; the builder rims each frame
 
 Work: 90 Millas final bar hand work (las-noventa-millas)
 Author: 90 Millas
