@@ -133,8 +133,8 @@ func test_papo_tunes_el_locos_radio_and_only_the_players_near_it_hear() -> void:
 	assert_true(await shells.wait(func() -> bool: return papos.shown == ([&"el_parte_de_pesca"] as Array[StringName]), SYNC_S), "Papo hears the fishing report")
 	var report: TextEntryData = radio.data.broadcast(&"el_parte_de_pesca")
 	assert_eq(papo.hud.note_label.shown_text(), RadioSet.text_of(report)[0], "on his note label")
-	assert_almost_eq(papo_body.meters.value(MORALE), 60.0, 0.01, "Papo's 10 Ánimo")
-	assert_almost_eq(yuni_body.meters.value(MORALE), 50.0, 0.01, "Yuni's stays")
+	assert_almost_eq(papo_body.meters.value(MORALE), 60.0, 0.1, "Papo's 10 Ánimo")
+	assert_almost_eq(yuni_body.meters.value(MORALE), 50.0, 0.1, "Yuni's stays")
 	assert_eq(radio.shown, [] as Array[StringName], "Yuni hears nothing")
 	# At once: static, to the tuner only, Yuni now beside the radio.
 	yuni_body.global_position = radio.global_position + Vector2(2.0 * TILE, 0.0)

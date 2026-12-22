@@ -15,10 +15,10 @@ var acked_seq: int = 0
 var _pending: Array[PendingIntent] = []
 
 
-## Stores a copy of `intent` with its time step and returns its seq (1, 2, 3...).
-func push(intent: MoveIntent, delta: float) -> int:
+## Stores a copy of `intent` with its time step and press count and returns its seq (1, 2, 3...).
+func push(intent: MoveIntent, delta: float, presses: int = 0) -> int:
 	last_seq += 1
-	_pending.append(PendingIntent.create(last_seq, intent.copy(), delta))
+	_pending.append(PendingIntent.create(last_seq, intent.copy(), delta, presses))
 	while _pending.size() > MAX_PENDING:
 		_pending.pop_front()
 	return last_seq
