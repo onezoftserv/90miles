@@ -54,7 +54,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 - [x] the storm key's resort (3, `el-hotel`): hotel_a_medio_hacer · piscina · planta_electrica
 - [ ] balsero lore (5, content-batch-12): almendron_varado · caseta_alquiler · balsa_se_vende · balsa_marcada · balsa_vacia (the piling is a landmark inside its set piece, not a POI)
 
-## game/resources/set_pieces/ (18)
+## game/resources/set_pieces/ (18 designed; the freighter's `cofre_del_capitan` besides)
 
 - [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · patrol_plane · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: other_raft (`la-balsa-del-motor`) · la_cola (`la-cola`) · the_wedding (`la-boda`) · el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`) · others_fire (`la-humareda`) · patrol_dinghy (`la-chalupa`) · dominoes_night (`el-domino`) · the_funeral (`el-entierro`) · patrol_stops (`el-chapuzon`) · the_bale (`el-fardo`) · el_pilote (a POI, `las-noventa-millas`; its board's Ánimo, `el-fallo`)
 

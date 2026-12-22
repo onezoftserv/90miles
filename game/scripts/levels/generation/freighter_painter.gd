@@ -52,6 +52,7 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 	painted["anchors"] = {chain.signature_poi_id: origin + plan.spot(&"anchor")}
 	painted["rooms"] = rooms
 	painted["signs"] = _signs_of(plan, origin)
+	painted["set_piece_cells"] = plan.set_piece_cells(origin + plan.spot(&"anchor"))
 	painted["hull_origin"] = origin
 	return painted
 

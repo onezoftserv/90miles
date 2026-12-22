@@ -98,6 +98,11 @@ static func deals(action: ItemUseData) -> bool:
 	return action != null and action.action == ItemUseData.UseAction.DEAL
 
 
+## el-cofre-del-capitan: whether `action` lays something in the sun to charge (CHARGE: the solar charger).
+static func charges(action: ItemUseData) -> bool:
+	return action != null and action.action == ItemUseData.UseAction.CHARGE
+
+
 ## el-diario-y-el-sobre: whether `action` of `item` reads a found text (a READ use of a TextData).
 static func reads_text(action: ItemUseData, item: ItemData) -> bool:
 	return action != null and item is TextData and action.action == ItemUseData.UseAction.READ
