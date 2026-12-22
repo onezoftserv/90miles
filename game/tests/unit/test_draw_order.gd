@@ -19,6 +19,8 @@ const COAST: StringName = &"coast_cay"
 const CROSSING_SEA_Z: int = -40
 const CROSSING_DECK_Z: int = -20
 const OVERHEAD_Z: int = 20
+## cada-cual-su-nombre: speech over every name, so a teammate standing close covers no word.
+const SPEECH_Z: int = OVERHEAD_Z + 1
 ## Frames a two-tile walk may take at walking speed, with room to spare.
 const WALK_FRAMES: int = 240
 ## The session's own containers, filled by its spawners.
@@ -214,17 +216,17 @@ func test_ground_is_under_the_player_and_overhead_text_over_a_crown() -> void:
 	body.add_child(tag)
 	var bubble := shell.session.show_bubble(body, "¡Ayuda!")
 	assert_eq(tag.z_index, OVERHEAD_Z, "the name tag's z")
-	assert_eq(bubble.z_index, OVERHEAD_Z, "the speech bubble's z")
+	assert_eq(bubble.z_index, SPEECH_Z, "the speech bubble's z")
 	assert_true(DrawOrder.drawn_after(tag, _crown(palm)), "a tag over a player behind a palm shows over the crown")
 	assert_true(DrawOrder.drawn_after(bubble, _crown(palm)), "so does a bubble")
 
 
-func test_the_name_tag_and_speech_bubble_scenes_draw_at_20() -> void:
+func test_the_name_tag_draws_at_20_and_the_speech_bubble_over_it() -> void:
 	var tag := NAME_TAG_SCENE.instantiate() as Node2D
 	var bubble := SPEECH_BUBBLE_SCENE.instantiate() as Node2D
 	assert_eq(tag.z_index, OVERHEAD_Z)
 	assert_true(tag.z_as_relative)
-	assert_eq(bubble.z_index, OVERHEAD_Z)
+	assert_eq(bubble.z_index, SPEECH_Z)
 	assert_true(bubble.z_as_relative)
 	tag.free()
 	bubble.free()

@@ -55,7 +55,7 @@ func test_two_with_one_name_and_one_length_on_both_summaries() -> void:
 
 func test_alone_the_name_and_the_length_are_the_players_own() -> void:
 	var shell := (load("res://scenes/shell/game_shell.tscn") as PackedScene).instantiate() as GameShell
-	shell.settings_path = "user://test_cada_cual_%d.cfg" % Time.get_ticks_usec()
+	shell.settings_path = UserTmp.path("test_cada_cual.cfg")
 	add_child_autofree(shell)
 	shell.start_solo()
 	assert_eq(shell.flow, GameShell.Flow.RUN)
