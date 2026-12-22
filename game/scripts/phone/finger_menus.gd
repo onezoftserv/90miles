@@ -18,6 +18,8 @@ const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 const BATTERY: String = "Gastar menos batería"
 ## la-zurda, beside it.
 const LEFT_HAND: String = "Para zurdos"
+## The marks of the map by name, beside it.
+const MAP_SIDE: float = 128.0
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
 ## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
@@ -58,7 +60,7 @@ static func knows(node: Node) -> bool:
 			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
 			or node is CreditsScreen or node is HostLostScreen \
 			or node is TitleScreen or node is PauseMenu or node is LobbyScreen or node is ControlsCard \
-			or node is LicencesPage
+			or node is LicencesPage or node is MapPage
 
 
 static func lay_out(screen: Node) -> void:
@@ -105,6 +107,8 @@ static func lay_out(screen: Node) -> void:
 		_controls(screen as ControlsCard)
 	elif screen is LicencesPage:
 		_licences(screen as LicencesPage)
+	elif screen is MapPage:
+		_map(screen as MapPage)
 	if held != null and root.get_viewport().gui_get_focus_owner() == null and held.is_visible_in_tree():
 		held.grab_focus()
 
@@ -127,13 +131,15 @@ static func _grown(from: Theme) -> Theme:
 		# A default font hides the theme's own: the title's bigger letters keep theirs.
 		if from.has_font_size(&"font_size", type) and from.get_font_size(&"font_size", type) > Letra.LARGE_FONT_PX:
 			made.set_font_size(&"font_size", type, from.get_font_size(&"font_size", type))
-	for type: StringName in PRESSED:
-		for state: StringName in from.get_stylebox_list(type):
-			if state != &"focus":
-				made.set_stylebox(state, type, _taller(from.get_stylebox(state, type), row))
+	for pressed: StringName in PRESSED:
+		# A kind of button with boxes of its own keeps them: what is set here for every button would hide them.
+		for type: StringName in [pressed] + Array(from.get_type_variation_list(pressed)):
+			for state: StringName in from.get_stylebox_list(type):
+				if state != &"focus":
+					made.set_stylebox(state, type, _taller(from.get_stylebox(state, type), row))
 	for type: StringName in from.get_icon_type_list():
 		for icon: StringName in from.get_icon_list(type):
-			made.set_icon(icon, type, _bigger(from.get_icon(icon, type)))
+			made.set_icon(icon, type, bigger(from.get_icon(icon, type), PICTURE_SCALE))
 	made.set_constant(&"v_separation", &"PopupMenu", int(TALL - row))
 	made.set_constant(&"check_v_offset", &"CheckBox", TICK_UP)
 	# Nobody drags the bar of a list with a finger; it says that there is more.
@@ -154,12 +160,13 @@ static func _taller(box: StyleBox, row: float) -> StyleBox:
 	return tall
 
 
-static func _bigger(icon: Texture2D) -> Texture2D:
+## `icon` drawn `times` as large, its pixels whole.
+static func bigger(icon: Texture2D, times: int) -> Texture2D:
 	var picture: Image = icon.get_image() if icon != null else null
 	if picture == null:
 		return icon
 	picture = picture.duplicate() as Image
-	picture.resize(picture.get_width() * PICTURE_SCALE, picture.get_height() * PICTURE_SCALE, Image.INTERPOLATE_NEAREST)
+	picture.resize(picture.get_width() * times, picture.get_height() * times, Image.INTERPOLATE_NEAREST)
 	return ImageTexture.create_from_image(picture)
 
 
@@ -479,6 +486,54 @@ static func _controls(card: ControlsCard) -> void:
 	card.grid.add_sibling(picture)
 	card.grid.child_order_changed.connect(picture.ask)
 	_foot(card.back_button)
+
+
+# The chart takes all the height the island's name leaves; at its right, the marks by name, how near it is, and
+# the way out.
+static func _map(screen: MapPage) -> void:
+	(screen.get_node(^"Sheet") as Control).hide()
+	screen.page.theme_type_variation = &"HudNote"
+	_page(screen.page)
+	screen.title_label.hide()
+	(screen.get_node(^"%Legend") as Control).hide()
+	var chart := screen.get_node(^"%Chart") as Control
+	var column := chart.get_parent() as Control
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", GAP * 2)
+	column.get_parent().add_child(row)
+	_move(column, row)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var map := FingerMap.new()
+	map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(map)
+	column.move_child(map, chart.get_index())
+	_move(chart, map)
+	# It says where north is wherever the chart is dragged.
+	_move(screen.get_node(^"%Rose"), map)
+	var side := _rows()
+	side.size_flags_horizontal = Control.SIZE_FILL
+	side.custom_minimum_size.x = MAP_SIDE
+	row.add_child(side)
+	map.names = _rows()
+	map.names.add_theme_constant_override(&"separation", 0)
+	side.add_child(map.names)
+	scrolled(map.names)
+	var steps := HBoxContainer.new()
+	steps.add_theme_constant_override(&"separation", GAP * 2)
+	side.add_child(steps)
+	map.farther = _step(steps, "-", map.step.bind(-1))
+	map.nearer = _step(steps, "+", map.step.bind(1))
+	_move(screen.back_button, side)
+	map.hold(screen, chart)
+
+
+static func _step(row: Control, sign: String, does: Callable) -> Button:
+	var made := Button.new()
+	made.text = sign
+	made.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	made.pressed.connect(does)
+	row.add_child(made)
+	return made
 
 
 # --- pieces -----------------------------------------------------------------------------------------

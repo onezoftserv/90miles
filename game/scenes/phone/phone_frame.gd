@@ -355,6 +355,8 @@ func _notification(what: int) -> void:
 			if is_node_ready():
 				controls.let_all_go()
 				bag.let_go()
+				if _map() != null:
+					_map().let_go()
 				_lift_picture_finger()
 				_lift_panel_finger()
 				keep_run()
@@ -394,7 +396,7 @@ func _input(event: InputEvent) -> void:
 	if touch != null:
 		if touch.canceled:
 			# The phone took the finger away (a gesture of its own, a call): it chose nothing.
-			if controls.release(touch.index) or bag.release(touch.index):
+			if controls.release(touch.index) or bag.release(touch.index) or (_map() != null and _map().release(touch.index, true)):
 				pass
 			elif touch.index == _picture_finger:
 				_lift_picture_finger()
@@ -408,6 +410,8 @@ func _input(event: InputEvent) -> void:
 			_showed_by = -1
 	elif moved != null:
 		if controls.drag(moved.index, fit.to_units(moved.position)) or bag.drag(moved.index, _on_picture(moved.position)):
+			pass
+		elif _map() != null and _map().drag(moved.index, _on_picture(moved.position)):
 			pass
 		elif moved.index == _picture_finger:
 			_point(_on_picture(moved.position), true)
@@ -465,6 +469,8 @@ func _land(finger: int, at: Vector2) -> void:
 		return
 	if not _asleep() and not _list_open() and bag.press(finger, _on_picture(at)):
 		return
+	if _map() != null and _map().press(finger, _on_picture(at)):
+		return
 	if _picture_finger >= 0:
 		return
 	if _speed != null and readout_numbers().has_point(at):
@@ -507,6 +513,11 @@ func _keeper() -> RestKeeper:
 	return shell.session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper if is_instance_valid(shell.session) else null
 
 
+# The chart that is open, or null.
+func _map() -> FingerMap:
+	return get_tree().get_first_node_in_group(FingerMap.GROUP) as FingerMap
+
+
 # The run's HUD, or null outside one.
 func _hud() -> RunHud:
 	return shell.hud if is_instance_valid(shell.hud) else null
@@ -522,7 +533,7 @@ func _lift(finger: int, at: Vector2) -> void:
 		_panel_finger = -1
 		panels.release()
 		return
-	if controls.release(finger) or bag.release(finger) or finger != _picture_finger:
+	if controls.release(finger) or bag.release(finger) or (_map() != null and _map().release(finger)) or finger != _picture_finger:
 		return
 	var on: Vector2 = _on_picture(at)
 	# A fingertip rolls as it lifts: near what it pressed, it lifts from there.

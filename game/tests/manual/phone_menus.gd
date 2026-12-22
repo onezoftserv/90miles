@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=recuerdos|summary|report|settings|front]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=recuerdos|summary|report|settings|front|map]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -33,6 +33,13 @@ func tour() -> void:
 		if page[0] in OS.get_cmdline_user_args():
 			(shell.screen as TitleScreen).name_prompt.skip()
 			await (page[1] as Callable).call(shell)
+			return
+	for page: Array in [["--only=map", _map]]:
+		if page[0] in OS.get_cmdline_user_args():
+			(shell.screen as TitleScreen).name_prompt.skip()
+			(shell.screen as TitleScreen).solo_requested.emit()
+			await wait(4.0)
+			await (page[1] as Callable).call(shell.hud.pause_menu)
 			return
 	var title := shell.screen as TitleScreen
 	await look("name", title.name_prompt)
@@ -217,8 +224,45 @@ func _lobby(shell: GameShell) -> void:
 		for box: Node in menu.find_children("*", "ConfirmBox", true, false):
 			await look("run_" + String(button.name).to_lower(), box as Control)
 			(box as ConfirmBox).cancelled.emit()
+	await _map(menu)
 	shell.back_to_title()
 	await wait(0.5)
+
+
+# The first island as a walk has shown it and whole, then a wide one: seen whole, near, and with marks lit.
+func _map(menu: PauseMenu) -> void:
+	if not menu.visible:
+		frame.go_back()
+		await wait(0.3)
+	menu.open_map()
+	var page := menu.view as MapPage
+	await look("map", page)
+	page.keeper.chart()
+	await look("map_charted", page)
+	for island: int in [3, 5]:
+		var chain: StringName = Journey.offers(island, 5)[0]
+		var wide: Dictionary = IslandSource.resolve(chain, island, 5)
+		page.keeper.use(IslandLayout.build(wide["layout"]), wide["layout"])
+		page.keeper.chart()
+		await look("map_%d_%s" % [island, chain], page)
+	var map := page.find_children("*", "FingerMap", true, false)[0] as FingerMap
+	for button: Button in map.names.get_children():
+		button.pressed.emit()
+		button.button_pressed = true
+		await look("map_lit_" + String(button.name), page)
+	for turn: int in 2:
+		map.nearer.pressed.emit()
+	await look("map_near", page)
+	var from: Vector2 = on_picture(map.get_global_rect().get_center())
+	touch(0, from, true)
+	touch(1, from + Vector2(60.0, 0.0) * frame.fit.scale, true)
+	for turn: int in 10:
+		slide(1, from + Vector2(60.0 + turn * 8.0, 0.0) * frame.fit.scale)
+		await get_tree().process_frame
+	touch(1, from + Vector2(140.0, 0.0) * frame.fit.scale, false)
+	touch(0, from, false)
+	await look("map_pinched", page)
+	page.back_requested.emit()
 
 
 # The fullest summary, a short one, and what opens over it.
