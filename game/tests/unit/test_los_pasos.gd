@@ -71,6 +71,7 @@ func test_every_ground_has_a_step_the_bank_can_play() -> void:
 		assert_false(sound.loop)
 	for kind: T in [T.BEACH, T.DUNE] as Array[T]:
 		assert_eq(tuning.ground_cue(kind), &"footstep", "sand keeps its step")
+	assert_eq(tuning.ground_cue(T.ROTTEN_DECK), &"step_steel", "the freighter's rusty plates ring among her planks")
 
 
 func test_a_solo_player_hears_the_ground_they_walk_on() -> void:
