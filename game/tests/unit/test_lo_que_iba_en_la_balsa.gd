@@ -247,3 +247,24 @@ func test_a_run_kept_before_loads() -> void:
 	assert_true(_shell.go_on_solo())
 	assert_eq(_shell.travel.history.current_index(), 2)
 	await wait_process_frames(4)
+
+
+# 1: the raft landed whole and the hurricane smashed it after.
+func test_the_bundles_of_a_raft_lost_since_the_landing_are_there_on_going_on() -> void:
+	Journey.use(Ciclon.storm_journey())
+	ChainVariants.pin(Ciclon.CHAIN, &"")
+	_shell.seed_source = func() -> int: return Ciclon.RUN_SEED
+	_shell.start_solo()
+	_shell.island.with_creatures = false
+	_shell.travel.stow_cargo(RAFT, _bundles())
+	var result := _result(100.0, 100.0)
+	result.fittings.append(&"raft_cajon")
+	await _sail(result)
+	WeatherManager.sky.weather.start_weather(HurricaneKeeper.of(_shell.session).weather.id)
+	await wait_process_frames(2)
+	var landed: Dictionary = _counts(TIED_UP)
+	for again: int in 2:
+		await _close_and_go_on()
+		for id: StringName in TIED_UP:
+			assert_gt(landed[id], 0, "%s was there" % id)
+			assert_eq(_about(id), landed[id], "%s, time %d" % [id, again])
