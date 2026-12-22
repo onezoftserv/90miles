@@ -468,7 +468,8 @@ func show_lobby(is_host: bool) -> void:
 		if info != null:
 			lobby.set_addresses(info.addresses, info.port)
 		var note: String = NetManager.lobby_note()
-		if not note.is_empty():
+		# A phone's lobby has its own (hospeda-el-telefono).
+		if not note.is_empty() and not TouchNames.on:
 			lobby.note.text = note
 		lobby.start_requested.connect(_begin_party_run)
 	lobby.back_requested.connect(back_to_title)

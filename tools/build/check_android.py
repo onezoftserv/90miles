@@ -30,6 +30,8 @@ PICTURE = (640, 360)
 # with, the name window's field and its button, an oficio.
 SOLO = (160, 178)
 GO_ON = (160, 156)
+HOST = (160, 200)
+SEND = (408, 154)
 NAME = (320, 170)
 NAME_DONE = (320, 209)
 OFICIO = (104, 47)
@@ -58,6 +60,12 @@ class Screen(NamedTuple):
     x: int
     width: int
     height: int
+
+
+# What a trial copy writes when it hosts (PhoneFrame._log_network).
+NET_LINE = re.compile(r"PHONE NET (.*)")
+# The window on top while the phone asks what to send a text with.
+CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
 
 def picture_scale(width: int, height: int) -> int:
@@ -262,11 +270,38 @@ def play(phone: Phone, apk: Path) -> list[str]:
     phone.until("TITLE", "MENU", "it starts again after the phone ended it", 90)
     time.sleep(3.0)
     phone.shot("title_again")
+    wrong += hosts(phone)
     phone.tap(GO_ON)
     on = phone.until("RUN", "PLAY", "and the run that was left goes on", 90)
     if abs(on.x - stood.x) > 200:
         wrong.append(f"the run goes on far from where it was: {on.x} and not about {stood.x}")
     phone.shot("gone_on")
+    return wrong
+
+
+def hosts(phone: Phone) -> list[str]:
+    """A phone that hosts: its address, and the invitation given to the phone's own menu for sending."""
+    wrong: list[str] = []
+    phone.tap(HOST)
+    phone.until("LOBBY", "MENU", "a phone hosts", 30)
+    time.sleep(4.0)
+    phone.shot("lobby")
+    found = NET_LINE.findall(phone.log())
+    print(f"PHONE CHECK its networks: {found[-1] if found else 'none'}", flush=True)
+    if not found:
+        wrong.append("the phone does not say which networks it is on")
+    phone.tap(SEND)
+    time.sleep(3.0)
+    phone.shot("sending")
+    top = phone.shell("dumpsys", "activity", "activities")
+    if not CHOOSER.search(top):
+        wrong.append("the invitation opens no menu to send it with")
+    else:
+        phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("LOBBY", "MENU", "the lobby is still open after sending", 20)
+    phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("TITLE", "MENU", "the phone's back closes the lobby", 20)
+    time.sleep(1.0)
     return wrong
 
 

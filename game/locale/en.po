@@ -409,6 +409,9 @@ msgstr "That's for your own runs: on someone else's boat, the owner's level rule
 msgid "Eso no se olvida ni con ron."
 msgstr "Not even rum makes you forget that."
 
+msgid "Eso vale en la misma Wi-Fi. Si te vas a otra aplicación, el viaje se para pa' todo el mundo."
+msgstr "That works on the same Wi-Fi. If you switch to another app, the run stops for everybody."
+
 msgid "Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego."
 msgstr "That works in the same house. If Windows asks about the network, allow the game."
 
@@ -627,6 +630,9 @@ msgstr "What you carry from one run to the next: experience, and the keepsakes y
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
+
+msgid "Mandar invitación"
+msgstr "Send invitation"
 
 msgid "Mando"
 msgstr "Gamepad"
@@ -982,6 +988,9 @@ msgstr "Your oficio: %s"
 msgid "Tu pinta"
 msgstr "Your look"
 
+msgid "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella."
+msgstr "Your phone isn't on any Wi-Fi. Join one, or share your own and have the others connect to it."
+
 msgid "Tu viaje a medias: isla %d, día %d. Empiezas otra vez en la orilla de esa isla."
 msgstr "The run you left: island %d, day %d. You start again on that island's shore."
 
@@ -1099,6 +1108,9 @@ msgstr "lightning"
 msgid "esta computadora"
 msgstr "this computer"
 
+msgid "este teléfono"
+msgstr "this phone"
+
 msgid "hambre"
 msgstr "hunger"
 
@@ -1176,6 +1188,9 @@ msgstr "Leave the run for later?"
 
 msgid "¿Empezar otro viaje?"
 msgstr "Start another run?"
+
+msgid "¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
+msgstr "Can't anybody get in? Let a friend host: in some homes it can't be done."
 
 msgid "¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:"
 msgstr "What were you doing when it happened? When you send it, write it here:"

@@ -195,6 +195,12 @@ static func lan_addresses(interfaces: Array[Dictionary]) -> PackedStringArray:
 	return shown
 
 
+## This computer's addresses on its networks. On a phone (hospeda-el-telefono), not the mobile network's.
+static func own_addresses() -> PackedStringArray:
+	var found: Array[Dictionary] = IP.get_local_interfaces()
+	return lan_addresses(PhoneNet.without_mobile(found) if TouchNames.on else found)
+
+
 # How unlikely `address` is to be the house's network: routers give 192.168.x, then 10.x, then
 # 172.16-31.x (what containers use too); a side adapter's address comes after all of them.
 static func _distance(label: String, address: String) -> int:
