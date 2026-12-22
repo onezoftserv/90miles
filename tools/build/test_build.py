@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import check  # noqa: E402
 import check_android  # noqa: E402
+import log_pictures  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CI = ROOT / ".github/workflows/ci.yml"
@@ -129,6 +130,11 @@ class Android(unittest.TestCase):
         self.assertEqual(build.export_mode("android", False), "--export-release")
         self.assertEqual(build.export_mode("android", True), "--export-debug")
         self.assertEqual(build.export_mode("android-emulator", False), "--export-debug")
+
+    def test_a_picture_goes_through_a_log_and_back(self):
+        held = bytes(range(256)) * 40
+        log = "\n".join(f"2026-12-22T19:04:02.02Z {line}" for line in log_pictures.lines_of("01_title.jpg", held))
+        self.assertEqual(log_pictures.pictures_in(f"other\n{log}\nmore\n"), {"01_title.jpg": held})
 
     def test_no_key_is_in_the_repository(self):
         kept = subprocess.run(["git", "ls-files", "*.keystore", "*.jks", "*.p12"], cwd=ROOT, capture_output=True, check=True)

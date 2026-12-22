@@ -350,8 +350,14 @@ func test_only_a_copy_to_try_says_how_fast_it_goes() -> void:
 	assert_null(frame._speed)
 	frame.say_speed()
 	await _frames(2)
-	assert_true(frame.readout.text.ends_with("(60)"), frame.readout.text)
-	var top: Vector2 = frame.readout.get_global_rect().get_center()
+	assert_true(frame.readout.text.contains("fps/60\n"), frame.readout.text)
+	var top: Vector2 = frame.readout_numbers().get_center()
+	for glass: Vector2 in [Vector2(1920.0, 1080.0), WIDE_PHONE]:
+		frame.fit = PhoneFit.new(glass)
+		frame.controls.lay_out(frame.fit)
+		var numbers := Rect2(frame.readout_numbers().position / frame.fit.scale, PhoneFrame.READOUT_NUMBERS)
+		for made: TouchButton in frame.controls.buttons:
+			assert_false(numbers.intersects(Rect2(made.center, Vector2.ZERO).grow(made.radius)), "%s is under the numbers at %s" % [made.id, glass])
 	assert_true(Rect2(Vector2.ZERO, frame.fit.screen).encloses(frame.readout.get_global_rect()))
 	for fps: int in [PhoneFrame.FEWER_FPS, PhoneFrame.MAX_FPS]:
 		for down: bool in [true, false]:

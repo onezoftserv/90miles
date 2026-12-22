@@ -22,8 +22,11 @@ const KEYBOARD_GAP: float = 12.0
 ## A build made to be tried on a phone (the "phone_trial" feature of its export) says how fast it goes.
 const TRIAL_FEATURE: String = "phone_trial"
 const READOUT_S: float = 0.5
-## The readout clear of the glass's edge, in the picture's pixels.
-const READOUT_Y: float = 3.0
+## The readout is at the right, over the bar between its buttons, or over the menu's button with no bars;
+## its numbers take this much. In the picture's pixels.
+const READOUT_BAR_Y: float = 52.0
+const READOUT_Y: float = 12.0
+const READOUT_NUMBERS: Vector2 = Vector2(80.0, 48.0)
 ## Such a build also writes a line in the phone's log this often, and whenever the screen changes.
 const LOG_S: float = 10.0
 
@@ -98,6 +101,12 @@ func say_speed() -> void:
 	readout.visible = true
 
 
+## Where the readout's numbers are, in the screen's pixels.
+func readout_numbers() -> Rect2:
+	var top: float = READOUT_BAR_Y if fit.has_bars() else READOUT_Y
+	return Rect2(Vector2(fit.right() - READOUT_NUMBERS.x, top) * fit.scale, READOUT_NUMBERS * fit.scale)
+
+
 func _exit_tree() -> void:
 	TouchNames.on = false
 	InputLabels.forget()
@@ -127,7 +136,7 @@ func _lay_out() -> void:
 	fit = PhoneFit.new(size, Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2())
 	picture.scale = Vector2(fit.scale, fit.scale)
 	readout.scale = picture.scale
-	readout.position = Vector2(fit.picture().get_center().x - readout.size.x * fit.scale / 2.0, READOUT_Y * fit.scale)
+	readout.position = Vector2(readout_numbers().end.x - readout.size.x * fit.scale, readout_numbers().position.y)
 	controls.lay_out(fit)
 	_place_picture()
 
@@ -157,7 +166,7 @@ func _say_speed(delta: float) -> void:
 	if _readout_s > 0.0:
 		return
 	_readout_s = READOUT_S
-	readout.text = ("%s (%d)\n%s" % [_speed.text(), Engine.max_fps, _speed.trouble()]).strip_edges()
+	readout.text = ("%s\n%s" % [_speed.text().replace(" · ", "\n").replace("fps", "fps/%d" % Engine.max_fps), _speed.trouble()]).strip_edges()
 	_log(READOUT_S)
 
 
@@ -237,7 +246,7 @@ func _input(event: InputEvent) -> void:
 func _land(finger: int, at: Vector2) -> void:
 	if controls.press(finger, fit.to_units(at)) or _picture_finger >= 0:
 		return
-	if _speed != null and readout.get_global_rect().has_point(at):
+	if _speed != null and readout_numbers().has_point(at):
 		Engine.max_fps = FEWER_FPS if Engine.max_fps == MAX_FPS else MAX_FPS
 		return
 	_picture_finger = finger
