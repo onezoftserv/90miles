@@ -25,6 +25,8 @@ const UNLOCK_FLAG: String = "keepsake_%s"
 const PROGRESS: String = "(%d de %d)"
 const CLOSEST: String = "Pa' la próxima: %s. %s"
 const UNREAD_ENDING: String = "Pa' la próxima, otro final: %s"
+## una-meta-a-tu-alcance: the same for a player who has read none.
+const FIRST_ENDING: String = "Pa' la próxima, un final: %s"
 
 
 ## Every keepsake file, sorted by Spanish name.
@@ -121,14 +123,21 @@ static func hint_text(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCa
 ## lo-ganado: the closest thing left to win, in one line for the run summary: the closed keepsake whose
 ## record is furthest along; with none begun, one closed keepsake or unread ending, a different one each run
 ## (the profile's run count picks it), so every run ends on something to try. "" with nothing left.
+## una-meta-a-tu-alcance: only what the player is near enough to try (`in_reach`), or the nearest thing
+## when nothing is.
 static func closest_text(perfil: Perfil, catalog: ContentCatalog = null) -> String:
 	if perfil == null:
 		return ""
 	var best: KeepsakeData = null
 	var best_share: float = 0.0
 	var lines: Array[String] = []
+	var nearest: KeepsakeData = null
 	for keepsake: KeepsakeData in all(catalog):
 		if perfil.has_keepsake(keepsake.id):
+			continue
+		if not in_reach(keepsake.try_from_island, perfil):
+			if nearest == null or keepsake.try_from_island < nearest.try_from_island:
+				nearest = keepsake
 			continue
 		var at: Vector2i = progress(keepsake, perfil, catalog)
 		var share: float = float(at.x) / float(maxi(at.y, 1))
@@ -139,9 +148,17 @@ static func closest_text(perfil: Perfil, catalog: ContentCatalog = null) -> Stri
 	if best != null:
 		return Habla.t(CLOSEST) % [Habla.field(best, "name"), hint_text(best, perfil, catalog)]
 	for id: StringName in Finales.ids():
-		if not perfil.endings.has(String(id)) and not Finales.hint(id, catalog).is_empty():
-			lines.append(Habla.t(UNREAD_ENDING) % Finales.hint(id, catalog))
+		if not perfil.endings.has(String(id)) and in_reach(Finales.try_from_island(id), perfil) and not Finales.hint(id, catalog).is_empty():
+			lines.append(Habla.t(FIRST_ENDING if perfil.endings.is_empty() else UNREAD_ENDING) % Finales.hint(id, catalog))
+	if lines.is_empty() and nearest != null:
+		return Habla.t(CLOSEST) % [Habla.field(nearest, "name"), hint_text(nearest, perfil, catalog)]
 	return lines[perfil.runs % lines.size()] if not lines.is_empty() else ""
+
+
+## una-meta-a-tu-alcance: whether a player with this profile has got far enough to try something that asks
+## for island `from` (KeepsakeData.ONCE_LANDED: for a landing).
+static func in_reach(from: int, perfil: Perfil) -> bool:
+	return perfil.landings > 0 or (from < KeepsakeData.ONCE_LANDED and perfil.best_island >= from)
 
 
 # The profile's counts of `key` (a Perfil key with one id in it) over `ids`, together.

@@ -34,10 +34,15 @@ extends Resource
 @export var level_lines_es: PackedStringArray = []
 ## The same in English.
 @export var level_lines_en: PackedStringArray = []
+## una-meta-a-tu-alcance: the line of level 0 for a player who has landed, whom the sea does know.
+@export var landed_line_es: String = ""
+@export var landed_line_en: String = ""
 
 
-## The line for `level` in `locale`; "" with no lines.
-func level_line(level: int, locale: String = Habla.locale) -> String:
+## The line for `level` in `locale`; "" with no lines. `landed`: some run of this player's has landed.
+func level_line(level: int, locale: String = Habla.locale, landed: bool = false) -> String:
+	if landed and level <= 0 and not landed_line_es.is_empty():
+		return landed_line_en if locale.begins_with("en") and not landed_line_en.is_empty() else landed_line_es
 	var lines: PackedStringArray = level_lines_en if locale.begins_with("en") and not level_lines_en.is_empty() else level_lines_es
 	if lines.is_empty():
 		return ""

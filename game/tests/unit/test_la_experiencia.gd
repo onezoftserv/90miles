@@ -315,5 +315,5 @@ func test_solo_a_landing_takes_two_levels() -> void:
 	var summary := RunSummary.new()
 	keeper.close_run(summary)
 	assert_eq(summary.experiencia_after, 3)
-	assert_string_contains(SummaryScreen.experiencia_text(summary), "llegaste")
+	assert_string_contains(SummaryScreen.experiencia_text(summary), "Llegaste")
 	assert_eq(Perfil.load_from(Perfil.path_beside(settings_path)).landings, 1)

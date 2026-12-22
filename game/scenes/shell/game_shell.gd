@@ -225,6 +225,8 @@ func show_title() -> void:
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
 	title.go_on_group_requested.connect(_on_go_on_group)
+	# una-meta-a-tu-alcance: the last run's closing line, for whoever comes back another day.
+	title.show_goal(Perfil.load_from(Perfil.path_beside(settings_path)))
 	_offer_run()
 	_offer_group_run()
 	title.quit_requested.connect(func() -> void: get_tree().quit())
@@ -1196,6 +1198,7 @@ func _check_run_over() -> void:
 		hud = null
 	_wait_label = null
 	var hosting: bool = not solo and session.multiplayer.is_server()
+	made.guest = not solo and not hosting
 	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
 	# Solo starts again alone; a co-op host starts a rematch; a client waits for the host. The
 	# heading reads this peer's own fate, and the 0.8 s gate runs on the shell's clock.

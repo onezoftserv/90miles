@@ -71,6 +71,7 @@ var settings: GameSettings = null
 @onready var sea: ColorRect = %Sea
 @onready var logo: Label = %Logo
 @onready var flavour: Label = %Flavour
+@onready var goal: Label = %Goal
 @onready var description: Label = %Description
 @onready var version: Label = %Version
 ## A failure to host, on a red band under the description; hidden until show_error (design D6).
@@ -110,6 +111,12 @@ func _ready() -> void:
 	go_on.mouse_entered.connect(go_on.grab_focus)
 	menu[0].grab_focus()
 	_describe(0)
+
+
+## una-meta-a-tu-alcance: under the name of the game, what `perfil` is closest to: the same line the last
+## run's summary ended on. Nothing before the first run.
+func show_goal(perfil: Perfil) -> void:
+	goal.text = Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else ""
 
 
 ## la-pausa-larga: there is a run to go on with, on island `index` on day `day`. The focus goes to it
