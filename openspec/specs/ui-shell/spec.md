@@ -119,7 +119,7 @@ The game SHALL open on the title screen. Solo goes straight to a run, with no lo
 - **THEN** the lobby shows on both, listing both players, and the client's lobby shows as soon as the host's call arrives, before the host's answer fills in its list
 
 ### Requirement: Title screen
-The title screen SHALL show the logo over an animated sea, the buttons "Jugar solo", "Hospedar partida", "Unirse", "Ajustes", "Controles", "Créditos" and "Salir", a panel describing the focused button, and the game version. The first button has focus on arrival, unless the first-launch name window is open over the menu.
+The title screen SHALL show the logo over an animated sea, the buttons "Jugar solo", "Hospedar partida", "Unirse", "Ajustes", "Controles", "Créditos" and "Salir", a panel describing the focused button, and the game version. The first button has focus on arrival, unless the first-launch name window is open over the menu. While a solo run waits (core-services "The solo run kept in a file") "Seguir el viaje" SHALL stand first, its line naming the island and the day.
 
 #### Scenario: Focus describes the option
 - **GIVEN** the title screen
@@ -135,6 +135,16 @@ The title screen SHALL show the logo over an animated sea, the buttons "Jugar so
 - **GIVEN** a solo player on the title screen, offline, with no session
 - **WHEN** they pick "Controles"
 - **THEN** the Controles card shows on paper, no network port is opened, and Esc returns to the title with "Controles" focused
+
+#### Scenario: A run waits
+- **GIVEN** a solo player who left a run on island 3, day 4
+- **WHEN** the title shows
+- **THEN** "Seguir el viaje" is first with the focus and its line says island 3, day 4
+
+#### Scenario: A new run over the one that waits
+- **GIVEN** a solo player with a run waiting
+- **WHEN** they pick "Jugar solo"
+- **THEN** the game asks "¿Empezar otro viaje?", saying the other is lost, with "Cancelar" focused
 
 ### Requirement: Join screen
 The join screen SHALL take a host's IP or name with an optional `:port` (default 7777). A blank or badly written address or a port outside 1 to 65535 is refused with a message and nothing connects. While connecting it shows "Conectando…", the address cannot be edited and "Volver" has the focus. On failure it shows the reason's line, keeps the address and focuses "Conectar"; "Volver" cancels a join under way and returns to the title. Solo never shows this screen.
@@ -609,17 +619,17 @@ The title, settings, lobby, join, credits and run summary screens SHALL draw the
 - **THEN** its rows and buttons sit centred inside a paper window, and the panel's edges show the same border along their whole length
 
 ### Requirement: Run menu
-The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Mapa" (el-mapa, "The map page"), "Ajustes", "Controles" and "Abandonar viaje", with "Seguir" focused when it opens. Its tab reads "Pausa" in solo and "Menú" in co-op, where a line under it says "La partida sigue.". "Ajustes" and "Controles" open inside it in the dark run look, and Ajustes holds every setting but the name. Esc and the gamepad back button close one layer: an open view, else the menu. Solo and co-op show the same buttons.
+The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Mapa" (el-mapa, "The map page"), "Ajustes", "Controles" and "Abandonar viaje", with "Seguir" focused when it opens. Its tab reads "Pausa" in solo and "Menú" in co-op, with "La partida sigue." under it. "Ajustes" and "Controles" open inside it in the dark run look, and Ajustes holds every setting but the name. Esc and the gamepad back button close one layer: an open view, else the menu. A solo run also has "Guardar y salir".
 
 #### Scenario: Solo menu
 - **GIVEN** a solo run, offline, with exactly 1 player
 - **WHEN** the player presses Esc
-- **THEN** the menu shows "Pausa" and the six buttons with "Seguir" focused, and the simulation is frozen
+- **THEN** the menu shows "Pausa" and the seven buttons with "Seguir" focused, and the simulation is frozen
 
 #### Scenario: Co-op menu
 - **GIVEN** a host with a client in a run
 - **WHEN** the host presses Start on the gamepad
-- **THEN** the host's menu shows "Menú", the line "La partida sigue." and the same six buttons, and nothing pauses
+- **THEN** the host's menu shows "Menú", the line "La partida sigue." and six buttons, with no "Guardar y salir", and nothing pauses
 
 #### Scenario: Settings from a run
 - **GIVEN** a solo run with the run menu open
@@ -2467,3 +2477,16 @@ A client's lobby SHALL open with its trade button selected, so a second press of
 - **GIVEN** a friend who typed the host's address and pressed Enter twice
 - **WHEN** the lobby opens before the second press
 - **THEN** their trade window opens and they are still aboard
+
+### Requirement: Leaving a run for later
+In solo "Guardar y salir" SHALL ask first, saying where the run goes on and what is lost, with "Cancelar" focused. Confirming keeps the run and shows the title. At sea, caught, or fallen, the menu SHALL say why not and ask nothing. When the file can't be written the run SHALL go on and a notice say so.
+
+#### Scenario: Solo leaves
+- **GIVEN** a solo run, offline, with exactly 1 player on an island
+- **WHEN** they pick "Guardar y salir" twice
+- **THEN** the title shows with "Seguir el viaje" focused
+
+#### Scenario: At sea
+- **GIVEN** a solo player crossing on a raft
+- **WHEN** they pick "Guardar y salir"
+- **THEN** the menu says there is nowhere to stop on the open sea and stays open
