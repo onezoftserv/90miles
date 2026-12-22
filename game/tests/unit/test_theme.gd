@@ -2,11 +2,11 @@ extends GutTest
 ## ui-shell "Shared theme": one project theme, two crisp pixel fonts at the sizes where they are
 ## crisp, and every panel, button and widget from the window kit (hud-window-kit design D2, D3):
 ## StyleBoxTextures on tracked kit pieces in master palette colours, HUD windows 94% opaque, and the
-## menu font with its wider word spaces.
+## menu font with word spaces you can see.
 
 const THEME_PATH: String = "res://scenes/ui/theme/game_theme.tres"
-const SMALL_FONT: String = "res://assets/fonts/PressStart2P-Regular.ttf"
-const BIG_FONT: String = "res://assets/fonts/PixelifySans[wght].ttf"
+const SMALL_FONT: String = "res://assets/fonts/NoventaChica.ttf"
+const BIG_FONT: String = "res://assets/fonts/NoventaGrande.ttf"
 const MENU_FONT: String = "res://assets/fonts/menu_font.tres"
 const KIT_DIR: String = "res://assets/art/ui/"
 const PALETTE_PATH: String = "res://assets/art/palette/master_palette.png"
@@ -53,14 +53,14 @@ func test_the_theme_is_the_project_theme() -> void:
 	assert_not_null(_theme())
 
 
-func test_small_text_is_press_start_2p_at_8() -> void:
+func test_small_text_is_the_small_font_at_8() -> void:
 	var theme := _theme()
 	assert_eq(theme.default_font.resource_path, SMALL_FONT)
 	assert_eq(theme.default_font_size, 8)
 
 
 func test_the_logo_and_headings_use_the_menu_font_at_32_and_16() -> void:
-	# menu-clarity design D1 (owner Q16, 2026-11-23): Pixelify Sans only on the logo and headings.
+	# menu-clarity design D1 (owner Q16, 2026-11-23): the big font only on the logo and headings.
 	var theme := _theme()
 	for type: StringName in [&"TitleLabel", &"HeadingLabel"]:
 		assert_eq(theme.get_font(&"font", type).resource_path, MENU_FONT, String(type))
@@ -70,30 +70,27 @@ func test_the_logo_and_headings_use_the_menu_font_at_32_and_16() -> void:
 	assert_eq(theme.get_type_variation_base(&"PanelHeading"), &"HeadingLabel")
 
 
-func test_controls_fields_and_body_text_use_press_start_2p_at_8() -> void:
+func test_controls_fields_and_body_text_use_the_small_font_at_8() -> void:
 	# menu-clarity design D1: buttons, check boxes, dropdowns and their lists, text fields, error
-	# lines and the credits read in Press Start 2P at 8, so digits are unambiguous.
+	# lines and the credits read in the small font, so digits are unambiguous.
 	var theme := _theme()
 	for type: StringName in [&"Button", &"OptionButton", &"CheckBox", &"LineEdit", &"PopupMenu", &"ErrorLabel", &"CreditsLabel", &"Label", &"PanelLabel"]:
 		assert_eq(theme.get_font(&"font", type).resource_path, SMALL_FONT, String(type))
 		assert_eq(theme.get_font_size(&"font_size", type), 8, String(type))
 
 
-func test_the_menu_font_is_pixelify_sans_with_wider_word_spaces() -> void:
+func test_the_menu_font_is_the_big_one_with_word_spaces_you_can_see() -> void:
 	var font := load(MENU_FONT) as FontVariation
 	assert_not_null(font)
 	if font == null:
 		return
 	assert_eq(font.base_font.resource_path, BIG_FONT)
-	var plain := load(BIG_FONT) as Font
 	# The gap each space adds between two words, measured inside real headings (a lone space is
 	# trimmed by the measure, so it would read the bare glyph).
 	for line: String in ["Fin del viaje", "Conexión perdida", "A bordo"]:
 		var spaces: float = float(line.count(" "))
 		var gap: float = (_width(font, line) - _width(font, line.replace(" ", ""))) / spaces
-		var plain_gap: float = (_width(plain, line) - _width(plain, line.replace(" ", ""))) / spaces
 		assert_gte(gap, 5.0, "'%s': a space is at least 5 px at 16 px (ui-shell \"Shared theme\")" % line)
-		assert_almost_eq(gap, plain_gap + 2.0, 0.01, "'%s': two pixels wider than the font's own" % line)
 
 
 func _width(font: Font, text: String) -> float:

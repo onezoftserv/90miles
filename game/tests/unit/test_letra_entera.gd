@@ -44,7 +44,7 @@ func after_each() -> void:
 
 
 func _fits(words: String, what: String) -> void:
-	var rows: PackedStringArray = HudStyle.wrap(words, CrossingHud.line_glyphs())
+	var rows: PackedStringArray = HudStyle.wrap(words, CrossingHud.line_width())
 	assert_lte(rows.size(), CrossingHud.LINE_ROWS, "%s fits the line row's two rows: \"%s\"" % [what, words])
 
 
@@ -57,7 +57,6 @@ func _lines_of(resource: Resource, fields: Array[String], prefix: String, into: 
 
 
 func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
-	assert_eq(CrossingHud.line_glyphs(), 40, "the row holds 40 glyphs")
 	var lists: Dictionary[String, PackedStringArray] = {}
 	var text := CrossingText.standard()
 	for property: Dictionary in text.get_property_list():
@@ -135,8 +134,8 @@ func test_the_notice_row_shows_a_long_line_in_two_rows_growing_up() -> void:
 	var notice := NOTICE_SCENE.instantiate() as HudNotice
 	add_child_autofree(notice)
 	notice.set_process(false)
-	var raid: String = tuning.raid_line("es")
-	assert_gt(raid.length(), HudNotice.GLYPHS, "the raid line is longer than one row")
+	var raid: String = "%s %s" % [tuning.raid_line("es"), tuning.raid_line("es")]
+	assert_gt(HudStyle.text_px(raid), HudNotice.TEXT_PX, "longer than one row")
 	notice.show_line(raid, 2.0)
 	notice._process(1.0)
 	assert_eq(notice.rows(), 2)

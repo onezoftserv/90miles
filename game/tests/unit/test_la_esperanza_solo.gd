@@ -176,7 +176,7 @@ func test_the_boat_that_goes_past_is_said_by_name() -> void:
 	assert_eq(line.call(&"", "es"), "El barco siguió de largo.", "the reef's boat has no name: the plain line")
 	assert_eq(line.call(&"no_such_npc", "es"), "El barco siguió de largo.", "an id that names no NPC reads the plain line")
 	for locale: String in ["es", "en"]:
-		assert_lte(String(line.call(&"ramon", locale)).length(), HudNotice.GLYPHS, "%s: his line fits one row" % locale)
+		assert_lte(HudStyle.text_px(String(line.call(&"ramon", locale))), HudNotice.TEXT_PX, "%s: his line fits one row" % locale)
 	var routes := IslandRoutes.new()
 	routes.carriers[BOAT] = &"ramon"
 	var passed: Dictionary = routes.passed_reason(BOAT, false)

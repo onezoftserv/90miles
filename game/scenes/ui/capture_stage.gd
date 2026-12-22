@@ -21,9 +21,6 @@ const NOTICE_S: float = 5.0
 ## 30 px above the view's centre: the framed point is put there.
 const FRAME_LIFT_PX: float = 30.0
 const VIEW: Vector2 = Vector2(640.0, 360.0)
-const ELLIPSIS: String = "…"
-## The notice row's width in glyphs: its panel is 400 px wide with 4 px margins.
-const NOTICE_GLYPHS: int = 49
 
 var hud: RunHud = null
 var session: CoopSession = null
@@ -119,9 +116,7 @@ static func confiscation_text(ids: PackedStringArray, locale: String, text: HudT
 	for id: String in ids:
 		names.append(HudText.item_name(StringName(id), locale))
 	var line: String = text.line(&"confiscated", locale) % ", ".join(names)
-	if line.length() > NOTICE_GLYPHS:
-		line = line.left(NOTICE_GLYPHS - 1) + ELLIPSIS
-	return line
+	return HudStyle.cut(line, HudNotice.TEXT_PX)
 
 
 func _on_started() -> void:

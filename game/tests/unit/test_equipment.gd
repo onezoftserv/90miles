@@ -250,7 +250,7 @@ func test_the_card_says_what_it_does_worn() -> void:
 				continue
 			var lead: String = tuning.word(&"carried_gives" if item.equip_slot == ItemData.EquipSlot.NONE else &"worn", locale)
 			parts[0] = lead % parts[0]
-			for line: String in ItemCardText.wrap_parts(parts, ItemCardText.LIST, tuning.row_chars()):
+			for line: String in ItemCardText.wrap_parts(parts, ItemCardText.LIST, tuning.row_width()):
 				assert_false(line.ends_with(ItemCardText.ELLIPSIS), "%s: '%s' is not cut" % [id, line])
 
 

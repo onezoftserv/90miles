@@ -66,7 +66,7 @@ Every sound file the game plays and where it came from (openspec change `sound-p
 | Font | Author | License | Source | Local file |
 | --- | --- | --- | --- | --- |
 | Press Start 2P | The Press Start 2P Project Authors (CodeMan38) | SIL OFL 1.1, Reserved Font Name "Press Start 2P" | https://github.com/google/fonts/tree/main/ofl/pressstart2p | `fonts/PressStart2P-Regular.ttf` (license: `fonts/PressStart2P-OFL.txt`) |
-| Pixelify Sans | The Pixelify Sans Project Authors | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/pixelifysans | `fonts/PixelifySans[wght].ttf` (license: `fonts/PixelifySans-OFL.txt`) |
+| Noventa Chica, Noventa Grande (the letters the game is read in) | 90 Millas (own work) | All rights reserved (see LICENSE) | drawn by hand in `tools/art/letters/` and built by `tools/art/letters.py` | `fonts/NoventaChica.ttf`, `fonts/NoventaGrande.ttf` |
 
 ## Not yet downloaded
 

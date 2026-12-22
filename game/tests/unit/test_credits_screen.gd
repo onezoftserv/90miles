@@ -3,7 +3,7 @@ extends GutTest
 ## offline, with no session, the title offers "Créditos" before "Salir"; its description names the
 ## art, the fonts and their licences; it opens a screen that lists every entry of credits.tres, the
 ## CC BY packs first with "CC BY 4.0", the licence's address and the source page, then the CC0 and
-## OFL lines, in Pixelify Sans, scrolling when taller than the screen; "Volver" and Esc return to
+## OFL lines, scrolling when taller than the screen; "Volver" and Esc return to
 ## the title. Solo first-class: no network peer exists at any point (design.md D10, P8, K20).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -12,7 +12,7 @@ const SCREEN_RECT: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
 const CREDITS_INDEX: int = 6
 const CC_BY: String = "CC BY 4.0"
 const CC_BY_URL: String = "https://creativecommons.org/licenses/by/4.0/"
-const PRESS_START_2P: String = "res://assets/fonts/PressStart2P-Regular.ttf"
+const SMALL_FONT: String = "res://assets/fonts/NoventaChica.ttf"
 ## Containers sort and labels wrap over the next frames.
 const LAYOUT_FRAMES: int = 3
 
@@ -154,7 +154,7 @@ func test_then_the_cc0_and_ofl_lines_from_the_credits_data() -> void:
 			last_courtesy = maxi(last_courtesy, at)
 	assert_lt(last_courtesy, first_font, "the CC0 packs before the OFL fonts")
 	assert_string_contains(texts[_index_of(texts, "MetroCity")], "(CC0)")
-	assert_string_contains(texts[_index_of(texts, "Pixelify Sans")], "SIL OFL 1.1")
+	assert_string_contains(texts[_index_of(texts, "Press Start 2P")], "SIL OFL 1.1")
 
 
 func test_a_modified_pack_is_marked() -> void:
@@ -165,7 +165,7 @@ func test_a_modified_pack_is_marked() -> void:
 		assert_eq(text.contains("modificado"), entry.modified, entry.pack)
 
 
-func test_the_list_is_in_press_start_2p_inside_the_screen_and_scrolls() -> void:
+func test_the_list_is_in_the_small_font_inside_the_screen_and_scrolls() -> void:
 	var shell := _shell()
 	var screen := _open_credits(shell)
 	await wait_frames(LAYOUT_FRAMES)
@@ -174,8 +174,8 @@ func test_the_list_is_in_press_start_2p_inside_the_screen_and_scrolls() -> void:
 	assert_true(SCREEN_RECT.encloses(screen.scroll.get_global_rect()), "the view inside 640×360")
 	assert_true(SCREEN_RECT.encloses(screen.back_button.get_global_rect()), "Volver inside 640×360")
 	for label: Label in screen.entry_labels():
-		# menu-clarity design D1 (owner Q16): the credits are body text in Press Start 2P at 8.
-		assert_eq(label.get_theme_font(&"font").resource_path, PRESS_START_2P, "%s: Press Start 2P" % label.text)
+		# menu-clarity design D1 (owner Q16): the credits are body text in the small font.
+		assert_eq(label.get_theme_font(&"font").resource_path, SMALL_FONT, "%s: the small font" % label.text)
 		assert_eq(label.get_theme_font_size(&"font_size"), 8, label.text)
 		assert_lte(label.get_global_rect().end.x, SCREEN_RECT.end.x, "%s fits across" % label.text)
 	screen._unhandled_input(_down_event())
@@ -234,7 +234,7 @@ func test_a_cue_shows_while_more_lies_below() -> void:
 	await wait_frames(LAYOUT_FRAMES)
 	assert_eq(screen.more.text, "▼ Más abajo")
 	assert_true(screen.more.visible, "at the top of a longer list")
-	assert_eq(screen.more.get_theme_font(&"font").resource_path, PRESS_START_2P)
+	assert_eq(screen.more.get_theme_font(&"font").resource_path, SMALL_FONT)
 	assert_eq(screen.more.get_theme_font_size(&"font_size"), 8)
 	assert_true(SCREEN_RECT.encloses(screen.more.get_global_rect()), "inside the screen")
 	screen.scroll.scroll_vertical = 100000

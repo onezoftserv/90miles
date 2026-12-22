@@ -273,7 +273,7 @@ func test_the_straits_fisherman_is_data() -> void:
 		assert_string_contains(tuning.fisherman_pages[0], "Tiren el cabo")
 		assert_string_contains(tuning.fisherman_pages[2], "mi papá vino en el 94")
 	for words: String in tuning.fisherman_opening + tuning.fisherman_pages:
-		var rows: PackedStringArray = HudStyle.wrap(words, CrossingHud.line_glyphs())
+		var rows: PackedStringArray = HudStyle.wrap(words, CrossingHud.line_width())
 		assert_lte(rows.size(), CrossingHud.LINE_ROWS, "fits the line row: \"%s\"" % words)
 	var longer := tuning.duplicate() as EstrechoTuning
 	longer.fisherman_tow_s = 45.0
