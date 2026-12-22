@@ -224,10 +224,10 @@ func _on_oficio_closed() -> void:
 
 
 ## Puts the focus on the button named `node_name` (as in the scene: "Settings", "Controls"), as
-## when a screen it opened closes.
+## when a screen it opened closes. A window over the title (the first launch's name) keeps the focus.
 func focus_button(node_name: StringName) -> void:
 	var button := _menu.get_node_or_null(NodePath(String(node_name))) as Button
-	if button != null:
+	if button != null and button.focus_mode != Control.FOCUS_NONE:
 		button.grab_focus()
 
 
