@@ -8,10 +8,10 @@ script = ExtResource("2_player_look")
 id = &"ramon"
 body_id = &"body_man"
 skin_row = 1
-outfit_id = &"outfit_tee_shorts"
-hair_id = &"hair_1"
+outfit_id = &"outfit_marinera"
+hair_id = &"hair_ramon"
 
 [resource]
 script = ExtResource("1_look")
 look = SubResource("Look_ramon")
-clothing = PackedColorArray(1, 1, 1, 1, 0.79607844, 0.85882354, 0.9882353, 1, 0.60784316, 0.6784314, 0.7176471, 1, 0.34901962, 0.3372549, 0.32156864, 1)
+clothing = PackedColorArray(1, 1, 1, 1, 0.79607843, 0.85882353, 0.98823529, 1, 0.60784314, 0.67843137, 0.71764706, 1, 0.34901961, 0.3372549, 0.32156863, 1)

@@ -18,6 +18,7 @@ const PAPO: StringName = &"papo"
 const TRACKSUIT: StringName = &"outfit_tracksuit"
 const FLASK: StringName = &"item_flask_papo"
 const UNIFORM: StringName = &"outfit_uniform"
+const OVERALLS: StringName = &"outfit_mono"
 const TEE: StringName = &"outfit_tee_shorts"
 ## Of the tracksuit's coloured pixels in a pose, at least this share differs from a soldier's frame
 ## at the same place: the cut is the uniform's, the colours are not.
@@ -117,7 +118,7 @@ func test_el_chino_wears_the_tracksuit_and_papo_carries_the_flask() -> void:
 	assert_eq(chino.look.hair_id, &"hair_el_chino", "under his own cap")
 	assert_eq(chino.look.item_id, &"", "and carries nothing")
 	assert_eq(papo.look.item_id, FLASK, "Papo carries his flask")
-	assert_eq(papo.look.outfit_id, TEE, "in his mechanic's tee and shorts")
+	assert_eq(papo.look.outfit_id, OVERALLS, "in his mechanic's overalls (cada-cual-con-lo-suyo)")
 	assert_eq(papo.look.hair_id, &"hair_papo")
 	for look: NpcLookData in [chino, papo]:
 		assert_eq(LookComposer.compose(look.look).fallbacks, PackedStringArray(), "%s composes with every part" % look.look.id)
