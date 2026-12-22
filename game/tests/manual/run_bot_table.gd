@@ -4,7 +4,7 @@ extends Node
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
 ##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--fish=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain or island id>:<variant id> ...]
-##       [--set-piece=<set piece id>:0|1 ...] [--flags=<run flag>,<run flag>...]
+##       [--set-piece=<set piece id>:0|1 ...] [--flags=<run flag>,<run flag>...] [--oficio=<background id>]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
 ## property; a path steps through arrays, dictionaries and sub-resources with "/":
@@ -65,6 +65,8 @@ extends Node
 ## cada-cosa-sirve: each run also prints a "RUNBOT items ..." line, `id:laid/taken/spent/lying` per item:
 ## units on the islands' ground as the party landed, taken into a bag (picked up, made or given), spent
 ## out of one (used, built with, dropped or lost) and still lying as the party left.
+## el-aire-de-todos: --oficio=<background id> gives every player of the batch that oficio (--oficio=
+## ex_militar); without it the first is a Pescador, as a fresh install is, and the others have none.
 ## el-canal-68: --flags=<flag>,<flag> sets those run flags on the host as each run starts
 ## (--flags=pescador_radio: the Miami fisherman takes the last patrol's place on the Strait); each run
 ## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
@@ -76,6 +78,8 @@ var seed_list: PackedInt32Array = []
 var policies: PackedStringArray = ["attentive", "rusher", "idle"]
 ## el-canal-68: run flags set on the host at each run's start (--flags).
 var run_flags: PackedStringArray = []
+## el-aire-de-todos: the oficio every player has (--oficio); empty for the game's own.
+var oficio: StringName = &""
 var parties: PackedInt32Array = [1, 4]
 var verbose: bool = false
 var events: bool = false
@@ -136,6 +140,10 @@ func _ready() -> void:
 				SetPieceSites.pin(StringName(piece[0]), piece[1] == "1")
 		elif arg.begins_with("--flags="):
 			run_flags = arg.trim_prefix("--flags=").split(",", false)
+		elif arg.begins_with("--oficio="):
+			oficio = StringName(arg.trim_prefix("--oficio="))
+			if not GameState.content.has_entry(Oficio.CONTENT_TYPE, oficio):
+				push_error("--oficio wants a background id: %s" % arg)
 		elif arg == "--meta":
 			meta = true
 		elif arg.begins_with("--meta="):
@@ -237,6 +245,7 @@ func _main() -> void:
 				bot.norte_read = norte_read
 				bot.fish = fish
 				bot.run_flags = run_flags
+				bot.oficio = oficio
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
 				report["wall_ms"] = Time.get_ticks_msec() - started
