@@ -84,6 +84,8 @@ const BUILD_PRESS_S: float = Raft.LAUNCH_HOLD_S * 0.5
 const WATCH_EVERY_MS: int = 250
 const WATCH_FULL_MS: int = 2000
 const WATCH_LINES: int = 40
+# nos-entendemos: the other runs whose journey and set pieces are compared, dealt and not played.
+const MANY_SEEDS: int = 500
 
 
 class Collector extends Logger:
@@ -128,6 +130,8 @@ var crash_island: int = 4
 var _silent_seen: Dictionary[String, bool] = {}
 ## `--seed=N`: the run's seed (0: a random one, printed).
 var run_seed: int = 0
+# What this program deals for MANY_SEEDS runs.
+var _many_dealt: int = 0
 ## `--deadline=S`: real seconds before the run is called stalled.
 var deadline_s: float = 1500.0
 ## `--langs=`: the program's own language; its screen is watched when the option is given.
@@ -213,6 +217,7 @@ func _ready() -> void:
 	else:
 		for file: String in DirAccess.get_files_at(dir):
 			_stale[file] = true
+	_many_dealt = _deal_many()
 	_set_speed()
 	var who: int = 0 if mode == "host" else slot
 	settings_path = "user://coop_full_run_%s.cfg" % ("host" if who == 0 else "client%d" % who)
@@ -612,17 +617,32 @@ func _snapshot() -> Dictionary:
 
 ## nos-entendemos: what each program works out by itself from the run's seed and its own files and never asks
 ## the host: the islands every stop of the journey offers and the set pieces that stand on each; with them the
-## stamp of its messages and content names. Two programs of one commit always agree; two releases may not, and
-## nothing on screen would say so.
+## stamp of its messages and content names, and the same deal for MANY_SEEDS other runs, as one number: a set
+## piece a little less likely than before deals most runs alike. Two programs of one commit always agree; two
+## releases may not, and nothing on screen would say so.
 func _dealt() -> Dictionary:
-	var run_seed: int = session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0
-	var dealt: Dictionary = {"stamp": NetVersion.stamp()}
+	var dealt: Dictionary = _dealt_for(session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0)
+	dealt["stamp"] = NetVersion.stamp()
+	dealt["%d other runs" % MANY_SEEDS] = _many_dealt
+	return dealt
+
+
+# The deal of MANY_SEEDS runs as one number: about half a second's work, so done before the run begins.
+func _deal_many() -> int:
+	var many: PackedStringArray = []
+	for each: int in range(1, MANY_SEEDS + 1):
+		many.append(str(_dealt_for(each)))
+	return "\n".join(many).hash()
+
+
+func _dealt_for(each_seed: int) -> Dictionary:
+	var dealt: Dictionary = {}
 	for index: int in range(1, Journey.island_count() + 1):
 		var pieces: PackedStringArray = []
 		for id: StringName in GameState.content.list_ids(SetPieceSites.SET_PIECES):
-			if SetPieceSites.rolled(GameState.content.get_entry(SetPieceSites.SET_PIECES, id) as SetPieceData, run_seed, index):
+			if SetPieceSites.rolled(GameState.content.get_entry(SetPieceSites.SET_PIECES, id) as SetPieceData, each_seed, index):
 				pieces.append(id)
-		dealt["stop %d" % index] = "%s with %s" % [" or ".join(Journey.offers(index, run_seed)), ", ".join(pieces)]
+		dealt["stop %d" % index] = "%s with %s" % [" or ".join(Journey.offers(index, each_seed)), ", ".join(pieces)]
 	return dealt
 
 

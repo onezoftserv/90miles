@@ -11,7 +11,7 @@
 - **D5. The copy from the source keeps today's rule** (its number is the start of a build's, and the stamp decides), because it is how the owner tests.
 - **D6. 4096 bytes and 64 names.** The limit of a copy handed out is fixed for ever, so it is generous; what it does not know in a hello it skips, as before.
 
-- **D7. What each program deals by itself is compared too, and the run goes to the shore.** Two copies with different journeys played two islands together with no complaint, because the host says where to go. So in the co-op run every program now writes down the journey and the set pieces it dealt from the seed, with its stamp, and the first comparison fails if they differ. The rest of a release's differences show only where they are used, so `check.py --with` plays every island, twice. The run is the one of the newer checkout, mounted over both programs.
+- **D7. What each program deals by itself is compared too, and the run goes to the shore.** Two copies with different journeys played two islands together with no complaint, because the host says where to go. So in the co-op run every program now writes down the journey and the set pieces it dealt from the seed, the same for 500 other seeds as one number, and its stamp, and the first comparison fails if they differ. (One seed was not enough: a set piece made a hundredth less likely deals that run alike nearly always, and 500 catch it for every piece.) The rest of a release's differences show only where they are used, so `check.py --with` plays every island, twice. The run is the one of the newer checkout, mounted over both programs.
 
 ## Left for the first release that names an older one
 
