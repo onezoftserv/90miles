@@ -22,6 +22,9 @@ const BESIDE_THE_GLASS: Rect2i = Rect2i(11, 0, 5, 16)
 const BOWLS: Array[String] = ["sancocho", "sancocho_salao", "sancocho_sazonao"]
 const BOWL_ROWS: Array[int] = [11, 12, 13]
 const PAIRS: Array[Array] = [["nevera", "nevera_cerrada"], ["net", "net_tangled"], ["tabla_surf", "tabla_vela"], ["sea_grapes", "uva_caleta_unripe"], ["pelota", "pelota_firmada"], ["pluma_galleguito", "plumas"], ["turtle_eggs", "turtle_eggs_cooked"], ["wreck_drum", "tanque_55"]]
+## The highest the caption of Los que llegamos reaches over its picture, its longest two lines on show (px
+## of the picture).
+const CAPTION_TOP: float = 116.0
 const LEFT_ON_CHAIRS: Array[String] = ["celular", "celular_cargado", "gorra", "pelota", "pomo", "tarjeta"]
 const CREW: Array[StringName] = [&"alfredo", &"dayana", &"el_chino", &"marisol", &"papo", &"ramon", &"tomas", &"yunior", &"yusnavy"]
 
@@ -165,6 +168,7 @@ func _check_chairs(picture: EndingPicture, count: int) -> void:
 		var seat := Rect2(picture.chair_places[index] - Vector2(chair.x * 0.5, chair.y), chair)
 		assert_true(view.encloses(seat), "chair %d is whole in the picture" % index)
 		assert_false(seat.intersects(player), "chair %d stands clear of the player" % index)
+		assert_lt(seat.end.y, CAPTION_TOP, "and of the caption under it")
 		if index > 0:
 			assert_gte(picture.chair_places[index].x - picture.chair_places[index - 1].x, chair.x - 1.0, "no chair hides the next")
 		var icon := Rect2(picture.chair_places[index] + picture.art.chair_icon_offset - Vector2(ICON, ICON) * 0.5, Vector2(ICON, ICON))

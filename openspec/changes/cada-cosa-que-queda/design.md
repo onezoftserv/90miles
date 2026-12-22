@@ -9,7 +9,7 @@
 - **D5 Icons as rows of letters.** `things.py` holds each icon as 14 rows of 14 letters of `paint.py`'s palette, the box an icon may fill. The black line is grown round them, so it can never be open, and a row of the wrong length is refused. It is the way `ground.py` and `houses.py` already work, and a change to an icon reads as a change in a diff.
 - **D6 Ink.** Hooks, claws and legs are strokes one pixel wide. They are laid in black after the outline ("#"), and are kept few: an icon is never more than half black.
 - **D7 The endings' things follow the people.** The picture is seen once a run, doubled. A chair is 20×26 beside a person of 28, so the 16 px thing on its seat leaves the back and the arms in sight. The phone is 24×48 and stands over the caller's head. The deck is 336 wide, more than the picture's 320, so the cutter is bigger than what we see of it. What stands on it keeps clear of the party and the guards.
-- **D8 Where the chairs go.** With wider chairs the row starts nearer the party and steps 19 px, one less than a chair, so neighbours share an outline. Ten chairs fit in the picture, one more than there are companions.
+- **D8 Where the chairs go.** With wider chairs the row starts nearer the party and steps 19 px, one less than a chair, so neighbours share an outline. Ten chairs fit in the picture, one more than there are companions. Their feet stay at 105, over the highest the caption reaches (116) and in front of whatever the party landed in.
 - **D9 No real marks.** The officers wear plain caps and boards, the deck has no number and no flag, the internet card and the phone have no maker, and the writing on labels is strokes that read nothing.
 
 ## Open
