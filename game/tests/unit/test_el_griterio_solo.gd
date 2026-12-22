@@ -101,28 +101,29 @@ func test_the_shell_attaches_the_reader() -> void:
 	assert_not_null(sounds, "the shell puts WorldSounds on the HUD")
 
 
-func test_solo_each_person_calls_with_their_own_pitch() -> void:
+func test_solo_each_person_calls_on_their_own_instrument() -> void:
 	var fefa := _npc(&"fefa", 3.0)
 	var garrido := _npc(&"garrido", -3.0)
 	shell.session.call_shown.emit(fefa, "¡Oye!")
 	AudioManager.reset_guard()
 	shell.session.call_shown.emit(garrido, "Alto ahí.")
 	_step()
-	assert_eq(_placed_ids(), [&"voice_call", &"voice_call"] as Array[StringName], "one call each")
-	assert_almost_eq(float(placed[0][3]), fefa.data.call_pitch, 0.001, "Fefa's voice")
-	assert_almost_eq(float(placed[1][3]), garrido.data.call_pitch, 0.001, "Garrido's voice")
-	assert_gt(float(placed[0][2]), 0.0, "Fefa from the right")
-	assert_lt(float(placed[1][2]), 0.0, "Garrido from the left")
-	assert_gt(fefa.data.call_pitch, garrido.data.call_pitch, "and she is higher than him")
+	assert_eq(_placed_ids().size(), 2, "both start at once")
+	assert_has(_placed_ids(), fefa.data.talk_sound_id)
+	assert_has(_placed_ids(), garrido.data.talk_sound_id)
+	assert_ne(fefa.data.talk_sound_id, garrido.data.talk_sound_id, "each on their own instrument")
+	for heard: Array in placed:
+		var from_right: bool = heard[0] == fefa.data.talk_sound_id
+		assert_eq(float(heard[2]) > 0.0, from_right, "Fefa from the right, Garrido from the left")
 
 
-func test_solo_a_person_with_no_call_sound_is_silent_and_far_calls_are_not_heard() -> void:
-	var papo := _npc(&"papo", 2.0)
-	shell.session.call_shown.emit(papo, "Ey.")
+func test_solo_a_person_who_does_not_talk_is_silent_and_far_calls_are_not_heard() -> void:
+	var drowned := _npc(&"el_ahogado", 2.0)
+	shell.session.call_shown.emit(drowned, "Ey.")
 	var far := _npc(&"eusebio", sounds.tuning.hear_tiles + 4.0)
 	shell.session.call_shown.emit(far, "Ya te vi.")
 	_step()
-	assert_eq(placed, [] as Array[Array], "nothing: Papo has no call sound and Eusebio is too far")
+	assert_eq(placed, [] as Array[Array], "nothing: the drowned man does not talk and Eusebio is too far")
 
 
 func test_solo_the_boatmans_motor_catches_once() -> void:

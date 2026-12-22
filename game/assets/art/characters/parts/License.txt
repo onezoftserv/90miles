@@ -51,3 +51,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: hair_caridad.png (Caridad's grey bun: the rows of hair_dayana.png in a grey ramp with a navy band), drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block) and posed by tools/art/poses.py
+
+Work: 90 Millas heads of the people of the cays (cada-cual-con-lo-suyo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hair_ramon.png, hair_fefa.png, hair_garrido.png, hair_el_loco.png, hair_rosita.png, hair_senora_del_cayo.png, hair_mirta.png, hair_tito.png, hair_eusebio.png, hair_turista.png, hair_yamile.png, hair_suset.png, hair_yoyo.png, hair_lanchero.png, hair_lanchero_rojo.png, hair_novia.png and hair_novio.png, drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block) and posed by tools/art/poses.py
+
+Pack: MetroCity Free Top Down Character Pack (1.0)
+Author: JIK-A-4
+Licence: CC0 1.0
+Source: https://jik-a-4.itch.io/metrocity-free-topdown-character-pack
+Files: outfit_bata.png, outfit_delantal.png, outfit_sayon.png, outfit_farera.png, outfit_vestido.png, outfit_novia.png, outfit_guayabera.png, outfit_inspector.png, outfit_hawaiana.png, outfit_marinera.png, outfit_pescador.png, outfit_futbol.png, outfit_lanchero.png, outfit_merolico.png, outfit_harapos.png, outfit_mono.png, outfit_enfermera.png, outfit_pelota.png, outfit_jean.png and outfit_traje.png (outfit_tee_shorts.png or outfit_uniform.png of the first block, recoloured and with collars, prints, skirts and trousers of our own laid on by tools/art/companions.py from the "clothes" of tools/art/companions.json; cada-cual-con-lo-suyo)

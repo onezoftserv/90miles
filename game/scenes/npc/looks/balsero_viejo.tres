@@ -8,7 +8,7 @@ script = ExtResource("2_player_look")
 id = &"balsero_viejo"
 body_id = &"body_man"
 skin_row = 1
-outfit_id = &"outfit_tee_shorts"
+outfit_id = &"outfit_guayabera"
 hair_id = &"hair_7"
 
 [resource]

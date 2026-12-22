@@ -53,6 +53,15 @@ func is_shaded(cell: Vector2i) -> bool:
 	return is_roofed(cell) or structure_shade.has(cell) or terrain_at(cell) == DataEnums.Terrain.MANGROVE
 
 
+func has_shade() -> bool:
+	if not shaded.is_empty() or not structure_shade.is_empty():
+		return true
+	for cell: Vector2i in cells:
+		if is_shaded(cell):
+			return true
+	return false
+
+
 ## bajo-cubierta: a ship's rooms have a roof with no cell of `shaded`: the ship draws herself.
 func is_roofed(cell: Vector2i) -> bool:
 	return shaded.has(cell) or under_deck(terrain_at(cell))
@@ -62,6 +71,22 @@ func is_roofed(cell: Vector2i) -> bool:
 ## is not water now (the surge takes a pit on the beach and shelters no one in it).
 func is_sheltered(cell: Vector2i) -> bool:
 	return is_roofed(cell) or (structure_shade.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
+
+
+## The roofs and the dry pits, as the crow flies; the first in reading order of two as near.
+func nearest_shelter(from: Vector2i) -> Vector2i:
+	if is_sheltered(from):
+		return from
+	var best: Vector2i = NO_CELL
+	var best_far: int = 0
+	for cells: Dictionary in [shaded, structure_shade]:
+		for cell: Vector2i in cells:
+			var far: int = (cell - from).length_squared()
+			if not is_sheltered(cell) or (best != NO_CELL and (far > best_far or (far == best_far and (cell.y > best.y or (cell.y == best.y and cell.x > best.x))))):
+				continue
+			best = cell
+			best_far = far
+	return best
 
 
 ## la-pala: a structure on `cell` starts (`on`) or stops shading it.

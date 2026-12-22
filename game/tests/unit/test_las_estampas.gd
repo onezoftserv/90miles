@@ -217,7 +217,7 @@ func test_props_show_by_vessel_and_by_flag() -> void:
 	prop.flag = GULL
 	assert_false(prop.shows(DataEnums.Vessel.RAFT, {}), "its flag does not hold")
 	assert_true(prop.shows(DataEnums.Vessel.RAFT, {GULL: true}))
-	assert_eq(prop.drawn_size(), Vector2(16, 16), "the whole texture")
+	assert_eq(prop.drawn_size(), prop.texture.get_size(), "the whole texture")
 	prop.region = Rect2i(0, 0, 8, 4)
 	assert_eq(prop.drawn_size(), Vector2(8, 4), "or its region")
 

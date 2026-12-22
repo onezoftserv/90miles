@@ -21,6 +21,10 @@ const NO_CELL: Vector2i = Vector2i(-1, -1)
 const POI_GAP: int = 1
 ## Beside the landing (no POI): far enough that nobody lands on the NPC.
 const LANDING_GAP: int = 3
+## a-la-medida: how many rows behind a roof its building hides a person in, and how many cells past
+## each side of the roof its eaves reach.
+const HIDDEN_ROWS: int = 4
+const HIDDEN_SIDE: int = 1
 ## la-gente-del-cayo: hex digits of the roll's hash.
 const ROLL_DIGITS: int = 12
 
@@ -176,7 +180,8 @@ static func _before(a: Vector2i, b: Vector2i) -> bool:
 
 # The cells something else stands on: the landing, the palms, the pick-ups, the bench, the raft
 # site, the hut, the water, the signs and the chest. el-varadero: and the scenery (decor), so an NPC
-# by a starter POI, Papo at the haul-out, stands beside it and never on its rollers.
+# by a starter POI, Papo at the haul-out, stands beside it and never on its rollers. a-la-medida: and
+# the ground a building hides, so who lives in a house is met on its porch and not behind its wall.
 static func _taken(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 	var taken: Dictionary[Vector2i, bool] = {}
 	for group: Array[Vector2i] in [built.landing_cells(), built.palms, built.hut_cells, built.drink_spots, built.tide_pools]:
@@ -186,4 +191,22 @@ static func _taken(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 		taken[cell] = true
 	for record: Dictionary in built.pickups + built.signs + built.decor:
 		taken[record["cell"]] = true
+	for cell: Vector2i in hidden_cells(built):
+		taken[cell] = true
 	return taken
+
+
+## a-la-medida (art-pass "Nobody is lost behind a building"): the cells behind the island's buildings,
+## which their walls and roofs hide: HIDDEN_ROWS rows up from each roof's back row, and a cell past
+## each side, where the eaves reach. The roofed cells themselves are never among them.
+static func hidden_cells(built: IslandLayout) -> Array[Vector2i]:
+	var hidden: Dictionary[Vector2i, bool] = {}
+	for roofed: Vector2i in built.shelter_cells:
+		if built.shelter_cells.has(roofed + Vector2i.UP):
+			continue
+		for up: int in range(1, HIDDEN_ROWS + 1):
+			for side: int in range(-HIDDEN_SIDE, HIDDEN_SIDE + 1):
+				var cell: Vector2i = roofed + Vector2i(side, -up)
+				if not built.shelter_cells.has(cell):
+					hidden[cell] = true
+	return hidden.keys()

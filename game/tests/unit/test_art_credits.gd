@@ -15,11 +15,10 @@ const CC0: String = "CC0 1.0"
 const CC0_URL: String = "https://creativecommons.org/publicdomain/zero/1.0/"
 const OFL: String = "SIL OFL 1.1"
 const MIT: String = "MIT"
-## design.md D10's wording for the three CC-BY packs, by source page.
+## design.md D10's wording for the two CC-BY packs, by source page.
 const CC_BY_LINES: Dictionary[String, String] = {
 	"https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181": "DawnLike – 16x16 Universal Rogue-like tileset v1.81, de DragonDePlatino; paleta de DawnBringer (CC BY 4.0) – opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181",
 	"https://thkaspar.itch.io/tth-animals": "Tiny, Tiny Heroes - Animals, de Kacper Woźniak (thkaspar) (CC BY 4.0) – thkaspar.itch.io/tth-animals",
-	"https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack": "Kyrise's Free 16x16 RPG Icon Pack © 2018 Kyrise (CC BY 4.0) – kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack",
 }
 ## design.md D10's CC0 courtesy lines: MetroCity, ArMM1998, Foozle and Pixel Carvel, Eldiran, Kenney's
 ## Tiny Dungeon (the Pixel UI Pack left with its files: hud-window-kit, owner answer D1).
@@ -33,7 +32,8 @@ const CC0_SOURCES: PackedStringArray = [
 ## Packs credited ahead of their files (design.md K20, K33): each leaves this list in the group that
 ## tracks its files, and a test fails while it names a pack that has a block. Zelda-like, Scallywag
 ## and Eldiran left it with the terrain art (task 4.4), DawnLike and Tiny, Tiny Heroes - Animals
-## with the creature art (task 6.3), Kyrise with the item icons (task 7.3). It is empty now.
+## with the creature art (task 6.3). It is empty now. Kyrise's icons left the credits when the last of
+## them was redrawn (cada-cosa-que-queda).
 const PENDING_SOURCES: PackedStringArray = [
 ]
 const FONT_SOURCES: PackedStringArray = [
@@ -96,7 +96,7 @@ func test_a_solo_offline_game_reads_its_credits_from_the_data_alone() -> void:
 		assert_eq(entry.attribution_required, CreditChecks.is_cc_by(entry.licence), "%s: attribution is required exactly for CC BY" % entry.pack)
 
 
-func test_the_three_cc_by_packs_carry_their_required_wording() -> void:
+func test_the_two_cc_by_packs_carry_their_required_wording() -> void:
 	var credits: ArtCredits = _credits()
 	assert_not_null(credits)
 	if credits == null:

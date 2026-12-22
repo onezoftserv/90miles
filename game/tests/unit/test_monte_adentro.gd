@@ -266,12 +266,12 @@ func test_what_this_peer_is_not_shown_opens_no_tree() -> void:
 	look.sprite = AnimatedSprite2D.new()
 	look.add_child(look.sprite)
 	secret.add_child(look)
-	assert_same(GrowthView._thing(secret), secret, "a creature that is drawn")
+	assert_same(GrowthView.thing_of(secret), secret, "a creature that is drawn")
 	look.sprite.visible = false
-	assert_null(GrowthView._thing(secret), "a hidden one gives nothing away")
+	assert_null(GrowthView.thing_of(secret), "a hidden one gives nothing away")
 	var place := Interactable.new()
 	autofree(place)
-	assert_null(GrowthView._thing(place), "nor does a place that can be used, only the pick-ups")
+	assert_null(GrowthView.thing_of(place), "nor does a place that can be used, only the pick-ups")
 
 
 func test_a_solo_player_in_the_undergrowth_is_covered_by_grass_not_by_ground() -> void:
@@ -316,5 +316,5 @@ func test_a_solo_player_in_the_undergrowth_is_covered_by_grass_not_by_ground() -
 
 
 func test_the_shader_and_the_view_take_as_many_points() -> void:
-	var code: String = (load("res://scenes/art/growth.gdshader") as Shader).code
+	var code: String = FileAccess.get_file_as_string("res://scenes/art/see_through.gdshaderinc")
 	assert_true(code.contains("const int POINTS = %d;" % GrowthView.POINTS))

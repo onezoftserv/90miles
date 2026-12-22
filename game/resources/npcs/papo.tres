@@ -120,3 +120,5 @@ id = &"papo"
 name_es = "Papo"
 name_en = "Papo"
 remembers_across_runs = true
+talk_sound_id = &"habla_tuba"
+talk_pitch = 1.0

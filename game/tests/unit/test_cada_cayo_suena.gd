@@ -27,7 +27,7 @@ class Ear extends Node:
 	func play_sfx(id: StringName, db: float = 0.0) -> void:
 		shots.append([id, db, 0.0])
 
-	func play_sfx_at(id: StringName, db: float = 0.0, pan: float = 0.0, _pitch: float = 1.0) -> void:
+	func play_sfx_at(id: StringName, db: float = 0.0, pan: float = 0.0, _pitch: float = 1.0, _take: int = -1) -> void:
 		shots.append([id, db, pan])
 
 var ground: GridTerrain

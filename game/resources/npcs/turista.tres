@@ -62,3 +62,5 @@ id = &"turista"
 name_es = "El turista"
 name_en = "The tourist"
 remembers_across_runs = true
+talk_sound_id = &"habla_violin"
+talk_pitch = 0.79

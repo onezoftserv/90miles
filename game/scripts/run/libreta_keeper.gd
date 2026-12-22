@@ -191,6 +191,7 @@ func close_run(summary: RunSummary) -> void:
 	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
 	summary.experiencia_before = perfil.experiencia_level
 	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed)
+	summary.has_landed = perfil.landings > 0
 	# el-premio-en-la-mano: the album first, so a creature killed this run opens its keepsake tonight.
 	var album := AlbumKeeper.of(session)
 	if album != null:

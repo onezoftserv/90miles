@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_part")
 id = &"hair_5"
-name_es = "Trenzas anaranjadas con presillas"
-name_en = "Orange braids with clips"
+name_es = "Trenzas negras con presillas"
+name_en = "Black braids with clips"
 layer = 2
 sheet = ExtResource("2_sheet")
