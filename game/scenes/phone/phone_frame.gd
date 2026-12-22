@@ -146,6 +146,9 @@ func readout_numbers() -> Rect2:
 func _on_node(node: Node) -> void:
 	var list := node as ScrollContainer
 	if list != null:
+		# FingerMenus may move one, and it passes again.
+		if list.scroll_started.is_connected(_glides):
+			return
 		list.scroll_deadzone = FingerMenus.DEADZONE
 		list.scroll_started.connect(_glides.bind(list, true))
 		list.scroll_ended.connect(_glides.bind(list, false))

@@ -12,6 +12,8 @@ const GAP: int = 4
 const FOOT_WIDTH: float = 128.0
 ## A window that needs the room takes all of the picture but this.
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
+## The libreta read at the end, over the line that says to press.
+const ENDING_CARD: Vector2 = Vector2(560.0, 300.0)
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
 ## The person in "Tu pinta", in whole pixels of their drawing.
@@ -29,7 +31,7 @@ static var _theme: Theme = null
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
 	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen \
-			or node is RecuerdosScreen
+			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding
 
 
 static func lay_out(screen: Control) -> void:
@@ -46,6 +48,10 @@ static func lay_out(screen: Control) -> void:
 		_invite(screen as InviteScreen)
 	elif screen is RecuerdosScreen:
 		_recuerdos(screen as RecuerdosScreen)
+	elif screen is SummaryScreen:
+		_summary(screen as SummaryScreen)
+	elif screen is LibretaEnding:
+		_ending(screen as LibretaEnding)
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -180,6 +186,49 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	screen.stamp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_foot(screen.turn_button)
 	_foot(screen.back_button)
+
+
+# The list takes what the heading and the buttons leave, with the second row of totals as its first. The three
+# doors stand at its right, where the thumb is; the foot has the two that end it.
+static func _summary(screen: SummaryScreen) -> void:
+	_page(screen.panel)
+	screen.inset_cap_px = TALL
+	var list := screen.get_node(^"%Rows") as Control
+	var inset := _rows()
+	screen.scroll.add_child(inset)
+	_move(screen.extras, inset)
+	_move(list, inset)
+	var middle := HBoxContainer.new()
+	middle.add_theme_constant_override(&"separation", GAP * 2)
+	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var place: int = screen.scroll.get_index()
+	screen.scroll.get_parent().add_child(middle)
+	middle.get_parent().move_child(middle, place)
+	_move(screen.scroll, middle)
+	screen.scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var doors := _rows()
+	doors.size_flags_horizontal = Control.SIZE_FILL
+	doors.alignment = BoxContainer.ALIGNMENT_END
+	middle.add_child(doors)
+	var buttons: Array[Button] = [screen.recuerdos_button, screen.oficio_button, screen.pinta_button]
+	# With none of them the list has that room too.
+	var shows := func() -> void: doors.visible = buttons.any(func(door: Button) -> bool: return door.visible)
+	for door: Button in buttons:
+		_move(door, doors)
+		door.visibility_changed.connect(shows)
+	shows.call()
+	_foot(screen.restart_button)
+	_foot(screen.home_button)
+
+
+# The large letters of a whole libreta are taller than the picture: the card is a page of one size, and what was
+# written last stays in sight.
+static func _ending(screen: LibretaEnding) -> void:
+	screen.caption.offset_left = -PAGE.size.x / 2.0 + GAP * 4
+	screen.caption.offset_right = PAGE.size.x / 2.0 - GAP * 4
+	screen.card.custom_minimum_size = ENDING_CARD
+	var bar: ScrollBar = scrolled(screen.get_node(^"%Lines") as Control).get_v_scroll_bar()
+	bar.changed.connect(func() -> void: bar.value = bar.max_value)
 
 
 # --- pieces -----------------------------------------------------------------------------------------
