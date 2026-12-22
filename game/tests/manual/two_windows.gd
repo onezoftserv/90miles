@@ -9,6 +9,8 @@ extends Node
 ##   give <n> <item> [count]
 ##   meter <n> <name> <value>
 ##   down <n>                     lays player n down, to be revived
+##   die <n>                      player n dies at once
+##   lay <n> <item>               one of it on the ground a step from player n
 ##   end                          every player dies at once
 ##   clock <seconds>              calm weather, and the day's clock at that second
 ##   creatures                    frees every creature
@@ -74,6 +76,10 @@ func _run(words: PackedStringArray) -> bool:
 			who.meters.set(words[2], words[3].to_float())
 		"down":
 			who.meters.health = 0.0
+		"die":
+			who.meters._die(DeathCause.OTHER)
+		"lay":
+			return session.spawn_pickup(StringName(words[2]), 1, who.position + Vector2(40.0, 0.0)) != null
 		"end":
 			for peer: int in session.peer_ids():
 				session.body(peer).meters.dead = true

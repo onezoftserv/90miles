@@ -73,6 +73,7 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
+	Cangrejos.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island
@@ -1289,6 +1290,7 @@ func _clear_level() -> void:
 			node.queue_free()
 		for node: Node in session.entities.get_children():
 			node.queue_free()
+		Cangrejos.of(session).leave_loads()
 
 
 # Everyone's ground and camera, then the arrivals on the cells the host sent (a cell that is not
