@@ -1916,7 +1916,7 @@ Ajustes SHALL offer a "Sin malas palabras" check box, off on a fresh install, sa
 - **THEN** the next line shows as written, and the choice is saved
 
 ### Requirement: Idioma
-Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in its own language, Spanish on a fresh install, saved at once and kept across launches, in the title's Ajustes and in the run menu's Ajustes. With English chosen, the menus, the HUD, and the data's names and lines SHALL show in English where English exists, and in Spanish otherwise. The game starts in Spanish whatever the system's language is. The choice is never synced. It works the same with exactly 1 player, offline.
+Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in its own language, Spanish on a fresh install, saved at once and kept across launches, in the title's and the run menu's Ajustes. With English chosen, the menus, the HUD with its meters and status words, the end-of-run summary, and the data's names and lines SHALL show in English where English exists, and in Spanish otherwise. The choice is never synced. It works the same with exactly 1 player, offline.
 
 #### Scenario: Spanish by default
 - **GIVEN** a fresh install on a system set to English
@@ -1934,9 +1934,14 @@ Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in i
 - **THEN** the HUD reads in Spanish from its next refresh, and the choice is saved
 
 #### Scenario: Every menu line has English
-- **GIVEN** the shell's scenes
+- **GIVEN** the shell's scenes, the words the title, the pause and the summary keep in scripts, and the meters' scene
 - **WHEN** each Spanish text is looked up in English
 - **THEN** each has an entry that keeps its placeholders
+
+#### Scenario: One player reads their end in English
+- **GIVEN** one offline player with English chosen who died of thirst
+- **WHEN** the summary shows
+- **THEN** their row reads "Died (thirst)", and the learned skills, points and keepsakes under it are in English
 
 ### Requirement: Tu pinta
 Ajustes (on the title) and the lobby SHALL offer "Tu pinta", a window where a player picks their body (man or woman), skin (light, olive or dark) and hair (one of eight), sees their figure as it changes, and can go back to their seat's usual look. Each change SHALL be saved at once and kept across launches. A fresh install uses the seat's usual look. Inside a run the row is hidden. It works the same with exactly 1 player, offline.
