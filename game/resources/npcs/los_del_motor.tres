@@ -13,6 +13,7 @@
 script = ExtResource("2_rule")
 stand_terrains = Array[int]([3, 4])
 stand_by_palm = true
+apart_tiles = 12
 palm = 0
 min_island = 2
 max_island = 5

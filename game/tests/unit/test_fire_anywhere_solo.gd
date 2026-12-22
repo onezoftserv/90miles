@@ -64,6 +64,7 @@ func _on_the_reef() -> void:
 	body.player_input.enabled = false
 	body.set_physics_process(false)
 	_spawner().set_physics_process(false)
+	FoodReef.lift_arrivals(session, _built())
 
 
 func _spawner() -> CreatureSpawner:

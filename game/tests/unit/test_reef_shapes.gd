@@ -21,7 +21,8 @@ func test_the_table_has_the_reef_families() -> void:
 	assert_eq(IslandShapes.rows_of(&"nothing").size(), 0)
 
 
-func test_solo_the_four_reefs_of_a_run_are_four_families() -> void:
+func test_solo_the_reefs_of_a_run_are_of_different_families() -> void:
+	var dealt: Dictionary[StringName, bool] = {}
 	for run_seed: int in range(1, SEEDS + 1):
 		var seen: Dictionary[StringName, bool] = {}
 		for index: int in range(3, 7):
@@ -29,8 +30,12 @@ func test_solo_the_four_reefs_of_a_run_are_four_families() -> void:
 			assert_not_null(row, "seed %d island %d" % [run_seed, index])
 			var stage: int = Journey.stage(index)
 			assert_true(row.stages == Vector2i.ZERO or (stage >= row.stages.x and stage <= row.stages.y), "seed %d island %d: %s holds at stage %d" % [run_seed, index, row.id, stage])
-			seen[row.id] = true
-		assert_eq(seen.size(), 4, "seed %d: islands 3 to 6 are of four families" % run_seed)
+			if Journey.holds(index, REEF):
+				seen[row.id] = true
+				dealt[row.id] = true
+		assert_eq(seen.size(), 3, "seed %d: the run's reefs, islands 3 to 5, are of three families" % run_seed)
+	# cada-cayo-su-nombre: the conch was kept back for island 6, which is no reef, and no run had it.
+	assert_eq(dealt.size(), IslandShapes.rows_of(REEF).size(), "and every family is some run's reef")
 
 
 func test_two_reefs_in_a_row_never_face_the_same_way() -> void:
@@ -110,14 +115,14 @@ func test_solo_a_run_s_reefs_differ_in_outline() -> void:
 	var chain: ChainData = _chain()
 	var shapes: PackedStringArray = []
 	var boxes: Array[Vector2i] = []
-	for index: int in range(3, 7):
+	for index: int in range(3, 6):
 		var island: GeneratedIsland = IslandGenerator.generate(1, index, chain)
 		assert_false(island.fallback, "island %d" % index)
 		shapes.append(String(island.report["shape"]))
-	assert_eq(shapes.size(), 4)
+	assert_eq(shapes.size(), 3)
 	var unique: Dictionary[String, bool] = {}
 	for shape: String in shapes:
 		unique[shape] = true
-	assert_eq(unique.size(), 4, "seed 1: %s" % ", ".join(shapes))
+	assert_eq(unique.size(), 3, "seed 1: %s" % ", ".join(shapes))
 	# The same seed and index always give the same island (host and client).
 	assert_eq(IslandGenerator.generate(1, 4, chain).island_hash, IslandGenerator.generate(1, 4, chain).island_hash)

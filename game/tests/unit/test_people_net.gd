@@ -139,39 +139,19 @@ func test_the_clients_tries_at_the_lock_are_scored_on_the_host() -> void:
 	assert_eq(dropped, host_locks.table.loot_picks, "the host dropped the contents")
 
 
-func test_the_informer_and_the_boatman_are_the_partys() -> void:
-	var pair: Array[GameShell] = await _pair_on(5)
+func test_the_boatman_and_the_informer_are_the_partys() -> void:
+	var pair: Array[GameShell] = await _pair_on(4)
 	if pair.is_empty():
 		return
 	var host: GameShell = pair[0]
 	var papo: GameShell = pair[1]
 	var host_keeper := NpcKeeper.of(host.session)
 	var papo_keeper := NpcKeeper.of(papo.session)
-	assert_true(await shells.wait(func() -> bool: return papo_keeper.body_of(&"eusebio") != null and papo_keeper.body_of(&"yoyo") != null), "the client sees both")
+	assert_true(await shells.wait(func() -> bool: return papo_keeper.body_of(&"yoyo") != null), "the client sees him")
 	var papo_id: int = shells.peer_id(papo)
 	var papo_on_host: PlayerBody = host.session.body(papo_id)
 	var yuni: PlayerBody = host.session.body(1)
-	var eusebio := host_keeper.body_of(&"eusebio")
 	var yoyo := host_keeper.body_of(&"yoyo")
-	# He notices Papo: every peer knows, and his call shows on the client.
-	yuni.global_position = eusebio.global_position + Vector2(60.0 * IslandLayout.TILE, 0.0)
-	papo_on_host.global_position = eusebio.global_position + Vector2(2.0 * IslandLayout.TILE, 0.0)
-	host_keeper.informers.step(0.1)
-	assert_eq(host_keeper.informers.state_of(&"eusebio"), InformerWatch.State.SEEN)
-	assert_true(await shells.wait(func() -> bool: return papo_keeper.informers.state_of(&"eusebio") == InformerWatch.State.SEEN), "the client knows he was seen")
-	assert_true(await shells.wait(func() -> bool: return papo_keeper.last_call == &"eusebio_call_notice_1"), "and reads his call")
-	# Papo pays for the party, from the host's copy of his inventory.
-	eusebio.interactable.use(papo_on_host)
-	assert_true(await shells.wait(func() -> bool: return papo_keeper.met(&"eusebio")))
-	papo_keeper.panel.close()
-	PeopleRig.hold(papo_on_host, &"cuc_coin", 1)
-	eusebio.interactable.use(papo_on_host)
-	assert_eq(papo_on_host.inventory.count_id(&"cuc_coin"), 0, "the tribute is taken on the host")
-	assert_true(await shells.wait(func() -> bool: return papo_keeper.informers.state_of(&"eusebio") == InformerWatch.State.PAID), "paid, for everyone")
-	assert_true(await shells.wait(func() -> bool: return papo_keeper.last_heard.has(&"eusebio_paid_1")))
-	papo_keeper.panel.close()
-	host_keeper.informers.step(InformerData.of(&"eusebio").grace_s * 2.0)
-	assert_false(host.session.run_record.has_flag(InformerKeeper.INFORMED_FLAG), "he informs on neither")
 	# The boatman: Papo meets him and hands parts; the motor is the party's.
 	yoyo.interactable.use(papo_on_host)
 	assert_true(await shells.wait(func() -> bool: return papo_keeper.met(&"yoyo")))
@@ -195,7 +175,33 @@ func test_the_informer_and_the_boatman_are_the_partys() -> void:
 	assert_true(await shells.wait(func() -> bool: return papo_keeper.body_of(&"yoyo") == null), "gone on the client")
 	assert_null(host_keeper.body_of(&"yoyo"))
 	assert_eq(papo_keeper.boatmen.last_notice, "Yoyo salió con el motor tosiendo. Te espera mar afuera pa'l remolque.")
-	assert_not_null(papo_keeper.body_of(&"eusebio"), "the informer stays")
+	assert_not_null(papo_keeper.body_of(&"mirta"), "the healer stays")
+	# On to the informer's reef, by day.
+	WeatherManager.sky.clock.set_time(DayClock.DAY_START_S + 10.0, WeatherManager.sky.clock.day + 1)
+	await _travel_to(host, papo, 5)
+	assert_true(await shells.wait(func() -> bool: return papo_keeper.body_of(&"eusebio") != null), "the client sees the informer")
+	papo_on_host = host.session.body(papo_id)
+	yuni = host.session.body(1)
+	var eusebio := host_keeper.body_of(&"eusebio")
+	# He notices Papo: every peer knows, and his call shows on the client.
+	yuni.global_position = eusebio.global_position + Vector2(60.0 * IslandLayout.TILE, 0.0)
+	papo_on_host.global_position = eusebio.global_position + Vector2(2.0 * IslandLayout.TILE, 0.0)
+	host_keeper.informers.step(0.1)
+	assert_eq(host_keeper.informers.state_of(&"eusebio"), InformerWatch.State.SEEN)
+	assert_true(await shells.wait(func() -> bool: return papo_keeper.informers.state_of(&"eusebio") == InformerWatch.State.SEEN), "the client knows he was seen")
+	assert_true(await shells.wait(func() -> bool: return papo_keeper.last_call == &"eusebio_call_notice_1"), "and reads his call")
+	# Papo pays for the party, from the host's copy of his inventory.
+	eusebio.interactable.use(papo_on_host)
+	assert_true(await shells.wait(func() -> bool: return papo_keeper.met(&"eusebio")))
+	papo_keeper.panel.close()
+	PeopleRig.hold(papo_on_host, &"cuc_coin", 1)
+	eusebio.interactable.use(papo_on_host)
+	assert_eq(papo_on_host.inventory.count_id(&"cuc_coin"), 0, "the tribute is taken on the host")
+	assert_true(await shells.wait(func() -> bool: return papo_keeper.informers.state_of(&"eusebio") == InformerWatch.State.PAID), "paid, for everyone")
+	assert_true(await shells.wait(func() -> bool: return papo_keeper.last_heard.has(&"eusebio_paid_1")))
+	papo_keeper.panel.close()
+	host_keeper.informers.step(InformerData.of(&"eusebio").grace_s * 2.0)
+	assert_false(host.session.run_record.has_flag(InformerKeeper.INFORMED_FLAG), "he informs on neither")
 
 
 func _setup(session: CoopSession) -> void:
@@ -213,28 +219,46 @@ func _setup(session: CoopSession) -> void:
 	NpcKeeper.attach(travel)
 
 
-func test_a_joiner_is_told_each_roles_state() -> void:
+# A host alone on reef number `index` of the journey (4 or 5).
+func _host_on_reef(index: int) -> CoopSession:
 	net = NetHarness.new(self)
 	var host := net.add_host(_setup)
 	host.world_state["run_seed"] = 7
 	var travel := host.get_node("Travel") as IslandTravel
 	travel.travel(COAST)
-	for reef: int in 3:
+	while travel.history.current_index() < index:
 		travel.travel(REEF)
 	await wait_process_frames(2)
-	assert_eq(travel.history.current_index(), 5)
+	assert_eq(travel.history.current_index(), index)
+	return host
+
+
+func test_a_joiner_is_told_the_informer_is_paid() -> void:
+	var host: CoopSession = await _host_on_reef(5)
 	var host_keeper := NpcKeeper.of(host)
 	var yuni := host.body(1)
-	# On the way: a gift to Mirta would need island 4; here the informer is paid and a part is in.
 	var eusebio := host_keeper.body_of(&"eusebio")
-	var yoyo := host_keeper.body_of(&"yoyo")
 	assert_not_null(eusebio)
-	assert_not_null(yoyo)
 	yuni.global_position = eusebio.global_position
 	eusebio.interactable.use(yuni)
 	PeopleRig.hold(yuni, &"cuc_coin", 1)
 	eusebio.interactable.use(yuni)
 	assert_eq(host_keeper.informers.state_of(&"eusebio"), InformerWatch.State.PAID)
+	var client := await net.join(_setup)
+	assert_not_null(client)
+	if client == null:
+		return
+	var client_keeper := NpcKeeper.of(client)
+	assert_true(await wait_until(func() -> bool: return client_keeper.body_of(&"eusebio") != null, 6.0), "the joiner sees him")
+	assert_true(await wait_until(func() -> bool: return client_keeper.informers.state_of(&"eusebio") == InformerWatch.State.PAID, 6.0), "and knows he is paid")
+
+
+func test_a_joiner_is_told_how_many_parts_are_in() -> void:
+	var host: CoopSession = await _host_on_reef(4)
+	var host_keeper := NpcKeeper.of(host)
+	var yuni := host.body(1)
+	var yoyo := host_keeper.body_of(&"yoyo")
+	assert_not_null(yoyo)
 	yuni.global_position = yoyo.global_position
 	yoyo.interactable.use(yuni)
 	yuni.inventory.add(&"spark_plug", 1)
@@ -245,8 +269,7 @@ func test_a_joiner_is_told_each_roles_state() -> void:
 	if client == null:
 		return
 	var client_keeper := NpcKeeper.of(client)
-	assert_true(await wait_until(func() -> bool: return client_keeper.body_of(&"eusebio") != null and client_keeper.body_of(&"yoyo") != null, 6.0), "the joiner sees both")
-	assert_true(await wait_until(func() -> bool: return client_keeper.informers.state_of(&"eusebio") == InformerWatch.State.PAID, 6.0), "and knows he is paid")
+	assert_true(await wait_until(func() -> bool: return client_keeper.body_of(&"yoyo") != null, 6.0), "the joiner sees him")
 	assert_true(await wait_until(func() -> bool: return client_keeper.boatmen.given_of(&"yoyo") == 1, 6.0), "and how many parts are in")
 	assert_false(client_keeper.boatmen.fixed_of(&"yoyo"))
 

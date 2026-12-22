@@ -27,6 +27,12 @@ var visit_pool: StringName = &""
 var visit_key: StringName = &""
 ## la-cruz: the cross a run before left, from this peer's host's profile.
 var remembered: bool = false
+## cada-uno-en-su-lao: the place is a POI the island draws already (the reef's empty raft): nothing is
+## drawn for it here but the flower of a rite.
+var drawn_by_poi: bool = false:
+	set(value):
+		drawn_by_poi = value
+		queue_redraw()
 ## luto: a rite was held here (a memorial): a flower lies on it from then on.
 var tended: bool = false:
 	set(value):
@@ -54,7 +60,8 @@ func drawn_from_shapes() -> bool:
 func _draw() -> void:
 	if piece_id.is_empty():
 		return
-	PropLook.draw(self, ART, piece_look(), ART_FOOT_PX)
+	if not drawn_by_poi:
+		PropLook.draw(self, ART, piece_look(), ART_FOOT_PX)
 	if tended:
 		PropLook.draw(self, ART, FLOWER, ART_FOOT_PX)
 

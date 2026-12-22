@@ -1082,6 +1082,90 @@
       ]
     },
     {
+      "out": "structures/parada.png",
+      "frame": [
+        48,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "parada.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/valla.png",
+      "frame": [
+        64,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "valla.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/antena.png",
+      "frame": [
+        32,
+        56
+      ],
+      "frames": [
+        [
+          {
+            "hand": "antena.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/espantapajaros.png",
+      "frame": [
+        32,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "espantapajaros.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/ciclo_balsa.png",
+      "frame": [
+        56,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "ciclo_balsa.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/refri.png",
+      "frame": [
+        24,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "refri.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_radio.png",
       "frame": [
         16,

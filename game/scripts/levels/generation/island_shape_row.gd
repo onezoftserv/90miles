@@ -9,6 +9,15 @@ extends Resource
 @export var chain_id: StringName = &""
 ## The family's name (reports, tests and captures).
 @export var id: StringName = &""
+## cada-cayo-su-nombre: what the map calls an island of this family; empty keeps the chain's name.
+@export var name_es: String = ""
+@export var name_en: String = ""
+## cada-cayo-su-nombre: what each player says once on landing on a standard island of this family (a
+## variant has a line of its own); empty keeps the chain's. `{rumbo}` is the way to `landing_poi_id`.
+@export_multiline var landing_line_es: String = ""
+@export_multiline var landing_line_en: String = ""
+## The standing POI the landing line points at; empty for the island's signature POI.
+@export var landing_poi_id: StringName = &""
 ## How the spine turns: ChainData.ShapeTurns (one arc, a hook at one end, an S).
 @export var turns: int = 0
 ## Total bend of the spine in degrees (min, max); for an S, of each of its two curves. (0, 0)
@@ -27,3 +36,8 @@ extends Resource
 @export var walk_scale: float = 1.0
 ## The family may be turned a quarter where the grid is near enough square (a long bar is not).
 @export var quarter: bool = true
+
+
+## cada-cayo-su-nombre: the landing line in `locale`.
+func landing_line(locale: String) -> String:
+	return landing_line_en if locale.begins_with("en") and not landing_line_en.is_empty() else landing_line_es

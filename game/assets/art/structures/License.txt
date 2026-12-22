@@ -256,3 +256,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: balsa_vacia.png, balsa_marcada.png and balsa_del_hijo.png (64x32 each: the built raft.png broken and empty; the same with an orange cross sprayed over its planks; and a worn one on blue tubes with a pale house door laid across it, a scrap nailed to the door), in master palette colours; the logs and tubes come from the built raft.png
+
+Work: 90 Millas reef scenes (una-vez-por-viaje)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: parada.png (the bus stop: a concrete roof on two posts with a bench and a round sign, sand up its foot, 48x40), valla.png (the billboard: a red panel with white strokes for letters on two posts, one bent, 64x48), antena.png (the antenna: four dining-hall trays wired to a mast with a cable down it, 32x56), espantapajaros.png (the straw militiaman: a scarecrow in an olive shirt and a straw hat with a gull on its arm, 32x40), ciclo_balsa.png (the sea bicycle: a black bicycle on two floats with a paddle wheel, 56x40) and refri.png (the refrigerator: a round-shouldered white one, rust at its foot, a paper on the door, 24x40). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

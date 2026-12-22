@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_can"]
+script = ExtResource("2_spawn")
+ref_id = &"canned_food"
+count = Vector2i(1, 1)
+chance = 0.7
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_jug"]
+script = ExtResource("2_spawn")
+ref_id = &"plastic_jug"
+count = Vector2i(1, 1)
+chance = 0.6
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_salt"]
+script = ExtResource("2_spawn")
+ref_id = &"salt"
+count = Vector2i(1, 1)
+chance = 0.5
+within_tiles = 2
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Un refrigerador que cruzó flotando y encalló con la puerta abierta. Frío no queda. Algo de comer, a lo mejor."
+description_en = "A refrigerator that floated across and ran aground with its door open. There's no cold left. Something to eat, maybe."
+chain_ids = Array[StringName]([&"reef_traps"])
+weight = 2.0
+once_per_run = true
+shore_tiles = Vector2i(1, 5)
+anchor_terrain = Array[int]([3, 6])
+landmark_id = &"refri"
+sign_es = "Un papel en la puerta, con un imán de piña: «No lo abras mucho, que se va el frío». Y debajo, otra letra: «Se fue en el 93»."
+sign_en = "A note on the door, under a pineapple magnet: \"Don't keep opening it, the cold gets out.\" And below, in another hand: \"It left in '93.\""
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_can"), SubResource("Resource_jug"), SubResource("Resource_salt")])
+id = &"refri"
+name_es = "El refrigerador"
+name_en = "The refrigerator"

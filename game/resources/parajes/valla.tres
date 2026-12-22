@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_spawn")
+ref_id = &"nails"
+count = Vector2i(2, 2)
+within_tiles = 2
+party_scaling_per_extra_player = 0.5
+
+[sub_resource type="Resource" id="Resource_hardwood"]
+script = ExtResource("2_spawn")
+ref_id = &"hardwood"
+count = Vector2i(1, 1)
+chance = 0.5
+within_tiles = 2
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Una valla de carretera con patas y to', que un ciclón trajo volando desde la autopista. Le falta un pedazo. Las tablas de atrás todavía tienen clavos."
+description_en = "A highway billboard, legs and all, that a hurricane flew in from the autopista. A piece of it is gone. The boards behind still hold nails."
+chain_ids = Array[StringName]([&"reef_traps"])
+weight = 2.0
+once_per_run = true
+shore_tiles = Vector2i(2, 12)
+anchor_terrain = Array[int]([3, 6, 7])
+landmark_id = &"valla"
+sign_es = "La valla dice «ADELANTE. VAMOS BIEN». La trajo un ciclón y cayó mirando pa' Cuba. Por detrás, con brocha gorda: «¿Quiénes?»"
+sign_en = "The billboard says \"ONWARD. WE'RE DOING FINE.\" A hurricane brought it and it landed facing Cuba. On the back, in thick paint: \"Who is?\""
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_hardwood")])
+id = &"valla"
+name_es = "La valla"
+name_en = "The billboard"

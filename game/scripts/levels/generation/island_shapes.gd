@@ -16,6 +16,8 @@ const MIN_SPINE_SHARE: float = 0.85
 ## nearer than it: the raft's rope stays out of the first ten seconds (island-zones).
 const NEAR_FLOOR_S: float = 12.0
 const HALF_WIDTH_MIN: int = 5
+## cada-cayo-su-nombre: the layout meta holding the family a standard island was painted as.
+const META: StringName = &"shape_id"
 const HALF_WIDTH_MAX: int = 18
 
 static var _data: IslandShapeData
@@ -64,6 +66,7 @@ static func row(chain_id: StringName, run_seed: int, index: int) -> IslandShapeR
 	var cards: Array[IslandShapeRow] = deck(chain_id, run_seed)
 	var used: Array[IslandShapeRow] = []
 	var last: IslandShapeRow = null
+	var horizon: int = _horizon(chain_id)
 	for at: int in range(1, index + 1):
 		# Only the journey's islands of this chain take a card (past the journey every index does).
 		# los-rumbos: a fork's stop takes one when its pool holds the chain, whichever way the party
@@ -72,7 +75,7 @@ static func row(chain_id: StringName, run_seed: int, index: int) -> IslandShapeR
 		# reef at the final bar's index) still gets a family that holds at its stage.
 		if at < index and at <= Journey.island_count() and not Journey.holds(at, chain_id):
 			continue
-		last = _pick(cards, Journey.stage(at), used, last)
+		last = _pick(cards, Journey.stage(at), used, last, horizon)
 		if last != null and not used.has(last):
 			used.append(last)
 	return last
@@ -80,8 +83,9 @@ static func row(chain_id: StringName, run_seed: int, index: int) -> IslandShapeR
 
 # The card for an island at `stage`: of the cards that hold there, one the run has not used yet,
 # the one that holds for the fewest later stages first (so a card for small islands is not kept
-# back for large ones), then deck order. With every held card used: one that is not `before`.
-static func _pick(cards: Array[IslandShapeRow], stage: int, used: Array[IslandShapeRow], before: IslandShapeRow) -> IslandShapeRow:
+# back for large ones), then deck order. With every held card used: one that is not `before`. A stage
+# past `horizon` counts for nothing: a card held back for an island the run has not is never seen.
+static func _pick(cards: Array[IslandShapeRow], stage: int, used: Array[IslandShapeRow], before: IslandShapeRow, horizon: int) -> IslandShapeRow:
 	var held: Array[IslandShapeRow] = []
 	for card: IslandShapeRow in cards:
 		if card.stages == Vector2i.ZERO or (stage >= card.stages.x and stage <= card.stages.y):
@@ -90,7 +94,7 @@ static func _pick(cards: Array[IslandShapeRow], stage: int, used: Array[IslandSh
 	for card: IslandShapeRow in held:
 		if used.has(card):
 			continue
-		if best == null or _last_stage(card) < _last_stage(best):
+		if best == null or mini(_last_stage(card), horizon) < mini(_last_stage(best), horizon):
 			best = card
 	if best != null:
 		return best
@@ -98,6 +102,16 @@ static func _pick(cards: Array[IslandShapeRow], stage: int, used: Array[IslandSh
 		if card != before:
 			return card
 	return held[0] if not held.is_empty() else null
+
+
+# cada-cayo-su-nombre: the last ramp stage at which the journey may hold `chain_id` (the reef: island
+# 5's); every stage for a chain it holds nowhere.
+static func _horizon(chain_id: StringName) -> int:
+	var found: int = 0
+	for at: int in range(1, Journey.island_count() + 1):
+		if Journey.holds(at, chain_id):
+			found = maxi(found, Journey.stage(at))
+	return found if found > 0 else EVERY_STAGE
 
 
 static func _last_stage(card: IslandShapeRow) -> int:
@@ -158,3 +172,30 @@ static func shaped(chain: ChainData, family: IslandShapeRow, faces: int = 0) -> 
 		made.poi_walk_s = bands
 	made.poi_spread_walk_s = chain.poi_spread_walk_s * family.walk_scale
 	return made
+
+
+## cada-cayo-su-nombre (island-generation "A reef's own name"): `layout`, island `index` of the run
+## `run_seed` of `chain`, takes its family's name and keeps the family's id on its meta. A variant keeps
+## its own name, and a family with none leaves the chain's. The island's text and hash do not change.
+static func name_island(layout: IslandLayoutData, chain: ChainData, run_seed: int, index: int) -> void:
+	if layout == null or chain == null or not ChainVariants.variant_id(layout).is_empty():
+		return
+	var family: IslandShapeRow = row(chain.id, run_seed, index)
+	if family == null:
+		return
+	layout.set_meta(META, family.id)
+	if not family.name_es.is_empty():
+		layout.name_es = family.name_es
+	if not family.name_en.is_empty():
+		layout.name_en = family.name_en
+
+
+## The family `layout` was painted as (`name_island`), or null.
+static func family_of(layout: IslandLayoutData) -> IslandShapeRow:
+	if layout == null or not layout.has_meta(META):
+		return null
+	var id := StringName(layout.get_meta(META))
+	for candidate: IslandShapeRow in rows_of(IslandSource.source_id(layout)):
+		if candidate.id == id:
+			return candidate
+	return null

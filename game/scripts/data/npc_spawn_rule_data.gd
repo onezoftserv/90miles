@@ -35,6 +35,11 @@ enum Timing {
 @export var stand_by_palm: bool = false
 ## la-balsa-del-motor: which palm, in reading order: -1 the last, 0 the first.
 @export var palm: int = -1
+## cada-uno-en-su-lao: this NPC keeps at least this many tiles from everybody else who stands on the
+## island: they are stood last, on the free cell nearest their place that is this far from the rest (the
+## nearest one of all where the island has none). 0: beside whoever is there. The balseros' two camps, and
+## the inspector by Ramón's traps.
+@export_range(0, 40) var apart_tiles: int = 0
 ## Camp POI forced into the island when the rule succeeds; empty means any shoreline spot.
 @export var poi_id: StringName = &""
 ## Spawn probability 0..1 (el_chino 0.45, dayana 0.45, yusnavy 0.3, tania 0.3, marisol 0.25, papo 0.5, senora 0.5, ramon 0.4, vieja 0.7).

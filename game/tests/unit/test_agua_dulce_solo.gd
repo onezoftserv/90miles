@@ -185,7 +185,7 @@ func test_solo_takes_an_empty_still_down() -> void:
 # --- the nailon --------------------------------------------------------------------------------
 
 func test_one_nailon_lies_by_the_landing_of_the_reef() -> void:
-	await reef.land(self, settings_path)
+	await reef.land(self, settings_path, true)
 	var sheets: Array[WorldItem] = reef.pickups(NAILON)
 	assert_eq(sheets.size(), 1, "one for one player")
 	if sheets.is_empty():

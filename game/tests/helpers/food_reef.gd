@@ -8,14 +8,17 @@ const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const REEF: StringName = &"reef_traps"
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const STEP_S: float = 0.1
+## How far (tiles) round the landing no find of the arrival lies.
+const LANDING_CLEAR_TILES: int = 3
 
 var shell: GameShell
 var session: CoopSession
 var body: PlayerBody
 
 
-## `test` must have called NetManager.start_solo() and stopped the weather.
-func land(test: GutTest, settings_path: String) -> void:
+## `test` must have called NetManager.start_solo() and stopped the weather. With `arrivals` what washed up by
+## the landing (the reef's nailon) stays there; without it a press at the landing works the ground.
+func land(test: GutTest, settings_path: String, arrivals: bool = false) -> void:
 	# parajes-del-arrecife: the reef as a run builds it, dressed with its parajes.
 	var island: GeneratedIsland = ReefSamples.dressed(1)
 	shell = SHELL_SCENE.instantiate() as GameShell
@@ -32,6 +35,25 @@ func land(test: GutTest, settings_path: String) -> void:
 	(session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner).set_physics_process(false)
 	for index: int in body.inventory.slots.size():
 		body.inventory.slots[index].clear()
+	if not arrivals:
+		lift_arrivals(session, built())
+
+
+## What washes up on arrival lies on free ground and moves whenever the island changes: whatever of it lies
+## within reach of `island`'s landing is lifted off `run_session`'s ground, so a press there works the ground
+## and not a find.
+static func lift_arrivals(run_session: CoopSession, island: IslandLayout) -> void:
+	var drawn: Dictionary[Vector2i, bool] = {}
+	for entry: Dictionary in island.pickups:
+		drawn[entry["cell"]] = true
+	for node: Node in run_session.pickups.get_children():
+		var find := node as WorldItem
+		if find == null:
+			continue
+		var cell := Vector2i((find.position / float(IslandLayout.TILE)).floor())
+		if not drawn.has(cell) and island.landing_cells().any(func(landing: Vector2i) -> bool: return landing.distance_squared_to(cell) <= LANDING_CLEAR_TILES * LANDING_CLEAR_TILES):
+			find.get_parent().remove_child(find)
+			find.free()
 
 
 func built() -> IslandLayout:

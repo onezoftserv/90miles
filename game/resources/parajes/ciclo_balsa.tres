@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_tube"]
+script = ExtResource("2_spawn")
+ref_id = &"camara_bici"
+count = Vector2i(1, 1)
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+chance = 0.5
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(1, 1)
+chance = 0.6
+within_tiles = 2
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Una bicicleta china atornillá sobre dos tanques azules. El que la hizo pedaleó hasta aquí. Pa' dónde siguió, no se sabe."
+description_en = "A Chinese bicycle bolted onto two blue drums. Whoever built it pedaled this far. Where they went next, nobody knows."
+chain_ids = Array[StringName]([&"reef_traps"])
+weight = 2.0
+once_per_run = true
+shore_tiles = Vector2i(1, 4)
+anchor_terrain = Array[int]([3, 6])
+landmark_id = &"ciclo_balsa"
+trail_id = &"drag_mark"
+sign_es = "Rayao en el cuadro: «2.000 pedalazos la milla. Conté hasta el 41.300 y se me fue la cadena». La cadena no aparece."
+sign_en = "Scratched on the frame: \"2,000 turns a mile. I counted up to 41,300 and the chain went.\" The chain is nowhere to be found."
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tube"), SubResource("Resource_rope"), SubResource("Resource_cloth")])
+id = &"ciclo_balsa"
+name_es = "La bicicleta de mar"
+name_en = "The sea bicycle"
