@@ -89,6 +89,18 @@ func prompt_target(by: Node, locale: String) -> String:
 	return PlantLooks.shown_name(named, self, locale)
 
 
+## lo-que-espera: the line that says what the trap waits for ("" once it holds a catch).
+func wait_key(by: Node) -> StringName:
+	match state:
+		State.EMPTY:
+			return &"wait_nasa_empty" if _bait_in_hand(by) == null else &""
+		State.ROBBED:
+			return &"wait_nasa_robbed"
+		State.BAITED:
+			return &"wait_nasa_baited"
+	return &""
+
+
 ## Host: `delta` seconds pass. Stolen bait leaves the trap robbed at once; the night is counted
 ## while the bait lies there; the dawn after enough of it settles the catch.
 func advance(delta: float) -> void:

@@ -2425,6 +2425,7 @@ func _spawn_player(data: Variant) -> Node:
 	new_body.ready.connect(_on_body_ready.bind(peer_id, new_body), CONNECT_ONE_SHOT)
 	new_body.fell.connect(_on_body_fell.bind(new_body))
 	new_body.robbed.connect(_on_body_robbed.bind(new_body))
+	new_body.fished.connect(_on_body_fished.bind(new_body))
 	return new_body
 
 
@@ -2538,6 +2539,22 @@ func receive_robbed(item_id: StringName, thief: StringName) -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
 		own.robbed.emit(item_id, thief)
+
+
+# lo-que-pico, host: a client's player fished and has no fish to show for it: that client alone is told.
+func _on_body_fished(line_key: StringName, fisher: PlayerBody) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id: int = peer_of(fisher)
+	if peer_id != multiplayer.get_unique_id() and multiplayer.get_peers().has(peer_id):
+		receive_fished.rpc_id(peer_id, line_key)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_fished(line_key: StringName) -> void:
+	var own: PlayerBody = body(multiplayer.get_unique_id())
+	if multiplayer.get_remote_sender_id() == HOST_ID and own != null and HandWork.CATCH_LINES.has(line_key):
+		own.fished.emit(line_key)
 
 
 @rpc("authority", "call_remote", "reliable")

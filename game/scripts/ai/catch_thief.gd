@@ -72,6 +72,8 @@ static func snatch(body: PlayerBody, item_id: StringName) -> bool:
 			thief.watched_s = 0.0
 			continue
 		thief.took(creature, item_id)
+		# lo-que-pico: who took it, on the fisher's own screen.
+		body.robbed.emit(item_id, creature.data.id)
 		return true
 	return false
 

@@ -83,6 +83,9 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var fuel: String = fuel_row(item, body, tuning, locale)
 	if not fuel.is_empty():
 		card._add(fuel, Tone.PLAIN, width)
+	# la-candela-dice: what a fire and the sun make of it.
+	for turned: String in turned_rows(item, tuning, locale):
+		card._wrap(PackedStringArray([turned]), SEPARATOR, Tone.PLAIN, width)
 	# What it costs, before what it is merely good to know: the rows past max_rows are dropped.
 	var spoil_s: float = spoil_seconds(item, tuning)
 	var left_s: float = spoil_left(held, tuning)
@@ -125,6 +128,17 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 			card._add(row, Tone.DIM, width)
 	card._trim(tuning.max_rows)
 	return card
+
+
+## la-candela-dice: what `item` becomes on a fire's sticks, with the time it takes, and on the drying
+## line; none for an item neither changes.
+static func turned_rows(item: ItemData, tuning: ItemCardTuning, locale: String) -> PackedStringArray:
+	var rows := PackedStringArray()
+	if not item.cooks_into.is_empty():
+		rows.append(tuning.word(&"cooks", locale) % [span(item.cook_time_s, tuning, locale), HudText.item_name(item.cooks_into, locale)])
+	if not item.dries_into.is_empty():
+		rows.append(tuning.word(&"dries", locale) % HudText.item_name(item.dries_into, locale))
+	return rows
 
 
 # fruta-roja: the rest of an unnamed plant's card: each use's verb with "¿?" for what it does (a use
