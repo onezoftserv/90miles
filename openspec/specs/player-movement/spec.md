@@ -309,3 +309,57 @@ A rotten plate SHALL hold a player who crouches or crawls for as long as they li
 - **GIVEN** a player walking upright over two rotten plates in a row onto sound deck
 - **WHEN** they have crossed
 - **THEN** both plates are whole
+
+### Requirement: A heavy find already at the site
+When a player presses at an unfinished build site or raft job to put in what they have, every heavy find it still needs that lies within a hold's reach of it, in nobody's hands or in the presser's, SHALL go in too, the nearest first, as that player's deposit. It SHALL wait for that press, and a find in another player's hands SHALL stay there. One offline player needs nobody else for it.
+
+#### Scenario: Solo, the motor was there first
+- **GIVEN** one offline player with two ropes who dragged an outboard up to the built raft and then opened *Motor en la popa*
+- **WHEN** they press at the job
+- **THEN** the ropes and the motor are in and the work has started; a second motor out of reach and a drum beside the first stay where they lie
+
+#### Scenario: Solo, a launch lays it back
+- **GIVEN** a job that took a motor with a press
+- **WHEN** the job ends unfinished
+- **THEN** the motor lies by the raft again
+
+#### Scenario: Somebody else's hands
+- **GIVEN** two players at the job, one of them holding the motor it needs
+- **WHEN** the other presses
+- **THEN** the motor stays in its carrier's hands
+
+#### Scenario: A client's press
+- **GIVEN** a host and a client, and an outboard lying by the raft before its job is opened
+- **WHEN** the client, with the ropes, presses at the job
+- **THEN** the job has all it needs on both peers and the motor is gone from both
+
+### Requirement: One press instead of a hold
+With "Un toque en vez de mantener la tecla" a press of interact SHALL stay held after the key comes up for as long as what it began goes on: a timed hold still filling, a staged site with work left, a paddle, the hold-on point before a swell, a fish on the line, a downed teammate dragged or a heavy find carried. It lets go with the next press, which does nothing else; when the player walks after standing still at the work, except while dragging or carrying; and when the work ends, a window opens or the player falls. While something grips the player one press gets loose as steady tapping does. It shapes only this peer's own intents, so the host's rules, times and costs are the same. Keeping the key down works as without it. The keys that use an item, hand one over, show its card and open the quick chat take one press as well. With 1 player it works offline.
+
+#### Scenario: The raft by one press
+- **GIVEN** exactly 1 player with the option on at the raft's site, the stage's inputs in
+- **WHEN** they press interact once and let go
+- **THEN** the work goes on until they press again, walk away or the stage is done
+
+#### Scenario: A quick press stays a quick press
+- **GIVEN** the option on and two things to pick up
+- **WHEN** the player taps interact twice
+- **THEN** both are picked up
+
+#### Scenario: Option off
+- **GIVEN** the option off
+- **WHEN** the player lets go of interact
+- **THEN** the work stops at once
+
+### Requirement: Crouch and run by one press
+With "Agacharse y correr con un toque" a press of crouch SHALL duck the player until the next press, and a press of run SHALL make them run until the next press or until they have stood still for 0.5 s. A dive begun by one press lasts until the next press or the end of the air, and the next dive takes a press of its own. Walking into the water while ducked does not dive.
+
+#### Scenario: Past the guard
+- **GIVEN** exactly 1 player with the option on
+- **WHEN** they press crouch once and walk
+- **THEN** they walk crouched until they press it again
+
+#### Scenario: Out of air
+- **GIVEN** a player diving by one press
+- **WHEN** the air runs out
+- **THEN** they come up, and one press dives again

@@ -297,8 +297,35 @@ script = ExtResource("2_state")
 state = &"prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"rosita"
+
+[sub_resource type="Resource" id="Line_rosita_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"rosita_greet_otra_vez_1"
+speaker_id = &"rosita"
+text_es = "¡Ay, mijo, otra vez tú, y otra vez con ciclón! Mira ese cielo: parece que lo traes a remolque."
+text_en = "¡Ay, mijo, you again, and a hurricane again! Look at that sky: you must be towing it."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_rosita_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"rosita_greet_otra_vez_2"
+speaker_id = &"rosita"
+text_es = "Ya tú sabes: la balsa a los palos gordos, con dos sogas. Y cuando llegue, pa' dentro de mi casa, o un hueco en la duna."
+text_en = "You know how it goes: the raft to the big trees, with two ropes. And when it hits, into my house, or a hole in the dune."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_otra_vez_1"), SubResource("Line_rosita_greet_otra_vez_2"), SubResource("Line_rosita_greet_bote")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"rosita"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt"), SubResource("State_greet_otra_vez")])
 id = &"rosita_talk"

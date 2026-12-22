@@ -602,6 +602,10 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 	# lo-de-la-mano: at every talk, not only the first: a player back on a new connection is met on
 	# the host and has an empty list here, and the trade window and the pay prompts read this list.
 	_met_here[id] = true
+	# te-conozco: this run counts for the next ones.
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.met(id)
 	if first:
 		_note_for = id
 	heard.emit(id, ids, first)

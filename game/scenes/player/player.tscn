@@ -118,6 +118,9 @@ properties/32/replication_mode = 1
 properties/33/path = NodePath("SurvivalMeters:health_owed")
 properties/33/spawn = true
 properties/33/replication_mode = 1
+properties/34/path = NodePath("PlayerNet:net_silent")
+properties/34/spawn = true
+properties/34/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2

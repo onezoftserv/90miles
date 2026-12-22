@@ -3329,3 +3329,29 @@ The lighthouse's old garden SHALL hold one grapefruit within 3 tiles, back each 
 - **GIVEN** a 1-player lighthouse key
 - **WHEN** it is generated
 - **THEN** one grapefruit lies by the old garden
+
+### Requirement: A ship's shade is no cave
+An island made from a chain with a ship aground SHALL have no low-tide chamber, no crevice and no tide mark: the shade over rock in her bow is her camp, not a cave. At high tide every cell of her SHALL be the ground it is at low tide, and the walk from her catwalk to the raft site SHALL cross no water. Islands without a ship keep the chamber of their cave. The same with exactly 1 player, on every peer.
+
+#### Scenario: Solo, high tide aboard
+- **GIVEN** one offline player on the shipwreck reef of run seeds 10, 13 and 38, where the tide used to flood the bow's door, the camp's floor and the cells between the camp and the passage
+- **WHEN** the high tide is in
+- **THEN** every cell of the ship is what her plan makes it, and there is a dry way from the catwalk to the raft
+
+#### Scenario: A reef's cave keeps its chamber
+- **GIVEN** a reef with a limestone cave
+- **WHEN** the high tide is in
+- **THEN** its chamber is flooded as before, with its crevice in it
+
+### Requirement: The freighter's lamp
+A ship's lamp SHALL hang in the freighter's captain's cabin, dark. A player carrying a fuel jug lights it by holding interact 6 s; a full jug burns the whole night and it cannot be put out. Without a jug its prompt says it needs fuel. The first moment it burns in a lit phase the host sets the run flag `pescador_farol`, and the Miami fisherman meets the run on the Strait. One offline player does it all alone.
+
+#### Scenario: Solo, seen at night
+- **GIVEN** one offline player who lit the lamp by day
+- **WHEN** night falls
+- **THEN** the cabin has light, they read that a boat flashed its lights, and the last crossing has the fisherman in place of the last cutter
+
+#### Scenario: No jug
+- **GIVEN** one offline player at the lamp with no fuel jug
+- **WHEN** they press interact
+- **THEN** nothing happens, and the prompt says it needs fuel

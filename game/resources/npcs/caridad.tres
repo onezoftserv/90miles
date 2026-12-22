@@ -224,6 +224,7 @@ age = 78
 category = 0
 dialogue_mode = 1
 dialogue_id = &"caridad_talk"
+remembers_across_runs = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_keepers_house")])
 quests = Array[ExtResource("3_quest")]([SubResource("Quest_el_queroseno"), SubResource("Quest_la_carta")])
 ending_flags = Array[StringName]([&"caridad_lamp", &"caridad_carta", &"caridad_verdad", &"caridad_callado", &"keepsake_medalla_caridad", &"faro_prendido", &"caridad_carta_hallada"])

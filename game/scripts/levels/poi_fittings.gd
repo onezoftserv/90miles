@@ -64,7 +64,8 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 		if poi.generator != null and (poi.generator.variant_id.is_empty() or poi.generator.variant_id == variant_id):
 			var generator := Generator.new()
 			generator.name = Generator.NAME_PREFIX + id
-			generator.position = at
+			# el-farol-del-carguero: aboard a ship, on the spot its data names (the captain's cabin).
+			generator.position = IslandLayout.cell_center(_spot_cell(content, built, StringName(id), poi.generator.spot))
 			session.add_child(generator)
 			generator.setup(session, poi, built, journey_index)
 			placed.append(generator)

@@ -106,6 +106,9 @@ func book() -> Libreta:
 	if libreta == null:
 		var body := _local_body()
 		libreta = Libreta.open(travel.run_seed(), body.look_slot if body != null else 0, lines)
+		# te-conozco: what the runs before read is not read again while the pool has others.
+		if perfil != null:
+			libreta.read_before = perfil.read_lines.duplicate()
 	return libreta
 
 
@@ -176,6 +179,7 @@ func close_run(summary: RunSummary) -> void:
 		var answer := kept.promise_kept()
 		if answer != null:
 			summary.landing.append({"header": "", "text": DeathLines.text(answer, locale)})
+	perfil.keep_read(kept.read_ids())
 	var last: Dictionary = kept.last_entry()
 	if not last.is_empty():
 		perfil.keep_line(last["es"], last["en"])
