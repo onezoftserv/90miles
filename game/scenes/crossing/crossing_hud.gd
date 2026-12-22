@@ -77,6 +77,8 @@ var _broke_line_until_s: float = -1.0
 var _refloated_line_until_s: float = -1.0
 # letra-entera: how many rows the line on show takes.
 var _line_rows: int = 1
+# lo-justo: how wide the window round that line is (0 before the first).
+var _line_wide: float = 0.0
 # el-aviso-primero: how long dangers have kept the crossing's opening pages off the row, and the
 # crossing's time on the last frame.
 var _opening_held_s: float = 0.0
@@ -151,6 +153,10 @@ func strip_rect() -> Rect2:
 func line_rect() -> Rect2:
 	var rect: Rect2 = Rect2(LINE_RECT.position + Vector2(0.0, DRIFT_GROW_PX), LINE_RECT.size) if shows_drift() else LINE_RECT
 	rect.size.y = HudStyle.ROW_PX * clampi(_line_rows, 1, LINE_ROWS)
+	# lo-justo: as wide as its words, about the same middle.
+	if _line_wide > 0.0:
+		rect.position.x += floorf((rect.size.x - _line_wide) / 2.0)
+		rect.size.x = _line_wide
 	return rect
 
 
@@ -163,7 +169,7 @@ static func line_width() -> float:
 ## most LINE_ROWS of them (the data keeps every line within them; the test says so).
 static func line_rows(text: String) -> PackedStringArray:
 	var rows: PackedStringArray = HudStyle.wrap(text, line_width())
-	return rows.slice(0, LINE_ROWS)
+	return rows.slice(0, LINE_ROWS) if rows.size() > LINE_ROWS else HudStyle.balance(text, line_width())
 
 
 ## How far the vessel has drifted toward the overshoot line, 0 to 1, as this peer holds it.
@@ -538,6 +544,7 @@ func _refresh() -> void:
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
 	_line_rows = maxi(rows.size(), 1)
+	_line_wide = HudStyle.widest_px(rows) + 2.0 * HudStyle.WORDS_PAD if not rows.is_empty() else 0.0
 	_line.text = "\n".join(rows)
 	_line_panel.visible = not said.is_empty()
 	_line.visible = _line_panel.visible

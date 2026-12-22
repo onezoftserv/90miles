@@ -90,9 +90,9 @@ func away() -> bool:
 	return session.off_island(local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
 
 
-## `text` split into rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
+## `text` split into even rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
 static func rows(text: String) -> PackedStringArray:
-	return HudStyle.wrap(text, TEXT_PX)
+	return HudStyle.balance(text, TEXT_PX)
 
 
 ## How long a call of `text` stays: 1 s plus 1 s per 15 characters, at least MIN_S.

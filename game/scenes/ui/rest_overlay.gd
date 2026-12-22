@@ -13,7 +13,8 @@ extends CanvasLayer
 ## pause menu (10).
 const LAYER: int = 9
 const VIEW: Vector2 = Vector2(640.0, 360.0)
-## The strip under the HUD's objective row, where the hint and the short lines go.
+## The strip under the HUD's objective row, where the hint and the short lines go, in a thin dark window
+## as wide as their words (lo-justo).
 const LINE_RECT: Rect2 = Rect2(170.0, 45.0, 300.0, 12.0)
 ## letra-clara: the HUD's clock, journey and objective rows end above this; windows below it that
 ## lie on the strip push the line down, LINE_GAP_PX under them. el-sueno-que-paga: so does a window
@@ -36,6 +37,9 @@ const Z_COLOR: Color = Color(0.86, 0.92, 1.0)
 var session: CoopSession = null
 var _note_left_s: float = 0.0
 var _hint: String = ""
+var _hint_passes: bool = false
+# Whether a window lies on the strip, so the line stands under it.
+var _under_page: bool = false
 ## el-domino: the resting lines are on show over open eyes (the dominoes table), so the short line shows
 ## under them too.
 var _eyes_open: bool = false
@@ -57,6 +61,7 @@ func _init() -> void:
 	_count = _centred(Rect2(0.0, 170.0, VIEW.x, 14.0), TEXT_COLOR)
 	_wake = _centred(Rect2(0.0, 196.0, VIEW.x, 14.0), DIM_COLOR)
 	_line_panel = PanelContainer.new()
+	_line_panel.theme_type_variation = &"HudPanelThin"
 	_line_panel.position = LINE_RECT.position
 	_line_panel.size = LINE_RECT.size
 	_line_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -102,10 +107,11 @@ func _draw_zs() -> void:
 ## (the libreta's card, the note label), so two papers never stack on each other; it goes back up
 ## when they leave.
 func _place_line() -> void:
-	# te-esperan: a line longer than the strip (a gamepad's button has a long name) grows to both sides.
-	_line_panel.size = LINE_RECT.size
-	var width: float = maxf(LINE_RECT.size.x, _line_panel.get_combined_minimum_size().x)
-	var rect := Rect2(Vector2(floorf(LINE_RECT.get_center().x - width * 0.5), LINE_RECT.position.y), Vector2(width, LINE_RECT.size.y))
+	# lo-justo: as wide as its words and as tall as their size, about the strip's middle.
+	Letra.dress(_line)
+	var tall: Vector2 = Vector2(Letra.width_px(_line.text) + 2.0 * HudStyle.WORDS_PAD, Letra.row_px() + 2.0)
+	_line_panel.size = tall.max(_line_panel.get_combined_minimum_size())
+	var rect := Rect2(Vector2(floorf(LINE_RECT.get_center().x - _line_panel.size.x * 0.5), LINE_RECT.position.y), _line_panel.size)
 	var own: CoopSession = session if is_instance_valid(session) else CoopSession.of(self)
 	if own != null and is_inside_tree():
 		for node: Node in get_tree().get_nodes_in_group(RunHud.GROUP):
@@ -121,12 +127,14 @@ func _place_line() -> void:
 						moved = true
 				if not moved:
 					break
+	_under_page = rect.position.y > LINE_RECT.position.y
 	_line_panel.position = rect.position
+	_line_panel.visible = _line_wanted()
 
 
 ## Where the line sits now (letra-clara).
 func line_rect() -> Rect2:
-	return Rect2(_line_panel.position, Vector2(_line_panel.size.x, LINE_RECT.size.y))
+	return Rect2(_line_panel.position, _line_panel.size)
 
 
 ## Eyes closed: `title`, the party count (may be empty), how to get up, and the hour now (may be
@@ -166,8 +174,9 @@ func note(text: String, seconds: float) -> void:
 	_draw_line()
 
 
-## The standing hint ("[R] Echar una siesta"), or "" for none.
-func hint(text: String) -> void:
+## The standing hint ("[R] Echar una siesta"), or "" for none. `passes`: one told for a while only.
+func hint(text: String, passes: bool = false) -> void:
+	_hint_passes = passes
 	if _hint == text:
 		return
 	_hint = text
@@ -211,7 +220,15 @@ func _draw_line() -> void:
 	if _note_left_s <= 0.0:
 		_line.text = _hint
 	# Eyes closed there is nothing to read but the three lines (el-domino: at the table, the line too).
-	_line_panel.visible = not _line.text.is_empty() and (not _title.visible or _eyes_open)
+	_line_panel.visible = _line_wanted()
+
+
+# lo-justo: a hint that stands as long as the place holds waits for the window over its strip to leave,
+# instead of landing under it on top of the player and the prompt; a line with its own time steps under.
+func _line_wanted() -> bool:
+	if _line.text.is_empty() or (_title.visible and not _eyes_open):
+		return false
+	return _note_left_s > 0.0 or _hint_passes or not _under_page
 
 
 func _centred(rect: Rect2, colour: Color) -> Label:

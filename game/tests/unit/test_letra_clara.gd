@@ -80,7 +80,8 @@ func test_the_rest_hint_steps_under_the_libreta_card_solo() -> void:
 	var overlay: RestOverlay = keeper.overlay
 	overlay.note("No se puede acostar aquí.", 5.0)
 	overlay._process(0.0)
-	assert_eq(overlay.line_rect(), RestOverlay.LINE_RECT, "on its strip with nothing over it")
+	assert_eq(overlay.line_rect().position.y, RestOverlay.LINE_RECT.position.y, "on its strip with nothing over it")
+	var on_its_strip: Rect2 = overlay.line_rect()
 	var card := (load("res://scenes/ui/libreta_card.tscn") as PackedScene).instantiate() as LibretaCard
 	hud.add_child(card)
 	card.show_page("Día 1 · Milla 0", "Son noventa millas.")
@@ -91,7 +92,7 @@ func test_the_rest_hint_steps_under_the_libreta_card_solo() -> void:
 	assert_gt(overlay.line_rect().position.y, card_rect.end.y, "under it")
 	card.clear()
 	overlay._process(0.0)
-	assert_eq(overlay.line_rect(), RestOverlay.LINE_RECT, "back up when the card leaves")
+	assert_eq(overlay.line_rect(), on_its_strip, "back up when the card leaves")
 	# el-sueno-que-paga: a line wide enough to reach the meters goes under them; the standing hints fit.
 	var meters: Rect2 = hud.meters.panel_rect()
 	overlay.note(keeper.note_text(RestKeeper.Note.NO_FIRE), 5.0)

@@ -60,7 +60,11 @@ func test_the_thin_rows_are_as_wide_as_their_words() -> void:
 	assert_eq(line.size, Vector2(HudStyle.text_px(strip.item_line.text) + 2.0 * InventoryStrip.WORDS_PAD, 10.0))
 	assert_eq(line.position.y, 318.0, "above the slots")
 	assert_almost_eq(line.get_center().x, 320.0, 1.0, "over the strip's middle")
-	assert_eq(hud.notice.panel.get_global_rect(), Rect2(120.0, 306.0, 400.0, 10.0))
+	# lo-justo: the notice is as wide as its words, in the middle of the view.
+	var notice: Rect2 = hud.notice.panel.get_global_rect()
+	assert_eq(notice.size, Vector2(HudStyle.text_px(hud.notice.shown_text()) + 2.0 * HudStyle.WORDS_PAD, 10.0))
+	assert_eq(notice.position.y, 306.0)
+	assert_almost_eq(notice.get_center().x, 320.0, 1.0)
 	var weight: Rect2 = strip.weight_panel.get_global_rect()
 	assert_eq(weight, Rect2(491.0, 339.0, HudStyle.text_px(strip.weight_label.text) + 2.0 * InventoryStrip.WORDS_PAD, 10.0), "past the last slot")
 
@@ -86,8 +90,8 @@ func test_prompt_lines_start_one_pixel_down_their_rows() -> void:
 	prompt.size = Vector2(160.0, 20.0)
 	prompt._set_lines(PackedStringArray(["[E] Construir Balsa", "Falta: Soga x3"]), [0.0, 8.0] as Array[float])
 	var labels: Array[Label] = prompt._labels
-	assert_eq(labels[0].position, Vector2(0.0, 1.0), "the first line 1 px down")
-	assert_eq(labels[1].position, Vector2(8.0, 11.0), "the second 1 px down its row")
+	assert_eq(labels[0].position, Vector2(InteractPrompt.PAD_PX, 1.0), "the first line 1 px down")
+	assert_eq(labels[1].position, Vector2(InteractPrompt.PAD_PX + 8.0, 11.0), "the second 1 px down its row")
 	for label: Label in labels:
 		assert_lte(label.position.y + label.size.y, 20.0, "inside the box")
 
