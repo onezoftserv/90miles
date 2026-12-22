@@ -211,6 +211,7 @@ func test_a_crab_by_the_snare_at_night_is_a_crab_at_dawn() -> void:
 	_night_then_dawn(keeper, tuning.trap_min_night_s + 1.0)
 	var caught: Array[WorldItem] = reef.pickups(CRAB_RAW)
 	assert_eq(caught.size(), 1, "one raw crab beside the snare")
+	assert_true(reef.session.run_record.has_flag(RunRecord.HUNTED_FLAG), "lo-vivido-cuenta: the run remembers it")
 	var crab: WorldItem = caught[0]
 	assert_eq(crab.count, 1)
 	assert_lt(crab.position.distance_to(trap.position), TILE, "beside it")
