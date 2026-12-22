@@ -321,4 +321,6 @@ func _refresh_role() -> void:
 	if _opening:
 		waiting.text = OPENING
 	_refresh_oficio()
-	(start_button if host_view else leave_button).grab_focus()
+	# dos-tocayos: a friend who just came in lands on their own trade, so one press more of the button
+	# that connected them does not take them out again.
+	(start_button if host_view else oficio_button if oficio_button.visible else leave_button).grab_focus()
