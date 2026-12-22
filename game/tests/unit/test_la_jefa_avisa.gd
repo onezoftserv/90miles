@@ -67,6 +67,20 @@ func test_her_pass_waits_out_a_squalls_blow() -> void:
 	assert_almost_eq(boss.time_s, 8.0 + tuning.squall_blow_s + tuning.min_gap_s, 0.001, "never in the squall's blow")
 
 
+func test_her_pass_waits_until_the_cutter_is_done() -> void:
+	var tuning := CrossingTuning.standard()
+	var cutter := CutterTuning.standard()
+	for sweep_s: float in [tuning.boss_pass_at_s - 2.0, tuning.boss_pass_at_s, tuning.boss_pass_at_s + 2.0]:
+		var plan := TigerPass.applied(CrossingPlan.create(120.0, [CrossingBeat.create(sweep_s, K.CUTTER, 0, CrossingBeat.Side.WEST)] as Array[RefCounted]), 25.0, tuning)
+		var closed_s: float = sweep_s + cutter.sweep_s + cutter.chase_s + cutter.after_s
+		assert_gte((plan.boss_beat as CrossingBeat).time_s - tuning.shark_lead_s, closed_s - 0.001, "her fin shows after the cutter's window")
+	var tail: Array[RefCounted] = [CrossingBeat.create(tuning.boss_pass_at_s, K.CUTTER, 0, CrossingBeat.Side.WEST), CrossingBeat.create(35.0, K.SQUALL_WARN), CrossingBeat.create(40.0, K.SQUALL)]
+	var both := CrossingPlan.create(120.0, tail)
+	assert_gte(TigerPass.time_s(both, tuning), both.squall_hit_s() + tuning.squall_blow_s, "past the cutter and the squall right behind it")
+	var in_port := TigerPass.applied(CrossingPlan.create(120.0, [CrossingBeat.create(tuning.boss_pass_at_s, K.CUTTER, 0, CrossingBeat.CUTTER_IN_PORT)] as Array[RefCounted]), 25.0, tuning)
+	assert_almost_eq((in_port.boss_beat as CrossingBeat).time_s, tuning.boss_pass_at_s, 0.001, "a cutter that stayed in port moves nothing")
+
+
 # --- At sea ---------------------------------------------------------------------------------------
 
 func _crossing_with_her(hit: float, integrity: float = 100.0) -> Crossing:

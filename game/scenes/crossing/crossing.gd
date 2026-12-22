@@ -1935,7 +1935,7 @@ func _cut_swimmers() -> void:
 			already.append(peer)
 			_cut[index] = already
 			if beat.kind == CrossingBeat.Kind.ROCK:
-				body.meters.harm(tuning.rock_cut_health, DeathCause.ROCK)
+				body.meters.harm(tuning.rock_cut_health, DeathCause.WATERSPOUT if beat.is_waterspout() else DeathCause.ROCK)
 				body.meters.set_status(DataEnums.Status.BLEEDING, true)
 			else:
 				body.meters.harm(tuning.debris_cut_health, DeathCause.DEBRIS)

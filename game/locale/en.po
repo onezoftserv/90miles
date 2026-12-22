@@ -496,11 +496,17 @@ msgstr "two"
 msgid "el ciclón"
 msgstr "the hurricane"
 
+msgid "el rayo"
+msgstr "the lightning"
+
 msgid "hambre"
 msgstr "hunger"
 
 msgid "la caída"
 msgstr "the fall"
+
+msgid "la tromba"
+msgstr "the waterspout"
 
 msgid "las piedras"
 msgstr "the rocks"

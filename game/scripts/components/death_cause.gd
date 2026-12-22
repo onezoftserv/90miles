@@ -29,7 +29,9 @@ const HURRICANE: StringName = &"hurricane"
 ## los-rayos: a lightning bolt that fell on a player out in the storm key's storm (survival-meters
 ## "The lightning's harm").
 const LIGHTNING: StringName = &"lightning"
-const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER, ROCK, DEBRIS, ROTTEN, POISON, FALL, HURRICANE, LIGHTNING]
+## letra-chica: a swimmer in the lane a waterspout came down in a crossing.
+const WATERSPOUT: StringName = &"waterspout"
+const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER, ROCK, DEBRIS, ROTTEN, POISON, FALL, HURRICANE, LIGHTNING, WATERSPOUT]
 const LABELS: Dictionary[StringName, String] = {
 	THIRST: "sed",
 	HUNGER: "hambre",
@@ -43,6 +45,7 @@ const LABELS: Dictionary[StringName, String] = {
 	FALL: "la caída",
 	HURRICANE: "el ciclón",
 	LIGHTNING: "el rayo",
+	WATERSPOUT: "la tromba",
 }
 
 
