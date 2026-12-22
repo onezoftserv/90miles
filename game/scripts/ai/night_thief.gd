@@ -233,8 +233,9 @@ func shoo(creature: Creature, by: Node2D) -> bool:
 		var left: int = count - body.inventory.add(id, count, creature.carried_uses(id), creature.carried_spoil(id))
 		if left > 0 and session != null:
 			var dropped := session.spawn_pickup(id, left, creature.position)
-			dropped.uses_left = creature.carried_uses(id)
-			dropped.spoil_left_s = creature.carried_spoil(id)
+			if dropped != null:
+				dropped.uses_left = creature.carried_uses(id)
+				dropped.spoil_left_s = creature.carried_spoil(id)
 	creature.carried.clear()
 	creature.interactable.enabled = false
 	creature.queue_free()

@@ -400,7 +400,6 @@ func loot_offset(piece: int) -> Vector2:
 	return Vector2.from_angle(turn + float(piece) * LOOT_TURN) * LOOT_THROW_PX
 
 
-# Host: the loot on the ground, the kill counted, the puff on every peer, and gone.
 ## Host: it takes `count` of `id` as they were: `uses` left and `spoil_left_s` of freshness, -1 for a
 ## fresh one. Call it only for what it really took.
 func carry(id: StringName, count: int, uses: int = -1, spoil_left_s: float = -1.0) -> void:
@@ -439,6 +438,7 @@ static func stack_of(inventory: Inventory, id: StringName) -> InventorySlot:
 	return InventorySlot.new()
 
 
+# Host: the loot on the ground, the kill counted, the puff on every peer, and gone.
 func _die() -> void:
 	slain = true
 	health_left = 0.0
@@ -458,8 +458,9 @@ func _die() -> void:
 		for id: StringName in carried:
 			if carried[id] > 0:
 				var dropped := session.spawn_pickup(id, carried[id], position + loot_offset(piece), 0.0, position)
-				dropped.uses_left = carried_uses(id)
-				dropped.spoil_left_s = carried_spoil(id)
+				if dropped != null:
+					dropped.uses_left = carried_uses(id)
+					dropped.spoil_left_s = carried_spoil(id)
 				piece += 1
 		carried.clear()
 		# coop-full-run: a counted kill is counted by every client too (its album).
