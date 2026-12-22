@@ -108,9 +108,10 @@ func _place_line() -> void:
 			var hud := node as RunHud
 			if hud == null or hud.session != own:
 				continue
+			var windows: Array[Rect2] = hud.panel_rects()
 			for i: int in 4:
 				var moved: bool = false
-				for blocker: Rect2 in hud.panel_rects():
+				for blocker: Rect2 in windows:
 					if blocker.intersects(rect) and blocker.position.y > HUD_ROWS_END_Y:
 						rect.position.y = blocker.end.y + LINE_GAP_PX
 						moved = true

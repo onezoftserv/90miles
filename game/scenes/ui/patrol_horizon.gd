@@ -102,14 +102,13 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 
 ## Places the marks for this frame.
 func tick() -> void:
+	var had: bool = not _rects.is_empty()
 	_rects.clear()
 	_hulls.clear()
 	_lit.clear()
 	_steps.clear()
 	_vigil.clear()
 	if not screen_shown and is_instance_valid(session) and not session.off_island(local_peer):
-		var windows: Array[Rect2] = []
-		windows.assign(avoid.call())
 		var phase: DataEnums.DayPhase = phase_source.call()
 		var viewer: PlayerBody = session.body(local_peer)
 		var eye: Vector2 = viewer.global_position if viewer != null else Vector2.ZERO
@@ -120,7 +119,7 @@ func tick() -> void:
 			var hull: bool = not boat.data.patrol.searchlight_phases.has(phase)
 			if LandingWarning.rowing_in(boat):
 				# patrol-sounds: the squad is rowing in; the chip marks the landing and counts its steps.
-				_rects.append(_place(LandingWarning.landing_px(boat.landing) - eye, windows))
+				_rects.append(_place(LandingWarning.landing_px(boat.landing) - eye))
 				_hulls.append(hull)
 				_lit.append(true)
 				_steps.append(LandingWarning.step_at(boat.dinghy_t, _cue_tuning().step_fractions))
@@ -131,12 +130,14 @@ func tick() -> void:
 			var view: PatrolView = boat.view()
 			if not view.valid:
 				continue
-			_rects.append(_place(view.start_px() - eye, windows))
+			_rects.append(_place(view.start_px() - eye))
 			_hulls.append(hull)
 			_lit.append(chip_lit(boat.route_t, boat.data.patrol.horizon_warning_s))
 			_steps.append(NOT_A_LANDING)
 			_vigil.append(maxi(boat.vigilance, 0))
-	queue_redraw()
+	# el-paso-parejo: with nothing on the band before or now there is nothing to draw again.
+	if had or not _rects.is_empty():
+		queue_redraw()
 
 
 ## How many marks show.
@@ -253,8 +254,10 @@ static func bearing_x(gap: Vector2) -> float:
 
 
 # The chip centred on the bearing's x at whole pixels, kept inside the band, then slid clear of the top
-# windows.
-func _place(gap: Vector2, windows: Array[Rect2]) -> Rect2:
+# windows (asked only when there is a chip to place).
+func _place(gap: Vector2) -> Rect2:
+	var windows: Array[Rect2] = []
+	windows.assign(avoid.call())
 	var left: float = clampf(roundf(bearing_x(gap) - CHIP_SIZE.x / 2.0), 0.0, BAND_WIDTH - CHIP_SIZE.x)
 	left = slide(left, windows)
 	return Rect2(Vector2(left, MARK_TOP_PX) + global_position, CHIP_SIZE)
