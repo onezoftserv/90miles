@@ -92,6 +92,9 @@ signal route_found(route_id: StringName)
 ## los-restos, every peer: the raft that came ashore on this island was taken apart by the landing;
 ## what was left of it lies on the site.
 signal raft_salvaged
+## el-que-vuelve, every peer: the party has landed on its next island and the dead players of `peers`
+## are alive again on it.
+signal friends_back(peers: Array[int])
 ## Every peer, anima: the dead player of `peer_id` did `act` (an Anima.Act) at `at`; `to` is where
 ## the threat warned of stands or where the nudged item lies now (session coordinates).
 signal anima_shown(peer_id: int, act: int, at: Vector2, to: Vector2)
@@ -1990,8 +1993,8 @@ func _is_from_host() -> bool:
 
 
 ## The arrivals of a message with every key a peer id and every value {health, energy} finite
-## numbers, with an optional landing `cell` (a Vector2i the host picked), or null when anything is
-## not (or there are too many).
+## numbers, with an optional landing `cell` (a Vector2i the host picked) and an optional `back` (true for
+## a dead player who lands alive, el-que-vuelve), or null when anything is not (or there are too many).
 static func checked_arrivals(arrivals: Dictionary) -> Variant:
 	if arrivals.size() > MAX_ARRIVALS:
 		return null
@@ -2012,6 +2015,11 @@ static func checked_arrivals(arrivals: Dictionary) -> Variant:
 			if not cell is Vector2i:
 				return null
 			kept["cell"] = cell
+		if (entry as Dictionary).has("back"):
+			var back: Variant = (entry as Dictionary)["back"]
+			if not back is bool:
+				return null
+			kept["back"] = back
 		clean[peer] = kept
 	return clean
 

@@ -412,6 +412,15 @@ func _on_died(fallen: PlayerBody) -> void:
 	_remember(fallen, cell, epitaph.id)
 
 
+## Host, el-que-vuelve: `count` of the dead come back with the party's landing, so the living put down as
+## many of the deaths they carry from this island or the way out of it.
+func friends_back(count: int) -> void:
+	for peer_id: int in _session.peer_ids():
+		var player := _session.body(peer_id)
+		if player != null and not player.meters.dead and Luto.put_down(player.meters, count, index, tuning):
+			_tell_luto(peer_id)
+
+
 ## The land cell `fallen` lies on, or NO_CELL at sea, in the water or off the island.
 func fell_cell(fallen: PlayerBody) -> Vector2i:
 	if fallen == null or fallen.left_island or fallen._departed():

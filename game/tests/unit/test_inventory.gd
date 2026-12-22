@@ -89,7 +89,7 @@ func test_a_remainder_that_does_not_fit_is_reported() -> void:
 	inventory.spend_use(0)
 	assert_eq(inventory.slots[0].count, 1, "one can is left in its slot")
 	assert_eq(inventory.count_id(&"caldero"), 0, "no slot for the empty can")
-	assert_signal_emitted_with_parameters(inventory, "overflowed", [&"caldero", 1])
+	assert_signal_emitted_with_parameters(inventory, "overflowed", [&"caldero", 1, -1, -1.0])
 
 
 func test_a_remainder_that_fits_is_not_reported() -> void:

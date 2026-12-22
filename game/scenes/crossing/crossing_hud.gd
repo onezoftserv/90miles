@@ -190,9 +190,7 @@ func _place(window: Control, rect: Rect2) -> void:
 ## The share of the crossing gone by, 0 to 1.
 func progress() -> float:
 	var crossing := get_parent() as Crossing
-	if crossing == null or crossing.plan == null or crossing.plan.length_s <= 0.0:
-		return 0.0
-	return clampf(crossing.elapsed_s / crossing.plan.length_s, 0.0, 1.0)
+	return crossing.progress() if crossing != null else 0.0
 
 
 ## Whether this crossing's HUD shows on this peer: the crossing runs and the viewer rides it.
