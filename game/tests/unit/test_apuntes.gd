@@ -256,6 +256,8 @@ func test_solo_the_libreta_page_lists_the_notes_and_a_press_chooses() -> void:
 	var buttons: Array[Button] = page.apunte_buttons()
 	assert_eq(buttons.size(), 1)
 	assert_eq(buttons[0].text, "✓ Cangrejo: %s" % table.row_for(CRAB).perk_es, "in use, with what it gives")
+	var line := page.find_child("Lines", true, false).get_child(0) as Label
+	assert_eq(buttons[0].get_theme_font_size(&"font_size"), 8, "as big as the lines, not twice as big")
 	buttons[0].pressed.emit()
 	assert_false(keeper.apuntes.is_in_use(CRAB), "a press takes it out of use")
 	assert_eq(page.apunte_buttons()[0].text, "· Cangrejo: %s" % table.row_for(CRAB).perk_es)

@@ -841,6 +841,11 @@ func refresh_objective(locale: String) -> void:
 	objective_row.show_line(line)
 
 
+## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
+func way_out_lines() -> PackedStringArray:
+	return WayOut.lines(session, local_peer, objective_layout(), _text, CoopSession.locale_of(session))
+
+
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
 ## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
 ## note covers it (`paper_over_rows`) or a screen is over the run.
