@@ -98,6 +98,10 @@ func test_the_painter_leaves_the_land_and_draws_six_berths_on_the_flat() -> void
 		assert_eq(painted["land_count"], plain["land_count"])
 		var sites: Array[Vector2i] = painted["sites"]
 		assert_eq(sites.size(), YachtFlatPainter.BERTHS, "seed %d: six berths" % seed_value)
+		var land := grid.filled(0)
+		for i: int in after.size():
+			land[i] = 0 if TerrainQuery.is_water(after[i] as DataEnums.Terrain) else 1
+		assert_eq(grid.chebyshev_from(land)[grid.index_of(sites[0])], 6, "seed %d: one can be read from the shore" % seed_value)
 		for k: int in sites.size():
 			assert_eq(after[grid.index_of(sites[k])], T.SHALLOWS, "seed %d: a berth on the flat" % seed_value)
 			for j: int in k:

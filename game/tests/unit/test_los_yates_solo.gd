@@ -177,7 +177,7 @@ func test_three_dives_alone_open_three_and_the_sand_takes_the_rest() -> void:
 	assert_eq((keeper.get_node(NodePath(SunkenVaults.LOOK_PREFIX + "yate_velas")) as SunkenVaultLook).frame, 12, "drawn under the sand")
 
 
-func test_el_tigre_is_posted_over_the_yachts() -> void:
+func test_el_tigre_circles_the_yachts() -> void:
 	ChainVariants.pin(CHAIN, YATES)
 	var chain := GameState.content.get_entry(&"chains", CHAIN) as ChainData
 	var island: GeneratedIsland = IslandSource.reef_island(chain, TIGER_ISLAND, RUN_SEED, GameState.content)
@@ -198,17 +198,23 @@ func test_el_tigre_is_posted_over_the_yachts() -> void:
 	var tiger: Creature = keeper.guard
 	tiger.set_physics_process(false)
 	assert_eq(tiger.data.id, &"el_tigre")
-	assert_eq(tiger.nest, keeper.middle())
+	assert_eq(tiger.beat.size(), 6, "the six yachts are her beat")
 	for k: int in keeper.ids.size():
-		var off: Vector2 = (keeper.spot(k) - keeper.middle()).abs() / CreatureNav.TILE
-		assert_lte(maxf(off.x, off.y), tiger.home_range_tiles, "%s is on her round" % keeper.ids[k])
-	# Two minutes alone: she comes to the yachts and stays round them.
-	tiger.position = keeper.middle() + Vector2(0.0, 2.0 * CreatureNav.TILE) if island.built.terrain.terrain_at(CreatureNav.cell_of(keeper.middle() + Vector2(0.0, 2.0 * CreatureNav.TILE))) == DataEnums.Terrain.SHALLOWS else keeper.spot(0)
+		assert_true(tiger.beat.has(keeper.spot(k)), "%s is on it" % keeper.ids[k])
+	# The lone player stands at the landing: nobody swims.
+	session.body(1).global_position = IslandLayout.cell_center(island.built.coop_spawns[0])
+	session.body(1).set_physics_process(false)
+	tiger.position = keeper.spot(0)
 	var near: Dictionary[int, bool] = {}
-	for i: int in 2400:
+	var farthest: float = 0.0
+	for i: int in 1200:
 		tiger.advance(STEP_S)
+		var nearest: float = INF
 		for k: int in keeper.ids.size():
-			if tiger.position.distance_to(keeper.spot(k)) <= 5.0 * CreatureNav.TILE:
+			var d: float = tiger.position.distance_to(keeper.spot(k)) / CreatureNav.TILE
+			nearest = minf(nearest, d)
+			if d <= 1.5:
 				near[k] = true
-	assert_gte(near.size(), 5, "in four minutes she passes nearly every one (%d)" % near.size())
-	assert_lte(tiger.position.distance_to(keeper.middle()), (tiger.home_range_tiles * 1.5 + 2.0) * CreatureNav.TILE, "and never goes off")
+		farthest = maxf(farthest, nearest)
+	assert_eq(near.size(), 6, "in two minutes she has swum over every yacht")
+	assert_lte(farthest, 16.0, "and never left them")

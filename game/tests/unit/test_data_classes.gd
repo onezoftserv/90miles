@@ -33,12 +33,13 @@ const ITEM_SUBCLASSES: Array[StringName] = [&"KeepsakeData", &"TextData"]
 ## Re-pinned 2026-12-15 (la-cama): BedData, a POI's bed.
 ## Re-pinned 2026-12-15 (la-onda-corta): RadioData, a POI's radio.
 ## Re-pinned 2026-12-22 (los-que-se-quedan): StayData, a POI's chair to stay at.
+## Re-pinned 2026-12-22 (los-yates): SunkenVaultData, a POI that is a vault under water.
 const PART_CLASSES: Array[StringName] = [
 	&"BedData", &"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChainVariantData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
 	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GeneratorData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
 	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"PryData", &"QuestData",
-	&"QuestStepData", &"RadioData", &"SpawnEntryData", &"StayData", &"StirData", &"TextEntryData",
+	&"QuestStepData", &"RadioData", &"SpawnEntryData", &"StayData", &"StirData", &"SunkenVaultData", &"TextEntryData",
 ]
 ## Scripts in DATA_DIR that are not data model classes: the two bases and the enum holder.
 const SUPPORT_CLASSES: Array[StringName] = [&"ContentData", &"DataEnums", &"DataPart"]

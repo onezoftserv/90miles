@@ -13,6 +13,8 @@ extends CreatureBrain
 ## and a home range (`prowl_tiles`: its patrol goals are drawn round its post).
 ## la-nevera-a-la-deriva: a home range of the creature's own, given by the set piece that spawned it
 ## (the floating cooler's sharks), takes the data's place (`Creature.prowl_range`).
+## los-yates: with a beat of its own (`Creature.beat`: El Tigre over the sunk yachts) its patrol goals are
+## those places in turn.
 
 enum State {
 	PATROL,
@@ -52,6 +54,8 @@ var strikes: int = 0
 var _angle: float = 0.0
 var _patrol_goal: Vector2 = Vector2.ZERO
 var _has_goal: bool = false
+# los-yates: the place of its beat it swims to next.
+var _beat_at: int = 0
 # la-desembocadura: until this clock reading a noise keeps it off everyone; where it swims away from.
 var _scared_until: float = -INF
 var _away_from: Vector2 = Vector2.ZERO
@@ -305,7 +309,14 @@ func _reachable(creature: Creature, world: CreatureWorld, body: PlayerBody, limi
 # la-desembocadura: with a home range (`prowl_range`), the goals are drawn round its post (`nest`)
 # within that range, and only where it can swim, so it keeps to its river; otherwise round where it
 # swims, as ever.
+# los-yates: with a `beat`, the next of its places it can swim to, and no draw is made.
 func _choose_goal(creature: Creature, world: CreatureWorld, grid: AStarGrid2D) -> bool:
+	for i: int in creature.beat.size():
+		var stop: Vector2 = creature.beat[_beat_at % creature.beat.size()]
+		_beat_at += 1
+		if CreatureNav.is_open(grid, CreatureNav.cell_of(stop)) and _swims_to(creature, world, CreatureNav.cell_of(stop)):
+			_patrol_goal = stop
+			return true
 	var here := CreatureNav.cell_of(creature.position)
 	var reach: int = PATROL_RANGE_TILES
 	var home: bool = creature.prowl_range() > 0.0

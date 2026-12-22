@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: The yacht flat's painter
-The painter of layout rule `YACHT_FLAT` SHALL paint the reef painter's ground and then lay one flat of shallows off the island's long north or south coast: the water within 18 columns of the flat's middle and 13 cells of the land (one less a column past the eleventh), at least 4 cells from the grid's edge, the middle lying 8 cells from the land and at least 28 columns from the middle of the lee beach. Only deep water becomes shallows: the land, its count and every distance to water are the reef painter's. It SHALL mark six berths on the flat, each 6 to 10 cells from the land and at least 6 tiles from every other, and an attempt with no such coast or no room for six paints nothing and fails. A POI whose placement is `BERTH` stands on one of the berths the painter marked, and nowhere else. The party's size changes nothing.
+The painter of layout rule `YACHT_FLAT` SHALL paint the reef painter's ground and then lay one flat of shallows off the island's long north or south coast: the water within 18 columns of the flat's middle and 13 cells of the land (one less a column past the eleventh), at least 4 cells from the grid's edge, the middle lying 8 cells from the land and at least 28 columns from the middle of the lee beach. Only deep water becomes shallows: the land, its count and every distance to water are the reef painter's. It SHALL mark six berths on the flat, each 6 to 10 cells from the land, the first at 6, and at least 6 tiles from every other, and an attempt with no such coast or no room for six paints nothing and fails. A POI whose placement is `BERTH` stands on one of the berths the painter marked, and nowhere else. The party's size changes nothing.
 
 #### Scenario: Only the sea changes
 - **GIVEN** the same dice handed to the reef painter and to the yacht flat's painter
@@ -29,7 +29,7 @@ The shipwreck reef SHALL list the variant `yates` (weight 0.5 against the freigh
 - **THEN** the club's shed stands with its tarp, hardwood and rope, and no surfboard lies ashore
 
 ### Requirement: The six yachts
-Each yacht SHALL be a standing POI that is a vault under water, holding: *Miss Hialeah* a surfboard; *Dulce Vida* 3 cans of food, a sugar and 2 beers; *Segunda Hipoteca* 8 nails, 2 resin and pliers; *Viento Prestao* a tarp, 2 rope and 2 cloth; *Pulmón Libre* fins and a wetsuit scrap; *Cero Impuestos* binoculars, 2 flares and a bottle of rum. Its goods are seen from outside: a player who comes within 7.5 tiles of a shut yacht reads what it holds, once a stay each, nearest first and one note at a time, after one note that says how a yacht is opened and that the bank takes three. Nothing is read once no more may be opened.
+Each yacht SHALL be a standing POI that is a vault under water, holding: *Miss Hialeah* a surfboard; *Dulce Vida* 3 cans of food, a sugar and 2 beers; *Segunda Hipoteca* 8 nails, 2 resin and pliers; *Viento Prestao* a tarp, 2 rope and 2 cloth; *Pulmón Libre* fins and a wetsuit scrap; *Cero Impuestos* binoculars, 2 flares and a bottle of rum. Its goods are seen from outside: a player who comes within 9 tiles of a shut yacht reads what it holds, once a stay each, nearest first and one note at a time, after one note that says how a yacht is opened and that the bank takes three. Nothing is read once no more may be opened.
 
 #### Scenario: Read from the shore
 - **GIVEN** one offline player standing on the dry ground nearest a yacht 6 tiles out

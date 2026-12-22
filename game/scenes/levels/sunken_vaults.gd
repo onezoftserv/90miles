@@ -10,8 +10,8 @@ extends Node2D
 ##   sand slides over the rest (BURIED) and nobody opens those. A lone player makes all three dives.
 ## - Every peer: each hull drawn as it stands (SunkenVaultLook), the counts told on the notice, and once
 ##   a stay this peer's player reads how it is done and what each shut yacht shows from outside.
-## - Host: the island's El Tigre is posted at the middle of the hulls with a home range that covers them
-##   all (Creature.home_range_tiles), so she circles the yachts and not the whole key.
+## - Host: the island's El Tigre is given the hulls as her beat (Creature.beat), in order round their
+##   middle, so she circles the yachts and not the whole key.
 ## A joiner hears the states with the join state, told as no news. Solo has no client: nothing is sent.
 ##
 ## Borrowed (design.md "Reference games"): Brogue CE's item libraries (every prize in sight, one taken
@@ -28,13 +28,11 @@ const NAME: StringName = &"SunkenVaults"
 const LOOK_PREFIX: String = "Yate_"
 const HOST_ID: int = CoopSession.HOST_ID
 const TILE: float = 16.0
-## A player this near a shut hull (tiles) reads what it shows; the flat lies 6 tiles out at its nearest,
-## so the nearest yachts are read from the shore.
-const PEEK_TILES: float = 7.5
+## A player this near a shut hull (tiles) reads what it shows. The painter lays one yacht 6 cells off the
+## land, which is 8.5 tiles at the most slanted, so there is always one to read from the shore.
+const PEEK_TILES: float = 9.0
 ## Seconds between two notes this keeper shows, so one is read before the next covers it.
 const NOTE_GAP_S: float = 4.5
-## El Tigre's home range goes this far (tiles) past the farthest hull.
-const CIRCLE_PAST_TILES: float = 4.0
 ## HUD lines (HudText.lines).
 const HOW_LINE: StringName = &"yates_como"
 const OPENED_LINE: StringName = &"yates_abierto"
@@ -315,24 +313,24 @@ func middle() -> Vector2:
 	return total / maxf(1.0, float(ids.size()))
 
 
-## The home range (tiles) that covers every hull from the middle.
-func circle_tiles() -> float:
-	var far: float = 0.0
+## The hulls' places in order round their middle: El Tigre's beat.
+func beat() -> PackedVector2Array:
+	var centre: Vector2 = middle()
+	var stops: Array[Vector2] = []
 	for k: int in ids.size():
-		var off: Vector2 = (spot(k) - middle()).abs()
-		far = maxf(far, maxf(off.x, off.y))
-	return ceilf(far / TILE) + CIRCLE_PAST_TILES
+		stops.append(spot(k))
+	stops.sort_custom(func(a: Vector2, b: Vector2) -> bool: return (a - centre).angle() < (b - centre).angle())
+	return PackedVector2Array(stops)
 
 
-## Host: the island's El Tigre, spawned by her own rule, is posted at the middle of the hulls with a home
-## range over them all. Nothing on a client, without a spawner or on an island she is not on.
+## Host: the island's El Tigre, spawned by her own rule, takes the hulls as her beat (Creature.beat).
+## Nothing on a client, without a spawner or on an island she is not on.
 func post_guard(spawner: CreatureSpawner) -> void:
 	if not is_instance_valid(spawner) or not _is_host() or (_session != null and not is_inside_tree()):
 		return
 	for creature: Creature in spawner.creatures():
 		if creature.data != null and creature.data.behavior == CreatureData.Behavior.TIGER_HUNT:
-			creature.nest = middle()
-			creature.home_range_tiles = circle_tiles()
+			creature.beat = beat()
 			guard = creature
 			return
 

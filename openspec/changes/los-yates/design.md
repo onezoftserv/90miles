@@ -32,7 +32,7 @@
 
 1. **The middle:** a cell 8 from the nearest land, with that land straight north or south of it, at least 28 columns from the lee beach's middle; one draw of the land dice.
 2. **The flat:** the water joined to it within 18 columns and 13 cells of the land (tapering past 11 columns), 4 cells clear of the grid's edge. Its deep cells become shallows; nothing else changes, so the land count and every distance to water hold.
-3. **The berths:** six cells of it, 6–10 from the land, within 14 columns, 6 apart; a round that jams is drawn again, twelve at most.
+3. **The berths:** six cells of it, 6–10 from the land (the first at 6), within 14 columns, 6 apart; a round that jams is drawn again, twelve at most.
 
 The berths leave the painter as `sites`, and a new placement, `BERTH`, reads them: the POI dice deal which yacht takes which. **Rejected:** `OFFSHORE` at a set distance (one or two rows only, and six POIs drawn blind on them jam often); scour pockets of deep water under the hulls (a shark, the floating cooler or the fishing boat could be put in one). Why 28 columns: El Tigre hears a launch from 14 tiles, so the raft's beach is never inside her round of the yachts.
 
@@ -46,7 +46,7 @@ The berths leave the painter as `sites`, and a new placement, `BERTH`, reads the
 
 ### D4. The choice is made knowing
 
-Each hull shows its goods on deck (the board, the crate, the toolbox, the furled sail, the tanks, the flares), and coming within 7.5 tiles of a shut yacht reads one line saying what it holds, once a stay each. The nearest berths are 6 tiles out, so some are read from dry sand. The first line of all says how it is done and that the bank takes three.
+Each hull shows its goods on deck (the board, the crate, the toolbox, the furled sail, the tanks, the flares), and coming within 9 tiles of a shut yacht reads one line saying what it holds, once a stay each. The first berth is always drawn 6 cells from the land, so at least one yacht is read from dry ground. The first line of all says how it is done and that the bank takes three.
 
 ### D5. What each holds
 
@@ -56,9 +56,9 @@ No doc lists the goods but the surfboard. Each yacht answers one need a party ha
 
 The POI table says an empty raft may wash up "20% each on every ... yacht variant; never on the freighter (its raft is Ramón's son's)". The son's raft is where Ramón's photo first lies, and dropping it would leave his quest to a 20% roll on one run in nine, so it stays on both variants and the empty raft on neither, by the same "never both" rule. The watch of Yunior's uncle lies by it here.
 
-### D7. El Tigre is posted, not spawned
+### D7. El Tigre is given a beat, not spawned
 
-Her own rule spawns her; the keeper then gives her the middle of the hulls as her post and a home range of the farthest hull plus 4 tiles, after the spawner has begun, as the floating cooler's sharks are posted. Driven off, she comes back to the yachts. With the flat far from the raft's beach, a launch from it is seldom rammed on this variant: she has something to guard.
+Her own rule spawns her; once the spawner has begun, the keeper gives her the six hulls as her beat (`Creature.beat`: the places a patrolling shark swims to in turn), in order round their middle. The round is about 60 tiles, some 25 s at her speed, so its gap can be read and timed. Driven off, she comes back to it. **Rejected:** a home range round the yachts, as the floating cooler's sharks have: the first engine run showed her over only three of the six in four minutes, because a square wide enough for all six is mostly open sea. With the flat far from the raft's beach, a launch from it is seldom rammed on this variant: she has something to guard.
 
 ### D8. The club's shed
 

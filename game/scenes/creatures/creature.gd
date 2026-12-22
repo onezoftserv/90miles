@@ -32,6 +32,9 @@ var nest: Vector2 = Vector2.ZERO
 ## own round `nest`, in tiles, given by the set piece that spawned it (the floating cooler's sharks);
 ## 0 keeps its data's (`prowl_tiles`). Read through `prowl_range`.
 var home_range_tiles: float = 0.0
+## los-yates (creatures-ai "El Tigre circles the yachts"), host: the places it swims round while it hunts
+## nobody, in order and over again (the yachts), given by whoever posts it; empty: its goals are drawn.
+var beat: PackedVector2Array = PackedVector2Array()
 ## Synced: where it faces, and the brain's state.
 var facing: Vector2 = Vector2.DOWN
 var state_id: int = 0

@@ -21,6 +21,7 @@ const TAPER_FROM: int = 11
 ## A berth lies this far from the land (cells): past the reef's own ring of shallows (5), so a yacht is
 ## always out on the flat, and never at its outer edge.
 const BERTH_FROM_LAND: Vector2i = Vector2i(6, 10)
+## The first berth drawn lies at BERTH_FROM_LAND.x, so one yacht can always be read from dry ground.
 ## A berth lies within this many columns of the middle.
 const BERTH_HALF: int = 14
 ## Two berths lie at least this many tiles apart (straight line).
@@ -137,12 +138,16 @@ static func _berths(grid: IslandGrid, flat: PackedInt32Array, to_land: PackedInt
 	for i: int in flat.size():
 		if flat[i] != 0 and to_land[i] >= BERTH_FROM_LAND.x and to_land[i] <= BERTH_FROM_LAND.y and absi(grid.cell_of(i).x - middle.x) <= BERTH_HALF:
 			room.append(grid.cell_of(i))
+	var near: Array[Vector2i] = room.filter(func(cell: Vector2i) -> bool: return to_land[grid.index_of(cell)] == BERTH_FROM_LAND.x)
 	var picked: Array[Vector2i] = []
+	if near.is_empty():
+		return picked
 	for attempt: int in BERTH_ROUNDS:
 		picked = []
 		var pool: Array[Vector2i] = room.duplicate()
 		while picked.size() < BERTHS and not pool.is_empty():
-			var cell: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
+			var from: Array[Vector2i] = near if picked.is_empty() else pool
+			var cell: Vector2i = from[rng.randi_range(0, from.size() - 1)]
 			picked.append(cell)
 			pool = pool.filter(func(other: Vector2i) -> bool: return (other - cell).length_squared() >= BERTH_APART * BERTH_APART)
 		if picked.size() == BERTHS:

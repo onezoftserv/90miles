@@ -10,7 +10,7 @@
 
 - [ ] 2.1 `SunkenVaultData`, the six `yate_*.tres`, `ContentValidator.check_sunken_vault`, `test_item_sources`
 - [ ] 2.2 `SunkenVaults` and its lines; `test_los_yates.gd` and `test_los_yates_solo.gd`: three dives open three and bury three, a short dive opens nothing, four divers open three, what does not fit floats up, the notes from the shore
-- [ ] 2.3 El Tigre posted over the yachts
+- [ ] 2.3 El Tigre's beat over the yachts
 - [ ] 2.4 `test_los_yates_net.gd`: a client's dive, the same states on both, a joiner
 
 ## 3. Art
