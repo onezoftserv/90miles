@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The places of the wild at a person's size
-Every place and thing found on an island that is not a building SHALL be drawn as big as it is beside a person of 16×28: the almendrón over three people long; the billboard as wide as four people lying down; the billboard, the antenna and the dead light nearly three people tall or more; the bus stop, the generator, the comité's porch, the wedding's arch, the radio's cave and the wells' frames tall enough to stand under or behind; the wells' curbs up to the waist; the pool, the quarry, the hideout and the rock pools wide enough to hold people. The bird colony SHALL stay as low as a person's chest, because somebody lives behind it. The pictures SHALL be own work painted by one script (`tools/art/monte.py`) that writes the same bytes on every run, in the master palette, each with its own closed dark outline. No picture SHALL move the cells a place blocks, the point it is used from, its reach, its loot or its shade. Drawing only: the simulation reads none of it, and with exactly 1 player nothing differs.
+Every place and thing found on an island that is not a building SHALL be drawn as big as it is beside a person of 16×28: the almendrón over three people long; the billboard as wide as four people lying down; the billboard, the antenna and the dead light nearly three people tall or more; the bus stop, the generator, the comité's porch, the wedding's arch, the radio's cave and the wells' frames tall enough to stand under or behind; the wells' curbs up to the waist; the pool, the quarry, the hideout and the rock pools wide enough to hold people. The bird colony SHALL stay as low as a person's chest, because somebody lives behind it. The pictures SHALL be own work painted by one script (`tools/art/monte.py`) that writes the same bytes on every run, in the master palette. What stands SHALL have its own closed dark outline; what lies in the ground (the pool, the quarry's pit, the rock pools, the turtle's nest) SHALL have none, and ends where the ground begins. No picture SHALL move the cells a place blocks, the point it is used from, its reach, its loot or its shade. Drawing only: the simulation reads none of it, and with exactly 1 player nothing differs.
 
 #### Scenario: Beside a person
 - **GIVEN** the tracked sheets of these places
@@ -12,6 +12,11 @@ Every place and thing found on an island that is not a building SHALL be drawn a
 - **GIVEN** one offline player at the hotel's pool
 - **WHEN** they stand where water was drawn before the picture changed
 - **THEN** they can draw it, and no cell round the pool blocks that did not
+
+#### Scenario: A hole in the ground
+- **GIVEN** the tracked pictures of the pool, the pit, the rock pools and the turtle's nest
+- **WHEN** the pixels on their edge are read
+- **THEN** no closed dark line runs round any of them
 
 #### Scenario: The script is the source
 - **GIVEN** the tracked hand sources of these pictures
@@ -50,12 +55,12 @@ The almendrón SHALL have a picture for each step of its care: beached, a rusted
 - **THEN** the deck they walk on is the 64×32 it was, inside the car's picture, and the sea covers the car below its water row
 
 ### Requirement: What lies behind a big picture shows
-A picture that turns see-through round whoever stands behind it SHALL do the same round a sign, a chest, a box of dominoes and a heavy find, and round what lies on its own row inside its width, each through a hole no bigger than the thing needs. A lower picture that still hides the ground behind it (24 to 40 px tall) SHALL open round loose items and those same things only, never round a person, who shows over it. The beached car SHALL turn see-through as the places do. Each peer reads its own screen, nothing hidden from a peer opens a circle, and it changes nothing of play.
+A picture that turns see-through round whoever stands behind it SHALL do the same round a sign, a chest, a box of dominoes and a heavy find, and round what lies on its own row inside its width. The hole SHALL be cut on the pixel grid in two hard steps, with no fade: three tenths of the picture left inside, and a closed edge of one pixel in the outline's tone where the picture is, one edge for holes that meet. Round a find it SHALL be no bigger than the find's own picture and its edge. What is concealed SHALL open nothing. A lower picture that still hides the ground behind it (24 to 40 px tall) SHALL open round loose items and those same things only, never round a person, who shows over it. The beached car SHALL turn see-through as the places do. Each peer reads its own screen, nothing hidden from a peer opens a circle, and it changes nothing of play.
 
 #### Scenario: The bus stop's sign, solo
 - **GIVEN** one offline player and a sign one cell behind the bus stop
 - **WHEN** the island is drawn
-- **THEN** the sign is among the points the bus stop is opened for
+- **THEN** the bus stop is opened round the sign, by a hole as big as the sign's picture and one pixel more on each side
 
 #### Scenario: Somebody behind the bird colony
 - **GIVEN** a person and a loose egg behind the bird colony
@@ -84,3 +89,16 @@ The fishing village's standing pieces SHALL be drawn by own-work art in the mast
 - **GIVEN** island 2 drawing the standard coast cay
 - **WHEN** it is drawn
 - **THEN** the watch post is drawn over its block and no fishermen's house stands
+
+### Requirement: Nobody is lost behind a tree
+A piece higher than its cell SHALL be sorted by its foot with the players, and SHALL be drawn nearly clear in a circle around the feet of every player, creature, person, companion, loose item and structure that stands behind it, on this peer's own screen. The circle SHALL be cut on the pixel grid in the two hard steps of "What lies behind a big picture shows": what is left of the piece inside, and a closed edge of one pixel in the outline's tone. A creature this peer is not shown SHALL open no circle. A solo player always sees their own body.
+
+#### Scenario: A solo player behind a tree
+- **GIVEN** one offline player one cell north of a mangrove
+- **WHEN** the island is drawn
+- **THEN** the player's feet are among the points the wood is opened for
+
+#### Scenario: A hidden thing stays hidden
+- **GIVEN** a creature whose look is not shown to this peer, behind a tree
+- **WHEN** the island is drawn
+- **THEN** no circle opens there
