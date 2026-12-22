@@ -270,3 +270,26 @@ func test_a_hurricane_that_passed_does_not_come_again() -> void:
 		var storm := HurricaneKeeper.of(_shell.session)
 		assert_false(storm.sea_closed(), "time %d" % again)
 		assert_true(_shell.session.run_record.has_flag(HurricaneKeeper.PASSED_FLAG))
+
+
+# 9: the friend's part, put on the one body there is here.
+func test_coming_back_to_the_party_keeps_the_downed_seconds_bought() -> void:
+	_shell.settings.name_asked = true
+	_shell.settings.save()
+	_shell.show_title()
+	_shell.start_host()
+	assert_true(_shell.session.begin_run())
+	var saving := _keeper() as PartySaveKeeper
+	var body := _body()
+	var bonus: float = body.meters.downed_bonus_s
+	body.boost_downed_s = 10.0
+	var id: String = _shell.session.player_id_of(1)
+	saving._arrival["players"][id] = saving._row(body)
+	body.boost_downed_s = 0.0
+	saving._away[id] = true
+	saving._resumed = true
+	saving._on_player_spawned(1, body)
+	# The one body there is here was watched already.
+	assert_engine_error("already connected")
+	assert_engine_error("already connected")
+	assert_eq(body.meters.downed_bonus_s, bonus + 10.0)

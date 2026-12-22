@@ -196,6 +196,8 @@ func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 	var row: Dictionary = _arrival["players"][id]
 	travel.session.note_returned(peer_id)
 	RunSnapshot.put_own(travel, row["state"], body)
+	# seguir-sin-perder: the downed seconds they bought are back: the meters' bonus is worked out again.
+	Experiencia.apply_to(body)
 	RunSnapshot.meet_again(travel, row["key"], body.get_instance_id())
 	_meet_book(row["key"], peer_id)
 	_lay_at_feet(_fill_bag(row["bag"], body), body)
