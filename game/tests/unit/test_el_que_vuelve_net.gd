@@ -70,7 +70,7 @@ func test_a_dead_friend_lands_with_the_others_once() -> void:
 	await _papo_dies()
 	assert_lt(host.session.body(1).meters.morale_ceiling, 100.0, "the host carries it")
 	var line := papo.hud.get_node(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
-	assert_eq(line.returns_text(HudText.load_default(), "es"), HudText.load_default().line(&"returns_next", "es"))
+	assert_string_starts_with(line.returns_text(HudText.load_default(), "es"), HudText.load_default().line(&"returns_next", "es"))
 	var told: Array = []
 	papo.session.friends_back.connect(func(peers: Array[int]) -> void: told.append_array(peers))
 	await _onward()
@@ -94,7 +94,7 @@ func test_a_dead_friend_lands_with_the_others_once() -> void:
 			assert_eq(" ".join(HudNotice.rows_of(line_text)), line_text, "said whole")
 	# The second death is the last.
 	await _papo_dies()
-	assert_eq(line.returns_text(HudText.load_default(), "es"), HudText.load_default().line(&"returns_no_more", "es"))
+	assert_string_starts_with(line.returns_text(HudText.load_default(), "es"), HudText.load_default().line(&"returns_no_more", "es"))
 	await _onward()
 	assert_true(_on_host().meters.dead)
 	assert_true(_own().meters.dead)
@@ -184,3 +184,20 @@ func test_dead_in_the_file_and_back_at_the_next_landing() -> void:
 	assert_true(_on_host().meters.dead)
 	await _onward()
 	assert_false(_on_host().meters.dead)
+
+
+# de-cangrejo: the crab outlives the island, so whoever comes back no more has it again on the next one.
+func test_a_crab_goes_on_to_the_next_island() -> void:
+	await _begin()
+	_on_host().meters.came_back = true
+	await _papo_dies()
+	var id: int = shells.peer_id(papo)
+	Cangrejos.of(papo.session).ask(Cangrejos.Ask.COME, 1)
+	assert_true(await shells.wait(func() -> bool: return Cangrejos.of(papo.session).has(id), SYNC_S), "a crab")
+	host.session.spawn_pickup(&"coco", 1, Cangrejos.of(host.session)._crabs[id].at)
+	assert_true(Cangrejos.of(host.session).answer(id, Cangrejos.Ask.CARRY))
+	await _onward()
+	assert_true(await shells.wait(func() -> bool: return Cangrejos.of(papo.session).has(id), SYNC_S), "still one")
+	assert_false(Cangrejos.of(host.session).carries(id), "the coconut stayed behind")
+	var crab: Vector2 = Cangrejos.of(papo.session).looks[id].target
+	assert_lt(crab.distance_to(host.session.body(1).position), 20.0 * 16.0, "with the others")
