@@ -102,6 +102,10 @@ var identity: PlayerIdentity = PlayerIdentity.create()
 var identity_stored: bool = false
 # guardado-entero: the file as it was read, for what this build does not know in it.
 var _read_file: ConfigFile = null
+# dos-ventanas: this copy's own options as last read or saved, and which save that was.
+var _base: ConfigFile = null
+var _stamp: String = ""
+var _apart: bool = false
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -109,6 +113,13 @@ func _init(file_path: String = DEFAULT_PATH) -> void:
 
 
 static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
+	SafeConfig.hold(file_path)
+	var settings := _load(file_path)
+	SafeConfig.let_go(file_path)
+	return settings
+
+
+static func _load(file_path: String) -> GameSettings:
 	var settings := GameSettings.new(file_path)
 	var config := SafeConfig.open(file_path, _is_ours)
 	if config == null:
@@ -192,6 +203,8 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 		settings.public_address = public_value
 	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
 	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
+	settings._base = settings._to_config()
+	settings._stamp = SafeConfig.stamp(file_path, _is_ours)
 	return settings
 
 
@@ -208,7 +221,27 @@ static func _is_ours(config: ConfigFile) -> bool:
 	return not config.get_sections().is_empty()
 
 
+## Saves the settings. An option another copy of the game changed since, and this one did not, keeps the
+## other's value (dos-ventanas).
 func save() -> Error:
+	SafeConfig.hold(path)
+	var mine := _to_config()
+	var out: ConfigFile = mine
+	if _base != null and (_apart or SafeConfig.stamp(path, _is_ours) != _stamp):
+		_apart = true
+		var theirs := SafeConfig.current(path, _is_ours)
+		if theirs != null:
+			out = SafeConfig.merged(mine, _base, theirs)
+	var saved := SafeConfig.save(out, path, _is_ours, "%d-%d" % [OS.get_process_id(), get_instance_id()])
+	if saved == OK:
+		identity_stored = true
+		_base = mine
+		_stamp = SafeConfig.stamp(path, _is_ours)
+	SafeConfig.let_go(path)
+	return saved
+
+
+func _to_config() -> ConfigFile:
 	var config := ConfigFile.new()
 	config.set_value("player", "name", player_name)
 	config.set_value("player", "id", identity.id)
@@ -240,10 +273,7 @@ func save() -> Error:
 	for action: StringName in pads:
 		config.set_value("pad", action, pads[action])
 	SafeConfig.keep_unknown(_read_file, config, ["keys", "pad"])
-	var saved := SafeConfig.save(config, path, _is_ours)
-	if saved == OK:
-		identity_stored = true
-	return saved
+	return config
 
 
 ## Whether `raw` is shaped like a content id (lower-case letters, digits and underscores, not empty,
