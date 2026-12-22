@@ -502,7 +502,7 @@ func tick(delta: float) -> void:
 		return
 	if not held:
 		_knows_hold = _knows_hold or let_go and _held_s >= TAP_S and is_instance_valid(target)
-		if let_go and not _knows_hold and _held_s < TAP_S and _wanted_holding(target):
+		if let_go and not _knows_hold and _held_s < TAP_S and is_instance_valid(target) and _wanted_holding(target):
 			tapped_a_hold.emit()
 		_press.reset()
 		target = _pick()

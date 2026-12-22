@@ -101,6 +101,21 @@ func test_solo_a_tap_after_a_hold_is_no_question() -> void:
 	assert_signal_not_emitted(hud.prompt, "tapped_a_hold", "they have held one before")
 
 
+func test_solo_a_tap_on_what_somebody_else_took_is_no_error() -> void:
+	_run()
+	var palm := _palm()
+	body.global_position = palm.global_position + Vector2(0.0, 6.0)
+	hud.prompt.tick(STEP_S)
+	watch_signals(hud.prompt)
+	body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+	hud.prompt.tick(STEP_S)
+	assert_not_null(hud.prompt.target)
+	palm.free()
+	body.intent = MoveIntent.create(Vector2.ZERO, false, false, false)
+	hud.prompt.tick(STEP_S)
+	assert_signal_not_emitted(hud.prompt, "tapped_a_hold", "it is gone: nothing to hold")
+
+
 func test_solo_a_thief_is_named() -> void:
 	_run()
 	body.inventory.add(&"coco", 1)

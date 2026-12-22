@@ -14,7 +14,7 @@ The game teaches by signs, spoken lines and the libreta, and never stops to expl
 ### Reference games
 
 - Shattered Pixel Dungeon: `Hunger.java` logs once when hunger turns to starving and again as it damages. Borrowed: name the cause when it starts. Rejected: a log to read back.
-- Brogue CE: `handleHealthAlerts` and `playerTurnEnded` in `Time.c` announce Hungry, Weak and Fainting by step. Borrowed: the last step is worded as the danger it is.
+- Brogue CE: `printNutritionMessages` and `playerTurnEnded` in `Time.c` announce Hungry, Weak and Fainting by step. Borrowed: the last step is worded as the danger it is.
 - DCSS: `hints.cc` explains a thing the first time it matters. Borrowed: the moment. Rejected: long texts and a mode of its own.
 - Don't Starve Together (wiki: Hunger, Wilson quotes): the character speaks when starving. Borrowed: the character says it, not a panel.
 
