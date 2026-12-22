@@ -1,5 +1,0 @@
-## 9. Milestone G
-- [x] `el-precio-dicho` (2026-12-22, first-time player pass): the radio contest, the queue and the wedding say what they cost; a prompt wraps instead of losing its last words (the hold that ends the run did); a long notice stays until it is read; `test_el_precio_dicho.gd`
-- [x] `los-otros-en-la-mesa` (2026-12-22): the other balseros, the ones with the motor and the couple of the wedding are in the credits of the sixth ending too (*Los que se quedan* came after them)
-- [x] `ingles-que-falta` (2026-12-22, same pass): the title's descriptions, the pause, the meters, the status words and the end-of-run summary read in English; the check now also reads the words kept in scripts; `test_el_ingles.gd`
-- [x] `la-ficha-entera` (2026-12-22, first-time player pass over the new content): an item's card shows its words whole (they were cut after two rows on most items, an unknown fruit's at "comida o ven…"), long lines break at their words, and sábila's card says what it does when you play alone; `test_item_card.gd`
