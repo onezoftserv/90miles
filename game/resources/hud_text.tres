@@ -608,6 +608,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"watch_keys": PackedStringArray("[%s] [%s] Cambiar", "[%s] [%s] Switch"),
 &"watching": PackedStringArray("Mirando a: %s", "Watching: %s"),
 &"watching_dropped": PackedStringArray("Mirando a: %s (desconectado)", "Watching: %s (disconnected)"),
+&"host_silent": PackedStringArray("Se fue la señal del anfitrión. Aguanta ahí.", "The host's signal is gone. Hang in there."),
+&"host_back": PackedStringArray("Volvió la señal.", "The signal is back."),
 &"wear_off": PackedStringArray("Quitarse", "Take off"),
 &"weight": PackedStringArray("Peso", "Load"),
 &"weight_readout": PackedStringArray("%s %s/%s", "%s %s/%s"),
