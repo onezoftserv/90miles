@@ -87,7 +87,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | Crab mounds | Land crabs by the hundred at night | Food farm if you have fire |
 | El Chino's hideout | El Chino, hiding from a patrol | 60% |
 | Camp ruin | *El diario del Período Especial*; 40% *El sobre de tres generaciones* (the envelope) | Built as the hardwood hammock's old camp (`el-diario-y-el-sobre`, below) |
-| Rental shack (maze variant) | A wrecked excursion hut by the tourist wreck: 1–2 surfboards, a tarp, hardwood and 2 rope, all guaranteed; shade and a workbench | Rolled board route, weight 0.4; the tourist wreck can also hold a board (30%) |
+| Rental shack (maze variant) | A wrecked excursion hut by the tourist wreck: 1–2 surfboards, a tarp, hardwood and 2 rope, all guaranteed; shade and a workbench | Rolled board route, weight 0.4; the tourist wreck can also hold a board (30%) (both built: `la-tabla`, `la-caseta-caida`) |
 
 **Escape routes.** Repair the boat (boss), raft (hardwood makes it stronger), follow the dolphins (dawn, from the sand spit). On the maze variant, also the board (trade wind; rolled, never guaranteed).
 

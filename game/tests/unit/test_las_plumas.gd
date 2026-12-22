@@ -24,6 +24,8 @@ const SKIFF_ROUTE: StringName = &"esquife"
 const HIDEOUT: StringName = &"escondite"
 ## la-nevera: the tour boat's cooler, laid last too, on its own dice after every shared row.
 const COOLER: StringName = &"nevera"
+## The boat's later rows on their own dice: the board (la-caseta-caida).
+const BOAT_LATE: Array[StringName] = [&"tabla_surf"]
 
 var catalog: ContentCatalog
 var chain: ChainData
@@ -88,7 +90,7 @@ static func _others(island: GeneratedIsland, id: StringName) -> Array[Dictionary
 static func _early(island: GeneratedIsland) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for spec: Dictionary in _others(island, FEATHERS):
-		if spec["group"] != HIDEOUT and spec["item_id"] != COOLER:
+		if spec["group"] != HIDEOUT and spec["item_id"] != COOLER and not BOAT_LATE.has(spec["item_id"]):
 			found.append(spec)
 	return found
 
