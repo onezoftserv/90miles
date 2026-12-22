@@ -583,6 +583,9 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	var inventory := body.inventory
 	var lines: Array[Array] = []
 	var carried_format: String = text.line(&"carried", locale)
+	# pa-que-sirve: raft work says what it brings before what it asks for.
+	for does: String in RaftWork.does_lines(recipe, raft if is_instance_valid(raft) else null, text, locale):
+		lines.append([does, false])
 	for id: StringName in recipe.inputs:
 		var have: int = inventory.count_id(id)
 		lines.append([carried_format % [have, recipe.inputs[id], HudText.item_name(id, locale)], have < recipe.inputs[id]])

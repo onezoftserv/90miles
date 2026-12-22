@@ -53,6 +53,8 @@ func given() -> Array[Dictionary]:
 # raft's state, which closes it.
 func _complete() -> void:
 	_mark_built()
+	if is_instance_valid(raft):
+		raft.job_worked(recipe)
 	if not multiplayer.is_server():
 		return
 	_push_state()
