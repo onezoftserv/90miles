@@ -65,3 +65,4 @@ party_at = Vector2(170, 66)
 pose = &"idle_down"
 lead_at = Vector2(170, 100)
 lead_pose = &"idle_down"
+album_party = Array[StringName]([&"yunior"])

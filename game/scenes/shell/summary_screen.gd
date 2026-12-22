@@ -84,6 +84,8 @@ var recuerdos: RecuerdosScreen = null
 var ending: LibretaEnding
 # el-album: "Álbum: 5 de 13" beside the other totals, made once from the texts label.
 var _album: Label = null
+# las-estampas-guardadas: this player's look, for the pictures on the Finales page.
+var _pinta: String = ""
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = %Heading
@@ -169,6 +171,7 @@ func open_recuerdos() -> void:
 	recuerdos = RECUERDOS_SCENE.instantiate() as RecuerdosScreen
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_close_recuerdos)
+	recuerdos.pinta = _pinta
 	recuerdos.show_profile(perfil)
 
 
@@ -214,6 +217,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	if AudioManager.bank != null:
 		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)
 	_hold_buttons(true)
+	_pinta = String(shown.looks.get(local_peer, {}).get("pinta", ""))
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
 	islands.text = Habla.t("Islas: %d") % shown.islands_reached
 	days.text = Habla.t("Días: %d") % shown.days

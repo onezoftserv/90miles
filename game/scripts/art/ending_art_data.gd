@@ -60,6 +60,13 @@ const VIEW: Vector2i = Vector2i(320, 180)
 ## Where what was left on a chair sits, from the chair's feet (the icon's centre).
 @export var chair_icon_offset: Vector2 = Vector2(0.0, -10.0)
 
+@export_group("Album")
+## las-estampas-guardadas: who stands with the player when the picture is looked at again on the "Finales"
+## page (NPC ids), whose empty chairs stand by, and the route whose vessel lies behind them.
+@export var album_party: Array[StringName] = []
+@export var album_lost: Array[StringName] = []
+@export var album_route: StringName = &"raft"
+
 
 ## The picture of `ending` (a DataEnums.Ending), or null when it has none.
 static func of(ending: int) -> EndingArtData:
