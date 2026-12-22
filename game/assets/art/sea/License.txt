@@ -38,7 +38,7 @@ Work: 90 Millas waterspout and sargassum
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tromba.png (6 frames of a 56x88 twisting column with a ring of spray at its foot) and sargazo.png (two 80x24 floating mats, 2 frames each); both drawn in tools/art/fixes/mood/ and copied by tools/art/mood.py (la-mar-dibujada)
+Files: tromba.png (6 frames of a 56x88 twisting column with a ring of spray at its foot) and sargazo.png (two 80x24 floating mats, 2 frames each, painted by tools/art/drift.py); both drawn in tools/art/fixes/mood/ and copied by tools/art/mood.py (la-mar-dibujada)
 
 Work: 90 Millas big swell
 Author: 90 Millas
@@ -56,4 +56,4 @@ Work: 90 Millas crossing encounters
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: naufrago.png (a 16x16 castaway clinging to a grey inner tube, head and arms over the rim, outlined in black) and tortuga_enredada.png (a 16x16 sea turtle seen from above with a pale net across her shell, outlined in black) and cardumen.png (a 16x16 pair of dolphin fins over a line of foam, outlined in black); drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (crossing-encounters)
+Files: naufrago.png (a 48x38 bearded castaway up to his chest in a truck tube, waving his shirt; the players' own MetroCity body with a head of ours, see ../characters/parts/License.txt) and tortuga_enredada.png (the first frame of ../creatures/turtle.png) and cardumen.png (the first frame of ../creatures/dolphin_pod.png); painted by tools/art/drift.py into tools/art/fixes/mood/ and copied by tools/art/mood.py (crossing-encounters, redrawn in lo-que-faltaba)
