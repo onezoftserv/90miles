@@ -169,6 +169,9 @@ func test_solo_a_player_and_a_sign_behind_the_bus_stop_are_seen() -> void:
 	var points: PackedVector3Array = clear.points_behind()
 	assert_has(points, Vector3(8, -16, GrowthView.PLAYER_RADIUS), "the player behind it")
 	assert_has(points, Vector3(-16, -24, -SeeThrough.FIND_RADIUS), "and the sign there is to read")
+	stop.material = null
+	clear._process(0.0)
+	assert_true(stop.material is ShaderMaterial, "a look that took its material off gets it back")
 	board.global_position = Vector2(-16, 24)
 	body.global_position = Vector2(8, 16)
 	assert_true(clear.points_behind().is_empty(), "nobody behind it, it is whole")

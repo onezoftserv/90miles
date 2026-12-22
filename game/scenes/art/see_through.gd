@@ -82,6 +82,10 @@ func _ready() -> void:
 	# barcos-de-verdad: a boat brings its own look, which reads the same points and cuts it at the water.
 	if _sprite.material is ShaderMaterial:
 		return
+	_wear()
+
+
+func _wear() -> void:
 	var look := ShaderMaterial.new()
 	look.shader = SHADER
 	_sprite.material = look
@@ -95,6 +99,9 @@ func _process(_delta: float) -> void:
 		return
 	_clear = points.is_empty()
 	points.resize(GrowthView.POINTS)
+	# A look that takes its material off (a boat come ashore) gets this one back.
+	if _sprite.material == null:
+		_wear()
 	var look := _sprite.material as ShaderMaterial
 	look.set_shader_parameter(&"foot", _sprite.global_position.y + foot_px)
 	look.set_shader_parameter(&"seen", points)
