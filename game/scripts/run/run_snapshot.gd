@@ -26,7 +26,7 @@ const KEPT: Dictionary[StringName, Array] = {
 		&"promise_health", &"free_revives", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
 		&"heat", &"energy", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
 		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed",
-		&"status_flags", &"downed_time_left_s", &"last_stand"],
+		&"status_flags", &"downed_time_left_s", &"last_stand", &"came_back"],
 	OFICIO: [&"_learned", &"_lent"],
 	PRACTICA: [&"_xp", &"_own"],
 	SABOR: [&"value"],

@@ -504,10 +504,13 @@ func travel(to_id: StringName) -> void:
 	var next_layout: IslandLayoutData = resolved.get("layout")
 	if next_layout != null:
 		cells = ArrivalScatter.pick(IslandLayout.build(next_layout), _scatter_by_peer(), _landing_seed(to_id), _dead_peers())
+	var back: Array[int] = ComeBack.bring(session)
 	var arrivals: Dictionary = {}
 	for peer_id: int in session.peer_ids():
 		var meters := session.body(peer_id).meters
 		var arrival: Dictionary = {"health": meters.health, "energy": meters.energy}
+		if back.has(peer_id):
+			arrival["back"] = true
 		if cells.has(peer_id):
 			arrival["cell"] = cells[peer_id]
 		arrivals[peer_id] = arrival
@@ -712,10 +715,16 @@ func _on_party_travel(onward: bool) -> void:
 # scatter), with their health and energy, as island number `index`, with no vessel beached. A chain
 # is regenerated from the run seed, so the same reference gives the same island.
 func _relocate(island_id: StringName, index: int) -> void:
+	# el-que-vuelve: a release lands the party on the next island like a crossing; a restart does not.
+	var back: Array[int] = []
+	if index > history.current_index():
+		back = ComeBack.bring(session)
 	var arrivals: Dictionary = {}
 	for peer_id: int in session.peer_ids():
 		var meters := session.body(peer_id).meters
 		arrivals[peer_id] = {"health": meters.health, "energy": meters.energy}
+		if back.has(peer_id):
+			arrivals[peer_id]["back"] = true
 	var resolved: Dictionary = resolve(island_id, index)
 	# el-acta: the visit this capture begins has its acta, and its island starts with the patrol in port.
 	session.run_record.set_flag(CaptureScene.ACTA_FLAG)
@@ -1095,6 +1104,12 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	history.arrive(layout_id, index, next_layout.off_graph)
 	islands_reached = maxi(islands_reached, history.reached())
 	island_loaded.emit(fresh)
+	var back: Array[int] = []
+	for peer_id: int in arrivals:
+		if arrivals[peer_id].get("back", false) == true and session.body(peer_id) != null:
+			back.append(peer_id)
+	if not back.is_empty():
+		session.friends_back.emit(back)
 	prepare_next()
 
 
@@ -1124,6 +1139,8 @@ func land_again(landing: Dictionary) -> void:
 		if player != null:
 			arrivals[peer_id]["health"] = player.meters.health
 			arrivals[peer_id]["energy"] = player.meters.energy
+		# el-que-vuelve: they came back the first time the party landed here.
+		arrivals[peer_id].erase("back")
 	var to: StringName = landing["to"]
 	var index: int = landing["index"]
 	# seguir-juntos: only here: whoever else comes in hears of the island as they do.
@@ -1211,6 +1228,8 @@ func _land(arrivals: Dictionary) -> void:
 		var cell: Variant = (arrivals[peer_id] as Dictionary).get("cell")
 		if cell is Vector2i and _is_land(cell):
 			at = IslandLayout.cell_center(cell)
+		if arrivals[peer_id].get("back", false) == true:
+			ComeBack.stand(player)
 		IslandArrival.land(player, at, island.terrain)
 		if is_host and not player.meters.dead:
 			player.meters.health = arrivals[peer_id]["health"]

@@ -59,7 +59,7 @@ Rates are per real minute (one in-game hour is 30 real seconds, see §5). The nu
 
 What that means for one player starting full at dawn: thirst lasts 1.15 days (≈ 14 min) working in the sun all day, 1.4 days half in the shade, 1.75 days resting in the shade. Hunger lasts 2–2.8 days, and an empty stomach then takes a full health bar in 500 s. Standing in the midday sun brings sunstroke after 133 s (67 s in scorching calm); half sun, half shade never does on a normal day. Heat never costs health (provisional).
 
-**Downed, not dead.** A player at 0 health is downed for 90 s plus their downed-timer bonuses (Experiencia +5 s per level, the +10 s point boost), still losing thirst and hunger. Teammates can drag them to shade and give water to revive them at 30 health. An unrevived player dies: permadeath for the run. A dead co-op player watches a living teammate instead of their own body, switching between them with A/D, ←/→, the D-pad or the mouse wheel, until the last of them dies and the run summary shows; a rider waiting on the next island's shore watches the same way. A solo death goes straight to the summary (`ui-shell` "Spectating a teammate").
+**Downed, not dead.** A player at 0 health is downed for 90 s plus their downed-timer bonuses (Experiencia +5 s per level, the +10 s point boost), still losing thirst and hunger. Teammates can drag them to shade and give water to revive them at 30 health. An unrevived player dies. A dead co-op player watches a living teammate instead of their own body, switching between them with A/D, ←/→, the D-pad or the mouse wheel. Once a run, a dead friend comes back with the others as they land on the next island: 30 health, the other meters at half, and nothing in the bag but keepsakes and the pieces of the secret (`coop-networking` "A dead friend comes back once"; owner, 2026-12-22). The second death is for the rest of the run, and the run is over when everybody is dead; a rider waiting on the next island's shore watches the same way. A solo death goes straight to the summary (`ui-shell` "Spectating a teammate").
 
 **Last stand (solo).** A player with no other living player in the run (solo, or the last one alive) is not downed at 0 health: they get a last stand of 12 s on land plus the same bonuses (island-pressure, 2026-11-23), lying where they fell, and can drink a reviving cup they carry, a coconut included, to stand at 30 health. At sea, where nothing can be used, the bonuses alone count: on run 1 that is death at once. The Medalla de la Caridad's one free revive per run stands its holder at 30 health instead of going down, a last stand or death, solo or not.
 
@@ -323,7 +323,7 @@ Survivors are the players and companions who reach land. The first match wins, i
 
 ## 14. Roguelite progression
 
-Permadeath per run. A solo run can be left and gone on with another day from the shore of its island; what was lost there stays lost, and a death takes the run with it. Between runs you unlock **memories**: keepsakes you can start with.
+Permadeath per run: a solo death ends it, and in co-op it ends when everybody is dead (a friend can come back once, above). A solo run can be left and gone on with another day from the shore of its island; what was lost there stays lost, and a death takes the run with it. Between runs you unlock **memories**: keepsakes you can start with.
 
 | Keepsake | Effect | Unlock |
 | --- | --- | --- |
