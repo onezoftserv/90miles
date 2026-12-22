@@ -1,0 +1,5 @@
+Work: 90 Millas touch buttons
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: touch_icons.png, drawn pixel by pixel in the master palette's cream by tools/art/touch.py from tools/art/touch_icons.json; the same tool writes the small ones the prompts use, ../../fonts/touch_symbols.png and .fnt

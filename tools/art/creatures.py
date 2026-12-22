@@ -11,7 +11,7 @@ a frame cell and a list of layers pasted in order (an opaque pixel replaces):
   "drop_lone" removing pixels that touch no other, and "outline" recolouring the piece's own edge
   ring to one colour before it is pasted (the gull's frames).
 
-Then "rim" recolours each cell's edge ring to the nearest outline colour (rim.py), or to the sheet's
+Then "rim" recolours each cell's edge ring (the loose drops of water beside an animal excepted) to the nearest outline colour (rim.py), or to the sheet's
 one "outline" colour when it names one, and every sheet must pass the palette, whole-alpha and
 outline rules cell by cell. Outline family (art-prop-polish D1, owner QO1 (a)): a creature is an
 actor, so every shipped sheet is rimmed with "outline": "#000000". Nothing is written inside a
@@ -187,10 +187,11 @@ def outline_problems(image, outline, cell, name):
     width, height = cell
     for top in range(0, image.height, height):
         for left in range(0, image.width, width):
+            foam = palette.foam_specks(image, (left, top, width, height))
             for y in range(top, top + height):
                 for x in range(left, left + width):
                     pixel = image.get(x, y)
-                    if not pixel[3] or pixel[:3] in outline:
+                    if not pixel[3] or pixel[:3] in outline or (x, y) in foam:
                         continue
                     if any(not (left <= x + dx < left + width and top <= y + dy < top + height) or not image.alpha(x + dx, y + dy) for dx, dy in NEIGHBOURS):
                         problems.append(f"{name}: {png.colour_hex(pixel[:3])} at ({x}, {y}) is on the edge of cell ({left // width}, {top // height}) and not an outline colour")
@@ -232,7 +233,7 @@ def build_sheet(entry, sources, fixes, allowed, outline):
         if forced not in outline:
             raise CreatureArtError(f"{sheet_id}: its outline {png.colour_hex(forced)} is not an outline colour")
     if entry.get("rim", False):
-        sheet = rim.rim(sheet, sorted(outline), cell=tuple(cell), outline=forced)
+        sheet = rim.rim(sheet, sorted(outline), cell=tuple(cell), outline=forced, foam=True)
     return f"{FOLDER}/{sheet_id}.png", checked(sheet, sheet_id, allowed, outline, cell)
 
 

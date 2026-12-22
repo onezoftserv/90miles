@@ -19,7 +19,6 @@ const TILE: float = 16.0
 const TIMEOUT_S: float = 5.0
 const HOST_AT: Vector2 = Vector2(40.0, 56.0)
 const CLIENT_AT: Vector2 = Vector2(40.0 + 40.0 * TILE, 56.0)
-const DAY := DataEnums.DayPhase.DAY
 
 var net: NetHarness
 var host: CoopSession
@@ -73,14 +72,13 @@ func _pair() -> bool:
 	return true
 
 
-# A DangerMusic on `session` for `peer`'s player, playing into a recorder of its own, by day.
+# A DangerMusic on `session` for `peer`'s player, playing into a recorder of its own.
 func _music(session: CoopSession, peer: int) -> DangerMusic:
 	var recorder: Node = MANAGER_SCRIPT.new()
 	add_child(recorder)
 	listeners.append(recorder)
 	var music := DangerMusic.new()
 	music.audio = recorder
-	music.phase_source = func() -> DataEnums.DayPhase: return DAY
 	add_child(music)
 	listeners.append(music)
 	music.bind(session, peer)

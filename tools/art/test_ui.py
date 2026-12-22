@@ -40,11 +40,15 @@ class RealKit(UiBase):
     def test_sizes(self):
         sizes = {
             "window_dark": (10, 10), "window_thin": (6, 6), "tab_dark": (10, 10), "window_paper": (10, 10),
-            "panel_paper": (10, 10), "slot_well": (8, 8), "slot_selected": (8, 8), "button": (10, 10),
+            "panel_paper": (10, 10), "slot_well": (8, 8), "slot_selected": (8, 8),
+            "slot_empty": (8, 8), "slot_selected_empty": (8, 8), "button": (10, 10),
             "button_hover": (10, 10), "button_pressed": (10, 10), "focus_ring": (6, 6), "line_edit": (8, 8),
             "scroll_track": (6, 6), "scroll_grabber": (6, 8), "check_off": (9, 9), "check_on": (9, 9),
             "arrow_down": (7, 4), "radio_off": (7, 7), "radio_on": (7, 7),
-            "clock_moon": (5, 5), "clock_sun": (5, 5), "status_bleeding": (7, 7), "status_sunstroke": (7, 7),
+            "clock_moon": (7, 7), "clock_sun": (7, 7),
+            "meter_health": (7, 7), "meter_thirst": (7, 7), "meter_hunger": (7, 7), "meter_energy": (7, 7),
+            "meter_morale": (7, 7), "meter_heat": (7, 7), "raft_mark": (7, 7), "goal_mark": (5, 7),
+            "status_bleeding": (7, 7), "status_sunstroke": (7, 7),
             "arrow_straight": (9, 9), "arrow_diagonal": (9, 9),
             "ramp_health": (1, 5), "ramp_thirst": (1, 5), "ramp_hunger": (1, 5), "ramp_heat": (1, 5),
             "ramp_energy": (1, 5), "ramp_morale": (1, 5), "digits_3x5": (60, 14),
@@ -57,7 +61,7 @@ class RealKit(UiBase):
 
     def test_outer_corners_transparent(self):
         for name, image in self.images.items():
-            if name in ("arrow_down", "digits_3x5") or name.startswith("ramp_"):
+            if name in ("arrow_down", "digits_3x5", "goal_mark") or name.startswith("ramp_"):
                 continue
             w, h = image.width, image.height
             corners = [(0, 0), (w - 1, 0)] + ([] if name == "tab_dark" else [(0, h - 1), (w - 1, h - 1)])
@@ -101,7 +105,8 @@ class RealKit(UiBase):
         self.check_window("window_dark", "#222034", "#d9a066", "#8f563b", "#222034")
         self.check_window("window_paper", "#222034", "#ffffff", "#e4b488", "#ffedde")
         self.check_window("panel_paper", "#663931", "#f6dcb4", "#c08a5a", "#eec39a")
-        self.check_window("slot_well", "#222034", "#696a6a", "#9badb7", "#847e87")
+        self.check_window("slot_well", "#222034", "#3a6f92", "#45a9cf", "#4a85a8")
+        self.check_window("slot_empty", "#222034", "#2a5578", "#2a5578", "#222034")
         self.check_window("button", "#222034", "#639bff", "#3f3f74", "#306082")
         self.check_window("button_hover", "#222034", "#cbdbfc", "#3f3f74", "#306082")
         self.check_window("button_pressed", "#222034", "#3f3f74", "#639bff", "#3f3f74")
@@ -134,8 +139,12 @@ class RealKit(UiBase):
             self.assertEqual([image.get(x, y) for x in range(10)], [o, light] + [fill] * 6 + [dark, o])
 
     def test_slot_selected(self):
-        image = self.images["slot_selected"]
-        yellow, orange, grey = map(rgba, ("#fbf236", "#df7126", "#847e87"))
+        for name, fill in (("slot_selected", "#4a85a8"), ("slot_selected_empty", "#222034")):
+            with self.subTest(name):
+                self.check_selected(self.images[name], fill)
+
+    def check_selected(self, image, fill):
+        yellow, orange, inside = map(rgba, ("#fbf236", "#df7126", fill))
         self.assertEqual(image.get(0, 0)[3], 0)
         for x in range(1, 7):
             self.assertEqual(image.get(x, 0), yellow)
@@ -146,7 +155,7 @@ class RealKit(UiBase):
         for x, y in ((2, 2), (5, 2), (2, 5), (5, 5)):
             self.assertEqual(image.get(x, y), orange)
         for x, y in ((3, 2), (4, 2), (3, 3), (4, 4), (2, 3), (5, 4)):
-            self.assertEqual(image.get(x, y), grey)
+            self.assertEqual(image.get(x, y), inside)
 
     def test_focus_ring(self):
         image = self.images["focus_ring"]
@@ -300,7 +309,7 @@ class Kinds(UiBase):
                 self.assertEqual(ui.main(["--out", str(out)]), 0)
             files = sorted(p.name for p in first.iterdir())
             self.assertEqual(files, sorted(p.name for p in second.iterdir()))
-            self.assertEqual(len(files), 38)
+            self.assertEqual(len(files), len(ui.load_recipe()["pieces"]))
             for name in files:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes(), name)
 

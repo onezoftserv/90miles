@@ -4,22 +4,33 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 16, 16)
+region = Rect2(0, 0, 24, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(16, 0, 16, 16)
+region = Rect2(24, 0, 24, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(32, 0, 16, 16)
+region = Rect2(48, 0, 24, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(48, 0, 16, 16)
+region = Rect2(72, 0, 24, 18)
 
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1_0")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 3.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2_0")
@@ -30,15 +41,4 @@ animations = [{
 "loop": true,
 "name": &"bristle",
 "speed": 4.0
-}, {
-"frames": [{
-"duration": 20.0,
-"texture": SubResource("AtlasTexture_0_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_1_0")
-}],
-"loop": true,
-"name": &"idle",
-"speed": 3.0
 }]

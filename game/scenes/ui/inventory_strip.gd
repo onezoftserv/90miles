@@ -45,10 +45,13 @@ const LINE_HEIGHT: float = 10.0
 const LINE_RISE: float = 12.0
 ## With large letters it stands this much closer to them.
 const LARGE_LINE_DROP: float = 1.0
-## The item line's width over the 12 slots: 12 × 26 + 11 × 2 = 334 px.
-const LINE_WIDTH_PX: float = 12.0 * StripSlot.SIZE.x + 11.0 * SLOT_GAP
 const WEIGHT_GAP: float = 4.0
+## el-tablero: the widest the weight's and the card hint's windows get, and the room each window over or
+## beside the strip leaves at both ends of its words: a window is as wide as what it says.
 const WEIGHT_WIDTH: float = 100.0
+const WORDS_PAD: float = 4.0
+## The most the item line's words take over the 12 slots: 12 × 26 + 11 × 2 = 334 px, less that room.
+const LINE_WIDTH_PX: float = 12.0 * StripSlot.SIZE.x + 11.0 * SLOT_GAP - 2.0 * WORDS_PAD
 ## The weight readout's top, below the slots' top edge.
 const WEIGHT_DROP: float = 9.0
 const SEPARATOR: String = " · "
@@ -778,6 +781,7 @@ func _show_card_hint(holds_item: bool) -> void:
 	var line: String = card_tuning.word(&"hint", _locale()) % _card_key if holds_item and not _card_key.is_empty() else ""
 	if card_hint.text != line:
 		card_hint.text = line
+		_place_side(card_hint_panel, card_hint, -HINT_RISE)
 	card_hint.visible = not line.is_empty()
 	card_hint_panel.visible = card_hint.visible
 
@@ -825,20 +829,27 @@ func _layout() -> void:
 		_views[i].position = row.position + Vector2(i * (StripSlot.SIZE.x + SLOT_GAP), 0.0)
 	_place(panel, row)
 	_place_line()
-	var weight_rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + WEIGHT_DROP, WEIGHT_WIDTH, LINE_HEIGHT)
-	_place(weight_panel, weight_rect)
-	_place(weight_label, weight_rect)
+	_place_side(weight_panel, weight_label, WEIGHT_DROP)
 	if card_hint != null:
-		var hint_rect := Rect2(weight_rect.position.x, row.position.y - HINT_RISE, WEIGHT_WIDTH, LINE_HEIGHT)
-		_place(card_hint_panel, hint_rect)
-		_place(card_hint, hint_rect)
+		_place_side(card_hint_panel, card_hint, -HINT_RISE)
 
 
-# The item line over the slots, as tall as its letters (la-ficha-en-grande).
+# One of the two small windows right of the strip, `drop` px under the strip's top, as wide as its words.
+func _place_side(window: PanelContainer, words: Label, drop: float) -> void:
+	var row := strip_rect()
+	var width: float = minf(HudStyle.text_px(words.text) + 2.0 * WORDS_PAD, WEIGHT_WIDTH)
+	var rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + drop, width, LINE_HEIGHT)
+	_place(window, rect)
+	_place(words, rect.grow_individual(-WORDS_PAD, 0.0, 0.0, 0.0))
+
+
+# The item line over the slots, as tall as its letters (la-ficha-en-grande) and as wide as its words.
 func _place_line() -> void:
 	var row := strip_rect()
 	var tall: float = Letra.row_px()
-	var line_rect := Rect2(row.position.x, row.position.y - LINE_RISE - (tall - LINE_HEIGHT) + (LARGE_LINE_DROP if Letra.is_large() else 0.0), row.size.x, tall)
+	var width: float = minf(Letra.width_px(item_line.text) + 2.0 * WORDS_PAD, row.size.x)
+	var left: float = row.position.x + floorf((row.size.x - width) / 2.0)
+	var line_rect := Rect2(left, row.position.y - LINE_RISE - (tall - LINE_HEIGHT) + (LARGE_LINE_DROP if Letra.is_large() else 0.0), width, tall)
 	Letra.dress(item_line)
 	_place(item_line_panel, line_rect)
 	_place(item_line, line_rect)
@@ -873,6 +884,7 @@ func _show_selection() -> void:
 func _show_weight() -> void:
 	var inventory := body.inventory
 	weight_label.text = weight_text(inventory.weight(), inventory.tuning.weight_limit, text, _locale())
+	_place_side(weight_panel, weight_label, WEIGHT_DROP)
 
 
 # The selected item's name and, when it has a use, the use key, its verb and the teammate it
@@ -922,9 +934,9 @@ func _show_line() -> void:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop", locale), "")
-	_place_line()
 	if item_line.text != line:
 		item_line.text = line
+	_place_line()
 	item_line.visible = not line.is_empty()
 	item_line_panel.visible = item_line.visible
 	notice.show_rest(effects)

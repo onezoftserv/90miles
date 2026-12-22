@@ -1,6 +1,6 @@
 extends GutTest
-## la-travesia, ui-shell "Journey row", with exactly 1 player, offline: the row sits under the clock
-## at (152,20)-(380,30) and reads "Milla 0 de 90" on island 1, "Milla 20 de 90" on island 3 and
+## la-travesia, ui-shell "Journey row", with exactly 1 player, offline: the row is the top window's
+## second line (el-tablero), at (210,17)-(430,27), and reads "Milla 0 de 90" on island 1, "Milla 20 de 90" on island 3 and
 ## "Milla 70 de 90" on island 6 (las-noventa-millas: the final bar), with a pip per stop (reached, current, ahead) at its mile and a land
 ## mark; mid-crossing the miles advance with the crossing's progress; arriving on an island that
 ## starts a new act shows the act's name for about 4 s; a sign note and a screen hide it.
@@ -8,9 +8,9 @@ extends GutTest
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const S := JourneyRow.Stop
-const ROW_RECT: Rect2 = Rect2(152.0, 20.0, 228.0, 10.0)
-const CLOCK_RECT: Rect2 = Rect2(152.0, 4.0, 228.0, 14.0)
-const OBJECTIVE_BAND: Rect2 = Rect2(152.0, 32.0, 228.0, 10.0)
+const ROW_RECT: Rect2 = Rect2(210.0, 17.0, 220.0, 10.0)
+const TOP_WINDOW: Rect2 = Rect2(206.0, 4.0, 228.0, 26.0)
+const OBJECTIVE_BAND: Rect2 = Rect2(206.0, 32.0, 228.0, 10.0)
 
 var session: CoopSession
 var hud: RunHud
@@ -93,15 +93,19 @@ func test_island_one_reads_mile_zero() -> void:
 	assert_false(row.announcing(), "a run's first island announces nothing")
 
 
-func test_the_row_sits_under_the_clock_in_a_thin_window() -> void:
+func test_the_row_is_the_top_windows_second_line() -> void:
 	await wait_process_frames(2)
 	var row := hud.journey_row
 	assert_eq(row.get_global_rect(), ROW_RECT)
-	assert_eq(row.theme_type_variation, &"HudPanelThin")
-	assert_false(ROW_RECT.intersects(CLOCK_RECT), "under the clock row")
+	var window := hud.top_window.get_global_rect()
+	assert_eq(window, TOP_WINDOW, "one window for the day and the way")
+	assert_true(window.grow(-3.0).encloses(ROW_RECT), "inside its 3 px frame")
+	var clock := hud.clock.get_global_rect()
+	assert_lte(clock.end.y, ROW_RECT.position.y, "under the clock's line")
+	assert_eq(hud.clock.strip.get_global_rect().position.x, row.track_rect().position.x, "the way starts under the day's strip")
 	assert_false(ROW_RECT.intersects(OBJECTIVE_BAND), "above the objective row")
 	assert_true(ROW_RECT.encloses(row.track_rect()), "the track inside the row: %s" % row.track_rect())
-	assert_true(hud.panel_rects().has(ROW_RECT), "the interact prompt keeps clear of it")
+	assert_true(hud.panel_rects().has(window), "the interact prompt keeps clear of them both")
 	assert_lte(HudStyle.text_px("Milla 90 de 90"), JourneyRow.WORDS_WIDTH_PX, "the longest words fit their column")
 
 
@@ -293,6 +297,8 @@ func test_a_sign_note_and_a_screen_hide_the_row() -> void:
 	hud.sign_note.open(sign)
 	hud.refresh()
 	assert_false(hud.journey_row.is_visible_in_tree(), "the note takes its place")
+	await wait_process_frames(2)
+	assert_eq(hud.top_window.get_global_rect(), Rect2(206.0, 4.0, 228.0, 16.0), "and the window closes up to the clock's line")
 	hud.sign_note.close()
 	hud.refresh()
 	assert_true(hud.journey_row.is_visible_in_tree())

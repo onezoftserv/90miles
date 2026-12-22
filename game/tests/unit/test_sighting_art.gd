@@ -54,7 +54,7 @@ func test_the_sighting_art_loads_with_every_animation_its_look_plays() -> void:
 	if art == null:
 		return
 	var cases: Array = [
-		[art.dolphin_pod, [SightingArt.POD_SWIM], Vector2(48, 16)],
+		[art.dolphin_pod, [SightingArt.POD_SWIM], Vector2(64, 28)],
 		[art.fishing_boat, [SightingArt.BOAT_IDLE], Vector2(96, 72)],
 		[art.turtle, [SightingArt.TURTLE_NETTED, SightingArt.TURTLE_FREED, SightingArt.TURTLE_SWIM], Vector2(32, 24)],
 	]

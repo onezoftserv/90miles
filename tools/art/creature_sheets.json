@@ -6,8 +6,8 @@
   "sheets": [
     {
       "id": "reef_shark",
-      "size": [160, 48],
-      "cell": [32, 16],
+      "size": [128, 112],
+      "cell": [32, 28],
       "layers": [
         {"hand": "reef_shark.png"}
       ],
@@ -87,8 +87,8 @@
     },
     {
       "id": "dolphin_pod",
-      "size": [144, 16],
-      "cell": [48, 16],
+      "size": [256, 28],
+      "cell": [64, 28],
       "layers": [
         {"hand": "dolphin_pod.png"}
       ],
@@ -197,8 +197,8 @@
     },
     {
       "id": "hutia",
-      "size": [160, 16],
-      "cell": [16, 16],
+      "size": [352, 24],
+      "cell": [32, 24],
       "layers": [
         {"hand": "hutia.png"}
       ],
@@ -207,8 +207,8 @@
     },
     {
       "id": "stray_dog",
-      "size": [312, 16],
-      "cell": [24, 16],
+      "size": [468, 26],
+      "cell": [36, 26],
       "layers": [
         {"hand": "stray_dog.png"}
       ],
@@ -217,8 +217,8 @@
     },
     {
       "id": "fisherman_dog",
-      "size": [256, 16],
-      "cell": [32, 16],
+      "size": [416, 26],
+      "cell": [52, 26],
       "layers": [
         {"hand": "fisherman_dog.png"}
       ],
@@ -237,8 +237,8 @@
     },
     {
       "id": "morena",
-      "size": [112, 24],
-      "cell": [16, 24],
+      "size": [196, 28],
+      "cell": [28, 28],
       "layers": [
         {"hand": "morena.png"}
       ],
@@ -257,8 +257,8 @@
     },
     {
       "id": "picua",
-      "size": [100, 10],
-      "cell": [20, 10],
+      "size": [160, 14],
+      "cell": [32, 14],
       "layers": [
         {"hand": "picua.png"}
       ],
@@ -267,8 +267,8 @@
     },
     {
       "id": "el_tigre",
-      "size": [240, 72],
-      "cell": [48, 24],
+      "size": [288, 208],
+      "cell": [72, 52],
       "layers": [
         {"hand": "el_tigre.png"}
       ],
@@ -277,8 +277,8 @@
     },
     {
       "id": "erizos",
-      "size": [64, 16],
-      "cell": [16, 16],
+      "size": [104, 20],
+      "cell": [26, 20],
       "layers": [
         {"hand": "erizos.png"}
       ],
@@ -287,8 +287,8 @@
     },
     {
       "id": "hormigas",
-      "size": [64, 16],
-      "cell": [16, 16],
+      "size": [96, 18],
+      "cell": [24, 18],
       "layers": [
         {"hand": "hormigas.png"}
       ],
@@ -297,8 +297,8 @@
     },
     {
       "id": "raya",
-      "size": [64, 16],
-      "cell": [16, 16],
+      "size": [112, 26],
+      "cell": [28, 26],
       "layers": [
         {"hand": "raya.png"}
       ],
@@ -337,8 +337,8 @@
     },
     {
       "id": "cocodrilo",
-      "size": [224, 16],
-      "cell": [32, 16],
+      "size": [280, 56],
+      "cell": [56, 28],
       "layers": [
         {"hand": "cocodrilo.png"}
       ],
@@ -347,8 +347,8 @@
     },
     {
       "id": "el_viejo",
-      "size": [384, 24],
-      "cell": [48, 24],
+      "size": [440, 88],
+      "cell": [88, 44],
       "layers": [
         {"hand": "el_viejo.png"}
       ],
@@ -367,8 +367,8 @@
     },
     {
       "id": "serpiente",
-      "size": [112, 24],
-      "cell": [16, 24],
+      "size": [196, 28],
+      "cell": [28, 28],
       "layers": [
         {"hand": "serpiente.png"}
       ],
@@ -377,8 +377,8 @@
     },
     {
       "id": "boa",
-      "size": [112, 24],
-      "cell": [16, 24],
+      "size": [288, 30],
+      "cell": [36, 30],
       "layers": [
         {"hand": "boa.png"}
       ],
@@ -387,8 +387,8 @@
     },
     {
       "id": "alacran",
-      "size": [64, 16],
-      "cell": [16, 16],
+      "size": [96, 18],
+      "cell": [24, 18],
       "layers": [
         {"hand": "alacran.png"}
       ],
@@ -397,8 +397,8 @@
     },
     {
       "id": "iguana",
-      "size": [112, 16],
-      "cell": [16, 16],
+      "size": [252, 20],
+      "cell": [36, 20],
       "layers": [
         {"hand": "iguana.png"}
       ],
@@ -407,8 +407,8 @@
     },
     {
       "id": "perro_jibaro",
-      "size": [312, 16],
-      "cell": [24, 16],
+      "size": [684, 26],
+      "cell": [36, 26],
       "layers": [
         {"hand": "perro_jibaro.png"}
       ],
@@ -417,8 +417,8 @@
     },
     {
       "id": "tiburon_toro",
-      "size": [160, 48],
-      "cell": [32, 16],
+      "size": [160, 144],
+      "cell": [40, 36],
       "layers": [
         {"hand": "tiburon_toro.png"}
       ],
@@ -437,8 +437,8 @@
     },
     {
       "id": "pelican",
-      "size": [192, 16],
-      "cell": [24, 16],
+      "size": [352, 32],
+      "cell": [44, 32],
       "layers": [
         {"hand": "pelican.png"}
       ],
@@ -447,8 +447,8 @@
     },
     {
       "id": "rabihorcado",
-      "size": [192, 16],
-      "cell": [24, 16],
+      "size": [352, 32],
+      "cell": [44, 32],
       "layers": [
         {"hand": "rabihorcado.png"}
       ],
@@ -457,8 +457,8 @@
     },
     {
       "id": "remora",
-      "size": [64, 8],
-      "cell": [16, 8],
+      "size": [88, 12],
+      "cell": [22, 12],
       "layers": [
         {"hand": "remora.png"}
       ],
@@ -477,8 +477,8 @@
     },
     {
       "id": "agujon",
-      "size": [80, 8],
-      "cell": [20, 8],
+      "size": [136, 16],
+      "cell": [34, 16],
       "layers": [
         {"hand": "agujon.png"}
       ],
@@ -487,8 +487,8 @@
     },
     {
       "id": "cornuda",
-      "size": [128, 16],
-      "cell": [32, 16],
+      "size": [176, 64],
+      "cell": [44, 32],
       "layers": [
         {"hand": "cornuda.png"}
       ],
@@ -497,8 +497,8 @@
     },
     {
       "id": "cachalote",
-      "size": [720, 40],
-      "cell": [80, 40],
+      "size": [480, 192],
+      "cell": [160, 64],
       "layers": [
         {"hand": "cachalote.png"}
       ],
@@ -507,8 +507,8 @@
     },
     {
       "id": "pajarito",
-      "size": [96, 16],
-      "cell": [16, 16],
+      "size": [108, 18],
+      "cell": [18, 18],
       "layers": [
         {"hand": "pajarito.png"}
       ],
@@ -517,8 +517,8 @@
     },
     {
       "id": "pajaro_bobo",
-      "size": [144, 16],
-      "cell": [24, 16],
+      "size": [228, 28],
+      "cell": [38, 28],
       "layers": [
         {"hand": "pajaro_bobo.png"}
       ],
@@ -527,8 +527,8 @@
     },
     {
       "id": "rata",
-      "size": [128, 16],
-      "cell": [16, 16],
+      "size": [260, 16],
+      "cell": [26, 16],
       "layers": [
         {"hand": "rata.png"}
       ],

@@ -1,13 +1,12 @@
 extends GutTest
 ## hud-clarity, ui-shell "Objective row" and "HUD layout", with exactly 1 player, offline: the row
-## shows under the clock inside (152,32)-(380,42) (la-travesia moved it one row down: the journey row
-## took (152,20)-(380,30)), centred, in the session's language; it hides while
+## shows under the top window inside (206,32)-(434,42) (el-tablero: the window centred on the screen,
+## with the clock's line and the journey's in it), centred, in the session's language; it hides while
 ## a sign note is open and while a screen is over the run, and shows again after.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-## Re-pinned by la-travesia: the journey row sits between the clock and this row.
-const BAND: Rect2 = Rect2(152.0, 32.0, 228.0, 10.0)
-const CLOCK_RECT: Rect2 = Rect2(152.0, 4.0, 228.0, 14.0)
+const BAND: Rect2 = Rect2(206.0, 32.0, 228.0, 10.0)
+const CLOCK_RECT: Rect2 = Rect2(206.0, 4.0, 228.0, 26.0)
 const MORNING_S: float = 90.0
 
 var settings_path: String = UserTmp.path("test_objective_row_settings.cfg")

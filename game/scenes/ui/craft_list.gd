@@ -403,12 +403,12 @@ func _hold() -> void:
 	if _held_body != body:
 		_let_go()
 	_held_body = body
-	body.hud_holds_interact = true
+	body.hold_interact(self)
 
 
 func _let_go() -> void:
 	if is_instance_valid(_held_body):
-		_held_body.hud_holds_interact = false
+		_held_body.release_interact(self)
 	_held_body = null
 
 
@@ -639,7 +639,7 @@ func _pool(labels: Array[Label], count: int, as_rows: bool) -> Array[Label]:
 
 # The pointer entered row label `slot`, which shows recipe _first_row + slot.
 func _on_row_pointed(slot: int) -> void:
-	if accepts_input():
+	if accepts_input() and not TouchNames.on:
 		highlight(_first_row + slot)
 
 
@@ -650,8 +650,11 @@ func _on_row_input(event: InputEvent, slot: int) -> void:
 	accept_event()
 	if accepts_input():
 		var index: int = _first_row + slot
+		# con-los-dedos: a finger is wider than a row, so on a phone the first tap only points at it.
+		var pointed: bool = highlighted == index or not TouchNames.on
 		highlight(index)
-		choose(index)
+		if pointed:
+			choose(index)
 
 
 func _locale() -> String:

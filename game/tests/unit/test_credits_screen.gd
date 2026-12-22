@@ -131,15 +131,15 @@ func test_the_cc_by_packs_come_first_with_the_licence_address_and_source() -> vo
 	for entry: ArtCredit in credits.entries:
 		if entry.attribution_required:
 			attribution.append(entry)
-	assert_eq(attribution.size(), 3, "DawnLike, Tiny, Tiny Heroes - Animals and Kyrise")
+	assert_eq(attribution.size(), 2, "DawnLike and Tiny, Tiny Heroes - Animals")
 	for i: int in attribution.size():
 		var entry := attribution[i]
 		assert_string_contains(texts[i], entry.line_es)
 		assert_string_contains(texts[i], CC_BY)
 		assert_string_contains(texts[i], _bare(entry.source))
-	var first_three := "\n".join(PackedStringArray(texts.slice(0, attribution.size())))
-	for part: String in ["DawnLike", "DragonDePlatino", "paleta de DawnBringer", "Tiny, Tiny Heroes - Animals", "Kacper Woźniak", "Kyrise's Free 16x16 RPG Icon Pack"]:
-		assert_string_contains(first_three, part)
+	var first_ones := "\n".join(PackedStringArray(texts.slice(0, attribution.size())))
+	for part: String in ["DawnLike", "DragonDePlatino", "paleta de DawnBringer", "Tiny, Tiny Heroes - Animals", "Kacper Woźniak"]:
+		assert_string_contains(first_ones, part)
 	_assert_offline(shell, "while the credits show")
 
 

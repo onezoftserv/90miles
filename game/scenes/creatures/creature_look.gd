@@ -20,6 +20,9 @@ const RELEASE_FROM: float = 0.5
 ## art-bestiario: what a sleeping creature plays, and what a brainless one plays at each stir step
 ## past calm (Stir.Level RUSTLE, ALERT, SWARM).
 const SLEEP: StringName = &"sleep"
+## los-bichos-de-nuevo: on a crossing a creature whose body shows under the water is drawn where a swimmer
+## behind the raft is: over the sea and under the deck, so it can pass under the boards.
+const UNDER_DECK_Z: int = PlayerLook.UNDER_DECK_Z
 const STIR_STEPS: Array[StringName] = [&"rustle", &"alert", &"swarm"]
 
 ## fuera-de-cuadro: a creature farther than this outside the screen (px) is out of the picture: its look
@@ -183,12 +186,26 @@ func _place(entry: CreatureArtEntry, state: StringName, frame_height: float) -> 
 	if not entry.water_line:
 		sprite.material = null
 		return
+	z_index = UNDER_DECK_Z if entry.under_water > 0.0 and _at_a_crossing() else 0
 	var water := sprite.material as ShaderMaterial
 	if water == null:
 		water = ShaderMaterial.new()
 		water.shader = WATERLINE_SHADER
 		sprite.material = water
 	water.set_shader_parameter(&"water_line_y", entry.water_line_px - frame_height / 2.0)
+	water.set_shader_parameter(&"under_water", entry.under_water)
+
+
+# Whether the creature swims in the sea of a crossing under way.
+func _at_a_crossing() -> bool:
+	var creature := get_parent() as Creature
+	var session := CoopSession.of(creature) if creature != null else null
+	if session == null:
+		return false
+	for crossing: Crossing in Crossing.under_way(session):
+		if crossing.sea_rect().has_point(crossing.to_local(creature.global_position)):
+			return true
+	return false
 
 
 # palmas-al-viento D6: how far the leaning crown carries a perched creature's feet from where they

@@ -280,7 +280,14 @@ func test_the_shark_fin_stands_out_on_shallows_and_deep_water() -> void:
 			var atlas := frames.get_frame_texture(animation, index) as AtlasTexture
 			var cell: Image = ArtChecks.read_png(atlas.atlas.resource_path).get_region(Rect2i(atlas.region))
 			var above := Rect2i(0, 0, cell.get_width(), int(entry.water_line_px))
-			failures.append_array(ArtChecks.check_water_contrast("reef_shark %s[%d]" % [animation, index], cell, above, grounds, tuning.contrast_min))
+			# The part over the line, by its own outline: where the body goes under is no edge of it.
+			for edge: Vector2i in ArtChecks.edge_pixels(cell, Rect2i(Vector2i.ZERO, cell.get_size())):
+				var color: Color = cell.get_pixelv(edge)
+				if not above.has_point(edge) or ArtChecks.foam_specks(cell, Rect2i(Vector2i.ZERO, cell.get_size())).has(edge):
+					continue
+				for ground: StringName in grounds:
+					if ArtChecks.contrast_ratio(color, grounds[ground]) < tuning.contrast_min:
+						failures.append("reef_shark %s[%d] %s %s against %s" % [animation, index, edge, ArtChecks.hex(color), ground])
 			checked += 1
 	assert_eq(failures, PackedStringArray())
 	assert_gt(checked, 0)
@@ -292,11 +299,9 @@ func test_the_shark_fin_stands_out_on_shallows_and_deep_water() -> void:
 ## the faded rows under it (art_common.gdshaderinc ART_FADE_ROWS); the rest is cut.
 const SHARK_FADE_ROWS: int = 4
 ## crossing-gameplay circles a waiting fin 4 px round a spot 1 tile (16 px) off the deck's edge
-## (CreatureThreats.CIRCLE_RADIUS_PX), so a frame's drawn pixels may reach at most 12 px from its
-## centre or the fin is drawn over the deck (D3; the design's 15 px predates the circle).
-const SHARK_HALF_WIDTH_PX: int = 12
-## A short foam dash beside the fin's base on the water-line row.
-const SHARK_DASH_PX: int = 3
+## (CreatureThreats.CIRCLE_RADIUS_PX): a body of at most 16 px to a side passes no more than its nose or its
+## tail under the boards, and it is drawn under them (CreatureLook.UNDER_DECK_Z).
+const SHARK_HALF_WIDTH_PX: int = 16
 
 
 func _shark_cell(frames: SpriteFrames, animation: StringName, index: int) -> Image:
@@ -336,7 +341,9 @@ func test_the_shark_has_side_up_and_down_frames_for_patrol_circle_and_move() -> 
 		assert_lt(base, side_base, "%s: an edge-on fin, narrower than the side fin (%d < %d)" % [animation, base, side_base])
 
 
-func test_no_side_frame_draws_a_solid_foam_bar_on_the_water_line() -> void:
+## los-bichos-de-nuevo: the body shows through the water below the line, so the line runs along its back;
+## the shader breaks the foam on it into dashes.
+func test_the_sharks_back_lies_at_the_water_line_and_its_foam_is_broken() -> void:
 	var frames := _data(&"reef_shark").sprite_frames
 	var line: int = int(_art().entry(&"reef_shark").water_line_px)
 	var checked: int = 0
@@ -345,12 +352,14 @@ func test_no_side_frame_draws_a_solid_foam_bar_on_the_water_line() -> void:
 			var cell := _shark_cell(frames, animation, index)
 			var base: int = _longest_run(cell, line - 1)
 			assert_gt(base, 0, "%s[%d] has a fin base over the line" % [animation, index])
-			assert_lte(_longest_run(cell, line), base + SHARK_DASH_PX, "%s[%d]: the line holds the fin's base and short dashes, not a bar" % [animation, index])
+			assert_lt(_longest_run(cell, 1), base, "%s[%d]: the fin narrows upward" % [animation, index])
 			checked += 1
 	assert_gt(checked, 0)
+	assert_gt(_art().entry(&"reef_shark").under_water, 0.0, "the body shows under the line")
+	assert_string_contains((load(WATERLINE_SHADER) as Shader).code, "FOAM_DASH")
 
 
-func test_every_shark_frame_draws_within_12_px_of_its_centre() -> void:
+func test_every_shark_frame_draws_within_16_px_of_its_centre() -> void:
 	var frames := _data(&"reef_shark").sprite_frames
 	var drawn_rows: int = int(_art().entry(&"reef_shark").water_line_px) + SHARK_FADE_ROWS
 	for animation: StringName in frames.get_animation_names():

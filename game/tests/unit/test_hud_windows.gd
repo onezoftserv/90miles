@@ -41,12 +41,12 @@ func test_the_dark_windows() -> void:
 	assert_eq(_piece(hud.meters.get_node(^"Panel") as Control), DARK, "meters")
 	assert_eq(_piece(hud.get_node(^"PhasePanel") as Control), DARK, "phase")
 	assert_eq(_piece(hud.watching_panel), DARK, "watching line")
-	assert_eq((hud.get_node(^"PhasePanel") as Control).get_global_rect(), Rect2(152.0, 4.0, 228.0, 14.0), "the clock row's rect (hud-clarity)")
+	assert_eq((hud.get_node(^"PhasePanel") as Control).get_global_rect(), Rect2(206.0, 4.0, 228.0, 26.0), "the top window: the day and the way (el-tablero)")
 	var phase := hud.phase_label.get_global_rect()
-	assert_true(Rect2(155.0, 7.0, 222.0, 8.0).encloses(Rect2(phase.position, Vector2(phase.size.x, 8.0))), "the phase's text inside the 3 px frame: %s" % phase)
+	assert_true(Rect2(209.0, 7.0, 222.0, 10.0).encloses(Rect2(phase.position, Vector2(phase.size.x, 8.0))), "the phase's text inside the 3 px frame: %s" % phase)
 
 
-func test_the_thin_rows_keep_their_rects() -> void:
+func test_the_thin_rows_are_as_wide_as_their_words() -> void:
 	var hud := _hud()
 	var strip := hud.strip
 	strip.body.inventory.add(&"coco", 1)
@@ -56,9 +56,13 @@ func test_the_thin_rows_keep_their_rects() -> void:
 	await wait_seconds(0.2)
 	for row: PanelContainer in [strip.item_line_panel, strip.weight_panel, hud.notice.panel]:
 		assert_eq(_piece(row), THIN, row.name)
-	assert_eq(strip.item_line_panel.get_global_rect(), Rect2(153.0, 318.0, 334.0, 10.0))
+	var line: Rect2 = strip.item_line_panel.get_global_rect()
+	assert_eq(line.size, Vector2(HudStyle.text_px(strip.item_line.text) + 2.0 * InventoryStrip.WORDS_PAD, 10.0))
+	assert_eq(line.position.y, 318.0, "above the slots")
+	assert_almost_eq(line.get_center().x, 320.0, 1.0, "over the strip's middle")
 	assert_eq(hud.notice.panel.get_global_rect(), Rect2(120.0, 306.0, 400.0, 10.0))
-	assert_eq(strip.weight_panel.get_global_rect(), Rect2(491.0, 339.0, 100.0, 10.0))
+	var weight: Rect2 = strip.weight_panel.get_global_rect()
+	assert_eq(weight, Rect2(491.0, 339.0, HudStyle.text_px(strip.weight_label.text) + 2.0 * InventoryStrip.WORDS_PAD, 10.0), "past the last slot")
 
 
 func test_the_strip_backdrop_reaches_past_the_slots_and_stays_clear() -> void:
