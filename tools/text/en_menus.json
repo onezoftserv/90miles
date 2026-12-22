@@ -252,5 +252,19 @@
 "Quemao": "Burned",
 "Se quedaron": "They stayed",
 "¡JAU!": "WOOF!",
-"se quedaron en el cayo": "stayed on the cay"
+"se quedaron en el cayo": "stayed on the cay",
+"Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos.": "Experience points: you have %d and there's no room for more. Spend them in Recuerdos.",
+"Final: %s. Llevas %d de %d.": "Ending: %s. You've read %d of %d.",
+"Final nuevo: %s. Llevas %d de %d.": "New ending: %s. You've read %d of %d.",
+"Nuevo oficio: %s. Escógelo antes de zarpar.": "New oficio: %s. Pick it before you set out.",
+"(%d de %d)": "(%d of %d)",
+"Pa' la próxima: %s. %s": "For next time: %s. %s",
+"Pa' la próxima, otro final: %s": "For next time, another ending: %s",
+"Finales": "Endings",
+"Has leído %d de %d. Los que faltan dicen cómo se llega.": "You've read %d of %d. The ones you haven't say how to get there.",
+"¿?": "???",
+"Ya los leíste todos.": "You've read them all.",
+"Ya lo leíste.": "You've read this one.",
+"%d · Llegaste en un día": "%d · Made it in one day",
+"%d · %s, día %d": "%d · %s, day %d"
 }

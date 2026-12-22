@@ -1,9 +1,9 @@
 class_name InteractionPicker
 extends RefCounted
 ## Chooses which interactable a player's interact press goes to: among the enabled ones within
-## 1 tile (16 px), the highest priority, then the nearest; on a full tie the first listed.
+## a tile and a half (REACH_PX), the highest priority, then the nearest; on a full tie the first listed.
 
-const REACH_PX: float = 16.0
+const REACH_PX: float = 24.0
 
 
 ## `exclude_parent`: interactables that are children of this node (the player's own) are skipped,

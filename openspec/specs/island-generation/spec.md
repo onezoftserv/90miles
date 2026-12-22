@@ -3273,3 +3273,43 @@ An effect of a set piece's choice that names conditions SHALL be done only while
 - **GIVEN** one offline player travelling alone
 - **WHEN** they cover the drowned man
 - **THEN** they get the letters and no watch
+
+### Requirement: The fallen shack
+The rental shack SHALL be drawn at its workbench as a fallen hut that lies on the ground, under every find and every player. Solo: the same.
+
+#### Scenario: Solo, a reef that rolls the board
+- **GIVEN** a 1-player reef that offers the board
+- **WHEN** it is built
+- **THEN** one shack lies at the bench and no find is hidden by it
+
+### Requirement: The tour boat's board
+The tour boat SHALL hold one surfboard within 3 tiles with a chance of 30%, rolled on dice of its own, so an island's other finds lie where they would without it. Solo: the same chance.
+
+#### Scenario: Nothing else moves
+- **GIVEN** a mangrove key whose boat rolled the board
+- **WHEN** it is generated without that row
+- **THEN** every other find lies on the same cell
+
+### Requirement: The rafts aground
+The reef's empty raft and the shipwreck reef's blue raft SHALL be drawn at the cell where they ran aground, flat on the ground, under every find and every player, and SHALL block nobody. Solo: the same.
+
+#### Scenario: Solo, a reef and a shipwreck reef
+- **GIVEN** a 1-player reef and a 1-player shipwreck reef, offline
+- **WHEN** they are built
+- **THEN** the reef draws one empty raft and the shipwreck reef one blue raft, each at its POI's cell
+
+### Requirement: The rescue's mark
+About half of the empty rafts SHALL wear an orange cross, decided by the POI and its cell alone, so every peer and every reload draws the same one. The mark SHALL change nothing but the drawing. Solo: the same.
+
+#### Scenario: A peer that has only the island's text
+- **GIVEN** a reef the host generated
+- **WHEN** a peer builds it from its text
+- **THEN** the peer draws the same raft, marked or not
+
+### Requirement: What the empty raft kept
+The empty raft SHALL hold an inner tube with a chance of 70% and a plastic jug with a chance of 50%, one at most of each, rolled on dice of their own, so an island's other finds lie where they would without them. Solo: the same chances.
+
+#### Scenario: Nothing else moves
+- **GIVEN** a reef whose empty raft rolled its tube
+- **WHEN** it is generated without those two rows
+- **THEN** every other find lies on the same cell

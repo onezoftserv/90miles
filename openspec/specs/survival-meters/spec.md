@@ -1454,3 +1454,34 @@ By dawn, day or dusk, while the island's raft is built and a patrol boat would s
 - **GIVEN** one offline player waiting for the dark
 - **WHEN** their thirst comes down to 20
 - **THEN** they get up, before the thirst costs any health
+
+### Requirement: The health still to be lost
+The Salud bar SHALL draw the last part of its fill dark: the whole points of health that the bleeding, the draining statuses and the losses spread over time on that body will still take if nothing changes. Bleeding and draining statuses stop at 1 health, so they never owe that last point; a loss spread over time can owe the whole bar. The host works the number out and syncs it to every peer. A cure takes its share off at once. With exactly 1 player, offline, the bar shows the same and nothing is sent.
+
+#### Scenario: Solo, a bite
+- **GIVEN** one offline player at 100 health who starts bleeding (0.1 a second for 120 s)
+- **WHEN** the HUD is drawn
+- **THEN** the fill's last 12 points are dark, and none are once the bleeding ends
+
+#### Scenario: Poison near death
+- **GIVEN** one offline player at 10 health with a poison that would take 50
+- **WHEN** the HUD is drawn
+- **THEN** 9 points are dark and 1 stays bright
+
+#### Scenario: A client's bar
+- **GIVEN** a client poisoned on the host
+- **WHEN** the state arrives
+- **THEN** the client's Salud bar shows the host's number
+
+### Requirement: A song on tape
+A player who uses the keepsake *Casete de son* SHALL start the *son* on the host around themselves, whoever they are: the same song a Músico's 30 Sabor opens, with its listeners, its Ánimo, its call, its sound on every peer and its calm for the dogs. It spends no Sabor, gives no one a meter and draws no pips. It plays once a day for each holder and never over a song the holder already has playing; any other use that day only crackles. The songs above the son stay the Músico's. Solo alternative: with exactly 1 player, offline, the song's Ánimo lands on its holder.
+
+#### Scenario: Solo, a Pescador's son
+- **GIVEN** exactly one offline player, a Pescador at Ánimo 40 with the cassette
+- **WHEN** they play it and 10 s pass
+- **THEN** the son plays and their Ánimo is 42; used again later that day it plays nothing, and the next day it plays
+
+#### Scenario: A client puts it on
+- **GIVEN** a host and a client 2 tiles apart, neither a Músico
+- **WHEN** the client plays the cassette
+- **THEN** both peers hear the son and both players gain its Ánimo

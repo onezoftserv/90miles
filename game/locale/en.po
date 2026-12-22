@@ -25,11 +25,17 @@ msgstr " · Album: %d of %d"
 msgid "%d salvados, %d perdidos"
 msgstr "%d saved, %d lost"
 
+msgid "%d · %s, día %d"
+msgstr "%d · %s, day %d"
+
 msgid "%d · Isla %d, día %d · %s"
 msgstr "%d · Island %d, day %d · %s"
 
 msgid "%d · Llegaste en %d días"
 msgstr "%d · Made it in %d days"
+
+msgid "%d · Llegaste en un día"
+msgstr "%d · Made it in one day"
 
 msgid "%s  (cerrado)"
 msgstr "%s  (locked)"
@@ -42,6 +48,9 @@ msgstr "%s: Died (%s)"
 
 msgid "%s: Sobrevivió"
 msgstr "%s: Survived"
+
+msgid "(%d de %d)"
+msgstr "(%d of %d)"
 
 msgid "A bordo"
 msgstr "Aboard"
@@ -274,6 +283,15 @@ msgstr "Pixel filter"
 msgid "Fin del viaje"
 msgstr "End of the trip"
 
+msgid "Final nuevo: %s. Llevas %d de %d."
+msgstr "New ending: %s. You've read %d of %d."
+
+msgid "Final: %s. Llevas %d de %d."
+msgstr "Ending: %s. You've read %d of %d."
+
+msgid "Finales"
+msgstr "Endings"
+
 msgid "Fuentes"
 msgstr "Fonts"
 
@@ -288,6 +306,9 @@ msgstr "Large"
 
 msgid "Hambre"
 msgstr "Hunger"
+
+msgid "Has leído %d de %d. Los que faltan dicen cómo se llega."
+msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
 msgid "Hay pelos y sombreros que se ganan en el camino."
 msgstr "There are hairstyles and hats to win along the way."
@@ -460,6 +481,9 @@ msgstr "Name"
 msgid "Normal"
 msgstr "Normal"
 
+msgid "Nuevo oficio: %s. Escógelo antes de zarpar."
+msgstr "New oficio: %s. Pick it before you set out."
+
 msgid "Nuevo recuerdo: %s. Escógelo en Recuerdos."
 msgstr "New keepsake: %s. Pick it in Recuerdos."
 
@@ -477,6 +501,12 @@ msgstr "Another trip with the same group."
 
 msgid "Oye, asere, ¿tú también vas pa'l norte?"
 msgstr "Hey, asere, you headed norte too?"
+
+msgid "Pa' la próxima, otro final: %s"
+msgstr "For next time, another ending: %s"
+
+msgid "Pa' la próxima: %s. %s"
+msgstr "For next time: %s. %s"
 
 msgid "Pa' tu pinta: %s."
 msgstr "For your look: %s."
@@ -528,6 +558,9 @@ msgstr "Press to continue"
 
 msgid "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 msgstr "Experience points: +%d (you have %d). Spend them in Recuerdos."
+
+msgid "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
+msgstr "Experience points: you have %d and there's no room for more. Spend them in Recuerdos."
 
 msgid "Puntos: %d"
 msgstr "Points: %d"
@@ -655,6 +688,12 @@ msgstr "Go back to the title to join again or play solo."
 msgid "Ya llevas %d. Quita uno para escoger otro."
 msgstr "You already carry %d. Drop one to pick another."
 
+msgid "Ya lo leíste."
+msgstr "You've read this one."
+
+msgid "Ya los leíste todos."
+msgstr "You've read them all."
+
 msgid "Zafarse manteniendo la tecla"
 msgstr "Break free by holding the key"
 
@@ -744,6 +783,9 @@ msgstr "poison"
 
 msgid "¡JAU!"
 msgstr "WOOF!"
+
+msgid "¿?"
+msgstr "???"
 
 msgid "¿Abandonar el viaje?"
 msgstr "Abandon the trip?"

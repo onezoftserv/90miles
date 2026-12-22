@@ -47,6 +47,17 @@ static func can_buy(perfil: Perfil, boost: StringName) -> bool:
 	return rank(perfil, boost) < t.max_rank.get(boost, 0) and perfil.puntos >= t.cost.get(boost, 0)
 
 
+## lo-ganado: whether `perfil` has a rank left to buy of any boost, whatever it has banked.
+static func left_to_buy(perfil: Perfil) -> bool:
+	var t := tuning()
+	if perfil == null or t == null:
+		return false
+	for boost: StringName in t.boosts:
+		if rank(perfil, boost) < t.max_rank.get(boost, 0):
+			return true
+	return false
+
+
 ## Buys one rank of `boost` and saves. False, changing nothing, when it cannot.
 static func buy(perfil: Perfil, boost: StringName) -> bool:
 	if not can_buy(perfil, boost):

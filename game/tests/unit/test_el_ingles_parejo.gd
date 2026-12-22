@@ -9,6 +9,7 @@ const CREDITS: String = "res://assets/art/credits.tres"
 const CATALOG_PATH: String = "res://locale/en.po"
 const RECUERDOS: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 const OFICIO: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
+const SUMMARY: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
 const CREDITS_SCREEN: PackedScene = preload("res://scenes/shell/credits_screen.tscn")
 const VIEW: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
 ## What the English never says, with why.
@@ -130,6 +131,38 @@ func test_one_player_reads_recuerdos_and_its_log_in_english() -> void:
 	assert_eq(page.log_label.text.split("\n")[0], "Logbook")
 	assert_eq(page.log_label.text.split("\n")[2], "4 · Made it in 2 days")
 	assert_string_contains(RecuerdosScreen.easing_text(0), "The sea isn't going easy on you yet.")
+	page.turn_page(true)
+	page.describe_ending(Finales.ids()[1])
+	assert_eq(_wrong_on(page), "", "no Spanish on the endings")
+
+
+## Solo: the end of a run with everything there is to say about it.
+func test_one_player_reads_the_end_of_a_run_in_english() -> void:
+	Habla.set_locale("en")
+	var perfil := _played()
+	var made := RunSummary.new()
+	made.islands_reached = 6
+	made.days = 9
+	made.length_s = 3366.0
+	made.experiencia_before = 3
+	made.experiencia_after = 1
+	made.ending_name = Finales.title(Finales.ids()[1])
+	made.ending_new = true
+	made.endings_seen = 1
+	made.endings_total = Finales.ids().size()
+	made.new_backgrounds = ["Fisherman"] as Array[String]
+	made.new_keepsakes = ["Gull feather"] as Array[String]
+	made.new_looks = ["Red cap"] as Array[String]
+	made.points_earned = 4
+	made.points_banked = 11
+	made.closest = Recuerdos.closest_text(perfil)
+	made.add_survivor("Yuni", 1, &"raft", 0, DeathLines.from_catalog(GameState.content, &"survivor_one_liners"), GameState.content)
+	var screen := SUMMARY.instantiate() as SummaryScreen
+	add_child_autofree(screen)
+	screen.show_summary(made, "Otra vez", 1)
+	assert_eq(_wrong_on(screen), "", "no Spanish at the end of a run")
+	assert_gt(screen.experiencia_lines().size(), 5, "what was won is on it")
+	assert_ne(made.closest, "", "and what is closest")
 
 
 ## Solo: the first window of a run holds its longest names, in either language.

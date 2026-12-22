@@ -116,7 +116,8 @@ func test_the_chair_waits_for_the_storm_and_the_bed_then_one_hold_ends_the_run()
 	var perfil := LibretaKeeper.of(shell.session).perfil if shell.session != null else null
 	if perfil != null:
 		assert_eq(perfil.run_log[0]["end"], RecuerdosKeeper.STAYED_CAUSE)
-		assert_true(RecuerdosScreen.log_text(perfil).contains(RecuerdosKeeper.STAYED_CAUSE), "the log says so")
+		# Re-pinned 2026-12-22 (lo-ganado): a run whose ending was read goes by the ending's name in the log.
+		assert_true(RecuerdosScreen.log_text(perfil).contains(Finales.title(&"ending_se_quedaron")), "the log says so")
 
 
 func test_a_player_who_never_sits_goes_on() -> void:

@@ -432,7 +432,7 @@ func test_the_grab_is_offered_only_to_a_swimmer_in_reach() -> void:
 	assert_true(keeper.can_grab(me), "or diving")
 	_swim_to(keeper, 1.4)
 	assert_true(keeper.can_grab(me), "the hold still counts 1.4 tiles off")
-	assert_null(InteractionPicker.pick(me.global_position, [point] as Array[Interactable], me), "but the prompt offers it within 1 tile")
+	assert_same(InteractionPicker.pick(me.global_position, [point] as Array[Interactable], me), point, "and so does the prompt")
 	_swim_to(keeper, 2.0)
 	assert_false(keeper.can_grab(me), "out of reach")
 	_swim_to(keeper, 0.5)

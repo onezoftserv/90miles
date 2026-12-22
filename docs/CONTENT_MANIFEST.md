@@ -6,22 +6,22 @@ Tick when the file exists and loads in Godot.
 
 ## game/resources/creatures/ (39 + 5 bosses) — `docs/BESTIARY.md`
 
-- [ ] reef_shark · moray_eel · barracuda_school · man_o_war · land_crab · seagull · mosquito_cloud · crocodile · fire_ants · manchineel_tree
-- [ ] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale (the bull shark ships as `tiburon_toro`, `la-desembocadura`; the lionfish as `pez_leon`, `el-hoyo-azul`)
-- [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (the feral dogs ship as `perro_jibaro`, `la-jauria`; the pelican as `ladrones-de-pesca`; the rats as `rata`, `los-ratones`)
-- [ ] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture; smugglers: los-lancheros, as a standing NPC, and the bale's owners `lancheros_del_fardo`, a second crew: el-fardo; jet_ski: la-moto)
+- [x] reef_shark · moray_eel · barracuda_school · man_o_war · land_crab · seagull · mosquito_cloud · crocodile · fire_ants · manchineel_tree (shipped as: moray_eel `morena`, barracuda_school `picua`, man_o_war `aguaviva`, mosquito_cloud `mosquitos`, crocodile `cocodrilo`, fire_ants `hormigas`, manchineel_tree `manzanillo_arbol`)
+- [x] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale (the bull shark ships as `tiburon_toro`, `la-desembocadura`; the lionfish as `pez_leon`, `el-hoyo-azul`; the others as `raya`, `erizos`, `medusas`, `agujon`, `serpiente`, `cornuda` and `cachalote`)
+- [x] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (the feral dogs ship as `perro_jibaro`, `la-jauria`; the pelican as `ladrones-de-pesca`; the rats as `rata`, `los-ratones`; sand_fleas as `jejenes`, the scorpion as `alacran`)
+- [x] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture; smugglers: los-lancheros, as a standing NPC, and the bale's owners `lancheros_del_fardo`, a second crew: el-fardo; jet_ski: la-moto)
 - [x] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado (rabihorcado: `ladrones-de-pesca`; pajarito and pajaro_bobo: `el-pajarito-y-el-bobo`; galleguito: `el-galleguito`, 2026-12-16)
-- [ ] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script)
+- [x] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script) (shipped as: the cutter by `cutter_tuning.tres`, `el_viejo`, `el_tigre`, `el_ciclon`, and the Strait by `estrecho_tuning.tres`)
 
 ## game/resources/items/ (123) — `docs/ITEMS.md`
 
-- [ ] water (10, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s, the can of beer is the floating cooler's, `la-nevera-a-la-deriva`): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida · cerveza
+- [x] water (10, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s, the can of beer is the floating cooler's, `la-nevera-a-la-deriva`): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida · cerveza
 - [x] food (16; `toronja` and `bistec_toronja` ship with the fishing village, `el-caserio`; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
 - [x] plants (10; sábila ships as `aloe` and is always known): manzanillo · guao · jaguey · uva_caleta_unripe · hicaco · guanabana · noni · aloe · hongo_playa · tabaco_silvestre
-- [ ] tools (19; all but `tabla_surf` and `tabla_vela` exist, which wait for content-batch-11; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
-- [ ] materials (17; all but `tanque_55`, `propela` and `bidon_combustible` exist, which wait for content-batch-11; `azucar` ships with `el-milordo`; `camara_bici` ships with the fishing village, `el-caserio`): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
+- [x] tools (19; all exist; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
+- [x] materials (17; all exist; `bidon_combustible` ships as `bidon`; `azucar` ships with `el-milordo`; `camara_bici` ships with the fishing village, `el-caserio`): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
 - [x] wearables (9): straw_hat · life_vest · wetsuit_top · fins · sandals · gloves · sunglasses · military_belt · sombrero_cinta_roja (secret)
-- [ ] oddities (16; `gps`, `habanos` (cigars), `periodico` (fire_pages), `bomba_achique` (bilge_pump) (`las-rarezas`, 2026-12-22), `pelota` (baseball; `la-pelota`, 2026-12-22), `brujula_rota`, `mapa_sin_norte`, `botija` (`la-botija`, 2026-12-15), `vhf` (`el-canal-68`, 2026-12-15), `dominoes` (`el-domino`, 2026-12-16) and `fardo` (`el-fardo`, 2026-12-16) exist): flare · radio · car_battery · solar_charger · vhf · gps · expired_medicine · cigars · fire_pages · baseball · dominoes · bilge_pump · botija · brujula_rota (secret) · mapa_sin_norte (secret) · fardo
+- [x] oddities (16; `gps`, `habanos` (cigars), `periodico` (fire_pages), `bomba_achique` (bilge_pump) (`las-rarezas`, 2026-12-22), `pelota` (baseball; `la-pelota`, 2026-12-22), `brujula_rota`, `mapa_sin_norte`, `botija` (`la-botija`, 2026-12-15), `vhf` (`el-canal-68`, 2026-12-15), `dominoes` (`el-domino`, 2026-12-16) and `fardo` (`el-fardo`, 2026-12-16) exist): flare · radio · car_battery · solar_charger · vhf · gps · expired_medicine · cigars · fire_pages · baseball · dominoes · bilge_pump · botija · brujula_rota (secret) · mapa_sin_norte (secret) · fardo (and `radio` is El Loco's set, `la-onda-corta`; `car_battery` `wreck_battery`; `solar_charger` `cargador_solar`; `expired_medicine` `pastillas_vencidas`)
 - [x] keepsakes (9): foto_familia · cuchillo_abuelo · medalla_caridad · nudo_pescador · pedazo_mapa · casete_son · pelota_firmada · llave_almendron · pluma_galleguito
 - [ ] texts (16; `nota_llegaste_tarde`, `diario_periodo_especial`, `sobre_tres_generaciones` and `bottle_note` exist, the middle two from `el-diario-y-el-sobre`, 2026-12-15, the last from `las-botellas`, 2026-12-16; `cartas_de_la_yuma` too, `el-ahogado`, 2026-12-22; the patrol logbook page ships as `bitacora_guardia`, `la-chalupa`, 2026-12-16; `libreta_ramon`, `la_lista`, `yunior_notebook` as `cuaderno_yunior`, and `menu_board` as `menu_lancha`, `los-papeles-que-faltan`, 2026-12-22; `fallo_del_pilote` ships as the piling board's own line, `las-noventa-millas`, read for Ánimo since `el-fallo`, 2026-12-16; `lista_de_caridad`, Caridad's own watch log on the dark lighthouse, `la-luz-de-caridad`, 2026-12-21, is not `la_lista`, the wall's names): libreta_ramon · diario_periodo_especial · cartas_yuma · la_lista · bottle_note · reply_bottle · wall_slogan · radio_fragment · menu_board · bitacora_guardia · yunior_notebook · captain_log · nota_se_vende · fallo_del_pilote · sobre_tres_generaciones · nota_llegaste_tarde (secret)
 
@@ -33,10 +33,10 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 ## game/resources/npcs/ (24) — `docs/CHARACTERS.md`
 
-- [ ] important (4): ramon · caridad · yunior · rodriguez (rodriguez: guardacostas-capture, handwritten in v1)
-- [ ] companions (8): dayana · papo · el_chino · marisol · alfredo · yusnavy · tania · tomas
+- [x] important (4): ramon · caridad · yunior · rodriguez (rodriguez: guardacostas-capture, handwritten in v1)
+- [x] companions (8): dayana · papo · el_chino · marisol · alfredo · yusnavy · tania · tomas
 - [ ] minor (8): otros_balseros · pescador_miami · loco_radio · cubanos_bahamas. Done: senora_del_cayo, yamile and suset (the two women of the tour boat) and turista (`la-gente-del-cayo`), otros_balseros (`los-otros-balseros`, with its set piece `balseros_camp` and five looks for its mates); ahogado (`el_ahogado`, `el-ahogado`: a set piece of the same id, and an NPC entry for his two lines in the credits)
-- [ ] animals (2): vieja_turtle · dolphin_pod
+- [x] animals (2): vieja_turtle · dolphin_pod (drawn by their routes, `turtle` and `dolphins`, and no NPC files: neither talks)
 - [ ] profiles for AI NPCs → `backend/prompts/npcs/<id>.md` (12)
 
 ## game/resources/dialogue/ (handwritten, es + en)
@@ -60,15 +60,15 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 ## game/resources/routes/ (10)
 
-- [ ] raft · repair_wreck · turtle · binoculars_swim · tarp_sail · dolphins · signal_boat · gulf_stream · almendron · tabla
+- [x] raft · repair_wreck · turtle · binoculars_swim · tarp_sail · dolphins · signal_boat · gulf_stream · almendron · tabla (repair_wreck ships as `wreck_repair`, signal_boat as `fishing_boat`)
 
 ## game/resources/backgrounds/ (6)
 
-- [ ] pescador · mecanico · medico · maestro · musico · ex_militar (medico and maestro: stubs from guardacostas-capture, for the persuasion check; the backgrounds change fills them)
+- [x] pescador · mecanico · medico · maestro · musico · ex_militar (and `el_recomendado`)
 
 ## game/resources/weather/ (11)
 
-- [ ] calm · trade_wind · squall · fog · hurricane · waterspout · red_tide · king_tide · heat_dome · sargassum · lightning
+- [x] calm · trade_wind · squall · fog · hurricane · waterspout · red_tide · king_tide · heat_dome · sargassum · lightning (shipped as: trade_wind `brisa`, fog `neblina`, hurricane `huracan`, heat_dome `caloron`, lightning `rayos`, red_tide `marea_roja.tres`, king_tide `marea_viva.tres`; waterspout and sargassum are crossing events, `crossing_plan.gd`)
 
 ## game/resources/islands/ (3)
 

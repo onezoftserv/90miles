@@ -1499,7 +1499,7 @@ An effect that names a limit SHALL fire at most once a day, once a run, or once 
 - **THEN** they gain 5 morale on day 1 and 5 on day 2
 
 ### Requirement: The botija
-The botija (`botija`) SHALL be an item, the fuel jug with nothing left in it (`docs/ITEMS.md` "Oddities"; the old *son* groups blew their bass into a botija, `docs/LORE.md` §8). Its one use is to play it: 20 s, only within 2 tiles of a lit fire, never spent. When the use ends, every living player within 5 tiles of the one who played it gains 5 morale, once a day for each of them; when a Músico is among those players, each of them gains 5 more, also once a day. The note is a noise of 8 tiles at the player, heard by the patrol and the creatures by their own noise rules and by every peer as the botija's sound, so playing it again on the same day still sounds and gives no morale. Without a lit fire within 2 tiles the use is refused with the fire line. It plays no tune. With exactly 1 player, offline, the lone player gains the 5 (and the Músico's 5 when they are the Músico) once a day. ITEMS.md's "+5 more with the cassette present" is not built: there is no cassette.
+The botija (`botija`) SHALL be an item, the fuel jug with nothing left in it (`docs/ITEMS.md` "Oddities"; the old *son* groups blew their bass into a botija, `docs/LORE.md` §8). Its one use is to play it: 20 s, only within 2 tiles of a lit fire, never spent. When the use ends, every living player within 5 tiles of the one who played it gains 5 morale, once a day for each of them; when one of those players plays songs (a Músico, or whoever carries the *Casete de son*), each of them gains 5 more, also once a day. The note is a noise of 8 tiles at the player, heard by the patrol and the creatures by their own noise rules and by every peer as the botija's sound, so playing it again on the same day still sounds and gives no morale. Without a lit fire within 2 tiles the use is refused with the fire line. It plays no tune. With exactly 1 player, offline, the lone player gains the 5 (and the songs' 5 when they are the Músico or carry the cassette) once a day.
 
 #### Scenario: Solo, a note at the fire
 - **GIVEN** one offline player at morale 50 holding a botija, a lit fire 1 tile away, on day 1
@@ -1525,6 +1525,11 @@ The botija (`botija`) SHALL be an item, the fuel jug with nothing left in it (`d
 - **GIVEN** a host whose background is the Músico and a client 3 tiles away, a lit fire beside the client
 - **WHEN** the client plays the botija
 - **THEN** both gain 10 morale; played again that day, neither gains any
+
+#### Scenario: With the cassette and no Músico
+- **GIVEN** one offline player at morale 40, a Pescador with the *Casete de son* and a botija, a lit fire 1 tile away
+- **WHEN** they play the botija
+- **THEN** their morale is 50
 
 ### Requirement: A meter effect for the players nearby
 An effect that adds to a meter and names the players nearby as its target SHALL land on every living player within its radius (in tiles) of the player whose action it is, that player included, on the host. Each of them claims the effect's limit on their own, so a limited effect skips only those who already claimed it. The effect's conditions SHALL hold for each player it lands on, read with those players as the party: a party-scoped background condition holds when one of them has that background. A body in no session is the only player nearby. With exactly 1 player the effect lands on that player alone.
@@ -2117,3 +2122,27 @@ The solar charger SHALL have one use, *Cargar*: 10 seconds, by day (08:00 to 18:
 - **GIVEN** the same player at night, or by day under a squall
 - **WHEN** they try to use it
 - **THEN** nothing happens and the line says it charges by day under a clear sky
+
+### Requirement: The old baseball
+The old baseball (`pelota`) SHALL be a thrown weapon of 8 damage and 6 tiles of reach. Used ("Tirar", 3 s) it SHALL give 5 Ánimo to every living player within 5 tiles of its user, the user included, once a day each, and is not spent. It MAY lie by the reef's empty raft (40%) and by the blue raft beside the freighter (60%), laid after everything else on dice of its own. Solo: one offline player is lifted by tossing it up alone.
+
+#### Scenario: Tossed up alone
+- **GIVEN** a lone player, offline, with the ball
+- **WHEN** they toss it up twice the same day
+- **THEN** they gain 5 Ánimo once and still hold the ball
+
+### Requirement: Wreck oddities
+The content SHALL hold the GPS, the boxed cigars, the old newspaper, the hand pump and the freighter's log, each found in at least one place of a run, laid after every other find by its own dice. A cigar SHALL need a lit fire near, give +15 Ánimo and send up a puff the patrol boat sees by the rule it sees a fire's smoke by, once. A newspaper sheet SHALL serve as tinder, and reading one SHALL give +5 Ánimo the first time and spend no sheet.
+
+#### Scenario: Solo, a cigar by the shore by day
+- **GIVEN** one offline player beside a fire, four tiles from the water by day, with the patrol boat in sight
+- **WHEN** they smoke a cigar
+- **THEN** their Ánimo rises by 15 and the boat goes to look at the smoke
+
+### Requirement: The signed baseball
+The keepsake *Pelota firmada* (`pelota_firmada`) SHALL have one use, to throw it: 3 s, never spent. Every living player within 8 tiles of the thrower, the thrower included, gains 10 Ánimo, once a day for each of them. The throw is a noise of 4 tiles heard on every screen, so a second throw the same day still sounds and gives nothing. Solo alternative: with exactly 1 player, offline, the thrower gains the 10.
+
+#### Scenario: Solo, twice in a day
+- **GIVEN** one offline player at Ánimo 40 with the ball
+- **WHEN** they throw it twice on one day
+- **THEN** their Ánimo is 50 and the ball is still in the bag

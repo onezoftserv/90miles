@@ -133,9 +133,18 @@ func _ground_cell(from: Vector2i, recipe: RecipeData) -> Vector2i:
 	var taken: Array[Vector2] = body.crafter._taken_spots()
 	var best := NpcPlacement.NO_CELL
 	for cell: Vector2i in walk:
-		if SitePlacer.ground_fits(cell, recipe, body.terrain, taken) and (best == NpcPlacement.NO_CELL or walk[cell] < walk[best]):
+		if SitePlacer.ground_fits(cell, recipe, body.terrain, taken) and _alone_at(cell) and (best == NpcPlacement.NO_CELL or walk[cell] < walk[best]):
 			best = cell
 	return best
+
+
+# Nothing but the ground's own point within reach of the cell's centre.
+func _alone_at(cell: Vector2i) -> bool:
+	for node: Node in body.get_tree().get_nodes_in_group(Interactable.GROUP):
+		var other := node as Interactable
+		if other != null and other.enabled and not other is GroundCraft and not body.is_ancestor_of(other) and other.global_position.distance_to(IslandLayout.cell_center(cell)) <= InteractionPicker.REACH_PX:
+			return false
+	return true
 
 
 func _pick() -> Interactable:

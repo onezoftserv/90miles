@@ -130,10 +130,22 @@ script = ExtResource("2_ds")
 state = &"scene"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_deck_slot"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_hundido"), SubResource("Line_epilogue_trato"), SubResource("Line_credits"), SubResource("Line_next")])
 
+[sub_resource type="Resource" id="Line_hint"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_hint"
+speaker_id = &"narrator"
+text_es = "Déjate coger por la guardia en el último cruce."
+text_en = "Let the coast guard catch you on the last crossing."
+
+[sub_resource type="Resource" id="State_hint"]
+script = ExtResource("2_ds")
+state = &"hint"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Devuelto"
 kind = 2
 ending = 3
-states = Array[ExtResource("2_ds")]([SubResource("State_scene")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_hint")])
 id = &"ending_devuelto"

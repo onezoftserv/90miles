@@ -15,8 +15,8 @@ const RAIN_CATCHER_SCENE: PackedScene = preload("res://scenes/structures/rain_ca
 const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 const TILE: float = 16.0
 const STEP_S: float = 0.1
-## Open sand three tiles south of the hut's bench (the solo spawn), nothing within 7 tiles.
-const OPEN_SAND: Vector2i = Vector2i(50, 18)
+## Open sand with nothing in a hand's reach.
+const OPEN_SAND: Vector2i = Vector2i(54, 18)
 const SEAGULL_ID: StringName = &"seagull"
 
 var island: SandbarIsland
