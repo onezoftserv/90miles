@@ -54,7 +54,7 @@ func angle() -> float:
 ## vessel sails (lane 0 against the vessel's own lateral place), kept over the sea.
 func lamp_point(crossing: Crossing) -> Vector2:
 	var sea: Rect2 = crossing.sea_rect()
-	var x: float = crossing.deck_center().x - crossing.steer.position * Crossing.TILE_PX
+	var x: float = crossing.deck_center().x - crossing.steer.position * Crossing.TILE_PX + CrossingRide.slip_px(crossing)
 	return Vector2(clampf(x, sea.position.x, sea.end.x), sea.end.y + maxf(tuning.beam_lamp_below_px, 0.0))
 
 

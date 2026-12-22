@@ -165,7 +165,7 @@ func _draw() -> void:
 
 func _on_horizon(crossing: Crossing, lane: float) -> Vector2:
 	var sea: Rect2 = crossing.sea_rect()
-	var x: float = crossing.deck_center().x + (lane - crossing.steer.position) * Crossing.TILE_PX
+	var x: float = crossing.deck_center().x + (lane - crossing.steer.position) * Crossing.TILE_PX + CrossingRide.slip_px(crossing)
 	return Vector2(clampf(x, sea.position.x + 24.0, sea.end.x - 24.0), sea.position.y + HORIZON_INSET_PX)
 
 

@@ -96,12 +96,12 @@ func said_plates() -> PackedVector4Array:
 	return plates
 
 
-## How dark this peer's screen is heading for now: the night's darkness in a dark phase (at sea the
-## moonlit `sea_darkness`), else 0.
+## How dark this peer's screen is heading for now: as much of the night's darkness (at sea the moonlit
+## `sea_darkness`) as the clock has brought down (NightFall), 0 by day.
 func target_darkness(at_sea: bool) -> float:
-	if sky == null or not tuning.dark_phases.has(sky.clock.phase()):
+	if sky == null:
 		return 0.0
-	return tuning.sea_darkness if at_sea else tuning.darkness
+	return (tuning.sea_darkness if at_sea else tuning.darkness) * NightFall.share(sky.clock, tuning)
 
 
 ## mar-de-luna: the crossing `body`'s player rides now, or null (on an island, waiting ashore, none).
@@ -118,6 +118,8 @@ func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]
 	var found: Array[Vector3] = []
 	if body != null and is_instance_valid(body):
 		var sight: float = tuning.sea_night_sight_tiles if crossing != null else tuning.night_sight_tiles
+		if sky != null:
+			sight = NightFall.sight_tiles(sky.clock, tuning, sight, TILE)
 		found.append(Vector3(body.global_position.x, body.global_position.y, sight * TILE))
 	if is_inside_tree():
 		var fire_tiles: float = tuning.fire_light_tiles

@@ -8,10 +8,10 @@ extends Sprite2D
 ## StructureArtData.route_decks names it (deriva-a-la-vista: wreck-repair's mended launch); a
 ## board route has no shared deck, its boards are CrossingBoards'. Its lowest rows are
 ## drawn through the water-line shader, so the logs and tubes sit in the sea with a ripple along
-## them instead of lying on it. It only reads its parent, every frame, so a client and a late
-## joiner show the integrity they received; it is `Deck` in crossing.tscn, at z -20.
-
-const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
+## them instead of lying on it. la-balsa-se-mece: it rides the sea as CrossingRide has it, by its
+## offset and VesselHull's shader; the node stays on the deck rect. It only reads its parent, every
+## frame, so a client and a late joiner show the integrity they received; it is `Deck` in
+## crossing.tscn, at z -20.
 
 ## The frame row the sea comes up to: the ripple row, with the fading rows under it. A sheet that names
 ## its own (DeckArt.water_row) is cut there.
@@ -29,10 +29,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_art = StructureArtData.standard()
-	var water := ShaderMaterial.new()
-	water.shader = WATER_LINE_SHADER
-	water.set_shader_parameter(&"foam_color", foam_color)
-	material = water
+	material = VesselHull.water(foam_color)
 	_follow()
 
 
@@ -56,7 +53,7 @@ func _follow() -> void:
 	position = crossing.deck_center()
 	if shown != frame_name:
 		frame_name = shown
-		texture = _frames.get_frame_texture(shown, 0)
-		var top: float = -texture.get_size().y / 2.0
-		(material as ShaderMaterial).set_shader_parameter(&"water_line_y", top + DeckArt.water_row(_frames, water_line_row))
-
+		VesselHull.show_frame(self, _frames.get_frame_texture(shown, 0), DeckArt.water_row(_frames, water_line_row))
+	var ride := CrossingRide.of(crossing)
+	if ride != null:
+		VesselHull.ride(self, ride.moved(0), ride.roll(0), DeckArt.water_row(_frames, water_line_row), ride.water_px(0))

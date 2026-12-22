@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WeatherData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/weather_data.gd" id="1_weather"]
-[ext_resource type="PackedScene" path="res://scenes/art/weather/rain_overlay.tscn" id="2_rain"]
+[ext_resource type="PackedScene" path="res://scenes/art/weather/gale_overlay.tscn" id="2_rain"]
 
 [resource]
 script = ExtResource("1_weather")
@@ -21,9 +21,11 @@ followed_by_weather_id = &"brisa"
 tell = 3
 warning_lead_s = 150.0
 canvas_tint = Color(0.34, 0.38, 0.5, 1)
+tint_ease_s = 5.0
 vfx_scene = ExtResource("2_rain")
 sea_pace = 2.6
 foam_pace = 2.4
+warned_sea_pace = 0.4
 heat_gain_mult = 1.0
 direct_sun = false
 morale_on_start = -15.0

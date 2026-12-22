@@ -41,8 +41,9 @@ func test_the_sea_and_its_crests_slide_with_the_drift() -> void:
 	var offset: float = crossing.drift.offset_tiles
 	assert_gt(offset, 0.0, "the trade wind pushes the steered raft east")
 	await wait_process_frames(FRAMES_TO_SETTLE)
-	var shift: float = fposmod(crossing.drift.offset_tiles * Crossing.TILE_PX, CrossingArt.SCROLL_WRAP_PX)
-	assert_almost_eq(CrossingArt.drift_shift_px(crossing), shift, 0.01, "the drift in px, wrapped")
+	# la-balsa-se-mece: with the way the vessel has been rowed, and in whole pixels.
+	var shift: float = fposmod(roundf((crossing.steer.position + crossing.drift.offset_tiles) * Crossing.TILE_PX), CrossingArt.SCROLL_WRAP_PX)
+	assert_almost_eq(CrossingArt.sea_shift_px(crossing), shift, 0.01, "the drift and the paddles in whole px, wrapped")
 	# The sea reads the drift in its own _process, which can run before or after the crossing's in a
 	# frame: at most one frame of drift behind (about half a pixel at 2 tiles/s and 60 fps).
 	assert_almost_eq(_sea(crossing).position.x, -shift, 1.0, "the sea slides west under the raft")
@@ -57,7 +58,7 @@ func test_a_coast_route_never_slides() -> void:
 	CrossingRig.run(crossing, 5.0)
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_eq(crossing.drift.mode, CrossingDrift.Mode.NONE)
-	assert_eq(CrossingArt.drift_shift_px(crossing), 0.0)
+	assert_eq(CrossingArt.sea_shift_px(crossing), 0.0)
 	assert_almost_eq(_sea(crossing).position.x, 0.0, 0.01, "the coast raft's sea stands")
 
 

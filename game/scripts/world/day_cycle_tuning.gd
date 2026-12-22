@@ -6,6 +6,9 @@ extends Resource
 
 ## CanvasModulate colour of each phase.
 @export var phase_tints: Dictionary[DataEnums.DayPhase, Color]
+## el-tiempo-se-ve-venir: the colour dusk slides on to, from its own, between the end of its blend and the
+## first second of night; night blends in from it.
+@export var dusk_end: Color
 ## Seconds a phase takes to blend from the previous phase's colour.
 @export var blend_s: float
 ## Seconds between the host's clock messages to clients.

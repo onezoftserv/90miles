@@ -52,17 +52,24 @@ static func drawn_decks(crossing: Crossing) -> Array[Rect2]:
 static func crests(crossing: Crossing) -> Array[Dictionary]:
 	if crossing == null:
 		return []
-	return crests_at(crossing, crossing.elapsed_s, crossing.steer.position + crossing.drift.offset_tiles)
+	return crests_at(crossing, crossing.elapsed_s, CrossingRide.drawn_lateral(crossing))
 
 
-## deriva-a-la-vista: how far west the open water has slid under the vessel from the drift, in px:
-## the drift's offset (the host's, run forward on clients), wrapped at SCROLL_WRAP_PX so the sea's
-## texture never shows a seam. 0 on a route with no current. The sea is moved by minus this, and the
-## crests lattice by the whole offset, so the vessel is seen carried east over the water.
-static func drift_shift_px(crossing: Crossing) -> float:
+## deriva-a-la-vista, la-balsa-se-mece: how far west the open water has slid under the vessel, in whole
+## px: from the drift (the host's offset, run forward on clients), from paddling, and from what is left of
+## the big swell's shove, wrapped at SCROLL_WRAP_PX so the sea's texture never shows a seam. The sea is
+## moved by minus this, and the crests lattice by the whole way, so the vessel is seen going over the water.
+static func sea_shift_px(crossing: Crossing) -> float:
 	if crossing == null:
 		return 0.0
-	return fposmod(crossing.drift.offset_tiles * Crossing.TILE_PX, SCROLL_WRAP_PX)
+	return fposmod(roundf(CrossingRide.drawn_lateral(crossing) * Crossing.TILE_PX), SCROLL_WRAP_PX)
+
+
+## la-balsa-se-mece: how far a row of the wake `behind_px` astern lies from the vessel's middle, in whole px:
+## on the vessel's track over the water, so the wake trails behind a turn; at most `most_px` either way.
+static func wake_lean_px(crossing: Crossing, behind_px: float, most_px: int) -> int:
+	var ride := CrossingRide.of(crossing)
+	return clampi(ride.track_px(behind_px), -most_px, most_px) if ride != null else 0
 
 
 ## The crests at plan time `elapsed_s` with the vessel `lateral_tiles` off its line (its steering

@@ -8,8 +8,8 @@ extends Node2D
 ## origin, with the shadow its kind names. A raft and its site lean toward land by their look offset
 ## (art-terrain-polish D3), shadow and all. It never writes the structure. Each peer draws the state
 ## it holds: palm coconuts, fire burn-out and rain cups are host state a client does not receive
-## today, so a client's look follows its own copy (design.md D18's risk note). A palm leans in a
-## weather that tells PALMS_LEAN (palmas-al-viento), read from the peer's own copy of the sky.
+## today, so a client's look follows its own copy (design.md D18's risk note). A palm leans in the
+## trade wind and in a storm (PalmWind), read from the peer's own copy of the sky.
 
 const SCENE_PATH: String = "res://scenes/art/structure_look.tscn"
 const NODE_NAME: StringName = &"Look"
@@ -34,6 +34,8 @@ var lean_skew: float = 0.0
 ## art-mood-pass D2: a fire's light, made on its first step (other kinds never have one).
 var fire_light: PointLight2D = null
 var _art: ArtTuning = ArtTuning.standard()
+# Seconds since the palm was last shaken (`rattle`).
+var _rattled_s: float = INF
 
 @onready var shadow: DropShadow = $Shadow
 ## Palms, the workbench, the stake marker and the sign post: one frame.
@@ -52,8 +54,16 @@ static func create() -> StructureLook:
 	return look
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_rattled_s += delta
 	step()
+
+
+## el-tiempo-se-ve-venir: this palm's crown shakes as a coconut is shaken loose (CocoDrops). Held still
+## under "Reducir destellos".
+func rattle() -> void:
+	if not HurtCues.reduce_flashes:
+		_rattled_s = 0.0
 
 
 ## Draws the structure as it is now.
@@ -145,7 +155,7 @@ func _show_palm(palm: Palm) -> void:
 		nest.visible = true
 	# palmas-al-viento D3: the crown leans in the wind about the trunk base, its coconuts and nest
 	# with it; upright in any weather that does not lean the palms.
-	lean_skew = PalmWind.skew_now(PalmWind.cell_of(palm.global_position), _art)
+	lean_skew = PalmWind.skew_now(PalmWind.cell_of(palm.global_position), _art) + PalmWind.rattle(_rattled_s)
 	still.skew = lean_skew
 	coconuts.skew = lean_skew
 	nest.skew = lean_skew
@@ -223,7 +233,7 @@ func _light_fire(lit: bool) -> void:
 	fire_light.energy = _art.fire_light_energy * dark * _flicker()
 
 
-## How dark `sky`'s tint is now, from 0 (as bright as day) to 1 (as dark as a calm night).
+## How dark the tint `sky` is drawn in is now, from 0 (as bright as day) to 1 (as dark as a calm night).
 static func darkness(sky: WorldSky) -> float:
 	if sky == null:
 		return 0.0
@@ -231,7 +241,7 @@ static func darkness(sky: WorldSky) -> float:
 	var full: float = 1.0 - night.get_luminance()
 	if full <= 0.0:
 		return 0.0
-	return clampf((1.0 - sky.tint().get_luminance()) / full, 0.0, 1.0)
+	return clampf((1.0 - DayNightTint.drawn(sky).get_luminance()) / full, 0.0, 1.0)
 
 
 # The flicker factor of the flame's current frame, or the table's mean held steady.
