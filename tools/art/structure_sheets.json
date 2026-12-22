@@ -704,6 +704,125 @@
       ]
     },
     {
+      "out": "structures/consignas.png",
+      "frame": [
+        36,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              0,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              36,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              72,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              108,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              144,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              180,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              216,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              252,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              288,
+              0,
+              36,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "consignas.png",
+            "rect": [
+              324,
+              0,
+              36,
+              32
+            ]
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/raft_locker.png",
       "frame": [
         24,

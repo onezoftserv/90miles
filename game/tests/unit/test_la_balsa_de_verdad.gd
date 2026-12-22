@@ -232,6 +232,12 @@ func test_solo_a_raft_ashore_lies_on_land_on_every_shore() -> void:
 		for x: int in range(10, 19):
 			terrain.set_cell(Vector2i(x, y), DataEnums.Terrain.DEEP)
 	assert_eq(StructureArt.land_side(terrain, at), 1, "one cell of sand to the west, land to the east: east")
+	for y: int in range(20, 31):
+		for x: int in range(10, 20):
+			terrain.set_cell(Vector2i(x, y), DataEnums.Terrain.SHINGLE)
+		for x: int in range(22, 31):
+			terrain.set_cell(Vector2i(x, y), DataEnums.Terrain.SCRUB)
+	assert_eq(StructureArt.land_side(terrain, at), -1, "pebbles to the west, bushes to the east: west")
 	var catalog: ContentCatalog = GameState.content
 	for place: Array in [[&"mangrove_maze", 3], [&"rock_colony", 4], [&"lighthouse_caridad", 4], [&"storm_family", 5], [&"wreck_freighter", 5], [&"final_sandbar", 6]]:
 		var chain := catalog.get_entry(&"chains", place[0]) as ChainData
@@ -242,8 +248,6 @@ func test_solo_a_raft_ashore_lies_on_land_on_every_shore() -> void:
 			var side: int = StructureArt.land_side(built.terrain, built.raft_site)
 			var drop: int = int(StructureArt.land_drop(built.terrain, built.raft_site, side)) / IslandLayout.TILE
 			var dry: int = 0
-			for along: int in StructureArt.RAFT_COLUMNS:
-				for up: int in StructureArt.RAFT_ROWS:
-					if not TerrainQuery.is_water(built.terrain.terrain_at(built.raft_site + Vector2i(along * side, drop - up))):
-						dry += 1
+			for under: Vector2i in StructureArt.raft_cells(built.raft_site, side, drop):
+				dry += int(not TerrainQuery.is_water(built.terrain.terrain_at(under)))
 			assert_gte(dry * 2, StructureArt.RAFT_COLUMNS * StructureArt.RAFT_ROWS, "%s, seed %d: %d of 18 cells dry" % [place[0], seed_value, dry])

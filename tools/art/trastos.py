@@ -901,6 +901,72 @@ def sign_slogan():
     return outline(image, "q")
 
 
+# The letters a wall shouts in, three wide and five high (N and M wider, I one).
+SHOUT = {
+    "A": ("www", "w.w", "www", "w.w", "w.w"), "B": ("ww.", "w.w", "ww.", "w.w", "ww."), "C": ("www", "w..", "w..", "w..", "www"),
+    "D": ("ww.", "w.w", "w.w", "w.w", "ww."), "E": ("www", "w..", "ww.", "w..", "www"), "G": ("www", "w..", "w.w", "w.w", "www"),
+    "I": ("w", "w", "w", "w", "w"), "L": ("w..", "w..", "w..", "w..", "www"), "N": ("w..w", "ww.w", "w.ww", "w..w", "w..w"),
+    "O": ("www", "w.w", "w.w", "w.w", "www"), "P": ("www", "w.w", "www", "w..", "w.."), "R": ("www", "w.w", "ww.", "w.w", "w.w"),
+    "S": ("www", "w..", "www", "..w", "www"), "T": ("www", ".w.", ".w.", ".w.", ".w."), "U": ("w.w", "w.w", "w.w", "w.w", "www"),
+    "V": ("w.w", "w.w", "w.w", "w.w", ".w."), "Y": ("w.w", "w.w", ".w.", ".w.", ".w."), " ": (".", ".", ".", ".", "."),
+}
+# ConsignaData's ten walls (las-consignas), in the table's order: what is left of the slogan, and the mark
+# somebody drew under it in charcoal, by which a found note tells their order.
+CONSIGNAS = (
+    ("EL CAYO", ("..n......", ".nnn...nn", "n.nn..nnn", "..nnnnnnn", "..nnnnnn.", "...nnnn..", "....n.n..", "...nn.nn.")),
+    ("VECINO", ("..nnnn...", ".n....n..", "n..nn..n.", "n.n..n.n.", "n.nn.n..n", ".n...n.nn", "..nnn.nn.", "....nnn..")),
+    ("CONSIG", (".nn.nn...", "nnnnnnn..", "n..nn..n.", "..nn.n...", "...n.....", "...nn....", "....n....", "..nnnnn..")),
+    ("EL PLAN", ("....nnn..", "....n.n..", "....nnn..", ".....n...", ".....n...", "n....n...", "nn...n...", ".nnnn....")),
+    ("REUNIO", (".........", "..nnnn..n", ".n....nnn", "n.n....nn", "n......nn", ".n....nnn", "..nnnn..n", ".........")),
+    ("PUEBLO", ("nn.n.n.nn", "nn.n.n.nn", ".n.nnn.n.", "..nnnnn..", ".n.nnn.n.", "..nnnnn..", "...nnn...", "..nn.nn..")),
+    ("LA COLA", ("...nnn...", "..n...n..", "..n.n.n..", "..nn.nn..", "..n...n..", "...n.n...", "...n.n...", "...nnn...")),
+    ("TODOS", (".......nn", ".....nnnn", "...nnnnn.", "..nnnnn..", "..nnnn...", ".nnn.....", "nn.......", "n........")),
+    ("NO SE", ("n...n...n", ".n.....n.", "...nnn...", "..n...n..", "n.n...n.n", "..n...n..", ".n.nnn.n.", "n...n...n")),
+    ("VIGILA", (".n.n.n.n.", "..nnnnn..", ".n.....n.", "n..nnn..n", "n..nnn..n", ".n.....n.", "..nnnnn..", ".........")),
+)
+# The paint of each wall: its band, the band's lit edge, and the letters.
+COATS = (("r", "R", "w"), ("i", "U", "w"), ("w", "w", "r"))
+
+
+def consigna(index):
+    """A piece of a wall that shouted, as `sign_slogan`'s, for one slogan of las-consignas: no two broke the
+    same way or were painted the same, and under the word is the charcoal mark that says which one it is."""
+    word, mark = CONSIGNAS[index]
+    image = canvas(36, 32)
+    band, lit, ink = COATS[(0, 1, 0, 2, 0, 1, 2, 0, 1, 2)[index]]
+    peak = 3 + noise(index, 3) * 26
+    for col in range(32):
+        high = round(1 + min(5.5, abs(col - peak) / 3.4) + 2.6 * noise(col // 3, index, 5) + noise(col, index, 6) + max(0, col - 29) * 3 + max(0, 2 - col) * 3)
+        for y in range(high, 30):
+            key = "E" if y == high else ("F" if y < high + 2 else "E")
+            if 7 <= y <= 15:
+                key = lit if y == 7 else band
+                if noise(col // 2, y // 2, index + 20) < 0.05:
+                    key = "E"
+            elif y in (19, 25) or (col + (4 if y > 19 else 11) + index) % 15 == 0 and y != 16:
+                key = "F"
+            elif noise(col // 3, y // 2, index + 8) < 0.12:
+                key = "F"
+            if col > 27:
+                key = {"E": "F", "F": "a", "r": "p", "R": "r", "i": "n", "U": "i", "w": "C"}[key]
+            dot(image, 2 + col, y, key)
+    wide = sum(len(SHOUT[letter][0]) + 1 for letter in word) - 1
+    x = 2 + (30 - wide) // 2
+    for letter in word:
+        for row, cells in enumerate(SHOUT[letter]):
+            for col, cell in enumerate(cells):
+                if cell == "w":
+                    dot(image, x + col, 9 + row, ink)
+        x += len(SHOUT[letter][0]) + 1
+    stamp(image, mark, 5 + round(noise(index, 9) * 13), 18)
+    for at, lean in ((7 + index % 4, -2), (26 + index % 3, 2)):
+        top = min(y for y in range(32) if image.alpha(at, y))
+        line(image, at, top, at + lean // 2, max(1, top - 3), "3")
+    stamp(image, (".Fa.", "FEFa"), 1, 28)
+    stamp(image, ("aFd", "FFa"), 31, 28)
+    return outline(image, "q")
+
+
 OJO = (
     ".rrrr...rrrr..rrrr..rr",
     "rrrrrr..rrrr.rrrrrr.rr",
@@ -1657,6 +1723,7 @@ PICTURES = {
     "sign_post": lambda: sheet([sign_post()]),
     "sign_sticks": lambda: sheet([sign_sticks()]),
     "sign_slogan": lambda: sheet([sign_slogan()]),
+    "consignas": lambda: sheet([consigna(index) for index in range(len(CONSIGNAS))]),
     "sign_pintada": lambda: sheet([sign_pintada()]),
     "sign_radio": lambda: sheet([sign_radio()]),
     "sign_boya": lambda: sheet([sign_boya()]),

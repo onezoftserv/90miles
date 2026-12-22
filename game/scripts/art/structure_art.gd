@@ -32,7 +32,8 @@ const RAFT_BREAKING_MAX: float = 33.0
 const RAFT_COLUMNS: int = 6
 const RAFT_ROWS: int = 3
 const DROP_ROWS: int = 2
-## Land with bushes or trees on it: no bed for a raft while there is open ground on its other side.
+## Where a raft is built, and land with bushes or trees on it, no bed for one while the other side is open.
+const SANDS: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SHINGLE]
 const BUSHES: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CASUARINA,
 ]
@@ -138,8 +139,8 @@ static func vessel_frame(value: float, nominal: float) -> StringName:
 
 ## art-terrain-polish D3 (C14): which way a raft or its site leans toward land from its origin's cell
 ## `cell`: -1 (west) when only the west neighbour is land, 1 (east) when only the east one is, 0 when
-## neither. la-balsa-de-verdad: with land on both sides, toward the better bed for four tiles of raft
-## (`_bed`), west on a tie. It reads the session's terrain, the same on every peer.
+## neither. la-balsa-de-verdad: with land on both sides, toward the better bed for the raft (`_bed`: sand
+## first, then rock, then bushes), west on a tie. It reads the session's terrain, the same on every peer.
 static func land_side(terrain: TerrainQuery, cell: Vector2i) -> int:
 	var west: bool = not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.LEFT))
 	var east: bool = not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.RIGHT))
@@ -148,15 +149,25 @@ static func land_side(terrain: TerrainQuery, cell: Vector2i) -> int:
 	return -1 if west else 1 if east else 0
 
 
-# How good a bed the ground on `side` of `cell` is for a raft (IslandLayout.raft_ground): two for a cell of
-# open ground, one for land with bushes on it, none for water.
+# How good a bed the ground on `side` of `cell` is for the raft's picture where it would lie (`land_drop`):
+# four for a cell of sand or pebbles, two for rock and the rest, one for land with bushes on it, none for water.
 static func _bed(terrain: TerrainQuery, cell: Vector2i, side: int) -> int:
 	var worth: int = 0
-	for under: Vector2i in IslandLayout.raft_ground(cell, side):
+	for under: Vector2i in raft_cells(cell, side, int(land_drop(terrain, cell, side)) / IslandLayout.TILE):
 		var ground: DataEnums.Terrain = terrain.terrain_at(under)
 		if not TerrainQuery.is_water(ground):
-			worth += 1 if BUSHES.has(ground) else 2
+			worth += 4 if SANDS.has(ground) else 1 if BUSHES.has(ground) else 2
 	return worth
+
+
+## The cells the raft's picture covers from its site at `cell`, leaning to `side` (`land_side`) and lying
+## `drop` rows south of it.
+static func raft_cells(cell: Vector2i, side: int, drop: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for along: int in RAFT_COLUMNS:
+		for up: int in RAFT_ROWS:
+			cells.append(cell + Vector2i(along * side if side != 0 else along - RAFT_COLUMNS / 2, drop - up))
+	return cells
 
 
 ## la-balsa-de-verdad: how many pixels south of its site the raft, its site and its fittings are drawn. The
@@ -168,11 +179,8 @@ static func land_drop(terrain: TerrainQuery, cell: Vector2i, side: int) -> float
 	var most: int = 0
 	for drop: int in DROP_ROWS + 1:
 		var land: int = 0
-		for along: int in RAFT_COLUMNS:
-			for up: int in RAFT_ROWS:
-				var under: Vector2i = cell + Vector2i(along * side if side != 0 else along - RAFT_COLUMNS / 2, drop - up)
-				if not TerrainQuery.is_water(terrain.terrain_at(under)):
-					land += 1
+		for under: Vector2i in raft_cells(cell, side, drop):
+			land += int(not TerrainQuery.is_water(terrain.terrain_at(under)))
 		if drop == 0 and land * 3 >= RAFT_COLUMNS * RAFT_ROWS * 2:
 			return 0.0
 		if land > most:

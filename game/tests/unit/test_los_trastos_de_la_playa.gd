@@ -65,6 +65,21 @@ func test_every_sign_is_wide_enough_to_read_as_one() -> void:
 		assert_gt(size.y, PERSON.y * 0.6, "%s: not lost in the sand" % look)
 
 
+## Ten slogans, ten walls: a player alone tells them apart, and matches the found note's marks, before reading.
+func test_every_slogan_has_a_wall_of_its_own() -> void:
+	var seen: Array[Texture2D] = [data.sign_texture(&""), data.sign_texture(&"slogan")]
+	for slogan: ConsignaData in ConsignaTable.standard().slogans:
+		var wall: Texture2D = data.sign_texture(slogan.look)
+		assert_false(seen.has(wall), "%s: a wall of its own" % slogan.id)
+		seen.append(wall)
+		var image: Image = wall.get_image()
+		var charcoal: int = 0
+		for y: int in range(18, 26):
+			for x: int in range(3, 27):
+				charcoal += int(image.get_pixel(x, y).is_equal_approx(Color("222034")))
+		assert_between(charcoal, 14, 50, "%s: its mark is drawn under the word" % slogan.id)
+
+
 func test_a_pit_and_an_emptied_cache_are_two_dark_holes_flat_on_the_sand() -> void:
 	NetManager.start_solo()
 	var pit: Image = PropLook.frame_of(Hueco.ART, Hueco.LOOK_OPEN).get_image()

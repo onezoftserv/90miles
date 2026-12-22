@@ -22,3 +22,4 @@
 - [x] 4.2 The writing on the buoy and the plate in dark red on white; the flowers adrift as a picture of their own
 - [x] 4.3 The line is grown from the silhouette, so no dark band leaves a nick
 - [x] 4.4 Tests for the holes, the trap's torn side, the writing's contrast and the sights' flowers; captures of the finds by day and by night
+- [x] 4.5 Ten walls for the ten slogans of las-consignas, each with its word and its mark

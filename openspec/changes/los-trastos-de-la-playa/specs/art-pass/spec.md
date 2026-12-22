@@ -18,6 +18,14 @@ A thing that people use, open, read or lie on SHALL be drawn at its size beside 
 - **WHEN** the board and its wake are drawn
 - **THEN** the board they stand on is still two tiles, the picture reaches past both ends, and the ripple and the wake start at the drawn nose and tail
 
+### Requirement: Each slogan has its wall
+Every slogan of `game/resources/consignas.tres` SHALL name the wall it is painted on (`ConsignaData.look`, a key of `StructureArtData.sign_looks`), and no two SHALL share one. A wall SHALL show a word of its slogan and, under it, the slogan's mark in charcoal, so that the found note's order can be matched by sight. Reading a wall is still what counts for the order.
+
+#### Scenario: A solo player with the found note
+- **GIVEN** one offline player on an island with slogans, who has read that the rooster comes first
+- **WHEN** they walk by the walls
+- **THEN** the wall with a rooster under its word is the one to read first
+
 ### Requirement: What is dug or pegged out is ground
 A dug pit, a hidden cache and the plot of a thing to be built SHALL be drawn as marks in the ground: decals with no closed outline of their own, while what stands or lies in them (pegs, crossed sticks, a rag, a tied cloth) keeps its line. In a dug pit and in an emptied cache the dark SHALL be the biggest shape, under a lit far wall, and the two SHALL be told apart by shape: the pit as long as a person, the emptied cache smaller, with its sticks and its rag thrown beside it. A solo player sees the same.
 
