@@ -9,8 +9,9 @@ A 1–4 player co-op survival roguelite in Godot 4. Cuban balseros island-hop ac
 - Godot 4.7 (CI pins 4.7.2), GDScript with static typing
 - Godot high-level multiplayer (ENet), host-authoritative
 - GUT for tests
-- AWS: API Gateway + Lambda (Python 3.12) + Bedrock (Claude Haiku 4.5) for AI dialogue
-- Chatterbox / Kokoro for voice generation (offline tooling in `tools/`)
+- Windows in v1, Android in 1.5, the iPhone after v2 (owner, 2026-12-22)
+- AWS: API Gateway + Lambda (Python 3.12) + Bedrock (Claude Haiku 4.5) for AI dialogue (v3; not in v1 or v2)
+- Chatterbox / Kokoro for voice generation (offline tooling in `tools/`; v3)
 
 ## Project conventions
 
@@ -39,7 +40,7 @@ When a spec says "study X in Brogue", open that code to understand the mechanism
 | Meters | Thirst, hunger, heat, energy, morale, health. |
 | Background | Player class: pescador, mecánico, médico, maestro, músico, ex-militar. |
 | Companion | A rescued balsero NPC that follows the party. |
-| Important NPC | One whose lines are AI-generated. |
+| Important NPC | One whose lines will be AI-generated in v3 (handwritten until then). |
 | Found text | A readable item: bottle note, journal, letter, graffiti, radio fragment. |
 | Keepsake | A between-runs unlock (memory). |
 
