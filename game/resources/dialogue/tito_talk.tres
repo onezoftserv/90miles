@@ -166,7 +166,7 @@ script = ExtResource("3_line")
 id = &"tito_trade_known_1"
 speaker_id = &"tito"
 text_es = "Ese amarre ya te lo sabes. Guarda tu plata."
-text_en = "You already know that lashing. Keep it."
+text_en = "You already know that lashing. Keep your money."
 
 [sub_resource type="Resource" id="State_trade_known"]
 script = ExtResource("2_state")
