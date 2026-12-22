@@ -747,9 +747,12 @@ func waterspout_line(locale: String) -> String:
 
 
 ## Whether a lane beat is still to be drawn: every rock and debris, and each flotsam piece nobody
-## has taken.
+## has taken (la-balsa-de-al-lao: another raft, hailed, rows on).
 func beat_shown(beat: CrossingBeat) -> bool:
 	if beat.kind == CrossingBeat.Kind.FLOTSAM and plan != null:
+		var met := encounter_of(tuning.flotsam_piece(beat.extra))
+		if met != null and met.tuning.hailed:
+			return true
 		return not taken.has(plan.index_of(beat))
 	return beat.is_lane_beat()
 
@@ -834,7 +837,8 @@ func take_flotsam(index: int, peer: int) -> bool:
 		bottle.fished(self, peer)
 	elif encounter_of(piece) != null:
 		# crossing-encounters: a castaway or a turtle is no item: it is helped.
-		encounter_of(piece).take(self, peer)
+		if not encounter_of(piece).take(self, peer):
+			return false
 	elif piece == fardo.tuning.item_id:
 		# el-fardo: the bale goes into the bag with the run flag its owners come for.
 		if not fardo.take(self, peer):
@@ -959,6 +963,14 @@ func flotsam_name(index: int, locale: String) -> String:
 		return CrossingText.pick(encounter_of(piece).tuning.piece_name, locale)
 	var item := GameState.content.get_entry(&"items", piece) as ItemData
 	return item.get_display_name(locale) if item != null else ""
+
+
+## la-balsa-de-al-lao: the grab prompt's id for the piece of beat `index`: its encounter's own, or the
+## grab's.
+func flotsam_prompt(index: int) -> StringName:
+	var beat := plan.beat_at(index) if plan != null else null
+	var met := encounter_of(tuning.flotsam_piece(beat.extra)) if beat != null else null
+	return met.tuning.prompt_id if met != null and not met.tuning.prompt_id.is_empty() else &"grab"
 
 
 ## A shark's bite on a swimmer: health and bleeding. `by` is the biting creature's id, the cause
@@ -1805,9 +1817,15 @@ func _refresh_grab_points() -> void:
 			point.priority = tuning.grab_priority
 			_grab_points[index] = point
 		var at: Vector2 = beat_center(beat)
-		at.x -= signf(at.x - deck_center().x) * TILE_PX * 0.5
+		var met := encounter_of(tuning.flotsam_piece(beat.extra))
+		if met != null and met.tuning.hailed:
+			# la-balsa-de-al-lao: another raft is hailed from the rail on its side, however far it goes by.
+			var rail := deck_rect()
+			at = Vector2(rail.end.x if at.x > rail.get_center().x else rail.position.x, rail.get_center().y)
+		else:
+			at.x -= signf(at.x - deck_center().x) * TILE_PX * 0.5
 		point.global_position = at
-		point.enabled = not taken.has(index) and beat_on_sea(beat)
+		point.enabled = not taken.has(index) and beat_on_sea(beat) and (met == null or not met.is_closed(self))
 
 
 # Host: a swimmer who touches a passing piece takes it. el-fardo: not the bale, which is hauled

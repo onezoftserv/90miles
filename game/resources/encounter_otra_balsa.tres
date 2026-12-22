@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EncounterTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/encounter_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/crossing/encounter_mood.gd" id="2_mood"]
+
+[sub_resource type="Resource" id="Mood_robbed"]
+script = ExtResource("2_mood")
+flag = &"balseros_robados"
+closed = true
+sorrow = 5.0
+sight_line = PackedStringArray("Son los del cayo, los que ustedes robaron. Ya los vieron.", "The ones you robbed on the cay. They've seen you.")
+lost_line = PackedStringArray("Reman pa'l otro la'o sin mirar pa'cá. Con razón.", "They row the other way without looking over. Fair enough.")
+
+[sub_resource type="Resource" id="Mood_helped"]
+script = ExtResource("2_mood")
+flag = &"balseros_ayudados"
+cheer = 15.0
+gifts = Array[StringName]([&"inner_tube", &"canned_food", &"coco"])
+sight_line = PackedStringArray("¡Una balsa! ¡Son los de la soga, y flotan!", "A raft! It's the rope people, and they float!")
+taken_line = PackedStringArray("«¡Aguantó el amarre, familia!» Y tiran algo pa'cá.", "“The lashing held, family!” And they toss something over.")
+lost_line = PackedStringArray("Alzan un remo a lo lejos. Van bien.", "They lift an oar in the distance. They're doing fine.")
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"otra_balsa"
+chance = 0.15
+stage_chance = 0.0
+min_stage = 1
+cheer = 8.0
+sorrow = 0.0
+line_s = 3.5
+piece_name = PackedStringArray("los otros balseros", "the other balseros")
+taken_line = PackedStringArray("«¡Suerte, familia! ¡El último que apague la luz!»", "“Good luck, family! Last one out, turn off the light!”")
+lost_line = PackedStringArray("La otra balsa se va alejando. Nadie alzó la mano.", "The other raft drifts off. Nobody raised a hand.")
+sight_line = PackedStringArray("Otra balsa. Otra gente. El mismo invento.", "Another raft. Other people. The same contraption.")
+hailed = true
+prompt_id = &"hail_raft"
+crew_npc = &"otros_balseros"
+own_dice = true
+lanes = Vector2i(6, 7)
+moods = Array[ExtResource("2_mood")]([SubResource("Mood_robbed"), SubResource("Mood_helped")])
