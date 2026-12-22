@@ -45,3 +45,34 @@ The endings' pictures SHALL be drawn from the game's own art: the terrain art fo
 - **GIVEN** one offline player at the end of Solo
 - **WHEN** the picture is drawn
 - **THEN** the phone's hood shows whole above their head
+
+### Requirement: Credits list every pack used
+`game/assets/CREDITS.md` and the game's credits data SHALL list every pack whose files are tracked, with pack, author, licence, source and whether the files were modified, and no pack whose last file left. Each CC-BY pack SHALL carry its required wording: "DawnLike" by DragonDePlatino with the palette by DawnBringer; "Tiny, Tiny Heroes - Animals" by Kacper Woźniak (thkaspar).
+
+#### Scenario: Every CC-BY pack credited
+- **GIVEN** tracked files from DawnLike and Tiny, Tiny Heroes - Animals
+- **WHEN** the credits check compares the `License.txt` files with the credits data and `CREDITS.md`
+- **THEN** each of the two has an entry in both with its author, "CC BY 4.0" and its source page, and the check passes
+
+#### Scenario: A CC-BY pack without its credit
+- **GIVEN** a tracked folder whose `License.txt` says CC BY and no credits entry for that pack
+- **WHEN** the credits check runs
+- **THEN** it fails and names the pack
+
+### Requirement: Credits screen
+The title screen SHALL offer *Créditos*, a screen that shows every credits entry in Spanish, the CC-BY entries first, then the CC0 packs and the OFL font. Each CC-BY entry gives its author, "CC BY 4.0" and its source page, under a heading that gives the licence's address once (`https://creativecommons.org/licenses/by/4.0/`). The text is the small font at 8 px, readable at 640×360. The list scrolls when longer than the screen, with a cue while more of it lies below, and the screen returns to the title on back or Esc. It needs no network: a solo player, offline, reaches it from the title.
+
+#### Scenario: A solo player reads the credits
+- **GIVEN** the title screen, offline, with no session
+- **WHEN** the player presses *Créditos*
+- **THEN** the screen lists DawnLike (DragonDePlatino, paleta de DawnBringer) and Tiny, Tiny Heroes - Animals (Kacper Woźniak), each with "CC BY 4.0" and its source page, under a heading with the licence's address, above the CC0 packs; no network port is opened, and Esc returns to the title
+
+#### Scenario: The address once
+- **GIVEN** the credits screen
+- **WHEN** its text is read top to bottom
+- **THEN** `https://creativecommons.org/licenses/by/4.0/` appears exactly once
+
+#### Scenario: More below
+- **GIVEN** the credits screen at the top of a list longer than its view
+- **WHEN** it is drawn
+- **THEN** "▼ Más abajo" shows under the list, and it is gone once the list is scrolled to its end

@@ -21,7 +21,7 @@ Direction C, **"GBA tropic"**: a bright *A Link to the Past* / Pokémon look wit
 | 16×16 Shoreline Wave Animation Tiles | Eldiran | CC0 | `oga/eldiran-shoreline/` | animated foam on shores | 4-colour template (plus black label text), a mid-tile shoreline: 8-frame edge and 8-frame curve (16×33, two tiles) |
 | DawnLike 16×16 Universal Rogue-like tileset v1.81 | DragonDePlatino, palette by DawnBringer | CC BY 4.0 | `oga/dawnlike/` | shark and fin, items (rope, dagger, glasses, fruit), Platino (hidden on the hidden cay's chest ledge), later creatures | 16×16, 2 frames per creature, DawnBringer's 16-colour palette (DB16; none of its colours is in DB32, so it is remapped like the other packs); no crab |
 | Tiny, Tiny Heroes – Animals | Kacper Woźniak (thkaspar) | CC BY 4.0 | `itch/tth-animals/` | the seagull (later the galleguito, snakes) | 16×16; gull in 3 facings, 4 standing and 4 flying frames |
-| Kyrise's Free 16x16 RPG Icon Pack v1.3 | Kyrise | CC BY 4.0 | `itch/kyrise-icons/` | item icons (wood, cup, bottles, fish, fruit) | 350 icons at 16×16, black outlines, 111 colours |
+| Kyrise's Free 16x16 RPG Icon Pack v1.3 | Kyrise | CC BY 4.0 | `itch/kyrise-icons/` | no file any more (the item icons are own work since 2026-12-22) | 350 icons at 16×16, black outlines, 111 colours |
 | Shikashi's Fantasy Icons Pack v2 | Matt Firth (shikashipx); game-icons.net bases | CC BY 4.0 (game-icons.net CC BY 3.0) | `itch/shikashi-icons/` | later: HUD meter and status icons after a palette reduction | 245 icons at 32×32, 1,237 colours |
 
 The installed Kenney packs (all CC0) may fill gaps, but their flat or outline-free styles must pass the same palette and outline rules. DawnLike's own README asks users to hide its "Platino" sprite somewhere in the game; that is a request, not a licence term.
@@ -33,8 +33,8 @@ The installed Kenney packs (all CC0) may fill gaps, but their flat or outline-fr
 - Scallywag – Water and Islands: one palm frond (`structures/palm.png`).
 - Eldiran's shoreline: the rhythm of the foam's 8 frames (`sea/foam.png`), redrawn on 2026-12-22 with none of its pixels.
 - Tiny, Tiny Heroes – Animals: the seagull (`creatures/seagull.png`).
-- Kyrise: the driftwood (redrawn over its log) and rain-cup icons (`items/`).
-- DawnLike: the knife icon, redrawn over its dagger (`items/`); its sharks are the shape and colour reference for the own-work shark, none of their pixels copied.
+- Item icons: all own work since 2026-12-22 (`tools/art/bag_icons.py`, `tools/art/things.py`); Kyrise's pack is used by no file any more and left the credits.
+- DawnLike: its sharks are the shape and colour reference for the own-work shark, none of their pixels copied.
 - Kenney: Tiny Dungeon's crab as the shape reference for the own-work land crab, none copied. The Pixel UI Pack's 9-slices were replaced on 2026-11-15 by the own-work window kit (`ui/`, built by `tools/art/ui.py`; `hud-window-kit`).
 - Not used by `art-pass`: Scallywag – Ships and Shikashi's icons (both "later" above), and the other Kenney packs.
 
@@ -118,7 +118,7 @@ python -I -m unittest discover -s tools -p 'test_fetch_assets.py'
 | Beach, dune, brush, rock tiles (16×16) | ArMM1998 Zelda-like set, recoloured, its water strip and foam rim keyed out; islet and diagonal tiles hand-made | CC0 | `assets/art/terrain/` | manual download, copied when used |
 | Sea and shoreline | Scallywag water (texture), Eldiran shoreline (foam) | CC0 | `assets/art/sea/` | manual download, copied when used |
 | Shark, crab, gull sprites | Hand-made shark (DawnLike as its colour reference) and crab, Tiny, Tiny Heroes gull | CC BY 4.0 / own | `assets/art/creatures/` | manual download, copied when used |
-| Items: rope, jug, coconut, knife, tarp, cup, driftwood, dry grass, inner tube, binoculars, nails, mirror, aloe, lighter | Kyrise and DawnLike icons, hand-made for the rest | CC BY 4.0 / own | `assets/art/items/` | manual download, copied when used |
+| Items | own work (`tools/art/bag_icons.py`, `tools/art/things.py`, and rows by hand in `tools/art/fixes/items/`) | own | `assets/art/items/` | tracked |
 | Palm, lean-to, workbench, fire, rain catcher, sign post, raft | Hand-made, kitbashed from Scallywag fronds and logs and Zelda-like props | CC0 / own | `assets/art/structures/` | — |
 | Portraits: Rodríguez's 32×32 bust for the scene panel (art-guardacostas D10) | Own work, drawn by hand in the master palette (`tools/art/fixes/portraits/`) and built by `tools/art/portraits.py` (`tools/art/portraits.json`) into `assets/art/portraits/` | Own work | `tools/art/` | recipe |
 | UI: windows, panels, buttons, slot wells, meter ramps, digits, the spot eye's plate and the patrol warning chips | Own work, built pixel by pixel from the master palette by `tools/art/ui.py` (`tools/art/ui_kit.json`) into `assets/art/ui/` | Own work | `tools/art/` | recipe |

@@ -3219,8 +3219,8 @@
     {
       "out": "endings/silla.png",
       "frame": [
-        16,
-        16
+        20,
+        26
       ],
       "frames": [
         [
@@ -3233,8 +3233,8 @@
     {
       "out": "endings/telefono.png",
       "frame": [
-        16,
-        32
+        24,
+        48
       ],
       "frames": [
         [
@@ -3261,8 +3261,8 @@
     {
       "out": "endings/cubierta.png",
       "frame": [
-        208,
-        80
+        336,
+        92
       ],
       "frames": [
         [

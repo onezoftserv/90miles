@@ -1,143 +1,17 @@
-Pack: Kyrise's Free 16x16 RPG Icon Pack (v1.3)
-Author: Kyrise
-Licence: CC BY 4.0
-Source: https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack
-Files: rain_cup.png (icons/16x16/cup_01a.png, remapped to the master palette). Made by tools/art/items.py from tools/art/item_icons.json.
-
 Work: 90 Millas item icons
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: dry_grass.png, plastic_jug.png, rope.png, tarp.png, nails.png, mirror.png, lighter.png, mapa_sin_norte.png, sombrero_cinta_roja.png, nota_llegaste_tarde.png, still_cup.png, well_cup.png, seawater_cup.png, rum.png, lobster.png, oysters.png, sea_grapes.png, mango.png, manzanillo.png, uva_caleta_unripe.png, noni.png, tabaco_silvestre.png, machete.png, spear.png, lure.png, net.png, snare.png, pliers.png, shovel_oar.png, line_spool.png, resin.png, tire.png, straw_hat.png, life_vest.png, wetsuit_top.png, sandals.png, sunglasses.png, military_belt.png, ration_book.png, spark_plug.png (drawn by hand as tools/art/fixes/items/<id>.png and outlined by tools/art/items.py)
-
-Work: 90 Millas food icons (salpreso, enredado)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: salt.png, net_tangled.png (drawn by hand, pixel by pixel, with a black outline; net_tangled.png in the colours of net.png)
-
-Work: 90 Millas turtle egg icons (el-nido)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: turtle_eggs.png (four round, leathery white eggs in a heap), turtle_eggs_cooked.png (three roasted eggs, one cut open on its yolk). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas medicine icon (alfredo)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: pastillas_vencidas.png (an amber pill bottle with a white cap and a label with a red cross). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas nailon icon (agua-dulce)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: nailon.png (a folded sheet of clear plastic, one corner turned up on its other side). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/nailon.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas redrawn item icons (art-balsa)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: salt.png (coarse salt crystals heaped on the flat of a rock), net.png (the atarraya hung from its coiled hand line, its lead line at the hem), wreck_motor.png (an outboard motor: red cowl with a white stripe, tiller, leg, skeg and propeller), sandals.png (a pair of tyre-rubber soles with rope thongs), uva_caleta_unripe.png (a bunch of hard green sea grapes on its stalk by a round leaf), sea_grapes.png (the same bunch as uva_caleta_unripe.png, ripe purple and a grape fuller). Redrawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png, in place of the earlier drawings of the same files; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas photo and trap icons (la-foto, las-nasas)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: nasa_de_ramon.png (a slatted wooden lobster trap with a lobster behind its slats, its red buoy on a line). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas errand icons (los-encargos)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: reloj_del_tio.png (a wind-up wristwatch: steel case, cream face, black hands, a red seconds hand, brown leather strap). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas fishing village icons (el-caserio)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: toronja.png (a round yellow grapefruit with an orange blush, a pale highlight and a leaf on its stem). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas VHF handset icon (el-canal-68)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: vhf.png (a dark grey handheld radio with a stubby antenna, a red knob, a green screen, a strip of masking tape across it and a speaker grille). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/vhf.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas oficio page icons (cabos-sueltos)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: receta_suero.png (a white prescription slip with a red cross, ruled lines and a red stamp), manual_reservista.png (an olive-green booklet with a dark spine, a red star and a yellow band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas gull feathers icon (las-plumas)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: plumas.png (two gull feathers fanned in a V, white vanes shaded pale blue-grey, cream shafts and the dark grey wingtip ends a laughing gull's feathers have). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/plumas.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas Special Period diary and three-generation envelope icons (el-diario-y-el-sobre)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: sobre_tres_generaciones.png (a fat manila envelope with the flap's V, a brown button with a white string hanging from it and two folded papers showing at its open top). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas cooler icons (la-nevera)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: nevera.png (the empty cooler: a white box, its lid swung up behind it with a pale inner face and a blue rim, the grey inside showing), nevera_cerrada.png (the closed cooler: a white box under a blue lid, a wire handle over it and a grey latch at its front). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas sugar and milordo icons (el-milordo)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: milordo.png (a white teacup with a blue band and a handle, the pale gold sugar water in it, on a pale blue saucer). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas patrol logbook page icon (la-chalupa)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: bitacora_guardia.png (a page torn out along its left edge: a green printed header band with two pale boxes and nothing that reads, faint blue ruled lines under rows of blue handwriting strokes, its bottom right corner folded over). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas watch log icon (la-luz-de-caridad)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: lista_de_caridad.png (a closed watch log seen from the front: a navy hard cover with two red corners, a cream label ruled with two strokes that read nothing, its page edges showing at the right and the bottom). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas keepsake icons (los-recuerdos-que-faltan)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: pedazo_mapa.png (a torn scrap of a sea chart: tan paper with a ragged right edge, a corner of blue water, a brown bit of land, a dashed line and a red X), pelota_firmada.png (a white baseball with two red seams and a scrawl of dark ink that reads as nothing, shaded grey at its lower right). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas plane drop icons (la-avioneta)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: racion_americana.png (a yellow ration packet with tan edges and three dark strokes that read nothing). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json
-
-Work: 90 Millas found text icons (los-papeles-que-faltan)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: menu_lancha.png (a dark board in a brown frame on two short legs, three white words that read nothing over a red lobster). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas wreck oddity icons (las-rarezas)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: periodico.png (a folded newspaper with a red masthead and no words). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
-
-Work: 90 Millas baseball icon (la-pelota)
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: pelota.png (a grubby baseball with a flap of its leather come loose)
+Files: bitacora_guardia.png (a page torn from the patrol's logbook), dry_grass.png (a sheaf of dry grass), mango.png (a ripe mango), pastillas_vencidas.png (a blister pack with pills missing), periodico.png (a folded newspaper with a red masthead and no words), plastic_jug.png (a clear plastic jug), reloj_del_tio.png (an old wrist watch), sobre_tres_generaciones.png (a fat manila envelope with a button and a string), sombrero_cinta_roja.png (the straw hat with a red band), straw_hat.png (a straw hat) and toronja.png (a grapefruit with a leaf). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
 
 Work: 90 Millas bag icons (cada-cosa-de-la-bolsa)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: agua_de_piscina.png (a glass of murky green water with a bug in it, a leaf standing out of it), agua_hervida.png (the same glass, lower, of clear blue water, two wisps of steam over it), aloe.png (a rosette of thick leaves), azucar.png (a brown paper bag open on a white heap), bidon.png (a red jerrycan with a pressed X and a yellow cap), binoculars.png (dark field glasses with blue lenses), bird_eggs.png (two speckled blue eggs, one before the other, in a nest of twigs), bistec_toronja.png (a grilled cutlet with a yellow rind on a tin plate), bolsa_de_agua.png (a crimped foil pouch with a blue drop), bomba_achique.png (an orange hand pump with a long wooden lever, its water falling from the spout in a tin bucket), botija.png (the red jerrycan with no cap, its mouth open and one side dented in), bottle_note.png (a corked green bottle with two rolled papers in it), broken_bottle.png (the neck and the label of an amber rum bottle, broken off in teeth), brujula_rota.png (a compass with a rusty, chipped rim, a crack across its glass and half a red needle pointing south), caldero.png (a sooty tin pot on a wire handle), camara_bici.png (a thin black tube in a ring, a red patch and its brass valve inside), cancionero.png (a page with a turned-down corner and two joined notes), canned_food.png (a squat tin with a horned cow's head on a red label), cargador_solar.png (a small solar panel with a cracked cell, wired to a pocket phone), carnada_dormida.png (the raw fish with a spotted beach mushroom stuck in its back), carta_de_caridad.png (a yellowed envelope: the flap's V, lines of ink and a stamp), cartas_de_caridad.png (a night-blue star chart: the Dipper in white and the Pole Star in yellow), cartas_de_la_yuma.png (a stack of airmail envelopes held by a red band), casete_son.png (a pocket player with a cassette in it and a row of keys), cerveza.png (a gold can with a pull tab, a red band and no lettering), charts.png (a sea chart rolled at both ends, islands on it and a course in red dashes), chismosa.png (a glass jar with a tin cap, amber fuel in it and its wick alight), chismosa_seca.png (the same jar of clear glass, a limp wick and a brown stain in it, the tip of the wick burnt), cloth.png (an old blue T-shirt in rags, one patch on it), coco.png (a brown coconut with its three eyes), compass.png (a brass compass with a red and blue needle), compota.png (an open tin of stewed fruit with a spoon in it), conch.png (a queen conch with knobs on its spire and a wide pink lip), conch_horn.png (the conch turned round, its tip cut off to blow in and a blue cord tied round it), crab_cooked.png (the same crab, orange, with grill marks), crab_raw.png (a live red crab, claws up and eyes out), cuaderno_maestra.png (a red school notebook with a globe on its cover), cuaderno_yunior.png (a blue school notebook with a white rocket), cuc_coin.png (two gold coins with a star), cuchillo_abuelo.png (a broad blade with a brass guard and a dark wooden handle), diario_capitan.png (a mouldy green log with a gold anchor), diario_periodo_especial.png (a brown hardback with a cream label and a red ribbon), dominoes.png (a small open wooden box with two ivory tiles standing in it, dark pips and a grey line across each), driftwood.png (a forked branch bleached grey, its cut end in rings), fardo.png (a bale in black plastic, crossed with tan tape), fins.png (a pair of turquoise fins with black foot pockets), fish_cooked.png (the same fish roasted brown on a stick, two grill marks on it), fish_raw.png (a blue-backed fish with a white belly), fishing_line.png (a tin can wound with line, a steel hook hanging from its end), flare.png (a red hand flare burning white), flint_steel.png (a curled steel up on the right, a grey stone down on the left, sparks flying off it), foto_del_hijo.png (a white-edged photo of a boy on a blue raft, a glint of plastic across it), foto_familia.png (a white-edged photo of a man, a woman and a child), fuel_hose.png (a red hose coiled flat with a brass end and a drop), gloves.png (a glove sewn from the blue rag, with its patch), gps.png (a yellow pocket receiver with a stub aerial, a dead green screen and its keys), guanabana.png (a green prickly fruit, one side cut open on white flesh and black seeds), guao.png (three toothed leaflets with red veins on a red stalk), habanos.png (two banded cigars with ash at the tip), hardwood.png (two dark logs with pale cut ends, a branch stub on one), hicaco.png (a pale fruit and a purple one under round leaves), hongo_playa.png (a big and a small mushroom with purple spots on tufts of grass), hutia_cooked.png (a roast leg on its bone), hutia_raw.png (a brown hutia side-on, its ear up and its thick tail on the ground), iguana_cooked.png (the iguana roasted brown, seen from above, its tail curled), iguana_raw.png (the green iguana seen from above, a yellow crest down its back, its tail curled), inner_tube.png (a fat black tube seen at a slant, its valve standing up and a tan patch), jaba_amarrada.png (a bundle of the blue rag, two ears knotted and rope across it), jaguey.png (a purple fig and half of another, red inside), knife.png (a kitchen knife with a black taped handle), la_lista.png (white sheets of short names with a pencil across them), libreta_ramon.png (a blue booklet with a raft on its cover, a turn of twine round it). Drawn in rows of palette letters by tools/art/bag_icons.py, which writes tools/art/fixes/items/<id>.png and builds these files from it with tools/art/items.py; no pack pixels.
+
+Work: 90 Millas item icons, life_vest to wreck_motor (cada-cosa-que-queda)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: life_vest.png (an orange vest with silver tape and a buckle), lighter.png (a red plastic lighter lit), line_spool.png (a spool of aqua nylon with its loose end), lista_de_caridad.png (a thick navy log with red corners and a label that reads nothing), llave_almendron.png (a brass key on a fob shaped like an old turquoise car), lobster.png (a red lobster from above, claws up), lure.png (a red and silver spoon with its hook), machete.png (a broad cane machete with a wooden handle), manual_reservista.png (an olive booklet with a yellow star), manzanillo.png (two small green apples on a twig), mapa_sin_norte.png (an unrolled map with a red X and a question mark), maracas.png (a red and a teal maraca, crossed), mazacote.png (the same bowl running over with brown goo, the spoon standing in it), medalla_caridad.png (a round gold medal on a cord), menu_lancha.png (a board with a red fish and strokes that read nothing), military_belt.png (a rolled olive belt with a brass buckle), milordo.png (the same glass of golden sugar water with a spoon in it and two sugar lumps beside it), mirror.png (a silver hand mirror with a glint), nailon.png (a roll of clear plastic, one end hanging), nails.png (two rusty nails, one bent), nasa_de_ramon.png (a slatted trap with a lobster in it and a red and white buoy), net.png (a cast net gathered under its rope, leads along the hem), net_tangled.png (the same net in a knot with a red claw sticking out), nevera.png (an empty cooler with its blue lid up), nevera_cerrada.png (the cooler shut, its handle down), noni.png (a pale bumpy fruit with dark eyes and a leaf), nota_llegaste_tarde.png (a pinned note with a drawn smile), nudo_pescador.png (a rope tied in a bow), oysters.png (two oysters on the half shell), pedazo_mapa.png (a torn piece of chart with a green key, a dashed route and a red X), pelota.png (a dirty baseball with its leather come loose), pelota_firmada.png (a clean baseball with an ink scrawl that reads nothing), pescado_salao.png (a split dried fish on salt), pliers.png (steel pliers with red grips), pluma_galleguito.png (one gull feather with a dark tip), plumas.png (two gull feathers with dark tips), propela.png (a bronze propeller of three blades), racion_americana.png (a yellow pouch with a bowl of rice and beans on it), rain_catcher_kit.png (a rolled blue tarp tied over two poles), rain_cup.png (a glass of clear water with a drop falling beside it), ration_book.png (an open booklet of boxes, half of them stamped), receta_calafateo.png (a spiral page with a hull drawn on it and a red rag), receta_suero.png (a prescription with a red cross and a violet stamp), resin.png (a tin of black resin with a stick in it), rope.png (a coil of rope with its end out), rum.png (an amber bottle with a cork and a plain label), salt.png (a heap of salt on a rock), sancocho.png (a white enamel bowl with a blue rim, corn and greens in a yellow broth), sancocho_salao.png (the same bowl with a heap of salt on it), sancocho_sazonao.png (the same bowl with a leaf and a red pepper on it), sandals.png (a pair of tyre-rubber soles with rope thongs), sea_grapes.png (a bunch of ripe purple grapes under a round leaf), seawater_cup.png (the same glass of dark sea with a small orange fish in it), shovel_oar.png (a wooden shovel with a T grip), snare.png (a stake with a noose), spark_plug.png (a spark plug and its yellow spark), spear.png (a wooden shaft with a cord grip and a steel point), still_cup.png (the same glass of clear water with a small sun beside it), suero_casero.png (a bottle of milky serum with a red cross and half a coconut), sunglasses.png (dark glasses with a shine), tabaco_silvestre.png (a broad green leaf with a lit roll on it), tabla_surf.png (a cream surfboard with a red stringer and a teal band), tabla_vela.png (a board with a patched blue sail), tanque_55.png (a dented green drum with rust), tarp.png (a folded blue tarp with brass eyelets), tire.png (a tyre with a white wall), torch.png (a wrapped stick on fire), turtle_eggs.png (three round eggs in the sand), turtle_eggs_cooked.png (roasted eggs on a leaf, one cut open), uva_caleta_unripe.png (the same bunch, green), vhf.png (a dark handheld radio with its antenna and two waves), well_cup.png (a wooden bucket of water with iron hoops and a rope handle), wetsuit_top.png (a torn black top with blue sleeves and a zip), wreck_battery.png (a boat battery with a plus and a minus), wreck_drum.png (a ribbed blue plastic drum), wreck_motor.png (a blue outboard with a red and white stripe, its leg and a bronze propeller). Drawn whole, no pack under them and no lettering, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png by tools/art/things.py; made by tools/art/items.py from tools/art/item_icons.json.
