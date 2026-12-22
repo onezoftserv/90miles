@@ -144,6 +144,13 @@ enum BossKind {
 @export_multiline var sight_line_es: String = ""
 ## el-album: the English sight line.
 @export_multiline var sight_line_en: String = ""
+## la-lancha-con-foco: what they say instead when that first time is at night, for a kind whose rules
+## change with the dark; empty says the line above at any hour.
+@export_multiline var night_sight_line_es: String = ""
+@export_multiline var night_sight_line_en: String = ""
+## la-lancha-con-foco: a big kind that keeps its distance is seen as soon as it is well inside the
+## view (AlbumKeeper.VIEW_TILES), not at a creature's few tiles.
+@export var seen_from_afar: bool = false
 ## Codex section.
 @export var category: Category = Category.SEA
 ## Codex sort order; expansion entries use the bestiary # (16-35).
