@@ -89,6 +89,14 @@ GENERATED_IDS = {
     "find_box", "net_cast", "spear_jab", "fish_landed", "empty_try", "caught_small", "net_over",
     "chest_open", "dial_tick", "lock_wrong", "lock_give", "put_down", "hand_over", "bag_full",
     "flare_throw", "heavy_lift", "heavy_drag", "heavy_drop",
+    # 2026-12-22, change los-avisos: what the menus, the alarms and the prizes sound like: buttons, the map, a window of choices, the lobby and the start of the trip; hunger, health, tiredness, the sun, no breath, a wound and its cure, a theft, a friend or oneself down, dead and up again, the crabs' raid and its end, night near, a dead friend's gust; a skill, a recipe, a feat, a boss, a new animal, a promise, a favour, a companion, a way off, a page, what the guards keep, and the prizes of the summary.
+    "ui_move", "ui_slide", "ui_toggle", "ui_press", "ui_back", "map_open", "map_close", "choice_open",
+    "begin_trip", "seat_in", "seat_out", "ping_mark", "way_found", "take_away", "mate_down",
+    "self_down", "last_stand", "died", "back_up", "hunger_low", "health_low", "tired_low", "sun_dizzy",
+    "out_of_breath", "robbed", "raid_near", "raid_over", "night_near", "anima_gust", "bleed_start",
+    "belly_turn", "all_better", "fresh_page", "skill_up", "recipe_new", "feat_done", "boss_won",
+    "album_new", "promise_made", "promise_kept", "favour_done", "party_join", "party_gone", "prize",
+    "prize_big",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -111,6 +119,8 @@ LOOPS |= {"leak_run", "almendron_motor", "lancha_motor"}
 LOOPS |= {"tromba", "rompe_cerca", "sea_laps", "line_run", "neon_buzz", "florida_lejos", "gringo_motor"}
 # 2026-12-22, change la-candela-y-el-ciclon.
 LOOPS |= {"cyclone_howl", "casuarinas", "cave_drip", "fire_crackle"}
+# 2026-12-22, change los-avisos.
+LOOPS |= {"last_stand"}
 
 
 def rms(samples):

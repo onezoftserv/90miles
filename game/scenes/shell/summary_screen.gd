@@ -48,7 +48,6 @@ const PRIZES_HEADING: String = "Lo que ganaste"
 ## Seconds before the first prize shows, and between one and the next.
 const PRIZE_FIRST_S: float = 0.5
 const PRIZE_EVERY_S: float = 0.35
-const PRIZE_SOUND: StringName = &"keepsake_pick"
 ## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
@@ -423,7 +422,7 @@ func prize_lines() -> Array[String]:
 
 
 ## The prizes come out one after another while the summary can be seen; all at once under "Reducir
-## destellos". Tests step it by hand.
+## destellos". MenuSounds is heard with each. Tests step it by hand.
 func step_prizes(delta: float) -> void:
 	if _prizes_shown >= _prizes.size() or not panel.is_visible_in_tree():
 		return
@@ -432,7 +431,6 @@ func step_prizes(delta: float) -> void:
 		_prizes[_prizes_shown].modulate.a = 1.0
 		_prizes_shown += 1
 		_prize_left_s += PRIZE_EVERY_S
-		AudioManager.play_sfx(PRIZE_SOUND)
 
 
 ## How many of the prizes have come out.

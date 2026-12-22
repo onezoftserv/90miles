@@ -44,6 +44,11 @@ const UNWRITTEN: Array[StringName] = [
 	&"care_done", &"dive_under", &"come_up", &"lie_down", &"net_cast", &"spear_jab", &"empty_try", &"caught_small",
 	&"net_over", &"chest_open", &"dial_tick", &"lock_wrong", &"put_down", &"hand_over", &"bag_full", &"heavy_lift",
 	&"heavy_drag", &"heavy_drop",
+	# los-avisos: menus, and what the screen says in words or numbers as it is heard.
+	&"ui_move", &"ui_slide", &"ui_toggle", &"ui_press", &"ui_back", &"map_open", &"map_close", &"choice_open",
+	&"begin_trip", &"seat_in", &"seat_out", &"ping_mark", &"way_found", &"take_away", &"self_down", &"last_stand",
+	&"fresh_page", &"skill_up", &"recipe_new", &"feat_done", &"boss_won", &"album_new", &"promise_made",
+	&"promise_kept", &"favour_done", &"party_join", &"party_gone", &"prize", &"prize_big",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

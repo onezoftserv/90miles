@@ -91,6 +91,8 @@ var death_lines: DeathLines
 var arrival_lines: DeathLines
 ## The host's rematch call, on a child named "Rematch" that outlives every run (design D2).
 var rematch: RunRematch
+## los-avisos: what every menu sounds like, for as long as the game runs.
+var menu_sounds: MenuSounds
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
 ## en-un-dos-por-tres: the line over the picture while a kept run's island is still being made.
@@ -154,6 +156,9 @@ func _ready() -> void:
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
+	# los-avisos: every menu's sounds, for as long as the game runs.
+	menu_sounds = MenuSounds.new()
+	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
 	load_wait = LoadWait.new()
@@ -942,6 +947,7 @@ func _enter_run() -> void:
 	_close_screen()
 	flow = Flow.RUN
 	play_shell_music(Flow.RUN)
+	menu_sounds.trip_begins()
 	if not _run_age_heard:
 		_run_started_s = clock.call()
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
@@ -1019,6 +1025,10 @@ func _enter_run() -> void:
 	hud.add_child(hand_sounds)
 	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
 	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
+	# los-avisos: what goes wrong and what goes right with this peer's player and their party; freed with the HUD.
+	var alarm_sounds := AlarmSounds.new()
+	hud.add_child(alarm_sounds)
+	alarm_sounds.bind(session, session.multiplayer.get_unique_id())
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.

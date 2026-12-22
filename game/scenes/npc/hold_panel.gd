@@ -13,6 +13,10 @@ extends Control
 
 signal opened
 signal closed
+## los-avisos, sound only (MenuSounds): the highlight moved, a row was chosen, the player shut the window.
+signal moved
+signal chosen
+signal dismissed
 
 ## The room of the tallest window; the crafting list's too.
 const RECT: Rect2 = Rect2(4.0, 154.0, 284.0, 148.0)
@@ -239,15 +243,19 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
+		dismissed.emit()
 	elif event.is_action_pressed(UP_ACTION):
 		_tick()
 		_move(-1)
+		moved.emit()
 	elif event.is_action_pressed(DOWN_ACTION):
 		_tick()
 		_move(1)
+		moved.emit()
 	elif event.is_action_pressed(INTERACT_ACTION):
 		if _open_s >= SKIP_AFTER_S:
 			_choose()
+			chosen.emit()
 	else:
 		return
 	get_viewport().set_input_as_handled()

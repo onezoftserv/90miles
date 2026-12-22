@@ -108,6 +108,8 @@ signal noise_heard(position: Vector2, source: StringName)
 ## the host as it sets it (offline too), on a client as the host's message about it arrives; never for
 ## the whole set a joiner receives. The note label reads the line the flag carries (HudText.flag_lines).
 signal run_flag_set_live(id: StringName)
+## los-avisos: every peer: a feat of the party was told (FeatLines key), for the libreta and for the ear.
+signal feat_heard(key: StringName)
 
 ## LOBBY gathers names and spawns nobody; RUN spawns every player (and every joiner at once).
 enum Phase {
@@ -1862,6 +1864,8 @@ func tell_feat(key: StringName) -> void:
 @rpc("authority", "call_local", "reliable")
 func hear_feat(key: StringName) -> void:
 	var line: DialogueLineData = FeatLines.standard().line_for(key)
+	if line != null:
+		feat_heard.emit(key)
 	# By path, not by class: naming the libreta keeper's class here closes a preload cycle through
 	# the island scenes (build_site.tscn came back empty in some load orders).
 	var libreta: Node = get_node_or_null(LIBRETA_PATH)
