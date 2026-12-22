@@ -248,8 +248,8 @@ Each player picks a background at the start (`oficio-cierto`, 2026-12-12: "Jugar
 | --- | --- | --- |
 | Pescador | Fishing line | Fishing: faster catches, better luck at the trap |
 | Mecánico | Pliers, 4 nails | Building: rafts, mends and fittings at twice the speed |
-| Médico | 2 aloe, 2 rags | Medicine: better healing; in good spirits, talks the guards round after a capture |
-| Maestro | Nautical charts | Navigation: holds the course at sea; in good spirits, talks the guards round after a capture |
+| Médico | 2 aloe, 2 rags | Medicine: better healing; in good spirits, talks the guards round after a capture, once a run |
+| Maestro | Nautical charts | Navigation: holds the course at sea; in good spirits, talks the guards round after a capture, once a run |
 | Músico | Coconut maracas | Morale: songs on the maracas lift the party |
 | Ex-militar | Machete | Stealth and combat: a second longer to spot, fights carry half as far, hits harder |
 
