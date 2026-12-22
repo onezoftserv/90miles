@@ -1868,3 +1868,34 @@ With "Zafarse manteniendo la tecla" on, holding interact while a creature grips 
 - **GIVEN** the option on and nothing gripping the player
 - **WHEN** they hold interact on a palm
 - **THEN** the hold fills without a break
+
+### Requirement: Creatures and bulkheads
+A bulkhead cell SHALL be solid on every navigation grid of the island: creatures that walk go round by a door, companions too, and none is ever placed in one. Rotten and sound decks SHALL be ground as rock is, and the engine room deep water joined to the sea. A plate that gives SHALL become shallows on the grids at once. The ship's rats SHALL nest aboard, on the sound decks.
+
+#### Scenario: Round by the door
+- **GIVEN** a generated shipwreck reef
+- **WHEN** a path on the land grid is asked from the galley to the hold
+- **THEN** it exists, passes the passage and holds no bulkhead cell
+
+#### Scenario: Solo meets the rats aboard
+- **GIVEN** a 1-player run, offline, on the shipwreck reef, for each of six run seeds
+- **WHEN** the island's posts are laid
+- **THEN** 3 or 4 rats stand on sound deck, none on a rotten plate, in a wall or in the water
+
+### Requirement: A call to the engine room
+Each dive that counts in the freighter's engine room SHALL call the reef's tiger shark: the middle of the room becomes her post, with a home range of 10 tiles, for the rest of the stay. With nobody to hunt she swims there at once, if the water she keeps to joins it; whoever she is already after comes first. A dive too short to count calls nobody. Everything else of her machine stays: she keeps two tiles off land and off bulkheads, so nobody against a wall of the room or on the catwalk is circled, and anybody over the engine is. Only the host runs it; one offline player is the host.
+
+#### Scenario: Solo, the iron rings
+- **GIVEN** one offline player, and the tiger shark 20 tiles out to sea
+- **WHEN** a dive counts and the player leaves the water
+- **THEN** within 20 s she is in the engine room, and for the next minute she stays round it
+
+#### Scenario: Hugging the wall
+- **GIVEN** the tiger shark called, and a swimmer in the deep water right under a bulkhead of the room
+- **WHEN** 40 s pass
+- **THEN** she has not circled them; and once they swim out over the engine she circles and strikes
+
+#### Scenario: Already hunting
+- **GIVEN** the tiger shark circling somebody
+- **WHEN** a dive counts
+- **THEN** she goes on circling them, and the engine room is her post from then on

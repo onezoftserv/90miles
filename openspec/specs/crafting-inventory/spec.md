@@ -1300,7 +1300,7 @@ A found page with a `while_flag` SHALL be laid only on islands that load while t
 - **THEN** the page lies beside island 4's point, island 3 having loaded before the flag was set
 
 ### Requirement: Yunior's errands lie where he travels
-While Yunior travels with the party (`companion_yunior_alive`), the run SHALL lay the solar charger (`cargador_solar`) beside the flotsam line from island 3 on and his uncle's watch (`reloj_del_tio`) beside an empty raft from island 4 on, each on one island of the run, by "A found page that waits for a run flag". Both are oddities that never appear as random loot, worth 3 and 4 in trade, and kept when their carrier goes overboard. Solo: the one player finds both.
+While Yunior travels with the party (`companion_yunior_alive`), the run SHALL lay the solar charger (`cargador_solar`) beside the flotsam line from island 3 on and his uncle's watch (`reloj_del_tio`) beside an empty raft from island 4 on, each on one island of the run, by "A found page that waits for a run flag". The watch may instead be on the drowned man of the shipwreck reef, who has it only while the run has not given it out: a page that lays an item, and the drowned man giving the watch, SHALL leave the run flag `found_page:<item>`, and an item whose flag was set otherwise SHALL be laid by no page. Both are oddities that never appear as random loot, worth 3 and 4 in trade, and kept when their carrier goes overboard. Solo: the one player finds both.
 
 #### Scenario: Solo, not before he joins
 - **GIVEN** one offline player who never meets Yunior
@@ -1321,6 +1321,11 @@ While Yunior travels with the party (`companion_yunior_alive`), the run SHALL la
 - **GIVEN** the charger laid on island 3 and the watch on island 4, with Yunior in the party
 - **WHEN** a restart sends the party back to island 3
 - **THEN** the charger lies beside its flotsam line again, and no watch
+
+#### Scenario: Solo, one watch a run
+- **GIVEN** one offline player with Yunior who took the watch from the drowned man
+- **WHEN** they reach a later island with an empty raft
+- **THEN** no watch lies there; and had an empty raft given it first, the drowned man would have had only his letters
 
 ### Requirement: A snare catches a hutía
 The snare SHALL list the hutía after the land crab among the creatures it catches, so a hutía that came within reach of a set snare during the night can be the dawn's catch on the same odds, hold and wear as a crab. A snare that noted both catches one of them. The net SHALL keep catching crabs only. Taking raw hutía out of a trap SHALL be Pesca practice for a trap's catch. Solo: one offline player sets, waits and takes it alone.
@@ -2099,3 +2104,16 @@ Raw food in a pot or on the roasting sticks when their fire goes for good, and b
 - **GIVEN** one offline player whose pot holds a rotten raw fish and a swig of rum
 - **WHEN** the fogatica dies
 - **THEN** the fish on the ground is still rotten and the rum has one swig
+
+### Requirement: The solar charger in the sun
+The solar charger SHALL have one use, *Cargar*: 10 seconds, by day (08:00 to 18:00) under a clear sky, which gives +6 morale to every living player within 5 tiles, the user included, once a day each. It is never spent and makes no noise. At any other hour or under any other sky the use SHALL be refused with a line that says it wants the sun. One player offline: the same.
+
+#### Scenario: Solo, a clear morning
+- **GIVEN** one offline player with the charger at 50 morale, by day under a clear sky
+- **WHEN** they use it twice
+- **THEN** their morale is 56 and the charger is still in the bag
+
+#### Scenario: No sun
+- **GIVEN** the same player at night, or by day under a squall
+- **WHEN** they try to use it
+- **THEN** nothing happens and the line says it charges by day under a clear sky

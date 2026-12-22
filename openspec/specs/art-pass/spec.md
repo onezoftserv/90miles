@@ -2077,3 +2077,40 @@ With "Reducir destellos" on, no light, mark or creature SHALL flash or blink: a 
 - **GIVEN** "Reducir destellos" on and 1 player
 - **WHEN** they hit a crab
 - **THEN** the spark shows and the crab does not turn white
+
+### Requirement: The ship drawn
+The freighter SHALL be drawn as one ship over the cells she takes: rusted decks under the players, and her sides and bulkheads standing in rows that players pass behind and before by where their feet are. Her upper decks are gone, so every room is seen from above. Her south side carries the painted-over slogan, and a blue tarp hangs over the camp. A rotten plate SHALL look rusted through before anyone steps on it, and a broken one SHALL show the water under it. Her drawing never changes the simulation and comes from the same plan as her ground, so what looks like a wall is one.
+
+#### Scenario: The drawing follows the ground
+- **GIVEN** the shipwreck reef built for a 1-player run
+- **WHEN** the ship's look is made
+- **THEN** it lies on the plan's first cell, has one wall piece for each row of the plan with a bulkhead, and one rotten plate for each rotten cell
+
+#### Scenario: A plate gives
+- **GIVEN** the same ship
+- **WHEN** a plate breaks
+- **THEN** that plate's piece shows a hole and the others do not change
+
+### Requirement: The captain's chest drawn
+The captain's chest SHALL be drawn in the cabin as a sailor's chest, painted blue so it stands out from the planks, with three drawers, brass corners and a lock on each, shut while nobody has chosen; once a drawer is taken it SHALL stand open and empty, top for the binoculars, middle for the net, bottom for the charger, on every peer. The drawing never changes the simulation.
+
+#### Scenario: A drawer for each choice
+- **GIVEN** the chest's look
+- **WHEN** it shows the shut state and then each choice
+- **THEN** it draws four different frames
+
+### Requirement: The drowned engine
+The freighter's engine SHALL be seen through the water of the engine room, in the water's own colour, with the outboard chained across it until the party has raised it and without it afterwards, on every peer and for a joiner. The drawing reads the dives' keeper and never changes the simulation.
+
+#### Scenario: Before and after
+- **GIVEN** one offline player at the engine room
+- **WHEN** they raise the outboard
+- **THEN** the engine was drawn with it before and is drawn without it after
+
+### Requirement: The drowned man drawn
+The drowned man SHALL be drawn lashed across the frame of his raft with his cap over his face, so no face is ever shown, and the packet showing in his pocket; covered, as a heap of stones with a cross of two planks and the cap on it; robbed, as he was with the pocket empty. No blood and no wound SHALL be drawn. Every peer sees the same, and the drawing never changes the simulation.
+
+#### Scenario: One picture for each choice
+- **GIVEN** the drowned man's look
+- **WHEN** it shows him as found and then each choice
+- **THEN** it draws three different frames

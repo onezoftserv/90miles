@@ -45,6 +45,12 @@ const METER_TOLERANCE: float = 3.0
 const PROGRESS_TOLERANCE: float = 0.03
 const QUIET_CROSSING_S: float = 20.0
 const QUIET_CROSSINGS: int = 2
+## The first raft crossing is a quiet one with work for the clients: long enough for it, in s.
+const WORK_CROSSING_S: float = 60.0
+## How long after the leak is plugged the shark pass strikes, in s (the fin shows `shark_lead_s` before).
+const WORK_SHARK_S: float = 9.0
+## Presses the host's player makes for the coco at its feet before the check fails.
+const HOST_PRESSES: int = 4
 const STALL_MS: int = 400
 ## Physics steps and drawn frames a game second, as players have. Without the cap a headless program
 ## draws frames as fast as its core allows, and four of them left no core for the network.
@@ -108,6 +114,8 @@ var dir: String = "/tmp/coop_full_run"
 var max_islands: int = 99
 var speed: float = 1.0
 var quiet_sea: bool = false
+## Host: whether the clients have done their work at sea (`_host_sea_work`).
+var _sea_worked: bool = false
 ## `--party=N` (host): players in the run, the host included.
 var party: int = 2
 ## `--slot=K` (client): which client this program is, 1 to 3.
@@ -1012,20 +1020,33 @@ func _press_until(ready: Callable, timeout_s: float, press_s: float = 2.5) -> bo
 	return ok
 
 
-## Host: its own player takes a coco laid at its feet with one press of interact (the host's own
-## presses, which no client task covers).
+## Host: its own player takes a coco laid at its feet, one press of interact for each thing there (the
+## host's own presses, which no client task covers). What the island laid on the landing spot may be
+## picked first (seed 4's last bar has a nailon there), so a press that takes something else is
+## followed by another; a press that takes nothing fails.
 func _host_presses(island_number: int, when: String) -> void:
 	var mine := _body(_me())
 	_intent()
 	await _seconds(0.3)
 	var before: int = mine.inventory.count_id(&"coco")
-	session.spawn_pickup(&"coco", 1, mine.global_position)
+	var coco: Variant = session.spawn_pickup(&"coco", 1, mine.global_position)
 	await _seconds(0.3)
-	_intent(Vector2.ZERO, true)
 	var took := func() -> bool: return mine.inventory.count_id(&"coco") > before
-	var ok: bool = await _wait_for("the host's coco", took, 3.0, true)
+	var ok: bool = false
+	for press: int in HOST_PRESSES:
+		var bag: Array = mine.inventory.to_net()
+		var something := func() -> bool: return mine.inventory.to_net() != bag
+		_intent(Vector2.ZERO, true)
+		var pressed: bool = await _wait_for("the host's press", something, 3.0, true)
+		ok = took.call()
+		if ok or not pressed:
+			break
+		_note("island %d (%s): the host's press took what lay there first" % [island_number, when])
+		_intent()
+		await _seconds(0.3)
 	if not ok:
 		_note("island %d (%s): the host's press: target %s, was held %s, role %d, queue %d, ack %d, sent %d, input %s" % [island_number, when, mine.interaction_hold.target, mine._interact_was_held, mine.net.role, mine.net._queue.size(), mine.net.net_ack_seq, mine.net._sent_seq, mine.player_input.enabled])
+		_why_not_taken(island_number, mine, coco, &"coco")
 	_intent()
 	_check("island %d: the host's own press takes a coco (%s)" % [island_number, when], ok)
 	if ok:
@@ -1167,11 +1188,11 @@ func _press_state(player: PlayerBody, item: Variant) -> String:
 		player.left_island, player.captive, player.downed, player.pinned, player.taken]
 
 
-## Host: why client 1's player did not take `item` (twice on island 6, 2026-12-14, cause unknown):
+## Host: why `player` did not take `item`, an `id` (client 1's rope, twice on island 6, 2026-12-14, cause unknown):
 ## the room in their bag, what lies within a hand's reach, what a fresh press would take there, and
 ## where they stand.
-func _why_not_taken(island_number: int, player: PlayerBody, item: Variant) -> void:
-	var room: Inventory.Room = player.inventory.room_for(&"rope")
+func _why_not_taken(island_number: int, player: PlayerBody, item: Variant, id: StringName = &"rope") -> void:
+	var room: Inventory.Room = player.inventory.room_for(id)
 	var bag: PackedStringArray = PackedStringArray()
 	for bag_slot: InventorySlot in player.inventory.slots:
 		if not bag_slot.is_empty():
@@ -1190,9 +1211,9 @@ func _why_not_taken(island_number: int, player: PlayerBody, item: Variant) -> vo
 	var rope_at: String = ("%.1f px away" % item.global_position.distance_to(player.global_position)) if is_instance_valid(item) else "gone"
 	var tide := TideKeeper.of(session)
 	var tide_text: String = ("bar step %d of %d at %.0f s" % [tide.bar_step, tide.bar_steps(), tide.bar_clock_s]) if tide != null and tide.bar_floods else "no bar tide"
-	_note("island %d: not taken: room %s, weight %.1f of %.1f, bag [%s]; the rope %s; a press takes %s; within 2 tiles [%s]; client 1's player at %s on terrain %s (move %d, downed %s, held %s); %s" % [
+	_note("island %d: not taken: room %s, weight %.1f of %.1f, bag [%s]; the %s %s; a press takes %s; within 2 tiles [%s]; the player at %s on terrain %s (move %d, downed %s, held %s); %s" % [
 		island_number, Inventory.Room.keys()[room], player.inventory.weight(), player.inventory.tuning.weight_limit, ", ".join(bag),
-		rope_at, ("%s/%s" % [picked.get_parent().name, picked.name]) if picked != null else "nothing", ", ".join(within),
+		id, rope_at, ("%s/%s" % [picked.get_parent().name, picked.name]) if picked != null else "nothing", ", ".join(within),
 		player.global_position, str(session.terrain.terrain_at(player.cell())) if session.terrain != null else "?",
 		player.movement_state, player.meters.downed, player.intent.interact_held, tide_text])
 
@@ -1641,7 +1662,10 @@ func _host_crossing(island_number: int) -> bool:
 		var crossing := node as Crossing
 		if crossing == null or not is_instance_valid(crossing):
 			continue
-		if quiet_sea or island_number <= QUIET_CROSSINGS:
+		if not _sea_worked and crossing.integrity.intact() and not crossing.is_board_route() and crossing.peers().has(_peer_of(1)):
+			_sea_worked = true
+			await _host_sea_work(island_number, crossing)
+		elif quiet_sea or island_number <= QUIET_CROSSINGS:
 			crossing.plan = CrossingPlan.create(QUIET_CROSSING_S)
 			_hooked("crossing %d (%s): a quiet %d s sea" % [island_number, crossing.name, int(QUIET_CROSSING_S)])
 		else:
@@ -1651,6 +1675,44 @@ func _host_crossing(island_number: int) -> bool:
 	if shell.crossings.any(func(node: Node) -> bool: return is_instance_valid(node) and not (node as Crossing).finished):
 		await _compare("crossing%d_mid" % island_number)
 	return true
+
+
+## Host: the clients' work at sea, on the run's first raft: every client aboard ties down and unties,
+## client 1 plugs a leak, and the last client aboard shoos a shark's fin. The rest of the sea is quiet;
+## each client makes its own plan as quiet as the host's, so the pass added late has the same number
+## on every peer.
+func _host_sea_work(island_number: int, crossing: Crossing) -> void:
+	crossing.plan = CrossingPlan.create(WORK_CROSSING_S)
+	_hooked("crossing %d (%s): a quiet %d s sea with a leak and a shark" % [island_number, crossing.name, int(WORK_CROSSING_S)])
+	await _seconds(1.0)
+	var hands: Array[int] = []
+	for which: int in _live_slots():
+		if crossing.peers().has(_peer_of(which)):
+			hands.append(which)
+	for work: String in ["tie", "untie"]:
+		var wanted: Crossing.Rider = Crossing.Rider.TIED if work == "tie" else Crossing.Rider.ABOARD
+		for which: int in hands:
+			_body(_peer_of(which)).global_position = crossing.deck_center()
+		await _ask_all(hands, "sea", {"work": work}, 20.0)
+		for which: int in hands:
+			var state: Crossing.Rider = crossing.rider_state(_peer_of(which))
+			_check("crossing %d: client %d's press: %s" % [island_number, which, work], state == wanted, Crossing.Rider.keys()[state])
+	var leak: int = crossing.leaks.open(0, false, crossing.tuning.max_leaks)
+	crossing._dirty = true
+	crossing._sync_plug_points()
+	_body(_peer_of(1)).global_position = crossing.leak_position(crossing.leaks.get_leak(leak))
+	await _ask(1, "sea", {"work": "plug", "id": leak}, 20.0)
+	_check("crossing %d: client 1 plugged the leak" % island_number, crossing.leaks.get_leak(leak).is_empty(), "%d open" % crossing.leaks.list.size())
+	var last: int = hands[hands.size() - 1]
+	var strike_s: float = crossing.elapsed_s + WORK_SHARK_S
+	var index: int = crossing.plan.append_late(CrossingBeat.create(strike_s, CrossingBeat.Kind.SHARK_PASS, 0, CrossingBeat.Side.EAST))
+	crossing._dirty = true
+	if not await _wait_for("the shark's fin", func() -> bool: return crossing.fins.has(index), WORK_SHARK_S):
+		return
+	var deck: Rect2 = crossing.deck_rect().grow(-TILE * 0.25)
+	_body(_peer_of(last)).global_position = (crossing.fins[index] as Vector2).clamp(deck.position, deck.end)
+	await _ask(last, "sea", {"work": "shoo", "id": index}, 20.0)
+	_check("crossing %d: client %d shooed the shark" % [island_number, last], crossing.shooed.has(index), "struck at %.1f, now %.1f" % [strike_s, crossing.elapsed_s])
 
 
 ## devuelto-para-todos: the run checks replication, not the cutter's ram (the final crossing's last
@@ -1853,6 +1915,8 @@ func _run_task(serial: int, task: Dictionary) -> void:
 			answer = await _do_stow(StringName(str(task.id)))
 		"take_locker":
 			answer = await _do_take_locker(StringName(str(task.id)))
+		"sea":
+			answer = await _do_sea(str(task.work), int(task.get("id", 0)))
 		"feed":
 			answer = await _do_feed(int(task.count))
 		"route":
@@ -1903,6 +1967,39 @@ func _do_tiger() -> Dictionary:
 		session.attack()
 		await _seconds(1.0)
 	return {"blows": 3}
+
+
+## One job aboard, where the host put this player: "tie" down, "untie", "plug" leak `id` or "shoo" the
+## shark pass of beat `id`. Answers once this peer sees it done.
+func _do_sea(work: String, id: int) -> Dictionary:
+	var crossing: Crossing = null
+	for node: Node in shell.crossings:
+		var each := node as Crossing
+		if each != null and is_instance_valid(each) and each.peers().has(_me()):
+			crossing = each
+	if not _check("this player rides a crossing here", crossing != null):
+		return {"done": false}
+	if crossing.plan == null or crossing.plan.length_s != WORK_CROSSING_S:
+		crossing.plan = CrossingPlan.create(WORK_CROSSING_S)
+	var shown := func() -> bool: return true
+	var ready: Callable
+	match work:
+		"tie":
+			ready = func() -> bool: return crossing.rider_state(_me()) == Crossing.Rider.TIED
+		"untie":
+			ready = func() -> bool: return crossing.rider_state(_me()) == Crossing.Rider.ABOARD
+		"plug":
+			shown = func() -> bool: return not crossing.leaks.get_leak(id).is_empty()
+			ready = func() -> bool: return crossing.leaks.get_leak(id).is_empty()
+		"shoo":
+			shown = func() -> bool: return crossing.fins.has(id)
+			ready = func() -> bool: return crossing.shooed.has(id)
+		_:
+			return {"done": false, "why": "unknown " + work}
+	if not _check("this peer sees what to %s" % work, await _wait_for("what to %s here" % work, shown, 5.0)):
+		return {"done": false}
+	await _seconds(0.3)
+	return {"done": _check("this peer sees its press at sea: %s" % work, await _press_until(ready, 10.0, 3.5))}
 
 
 func _do_take(item_name: String, id: StringName) -> Dictionary:
