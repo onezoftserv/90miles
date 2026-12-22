@@ -35,7 +35,12 @@ func _process(delta: float) -> void:
 ## Runs the clocks `delta` seconds toward the current weather's paces and writes them.
 func step(delta: float) -> void:
 	var weather: WeatherData = sky.weather.current if sky != null and sky.weather != null else null
-	pace.step(delta, weather.sea_pace if weather != null else 1.0, weather.foam_pace if weather != null else 1.0)
+	var warned: WeatherData = sky.weather.pending if sky != null and sky.weather != null else null
+	# el-tiempo-se-ve-venir: the sea goes flat while a hurricane is warned.
+	if warned != null and warned.warned_sea_pace > 0.0:
+		pace.step(delta, warned.warned_sea_pace, warned.warned_sea_pace)
+	else:
+		pace.step(delta, weather.sea_pace if weather != null else 1.0, weather.foam_pace if weather != null else 1.0)
 	_write()
 
 

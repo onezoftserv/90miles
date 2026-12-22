@@ -27,9 +27,22 @@
 [ext_resource type="Script" path="res://scenes/crossing/crossing_strike_look.gd" id="25_strike"]
 [ext_resource type="Texture2D" path="res://assets/art/sea/palo_ardiendo.png" id="26_fire"]
 [ext_resource type="Texture2D" path="res://assets/art/sea/rayo_en_el_mar.png" id="27_burst"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_ride.gd" id="28_ride"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_hits.gd" id="29_hits"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/salpicon.png" id="30_splash"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/salpicon_chico.png" id="31_small"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/astillas.png" id="32_chips"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_wreck.gd" id="33_wreck"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/restos.png" id="34_pieces"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/burbujas.png" id="35_bubbles"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_weed.gd" id="36_weed"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/sargazo_prendido.png" id="37_tufts"]
 
 [node name="Crossing" type="Node2D"]
 script = ExtResource("1_crossing")
+
+[node name="Ride" type="Node" parent="." groups=["art_view"]]
+script = ExtResource("28_ride")
 
 [node name="Sea" type="Polygon2D" parent="." groups=["art_view"]]
 z_index = -40
@@ -74,6 +87,13 @@ script = ExtResource("25_strike")
 fire = ExtResource("26_fire")
 burst = ExtResource("27_burst")
 
+[node name="Hits" type="Node2D" parent="." groups=["art_view"]]
+z_index = -17
+script = ExtResource("29_hits")
+splash_texture = ExtResource("30_splash")
+small_splash_texture = ExtResource("31_small")
+splinter_texture = ExtResource("32_chips")
+
 [node name="Pod" type="Node2D" parent="." groups=["art_view"]]
 z_index = -21
 script = ExtResource("19_pod")
@@ -89,6 +109,17 @@ z_index = -20
 script = ExtResource("4_boards")
 water_line_row = 27
 foam_color = Color(0.56078434, 0.8784314, 0.9411765, 1)
+
+[node name="Wreck" type="Node2D" parent="." groups=["art_view"]]
+z_index = -20
+script = ExtResource("33_wreck")
+pieces_texture = ExtResource("34_pieces")
+bubbles_texture = ExtResource("35_bubbles")
+
+[node name="Weed" type="Node2D" parent="." groups=["art_view"]]
+z_index = -19
+script = ExtResource("36_weed")
+texture = ExtResource("37_tufts")
 
 [node name="Wildlife" type="Node2D" parent="."]
 script = ExtResource("18_wildlife")

@@ -451,6 +451,104 @@ func test_reduced_flashes_keep_the_bolt_and_the_thunder() -> void:
 	assert_eq(sink.played.size(), 1, "the thunder plays")
 
 
+# --- el-tiempo-se-ve-venir: the crackle that closes, the two strokes, the burnt ground ---------------
+
+func test_solo_the_crackle_closes_on_the_spot_and_climbs_the_same_on_every_peer() -> void:
+	var tell: float = _rayos().warning_lead_s
+	assert_eq(BoltArt.stage(0.0, tell), 0)
+	assert_eq(BoltArt.stage(tell * 0.5, tell), 1)
+	assert_eq(BoltArt.stage(tell * 0.99, tell), 2)
+	assert_eq(BoltArt.stage(tell * 3.0, tell), 2, "a late fall keeps the last look")
+	var reach: Array[float] = []
+	for now: int in 3:
+		var arcs: Array[PackedVector2Array] = BoltArt.arcs(5, 3, now)
+		assert_eq(arcs, BoltArt.arcs(5, 3, now), "the same strike and step, the same sparks")
+		assert_ne(arcs, BoltArt.arcs(5, 4, now), "they jump each step")
+		assert_ne(arcs, BoltArt.arcs(6, 3, now), "and are another strike's elsewhere")
+		assert_eq(arcs.size(), [3, 5, 7][now], "more and more of them")
+		var widest: float = 0.0
+		for index: int in arcs.size():
+			for point: Vector2 in arcs[index]:
+				assert_eq(point, point.round(), "whole pixels")
+			widest = maxf(widest, absf(arcs[index][0].x))
+		reach.append(widest)
+	assert_gt(reach[0], reach[2], "nearer and nearer the spot")
+	var leader: PackedVector2Array = BoltArt.arcs(5, 3, 2)[0]
+	assert_lt(leader[2].y, -7.0, "the last ones climb, where the bolt will fall")
+
+
+func test_solo_the_bolt_is_crooked_and_forked_and_still_ends_on_its_spot() -> void:
+	var foot := Vector2(203.0, 517.0)
+	var line: PackedVector2Array = LightningView.jags(foot, 200.0, 77)
+	var crooked: PackedVector2Array = BoltArt.crooked(line, 4)
+	assert_eq(crooked, BoltArt.crooked(line, 4))
+	assert_eq(crooked[crooked.size() - 1], foot, "down to the spot")
+	assert_eq(crooked.size(), line.size() * 2 - 1, "a kink in the middle of each jag")
+	var taller: PackedVector2Array = BoltArt.crooked(LightningView.jags(foot, 100.0, 77), 4)
+	for k: int in range(1, crooked.size() - 1):
+		assert_eq(taller[taller.size() - k], crooked[crooked.size() - k], "the same kinks in a taller view")
+	var branches: Array[PackedVector2Array] = BoltArt.branches(line, 4)
+	assert_gt(branches.size(), 0, "it forks")
+	for branch: PackedVector2Array in branches:
+		assert_true(line.has(branch[0]), "off the trunk")
+		assert_gt(branch[branch.size() - 1].y, branch[0].y, "and down")
+
+
+func test_solo_a_bolt_on_land_flashes_with_its_fall_glows_and_burns_the_ground() -> void:
+	var keeper := _keeper()
+	var view: LightningView = keeper.view
+	var sink := AudioSink.new()
+	add_child_autofree(sink)
+	view.audio = sink
+	view.reduce_override = 0
+	watch_signals(view.scorches)
+	var spot: Vector2 = _at(Vector2i(20, 20))
+	view._on_fell(spot, 3)
+	assert_true(view._flash.visible, "the flash is in the frame of the bolt")
+	assert_almost_eq(view._flash.color.a, view.tuning.flash_alpha, 0.001)
+	assert_signal_emit_count(view.scorches, "ground_scorched", 1)
+	assert_eq(view.scorches.spots.size(), 1, "a burnt spot where it fell")
+	assert_eq(view.scorches.spots[0]["point"], spot)
+	view.step(view.tuning.bolt_s + 0.05)
+	assert_false(view._flash.visible)
+	assert_true(view.bolts.is_empty(), "the bolt is over")
+	assert_true(view.embers.has(3), "its glow hangs on")
+	view.step(1.0)
+	assert_true(view.embers.is_empty())
+	assert_eq(view.scorches.alpha(1.0), 1.0)
+	view.scorches.step(view.tuning.scorch_s - 3.0)
+	assert_eq(view.scorches.spots.size(), 1, "the ground stays burnt")
+	assert_lt(view.scorches.alpha(view.tuning.scorch_s - 1.0), 0.5, "and wears away")
+	view.scorches.step(3.0)
+	assert_true(view.scorches.spots.is_empty(), "and is gone")
+	assert_eq(me.meters.health, 100.0, "it hurt nobody and burnt nothing else")
+
+
+func test_solo_a_bolt_in_the_water_burns_nothing() -> void:
+	var keeper := _keeper()
+	var sink := AudioSink.new()
+	add_child_autofree(sink)
+	keeper.view.audio = sink
+	keeper.view._on_fell(_at(Vector2i(60, 60)), 1)
+	assert_true(keeper.view.scorches.spots.is_empty(), "deep water keeps no mark")
+	assert_true(keeper.view.bolts.has(1), "the bolt is seen all the same")
+	await wait_process_frames(2)
+
+
+func test_solo_every_look_of_a_strike_is_drawn_without_an_error() -> void:
+	var keeper := _keeper()
+	var sink := AudioSink.new()
+	add_child_autofree(sink)
+	keeper.view.audio = sink
+	for calm: int in [0, 1]:
+		keeper.view.reduce_override = calm
+		keeper.mark_now()
+		for index: int in 30:
+			_run(keeper, 0.1)
+			await wait_process_frames(1)
+	assert_eq(falls.size(), 2)
+
+
 func test_the_thunder_is_softer_far_from_the_viewed_player() -> void:
 	var keeper := _keeper()
 	var view: LightningView = keeper.view

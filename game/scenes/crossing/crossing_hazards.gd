@@ -32,6 +32,7 @@ const EARLY_MARK_INSET_PX: float = 6.0
 
 var _spurts: Node2D
 var _near: Node2D
+var _growth: LeakGrowth = LeakGrowth.new()
 
 var _items: Dictionary[StringName, Texture2D] = {}
 ## art-mood-pass D8: each item icon's part above its waterline, cut once.
@@ -106,23 +107,33 @@ func _draw_spurts() -> void:
 	var hud: Node = crossing.get_node_or_null(^"Hud")
 	var named: bool = hud != null and hud.has_method(&"names_the_bow") and hud.call(&"names_the_bow") == true
 	for spot: Vector2 in crossing.bow_spots():
-		var at: Vector2 = (spot - _spurts.global_position).round()
+		var at: Vector2 = (spot - _spurts.global_position).round() + CrossingRide.at(crossing, spot)
 		_spurts.draw_rect(Rect2(at - Vector2(2.0, 2.0), Vector2(5.0, 5.0)), HudStyle.OUTLINE)
 		_spurts.draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(3.0, 3.0)), HudStyle.SUN if crossing.lookout != 0 else HudStyle.CREAM)
 		if named:
 			var reach: float = 4.0 + 2.0 * float(CrossingArt.hazard_frame(0, 3, crossing.elapsed_s))
 			_spurts.draw_rect(Rect2(at - Vector2(reach, reach) + Vector2(0.5, 0.5), Vector2(reach, reach) * 2.0), HudStyle.SUN, false, 1.0)
+	_growth.meet(crossing.leaks.list, crossing.elapsed_s)
 	for index: int in crossing.leaks.list.size():
 		var look := CrossingArt.spurt_look(crossing, index)
 		if look.is_empty():
 			continue
+		# la-balsa-se-mece: the jet rides with the planks it comes through, and a new one bursts up out of its crack.
 		var size: Vector2 = look["size"]
-		_spurts.draw_texture_rect_region(look["texture"], Rect2(look["at"], size), Rect2(Vector2(int(look["frame"]) * size.x, 0.0), size))
+		var up := Vector2(size.x, roundf(size.y * _growth.share(crossing.leaks.list[index]["id"], crossing.elapsed_s)))
+		var at: Vector2 = Vector2(look["at"]) + Vector2(0.0, size.y - up.y) + _leak_ride(crossing, index)
+		_spurts.draw_texture_rect_region(look["texture"], Rect2(at, up), Rect2(Vector2(int(look["frame"]) * size.x, 0.0), up))
 	# body-tells "Leak drip": a drop over each open leak, so it reads at a glance from across the deck.
 	var tells: BodyTellTuning = BodyTellTuning.standard()
 	if tells != null:
-		for at: Vector2 in leak_marks():
-			LeakMarks.draw_drop(_spurts, at, tells.leak_drop_color)
+		var marks: Array[Vector2] = leak_marks()
+		for index: int in marks.size():
+			LeakMarks.draw_drop(_spurts, marks[index] + _leak_ride(crossing, index), tells.leak_drop_color)
+
+
+# How far the planks a leak is in are drawn from their place now (CrossingRide).
+func _leak_ride(crossing: Crossing, index: int) -> Vector2:
+	return CrossingRide.at(crossing, crossing.leak_position(crossing.leaks.list[index]))
 
 
 ## The lane beats on the sea now, each as [beat, centre in the crossing's coordinates], for tests
@@ -171,6 +182,8 @@ func _draw() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null:
 		return
+	# la-balsa-se-mece: what floats slides with the sea after the big swell's shove (CrossingRide).
+	draw_set_transform(Vector2(CrossingRide.slip_px(crossing), 0.0))
 	for mark: Vector2 in early_marks():
 		_draw_early_mark(mark)
 	for pair: Array in shown_beats():
@@ -190,6 +203,7 @@ func _draw_near() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null:
 		return
+	_near.draw_set_transform(Vector2(CrossingRide.slip_px(crossing), 0.0))
 	for pair: Array in shown_beats():
 		var beat := pair[0] as CrossingBeat
 		if beat.is_waterspout():
@@ -209,9 +223,29 @@ func _draw_hazard(crossing: Crossing, beat: CrossingBeat) -> void:
 	var look := CrossingArt.hazard_look(crossing, beat)
 	if look.is_empty():
 		return
-	draw_texture(look["texture"], look["at"])
+	# la-balsa-se-mece: it touches the bow when it strikes, and does not slide under the planks (CrossingHits).
+	var hits := CrossingHits.of(crossing)
+	var shift: Vector2 = hits.shift_of(crossing, beat) if hits != null else Vector2.ZERO
+	if hits != null and beat.kind == CrossingBeat.Kind.DEBRIS and hits.has_struck(crossing, beat):
+		_draw_halves(look["texture"], Vector2(look["at"]) + shift, crossing.elapsed_s - beat.time_s)
+		return
+	draw_texture(look["texture"], Vector2(look["at"]) + shift)
 	var frame: Vector2 = look["surf_size"]
-	draw_texture_rect_region(look["surf"], Rect2(look["surf_at"], frame), Rect2(Vector2(int(look["surf_frame"]) * frame.x, 0.0), frame))
+	draw_texture_rect_region(look["surf"], Rect2(Vector2(look["surf_at"]) + shift, frame), Rect2(Vector2(int(look["surf_frame"]) * frame.x, 0.0), frame))
+
+
+# la-balsa-se-mece: debris that has struck, in two halves that part and go under, `since_s` after it.
+func _draw_halves(texture: Texture2D, at: Vector2, since_s: float) -> void:
+	var step_now: int = floori(since_s / SeaThrows.STEP_S)
+	var steps: int = floori(BlowPath.APART_S / SeaThrows.STEP_S)
+	var size: Vector2 = texture.get_size()
+	var under: float = maxf(step_now - 2.0, 0.0) * size.y / (steps - 2.0)
+	if step_now >= steps or under >= size.y:
+		return
+	for half: int in 2:
+		var part := Rect2(Vector2(half * size.x / 2.0, 0.0), Vector2(size.x / 2.0, size.y - floorf(under)))
+		var apart := Vector2((half * 2 - 1) * minf(step_now + 1.0, 6.0), floorf(under) - (2.0 if step_now < 2 else 0.0))
+		draw_texture_rect_region(texture, Rect2(at + part.position + apart, part.size), part)
 
 
 ## art-mood-pass D8: how flotsam beat `beat` is drawn now: {"texture", "region" (the part drawn),

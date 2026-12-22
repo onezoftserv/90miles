@@ -76,7 +76,7 @@ func _draw() -> void:
 		_draw_frame(burst, BURST_SIZE, mini(floori(float(fall["age_s"]) * BURST_FPS), BURSTS - 1), at - BURST_FOOT)
 	var frame: int = fire_frame()
 	if frame >= 0:
-		_draw_frame(fire, FIRE_SIZE, frame, to_local(crossing.sail.mast.global_position) - Vector2(FIRE_SIZE.x / 2.0, FIRE_SIZE.y))
+		_draw_frame(fire, FIRE_SIZE, frame, to_local(crossing.sail.mast.global_position) + CrossingRide.at(crossing, crossing.sail.mast.global_position) - Vector2(FIRE_SIZE.x / 2.0, FIRE_SIZE.y))
 
 
 func _draw_frame(sheet: Texture2D, size: Vector2, index: int, top_left: Vector2) -> void:
