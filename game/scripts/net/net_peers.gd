@@ -195,9 +195,14 @@ static func lan_addresses(interfaces: Array[Dictionary]) -> PackedStringArray:
 	return shown
 
 
+## The networks this computer or phone is on, as the engine lists them.
+static func adapters() -> Array[Dictionary]:
+	return IP.get_local_interfaces()
+
+
 ## This computer's addresses on its networks. On a phone (hospeda-el-telefono), not the mobile network's.
 static func own_addresses() -> PackedStringArray:
-	var found: Array[Dictionary] = IP.get_local_interfaces()
+	var found: Array[Dictionary] = adapters()
 	return lan_addresses(PhoneNet.without_mobile(found) if TouchNames.on else found)
 
 

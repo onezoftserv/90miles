@@ -224,7 +224,7 @@ func _watch_network() -> void:
 
 func _log_network() -> void:
 	var said := PackedStringArray()
-	for adapter: Dictionary in IP.get_local_interfaces():
+	for adapter: Dictionary in NetPeers.adapters():
 		for address: String in adapter["addresses"]:
 			if not address.contains(":"):
 				said.append("%s %s" % [adapter["name"], address])

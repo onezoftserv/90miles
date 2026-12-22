@@ -21,8 +21,8 @@ const HELP: String = "¿No entra nadie? Que hospede un amigo: hay casas donde no
 static var hand_over: Callable = _through_the_phone
 
 
-## `interfaces` (IP.get_local_interfaces()) with no mobile network: the telephone company shares its addresses
-## among many, and a friend who writes one reaches nobody.
+## `interfaces` (NetPeers.adapters()) with no mobile network: the telephone company shares its addresses among
+## many, and a friend who writes one reaches nobody.
 static func without_mobile(interfaces: Array[Dictionary]) -> Array[Dictionary]:
 	return interfaces.filter(func(adapter: Dictionary) -> bool: return not is_mobile(String(adapter.get("name", ""))))
 
