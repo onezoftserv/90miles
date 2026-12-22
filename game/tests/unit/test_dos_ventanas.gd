@@ -119,6 +119,23 @@ func test_points_are_spent_once() -> void:
 	assert_true(Perfil.load_from(_path).boost_ranks.is_empty())
 
 
+# la-misma-piedra: the order says what was read longest ago, and the other window's saves don't undo it.
+func test_lines_read_again_go_to_the_end() -> void:
+	var before := Perfil.new(_path)
+	before.keep_read(["tip_1", "tip_2", "tip_3"])
+	before.keep_heard(["a", "b", "c"])
+	before.save()
+	var mine := Perfil.load_from(_path)
+	var other := Perfil.load_from(_path)
+	other.keep_read(["tip_4"])
+	other.save()
+	mine.keep_read(["tip_1", "tip_5"])
+	mine.keep_heard(["b"])
+	mine.save()
+	assert_eq(Perfil.load_from(_path).read_lines, PackedStringArray(["tip_2", "tip_3", "tip_4", "tip_1", "tip_5"]))
+	assert_eq(Perfil.load_from(_path).heard_lines, PackedStringArray(["a", "c", "b"]))
+
+
 func test_a_keepsake_put_back_stays_back() -> void:
 	var first := Perfil.new(_path)
 	first.keepsakes = ["medalla", "foto"]

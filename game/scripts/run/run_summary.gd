@@ -3,7 +3,8 @@ extends RefCounted
 ## What the run summary shows (endings-progression "Run summary totals" and "Cause of death on
 ## the run summary"): the totals and one entry per player. Entry keys: `name`, `dead`, `cause`
 ## (a DeathCause id, empty for a survivor), `cause_label`, `line` (the one-liner), `line_id`,
-## `peer` (0 for a removed player), and `route` (its name) and `route_id` only for a survivor who
+## `peer` (0 for a removed player), `tip` for a death (what to do next time), with `again` when the run before
+## ended the same way for this peer's player (la-misma-piedra), and `route` (its name) and `route_id` only for a survivor who
 ## left by a route, whose one-liner is that route's (endings-progression "Survivor one-liners"), and
 ## `swam` only for one of them who came in swimming because what they left on broke (con-los-brazos).
 ## `nickname` (los-nombretes) is what the run leaves them called, and why.
@@ -81,6 +82,8 @@ var cut: bool = false
 ## (Perfil.LOG_PAID); on a run cut short, once it is closed, what the two have paid.
 var islands_paid: int = 0
 var paid: Dictionary = {}
+## la-misma-piedra: what this player's row says, on a run cut short: read once this summary shows.
+var unread_lines: PackedStringArray = []
 ## This peer's libreta so far, one page per island reached: `header` ("Día 2 · Milla 20") and `text`.
 var libreta: Array[Dictionary] = []
 ## After a landing this peer lived through: the line written on land, then the promise's answer
@@ -224,6 +227,39 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 		# que-no-te-pase: the summary says it once, however many died of it.
 		"tip": DeathLines.tip_for(cause, run_seed, catalog, locale),
 	})
+
+
+## la-misma-piedra: `peer_id`, this peer's player, reads in their own row what they have not read yet: `read` holds
+## the ids of the lines their profile read (the last at the end), and `ended_before` how the run before this one
+## ended for them, as the log says it. The tip is the first of their cause they have not read. The one-liner is
+## chosen so only for a player alone in the run: with friends the run seed picks it, so every screen shows the
+## same one. `sent_back`: a cutter took them home, so whoever is alive did not arrive. Returns the ids of what the
+## row says.
+func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, run_seed: int, catalog: ContentCatalog, locale: String = Habla.locale, sent_back: bool = false) -> PackedStringArray:
+	var said := PackedStringArray()
+	for entry: Dictionary in entries:
+		var dead: bool = entry["dead"]
+		var about: StringName = entry["cause"] if dead else entry.get("route_id", &"")
+		if entry.get("swam", false) and not about.is_empty():
+			about = WRECKED
+		if peer_id == 0 or entry["peer"] != peer_id or about.is_empty() or (sent_back and not dead):
+			continue
+		if entries.size() == 1:
+			var lines := DeathLines.from_catalog(catalog, DeathLines.CONTENT_ID if dead else DeathLines.SURVIVOR_ID)
+			var line := DeathLines.least_read(lines.pool(lines.state_of(about, catalog)), run_seed, read)
+			if line != null:
+				entry["line"] = DeathLines.text(line, locale)
+				entry["line_id"] = line.id
+		said.append(String(entry["line_id"]))
+		if not dead:
+			continue
+		if not ended_before.is_empty() and ended_before == entry["cause_label"]:
+			entry["again"] = true
+		var tip := DeathLines.least_read(DeathLines.tips_of(about, catalog), 0, read)
+		if tip != null:
+			entry["tip"] = DeathLines.text(tip, locale)
+			said.append(String(tip.id))
+	return said
 
 
 ## A survivor: the route they left by, if any, and that route's line for the next survivor of it

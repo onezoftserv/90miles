@@ -1552,6 +1552,8 @@ func _show_cut() -> void:
 	# They may have been in a lobby since, and spent some there.
 	made.count_points_left(summary.perfil)
 	made.closest = Recuerdos.closest_text(summary.perfil)
+	summary.perfil.keep_read(made.unread_lines)
+	summary.perfil.save()
 	summary.show_summary(made, "", _cut_peer)
 	summary.show_host_left(_cut_note)
 	summary.home_requested.connect(back_to_title)

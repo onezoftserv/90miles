@@ -36,7 +36,9 @@ func show_entry(entry: Dictionary) -> void:
 	line.text = entry.get("line", "")
 	line.visible = not line.text.is_empty()
 	var advice: String = entry.get("tip", "")
-	set_tip(Habla.t("Pa' que no te pase otra vez: %s") % advice if not advice.is_empty() else "")
+	# la-misma-piedra: the run before ended the same way.
+	var lead: String = Habla.t("Otra vez la misma piedra. A ver si con esto: %s") if entry.get("again", false) else Habla.t("Pa' que no te pase otra vez: %s")
+	set_tip(lead % advice if not advice.is_empty() else "")
 
 
 ## Shows `text` under the one-liner; an empty text hides the line again.

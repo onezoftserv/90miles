@@ -778,6 +778,9 @@ msgstr "Another way off: %s."
 msgid "Otra vez"
 msgstr "Again"
 
+msgid "Otra vez la misma piedra. A ver si con esto: %s"
+msgstr "Tripped on the same stone again. Let's see if this helps: %s"
+
 msgid "Otro final: %s"
 msgstr "Another ending: %s"
 

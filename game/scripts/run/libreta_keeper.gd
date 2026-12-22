@@ -246,7 +246,14 @@ func close_run(summary: RunSummary) -> void:
 		var answer := kept.promise_kept()
 		if answer != null:
 			summary.landing.append({"header": "", "text": DeathLines.text(answer, locale)})
-	perfil.keep_read(kept.read_ids())
+	# la-misma-piedra: what this peer's own row says is remembered with the libreta's lines.
+	var ended_before: String = perfil.run_log[0]["end"] if not perfil.run_log.is_empty() else ""
+	var said: PackedStringArray = summary.speak_anew(_own_peer(), perfil.read_lines, ended_before, travel.run_seed(), GameState.content, locale, travel.devuelto)
+	# Nobody may ever see the summary of a run cut short: its row is read when it shows (GameShell).
+	if summary.cut:
+		summary.unread_lines = said
+		said = PackedStringArray()
+	perfil.keep_read(kept.read_ids() + said)
 	var last: Dictionary = kept.last_entry()
 	if not last.is_empty():
 		perfil.keep_line(last["es"], last["en"])
@@ -460,6 +467,12 @@ func _local_body() -> PlayerBody:
 	if recuerdos != null and recuerdos.own_body() != null:
 		return recuerdos.own_body()
 	return session.body(session.multiplayer.get_unique_id())
+
+
+# The peer id this peer's player is listed under in the summary, 0 for none.
+func _own_peer() -> int:
+	var body := _local_body()
+	return session.peer_of(body) if body != null else 0
 
 
 func _local_dead() -> bool:

@@ -299,6 +299,7 @@ func _learn(most: int) -> void:
 
 
 func _papo_dies() -> void:
+	host.session.body(shells.peer_id(papo)).meters.death_cause = DeathCause.THIRST
 	host.session.body(shells.peer_id(papo)).meters.dead = true
 	assert_true(await shells.wait(func() -> bool: return papo.session.body(shells.peer_id(papo)).meters.dead), "Papo knows")
 
@@ -327,5 +328,28 @@ func test_a_dead_guest_leaves_with_what_they_won() -> void:
 	papo._abandon()
 	assert_eq(papo.flow, GameShell.Flow.SUMMARY)
 	assert_eq((papo.screen as SummaryScreen).note.text, SummaryScreen.LEFT_NOTE)
+	assert_eq(_tips_read().size(), 1, "the tip he is reading")
 	assert_eq(_perfil().runs, 1)
 	assert_ne(_perfil().run_log[0]["end"], RecuerdosKeeper.CUT_CAUSE, "their own end")
+
+
+# la-misma-piedra: the tips his profile holds as read.
+func _tips_read() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(Array(_perfil().read_lines).filter(func(id: String) -> bool: return id.begins_with("tip_")))
+	return found
+
+
+# A summary nobody saw taught nothing: gone straight back in, the end of the run says the first tip.
+func test_a_dead_guest_who_goes_back_in_reads_the_first_tip() -> void:
+	await wait_seconds(PartySaveKeeper.COMING_MS / 1000.0 + 0.5)
+	await _to_island(2)
+	await _papo_dies()
+	await _lose_the_host()
+	assert_eq(_perfil().runs, 1)
+	assert_eq(_tips_read(), [])
+	await _try_the_way_back()
+	shells.go_on_group()
+	await _back_in()
+	assert_true(await shells.end_run())
+	assert_eq(_tips_read(), [String(DeathLines.tips_of(DeathCause.THIRST, GameState.content)[0].id)])

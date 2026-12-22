@@ -5,7 +5,9 @@ extends RefCounted
 ## played together (the same seed: the owner's two windows, host and client) counts once.
 
 ## Ids kept for good, or put on and off: what one side added is added, what it took out goes.
-const LISTS: Array[StringName] = [&"read_lines", &"heard_lines", &"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen"]
+const LISTS: Array[StringName] = [&"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen"]
+## Lines that take turns: the order is when each was last read or heard (la-misma-piedra).
+const TURNS: Array[StringName] = [&"read_lines", &"heard_lines"]
 const COUNTS: Array[StringName] = [&"runs", &"landings", &"puntos", &"experiencia_level"]
 const TABLES: Array[StringName] = [&"counts", &"carried_xp", &"boost_ranks"]
 ## Kept apart from the rest, which are the last writer's when it changed them.
@@ -22,7 +24,9 @@ static func merge_into(theirs: Perfil, mine: Perfil, base: Dictionary[StringName
 		var was: Variant = base[field]
 		if now == was:
 			continue
-		if LISTS.has(field):
+		if TURNS.has(field):
+			theirs.set(field, _turns(now, was, theirs.get(field)))
+		elif LISTS.has(field):
 			theirs.set(field, _list(now, was, theirs.get(field)))
 		elif COUNTS.has(field):
 			theirs.set(field, _count(now, was, theirs.get(field), same_run))
@@ -66,6 +70,22 @@ static func _list(now: PackedStringArray, was: PackedStringArray, there: PackedS
 	for id: String in now:
 		if not was.has(id) and not out.has(id):
 			out.append(id)
+	return out
+
+
+# Lines in the order they were last read: what this side read since goes after everything the file has, those the
+# file already had included.
+static func _turns(now: PackedStringArray, was: PackedStringArray, there: PackedStringArray) -> PackedStringArray:
+	var kept: int = 0
+	for id: String in was:
+		if kept < now.size() and now[kept] == id:
+			kept += 1
+	var since: PackedStringArray = now.slice(kept)
+	var out: PackedStringArray = []
+	for id: String in there:
+		if not since.has(id):
+			out.append(id)
+	out.append_array(since)
 	return out
 
 

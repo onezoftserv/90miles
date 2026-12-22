@@ -250,16 +250,7 @@ func _read() -> PackedStringArray:
 # The first of `found`, from `start` on, that was never read, or the one read longest ago; the lines of `after`
 # are looked at last.
 func _oldest(found: Array[DialogueLineData], start: int, after: Array[DialogueLineData] = []) -> DialogueLineData:
-	var read: PackedStringArray = _read()
-	var best: DialogueLineData = null
-	var best_at: int = 0
-	for i: int in found.size() + after.size():
-		var line: DialogueLineData = found[posmod(start + i, found.size())] if i < found.size() else after[i - found.size()]
-		var at: int = read.rfind(String(line.id))
-		if best == null or at < best_at:
-			best = line
-			best_at = at
-	return best
+	return DeathLines.least_read(found, start, _read(), after)
 
 
 ## te-conozco: the ids of the lines of the libreta's own pools read this run, in order (a note about
