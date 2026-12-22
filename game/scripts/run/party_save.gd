@@ -76,7 +76,7 @@ static func _share_out(rows: Dictionary, later: Dictionary, aboard: Array, left:
 				part["count"] += given
 				about["count"] -= given
 	for id: String in aboard:
-		rows[id]["bag"] = _still_there(rows[id]["bag"], shares[id])
+		rows[id]["bag"] = _still_there(rows[id]["bag"], shares[id], left)
 
 
 static func _brought(stacks: Array, into: Dictionary) -> void:
