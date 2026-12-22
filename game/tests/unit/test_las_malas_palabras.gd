@@ -3,7 +3,7 @@ extends GutTest
 ## every swearing line has a clean variant, no other shipped text swears, and the setting picks the
 ## clean variants on this install only.
 
-const WORDS: String = "co[ñn]o|carajo|cojones?|cabr[oó]n|cabrones|cabrona|mierda|comemierdas?|pinga|singao|sing[aá]|puta|puto|joder|jodid[oa]|jod[ií]o|fuck|fucking|shit|damn|bastard|maric[oó]n|hijoeputa|culo|pendejo|cago"
+const WORDS: String = "co[ñn]o|carajo|cojones?|cabr[oó]n|cabrones|cabrona|mierda|comemierdas?|pinga|singao|sing[aá]|puta|puto|joder|jodid[oa]|jod[ií]o|fuck|fucking|shit|damn|bastard|maric[oó]n|hijoeputa|culo|pendejo|cago|cag[aá]|hell"
 ## The fields that carry a clean variant beside them (the variant is the field plus "_soft").
 const SOFTENED: PackedStringArray = ["text_es", "text_en", "body_es", "body_en"]
 
@@ -66,9 +66,9 @@ func test_every_swearing_line_has_a_clean_variant_and_nothing_else_swears() -> v
 
 
 func test_the_word_list_catches_the_cuban_swears_and_spares_lookalikes() -> void:
-	for bad: String in ["¡Arrancó, coño!", "Shark, cojones!", "el cabrón del cura", "Oh, shit.", "Damn it"]:
+	for bad: String in ["¡Arrancó, coño!", "Shark, cojones!", "el cabrón del cura", "Oh, shit.", "Damn it", "tanta cagá de pájaro", "a hell of a thirst"]:
 		assert_not_null(swear.search(bad), bad)
-	for fine: String in ["Cojímar", "conoce", "desconocido", "CrossingArt", "caballero", "Ay, qué dolor."]:
+	for fine: String in ["Cojímar", "conoce", "desconocido", "CrossingArt", "caballero", "Ay, qué dolor.", "shell", "Hello"]:
 		assert_null(swear.search(fine), fine)
 
 
@@ -86,6 +86,21 @@ func test_a_line_shows_its_clean_variant_only_with_soft_speech() -> void:
 	var clean := DialogueLineData.new()
 	clean.text_es = "Buenas."
 	assert_eq(clean.text_in("en"), "Buenas.", "no English and no variant: the Spanish line")
+
+
+func test_a_solo_player_who_drowns_reads_no_swearing_with_the_setting_on() -> void:
+	NetManager.start_solo()
+	assert_false(NetManager.is_online(), "one player, offline")
+	Habla.soft = true
+	var lines := DeathLines.from_catalog(GameState.content)
+	var seen: Dictionary[StringName, bool] = {}
+	for run_seed: int in 12:
+		var line: DialogueLineData = lines.line_for(&"drowning", run_seed, 0)
+		seen[line.id] = true
+		for language: String in ["es", "en"]:
+			assert_null(swear.search(DeathLines.text(line, language)), "%s in %s" % [line.id, language])
+	assert_eq(seen.size(), 4, "every drowning line was read")
+	NetManager.leave()
 
 
 func test_a_found_text_and_a_libreta_entry_follow_the_setting() -> void:
