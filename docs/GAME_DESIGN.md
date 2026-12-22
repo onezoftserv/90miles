@@ -350,6 +350,7 @@ What makes the next run a bit easier is **Experiencia**: when you die, you keep 
 | Recipes learned from NPCs | All | All |
 | Map knowledge | Chain layouts you reached show POI icons on arrival next run; nothing from the secret cay or its pieces (no map knowledge, route or hiding spot) is ever kept | All, with the same exception |
 | Keepsakes | Unlocked ones stay | Unlocked ones stay |
+| Hairs and hats for *Tu pinta* | Won ones stay | Won ones stay |
 | Items | None | None |
 
 Rules:

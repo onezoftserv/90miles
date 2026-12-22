@@ -43,6 +43,19 @@ const WALK_FRAMES: int = 6
 ## A look's outfit, hair and item must be drawn on its body's figure.
 @export var figure: StringName = &""
 
+@export_group("Won in a run")
+## pelos-ganados: a hair or hat Tu pinta offers only once this install has won it. By wearing: the run
+## in which anyone of the party puts on the item with this id wins it for all of them.
+@export var won_by_item: StringName = &""
+## By a lifetime count: a Perfil count key, or "runs" or "landings", reaching `won_need`.
+@export var won_by_count: String = ""
+@export var won_need: int = 1
+
+
+## Whether this part has to be won before a player may pick it.
+func is_won() -> bool:
+	return not won_by_item.is_empty() or not won_by_count.is_empty()
+
 
 ## The cells (column, row) of a pose family on the frame layout.
 static func pose_cells(pose: StringName) -> Array[Vector2i]:

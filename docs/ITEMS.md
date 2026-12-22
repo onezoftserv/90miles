@@ -156,7 +156,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Gloves (cloth) | Oysters and traps without bleeding | — |
 | Sunglasses (shiny) | Binoculars work in scorching calm glare | Barracuda |
 | Military belt | +2 inventory slots | Ex-militar start |
-| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Only one, hanging on the lean-to of the secret cay |
+| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Worn once, everyone in the party keeps it for *Tu pinta* (`pelos-ganados`). Only one, hanging on the lean-to of the secret cay |
 
 Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube; all but the fuel jug have shipped since, sugar with `el-milordo`). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
 
