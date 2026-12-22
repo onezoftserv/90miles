@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `cada-cual-su-nombre` (2026-12-22): found playing the open hand checks in two real windows. Two players with one name are "Balsero" and "Balsero 2" everywhere; both summaries show the run's length and not each player's own; speech is drawn over name tags. `tools/net/two_windows.py` plays two windows with real keys on a machine with no screen; `coop_full_run.sh --sounds` logs what each side hears.

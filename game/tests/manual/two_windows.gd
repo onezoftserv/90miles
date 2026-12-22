@@ -1,0 +1,108 @@
+extends Node
+## Hand checks with two real windows (tools/net/two_windows.py): the game as it ships, played by key
+## presses from outside it. This node only sets a scene up: it reads one command at a time from the file
+## `--stage=<path>` names and writes `ok <command>` or `no <command>` back. Every sound this window plays
+## is printed as `SFX <id>`. Players are numbered in join order, 0 the host. On the host:
+##   palm <n>                     stands player n a step south of a palm with coconuts
+##   by <n> <class>               stands player n a step south of the first thing of that class (Raft)
+##   at <n> <x> <y>               stands player n on that cell
+##   give <n> <item> [count]
+##   meter <n> <name> <value>
+##   down <n>                     lays player n down, to be revived
+##   end                          every player dies at once
+##   clock <seconds>              calm weather, and the day's clock at that second
+##   creatures                    frees every creature
+##   island <id>                  takes the party there at once, as its next stop
+## On either side:
+##   raft                         a whole raft on the beach (ask both sides: it is not sent)
+##   say                          prints every player's cell, energy, health and bag
+
+const SHELL: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+
+var shell: GameShell = null
+var stage_path: String = ""
+
+
+func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--stage="):
+			stage_path = arg.trim_prefix("--stage=")
+	shell = SHELL.instantiate() as GameShell
+	add_child(shell)
+	AudioManager.sfx_played.connect(func(id: StringName) -> void: print("SFX %s" % id))
+
+
+func _process(_delta: float) -> void:
+	if stage_path.is_empty() or not FileAccess.file_exists(stage_path):
+		return
+	var text: String = FileAccess.get_file_as_string(stage_path).strip_edges()
+	if text.is_empty() or text.begins_with("ok ") or text.begins_with("no "):
+		return
+	var done: bool = _run(text.split(" ", false))
+	var file := FileAccess.open(stage_path, FileAccess.WRITE)
+	file.store_string("%s %s" % ["ok" if done else "no", text])
+	file.close()
+
+
+func _player(which: String) -> PlayerBody:
+	if shell.session == null:
+		return null
+	var peers: Array = shell.session.peer_ids()
+	peers.sort()
+	var index: int = which.to_int()
+	return shell.session.body(peers[index]) if index < peers.size() else null
+
+
+func _run(words: PackedStringArray) -> bool:
+	var session: CoopSession = shell.session
+	if session == null:
+		return false
+	var who: PlayerBody = _player(words[1]) if words.size() > 1 else null
+	match words[0]:
+		"palm":
+			for node: Node in shell.find_children("*", "Palm", true, false):
+				var palm := node as Palm
+				if who == null or palm.coconuts <= 0:
+					continue
+				who.global_position = palm.global_position + Vector2(0.0, 10.0)
+				return true
+			return false
+		"give":
+			return who != null and who.inventory.add(StringName(words[2]), words[3].to_int() if words.size() > 3 else 1) > 0
+		"meter":
+			who.meters.set(words[2], words[3].to_float())
+		"down":
+			who.meters.health = 0.0
+		"end":
+			for peer: int in session.peer_ids():
+				session.body(peer).meters.dead = true
+		"clock":
+			WeatherManager.stop()
+			WeatherManager.sky.start_at(words[1].to_float())
+		"creatures":
+			for node: Node in session.entities.get_children():
+				if node is Creature:
+					node.queue_free()
+		"island":
+			shell.travel.travel(StringName(words[1]))
+		"raft":
+			shell.island.beach_raft(100.0)
+		"at":
+			who.global_position = IslandLayout.cell_center(Vector2i(words[2].to_int(), words[3].to_int()))
+		"by":
+			for node: Node in shell.find_children("*", words[2], true, false):
+				if node is Node2D and who != null:
+					who.global_position = (node as Node2D).global_position + Vector2(0.0, 16.0)
+					return true
+			return false
+		"say":
+			for peer: int in session.peer_ids():
+				var body: PlayerBody = session.body(peer)
+				var bag: PackedStringArray = []
+				for slot: InventorySlot in body.inventory.slots:
+					if slot.count > 0:
+						bag.append("%s x%d" % [slot.item_id, slot.count])
+				print("SAY %d cell %s energy %.0f health %.0f bag %s" % [peer, CreatureNav.cell_of(body.global_position), body.meters.energy, body.meters.health, ", ".join(bag)])
+		_:
+			return false
+	return true

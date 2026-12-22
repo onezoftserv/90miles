@@ -19,6 +19,8 @@ extends Node2D
 signal player_spawned(peer_id: int, body: PlayerBody)
 ## Client: the host's world state arrived.
 signal world_state_received(state: Dictionary)
+## Client, cada-cual-su-nombre: the host says the run has lasted `seconds` (on a join, then with the sky).
+signal run_age_received(seconds: float)
 ## Host: a client dropped; its player is now downed for DISCONNECT_DOWNED_S.
 signal player_disconnected(peer_id: int)
 ## Host: a dropped player was removed. Its inventory is dropped at `last_position` (session
@@ -142,6 +144,8 @@ const INTENT_CROUCH: int = 2
 const INTENT_INTERACT: int = 4
 ## la-tecla-que-no-se-pierde: the flags' upper 5 bits hold the press count (PendingIntent.presses).
 const INTENT_PRESSES_SHIFT: int = 3
+## cada-cual-su-nombre: the run's length in seconds, in every state a client gets.
+const RUN_AGE_KEY: String = "run_s"
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -152,6 +156,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# la-experiencia: the run's Experiencia level (the host's profile).
 	"experiencia": TYPE_INT,
 	"islands": TYPE_INT,
+	# cada-cual-su-nombre: seconds the run has lasted, by the host.
+	RUN_AGE_KEY: TYPE_FLOAT,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,
@@ -201,6 +207,8 @@ var climate: ClimateState = ClimateState.new()
 var sky: WorldSky = null
 ## Host: what each joiner receives (island seed, weather, time of day). Client: what arrived.
 var world_state: Dictionary = {}
+## Host, cada-cual-su-nombre: seconds since the run began (the shell sets it).
+var run_age: Callable
 ## Host: more world state computed when a joiner is told it (the island, who waits, the raft);
 ## returns a Dictionary. IslandTravel sets it.
 var join_extras: Callable
@@ -447,7 +455,7 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	if not reclaimed:
-		roster[sender] = GameSettings.clean_name(player_name, default_name(roster))
+		roster[sender] = free_name(roster, GameSettings.clean_name(player_name, default_name(roster)))
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
 	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
@@ -603,6 +611,18 @@ static func default_name(current: Dictionary[int, String]) -> String:
 	while current.values().has("%s %d" % [GameSettings.DEFAULT_NAME, number]):
 		number += 1
 	return "%s %d" % [GameSettings.DEFAULT_NAME, number]
+
+
+## cada-cual-su-nombre: `wanted`, or, when somebody aboard already goes by it, `wanted` with the first
+## number from 2 up that is free ("Balsero 2"), cut so the whole name still fits.
+static func free_name(current: Dictionary[int, String], wanted: String) -> String:
+	var name_found: String = wanted
+	var number: int = 2
+	while current.values().has(name_found):
+		var tail: String = " %d" % number
+		name_found = wanted.left(GameSettings.MAX_NAME_LENGTH - tail.length()).strip_edges() + tail
+		number += 1
+	return name_found
 
 
 ## The int → cleaned-name pairs of a roster that arrived over the network; anything else is
@@ -1816,6 +1836,7 @@ func receive_world_state(state: Dictionary) -> void:
 	if sky != null:
 		sky.apply_state(world_state)
 	world_state_received.emit(world_state)
+	_tell_run_age(world_state)
 	# Joined (or back): every synced site asks for its live state, the level's made before the
 	# connection included.
 	for node: Node in get_tree().get_nodes_in_group(BuildSite.GROUP):
@@ -1832,14 +1853,31 @@ func send_sky() -> void:
 	if sky == null or not multiplayer.is_server() or multiplayer.get_peers().is_empty():
 		return
 	_resync_left_s = sky.tuning.resync_s
-	receive_sky.rpc(sky.to_state())
+	var state: Dictionary = sky.to_state()
+	_add_run_age(state)
+	receive_sky.rpc(state)
 
 
 @rpc("authority", "call_remote", "reliable")
 func receive_sky(state: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or sky == null:
 		return
-	sky.apply_state(checked_world_state(state))
+	var clean: Dictionary = checked_world_state(state)
+	sky.apply_state(clean)
+	_tell_run_age(clean)
+
+
+# Host, cada-cual-su-nombre: how long the run has lasted, in every state a client gets.
+func _add_run_age(state: Dictionary) -> void:
+	if run_age.is_valid():
+		state[RUN_AGE_KEY] = float(run_age.call())
+
+
+# Client: the host's run length, so every summary shows the same one.
+func _tell_run_age(state: Dictionary) -> void:
+	var age: Variant = state.get(RUN_AGE_KEY)
+	if age is float and is_finite(age) and age >= 0.0:
+		run_age_received.emit(age)
 
 
 ## Whether an intent's payload is in range (finite, direction length ≤ 1, a sane time step).
@@ -1994,6 +2032,7 @@ func join_state() -> Dictionary:
 		state.merge(sky.to_state(), true)
 	if join_extras.is_valid():
 		state.merge(join_extras.call(), true)
+	_add_run_age(state)
 	return state
 
 
