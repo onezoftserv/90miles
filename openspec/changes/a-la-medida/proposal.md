@@ -12,6 +12,6 @@ The owner asked for a full pass over the art, "even the pixel art decisions and 
 
 ## Impact
 
-- Specs: `art-pass`, `npcs-dialogue`.
+- Specs: `art-pass`, `npcs-dialogue`, `island-generation`.
 - Code: `see_through.gd` and its shader, `growth_view.gd`, `decor_view.gd`, `faro_tower.gd`, `shadow.gd`, `sandbar_island.gd`, `npc_placement.gd`; tools `houses.py`, `structures.py`.
 - No cell, roof, wall or route moves. The people of a house stand a few cells from where they stood.
