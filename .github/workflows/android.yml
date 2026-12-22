@@ -111,6 +111,25 @@ jobs:
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
           python3 -I tools/build/check_android.py build/*-android-emulator.apk
 
+      # TEMPORARY, on this branch only: the pictures in the log, for whoever cannot fetch the artifact.
+      - name: Show the pictures
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for path in sorted(glob.glob("build/check-android/*.png")):
+              held = io.BytesIO()
+              image = Image.open(path).convert("RGB")
+              image.resize((image.width // 2, image.height // 2)).save(held, "JPEG", quality=70)
+              text = base64.b64encode(held.getvalue()).decode()
+              for at in range(0, len(text), 4000):
+                  print("PIC", os.path.basename(path), text[at:at + 4000])
+          PY
+          tail -c 20000 build/check-android/memory.txt | head -40 || true
+          grep -E " (E|W|F)/(godot|AndroidRuntime|DEBUG|libc)" build/check-android/log.txt | head -60 || true
+
       - name: Keep the pictures and the log
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
