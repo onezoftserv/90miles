@@ -163,7 +163,9 @@ func _go(peer_id: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if session.multiplayer.multiplayer_peer == null:
+	# The frame after the host's connection is lost, the peer is still there and answers nothing.
+	var peer: MultiplayerPeer = session.multiplayer.multiplayer_peer
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
 	if multiplayer.is_server():
 		step(delta)
