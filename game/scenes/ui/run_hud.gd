@@ -71,6 +71,8 @@ const RETURN_WORD_AFTER_S: float = 5.0
 const RETURN_NOTICE_S: float = 6.0
 ## en-la-mala: how long the notice row says Ánimo's new mark ("Ánimo: Bajón").
 const ANIMO_NOTICE_S: float = 3.0
+## la-caridad-te-levanto: seconds the medal's line stays up.
+const MEDAL_LINE_S: float = 5.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
 ## A and D, the arrows (the engine's ui_left and ui_right), the D-pad and the mouse wheel. Each is
 ## an action that does nothing else for a dead or waiting player, so no input is bound twice
@@ -1183,6 +1185,8 @@ func _bind_local(player: PlayerBody) -> void:
 		player.robbed.connect(_on_robbed)
 	if not player.fished.is_connected(_on_fished):
 		player.fished.connect(_on_fished)
+	if not player.meters.free_revive_used.is_connected(_on_free_revive_used):
+		player.meters.free_revive_used.connect(_on_free_revive_used)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1216,6 +1220,15 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 func _on_fished(line_key: StringName) -> void:
 	if is_instance_valid(session):
 		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
+
+
+# la-caridad-te-levanto: the medal stood the local player up, and it will not again this run.
+func _on_free_revive_used() -> void:
+	if not is_instance_valid(session):
+		return
+	var tuning: PromesaTuning = PromesaTuning.standard()
+	notice.show_line(_text.line(&"medal_raised", CoopSession.locale_of(session)), MEDAL_LINE_S, HudNotice.Priority.ALERT)
+	PromiseMark.play_cue(tuning.kept_cue)
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo
