@@ -66,6 +66,8 @@ run: solo, seed 1500680607, island 3 mangrove_maze_3 (MANGROVE, rio), day 2 14:0
    ```
 3. A file (not a pasted text) also ends with the solo run left halfway. Saved as `viaje.cfg` in the game's folder, "Seguir el viaje" opens that very run, on the version it came from.
 
+From a phone (1.5) it is the same text. Its line `[90] computer:` names the phone's model, and an "opened again" after a "closed" is a player who left for another program and came back. Pasted text only: a phone has no "Guardar en un archivo".
+
 An error followed by `(x37)` came 37 times. "Attempt to disconnect a nonexistent connection" at the end of a run is the engine's and means nothing.
 
 ## What is left

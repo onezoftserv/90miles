@@ -76,10 +76,11 @@ static func last_crash(where: String = folder()) -> String:
 	return ""
 
 
-## Whether the session that wrote the log at `path` died: the trail opened and never closed.
+## Whether the session that wrote the log at `path` died: the trail opened and never closed. A phone's opens and
+## closes many times: the last of them counts.
 static func crashed(path: String) -> bool:
 	var text: String = read(path)
-	return text.contains(RunTrail.MARK + RunTrail.OPENED) and not text.contains(RunTrail.MARK + RunTrail.CLOSED)
+	return text.rfind(RunTrail.MARK + RunTrail.OPENED) > text.rfind(RunTrail.MARK + RunTrail.CLOSED)
 
 
 ## The log at `path`, or its two ends when it is long; "" with none.

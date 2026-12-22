@@ -254,6 +254,8 @@ Input Reader State:
         self.assertIsNone(check_android.last_screen(""))
         self.assertTrue(check_android.IN_FRONT.search(f"  mCurrentFocus=Window{{1a u0 {check_android.PACKAGE}/com.godot.game.GodotApp}}"))
         self.assertIsNone(check_android.IN_FRONT.search("  mCurrentFocus=Window{1a u0 com.android.intentresolver/.ChooserActivity}"))
+        self.assertEqual(check_android.last_time("I/godot: PHONE LAST none\nI/godot: PHONE LAST closed\n"), "closed")
+        self.assertEqual(check_android.last_time(""), "nothing")
         self.assertEqual(check_android.surfaces_made("I/godot: PHONE SURFACE nothing drawn in 2000 ms: made again (1)\nI/godot: x\n"), 1)
         surface = (ROOT / "game/scripts/phone/phone_surface.gd").read_text(encoding="utf-8")
         self.assertIn('print("PHONE SURFACE nothing drawn', surface)

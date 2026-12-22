@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary|report]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -27,6 +27,10 @@ func tour() -> void:
 		(shell.screen as TitleScreen).name_prompt.skip()
 		await _summary(shell)
 		return
+	if "--only=report" in OS.get_cmdline_user_args():
+		(shell.screen as TitleScreen).name_prompt.skip()
+		await _report(shell)
+		return
 	var title := shell.screen as TitleScreen
 	await look("name", title.name_prompt)
 	title.name_prompt.skip()
@@ -46,6 +50,39 @@ func tour() -> void:
 	title.host_requested.emit()
 	await _lobby(shell)
 	await _summary(shell)
+	await _report(shell)
+
+
+# "Contar un fallo" from the title, and in a run.
+func _report(shell: GameShell) -> void:
+	var hand_over: Callable = PhoneNet.hand_over
+	PhoneNet.hand_over = func(_text: String) -> bool: return true
+	shell.show_settings()
+	await wait(0.3)
+	await _report_over(shell.screen as SettingsScreen, "report")
+	shell.start_solo()
+	await wait(3.0)
+	frame.go_back()
+	await wait(0.3)
+	var menu: PauseMenu = shell.hud.pause_menu
+	menu.open_settings()
+	await wait(0.3)
+	await _report_over(menu.view as SettingsScreen, "report_run")
+	# Godot breaks as it closes on a lambda of this script that a static variable still holds.
+	PhoneNet.hand_over = hand_over
+	shell.back_to_title()
+
+
+func _report_over(settings: SettingsScreen, called: String) -> void:
+	settings.open_report()
+	var screen: ReportScreen = settings.report_screen
+	await look(called, screen)
+	screen.scroll.scroll_vertical = 100000
+	await look(called + "_end", screen)
+	await tap_button(screen.copy_button)
+	await look(called + "_sent", screen)
+	await tap_button(screen.back_button)
+	check(settings.report_screen == null, "%s: back to Ajustes" % called)
 
 
 func _oficios(title: TitleScreen) -> void:

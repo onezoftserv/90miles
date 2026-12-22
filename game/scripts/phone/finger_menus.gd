@@ -31,7 +31,7 @@ static var _theme: Theme = null
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
 	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen \
-			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding
+			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen
 
 
 static func lay_out(screen: Control) -> void:
@@ -52,6 +52,8 @@ static func lay_out(screen: Control) -> void:
 		_summary(screen as SummaryScreen)
 	elif screen is LibretaEnding:
 		_ending(screen as LibretaEnding)
+	elif screen is ReportScreen:
+		_report(screen as ReportScreen)
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -235,13 +237,26 @@ static func _ending(screen: LibretaEnding) -> void:
 	bar.changed.connect(func() -> void: bar.value = bar.max_value)
 
 
+# A phone's folders are closed to its owner: the text goes by whatever they write to people with.
+static func _report(screen: ReportScreen) -> void:
+	_page(screen.get_node(^"Panel") as Control)
+	screen.save_button.hide()
+	screen.copy = PhoneNet.send
+	screen.copy_button.text = PhoneNet.SEND
+	_foot(screen.copy_button)
+	_foot(screen.back_button)
+
+
 # --- pieces -----------------------------------------------------------------------------------------
 
-# As big as the picture lets it be.
+# As big as the picture lets it be. By its edges and not its size: before its first frame a text that wraps asks
+# for more height than it will have, and a size would keep that.
 static func _page(panel: Control) -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	panel.position = PAGE.position
-	panel.size = PAGE.size
+	panel.offset_left = PAGE.position.x
+	panel.offset_top = PAGE.position.y
+	panel.offset_right = PAGE.end.x
+	panel.offset_bottom = PAGE.end.y
 
 
 # In the middle, `width` wide and as tall as what it holds.

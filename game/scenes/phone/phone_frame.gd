@@ -93,6 +93,7 @@ func _ready() -> void:
 	if OS.has_feature(TRIAL_FEATURE):
 		say_speed()
 	_before = {
+		&"trail": RunTrail.enabled,
 		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame,
 		&"back": get_tree().quit_on_go_back,
 		&"scale": get_window().content_scale_mode, &"root": (multiplayer as SceneMultiplayer).root_path,
@@ -105,6 +106,9 @@ func _ready() -> void:
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	# A run's messages name nodes by their path from here, as a computer's do from its root.
 	(multiplayer as SceneMultiplayer).root_path = view.get_path()
+	# un-fallo-en-el-telefono: the trail looks for the game at the program's root, and on a phone that is this frame.
+	if get_tree().current_scene == self:
+		RunTrail.enabled = true
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.framed = true
 	# As under a computer's root: a pause stops the run, and only this frame goes on.
@@ -113,6 +117,9 @@ func _ready() -> void:
 	view.gui_focus_changed.connect(_on_focus)
 	view.add_child(shell)
 	wait.follow(shell)
+	if _speed != null:
+		var before: String = FaultReport.log_before()
+		print("PHONE LAST %s" % ("none" if before.is_empty() else "crashed" if FaultReport.crashed(before) else "closed"))
 	controls.shell = shell
 	controls.bag = bag
 	bag.shell = shell
@@ -163,6 +170,7 @@ func _on_node(node: Node) -> void:
 func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_on_node)
 	TouchNames.on = false
+	RunTrail.enabled = _before[&"trail"]
 	words.forget()
 	InputLabels.forget()
 	Input.emulate_mouse_from_touch = _before[&"mouse"]
