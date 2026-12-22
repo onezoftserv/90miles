@@ -680,8 +680,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_2"
 speaker_id = &"player"
-text_es = "Aquí no hay ni una sombra. Un chapuzón, y a seguir."
-text_en = "Not a scrap of shade here. A quick dip, and back to it."
+text_es = "Aquí no hay ni una sombra. Me tiro al agua un momento, y a seguir."
+text_en = "Not a scrap of shade here. A quick dip in the water, and back to it."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_50_no_shade"]
@@ -742,9 +742,31 @@ state = &"sunstroke_no_shade"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_no_shade_1")])
 
+[sub_resource type="Resource" id="Line_bleeding_in_water_1"]
+script = ExtResource("3_dl")
+id = &"bleeding_in_water_1"
+speaker_id = &"player"
+text_es = "Sangrando y en el agua: vaya carnada. Sábila, y salir de aquí."
+text_en = "Bleeding, and in the water: some bait I make. Aloe, and out of here."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_bleeding_in_water_2"]
+script = ExtResource("3_dl")
+id = &"bleeding_in_water_2"
+speaker_id = &"player"
+text_es = "El tiburón huele la sangre, y yo aquí a nado. ¡Una sábila, o pa' lo seco!"
+text_en = "Sharks smell blood, and here I am swimming. Aloe, or somewhere dry!"
+emotion = 3
+
+[sub_resource type="Resource" id="State_bleeding_in_water"]
+script = ExtResource("2_ds")
+state = &"bleeding_in_water"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_bleeding_in_water_1"), SubResource("Line_bleeding_in_water_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water")])
 id = &"meter_voices"

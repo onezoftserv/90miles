@@ -310,7 +310,7 @@ func current_line(locale: String = Habla.locale) -> String:
 	if not opening.is_empty():
 		return opening
 	# el-guardacostas: the cutter's loudhailer and how its pass ended.
-	var cutter_line: String = crossing.cutter.line_for(crossing, locale)
+	var cutter_line: String = _cutter_line(crossing, locale)
 	if not cutter_line.is_empty():
 		return cutter_line
 	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
@@ -385,11 +385,12 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, HudText.pick(text.rock_struck, locale)))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
+	var swimmer: PlayerBody = _swimmer(crossing)
 	if cutter_at_s >= 0.0 and now < cutter_at_s + text.line_s:
-		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale)))
+		calls.append(Call.new(cutter_at_s, INF, _cutter_line(crossing, locale)))
 	# la-tromba: from its call until it passes, with the side it bears down on now.
 	var spout: CrossingBeat = crossing.waterspout_coming()
-	if spout != null:
+	if spout != null and swimmer == null:
 		calls.append(Call.new(maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0), spout.time_s, crossing.waterspout_line(locale)))
 	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, and a
 	# fin's line shows from when it was seen.
@@ -397,6 +398,8 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	# Tied already, or with nothing left to tie to (a broken vessel, a crossing swum), a call is said once.
 	var tied: bool = crossing.rider_state(_viewer()) == Crossing.Rider.TIED
 	var settled: bool = tied or not _has_deck(crossing)
+	# a-nado: swimming with no deck to get back on: a squall has nobody to throw in, nor a swell to sweep.
+	var adrift: bool = swimmer != null and not _has_deck(crossing)
 	for index: int in crossing.plan.events.size():
 		var beat := crossing.plan.events[index] as CrossingBeat
 		if now >= beat.time_s - Crossing.EPSILON_S:
@@ -405,7 +408,10 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 			CrossingBeat.Kind.SQUALL:
 				var near_s: float = maxf(beat.time_s - text.squall_near_s - lead, 0.0)
 				if now >= near_s - Crossing.EPSILON_S and (not settled or _showing(now, near_s)):
-					calls.append(Call.new(near_s, beat.time_s, HudText.pick(text.squall_near_tied if tied else text.squall_near, locale)))
+					var near: PackedStringArray = text.squall_near_tied if tied else text.squall_near
+					if adrift:
+						near = text.squall_swim
+					calls.append(Call.new(near_s, beat.time_s, HudText.pick(near, locale)))
 			CrossingBeat.Kind.SHARK_PASS:
 				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
 				var fin_s: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
@@ -418,15 +424,55 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 					calls.append(Call.new(fin_s, beat.time_s, HudText.pick(words, locale)))
 			CrossingBeat.Kind.SWELL:
 				var swell_s: float = maxf(beat.time_s - crossing.swell.lead_s(crossing), 0.0)
-				if now >= swell_s - Crossing.EPSILON_S and (not settled or _showing(now, swell_s)):
+				if not adrift and now >= swell_s - Crossing.EPSILON_S and (not settled or _showing(now, swell_s)):
 					calls.append(Call.new(swell_s, beat.time_s, crossing.swell.call_line(crossing, beat, _viewer(), locale)))
 		# piedra-al-frente: a rock or debris the vessel runs into as it goes, and the way round it. The call
 		# goes once letting go of the paddle is safe.
 		if CrossingCourse.is_obstacle(beat):
 			var lane_s: float = maxf(beat.time_s - crossing.tuning.hazard_lead_s - (crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0), 0.0)
-			if now >= lane_s - Crossing.EPSILON_S and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
+			if swimmer == null and now >= lane_s - Crossing.EPSILON_S and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
 				calls.append(Call.new(lane_s, beat.time_s, _course_line(crossing, beat, locale)))
+	if swimmer != null:
+		calls.append_array(_swim_calls(crossing, swimmer, locale))
 	return calls
+
+
+# a-nado: what comes down on the viewer in the water, until they are out of its lane or it is past them.
+func _swim_calls(crossing: Crossing, swimmer: PlayerBody, locale: String) -> Array[Call]:
+	var calls: Array[Call] = []
+	for item: RefCounted in crossing.plan.events:
+		var beat := item as CrossingBeat
+		var from_s: float = maxf(beat.time_s - (crossing.tuning.waterspout_warn_s if beat.is_waterspout() else crossing.tuning.hazard_lead_s), 0.0)
+		if crossing.elapsed_s < from_s - Crossing.EPSILON_S:
+			continue
+		var side: int = CrossingCourse.swim_side(crossing, beat, swimmer.global_position)
+		if side == 0:
+			continue
+		var east: bool = side == CrossingSteer.EAST
+		var words: PackedStringArray = text.debris_swim_east if east else text.debris_swim_west
+		if beat.is_waterspout():
+			words = text.spout_swim_east if east else text.spout_swim_west
+		elif beat.kind == CrossingBeat.Kind.ROCK:
+			words = text.rock_swim_east if east else text.rock_swim_west
+		calls.append(Call.new(from_s, beat.time_s, HudText.pick(words, locale)))
+	return calls
+
+
+# The viewer's body while they are in the water, alive; null otherwise.
+func _swimmer(crossing: Crossing) -> PlayerBody:
+	var body: PlayerBody = crossing.body_of(_viewer())
+	if body == null or body.meters.dead or crossing.rider_state(_viewer()) != Crossing.Rider.IN_WATER:
+		return null
+	return body
+
+
+# el-guardacostas: the cutter's line now; a-nado: as it is called, a swimmer has nothing to tie to nor paddle.
+func _cutter_line(crossing: Crossing, locale: String) -> String:
+	var at: CrossingBeat = crossing.cutter.beat(crossing)
+	if _swimmer(crossing) != null and at != null and crossing.elapsed_s < crossing.cutter.called_at_s(crossing) + crossing.cutter.tuning.line_s \
+			and crossing.cutter.phase(crossing) in [CrossingCutter.Phase.CALLED, CrossingCutter.Phase.SWEEP]:
+		return HudText.pick(text.cutter_swim_east if at.cutter_side() == CrossingBeat.Side.EAST else text.cutter_swim_west, locale)
+	return crossing.cutter.line_for(crossing, locale)
 
 
 # piedra-al-frente: a rock that reached the vessel since the last frame has its word.

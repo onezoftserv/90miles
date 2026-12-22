@@ -46,6 +46,8 @@ const HEALTH_KEYS: String = "health_"
 ## al-agua (ui-shell "Heat where there is no shade"): added to a line set's key, the set said in its place on
 ## an island with no shade at all, where only the sea cools.
 const NO_SHADE_SUFFIX: String = "_no_shade"
+## a-nado: the same for a line set said by a player who is in the water.
+const IN_WATER_SUFFIX: String = "_in_water"
 const RAIN_WEATHER_ID: StringName = &"squall"
 const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
@@ -131,15 +133,25 @@ func tick(delta: float) -> void:
 		if spoken.count(key) == 0:
 			spoken = lines
 		var nth: int = voice.said_counts.get(key, 1) - 1
-		var bare: StringName = StringName(key + NO_SHADE_SUFFIX)
-		if spoken.count(bare) > 0 and session.terrain != null and not session.terrain.has_shade():
-			key = bare
+		key = _where_key(spoken, key, peer_id, player)
 		var line := spoken.line_for(key, pick_seed(player), nth) if spoken.count(key) > 0 else null
 		if line == null:
 			continue
 		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session)), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
 		line_spoken.emit(peer_id, key, line.id)
+
+
+# `key`, or the set `spoken` has in its place for where the player is: in the water, or on an island with
+# no shade (never at sea, where the water is no place to cool).
+func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
+	var wet := StringName(key + IN_WATER_SUFFIX)
+	if spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM:
+		return wet
+	var bare := StringName(key + NO_SHADE_SUFFIX)
+	if spoken.count(bare) > 0 and session.terrain != null and not session.off_island(peer_id) and not session.terrain.has_shade():
+		return bare
+	return key
 
 
 ## la-orilla (first-time player review, 2026-12-12): the water's two lines, each due once: SWIM_KEY
