@@ -124,9 +124,10 @@ func test_the_botija_is_data() -> void:
 	assert_true(use.effects[0].conditions.is_empty(), "the first 5 for everyone near")
 	assert_eq(use.effects[1].conditions.size(), 1, "the second only with a Músico among them")
 	var musico: ConditionData = use.effects[1].conditions[0]
-	assert_eq(musico.kind, K.BACKGROUND_PRESENT)
+	# Re-pinned 2026-12-22 (los-recuerdos-que-faltan): whoever plays songs, the Músico or a casete.
+	assert_eq(musico.kind, K.PERK_PRESENT)
 	assert_eq(musico.scope, ConditionData.Scope.PARTY)
-	assert_eq(musico.ref_id, MUSICO)
+	assert_eq(musico.perk, DataEnums.Perk.PLAYS_SONGS)
 	var note: EffectData = use.effects[2]
 	assert_eq(note.kind, EffectData.Kind.NOISE)
 	assert_eq(note.radius_tiles, 8.0, "smaller than the guamo's 15")
@@ -409,7 +410,8 @@ func test_starting_the_almendron_hands_its_starter_a_botija() -> void:
 
 func test_the_cues_map_the_botijas_noise_to_its_note() -> void:
 	var tuning := CreatureSoundTuning.standard()
-	assert_eq(tuning.noise_sound_ids, {BOTIJA: &"botija_note"} as Dictionary[StringName, StringName])
+	# Re-pinned 2026-12-22 (los-recuerdos-que-faltan): the casete's crackle and the thrown ball.
+	assert_eq(tuning.noise_sound_ids, {BOTIJA: &"botija_note", &"casete_son": &"radio_sintonia", &"pelota_firmada": &"swing"} as Dictionary[StringName, StringName])
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
 	assert_not_null(bank.entry(&"botija_note"), "the note is in the bank")
 

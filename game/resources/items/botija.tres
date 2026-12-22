@@ -12,10 +12,10 @@ kind = 34
 scope = 0
 radius_tiles = 2.0
 
-[sub_resource type="Resource" id="Condition_musico"]
+[sub_resource type="Resource" id="Condition_songs"]
 script = ExtResource("1_condition")
-kind = 13
-ref_id = &"musico"
+kind = 14
+perk = 4
 scope = 1
 
 [sub_resource type="Resource" id="Effect_morale"]
@@ -33,7 +33,7 @@ meter = 5
 amount = 5.0
 radius_tiles = 5.0
 limit = 2
-conditions = Array[ExtResource("1_condition")]([SubResource("Condition_musico")])
+conditions = Array[ExtResource("1_condition")]([SubResource("Condition_songs")])
 
 [sub_resource type="Resource" id="Effect_noise"]
 script = ExtResource("2_effect")

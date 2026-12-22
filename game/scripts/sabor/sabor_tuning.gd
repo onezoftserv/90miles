@@ -20,6 +20,9 @@ const PATH: String = "res://resources/sabor_tuning.tres"
 @export var decay_per_s: float = 0.0
 ## The noise sources (EffectData.ref_id of a NOISE effect) that are an instrument: the maracas.
 @export var instrument_sources: Array[StringName] = []
+## los-recuerdos-que-faltan: the items that are a tape (their noise's source is their own id), each with the
+## song it plays whoever holds it, for no Sabor, once a day for each holder (the casete's son).
+@export var tape_songs: Dictionary[StringName, StringName] = {}
 ## Seconds between two messages of the meter to the other peers, and the change that sends one.
 @export var sync_s: float = 0.0
 @export var sync_step: float = 0.0
@@ -87,6 +90,9 @@ func problems() -> PackedStringArray:
 		found.append("no songs")
 	var last: float = 0.0
 	var ids: Dictionary[StringName, bool] = {}
+	for source: StringName in tape_songs:
+		if song(tape_songs[source]) == null or instrument_sources.has(source):
+			found.append("%s: a tape with no song, or an instrument too" % source)
 	for row: SaborSong in songs:
 		if row == null or row.id.is_empty() or ids.has(row.id):
 			found.append("a song has no id of its own")

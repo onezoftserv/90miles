@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/casete_son.png" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="4_use"]
+
+[sub_resource type="Resource" id="Effect_noise"]
+script = ExtResource("3_effect")
+kind = 39
+ref_id = &"casete_son"
+radius_tiles = 8.0
+
+[sub_resource type="Resource" id="Use_play"]
+script = ExtResource("4_use")
+action = 5
+time_s = 2.0
+spends_use = false
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_noise")])
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([7])
+uses = Array[ExtResource("4_use")]([SubResource("Use_play")])
+granted_perks = Array[int]([4])
+unlock = 7
+unlock_ref_ids = Array[StringName]([&"musico"])
+unlock_hint_es = "Llega a tierra de músico."
+unlock_hint_en = "Reach land as a Músico."
+effect_es = "Pone un son sin músico, una vez al día."
+effect_en = "Plays a son with no Músico, once a day."
+description_es = "Una grabadora de mano con un casete adentro, copiao de otro que era copia de otro. Las pilas dan pa' un son al día. Después na' más suena la estática."
+description_en = "A pocket tape player with a cassette inside, copied from one that was a copy of another. The batteries give one son a day. After that it's only static."
+id = &"casete_son"
+name_es = "Casete de son"
+name_en = "Son cassette"
+short_name_es = "casete"
+short_name_en = "cassette"

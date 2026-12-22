@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pelota_firmada.png" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="4_use"]
+
+[sub_resource type="Resource" id="Effect_morale"]
+script = ExtResource("3_effect")
+target = 3
+meter = 5
+amount = 10.0
+radius_tiles = 8.0
+limit = 2
+
+[sub_resource type="Resource" id="Effect_noise"]
+script = ExtResource("3_effect")
+kind = 39
+ref_id = &"pelota_firmada"
+radius_tiles = 4.0
+
+[sub_resource type="Resource" id="Use_throw"]
+script = ExtResource("4_use")
+action = 6
+time_s = 3.0
+spends_use = false
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_morale"), SubResource("Effect_noise")])
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([7])
+uses = Array[ExtResource("4_use")]([SubResource("Use_throw")])
+unlock = 8
+unlock_ref_ids = Array[StringName]([&"yusnavy"])
+unlock_hint_es = "Que Yusnavy llegue a tierra contigo."
+unlock_hint_en = "Get Yusnavy to land with you."
+effect_es = "Tírala: Ánimo +10 a to'l que esté cerca, una vez al día."
+effect_en = "Throw it: Morale +10 to everyone near, once a day."
+description_es = "La pelota de Yusnavy, con la firma corrida por el salitre. La tiras pa'rriba, la coges, y por un momento esto es un placer y no un cayo."
+description_en = "Yusnavy's baseball, the signature run by the salt. You toss it up, you catch it, and for a moment this is a sandlot and not a cay."
+id = &"pelota_firmada"
+name_es = "Pelota firmada"
+name_en = "Signed baseball"
+short_name_es = "pelota"
+short_name_en = "ball"

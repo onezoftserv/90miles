@@ -1,12 +1,12 @@
 extends GutTest
-## los-recuerdos (endings-progression "Keepsakes"): the six keepsakes as data, what opens each one,
+## los-recuerdos (endings-progression "Keepsakes"): the keepsakes as data, what opens each one,
 ## the profile's choice (at most two), the host's check, what each does, the Recuerdos page, and
 ## through the shell with exactly 1 player, offline: the chosen keepsakes ride in the bag from the
 ## start and a run's end opens the ones it earned. Every profile here is a scratch file, wiped.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const PAGE_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
-const IDS: Array[StringName] = [&"cuchillo_abuelo", &"foto_familia", &"llave_almendron", &"medalla_caridad", &"nudo_pescador", &"pluma_galleguito"]
+const IDS: Array[StringName] = [&"casete_son", &"cuchillo_abuelo", &"foto_familia", &"llave_almendron", &"medalla_caridad", &"nudo_pescador", &"pedazo_mapa", &"pelota_firmada", &"pluma_galleguito"]
 const TOLERANCE: float = 0.0001
 
 var settings_path: String = UserTmp.path("test_los_recuerdos_settings.cfg")
@@ -36,7 +36,7 @@ func _forget() -> void:
 
 # --- the data -----------------------------------------------------------------------------------
 
-func test_six_keepsakes_each_with_its_words_and_an_icon() -> void:
+func test_nine_keepsakes_each_with_its_words_and_an_icon() -> void:
 	var found: Array[String] = []
 	for keepsake: KeepsakeData in Recuerdos.all():
 		found.append(String(keepsake.id))
@@ -75,7 +75,7 @@ func test_each_keepsake_opens_on_its_own_record() -> void:
 	perfil.album_killed.append("reef_shark")
 	perfil.landings = 1
 	var opened: Array[StringName] = Recuerdos.newly_unlocked(perfil)
-	assert_eq(opened.size(), 5, "the other five: %s" % [opened])
+	assert_eq(opened.size(), 5, "the five these records open: %s" % [opened])
 	var read := Perfil.load_from(perfil_path)
 	assert_eq(read.keepsakes.size(), 6, "kept in the profile")
 	assert_eq(read.count_of(Perfil.ROUTE_COUNT % "raft"), 3)
@@ -121,7 +121,7 @@ func test_the_page_shows_the_level_the_record_and_chooses() -> void:
 	page.show_profile(perfil)
 	assert_string_contains(page.level.text, "Experiencia 2 de 8")
 	assert_string_contains(page.record.text, "Travesías: 3")
-	assert_eq(page.buttons().size(), 6)
+	assert_eq(page.buttons().size(), 9)
 	var at: int = page.ids.find(&"foto_familia")
 	assert_eq(page.buttons()[at].text, "Foto de la familia")
 	page.buttons()[at].pressed.emit()

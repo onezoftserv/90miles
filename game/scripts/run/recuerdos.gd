@@ -59,8 +59,8 @@ static func checked(ids: Array, catalog: ContentCatalog = null) -> Array[StringN
 	return kept
 
 
-## Whether the profile's lifetime record meets `keepsake`'s unlock. Kinds the game cannot count yet
-## (quests, chain families, backgrounds at an ending, NPCs reaching land) never open.
+## Whether the profile's lifetime record meets `keepsake`'s unlock. QUEST_COMPLETED, which the game
+## does not count, never opens.
 static func earned(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog = null) -> bool:
 	if keepsake == null or perfil == null:
 		return false
@@ -81,15 +81,26 @@ static func earned(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatal
 		KeepsakeData.UnlockKind.KILL_CREATURE_WITH_TAG:
 			return _killed_with_tag(perfil, keepsake.unlock_creature_tag, catalog) >= needed
 		KeepsakeData.UnlockKind.CROSSINGS_BY_ROUTE:
-			var crossed: int = 0
-			for id: StringName in keepsake.unlock_ref_ids:
-				crossed += perfil.count_of(Perfil.ROUTE_COUNT % String(id))
-			return crossed >= needed
+			return _counted(perfil, Perfil.ROUTE_COUNT, keepsake.unlock_ref_ids) >= needed
 		KeepsakeData.UnlockKind.STOOD_UP:
 			return perfil.count_of(Perfil.STOOD_UP_COUNT) >= needed
 		KeepsakeData.UnlockKind.CAPTURED:
 			return perfil.count_of(Perfil.CAPTURED_COUNT) >= needed
+		KeepsakeData.UnlockKind.REACH_CHAIN_FAMILY:
+			return perfil.count_of(Perfil.FAMILY_COUNT % keepsake.unlock_chain_family) >= needed
+		KeepsakeData.UnlockKind.FINISH_WITH_BACKGROUND:
+			return _counted(perfil, Perfil.LANDED_AS_COUNT, keepsake.unlock_ref_ids) >= needed
+		KeepsakeData.UnlockKind.NPC_REACHES_LAND:
+			return _counted(perfil, Perfil.NPC_LANDED_COUNT, keepsake.unlock_ref_ids) >= needed
 	return false
+
+
+# The profile's counts of `key` (a Perfil key with one id in it) over `ids`, together.
+static func _counted(perfil: Perfil, key: String, ids: Array[StringName]) -> int:
+	var total: int = 0
+	for id: StringName in ids:
+		total += perfil.count_of(key % String(id))
+	return total
 
 
 # How many kinds the profile has seen killed that carry `tag`.
