@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shell/ending_stamp.gd" id="1_stamp"]
+
+[node name="EndingStamp" type="Control"]
+custom_minimum_size = Vector2(322, 182)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 322.0
+offset_bottom = 182.0
+mouse_filter = 2
+script = ExtResource("1_stamp")
+
+[node name="Edge" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.27058824, 0.15686275, 0.23529412, 1)
+
+[node name="Blank" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = -1.0
+mouse_filter = 2
+color = Color(0.85098, 0.627451, 0.4, 1)
+
+[node name="Question" type="Label" parent="Blank"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"PanelHeading"
+text = "¿?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pictures" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = -1.0
+mouse_filter = 2

@@ -9,6 +9,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/esquife_frames.tres" id="7_skiff"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/bote_remos_frames.tres" id="8_rowboat"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/bote_familia_frames.tres" id="9_family_boat"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx/espejo_senas_frames.tres" id="10_mirror"]
 
 [resource]
 script = ExtResource("1_art")
@@ -30,3 +31,8 @@ offsets = Dictionary[int, Vector2]({
 4: Vector2(0, -2),
 5: Vector2(0, -6)
 })
+keeps_off = Dictionary[StringName, float]({
+&"fishing_boat": 40.0,
+&"dolphins": 24.0
+})
+mirror = ExtResource("10_mirror")

@@ -63,7 +63,11 @@ What landed after the first pass, photographed the same way (`capture_islands --
 It matches the rest, but for three things, worst first:
 
 1. **Lightning at sea**: a sail struck by a bolt is said to burn and is drawn as torn blue rags, a bolt in the water leaves the water flat, and the sail has no sound at all. *Fixed in `el-palo-arde`.*
-2. **The signal mirror**: it calls the fishing boat at noon and no light is seen.
-3. **The Finales page** is a list of names, though every ending has a picture.
+2. **The signal mirror**: it calls the fishing boat at noon and no light is seen. The boat it calls is drawn half on the sand, over whoever hails it. *Fixed in `el-espejo-brilla`.*
+3. **The Finales page** is a list of names, though every ending has a picture. *Fixed in `las-estampas-guardadas`, with the two settings windows that did not dim what was behind them.*
 
 ![a bolt on the sail, before and after](palo_before_after.png)
+
+![the mirror's light and the boat off the beach, before and after](espejo_before_after.png)
+
+![the Finales page, before and after](finales_before_after.png)

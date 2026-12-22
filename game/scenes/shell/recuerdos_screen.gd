@@ -9,6 +9,9 @@ extends Control
 
 ## lo-ganado: "Finales" turns the page to the endings: the ones read by name, the others as "¿?", each
 ## with how it is reached; "Recuerdos" turns it back. The run summary opens this page too.
+## las-estampas-guardadas: the focused ending's picture stands over its line (EndingStamp), a read one as
+## its place and an unread one as an empty page; the log moves under the names, and what belongs to the
+## keepsakes (the level, the record) shows on their side alone.
 
 signal back_requested
 
@@ -70,6 +73,9 @@ var ids: Array[StringName] = []
 ## lo-ganado: whether the page shows the endings, and their buttons' ids, top to bottom.
 var showing_endings: bool = false
 var ending_ids: Array[StringName] = []
+## las-estampas-guardadas: the look the player stands in on the endings' pictures ("" for the slot's own);
+## whoever opens the page sets it before `show_profile`.
+var pinta: String = ""
 
 @onready var heading: Label = %Heading
 @onready var level: Label = %Level
@@ -81,6 +87,9 @@ var ending_ids: Array[StringName] = []
 @onready var points: Label = %Points
 @onready var log_label: Label = %Log
 @onready var turn_button: Button = %Turn
+@onready var stamp: EndingStamp = %Stamp
+@onready var endings_log: Label = %EndingsLog
+@onready var _endings_side: VBoxContainer = %EndingsSide
 @onready var _endings: VBoxContainer = %Endings
 @onready var _list: VBoxContainer = %List
 @onready var _boosts: VBoxContainer = %Boosts
@@ -115,6 +124,8 @@ func show_profile(shown: Perfil) -> void:
 	if not learned.is_empty():
 		record.text += "\n" + " · ".join(learned)
 	log_label.text = log_text(shown)
+	endings_log.text = log_label.text
+	stamp.pinta = pinta
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -190,7 +201,9 @@ func ending_buttons() -> Array[Button]:
 ## lo-ganado: how ending `id` is reached, and whether it was read.
 func describe_ending(id: StringName) -> void:
 	effect.text = Finales.hint(id)
-	hint.text = ENDING_READ if perfil != null and perfil.endings.has(String(id)) else ""
+	var read: bool = perfil != null and perfil.endings.has(String(id))
+	hint.text = ENDING_READ if read else ""
+	stamp.show_ending(id, read)
 
 
 ## lo-ganado: turns to the endings, or back to the keepsakes and boosts.
@@ -201,7 +214,11 @@ func turn_page(to_endings: bool) -> void:
 	turn_button.text = HEADING if to_endings else ENDINGS_HEADING
 	_list.visible = not to_endings
 	_boosts.visible = not to_endings
-	_endings.visible = to_endings
+	_endings_side.visible = to_endings
+	stamp.visible = to_endings
+	level.visible = not to_endings
+	record.visible = not to_endings
+	log_label.visible = not to_endings
 	if not turned:
 		return
 	AudioManager.play_sfx(PAGE_SOUND)

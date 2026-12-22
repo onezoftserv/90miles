@@ -110,6 +110,27 @@ func build(with_art: EndingArtData, summary: RunSummary, catalog: ContentCatalog
 	add_child(tint)
 
 
+## las-estampas-guardadas: ending `id`'s picture as the "Finales" page shows it, or null when it has none:
+## one player in `pinta`, landed by the art's `album_route`, with its `album_party` and the chairs of its
+## `album_lost`.
+static func for_album(id: StringName, pinta: String, catalog: ContentCatalog) -> EndingPicture:
+	var found: Variant = EndingScene.IDS.find_key(id)
+	var album: EndingArtData = EndingArtData.of(found) if found != null else null
+	if album == null:
+		return null
+	var run := RunSummary.new()
+	run.ending_id = found
+	run.entries.append({"peer": CoopSession.HOST_ID, "dead": false, "route_id": album.album_route})
+	run.looks[CoopSession.HOST_ID] = {"slot": 0, "pinta": pinta}
+	for npc: StringName in album.album_party:
+		run.companion_fates[npc] = EndingRoleData.NpcEndState.ARRIVED
+	for npc: StringName in album.album_lost:
+		run.companion_fates[npc] = EndingRoleData.NpcEndState.DIED
+	var made := EndingPicture.new()
+	made.build(album, run, catalog)
+	return made
+
+
 ## The figures drawn, in `people` order then the guards (each a Node2D at its feet with a Shadow and
 ## a Sprite child).
 func figures() -> Array[Node2D]:

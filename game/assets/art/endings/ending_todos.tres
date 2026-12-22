@@ -76,3 +76,4 @@ tint = Color(1, 0.87, 0.76, 1)
 props = Array[ExtResource("2_prop")]([SubResource("Resource_palm_w"), SubResource("Resource_palm_nw"), SubResource("Resource_palm_ne"), SubResource("Resource_palm_e"), SubResource("Resource_gull"), SubResource("Resource_raft"), SubResource("Resource_boat"), SubResource("Resource_car"), SubResource("Resource_turtle")])
 party_at = Vector2(160, 78)
 pose = &"idle_up"
+album_party = Array[StringName]([&"dayana", &"el_chino", &"papo"])

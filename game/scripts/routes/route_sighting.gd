@@ -246,9 +246,11 @@ func _storm_tie_open() -> bool:
 	return is_instance_valid(routes) and routes.storm_tie_open()
 
 
-# The look: the pod, the boat or the turtle by its stage (RouteSightingLook reads this node).
+# The looks: the pod, the boat or the turtle by its stage, and the hail (each reads this node).
 func _init() -> void:
 	add_child(RouteSightingLook.create())
+	# el-espejo-brilla: the mirror's light while somebody hails with it by day.
+	add_child(MirrorHailLook.create())
 
 
 # Host: freeing and feeding move the carrier's care on (and every peer hears it); a carrier ready

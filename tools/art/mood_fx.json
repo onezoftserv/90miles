@@ -21,6 +21,7 @@
     {"source": "rayo_en_el_mar.png", "to": "sea/rayo_en_el_mar.png", "frame": [32, 40], "frames": 6, "colours": ["#8fe0f0", "#9badb7", "#cbdbfc", "#ffffff"]},
     {"source": "leak_spurt.png", "to": "fx/leak_spurt.png", "frame": [9, 12], "frames": 3, "colours": ["#000000", "#222034", "#cbdbfc", "#639bff"]},
     {"source": "trail_marks.png", "to": "fx/trail_marks.png", "frame": [16, 16], "frames": 24, "colours": ["#8f563b", "#663931"]},
+    {"source": "espejo_senas.png", "to": "fx/espejo_senas.png", "frame": [17, 17], "frames": 3, "colours": ["#222034", "#4a85a8", "#8f563b", "#cbdbfc", "#df7126", "#fbf236", "#ffffff"]},
     {"source": "secret_glint.png", "to": "fx/secret_glint.png", "frame": [9, 9], "frames": 2, "colours": ["#ffffff", "#fbf236", "#cbdbfc"]},
     {"source": "flare_burn.png", "to": "fx/flare_burn.png", "frame": [12, 12], "frames": 2},
     {"source": "hand_flame.png", "to": "fx/hand_flame.png", "frame": [5, 7], "frames": 2, "colours": ["#ffffff", "#ffedde", "#eec39a"]},
