@@ -168,6 +168,11 @@ func take(player: PlayerBody) -> bool:
 	return took > 0
 
 
+## no-te-cabe: what comes off the sticks when that is what the press does.
+func bag_item(by: Node) -> StringName:
+	return yield_id() if count > 0 and point_prompt(by) == PROMPT_TAKE else &""
+
+
 ## The freshness a piece comes off with: the raw one's before it is roasted; once roasted, the cooked
 ## item's keeping time with half the spoilage the raw one had built up undone (a rotten one stays
 ## rotten). Below 0: fresh, or an item that does not spoil.

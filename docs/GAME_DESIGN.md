@@ -90,7 +90,7 @@ What that means for one player starting full at dawn: thirst lasts 1.15 days (�
 - **The hut note** on the sandbar, a sign left by an earlier balsero, says where Florida is, what the raft takes, and to set off at night or in a squall.
 - **The raft chip** (`la-travesia`) sits under the meters whenever the party has a raft, ashore and at sea: "Balsa 70/120", a pip per fitting (clavazón, defensas, toldo) and a thin bar; cream, orange under 50 (the launch warns) and red under 30 (the launch is refused). At sea the crossing's strip leaves the integrity to it and shows only the leg's track.
 - **Teammates** sit top right, one block each: the name, a chip in their clothing colour, a small health bar over a thinner thirst bar (`la-travesia`) and their state ("Caído", "Muerto", "Desconectado").
-- **The strip** keeps its slots. Small digits give a stack's count or a tool's uses (orange on the last use), the number key shows only on the selected slot, a slot whose use would be refused now is dimmed, and the mouse gets a tooltip with the item and its verb.
+- **The strip** keeps its slots. Small digits give a stack's count or a tool's uses (orange on the last use), the number key shows only on the selected slot, a slot whose use would be refused now is dimmed, and the mouse gets a tooltip with the item and its verb. When something would not fit, the thing's own prompt says so before the press ("No te cabe: suelta algo.", "Pesa mucho: suelta algo."), and clean water from a well, a catcher or a still is drunk on the spot (`no-te-cabe`, 2026-12-22).
 
 ## 5. Weather and time
 

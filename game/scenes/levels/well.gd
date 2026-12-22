@@ -168,6 +168,15 @@ func prompt_target(by: Node, locale: String) -> String:
 	return words.line(&"bucket_wait", locale) % maxi(1, ceili(wait_s))
 
 
+## no-te-cabe: a cup, while the bucket is up and there is water.
+func bag_item(_by: Node) -> StringName:
+	return item_id if bucket_up and not broken and not is_dry() else &""
+
+
+func pours() -> bool:
+	return true
+
+
 # la-cantera: the label this POI gives `id`, or "" (the prompt's own label then shows).
 func _own_label(id: StringName, locale: String) -> String:
 	if poi == null or id.is_empty():
@@ -189,7 +198,8 @@ func item_name(locale: String) -> String:
 	return item.get_display_name(locale) if item != null else String(item_id)
 
 
-# Host: a player drew. The cup goes into their inventory if it fits; the bucket goes down.
+# Host: a player drew. The cup goes into their inventory if it fits (no-te-cabe: else they drink it there);
+# the bucket goes down.
 # el-faro-apagado: on a broken well, the hold was the fix.
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
@@ -200,7 +210,7 @@ func _on_interacted(by: Node) -> void:
 		return
 	if not bucket_up or item_id.is_empty() or is_dry():
 		return
-	if player.inventory.add(item_id, 1) <= 0:
+	if player.inventory.add(item_id, 1) <= 0 and not BagRoom.sip(item_id, player):
 		return
 	drawn += 1
 	# la-cantera: a well with a capacity loses the cup; the last leaves it dry, its bucket down for good.
