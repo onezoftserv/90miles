@@ -505,6 +505,8 @@ func _on_host_lost() -> void:
 		_backdrop.visible = true
 		_end_run.call_deferred()
 		return
+	# vuelve-a-entrar: in a run the body waits, so the way back is one press.
+	var way_back: NetJoinTarget = _request.target if flow == Flow.RUN and _request != null and _request.kind == NetRequest.Kind.JOIN else null
 	_close_screen()
 	# An open run menu closes first, so it neither keeps the focus nor holds the input (design D8).
 	if hud != null and hud.pause_menu != null:
@@ -513,11 +515,25 @@ func _on_host_lost() -> void:
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
 	host_lost_screen.back_requested.connect(_leave_host_lost)
+	if way_back != null:
+		host_lost_screen.return_requested.connect(_return_to_run.bind(way_back))
+		host_lost_screen.offer_return()
 	# The HUD reads bodies that are going: it takes no input until it is freed with the run.
 	if hud != null:
 		hud.set_screen_shown(true)
 	# The session is inside its own signal: free it after this frame.
 	_end_run.call_deferred()
+
+
+# vuelve-a-entrar: joins the same host again, from the join screen, which says how it goes and keeps the
+# address for another try.
+func _return_to_run(target: NetJoinTarget) -> void:
+	if host_lost_screen != null:
+		host_lost_screen.queue_free()
+		host_lost_screen = null
+	show_join()
+	(screen as JoinScreen).show_connecting(target.label)
+	_join_target(target)
 
 
 func _leave_host_lost() -> void:

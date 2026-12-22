@@ -679,6 +679,12 @@ msgstr "Volume"
 msgid "Volver"
 msgstr "Back"
 
+msgid "Volver a entrar"
+msgstr "Rejoin"
+
+msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
+msgstr "If the game is still open, your body waits for you for %d seconds."
+
 msgid "Volver al inicio"
 msgstr "Back to the title"
 
