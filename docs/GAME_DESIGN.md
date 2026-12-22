@@ -323,7 +323,7 @@ Survivors are the players and companions who reach land. The first match wins, i
 
 ## 14. Roguelite progression
 
-Permadeath per run. Between runs you unlock **memories**: keepsakes you can start with.
+Permadeath per run. A solo run can be left and gone on with another day from the shore of its island; what was lost there stays lost, and a death takes the run with it. Between runs you unlock **memories**: keepsakes you can start with.
 
 | Keepsake | Effect | Unlock |
 | --- | --- | --- |

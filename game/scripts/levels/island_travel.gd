@@ -57,6 +57,9 @@ signal party_moving(onward: bool)
 signal heading_changed(index: int, island_id: StringName, by_peer: int)
 ## Every peer (los-rumbos): a crossing has left the island, so the heading of the fork ahead holds.
 signal heading_held
+## Host (la-pausa-larga): the party is about to land; `landing` is all that `land_again` needs to land it so
+## another time, and nothing of the landing has happened yet.
+signal landing_due(landing: Dictionary)
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 ## The session's own nodes, which stay when an island's furniture goes. The world event bus is the
@@ -1018,6 +1021,8 @@ func _travel_when_idle() -> void:
 # its text once and lands when it arrives (island-generator design §6). A host that keeps the
 # handmade island as drawn (empty hash) is followed as drawn.
 func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, index: int = 0, island_hash: String = "") -> void:
+	if session.multiplayer.is_server() and not resolve(layout_id, index if index > 0 else _next_index(layout_id)).is_empty():
+		landing_due.emit(_landing(layout_id, arrivals, raft_integrity, index))
 	# los-restos: only the load `travel` started takes its salvage; any other load finds none.
 	var salvage: Dictionary[StringName, int] = _salvage
 	_salvage = {}
@@ -1091,6 +1096,38 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	islands_reached = maxi(islands_reached, history.reached())
 	island_loaded.emit(fresh)
 	prepare_next()
+
+
+# la-pausa-larga: how the party lands on `layout_id`, as plain values.
+func _landing(layout_id: StringName, arrivals: Dictionary, raft: float, index: int) -> Dictionary:
+	var best := _beached_result()
+	return {
+		"to": layout_id, "index": index if index > 0 else _next_index(layout_id), "arrivals": arrivals.duplicate(true),
+		"raft": raft, "salvage": _salvage.duplicate(), "capture": _capture_landing,
+		"results": RunSnapshot.list_out(_results, RunSnapshot.RESULT),
+		"cargo": RunSnapshot.stacks_out(cargo_of(best.route_id)) if best != null else ([] as Array[Dictionary]),
+	}
+
+
+## Host (la-pausa-larga): a run gone on with lands as `landing` (from `landing_due`) says, the players with
+## the health and energy they have now.
+func land_again(landing: Dictionary) -> void:
+	_results = RunSnapshot.results_in(landing["results"])
+	_salvage.assign(landing["salvage"])
+	_capture_landing = landing["capture"]
+	var best := _beached_result()
+	if best != null:
+		stow_cargo(best.route_id, RunSnapshot.stacks_in(landing["cargo"]))
+	var arrivals: Dictionary = landing["arrivals"].duplicate(true)
+	for peer_id: int in arrivals:
+		var player := session.body(peer_id)
+		if player != null:
+			arrivals[peer_id]["health"] = player.meters.health
+			arrivals[peer_id]["energy"] = player.meters.energy
+	var to: StringName = landing["to"]
+	var index: int = landing["index"]
+	session.travel_to.rpc(String(to), index, resolve(to, index).get("island_hash", ""), arrivals, landing["raft"])
+	_capture_landing = false
 
 
 # Client: the island built here differs from the host's; warn, keep the travel and ask once.

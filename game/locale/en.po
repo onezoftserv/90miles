@@ -103,6 +103,9 @@ msgstr "Ambience"
 msgid "Arriba"
 msgstr "Up"
 
+msgid "Así no: primero levántate."
+msgstr "Not like this: get up first."
+
 msgid "Automática"
 msgstr "Automatic"
 
@@ -166,6 +169,9 @@ msgstr "Companions: %s"
 msgid "Completo"
 msgstr "Full"
 
+msgid "Con la patrulla encima no se puede."
+msgstr "Not with the patrol on top of you."
+
 msgid "Con licencia CC BY 4.0"
 msgstr "Licensed under CC BY 4.0"
 
@@ -195,6 +201,9 @@ msgstr "Run"
 
 msgid "Créditos"
 msgstr "Credits"
+
+msgid "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
+msgstr "When you come back, you start on this island's shore. What you lost on it stays lost, and what you did or found on it is lost too."
 
 msgid "Cuerpo: %s"
 msgstr "Body: %s"
@@ -250,11 +259,23 @@ msgstr "The sea isn't going easy on you yet."
 msgid "El puerto debe ser un número del 1 al 65535."
 msgstr "The port must be a number from 1 to 65535."
 
+msgid "El que dejaste a medias se pierde."
+msgstr "The one you left halfway is lost."
+
+msgid "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
+msgstr "The run could not be saved. Is there room on the disk?"
+
 msgid "Elegir objeto"
 msgstr "Pick item"
 
+msgid "Empezar"
+msgstr "Start"
+
 msgid "Empezar viaje"
 msgstr "Start the trip"
+
+msgid "En alta mar no hay dónde parar."
+msgstr "There is nowhere to stop on the open sea."
 
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
@@ -345,6 +366,9 @@ msgstr "Thanks also to"
 
 msgid "Grande"
 msgstr "Large"
+
+msgid "Guardar y salir"
+msgstr "Save and quit"
 
 msgid "Hambre"
 msgstr "Hunger"
@@ -682,6 +706,9 @@ msgstr "Thirst and hunger −%d%%, %s per island, the patrol takes %d s longer t
 msgid "Seguir"
 msgstr "Resume"
 
+msgid "Seguir el viaje"
+msgstr "Continue the run"
+
 msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
 
@@ -744,6 +771,9 @@ msgstr "Your oficio: %s"
 
 msgid "Tu pinta"
 msgstr "Your look"
+
+msgid "Tu viaje a medias: isla %d, día %d. Empiezas otra vez en la orilla de esa isla."
+msgstr "The run you left: island %d, day %d. You start again on that island's shore."
 
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"
@@ -894,6 +924,12 @@ msgstr "Close the game?"
 
 msgid "¿Cómo te llamas?"
 msgstr "What's your name?"
+
+msgid "¿Dejar el viaje pa' después?"
+msgstr "Leave the run for later?"
+
+msgid "¿Empezar otro viaje?"
+msgstr "Start another run?"
 
 msgid "¿Qué oficio llevas?"
 msgstr "What's your oficio?"
