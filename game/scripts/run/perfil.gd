@@ -71,7 +71,7 @@ const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, AL
 ## the profile goes here too.
 const FIELDS: Array[StringName] = [
 	&"last_line_es", &"last_line_en", &"read_lines", &"cruz_layout", &"cruz_index", &"cruz_cell", &"cruz_line", &"won",
-	&"album_seen", &"album_noted", &"album_killed", &"experiencia_level", &"runs", &"landings", &"best_island",
+	&"album_seen", &"album_noted", &"album_killed", &"experiencia_level", &"runs", &"landings", &"best_island", &"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
 	&"run_log", &"plants", &"looks", &"endings", &"run_key",
 ]
@@ -102,6 +102,8 @@ var experiencia_level: int = 0
 var runs: int = 0
 var landings: int = 0
 var best_island: int = 0
+## hasta-donde-llegaste: the furthest mile from Cuba any run of this install got to.
+var best_mile: int = 0
 ## los-recuerdos: keepsake ids opened on this install, in the order opened; the ones chosen for the
 ## next run (at most Recuerdos.MAX_CHOSEN, each opened); lifetime counts by key.
 var keepsakes: PackedStringArray = []
@@ -192,6 +194,9 @@ static func _load(file_path: String) -> Perfil:
 	made.runs = _count(config.get_value(EXPERIENCIA_SECTION, "runs", 0))
 	made.landings = mini(_count(config.get_value(EXPERIENCIA_SECTION, "landings", 0)), made.runs)
 	made.best_island = _count(config.get_value(EXPERIENCIA_SECTION, "best_island", 0))
+	# A profile from before the miles were kept: its furthest island's, or all of them once it landed.
+	var known_mile: int = Journey.total_miles() if made.landings > 0 else Journey.mile_at(made.best_island)
+	made.best_mile = clampi(_count(config.get_value(EXPERIENCIA_SECTION, "best_mile", 0)), known_mile, Journey.total_miles())
 	made.keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "opened", PackedStringArray()))
 	made.chosen_keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "chosen", PackedStringArray()))
 	if config.has_section(COUNTS_SECTION):
@@ -402,6 +407,7 @@ func _to_config() -> ConfigFile:
 		config.set_value(EXPERIENCIA_SECTION, "runs", runs)
 		config.set_value(EXPERIENCIA_SECTION, "landings", landings)
 		config.set_value(EXPERIENCIA_SECTION, "best_island", best_island)
+		config.set_value(EXPERIENCIA_SECTION, "best_mile", best_mile)
 	if not keepsakes.is_empty():
 		config.set_value(RECUERDOS_SECTION, "opened", keepsakes)
 	if not chosen_keepsakes.is_empty():
@@ -532,6 +538,14 @@ func keep_run(landed: bool, islands_reached: int, stayed: bool = false) -> int:
 		experiencia_level = Experiencia.next_level(experiencia_level, landed)
 	save()
 	return experiencia_level
+
+
+## hasta-donde-llegaste: a run got `mile` miles from Cuba (below 0: not told). Returns the best before it.
+## Does not save.
+func keep_mile(mile: int) -> int:
+	var before: int = best_mile
+	best_mile = maxi(best_mile, mini(mile, Journey.total_miles()))
+	return before
 
 
 ## el-album: keeps `id` as seen and saves. False when it was already kept (nothing is saved).

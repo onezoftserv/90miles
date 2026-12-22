@@ -9,7 +9,7 @@ const LISTS: Array[StringName] = [&"read_lines", &"album_seen", &"album_noted", 
 const COUNTS: Array[StringName] = [&"runs", &"landings", &"puntos", &"experiencia_level"]
 const TABLES: Array[StringName] = [&"counts", &"carried_xp", &"boost_ranks"]
 ## Kept apart from the rest, which are the last writer's when it changed them.
-const BEST: StringName = &"best_island"
+const BESTS: Array[StringName] = [&"best_island", &"best_mile"]
 const LOG: StringName = &"run_log"
 
 
@@ -28,8 +28,8 @@ static func merge_into(theirs: Perfil, mine: Perfil, base: Dictionary[StringName
 			theirs.set(field, _count(now, was, theirs.get(field), same_run))
 		elif TABLES.has(field):
 			_table(now, was, theirs.get(field), same_run)
-		elif field == BEST:
-			theirs.best_island = maxi(now, theirs.best_island)
+		elif BESTS.has(field):
+			theirs.set(field, maxi(now, theirs.get(field)))
 		elif field == LOG:
 			theirs.run_log = _log(now, was, theirs.run_log, theirs.runs)
 		else:

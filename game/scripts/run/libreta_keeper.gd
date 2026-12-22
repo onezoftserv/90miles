@@ -184,6 +184,8 @@ func close_run(summary: RunSummary) -> void:
 	var last: Dictionary = kept.last_entry()
 	if not last.is_empty():
 		perfil.keep_line(last["es"], last["en"])
+	# hasta-donde-llegaste: how far it got, against the best run before it.
+	summary.best_mile_before = perfil.keep_mile(summary.mile)
 	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
 	summary.experiencia_before = perfil.experiencia_level
 	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed)

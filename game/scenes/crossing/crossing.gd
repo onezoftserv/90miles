@@ -497,6 +497,13 @@ func sea_rect() -> Rect2:
 	return Rect2(origin, Vector2(SEA_TILES) * TILE_PX)
 
 
+## The share of the crossing gone by, 0 to 1 (0 before its plan is here).
+func progress() -> float:
+	if plan == null or plan.length_s <= 0.0:
+		return 0.0
+	return clampf(elapsed_s / plan.length_s, 0.0, 1.0)
+
+
 ## How far the sea has scrolled past the vessel, in px, wrapping at two lengths of the 32 px water
 ## texture (design.md T18). Read-only: the crossing's sea look follows it.
 func scroll_px() -> float:
