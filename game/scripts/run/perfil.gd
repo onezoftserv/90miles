@@ -54,7 +54,11 @@ const LANDED_AS_COUNT: String = "landed_as_%s"
 const NPC_LANDED_COUNT: String = "npc_landed_%s"
 ## pelos-ganados: the hairs and hats this install has won for Tu pinta.
 const PINTA_SECTION: String = "pinta"
+## lo-ganado: the endings this install's player has read (Finales, by dialogue id).
+const FINALES_SECTION: String = "finales"
 ## A sanity bound on them.
+const MAX_ENDINGS: int = 32
+## A sanity bound on the looks.
 const MAX_LOOKS: int = 64
 ## A sanity bound on a count key read from the file.
 const MAX_COUNT_KEY: int = 48
@@ -100,6 +104,8 @@ var run_log: Array[Dictionary] = []
 var plants: PackedStringArray = []
 ## pelos-ganados: LookPart ids won, in the order won.
 var looks: PackedStringArray = []
+## lo-ganado: ending dialogue ids read, in the order first read.
+var endings: PackedStringArray = []
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -166,6 +172,7 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 					made.boost_ranks[key] = ranks
 	made.plants = _ids(config.get_value(PLANTAS_SECTION, "known", PackedStringArray())).slice(0, MAX_PLANTS)
 	made.looks = _ids(config.get_value(PINTA_SECTION, "won", PackedStringArray())).slice(0, MAX_LOOKS)
+	made.endings = _ids(config.get_value(FINALES_SECTION, "seen", PackedStringArray())).slice(0, MAX_ENDINGS)
 	var logged: Variant = config.get_value(BITACORA_SECTION, "runs", [])
 	if logged is Array:
 		for raw: Variant in (logged as Array).slice(0, MAX_LOG):
@@ -191,7 +198,11 @@ static func _log_entry(raw: Variant) -> Dictionary:
 			return {}
 	if not d.get("landed") is bool or not d.get("end") is String:
 		return {}
-	return {"number": d["number"], "islands": d["islands"], "days": d["days"], "landed": d["landed"], "end": (d["end"] as String).left(MAX_CAUSE)}
+	var entry: Dictionary = {"number": d["number"], "islands": d["islands"], "days": d["days"], "landed": d["landed"], "end": (d["end"] as String).left(MAX_CAUSE)}
+	# lo-ganado: the ending read, when there was one.
+	if d.get("ending") is String:
+		entry["ending"] = (d["ending"] as String).left(MAX_COUNT_KEY)
+	return entry
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -294,6 +305,8 @@ func save() -> bool:
 		config.set_value(PLANTAS_SECTION, "known", plants)
 	if not looks.is_empty():
 		config.set_value(PINTA_SECTION, "won", looks)
+	if not endings.is_empty():
+		config.set_value(FINALES_SECTION, "seen", endings)
 	if puntos > 0 or not boost_ranks.is_empty():
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:
@@ -372,6 +385,20 @@ func log_run(islands_reached: int, days: int, landed: bool, cause: String) -> vo
 	run_log.push_front({"number": runs, "islands": maxi(islands_reached, 0), "days": maxi(days, 0), "landed": landed, "end": cause.left(MAX_CAUSE)})
 	if run_log.size() > MAX_LOG:
 		run_log.resize(MAX_LOG)
+
+
+## lo-ganado: this peer's player read ending `id`: the newest run in the log is named after it, and it is
+## kept for good. Saves. Returns whether it is new.
+func keep_ending(id: String) -> bool:
+	if id.is_empty():
+		return false
+	if not run_log.is_empty():
+		run_log[0]["ending"] = id
+	var fresh: bool = not endings.has(id) and endings.size() < MAX_ENDINGS
+	if fresh:
+		endings.append(id)
+	save()
+	return fresh
 
 
 ## la-experiencia: a run of this install ended, `landed` or not, having reached island

@@ -881,6 +881,11 @@ func _check_run_over() -> void:
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
+	# lo-ganado: the ending read is kept, then the summary says what is closest now.
+	var libreta := LibretaKeeper.of(session)
+	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
+	Finales.close_run(run_perfil, made)
+	made.closest = Recuerdos.closest_text(run_perfil)
 	# travel-fade: white for this peer's landing, black for every other ending. The summary is
 	# already up under it.
 	fade.cover(fade.ending_colour(made.ending))
@@ -900,6 +905,8 @@ func _check_run_over() -> void:
 	summary.show_summary(made, "Otra vez" if solo or hosting else "", session.multiplayer.get_unique_id())
 	if not solo and not hosting:
 		summary.show_waiting_for_host()
+	# The run's own profile object: a keeper still standing behind the summary never saves over it.
+	summary.perfil = run_perfil
 	summary.home_requested.connect(back_to_title)
 	summary.restart_requested.connect(_restart_solo if solo else _rematch)
 

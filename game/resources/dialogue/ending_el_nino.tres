@@ -231,10 +231,22 @@ script = ExtResource("2_ds")
 state = &"loss"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_count")])
 
+[sub_resource type="Resource" id="Line_hint"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_hint"
+speaker_id = &"narrator"
+text_es = "Hay quien anda solo por los cayos con hambre. Dale de comer y llévalo hasta el final."
+text_en = "Somebody is out on the keys alone and hungry. Feed them and take them all the way."
+
+[sub_resource type="Resource" id="State_hint"]
+script = ExtResource("2_ds")
+state = &"hint"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: El Niño"
 kind = 2
 ending = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss"), SubResource("State_hint")])
 id = &"ending_el_nino"

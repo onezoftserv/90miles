@@ -165,7 +165,8 @@ func close_run(summary: RunSummary) -> void:
 	if summary.landed:
 		land()
 		# el-recomendado: a run that landed opens the hard background on this install, for good.
-		perfil.keep_win()
+		if perfil.keep_win():
+			summary.new_backgrounds = _opened_backgrounds()
 	var kept: Libreta = book()
 	for entry: Dictionary in kept.entries:
 		summary.libreta.append(_page(entry, locale))
@@ -187,6 +188,16 @@ func close_run(summary: RunSummary) -> void:
 	var album := AlbumKeeper.of(session)
 	if album != null:
 		album.close_run(summary)
+
+
+# lo-ganado: the names of the backgrounds a first landing opens.
+static func _opened_backgrounds() -> Array[String]:
+	var names: Array[String] = []
+	for id: StringName in GameState.content.list_ids(&"backgrounds"):
+		var data := GameState.content.get_entry(&"backgrounds", id) as BackgroundData
+		if data != null and data.needs_win:
+			names.append(Habla.field(data, "name"))
+	return names
 
 
 ## The sandbar note's sign, or null when this island has none.

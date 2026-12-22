@@ -311,6 +311,8 @@ Survivors are the players and companions who reach land. The first match wins, i
 
 **Los que se quedan** (`los-que-se-quedan`, 2026-12-22). Rosita asks the party to stay, and they can. Once the hurricane has passed and someone has slept a day in the family's bed, the empty chair on the porch takes a 4 s hold ("Quedarte a vivir aquí (se acaba el viaje)"). In co-op it takes every living player's own hold, and walking away takes the word back. The run counts and banks its islands' points, but the Experiencia level does not move: it is neither a win nor a death. Every companion alive has a line at the table and whoever was lost leaves a plate that stays full. The epilogue lines below do not show in it.
 
+**Endings read** (`lo-ganado`, 2026-12-22). The profile keeps the endings whose scene its player has read. The Recuerdos page turns to "Finales": those by name, the others as "¿?" with how each is reached. The run summary names the ending and counts them, shows what the run won right under the players, ends on one thing to try next, and opens Recuerdos before "Otra vez".
+
 **Epilogue lines.** Each ending card can carry flag-gated one-liners (data, not new endings; the selection order above is unchanged):
 
 - *El galleguito* (flag `galleguito_a_bordo`, set when the gull perched on someone during the final crossing; every ending but *Los que se quedan*): the gull gets off first and walks up the beach, or in *Devuelto* is never sent back. It rides every final crossing out, solo included.
