@@ -21,6 +21,8 @@ signal volume_changed
 signal speech_changed
 ## el-ingles: "Idioma" changed in the run menu's Ajustes.
 signal language_changed
+## las-teclas-tuyas: a key or a button changed in the run menu's Controles.
+signal keys_changed
 
 enum Role {
 	SOLO,
@@ -228,6 +230,9 @@ func open_controls() -> void:
 	var card := CONTROLS_SCENE.instantiate() as ControlsCard
 	_open_view(card, controls_button)
 	card.for_run(role() == Role.SOLO)
+	if settings != null:
+		card.offer_keys(settings)
+		card.keys_changed.connect(keys_changed.emit)
 	MenuLook.to_run(card)
 	card.back_requested.connect(close_view)
 

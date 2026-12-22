@@ -139,6 +139,7 @@ func _ready() -> void:
 	apply_speech()
 	apply_language()
 	apply_volume()
+	apply_keys()
 	show_title()
 
 
@@ -226,6 +227,8 @@ func show_credits() -> void:
 ## title with "Controles" focused.
 func show_controls() -> void:
 	var card := _show(CONTROLS_SCENE, Flow.CONTROLS) as ControlsCard
+	card.offer_keys(settings)
+	card.keys_changed.connect(apply_keys)
 	card.back_requested.connect(func() -> void:
 		show_title()
 		(screen as TitleScreen).focus_button(&"Controls"))
@@ -257,6 +260,14 @@ func apply_language() -> void:
 	Habla.set_locale(settings.language)
 	if is_instance_valid(session):
 		session.locale = Habla.locale
+
+
+## las-teclas-tuyas: the player's own keys and buttons, in the input map; a run's strip names them at
+## once (every other line reads the map as it draws).
+func apply_keys() -> void:
+	KeyBinds.apply(settings.keys, settings.pads)
+	if hud != null and hud.strip != null:
+		hud.strip.refresh()
 
 
 ## sound-pass "Volume level": the stored volume, on every sound. Ajustes calls it after a change.
@@ -654,6 +665,7 @@ func _enter_run() -> void:
 	menu.flashes_changed.connect(apply_flashes)
 	menu.speech_changed.connect(apply_speech)
 	menu.language_changed.connect(apply_language)
+	menu.keys_changed.connect(apply_keys)
 	menu.volume_changed.connect(apply_volume)
 	# sound-pass: this peer's cues; freed with the HUD, which stops every loop when the run ends.
 	var sounds := RunSounds.new()

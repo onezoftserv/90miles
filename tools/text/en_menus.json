@@ -184,5 +184,21 @@
 "Pelo: Peinado 1": "Hair: Hairstyle 1",
 "La de siempre": "The usual look",
 "Ahora: la pinta de siempre.": "Now: the usual look.",
-"Ahora: tu pinta. La ropa lleva el color de tu puesto.": "Now: your own look. Your clothes keep your player colour."
+"Ahora: tu pinta. La ropa lleva el color de tu puesto.": "Now: your own look. Your clothes keep your player colour.",
+"Cambiar teclas": "Change keys",
+"Caminar arriba": "Walk up",
+"Caminar abajo": "Walk down",
+"Caminar a la izquierda": "Walk left",
+"Caminar a la derecha": "Walk right",
+"Ficha del objeto": "Item card",
+"Lista: arriba": "List: up",
+"Lista: abajo": "List: down",
+"Lista: izquierda": "List: left",
+"Lista: derecha": "List: right",
+"Escoge una y pulsa la nueva. Si otra acción la usa, se cambian.": "Choose one and press the new one. If another action uses it, they swap.",
+"Pulsa la tecla para: %s": "Press the key for: %s",
+"Pulsa el botón para: %s": "Press the button for: %s",
+"Esa la usan los menús. Escoge otra.": "The menus use that one. Choose another.",
+"Se cambió con: %s": "Swapped with: %s",
+"Restablecer": "Reset"
 }

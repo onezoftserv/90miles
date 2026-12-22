@@ -1,6 +1,8 @@
 # Controls
 
-Every named input action and its default binding, read from the `[input]` section of `game/project.godot`. Keys are bound by physical position, so a non-US layout keeps the same places (the HUD prints the key your layout shows there). Gamepad names are Xbox names; PlayStation glyphs and rebinding come later.
+Every named input action and its default binding, read from the `[input]` section of `game/project.godot`. Keys are bound by physical position, so a non-US layout keeps the same places (the HUD prints the key your layout shows there). Gamepad names are Xbox names; PlayStation glyphs come later.
+
+**Changing them (`las-teclas-tuyas`).** "Controles", then "Cambiar teclas" (title or run menu): press an action's key or gamepad button, then the new one. An input another action uses is swapped with it. The choice is kept in this install's settings file (sections `[keys]` and `[pad]`, codes `k<key>`, `b<button>`, `a<trigger>`) and is never sent to anyone. The walking stick, the D-pad, Start, Esc, Enter, F11 and the slot keys stay as they are.
 
 No key, mouse button or gamepad button is bound to two of these actions (`test_input_map_hud.gd`). Godot's built-in `ui_*` focus actions are not listed: menus use them, and they share Enter, Esc, the arrows, the D-pad and A/B with these by design. The engine gives `ui_accept` and `ui_cancel` no gamepad button, so `project.godot` repeats them with A and B added (`el-mando-entero`).
 

@@ -7,7 +7,11 @@ extends Control
 ## it.
 
 signal back_requested
+## las-teclas-tuyas: the player chose another key or button: the shell writes the input map.
+signal keys_changed
 
+## Loaded when the button is pressed, never preloaded.
+const KEYS_SCENE: String = "res://scenes/shell/keys_screen.tscn"
 const KEYBOARD_HEADING: String = "Teclado"
 const GAMEPAD_HEADING: String = "Mando"
 const NO_BUTTON: String = "—"
@@ -60,15 +64,22 @@ const ARROW_WORDS: Dictionary[int, String] = {
 
 ## The row labels and keys shown, by row id, for the tests and the shell.
 var shown: Dictionary[StringName, PackedStringArray] = {}
+## las-teclas-tuyas: the window where the player changes them, while it is open, else null.
+var keys_screen: KeysScreen = null
+var _settings: GameSettings = null
 var _in_run: bool = false
 var _solo: bool = false
 
 @onready var grid: GridContainer = %Grid
+@onready var panel: Control = %Panel
+@onready var change_button: Button = %Change
 @onready var back_button: Button = %Back
 
 
 func _ready() -> void:
 	back_button.pressed.connect(back_requested.emit)
+	change_button.pressed.connect(open_keys)
+	change_button.visible = false
 	refresh()
 	back_button.grab_focus()
 
@@ -79,6 +90,39 @@ func for_run(solo: bool) -> void:
 	_in_run = true
 	_solo = solo
 	refresh()
+
+
+## las-teclas-tuyas: shows "Cambiar teclas", which keeps the player's choice in `settings`.
+func offer_keys(settings: GameSettings) -> void:
+	_settings = settings
+	change_button.visible = settings != null
+
+
+func open_keys() -> void:
+	if keys_screen != null or _settings == null:
+		return
+	keys_screen = (load(KEYS_SCENE) as PackedScene).instantiate() as KeysScreen
+	add_child(keys_screen)
+	# Out of sight, not only out of reach: a run window lets what is behind show through.
+	panel.visible = false
+	keys_screen.closed.connect(_on_keys_closed)
+	keys_screen.changed.connect(_on_keys_changed)
+	keys_screen.ask(_settings, _in_run and _solo)
+	if _in_run:
+		MenuLook.to_run(keys_screen)
+
+
+func _on_keys_changed() -> void:
+	keys_changed.emit()
+	refresh()
+
+
+func _on_keys_closed() -> void:
+	panel.visible = true
+	if keys_screen != null:
+		keys_screen.queue_free()
+		keys_screen = null
+	change_button.grab_focus()
 
 
 ## Reads the input map again and rebuilds the rows.
@@ -111,7 +155,7 @@ func _add_cells(texts: Array[String]) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
+	if visible and keys_screen == null and event.is_action_pressed(&"ui_cancel"):
 		back_requested.emit()
 		if is_inside_tree():
 			get_viewport().set_input_as_handled()
