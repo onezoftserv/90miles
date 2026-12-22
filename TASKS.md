@@ -382,6 +382,9 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `cada-uno-en-su-lao`: the two crews of balseros camp 12 tiles from everyone, Yoyo waits on the fourth island's reef, and a reef's wrecked raft is its empty raft (2026-12-22)
 - [x] `que-te-vean`: the fishing boat passes at noon too and sees a mirror under a clear sky; the conch horn in hand stops it for sure and is heard by every player near, and by the guard (2026-12-22)
 - [x] `una-vez-por-viaje`: the reefs' scenes are met once a run (2026-12-22): seven new ones (the bus stop, the billboard, the tray antenna, the straw militiaman, the sea bicycle, the refrigerator, the hut of the bad weather), nine dealt to the run's reefs with none twice, and one blue hole a run at most
+- [x] `el-palo-a-la-vista`: the raft no longer covers the buoy's mast (it did on one buoy in ten), and the domino box and its clue are never laid under it (2026-12-22)
+- [x] `el-que-no-tenia-bote`: the fishing village's landing line says where the houses are and no longer that nobody is there, and the wedding stands clear of Ramón's boat and of the water (2026-12-22)
+- [x] `otro-cartel`: the camp, the stranded boat and the raft for sale have three signs each, and islands 1 and 2 never show the same one (2026-12-22)
 
 ## 6. Milestone D — Threats and stealth
 
@@ -697,6 +700,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `lo-que-si-puedes` (2026-12-22): with a full bag, a log on the ground no longer keeps the button from building the raft
 - [x] `primero-remienda` (2026-12-22): on landing with a broken raft the goal says to mend it, and the raft's list opens on the mend
 - [x] `rodear-la-balsa`: a raid crab goes round a beached raft, a fire or a lamp instead of standing before it for good, and one with no way home digs in, so a raid always ends (2026-12-22)
+- [x] `que-se-lea`: a line said at the map's edge moves out from under the meters, one at sea out from behind the crossing's bar, the night leaves speech clear, and an island's name takes no capital inside a sentence (2026-12-22)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 

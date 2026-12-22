@@ -1726,7 +1726,7 @@ The hurricane (`el_ciclon`) SHALL be a kind of the album and of the apuntes like
 - **THEN** the album keeps it only once it blows, the sight line is said once, nothing is written from the open and its libreta entry is written from the roof
 
 ### Requirement: Telling a chain variant
-When this peer's island is a chain variant with a landing line, or a standard island whose chain has one (the shipwreck reef, the lighthouse, the storm cay), this peer's own player SHALL say it once in a bubble only this peer sees (the notice row, when that player cannot speak). Any other island says nothing, and a variant never says the standard's. A joiner hears it on joining. The map page names a variant by its name. Nothing is sent. The same with exactly 1 player, offline.
+When this peer's island is a chain variant with a landing line, or a standard island whose chain or shape has one (the shipwreck reef, the lighthouse, the storm cay, each shape of the reef), this peer's own player SHALL say it once in a bubble only this peer sees (the notice row, when that player cannot speak). Any other island says nothing, and a variant never says the standard's. A joiner hears it on joining. The map page names a variant by its name. Nothing is sent. The same with exactly 1 player, offline.
 
 #### Scenario: Solo lands in the dark
 - **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, variant `apagado`
@@ -1747,6 +1747,11 @@ When this peer's island is a chain variant with a landing line, or a standard is
 - **GIVEN** a 1-player run, offline, landing on the standard `wreck_freighter`, with the freighter out of the picture to the east
 - **WHEN** the island has loaded and the HUD steps
 - **THEN** the player says "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar." once
+
+#### Scenario: Solo lands on two reefs
+- **GIVEN** a 1-player run, offline, whose islands 3 and 5 are plain reefs, a horseshoe and a hook
+- **WHEN** each has loaded and the HUD steps
+- **THEN** the player says each shape's own line once, with the way its empty raft lies, and the map page names them "El arrecife de la herradura" and "El arrecife del anzuelo"
 
 ### Requirement: The broken well's prompt
 At a broken well the interact prompt SHALL say what it needs: with a rope in the player's inventory "Amarrar soga nueva al cubo" ("Tie a new rope to the bucket") with the hold's ring, and without one "Falta una soga pa'l pozo" ("Needs a rope for the well"), on which a press does nothing. Once the well is fixed the prompt is the lighthouse well's own. With exactly 1 player, offline, the lone player reads the same.
@@ -1832,7 +1837,7 @@ The feral dog SHALL have, in Spanish and English, an album sight line said the f
 - **THEN** a mark shows over that dog while it crouches, and over no dog that circles
 
 ### Requirement: Telling the fishing village
-On a coast cay that drew the village, this peer's own player SHALL say "Casas de pescadores y ni un alma. Aquí se fue hasta el perro." ("Fishermen's houses and not a soul. Even the dog left from here.") once, as any variant's landing line is told, and the map page names the island "El caserío" ("The fishing village") with the village's description. A standard coast cay says no variant line. With exactly 1 player, offline, the lone player says it.
+On a coast cay that drew the village, this peer's own player SHALL say "Pa'l este hay un caserío. El que tenía bote ya se fue. El que no, hizo uno." ("There's a fishing village to the east. Whoever had a boat left. Whoever didn't, made one.") once, as any variant's landing line is told, and the map page names the island "El caserío" ("The fishing village") with the village's description. A standard coast cay says no variant line. With exactly 1 player, offline, the lone player says it.
 
 #### Scenario: Solo lands in the village
 - **GIVEN** a 1-player run, offline, landing on island 2 `coast_cay`, variant `caserio`
@@ -1843,6 +1848,11 @@ On a coast cay that drew the village, this peer's own player SHALL say "Casas de
 - **GIVEN** a 1-player run, offline, landing on the standard coast cay
 - **WHEN** the island has loaded and the HUD steps
 - **THEN** no variant line is said and the map page names the island "El cayo de la costa"
+
+#### Scenario: Solo with company
+- **GIVEN** one offline player landing in the village with the other balseros camped by the landing
+- **WHEN** the line is said
+- **THEN** it does not say that nobody is there, and the houses lie the way it says
 
 ### Requirement: Telling the twin bars
 On a run whose island 1 drew the twin bars, this peer's own player SHALL say "Dos bancos y un canal por el medio... Aquí alguien se va a mojar." ("Two bars and a channel down the middle... Somebody's getting wet here.") once, as any variant's line is told, and the map page names the island "Los bancos gemelos" ("The twin bars") with the twin bars' description. A run that starts on the crescent says no variant line. The sign on the ford's north bank reads "Por aquí se cruza seco cuando la marea 'tá baja. Si 'tá alta, arrastra los pies, que el canal 'tá lleno de rayas." ("You cross here dry when the tide's out. When it's in, shuffle your feet: the channel's full of stingrays."). With exactly 1 player, offline, the lone player says the line and reads the sign.
@@ -2530,7 +2540,7 @@ The hurricane's lines and an island's landing line SHALL wait until this peer's 
 - **THEN** they say that it is here, once
 
 ### Requirement: The way to the place
-A landing line that speaks of a place SHALL name the way there from the landing, one of eight (north, northeast, east and so on; between two when the shorter side is at least half the longer), true on every seed: the hotel, the quarry, the blue hole and both faces of the lighthouse. On the family's storm cay it says a plank house with people in it stands that way and takes a hurricane, after the storm's own warning. The same with exactly 1 player, offline.
+A landing line that speaks of a place SHALL name the way there from the landing, one of eight (north, northeast, east and so on; between two when the shorter side is at least half the longer), true on every seed: the hotel, the quarry, the blue hole, both faces of the lighthouse and a plain reef's empty raft. On the family's storm cay it says a plank house with people in it stands that way and takes a hurricane, after the storm's own warning. The same with exactly 1 player, offline.
 
 #### Scenario: Solo hears where to ride the storm out
 - **GIVEN** one offline player landing on the standard storm cay
