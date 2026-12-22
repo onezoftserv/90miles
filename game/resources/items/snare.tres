@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_snare")
-description_es = "Un lazo de soga amarrado a una estaca. Se deja de noche y se reza pa' que amanezca algo dentro."
-description_en = "A rope noose tied to a stake. You leave it overnight and pray there's something in it by morning."
+description_es = "Un lazo de soga amarrado a una estaca. Ármalo al caer la tarde donde salgan cangrejos o jutías, y reza pa' que amanezca algo dentro."
+description_en = "A rope noose tied to a stake. Set it at dusk where crabs or hutías come out, and pray there's something in it by morning."
 category = 3
 tags = Array[int]([2])
 weight = 0.3
