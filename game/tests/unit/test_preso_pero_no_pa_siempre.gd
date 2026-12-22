@@ -84,3 +84,38 @@ func test_no_landing_leaves_a_captive() -> void:
 	IslandArrival.land(one, one.global_position, one.terrain)
 	assert_false(one.captive)
 	assert_false(one.captive_aboard)
+
+
+# A host's player by the raft and a captive sitting in the dinghy 3 tiles off.
+func _captive_by_the_raft(shell: GameShell) -> Vector2:
+	var session := shell.session
+	shell.island.beach_raft(90.0)
+	var at: Vector2 = (session.get_node(^"Raft") as Node2D).global_position
+	session.body(1).global_position = at + Vector2(8.0, 0.0)
+	var patrol := (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol
+	CaptureRules.capture(session.body(2), session.body(1), patrol)
+	session.body(2).seat_captive(at + Vector2(48.0, 0.0))
+	return at
+
+
+func test_a_captive_does_not_board_a_teammates_launch() -> void:
+	var shell := _shell(2)
+	var session := shell.session
+	var at: Vector2 = _captive_by_the_raft(shell)
+	var routes := session.get_node(^"Routes") as IslandRoutes
+	assert_true(routes.start_for(1, &"raft"))
+	await wait_process_frames(2)
+	assert_false(routes.has_left(2), "the captive stays in the dinghy")
+	assert_null(Crossing.ridden_by(session, 2))
+	CaptureScene.of(session).on_rowed_out([session.body(2)] as Array[PlayerBody], at)
+	assert_true(session.body(2).taken, "and the squad takes them as any captive")
+	assert_false(session.body(2).captive)
+
+
+func test_the_last_tide_does_not_board_a_captive() -> void:
+	var shell := _shell(2)
+	_captive_by_the_raft(shell)
+	var routes := shell.session.get_node(^"Routes") as IslandRoutes
+	assert_eq(routes.force_out(), &"raft")
+	await wait_process_frames(2)
+	assert_false(routes.has_left(2), "the captive stays in the dinghy")
