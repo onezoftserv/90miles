@@ -149,13 +149,15 @@ class TrackedTests(unittest.TestCase):
         # art-crossing-hazards its rock, debris, their collars and the leak's jet; crossing-encounters
         # the castaway, the tangled turtle and the dolphin pod; art-lo-que-falta the tracks, the
         # glint, the flare, the carried flame and the compass; la-mar-dibujada the waterspout and the
-        # sargassum; el-golpe-dibujado the big swell.
+        # sargassum; el-golpe-dibujado the big swell;
+        # el-palo-arde the burning yard and the struck water.
         self.assertEqual(sorted(images), ["fx/compass_dial.png", "fx/compass_needle.png", "fx/flare_burn.png",
                                           "fx/hand_flame.png", "fx/leak_spurt.png", "fx/rain.png",
                                           "fx/secret_glint.png", "fx/splash.png",
                                           "fx/trail_marks.png", "sea/cardumen.png",
                                           "sea/crests.png", "sea/debris.png", "sea/debris_surf.png",
-                                          "sea/flotsam_ring.png", "sea/golpe_de_mar.png", "sea/naufrago.png", "sea/plank.png",
+                                          "sea/flotsam_ring.png", "sea/golpe_de_mar.png", "sea/naufrago.png",
+                                          "sea/palo_ardiendo.png", "sea/plank.png", "sea/rayo_en_el_mar.png",
                                           "sea/rock.png", "sea/rock_surf.png", "sea/sargazo.png",
                                           "sea/tortuga_enredada.png", "sea/tromba.png",
                                           "sea/wake_bow.png", "sea/wake_stern.png"])

@@ -6,17 +6,18 @@ extends Node
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
 ##       res://tests/manual/capture_islands.tscn -- --chain=mangrove_maze --island=3 [--variant=rio] \
 ##       [--pieces=la_boda,la_cola] [--clock=120] [--seed=7] [--settle=120] [--suffix=_noche] [--out=user://] \
-##       [--at=lighthouse_tower] [--flags=caridad_lamp] [--trail=14]
+##       [--at=lighthouse_tower] [--flags=caridad_lamp] [--trail=14] [--parajes=antena,refri]
 ## `clock` is the second of the day (dawn 50, noon 120, night 470); `pieces` are set pieces that roll;
 ## `at` stands the player two tiles south of a POI, or of a cell `x,y`, for the frame; `flags` are run flags set on arrival;
-## `trail` cuts that many cells of the mangrove east of the player, as the machete does.
+## `trail` cuts that many cells of the mangrove east of the player, as the machete does; `parajes` are the only
+## scenes a generated island is dressed with.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 ## Frames for the ground, the looks and the picture to be drawn.
 const DRAW_FRAMES: int = 60
 
 var options: Dictionary[String, String] = {
-	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "at": "", "flags": "", "trail": "0", "out": "user://",
+	"chain": "coast_cay", "island": "2", "variant": "", "pieces": "", "clock": "120", "seed": "7", "settle": "120", "suffix": "", "at": "", "flags": "", "trail": "0", "parajes": "", "out": "user://",
 }
 
 
@@ -40,6 +41,7 @@ func _main() -> void:
 	ChainVariants.pin(chain, StringName(options["variant"]))
 	for id: String in options["pieces"].split(",", false):
 		SetPieceSites.pin(StringName(id), true)
+	_only_parajes(options["parajes"].split(",", false))
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = path
 	shell.seed_source = func() -> int: return int(options["seed"])
@@ -78,6 +80,16 @@ func _main() -> void:
 	print("CAPTURE ", ProjectSettings.globalize_path(file), ".png ", view.size)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	get_tree().quit()
+
+
+# Leaves no paraje but `wanted` anything to be picked for, and lets those be dealt to any island.
+func _only_parajes(wanted: PackedStringArray) -> void:
+	if wanted.is_empty():
+		return
+	for id: StringName in GameState.content.list_ids(&"parajes"):
+		var paraje := GameState.content.get_entry(&"parajes", id) as ParajeData
+		paraje.weight = 1.0 if wanted.has(String(id)) else 0.0
+		paraje.once_per_run = false
 
 
 # A winding trail of `length` cells from the mangrove cell nearest to the player.

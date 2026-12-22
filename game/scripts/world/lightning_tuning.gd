@@ -30,6 +30,9 @@ const PATH: String = "res://resources/lightning_tuning.tres"
 @export var sea_interval_s: float
 ## Tiles from the deck's centre, nearest and furthest, where a bolt that finds no sail up falls.
 @export var sea_reach_tiles: Vector2
+## el-palo-arde: seconds a struck sail burns on its yard, and the yard smokes after it. Drawing and sound only.
+@export var sea_fire_s: float
+@export var sea_smoke_s: float
 
 @export_group("Telling")
 ## Tiles from a player within which the first bolt on an island makes them say the line.

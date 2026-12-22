@@ -6,6 +6,8 @@ extends Node
 ## - A swell on the crossing this peer's player rides: its call as CrossingSwell.coming turns to a
 ##   beat, its crash as the beat lands (CrossingSwell.landed gains it), both from the side it comes
 ##   from, and a splash when it sweeps this peer's own player off.
+## - el-palo-arde: on that crossing too, its sail set, furled or torn off its yard (CrossingSail.state) and
+##   crackling while it burns (SeaLightning.mast_burns), and a bolt falling in the sea.
 ## - A person calling out over their head (CoopSession.call_shown): the call sound and pitch their
 ##   NpcData names ("Sounds" group), so Fefa, Garrido, Eusebio and Yoyo each sound like themselves.
 ## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true).
@@ -51,6 +53,12 @@ var _bound: bool = false
 var _crossing_key: int = 0
 var _calling: int = -1
 var _landed: Dictionary[int, bool] = {}
+# el-palo-arde: the sail last read (its crossing's instance id, 0 for none, and its state), the seconds until
+# the fire on the yard is heard again, and the lightning whose bolts are heard (held weakly).
+var _sail_key: int = 0
+var _sail_state: int = 0
+var _crackle_s: float = 0.0
+var _bolts: WeakRef = null
 # Each known boatman body (instance id -> his motor runs).
 var _motors: Dictionary[int, bool] = {}
 # Each known rite point (instance id -> [flowers, cross planted]).
@@ -107,6 +115,7 @@ func _exit_tree() -> void:
 		trade.answered.disconnect(_on_answered)
 	_hear_deck(null)
 	_hear_dive(null)
+	_hear_bolts(null)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -127,6 +136,7 @@ func step(delta: float = 0.0) -> void:
 	if not _bound or not is_instance_valid(session) or tuning == null:
 		return
 	_step_swell()
+	_step_sail(delta)
 	_step_motors()
 	_step_rites()
 	_step_smoke()
@@ -200,6 +210,48 @@ func _play_side(id: StringName, beat: CrossingBeat) -> void:
 		return
 	played.append(id)
 	_out().play_sfx_at(id, 0.0, pan)
+
+
+# --- the sail and the bolts ----------------------------------------------------------------------
+
+func _step_sail(delta: float) -> void:
+	var crossing := riding()
+	_hear_bolts(crossing.lightning if crossing != null else null)
+	var key: int = crossing.get_instance_id() if crossing != null else 0
+	var state: int = crossing.sail.code() if crossing != null else 0
+	if key != _sail_key or _sail_state == CrossingSail.State.NONE:
+		_sail_key = key
+		_sail_state = state
+		_crackle_s = 0.0
+		return
+	if crossing == null or not is_instance_valid(crossing.sail.mast):
+		return
+	if state != _sail_state:
+		_sail_state = state
+		_place(tuning.sail_rip_id if state == CrossingSail.State.RIPPED else tuning.sail_cloth_id, crossing.sail.mast.global_position)
+	if crossing.lightning == null or not crossing.lightning.mast_burns() or not crossing.integrity.intact():
+		return
+	_crackle_s -= delta
+	if _crackle_s <= 0.0:
+		_crackle_s = tuning.mast_crackle_s
+		_place(tuning.mast_fire_id, crossing.sail.mast.global_position)
+
+
+func _hear_bolts(lightning: SeaLightning) -> void:
+	var held := _bolts.get_ref() as SeaLightning if _bolts != null else null
+	if lightning == held:
+		return
+	if held != null and held.fell.is_connected(_on_bolt):
+		held.fell.disconnect(_on_bolt)
+	_bolts = weakref(lightning) if lightning != null else null
+	if lightning != null:
+		lightning.fell.connect(_on_bolt)
+
+
+func _on_bolt(point: Vector2, _strike: int) -> void:
+	var lightning := _bolts.get_ref() as SeaLightning if _bolts != null else null
+	if lightning != null and not lightning.is_mast(point):
+		_place(tuning.bolt_splash_id, session.to_global(point), tuning.bolt_splash_db)
 
 
 # --- people ---------------------------------------------------------------------------------------
