@@ -33,3 +33,7 @@ enum Bus {
 ## names the sound, not who made it: several creatures share one. At most WrittenSounds.GLYPHS letters.
 @export var caption_es: String = ""
 @export var caption_en: String = ""
+## el-mando-tiembla: how a gamepad in hand shakes with it: its light motor (x) and its heavy one (y), 0 to
+## 1, for `rumble_s` seconds. Nothing for a sound that does not happen to the player.
+@export var rumble: Vector2 = Vector2.ZERO
+@export_range(0.0, 1.0, 0.05) var rumble_s: float = 0.0
