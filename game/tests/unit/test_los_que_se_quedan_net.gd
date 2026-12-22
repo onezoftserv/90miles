@@ -131,3 +131,28 @@ func test_it_takes_everyones_word_and_ends_on_both_peers() -> void:
 		assert_eq(shown.entries.size(), 2)
 		assert_false(shown.landed)
 		assert_eq((shell.screen as SummaryScreen).heading.text, SummaryScreen.STAYED_HEADING)
+
+
+# el-que-vuelve: a dead friend does not hold the chair back, so the others may stay while his game is away.
+func test_a_dead_friend_who_was_away_reads_that_they_stayed() -> void:
+	var pair := await _pair_after_the_storm()
+	if pair.is_empty():
+		return
+	var host: GameShell = pair[0]
+	var papo: GameShell = pair[1]
+	var peer: int = shells.peer_id(papo)
+	host.session.run_record.set_flag(SLEPT_FLAG)
+	host.session.body(peer).meters._die(&"thirst")
+	assert_true(await shells.wait(func() -> bool: return papo.session.body(peer).meters.dead, SYNC_S), "Papo is dead")
+	shells.drop(papo)
+	assert_true(await shells.wait(func() -> bool: return host.session.is_dropped(peer)))
+	var chair := _chair(host)
+	host.session.body(1).global_position = chair.global_position
+	chair.use(host.session.body(1))
+	assert_true(await shells.wait(func() -> bool: return host.flow == GameShell.Flow.SUMMARY), "Yuni stays")
+	shells.rejoin(papo)
+	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.SUMMARY, 10.0), "Papo reads the summary")
+	if papo.flow != GameShell.Flow.SUMMARY:
+		return
+	assert_eq((papo.screen as SummaryScreen).summary.ending_id, DataEnums.Ending.SE_QUEDARON)
+	assert_false(papo.travel.landed)

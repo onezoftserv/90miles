@@ -49,3 +49,17 @@ static func lift(meters: SurvivalMeters, index: int, tuning: DueloTuning) -> boo
 	meters.luto_marks = kept
 	meters.morale_ceiling = ceiling(kept.size(), tuning)
 	return true
+
+
+## el-que-vuelve: up to `count` of the deaths on island `index` or later are put down, because whoever
+## died there is back, and the ceiling rises with them. Returns whether anything was.
+static func put_down(meters: SurvivalMeters, count: int, index: int, tuning: DueloTuning) -> bool:
+	var kept: PackedInt32Array = meters.luto_marks.duplicate()
+	while count > 0 and not kept.is_empty() and kept[kept.size() - 1] >= index:
+		kept.remove_at(kept.size() - 1)
+		count -= 1
+	if kept.size() == meters.luto_marks.size():
+		return false
+	meters.luto_marks = kept
+	meters.morale_ceiling = ceiling(kept.size(), tuning)
+	return true

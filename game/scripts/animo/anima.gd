@@ -136,7 +136,7 @@ func nudged_spot(item: WorldItem, toward: PlayerBody) -> Vector2:
 
 # Host: moves the loose item by `at` toward `toward`. The pick-up is laid again at its new spot
 # (the spawner shows that to every peer and to anyone who joins later), keeping what a tool has
-# left. Returns the new pick-up, or null when nothing moved.
+# left, how fresh food is and, for a set trap, its night. Returns the new pick-up, or null when nothing moved.
 func _nudge(session: CoopSession, toward: PlayerBody, at: Vector2) -> WorldItem:
 	var item: WorldItem = loose_item_near(session, at)
 	if item == null:
@@ -148,6 +148,10 @@ func _nudge(session: CoopSession, toward: PlayerBody, at: Vector2) -> WorldItem:
 	if moved == null:
 		return null
 	moved.uses_left = item.uses_left
+	moved.spoil_left_s = item.spoil_left_s
+	var traps := session.get_node_or_null(NodePath(TrapKeeper.NODE_NAME)) as TrapKeeper
+	if traps != null:
+		traps.relaid(item, moved)
 	item.queue_free()
 	return moved
 

@@ -20,6 +20,8 @@ var tuning: AnimaTuning = AnimaTuning.standard()
 var asked: Array[Array] = []
 
 var _hint: Label = Label.new()
+# el-que-vuelve: whether the local player comes back at the next landing.
+var _returns: Label = Label.new()
 
 
 func _init() -> void:
@@ -29,14 +31,16 @@ func _init() -> void:
 
 func _ready() -> void:
 	_hint.name = &"Hint"
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hint.add_theme_color_override(&"font_color", HudStyle.CREAM)
-	_hint.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
-	_hint.add_theme_constant_override(&"outline_size", 2)
-	_hint.visible = false
-	add_child(_hint)
+	_returns.name = &"Returns"
+	for label: Label in [_hint, _returns]:
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_color_override(&"font_color", HudStyle.CREAM)
+		label.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
+		label.add_theme_constant_override(&"outline_size", 2)
+		label.visible = false
+		add_child(label)
 
 
 ## Whether the local player is an ánima now: dead, in co-op, and watching a living teammate.
@@ -88,6 +92,12 @@ func hint_text(device: InputLabels.Device, text: HudText, locale: String) -> Str
 	return tuning.hint(locale) % keys
 
 
+## el-que-vuelve: what the dead player reads of coming back, in `locale`.
+func returns_text(text: HudText, locale: String) -> String:
+	var waits: bool = ComeBack.waits(hud.spectate.own) and ComeBack.has_landing(hud.session)
+	return text.line(&"returns_next" if waits else &"returns_no_more", locale)
+
+
 func hint_shown() -> bool:
 	return _hint.visible
 
@@ -101,12 +111,16 @@ func _process(_delta: float) -> void:
 			view.cursor_at = spot(_wanted())
 	if _hint.visible != on:
 		_hint.visible = on
+		_returns.visible = on
 	if not on:
 		return
 	var panel: Control = hud.watching_panel
 	_hint.position = Vector2(panel.position.x, panel.position.y - HINT_RISE_PX)
 	_hint.size = Vector2(panel.size.x, HINT_HEIGHT_PX)
 	_hint.text = hint_text(hud.device, HudText.load_default(), CoopSession.locale_of(hud.session))
+	_returns.position = _hint.position - Vector2(0.0, HINT_RISE_PX)
+	_returns.size = _hint.size
+	_returns.text = returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
 
 
 func _input(event: InputEvent) -> void:

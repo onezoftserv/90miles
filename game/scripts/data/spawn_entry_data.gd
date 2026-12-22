@@ -58,6 +58,10 @@ enum Kind {
 ## its POI and its place among that POI's rows) and goes down after every row laid last on the shared
 ## dice, so adding it moves nothing at all, not even another row laid last (the hideout's stash).
 @export var own_dice: bool = false
+## con-que-cumplir, an ITEM row of NpcSpawnRuleData.lays only: `count` is what the favour takes, and only
+## what is short of it is laid: nothing when somebody can pay the favour already, else `count` less what the
+## party holds and what lies on the island (FavourLays.short_of).
+@export var only_short: bool = false
 
 @export_group("Conditions")
 ## Whether or when it spawns (TIDE_IS low, CHAIN_IS storm_resort).
