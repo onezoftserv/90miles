@@ -89,6 +89,13 @@ func setup(session: CoopSession, of_poi: PoiData) -> void:
 	run_seed = seed_value if seed_value is int else 0
 	if not interacted.is_connected(_on_interacted):
 		interacted.connect(_on_interacted)
+	if session != null and not session.player_rebound.is_connected(_on_player_rebound):
+		session.player_rebound.connect(_on_player_rebound)
+
+
+# lo-que-ya-llevaba: a player who rejoins has heard what they had heard.
+func _on_player_rebound(old_peer: int, new_peer: int, _rebound: PlayerBody) -> void:
+	PeerBook.rename(heard_by, old_peer, new_peer)
 
 
 func _physics_process(delta: float) -> void:

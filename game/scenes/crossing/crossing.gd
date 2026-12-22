@@ -1664,6 +1664,9 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	for index: int in taken:
 		if taken[index] == old_peer:
 			taken[index] = new_peer
+	# lo-que-ya-llevaba: a rock that has cut them does not cut them again.
+	for index: int in _cut:
+		PeerBook.rename(_cut[index], old_peer, new_peer)
 	for offset: int in 2:
 		var point := _points.get(old_peer * 2 + offset) as RescuePoint
 		_points.erase(old_peer * 2 + offset)
