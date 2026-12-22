@@ -24,8 +24,8 @@ Looked good, no action: the item icons, the ending pictures, the new creatures, 
 ## Sound
 
 1. **Your own footsteps cannot be heard**, and are the same step on sand, rock, mud and planks. They do play (Pisadas, `PatrolCues`), but at the level that says "no patrol hears this", 18 dB down: about -39 dBFS at their loudest, under beds that sit at -25. It is the sound a player would hear most. *Fixed in `los-pasos`.*
-2. **The new islands share the sandbar's beds**: the mangrove has no life in it, the rocky key's cliff no surf, the resort nothing of its own.
-3. **Set pieces and places that should be heard**: the wedding, the queue, the dominoes, the buoy's bell, the well's bucket.
+2. **The new islands share the sandbar's beds**: the mangrove has no life of its own, the rocky key's cliff no waves breaking on it. *Fixed in `cada-cayo-suena`.*
+3. **Places that should be heard**: the wedding, the queue at the well, the dominoes table, the buoy's bell. *Fixed in `cada-cayo-suena`.*
 
 The sounds of the flock, the crab and the Ánimo messages were already being built elsewhere and are not listed here.
 

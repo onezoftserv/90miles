@@ -6,8 +6,10 @@ extends Node
 ## - the surf, louder the nearer the sea and heard from the side the sea lies on (its own side bus,
 ##   AudioManager.set_loop_pan), so in the dark the ear finds the shore;
 ## - the inland bed (fronds, a cicada), by the growth around the listener, lower at night;
-## - the lagoon, by the distance to still water.
-## On a crossing, and for a player who is dead or gone, all three are silent (the sea loop of
+## - the lagoon, by the distance to still water;
+## - cada-cayo-suena: the bed of each ground that has one (MonteTuning.beds): the mangrove's by day and
+##   its frogs at night, the waves on a cliff from the sea's side.
+## On a crossing, and for a player who is dead or gone, all are silent (the sea loop of
 ## RunSounds is the sea there). It writes nothing to the session or its bodies, adds no synced
 ## property or RPC and draws no random number, so it never changes the simulation and works the same
 ## solo and offline.
@@ -40,6 +42,7 @@ func _process(_delta: float) -> void:
 func _exit_tree() -> void:
 	if _bound and tuning != null:
 		_send(0.0, 0.0, 0.0, 0.0)
+		_send_beds(false, false)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -60,6 +63,7 @@ func step() -> void:
 	var body: PlayerBody = _listener()
 	if body == null or body.terrain == null:
 		_send(0.0, 0.0, 0.0, 0.0)
+		_send_beds(false, false)
 		return
 	var cell: Vector2i = body.cell()
 	if not _has_reading or cell != _read_cell or body.terrain != _read_terrain:
@@ -70,6 +74,24 @@ func step() -> void:
 	var night: bool = phase_source.call() == DataEnums.DayPhase.NIGHT
 	_send(tuning.surf_at(reading.sea_tiles), tuning.surf_pan(reading.sea_lean),
 		tuning.monte_at(reading.green_share, night), tuning.lagoon_at(reading.lagoon_tiles))
+	_send_beds(true, night)
+
+
+# cada-cayo-suena: each ground's bed at its level, or silent for no `listener`.
+func _send_beds(listener: bool, night: bool) -> void:
+	var out: Node = audio if audio != null else AudioManager
+	if not is_instance_valid(out) or not out.has_method(&"has_loop"):
+		return
+	for i: int in tuning.beds.size():
+		var bed: PlaceBed = tuning.beds[i]
+		if not out.call(&"has_loop", bed.id):
+			continue
+		var level: float = bed.level_at(reading.bed_tiles[i], night) if listener and i < reading.bed_tiles.size() else 0.0
+		if bed.of_the_sea and level > 0.0:
+			level *= tuning.surf_at(reading.sea_tiles)
+			if out.has_method(&"set_loop_pan"):
+				out.call(&"set_loop_pan", bed.id, tuning.surf_pan(reading.sea_lean))
+		out.call(&"set_loop_level", bed.id, level)
 
 
 func _send(surf: float, pan: float, monte: float, lagoon: float) -> void:

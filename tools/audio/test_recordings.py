@@ -150,6 +150,8 @@ SPEC_IDS = {
     "deck_creak", "deck_break",
     # 2026-12-22, change el-animo-se-oye: a flock taking off, a sand crab, and Ánimo up and down.
     "wings_up", "crab_scurry", "morale_up", "morale_down",
+    # cada-cayo-suena: the sounds of single islands and places.
+    "manglar", "ranas", "rompiente", "murmullo", "fiesta", "campana_boya", "ficha_domino",
 }
 
 
