@@ -67,7 +67,7 @@ When a run ends on land, by `devuelto` or by the party staying with the family o
 - **THEN** it is `se_quedaron`, not `el_nino`
 
 ### Requirement: Keepsakes
-Keepsakes SHALL be KeepsakeData item files. They SHALL open on this install's lifetime record in `user://perfil.cfg` at a run's end (first run finished, a shark killed, three raft crossings finished alive, getting up after going down, a coast guard capture, a landing), be chosen on the Recuerdos page of the title screen (at most 2, opened ones only), and ride in the bag from the run's start. In co-op each player brings their own: the client sends its choice and the host keeps keepsake files only, at most 2, no repeats, once a run. Every unlock SHALL be earnable by exactly one player offline.
+Keepsakes SHALL be KeepsakeData item files. They SHALL open on this install's lifetime record in `user://perfil.cfg` at a run's end (first run finished, a shark killed, three raft crossings finished alive, getting up after going down, a coast guard capture, a landing, the storm key reached, Yusnavy ashore on a landing, a landing as a Músico), be chosen on the Recuerdos page of the title screen (at most 2, opened ones only), and ride in the bag from the run's start. In co-op each player brings their own: the client sends its choice and the host keeps keepsake files only, at most 2, no repeats, once a run. Every unlock SHALL be earnable by exactly one player offline.
 
 #### Scenario: Choosing keepsakes
 - GIVEN a profile with three opened keepsakes
@@ -83,6 +83,16 @@ Keepsakes SHALL be KeepsakeData item files. They SHALL open on this install's li
 - GIVEN exactly one player offline with Foto de la familia and Medalla de la Caridad chosen
 - WHEN the run starts
 - THEN both are in the bag, Ánimo falls 30% slower, and the first time health reaches 0 the player stands up instead
+
+#### Scenario: What a landing opens
+- **GIVEN** exactly one player offline, a Músico, whose run lands with Yusnavy aboard alive
+- **WHEN** the run ends
+- **THEN** *Pelota firmada* and *Casete de son* are opened and the summary names them; the same run lost at sea opens neither
+
+#### Scenario: The storm key opens the piece of map
+- **GIVEN** a profile without *Pedazo de mapa*
+- **WHEN** a run that reached the storm key ends, however it ends
+- **THEN** *Pedazo de mapa* is opened
 
 ### Requirement: Difficulty baseline
 Run 1 SHALL use full difficulty: no drain reductions, full patrol rate, no tutorial beyond the intro.
@@ -1032,3 +1042,19 @@ Every ending in which somebody lands SHALL carry one line in its credits for a r
 - **GIVEN** the same run, captured on the last crossing
 - **WHEN** *Devuelto* is read
 - **THEN** it has no line about Hialeah
+
+### Requirement: Hairs and hats won
+When a run ends, each peer's profile SHALL keep every head it wins then and does not hold: one won by an item when anyone of the party put that item on during the run, one won by a count when the profile's lifetime count reaches it. The summary names each new one. A head is drawing only. Solo: the lone player's own deeds win them all.
+
+#### Scenario: Solo, the yarey hat
+- **GIVEN** one offline player who puts on a yarey hat
+- **WHEN** the run ends, landed or not
+- **THEN** the summary names it and *Tu pinta* offers it from then on
+
+#### Scenario: Carried in the bag
+- **WHEN** nobody puts the hat on
+- **THEN** nothing is won
+
+#### Scenario: One hat, four players
+- **WHEN** one of four players wears the secret cay's hat
+- **THEN** all four profiles keep it at the run's end
