@@ -57,19 +57,6 @@ func _run() -> PlayerBody:
 	return shell.session.body(1)
 
 
-# Dry sand with nothing to use within two hands' reach.
-func _clear_sand(body: PlayerBody) -> Vector2:
-	var layout: IslandLayout = shell.travel.island.built
-	for cell: Vector2i in layout.terrain.cells:
-		if layout.terrain.terrain_at(cell) != DataEnums.Terrain.BEACH:
-			continue
-		var at: Vector2 = IslandLayout.cell_center(cell)
-		if get_tree().get_nodes_in_group(Interactable.GROUP).all(func(node: Node) -> bool:
-				return body.is_ancestor_of(node) or (node as Interactable).global_position.distance_to(at) > 2.0 * InteractionPicker.REACH_PX):
-			return at
-	return body.global_position
-
-
 func _press(button: JoyButton, down: bool) -> void:
 	var event := InputEventJoypadButton.new()
 	event.button_index = button
@@ -148,8 +135,9 @@ func test_b_given_to_interact_chooses_in_the_list() -> void:
 
 func test_the_trigger_crouches_and_leaves_the_thumb_free() -> void:
 	var body: PlayerBody = await _run()
-	# Out of a hand's reach of the start's sign (a-la-mano), or A opens it and is no press of work.
-	body.global_position = _clear_sand(body)
+	# a-la-mano: a hand reaches the camp's bench from the landing spot, and A would open its list.
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		(node as Interactable).enabled = false
 	_pull(JOY_AXIS_TRIGGER_LEFT, 0.9)
 	await wait_physics_frames(2)
 	assert_true(body.intent.crouch)

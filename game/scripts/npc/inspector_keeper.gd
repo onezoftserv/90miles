@@ -71,6 +71,18 @@ func node_name() -> StringName:
 	return NODE_NAME
 
 
+func _ready() -> void:
+	if keeper != null and session() != null:
+		session().player_rebound.connect(_on_player_rebound)
+
+
+# lo-que-ya-llevaba: a player he has just inspected is left alone for the rest of that time, even if
+# their connection drops and they come back.
+func _on_player_rebound(old_peer: int, new_peer: int, _rebound: PlayerBody) -> void:
+	for id: StringName in _books:
+		PeerBook.move(_books[id].calm, old_peer, new_peer)
+
+
 func inspector_of(id: StringName) -> InspectorData:
 	return InspectorData.of(id)
 
