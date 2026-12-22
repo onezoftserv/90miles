@@ -111,6 +111,10 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 				_lie_down()
 
 
+func is_after_someone() -> bool:
+	return chase_target != null or quarry != null
+
+
 ## la-pelea: sunk, a hit makes it rise at the striker; up, a hit counts toward the drive-off.
 func on_struck(creature: Creature, _world: CreatureWorld, by: PlayerBody) -> void:
 	if state == State.DRIVEN_OFF:

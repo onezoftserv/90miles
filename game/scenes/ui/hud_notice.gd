@@ -4,7 +4,7 @@ extends Control
 ## short Spanish reason on a HUD panel at 120,306 (400×10) for 2 s (longer for a long one), then nothing. No log: a new
 ## line replaces the old one. Between refusals the row shows its resting line, the selected item's
 ## effect line (inventory-hud "Effect line"; damage-feedback design D11), when it has one.
-## letra-entera: a line longer than the row's GLYPHS shows in two rows, broken at its spaces, the
+## letra-entera: a line wider than the row's TEXT_PX shows in two rows, broken at its spaces, the
 ## window growing up one HudStyle.ROW_PX so its bottom stays over the selected item's line.
 ## en-la-mala (harsh review 2026-12-12, "one notice row for everything": a level-up sat where a
 ## warning belonged): every line has a Priority. A line below the one on show waits in one slot and
@@ -30,8 +30,8 @@ const ROW_Y: float = 306.0
 ## la-ficha-en-grande: how far the row stands over that with large letters, for the taller item line
 ## under it.
 const LARGE_RISE_PX: float = 8.0
-## letra-entera: the glyphs one row holds (400 px of 8 px glyphs) and the most rows a line takes.
-const GLYPHS: int = 50
+## letra-entera: the room one row's words have (400 px less an edge each side) and the most rows a line takes.
+const TEXT_PX: float = 392.0
 const ROWS_MAX: int = 2
 ## en-la-mala: what a line is, lowest first. NEWS: what went well or changed (a level-up, a recipe,
 ## the promise, Ánimo's word). ALERT: what threatens or must be read (a raid, a squall, a found
@@ -146,9 +146,9 @@ func rows() -> int:
 	return _rows
 
 
-## letra-entera: `text` as the row shows it: broken at its spaces into rows of GLYPHS, at most ROWS_MAX.
+## letra-entera: `text` as the row shows it: broken at its spaces into rows of TEXT_PX, at most ROWS_MAX.
 static func rows_of(text: String) -> PackedStringArray:
-	return Letra.wrap(text, GLYPHS * HudStyle.GLYPH_PX).slice(0, ROWS_MAX)
+	return Letra.wrap(text, TEXT_PX).slice(0, ROWS_MAX)
 
 
 ## Drops the line on show; a waiting line shows next, else the resting line comes back.

@@ -140,7 +140,7 @@ func test_a_pip_per_fitting() -> void:
 	# while eight fittings' pips cut the words to "Balsa 44/1".
 	var words := chip.get_node(^"Column/Words") as Label
 	assert_not_null(words)
-	assert_gte(words.size.x, HudStyle.GLYPH_PX * "Balsa 120/120".length(), "the longest words fit on their row")
+	assert_gte(words.size.x, HudStyle.text_px("Balsa 120/120"), "the longest words fit on their row")
 
 
 func test_the_chip_follows_the_meters_window() -> void:

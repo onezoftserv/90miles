@@ -199,12 +199,26 @@ func _draw_bush_front(body: PlayerBody) -> void:
 			bush_front.region_rect = Rect2(Vector2(atlas) * TILE_PX + Vector2(0.0, BUSH_FRONT_TOP), Vector2(TILE_PX, BUSH_FRONT_ROWS))
 			var top_left: Vector2 = brush.to_global(brush.map_to_local(cell)) - Vector2(TILE_PX, TILE_PX) / 2.0
 			bush_front.global_position = top_left + Vector2(0.0, BUSH_FRONT_TOP)
+			_fill_bush_front(brush)
 			bush_cell = cell
 			if cell != was_in and pose in [PlayerPose.Pose.WALK, PlayerPose.Pose.RUN]:
 				rustle_s = 0.0
 	if bush_cell == NO_BUSH:
 		rustle_s = -1.0
 	bush_front.visible = not bush_tile.is_empty()
+
+
+# la-isla-de-nuevo: the bush front is filled as the layer it copies is (ground.gdshader), and its leaves
+# shake with it.
+func _fill_bush_front(brush: TileMapLayer) -> void:
+	var ground := brush.material as ShaderMaterial
+	if ground == null:
+		return
+	var own := bush_front.material as ShaderMaterial
+	if own == null or own.shader != ground.shader:
+		own = ground.duplicate() as ShaderMaterial
+		bush_front.material = own
+	own.set_shader_parameter(&"origin", brush.global_position + Vector2(rustle_px(), 0.0))
 
 
 ## el-roce: the bush front's sideways shake now, in whole pixels (0 when still).

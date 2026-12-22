@@ -271,7 +271,7 @@ func test_the_sky_turns_while_the_panel_is_open() -> void:
 func test_the_rows_say_who_asks_and_the_keys_and_fit() -> void:
 	var sky := PolarisSky.make(tuning, FIELD_SEED, VIEW)
 	var words := HudText.load_default()
-	var row_chars: int = floori((SkyPanel.WINDOW.size.x - 2.0 * HudHoldPanel.PADDING.x) / HudStyle.GLYPH_PX)
+	var room: float = SkyPanel.WINDOW.size.x - 2.0 * HudHoldPanel.PADDING.x
 	for locale: String in ["es", "en"]:
 		for mode: LeccionTuning.SkyMode in [LeccionTuning.SkyMode.CHARTS, LeccionTuning.SkyMode.TEACHER, LeccionTuning.SkyMode.GUIDED]:
 			var panel := _panel_on(sky, mode)
@@ -281,7 +281,7 @@ func test_the_rows_say_who_asks_and_the_keys_and_fit() -> void:
 			assert_eq(rows.size(), SkyPanel.ROWS, "three rows")
 			for row: String in rows:
 				assert_false(row.contains("%"), "every blank filled: %s" % row)
-				assert_lte(row.length(), row_chars, "fits the window: %s" % row)
+				assert_lte(Letra.width_px(row), room, "fits the window: %s" % row)
 			if mode == LeccionTuning.SkyMode.CHARTS:
 				assert_eq(rows[0], words.line(&"sky_head_charts", locale))
 			else:

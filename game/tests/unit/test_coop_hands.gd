@@ -137,9 +137,9 @@ func test_the_line_names_the_give_key_beside_a_teammate() -> void:
 	session.body(PAPO).global_position = HERE + Vector2(40.0, 0.0)
 	hud.strip.refresh()
 	assert_eq(hud.strip.item_line.text, "Coco · [F] Beber · [G] Soltar", "out of reach: the key sets it down")
-	assert_eq(InventoryStrip.with_give("Un nombre larguísimo de objeto · [F] Beber", "G", "Dar", "Papo"), "Un nombre larguísimo de objeto · [F] Beber", "dropped when it does not fit")
-	assert_eq(InventoryStrip.with_give("Agua de lluvia en un vaso · [F] Beber", "G", "Dar", "Papo"), "Agua de lluvia en un vaso · [F] Beber", "41 glyphs at most")
-	assert_eq(InventoryStrip.with_give("Vaso de agua · [F] Beber", "G", "Dar", "Un nombre muy largo"), "Vaso de agua · [F] Beber · [G] Dar", "the name goes first")
+	assert_eq(InventoryStrip.with_give("Un nombre larguísimo de objeto que no cabe en la línea · [F] Beber", "G", "Dar", "Papo"), "Un nombre larguísimo de objeto que no cabe en la línea · [F] Beber", "dropped when it does not fit")
+	assert_eq(InventoryStrip.with_give("Agua de lluvia en un vaso · [F] Beber", "G", "Dar", "Papo"), "Agua de lluvia en un vaso · [F] Beber · [G] Dar: Papo", "whole when it does")
+	assert_eq(InventoryStrip.with_give("Agua de lluvia en un vaso de cristal fino · [F] Beber", "G", "Dar", "Un nombre muy largo"), "Agua de lluvia en un vaso de cristal fino · [F] Beber · [G] Dar", "the name goes first")
 
 
 func test_the_reviver_gains_morale() -> void:

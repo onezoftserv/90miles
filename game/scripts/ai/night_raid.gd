@@ -156,9 +156,10 @@ func _attack(creature: Creature, world: CreatureWorld, body: PlayerBody, delta: 
 	world.pinch(body, data)
 	bites += 1
 	if data.steal_from.has(CreatureData.StealSource.INVENTORY) and not CreatureWorld.carries_negator(data, body):
+		var stack: InventorySlot = Creature.stack_of(body.inventory, body.inventory.held_food())
 		var id: StringName = world.take_held(body, data.id)
 		if not id.is_empty():
-			creature.carried[id] = creature.carried.get(id, 0) + 1
+			creature.carry(id, 1, stack.uses_left, stack.spoil_left_s)
 			forget_path()
 			enter(State.STEAL)
 
@@ -181,7 +182,7 @@ func _take_from_ground(creature: Creature, world: CreatureWorld, stash: WorldIte
 	var taken: int = world.take_from_pickup(stash, maxi(creature.data.steal_count, 1))
 	if taken <= 0:
 		return
-	creature.carried[id] = creature.carried.get(id, 0) + taken
+	creature.carry(id, taken, stash.uses_left, stash.spoil_left_s)
 	forget_path()
 	enter(State.STEAL)
 

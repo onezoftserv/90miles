@@ -1,0 +1,42 @@
+# 90 Millas: drawing rules
+
+The rules every picture in the game follows, decided 2026-12-22 in the full art pass the owner asked for ("everything, even the pixel art decisions and sizes"). `docs/ASSETS.md` says where art comes from and how the tools build it; this page says how it must look.
+
+## Sizes
+
+| What | Size | Why |
+| --- | --- | --- |
+| The picture | 640×360, scaled by whole numbers | 2× is 720p, 3× is 1080p, 4× is 1440p and 6× is 4K, with no bars and no blur. A finer picture would double every sheet and shrink the text; a coarser one would not hold the HUD. |
+| One pixel grid | everything, text included | No picture is drawn at a half, a rotated or a scaled pixel. A thing that turns has frames. |
+| A tile | 16×16 | One metre of the world. A person's footprint is one tile. |
+| A person | about 16×28 in a 32×32 frame | The measure for everything else. A boy is 24 tall. |
+| An item icon | 16×16, the item inside the middle 14×14 | The same picture lies on the ground and sits in the bag. |
+| A doorway | at least 14×26 | A person walks through it without bending. |
+| A house | about 64 wide by 72 tall on a 3-tile footprint | Its roof reaches north over the ground behind it; it goes see-through when somebody stands there. |
+| A palm | about 48×80 | Three people tall. |
+| A fishing boat | about 96×64 | Room for a crew of three. The coast guard's cutter is about 160×80. |
+
+Tall things keep a small footprint. The picture grows up and over the ground behind, never the cells that block.
+
+## Light, line and colour
+
+- **Light from the top left.** The top and left faces are lit, the right and bottom are in shade, the shadow falls under the thing and a little to the right.
+- **A dark outline of one pixel.** Black round what acts or can be picked up (people, creatures, item icons). The palette's dark tones, #222034, #45283c or #323c39, round structures, plants and windows, so they stay a step behind. None on the ground, the water, foam, shadows or decals. Inside a drawing, separate parts with a darker tone of their own colour, not with black.
+- **Three or four tones a material**, stepping in hue as well as in light: shade leans to blue or purple, light leans to yellow. No soft gradients and no dithering.
+- **One master palette, at most 64 colours** (`game/assets/art/palette/`). A new colour has to earn its place and go in every theme it touches. It is full but for one slot.
+- **What a player must notice reads by lightness, not by hue**: 3:1 against the ground it stands on, by its outline or its body. Small effects that matter are at least 12 px across.
+- **The ground is quiet.** Its marks stay close to its own tone, so people, animals and finds are always the liveliest thing on the screen.
+
+## The ground and the sea (la-isla-de-nuevo)
+
+- **Ground is painted on the world, not on the tile.** The tile sheets hold shapes; inside the shape is one flat key colour. `ground.gdshader` paints a 64×64 fill there, laid by the world's position, so a ground runs on from tile to tile with no grid. Each ground has two fills; broad soft patches take the second, so a beach is never one even tone.
+- **Edges belong to the shape.** The sand's wet lip, the dune's rim, the leaves of a hedge and the rock's lit lip are drawn in the tiles, by corner masks.
+- **The sea deepens in bands**: lagoon, shallows, drop, deep, and the mangrove's brackish water. Only the edge between the shallows and the drop means anything in play (it is where a swimmer starts to tire), and it is the strongest step. The other bands are looks.
+
+## Making or changing a picture
+
+1. Look at it alone, at 6 or 8 times its size, next to a person. Ask what it is without its name. If you need the name, redraw it.
+2. Draw the silhouette first, then the three tones, then the outline, then at most two or three details.
+3. Look at it at its real size on sand, on scrub and on the sea, at noon and at night.
+4. Sources go in `tools/art/fixes/<area>/`, the tools copy them into `game/assets/art/<area>/`. The painters are Python with no packs and no libraries: `tools/art/paint.py` is the brush box, `tools/art/ground.py` paints the ground and the sea.
+5. `python3 -I tools/art/check.py game/assets/art` and the tests hold the rules a machine can hold.

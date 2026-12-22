@@ -153,7 +153,7 @@ func close_run(summary: RunSummary) -> void:
 	# los-que-se-quedan: a player alive at the family's table reads so in the log.
 	if cause.is_empty() and summary.stayed:
 		cause = STAYED_CAUSE
-	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause)
+	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, log_details(summary))
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
 	summary.points_banked = perfil.puntos
@@ -170,6 +170,21 @@ func close_run(summary: RunSummary) -> void:
 	# pelos-ganados: the hairs and hats this run won (a hat anyone wore reaches every peer as a flag).
 	for part: LookPart in Estrenos.newly_won(perfil, summary.flags):
 		summary.new_looks.append(Habla.field(part, "name"))
+
+
+## la-bitacora-larga: what the log keeps of this run beside its line (Perfil.LOG_NUMBERS and LOG_TEXTS).
+func log_details(summary: RunSummary) -> Dictionary:
+	var details: Dictionary = {
+		"at": int(Time.get_unix_time_from_system()),
+		"version": NetVersion.version(),
+		"party": summary.entries.size(),
+		"level": GameState.experiencia_level,
+		"seconds": roundi(summary.length_s),
+		"mile": summary.mile,
+	}
+	if _body != null and is_instance_valid(_body):
+		details["oficio"] = String(_body.background_id)
+	return details
 
 
 func _on_downed_changed(active: bool) -> void:

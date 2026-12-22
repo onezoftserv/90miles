@@ -113,7 +113,10 @@ func _steal(creature: Creature, world: CreatureWorld) -> void:
 		return
 	var left: int = maxi(creature.data.steal_count, 1)
 	for id: StringName in creature.data.steal_item_ids:
-		while left > 0 and body.inventory.count_id(id) > 0 and body.inventory.remove_id(id, 1):
-			creature.carried[id] = creature.carried.get(id, 0) + 1
+		while left > 0 and body.inventory.count_id(id) > 0:
+			var stack: InventorySlot = Creature.stack_of(body.inventory, id)
+			if not body.inventory.remove_id(id, 1):
+				break
+			creature.carry(id, 1, stack.uses_left, stack.spoil_left_s)
 			left -= 1
 	world.crossing.touch()

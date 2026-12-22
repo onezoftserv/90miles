@@ -4,7 +4,7 @@ extends GutTest
 
 const SITE_SCENE: PackedScene = preload("res://scenes/structures/build_site.tscn")
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]
-const ROW_GLYPHS: int = 27
+const ROW_PX: float = 216.0
 
 var net: NetHarness
 var text: HudText = HudText.load_default()
@@ -52,7 +52,7 @@ func test_two_friends_do_not_fetch_the_same_tubes() -> void:
 	host.body(1).inventory.remove_id(&"inner_tube", 1)
 	assert_eq(_goal(host, 1).step, Objective.Step.AWAITED, "Yuni has nothing to bring")
 	for locale: String in ["es", "en"]:
-		assert_lte(_goal(host, 1, locale).line.length(), ROW_GLYPHS)
+		assert_lte(HudStyle.text_px(_goal(host, 1, locale).line), ROW_PX)
 	# Down, he brings nothing until somebody stands him up.
 	host.body(papo).meters.downed_time_left_s = 60.0
 	host.body(papo).meters.downed = true

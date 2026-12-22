@@ -94,7 +94,7 @@ func test_the_three_traders_are_data_with_their_lines() -> void:
 			else:
 				assert_not_null(_item(offer.item_id), "%s/%s sells a real item" % [id, offer.id])
 				sells_rope_or_line = sells_rope_or_line or [&"rope", &"fishing_line", &"line_spool"].has(offer.item_id)
-			assert_lte(("%s x%d: 99 chavitos" % [offer.display_name("es"), offer.count]).length(), HudHoldPanel.ROW_MAX_CHARS + 6, "%s/%s: the row reads in the panel" % [id, offer.id])
+			assert_lte(Letra.width_px("%s x%d: 99 chavitos" % [offer.display_name("es"), offer.count]), HudHoldPanel.row_width(), "%s/%s: the row reads in the panel" % [id, offer.id])
 		assert_true(sells_rope_or_line, "%s swaps for rope or line" % id)
 		assert_gt(rig.check_dialogue(npc.dialogue_id, id), 8, "%s has lines" % id)
 		var talk := NpcTalk.create(npc, GameState.content)

@@ -124,7 +124,7 @@ func test_her_pass_is_named_as_hers_on_the_crossing_line() -> void:
 	hud.local_peer = 1
 	CrossingRig.run(crossing, 5.0)
 	assert_true(hud.current_line("es").begins_with("¡La Jefa por la"), "her line, not a plain fin's: %s" % hud.current_line("es"))
-	assert_true(hud.current_line("es").length() <= int(CrossingHud.LINE_RECT.size.x / HudStyle.GLYPH_PX), "it fits the line row")
+	assert_lte(HudStyle.text_px(hud.current_line("es")), CrossingHud.line_width(), "it fits the line row")
 
 
 func test_every_peer_reads_her_pass_from_the_play_state() -> void:

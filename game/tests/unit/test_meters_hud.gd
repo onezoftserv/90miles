@@ -6,7 +6,7 @@ extends GutTest
 ## the window inside (4,4) to (136,90).
 
 const HUD_SCENE := "res://scenes/ui/meters_hud.tscn"
-const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"
+const FONT_PATH := "res://assets/fonts/NoventaChica.ttf"
 const M := DataEnums.Meter
 ## hud-clarity: Calor moves last, as a thermometer.
 const ORDER: Array[DataEnums.Meter] = [M.HEALTH, M.THIRST, M.HUNGER, M.ENERGY, M.MORALE, M.HEAT]

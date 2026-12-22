@@ -310,14 +310,14 @@ func test_the_choice_rows_fit_the_panel() -> void:
 		for choice: ChoiceData in state.choices:
 			found += 1
 			for locale: String in ["es", "en"]:
-				assert_lte(ChoicePanel.label_of(choice, locale).length(), HudHoldPanel.ROW_MAX_CHARS, "%s fits a row" % choice.id)
+				assert_lte(Letra.width_px(ChoicePanel.label_of(choice, locale)), HudHoldPanel.row_width(), "%s fits a row" % choice.id)
 			assert_false(choice.next_state.is_empty(), "%s answers" % choice.id)
 			assert_false(_talk().state_lines(choice.next_state, 1).is_empty(), "%s's answer is written" % choice.id)
 	assert_eq(found, 4, "two choices, at the letter and asked again")
 	var text := HudText.load_default()
 	for locale: String in ["es", "en"]:
-		assert_lte((text.line(&"choice_head", locale) % _npc().get_display_name(locale)).length(), HudHoldPanel.ROW_MAX_CHARS)
-		assert_lte((text.line(&"choice_foot", locale) % ["E", "Esc"]).length(), HudHoldPanel.ROW_MAX_CHARS)
+		assert_lte(Letra.width_px(text.line(&"choice_head", locale) % _npc().get_display_name(locale)), HudHoldPanel.row_width())
+		assert_lte(Letra.width_px(text.line(&"choice_foot", locale) % ["E", "Esc"]), HudHoldPanel.row_width())
 
 
 func test_her_look_is_a_grey_bun() -> void:

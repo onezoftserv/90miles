@@ -364,8 +364,9 @@ func test_a_new_workbench_recipe_shows_dimmed_cut_and_refused() -> void:
 	# 2026-12-14 (el-caserio): fifteen with the bicycle tubes.
 	# 2026-12-22 (cada-cosa-sirve): fourteen without the sleepy bait.
 	assert_eq(list.recipe_count(), 14, "the registered recipe joins the list with no script change")
-	assert_eq(rows[4], "Anzuelo de alambre de la Esq…", "a row over 29 glyphs ends in …")
-	assert_eq(rows[4].length(), 29)
+	# letra-propia: cut by its width, not by its letters.
+	assert_true(rows[4].begins_with("Anzuelo de alambre de la Esquina") and rows[4].ends_with("…"), "a name too wide for the row ends in …: %s" % rows[4])
+	assert_lte(Letra.width_px(rows[4]), list.window().size.x - 2.0 * CraftList.PADDING.x, "inside the panel")
 	assert_true(list.row_dimmed(4), "a workbench recipe missing an input is dimmed")
 	for i: int in 4:
 		_tap(KEY_DOWN)

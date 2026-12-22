@@ -366,7 +366,7 @@ func test_a_soldier_by_it_takes_the_prompt_off_both_screens_and_the_host_refuses
 		papo.hud.prompt.tick(STEP_S)
 		return host.hud.prompt.target == hosts_carrier and papo.hud.prompt.target == papos_carrier
 	assert_true(await shells.wait(offered, SYNC_S), "both offer it")
-	assert_eq(papo.hud.prompt.lines(), PackedStringArray(["[E] Robar", "la chalupa de la guardia"]), "on Papo's screen, with no warning that a boat sees the launch")
+	assert_eq(papo.hud.prompt.lines(), PackedStringArray(["[E] Robar la chalupa de la guardia"]), "on Papo's screen, with no warning that a boat sees the launch")
 	# A soldier walks back to 3 tiles of it.
 	var soldier: Creature = brain.soldiers[0]
 	soldier.position = hosts_carrier.position + Vector2(3.0 * TILE, 0.0)

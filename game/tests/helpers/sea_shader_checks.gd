@@ -9,8 +9,13 @@ const DRIFT_PX_PER_S: float = 5.0
 const SHADER_PATH: String = "res://scenes/art/sea/world_sea.gdshader"
 
 
+## The shader's own source, and the source with the shared functions it includes in front.
 static func source() -> String:
 	return (load(SHADER_PATH) as Shader).code
+
+
+static func whole_source() -> String:
+	return (load("res://scenes/art/art_common.gdshaderinc") as ShaderInclude).code + "\n" + source()
 
 
 ## The drift of `material` in px/s: the parameter it sets, or the shader's own default.

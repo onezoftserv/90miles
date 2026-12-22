@@ -66,7 +66,7 @@ func test_solo_an_alert_does_not_wait_longer_than_before() -> void:
 ## Every verb and label of the prompt, in both languages: no word lost, beside a hold's ring or not.
 func test_solo_every_prompt_shows_its_words_whole() -> void:
 	var words := HudText.load_default()
-	var ringed: int = floori((InteractPrompt.MAX_WIDTH - InteractPrompt.RING_SPACE) / InteractPrompt.GLYPH_PX)
+	var ringed: float = InteractPrompt.MAX_WIDTH - InteractPrompt.RING_SPACE
 	for id: StringName in words.prompt_verbs:
 		for locale: String in ["es", "en"]:
 			var said := PackedStringArray(["[E] " + words.prompt_verb(id, locale)])
@@ -74,9 +74,9 @@ func test_solo_every_prompt_shows_its_words_whole() -> void:
 				said.append(words.prompt_label(id, locale))
 			var rows: PackedStringArray = InteractPrompt.rows_of(said, ringed)
 			assert_eq(" ".join(rows), " ".join(said), "%s (%s)" % [id, locale])
-			assert_lte(rows[0].length(), ringed)
+			assert_lte(Letra.width_px(rows[0]), ringed)
 			for row: String in rows:
-				assert_lte(row.length(), InteractPrompt.FITTING_LINE_CHARS)
+				assert_lte(Letra.width_px(row), InteractPrompt.MAX_WIDTH)
 			assert_lte(rows.size(), 4, "%s (%s)" % [id, locale])
 
 

@@ -57,7 +57,7 @@ func test_the_rows_read_the_input_map() -> void:
 
 func test_the_body_font_draws_the_arrows() -> void:
 	for glyph: String in ["↑", "↓", "←", "→", "…", "—"]:
-		assert_true(ControlsCard.body_font_has(glyph), "Press Start 2P draws %s" % glyph)
+		assert_true(ControlsCard.body_font_has(glyph), "the small font draws %s" % glyph)
 
 
 func test_the_card_follows_the_bindings() -> void:

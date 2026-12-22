@@ -304,7 +304,7 @@ func test_the_line_on_a_gamepad_shows_x() -> void:
 
 func test_the_longest_line_cuts_the_teammates_name() -> void:
 	var session := _session([7] as Array[int])
-	session.roster[7] = "Papito Balserito"
+	session.roster[7] = "Mamá Nilda Gómez"
 	assert_eq(session.roster[7].length(), 16)
 	var papo := session.body(7)
 	papo.global_position = HERE + Vector2(8.0, 0.0)
@@ -313,11 +313,12 @@ func test_the_longest_line_cuts_the_teammates_name() -> void:
 	var strip := hud.strip
 	strip.body.inventory.add(&"rain_cup", 1)
 	strip.refresh()
-	var line := strip.item_line.text
-	assert_lte(line.length(), InventoryStrip.LINE_MAX_CHARS)
-	assert_true(line.begins_with("Vaso de agua de lluvia · [F] Beber:"), line)
+	assert_string_starts_with(strip.item_line.text, "Vaso de agua de lluvia · [F] Beber: Mamá Nilda Gómez", "the longest name, whole")
+	assert_lte(HudStyle.text_px(strip.item_line.text), InventoryStrip.LINE_WIDTH_PX)
+	var line := InventoryStrip.item_line_text("Un vaso plástico con agua de lluvia de anoche", "F", "Beber", "Mamá Nilda Gómez")
+	assert_lte(HudStyle.text_px(line), InventoryStrip.LINE_WIDTH_PX)
+	assert_true(line.begins_with("Un vaso plástico con agua de lluvia de anoche · [F] Beber: Mam"), line)
 	assert_true(line.ends_with("…"), line)
-	assert_eq(line, "Vaso de agua de lluvia · [F] Beber: Papi…")
 	assert_eq(strip.item_line.get_line_count(), 1, "one line")
 	assert_eq(strip.item_line.autowrap_mode, TextServer.AUTOWRAP_OFF, "never wraps onto the strip")
 
@@ -327,10 +328,12 @@ func test_a_short_teammate_name_is_kept_whole() -> void:
 
 
 func test_a_long_item_name_is_cut_after_the_teammate() -> void:
-	var line := InventoryStrip.item_line_text("Un nombre de cosa larguísimo de verdad", "F", "Beber", "Papo")
-	assert_lte(line.length(), InventoryStrip.LINE_MAX_CHARS)
+	var line := InventoryStrip.item_line_text("Un nombre de cosa larguísimo de verdad, de los que no caben", "F", "Beber", "Papo")
+	assert_lte(HudStyle.text_px(line), InventoryStrip.LINE_WIDTH_PX)
 	assert_true(line.ends_with(" · [F] Beber: …"), line)
-	assert_eq(InventoryStrip.item_line_text("Un nombre de cosa larguísimo de verdad, sí señor", "", "", ""), "Un nombre de cosa larguísimo de verdad, …")
+	var alone := InventoryStrip.item_line_text("Un nombre de cosa larguísimo de verdad, sí señor, de los que no caben en ningún lao", "", "", "")
+	assert_true(alone.begins_with("Un nombre de cosa larguísimo de verdad, sí señor") and alone.ends_with("…"), alone)
+	assert_lte(HudStyle.text_px(alone), InventoryStrip.LINE_WIDTH_PX)
 
 
 func test_the_weight_uses_a_decimal_comma() -> void:
