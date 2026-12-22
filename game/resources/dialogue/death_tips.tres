@@ -15,8 +15,8 @@ text_en = "Drink before thirst reaches zero: coconut, well or rain. From the sea
 script = ExtResource("3_dl")
 id = &"tip_thirst_2"
 speaker_id = &"narrator"
-text_es = "No zarpes con los pomos vacíos, que en la mar no hay pozo."
-text_en = "Don't set off with empty jugs: there's no well at sea."
+text_es = "Toma bien antes de zarpar: en la mar no hay pozo, y a bordo no se toma na' de lo que llevas."
+text_en = "Drink up before you set off: there's no well at sea, and aboard you can't drink what you carry."
 
 [sub_resource type="Resource" id="State_thirst"]
 script = ExtResource("2_ds")

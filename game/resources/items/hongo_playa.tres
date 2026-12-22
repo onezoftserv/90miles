@@ -52,8 +52,8 @@ effects = Array[ExtResource("1_cpdlu")]([SubResource("Take_fish"), SubResource("
 
 [resource]
 script = ExtResource("3_g6ys5")
-description_es = "Hongo de playa. A veces llena la barriga; a veces te pone a hablar con las gaviotas. Es cara o cruz, mi socio. Con un pescao crudo en el bulto, se lo untas y te queda una carnada que duerme a cualquiera."
-description_en = "Beach mushroom. Sometimes it fills your belly; sometimes it has you chatting with the gulls. Heads or tails, mi socio. With a raw fish in your bag, rub it in and you have a bait that puts anything to sleep."
+description_es = "Hongo de playa. A veces llena la barriga; a veces te pone a hablar con las gaviotas. Es cara o cruz, mi socio. Con un pescao crudo en el bulto, se lo untas y te queda una carnada que duerme a más de uno."
+description_en = "Beach mushroom. Sometimes it fills your belly; sometimes it has you chatting with the gulls. Heads or tails, mi socio. With a raw fish in your bag, rub it in and you have a bait that puts more than one critter to sleep."
 sprite = ExtResource("4_lcddj")
 category = 2
 tags = Array[int]([0, 12])
