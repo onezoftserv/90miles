@@ -27,6 +27,7 @@ var policy_name: String = "attentive"
 var party: int = 1
 var every_s: float = 0.2
 var hold_s: float = 4.0
+var language: String = "es"
 
 
 func _ready() -> void:
@@ -41,6 +42,8 @@ func _ready() -> void:
 			every_s = float(arg.trim_prefix("--every="))
 		elif arg.begins_with("--hold="):
 			hold_s = float(arg.trim_prefix("--hold="))
+		elif arg.begins_with("--lang="):
+			language = arg.trim_prefix("--lang=")
 	Engine.time_scale = every_s * MOVIE_FPS
 	get_tree().node_added.connect(_on_node_added)
 	_main.call_deferred()
@@ -74,6 +77,7 @@ func _main() -> void:
 	var bot := RunBot.new()
 	bot.log_events = OS.get_cmdline_user_args().has("--events")
 	bot.frame_every_s = every_s
+	bot.language = language
 	# The movie is written at --fixed-fps 30.
 	bot.hold_end_frames = maxi(int(hold_s * MOVIE_FPS), 1)
 	var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)

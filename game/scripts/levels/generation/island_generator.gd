@@ -34,6 +34,10 @@ const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 ## la-red-fantasma: `starters` last, so the starter POIs' draws are their own and move no other stage.
 const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes", &"starters"]
 
+## en-un-dos-por-tres: nobody wants the island under way any more (IslandSource.give_up, while the game closes): the
+## try under way is the last one, good or bad.
+static var given_up: bool = false
+
 
 ## The island for (`run_seed`, `index`) of `chain`. `extra_check`, for tests only, takes the
 ## candidate GeneratedIsland and returns failure messages, run after the built-in checks.
@@ -88,7 +92,7 @@ static func _search(run_seed: int, index: int, chain: ChainData, catalog: Conten
 			"relaxed": relaxed,
 		})
 		last = island
-		if failures.is_empty():
+		if failures.is_empty() or given_up:
 			island.attempts = attempt + 1
 			island.report["attempts"] = attempts
 			return island

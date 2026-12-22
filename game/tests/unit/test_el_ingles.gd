@@ -102,7 +102,7 @@ func test_one_players_summary_row_reads_in_english() -> void:
 	row.show_entry({"name": "Yuni", "dead": true, "cause_label": "thirst"})
 	assert_eq(row.fate.text, "Yuni: Died (thirst)")
 	row.show_entry({"name": "Yuni", "dead": false, "route": "Raft"})
-	assert_eq(row.fate.text, "Yuni: Survived (left by: Raft)")
+	assert_eq(row.fate.text, "Yuni: Survived (way out: Raft)")
 
 
 func test_every_entry_keeps_its_placeholders() -> void:

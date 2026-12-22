@@ -83,6 +83,9 @@ var _food_laid: bool = false
 var _party_laid: int = 0
 var _party_clock: Timer = null
 var _first_laying: bool = true
+## lo-que-iba-en-la-balsa, host: on a pick-up of what a smashed raft left, while nobody has had it.
+const LEFTOVER_META: StringName = &"smash_leftover"
+
 ## el-ciclon, host: rafts the hurricane smashed on this island.
 var smashed_count: int = 0
 
@@ -816,6 +819,8 @@ func _grow_party(players: int) -> void:
 			palm_stock += count
 		extra_nuts = Experiencia.extra_units(level, Experiencia.tuning().palm_item_id, palm_stock)
 	var wanted: Array[Dictionary] = party_pickups(built.pickups, scaling, at_stage, with_site, null, extras)
+	if not layout.off_graph and Journey.is_last(journey_index):
+		wanted.append_array(last_bar_finds(built, Experiencia.last_bar_units(level, players)))
 	if _laid.is_empty():
 		_laid.resize(wanted.size())
 		_laid.fill(0)
@@ -838,6 +843,37 @@ func _grow_party(players: int) -> void:
 			palms[i].coconuts = maxi(palms[i].coconuts + change, 0)
 			_palm_given[i] = nuts[i]
 	_first_laying = false
+
+
+## la-mano-del-mar: what the sea leaves a player it knows on the run's last bar: `units` by item id, one
+## at a time beside the wrack line's driftwood, item by item. An entry per spot and item, the same ones
+## whatever the units (some hold 0). None on an island with palms, which has its own.
+static func last_bar_finds(on: IslandLayout, units: Dictionary[StringName, int]) -> Array[Dictionary]:
+	var finds: Array[Dictionary] = []
+	if units.is_empty() or not on.palm_coconuts.is_empty():
+		return finds
+	var taken: Dictionary[Vector2i, bool] = {}
+	for spec: Dictionary in on.pickups:
+		taken[spec["cell"]] = true
+	for id: StringName in units:
+		var spots: Array[Dictionary] = []
+		for spec: Dictionary in on.pickups:
+			if spec["item_id"] != &"driftwood":
+				continue
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var cell: Vector2i = spec["cell"] + step
+				if not taken.has(cell) and on.terrain.terrain_at(cell) == on.terrain.terrain_at(spec["cell"]):
+					taken[cell] = true
+					var find: Dictionary = spec.duplicate()
+					find["item_id"] = id
+					find["count"] = 0
+					find["cell"] = cell
+					spots.append(find)
+					break
+		for i: int in (units[id] if not spots.is_empty() else 0):
+			spots[i % spots.size()]["count"] += 1
+		finds.append_array(spots)
+	return finds
 
 
 # tuning-pass-1 "Harvest holds": the hold of a pick-up, from its set and item (CraftingTuning).
@@ -963,6 +999,25 @@ func _on_hurricane_came_in() -> void:
 		left.item_id = id
 		left.count = tuning.smash_leftovers[id]
 		cargo.append(left)
-	salvage_raft({} as Dictionary[StringName, int], cargo)
+	var laid: Array[WorldItem] = salvage_raft({} as Dictionary[StringName, int], cargo)
+	# The leftovers are the last stacks laid.
+	_mark_leftovers(laid.slice(maxi(laid.size() - tuning.smash_leftovers.size(), 0)))
 	smashed_count += 1
+
+
+## lo-que-iba-en-la-balsa, host: going on with a run, what was still lying of a smashed raft's
+## leftovers (item id -> count) lies round the site again.
+func lay_leftovers(leftovers: Dictionary) -> void:
+	var stacks: Array[InventorySlot] = []
+	for id: StringName in leftovers:
+		var left := InventorySlot.new()
+		left.item_id = id
+		left.count = leftovers[id]
+		stacks.append(left)
+	_mark_leftovers(salvage_raft({} as Dictionary[StringName, int], stacks))
+
+
+func _mark_leftovers(items: Array[WorldItem]) -> void:
+	for item: WorldItem in items:
+		item.set_meta(LEFTOVER_META, true)
 

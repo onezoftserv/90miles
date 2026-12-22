@@ -11,7 +11,7 @@ region = Rect2(0, 0, 16, 16)
 script = ExtResource("1_x12ua")
 icon = SubResource("icon_atlas")
 description_es = "Tres maderas y yesca. De noche acompaña y te deja dormir, y a cualquier hora asa la pesca."
-description_en = "Three driftwood and tinder. At night it keeps you company and lets you sleep, and it roasts the catch at any hour."
+description_en = "Three pieces of driftwood and tinder. At night it keeps you company and lets you sleep, and it roasts the catch at any hour."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 3
 })
