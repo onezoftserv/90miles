@@ -190,6 +190,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# where none was chosen) and 1 once a crossing has left the island, so its heading holds.
 	"headings": TYPE_PACKED_STRING_ARRAY,
 	"heading_locked": TYPE_INT,
+	# el-rumbo-puesto: whether the crossing that locked it left for the secret cay.
+	"heading_needle": TYPE_INT,
 	# seguir-la-aguja: the indexes of the islands whose departure the party turned away from the needle.
 	"needle_declined": TYPE_PACKED_INT32_ARRAY,
 	# el-ultimo-en-llegar: how the run ended without a landing (IslandTravel.Ended), 0 while it goes on.
@@ -2511,6 +2513,7 @@ func _catalog() -> ContentCatalog:
 
 
 func _on_body_ready(peer_id: int, spawned: PlayerBody) -> void:
+	spawned.meters.free_revive_used.connect(_on_free_revive_used.bind(spawned))
 	# el-recomendado: a voice the host told before this body spawned here.
 	if _voices_told.has(peer_id):
 		var oficio := Oficio.of(spawned)
@@ -2566,6 +2569,22 @@ func receive_fished(line_key: StringName) -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null and HandWork.CATCH_LINES.has(line_key):
 		own.fished.emit(line_key)
+
+
+# la-caridad-te-levanto, host: a client's medal stood them up: that client alone is told.
+func _on_free_revive_used(raised: PlayerBody) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id: int = peer_of(raised)
+	if peer_id != multiplayer.get_unique_id() and multiplayer.get_peers().has(peer_id):
+		receive_free_revive.rpc_id(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_free_revive() -> void:
+	var own: PlayerBody = body(multiplayer.get_unique_id())
+	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
+		own.meters.free_revive_used.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

@@ -1,0 +1,396 @@
+class_name PhoneFrame
+extends Node
+## con-los-dedos: the game on a phone. The game itself (GameShell) is the one a computer runs, drawn in a
+## view of exactly 640×360 in the middle of the glass; this is what stands round it: the scale that fits,
+## the touch buttons over it and in the bars at its sides, each finger's way to the right place, and
+## the phone's own habits (the back gesture, leaving the app). The project starts here only with the
+## "mobile" feature (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+## A phone's screen may ask for 120 pictures a second: the game moves at 60 and the battery matters.
+const MAX_FPS: int = 60
+## What a tap on the readout changes to and back, so whoever tries it can choose with their own eyes.
+const FEWER_FPS: int = 30
+## A phone that falls behind makes at most this many steps of the world a picture: a slow moment, and not
+## pictures longer and longer (the engine's own 8).
+const MAX_STEPS: int = 4
+## A tap this far from a menu's button (in the picture's pixels) still presses it.
+const TAP_REACH: float = 14.0
+## Clear of the keyboard that covers the lower half, this many of the picture's pixels under the field.
+const KEYBOARD_GAP: float = 12.0
+## A build made to be tried on a phone (the "phone_trial" feature of its export) says how fast it goes.
+const TRIAL_FEATURE: String = "phone_trial"
+const READOUT_S: float = 0.5
+## The readout is at the right, over the bar between its buttons, or over the menu's button with no bars;
+## its numbers take this much. In the picture's pixels.
+const READOUT_BAR_Y: float = 52.0
+const READOUT_Y: float = 12.0
+const READOUT_NUMBERS: Vector2 = Vector2(80.0, 48.0)
+## Such a build also writes a line in the phone's log this often, and whenever the screen changes.
+const LOG_S: float = 2.0
+## How often the phone is asked where its camera hole is: turned round, the other bar has it.
+const SAFE_S: float = 0.5
+
+## Where the settings live; tests point it elsewhere.
+@export var settings_path: String = GameSettings.DEFAULT_PATH
+var shell: GameShell = null
+## What of the screen the camera hole and the round corners leave, in its pixels; tests answer it.
+var safe_area: Callable = func() -> Rect2: return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
+var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
+# The finger that is the picture's, as a mouse would be, or -1.
+var _picture_finger: int = -1
+# The button or field that finger landed on, or null.
+var _pressed: Control = null
+var _pointed: Vector2 = Vector2.ZERO
+var _keyboard_px: int = 0
+var _safe: Rect2 = Rect2()
+var _safe_s: float = 0.0
+var _readout_s: float = 0.0
+var _log_s: float = 0.0
+var _logged: String = ""
+# Only in a build made to be tried.
+var _speed: PhoneSpeed = null
+# What the rest of the program was set to before this frame stood in it.
+var _before: Dictionary[StringName, Variant] = {}
+
+@onready var picture: SubViewportContainer = $Picture
+@onready var view: SubViewport = $Picture/View
+@onready var controls: TouchControls = $Glass/TouchControls
+@onready var readout: Label = $Glass/Readout
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	TouchNames.on = true
+	InputLabels.forget()
+	_teach_symbols()
+	_first_choices()
+	if OS.has_feature(TRIAL_FEATURE):
+		say_speed()
+	_before = {
+		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame,
+		&"back": get_tree().quit_on_go_back,
+		&"scale": get_window().content_scale_mode, &"root": (multiplayer as SceneMultiplayer).root_path,
+	}
+	Input.emulate_mouse_from_touch = false
+	Engine.max_fps = MAX_FPS
+	Engine.max_physics_steps_per_frame = MAX_STEPS
+	get_tree().quit_on_go_back = false
+	# The glass is drawn at the screen's own pixels; only the game's view is 640×360.
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	# A run's messages name nodes by their path from here, as a computer's do from its root.
+	(multiplayer as SceneMultiplayer).root_path = view.get_path()
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.framed = true
+	# As under a computer's root: a pause stops the run, and only this frame goes on.
+	shell.process_mode = Node.PROCESS_MODE_PAUSABLE
+	shell.settings_path = settings_path
+	view.gui_focus_changed.connect(_on_focus)
+	view.add_child(shell)
+	controls.shell = shell
+	get_window().size_changed.connect(_lay_out)
+	_lay_out()
+
+
+# What a phone's player would choose in "Comodidad", on the first launch: words big enough to read in
+# the hand, and work that needs one press instead of a thumb held on the glass.
+func _first_choices() -> void:
+	if FileAccess.file_exists(settings_path):
+		return
+	var settings := GameSettings.load_from(settings_path)
+	settings.text_size = Letra.Size.LARGE
+	settings.one_press = true
+	settings.save()
+
+
+## Shows how fast it goes and what went wrong, as a copy made to be tried does.
+func say_speed() -> void:
+	_speed = PhoneSpeed.new()
+	OS.add_logger(_speed)
+	readout.visible = true
+
+
+## Where the readout's numbers are, in the screen's pixels.
+func readout_numbers() -> Rect2:
+	var top: float = READOUT_BAR_Y if fit.has_bars() else READOUT_Y
+	return Rect2(Vector2(fit.right() - READOUT_NUMBERS.x, top) * fit.scale, READOUT_NUMBERS * fit.scale)
+
+
+func _exit_tree() -> void:
+	TouchNames.on = false
+	InputLabels.forget()
+	Input.emulate_mouse_from_touch = _before[&"mouse"]
+	Engine.max_fps = _before[&"fps"]
+	Engine.max_physics_steps_per_frame = _before[&"steps"]
+	if _speed != null:
+		OS.remove_logger(_speed)
+	get_tree().quit_on_go_back = _before[&"back"]
+	get_window().content_scale_mode = _before[&"scale"]
+	(multiplayer as SceneMultiplayer).root_path = _before[&"root"]
+
+
+# The prompts' letters for the buttons, after every other letter of the game's two fonts.
+func _teach_symbols() -> void:
+	for pair: Array in [[HudStyle.FONT, TouchNames.SYMBOLS_PATH], [Letra.MENU_FONT.base_font, TouchNames.LARGE_SYMBOLS_PATH]]:
+		var font := pair[0] as Font
+		var symbols := load(pair[1]) as Font
+		if not font.fallbacks.has(symbols):
+			var known: Array[Font] = font.fallbacks.duplicate()
+			known.append(symbols)
+			font.fallbacks = known
+
+
+func _lay_out() -> void:
+	_safe = safe_area.call()
+	fit = PhoneFit.new(Vector2(get_window().size), _safe)
+	picture.scale = Vector2(fit.scale, fit.scale)
+	readout.scale = picture.scale
+	readout.position = Vector2(readout_numbers().end.x - readout.size.x * fit.scale, readout_numbers().position.y)
+	controls.lay_out(fit)
+	_place_picture()
+
+
+# In the middle, or higher while the phone's keyboard is up and would cover what is being written.
+func _place_picture() -> void:
+	var at: Vector2 = fit.picture().position
+	var field := view.gui_get_focus_owner() as LineEdit
+	if _keyboard_px > 0 and field != null:
+		var under: float = at.y + (field.get_global_rect().end.y + KEYBOARD_GAP) * fit.scale
+		at.y -= maxf(0.0, under - (fit.screen.y - _keyboard_px))
+	picture.position = at.floor()
+
+
+func _process(delta: float) -> void:
+	if _speed != null:
+		_say_speed(delta)
+	_safe_s += delta
+	if _safe_s >= SAFE_S:
+		_safe_s = 0.0
+		if safe_area.call() != _safe:
+			_lay_out()
+	var tall: int = DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+	if tall != _keyboard_px:
+		_keyboard_px = tall
+		_place_picture()
+
+
+func _say_speed(delta: float) -> void:
+	_speed.frame(Time.get_ticks_usec(), Engine.get_physics_frames())
+	_readout_s -= delta
+	if _readout_s > 0.0:
+		return
+	_readout_s = READOUT_S
+	readout.text = ("%s\n%s" % [_speed.text().replace(" · ", "\n").replace("fps", "fps/%d" % Engine.max_fps), _speed.trouble()]).strip_edges()
+	_log(READOUT_S)
+
+
+func _log(passed: float) -> void:
+	_log_s -= passed
+	var now: String = "%s %s" % [GameShell.Flow.keys()[shell.flow], TouchControls.Mode.keys()[controls.mode]]
+	if now != _logged or _log_s <= 0.0:
+		_logged = now
+		_log_s = LOG_S
+		var player := controls.body()
+		var at: int = roundi(player.global_position.x) if player != null else 0
+		print("PHONE %s · %s @ %d · %s · %s" % [now, shell.settings.player_name, at, _speed.text(), str(fit.screen)])
+
+
+# A window that opens gives its text field the focus; the phone's keyboard waits until the field is tapped.
+func _on_focus(control: Control) -> void:
+	var field := control as LineEdit
+	if field != null:
+		field.virtual_keyboard_enabled = false
+
+
+func _write_in(at: Vector2) -> void:
+	var field := view.gui_get_focus_owner() as LineEdit
+	if field == null or not field.get_global_rect().has_point(at):
+		return
+	field.unedit()
+	field.virtual_keyboard_enabled = true
+	field.edit()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			go_back()
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if is_node_ready():
+				controls.let_all_go()
+				_lift_picture_finger()
+				keep_run()
+
+
+## The phone's back: out of a window or a menu, and from play to the pause menu.
+func go_back() -> void:
+	controls.tap(&"menu" if controls.mode == TouchControls.Mode.PLAY else &"back")
+
+
+## The phone may end the game without a word once it is out of sight: the run is written before.
+func keep_run() -> void:
+	if not is_instance_valid(shell) or not is_instance_valid(shell.session):
+		return
+	var keeper := RunSaveKeeper.of(shell.session)
+	if keeper != null:
+		# Alone, nobody else is playing it: it can be gone on with at once.
+		keeper.save(shell.session.peer_ids().size() > 1)
+
+
+# --- fingers ----------------------------------------------------------------------------------------
+
+func _input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	var moved := event as InputEventScreenDrag
+	if touch != null:
+		if touch.canceled:
+			# The phone took the finger away (a gesture of its own, a call): it chose nothing.
+			if not controls.release(touch.index) and touch.index == _picture_finger:
+				_lift_picture_finger()
+		elif touch.pressed:
+			_land(touch.index, touch.position)
+		else:
+			_lift(touch.index, touch.position)
+	elif moved != null:
+		if not controls.drag(moved.index, fit.to_units(moved.position)) and moved.index == _picture_finger:
+			_point(_on_picture(moved.position), true)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _land(finger: int, at: Vector2) -> void:
+	if controls.press(finger, fit.to_units(at)) or _picture_finger >= 0:
+		return
+	if _speed != null and readout_numbers().has_point(at):
+		Engine.max_fps = FEWER_FPS if Engine.max_fps == MAX_FPS else MAX_FPS
+		return
+	if _close_list(_on_picture(at)):
+		return
+	_picture_finger = finger
+	var on: Vector2 = _aimed(_on_picture(at))
+	_point(on, false)
+	_pressed = _under()
+	_click(on, true)
+
+
+func _lift(finger: int, at: Vector2) -> void:
+	if controls.release(finger) or finger != _picture_finger:
+		return
+	var on: Vector2 = _on_picture(at)
+	# A fingertip rolls as it lifts: near what it pressed, it lifts from there.
+	if is_instance_valid(_pressed) and _pressed.is_visible_in_tree() and not _list_open() and _off(_pressed, on) < TAP_REACH:
+		on = _inside(_pressed, on)
+	_point(on, true)
+	_click(on, false)
+	_picture_finger = -1
+	_pressed = null
+	_write_in(on)
+
+
+func _lift_picture_finger() -> void:
+	if _picture_finger >= 0:
+		_picture_finger = -1
+		_pressed = null
+		_click(Vector2(-1.0, -1.0), false)
+
+
+func _on_picture(at: Vector2) -> Vector2:
+	return (at - picture.position) / fit.scale
+
+
+# The lists a picker opens stand over everything else.
+func _lists() -> Array[Window]:
+	return view.get_embedded_subwindows().filter(func(window: Window) -> bool: return window.visible and window is Popup)
+
+
+func _list_open() -> bool:
+	return not _lists().is_empty()
+
+
+# A finger beside an open list closes it and does nothing more, as a click does on a computer; Godot does
+# not close one that is open inside a view.
+func _close_list(at: Vector2) -> bool:
+	var open: Array[Window] = _lists()
+	if open.is_empty() or open.any(func(list: Window) -> bool: return Rect2(list.position, list.size).has_point(at)):
+		return false
+	for list: Window in open:
+		list.hide()
+	return true
+
+
+## Where a tap at `at` goes: there, or on the nearest button or text field within a finger's width that
+## nothing covers. On a button that cannot be pressed now it does nothing, as a click.
+func _aimed(at: Vector2) -> Vector2:
+	if _list_open():
+		return at
+	var near: Array[Control] = _tappable().filter(func(control: Control) -> bool: return _off(control, at) < TAP_REACH)
+	near.sort_custom(func(a: Control, b: Control) -> bool: return _off(a, at) < _off(b, at))
+	for control: Control in near:
+		if _off(control, at) > 0.0 and not _takes_taps(control):
+			continue
+		var on: Vector2 = _inside(control, at)
+		_point(on, false)
+		if _under() == control:
+			return on
+	return at
+
+
+static func _off(control: Control, at: Vector2) -> float:
+	var rect: Rect2 = control.get_global_rect()
+	return at.distance_to(at.clamp(rect.position, rect.end - Vector2.ONE))
+
+
+static func _inside(control: Control, at: Vector2) -> Vector2:
+	var rect: Rect2 = control.get_global_rect()
+	return at if rect.has_point(at) else at.clamp(rect.position + Vector2.ONE, rect.end - Vector2(2.0, 2.0))
+
+
+static func _takes_taps(control: Control) -> bool:
+	return not (control as BaseButton).disabled if control is BaseButton else (control as LineEdit).editable
+
+
+# The button or field that is on top where the pointer is, or null.
+func _under() -> Control:
+	var under: Node = view.gui_get_hovered_control()
+	while under != null and under != view:
+		if under is BaseButton or under is LineEdit:
+			return under as Control
+		under = under.get_parent()
+	return null
+
+
+# The buttons and the text fields on screen, also those that a window covers.
+func _tappable() -> Array[Control]:
+	var found: Array[Control] = []
+	for node: Node in view.find_children("*", "Control", true, false):
+		if (node is BaseButton or node is LineEdit) and (node as Control).is_visible_in_tree():
+			found.append(node as Control)
+	return found
+
+
+func _point(at: Vector2, held: bool) -> void:
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	# A list scrolls by how far the finger went.
+	event.relative = (at - _pointed) * fit.scale if held else Vector2.ZERO
+	event.screen_relative = event.relative
+	_pointed = at
+	_send_pointer(event, at)
+
+
+func _click(at: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	event.pressed = pressed
+	_send_pointer(event, at)
+
+
+# Through the window, as a mouse's events come: a view in a container learns only from there which control
+# the pointer is over, and a button that was never under the pointer does not press.
+func _send_pointer(event: InputEventMouse, at: Vector2) -> void:
+	event.device = InputEvent.DEVICE_ID_EMULATION
+	event.position = picture.position + at * fit.scale
+	event.global_position = event.position
+	get_window().push_input(event, true)

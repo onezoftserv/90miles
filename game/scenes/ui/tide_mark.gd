@@ -12,7 +12,9 @@ extends Control
 const NAME: StringName = &"TideMark"
 const MARK_SIZE: Vector2 = Vector2(13.0, 9.0)
 ## The gap between the mark and the window it stands beside.
-const GAP_PX: float = 2.0
+const GAP_PX: float = 3.0
+## How far its top stands under the window's.
+const TOP_PX: float = 1.0
 const PIPS: int = 3
 const WATER: Color = Color("#5b6ee1")
 const CREST: Color = Color("#5fcde4")
@@ -47,7 +49,7 @@ static func refresh_on(hud: Node, session: CoopSession, beside: Control) -> Tide
 	mark.visible = shown
 	if not shown:
 		return mark
-	mark.global_position = (beside.global_position + Vector2(-MARK_SIZE.x - GAP_PX, floorf((beside.size.y - MARK_SIZE.y) / 2.0))).floor()
+	mark.global_position = (beside.global_position + Vector2(-MARK_SIZE.x - GAP_PX, TOP_PX)).floor()
 	if keeper.bar_floods:
 		mark.show_flood(keeper.bar_step, keeper.bar_steps(), keeper.bar_warning())
 	else:

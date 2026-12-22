@@ -34,6 +34,19 @@ theme_type_variation = &"PanelHeading"
 text = "Jugar desde otra casa"
 horizontal_alignment = 1
 
+[node name="RouterLine" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+autowrap_mode = 2
+
+[node name="Router" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Abrir por internet"
+
 [node name="Steps" type="Label" parent="Panel/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(350, 0)

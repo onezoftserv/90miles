@@ -1,11 +1,12 @@
 extends GutTest
 ## hud-clarity, ui-shell "Clock strip", "Time left before dark" and "HUD layout", with exactly 1
-## player, offline: a solo run's clock row reads the day, the time left and the phase word, keeps
-## the day across travel, and sits at (152,4)-(380,18) with the old PhasePanel and %Phase names.
+## player, offline: a solo run's clock row reads the day, the phase word and the time left, keeps
+## the day across travel, and is the first line of the top window, at (206,4)-(434,20) of it, with the
+## old PhasePanel and %Phase names.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const COAST: StringName = &"coast_cay"
-const CLOCK_RECT: Rect2 = Rect2(152.0, 4.0, 228.0, 14.0)
+const CLOCK_RECT: Rect2 = Rect2(206.0, 4.0, 228.0, 16.0)
 
 var settings_path: String = UserTmp.path("test_hud_clarity_clock_settings.cfg")
 
@@ -54,7 +55,7 @@ func test_a_solo_morning() -> void:
 	assert_eq(clock.left_label.text, "en 11h")
 	assert_false(clock.counts_to_dawn, "the moon mark")
 	assert_eq(shell.hud.phase_label.text, "Mañana")
-	assert_eq(clock.strip.marker_px, 6, "an eighth of the way along")
+	assert_eq(clock.strip.marker_px, 9, "an eighth of the way along")
 	assert_true(clock.left_label.get_theme_color(&"font_color").is_equal_approx(HudStyle.CREAM), "cream by day")
 
 
@@ -97,16 +98,17 @@ func test_the_clock_row_rect_and_names() -> void:
 	await wait_process_frames(2)
 	var panel := shell.hud.get_node(^"PhasePanel") as PanelContainer
 	assert_not_null(panel)
-	assert_eq(panel.get_global_rect(), CLOCK_RECT)
+	assert_eq(panel.get_global_rect(), Rect2(206.0, 4.0, 228.0, 26.0), "with the journey's line under the clock's")
 	assert_eq(panel.theme_type_variation, &"HudPanel")
 	assert_eq(shell.hud.phase_label, shell.hud.get_node(^"%Phase"), "%Phase is still the phase word")
 	assert_eq(shell.hud.phase_label.text, "Mediodía")
 	var clock := _clock(shell)
 	for piece: Control in [clock.day_label, clock.strip, clock.left_label, shell.hud.phase_label]:
 		assert_true(CLOCK_RECT.encloses(piece.get_global_rect()), "%s inside the clock row" % piece.name)
-	assert_lt(clock.day_label.get_global_rect().end.x, clock.strip.get_global_rect().position.x + 0.5, "the day, then the strip")
+	var phase: Rect2 = shell.hud.phase_label.get_global_rect()
+	assert_lt(clock.day_label.get_global_rect().end.x, phase.position.x + 0.5, "the day, then the phase")
+	assert_lt(phase.end.x, clock.strip.get_global_rect().position.x + 0.5, "then the strip")
 	assert_lt(clock.strip.get_global_rect().end.x, clock.left_label.get_global_rect().position.x + 0.5, "then the time left")
-	assert_lt(clock.left_label.get_global_rect().end.x, shell.hud.phase_label.get_global_rect().position.x + 0.5, "then the phase")
 
 
 ## el-gallo, one player offline: the first day shown is plain; when the day count goes up, "Día N"

@@ -153,10 +153,11 @@ func test_a_teammate_reveals_it_and_the_client_digs_out_the_map() -> void:
 	assert_true(client_map.revealed, "and on the client")
 	var host_hud := _hud(host)
 	var client_hud := _hud(client)
-	var started_s: float = Time.get_ticks_msec() / 1000.0
+	# In the game's own ticks: after a slow frame the engine runs several at once, and the wall clock reads short.
+	var started: int = Engine.get_physics_frames()
 	var gone := func() -> bool: return _lying(host, tuning.map_item_id).is_empty()
 	assert_true(await _client_holds_until(host, client, gone), "the host ran the client's hold")
-	assert_gte(Time.get_ticks_msec() / 1000.0 - started_s, 1.5 - 0.05, "it took the 1.5 s hold")
+	assert_gte(float(Engine.get_physics_frames() - started) / float(Engine.physics_ticks_per_second), 1.5 - 0.05, "it took the 1.5 s hold")
 	var client_id: int = net.peer_id(client)
 	var taken := func() -> bool: return net.own_body(client).inventory.count_id(tuning.map_item_id) == 1 and _lying(client, tuning.map_item_id).is_empty()
 	assert_true(await wait_until(taken, TIMEOUT_S), "the map is in the client's inventory and gone on the client")

@@ -1,0 +1,102 @@
+{
+ "id": "tune_rocky",
+ "about": "The rocky key: a columbia in D minor, in six, the rumba of the ones who dance alone and show off. Marimba up the cliff, trumpet on the edge, and a slide back down.",
+ "bpm": 112,
+ "seed": 15,
+ "room": "mar",
+ "form": ["intro", "A", "B", "C", "A2"],
+ "band": {
+  "marimba": {
+   "db": -1
+  },
+  "trumpet": {
+   "db": -3
+  },
+  "flute": {
+   "db": -2
+  },
+  "guitar": {
+   "play": "guitar_68_wide",
+   "db": -10,
+   "center": 60
+  },
+  "bass": {
+   "play": "bass_68",
+   "db": -3
+  },
+  "clave": {
+   "play": "clave_68",
+   "db": -8
+  },
+  "conga": {
+   "play": "conga_68",
+   "db": -6.5
+  },
+  "shekere": {
+   "play": "shekere_68",
+   "db": -11
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_68",
+   "db": -14
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Dm | C | Bb | A7",
+   "who": ["guitar", "bass", "clave", "shekere", "conga"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Dm | Dm | Gm | Dm",
+    "Bb | C7 | A7 | Dm"],
+   "who": ["guitar", "bass", "clave", "shekere", "conga"],
+   "lines": {
+    "marimba": [
+     "D5qt F5et A5q G5et F5et E5et D5q | A4qt D5et F5q E5et D5et C5et A4q | Bb4qt D5et G5q F5et D5et Bb4et G4q | A4q F5et E5et D5et A4h",
+     "D5qt F5et Bb5q A5et F5et D5et Bb4q | E5qt G5et C6q Bb5et G5et E5et C5q | C#5et E5et G5et A5q G5et E5et C#5et A4q | D5q D5et E5et F5et D5q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "F | C | Gm | Dm",
+    "F | C | A7 | A7"],
+   "who": ["guitar", "bass", "clave", "shekere", "conga", "bell"],
+   "lines": {
+    "trumpet": [
+     "C5q A4qt C5et F5h | E5qt D5et C5qt G4et E5h | D5q Bb4qt D5et G5h | F5qt E5et D5qt A4et D5h",
+     "A5q G5qt F5et C5h | G5qt F5et E5qt D5et C5h | C#5et D5et E5et G5q E5et C#5et A4et G4q | A4h. rq"]
+   }
+  },
+  "C": {
+   "chords": [
+    "Dm | C | Bb | A7",
+    "Dm | C | Bb | A7"],
+   "who": ["guitar", "bass", "clave", "shekere", "conga", "bell"],
+   "lines": {
+    "flute": [
+     "A5et G5et F5et E5et F5et G5et A5h | G5et F5et E5et D5et E5et F5et G5h | F5qt D5qt F5qt Bb5qt A5qt F5qt | E5qt G5qt E5et D5et C#5q rq",
+     "A5qt D6et A5qt F5et D5h | G5qt C6et G5qt E5et C5h | F5qt Bb5et F5qt D5et Bb4h | E5et G5et Bb5et A5et G5et E5et C#5h"],
+    "marimba": [
+     "rh D5et A4et F4et D4q | rh C5et G4et E4et C4q | rh Bb4et F4et D4et Bb3q | rh A4et E4et C#4et A3q",
+     "rw | rw | rw | rw"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Dm | Dm | Gm | Dm",
+    "Bb | C7 | A7 | Dm"],
+   "who": ["guitar", "bass", "clave", "shekere", "conga", "bell"],
+   "lines": {
+    "marimba": [
+     "D5qt F5et A5q G5et F5et E5et D5q | A4qt D5et F5q E5et D5et C5et A4q | Bb4qt D5et G5q F5et D5et Bb4et G4q | A4q F5et E5et D5et A4h",
+     "D5qt F5et Bb5q A5et F5et D5et Bb4q | E5qt G5et C6q Bb5et G5et E5et C5q | C#5et E5et G5et A5q G5et E5et C#5et A4q | D5q D5et E5et F5et D5q rq"],
+    "flute": [
+     "rw | rw | rw | rh D5et F5et A5et D6q",
+     "D6h Bb5h | C6h G5h | A5h G5h | F5h. rq"]
+   }
+  }
+ }
+}

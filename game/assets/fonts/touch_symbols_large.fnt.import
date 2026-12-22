@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://doetse75lrqax"
+path="res://.godot/imported/touch_symbols_large.fnt-305299b8023df313e7b5ee669fb7ffcf.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/touch_symbols_large.fnt"
+dest_files=["res://.godot/imported/touch_symbols_large.fnt-305299b8023df313e7b5ee669fb7ffcf.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

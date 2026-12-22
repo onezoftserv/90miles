@@ -16,6 +16,10 @@ PLAYER_RAMPS = ART / "palette" / "player_ramps.png"
 TUNING = GAME / "resources" / "art_tuning.tres"
 ## The fix overlays' erase colour (design.md C1): never a palette colour.
 ERASE = (0xFF, 0x00, 0xFF)
+## A drop of water beside an animal (los-bichos-de-nuevo): the foam's two colours.
+FOAM = {(0xFF, 0xFF, 0xFF), (0xCB, 0xDB, 0xFC)}
+## The most pixels such a drop has; a bigger piece in those colours is a thing drawn, and has its outline.
+FOAM_MOST = 16
 
 
 def load_palette(path=MASTER_PALETTE):
@@ -56,6 +60,30 @@ def distance(a, b):
 def nearest(colour, colours):
     """The colour of `colours` nearest `colour` (the first on a tie)."""
     return min(colours, key=lambda candidate: distance(colour[:3], candidate))
+
+
+def foam_specks(image, box=None):
+    """The pixels of `image` (or of its (left, top, width, height) box) that are drops of water and foam loose
+    beside an animal: a group of pixels, side by side, all in the foam colours, touching nothing else and no
+    bigger than FOAM_MOST. Foam has no outline (docs/ART_RULES.md), so the outline rules leave these out."""
+    left, top, width, height = box or (0, 0, image.width, image.height)
+    seen, specks = set(), set()
+    for y in range(top, top + height):
+        for x in range(left, left + width):
+            if (x, y) in seen or not image.alpha(x, y):
+                continue
+            group, queue = [], [(x, y)]
+            seen.add((x, y))
+            while queue:
+                px, py = queue.pop()
+                group.append((px, py))
+                for nx, ny in ((px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)):
+                    if left <= nx < left + width and top <= ny < top + height and (nx, ny) not in seen and image.alpha(nx, ny):
+                        seen.add((nx, ny))
+                        queue.append((nx, ny))
+            if len(group) <= FOAM_MOST and all(image.get(px, py)[:3] in FOAM for px, py in group):
+                specks.update(group)
+    return specks
 
 
 def luminance(rgb):

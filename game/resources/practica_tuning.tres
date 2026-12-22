@@ -43,6 +43,13 @@ short_names = Dictionary[int, PackedStringArray]({
 })
 level_line = PackedStringArray("Le vas cogiendo la vuelta: %s %d", "Getting the hang of it: %s %d")
 top_line = PackedStringArray("Ya eres un bárbaro: %s %d", "You're a bárbaro now: %s %d")
-line_s = 4.0
+gives_lines = Dictionary[int, PackedStringArray]({
+1: PackedStringArray("Pescas un %d%% más rápido.", "You fish %d%% faster."),
+2: PackedStringArray("Trabajas un %d%% más rápido.", "You work %d%% faster."),
+3: PackedStringArray("Tus remedios curan un %d%% más.", "Your remedies heal %d%% more."),
+4: PackedStringArray("Caerte al agua te cansa menos.", "Falling overboard tires you less.")
+})
+stream_line = PackedStringArray("La Corriente del Golfo ya no te saca del rumbo.", "The Gulf Stream can't push you off course now.")
+line_s = 5.0
 row_separator = " · "
 row_entry = "%s %d"

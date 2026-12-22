@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scenes/ui/raft_chip.gd" id="17_raft_chip"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/clock_moon.png" id="k_clock_moon"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/clock_sun.png" id="k_clock_sun"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/goal_mark.png" id="k_goal_mark"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/raft_mark.png" id="k_raft_mark"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/arrow_straight.png" id="k_arrow_straight"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/arrow_diagonal.png" id="k_arrow_diagonal"]
 
@@ -36,41 +38,57 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="PhasePanel" type="PanelContainer" parent="."]
-offset_left = 152.0
+offset_left = 206.0
 offset_top = 4.0
-offset_right = 380.0
-offset_bottom = 18.0
+offset_right = 434.0
+offset_bottom = 30.0
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
 
 [node name="Clock" type="HBoxContainer" parent="PhasePanel"]
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
+size_flags_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 4
 script = ExtResource("12_clock")
 moon_mark = ExtResource("k_clock_moon")
 sun_mark = ExtResource("k_clock_sun")
 
-[node name="Day" type="Label" parent="PhasePanel/Clock"]
-custom_minimum_size = Vector2(40, 0)
+[node name="Words" type="HBoxContainer" parent="PhasePanel/Clock"]
+custom_minimum_size = Vector2(94, 10)
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Day" type="Label" parent="PhasePanel/Clock/Words"]
+layout_mode = 2
+mouse_filter = 2
+vertical_alignment = 1
+
+[node name="Phase" type="Label" parent="PhasePanel/Clock/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.60784316, 0.6784314, 0.7176471, 1)
+vertical_alignment = 1
+clip_text = true
 
 [node name="Strip" type="Control" parent="PhasePanel/Clock"]
-custom_minimum_size = Vector2(50, 7)
+custom_minimum_size = Vector2(74, 7)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("13_day_strip")
 
 [node name="Left" type="HBoxContainer" parent="PhasePanel/Clock"]
-custom_minimum_size = Vector2(55, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 2
 
 [node name="Mark" type="TextureRect" parent="PhasePanel/Clock/Left"]
-custom_minimum_size = Vector2(5, 5)
+custom_minimum_size = Vector2(7, 7)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -79,20 +97,13 @@ stretch_mode = 3
 [node name="Time" type="Label" parent="PhasePanel/Clock/Left"]
 layout_mode = 2
 mouse_filter = 2
-
-[node name="Phase" type="Label" parent="PhasePanel/Clock"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="WeatherPanel" type="PanelContainer" parent="."]
 visible = false
-offset_left = 384.0
+offset_left = 438.0
 offset_top = 6.0
-offset_right = 464.0
+offset_right = 498.0
 offset_bottom = 16.0
 mouse_filter = 2
 theme_type_variation = &"HudPanelThin"
@@ -102,13 +113,13 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="JourneyRow" type="PanelContainer" parent="."]
-offset_left = 152.0
-offset_top = 20.0
-offset_right = 380.0
-offset_bottom = 30.0
+[node name="JourneyRow" type="HBoxContainer" parent="."]
+offset_left = 210.0
+offset_top = 17.0
+offset_right = 430.0
+offset_bottom = 27.0
 mouse_filter = 2
-theme_type_variation = &"HudPanelThin"
+theme_override_constants/separation = 4
 script = ExtResource("16_journey")
 
 [node name="RaftChip" type="PanelContainer" parent="."]
@@ -120,28 +131,39 @@ offset_bottom = 71.0
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
 script = ExtResource("17_raft_chip")
+mark_picture = ExtResource("k_raft_mark")
 
 [node name="ObjectiveRow" type="PanelContainer" parent="."]
 visible = false
-offset_left = 152.0
+offset_left = 206.0
 offset_top = 32.0
-offset_right = 380.0
+offset_right = 434.0
 offset_bottom = 42.0
 mouse_filter = 2
 theme_type_variation = &"HudPanelThin"
 script = ExtResource("14_objective")
 
-[node name="Line" type="Label" parent="ObjectiveRow"]
+[node name="Row" type="HBoxContainer" parent="ObjectiveRow"]
 layout_mode = 2
 mouse_filter = 2
-horizontal_alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Mark" type="TextureRect" parent="ObjectiveRow/Row"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("k_goal_mark")
+stretch_mode = 3
+
+[node name="Line" type="Label" parent="ObjectiveRow/Row"]
+layout_mode = 2
+mouse_filter = 2
 
 [node name="TeammatesPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -138.0
+offset_left = -114.0
 offset_top = 4.0
 offset_right = -4.0
 offset_bottom = 10.0

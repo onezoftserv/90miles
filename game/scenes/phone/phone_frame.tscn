@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/phone/phone_frame.gd" id="1_frame"]
+[ext_resource type="Script" path="res://scenes/phone/touch_controls.gd" id="2_controls"]
+[ext_resource type="Texture2D" path="res://assets/art/touch/touch_icons.png" id="3_icons"]
+
+[node name="PhoneFrame" type="Node"]
+script = ExtResource("1_frame")
+
+[node name="Picture" type="SubViewportContainer" parent="."]
+texture_filter = 1
+offset_right = 640.0
+offset_bottom = 360.0
+
+[node name="View" type="SubViewport" parent="Picture"]
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+audio_listener_enable_2d = true
+gui_embed_subwindows = true
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Glass" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="TouchControls" type="Control" parent="Glass"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_controls")
+icons = ExtResource("3_icons")
+
+[node name="Readout" type="Label" parent="Glass"]
+visible = false
+texture_filter = 1
+offset_right = 400.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.929412, 0.870588, 1)
+theme_override_colors/font_outline_color = Color(0.0862745, 0.0862745, 0.180392, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+autowrap_mode = 3
