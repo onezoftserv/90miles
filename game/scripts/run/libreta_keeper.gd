@@ -45,6 +45,9 @@ var libreta: Libreta
 var card: LibretaCard
 ## aunque-se-caiga: what this same run was worth when its host was lost, while its summary has not been read.
 var unread: RunSummary = null
+## cada-viaje-su-promesa: what a run gone on with had read before it began, so its card says the promise it opened on
+## and not the profile's next one; null for a new run.
+var kept_read: Variant = null
 var _closed: bool = false
 # tu-parte-del-viaje: this peer plays on somebody else's run; the run has begun on this peer's screen; and what
 # it held of this player from before has gone back on.
@@ -130,6 +133,8 @@ func book() -> Libreta:
 		# te-conozco: what the runs before read is not read again while the pool has others.
 		if perfil != null:
 			libreta.read_before = perfil.read_lines.duplicate()
+		if kept_read is PackedStringArray:
+			libreta.read_before = (kept_read as PackedStringArray).duplicate()
 	return libreta
 
 
@@ -253,6 +258,10 @@ func close_run(summary: RunSummary) -> void:
 	if summary.cut:
 		summary.unread_lines = said
 		said = PackedStringArray()
+	# cada-viaje-su-promesa: and the promise it opened on.
+	var opened_on: DialogueLineData = kept.promise()
+	if opened_on != null:
+		said.append(String(opened_on.id))
 	perfil.keep_read(kept.read_ids() + said)
 	var last: Dictionary = kept.last_entry()
 	if not last.is_empty():

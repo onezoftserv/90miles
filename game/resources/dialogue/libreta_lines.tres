@@ -60,11 +60,39 @@ speaker_id = &"player"
 text_es = "No le dijiste na' a nadie. Dejaste la llave bajo la maceta y una nota pa' tu hermana: «No me esperes a comer. Te llamo de allá». Son noventa millas."
 text_en = "You told nobody. You left the key under the flowerpot and a note for your sister: \"Don't hold dinner for me. I'll call from over there.\" It's ninety miles."
 
+[sub_resource type="Resource" id="Line_libreta_promise_9"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_9"
+speaker_id = &"player"
+text_es = "Vendiste el refrigerador pa' comprar la soga. No enfriaba, y el que lo compró todavía no lo sabe. A tu suegra le prometiste uno que haga hielo. Son noventa millas."
+text_en = "You sold the refrigerator to buy the rope. It didn't get cold, and the buyer doesn't know yet. You promised your mother-in-law one that makes ice. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_10"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_10"
+speaker_id = &"player"
+text_es = "En el trabajo dijiste que ibas al médico. Con las colas que hay, hasta el jueves no te extrañan. Al custodio le prometiste una postal por quedarse callao. Son noventa millas."
+text_en = "At work you said you were going to the doctor. With those lines, nobody will miss you till Thursday. You promised the watchman a postcard for keeping quiet. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_11"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_11"
+speaker_id = &"player"
+text_es = "Le dejaste el perro a la vecina de los bajos. Te viraron la cara los dos. Les prometiste carne de la que no viene en la libreta. Son noventa millas."
+text_en = "You left the dog with the neighbor downstairs. They both turned their faces away. You promised them meat, the kind that never comes on the ration book. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_12"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_12"
+speaker_id = &"player"
+text_es = "Tu abuela jugó tu fecha en la bolita y salió. Con eso compraste los clavos. Le prometiste la mitad de lo primero que ganes, y ella lo apuntó. Son noventa millas."
+text_en = "Your abuela played your birthday on la bolita, and it came up. That paid for the nails. You promised her half of the first money you make, and she wrote it down. It's ninety miles."
+
 [sub_resource type="Resource" id="State_promise"]
 script = ExtResource("2_ds")
 state = &"promise"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_1"), SubResource("Line_libreta_promise_2"), SubResource("Line_libreta_promise_3"), SubResource("Line_libreta_promise_4"), SubResource("Line_libreta_promise_5"), SubResource("Line_libreta_promise_6"), SubResource("Line_libreta_promise_7"), SubResource("Line_libreta_promise_8")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_1"), SubResource("Line_libreta_promise_2"), SubResource("Line_libreta_promise_3"), SubResource("Line_libreta_promise_4"), SubResource("Line_libreta_promise_5"), SubResource("Line_libreta_promise_6"), SubResource("Line_libreta_promise_7"), SubResource("Line_libreta_promise_8"), SubResource("Line_libreta_promise_9"), SubResource("Line_libreta_promise_10"), SubResource("Line_libreta_promise_11"), SubResource("Line_libreta_promise_12")])
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_1"]
 script = ExtResource("3_dl")
@@ -122,11 +150,39 @@ speaker_id = &"player"
 text_es = "Lo primero, llamar a tu hermana. Esa comida se enfrió hace días."
 text_en = "First thing, call your sister. That dinner went cold days ago."
 
+[sub_resource type="Resource" id="Line_libreta_promise_kept_9"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_9"
+speaker_id = &"player"
+text_es = "Lo primero, el refrigerador. Que haga tanto hielo que la suegra pida una colcha."
+text_en = "First thing, the refrigerator. One with so much ice your mother-in-law asks for a blanket."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_10"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_10"
+speaker_id = &"player"
+text_es = "Lo primero, la postal pa'l custodio. Sin firma, que ese secreto todavía vale."
+text_en = "First thing, the watchman's postcard. No signature: that secret is still worth something."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_11"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_11"
+speaker_id = &"player"
+text_es = "Lo primero, la carne. Un paquete pa'l perro y otro pa' la vecina, y que no se los cambien."
+text_en = "First thing, the meat. One package for the dog and one for the neighbor, and no mixing them up."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_12"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_12"
+speaker_id = &"player"
+text_es = "Lo primero, un trabajo. La mitad del primer sueldo ya tiene dueña, y 'tá apuntao."
+text_en = "First thing, a job. Half of the first paycheck already has an owner, and it's in writing."
+
 [sub_resource type="Resource" id="State_promise_kept"]
 script = ExtResource("2_ds")
 state = &"promise_kept"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_kept_1"), SubResource("Line_libreta_promise_kept_2"), SubResource("Line_libreta_promise_kept_3"), SubResource("Line_libreta_promise_kept_4"), SubResource("Line_libreta_promise_kept_5"), SubResource("Line_libreta_promise_kept_6"), SubResource("Line_libreta_promise_kept_7"), SubResource("Line_libreta_promise_kept_8")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_kept_1"), SubResource("Line_libreta_promise_kept_2"), SubResource("Line_libreta_promise_kept_3"), SubResource("Line_libreta_promise_kept_4"), SubResource("Line_libreta_promise_kept_5"), SubResource("Line_libreta_promise_kept_6"), SubResource("Line_libreta_promise_kept_7"), SubResource("Line_libreta_promise_kept_8"), SubResource("Line_libreta_promise_kept_9"), SubResource("Line_libreta_promise_kept_10"), SubResource("Line_libreta_promise_kept_11"), SubResource("Line_libreta_promise_kept_12")])
 
 [sub_resource type="Resource" id="Line_libreta_stop_2_1"]
 script = ExtResource("3_dl")

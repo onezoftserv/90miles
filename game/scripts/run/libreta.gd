@@ -88,9 +88,10 @@ static func text(entry: Dictionary, locale: String = Habla.locale) -> String:
 	return Habla.pick(entry.get("es", ""), entry.get("es_soft", ""))
 
 
-## The promise this run opens on: (run seed + slot) modulo the pool, so slots differ.
+## The promise this run opens on: (run seed + slot) modulo the pool, so slots differ, or the first one from there
+## on that no run before opened on (cada-viaje-su-promesa), and once all were read the one read longest ago.
 func promise() -> DialogueLineData:
-	return lines.line_for(PROMISE, run_seed + slot, 0)
+	return DeathLines.least_read(lines.pool(PROMISE), run_seed + slot, read_before)
 
 
 ## The promise as an entry of day 1 at mile 0 (it is not one of `entries`).
@@ -100,7 +101,7 @@ func promise_entry() -> Dictionary:
 
 ## The line that answers this run's promise once on land.
 func promise_kept() -> DialogueLineData:
-	return lines.line_for(PROMISE_KEPT, run_seed + slot, 0)
+	return lines.line_for(PROMISE_KEPT, lines.pool(PROMISE).find(promise()), 0)
 
 
 ## Whether island `index` already has its line.

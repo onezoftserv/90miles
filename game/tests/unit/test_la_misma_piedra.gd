@@ -174,7 +174,7 @@ func test_the_profile_remembers_every_line_that_takes_turns() -> void:
 	var turning: int = 0
 	for id: StringName in [Libreta.CONTENT_ID, DeathLines.CONTENT_ID, DeathLines.SURVIVOR_ID, DeathLines.TIPS_ID]:
 		for state: DialogueStateData in (GameState.content.get_entry(&"dialogue", id) as DialogueData).states:
-			if not [Libreta.PROMISE, Libreta.PROMISE_KEPT, Libreta.LANDED_AGAIN, Libreta.LANDED_OFTEN, Libreta.LEFT_NOTE, Libreta.LEFT_DEFAULT].has(state.state):
+			if not [Libreta.PROMISE_KEPT, Libreta.LANDED_AGAIN, Libreta.LANDED_OFTEN, Libreta.LEFT_NOTE, Libreta.LEFT_DEFAULT].has(state.state):
 				turning += state.lines.size()
 	assert_lte(turning, Perfil.MAX_READ)
 

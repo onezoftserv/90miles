@@ -1111,6 +1111,8 @@ func _build_run(as_client: bool = false) -> void:
 	# travel-fade: an island's line is also read on the fade that brings the island in.
 	LibretaKeeper.of(session).line_written.connect(_on_libreta_line)
 	LibretaKeeper.of(session).taken_up.connect(_put_cut_by)
+	if not _going_on.is_empty():
+		LibretaKeeper.of(session).kept_read = _going_on["state"].get(RunSnapshot.LIBRETA, {}).get(&"read_before")
 	# first-voices: the run's standing NPCs (Ramón on the first reef).
 	NpcKeeper.attach(travel)
 	# recetas-de-oficio: the run's found pages (the mechanic's page beside the first empty raft).
