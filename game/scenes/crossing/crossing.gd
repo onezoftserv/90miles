@@ -1980,7 +1980,7 @@ func catch_all() -> void:
 	# la-avioneta: the American cutter's own scene.
 	var scene := CaptureScene.of(self)
 	if scene != null:
-		scene.play_next(cutter.tuning.capture_dialogue_id)
+		scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
 	_finish(true)
 
 

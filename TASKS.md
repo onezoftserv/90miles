@@ -653,7 +653,7 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 `docs/reviews/2026-12-22-whole-run-review.md`: pacing from island 1 to the last crossing. The difficulty findings are listed there for the Duet chat and have no box here.
 
 - [x] `la-espera` (OpenSpec change, built 2026-12-22): with the raft ready and a boat watching, the rest button in shade waits for the dark: the day runs 6 times faster while everyone rests, at the same cost in thirst and hunger (finding 1)
-- [ ] The sea capture's picture, the bubble over the cutter's warning, the libreta over the chase, the plane that comes too late (findings 2 to 5)
+- [x] `en-alta-mar` (OpenSpec change, built 2026-12-22): a capture at sea stands before the sea and the cutter that did it; the libreta and the spoken needs wait while a cutter bears down; the patrol plane comes 20 to 45 s after landing (findings 2 to 5)
 - [ ] A reason seen from the beach to go inland on islands 3 and 4 (finding 6)
 - [ ] Somebody on islands 1 and 2 (finding 7)
 

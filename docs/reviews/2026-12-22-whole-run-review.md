@@ -17,10 +17,10 @@ Medians in seconds.
 | # | What happens | Fix |
 | --- | --- | --- |
 | 1 | 36% of a careful solo run is spent beside a raft that is ready. Island 2 is the worst: about 6 minutes at a time, because a boat sees every launch by day, and nothing lets the time pass | `la-espera` |
-| 2 | Caught at sea by the American cutter, the scene shows the island you left, with the Cuban patrol boat sweeping it | second pull request |
-| 3 | The thirst or hunger bubble covers the cutter's warning, the one line that says how to escape | second pull request |
-| 4 | The patrol plane comes 60 to 120 s after landing, on islands a careful player leaves in about 80 s: it often meets nobody | second pull request |
-| 5 | The libreta's page stays over the sea while the cutter closes in | second pull request |
+| 2 | Caught at sea by the American cutter, the scene shows the island you left, with the Cuban patrol boat sweeping it | `en-alta-mar` |
+| 3 | The thirst or hunger bubble covers the cutter's warning, the one line that says how to escape | `en-alta-mar` |
+| 4 | The patrol plane comes 60 to 120 s after landing, on islands a careful player leaves in about 80 s: it often meets nobody | `en-alta-mar` |
+| 5 | The libreta's page stays over the sea while the cutter closes in | `en-alta-mar` |
 | 6 | Islands 3 and 4 hold the most people and set pieces of the run and get the shortest stays: 69% and 54% of them are under 2 minutes. Walking past every named place takes about 30 s, so it is not the norte's clock that hurries the player: nothing there is needed | see "Why leave the beach" |
 | 7 | Island 1 has nobody on it in 9 runs of 28, island 2 in 5: the longest stays of the run are the emptiest | open |
 
