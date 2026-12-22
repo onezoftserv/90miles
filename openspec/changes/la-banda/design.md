@@ -27,4 +27,4 @@
 ## Risks
 
 - **No person has listened.** Loudness of every player against the lead, the loop seams, the notes against the chords and the instruments' ranges are measured; whether it swings is for ears. The owner gets a listening page, and a bar is a line of text to change.
-- **Size.** The game grows by about 5 MB here. The next change brings the islands' and the sea's tunes.
+- **Size.** 9 MB of WAV go and 12 MB of Ogg come, so the game grows by 3 MB. The next change brings the islands' and the sea's tunes.

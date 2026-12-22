@@ -17,4 +17,4 @@ The owner's tone for the whole game is "keep it a bit fun, like the cubans that 
 
 - Specs: `audio`.
 - Code: `tools/audio/` (`band.py`, `music.py`, `mix.py`, tests), `sound_bank.gd`, `sound_bank.tres`, `danger_music.gd` and its tuning. Nothing in the simulation changes.
-- Size: 16 WAVs (8 MB) go, 20 Ogg files come.
+- Size: 16 WAVs (9 MB) go, 20 Ogg files (12 MB) come.
