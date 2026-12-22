@@ -1,3 +1,15 @@
+Work: 90 Millas logo (a-la-entrada)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: title_logo.png (320x82: the game's name in leaning letters over a wave with a raft), drawn by tools/art/logo.py from bars and rounds in the master palette, with no font
+
+Work: 90 Millas lobby raft (cuatro-en-la-balsa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: lobby_raft.png (368x60: a deck of logs over two inner tubes with a patched sail, an oar and a jug, on the sea), drawn by tools/art/lobby.py in the master palette
+
 Work: 90 Millas HUD window kit
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
