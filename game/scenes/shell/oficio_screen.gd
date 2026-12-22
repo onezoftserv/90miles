@@ -193,8 +193,7 @@ func _on_pressed(id: StringName) -> void:
 	if TouchNames.on and _touched != id:
 		_touched = id
 		describe(id)
-		if not is_locked(id):
-			heading.text = Habla.t(AGAIN_HEADING)
+		heading.text = heading_text if is_locked(id) else Habla.t(AGAIN_HEADING)
 		return
 	pick(id)
 

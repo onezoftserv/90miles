@@ -14,7 +14,7 @@ main also names itself, "0.1.863-1a2b3c4".
 --for android writes build/90-millas-<version>-android.apk instead, for a phone (con-los-dedos). It
 asks for more: ANDROID_HOME with platform-tools and build-tools, JAVA_HOME, and the key that signs it in
 GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD. A phone takes a new copy over the old one only
-when the same key signed both, so keep the key, and keep it out of the repository. --trial makes a copy
+when the same key signed both and the new one is of a later commit of main, so keep the key, and keep it out of the repository. --trial makes a copy
 that says how fast it goes at the top of the screen; a tap there changes between 60 and 30 pictures a
 second. --debug makes a slower one that also writes the game's own errors: a release copy goes on in
 silence after one, or just closes. --for android-emulator is that debug copy for the emulator of a
@@ -96,13 +96,12 @@ def presets_with_version(presets: str, version: str) -> str:
     return done
 
 
-def android_presets(presets: str, version: str, machine: str, trial: bool) -> str:
+def android_presets(presets: str, version: str, code: int, machine: str, trial: bool) -> str:
     """The presets with the Android one's version, its machine and whether it is a copy to try."""
     head, found, mine = presets.partition('name="Android"')
     if not found:
         raise BuildError("game/export_presets.cfg has no Android preset")
-    # A phone takes only a higher code over what it has: the commit count is one.
-    changes = {"version/code": windows_version(version).split(".")[2], "version/name": f'"{version}"'}
+    changes = {"version/code": str(code), "version/name": f'"{version}"'}
     changes |= {f"architectures/{name}": str(name == machine).lower() for name in ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")}
     if trial:
         changes["custom_features"] = f'"{TRIAL_FEATURE}"'
@@ -153,6 +152,24 @@ def commit_version(ref: str, root: Path = ROOT) -> tuple[str, str]:
         ["git", "merge-base", "--is-ancestor", commit, name], cwd=root, capture_output=True, check=False).returncode == 0]
     project = git("show", f"{commit}:game/project.godot", root=root)
     return version_of(base_version(project), commits, bool(mains), commit), commit
+
+
+def android_code(commit: str, root: Path = ROOT) -> int:
+    """What a phone compares: it takes no lower code over what it has. A branch reaches main as one commit, so
+    a copy made off main has the code of the commit of main it left from, and any later copy of main goes over it."""
+    left = commit
+    for name in ("origin/main", "main"):
+        found = subprocess.run(["git", "merge-base", commit, name], cwd=root, capture_output=True, check=False)
+        if found.returncode == 0:
+            left = found.stdout.decode().strip()
+            break
+    return int(git("rev-list", "--count", left, root=root))
+
+
+def android_name(version: str, target: str, trial: bool, debug: bool) -> str:
+    """The file's name says which copy it is; the emulator's is always one to try, with the errors."""
+    kinds = ["-trial"] * trial + ["-debug"] * debug if target == "android" else []
+    return f"90-millas-{version}-{target}{''.join(kinds)}.apk"
 
 
 def readme(version: str, commit: str) -> str:
@@ -224,13 +241,13 @@ def build(godot: str, ref: str, out: Path, targets: list[str], trial: bool = Fal
             program = folder / target / file
             program.parent.mkdir()
             if target in phones:
-                presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, ANDROID_MACHINES[target], trial), encoding="utf-8", newline="\n")
+                presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, android_code(commit), ANDROID_MACHINES[target], trial), encoding="utf-8", newline="\n")
             run_godot(godot, ["--path", "game", export_mode(target, debug), preset, str(program)], folder, f"the {preset} export", env=env)
             if not program.is_file():
                 raise BuildError(f"the {preset} export wrote no program")
             if target in phones:
                 # A phone opens the program itself, not a zip.
-                kept = out / f"90-millas-{version}-{target}{'-debug' if debug and target == 'android' else ''}.apk"
+                kept = out / android_name(version, target, trial, debug)
                 shutil.copy(program, kept)
                 print(f"{kept} ({kept.stat().st_size / 1e6:.0f} MB)", flush=True)
                 made.append(kept)

@@ -2,6 +2,8 @@ extends GutTest
 ## con-los-dedos: the phone's frame and its touch buttons, and that a computer's game never meets them.
 
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
+# Where tools/build/check_android.py taps to go on with a run (GO_ON).
+const CHECKS_GO_ON: Vector2 = Vector2(160.0, 156.0)
 const WIDE_PHONE: Vector2 = Vector2(2400.0, 1080.0)
 
 var settings_path: String = UserTmp.path("test_con_los_dedos.cfg")
@@ -184,15 +186,47 @@ func test_a_quick_tap_stays_down_long_enough_to_be_seen() -> void:
 	assert_eq(_presses(JOY_BUTTON_A), [true, false, true] as Array[bool])
 
 
-func test_a_tap_crouches_until_the_next() -> void:
+func test_the_thumb_runs_every_way_from_where_the_stick_rests() -> void:
+	for glass: Vector2 in [WIDE_PHONE, Vector2(1920.0, 1080.0), Vector2(1600.0, 720.0)]:
+		var controls := _controls(glass)
+		for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2(-1.0, 1.0).normalized()]:
+			var rest: Vector2 = controls.stick_rest()
+			var edge: Vector2 = (rest + way * 60.0).clamp(Vector2(2.0, 0.0), controls.fit.size() - Vector2(0.0, 2.0))
+			controls.press(0, rest)
+			controls.drag(0, rest + way * 25.0)
+			assert_false(controls._running, "a short push %s walks on %s" % [way, glass])
+			controls.drag(0, edge)
+			assert_true(controls._running, "to the edge %s runs on %s" % [way, glass])
+			controls.release(0)
+
+
+func test_a_thumb_on_the_stick_walks_on_after_a_window_closes() -> void:
 	var controls := _controls()
-	var crouch: TouchButton = controls.button(&"crouch")
-	controls.press(1, crouch.center)
-	controls.release(1)
-	assert_eq(_axis(crouch.axis), 1.0)
-	assert_true(crouch.down)
-	controls.press(1, crouch.center)
-	assert_eq(_axis(crouch.axis), 0.0)
+	controls.press(0, controls.stick_rest())
+	controls.drag(0, controls.stick_rest() + Vector2(30.0, 0.0))
+	controls.set_mode(TouchControls.Mode.WINDOW)
+	assert_eq(_axis(JOY_AXIS_LEFT_X), 0.0, "nobody walks under a window")
+	assert_true(controls.drag(0, controls.stick_rest() + Vector2(0.0, -30.0)), "still the stick's finger")
+	assert_eq(_axis(JOY_AXIS_LEFT_Y), 0.0)
+	controls.set_mode(TouchControls.Mode.PLAY)
+	assert_almost_eq(_axis(JOY_AXIS_LEFT_Y), -1.0, 0.001)
+	controls.set_mode(TouchControls.Mode.MENU)
+	controls.release(0)
+	controls.set_mode(TouchControls.Mode.PLAY)
+	assert_eq(_axis(JOY_AXIS_LEFT_Y), 0.0, "lifted under the menu")
+
+
+func test_another_finger_does_not_change_the_phrase_the_chats_finger_points_at() -> void:
+	var controls := _controls()
+	var chat: TouchButton = controls.button(&"chat")
+	chat.shown = true
+	controls.press(1, chat.center)
+	controls.drag(1, chat.center + Vector2(0.0, 20.0))
+	var pointed: Vector2 = Vector2(_axis(JOY_AXIS_RIGHT_X), _axis(JOY_AXIS_RIGHT_Y))
+	assert_gt(pointed.y, 0.5)
+	controls.press(2, controls.button(&"map").center)
+	controls.drag(1, chat.center + Vector2(0.0, 20.0))
+	assert_eq(Vector2(_axis(JOY_AXIS_RIGHT_X), _axis(JOY_AXIS_RIGHT_Y)), pointed)
 
 
 func test_two_thumbs_and_the_picture_each_keep_their_finger() -> void:
@@ -291,6 +325,114 @@ func test_alone_with_fingers_from_the_title_to_a_run_kept_on_leaving() -> void:
 	assert_eq(frame.controls.mode, TouchControls.Mode.MENU)
 
 
+# A frame with a run begun, alone, from the title.
+func _alone() -> PhoneFrame:
+	var frame := _frame()
+	await _frames(2)
+	frame.go_back()
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	var title := frame.shell.screen as TitleScreen
+	await _tap(frame, title.buttons()[0])
+	var kept: Button = title.oficio_screen.buttons()[0]
+	await _tap(frame, kept)
+	await _tap(frame, kept)
+	await _frames(2)
+	return frame
+
+
+func _tap_glass(frame: PhoneFrame, id: StringName) -> void:
+	var at: Vector2 = frame.controls.button(id).center
+	assert_true(frame.controls.press(5, at), String(id))
+	frame.controls.release(5)
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func test_alone_a_run_the_phone_ended_is_gone_on_with() -> void:
+	var frame := await _alone()
+	var at: Vector2 = frame.controls.body().global_position
+	assert_true((frame.shell.screen == null))
+	frame.notification(NOTIFICATION_APPLICATION_PAUSED)
+	frame.free()
+	await _frames(2)
+	frame = _frame()
+	await _frames(2)
+	var title := frame.shell.screen as TitleScreen
+	assert_null(title.name_prompt, "the name was asked once")
+	var first: Button = title.buttons()[0]
+	assert_eq(first.text, "Seguir el viaje")
+	assert_true(first.get_global_rect().has_point(CHECKS_GO_ON), str(first.get_global_rect()))
+	await _tap_at(frame, CHECKS_GO_ON)
+	await _frames(10)
+	assert_eq(frame.shell.flow, GameShell.Flow.RUN)
+	assert_lt(frame.controls.body().global_position.distance_to(at), 32.0)
+	assert_eq(frame.controls.mode, TouchControls.Mode.PLAY)
+	frame.shell.run_save().forget()
+
+
+func test_alone_the_menu_stops_the_run_as_it_does_on_a_computer() -> void:
+	var frame := await _alone()
+	assert_true(frame.shell.session.can_process())
+	frame.go_back()
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	assert_true(get_tree().paused)
+	assert_false(frame.shell.session.can_process(), "the sun, the hunger and the crabs wait")
+	assert_true(frame.can_process(), "the glass still answers")
+	frame.go_back()
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	assert_false(get_tree().paused)
+	assert_true(frame.shell.session.can_process())
+
+
+func test_a_tap_crouches_until_the_next_whatever_opens_between() -> void:
+	var frame := await _alone()
+	var input: PlayerInput = frame.controls.body().player_input
+	var crouch: TouchButton = frame.controls.button(&"crouch")
+	# The option for a computer's keys changes nothing here.
+	for toggles: bool in [false, true]:
+		PlayerInput.toggles_pace = toggles
+		await _tap_glass(frame, &"crouch")
+		assert_true(input.build_intent().crouch)
+		assert_true(crouch.lit)
+		assert_false(crouch.down)
+		await _tap_glass(frame, &"map")
+		assert_eq(frame.controls.mode, TouchControls.Mode.MENU)
+		await _tap_glass(frame, &"back")
+		assert_eq(frame.controls.mode, TouchControls.Mode.PLAY)
+		assert_true(input.build_intent().crouch, "after the map")
+		await _tap_glass(frame, &"menu")
+		assert_true(get_tree().paused)
+		await _tap_glass(frame, &"back")
+		assert_true(input.build_intent().crouch, "after the menu")
+		var sign := IslandSign.new()
+		sign.position = frame.controls.body().global_position
+		frame.controls.body().get_parent().add_child(sign)
+		frame.shell.hud.sign_note.open(sign)
+		await _frames(2)
+		assert_eq(frame.controls.mode, TouchControls.Mode.WINDOW)
+		await _tap_glass(frame, &"back")
+		assert_false(frame.shell.hud.sign_note.is_open())
+		assert_true(input.build_intent().crouch, "after a note")
+		sign.queue_free()
+		frame.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+		await _frames(2)
+		assert_true(input.build_intent().crouch, "after leaving the game for a moment")
+		await _tap_glass(frame, &"crouch")
+		assert_false(input.build_intent().crouch)
+		assert_false(crouch.lit)
+		frame.controls.press(0, frame.controls.stick_rest())
+		frame.controls.drag(0, frame.controls.stick_rest() + Vector2(0.0, -60.0))
+		await _frames(2)
+		assert_true(input.build_intent().run)
+		frame.controls.drag(0, frame.controls.stick_rest() + Vector2(0.0, -20.0))
+		await _frames(2)
+		assert_false(input.build_intent().run, "back inside the ring it walks")
+		frame.controls.release(0)
+		await _frames(2)
+	PlayerInput.toggles_pace = false
+
+
 func test_a_finger_on_the_name_writes_it_and_does_not_press_listo() -> void:
 	var frame := _frame()
 	await _frames(2)
@@ -320,6 +462,98 @@ func test_a_finger_a_little_off_a_button_presses_it_and_one_far_off_does_not() -
 	assert_true(settings.has_point(frame._aimed(beside)))
 	await _tap_at(frame, beside)
 	assert_eq(frame.shell.flow, GameShell.Flow.SETTINGS)
+
+
+# Two buttons and a picker of a window of their own, over the shell; `behind` stands under them.
+func _window(frame: PhoneFrame) -> Control:
+	var canvas := CanvasLayer.new()
+	canvas.layer = 90
+	var behind := Button.new()
+	behind.name = "Behind"
+	behind.position = Vector2(100.0, 96.0)
+	behind.size = Vector2(80.0, 40.0)
+	canvas.add_child(behind)
+	var window := Panel.new()
+	window.position = Vector2(100.0, 50.0)
+	window.size = Vector2(200.0, 200.0)
+	canvas.add_child(window)
+	for i: int in 2:
+		var button := Button.new()
+		button.name = "Row%d" % i
+		button.position = Vector2(20.0, 20.0 + i * 24.0)
+		button.size = Vector2(80.0, 22.0)
+		button.toggle_mode = true
+		window.add_child(button)
+	var picker := OptionButton.new()
+	picker.name = "Picker"
+	picker.position = Vector2(20.0, 120.0)
+	picker.size = Vector2(80.0, 20.0)
+	for word: String in ["uno", "dos"]:
+		picker.add_item(word)
+	window.add_child(picker)
+	frame.view.add_child(canvas)
+	return window
+
+
+func test_a_tap_goes_to_what_is_seen_there_and_not_past_it() -> void:
+	var frame := _frame()
+	var window := _window(frame)
+	await _frames(2)
+	var rows: Array[Button] = [window.get_node("Row0") as Button, window.get_node("Row1") as Button]
+	var under: Vector2 = Vector2(150.0, rows[1].get_global_rect().end.y + 4.0)
+	assert_true((window.get_parent().get_node("Behind") as Button).get_global_rect().has_point(under))
+	assert_true(rows[1].get_global_rect().has_point(frame._aimed(under)), "a button that the window covers takes nothing")
+	rows[0].disabled = true
+	await _tap(frame, rows[0])
+	await _tap_at(frame, rows[0].get_global_rect().end - Vector2(20.0, 2.0))
+	assert_false(rows[1].button_pressed, "one that cannot be pressed now does not pass its tap on")
+	# A fingertip lands on the last row of pixels of one and lifts on the next.
+	rows[0].disabled = false
+	var low: Vector2 = rows[0].get_global_rect().end - Vector2(40.0, 1.0)
+	var glass := func(at: Vector2) -> Vector2: return frame.picture.position + at * frame.fit.scale
+	get_window().push_input(_touch_event(glass.call(low), true), true)
+	await _frames(1)
+	get_window().push_input(_touch_event(glass.call(low + Vector2(0.0, 5.0)), false), true)
+	await _frames(1)
+	assert_eq([rows[0].button_pressed, rows[1].button_pressed], [true, false])
+	# And one that slides far away chose nothing.
+	get_window().push_input(_touch_event(glass.call(low), true), true)
+	await _frames(1)
+	get_window().push_input(_touch_event(glass.call(low + Vector2(150.0, 0.0)), false), true)
+	await _frames(1)
+	assert_true(rows[0].button_pressed)
+
+
+func test_a_tap_beside_an_open_list_only_closes_it() -> void:
+	var frame := _frame()
+	var window := _window(frame)
+	await _frames(2)
+	var picker := window.get_node("Picker") as OptionButton
+	var row := window.get_node("Row0") as Button
+	await _tap(frame, picker)
+	assert_true(picker.get_popup().visible)
+	await _tap(frame, row)
+	assert_false(picker.get_popup().visible)
+	assert_false(row.button_pressed)
+	await _tap(frame, row)
+	assert_true(row.button_pressed)
+	await _tap(frame, picker)
+	var list: PopupMenu = picker.get_popup()
+	await _tap_at(frame, Vector2(list.position) + Vector2(20.0, list.size.y * 0.75))
+	assert_eq(picker.selected, 1)
+	assert_false(list.visible)
+
+
+func test_the_phone_turned_round_moves_the_buttons_off_the_camera() -> void:
+	var frame := _frame()
+	frame.safe_area = func() -> Rect2: return Rect2(128.0, 0.0, 2272.0, 1080.0)
+	await wait_seconds(PhoneFrame.SAFE_S + 0.2)
+	assert_almost_eq(frame.fit.inset_left, 128.0 / 3.0, 0.01)
+	frame.safe_area = func() -> Rect2: return Rect2(0.0, 0.0, 2272.0, 1080.0)
+	await wait_seconds(PhoneFrame.SAFE_S + 0.2)
+	assert_eq(frame.fit.inset_left, 0.0)
+	var hand: TouchButton = frame.controls.button(&"hand")
+	assert_lte(hand.center.x + hand.radius, 2272.0 / 3.0)
 
 
 func test_a_finger_drags_a_list_and_a_finger_taken_away_chooses_nothing() -> void:
@@ -392,6 +626,46 @@ func test_only_a_copy_to_try_says_how_fast_it_goes() -> void:
 	assert_eq(speed.trouble(), "1: b.gd:12 it broke")
 
 
+func _back() -> InputEventAction:
+	var back := InputEventAction.new()
+	back.action = &"ui_cancel"
+	back.pressed = true
+	return back
+
+
+func test_back_leaves_the_lobby_and_the_summary_only_on_a_phone() -> void:
+	for phone: bool in [false, true]:
+		TouchNames.on = phone
+		var lobby := (load("res://scenes/shell/lobby_screen.tscn") as PackedScene).instantiate() as LobbyScreen
+		add_child_autofree(lobby)
+		watch_signals(lobby)
+		lobby._unhandled_input(_back())
+		assert_signal_emit_count(lobby, "back_requested", 1 if phone else 0)
+		var summary := (load("res://scenes/shell/summary_screen.tscn") as PackedScene).instantiate() as SummaryScreen
+		var now: Array[float] = [0.0]
+		summary.clock = func() -> float: return now[0]
+		add_child_autofree(summary)
+		watch_signals(summary)
+		summary._unhandled_input(_back())
+		assert_signal_emit_count(summary, "home_requested", 0, "not while the last press of the run may still come")
+		now[0] = SummaryScreen.ACCEPT_DELAY_S + 0.1
+		summary._unhandled_input(_back())
+		assert_signal_emit_count(summary, "home_requested", 1 if phone else 0)
+
+
+func test_an_oficio_that_is_closed_does_not_ask_for_another_tap() -> void:
+	TouchNames.on = true
+	var oficio := (load("res://scenes/shell/oficio_screen.tscn") as PackedScene).instantiate() as OficioScreen
+	add_child_autofree(oficio)
+	oficio.ask(GameSettings.new(settings_path))
+	var open: Array[StringName] = oficio.ids.filter(func(id: StringName) -> bool: return not oficio.is_locked(id))
+	var closed: Array[StringName] = oficio.ids.filter(func(id: StringName) -> bool: return oficio.is_locked(id))
+	oficio._on_pressed(open[0])
+	assert_eq(oficio.heading.text, Habla.t(OficioScreen.AGAIN_HEADING))
+	oficio._on_pressed(closed[0])
+	assert_eq(oficio.heading.text, oficio.heading_text)
+
+
 func test_ajustes_and_controles_leave_out_what_a_phone_has_not() -> void:
 	TouchNames.on = true
 	var screen := (load("res://scenes/shell/settings_screen.tscn") as PackedScene).instantiate() as SettingsScreen
@@ -401,6 +675,9 @@ func test_ajustes_and_controles_leave_out_what_a_phone_has_not() -> void:
 		assert_false(row.visible)
 	screen.hide_name()
 	assert_true(screen.comfort_button.has_focus())
+	var comfort := (load("res://scenes/shell/comfort_screen.tscn") as PackedScene).instantiate() as ComfortScreen
+	add_child_autofree(comfort)
+	assert_false(comfort.pace_box.visible, "the glass has its own way to crouch and run")
 	var card := (load("res://scenes/shell/controls_card.tscn") as PackedScene).instantiate() as ControlsCard
 	add_child_autofree(card)
 	card.offer_keys(GameSettings.new(settings_path))

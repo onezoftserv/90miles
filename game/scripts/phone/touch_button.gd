@@ -3,18 +3,10 @@ extends RefCounted
 ## con-los-dedos: one button drawn on the glass. It stands for one input of a gamepad, so the game hears
 ## the same thing as from a gamepad's button, and it goes by its picture wherever a key is named.
 
-enum Hold {
-	## Down while the finger is.
-	FINGER,
-	## Down from one tap to the next: a crouch that needs no thumb.
-	STAYS,
-}
-
 var id: StringName
 ## The gamepad's button, or JOY_BUTTON_INVALID for one of its triggers (`axis`).
 var button: JoyButton = JOY_BUTTON_INVALID
 var axis: JoyAxis = JOY_AXIS_INVALID
-var hold: Hold = Hold.FINGER
 ## In units (PhoneFit).
 var center: Vector2 = Vector2.ZERO
 var radius: float = 20.0
@@ -22,6 +14,8 @@ var shown: bool = true
 ## It would do something now; drawn dim otherwise, and it can be pressed all the same.
 var useful: bool = true
 var down: bool = false
+## What it began goes on with no finger on it (a crouch): drawn as if it were down.
+var lit: bool = false
 ## The frame it went down in, and whether it only waits to have been down long enough (TouchControls).
 var since: int = 0
 var leaving: bool = false
@@ -36,11 +30,10 @@ static func of_button(called: StringName, joy: JoyButton) -> TouchButton:
 	return made
 
 
-static func of_trigger(called: StringName, joy: JoyAxis, kept: Hold = Hold.FINGER) -> TouchButton:
+static func of_trigger(called: StringName, joy: JoyAxis) -> TouchButton:
 	var made := TouchButton.new()
 	made.id = called
 	made.axis = joy
-	made.hold = kept
 	return made
 
 

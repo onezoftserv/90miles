@@ -40,6 +40,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+*.keystore
+*.jks
+*.p12
 
 # Claude Code local state
 .claude/worktrees/

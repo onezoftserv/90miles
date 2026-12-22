@@ -59,6 +59,8 @@ class Versions(unittest.TestCase):
             git("switch", "-c", "other")
             git("commit", "--allow-empty", "-m", "off main")
             self.assertRegex(build.commit_version("HEAD", root)[0], r"^0\.1\.4-[0-9a-f]{7}$")
+            # A phone with a copy of the branch takes the first copy of main that has it.
+            self.assertEqual([build.android_code("main~1", root), build.android_code("main", root), build.android_code("other", root)], [2, 3, 3])
             git("clone", "--depth=1", root.as_uri(), "two", cwd=Path(held))
             with self.assertRaisesRegex(build.BuildError, "unshallow"):
                 build.commit_version("HEAD", Path(held) / "two")
@@ -99,13 +101,13 @@ class Android(unittest.TestCase):
         self.presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
 
     def test_the_preset_takes_the_version_the_machine_and_the_trial(self):
-        done = build.android_presets(self.presets, "0.1.863-1a2b3c4", "x86_64", True)
+        done = build.android_presets(self.presets, "0.1.863-1a2b3c4", 860, "x86_64", True)
         before, mine = done.split('name="Android"')
         self.assertEqual(before, self.presets.split('name="Android"')[0], "the other presets are left alone")
-        for line in ('version/code=863', 'version/name="0.1.863-1a2b3c4"', "architectures/x86_64=true", "architectures/arm64-v8a=false",
+        for line in ('version/code=860', 'version/name="0.1.863-1a2b3c4"', "architectures/x86_64=true", "architectures/arm64-v8a=false",
                      f'custom_features="{build.TRIAL_FEATURE}"'):
             self.assertIn(f"\n{line}\n", mine)
-        phone = build.android_presets(done, "0.1.863", "arm64-v8a", False)
+        phone = build.android_presets(done, "0.1.863", 863, "arm64-v8a", False)
         self.assertIn("\narchitectures/arm64-v8a=true\n", phone)
         self.assertIn("\narchitectures/x86_64=false\n", phone)
 
@@ -130,6 +132,12 @@ class Android(unittest.TestCase):
         self.assertEqual(build.export_mode("android", False), "--export-release")
         self.assertEqual(build.export_mode("android", True), "--export-debug")
         self.assertEqual(build.export_mode("android-emulator", False), "--export-debug")
+
+    def test_a_copys_name_says_what_it_is_and_the_workflow_finds_its_own(self):
+        self.assertEqual(build.android_name("0.1.9", "android", False, False), "90-millas-0.1.9-android.apk")
+        self.assertEqual(build.android_name("0.1.9", "android", True, True), "90-millas-0.1.9-android-trial-debug.apk")
+        self.assertEqual(build.android_name("0.1.9", "android-emulator", True, True), "90-millas-0.1.9-android-emulator.apk")
+        self.assertIn("build/*-android-emulator.apk", ANDROID.read_text(encoding="utf-8"))
 
     def test_the_emulators_keyboard_is_found(self):
         state = ("""INPUT MANAGER (dumpsys input)
@@ -160,11 +168,15 @@ Input Reader State:
     def test_no_key_is_in_the_repository(self):
         kept = subprocess.run(["git", "ls-files", "*.keystore", "*.jks", "*.p12"], cwd=ROOT, capture_output=True, check=True)
         self.assertEqual(kept.stdout, b"")
+        for name in ("mine.keystore", "mine.jks", "mine.p12"):
+            self.assertEqual(subprocess.run(["git", "check-ignore", "-q", name], cwd=ROOT, check=False).returncode, 0, name)
 
     def test_the_check_reads_the_screen_and_finds_the_points(self):
-        log = ("I/godot: PHONE TITLE MENU · 60 fps · 17.1 ms · 100% · 90 MB · (2400.0, 1080.0)\n"
-               "I/godot: PHONE RUN PLAY · 58 fps · 39.0 ms · 98% · 120 MB · (2400.0, 1080.0)\n")
-        self.assertEqual(check_android.last_screen(log), ("RUN", "PLAY"))
+        log = ("I/godot: PHONE TITLE MENU · Balsero @ 0 · 60 fps · 17.1 ms · 100% · 90 MB · (2400.0, 1080.0)\n"
+               "I/godot: PHONE RUN PLAY · La Niña · 2 @ -31 · 58 fps · 39.0 ms · 98% · 120 MB · (2400.0, 1080.0)\n")
+        self.assertEqual(check_android.last_screen(log), check_android.Screen("RUN", "PLAY", "La Niña · 2", -31, 2400, 1080))
+        frame = (ROOT / "game/scenes/phone/phone_frame.gd").read_text(encoding="utf-8")
+        self.assertIn('print("PHONE %s · %s @ %d · %s · %s"', frame)
         self.assertIsNone(check_android.last_screen(""))
         self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))
         self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
@@ -223,6 +235,13 @@ class Workflow(unittest.TestCase):
     def test_actions_are_pinned_by_commit(self):
         for action in re.findall(r"uses: (\S+)", self.build + self.android):
             self.assertRegex(action, r"@[0-9a-f]{40}$")
+
+    def test_the_phone_is_played_when_what_only_it_uses_changes(self):
+        for path in re.findall(r'^      - "([^"]+)"$', self.android, re.M):
+            self.assertTrue(list(ROOT.glob(path)), f"{path} names nothing")
+        used = [*ROOT.glob("game/**/touch_*.png"), *ROOT.glob("game/assets/fonts/touch_*"), *ROOT.glob("game/**/phone/*")]
+        named = {file for path in re.findall(r'^      - "([^"]+)"$', self.android, re.M) for file in [*ROOT.glob(path), *ROOT.glob(f"{path}/*")]}
+        self.assertEqual([file for file in used if "/tests/" not in file.as_posix() and ".godot" not in file.as_posix() and file not in named], [])
 
 
 if __name__ == "__main__":

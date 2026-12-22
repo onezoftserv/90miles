@@ -12,10 +12,13 @@ on:
       - ".github/workflows/android.yml"
       - "game/scenes/phone/**"
       - "game/scripts/phone/**"
+      - "game/assets/art/touch/**"
+      - "game/assets/fonts/touch_symbols*"
       - "game/export_presets.cfg"
       - "tools/build/build.py"
       - "tools/build/check_android.py"
       - "tools/build/log_pictures.py"
+      - "tools/build/pictures-requirements.txt"
 
 permissions:
   contents: read
@@ -113,11 +116,13 @@ jobs:
       # A cloud session cannot fetch an artifact: it reads them here (tools/build/log_pictures.py).
       - name: Print the pictures, small
         if: always()
+        # The play above says whether it passes; this only shows it.
+        continue-on-error: true
         run: |
-          pip install -q pillow
-          python3 tools/build/log_pictures.py write build/check-android
           head -40 build/check-android/memory.txt || true
           grep -E " (E|W|F)/(godot|AndroidRuntime|DEBUG|libc)" build/check-android/log.txt | head -60 || true
+          pip install -q --require-hashes --only-binary :all: -r tools/build/pictures-requirements.txt
+          python3 tools/build/log_pictures.py write build/check-android
 
       - name: Keep the pictures and the log
         if: always()

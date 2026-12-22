@@ -17,3 +17,4 @@ closes: Touch controls
 - [ ] Speed on a real phone: a mid-range one should hold 30 pictures a second alone but perhaps not 60, and not four players it hosts; measure one, then choose 30 or 60, and draw looks and sounds off the screen less often there
 - [ ] The waits a phone makes long: the engine's bare first picture, "Seguir" making the island on the title's own thread, and the first time night, fog or the blur is drawn
 - [ ] The first store copy: a key of its own, the page's texts and pictures, the questions on age and data, the closed test Google asks of a personal account, and free or paid (people in Cuba can download free apps only)
+- [ ] On a computer's gamepad with "Agacharse y correr con un toque", the B that closes the map or the libreta also crouches the player: a note's B does not (`InputLabels.closes`)

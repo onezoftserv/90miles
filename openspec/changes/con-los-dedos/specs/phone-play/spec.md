@@ -12,7 +12,7 @@ On a phone the program SHALL start in a frame that holds the same shell a comput
 - **THEN** the shell is the main scene, and prompts and keys are the ones they were
 
 ### Requirement: Two thumbs play a run
-The controls SHALL be a stick and buttons that stand for the gamepad's inputs. The stick SHALL walk, and run when pushed well past its ring. A tap on the crouch button SHALL last until the next. Only the buttons that mean something SHALL be on the glass: the whole set in play; the hand, the arrows a window reads and back while one is open; back alone in a menu. A tap SHALL count however short it is. The words on screen SHALL name a button by the picture on it.
+The controls SHALL be a stick and buttons that stand for the gamepad's inputs. The stick SHALL walk, and run when pushed well past its ring. Both SHALL be in reach of a thumb in every direction from where the stick rests. A tap on the crouch button SHALL last until the next, whatever opens and closes between them. A tap SHALL count however short it is.
 
 #### Scenario: Alone
 - **GIVEN** exactly 1 player on a phone, with no network
@@ -23,19 +23,31 @@ The controls SHALL be a stick and buttons that stand for the gamepad's inputs. T
 - **WHEN** one thumb walks and the other taps a slot
 - **THEN** the slot is picked and the player goes on walking
 
+#### Scenario: Hidden and looking at the map
+- **GIVEN** a player who tapped crouch
+- **WHEN** they open and close the map, a note or the menu
+- **THEN** they are still crouched
+
+#### Scenario: The phone turned round
+- **WHEN** the phone is turned so that its camera hole is at the other side
+- **THEN** within a second no button is under the hole
+
+### Requirement: Only the buttons that mean something
+The glass SHALL show the whole set in play; the hand, the arrows a window reads and back while one is open; back alone in a menu, and not where there is nothing to go back to. The words on screen SHALL name a button by the picture on it.
+
 #### Scenario: What a button would do
 - **WHEN** nothing is in reach of the hand
 - **THEN** its button is dim, and pressing it does what the same button does on a gamepad
 
 ### Requirement: Fingers press the game's own screens
-A finger that lands on no control SHALL act as a pointer on the picture, and a tap up to 14 of the picture's pixels beside a button SHALL press it. Choosing an oficio or a recipe SHALL take two taps, the first of which shows it. The phone's keyboard SHALL come only when a text field is tapped.
+A finger that lands on no control SHALL act as a pointer on the picture, and a tap up to 14 of the picture's pixels beside a button SHALL press it. A button that cannot be pressed now SHALL take the taps on it and do nothing, and one that a window covers SHALL take none. A tap beside an open list SHALL only close it. Choosing an oficio or a recipe SHALL take two taps, the first of which shows it. The phone's keyboard SHALL come only when a text field is tapped.
 
 #### Scenario: Reading before choosing
 - **WHEN** a player taps an oficio that is not the one they have
 - **THEN** its story shows and the heading says to tap again, and only the second tap starts the run
 
 ### Requirement: The phone's own habits
-The phone's back SHALL close what is open and, in play, open the run's menu; it SHALL NOT end the program. When the app is left, every held control SHALL be let go, a run played alone SHALL be paused, and the run SHALL be written so it can be gone on with if the phone ends the program.
+The phone's back SHALL close what is open, leave a lobby or a summary as its own button does and, in play, open the run's menu; it SHALL NOT end the program. Alone, that menu SHALL stop the run as on a computer. When the app is left, every held control SHALL be let go, a run played alone SHALL be paused, and the run SHALL be written so it can be gone on with if the phone ends the program.
 
 #### Scenario: A call in the middle of a run
 - **GIVEN** exactly 1 player in a run with a thumb on the stick

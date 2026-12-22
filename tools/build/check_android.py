@@ -4,9 +4,9 @@
     python3 -I tools/build/check_android.py --emulator build/90-millas-0.1.900-android-emulator.apk
 
 Installs it over nothing, then plays its first minute with fingers: the name window, a run, the stick, the
-phone's back, leaving the app and coming back, and starting again after the phone ended it. The copy must
-be a --trial one: it writes what is on screen in the phone's log ("PHONE RUN PLAY ..."), which is what this
-reads. Pictures of each step and the whole log go to build/check-android/. Everything the app kept on
+phone's back, leaving the app and coming back, and going on with the run after the phone ended it. The copy
+must be a --trial one: it writes what is on screen, the player's name and how far east they stand in the
+phone's log ("PHONE RUN PLAY · Yunior @ 312 ..."), which is what this reads. Pictures of each step and the whole log go to build/check-android/. Everything the app kept on
 that phone is erased first, so never point it at a phone somebody plays on.
 
 Standard library only, with adb on the PATH (or in ANDROID_HOME).
@@ -18,24 +18,44 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/check-android"
 PACKAGE = "io.github.onezoftserv.noventamillas"
 PICTURE = (640, 360)
-# Points of the 640x360 picture: the title's first button, the name window's field, an oficio, play.
+# Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
+# with, the name window's field and its button, an oficio.
 SOLO = (160, 178)
+GO_ON = (160, 156)
 NAME = (320, 179)
 NAME_DONE = (320, 200)
 OFICIO = (176, 133)
-SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
+WHO = "Yunior"
+# In units from the glass's left and bottom edges: clear of a camera hole, and pushed too little to run.
+STICK = (110, 60)
+PUSH = 38
+# This much further east, in the picture's pixels, is a walk.
+WALKED = 12
+SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (.*?) @ (-?\d+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
 BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
 
 
 class CheckError(Exception):
     pass
+
+
+class Screen(NamedTuple):
+    """What a line of the trial copy says."""
+    flow: str
+    mode: str
+    name: str
+    x: int
+    width: int
+    height: int
 
 
 def picture_scale(width: int, height: int) -> int:
@@ -49,10 +69,13 @@ def on_glass(point: tuple[int, int], width: int, height: int) -> tuple[int, int]
     return ((width - PICTURE[0] * scale) // 2 + point[0] * scale, (height - PICTURE[1] * scale) // 2 + point[1] * scale)
 
 
-def last_screen(log: str) -> tuple[str, str] | None:
-    """(flow, mode) of the last line the trial copy wrote."""
+def last_screen(log: str) -> Screen | None:
+    """The last line the trial copy wrote."""
     found = SCREEN_LINE.findall(log)
-    return (found[-1][0], found[-1][1]) if found else None
+    if not found:
+        return None
+    flow, mode, name, x, *_speed, width, height = found[-1]
+    return Screen(flow, mode, name, int(x), int(width), int(height))
 
 
 def errors_in(log: str) -> list[str]:
@@ -133,13 +156,17 @@ class Phone:
             time.sleep(1.0)
         return True
 
-    def until(self, flow: str, mode: str, what: str, seconds: float) -> None:
+    def until(self, flow: str, mode: str, what: str, seconds: float) -> Screen:
         """Waits for the log to say that `flow mode` is on screen."""
+        return self.until_true(lambda now: (now.flow, now.mode) == (flow, mode), what, seconds)
+
+    def until_true(self, wanted: Callable[[Screen], bool], what: str, seconds: float) -> Screen:
         end = time.monotonic() + seconds
         while time.monotonic() < end:
-            if last_screen(self.log()) == (flow, mode):
+            now = last_screen(self.log())
+            if now is not None and wanted(now):
                 print(f"PHONE CHECK {what}", flush=True)
-                return
+                return now
             time.sleep(1.0)
         self.shot("stuck")
         raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
@@ -157,10 +184,9 @@ def play(phone: Phone, apk: Path) -> list[str]:
     phone.run("logcat", "-c")
     begun = time.monotonic()
     phone.start()
-    phone.until("TITLE", "MENU", "the title shows", 120)
+    shown = phone.until("TITLE", "MENU", "the title shows", 120)
     print(f"PHONE CHECK the title took {time.monotonic() - begun:.0f} s", flush=True)
-    size = SCREEN_LINE.findall(phone.log())[-1]
-    phone.width, phone.height = int(size[6]), int(size[7])
+    phone.width, phone.height = shown.width, shown.height
     if phone.width < phone.height:
         raise CheckError(f"the game stands upright: {phone.width}x{phone.height}")
     time.sleep(3.0)
@@ -169,12 +195,13 @@ def play(phone: Phone, apk: Path) -> list[str]:
     if phone.keyboard(20.0):
         time.sleep(2.0)
         phone.shot("keyboard")
-        phone.shell("input", "text", "Yunior")
+        phone.shell("input", "text", WHO)
         phone.shell("input", "keyevent", "66")
         time.sleep(3.0)
         phone.shot("named")
         if phone.keyboard(0.0):
             wrong.append("the keyboard stays after the name is given")
+        phone.until_true(lambda now: now.name == WHO, "the name is the one written", 10)
     else:
         phone.shot("no_keyboard")
         wrong.append("a tap on the name brings no keyboard: " + phone.shell("am", "get-config").splitlines()[0])
@@ -186,15 +213,15 @@ def play(phone: Phone, apk: Path) -> list[str]:
     phone.tap(OFICIO)
     phone.until("RUN", "PLAY", "a run starts by fingers", 90)
     time.sleep(4.0)
+    stood = phone.until("RUN", "PLAY", "the player stands on the island", 10)
     phone.shot("run")
     scale = picture_scale(phone.width, phone.height)
-    left = max(0, (phone.width - PICTURE[0] * scale) // 2 - 80 * scale)
-    x, y = left + 60 * scale, phone.height - 60 * scale
+    x, y = STICK[0] * scale, phone.height - STICK[1] * scale
     phone.finger("DOWN", x, y)
-    phone.finger("MOVE", x + 30 * scale, y)
-    time.sleep(2.0)
+    phone.finger("MOVE", x + PUSH * scale, y)
+    phone.until_true(lambda now: now.x >= stood.x + WALKED, "a thumb on the stick walks east", 30)
     phone.shot("walking")
-    phone.finger("UP", x + 30 * scale, y)
+    phone.finger("UP", x + PUSH * scale, y)
     phone.shell("input", "keyevent", KEY_BACK)
     phone.until("RUN", "MENU", "the phone's back opens the menu", 20)
     phone.shot("menu")
@@ -219,6 +246,11 @@ def play(phone: Phone, apk: Path) -> list[str]:
     phone.until("TITLE", "MENU", "it starts again after the phone ended it", 90)
     time.sleep(3.0)
     phone.shot("title_again")
+    phone.tap(GO_ON)
+    on = phone.until("RUN", "PLAY", "and the run that was left goes on", 90)
+    if abs(on.x - stood.x) > 200:
+        wrong.append(f"the run goes on far from where it was: {on.x} and not about {stood.x}")
+    phone.shot("gone_on")
     return wrong
 
 

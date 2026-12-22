@@ -22,6 +22,8 @@ const ICON_PX: float = 16.0
 const STICK_RADIUS: float = 34.0
 const STICK_DEAD: float = 7.0
 const RUN_AT: float = 46.0
+## A thumb this near the glass's edge is as far as it goes.
+const THUMB_EDGE: float = 6.0
 const KNOB_RADIUS: float = 15.0
 ## The finger may start the stick anywhere this far into the picture and below this share of the height.
 const STICK_REACH: float = 148.0
@@ -74,7 +76,7 @@ func _ready() -> void:
 		TouchButton.of_button(&"hand", JOY_BUTTON_A),
 		TouchButton.of_button(&"use", JOY_BUTTON_X),
 		TouchButton.of_trigger(&"attack", JOY_AXIS_TRIGGER_RIGHT),
-		TouchButton.of_trigger(&"crouch", JOY_AXIS_TRIGGER_LEFT, TouchButton.Hold.STAYS),
+		TouchButton.of_trigger(&"crouch", JOY_AXIS_TRIGGER_LEFT),
 		TouchButton.of_button(&"give", JOY_BUTTON_Y),
 		TouchButton.of_button(&"map", JOY_BUTTON_BACK),
 		TouchButton.of_button(&"rest", JOY_BUTTON_RIGHT_STICK),
@@ -164,11 +166,12 @@ func _mode_now() -> Mode:
 		return Mode.MENU
 	if not shell.hud.input_open():
 		return Mode.MENU
-	var body := _body()
-	return Mode.WINDOW if shell.hud.list_open or (body != null and body.hud_holds_interact) else Mode.PLAY
+	var player := body()
+	return Mode.WINDOW if shell.hud.list_open or (player != null and player.hud_holds_interact) else Mode.PLAY
 
 
-func _body() -> PlayerBody:
+## This phone's own player, or null outside a run.
+func body() -> PlayerBody:
 	return shell.hud.strip.body if is_instance_valid(shell) and is_instance_valid(shell.hud) and is_instance_valid(shell.hud.strip.body) else null
 
 
@@ -176,7 +179,7 @@ func _body() -> PlayerBody:
 func set_mode(to: Mode) -> void:
 	mode = to
 	var party: bool = is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.wheel != null
-	var away: bool = is_instance_valid(shell) and shell.flow != GameShell.Flow.TITLE
+	var away: bool = is_instance_valid(shell) and shell.flow != GameShell.Flow.TITLE and not _ending_shown()
 	var watching: bool = mode == Mode.PLAY and is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.spectate.active()
 	if watching != _watching:
 		_watching = watching
@@ -200,8 +203,13 @@ func set_mode(to: Mode) -> void:
 				made.shown = mode == Mode.PLAY
 		if not made.shown and made.down and not made.leaving:
 			_let_go(made)
-	if mode != Mode.PLAY:
-		_drop_stick()
+	_steer()
+
+
+# The pages of an ending turn with a tap; there is nothing to go back to.
+func _ending_shown() -> bool:
+	var summary := shell.screen as SummaryScreen
+	return summary != null and summary.ending != null
 
 
 # The one window where left and right mean something.
@@ -214,15 +222,16 @@ func _sky_open() -> bool:
 
 # The hand and the bag are bright when they would do something.
 func _read_use() -> void:
+	var player := body()
+	_by_id[&"crouch"].lit = player != null and player.player_input.keeps_crouch()
 	if mode != Mode.PLAY:
 		_by_id[&"hand"].useful = true
 		return
 	var hud: RunHud = shell.hud
 	_by_id[&"hand"].useful = is_instance_valid(hud.prompt.target) or (hud.scene_panel != null and hud.scene_panel.visible)
-	var body := _body()
 	var carries: bool = false
-	if body != null and hud.strip.selected < body.inventory.slots.size():
-		carries = not body.inventory.slots[hud.strip.selected].is_empty()
+	if player != null and hud.strip.selected < player.inventory.slots.size():
+		carries = not player.inventory.slots[hud.strip.selected].is_empty()
 	for id: StringName in [&"use", &"give", &"card"]:
 		_by_id[id].useful = carries
 
@@ -235,11 +244,9 @@ func press(finger: int, at: Vector2) -> bool:
 	if hit != null:
 		if hit.leaving:
 			_let_go(hit)
-		if hit.hold == TouchButton.Hold.STAYS and hit.down:
-			_let_go(hit)
-		else:
-			hit.finger = finger
-			_push(hit)
+		hit.finger = finger
+		_push(hit)
+		if hit.id == &"chat":
 			_wheel_from = at
 		return true
 	if mode == Mode.PLAY and _on_prompt(at):
@@ -284,8 +291,7 @@ func release(finger: int) -> bool:
 	for made: TouchButton in buttons:
 		if made.finger == finger:
 			made.finger = -1
-			if made.hold == TouchButton.Hold.FINGER:
-				_let_go_soon(made)
+			_let_go_soon(made)
 			return true
 	return false
 
@@ -334,6 +340,9 @@ func _on_prompt(at: Vector2) -> bool:
 func _push(made: TouchButton) -> void:
 	made.down = true
 	made.since = Engine.get_process_frames()
+	if made.id == &"back":
+		# A gamepad's B is also its crouch: here it only ever closes, the map and the libreta too.
+		PlayerInput.take(made.event(true))
 	send.call(made.event(true))
 
 
@@ -355,17 +364,29 @@ func _let_go(made: TouchButton) -> void:
 		_aim_wheel.call_deferred(Vector2.ZERO)
 
 
+# The stick as the thumb has it now. Under a window or a menu it moves nobody, and a thumb still on it when
+# that closes walks on.
 func _steer() -> void:
-	var pull: Vector2 = _stick_to - _stick_at
+	var pull: Vector2 = _stick_to - _stick_at if _stick_finger >= 0 and mode == Mode.PLAY else Vector2.ZERO
 	var far: float = pull.length()
 	_set_stick(pull / far if far >= STICK_DEAD else Vector2.ZERO)
-	_set_running(far >= RUN_AT)
+	_set_running(far >= STICK_DEAD and far >= run_at(pull / far))
+
+
+## How far from the stick's middle the thumb runs, going `way`: past the ring, or nearer where the glass
+## ends before that.
+func run_at(way: Vector2) -> float:
+	var room: float = INF
+	if way.x < 0.0:
+		room = _stick_at.x / -way.x
+	if way.y > 0.0:
+		room = minf(room, (fit.size().y - _stick_at.y) / way.y)
+	return minf(RUN_AT, room - THUMB_EDGE)
 
 
 func _drop_stick() -> void:
 	_stick_finger = -1
-	_set_stick(Vector2.ZERO)
-	_set_running(false)
+	_steer()
 
 
 func _set_stick(to: Vector2) -> void:
@@ -424,12 +445,13 @@ func _draw_stick(px: float) -> void:
 
 
 func _draw_button(made: TouchButton, px: float) -> void:
-	var fade: float = 1.0 if made.useful or made.down else DIM
-	draw_circle(made.center * px, made.radius * px, DISC_DOWN if made.down else Color(DISC, DISC.a * fade), true, -1.0, true)
-	draw_circle(made.center * px, made.radius * px, HudStyle.SUN if made.down else Color(RIM, RIM.a * fade), false, RIM_WIDTH * px, true)
+	var bright: bool = made.down or made.lit
+	var fade: float = 1.0 if made.useful or bright else DIM
+	draw_circle(made.center * px, made.radius * px, DISC_DOWN if bright else Color(DISC, DISC.a * fade), true, -1.0, true)
+	draw_circle(made.center * px, made.radius * px, HudStyle.SUN if bright else Color(RIM, RIM.a * fade), false, RIM_WIDTH * px, true)
 	# Whole screen pixels for each of the picture's, so it stays sharp at any size of button.
 	var dot: float = maxf(1.0, roundf(made.radius * px / 13.0))
 	var side: float = dot * ICON_PX
 	var from: Vector2 = (made.center * px - Vector2(side, side) / 2.0).round()
 	var cell := Rect2(TouchNames.PICTURES.find(made.id) * ICON_PX, 0.0, ICON_PX, ICON_PX)
-	draw_texture_rect_region(icons, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if made.down else Color(1.0, 1.0, 1.0, fade))
+	draw_texture_rect_region(icons, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if bright else Color(1.0, 1.0, 1.0, fade))
