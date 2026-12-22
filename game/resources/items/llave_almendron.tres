@@ -19,6 +19,7 @@ tags = Array[int]([7])
 modifiers = Array[ExtResource("3_mod")]([SubResource("Resource_mod0")])
 unlock = 9
 unlock_count = 1
+try_from_island = 4
 unlock_hint_es = "Llega al otro lado."
 unlock_hint_en = "Reach the other side."
 effect_es = "Construyes un 20% más rápido."

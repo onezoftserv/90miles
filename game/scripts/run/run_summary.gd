@@ -37,6 +37,10 @@ var album_total: int = 0
 ## counted, as in a summary made by hand).
 var experiencia_before: int = -1
 var experiencia_after: int = -1
+## una-meta-a-tu-alcance: some run of this peer's install has landed, this one included; and whether this
+## peer sailed on someone else's boat, whose level the run plays.
+var has_landed: bool = false
+var guest: bool = false
 ## el-premio-en-la-mano: what this run won for this peer's install, in the order it shows: an ending read
 ## for the first time, backgrounds, keepsakes, hairs and hats, plants and recipes learned for good, and the
 ## islands and people met for the first time.

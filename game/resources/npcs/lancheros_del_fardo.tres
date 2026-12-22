@@ -21,3 +21,5 @@ max_per_run = 0
 id = &"lancheros_del_fardo"
 name_es = "Los del fardo"
 name_en = "The bale's owners"
+talk_sound_id = &"habla_saxo"
+talk_pitch = 0.67

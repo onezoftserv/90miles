@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shell/report_screen.gd" id="1_report"]
+
+[node name="ReportScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_report")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.4)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 72.0
+offset_top = 16.0
+offset_right = 568.0
+offset_bottom = 344.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"PanelHeading"
+text = "Contar un fallo"
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+text = "Con esto podemos arreglarlo. El juego no manda nada: lo mandas tú. No lleva tu nombre ni tu dirección."
+autowrap_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"PaperInset"
+horizontal_scroll_mode = 0
+
+[node name="Text" type="Label" parent="Panel/Rows/Scroll"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CreditsLabel"
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Copy" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Copiar"
+
+[node name="Save" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Guardar en un archivo"
+
+[node name="Back" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Volver"

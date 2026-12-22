@@ -6,25 +6,27 @@
 [ext_resource type="Script" path="res://scenes/art/village_house.gd" id="4_house"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/casa_pescador_azul.png" id="5_azul"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/casa_pescador_guano.png" id="6_guano"]
+[ext_resource type="Texture2D" path="res://assets/art/decals/portal_tablas.png" id="7_floor"]
 
 [node name="CasaPescador" type="Sprite2D" groups=["art_view"]]
 texture = ExtResource("1_casa")
 centered = false
-offset = Vector2(-24, -48)
+offset = Vector2(-40, -84)
 script = ExtResource("4_house")
 coats = Array[Texture2D]([ExtResource("5_azul"), ExtResource("1_casa"), ExtResource("6_guano")])
 
-[node name="ShadowWest" parent="." instance=ExtResource("2_shadow")]
+[node name="Shadow" parent="." instance=ExtResource("2_shadow")]
 show_behind_parent = true
-position = Vector2(-19, -1)
-size = 2
+position = Vector2(0, -2)
+size = 6
 
-[node name="ShadowEast" parent="." instance=ExtResource("2_shadow")]
-show_behind_parent = true
-position = Vector2(18, -1)
-size = 2
+[node name="Portal" type="Sprite2D" parent="." groups=["art_view"]]
+z_index = -12
+texture = ExtResource("7_floor")
+centered = false
+offset = Vector2(-24, 0)
 
 [node name="WindowLights" type="Node2D" parent="."]
 script = ExtResource("3_windows")
-panes = Array[Rect2i]([Rect2i(-6, -17, 2, 2), Rect2i(-3, -17, 2, 2), Rect2i(-6, -14, 2, 2), Rect2i(-3, -14, 2, 2)])
-pool_at = Vector2(-4, -7)
+panes = Array[Rect2i]([Rect2i(-11, -30, 4, 5), Rect2i(-6, -30, 4, 5), Rect2i(-11, -24, 4, 5), Rect2i(-6, -24, 4, 5)])
+pool_at = Vector2(-6, -10)

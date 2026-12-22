@@ -25,6 +25,8 @@ const LEVEL_LINE: String = "Experiencia %d de %d. %s"
 const EASING_LINE: String = "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más. La balsa pierde %d%% menos con cada golpe y %d%% menos al llegar."
 const EASING_ITEMS: String = "coco y madera +%d%%"
 const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
+## una-meta-a-tu-alcance: the same for the run summary, without the patrol and the fall.
+const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
 const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
 const ONE_LEVEL: String = "un nivel"
@@ -62,6 +64,8 @@ const ENDINGS_NOTE: String = "Has leído %d de %d. Los que faltan dicen cómo se
 const ENDINGS_ALL_NOTE: String = "Ya los leíste todos."
 const UNREAD_NAME: String = "¿?"
 const ENDING_READ: String = "Ya lo leíste."
+## una-meta-a-tu-alcance: the party landed and this player had died on the way.
+const LOG_LANDED_WITHOUT: String = "%d · Tu gente llegó, día %d"
 const LOG_LANDED_ONE_DAY: String = "%d · Llegaste en un día"
 ## A run named after its ending: "5 · Solo, día 4".
 const LOG_ENDING: String = "%d · %s, día %d"
@@ -109,7 +113,7 @@ func show_profile(shown: Perfil) -> void:
 	perfil = shown
 	AudioManager.play_sfx(PAGE_SOUND)
 	var tuning := Experiencia.tuning()
-	level.text = Habla.t(LEVEL_LINE) % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level)]
+	level.text = Habla.t(LEVEL_LINE) % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level, Habla.locale, shown.landings > 0)]
 	level.text += "\n" + easing_text(shown.experiencia_level)
 	record.text = Habla.t(RECORD_LINE) % [shown.runs, shown.landings, shown.best_mile, Journey.total_miles()] if shown.runs > 0 else RECORD_NONE
 	var album_total: int = AlbumKeeper.total_kinds()
@@ -237,12 +241,32 @@ static func easing_text(level: int) -> String:
 	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
 	if at <= 0:
 		return Habla.t(EASING_NONE) + " " + steps
+	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
+		_eased_hits(at), roundi((1.0 - Experiencia.raft_wear_factor(at, tuning)) * 100.0)] + " " + steps
+
+
+## una-meta-a-tu-alcance: what `level` eases, in one short line for the run summary; "" for none.
+static func short_easing_text(level: int) -> String:
+	var at: int = Experiencia.clamp_level(level, Experiencia.tuning())
+	return Habla.t(EASING_SHORT) % [_eased_drains(at), _eased_items(at), _eased_hits(at)] if at > 0 else ""
+
+
+# How much slower thirst and hunger are at level `at`, in per cent.
+static func _eased_drains(at: int) -> int:
+	return roundi((1.0 - Experiencia.drain_factor(at, Experiencia.tuning())) * 100.0)
+
+
+# How much less every hit takes off the raft at level `at`, in per cent.
+static func _eased_hits(at: int) -> int:
+	return roundi((1.0 - Experiencia.raft_hit_factor(at, Experiencia.tuning())) * 100.0)
+
+
+# "coco y madera +75%" at level `at`, or each apart when they differ.
+static func _eased_items(at: int) -> String:
+	var tuning := Experiencia.tuning()
 	var nuts: int = roundi(Experiencia.island_share(at, tuning.palm_item_id, tuning) * 100.0)
 	var wood: int = roundi(Experiencia.island_share(at, &"driftwood", tuning) * 100.0)
-	var items: String = Habla.t(EASING_ITEMS) % nuts if nuts == wood else Habla.t(EASING_ITEMS_APART) % [nuts, wood]
-	var drains: int = roundi((1.0 - Experiencia.drain_factor(at, tuning)) * 100.0)
-	return Habla.t(EASING_LINE) % [drains, items, roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
-		roundi((1.0 - Experiencia.raft_hit_factor(at, tuning)) * 100.0), roundi((1.0 - Experiencia.raft_wear_factor(at, tuning)) * 100.0)] + " " + steps
+	return Habla.t(EASING_ITEMS) % nuts if nuts == wood else Habla.t(EASING_ITEMS_APART) % [nuts, wood]
 
 
 static func _levels_text(count: int) -> String:
@@ -307,6 +331,8 @@ static func log_text(shown: Perfil) -> String:
 		var read: String = Finales.title(StringName(entry.get("ending", "")))
 		if not read.is_empty():
 			lines.append(Habla.t(LOG_ENDING) % [entry["number"], read, entry["days"]])
+		elif entry["landed"] and not (entry["end"] as String).is_empty():
+			lines.append(Habla.t(LOG_LANDED_WITHOUT) % [entry["number"], entry["days"]])
 		elif entry["landed"] and entry["days"] == 1:
 			lines.append(Habla.t(LOG_LANDED_ONE_DAY) % entry["number"])
 		elif entry["landed"]:

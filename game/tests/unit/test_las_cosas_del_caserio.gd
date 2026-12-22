@@ -50,9 +50,9 @@ func test_each_place_in_the_street_has_its_coat() -> void:
 	for place: int in house.coats.size():
 		house.take_place(place)
 		seen[house.texture.resource_path] = true
-		assert_eq(house.texture.get_size(), Vector2(48.0, 48.0), "on the same foot")
+		assert_eq(house.texture.get_size(), Vector2(80.0, 84.0), "on the same foot")
 		var windows := house.get_node(^"WindowLights") as WindowLights
-		assert_eq(windows.lit_pixels().size(), 16, "coat %d: its window lights whole" % place)
+		assert_eq(windows.lit_pixels().size(), 80, "coat %d: its window lights whole" % place)
 	assert_eq(seen.size(), 3, "three houses, three coats")
 	house.take_place(1)
 	assert_eq(house.texture.resource_path, ART_DIR + "casa_pescador.png", "the middle one is the one whose raft has pictures")

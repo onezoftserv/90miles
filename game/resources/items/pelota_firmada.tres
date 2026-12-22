@@ -34,6 +34,7 @@ tags = Array[int]([7])
 uses = Array[ExtResource("4_use")]([SubResource("Use_throw")])
 unlock = 8
 unlock_ref_ids = Array[StringName]([&"yusnavy"])
+try_from_island = 7
 unlock_hint_es = "Que Yusnavy llegue a tierra contigo."
 unlock_hint_en = "Get Yusnavy to land with you."
 effect_es = "Tírala: Ánimo +10 a to'l que esté cerca, una vez al día."

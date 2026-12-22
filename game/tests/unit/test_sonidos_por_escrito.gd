@@ -24,8 +24,9 @@ const UNWRITTEN: Array[StringName] = [
 	&"pickup", &"use_done", &"work_wood", &"work_sand", &"work_leaf", &"swing", &"hit_flesh", &"hit_shell", &"hit_fish",
 	&"creature_death", &"net_cut", &"munch", &"fire_light", &"build_done", &"rite_bell", &"trade_done", &"locker_open",
 	&"sail_cloth",
-	# A person's call is written over their head.
-	&"voice_call",
+	# What people talk with: the line is on the screen as they say it.
+	&"habla_trompeta", &"habla_trombon", &"habla_tuba", &"habla_clarinete", &"habla_fagot", &"habla_saxo",
+	&"habla_flauta", &"habla_ocarina", &"habla_corneta", &"habla_peine", &"habla_armonica", &"habla_violin",
 	# Menus and pages.
 	&"page_turn", &"keepsake_pick", &"refuse", &"ui_tick",
 ]
