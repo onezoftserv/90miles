@@ -51,7 +51,10 @@ const AMERICAN_PATH: String = "res://resources/cutter_us_tuning.tres"
 ## When the cutter shows, from the west and from the east.
 @export var called_west: PackedStringArray = PackedStringArray()
 @export var called_east: PackedStringArray = PackedStringArray()
-## The loudhailer during the sweep, in turn: pairs, Spanish then English, flattened.
+## atencion-atencion: what the loudhailer says, and how a pass ends, has several ways: pairs, Spanish then
+## English, flattened, the plain one first (add at the end: each player's game remembers which it has shown).
+## The riders' own orders (above, and `spotted`) have one wording, read at a glance.
+## The loudhailer during the sweep, in turn.
 @export var loudhailer: PackedStringArray = PackedStringArray()
 ## Spotted (the chase starts), and the loudhailer in the chase.
 @export var spotted: PackedStringArray = PackedStringArray()
@@ -114,10 +117,14 @@ func window_s() -> float:
 	return lead_s + sweep_s + chase_s + after_s
 
 
-## The loudhailer line number `index` (wrapping) in `locale`.
-func loudhailer_line(index: int, locale: String) -> String:
-	var pairs: int = loudhailer.size() / 2
-	if pairs <= 0:
+## atencion-atencion: how many ways `pairs` holds.
+static func ways(pairs: PackedStringArray) -> int:
+	return ceili(pairs.size() / 2.0)
+
+
+## atencion-atencion: way number `index` (wrapping) of `pairs`, in `locale`; "" with none.
+static func way(pairs: PackedStringArray, index: int, locale: String) -> String:
+	if pairs.is_empty():
 		return ""
-	var at: int = posmod(index, pairs) * 2
-	return loudhailer[at + 1] if locale == "en" else loudhailer[at]
+	var at: int = posmod(index, ways(pairs)) * 2
+	return CrossingText.pick(pairs.slice(at, at + 2), locale)

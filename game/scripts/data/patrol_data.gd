@@ -106,6 +106,8 @@ const VIGIL_EPSILON: float = 0.000001
 
 ## por-que-vinieron: what a boat's alert can be about, as PatrolRoute reports it. The first is none.
 const ALERT_CAUSES: Array[StringName] = [&"", &"sight", &"water", &"launch", &"smoke", &"noise", &"flare", &"sweep", &"crew"]
+## atencion-atencion: a boat's `alert_cause` as it gives up with somebody it caught aboard.
+const TAKEN: int = -1
 
 @export_group("Alert (guardacostas-stealth)")
 ## Seconds an alert lasts with nobody locked.
@@ -121,11 +123,20 @@ const ALERT_CAUSES: Array[StringName] = [&"", &"sight", &"water", &"launch", &"s
 @export var cause_lines_es: Dictionary[StringName, String] = {}
 ## The same lines in English.
 @export var cause_lines_en: Dictionary[StringName, String] = {}
+## atencion-atencion: the other ways of the line for each cause, and the same in English. Add at the end:
+## each player's game remembers by its place which ones it has called.
+@export var cause_more_es: Dictionary[StringName, PackedStringArray] = {}
+@export var cause_more_en: Dictionary[StringName, PackedStringArray] = {}
 ## Loudhailer lines when the boat gives up. la-lancha-de-las-seis: for a boat that passes by (it never
 ## alerts), the radio report it calls as it goes on after a sighting.
 @export var give_up_lines_es: PackedStringArray = PackedStringArray()
 ## The same lines in English.
 @export var give_up_lines_en: PackedStringArray = PackedStringArray()
+## atencion-atencion: what it says instead when it goes on its way with somebody it caught aboard (empty: the
+## lines above).
+@export var taken_lines_es: PackedStringArray = PackedStringArray()
+## The same lines in English.
+@export var taken_lines_en: PackedStringArray = PackedStringArray()
 
 @export_group("Chase at sea (guardacostas-capture)")
 ## A chased swimmer within this many tiles of the boat is being hauled aboard.
@@ -231,6 +242,9 @@ const ALERT_CAUSES: Array[StringName] = [&"", &"sight", &"water", &"launch", &"s
 ## Spanish: an official notice), and the same lines in English.
 @export var vigil_lines_es: PackedStringArray = PackedStringArray()
 @export var vigil_lines_en: PackedStringArray = PackedStringArray()
+## atencion-atencion: the other ways of each level's line, and the same in English (add at the end).
+@export var vigil_more_es: Array[PackedStringArray] = []
+@export var vigil_more_en: Array[PackedStringArray] = []
 
 ## True when this patrol lands a squad on a land alert (it names a squad creature and a size). A
 ## patrol with no squad keeps the stealth slice's plain alert.
@@ -298,12 +312,35 @@ func cause_line(cause: int, locale: String) -> String:
 	return lines.get(ALERT_CAUSES[cause], "")
 
 
+## atencion-atencion: every way of the line for alert cause number `cause`, in `locale`, the plain one first;
+## empty without one.
+func cause_ways(cause: int, locale: String) -> PackedStringArray:
+	var ways := PackedStringArray()
+	if not cause_line(cause, locale).is_empty():
+		ways.append(cause_line(cause, locale))
+		ways.append_array((cause_more_es if locale == "es" else cause_more_en).get(ALERT_CAUSES[cause], PackedStringArray()))
+	return ways
+
+
 ## The loudhailer line for reaching `level`, in `locale` ("es", else English); "" without one.
 func vigil_line(level: int, locale: String) -> String:
 	var lines: PackedStringArray = vigil_lines_es if locale == "es" else vigil_lines_en
 	if level < 1 or level > lines.size():
 		return ""
 	return lines[level - 1]
+
+
+## atencion-atencion: every way of the line for reaching `level`, in `locale`, the plain one first; empty
+## without one.
+func vigil_ways(level: int, locale: String) -> PackedStringArray:
+	var ways := PackedStringArray()
+	if vigil_line(level, locale).is_empty():
+		return ways
+	ways.append(vigil_line(level, locale))
+	var more: Array[PackedStringArray] = vigil_more_es if locale == "es" else vigil_more_en
+	if level <= more.size():
+		ways.append_array(more[level - 1])
+	return ways
 
 
 # Entry level - 1 of `values`; `fallback` at level 0, and the last entry past the end.

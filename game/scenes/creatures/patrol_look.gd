@@ -9,14 +9,15 @@ extends Node2D
 ## CanvasModulate a light brightens the sand it covers, which reads as a searchlight. It also speaks the
 ## loudhailer: when the boat's `alert_serial` changes, a call window over the boat (art-guardacostas D6,
 ## the session's `show_call`) shows a line of its PatrolData in the session's language: `alert_lines_<locale>` when the boat is
-## alerting after the change (PatrolRoute.is_alert_state: a lock, a search, a chase or a docked boat), else `give_up_lines_<locale>`, picked by
-## `alert_serial` mod the line count so every peer shows the same line. It reads the creature's synced
+## alerting after the change (PatrolRoute.is_alert_state: a lock, a search, a chase or a docked boat), else `give_up_lines_<locale>`;
+## atencion-atencion: of its ways, the one this peer's player never read or read longest ago
+## (CoopSession.called), the plain first one before any other. It reads the creature's synced
 ## position, facing, state, clock, beam, light and serial and never writes any of them. A creature that
 ## is not a patrol boat draws nothing.
 ##
 ## la-vigilancia: the cone is drawn at the reach of the boat's synced `vigilance` level (the texture
 ## scaled from the base reach), and the first time the boat is in sight at a level higher than the one
-## last called, the loudhailer calls that level's `vigil_lines_<locale>` line. CreatureRig processes no frames, so tests drive `step` themselves.
+## last called, the loudhailer calls one of that level's ways (`vigil_ways`). CreatureRig processes no frames, so tests drive `step` themselves.
 
 const LIGHT_COLOR: Color = Color(1.0, 0.93, 0.72)
 const LIGHT_ENERGY: float = 1.2
@@ -152,7 +153,8 @@ func _speak(creature: Creature, state: int) -> bool:
 	if session == null:
 		return false
 	var alerting: bool = PatrolRoute.is_alert_state(state)
-	var text: String = line_for(creature.data.patrol, CoopSession.locale_of(session), alerting, serial, creature.alert_cause)
+	var text: String = session.called(_stem(creature.data, alerting, creature.alert_cause),
+			ways_for(creature.data.patrol, CoopSession.locale_of(session), alerting, creature.alert_cause))
 	if text.is_empty():
 		return false
 	last_line = text
@@ -176,7 +178,8 @@ func _speak_vigilance(creature: Creature, in_sight: bool) -> void:
 	var session: CoopSession = CoopSession.of(creature)
 	if session == null:
 		return
-	var text: String = creature.data.patrol.vigil_line(level, CoopSession.locale_of(session))
+	var text: String = session.called("%s_vigil_%d" % [creature.data.id, level],
+			creature.data.patrol.vigil_ways(level, CoopSession.locale_of(session)))
 	if text.is_empty():
 		return
 	last_line = text
@@ -191,22 +194,29 @@ static func reach_scale(patrol: PatrolData, level: int) -> float:
 	return patrol.vigil_range_tiles(level) / patrol.searchlight_range_tiles
 
 
-## The loudhailer line for `serial`: the alert lines while the boat is alerting, else the give-up lines,
-## in `locale` ("es", else English), picked by serial mod the line count. "" without any.
-## por-que-vinieron: an alert says what it is about when the patrol has a line for its cause.
-static func line_for(patrol: PatrolData, locale: String, alerting: bool, serial: int, cause: int = 0) -> String:
+## The ways of the loudhailer line, in `locale` ("es", else English): while the boat is alerting, the lines of
+## what it is about when the patrol has them for its `cause` (por-que-vinieron), else its alert lines;
+## otherwise the give-up lines, or what it says as it goes on with somebody it caught aboard.
+static func ways_for(patrol: PatrolData, locale: String, alerting: bool, cause: int = 0) -> PackedStringArray:
 	var spanish: bool = locale == "es"
-	var about: String = patrol.cause_line(cause, locale) if alerting else ""
+	if not alerting:
+		var taken: PackedStringArray = patrol.taken_lines_es if spanish else patrol.taken_lines_en
+		if cause == PatrolData.TAKEN and not taken.is_empty():
+			return taken
+		return patrol.give_up_lines_es if spanish else patrol.give_up_lines_en
+	var about: PackedStringArray = patrol.cause_ways(cause, locale)
 	if not about.is_empty():
 		return about
-	var lines: PackedStringArray
-	if alerting:
-		lines = patrol.alert_lines_es if spanish else patrol.alert_lines_en
-	else:
-		lines = patrol.give_up_lines_es if spanish else patrol.give_up_lines_en
-	if lines.is_empty():
-		return ""
-	return lines[posmod(serial, lines.size())]
+	return patrol.alert_lines_es if spanish else patrol.alert_lines_en
+
+
+# atencion-atencion: what the ways of that line are remembered by.
+static func _stem(data: CreatureData, alerting: bool, cause: int) -> String:
+	if not alerting:
+		return "%s_%s" % [data.id, "taken" if cause == PatrolData.TAKEN and not data.patrol.taken_lines_es.is_empty() else "give_up"]
+	if data.patrol.cause_line(cause, "es").is_empty():
+		return "%s_alert" % data.id
+	return "%s_%s" % [data.id, PatrolData.ALERT_CAUSES[cause]]
 
 
 func _hide() -> void:

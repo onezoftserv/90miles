@@ -32,6 +32,7 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	made.name = NODE_NAME
 	made.session = keeper.session
 	made.perfil = keeper.perfil
+	made.session.next_way = made.turn
 	keeper.travel.add_child(made)
 	keeper.travel.island_loaded.connect(made._on_island_loaded)
 	made.reached(keeper.travel.chain_family())
@@ -113,6 +114,19 @@ func said_place(id: StringName) -> int:
 	if at >= 0:
 		return YaDicho.MAX_LINES + at + 1
 	return perfil.heard_lines.find(String(id)) + 1 if perfil != null else 0
+
+
+## atencion-atencion: which of `count` ways of a line kept in a list (the coast guard's) this peer shows now:
+## one never shown, looking from `from` on, else the one shown longest ago. It counts as said. They are
+## remembered as `<stem>_<place>`, so new ways go at the end of their list.
+func turn(stem: String, count: int, from: int = 0) -> int:
+	var ids: Array[StringName] = []
+	for n: int in count:
+		ids.append(StringName("%s_%d" % [stem, n + 1]))
+	var at: int = OtrosOjos.next_of(session, ids, from)
+	if not ids.is_empty():
+		note_said([ids[at]])
+	return at
 
 
 ## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its
