@@ -228,11 +228,13 @@ func test_a_sign_draws_its_look_or_the_board() -> void:
 	assert_eq(board.resource_path, "res://assets/art/structures/sign_post.png")
 	assert_same(data.sign_texture(&""), board, "no look: the board")
 	assert_same(data.sign_texture(&"no_such_look"), board, "an unknown look: the board")
-	for look: StringName in [&"radio", &"sticks", &"slogan"]:
+	var sizes: Dictionary[StringName, Vector2] = {
+		&"radio": Vector2(26, 28), &"sticks": Vector2(22, 27), &"slogan": Vector2(32, 22)}
+	for look: StringName in sizes:
 		var texture: Texture2D = data.sign_texture(look)
 		assert_not_null(texture, "%s has a texture" % look)
 		assert_ne(texture, board, "%s is not the board" % look)
-		assert_eq(texture.get_size(), Vector2(16, 16), "%s stands in a sign's 16x16 frame" % look)
+		assert_eq(texture.get_size(), sizes[look], "%s has a sign's size, near a person's" % look)
 	var marker := IslandSign.new()
 	marker.look = &"radio"
 	add_child_autofree(marker)
@@ -276,14 +278,14 @@ func test_the_rain_catcher_shows_water_while_it_holds_a_cup() -> void:
 	assert_eq(StructureArt.catcher_frame(3), StructureArt.CATCHER_WATER)
 	for frame: StringName in [StructureArt.CATCHER_EMPTY, StructureArt.CATCHER_WATER]:
 		assert_eq(data.rain_catcher.get_frame_count(frame), 1)
-		assert_eq(data.rain_catcher.get_frame_texture(frame, 0).get_size(), Vector2(16, 24))
+		assert_eq(data.rain_catcher.get_frame_texture(frame, 0).get_size(), Vector2(32, 32))
 
 
 func test_an_island_sign_draws_its_post_and_a_drink_spot_draws_nothing() -> void:
 	var post: Texture2D = data.still_for(StructureArt.kind_of(autofree(IslandSign.new())))
 	assert_not_null(post, "every sign uses the one post (design.md T17)")
 	if post != null:
-		assert_eq(post.get_size(), Vector2(16, 16))
+		assert_eq(post.get_size(), Vector2(26, 28))
 	assert_eq(StructureArt.kind_of(autofree(DrinkSpot.new())), &"", "the water shows where to drink")
 	assert_null(data.still_for(&""))
 
@@ -294,11 +296,11 @@ func test_the_workbench_and_the_stake_marker_have_their_sprites() -> void:
 	var bench_art: Texture2D = data.still_for(StructureArt.kind_of(bench))
 	assert_not_null(bench_art)
 	if bench_art != null:
-		assert_eq(bench_art.get_size(), Vector2(32, 16))
+		assert_eq(bench_art.get_size(), Vector2(40, 30))
 	var marker: Texture2D = data.still_for(StructureArt.KIND_STAKE)
 	assert_not_null(marker)
 	if marker != null:
-		assert_eq(marker.get_size(), Vector2(16, 16))
+		assert_eq(marker.get_size(), Vector2(28, 22))
 
 
 func test_raft_site_stages_follow_any_deposit_and_half_the_work() -> void:

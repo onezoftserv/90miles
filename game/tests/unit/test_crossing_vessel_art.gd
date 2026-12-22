@@ -90,7 +90,7 @@ func test_the_art_holds_the_car_and_the_board() -> void:
 			assert_true(frames.has_animation(frame), "%s" % frame)
 	var car: Vector2 = _car(StructureArt.RAFT_WHOLE).get_size()
 	assert_true(car.x >= 64.0 and car.y >= 32.0, "the car covers the 4x2 deck and hangs over it, %s" % car)
-	assert_eq(_board(StructureArt.RAFT_WHOLE).get_size(), Vector2(16.0, 32.0), "a board covers its 1x2 tiles")
+	assert_eq(_board(StructureArt.RAFT_WHOLE).get_size(), Vector2(40.0, 48.0), "a board, its sail and its wash")
 
 
 # --- solo ---------------------------------------------------------------------------------------

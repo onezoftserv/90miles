@@ -1,36 +1,6 @@
 {
-  "sources": {
-    "overworld": "oga/zelda-like/extracted/gfx_3/gfx/Overworld.png",
-    "objects": "oga/zelda-like/extracted/gfx_3/gfx/objects.png"
-  },
-  "maps": {
-    "flame": {
-      "#ffffff": "#ffffff",
-      "#f8f880": "#fbf236",
-      "#f8b838": "#df7126",
-      "#a97a1e": "#ac3232"
-    },
-    "barrel": {
-      "#a08366": "#c08a5a",
-      "#88635a": "#8f563b",
-      "#68464d": "#663931",
-      "#492d3b": "#45283c",
-      "#332541": "#222034"
-    },
-    "bench": {
-      "#bc9a78": "#e4b488",
-      "#94785c": "#c08a5a",
-      "#79584f": "#8f563b",
-      "#563a3f": "#663931"
-    },
-    "board": {
-      "#ab9559": "#d9a066",
-      "#a87848": "#c08a5a",
-      "#885040": "#8f563b",
-      "#603038": "#663931",
-      "#302838": "#45283c"
-    }
-  },
+  "sources": {},
+  "maps": {},
   "parts": {},
   "sheets": [
     {
@@ -240,91 +210,29 @@
     {
       "out": "structures/rain_catcher.png",
       "frame": [
-        16,
-        24
+        32,
+        32
       ],
       "frames": [
         [
           {
-            "cut": "overworld",
-            "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "map": "barrel",
-            "at": [
-              0,
-              2
-            ]
-          },
-          {
-            "hand": "catcher_tops.png",
+            "hand": "rain_catcher.png",
             "rect": [
               0,
               0,
-              16,
-              9
-            ],
-            "at": [
-              0,
-              2
-            ]
-          },
-          {
-            "hand": "catcher_funnel.png",
-            "rect": [
-              0,
-              0,
-              16,
-              12
-            ],
-            "at": [
-              0,
-              2
+              32,
+              32
             ]
           }
         ],
         [
           {
-            "cut": "overworld",
+            "hand": "rain_catcher.png",
             "rect": [
-              528,
-              5,
-              16,
-              23
-            ],
-            "map": "barrel",
-            "at": [
+              32,
               0,
-              2
-            ]
-          },
-          {
-            "hand": "catcher_tops.png",
-            "rect": [
-              16,
-              0,
-              16,
-              9
-            ],
-            "at": [
-              0,
-              2
-            ]
-          },
-          {
-            "hand": "catcher_funnel.png",
-            "rect": [
-              16,
-              0,
-              16,
-              12
-            ],
-            "at": [
-              0,
-              2
+              32,
+              32
             ]
           }
         ]
@@ -333,49 +241,13 @@
     {
       "out": "structures/workbench.png",
       "frame": [
-        32,
-        16
+        40,
+        30
       ],
       "frames": [
         [
           {
-            "cut": "overworld",
-            "rect": [
-              451,
-              76,
-              16,
-              16
-            ],
-            "map": "bench",
-            "erase": [
-              "#2eca35",
-              "#328e41"
-            ],
-            "at": [
-              0,
-              0
-            ]
-          },
-          {
-            "cut": "overworld",
-            "rect": [
-              477,
-              76,
-              16,
-              16
-            ],
-            "map": "bench",
-            "erase": [
-              "#2eca35",
-              "#328e41"
-            ],
-            "at": [
-              16,
-              0
-            ]
-          },
-          {
-            "hand": "bench_tools.png"
+            "hand": "workbench.png"
           }
         ]
       ]
@@ -383,25 +255,11 @@
     {
       "out": "structures/sign_post.png",
       "frame": [
-        16,
-        16
+        26,
+        28
       ],
       "frames": [
         [
-          {
-            "cut": "overworld",
-            "rect": [
-              560,
-              32,
-              16,
-              13
-            ],
-            "map": "board",
-            "at": [
-              0,
-              0
-            ]
-          },
           {
             "hand": "sign_post.png"
           }
@@ -411,8 +269,8 @@
     {
       "out": "structures/stake.png",
       "frame": [
-        16,
-        16
+        28,
+        22
       ],
       "frames": [
         [
@@ -575,32 +433,41 @@
     {
       "out": "structures/board.png",
       "frame": [
-        16,
-        32
+        40,
+        48
       ],
       "frames": [
         [
           {
-            "hand": "board.png"
+            "hand": "board.png",
+            "rect": [
+              0,
+              0,
+              40,
+              48
+            ]
           }
         ],
         [
           {
-            "hand": "board.png"
-          },
-          {
-            "hand": "board_worn.png"
+            "hand": "board.png",
+            "rect": [
+              40,
+              0,
+              40,
+              48
+            ]
           }
         ],
         [
           {
-            "hand": "board.png"
-          },
-          {
-            "hand": "board_worn.png"
-          },
-          {
-            "hand": "board_breaking.png"
+            "hand": "board.png",
+            "rect": [
+              80,
+              0,
+              40,
+              48
+            ]
           }
         ]
       ]
@@ -622,8 +489,8 @@
     {
       "out": "structures/decor_post.png",
       "frame": [
-        16,
-        24
+        22,
+        28
       ],
       "frames": [
         [
@@ -769,8 +636,8 @@
     {
       "out": "structures/refri.png",
       "frame": [
-        24,
-        40
+        34,
+        39
       ],
       "frames": [
         [
@@ -783,8 +650,8 @@
     {
       "out": "structures/sign_radio.png",
       "frame": [
-        16,
-        16
+        26,
+        28
       ],
       "frames": [
         [
@@ -797,8 +664,8 @@
     {
       "out": "structures/sign_sticks.png",
       "frame": [
-        16,
-        16
+        22,
+        27
       ],
       "frames": [
         [
@@ -811,8 +678,8 @@
     {
       "out": "structures/sign_pilote.png",
       "frame": [
-        16,
-        32
+        26,
+        40
       ],
       "frames": [
         [
@@ -825,8 +692,8 @@
     {
       "out": "structures/sign_boya.png",
       "frame": [
-        16,
-        32
+        26,
+        40
       ],
       "frames": [
         [
@@ -839,8 +706,8 @@
     {
       "out": "structures/sign_slogan.png",
       "frame": [
-        16,
-        16
+        32,
+        22
       ],
       "frames": [
         [
@@ -1152,8 +1019,8 @@
     {
       "out": "structures/nasa.png",
       "frame": [
-        16,
-        16
+        34,
+        24
       ],
       "frames": [
         [
@@ -1162,8 +1029,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              34,
+              24
             ]
           }
         ],
@@ -1171,10 +1038,10 @@
           {
             "hand": "nasa.png",
             "rect": [
-              16,
+              34,
               0,
-              16,
-              16
+              34,
+              24
             ]
           }
         ],
@@ -1182,10 +1049,10 @@
           {
             "hand": "nasa.png",
             "rect": [
-              32,
+              68,
               0,
-              16,
-              16
+              34,
+              24
             ]
           }
         ],
@@ -1193,10 +1060,10 @@
           {
             "hand": "nasa.png",
             "rect": [
-              48,
+              102,
               0,
-              16,
-              16
+              34,
+              24
             ]
           }
         ],
@@ -1204,74 +1071,72 @@
           {
             "hand": "nasa.png",
             "rect": [
-              64,
+              136,
               0,
-              16,
-              16
+              34,
+              24
             ]
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/tendedero.png",
       "frame": [
-        30,
+        44,
+        30
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tendedero.png",
+            "rect": [
+              0,
+              0,
+              44,
+              30
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tendedero.png",
+            "rect": [
+              44,
+              0,
+              44,
+              30
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tendedero.png",
+            "rect": [
+              88,
+              0,
+              44,
+              30
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/jaba_abierta.png",
+      "frame": [
+        28,
         20
       ],
       "frames": [
         [
           {
-            "hand": "tendedero.png",
-            "rect": [
-              0,
-              0,
-              30,
-              20
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "tendedero.png",
-            "rect": [
-              30,
-              0,
-              30,
-              20
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "tendedero.png",
-            "rect": [
-              60,
-              0,
-              30,
-              20
-            ]
-          }
-        ]
-      ],
-      "outline": "#45283c"
-    },
-    {
-      "out": "structures/jaba_abierta.png",
-      "frame": [
-        16,
-        16
-      ],
-      "frames": [
-        [
-          {
             "hand": "jaba_abierta.png",
             "rect": [
               0,
               0,
-              16,
-              16
+              28,
+              20
             ]
           }
         ],
@@ -1279,21 +1144,20 @@
           {
             "hand": "jaba_abierta.png",
             "rect": [
-              16,
+              28,
               0,
-              16,
-              16
+              28,
+              20
             ]
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/nevera_abierta.png",
       "frame": [
-        16,
-        16
+        28,
+        24
       ],
       "frames": [
         [
@@ -1302,8 +1166,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              28,
+              24
             ]
           }
         ],
@@ -1311,21 +1175,20 @@
           {
             "hand": "nevera_abierta.png",
             "rect": [
-              16,
+              28,
               0,
-              16,
-              16
+              28,
+              24
             ]
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/caldero.png",
       "frame": [
-        16,
-        12
+        18,
+        14
       ],
       "frames": [
         [
@@ -1334,8 +1197,8 @@
             "rect": [
               0,
               0,
-              16,
-              12
+              18,
+              14
             ]
           }
         ],
@@ -1343,10 +1206,10 @@
           {
             "hand": "caldero.png",
             "rect": [
-              16,
+              18,
               0,
-              16,
-              12
+              18,
+              14
             ]
           }
         ],
@@ -1354,10 +1217,10 @@
           {
             "hand": "caldero.png",
             "rect": [
-              32,
+              36,
               0,
-              16,
-              12
+              18,
+              14
             ]
           }
         ],
@@ -1365,15 +1228,14 @@
           {
             "hand": "caldero.png",
             "rect": [
-              48,
+              54,
               0,
-              16,
-              12
+              18,
+              14
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/animo_places.png",
@@ -1431,8 +1293,8 @@
     {
       "out": "structures/chest.png",
       "frame": [
-        16,
-        16
+        24,
+        24
       ],
       "frames": [
         [
@@ -1441,8 +1303,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              24,
+              24
             ]
           }
         ],
@@ -1450,21 +1312,20 @@
           {
             "hand": "chest.png",
             "rect": [
-              16,
+              24,
               0,
-              16,
-              16
+              24,
+              24
             ]
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/domino_box.png",
       "frame": [
-        16,
-        16
+        26,
+        24
       ],
       "frames": [
         [
@@ -1473,8 +1334,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              26,
+              24
             ]
           }
         ],
@@ -1482,15 +1343,14 @@
           {
             "hand": "domino_box.png",
             "rect": [
-              16,
+              26,
               0,
-              16,
-              16
+              26,
+              24
             ]
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/comite_post.png",
@@ -1526,29 +1386,22 @@
     {
       "out": "structures/bottle_wreck.png",
       "frame": [
-        24,
-        32
+        44,
+        40
       ],
       "frames": [
         [
           {
-            "hand": "bottle_wreck.png",
-            "rect": [
-              0,
-              0,
-              24,
-              32
-            ]
+            "hand": "bottle_wreck.png"
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/buried_cache.png",
       "frame": [
-        16,
-        16
+        28,
+        18
       ],
       "frames": [
         [
@@ -1557,8 +1410,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              28,
+              18
             ]
           }
         ],
@@ -1566,21 +1419,20 @@
           {
             "hand": "buried_cache.png",
             "rect": [
-              16,
+              28,
               0,
-              16,
-              16
+              28,
+              18
             ]
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/manual_stand.png",
       "frame": [
-        16,
-        16
+        30,
+        22
       ],
       "frames": [
         [
@@ -1589,8 +1441,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              30,
+              22
             ]
           }
         ],
@@ -1598,10 +1450,10 @@
           {
             "hand": "manual_stand.png",
             "rect": [
-              16,
+              30,
               0,
-              16,
-              16
+              30,
+              22
             ]
           }
         ],
@@ -1609,10 +1461,10 @@
           {
             "hand": "manual_stand.png",
             "rect": [
-              32,
+              60,
               0,
-              16,
-              16
+              30,
+              22
             ]
           }
         ],
@@ -1620,10 +1472,10 @@
           {
             "hand": "manual_stand.png",
             "rect": [
-              48,
+              90,
               0,
-              16,
-              16
+              30,
+              22
             ]
           }
         ],
@@ -1631,41 +1483,33 @@
           {
             "hand": "manual_stand.png",
             "rect": [
-              64,
+              120,
               0,
-              16,
-              16
+              30,
+              22
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/manual_page.png",
       "frame": [
-        16,
+        18,
         16
       ],
       "frames": [
         [
           {
-            "hand": "manual_page.png",
-            "rect": [
-              0,
-              0,
-              16,
-              16
-            ]
+            "hand": "manual_page.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/cave_cache.png",
       "frame": [
-        16,
+        24,
         16
       ],
       "frames": [
@@ -1675,7 +1519,7 @@
             "rect": [
               0,
               0,
-              16,
+              24,
               16
             ]
           }
@@ -1684,21 +1528,20 @@
           {
             "hand": "cave_cache.png",
             "rect": [
-              16,
+              24,
               0,
-              16,
+              24,
               16
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/rite_flowers.png",
       "frame": [
-        16,
-        16
+        28,
+        21
       ],
       "frames": [
         [
@@ -1707,8 +1550,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              28,
+              21
             ]
           }
         ],
@@ -1716,21 +1559,20 @@
           {
             "hand": "rite_flowers.png",
             "rect": [
-              16,
+              28,
               0,
-              16,
-              16
+              28,
+              21
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/promise_candle.png",
       "frame": [
-        16,
-        16
+        24,
+        22
       ],
       "frames": [
         [
@@ -1739,8 +1581,8 @@
             "rect": [
               0,
               0,
-              16,
-              16
+              24,
+              22
             ]
           }
         ],
@@ -1748,15 +1590,14 @@
           {
             "hand": "promise_candle.png",
             "rect": [
-              16,
+              24,
               0,
-              16,
-              16
+              24,
+              22
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/raft_fittings.png",
@@ -1938,8 +1779,8 @@
     {
       "out": "structures/destilador.png",
       "frame": [
-        16,
-        13
+        30,
+        22
       ],
       "frames": [
         [
@@ -1948,8 +1789,8 @@
             "rect": [
               0,
               0,
-              16,
-              13
+              30,
+              22
             ]
           }
         ],
@@ -1957,10 +1798,10 @@
           {
             "hand": "destilador.png",
             "rect": [
-              16,
+              30,
               0,
-              16,
-              13
+              30,
+              22
             ]
           }
         ],
@@ -1968,10 +1809,10 @@
           {
             "hand": "destilador.png",
             "rect": [
-              32,
+              60,
               0,
-              16,
-              13
+              30,
+              22
             ]
           }
         ],
@@ -1979,10 +1820,10 @@
           {
             "hand": "destilador.png",
             "rect": [
-              48,
+              90,
               0,
-              16,
-              13
+              30,
+              22
             ]
           }
         ],
@@ -1990,15 +1831,14 @@
           {
             "hand": "destilador.png",
             "rect": [
-              64,
+              120,
               0,
-              16,
-              13
+              30,
+              22
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/varadero.png",
@@ -2024,50 +1864,49 @@
     {
       "out": "structures/hueco.png",
       "frame": [
-        16,
-        16
-      ],
-      "frames": [
-        [
-          {
-            "hand": "hueco.png",
-            "rect": [
-              0,
-              0,
-              16,
-              16
-            ]
-          }
-        ],
-        [
-          {
-            "hand": "hueco.png",
-            "rect": [
-              16,
-              0,
-              16,
-              16
-            ]
-          }
-        ]
-      ],
-      "outline": "#45283c"
-    },
-    {
-      "out": "structures/rumbo_post.png",
-      "frame": [
-        16,
+        28,
         24
       ],
       "frames": [
         [
           {
+            "hand": "hueco.png",
+            "rect": [
+              0,
+              0,
+              28,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "hueco.png",
+            "rect": [
+              28,
+              0,
+              28,
+              24
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/rumbo_post.png",
+      "frame": [
+        30,
+        32
+      ],
+      "frames": [
+        [
+          {
             "hand": "rumbo_post.png",
             "rect": [
               0,
               0,
-              16,
-              24
+              30,
+              32
             ]
           }
         ],
@@ -2075,15 +1914,14 @@
           {
             "hand": "rumbo_post.png",
             "rect": [
-              16,
+              30,
               0,
-              16,
-              24
+              30,
+              32
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/pozo_faro.png",
@@ -2539,7 +2377,7 @@
     {
       "out": "structures/cofre_capitan.png",
       "frame": [
-        26,
+        30,
         28
       ],
       "frames": [
@@ -2549,7 +2387,7 @@
             "rect": [
               0,
               0,
-              26,
+              30,
               28
             ]
           }
@@ -2558,9 +2396,9 @@
           {
             "hand": "cofre_capitan.png",
             "rect": [
-              26,
+              30,
               0,
-              26,
+              30,
               28
             ]
           }
@@ -2569,9 +2407,9 @@
           {
             "hand": "cofre_capitan.png",
             "rect": [
-              52,
+              60,
               0,
-              26,
+              30,
               28
             ]
           }
@@ -2580,15 +2418,14 @@
           {
             "hand": "cofre_capitan.png",
             "rect": [
-              78,
+              90,
               0,
-              26,
+              30,
               28
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/casco_motor.png",
@@ -2667,23 +2504,16 @@
     {
       "out": "structures/sign_pintada.png",
       "frame": [
-        16,
-        16
+        26,
+        21
       ],
       "frames": [
         [
           {
-            "hand": "sign_pintada.png",
-            "rect": [
-              0,
-              0,
-              16,
-              16
-            ]
+            "hand": "sign_pintada.png"
           }
         ]
-      ],
-      "outline": "#45283c"
+      ]
     },
     {
       "out": "structures/lancha_turistica.png",
@@ -2720,23 +2550,16 @@
     {
       "out": "structures/hamaca_dura.png",
       "frame": [
-        48,
-        32
+        88,
+        72
       ],
       "frames": [
         [
           {
-            "hand": "hamaca_dura.png",
-            "rect": [
-              0,
-              0,
-              48,
-              32
-            ]
+            "hand": "hamaca_dura.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/cangrejal.png",
@@ -2890,23 +2713,16 @@
     {
       "out": "structures/mojon.png",
       "frame": [
-        16,
-        32
+        30,
+        38
       ],
       "frames": [
         [
           {
-            "hand": "mojon.png",
-            "rect": [
-              0,
-              0,
-              16,
-              32
-            ]
+            "hand": "mojon.png"
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/pocetas.png",
@@ -3276,8 +3092,8 @@
     {
       "out": "structures/tide_mark.png",
       "frame": [
-        16,
-        16
+        20,
+        32
       ],
       "frames": [
         [
@@ -3407,8 +3223,8 @@
     {
       "out": "structures/cama_familia.png",
       "frame": [
-        24,
-        24
+        42,
+        40
       ],
       "frames": [
         [
@@ -3417,8 +3233,8 @@
             "rect": [
               0,
               0,
-              24,
-              24
+              42,
+              40
             ]
           }
         ],
@@ -3426,15 +3242,14 @@
           {
             "hand": "cama_familia.png",
             "rect": [
-              24,
+              42,
               0,
-              24,
-              24
+              42,
+              40
             ]
           }
         ]
-      ],
-      "outline": "#222034"
+      ]
     },
     {
       "out": "structures/escondite.png",

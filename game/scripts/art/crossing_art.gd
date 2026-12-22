@@ -13,6 +13,8 @@ const STERN_FRAMES: int = 3
 ## The bow ripple's rows just north of the deck, and the stern V's start just under its south edge.
 const BOW_ROWS: float = 3.0
 const STERN_TUCK_PX: float = 2.0
+## los-trastos-de-la-playa: how far a rider's board is drawn past its two tiles, at the nose and at the tail.
+const BOARD_REACH_PX: float = 8.0
 ## The stern V's size, and the small one a board gets (the full V's top middle, so it is the same V).
 const STERN_SIZE: Vector2 = Vector2(32.0, 24.0)
 const SMALL_STERN_SIZE: Vector2 = Vector2(16.0, 12.0)
@@ -112,7 +114,10 @@ static func wakes(crossing: Crossing) -> Array[Dictionary]:
 		var stern_size: Vector2 = SMALL_STERN_SIZE if small else STERN_SIZE
 		var hull := deck
 		var bow_px: float = deck.size.x
-		if not small:
+		if small:
+			# The board's own nose and tail reach past its 1x2 tiles.
+			hull = deck.grow_individual(0.0, BOARD_REACH_PX, 0.0, BOARD_REACH_PX)
+		else:
 			var frames := StructureArtData.standard().deck_frames(crossing.route)
 			hull = DeckArt.hull(frames, Rect2(deck.size * -0.5, deck.size))
 			hull.position += deck.get_center()

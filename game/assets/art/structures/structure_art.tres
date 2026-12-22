@@ -88,7 +88,7 @@ shadows = Dictionary[StringName, int]({
 &"workbench": -1
 })
 shadow_offsets = Dictionary[StringName, Vector2]({
-&"island_sign": Vector2(0, -1),
+&"island_sign": Vector2(0, -3),
 &"palm": Vector2(0, -2),
 &"rain_catcher": Vector2(0, -2),
 &"raft": Vector2(0, -8),

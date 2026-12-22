@@ -245,8 +245,8 @@ func test_the_rain_catcher_wears_a_tarp_funnel_whose_mouth_shows_the_water() -> 
 					tarp[hex] += 1
 		assert_gt(tarp["5b6ee1"], 8, "the tarp's blue over the barrel's rim")
 		assert_gt(tarp["3f3f74"], 4, "and its shade, where it dips into the mouth")
-	assert_eq(empty.get_pixel(8, 7).to_html(false), "222034", "an empty funnel's mouth is dark")
-	assert_eq(water.get_pixel(8, 7).to_html(false), "5fcde4", "at one cup, water shows in its mouth")
+	assert_eq(empty.get_pixel(16, 9).to_html(false), "222034", "an empty funnel's mouth is dark")
+	assert_eq(water.get_pixel(16, 9).to_html(false), "5fcde4", "at one cup, water shows in its mouth")
 
 
 func test_a_rain_catcher_look_shows_water_while_it_holds_a_cup() -> void:

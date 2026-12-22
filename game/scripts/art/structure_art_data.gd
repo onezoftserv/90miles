@@ -31,7 +31,8 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 ## The almendrón between its drums on the crossing, seen from behind (la-balsa-de-verdad): the raft's three
 ## states, 96x80 each, the 64x32 deck in the middle. car.png is the same car from the side, ashore.
 @export var car: SpriteFrames
-## One rider's board on the crossing (vessel-car-board): the raft's three frames, 16x32, nose north.
+## One rider's board on the crossing (vessel-car-board): the raft's three frames, 40x48, nose north, the
+## hull in the middle and the sail out to the east.
 @export var board: SpriteFrames
 ## The fishing boat's open deck on the crossing (route sightings art pass): the raft's three frames,
 ## 96x80, bow north, the way it sails (la-balsa-de-verdad).
@@ -71,7 +72,7 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 ## la-balsa-de-verdad: the kinds that lie under everybody's feet: a deck is walked on, so whoever is on it
 ## or beside it is drawn over it, never behind it, and so is what lies on it.
 @export var underfoot: Array[StringName] = []
-## la-marca: the tide mark's notched stone, 16x16 (TideKeeper draws its waterline over it).
+## la-marca: the tide mark's staff, 20x32, notched at the turn (TideKeeper draws its waterline over it).
 @export var tide_mark: Texture2D
 ## la-marca: the cave's low-tide chamber, dry on the first row and flooded on the second. el-farallon: 16
 ## columns by the sides on which the chamber goes on (TideKeeper.chamber_sides), so it has one rim.

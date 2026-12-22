@@ -10,7 +10,7 @@ extends Node2D
 const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 
 ## The frame row the sea comes up to: the ripple row, with the fading rows under it.
-@export var water_line_row: int = 27
+@export var water_line_row: int = 43
 @export var foam_color: Color = Color.WHITE
 
 var _frames: SpriteFrames
