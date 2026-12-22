@@ -1,10 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/game_shell.gd" id="1_shell"]
-[ext_resource type="Shader" path="res://scenes/shell/sea.gdshader" id="2_sea"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
-shader = ExtResource("2_sea")
+[ext_resource type="Material" path="res://scenes/shell/sea_material.tres" id="2_sea"]
 
 [node name="GameShell" type="Node"]
 script = ExtResource("1_shell")
@@ -39,7 +36,7 @@ mouse_filter = 2
 
 [node name="Backdrop" type="ColorRect" parent="Screens/Root"]
 visible = false
-material = SubResource("ShaderMaterial_backdrop")
+material = ExtResource("2_sea")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
