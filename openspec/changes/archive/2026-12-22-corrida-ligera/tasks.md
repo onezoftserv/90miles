@@ -7,4 +7,4 @@
 ## 2. CI
 
 - [x] The `coop` job plays at `--speed=2`
-- [ ] The `coop` job is green at that speed on the pull request
+- [x] The `coop` job is green at that speed on the pull request (#400: 7.7 minutes, where the last 26 took 13.2 at the median)

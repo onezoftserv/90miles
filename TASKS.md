@@ -42,6 +42,7 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `papeles-ligeros`: a pull request that changes documents alone (`docs/`, `openspec/`, `tasks/`, the Markdown at the top) skips the unit tests and the co-op run (2026-12-22); any doubt, and every push to main, runs everything (`tools/ci/changed.py`)
 - [x] Task entries in `tasks/`, one file a pull request, folded into this list by `tools/tasks.py` (2026-12-22), so parallel pull requests stop conflicting here
 - [x] A last check before a merge (2026-12-22): `tools/ci/merge_check.py` merges a green pull request with the main of now in a scratch checkout and runs the import, the smoke run, the tool tests and the unit tests either side changed, so two pull requests that are each green alone no longer break main together (#370 and #377 did)
+- [x] `corrida-ligera`: CI's four-player co-op run plays at double speed in the same 1/60 s steps, and its programs draw 60 frames a game second instead of taking every core (2026-12-22)
 
 ## 3. Milestone A — Two players on a handmade island
 
