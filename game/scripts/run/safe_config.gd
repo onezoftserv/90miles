@@ -9,6 +9,9 @@ extends RefCounted
 ## seconds can be lost with the power, and a file from the session before was written long ago.
 ## A file that can't be read, or that `reads` refuses (one of a newer version), is never written over: it
 ## is set aside as `<path>.aparte`. Deleting the file itself still starts afresh.
+## dos-ventanas: two copies of the game open on one computer share these files. `hold` and `let_go` stand
+## round reading the file again and saving it, one copy at a time; `stamp` tells whether another saved it
+## since; `merged` puts together what each changed.
 
 const TMP: String = ".tmp"
 const BACKUP: String = ".bak"
@@ -20,6 +23,11 @@ const ALL_ENDS: Array[String] = ["", TMP, BACKUP, SESSION, ASIDE]
 ## neither and reads as it always did.
 const HEAD_SECTION: String = "archivo"
 const TAIL_SECTION: String = "fin"
+## The folder that stands while a copy of the game saves (making a folder is one step on every system).
+const LOCK: String = ".turno"
+## A save takes a millisecond: a turn not over after this long was left by a game that died in it.
+const LOCK_WAIT_MS: int = 300
+const LOCK_STEP_MS: int = 3
 
 ## The files already saved since the game was started.
 static var _saved: Dictionary[String, bool] = {}
@@ -46,13 +54,14 @@ static func open(path: String, reads: Callable) -> ConfigFile:
 
 ## Saves `config` at `path`. The file that was there is kept beside it if it can be read, and set aside
 ## if not. When anything fails (a full disk), what was there can still be read.
-static func save(config: ConfigFile, path: String, reads: Callable) -> Error:
+## `writer`: who saves, for `stamp`.
+static func save(config: ConfigFile, path: String, reads: Callable, writer: String = "") -> Error:
 	var there := _read(path, reads)
 	var number: int = 0
 	for copy: ConfigFile in [there, _read(path + BACKUP, reads), _read(path + SESSION, reads)]:
 		if copy != null:
 			number = maxi(number, _number(copy))
-	var text: String = "[%s]\n\nnumber=%d\n\n%s\n[%s]\n\nwhole=true\n" % [HEAD_SECTION, number + 1, config.encode_to_text(), TAIL_SECTION]
+	var text: String = "[%s]\n\nnumber=%d\nwriter=%s\n\n%s\n[%s]\n\nwhole=true\n" % [HEAD_SECTION, number + 1, var_to_str(writer), config.encode_to_text(), TAIL_SECTION]
 	var written: Error = _write(path + TMP, text)
 	if written != OK:
 		if FileAccess.file_exists(path):
@@ -64,6 +73,48 @@ static func save(config: ConfigFile, path: String, reads: Callable) -> Error:
 		DirAccess.copy_absolute(_whole(path), _whole(path + ASIDE))
 	_saved[path] = true
 	return DirAccess.rename_absolute(_whole(path + TMP), _whole(path))
+
+
+## Waits for this copy's turn at `path`. Always followed by `let_go`.
+static func hold(path: String) -> void:
+	var waited: int = 0
+	while DirAccess.make_dir_absolute(_whole(path + LOCK)) == ERR_ALREADY_EXISTS and waited < LOCK_WAIT_MS:
+		OS.delay_msec(LOCK_STEP_MS)
+		waited += LOCK_STEP_MS
+
+
+static func let_go(path: String) -> void:
+	DirAccess.remove_absolute(_whole(path + LOCK))
+
+
+## Which save the file at `path` is: its number and who wrote it; "" when it is missing or broken.
+static func stamp(path: String, reads: Callable) -> String:
+	var there := _read(path, reads)
+	return "" if there == null else "%d %s" % [_number(there), there.get_value(HEAD_SECTION, "writer", "")]
+
+
+## The file at `path` itself, never a copy beside it; null when it is missing or broken.
+static func current(path: String, reads: Callable) -> ConfigFile:
+	return _unmarked(_read(path, reads))
+
+
+## `mine` with what `theirs` changed since `base`, the file as this copy last had it: a value this copy did
+## not touch is theirs, one it did is its own.
+static func merged(mine: ConfigFile, base: ConfigFile, theirs: ConfigFile) -> ConfigFile:
+	var out := ConfigFile.new()
+	for section: String in mine.get_sections():
+		for key: String in mine.get_section_keys(section):
+			var value: Variant = mine.get_value(section, key)
+			if base.has_section_key(section, key) and base.get_value(section, key) == value:
+				if not theirs.has_section_key(section, key):
+					continue
+				value = theirs.get_value(section, key)
+			out.set_value(section, key, value)
+	for section: String in theirs.get_sections():
+		for key: String in theirs.get_section_keys(section):
+			if not mine.has_section_key(section, key) and not base.has_section_key(section, key):
+				out.set_value(section, key, theirs.get_value(section, key))
+	return out
 
 
 ## Puts into `into` what `from` holds and this build does not know, so an older build's save keeps what a

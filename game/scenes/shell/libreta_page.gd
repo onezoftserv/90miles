@@ -35,6 +35,8 @@ const FORK_INDENT_X: float = 4.0
 const APUNTE_IN_USE: String = "✓ %s"
 const APUNTE_KEPT: String = "· %s"
 const APUNTE_WITH_PERK: String = "%s: %s"
+## la-libreta-contesta: the ways off are read again this often while the page is open.
+const WAYS_EVERY_MS: int = 500
 const SCROLL_STEP_PX: int = 20
 const SCROLL_UP: StringName = &"ui_up"
 const SCROLL_DOWN: StringName = &"ui_down"
@@ -77,6 +79,8 @@ var _notes_version: int = -1
 var album: Perfil = null
 var _album_version: Array = []
 var _written_locale: String = ""
+var _written_ways: PackedStringArray = []
+var _ways_at_ms: int = 0
 ## The album's heading as shown (empty: no album on the page).
 var album_heading: String = ""
 ## la-ruta-marcada: what the route knows of the forks: the island the party stood on at each stop
@@ -86,6 +90,9 @@ var path: Dictionary[int, StringName] = {}
 var heading: StringName = &""
 var run_seed: int = 0
 var seen_to: int = 0
+## la-libreta-contesta: what still stands between the viewer and the sea, first on the page (WayOut);
+## `follow` reads it, and it is empty at sea.
+var way_out: PackedStringArray = []
 # One column of name labels per fork marked (deal order, top to bottom), and each column's stop.
 var _fork_rows: Array[Array] = []
 var _fork_stops: PackedInt32Array = []
@@ -144,6 +151,9 @@ func follow() -> void:
 					stop_path[entry.index] = entry.layout_id
 		if travel.has_method(&"next_heading"):
 			next_heading = travel.call(&"next_heading")
+	if Time.get_ticks_msec() >= _ways_at_ms:
+		_ways_at_ms = Time.get_ticks_msec() + WAYS_EVERY_MS
+		way_out = _ways_off()
 	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session), stop_path, next_heading)
 
 
@@ -159,7 +169,7 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	var album_version: Array = [album.album_seen.size(), album.album_killed.size()] if album != null else []
 	var book_seed: int = libreta.run_seed if libreta != null else 0
 	var book_seen: int = libreta.seen_to if libreta != null else 0
-	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading]
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading, way_out]
 	if signature == _signature:
 		return
 	_signature = signature
@@ -174,14 +184,22 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	route_title.text = text.line(&"libreta_route", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
 	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
-	if pages != _pages or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
+	if pages != _pages or way_out != _written_ways or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
 		_pages = pages
+		_written_ways = way_out
 		_notes_version = notes_version
 		_album_version = album_version
 		_written_locale = in_locale
 		_write_pages()
 	_build_labels()
 	_track.queue_redraw()
+
+
+# la-libreta-contesta: WayOut's lines, asked through the run HUD (it knows the viewer and the island).
+func _ways_off() -> PackedStringArray:
+	if hud == null or not is_instance_valid(hud) or not hud.has_method(&"way_out_lines"):
+		return PackedStringArray()
+	return hud.call(&"way_out_lines")
 
 
 ## This peer's libreta in `run_session`, or null: the keeper's, made on first use once this peer's
@@ -396,6 +414,16 @@ func _write_pages() -> void:
 	for child: Node in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
+	if not way_out.is_empty():
+		var ways := VBoxContainer.new()
+		ways.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ways.add_theme_constant_override(&"separation", 2)
+		var ways_head := _label(text.line(&"way_out_title", locale), true)
+		ways_head.modulate.a = HEADER_ALPHA
+		ways.add_child(ways_head)
+		for line: String in way_out:
+			ways.add_child(_label(line, true))
+		_lines.add_child(ways)
 	for entry: Dictionary in _pages:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -420,8 +448,8 @@ func album_texts() -> PackedStringArray:
 
 # el-album-page (Don't Starve Together's scrapbook): after the notes, the album: a heading with how
 # many kinds this install has met out of all, then one row per kind. A kind met shows its name and
-# the line said when it was first seen, and "cazado" once one was killed; a kind never met shows
-# only that something is there.
+# the line said when it was first seen, and "cazado" once one was killed; the kinds never met share
+# one line with how many there are.
 func _write_album() -> void:
 	album_heading = ""
 	if album == null:
@@ -438,16 +466,20 @@ func _write_album() -> void:
 	head.modulate.a = HEADER_ALPHA
 	_lines.add_child(head)
 	for row: Dictionary in rows:
-		var shown: String = text.line(&"album_unseen", locale)
-		if row["seen"]:
-			shown = text.line(&"album_row", locale) % [row["name"], row["line"]]
-			if row["killed"]:
-				shown += text.line(&"album_killed", locale)
+		if not row["seen"]:
+			continue
+		var shown: String = text.line(&"album_row", locale) % [row["name"], row["line"]]
+		if row["killed"]:
+			shown += text.line(&"album_killed", locale)
 		var label := _label(shown, true)
 		label.set_meta(&"album", row["id"])
-		if not row["seen"]:
-			label.modulate.a = AHEAD_ALPHA
 		_lines.add_child(label)
+	# la-libreta-contesta: those never met are one line with how many, not one line each.
+	if seen < rows.size():
+		var left := _label(text.line(&"album_unseen", locale) % (rows.size() - seen), true)
+		left.set_meta(&"album", &"")
+		left.modulate.a = AHEAD_ALPHA
+		_lines.add_child(left)
 
 
 # apuntes: under the lines, the notes written: a heading with how many are in use, then one button
@@ -474,7 +506,9 @@ func _write_apuntes() -> void:
 		button.add_theme_color_override(&"font_color", INK)
 		button.add_theme_color_override(&"font_hover_color", PARTY)
 		button.add_theme_color_override(&"font_focus_color", PARTY)
-		button.add_theme_font_size_override(&"font_size", get_theme_font_size(&"font_size", TEXT_VARIATION))
+		# The heading's own font and size: the page's lookup by name gave the buttons' letters, twice as big.
+		button.add_theme_font_override(&"font", head.get_theme_font(&"font"))
+		button.add_theme_font_size_override(&"font_size", head.get_theme_font_size(&"font_size"))
 		button.text = (APUNTE_IN_USE if row["in_use"] else APUNTE_KEPT) % shown
 		button.set_meta(&"apunte", row["id"])
 		button.pressed.connect(toggle_apunte.bind(row["id"]))

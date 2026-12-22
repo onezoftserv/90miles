@@ -96,6 +96,7 @@ func _ready() -> void:
 ## Shows `shown` (this install's profile): the level, the record and the keepsakes. The first
 ## keepsake (or Volver, with none) takes the focus.
 func show_profile(shown: Perfil) -> void:
+	shown.refresh()
 	perfil = shown
 	AudioManager.play_sfx(PAGE_SOUND)
 	var tuning := Experiencia.tuning()

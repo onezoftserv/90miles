@@ -4,7 +4,8 @@ extends Node
 ## FoundPages of the run's IslandTravel; only the host acts. Each time an island loads, every page
 ## of the table whose point of interest stands on that island, and that has not yet been laid on
 ## its `islands_per_run` islands, is laid as a pick-up on the free dry cell nearest that point's
-## anchor (NpcPlacement's rule, so it is never in the water or under a palm). The pick-up is an
+## anchor (NpcPlacement's rule, so it is never in the water or under a palm; `page_cell`: on the mangrove's
+## roots when no dry ground is near). The pick-up is an
 ## ordinary one: the session's spawner shows it to every peer and a joiner. An island that loads
 ## again (a restart after a capture) gets its page again. The island generator is not touched, so
 ## no island changes shape or loot. Nothing is kept between runs; the same with one player offline.
@@ -34,6 +35,8 @@ const FLAG_FORMAT: String = "found_page:%s"
 const PEOPLE_GROUP: StringName = &"npcs"
 ## Cells kept free around a standing person.
 const PEOPLE_GAP: int = 1
+## el-menu-en-la-lancha: dry ground this near its point of interest is beside it.
+const NEAR_TILES: int = 3
 
 var travel: IslandTravel
 var session: CoopSession
@@ -97,7 +100,7 @@ func lay() -> Array[WorldItem]:
 		var anchor: Vector2i = NpcPlacement.anchor_of(pois, page.poi_id)
 		if anchor == NpcPlacement.NO_CELL:
 			continue
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, used)
+		var cell: Vector2i = page_cell(travel.island.built, anchor, used)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		var pickup := session.spawn_pickup(page.item_id, 1, IslandLayout.cell_center(cell))
@@ -111,6 +114,19 @@ func lay() -> Array[WorldItem]:
 		session.run_record.set_flag(flag_of(page.item_id))
 		laid.append(pickup)
 	return laid
+
+
+## el-menu-en-la-lancha (crafting-inventory "A page among the roots"): the cell a page of the point at
+## `anchor` lies on, none of `used`: the free dry cell nearest it; when that one is more than NEAR_TILES
+## off, the nearest free cell of dry ground or mangrove roots (the tour boat went down among them, and
+## its menu lay on a beach up to 46 tiles away).
+static func page_cell(built: IslandLayout, anchor: Vector2i, used: Array[Vector2i] = []) -> Vector2i:
+	var dry: Vector2i = NpcPlacement.cell_for(built, anchor, used)
+	if dry != NpcPlacement.NO_CELL and maxi(absi(dry.x - anchor.x), absi(dry.y - anchor.y)) <= NEAR_TILES:
+		return dry
+	var ground: Array[DataEnums.Terrain] = []
+	ground.assign(NpcPlacement.DRY + NpcPlacement.HIDING)
+	return NpcPlacement.cell_for(built, anchor, used, ground)
 
 
 ## The run flag that says the run has given out `item_id`.

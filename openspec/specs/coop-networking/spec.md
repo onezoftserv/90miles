@@ -872,7 +872,7 @@ The patrol dinghy's keeper SHALL stand on every peer at the same path from the s
 - **THEN** neither offers its prompt until the soldier is more than 4 tiles off
 
 ### Requirement: The dominoes table on every peer
-The table SHALL be host state carried by the rest's own messages (coop-networking "Rest on every peer"): a player's `DOMINO` state reaches every peer in the run with the other rest states, and a joiner or a player back in the run receives them once its island has loaded. A client's dealt use is a use request like any other: the host checks it and seats the table. Each peer draws a mark over every seated body; a seated player's own screen reads «Jugando dominó…», with «X de N jugando o durmiendo» in co-op (a party of more than one), and «Cualquier tecla para levantarte (se acaba la partida)», over the island, which is not darkened, and the table's short lines (why they sat, why the game ended) show with them. A press on a seated client asks the host to get it up, and the host ends the game for the whole table. The lines of the table reach only the player each is for; the crabs' line reaches every player on the island. A client applies only what the host sends. Solo has no client: nothing is sent.
+The table SHALL be host state carried by the rest's own messages (coop-networking "Rest on every peer"): a player's `DOMINO` state reaches every peer in the run with the other rest states, and a joiner or a player back in the run receives them once its island has loaded. A client's dealt use is a use request like any other: the host checks it and seats the table. Each peer draws a mark over every seated body; a seated player's own screen reads «Jugando dominó…», with «X de N jugando o durmiendo» in co-op (a party of more than one), and «Cualquier tecla pa' levantarte (se acaba la partida)», over the island, which is not darkened, and the table's short lines (why they sat, why the game ended) show with them. A press on a seated client asks the host to get it up, and the host ends the game for the whole table. The lines of the table reach only the player each is for; the crabs' line reaches every player on the island. A client applies only what the host sends. Solo has no client: nothing is sent.
 
 #### Scenario: A client deals
 - **GIVEN** a host and a client by a lit fire at night, 2 tiles apart, both standing still, the client holding the dominoes
@@ -1244,3 +1244,23 @@ Every client in a run SHALL give the host a sign of life several times a second 
 #### Scenario: Downed, not silent
 - **WHEN** Papo lies downed for longer than 2 seconds with his connection working
 - **THEN** nobody holds him as silent
+
+### Requirement: One run length for everybody
+
+The host SHALL send the seconds the run has lasted with the world state a joiner gets and with every sky resync, and a client SHALL count its run from there, so every summary shows the run's length and not the time that player was in it. With one player the length is their own clock's.
+
+#### Scenario: A late joiner's summary
+
+- **GIVEN** a run 100 s old on the host
+- **WHEN** a player joins and the run ends
+- **THEN** both summaries show the same length, within a second
+
+### Requirement: Speech over names
+
+A speech bubble SHALL be drawn over every name tag, so a teammate standing against the speaker never covers a word. A solo player has no name tags on screen.
+
+#### Scenario: Two shoulder to shoulder on a raft
+
+- **GIVEN** a player who speaks beside a hurt teammate whose name tag shows
+- **WHEN** the bubble and the tag overlap on screen
+- **THEN** the bubble is drawn over the tag

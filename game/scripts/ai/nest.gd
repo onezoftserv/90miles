@@ -29,6 +29,12 @@ func can_interact(_creature: Creature) -> bool:
 	return state == State.QUIET
 
 
+## la-cangrejera-no-tapa (player-movement "A nest is a thing"): a mound of sand, not an animal to shoo:
+## the nearest wins between it and what lies beside it.
+func interact_priority() -> int:
+	return 0
+
+
 ## noisy-nests: only a quiet nest is stirred by steps; the raid and a kicked-in nest are past it.
 func can_stir(_creature: Creature) -> bool:
 	return state == State.QUIET
