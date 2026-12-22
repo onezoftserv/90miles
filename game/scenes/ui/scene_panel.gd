@@ -19,6 +19,8 @@ const PADDING: Vector2 = Vector2(4.0, 3.0)
 const LINE_HEIGHT: float = 10.0
 ## The most lines a scene line may take; a test holds every line of la_captura to it.
 const MAX_LINES: int = 7
+## comodidad: large text is a little wider, so a full line may take one row more.
+const EXTRA_LARGE_LINES: int = 1
 ## The portrait and its dark frame.
 const PORTRAIT_SIZE: Vector2 = Vector2(32.0, 32.0)
 const FRAME_SIZE: Vector2 = Vector2(36.0, 36.0)
@@ -118,7 +120,7 @@ func step(delta: float) -> void:
 	_text.visible_characters = revealed_chars()
 	var revealed: bool = revealed_chars() >= _text.text.length()
 	var skips: bool = can_skip()
-	var lit: bool = fposmod(elapsed_s, ARROW_ON_S + ARROW_OFF_S) < ARROW_ON_S
+	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ARROW_ON_S + ARROW_OFF_S) < ARROW_ON_S
 	_arrow.visible = skips and revealed and lit
 	_key.visible = skips and revealed
 	_key.text = KEY_FORMAT % InputLabels.label_for(INTERACT_ACTION, device, _hud_text, locale)
@@ -242,14 +244,17 @@ static func player_portrait(slot: int) -> Texture2D:
 # The card fits the name and the wrapped text (measured with the theme's font: the label's own count
 # is not laid out yet in the frame its text changes).
 func _fit() -> void:
-	_layout(clampi(wrap_count(_text.text), 1, MAX_LINES))
+	for label: Label in [_name, _text, _key]:
+		Letra.dress(label)
+	_layout(clampi(wrap_count(_text.text), 1, MAX_LINES + (EXTRA_LARGE_LINES if Letra.is_large() else 0)))
 
 
 # The card: the name row, `lines` text lines and a cue row under them (the arrow and the key at its
 # right, the drain bar along it), its bottom on BOTTOM, the frame and portrait at its left and the text
 # to their right.
 func _layout(lines: int) -> void:
-	var height: float = maxf(PADDING.y * 2.0 + LINE_HEIGHT * (lines + 2) + 2.0, FRAME_SIZE.y + PADDING.y * 2.0)
+	var row: float = Letra.row_px()
+	var height: float = maxf(PADDING.y * 2.0 + row * (lines + 2) + 2.0, FRAME_SIZE.y + PADDING.y * 2.0)
 	var top := Vector2(LEFT, BOTTOM - height)
 	_card.position = top
 	_card.size = Vector2(WIDTH, height)
@@ -257,14 +262,14 @@ func _layout(lines: int) -> void:
 	_frame.size = FRAME_SIZE
 	_portrait.position = _frame.position + (FRAME_SIZE - PORTRAIT_SIZE) / 2.0
 	_name.position = top + Vector2(TEXT_LEFT, PADDING.y)
-	_name.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
-	_text.position = top + Vector2(TEXT_LEFT, PADDING.y + LINE_HEIGHT + 2.0)
-	_text.size = Vector2(TEXT_WIDTH, LINE_HEIGHT * lines)
+	_name.size = Vector2(TEXT_WIDTH, row)
+	_text.position = top + Vector2(TEXT_LEFT, PADDING.y + row + 2.0)
+	_text.size = Vector2(TEXT_WIDTH, row * lines)
 	var bottom_right := Vector2(LEFT + WIDTH - PADDING.x, BOTTOM - PADDING.y)
 	_arrow.position = bottom_right - _arrow.size - Vector2(0.0, 1.0)
-	_key.size = Vector2(6.0 * HudStyle.GLYPH_PX, LINE_HEIGHT)
-	_key.position = Vector2(_arrow.position.x - 2.0 - _key.size.x, bottom_right.y - LINE_HEIGHT)
-	_drain.position = Vector2(top.x + TEXT_LEFT, BOTTOM - PADDING.y - LINE_HEIGHT / 2.0)
+	_key.size = Vector2(6.0 * HudStyle.GLYPH_PX, row)
+	_key.position = Vector2(_arrow.position.x - 2.0 - _key.size.x, bottom_right.y - row)
+	_drain.position = Vector2(top.x + TEXT_LEFT, BOTTOM - PADDING.y - row / 2.0)
 	_drain.size = Vector2(TEXT_WIDTH, 1.0)
 
 
@@ -275,6 +280,7 @@ static func wrap_count(line: String) -> int:
 	probe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	probe.visible = false
 	(Engine.get_main_loop() as SceneTree).root.add_child(probe)
+	Letra.dress(probe)
 	probe.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
 	probe.text = line
 	var count: int = probe.get_line_count()

@@ -73,6 +73,7 @@ func _on_run_flag_set(id: StringName) -> void:
 
 ## Shows `text` for note_base_s + note_per_char_s per character.
 func show_text(text: String) -> void:
+	Letra.dress(label)
 	label.text = text
 	time_left_s = tuning.note_base_s + tuning.note_per_char_s * text.length()
 	visible = true

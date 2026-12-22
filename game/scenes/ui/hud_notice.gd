@@ -145,7 +145,7 @@ func rows() -> int:
 
 ## letra-entera: `text` as the row shows it: broken at its spaces into rows of GLYPHS, at most ROWS_MAX.
 static func rows_of(text: String) -> PackedStringArray:
-	return HudStyle.wrap(text, GLYPHS).slice(0, ROWS_MAX)
+	return Letra.wrap(text, GLYPHS * HudStyle.GLYPH_PX).slice(0, ROWS_MAX)
 
 
 ## Drops the line on show; a waiting line shows next, else the resting line comes back.
@@ -231,11 +231,12 @@ func fade() -> float:
 func _place() -> void:
 	var dy: float = pop_px()
 	# letra-entera: a second row grows the window up, keeping its bottom where one row's is.
-	var grow: float = HudStyle.ROW_PX * (_rows - 1)
+	var tall: float = Letra.row_px() * _rows
+	var grow: float = tall - HudStyle.ROW_PX
 	panel.position.y = ROW_Y - grow + dy
 	line.position.y = ROW_Y - grow + dy
-	panel.size.y = HudStyle.ROW_PX * _rows
-	line.size.y = HudStyle.ROW_PX * _rows
+	panel.size.y = tall
+	line.size.y = tall
 	var alpha: float = fade()
 	panel.modulate.a = alpha
 	line.modulate.a = alpha
@@ -245,6 +246,7 @@ func _set_text(text: String) -> void:
 	_text = text
 	var broken: PackedStringArray = rows_of(text)
 	_rows = maxi(broken.size(), 1)
+	Letra.dress(line)
 	line.text = "\n".join(broken)
 
 

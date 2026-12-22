@@ -1,0 +1,67 @@
+class_name ComfortScreen
+extends Control
+## comodidad "Comodidad": the size of the words read in a run, the camera's shake, the flashes and
+## breaking free of a grip by holding. Each change is saved and applied at once. It opens over
+## Ajustes, on paper from the title and dark inside a run.
+
+signal closed
+## Something changed, already saved: the shell hands it to whoever reads it.
+signal changed
+
+const SHAKE_LABELS: Array[String] = ["Completo", "Leve", "Nada"]
+## Read at the size picked, so the choice is seen before it is left.
+const SAMPLE: String = "Oye, asere, ¿tú también vas pa'l norte?"
+
+var settings: GameSettings = GameSettings.new()
+
+@onready var size_picker: OptionButton = %TextSize
+@onready var sample: Label = %Sample
+@onready var shake_picker: OptionButton = %Shake
+@onready var reduce_flashes_box: CheckBox = %ReduceFlashes
+@onready var hold_box: CheckBox = %HoldToBreakFree
+@onready var back_button: Button = %Back
+
+
+func _ready() -> void:
+	for label: String in Letra.LABELS:
+		size_picker.add_item(label)
+	for label: String in SHAKE_LABELS:
+		shake_picker.add_item(label)
+	sample.text = SAMPLE
+	size_picker.item_selected.connect(func(index: int) -> void:
+		settings.text_size = index as Letra.Size
+		_keep())
+	shake_picker.item_selected.connect(func(index: int) -> void:
+		settings.screen_shake = index as GameSettings.Shake
+		_keep())
+	reduce_flashes_box.toggled.connect(func(on: bool) -> void:
+		settings.reduce_flashes = on
+		_keep())
+	hold_box.toggled.connect(func(on: bool) -> void:
+		settings.hold_to_break_free = on
+		_keep())
+	back_button.pressed.connect(closed.emit)
+
+
+## Shows `source` and saves into it from now on.
+func ask(source: GameSettings) -> void:
+	settings = source
+	size_picker.select(settings.text_size)
+	shake_picker.select(settings.screen_shake)
+	reduce_flashes_box.set_pressed_no_signal(settings.reduce_flashes)
+	hold_box.set_pressed_no_signal(settings.hold_to_break_free)
+	Letra.dress(sample)
+	size_picker.grab_focus()
+
+
+func _keep() -> void:
+	settings.save()
+	changed.emit()
+	Letra.dress(sample)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		closed.emit()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()

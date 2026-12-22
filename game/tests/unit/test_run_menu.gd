@@ -162,11 +162,15 @@ func test_ajustes_in_a_run_is_dark_nameless_saves_and_esc_returns() -> void:
 	assert_not_null(screen)
 	assert_false(screen.name_field.is_visible_in_tree(), "no name in a run")
 	assert_eq((screen.get_node(^"Panel") as PanelContainer).theme_type_variation, &"HudPanel")
-	assert_eq(screen.reduce_flashes_box.theme_type_variation, &"HudCheckBox")
 	assert_eq(_focused(), screen.fullscreen_box, "the first setting left has the focus")
-	screen.reduce_flashes_box.button_pressed = true
-	assert_signal_emitted(menu, "flashes_changed")
+	screen.open_comfort()
+	assert_eq(screen.comfort_screen.reduce_flashes_box.theme_type_variation, &"HudCheckBox", "dark in a run")
+	screen.comfort_screen.reduce_flashes_box.button_pressed = true
+	assert_signal_emitted(menu, "comfort_changed")
 	assert_true(GameSettings.load_from(settings_path).reduce_flashes, "saved")
+	_press(menu, &"ui_cancel")
+	assert_null(screen.comfort_screen, "Esc closes the window on top first")
+	await wait_process_frames(2)
 	# Esc is ui_cancel too: the settings screen takes it and goes back.
 	_press(menu, &"ui_cancel")
 	await wait_process_frames(1)

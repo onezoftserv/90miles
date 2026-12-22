@@ -22,7 +22,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	HurtCues.reduce_flashes = false
+	HurtCues.shake_share = 1.0
 	NetManager.leave()
 
 
@@ -48,8 +48,13 @@ func test_a_small_hit_does_not() -> void:
 	assert_eq(body.camera.offset, Vector2.ZERO)
 
 
-func test_reduce_flashes_keeps_it_still() -> void:
-	HurtCues.reduce_flashes = true
+func test_the_shake_setting_softens_it_or_keeps_it_still() -> void:
+	HurtCues.shake_share = 0.4
+	body.meters.harm(25.0, &"reef_shark")
+	for _i: int in 10:
+		shake.step(0.001)
+		assert_lte(absf(body.camera.offset.x), ScreenShake.MAX_PX * 0.4)
+	HurtCues.shake_share = 0.0
 	body.meters.harm(25.0, &"reef_shark")
 	shake.step(0.016)
 	assert_eq(body.camera.offset, Vector2.ZERO)

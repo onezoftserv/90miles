@@ -35,8 +35,14 @@ var ui_scale: int = 0:
 	set(value):
 		ui_scale = clampi(value, 0, MAX_SCALE)
 var pixel_filter: PixelFilter.Mode = PixelFilter.Mode.SHARP
-## "Reducir destellos" (damage-feedback): hit and change cues without flashes, blinks or shakes.
+## "Reducir destellos" (damage-feedback): cues, creatures, lightning and lamps without flashes or blinks.
 var reduce_flashes: bool = false
+## comodidad: how much the camera shakes, the size of the words read in a run, and whether holding the
+## key breaks free of a grip as tapping it does.
+enum Shake { FULL, SOFT, NONE }
+var screen_shake: Shake = Shake.FULL
+var text_size: Letra.Size = Letra.Size.NORMAL
+var hold_to_break_free: bool = false
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
@@ -102,6 +108,17 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var flashes_value: Variant = config.get_value("display", "reduce_flashes", false)
 	if flashes_value is bool:
 		settings.reduce_flashes = flashes_value
+	# Before "Temblor de pantalla" was its own, "Reducir destellos" stopped the shake too: a file without
+	# it keeps what that player chose.
+	var shake_value: Variant = config.get_value("display", "screen_shake", Shake.NONE if settings.reduce_flashes else Shake.FULL)
+	if shake_value is int and Shake.values().has(shake_value):
+		settings.screen_shake = shake_value as Shake
+	var size_value: Variant = config.get_value("text", "size", Letra.Size.NORMAL)
+	if size_value is int and Letra.Size.values().has(size_value):
+		settings.text_size = size_value as Letra.Size
+	var hold_value: Variant = config.get_value("play", "hold_to_break_free", false)
+	if hold_value is bool:
+		settings.hold_to_break_free = hold_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -143,6 +160,9 @@ func save() -> Error:
 	config.set_value("display", "ui_scale", ui_scale)
 	config.set_value("display", "pixel_filter", pixel_filter)
 	config.set_value("display", "reduce_flashes", reduce_flashes)
+	config.set_value("display", "screen_shake", screen_shake)
+	config.set_value("text", "size", text_size)
+	config.set_value("play", "hold_to_break_free", hold_to_break_free)
 	config.set_value("audio", "volume", volume)
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)

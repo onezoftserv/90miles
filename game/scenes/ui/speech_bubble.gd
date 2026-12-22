@@ -58,6 +58,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	position = OFFSET
 	_left_s = maxf(show_s, READ_BASE_S + READ_S_PER_GLYPH * text.length())
+	Letra.dress(label)
 	label.text = text
 	# As wide as its words, up to WRAP_PX, centred over the speaker.
 	var width: float = minf(label.get_minimum_size().x, WRAP_PX)

@@ -288,12 +288,13 @@ func test_the_reduce_flashes_box_saves_and_applies() -> void:
 	var shell := _shell()
 	(shell.screen as TitleScreen).settings_requested.emit()
 	var screen := shell.screen as SettingsScreen
-	assert_eq(screen.reduce_flashes_box.text, "Reducir destellos")
-	assert_false(screen.reduce_flashes_box.button_pressed, "off by default")
-	screen.reduce_flashes_box.button_pressed = true
+	screen.comfort_button.pressed.emit()
+	assert_eq(screen.comfort_screen.reduce_flashes_box.text, "Reducir destellos")
+	assert_false(screen.comfort_screen.reduce_flashes_box.button_pressed, "off by default")
+	screen.comfort_screen.reduce_flashes_box.button_pressed = true
 	assert_true(GameSettings.load_from(settings_path).reduce_flashes, "saved at once")
 	assert_true(HurtCues.reduce_flashes, "every cue reads it from now on")
-	screen.reduce_flashes_box.button_pressed = false
+	screen.comfort_screen.reduce_flashes_box.button_pressed = false
 	assert_false(HurtCues.reduce_flashes)
 	HurtCues.reduce_flashes = false
 
@@ -350,8 +351,9 @@ func test_ajustes_in_a_solo_run_applies_reduce_flashes_at_once() -> void:
 	menu.open()
 	menu.open_settings()
 	var screen := menu.view as SettingsScreen
-	screen.reduce_flashes_box.button_pressed = true
+	screen.comfort_button.pressed.emit()
+	screen.comfort_screen.reduce_flashes_box.button_pressed = true
 	assert_true(HurtCues.reduce_flashes, "applied at once")
 	assert_true(GameSettings.load_from(settings_path).reduce_flashes, "and kept")
-	screen.reduce_flashes_box.button_pressed = false
+	screen.comfort_screen.reduce_flashes_box.button_pressed = false
 	menu.resume()

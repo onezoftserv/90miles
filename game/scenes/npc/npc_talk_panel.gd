@@ -21,6 +21,7 @@ const WIDTH: float = ScenePanel.WIDTH
 const LEFT: float = ScenePanel.LEFT
 ## The y the card's bottom sits on: above the inventory band (the prompt's own lower bound).
 const BOTTOM: float = 298.0
+const LARGE_RISE_PX: float = 16.0
 const PADDING: Vector2 = ScenePanel.PADDING
 const LINE_HEIGHT: float = ScenePanel.LINE_HEIGHT
 ## The most lines a talk line may take; a data test holds every NPC line to it. The capture
@@ -194,7 +195,7 @@ func step(delta: float) -> void:
 			return
 	_text.visible_characters = revealed_chars()
 	var revealed: bool = revealed_chars() >= _text.text.length()
-	var lit: bool = fposmod(elapsed_s, ScenePanel.ARROW_ON_S + ScenePanel.ARROW_OFF_S) < ScenePanel.ARROW_ON_S
+	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ScenePanel.ARROW_ON_S + ScenePanel.ARROW_OFF_S) < ScenePanel.ARROW_ON_S
 	_arrow.visible = revealed and lit
 	_key.visible = revealed
 	var device: InputLabels.Device = hud.device if hud != null else InputLabels.Device.KEYBOARD
@@ -229,7 +230,9 @@ func _next() -> void:
 	_text.visible_characters = 0
 	# The hold of the Spanish text, as the capture scene's, whatever this peer reads.
 	_hold_s = CaptureScene.hold_s(_lines[_index].text_es)
-	_layout(clampi(ScenePanel.wrap_count(_text.text), 1, MAX_LINES))
+	for label: Label in [_name, _text, _key]:
+		Letra.dress(label)
+	_layout(clampi(ScenePanel.wrap_count(_text.text), 1, MAX_LINES + (ScenePanel.EXTRA_LARGE_LINES if Letra.is_large() else 0)))
 
 
 ## la-farera: who says `line` in a talk with `npc`: the NPC of the catalog its speaker names when that
@@ -264,21 +267,24 @@ func _body() -> PlayerBody:
 
 # The card, as ScenePanel's: the name row, `lines` text lines and a cue row, its bottom on BOTTOM.
 func _layout(lines: int) -> void:
-	var height: float = maxf(PADDING.y * 2.0 + LINE_HEIGHT * (lines + 2) + 2.0, FRAME_SIZE.y + PADDING.y * 2.0)
-	var top := Vector2(LEFT, BOTTOM - height)
+	var row: float = Letra.row_px()
+	var height: float = maxf(PADDING.y * 2.0 + row * (lines + 2) + 2.0, FRAME_SIZE.y + PADDING.y * 2.0)
+	# comodidad: large notices take two taller rows under the card.
+	var bottom: float = BOTTOM - (LARGE_RISE_PX if Letra.is_large() else 0.0)
+	var top := Vector2(LEFT, bottom - height)
 	_card.position = top
 	_card.size = Vector2(WIDTH, height)
 	_frame.position = top + PADDING
 	_frame.size = FRAME_SIZE
 	_portrait.position = _frame.position + (FRAME_SIZE - PORTRAIT_SIZE) / 2.0
 	_name.position = top + Vector2(TEXT_LEFT, PADDING.y)
-	_name.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
-	_text.position = top + Vector2(TEXT_LEFT, PADDING.y + LINE_HEIGHT + 2.0)
-	_text.size = Vector2(TEXT_WIDTH, LINE_HEIGHT * lines)
-	var bottom_right := Vector2(LEFT + WIDTH - PADDING.x, BOTTOM - PADDING.y)
+	_name.size = Vector2(TEXT_WIDTH, row)
+	_text.position = top + Vector2(TEXT_LEFT, PADDING.y + row + 2.0)
+	_text.size = Vector2(TEXT_WIDTH, row * lines)
+	var bottom_right := Vector2(LEFT + WIDTH - PADDING.x, bottom - PADDING.y)
 	_arrow.position = bottom_right - _arrow.size - Vector2(0.0, 1.0)
-	_key.size = Vector2(6.0 * HudStyle.GLYPH_PX, LINE_HEIGHT)
-	_key.position = Vector2(_arrow.position.x - 2.0 - _key.size.x, bottom_right.y - LINE_HEIGHT)
+	_key.size = Vector2(6.0 * HudStyle.GLYPH_PX, row)
+	_key.position = Vector2(_arrow.position.x - 2.0 - _key.size.x, bottom_right.y - row)
 
 
 func _hold() -> void:

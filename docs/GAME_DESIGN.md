@@ -77,7 +77,7 @@ What that means for one player starting full at dawn: thirst lasts 1.15 days (�
 - **A drain** is health lost over time: thirst at 0, drowning, manzanillo. It only ticks the lost part down and glows the Salud frame dim red until 1 s after the last loss.
 - **A meter that jumps at once** floats its change over that body on every screen ("+15 Sed", in the meter's colour, or "+6 Sed" when only 6 fit), and its bar lights the gained part and flashes once.
 - **A status that clears** floats "Sin sangrado".
-- **"Reducir destellos"** in Ajustes turns every blink, flash and shake into a steady tint or nothing.
+- **"Comodidad"** in Ajustes: "Reducir destellos" turns every blink and flash (lightning included) into a steady light, a tint or nothing; the screen shake has its own setting; the words read in a run can be large; and holding the key can break free of a grip instead of tapping it.
 
 **Reading the HUD** (`hud-window-kit`, owner 2026-11-14 and 2026-11-15). The HUD sits on dark rounded windows, cream paper for notes, all in the game palette (`ui-shell` "Shared theme").
 - **The meters** read Salud, Sed, Hambre, Energía, then Ánimo and Calor only while they matter (`la-travesia`, 2026-12-08): Calor hides at 0 and comes back the moment heat rises; Ánimo hides at 80 or more unless it is falling. Each row is a label, a thin bar in the meter's colour and the value. A label turns orange at 50 (heat at 50) and red at 25 (heat at 75), where the bar's frame and the value pulse. Calor is a thermometer: its empty track is tinted by zone, with small notches at 50 and 75.

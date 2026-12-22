@@ -92,7 +92,7 @@ static func state_of(creature: Creature) -> StringName:
 
 ## True in the blinking end of a windup, on the frames that blink.
 func blinking() -> bool:
-	return windup_shown >= BLINK_FROM and fmod(_clock_s, BLINK_S * 2.0) < BLINK_S
+	return windup_shown >= BLINK_FROM and (HurtCues.reduce_flashes or fmod(_clock_s, BLINK_S * 2.0) < BLINK_S)
 
 
 ## How many of the give-up tell's three dots show now.
