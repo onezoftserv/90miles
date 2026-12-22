@@ -8,4 +8,4 @@
 
 - [x] 2.1 `test_la_balsa_de_al_lao.gd`: exactly 1 player, offline.
 - [x] 2.2 `docs/CHARACTERS.md`, `TASKS.md`.
-- [ ] 2.3 Import, smoke, GUT, `openspec validate`.
+- [x] 2.3 Import, smoke, GUT, `openspec validate`.
