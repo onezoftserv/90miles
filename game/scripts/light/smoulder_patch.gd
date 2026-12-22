@@ -11,10 +11,12 @@ extends Node2D
 signal stamped(by: Node)
 
 const PROMPT_ID: StringName = &"stamp_out"
-const PUFFS: int = 5
-const THIN: Color = Color(0.82, 0.82, 0.8, 0.75)
-const THICK: Color = Color(0.3, 0.29, 0.28, 0.9)
-const EMBER: Color = Color(0.93, 0.45, 0.13, 1.0)
+## la-candela-viva: its column (SmokeColumn: height, puffs in the air, seconds each lasts).
+const THIN: Vector3 = Vector3(26.0, 5.0, 2.2)
+const THICK: Vector3 = Vector3(60.0, 9.0, 2.8)
+const THICK_UNSEEN: Vector3 = Vector3(34.0, 6.0, 2.2)
+## The flames' pictures stand on a camp fire's wood; here they stand on the ground.
+const FLAME_FOOT_PX: float = 5.0
 
 ## Seconds since it started (the host's clock).
 var age_s: float = 0.0
@@ -25,6 +27,14 @@ var flared: bool = false:
 		_show_flared()
 var interactable: Interactable = Interactable.new()
 var _clock_s: float = 0.0
+var _flared_s: float = 0.0
+var _step: int = -1
+# Tiles to the sea and whether a roof is over it, asked once it flares, and the patrol's rule (SmokeTell).
+var _to_sea: float = -1.0
+var _roofed: bool = false
+var _rule: PatrolData = null
+var _smoke: SmokeColumn = SmokeColumn.new()
+var _foot: Node2D = Node2D.new()
 
 
 func _init() -> void:
@@ -34,6 +44,11 @@ func _init() -> void:
 	interactable.priority = 1
 	add_child(interactable)
 	interactable.interacted.connect(func(by: Node) -> void: stamped.emit(by))
+	_foot.material = CandelaArt.bright()
+	_foot.draw.connect(_draw_foot)
+	add_child(_foot)
+	_smoke.position = Vector2(0.0, -3.0)
+	add_child(_smoke)
 
 
 func _ready() -> void:
@@ -42,7 +57,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock_s += delta
-	queue_redraw()
+	if flared:
+		_flared_s += delta
+	if _smoke != null:
+		_smoke.position.y = -7.0 if flared else -3.0
+		_feed()
+	if floori(_clock_s * 6.0) != _step:
+		_step = floori(_clock_s * 6.0)
+		_foot.queue_redraw()
 
 
 ## The prompt names the smoke itself (hud_text.tres `stamp_out`).
@@ -50,18 +72,60 @@ func prompt_target(_by: Node, _locale: String) -> String:
 	return ""
 
 
-# A column of square puffs that rise, widen and thin: short and pale while it smoulders, tall and
-# dark once it has flared, with a glow at its foot.
-func _draw() -> void:
-	var height: float = 56.0 if flared else 26.0
-	var colour: Color = THICK if flared else THIN
-	draw_rect(Rect2(-3.0, -2.0, 6.0, 3.0), EMBER if flared else Color(0.35, 0.3, 0.25, 1.0))
-	for i: int in PUFFS:
-		var t: float = fposmod(_clock_s * 0.35 + float(i) / float(PUFFS), 1.0)
-		var size: float = (3.0 + 6.0 * t) * (1.5 if flared else 1.0)
-		var sway: float = sin((_clock_s + float(i)) * 1.3) * 3.0 * t
-		var puff := Color(colour.r, colour.g, colour.b, colour.a * (1.0 - t * 0.8))
-		draw_rect(Rect2(Vector2(sway - size / 2.0, -4.0 - height * t - size / 2.0).round(), Vector2(size, size).round()), puff)
+## la-candela-viva: the patch goes; its last smoke is left with `keeper`, where it climbs out, with the puff of a
+## fire stamped or rained out.
+func leave_smoke(keeper: Node2D) -> void:
+	if _smoke == null or not is_instance_valid(_smoke) or not keeper.is_inside_tree():
+		return
+	_smoke.reparent(keeper)
+	_smoke.finish()
+	_smoke = null
+	var out: FireOut = FireOut.show_at(keeper, position, true, false)
+	if out != null:
+		out.z_index = z_index
+		out.flaming = flared
+		out.position += Vector2(0.0, FLAME_FOOT_PX)
+
+
+# What stands at its foot: embers in the scrub, and once it flares a flame that grows out of them.
+func _draw_foot() -> void:
+	var beat: int = floori(_clock_s * 6.0)
+	CandelaArt.draw(_foot, &"ember_bed", 0 if HurtCues.reduce_flashes else posmod(beat / 2, 2), Vector2.ZERO)
+	if not flared:
+		return
+	var foot := Vector2(0.0, FLAME_FOOT_PX)
+	if _flared_s < 0.15:
+		CandelaArt.draw(_foot, &"flame_dying", 1, foot)
+	elif _flared_s < 0.4:
+		CandelaArt.draw(_foot, &"flame_dying", 0, foot)
+	else:
+		CandelaArt.draw(_foot, &"flame_low", posmod(beat, CandelaArt.frame_count(&"flame_low")), foot)
+
+
+# The column: thin and pale while it smoulders, which no boat sees; flared, thick and dark, and as tall as a
+# fire's that is seen from the sea where the patrol's rule sees it, lower where it does not.
+func _feed() -> void:
+	var size: Vector3 = THIN
+	if flared:
+		size = THICK if _seen_from_sea() else THICK_UNSEEN
+	_smoke.tone = SmokeColumn.Tone.DARK if flared else SmokeColumn.Tone.PALE
+	_smoke.thin = 0 if flared else 1
+	_smoke.height_px = size.x
+	_smoke.count = int(size.y)
+	_smoke.life_s = size.z
+
+
+# Whether a boat would come for its smoke now: the patrol's own rule.
+func _seen_from_sea() -> bool:
+	var session := CoopSession.of(self)
+	if session == null:
+		return false
+	if _to_sea < 0.0:
+		_rule = PatrolData.new()
+		var cell := Vector2i((position / float(IslandLayout.TILE)).floor())
+		_to_sea = SmokeTell.sea_tiles(session.terrain, cell, _rule.smoke_shore_tiles_day)
+		_roofed = SmokeTell.as_built(session.terrain).is_roofed(cell)
+	return SmokeTell.seen_at(_to_sea, _roofed, session.climate.phase, _rule)
 
 
 # Host: thick smoke is smoke like a fire's (the lit fires are what a patrol's smoke rule reads).

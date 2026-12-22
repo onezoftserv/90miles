@@ -48,6 +48,7 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	# An empty still is taken down for its jug (desbaratar); the nailon tears.
 	Dismantle.attach(self)
+	add_child(StillDrip.new())
 
 
 ## The interact prompt names the item it yields.
@@ -132,7 +133,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+	# la-candela-viva: the drop is StillDrip's, which lets it fall; what is under it is the still's own look.
+	PropLook.draw(self, ART, StringName(String(look()).trim_suffix(DRIP_SUFFIX)), ART_FOOT_PX)
 
 
 ## art-destilador: the stones, the jug and the sheet, the water in the jug by the cups waiting (the

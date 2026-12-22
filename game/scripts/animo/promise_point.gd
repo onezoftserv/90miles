@@ -10,6 +10,8 @@ const PROMPT: StringName = &"make_promise"
 ## art-objetos: its look, the candle stub and coin `unlit`, or `lit`.
 const ART: SpriteFrames = preload("res://assets/art/structures/promise_candle_frames.tres")
 const ART_FOOT_PX: float = 3.0
+## la-candela-viva: where the picture's flame stands on its wick.
+const FLAME_AT: Vector2 = Vector2(-2.0, -6.0)
 
 ## The island's keeper, which answers who may promise here.
 var keeper: AnimoPlaces = null
@@ -19,7 +21,9 @@ var lit: bool = false:
 		if value == lit:
 			return
 		lit = value
+		_flame.lit = value
 		queue_redraw()
+var _flame: CandleFlame = CandleFlame.new()
 
 
 func _init() -> void:
@@ -27,6 +31,8 @@ func _init() -> void:
 	hides_contents = true
 	# Flat on the sand: under the players and the things that stand up.
 	z_index = -1
+	_flame.position = FLAME_AT
+	add_child(_flame)
 
 
 func usable_by(by: Node) -> bool:

@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
 [ext_resource type="Script" path="res://scripts/data/generator_data.gd" id="3_generator"]
 [ext_resource type="Script" path="res://scripts/light/light_kind.gd" id="4_light"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/planta_electrica.png" id="5_shed"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_engine"]
+atlas = ExtResource("5_shed")
+region = Rect2(6, 17, 17, 12)
 
 [sub_resource type="Resource" id="Resource_drums"]
 script = ExtResource("2_spawn")
@@ -52,6 +57,10 @@ fix_hold_s = 10.0
 light_poi_id = &"hotel_a_medio_hacer"
 light = SubResource("Resource_hotel_light")
 outage_piece_id = &"el_apagon"
+lamp_offset = Vector2(-7, -9)
+exhaust_at = Vector2(2, -21)
+engine = SubResource("AtlasTexture_engine")
+engine_at = Vector2(-10, -7)
 hum_id = &"generator_hum"
 cough_id = &"generator_cough"
 

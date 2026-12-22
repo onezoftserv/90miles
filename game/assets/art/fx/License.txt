@@ -51,3 +51,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: beast_fx.png (four rows of four 24x16 frames: a puff of dust, a splash, a ring on the water and the dust of a skid) and beast_fx_frames.tres. Drawn by tools/art/beats.py
+
+Work: 90 Millas fire and smoke (la-candela-viva)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: candela.png (40x40 cells round their middle: the camp fire's flame low, half and high, dying, and round a pot; the torch's and the chismosa's flames, upright and blown over, with the torch's stick three ways and the lamp; the bed of embers in scrub, the burnt place on the sand; and the puffs all smoke is made of, pale, dark, red and white, four growing, one broken and specks) and its candela_frames.tres. Drawn by tools/art/candela.py from tools/art/candela.txt

@@ -22,3 +22,15 @@ extends Resource
 @export var burns_on_ground: bool = true
 ## The colour of its pool (drawing only).
 @export var glow: Color = Color(1.0, 0.85, 0.55, 1.0)
+
+@export_group("Its flame")
+## la-candela-viva, drawing only: the CandelaArt picture of its open flame (and, with `_blown` after it, the
+## same blown back by the way its carrier walks); empty for a light with none (a bulb).
+@export var flame: StringName = &""
+## What holds that flame in the hand: a CandelaArt picture, `_side`, `_down` and `_up` after it when it is held
+## three ways.
+@export var holder: StringName = &""
+## Where the flame's foot stands from the item lying on the ground, in pixels.
+@export var flame_at: Vector2 = Vector2.ZERO
+## How its pool wavers: the factors of its strength, eight a second, none above 1. Empty: it never does.
+@export var flicker: PackedFloat32Array = []

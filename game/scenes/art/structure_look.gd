@@ -26,6 +26,12 @@ var palm_look: int = -1
 var lean_skew: float = 0.0
 ## art-mood-pass D2: a fire's light, made on its first step (other kinds never have one).
 var fire_light: PointLight2D = null
+## la-candela-viva: a fire's living part (flame, embers, sparks, smoke), made on its first step, and how much of
+## its light is drawn as it comes up and dies down.
+var flames: FireLook = null
+var _ease: LightEase = LightEase.new()
+## The flame of a raft's stove, over its tin.
+var stove_flame: FlameOver = null
 var _art: ArtTuning = ArtTuning.standard()
 # Seconds since the palm was last shaken (`rattle`).
 var _rattled_s: float = INF
@@ -49,7 +55,7 @@ static func create() -> StructureLook:
 
 func _process(delta: float) -> void:
 	_rattled_s += delta
-	step()
+	step(delta)
 
 
 ## el-tiempo-se-ve-venir: this palm's crown shakes as a coconut is shaken loose (CocoDrops). Held still
@@ -59,8 +65,8 @@ func rattle() -> void:
 		_rattled_s = 0.0
 
 
-## Draws the structure as it is now.
-func step() -> void:
+## Draws the structure as it is now, `delta` seconds on (INF, a test's: with nothing left half way).
+func step(delta: float = INF) -> void:
 	var structure := get_parent()
 	var kind: StringName = StructureArt.kind_of(structure)
 	var site := structure as BuildSite
@@ -77,7 +83,8 @@ func step() -> void:
 			_show_palm(structure as Palm)
 		StructureArt.KIND_FIRE:
 			_play(data.fire, StructureArt.fire_frame((structure as Fire).lit))
-			_light_fire((structure as Fire).lit)
+			_burn(structure as Fire, delta)
+			_light_fire((structure as Fire).lit, delta)
 		StructureArt.KIND_RAIN_CATCHER:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
 		StructureArt.KIND_RAFT_SITE:
@@ -97,6 +104,9 @@ func step() -> void:
 			_play(data.raft_locker, StructureArt.locker_frame(locker.used(), locker.slot_count()))
 		StructureArt.KIND_STOVE:
 			_play(data.raft_stove, StructureArt.stove_frame((structure as RaftStove).lit))
+			if stove_flame == null:
+				stove_flame = FlameOver.over(sprite)
+			stove_flame.follow((structure as RaftStove).lit)
 	_place_shadow(kind, frame(), still.visible or sprite.visible, lean)
 
 
@@ -190,11 +200,19 @@ func _lean(structure: Node, kind: StringName) -> Vector2:
 	return data.look_offset(kind, StructureArt.land_side(terrain, cell))
 
 
+# la-candela-viva: the flame over the wood, bright whatever the night is, and the smoke over it.
+func _burn(fire: Fire, delta: float) -> void:
+	if flames == null:
+		flames = FireLook.over(sprite)
+	flames.follow(fire, delta)
+
+
 # art-mood-pass D2 (owner Q13 (a)): a lit fire lights a pool of hard rings exactly as far as its
 # company reaches, scaled by how dark the sky's tint is (none by day) and flickering with the flame's
 # frame through the art tuning's table, held at the table's mean under "Reducir destellos". Embers
-# give no light. Drawing only.
-func _light_fire(lit: bool) -> void:
+# give no light. la-candela-viva: it comes up and dies down in a few steps, and is weaker while the
+# fire burns low. Drawing only.
+func _light_fire(lit: bool, delta: float) -> void:
 	if fire_light == null:
 		fire_light = PointLight2D.new()
 		fire_light.name = "FireLight"
@@ -206,10 +224,11 @@ func _light_fire(lit: bool) -> void:
 		fire_light.texture = FireGlow.texture(FireGlow.radius_px(SURVIVAL_TUNING.company_radius_tiles), _art.fire_ring_values)
 		add_child(fire_light)
 	var dark: float = darkness(WeatherManager.sky)
-	fire_light.visible = lit and dark > 0.0
+	var share: float = _ease.step(delta, lit)
+	fire_light.visible = share > 0.0 and dark > 0.0
 	if not fire_light.visible:
 		return
-	fire_light.energy = _art.fire_light_energy * dark * _flicker()
+	fire_light.energy = _art.fire_light_energy * dark * _flicker() * flames.light() * share
 
 
 ## How dark the tint `sky` is drawn in is now, from 0 (as bright as day) to 1 (as dark as a calm night).

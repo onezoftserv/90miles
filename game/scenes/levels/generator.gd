@@ -29,6 +29,10 @@ extends Interactable
 ## la-luz-de-caridad (island-generation "The dark lighthouse's lamp"): its `start_flag` is set by the host
 ## when it is started; PoiFittings stands one with a `variant_id` only on that chain variant's island.
 
+## la-candela-viva: a change of state has just been told with `news` (a News), on every peer; NONE for a joiner,
+## which hears how it is and saw nothing happen.
+signal told(news: int)
+
 ## Its node name is this and the POI's id.
 const NAME_PREFIX: String = "Generator_"
 const HOST_ID: int = CoopSession.HOST_ID
@@ -51,7 +55,6 @@ const MAX_USES: int = 64
 const LAMP_OUTLINE: Color = Color("222034")
 const LAMP_BRASS: Color = Color("d9a066")
 const LAMP_GLASS: Color = Color("847e87")
-const LAMP_LIT: Color = Color("fbf236")
 
 ## Append-only: sent.
 enum State {
@@ -94,8 +97,7 @@ var night_flag_set: bool = false
 
 var _session: CoopSession = null
 var _light_local: Vector2 = Vector2.ZERO
-var _clock_s: float = 0.0
-var _drawn: int = -1
+var _look: GeneratorLook = null
 
 
 ## Every peer, with this node in the session at its POI's cell: follows `of_poi`'s generator; its light
@@ -112,6 +114,8 @@ func setup(session: CoopSession, of_poi: PoiData, built: IslandLayout = null, jo
 	# to a player holding the jug, it then outranks the sign (a tie goes to the first listed).
 	priority = 1 if data != null and data.fuel_in_hand else 0
 	z_index = 1
+	if _look == null:
+		_look = GeneratorLook.of(self)
 	_light_local = position
 	if data != null and built != null and built.poi_cells.has(data.light_poi_id):
 		_light_local = IslandLayout.cell_center(built.poi_cells[data.light_poi_id])
@@ -136,13 +140,6 @@ static func standing_outage(of_data: GeneratorData, run_seed: int, journey_index
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
-
-
-func _process(delta: float) -> void:
-	_clock_s += delta
-	if state != State.OFF or _drawn != state:
-		_drawn = state
-		queue_redraw()
 
 
 ## `delta` seconds pass: a running generator burns them; the host stops it at none left and cuts it at
@@ -205,6 +202,16 @@ static func pack_hunting(session: CoopSession) -> bool:
 ## only in a lit phase).
 func light_kind_now() -> LightKind:
 	return data.light if data != null and state == State.RUNNING else null
+
+
+## la-candela-viva: the beats its light comes up with if it stands now, and goes down with if it is out now
+## (LightSpot.beats): what its look says of what just happened to it.
+func light_starting() -> PackedFloat32Array:
+	return _look.starting() if _look != null else PackedFloat32Array()
+
+
+func light_ending() -> PackedFloat32Array:
+	return _look.ending() if _look != null else PackedFloat32Array()
 
 
 ## Where its light stands, in global pixels: on its light POI's cell, else on the generator.
@@ -402,6 +409,7 @@ func line_for(news: int) -> Array[String]:
 
 
 func _say(news: int) -> void:
+	told.emit(news)
 	var said: Array[String] = line_for(news)
 	if not said[0].is_empty() and _session != null:
 		NoteLabel.show_in(_session, said[0], said[1])
@@ -416,36 +424,3 @@ func _send_to(peer: int) -> void:
 
 func _is_host() -> bool:
 	return not is_inside_tree() or multiplayer.is_server()
-
-
-# Drawing only, over the shed: running, a lit bulb by the door and exhaust puffs; cut, a wisp of black
-# smoke. el-canal-68: the bulb (a lamp's flame) glows at the data's `lamp_offset`; a lamp has no exhaust
-# and its flame flickers taller. el-farol-del-carguero: one that draws its lamp hangs it there first.
-func _draw() -> void:
-	if data != null and data.draws_lamp:
-		_draw_lamp(data.lamp_offset)
-	var exhaust: bool = data == null or data.exhaust
-	var lamp: Vector2 = data.lamp_offset if data != null else Vector2(0.0, -14.0)
-	if state == State.RUNNING:
-		var beat: bool = fposmod(_clock_s, 0.5) < 0.25
-		if exhaust:
-			draw_rect(Rect2(lamp.x - 1.0, lamp.y - 1.0, 2.0, 2.0), Color(1.0, 0.95, 0.7, 1.0) if beat else Color(1.0, 0.85, 0.5, 1.0))
-			for k: int in 3:
-				var rise: float = fposmod(_clock_s * 6.0 + float(k) * 4.0, 12.0)
-				draw_rect(Rect2(5.0 + float(k % 2), -16.0 - rise, 2.0, 2.0), Color(0.55, 0.55, 0.55, 1.0 - rise / 12.0))
-		else:
-			draw_rect(Rect2(lamp.x - 2.0, lamp.y - 2.0, 4.0, 4.0), Color(1.0, 0.8, 0.4, 0.35))
-			draw_rect(Rect2(lamp.x - 1.0, lamp.y - (2.0 if beat else 1.0), 2.0, 3.0 if beat else 2.0), Color(1.0, 0.9, 0.55, 1.0))
-	elif state == State.CUT and exhaust:
-		for k: int in 3:
-			var rise: float = fposmod(_clock_s * 3.0 + float(k) * 5.0, 15.0)
-			draw_rect(Rect2(4.0 + float(k % 2) * 2.0, -14.0 - rise, 2.0, 2.0), Color(0.13, 0.13, 0.2, 1.0 - rise / 15.0))
-
-
-# A ship's lamp on its bracket, its glass round `at` (dark, or warm while it burns).
-func _draw_lamp(at: Vector2) -> void:
-	draw_rect(Rect2(at.x - 4.0, at.y - 6.0, 8.0, 12.0), LAMP_OUTLINE)
-	draw_rect(Rect2(at.x - 3.0, at.y - 5.0, 6.0, 2.0), LAMP_BRASS)
-	draw_rect(Rect2(at.x - 3.0, at.y + 3.0, 6.0, 2.0), LAMP_BRASS)
-	draw_rect(Rect2(at.x - 3.0, at.y - 2.0, 6.0, 4.0), LAMP_LIT if state == State.RUNNING else LAMP_GLASS)
-	draw_rect(Rect2(at.x - 1.0, at.y - 8.0, 2.0, 2.0), LAMP_OUTLINE)

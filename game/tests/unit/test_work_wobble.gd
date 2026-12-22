@@ -12,6 +12,8 @@ const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const MANAGER_SCRIPT: Script = preload("res://scripts/autoload/audio_manager.gd")
 const PALETTE: String = "res://assets/art/palette/master_palette.png"
 const STEP_S: float = 0.05
+## la-candela-viva: materials whose chips fly with no tick in the bank yet.
+const NO_SOUND_YET: Array[StringName] = [&"ember"]
 
 var session: CoopSession
 var me: PlayerBody
@@ -113,9 +115,12 @@ func test_the_table_is_sound_and_its_sounds_are_in_the_bank() -> void:
 			assert_eq(row.prompt_ids, [BodyTask.BENCH] as Array[StringName])
 			assert_eq(row.sound_id, &"", "the bench is silent")
 			continue
-		var sound: SoundData = bank.entry(row.sound_id)
-		assert_not_null(sound, "%s's tick is in the bank" % row.id)
-		assert_false(sound.loop, "%s's tick plays once" % row.id)
+		if NO_SOUND_YET.has(row.id):
+			assert_eq(row.sound_id, &"", "%s is seen and not heard" % row.id)
+		else:
+			var sound: SoundData = bank.entry(row.sound_id)
+			assert_not_null(sound, "%s's tick is in the bank" % row.id)
+			assert_false(sound.loop, "%s's tick plays once" % row.id)
 		for prompt_id: StringName in row.prompt_ids:
 			assert_true(hud_text.prompt_verbs.has(prompt_id), "%s is a prompt the game shows" % prompt_id)
 	assert_true(tuning.chips_min >= 4 and tuning.chips_max <= 6, "four to six chips")

@@ -1,0 +1,68 @@
+class_name LaidLight
+extends Node2D
+## la-candela-viva (art-pass "A light in the hand"): the flame of a lamp or a torch that burns where it was set
+## down, over its icon, and the lamp a beached raft carries: both in their own colours whatever the night is. A
+## child of the item or the raft, so it is drawn with it, and gone the moment its light is. Drawing only.
+
+const FLAME_FPS: float = 8.0
+const BLOWN_BY: float = 0.6
+
+var spot: LightSpot = null
+var _flame: Node2D = Node2D.new()
+var _clock_s: float = 0.0
+var _shown: Vector2i = Vector2i(-1, -1)
+
+
+func _init() -> void:
+	name = &"LaidLight"
+	_flame.material = CandelaArt.bright()
+	_flame.draw.connect(_draw_flame)
+	add_child(_flame)
+
+
+static func of(of_spot: LightSpot) -> LaidLight:
+	var laid := LaidLight.new()
+	laid.spot = of_spot
+	# Each its own beat, from where it lies.
+	laid._clock_s = float(CandelaArt.scatter(int(of_spot.get_instance_id() % 1009), 40)) / FLAME_FPS
+	return laid
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(spot) or spot.dying:
+		queue_free()
+		return
+	_clock_s += delta
+	var now := Vector2i(flame_frame(), blown())
+	if now != _shown:
+		_shown = now
+		_flame.queue_redraw()
+
+
+func flame_frame() -> int:
+	return 0 if HurtCues.reduce_flashes else posmod(floori(_clock_s * FLAME_FPS), 2)
+
+
+## The way a strong wind blows it: 0 upright, 1 to the right, -1 to the left.
+func blown() -> int:
+	var wind: float = SmokeColumn.wind_at(global_position)
+	return signi(roundi(wind)) if absf(wind) >= BLOWN_BY else 0
+
+
+func _draw() -> void:
+	if not is_instance_valid(spot):
+		return
+	# The raft's lamp has no picture of its own on the deck; a lamp set down is its item's icon.
+	if spot.source == LightSpot.Source.RAFT and spot.kind != null:
+		CandelaArt.draw(self, spot.kind.holder, 0, spot.kind.flame_at)
+
+
+func _draw_flame() -> void:
+	if not is_instance_valid(spot) or spot.kind == null:
+		return
+	if spot.source == LightSpot.Source.RAFT:
+		var picture: Texture2D = PropLook.frame_of(LightSpot.FLAME_ART, &"flame_a" if flame_frame() == 0 else &"flame_b")
+		if picture != null:
+			_flame.draw_texture(picture, spot.kind.flame_at + Vector2(-2.0, -11.0), spot.glow)
+	elif not spot.kind.flame.is_empty():
+		CandelaArt.draw_flame(_flame, spot.kind.flame, flame_frame(), spot.kind.flame_at, blown())

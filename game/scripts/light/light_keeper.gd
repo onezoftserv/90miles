@@ -32,6 +32,9 @@ const CREATURES_NAME: StringName = &"Creatures"
 ## stands, else null) and `light_point()` (where it stands, global pixels). Read by method, never by
 ## class: their scripts load the session's, which loads this one.
 const FIXED_GROUP: StringName = &"fixed_lights"
+## la-candela-viva: a client's first marks, this soon after its keeper stands, tell what already burned there:
+## a flare among them is not seen thrown.
+const JOINED_S: float = 1.5
 
 ## What a mark is about (the first entry of a mark). Append-only: marks are sent.
 enum Mark {
@@ -74,6 +77,10 @@ var _smoke_day: int = -1
 var _smoke_today: int = 0
 var _smoke_check_s: float = 0.0
 var _smoke_wet_s: float = 0.0
+# la-candela-viva, drawing only: seconds this keeper has stood, and the party is leaving the island (its
+# lights go with it, with nothing left to die down).
+var _stood_s: float = 0.0
+var _leaving: bool = false
 
 
 ## The keeper of `of_session`, made on first ask (the session asks when it is ready, so it exists
@@ -112,6 +119,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_stood_s += delta
 	if session == null:
 		return
 	if is_host():
@@ -335,6 +343,8 @@ func end_smoke(why: StringName) -> void:
 	smoke_ended = why
 	smoke.flared = false
 	smoke.interactable.enabled = false
+	if why != &"travel":
+		smoke.leave_smoke(self)
 	smoke.queue_free()
 	smoke = null
 
@@ -494,6 +504,7 @@ func _show_smoke() -> void:
 	var wanted: String = "Smoke%d" % int(found[1]) if not found.is_empty() else ""
 	if _has_smoke() and String(smoke.name) != wanted:
 		smoke.interactable.enabled = false
+		smoke.leave_smoke(self)
 		smoke.queue_free()
 		smoke = null
 	if found.is_empty():
@@ -530,7 +541,7 @@ func refresh() -> void:
 				continue
 			var kind := tuning.kind_of(item.item_id)
 			if kind != null and kind.burns_on_ground:
-				_spot("g%d" % item.get_instance_id(), LightSpot.Source.GROUND, kind, item.global_position, wanted)
+				_spot("g%d" % item.get_instance_id(), LightSpot.Source.GROUND, kind, item.global_position, wanted, item)
 	if lit:
 		for node: Node in get_tree().get_nodes_in_group(FIXED_GROUP):
 			if not node is Node2D or node.is_queued_for_deletion() or not node.has_method(&"light_kind_now") or CoopSession.of(node) != session:
@@ -538,24 +549,26 @@ func refresh() -> void:
 			var fixed: Variant = node.call(&"light_kind_now")
 			if fixed is LightKind:
 				var point: Variant = node.call(&"light_point") if node.has_method(&"light_point") else (node as Node2D).global_position
-				_spot("p%d" % node.get_instance_id(), LightSpot.Source.FIXED, fixed, point if point is Vector2 else (node as Node2D).global_position, wanted)
+				_spot("p%d" % node.get_instance_id(), LightSpot.Source.FIXED, fixed, point if point is Vector2 else (node as Node2D).global_position, wanted, node as Node2D)
 	if lit and tuning.raft_kind != null:
 		for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
 			# A beached raft, read by what it carries and never by its class: the raft's script loads
 			# the session's, which loads this one.
 			var fitted: Variant = node.get(&"fittings")
 			if node is Node2D and fitted is Array and (fitted as Array).has(tuning.raft_fitting_id) and CoopSession.of(node) == session:
-				_spot("r%d" % node.get_instance_id(), LightSpot.Source.RAFT, tuning.raft_kind, (node as Node2D).global_position, wanted)
+				_spot("r%d" % node.get_instance_id(), LightSpot.Source.RAFT, tuning.raft_kind, (node as Node2D).global_position, wanted, node as Node2D)
 	for key: String in _spots.keys():
 		if not wanted.has(key):
 			var gone: LightSpot = _spots[key]
 			_spots.erase(key)
 			if is_instance_valid(gone):
-				gone.remove_from_group(LightSpot.GROUP)
-				gone.queue_free()
+				# Out for every rule now; only its drawing dies down (la-candela-viva).
+				gone.leave(_ending(gone))
+				if _leaving or _handed_on(gone):
+					gone.queue_free()
 
 
-func _spot(key: String, source: LightSpot.Source, kind: LightKind, at: Vector2, wanted: Dictionary[String, bool]) -> LightSpot:
+func _spot(key: String, source: LightSpot.Source, kind: LightKind, at: Vector2, wanted: Dictionary[String, bool], on: Node2D = null) -> LightSpot:
 	wanted[key] = true
 	var spot: LightSpot = _spots.get(key)
 	if spot == null or not is_instance_valid(spot):
@@ -564,11 +577,38 @@ func _spot(key: String, source: LightSpot.Source, kind: LightKind, at: Vector2, 
 		spot.source = source
 		spot.use_kind(kind)
 		spot.z_index = 2
+		# la-candela-viva: what it stands on, and how it comes to be: a flare through the air, a fixture's
+		# light by the fixture's own beats.
+		spot.stands_on = on
+		if on != null and on.has_method(&"light_starting"):
+			spot.beats = on.call(&"light_starting")
+		if source == LightSpot.Source.FLARE and (is_host() or _stood_s > JOINED_S):
+			spot.landing_s = FlareLook.FLIGHT_S
 		add_child(spot)
+		spot.global_position = at
 		spot.add_child(LightLook.make(spot))
+		spot.dress()
 		_spots[key] = spot
 	spot.global_position = at
 	return spot
+
+
+# la-candela-viva: `gone` was set down or picked up: the same flame burns on in the light made for it on this
+# frame, which takes over at once instead of coming up while the old one dies.
+func _handed_on(gone: LightSpot) -> bool:
+	for key: String in _spots:
+		var spot: LightSpot = _spots[key]
+		if spot.kind == gone.kind and spot.is_new() and spot.global_position.distance_to(gone.global_position) <= NightEase.SAME_PX:
+			spot.burn_on()
+			return true
+	return false
+
+
+# la-candela-viva: the beats a fixture's light dies with, as the fixture says (the generator's cut).
+func _ending(spot: LightSpot) -> PackedFloat32Array:
+	if spot.stands_on == null or not is_instance_valid(spot.stands_on) or not spot.stands_on.has_method(&"light_ending"):
+		return []
+	return spot.stands_on.call(&"light_ending")
 
 
 # The party moved on: nothing of this island's lights or smoke comes along.
@@ -592,4 +632,6 @@ func _on_travel(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: 
 		_share()
 	else:
 		_marks.clear()
+	_leaving = true
 	refresh()
+	_leaving = false

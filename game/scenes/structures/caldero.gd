@@ -42,6 +42,8 @@ var _fresh: Array[float] = []
 
 var interactable: FoodPoint = null
 var _drawn: Array = []
+## la-candela-viva: the flames round it, its bubbles and its steam.
+var _boil: PotBoil = null
 
 
 ## The pot of `fire`: the one it has, else a new one added to it.
@@ -68,6 +70,8 @@ func _ready() -> void:
 	interactable.priority = POINT_PRIORITY
 	add_child(interactable)
 	interactable.interacted.connect(_on_interacted)
+	# A camp fire burns low by the end (`low`) and is wide; the raft's stove is not.
+	_boil = PotBoil.round_pot(self, Vector2(0.0, ART_FOOT_PX - 1.0), get_parent() != null and get_parent().get(&"low") != null)
 
 
 ## The ids in the pot.
@@ -265,6 +269,7 @@ func _physics_process(_delta: float) -> void:
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
+	_boil.show_state(mounted and fire_lit(), 0 if stew.is_empty() else 1)
 
 
 func _draw() -> void:
@@ -275,7 +280,11 @@ func _draw() -> void:
 
 ## art-objetos: the pot's look for what is in it.
 func look() -> StringName:
-	var count: int = ids().size()
+	return look_for(ids().size())
+
+
+## The pot's look with `count` things in it.
+static func look_for(count: int) -> StringName:
 	return &"empty" if count <= 0 else StringName("broth_%d" % mini(count, 3))
 
 
