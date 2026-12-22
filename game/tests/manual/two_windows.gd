@@ -27,6 +27,7 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--stage="):
 			stage_path = arg.trim_prefix("--stage=")
+	RunSave.enabled = true
 	shell = SHELL.instantiate() as GameShell
 	add_child(shell)
 	AudioManager.sfx_played.connect(func(id: StringName) -> void: print("SFX %s" % id))

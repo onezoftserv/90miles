@@ -22,6 +22,10 @@ const FREE_SEAT: String = "Libre"
 const HEADING: String = "A bordo"
 const HEADING_COUNT: String = "A bordo (%d/%d)"
 const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
+## seguir-juntos: a lobby that goes on with a run left for later.
+const KEPT_LINE: String = "Sigue el viaje: isla %d, día %d."
+const MISSING_LINE: String = "Faltan: %s. Pueden entrar después."
+const NOBODY_ALIVE: String = "En este viaje te moriste: espera a que entre alguien vivo."
 const LEAVE_TEXT: String = "Salir"
 const CLOSE_TEXT: String = "Cerrar partida"
 const CLOSE_QUESTION: String = "¿Cerrar la partida?"
@@ -208,6 +212,12 @@ func seats() -> Array[String]:
 	for child: Node in _rows.get_children():
 		texts.append((child as Label).text)
 	return texts
+
+
+## seguir-juntos: `text` under the heading.
+func show_line(text: String) -> void:
+	rematch_line.text = text
+	rematch_line.visible = true
 
 
 # The host's "Cerrar partida" asks first while anyone else is aboard; a client's (or an opening

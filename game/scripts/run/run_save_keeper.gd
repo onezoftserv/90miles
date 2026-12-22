@@ -21,7 +21,8 @@ var _arrival: Dictionary = {}
 var _wait_s: float = 0.0
 # As the file has them.
 var _was_caught: bool = false
-var _health: float = 0.0
+# Each player's health, by their body's key.
+var _health: Dictionary[int, float] = {}
 ## The run is over, or left for later, or another copy of the game has the file: nothing more is written.
 var _done: bool = false
 # The things lying about when the island was reached are the island's: only what was put down since counts.
@@ -33,18 +34,26 @@ static func attach(to: IslandTravel, save: RunSave, played_s: Callable) -> RunSa
 	if save.in_use(save.read()):
 		return null
 	var keeper := RunSaveKeeper.new()
-	keeper.name = NODE_NAME
-	keeper.process_mode = Node.PROCESS_MODE_ALWAYS
-	keeper.travel = to
-	keeper.file = save
-	keeper.played = played_s
-	to.add_child(keeper)
-	to.landing_due.connect(keeper._on_landing_due)
-	to.island_loaded.connect(keeper._on_island_loaded)
-	var body := keeper._body()
-	body.meters.last_stand_changed.connect(keeper._now.unbind(1))
-	to.session.capture_state_changed.connect(keeper._now)
+	keeper._keep(to, save, played_s)
 	return keeper
+
+
+func _keep(to: IslandTravel, save_file: RunSave, played_s: Callable) -> void:
+	name = NODE_NAME
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	travel = to
+	file = save_file
+	played = played_s
+	to.add_child(self)
+	to.landing_due.connect(_on_landing_due)
+	to.island_loaded.connect(_on_island_loaded)
+	to.session.capture_state_changed.connect(_now)
+	for body: PlayerBody in _bodies():
+		_watch(body)
+
+
+func _watch(body: PlayerBody) -> void:
+	body.meters.last_stand_changed.connect(_now.unbind(1))
 
 
 static func of(session: CoopSession) -> RunSaveKeeper:
@@ -63,7 +72,7 @@ func begin() -> void:
 func go_on(run: Dictionary) -> void:
 	var session: CoopSession = travel.session
 	RunSnapshot.put(travel, run["state"])
-	_fill_bag(run["bag"])
+	_fill_bag(run["bag"], _body())
 	session.sky.apply_state(run["sky"])
 	if run["landing"].is_empty():
 		begin()
@@ -72,12 +81,16 @@ func go_on(run: Dictionary) -> void:
 	if run["captive"]:
 		_body().set_captive(true)
 		CaptureScene.of(session).queue_check()
-	# The island counts its stay from its own first frame.
+	_go_on_with_stay(run["stay_s"])
+
+
+# The island counts its stay from its own first frame.
+func _go_on_with_stay(stay_s: float) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var spawner := _spawner()
 	if spawner != null:
-		spawner.world.stay_s = maxf(spawner.world.stay_s, run["stay_s"])
+		spawner.world.stay_s = maxf(spawner.world.stay_s, stay_s)
 
 
 ## Why the player can't leave the run for later now; "" when they can.
@@ -107,10 +120,11 @@ func over() -> void:
 
 func save(open: bool = true) -> bool:
 	_wait_s = file.tuning.every_s
-	if _done or _arrival.is_empty() or _body() == null or _body().meters.dead:
+	if _done or _arrival.is_empty() or not _bodies().any(func(body: PlayerBody) -> bool: return not body.meters.dead):
 		return false
 	_was_caught = _caught()
-	_health = _body().meters.health
+	for body: PlayerBody in _bodies():
+		_health[body.get_instance_id()] = body.meters.health
 	return file.write(_arrival, _cost(), open)
 
 
@@ -122,10 +136,14 @@ func _notification(what: int) -> void:
 # A fall in health or a capture is written at once: closing the game never takes them back.
 func _process(delta: float) -> void:
 	_wait_s -= delta
-	if _body() != null and (_caught() != _was_caught or _body().meters.health < _health - HURT):
+	if _body() != null and (_caught() != _was_caught or _bodies().any(_is_hurt)):
 		_now()
 	if _wait_s <= 0.0:
 		save()
+
+
+func _is_hurt(body: PlayerBody) -> bool:
+	return body.meters.health < _health.get(body.get_instance_id(), 0.0) - HURT
 
 
 func _now() -> void:
@@ -154,8 +172,24 @@ func _reached(landing: Dictionary) -> Dictionary:
 
 # What the stay has cost by now.
 func _cost() -> Dictionary:
-	var body := _body()
+	var out: Dictionary = _shared_cost()
+	out.merge(_own_cost(_body()))
+	out["captive"] = _caught()
+	return out
+
+
+# What it has cost one player.
+func _own_cost(body: PlayerBody) -> Dictionary:
 	var oficio := Oficio.of(body)
+	return {
+		"meters": RunSnapshot.fields_out(body.meters, RunSnapshot.KEPT[RunSnapshot.METERS]),
+		"timed": RunSnapshot.list_out(body.meters._timed, RunSnapshot.TIMED), "falls": body.falls,
+		"lent": oficio._lent.duplicate() if oficio != null else {},
+	}
+
+
+# What it has cost the run.
+func _shared_cost() -> Dictionary:
 	var spawner := _spawner()
 	var raft := travel.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)) as Raft
 	var kept_flags: Dictionary = {}
@@ -163,21 +197,19 @@ func _cost() -> Dictionary:
 		if travel.session.run_record.has_flag(id):
 			kept_flags[id] = true
 	return {
-		"meters": RunSnapshot.fields_out(body.meters, RunSnapshot.KEPT[RunSnapshot.METERS]),
-		"timed": RunSnapshot.list_out(body.meters._timed, RunSnapshot.TIMED), "falls": body.falls,
 		"items": _items(), "raft": raft.integrity if raft != null else 0.0,
-		"lent": oficio._lent.duplicate() if oficio != null else {},
 		"members": RunSnapshot._members_out(NpcKeeper.of(travel.session).companions), "flags": kept_flags,
 		"sky": travel.session.sky.to_state(), "played_s": played.call(),
-		"stay_s": spawner.world.stay_s if spawner != null else 0.0, "captive": _caught(),
+		"stay_s": spawner.world.stay_s if spawner != null else 0.0,
 	}
 
 
-# Everything of the player's by item: what they carry, what they put away or gave to something being
+# Everything of the players' by item: what they carry, what they put away or gave to something being
 # built, and what they put down.
 func _items() -> Dictionary:
 	var found: Dictionary = {}
-	_count(_body().inventory.slots, found)
+	for body: PlayerBody in _bodies():
+		_count(body.inventory.slots, found)
 	for node: Node in travel.session.find_children("*", "Node", true, false):
 		if node is RaftLocker or node is Hueco:
 			_count((node.get(&"contents") as Inventory).slots, found)
@@ -208,8 +240,8 @@ func _add(into: Dictionary, id: StringName, count: int, uses: float, spoil: floa
 
 
 # What is worn goes in first: a belt makes room for the rest.
-func _fill_bag(stacks: Array) -> void:
-	var bag: Inventory = _body().inventory
+func _fill_bag(stacks: Array, body: PlayerBody) -> void:
+	var bag: Inventory = body.inventory
 	for slot: InventorySlot in bag.slots:
 		slot.clear()
 	bag.changed.emit()
@@ -235,7 +267,7 @@ func _note_lying() -> void:
 
 func _caught() -> bool:
 	var scene := CaptureScene.of(travel.session)
-	return _body().captive or _body().taken or (scene != null and scene.playing)
+	return _bodies().any(func(body: PlayerBody) -> bool: return body.captive or body.taken) or (scene != null and scene.playing)
 
 
 func _spawner() -> CreatureSpawner:
@@ -244,3 +276,11 @@ func _spawner() -> CreatureSpawner:
 
 func _body() -> PlayerBody:
 	return RunSnapshot._body(travel)
+
+
+# Every player whose part is kept here.
+func _bodies() -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
+	if _body() != null:
+		found.append(_body())
+	return found

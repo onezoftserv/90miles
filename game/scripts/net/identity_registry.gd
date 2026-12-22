@@ -36,8 +36,14 @@ class Outcome:
 const HOST_PEER: int = MultiplayerPeer.TARGET_PEER_SERVER
 
 
+## seguir-juntos: the peer of a player the run remembers who is not here.
+const NOBODY: int = 0
+
+
 class Entry:
-	var peer: int = 0
+	var peer: int = NOBODY
+	## seguir-juntos: the run remembers this player, so their id is theirs even while they are away.
+	var remembered: bool = false
 	var secret_hash: PackedByteArray = PackedByteArray()
 
 
@@ -61,6 +67,8 @@ func claim(player_id: String, player_secret: String, peer: int, is_dropped: Call
 		return Outcome.new(Claim.GUEST)
 	var old_peer := known.peer
 	known.peer = peer
+	if old_peer == NOBODY:
+		return Outcome.new(Claim.NEW)
 	return Outcome.new(Claim.RECLAIM if is_dropped.call(old_peer) else Claim.TAKEOVER, old_peer)
 
 
@@ -74,6 +82,29 @@ func reserve(player_id: String, player_secret: String, peer: int) -> void:
 	_entries[player_id] = entry
 
 
+## seguir-juntos: `player_id` is of a player the run kept, away for now: only their secret takes it.
+func remember(player_id: String, secret_hash: PackedByteArray) -> void:
+	if _entries.has(player_id):
+		return
+	var entry := Entry.new()
+	entry.secret_hash = secret_hash
+	entry.remembered = true
+	_entries[player_id] = entry
+
+
+## The player id `peer` plays under, or "" for a guest.
+func id_of(peer: int) -> String:
+	for player_id: String in _entries:
+		if _entries[player_id].peer == peer:
+			return player_id
+	return ""
+
+
+func hash_of(player_id: String) -> PackedByteArray:
+	var known: Entry = _entries.get(player_id)
+	return known.secret_hash if known != null else PackedByteArray()
+
+
 ## The peer playing `player_id`, or 0.
 func peer_for(player_id: String) -> int:
 	var known: Entry = _entries.get(player_id)
@@ -85,4 +116,7 @@ func peer_for(player_id: String) -> int:
 func release_peer(peer: int) -> void:
 	for player_id: String in _entries.keys():
 		if _entries[player_id].peer == peer:
-			_entries.erase(player_id)
+			if _entries[player_id].remembered:
+				_entries[player_id].peer = NOBODY
+			else:
+				_entries.erase(player_id)
