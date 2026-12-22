@@ -111,7 +111,7 @@ static func of(ground: GridTerrain, layout: IslandLayoutData, built: IslandLayou
 	elif built != null:
 		# IslandLayout.terrain is never written once built (the tide turns its own copy).
 		paint._root = built.terrain
-		paint._clearings = GrowthRule.clearings(built)
+		paint._clearings = GrowthRule.clearings(built, catalog)
 	return paint
 
 

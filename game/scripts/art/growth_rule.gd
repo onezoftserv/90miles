@@ -59,8 +59,10 @@ static func piece_at(seed_value: int, cell: Vector2i, look: GrowthLook) -> int:
 
 
 ## The cells of `built` where nothing grows (`clear`: whatever it was drawn with stands or lies there)
-## and where nothing tall does (`open`: it would cover one of those, or crowd a place).
-static func clearings(built: IslandLayout) -> Array[Dictionary]:
+## and where nothing tall does (`open`: it would cover one of those, or crowd a place). `catalog` holds the
+## places: the thread that makes the next island passes its own, never the game's (cada-hilo-con-lo-suyo).
+static func clearings(built: IslandLayout, catalog: ContentCatalog = null) -> Array[Dictionary]:
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var clear: Dictionary[Vector2i, bool] = built.taken_cells()
 	var open: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in clear:
@@ -82,7 +84,7 @@ static func clearings(built: IslandLayout) -> Array[Dictionary]:
 					clear[near] = true
 	# los-trastos-del-monte: no bush in the hotel's pool.
 	for id: StringName in built.poi_cells:
-		var poi := GameState.content.get_entry(&"pois", id) as PoiData
+		var poi := content.get_entry(&"pois", id) as PoiData if content != null else null
 		for cell: Vector2i in pit_cells(poi, built.poi_cells[id]):
 			clear[cell] = true
 	return [clear, open]
