@@ -47,6 +47,17 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## palmas-al-viento D7: weathers that bring a breeze ashore: the wind at `wind_breeze` on an island.
 @export var breeze_weathers: Array[StringName] = [&"brisa"]
 
+@export_group("Fog")
+## lo-que-trae-la-mar: weathers that muffle the sea and the birds to `fog_hush` of their level, and hide a lost
+## ship whose horn is heard after `fog_horn_first_s` and then every `fog_horn_gap_s` seconds, `fog_horn_db` on top
+## of its bank level (each from, to). Picked at random by the audio, never the game.
+@export var fog_weathers: Array[StringName] = [&"neblina"]
+@export_range(0.0, 1.0) var fog_hush: float = 0.55
+@export var fog_horn_id: StringName = &"fog_horn"
+@export var fog_horn_first_s: Vector2 = Vector2(4.0, 12.0)
+@export var fog_horn_gap_s: Vector2 = Vector2(24.0, 55.0)
+@export var fog_horn_db: Vector2 = Vector2(-10.0, -3.0)
+
 @export_group("Music")
 ## la-musica: the loop under the title and every menu (lobby, Ajustes, Recuerdos...); never a run's.
 @export var title_music: StringName = &"music_title"
@@ -74,6 +85,8 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 @export var birds_day_level: float = 1.0
 @export var birds_edge_level: float = 0.45
 @export var rain_level: float = 1.0
+## lo-que-trae-la-mar: the sea lapping at the planks on a crossing by night.
+@export var laps_night_level: float = 1.0
 
 
 ## The entry for `id`, or null (an empty id included).

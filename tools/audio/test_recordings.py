@@ -156,6 +156,11 @@ SPEC_IDS = {
     "hit_big", "hit_metal", "raft_break", "raft_refloat", "lash_plank", "ram_crunch", "launch_raft",
     "almendron_start", "almendron_motor", "lancha_motor", "fall_in", "climb_aboard", "rope_tie",
     "rope_slack", "dolphin_talk", "turtle_sigh",
+    # 2026-12-22, change lo-que-trae-la-mar: what the sea brings to a crossing: a waterspout, water breaking on a rock ahead, a fin, a shark shooed, a mat of sargassum, the current, a lost ship's horn in fog, the night sea on the planks, the stern line, what falls in and sinks, another raft and a castaway, a bottle, the stove put out, Florida far off and its false lights, and the American cutter.
+    "tromba", "rompe_cerca", "fin_rise", "shark_off", "sargassum_grab", "fog_horn", "sea_laps",
+    "current_pull", "line_throw", "line_run", "line_creak", "line_away", "drop_plop", "sink_glug",
+    "balsa_saluda", "silbido", "cork_pop", "stove_hiss", "neon_buzz", "florida_lejos", "gringo_siren",
+    "gringo_motor",
 }
 
 

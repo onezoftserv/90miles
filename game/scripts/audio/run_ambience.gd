@@ -7,10 +7,12 @@ extends RefCounted
 ##   breeze weather (palmas-al-viento), softer;
 ## - night: during the night phase on an island only.
 ## - birds (el-ambiente): by day on an island, softer at dawn and dusk, gone at night and in a squall;
-## - rain (el-ambiente): in a squall, on an island and at sea.
+## - rain (el-ambiente): in a squall, on an island and at sea;
+## - laps (lo-que-trae-la-mar): on a crossing by night, out of a squall: small water on the planks;
+## - in fog the sea and the birds are muffled (fog_hush).
 
 
-static func levels(riding: bool, phase: DataEnums.DayPhase, squall: bool, bank: SoundBank, breeze: bool = false) -> Dictionary[StringName, float]:
+static func levels(riding: bool, phase: DataEnums.DayPhase, squall: bool, bank: SoundBank, breeze: bool = false, fog: bool = false) -> Dictionary[StringName, float]:
 	var wind: float = 0.0
 	if riding:
 		wind = bank.wind_crossing
@@ -25,11 +27,13 @@ static func levels(riding: bool, phase: DataEnums.DayPhase, squall: bool, bank: 
 				birds = bank.birds_day_level
 			DataEnums.DayPhase.DAWN, DataEnums.DayPhase.DUSK:
 				birds = bank.birds_edge_level
+	var hush: float = bank.fog_hush if fog else 1.0
 	return {
-		&"sea": bank.sea_crossing if riding else bank.sea_island,
+		&"sea": (bank.sea_crossing if riding else bank.sea_island) * hush,
 		&"wind": wind,
 		&"night": bank.night_level if not riding and phase == DataEnums.DayPhase.NIGHT else 0.0,
-		&"birds_day": birds,
+		&"birds_day": birds * hush,
+		&"sea_laps": bank.laps_night_level if riding and phase == DataEnums.DayPhase.NIGHT and not squall else 0.0,
 		&"rain": bank.rain_level if squall else 0.0,
 	}
 

@@ -67,32 +67,40 @@ const SPEC_IDS: PackedStringArray = [
 	# riders do: a paddle, an oar, a leak opened, running and plugged, the hits by what struck, the raft
 	# coming apart, floating again and mended, two motors, a dolphin and a turtle, a rider falling in,
 	# climbing back and tied, the launch and the cutter's ram.
-	"almendron_motor", "almendron_start", "arrival", "big_splash", "birds_day", "boat_horn", "boss_rage",
-	"boss_sting", "botija_note", "build_done", "campana_boya", "climb_aboard", "compass_rattle", "crab_click",
-	"crab_scurry", "creature_death", "cutter_siren", "deck_break", "deck_creak", "dog_bark", "dog_growl",
-	"dolphin_chatter", "dolphin_talk", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_lost",
-	"ending_nino", "ending_quedaron", "ending_solo", "ending_todos", "fall_in", "ficha_domino", "fiesta",
-	"fire_light", "footstep", "generator_cough", "generator_hum", "gofast_motor", "guamo", "gull_scream",
-	"gull_squawk", "habla_armonica", "habla_clarinete", "habla_corneta", "habla_fagot", "habla_flauta",
-	"habla_ocarina", "habla_peine", "habla_saxo", "habla_trombon", "habla_trompeta", "habla_tuba", "habla_violin",
-	"hit_big", "hit_fish", "hit_flesh", "hit_metal", "hit_palos", "hit_rock", "hit_shell", "hurt_big", "hurt_drain",
-	"hurt_hit", "hutia_squeak", "jelly_sting", "jetski_motor", "keepsake_pick", "laguna", "lancha_motor",
-	"landing_tune", "lash_plank", "launch_raft", "leak_run", "leak_spurt", "line_bite", "line_snap", "locker_open",
-	"lost_tune", "loudhailer", "manglar", "monte", "morale_down", "morale_up", "moray_bite", "moray_rise",
-	"mosquito_whine", "motor_catch", "munch", "murmullo", "music_boss", "music_danger", "music_night",
-	"music_night_criolla", "music_patrol", "music_title", "net_cut", "night", "oar_pull", "oar_stroke",
-	"paddle_dip", "page_turn", "patrol_motor", "pesquero_motor", "pickup", "picua_dart", "plane_engine", "plug_pop",
-	"radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "radio_sintonia", "raft_break", "raft_hit",
-	"raft_refloat", "rain", "ram_crunch", "ranas", "refuse", "remora_suck", "rite_bell", "rompiente", "rooster",
-	"rope_slack", "rope_tie", "sail_cloth", "sail_rip", "sea", "sea_day", "sea_night", "sea_storm", "shark_lunge",
-	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "step_brush", "step_mud",
-	"step_rock", "step_steel", "step_wet", "step_wood", "surf", "swell_call", "swell_crash", "swim_stroke", "swing",
-	"thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "trade_done", "tune_coast_cay", "tune_final",
-	"tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta",
-	"tune_storm", "tune_sucu", "tune_wreck", "turtle_sigh", "ui_tick", "use_done", "whale_blow", "wind", "wings_up",
-	"work_leaf", "work_rag", "work_sand", "work_wood",
+	# 2026-12-22, change lo-que-trae-la-mar: re-pinned on purpose, the bank gains what the sea brings to a
+	# crossing: a waterspout, water breaking on a rock ahead, a fin, a shark shooed, a mat of sargassum, the
+	# current, a lost ship's horn in fog, the night sea on the planks, the stern line, what falls in and
+	# sinks, another raft and a castaway, a bottle, the stove put out, Florida far off and its false lights,
+	# and the American cutter.
+	"almendron_motor", "almendron_start", "arrival", "balsa_saluda", "big_splash", "birds_day", "boat_horn",
+	"boss_rage", "boss_sting", "botija_note", "build_done", "campana_boya", "climb_aboard", "compass_rattle",
+	"cork_pop", "crab_click", "crab_scurry", "creature_death", "current_pull", "cutter_siren", "deck_break",
+	"deck_creak", "dog_bark", "dog_growl", "dolphin_chatter", "dolphin_talk", "drone_buzz", "drop_plop",
+	"ending_devuelto", "ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo",
+	"ending_todos", "fall_in", "ficha_domino", "fiesta", "fin_rise", "fire_light", "florida_lejos", "fog_horn",
+	"footstep", "generator_cough", "generator_hum", "gofast_motor", "gringo_motor", "gringo_siren", "guamo",
+	"gull_scream", "gull_squawk", "habla_armonica", "habla_clarinete", "habla_corneta", "habla_fagot",
+	"habla_flauta", "habla_ocarina", "habla_peine", "habla_saxo", "habla_trombon", "habla_trompeta", "habla_tuba",
+	"habla_violin", "hit_big", "hit_fish", "hit_flesh", "hit_metal", "hit_palos", "hit_rock", "hit_shell",
+	"hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting", "jetski_motor", "keepsake_pick", "laguna",
+	"lancha_motor", "landing_tune", "lash_plank", "launch_raft", "leak_run", "leak_spurt", "line_away", "line_bite",
+	"line_creak", "line_run", "line_snap", "line_throw", "locker_open", "lost_tune", "loudhailer", "manglar",
+	"monte", "morale_down", "morale_up", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch",
+	"murmullo", "music_boss", "music_danger", "music_night", "music_night_criolla", "music_patrol", "music_title",
+	"neon_buzz", "net_cut", "night", "oar_pull", "oar_stroke", "paddle_dip", "page_turn", "patrol_motor",
+	"pesquero_motor", "pickup", "picua_dart", "plane_engine", "plug_pop", "radio_concurso", "radio_faena",
+	"radio_novela", "radio_pelota", "radio_sintonia", "raft_break", "raft_hit", "raft_refloat", "rain",
+	"ram_crunch", "ranas", "refuse", "remora_suck", "rite_bell", "rompe_cerca", "rompiente", "rooster",
+	"rope_slack", "rope_tie", "sail_cloth", "sail_rip", "sargassum_grab", "sea", "sea_day", "sea_laps", "sea_night",
+	"sea_storm", "shark_lunge", "shark_off", "silbido", "sink_glug", "smoke_crackle", "snake_hiss", "song_bolero",
+	"song_guaguanco", "song_son", "step_brush", "step_mud", "step_rock", "step_steel", "step_wet", "step_wood",
+	"stove_hiss", "surf", "swell_call", "swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb",
+	"tide_flood", "tide_surge", "trade_done", "tromba", "tune_coast_cay", "tune_final", "tune_lighthouse",
+	"tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm",
+	"tune_sucu", "tune_wreck", "turtle_sigh", "ui_tick", "use_done", "whale_blow", "wind", "wings_up", "work_leaf",
+	"work_rag", "work_sand", "work_wood",
 ]
-const LOOP_IDS: PackedStringArray = ["almendron_motor", "birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo", "ending_todos", "fiesta", "generator_hum", "jetski_motor", "laguna", "lancha_motor", "leak_run", "manglar", "monte", "murmullo", "music_boss", "music_danger", "music_night", "music_night_criolla", "music_patrol", "music_title", "night", "patrol_motor", "pesquero_motor", "plane_engine", "radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "rain", "ranas", "rompiente", "sea", "sea_day", "sea_night", "sea_storm", "song_bolero", "song_guaguanco", "song_son", "surf", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "wind"]
+const LOOP_IDS: PackedStringArray = ["almendron_motor", "birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo", "ending_todos", "fiesta", "florida_lejos", "generator_hum", "gringo_motor", "jetski_motor", "laguna", "lancha_motor", "leak_run", "line_run", "manglar", "monte", "murmullo", "music_boss", "music_danger", "music_night", "music_night_criolla", "music_patrol", "music_title", "neon_buzz", "night", "patrol_motor", "pesquero_motor", "plane_engine", "radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "rain", "ranas", "rompe_cerca", "rompiente", "sea", "sea_day", "sea_laps", "sea_night", "sea_storm", "song_bolero", "song_guaguanco", "song_son", "surf", "tromba", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
 const RECORDING_IDS: PackedStringArray = ["sea", "thunder", "wind"]
 
@@ -138,7 +146,7 @@ func test_the_loops_loop_and_the_one_shots_do_not() -> void:
 
 ## The patrol motor warns, and the drone's buzz (el-dron D9) asks for an answer: both are loops on the
 ## effects bus, so turning the ambience down never hides them.
-const WARNING_LOOPS: Array[StringName] = [&"patrol_motor", &"drone_buzz", &"plane_engine", &"jetski_motor", &"pesquero_motor", &"leak_run", &"almendron_motor", &"lancha_motor"]
+const WARNING_LOOPS: Array[StringName] = [&"patrol_motor", &"drone_buzz", &"plane_engine", &"jetski_motor", &"pesquero_motor", &"leak_run", &"almendron_motor", &"lancha_motor", &"tromba", &"rompe_cerca", &"line_run", &"gringo_motor"]
 
 
 ## cada-cosa-a-su-volumen: the scores, the songs and the radios, which have a volume of their own.

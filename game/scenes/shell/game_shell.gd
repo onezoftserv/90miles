@@ -998,6 +998,10 @@ func _enter_run() -> void:
 	var sea_sounds := SeaSounds.new()
 	hud.add_child(sea_sounds)
 	sea_sounds.bind(session, session.multiplayer.get_unique_id())
+	# lo-que-trae-la-mar: what the sea brings to that crossing; freed with the HUD.
+	var sea_signs := SeaSigns.new()
+	hud.add_child(sea_signs)
+	sea_signs.bind(session, session.multiplayer.get_unique_id())
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.

@@ -33,6 +33,9 @@ const UNWRITTEN: Array[StringName] = [
 	&"paddle_dip", &"oar_pull", &"leak_run", &"plug_pop", &"work_rag", &"lash_plank", &"launch_raft",
 	&"almendron_motor", &"lancha_motor", &"climb_aboard", &"rope_tie", &"rope_slack", &"dolphin_talk",
 	&"turtle_sigh",
+	# lo-que-trae-la-mar: what answers the riders' own hands, and what is only the sea or the shore.
+	&"shark_off", &"fog_horn", &"sea_laps", &"line_throw", &"line_creak", &"line_away", &"drop_plop", &"sink_glug",
+	&"cork_pop", &"stove_hiss", &"neon_buzz", &"florida_lejos",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

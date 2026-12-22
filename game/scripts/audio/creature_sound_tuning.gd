@@ -76,6 +76,8 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var mast_crackle_s: float = 1.1
 @export var bolt_splash_id: StringName = &"big_splash"
 @export var bolt_splash_db: float = -4.0
+## lo-que-trae-la-mar: and the sea hisses where it went in.
+@export var bolt_hiss_id: StringName = &"stove_hiss"
 
 @export_group("People")
 ## el-griterio: a boatman's motor fixed (BoatmanKeeper.fixed_of turning true): it catches.

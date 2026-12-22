@@ -267,6 +267,7 @@ func _on_bolt(point: Vector2, _strike: int) -> void:
 	var lightning := _bolts.get_ref() as SeaLightning if _bolts != null else null
 	if lightning != null and not lightning.is_mast(point):
 		_place(tuning.bolt_splash_id, session.to_global(point), tuning.bolt_splash_db)
+		_place(tuning.bolt_hiss_id, session.to_global(point))
 
 
 # --- people ---------------------------------------------------------------------------------------
