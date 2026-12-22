@@ -163,6 +163,8 @@ func _on_node(node: Node) -> void:
 		list.scroll_started.connect(_glides.bind(list, true))
 		list.scroll_ended.connect(_glides.bind(list, false))
 		list.tree_exiting.connect(_glides.bind(list, false))
+	elif node is GlassPicture:
+		(node as GlassPicture).glass = controls
 	elif FingerMenus.knows(node):
 		node.ready.connect(FingerMenus.lay_out.bind(node), CONNECT_ONE_SHOT)
 

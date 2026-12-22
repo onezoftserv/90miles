@@ -83,6 +83,8 @@ func _settings(shell: GameShell) -> void:
 	var menu: PauseMenu = shell.hud.pause_menu
 	menu.open_settings()
 	await _settings_over(menu.view as SettingsScreen, "settings_run")
+	menu.open_controls()
+	await look("controls_run", menu.view)
 
 
 func _settings_over(screen: SettingsScreen, called: String) -> void:

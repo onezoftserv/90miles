@@ -547,6 +547,9 @@ msgstr "Hunger"
 msgid "Has leído %d de %d. Los que faltan dicen cómo se llega."
 msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
+msgid "Hasta el borde: correr"
+msgstr "To the edge: run"
+
 msgid "Hay pelos y sombreros que se ganan en el camino."
 msgstr "There are hairstyles and hats to win along the way."
 
@@ -681,6 +684,9 @@ msgstr "What you learned stays. You now set out with: %s."
 
 msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
+
+msgid "Lo demás se toca ahí mismo: una casilla de la bolsa, la fila de una lista, el aviso sobre una cosa."
+msgstr "Everything else is tapped right there: a slot of your bag, a row of a list, the notice over a thing."
 
 msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
 msgstr "It's on your raft. Press again to take it off."
@@ -1038,6 +1044,9 @@ msgstr "Continue the run"
 
 msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
+
+msgid "Señalar; dejando el dedo, chat rápido"
+msgstr "Point; keeping your finger down, quick chat"
 
 msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."

@@ -53,7 +53,7 @@ static func knows(node: Node) -> bool:
 			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen \
 			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
 			or node is CreditsScreen or node is HostLostScreen \
-			or node is TitleScreen or node is PauseMenu or node is LobbyScreen
+			or node is TitleScreen or node is PauseMenu or node is LobbyScreen or node is ControlsCard
 
 
 static func lay_out(screen: Node) -> void:
@@ -94,6 +94,8 @@ static func lay_out(screen: Node) -> void:
 		_pause(screen as PauseMenu)
 	elif screen is LobbyScreen:
 		_lobby(screen as LobbyScreen)
+	elif screen is ControlsCard:
+		_controls(screen as ControlsCard)
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -401,6 +403,20 @@ static func _lobby(screen: LobbyScreen) -> void:
 	said.get_parent().move_child(said, 0)
 	_move(screen.addresses, said)
 	_move(screen.other_addresses, said)
+
+
+# The player's own glass in small, in the place of the list. The card writes its rows again for a run.
+static func _controls(card: ControlsCard) -> void:
+	_page(card.panel)
+	card.get_node(^"Panel/Rows/Rule").queue_free()
+	card.grid.hide()
+	var picture := GlassPicture.new()
+	picture.name = &"Glass"
+	picture.card = card
+	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.grid.add_sibling(picture)
+	card.grid.child_order_changed.connect(picture.ask)
+	_foot(card.back_button)
 
 
 # --- pieces -----------------------------------------------------------------------------------------

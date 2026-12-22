@@ -522,12 +522,16 @@ func _draw_stick(px: float) -> void:
 
 func _draw_button(made: TouchButton, px: float) -> void:
 	var bright: bool = made.down or made.lit
-	var fade: float = 1.0 if made.useful or bright else DIM
-	draw_circle(made.center * px, made.radius * px, DISC_DOWN if bright else Color(DISC, DISC.a * fade), true, -1.0, true)
-	draw_circle(made.center * px, made.radius * px, HudStyle.SUN if bright else Color(RIM, RIM.a * fade), false, RIM_WIDTH * px, true)
-	# Whole screen pixels for each of the picture's, so it stays sharp at any size of button.
-	var dot: float = maxf(1.0, roundf(made.radius * px / 13.0))
+	paint(self, icons, made.id, made.center * px, made.radius * px, RIM_WIDTH * px, bright, 1.0 if made.useful or bright else DIM)
+
+
+## The button `id` on `canvas`, in its own pixels: `bright` as under a finger, dim as `fade` says.
+static func paint(canvas: CanvasItem, pictures: Texture2D, id: StringName, center: Vector2, radius: float, rim: float, bright: bool, fade: float) -> void:
+	canvas.draw_circle(center, radius, DISC_DOWN if bright else Color(DISC, DISC.a * fade), true, -1.0, true)
+	canvas.draw_circle(center, radius, HudStyle.SUN if bright else Color(RIM, RIM.a * fade), false, rim, true)
+	# Whole pixels for each of the picture's, so it stays sharp at any size of button.
+	var dot: float = maxf(1.0, roundf(radius / 13.0))
 	var side: float = dot * ICON_PX
-	var from: Vector2 = (made.center * px - Vector2(side, side) / 2.0).round()
-	var cell := Rect2(TouchNames.PICTURES.find(made.id) * ICON_PX, 0.0, ICON_PX, ICON_PX)
-	draw_texture_rect_region(icons, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if bright else Color(1.0, 1.0, 1.0, fade))
+	var from: Vector2 = (center - Vector2(side, side) / 2.0).round()
+	var cell := Rect2(TouchNames.PICTURES.find(id) * ICON_PX, 0.0, ICON_PX, ICON_PX)
+	canvas.draw_texture_rect_region(pictures, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if bright else Color(1.0, 1.0, 1.0, fade))
