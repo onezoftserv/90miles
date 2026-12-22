@@ -135,6 +135,9 @@ func test_b_given_to_interact_chooses_in_the_list() -> void:
 
 func test_the_trigger_crouches_and_leaves_the_thumb_free() -> void:
 	var body: PlayerBody = await _run()
+	# a-la-mano: a hand reaches the camp's bench from the landing spot, and A would open its list.
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		(node as Interactable).enabled = false
 	_pull(JOY_AXIS_TRIGGER_LEFT, 0.9)
 	await wait_physics_frames(2)
 	assert_true(body.intent.crouch)
