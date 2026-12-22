@@ -87,7 +87,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Built as (`el-cocodrilo`, 2026-12-22).** One or two on every mangrove key, sunk against the bank of an inland channel or pond, 10 tiles clear of El Viejo's skiff. 1 s of tell, 40 damage, then the drag down its water: the roll (20 and bleeding) comes in deep water or after 6 s, whichever is first, because most channels are far from the sea. A second without a mash costs nothing. It lets go in place of anything that would leave 15 health or less. By day it lunges at nobody, unless there is fog (`la-neblina`); a crouched player and one in a lit fire's light are left alone; a crab or a fish thrown within its 2 tiles is eaten first, and after any lunge it stays down 30 s. 90 health, 2 raw fish.
 
-**Old crocodile (mangrove boss).** 80 damage and no grab (`el-viejo`), needs 6 hits, and it guards the boat. One tuning for every party size. Trick: it leaves the nest at dusk to hunt. Players have 90 s to clear the nest, which makes it return early; or feed it a whole cooked crab pile (5) and it sleeps for a full night.
+**Old crocodile (mangrove boss).** 80 damage and no grab (`el-viejo`), needs 6 hits, and it guards the boat. One tuning for every party size. Trick: it leaves the nest at dusk to hunt. Players have 90 s to clear the nest, which makes it return early; or feed it a whole cooked crab pile (5) and it sleeps for a full night. The skiff's hint, read 12 tiles away, names it and its hour (`el-viejo-avisado`, 2026-12-22).
 
 **Counters.** Avoid still water at night. Throw a crab to see if it lunges. Travel in pairs in the mangroves.
 
