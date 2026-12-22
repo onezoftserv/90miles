@@ -3,7 +3,8 @@ extends Control
 ## The workbench crafting list (inventory-hud "Workbench crafting list", "Crafting list contents",
 ## "Choosing a recipe"; design D2, D7): opened by the local player's interact press on a bench, at
 ## the left edge above the strip's lines (4,162 to 244,302) on a HUD panel. It never pauses. It
-## lists, sorted by the recipes' list order and then Spanish name, every known workbench recipe
+## lists, sorted by the recipes' list order, then what can be made as it opens (la-lista-entera), then
+## Spanish name, every known workbench recipe
 ## that makes an item and every known build-site recipe whose output is a structure, read from the recipe files and the player's
 ## crafter, so a new recipe file shows with no script change; the highlighted one lists each input
 ## and tag as carried/needed, each required tool as "Con qué <tool phrase>" and the speed-up tool as
@@ -58,6 +59,10 @@ const NUDGE_PX: float = 2.0
 ## SHAKE_STEPS.size() steps (DST's head shake when it can't be done).
 const SHAKE_STEP_S: float = 1.0 / 30.0
 const SHAKE_STEPS: PackedFloat32Array = [-2.0, 2.0, -2.0, 1.0, -1.0, 1.0, 0.0]
+## la-lista-entera: the glyphs a row gives up at its right end to say how many recipes lie past it.
+const MORE_CHARS: int = 5
+const MORE_ABOVE: String = "↑ %d"
+const MORE_BELOW: String = "↓ %d"
 const INTERACT_ACTION: StringName = &"interact"
 const UP_ACTION: StringName = &"list_up"
 const DOWN_ACTION: StringName = &"list_down"
@@ -90,6 +95,9 @@ var _rows: Array[Label] = []
 var _first_row: int = 0
 var _details: Array[Label] = []
 var _foot: Label = null
+# la-lista-entera: how many recipes lie above the first row on show, and below the last.
+var _above: Label = null
+var _below: Label = null
 # cabos-sueltos "Rows stay put under the pointer": the most detail lines any listed recipe has, set
 # when the list opens; the rows leave that many lines free whichever recipe is highlighted.
 var _detail_room: int = 0
@@ -408,16 +416,19 @@ func _offered() -> Array[RecipeData]:
 	for recipe: RecipeData in body.crafter.known_recipes():
 		if offers(recipe):
 			found.append(recipe)
-	found.sort_custom(_listed_before)
+	# The bench's order: the recipe's `list_order` (the fire, the rain catcher and the ropes first, so the
+	# list opens on the fire), then what the player can make now, then the Spanish name. Set as the list
+	# opens: nothing changes place under the highlight.
+	var ready: Dictionary[StringName, bool] = {}
+	for recipe: RecipeData in found:
+		ready[recipe.id] = not recipe.build_site and body.crafter.can_craft(recipe)
+	found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool:
+		if a.list_order != b.list_order:
+			return a.list_order < b.list_order
+		if ready[a.id] != ready[b.id]:
+			return ready[a.id]
+		return a.name_es < b.name_es)
 	return found
-
-
-# The bench's order: the recipe's `list_order` (the fire and the rain catcher first, so the list
-# opens on the fire), then the Spanish name.
-static func _listed_before(a: RecipeData, b: RecipeData) -> bool:
-	if a.list_order != b.list_order:
-		return a.list_order < b.list_order
-	return a.name_es < b.name_es
 
 
 func _offered_on_raft() -> Array[RecipeData]:
@@ -460,12 +471,16 @@ func _show() -> void:
 	_first_row = clampi(_first_row, highlighted - shown + 1, highlighted)
 	_first_row = clampi(_first_row, 0, _recipes.size() - shown)
 	_rows = _pool(_rows, shown, true)
+	var past: int = _recipes.size() - _first_row - shown
+	_above = _show_more(_above, MORE_ABOVE, _first_row, head_lines, rect, line_px)
+	_below = _show_more(_below, MORE_BELOW, past, head_lines + shown - 1, rect, line_px)
 	for slot: int in shown:
 		var index: int = _first_row + slot
 		var recipe := _recipes[index]
 		var row := _rows[slot]
+		var marked: bool = (slot == 0 and _first_row > 0) or (slot == shown - 1 and past > 0)
 		# el-manual "Te tiro un cabo": a lent recipe shows the makes it has left, "Amarre marinero (2)".
-		row.text = InventoryStrip.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), ROW_MAX_CHARS)
+		row.text = InventoryStrip.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), ROW_MAX_CHARS - (MORE_CHARS if marked else 0))
 		_fit(row, rect.size.x - 2.0 * PADDING.x)
 		row.position = rect.position + PADDING + Vector2(row_nudge_px(index), (slot + head_lines) * line_px)
 		row.modulate = DIM if _is_dimmed(recipe) else FULL
@@ -487,6 +502,27 @@ func _show() -> void:
 func foot_text() -> String:
 	var locale := _locale()
 	return text.line(&"craft_foot", locale) % [_arrow(UP_ACTION, locale), _arrow(DOWN_ACTION, locale), InputLabels.label_for(INTERACT_ACTION, device, text, locale)]
+
+
+## la-lista-entera: "↑ 2" and "↓ 6" as the list shows them now, "" for an end that is on show.
+func more_texts() -> PackedStringArray:
+	return PackedStringArray([_above.text if _above != null and _above.visible else "", _below.text if _below != null and _below.visible else ""])
+
+
+# The mark at the right end of the row on line `line`: how many recipes lie past it. None for 0.
+func _show_more(label: Label, format: String, count: int, line: int, rect: Rect2, line_px: float) -> Label:
+	if label == null:
+		label = Label.new()
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.focus_mode = Control.FOCUS_NONE
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(label)
+	label.visible = count > 0
+	label.text = format % count
+	_fit(label, rect.size.x - 2.0 * PADDING.x)
+	label.position = rect.position + PADDING + Vector2(0.0, line * line_px)
+	return label
 
 
 func _arrow(action: StringName, locale: String) -> String:
@@ -557,6 +593,11 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 		lines.append([text.line(&"needs_tool", locale) % text.tool_phrase(capability, locale), inventory.capability_slot(capability) < 0])
 	if recipe.fast_tool != DataEnums.Capability.NONE:
 		lines.append([text.line(&"faster", locale) % HudText.tool_name(recipe.fast_tool, locale), false])
+	# la-lista-entera: a recipe named for the work ("Torcer soga") says what comes out of it.
+	if recipe.output_kind == RecipeData.OutputKind.ITEM and not recipe.build_site and not recipe.output_item_id.is_empty():
+		var made: String = HudText.item_name(recipe.output_item_id, locale)
+		if made != recipe.get_display_name(locale):
+			lines.append([text.line(&"makes", locale) % [recipe.output_count, made], false])
 	return lines
 
 

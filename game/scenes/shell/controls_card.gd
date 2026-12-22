@@ -28,7 +28,7 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"crouch", "label": "Agacharse, bucear", "keys": [&"crouch"], "pad": [&"crouch"]},
 	{"id": &"interact", "label": "Interactuar", "keys": [&"interact"], "pad": [&"interact"]},
 	{"id": &"use_item", "label": "Usar objeto", "keys": [&"use_item"], "pad": [&"use_item"]},
-	{"id": &"give_item", "label": "Dar objeto", "keys": [&"give_item"], "pad": [&"give_item"], "group": true},
+	{"id": &"give_item", "label": "Dar o soltar objeto", "keys": [&"give_item"], "pad": [&"give_item"]},
 	{"id": &"attack", "label": "Golpear", "keys": [&"attack"], "pad": [&"attack"]},
 	{"id": &"rest", "label": "Descansar, dormir", "keys": [&"rest"], "pad": [&"rest"]},
 	{"id": &"pick_item", "label": "Elegir objeto", "range": [&"slot_1", &"slot_12"], "pad": [&"slot_prev", &"slot_next"]},

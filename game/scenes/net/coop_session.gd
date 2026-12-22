@@ -1434,6 +1434,40 @@ func receive_give_refused(reason: int, to_peer: int) -> void:
 	give_refused.emit(reason, to_peer)
 
 
+## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
+## it; nothing changes here until the inventory syncs.
+func set_down_item(slot: int) -> void:
+	request_set_down.rpc_id(HOST_ID, slot)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_set_down(slot: int) -> void:
+	if multiplayer.is_server():
+		set_down_for(_sender(), slot)
+
+
+## Host (suelta-algo, crafting-inventory "Setting a stack down"): lays the whole stack of `peer`'s own slot
+## `slot` at their feet, as it is: the uses left, the freshness, what is tied up in it. The request names a
+## slot only. Returns what lies there now, or null when it was refused (`SetDown.check`, as the HUD ran).
+func set_down_for(peer: int, slot: int) -> WorldItem:
+	var player := _acting_body(peer)
+	if player == null or SetDown.check(player, slot, has_left(peer)) != SetDown.Reason.OK:
+		return null
+	var lying: Array[Vector2] = []
+	for node: Node in pickups.get_children():
+		if node is WorldItem and not node.is_queued_for_deletion():
+			lying.append((node as WorldItem).position)
+	var at: Vector2 = Bulkheads.clear_of(terrain, SetDown.spot_for(player, lying))
+	var stack: InventorySlot = player.inventory.take_whole(slot)
+	_pickup_serial += 1
+	var item := pickup_spawner.spawn({
+		"name": "Pickup%d" % _pickup_serial, "item_id": stack.item_id, "count": stack.count, "position": at,
+		"from": player.position + PlayerBody.HANDS_PX, "set_down": true, "heft": player.inventory.heft_of(stack.bundle),
+	}) as WorldItem
+	item.hold_stack(stack, player.inventory)
+	return item
+
+
 ## Host: starts `peer`'s craft, or places the site of a build-site structure by that peer's own
 ## player at the bench (`_place_site`). Only that peer's own inventory, reach and recipe count; the
 ## request names no one else and no position. Returns whether it started.
@@ -2414,6 +2448,11 @@ func _spawn_pickup(data: Variant) -> Node:
 	var from: Variant = info.get("from")
 	if from is Vector2 and from.is_finite():
 		item.fly_from = from
+	# suelta-algo: what a player set down, and the weight of what is tied up in it.
+	item.set_down = info.get("set_down", false) == true
+	var heft: Variant = info.get("heft", 0.0)
+	if heft is float and is_finite(heft):
+		item.heft = maxf(heft, 0.0)
 	item.attach_sync()
 	return item
 
