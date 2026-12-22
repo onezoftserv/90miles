@@ -22,6 +22,7 @@ import json, os, sys, time
 config = json.load(open(next(a for a in sys.argv if a.startswith("-gconfig="))[len("-gconfig="):]))
 assert config["dirs"] == [] and "-gexit" in sys.argv and "--headless" in sys.argv
 print("user data in", os.environ["XDG_DATA_HOME"])
+print("clock", "start", time.monotonic(), *config["tests"])
 failed = 0
 for path in config["tests"]:
     if "skipped" in path:
@@ -32,6 +33,8 @@ for path in config["tests"]:
     if "hang" in path:
         time.sleep(60)
     failed += "fail" in path
+time.sleep(0.2)
+print("clock", "end", time.monotonic(), *config["tests"])
 print("\\x1b[33m= Run Summary", flush=True)
 print("\\x1b[0m" + "\\n".join(config["tests"]))
 sys.exit(1 if failed else 0)
@@ -168,6 +171,24 @@ class ScratchProject(unittest.TestCase):
         self.assertEqual(len(folders), len(set(folders)))
         self.assertGreaterEqual(len(folders), 1)
 
+    def test_a_script_that_asks_for_it_runs_by_itself_first(self) -> None:
+        timed = "res://tests/unit/test_c_timed.gd"
+        (self.game / "tests/unit/test_c_timed.gd").write_text(f"extends GutTest\n{gut_run.ALONE_MARK}\n", encoding="utf-8")
+        code, out = self._main("--processes", "3")
+        self.assertEqual(code, 0, out)
+        spans: dict[str, list[float]] = {}
+        for line in out.splitlines():
+            if line.startswith("clock "):
+                _, _, at, *tests = line.split()
+                spans.setdefault(" ".join(tests), []).append(float(at))
+        self.assertIn(timed, spans, "in a process of its own")
+        ended = spans.pop(timed)[1]
+        self.assertGreaterEqual(len(spans), 1)
+        for tests, (started, _) in spans.items():
+            self.assertGreater(started, ended, tests)
+        self.assertIn(timed, self._main("--processes", "1", "--shard", "1", "--of", "2")[1])
+        self.assertNotIn(timed, self._main("--processes", "1", "--shard", "2", "--of", "2")[1])
+
     def test_a_failing_script_fails_the_run_and_its_output_is_shown(self) -> None:
         _touch(self.game, "tests/unit/test_fail.gd")
         code, out = self._main("--processes", "3")
@@ -223,9 +244,12 @@ class TheProject(unittest.TestCase):
         times = json.loads(gut_run.TIMES_FILE.read_text(encoding="utf-8"))
         on_disk = sorted("res://" + path.relative_to(GAME).as_posix() for path in (GAME / "tests" / "unit").rglob("test_*.gd"))
         self.assertGreater(len(on_disk), 100)
-        groups = gut_run.deal(gut_run.collect(GAME, config), times, 12)
-        joined = [path for index in (1, 2, 3) for group in gut_run.runner_groups(groups, index, 3) for path in group]
-        self.assertEqual(sorted(joined), on_disk)
+        paths = gut_run.collect(GAME, config)
+        alone = [path for path in paths if gut_run.runs_alone(GAME, path)]
+        self.assertIn("res://tests/unit/test_terrain_build_time.gd", alone)
+        groups = gut_run.deal([path for path in paths if path not in alone], times, 16)
+        joined = [path for index in (1, 2, 3, 4) for group in gut_run.runner_groups(groups, index, 4) for path in group]
+        self.assertEqual(sorted(joined + alone), on_disk)
 
 
 if __name__ == "__main__":

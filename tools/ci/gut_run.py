@@ -12,6 +12,10 @@ It is as strict as one GUT run, and one check stricter. It fails when any proces
 runs out of time, and also when a script that was dealt to a process never started there. Nothing is
 run again: a test that fails once fails the run.
 
+A test with a limit in real time measures the machine as much as the game, and four busy cores make
+it up to three times slower (test_terrain_build_time.gd, 2026-12-22). A script with the line
+"## gut_run: alone" runs by itself, before the others start, on the first runner.
+
 How the scripts are dealt: tools/ci/gut_times.json holds how long each script took on CI. The
 scripts it names go longest first, each to the group with the least so far; a script it does not
 name goes to the group a CRC-32 of its path picks. So the groups depend only on that file and on the
@@ -44,6 +48,7 @@ from pathlib import Path
 RES = "res://"
 TIMES_FILE = Path(__file__).resolve().with_name("gut_times.json")
 TIMES_MARK = "GUT_TIMES "
+ALONE_MARK = "## gut_run: alone"
 GUT = "res://addons/gut/gut_cmdln.gd"
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -68,6 +73,11 @@ def collect(game: Path, config: dict) -> list[str]:
             if file.is_file() and file.name.startswith(prefix) and file.name.endswith(suffix):
                 found.add(RES + file.relative_to(game).as_posix())
     return sorted(found)
+
+
+def runs_alone(game: Path, path: str) -> bool:
+    """Whether the test script at `path` asks to run while nothing else does (ALONE_MARK)."""
+    return ALONE_MARK in res_to_path(game, path).read_text(encoding="utf-8").splitlines()
 
 
 def deal(paths: list[str], times: dict[str, float], count: int) -> list[list[str]]:
@@ -173,9 +183,10 @@ class Process:
         return found
 
 
-def run_groups(groups: list[list[str]], config: dict, game: Path, godot: str, limit_s: float) -> list[Process]:
-    """Runs every group at once and waits for all of them. Empty groups are left out."""
-    began = time.monotonic()
+def run_groups(groups: list[list[str]], config: dict, game: Path, godot: str, deadline: float,
+               name: str = "process") -> list[Process]:
+    """Runs every group at once and waits for all of them, until `deadline` (time.monotonic()) at
+    most. Empty groups are left out."""
     processes: list[Process] = []
     with tempfile.TemporaryDirectory(prefix="gut_run_") as scratch:
         for number, tests in enumerate(groups, start=1):
@@ -188,9 +199,9 @@ def run_groups(groups: list[list[str]], config: dict, game: Path, godot: str, li
             env = dict(os.environ, XDG_DATA_HOME=str(home / "data"), XDG_CONFIG_HOME=str(home / "config"),
                        XDG_CACHE_HOME=str(home / "cache"))
             command = [godot, "--headless", "--path", str(game), "-s", GUT, f"-gconfig={config_file}", "-gexit"]
-            processes.append(Process(f"process {number} of {len(groups)}", tests, command, env))
+            processes.append(Process(f"{name} {number} of {len(groups)}", tests, command, env))
         for process in processes:
-            process.wait(began + limit_s)
+            process.wait(deadline)
     return processes
 
 
@@ -239,7 +250,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--shard", type=int, default=1, help="this runner, counted from 1 (default: 1)")
     parser.add_argument("--of", type=int, default=1, help="how many runners share the suite (default: 1)")
     parser.add_argument("--processes", type=int, default=os.cpu_count() or 1, help="Godot processes at once (default: one a core)")
-    parser.add_argument("--timeout", type=float, default=3300.0, help="seconds before a process is stopped and fails (default: 3300)")
+    parser.add_argument("--timeout", type=float, default=3300.0, help="seconds before what still runs is stopped and fails (default: 3300)")
     parser.add_argument("--times", default=str(TIMES_FILE), help="how long each script takes (default: tools/ci/gut_times.json)")
     parser.add_argument("--record", nargs="+", metavar="LOG", help="write --times from these logs of whole runs, and run nothing")
     args = parser.parse_args(argv)
@@ -259,14 +270,20 @@ def main(argv: list[str]) -> int:
         print('no test scripts found: check "dirs" and "prefix" in .gutconfig.json', file=sys.stderr)
         return 1
     times = json.loads(times_file.read_text(encoding="utf-8")) if times_file.exists() else {}
+    alone = [path for path in paths if runs_alone(game, path)]
+    together = [path for path in paths if path not in alone]
     try:
-        groups = runner_groups(deal(paths, times, args.of * args.processes), args.shard, args.of)
+        groups = runner_groups(deal(together, times, args.of * args.processes), args.shard, args.of)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    print(f"GUT runner {args.shard} of {args.of}: {sum(map(len, groups))} of {len(paths)} test scripts "
-          f"in {len(groups)} processes", flush=True)
-    return 0 if report(run_groups(groups, config, game, args.godot, args.timeout)) else 1
+    first = [alone] if alone and args.shard == 1 else []
+    print(f"GUT runner {args.shard} of {args.of}: {sum(map(len, first + groups))} of {len(paths)} test scripts, "
+          f"{sum(map(len, first))} by themselves and then {len(groups)} processes at once", flush=True)
+    deadline = time.monotonic() + args.timeout
+    processes = run_groups(first, config, game, args.godot, deadline, "alone")
+    processes += run_groups(groups, config, game, args.godot, deadline)
+    return 0 if report(processes) else 1
 
 
 if __name__ == "__main__":
