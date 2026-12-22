@@ -1,6 +1,24 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/art/set_piece_people.gd" id="1_people"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/cola_cosas.png" id="2_things"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/cola_lista.png" id="3_list"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jug"]
+atlas = ExtResource("2_things")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bucket"]
+atlas = ExtResource("2_things")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bottles"]
+atlas = ExtResource("2_things")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_turn"]
+atlas = ExtResource("2_things")
+region = Rect2(48, 0, 16, 16)
 
 [node name="LaColaLook" type="Node2D"]
 y_sort_enabled = true
@@ -9,3 +27,5 @@ looks = Array[StringName]([&"balsera_rubia", &"balsero_viejo", &"balsero_flaco"]
 places = PackedVector2Array(0, 0, 0.1, 1.1, -0.2, 2.2)
 stances = Array[StringName]([&"idle_up", &"idle_up", &"idle_up"])
 gone_on = Array[StringName]([&"pedir_el_ultimo", &"colarse", &"organizarla"])
+things = Array[Texture2D]([SubResource("AtlasTexture_jug"), SubResource("AtlasTexture_bucket"), SubResource("AtlasTexture_bottles"), SubResource("AtlasTexture_turn"), ExtResource("3_list")])
+thing_places = PackedVector2Array(0.85, 0.1, -0.75, 1.2, 0.65, 2.3, -0.1, 3.3, 1.3, -0.9)

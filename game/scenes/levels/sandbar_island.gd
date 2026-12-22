@@ -130,6 +130,9 @@ func _place_shelter() -> void:
 		var shelter := scene.instantiate() as Node2D
 		shelter.name = SHELTER_NAME if k == 0 else StringName("%s%d" % [SHELTER_NAME, k + 1])
 		shelter.position = Vector2((west + east + 1) * IslandLayout.TILE / 2.0, back * IslandLayout.TILE)
+		# las-cosas-del-caserio: a street of houses is not one house three times.
+		if shelter is VillageHouse:
+			(shelter as VillageHouse).take_place(k)
 		add_child(shelter)
 
 

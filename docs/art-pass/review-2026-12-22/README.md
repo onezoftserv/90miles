@@ -12,9 +12,9 @@ Main at 0eb6fa7, Godot 4.7.2 under Xvfb. `tests/manual/capture_islands.tscn` pla
 2. **Whole scrub is a grid of identical round bushes** on the lighthouse key, the rocky key and the storm key. *Fixed in `monte-adentro`.*
 3. **The rocky key**: one crack repeats, the cliff reads as dark strips and not as a drop, and rock, stones and cliff meet in hard square seams. *Fixed in `el-farallon`.*
 4. **The tide chamber** is drawn as black-bordered squares. *Fixed in `el-farallon`.*
-5. **Set pieces without their things**: the wedding is five people standing on sand, with no arch, garland or table; the queue at the well has nobody's jugs.
+5. **Set pieces without their things**: the wedding is five people standing on sand, with no arch, garland or table; the queue at the well has nobody's jugs. *Fixed in `las-cosas-del-caserio`.*
 6. **Lights that say nothing**: the dark lighthouse looks the same as the lit one, glass bright and all, and no inhabited house has a lit window at night. *Fixed in `hay-gente`.*
-7. **The village**: three identical houses, and a dock that is a short ladder on the sand and never reaches the water.
+7. **The village**: three identical houses, and a dock that is a short ladder on the sand and never reaches the water. *Fixed in `las-cosas-del-caserio`.*
 8. **The crossing**: the waterspout and the sargassum are drawn from rectangles; the sperm whale is plain.
 9. **Speech bubbles** sometimes open with two or three empty rows on top.
 10. Minor: rings in the fog's edge, the resort's small shell, the rain pools' small size.
@@ -38,3 +38,7 @@ The sounds of the flock, the crab and the Ánimo messages were already being bui
 ## The lights, before and after
 
 ![the lighthouse's lamp lit, Caridad's windows, the dark lighthouse and its shut house, before and after](hay_gente_before_after.png)
+
+## The fishing village, before and after
+
+![the village's houses, dock, wedding and queue, before and after](caserio_before_after.png)
