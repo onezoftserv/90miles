@@ -3110,3 +3110,166 @@ In a weather that hides the islands (fog), a climb at a lookout SHALL find no ro
 - **GIVEN** one offline player with 50 energy on the lighthouse key in fog
 - **WHEN** they climb the tower
 - **THEN** they still have 50 energy, no route is found and the notice row says why, and once the fog lifts the same climb costs 5 and shows what lies ahead
+
+### Requirement: Shipwreck reef contents
+Island `wreck_freighter` SHALL be a generated rocky key (120×72 cells, 1,300–1,700 land cells beside the ship's, a rock shore with a little beach on the west lee, rock and scrub inside) holding four POIs: the freighter's hull (the signature, a ship aground across its east end), the flotsam line, the palms and Ramón's son's raft on the rock shore. The 3×3 camp under the tarp at her bow is the island's only shade. Aboard lie 8 nails, 3 cans of food, the caldero and 1 or 2 sugars (the galley), 2 cloth and a rope (the camp) and the binoculars (the captain's cabin). Driftwood lies on the beach (4) and on the rock shore (2), dry grass in the scrub (2). It offers the raft and one or two of the wreck repair, the fishing boat, the dolphins and the sail. It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds and carries every find alone.
+
+#### Scenario: A solo wreck holds a raft and the galley
+- **GIVEN** island 5 of `wreck_freighter` generated for a 1-player run, for each of six run seeds
+- **WHEN** its pick-ups are counted
+- **THEN** every island was accepted, the hull's `poi` line is in its text, its only shaded cells are the camp's 9, nothing lies on the hull's cell, and it holds at least 6 driftwood, 2 inner tubes and 3 rope, and aboard 8 nails, 3 cans of food, the caldero, 2 cloth and the binoculars
+
+#### Scenario: Solo lands under the hull
+- **GIVEN** a 1-player run, offline, on a journey whose second island is `wreck_freighter`
+- **WHEN** the crossing ends
+- **THEN** the ship is drawn over her cells, the camp's 9 cells are shade, and the player picks up the caldero, the cans and the binoculars aboard, alone
+
+### Requirement: Shipwreck reef threats
+The shipwreck reef SHALL draw land crabs on its shore at night and the reef's sea creatures (morays, reef sharks and El Tigre, its boss) by the same rules as a reef; no coast guard patrol comes to it. With exactly 1 player the same rules hold.
+
+#### Scenario: The patrol never comes to the wreck
+- **GIVEN** the content catalog
+- **WHEN** the creatures whose island spawn rules match family shipwreck are listed
+- **THEN** the land crab, the moray, the reef shark and El Tigre are among them, each by one rule, and the patrol boat is not
+
+#### Scenario: Solo night on the wreck
+- **GIVEN** a 1-player run, offline, on island `wreck_freighter` with creatures on
+- **WHEN** night falls and the patrol is called
+- **THEN** land crabs come out and no patrol boat appears in any phase
+
+### Requirement: The freighter's hull
+A chain with a ship (`ChainData.hull`, a deck plan drawn cell by cell in data) SHALL have it laid across the east end of its land. The chain's own land is painted first and moved west until it meets the margin; the ship then lies where every cell of her ground rooms, and the two cells before her open bow, are land, and every flooded cell of hers, and the two cells behind her open stern, are deep water. The berth is drawn among the three nearest the middle of the land. An attempt with no berth is rerolled. The plan's cells become bulkheads, sound deck, rotten plates, bare reef in the ground rooms and deep water where she is flooded; a plate drawn as doubtful is rotten on the plan's chance. The signature POI stands on the plan's anchor. Generation stays an integer draw from the island's seeds, so every peer builds the same ship.
+
+The shipped freighter (`hull_carguero.tres`) SHALL be 24×11 cells: the camp at the bow, on the reef; the galley and the captain's cabin on the north side; the hold on the south; a passage two cells wide down the middle whose fifth to seventh cells are rotten across its whole width; and the flooded engine room astern, open to the sea.
+
+#### Scenario: A ship on every seed
+- **GIVEN** island 5 of `wreck_freighter` for each of 40 run seeds
+- **WHEN** it is generated
+- **THEN** none is the fallback, the ship's cells match her plan, her bow opens on land and her stern on the sea
+
+#### Scenario: Every room can be reached alone
+- **GIVEN** a generated shipwreck reef and exactly 1 player on foot at the landing
+- **WHEN** the cells they can reach over land, decks and shallows are listed
+- **THEN** every cell of the camp, the galley, the cabin, the passage, the hold and the catwalk is among them, and no bulkhead is
+
+### Requirement: Loot in a ship's rooms
+A POI's loot row that names a room (`SpawnEntryData.room`) SHALL lie on free cells of that room of the island's ship and nowhere else. A row that names none SHALL lay nothing aboard, and no other POI SHALL stand aboard. On an island without that room the row fits nowhere.
+
+#### Scenario: The galley's nails are in the galley
+- **GIVEN** a generated shipwreck reef
+- **WHEN** its pick-ups are listed
+- **THEN** the nails, the cans, the pot and the sugar lie in the galley, the cloth and the rope in the camp, the binoculars in the captain's cabin, and no other pick-up lies aboard
+
+### Requirement: Set pieces aboard a ship
+A ship's deck plan MAY name set pieces and the spot each stands at. On an island made from a chain with such a plan, every peer SHALL have each of them as the island's set-piece cell at that spot of the ship as she lies, worked out from the place of the ship's POI, with no line of its own in the island's text; whether it stands follows the rules of "Set pieces on a drawn island". The spot SHALL lie in one of the plan's rooms, and no pick-up is laid on it. One player offline: the same.
+
+#### Scenario: The same cell from the text
+- **GIVEN** a shipwreck reef made for run seed 3 and the layout a client reads from its text
+- **WHEN** their set-piece cells are compared
+- **THEN** they are the same, in the captain's cabin, and the text names no set piece
+
+#### Scenario: A plan that is wrong
+- **GIVEN** a plan whose set piece names a spot in a wall, or no spot
+- **WHEN** the plan is checked
+- **THEN** the check names that set piece
+
+### Requirement: The captain's chest
+Every shipwreck reef SHALL hold the captain's chest (`cofre_del_capitan`) in the captain's cabin, on a sound plate a player reaches on foot. It has three drawers and offers three choices, none of which needs a key, a tool or a teammate: the binoculars, the cast net, or the solar charger. The one who opens a drawer gets that one thing in their bag, or at their feet when it has no room, and the other two lock for the rest of the run. The binoculars no longer lie in the cabin. One player offline can take any of the three.
+
+#### Scenario: Solo takes the net
+- **GIVEN** one offline player at the chest
+- **WHEN** they pick the cast net
+- **THEN** a cast net is in their bag, the chest is closed with its second drawer out, and asking for the binoculars gives nothing
+
+#### Scenario: Two hands
+- **GIVEN** a host and a client at the chest
+- **WHEN** the client asks for the charger and the host, right after, for the binoculars
+- **THEN** only the client gets a thing, and both see the third drawer out
+
+#### Scenario: A joiner
+- **GIVEN** a chest with a drawer taken
+- **WHEN** a third player joins on that island
+- **THEN** they see the same drawer out and cannot open it
+
+### Requirement: The flooded engine room
+The freighter's flooded engine room SHALL hold an outboard at the bottom, under the middle of its deep water (the plan's spot `motor`). Three dives raise it. A dive counts once when it spends 3 s on deep water within 1.25 tiles of that middle; the party's dives add up and are kept for the stay. At the third the host lays the outboard as a heavy find on the catwalk, on every peer. The notice row tells each dive that counts and the one that raises it, and a creak is heard from the room. A joiner finds the count as it stands, told as no news. One offline player makes the three dives and drags the outboard out alone.
+
+#### Scenario: Solo, three dives
+- **GIVEN** one offline player over the engine with the energy for it
+- **WHEN** they dive three times for 3.5 s, coming up between
+- **THEN** the notice row says 1/3, then 2/3, then that the motor is up, and the outboard lies on the catwalk
+
+#### Scenario: Solo, out through the ship
+- **GIVEN** the outboard on the catwalk and one offline player on all fours
+- **WHEN** they drag it forward over the rotten passage
+- **THEN** it reaches the camp in the bow and no plate gives
+
+#### Scenario: Two divers and a joiner
+- **GIVEN** a host and a client who make the three dives between them
+- **WHEN** a third player joins
+- **THEN** both the first two saw every dive counted, and the third finds the outboard on the catwalk and the engine without it
+
+### Requirement: The dives' place on a ship
+A POI that stands on a ship MAY name the spot of the ship's plan where its dives are made; the content check SHALL name a spot the plan lacks, a called creature with no range to hunt in, a sound the bank lacks, and any of these on a POI with no dives. With no spot named, the dives are made at the middle of the water the POI stands by, as at the blue hole.
+
+#### Scenario: A spot the plan lacks
+- **GIVEN** a ship's plan without the spot its POI's dives name
+- **WHEN** the content is checked
+- **THEN** the check names the POI and the spot
+
+#### Scenario: Every seed
+- **GIVEN** shipwreck reefs of six seeds
+- **WHEN** the engine room's dives are furnished
+- **THEN** each has its middle on deep water joined to the open sea, and its outboard's place on the catwalk
+
+### Requirement: The engine room's warning
+A second warning SHALL be painted on the bulkhead by the catwalk: that there is a motor below and three dives raise it, that the noise brings her, and that she does not fit against the wall.
+
+#### Scenario: Read before the first dive
+- **GIVEN** one offline player at the after end of the passage
+- **WHEN** they look at the bulkhead
+- **THEN** the warning reads in their language
+
+### Requirement: Set pieces on a ship's shore
+A ship's plan MAY name set pieces that lie on the shore beside her (`shore_pieces`). Each whose dice come up SHALL stand on the shore cell nearest the ship's POI: rock or beach with water on one of its four sides, within 20 tiles of the POI on each axis, two tiles or more off the ship's plan, with nothing standing or lying on it or on the cells to its left and right. Every peer SHALL work the cell out from the island as built, so it needs no line in the island's text and moves nothing the generator laid. An island with no ship has none.
+
+#### Scenario: Every seed
+- **GIVEN** shipwreck reefs of eight seeds
+- **WHEN** their shore pieces are placed
+- **THEN** each has the drowned man on dry shore clear of the ship, within 24 steps' walk of her camp
+
+#### Scenario: The same on a client
+- **GIVEN** an island read back from its text
+- **WHEN** its shore pieces are placed
+- **THEN** they stand on the cells the host's do
+
+### Requirement: The drowned man
+Set piece `el_ahogado` SHALL lie on every shipwreck reef's shore, once a run: a man lashed to what is left of his raft. *Cover him with stones* SHALL say that it takes an hour and a half and costs Energía, and take 45 s of the clock and 20 Energía from whoever lays the last stone (refused, with its line, below 25), and give 12 Ánimo to each living player within 10 tiles. *Take the packet and go on* SHALL be done at once and cost each living player within 10 tiles 8 Ánimo. Either SHALL give whoever did it *Las cartas de la Yuma*, and Yunior's uncle's watch too while Yunior travels with the party and the run has not given the watch out.
+
+#### Scenario: A lone player covers him
+- **GIVEN** one offline player at 90 Energía and 50 Ánimo beside him
+- **WHEN** they choose the stones and stand there when 45 s have passed
+- **THEN** the letters are in their bag, they are at 70 Energía and 62 Ánimo, and a grave stands there
+
+#### Scenario: A lone player too tired
+- **GIVEN** one offline player at 10 Energía
+- **WHEN** they choose the stones
+- **THEN** it is refused and he lies as he was
+
+#### Scenario: A lone player takes the packet with Yunior along
+- **GIVEN** one offline player at 50 Ánimo travelling with Yunior, the watch not found yet
+- **WHEN** they take the packet
+- **THEN** the letters and the watch are in their bag and they are at 42 Ánimo
+
+#### Scenario: Two players and a joiner
+- **GIVEN** a host and a client beside him
+- **WHEN** the client covers him and a third player joins later
+- **THEN** both saw the grave made, there is one packet between them, and the third finds the grave
+
+### Requirement: A choice's effect with conditions
+An effect of a set piece's choice that names conditions SHALL be done only while they hold for the player who chose; the choice's other effects are done as usual. One that reaches the players nearby is read for each of them.
+
+#### Scenario: Solo, without Yunior
+- **GIVEN** one offline player travelling alone
+- **WHEN** they cover the drowned man
+- **THEN** they get the letters and no watch
