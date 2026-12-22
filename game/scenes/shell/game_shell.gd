@@ -134,6 +134,10 @@ var _joining: bool = false
 # The next lobby is a rematch (the host's "Otra vez"): it says so, until the run starts or the
 # player goes home (menu-clarity design D7).
 var _rematch_lobby: bool = false
+# los-viajes-del-grupo: the runs the group has ended with this host and the furthest mile it got to. In memory, until
+# the host goes back to the title; its session tells everybody who joins the next lobby (CoopSession.group).
+var _party_runs: int = 0
+var _party_mile: int = 0
 
 ## The world's own 640×360 view (ui-shell "Pixel filter"); the HUD and screens are outside it.
 @onready var world_view: SubViewportContainer = $WorldView
@@ -559,6 +563,7 @@ func show_lobby(is_host: bool) -> void:
 	var lobby := _show(LOBBY_SCENE, Flow.LOBBY) as LobbyScreen
 	lobby.is_host = is_host
 	lobby.rematch = _rematch_lobby
+	_show_group(lobby)
 	# oficio-cierto: each player picks their oficio in the lobby, kept in these settings.
 	lobby.settings = settings
 	# al-bote: what they have won, to pick from before the run.
@@ -580,6 +585,12 @@ func show_lobby(is_host: bool) -> void:
 			lobby.note.text = note
 		lobby.start_requested.connect(_begin_party_run)
 	lobby.back_requested.connect(back_to_title)
+
+
+# los-viajes-del-grupo: which trip of the group is about to start, once this peer knows.
+func _show_group(lobby: LobbyScreen) -> void:
+	if session.group.x > 0:
+		lobby.show_party(session.group.x + 1, session.group.y)
 
 
 # seguir-juntos: the lobby says which run goes on and, to its host, who of it has not come yet. What each
@@ -664,6 +675,7 @@ func _continue(request: NetRequest) -> void:
 func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
+	session.group = Vector2i(_party_runs, _party_mile)
 	if not _going_on.is_empty():
 		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
 		for id: String in _going_on["players"]:
@@ -1027,6 +1039,8 @@ func back_to_title() -> void:
 	_request = null
 	_joining = false
 	_rematch_lobby = false
+	_party_runs = 0
+	_party_mile = 0
 	_going_on = {}
 	_end_run()
 	NetManager.leave()
@@ -1452,6 +1466,9 @@ func _check_run_over() -> void:
 		if is_instance_valid(node):
 			node.set_physics_process(false)
 	var made: RunSummary = _collect()
+	if not solo and session.multiplayer.is_server():
+		_party_runs += 1
+		_party_mile = maxi(_party_mile, made.mile)
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))

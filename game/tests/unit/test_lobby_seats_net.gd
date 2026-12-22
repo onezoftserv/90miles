@@ -52,7 +52,7 @@ func test_the_rematch_lobby_says_so_with_both_aboard() -> void:
 	for shell: GameShell in [host, papo]:
 		var lobby := _lobby_of(shell)
 		assert_true(lobby.rematch_line.visible, "says it is a rematch")
-		assert_eq(lobby.rematch_line.text, "Otro viaje con el mismo grupo.")
+		assert_eq(lobby.rematch_line.text, "Viaje 2 de este grupo. Lo más lejos: todavía se ve Cuba.")
 		assert_eq(lobby.seats(), ["Yuni (anfitrión)", "Papo", "Libre", "Libre"] as Array[String])
 
 

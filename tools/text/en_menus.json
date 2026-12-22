@@ -447,5 +447,8 @@
 "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE": "THE LAST TIME THE GAME CLOSED SUDDENLY",
 "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo».": "The game closed suddenly last time. Tell us in Settings, \"Report a problem.\"",
 "No se pudo guardar. Usa «Copiar».": "It could not be saved. Use \"Copy.\"",
-"¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:": "What were you doing when it happened? When you send it, write it here:"
+"¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:": "What were you doing when it happened? When you send it, write it here:",
+"Viaje %d de este grupo. Lo más lejos: milla %d.": "Run %d for this party. Farthest: mile %d.",
+"Viaje %d de este grupo. Lo más lejos: todavía se ve Cuba.": "Run %d for this party. Farthest: Cuba is still in sight.",
+"Viaje %d de este grupo, que ya sabe llegar.": "Run %d for this party. They know the way by now."
 }

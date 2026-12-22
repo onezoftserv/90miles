@@ -26,6 +26,10 @@ const SEAT_WIDTH: float = LobbyCrew.STEP_X
 const HEADING: String = "A bordo"
 const HEADING_COUNT: String = "A bordo (%d/%d)"
 const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
+## los-viajes-del-grupo: what the group has behind it, in place of the line above.
+const PARTY_LINE: String = "Viaje %d de este grupo. Lo más lejos: milla %d."
+const PARTY_ASHORE: String = "Viaje %d de este grupo. Lo más lejos: todavía se ve Cuba."
+const PARTY_LANDED: String = "Viaje %d de este grupo, que ya sabe llegar."
 ## seguir-juntos: a lobby that goes on with a run left for later.
 const KEPT_LINE: String = "Sigue el viaje: isla %d, día %d."
 const MISSING_LINE: String = "Faltan: %s. Pueden entrar después."
@@ -253,6 +257,17 @@ func seats() -> Array[String]:
 	for child: Node in _rows.get_children():
 		texts.append((child as Label).text)
 	return texts
+
+
+## los-viajes-del-grupo: a rematch's line for a group about to set out on its `trip`th run, that got to `mile` at
+## the furthest (the last mile only by landing: GameShell._furthest_mile).
+func show_party(trip: int, mile: int) -> void:
+	if mile >= Journey.total_miles():
+		show_line(Habla.t(PARTY_LANDED) % trip)
+	elif mile <= 0:
+		show_line(Habla.t(PARTY_ASHORE) % trip)
+	else:
+		show_line(Habla.t(PARTY_LINE) % [trip, mile])
 
 
 ## seguir-juntos: `text` under the heading.

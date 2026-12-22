@@ -1123,6 +1123,15 @@ msgstr "That's %d of %d. And there's plenty of sea left to see."
 msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
 
+msgid "Viaje %d de este grupo, que ya sabe llegar."
+msgstr "Run %d for this party. They know the way by now."
+
+msgid "Viaje %d de este grupo. Lo más lejos: milla %d."
+msgstr "Run %d for this party. Farthest: mile %d."
+
+msgid "Viaje %d de este grupo. Lo más lejos: todavía se ve Cuba."
+msgstr "Run %d for this party. Farthest: Cuba is still in sight."
+
 msgid "Viaje guardado"
 msgstr "Run saved"
 

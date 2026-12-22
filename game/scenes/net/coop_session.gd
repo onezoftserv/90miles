@@ -284,6 +284,9 @@ var before_the_rest: Callable = Callable()
 ## seguir-juntos: the run the lobby goes on with, {island, day, mine, arrival} (`mine`: this player was in it;
 ## `arrival`: what KeptIsland reads, so every peer has its island made meanwhile); empty for a new one.
 var kept_run: Dictionary = {}
+## los-viajes-del-grupo: the runs this group has ended with its host (x) and the furthest mile it got to (y), for its
+## lobby to say; the host tells whoever joins there.
+var group: Vector2i = Vector2i.ZERO
 ## seguir-juntos, host: the ids of the players who were in it.
 var kept_ids: Dictionary[String, bool] = {}
 ## seguir-juntos, client: the host left the run for later before it went away.
@@ -549,6 +552,8 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	if phase == Phase.LOBBY and not kept_run.is_empty():
 		var landing: Dictionary = kept_run["arrival"]["landing"]
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
+	if phase == Phase.LOBBY and group.x > 0:
+		receive_group.rpc_id(sender, group.x, group.y)
 	receive_lobby.rpc_id(sender, CrewLooks.with_roster(roster, looks_aboard()), phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
 	# After the reply, whose owner map puts every body under its current peer (crossing-late-join).
 	if _started and phase == Phase.RUN:
@@ -670,6 +675,12 @@ func receive_kept_run(island_index: int, day: int, mine: bool, run_seed: int, to
 		var island: int = clampi(island_index, 1, MAX_ISLAND_INDEX)
 		var landing: Dictionary = {"to": to, "index": island} if not to.is_empty() else {}
 		kept_run = {"island": island, "day": maxi(day, 1), "mine": mine, "arrival": {"seed": run_seed, "landing": landing}}
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_group(runs: int, mile: int) -> void:
+	if _is_from_host():
+		group = Vector2i(maxi(runs, 0), clampi(mile, 0, Journey.total_miles()))
 
 
 @rpc("authority", "call_remote", "reliable")

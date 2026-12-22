@@ -234,7 +234,9 @@ static func _load(file_path: String) -> Perfil:
 	made.best_island = _count(config.get_value(EXPERIENCIA_SECTION, "best_island", 0))
 	# A profile from before the miles were kept: its furthest island's, or all of them once it landed.
 	var known_mile: int = Journey.total_miles() if made.landings > 0 else Journey.mile_at(made.best_island)
-	made.best_mile = clampi(_count(config.get_value(EXPERIENCIA_SECTION, "best_mile", 0)), known_mile, Journey.total_miles())
+	# los-viajes-del-grupo: the last mile is a landing's, also in a profile that kept one from the breakers.
+	var last_mile: int = Journey.total_miles() - (0 if made.landings > 0 else 1)
+	made.best_mile = clampi(_count(config.get_value(EXPERIENCIA_SECTION, "best_mile", 0)), known_mile, last_mile)
 	made.keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "opened", PackedStringArray()))
 	made.chosen_keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "chosen", PackedStringArray()))
 	made.unseen = _ids(config.get_value(RECUERDOS_SECTION, "unseen", PackedStringArray())).slice(0, MAX_UNSEEN)
