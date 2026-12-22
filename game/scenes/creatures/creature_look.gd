@@ -207,6 +207,9 @@ func _place(entry: CreatureArtEntry, state: StringName, frame_height: float, del
 	shadow.position = Vector2(0.0, entry.shadow_y_px - position.y)
 	if not entry.water_line:
 		_see_through(entry)
+		if is_up() and is_instance_valid(_palm):
+			# Up in a crown that opens, a solid gull would stand on air and hide whoever is behind.
+			sprite.material = _palm.call(&"crown_material") as Material
 		return
 	z_index = UNDER_DECK_Z if entry.under_water > 0.0 and _at_a_crossing() else 0
 	var water := sprite.material as ShaderMaterial

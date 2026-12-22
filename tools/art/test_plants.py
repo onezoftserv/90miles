@@ -67,6 +67,14 @@ class PlantsTest(unittest.TestCase):
                     if any(at not in piece for at in around):
                         self.assertIn(colour[:3], allowed, f"{name} at {(x, y)}")
 
+    def test_its_tones_lie_in_clumps_and_not_in_dust(self):
+        for name in ("structures/palm", "structures/palm_bowed", "structures/palm_upright", "structures/casuarinas",
+                     "structures/mata_mango", "creatures/manzanillo_arbol", "terrain/trees", "terrain/shrubs"):
+            for _, piece in self.pieces(name):
+                alone = [at for at, colour in piece.items()
+                         if not any(piece.get((at[0] + a, at[1] + b)) == colour for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0))]
+                self.assertLess(len(alone) / len(piece), 0.03, name)
+
     def test_every_tree_stands_on_its_foot(self):
         for name in plants.PICTURES:
             if "coconuts" in name or "nest" in name or name in plants.UNLINED:

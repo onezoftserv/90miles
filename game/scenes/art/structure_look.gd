@@ -114,6 +114,12 @@ func nest_point() -> Vector2:
 	return global_position + PalmWind.crown_offset(data.perch_point(palm_look), lean_skew)
 
 
+## What the crown is drawn with: a gull up in it wears the same, so it opens with its nest round whoever
+## stands behind (las-matas-de-verdad).
+func crown_material() -> Material:
+	return still.material
+
+
 ## The coconuts this look draws (0 to 3).
 func coconuts_drawn() -> int:
 	if not coconuts.visible:

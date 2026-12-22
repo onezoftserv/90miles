@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Trees at people's size
-Trees and plants SHALL be drawn to the size of the people beside them. A palm is about three people tall (77 to 91 px beside a person of 28) on a trunk no wider than 12 px at a person's chest, under a crown three to four tiles wide. A tree of the growth is at least two people tall and its tallest over 64 px; a shrub is at least a person tall; the manchineel is two people tall. Each SHALL stand on the bottom row of its frame, in the cell it stood on, and SHALL keep its footprint of one tile or none: size is drawing only, and nothing of play reads it. A low plant stays inside its cell and has no outline. The pictures are painted by a tool from no outside pack, in the master palette, the same bytes every run. A solo player sees the same trees.
+Trees and plants SHALL be drawn to the size of the people beside them. A palm is about three people tall (77 to 91 px beside a person of 28) on a trunk no wider than 12 px at a person's chest, under a crown three to four tiles wide. A tree of the growth is at least two people tall and its tallest over 64 px; a shrub is at least a person tall; the manchineel is two people tall. Each SHALL stand on the bottom row of its frame, in the cell it stood on, and SHALL keep its footprint of one tile or none: size is drawing only, and nothing of play reads it. A low plant stays inside its cell, has no closed dark line round it and no black, and SHALL NOT look like something to pick up: a fallen trunk keeps to the dark tones of the ground it lies on. The pictures are painted by a tool from no outside pack, in the master palette, the same bytes every run. A solo player sees the same trees.
 
 #### Scenario: A palm beside a person
 - **GIVEN** the three palm looks
@@ -12,6 +12,11 @@ Trees and plants SHALL be drawn to the size of the people beside them. A palm is
 - **GIVEN** one offline player in the mangrove
 - **WHEN** they walk among the trees
 - **THEN** every tree is at least twice their height, and none blocks a cell that was free before
+
+#### Scenario: A fallen trunk is not hardwood
+- **GIVEN** a solo player in the mangrove, a fallen trunk and a piece of hardwood on the same screen
+- **WHEN** they look for wood
+- **THEN** the hardwood has a black line round it and the trunk has none and is darker, so only one of them says "pick me up"
 
 #### Scenario: The painter gives the same trees
 - **GIVEN** the painter run twice with no pack on the machine
@@ -29,7 +34,7 @@ A gull that leaves or takes its perch SHALL be drawn gliding between the crown a
 ## MODIFIED Requirements
 
 ### Requirement: Palms
-A palm SHALL be drawn with its trunk base at its position and its crown rising over the rows above it, showing as many coconuts as it holds up to three, each one whole and apart from the others, and with a gull nest in its crown when the island layout lists it as a nest palm. The coconuts shown on a peer follow the count that peer holds. A solo player sees each climb take a coconut off the palm.
+A palm SHALL be drawn with its trunk base at its position and its crown rising over the rows above it, showing as many coconuts as it holds up to three, each one told from the others and from the trunk, and with a gull nest in its crown when the island layout lists it as a nest palm. The coconuts shown on a peer follow the count that peer holds. A solo player sees each climb take a coconut off the palm.
 
 #### Scenario: A solo climb
 - **GIVEN** a solo player under a nest palm holding 2 coconuts
@@ -81,7 +86,7 @@ Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangrove
 - **THEN** that tree is gone and no other
 
 ### Requirement: Nobody is lost behind a tree
-A piece higher than its cell, a palm (its coconuts and nest with it) and a creature that is a tree SHALL be sorted by its foot with the players, and SHALL be drawn nearly clear in a circle around the feet of every player, creature, person, companion, loose item and structure that stands behind it, on this peer's own screen. A creature this peer is not shown SHALL open no circle, nor SHALL a gull up in its palm, whose position is the trunk's foot. A solo player always sees their own body.
+A piece higher than its cell, a palm (its coconuts and nest with it) and a creature that is a tree SHALL be sorted by its foot with the players, and SHALL be drawn nearly clear in a circle around the feet of every player, creature, person, companion, loose item and structure that stands behind it, on this peer's own screen. A gull drawn up in a palm SHALL open with that palm's crown, so it is never seen standing on air. A creature this peer is not shown SHALL open no circle, nor SHALL a gull up in its palm, whose position is the trunk's foot. A solo player always sees their own body.
 
 #### Scenario: A solo player behind a tree
 - **GIVEN** one offline player one cell north of a mangrove
@@ -91,7 +96,12 @@ A piece higher than its cell, a palm (its coconuts and nest with it) and a creat
 #### Scenario: A solo player behind a palm
 - **GIVEN** one offline player a cell north of a nest palm on the sandbar, a gull in its nest
 - **WHEN** the island is drawn
-- **THEN** the palm, its coconuts and its nest open round the player's feet, and the gull opens nothing
+- **THEN** the palm, its coconuts, its nest and the gull in it open round the player's feet, and the gull opens nothing
+
+#### Scenario: The gull leaves
+- **GIVEN** the same player and the same palm
+- **WHEN** the gull flies down
+- **THEN** it is solid again as soon as it is out of the crown
 
 #### Scenario: A hidden thing stays hidden
 - **GIVEN** a creature whose look is not shown to this peer, behind a tree

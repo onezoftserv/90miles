@@ -3,9 +3,10 @@ walk under them: palms three people tall, a grove of casuarinas, a mango, a manc
 mangrove and the lighthouse key, shrubs, low plants and the scarecrow.
 
 A frond, a bough or a root is a curve with leaves on it, so the pictures are built from a few shapes that
-grow: `frond`, `trunk`, `canopy`, `roots`. The light comes from the top left. Colours are the letters of
-paint.KEYS. The pictures go in fixes/<area>/, whole, and the area's tool copies them; the same run always
-gives the same bytes. No packs, standard library only.
+grow: `frond`, `trunk`, `canopy`, `crown_of`, `needles`, `fan`, `roots`, `footing`; what is small is set by
+hand in rows. The light comes from the top left. Colours are the letters of paint.KEYS. The pictures go in
+fixes/<area>/, whole, and the area's tool copies them; the same run always gives the same bytes. No packs,
+standard library only.
 
 Usage: python -I tools/art/plants.py [names] [--out tools/art/fixes]
 """
@@ -19,7 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import palette  # noqa: E402
 import png  # noqa: E402
 import rim  # noqa: E402
-from paint import canvas, dot, key_at, line, noise, outline, over, polygon, rect, recoloured, stamp  # noqa: E402
+from paint import canvas, dot, key_at, line, noise, outline, over, polygon, stamp  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "fixes"
@@ -58,17 +59,16 @@ def walk(points, steps=240):
 LEAF = "qeGgg"
 LEAF_DIM = "qeGGg"
 LEAF_BACK = "qveeG"
-LEAF_DRY = "pbBh6"
 
 
-def unspeckle(image, key, into, most=3):
-    """A crumb of `key`, up to `most` px, shut in by the drawing is noise: it takes `into`."""
+def unspeckle(image, key, most=3):
+    """A crumb of `key`, up to `most` px, shut in by the drawing is noise: it takes the tone round it."""
     seen = set()
     for y in range(image.height):
         for x in range(image.width):
             if (x, y) in seen or key_at(image, x, y) != key:
                 continue
-            crumb, edge, open_side = [(x, y)], [(x, y)], False
+            crumb, edge, open_side, near = [(x, y)], [(x, y)], False, []
             seen.add((x, y))
             while edge:
                 cx, cy = edge.pop()
@@ -77,48 +77,99 @@ def unspeckle(image, key, into, most=3):
                     under = key_at(image, *at)
                     if under == "." and 0 in (a, b):
                         open_side = True
+                    if under not in (".", key):
+                        near.append(under)
                     if under == key and at not in seen:
                         seen.add(at)
                         crumb.append(at)
                         edge.append(at)
-            if len(crumb) <= most and not open_side:
+            if len(crumb) <= most and not open_side and near:
                 for cx, cy in crumb:
-                    dot(image, cx, cy, into)
+                    dot(image, cx, cy, max(sorted(set(near)), key=near.count))
 
 
-def frond(image, points, wide, ramp, up=0.5, gap=4, start=0.1, spread=0.75, phase=0):
-    """One feathered leaf on its rib: long leaflets on the under side, shorter ones on the upper, all
-    leaning toward the tip, with a slit every `gap` px, so it reads as a comb and not as a blade. Drawn on
-    its own layer with a dark line round it, so the fronds under it stay apart."""
+def stop_holes(image, most=3):
+    """A pinhole in a crown, up to `most` px of the ground shut in by the drawing, is noise too: it takes the
+    tone round it."""
+    seen = set()
+    for y in range(image.height):
+        for x in range(image.width):
+            if (x, y) in seen or image.alpha(x, y):
+                continue
+            hole, edge, near = [(x, y)], [(x, y)], []
+            seen.add((x, y))
+            while edge:
+                cx, cy = edge.pop()
+                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    at = (cx + a, cy + b)
+                    if not (0 <= at[0] < image.width and 0 <= at[1] < image.height):
+                        hole += [at] * most
+                    elif image.alpha(*at):
+                        near.append(key_at(image, *at))
+                    elif at not in seen:
+                        seen.add(at)
+                        hole.append(at)
+                        edge.append(at)
+            if len(hole) <= most:
+                for cx, cy in hole:
+                    dot(image, cx, cy, max(sorted(set(near)), key=near.count))
+    return image
+
+
+def frond(image, points, wide, ramp, back=2, teeth=4, notches=3, hang=0.8):
+    """One feathered leaf on its rib: a clean back `back` px high with a few notches cut in it, and under
+    the rib a comb of leaflets, `teeth` px from one to the next, that grows from the heart, holds and runs
+    out to a point that droops. `hang` is how much the leaflets fall straight down rather than along the
+    leaf. Drawn on its own layer with a dark line round it, so the fronds under it stay apart."""
     seam, shade, body, light, edge = ramp
+    fine = [bezier(points, i / 600) for i in range(601)]
+    along, far = [0.0], 0.0
+    for (x0, y0), (x1, y1) in zip(fine, fine[1:]):
+        far += math.hypot(x1 - x0, y1 - y0)
+        along.append(far)
     layer = png.blank(image.width, image.height)
-    slits, ribs = [], walk(points)
-    for i, (x, y, t, dx, dy) in enumerate(ribs):
-        if t < start:
+    # the pixel's nearest leaflet: how far along the rib it grows and how far down it this pixel is
+    found = {}
+    for i in range(0, 601):
+        s = along[i] / far
+        if s < 0.05:
             continue
-        s = (t - start) / (1 - start)
-        full = min(1.0, 0.3 + s * 3.0) * (1 - max(0, s - 0.5) / 0.5 * 0.7)
-        slit = (i + phase) % gap == 0
+        ax, ay = fine[max(i - 8, 0)]
+        bx, by = fine[min(i + 8, 600)]
+        size = math.hypot(bx - ax, by - ay) or 1
+        dx, dy = (bx - ax) / size, (by - ay) / size
         side = 1 if dx >= 0 else -1
         nx, ny = -dy * side, dx * side
-        for sign, length, near, far in ((1, wide * full, body, shade), (-1, wide * full * up, light, light)):
-            vx, vy = dx * (1 - spread * 0.4) + nx * sign * spread, dy * (1 - spread * 0.4) + ny * sign * spread + 0.25
+        full = min(1.0, 0.35 + s * 3.2) * (1.0 if s < 0.6 else max(0.0, 1 - (s - 0.6) / 0.4) ** 0.8)
+        x, y = fine[i]
+        for sign, reach in ((1, wide * full), (-1, back * min(1.0, full * 1.4))):
+            vx, vy = dx * 0.55 + nx * sign * 0.85, dy * 0.55 + ny * sign * 0.85 + (hang if sign > 0 else 0)
             size = math.hypot(vx, vy) or 1
-            count = round(length)
-            for step in range(1, count + 1):
-                px, py = math.floor(x + 0.5 + vx / size * step), math.floor(y + 0.5 + vy / size * step)
-                if slit and s > 0.08:
-                    slits.append((px, py, step / count, sign))
-                dot(layer, px, py, near if step <= max(1, count * 0.55) else far)
-    for px, py, share, sign in slits:
-        if share > 0.6:
-            layer.set(px, py, (0, 0, 0, 0)) if 0 <= px < layer.width and 0 <= py < layer.height else None
-        elif sign == 1 and key_at(layer, px, py) == body:
-            dot(layer, px, py, shade)
-    for x, y, t, _dx, _dy in ribs:
-        dot(layer, x, y, edge if t > 0.2 else body)
+            steps = max(1, round(reach * 3))
+            for step in range(steps + 1):
+                v = reach * step / steps
+                px, py = x + vx / size * v, y + vy / size * v
+                at = (math.floor(px), math.floor(py))
+                off = math.hypot(px - at[0] - 0.5, py - at[1] - 0.5)
+                if at not in found or off < found[at][0]:
+                    found[at] = (off, along[i], v, v / reach if reach > 0 else 0, sign, s)
+    cuts = [far * (0.3 + 0.5 * k / max(1, notches - 1)) for k in range(notches)]
+    for (x, y), (_off, run, v, share, sign, s) in found.items():
+        if sign > 0:
+            # each leaflet a tooth: long at its root side, short at the next one's, a slit between
+            tooth = run % teeth / teeth
+            if s > 0.12 and (share > 1.02 - 0.5 * tooth or tooth >= 1 - 1.0 / teeth and share > 0.35):
+                continue
+            key = body if share < 0.5 else shade
+            if v < 0.8:
+                key = edge
+        else:
+            if any(0 <= run - cut < 1.6 for cut in cuts) and v > back - 1.6:
+                continue
+            key = light if s < 0.85 else body
+        dot(layer, x, y, key)
     outline(layer, seam)
-    unspeckle(layer, seam, light)
+    unspeckle(layer, seam, 2)
     return over(image, layer)
 
 
@@ -155,7 +206,14 @@ BARK = "bB6t5"
 HEART = ("...g...", ".gGgGe.", "gGGgGev", "vGgGGev", ".vhOhv.", "..bhb..")
 
 
-def palm(trunk_curve, heart, fronds):
+# A dry leaf the crown has let go of: a thin rib and its slack leaflets.
+DEAD_FROND = (
+    "hh.......", "..h......", "...h.....", "....h....", "....h....", "...th....", "..t.ht...", "..t.htt..",
+    ".tt.h.t..", ".t.th.tt.", ".6.th..t.", "..tth..t.", ".tt.htt6.", ".t..h.t..", ".6.th.tt.", "..tth..6.",
+    "..t.htt..", "..6.h.t..", "...th.6..", "...tht...", "...6ht...", "....ht...", "....h6...", "....6....")
+
+
+def palm(trunk_curve, heart, fronds, dry=()):
     """A palm on its foot: the fronds behind, the trunk up its curve to the heart of the crown, the fronds
     in front. `heart` and the curve count from the foot, each frond's points from the heart."""
     image = canvas(*PALM_SIZE)
@@ -164,6 +222,10 @@ def palm(trunk_curve, heart, fronds):
     back, front = fronds
     for points, wide, ramp, *rest in back:
         frond(image, [(hx, hy)] + [(hx + x, hy + y) for x, y in points], wide, ramp, *rest)
+    if dry:
+        layer = png.blank(*PALM_SIZE)
+        stamp(layer, DEAD_FROND, hx + dry[0], hy + dry[1])
+        over(image, outline(layer, "p"))
     layer = png.blank(*PALM_SIZE)
     trunk(layer, [(fx + x, fy - 2 + y) for x, y in trunk_curve] + [(hx, hy + 2)], 4, 6, BARK)
     outline(layer, "p")
@@ -184,7 +246,7 @@ CROWN = (
 )
 # Tall and straight, its young leaves standing.
 CROWN_UP = (
-    [([(5, -4), (8, 21)], 5, LEAF_DRY), ([(-8, -18), (-19, -18)], 6, LEAF_BACK), ([(9, -18), (20, -17)], 6, LEAF_BACK), ([(1, -14), (-3, -24)], 5, LEAF_BACK),
+    [([(-8, -18), (-19, -18)], 6, LEAF_BACK), ([(9, -18), (20, -17)], 6, LEAF_BACK), ([(1, -14), (-3, -24)], 5, LEAF_BACK),
      ([(-15, -6), (-22, 11)], 6, LEAF_BACK), ([(14, -7), (19, 12)], 6, LEAF_BACK)],
     [([(-15, -16), (-28, -4)], 8, LEAF), ([(17, -17), (28, -2)], 8, LEAF_DIM),
      ([(-12, -13), (-18, 10)], 7, LEAF), ([(10, -13), (17, 13)], 7, LEAF_DIM), ([(-5, -7), (-6, 13)], 6, LEAF)],
@@ -201,21 +263,31 @@ CROWN_LEAN = (
 # Where each look's crown is, from its foot: structure_art.tres moves the coconuts, the nest and the gull
 # by the difference to the first (`palm_crowns`).
 HEARTS = {"palm": (4, -62), "palm_bowed": (-10, -58), "palm_upright": (0, -62)}
-COCO = ("..ppp..", ".ptBBp.", "pTtBBbp", "ptBBbbp", "pBBbbbp", ".pbbbp.", "..ppp..")
-# From the heart, in the order they show: one either side of the trunk, the third under them.
-COCOS = ((-7, 1), (2, 2), (-3, 7))
+# Green going ripe, so a nut is told from the trunk behind it.
+COCO = ("..qqqq..", ".qttOOq.", "qt55tOOq", "qt5tOOOq", "qttOOObq", "qOOOObbq", ".qOObbq.", "..qqqq..")
+# From the heart, in the order they show: two side by side under the leaves, the third below them.
+COCOS = ((-8, 1), (-1, 2), (-5, 8))
+# What holds them, and the leaves of the heart that hang over their tops.
+STALK = (".hh.", ".hh.", "h..h")
+COCO_LEAVES = ("..gGGGGGe..", ".gGGqGGqGe.", "gGq.qGq.qGe", "Gq...q...qe")
 NEST = (
-    ".....ppp..ppp.....",
-    ".p..pWWEppWWEp..p.",
-    "pTp.pWEFppWEFp.pTp",
-    "ptTppEFFppEFFpptTp",
-    "pttTTtTTtTTtTTTttp",
-    ".p6TtB6TtB6TtB66p.",
-    ".pB6tB66tB66tB6Bp.",
-    "..pbB6bBB6bBB6bp..",
-    "...ppbbbppbbbpp...",
-    ".....ppp..ppp.....",
+    ".....ppp..ppp............",
+    "....pWWWppWWWp...........",
+    "...pWWWWpWWWWEp.pppp.....",
+    "...pWWWEFFFWWEppbbbbpp...",
+    ".p.pWWFWWWWFEEpbbbbbbtp.p",
+    "ptptWFWWWWWEFEbbbbbttTppt",
+    ".pttTFWWWWEEFTbbbttTtBht.",
+    "..phtTtWWEEFtTttTTtBthp..",
+    "..pBhttTtttTtBttttBhhBp..",
+    ".pthBhttBhttBthttBhtBhtp.",
+    "ptppBBhtthBBthhBtthBBppt.",
+    ".p..pbBBhtthBBhttBBbp..p.",
+    ".....ppbbBBhhBBbbpp......",
+    ".......pppppppppp........",
 )
+# The tips of two fronds that lie over the ends of the nest.
+NEST_FRONDS = ((((-19, -3), (-14, -8), (-7, 1)), LEAF), (((20, -5), (15, -9), (8, 1)), LEAF_DIM))
 
 
 def palm_common():
@@ -227,32 +299,35 @@ def palm_bowed():
 
 
 def palm_upright():
-    return palm([(0, 0), (0, -14), (3, -36)], HEARTS["palm_upright"], CROWN_UP)
+    return palm([(0, 0), (0, -14), (3, -36)], HEARTS["palm_upright"], CROWN_UP, (6, 1))
 
 
 def coconuts(count):
-    """The overlay of `count` coconuts on the first look's frame."""
+    """The overlay of `count` coconuts on the first look's frame, tucked under the leaves of the heart."""
     image = canvas(*PALM_SIZE)
     hx, hy = PALM_FOOT[0] + HEARTS["palm"][0], PALM_FOOT[1] + HEARTS["palm"][1]
-    for x, y in COCOS[:count]:
+    stamp(image, STALK, hx - 2, hy + 1)
+    for x, y in COCOS[:count][::-1]:
         stamp(image, COCO, hx + x, hy + y)
+    stamp(image, COCO_LEAVES, hx - 6, hy)
     return image
 
 
 def palm_nest():
-    """A gull's nest of sticks in the heart of the crown, two eggs over its rim."""
+    """A gull's nest of sticks set down in the crown: three eggs at one side of it, room for the gull at the
+    other, and the tips of two fronds over its ends."""
     image = canvas(*PALM_SIZE)
-    stamp(image, NEST, PALM_FOOT[0] + HEARTS["palm"][0] - 9, PALM_FOOT[1] + HEARTS["palm"][1] - 11)
+    hx, hy = PALM_FOOT[0] + HEARTS["palm"][0], PALM_FOOT[1] + HEARTS["palm"][1]
+    stamp(image, NEST, hx - 12, hy - 13)
+    for points, ramp in NEST_FRONDS:
+        frond(image, [(hx + x, hy + y) for x, y in points], 4, ramp, 2, 3, 0)
     return image
 
 
 # --- trees ----------------------------------------------------------------------------------------
 
-# A spray of leaves, by how it hangs: "#" is leaf, "+" the lit edge, "-" the shaded one.
+# A spray of leaves: "#" is leaf, "+" the lit edge, "-" the shaded one.
 ROUND = (".+#.", "+##-", "####", ".#--")
-SMALL = (".+.", "+#-", ".#-")
-DROOP = (".+#.", "+##-", "+#.-", "#..-")
-BROAD = (".++#.", "+###-", "####-", ".##-.")
 
 
 def spray(image, shape, x, y, key, lit, dark):
@@ -296,7 +371,7 @@ def bough(image, cx, cy, rx, ry, ramp, salt, shape=ROUND, step=3, cut=(0.08, 0.4
         tone = level + 1
         spray(layer, shape, round(x), round(y), ramp[tone], ramp[min(tone + (1 if level else 0), len(ramp) - 1)], ramp[tone - 1])
     outline(layer, seam)
-    unspeckle(layer, seam, ramp[1])
+    unspeckle(layer, seam, 9)
     settle(layer, ramp)
     return over(image, layer)
 
@@ -306,6 +381,97 @@ def canopy(image, boughs, ramp, salt, **more):
     for i, (cx, cy, rx, ry) in enumerate(boughs):
         bough(image, cx, cy, rx, ry, ramp, salt + i * 17, **more)
     return image
+
+
+# How a trunk stands: roots that run down and out, each its own length, with ground between them and the
+# front one lowest. "L" is the lit side, "M" the wood, "S" the shade, "#" the line; "x" is where the
+# trunk's middle comes down (WIDE_FOOT for one 8 px wide, SLIM_FOOT for one of 5 or 6).
+WIDE_FOOT = (13, (
+    "........#LLMMMSSS#........",
+    "........#LLMMMSSS#........",
+    ".......#LLMMMMSSSS#.......",
+    "......#LLM#LMMSS#SS#......",
+    "....##LLM#.#LMSS##SSS#....",
+    "..##LLMM#..#LMMS#.#SSS##..",
+    ".#LLMMM#...#LMSS#..##SSS#.",
+    ".######...#LLMMS#....####.",
+    "..........#LMMSS#.........",
+    "...........#####.........."))
+SLIM_FOOT = (9, (
+    "......#LMMSS#.....",
+    ".....#LLMMSS#.....",
+    ".....#LM#MSSS#....",
+    "...##LM##LMS#S#...",
+    "..#LMM#.#LMS#SS##.",
+    ".#LM##..#LMS#.#SS#",
+    ".###...#LMSS#..##.",
+    ".......#####......"))
+
+
+def footing(image, x, foot, ramp, seam):
+    """Stands a trunk whose middle is at `x` on the picture's last row."""
+    middle, rows = foot
+    shade, body, light = ramp
+    table = str.maketrans({"L": light, "M": body, "S": shade, "#": seam})
+    stamp(image, tuple(row.translate(table) for row in rows), x - middle, image.height - len(rows))
+
+
+# One long leaf, by where in its lobe it hangs: to the right, straight down.
+LEAF_OUT = ("##...", "####.", ".####", "..###", "....#")
+LEAF_DOWN = (".##.", "####", "####", ".##.", ".#..")
+
+
+def lobe(image, cx, cy, rx, ry, ramp, salt, cut=(-0.1, 0.22, 0.8), seam="v", ticks=3):
+    """One lobe of a crown of long leaves: they hang down and out in rows, the upper over the lower, each
+    in one tone, so the light, the body and the shade end in leaves and the lobe's edge does too. A few
+    leaves are marked on it (`ticks`). Its line is a dark green: the black-green one is the crown's."""
+    layer = png.blank(image.width, image.height)
+    # what shows between the leaves is more leaves, never a hole
+    for y in range(math.floor(cy - ry), math.ceil(cy + ry) + 1):
+        for x in range(math.floor(cx - rx), math.ceil(cx + rx) + 1):
+            nx, ny = (x + 0.5 - cx) / (rx * 0.9), (y + 0.5 - cy) / (ry * 0.86)
+            if nx * nx + ny * ny <= 1:
+                light = -0.5 * nx - 0.68 * ny + 0.5 * math.sqrt(1 - nx * nx - ny * ny)
+                dot(layer, x, y, ramp[min(2, sum(1 for level in cut if light - 0.12 > level))])
+    rows = []
+    for gy in range(-int(ry / 3) - 1, int(ry / 3) + 2):
+        for gx in range(-int(rx / 5) - 1, int(rx / 5) + 2):
+            x = gx * 5 + (gy % 2) * 2.5 + (noise(gx, gy, salt) - 0.5) * 2
+            y = gy * 3 + (noise(gx, gy, salt + 1) - 0.5) * 2
+            nx, ny = x / rx, y / ry
+            d = nx * nx + ny * ny
+            if d > 1.02:
+                continue
+            light = -0.5 * nx - 0.68 * ny + 0.5 * math.sqrt(max(0, 1 - d)) + (noise(gx, gy, salt + 2) - 0.5) * 0.1
+            rows.append((y, x, sum(1 for level in cut if light > level)))
+    for y, x, tone in sorted(rows, reverse=True):
+        shape = LEAF_DOWN if abs(x) < rx * 0.2 else (LEAF_OUT if x > 0 else tuple(row[::-1] for row in LEAF_OUT))
+        for dy, row in enumerate(shape):
+            for dx, mark in enumerate(row):
+                if mark == "#":
+                    dot(layer, round(cx + x) + dx - 2, round(cy + y) + dy - 2, ramp[tone])
+    settle(layer, ramp)
+    for i in range(ticks):
+        # the shade under one leaf, down and out
+        x, y = round(cx + rx * ((i + 0.5) / ticks * 1.3 - 0.65)), round(cy + ry * (noise(i, salt, 2) * 0.7 - 0.45))
+        way = 1 if x > cx else -1
+        for step in range(3):
+            under = key_at(layer, x + way * step, y + (step + 1) // 2)
+            if under in ramp[1:]:
+                dot(layer, x + way * step, y + (step + 1) // 2, ramp[ramp.index(under) - 1])
+    outline(layer, seam)
+    return over(image, layer)
+
+
+def crown_of(image, lobes, ramp, seam="v", **more):
+    """Lobes from the far ones to the near, (x, y, half width, half height, salt[, where its light starts]),
+    with one closed dark line round them all."""
+    layer = png.blank(image.width, image.height)
+    for x, y, rx, ry, salt, *high in lobes:
+        cut = (-0.1, 0.42, high[0]) if high else (-0.1, 0.22, 0.8)
+        lobe(layer, x, y, rx, ry, ramp, salt, cut, seam, **more)
+    outline(layer, "q")
+    return over(image, layer)
 
 
 def limb(image, points, wide_from, wide_to, ramp, seam="p"):
@@ -332,15 +498,21 @@ def limb(image, points, wide_from, wide_to, ramp, seam="p"):
 
 TREE_SIZE = (64, 72)
 MANGLE = "qveGg"
+# The hammock's floor is the mangrove's shade: a tree that stands on it is darker underneath.
+HAMMOCK = "qqeGg"
 ROOT = "bB3"
 ROOT_BACK = "pbb"
 
 
-def roots(image, x, top, ground, reaches):
+def roots(image, x, top, ground, reaches, seam="p"):
     """Prop roots: arches that leave the trunk and splay down to the mud, the far ones first and darker."""
     for reach, foot, rise, tone in reaches:
         limb(image, [(x, top + rise), (x + reach * 0.6, top + rise - 4), (x + reach * 0.92, top + rise + 8), (x + reach, ground + foot)],
-             2, 2, tone)
+             2, 2, tone, seam)
+
+
+# Where a mangrove's boughs and roots meet: one thick knot, lit on its left.
+COLLAR = ("..3BBb...", ".33BBbb..", ".33BBBbb.", "333BBBbbb", "33BBBBbbb", ".3Bb.bbb.")
 
 
 def pods(image, spots):
@@ -358,6 +530,7 @@ def mangrove_a():
     limb(image, [(33, 42), (39, 36), (45, 26)], 3, 2, ROOT)
     limb(image, [(31, 40), (25, 35), (19, 26)], 3, 2, ROOT)
     roots(image, 32, 45, 71, [(-25, -1, 0, ROOT), (25, -1, -1, ROOT), (-9, 0, 5, ROOT), (10, 0, 4, ROOT)])
+    stamp(image, COLLAR, 28, 41)
     canopy(image, [(40, 12, 14, 9), (23, 14, 15, 10), (51, 21, 9, 7), (11, 22, 9, 7), (32, 23, 14, 8)], MANGLE, 131)
     pods(image, ((26, 31), (41, 30), (12, 30)))
     return image
@@ -371,6 +544,7 @@ def mangrove_b():
     limb(image, [(35, 51), (40, 44), (24, 38), (28, 18)], 5, 4, ROOT)
     limb(image, [(33, 41), (41, 34), (46, 24)], 3, 2, ROOT)
     roots(image, 35, 47, 71, [(-24, -2, 1, ROOT), (22, -1, -2, ROOT), (-8, 0, 6, ROOT), (9, 0, 4, ROOT)])
+    stamp(image, COLLAR, 31, 43)
     canopy(image, [(32, 9, 12, 8), (18, 16, 13, 9), (42, 14, 13, 9), (50, 24, 8, 6), (26, 25, 14, 8), (11, 25, 8, 6)], MANGLE, 233)
     pods(image, ((22, 33), (47, 31)))
     return image
@@ -395,53 +569,62 @@ SNAG = "das"
 
 
 def mangrove_dead():
-    """One the salt killed: silver wood, its roots still holding."""
+    """One the salt killed: silver wood from its broken top to its feet, a root snapped off short."""
     image = canvas(*TREE_SIZE)
-    roots(image, 32, 46, 68, [(-15, 0, 3, ROOT_BACK), (14, 0, 4, ROOT_BACK)])
+    roots(image, 32, 46, 68, [(-15, 0, 3, "nDD"), (14, 0, 4, "nDD")], "n")
     limb(image, [(28, 27), (20, 25), (19, 10)], 2, 1, SNAG, "n")
     limb(image, [(34, 36), (45, 32), (43, 19), (51, 9)], 3, 1, SNAG, "n")
     limb(image, [(44, 26), (51, 27), (57, 21)], 2, 1, SNAG, "n")
     limb(image, [(44, 20), (41, 15), (42, 9)], 1, 1, SNAG, "n")
     limb(image, [(21, 21), (15, 21), (11, 16)], 1, 1, SNAG, "n")
     limb(image, [(30, 40), (22, 40), (13, 34), (10, 28)], 2, 1, SNAG, "n")
-    limb(image, [(33, 53), (38, 44), (23, 30), (32, 6)], 6, 2, SNAG, "n")
+    # the long roots: one still reaches the mud, the other hangs in the air where it broke
+    roots(image, 32, 48, 71, [(-24, -1, 0, "Dda")], "n")
+    limb(image, [(33, 47), (47, 43), (53, 52)], 2, 2, "Dda", "n")
+    stamp(image, (".n.n", "nanD", "nDDn", ".nn."), 49, 49)
+    limb(image, [(32, 48), (36, 42), (24, 30), (32, 6)], 6, 2, SNAG, "n")
     stamp(image, (".n.", "nsn", "nan"), 30, 5)
-    roots(image, 32, 48, 71, [(-24, -1, 0, ROOT), (23, -1, 0, ROOT), (-8, 0, 5, ROOT), (9, 0, 5, ROOT)])
+    # the trunk splits into the two front arches
+    limb(image, [(30, 47), (24, 53), (24, 70)], 4, 2, SNAG, "n")
+    limb(image, [(34, 47), (41, 53), (41, 70)], 4, 2, "Dda", "n")
+    stamp(image, ("ssadDD", "saaddD", "sadddD", "aadnDD"), 29, 45)
     return image
 
 
 def almacigo():
     """The gumbo limbo, the tourist tree: a red skin that peels in the sun."""
     image = canvas(*TREE_SIZE)
-    canopy(image, [(16, 22, 11, 8), (49, 24, 10, 8)], MANGLE, 401)
-    limb(image, [(32, 44), (38, 36), (46, 22)], 4, 2, "3oo")
-    limb(image, [(31, 42), (24, 34), (18, 22)], 4, 2, "3oo")
-    layer = png.blank(*TREE_SIZE)
-    limb(layer, [(32, 70), (31, 54), (34, 42), (32, 20)], 8, 4, "33o")
-    for x, y, rows in ((29, 52, ("tt", ".r")), (33, 60, ("rt", "rt", ".r")), (31, 45, ("rt",)), (29, 63, ("t.", "tr")), (32, 38, ("tr",)), (34, 49, ("r", "r"))):
-        stamp(layer, rows, x, y)
-    over(image, layer)
-    stamp(image, (".pp......pp.", "p33pooo3p33p", "p3oooo333r3p", ".pppppppppp."), 26, 68)
-    canopy(image, [(40, 11, 14, 9), (22, 12, 14, 9), (52, 17, 9, 7), (11, 18, 8, 6), (32, 21, 13, 7)], MANGLE, 431)
+    canopy(image, [(16, 22, 11, 8), (49, 24, 10, 8)], HAMMOCK, 401)
+    limb(image, [(32, 44), (38, 36), (46, 22)], 4, 2, "b3o")
+    limb(image, [(31, 42), (24, 34), (18, 22)], 4, 2, "b3o")
+    limb(image, [(32, 66), (31, 54), (34, 42), (32, 20)], 8, 4, "B3o")
+    # its light and its shade run down the trunk, and the bark curls off it
+    for y in range(28, 64):
+        cols = [x for x in range(24, 42) if key_at(image, x, y) in "3oB"]
+        if cols and y > 40:
+            dot(image, cols[0], y, "t")
+            dot(image, cols[-1], y, "b")
+    for x, y in ((29, 46), (31, 53), (29, 59)):
+        stamp(image, ("5555", ".rrr", "..pr"), x, y)
+    footing(image, 32, WIDE_FOOT, "B3o", "p")
+    canopy(image, [(40, 11, 14, 9), (22, 12, 14, 9), (52, 17, 9, 7), (11, 18, 8, 6), (32, 21, 13, 7)], HAMMOCK, 431)
     return image
 
 
 def caoba():
-    """The hardwood of the hammock: a grey bole on buttresses under a dark dome."""
+    """The mahogany of the hammock: a grooved red-brown bole under a dark dome."""
     image = canvas(*TREE_SIZE)
-    canopy(image, [(18, 28, 11, 8), (46, 28, 11, 8)], "qveGG", 501)
-    limb(image, [(32, 46), (39, 38), (45, 26)], 4, 2, "Dda", "n")
-    limb(image, [(31, 46), (24, 38), (19, 27)], 4, 2, "Dda", "n")
-    layer = png.blank(*TREE_SIZE)
-    limb(layer, [(31, 70), (32, 56), (32, 44), (32, 24)], 9, 6, "Ddd", "n")
-    for y in range(36, 68):
-        if noise(y, 7) < 0.45:
-            dot(layer, 30 + int(noise(y, 8) * 5), y, "D")
-        if noise(y, 9) < 0.35:
-            dot(layer, 28, y, "a")
-    over(image, layer)
-    stamp(image, ("....nn.......nn...", "..nnadn....nDDnn..", ".naaddnnnnnDdDDDn.", ".nnnnnnnnnnnnnnnn."), 23, 68)
-    canopy(image, [(32, 9, 14, 8), (20, 16, 13, 9), (45, 16, 13, 9), (12, 25, 9, 7), (53, 25, 8, 7), (32, 25, 14, 9)], "qveGG", 531)
+    dome = {"cut": (0.12, 0.44, 0.95)}
+    canopy(image, [(18, 28, 11, 8), (46, 28, 11, 8)], "qqeeG", 501)
+    limb(image, [(32, 46), (39, 38), (45, 26)], 4, 2, "pbB")
+    limb(image, [(31, 46), (24, 38), (19, 27)], 4, 2, "pbB")
+    limb(image, [(31, 66), (32, 56), (32, 44), (32, 24)], 8, 6, "pbB")
+    # three long grooves
+    for x, y0, y1 in ((30, 38, 52), (32, 47, 63), (34, 36, 50)):
+        line(image, x, y0, x, y1, "p")
+    footing(image, 32, WIDE_FOOT, "pbB", "n")
+    canopy(image, [(33, 10, 14, 9), (45, 16, 13, 9), (53, 25, 8, 7)], "qqeG", 531)
+    canopy(image, [(20, 16, 13, 9), (12, 25, 9, 7), (32, 23, 14, 10)], "qqeGg", 571, **dome)
     return image
 
 
@@ -450,64 +633,95 @@ def caoba():
 SHRUB_SIZE = (48, 56)
 
 
-def fan(image, cx, cy, reach, ramp, first, last, blades=8, squash=0.85):
-    """A fan palm's leaf: a pleated half-wheel out of one point, each pleat lit on one side and dark on
-    the other, its rim cut into the blades' ends."""
-    seam, shade, body, light = ramp
+def fan(image, hx, hy, x, y, reach, ramp, spread=250, rays=15, stalk="h"):
+    """One leaf of a fan palm on its stalk: from (hx, hy) out to the hub at x, y, and round the hub a pleated
+    wheel that opens away from the stalk, one light ray and one dark by turns, each ray's end on its own."""
+    seam, dark, light = ramp
     layer = png.blank(image.width, image.height)
-    for y in range(image.height):
-        for x in range(image.width):
-            dx, dy = x + 0.5 - cx, (cy - y - 0.5) / squash
+    away = math.degrees(math.atan2(-(y - hy), x - hx))
+    for py in range(image.height):
+        for px in range(image.width):
+            dx, dy = px + 0.5 - x, y - py - 0.5
             far = math.hypot(dx, dy)
-            turn = math.degrees(math.atan2(dy, dx))
-            while turn < first:
-                turn += 360
-            if turn > last or far > reach:
+            turn = (math.degrees(math.atan2(dy, dx)) - away + 180) % 360 - 180
+            if far > reach or abs(turn) > spread / 2:
                 continue
-            at = (turn - first) / (last - first) * blades
+            at = (turn / spread + 0.5) * rays
             pleat = at - math.floor(at)
-            if far > reach * (0.72 + 0.28 * (1 - abs(2 * pleat - 1))):
+            odd = math.floor(at) % 2
+            if far > reach - 2 and odd:
                 continue
-            key = light if pleat > 0.55 else (body if pleat > 0.2 or far < reach * 0.5 else shade)
-            if far < reach * 0.3:
-                key = shade
-            dot(layer, x, y, key)
+            dot(layer, px, py, light if not odd else dark)
+    line(layer, hx, hy, math.floor(x), math.floor(y), stalk)
     outline(layer, seam)
     return over(image, layer)
 
 
-GRAPES = (".nPn.", "nPmPn", "nmPPn", "nPPin", ".nPn.", "..n..")
+# A sea grape's leaf, flat and round as a plate, notched where its stalk comes in: seen full, tipped back,
+# turned away. "+" is its lit side, "#" its face, "-" the rim in the shade.
+PLATES = (("..+++..", ".+++++#", "+++++##", "++++###", "+++###-", ".####--", "..---.."),
+          ("..++++..", ".+++++##", "+++++###", "+++####-", ".####--.", "...--..."),
+          ("..++..", ".++++.", "++++##", "++++##", "+++###", "+++##-", ".###--", "..--.."),
+          # one half gone red along its rib, so nobody takes it for a fruit
+          ("..+++..", ".++++/.", "++++/##", "+++/###", "++/###-", ".+/##-.", "..---.."))
+
+
+def plate(image, x, y, shape, tone, seam="q"):
+    """One leaf, its middle at x, y, with a dark line on its lower right side only."""
+    light, body, dark, rib = tone
+    rows = PLATES[shape]
+    x, y = x - len(rows[1]) // 2, y - len(rows) // 2
+    table = str.maketrans({"+": light, "#": body, "-": dark, "/": rib})
+    for dx, dy in ((1, 0), (0, 1), (1, 1)):
+        stamp(image, tuple("".join(seam if c != "." else "." for c in row) for row in rows), x + dx, y + dy)
+    stamp(image, tuple(row.translate(table) for row in rows), x, y)
+
+
+GRAPES = (".hh.", "mPPP", "PiPi", "PPmP", "PiPi", ".mPP", ".PiP", ".PPi", "..i.")
 
 
 def uva_caleta():
-    """The sea grape: leaves as round as plates, some gone red, and the grapes in strings."""
+    """The sea grape: leaves as round as plates, some gone red, and its grapes in two strings."""
     image = canvas(*SHRUB_SIZE)
-    limb(image, [(24, 54), (22, 46), (15, 40), (12, 30)], 3, 2, ROOT)
-    limb(image, [(25, 54), (27, 46), (33, 40), (36, 28)], 3, 2, ROOT)
-    canopy(image, [(13, 34, 11, 9), (35, 34, 11, 9), (24, 24, 13, 9)], "qveGg", 601, shape=BROAD, step=4)
-    canopy(image, [(16, 25, 11, 8), (33, 26, 11, 8), (24, 36, 13, 9)], "qveGg", 641, shape=BROAD, step=4)
-    for x, y in ((10, 27), (31, 22), (38, 34), (20, 19)):
-        stamp(image, (".oo.", "orrr", "rrrp", ".rp."), x, y)
-    for x, y in ((12, 36), (30, 35), (21, 40)):
+    limb(image, [(24, 54), (22, 46), (15, 42), (12, 32)], 3, 2, ROOT)
+    limb(image, [(25, 54), (27, 46), (34, 42), (37, 32)], 3, 2, ROOT)
+    mass = canvas(*SHRUB_SIZE)
+    for x, y, rx, ry in ((24, 25, 17, 15), (13, 34, 9, 7), (36, 34, 9, 7), (24, 38, 13, 7)):
+        for py in range(y - ry, y + ry + 1):
+            for px in range(x - rx, x + rx + 1):
+                if ((px + 0.5 - x) / rx) ** 2 + ((py + 0.5 - y) / ry) ** 2 <= 1:
+                    dot(mass, px, py, "v")
+    over(image, mass)
+    lit, mid, low, dim, red = "gGeG", "GGeG", "GeeG", "eeve", "GrbR"
+    for x, y, shape, tone in ((35, 43, 1, dim), (13, 43, 1, dim), (24, 44, 0, dim), (42, 37, 2, dim), (7, 38, 0, low), (32, 39, 0, low),
+                              (18, 39, 1, low), (43, 30, 0, dim), (4, 31, 2, mid), (12, 34, 0, mid), (25, 36, 0, mid), (37, 33, 3, red),
+                              (19, 32, 2, mid), (31, 30, 0, mid), (25, 29, 1, lit), (13, 27, 0, mid), (42, 23, 3, red), (5, 24, 0, lit),
+                              (36, 25, 3, red), (29, 22, 0, mid), (20, 22, 0, lit), (12, 20, 0, lit), (40, 16, 2, mid), (33, 17, 0, mid),
+                              (25, 15, 1, lit), (8, 16, 1, lit), (16, 14, 0, lit), (34, 10, 1, mid), (27, 8, 0, lit), (19, 8, 1, lit)):
+        plate(image, x, y, shape, tone, "q" if tone == dim else "v")
+    for x, y in ((14, 41), (34, 38)):
         stamp(image, GRAPES, x, y)
     return image
 
 
 def guano():
-    """The thatch palm: a thin trunk in its old skirt and pleated fans, green above and silver below."""
+    """The thatch palm: round pleated fans, each on its own stalk out of the top of a thin trunk, green in
+    the light and silver under the two that droop."""
     image = canvas(*SHRUB_SIZE)
-    fan(image, 24, 26, 22, "qqve", 40, 140, 7)
-    limb(image, [(24, 54), (23, 44), (25, 34), (24, 22)], 5, 3, "bB6")
-    for y in range(29, 53, 4):
+    limb(image, [(24, 54), (23, 46), (25, 38), (24, 26)], 5, 4, "bB6")
+    for y in range(34, 54, 4):
         for x in range(20, 29):
             if key_at(image, x, y) in ("b", "B", "6"):
                 dot(image, x, y, "b")
-    fan(image, 24, 22, 14, "pbht", 232, 308, 6, 1.0)
-    fan(image, 17, 22, 13, "qDas", 165, 265, 6)
-    fan(image, 31, 22, 13, "qDda", 275, 375, 6)
-    fan(image, 16, 20, 14, "qeGg", 75, 200, 8)
-    fan(image, 32, 20, 14, "qveG", -20, 105, 8)
-    fan(image, 24, 23, 12, "qeGg", 20, 160, 7)
+    top = (24, 25)
+    fan(image, *top, 24, 12, 9, "qve", 260)
+    fan(image, *top, 12, 31, 8, "qes", 230)
+    fan(image, *top, 37, 31, 8, "qes", 230)
+    # the skirt of dead leaves
+    stamp(image, ("..ptthtp..", ".phtthtbp.", "pthtphttbp", "phbp.pthbp", ".pp...pp.."), 19, 27)
+    fan(image, *top, 35, 17, 9, "qeG", 250)
+    fan(image, *top, 13, 17, 9, "qGg", 250)
+    fan(image, *top, 24, 21, 8, "qGg", 240)
     return image
 
 
@@ -527,12 +741,12 @@ def marpacifico():
 def yana():
     """The buttonwood: a trunk the wind wrung like a cloth, its leaves all to one side."""
     image = canvas(*SHRUB_SIZE)
-    canopy(image, [(34, 22, 9, 7)], MANGLE, 801)
+    canopy(image, [(34, 22, 9, 7)], HAMMOCK, 801)
     limb(image, [(21, 32), (13, 30), (11, 22)], 3, 2, "Dda", "n")
-    limb(image, [(24, 54), (14, 46), (32, 42), (20, 32), (28, 18)], 6, 3, "Dda", "n")
+    limb(image, [(24, 50), (16, 44), (32, 42), (20, 32), (28, 18)], 6, 3, "Dda", "n")
     limb(image, [(25, 40), (36, 38), (37, 28)], 3, 2, "Dda", "n")
-    stamp(image, ("...nn......nn..", "..naannnnnnddn.", ".ndddnn..nnDDDn", ".nnnnn....nnnnn"), 16, 52)
-    canopy(image, [(26, 10, 13, 8), (12, 20, 9, 7), (37, 17, 9, 7), (25, 21, 12, 7), (39, 28, 7, 5)], MANGLE, 831)
+    footing(image, 24, SLIM_FOOT, "Dda", "n")
+    canopy(image, [(26, 10, 13, 8), (12, 20, 9, 7), (37, 17, 9, 7), (25, 21, 12, 7), (39, 28, 7, 5)], HAMMOCK, 831)
     return image
 
 
@@ -562,92 +776,148 @@ def low(*layers):
 
 
 def arches():
-    """Prop roots with their tree out of sight: two arches, one over the other."""
-    return low(lambda i: limb(i, [(9, 5), (5, 4), (4, 10), (4, 14)], 1, 1, ROOT_BACK),
-               lambda i: limb(i, [(3, 14), (3, 4), (8, 1), (12, 5), (13, 15)], 2, 2, ROOT),
-               lambda i: limb(i, [(8, 5), (9, 9), (9, 14)], 1, 1, ROOT))
+    """Prop roots with their tree out of sight: an arch of two legs and a third that drops from its back."""
+    return low(lambda i: stamp(i, (
+        "......3333......",
+        "....33BBBB33....",
+        "...3Bbp.pbB3b...",
+        "..3Bb....3.B3p..",
+        "..3b....3B..3b..",
+        ".3Bp....3b..3Bp.",
+        ".3b....3B....3b.",
+        ".3b....3b....3b.",
+        ".3b....3b....3b.",
+        "3B.....Bb....BBp",
+        "3b.....Bb.....Bb",
+        "3b.....Bp.....Bb",
+        "Bb.....bp.....Bb",
+        "bp.....p......bp"), 0, 2))
 
 
 def arch_low():
-    return low(lambda i: limb(i, [(12, 6), (14, 9), (14, 14)], 1, 1, ROOT_BACK),
-               lambda i: limb(i, [(2, 15), (2, 5), (9, 4), (11, 14)], 2, 2, ROOT))
+    """A low arch and the one behind it, in its shade."""
+    return low(lambda i: stamp(i, (
+        "........bbbb....",
+        "......bbpppbb...",
+        "..3333bp....bp..",
+        ".3BBBB3b.....bp.",
+        "3Bbp.bB3p....bp.",
+        "3b.....3b.....bp",
+        "3b.....3b.....bp",
+        "3b.....BBp....bp",
+        "Bb......Bb....bp",
+        "bp......Bb....p.",
+        "p.......bp......"), 0, 5))
 
 
 def seedlings():
-    """Mangrove pods that took: a stalk and its first two leaves."""
+    """Mangrove pods that took: a thin stalk leaning its own way and its first two leaves."""
     image = canvas(*LOW_SIZE)
-    for x, y in ((2, 6), (10, 4), (6, 8)):
-        limb(image, [(x + 1, y + 3), (x + 1, 14)], 1, 1, "bBB")
-        stamp(image, ("qq.qq", "qGqgq", ".qeq."), x - 1, y)
-        dot(image, x, y + 1, "G")
+    stamp(image, (
+        "..........gG....",
+        ".......GG.Ge....",
+        "..gG.....eG.....",
+        "..Ge.gG..B......",
+        ".....Ge..3......",
+        "...eG....3......",
+        "...B......B.gG..",
+        "...3......3.Ge..",
+        "...3......B...GG",
+        "....B.....3..eG.",
+        "....3.....3..B..",
+        "....B.....B..3..",
+        "....3.....3..B..",
+        "...bBb...bBb.3..",
+        "............bBb."), 0, 1)
     return image
 
 
 def fallen_log():
-    image = canvas(*LOW_SIZE)
-    stamp(image, (
-        "....pp..........",
-        "...p6bp....pp...",
-        ".pppBbppppp6bpp.",
-        "p6666t666666666p",
-        "ptT5pBGGeB6BBBbp",
-        "p5pTpBGeeBBBbBbp",
-        "ptT5pBeeBBbBBbbp",
-        "p6666bbbbbbbbbp.",
-        ".pppppppppppppp."), 0, 6)
-    return image
+    """A trunk that fell long ago: one end broken, the other gone into the mud, moss all along its back."""
+    return low(lambda i: stamp(i, (
+        ".........B......",
+        "........Bb...B..",
+        "........Bb..vBbB",
+        "........vevBBBpb",
+        "....veveBBBBbBb.",
+        ".vevBBBBBbbbbbp.",
+        "vBBBBbbbbbbbpp..",
+        "BBbbbpbbbppp....",
+        "bbbbbbppp.......",
+        ".ppppp.........."), 0, 5))
 
 
 def breathers():
-    """The black mangrove's breathing roots, fingers up out of the mud."""
-    image = canvas(*LOW_SIZE)
-    for x, y in ((3, 7), (8, 4), (13, 8), (5, 11), (11, 11), (1, 12)):
-        for row in range(y, 16):
-            dot(image, x, row, "F" if row < y + 2 else "a")
-            dot(image, x + 1, row, "D" if row > y else "n")
-            dot(image, x - 1, row, "n")
-        dot(image, x, y - 1, "n")
-    return image
+    """The black mangrove's breathing roots: blunt fingers of mud, scattered, a wet mark at each foot."""
+    return low(lambda i: stamp(i, (
+        "......h.........",
+        "......h...h.....",
+        "..h...hb..h..F..",
+        "..h...hb..b..h..",
+        "..b...bb..bq.hb.",
+        "..bq...bq....hb.",
+        "....F........bb.",
+        "....h....h...bbq",
+        ".h..hb...h......",
+        ".h..hb...h.F....",
+        ".b..hb.h.b.h..h.",
+        ".bq.bb.h.bqhb.h.",
+        "....bb.b...hb.b.",
+        "....bbqbq..bb.bq",
+        "...........bbq.."), 0, 1))
 
 
-def tuft(image, x, y, blades, dark, body, light):
-    """Grass from one root: the blades behind dark, each in front a lit back over its own shade."""
-    for i, (mx, my, tx, ty) in enumerate(blades):
-        near = i >= len(blades) // 2
-        for px, py, t, _dx, _dy in walk([(x + 0.5, y + 0.5), (x + mx, y + my), (x + tx, y + ty)]):
-            if near and t < 0.75:
-                dot(image, px, py + 1, dark)
-            dot(image, px, py, (light if t > 0.45 else body) if near else (body if t > 0.6 else dark))
-    return image
-
-
-BLADES = ((-2, -9, -4, -12), (2, -9, 5, -11), (0, -9, 1, -13), (-5, -8, -7, -5), (5, -7, 7, -4),
-          (-3, -8, -6, -9), (3, -8, 6, -8), (-4, -3, -7, -1), (4, -4, 7, -1), (-1, -8, -2, -11), (1, -6, 3, -9))
+FERN = (
+    "......G.........",
+    "..g...G....G....",
+    "...g..GG..G.....",
+    "...Gg..G..G..G..",
+    ".g..G..Ge.G.G...",
+    "..gGGG.Ge.GeG...",
+    "....eGGeeGeG..G.",
+    ".gg..eGeeGeeGG..",
+    "...GGeeeeeeG....",
+    ".....eeeeee.....",
+    "......eqee......",
+    ".......qq.......",
+)
+DRY = (
+    ".........5......",
+    "....5....6......",
+    "....6...56...5..",
+    ".5...6..6...6...",
+    "..5..66.6..66...",
+    "..66..6h6..6....",
+    "...66.6hh.6h.55.",
+    ".....h6hh6h.66..",
+    ".566..hhhhh6....",
+    "...66hhhhhh.....",
+    "......hbhh......",
+    ".......bb.......",
+)
 
 
 def fern():
-    return tuft(canvas(*LOW_SIZE), 7, 14, BLADES, "v", "G", "g")
+    return low(lambda i: stamp(i, FERN, 0, 4))
 
 
 def dry_grass():
-    return tuft(canvas(*LOW_SIZE), 7, 14, BLADES[::-1][3:] + BLADES[3:6], "h", "6", "5")
+    return low(lambda i: stamp(i, DRY, 0, 4))
 
 
 def romerillo():
-    """Romerillo: a low cushion with white stars, the tea every grandmother makes."""
+    """Romerillo: a low cushion of leaves with three white stars, the tea every grandmother makes."""
     image = canvas(*LOW_SIZE)
     stamp(image, (
-        "....qqqqqq......",
-        "..qqGgwGGeqq....",
-        ".qGggwywGGeeq...",
-        ".qwgGGwGGewGeq..",
-        "qwywGgGGewyweq..",
-        "qGwGGewGeGweevq.",
-        "qGGGewyweeGevvq.",
-        ".qGeeGweevwevq..",
-        ".qqeGeeevwywqq..",
-        "...qqvveevwq....",
-        ".....qqqqqq....."), 1, 4)
+        "....w.w..g......",
+        "...wwyww.G......",
+        ".g..www.GG.C.G..",
+        "..GgwGwgGGCyC...",
+        ".gGGGGGgGeGCGee.",
+        "gGGCGgGGGeGGeev.",
+        ".GCyCGGeGeeGeve.",
+        "..GCeGeeeeGevv.v",
+        ".eevev.evev.ev.."), 0, 7)
     return image
 
 
@@ -666,41 +936,51 @@ def purslane():
 
 
 def boulder():
-    image = canvas(*LOW_SIZE)
-    stamp(image, (
-        "....nnnnn.......",
-        "..nnEEEEFnnn....",
-        ".nEEEEFFFaaan...",
-        "nEEEFFFFaaaddn..",
-        "nEFFFFnaaaddddn.",
-        "nFFFanaaaadddDn.",
-        "nFaaanaadddddDn.",
-        "naaaddnddddDDDn.",
-        ".nddddDDDDDDnn..",
-        "..nnnnnnnnnn...."), 1, 6)
-    return image
+    """A lump of limestone, lit on its shoulder, set in its own shade."""
+    return low(lambda i: stamp(i, (
+        "....EEEEE.......",
+        "..EEWEEEEFF.....",
+        ".EEWEEEFFFaa....",
+        "EEEEEFFFaaaaD...",
+        "EEEFFFDaaaaddD..",
+        "FEFFFaDaaaddddD.",
+        "FFFaaaaDaddddDD.",
+        "aFaaadaaDddddDD.",
+        "aaadddddddDDDDn.",
+        ".DdddDDDDDDDnn..",
+        "..DDnnnnnnnn...."), 1, 5))
 
 
 def stones():
-    image = canvas(*LOW_SIZE)
-    stamp(image, (
-        ".......nnnn.....",
-        ".....nnEEFFnn...",
-        "..nnnEEEFFaaan..",
-        ".nEEEnFFFaaadn..",
-        "nEEFFanaaadddDn.",
-        "nFFaaadnddddDDn.",
-        ".naadddDnDDDnn..",
-        "..nnnnnnnnnn...."), 0, 8)
-    return image
+    """Two lumps that split from one."""
+    return low(lambda i: stamp(i, (
+        "........EEEE....",
+        "......EEEEFFa...",
+        "...E.EEEFFaaaD..",
+        ".EEEEDFFFaaadD..",
+        "EEEFFaDaaaaddDD.",
+        "EFFFaadDadddDDn.",
+        "aFaaaddDDDDDDn..",
+        ".DddDDDnnnnnn...",
+        "..nnnn.........."), 0, 7))
 
 
 def sprout():
-    """What grows in a crack: a tuft with two stones to hold it."""
+    """What grows in a crack: four blades out of a split in the rock."""
     image = canvas(*LOW_SIZE)
-    for points, ramp in (([(7, 12), (4, 8), (2, 8)], "veG"), ([(8, 12), (11, 7), (13, 7)], "vee"), ([(8, 12), (7, 6), (9, 3)], "eGg")):
-        limb(image, points, 1, 1, ramp, "q")
-    stamp(image, (".nn......nn..", "nEFn....nFan.", "naann..nnadn.", ".nnn....nnnn."), 1, 12)
+    stamp(image, (
+        "......G.........",
+        "......GG........",
+        ".......G...e....",
+        "..G....G..ee....",
+        "..GG...Ge.e.....",
+        "....G..Ge.e..ee.",
+        "....GG.Gee..e...",
+        ".....GeGeeee....",
+        "..FFF.GGeeFF....",
+        "..DDFFqqqqDDF...",
+        "....DDDDqqD.....",
+        ".........DDD...."), 1, 4)
     return image
 
 
@@ -717,67 +997,95 @@ def mata_mango():
     """The keeper's mango, older than the lighthouse's last coat of paint: a dome of long dark leaves with
     the fruit hanging under it on strings."""
     image = canvas(*MANGO_SIZE)
-    more = {"shape": DROOP, "cut": (0.1, 0.5, 1.0)}
-    canopy(image, [(16, 36, 13, 10), (48, 36, 13, 10), (32, 38, 14, 9)], "qveGg", 901, **more)
-    limb(image, [(33, 50), (42, 44), (50, 34)], 4, 2, "bB6")
-    limb(image, [(31, 50), (22, 44), (15, 34)], 4, 2, "bB6")
-    limb(image, [(32, 70), (33, 60), (30, 50), (32, 34)], 9, 6, "bB6")
-    stamp(image, ("...pp......ppp...", ".pp6Bpp..ppBbbp..", "p66BBbbppbBbbbbpp", ".ppppppppppppppp."), 24, 68)
-    canopy(image, [(32, 11, 16, 9), (18, 18, 14, 10), (47, 18, 14, 10), (32, 24, 15, 9), (12, 30, 10, 8), (53, 30, 9, 8), (23, 34, 12, 8), (42, 34, 12, 8)],
-           "qveGg", 931, **more)
-    # new leaves come out red
-    for x, y in ((27, 5), (12, 14), (50, 12)):
-        stamp(image, (".o2.", "o3.3", "3..."), x, y)
-    for x, y in ((9, 38), (19, 42), (28, 39), (37, 42), (46, 40), (54, 36), (24, 29), (42, 27)):
+    crown_of(image, ((14, 36, 11, 8, 11), (50, 36, 11, 8, 12), (32, 38, 13, 8, 13)), "vvve", "q", ticks=0)
+    limb(image, [(33, 52), (43, 46), (50, 36)], 4, 2, "bB6")
+    limb(image, [(31, 52), (22, 46), (15, 36)], 4, 2, "bB6")
+    limb(image, [(32, 64), (33, 58), (30, 50), (32, 34)], 8, 6, "bB6")
+    footing(image, 32, WIDE_FOOT, "bB6", "p")
+    crown_of(image, ((32, 11, 14, 9, 21), (16, 19, 12, 9, 22), (48, 19, 12, 9, 23), (10, 31, 8, 8, 24), (54, 31, 8, 8, 25),
+                     (32, 24, 13, 9, 26), (22, 35, 11, 8, 27), (43, 35, 11, 8, 28)), "veGg")
+    for x, y in ((9, 38), (19, 43), (28, 40), (37, 43), (46, 41), (54, 37), (24, 30), (42, 28)):
         stamp(image, ("ppp..", "p..p.", "p...p", "p...p", "p...p", ".p.p.", "..p.."), x - 1, y)
         stamp(image, MANGO, x, y)
     return image
 
 
 GROVE_SIZE = (96, 104)
-NEEDLES = "qveeG"
-HAIR = (".+##", "+##-", "+#-.", "#.#-", "-.-.")
 
 
-def casuarina(image, x, ground, height, west, spread, salt, tiers=6):
-    """An Australian pine: a thin mast bent by the wind under plumes of needles that hang like hair, longer
-    on the side the wind blows to, with daylight between them. `west` is how far its top leans."""
-    curve = [(x, ground), (x + 1, ground - height * 0.35), (x - west * 0.25, ground - height * 0.7), (x - west, ground - height + 5)]
-    more = {"shape": HAIR, "cut": (0.05, 0.35, 0.95)}
-    plumes = []
-    for tier in range(tiers):
-        t = 0.4 + 0.58 * tier / (tiers - 1)
-        bx, by = bezier(curve, t)
-        small = 1 - (t - 0.4) / 0.6 * 0.72
-        for side in (1, -1):
-            long = spread * small * (1.0 if side < 0 else 0.66) * (0.9 + noise(tier, side + 2, salt) * 0.2)
-            plumes.append((side, bx + side * long * 0.62, by + (0 if side < 0 else 4), long * 0.68, max(3.2, 5.6 * small), tier))
-    for side, cx, cy, rx, ry, tier in plumes:
-        if side > 0:
-            bough(image, cx, cy, rx, ry, "qvvee", salt + tier, **more)
-    limb(image, curve, 5, 1, "bBF", "n")
-    for side, cx, cy, rx, ry, tier in plumes:
-        if side < 0:
-            bough(image, cx, cy, rx, ry, NEEDLES, salt + 50 + tier, **more)
-    tx, ty = bezier(curve, 1)
-    return bough(image, tx - 1, ty - 1, 4, 5, NEEDLES, salt + 99, **more)
+def needles(image, x, y, reach, drop, thick, side, salt, hair=3):
+    """One bough of a casuarina: it leaves the mast upward, bends over and sinks, and tufts of needles
+    hang from it like hair. The light is on its back, most of it on the side the light comes from."""
+    layer = png.blank(image.width, image.height)
+    for i in range(reach + 1):
+        share = i / max(1, reach)
+        top = round(y - math.sin(min(1, share * 1.5) * math.pi) * 1.5 + drop * share ** 1.7)
+        deep = max(1, round(thick * (1 - share * 0.8)))
+        # tufts two needles wide, a slit between, the longest where the bough bends
+        tuft = (i + salt) // 3
+        if (i + salt) % 3 < 2 and i > 1:
+            deep += round(2.6 + noise(tuft, salt, 5) * 2.6 + math.sin(share * math.pi) * hair) - ((i + salt) % 3)
+        for row in range(deep):
+            low = row / max(1, deep - 1)
+            if side < 0:
+                key = "G" if row == 0 or (row == 1 and share > 0.3) else ("e" if low < 0.75 else "v")
+            else:
+                key = "G" if row == 0 and share < 0.4 else ("e" if low < 0.45 else "v")
+            dot(layer, x + side * i, top + row, key)
+    return layer
+
+
+def casuarina(image, x, ground, height, west, spread, salt, boughs=9):
+    """An Australian pine: a thin mast bent by the wind under boughs that hang from it left and right by
+    turns, longer on the side the wind blows to, up to one thin shoot. `west` is how far its top leans."""
+    curve = [(x, ground), (x + 1, ground - height * 0.35), (x - west * 0.25, ground - height * 0.7), (x - west, ground - height + 6)]
+    limb(image, curve, 5, 2, "bBF", "n")
+    crown = png.blank(image.width, image.height)
+    low = 0.4
+    # the mast is covered from the lowest bough up, in the shade of the boughs
+    for px, py, t, _dx, _dy in walk(curve):
+        if t >= low:
+            half = 3 * (1 - (t - low) / (1 - low)) + 1
+            for col in range(math.ceil(-half), math.floor(half) + 1):
+                dot(crown, px + col, py, "e" if col < 1 else "v")
+    tx, ty = (round(v) for v in bezier(curve, 1))
+    stamp(crown, ("G.", "G.", "Ge", "Ge", "Ge", "Gee", "Geev", "eeev"), tx - 1, ty - 6)
+    for tier in range(boughs):
+        share = tier / (boughs - 1)
+        bx, by = bezier(curve, low + (0.95 - low) * share)
+        side = -1 if tier % 2 == 0 else 1
+        round_out = min(1.0, 0.72 + share * 1.6) * (1 - share * 0.72)
+        long = max(3, round(spread * round_out * (1.0 if side < 0 else 0.8) * (0.85 + noise(tier, salt) * 0.35)))
+        one = needles(crown, round(bx) - side, round(by) - 1, long, 3 + round(3 * (1 - share)), round(4 - 2 * share), side, salt + tier, 3 - 2.4 * share)
+        # a short gap of dark under the bough, near the mast
+        for yy in range(crown.height - 1):
+            for xx in range(crown.width):
+                if abs(xx - bx) < long * 0.5 and one.alpha(xx, yy) and not one.alpha(xx, yy + 1) and crown.alpha(xx, yy + 1):
+                    dot(crown, xx, yy + 1, "q")
+        over(crown, one)
+    unspeckle(crown, "q", 2)
+    settle(crown, "veG")
+    outline(crown, "q")
+    return over(image, crown)
 
 
 def casuarinas():
-    """Three thin casuarinas the wind keeps bent to the west, on a mat of their own needles."""
+    """Three thin casuarinas the wind keeps bent to the west."""
     image = canvas(*GROVE_SIZE)
-    casuarina(image, 82, 97, 78, 13, 15, 1001, 6)
-    casuarina(image, 27, 98, 68, 11, 14, 1101, 5)
-    casuarina(image, 54, 101, 97, 17, 19, 1201, 7)
-    for x, y in ((82, 97), (27, 98), (54, 101)):
-        stamp(image, ("..nnFBbnn..", "nnbBbbBbbnn", "..nnnnnnn.."), x - 6, y)
+    for x, foot, height, west, spread, salt, boughs in ((81, 100, 80, 12, 15, 1001, 9), (26, 100, 68, 9, 15, 1101, 8), (52, 104, 97, 14, 18, 1201, 11)):
+        tree = canvas(GROVE_SIZE[0], foot)
+        casuarina(tree, x, foot - 4, height, west, spread, salt, boughs)
+        footing(tree, x, SLIM_FOOT, "bBF", "n")
+        over(image, tree)
     return image
 
 
 # --- the manchineel (a creature: black outline, four frames) ----------------------------------------
 
 MANZANILLO_SIZE = (56, 60)
-MANZANITA = (".kkk.", "kgyGk", "kgGGk", "kGGek", ".kkk.")
+MANZANITA = (".kkk.", "kyyOk", "kyOOk", "kOOvk", ".kkk.")
+# Two little apples on one stalk, in the line of the leaves: the black is for what stands against the sand.
+PAIR = ("...h....", ".qqhqq..", "qyOqyOq.", "qOOvyOOq", ".qvqOOvq", "..q.qqq.")
 DROP = (".k.", "kwk", "kCk", ".k.")
 # Where the milk drips from the leaves, by frame of the rain.
 DRIPS = (((6, 33), (13, 40), (20, 47), (35, 36), (40, 49), (49, 38), (45, 30), (10, 52), (17, 35)),
@@ -796,23 +1104,21 @@ def black_edge(image):
 
 
 def manzanillo(stir=0, rain=-1):
-    """Good shade and little green apples: a wide crown of shining leaves. `stir` moves its boughs a pixel,
-    `rain` is the frame of the milk that drips off it."""
+    """Good shade and little yellow-green apples: a low, wide, heavy crown, darker than the mango's. `stir`
+    moves its boughs a pixel, `rain` is the frame of the milk that drips off it."""
     image = canvas(*MANZANILLO_SIZE)
-    ramp = "qeGgg"
-    more = {"cut": (0.02, 0.62, 1.4)}
-    sway = [(0, 0), (1, 0), (0, 1), (-1, 0), (1, 0), (0, 0), (-1, 0)] if stir else [(0, 0)] * 7
-    deep = [(15, 26, 9, 7), (41, 26, 9, 7)]
-    canopy(image, deep, "qveGG", 1301, **more)
-    limb(image, [(28, 42), (36, 36), (43, 25)], 3, 2, "DdF", "k")
-    limb(image, [(28, 42), (20, 36), (13, 25)], 3, 2, "DdF", "k")
-    limb(image, [(28, 57), (29, 46), (26, 38), (28, 22)], 6, 4, "DdF", "k")
-    stamp(image, ("...kk....kk...", ".kkFdkkkkDDkk.", "kFddkddDDkDDDk", ".kkkkkkkkkkkk."), 21, 55)
-    near = [(28, 10, 13, 8), (15, 15, 11, 8), (41, 15, 11, 8), (10, 23, 7, 6), (46, 23, 7, 6), (28, 21, 13, 8)]
-    canopy(image, [(cx + dx, cy + dy, rx, ry) for (cx, cy, rx, ry), (dx, dy) in zip(near, sway)], ramp, 1331, **more)
-    for i, (x, y) in enumerate(((8, 24), (20, 24), (32, 26), (44, 23), (14, 14), (37, 12), (25, 9))):
-        stamp(image, MANZANITA, x + sway[(i + 1) % 7][0], y + sway[(i + 2) % 7][1])
-    for x, y in ((14, 55), (43, 54)):
+    sway = [(0, 0), (1, 0), (0, 1), (-1, 0), (1, 0), (0, 0), (-1, 0), (0, 1)] if stir else [(0, 0)] * 8
+    crown_of(image, ((14, 28, 10, 7, 41), (42, 28, 10, 7, 42), (28, 29, 12, 7, 43)), "qvvv", "q", ticks=0)
+    limb(image, [(28, 45), (38, 42), (36, 35), (44, 27)], 4, 2, "DdF", "k")
+    limb(image, [(28, 45), (18, 42), (20, 35), (12, 27)], 4, 2, "DdF", "k")
+    limb(image, [(28, 54), (29, 46), (26, 38), (28, 24)], 6, 4, "DdF", "k")
+    footing(image, 28, SLIM_FOOT, "DdF", "k")
+    near = ((28, 9, 12, 7, 51, 0.85), (15, 15, 10, 7, 52, 0.8), (41, 15, 10, 7, 53, 0.95), (9, 24, 7, 6, 54, 1.2), (47, 24, 7, 6, 55, 1.5),
+            (28, 19, 12, 7, 56, 1.0), (19, 28, 9, 6, 57, 1.5), (37, 28, 9, 6, 58, 1.5))
+    crown_of(image, [(x + dx, y + dy, *rest) for (x, y, *rest), (dx, dy) in zip(near, sway)], "veGg")
+    for i, (x, y) in enumerate(((5, 28), (15, 32), (26, 25), (34, 32), (44, 28))):
+        stamp(image, PAIR, x + sway[i][0], y + sway[i][1])
+    for x, y in ((9, 54), (43, 53)):
         stamp(image, MANZANITA, x, y)
     if rain >= 0:
         for x, y in DRIPS[rain]:
@@ -947,7 +1253,7 @@ def main(argv=None):
         # a closed line round every piece, each in its own cell (docs/ART_RULES.md)
         cell = cell or (image.width, image.height)
         if name not in UNLINED:
-            image = rim.rim(image, outlines, cell=cell, outline=BLACK if name.startswith("creatures/") else None)
+            image = rim.rim(stop_holes(image), outlines, cell=cell, outline=BLACK if name.startswith("creatures/") else None)
         path = pathlib.Path(args.out) / (name + ".png")
         path.parent.mkdir(parents=True, exist_ok=True)
         png.write_png(path, image)

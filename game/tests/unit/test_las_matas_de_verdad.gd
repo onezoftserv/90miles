@@ -11,6 +11,8 @@ const PERSON_PX: int = 28
 const TREES: int = 0
 const SHRUBS: int = 1
 const LOW: int = 2
+## The fallen trunk's cell on the sheet of low plants.
+const FALLEN_LOG: int = 3
 const PERCH: int = SwoopSteal.State.PERCH
 ## The ending pictures that show palms.
 const ENDINGS: Array[DataEnums.Ending] = [DataEnums.Ending.TODOS, DataEnums.Ending.EL_NINO, DataEnums.Ending.SOLO]
@@ -29,6 +31,14 @@ func after_each() -> void:
 
 func _image(texture: Texture2D) -> Image:
 	return ArtChecks.read_png(texture.resource_path)
+
+
+func _is_edge(image: Image, x: int, y: int) -> bool:
+	for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var at: Vector2i = Vector2i(x, y) + step
+		if not Rect2i(Vector2i.ZERO, image.get_size()).has_point(at) or image.get_pixelv(at).a == 0.0:
+			return true
+	return false
 
 
 func _palm(coconuts: int) -> Palm:
@@ -97,6 +107,30 @@ func test_low_plants_stay_in_their_cell() -> void:
 	assert_eq(source.get_tiles_count(), 12)
 	for index: int in source.get_tiles_count():
 		assert_eq(source.get_tile_texture_region(source.get_tile_id(index)).size, Vector2i(16, 16))
+
+
+## What lies on the ground as scenery never looks like a find: an item has a closed black line round it,
+## a low plant has no closed line at all, and the fallen log's wood (all but its moss) keeps to the mud's own
+## dark tones.
+func test_low_plants_do_not_look_like_finds() -> void:
+	var source := GROWTH.get_source(LOW) as TileSetAtlasSource
+	var image: Image = _image(source.texture)
+	for index: int in source.get_tiles_count():
+		var cell: Image = image.get_region(source.get_tile_texture_region(Vector2i(index, 0)))
+		var edge: int = 0
+		var dark: int = 0
+		for y: int in 16:
+			for x: int in 16:
+				var colour: Color = cell.get_pixel(x, y)
+				if colour.a == 0.0:
+					continue
+				assert_ne(colour, Color.BLACK, "cell %d: black is for what acts or can be picked up" % index)
+				if _is_edge(cell, x, y):
+					edge += 1
+					dark += 1 if colour.get_luminance() < 0.16 else 0
+				if index == FALLEN_LOG and colour.r > colour.g:
+					assert_lt(colour.get_luminance(), 0.45, "the log's wood is no brighter than the roots'")
+		assert_lt(float(dark) / edge, 0.5, "cell %d: no dark line round it" % index)
 
 
 func test_the_manchineel_is_a_tree_with_its_foot_and_its_frames() -> void:
@@ -186,6 +220,8 @@ func test_a_solo_player_shows_behind_a_palm_and_its_gull_comes_down_from_the_cro
 	var drawn := gull.get_node(^"Look") as CreatureLook
 	drawn.step(0.0)
 	assert_true(drawn.is_up(), "the gull is up in the nest")
+	assert_not_null(drawn.sprite.material, "and it opens with its crown")
+	assert_same(drawn.sprite.material, look.nest.material, "as its nest does, so it never stands on air")
 	assert_null(GrowthView.thing_of(gull), "so it opens nothing at the trunk's foot")
 	var up: float = drawn.sprite.global_position.y
 	gull.state_id = SwoopSteal.State.FLEE
@@ -196,4 +232,5 @@ func test_a_solo_player_shows_behind_a_palm_and_its_gull_comes_down_from_the_cro
 	assert_gt(between, up, "it starts down")
 	assert_lt(between, down, "without a jump")
 	assert_false(drawn.is_up(), "and flies at its own height")
+	assert_null(drawn.sprite.material, "solid again, now that it is out of the crown")
 	assert_eq(GrowthView.thing_of(gull), gull as Node2D, "where a tree opens for it again")

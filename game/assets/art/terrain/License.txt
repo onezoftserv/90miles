@@ -14,7 +14,7 @@ Work: 90 Millas terrain hand work
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: tide_pool.png (the tide pool: a dip of still water in the sand with a wet lip and four stones, painted by tools/art/monte.py in los-trastos-del-monte); trees.png (six cells of 64x72: three red mangroves on prop roots, a dead one, an almácigo and a mahogany), shrubs.png (four of 48x56: sea grape, guano palm, hibiscus and a buttonwood) and low_plants.png (prop roots, seedlings, a fallen trunk, breathing roots, grasses, romerillo, a fern, two boulders and a tuft in a crack), painted by tools/art/plants.py on the master palette (monte-adentro, las-matas-de-verdad)
+Files: tide_pool.png (the tide pool: a dip of still water in the sand with a wet lip and four stones, painted by tools/art/monte.py in los-trastos-del-monte); trees.png (six cells of 64x72: three red mangroves on prop roots, a dead one, an almácigo and a mahogany), shrubs.png (four of 48x56: sea grape, guano palm, hibiscus and a buttonwood) and low_plants.png (two of prop roots, seedlings, a fallen trunk, breathing roots, green and dry grass, romerillo, purslane, a boulder, two stones and a tuft in a crack), painted by tools/art/plants.py on the master palette (monte-adentro, las-matas-de-verdad)
 
 Work: 90 Millas cave chamber and trail (el-farallon)
 Author: 90 Millas

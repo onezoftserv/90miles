@@ -110,7 +110,7 @@ func test_the_palm_stands_on_its_trunk_base_with_the_nest_in_its_crown() -> void
 	assert_eq(data.palm.get_size(), Vector2(80, 88), "las-matas-de-verdad: three people tall")
 	var frame: Rect2 = StructureArt.foot_rect(Vector2.ZERO, data.palm.get_size())
 	assert_eq(frame, Rect2(-40, -88, 80, 88), "origin at the trunk base, bottom-centre")
-	assert_eq(data.nest_point, Vector2(4, -68), "in the heart of look 0's crown")
+	assert_eq(data.nest_point, Vector2(9, -68), "in the hollow of the nest, beside the eggs, on look 0's crown")
 	for look: int in data.palm_look_count():
 		assert_true(frame.has_point(data.perch_point(look)), "look %d: the nest on the frame" % look)
 
