@@ -79,10 +79,10 @@ count = 2
 script = ExtResource("2_choice")
 id = &"camaras"
 label_es = "Las cámaras: 2 cámaras y 2 sogas, pa' aguantar golpes"
-label_en = "The tubes: 2 inner tubes and 2 ropes, to take blows"
+label_en = "The tubes: 2 inner tubes and 2 ropes, to take hits"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_camaras_inner_tube"), SubResource("Effect_camaras_rope"), SubResource("Effect_cocos")])
-outcome_es = "Esas cámaras tienen aire del 94. El dueño fue a buscar café, y la cola no se ha movido."
-outcome_en = "That's 1994 air in those tubes. The owner went to get coffee, and the line hasn't moved."
+outcome_es = "Esas cámaras tienen aire del 94. El dueño fue a despedirse de la madre, y ella todavía no lo ha soltao."
+outcome_en = "That's 1994 air in those tubes. The owner went to say goodbye to his mother, and she hasn't let go yet."
 
 [resource]
 script = ExtResource("1_piece")

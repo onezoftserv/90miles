@@ -63,8 +63,8 @@ id = &"cartas"
 label_es = "Las cartas de los niños: +15 de Ánimo pa'l que esté cerca"
 label_en = "The kids' letters: +15 Morale for whoever is near"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_cartas"), SubResource("Effect_cocos")])
-outcome_es = "«En el 2000 to' el mundo va a tener carro volador.» Chama, casi: el tuyo flota."
-outcome_en = "\"In 2000 everybody will have a flying car.\" Almost, kid: ours floats."
+outcome_es = "«En el 2000 to' el mundo va a tener carro volador.» Casi, chama: volar no vuela, pero flota."
+outcome_en = "\"In 2000 everybody will have a flying car.\" Almost, kid: it doesn't fly, but it floats."
 
 [resource]
 script = ExtResource("1_piece")

@@ -65,15 +65,15 @@ label_es = "El botiquín: 3 sábilas y 2 trapos limpios"
 label_en = "The first-aid kit: 3 aloe and 2 clean rags"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_botiquin_aloe"), SubResource("Effect_botiquin_cloth"), SubResource("Effect_cocos")])
 outcome_es = "Sábila de su propia mata. Abajo había otro papel: «Y abrígate, que en el agua hace frío.»"
-outcome_en = "Aloe from her own plant. There was another note under it: \"And wrap up warm, it's cold on the water.\""
+outcome_en = "Aloe from her own plant. There was another note under it: \"And bundle up, it's cold on the water.\""
 
 [resource]
 script = ExtResource("1_piece")
 id = &"la_maleta"
 name_es = "La maleta de la suegra"
 name_en = "The mother-in-law's suitcase"
-description_es = "Una maleta de palo con tres cinturones y un papel: «Mijo, coge UNA cosa na' más. Las tengo contás y me voy a enterar.» Firmado: tu suegra. Del palo cuelgan 2 cocos pa'l que llegue."
-description_en = "A wooden suitcase with three belts round it and a note: \"Mijo, take ONE thing and no more. I counted them and I will find out.\" Signed: your mother-in-law. From the pole hang 2 coconuts for whoever gets here."
+description_es = "Una maleta de palo con tres cintos y un papel: «Mijo, coge UNA cosa na' más. Las tengo contás y me voy a enterar.» Firmado: tu suegra. Del palo cuelgan 2 cocos pa'l que llegue."
+description_en = "A wooden suitcase with three belts around it and a note: \"Mijo, take ONE thing and no more. I counted them and I will find out.\" Signed: your mother-in-law. From the pole hang 2 coconuts for whoever gets here."
 chain_ids = Array[StringName]([&"reef_traps", &"mangrove_maze", &"rock_colony", &"lighthouse_caridad"])
 min_island = 3
 scene = ExtResource("4_look")

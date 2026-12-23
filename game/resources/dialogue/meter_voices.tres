@@ -1781,16 +1781,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_bleeding_in_water_1"), Sub
 script = ExtResource("3_dl")
 id = &"energy_50_in_water_1"
 speaker_id = &"player"
-text_es = "Media fuerza, y aquí no hay ni un muro pa' sentarse. ¡Algo que flote!"
-text_en = "Half my strength, and not even a wall out here to sit on. Something that floats!"
+text_es = "Se me fue media fuerza, y el mar todavía 'tá entero. ¡Algo que flote!"
+text_en = "Half my strength's gone, and the sea's still in one piece. Something that floats!"
 emotion = 6
 
 [sub_resource type="Resource" id="Line_energy_50_in_water_2"]
 script = ExtResource("3_dl")
 id = &"energy_50_in_water_2"
 speaker_id = &"player"
-text_es = "Nadar gasta más que la cola del pan. Hay que salir del agua."
-text_en = "Swimming wears you out worse than the bread line. I have to get out of the water."
+text_es = "Yo nado y la orilla no pone de su parte. Hay que salir del agua."
+text_en = "I'm doing all the swimming and the shore's not doing its share. I need dry land."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_energy_50_in_water_3"]
@@ -1811,8 +1811,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_50_in_water_1"), Su
 script = ExtResource("3_dl")
 id = &"energy_25_in_water_1"
 speaker_id = &"player"
-text_es = "Los brazos me renunciaron por escrito, y en el medio del agua. ¡Algo que flote!"
-text_en = "My arms quit, in writing, in the middle of the water. Something that floats!"
+text_es = "Los brazos hacen como que nadan y yo hago como que floto. ¡Algo que flote de verdad!"
+text_en = "My arms pretend to swim and I pretend to float. Something that really floats, now!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_energy_25_in_water_2"]
@@ -1827,8 +1827,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"energy_25_in_water_3"
 speaker_id = &"player"
-text_es = "Nado con la reserva de la reserva. ¡Un palo, una tabla, la orilla, lo que salga!"
-text_en = "I'm swimming on the reserve of the reserve. A log, a plank, the shore, whatever turns up!"
+text_es = "Le tengo envidia a un corcho. ¡Un palo, una tabla, la orilla, lo que salga!"
+text_en = "I'm jealous of a cork. A log, a plank, the shore, whatever turns up!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_energy_25_in_water"]
@@ -1842,7 +1842,7 @@ script = ExtResource("3_dl")
 id = &"health_50_in_water_1"
 speaker_id = &"player"
 text_es = "'Toy tragando más mar que aire. ¡Pa' arriba de algo!"
-text_en = "I'm swallowing more sea than air. Up on something!"
+text_en = "I'm swallowing more sea than air. Get me up on something!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_health_50_in_water_2"]
@@ -1850,7 +1850,7 @@ script = ExtResource("3_dl")
 id = &"health_50_in_water_2"
 speaker_id = &"player"
 text_es = "El mar me 'tá ganando por puntos. Hay que salir del agua."
-text_en = "The sea's beating me on points. I have to get out of the water."
+text_en = "The sea's beating me on points. I need to be standing on something."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_health_50_in_water_3"]
@@ -1858,7 +1858,7 @@ script = ExtResource("3_dl")
 id = &"health_50_in_water_3"
 speaker_id = &"player"
 text_es = "El cuerpo me pide tierra, y no es antojo. ¡Fuera del agua!"
-text_en = "My body's asking for dry land, and it's no craving. Out of the water!"
+text_en = "My body's asking for dry land, and this is no whim. Get me ashore!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_health_50_in_water"]
@@ -1887,8 +1887,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"health_25_in_water_3"
 speaker_id = &"player"
-text_es = "Si los peces hacen la cola por mí, que marquen pa' otro. ¡Pa' lo seco, ya!"
-text_en = "If the fish are lining up for me, they can go wait for somebody else. Dry land, now!"
+text_es = "Los peces 'tán haciendo la cola, y lo que vino hoy soy yo. ¡Pa' lo seco, ya!"
+text_en = "The fish are lining up, and today's delivery is me. Dry land, now!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_health_25_in_water"]
