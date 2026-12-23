@@ -24,7 +24,7 @@ While the current island's raft site or built raft has its centre outside the vi
 - **THEN** the arrow points at the roof in the south-east, and at the raft again once the hurricane has passed
 
 ### Requirement: When the raft-site arrow hides
-The raft-site arrow SHALL be hidden while the site is on screen, while the local player has left the island on a crossing, while the crafting list or a sign note is open while a screen is over the run, and while it would touch a window of the HUD or what anybody on screen is saying, and while the player waits for the hurricane to pass under cover or has only a pit to dig. With exactly 1 player, offline, the same holds.
+The raft-site arrow SHALL be hidden while what it points at (the site, or the roof while the goal is one) is on screen, while the local player has left the island on a crossing, while the crafting list or a sign note is open, while a screen is over the run, while it would touch a window of the HUD or what anybody on screen is saying, and while the player waits for the hurricane to pass under cover or has only a pit to dig. With exactly 1 player, offline, the same holds.
 
 #### Scenario: No arrow at sea
 - **GIVEN** a solo player, offline, on a crossing

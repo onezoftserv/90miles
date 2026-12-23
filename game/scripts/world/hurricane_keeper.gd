@@ -17,14 +17,14 @@ extends Node
 ## The same with exactly one player offline: the peer is the host and nothing is sent.
 ## (It names no island, raft or HUD class: the HUD, the routes and the raft read it.)
 
-## The storm came in on this peer.
+## The storm came in: on a client, once the host's own sky has it.
 signal came_in
 ## The storm passed on this peer (the weather that follows it came in).
 signal passed
 
 const NAME: StringName = &"Hurricane"
-## The raft's tie closes this many seconds before the storm comes in, so the tied state has reached
-## every client before its own sky brings the storm (each client counts the warning down itself).
+## The raft's tie closes this many seconds before the storm comes in, so that no tie ends as it breaks. A
+## client's raft waits for the host's word that it is in (`came_in`), which comes after any tie.
 const TIE_CLOSE_S: float = 2.0
 const WARNED_FLAG: StringName = &"huracan_avisado"
 const PASSED_FLAG: StringName = &"huracan_paso"
@@ -41,6 +41,8 @@ var tuning: HurricaneTuning = null
 var came: bool = false
 ## Whether it has passed on this island, on this peer.
 var gone: bool = false
+## Whether `came_in` was told, or had nothing left to break.
+var _broke: bool = false
 
 var _session: CoopSession = null
 var _sky: WorldSky = null
@@ -86,12 +88,15 @@ func setup(session: CoopSession, data: WeatherData, sky: WorldSky = null) -> voi
 	if _sky == null:
 		_sky = session.sky if session != null and session.sky != null else WeatherManager.sky
 	_sky.weather.weather_changed.connect(_on_weather_changed)
+	_sky.changed.connect(_break_if_told)
 	came = is_blowing()
+	_broke = came
 	if session != null and session.has_meta(PASSED_META):
 		# seguir-sin-perder: going on is not a restart: no second storm.
 		session.remove_meta(PASSED_META)
 		came = true
 		gone = true
+		_broke = true
 		_session.run_record.set_flag(WARNED_FLAG)
 		_session.run_record.set_flag(PASSED_FLAG)
 	elif is_host() and not came:
@@ -107,6 +112,8 @@ func _exit_tree() -> void:
 		return
 	if _sky.weather.weather_changed.is_connected(_on_weather_changed):
 		_sky.weather.weather_changed.disconnect(_on_weather_changed)
+	if _sky.changed.is_connected(_break_if_told):
+		_sky.changed.disconnect(_break_if_told)
 	# A storm still warned or blowing when its island goes is taken off the host's sky.
 	if is_host() and (is_warned() or is_blowing()):
 		_sky.weather.call_off(weather.id)
@@ -136,7 +143,7 @@ func sea_closed() -> bool:
 ## The raft can still be tied down: the storm is warned, has not come in and is more than
 ## TIE_CLOSE_S away.
 func ties_open() -> bool:
-	return is_warned() and not came and warned_left_s() > TIE_CLOSE_S
+	return is_warned() and not gone and warned_left_s() > TIE_CLOSE_S
 
 
 ## Seconds until the storm comes in while it is warned, else -1.
@@ -162,9 +169,8 @@ func _on_weather_changed(weather_id: StringName) -> void:
 	if weather == null:
 		return
 	if weather_id == weather.id:
-		if not came:
-			came = true
-			came_in.emit()
+		came = true
+		_break_if_told()
 		return
 	# no-ha-pasado: a client's sky put right by the host's, which still has the storm ahead: not its end.
 	if came and not gone and not is_warned():
@@ -172,3 +178,12 @@ func _on_weather_changed(weather_id: StringName) -> void:
 		if is_host():
 			_session.run_record.set_flag(PASSED_FLAG)
 		passed.emit()
+
+
+# The host breaks things as the storm comes in; a client, whose own count may be ahead, once the host says
+# that it is in.
+func _break_if_told() -> void:
+	if _broke or not came or not (is_host() or _sky.told_weather == weather.id):
+		return
+	_broke = true
+	came_in.emit()

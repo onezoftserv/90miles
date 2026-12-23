@@ -25,6 +25,8 @@ var tuning: DayCycleTuning
 ## el-norte: how far the sea has built on the island the party is on (NorteTuning levels, 0 calm).
 ## The host writes it through `set_norte`; it travels to clients in the sky's state.
 var norte: int = 0
+## Client, de-a-dos: the weather the host last said is in, "" before its first word.
+var told_weather: StringName = &""
 
 
 func _init(states: Array[WeatherData], day_tuning: DayCycleTuning, rng: RandomNumberGenerator = null) -> void:
@@ -140,6 +142,7 @@ func apply_state(state: Dictionary) -> bool:
 		return false
 	var before: DataEnums.DayPhase = clock.phase()
 	_follow_clock(float(state["time_of_day_s"]), int(state["day"]))
+	told_weather = StringName(state["weather"])
 	weather.follow(StringName(state["weather"]), float(state["weather_left_s"]), StringName(state["pending"]), float(state["pending_in_s"]))
 	weather.apply_forecast(int(state.get(FORECAST_KEY, 0)) != 0)
 	norte = clampi(int(state.get(NORTE_KEY, 0)), 0, NORTE_MAX)

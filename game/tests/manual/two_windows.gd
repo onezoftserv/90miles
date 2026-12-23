@@ -13,6 +13,7 @@ extends Node
 ##   row <n>                      the coast guard catches player n and rows them away at once
 ##   near <n> <creature> [px]    stands player n beside the first creature of that kind
 ##   who                          prints the island and what lives on it
+##   things [id]                  prints where the pick-ups lie, or those of that id
 ##   bat <n>                      player n gets a stick five tiles from the host's player, who gets coconuts
 ##   live                         everybody is alive with full meters (ask both sides)
 ##   launch [route]               everybody leaves at once, on a raft or by that route of the island's
@@ -213,6 +214,12 @@ func _run(words: PackedStringArray) -> bool:
 					who.global_position = (node as Node2D).global_position + Vector2(0.0, 16.0)
 					return true
 			return false
+		"things":
+			# things [id]: every thing on the ground, and its cell.
+			for node: Node in shell.find_children("*", "", true, false):
+				if node is WorldItem and (words.size() < 2 or String((node as WorldItem).item_id).contains(words[1])):
+					print("THING %s x%d at %s" % [(node as WorldItem).item_id, (node as WorldItem).count, Vector2i(((node as Node2D).position / 16.0).floor())])
+			return true
 		"tell":
 			if who == null:
 				return false
