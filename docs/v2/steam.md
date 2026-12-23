@@ -8,7 +8,7 @@ Plan of 2026-12-22. Nothing here is built, no account was opened and nothing was
 | --- | --- | --- |
 | **Invitations and Steam's own network** | A friend in any house joins with one press | The reason to do it |
 | **Two ways into the same party** | Steam friends by invitation, a phone or a copy from elsewhere by address | Yes. Tried with two address doors in a throwaway copy; Steam's own door is still to try, and if it fails the host picks one way at a time |
-| **Achievements** | About 25, all possible alone, most of them granted from what v1 already keeps | Yes |
+| **Achievements** | 27, all possible alone, most of them granted from what v1 already keeps | Yes |
 | **Score tables for the daily** | Friends first | Yes, one small piece |
 | **"Isla 3, día 4" in the friends list, the player's name, a pause when Steam's window opens** | Small and cheap | Yes |
 | **The profile on two computers (Steam Cloud)** | Keepsakes follow you | Yes, last, because two copies must be merged and not one thrown away |
@@ -45,7 +45,7 @@ Each has a default, which is what the plan assumes if nothing is said.
 3. **A small server so phones always get in with a code**, about $5 a month and somebody who looks after it. Default: no, until 1.5's testers say how often a phone stays out ("Playing with somebody on a phone").
 4. **The name the public sees.** Valve deals with the owner's legal name. Default: a studio name on the page. **Which one is for the owner to say**, any time before the "coming soon" page. We did not find it confirmed that Valve allows it, so nothing is published until the owner has seen the page and said yes.
 5. **Who answers players** once it is on sale. Default: an address made for the game, never the owner's own, with messages and reviews read once a week. We draft, the owner sends.
-6. **The names of the 25 achievements**, in the table under "Achievements". Default: as written there. Any of them can be swapped.
+6. **The names of the 27 achievements**, in the table under "Achievements". Default: as written there. Any of them can be swapped.
 
 **The work** is nine changes. Three can start before the account exists. The shortest version worth having is invitations, tested by real people in two houses (changes 1 to 5, then 8).
 
@@ -61,15 +61,15 @@ Words: a **lobby** is Steam's meeting room, where invitations point to. The **ba
 | 0b | *With the first release that wants to name an older one:* `check.py new.zip --with old.zip` already plays a whole run between the two, each hosting once, and compares the journey, the set pieces and the stamp each one works out by itself. Left: the rest of the list below, which somebody reads in the changes between the two commits | S | No |
 | 1 | The seam learns to invite: doors, lines for each way, last friend or address remembered, "Sacar del grupo", and a proof of who you are that no host can use elsewhere | M | No |
 | 2 | An invitation in the middle of something (Q3), and the two leftover messages of Q5 | S | No |
-| 3 | The Steam copy: add-on, preset, `build.py`, `build.yml` | M | The app number |
+| 3 | `la-copia-de-steam`: the Steam copy, how it is made, checked and sent, and the one place in the game that starts Steam | L | Only to send it |
 | 4 | `SteamBackend`: lobby, host, join, invitations, Steam closed | L | Yes, and two accounts on two computers |
 | 5 | "Unirse" with friends playing, name, friends list text, pause | S | Yes |
-| 6 | Logros, in every copy, and their mirror on Steam | M | Only the mirror |
-| 7 | La cola's Steam row (after the daily's own list) | S | Yes |
+| 6 | `los-logros`, in every copy, and `logros-en-steam`, their copy there | L and M | Only to see the second work |
+| 7 | `la-cola-en-steam`: the daily's table on Steam (after the ten changes of the daily) | M | To see it work |
 | 8 | Two houses, the list by hand, with real people; a Deck | M | Yes, and people |
-| 9 | The profile on two computers | M | Yes |
+| 9 | `dos-casas-una-libreta`: one profile on two computers | L | Yes, and two computers |
 
-S, M and L are small, medium and large. 1, 2 and 6 can be built and tested without an account, so v2 can start before the owner has one.
+S, M and L are small, medium and large. 1, 2, 3 and 6 can be built and tested without an account, and so can the code of 7 and 9, with a pretend Steam. So v2 can start before the owner has one.
 
 ## Playing together
 
@@ -130,7 +130,7 @@ A party had one way in until now: one backend, one peer. With Steam that would f
 - **Hosting:** make a friends-only lobby with room for **5** and not 4, in case Steam still counts the friend who crashed (no page says). The session still seats 4. Write in the lobby: the host's Steam id, its version, its stamp and the older releases it can meet, players, island and day, and, if it is the daily, its date and serie. Then `create_host(0)`.
 - **Joining:** enter the lobby, read the host's id **from the lobby's data** (when an owner leaves, Steam gives the lobby to somebody else, and our host never moves), then `create_client(host id, 0)`. Not `host_with_lobby` / `connect_to_lobby`: those connect everybody with everybody. The tutorial's line `peer.server_relay = true` is not copied either: ours stays off for every way in, because friends only talk to the host.
 - **Arriving from Steam:** `+connect_lobby <id>` when Steam opens the game (read both from the command line and with `getLaunchCommandLine`), and `join_requested` when it is already open.
-- **Refusing:** the friend's game reads the places in the lobby and says "La partida está llena." without connecting, unless it was already in that party: then it calls anyway and the host decides, or a friend who crashed out of a full party could not take their own place back. The same exception holds when looking before asking and in "Unirse". If it does connect, the host sends the reason and lets the friend hang up, closing the line itself only after 2 seconds, because Steam throws away what has not gone out when a line is closed at once.
+- **Refusing:** the friend's game reads the places in the lobby and says "La partida está llena: ya van cuatro. Cuando alguien se baje, prueba otra vez." without connecting, unless it was already in that party: then it calls anyway and the host decides, or a friend who crashed out of a full party could not take their own place back. The same exception holds when looking before asking and in "Unirse". If it does connect, the host sends the reason and lets the friend hang up, closing the line itself only after 2 seconds, because Steam throws away what has not gone out when a line is closed at once.
 - **Leaving:** leave the lobby when the host is lost, close the peer by hand and drop every reference to it.
 
 What the seam needs before any Steam code (all of it testable without Steam):
@@ -179,59 +179,70 @@ A game about Cubans has players there and family on both sides, so nothing may d
 - **The profile belongs to the computer's user and not to the Steam account.** It remembers which account it is mirrored to, and asks before giving everything to another one.
 - **Every one can be earned alone** and none asks for a second player. In a group a landing counts for whoever died on the way too: that is what v1 keeps.
 - A typed seed (clave) adds nothing to the counts, so it earns none, except that a creature first seen in one stays in the album. The daily's first try earns like any run. The secret cay stays a secret: no achievement names it.
-- Steam allows 100 at first. Each needs a name and a line in every language (Spanish twice, for Spain and Latin America, which are separate on Steam and get the same Cuban text) and two pictures of 256×256, made from the game's own art.
+- Steam allows 100 at first. Each needs a name and a line in every language (Spanish twice, for Spain and Latin America, which are separate on Steam and get the same Cuban text) and one picture of 256×256, made from the game's own art (Steamworks makes the grey one).
 
-A first set of 25. "v1" means the profile already keeps the fact, so whoever played v1 gets it at once.
+The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what each reads, both languages, and what the player says of each. A profile from v1 gets on the first day whatever it already answers.
 
-| Logro | For | From |
+| Logro | In English | Asks |
 | --- | --- | --- |
-| Llegué * | Landing | v1 |
-| Por algo se empieza * | Finishing the first run: dead, sent back or landed (one given up counts too, from the second island on: the profile does not tell them apart) | v1 |
-| El mar me conoce | 25 runs | v1 |
-| Esto se me da | 10 landings | v1 |
-| Se ve la luz | Reaching the last bar | v1 |
-| Con lo que había * | Three crossings on a raft | v1 |
-| Taxi con aletas | Riding the dolphins | v1 |
-| Sin apuro | Riding the turtle | v1 |
-| El almendrón flota | Crossing in the fifties car | v1 |
-| De todo menos avión | Eight different ways to cross | v1 |
-| Turismo nacional | Setting foot on every kind of island | v1 |
-| Donde cabe uno caben dos | Bringing a companion ashore | v1 |
-| No se queda nadie | Bringing each of the ten ashore, over the runs | v1 |
-| Pluriempleo | Landing with each of the seven oficios | v1 |
-| Todavía no me toca * | Getting up after falling | v1 |
-| Paseo en lancha, cortesía del Estado * | Being caught by the coast guard | v1 |
-| A ese lo conozco | Every creature in the album | v1 |
-| Se viró la tortilla * | A shark killed by your party | v1 |
-| Hay más de una manera | All six endings | v1 |
-| Ni el polvo me vieron | Landing without ever being caught | v1 |
-| No maté ni una mosca | Landing without killing an animal or catching one for its meat; fishing is allowed | v1 |
-| Favor con favor se paga | Five favours finished | v1 |
-| Un día de fiesta | Living the wedding, the dominoes night, the queue at the well and the radio contest | v1 |
-| Cada cual en su casa | Driving off El Tigre or El Viejo without killing it | v1 |
-| Diez en la cola | Ten dailies counted | v2 |
+| Por algo se empieza * | You Gotta Start Somewhere | Finish a run, any way at all. Abandoning it on the first island doesn't count. |
+| El invento camina * | The Contraption Works | Cross by raft three times. |
+| Allá sí hay luz | The Lights Are On Over There | Reach the last island of the run. |
+| Tocar tierra * | Landfall | Reach the other side. |
+| Donde cabe uno caben dos | Always Room for One More | Land with somebody from the cays. |
+| Favor con favor se paga | One Good Turn Deserves Another | Do five different favors. |
+| Se viró la tortilla * | The Tables Turned | Kill a shark, you or your crew. |
+| Que lo resuelva otro | Somebody Else's Problem | Drive off El Tigre or El Viejo without killing it. |
+| Botella con aletas | Stuck Out a Thumb, Got a Fin | Cross behind the dolphins. |
+| Me trajo la Vieja | La Vieja Drove Me | Cross with La Vieja, the turtle. |
+| El almendrón flota | The Almendrón Floats | Cross in the almendrón, the fifties car. |
+| No maté ni una mosca | Didn't Hurt a Fly | Reach the other side alive, with nobody in your crew killing or trapping an animal. Fishing is fine. |
+| Con cuño y to' (v2) | Stamped and Everything | Reach the other side on a run with a measure in force, and get the rubber stamp. |
+| No me pierdo una | Wouldn't Miss It | Get mixed up in two of the goings-on out on the cays. |
+| De cabo a rabo | Cay to Shining Cay | Set foot on all nine kinds of cay, whichever face they show. |
+| De to' menos avión | Everything but a Plane | Leave the cays eight different ways. |
+| Ni el polvo me vieron | A Clean Getaway | Reach the other side alive three times with nobody in your crew caught, not even for a while. |
+| Más finales que la novela | More Endings than a Telenovela | Read four different endings. |
+| Vecinos hasta en el agua (v2) | Neighbors, Even Out Here | Meet five of the neighbors out at sea. |
+| Diez en la cola (v2) | Tenth in Line | Finish "Today's ration" on ten different dates. Losing counts, giving up doesn't. |
+| Ya nos presentaron | We've Met | Have forty creatures in your album. |
+| Los quince | Sweet Fifteen | Finish fifteen runs. The ones you abandon on the first island don't count. |
+| Pluriempleo | Moonlighting | Land once with each of the seven oficios. |
+| Voy y vengo | I Commute | Land ten times. |
+| Completo Camagüey | The Whole Nine | Take nine of the ten people of the cays across, in as many runs as it takes. |
+| Se me cayó algo * | I Dropped Something | Get up after going down. |
+| Paseo en lancha * | Compliments of the Coast Guard | Get caught by the coast guard. |
 
-\* These six are the feats that already open a keepsake. In Recuerdos they are one row, the keepsake with the logro's name on it, and not two prizes for the same thing.
+\* These six are feats that open a keepsake too. The summary puts the logro's name on the keepsake's prize, so nothing is told twice. In Recuerdos each has its row on both sides, because two of those keepsakes can be opened by another road, without the feat. "(v2)" marks the three that read something v1 did not have.
 
-The names are a first draft for a Cuban ear. Their lines and the English are still to be written, in change 6. El entierro and El ahogado never count for a logro: nobody gets a prize for a death.
+What changed since the first draft of 25, and why, is in the change's `design.md` (D12 and D13): most of the names were jokes the game already tells; "every creature", "all six endings", "all ten companions" and "25 runs" were a wait and no feat, or sent the player to lose on purpose. Seven are a "¿?" with a hint until they are won, so that no surprise is spoiled and nobody goes looking to be caught. El entierro and El ahogado never count for a logro: nobody gets a prize for a death.
 
 ### Score tables
 
-Agreed with the daily's plan. The game keeps its own scores; a small "score table" seam has three rows: Steam, Google Play (empty) and none. The **Steam** row does six things: tell the date from Steam's clock, find or make today's table by name (`diario-<serie>-<date>-solo` or `-grupo`), read my own entry, send, read friends, read around me.
+Written as a change: `la-cola-en-steam`, the Steam row of the seam that `la-cola-de-hoy` makes. The game keeps its own scores; a store's table is a copy, and the seam has a class that answers nothing for every copy with no store.
 
-- One whole number and up to 64 more per entry; we use one and twelve. Steam allows 10,000 tables (two a day last about 13 years) and 10 sends in 10 minutes (we send two a try: a 0 at the start, the result at the end, and Steam keeps the best).
-- If my own entry cannot be read, nothing is sent until it can, so a second computer never slips in a better try. A result made offline waits in the profile: we found no page saying Steam would send it later.
-- In a group each one sends their own row; Steam has no entry for a party.
-- The player's own game writes the score, so anybody can send a false one. Tables that Valve's servers protect need a server of ours with a secret key. Friends first, and an entry can be deleted by hand.
-- A phone cannot write them: every write from outside Steam needs that secret key. An old public page can still be read, but Valve tells games not to count on it, so phones do without.
+- **Two tables a day,** `diario-<serie>-<date>-solo` and `-grupo`, made by the first who sends to them. Steam allows 10,000 for a game, which is more than 13 years. One whole number and up to 64 more for each entry; we use one and twelve.
+- **A 0 at the start and the result at the end.** The table keeps the best, but only if each sending says so: the add-on's own default lets a worse result take the place of a better one.
+- **One result a day, the first that gets there.** A result goes only after the table has said that this player has none in it. If it cannot say, nothing goes, and the result waits in the profile for another start, for 7 days at most. Two computers with no internet can each play the day; the one whose result arrives first stands, in the table and in the profile.
+- **In a group each one sends their own row;** Steam has no entry for a party.
+- **Whose it is.** A result goes only to the account that was in when its trip began, so a brother's never goes up under his sister's name; one begun with nobody in, only to an account that the profile knows as its owner's.
+- **Anybody can send a false one,** because the player's own game writes it. Tables that only Valve's servers' keys can write need a server of ours. So friends come first, the page says that nobody checks, and the owner can delete an entry from outside the game.
+- **Looking makes nothing and waits for nothing:** the page shows one's own line first, and Steam's when it comes.
+- **Phones do without.** Every write from outside Steam needs that secret key, and Valve tells games not to count on the old public page for reading.
 
 ### The profile on two computers (Steam Cloud)
 
-It needs no code from us to copy files, and that is the danger. Rules:
+Written as a change: `dos-casas-una-libreta`. Steam can carry a file from one computer to the other, and that is the danger: it puts it over the one that is there and joins nothing.
 
-- **Only `perfil.cfg`**, named exactly. Never `settings.cfg` (it holds the player's id and secret, the last address joined, the player's own public address and this computer's screen), never `viaje.cfg` or `viaje-grupo.cfg` (a dead run would come back, and the second holds other people's data), never the side files (`.bak`, `.tmp`, `.sesion`, `.aparte`, `.turno`).
-- **Merge, not replace.** Steam puts one file in place of the other while the game is closed. `PerfilMerge` already joins two profiles, but only while the game runs. v2 keeps beside the profile, outside the cloud, the last profile this computer wrote and the one it started from, and a count of writes per computer inside the profile, in a section of its own. At the start the game can then tell "theirs already has mine" from "each of us has something", and joins them without counting anything twice.
-- It goes last, and it is off until that is built.
+- **Steam never touches `perfil.cfg`.** The game puts a copy in a box that Steam carries (its Remote Storage), one for each account, reads it once as it opens and joins the two. Whatever Steam does with the box, and whichever answer the player gives to its window, the profile here is whole. Letting Steam copy the file by itself was the first idea and was dropped.
+- **Each computer writes down what it has added to each count.** It knows which one it is from a name made by chance and kept outside the game's folder, because players copy that folder from one computer to another, and no number of the machine is safe: under Proton it is the same for everybody. To join, take the newest page of each computer and add them up. The first rule of this plan (the last profile written and the one it started from) loses or doubles something as soon as somebody plays two evenings offline: we tried both in a model.
+- **What is no count** goes by its own rule: things kept for good are all of both, and a choice (the raft's name, the last line, the thing in the tin) is the last one made.
+- **Two profiles that never met** (v1 played on both computers) are asked about once, and so is a profile that was deleted here and is still on Steam. The careful answer has the focus. On the screen it is the *bitácora*: in the game's menus the *libreta* is the notebook of one run.
+- **Points spent twice** on the same boost come back; on two different ones, they are forgiven.
+- **What never travels:** `settings.cfg` (the player's id and key, the last address joined, this computer's screen), a run left halfway (a dead run would come back, and a group's holds other people's data), and the part of a friend's run, which has their name in it.
+- **The day's trip** says on which computer it began. Without that the other computer would close an honest one for want of its file. Of two of one date, the one in Steam's table stands; with none there, the one that began first.
+- **On Steam's site** the room for each player has to be set and *published*, in the game and in its test app, or nothing is ever written and nobody is told.
+- It goes last. The part inside the profile is small and is worth having in the first v2 that goes out.
 
 ### Small things
 
@@ -249,7 +260,7 @@ Trading cards (offered only after a sales threshold Valve does not publish, and 
 - **Add-on:** GodotSteam GDExtension, **4.24 or later** (2026-11-07, MIT, for the stock Godot 4.4 and up). Versions 4.17 to 4.23.2 let any friend in the party pass for the host (CVE-2026-123017). It includes the network peer. Look for new advisories before each release.
 - **The add-on is not committed.** The repository is public, and Valve's agreement allows its library to be handed out with the game and says nothing of source code on its own. One small script downloads the exact version and checks its sum, for `build.yml` and for the owner's computer.
 - **What is only visible after signing stays out of this repository.** One of the two agreements is a promise of secrecy: only facts from Valve's open pages go in documents, tasks and pull requests.
-- **`build.py`:** a "steam" target with its own preset (feature `steam`). Today it packs one program file and would leave the library out; it accepts exactly one Windows preset; and it looks for licences only under `game/assets`. The other copies must not contain the add-on.
+- **`build.py`:** a "steam" target (`la-copia-de-steam`): the Windows preset with the tag `steam`, exported from a folder of its own, because the add-on is unpacked there and nowhere else. The other copies must not contain it, and each zip is looked at for that.
 - **`check.py`** hosts by address, so the Steam copy is checked that way with Steam absent.
 - **Uploading:** by hand from the owner's computer the first times. Later from GitHub, with a separate Steam account that can only upload; its login is typed by the owner in GitHub's secrets, never sent to a chat. Making a version public is always the owner's press: Valve asks for the phone.
 - **Never shipped:** `steam_appid.txt`.
@@ -263,7 +274,7 @@ Trading cards (offered only after a sales threshold Valve does not publish, and 
 3. The host quits, crashes, and opens again: everybody is told within 30 seconds, and "Volver a entrar" works for a friend and for a phone. A friend of a friend reads that they need another invitation, and gets in with one.
 4. Host, leave, join, host again without closing the game (an open fault in the add-on, #894: the old host kept answering).
 5. A computer that freezes for 10 seconds is not dropped. Valve's open library gives up at 10 s and ours waits 15 to 30, so the time has to be set on both ends; how, with this add-on, is still to be found.
-6. A fifth player reads "La partida está llena." and not "se cortó".
+6. A fifth player reads "La partida está llena: ya van cuatro. […]" and not "se cortó".
 7. A join that never answers ends by itself: the add-on, in the source we read, says nothing, so the time limit of Steam's own way decides (`join_timeout_s`, 15 s; by address it is 10 today).
 8. Steam's window over the game, with the normal picture and with the one for old graphics cards.
 9. A phone by address and a friend by invitation in the same party.
@@ -301,7 +312,7 @@ The rest is already right. Five rules keep it so:
 4. **The kept run is the opposite:** its `FORMAT` rises whenever an older copy would read it wrong. `la-bitacora-larga` (PR #514, merged) writes the version in it; v2 reads it and says so when the island has changed since.
 5. **All copies of a release come from one commit**, always: the version they compare is its commit count.
 
-**Also done before people play, because it was cheap** (`lo-vivido-cuenta`): the lifetime counts the new logros need, which no later version could have counted for a run already played. Each run adds, by name: a landing the player lived through (`landed_alive`), one with nobody of the party caught (`landed_free`), one with no animal killed or caught for its meat (`landed_clean`; fishing is allowed), every favour finished (`favour_...`), every feat (`feat_drive_off_el_tigre` only when nobody killed it later), and every scene lived, with its choice (`scene_la_cola_colarse`). For "Un día de fiesta", the wedding is `quedarse` or `brindar`, not `felicitarlos`. The names never change. The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
+**Also done before people play, because it was cheap** (`lo-vivido-cuenta`): the lifetime counts the new logros need, which no later version could have counted for a run already played. Each run adds, by name: a landing the player lived through (`landed_alive`), one with nobody of the party caught (`landed_free`), one with no animal killed or caught for its meat (`landed_clean`; fishing is allowed), every favour finished (`favour_...`), every feat (`feat_drive_off_el_tigre` only when nobody killed it later), and every scene lived, with its choice (`scene_la_cola_colarse`). For "No me pierdo una" (`scenes`), the wedding is `quedarse` or `brindar`, not `felicitarlos`. The names never change. The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
 
 ## Borrowed and rejected
 
@@ -312,6 +323,7 @@ The rest is already right. Five rules keep it so:
 | Brogue CE (`platform.h`, `brogueConsole`, whose functions marked "Optional" a platform may leave out, `notifyEvent` among them) | Ways of connecting that only fill in what they have | |
 | DCSS (`hiscores.cc`, `hiscores_new_entry`) | The score goes in the game's own file first; anything online comes after | A server that plays the game for you |
 | Valve's own advice | Two copies of a save are the game's problem to solve | One folder for everything |
+| Google's guide to Android's old cloud save (2013) | What each device added, kept apart, so that two copies can be added up | Folding away a device that has been still for months |
 
 ## Sources
 
