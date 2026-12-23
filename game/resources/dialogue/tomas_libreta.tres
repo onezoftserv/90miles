@@ -16,7 +16,7 @@ script = ExtResource("3_line")
 id = &"tomas_libreta_2"
 speaker_id = &"player"
 text_es = "Tomás conoce todas las salidas de cada cayo. Camina a la mitad y en balsa no se monta: lancha, tortuga o delfines."
-text_en = "Tomás knows every way off every cay. Walks at half speed and won't get on a raft: launch, turtle or dolphins."
+text_en = "Tomás knows every way off every cay. Walks at half speed and won't get on a raft: launch, turtle or dolphins only."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

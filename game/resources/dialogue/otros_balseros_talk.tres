@@ -153,7 +153,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_chat_5"
 speaker_id = &"otros_balseros"
 text_es = "De noche la guardia pasa por la punta. Nosotros apagamos la candela y contenemos hasta la digestión."
-text_en = "At night the guard goes past the point. We put out the fire and hold in even our digestion."
+text_en = "At night the guards go past the point. We put out the fire and hold in even our digestion."
 emotion = 4
 
 [sub_resource type="Resource" id="State_chat"]

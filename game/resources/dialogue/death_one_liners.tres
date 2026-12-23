@@ -401,7 +401,7 @@ script = ExtResource("3_dl")
 id = &"death_fall_1"
 speaker_id = &"narrator"
 text_es = "Quiso ver si de arriba se veía la Florida. Lo que vio fue el fondo, de cerca."
-text_en = "Wanted to see if Florida showed from up there. What showed was the bottom, up close."
+text_en = "Wanted to spot Florida from up there. Spotted the bottom instead, up close."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_death_fall_2"]
@@ -467,7 +467,7 @@ script = ExtResource("3_dl")
 id = &"death_hurricane_1"
 speaker_id = &"narrator"
 text_es = "Le avisó la mar, le avisó el cielo verde. Faltaba el aviso oficial, y ese nunca llegó."
-text_en = "Warned by the flat sea, warned by the green sky. Still waiting on the official notice, which never came."
+text_en = "Warned by the flat sea, warned by the green sky. Was waiting on the official warning, which never came."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_death_hurricane_2"]
