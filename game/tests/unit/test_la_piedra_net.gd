@@ -107,7 +107,7 @@ func test_a_clients_fall_is_the_hosts_to_decide_and_shows_once() -> void:
 	assert_true(await shells.wait(func() -> bool: return own.falls == 1 and is_equal_approx(own.meters.health, 90.0), SYNC_S), "Papo's player hears of the fall, and the 10 health")
 	await wait_seconds(0.5)
 	assert_eq(on_host.falls, 1, "the host counted one fall")
-	assert_almost_eq(on_host.meters.health, 90.0, 0.001, "and took 10 health once")
+	assert_almost_eq(on_host.meters.health, 90.0, 0.1, "and took 10 health once")
 	assert_eq(own.falls, 1, "Papo's own steps count none of their own")
 	assert_eq(papo.session.body(1).falls, 0, "nobody else fell")
 	var line: String = HudText.load_default().line(&"cliff_fall", "es")

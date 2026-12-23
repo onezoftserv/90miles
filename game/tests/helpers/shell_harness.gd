@@ -17,6 +17,9 @@ extends RefCounted
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const TIMEOUT_S: float = 5.0
+## Every shell of the test loads its island in this one process: three of them on a busy machine take
+## longer than anything else a test waits for.
+const LOAD_S: float = 20.0
 
 var port: int = 0
 var shells: Array[GameShell] = []
@@ -85,7 +88,7 @@ func begin_run() -> bool:
 			if shell.flow != GameShell.Flow.RUN or shell.session == null or shell.session.peer_ids().size() != expected:
 				return false
 		return true
-	var ok: bool = await wait(in_run)
+	var ok: bool = await wait(in_run, LOAD_S)
 	silence_input()
 	return ok
 
