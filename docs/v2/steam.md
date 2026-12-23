@@ -196,15 +196,15 @@ The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what e
 | Botella con aletas | Stuck Out a Thumb, Got a Fin | Cross behind the dolphins. |
 | Me trajo la Vieja | La Vieja Drove Me | Cross with La Vieja, the turtle. |
 | El almendrón flota | The Almendrón Floats | Cross in the almendrón, the fifties car. |
-| No maté ni una mosca | Didn't Hurt a Fly | Reach the other side with nobody in your crew killing or trapping an animal. Fishing is fine. |
+| No maté ni una mosca | Didn't Hurt a Fly | Reach the other side alive, with nobody in your crew killing or trapping an animal. Fishing is fine. |
 | Con cuño y to' (v2) | Stamped and Everything | Reach the other side on a run with a measure in force, and get the rubber stamp. |
 | No me pierdo una | Wouldn't Miss It | Get mixed up in two of the goings-on out on the cays. |
 | De cabo a rabo | Cay to Shining Cay | Set foot on all nine kinds of cay, whichever face they show. |
 | De to' menos avión | Everything but a Plane | Leave the cays eight different ways. |
-| Ni el polvo me vieron | A Clean Getaway | Reach the other side three times with nobody in your crew caught by the guard, not even for a while. |
+| Ni el polvo me vieron | A Clean Getaway | Reach the other side alive three times with nobody in your crew caught, not even for a while. |
 | Más finales que la novela | More Endings than a Telenovela | Read four different endings. |
 | Vecinos hasta en el agua (v2) | Neighbors, Even Out Here | Meet five of the neighbors out at sea. |
-| Diez en la cola (v2) | Tenth in Line | Finish the daily run on ten different dates. Losing counts, giving up doesn't. |
+| Diez en la cola (v2) | Tenth in Line | Finish "Today's ration" on ten different dates. Losing counts, giving up doesn't. |
 | Ya nos presentaron | We've Met | Have forty creatures in your album. |
 | Los quince | Sweet Fifteen | Finish fifteen runs. The ones you abandon on the first island don't count. |
 | Pluriempleo | Moonlighting | Land once with each of the seven oficios. |
@@ -312,7 +312,7 @@ The rest is already right. Five rules keep it so:
 4. **The kept run is the opposite:** its `FORMAT` rises whenever an older copy would read it wrong. `la-bitacora-larga` (PR #514, merged) writes the version in it; v2 reads it and says so when the island has changed since.
 5. **All copies of a release come from one commit**, always: the version they compare is its commit count.
 
-**Also done before people play, because it was cheap** (`lo-vivido-cuenta`): the lifetime counts the new logros need, which no later version could have counted for a run already played. Each run adds, by name: a landing the player lived through (`landed_alive`), one with nobody of the party caught (`landed_free`), one with no animal killed or caught for its meat (`landed_clean`; fishing is allowed), every favour finished (`favour_...`), every feat (`feat_drive_off_el_tigre` only when nobody killed it later), and every scene lived, with its choice (`scene_la_cola_colarse`). For "Un día de fiesta", the wedding is `quedarse` or `brindar`, not `felicitarlos`. The names never change. The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
+**Also done before people play, because it was cheap** (`lo-vivido-cuenta`): the lifetime counts the new logros need, which no later version could have counted for a run already played. Each run adds, by name: a landing the player lived through (`landed_alive`), one with nobody of the party caught (`landed_free`), one with no animal killed or caught for its meat (`landed_clean`; fishing is allowed), every favour finished (`favour_...`), every feat (`feat_drive_off_el_tigre` only when nobody killed it later), and every scene lived, with its choice (`scene_la_cola_colarse`). For "No me pierdo una" (`scenes`), the wedding is `quedarse` or `brindar`, not `felicitarlos`. The names never change. The rest of a run's history (date, version, oficio, party, level, length, mile) is already kept since `la-bitacora-larga`.
 
 ## Borrowed and rejected
 

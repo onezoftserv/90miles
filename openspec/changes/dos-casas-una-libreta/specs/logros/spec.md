@@ -6,11 +6,11 @@ The profile SHALL remember, as a short sum that says no name, the accounts whose
 | | Español | English |
 | --- | --- | --- |
 | Question | ¿Son tuyos también? | Are they yours too? |
-| Under it | En esta computadora hay logros y viajes de otra cuenta de Steam. Si son tuyos, se juntan con los de esta, y eso no se deshace. | This computer has achievements and runs from another Steam account. If they're yours, they join this one's, and that can't be undone. |
+| Under it | En esta computadora hay logros y viajes de otra cuenta de Steam. Si son tuyos, se juntan con los de la cuenta abierta ahora, y eso no se deshace. Un «no» se cambia en Ajustes. | This computer has achievements and runs from another Steam account. If they're yours, they join those of the account that's open now, and that can't be undone. A "no" can be changed in Settings. |
 | First answer | Son míos | They're mine |
 | Second answer | No son míos | Not mine |
 
-"Son míos" SHALL give that account everything won, then and later, and join the libreta that Steam keeps for it with the one here, with no other question. "No son míos" SHALL give it only what is won while that account is the one in, and share no libreta with it. "Cancelar" and Esc SHALL ask again at the next start. The question SHALL open over the title by itself, take no press for its first 0.8 seconds, and never show during a run, in a lobby or on a first launch before the player has given a name. While a question has no answer, an account SHALL get only what is won while it is in; no logro from before, no result of a day that waited and no libreta SHALL go to it. The answer SHALL be changed in the settings (ui-shell "The account in the settings"). The same with exactly 1 player.
+"Son míos" SHALL give that account everything won, then and later, and join the libreta that Steam keeps for it with the one here, with no other question. "No son míos" SHALL give it only what is won while that account is the one in, and share no libreta with it. "Cancelar" and Esc SHALL ask again at the next start. The question SHALL open over the title by itself, take no press for its first 0.8 seconds, and never show during a run, in a lobby or on a first launch before the player has given a name. While a question has no answer, an account SHALL get only what is won while it is in; no logro from before, no result of a day that was begun with nobody in and no libreta SHALL go to it. The answer SHALL be changed in the settings (ui-shell "The account in the settings"). The same with exactly 1 player.
 
 #### Scenario: Solo, a brother
 - **GIVEN** a computer whose profile has eleven logros of one account, and a brother who signs in to Steam with his own

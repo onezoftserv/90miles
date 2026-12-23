@@ -19,8 +19,8 @@
 
 ## 4. Tests
 
-- [ ] 4.1 `test_logros_en_steam_solo.gd` (exactly 1 player, with the pretend Steam): twelve from before; Steam ready late; closed and open the next day; a refused `storeStats`, tried again; a name it does not know; Steam with more than the profile; nothing cleared, ever; a run that gives one.
-- [ ] 4.2 The question: the first account, the same one, another one with each answer, Esc and a logro won after it, with a run waiting on the title, on a first launch, over another window, a press in its first half second; "Son míos", and everything is there at once; an empty profile with another's account in its list; a refused account that wins two later, and the owner who gets them too.
+- [ ] 4.1 `test_logros_en_steam_solo.gd` (exactly 1 player, with the pretend Steam): twelve from before; Steam ready late; closed and open the next day; a refused `storeStats`, tried again, and once more on closing; a name it does not know; Steam with more than the profile; nothing cleared, ever; a run that gives one.
+- [ ] 4.2 The question: the first account, the same one, another one with each answer, Esc and a logro won after it, with a run waiting on the title, on a first launch, over another window, a press in its first half second; "Son míos", and everything is there at once; an empty profile with another's account in its list; a profile of v1 at its first title with the question standing, and Steam gets nothing; a refused account that wins two later, and the owner who gets them too.
 - [ ] 4.3 `test_logros_en_steam_net.gd`: host and guest, each to their own account.
 - [ ] 4.4 Import, smoke and GUT pass.
 

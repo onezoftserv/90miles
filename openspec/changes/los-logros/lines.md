@@ -1,6 +1,6 @@
 # Los logros: every line
 
-Spanish first; the English keeps the joke, not the words. Three texts each: the **name**, what it **asks** (plain, for it is also the line a store shows, where a joke would hide the rule; what does not count is said there, or it looks like a fault) and what the player **says to themselves** once it is won. Names and asks are fit for all ages, because a store wants them so. No name takes the player for a man or a woman, and none is false for a player who died on the way: a landing counts for them too.
+Spanish first; the English keeps the joke, not the words. Three texts each: the **name**, what it **asks** (plain, for it is also the line a store shows, where a joke would hide the rule; what does not count is said there, or it looks like a fault) and what the player **says to themselves** once it is won. Names and asks are fit for all ages, because a store wants them so. No name takes the player for a man or a woman, and none is false for a player who died on the way: a landing counts for them too; the two that ask to land alive say so.
 
 Limits: a name 30 characters, what it asks 100, what is said 100, a hint 60, the note at the foot 100.
 
@@ -19,15 +19,15 @@ Limits: a name 30 characters, what it asks 100, what is said 100, a hint 60, the
 | `dolphins` | Botella con aletas | Stuck Out a Thumb, Got a Fin | Cruza detrás de los delfines. | Cross behind the dolphins. |
 | `turtle` | Me trajo la Vieja | La Vieja Drove Me | Cruza con la Vieja, la caguama. | Cross with La Vieja, the turtle. |
 | `almendron` | El almendrón flota | The Almendrón Floats | Cruza en el almendrón. | Cross in the almendrón, the fifties car. |
-| `no_animal` | No maté ni una mosca | Didn't Hurt a Fly | Llega sin que nadie de tu viaje mate ni atrape un animal. Pescar sí se puede. | Reach the other side with nobody in your crew killing or trapping an animal. Fishing is fine. |
+| `no_animal` | No maté ni una mosca | Didn't Hurt a Fly | Llega con vida y sin que nadie de tu viaje mate ni atrape un animal. Pescar sí se puede. | Reach the other side alive, with nobody in your crew killing or trapping an animal. Fishing is fine. |
 | `stamp` | Con cuño y to' | Stamped and Everything | Llega en un viaje con una medida en vigor y llévate el cuño. | Reach the other side on a run with a measure in force, and get the rubber stamp. |
 | `scenes` | No me pierdo una | Wouldn't Miss It | Métete en dos de las que se arman en los cayos. | Get mixed up in two of the goings-on out on the cays. |
 | `every_cay` | De cabo a rabo | Cay to Shining Cay | Pisa las nueve clases de cayo del viaje, con la cara que tengan. | Set foot on all nine kinds of cay, whichever face they show. |
 | `ways_off` | De to' menos avión | Everything but a Plane | Sal de los cayos de ocho maneras distintas. | Leave the cays eight different ways. |
-| `never_caught` | Ni el polvo me vieron | A Clean Getaway | Llega tres veces sin que la guardia agarre a nadie de tu viaje, ni un ratico. | Reach the other side three times with nobody in your crew caught by the guard, not even for a while. |
+| `never_caught` | Ni el polvo me vieron | A Clean Getaway | Llega con vida tres veces sin que la guardia agarre a nadie de tu viaje, ni un ratico. | Reach the other side alive three times with nobody in your crew caught, not even for a while. |
 | `endings` | Más finales que la novela | More Endings than a Telenovela | Lee cuatro finales distintos. | Read four different endings. |
 | `neighbours` | Vecinos hasta en el agua | Neighbors, Even Out Here | Conoce a cinco vecinos de los que andan en el mar. | Meet five of the neighbors out at sea. |
-| `dailies` | Diez en la cola | Tenth in Line | Termina el viaje del día en diez fechas distintas. Perder cuenta; abandonar, no. | Finish the daily run on ten different dates. Losing counts, giving up doesn't. |
+| `dailies` | Diez en la cola | Tenth in Line | Termina «Lo que toca hoy» en diez fechas distintas. Perder cuenta; abandonar, no. | Finish "Today's ration" on ten different dates. Losing counts, giving up doesn't. |
 | `album` | Ya nos presentaron | We've Met | Ten cuarenta criaturas en el álbum. | Have forty creatures in your album. |
 | `runs` | Los quince | Sweet Fifteen | Termina quince viajes. Los que abandonas en la primera isla no cuentan. | Finish fifteen runs. The ones you abandon on the first island don't count. |
 | `every_oficio` | Pluriempleo | Moonlighting | Llega con cada uno de los siete oficios. | Land once with each of the seven oficios. |
@@ -66,7 +66,7 @@ On the summary, under the name, when it comes on a plate of its own; and on the 
 | `runs` | Quince. En cualquier casa eso lleva fotos y un vestido alquilao. | Fifteen. In any Cuban home that means photos and a rented gown. |
 | `every_oficio` | Siete oficios, y tu madre todavía dice que no sabes hacer na'. | Seven oficios, and your mother still says you can't do a thing. |
 | `landings` | Diez llegadas. Cómo vuelves a aparecer aquí, eso no lo sabe nadie. | Ten landings. How you keep turning up back here, nobody knows. |
-| `every_companion` | Nueve: ya hay novena. Si aparece el que falta, que cante las bolas. | Nine of them: a full team. If the last one shows up, they can umpire. |
+| `every_companion` | Nueve: ya hay novena. El que haga diez, que cante las bolas. | Nine of them: a full team. Number ten can umpire. |
 | `stood_up` | Andabas por el piso buscando un medio. Eso le pasa a cualquiera. | You were just down there looking for a nickel. Could happen to anybody. |
 | `caught` | Ida y vuelta, y no cobraron el pasaje. | A round trip, and they didn't charge you for it. |
 
@@ -98,3 +98,4 @@ On the summary, under the name, when it comes on a plate of its own; and on the 
 | On the prize that brings one | Logro: %s. | Achievement: %s. |
 | On the prize that brings several | Logros: %s. | Achievements: %s. |
 | Two names in a line | %s y %s | %s and %s |
+| Three names or more: commas, and the last two as above | %s, %s y %s | %s, %s and %s |

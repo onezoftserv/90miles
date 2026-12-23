@@ -25,13 +25,13 @@ Three things are easy to get wrong here, and each would be found by a player and
 
 ### Modified Capabilities
 
-- `build-verification`: ADDED "The copy for Steam", "The add-on is pinned and never committed", "Nothing of a store in the other copies", "The Steam copy is played with no Steam", "Sending the copy to Steam". MODIFIED "A copy to hand to a friend" (a pull request that touches how a store's copy is made builds one to try it). "No platform SDK needed" and "What the copy says of itself" stay word for word.
-- `ui-shell`: ADDED "Another copy of the same version".
+- `build-verification`: ADDED "The copy for Steam", "The add-on is pinned and never committed", "Nothing of a store in the other copies", "The Steam copy is played with no Steam", "Sending the copy to Steam". MODIFIED "A copy to hand to a friend" (a pull request that touches how the Steam copy is made builds one to try it, in a workflow of its own). "No platform SDK needed" and "What the copy says of itself" stay word for word.
+- `ui-shell`: ADDED "Another copy of the same version", "What the report says of itself".
 
 ## Impact
 
 - New: `tools/build/steam_addon.json` and `steam_addon.py` (the pin, the fetching), `tools/build/steam_folder.py` (what may lie beside the program), `tools/build/steam_names.json` and `steam_names.gd` (the names we call), `tools/build/steam_upload.py`, `tools/build/LEAME-STEAM.txt`, `.github/workflows/steam.yml`, `docs/release/steam.md`, `game/scripts/store/steam_link.gd`, `game/tests/helpers/fake_steam.gd`.
-- Changed: `tools/build/build.py` (a target, a copy of its own, several files in a zip), `check.py` and `player.gd` (what the copy says of itself, `--beside`), `test_build.py`, `LICENCIA.txt` (one point the Steam copy leaves out), `game/export_presets.cfg` (one more folder left out, in the three presets), `.gitignore`, `game/scripts/run/run_trail.gd` (one line of the log), `game/scenes/shell/game_shell.gd` (asks for the link), `game/scenes/shell/lobby_screen.gd` and `game/scripts/phone/phone_words.gd` (one line that spoke of a zip).
+- Changed: `tools/build/build.py` (a target, a copy of its own, several files in a zip), `check.py` and `player.gd` (what the copy says of itself, `--beside`), `test_build.py`, `LICENCIA.txt` (one point the Steam copy leaves out), `game/export_presets.cfg` (one more folder left out, in the three presets), `.gitignore`, `game/scripts/run/run_trail.gd` (one line of the log), `game/scenes/shell/game_shell.gd` (asks for the link), `game/scenes/shell/lobby_screen.gd` and `game/scripts/phone/phone_words.gd` (one line that spoke of a zip), `game/scenes/shell/report_screen.tscn` (one sentence), `tools/text/en_menus.json` and `game/locale/en.po`, `docs/release/guide.es.md` and `guide.en.md` (where to send a fault).
 - No network message and no new autoload. The stamp of a Steam copy is that of any copy of its commit, so the two play together by address from the first day.
 - Until `por-steam` this copy plays exactly like the Windows one.
 - Documents: `docs/v2/steam.md`, `docs/release/README.md`.

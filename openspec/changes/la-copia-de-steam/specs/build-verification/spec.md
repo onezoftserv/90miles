@@ -31,7 +31,7 @@ The repository SHALL say which version of the add-on a commit uses, with its siz
 - **THEN** the tool says which file it needs and how to hand it over, and the other copies can still be made
 
 ### Requirement: Nothing of a store in the other copies
-The copies for Windows, Linux and Android SHALL hold no library, file or class of a store, also when they are made in one command with the Steam copy, and by hand from a checkout where the add-on lies. The import, the smoke run and GUT SHALL go on passing with no add-on present.
+The copies for Windows, Linux and Android SHALL hold no library, file or class of a store's add-on, also when they are made in one command with the Steam copy, and by hand from a checkout where the add-on lies. Our own scripts that ask for a store are in every copy, and find none there. The import, the smoke run and GUT SHALL go on passing with no add-on present.
 
 #### Scenario: The zip for a friend
 - **WHEN** the Windows zip is made
@@ -74,7 +74,7 @@ A tool SHALL turn the Steam zip into the folder and the script that Valve's own 
 ## MODIFIED Requirements
 
 ### Requirement: A copy to hand to a friend
-The repository SHALL be able to make, with one command and with one workflow started by hand, a zip with a Windows program that runs without Godot, the way to play and host, and the third-party licences. The workflow SHALL NOT run on pull requests or pushes, and SHALL keep the zip only as a file of its own run. The one exception is a pull request that touches how a store's copy is made ("The Steam copy is played with no Steam"): it makes that copy, and the plain one to play against it, and keeps neither longer than one day.
+The repository SHALL be able to make, with one command and with one workflow started by hand, a zip with a Windows program that runs without Godot, the way to play and host, and the third-party licences. The workflow SHALL NOT run on pull requests or pushes, and SHALL keep the zip only as a file of its own run. A workflow of its own, for a pull request that touches how the Steam copy is made ("The Steam copy is played with no Steam"), makes that copy and the plain one to play against it, and keeps neither longer than one day.
 
 #### Scenario: One command
 - **GIVEN** a checkout with its whole history and Godot's export templates
@@ -82,5 +82,5 @@ The repository SHALL be able to make, with one command and with one workflow sta
 - **THEN** one zip with one folder is written, and the checkout is as it was
 
 #### Scenario: Only by hand
-- **WHEN** a pull request that touches no store's copy is opened or main is pushed
-- **THEN** no build is made
+- **WHEN** a pull request that does not touch how the Steam copy is made is opened, or main is pushed
+- **THEN** no Windows zip is made

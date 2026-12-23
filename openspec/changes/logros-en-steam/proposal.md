@@ -9,7 +9,7 @@ Two things go wrong in other games that do this, and both have the same cause, a
 ## What Changes
 
 - **A copy of the list on Steam.** At each start, and after each run, the game compares what the profile has with what Steam has and gives what is missing. So a player who comes from v1, or who played with Steam closed, gets everything the first time both are there.
-- **Another account on the same computer is asked once**, on the title: «¿Son tuyos también? En esta computadora hay logros de otra cuenta de Steam. Si son tuyos, van también para esta.» Whoever says no gets on Steam only what they win from then on.
+- **Another account on the same computer is asked once**, on the title: «¿Son tuyos también? En esta computadora hay logros de otra cuenta de Steam. Si son tuyos, van también para la cuenta abierta ahora.» Whoever says no gets on Steam only what they win from then on.
 - **Steam's store page is filled from the game's own files.** A small tool writes the two lists that Steamworks takes, in English and in Spanish twice, and the 27 pictures. Nobody copies a name by hand.
 - **Nothing is ever taken from Steam**, neither read back into the profile nor cleared there.
 - **Solo:** the same, with exactly 1 player. Offline, Steam keeps what it is given until there is a connection; with Steam closed the next start gives it.

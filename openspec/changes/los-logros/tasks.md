@@ -10,7 +10,7 @@
 ## 2. Won and told
 
 - [ ] 2.1 The three calls (design D3), each saving once; `logros_found`, and what takes an id out of it.
-- [ ] 2.2 `RunPrize.logros`, `Kind.LOGRO` last in `Kind` and in `title()`, `Logros.tell`; `PrizeRow`'s label; the plates; the one that completes the list, on a plate and on another prize; the row's test with one name and with two, in both languages and both sizes of letter; `prize_lines()` of the summary says them too, for the tests and the bot.
+- [ ] 2.2 `RunPrize.logros`, `Kind.LOGRO` last in `Kind` and in `title()`, `Logros.tell`; `PrizeRow`'s label; the plates; the one that completes the list, on a plate and on another prize; the row's test with one name, with two and with four, in both languages and both sizes of letter; `prize_lines()` of the summary says them too, for the tests and the bot.
 - [ ] 2.3 The badge: title, summary, the page's button and rows.
 - [ ] 2.4 Import, smoke and GUT pass.
 

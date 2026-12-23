@@ -43,7 +43,7 @@ These SHALL never leave the computer: a run left halfway, the settings, the play
 #### Scenario: Solo, a friend's run
 - **GIVEN** one player who was cut off from the run that Papo hosts
 - **WHEN** the copy is written
-- **THEN** it has neither Papo's name nor that run
+- **THEN** it has neither Papo's name nor the player's part of that run; the row that the log has of it, as it stood, goes with the others
 
 ### Requirement: Two libretas that never met
 When the copy on Steam and the profile here share no computer and no past, and both hold runs, or when the copy says that this computer had a profile that is no longer here, the title SHALL ask before joining anything, with "Cancelar" and two answers, the focus on the second:
@@ -51,11 +51,11 @@ When the copy on Steam and the profile here share no computer and no past, and b
 | | Español | English |
 | --- | --- | --- |
 | Never met | ¿Juntamos las dos bitácoras? | Put the two logbooks together? |
-| Under it | Steam guarda una tuya con 14 viajes. La de aquí tiene 6, y no se conocen: las dos hablan mal de ti. Si las juntas, no se deshace. | Steam has one of yours with 14 runs. The one here has 6, and they've never met: they both gossip about you. If you join them, there's no undoing it. |
+| Under it | Steam guarda una tuya con 14 viajes. La de aquí tiene 6, y no se conocen: las dos hablan mal de ti. Si las juntas, no se deshace. Si no, la de aquí no sube a Steam: eso se cambia en Ajustes. | Steam has one of yours with 14 runs. The one here has 6, and they've never met: they both gossip about you. If you join them, there's no undoing it. If you don't, the one here stays off Steam: you can change that in Settings. |
 | First answer | Juntarlas | Put them together |
 | Second answer | Dejarlas aparte | Keep them apart |
 | Gone from here | ¿Traemos la bitácora? | Bring the logbook back? |
-| Under it | Aquí ya no está, pero Steam guardó una copia con 14 viajes. Lo escrito, escrito 'tá. | It's gone from here, but Steam kept a copy with 14 runs. What's written is written. |
+| Under it | Aquí ya no está, pero Steam guardó una copia con 14 viajes. Lo escrito, escrito 'tá. Si empiezas de cero, esa copia se borra. | It's gone from here, but Steam kept a copy with 14 runs. What's written is written. If you start from scratch, that copy gets erased. |
 | First answer | Empezar de cero | Start from scratch |
 | Second answer | Traerla | Bring it back |
 

@@ -20,7 +20,7 @@ When the profile says that a date's trip began on another computer and is under 
 | --- | --- | --- |
 | The page, on that date | Lo empezaste en otra computadora: allá lo sigues. | You started it on another computer. Continue it there. |
 | The button on the title | El de hoy lo empezaste en otra computadora. | You started today's on another computer. |
-| The month, three dots | 13 de marzo. A medias, en tu otra computadora. | March 13. Unfinished, on your other computer. |
+| The month, three dots | 13 de marzo. A medias, donde lo empezaste. | March 13. Unfinished, wherever you started it. |
 
 One of another day SHALL not stand above today's on the page, and starting today's SHALL ask nothing about it and close nothing. When a store's table turns out to hold a result of that date, the day SHALL be ended here with it ("The try on another computer") and the page SHALL say so without being opened again. The same with exactly 1 player, offline.
 

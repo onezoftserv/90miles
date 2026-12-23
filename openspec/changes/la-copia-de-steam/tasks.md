@@ -5,19 +5,20 @@ Three pull requests: groups 1 to 3 (the copies looked at, the add-on fetched, th
 - [ ] 1.1 Look for a newer 4.24.x and for new advisories. Download GodotSteam 4.24.x, the GDExtension plugin (its two addresses are in the project files, `steam-api.md`): the zip from the add-on's releases page and from Godot's store, compare the two byte by byte, write bytes and SHA-512 down (design D3, D5).
 - [ ] 1.2 Read inside: the folder, the `.gdextension` file (the names of its libraries, its `[dependencies]`), the licences (GodotSteam's, and godot-cpp's if its code is in the library), what else is there. Clone its source at that tag and answer the questions left open in `steam-api.md` that this change needs: does the start with no number and no Steam write an ERROR line; may it be called with Steam closed without waiting; how many arguments `overlay_toggled` has.
 - [ ] 1.3 In a throwaway copy: put it in, import twice on a Linux machine with no Steam, run the smoke test, and then a script of a few lines that calls `steamInitEx()` with no Steam: how long it takes, what it answers, what it writes. The same in a program exported by hand, on Windows with Steam closed. If an ERROR line comes, note its exact words and who wrote it (design, Risks).
+- [ ] 1.4 With any Steam account, in any game's discussions: how many letters a post takes, and whether it takes a file (write it, do not send it). If it is fewer than 16,000 letters, `FaultReport.LONGEST` goes down to what fits, in every copy; if a post takes no file, LEAME-STEAM names only «Copiar». Steam's pages are closed to the machines this was written on, and players name figures from 1,000 to 10,000; the report of an hour's run has some 12,000.
 
 ## 2. The copies are looked at
 
-- [ ] 2.1 `steam_folder.py` (design D6): the list for each target, the faults by name, of the export's folder and of the zip; `build.py` asks it for Windows, Linux and the two Android copies.
+- [ ] 2.1 `steam_folder.py` (design D6): the list for each target, the faults by name, of the export's folder and of the zip; `build.py` asks it for Windows, Linux and every Android target.
 - [ ] 2.2 `pack()` takes several files beside the program; its test and the ones that read the zip's names.
 - [ ] 2.3 `exclude_filter` in the three presets, `.gitignore`; a test that the three have it and that `project.godot` has no line of the add-on's.
-- [ ] 2.4 `test_build.py`: a zip with a library too many, with `steam_appid.txt`, with a wrong name; the folder of a plain copy with `steam_api64.dll` beside the program; an Android copy with a library of Steam's; the plain zip as it is today.
+- [ ] 2.4 `test_build.py`: a zip with a library too many, with `steam_appid.txt`, with a wrong name; the folder of a plain copy with `steam_api64.dll` beside the program; an .apk and an .aab with a library of Steam's; the plain zip as it is today.
 
 ## 3. The Steam copy
 
-- [ ] 3.1 `steam_addon.json`, `steam_addon.py` with its test (a small false zip, no network): a good sum, a bad one, a kept one with a byte changed, `--from`, `STEAM_ADDON_URL` first, no answer, an entry that would land outside; the sums of the two libraries.
+- [ ] 3.1 `steam_addon.json`, `steam_addon.py` with its test (a small false zip, no network): a good sum, a bad one, a kept one with a byte changed, `--from`, `STEAM_ADDON_URL` first, and an empty one as if it were not there, no answer, an entry that would land outside; the sums of the two libraries.
 - [ ] 3.2 `build.py --for steam` (design D1 to D3): its own temporary copy, the tag, the filter, GodotSteam's licence in LICENCIAS; `--ref` of a commit with no pin is refused with a clear line, and one of a commit whose pin and names are not today's is judged by its own; `--for windows --for steam` in one command.
-- [ ] 3.3 `LEAME-STEAM.txt` and the lobby's line, as they are in `lines.md`; the point of LICENCIA.txt that is left out; the tests that read LEAME.txt read this one too (the menus' words, the folder of saves); `en.po`, `build_po.py`.
+- [ ] 3.3 `LEAME-STEAM.txt`, the lobby's line, the sentence of «Contar un fallo» and the guides' last part, as they are in `lines.md`; the two lines under GodotSteam's licence; the point of LICENCIA.txt that is left out; the tests that read LEAME.txt read this one too (the menus' words, the folder of saves); the English in `tools/text/en_menus.json`, and `en.po` written again by `build_po.py`; the old line's row in `phone_words.gd` goes.
 - [ ] 3.4 `steam_names.json`, `steam_names.gd` run in the editor with the add-on; the Python test that finds each name the game calls (design D12).
 - [ ] 3.5 Import, smoke, GUT and the Python tool suites pass with no add-on on the machine.
 
@@ -44,6 +45,6 @@ Three pull requests: groups 1 to 3 (the copies looked at, the add-on fetched, th
 
 ## 7. By hand, with an account, and documents
 
-- [ ] 7.1 (1) Steam open: `ready`, and Steam says that the game is being played; (2) Steam closed, then offline mode, then a second account without the game: what each answers and how long the title takes; (3) opened from its folder; (4) Steam closed halfway through a run; (5) Steam's window over the game with both pictures (the normal and the one for old cards); (6) what antivirus, and a Windows 11 with Smart App Control on, say of the program and of the two libraries.
+- [ ] 7.1 (1) Steam open: `ready`, and Steam says that the game is being played; (2) Steam closed, then offline mode, then a second account without the game: what each answers and how long the title takes; (3) opened from its folder; (4) Steam closed halfway through a run; (5) Steam's window over the game with both pictures (the normal and the one for old cards); (6) what antivirus, and a Windows 11 with Smart App Control on, say of the program and of the two libraries; (7) the report of an hour's run, pasted whole in the game's discussions.
 - [ ] 7.2 `docs/v2/steam.md` (change 3 built), `docs/release/README.md` (which zip is which), `docs/PLAYTEST.md`, `tasks/la-copia-de-steam.md`.
 - [ ] 7.3 Import twice, smoke, GUT, the Python tool suites, `openspec validate`.
