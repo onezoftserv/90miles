@@ -376,7 +376,7 @@ While a patrol boat is in sight (on its lap, alerting, searching or chasing), th
 - **THEN** the `patrol_motor` loop fades to silence
 
 ### Requirement: Loudhailer
-Each time a patrol boat calls out (each new loudhailer line shown over it), every peer SHALL play one sound once: `patrol_alert` while the boat is on alert, and `patrol_calm` for any other call. The first state a peer sees of a boat plays nothing. The cutter of a crossing keeps `loudhailer`.
+Each time a patrol boat calls out (each new loudhailer line shown over it), every peer SHALL play one sound once: `patrol_alert` while the boat is on alert, and `patrol_calm` for any other call. In place of `patrol_calm`, `rowed_off` SHALL play when the boat goes on its way with a player aboard, and `sea_shut` when the call is what ends a sea left open; during the scene of a capture that call plays nothing. The first state a peer sees of a boat plays nothing. The cutter of a crossing keeps `loudhailer`.
 
 #### Scenario: Solo alert
 - **GIVEN** a solo player, offline, spotted by a patrol boat's searchlight
@@ -1046,7 +1046,7 @@ On an island, each peer SHALL hear the nearest lit fire as a loop that is full b
 ### Requirement: The hurricane is heard
 - The bank's `squall_weathers` SHALL hold the hurricane, so its wind, rain and thunder are a squall's and the day birds are silent.
 - As it is warned, each peer on the island SHALL hear its warning once. Its howl SHALL rise over the last seconds of the warning, be full while it blows and stop as it goes, when the sound of its going plays once.
-- While it or a squall blows, gusts SHALL be heard at gaps, levels and sides each peer's audio picks and the game never reads.
+- While it or a squall blows, gusts SHALL be heard, at levels and sides each peer's audio picks and the game never reads: as they are drawn, or at gaps it picks too when none is (`a-su-tiempo`).
 - On an island the wind loop SHALL be louder at each level of the norte.
 
 #### Scenario: Solo, tying the raft
@@ -1509,3 +1509,580 @@ While health keeps draining, `hurt_drain` SHALL be heard as it starts and then n
 - **GIVEN** an entry written with a held stream
 - **WHEN** the verification checks run
 - **THEN** they fail and say how an entry names its file
+
+### Requirement: A sound comes when what makes it is seen
+Each peer SHALL play a swing's sound as its stroke crosses (`swing_lead_s` before it, for the sound to swell), by the way it goes through the air: `swing_fist` for a bare hand, `swing_thrust` for a spear, `throw_out` for a thing thrown and `swing` for the rest. The hurt and the death that a swing causes SHALL wait until its blow is seen to land, and with no swing under way there they SHALL be heard at once. These sounds SHALL write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and be the same solo and offline.
+
+#### Scenario: Solo, a machete and a crab
+- **GIVEN** one offline player beside a crab
+- **WHEN** they hit it with a machete
+- **THEN** the whoosh is heard as the arm crosses and the crab's hurt after it, as the blow lands, once each
+
+#### Scenario: Solo, a trap
+- **GIVEN** one offline player with nobody swinging anything
+- **WHEN** a creature is hurt
+- **THEN** its hurt is heard at once
+
+### Requirement: Whatever is seen to bite is heard to
+As a creature's claws, jaws or teeth are seen to shut, on somebody or on the air, its `bite_sound_id` SHALL be heard from where it is. A creature whose state already says so at that instant names none. No creature drawn biting SHALL be without either.
+
+#### Scenario: Solo, a pinch from the east
+- **GIVEN** one offline player with a crab to the east
+- **WHEN** its claw shuts
+- **THEN** `crab_pinch` is heard once, from the east
+
+### Requirement: Animals are heard to land, dive, brake and fall
+Each peer SHALL play, as each is drawn and from where: `wings_up` as a bird leaves the ground and `wings_down` as it touches it, `bird_splash` as a dive ends in water and nothing as it ends on dry ground, `skid` as the run of an animal big enough to be heard braking ends (its own `skid_sound_id`: a dog, an iguana, a hutía), and `body_fall` as a dead animal comes down on the ground (`drop_plop` in the water). The beach's small birds and crabs SHALL be heard as they come back to their spot (`wings_down`) or dig themselves into the sand (`sand_dig`). A state a hit puts an animal in SHALL be heard with the blow too, never before it.
+
+#### Scenario: Solo, a dive on the sand
+- **GIVEN** one offline player with a gull over dry ground
+- **WHEN** its dive ends
+- **THEN** no splash is heard, and over water one is
+
+### Requirement: The line, the bench, the weed and the wreck are heard as they are drawn
+Each peer SHALL play `float_dip` as a float goes under at a nibble or a bite and `float_plop` as the line leaves the water; `bench_tap` and `bench_rasp` by turns while something is made at a bench, which the work radio answers to as to other work; `weed_off` as the last tuft of a mat of sargassum comes loose of a hull that is afloat; and `wreck_under` as the water closes over a vessel that came apart.
+
+#### Scenario: Solo, a nibble
+- **GIVEN** one offline player fishing from the shore
+- **WHEN** the float dips, and later the line comes back
+- **THEN** `float_dip` and `float_plop` are heard, each at its moment
+
+### Requirement: The gust heard is the gust seen
+While a storm blows, `gust` SHALL be heard as a gust is drawn crossing the screen, no two nearer than the first number of `gust_drawn_s`. With none drawn for the second number of `gust_drawn_s`, the storm's gusts SHALL come by the audio's own dice.
+
+#### Scenario: Solo, the flashes turned down
+- **GIVEN** one offline player who turned the flashes down, so no gust is drawn
+- **WHEN** a squall blows
+- **THEN** gusts are heard with gaps between them
+
+### Requirement: A struck sound strikes at once
+The sounds that answer to something seen to strike, shut or land, those the audio tools' tests name in `STRUCK`, SHALL reach half of their loudest within 60 ms of their start, and those tests SHALL measure it. A new one SHALL be added to that list.
+
+#### Scenario: The crocodile's clap
+- **GIVEN** the recipe of `croc_snap`
+- **WHEN** it is rendered
+- **THEN** the clap comes within 60 ms
+
+### Requirement: A friend's blow and meal are heard
+- When another player's health falls at once by what the bars count as a hit (`HurtCueTuning.change_margin` past the steady loss), each peer near SHALL hear `mate_hurt` once from that player, `blow_wait_s` (under a tenth of a second) after it is read and without waiting for a stroke to be drawn. From `big_hit` on it SHALL be louder and lower.
+- It SHALL NOT be heard for the body the HUD shows (one's own, or the watched friend's for a dead player), for one who is down, dead, taken or gone, for the blow that puts them down, nor when a blow to the body the HUD shows was read no more than `one_blow_s` before it or is read before it is told.
+- When another player is better at once and, within `meal_within_s`, their own bag or that of a player in reach has lost something eaten, drunk or applied, each peer near SHALL hear that use's own sound (`HandSoundTuning.use_ids`) once from them, `mate_db` softer than one's own. Food that also hurts SHALL be heard as the meal alone.
+- Whoever feeds or bandages a friend SHALL NOT hear it a second time from the friend. A thing moved between pockets, handed over, thrown or set down SHALL NOT be heard as a meal by itself, and one handed or thrown to a friend SHALL NOT be heard as what that friend has just had, whichever comes first, the word of it or the bags.
+- A friend's meal SHALL NOT take the place of the listener's own: the gap of the sound SHALL be counted apart for the two.
+- What happens in the first `settle_s` after a player is first seen SHALL make none of these sounds. They write nothing to the session and add no synced property or RPC.
+
+#### Scenario: Solo, nobody beside you
+- **GIVEN** one offline player who is hungry
+- **WHEN** they eat and are then hit
+- **THEN** neither `mate_hurt` nor any sound of a friend's meal is heard
+
+#### Scenario: Bitten behind your back
+- **GIVEN** two players, one a few tiles to the right of the other
+- **WHEN** the one on the right loses 10 health at once
+- **THEN** the other hears `mate_hurt` once, from the right
+
+#### Scenario: A friend feeds a friend
+- **GIVEN** three players side by side, one of them with burnt skin
+- **WHEN** the second puts aloe on them
+- **THEN** the third hears `bandage` once, from the one who was burnt
+
+#### Scenario: One blow for two, on a guest
+- **GIVEN** a host and a guest
+- **WHEN** one blow takes both, and the guest reads the host's health a moment before their own
+- **THEN** the guest does not hear `mate_hurt`
+
+#### Scenario: Handed to somebody who drinks
+- **GIVEN** three players side by side
+- **WHEN** the second hands food to the third, who gets better by something else in that instant
+- **THEN** the first hears `hand_over` and not `munch`
+
+#### Scenario: Down
+- **GIVEN** two players
+- **WHEN** a blow puts one of them down
+- **THEN** the other hears `mate_down` and not `mate_hurt`
+
+### Requirement: A friend's catch is heard
+- When something fished flies to another player's hands and arrives, each peer near SHALL hear `fish_landed` from them, `mate_db` softer than one's own and never in its place, if the last hold they finished was a fishing one and that was no more than `landed_within_s` before.
+- A cup filled with seawater SHALL NOT be heard as a catch, not even right after a cast that brought up nothing. One's own catch SHALL be heard once, as before.
+
+#### Scenario: Solo, one's own fish
+- **GIVEN** one offline player who casts the net and catches a fish
+- **WHEN** it reaches their hands
+- **THEN** `fish_landed` is heard once
+
+#### Scenario: A cup of sea
+- **GIVEN** two players, one of whom fills a cup from the sea
+- **WHEN** it flies to their hands
+- **THEN** the other hears `sea_scoop` and not `fish_landed`
+
+### Requirement: Getting up and being dragged are heard
+- When a player who rested (a siesta, a night, a bed, a wait) is awake again, `get_up` SHALL be heard from them once, `get_up_after_s` later, a teammate's softer and never in the place of one's own. Not from the dominoes table, not for one who by then is down, dead, given up, captive, taken, gone or resting again, and not when a blow took some of their health in the `struck_within_s` before they stopped resting or since.
+- While a body is dragged by the arms over ground, `body_drag` SHALL be heard from it as the pull starts and then every `haul_step_px`. A move farther than `drag_jump_px` in a frame, a captive led by a soldier, a body in the water and one on a deck SHALL make no such sound.
+
+#### Scenario: Solo, up from a siesta
+- **GIVEN** one offline player at their siesta
+- **WHEN** they get up
+- **THEN** `get_up` is heard once
+
+#### Scenario: Beaten out of sleep, on a guest
+- **GIVEN** a host asleep and a guest beside them
+- **WHEN** the host's player is hit, and the guest is told that they are up before their health is
+- **THEN** the guest hears `mate_hurt` and not `get_up`
+
+#### Scenario: Everybody up at dawn
+- **GIVEN** a guest and the host, both asleep
+- **WHEN** both are awake in the same instant
+- **THEN** the guest hears `get_up` for themselves, and a softer one for the host
+
+#### Scenario: Pulled out of the sun
+- **GIVEN** three players, one of them down
+- **WHEN** a second drags them 6 tiles over the sand
+- **THEN** the third hears `body_drag` 4 to 6 times, and then no more
+
+### Requirement: A lost signal is heard
+- When a teammate goes silent or is given up as disconnected, every other peer SHALL hear `signal_gone` once, however far away they are, from their side. Both, one after the other, SHALL be one loss.
+- While the whole party rests and the world runs faster, a silence SHALL be the same `PlayerNet.SILENCE_S` real seconds as by day.
+- When that teammate is heard again, or takes their kept place again, `signal_back` SHALL be heard once. When they are taken out of the run instead, nothing SHALL be heard.
+- A guest whose host goes silent SHALL hear the same two for the host. Both sounds SHALL have a caption.
+- A teammate who was away already when a peer joined SHALL NOT be heard to go.
+
+#### Scenario: Solo, no line to lose
+- **GIVEN** one offline player
+- **WHEN** time passes
+- **THEN** neither sound is heard
+
+#### Scenario: Gone and back
+- **GIVEN** two players
+- **WHEN** one goes silent, is given up, and joins again within the time their place is kept
+- **THEN** the other hears `signal_gone` once and then `signal_back` once
+
+#### Scenario: A night slept fast
+- **GIVEN** a party asleep, the night many times as fast, and a dead friend whose line is fine
+- **WHEN** one of their signs of life is lost on the way now and then
+- **THEN** neither sound is heard
+
+#### Scenario: The host goes silent
+- **GIVEN** a guest
+- **WHEN** nothing comes from the host for a while, and then it does
+- **THEN** the guest hears `signal_gone` once and then `signal_back` once
+
+### Requirement: The dead who help are heard
+- When a dead teammate points at a spot, each peer near it SHALL hear `anima_point` from the mark, and when they nudge a thing, `anima_nudge` from where it came to rest. Both SHALL be softer than the cue of their warning, which stays as it was.
+
+#### Scenario: Solo, no dead to help
+- **GIVEN** one offline player
+- **WHEN** they play a run
+- **THEN** neither sound is heard
+
+#### Scenario: A point on the right
+- **GIVEN** two players, one of them dead
+- **WHEN** the dead one points at a spot to the right of the other
+- **THEN** `anima_point` is heard once, from the right
+
+### Requirement: Pulling free is heard
+- While something grips a peer's own player, each fresh press of interact SHALL be heard as `grip_tug`, no more often than the sound's own gap. A key held down is one press. The gap SHALL be shorter than the pulses of a held key, so each of those is heard.
+- Another player's presses SHALL NOT be heard, for only the host knows of them.
+
+#### Scenario: Solo, in its jaws
+- **GIVEN** one offline player held by a creature
+- **WHEN** they press interact three times
+- **THEN** `grip_tug` is heard three times, and not once they are free
+
+### Requirement: The arrow post is heard
+As a player turns the journey's arrow post, each peer SHALL hear `arrow_id` from the post, never softer than `arrow_far_db`, and from no side when the post is out of hearing. A heading that a joiner is told SHALL NOT be heard. Like all the sounds of this change, it SHALL write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and be the same solo and offline.
+
+#### Scenario: Solo, another island
+- **GIVEN** one offline player at the post of an island with a fork
+- **WHEN** they turn the arrow
+- **THEN** `arrow_turn` is heard once, from the post
+
+#### Scenario: Somebody far away
+- **GIVEN** a listener who is out of hearing of the post
+- **WHEN** the arrow is turned
+- **THEN** `arrow_turn` is heard from no side, at `arrow_far_db`
+
+### Requirement: Food that turns is heard
+When a kind of food loose in the player's own bag turns pasado or podrido, that player alone SHALL hear `turned_id`, at `rotten_pitch` for podrido, and not again within `turned_gap_s`. Food that came in already turned SHALL NOT be heard, nor what is tied up in a bundle, nor any of it while somebody in the party is down, on their last stand or dead.
+
+#### Scenario: Solo, a bag of fish
+- **GIVEN** one offline player with a raw fish and a piece of fruit
+- **WHEN** the fish turns pasado, and the fruit a moment later
+- **THEN** `fly_visit` is heard once
+
+#### Scenario: Solo, old fish picked up
+- **GIVEN** one offline player with a fresh fish
+- **WHEN** they pick up fish that is pasado
+- **THEN** no fly is heard
+
+#### Scenario: A friend is down
+- **GIVEN** two players, one of them down
+- **WHEN** the other's food turns
+- **THEN** no fly is heard
+
+### Requirement: A thing put away is heard
+A thing that goes on the drying rack, in the buried pit, in an open bundle, in the cooler, in a fish trap as bait or that sets the cauldron up SHALL be heard with `put_down` as it goes in. A tool that is put away with one of `stow_prompts` on its last use SHALL NOT be heard to break, nor a light to die. A press SHALL be judged by what the prompt offered just before it, so that it sounds the same solo and on the host, where it has done its work before anything listens, as for a guest. Taking the thing back SHALL NOT be heard with `put_down`.
+
+#### Scenario: Solo, the last cut of a machete
+- **GIVEN** one offline player whose machete has one use left, beside an open cooler
+- **WHEN** they put it in
+- **THEN** `put_down` is heard once, and `tool_break` is not
+
+#### Scenario: Solo, hung and taken back
+- **GIVEN** one offline player who hangs the only fish in their hand on the rack
+- **WHEN** they press again and take it back, still raw
+- **THEN** `put_down` was heard once, as it was hung, and taking it back is only the pick-up
+
+### Requirement: The rack that is done is heard
+Each peer SHALL hear `rack_id` from a drying rack as its catch turns dry. A rack seen dry for the first time SHALL NOT be heard.
+
+#### Scenario: Solo, tomorrow's lunch
+- **GIVEN** one offline player near a rack with fish on it
+- **WHEN** the fish is dry
+- **THEN** `rack_ready` is heard once, from the rack
+
+### Requirement: A no to lying down is heard
+A player whose press to rest or to deal the dominoes is answered with one of `no_rest_notes` SHALL hear `no_rest_id`, each time. A note that tells how a rest ended SHALL NOT be heard as a no, nor one told to a player who is still lying down.
+
+#### Scenario: Solo, twice at the wrong hour
+- **GIVEN** one offline player at an hour that is neither night nor siesta
+- **WHEN** they ask to lie down, twice
+- **THEN** `refuse` is heard twice
+
+#### Scenario: Solo, what gets a sleeper up
+- **GIVEN** one offline player asleep
+- **WHEN** thirst or the hurricane wakes them, with the same line that would deny them a rest
+- **THEN** `refuse` is not heard
+
+### Requirement: A plant that gets its name is heard
+When the party finds out what a plant is, each peer SHALL hear `plant_id`. What was known from before SHALL NOT be heard.
+
+#### Scenario: Solo, tasting it
+- **GIVEN** one offline player with a plant nobody can name
+- **WHEN** they learn what it is
+- **THEN** `recipe_new` is heard once
+
+### Requirement: The boatman's going is heard
+When a boatman leaves the island each peer SHALL hear him from where he was last seen: `motor_away_id` with his motor fixed, else `row_away_id`, `row_away_pulls` times, one each `row_away_every_s`, each `row_away_step_db` softer than the last. He SHALL be heard `away_after_s` after he is gone, for he goes as the dusk begins and `night_near` is heard at that same moment: it SHALL have rung out by then. Whoever sails on SHALL NOT hear the rest of him on the next island.
+
+#### Scenario: Solo, both endings
+- **GIVEN** one offline player near the boatman
+- **WHEN** he leaves with his motor fixed, or in another run without
+- **THEN** `motor_away` is heard once, or `oar_pull` four times, each softer
+
+#### Scenario: Solo, at dusk
+- **GIVEN** one offline player near a boatman who has waited all day
+- **WHEN** the dusk begins, and he leaves
+- **THEN** `night_near` is heard first, and he is heard once it is over
+
+### Requirement: The old raft is heard coming apart
+When wood of the raft that landed is taken for the new one, each peer SHALL hear `salvage_id` from the raft's site, `salvage_after_s` after the screen of the arrival is gone. A kept run that is gone on with lands again as it was kept, and its raft SHALL NOT be heard again.
+
+#### Scenario: Solo, just landed
+- **GIVEN** one offline player whose raft landed worn out
+- **WHEN** the screen of the arrival opens
+- **THEN** `take_apart` is heard once, and not before
+
+#### Scenario: Solo, going on with that run
+- **GIVEN** one offline player who left a run for later on that island
+- **WHEN** they go on with it
+- **THEN** `take_apart` is not heard
+
+### Requirement: What does not fit is heard at one's feet
+What is dropped because a bag is full SHALL be heard as it lands, `fell_db` softer than a thing set down, and `mate_db` softer again at a teammate's feet. Several things that land together SHALL be one sound. What is set down by hand, thrown, or a fish that was just heard to flop SHALL NOT be heard this way.
+
+#### Scenario: Solo, no room
+- **GIVEN** one offline player with a full bag
+- **WHEN** they are given something and it falls
+- **THEN** `put_down` is heard once, as it lands
+
+### Requirement: A light that dies is heard
+A flare that burns out, and a lamp on the ground that runs dry, SHALL be heard with `light_out_id` from where they lay, and a light in the player's own hand as its last use burns. Flares left behind with an island SHALL NOT be heard, nor a light set down on its last use, nor one that went into something built. The empty lamp that stays in the hand SHALL NOT be heard as a pick-up.
+
+#### Scenario: Solo, out of oil
+- **GIVEN** one offline player with a lit lamp on its last use
+- **WHEN** it runs dry
+- **THEN** `stove_hiss` is heard once, and `pickup` is not
+
+#### Scenario: Solo, the lamp of the camp
+- **GIVEN** one offline player who set a lamp down at night
+- **WHEN** it runs dry there
+- **THEN** `stove_hiss` is heard once, from where it stands
+
+### Requirement: A set piece answers
+A choice of a set piece MAY name a sound (`outcome_sound_id`), which SHALL be in the bank. As the choice takes effect, each peer SHALL hear it from the site. A piece taken earlier, or told to a joiner, SHALL be silent.
+
+#### Scenario: Solo, the captain's chest
+- **GIVEN** one offline player at the captain's chest
+- **WHEN** they choose what to take
+- **THEN** `chest_open` is heard once, from the chest
+
+#### Scenario: A friend's choice
+- **GIVEN** two players near a set piece
+- **WHEN** one of them takes a choice that names a sound
+- **THEN** the other hears it too, from its side
+
+### Requirement: Small finds are heard
+Each peer SHALL hear `vault_id` from a sunken yacht as its hatch gives, and `heavy_lift` from the blue hole at each dive that works at its motor. Whoever takes a page of a manual SHALL hear `page_turn`.
+
+#### Scenario: Solo, under the water
+- **GIVEN** one offline player diving at a sunken yacht
+- **WHEN** its hatch gives
+- **THEN** `find_box` is heard once, from the yacht
+
+### Requirement: A vision has no sound
+What only a shaken mind sees SHALL have no sound: none that tells the player it is not there, and none that says it is.
+
+#### Scenario: Solo, somebody at the edge of the view
+- **GIVEN** one offline player who is seeing things
+- **WHEN** a figure, a false arrow or a false patrol shows and goes
+- **THEN** nothing is heard of it
+
+### Requirement: Things picked up in a row climb a scale
+- `pickup` SHALL be played at the pitch and level of its place in a run of pick-ups. One heard within `pickup_run_s` of the last is the next of `pickup_steps` (semitones over the first) and `pickup_step_db` softer than the step under it. Past the last step it SHALL stay there. After a longer pause it SHALL start from the bottom again.
+- Each run SHALL be tuned once, up to `pickup_spread` off the file's pitch, by the listener's own dice, and no step of it SHALL have a pitch of its own besides.
+- A row of the raft's locker whose stack goes into the bag SHALL be heard as that pick-up alone, with no `ui_press` for the key. A row that gives nothing (it is empty, or the bag has no room) and the row that puts a stack in SHALL keep `ui_press`.
+- What comes into the bag at one moment SHALL be one blip and one step, however many things it is. What is not heard as a pick-up (a thing a friend threw, a thing taken out, one sooner than the bank lets the sound repeat) SHALL take no step.
+- The pause SHALL be counted in the player's seconds, whatever the world's own clock does.
+- Only the listener's own bag counts. The scale writes nothing to the session, adds no synced property or RPC, draws none of the game's random numbers, and is the same solo and offline.
+- The bank SHALL say what is wrong with a scale that does not start at 0 or does not go up.
+
+#### Scenario: Solo, the raft's locker emptied
+- **GIVEN** one offline player at a raft's locker with six stacks in it
+- **WHEN** they take them out one after another, less than half a second apart
+- **THEN** six blips are heard, each higher than the last, the sixth an octave over the first and 5 dB softer
+- **AND** `ui_press` is not heard
+
+#### Scenario: Solo, a full bag at the locker
+- **GIVEN** one offline player at a raft's locker, with a bag that has no room for what is in it
+- **WHEN** they press the key on a stack
+- **THEN** `ui_press` is heard and no blip
+
+#### Scenario: Solo, more things than steps
+- **GIVEN** one offline player with eight things on the sand around them
+- **WHEN** they pick them all up, half a second apart
+- **THEN** the sixth, the seventh and the eighth blip are the same note
+
+#### Scenario: Solo, a pause
+- **GIVEN** one offline player who has picked up three things in a row
+- **WHEN** they pick up another after more than `pickup_run_s`
+- **THEN** it is heard at the bottom of the scale, at its own level
+
+#### Scenario: Two friends, each with their bag
+- **GIVEN** two players who pick things up at the same time
+- **WHEN** one takes three things and the other five
+- **THEN** each hears a scale of their own things and nothing of the other's
+
+### Requirement: What is heard all the time does not tire
+- Every take of the sounds listed in `all_the_time` in `tools/audio/mix.json`, and of every sound that has `takes` takes or more in the sound bank, the instruments people talk with among them, SHALL have at most `max_share` of its energy over `over_hz`. A sound that climbs a scale SHALL be measured at the top of it (`raised`). The bank's small spread of pitch, as often down as up, SHALL NOT be counted. `mix.py --check` SHALL fail and name the sound and the take that has more, and the audio tools' tests SHALL hold the bank to the same rule.
+- What is heard hundreds of times a run (a step on a kind of ground, a stroke, the tick of a work, a menu's tick) SHALL be on that list when it is added to the game.
+- A step in the brush SHALL be heard no louder than one on sand by whoever takes it, at the same gait, both weighed as an ear hears them (K-weighted, ITU-R BS.1770).
+
+#### Scenario: Solo, off the beach and into the brush
+- **GIVEN** one offline player who walks on sand
+- **WHEN** they walk on into scrub or a hammock
+- **THEN** their steps rustle, and are no louder than on the sand
+
+#### Scenario: A new sound with a hiss
+- **GIVEN** a sound with four takes in the bank, whatever their files are called, one of them with half its energy over 4 kHz
+- **WHEN** `mix.py --check` runs
+- **THEN** it fails and names the sound and that take
+
+### Requirement: What tires can be looked up
+The report of a mixed run (`tools/audio/run_mix.py`) SHALL give, for each one-shot, how many times a minute it was heard and its sharpness, and SHALL list the ten with the most of times a minute, loudness and sharpness together. Over that list it SHALL say what the measure is and what it is not.
+
+#### Scenario: Solo, a run by the bot
+- **GIVEN** the log of a whole run played alone by the bot
+- **WHEN** it is mixed
+- **THEN** the report ends with the ten sounds that tire most, the first of them at 100
+
+### Requirement: The sea is heard to open and to shut
+When a line of `open_lines` tells this peer's player that nobody watches the sea, their own lure or somebody else's signal fire, this peer SHALL hear `sea_open_id` once, `sea_after_s` later. When the sea is watched again it SHALL hear `sea_shut_id` once, in place of the all-clear of the boat whose squad was away. After the party's own smoke or noise that is also as soon as somebody is seen: the boat's alarm SHALL then be heard alone, or `sea_shut_id` `sea_after_s` later if the boat gives none. At somebody else's signal fire it SHALL be only when the squad is back aboard, whoever is seen meanwhile. What was not heard to open SHALL NOT be heard to shut, and the boat's own call is heard then. A line of the notice row that is not shown, because a screen is over the run or the player is off the island, SHALL open nothing. The line of somebody else's signal fire waits under a sign that is being read, and SHALL be heard at once. Once the player is off the island, nothing more of it SHALL be heard. Like all the sounds of this change, it SHALL write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and be the same solo and offline.
+
+#### Scenario: Solo, smoke draws the squad away
+- **GIVEN** one offline player whose fire burns far from their raft
+- **WHEN** the squad goes ashore after it, and is back aboard having found nobody
+- **THEN** `patrol_alert`, `sea_open` and `sea_shut` are heard, once each and in that order, and `patrol_calm` is not
+
+#### Scenario: Solo, seen
+- **GIVEN** one offline player who heard the sea open
+- **WHEN** the boat gives the alarm because it saw them
+- **THEN** `patrol_alert` is heard, and `sea_shut` is not
+
+#### Scenario: Solo, a fire beside the raft
+- **GIVEN** one offline player whose fire burns beside their raft
+- **WHEN** the squad goes ashore after it and comes back
+- **THEN** only `patrol_alert` and `patrol_calm` are heard
+
+#### Scenario: Solo, somebody else's signal fire
+- **GIVEN** one offline player who heard the sea open because the squad went to somebody else's fire
+- **WHEN** a soldier sees them, and later the squad is back aboard
+- **THEN** nothing is heard to shut at the sighting, and `sea_shut` is heard once at the end
+
+#### Scenario: Solo, the words were covered
+- **GIVEN** one offline player with a screen over the run as the squad goes ashore after their smoke
+- **WHEN** they close it, and the squad is back aboard
+- **THEN** `patrol_alert` and `patrol_calm` are heard, and neither `sea_open` nor `sea_shut`
+
+#### Scenario: Solo, another boat
+- **GIVEN** one offline player on a cay with two boats, one of them drawn away
+- **WHEN** the other one gives its all-clear
+- **THEN** `patrol_calm` is heard, and `sea_shut` only when the squad of the first is back
+
+#### Scenario: By two ways
+- **GIVEN** a guest whom the line and the call of the boat reach some frames apart, in either order
+- **WHEN** the sea is watched again
+- **THEN** one sound is heard: `rowed_off` if a friend is aboard, and else `sea_shut`
+
+### Requirement: A friend rowed off is no all-clear
+When a patrol boat goes on its way with a player aboard, rowed out by its squad or hauled from the water, every peer on the island SHALL hear `rowed_off_id` in place of the all-clear, once for each player taken and boat, and once for all who go in the same boat. It SHALL be heard in place of `sea_shut_id` too. While the scene of a party that was caught plays, the boat's going SHALL NOT be heard. A peer that joins later SHALL NOT hear it for whoever was taken or hauled aboard before, and SHALL hear it for whoever was still in the soldiers' hands ashore.
+
+#### Scenario: A friend is taken
+- **GIVEN** two players on an island, one of them in the squad's hands
+- **WHEN** the squad is back aboard and the boat goes on its way
+- **THEN** both peers hear `rowed_off` once, and `patrol_calm` is not heard
+
+#### Scenario: Joining between the two
+- **GIVEN** a player who joins while a soldier leads a friend to the dinghy
+- **WHEN** the boat goes on its way with that friend
+- **THEN** they hear `rowed_off`, as everybody does
+
+#### Scenario: Solo, caught
+- **GIVEN** one offline player who is caught
+- **WHEN** the scene of the capture plays and the boat goes
+- **THEN** neither `rowed_off` nor `patrol_calm` is heard
+
+### Requirement: The last seconds of a whole party are heard
+While this peer's own player is on the ground and nobody is left who could come (`UsePlan.may_stand_self`), the loop `last_stand_id` SHALL be held at `last_stand_far`, and at full level in the last `last_stand_loud_s`. A lone player's last stand SHALL be at full level from the first. It SHALL stop when the player is up, dead, off the island or in the guard's hands, or when somebody else stands.
+
+#### Scenario: Solo, a last stand
+- **GIVEN** one offline player
+- **WHEN** their last stand begins
+- **THEN** the loop is at full level at once, and stops as they get up
+
+#### Scenario: Everybody on the ground
+- **GIVEN** two players, both down, the listener with sixty seconds left
+- **WHEN** the time runs down to fifteen
+- **THEN** the loop goes from `last_stand_far` to full level
+
+#### Scenario: A friend stands up
+- **GIVEN** two players, both down
+- **WHEN** the other one drinks their cup and stands
+- **THEN** the listener's loop stops
+
+#### Scenario: The rest are caught
+- **GIVEN** two players, the listener down and the other just caught
+- **WHEN** the scene of the capture holds everybody out of play
+- **THEN** the loop is not heard
+
+### Requirement: The heavy find is heard going aboard
+As a raft sails with a heavy find beside it, each peer within hearing SHALL hear `lift_id` from the find, once, before it goes. A find that somebody still carries SHALL be heard put down instead. No delay SHALL be put on the launch.
+
+#### Scenario: Solo, the motor
+- **GIVEN** one offline player whose raft is ready, with the motor beside it
+- **WHEN** they launch
+- **THEN** `heavy_lift` is heard once, and `heavy_drop` is not
+
+#### Scenario: Solo, nothing heavy
+- **GIVEN** one offline player whose raft has no heavy find beside it
+- **WHEN** they launch
+- **THEN** `heavy_lift` is not heard
+
+### Requirement: A prize that completes something is the big one
+A prize of the summary that is the last of its kind (every cay, every way off, a landing with every oficio) SHALL be heard with `prize_big_id`, except a landing that this peer's player did not live to see. Pressing an ending that nobody has read, or a cay or a way that nobody has seen, SHALL be heard as refused, but not where the press is how a row is read on a touch screen.
+
+#### Scenario: Solo, the last cay
+- **GIVEN** one offline player who has seen every cay but one
+- **WHEN** the summary of a run shows them the last
+- **THEN** `prize_big` is heard, and `prize` is not
+
+#### Scenario: Solo, an ending nobody has read
+- **GIVEN** one player on the page of the endings
+- **WHEN** they press one they have not read
+- **THEN** `refuse` is heard, and `ui_press` is not
+
+### Requirement: A keepsake's record is heard
+When a run completes the record of a keepsake that this player has not opened, this peer SHALL hear `record_id` at `record_db`, once, `record_after_s` after the deed. It SHALL wait while anybody is on the ground or the scene of a capture plays, and be heard `record_after_s` after that ends. It SHALL NOT be heard when a feat, a boss or a favour was celebrated at the time of the deed or while it waited, when somebody dies while it waits or died less than `mourn_s` before the deed, nor for what was so when the run was joined or gone on with.
+
+#### Scenario: Solo, the third crossing
+- **GIVEN** one offline player with two of the three crossings that a keepsake asks for
+- **WHEN** they make the third
+- **THEN** `feat_done` is heard once, softly, two seconds later
+
+#### Scenario: Solo, a feat that completes it
+- **GIVEN** the same player
+- **WHEN** the deed that completes the record is a feat too
+- **THEN** the feat's sound is heard, and nothing after it
+
+#### Scenario: Solo, the first capture
+- **GIVEN** one offline player whose capture completes a record
+- **WHEN** the scene ends and they are free
+- **THEN** what the end of the scene sounds like is heard first, and `feat_done` two seconds later
+
+#### Scenario: A friend who does not get up
+- **GIVEN** two players, one of them on the ground, and a record that waits
+- **WHEN** that player dies
+- **THEN** `died` is heard, and `feat_done` is not, then or later
+
+### Requirement: People at sea speak with an instrument
+When a line comes up on the strip of a crossing with words in quotes, this peer SHALL hear a phrase of those words on the instrument of whoever says them, by the same rules as ashore, at `voice_db` and from where they are, once for each line, `talk_after_s` after it comes up. A line without quotes SHALL NOT be spoken. The words of somebody who was left behind SHALL NOT be spoken. Any other line that takes the strip SHALL hush it, and so SHALL a cutter that bears down, whose loudhailer has the strip. A line that was already up when a peer joined SHALL NOT be spoken.
+
+#### Scenario: Solo, the fisherman of channel 68
+- **GIVEN** one offline player on the last crossing
+- **WHEN** the fisherman comes and calls to them
+- **THEN** `habla_armonica` plays a phrase from where his boat tows, straight ahead, below the calls of the sea
+
+#### Scenario: Solo, the other raft
+- **GIVEN** one offline player beside another raft
+- **WHEN** they give what its people ask for
+- **THEN** the raft's hail is heard first, and then a phrase on the instrument of its crew
+
+#### Scenario: Solo, a danger
+- **GIVEN** one offline player to whom somebody at sea is talking
+- **WHEN** a danger is called on the strip
+- **THEN** no further note of the talk is heard
+
+#### Scenario: Solo, the cutter
+- **GIVEN** one offline player to whom the other raft has just called something
+- **WHEN** the cutter is called out before the first note
+- **THEN** no note of theirs is heard while it bears down
+
+#### Scenario: Solo, left behind
+- **GIVEN** one offline player who does not reach a castaway
+- **WHEN** what he shouts as he drifts off comes up on the strip
+- **THEN** no instrument is heard
+
+#### Scenario: Solo, a turtle
+- **GIVEN** one offline player who comes upon a turtle
+- **WHEN** its lines come up
+- **THEN** no instrument is heard
+
+### Requirement: A dead friend's crab is heard putting its load down
+When the crab of a dead player puts down what it carried, or goes away and leaves it, each peer within hearing SHALL hear `laid_id` from the thing, once, as it is seen on the ground beside the crab. A load that is not laid down there SHALL NOT be heard.
+
+#### Scenario: A lemon for the living
+- **GIVEN** two players, one of them dead and a crab
+- **WHEN** the crab lays a thing beside the living one
+- **THEN** `put_down` is heard once
+
+#### Scenario: Back to watching
+- **GIVEN** two players, one of them dead and a crab with a rope on its back
+- **WHEN** that player goes back to watching, or is alive again
+- **THEN** `put_down` is heard once, from the rope
+
+#### Scenario: Solo, no crab
+- **GIVEN** one offline player
+- **WHEN** they play a run
+- **THEN** `put_down` is never heard for a crab, for there is none
+
+### Requirement: The host's phone is heard in the lobby
+While this peer waits in a lobby, it SHALL hear `Said.NO_ANSWER` when the host's phone goes to another app, and `Said.DONE` when the host is back. In a run the signal that goes and comes back SHALL be heard as before, and nothing else.
+
+#### Scenario: The host answers a call
+- **GIVEN** a guest in a lobby
+- **WHEN** the host's phone goes to another app and comes back
+- **THEN** `no_answer` is heard, and then `keepsake_pick`
+
+#### Scenario: Solo, no lobby
+- **GIVEN** one offline player
+- **WHEN** their own phone goes to another app
+- **THEN** none of this is heard, for nobody waits for them

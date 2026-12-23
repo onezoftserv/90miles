@@ -872,6 +872,11 @@ Challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11
 - [x] `se-ve-el-cambio` (2026-12-23): in *Tu pinta* a woman looks like a woman (her own cut of the clothes, and the hair that goes with it), going back gives back the same man, the figure no longer drops, one push of the stick is one change, a guest sees their own seat, and the coast guard's card shows the look they picked
 - [x] `sin-esperar-la-orquesta`: the first screen does not wait for the sounds: the bank names its files and they are read behind the title (2026-12-23)
 - [x] `a-oscuras-se-carga`: a run loads behind a line on Windows too, and the next island is built once the screen is dark (2026-12-23)
+- [x] `a-su-tiempo`: a hit is heard when its blow is seen to land; claws, jaws, wings, dives, falls, nibbles, the bench, the weed, the wreck and the gusts are heard as they are drawn (2026-12-23)
+- [x] `al-lado`: a friend hit, fed, fishing, getting up, dragged or out of signal is heard, and so are the dead who point and your own pull at a grip (2026-12-23)
+- [x] `lo-callado`: the arrow post, food that turns, the rack, things put away, a no to lying down, the boatman's going, lights that die, what falls at one's feet and the outcome of set pieces are heard (2026-12-23)
+- [x] `que-no-canse`: steps in the brush, harvesting and the page are softer, things picked up in a row climb a scale, and a test holds what is heard all the time to little hiss (2026-12-23)
+- [x] `recien-llegao`: the sea left open and watched again, a friend rowed off, the last seconds of a whole party, the heavy find that goes aboard, the last prize of a kind and people at sea are heard (2026-12-23)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
