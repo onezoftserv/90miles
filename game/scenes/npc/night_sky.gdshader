@@ -27,6 +27,14 @@ float ordered(vec2 px) {
 	return (coarse * 4.0 + fine + 0.5) / 16.0;
 }
 
+// The ink of `level` at `px`: flat, but for a narrow rough edge where one gives way to the next, as the title's
+// sky has.
+const float EDGE = 0.15;
+int tone(float level, vec2 px, float most) {
+	float rest = (fract(level) - 0.5) / EDGE + 0.5;
+	return int(clamp(floor(level) + (rest > ordered(px) ? 1.0 : 0.0), 0.0, most));
+}
+
 float spot(vec2 at) {
 	return fract(sin(dot(at, vec2(12.9898, 78.233))) * 43758.5453);
 }
@@ -63,12 +71,12 @@ void fragment() {
 		float down = px.y / max(horizon, 1.0);
 		float level = 0.35 + 0.65 * smoothstep(0.0, 0.55, down) + 0.95 * smoothstep(0.6, 1.0, down);
 		level += max(milky(px), 0.0) * 1.35 * (1.0 - 0.5 * down);
-		ink = INKS[int(clamp(floor(level + ordered(px)), 0.0, 3.0))];
+		ink = INKS[tone(level, px, 3.0)];
 	} else if (px.y < horizon + 1.0) {
 		ink = HORIZON;
 	} else {
 		float depth = (px.y - horizon) / max(view_size.y - horizon, 24.0);
-		ink = INKS[int(clamp(floor(1.35 - depth * 0.9 + ordered(px)), 0.0, 2.0))];
+		ink = INKS[tone(1.35 - depth * 0.9, px, 2.0)];
 		// Short glints, fewer and longer the nearer they are.
 		float row = px.y - floor(horizon);
 		float run = floor(4.0 + depth * 10.0);
