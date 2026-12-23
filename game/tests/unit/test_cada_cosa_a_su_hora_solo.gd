@@ -214,13 +214,15 @@ func test_solo_a_press_that_shows_it_all_is_heard_once() -> void:
 		shell.free()
 
 
-func test_solo_a_press_under_the_bells_brings_no_tune_over_them() -> void:
+## The rows come at the press, and what they say waits for the bells.
+func test_solo_a_press_under_the_bells_puts_nothing_over_them() -> void:
 	_show(_lost(3))
 	_live(1.2)
 	screen.show_all_prizes()
-	_live(10.0)
 	assert_eq(screen.prizes_shown(), 3)
-	_assert_told([[&"prize", 1.2], [&"prize", SummaryScreen.BELLS_S], [&"lost_tune", SummaryScreen.BELLS_S + TUNING.lost_after_s]])
+	_live(10.0)
+	var level: float = SummaryScreen.BELLS_S + TUNING.level_after_s
+	_assert_told([[&"prize", SummaryScreen.BELLS_S], [&"prize", level], [&"lost_tune", level + TUNING.lost_after_s]])
 
 
 func test_solo_the_tune_waits_for_the_chord_of_a_big_prize() -> void:
@@ -587,6 +589,7 @@ func test_solo_with_less_flashing_the_cheer_waits_too() -> void:
 ## tu-mejor-viaje: a landing sooner than any before it is cheered too, once, with its tune over.
 func test_solo_the_quickest_landing_is_cheered_once() -> void:
 	var made := _lost(1, false)
+	made.bells_s = 0.0
 	made.entries = [_alive()] as Array[Dictionary]
 	made.landed = true
 	made.ending = true
