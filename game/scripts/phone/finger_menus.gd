@@ -14,6 +14,8 @@ const SEEN_LIST_PX: float = 270.0
 const FOOT_WIDTH: float = 128.0
 ## A window that needs the room takes all of the picture but this.
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
+## a-su-paso, in Comodidad.
+const BATTERY: String = "Gastar menos batería"
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
 ## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
@@ -305,6 +307,21 @@ static func _comfort(screen: ComfortScreen) -> void:
 	_middle(screen.get_node(^"Panel") as Control, 560.0)
 	for picker: OptionButton in [screen.size_picker, screen.shake_picker]:
 		picker.custom_minimum_size.x = 160.0
+	# a-su-paso: a box that only a phone has, beside the one for what is felt in the hand.
+	var row := HBoxContainer.new()
+	screen.vibration_box.add_sibling(row)
+	var battery := CheckBox.new()
+	battery.name = &"Battery"
+	battery.text = BATTERY
+	for box: CheckBox in [screen.vibration_box, battery]:
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_move(screen.vibration_box, row)
+	row.add_child(battery)
+	battery.toggled.connect(func(on: bool) -> void:
+		screen.settings.saves_battery = on
+		screen._keep())
+	# The window is told whose settings it shows after it is laid out, and then its first picker has the focus.
+	screen.size_picker.focus_entered.connect(func() -> void: battery.set_pressed_no_signal(screen.settings.saves_battery))
 	_foot(screen.back_button)
 
 

@@ -52,6 +52,8 @@ var one_press: bool = false
 var toggles_pace: bool = false
 ## el-mando-tiembla: a gamepad in hand shakes with what happens to the player.
 var vibration: bool = true
+## a-su-paso, on a phone alone: half the pictures a second, for the battery.
+var saves_battery: bool = false
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
@@ -182,6 +184,9 @@ static func _load(file_path: String) -> GameSettings:
 	var vibration_value: Variant = config.get_value("play", "vibration", true)
 	if vibration_value is bool:
 		settings.vibration = vibration_value
+	var battery_value: Variant = config.get_value("play", "saves_battery", false)
+	if battery_value is bool:
+		settings.saves_battery = battery_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -267,6 +272,7 @@ func _to_config() -> ConfigFile:
 	config.set_value("play", "one_press", one_press)
 	config.set_value("play", "toggles_pace", toggles_pace)
 	config.set_value("play", "vibration", vibration)
+	config.set_value("play", "saves_battery", saves_battery)
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("play", "last_address", last_address)
 	config.set_value("play", "public_address", public_address)

@@ -7,10 +7,6 @@ extends Node
 ## "mobile" feature (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-## A phone's screen may ask for 120 pictures a second: the game moves at 60 and the battery matters.
-const MAX_FPS: int = 60
-## What a tap on the readout changes to and back, so whoever tries it can choose with their own eyes.
-const FEWER_FPS: int = 30
 ## A phone that falls behind makes at most this many steps of the world a picture: a slow moment, and not
 ## pictures longer and longer (the engine's own 8).
 const MAX_STEPS: int = 4
@@ -46,6 +42,8 @@ var words: PhoneWords = PhoneWords.new()
 var wait: PhoneWait = PhoneWait.new()
 ## la-pantalla-en-negro: the picture back when the phone lost it.
 var surface: PhoneSurface = PhoneSurface.new()
+## a-su-paso: how many pictures a second it is asked for. Its screen may offer 120: the game moves at 60.
+var pace: PhonePace = PhonePace.new()
 ## toca-la-fila: a finger in the windows of a run.
 var panels: FingerPanels = FingerPanels.new()
 # The finger in one of them, or -1.
@@ -99,7 +97,7 @@ func _ready() -> void:
 		&"scale": get_window().content_scale_mode, &"root": (multiplayer as SceneMultiplayer).root_path,
 	}
 	Input.emulate_mouse_from_touch = false
-	Engine.max_fps = MAX_FPS
+	Engine.max_fps = pace.limit()
 	Engine.max_physics_steps_per_frame = MAX_STEPS
 	get_tree().quit_on_go_back = false
 	# The glass is drawn at the screen's own pixels; only the game's view is 640×360.
@@ -220,7 +218,23 @@ func _place_picture() -> void:
 	picture.position = at.floor()
 
 
+## Whether somebody is walking the island or the sea: no menu, no window and no load over it.
+func is_played() -> bool:
+	return controls.mode == TouchControls.Mode.PLAY and not shell.load_wait.is_up()
+
+
+func _keep_pace() -> void:
+	pace.saves = shell.settings.saves_battery
+	pace.drawn(Time.get_ticks_usec(), is_played())
+	if Engine.max_fps == pace.limit():
+		return
+	Engine.max_fps = pace.limit()
+	if _speed != null:
+		print("PHONE PACE %d" % Engine.max_fps)
+
+
 func _process(delta: float) -> void:
+	_keep_pace()
 	if _speed != null:
 		_say_speed(delta)
 	panels.watch(_hud())
@@ -385,7 +399,8 @@ func _land(finger: int, at: Vector2) -> void:
 	if _picture_finger >= 0:
 		return
 	if _speed != null and readout_numbers().has_point(at):
-		Engine.max_fps = FEWER_FPS if Engine.max_fps == MAX_FPS else MAX_FPS
+		# Whoever tries it can choose with their own eyes.
+		pace.by_hand = PhonePace.EVEN if Engine.max_fps == PhonePace.FULL else PhonePace.FULL
 		return
 	if _close_list(_on_picture(at)) or _get_up():
 		return

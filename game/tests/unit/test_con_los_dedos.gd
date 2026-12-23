@@ -185,7 +185,40 @@ func test_a_quick_tap_stays_down_long_enough_to_be_seen() -> void:
 	for i: int in 2:
 		controls.press(1, hand)
 		controls.release(1)
-	assert_eq(_presses(JOY_BUTTON_A), [true, false, true] as Array[bool])
+	controls.set_process(true)
+	await _frames(2 * TouchControls.MIN_FRAMES + TouchControls.UP_FRAMES + 2)
+	assert_eq(_presses(JOY_BUTTON_A), [true, false, true, false] as Array[bool])
+
+
+func test_the_game_sees_every_one_of_the_quickest_taps_of_a_slow_phone() -> void:
+	var controls := _controls()
+	var hand: Vector2 = controls.button(&"hand").center
+	var frames: Array[int] = []
+	controls.send = func(_event: InputEvent) -> void: frames.append(Engine.get_process_frames())
+	get_tree().process_frame.connect(controls._be_seen)
+	for tap: int in 4:
+		# A whole tap in one picture, and the next one in the next: as quick as a finger gets at 15 a second.
+		controls.press(1, hand)
+		await _frames(1)
+		controls.release(1)
+		await _frames(TouchControls.MIN_FRAMES + (tap % 2))
+	await _frames(12)
+	assert_eq(frames.size() % 2, 0, "nothing stays down")
+	assert_gt(frames.size(), 4)
+	for i: int in frames.size() - 1:
+		assert_gte(frames[i + 1] - frames[i], TouchControls.MIN_FRAMES if i % 2 == 0 else TouchControls.UP_FRAMES, "event %d, frames %s" % [i, frames])
+	# A press that never got its turn, because a menu came, says nothing.
+	frames.clear()
+	controls.press(1, hand)
+	await _frames(TouchControls.MIN_FRAMES)
+	controls.release(1)
+	controls.press(1, hand)
+	controls.set_mode(TouchControls.Mode.MENU)
+	controls.let_all_go()
+	await _frames(4)
+	assert_eq(frames.size(), 2)
+	assert_false(controls.button(&"hand").down)
+	get_tree().process_frame.disconnect(controls._be_seen)
 
 
 func test_the_thumb_runs_every_way_from_where_the_stick_rests() -> void:
@@ -643,9 +676,10 @@ func test_only_a_copy_to_try_says_how_fast_it_goes() -> void:
 		for made: TouchButton in frame.controls.buttons:
 			assert_false(numbers.intersects(Rect2(made.center, Vector2.ZERO).grow(made.radius)), "%s is under the numbers at %s" % [made.id, glass])
 	assert_true(Rect2(Vector2.ZERO, frame.fit.screen).encloses(frame.readout.get_global_rect()))
-	for fps: int in [PhoneFrame.FEWER_FPS, PhoneFrame.MAX_FPS]:
+	for fps: int in [PhonePace.EVEN, PhonePace.FULL]:
 		for down: bool in [true, false]:
 			get_window().push_input(_touch_event(top, down), true)
+		await _frames(1)
 		assert_eq(Engine.max_fps, fps, "a tap on the numbers changes how many pictures it asks for")
 	var speed := PhoneSpeed.new()
 	var at_us: int = 5_000_000

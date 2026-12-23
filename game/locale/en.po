@@ -514,6 +514,9 @@ msgstr "Endings"
 msgid "Fuentes"
 msgstr "Fonts"
 
+msgid "Gastar menos batería"
+msgstr "Use less battery"
+
 msgid "General"
 msgstr "Overall"
 

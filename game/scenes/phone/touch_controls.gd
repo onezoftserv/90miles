@@ -43,6 +43,9 @@ const DIM: float = 0.45
 const RIM_WIDTH: float = 1.5
 ## The game looks at its buttons once a frame: a tap shorter than this many frames still counts.
 const MIN_FRAMES: int = 3
+## a-su-paso: and it sees a button up only a whole frame after it came up, which on a slow phone is longer than
+## a quick finger takes to press again: that press waits its turn.
+const UP_FRAMES: int = 2
 
 const STICK_X: JoyAxis = JOY_AXIS_LEFT_X
 const STICK_Y: JoyAxis = JOY_AXIS_LEFT_Y
@@ -212,12 +215,19 @@ func stick_rest() -> Vector2:
 
 
 func _process(_delta: float) -> void:
-	for made: TouchButton in buttons:
-		if made.leaving and Engine.get_process_frames() - made.since >= MIN_FRAMES:
-			_let_go(made)
+	_be_seen()
 	set_mode(_mode_now())
 	_read_use()
 	queue_redraw()
+
+
+# What a finger was too quick for goes out once the game has had the frames to see what came before.
+func _be_seen() -> void:
+	for made: TouchButton in buttons:
+		if made.waiting and Engine.get_process_frames() - made.up_since >= UP_FRAMES:
+			_push(made)
+		if made.leaving and not made.waiting and Engine.get_process_frames() - made.since >= MIN_FRAMES:
+			_let_go(made)
 
 
 # What the player is doing, read from the shell and its HUD.
@@ -416,6 +426,9 @@ func _on_prompt(at: Vector2) -> bool:
 func _push(made: TouchButton) -> void:
 	made.down = true
 	made.since = Engine.get_process_frames()
+	made.waiting = made.since - made.up_since < UP_FRAMES
+	if made.waiting:
+		return
 	if made.id == &"back":
 		# A gamepad's B is also its crouch: here it only ever closes, the map and the libreta too.
 		PlayerInput.take(made.event(true))
@@ -424,7 +437,7 @@ func _push(made: TouchButton) -> void:
 
 # The finger is off it: it goes up now, or once the game has had the frames to see it down.
 func _let_go_soon(made: TouchButton) -> void:
-	if Engine.get_process_frames() - made.since >= MIN_FRAMES:
+	if not made.waiting and Engine.get_process_frames() - made.since >= MIN_FRAMES:
 		_let_go(made)
 	else:
 		made.leaving = true
@@ -434,6 +447,11 @@ func _let_go(made: TouchButton) -> void:
 	made.down = false
 	made.leaving = false
 	made.finger = -1
+	if made.waiting:
+		# The game never saw it down.
+		made.waiting = false
+		return
+	made.up_since = Engine.get_process_frames()
 	send.call(made.event(false))
 	# After the wheel saw where the finger left it.
 	if made.id == &"chat":

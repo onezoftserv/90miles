@@ -19,6 +19,9 @@ var lit: bool = false
 ## The frame it went down in, and whether it only waits to have been down long enough (TouchControls).
 var since: int = 0
 var leaving: bool = false
+## The frame it last came up in, and whether a new press waits for the game to have seen that.
+var up_since: int = -100
+var waiting: bool = false
 ## The finger on it, or -1.
 var finger: int = -1
 
