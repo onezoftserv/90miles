@@ -21,6 +21,11 @@ const NAME: StringName = &"Manual"
 const PAGE_NAME: String = "Page%d"
 const STAND_NAME: StringName = &"Stand"
 const HOST_ID: int = CoopSession.HOST_ID
+## que-le-falta: what the note label says of it, by how many pages are missing: a look at the stand, and a page
+## found (one more, or the last).
+const LOOK_LINES: Dictionary[bool, StringName] = {true: &"manual_look_one", false: &"manual_look"}
+const PAGE_LINES: Dictionary[bool, StringName] = {true: &"manual_page_one", false: &"manual_page_found"}
+const LAST_PAGE_LINE: StringName = &"manual_page_last"
 ## Mixed into the seeds so the manual does not follow another system's rolls.
 const SEED_SALT: int = 0x3a9ea1
 const NO_CELL: Vector2i = Vector2i(-1, -1)
@@ -192,6 +197,46 @@ func found_count() -> int:
 	return count
 
 
+## Pages still missing, on this peer.
+func missing() -> int:
+	return pages.size() - found_count()
+
+
+## que-le-falta: this peer's player looked at the stand with pages missing: what it is and how many it lacks.
+func show_look() -> void:
+	if missing() > 0 and not done:
+		_say(LOOK_LINES[missing() == 1])
+
+
+## Clients: the host saw this peer's player look at the stand.
+@rpc("authority", "call_remote", "reliable")
+func receive_look() -> void:
+	if multiplayer.get_remote_sender_id() == HOST_ID:
+		show_look()
+
+
+# The line `key` on this peer's note label, with the pages missing where it counts them.
+func _say(key: StringName) -> void:
+	if _session == null or not is_instance_valid(_session):
+		return
+	var words := HudText.load_default()
+	var said: PackedStringArray = []
+	for locale: String in ["es", "en"]:
+		var line: String = words.line(key, locale)
+		said.append(line % missing() if line.contains("%d") else line)
+	NoteLabel.show_in(_session, said[0], said[1])
+
+
+# Host: the look is told to whoever took it.
+func _tell_look(looker: PlayerBody) -> void:
+	var peer: int = _session.peer_of(looker) if _session != null else HOST_ID
+	if peer == multiplayer.get_unique_id():
+		show_look()
+	elif multiplayer.get_peers().has(peer):
+		receive_look.rpc_id(peer)
+		sent_count += 1
+
+
 ## The found pages as bits, page 0 lowest.
 func found_mask() -> int:
 	var mask: int = 0
@@ -213,6 +258,8 @@ func apply_state(mask: int, is_done: bool) -> void:
 		stand.show_state(found_count(), pages.size(), now_done)
 	if found_count() != before:
 		progressed.emit(found_count(), pages.size())
+		if not now_done:
+			_say(LAST_PAGE_LINE if missing() == 0 else PAGE_LINES[missing() == 1])
 	if now_done and not done:
 		done = true
 		completed.emit()
@@ -240,10 +287,13 @@ func _on_page_taken(by: Node, index: int) -> void:
 
 
 # Host: with every page found, a completed hold on the stand puts the manual together and gives
-# the reward to the one who did it (its effects say who else: the party).
+# the reward to the one who did it (its effects say who else: the party). With pages missing it is a look.
 func _on_stand_used(by: Node) -> void:
 	var solver := by as PlayerBody
-	if not is_host() or solver == null or done or stand == null or not stand.is_ready():
+	if not is_host() or solver == null or done or stand == null:
+		return
+	if not stand.is_ready():
+		_tell_look(solver)
 		return
 	apply_state(found_mask(), true)
 	for effect: EffectData in tuning.reward:

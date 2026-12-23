@@ -44,6 +44,9 @@ var _longest_by: Dictionary[String, String] = {}
 func _init() -> void:
 	name = NODE_NAME
 	layer = LAYER
+	# que-le-falta: the creatures of an island everybody left are at rest (IslandRest); a bar resting with its
+	# boss would stay up, as it was, the whole crossing.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	plate.theme_type_variation = BossPlate.HEALTH_BAR
 	add_child(plate)
 
@@ -66,10 +69,13 @@ func step() -> void:
 	if creature == null or creature.data == null:
 		return
 	var local := _local_player(creature)
-	shown = local != null and local.global_position.distance_to(creature.global_position) <= NEAR_TILES * CreatureNav.TILE
+	# que-le-falta: whoever has left the island has left its boss too (their body stays by its shore).
+	var session := CoopSession.of(creature)
+	var away: bool = local != null and session != null and session.off_island(session.peer_of(local))
+	shown = local != null and not away and local.global_position.distance_to(creature.global_position) <= NEAR_TILES * CreatureNav.TILE
 	share = clampf(creature.health_left / maxf(float(creature.data.health), 1.0), 0.0, 1.0)
 	line_key = key_of(creature)
-	var locale: String = CoopSession.locale_of(CoopSession.of(creature))
+	var locale: String = CoopSession.locale_of(session)
 	line = HudText.pick(creature.data.bar_lines.get(line_key, PackedStringArray()), locale)
 	plate.visible = shown
 	if shown:
