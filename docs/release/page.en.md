@@ -19,7 +19,7 @@ Nobody here laughs at the people who took to the sea. They do the laughing: at t
 - **More than a dozen ways off a cay.** A raft. A '50s car that floats. A grateful sea turtle. A pod of dolphins. The boat of a fisherman who doesn't know yet that he's taking you.
 - **Six cays a trip, out of nine kinds.** A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel, a fishing village where there might be a wedding on. Dealt differently every time.
 - **A sea with a temper.** Lightning, waterspouts, rogue swells and sharks. On land, crabs that come at night, in line, like it's bread day.
-- **People.** Tomás, eighty years old and on his third try, who says third time's the charm. A tourist still waiting for his towel. The president of the Committee on a cay with three neighbors and a goat. Some of them come with you, and the ending depends on who made it.
+- **People.** Tomás, eighty years old and on his third try, who says third time's the charm. A tourist still waiting for his towel. The president of the block committee, on a cay with three neighbors and a goat. Some of them come with you, and the ending depends on who made it.
 - **Dominoes.** At night, by the fire. Nothing lifts your spirits like it. The crabs eat whatever you left uncovered.
 - **Solo means solo.** One person can win it, offline, waiting for nobody. With friends there are more hands, and more opinions.
 

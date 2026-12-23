@@ -50,8 +50,10 @@ const MAX_LOG: int = 100
 ##   at: when it ended (seconds since 1970, UTC); version: the game's; oficio: this peer's player's;
 ##   party: how many players the summary listed; level: the Experiencia level it was played at;
 ##   seconds: how long it lasted; mile: the furthest from Cuba the party got.
+## la-bitacora-en-tu-idioma: died_of: the id of what ended this peer's player (DeathCause), so the page names
+##   it in the language of now; "end" stays the word of then, for a run written before and an id since gone.
 const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
-const LOG_TEXTS: Array[String] = ["version", "oficio"]
+const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of"]
 ## A sanity bound on a cause label read from the file.
 const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
