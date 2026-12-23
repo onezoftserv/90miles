@@ -114,6 +114,9 @@ func _recuerdos(shell: GameShell) -> void:
 			await measure("%s %s" % [called, id], screen)
 		screen.show_side(RecuerdosScreen.PageSide.SEEN)
 		await look(called + "_seen", screen)
+		for sight: Sight in screen.seen_page.sights:
+			screen.seen_page.describe(sight)
+			await measure("%s %s" % [called, sight.name], screen)
 		screen.free()
 
 
@@ -151,6 +154,8 @@ func _long_played(perfil: Perfil) -> void:
 		perfil.keepsakes.append(String(keepsake.id))
 	for id: StringName in Finales.ids().slice(0, 4):
 		perfil.endings.append(String(id))
+	for sight: Sight in LoVisto.isles() + LoVisto.ways():
+		perfil.add_count(sight.keys[0])
 	perfil.run_log.assign([
 		{"number": 23, "landed": true, "days": 14, "islands": 6, "end": "", "ending": String(Finales.ids()[0])},
 		{"number": 22, "landed": false, "days": 9, "islands": 4, "end": "Se lo llevó la corriente", "ending": ""},

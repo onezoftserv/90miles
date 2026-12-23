@@ -4,7 +4,8 @@ extends HBoxContainer
 ## the ones this player has seen by name and the others as "¿?", a cay with the mile it stands at; on the
 ## right what the focused one is, or where to look for it (LoVisto). A list longer than the page scrolls
 ## with the focus. la-vitrina: each row has its little picture, a dark shape while it is still to see, and each
-## heading a cell for every one of its list. The same with exactly one player offline; in co-op each peer reads its own profile.
+## heading a cell for every one of its list. las-postales: over the words stands what the focused one looks like.
+## The same with exactly one player offline; in co-op each peer reads its own profile.
 
 const ISLES_HEADING: String = "Cayos: %d de %d"
 const WAYS_HEADING: String = "Maneras de salir: %d de %d"
@@ -21,17 +22,22 @@ var sights: Array[Sight] = []
 var _perfil: Perfil = null
 var _isles: Array[Sight] = []
 var _ways: Array[Sight] = []
+# Loaded with the page and not before: eighteen pictures that only it shows.
+var _postales: Postales = null
 
 @onready var scroll: ScrollContainer = %SightsScroll
 @onready var about: Label = %SightAbout
 @onready var words: Label = %SightWords
 @onready var title: Label = %SightTitle
+@onready var picture: SightPicture = %SightPicture
 @onready var _list: VBoxContainer = %Sights
 
 
 ## Lists what `perfil` has seen and has not.
 func show_profile(perfil: Perfil) -> void:
 	_perfil = perfil
+	if _postales == null:
+		_postales = load(Postales.STANDARD_PATH) as Postales
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -84,6 +90,7 @@ func buttons() -> Array[Button]:
 ## Shows what `sight` is, or where to look for it.
 func describe(sight: Sight) -> void:
 	var seen: bool = LoVisto.seen(sight, _perfil)
+	picture.show_sight(sight, seen, RecuerdosScreen.ART.of_sight(sight, seen), _postales)
 	title.text = sight.name if seen else Habla.t(UNSEEN_NAME)
 	about.text = sight.about if seen else ""
 	about.visible = seen

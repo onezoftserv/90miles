@@ -5,7 +5,7 @@ extends Node
 ##   [--locale=en]
 ## Saves title.png and recuerdos.png (the staged profile: level 3, five runs, five keepsakes open
 ## and one chosen, carried skills, points and the log), closed.png and boost.png (a closed keepsake and a boost
-## under the focus), finales.png and finales_unread.png, seen.png, seen_way.png and seen_unseen.png (the other
+## under the focus), finales.png and finales_unread.png, seen.png, seen_unseen.png, seen_way.png and seen_way_unseen.png (the other
 ## sides), and empty.png (a new player's page).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -60,8 +60,11 @@ func _ready() -> void:
 			await _look_at(page.ending_buttons()[i], "finales_unread.png")
 	page.show_side(RecuerdosScreen.PageSide.SEEN)
 	await _look_at(page.seen_page.buttons()[0], "seen.png")
-	await _look_at(page.seen_page.buttons()[4], "seen_unseen.png")
-	await _look_at(page.seen_page.buttons()[-2], "seen_way.png")
+	await _look_at(page.seen_page.buttons()[1], "seen_unseen.png")
+	for i: int in page.seen_page.sights.size():
+		if page.seen_page.sights[i].keys.has("route_turtle"):
+			await _look_at(page.seen_page.buttons()[i], "seen_way.png")
+	await _look_at(page.seen_page.buttons()[-2], "seen_way_unseen.png")
 	page.show_side(RecuerdosScreen.PageSide.KEEPSAKES)
 	page.show_profile(Perfil.load_from("user://nobody_recuerdos.cfg"))
 	await _frames(20)

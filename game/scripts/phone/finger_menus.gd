@@ -8,6 +8,8 @@ extends RefCounted
 ## A finger's row, in the picture's pixels: 6 mm on a 6.5 inch phone, 7 with the gap to the next.
 const TALL: float = 32.0
 const GAP: int = 4
+## The list of "Lo visto", as wide as its longest heading with its cells.
+const SEEN_LIST_PX: float = 248.0
 ## The least width of a button that stands alone at a window's foot.
 const FOOT_WIDTH: float = 128.0
 ## A window that needs the room takes all of the picture but this.
@@ -158,6 +160,10 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.get_parent().move_child(pressed, 0)
 	# "Lo visto" has its own list, and needs the room.
 	screen.seen_page.visibility_changed.connect(func() -> void: pressed.visible = not screen.seen_page.visible)
+	# The longest words about a cay, in large letters under its postcard.
+	screen.seen_page.scroll.custom_minimum_size.x = SEEN_LIST_PX
+	(screen.seen_page.picture.get_parent() as BoxContainer).add_theme_constant_override(&"separation", GAP - 1)
+	screen.seen_page.about.add_theme_constant_override(&"line_spacing", screen.seen_page.about.get_theme_constant(&"line_spacing") - 1)
 	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
 	left.custom_minimum_size.x = 264.0
 	# The button that gives a point back is a "-" and no wider.
