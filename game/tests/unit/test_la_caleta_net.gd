@@ -103,6 +103,7 @@ func test_a_client_pays_and_rides_and_the_boat_takes_one_boatload() -> void:
 	stays.global_position = boat.global_position + Vector2(12.0 * PlayerBody.TILE_SIZE, 0.0)
 	assert_eq(payer.inventory.add(&"nails", 3), 3)
 	assert_eq(stays.inventory.add(&"nails", 3), 3)
+	client.start_route(ROUTE)  # the first press only warns who stays (uno-se-apura)
 	client.start_route(ROUTE)
 	assert_true(await wait_until(func() -> bool: return host_routes.has_left(client_id), TIMEOUT_S), "the client boards")
 	assert_false(host_routes.has_left(1), "the host's player stood off and stays")
@@ -173,6 +174,7 @@ func test_ramon_stands_by_his_boat_on_every_peer_and_sails_with_it() -> void:
 	host.session.body(1).global_position = host_boat.global_position + Vector2(12.0 * PlayerBody.TILE_SIZE, 0.0)
 	papo_on_host.global_position = host_boat.global_position
 	assert_eq(papo_on_host.inventory.add(&"nails", 3), 3)
+	papo.session.start_route(ROUTE)  # the first press only warns who stays (uno-se-apura)
 	papo.session.start_route(ROUTE)
 	var host_routes := host.session.get_node("Routes") as IslandRoutes
 	assert_true(await shells.wait(func() -> bool: return host_routes.has_left(papo_id)), "Papo boards La Esperanza II")

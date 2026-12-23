@@ -10,6 +10,8 @@ extends Node
 const REFUSE_SOUND: StringName = &"refuse"
 ## Seconds a refusal shows.
 const REFUSAL_S: float = 3.0
+## uno-se-apura: whoever is about to be left ashore reads it for as long as the second press may come.
+const GOING_S: float = IslandRoutes.CONFIRM_S
 ## una-pagina-tras-otra: whose pages these are on the row (NoticePages).
 const PAGES_BY: StringName = &"route"
 ## The session's routes node (the level names it so).
@@ -109,7 +111,7 @@ func _on_refused(_route_id: StringName, key: StringName, ref: StringName, amount
 	var line: String = RouteRefusal.line(key, ref, amount, text, CoopSession.locale_of(session))
 	if line.is_empty():
 		return
-	notice.show_line(line, REFUSAL_S)
+	notice.show_line(line, GOING_S if key == RouteRefusal.GOING else REFUSAL_S)
 	var out: Node = audio if audio != null else AudioManager
 	out.call(&"play_sfx", REFUSE_SOUND)
 

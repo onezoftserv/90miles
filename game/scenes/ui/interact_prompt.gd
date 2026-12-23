@@ -443,26 +443,31 @@ static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
 ## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_PX, are
-## counted ("Se quedan 3 compañeros"). None when everyone boards. The keeper is found by its group.
+## counted ("Se quedan 3 compañeros"). uno-se-apura: the friends who play and would stay are named before
+## them, wherever they are on the island. None when everyone boards. The keeper is found by its group.
 ## It never refuses the launch.
 static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if route == null or player == null or run_session == null or not player.is_inside_tree():
-		return shown
-	var keeper: Node = null
-	for node: Node in player.get_tree().get_nodes_in_group(&"companion_keepers"):
-		if node.multiplayer == run_session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"staying_names"):
-			keeper = node
-			break
-	if keeper == null:
 		return shown
 	var candidates: Array[PlayerBody] = []
 	for peer: int in run_session.peer_ids():
 		var other := run_session.body(peer)
 		if other != null and not other.left_island:
 			candidates.append(other)
-	var riding: int = maxi(RouteLauncher.riders(route, player, candidates, anchor).size(), 1)
-	var names: PackedStringArray = keeper.call(&"staying_names", route, anchor, riding, locale)
+	var riders: Array[PlayerBody] = RouteLauncher.riders(route, player, candidates, anchor)
+	var names := PackedStringArray()
+	# uno-se-apura: the friends who would stay come first.
+	if not riders.is_empty():
+		for friend: PlayerBody in RouteStay.friends(run_session, candidates, riders):
+			names.append(run_session.player_name(run_session.peer_of(friend)))
+	var keeper: Node = null
+	for node: Node in player.get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer == run_session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"staying_names"):
+			keeper = node
+			break
+	if keeper != null:
+		names.append_array(keeper.call(&"staying_names", route, anchor, maxi(riders.size(), 1), locale))
 	var stays: String = stay_line(names, words, locale)
 	if not stays.is_empty():
 		shown.append(stays)

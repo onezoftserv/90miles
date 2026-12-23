@@ -76,7 +76,7 @@ func test_the_top_band_holds_together() -> void:
 				line = line % 130
 			elif key.begins_with("raise"):
 				line = line % ["Yusimí Caridad R", 90]
-			elif key == &"awaited_one":
+			elif key in [&"awaited_one", &"free", &"caught"]:
 				line = line % "Yusimí Caridad R"
 			elif key == &"way_fix":
 				line = line % (["El bote", 0, 2, "madera dura o remo pala"] if locale == "es" else ["The rowboat", 0, 2, "hardwood or shovel oar"])

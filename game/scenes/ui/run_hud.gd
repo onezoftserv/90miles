@@ -270,7 +270,7 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa" or "" for a
+## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa", "En la luna" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
@@ -286,6 +286,8 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
 	if player.rest_state != RestKeeper.State.AWAKE and player.rest_state != RestKeeper.State.DOMINO:
 		return TeammateBlock.RESTING_WORD
+	if player.net != null and player.net.net_idle:
+		return TeammateBlock.IDLE_WORD
 	return ""
 
 
@@ -1163,7 +1165,7 @@ func refresh_objective(locale: String) -> void:
 	_guide_arrow(goal)
 	if paper_over_rows():
 		goal = Objective.Goal.new()
-	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE])
+	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE, Objective.Step.CAPTIVE, Objective.Step.FREE])
 
 
 # no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft;

@@ -49,6 +49,8 @@ signal lobby_received(in_run: bool)
 signal run_started
 ## seguir-juntos, host: a dropped player is about to be taken out of the run.
 signal player_leaving(peer_id: int, body: PlayerBody)
+## uno-se-apura, host: the guard rowed `peer_id`'s player away, and `bag` (what it held, by item id) went with them.
+signal bag_taken(peer_id: int, bag: Dictionary[StringName, int])
 ## A dropped player was removed and now counts as dead for the run (on every peer).
 signal removal_recorded(peer_id: int, player_name: String)
 ## A rejoined player took back its body: it now belongs to `new_peer` (on every peer).
@@ -350,6 +352,8 @@ var _fechorias_told: Dictionary[int, PackedInt32Array] = {}
 var _dropped: Dictionary[int, float] = {}
 # amigo-sin-senal: the host's count of each client's silence; on a client, seconds to its next sign of life.
 var _line: LineWatch = LineWatch.new()
+# uno-se-apura, host: who has let go of the keyboard.
+var _idle: IdleWatch = IdleWatch.new()
 ## me-estan-llamando, a client: the host's phone said that it was leaving the game and has not come back.
 var host_away: bool = false
 var _patience: LinePatience = LinePatience.new()
@@ -835,6 +839,7 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 		return false
 	_dropped.erase(old_peer)
 	_line.forget(old_peer)
+	_idle.forget(old_peer)
 	reclaimed.net.net_dropped = false
 	reclaimed.net.net_away = false
 	_limits.erase(old_peer)
@@ -1116,6 +1121,8 @@ func _step_line(delta: float) -> void:
 		for peer_id: int in _bodies:
 			if is_instance_valid(_bodies[peer_id]):
 				_bodies[peer_id].net.net_silent = _line.is_silent(peer_id)
+				_idle.step(peer_id, _bodies[peer_id], delta)
+				_bodies[peer_id].net.net_idle = _idle.is_idle(peer_id)
 		return
 	_beat_left_s -= delta
 	var mine := body(multiplayer.get_unique_id())
@@ -1328,6 +1335,7 @@ func request_quick_chat(slot: int) -> void:
 	var limits: PeerLimits = _limits.get(sender)
 	if limits == null or not limits.allow_quick_chat(clock.call()):
 		return
+	_idle.stir(sender)
 	show_quick_chat.rpc(sender, slot)
 
 
@@ -1361,6 +1369,7 @@ func request_point(at: Vector2) -> void:
 	var limits: PeerLimits = _limits.get(sender)
 	if limits == null or not limits.allow_quick_chat(clock.call()):
 		return
+	_idle.stir(sender)
 	Fechorias.tally(body(sender), Fechorias.Deed.POINTED)
 	show_point.rpc(sender, at)
 
@@ -2885,6 +2894,7 @@ func _keep_body(peer_id: int, seconds: float) -> void:
 	dropped.net.net_dropped = true
 	dropped.net.net_silent = false
 	_line.forget(peer_id)
+	_idle.forget(peer_id)
 	_limits.erase(peer_id)
 	_dropped[peer_id] = seconds
 	player_disconnected.emit(peer_id)
@@ -3197,6 +3207,15 @@ func receive_keepsake_acted(id: StringName) -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
 		own.hear_keepsake(id)
+
+
+## uno-se-apura, every peer, from the host: the sea laid again the raft materials that left the island in
+## `who`'s bag. Whoever is on the island reads it.
+@rpc("authority", "call_local", "reliable")
+func show_tide_back(who: String) -> void:
+	if off_island(multiplayer.get_unique_id()):
+		return
+	NoteLabel.show_read(self, HudText.load_default().line(&"tide_back", locale_of(self)) % who.left(GameSettings.MAX_NAME_LENGTH))
 
 
 # lo-que-pico, host: a client's player fished and has no fish to show for it: that client alone is told.

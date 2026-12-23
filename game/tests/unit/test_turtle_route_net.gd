@@ -103,6 +103,7 @@ func test_three_beside_her_two_ride_and_she_is_gone_for_everyone() -> void:
 	host.body(other_id).global_position = vieja.global_position + Vector2(2.0 * PlayerBody.TILE_SIZE, 0.0)
 	_routes(host).discover_check()
 	assert_true(await wait_until(func() -> bool: return _vieja(client).stage() == RouteSighting.Stage.RIDE, TIMEOUT_S))
+	client.start_route(&"turtle")  # the first press only warns who stays (uno-se-apura)
 	client.start_route(&"turtle")
 	assert_true(await wait_until(func() -> bool: return started.size() == 1, TIMEOUT_S))
 	assert_eq(started[0][0], &"turtle")

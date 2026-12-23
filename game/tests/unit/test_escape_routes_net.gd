@@ -88,6 +88,7 @@ func test_the_host_picks_riders_from_the_sender() -> void:
 		host.body(id).inventory.add(&"binoculars", 1)
 	host.body(client_id).meters.energy = 100.0
 	host.body(1).meters.energy = 99.0
+	host.start_route_for(client_id, &"binoculars_swim")  # the first press only warns who stays (uno-se-apura)
 	assert_true(host.start_route_for(client_id, &"binoculars_swim"))
 	assert_eq(started[0][1], [client_id])
 	assert_false((host.get_node("Routes") as IslandRoutes).has_left(1), "the host stays on the island")
@@ -114,6 +115,7 @@ func test_players_who_stay_keep_the_island_and_its_routes() -> void:
 	host.body(client_id).inventory.add(&"binoculars", 1)
 	host.body(client_id).meters.energy = 100.0
 	host.body(1).meters.energy = 99.0
+	host.start_route_for(client_id, &"binoculars_swim")  # the first press only warns who stays (uno-se-apura)
 	assert_true(host.start_route_for(client_id, &"binoculars_swim"))
 	var routes := host.get_node("Routes") as IslandRoutes
 	assert_eq(routes.offered.size(), 2)
