@@ -6,4 +6,4 @@
 - [x] 4. The guest's title
 - [x] 5. Tests with exactly 1 player (`test_el_que_se_va_primero.gd`)
 - [x] 6. Played in two real windows, both programs closed in between
-- [ ] 7. The player's guide says the same (needs main's `docs/release/guide.*.md`)
+- [x] 7. The player's guide says the same (needs main's `docs/release/guide.*.md`)

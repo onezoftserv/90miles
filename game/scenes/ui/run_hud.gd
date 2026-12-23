@@ -923,7 +923,8 @@ func refresh() -> void:
 	# lo-justo: the open quick-chat dial stands where the prompt is drawn. Hidden, not put away: a hold
 	# under way goes on.
 	if wheel != null and not staged:
-		prompt.modulate.a = 0.0 if wheel.visible else 1.0
+		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up.
+		prompt.modulate.a = 0.0 if wheel.visible or (_local_body != null and _local_body.rest_state != 0) else 1.0
 	note_label.cover(sign_note.is_open())
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:

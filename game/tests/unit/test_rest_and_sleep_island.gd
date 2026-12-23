@@ -140,6 +140,7 @@ func test_the_lines_over_closed_eyes_are_drawn_over_the_shells_fade() -> void:
 	assert_gt(keeper.overlay.layer, shell.fade.layer, "and over it")
 	assert_true(keeper.overlay.visible)
 	assert_eq(keeper.overlay.title_shown(), "Durmiendo…")
+	assert_false(keeper.waits_for_friends(), "alone there is nobody to wait for")
 	assert_ne(keeper.overlay.clock_shown(), "", "the hour shows")
 	keeper.ask_wake()
 	await wait_process_frames(2)

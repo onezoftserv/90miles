@@ -18,7 +18,8 @@ extends Node
 ## (`sleep_energy_per_s` asleep, `siesta_energy_per_s` in a siesta or waiting) and stays, however short the
 ## rest was and whatever ended it; dawn pays nothing on top. The eyes-closed screen shows the bar filling.
 ##
-## Each peer draws its own player's closed eyes with the ScreenFade and the RestOverlay, and a mark
+## Each peer draws its own player's closed eyes with the ScreenFade and the RestOverlay (con-un-ojo-abierto:
+## closed only once the whole party rests; until then they see the island), and a mark
 ## over every resting body. Drawing never changes what the host does.
 ##
 ## la-cama (survival-meters "A day in the family's bed"): a bed (a POI's BedData, stood as a Bed) lies a
@@ -162,7 +163,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_CLEAR: &"rest_woke_clear",
 	Note.WAIT_STORM: &"rest_wait_storm",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -424,6 +425,13 @@ func waiting_text() -> String:
 	if line.is_empty() or up.size() != 1 or asleep != needed - 1:
 		return line
 	return _texts().line(&"rest_party_missing", CoopSession.locale_of(_session)) % [line, _session.player_name(up[0])]
+
+
+## con-un-ojo-abierto (ui-shell "Eyes close together"): whether this peer's own player lies down while somebody
+## of the party on the island is still up. Never alone, and never at the dominoes table.
+func waits_for_friends() -> bool:
+	var state: State = local_state()
+	return state != State.AWAKE and state != State.DOMINO and needed > 1 and asleep < needed
 
 
 ## te-esperan: whether teammates lie down and time would run faster if this peer's own player joined
@@ -1186,6 +1194,13 @@ func _draw_local(delta: float) -> void:
 		if overlay != null:
 			overlay.show_resting(_texts().line(&"rest_table", locale), table_count_text(), _texts().line(&"rest_table_get_up", locale), "", true)
 			overlay.hint("")
+	elif waits_for_friends():
+		# con-un-ojo-abierto: a friend is still up, so the hours go by at everybody's pace: this player lies there
+		# and sees the island and the friends at work.
+		_clear_cover()
+		if overlay != null:
+			overlay.show_resting(_texts().line(&"rest_one_eye", locale), _sleep_count_text(state, locale), _texts().line(&"rest_get_up", locale), "", true)
+			overlay.hint("")
 	elif state != State.AWAKE:
 		var screen := _fade()
 		if screen != null:
@@ -1326,11 +1341,15 @@ func _tip_due(body: PlayerBody) -> bool:
 
 
 func _open_eyes() -> void:
+	_clear_cover()
+	if is_instance_valid(overlay):
+		overlay.show_awake()
+
+
+func _clear_cover() -> void:
 	if _holding_fade and is_instance_valid(fade):
 		fade.fade_in(tuning.open_eyes_s)
 	_holding_fade = false
-	if is_instance_valid(overlay):
-		overlay.show_awake()
 
 
 # el-sueno-claro: the island (and this keeper with it) lives in the shell's world SubViewport, and a

@@ -641,6 +641,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"rest_after_siesta": PackedStringArray("Todavía no: se duerme de noche (%s).", "Not yet: you can sleep at night (%s)."),
 &"rest_siesta": PackedStringArray("Echando una siesta…", "Taking a siesta…"),
 &"rest_sleep": PackedStringArray("Durmiendo…", "Sleeping…"),
+&"rest_one_eye": PackedStringArray("Con un ojo abierto…", "One eye open…"),
 &"rest_table": PackedStringArray("Jugando dominó…", "Playing dominoes…"),
 &"rest_table_broken": PackedStringArray("Alguien se paró de la mesa. Se acabó la partida.", "Someone got up from the table. The game's over."),
 &"rest_table_busy": PackedStringArray("Ya hay una partida en la mesa.", "There's already a game at the table."),

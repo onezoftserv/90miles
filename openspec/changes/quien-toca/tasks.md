@@ -7,4 +7,4 @@
 - [x] 5. "Volver a entrar" before the host opens
 - [x] 6. Tests with exactly 1 player at the machine (`test_quien_toca_solo.gd`)
 - [x] 7. Played in six real windows: full lobby, older version, a window closed and back, a crash and back, the host gone and back
-- [ ] 8. The player's guide says the same (needs main's `docs/release/guide.*.md`)
+- [x] 8. The player's guide says the same (needs main's `docs/release/guide.*.md`)
