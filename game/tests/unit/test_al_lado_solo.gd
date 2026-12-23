@@ -787,51 +787,26 @@ func test_a_silence_that_ends_is_a_signal_back() -> void:
 	assert_eq(_heard(), [&"signal_gone", &"signal_back"] as Array[StringName])
 
 
-## The host counts a silence on the world's clock, and a party asleep turns that up: a word lost on the way is a silence
-## of two seconds then. Tita is dead and only says that she is there, four times a second.
+## A party asleep turns the world up, and the host counts a silence in real seconds all the same (el-sueno-cunde), as
+## this listener does. Tita is dead and only says that she is there, four times a second; one word in four is lost.
 func test_a_night_slept_fast_loses_nobodys_signal() -> void:
 	_party([TITA])
 	_settle()
-	var keeper := RestKeeper.new()
-	keeper.name = RestKeeper.NODE_NAME
-	keeper.rate_sink = func(_rate: float) -> void: pass
-	session.add_child(keeper)
-	keeper.asleep = 1
-	keeper.needed = 1
 	Engine.time_scale = RestTuning.standard().sleep_rate
-	var silences: Array[int] = [0]
+	# One frame of the night, as the engine runs it: `delta` is the world's.
 	var frame := func(speaks: bool) -> void:
 		if speaks:
 			session._line.hear(TITA)
-		var was: bool = session.is_silent(TITA)
-		session._step_line(0.05 * Engine.time_scale)
+		session._physics_process(0.05 * Engine.time_scale)
 		alarms._process(0.05 * Engine.time_scale)
-		silences[0] += 1 if session.is_silent(TITA) and not was else 0
 	for i: int in 400:
 		frame.call(i % 5 == 0 and i % 20 != 0)
-	assert_gt(silences[0], 10, "the host's word on it comes and goes")
 	assert_eq(_heard(), NONE)
 	for i: int in 60:
 		frame.call(false)
 	assert_eq(_heard(), [&"signal_gone"] as Array[StringName], "three seconds of nothing is a line that is gone")
 	frame.call(true)
 	assert_eq(_heard(), [&"signal_back"] as Array[StringName])
-	# They wake just before the flag goes up: most of that silence was counted fast as well.
-	for i: int in 5:
-		frame.call(false)
-	assert_false(session.is_silent(TITA))
-	Engine.time_scale = 1.0
-	keeper.asleep = 0
-	for i: int in 10:
-		frame.call(false)
-	assert_true(session.is_silent(TITA))
-	frame.call(true)
-	assert_eq(_heard(), NONE)
-	# And one who is given up is gone at once, asleep or not.
-	keeper.asleep = 1
-	session._on_peer_disconnected(TITA)
-	frame.call(false)
-	assert_eq(_heard(), [&"signal_gone"] as Array[StringName])
 
 
 func test_whoever_never_comes_back_makes_no_second_sound() -> void:

@@ -78,7 +78,7 @@
 
 ### Requirement: A lost signal is heard
 - When a teammate goes silent or is given up as disconnected, every other peer SHALL hear `signal_gone` once, however far away they are, from their side. Both, one after the other, SHALL be one loss.
-- A silence that begins while the whole party rests, or within `PlayerNet.SILENCE_S` after, SHALL be heard only once it has lasted `PlayerNet.SILENCE_S` of the listener's own seconds, for the host counts it on a clock that runs faster then. One that ends before SHALL make neither sound. One who is given up SHALL be heard at once.
+- While the whole party rests and the world runs faster, a silence SHALL be the same `PlayerNet.SILENCE_S` real seconds as by day.
 - When that teammate is heard again, or takes their kept place again, `signal_back` SHALL be heard once. When they are taken out of the run instead, nothing SHALL be heard.
 - A guest whose host goes silent SHALL hear the same two for the host. Both sounds SHALL have a caption.
 - A teammate who was away already when a peer joined SHALL NOT be heard to go.
@@ -94,7 +94,7 @@
 - **THEN** the other hears `signal_gone` once and then `signal_back` once
 
 #### Scenario: A night slept fast
-- **GIVEN** a party asleep, the night six times as fast, and a dead friend whose line is fine
+- **GIVEN** a party asleep, the night many times as fast, and a dead friend whose line is fine
 - **WHEN** one of their signs of life is lost on the way now and then
 - **THEN** neither sound is heard
 
