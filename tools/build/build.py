@@ -23,7 +23,8 @@ that says how fast it goes at the top of the screen; a tap there changes between
 second. --debug makes a slower one that also writes the game's own errors: a release copy goes on in
 silence after one, or just closes. --for android-32 is the same copy for a phone whose Android is of 32
 bits, as many cheap and old ones are: those refuse the other one. --for android-emulator is that debug copy for the emulator of a
-computer (tools/build/check_android.py).
+computer (tools/build/check_android.py), and --for android-measure the one that runs as fast as a player's
+(tools/build/measure_android.py).
 
 --for android-store writes the App Bundle Google Play asks for, build/90-millas-<version>-android-store.aab
 (OpenSpec change para-la-tienda): both kinds of phone in one file, of which Google gives each phone its
@@ -59,6 +60,7 @@ PROGRAMS = {
     "android": ("Android", "90-millas.apk"),
     "android-32": ("Android", "90-millas.apk"),
     "android-emulator": ("Android", "90-millas.apk"),
+    "android-measure": ("Android", "90-millas.apk"),
     "android-store": ("Android", "90-millas.aab"),
 }
 # What each Android copy runs on; the preset itself is for a phone.
@@ -66,6 +68,7 @@ ANDROID_MACHINES = {
     "android": ("arm64-v8a",),
     "android-32": ("armeabi-v7a",),
     "android-emulator": ("x86_64",),
+    "android-measure": ("x86_64",),
     "android-store": ("arm64-v8a", "armeabi-v7a"),
 }
 # PhoneFrame.TRIAL_FEATURE.
@@ -361,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"), help="the Godot editor (default: $GODOT, or godot)")
     parser.add_argument("--ref", default="HEAD", help="the commit to build (default: HEAD)")
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
-    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android, android-32, android-store or android-emulator; may be given again")
+    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android, android-32, android-store, android-emulator or android-measure; may be given again")
     parser.add_argument("--meets", action="append", default=[], help="an older release this build may play with, newest first; may be given again")
     parser.add_argument("--trial", action="store_true", help="an Android copy that says how fast it goes")
     parser.add_argument("--debug", action="store_true", help="an Android copy that writes the game's own errors, and is slower")

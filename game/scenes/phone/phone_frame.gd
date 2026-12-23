@@ -49,6 +49,15 @@ var edges: PhoneEdges = PhoneEdges.new()
 var nap: PhoneNap = PhoneNap.new()
 ## a-su-paso: how many pictures a second it is asked for. Its screen may offer 120: the game moves at 60.
 var pace: PhonePace = PhonePace.new()
+## telefono-humilde: what is looked at in every other picture when there are 30.
+var thrift: PhoneThrift = PhoneThrift.new()
+## In a copy made to be tried: the measure that runs, or null.
+var measure: PhoneMeasure = null
+# What it found, over everything until a finger comes.
+var _found: Label = null
+# The fingers on the glass, and whether any hand has done anything since the last picture.
+var _down: Dictionary[int, bool] = {}
+var _stirred: bool = false
 ## con-mando-y-teclas: the finger that only brought the buttons back, or -1.
 var _showed_by: int = -1
 ## toca-la-fila: a finger in the windows of a run.
@@ -93,6 +102,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_dots.shader = EVEN_DOTS
 	TouchNames.on = true
+	if PhoneMeasure.asked:
+		PhoneMeasure.asked = false
+		PhoneMeasure.write_settings()
+		settings_path = PhoneMeasure.PATH
+		measure = PhoneMeasure.new(self)
 	InputLabels.forget()
 	_teach_symbols()
 	words.speak()
@@ -101,7 +115,7 @@ func _ready() -> void:
 		say_speed()
 	_before = {
 		&"trail": RunTrail.enabled,
-		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame,
+		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame, &"ticks": Engine.physics_ticks_per_second,
 		&"back": get_tree().quit_on_go_back,
 		&"scale": get_window().content_scale_mode, &"root": (multiplayer as SceneMultiplayer).root_path,
 	}
@@ -136,6 +150,8 @@ func _ready() -> void:
 	get_window().window_input.connect(_watch_hands)
 	Input.joy_connection_changed.connect(_on_pad_connected)
 	_lay_out()
+	if measure != null:
+		add_child(measure)
 
 
 # What a phone's player would choose in "Comodidad", on the first launch: words big enough to read in
@@ -188,6 +204,11 @@ func _on_node(node: Node) -> void:
 		(node as GlassPicture).glass = controls
 	elif FingerMenus.knows(node):
 		node.ready.connect(FingerMenus.lay_out.bind(node), CONNECT_ONE_SHOT)
+	elif PhoneThrift.knows(node):
+		if node.is_node_ready():
+			thrift.take(node)
+		else:
+			node.ready.connect(thrift.take.bind(node), CONNECT_ONE_SHOT)
 
 
 func _exit_tree() -> void:
@@ -202,6 +223,7 @@ func _exit_tree() -> void:
 	Input.emulate_mouse_from_touch = _before[&"mouse"]
 	Engine.max_fps = _before[&"fps"]
 	Engine.max_physics_steps_per_frame = _before[&"steps"]
+	Engine.physics_ticks_per_second = _before[&"ticks"]
 	if _speed != null:
 		OS.remove_logger(_speed)
 	get_tree().quit_on_go_back = _before[&"back"]
@@ -255,9 +277,13 @@ func is_played() -> bool:
 	return controls.mode == TouchControls.Mode.PLAY and not shell.load_wait.is_up()
 
 
-func _keep_pace() -> void:
+func _keep_pace(delta: float) -> void:
 	pace.saves = shell.settings.saves_battery
+	pace.pass_time(delta, _stirred or not _down.is_empty() or Input.is_anything_pressed())
+	_stirred = false
 	pace.drawn(Time.get_ticks_usec(), is_played())
+	thrift.picture(delta, pace.limit() == PhonePace.EVEN)
+	Engine.physics_ticks_per_second = pace.steps(NetManager.is_online() and multiplayer.is_server() or measure != null and measure.hosts)
 	if Engine.max_fps == pace.limit():
 		return
 	Engine.max_fps = pace.limit()
@@ -266,7 +292,7 @@ func _keep_pace() -> void:
 
 
 func _process(delta: float) -> void:
-	_keep_pace()
+	_keep_pace(delta)
 	edges.keep(fit, TouchNames.glass() and is_played())
 	nap.pass_time(delta, controls.mode == TouchControls.Mode.PLAY or NetManager.is_online())
 	if shell.settings.left_handed != controls.left_handed:
@@ -306,6 +332,29 @@ func _watch_network() -> void:
 	info.addresses = now
 	if lobby != null:
 		lobby.set_addresses(now, info.port)
+
+
+# The frame starts again, in the measure's own profile or back in the player's.
+func _begin_measure(on: bool) -> void:
+	PhoneMeasure.asked = on
+	if not on:
+		PhoneMeasure.forget_files()
+	get_tree().reload_current_scene.call_deferred()
+
+
+## What the measure found, until a finger comes.
+func show_measure(text: String) -> void:
+	var page := Label.new()
+	page.text = text
+	page.label_settings = null
+	page.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_theme_font_size_override(&"font_size", roundi(8.0 * floorf(fit.scale)))
+	page.add_theme_stylebox_override(&"normal", StyleBoxFlat.new())
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.offset_left = fit.left() * fit.scale + 20.0
+	page.offset_right = -page.offset_left - READOUT_NUMBERS.x * fit.scale
+	readout.get_parent().add_child(page)
+	_found = page
 
 
 func _log_network() -> void:
@@ -363,6 +412,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			surface.left()
 			if is_node_ready():
+				_down.clear()
 				controls.let_all_go()
 				bag.let_go()
 				if _map() != null:
@@ -435,7 +485,12 @@ func _input(event: InputEvent) -> void:
 # con-mando-y-teclas: whether the player plays on the glass or with something in their hands.
 func _watch_hands(event: InputEvent) -> void:
 	nap.touched()
+	_stirred = true
 	var touch := event as InputEventScreenTouch
+	if touch != null and touch.pressed:
+		_down[touch.index] = true
+	elif touch != null:
+		_down.erase(touch.index)
 	if touch != null and touch.pressed and TouchNames.away:
 		put_glass(true)
 		# In play the finger that brings a button back must not press it unseen.
@@ -475,6 +530,8 @@ func _land(finger: int, at: Vector2) -> void:
 		return
 	if shell.load_wait.is_up():
 		return
+	if is_instance_valid(_found):
+		_found.queue_free()
 	if controls.press(finger, fit.to_units(at)):
 		return
 	if not _asleep() and not _list_open() and bag.press(finger, _on_picture(at)):
@@ -484,6 +541,9 @@ func _land(finger: int, at: Vector2) -> void:
 	if _picture_finger >= 0:
 		return
 	if _speed != null and readout_numbers().has_point(at):
+		if shell.screen is TitleScreen:
+			_begin_measure(measure == null)
+			return
 		# Whoever tries it can choose with their own eyes.
 		pace.by_hand = PhonePace.EVEN if Engine.max_fps == PhonePace.FULL else PhonePace.FULL
 		return

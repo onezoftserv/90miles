@@ -3,6 +3,8 @@ extends RefCounted
 ## a-su-paso: how many pictures a second a phone is asked for. All of them are 60. A phone that cannot
 ## draw them shows some for one turn of its screen and some for two, and the walk trembles: 30, each for
 ## two turns, look better and heat it less. It is measured in play and not guessed by the phone's model.
+## telefono-humilde: at 30 the world too takes its steps 30 times a second, each twice as long, which is most of
+## what a weak phone has to work out. And a phone nobody touches is shown 30, whatever it can.
 
 const FULL: int = 60
 const EVEN: int = 30
@@ -11,6 +13,8 @@ const EVEN: int = 30
 const SLOW_FPS: float = 50.0
 const WINDOW_S: float = 2.0
 const SLOW_WINDOWS: int = 4
+## With no finger, key or gamepad for this long nobody is steering, and an even 30 is not told from 60.
+const UNTOUCHED_S: float = 6.0
 
 ## "Gastar menos batería".
 var saves: bool = false
@@ -22,10 +26,21 @@ var _windows: int = 0
 var _pictures: int = 0
 # When the stretch began, or -1 out of play.
 var _began_us: int = -1
+var _untouched_s: float = 0.0
 
 
 func limit() -> int:
-	return by_hand if by_hand > 0 else EVEN if saves or _slow else FULL
+	return by_hand if by_hand > 0 else EVEN if saves or _slow or _untouched_s >= UNTOUCHED_S else FULL
+
+
+## How many steps a second the world takes. A phone that `hosts` keeps 60: its friends' copies tell the time by them.
+func steps(hosts: bool) -> int:
+	return FULL if hosts else limit()
+
+
+## `delta` more; `held` while a finger, a key or a gamepad steers.
+func pass_time(delta: float, held: bool) -> void:
+	_untouched_s = 0.0 if held else minf(_untouched_s + delta, UNTOUCHED_S)
 
 
 ## One picture drawn at `now_us`; `playing` is false under a menu or a load.
