@@ -270,15 +270,15 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Preso", "Sin señal", "Descansa" or "" for a
+## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
-		return "Muerto"
+		return "Murió"
 	if dropped:
 		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
-		return "Caído"
+		return "Cayó"
 	if player.taken or player.captive:
 		return TeammateBlock.TAKEN_WORD
 	if silent:
@@ -516,8 +516,9 @@ func _ready() -> void:
 	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
 	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
+	prompt.layout = objective_layout
 	prompt.to_hud = world_to_hud
-	prompt.avoid = panel_rects
+	prompt.avoid = prompt_avoid_rects
 	prompt.words_avoid = words_avoid_rects
 	prompt.marks = marks
 	craft_list.notice = notice
@@ -772,10 +773,20 @@ func panel_rects() -> Array[Rect2]:
 	return rects
 
 
-## ultima-vuelta: what a line said in the world keeps clear of: the HUD's windows, and what is open over the run (a
+## What the prompt keeps clear of: every HUD panel on show and, dos-lineas, the line
+## under the objective about resting, which with large letters covered what the button does.
+func prompt_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	var keeper := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper if is_instance_valid(session) else null
+	if keeper != null and is_instance_valid(keeper.overlay) and not keeper.overlay.line_shown().is_empty():
+		rects.append(keeper.overlay.line_rect())
+	return rects
+
+
+## ultima-vuelta: what a line said in the world keeps clear of: what the prompt does, and what is open over the run (a
 ## list with its note, a trade, a sign's paper), which used to cut it in the middle of its words.
 func words_avoid_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = panel_rects()
+	var rects: Array[Rect2] = prompt_avoid_rects()
 	rects.append_array(_opened_windows())
 	if craft_list.is_open() and craft_list.note.is_visible_in_tree():
 		rects.append(craft_list.note.get_global_rect())
@@ -862,8 +873,11 @@ func _say_hold() -> void:
 	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
 
 
+# sin-soga-pero-zarpa: with a fish on the stern line it says when to let go too, or the line parts.
 func _hold_line() -> String:
-	return prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session))
+	var troll := prompt.target as TrollPoint
+	var fish_on: bool = troll != null and troll.prompt_id_for(null) == TrollPoint.REEL_ID
+	return prompt.text.line(&"hold_it_fish" if fish_on else &"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session))
 
 
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
@@ -1061,8 +1075,10 @@ func refresh() -> void:
 	for i: int in others.size():
 		var player := session.body(others[i])
 		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
-		if state == TeammateBlock.TAKEN_WORD and gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
-			state = "%s %d s" % [Habla.t(TeammateBlock.TAKEN_WORD), ceili(gasoline.left_s(player))]
+		if state == TeammateBlock.TAKEN_WORD:
+			state = Habla.t(state, player.is_woman())
+			if gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
+				state = "%s %d s" % [state, ceili(gasoline.left_s(player))]
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
@@ -1381,7 +1397,7 @@ static func weather_name(weather_id: StringName, locale: String) -> String:
 	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
 	if weather == null or weather.is_clear:
 		return ""
-	return weather.name_en if locale == "en" else weather.name_es
+	return Habla.both(weather.name_es, weather.name_en, locale)
 
 
 ## el-alisio: the name of weather `weather_id` in `locale` when it is clear and sails work in it (the
@@ -1390,10 +1406,10 @@ static func wind_name(weather_id: StringName, locale: String) -> String:
 	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
 	if weather == null or not weather.is_clear or not weather.sails_work:
 		return ""
-	return weather.name_en if locale == "en" else weather.name_es
+	return Habla.both(weather.name_es, weather.name_en, locale)
 
 
-## The teammate rows, top to bottom ("Papo 0 Caído"): each block's name, health and state word.
+## The teammate rows, top to bottom ("Papo 0 Cayó"): each block's name, health and state word.
 func teammate_rows() -> Array[String]:
 	var texts: Array[String] = []
 	for child: Node in _teammates.get_children():

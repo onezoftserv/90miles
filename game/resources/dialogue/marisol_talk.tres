@@ -113,7 +113,7 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"marisol_chat_4"
 speaker_id = &"marisol"
-text_es = "Tranquilo, que yo no me quejo. Bueno, me quejo un poquito. Tengo los pies como dos boniatos."
+text_es = "Calma, que yo no me quejo. Bueno, me quejo un poquito. Tengo los pies como dos boniatos."
 text_en = "Relax, I'm not complaining. Well, a little. My feet are like two sweet potatoes."
 emotion = 5
 
@@ -404,7 +404,7 @@ ref_id = &"alguien_murio"
 script = ExtResource("3_line")
 id = &"marisol_noticias_murio"
 speaker_id = &"marisol"
-text_es = "El polizón hoy patea bajito, por el que falta. Ven, siéntate, que mi coco da pa' los tres."
+text_es = "El polizón hoy patea bajito, por quien falta. Ven, siéntate, que mi coco da pa' los tres."
 text_en = "The stowaway's kicking softly today, for the one who's missing. Come, sit: my coconut's enough for three."
 emotion = 7
 slot = &"murio"
@@ -957,7 +957,7 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("k_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_marisol_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -974,6 +974,12 @@ script = ExtResource("k_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_marisol_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"marisol_noticias_fardo"
@@ -982,7 +988,7 @@ text_es = "Un paquete que viene con gente que te cae sin avisar. Yo me casé con
 text_en = "A package that comes with people who show up unannounced. I married one of those."
 emotion = 5
 slot = &"fardo"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("k_condition")
@@ -1334,7 +1340,7 @@ slot = &"golpe"
 script = ExtResource("3_line")
 id = &"marisol_mar_golpe_2"
 speaker_id = &"marisol"
-text_es = "El polizón quiere hablar con el chofer."
+text_es = "El polizón quiere saber quién maneja."
 text_en = "The stowaway wants a word with the driver."
 emotion = 5
 slot = &"golpe"

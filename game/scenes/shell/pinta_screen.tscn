@@ -85,7 +85,7 @@ arrow = ExtResource("4_arrow")
 [node name="SkinRow" type="Button" parent="Panel/Rows/Columns/Choices"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Piel: Moreno"
+text = "Piel: Morena"
 script = ExtResource("2_step")
 arrow = ExtResource("4_arrow")
 

@@ -103,7 +103,7 @@ func _build() -> void:
 		old.free()
 	var middle: float = SIZE_PX.x * 0.5
 	if _by == By.BED:
-		_add_frames(BED_ART, Bed.LOOK_SLEPT, Vector2(middle, GROUND_PX))
+		_add_frames(_bed_frames(), Bed.LOOK_SLEPT, Vector2(middle, GROUND_PX))
 		z_from = Vector2(middle + HEAD_PX.x, GROUND_PX + HEAD_PX.y)
 		return
 	if _by == By.ROOF:
@@ -161,6 +161,13 @@ func _add_person(who: Dictionary, feet: Vector2) -> void:
 	var frames: SpriteFrames = LobbyCrew.figure_frames(slot, String(who.get("pinta", "")))
 	var person: AnimatedSprite2D = _add_frames(frames, NAP if frames.has_animation(NAP) else LIES, feet)
 	person.material = LobbyCrew.clothes_of(slot)
+
+
+# mijo-y-mija: the bed with everybody's own head on it.
+func _bed_frames() -> SpriteFrames:
+	var frames: SpriteFrames = BED_ART.duplicate()
+	frames.set_frame(Bed.LOOK_SLEPT, 0, FamilyBedLook.slept_in(_who))
+	return frames
 
 
 func _add_frames(frames: SpriteFrames, animation: StringName, feet: Vector2) -> AnimatedSprite2D:

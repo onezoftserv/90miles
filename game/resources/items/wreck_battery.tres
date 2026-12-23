@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_wreck_battery")
-description_es = "Una batería de camión que todavía pesa lo que pesa. A rastras si 'tás solo; entre dos, caminando."
+description_es = "Una batería de camión que todavía pesa lo que pesa. A rastras sin ayuda; entre dos, caminando."
 description_en = "A truck battery, every bit as heavy as it looks. Alone you drag it; two of you can walk it."
 category = 4
 tags = Array[int]([4])

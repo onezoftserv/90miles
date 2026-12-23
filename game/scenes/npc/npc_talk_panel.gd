@@ -257,7 +257,7 @@ func _next() -> void:
 	_saying = Habladera.of(_text.text, _lines[_index].emotion)
 	_voice = _voice_for(_lines[_index], voice)
 	# The hold of the Spanish text, as the capture scene's, whatever this peer reads.
-	_hold_s = CaptureScene.hold_s(_lines[_index].text_es)
+	_hold_s = CaptureScene.hold_s(Habla.said(_lines[_index].text_es, false))
 	for label: Label in [_name, _text, _key]:
 		Letra.dress(label)
 	_layout(clampi(ScenePanel.wrap_count(_text.text), 1, MAX_LINES + (ScenePanel.EXTRA_LARGE_LINES if Letra.is_large() else 0)))
@@ -294,7 +294,7 @@ func _may_stay_open() -> bool:
 		return false
 	if _speaker == null:
 		return true
-	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and body.global_position.distance_to(_speaker.global_position) <= LEAVE_PX
+	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and NpcBody.gap(_speaker, body.global_position) <= LEAVE_PX
 
 
 func _body() -> PlayerBody:

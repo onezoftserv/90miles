@@ -105,7 +105,7 @@ text_en = "My grandmother knew it without a radio or a bulletin: when the sea go
 script = ExtResource("3_line")
 id = &"rosita_storm_1"
 speaker_id = &"rosita"
-text_es = "¡No te quedes ahí parao! ¡Pa' dentro, que el viento te tira pa'l agua!"
+text_es = "¡No te quedes ahí {parao|pará}! ¡Pa' dentro, que el viento te tira pa'l agua!"
 text_en = "Don't just stand there! Inside, the wind'll throw you in the water!"
 
 [sub_resource type="Resource" id="Line_rosita_storm_2"]
@@ -119,7 +119,7 @@ text_en = "Away from the door, mijo. This lasts a while and then it goes. It alw
 script = ExtResource("3_line")
 id = &"rosita_storm_3"
 speaker_id = &"rosita"
-text_es = "Mi marido decía que el ciclón es como el jefe de sector: hace mucho ruido, pero si te quedas quieto, pasa."
+text_es = "Mi marido decía que el ciclón es como el jefe de sector: hace mucho ruido, pero si no te mueves, pasa."
 text_en = "My husband used to say the hurricane is like the neighborhood cop: lots of noise, but if you keep still, it passes."
 
 [sub_resource type="Resource" id="Line_rosita_after_1"]
@@ -189,14 +189,14 @@ text_en = "It took the boat. Well, a boat can be built again. What can't be buil
 script = ExtResource("3_line")
 id = &"rosita_after_cama"
 speaker_id = &"rosita"
-text_es = "Si 'tás molío, acuéstate en mi cama. Duerme un día entero, que aquí nadie te apura. Mañana sales como nuevo."
+text_es = "Si 'tás {molío|molía}, acuéstate en mi cama. Duerme un día entero, que aquí nadie te apura. Mañana sales como {nuevo|nueva}."
 text_en = "If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."
 
 [sub_resource type="Resource" id="Line_rosita_cama_quedense"]
 script = ExtResource("3_line")
 id = &"rosita_cama_quedense"
 speaker_id = &"rosita"
-text_es = "¿Ves? Un día en mi cama y pareces otro. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
+text_es = "¿Ves? Un día en mi cama y pareces {otro|otra}. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
 text_en = "See? A day in my bed and you're like new. Stay, mijo. No lines here, no ration book, no block committee. Just the hurricane, and that one warns you first."
 
 [sub_resource type="Resource" id="Line_rosita_silla"]
@@ -360,7 +360,7 @@ ref_id = &"alguien_murio"
 script = ExtResource("3_line")
 id = &"rosita_noticias_murio"
 speaker_id = &"rosita"
-text_es = "Ay, mijo, ya supe. Aquí se pone un plato más y se cuenta un cuento del que falta. Uno de reírse, que los otros se cuentan solos."
+text_es = "Ay, mijo, ya supe. Aquí se pone un plato más y se cuenta un cuento de quien falta. Uno de reírse, que los otros se cuentan solos."
 text_en = "Ay, mijo, I heard. Here we set one more plate and tell a story about whoever's missing. A funny one: the other kind tell themselves."
 emotion = 7
 slot = &"murio"

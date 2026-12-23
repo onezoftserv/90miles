@@ -11,6 +11,7 @@ enum Job { NONE, THIRSTY, DRINK, FOOD, SPARES, LOOKOUT, DECOY, FISH, PLAY }
 
 const WOOD: StringName = &"driftwood"
 const ROPE: StringName = &"rope"
+const COCONUT: StringName = &"coco"
 const GIVE: StringName = &"give_item"
 const CHAT: StringName = &"quick_chat"
 const TILE_PX: float = 16.0
@@ -191,10 +192,10 @@ func _thirstiest() -> int:
 	return found
 
 
-# The nearest teammate to throw a coconut to, with one in this player's bag, or 0.
+# The nearest teammate to throw a coconut to, with one in this player's bag, or 0: the line names no other ball.
 func _playmate() -> int:
 	var me := session.body(local_peer)
-	if not AlBateTuning.standard().balls.keys().any(func(id: StringName) -> bool: return me.inventory.count_id(id) > 0):
+	if me.inventory.count_id(COCONUT) == 0:
 		return 0
 	var found: int = 0
 	var nearest: float = tuning.play_tiles * TILE_PX
@@ -246,5 +247,18 @@ func _units(bag: Inventory, fits: Callable) -> int:
 	return total
 
 
+# Whether one of its uses helps `meter` in the end: what sea water and rum give at once they take back later. A bite
+# with a little juice in it is no drink.
 func _gives(item: ItemData, meter: DataEnums.Meter) -> bool:
-	return item.uses.any(func(use: ItemUseData) -> bool: return HandOver.raises(use, meter))
+	var least: float = tuning.drink_gain if meter == DataEnums.Meter.THIRST else 0.0
+	return item.uses.any(func(use: ItemUseData) -> bool:
+		var gain: float = _in_the_end(use, meter)
+		return HandOver.raises(use, meter) and gain > 0.0 and gain >= least)
+
+
+func _in_the_end(use: ItemUseData, meter: DataEnums.Meter) -> float:
+	var sum: float = 0.0
+	for effect: EffectData in use.effects:
+		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == meter:
+			sum += effect.amount
+	return sum

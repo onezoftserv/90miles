@@ -64,6 +64,11 @@ var _loose_left_s: float = 0.0
 # Seconds since the last step, and whether there was one: the first is never put off.
 var _unseen_s: float = 0.0
 var _stepped: bool = false
+# telefono-humilde: what this step shows. A sprite hidden and shown again is drawn anew, so each is told once.
+var _still_on: bool = false
+var _coconuts_on: bool = false
+var _nest_on: bool = false
+var _sprite_on: bool = false
 
 @onready var shadow: DropShadow = $Shadow
 ## Palms, the workbench, the stake marker and the sign post: one frame.
@@ -128,10 +133,10 @@ func step(delta: float = INF) -> void:
 		kind = StructureArt.KIND_RAFT_SITE
 	var lean: Vector2 = _lean(structure, kind)
 	z_index = UNDERFOOT_Z if data.underfoot.has(kind) else 0
-	still.visible = false
-	coconuts.visible = false
-	nest.visible = false
-	sprite.visible = false
+	_still_on = false
+	_coconuts_on = false
+	_nest_on = false
+	_sprite_on = false
 	match kind:
 		StructureArt.KIND_PALM:
 			_show_palm(structure as Palm)
@@ -161,7 +166,7 @@ func step(delta: float = INF) -> void:
 			# a-la-vista: words written on a thing (a boat's name, a paper on a door) are in the thing's picture.
 			_show_still(null if (structure as IslandSign).on_thing else data.sign_texture((structure as IslandSign).look))
 			# los-trastos-del-monte: a tall one (the buoy's, the piling's) opens round whoever is behind it.
-			if still.visible and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
+			if _still_on and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
 				(load(SEE_THROUGH_PATH) as GDScript).call(&"over", still)
 		StructureArt.KIND_LOCKER:
 			var locker := structure as RaftLocker
@@ -171,7 +176,11 @@ func step(delta: float = INF) -> void:
 			if stove_flame == null:
 				stove_flame = FlameOver.over(sprite)
 			stove_flame.follow((structure as RaftStove).lit)
-	_place_shadow(kind, frame(), still.visible or sprite.visible, lean)
+	still.visible = _still_on
+	coconuts.visible = _coconuts_on
+	nest.visible = _nest_on
+	sprite.visible = _sprite_on
+	_place_shadow(kind, frame(), _still_on or _sprite_on, lean)
 	_stand_back(structure as CanvasItem)
 
 
@@ -188,7 +197,7 @@ func _stand_back(structure: CanvasItem) -> void:
 
 # ultima-vuelta: the plan in the sand and what is put in, until the half-built raft stands there.
 func _lay_pieces(site: BuildSite) -> void:
-	var lies: bool = sprite.visible and sprite.animation != StructureArt.SITE_HALF_BUILT
+	var lies: bool = _sprite_on and sprite.animation != StructureArt.SITE_HALF_BUILT
 	if lies and pieces == null:
 		pieces = RaftPieces.new()
 		pieces.name = "Pieces"
@@ -260,11 +269,11 @@ func _show_palm(palm: Palm) -> void:
 	if shown > 0 and shown <= data.coconut_overlays.size():
 		coconuts.texture = data.coconut_overlays[shown - 1]
 		coconuts.offset = crown
-		coconuts.visible = true
+		_coconuts_on = true
 	if layout != null and StructureArt.shows_nest(palm.get_index(), layout.nest_palms):
 		nest.texture = data.nest
 		nest.offset = crown
-		nest.visible = true
+		_nest_on = true
 	# palmas-al-viento D3: the crown leans in the wind about the trunk base, its coconuts and nest
 	# with it; upright in any weather that does not lean the palms.
 	lean_skew = PalmWind.skew_now(PalmWind.cell_of(palm.global_position), _art) + PalmWind.rattle(_rattled_s)
@@ -295,7 +304,7 @@ func _show_still(texture: Texture2D) -> void:
 		return
 	still.texture = texture
 	still.offset = StructureArt.frame_offset(texture.get_size())
-	still.visible = true
+	_still_on = true
 
 
 func _play(frames: SpriteFrames, animation: StringName, lean: Vector2 = Vector2.ZERO) -> void:
@@ -306,7 +315,7 @@ func _play(frames: SpriteFrames, animation: StringName, lean: Vector2 = Vector2.
 	if sprite.animation != animation or not sprite.is_playing():
 		sprite.play(animation)
 	sprite.offset = StructureArt.frame_offset(frames.get_frame_texture(animation, 0).get_size()) + lean
-	sprite.visible = true
+	_sprite_on = true
 
 
 # art-terrain-polish D3 (C14): how far a kind with a look offset (the raft and its site) leans toward

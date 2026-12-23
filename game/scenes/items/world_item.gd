@@ -317,6 +317,8 @@ func _on_interacted(by: Node) -> void:
 	# la-practica: a catch harvested out of its trap (a pick-up with a hold) is Pesca practice.
 	if harvest_hold_s > 0.0 and PracticaTuning.standard().trap_catches.has(item_id):
 		Practica.award(player, DataEnums.Skill.FISHING, PracticaTuning.TRAP_CATCH)
+		if PracticaTuning.standard().water_catches.has(item_id):
+			Fechorias.tally(player, Fechorias.Deed.FISHED)
 	# el-recogido: every peer draws it flying into the taker's hands.
 	var session := CoopSession.of(self)
 	if session != null:

@@ -64,7 +64,6 @@ const SEA: Color = Color(0.17647059, 0.57647059, 0.74117647)
 const SEA_ALPHA: float = 0.12
 const LABEL_X: float = 114.0
 const ACT_RIGHT_X: float = 96.0
-const LINE_HEIGHT: float = 10.0
 ## Ink on paper: the note text's dark, and a red that reads on the route's sea for the party.
 const INK: Color = HudStyle.OUTLINE
 const PARTY: Color = Color(0.6745098, 0.19607843, 0.19607843)
@@ -78,6 +77,12 @@ const TAIL_PX: float = 1.0
 const AHEAD_ALPHA: float = 0.55
 ## lo-armado-cumple: what a recipe is for, under it: lighter than the recipe and still easy to read.
 const NOTE_ALPHA: float = 0.75
+
+## From one line of the route's words to the next (pixels); a phone's are larger.
+var line_px: float = 10.0
+## How much lower than their marks the route's words stand: letters with their air taken from over them do not
+## have their middle where their line has it.
+var words_y: float = 0.0
 
 ## The route's pictures: a stop, the party's raft, and the two shores.
 @export var isle: Texture2D
@@ -729,19 +734,19 @@ func _place_labels() -> void:
 	var count: int = Journey.island_count()
 	for i: int in _stop_labels.size():
 		var miles: int = Journey.mile_at(i + 1) if i < count else Journey.total_miles()
-		_stop_labels[i].position = Vector2(LABEL_X, mile_y(float(miles)) - LINE_HEIGHT / 2.0).round()
-		_stop_labels[i].size = Vector2(_track.size.x - LABEL_X, LINE_HEIGHT)
+		_stop_labels[i].position = Vector2(LABEL_X, mile_y(float(miles)) - line_px / 2.0 + words_y).round()
+		_stop_labels[i].size = Vector2(_track.size.x - LABEL_X, line_px)
 	for act: int in _act_labels.size():
 		var span: Vector2 = _act_span(act)
-		_act_labels[act].position = Vector2(0.0, (span.x + span.y) / 2.0 - LINE_HEIGHT / 2.0).round()
-		_act_labels[act].size = Vector2(ACT_RIGHT_X, LINE_HEIGHT)
+		_act_labels[act].position = Vector2(0.0, (span.x + span.y) / 2.0 - line_px / 2.0 + words_y).round()
+		_act_labels[act].size = Vector2(ACT_RIGHT_X, line_px)
 	# la-ruta-marcada: each fork's names under its stop's label, one a line, indented.
 	for row_at: int in _fork_rows.size():
-		var y: float = mile_y(float(Journey.mile_at(_fork_stops[row_at]))) + LINE_HEIGHT / 2.0
+		var y: float = mile_y(float(Journey.mile_at(_fork_stops[row_at]))) + line_px / 2.0 + words_y
 		for label: Label in _fork_rows[row_at]:
 			label.position = Vector2(LABEL_X + FORK_INDENT_X, y).round()
-			label.size = Vector2(_track.size.x - LABEL_X - FORK_INDENT_X, LINE_HEIGHT)
-			y += LINE_HEIGHT
+			label.size = Vector2(_track.size.x - LABEL_X - FORK_INDENT_X, line_px)
+			y += line_px
 	_track.queue_redraw()
 
 

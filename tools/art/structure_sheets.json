@@ -3968,6 +3968,41 @@
       ]
     },
     {
+      "out": "structures/cama_tapa.png",
+      "frame": [
+        44,
+        40
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cama_tapa.png",
+            "rect": [
+              0,
+              0,
+              44,
+              40
+            ]
+          }
+        ]
+      ],
+      "loose": [
+        {
+          "rows": [
+            0,
+            39
+          ],
+          "colours": [
+            "#8be8e0",
+            "#37946e",
+            "#62d5d8",
+            "#ffffff",
+            "#cbdbfc"
+          ]
+        }
+      ]
+    },
+    {
       "out": "structures/escondite.png",
       "frame": [
         80,

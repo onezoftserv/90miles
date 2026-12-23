@@ -15,6 +15,8 @@ const PATH: String = "res://resources/shore_jobs_tuning.tres"
 ## Drinks and meals the party should carry for each player.
 @export var drinks_each: int
 @export var meals_each: int
+## The thirst something must give, once it has taken back what it takes, to count as a drink.
+@export var drink_gain: float
 ## The raft is ready: a teammate farther from it than this is still busy.
 @export var by_the_raft_tiles: float
 ## Nobody is told to play with somebody farther than this.

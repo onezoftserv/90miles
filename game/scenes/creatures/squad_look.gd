@@ -109,7 +109,9 @@ func step(delta: float) -> void:
 			dinghy_px = creature.global_position.lerp(landing, clampf(creature.dinghy_t, 0.0, 1.0))
 		_draw_dinghy(creature, out, delta)
 		_speak(creature)
-	queue_redraw()
+	# telefono-humilde: only a soldier has anything drawn here.
+	if _soldier:
+		queue_redraw()
 
 
 ## The top of a drawn soldier over its feet, where a call window's tail points (art-guardacostas D6): the

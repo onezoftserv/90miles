@@ -1,9 +1,10 @@
 class_name BalseroMate
 extends Node2D
 ## los-otros-balseros (art-pass "The other balseros' look"): one of a group of other balseros besides
-## the one who talks, a child of that one's NpcBody on every peer. Drawing only: it has no talk point,
-## no collision and no place in the players' group. The host says when it walks and along what path
-## (BalserosKeeper.walk); each peer walks it alone, so nothing is synced while it goes. What its body does
+## the one who talks, a child of that one's NpcBody on every peer. It has no talk point of its own, no
+## collision and no place in the players' group, but the camp's talk answers where it stands while it is home
+## (TalkPoint), on the host too: its position is not only drawing. The host says when it walks and along what
+## path (BalserosKeeper.walk); each peer walks it alone, so nothing is synced while it goes. What its body does
 ## with itself is PersonLife's (la-gente-tambien): the people of a set piece are the same figures.
 
 ## con-quien-hablas: the trees open round one of them as round any person (GrowthView.GROUPS names it).
@@ -19,6 +20,8 @@ const CARRY_LOW_FRAMES: Array[int] = [0, 3]
 ## Set down, it falls this far in this long.
 const DROP_PX: float = 8.0
 const DROP_S: float = 0.15
+## con-algo-en-la-mano: this near its place it is there.
+const HOME_PX: float = 2.0
 const FIGURE_OFFSET: Vector2 = Vector2(-16.0, -27.0)
 
 ## Its look id.
@@ -35,6 +38,8 @@ var doing: StringName = &""
 var sink_px: float = 0.0
 var keeps: bool = false
 var gone_s: float = 0.0
+# con-algo-en-la-mano: its place in the camp, in its parent's space.
+var _home: Vector2 = Vector2.ZERO
 # The walk under way, in its parent's space, the next point of it and its speed.
 var _path: PackedVector2Array = PackedVector2Array()
 var _next: int = 0
@@ -50,6 +55,7 @@ func setup(of_look: StringName, index: int, at: Vector2) -> void:
 	look_id = of_look
 	name = NAME_FORMAT % index
 	position = at
+	_home = at
 	var shadow := SHADOW.instantiate() as DropShadow
 	shadow.position = PersonLife.SHADOW
 	add_child(shadow)
@@ -72,8 +78,20 @@ func setup(of_look: StringName, index: int, at: Vector2) -> void:
 		life.draw_on(sprite)
 
 
+## con-algo-en-la-mano: whether it stands in its own place in the camp.
+func is_home() -> bool:
+	return position.distance_to(_home) < HOME_PX
+
+
 func is_walking() -> bool:
 	return _next < _path.size()
+
+
+## con-algo-en-la-mano: where it is and what is left of its walk, in its parent's space.
+func way_left() -> PackedVector2Array:
+	var way: PackedVector2Array = _path.slice(_next)
+	way.insert(0, position)
+	return way
 
 
 ## Walks along `path` (its parent's space) at `tiles_s`, with `icon` in its hands (null: nothing).

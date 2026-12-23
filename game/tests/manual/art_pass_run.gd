@@ -22,7 +22,7 @@ const LAUNCH_SIGHT_PATH: String = "res://scripts/stealth/launch_sight.gd"
 const FLOW_TITLE: int = 0
 const FLOW_RUN: int = 3
 const FLOW_CREDITS: int = 7
-## The title's buttons: Jugar solo, Hospedar partida, Unirse, Ajustes, Controles (run-menu), Créditos, Salir.
+## The title's buttons: Jugar a solas, Hospedar partida, Unirse, Ajustes, Controles (run-menu), Créditos, Salir.
 const CREDITS_INDEX: int = 5
 const TILE: float = 16.0
 const BASE_SIZE: Vector2i = Vector2i(640, 360)
@@ -295,7 +295,7 @@ func _credits_visit() -> void:
 	# The title takes focus where the mouse pointer rests over a button (this window opens under it), so the
 	# first button is not always the focused one: the walk down starts from it.
 	if root.gui_get_focus_owner() != buttons[0]:
-		_note("the title opened with focus on button %d (the mouse pointer rests over it); focus put on Jugar solo for the keyboard walk" % buttons.find(root.gui_get_focus_owner()))
+		_note("the title opened with focus on button %d (the mouse pointer rests over it); focus put on Jugar a solas for the keyboard walk" % buttons.find(root.gui_get_focus_owner()))
 		(buttons[0] as Control).grab_focus()
 		await _frames(2)
 	var trail: PackedStringArray = [str(buttons.find(root.gui_get_focus_owner()))]
@@ -319,7 +319,7 @@ func _credits_visit() -> void:
 	await _frames(6)
 	title = shell.get("screen")
 	_check("Esc returns to the title", shell.get("flow") == FLOW_TITLE and title != null)
-	_check("Jugar solo has focus again", title != null and root.gui_get_focus_owner() == (title.call("buttons") as Array)[0], str(root.gui_get_focus_owner()))
+	_check("Jugar a solas has focus again", title != null and root.gui_get_focus_owner() == (title.call("buttons") as Array)[0], str(root.gui_get_focus_owner()))
 
 
 func _wait_run(timeout_s: float) -> bool:
@@ -790,7 +790,7 @@ func _check_shore_view(where: String) -> void:
 func _solo() -> void:
 	await _credits_visit()
 	await _tap(&"ui_accept")
-	if not _check("Jugar solo entered the run with a body and the HUD", await _wait_run(10.0)):
+	if not _check("Jugar a solas entered the run with a body and the HUD", await _wait_run(10.0)):
 		return
 	_check("solo is offline (no port opened)", session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
 	_check("the run starts on the sandbar", (island.get("layout") as Object).get("id") == &"sandbar")
@@ -2027,6 +2027,12 @@ func _two_gulls_fled(fled: Dictionary) -> bool:
 const TAG_ITEMS: Dictionary[int, StringName] = {13: &"dry_grass"}
 
 
+# Host: puts a stick in `target`'s empty bag: at the bench a build nobody can begin is refused (con-algo-en-la-mano).
+func _give_a_stick(target: Node) -> void:
+	if int(target.get("inventory").call("count_id", &"driftwood")) == 0:
+		_hooked("a stick in A's inventory (%d fit): the bench begins no build with nothing for it in the bag" % int(target.get("inventory").call("add", &"driftwood", 1)))
+
+
 # Host: tops up `target`'s inventory (a client's, which only the host may change) with what `recipe`
 # still needs from what the player holds.
 func _feed(target: Node, recipe: Object, why: String) -> void:
@@ -2177,6 +2183,7 @@ func _host_route() -> void:
 	_check("host: A's climb put a coconut in A's inventory here and took one off the nest palm", _nest_coconuts(nest_palms) == coconuts_before - 1, "nest coconuts %d -> %d" % [coconuts_before, _nest_coconuts(nest_palms)])
 	# 4. The fire at the bench, then put out.
 	_set_day("the fire")
+	_give_a_stick(a_body)
 	if not await _wait_for("A's fire site (placed at the bench)", func() -> bool: return _site(&"fire") != null, 300.0):
 		return
 	_feed(a_body, _site(&"fire").get("recipe"), "A's inventory topped up for the fire (the host owns it)")
@@ -2189,6 +2196,7 @@ func _host_route() -> void:
 	_check("host: A's held E put the fire out here (embers, off the lit fires)", not bool(fire.get("lit")) and not fire.is_in_group(&"lit_fires"), "lit %s" % fire.get("lit"))
 	# 5. The rain catcher: a squall fills it, A takes the cup.
 	_set_day("the rain catcher")
+	_give_a_stick(a_body)
 	if not await _wait_for("A's rain-catcher site", func() -> bool: return _site(&"rain_catcher") != null, 300.0):
 		return
 	_feed(a_body, _site(&"rain_catcher").get("recipe"), "A's inventory topped up for the rain catcher")
@@ -2276,7 +2284,7 @@ func _host_route() -> void:
 			_check("host: the deck at %.0f shows worn" % HOST_RAFT_INTEGRITY, String(crossing.get_node(^"Deck").get("frame_name")) == "worn")
 	# 8. The arrival (dropped-teammate-state): once the crossing has ended and B has left for good, B's
 	# dropped body alone holds the landing, for at most 30 s; meanwhile the host's row for B reads
-	# "Desconectado".
+	# "Sin conexión".
 	var held: Dictionary = {"crossed": -1.0, "b_left": -1.0, "words": {}}
 	var landing_watch: Callable = func() -> bool:
 		var now: float = Time.get_ticks_msec() / 1000.0
@@ -2295,7 +2303,7 @@ func _host_route() -> void:
 		var held_from: float = maxf(float(held["crossed"]), float(held["b_left"]))
 		var words: Array = (held["words"] as Dictionary).keys()
 		_check("host: B left for good and its dropped body held the landing at most 30 s (dropped-teammate-state)", float(held["b_left"]) >= 0.0 and landed_at - held_from <= 35.0, "%.1f s after the later of the crossing's end and B's leave" % [landed_at - held_from])
-		_check("host: while B was away, the host's row for B read 'Desconectado'", words == ["Desconectado"], "words %s" % [words])
+		_check("host: while B was away, the host's row for B read 'Sin conexión'", words == ["Sin conexión"], "words %s" % [words])
 	await _frames(30)
 	island = shell.get("island")
 	_build_land()
@@ -2523,6 +2531,8 @@ func _client_palm() -> bool:
 
 
 func _client_fire() -> bool:
+	if not await _wait_for("a stick to begin with (the host gives it)", func() -> bool: return _count(&"driftwood") >= 1, 120.0):
+		return false
 	if not await _choose_at_bench("Fogata"):
 		return false
 	if not await _wait_for("the fire site from the host's spawner", func() -> bool: return _site(&"fire") != null, 10.0):
@@ -2548,6 +2558,8 @@ func _client_fire() -> bool:
 
 
 func _client_catcher() -> bool:
+	if not await _wait_for("a stick to begin with (the host gives it)", func() -> bool: return _count(&"driftwood") >= 1, 120.0):
+		return false
 	if not await _choose_at_bench("Recogedor de lluvia"):
 		return false
 	if not await _wait_for("the rain-catcher site from the host's spawner", func() -> bool: return _site(&"rain_catcher") != null, 10.0):
@@ -2621,7 +2633,7 @@ func _client_cross(me: int) -> bool:
 	_check("client: A rides the host's crossing, aboard", (crossing.call("peers") as Array).has(me) and int(crossing.call("rider_state", me)) == ABOARD, "peers %s, state %s" % [crossing.call("peers"), crossing.call("rider_state", me)])
 	await _check_crossing_view(crossing, "riding it", me)
 	await _check_hazard_looks(crossing)
-	# dropped-teammate-state: while B is away, A's row for B reads "Desconectado", never "Caído".
+	# dropped-teammate-state: while B is away, A's row for B reads "Sin conexión", never "Cayó".
 	var words: Dictionary = {}
 	var landing_watch: Callable = func() -> bool:
 		var b_now: int = _peer_named("B")
@@ -2629,8 +2641,8 @@ func _client_cross(me: int) -> bool:
 			words[_row_word(_name_of(b_now))] = true
 		return _on_coast_cay()
 	var landed: bool = await _wait_for("the party to land on the coast cay (A's island changes)", landing_watch, 420.0)
-	if _peer_named("B") != 0 or words.has("Desconectado"):
-		_check("client: A's row for B read 'Desconectado' while B was away, never 'Caído'", words.has("Desconectado") and not words.has("Caído"), "words %s" % [words.keys()])
+	if _peer_named("B") != 0 or words.has("Sin conexión"):
+		_check("client: A's row for B read 'Sin conexión' while B was away, never 'Cayó'", words.has("Sin conexión") and not words.has("Cayó"), "words %s" % [words.keys()])
 	return landed
 
 

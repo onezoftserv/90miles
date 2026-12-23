@@ -10,7 +10,7 @@ extends Control
 ## cada-oficio-su-lugar: each one stands in the list with a tool of its trade, and its words beside the
 ## place it comes from, with the player's own figure in it; what it carries and what only it makes show as
 ## their pictures too. The window keeps the height of its longest oficio, so it never jumps.
-## oficio-cierto: it opens over Ajustes, over the title before a solo run ("Jugar solo" asks it
+## oficio-cierto: it opens over Ajustes, over the title before a solo run ("Jugar a solas" asks it
 ## first, with START_HEADING) and over the lobby.
 
 ## The window is done: the settings are saved (when a background was picked) and it can go.
@@ -35,7 +35,7 @@ const MANIA: String = "Manía: %s"
 const CHOSEN_MARK: String = "%s  ✓"
 const LIST_COMMA: String = ", "
 ## el-recomendado: a background that opens once a run has landed, while it is still closed.
-const LOCKED_MARK: String = "%s  (cerrado)"
+const LOCKED_MARK: String = "%s  ({cerrado|cerrada})"
 const LOCKED_LINE: String = "Cerrado. Se abre cuando una travesía tuya llegue al otro lado."
 ## antes-de-zarpar: what the profile knows of the focused oficio's landings, once any run has landed.
 ## cada-oficio-cumple: of the runs, because a player who died on the way counts theirs when the party lands.
@@ -52,6 +52,9 @@ const PANEL_WIDTH: float = 480.0
 const LIST_GAP: float = 10.0
 
 var settings: GameSettings
+## mijo-y-mija: the look slot of whoever is asked: their own look stands in the place shown.
+var seat: int = 0
+var _her: bool = Habla.woman
 ## The background ids on show, top to bottom.
 var ids: Array[StringName] = []
 ## el-recomendado: the install's profile (beside the settings file), read when the list is shown.
@@ -93,7 +96,7 @@ static func background_ids(catalog: ContentCatalog) -> Array[StringName]:
 		var second := catalog.get_entry(CONTENT_TYPE, b) as BackgroundData
 		if first.needs_win != second.needs_win:
 			return second.needs_win
-		return first.name_es.naturalnocasecmp_to(second.name_es) < 0)
+		return Habla.said(first.name_es, false).naturalnocasecmp_to(Habla.said(second.name_es, false)) < 0)
 	return found
 
 
@@ -140,9 +143,11 @@ func _ready() -> void:
 	back_button.pressed.connect(close)
 
 
-## Shows the backgrounds, the one `source` keeps marked and focused.
-func ask(source: GameSettings) -> void:
+## Shows the backgrounds, the one `source` keeps marked and focused, to whoever sits in look slot `slot`.
+func ask(source: GameSettings, slot: int = 0) -> void:
 	settings = source
+	seat = clampi(slot, 0, NetPeers.MAX_PLAYERS - 1)
+	_her = Pinta.is_woman(settings.pinta if settings != null else "", seat)
 	heading.text = heading_text
 	perfil = Perfil.load_from(Perfil.path_beside(source.path)) if source != null else null
 	# With no settings (a title on its own), the fresh install's background is the one marked.
@@ -156,9 +161,9 @@ func ask(source: GameSettings) -> void:
 	for id: StringName in ids:
 		var data := GameState.content.get_entry(CONTENT_TYPE, id) as BackgroundData
 		var button := Button.new()
-		button.text = CHOSEN_MARK % Habla.field(data, "name") if id == saved else Habla.field(data, "name")
+		button.text = CHOSEN_MARK % Habla.field(data, "name", _her) if id == saved else Habla.field(data, "name", _her)
 		if is_locked(id):
-			button.text = Habla.t(LOCKED_MARK) % Habla.field(data, "name")
+			button.text = Habla.t(LOCKED_MARK, _her) % Habla.field(data, "name", _her)
 			button.theme_type_variation = RecuerdosScreen.LOCKED_LOOK
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon = data.icon
@@ -231,7 +236,7 @@ func describe(id: StringName) -> void:
 	if data == null:
 		return
 	var shut: bool = is_locked(id)
-	place.show_place(data.portrait, settings.pinta if settings != null else "", shut)
+	place.show_place(data.portrait, settings.pinta if settings != null else "", shut, seat)
 	var lines: Dictionary[Label, String] = lines_of(id)
 	for label: Label in lines:
 		label.text = lines[label]
@@ -249,11 +254,11 @@ func lines_of(id: StringName) -> Dictionary[Label, String]:
 	if is_locked(id):
 		return {description: LOCKED_LINE, skill: "", knows: "", kit: "", mania: "", landings: ""}
 	return {
-		description: Habla.field(data, "description"),
-		skill: Habla.field(data, "skill_summary"),
+		description: Habla.field(data, "description", _her),
+		skill: Habla.field(data, "skill_summary", _her),
 		knows: knows_line(GameState.content, id),
 		kit: kit_line(GameState.content, id),
-		mania: Habla.t(MANIA) % Habla.field(data, "mania") if not Habla.field(data, "mania").is_empty() else "",
+		mania: Habla.t(MANIA) % Habla.field(data, "mania", _her) if not Habla.field(data, "mania", _her).is_empty() else "",
 		landings: landings_line(id),
 	}
 
@@ -343,7 +348,7 @@ func _height_in(room: float) -> float:
 # con-los-dedos: a mouse reads an oficio by passing over it and a finger only by pressing it, so on a
 # phone the first tap shows it and the second picks it.
 func _on_pressed(id: StringName) -> void:
-	if TouchNames.on and _touched != id:
+	if TouchNames.glass() and _touched != id:
 		_touched = id
 		describe(id)
 		heading.text = heading_text if is_locked(id) else Habla.t(AGAIN_HEADING)

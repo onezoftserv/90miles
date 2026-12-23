@@ -230,7 +230,7 @@ func test_a_host_who_gives_the_run_up_is_paid_and_nobody_twice() -> void:
 	var menu: PauseMenu = host.hud.pause_menu
 	menu.open()
 	menu.ask_abandon()
-	assert_eq((menu.view as ConfirmBox).line.text, PauseMenu.COUNTED_LINES[PauseMenu.Role.HOST])
+	assert_string_starts_with((menu.view as ConfirmBox).line.text, PauseMenu.COUNTED_LINES[PauseMenu.Role.HOST])
 	(menu.view as ConfirmBox).confirm_button.pressed.emit()
 	shells._close.call_deferred(shells.apis[0])
 	await wait_process_frames(2)

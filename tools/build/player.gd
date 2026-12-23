@@ -78,9 +78,9 @@ func _first(shell: GameShell) -> void:
 		await _key(KEY_NONE, letter.unicode_at(0))
 	await _key(KEY_ENTER)
 	_say(shell.settings.player_name == NAME, "the name is kept (%s)" % shell.settings.player_name)
-	# "Jugar solo", then the oficio that has the focus.
+	# "Jugar a solas", then the oficio that has the focus.
 	await _key(KEY_ENTER)
-	_say(title.oficio_screen != null, "Jugar solo asks the oficio")
+	_say(title.oficio_screen != null, "Jugar a solas asks the oficio")
 	await _key(KEY_ENTER)
 	var in_run: Callable = func() -> bool: return shell.flow == GameShell.Flow.RUN and shell.session != null and shell.session.body(shell.session.multiplayer.get_unique_id()) != null
 	if not await _until(in_run):
@@ -107,7 +107,7 @@ func _second(shell: GameShell) -> void:
 	_say(kept.player_name == NAME, "the name is still %s" % kept.player_name)
 	_say(kept.volume == 3 and kept.language == "en" and kept.text_size == Letra.Size.LARGE, "the settings are the ones left")
 	_say((shell.screen as TitleScreen).name_prompt == null, "the name is asked once")
-	_say(tr("Jugar solo") != "Jugar solo", "the English is in the program (%s)" % tr("Jugar solo"))
+	_say(tr("Jugar a solas") != "Jugar a solas", "the English is in the program (%s)" % tr("Jugar a solas"))
 
 
 # Never comes back while the run goes on: check.py kills the program in the middle of a save. Each

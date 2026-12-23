@@ -2188,7 +2188,7 @@ min_interval_s = 0.1
 fade_s = 1.0
 generated = true
 caption_es = "Se desbarata"
-caption_en = "Raft breaks up"
+caption_en = "It breaks up"
 rumble = Vector2(0.5, 1.0)
 rumble_s = 0.5
 
@@ -2901,8 +2901,8 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
-caption_es = "'Tá asao"
-caption_en = "Roast is done"
+caption_es = "Ya 'tá listo"
+caption_en = "It's ready"
 
 [sub_resource type="Resource" id="Resource_sizzle_on"]
 script = ExtResource("2_data")
@@ -3745,8 +3745,8 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
-caption_es = "Se van a dormir"
-caption_en = "Crabs retreat"
+caption_es = "Se acabó el lío"
+caption_en = "Raid is over"
 
 [sub_resource type="Resource" id="Resource_night_near"]
 script = ExtResource("2_data")
@@ -4325,8 +4325,8 @@ pitch_spread = 0.0
 min_interval_s = 2.0
 fade_s = 1.0
 generated = true
-caption_es = "Te perdieron"
-caption_en = "Lost them"
+caption_es = "Nos perdieron"
+caption_en = "They lost us"
 
 [sub_resource type="Resource" id="Resource_hidden"]
 script = ExtResource("2_data")
@@ -5260,8 +5260,8 @@ pitch_spread = 0.04
 min_interval_s = 2.0
 fade_s = 1.0
 generated = true
-caption_es = "Se pasó"
-caption_en = "Gone off"
+caption_es = "Una mosca"
+caption_en = "A fly"
 
 [sub_resource type="Resource" id="Resource_rack_ready"]
 script = ExtResource("2_data")
@@ -5328,8 +5328,8 @@ pitch_spread = 0.02
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
-caption_es = "Se lo llevan"
-caption_en = "Rowed away"
+caption_es = "Se llevan gente"
+caption_en = "Taken by boat"
 
 [sub_resource type="Resource" id="Resource_bat_crack"]
 script = ExtResource("2_data")

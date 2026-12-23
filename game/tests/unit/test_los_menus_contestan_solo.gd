@@ -239,6 +239,13 @@ func test_a_volume_is_heard_by_what_it_turns() -> void:
 	sound.step(TUNING.voices_part, -1)
 	assert_eq(_said(), [HabladeraTuning.standard().player_sound(0)] as Array[StringName], "the player's own voice")
 	assert_almost_eq(ear.pitch, HabladeraTuning.standard().player_pitch(0), 0.001, "as high as they talk")
+	# mijo-y-mija: a woman in the same seat tries her own.
+	shell.settings.pinta = "body_woman:0:hair_6"
+	shell.apply_own_look()
+	sound.step(TUNING.voices_part, -1)
+	assert_eq(_said(), [HabladeraTuning.standard().player_sound(0)] as Array[StringName])
+	assert_almost_eq(ear.pitch, HablaVoice.of_player(0, true).pitch, 0.001, "as high as she talks")
+	assert_gt(HablaVoice.of_player(0, true).pitch, HablaVoice.of_player(0, false).pitch)
 	sound.step(&"music", -1)
 	assert_eq(_said(), NONE, "the title's tune is playing: it is the sample")
 	get_tree().paused = true
@@ -363,6 +370,12 @@ func test_a_friend_in_a_new_shirt_says_a_syllable() -> void:
 	assert_eq(_said(), [HablaVoice.of_player(1).id] as Array[StringName])
 	now_s += TUNING.look_after_s / 2.0
 	assert_eq(_said(), [HablaVoice.of_player(2).id] as Array[StringName])
+	# mijo-y-mija: who becomes a woman says it as one.
+	lobby.show_roster(three, 1, {1: [0, ""], 5: [1, "2.0.0.0"], 7: [2, "body_woman:0:hair_6"]} as Dictionary[int, Array])
+	_said()
+	now_s += TUNING.look_after_s
+	assert_eq(_said(), [HablaVoice.of_player(2).id] as Array[StringName])
+	assert_almost_eq(ear.pitch, HablaVoice.of_player(2, true).pitch, 0.001)
 
 
 # --- the run that stops -------------------------------------------------------------------------

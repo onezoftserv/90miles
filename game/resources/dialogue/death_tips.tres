@@ -104,7 +104,7 @@ text_en = "Set off with two loose pieces of driftwood in your bag, not tied up i
 script = ExtResource("3_dl")
 id = &"tip_drowning_4"
 speaker_id = &"narrator"
-text_es = "Cuando griten la turbonada, amárrate: al que 'tá suelto lo tira pa'l agua."
+text_es = "Cuando griten la turbonada, amárrate, o acabas nadando."
 text_en = "When the squall is called, tie yourself down: it throws whoever is loose into the water."
 
 [sub_resource type="Resource" id="Line_tip_drowning_5"]
@@ -197,8 +197,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_rotten_1")])
 script = ExtResource("3_dl")
 id = &"tip_poison_1"
 speaker_id = &"narrator"
-text_es = "La manzanita verde es manzanillo: ni probarla. Y con marea roja, ni pescado ni cobo."
-text_en = "The little green apple is manchineel: don't even taste it. And in a red tide, no fish and no conch."
+text_es = "La manzanita verde es manzanillo: ni probarla. Y con marea roja, ni pescao, ni ostiones, ni cobo, ni langosta."
+text_en = "The little green apple is manchineel: don't even taste it. And in a red tide, no fish, oysters, conch or lobster."
 
 [sub_resource type="Resource" id="State_poison"]
 script = ExtResource("2_ds")

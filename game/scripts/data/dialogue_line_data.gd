@@ -25,8 +25,14 @@ extends DataPart
 
 
 ## las-malas-palabras: the line in `locale` ("en" falls back to Spanish when the English is empty),
-## its clean variant when this install asked for soft speech (Habla.soft) or `soft` is true.
-func text_in(locale: String = Habla.locale, soft: bool = false) -> String:
+## its clean variant when this install asked for soft speech (Habla.soft) or `soft` is true. mijo-y-mija: as it
+## is said to or about a woman (`her`) or a man: this install's own player unless told.
+func text_in(locale: String = Habla.locale, soft: bool = false, her: bool = Habla.woman) -> String:
+	return Habla.said(raw_in(locale, soft), her)
+
+
+## mijo-y-mija: the same with its marks as they are written, for a text that is read later.
+func raw_in(locale: String, soft: bool = false) -> String:
 	var english: bool = locale.begins_with("en") and not text_en.is_empty()
 	var normal: String = text_en if english else text_es
 	var clean: String = text_en_soft if english else text_es_soft

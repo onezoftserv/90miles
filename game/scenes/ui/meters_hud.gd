@@ -139,6 +139,9 @@ func bind(meters: SurvivalMeters) -> void:
 		for bar: MeterBar in bars():
 			bar.show_trend(MeterTrend.Mark.NONE)
 		return
+	var whose := meters.get_parent() as PlayerBody
+	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row, _stung_row, _poisoned_row, _burnt_row]:
+		row.say_of(whose.is_woman() if whose != null else Habla.woman)
 	for bar: MeterBar in bars():
 		_trends[bar.meter] = MeterTrend.for_meter(bar.meter, meters.tuning)
 		bar.show_trend(MeterTrend.Mark.NONE)

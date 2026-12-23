@@ -68,6 +68,7 @@ func bind(run_hud: RunHud, run_session: CoopSession) -> void:
 ## Slides the bars and eases the camera `delta` seconds on.
 func tick(delta: float) -> void:
 	var goal: float = 1.0 if staged else 0.0
+	var was_in: float = bars_in
 	bars_in = move_toward(bars_in, goal, delta / SLIDE_S)
 	if _frame_t < 1.0:
 		_frame_t = minf(1.0, _frame_t + delta / FRAME_S)
@@ -78,7 +79,8 @@ func tick(delta: float) -> void:
 	if camera != null and (staged or _easing):
 		camera.offset = _frame_from.lerp(frame_target, _ease(_frame_t))
 	_easing = _frame_t < 1.0
-	queue_redraw()
+	if bars_in != was_in:
+		queue_redraw()
 
 
 ## The bars' rects in HUD pixels as they are drawn now. de-una-pantalla-a-otra: they come in fast and

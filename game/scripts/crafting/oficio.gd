@@ -124,7 +124,7 @@ static func quick_line(player: PlayerBody, slot: int, locale: String) -> String:
 	var voice := voice_of(player)
 	if voice.is_empty() or GameState.content == null:
 		return ""
-	return QuickChatPhrases.from_dialogue(GameState.content.get_entry(QuickChatPhrases.CONTENT_TYPE, voice) as DialogueData).text(slot, locale)
+	return QuickChatPhrases.from_dialogue(GameState.content.get_entry(QuickChatPhrases.CONTENT_TYPE, voice) as DialogueData).text(slot, locale, player.is_woman())
 
 
 ## A peer that is neither the host nor the owner, from the host (the session checked the sender):

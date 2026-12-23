@@ -10,6 +10,7 @@ script = ExtResource("1_tuning")
 piece_id = &"patrol_plane"
 flag = &"avioneta_aviso"
 met_flag = &"avioneta_vino"
+box_flag = &"avioneta_caja"
 after_landing_s = Vector2(20, 45)
 phases = Array[int]([1])
 speed_tiles_s = 9.0

@@ -256,7 +256,7 @@ func _announce(started: SaborSong) -> void:
 	var session := CoopSession.of(body) if body != null and body.is_inside_tree() else null
 	if session == null or started == null or not body.is_visible_in_tree():
 		return
-	var bubble := session.show_bubble(body, started.call_for(CoopSession.locale_of(session)), null, tuning.call_show_s)
+	var bubble := session.show_bubble(body, started.call_for(CoopSession.locale_of(session), body.is_woman()), null, tuning.call_show_s)
 	if bubble != null and bubble.label != null and tuning.call_wrap_px > 0.0:
 		bubble.fit(tuning.call_wrap_px)
 

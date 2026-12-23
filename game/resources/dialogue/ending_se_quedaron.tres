@@ -54,7 +54,7 @@ slot = &"credits"
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_letter"
 speaker_id = &"narrator"
-text_es = "La próxima botella que pase pa'l sur lleva un papel adentro: «'Toy vivo. No es allá, pero tampoco es aquello»."
+text_es = "La próxima botella que pase pa'l sur lleva un papel adentro: «'Toy {vivo|viva}. No es allá, pero tampoco es aquello»."
 text_en = "The next bottle that drifts south carries a note inside: \"I'm alive. It isn't over there, but it isn't back there either.\""
 
 [sub_resource type="Resource" id="Line_loss_line"]
@@ -78,8 +78,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_loss_line")])
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_hint"
 speaker_id = &"narrator"
-text_es = "En el cayo de la tormenta hay una silla vacía. Espera a que pase el ciclón y duerme en esa casa."
-text_en = "On the storm cay there's an empty chair. Wait out the hurricane and sleep in that house."
+text_es = "En el cayo de la tormenta hay una silla vacía. Cuando pase el ciclón, duerme un día entero en esa casa."
+text_en = "On the storm cay there's an empty chair. After the hurricane, sleep a whole day in that house."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")

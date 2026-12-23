@@ -128,7 +128,7 @@ func test_solo_lands_and_sees_the_phone_at_the_end_of_their_walk() -> void:
 	var scene_size: int = summary.summary.ending_pages.size()
 	assert_eq(card.scene_count, scene_size, "the scene is the caption's")
 	assert_true(card.in_scene())
-	assert_eq(card.caption_texts()[0], "Solo.", "under its title")
+	assert_eq(card.caption_texts()[0], "Sola.", "under its title, a woman's in this look")
 	for index: int in scene_size:
 		_press(card)
 	assert_false(card.in_scene(), "then the libreta goes on the card")
@@ -251,5 +251,5 @@ func test_solo_returned_crouches_on_the_cutters_deck() -> void:
 	card.advance(600.0)
 	await wait_process_frames(2)
 	assert_null(summary.ending, "the scene was the whole card")
-	assert_eq(summary.heading.text, SummaryScreen.RETURNED_HEADING)
+	assert_eq(summary.heading.text, Habla.t(SummaryScreen.RETURNED_HEADING))
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")

@@ -42,6 +42,8 @@ const SHADOW: PackedScene = preload("res://scenes/art/shadow.tscn")
 var target: Vector2 = Vector2.ZERO
 ## Its player's place in the party (PlayerBody.look_slot): whose voice it has (HablaVoice).
 var look_slot: int = 0
+## mijo-y-mija: its player is a woman (PlayerBody.is_woman).
+var woman: bool = false
 var item_id: StringName = &""
 var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
 var camera: Camera2D = null

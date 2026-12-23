@@ -95,7 +95,7 @@ class BoatsTest(unittest.TestCase):
         told = {}
         for recipe in ("creature_sheets.json", "structure_sheets.json"):
             for entry in json.loads((HERE / recipe).read_text(encoding="utf-8"))["sheets"]:
-                if "loose" in entry and not entry.get("out", "").startswith("structures/net_over"):  # a thrown net: trastos.py
+                if "loose" in entry and not entry.get("out", "").startswith(("structures/net_over", "structures/cama_tapa")):  # trastos.py
                     told[entry["out"][:-4] if "out" in entry else "creatures/" + entry["id"]] = entry["loose"]
         self.assertEqual(told, {path: [{"rows": [a, b], "colours": [KEYS[k] for k in keys]} for a, b, keys in parts] for path, parts in boats.LOOSE.items()})
         for path in boats.LOOSE:

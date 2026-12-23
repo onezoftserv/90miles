@@ -9,7 +9,7 @@ Everything else held: held keys are let go, solo runs stop, co-op ones go on on 
 
 ## What Changes
 
-- **A solo run that is there while another window has the focus begins stopped on its menu.** Co-op runs never stop, as before.
+- **A solo run that is there after its player has gone to another window begins stopped on its menu.** Co-op runs never stop, as before.
 - **A drawn player that never entered the scene frees all it made.**
 
 ## Capabilities

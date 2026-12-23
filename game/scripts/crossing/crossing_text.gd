@@ -25,6 +25,14 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## la-jefa-avisa: the tiger's pass, by side, in place of a fin's line.
 @export var boss_west: PackedStringArray
 @export var boss_east: PackedStringArray
+## cada-tabla-su-aleta: the same on a board of one's own, where the shark is shooed without a step, and what is read of
+## one that circles somebody else's.
+@export var fin_board_west: PackedStringArray
+@export var fin_board_east: PackedStringArray
+@export var boss_board_west: PackedStringArray
+@export var boss_board_east: PackedStringArray
+@export var fin_board_other: PackedStringArray
+@export var boss_board_other: PackedStringArray
 ## lo-que-dice-la-mar: the same fins to a rider in the water, who cannot shoo: with their vessel afloat
 ## beside them, and with nothing left to climb on.
 @export var fin_swim_west: PackedStringArray
@@ -105,8 +113,7 @@ static func standard() -> CrossingText:
 	return load(STANDARD_PATH) as CrossingText
 
 
-## `pair` in `locale`: the Spanish line, or the English one for "en".
+## `pair` in `locale`: the Spanish line, or the English one for "en". mijo-y-mija: as it is said to this
+## install's own player.
 static func pick(pair: PackedStringArray, locale: String) -> String:
-	if pair.is_empty():
-		return ""
-	return pair[1] if locale == "en" and pair.size() > 1 else pair[0]
+	return Habla.of_pair(pair, locale)

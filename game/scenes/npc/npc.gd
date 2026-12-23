@@ -21,6 +21,19 @@ var life: PersonLife = null
 @onready var sprite: Sprite2D = get_node_or_null(^"Sprite") as Sprite2D
 
 
+## con-algo-en-la-mano: how far `from` (global) is from whoever stands at `speaker`: from the nearest of a group's
+## people, else from `speaker` itself.
+static func gap(speaker: Node2D, from: Vector2) -> float:
+	var npc := speaker as NpcBody
+	return npc.interactable.distance_from(from) if npc != null else from.distance_to(speaker.global_position)
+
+
+## con-algo-en-la-mano: where the one of them nearest `player` stands, in the session's coordinates: what does not
+## fit in the bag is left there, by whoever they are talking to.
+func hands_over_at(player: Node2D) -> Vector2:
+	return transform * to_local(interactable.spot_for(player.global_position))
+
+
 ## The figure NPC `npc` is drawn as in the world and in the talk panel: its own portrait when its
 ## data has one, else its look's standing frame.
 static func portrait_of(npc: NpcData) -> Texture2D:

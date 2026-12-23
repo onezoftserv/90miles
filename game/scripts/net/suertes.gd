@@ -234,7 +234,7 @@ func _end(game: Game) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func show_dare(peer_id: int, other: int) -> void:
-	_say(peer_id, SuertesTuning.pair(tuning.dare, _locale()))
+	_say(peer_id, SuertesTuning.pair(tuning.dare, _locale(), session.is_woman(peer_id)))
 	told.emit(Moment.DARE, peer_id, other)
 	if other == multiplayer.get_unique_id():
 		dared_by = peer_id
@@ -259,8 +259,8 @@ func show_round(one: int, other: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func show_hands(one: int, other: int, hand: int, other_hand: int) -> void:
-	_say(one, SuertesTuning.pick(tuning.hands_es, tuning.hands_en, hand, _locale()))
-	_say(other, SuertesTuning.pick(tuning.hands_es, tuning.hands_en, other_hand, _locale()))
+	_say(one, SuertesTuning.pick(tuning.hands_es, tuning.hands_en, hand, _locale(), session.is_woman(one)))
+	_say(other, SuertesTuning.pick(tuning.hands_es, tuning.hands_en, other_hand, _locale(), session.is_woman(other)))
 	hands_shown.emit(one, other, hand, other_hand)
 	told.emit(Moment.HANDS, one, other)
 	if against != 0 and [one, other].has(multiplayer.get_unique_id()):
@@ -270,13 +270,13 @@ func show_hands(one: int, other: int, hand: int, other_hand: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func show_loser(peer_id: int, index: int) -> void:
-	_say(peer_id, SuertesTuning.pick(tuning.lost_es, tuning.lost_en, index, _locale()))
+	_say(peer_id, SuertesTuning.pick(tuning.lost_es, tuning.lost_en, index, _locale(), session.is_woman(peer_id)))
 	told.emit(Moment.LOST, peer_id, _facing.get(peer_id, 0))
 
 
 @rpc("authority", "call_local", "reliable")
 func show_draw(one: int, other: int) -> void:
-	_say(one, SuertesTuning.pair(tuning.drawn, _locale()))
+	_say(one, SuertesTuning.pair(tuning.drawn, _locale(), session.is_woman(one)))
 	told.emit(Moment.DRAW, one, other)
 
 

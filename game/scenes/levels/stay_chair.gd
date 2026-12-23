@@ -171,7 +171,7 @@ func _say(peer: int, stays: bool, left: int) -> void:
 		return
 	var line: Array[String] = line_for(peer, stays, left)
 	if not line[0].is_empty():
-		NoteLabel.show_in(_session, line[0], line[1])
+		NoteLabel.show_read(_session, line[1] if CoopSession.locale_of(_session).begins_with("en") else line[0])
 
 
 # Host: the whole party stays: every peer ends the run here.

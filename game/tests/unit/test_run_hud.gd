@@ -94,7 +94,7 @@ func test_teammate_down() -> void:
 	papo.set_downed(true)
 	hud.refresh()
 	assert_true(hud.teammates_panel.visible)
-	assert_eq(hud.teammate_rows(), ["Papo 0 Caído"] as Array[String])
+	assert_eq(hud.teammate_rows(), ["Papo 0 Cayó"] as Array[String])
 	var tag := papo.get_node_or_null(^"NameTag") as NameTag
 	assert_not_null(tag, "a name tag over the teammate")
 	if tag != null:
@@ -116,9 +116,9 @@ func test_state_words() -> void:
 	var session := _session([7] as Array[int])
 	var papo := session.body(7)
 	assert_eq(RunHud.state_word(papo, false), "")
-	assert_eq(RunHud.state_word(papo, true), "Desconectado")
+	assert_eq(RunHud.state_word(papo, true), "Sin conexión")
 	papo.meters.dead = true
-	assert_eq(RunHud.state_word(papo, false), "Muerto")
+	assert_eq(RunHud.state_word(papo, false), "Murió")
 
 
 func test_co_op_has_the_wheel() -> void:
@@ -151,7 +151,7 @@ func test_a_late_name_reaches_the_tag() -> void:
 	session.roster.erase(7)
 	_hud(session, false)
 	var tag := session.body(7).get_node(^"NameTag") as NameTag
-	assert_eq(tag.label.text, GameSettings.DEFAULT_NAME)
+	assert_eq(tag.label.text, GameSettings.DEFAULT_NAME_HER, "seat 2 is a woman's look (mijo-y-mija)")
 	session.roster[7] = "Papo"
 	session.roster_updated.emit()
 	assert_eq(tag.label.text, "Papo")
@@ -205,8 +205,8 @@ func test_the_list_is_right_anchored_inside_x_502_to_636() -> void:
 	var long := blocks[1]
 	assert_eq(long.name_label.text, "Ñico de la Loma1", "the whole name")
 	assert_true(panel.encloses(long.name_label.get_global_rect()), "the 16-glyph name fits")
-	assert_eq(long.state_label.text, "Desconectado")
-	assert_true(panel.encloses(long.state_label.get_global_rect()), "Desconectado fits")
+	assert_eq(long.state_label.text, "Sin conexión")
+	assert_true(panel.encloses(long.state_label.get_global_rect()), "Sin conexión fits")
 
 
 func test_state_words_take_their_colours() -> void:
@@ -219,13 +219,13 @@ func test_state_words_take_their_colours() -> void:
 	session.body(5).meters.dead = true
 	hud.refresh()
 	var blocks := hud.teammate_blocks()
-	assert_eq(blocks[0].state_label.text, "Muerto")
+	assert_eq(blocks[0].state_label.text, "Murió")
 	assert_eq(blocks[0].state_label.theme_type_variation, &"AlertLabel")
-	assert_eq(blocks[1].state_label.text, "Desconectado")
+	assert_eq(blocks[1].state_label.text, "Sin conexión")
 	assert_true(blocks[1].state_label.get_theme_color(&"font_color").is_equal_approx(TeammateBlock.DROPPED_COLOR))
-	assert_eq(blocks[2].state_label.text, "Caído")
+	assert_eq(blocks[2].state_label.text, "Cayó")
 	assert_eq(blocks[2].state_label.theme_type_variation, &"AlertLabel")
-	assert_eq(hud.teammate_rows(), ["Dayana 100 Muerto", "Maximiliano Pérez 100 Desconectado", "Papo 0 Caído"] as Array[String])
+	assert_eq(hud.teammate_rows(), ["Dayana 100 Murió", "Maximiliano Pérez 100 Sin conexión", "Papo 0 Cayó"] as Array[String])
 
 
 func test_each_block_shows_its_chip_and_health() -> void:

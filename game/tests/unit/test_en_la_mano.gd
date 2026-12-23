@@ -15,7 +15,7 @@ const NEVER_SHOWN: Array[String] = [
 	# The lobby and its invitation: PhoneNet has a phone's own.
 	"Esta computadora no está en ninguna red: nadie podrá unirse.", "esta computadora",
 	"Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego.",
-	"Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede.",
+	"Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede alguien más: hay casas donde no se puede.",
 ]
 
 var settings_path: String = UserTmp.path("test_en_la_mano.cfg")

@@ -315,7 +315,7 @@ func _cheer(peer_id: int) -> void:
 
 ## What tells the batter to swing, with the key drawn as one; a finger has no key.
 func cue_line(locale: String) -> String:
-	var key: String = "" if TouchNames.on else "[%s]" % InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, locale)
+	var key: String = "" if TouchNames.glass() else "[%s]" % InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, locale)
 	return (SuertesTuning.pair(tuning.cue, locale) % key).strip_edges()
 
 
@@ -438,7 +438,7 @@ func _draw_fly(item_id: StringName, from: Vector2, to: Vector2, life_s: float, h
 
 func _say(peer_id: int, es: PackedStringArray, en: PackedStringArray, nth: int) -> void:
 	var body := session.body(peer_id)
-	var line: String = TossTuning.pick(es, en, nth, _locale())
+	var line: String = TossTuning.pick(es, en, nth, _locale(), session.is_woman(peer_id))
 	if body != null and not line.is_empty():
 		session.show_bubble(body, line)
 
