@@ -25,6 +25,9 @@ class Ear extends Node:
 	func play_sfx(id: StringName, db: float = 0.0) -> void:
 		shots.append([id, db, 0.0, 1.0])
 
+	func play_ui(id: StringName, pitch: float = 1.0) -> void:
+		shots.append([id, 0.0, 0.0, pitch])
+
 	func play_sfx_at(id: StringName, db: float = 0.0, pan: float = 0.0, pitch: float = 1.0, _take: int = -1, _guard: StringName = &"") -> void:
 		shots.append([id, db, pan, pitch])
 
@@ -197,6 +200,65 @@ func test_solo_the_rafts_locker_emptied_row_by_row_is_the_whole_scale() -> void:
 	assert_almost_eq(_blips()[-1][1] as float, -5.0, 0.001)
 
 
+# What is heard of one key at the locker's window, whichever listener looks first.
+func _heard_of(action: StringName, panel: CajonPanel, menus: MenuSounds, menus_first: bool = true) -> Array[StringName]:
+	ears[HOST].shots.clear()
+	var press := InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	panel._input(press)
+	if menus_first:
+		menus.step()
+	_run(STEP_S)
+	menus.step()
+	_run(STEP_S)
+	var heard: Array[StringName] = []
+	for shot: Array in ears[HOST].shots:
+		heard.append(shot[0])
+	return heard
+
+
+func test_solo_a_row_of_the_locker_taken_by_the_key_is_the_blip_and_no_click() -> void:
+	_start()
+	var locker := RaftLocker.new()
+	session.add_child(locker)
+	locker.global_position = body.global_position
+	locker.set_slots(LOCKER_SLOTS)
+	for i: int in LOCKER_SLOTS:
+		locker.contents.add(THINGS[i], 2)
+	var menus := MenuSounds.new()
+	menus.audio = ears[HOST]
+	add_child_autofree(menus)
+	menus.set_process(false)
+	var panel := CajonPanel.new()
+	add_child_autofree(panel)
+	panel.set_process(false)
+	panel.bind(session)
+	assert_true(panel.show_for(locker))
+	panel.step(1.0)
+	menus.step()
+	var pitches: Array[float] = []
+	for i: int in LOCKER_SLOTS:
+		assert_eq(_heard_of(CajonPanel.DOWN_ACTION, panel, menus), [&"ui_move"] as Array[StringName])
+		assert_eq(_heard_of(CajonPanel.INTERACT_ACTION, panel, menus, i % 2 == 0), [PICKUP] as Array[StringName], "row %d: one sound for one press" % i)
+		pitches.append(ears[HOST].shots[0][3])
+	assert_eq(locker.used(), 0)
+	assert_almost_eq(pitches[-1] / pitches[0], 2.0, 0.001, "and the six are the whole scale")
+	assert_eq(_heard_of(CajonPanel.INTERACT_ACTION, panel, menus), [&"ui_press"] as Array[StringName], "an empty row gives nothing, and the key is still answered")
+	_heard_of(CajonPanel.DOWN_ACTION, panel, menus)
+	assert_eq(panel.highlighted, CajonPanel.PUT_CHOICE)
+	body.held_slot = 0
+	assert_eq(_heard_of(CajonPanel.INTERACT_ACTION, panel, menus), [&"ui_press"] as Array[StringName], "what goes in is no pick-up")
+	assert_eq(locker.contents.count_id(THINGS[0]), 2)
+	for id: StringName in [&"coco", THINGS[0]] as Array[StringName]:
+		while body.inventory.add(id, 1) > 0:
+			pass
+	_run(1.0)
+	_heard_of(CajonPanel.DOWN_ACTION, panel, menus)
+	assert_eq(_heard_of(CajonPanel.INTERACT_ACTION, panel, menus), [&"ui_press"] as Array[StringName], "nor does a full bag take it")
+	assert_eq(locker.contents.count_id(THINGS[0]), 2)
+
+
 func test_solo_what_comes_all_at_once_is_one_blip() -> void:
 	_start()
 	for id: StringName in THINGS.slice(0, 4):
@@ -280,19 +342,50 @@ func test_what_a_friend_throws_in_between_takes_no_step() -> void:
 	assert_eq(_climbed(), [0.0, 2.0] as Array[float], "the coconut was heard as a clap of hands, not as a blip")
 
 
-# The loudest 50 ms of a file (dB of full scale), as tools/audio/mix.py measures it.
-func _loudest_db(stream: AudioStream) -> float:
+# The two filters of ITU-R BS.1770 at `rate`, as tools/audio/run_mix.py has them, each [b0, b1, b2, a1, a2]: an ear hears
+# the same energy louder over 2 kHz, and hardly under 60 Hz.
+func _ear_filters(rate: float) -> Array[PackedFloat64Array]:
+	var k: float = tan(PI * 1681.974450955533 / rate)
+	var damp: float = k / 0.7071752369554196
+	var high: float = pow(10.0, 3.999843853973347 / 20.0)
+	var band: float = pow(high, 0.4996667741545416)
+	var a0: float = 1.0 + damp + k * k
+	var shelf: PackedFloat64Array = [(high + band * damp + k * k) / a0, 2.0 * (k * k - high) / a0,
+		(high - band * damp + k * k) / a0, 2.0 * (k * k - 1.0) / a0, (1.0 - damp + k * k) / a0]
+	k = tan(PI * 38.13547087602444 / rate)
+	damp = k / 0.5003270373238773
+	a0 = 1.0 + damp + k * k
+	return [shelf, [1.0, -2.0, 1.0, 2.0 * (k * k - 1.0) / a0, (1.0 - damp + k * k) / a0]]
+
+
+# The loudest 50 ms of a file (dB of full scale) as it is heard. Plain energy, which is what tools/audio/mix.py measures,
+# would let a step that rustles be 3 dB louder to the ear than one on sand (design D2).
+func _heard_db(stream: AudioStream) -> float:
 	var wav: AudioStreamWAV = AudioStreamWAV.load_from_file(stream.resource_path, {"compress/mode": 0})
 	assert_eq(wav.format, AudioStreamWAV.FORMAT_16_BITS)
+	var samples: PackedFloat64Array = []
+	for i: int in wav.data.size() / 2:
+		samples.append(wav.data.decode_s16(i * 2) / 32768.0)
+	for f: PackedFloat64Array in _ear_filters(wav.mix_rate):
+		var x1: float = 0.0
+		var x2: float = 0.0
+		var y1: float = 0.0
+		var y2: float = 0.0
+		for i: int in samples.size():
+			var x: float = samples[i]
+			var y: float = f[0] * x + f[1] * x1 + f[2] * x2 - f[3] * y1 - f[4] * y2
+			x2 = x1
+			x1 = x
+			y2 = y1
+			y1 = y
+			samples[i] = y
+	var sums: PackedFloat64Array = [0.0]
+	for y: float in samples:
+		sums.append(sums[-1] + y * y)
 	var size: int = int(wav.mix_rate * 0.05)
-	var count: int = wav.data.size() / 2
 	var best: float = 0.0
-	for start: int in range(0, count, size):
-		var sum: float = 0.0
-		var end: int = mini(start + size, count)
-		for i: int in range(start, end):
-			sum += pow(wav.data.decode_s16(i * 2) / 32768.0, 2.0)
-		best = maxf(best, sum / (end - start))
+	for start: int in range(0, samples.size() - size, size / 4):
+		best = maxf(best, (sums[start + size] - sums[start]) / size)
 	return 10.0 * log(best) / log(10.0)
 
 
@@ -304,6 +397,7 @@ func test_solo_a_step_in_the_brush_is_no_louder_than_one_on_sand() -> void:
 	steps.set_process(false)
 	steps.bind(session, HOST)
 	var levels: Dictionary[T, float] = {}
+	var measured: Dictionary[AudioStream, float] = {}
 	for kind: T in [T.BEACH, T.SCRUB, T.HAMMOCK] as Array[T]:
 		ground.default_terrain = kind
 		body.movement_state = MovementStep.Move.WALK
@@ -316,10 +410,12 @@ func test_solo_a_step_in_the_brush_is_no_louder_than_one_on_sand() -> void:
 		for shot: Array in ears[HOST].shots:
 			var sound: SoundData = bank.entry(shot[0])
 			for stream: AudioStream in [sound.stream] + sound.takes:
-				loudest = maxf(loudest, _loudest_db(stream) + sound.volume_db + (shot[1] as float))
+				if not measured.has(stream):
+					measured[stream] = _heard_db(stream)
+				loudest = maxf(loudest, measured[stream] + sound.volume_db + (shot[1] as float))
 		levels[kind] = loudest
 	for kind: T in [T.SCRUB, T.HAMMOCK] as Array[T]:
-		assert_lte(levels[kind], levels[T.BEACH], "ground %d: its rustle is brighter, so it need not be louder" % kind)
+		assert_lte(levels[kind], levels[T.BEACH], "ground %d is heard no louder than sand" % kind)
 		assert_gt(levels[kind], levels[T.BEACH] - 5.0, "and it is still heard")
 
 

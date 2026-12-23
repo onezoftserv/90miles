@@ -19,9 +19,10 @@ away (`small_speaker` in mix.json): what is left may fall at most `max_loss_db` 
 --apply cannot mend that: the recipe needs a part higher up.
 
 que-no-canse: what is heard hundreds of times a run (`all_the_time` in mix.json: the sounds it names, and
-every sound with `takes` takes or more) may have at most `max_share` of its energy over `over_hz`, in every
-take: hiss is what tires an ear first. A sound the game plays higher than its file (`raised`, in semitones) is
-measured as high as it goes. --apply cannot mend that either: the recipe needs a darker noise.
+every sound with `takes` takes or more in the bank) may have at most `max_share` of its energy over `over_hz`, in
+every take: hiss is what tires an ear first. A sound that climbs a scale (`raised`, in semitones) is measured at the
+top of it; the bank's small spread, as often down as up, is not counted. --apply cannot mend that either: the recipe
+needs a darker noise.
 
 Usage: python -I tools/audio/mix.py [--report] [--check] [--apply]
 """
@@ -48,14 +49,16 @@ def load_mix(path=MIX):
 
 
 def bank_entries(text):
-    """{id: {"path": res path, "volume_db": float}} from the bank's text."""
+    """{id: {"path": res path, "takes": [res paths of its other takes], "volume_db": float}} from the bank's text."""
     found = {}
     for block in text.split("[sub_resource")[1:]:
         sid = re.search(r'^id = &"([^"]+)"', block, re.M)
         file = re.search(r'^file = "res://([^"]+)"', block, re.M)
         vol = re.search(r"^volume_db = (-?[0-9.]+)", block, re.M)
+        takes = re.search(r"^take_files = (.*)$", block, re.M)
         if sid and file and vol:
-            found[sid.group(1)] = {"path": file.group(1), "volume_db": float(vol.group(1))}
+            others = re.findall(r'"res://([^"]+)"', takes.group(1)) if takes else []
+            found[sid.group(1)] = {"path": file.group(1), "takes": others, "volume_db": float(vol.group(1))}
     return found
 
 
@@ -167,14 +170,6 @@ def share_over(path, over_hz):
     return sum(y * y for y in high_passed(samples, over_hz, rate)) / max(sum(x * x for x in samples), 1)
 
 
-def takes_of(path):
-    """A sound's file and its other takes beside it, <id>_2.wav, <id>_3.wav... (sfx.py)."""
-    found = [path]
-    while (other := path.with_name(f"{path.stem}_{len(found) + 1}.wav")).exists():
-        found.append(other)
-    return found
-
-
 def too_sharp(mix, text, game=GAME):
     """[(id, file name, its share over `over_hz`)] of the sharpest take of every sound that is heard all the time
     and is over the limit."""
@@ -185,7 +180,7 @@ def too_sharp(mix, text, game=GAME):
     for sid, entry in bank_entries(text).items():
         if entry["path"].endswith(".ogg") or "/loops/" in entry["path"]:
             continue
-        files = takes_of(game / entry["path"])
+        files = [game / path for path in [entry["path"], *entry["takes"]]]
         if sid in rule["ids"] or len(files) >= rule["takes"]:
             # An octave up, what is over 2 kHz in the file is over 4.
             over_hz = rule["over_hz"] / 2.0 ** (rule.get("raised", {}).get(sid, 0) / 12.0)
@@ -251,21 +246,22 @@ def apply(mix, text, game=GAME):
     return text
 
 
-def main(argv=None):
+def main(argv=None, game=GAME, mix_path=MIX):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
-    mix = load_mix()
-    text = BANK.read_text(encoding="utf-8")
+    mix = load_mix(mix_path)
+    bank = game / BANK.relative_to(GAME)
+    text = bank.read_text(encoding="utf-8")
     if args.apply:
-        text = apply(mix, text)
-        BANK.write_text(text, encoding="utf-8")
-    rows, problems = measure(mix, text)
-    for sid, tier, level, least in lost_on_a_small_speaker(mix, text):
+        text = apply(mix, text, game)
+        bank.write_text(text, encoding="utf-8")
+    rows, problems = measure(mix, text, game)
+    for sid, tier, level, least in lost_on_a_small_speaker(mix, text, game):
         problems.append(f"{sid} ({tier}) plays at {level:.1f} dB on a small speaker, under {least:.1f}: its recipe needs a part over 250 Hz")
-    for sid, name, share in too_sharp(mix, text):
+    for sid, name, share in too_sharp(mix, text, game):
         rule = mix["all_the_time"]
         problems.append(f"{sid} is heard all the time and {name} has {share:.0%} of its energy over {rule['over_hz']} Hz, above {rule['max_share']:.0%}: its recipe needs a darker noise")
     if args.report or not (args.check or args.apply):

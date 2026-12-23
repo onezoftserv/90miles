@@ -128,6 +128,15 @@ func take_to(player: PlayerBody, index: int) -> int:
 	return moved
 
 
+## que-no-canse: whether any of the stack in the locker's slot `index` would go into `player`'s bag now, as `take_to`
+## decides it. Changes nothing, and a client asks it of its own copies.
+func gives(player: PlayerBody, index: int) -> bool:
+	if player == null or index < 0 or index >= contents.slots.size() or contents.slots[index].is_empty():
+		return false
+	var slot: InventorySlot = contents.slots[index]
+	return player.inventory.room_for(slot.item_id, contents.heft_of(slot.bundle)) == Inventory.Room.ROOM_OK
+
+
 ## Host: every stack comes out, for the crossing (as they are: counts, uses, freshness, bundles).
 ## coop-run-steady: the raft is launching and every client lets its raft go on the departure, which
 ## reached them first; a message sent now could land after their raft was freed (an engine error

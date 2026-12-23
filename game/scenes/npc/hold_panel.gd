@@ -13,7 +13,8 @@ extends Control
 
 signal opened
 signal closed
-## los-avisos, sound only (MenuSounds): the highlight moved, a row was chosen, the player shut the window.
+## los-avisos, sound only (MenuSounds): the highlight moved, a row was chosen that is not heard by itself, the player
+## shut the window.
 signal moved
 signal chosen
 signal dismissed
@@ -303,8 +304,11 @@ func _input(event: InputEvent) -> void:
 		moved.emit()
 	elif event.is_action_pressed(INTERACT_ACTION):
 		if _open_s >= SKIP_AFTER_S:
+			# que-no-canse: asked first, while what the row gives is still there.
+			var heard: bool = _is_heard()
 			_choose()
-			chosen.emit()
+			if not heard:
+				chosen.emit()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -323,6 +327,11 @@ func _move(_direction: int) -> void:
 ## Interact.
 func _choose() -> void:
 	pass
+
+
+## que-no-canse, sound only: whether what interact would choose now is heard by itself, so that the press is not.
+func _is_heard() -> bool:
+	return false
 
 
 # Row `index` shows `line`, dimmed or highlighted.

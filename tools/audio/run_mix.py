@@ -305,7 +305,8 @@ class Mix:
         # Ten dB more is twice as loud to an ear.
         weighed = sorted(((often * 2 ** (own / 10) * sharp, often, own, sharp, k) for _, own, _, _, often, sharp, k in rows),
                          reverse=True)[:TIRING]
-        lines.append(f"what tires most: times a minute x loudness x sharpness, the first being 100 ({TIRING} of {len(rows)})")
+        lines += [f"what tires most: times a minute x loudness x sharpness, the first being 100 ({len(weighed)} of {len(rows)})",
+                  "  an order to look at things in, not what people dislike: no ear was asked, and it does not know what a sound is for"]
         lines += [f"  {100 * weight / weighed[0][0]:6.0f} {often:6.2f} {own:6.1f} {sharp:5.2f}  {k}"
                   for weight, often, own, sharp, k in weighed]
         return "\n".join(lines)

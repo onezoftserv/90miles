@@ -6,10 +6,11 @@
 ## 2. Hearing them
 
 - [x] 2.1 `RunSounds`: things picked up in a row climb a scale. Its numbers in the sound bank, with their check.
+- [x] 2.2 `HudHoldPanel` and `CajonPanel`: a stack taken out of the raft's locker is that blip alone, without the click of the key.
 
 ## 3. The tools
 
-- [x] 3.1 `run_mix.py`: how often a minute, how sharp, and the ten that tire most.
+- [x] 3.1 `run_mix.py`: how often a minute, how sharp, and the ten that tire most, with its test.
 - [x] 3.2 `mix.py --check` and its tests: what is heard all the time has little hiss.
 
 ## 4. Checks
