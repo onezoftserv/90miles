@@ -59,8 +59,9 @@ static func receiver(body: PlayerBody, session: CoopSession) -> PlayerBody:
 
 
 ## Why `giver` may not hand one unit of slot `slot` to `to` now, or OK. `departed`: the giver
-## rides a crossing (nothing changes hands at sea, as nothing is used there).
-static func check(giver: PlayerBody, slot: int, to: PlayerBody, departed: bool) -> Reason:
+## rides a crossing (nothing changes hands at sea, as nothing is used there). `reach_px`: how far apart
+## the two may stand (a throw, `Toss`, reaches farther than an arm).
+static func check(giver: PlayerBody, slot: int, to: PlayerBody, departed: bool, reach_px: float = PlayerBody.HOLD_REACH_PX) -> Reason:
 	if giver == null or giver.meters.dead or giver.meters.downed or giver.meters.last_stand or giver.captive:
 		return Reason.DOWN
 	if departed:
@@ -70,7 +71,7 @@ static func check(giver: PlayerBody, slot: int, to: PlayerBody, departed: bool) 
 		return Reason.EMPTY
 	if to == null or to == giver or not can_receive(to):
 		return Reason.NO_RECEIVER
-	if giver.global_position.distance_to(to.global_position) > PlayerBody.HOLD_REACH_PX:
+	if giver.global_position.distance_to(to.global_position) > reach_px:
 		return Reason.OUT_OF_REACH
 	if item.tags.has(DataEnums.ItemTag.KEEPSAKE):
 		return Reason.KEEPSAKE

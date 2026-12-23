@@ -347,6 +347,8 @@ var lent_shell: GameShell = null
 ## aguante: halfway through this crossing (1 the first) the bot stops and leaves the run under way
 ## (0: never).
 var quit_crossing: int = 0
+## jalen-parejo: whether riders with nothing else to do pull the raft's ropes.
+var pull_ropes: bool = true
 var session: CoopSession
 var sky: WorldSky
 var agents: Array[Agent] = []
@@ -5180,6 +5182,20 @@ func _ride(crossing: Crossing) -> void:
 				hand.body.intent = MoveIntent.new()
 				hand.busy_until_s = now + tuning.grab_hold_s + 0.5
 				crossing.take_flotsam(index, hand.peer)
+	# jalen-parejo: with two or more hands free, all but the one who paddles pull the ropes, in pairs; a
+	# lone rider pulls with the raft where they want it.
+	var steering: bool = absf(_clear_position(crossing, now) - crossing.steer.position) >= 0.2
+	while pull_ropes and not free.is_empty() and (free.size() > 1 or not steering):
+		var rope: int = _rope_to_pull(crossing)
+		if rope < 0:
+			break
+		var hand: Agent = free.pop_back()
+		crossing.stop_paddling(hand.peer)
+		hand.body.global_position = crossing.ropes.spot_of(crossing, rope)
+		hand.body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+		if crossing.ropes.hands.get(hand.peer, -1) != rope:
+			crossing.ropes.pull(crossing, hand.peer, rope)
+		aboard.erase(hand)
 	# Whoever is free paddles toward the nearest clear position; once the cutter has spotted the raft,
 	# to the dark side, a tile past where its beam reaches (el-guardacostas).
 	var target: float = _clear_position(crossing, now)
@@ -5200,6 +5216,24 @@ func _ride(crossing: Crossing) -> void:
 		agent.body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
 		crossing.steer.start(agent.peer, side)
 		paddlers += 1
+
+
+# The slack rope one more pair of hands goes to: one pulled by a single rider first, else the one that is
+# tightest; -1 when all are tight or have two on them.
+func _rope_to_pull(crossing: Crossing) -> int:
+	var best: int = -1
+	var best_worth: float = -1.0
+	if not crossing.ropes.any_slack(crossing):
+		return best
+	for index: int in crossing.ropes.pulled.size():
+		var on: int = crossing.ropes.hands_on(index)
+		if crossing.ropes.is_tight(index) or on >= 2:
+			continue
+		var worth: float = on * 2.0 + crossing.ropes.pulled[index]
+		if worth > best_worth:
+			best_worth = worth
+			best = index
+	return best
 
 
 # test_crossing_balance.gd's rule: the position nearest the raft's that every rock and debris due
