@@ -44,6 +44,7 @@ job_show_s = 5.0
 job_paddle = PackedStringArray("Esto se gobierna remando: párate en un costado, junto al agua.", "You steer by paddling: stand at the left or right edge of the deck.")
 job_bow = PackedStringArray("Párate en la proa, en la marca: el vigía lo ve to' antes.", "Stand on the mark at the bow: the lookout sees it all sooner.")
 job_stern = PackedStringArray("Tienes con qué pescar: suelta el cordel por la popa.", "You have a fishing line: let it out over the stern.")
+job_rope = PackedStringArray("Las sogas 'tán flojas: jala una. Entre dos se jala mejor.", "The ropes are slack: pull one. Two pull better than one.")
 vessel_names = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("Balsa", "Raft"),
 1: PackedStringArray("Barco", "Boat"),

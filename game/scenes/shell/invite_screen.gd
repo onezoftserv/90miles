@@ -68,7 +68,7 @@ func bind(source: GameSettings, open_port: int, home_address: String) -> void:
 	port = open_port if open_port > 0 else NetPeers.DEFAULT_PORT
 	_calm_style = status.theme_type_variation
 	var router: String = USUAL_ROUTER if home_address.is_empty() else home_address.get_slice(".", 0) + "." + home_address.get_slice(".", 1) + "." + home_address.get_slice(".", 2) + ".1"
-	steps.text = Habla.t(STEPS) % [router, port, home_address if not home_address.is_empty() else Habla.t(THIS_COMPUTER)]
+	steps.text = Habla.t(STEPS) % [router, port, home_address if not home_address.is_empty() else Habla.t(PhoneNet.THIS_PHONE if TouchNames.on else THIS_COMPUTER)]
 	field.text = settings.public_address if settings != null else ""
 	_router = NetManager.backend.router_port() if NetManager.backend != null else null
 	router_button.visible = _router != null

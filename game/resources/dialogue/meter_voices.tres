@@ -1224,7 +1224,7 @@ script = ExtResource("3_dl")
 id = &"bleeding_in_water_1"
 speaker_id = &"player"
 text_es = "Sangrando y en el agua: vaya carnada. Sábila, y salir de aquí."
-text_en = "Bleeding, and in the water: some bait I make. Aloe, and out of here."
+text_en = "Bleeding, and in the water: nice bait I make. Aloe, and out of here."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_bleeding_in_water_2"]
@@ -1232,7 +1232,7 @@ script = ExtResource("3_dl")
 id = &"bleeding_in_water_2"
 speaker_id = &"player"
 text_es = "El tiburón huele la sangre, y yo aquí a nado. ¡Una sábila, o pa' lo seco!"
-text_en = "Sharks smell blood, and here I am swimming. Aloe, or somewhere dry!"
+text_en = "Sharks smell blood, and here I am swimming. Aloe, or dry land!"
 emotion = 3
 
 [sub_resource type="Resource" id="State_bleeding_in_water"]

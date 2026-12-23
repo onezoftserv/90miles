@@ -567,7 +567,7 @@ func test_a_flight_from_afar_is_longer_and_higher() -> void:
 		fly.from = me.global_position + TakeFly.HANDS + Vector2(gap, 0.0)
 		session.add_child(fly)
 		times.append(fly.flight_s())
-		heights.append(fly.hop_px())
+		heights.append(fly.height_px())
 	assert_eq(times[0], TakeFly.LIFE_S)
 	assert_gt(times[1], times[0])
 	assert_eq(times[2], TakeFly.LONG_S, "never longer than a short breath")

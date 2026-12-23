@@ -18,7 +18,9 @@ One row, one pull request to build it. The two tables do not wait for each other
 | --- | --- | --- | --- |
 | 1 | `quien-es-el-ultimo` | A run never opens like the one before, and what has not come out for a long time gets its turn | Nothing |
 | 2 | `vecinos-de-mar` | In every second run somebody comes alongside on one of the first two crossings and asks for one small thing | `quien-es-el-ultimo` |
+| 3 | `y-la-balsa` | In every second run, on island 3 or 4, a clerk impounds your raft or a man sells it: wait, pay, or leave another way | `quien-es-el-ultimo`, `vecinos-de-mar` |
 | 8 | `vecinos-que-vuelven` | Two more neighbours, whom you find again on the next beach | `vecinos-de-mar` |
+| 9 | `se-vende-balsa` | Leave a raft behind and the next island has a man with a sign, selling it | `y-la-balsa` |
 
 The order is the one of the building table in `docs/v2/new-content.md`.
 

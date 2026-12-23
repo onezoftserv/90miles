@@ -8,6 +8,9 @@ extends Node2D
 ## the deck is broken it swims (`stroke_up`, its strokes and a 1 px bob on the crossing clock, cut at the
 ## water line like a swimming player that keeps up) beside the riders east of the deck. Nothing is drawn once
 ## the crossing has ended. The keeper is found by its group, never by its class (the import loads in a cycle).
+## se-habla-a-bordo: a companion drawn here can say something (SeaTalkKeeper). The HUD's call windows find
+## this node by SPEAKERS_GROUP and ask it whose riders hear it and where the words go: under the vessel,
+## where nothing comes from, on the side the speaker sits, or under a swimmer.
 
 ## Over the deck and its fittings (z -20 and -19), under the riders.
 const LOOK_Z: int = -18
@@ -25,6 +28,9 @@ const STROKES: int = 4
 const STROKE_FPS: float = 4.0
 const STROKES_APART: int = 3
 const KEEPERS_GROUP: StringName = &"companion_keepers"
+const SPEAKERS_GROUP: StringName = &"sea_speakers"
+## A swimmer's words start this far under the line it swims at.
+const SWIMMER_UNDER_PX: float = 4.0
 const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 
 ## NPC id -> its sprite, for every companion drawn now.
@@ -35,6 +41,7 @@ var _water: ShaderMaterial = null
 func _init() -> void:
 	z_index = LOOK_Z
 	add_to_group(&"art_view")
+	add_to_group(SPEAKERS_GROUP)
 
 
 func _ready() -> void:
@@ -65,6 +72,21 @@ func shown() -> Array[StringName]:
 ## Whether companion `id` is drawn seated on the deck (false while it swims or is not drawn).
 func seated(id: StringName) -> bool:
 	return sprites.has(id) and sprites[id].visible and sprites[id].material == null
+
+
+## Whether the player of `peer` rides with the companions drawn here.
+func heard_by(peer: int) -> bool:
+	var crossing := get_parent() as Crossing
+	return crossing != null and not crossing.finished and crossing.peers().has(peer)
+
+
+## Where the words of `sprite` start, from its feet (px): down past the vessel's edge as it is drawn from a seat on it, and
+## out to the side of the vessel it sits on (x: -1 west, 1 east; a swimmer swims east of it).
+func words_from(sprite: Node2D) -> Vector2:
+	var crossing := get_parent() as Crossing
+	if crossing == null or not sprite is Sprite2D or (sprite as Sprite2D).material != null:
+		return Vector2(1.0, SWIMMER_UNDER_PX)
+	return Vector2(-1.0 if sprite.global_position.x < crossing.deck_center().x else 1.0, CrossingRide.sides(crossing, crossing.deck_rect()).end.y - sprite.global_position.y)
 
 
 ## The companions aboard `crossing` as this peer's keeper has them, in the order they joined.

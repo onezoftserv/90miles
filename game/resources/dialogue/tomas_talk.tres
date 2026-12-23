@@ -1079,8 +1079,193 @@ state = &"join_again"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_join_again_b_1")])
 choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
+[sub_resource type="Resource" id="Line_tomas_mar_salida_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_salida_1"
+speaker_id = &"tomas"
+text_es = "En el ochenta se fue medio barrio. Yo soy del otro medio."
+text_en = "In eighty, half my block left. I'm from the other half."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_tomas_mar_salida_2"]
+script = ExtResource("3_line")
+id = &"tomas_mar_salida_2"
+speaker_id = &"tomas"
+text_es = "En el cincuenta el ferry salía a su hora. Nosotros también."
+text_en = "In nineteen fifty the ferry left on time. So did we."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_tomas_mar_salida_3"]
+script = ExtResource("3_line")
+id = &"tomas_mar_salida_3"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro íbamos más apretaos."
+text_en = "In ninety-four we were packed in tighter."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_tomas_mar_calma_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_calma_1"
+speaker_id = &"tomas"
+text_es = "En el setenta y dos vi un mar así, en una postal rusa."
+text_en = "In seventy-two I saw this same sea on a Russian postcard."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_tomas_mar_calma_2"]
+script = ExtResource("3_line")
+id = &"tomas_mar_calma_2"
+speaker_id = &"tomas"
+text_es = "En el ochenta y cinco me mareé en un bote del parque."
+text_en = "In eighty-five I got seasick in a park rowboat."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_tomas_mar_calma_3"]
+script = ExtResource("3_line")
+id = &"tomas_mar_calma_3"
+speaker_id = &"tomas"
+text_es = "En el noventa y dos yo remaba en seco: en bicicleta."
+text_en = "In ninety-two I rowed on dry land: on a bicycle."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_tomas_mar_calma_4"]
+script = ExtResource("3_line")
+id = &"tomas_mar_calma_4"
+speaker_id = &"tomas"
+text_es = "En el cincuenta y ocho yo bailaba así. El mar aprendió."
+text_en = "In fifty-eight I danced like that. The sea picked it up."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_tomas_mar_tiburon_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_tiburon_1"
+speaker_id = &"tomas"
+text_es = "En el noventa y tres a ese lo empanizábamos."
+text_en = "In ninety-three we'd have breaded that one."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_tomas_mar_tiburon_2"]
+script = ExtResource("3_line")
+id = &"tomas_mar_tiburon_2"
+speaker_id = &"tomas"
+text_es = "En el ochenta ese me llevó un zapato. Viene por el otro."
+text_en = "In eighty that one got my shoe. He's back for the other."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_tomas_mar_golpe_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_golpe_1"
+speaker_id = &"tomas"
+text_es = "En el setenta y nueve la guagua brincaba más."
+text_en = "In seventy-nine the guagua bounced worse."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_tomas_mar_golpe_2"]
+script = ExtResource("3_line")
+id = &"tomas_mar_golpe_2"
+speaker_id = &"tomas"
+text_es = "En el ochenta y uno aguanté un congreso. Esto no es na'."
+text_en = "In eighty-one I survived a Party congress. This is easy."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_tomas_mar_turbonada_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_turbonada_1"
+speaker_id = &"tomas"
+text_es = "En el ochenta y cinco me voló el techo. Esto es rocío."
+text_en = "In eighty-five my roof blew off. This is dew."
+emotion = 5
+slot = &"turbonada"
+
+[sub_resource type="Resource" id="Line_tomas_mar_tierra_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_tierra_1"
+speaker_id = &"tomas"
+text_es = "En el ochenta y dos demoraba más el tren de Santiago."
+text_en = "In eighty-two the Santiago train took longer."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_tomas_mar_tierra_2"]
+script = ExtResource("3_line")
+id = &"tomas_mar_tierra_2"
+speaker_id = &"tomas"
+text_es = "En el setenta y seis yo saltaba del muelle. Hoy me bajas tú."
+text_en = "In seventy-six I jumped off piers. Today you help me down."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_tomas_mar_tierra_3"]
+script = ExtResource("3_line")
+id = &"tomas_mar_tierra_3"
+speaker_id = &"tomas"
+text_es = "En el sesenta y cuatro me perdí en un cayo así. Qué verano."
+text_en = "In sixty-four I got lost on a cay like that. What a summer."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_tomas_mar_yuma_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_yuma_1"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro la vi chiquitica. Mira cómo creció."
+text_en = "In ninety-four it was tiny. Look how it's grown."
+emotion = 1
+slot = &"yuma"
+
+[sub_resource type="Resource" id="Line_tomas_mar_borda_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_borda_1"
+speaker_id = &"tomas"
+text_es = "¡En el cincuenta me enseñaron a nadar así! ¡Sube!"
+text_en = "In fifty that's how they taught me to swim! Climb up!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_tomas_mar_borda_2"]
+script = ExtResource("3_line")
+id = &"tomas_mar_borda_2"
+speaker_id = &"tomas"
+text_es = "¡En el sesenta y dos eso era ir a la playa! ¡Arriba!"
+text_en = "In sixty-two we called that a day at the beach! Climb up!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_tomas_mar_agua_1"]
+script = ExtResource("3_line")
+id = &"tomas_mar_agua_1"
+speaker_id = &"tomas"
+text_es = "¡En el cincuenta y nueve yo era campeón de esto!"
+text_en = "In fifty-nine I was a champion at this!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="Line_tomas_mar_agua_2"]
+script = ExtResource("3_line")
+id = &"tomas_mar_agua_2"
+speaker_id = &"tomas"
+text_es = "¡En el noventa y cuatro se rompió igual! ¡Dale, mijo!"
+text_en = "In ninety-four it broke just the same! Go on, mijo!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="State_mar"]
+script = ExtResource("2_state")
+state = &"mar"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_mar_salida_1"), SubResource("Line_tomas_mar_salida_2"), SubResource("Line_tomas_mar_salida_3"), SubResource("Line_tomas_mar_calma_1"), SubResource("Line_tomas_mar_calma_2"), SubResource("Line_tomas_mar_calma_3"), SubResource("Line_tomas_mar_calma_4"), SubResource("Line_tomas_mar_tiburon_1"), SubResource("Line_tomas_mar_tiburon_2"), SubResource("Line_tomas_mar_golpe_1"), SubResource("Line_tomas_mar_golpe_2"), SubResource("Line_tomas_mar_turbonada_1"), SubResource("Line_tomas_mar_tierra_1"), SubResource("Line_tomas_mar_tierra_2"), SubResource("Line_tomas_mar_tierra_3"), SubResource("Line_tomas_mar_yuma_1"), SubResource("Line_tomas_mar_borda_1"), SubResource("Line_tomas_mar_borda_2"), SubResource("Line_tomas_mar_agua_1"), SubResource("Line_tomas_mar_agua_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tomas"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_hull"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_hull_otra_vez"), SubResource("State_greet_hull_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_join_again_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_hull"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_hull_otra_vez"), SubResource("State_greet_hull_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"tomas_talk"
