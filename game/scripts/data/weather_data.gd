@@ -126,6 +126,8 @@ enum Hazard {
 @export_group("Presentation")
 ## Multiplied into the CanvasModulate.
 @export var canvas_tint: Color = Color(1, 1, 1, 1)
+## Seconds the screen takes to reach that tint when this weather starts (DayNightTint, drawing only).
+@export var tint_ease_s: float = 6.0
 ## Rain or fog overlay (asset).
 @export var vfx_scene: PackedScene = null
 ## Ambience loop (asset).
@@ -134,6 +136,9 @@ enum Hazard {
 @export var sea_pace: float = 1.0
 ## How fast the shore foam steps its frames against calm (art-mood-pass D4).
 @export var foam_pace: float = 1.0
+## How fast the sea and the foam run while this weather is warned, against calm; 0 leaves them to the
+## weather that still holds.
+@export var warned_sea_pace: float = 0.0
 
 @export_group("Survival")
 ## Heat-rise factor.

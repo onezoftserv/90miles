@@ -1,0 +1,2 @@
+- [x] 1.1 `EarClock`, and everyone who times a sound asks it.
+- [x] 1.2 Tests: a tune once through with the world at six times its pace (one offline player), and that no audio script counts by the world alone.

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="LightningTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/world/lightning_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/bolt_scorch.png" id="2_scorch"]
 
 [resource]
 script = ExtResource("1_tuning")
@@ -21,4 +22,7 @@ bolt_s = 0.2
 flash_s = 0.1
 flash_alpha = 0.6
 crackle_step_s = 0.1
+glow_s = 0.25
+scorch_s = 20.0
+scorch = ExtResource("2_scorch")
 thunder_near_tiles = 20.0

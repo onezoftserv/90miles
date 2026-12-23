@@ -150,7 +150,7 @@ func test_four_seats_under_a_count() -> void:
 func test_the_hosts_addresses_come_before_the_port_note() -> void:
 	var lobby := _lobby(true)
 	lobby.set_addresses(PackedStringArray(["192.168.1.70"]))
-	assert_lt(lobby.address_row.get_index(), lobby.note.get_index(), "the address first")
+	assert_lt(lobby.address_row.get_index(), lobby.note_row.get_index(), "the address first")
 	assert_eq(lobby.addresses.text, "Para unirse: 192.168.1.70")
 
 

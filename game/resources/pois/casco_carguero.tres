@@ -119,6 +119,7 @@ spot = &"farol"
 exhaust = false
 draws_lamp = true
 lamp_offset = Vector2(0, -6)
+started_id = &"fire_light"
 
 [resource]
 script = ExtResource("1_poi")

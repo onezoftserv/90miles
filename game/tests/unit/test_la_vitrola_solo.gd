@@ -57,6 +57,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Engine.time_scale = 1.0
 	AudioManager.stop_loops()
 	WeatherManager.stop()
 	NetManager.leave()
@@ -110,6 +111,19 @@ func test_a_tune_plays_once_through_and_rests_before_another() -> void:
 		assert_between(rest, tuning.day_rest_s.x - STEP_S, tuning.day_rest_s.y + STEP_S * 2.0, "then quiet")
 		before = now
 	assert_eq(heard.size(), tuning.island_pool(family).size(), "every one of them comes round")
+
+
+## el-sueno-no-corre-la-musica: resting runs the world six times faster and the tune at its own pace.
+func test_a_tune_lasts_what_it_lasts_while_the_party_sleeps() -> void:
+	assert_gt(_until(_playing, tuning.first_rest_s + 1.0), 0.0)
+	var length: float = AudioManager.bank.entry(vitrola.tune).stream.get_length()
+	Engine.time_scale = 6.0
+	var listened: float = 0.0
+	while _playing() and listened < 200.0:
+		vitrola._process(STEP_S * 6.0)
+		listened += STEP_S
+	Engine.time_scale = 1.0
+	assert_almost_eq(listened, length, STEP_S * 1.5, "once through, as long as awake")
 
 
 func test_the_place_chooses_the_tune() -> void:

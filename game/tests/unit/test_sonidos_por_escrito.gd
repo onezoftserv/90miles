@@ -29,6 +29,16 @@ const UNWRITTEN: Array[StringName] = [
 	&"habla_flauta", &"habla_ocarina", &"habla_corneta", &"habla_peine", &"habla_armonica", &"habla_violin",
 	# Menus and pages.
 	&"page_turn", &"keepsake_pick", &"refuse", &"ui_tick",
+	# la-balsa-suena: what the riders do with their own hands, and the vessel under them.
+	&"paddle_dip", &"oar_pull", &"leak_run", &"plug_pop", &"work_rag", &"lash_plank", &"launch_raft",
+	&"almendron_motor", &"lancha_motor", &"climb_aboard", &"rope_tie", &"rope_slack", &"dolphin_talk",
+	&"turtle_sigh",
+	# lo-que-trae-la-mar: what answers the riders' own hands, and what is only the sea or the shore.
+	&"shark_off", &"fog_horn", &"sea_laps", &"line_throw", &"line_creak", &"line_away", &"drop_plop", &"sink_glug",
+	&"cork_pop", &"stove_hiss", &"neon_buzz", &"florida_lejos",
+	# la-candela-y-el-ciclon: what answers the player's own hands, and what is only the island's air.
+	&"scorch", &"night_falls", &"casuarinas", &"cave_drip", &"fire_crackle", &"fire_catch", &"fire_feed",
+	&"fire_stamp", &"sizzle_on", &"pot_stir", &"pot_bubble", &"well_down", &"well_up",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

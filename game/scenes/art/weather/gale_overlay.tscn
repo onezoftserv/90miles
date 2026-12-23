@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/weather/rain_overlay.gd" id="1_rain"]
+[ext_resource type="Script" path="res://scripts/art/rain_plane.gd" id="2_plane"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/rain_splash.png" id="3_splash"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/rain_gale_far.png" id="4_rain_gale_far"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/rain_gale_near.png" id="5_rain_gale_near"]
+
+[sub_resource type="Resource" id="Plane_1"]
+script = ExtResource("2_plane")
+tile = ExtResource("4_rain_gale_far")
+slant = Vector2i(2, 1)
+speed_px_s = 420.0
+alpha = 0.7
+
+[sub_resource type="Resource" id="Plane_2"]
+script = ExtResource("2_plane")
+tile = ExtResource("4_rain_gale_far")
+slant = Vector2i(2, 1)
+speed_px_s = 500.0
+alpha = 0.7
+shift = Vector2i(41, 29)
+heavy = true
+
+[sub_resource type="Resource" id="Plane_3"]
+script = ExtResource("2_plane")
+tile = ExtResource("5_rain_gale_near")
+slant = Vector2i(2, 1)
+speed_px_s = 660.0
+alpha = 0.75
+
+[sub_resource type="Resource" id="Plane_4"]
+script = ExtResource("2_plane")
+tile = ExtResource("5_rain_gale_near")
+slant = Vector2i(2, 1)
+speed_px_s = 760.0
+alpha = 0.75
+shift = Vector2i(83, 61)
+heavy = true
+
+[sub_resource type="Resource" id="Plane_5"]
+script = ExtResource("2_plane")
+tile = ExtResource("5_rain_gale_near")
+slant = Vector2i(2, 1)
+speed_px_s = 760.0
+alpha = 0.6
+shift = Vector2i(29, 113)
+gust = true
+
+[node name="GaleOverlay" type="Node2D"]
+process_mode = 3
+z_index = 10
+texture_filter = 1
+texture_repeat = 2
+script = ExtResource("1_rain")
+planes = Array[ExtResource("2_plane")]([SubResource("Plane_1"), SubResource("Plane_2"), SubResource("Plane_3"), SubResource("Plane_4"), SubResource("Plane_5")])
+splash = ExtResource("3_splash")

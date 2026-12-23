@@ -40,7 +40,7 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	step(EarClock.s(delta))
 
 
 func _exit_tree() -> void:

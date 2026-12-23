@@ -411,7 +411,8 @@ func test_starting_the_almendron_hands_its_starter_a_botija() -> void:
 func test_the_cues_map_the_botijas_noise_to_its_note() -> void:
 	var tuning := CreatureSoundTuning.standard()
 	# Re-pinned 2026-12-22 (los-recuerdos-que-faltan): the casete's crackle and the thrown ball.
-	assert_eq(tuning.noise_sound_ids, {BOTIJA: &"botija_note", &"casete_son": &"radio_sintonia", &"conch_horn": &"guamo", &"pelota_firmada": &"swing", &"pelota": &"swing"} as Dictionary[StringName, StringName])
+	# Re-pinned 2026-12-22 (la-balsa-suena): the almendrón's engine.
+	assert_eq(tuning.noise_sound_ids, {&"almendron": &"almendron_start", BOTIJA: &"botija_note", &"casete_son": &"radio_sintonia", &"conch_horn": &"guamo", &"pelota_firmada": &"swing", &"pelota": &"swing"} as Dictionary[StringName, StringName])
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
 	assert_not_null(bank.entry(&"botija_note"), "the note is in the bank")
 

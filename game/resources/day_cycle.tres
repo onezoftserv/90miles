@@ -10,5 +10,6 @@ phase_tints = Dictionary[int, Color]({
 2: Color(0.95, 0.78, 0.74, 1),
 3: Color(0.42, 0.47, 0.72, 1)
 })
+dusk_end = Color(0.74, 0.6, 0.74, 1)
 blend_s = 20.0
 resync_s = 10.0

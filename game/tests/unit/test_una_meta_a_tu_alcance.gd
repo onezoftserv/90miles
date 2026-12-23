@@ -100,9 +100,10 @@ func test_the_longest_goal_stays_over_the_menu_in_both_languages() -> void:
 		add_child_autofree(title)
 		title.offer_run(3, 4)
 		for keepsake: KeepsakeData in Recuerdos.all():
-			title.goal.text = Habla.t(Recuerdos.CLOSEST) % [Habla.field(keepsake, "name"), Habla.field(keepsake, "unlock_hint")] + " (2 de 3)"
-			await wait_process_frames(1)
-			assert_lte(title.goal.get_global_rect().end.y, title.go_on.get_global_rect().position.y, "%s, %s" % [locale, keepsake.id])
+			title.say_goal(Habla.t(Recuerdos.CLOSEST) % [Habla.field(keepsake, "name"), Habla.field(keepsake, "unlock_hint")] + " (2 de 3)")
+			await wait_process_frames(2)
+			assert_lte(title.goal.get_line_count(), 2, "%s, %s: two rows" % [locale, keepsake.id])
+			assert_lte(title.goal_plate.get_global_rect().end.y, title.go_on.get_global_rect().position.y, "%s, %s" % [locale, keepsake.id])
 
 
 # --- the level's words ---------------------------------------------------------------------------------

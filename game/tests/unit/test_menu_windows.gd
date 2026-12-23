@@ -20,6 +20,7 @@ const HOST_LOST_SCENE: PackedScene = preload("res://scenes/ui/host_lost_screen.t
 const PAPER: String = "res://assets/art/ui/panel_paper.png"
 const INSET: String = "res://assets/art/ui/window_paper.png"
 const DARK: String = "res://assets/art/ui/window_dark.png"
+const ALERT: String = "res://assets/art/ui/window_alert.png"
 const BUTTON: String = "res://assets/art/ui/button.png"
 const MENU_FONT: String = "res://assets/fonts/menu_font.tres"
 const SMALL_FONT: String = "res://assets/fonts/NoventaChica.ttf"
@@ -55,7 +56,7 @@ func _labels_under(node: Node, into: Array[Label]) -> void:
 # panel; Color.TRANSPARENT when it sits on no panel (the title's logo over the sea).
 func _fill_under(label: Label) -> Color:
 	if label.theme_type_variation == &"ErrorLabel":
-		return (label.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color
+		return HudContrast.centre_color((label.get_theme_stylebox(&"normal") as StyleBoxTexture).texture.resource_path)
 	var node: Node = label.get_parent()
 	while node != null:
 		var scroll := node as ScrollContainer
@@ -97,7 +98,7 @@ func test_every_menu_panel_is_paper_with_its_buttons_inside() -> void:
 		await wait_process_frames(2)
 		var panel := screen.get_node_or_null(^"Panel") as PanelContainer
 		if panel == null:
-			panel = screen.get_node_or_null(^"DescriptionPanel") as PanelContainer
+			panel = screen.get_node_or_null(^"%DescriptionPanel") as PanelContainer
 		assert_not_null(panel, key)
 		if panel == null:
 			continue
@@ -124,10 +125,11 @@ func test_join_failure_is_a_red_band_and_connecting_is_not() -> void:
 	var join := _open("join") as JoinScreen
 	assert_eq(join.status.text, JoinScreen.FAILED)
 	assert_eq(join.status.theme_type_variation, &"ErrorLabel")
-	var band := join.status.get_theme_stylebox(&"normal") as StyleBoxFlat
+	var band := join.status.get_theme_stylebox(&"normal") as StyleBoxTexture
 	assert_not_null(band)
 	if band != null:
-		assert_gte(HudContrast.ratio(join.status.get_theme_color(&"font_color"), band.bg_color), HudContrast.STEADY)
+		assert_eq(band.texture.resource_path, ALERT)
+		assert_gte(HudContrast.ratio(join.status.get_theme_color(&"font_color"), HudContrast.centre_color(ALERT)), HudContrast.STEADY)
 	join.show_connecting("127.0.0.1")
 	assert_eq(join.status.theme_type_variation, &"PanelLabel")
 

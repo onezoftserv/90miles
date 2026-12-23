@@ -10,7 +10,9 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row, one pull request to build it. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row, one pull request to build it. The two tables do not wait for each other. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+
+### New content
 
 | Order | Change | What a player notices | Needs |
 | --- | --- | --- | --- |
@@ -18,7 +20,26 @@ One row, one pull request to build it. Before starting any of them, check its fi
 | 2 | `vecinos-de-mar` | In every second run somebody comes alongside on one of the first two crossings and asks for one small thing | `quien-es-el-ultimo` |
 | 8 | `vecinos-que-vuelven` | Two more neighbours, whom you find again on the next beach | `vecinos-de-mar` |
 
-The order is the one of the building table in `docs/v2/new-content.md`. The daily's changes are being written and will have a table of their own here.
+The order is the one of the building table in `docs/v2/new-content.md`.
+
+### The daily
+
+Ten changes, one after another, about 8,700 lines with tests and documents. The first seven leave the game as it is for whoever does not look; the clave (4) can go out alone. The order is fixed: each stands on the ones before.
+
+| Order | Change | What a player notices |
+| --- | --- | --- |
+| 1 | `la-misma-suerte` | Nothing. Two people on one number get the same fish for the same cast |
+| 2 | `la-serie` | Nothing. A number says which islands a copy of the game deals |
+| 3 | `que-viaje-es` | Nothing yet. A run knows whether it counts and whether it brings anything |
+| 4 | `la-clave` | Every trip has four words, to give a friend or to go again |
+| 5 | `soltar-no-es-llevar` | On the last island, and in a daily, being let go leaves you where you were |
+| 6 | `el-oficio-que-te-toque` | Nothing yet. The date deals the oficio |
+| 7 | `la-cuenta-del-viaje` | A kept trip no longer forgets how far it had sailed |
+| 8 | `lo-que-toca-hoy` | The day's trip, alone: one try that counts, and a text to share |
+| 9 | `lo-que-toca-al-grupo` | The day's trip with friends, on other islands |
+| 10 | `la-cola-de-hoy` | The month's page and one's own line; a store's table plugs in here |
+
+Not asked for yet: the challenges ("las medidas"), planned in `docs/v2/daily-seeds-challenges.md`.
 
 ## Things every change of v2 keeps
 
