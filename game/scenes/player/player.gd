@@ -398,6 +398,7 @@ func _meter_context() -> MeterContext:
 	var context := MeterContext.new()
 	context.phase = climate.phase
 	context.midday = climate.midday
+	context.sun_out = climate.direct_sun
 	context.heat_factor = climate.heat_factor
 	context.thirst_factor = climate.thirst_factor
 	context.shaded = terrain.is_shaded(here)

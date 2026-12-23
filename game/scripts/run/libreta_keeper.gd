@@ -51,6 +51,8 @@ var _closed: bool = false
 var _guest: bool = false
 var _begun: bool = false
 var _taken_up: bool = false
+# la-pagina-de-hoy: the card has yet to open on the page of a run gone on with.
+var _opening: bool = false
 # la-cruz: the sign whose note is open, so its visit is written once the note closes.
 var _reading: Node = null
 
@@ -117,9 +119,24 @@ func open(hud: Node) -> void:
 		note.opened.connect(_on_note_opened.bind(note))
 		note.closed.connect(_on_note_closed)
 	if _local_body() != null:
-		_show_promise()
+		_open_book()
 	else:
 		session.player_spawned.connect(_on_player_spawned)
+
+
+## la-pagina-de-hoy: what this peer had of the run before is back on it (a kept run, or a guest who comes
+## back): the card opens on the last page written, once the island they are on has its own, and not on the
+## promise again. A run left before any page was written still opens on the promise.
+func go_on() -> void:
+	_opening = true
+	if card != null and is_instance_valid(card):
+		card.clear()
+		_open_again.call_deferred()
+
+
+func _open_again() -> void:
+	if _opening and _local_body() != null:
+		_open_book()
 
 
 ## The libreta, made on first use from the run seed and this peer's player slot.
@@ -142,7 +159,8 @@ func arrive() -> Dictionary:
 	var entry: Dictionary = book().write_arrival(travel.history.current_index(), _day(), _facts())
 	if entry.is_empty():
 		return entry
-	_show(entry)
+	if not _opening:
+		_show(entry)
 	line_written.emit(entry)
 	return entry
 
@@ -235,6 +253,7 @@ func _take_up() -> void:
 	_taken_up = true
 	if perfil != null and GuestBook.fits(travel, perfil.guest_run):
 		GuestBook.put(travel, perfil.guest_run)
+		go_on()
 		arrive()
 
 
@@ -361,11 +380,14 @@ func _on_note_closed() -> void:
 func _on_player_spawned(peer_id: int, _body: PlayerBody) -> void:
 	if peer_id == session.multiplayer.get_unique_id():
 		session.player_spawned.disconnect(_on_player_spawned)
-		_show_promise()
+		_open_book()
 
 
-func _show_promise() -> void:
-	_show(book().promise_entry())
+# The first page of this peer's run, or the last one written of a run gone on with.
+func _open_book() -> void:
+	var last: Dictionary = book().last_entry() if _opening else {}
+	_opening = false
+	_show(last if not last.is_empty() else book().promise_entry())
 	_show_how_to_play()
 
 

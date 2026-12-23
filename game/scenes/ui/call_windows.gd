@@ -1,7 +1,7 @@
 class_name CallWindows
 extends Control
 ## art-guardacostas D6 (spec "Call windows"): the loudhailer's lines and the squad's calls, each in a
-## small dark window of the HUD over its speaker, in the HUD's 8 px font. The session's `call_shown`
+## small dark window of the HUD over its speaker, in the letters the player asked for (Letra). The session's `call_shown`
 ## signal brings each call; a window holds at most MAX_ROWS rows of TEXT_PX pixels, wrapped at
 ## words, and stays `show_s` seconds. Each frame a window is placed from its speaker's canvas position
 ## mapped into the HUD (`to_hud`): its bottom TAIL_PX over the speaker's top, centred, at whole pixels;
@@ -23,6 +23,8 @@ enum Side { BOTTOM, TOP, LEFT, RIGHT }
 ## The window's theme variation: the `window_thin` stylebox with content margins 4/1/4/1.
 const VARIATION: StringName = &"HudCall"
 const TEXT_PX: float = 160.0
+## tambien-en-grande: the same with large letters, half as wide again.
+const LARGE_TEXT_PX: float = 240.0
 const MAX_ROWS: int = 4
 ## The space between the window and its speaker, which the tail fills.
 const TAIL_PX: float = 3.0
@@ -114,9 +116,14 @@ static func sea_look_of(speaker: Node2D) -> Node:
 	return drawn_by if drawn_by != null and drawn_by.is_in_group(SEA_SPEAKERS_GROUP) else null
 
 
-## `text` split into even rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
+## The widest a row of a call is drawn.
+static func text_px() -> float:
+	return LARGE_TEXT_PX if Letra.is_large() else TEXT_PX
+
+
+## `text` split into even rows of at most `text_px` pixels at its spaces (a longer word is cut).
 static func rows(text: String) -> PackedStringArray:
-	return HudStyle.balance(text, TEXT_PX)
+	return Letra.balance(text, text_px())
 
 
 ## How long a call of `text` stays: 1 s plus 1 s per 15 characters, at least MIN_S.
@@ -228,6 +235,7 @@ func show_call(speaker: Node2D, text: String) -> void:
 	shown.left_s = show_s(text)
 	calls_shown += 1
 	var label := shown.panel.get_child(0) as Label
+	Letra.dress(label)
 	label.text = "\n".join(rows(text))
 	shown.panel.reset_size()
 	tick(0.0)

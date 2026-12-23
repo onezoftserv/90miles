@@ -594,6 +594,7 @@ func _show_kept_run(lobby: LobbyScreen) -> void:
 	if session.kept_run["mine"]:
 		lobby.settings = null
 	lobby.show_line(line)
+	lobby.start_button.text = LobbyScreen.GO_ON
 
 
 # "Empezar viaje". A host who died in the run they go on with needs somebody alive in it.

@@ -175,6 +175,15 @@ func test_solo_their_boat_lies_beached_beside_them_and_goes_with_them() -> void:
 	body.stealth_state = MovementStep.Stealth.HIDDEN
 	smugglers.step(0.1)
 	assert_true(look.is_visible_in_tree(), "by night it is there")
+	# en-la-misma-fila: whoever stands on their very row, where the boat came to lie, is seen through it.
+	var through := look.sprite.get_node(NodePath(SeeThrough.NODE)) as SeeThrough
+	var opens_at := func(at: Vector2) -> bool:
+		return Array(through.points_behind()).any(func(point: Vector3) -> bool: return Vector2(point.x, point.y).is_equal_approx(at))
+	body.global_position = crew.global_position + Vector2(look.side * 50.0, 0.0)
+	assert_true(opens_at.call(body.global_position), "under their boat, on their row: it opens round the player")
+	assert_false(opens_at.call(crew.global_position), "and not round them, whose boat it is")
+	body.global_position += Vector2(0.0, 6.0)
+	assert_false(opens_at.call(body.global_position), "in front of it nothing opens")
 	clock.set_time(DayClock.MIDDAY_START_S + 10.0, clock.day)
 	smugglers.step(0.1)
 	assert_false(look.is_visible_in_tree(), "by day it is out at sea with them")

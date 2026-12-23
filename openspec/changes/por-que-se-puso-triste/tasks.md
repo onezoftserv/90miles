@@ -1,0 +1,1 @@
+- [x] 1.1 The words wait while the row is another's; a test with 1 player, offline.
