@@ -89,6 +89,8 @@ class Screen(NamedTuple):
 NET_LINE = re.compile(r"PHONE NET (.*)")
 # How it says that the time before ended (PhoneFrame, from the log the game keeps on the phone).
 LAST_LINE = re.compile(r"PHONE LAST (\w+)")
+# What the game writes in its log (RunTrail) once it knows that it was left.
+CLOSED = "[90] closed"
 # The window on top while the phone asks what to send a text with.
 CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
@@ -321,6 +323,16 @@ def edges(phone: Phone) -> None:
     phone.until("RUN", "PLAY", "and there the edge is the phone's back", 10)
 
 
+def more_than(count: Callable[[], int], before: int, seconds: float, pause: float = 1.0) -> bool:
+    """Waits up to `seconds` for `count` to pass `before`, and says whether it did."""
+    end = time.monotonic() + seconds
+    while count() <= before:
+        if time.monotonic() >= end:
+            return False
+        time.sleep(pause)
+    return True
+
+
 def last_said(read: Callable[[], str], line: re.Pattern[str], seconds: float, pause: float = 1.0) -> str:
     """The last `line` in the log that `read` gives, waiting for the first one up to `seconds`; "" for none. A slow
     emulator draws a picture every two seconds, and what the game says after two seconds of its own comes then."""
@@ -434,9 +446,11 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.until("RUN", "MENU", "a run that was left waits in the menu", 20)
     phone.shot("back_again")
     (OUT / "memory.txt").write_text(phone.shell("dumpsys", "meminfo", PACKAGE), encoding="utf-8")
-    # The phone may end a game that is out of sight: the run must be there the next time.
+    # The phone may end a game that is out of sight: the run must be there the next time. On a slow emulator the game
+    # hears that it was left only when it has drawn its picture, which takes seconds.
+    closed = phone.log().count(CLOSED)
     phone.shell("input", "keyevent", KEY_HOME)
-    time.sleep(3.0)
+    more_than(lambda: phone.log().count(CLOSED), closed, 30)
     phone.shell("am", "force-stop", PACKAGE)
     phone.start()
     time.sleep(2.0)

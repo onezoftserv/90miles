@@ -86,8 +86,7 @@ VERSION_LINE = re.compile(r'^config/version="([^"]*)"$', re.M)
 BUILD_VERSION = re.compile(r"\d+\.\d+\.\d+(-[0-9a-f]{7})?")
 # NetVersion.MAX_MEETS: the most releases a copy tells the other.
 MAX_MEETS = 64
-# GUT asks GitHub for its newest version on every import; being refused that is no error of ours.
-ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):(?! \[GUT\] Could not get version info)", re.M)
+ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):", re.M)
 COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 # The player's guide in each language: its name in the zip and its source in docs/release.
