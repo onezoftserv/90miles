@@ -185,37 +185,37 @@ The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what e
 
 | Logro | In English | Asks |
 | --- | --- | --- |
-| Por algo se empieza * | You Gotta Start Somewhere | Finish a run, any way at all. |
-| Allá sí hay luz | The Lights Are On Over There | Reach the last island of the run. |
-| Llegué * | I Made It | Reach the other side. |
+| Por algo se empieza * | You Gotta Start Somewhere | Finish a run, any way at all. Quitting on the first island doesn't count. |
 | El invento camina * | The Contraption Works | Cross by raft three times. |
+| Allá sí hay luz | The Lights Are On Over There | Reach the last island of the run. |
+| Tocar tierra * | Landfall | Reach the other side. |
 | Donde cabe uno caben dos | Always Room for One More | Land with somebody from the cays. |
-| De to' menos avión | Everything but a Plane | Leave the cays eight different ways. |
-| De cabo a rabo | Cay to Shining Cay | Set foot on all nine kinds of cay. |
+| Favor con favor se paga | One Good Turn Deserves Another | Do five different favors. |
+| Se viró la tortilla * | The Tables Turned | Kill a shark, you or your crew. |
+| Que lo resuelva otro | Somebody Else's Problem | Drive off El Tigre or El Viejo without killing it. |
 | Botella con aletas | Stuck Out a Thumb, Got a Fin | Cross behind the dolphins. |
 | Me trajo la Vieja | La Vieja Drove Me | Cross with La Vieja, the turtle. |
 | El almendrón flota | The Almendrón Floats | Cross in the almendrón, the fifties car. |
-| Favor con favor se paga | One Good Turn Deserves Another | Finish five different favors. |
-| Vecinos hasta en el agua (v2) | There Goes the Neighborhood | Meet five of the neighbors out at sea. |
-| Ya nos presentaron | We've Met | Have forty creatures in your album. |
-| Se viró la tortilla * | The Tables Turned | Kill a shark, you or your people. |
-| Que lo resuelva otro | Somebody Else's Problem | Drive off El Tigre or El Viejo without killing it. |
-| No maté ni una mosca | Didn't Hurt a Fly | Land a run in which nobody killed or trapped an animal. Fishing is fine. |
-| Ni el polvo me vieron | Never Saw My Dust | Land three runs in which the coast guard caught nobody. |
-| No me pierdo una | Wouldn't Miss It | Live through two: the wedding, the dominoes night, the line at the well or the radio contest. |
+| No maté ni una mosca | Didn't Hurt a Fly | Reach the other side with nobody in your crew killing or trapping an animal. Fishing is fine. |
+| Con cuño y to' (v2) | Stamped and Everything | Reach the other side on a run with a measure in force, and get the stamp. |
+| No me pierdo una | Wouldn't Miss It | Get mixed up in two of the goings-on out on the cays. |
+| De cabo a rabo | Cay to Shining Cay | Set foot on all nine kinds of cay, whichever face they show. |
+| De to' menos avión | Everything but a Plane | Leave the cays eight different ways. |
+| Ni el polvo me vieron | A Clean Getaway | Reach the other side three times with nobody in your crew caught by the guard, not even for a while. |
 | Más finales que la novela | More Endings than a Telenovela | Read four different endings. |
-| Diez en la cola (v2) | Tenth in Line | Finish the daily run on ten different dates. |
-| Con cuño y to' (v2) | Stamped and Everything | Land with a measure on. |
-| Los quince | My Quince | Finish fifteen runs. |
-| Voy y vengo | I Commute | Land ten times. |
+| Vecinos hasta en el agua (v2) | Neighbors, Even Out Here | Meet five of the neighbors out at sea. |
+| Diez en la cola (v2) | Tenth in Line | Finish the daily run on ten different dates. Losing counts, giving up doesn't. |
+| Ya nos presentaron | We've Met | Have forty creatures in your album. |
+| Los quince | Sweet Fifteen | Finish fifteen runs. The ones you quit on the first island don't count. |
 | Pluriempleo | Moonlighting | Land once with each of the seven oficios. |
-| Completo Camagüey | All Aboard, All Ashore | Take all ten of them across, in as many runs as it takes. |
-| Todavía no me toca * | Not My Time Yet | Get up after going down. |
+| Voy y vengo | I Commute | Land ten times. |
+| Completo Camagüey | The Whole Nine | Take nine of the ten people of the cays across, in as many runs as it takes. |
+| Se me cayó algo * | I Dropped Something | Get up after going down. |
 | Paseo en lancha * | Compliments of the Coast Guard | Get caught by the coast guard. |
 
 \* These six are feats that open a keepsake too. The summary puts the logro's name on the keepsake's prize, so nothing is told twice. In Recuerdos each has its row on both sides, because two of those keepsakes can be opened by another road, without the feat. "(v2)" marks the three that read something v1 did not have.
 
-What changed since the first draft of 25, and why, is in the change's `design.md` (D12 and D13): eleven names were jokes the game already tells; "every creature", "all six endings" and "25 runs" were a wait and no feat, or sent the player to lose on purpose. Seven are a "¿?" with a hint until they are won, so that no surprise is spoiled and nobody goes looking to be caught. El entierro and El ahogado never count for a logro: nobody gets a prize for a death.
+What changed since the first draft of 25, and why, is in the change's `design.md` (D12 and D13): most of the names were jokes the game already tells; "every creature", "all six endings", "all ten companions" and "25 runs" were a wait and no feat, or sent the player to lose on purpose. Seven are a "¿?" with a hint until they are won, so that no surprise is spoiled and nobody goes looking to be caught. El entierro and El ahogado never count for a logro: nobody gets a prize for a death.
 
 ### Score tables
 

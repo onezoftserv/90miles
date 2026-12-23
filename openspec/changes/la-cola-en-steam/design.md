@@ -34,7 +34,7 @@
 
 - **Shattered Pixel Dungeon** (`WndDailies`, `Rankings.dailyScoreHistory`): the daily lives in the player's own file and no store has it. Borrowed: that half is whole by itself (`la-cola-de-hoy`), so this one may fail at any hour.
 - **DCSS** (`hiscores.cc`, `hiscores_new_entry`): the result goes first in the game's own file; anything online comes after. Borrowed.
-- **Brogue CE** (`IO.c`, `getScoresFromFile`): a list of this computer alone. Nothing to take for a store's.
+- **Brogue CE** (`platformdependent.c`, `getHighScoresList`): a list of this computer alone. Nothing to take for a store's.
 - **Don't Starve Together** (`docs/REFERENCE_DST.md`): it keeps no table of days lived for its players. Nothing to take.
 
 ## Risks / Trade-offs

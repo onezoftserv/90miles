@@ -9,7 +9,7 @@ A copy of the game made for a store with achievements SHALL give that store each
 - **THEN** Steam has the twelve
 
 #### Scenario: Solo, Steam closed
-- **GIVEN** one player who wins "Llegué" with Steam closed
+- **GIVEN** one player who wins "Tocar tierra" with Steam closed
 - **WHEN** they open the game the next day with Steam open
 - **THEN** it is given at the title, and nothing was said in between
 

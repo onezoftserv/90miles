@@ -1,4 +1,4 @@
-> v2. Change 6 of `docs/v2/steam.md`, the half that every copy gets; the other half is `logros-en-steam`. After the daily's ten and the ten of the medidas (two of its logros read what they count); before that it can be built without those two files. Written on 2026-12-23 against main at `6b8b3e081`; check the file names again before starting.
+> v2. Change 6 of `docs/v2/steam.md`, the half that every copy gets; the other half is `logros-en-steam`. Three of its logros read what `lo-que-toca-hoy`, `las-medidas` and `vecinos-de-mar` count: without one of those, its file is not added and the list is that much shorter. Written on 2026-12-23 against main at `6b8b3e081`; check the file names again before starting.
 
 ![The side of the logros in Recuerdos, tried in the game's own page: some won, one begun, a new profile](../../../docs/v2/los-logros.png)
 
@@ -10,14 +10,14 @@ It is also a place for a joke a row, about nothing worse than a mother who says 
 
 ## What Changes
 
-- **27 logros**, from finishing one run to taking all ten companions across. All can be won alone and offline, and none is given for a death. Names, what they ask and what the player says of each are in `lines.md`.
+- **27 logros**, from finishing one run to taking nine of the ten companions across. All can be won alone and offline, and none is given for a death. Names, what they ask and what the player says of each are in `lines.md`.
 - **They are worth nothing**: no points, no help. The page says so («como la vajilla buena: son pa' mirarlos»).
 - **Won from the profile, not at the moment**: after each run and each time the title shows. So it works offline, a run that is cut counts, and whoever comes from v1 finds what they already did, told by a badge and one line and not by eleven fanfares.
-- **On the summary, on the prize that is there already.** 14 of the 27 come with a prize that tells the same feat (a keepsake, a new way off, a new ending). Their name goes on that prize. The rest have a plate.
+- **On the summary, on the prize that is there already.** 15 of the 27 come with a prize that tells the same feat (a keepsake, a new way off, a new ending). Their name goes on that prize. The other twelve have a plate.
 - **A side of their own in Recuerdos**, with how far each one is. What comes after another says so. What would spoil a surprise, or send somebody to get caught, is a "¿?" with a hint.
 - **Solo:** every one, offline. In a group each wins their own, by the counts there are: a landing counts for whoever died on the way too.
 
-What `docs/v2/steam.md` had listed changes in names (eleven were jokes the game already tells, one was somebody's nickname), in five goals that were pure luck or came by themselves, and in two more that read v2's own counts. `design.md` has each with its reason.
+What `docs/v2/steam.md` had listed on 2026-12-22 changes in most of its names and in several goals. `design.md` D12 and D13 have each with its reason.
 
 ## Capabilities
 
