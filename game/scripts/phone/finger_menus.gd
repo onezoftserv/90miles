@@ -327,15 +327,22 @@ static func _credits(screen: CreditsScreen) -> void:
 	licences.text = LicencesPage.TITLE
 	licences.pressed.connect(func() -> void: LicencesPage.over(screen, panel, licences))
 	foot.add_child(licences)
+	var yours := Button.new()
+	yours.name = &"YourData"
+	yours.text = PhonePrivacy.TITLE
+	yours.pressed.connect(func() -> void: LicencesPage.over(screen, panel, yours, PhonePrivacy.TITLE, [PackedStringArray([PhonePrivacy.TITLE, PhonePrivacy.text()])]))
+	foot.add_child(yours)
 	_move(screen.back_button, foot)
 	_foot(licences)
+	_foot(yours)
 	_foot(screen.back_button)
 
 
 static func _licences(screen: LicencesPage) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
-	scrolled(screen.list)
-	scrolled(screen.text)
+	if screen.list.visible:
+		scrolled(screen.list)
+	screen.read_in(scrolled(screen.text))
 	_foot(screen.back_button)
 
 

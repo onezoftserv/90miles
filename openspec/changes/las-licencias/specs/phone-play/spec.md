@@ -15,3 +15,8 @@ A phone's copy SHALL show, from its credits and with no network, the whole text 
 #### Scenario: A computer
 - **WHEN** the credits open on Windows
 - **THEN** they are as they were, with only "Volver" at their foot
+
+#### Scenario: Looking for another one
+- **GIVEN** a long licence read halfway
+- **WHEN** a finger drags the list at its side
+- **THEN** the text stays where it was, and changes only when a name is tapped

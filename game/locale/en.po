@@ -1153,6 +1153,9 @@ msgstr "Your phone isn't on any Wi-Fi. Join one, or share your own and have the 
 msgid "Tu viaje a medias: isla %d, día %d. Empiezas otra vez en la orilla de esa isla."
 msgstr "The run you left: island %d, day %d. You start again on that island's shore."
 
+msgid "Tus datos"
+msgstr "Your data"
+
 msgid "Un final: %s"
 msgstr "An ending: %s"
 

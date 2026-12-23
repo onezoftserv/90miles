@@ -4,10 +4,15 @@ extends Control
 ## has them in files beside the program; a phone's copy is one file with nothing beside it, so they are read
 ## here, from the credits. A list of licences at the left, and at the right who each one is for and its text.
 ## The engine says most of it itself; what only a phone's copy carries is OF_THE_PHONE.
+## tus-datos: with one text alone (`over`'s `rows`) there is no list, and the page is that text's.
+## con-mando-y-teclas: the text takes the focus too, and then up and down move it.
 
 signal closed
 
 const TITLE: String = "Licencias"
+const SCROLL_STEP_PX: int = 24
+# From the ring round the text to its letters.
+const RING_PX: float = 4.0
 const SCENE: String = "res://scenes/phone/licences_page.tscn"
 const ENGINE: String = "Godot Engine"
 const FONTS: String = "res://assets/fonts"
@@ -26,14 +31,19 @@ const OF_THE_PHONE: Array[Array] = [
 # Each row of the list and its text, top to bottom.
 var _rows: Array[PackedStringArray] = []
 
+# What the page is called.
+var _title: String = TITLE
+
 @onready var list: VBoxContainer = %List
 @onready var text: Label = %Text
 @onready var back_button: Button = %Back
 
 
-## Opens it over `screen`, whose `panel` is out of sight meanwhile.
-static func over(screen: Control, panel: Control, from: Button) -> LicencesPage:
+## Opens it over `screen`, whose `panel` is out of sight meanwhile: every licence, or `rows` under `title`.
+static func over(screen: Control, panel: Control, from: Button, title: String = TITLE, rows: Array[PackedStringArray] = []) -> LicencesPage:
 	var page := (load(SCENE) as PackedScene).instantiate() as LicencesPage
+	page._title = title
+	page._rows = rows
 	screen.add_child(page)
 	panel.hide()
 	page.closed.connect(func() -> void:
@@ -44,7 +54,10 @@ static func over(screen: Control, panel: Control, from: Button) -> LicencesPage:
 
 
 func _ready() -> void:
-	_rows = everything()
+	if _rows.is_empty():
+		_rows = everything()
+	(%Heading as Label).text = _title
+	list.visible = _rows.size() > 1
 	var one := ButtonGroup.new()
 	for index: int in _rows.size():
 		var row := Button.new()
@@ -57,11 +70,39 @@ func _ready() -> void:
 		# The names are the licences' own in every language.
 		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		row.pressed.connect(show_row.bind(index))
-		row.focus_entered.connect(show_row.bind(index))
+		# Under a finger the focus comes with the touch, before anybody knows whether it drags the list.
+		row.focus_entered.connect(func() -> void:
+			if not TouchNames.glass():
+				show_row(index))
 		list.add_child(row)
 	back_button.pressed.connect(closed.emit)
 	show_row(0)
 	back_button.grab_focus()
+
+
+## The text is longer than `view`, which scrolls it.
+func read_in(view: ScrollContainer) -> void:
+	view.focus_mode = Control.FOCUS_ALL
+	view.draw_focus_border = true
+	# The ring of a button lies just outside it, where a list draws nothing.
+	var ring := get_theme_stylebox(&"focus", &"Button").duplicate() as StyleBoxTexture
+	ring.set_expand_margin_all(0.0)
+	ring.set_content_margin_all(RING_PX)
+	view.add_theme_stylebox_override(&"focus", ring)
+	view.gui_input.connect(_read.bind(view))
+	if _rows.size() == 1:
+		view.grab_focus(TouchNames.glass())
+
+
+# At either end the press goes on to what is above or below.
+func _read(event: InputEvent, view: ScrollContainer) -> void:
+	var before: int = view.scroll_vertical
+	if event.is_action_pressed(&"ui_down", true):
+		view.scroll_vertical += SCROLL_STEP_PX
+	elif event.is_action_pressed(&"ui_up", true):
+		view.scroll_vertical -= SCROLL_STEP_PX
+	if view.scroll_vertical != before:
+		view.accept_event()
 
 
 func rows() -> Array[Button]:

@@ -1,0 +1,54 @@
+class_name PhonePrivacy
+extends RefCounted
+## tus-datos: what the game knows of a player and where it goes, in the player's own words, which a store asks
+## a phone's copy to say inside itself. `docs/release/privacy.md` is the same text for the store's page: a test
+## compares them, so a line that changes here changes there. Nothing in it may be a promise the code breaks.
+
+const TITLE: String = "Tus datos"
+## Spanish, English: a paragraph each.
+const TEXT: Array[Array] = [
+	[
+		"Esta es la política de privacidad de 90 Millas, y es corta porque hay poco que contar.",
+		"This is the privacy policy of 90 Millas, and it is short because there is little to tell.",
+	],
+	[
+		"No recogemos nada. El juego no pide cuenta, no tiene anuncios, no anota lo que haces para nadie y no llama a ningún servidor nuestro, porque no tenemos ninguno. Aquí el único chivato eres tú.",
+		"We collect nothing. The game asks for no account, has no ads, keeps no notes on you for anybody and calls no server of ours, because we have none. The only chivato (snitch) here is you.",
+	],
+	[
+		"Lo que se queda en tu teléfono: el nombre que escribes, tus ajustes, el viaje que dejaste a medias, lo que llevas vivido y un registro de lo que hizo el programa. Si hospedas, también el nombre y las cosas de cada socio, para seguir otro día. Nadie más lo lee. Cuando borras el juego, se borra con él.",
+		"What stays on your phone: the name you write, your settings, the run you left halfway, what you have lived through and a log of what the program did. If you host, also the name and the things of each friend, to go on another day. Nobody else reads it. When you delete the game, it is deleted too.",
+	],
+	[
+		"Lo que sale de tu teléfono cuando juegas con otros: tu nombre, tu pinta, tu oficio, lo que traes de otros viajes y lo que haces en la isla van directo al aparato del que hospeda, y de ahí a los demás. Va también un número al azar que solo tiene tu juego, para que el que hospeda sepa que eres tú si se cae la línea o el viaje sigue otro día. Todo va sin cifrar y nada se queda en ningún sitio nuestro. Como en toda conexión directa, el que hospeda y tú pueden ver la dirección IP del otro: juega con gente que conozcas. Si hospedas y pides jugar por internet, el juego le habla a tu router para que abra el puerto. Jugando solo no sale nada.",
+		"What leaves your phone when you play with others: your name, your look, your oficio, what you bring from other runs and what you do on the island go straight to the host's device, and from there to the others. So does a random number that only your game has, so that the host knows it is you if the line drops or the run goes on another day. None of it is encrypted, and none of it stays anywhere of ours. As in any direct connection, the host and you can see each other's IP address: play with people you know. If you host and ask to play over the internet, the game talks to your router so that it opens the port. When you play alone, nothing leaves.",
+	],
+	[
+		"Si nos cuentas un fallo, lo mandas tú, por donde tú quieras, y lo puedes leer antes. Lleva la versión, qué teléfono tienes, la isla y lo que llevabas encima. Tu nombre y tu dirección no van. Lo usamos para arreglar el juego y para nada más.",
+		"If you report a problem, you are the one who sends it, by whatever way you like, and you can read it first. It carries the version, which phone you have, the island and what you had on you. Your name and your address do not go. We use it to fix the game and for nothing else.",
+	],
+	[
+		"Permisos: internet, para jugar con otros, y vibrar. Ni cámara, ni micrófono, ni contactos, ni dónde estás.",
+		"Permissions: the internet, to play with others, and vibration. No camera, no microphone, no contacts, not where you are.",
+	],
+	[
+		"El juego no está hecho para niños: lo recomendamos de 16 años en adelante.",
+		"The game is not made for children: we suggest it for ages 16 and up.",
+	],
+	[
+		"¿Dudas, o quieres que borremos un informe que mandaste? Escríbenos al correo que sale en la página de Google Play o, a la vista de todos, en github.com/onezoftserv/90miles/issues. Si algo de esto cambia un día, cambia aquí también.",
+		"Questions, or a report you sent that you want deleted? Write to the email on the Google Play page or, in sight of everyone, at github.com/onezoftserv/90miles/issues. If any of this changes one day, it changes here too.",
+	],
+]
+
+
+## The whole text in the language of now.
+static func text() -> String:
+	return "\n\n".join(lines(Habla.english()))
+
+
+static func lines(english: bool) -> PackedStringArray:
+	var found := PackedStringArray()
+	for paragraph: Array in TEXT:
+		found.append(paragraph[1 if english else 0])
+	return found

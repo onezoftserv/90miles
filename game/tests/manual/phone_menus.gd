@@ -74,7 +74,12 @@ func _settings(shell: GameShell) -> void:
 	await look("licences", licences)
 	await tap_button(licences.rows()[2])
 	await look("licences_long", licences)
+	# As a gamepad has it: the text is what up and down move.
+	(licences.text.get_parent() as ScrollContainer).grab_focus()
+	await look("licences_held", licences)
 	licences.closed.emit()
+	await tap_button(credits.find_child("YourData", true, false) as Button)
+	await look("your_data", credits.find_children("*", "LicencesPage", true, false).back() as LicencesPage)
 	var lost := GameShell.HOST_LOST_SCENE.instantiate() as HostLostScreen
 	shell.add_child(lost)
 	lost.offer_return()

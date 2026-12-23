@@ -123,6 +123,29 @@ func test_every_licence_fits_a_finger() -> void:
 		frame.free()
 
 
+func test_dragging_the_list_leaves_the_text_where_it_is() -> void:
+	var frame := _frame()
+	var page: LicencesPage = await _licences(frame)
+	await _tap_on(frame, page.rows()[2])
+	var scroll := page.text.get_parent() as ScrollContainer
+	await _frames(2)
+	scroll.scroll_vertical = 100
+	var at: Vector2 = page.rows()[4].get_global_rect().get_center()
+	_touch(frame, at, true)
+	for step: int in 6:
+		at.y -= 12.0
+		var moved := InputEventScreenDrag.new()
+		moved.position = frame.picture.position + at * frame.fit.scale
+		moved.relative = Vector2(0.0, -12.0) * frame.fit.scale
+		get_window().push_input(moved, true)
+		await _frames(1)
+	_touch(frame, at, false)
+	await _frames(2)
+	assert_gt((page.list.get_parent() as ScrollContainer).scroll_vertical, 0, "the list was dragged")
+	assert_true(page.rows()[2].button_pressed)
+	assert_eq(scroll.scroll_vertical, 100)
+
+
 func test_on_a_computer_the_credits_have_no_such_page() -> void:
 	assert_false(TouchNames.on)
 	var credits := CREDITS_SCENE.instantiate() as CreditsScreen
