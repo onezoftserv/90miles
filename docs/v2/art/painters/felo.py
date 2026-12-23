@@ -7,6 +7,7 @@
 - docs/v2/art/sheets/tareco_soga.png: the one rope, laid round each of the six, in their order;
 - docs/v2/art/sheets/tareco_flota.png: each of the six in the sea after it goes over, two frames each, in their order;
 - docs/v2/art/sheets/cartel_felo.png: his sign, one cell a business, in their order;
+  (each of the four goes on with the cells of the fridge and the cake, which merengue.py paints)
 - docs/v2/art/sheets/people/: his head and his clothes, from people_felo.json, each with its .tres;
 - docs/v2/art/data/felo.tres: his look file;
 - docs/v2/art/boards/felo_*.png: what they look like where they will stand.
@@ -48,12 +49,12 @@ def pull(image, x0, y0, x1, y1, key):
     line(image, LEFT + x0, TOP + y0, LEFT + x1, TOP + y1, key)
 
 
-def closed(image, key="k"):
+def closed(image, key="n"):
     return paint.outline(image, key)
 
 
 def lay(image, rows, x, y):
-    """A smaller thing before the rest, with a black line of its own so that it stands off."""
+    """A smaller thing before the rest, with a dark line of its own so that it stands off."""
     piece = cell()
     put(piece, rows, x, y)
     return over(image, closed(piece))
@@ -153,7 +154,7 @@ def bicicleta():
     closed(image)
     lay(image, ("sCCCCs", "zLLLKa", "CCssaD", "CCssaD", ".CsaD."), 7, 25)
     for x, y in ((4, 24), (5, 23), (6, 23), (7, 24), (8, 25), (8, 26)):
-        put(image, ("k",), x, y)
+        put(image, ("n",), x, y)
     frame = cell()
     pull(frame, 8, 14, 16, 10, "G")
     pull(frame, 8, 15, 16, 11, "e")
@@ -175,7 +176,7 @@ def bicicleta():
 
 
 def _chain(image):
-    put(image, ("skkk", "....", "....", "....", "kskk"), 4, 17)
+    put(image, ("snnn", "....", "....", "....", "nsnn"), 4, 17)
 
 
 def bicicleta_delante(step):
@@ -313,7 +314,7 @@ def taza():
     closed(image)
     lay(image, ("tyyyt", "yyyyy", "yy1yy", "yyyyt", "yyytt"), 17, 9)
     for x, y in ((16, 4), (17, 5), (18, 6), (19, 7), (19, 8)):
-        put(image, ("k",), x, y)
+        put(image, ("n",), x, y)
     put(image, ("p",), 19, 9)
     return image
 
@@ -515,7 +516,7 @@ KNOT = (".TTT.", "TT5TT", "T5B5T", ".TTT.", ".T.5.", ".5.T.")
 
 def soga(name, thing):
     """The rope laid round `thing`: two turns side by side, the knot before it with its two ends down. Its strands
-    are light and its lines dark on every thing, white or cream or red. A turn ends on the thing's own black line,
+    are light and its lines dark on every thing, white or cream or red. A turn ends on the thing's own dark line,
     so the rope is closed too and nothing sticks out of what it ties."""
     rope = cell()
     first, middle = TURNS[name]
@@ -524,17 +525,17 @@ def soga(name, thing):
         thing = telon_enrollado(loose=False)
     if name == "colchon":
         for y in range(18, 39):
-            strands = "k" + ("5" if y % 4 == 0 else "T") + "k" + ("5" if y % 4 == 2 else "T") + "k"
-            stamp(rope, ("kkkkk" if y in (18, 38) else strands,), first - 2, y)
+            strands = "n" + ("5" if y % 4 == 0 else "T") + "n" + ("5" if y % 4 == 2 else "T") + "n"
+            stamp(rope, ("nnnnn" if y in (18, 38) else strands,), first - 2, y)
         knot_at = (first - 2, middle)
     else:
-        for row, key in enumerate("kTkTk"):
+        for row, key in enumerate("nTnTn"):
             y = first + row
             for x in range(1, CELL - 1):
                 if thing.alpha(x, y):
                     around = ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
                     edge = not all(thing.alpha(*near) for near in around)
-                    dot(rope, x, y, "k" if edge else "5" if key == "T" and (x + row) % 4 == 0 else key)
+                    dot(rope, x, y, "n" if edge else "5" if key == "T" and (x + row) % 4 == 0 else key)
         knot_at = (middle - 2, first)
     tie = cell()
     stamp(tie, KNOT, *knot_at)
@@ -555,6 +556,10 @@ SPRAY = (("w.", ".w", "wC", "Cw"), (".w", "w.", "Cw", "wC"))
 ## The bowl has water at last, and on the second frame it slops.
 BOWL = ((".......", ".........", ".MzxMMMM.", "MLKKKzxLM", ".MLKKKLM."),
         ("..K..M.", ".M.xK....", ".MMxzMMM.", "MLzxKKKLM", ".MLKKKLM."))
+
+
+## What each looks like whole.
+WHOLE = {"sillon": sillon, "bicicleta": bicicleta, "taza": taza, "telon": telon, "busto": busto}
 
 
 def _in_the_sea(thing, bottom, beat):
@@ -607,7 +612,7 @@ def flota(name, beat):
     """A thing that has gone over, on the first or the second frame: a pixel lower, behind a line that stays."""
     if name == "colchon":
         return _in_the_sea(*_slab(beat), beat)
-    whole = {"sillon": sillon, "bicicleta": bicicleta, "taza": taza, "telon": telon, "busto": busto}[name]()
+    whole = WHOLE[name]()
     if name == "taza":
         stamp(whole, BOWL[beat], 14, 24)
     dry = cell()
@@ -770,9 +775,10 @@ def _drop(image, x, y, lower=0):
 
 
 def raft(name, sheet, players, frame=0, used=False, tied=False, riders=4, companions=(), sail=0, leaks=(), on=None,
-         says=""):
+         says="", also=None):
     """The raft at sea with every fitting and Felo's thing (none with name ""), in the order the game draws it: on a
-    panel of its own, or `on` a picture with the deck's centre at a point of it."""
+    panel of its own, or `on` a picture with the deck's centre at a point of it. `also(image, x, y)` draws what sits
+    on the thing, whose point it is given."""
     image, (cx, cy) = on or (kit.ground("sea", *PANEL), DECK)
     thing_at = (cx + POINT[0] - CELL // 2, cy + POINT[1] + FOOT_PX - CELL)
     fitting = [_strip("structures/raft_fittings", index, 80) for index in range(5)]
@@ -784,6 +790,8 @@ def raft(name, sheet, players, frame=0, used=False, tied=False, riders=4, compan
         over(image, sheet[name], *thing_at)
     if tied:
         over(image, soga(name, sheet[name]), *thing_at)
+    if also:
+        also(image, cx + POINT[0], cy + POINT[1])
     _middle(image, fitting[1], cx - 40, cy - 5)
     _middle(image, paint.mirrored(fitting[1]), cx + 40, cy - 5)
     for x in (-26, 26):
@@ -975,8 +983,8 @@ HUD = ((5, 4, 131, 66), (189, 4, 15, 11), (206, 4, 228, 26), (246, 32, 147, 10),
        (151, 329, 338, 29), (491, 327, 46, 10), (491, 339, 63, 10))
 
 
-def screen(name, sheet, man):
-    island = png.read_png(kit.CAPTURES / "sandbar_plain_1.png")
+def screen(name, sheet, man, island=None):
+    island = island or png.read_png(kit.CAPTURES / "sandbar_plain_1.png")
     shot = png.read_png(kit.CAPTURES / "sandbar_plain_1_frame.png")
     left, top = PLAYER[0] - 320, PLAYER[1] - 180
     view = kit.cut(island, left, top, 640, 360)
@@ -1112,10 +1120,12 @@ def main():
     signs = [cartel(name) for name in BUSINESSES]
     floats = [flota(name, frame) for name in BUSINESSES for frame in (0, 1)]
     kit.recipe_parts(kit.HERE / "people_felo.json", PEOPLE)
-    kit.write(kit.side_by_side(pictures), "tareco")
-    kit.write(kit.side_by_side(ropes), "tareco_soga")
-    kit.write(kit.side_by_side(floats), "tareco_flota")
-    kit.write(kit.side_by_side(signs), "cartel_felo")
+    # A sheet has one painter: the fridge and the cake go after the six, so that no number of theirs moves.
+    import merengue
+    kit.write(kit.side_by_side([*pictures, *merengue.cells()]), "tareco")
+    kit.write(kit.side_by_side(ropes + merengue.ropes()), "tareco_soga")
+    kit.write(kit.side_by_side(floats + merengue.floats()), "tareco_flota")
+    kit.write(kit.side_by_side(signs + merengue.signs()), "cartel_felo")
     data_files()
     man = felo()
     boards = {"felo_cosas": board_things(sheet), "felo_sogas": board_ropes(sheet), "felo_quien": board_felo(man),
@@ -1138,12 +1148,12 @@ def main():
     # on the mattress itself.
     bare = {"bicicleta_": ("c", "z", "w"), "colchon_ma": ("w", "W", "9")}
     for name, picture in sheet.items():
-        found += kit.problems(picture, ("k",), name, bare.get(name[:10], ()))
+        found += kit.problems(picture, ("n",), name, bare.get(name[:10], ()))
     for name, picture in zip(BUSINESSES, ropes):
-        found += kit.problems(picture, ("k",), f"soga {name}")
+        found += kit.problems(picture, ("n",), f"soga {name}")
     for index, picture in enumerate(floats):
         # The sea closes it from below: foam, the wake and the dark of its foot have no line.
-        found += kit.problems(picture, ("k",), f"flota {BUSINESSES[index // 2]}", ("w", "C", "x", "M", "J"))
+        found += kit.problems(picture, ("n",), f"flota {BUSINESSES[index // 2]}", ("w", "C", "x", "M", "J"))
     for name, picture in zip(BUSINESSES, signs):
         found += kit.problems(picture, ("p",), f"cartel {name}")
     for row in range(4):

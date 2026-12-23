@@ -261,7 +261,7 @@ A rock or debris (not a waterspout nor a sargassum mat, which have their own lin
 - **THEN** the row says a rock hit and that the next one is dodged by paddling
 
 ### Requirement: The lookout's earlier warnings
-While there is a lookout, the whole party SHALL be warned of each rolled beat 2 s sooner (`vigia_lead_s`), and 1 s sooner on a crossing by a heading with `neblina` (data), where the mark of a rock or debris shows in its lane at the edge of the clear round and not at the sea's:
+While there is a lookout, the whole party SHALL be warned of each rolled beat 2 s sooner (`vigia_lead_s`), and 1 s sooner on a crossing by a heading with `neblina` (data), where the mark of a rock or debris shows in its lane at the edge of the clear round, over the fog, and not at the sea's:
 - a shark pass's fin, its shark and its shoo point show 7 s before the strike instead of 5, and the fin's line shows from then;
 - a rock or debris is called 2 s before it shows at the sea's north edge: a mark at that edge in its lane until the hazard itself is on the sea, and, when it is on the vessel's course, its call that much sooner ("What lies on the course is called");
 - the squall's two lines show 2 s sooner (32 s and 12 s before its hit).
