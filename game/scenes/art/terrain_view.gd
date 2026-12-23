@@ -212,6 +212,7 @@ func _build(source: Node, grid: GridTerrain) -> void:
 	var kept: TerrainPaint = TerrainPaint.kept_for(next)
 	if kept == null:
 		next.work()
+		TerrainPaint.keep(next)
 		kept = next
 	_show(kept, started)
 

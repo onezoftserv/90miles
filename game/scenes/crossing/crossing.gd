@@ -59,6 +59,9 @@ const STEER_SEND_S: float = 0.1
 const CUT_SLACK_PX: float = 4.0
 const SCENE: PackedScene = preload("res://scenes/crossing/crossing.tscn")
 
+# computadora-humilde: the ids of the crossings made and not freed yet, oldest first (_in).
+static var _made: Array[int] = []
+
 var route: RouteData
 var plan: CrossingPlan
 var tuning: CrossingTuning = CrossingTuning.standard()
@@ -151,9 +154,6 @@ var _bow_s: Dictionary[int, float] = {}
 ## Host: the peers that have this crossing, so the only ones sent its messages (crossing-late-join).
 var _recipients: Array[int] = []
 var _peers: Array[int] = []
-# del-agua-a-la-balsa: every crossing that hangs from a session now, oldest first. Many looks ask each frame which
-# one a player rides (`ridden_by`), and a session has a hundred children to go through.
-static var _placed: Array[Crossing] = []
 ## el-salvavidas, the riders clinging to a broken raft's inner tubes (every peer since
 ## el-que-se-agarra: the play state carries them, for the look).
 var _clinging: Dictionary[int, bool] = {}
@@ -179,6 +179,11 @@ var _plug_points: Dictionary[int, RescuePoint] = {}
 var _grab_points: Dictionary[int, RescuePoint] = {}
 # Shark pass beat index -> its shoo point.
 var _shoo_points: Dictionary[int, RescuePoint] = {}
+
+
+func _init() -> void:
+	_made = _made.filter(func(id: int) -> bool: return is_instance_id_valid(id))
+	_made.append(get_instance_id())
 
 
 ## Builds the crossing for `peer_ids` under `session`. The host rolls and sends the plan; a client
@@ -289,11 +294,15 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 	return crossing
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PARENTED:
-		_placed.append(self)
-	elif what == NOTIFICATION_UNPARENTED:
-		_placed.erase(self)
+# computadora-humilde: `session`'s crossings, oldest first, without going through all of its children: every
+# creature asks this of every player, several times a step.
+static func _in(session: Node) -> Array[Crossing]:
+	var found: Array[Crossing] = []
+	for id: int in _made:
+		var crossing := instance_from_id(id) as Crossing
+		if crossing != null and crossing.get_parent() == session:
+			found.append(crossing)
+	return found
 
 
 ## mar-de-luna: the crossing under way in `session` that `peer` rides (not ended, with a plan), or
@@ -301,8 +310,8 @@ func _notification(what: int) -> void:
 static func ridden_by(session: Node, peer: int) -> Crossing:
 	if session == null or peer == 0:
 		return null
-	for crossing: Crossing in _placed:
-		if crossing.get_parent() == session and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion() and crossing.peers().has(peer):
+	for crossing: Crossing in _in(session):
+		if not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion() and crossing.peers().has(peer):
 			return crossing
 	return null
 
@@ -310,8 +319,8 @@ static func ridden_by(session: Node, peer: int) -> Crossing:
 ## Host: the crossings under way in `session` (not ended, with a plan), oldest first.
 static func under_way(session: CoopSession) -> Array[Crossing]:
 	var list: Array[Crossing] = []
-	for crossing: Crossing in _placed:
-		if crossing.get_parent() == session and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion():
+	for crossing: Crossing in _in(session):
+		if not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion():
 			list.append(crossing)
 	return list
 

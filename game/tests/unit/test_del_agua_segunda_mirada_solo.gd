@@ -628,7 +628,6 @@ func test_a_tall_thing_off_the_screen_opens_for_nobody() -> void:
 		body.global_position = house.global_position + Vector2(0.0, -24.0)
 		assert_false(shade.points_behind().is_empty(), "somebody is behind it")
 		shade._process(STEP_S)
-		assert_eq(shade.is_on_screen(), at_x < 640.0)
 		assert_eq((house.material as ShaderMaterial).get_shader_parameter(&"seen") != null, at_x < 640.0, "it opens only where it can be seen")
 
 

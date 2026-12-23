@@ -71,35 +71,46 @@ func walk_costs(terrain: PackedInt32Array) -> PackedInt32Array:
 
 
 ## Chebyshev distance (8-way rings) from every cell to the nearest cell where `sources` is not 0;
-## sources are 0, unreachable cells FAR. Breadth-first.
+## sources are 0, unreachable cells FAR. Two sweeps, down with the neighbours above and to the west
+## and back up with the rest, give the same distances as walking out ring by ring from every source.
 func chebyshev_from(sources: PackedInt32Array) -> PackedInt32Array:
 	var distance := filled(FAR)
-	var queue := PackedInt32Array()
 	for i: int in sources.size():
 		if sources[i] != 0:
 			distance[i] = 0
-			queue.append(i)
-	var head: int = 0
-	while head < queue.size():
-		var i: int = queue[head]
-		head += 1
-		var x: int = i % width
-		var y: int = i / width
-		var reach: int = distance[i] + 1
-		# The eight neighbours in EIGHT's order, by index arithmetic (no Vector2i per step).
-		for dy: int in range(-1, 2):
-			var yy: int = y + dy
-			if yy < 0 or yy >= height:
+	var last_x: int = width - 1
+	for y: int in height:
+		for x: int in width:
+			var i: int = y * width + x
+			var near: int = distance[i] - 1
+			if near < 0:
 				continue
-			for dx: int in range(-1, 2):
-				var xx: int = x + dx
-				if xx < 0 or xx >= width:
-					continue
-				var j: int = yy * width + xx
-				if distance[j] != FAR:
-					continue
-				distance[j] = reach
-				queue.append(j)
+			if x > 0 and distance[i - 1] < near:
+				near = distance[i - 1]
+			if y > 0:
+				if distance[i - width] < near:
+					near = distance[i - width]
+				if x > 0 and distance[i - width - 1] < near:
+					near = distance[i - width - 1]
+				if x < last_x and distance[i - width + 1] < near:
+					near = distance[i - width + 1]
+			distance[i] = near + 1
+	for y: int in range(height - 1, -1, -1):
+		for x: int in range(last_x, -1, -1):
+			var i: int = y * width + x
+			var near: int = distance[i] - 1
+			if near < 0:
+				continue
+			if x < last_x and distance[i + 1] < near:
+				near = distance[i + 1]
+			if y < height - 1:
+				if distance[i + width] < near:
+					near = distance[i + width]
+				if x > 0 and distance[i + width - 1] < near:
+					near = distance[i + width - 1]
+				if x < last_x and distance[i + width + 1] < near:
+					near = distance[i + width + 1]
+			distance[i] = near + 1
 	return distance
 
 
@@ -169,10 +180,16 @@ func chamfer_walk(walkable: PackedInt32Array, start: Vector2i) -> PackedInt32Arr
 	var distance := filled(-1)
 	if not has(start) or walkable[index_of(start)] == 0:
 		return distance
-	# A bucket queue: every step costs a positive whole number, so buckets by distance are processed in order.
+	# A bucket queue: every step costs a positive whole number, so buckets by distance are processed in
+	# order. The steps are written out, the four sides and then each corner between two open sides: this
+	# walks a whole island, dozens of times as one is made.
 	var buckets: Array[Array] = [[index_of(start)]]
 	var best := filled(FAR)
 	best[index_of(start)] = 0
+	var last_x: int = width - 1
+	var last_row: int = width * (height - 1)
+	var reach: int = 0
+	var j: int = 0
 	var d: int = 0
 	while d < buckets.size():
 		for i: int in buckets[d]:
@@ -180,29 +197,73 @@ func chamfer_walk(walkable: PackedInt32Array, start: Vector2i) -> PackedInt32Arr
 				continue
 			distance[i] = d
 			var x: int = i % width
-			var y: int = i / width
-			for dy: int in range(-1, 2):
-				var yy: int = y + dy
-				if yy < 0 or yy >= height:
-					continue
-				for dx: int in range(-1, 2):
-					var xx: int = x + dx
-					if xx < 0 or xx >= width or dx == 0 and dy == 0:
-						continue
-					var j: int = yy * width + xx
-					if walkable[j] == 0 or distance[j] != -1:
-						continue
-					var cost: int = 2
-					if dx != 0 and dy != 0:
-						if walkable[y * width + xx] == 0 or walkable[yy * width + x] == 0:
-							continue
-						cost = 3
-					var reach: int = d + cost * walkable[j]
-					if reach >= best[j]:
-						continue
-					best[j] = reach
+			var west: int = walkable[i - 1] if x > 0 else 0
+			var east: int = walkable[i + 1] if x < last_x else 0
+			var north: int = walkable[i - width] if i >= width else 0
+			var south: int = walkable[i + width] if i < last_row else 0
+			if west != 0:
+				reach = d + 2 * west
+				if reach < best[i - 1]:
+					best[i - 1] = reach
 					while buckets.size() <= reach:
 						buckets.append([])
-					buckets[reach].append(j)
+					buckets[reach].append(i - 1)
+			if east != 0:
+				reach = d + 2 * east
+				if reach < best[i + 1]:
+					best[i + 1] = reach
+					while buckets.size() <= reach:
+						buckets.append([])
+					buckets[reach].append(i + 1)
+			if north != 0:
+				reach = d + 2 * north
+				if reach < best[i - width]:
+					best[i - width] = reach
+					while buckets.size() <= reach:
+						buckets.append([])
+					buckets[reach].append(i - width)
+			if south != 0:
+				reach = d + 2 * south
+				if reach < best[i + width]:
+					best[i + width] = reach
+					while buckets.size() <= reach:
+						buckets.append([])
+					buckets[reach].append(i + width)
+			if north != 0 and west != 0:
+				j = i - width - 1
+				if walkable[j] != 0:
+					reach = d + 3 * walkable[j]
+					if reach < best[j]:
+						best[j] = reach
+						while buckets.size() <= reach:
+							buckets.append([])
+						buckets[reach].append(j)
+			if north != 0 and east != 0:
+				j = i - width + 1
+				if walkable[j] != 0:
+					reach = d + 3 * walkable[j]
+					if reach < best[j]:
+						best[j] = reach
+						while buckets.size() <= reach:
+							buckets.append([])
+						buckets[reach].append(j)
+			if south != 0 and west != 0:
+				j = i + width - 1
+				if walkable[j] != 0:
+					reach = d + 3 * walkable[j]
+					if reach < best[j]:
+						best[j] = reach
+						while buckets.size() <= reach:
+							buckets.append([])
+						buckets[reach].append(j)
+			if south != 0 and east != 0:
+				j = i + width + 1
+				if walkable[j] != 0:
+					reach = d + 3 * walkable[j]
+					if reach < best[j]:
+						best[j] = reach
+						while buckets.size() <= reach:
+							buckets.append([])
+						buckets[reach].append(j)
 		d += 1
 	return distance
