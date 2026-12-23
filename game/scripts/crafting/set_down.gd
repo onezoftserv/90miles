@@ -3,6 +3,8 @@ extends RefCounted
 ## suelta-algo (crafting-inventory "Setting a stack down"): the rules of laying the stack in one's hand on
 ## the ground, so a bag with no room can make some. Pure and static: the HUD runs `check` on the state its
 ## peer sees and the host runs it again before it lays anything (`CoopSession.set_down_for`).
+## bota-algo: from a deck at sea the stack goes over the side and floats there a while (crossing "What the sea
+## takes"); there is no ground, so what never leaves a falling rider's hand stays (a sealed bundle, the knife).
 
 ## Why a stack would not be set down, or OK.
 enum Reason {
@@ -29,20 +31,21 @@ const SPOTS: PackedVector2Array = [Vector2(0.0, 2.0), Vector2(10.0, 2.0), Vector
 const APART_PX: float = 7.0
 
 
-## Why `player` may not set down what slot `slot` holds now, or OK. `departed`: they ride a crossing.
+## Why `player` may not set down what slot `slot` holds now, or OK. `departed`: they ride a crossing, or wait on
+## the next shore.
 static func check(player: PlayerBody, slot: int, departed: bool) -> Reason:
 	if player == null or player.meters.dead or player.meters.downed or player.meters.last_stand or player.captive or player.left_island:
 		return Reason.DOWN
-	if departed:
-		return Reason.AT_SEA
 	var item := ItemUser.item_at(player, slot)
+	if departed and (item == null or item.kept_overboard or player.aboard_of() == null):
+		return Reason.AT_SEA
 	if item == null:
 		return Reason.EMPTY
 	if item is KeepsakeData or item.tags.has(DataEnums.ItemTag.KEEPSAKE):
 		return Reason.KEEPSAKE
 	if player.inventory.slots[slot].worn:
 		return Reason.WORN
-	if player.terrain != null and player.terrain.terrain_at(player.cell()) == DataEnums.Terrain.DEEP:
+	if not departed and player.terrain != null and player.terrain.terrain_at(player.cell()) == DataEnums.Terrain.DEEP:
 		return Reason.DEEP
 	return Reason.OK
 

@@ -1738,11 +1738,17 @@ func request_set_down(slot: int) -> void:
 ## Host (suelta-algo, crafting-inventory "Setting a stack down"): lays the whole stack of `peer`'s own slot
 ## `slot` at their feet, as it is: the uses left, the freshness, what is tied up in it. The request names a
 ## slot only. Returns what lies there now, or null when it was refused (`SetDown.check`, as the HUD ran).
+## bota-algo: from a deck at sea it goes over the side instead, and null too.
 func set_down_for(peer: int, slot: int) -> WorldItem:
-	var player := _acting_body(peer)
+	var player := _acting_body(peer, false, true)
 	if player == null or SetDown.check(player, slot, has_left(peer)) != SetDown.Reason.OK:
 		return null
-	return _lay_stack(player.inventory.take_whole(slot), player, player)
+	var stack: InventorySlot = player.inventory.take_whole(slot)
+	var deck: Node = player.aboard_of()
+	if deck != null:
+		deck.call(&"throw_over", player, stack)
+		return null
+	return _lay_stack(stack, player, player)
 
 
 # Host: lays `stack`, just taken out of `player`'s bag, at the feet of `beside`, flying from `player`'s hands.
@@ -1972,10 +1978,11 @@ func _sender() -> int:
 
 # `peer`'s body if it may act now: alive and on their feet (a downed player or one in a last
 # stand lies still, unless `allow_last_stand` and nobody is left to help them), and not a captive (guardacostas-capture: a captive
-# keeps only quick chat, which does not ask here); the host is trusted, a client is rate limited.
-func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
+# keeps only quick chat, which does not ask here); the host is trusted, a client is rate limited. bota-algo: nor on
+# a crossing, unless `at_sea_too`.
+func _acting_body(peer: int, allow_last_stand: bool = false, at_sea_too: bool = false) -> PlayerBody:
 	var player := body(peer)
-	if player == null or player.meters.dead or player.captive or has_left(peer):
+	if player == null or player.meters.dead or player.captive or (has_left(peer) and not at_sea_too):
 		return null
 	if (player.meters.downed or player.meters.last_stand) and not (allow_last_stand and UsePlan.may_stand_self(player, self)):
 		return null

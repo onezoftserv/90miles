@@ -89,7 +89,7 @@ func test_at_sea_the_rain_cup_is_refused_and_stays() -> void:
 	hud.strip.select(_slot_of(body, &"rain_cup"))
 	_hold(hud, STEP_S)
 	assert_true(hud.strip.visible, "the strip stays at sea")
-	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia", "the line names no [F] and no verb")
+	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia · [G] Al agua", "the line names no [F] and no verb of use")
 	_f(true)
 	_hold(hud, 1.5)
 	assert_eq(hud.notice.shown_text(), AT_SEA_LINE)
@@ -107,7 +107,7 @@ func test_back_on_land_the_line_names_f_again() -> void:
 	var hud := shell.hud
 	hud.strip.select(_slot_of(body, &"rain_cup"))
 	_hold(hud, STEP_S)
-	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia", "at sea from the moment the raft leaves")
+	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia · [G] Al agua", "at sea from the moment the raft leaves")
 	var routes := shell.session.get_node(^"Routes") as IslandRoutes
 	routes.departed.erase(1)
 	_hold(hud, STEP_S)

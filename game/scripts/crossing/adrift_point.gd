@@ -14,6 +14,8 @@ const FLOAT_Z: int = -25
 var crossing: Crossing = null
 var overboard: CrossingOverboard = null
 var thing_id: int = 0
+## bota-algo: a rider threw it over themselves (`CrossingOverboard.throw_over`).
+var thrown: bool = false
 ## Where the item floats from this point: the point sits an arm's length nearer the deck.
 var draw_offset: Vector2 = Vector2.ZERO
 
@@ -32,7 +34,13 @@ func usable_by(by: Node) -> bool:
 		return false
 	if overboard.thing(thing_id).is_empty():
 		return false
-	return crossing.rider_state(crossing.peer_of(by as PlayerBody)) == Crossing.Rider.ABOARD
+	if crossing.rider_state(crossing.peer_of(by as PlayerBody)) != Crossing.Rider.ABOARD:
+		return false
+	# bota-algo: whoever threw it over knows why, so it waits for a leak, for a fish on the line and for room, and
+	# says nothing.
+	if thrown and (crossing.stove.leak_in_reach(crossing, by) or crossing.troll.fish_in_reach(by as PlayerBody)):
+		return false
+	return not thrown or BagRoom.why(self, by as PlayerBody) == Inventory.Room.ROOM_OK
 
 
 func prompt_id_for(_by: Node) -> StringName:
@@ -40,8 +48,13 @@ func prompt_id_for(_by: Node) -> StringName:
 
 
 func prompt_target(_by: Node, locale: String) -> String:
+	return PlantLooks.shown_name(_item(), self, locale)
+
+
+## bota-algo: it goes back in the bag, so the prompt says when there is no room.
+func bag_item(_by: Node) -> StringName:
 	var item := _item()
-	return item.get_display_name(locale) if item != null else ""
+	return item.id if item != null else &""
 
 
 ## Whether the item is drawn this frame: always, but every other blink step near its end.
@@ -66,9 +79,10 @@ func _draw() -> void:
 	var item := _item()
 	var bob: float = float(posmod(floori(crossing.elapsed_s / BOB_S), 2))
 	draw_set_transform(draw_offset + Vector2(CrossingRide.slip_px(crossing), 0.0))
-	if item != null and item.sprite != null:
-		var size: Vector2 = item.sprite.get_size()
-		draw_texture(item.sprite, (-size * 0.5).floor() + Vector2(0.0, bob))
+	var icon: Texture2D = PlantLooks.shown_icon(item, self)
+	if icon != null:
+		var size: Vector2 = icon.get_size()
+		draw_texture(icon, (-size * 0.5).floor() + Vector2(0.0, bob))
 	else:
 		draw_rect(Rect2(-4.0, -3.0 + bob, 8.0, 6.0), HudStyle.OUTLINE)
 		draw_rect(Rect2(-3.0, -2.0 + bob, 6.0, 4.0), HudStyle.CREAM)
