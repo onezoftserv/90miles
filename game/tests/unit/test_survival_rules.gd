@@ -56,10 +56,10 @@ func test_swimming_in_the_midday_sun_is_x3_not_x6() -> void:
 	assert_almost_eq(meters.thirst, 62.0, TOLERANCE)
 
 
-func test_swimming_at_night_is_x3_times_x0_5() -> void:
+func test_swimming_at_night_is_x3_times_x0_9() -> void:
 	meters.thirst = 80.0
 	_run(60.0, _swimming(P.NIGHT))
-	assert_almost_eq(meters.thirst, 71.0, TOLERANCE)
+	assert_almost_eq(meters.thirst, 63.8, TOLERANCE)
 
 
 func test_shade_or_dusk_drains_the_base_6_per_minute() -> void:
@@ -70,12 +70,12 @@ func test_shade_or_dusk_drains_the_base_6_per_minute() -> void:
 	assert_almost_eq(meters.thirst, 68.0, TOLERANCE, "no direct sun at dusk")
 
 
-func test_a_day_in_the_shade_costs_57_thirst() -> void:
+func test_a_day_in_the_shade_costs_69_thirst() -> void:
 	_run(60.0, _context(P.DAWN, true))
 	_run(300.0, _context(P.DAY, true))
 	_run(60.0, _context(P.DUSK, true))
 	_run(300.0, _context(P.NIGHT, true))
-	assert_almost_eq(meters.thirst, 43.0, TOLERANCE)
+	assert_almost_eq(meters.thirst, 31.0, TOLERANCE)
 
 
 func test_empty_thirst_drains_2_health_per_second() -> void:
@@ -91,11 +91,11 @@ func test_seawater_gives_10_then_takes_30_over_120_s() -> void:
 	meters.add_over_time(M.THIRST, -30.0, 120.0)
 	assert_almost_eq(meters.thirst, 60.0, TOLERANCE, "immediately")
 	_run(60.0, night_shade)
-	assert_almost_eq(meters.thirst, 42.0, TOLERANCE, "half the seawater and 3 of night drain")
+	assert_almost_eq(meters.thirst, 39.6, TOLERANCE, "half the seawater and 5.4 of night drain")
 	_run(60.0, night_shade)
-	assert_almost_eq(meters.thirst, 24.0, TOLERANCE, "after 120 s")
+	assert_almost_eq(meters.thirst, 19.2, TOLERANCE, "after 120 s")
 	_run(60.0, night_shade)
-	assert_almost_eq(meters.thirst, 21.0, TOLERANCE, "the timed change is over")
+	assert_almost_eq(meters.thirst, 13.8, TOLERANCE, "the timed change is over")
 
 
 # --- Hunger ---------------------------------------------------------------------------------

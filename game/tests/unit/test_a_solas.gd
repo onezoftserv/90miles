@@ -1,7 +1,7 @@
 extends GutTest
 ## a-solas (survival-meters "Thirst alone"): with nobody else in the run thirst drains a fifth faster at
-## every hour and the night takes nothing off it; a party of two or more drinks as before. One player,
-## offline, but for the cases on a friend.
+## every hour and the night takes nothing off it; for a party the night takes a tenth off, where it took
+## half. One player, offline, but for the cases on a friend.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const P := DataEnums.DayPhase
@@ -59,9 +59,9 @@ func test_alone_a_swimmer_pays_it_too() -> void:
 	assert_almost_eq(SurvivalRules.thirst_drain(context, TUNING), 0.36, 0.00001)
 
 
-func test_a_party_drinks_as_before() -> void:
+func test_a_party_pays_the_ordinary_pace() -> void:
 	assert_almost_eq(SurvivalRules.thirst_drain(_context(P.DAY, false), TUNING), 0.2, 0.00001)
-	assert_almost_eq(SurvivalRules.thirst_drain(_context(P.NIGHT, false), TUNING), 0.05, 0.00001)
+	assert_almost_eq(SurvivalRules.thirst_drain(_context(P.NIGHT, false), TUNING), 0.09, 0.00001, "a-solas: it was half")
 
 
 func test_solo_the_only_body_in_the_run_is_alone() -> void:

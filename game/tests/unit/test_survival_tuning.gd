@@ -30,8 +30,8 @@ func test_thirst_triples_while_swimming() -> void:
 	assert_eq(tuning.thirst_swim_factor, 3.0)
 
 
-func test_thirst_halves_at_night() -> void:
-	assert_eq(tuning.thirst_night_factor, 0.5)
+func test_the_night_takes_a_tenth_off_thirst() -> void:
+	assert_eq(tuning.thirst_night_factor, 0.9)
 
 
 func test_a_solas_alone_thirst_is_a_fifth_faster_and_the_night_takes_nothing_off() -> void:
