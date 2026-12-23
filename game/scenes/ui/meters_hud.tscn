@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/ui/meters_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/meter_bar.tscn" id="2_bar"]
 [ext_resource type="Shader" path="res://scenes/ui/sunstroke_blur.gdshader" id="4_blur"]
+[ext_resource type="Script" path="res://scenes/ui/sunstroke_sight.gd" id="4_sight"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/ramp_health.png" id="r_health"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/ramp_thirst.png" id="r_thirst"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/ramp_hunger.png" id="r_hunger"]
@@ -42,6 +43,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("4_sight")
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 0

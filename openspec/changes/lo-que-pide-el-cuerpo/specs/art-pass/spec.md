@@ -27,3 +27,18 @@ A player drawn in the standing pose with nothing else to do SHALL show their wor
 - **GIVEN** a host and a client
 - **WHEN** the host player's Sed falls under the line on the host
 - **THEN** the client draws the host player holding their throat, and no message was added for it
+
+## ADDED Requirements
+
+### Requirement: Sunstroke sees double
+While the watched player has sunstroke, the blur over their screen SHALL be the picture seen twice: a second one a few whole pixels off, drifting slowly, with the rows of both swimming a pixel or two, under a light warm wash. No pixel of it is softened. It SHALL come and go in a few steps in about half a second, and be there at once when whoever is watched has it already. With "Reducir destellos" on it is double and nothing in it moves. What stays sharp under it, when it begins and when it ends are unchanged. Drawing only, on that player's screen alone, and the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the sun wins
+- **GIVEN** one offline player whose Calor reaches 100
+- **WHEN** half a second passes
+- **THEN** they see everything twice, the second picture whole pixels off, and once their Calor falls below 60 it is gone in half a second
+
+#### Scenario: Reduced flashes
+- **GIVEN** the same with "Reducir destellos" on
+- **WHEN** ten seconds pass
+- **THEN** the second picture stays where it is
