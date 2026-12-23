@@ -63,7 +63,7 @@ func _ready() -> void:
 
 func _go() -> void:
 	_say("%s, Android %s, %s, %s, %d MB" % [OS.get_model_name(), OS.get_version(), OS.get_processor_name(), RenderingServer.get_video_adapter_name(), int(OS.get_memory_info().get("physical", 0)) / 1048576])
-	_say("opened in %.1f s, screen %s" % [Time.get_ticks_msec() / 1000.0, DisplayServer.window_get_size()])
+	_say("opened in %.1f s, screen %s, something moved after %.1f s" % [Time.get_ticks_msec() / 1000.0, DisplayServer.window_get_size(), PhoneDoor.shown_ms / 1000.0])
 	var shell: GameShell = frame.shell
 	for place: Dictionary in PLACES:
 		if shell.session == null and (place.has("island") or place.has("route")):

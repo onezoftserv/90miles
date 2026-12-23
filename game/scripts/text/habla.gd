@@ -23,6 +23,14 @@ static func pick(normal: String, clean: String) -> String:
 	return clean if soft and not clean.is_empty() else normal
 
 
+## The text of `pair`, Spanish and English, in `in_locale`: English when that is asked and the text exists, else
+## Spanish; "" when there is none.
+static func of(pair: PackedStringArray, in_locale: String) -> String:
+	if in_locale.begins_with("en") and pair.size() > 1 and not pair[1].is_empty():
+		return pair[1]
+	return pair[0] if pair.size() > 0 else ""
+
+
 ## el-ingles: whether `raw` is a language Ajustes offers.
 static func is_locale(raw: String) -> bool:
 	return LOCALES.has(raw)

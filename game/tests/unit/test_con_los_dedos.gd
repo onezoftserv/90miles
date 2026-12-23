@@ -72,7 +72,7 @@ func _axis(axis: JoyAxis) -> float:
 
 func test_a_computer_starts_the_shell_and_only_a_phone_the_frame() -> void:
 	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://scenes/shell/game_shell.tscn")
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene.mobile"), FRAME_SCENE.resource_path)
+	assert_eq(PhoneDoor.GAME, FRAME_SCENE.resource_path, "a phone's own first scene opens on it (se-ve-que-abre)")
 
 
 func test_off_a_phone_no_name_and_no_device_changes() -> void:

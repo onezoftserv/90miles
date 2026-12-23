@@ -101,9 +101,7 @@ static func load_default() -> HudText:
 ## The text of `pair` in `locale`: English when the locale is English and the text exists,
 ## else Spanish; "" when there is none.
 static func pick(pair: PackedStringArray, locale: String) -> String:
-	if locale.begins_with("en") and pair.size() > 1 and not pair[1].is_empty():
-		return pair[1]
-	return pair[0] if pair.size() > 0 else ""
+	return Habla.of(pair, locale)
 
 
 ## The content's name for item `id` in `locale`, which the HUD shows; "" for an id the content

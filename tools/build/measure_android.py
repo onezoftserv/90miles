@@ -39,6 +39,7 @@ OTHERS = [
     ("camera", ["-a", "android.media.action.STILL_IMAGE_CAMERA"]),
 ]
 FILLED = "/data/local/tmp/filled"
+COPY = "/data/local/tmp/90-millas.apk"
 FILL_MB = 100
 
 
@@ -49,8 +50,9 @@ def worked_s(stat: str) -> float:
 
 
 def available_mb(meminfo: str) -> int:
-    found = re.search(r"MemAvailable:\s+(\d+) kB", meminfo)
-    return int(found.group(1)) // 1024 if found else 0
+    """What programs may still take. The oldest phones do not say it, and there it is what is free or only kept in case."""
+    kept = {name: int(size) for name, size in re.findall(r"^(\w+):\s+(\d+) kB", meminfo, re.M)}
+    return kept.get("MemAvailable", sum(kept.get(name, 0) for name in ("MemFree", "Buffers", "Cached"))) // 1024
 
 
 def tell(what: str) -> None:
@@ -78,7 +80,15 @@ class Measure:
         phone = self.phone
         if phone.pid() or check.PACKAGE in phone.shell("pm", "list", "packages", check.PACKAGE):
             phone.run("uninstall", check.PACKAGE)
-        phone.run("install", str(apk), seconds=600)
+        # In two steps: an old Android takes minutes over the second, and says nothing.
+        began = time.monotonic()
+        phone.run("push", str(apk), COPY, seconds=600)
+        pushed = time.monotonic()
+        said = phone.run("shell", "pm", "install", "-r", COPY, seconds=900)
+        phone.shell("rm", COPY)
+        if "Success" not in said:
+            raise check.CheckError(f"it cannot be installed: {said.strip()[-300:]}")
+        tell(f"it arrives in {pushed - began:.0f} s and is installed in {time.monotonic() - pushed:.0f} s")
         phone.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
         phone.shell("input", "keyevent", check.KEY_WAKE)
         phone.shell("wm", "dismiss-keyguard")
@@ -152,6 +162,11 @@ class Measure:
             if "Error" in said or "unable to resolve" in said:
                 continue
             tell(f"with {name} open the game is {'still there' if phone.pid() == pid else 'CLOSED'}, {available_mb(phone.shell('cat', '/proc/meminfo'))} MB free")
+            # An old program on a new Android leaves a notice over whatever comes next.
+            phone.shell("input", "keyevent", check.KEY_BACK)
+            time.sleep(1.0)
+        phone.shell("input", "keyevent", check.KEY_HOME)
+        time.sleep(2.0)
         phone.start()
         phone.until_back_in_front("back from the message", 240)
         tell(f"and back in it: {'the same run' if phone.pid() == pid else 'it opened again'}")
@@ -201,6 +216,8 @@ def main(argv: list[str] | None = None) -> int:
             part()
         except (check.CheckError, subprocess.TimeoutExpired) as error:
             tell(f"STOPPED: {error}")
+            for line in phone.run("logcat", "-d", "-v", "time").splitlines()[-40:]:
+                print(line, flush=True)
             phone.shot("stopped")
             wrong = 1
             break
