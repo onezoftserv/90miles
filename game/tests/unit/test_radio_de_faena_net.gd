@@ -9,9 +9,8 @@ extends GutTest
 ##   the level of its own player's distance from the site, as the host's state puts that player;
 ## - a chase beside the client's player turns the client's danger state and silences the client's
 ##   radio only; the host's radio plays on;
-## - the host player's take-down by the bench is a work tell on the host only (a client is not told
-##   of a teammate's short hold), so only the host's radio comes up, though the client's player
-##   stands at the bench too.
+## - the host player's take-down by the bench is work on both (faena-ajena: a client lands a teammate's
+##   hold too), and both radios come up; one let go before its first tick is work on neither.
 
 const MANAGER_SCRIPT: Script = preload("res://scripts/autoload/audio_manager.gd")
 const TILE: float = 16.0
@@ -220,7 +219,8 @@ func test_the_clients_danger_silences_the_clients_radio_only() -> void:
 	assert_eq(_level(CoopSession.HOST_ID), tuning.level, "the host's radio plays on")
 
 
-func test_a_teammates_take_down_is_work_on_the_host_only() -> void:
+# faena-ajena: a teammate's hold lands on every peer, from the host's row of it, so both hear the radio.
+func test_a_teammates_take_down_is_work_on_both_sides() -> void:
 	if not await _pair():
 		return
 	var bench := host.get_node(NodePath(BENCH_NAME)) as Workbench
@@ -235,10 +235,18 @@ func test_a_teammates_take_down_is_work_on_the_host_only() -> void:
 	assert_true(await _place({CoopSession.HOST_ID: at_catcher, client_id: bench.global_position + Vector2(0.0, TILE)} as Dictionary[int, Vector2]))
 	var tuning: WorkRadioTuning = radios[CoopSession.HOST_ID].tuning
 	var taker := host.body(CoopSession.HOST_ID)
+	var both := func() -> bool: return _level(CoopSession.HOST_ID) == tuning.level and _level(client_id) == tuning.level
+	# Let go before the first tick of it: no work on either side.
 	taker.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
-	var heard := func() -> bool: return _level(CoopSession.HOST_ID) == tuning.level
-	assert_true(await wait_until(heard, TIMEOUT_S), "the host's player takes the catcher down by the bench: the host's radio")
+	var begun := func() -> bool: return client.body(CoopSession.HOST_ID).work_shown.active()
+	assert_true(await wait_until(begun, TIMEOUT_S), "the client sees the host's player begin")
+	taker.intent = MoveIntent.create()
+	await wait_seconds(tells[client_id].tuning.tick_every_s)
+	assert_eq(tells[CoopSession.HOST_ID].tick_count, 0, "a hold let go at once is no work on the host")
+	assert_eq(tells[client_id].tick_count, 0, "nor on the client")
+	assert_eq(_level(client_id), 0.0, "and no radio plays")
+	taker.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+	assert_true(await wait_until(both, TIMEOUT_S), "the host's player takes the catcher down by the bench: both radios")
 	taker.intent = MoveIntent.create()
 	assert_gt(tells[CoopSession.HOST_ID].tick_count, 0)
-	assert_eq(tells[client_id].tick_count, 0, "the client is not told of a teammate's short hold")
-	assert_eq(_level(client_id), 0.0, "so the client's radio stays off, though its player stands at the bench")
+	assert_gt(tells[client_id].tick_count, 0, "the client lands the teammate's work too")
