@@ -40,6 +40,8 @@ func _boat_at(tiles: Vector2, clock_s: float) -> Creature:
 	WeatherManager.sky.start_at(clock_s)
 	album = AlbumKeeper.of(reef.session)
 	album.set_process(false)
+	# una-a-la-vez: nothing is said under the fade.
+	ScreenFade.over(album).fade_in(0.0)
 	for creature: Creature in (reef.session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner).creatures():
 		creature.queue_free()
 	await wait_process_frames(1)

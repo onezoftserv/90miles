@@ -110,9 +110,10 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Botella": [&"travel", &"session", &"tuning", &"sign_note", &"sent_count", &"_marker", &"_paper"],
 	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen", &"_post_on", &"_post_cell"],
 	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"unread", &"kept_read", &"_closed", &"_reading",
-		&"_guest", &"_begun", &"_taken_up"],
+		&"_guest", &"_begun", &"_taken_up", &"_opening"],
 	&"Apuntes": [&"libreta_keeper", &"session", &"table", &"apuntes", &"watching", &"aware_marks", &"landing_marks"],
-	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s"],
+	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s", &"_line_left_s", &"_line_up_s", &"_line_shown",
+		&"_line_warns", &"_bubble", &"_again", &"_fade"],
 	&"Lugares": [&"libreta_keeper", &"_look_left_s"],
 	&"Recuerdos": [&"session", &"perfil", &"_opening", &"_closed", &"_body"],
 }
@@ -216,6 +217,7 @@ static func put(travel: IslandTravel, from: Dictionary) -> void:
 	var oficio := Oficio.of(_body(travel))
 	if oficio != null:
 		oficio._changed()
+	LibretaKeeper.of(travel.session).go_on()
 
 
 ## The object that part `part` of a run is, or null when this run has none; `of` is whose, for a part of OWN.

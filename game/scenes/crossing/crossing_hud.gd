@@ -31,6 +31,10 @@ const LINE_RECT: Rect2 = Rect2(160.0, 81.0, 320.0, 10.0)
 ## letra-entera: a line wider than the row shows in up to this many rows, the row growing
 ## down one HudStyle.ROW_PX for each, broken at its spaces; nothing is cut from its ends.
 const LINE_ROWS: int = 2
+## tambien-en-grande: the same with large letters, which take a wider row, clear of the raft's window on the
+## left, and one row more at the most.
+const LARGE_LINE_PX: float = 360.0
+const LARGE_LINE_ROWS: int = 3
 ## The integrity text's inset from the strip's left edge.
 const LABEL_INSET_PX: float = 4.0
 ## The strip's track inside the panel starts after the integrity text and this gap,
@@ -165,7 +169,7 @@ func strip_rect() -> Rect2:
 func line_rect() -> Rect2:
 	var rect: Rect2 = Rect2(LINE_RECT.position + Vector2(0.0, DRIFT_GROW_PX), LINE_RECT.size) if shows_drift() else LINE_RECT
 	rect.position.y += _drop_px
-	rect.size.y = HudStyle.ROW_PX * clampi(_line_rows, 1, LINE_ROWS)
+	rect.size.y = Letra.row_px() * clampi(_line_rows, 1, most_rows())
 	# lo-justo: as wide as its words, about the same middle.
 	if _line_wide > 0.0:
 		rect.position.x += floorf((rect.size.x - _line_wide) / 2.0)
@@ -175,14 +179,19 @@ func line_rect() -> Rect2:
 
 ## letra-entera: the room one row's words have, clear of the row's ends.
 static func line_width() -> float:
-	return LINE_RECT.size.x - 2.0 * LABEL_INSET_PX
+	return (LARGE_LINE_PX if Letra.is_large() else LINE_RECT.size.x) - 2.0 * LABEL_INSET_PX
+
+
+## tambien-en-grande: the most rows a line takes with the letters the player asked for.
+static func most_rows() -> int:
+	return LARGE_LINE_ROWS if Letra.is_large() else LINE_ROWS
 
 
 ## letra-entera: `text` as the line row shows it: broken at its spaces into rows of `line_width`, at
-## most LINE_ROWS of them (the data keeps every line within them; the test says so).
+## most `most_rows` of them (the data keeps every line within them; the test says so).
 static func line_rows(text: String) -> PackedStringArray:
-	var rows: PackedStringArray = HudStyle.wrap(text, line_width())
-	return rows.slice(0, LINE_ROWS) if rows.size() > LINE_ROWS else HudStyle.balance(text, line_width())
+	var rows: PackedStringArray = Letra.wrap(text, line_width())
+	return rows.slice(0, most_rows()) if rows.size() > most_rows() else Letra.balance(text, line_width())
 
 
 ## How far the vessel has drifted toward the overshoot line, 0 to 1, as this peer holds it.
@@ -345,6 +354,10 @@ func current_line(locale: String = Habla.locale) -> String:
 	var cutter_line: String = crossing.cutter.line_for(crossing, locale, _viewer())
 	if not cutter_line.is_empty():
 		return cutter_line
+	# las-luces-se-ven: the vessel follows lights that are not getting any closer.
+	var lights_line: String = crossing.fe.line_for(crossing, _viewer(), locale)
+	if not lights_line.is_empty():
+		return lights_line
 	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
 	var fisherman: CrossingBeat = _fisherman(crossing)
 	if fisherman != null:
@@ -618,11 +631,15 @@ func _refresh() -> void:
 	_seen_s = crossing.elapsed_s
 	_hold_opening(crossing, locale, passed_s)
 	var said: String = current_line(locale)
+	# por-que-se-puso-triste: how an encounter ended waits while the row is another's.
+	for encounter: CrossingEncounter in crossing.encounters:
+		encounter.wait_turn(crossing, said, locale, passed_s)
 	var job_line: String = jobs.line(crossing, locale)
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
 	_line_rows = maxi(rows.size(), 1)
-	_line_wide = HudStyle.widest_px(rows) + 2.0 * HudStyle.WORDS_PAD if not rows.is_empty() else 0.0
+	_line_wide = Letra.widest_px(rows) + 2.0 * HudStyle.WORDS_PAD if not rows.is_empty() else 0.0
+	Letra.dress(_line)
 	_line.text = "\n".join(rows)
 	_line_panel.visible = not said.is_empty()
 	_line.visible = _line_panel.visible

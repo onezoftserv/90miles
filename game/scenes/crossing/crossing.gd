@@ -230,8 +230,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# el-hoyo-azul (crossing "The outboard on the raft"): a fitted outboard pushes the raft over the
 		# first stretch too, on its one jug of fuel.
 		rolled = MotorPush.applied(rolled, fitted, crossing.tuning)
-		# botella-al-mar: a run that already found its bottle meets no other.
-		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
+		# botella-al-mar: a run that already found its bottle meets no other, and the last crossing none.
+		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning, final)
 		# el-fardo: set piece 10, the bale adrift, on its own dice; before the cutter's, the Strait's and
 		# the tiger's passes, which may clear it from their windows.
 		var run_seed_value: Variant = session.world_state.get("run_seed", 0)

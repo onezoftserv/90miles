@@ -132,6 +132,27 @@ func test_everybody_takes_their_own_part_back() -> void:
 	assert_eq(_on_host(yeny).inventory.count_id(&"rope"), 0, "the rope went back to who brought it")
 
 
+# la-pagina-de-hoy: nobody reads the first day's promise again.
+func test_each_libreta_opens_on_its_own_page_of_the_island() -> void:
+	var friends := await _begin(["Papo"])
+	await _to_island_two()
+	var pages: Array[Dictionary] = []
+	for shell: GameShell in [host, friends[0]] as Array[GameShell]:
+		assert_true(await shells.wait(func() -> bool: return LibretaKeeper.of(shell.session).book().has_entry(2), SYNC_S))
+		pages.append(LibretaKeeper.of(shell.session).book().last_entry().duplicate())
+	await _leave(friends)
+	shells.go_on_group()
+	assert_true(await _back(friends[0]))
+	assert_true(await shells.begin_run())
+	assert_true(await shells.wait(func() -> bool: return friends[0].travel.history.current_index() == 2, SYNC_S))
+	await wait_seconds(0.3)
+	for i: int in 2:
+		var card: LibretaCard = LibretaKeeper.of(([host, friends[0]] as Array[GameShell])[i].session).card
+		assert_eq(card.header_shown(), Libreta.header(pages[i]))
+		assert_eq(card.text_shown(), Libreta.text(pages[i]))
+		assert_lte(card.waiting(), 1, "the keys, and nothing twice")
+
+
 func test_the_dead_stay_dead_and_a_crash_is_no_better() -> void:
 	var friends := await _begin(["Papo"])
 	await _to_island_two()
