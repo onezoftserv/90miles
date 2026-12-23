@@ -11,8 +11,13 @@ var revision: int = 0
 ## Cells with a roof over them (a hut, a post, a canopy, the raft's toldo): shade that keeps the rain
 ## off too.
 var shaded: Dictionary[Vector2i, bool] = {}
-## la-pala: cells a structure shades from the sun but leaves open to the sky (a dug pit; lo-que-se-ve: the ground
-## behind a hut, under the back of its roof), counted per structure. They are shade to the sun's rules and hide a player (`is_shaded`), but they keep no
+## bajo-techo: the ground behind a building's roofed cells that its picture stands over, where a person is
+## drawn inside the house, the shallows among it that a low tide may dry. It is shade, dry and shelter to
+## whoever stands on it while it is no water (`is_indoors`), and nothing else: it takes no shade decal, hides
+## no fire's smoke, and nothing is placed or grown by it (`is_roofed`).
+var indoors: Dictionary[Vector2i, bool] = {}
+## la-pala: cells a structure shades from the sun but leaves open to the sky (a dug pit), counted per
+## structure. They are shade to the sun's rules and hide a player (`is_shaded`), but they keep no
 ## rain off and hide no fire's smoke (`is_roofed`), and the structure draws itself, so the terrain
 ## view leaves them alone.
 var structure_shade: Dictionary[Vector2i, int] = {}
@@ -53,7 +58,7 @@ func current_at(_cell: Vector2i) -> Vector2:
 
 ## el-manglar: a mangrove cell is shade too, under its canopy (no direct sun), though not a roof.
 func is_shaded(cell: Vector2i) -> bool:
-	return is_roofed(cell) or structure_shade.has(cell) or terrain_at(cell) == DataEnums.Terrain.MANGROVE
+	return is_indoors(cell) or structure_shade.has(cell) or terrain_at(cell) == DataEnums.Terrain.MANGROVE
 
 
 func has_shade() -> bool:
@@ -70,19 +75,24 @@ func is_roofed(cell: Vector2i) -> bool:
 	return shaded.has(cell) or under_deck(terrain_at(cell))
 
 
-## el-ciclon (weather-daynight "Hurricane boss"): a roofed cell, or a cell a pit shades whose ground
-## is not water now (the surge takes a pit on the beach and shelters no one in it).
+## The ground as it is now: the sea takes a kiosk's back at high tide and a house's in the surge.
+func is_indoors(cell: Vector2i) -> bool:
+	return is_roofed(cell) or (indoors.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
+
+
+## el-ciclon (weather-daynight "Hurricane boss"): under a roof or inside a house, or a cell a pit shades
+## whose ground is not water now (the surge takes a pit on the beach and shelters no one in it).
 func is_sheltered(cell: Vector2i) -> bool:
-	return is_roofed(cell) or (structure_shade.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
+	return is_indoors(cell) or (structure_shade.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
 
 
-## The roofs and the dry pits, as the crow flies; the first in reading order of two as near.
+## The roofs, the houses and the dry pits, as the crow flies; the first in reading order of two as near.
 func nearest_shelter(from: Vector2i) -> Vector2i:
 	if is_sheltered(from):
 		return from
 	var best: Vector2i = NO_CELL
 	var best_far: int = 0
-	for cells: Dictionary in [shaded, structure_shade]:
+	for cells: Dictionary in [shaded, indoors, structure_shade]:
 		for cell: Vector2i in cells:
 			var far: int = (cell - from).length_squared()
 			if not is_sheltered(cell) or (best != NO_CELL and (far > best_far or (far == best_far and (cell.y > best.y or (cell.y == best.y and cell.x > best.x))))):

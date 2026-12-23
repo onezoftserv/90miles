@@ -7,6 +7,14 @@ const OPEN_GROUND: Array[int] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE
 ## el-palo-a-la-vista: how long the raft is drawn, in tiles.
 const RAFT_TILES: int = 4
 
+## bajo-techo (survival-meters "The inside of a building is data"): a house's size on the ground behind its
+## roof, which every picture of one keeps: its wall and roof rise over HOUSE_ROWS rows behind the roof's back
+## row, and its eaves reach HOUSE_SIDE cells past each side of a roof HOUSE_ROOF cells wide (a wider roof is as
+## wide as its picture). A building of another size says so (`inside` on its PoiData or ParajeData); art itself
+## is never read here.
+const HOUSE_ROWS: int = 4
+const HOUSE_SIDE: int = 1
+const HOUSE_ROOF: int = 3
 ## los-parajes: the layout meta naming the shade glyphs the shelter art stands over (shelter_cells).
 const SHELTER_META: StringName = &"shelter_glyphs"
 const TILE: int = DevIslandTerrain.TILE
@@ -341,7 +349,6 @@ func _read(layout: IslandLayoutData, catalog: ContentCatalog) -> void:
 				terrain.set_cell(Vector2i(x, y), ground[row[x]])
 			else:
 				_read_cell(Vector2i(x, y), row[x], spawns)
-	_shade_back_rows()
 	_share_coconuts()
 	for glyph: String in layout.coop_spawn_glyphs:
 		if spawns.has(glyph):
@@ -359,6 +366,7 @@ func _read(layout: IslandLayoutData, catalog: ContentCatalog) -> void:
 			_problems.append("nest palm %d is not a palm" % index)
 	_read_starts()
 	_read_pois(catalog)
+	_read_indoors(catalog)
 	_mark_standing()
 
 
@@ -370,16 +378,105 @@ func _mark_standing() -> void:
 		terrain.standing[entry["cell"]] = true
 
 
-# lo-que-se-ve: the ground right behind the hut, which its roof leans over and hides, is shade too. It is
-# open to the rain and no cell of the hut: nothing is laid, built or drawn by it.
-func _shade_back_rows() -> void:
-	for cell: Vector2i in shelter_cells:
-		if shelter_cells.has(cell + Vector2i.UP):
+# bajo-techo: the ground where a building's picture shows a person inside it, told to the terrain (`indoors`)
+# for the players' sun, rain and rest alone. It is no cell of the hut (`hut_cells`, `shaded`): nothing is
+# laid, grown, dressed, stood or drawn by it, so every island keeps its text and its dice. A hand-drawn
+# island's shelters are houses; a place and a paraje say what they are themselves. The shallows are told too:
+# the low tide dries the shore under a kiosk, and only the ground of the moment says whether a cell is one to
+# stand on (GridTerrain.is_indoors).
+func _read_indoors(catalog: ContentCatalog) -> void:
+	var inside: Array[Vector2i] = []
+	if chain_id().is_empty():
+		inside.append_array(cells_inside(shelter_cells))
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	if content != null:
+		for route_id: StringName in route_starts:
+			inside.append_array(_inside_poi(content.get_entry(&"pois", _layout.route_start_pois.get(route_id, &"")) as PoiData, route_starts[route_id]))
+		for poi_id: StringName in poi_cells:
+			inside.append_array(_inside_poi(content.get_entry(&"pois", poi_id) as PoiData, poi_cells[poi_id]))
+		inside.append_array(_inside_parajes(content))
+	for cell: Vector2i in inside:
+		if not terrain.shaded.has(cell) and WALKABLE.has(terrain.terrain_at(cell)):
+			terrain.indoors[cell] = true
+
+
+# The ground inside the building of `poi` standing at `anchor`. One that roofs no cell has an inside only when
+# its data gives one of its own.
+static func _inside_poi(poi: PoiData, anchor: Vector2i) -> Array[Vector2i]:
+	if poi == null or (poi.shade_tiles < 0 and poi.inside == PoiData.INSIDE_A_HOUSE):
+		return []
+	return _cells_in(poi.inside, anchor)
+
+
+# los-parajes: the ground under and inside the roofed landmarks the island was dressed with (the camp's tarp,
+# the bus stop). Under them too: a roof dressed on rock leaves its cells out of `shaded`, or they would read
+# as a cave (ParajeDresser), and whoever sat in the bus stop still burned.
+func _inside_parajes(content: ContentCatalog) -> Array[Vector2i]:
+	var inside: Array[Vector2i] = []
+	var landmarks: Array[Dictionary] = decor.filter(func(entry: Dictionary) -> bool:
+		return not poi_cells.has(entry["decor_id"]) and not _layout.route_start_pois.values().has(entry["decor_id"]))
+	if landmarks.is_empty():
+		return inside
+	for id: StringName in content.list_ids(&"parajes"):
+		var paraje := content.get_entry(&"parajes", id) as ParajeData
+		if paraje == null or paraje.shade_tiles < 0 or paraje.landmark_id.is_empty():
 			continue
-		for row: int in range(1, _layout.roof_back_rows + 1):
-			var behind: Vector2i = cell + Vector2i.UP * row
-			if LAND.has(terrain.terrain_at(behind)):
-				terrain.shade_by_structure(behind, true)
+		for entry: Dictionary in landmarks:
+			if entry["decor_id"] == paraje.landmark_id:
+				var reach: int = paraje.shade_tiles
+				inside.append_array(_cells_in([Rect2i(-reach, -reach, 2 * reach + 1, 2 * reach + 1)], entry["cell"]))
+				inside.append_array(_cells_in(paraje.inside, entry["cell"]))
+	return inside
+
+
+# The cells of `rects`, measured from `anchor`.
+static func _cells_in(rects: Array[Rect2i], anchor: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for rect: Rect2i in rects:
+		for y: int in range(rect.position.y, rect.end.y):
+			for x: int in range(rect.position.x, rect.end.x):
+				cells.append(anchor + Vector2i(x, y))
+	return cells
+
+
+## bajo-techo: the ground where a house over the cells of `roof` shows a person inside it: all it stands in
+## front of (`cells_behind`) less its corners, where they are drawn out beside it. Past a roof wider than
+## HOUSE_ROOF the picture barely reaches; past the others it does, up to the last row, where the roof slopes in.
+static func cells_inside(roof: Array[Vector2i]) -> Array[Vector2i]:
+	var inside: Array[Vector2i] = cells_behind(roof, HOUSE_ROWS, 0)
+	var narrow: Array[Vector2i] = roof.filter(func(cell: Vector2i) -> bool:
+		return not roof.has(cell + Vector2i.UP) and _roof_width(roof, cell) <= HOUSE_ROOF)
+	for cell: Vector2i in cells_behind(narrow, HOUSE_ROWS - 1):
+		if not roof.has(cell) and not inside.has(cell):
+			inside.append(cell)
+	return inside
+
+
+# How many cells of `roof` stand side by side in the row of `cell`, itself among them.
+static func _roof_width(roof: Array[Vector2i], cell: Vector2i) -> int:
+	var width: int = 1
+	for along: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+		var next: Vector2i = cell + along
+		while roof.has(next):
+			width += 1
+			next += along
+	return width
+
+
+## a-la-medida, bajo-techo: the ground a building over the cells of `roof` stands in front of: `rows` rows up
+## from the back row of each column of the roof, and `side` cells past each side, where the eaves reach. The
+## roofed cells themselves are never among them.
+static func cells_behind(roof: Array[Vector2i], rows: int = HOUSE_ROWS, side: int = HOUSE_SIDE) -> Array[Vector2i]:
+	var behind: Dictionary[Vector2i, bool] = {}
+	for roofed: Vector2i in roof:
+		if roof.has(roofed + Vector2i.UP):
+			continue
+		for up: int in range(1, rows + 1):
+			for along: int in range(-side, side + 1):
+				var cell: Vector2i = roofed + Vector2i(along, -up)
+				if not roof.has(cell):
+					behind[cell] = true
+	return behind.keys()
 
 
 # el-faro: each standing POI, by POI id as text: its anchor in `poi_cells` and standing in `decor`

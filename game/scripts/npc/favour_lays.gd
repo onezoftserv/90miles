@@ -20,6 +20,8 @@ extends NpcRole
 ## con-que-cumplir: a row marked `only_short` tops the island up: it lays only what the party and the
 ## island lack of what is asked (the four nails of the motor's crew, the rag of Dayana's splint), so
 ## whoever asks can always be answered, and an island that has it already gets nothing more.
+## con-quien-hablas: it is laid round his place (NpcKeeper.cell_drawn), whether or not he stepped aside from it
+## to be seen, so a run's things lie where they always did.
 
 const NODE_NAME: StringName = &"FavourLays"
 ## lo-que-si-hay: what a rule names in `lays_for` to lay as its NPC joins the party.
@@ -52,7 +54,8 @@ func npc_placed(id: StringName, index: int, cell: Vector2i) -> void:
 	if rule == null:
 		_standing.erase(id)
 		return
-	_standing[id] = {"rule": rule, "cell": cell, "index": index}
+	var place: Vector2i = keeper.cell_drawn(id)
+	_standing[id] = {"rule": rule, "cell": place if place != NpcPlacement.NO_CELL else cell, "index": index}
 	if npc_talk.was_asked(rule.lays_for) and not npc_talk.is_done(rule.lays_for):
 		lay(id)
 
@@ -125,6 +128,8 @@ func lay(id: StringName) -> Dictionary:
 			if entry.only_short:
 				closed.append_array(ways)
 			var cells: Array[Vector2i] = pick_cells(built, entry, anchor, closed, ceili(float(units) / float(per_cell)), rng)
+			for at: int in cells.size():
+				cells[at] = NpcPlacement.off_people(built, cells[at], keeper.cells_taken(), closed + cells)
 			var hold_s: float = HARVEST_TUNING.harvest_hold(entry.group, entry.ref_id)
 			for cell: Vector2i in cells:
 				var count: int = mini(per_cell, units)
@@ -293,12 +298,12 @@ func _follow_island() -> void:
 		_laid.clear()
 
 
-# The cells nothing may be laid on: every NPC's and every interactable's in the session (pick-ups,
-# structures, carriers, palms).
+# The cells nothing may be laid on: every NPC's place and every interactable's in the session (pick-ups,
+# structures, carriers, palms). Where the NPCs do stand is looked at once the dice are cast (`lay`).
 func _taken_cells() -> Array[Vector2i]:
-	var cells: Array[Vector2i] = keeper.cells_taken()
+	var cells: Array[Vector2i] = keeper.cells_drawn()
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
-		if node is Node2D and keeper.session.is_ancestor_of(node):
+		if node is Node2D and keeper.session.is_ancestor_of(node) and (node.get_parent() is not NpcBody or node is BalserosPile):
 			var cell: Vector2i = CreatureNav.cell_of((node as Node2D).global_position)
 			if not cells.has(cell):
 				cells.append(cell)

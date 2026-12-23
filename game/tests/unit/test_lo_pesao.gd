@@ -279,25 +279,26 @@ func test_solo_a_motor_left_by_the_raft_goes_in_with_the_press() -> void:
 	var by_it := keeper.lay(MOTOR, keeper.to_local(at) + Vector2(9.0, 0.0))
 	var far := keeper.lay(MOTOR, keeper.to_local(at) + Vector2(PlayerBody.HOLD_REACH_PX + 8.0, 0.0))
 	var other := keeper.lay(DRUM, keeper.to_local(at) + Vector2(-9.0, 0.0))
-	assert_true(raft.open_job_for(me, recipe))
 	_step(1.0)
-	assert_false(by_it.consumed, "it waits for somebody's press: nobody is carrying it")
-	raft.job.interactable.interacted.emit(me)
-	assert_true(by_it.consumed, "one press puts in the ropes and the motor lying there")
+	assert_false(by_it.consumed, "it waits for somebody: nobody is carrying it")
+	# primero-el-remiendo: choosing the job in the raft's list is a press on it already.
+	assert_true(raft.open_job_for(me, recipe))
+	assert_true(by_it.consumed, "the choice puts in the ropes and the motor lying there")
 	assert_true(raft.job.inputs_complete())
 	assert_false(far.consumed, "one out of reach stays where it is")
 	assert_false(other.consumed, "and so does a find the job has no use for")
 	assert_eq(me.inventory.count_id(MOTOR), 0, "never in a pocket")
+	raft.job.interactable.interacted.emit(me)
 	me.crafter.advance(recipe.time_s + 1.0)
-	assert_true(raft.fittings.has(FUERA_BORDA), "and the same press started the work")
+	assert_true(raft.fittings.has(FUERA_BORDA), "and the next press works it")
 
 
 func test_a_launch_lays_back_the_motor_a_press_put_in() -> void:
 	_start()
 	var raft := _raft()
 	me.global_position = raft.work_point.global_position
-	keeper.lay(MOTOR, keeper.to_local(raft.work_point.global_position))
 	assert_true(raft.open_job_for(me, GameState.content.get_entry(&"recipes", FUERA_BORDA) as RecipeData))
+	keeper.lay(MOTOR, keeper.to_local(raft.work_point.global_position))
 	assert_eq(raft.job.deposit(me), 1)
 	assert_eq(raft.job.deposit(me), 0, "one motor is all it takes")
 	raft.end_job()
@@ -315,8 +316,8 @@ func test_a_press_leaves_the_find_in_somebody_elses_hands() -> void:
 	me.global_position = at
 	mate.global_position = at + Vector2(10.0, 0.0)
 	var motor := keeper.lay(MOTOR, keeper.to_local(at) + Vector2(8.0, 0.0))
-	assert_true(raft.open_job_for(me, GameState.content.get_entry(&"recipes", FUERA_BORDA) as RecipeData))
 	assert_true(keeper.take(motor, mate))
+	assert_true(raft.open_job_for(me, GameState.content.get_entry(&"recipes", FUERA_BORDA) as RecipeData))
 	assert_eq(raft.job.deposit(me), 0, "my press takes nothing out of their hands")
 	assert_false(motor.consumed)
 	assert_eq(raft.job.deposit(mate), 1, "theirs puts it in")

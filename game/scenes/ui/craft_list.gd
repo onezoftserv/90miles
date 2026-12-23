@@ -332,7 +332,7 @@ func choose(index: int) -> bool:
 	var recipe := _recipes[index]
 	var refusal: StringName = &""
 	if is_instance_valid(raft):
-		refusal = raft.refusal(recipe)
+		refusal = raft.refusal_for(body, recipe)
 	elif not recipe.build_site and not body.crafter.can_craft(recipe):
 		refusal = &"missing_materials"
 	elif recipe.build_site and has_unfinished_site(recipe.id):
@@ -399,7 +399,7 @@ func row_label(index: int) -> Label:
 	return _rows[at] if at >= 0 and at < _rows.size() and _rows[at].visible else null
 
 
-## Whether recipe `index`'s row is dimmed: a workbench recipe missing something.
+## Whether recipe `index`'s row is dimmed: a bench or raft recipe missing something, or one the raft refuses.
 func row_dimmed(index: int) -> bool:
 	return index >= 0 and index < _recipes.size() and _is_dimmed(_recipes[index])
 
@@ -460,17 +460,15 @@ func _may_stay_open() -> bool:
 		return false
 	if body.downed or body.left_island:
 		return false
-	if anchor is Workbench:
-		return (anchor as Workbench).in_reach(body.global_position)
 	# From where its press was answered: a raft's jobs answer all along it, not only at their own point.
-	return (anchor as Interactable).distance_from(body.global_position) <= PlayerBody.HOLD_REACH_PX
+	return anchor.distance_from(body.global_position) <= PlayerBody.HOLD_REACH_PX
 
 
-# What the list is open at: the bench, or the raft's work point; null once it is gone.
-func _anchor() -> Node2D:
+# What the list is open at: the bench's point, or the raft's work point; null once it is gone.
+func _anchor() -> Interactable:
 	if is_instance_valid(raft):
 		return raft.work_point if not raft.is_queued_for_deletion() else null
-	return bench if is_instance_valid(bench) else null
+	return bench.interactable if is_instance_valid(bench) else null
 
 
 func _hold() -> void:
@@ -738,12 +736,18 @@ func _show_head(locale: String) -> int:
 	return texts.size()
 
 
-# A workbench recipe missing an input or a tool, or a row the raft cannot take now; a build-site
-# row never is.
+# A workbench recipe missing an input or a tool; a build-site row never is. primero-el-remiendo: the same on the
+# raft's list, and a row the raft cannot take now. On a raft that can sail, a row dimmed only for its materials
+# can still be chosen: the job lies on the raft and says what to bring (Raft.refusal_for).
 func _is_dimmed(recipe: RecipeData) -> bool:
 	if is_instance_valid(raft):
-		return not raft.refusal(recipe).is_empty()
+		return not raft.refusal(recipe).is_empty() or not raft.has_all(body, recipe)
 	return not recipe.build_site and not body.crafter.can_craft(recipe)
+
+
+# What the player has of item `id` for the list open now.
+func _have(id: StringName) -> int:
+	return raft.at_hand(body, id) if is_instance_valid(raft) else body.inventory.count_id(id)
 
 
 # Each line of `recipe` as [text, dimmed, picture]: inputs and tags as carried/needed, tools, the speed-up,
@@ -757,7 +761,7 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	for does: String in RaftWork.does_lines(recipe, raft if is_instance_valid(raft) else null, text, locale):
 		lines.append([does, false, null])
 	for id: StringName in recipe.inputs:
-		var have: int = inventory.count_id(id)
+		var have: int = _have(id)
 		lines.append([carried_format % [have, recipe.inputs[id], HudText.item_name(id, locale)], have < recipe.inputs[id], HudText.item_picture(id)])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
 		var carried: int = inventory.count_tag(tag, true)

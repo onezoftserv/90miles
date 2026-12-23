@@ -21,7 +21,8 @@ const LOOK_EVERY_S: float = 0.15
 ## How far round a point a tree turns see-through, in px: a player's figure, and a thing's.
 const PLAYER_RADIUS: float = 30.0
 const THING_RADIUS: float = 20.0
-const GROUPS: Array[StringName] = [Creature.GROUP, NpcBody.GROUP, CompanionState.GROUP, Interactable.GROUP, PlayerBody.STRUCTURE_GROUP]
+## con-quien-hablas: a camp's mates (BalseroMate.GROUP) are people too; named here and not by their class, as below.
+const GROUPS: Array[StringName] = [Creature.GROUP, NpcBody.GROUP, &"balsero_mates", CompanionState.GROUP, Interactable.GROUP, PlayerBody.STRUCTURE_GROUP]
 ## los-trastos-del-monte: the group of what lies in plain sight and is used where it lies: a sign, a chest,
 ## a box of dominoes, a heavy find, a page. Each joins it by this name alone and nothing here names their
 ## classes: a tall picture stands in half the scenes, and a ring of loads can leave one of them empty.

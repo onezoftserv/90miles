@@ -23,6 +23,9 @@ const DEFAULT_HOLD_TIME_S: float = 2.0
 ## things keep 0; a creature that can be shooed sets 1 in its scene, so a perched gull is shooed
 ## before its palm is climbed.
 @export var priority: int = 0
+## con-quien-hablas (player-movement "Interaction"): someone to talk to, who goes before a fixed thing about as
+## near (InteractionPicker.PERSON_LEAD_PX).
+@export var is_person: bool = false
 ## tool-verbs (player-movement "The tool in hand"): the kind of target this is for the tool verb
 ## table (game/resources/tool_verbs.tres); empty takes no tool. A tool in the player's hand with a
 ## verb for this kind changes the prompt's verb and the hold, and wears when the hold completes.
@@ -100,16 +103,19 @@ func walks_while_held() -> bool:
 
 
 ## lo-que-se-ve (player-movement "A long thing answers along its length"): how far `from` (global) is
-## from this thing: from its point, or from the nearest spot of the line its parent says it lies along
-## (`reach_span(point)`, the raft and its site), so either end of it answers as it is drawn.
+## from this thing: from its point, or from the nearest spot of its picture when its parent says how far
+## that is (`drawn_distance`, the raft's site), so any side of it answers as it is drawn.
 func distance_from(from: Vector2) -> float:
 	var whole: Node = get_parent()
-	if whole == null or not whole.has_method(&"reach_span"):
-		return width_distance(from)
-	var span: Vector2 = whole.call(&"reach_span", self)
-	if span.is_zero_approx():
-		return width_distance(from)
-	return from.distance_to(Geometry2D.get_closest_point_to_segment(from, global_position, global_position + span))
+	var drawn_px: float = whole.call(&"drawn_distance", from) if whole != null and whole.has_method(&"drawn_distance") else INF
+	return minf(width_distance(from), drawn_px)
+
+
+## cada-cosa-a-mano: how near this thing is to `from` (global) when `by`'s press chooses between two within
+## reach: from its own spot, however long it is, or its width (a-la-primera). primero-el-remiendo: the raft's work,
+## standing in for its launch, counts the launch's spot too.
+func spot_distance(from: Vector2, _by: Node) -> float:
+	return width_distance(from)
 
 
 ## a-la-primera: how far `from` (global) is from the nearest spot of this thing's width.

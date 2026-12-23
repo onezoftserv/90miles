@@ -15,6 +15,8 @@ extends NpcRole
 ## - Every peer: the pile shows the trade's stock, so nothing more is sent for it.
 ## - la-balsa-del-motor: a group may have its raft beside it, broken until its favour is done, not trade,
 ##   and argue: its people call its lines out in turn while a player is near (`bicker`).
+## - con-quien-hablas: like whoever talks, the mates and the pile go where a player sees them and has nothing
+##   else to use beside them, while the camp has such a place.
 ## - los-de-la-duna: where a hurricane comes, the camp stands above its sea, they call the storm out
 ##   instead of their hail, and no mate walks out while it blows.
 ## Solo is the same: one player trades, helps or robs, and nothing is sent.
@@ -194,7 +196,8 @@ func tell_joiner(peer_id: int) -> void:
 
 
 # Host: the mates' and the pile's places round the talker: free dry cells within the camp's reach, the
-# nearest first, each apart from the others. A mate with no place is not there.
+# nearest first, each apart from the others. con-quien-hablas: those a palm hides, or right beside what else a
+# hand reaches for, come after the rest. A mate with no place is not there.
 func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 	var camp := Camp.new()
 	camp.index = index
@@ -203,7 +206,9 @@ func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 	camp.pile = centre
 	var built: IslandLayout = keeper.travel.island.built
 	var spots: Array[Vector2] = []
-	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken() + keeper.sea_takes() + keeper.finds_take() + keeper.ways_take()):
+	var laid: Array[Vector2i] = keeper.locks.cells_stood() + keeper.consignas.cells_stood() + keeper.pages_here()
+	var shun: Dictionary[Vector2i, NpcPlacement.InView] = NpcPlacement.shunned(built, keeper.things_here() + laid)
+	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken() + keeper.sea_takes() + keeper.finds_take() + keeper.ways_take() + laid):
 		var spot: Vector2 = IslandLayout.cell_center(cell)
 		if spot.distance_to(centre) <= data.camp_tiles * IslandLayout.TILE:
 			spots.append(spot)
@@ -227,20 +232,34 @@ func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 	var busy: Array[Vector2i] = [built.workbench, built.raft_site, RumboKeeper.cell_on(keeper.travel)]
 	var free_of_all := func(spot: Vector2) -> bool:
 		return not busy.any(func(cell: Vector2i) -> bool: return cell != NO_CELL and IslandLayout.cell_center(cell).distance_to(spot) < PILE_CLEAR_TILES * IslandLayout.TILE)
+	# con-quien-hablas: the nearest place apart from the rest that is no poorer to stand on than `worst`.
+	var place_for := func(worst: NpcPlacement.InView, clear: bool) -> int:
+		return spots.find_custom(func(spot: Vector2) -> bool:
+			return shun.get(CreatureNav.cell_of(spot), NpcPlacement.InView.CLEAR) <= worst and _apart(spot, used) and (not clear or free_of_all.call(spot)))
 	for clear: bool in [true, false]:
-		var at: int = spots.find_custom(func(spot: Vector2) -> bool: return _apart(spot, used) and (not clear or free_of_all.call(spot)))
+		var at: int = _first_place(place_for, clear)
 		if at >= 0:
 			camp.pile = spots[at]
 			used.append(camp.pile)
 			break
 	for look: StringName in data.mates(keeper.travel.run_seed(), id):
-		var at: int = spots.find_custom(func(spot: Vector2) -> bool: return _apart(spot, used))
+		var at: int = _first_place(place_for, false)
 		if at < 0:
 			break
 		camp.looks.append(look)
 		camp.spots.append(spots[at])
 		used.append(spots[at])
 	return camp
+
+
+# con-quien-hablas: `place_for`'s answer for a place in plain sight with nothing beside it, else for one in plain
+# sight, else for any; -1 with none.
+static func _first_place(place_for: Callable, clear: bool) -> int:
+	for worst: NpcPlacement.InView in [NpcPlacement.InView.CLEAR, NpcPlacement.InView.CROWDED, NpcPlacement.InView.HIDDEN]:
+		var at: int = place_for.call(worst, clear)
+		if at >= 0:
+			return at
+	return -1
 
 
 # Where a raft lies among the `free` places: whole on them and under no palm's crown, or under one, or with a row

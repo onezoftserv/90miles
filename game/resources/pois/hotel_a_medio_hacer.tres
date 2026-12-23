@@ -23,6 +23,7 @@ min_distance_tiles = 10
 anchor_terrain = Array[int]([7])
 anchor_min_water_tiles = 5
 shade_tiles = 1
+inside = Array[Rect2i]([Rect2i(-3, -8, 7, 7), Rect2i(-2, -9, 4, 1)])
 stands = true
 rows_behind = 4
 hides = Vector2i(3, 8)

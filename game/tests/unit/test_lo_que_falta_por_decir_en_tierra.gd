@@ -78,7 +78,7 @@ func test_solo_the_rafts_list_stays_open_all_along_it() -> void:
 	_run()
 	shell.island.beach_raft(100.0)
 	var raft := shell.session.get_node("Raft") as Raft
-	var span: Vector2 = raft.reach_span(raft.work_point)
+	var span: Vector2 = raft.interactable.global_position - raft.work_point.global_position
 	assert_false(span.is_zero_approx(), "the raft lies along the beach")
 	for share: float in [0.0, 0.5, 1.0]:
 		body.global_position = raft.work_point.global_position + span * share + Vector2(0.0, 12.0)

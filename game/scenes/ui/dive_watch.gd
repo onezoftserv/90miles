@@ -20,6 +20,8 @@ const HOW_AGAIN_S: float = 12.0
 
 var session: CoopSession = null
 var notice: HudNotice = null
+## The peer this HUD is for: whose dives it speaks of (the connection may be gone while the HUD still runs).
+var peer_id: int = CoopSession.HOST_ID
 var words: HudText = HudText.load_default()
 ## The line shown last ("" before the first), for tests.
 var last_line: String = ""
@@ -40,7 +42,8 @@ func _process(delta: float) -> void:
 
 
 ## Follows `run_session`'s holes from now on, writing on `row`.
-func bind(run_session: CoopSession, row: HudNotice) -> void:
+func bind(run_session: CoopSession, row: HudNotice, own_peer: int = CoopSession.HOST_ID) -> void:
+	peer_id = own_peer
 	session = run_session
 	notice = row
 
@@ -61,7 +64,7 @@ func step() -> void:
 ## when they come up before it gave.
 func guide(delta: float) -> void:
 	_how_wait_s = maxf(_how_wait_s - delta, 0.0)
-	var body: PlayerBody = session.body(session.multiplayer.get_unique_id()) if is_instance_valid(session) and session.is_inside_tree() else null
+	var body: PlayerBody = session.body(peer_id) if is_instance_valid(session) and session.is_inside_tree() else null
 	if body == null or body.meters.dead or body.downed or body.left_island:
 		_down = false
 		return

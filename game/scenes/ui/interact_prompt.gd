@@ -106,6 +106,8 @@ const BAR_SPACE: float = 52.0
 const BAR_GAP: float = 4.0
 const NO_BAR: float = -1.0
 const NO_BLOCKER: int = -1
+## primero-el-remiendo: a space a line is never broken at (U+00A0); it is drawn as any other.
+const KEPT_SPACE: String = "\u00a0"
 ## a-bordo: the pixels a launch prompt's stay line may take.
 const STAY_LINE_PX: float = TEXT_PX - 2.0
 ## cabos-sueltos: a raft's fittings take at most this many lines of a prompt or the raft's list.
@@ -224,19 +226,29 @@ static func place(anchor: Vector2, box: Vector2, rise: float, blockers: Array[Re
 
 ## What `site` still needs as this peer has it, one line per missing input or tag in the recipe's
 ## order ("Madera de la costa x4", "Yesca x1"), the first headed "Falta:"; none once all is in. A
-## staged site names what the stage being worked still needs (island-pressure).
-static func site_lines(site: BuildSite, words: HudText, locale: String) -> PackedStringArray:
+## staged site names what the stage being worked still needs (island-pressure). primero-el-remiendo: a line
+## `player` already has some of says how many ("Cámara x2 (traes 1)"): a press puts them in.
+static func site_lines(site: BuildSite, words: HudText, locale: String, player: PlayerBody = null) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	var count_format: String = words.line(&"count", locale)
 	var items := site.stage_missing_items()
 	for id: StringName in items:
-		shown.append(count_format % [HudText.item_name(id, locale), items[id]])
+		shown.append(_with_carried(count_format % [HudText.item_name(id, locale), items[id]], player.inventory.count_id(id) if player != null else 0, words, locale))
 	var tags := site.missing_tags()
 	for tag: int in tags:
-		shown.append(count_format % [words.tag_name(tag as DataEnums.ItemTag, locale), tags[tag]])
+		shown.append(_with_carried(count_format % [words.tag_name(tag as DataEnums.ItemTag, locale), tags[tag]], player.inventory.count_tag(tag as DataEnums.ItemTag) if player != null else 0, words, locale))
 	if not shown.is_empty():
 		shown[0] = "%s %s" % [words.line(&"missing", locale), shown[0]]
 	return shown
+
+
+# "(traes 12)" stays in one piece: a line too wide for the prompt breaks before it (`rows_of`).
+static func _with_carried(line: String, have: int, words: HudText, locale: String) -> String:
+	if have <= 0:
+		return line
+	var said: String = words.line(&"missing_have", locale) % [line, have]
+	var at: int = said.rfind("(")
+	return said.left(at) + said.substr(at).replace(" ", KEPT_SPACE)
 
 
 ## A staged site's stage line as this peer has it: "Etapa 2/4: Armar el piso"; "" without stages.
@@ -258,7 +270,7 @@ static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, loc
 		shown.append(stage)
 	if site.needs_strength(player):
 		shown.append(words.line(&"no_strength", locale))
-	var needs := site_lines(site, words, locale)
+	var needs := site_lines(site, words, locale, player)
 	if needs.is_empty():
 		var value: float = site.stage_progress()
 		bar[0] = value
@@ -646,6 +658,10 @@ func tick(delta: float) -> void:
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:
 		var bar: Array[float] = [NO_BAR]
+		# primero-el-remiendo: a job laid on a raft that will not take another trip does not hide that it will not.
+		var laid := site as RaftJob
+		if laid != null and is_instance_valid(laid.raft) and laid.raft.wont_sail():
+			shown.append(CrossingText.pick(CrossingText.standard().raft_refused, _locale()))
 		shown.append_array(build_lines(site, body, text, _locale(), bar))
 		_bar_value = bar[0]
 	# dicho-a-tiempo: a palm that has given its last coconut says so before anybody climbs it.
@@ -660,6 +676,10 @@ func tick(delta: float) -> void:
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
 		shown.append_array(companion_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, raft.global_position, body, session, text, _locale()))
+	# primero-el-remiendo: a raft that will not take another trip offers its work wherever it is touched, and why.
+	elif raft != null and target == raft.work_point and raft.wont_sail():
+		_facts = raft_facts(raft, text, _locale())
+		shown.append_array(raft_lines(raft, text, _locale()))
 	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too;
 	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting
@@ -890,10 +910,12 @@ func _has_ring(on: Interactable) -> bool:
 ## broken at its words, so what a press costs is never the part cut off. The first line has room for
 ## `first_px` pixels (a hold's ring stands beside it) and the others for `row_px`; a last line with a bar is
 ## short and stays one.
+## primero-el-remiendo: words joined by KEPT_SPACE go to the next row together.
 static func rows_of(said: PackedStringArray, first_px: float, row_px: float = TEXT_PX) -> PackedStringArray:
 	var rows := PackedStringArray()
 	for i: int in said.size():
-		rows.append_array(Letra.wrap(said[i], first_px if i == 0 else row_px))
+		for row: String in Letra.wrap(said[i], first_px if i == 0 else row_px):
+			rows.append(row.replace(KEPT_SPACE, " "))
 	return rows
 
 

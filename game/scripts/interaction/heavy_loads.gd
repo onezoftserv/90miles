@@ -462,14 +462,38 @@ func hand_in(site: BuildSite, player: PlayerBody) -> int:
 	for row: HeavyRow in table.rows:
 		if not site.recipe.inputs.has(row.item_id):
 			continue
-		for find: HeavyLoad in loads_near(site.global_position, row.item_id, PlayerBody.HOLD_REACH_PX):
-			if not find.carriers.is_empty() and not find.carriers.has(_peer_of(player)):
-				continue
+		for find: HeavyLoad in handy(site.interactable, row.item_id, player):
 			if not site.take_unit(find.item_id, player):
 				break
 			consume(find)
 			moved += 1
 	return moved
+
+
+## primero-el-remiendo: the finds of `item_id` that `player`'s press at `point` puts in: within a hold's reach of
+## it (a raft's job answers along the whole raft), in nobody's hands or in theirs, the nearest first. Every
+## peer.
+func handy(point: Interactable, item_id: StringName, player: PlayerBody) -> Array[HeavyLoad]:
+	var found: Array[HeavyLoad] = []
+	if player == null or table.row_for(item_id) == null:
+		return found
+	var gaps: Dictionary[HeavyLoad, float] = {}
+	for find: HeavyLoad in loads:
+		if find.consumed or find.item_id != item_id or not (find.carriers.is_empty() or find.carriers.has(_peer_of(player))):
+			continue
+		gaps[find] = point.distance_from(find.global_position)
+		if gaps[find] <= PlayerBody.HOLD_REACH_PX:
+			found.append(find)
+	found.sort_custom(func(a: HeavyLoad, b: HeavyLoad) -> bool: return gaps[a] < gaps[b])
+	return found
+
+
+## primero-el-remiendo: whether a find that `site` still needs is one `player`'s press there would put in.
+func has_for(site: BuildSite, player: PlayerBody) -> bool:
+	for id: StringName in site.missing_items():
+		if not handy(site.interactable, id, player).is_empty():
+			return true
+	return false
 
 
 # A carried find within reach of an unfinished build site or raft job that still needs it goes in.
@@ -478,11 +502,14 @@ func _deliver(find: HeavyLoad) -> void:
 		var site := node as BuildSite
 		if site == null or site.built or site.is_queued_for_deletion() or site.multiplayer != multiplayer:
 			continue
-		if site.global_position.distance_to(find.global_position) > PlayerBody.HOLD_REACH_PX:
+		if site.interactable.distance_from(find.global_position) > PlayerBody.HOLD_REACH_PX:
 			continue
 		var carrier: PlayerBody = _session.body(find.carriers[0]) if _session != null else null
 		if site.take_unit(find.item_id, carrier):
 			consume(find)
+			if carrier != null:
+				# primero-el-remiendo: it went out of their hands by itself: they read where it went.
+				carrier.fed_site.emit({find.item_id: 1} as Dictionary[StringName, int])
 			return
 
 

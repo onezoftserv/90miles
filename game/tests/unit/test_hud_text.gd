@@ -76,7 +76,8 @@ func _extends_interactable(script: Script) -> bool:
 
 
 # Problems with one scene's interactables: a plain Interactable must name its prompt in the scene;
-# a kind with its own script (DragHandle, RescuePoint) sets its prompt in code (design D4).
+# a kind with its own script (DragHandle, RescuePoint) sets its prompt in code (design D4), or in the scene
+# where one kind has several (RaftPoint: the launch, the work point, the job).
 func _scene_problems(path: String) -> PackedStringArray:
 	var problems := PackedStringArray()
 	var state := (load(path) as PackedScene).get_state()
@@ -91,7 +92,7 @@ func _scene_problems(path: String) -> PackedStringArray:
 				prompt = state.get_node_property_value(i, p)
 		if script == null or not _extends_interactable(script):
 			continue
-		if script.resource_path != PLAIN_INTERACTABLE:
+		if script.resource_path != PLAIN_INTERACTABLE and prompt.is_empty():
 			var made := script.new() as Interactable
 			prompt = made.prompt_id
 			made.free()

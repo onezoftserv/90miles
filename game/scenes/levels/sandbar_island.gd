@@ -249,11 +249,12 @@ func furnish(session: CoopSession) -> void:
 	_place_palm_sync()
 	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
 	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)
-	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof.
+	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof, and
+	# bajo-techo: so is the ground where a building's picture shows them inside it.
 	var rest := RestKeeper.new()
 	rest.name = RestKeeper.NODE_NAME
 	session.add_child(rest)
-	rest.setup(session, built.hut_cells)
+	rest.setup(session, built.hut_cells + built.terrain.indoors.keys())
 	_place_chest()
 	# tool-verbs (island-generation "Buried caches"): rolled after the island is built, by their keeper.
 	BuriedCaches.furnish(session, built, layout, journey_index)

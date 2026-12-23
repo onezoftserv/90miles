@@ -24,6 +24,8 @@ const HOST_ID: int = CoopSession.HOST_ID
 ## Mixed into the seeds so the manual does not follow another system's rolls.
 const SEED_SALT: int = 0x3a9ea1
 const NO_CELL: Vector2i = Vector2i(-1, -1)
+## primero-el-remiendo: how many cells off the raft's picture its work still answers a hand (InteractionPicker.REACH_PX).
+const RAFT_HAND_TILES: int = 2
 
 var tuning: ManualTuning = null
 var stand: ManualStand = null
@@ -50,14 +52,15 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 
 
 # cada-cosa-a-mano: where the stand and the pages would share the button with something fixed that is not
-# in the layout: the island's place of Ánimo, its heavy finds and the raft's ground.
+# in the layout: the island's place of Ánimo, its heavy finds and the raft's ground. primero-el-remiendo: that is
+# all of it where the raft answers whoever stands there, since a page and the stand wait behind anything else.
 static func _in_the_way(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = HeavyLoads.laid_cells(built, layout, journey_index)
 	var places := AnimoPlaces.of(session)
 	if places != null:
 		cells.append_array(places.cells_taken())
 	cells = IslandLayout.with_round(cells)
-	cells.append_array(IslandLayout.raft_berth(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site)))
+	cells.append_array(IslandLayout.with_round(RaftBed.under(built.terrain, built.raft_site), RAFT_HAND_TILES))
 	return cells
 
 

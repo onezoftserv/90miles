@@ -140,12 +140,12 @@ func thin_goal() -> float:
 
 
 ## Whether the viewed player stands under cover: the cell of the body the current camera follows
-## is roofed on its terrain (a pit's shade keeps no rain off).
+## is under a roof on its terrain, or inside a house (a pit's shade keeps no rain off).
 func sheltered() -> bool:
 	if shelter_override >= 0:
 		return shelter_override > 0
 	var body: PlayerBody = _viewed()
-	return body != null and body.terrain != null and body.terrain.is_roofed(body.cell())
+	return body != null and body.terrain != null and body.terrain.is_indoors(body.cell())
 
 
 ## The veil's alpha now, behind the edge that brings it: thinner and thinner once the storm falls, and
