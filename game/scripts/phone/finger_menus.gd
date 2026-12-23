@@ -386,7 +386,7 @@ static func _own_box(screen: ComfortScreen, beside: CheckBox, called: StringName
 static func _join(screen: JoinScreen) -> void:
 	_middle(screen.get_node(^"Panel") as Control, 520.0)
 	screen.status.custom_minimum_size.x = 0.0
-	for button: Button in [screen.paste_button, screen.connect_button, screen.back_button]:
+	for button: Button in [screen.paste_button, screen.connect_button, screen.knock_button, screen.back_button]:
 		_foot(button)
 
 

@@ -110,6 +110,11 @@ func test_joining_fits_a_finger_whatever_it_says() -> void:
 		for line: String in lines:
 			join.show_failed(line)
 			await _is_for_a_finger(join, "%s, %s" % [line, language])
+		# toc-toc and palabra-de-balsero: the two longest, with one button more.
+		for line: String in ["%s %s" % [Habla.t(JoinScreen.NOT_OPEN_YET), Habla.t(JoinScreen.PORT_AGAIN)], Habla.t(JoinScreen.NOT_BACK_YET)]:
+			join.show_failed(line, NetFailure.Reason.NO_ANSWER_OUTSIDE, true)
+			assert_true(join.knock_button.visible)
+			await _is_for_a_finger(join, "%s, %s" % [line, language])
 		frame.free()
 
 

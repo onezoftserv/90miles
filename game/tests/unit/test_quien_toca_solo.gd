@@ -126,6 +126,7 @@ func test_a_host_who_left_has_only_not_opened_yet() -> void:
 	_shell._return_to_run(there)
 	NetManager._fail_join(NetFailure.Reason.NO_ANSWER_OUTSIDE, [7999])
 	assert_eq((_shell.screen as JoinScreen).status.text, "%s %s" % [JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN], "the port closed with the game")
+	assert_eq(get_viewport().gui_get_focus_owner(), (_shell.screen as JoinScreen).connect_button)
 	_shell._return_to_run(there)
 	NetManager._fail_join(NetFailure.Reason.HOME_ADDRESS)
 	assert_eq((_shell.screen as JoinScreen).status.text, "%s %s" % [JoinScreen.NOT_OPEN_YET, JoinScreen.SAME_NET], "not on the host's network now")

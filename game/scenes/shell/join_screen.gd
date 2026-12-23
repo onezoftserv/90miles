@@ -193,8 +193,8 @@ static func said_of(reason: NetFailure.Reason) -> MenuSoundTuning.Said:
 
 
 ## The join failed: `text` is the reason's line (FAILED when blank). The field can be edited again
-## and "Conectar" tries again.
-func show_failed(text: String = FAILED, reason: NetFailure.Reason = NetFailure.Reason.NONE) -> void:
+## and "Conectar" tries again. `was_in`: this copy was in that game a while ago.
+func show_failed(text: String = FAILED, reason: NetFailure.Reason = NetFailure.Reason.NONE, was_in: bool = false) -> void:
 	MenuSounds.say(said_of(reason))
 	if knock_screen != null:
 		knock_screen.show_failed(text if not text.is_empty() else FAILED)
@@ -205,7 +205,7 @@ func show_failed(text: String = FAILED, reason: NetFailure.Reason = NetFailure.R
 	paste_button.disabled = false
 	knock_button.visible = reason == NetFailure.Reason.NO_ANSWER_OUTSIDE
 	# One press tries again; the field is a step up for another address.
-	(knock_button if knock_button.visible and not text in [NOT_OPEN_YET, NOT_BACK_YET] else connect_button).grab_focus()
+	(knock_button if knock_button.visible and not was_in else connect_button).grab_focus()
 
 
 ## A join from outside the game: the field shows the target's `label` and cannot be edited, and
