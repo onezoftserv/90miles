@@ -871,6 +871,7 @@ Challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11
 - [x] `renglones-parejos`: the ending's lines break in even rows (2026-12-23), and six cays' postcards are taken again with the finished drawings
 - [x] `se-ve-el-cambio` (2026-12-23): in *Tu pinta* a woman looks like a woman (her own cut of the clothes, and the hair that goes with it), going back gives back the same man, the figure no longer drops, one push of the stick is one change, a guest sees their own seat, and the coast guard's card shows the look they picked
 - [x] `sin-esperar-la-orquesta`: the first screen does not wait for the sounds: the bank names its files and they are read behind the title (2026-12-23)
+- [x] `a-oscuras-se-carga`: a run loads behind a line on Windows too, and the next island is built once the screen is dark (2026-12-23)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -1127,6 +1128,7 @@ Both were in Milestone G:
 - [x] The OpenSpec change for Lo guardao, written and not built (2026-12-23): `la-lata` (one thing left in an old tin on island 3 or 4 waits for your next trip, unless somebody got there first and left a note), with every line in both languages. It needs the daily's first three changes before it (`que-viaje-es` and what that stands on). With it, the first seven pieces of `docs/v2/new-content.md` have theirs written
 - [x] The OpenSpec change for El amarillo's five other headings, written and not built (2026-12-23): `mas-letra-chiquita` (a current that pushes the raft to one side, a fog where rocks are heard before they are seen, a squall that leaves whoever is aboard some water, the plane that drops food, and somebody else's fire with the guard's dinghy left alone), with every line in both languages
 - [x] The OpenSpec change for El amarillo's other three passengers, written and not built (2026-12-23): `un-pasito-al-fondo` (a man with a week of television in a stack that leans when you paddle too far to one side, two exes who do not speak and send each other word through you, and an inspector on his day off who tickets whatever you fish out; two of the six in most of the man's runs), with every line in both languages
+- [ ] The start of a run made shorter (after v1): about half of its 1.2 s is reading things for the first time (the first island's art, the players' scenes, the furniture). They could be read ahead behind the title, as the sounds are (`SoundWarmer`). Until then a line covers it (`a-oscuras-se-carga`)
 
 ## iPhone (after v2; decided by the owner on 2026-12-22)
 

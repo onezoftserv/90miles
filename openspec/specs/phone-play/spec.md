@@ -234,7 +234,7 @@ On a phone, a choice of such a window SHALL be at least 17 of the picture's pixe
 - **THEN** the next two names come up from below, and nothing is made
 
 ### Requirement: No wait without a word
-On a phone, a run asked for from the title, or again from the summary, SHALL first cover the picture with a line and then load. While it covers, no finger and no back gesture SHALL do anything. It SHALL go once the run is drawn, and fingers SHALL count from that moment. On a computer a new run SHALL load in the same call as before, with nothing shown.
+On a phone and on a computer, a run asked for from the title, or again from the summary, SHALL first cover the picture with a line and then load. While it covers, nothing pressed (a finger, the back gesture, a key, a button) SHALL do anything. It SHALL go once the run is drawn, and presses SHALL count from that moment. With no window a new run SHALL load in the same call, with nothing shown.
 
 #### Scenario: A new run
 - **WHEN** a player alone on a phone chooses an oficio
@@ -245,8 +245,8 @@ On a phone, a run asked for from the title, or again from the summary, SHALL fir
 - **THEN** a line still covers the picture until the run is there
 
 #### Scenario: A computer
-- **WHEN** a new run is asked for on a computer
-- **THEN** it is there when the button's call returns
+- **WHEN** a player alone on a computer asks for a new run
+- **THEN** the same line covers the picture until the run is there
 
 ### Requirement: The night does not stop the picture the first time
 On a phone, the shaders that a run needs after its first picture (the night, the fog, the heat) SHALL be drawn once under the first line.
