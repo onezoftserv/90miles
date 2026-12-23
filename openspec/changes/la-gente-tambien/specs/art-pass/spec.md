@@ -166,7 +166,7 @@ A player who is on their feet again SHALL be drawn sitting, then kneeling, then 
 - **THEN** they are drawn walking from the first step
 
 ### Requirement: The body says it too
-A quick-chat phrase SHALL move the body of the player who says it, on every peer, with the bubble: a hop for *¡Dale!* and *¡Vámonos!*, both arms up for help, a hand to the mouth for water and food, a no with the whole body, a start with an arm out for a shark or a patrol. It never holds the player, and a player who is down, in the water or crouched makes none.
+A quick-chat phrase SHALL move the body of the player who says it, on every peer, with the bubble: a hop for *¡Dale!* and *¡Vámonos!*, both arms up for *¡Ven pa'cá!* and the same with a jump for help, a hand to the mouth for water, a no with the whole body for *¡Espérate!*, a start with an arm out for *¡Cuidao!*, a nod for thanks. It never holds the player, and a player who is down, in the water or crouched makes none.
 
 #### Scenario: A client calls for help
 - **GIVEN** a host and a client, both standing
