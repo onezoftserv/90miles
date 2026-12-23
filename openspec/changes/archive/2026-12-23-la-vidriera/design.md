@@ -51,3 +51,15 @@ Five others (Claude again, see D7) looked at the second cut, as somebody who bro
 - **The last card answers what decides a download:** online or not, and whether it can cost nothing.
 
 Turned down: sinking the car with four aboard or showing somebody fall in (D4), "made by Cubans" (the author's to say), a more modern joke than carbon paper, the wave in the first ten seconds, and a wedding with a caption about the bride and groom, once the coconut came out well.
+
+## D9. Five repairs after a blind comparison
+
+Five more (Claude again, see D7) saw the second and the third cut side by side, called A and B in an order that changed from one to the next, and were not told which was newer. All five chose the third, by a clear margin. An editor then went over what they still held against it, frame by frame, and these are repairs to it, not a fourth cut:
+
+- **The captain has a face again.** The third cut told his joke over a ship that hardly moves, with nobody to tell it, and all five named it as the place where the trailer stops. His portrait, the one the game draws, is beside the ship at twice its size, and the joke is one caption instead of two.
+- **The wave is seen twice as large when it lands.** The shot starts with the whole HUD and cuts in for the blow. The sound of a take that goes on in the next shot is not faded between the two.
+- **Both balloons on the beach stay whole.** The camera went with the player and took the guard's joke out of the picture, so he takes to his heels later in the shot.
+- **The last card stands on the sea**, off the skyline and the sun.
+- **The screenshots:** the lightning is the bolt that hits the mast (once the sail has burnt the others fall in the water, and they looked like a miss); whoever asks who is last in the queue no longer has the face of the first one in it; and the order alternates pictures with and without the HUD, with the car, the patrol boat, the coconut, the raft and the squad as the five for the store.
+
+Turned down: "la Yuma" in other words for the English (the project keeps key slang as it is, and the coconut carries the shot), a darker sea for the waterspout, and crabs in a single row, which would run into the table.

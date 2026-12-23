@@ -121,6 +121,14 @@ class AShot(unittest.TestCase):
         self.assertEqual(command[command.index("-frames:v") + 1], "120")
         self.assertIn("scale=1920:1080:flags=neighbor", command[command.index("-filter_complex") + 1])
 
+    def test_a_take_that_goes_on_in_the_next_shot_keeps_its_sound_whole(self) -> None:
+        shots = [{"take": "ola", "at": 0.6, "s": 1.6, "hud": True}, {"take": "ola", "at": 2.2, "s": 1.8, "hud": True, "zoom": 2},
+                 {"take": "ola", "at": 4.0, "s": 1.0}, {"take": "mar", "at": 5.0, "s": 1.0}]
+        self.assertEqual([page.fades_of(shots, i) for i in range(4)], [(True, False), (False, True), (True, True), (True, True)])
+        command = " ".join(page.shot_command(shots[0], self.FILM, Path("t"), None, Path("o.mkv"), (True, False)))
+        self.assertIn("afade=t=in", command)
+        self.assertNotIn("afade=t=out", command)
+
     def test_it_cannot_ask_for_more_than_was_filmed(self) -> None:
         with self.assertRaisesRegex(page.PageError, "the take has 6.0"):
             page.shot_command({"take": "boda", "at": 5.0, "s": 2.0}, self.FILM, Path("t"), None, Path("o.mkv"))

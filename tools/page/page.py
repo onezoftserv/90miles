@@ -176,7 +176,17 @@ def crop_of(shot: dict) -> tuple[int, int, int, int]:
     return width, height, min(max(x - width // 2, 0), VIEW[0] - width), min(max(y - height // 2, 0), VIEW[1] - height)
 
 
-def shot_command(shot: dict, film: Film, folder: Path, caption: Path | None, out: Path) -> list[str]:
+def fades_of(shots: list[dict], index: int) -> tuple[bool, bool]:
+    """Whether a shot's sound comes in and goes out: not where the same take goes on in the shot beside it."""
+    def goes_on(before: int) -> bool:
+        if not 0 <= before < len(shots) - 1:
+            return False
+        first, then = shots[before], shots[before + 1]
+        return (first["take"], first.get("hud", False)) == (then["take"], then.get("hud", False)) and round((first["at"] + first["s"]) * FPS) == round(then["at"] * FPS)
+    return not goes_on(index - 1), not goes_on(index)
+
+
+def shot_command(shot: dict, film: Film, folder: Path, caption: Path | None, out: Path, fades: tuple[bool, bool] = (True, True)) -> list[str]:
     """ffmpeg's command for one shot of the trailer: its frames, cut and enlarged, its words and its sound."""
     first = film.rolls + round(shot["at"] * FPS)
     count = round(shot["s"] * FPS)
@@ -192,7 +202,9 @@ def shot_command(shot: dict, film: Film, folder: Path, caption: Path | None, out
     else:
         command += ["-loop", "1", "-framerate", str(FPS), "-i", str(caption)]
         graph = f"{picture}[p];[2:v]scale={size}:flags=neighbor[c];[p][c]overlay=0:0[v]"
-    graph += f";[1:a]volume={shot.get('game', 0.8)},afade=t=in:d=0.04,afade=t=out:st={count / FPS - 0.06:.4f}:d=0.06,apad[a]"
+    comes_in = "afade=t=in:d=0.04," if fades[0] else ""
+    goes_out = f"afade=t=out:st={count / FPS - 0.06:.4f}:d=0.06," if fades[1] else ""
+    graph += f";[1:a]volume={shot.get('game', 0.8)},{comes_in}{goes_out}apad[a]"
     return command + ["-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-frames:v", str(count), "-t", f"{count / FPS:.4f}",
                       "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", "-r", str(FPS),
                       "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)]
@@ -323,7 +335,7 @@ class Page:
         for i, shot in enumerate(cut["trailer"]):
             take = Take(shot["take"], language, shot.get("hud", False))
             words = self.caption(i, language) if language in shot else None
-            commands.append(shot_command(shot, self.films[take], self.reel / take.folder, words, parts / f"{i:02d}.mkv"))
+            commands.append(shot_command(shot, self.films[take], self.reel / take.folder, words, parts / f"{i:02d}.mkv", fades_of(cut["trailer"], i)))
         with ThreadPoolExecutor(max(1, self.jobs // 2)) as pool:
             list(pool.map(run, commands))
         made = [self._joined(cut, parts, list(range(len(commands))), self.out / f"trailer-{language}.mp4")]

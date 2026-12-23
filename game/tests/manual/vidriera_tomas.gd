@@ -14,6 +14,11 @@ func _toma_mar() -> void:
 	await at_sea(&"raft", [CrossingBeat.create(4.0, K.SQUALL_WARN), CrossingBeat.create(8.0, K.SQUALL)], [&"raft_vela"])
 	hour(392.0)
 	place(1, crossing.deck_center() + Vector2(24.0, 2.0))
+	# The first bolt is the one that finds the mast: with the sail burnt, the others fall in open water.
+	crossing.lightning.fell.connect(func(_point: Vector2, _strike: int) -> void:
+		# The flash washes the colours out for a moment: by now they are back, and the bolt is still whole.
+		await frames(8)
+		still("mar_rayo"), CONNECT_ONE_SHOT)
 	await frames(2)
 	holds(1)
 	while crossing.elapsed_s < 2.5:
@@ -24,25 +29,6 @@ func _toma_mar() -> void:
 	halt(1)
 	crossing.tie(1)
 	await _stills("mar", 4.0)
-
-
-## The storm that follows, for the picture: a bolt, and what the one aboard has to say.
-func _toma_rayo() -> void:
-	await ashore(&"sandbar", 1, 300.0)
-	await at_sea(&"raft", [CrossingBeat.create(3.0, K.SQUALL_WARN), CrossingBeat.create(6.0, K.SQUALL)], [&"raft_vela"])
-	crossing.tie(1)
-	expects("¡Ñó, cayó cerquita! Pa'l piso, pa'l piso.", "Ñó, that one landed close! Get down, get down.")
-	var strikes: Array[int] = [0]
-	crossing.lightning.fell.connect(func(_point: Vector2, _strike: int) -> void:
-		strikes[0] += 1
-		var strike: int = strikes[0]
-		# The flash washes the colours out for a moment: by now they are back, and the bolt is still whole.
-		await frames(8)
-		still("rayo_%d" % strike))
-	while crossing.elapsed_s < 7.0:
-		await frames(1)
-	rolls()
-	await _stills("tormenta", 12.0)
 
 
 ## Four in a fifties car, out at sea, and the only rock for miles.
@@ -163,7 +149,23 @@ func _toma_guardacostas() -> void:
 	rolls()
 	# The trailer says it again in its own letters.
 	expects("tres copias, y no hay papel carbón.", "three copies, and there's no carbon paper.")
+	_captain_beside_his_ship()
 	await _stills("guardacostas", 14.0)
+
+
+# The trailer shows the middle of the view twice as large, and the captain speaks from its foot. His face, as the
+# game draws it, comes up beside his ship: a joke needs somebody to tell it.
+func _captain_beside_his_ship() -> void:
+	var panel: ScenePanel = shell.hud.scene_panel
+	while not panel.visible:
+		await frames(1)
+	await frames(2)
+	var frame := panel.get(&"_frame") as Control
+	var portrait := panel.get(&"_portrait") as Control
+	for each: Control in [frame, portrait]:
+		each.scale = Vector2(2.0, 2.0)
+	frame.position = Vector2(125.0, 92.0)
+	portrait.position = frame.position + (ScenePanel.FRAME_SIZE - ScenePanel.PORTRAIT_SIZE)
 
 
 ## The raid as the night falls: crabs out of the sand, and two players who make for the water, where they do not follow.
@@ -212,8 +214,9 @@ func _toma_domino() -> void:
 
 ## The queue nobody remembers the reason of.
 func _toma_cola() -> void:
-	await _village(150.0, 2, &"la_cola", [Vector2(40.0, -18.0), Vector2(52.0, 74.0)])
-	say(2, "¿Quién es el último?", "Who's last in line?")
+	# The second player has the face and the braids of the first one in the queue, so it is the third who asks.
+	await _village(150.0, 3, &"la_cola", [Vector2(40.0, -18.0), Vector2(40.0, -160.0), Vector2(52.0, 74.0)])
+	say(3, "¿Quién es el último?", "Who's last in line?")
 	rolls()
 	await _stills("cola", 6.0)
 
@@ -269,10 +272,10 @@ func _toma_patrulla() -> void:
 	var landing: Vector2 = cell_px(boat.landing)
 	var inland: Vector2 = (ground_near(Vector2(shell.island.built.size) * TILE * 0.5) - landing).normalized()
 	place(1, landing + inland * 4.5 * TILE)
-	await seconds(0.6)
+	await seconds(0.15)
 	rolls()
-	# Long enough for both to be read before he takes to his heels.
-	await seconds(0.8)
+	# Long enough for both to be read before he takes to his heels: the camera goes with him, and their words out of it.
+	await seconds(1.25)
 	go(1, inland, true)
 	await _stills("patrulla", 5.0)
 
