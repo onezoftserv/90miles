@@ -353,6 +353,104 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/raft_site_pieces.png",
+      "frame": [
+        40,
+        20
+      ],
+      "frames": [
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              0,
+              0,
+              40,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              40,
+              0,
+              40,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              80,
+              0,
+              40,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              120,
+              0,
+              40,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              160,
+              0,
+              40,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              200,
+              0,
+              40,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              240,
+              0,
+              40,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_site_pieces.png",
+            "rect": [
+              280,
+              0,
+              40,
+              20
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/car.png",
       "frame": [
         96,

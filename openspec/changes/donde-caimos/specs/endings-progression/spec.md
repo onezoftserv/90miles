@@ -56,7 +56,7 @@ Each install SHALL keep the places where its own player has landed alive, as one
 ## MODIFIED Requirements
 
 ### Requirement: The ending's picture
-A run whose ending has a picture SHALL show it behind that ending's scene: a drawn place seen from above in the game's own ground art, at the hour the ending names, with the props its data lists. *Todos* SHALL show the party walking up a beach at dawn from the vessel they landed in; *Los que llegamos* the survivors at the root of a pier in the morning beside a row of chairs; *Solo* the lone survivor at a pay phone at dusk with a trail of footprints from the waterline; *Devuelto* the party crouched on the cutter's deck at night, a coast guard standing over them and the coast's lights behind; *El Niño* the kid at the waterline at sunrise with the others behind him. A run that landed in a place ("A place behind the beach") SHALL show two pictures, one after the other and once each: where the ending's own is the arrival (*Todos*, *El Niño*), that one first, and the place's from its first page to the end of the scene; where it is what comes after (*Los que llegamos*, *Solo*), the scene SHALL open under the full shade, as if before day, the place's picture come out of it with the place's first page and stay until its last is read, and then the ending's own. Each change SHALL go down into the shade and up out of it while the next page is already being written: it takes no reading time and a press skips nothing by it. A prop tied to a vessel SHALL show only when the party landed in that vessel, and a prop tied to a run flag only while that flag holds (the galleguito, `galleguito_a_bordo`). The scene's pages SHALL be written on a caption card low on the picture, like subtitles, its first page (the title) as the caption's heading and its last two lines on show, keeping to the lower half of the screen so the people stay in view; after a landing, once the scene's pages are written, the picture SHALL darken under the shade and the libreta SHALL be read back on the centred card as before. Reading times, presses and the end of the card SHALL be as before. The picture SHALL be drawing only, made on each peer from its own summary and never sent. An ending with no picture SHALL play the card as before, and a place with no picture its pages over the ending's. Solo: the picture works with one player and needs no teammate.
+A run whose ending has a picture SHALL show it behind that ending's scene: a drawn place seen from above in the game's own ground art, at the hour the ending names, with the props its data lists. *Todos* SHALL show the party walking up a beach at dawn from the vessel they landed in; *Los que llegamos* the survivors at the root of a pier in the morning beside a row of chairs; *Solo* the lone survivor at a pay phone at dusk with a trail of footprints from the waterline; *Devuelto* the party crouched on the cutter's deck at night, a coast guard standing over them and the coast's lights behind; *El Niño* the kid at the waterline at sunrise with the others behind him. A run that landed in a place ("A place behind the beach") SHALL show two pictures, one after the other and once each: where the ending's own is the arrival (*Todos*, *El Niño*), that one first, and the place's from its first page to the end of the scene; where it is what comes after (*Los que llegamos*, *Solo*), the scene SHALL open under the full shade, as if before day, the place's picture come out of it with the place's first page and stay until its last is read, and then the ending's own. Each change SHALL go down into the shade and up out of it while the next page is already being written: it takes no reading time and a press skips nothing by it. A prop tied to a vessel SHALL show only when the party landed in that vessel, and a prop tied to a run flag only while that flag holds (the galleguito, `galleguito_a_bordo`). The scene's pages SHALL be written on a caption card low on the picture, like subtitles, its first page (the title) as the caption's heading and its last two lines on show, keeping to the lower half of the screen so the people stay in view; after a landing, once the scene's pages are written, the picture SHALL darken under the shade and the libreta SHALL be read back as "The landing card" says. Reading times, presses and the end of the card SHALL be as before. The picture SHALL be drawing only, made on each peer from its own summary and never sent. An ending with no picture SHALL play the card as before, and a place with no picture its pages over the ending's. Solo: the picture works with one player and needs no teammate.
 
 #### Scenario: Solo, a lone balsero lands
 - **GIVEN** one offline player whose final crossing ends with them alive, with no place known
@@ -76,7 +76,7 @@ A run whose ending has a picture SHALL show it behind that ending's scene: a dra
 #### Scenario: The libreta after the picture
 - **GIVEN** that landing card, with the scene's pages written
 - **WHEN** the first libreta entry is written
-- **THEN** the caption hides, the shade darkens over the picture and the centred card shows the libreta entry
+- **THEN** the caption hides, the shade darkens over the picture and the open libreta shows the entry
 
 #### Scenario: Devuelto
 - **GIVEN** one offline player whose raft the cutter rams on the final crossing
@@ -89,7 +89,7 @@ A run whose ending has a picture SHALL show it behind that ending's scene: a dra
 - **THEN** the gull stands on the sand ahead of the party; without the flag there is no gull
 
 ### Requirement: Run log
-Each install SHALL keep its last 100 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, how the run ended, and the ending its player read, if any. Each entry SHALL also keep, when known, the time it ended (UTC seconds), the game's version, the player's oficio, how many players the summary listed, the Experiencia level it was played at, how many seconds it lasted and the furthest mile the party got to. A run with an ending SHALL be listed by the ending's name. The Recuerdos page SHALL show the last 4, or the last 3 once the player knows a place ("The places you know"), whose line takes the fourth's room. A malformed entry in the file SHALL be dropped, not shown; a malformed detail SHALL be left out and its run kept. Solo and co-op log the same way; nothing is synced between peers.
+Each install SHALL keep its last 100 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, how the run ended, and the ending its player read, if any. Each entry SHALL also keep, when known, the time it ended (UTC seconds), the game's version, the player's oficio, how many players the summary listed, the Experiencia level it was played at, how many seconds it lasted and the furthest mile the party got to. A run with an ending SHALL be listed by the ending's name. The Recuerdos page SHALL show the last 7, or as many of them as fit beside the keepsakes, under the line of the places ("The places you know") once there is one, with every line whole (ui-shell "The logbook fills its page"), and always at least the newest. A malformed entry in the file SHALL be dropped, not shown; a malformed detail SHALL be left out and its run kept. Solo and co-op log the same way; nothing is synced between peers.
 
 #### Scenario: Solo run logged
 - GIVEN exactly one player offline
@@ -112,17 +112,17 @@ Each install SHALL keep its last 100 runs, newest first, in its profile: run num
 - **THEN** its entry holds the time, the game's version, `pescador`, 1 player, level 2, 755 seconds and mile 13
 
 #### Scenario: Solo, room for the places
-- **GIVEN** one offline player with six logged runs who knows one place
+- **GIVEN** one offline player with ten logged runs, each told in one row, who knows one place
 - **WHEN** they open "Finales"
-- **THEN** it says "Has caído en la marina (1 de 4)." over their last three trips
+- **THEN** it says "Has caído en la marina (1 de 4)." over as many of their last seven trips as fit under it, none of them cut
 
 ### Requirement: What the run won
-The run summary SHALL show, under the reader's own row and the heading "Lo que ganaste", one prize for each thing the run won for this install: its picture (a star when it has none), its name and what it is good for or where it is picked. In order: an ending read for the first time, a place landed at for the first time ("The places you know"), an oficio, keepsakes, hairs and hats, the plants and the recipes kept for good, the ways off crossed by for the first time (the raft is never one) and the journey's cays reached for the first time, each variant apart (never on an install's first run), both with how many of how many the player has now, and the people met for the first time. The prizes SHALL come out one after another with a sound, or all at once with "Reducir destellos". A run that won nothing SHALL show no heading. Under it, "Para el próximo viaje" SHALL hold the points, the skills whose carried level this run raised, and the level, but for one that was 0 and is 0 (ui-shell, "News on the summary's buttons"); the closest thing to win has a plate of its own ("The closest thing to win"). After the Recuerdos page closes, the points SHALL be the ones left. The album's total SHALL say how many kinds were seen first in this run. In co-op each player reads their own. The secret cay is never named. The same with exactly 1 player, offline.
+The run summary SHALL show, under the reader's own row and the heading "Lo que ganaste", one prize for each thing the run won for this install: its picture (a star when it has none), its name and what it is good for or where it is picked. In order: an ending read for the first time, a place landed at for the first time ("The places you know"), an oficio, keepsakes, hairs and hats, the plants and the recipes kept for good, the ways off crossed by for the first time (the raft is never one) and the journey's cays reached for the first time, each variant apart (never on an install's first run), both with how many of how many the player has now, and the people met for the first time. The prizes SHALL come out one after another with a sound, or all at once with "Reducir destellos". A run that won nothing SHALL show no heading. Under it, "Para el próximo viaje" SHALL hold the points, the skills whose carried level this run raised, and the level, but for one that was 0 and is 0 (ui-shell, "News on the summary's buttons"); the closest thing to win has a plate of its own ("The closest thing to win"). After the Recuerdos page closes, the points SHALL be the ones left, and a keepsake just won SHALL say whether it still comes along. The album's total SHALL say how many kinds were seen first in this run. In co-op each player reads their own. The secret cay is never named. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a keepsake won
 - **GIVEN** exactly one player offline whose run opens *Pluma de galleguito*
 - **WHEN** the summary shows
-- **THEN** under "Lo que ganaste" it shows the feather, "Recuerdo nuevo: Pluma de galleguito." and "Las gaviotas no te roban na'."
+- **THEN** under "Lo que ganaste" it shows the feather, "Recuerdo nuevo: Pluma de galleguito." and "Las gaviotas no te quitan na' de lo que llevas arriba."
 
 #### Scenario: Solo, a plant for good
 - **GIVEN** exactly one player offline whose run named the noni for the first time
@@ -143,6 +143,11 @@ The run summary SHALL show, under the reader's own row and the heading "Lo que g
 - **GIVEN** a solo player whose summary reads "+3 (tienes 5)"
 - **WHEN** they buy Soga for 2 points on the Recuerdos page and come back
 - **THEN** the summary reads "Puntos: te quedan 3."
+
+#### Scenario: Solo, a prize left at home
+- **GIVEN** a solo player whose summary reads "Recuerdo nuevo: Foto de la familia." and "Ya va en tu bulto."
+- **WHEN** they take it out of the bag on the Recuerdos page and come back
+- **THEN** the prize reads "Escógelo en Recuerdos."
 
 #### Scenario: Solo, a new way off
 - **GIVEN** exactly one player offline who had only left by raft and now rode the turtle

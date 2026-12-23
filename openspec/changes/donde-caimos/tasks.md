@@ -15,7 +15,7 @@ Two pull requests, in this order. Nothing of v2 has to be in before them. The fi
 ## 3. What is kept
 
 - [ ] 3.1 `LifetimeCounts.of_run`: `landed_at_<id>`, from the summary's flags, when this peer lived. `RunPrize.Kind.PLACE`, made in `RecuerdosKeeper.close_run` before the counts are added, placed right after the ending's.
-- [ ] 3.2 The line on "Finales" (`recuerdos_screen`), with all four known, in both languages, on Windows and at a finger's size on a phone; `LOG_SHOWN` gives up a row while the line shows.
+- [ ] 3.2 The line on "Finales" (`recuerdos_screen`), with all four known, in both languages, on Windows and at a finger's size on a phone; its rows come out of `log_rows`, and the list's own fitting does the rest.
 - [ ] 3.3 `test_donde_caimos.gd`: 2,000 numbers (three different, each place ahead in 22 to 28 of 100); the scene due after 0, 1, 2 and 3 landings; the order of the pages in the four endings with and without loss, companions, the gull and each epilogue line; no old page missing; every text under 160 characters and, outside the quotation marks, with none of the words that address the player or say how many arrived.
 - [ ] 3.4 `test_donde_caimos_solo.gd`, exactly 1 player, offline, through the shell: a landing with its pages; the same place a second and a third time; towed in; a raft that came apart; the prize the first time and not the second; *Devuelto* with none; the line on "Finales".
 - [ ] 3.5 `test_donde_caimos_net.gd`, a host and two clients in two languages: the same pages; one who joins on the last crossing; two rafts; a raft that lands with nobody alive before one that brings somebody; a client that died and counts nothing.

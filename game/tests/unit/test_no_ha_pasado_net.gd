@@ -71,6 +71,8 @@ func test_nobody_is_told_that_it_passed_when_it_arrives() -> void:
 	watch.bind(client, client.multiplayer.get_unique_id(), null)
 	var ends: Array[int] = [0]
 	own.passed.connect(func() -> void: ends[0] += 1)
+	var broke: Array[int] = [0]
+	own.came_in.connect(func() -> void: broke[0] += 1)
 	_advance(host_sky, host_sky.weather.pending_in_s - 20.0)
 	assert_true(await _told(host, client))
 	assert_true(own.is_warned())
@@ -81,6 +83,8 @@ func test_nobody_is_told_that_it_passed_when_it_arrives() -> void:
 	assert_true(await _told(host, client))
 	assert_true(own.is_warned() and not own.is_blowing(), "the host says that it is still to come")
 	assert_false(own.gone, "which is not its end")
+	assert_eq(broke[0], 0, "and an untied raft still lies there: only the host's storm takes it")
+	assert_true(own.ties_open(), "to be tied")
 	watch.step()
 	# A moment ahead, which stands.
 	_advance(host_sky, 19.0)
@@ -91,6 +95,10 @@ func test_nobody_is_told_that_it_passed_when_it_arrives() -> void:
 	watch.step()
 	assert_eq(ends[0], 0)
 	assert_eq(watch.told, [HurricaneWatch.STARTED] as Array[StringName], "its player says that it is here, and only that")
+	assert_eq(broke[0], 0, "ahead of the host, nothing is broken yet")
+	_advance(host_sky, 2.0)
+	assert_true(await _told(host, client))
+	assert_eq(broke[0], 1, "the host's storm is in: now, and once")
 	_advance(host_sky, storm.duration_s + 2.0)
 	assert_true(await _told(host, client))
 	watch.step()

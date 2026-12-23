@@ -83,12 +83,16 @@ func on_built(built_recipe: RecipeData) -> void:
 ## Whether the sun is on it now: daylight (dawn, day or dusk: anything but the night), no rain
 ## falling, no fog (la-neblina: WeatherData.direct_sun), no norte's grey sky (el-norte: from its cloud level on) and no shade over its cell.
 func sunny() -> bool:
-	if climate == null or climate.phase == DataEnums.DayPhase.NIGHT or climate.rain or not climate.direct_sun:
-		return false
-	if norte.clouds(_norte_level()):
+	if not sun_out(climate, _norte_level(), norte):
 		return false
 	var ground: TerrainQuery = _ground()
 	return ground == null or not ground.is_shaded(cell())
+
+
+## Whether the sky `now`, with the norte at `level`, gives sun to a still in the open: what `sunny` asks before
+## the shade, and what the tip about a still waits for (MeterVoices, el-destilador-a-su-hora).
+static func sun_out(now: ClimateState, level: int, clouds: NorteTuning) -> bool:
+	return now != null and now.phase != DataEnums.DayPhase.NIGHT and not now.rain and now.direct_sun and not clouds.clouds(level)
 
 
 # el-norte: the island's norte level on the session's sky (0 with none).

@@ -23,6 +23,11 @@ static func window_scale(fixed: int, usable: Vector2i, bar: int = 0) -> int:
 	return best if fixed <= 0 else mini(fixed, best)
 
 
+## ultima-vuelta: whether the picture is still fitted to a size the window (`real`) no longer has.
+static func is_misfit(fitted: Vector2i, real: Vector2i) -> bool:
+	return real.x > 0 and real.y > 0 and fitted != real
+
+
 static func window_size(scale: int, base: Vector2i = BASE_SIZE) -> Vector2i:
 	return base * maxi(scale, 1)
 
