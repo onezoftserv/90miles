@@ -94,6 +94,7 @@ func step(crossing: Crossing, delta: float) -> void:
 	grow(delta)
 	for peer: int in hands.keys():
 		if is_tight(hands[peer]):
+			Fechorias.tally(crossing.body_of(peer), Fechorias.Deed.ROPED)
 			let_go(crossing, peer)
 
 

@@ -14,6 +14,8 @@ const PATH: String = "res://resources/avioneta_tuning.tres"
 @export var flag: StringName
 ## The run flag set as it comes: a run meets it once.
 @export var met_flag: StringName
+## The run flag of a party it dropped its box on: what the companions talk about.
+@export var box_flag: StringName
 
 @export_group("When")
 ## Seconds after the island is furnished before which it does not come (x to y, on its own dice).

@@ -54,8 +54,10 @@ static func squall_asks(crossing: Crossing, peer: int) -> bool:
 
 ## A fin's call from the `east` or the west as `peer` reads it; `boss`, the tiger's. A swimmer shoos
 ## nothing: with a vessel beside them they climb; with none, the words are the shark's own rule (it takes
-## a swimmer who bleeds or is spent, PatrolCircleStrike.qualifies, and passes the rest by).
-static func fin(crossing: Crossing, peer: int, east: bool, boss: bool, text: CrossingText) -> PackedStringArray:
+## a swimmer who bleeds or is spent, PatrolCircleStrike.qualifies, and passes the rest by). cada-tabla-su-aleta: on a
+## board there is nowhere to go, and a step further is the water; one at somebody else's board (`mine` false) is theirs
+## to shoo, and its side is not the reader's.
+static func fin(crossing: Crossing, peer: int, east: bool, boss: bool, text: CrossingText, mine: bool = true) -> PackedStringArray:
 	match footing(crossing, peer):
 		Footing.OVERBOARD:
 			if boss:
@@ -65,6 +67,12 @@ static func fin(crossing: Crossing, peer: int, east: bool, boss: bool, text: Cro
 			if boss:
 				return text.boss_adrift_east if east else text.boss_adrift_west
 			return text.fin_adrift_east if east else text.fin_adrift_west
+		Footing.BOARD:
+			if not mine:
+				return text.boss_board_other if boss else text.fin_board_other
+			if boss:
+				return text.boss_board_east if east else text.boss_board_west
+			return text.fin_board_east if east else text.fin_board_west
 	if boss:
 		return text.boss_east if east else text.boss_west
 	return text.fin_east if east else text.fin_west

@@ -58,6 +58,23 @@ func test_the_forecast_reads_the_boats_clock() -> void:
 	assert_eq(PatrolForecast.clock_text(9.2), "0:10", "rounded up")
 
 
+# palabra-de-balsero: in a squall the boats are in port and the clock of the one that was coming stands still.
+func test_solo_in_a_squall_no_boat_is_coming_but_one_docked_is_here() -> void:
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+	var boat := _boat(60.0, 0)
+	boat.add_to_group(&"creatures")
+	assert_eq(PatrolForecast.next_pass_s(PatrolForecast.boats_of(self)), 0.0, "on its lap: here now")
+	WeatherManager.sky.weather.start_weather(&"squall")
+	assert_eq(PatrolForecast.next_pass_s(PatrolForecast.boats_of(self)), PatrolForecast.NONE, "it went to port")
+	boat.state_id = 6
+	assert_eq(PatrolForecast.next_pass_s(PatrolForecast.boats_of(self)), 0.0, "its squad is ashore: still here")
+	WeatherManager.sky.weather.start_weather(&"neblina")
+	boat.state_id = 0
+	assert_eq(PatrolForecast.next_pass_s(PatrolForecast.boats_of(self)), 0.0, "fog keeps nobody in port")
+	WeatherManager.sky.start_at(0.0)
+
+
 func test_found_texts_at_twice_the_rate() -> void:
 	var page := FoundPage.new()
 	page.islands_per_run = 1

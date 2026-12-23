@@ -957,7 +957,7 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("k_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_marisol_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -974,6 +974,12 @@ script = ExtResource("k_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_marisol_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"marisol_noticias_fardo"
@@ -982,7 +988,7 @@ text_es = "Un paquete que viene con gente que te cae sin avisar. Yo me casé con
 text_en = "A package that comes with people who show up unannounced. I married one of those."
 emotion = 5
 slot = &"fardo"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("k_condition")

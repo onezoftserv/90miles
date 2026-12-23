@@ -860,9 +860,13 @@ func _on_join_failed() -> void:
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	# quien-toca: a door that opened before needs no firewall advice; its host has not opened it again.
+	# quien-toca: a door that opened before needs no firewall advice: the line dropped, or its host closed the game.
 	if NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in:
-		text = JoinScreen.NOT_OPEN_YET
+		text = Habla.t(JoinScreen.NOT_OPEN_YET)
+		if NetManager.last_failure == NetFailure.Reason.NO_ANSWER_OUTSIDE:
+			text = "%s %s" % [text, Habla.t(JoinScreen.PORT_AGAIN)]
+		elif NetManager.last_failure == NetFailure.Reason.HOME_ADDRESS:
+			text = "%s %s" % [text, Habla.t(JoinScreen.SAME_NET)]
 	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 

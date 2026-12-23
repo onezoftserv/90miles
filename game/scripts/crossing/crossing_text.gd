@@ -25,6 +25,14 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## la-jefa-avisa: the tiger's pass, by side, in place of a fin's line.
 @export var boss_west: PackedStringArray
 @export var boss_east: PackedStringArray
+## cada-tabla-su-aleta: the same on a board of one's own, where the shark is shooed without a step, and what is read of
+## one that circles somebody else's.
+@export var fin_board_west: PackedStringArray
+@export var fin_board_east: PackedStringArray
+@export var boss_board_west: PackedStringArray
+@export var boss_board_east: PackedStringArray
+@export var fin_board_other: PackedStringArray
+@export var boss_board_other: PackedStringArray
 ## lo-que-dice-la-mar: the same fins to a rider in the water, who cannot shoo: with their vessel afloat
 ## beside them, and with nothing left to climb on.
 @export var fin_swim_west: PackedStringArray

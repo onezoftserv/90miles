@@ -41,11 +41,15 @@ const ABANDON_QUESTION: String = "¿Abandonar el viaje?"
 const ABANDON_ACTION: String = "Abandonar"
 const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.SOLO: "Este viaje se pierde.",
-	Role.HOST: "La partida se cierra para todos.",
-	Role.CLIENT: "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
+	Role.HOST: "La partida se cierra y el viaje se pierde para todos, también lo de quien ya se fue.",
+	Role.CLIENT: "Los demás siguen. Tu balsero te espera hasta 90 s; después, lo tuyo queda con el viaje del anfitrión mientras dure. Si paran todos, que guarde el anfitrión.",
 }
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
 const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."
+## palabra-de-balsero: a guest on the ground or with the guard, whose part does not stay (PartySaveKeeper); and
+## what the host reads as well while the run can be left for later.
+const ABANDON_LINE_TROUBLE: String = "Los demás siguen. Tu balsero te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, lo tuyo se pierde."
+const SAVE_INSTEAD: String = "Para seguirlo otro día: «Guardar y salir»."
 ## el-que-se-va-primero: a guest gives nothing up, they leave.
 const GO_QUESTION: String = "¿Salir de la partida?"
 const GO_ACTION: String = "Salir"
@@ -327,10 +331,22 @@ func ask_abandon() -> void:
 	_open_view(box, abandon_button)
 	MenuLook.to_run(box)
 	var guest: bool = role() == Role.CLIENT
-	var line: String = ABANDON_LINE_DEAD if guest and _own_dead() else ABANDON_LINES[role()]
-	box.ask(GO_QUESTION if guest else ABANDON_QUESTION, line, GO_ACTION if guest else ABANDON_ACTION)
+	box.ask(GO_QUESTION if guest else ABANDON_QUESTION, _abandon_line(), GO_ACTION if guest else ABANDON_ACTION)
 	box.confirmed.connect(_on_abandon_confirmed)
 	box.cancelled.connect(close_view)
+
+
+func _abandon_line() -> String:
+	var own: Role = role()
+	if own == Role.CLIENT:
+		if _own_dead():
+			return ABANDON_LINE_DEAD
+		var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
+		if body != null and (body.captive or body.taken or body.meters.downed or body.meters.last_stand):
+			return ABANDON_LINE_TROUBLE
+	elif own == Role.HOST and leave_button.visible:
+		return "%s %s" % [Habla.t(ABANDON_LINES[own]), Habla.t(SAVE_INSTEAD)]
+	return ABANDON_LINES[own]
 
 
 # suelta-al-caer: B, Esc or "Volver" on an open view. The map its own button opened from play goes back to

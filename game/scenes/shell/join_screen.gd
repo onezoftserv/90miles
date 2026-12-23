@@ -13,7 +13,11 @@ const CONNECTING: String = "Conectando…"
 const ASKS: String = "IP del anfitrión"
 const FAILED: String = "No se pudo conectar."
 ## quien-toca: nobody answers where this copy was playing until the host left.
-const NOT_OPEN_YET: String = "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
+const NOT_OPEN_YET: String = "El anfitrión no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
+## palabra-de-balsero: the port on the router closes with the game, so one opened again asks for the button again.
+const PORT_AGAIN: String = "Si la abrió de nuevo, que le dé otra vez a «Abrir por internet»."
+## palabra-de-balsero: an address of a house this copy is not in now, as when it hopped to the phone's data.
+const SAME_NET: String = "Antes mira tu red: tiene que ser la misma que la del anfitrión."
 ## The failures that only mean that nobody answered.
 const SILENCES: Array[NetFailure.Reason] = [NetFailure.Reason.UNREACHABLE, NetFailure.Reason.TIMED_OUT,
 		NetFailure.Reason.HOME_ADDRESS, NetFailure.Reason.NO_ANSWER_OUTSIDE]

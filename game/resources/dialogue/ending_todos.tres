@@ -43,8 +43,8 @@ slot = &"phone"
 script = ExtResource("3_dl")
 id = &"ending_todos_words"
 speaker_id = &"player"
-text_es = "Nadie se quedó atrás. Ni uno."
-text_en = "Nobody was left behind. Not one."
+text_es = "No perdimos a nadie. Ni a uno solo."
+text_en = "We didn't lose anybody. Not one."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_credits"]
@@ -226,32 +226,32 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
 script = ExtResource("3_dl")
 id = &"ending_todos_count_2"
 speaker_id = &"narrator"
-text_es = "Sin que nadie lo pida, hacen una cola en la arena. Preguntan quién es el último, y resulta que 'tán to's."
-text_en = "Without anybody asking, you form a line on the sand. Somebody asks who's last, and it turns out everybody's here."
+text_es = "Sin que nadie lo pida, hacen una cola en la arena. Preguntan quién es el último, y nadie quiere serlo."
+text_en = "Without anybody asking, you form a line on the sand. Somebody asks who's last, and nobody wants to be."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_count_3"]
 script = ExtResource("3_dl")
 id = &"ending_todos_count_3"
 speaker_id = &"narrator"
-text_es = "Se abrazan en molote, y en molote se caen. Así es más fácil contarlos: no falta ni uno."
-text_en = "You hug in one big pile, and the pile falls over. It makes you easier to count: not one is missing."
+text_es = "Se abrazan en molote, y en molote se caen. Así es más fácil contarlos, y la cuenta da."
+text_en = "You hug in one big pile, and the pile falls over. It makes you easier to count, and the count comes out right."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_words_2"]
 script = ExtResource("3_dl")
 id = &"ending_todos_words_2"
 speaker_id = &"player"
-text_es = "Vinimos to's. Ahora, a ver quién cocina."
-text_en = "We all came. Now, who's cooking?"
+text_es = "No se nos perdió nadie. Ahora, a ver quién cocina."
+text_en = "We didn't lose a soul. Now, who's cooking?"
 emotion = 7
 
 [sub_resource type="Resource" id="Line_words_3"]
 script = ExtResource("3_dl")
 id = &"ending_todos_words_3"
 speaker_id = &"player"
-text_es = "Llegamos to's. Eso no lo ha logrado una guagua en la vida."
-text_en = "We all made it. No guagua has ever pulled that off."
+text_es = "Llegamos los mismos que nos montamos. Eso no lo ha logrado una guagua en la vida."
+text_en = "The same people who got on got here. No guagua has ever pulled that off."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_down_2"]

@@ -790,8 +790,9 @@ negate = true
 
 [sub_resource type="Resource" id="Cond_chalupa_no_almendron"]
 script = ExtResource("4_gvtwb")
-ref_id = &"almendron_a_bordo"
+kind = 0
 negate = true
+children = Array[ExtResource("5_yf3cb")]([SubResource("Resource_y36f4"), SubResource("Cond_carro_a_flote")])
 
 [sub_resource type="Resource" id="Line_chalupa_no_one"]
 script = ExtResource("6_ofart")

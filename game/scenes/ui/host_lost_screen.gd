@@ -13,9 +13,9 @@ signal return_requested
 
 ## What the player can do next (run-menu design D8).
 const NEXT_STEP: String = "Vuelve al inicio para unirte otra vez o jugar solo."
-const NEXT_STEP_IN_RUN: String = "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
+const NEXT_STEP_IN_RUN: String = "Si la partida sigue abierta, tu cuerpo te espera hasta %d segundos."
 ## aunque-se-caiga: the host's game keeps the run as it goes, so one that crashed can be opened again.
-const RUN_WAITS: String = "Y si se cerró, el anfitrión puede abrir el viaje otra vez con lo tuyo dentro."
+const RUN_WAITS: String = "Y si al anfitrión se le cerró el juego, puede abrir el viaje otra vez con lo tuyo dentro. Si lo abandonó, se acabó."
 
 ## seguir-juntos: the host left the run for later.
 const PUT_AWAY_TITLE: String = "Viaje guardado"

@@ -241,6 +241,10 @@ func _exit_tree() -> void:
 ## The host moves the party on when nobody else is left playing.
 func crossing_ended(result: CrossingResult) -> void:
 	_results.append(result)
+	# cada-tabla-su-aleta: a car the sea took is on the bottom, and the guard cannot say later that they sank it. One
+	# the cutter rammed is theirs to tell.
+	if result.broken and not result.caught:
+		_mark_sunk(GameState.content.get_entry(&"routes", result.route_id) as RouteData)
 	# el-acta: the party left the island the acta was written on.
 	_close_acta()
 	for peer_id: int in result.riders:
@@ -248,6 +252,12 @@ func crossing_ended(result: CrossingResult) -> void:
 		if rider != null:
 			IslandArrival.hold(rider)
 	_on_changed()
+
+
+# Host: `route`'s vessel went down for good in this run (RouteData.sunk_flag); nothing for one that has no flag.
+func _mark_sunk(route: RouteData) -> void:
+	if route != null and not route.sunk_flag.is_empty() and session.multiplayer.is_server() and session.run_record != null:
+		session.run_record.set_flag(route.sunk_flag)
 
 
 ## con-los-brazos: whether `peer_id` came out of the last crossing they rode, since this island loaded, with
@@ -1300,6 +1310,7 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	# islands reached are the highest index, so a restart counts nothing twice.
 	history.arrive(layout_id, index, next_layout.off_graph)
 	islands_reached = maxi(islands_reached, history.reached())
+	_mark_sunk(spent_carrier())
 	island_loaded.emit(fresh)
 	var back: Array[int] = []
 	for peer_id: int in arrivals:

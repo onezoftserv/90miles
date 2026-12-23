@@ -66,8 +66,8 @@ func _script_texts() -> PackedStringArray:
 		LoVisto.WAY_ONCE, SummaryScreen.BOAT_NOTE, SummaryScreen.BOAT_TEXT, LobbyScreen.READING_TAG,
 		JourneyStrip.LANDED_WITH_PEOPLE, JourneyStrip.LANDED_SHORTEST, JourneyStrip.LANDED_LONGER, LobbyScreen.PARTY_LANDED_TIMES,
 		RunPrize.LANDED_AS, RunPrize.LANDED_AS_WITHOUT, RunPrize.LANDED_LEFT, RunPrize.LANDED_LEFT_ONE, RunPrize.LANDED_LEFT_NONE,
-		SummaryScreen.CUT_NOTE, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS,
-		PauseMenu.ABANDON_LINE_DEAD, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
+		SummaryScreen.CUT_NOTE, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS, HostLostScreen.NEXT_STEP_IN_RUN,
+		PauseMenu.ABANDON_LINE_DEAD, PauseMenu.ABANDON_LINE_TROUBLE, PauseMenu.SAVE_INSTEAD, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.NEVER_LANDED, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")

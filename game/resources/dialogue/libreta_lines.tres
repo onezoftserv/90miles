@@ -848,8 +848,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_mangrove_maze
 script = ExtResource("3_dl")
 id = &"libreta_isle_rock_colony_1"
 speaker_id = &"player"
-text_es = "Ni una palma, ni un techo, ni una sombra. Este cayo parece obra de la microbrigada."
-text_en = "Not a palm, not a roof, not a scrap of shade. This cay looks like State housing."
+text_es = "Ni una palma, ni una pared derecha. Este cayo parece obra de la microbrigada."
+text_en = "Not a palm, not one straight wall. This cay looks like State housing."
 
 [sub_resource type="Resource" id="Line_libreta_isle_rock_colony_2"]
 script = ExtResource("3_dl")

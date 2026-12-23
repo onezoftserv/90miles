@@ -38,14 +38,14 @@ signal raft_changed
 
 const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
-const CUT_NOTE: String = "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
+const CUT_NOTE: String = "Si fue tu línea, entra ya. Si se le cerró el juego al anfitrión, entra cuando lo abra y sigues con lo tuyo."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 const CUT_HEADING: String = "Se cayó la conexión"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando al anfitrión…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
 ## the way there.
-const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo con calma."
+const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga el anfitrión."
 const BOAT_TEXT: String = "Al bote"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"

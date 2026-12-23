@@ -242,8 +242,8 @@ mark_states = Array[StringName]([&"HOVER", &"BITE"])
 [sub_resource type="Resource" id="Apunte_manzanillo"]
 script = ExtResource("2_row")
 creature_id = &"manzanillo_arbol"
-text_es = "El manzanillo da buena sombra, pero cuando llueve la leche que gotea de sus hojas quema el cuero. Con lluvia, lejos de él."
-text_en = "The manchineel gives good shade, but when it rains the milk dripping off its leaves burns the skin. In the rain, keep away from it."
+text_es = "El manzanillo parece buena sombra, y no da ninguna. Y cuando llueve, la leche que gotea de sus hojas quema el cuero. Con lluvia, lejos de él."
+text_en = "The manchineel looks like good shade and gives none. And when it rains, the milk dripping off its leaves burns the skin. In the rain, keep away from it."
 perk = 1
 perk_es = "Marca los manzanillos."
 perk_en = "Marks the manchineel trees."

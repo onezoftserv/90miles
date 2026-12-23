@@ -21,9 +21,14 @@ After 45 seconds with nobody else aboard, the note of a host on a computer SHALL
 - **THEN** the note reads "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión." and "Empezar viaje" still starts the run
 
 ### Requirement: A host who has not opened yet
-When nobody answers at the game this copy was in when its host left, the join screen SHALL say that the host has not opened it yet and to press "Conectar" again once they do, instead of the advice for an address nobody answers at. An answer (another version, a full game) is told as it is.
+When nobody answers at the game this copy was in when its host left, the join screen SHALL say that the host does not answer, to press "Conectar" again at once if the game is still open (a line that dropped, and a body that waits), and to wait for them if it closed, instead of the advice for an address nobody answers at. For an address outside this house it SHALL add that a game opened again needs "Abrir por internet" pressed again. For a house's address while this device is on no network like it, it SHALL add to check the network first, because it has to be the host's. An answer (another version, a full game) is told as it is.
 
 #### Scenario: Back too soon
 - **GIVEN** a friend whose host closed the game
 - **WHEN** they press "Volver a entrar" before the host hosts again
-- **THEN** the join screen reads "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
+- **THEN** the join screen reads "El anfitrión no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
+
+#### Scenario: On another network
+- **GIVEN** a friend who was playing at 192.168.0.20 and whose device is now on no network like it
+- **WHEN** they press "Volver a entrar" and nobody answers
+- **THEN** the line ends "Antes mira tu red: tiene que ser la misma que la del anfitrión."

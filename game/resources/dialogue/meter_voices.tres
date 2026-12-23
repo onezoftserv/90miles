@@ -1031,8 +1031,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_25_1"), SubRe
 script = ExtResource("3_dl")
 id = &"swim_first_1"
 speaker_id = &"player"
-text_es = "Nadar cansa. Aquí afuera no hay dónde coger aire."
-text_en = "Swimming tires you. Out here there's nowhere to catch your breath."
+text_es = "Nadar cansa. Si me falta el aire, floto y lo cojo."
+text_en = "Swimming tires you. Short of breath, I'll float and get it back."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_swim_first_2"]
@@ -1047,8 +1047,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"swim_first_3"
 speaker_id = &"player"
-text_es = "Nadar es gratis, pero el cuerpo lo cobra. Aquí no hay dónde descansar."
-text_en = "Swimming's free, but my body sends the bill. There's nowhere to rest out here."
+text_es = "Nadar es gratis, pero el cuerpo lo cobra, y brazá por brazá."
+text_en = "Swimming's free, but my body sends the bill, stroke by stroke."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_swim_first_4"]
@@ -1239,8 +1239,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_6"
 speaker_id = &"player"
-text_es = "El sol me puso el cuño en la espalda. Sábila, o me dura hasta mañana."
-text_en = "The sun put its rubber stamp on my back. Aloe, or it's there till tomorrow."
+text_es = "Esta quemadura vino con cuño y to'. Sábila, o sombra hasta que se me quite."
+text_en = "This burn came stamped and official. Aloe, or shade until it wears off."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt"]
@@ -1621,8 +1621,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_5"
 speaker_id = &"player"
-text_es = "Ni un techo, ni una nube, ni un abanico. Pues al agua, que pa' eso hay tanta."
-text_en = "No roof, no cloud, not even a fan. Into the water, then. There's plenty of it."
+text_es = "Ni un techo, ni una sombrilla, ni un abanico. Pues al agua, que pa' eso hay tanta."
+text_en = "No roof, no beach umbrella, not even a fan. Into the water, then. There's plenty of it."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_50_no_shade"]
@@ -1683,8 +1683,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_no_shade_2"
 speaker_id = &"player"
-text_es = "El sol me dio dos manos de rojo, y aquí ni un techo. Al agua."
-text_en = "The sun gave me two coats of red, and there's not one roof here. Into the water."
+text_es = "Me dieron dos manos de rojo, y aquí ni un techo. Al agua."
+text_en = "I got two coats of red, and there's not one roof here. Into the water."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_no_shade_3"]
@@ -1781,7 +1781,7 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_by_palm_2"
 speaker_id = &"player"
-text_es = "La mata y yo al sol, como dos bobos: sombra no da. Un techo, o pa'l agua."
+text_es = "La mata y yo al sol, ¡qué bobería! Sombra no da. Un techo, o pa'l agua."
 text_en = "The palm and me in the sun, like two fools: it gives no shade. A roof, or into the water."
 emotion = 4
 

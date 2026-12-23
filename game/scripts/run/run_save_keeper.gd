@@ -307,6 +307,10 @@ func _shared_cost() -> Dictionary:
 	for id: StringName in file.tuning.kept_flags:
 		if travel.session.run_record.has_flag(id):
 			kept_flags[id] = true
+	# cada-tabla-su-aleta: a car that broke is at the bottom, also while its riders still swim.
+	for crossing: Crossing in Crossing.under_way(travel.session):
+		if crossing.integrity.broken and crossing.route != null and not crossing.route.sunk_flag.is_empty():
+			kept_flags[crossing.route.sunk_flag] = true
 	var pressure: SquallPressure = travel.session.sky.weather.pressure
 	var storm := HurricaneKeeper.of(travel.session)
 	var recuerdos := RecuerdosKeeper.of(travel.session)
