@@ -35,6 +35,7 @@ shore_tiles = Vector2i(2, 10)
 anchor_terrain = Array[int]([3, 4, 7, 6])
 landmark_id = &"parada"
 shade_tiles = 1
+inside = Array[Rect2i]([Rect2i(-2, -2, 5, 3)])
 sign_es = "«PARADA OFICIAL. RUTA 90. FRECUENCIA: SEGÚN COMBUSTIBLE.» Debajo, a lápiz: «Llevo dos horas aquí». Y con otra letra: «Yo, desde el 94»."
 sign_en = "\"OFFICIAL STOP. ROUTE 90. FREQUENCY: SUBJECT TO FUEL.\" Below it, in pencil: \"Two hours I've been here.\" And in another hand: \"Me, since '94.\""
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cloth"), SubResource("Resource_water"), SubResource("Resource_grass")])

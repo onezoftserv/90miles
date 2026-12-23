@@ -14,3 +14,4 @@ turn_tiles = 7.0
 wrap_px = 112.0
 hint_thirst = 50.0
 hint_fire_tiles = 3.0
+palm_tiles = 2.5

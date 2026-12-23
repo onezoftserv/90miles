@@ -696,6 +696,10 @@ func _step_peer(peer: int, delta: float) -> void:
 	if body.meters.thirst <= 0.0:
 		wake_for(peer, Note.THIRST)
 		return
+	# bajo-techo: the sea came in where they lay (the tide, or the surge, that leaves them out in the wind).
+	if TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
+		wake_for(peer, Note.WAIT_STORM if _blowing() else Note.WET)
+		return
 	if _states[peer] == State.SIESTA:
 		var next: State = kind_for(body)
 		if next == State.WAIT:

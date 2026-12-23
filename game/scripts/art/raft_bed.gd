@@ -74,6 +74,16 @@ static func under(terrain: TerrainQuery, cell: Vector2i) -> Array[Vector2i]:
 	return cells(cell, way, drop(terrain, cell, way))
 
 
+## primero-el-remiendo: how far the spot `at` of `terrain` (its own pixels) is from the raft drawn for a site at
+## `cell`: 0 on any of the cells it covers, the deck's far side and its far end like the site's own.
+static func distance_to(terrain: TerrainQuery, cell: Vector2i, at: Vector2) -> float:
+	var bed: Array[Vector2i] = under(terrain, cell)
+	if bed.is_empty():
+		return INF
+	var whole: Rect2i = Rect2i(bed[0], Vector2i.ONE).merge(Rect2i(bed[bed.size() - 1], Vector2i.ONE))
+	return at.distance_to(at.clamp(Vector2(whole.position * IslandLayout.TILE), Vector2(whole.end * IslandLayout.TILE)))
+
+
 ## The ground as the island was built, whatever the tide has made of `terrain` since.
 static func built(terrain: TerrainQuery) -> TerrainQuery:
 	var grid := terrain as GridTerrain

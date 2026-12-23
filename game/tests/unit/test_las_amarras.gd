@@ -129,8 +129,8 @@ func test_the_prompt_warns_under_50_and_refuses_under_30() -> void:
 	var words := HudText.load_default()
 	var warning: String = words.line(&"raft_warning", "es")
 	var refusal: String = CrossingText.pick(CrossingText.standard().raft_refused, "es")
-	assert_eq(refusal, "La balsa no aguanta otro viaje: remiéndala por el lao de tierra.")
-	assert_eq(CrossingText.pick(CrossingText.standard().raft_refused, "en"), "The raft won't take another trip: mend it from the land side.")
+	assert_eq(refusal, "La balsa no aguanta otro viaje: primero el remiendo.")
+	assert_eq(CrossingText.pick(CrossingText.standard().raft_refused, "en"), "The raft won't take another trip: mend it first.")
 	raft.integrity = 50.0
 	var lines: PackedStringArray = InteractPrompt.raft_lines(raft, words, "es")
 	assert_false(lines.has(warning), "50 does not warn")

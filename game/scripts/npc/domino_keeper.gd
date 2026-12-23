@@ -106,9 +106,15 @@ func _place() -> void:
 		return
 	var built: IslandLayout = keeper.travel.island.built
 	var seed_value: int = hash(Vector2i(keeper.travel.run_seed(), index))
-	var cells: Array[Vector2i] = spots(built, table, seed_value, keeper.cells_taken() + keeper.ways_take())
+	var kept: Array[Vector2i] = keeper.cells_drawn() + keeper.ways_take()
+	var cells: Array[Vector2i] = spots(built, table, seed_value, kept)
 	if cells.is_empty():
 		return
+	# con-quien-hablas: the box and its clue where the seed always put them, unless somebody stepped there.
+	kept.append_array(cells)
+	for at: int in cells.size():
+		cells[at] = NpcPlacement.off_people(built, cells[at], keeper.cells_taken(), kept)
+		kept.append(cells[at])
 	var code: PackedInt32Array = DominoCode.roll(seed_value, table.dials)
 	_codes[index] = code
 	var pick: int = absi(seed_value) % maxi(table.clues_es.size(), 1)
@@ -186,6 +192,16 @@ func _show_placed() -> void:
 	note.look = CLUE_LOOK
 	session().add_child(note)
 	placed.emit(index)
+
+
+## Host, con-quien-hablas: the cells of the box and its clue on the island the host is on, where no camp is
+## pitched.
+func cells_stood() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for stood: Node2D in [box(), clue()]:
+		if stood != null:
+			cells.append(CreatureNav.cell_of(stood.position))
+	return cells
 
 
 func tell_joiner(peer_id: int) -> void:

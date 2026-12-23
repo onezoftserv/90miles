@@ -121,19 +121,51 @@ func _place() -> void:
 	# Another island under the same number starts its own reading.
 	_progress.erase(index)
 	var seed_value: int = hash(Vector2i(keeper.travel.run_seed(), index))
-	var picked: Dictionary = spots(keeper.travel.island.built, table, seed_value, _occupied())
+	var occupied: Array[Vector2i] = _occupied()
+	var picked: Dictionary = spots(keeper.travel.island.built, table, seed_value, occupied)
 	if picked.is_empty():
 		return
+	_off_people(picked, occupied)
 	var cells := PackedVector2Array()
 	for cell: Vector2i in picked["cells"]:
 		cells.append(IslandLayout.cell_center(cell))
 	place.rpc(index, cells, picked["rows"], picked["order"], IslandLayout.cell_center(picked["hint"]), IslandLayout.cell_center(picked["cache"]), false, false, keeper.travel.history.current_id())
 
 
+# Host, con-quien-hablas: what the seed `picked` stays where it always was, less what somebody stepped onto,
+# which goes to the nearest cell free of the rest.
+func _off_people(picked: Dictionary, occupied: Array[Vector2i]) -> void:
+	var built: IslandLayout = keeper.travel.island.built
+	var slots: Array[Vector2i] = picked["cells"]
+	var held: Array[Vector2i] = occupied + slots
+	held.append(picked["hint"])
+	held.append(picked["cache"])
+	for at: int in slots.size():
+		slots[at] = NpcPlacement.off_people(built, slots[at], keeper.cells_taken(), held)
+		held.append(slots[at])
+	for key: String in ["hint", "cache"]:
+		picked[key] = NpcPlacement.off_people(built, picked[key], keeper.cells_taken(), held)
+		held.append(picked[key])
+
+
+## Host, con-quien-hablas: the cells of the slogans, their note and what they lead to on the island the host is
+## on, where no camp is pitched.
+func cells_stood() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var index: int = keeper.travel.history.current_index()
+	if not _placements.has(index) or not keeper.stands_here(index, _placements[index]["layout"]):
+		return cells
+	for at: Vector2 in _placements[index]["cells"] as PackedVector2Array:
+		cells.append(CreatureNav.cell_of(at))
+	for key: String in ["hint", "cache"]:
+		cells.append(CreatureNav.cell_of(_placements[index][key]))
+	return cells
+
+
 # Host: the cells other things of the people changes stand on (NPCs, the domino box and clue,
 # the island's own buried caches, and what else the button is wanted for: NpcKeeper.ways_take).
 func _occupied() -> Array[Vector2i]:
-	var cells: Array[Vector2i] = keeper.cells_taken()
+	var cells: Array[Vector2i] = keeper.cells_drawn()
 	for path: NodePath in [NodePath(DominoKeeper.BOX_NAME), NodePath(DominoKeeper.CLUE_NAME)]:
 		var stood := session().get_node_or_null(path) as Node2D
 		if stood != null:

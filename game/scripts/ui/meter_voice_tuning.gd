@@ -26,3 +26,5 @@ extends Resource
 @export var hint_thirst: float = 50.0
 ## How near a lit fire, in tiles, the pot's line is said.
 @export var hint_fire_tiles: float = 3.0
+## bajo-techo (ui-shell "A palm is no roof"): how near a palm, in tiles, a hot player speaks of its shade.
+@export var palm_tiles: float = 2.5

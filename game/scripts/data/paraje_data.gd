@@ -69,6 +69,9 @@ enum Coast {
 @export var trail_id: StringName = &""
 ## Cells round the anchor that are shaded (a roof to rest under): Chebyshev radius, -1 for none.
 @export var shade_tiles: int = -1
+## bajo-techo: as PoiData.inside, for a landmark that is a building (the bus stop); none for a tarp, which people
+## stand behind and not inside.
+@export var inside: Array[Rect2i] = []
 ## Tide pools laid in the shallows beside the paraje (min, max).
 @export var tide_pools: Vector2i = Vector2i.ZERO
 

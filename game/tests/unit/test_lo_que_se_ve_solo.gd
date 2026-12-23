@@ -48,6 +48,8 @@ func _picked() -> Interactable:
 	return InteractionPicker.pick(body.global_position, nearby, body)
 
 
+# bajo-techo: it was one row and the rain got in; the picture grew, so it is every row it hides and dry
+# (test_bajo_techo.gd holds them to the drawing).
 func test_solo_the_ground_the_huts_roof_hides_is_shade() -> void:
 	for path: String in LAYOUTS:
 		var built := IslandLayout.build(load(path) as IslandLayoutData)
@@ -58,12 +60,15 @@ func test_solo_the_ground_the_huts_roof_hides_is_shade() -> void:
 		for cell: Vector2i in built.shelter_cells:
 			if cell.y != top:
 				continue
-			var back := Vector2i(cell.x, top - 1)
-			behind += 1
-			assert_true(built.terrain.is_shaded(back), "%s: %s is under the roof's back" % [path, back])
-			assert_false(built.terrain.is_roofed(back), "the rain gets in")
-			assert_false(built.hut_cells.has(back), "and it is no cell of the hut")
-			assert_false(built.terrain.is_shaded(back + Vector2i.UP), "one row and no more")
+			for up: int in range(1, IslandLayout.HOUSE_ROWS + 1):
+				var back := Vector2i(cell.x, top - up)
+				if TerrainQuery.is_water(built.terrain.terrain_at(back)):
+					continue
+				behind += 1
+				assert_true(built.terrain.is_shaded(back), "%s: %s is under the roof's back" % [path, back])
+				assert_true(built.terrain.is_indoors(back), "and dry")
+				assert_false(built.terrain.is_roofed(back), "but no cell of the roof")
+				assert_false(built.hut_cells.has(back), "nor of the hut")
 		assert_gt(behind, 1, path)
 
 
@@ -74,7 +79,7 @@ func test_solo_the_midday_sun_does_not_heat_who_stands_there() -> void:
 	sky.midday = true
 	sky.heat_factor = 1.0
 	var grid := session.terrain as GridTerrain
-	var back: Vector2i = grid.structure_shade.keys()[0]
+	var back: Vector2i = grid.indoors.keys()[0]
 	body.global_position = IslandLayout.cell_center(back)
 	body.meters.heat = 40.0
 	for _step: int in 50:
@@ -85,13 +90,14 @@ func test_solo_the_midday_sun_does_not_heat_who_stands_there() -> void:
 func test_solo_the_rafts_site_answers_from_either_end() -> void:
 	_run()
 	var site := session.get_node(Objective.RAFT_SITE_NAME) as BuildSite
-	var far: Vector2 = site.reach_span(site.interactable)
+	var far: Vector2 = Raft.length_from(session.terrain, Vector2i((site.position / TILE).floor()))
 	assert_almost_eq(absf(far.x), Raft.FAR_END_PX, 0.001, "the sandbar's raft leans on its land side")
 	body.global_position = site.global_position + far + Vector2(0.0, TILE)
 	assert_same(_picked(), site.interactable, "beside its far end")
-	var past: Vector2 = site.global_position + far + Vector2(signf(far.x) * 1.5 * TILE, 0.0)
+	# Re-pinned 2026-12-23 (primero-el-remiendo): from the picture, six tiles along the row, not a line of three.
+	var past: Vector2 = site.global_position + Vector2(signf(far.x) * (RaftBed.COLUMNS + 1) * TILE, 0.0)
 	assert_almost_eq(site.interactable.distance_from(past), InteractionPicker.REACH_PX, 0.001, "a hand past its far end, and no more")
-	assert_almost_eq(site.interactable.distance_from(site.global_position - far), Raft.FAR_END_PX, 0.001, "on the water side it is its own cell that counts")
+	assert_almost_eq(site.interactable.distance_from(site.global_position - far), Raft.FAR_END_PX - TILE / 2.0, 0.001, "on the water side its own cell is where it ends")
 	body.global_position = site.global_position + far + Vector2(0.0, TILE)
 	body.inventory.add(&"inner_tube", 2)
 	body.inventory.add(&"rope", 1)
