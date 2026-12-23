@@ -52,7 +52,7 @@ const WALK_MAX_PX: float = 32.0
 ## la-primera-pagina: nor under a sign's note, wherever it lies: one paper at a time.
 var held: bool = false
 
-# Pages waiting: {header, body, hold_s, low, stays}.
+# Pages waiting: {header, body, hold_s, low, stays, worded, headed}.
 var _queue: Array[Dictionary] = []
 var _showing: bool = false
 var _left_s: float = 0.0
@@ -68,6 +68,8 @@ var _opening: bool = true
 var _origin: Vector2 = UNDER_ROWS
 # con-el-mando-en-la-mano: what writes the page on show again, and the device it was last written for.
 var _worded: Callable = Callable()
+# ultima-vuelta: and what writes its header again.
+var _headed: Callable = Callable()
 var _worded_for: InputLabels.Device = InputLabels.Device.KEYBOARD
 # lo-justo: the card's left edge, which follows its width.
 var _left: float = UNDER_ROWS.x
@@ -88,11 +90,12 @@ func _ready() -> void:
 ## Shows `body` under `header` for its reading time (or `hold_s` when given), after any page
 ## already showing or waiting. `low` puts it at the foot of the screen, as at sea. `stays`: no press
 ## puts it away before that time. `worded`: writes the body again, for a page that names keys: it follows the
-## player from the keyboard to the gamepad and back (con-el-mando-en-la-mano).
-func show_page(header: String, body: String, hold_s: float = -1.0, low: bool = false, stays: bool = false, worded: Callable = Callable()) -> void:
+## player from the keyboard to the gamepad and back (con-el-mando-en-la-mano). ultima-vuelta: and to the language they
+## choose, with `headed` for the header.
+func show_page(header: String, body: String, hold_s: float = -1.0, low: bool = false, stays: bool = false, worded: Callable = Callable(), headed: Callable = Callable()) -> void:
 	if body.is_empty():
 		return
-	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body), "low": low, "stays": stays, "worded": worded})
+	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body), "low": low, "stays": stays, "worded": worded, "headed": headed})
 	if not _showing:
 		_next()
 
@@ -131,6 +134,13 @@ func card_rect() -> Rect2:
 func dismiss() -> void:
 	if _showing:
 		_next()
+
+
+## ultima-vuelta: the player changed the language in the pause menu (RunHud.say_again): the page on show is written
+## in the new one, and those waiting will be.
+func say_again() -> void:
+	if _showing:
+		_lay_out(_header_now(header_label.text), _words_now(_body))
 
 
 ## Every page leaves: the one on show and those waiting (the run ended).
@@ -215,24 +225,30 @@ func _next(farewell: bool = true) -> void:
 	_stays = page["stays"]
 	_shown_s = 0.0
 	_worded = page["worded"]
+	_headed = page["headed"]
+	var header: String = _header_now(page["header"])
 	var body: String = _words_now(page["body"])
-	_lay_out(page["header"], body)
+	_lay_out(header, body)
 	_step_down()
 	if origin() != _origin:
-		_lay_out(page["header"], body)
+		_lay_out(header, body)
 	held = _is_held()
 	visible = not held
 	if turned:
 		HudPop.play(self, HudPop.POP, Vector2.RIGHT)
 	else:
 		_come_or_go(true)
-	page_shown.emit(page["header"], body)
+	page_shown.emit(header, body)
 
 
-# The page's words for the device in use now; `written` for a page that names no key.
+# The page's words for the device in use now, in the language of now; `written` for a page nobody writes again.
 func _words_now(written: String) -> String:
 	_worded_for = InputLabels.current
 	return _worded.call() as String if _worded.is_valid() else written
+
+
+func _header_now(written: String) -> String:
+	return _headed.call() as String if _headed.is_valid() else written
 
 
 # dicho-a-tiempo: a page never covers what the player is saying: it goes to the foot of the screen the

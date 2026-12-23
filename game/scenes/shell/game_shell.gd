@@ -65,6 +65,8 @@ const PUT_AWAY_S: float = 3.0
 ## de-una-pantalla-a-otra: what works a button or moves the focus, so nothing of it reaches a screen in the dark.
 const MENU_ACTIONS: Array[StringName] = [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left",
 	&"ui_right", &"ui_focus_next", &"ui_focus_prev"]
+## ultima-vuelta: how often the picture's fit to the window is looked at.
+const FIT_EVERY_S: float = 0.5
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -233,6 +235,7 @@ func _ready() -> void:
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
+	_look_at_the_fit()
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
 	menu_sounds.own_look = _own_look
@@ -339,6 +342,36 @@ func _screen_is_small() -> bool:
 # How much of the window's title bar stands over the picture.
 func _title_bar_px() -> int:
 	return maxi(0, DisplayServer.window_get_position().y - DisplayServer.window_get_position_with_decorations().y)
+
+
+# ultima-vuelta: on a busy computer the last change of size as the whole screen opens can be lost between the
+# system and the engine (seen on Linux, one start in ten): the picture stayed as small as the window was a moment
+# before, with black all round it, until the player switched the window by hand.
+# Looked at in a pause too: the whole screen can be switched on from the pause menu.
+func _look_at_the_fit() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var look := Timer.new()
+	look.name = "FitLook"
+	look.process_mode = Node.PROCESS_MODE_ALWAYS
+	look.ignore_time_scale = true
+	look.wait_time = FIT_EVERY_S
+	look.autostart = true
+	look.timeout.connect(_fit_the_picture)
+	add_child(look)
+
+
+func _fit_the_picture() -> void:
+	if framed:
+		return
+	var real: Vector2i = DisplayServer.window_get_size()
+	var fitted: Vector2i = get_window().size
+	if DisplayFit.is_misfit(fitted, real):
+		RunTrail.say_refitted(fitted, real)
+		get_window().size = real
+		# The engine forgets the least size as it takes a new one (el-mando-entero, apply_display).
+		if not settings.fullscreen:
+			DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
 
 
 # What of the settings sizes the window: fullscreen and the scale.
@@ -604,6 +637,8 @@ func apply_language() -> void:
 	Habla.set_locale(settings.language)
 	if is_instance_valid(session):
 		session.locale = Habla.locale
+	if hud != null:
+		hud.say_again()
 
 
 ## las-teclas-tuyas: the player's own keys and buttons, in the input map; a run's strip names them at

@@ -131,7 +131,7 @@ func test_a_dead_player_watches_a_rider_at_sea_and_on_the_next_island() -> void:
 	assert_false(papo.left_island, "a rider at sea is still playing")
 	assert_true(papo.camera.enabled, "Papo's camera shows Yuni's view")
 	_assert_limits(papo.camera, crossing.sea_rect(), "the view keeps to the crossing's sea")
-	assert_eq(yuni_hud.watching_label.text, "Mirando a: Papo  [A] [D] Cambiar")
+	assert_eq(yuni_hud.watching_label.text, "Mirando a: Papo", "de-a-dos: with nobody else to watch, no keys")
 	crossing._finish()
 	var landed := func() -> bool: return _travel(host).island.layout.id == COAST and not papo.left_island
 	assert_true(await wait_until(landed, TIMEOUT_S), "with Yuni dead the coast cay loads and Papo lands")

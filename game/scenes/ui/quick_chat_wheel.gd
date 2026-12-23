@@ -95,6 +95,11 @@ func rebuild() -> void:
 	_highlight()
 
 
+## ultima-vuelta: the player changed the language in the pause menu (RunHud.say_again).
+func say_again() -> void:
+	rebuild()
+
+
 func _chip(words: String) -> PanelContainer:
 	var chip := PanelContainer.new()
 	chip.theme_type_variation = CHIP

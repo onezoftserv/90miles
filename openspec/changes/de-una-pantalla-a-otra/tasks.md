@@ -13,4 +13,4 @@
 - [x] 11. `LeafTurn`: the libreta's leaf and the sides of Recuerdos turn
 - [x] 12. Watched in the running game, before and after: start, death, summary, home, a landing and its totals, La captura, five endings
 - [x] 13. A third reading, by somebody who had not written it: a phone turns its pages too and its buttons come up with the picture, the boss's bar goes as the dark closes, the summary takes no press nobody could see, a cross counts from its foot among the bodies, and one that stood before you came is not planted again; tests in `test_de_una_pantalla_a_otra_solo.gd` and `test_un_momentico.gd`
-- [x] 14. What the film of real play and a fourth reader found: `NightDarkness.settle`; a direction pressed in the dark moves no focus; the coast's lamps burn steady; "No skipping the summary" says what `siempre-a-la-vista` says
+- [x] 14. What the film of real play and a fourth reader found: `NightDarkness.settle` behind a fade; a direction pressed in the dark moves no focus; the coast's lamps burn steady; "No skipping the summary" says what `siempre-a-la-vista` says

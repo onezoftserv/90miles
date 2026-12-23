@@ -34,6 +34,22 @@ class PaintedPictures(unittest.TestCase):
                 with self.subTest(name):
                     self.assertEqual(png.read_png(FIXES / f"{name}.png"), rafts.row_of(made))
 
+    def test_the_plan_in_the_sand_is_tracked_and_keeps_inside_the_line(self):
+        plan = rafts.row_of(rafts.GROUND["terrain/raft_plan"])
+        self.assertEqual(png.read_png(FIXES / "terrain/raft_plan.png"), plan)
+        fence = rafts.site_marked()
+        for y in range(plan.height):
+            for x in range(plan.width):
+                if plan.alpha(x, y):
+                    self.assertFalse(fence.alpha(x, y), f"({x}, {y}) is under the line")
+                    self.assertTrue(any(fence.alpha(at, y) for at in range(x)) and any(fence.alpha(at, y) for at in range(x + 1, 96)))
+
+    def test_the_game_lays_each_thing_where_the_plan_draws_it(self):
+        text = (pathlib.Path(rafts.HERE).parents[1] / "game/assets/art/structures/structure_art.tres").read_text(encoding="utf-8")
+        for item, places in (("inner_tube", rafts.SITE_TUBES), ("driftwood", rafts.SITE_WOOD), ("rope", rafts.SITE_ROPES)):
+            numbers = ", ".join(str(number) for place in places for number in place)
+            self.assertIn(f'&"{item}": PackedVector2Array({numbers})', text, item)
+
     def test_a_second_run_writes_the_same_bytes(self):
         with tempfile.TemporaryDirectory() as folder:
             for painter in PAINTERS:

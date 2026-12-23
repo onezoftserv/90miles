@@ -64,6 +64,16 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 ## A build site's stages (SITE_MARKED, SITE_MATERIALS, SITE_HALF_BUILT) by recipe id; any other
 ## site is the stake marker.
 @export var site_frames: Dictionary[StringName, SpriteFrames] = {}
+## ultima-vuelta: the raft drawn in the sand inside its site's line, and the sheet of what is put in it, a
+## row of frames of `site_piece_size` (RaftPieces).
+@export var site_plan: Texture2D
+@export var site_pieces: Texture2D
+@export var site_piece_size: Vector2i
+## Where each piece of an item lies, the middle of its frame, from the top left of the site's frame: the
+## first one put in at the first place. tools/art/rafts.py draws the plan at the same places.
+@export var site_places: Dictionary[StringName, PackedVector2Array] = {}
+## The first frame of each item in `site_pieces`, and how many it has: its pieces take them in turn.
+@export var site_piece_frames: Dictionary[StringName, Vector2i] = {}
 ## The drop shadow of each kind: a DropShadow.Size, or -1 for none.
 @export var shadows: Dictionary[StringName, int] = {}
 ## Where each kind's shadow is centred, from its origin.

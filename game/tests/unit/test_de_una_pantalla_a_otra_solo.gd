@@ -119,19 +119,17 @@ func test_the_first_page_clears_with_nobody_stepping_it() -> void:
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 
 
-func test_a_runs_first_morning_is_clear_and_a_night_gone_on_with_is_dark_at_once() -> void:
+func test_what_a_fade_covered_comes_up_as_dark_as_its_hour() -> void:
 	var shell := _shell()
 	var light := LightTuning.standard()
 	_start(shell)
 	var night := shell.tint.get_node(^"NightDarkness") as NightDarkness
 	night.set_process(false)
 	WeatherManager.stop()
-	for second: float in [0.0, 0.5, 2.0, 4.0, 8.0, light.open_s + 1.0]:
-		WeatherManager.sky.start_at(second)
-		night._process(0.5)
-		assert_eq(night.level, 0.0, "%s s into the first dawn it is day" % second)
-	var midnight: float = DayClock.PHASE_STARTS[DataEnums.DayPhase.NIGHT] + light.close_s + 5.0
-	WeatherManager.sky.start_at(midnight)
+	WeatherManager.sky.start_at(DayClock.PHASE_STARTS[DataEnums.DayPhase.DAY] + 30.0)
+	night._process(0.1)
+	assert_eq(night.level, 0.0, "by day it is clear")
+	WeatherManager.sky.start_at(DayClock.PHASE_STARTS[DataEnums.DayPhase.NIGHT] + light.close_s + 5.0)
 	night._process(0.1)
 	assert_between(night.level, 0.001, light.darkness * 0.1, "a night that comes down in plain sight takes its time")
 	shell.tint.snap()

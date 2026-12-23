@@ -90,6 +90,28 @@ func test_what_is_not_a_moments_lead_is_the_hosts_to_say() -> void:
 	assert_eq(skies[1].weather.current.id, &"squall", "and any other weather comes as it always did")
 
 
+func test_nobody_forecasts_the_rain_that_is_falling() -> void:
+	var host := WorldSky.from_catalog(GameState.content)
+	var own := WorldSky.from_catalog(GameState.content)
+	for sky: WorldSky in [host, own] as Array[WorldSky]:
+		sky.weather.rolls_enabled = false
+		sky.start_at(100.0)
+	host.weather.warn_weather(&"squall")
+	host.advance(host.weather.pending_in_s - 2.0)
+	host.weather.apply_forecast(true)
+	assert_true(own.apply_state(host.to_state()))
+	assert_true(own.weather.forecast)
+	own.advance(3.0)
+	assert_eq(own.weather.current.id, &"squall")
+	assert_false(own.weather.forecast, "it is here")
+	var told: Array[int] = [0]
+	own.weather.weather_forecast.connect(func(_id: StringName) -> void: told[0] += 1)
+	assert_true(own.apply_state(host.to_state()))
+	assert_eq(own.weather.current.id, &"squall")
+	assert_false(own.weather.forecast, "the host, a second behind, still forecasts it")
+	assert_eq(told[0], 0)
+
+
 func test_no_second_dawn() -> void:
 	var host := WorldSky.from_catalog(GameState.content)
 	var own := WorldSky.from_catalog(GameState.content)

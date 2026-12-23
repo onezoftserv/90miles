@@ -67,6 +67,23 @@ func test_solo_first_run_shows_how_to_play_after_the_promise() -> void:
 	assert_false(get_tree().paused, "nothing pauses")
 
 
+# ultima-vuelta: whoever opens the game in the wrong language changes it on these two pages: the one on show and the
+# one that waits are in the new one.
+func test_solo_the_first_pages_follow_the_language() -> void:
+	var shell := _shell()
+	var keeper := LibretaKeeper.of(shell.session)
+	var promise: Dictionary = keeper.book().promise_entry()
+	assert_eq(keeper.card.text_shown(), Libreta.text(promise, "es"))
+	shell.settings.language = "en"
+	shell.apply_language()
+	assert_eq(keeper.card.header_shown(), "Day 1 · Mile 0")
+	assert_eq(keeper.card.text_shown(), Libreta.text(promise, "en"))
+	keeper.card.dismiss()
+	assert_eq(keeper.card.header_shown(), "How to play")
+	assert_string_contains(keeper.card.text_shown(), "walk")
+	Habla.set_locale("es")
+
+
 func test_solo_a_third_run_goes_straight_to_play() -> void:
 	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
 	perfil.runs = LibretaKeeper.HOW_TO_PLAY_RUNS

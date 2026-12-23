@@ -46,9 +46,9 @@ func test_one_player_sleeps_by_their_fire() -> void:
 
 
 func test_what_stands_by_them() -> void:
-	_rest(1, By.PALM)
+	_rest(1, By.ROOF)
 	assert_eq(_people().size(), 2)
-	assert_eq((_people()[0] as Sprite2D).texture, RestPicture.PALM_ART)
+	assert_eq((_people()[0].get_child(0) as Sprite2D).texture, RestPicture.ROOF_ART, "a roof, which gives the shade a siesta asks for")
 	_rest(3, By.BED)
 	assert_eq(_people().size(), 1, "the bed holds them under its net")
 	assert_eq((_people()[0] as AnimatedSprite2D).animation, Bed.LOOK_SLEPT)

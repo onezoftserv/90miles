@@ -82,7 +82,7 @@ func test_a_client_watches_the_host() -> void:
 	var host_hud := _hud(host)
 	var papo_hud := _hud(client)
 	host.body(papo_id).meters.dead = true
-	await _assert_line(papo_hud, "Mirando a: Yuni" + KEYS, "Papo's line")
+	await _assert_line(papo_hud, "Mirando a: Yuni", "Papo's line")
 	assert_same(papo_hud.spectate.watched(), client.body(CoopSession.HOST_ID), "Papo's view follows Yuni's body")
 	assert_true(client.body(CoopSession.HOST_ID).camera.enabled, "Yuni's camera on Papo's peer is on")
 	assert_false(client.body(papo_id).camera.enabled, "Papo's own camera is off")
@@ -102,7 +102,7 @@ func test_the_host_watches_a_client() -> void:
 	var papo_id: int = net.peer_id(client)
 	var host_hud := _hud(host)
 	host.body(CoopSession.HOST_ID).meters.dead = true
-	await _assert_line(host_hud, "Mirando a: Papo" + KEYS, "Yuni's line")
+	await _assert_line(host_hud, "Mirando a: Papo", "Yuni's line")
 	assert_same(host_hud.spectate.watched(), host.body(papo_id))
 	assert_true(host.body(papo_id).camera.enabled)
 	assert_false(host.body(CoopSession.HOST_ID).camera.enabled)
@@ -117,7 +117,7 @@ func test_the_dead_still_speak() -> void:
 	var papo_id: int = net.peer_id(client)
 	var papo_hud := _hud(client)
 	host.body(papo_id).meters.dead = true
-	await _assert_line(papo_hud, "Mirando a: Yuni" + KEYS, "Papo watches")
+	await _assert_line(papo_hud, "Mirando a: Yuni", "Papo watches")
 	var heard: Array[int] = []
 	host.quick_chat_shown.connect(func(peer_id: int, _slot: int) -> void: heard.append(peer_id))
 	client.say(0)
@@ -196,12 +196,12 @@ func test_a_disconnected_teammate_left_alone_is_marked_until_back() -> void:
 	assert_true(await wait_until(func() -> bool: return host.is_dropped(papo_id), TIMEOUT_S))
 	host.body(CoopSession.HOST_ID).meters.dead = true
 	host.body(net.peer_id(dayana)).meters.dead = true
-	await _assert_line(dayana_hud, "Mirando a: Papo (desconectado)" + KEYS, "only the disconnected Papo is left")
+	await _assert_line(dayana_hud, "Mirando a: Papo (desconectado)", "only the disconnected Papo is left")
 	var back := await net.join(_as(papo, "Papo"))
 	assert_not_null(back)
 	if back == null:
 		return
-	await _assert_line(dayana_hud, "Mirando a: Papo" + KEYS, "the mark goes when Papo is back")
+	await _assert_line(dayana_hud, "Mirando a: Papo", "the mark goes when Papo is back")
 
 
 func _key(keycode: Key) -> InputEventKey:

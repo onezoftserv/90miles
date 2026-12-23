@@ -36,6 +36,15 @@ func test_the_wheel_shows_the_phrase_file_text() -> void:
 	var wheel := _wheel()
 	for slot: int in QuickChatPhrases.SLOTS:
 		assert_eq(wheel.slot_label(slot).text, wheel.phrases.text(slot))
+	# ultima-vuelta: and in the language chosen in the middle of a run.
+	Habla.set_locale("en")
+	wheel.say_again()
+	var english: int = 0
+	for slot: int in QuickChatPhrases.SLOTS:
+		assert_eq(wheel.slot_label(slot).text, wheel.phrases.text(slot, "en"))
+		english += int(wheel.phrases.text(slot, "en") != wheel.phrases.text(slot, "es"))
+	assert_gt(english, 3)
+	Habla.set_locale("es")
 
 
 ## lo-justo: each phrase in a window of its own, none touching another, the disc or the hint, in both

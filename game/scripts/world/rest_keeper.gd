@@ -1164,7 +1164,7 @@ func _draw_sleepers(state: State) -> void:
 	elif state == State.SLEEP and _has_fire(body):
 		by = RestPicture.By.FIRE
 	elif state == State.SIESTA or (state == State.WAIT and not _blowing()):
-		by = RestPicture.By.PALM
+		by = RestPicture.By.ROOF
 	overlay.show_sleepers(who, by, body.climate.time_of_day_s if body.climate != null else -1.0)
 
 

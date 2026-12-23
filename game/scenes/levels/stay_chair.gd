@@ -16,6 +16,8 @@ const PROMPT: StringName = &"stay_here"
 const HOST_ID: int = CoopSession.HOST_ID
 const SAID: StringName = &"stay_said"
 const SAID_OTHER: StringName = &"stay_said_other"
+## de-a-dos: for whoever reads it as the last one who has not said it, as a friend is in a party of two.
+const SAID_LAST: StringName = &"stay_said_last"
 const TAKEN_BACK: StringName = &"stay_taken_back"
 const ART: Texture2D = preload("res://assets/art/endings/silla.png")
 const ART_FOOT_PX: float = 6.0
@@ -150,7 +152,7 @@ func receive_word(peer: int, stays: bool, left: int) -> void:
 
 
 ## The line this peer reads (Spanish, English): its own word waits for the others, a teammate's names
-## them, a word taken back says so to its own player alone.
+## them (and says so when only this peer's is missing), a word taken back says so to its own player alone.
 func line_for(peer: int, stays: bool, left: int) -> Array[String]:
 	var own: bool = peer == multiplayer.get_unique_id()
 	if not stays and not own:
@@ -160,7 +162,8 @@ func line_for(peer: int, stays: bool, left: int) -> Array[String]:
 	if own:
 		return [words.line(SAID, "es") % left, words.line(SAID, "en") % left]
 	var who: String = _session.player_name(peer)
-	return [words.line(SAID_OTHER, "es") % who, words.line(SAID_OTHER, "en") % who]
+	var line: StringName = SAID_LAST if left == 1 and _may_say(_session.body(multiplayer.get_unique_id())) and not said.has(multiplayer.get_unique_id()) else SAID_OTHER
+	return [words.line(line, "es") % who, words.line(line, "en") % who]
 
 
 func _say(peer: int, stays: bool, left: int) -> void:

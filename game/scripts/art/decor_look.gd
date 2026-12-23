@@ -29,6 +29,9 @@ extends Resource
 ## Where the piece is drawn from its usual place, in pixels, inside its own cell: the embers sit on
 ## their cell's north edge, clear of the palm crown that hangs over its south half.
 @export var offset: Vector2 = Vector2.ZERO
+## ultima-vuelta: how far behind its cell's middle an upright piece is sorted, in pixels; its picture stays where it is.
+## The rental shack's bench stands on the shack's own cell, and whoever works there stands before both.
+@export var depth: float = 0.0
 ## a-la-vista: the words of the board that lies beside it are on the thing itself and in its picture (the paper on
 ## a refrigerator's door, a scarecrow's cardboard): no board is drawn before it, and it is read where it stands.
 @export var carries_words: bool = false
@@ -53,6 +56,13 @@ func corner_on(cell: Vector2i) -> Vector2:
 	if upright:
 		return IslandLayout.cell_center(cell) + StructureArt.frame_offset(size) + offset
 	return Vector2(cell) * float(IslandLayout.TILE) + Vector2((float(IslandLayout.TILE) - size.x) / 2.0, float(IslandLayout.TILE) - size.y) + offset
+
+
+## ultima-vuelta: how wide its picture is, in pixels.
+func width_px() -> float:
+	if frames != null:
+		return frames.get_frame_texture(frames.get_animation_names()[0], 0).get_size().x
+	return texture.get_size().x if texture != null else 0.0
 
 
 ## Whether the look draws anything at all.

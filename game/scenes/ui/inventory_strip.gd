@@ -1049,6 +1049,17 @@ func _place_line() -> void:
 	_place(item_line, line_rect)
 
 
+## ultima-vuelta: the foot of the selected item's line, where a notice of two rows stands while a window is open.
+func item_line_foot() -> float:
+	return minf(item_line_panel.position.y + item_line_panel.size.y, strip_rect().position.y)
+
+
+## ultima-vuelta: the item's line waits while a notice stands over it.
+func hide_item_line(hidden: bool) -> void:
+	item_line.modulate.a = 0.0 if hidden else 1.0
+	item_line_panel.modulate.a = item_line.modulate.a
+
+
 func _place(control: Control, rect: Rect2) -> void:
 	control.position = rect.position
 	control.size = rect.size
