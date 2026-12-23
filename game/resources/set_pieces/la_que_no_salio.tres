@@ -32,6 +32,7 @@ label_en = "The sail: 1 tarp and 1 rope, to get there sooner"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_vela_tarp"), SubResource("Effect_vela_rope"), SubResource("Effect_cocos")])
 outcome_es = "Salió la vela y se vino abajo lo demás. Dicen que el dueño se enamoró en la parada de la guagua."
 outcome_en = "Out came the sail and down came the rest. They say the owner fell in love at the bus stop."
+outcome_sound_id = &"take_apart"
 
 [sub_resource type="Resource" id="Effect_clavos_nails"]
 script = ExtResource("3_effect")
@@ -60,6 +61,7 @@ label_en = "The nails and the lamp: 4 nails, 1 chismosa and 1 rope"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_clavos_nails"), SubResource("Effect_clavos_chismosa"), SubResource("Effect_clavos_rope"), SubResource("Effect_cocos")])
 outcome_es = "Cuatro clavos derechitos y la chismosa. Al dueño le salió la visa un día antes de zarpar, y todavía 'tá bravo."
 outcome_en = "Four straight nails and the chismosa. The owner's visa came through the day before leaving, and they're still mad about it."
+outcome_sound_id = &"take_apart"
 
 [sub_resource type="Resource" id="Effect_camaras_inner_tube"]
 script = ExtResource("3_effect")
@@ -83,6 +85,7 @@ label_en = "The tubes: 2 inner tubes and 2 ropes, to take hits"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_camaras_inner_tube"), SubResource("Effect_camaras_rope"), SubResource("Effect_cocos")])
 outcome_es = "Esas cámaras tienen aire del 94. El dueño fue a despedirse de la madre, y ella todavía no lo ha soltao."
 outcome_en = "That's 1994 air in those tubes. The owner went to say goodbye to his mother, and she hasn't let go yet."
+outcome_sound_id = &"take_apart"
 
 [resource]
 script = ExtResource("1_piece")

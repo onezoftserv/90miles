@@ -21,8 +21,10 @@ func _one_shot(id: StringName, owner: String) -> void:
 
 func test_the_tuning_loads_and_names_bank_one_shots() -> void:
 	assert_not_null(tuning)
+	# 2026-12-23, change con-el-corazon-en-la-boca: a boat bailed out, one tied down and one lost have a sound of their own.
 	for id: StringName in [tuning.default_hurt_id, tuning.swing_id, tuning.death_puff_id, tuning.boss_sting_id,
-			tuning.boss_rage_id, tuning.carrier_freed_id, tuning.carrier_fed_id, tuning.stove_lit_id]:
+			tuning.boss_rage_id, tuning.carrier_freed_id, tuning.carrier_fed_id, tuning.stove_lit_id,
+			tuning.repair_step_id, tuning.carrier_tied_id, tuning.washed_off_id]:
 		_one_shot(id, "tuning")
 	for route_id: StringName in tuning.sighting_sound_ids:
 		assert_not_null(GameState.content.get_entry(&"routes", route_id), "%s is a route" % route_id)

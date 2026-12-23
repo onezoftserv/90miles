@@ -251,6 +251,20 @@ class TrackedMixTest(unittest.TestCase):
     def test_a_small_speaker_loses_none(self):
         self.assertEqual(mix.lost_on_a_small_speaker(mix.load_mix(), mix.BANK.read_text(encoding="utf-8")), [])
 
+    def test_a_small_speaker_plays_every_beat_of_the_heart(self):
+        """con-el-corazon-en-la-boca: the heart of the HUD is a cue played under its own bank level, so the bank's check
+        says nothing of it. Each beat is at least what a world cue must be there, and the last ones what an alarm must."""
+        rule, entries = mix.load_mix(), mix.bank_entries(mix.BANK.read_text(encoding="utf-8"))
+        text = (mix.GAME / "resources" / "hurt_cue_tuning.tres").read_text(encoding="utf-8")
+        heart = entries[re.search(r'^heart_id = &"([^"]+)"', text, re.M).group(1)]
+        small = rule["small_speaker"]
+        full = heart["volume_db"] + mix.small_speaker_db(mix.GAME / heart["path"], rule["window_s"], small["highpass_hz"])
+        least = {tier: rule["tiers"][tier]["target_db"] - small["max_loss_db"] for tier in ("cue", "alarm")}
+        first, last = (float(x) for x in re.search(r"^heart_db = Vector2\((.+), (.+)\)", text, re.M).groups())
+        quiet = [float(re.search(rf"^{name} = (.+)$", text, re.M).group(1)) for name in ("heart_far_db", "heart_rest_db")]
+        self.assertGreaterEqual(full + min(quiet + [first]), least["cue"])
+        self.assertGreaterEqual(full + last, least["alarm"])
+
     def test_what_is_heard_all_the_time_does_not_tire(self):
         """The limit is 0.3 of a take's energy over 4 kHz, and the sharpest today is a swimming stroke, 0.29. Before
         que-no-canse five were over it: a page (0.73), a step in the brush (0.36 to 0.52, by take), a tick of
