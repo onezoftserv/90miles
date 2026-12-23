@@ -10,4 +10,5 @@
 ## 3. Checks
 
 - [x] 3.1 `test_entre_socios_solo.gd`: with one offline player the ropes and the tow; in one session with others the rest, and alone none of it.
-- [x] 3.2 Import twice, the Python tool suites, the related GUT scripts, smoke.
+- [x] 3.2 A second reading: the blow that breaks the raft, what was thrown as a pick-up or a broken tool, whoever watches the winner, the complaint before the bonk.
+- [x] 3.3 Import twice, the Python tool suites, the related GUT scripts, smoke.

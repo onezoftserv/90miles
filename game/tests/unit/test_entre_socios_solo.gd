@@ -166,6 +166,20 @@ func test_solo_the_blow_that_tight_ropes_take_is_heard_and_a_slack_one_is_not() 
 	assert_eq(ear.count(&"hit_big"), 2)
 
 
+func test_solo_the_blow_that_breaks_the_raft_is_no_joke() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [CrossingBeat.create(12.0, K.SQUALL)] as Array[RefCounted])
+	_at_sea(crossing)
+	_take(crossing, HOST, 0)
+	_ride(crossing, 10.0)
+	assert_eq(ear.count(&"rope_tight"), 1)
+	crossing.integrity.value = 5.0
+	_ride(crossing, 10.0)
+	assert_false(crossing.integrity.intact())
+	assert_eq(crossing.ropes.held, 1, "the rope did take its share")
+	assert_eq(ear.count(&"raft_break"), 1)
+	assert_eq(ear.count(&"ropes_held"), 0)
+
+
 func test_a_guests_rope_put_a_hair_back_is_not_made_fast_twice() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
 	_at_sea(crossing)
@@ -230,8 +244,9 @@ func test_a_throw_is_heard_where_it_leaves_and_where_it_lands() -> void:
 	session.body(HOST).inventory.add(&"coco", 2)
 	assert_eq(session.toss_for(HOST, 0, TITA), HandOver.Reason.OK)
 	assert_eq(ear.count(COMPANY.throw_id), 1)
+	_listen(0.2)
 	assert_eq(ear.count(&"toss_caught"), 0, "it is in the air")
-	_listen(0.5)
+	_listen(0.3)
 	assert_eq(ear.count(&"toss_caught"), 1)
 	assert_gt(float(ear.first(&"toss_caught")[2]), 0.0, "in Tita's hands, on the right")
 	session.body(TITA).rest_state = 1
@@ -241,6 +256,58 @@ func test_a_throw_is_heard_where_it_leaves_and_where_it_lands() -> void:
 	_listen(0.4)
 	assert_eq(ear.count(&"toss_missed"), 1, "on the head of somebody asleep")
 	assert_eq(ear.count(&"toss_caught"), 1)
+
+
+func test_a_third_friend_hears_the_throw_softer_and_from_its_side() -> void:
+	_party([TITA, PEPE], PEPE)
+	session.body(TITA).position = HOME + Vector2(4.0 * TILE, 0.0)
+	session.body(HOST).inventory.add(&"coco", 2)
+	assert_eq(session.toss_for(HOST, 0, TITA), HandOver.Reason.OK)
+	assert_almost_eq(float(ear.first(COMPANY.throw_id)[1]), COMPANY.others_db, 0.01, "it leaves the hands right beside him")
+	_listen(0.6)
+	assert_eq(ear.count(&"toss_caught"), 1)
+	var theirs: Array = ear.first(&"toss_caught")
+	assert_gt(float(theirs[2]), 0.0, "on the right")
+	session.body(TITA).rest_state = 1
+	session.toss_for(HOST, 0, TITA)
+	_listen(0.6)
+	assert_eq(ear.count(&"toss_missed"), 1)
+	assert_gt(float(ear.first(&"toss_missed")[2]), 0.0, "from the side of whoever was asleep")
+	session.body(TITA).rest_state = 0
+	session.body(TITA).inventory.add(&"coco", 1)
+	ear.shots.clear()
+	session.body(HOST).position = HOME + Vector2(8.0 * TILE, 0.0)
+	session.body(TITA).position = HOME + Vector2(4.0 * TILE, 0.0)
+	session.body(PEPE).position = HOME
+	company.local_peer = TITA
+	session.toss_for(TITA, 0, HOST)
+	assert_almost_eq(float(ear.first(COMPANY.throw_id)[1]), 0.0, 0.01, "and whoever throws hears it whole")
+
+
+func test_what_a_friend_throws_is_no_pick_up_and_breaks_nothing() -> void:
+	_party([TITA])
+	session.body(TITA).position = HOME + Vector2(4.0 * TILE, 0.0)
+	var bags := RunSounds.new()
+	bags.audio = AudioManager
+	add_child_autofree(bags)
+	bags.set_process(false)
+	bags.settle_s = 0.0
+	bags.bind(session, HOST)
+	var picked: Array[StringName] = []
+	var note := func(id: StringName) -> void: picked.append(id)
+	AudioManager.sfx_played.connect(note)
+	session.body(TITA).inventory.add(&"coco", 1)
+	assert_eq(session.toss_for(TITA, 0, HOST), HandOver.Reason.OK)
+	bags.step(STEP_S)
+	assert_eq(session.body(HOST).inventory.count_id(&"coco"), 1)
+	assert_eq(picked.count(&"pickup"), 0, "it is heard when it gets here, and that is the clap")
+	AudioManager.reset_guard()
+	for i: int in 10:
+		bags.step(STEP_S)
+	session.body(HOST).inventory.add(&"coco", 1)
+	bags.step(STEP_S)
+	assert_eq(picked.count(&"pickup"), 1, "what one picks up is heard as always")
+	AudioManager.sfx_played.disconnect(note)
 
 
 func test_the_hand_game_is_heard_from_the_dare_to_its_end() -> void:
@@ -266,6 +333,35 @@ func test_the_hand_game_is_heard_from_the_dare_to_its_end() -> void:
 	var order: Array = ear.shots.map(func(shot: Array) -> StringName: return shot[0])
 	assert_eq(order, [&"hand_dare", &"hand_count", &"hand_shown", &"hand_count", &"hand_shown", &"hand_lost"])
 	assert_eq(float(ear.first(&"hand_lost")[1]), float(ear.first(&"hand_dare")[1]), "whoever won hears it whole")
+
+
+func test_a_last_draw_is_heard_and_nobody_lost() -> void:
+	_party([TITA])
+	var hands := Suertes.of(session)
+	hands.answer_dare(TITA, HOST)
+	hands.answer_dare(HOST, TITA)
+	for i: int in hands.tuning.rounds:
+		hands.answer_hand(HOST, H.ROCK)
+		hands.answer_hand(TITA, H.ROCK)
+		hands.step(0.1)
+		hands.step(hands.tuning.show_s)
+	assert_eq(ear.shots[-1][0], &"hand_draw")
+	assert_eq([ear.count(&"hand_dare"), ear.count(&"hand_draw"), ear.count(&"hand_lost")], [1, 1, 0])
+
+
+func test_whoever_watches_the_winner_hears_the_end_as_loud_as_the_rest() -> void:
+	_party([TITA, PEPE], PEPE)
+	session.body(PEPE).meters.dead = true
+	session.watched = session.body(TITA)
+	var hands := Suertes.of(session)
+	hands.answer_dare(TITA, HOST)
+	hands.answer_dare(HOST, TITA)
+	hands.answer_hand(TITA, H.PAPER)
+	hands.answer_hand(HOST, H.ROCK)
+	hands.step(0.1)
+	hands.step(hands.tuning.show_s)
+	assert_eq(EarSpot.peer(session, PEPE), TITA)
+	assert_almost_eq(float(ear.first(&"hand_lost")[1]), float(ear.first(&"hand_dare")[1]), 0.01)
 
 
 func test_a_game_of_two_others_is_softer() -> void:

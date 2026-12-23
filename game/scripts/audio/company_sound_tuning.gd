@@ -47,7 +47,7 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 @export var caught_id: StringName = &"toss_caught"
 @export var missed_id: StringName = &"toss_missed"
 @export var missed_after_s: float = 0.35
-## Rock, paper, scissors: the dare, the count of each round, the two hands, and who goes for the water, or nobody.
+## Rock, paper, scissors: the dare, the count of each round, the two hands, who lost, and a last draw.
 @export var dare_id: StringName = &"hand_dare"
 @export var count_id: StringName = &"hand_count"
 @export var shown_id: StringName = &"hand_shown"

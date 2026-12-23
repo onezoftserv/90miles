@@ -292,7 +292,8 @@ func _step_ropes(crossing: Crossing, delta: float) -> void:
 			_pull_in_s[index] = tuning.haul_every_s if pullers == 1 else tuning.haul_together_s
 			var own: bool = ropes.hands.get(_ear_peer(), -1) == index
 			out.place(tuning.rope_haul_id, ropes.spot_of(crossing, index), 0.0 if own else tuning.mate_db)
-	if ropes.held > _held:
+	# The blow that breaks her is nobody's joke (as CrossingRopes.line_for).
+	if ropes.held > _held and crossing.integrity.intact():
 		out.play(tuning.ropes_held_id)
 	_held = ropes.held
 

@@ -1694,8 +1694,15 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	if caught:
 		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
-		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+		# Nobody complains before it has landed on them.
+		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)
 	item_tossed.emit(from_peer, to_peer, StringName(item_id), caught)
+
+
+func _say_missed(to: PlayerBody, nth: int) -> void:
+	if is_instance_valid(to):
+		var tuning := TossTuning.standard()
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
 
 
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays

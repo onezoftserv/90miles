@@ -5194,7 +5194,7 @@ pitch_spread = 0.03
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
-caption_es = "Cabo tenso"
+caption_es = "Soga tensa"
 caption_en = "Rope tight"
 
 [sub_resource type="Resource" id="Resource_ropes_held"]
