@@ -232,6 +232,11 @@ static func _summary(screen: SummaryScreen) -> void:
 	screen.goal_plate.get_parent().move_child(screen.goal_plate, 0)
 	screen.goal_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	screen.goal_px = GOAL_WIDTH
+	# Its two rows are as tall as the button beside them, so the foot is no taller for it.
+	var snug := screen.goal_plate.get_theme_stylebox(&"panel").duplicate() as StyleBox
+	snug.content_margin_top = 0.0
+	snug.content_margin_bottom = 0.0
+	screen.goal_plate.add_theme_stylebox_override(&"panel", snug)
 
 
 # A phone's folders are closed to its owner: the text goes by whatever they write to people with.
