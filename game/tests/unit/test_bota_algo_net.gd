@@ -14,6 +14,7 @@ var rng := RandomNumberGenerator.new()
 
 func before_each() -> void:
 	net = NetHarness.new(self)
+	rng.seed = 7
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
 
