@@ -58,6 +58,16 @@ func test_what_a_broken_entry_says_it_paid_is_dropped() -> void:
 	assert_eq(perfil.run_log[0][Perfil.LOG_PAID], {Perfil.PAID_XP: {}, Perfil.PAID_COUNTS: {}, Perfil.PAID_BEST: 0})
 
 
+# irse-tambien-cuenta: with a full bank the points paid are fewer than the islands.
+func test_the_points_a_count_paid_are_kept_with_it() -> void:
+	var perfil := _profile()
+	perfil.log_run(3, 2, false, "sed", {Perfil.LOG_CUT: true, Perfil.LOG_PAID: {Perfil.PAID_POINTS: 1}})
+	perfil.save()
+	assert_eq(Perfil.load_from(_path).run_log[0][Perfil.LOG_PAID][Perfil.PAID_POINTS], 1)
+	assert_eq(Puntos.earn(perfil, 4, 1), 4 * Puntos.tuning().points_per_island - 1)
+	assert_eq(Puntos.earn(perfil, 1, 99), 0, "nothing is taken back")
+
+
 # Another body in the same run set out with what the first one learned: that is carried XP now.
 func test_what_the_first_body_learned_stays_when_there_is_a_new_one() -> void:
 	var perfil := _profile()

@@ -42,10 +42,22 @@ const ABANDON_ACTION: String = "Abandonar"
 const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.SOLO: "Este viaje se pierde.",
 	Role.HOST: "La partida se cierra para todos.",
-	Role.CLIENT: "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
+	Role.CLIENT: "Los demás siguen. Tu balsero espera 90 s; luego sus cosas quedan en el viaje hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
 }
+## irse-tambien-cuenta: the same once the run is worth counting (LibretaKeeper.counts_now). A guest reads TAKE_LINE
+## before theirs.
+const COUNTED_LINES: Dictionary[Role, String] = {
+	Role.SOLO: "El viaje se acaba aquí. Te llevas lo que ganaste.",
+	Role.HOST: "La partida se cierra para todos. Te llevas lo que ganaste.",
+}
+const TAKE_LINE: String = "Te llevas lo que ganaste."
+## irse-tambien-cuenta: a guest who is caught or down, whose things do not wait for them (PartySaveKeeper); the last
+## one playing, without whom there is no run; and the last one, already down, who has not 90 s left.
+const ABANDON_LINE_HELD: String = "Los demás siguen. Tu balsero espera 90 s; si vuelves después, es sin tus cosas."
+const ABANDON_LINE_LAST: String = "No queda nadie más en pie. Tu balsero espera 90 s; si no vuelves, el viaje se acaba."
+const ABANDON_LINE_END: String = "No queda nadie más en pie. Si te vas ahora, el viaje se acaba."
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
-const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."
+const ABANDON_LINE_DEAD: String = "Sales de la partida y te llevas lo que ganaste hasta aquí."
 ## el-que-se-va-primero: a guest gives nothing up, they leave.
 const GO_QUESTION: String = "¿Salir de la partida?"
 const GO_ACTION: String = "Salir"
@@ -217,11 +229,6 @@ func role() -> Role:
 	return Role.HOST if session.multiplayer.is_server() else Role.CLIENT
 
 
-func _own_dead() -> bool:
-	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
-	return body != null and body.meters.dead
-
-
 ## The libreta so far and the route, on paper (libreta-page): it reads this peer's libreta and,
 ## through the run HUD this menu is on, where the party is. Nothing is sent and nothing changes.
 func open_libreta() -> void:
@@ -327,10 +334,28 @@ func ask_abandon() -> void:
 	_open_view(box, abandon_button)
 	MenuLook.to_run(box)
 	var guest: bool = role() == Role.CLIENT
-	var line: String = ABANDON_LINE_DEAD if guest and _own_dead() else ABANDON_LINES[role()]
+	var libreta := LibretaKeeper.of(session)
+	var counted: bool = libreta != null and libreta.counts_now()
+	var line: String = _guest_line(counted) if guest else (COUNTED_LINES if counted else ABANDON_LINES)[role()]
 	box.ask(GO_QUESTION if guest else ABANDON_QUESTION, line, GO_ACTION if guest else ABANDON_ACTION)
 	box.confirmed.connect(_on_abandon_confirmed)
 	box.cancelled.connect(close_view)
+
+
+# What a guest leaves behind, by how their player is.
+func _guest_line(counted: bool) -> String:
+	var own: PlayerBody = session.body(session.multiplayer.get_unique_id())
+	if own == null:
+		return ABANDON_LINES[Role.CLIENT]
+	if own.meters.dead:
+		return ABANDON_LINE_DEAD
+	var line: String = ABANDON_LINES[Role.CLIENT]
+	var down: bool = own.meters.downed or own.meters.last_stand
+	if not session.others_play_on(session.peer_of(own)):
+		line = ABANDON_LINE_END if down else ABANDON_LINE_LAST
+	elif down or own.captive or own.taken:
+		line = ABANDON_LINE_HELD
+	return "%s %s" % [Habla.t(TAKE_LINE), Habla.t(line)] if counted else line
 
 
 # suelta-al-caer: B, Esc or "Volver" on an open view. The map its own button opened from play goes back to
