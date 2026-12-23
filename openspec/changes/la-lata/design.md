@@ -34,6 +34,7 @@ What is there today (read at `584c9b20`; the reading is in the project files, `v
 - **D14. A tin on the arrow and not more words.** The post's prompt has the island and its small print already, four rows on a phone. So the board gets a drawing, and the row one page. That page names the thing: "a tin" cannot be weighed against a price, and "your compass" can.
 - **D15. Nobody is told that it was swapped,** neither the fork nor the last page. "Si nadie llegó primero" is all, in both.
 - **D16. The libreta thanks you, and Ramón does not hear of it.** Three lines, the host's. Ramón trades in things and has an opinion on every one of them: if he knew of a tin he would have opened it, and the note would be his.
+- **D17. How it looks is drawn already.** `docs/v2/art/la-lata.md` has the finished sheets, the tool rows and every place in pixels; nobody has to draw or decide anything. The choices that matter: the sign has a picture of its own, because the two voices are the joke and it has to be got from afar with no words: a clean official plate with a red ring and a bar, and under it a torn piece of cardboard whose arrow comes down to the tin; so it has two looks, for a tin at its right and at its left; and open means empty, so the tin has two and not three.
 
 ## References
 
