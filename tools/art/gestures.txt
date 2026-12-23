@@ -248,6 +248,23 @@
 ......x#44444444#x......
 - head=0,1 like=use_up_0
 
+# Fishing (las-manos-en-la-obra): the arm back with the line, the cast, the line held, the strike.
+= fish down 6
+- like=swing_down_0
+- like=swing_down_1 head=0,1 torso=0,1
+- like=work_down_0
+- like=use_down_0 head=0,-1
+= fish side 6
+- like=swing_side_0 head=-1,0
+- like=swing_side_1 head=1,0 torso=1,0 legsfrom=2,1 legs=0,1
+- like=work_side_0
+- like=use_side_0 head=-1,0 torso=-1,0
+= fish up 6
+- like=swing_up_0
+- like=swing_up_1 head=0,-1 behind
+- like=work_up_0
+- like=use_up_0 head=0,-1
+
 # A blow taken: the eyes shut, the arms thrown out.
 = hurt down 8 once
 - eyes=shut head=0,1

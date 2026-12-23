@@ -257,6 +257,14 @@ static func goes_on(outcome: DialogueStateData) -> bool:
 	return false
 
 
+## agua-con-azucar: whether `outcome` sends the party back to the island before (a restart).
+static func goes_back(outcome: DialogueStateData) -> bool:
+	for effect: EffectData in outcome.on_enter_effects:
+		if effect.kind == EffectData.Kind.TRAVEL_PREVIOUS_ISLAND:
+			return true
+	return false
+
+
 ## Host (el-trato D8): whether `outcome` would send the party on although no island follows this one (the
 ## journey's last island): then the party is set down where it was caught.
 func stays_for_want_of_an_island(outcome: DialogueStateData) -> bool:
@@ -298,6 +306,8 @@ static func losses(before: Dictionary[StringName, int], after: Dictionary[String
 func _finish() -> void:
 	var outcome := _outcome
 	var party := _party.duplicate()
+	# agua-con-azucar: only Rodríguez takes them by the station; the Americans feed them aboard.
+	var by_the_station: bool = outcome != null and _scene_id == DEFAULT_SCENE_ID and goes_back(outcome)
 	# la-avioneta: a scene of the cutter's own plays once.
 	_scene_id = DEFAULT_SCENE_ID
 	_next_backdrop = Backdrop.ISLAND
@@ -326,12 +336,19 @@ func _finish() -> void:
 		if is_instance_valid(body):
 			before[body] = item_counts(body.inventory)
 	var actor: PlayerBody = party[0] if not party.is_empty() else null
+	# agua-con-azucar: before the travel, so that a kept run lands with it in the bag.
+	var station := SinGasolina.of(_session)
+	var no_room: Dictionary[PlayerBody, Dictionary] = {}
+	if by_the_station:
+		no_room = station.share_with_the_party()
 	for effect: EffectData in outcome.on_enter_effects:
 		if stays and effect.kind == EffectData.Kind.TRAVEL_NEXT_ISLAND:
 			continue
 		if actor != null:
 			EffectApplier.apply(effect, actor, actor)
 	_report(before)
+	if by_the_station:
+		station.on_party_sent_back(no_room)
 
 
 # Host: each player's losses to the outcome, sent to that player's peer after the travel's own message

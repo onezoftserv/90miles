@@ -36,6 +36,7 @@ weight = 0.8
 uses = Array[ExtResource("5_use")]([SubResource("Resource_eat")])
 cooks_into = &"hutia_cooked"
 cook_time_s = 25.0
+spoil_s = 900.0
 id = &"hutia_raw"
 name_es = "Jutía cruda"
 name_en = "Raw hutía"

@@ -42,6 +42,15 @@ static func launch_on(session: CoopSession, route_id: StringName, ids: Array[int
 	return crossing
 
 
+## lo-que-dice-la-mar: the plan the host really rolls for `route_id` leaving the journey's island `left`
+## (1 the sandbar; the last one is the final crossing), under the sky as it is now.
+static func rolled(route_id: StringName, left: int, seed_value: int, riders: int = 1, band: DataEnums.DistanceBand = DataEnums.DistanceBand.MID) -> CrossingPlan:
+	var route := GameState.content.get_entry(&"routes", route_id) as RouteData
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return CrossingPlan.roll(route, band, WeatherManager.sky, rng, CrossingTuning.standard(), riders, Journey.stage(left), Journey.is_last(left), left)
+
+
 static func beat(at_s: float, kind: CrossingBeat.Kind) -> RefCounted:
 	return CrossingBeat.create(at_s, kind)
 

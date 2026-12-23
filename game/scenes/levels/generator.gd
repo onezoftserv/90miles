@@ -8,8 +8,8 @@ extends Interactable
 ##   `start_hold_s` to pour it in whole, `seconds_per_use` of running for each use it had, and it runs;
 ##   with none the prompt says it needs fuel and a press does nothing. OFF with fuel left (stopped by
 ##   hand): the same hold starts it, no jug. RUNNING: a short hold stops it, its fuel kept. CUT (the
-##   apagón): a hold of `fix_hold_s`, divided by the best repair speed of a companion near it (as the
-##   broken well), runs it again on the fuel it had.
+##   apagón): a hold of `fix_hold_s`, at the mender's pace (RepairWork, as the broken well), runs it
+##   again on the fuel it had.
 ## - It burns fuel while it runs, by day too; at none left it stops, and everyone on the island reads so.
 ## - While it runs it is a fixed light (LightKeeper.FIXED_GROUP): in a lit phase the keeper stands its
 ##   light kind on the cell of its light's POI (the hotel's anchor), else on the generator.
@@ -278,9 +278,9 @@ func prompt_id_for(by: Node) -> StringName:
 	return data.prompt_key(PROMPT_START) if not needs_fuel() or carries_fuel(by) else data.prompt_key(PROMPT_NO_FUEL)
 
 
-## The stop's short hold while it runs; cut, the fix's (divided by the best REPAIR_SPEED of a companion
-## near it; la-trocha-y-el-alicate: halved with pliers in `by`'s hand); off, the start's when it has fuel or `by` carries a jug, and none otherwise (a press does
-## nothing).
+## The stop's short hold while it runs; cut, the fix's at `by`'s own repair pace (RepairWork: their
+## trade, the pliers in hand, a companion near it); off, the start's when it has fuel or `by` carries a
+## jug, and none otherwise (a press does nothing).
 func hold_time_for(by: Node) -> float:
 	if data == null:
 		return 0.0
@@ -288,7 +288,7 @@ func hold_time_for(by: Node) -> float:
 		State.RUNNING:
 			return maxf(data.stop_hold_s, 0.0) if data.stoppable else 0.0
 		State.CUT:
-			return maxf(data.fix_hold_s, 0.0) * ToolVerbs.repair_share(by) / CompanionSkill.repair_factor_at(self)
+			return RepairWork.hold_s(data.fix_hold_s, by, self)
 	if data.fuel_in_hand and needs_fuel() and not holds_fuel(by):
 		return 0.0
 	return maxf(data.start_hold_s, 0.0) if not needs_fuel() or carries_fuel(by) else 0.0

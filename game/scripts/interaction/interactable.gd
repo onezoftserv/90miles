@@ -64,8 +64,11 @@ func use(by: Node) -> void:
 		return
 	var verb := tool_verb_for(by)
 	used_verb = verb
+	var carried: Dictionary[StringName, int] = TakeWatch.bag(by)
 	interacted.emit(by)
 	used_verb = null
+	if is_inside_tree():
+		TakeWatch.show(by, carried, global_position)
 	if verb != null and is_inside_tree() and multiplayer.is_server():
 		ToolVerbs.wear(verb, by)
 

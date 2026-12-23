@@ -300,6 +300,9 @@ enum BossKind {
 @export var replaces_creature_ids: Array[StringName] = []
 ## ItemData id -> count dropped when killed, trapped or caught.
 @export var loot: Dictionary[StringName, int] = {}
+## lo-armado-cumple: what a trap that caught it overnight holds at dawn (TrapKeeper), when that is not
+## its `loot`: the raid's crab, which leaves nothing where it is beaten down. Empty: its loot.
+@export var trap_loot: Dictionary[StringName, int] = {}
 
 @export_group("Tells")
 ## creature-tells: a chase ends once the creature is this many tiles from where the chase began; 0 means no leash.
@@ -369,6 +372,9 @@ enum BossKind {
 ## cada-cual-en-su-cubierta (NIGHT_THIEF): ground it never steps on, whatever lies there (the land crab
 ## and a ship's plates): it goes for no food on it and gives up whoever stands on it.
 @export var shunned_terrain: Array[DataEnums.Terrain] = []
+## lo-armado-cumple (NIGHT_THIEF): a lit lamp, torch or flare holds it out of its own crab
+## radius (LightKind), as a lit fire holds it out of its light. false: it minds only a fire (the ship's rat).
+@export var fears_lamps: bool = false
 ## cada-cual-en-su-cubierta (PATROL_CIRCLE_STRIKE): how many times faster than `speed_tiles_s` it swims
 ## to where it was called (`PatrolCircleStrike.call_to`), until it is there or has somebody to circle.
 @export var called_speed_mult: float = 1.0
@@ -438,6 +444,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"offers_route_id": &"routes",
 		&"replaces_creature_ids": &"creatures",
 		&"loot": &"items",
+		&"trap_loot": &"items",
 		&"boss_weather_id": &"weather",
 		&"story_beat_id": &"dialogue",
 	}

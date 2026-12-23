@@ -39,8 +39,8 @@ effects = Array[ExtResource("1_effect")]([SubResource("Resource_sunburn"), SubRe
 [resource]
 script = ExtResource("3_item")
 sprite = ExtResource("icon_aloe")
-description_es = "La conoce cualquier cubano de más de cuarenta. Corta el sangrado y cierra la herida. Pa' la quemadura y la picada también sirve."
-description_en = "Any Cuban over forty knows it. Stops the bleeding and closes the wound. Good for burns and stings too."
+description_es = "La conoce cualquier cubano de más de cuarenta. Corta el sangrado y cierra la herida. Pa' la quemadura y la picada del agua mala también sirve."
+description_en = "Any Cuban over forty knows it. Stops the bleeding and closes the wound. Good for burns and man o' war stings too."
 category = 2
 tags = Array[int]([11])
 stack_size = 4

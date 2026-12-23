@@ -6,10 +6,13 @@ extends Node
 ## It prints, and Godot writes what is printed (`user://logs/godot.log`, the last five sessions, each line
 ## on the disk at once: `application/run/flush_stdout_on_print`). Never a player's name nor an address.
 ## A child of the GameShell. In plain English, like the rest of the log.
+## un-fallo-en-el-telefono: a phone may end a program that is out of sight, and tells it nothing: the last line is
+## written as it goes out of sight, and another opens the trail again when it comes back.
 
 ## Every line of the trail begins so.
 const MARK: String = "[90] "
 const OPENED: String = "opened"
+const AGAIN: String = OPENED + " again"
 const CLOSED: String = "closed"
 const STANDS: String = "run: "
 const EVERY_S: float = 60.0
@@ -57,7 +60,10 @@ static func party_names() -> PackedStringArray:
 ## driver: asking Windows for it can take seconds, and Godot's own first lines name it.
 static func machine() -> String:
 	var window: Vector2i = DisplayServer.window_get_size() if DisplayServer.get_name() != "headless" else Vector2i.ZERO
-	return "%s %s, %d cores, %s, %s, window %dx%d, %d gamepads" % [OS.get_distribution_name(), OS.get_version(), OS.get_processor_count(),
+	var system: String = "%s %s" % [OS.get_distribution_name(), OS.get_version()]
+	if TouchNames.on:
+		system += ", " + OS.get_model_name()
+	return "%s, %d cores, %s, %s, window %dx%d, %d gamepads" % [system, OS.get_processor_count(),
 			RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_driver_name(), window.x, window.y, Input.get_connected_joypads().size()]
 
 
@@ -83,6 +89,15 @@ func _exit_tree() -> void:
 		_say(CLOSED)
 	if _live == self:
 		_live = null
+
+
+# Only a phone tells a program these two.
+func _notification(what: int) -> void:
+	if _on and what == NOTIFICATION_APPLICATION_PAUSED:
+		_say(standing())
+		_say(CLOSED)
+	elif _on and what == NOTIFICATION_APPLICATION_RESUMED:
+		_say(AGAIN)
 
 
 func _process(delta: float) -> void:

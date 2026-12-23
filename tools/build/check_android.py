@@ -75,6 +75,8 @@ class Screen(NamedTuple):
 
 # What a trial copy writes when it hosts (PhoneFrame._log_network).
 NET_LINE = re.compile(r"PHONE NET (.*)")
+# How it says that the time before ended (PhoneFrame, from the log the game keeps on the phone).
+LAST_LINE = re.compile(r"PHONE LAST (\w+)")
 # The window on top while the phone asks what to send a text with.
 CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
@@ -97,6 +99,12 @@ def last_screen(log: str) -> Screen | None:
         return None
     flow, mode, name, x, *_speed, width, height = found[-1]
     return Screen(flow, mode, name, int(x), int(width), int(height))
+
+
+def last_time(log: str) -> str:
+    """How the trial copy says that the session before this one ended."""
+    found = LAST_LINE.findall(log)
+    return found[-1] if found else "nothing"
 
 
 def errors_in(log: str) -> list[str]:
@@ -251,6 +259,11 @@ class Phone:
         raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
 
 
+def surfaces_made(log: str) -> int:
+    """How many times the phone lost the picture and PhoneSurface brought it back: with none, the leaves prove nothing."""
+    return log.count("PHONE SURFACE nothing drawn")
+
+
 def leaves(phone: Phone, times: int) -> None:
     """Leaves a run and comes back to it `times` times. A phone's own animations take under half a second, so the
     shortest waits come back while the game is still leaving."""
@@ -263,6 +276,8 @@ def leaves(phone: Phone, times: int) -> None:
         if last_screen(phone.log()).mode == "MENU":
             phone.shell("input", "keyevent", KEY_BACK)
             phone.until("RUN", "PLAY", "and the run goes on", 60)
+    if times:
+        print(f"PHONE CHECK the lost picture was made again {surfaces_made(phone.log())} times", flush=True)
 
 
 def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
@@ -345,6 +360,8 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.until("TITLE", "MENU", "it starts again after the phone ended it", 90)
     time.sleep(3.0)
     phone.shot("title_again")
+    if last_time(phone.log()) != "closed":
+        wrong.append(f"the game that the phone ended out of sight counts as {last_time(phone.log())}")
     wrong += hosts(phone)
     phone.tap(GO_ON)
     on = phone.until("RUN", "PLAY", "and the run that was left goes on", 90)
@@ -389,6 +406,23 @@ def what_it_does(phone: Phone) -> list[str]:
         return [f"its threads cannot be read: {error}"]
 
 
+def dies(phone: Phone) -> list[str]:
+    """The game dies in the middle of a run: it knows the next time, from the log it keeps. Only an emulator lets us."""
+    phone.run("root")
+    phone.run("wait-for-device")
+    phone.shell("kill", "-9", phone.pid())
+    phone.run("unroot")
+    phone.run("wait-for-device")
+    time.sleep(3.0)
+    phone.start()
+    time.sleep(2.0)
+    phone.until("TITLE", "MENU", "it starts again after it died", 90)
+    time.sleep(3.0)
+    phone.shot("title_after_a_fault")
+    said = last_time(phone.log())
+    return [] if said == "crashed" else [f"the game that died in a run counts as {said}"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Play the Android copy on the phone or emulator joined by adb.")
     parser.add_argument("apk", type=Path)
@@ -403,7 +437,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if asked.emulator:
             phone.take_keys_away()
-        problem = "; ".join(play(phone, asked.apk, asked.leaves))
+        wrong = play(phone, asked.apk, asked.leaves)
+        if asked.emulator:
+            wrong += dies(phone)
+        problem = "; ".join(wrong)
     except (CheckError, subprocess.TimeoutExpired) as error:
         problem = str(error)
         if asked.emulator:

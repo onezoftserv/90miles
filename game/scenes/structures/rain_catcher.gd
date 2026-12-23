@@ -3,8 +3,9 @@ extends Node2D
 ## A rain catcher (crafting-inventory "Water structures"): every tuning.rain_fill_s of continuous
 ## rain it holds the recipe's yield (1 rain cup) more, up to tuning.rain_max_cups (agua-dulce: a
 ## whole squall fills it, not once per squall), until a player takes them. Rain that stops restarts
-## the count toward the next cup and keeps the cups. Rain is the recipe's produce_on_weather_id,
-## read from the ClimateState the sky writes.
+## the count toward the next cup and keeps the cups. Rain is any weather whose data rains, the
+## hurricane's too (lo-armado-cumple), or the one its recipe names (produce_on_weather_id), read from the
+## ClimateState the sky writes.
 ## A catcher spawned at a bench carries a synchronizer (`attach_sync`): the host's `cups` reach every
 ## client, a late joiner included (coop-networking "Structure state on every peer").
 
@@ -46,8 +47,12 @@ func prompt_target(_by: Node, locale: String) -> String:
 func wait_key(_by: Node) -> StringName:
 	if cups > 0:
 		return &""
-	var raining: bool = climate != null and recipe != null and climate.weather_id == recipe.produce_on_weather_id
-	return &"wait_catcher_rain" if raining else &"wait_catcher_dry"
+	return &"wait_catcher_rain" if raining() else &"wait_catcher_dry"
+
+
+## Whether rain falls into it now.
+func raining() -> bool:
+	return climate != null and (climate.rain or (recipe != null and climate.weather_id == recipe.produce_on_weather_id))
 
 
 ## desbaratar: a catcher holding water is not taken down; the water is taken first.
@@ -66,9 +71,8 @@ func on_built(built_recipe: RecipeData) -> void:
 
 
 func advance(delta: float) -> void:
-	var raining: bool = climate != null and climate.weather_id == recipe.produce_on_weather_id
 	# Out of the rain, or full: the count starts over (a full catcher counts again once emptied).
-	if not raining or cups >= tuning.rain_max_cups:
+	if not raining() or cups >= tuning.rain_max_cups:
 		_rain_s = 0.0
 		return
 	_rain_s += delta

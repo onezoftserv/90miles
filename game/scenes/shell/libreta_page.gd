@@ -109,6 +109,8 @@ var _written_goals: PackedStringArray = []
 ## (Recetario, through the run HUD), after what was asked; read and emptied like them.
 var make_here: PackedStringArray = []
 var make_bench: PackedStringArray = []
+## lo-armado-cumple: what each line of `make_here` is for, faded under it (a bench reads its own out).
+var make_notes: PackedStringArray = []
 var _written_make: Array[PackedStringArray] = []
 # One column of name labels per fork marked (deal order, top to bottom), and each column's stop.
 var _fork_rows: Array[Array] = []
@@ -174,6 +176,7 @@ func follow() -> void:
 		var people: Node = session.get_node_or_null(NPCS_PATH)
 		make_here = _recipes(false)
 		make_bench = _recipes(true)
+		make_notes = hud.call(&"recipe_notes") if hud != null and is_instance_valid(hud) and hud.has_method(&"recipe_notes") else PackedStringArray()
 		asked = people.call(&"errand_lines") if people != null else PackedStringArray()
 		var keepsakes: Node = session.get_node_or_null(RECUERDOS_PATH)
 		goals = keepsakes.call(&"goal_lines") if keepsakes != null else PackedStringArray()
@@ -450,7 +453,7 @@ func _write_pages() -> void:
 	_write_section(&"way_out_title", way_out)
 	_write_section(&"errand_title", asked)
 	_write_section(&"goal_title", goals)
-	_write_section(&"make_here_title", make_here)
+	_write_section(&"make_here_title", make_here, make_notes)
 	_write_section(&"make_bench_title", make_bench)
 	for entry: Dictionary in _pages:
 		var box := VBoxContainer.new()
@@ -465,8 +468,9 @@ func _write_pages() -> void:
 	_write_album()
 
 
-# One headed block of `lines` at the page's foot so far; nothing without lines.
-func _write_section(title: StringName, lines: PackedStringArray) -> void:
+# One headed block of `lines` at the page's foot so far, each with its own of `notes` faded under it when
+# there is one; nothing without lines.
+func _write_section(title: StringName, lines: PackedStringArray, notes: PackedStringArray = []) -> void:
 	if lines.is_empty():
 		return
 	var block := VBoxContainer.new()
@@ -475,8 +479,12 @@ func _write_section(title: StringName, lines: PackedStringArray) -> void:
 	var head := _label(text.line(title, locale), true)
 	head.modulate.a = HEADER_ALPHA
 	block.add_child(head)
-	for line: String in lines:
-		block.add_child(_label(line, true))
+	for i: int in lines.size():
+		block.add_child(_label(lines[i], true))
+		if i < notes.size() and not notes[i].is_empty():
+			var note := _label(notes[i], true)
+			note.modulate.a = HEADER_ALPHA
+			block.add_child(note)
 	_lines.add_child(block)
 
 
