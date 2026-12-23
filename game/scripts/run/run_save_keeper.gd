@@ -478,9 +478,10 @@ func _note_lying() -> void:
 			_lying[node.get_instance_id()] = true
 
 
+# con-la-patrulla-encima: nobody holds the dead, though who died in the patrol's hands is marked till the next landing.
 func _caught() -> bool:
 	var scene := CaptureScene.of(travel.session)
-	return _bodies().any(func(body: PlayerBody) -> bool: return body.captive or body.taken) or (scene != null and scene.playing)
+	return _bodies().any(func(body: PlayerBody) -> bool: return not body.meters.dead and (body.captive or body.taken)) or (scene != null and scene.playing)
 
 
 func _spawner() -> CreatureSpawner:

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Leaving a run for later
-"Guardar y salir" SHALL ask first, saying where the run goes on and what is lost, with "Cancelar" focused. Confirming keeps the run and shows the title. While anybody in the run is at sea, caught or fallen, the menu SHALL say why not and ask nothing. Caught comes first, also for whoever the patrol has already taken off the island, then at sea, then fallen; at sea it adds that on land it can be done ("En alta mar no hay dónde parar. En tierra sí."). When the file can't be written the run SHALL go on and a notice say so.
+"Guardar y salir" SHALL ask first, saying where the run goes on and what is lost, with "Cancelar" focused. Confirming keeps the run and shows the title. While anybody alive in the run is at sea, caught or fallen, the menu SHALL say why not and ask nothing. Caught comes first, also for whoever the patrol has already taken off the island, then at sea, then fallen; at sea it adds that on land it can be done ("En alta mar no hay dónde parar. En tierra sí."). When the file can't be written the run SHALL go on and a notice say so.
 
 #### Scenario: Solo leaves
 - **GIVEN** a solo run, offline, with exactly 1 player on an island
