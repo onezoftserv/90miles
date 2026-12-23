@@ -28,6 +28,12 @@ enum Flow {
 	RECUERDOS,
 }
 
+## el-que-se-va-primero: said as an island begins, STOP_WAITS_S in, to whoever has played for STOP_AFTER_S.
+const STOP_HERE: String = "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
+const STOP_HERE_GUEST: String = "Buen momento pa' parar, si hace falta: que guarde el anfitrión."
+const STOP_AFTER_S: float = 25.0 * 60.0
+const STOP_WAITS_S: float = 8.0
+const STOP_SHOWS_S: float = 6.0
 const TITLE_SCENE: PackedScene = preload("res://scenes/shell/title_screen.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CREDITS_SCENE: PackedScene = preload("res://scenes/shell/credits_screen.tscn")
@@ -124,6 +130,8 @@ var _display_applied: Vector2i = Vector2i(-1, -1)
 var _wait_label: Label
 # This shell's last host or join request (pending, or ready with its peer installed), or null.
 var _request: NetRequest
+# el-que-se-va-primero: when this evening's play began, or the player last heard that a stop costs nothing.
+var _sat_down_s: float = 0.0
 # quien-toca: the game this copy was last inside of when its host left (its target's label), "" when none.
 var _was_in: String = ""
 # A join of this shell is under way: from the request until it fails, is cancelled, or its lobby
@@ -272,7 +280,17 @@ func show_title() -> void:
 	title.go_on_requested.connect(_on_go_on)
 	title.go_on_group_requested.connect(_load.bind(_on_go_on_group))
 	# una-meta-a-tu-alcance: the last run's closing line, for whoever comes back another day.
-	title.show_goal(Perfil.load_from(Perfil.path_beside(settings_path)))
+	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+	title.show_goal(perfil)
+	# el-que-se-va-primero: and who has the run they left as a guest.
+	var whose: Dictionary = GuestBook.whose(perfil.guest_run)
+	if not whose.is_empty():
+		title.tell_guest_run(whose[GuestBook.HOST], whose[GuestBook.ISLAND], not perfil.guest_run.has(GuestBook.TOLD))
+		title.guest_run_told.connect(func() -> void:
+			# As it is by now: the album may have been looked at meanwhile.
+			var latest := Perfil.load_from(Perfil.path_beside(settings_path))
+			latest.guest_run[GuestBook.TOLD] = true
+			latest.save())
 	title.run_let_go.connect(func(party: bool, at: float) -> void: _may_go[(group_save() if party else run_save()).path] = at)
 	_seen_at.clear()
 	_may_go.clear()
@@ -1108,6 +1126,7 @@ func _enter_run() -> void:
 		return
 	_close_screen()
 	flow = Flow.RUN
+	_sat_down_s = clock.call()
 	play_shell_music(Flow.RUN)
 	menu_sounds.trip_begins()
 	if not _run_age_heard:
@@ -1432,6 +1451,19 @@ func _on_island_loaded(loaded: SandbarIsland) -> void:
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)
+	_offer_a_stop()
+
+
+# el-que-se-va-primero: whoever has played for a good while hears, as an island begins, that this is where a
+# stop costs nothing. Once for each such while, and after the arrival's own lines.
+func _offer_a_stop() -> void:
+	if flow != Flow.RUN or not saves_runs() or clock.call() - _sat_down_s < STOP_AFTER_S:
+		return
+	_sat_down_s = clock.call()
+	var stopping: CoopSession = session
+	await get_tree().create_timer(STOP_WAITS_S).timeout
+	if is_instance_valid(stopping) and stopping == session and flow == Flow.RUN and hud != null:
+		hud.notice.show_line(STOP_HERE if session.multiplayer.is_server() else STOP_HERE_GUEST, STOP_SHOWS_S, HudNotice.Priority.NEWS)
 
 
 # The run ends when nobody is left playing and no island is next: every player is dead, or has

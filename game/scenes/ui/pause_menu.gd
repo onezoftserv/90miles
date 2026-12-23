@@ -42,12 +42,24 @@ const ABANDON_ACTION: String = "Abandonar"
 const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.SOLO: "Este viaje se pierde.",
 	Role.HOST: "La partida se cierra para todos.",
-	Role.CLIENT: "Sales de la partida. Tu balsero espera 90 s por si vuelves.",
+	Role.CLIENT: "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
 }
+## el-que-se-va-primero: a guest gives nothing up, they leave.
+const GO_QUESTION: String = "¿Salir de la partida?"
+const GO_ACTION: String = "Salir"
+const ABANDON_TEXT: String = "Abandonar viaje"
+const GO_TEXT: String = "Salir de la partida"
 const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
 const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
 ## seguir-juntos: the same for the host of a co-op run.
 const LEAVE_LINE_HOST: String = "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
+## el-que-se-va-primero: how much of the evening leaving now takes back, before either line.
+const HERE_NEW: String = "Acabas de llegar a esta isla: es el mejor momento."
+const HERE_NEW_HOST: String = "Acaban de llegar a esta isla: es el mejor momento."
+const HERE_MIN: String = "Llevas %d minutos en esta isla."
+const HERE_MIN_HOST: String = "Llevan %d minutos en esta isla."
+## Fewer minutes than this on the island are no loss.
+const NEW_MIN: int = 3
 const LEAVE_ACTION: String = "Guardar y salir"
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://scenes/shell/controls_card.tscn")
@@ -165,6 +177,7 @@ func open() -> bool:
 	var info: NetHostInfo = NetManager.host_info()
 	var keeper := RunSaveKeeper.of(session)
 	leave_button.visible = keeper != null and not keeper.waits()
+	abandon_button.text = GO_TEXT if role() == Role.CLIENT else ABANDON_TEXT
 	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
 	visible = true
@@ -282,9 +295,18 @@ func ask_leave() -> void:
 	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
 	_open_view(box, leave_button)
 	MenuLook.to_run(box)
-	box.ask(LEAVE_QUESTION, LEAVE_LINE if role() == Role.SOLO else LEAVE_LINE_HOST, LEAVE_ACTION)
+	box.ask(LEAVE_QUESTION, _leave_line(), LEAVE_ACTION)
 	box.confirmed.connect(_on_leave_confirmed)
 	box.cancelled.connect(close_view)
+
+
+func _leave_line() -> String:
+	var solo: bool = role() == Role.SOLO
+	var minutes: int = RunSaveKeeper.of(session).here_min()
+	var here: String = HERE_NEW if solo else HERE_NEW_HOST
+	if minutes >= NEW_MIN:
+		here = Habla.t(HERE_MIN if solo else HERE_MIN_HOST) % minutes
+	return "%s %s" % [Habla.t(here), Habla.t(LEAVE_LINE if solo else LEAVE_LINE_HOST)]
 
 
 func _on_leave_confirmed() -> void:
@@ -296,7 +318,8 @@ func ask_abandon() -> void:
 	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
 	_open_view(box, abandon_button)
 	MenuLook.to_run(box)
-	box.ask(ABANDON_QUESTION, ABANDON_LINES[role()], ABANDON_ACTION)
+	var guest: bool = role() == Role.CLIENT
+	box.ask(GO_QUESTION if guest else ABANDON_QUESTION, ABANDON_LINES[role()], GO_ACTION if guest else ABANDON_ACTION)
 	box.confirmed.connect(_on_abandon_confirmed)
 	box.cancelled.connect(close_view)
 

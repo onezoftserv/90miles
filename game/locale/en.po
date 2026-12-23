@@ -109,6 +109,12 @@ msgstr "Opening the game…"
 msgid "Abrir por internet"
 msgstr "Open to the internet"
 
+msgid "Acaban de llegar a esta isla: es el mejor momento."
+msgstr "You have all just reached this island: there is no better moment."
+
+msgid "Acabas de llegar a esta isla: es el mejor momento."
+msgstr "You have just reached this island: there is no better moment."
+
 msgid "Agacharse y correr con un toque"
 msgstr "Toggle crouch and run"
 
@@ -156,6 +162,12 @@ msgstr "Logbook"
 
 msgid "Borrar"
 msgstr "Delete"
+
+msgid "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
+msgstr "A good moment to stop, if you need to: everything up to here is saved."
+
+msgid "Buen momento pa' parar, si hace falta: que guarde el anfitrión."
+msgstr "A good moment to stop, if you need to: let the host save."
 
 msgid "Calor"
 msgstr "Heat"
@@ -360,6 +372,9 @@ msgstr "The port must be a number from 1 to 65535."
 
 msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
+
+msgid "El que llevas con %s está en su computadora: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
+msgstr "The one you share with %s is on their computer: let them open it there, and press \"Join\" yourself. Here you start a new one."
 
 msgid "El router dijo que no. A mano:"
 msgstr "The router said no. To do it by hand:"
@@ -655,8 +670,14 @@ msgstr "Carries: %s"
 msgid "Lleva: lo que tiene puesto"
 msgstr "Carries: the clothes on their back"
 
+msgid "Llevan %d minutos en esta isla."
+msgstr "You have all been on this island for %d minutes."
+
 msgid "Llevas %d de %d. La estampa quedó en Recuerdos."
 msgstr "You've read %d of %d. Its picture is in Recuerdos."
+
+msgid "Llevas %d minutos en esta isla."
+msgstr "You have been on this island for %d minutes."
 
 msgid "Lo aprendido se queda. Ya sales con: %s."
 msgstr "What you learned stays. You now set out with: %s."
@@ -672,6 +693,9 @@ msgstr "What you carry from one run to the next: experience, and the keepsakes y
 
 msgid "Lo visto"
 msgstr "What you've seen"
+
+msgid "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión."
+msgstr "The others play on. Your balsero waits 90 s; after that, what is yours stays with the host's run until you come back. If everybody is stopping, let the host save."
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
@@ -934,11 +958,11 @@ msgstr "Can make: what everybody can"
 msgid "Sales de %s."
 msgstr "You set out as %s."
 
-msgid "Sales de la partida. Tu balsero espera 90 s por si vuelves."
-msgstr "You leave the game. Your balsero waits 90 s in case you come back."
-
 msgid "Salir"
 msgstr "Exit"
+
+msgid "Salir de la partida"
+msgstr "Leave the game"
 
 msgid "Saliste así %d veces."
 msgstr "You've left this way %d times."
@@ -984,6 +1008,9 @@ msgstr "Continue the run"
 
 msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
+
+msgid "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su computadora. Tú entras por aquí."
+msgstr "If %s saved the run you share (island %d), let them open it on their computer. You come in here."
 
 msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
@@ -1303,6 +1330,9 @@ msgstr "Leave the run for later?"
 msgid "¿Empezar otro viaje?"
 msgstr "Start another run?"
 
+msgid "¿Hospedar otro viaje?"
+msgstr "Host another run?"
+
 msgid "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
 msgstr "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and tick 90 Millas. And make sure you all have the same version."
 
@@ -1314,6 +1344,9 @@ msgstr "What were you doing when it happened? When you send it, write it here:"
 
 msgid "¿Qué oficio llevas?"
 msgstr "What's your oficio?"
+
+msgid "¿Salir de la partida?"
+msgstr "Leave the game?"
 
 msgid "¿Seguir el viaje del grupo?"
 msgstr "Continue the party's run?"

@@ -67,3 +67,15 @@ Six real windows, from the title to the first beach, with the versions set by ha
 | The host closes the game | "Viaje guardado", with "Volver a entrar". The host picks "Seguir" and reads who is missing; all wake on the same beach | "Volver a entrar" pressed too soon blamed the firewall; it now says the host has not opened yet |
 
 The zip's LEAME says the same about versions and the permission. The guide did not name versions, four places or where the permission is; it does now.
+
+## An evening of 40 minutes
+Two real windows, one goodbye, both programs closed, and another day.
+
+| Moment | What was seen | What was done |
+| --- | --- | --- |
+| The friend leaves, the host saves a little later | The friend was out of the run for good, with all they carried | `el-que-se-va-primero`: their part waits for them |
+| "Guardar y salir" in the middle of an island | It said the island goes back, not how long that is | It gives the minutes |
+| A good point to stop | Nothing said that a landing is one | After 25 minutes of play, a landing does |
+| Another day, on the host's screen | "Seguir el viaje del grupo", with who was in it and who is missing | Nothing |
+| Another day, on the friend's screen | Nothing about the run, and hosting began another one | It says whose computer has it, and asks once |
+| Going on | The same shore, bags, meters and hour | Nothing |
