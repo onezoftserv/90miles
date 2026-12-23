@@ -229,7 +229,7 @@ Full lore and behavior specs in `BESTIARY.md`. Summary:
 | Barracuda school | Swarm shiny objects | Brogue jackal pack |
 | Portuguese man o' war | Passive drifting trap; paralysis sting | SPD / Brogue traps |
 | Land crabs | Night thieves; steal from stashes; pinch whoever stays beside them, 3 times a crab at most (`tuning-pass-1`), and never a captive | SPD sewer crab |
-| La cangrejera | From island 2, an announced night raid out of one nest per island: bites and steals carried food; water, the raft, a fire or an empty bag keep it off, and the nest grows each night until kicked in | DST hound wave and spider den |
+| La cangrejera | From island 2, an announced night raid out of one nest per island: bites and steals carried food; water, the raft, a fire or an empty bag keep it off, the hurricane keeps it in, and the nest grows each night until kicked in | DST hound wave and spider den |
 | Seagulls | Steal food and flee; the same species rides the final crossing as the *galleguito* | Brogue monkey |
 | Mosquito cloud | Energy drain at dusk | Brogue / DCSS gas |
 | American crocodile | Drags you under in still water | Brogue bog monster |

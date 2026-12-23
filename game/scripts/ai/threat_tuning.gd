@@ -31,6 +31,9 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 @export var warning_min_s: float = 12.0
 ## Seconds after the wave leaves the nest at which every raider still out goes home.
 @export var raid_length_s: float = 90.0
+## ni-los-cangrejos: weathers that keep the crabs in their nest: no raid starts while one blows, and one that is
+## out goes home.
+@export var den_weather_ids: Array[StringName] = []
 
 @export_group("Wave")
 ## Raiders per player at ramp stage 0 (the token raid of the first raided island).
