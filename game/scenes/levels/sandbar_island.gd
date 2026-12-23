@@ -114,6 +114,8 @@ func _place_shelter() -> void:
 	# el-faro: by the layout's id, else its chain's (the lighthouse's keeper's house).
 	var scene: PackedScene = ShelterArtData.standard().shelter_of(layout)
 	var cells: Array[Vector2i] = shelter_block(built)
+	if ShelterArtData.standard().caves.get(IslandSource.source_id(layout), false):
+		cells = TideBand.cave_roof(built)
 	if scene == null or cells.is_empty():
 		return
 	# el-caserio (island-generation "A building over each roof"): one building over each block of

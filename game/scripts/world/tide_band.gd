@@ -8,6 +8,9 @@ extends RefCounted
 const SEED_SALT: int = 0x7a1de5
 ## una-vez-por-viaje: how far from its anchor a route's starter may cast shade (the car, 3 by 3).
 const STARTER_ROOF_TILES: int = 2
+## la-cueva-se-ve: how much ground the rock over a cave hides (72 px tall and 96 wide, on a roof of three tiles).
+const BEHIND_ROWS: int = 4
+const BEHIND_SIDE: int = 1
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
@@ -109,10 +112,41 @@ static func cave_cells(built: IslandLayout) -> Array[Vector2i]:
 	return cave
 
 
+## la-cueva-se-ve: the whole roof of the cave of `built`: the cells of cave_cells and the shaded ones joined to
+## them (the reef's cave shades three tiles by three, whatever sand or scrub lies among its rock), in reading
+## order. Empty with no cave.
+static func cave_roof(built: IslandLayout) -> Array[Vector2i]:
+	var roof: Array[Vector2i] = cave_cells(built)
+	var next: int = 0
+	while next < roof.size():
+		var at: Vector2i = roof[next]
+		next += 1
+		for step: Vector2i in STEPS:
+			if built.shelter_cells.has(at + step) and not roof.has(at + step):
+				roof.append(at + step)
+	roof.sort_custom(_reading_order)
+	return roof
+
+
+## la-cueva-se-ve: the ground that the rock over the cave of `built` hides from whoever looks: BEHIND_ROWS rows up
+## from its back row and BEHIND_SIDE cells past each side.
+static func behind_cave(built: IslandLayout) -> Dictionary[Vector2i, bool]:
+	var hidden: Dictionary[Vector2i, bool] = {}
+	var roof: Array[Vector2i] = cave_roof(built)
+	for cell: Vector2i in roof:
+		if roof.has(cell + Vector2i.UP):
+			continue
+		for up: int in range(1, BEHIND_ROWS + 1):
+			for side: int in range(-BEHIND_SIDE, BEHIND_SIDE + 1):
+				if not roof.has(cell + Vector2i(side, -up)):
+					hidden[cell + Vector2i(side, -up)] = true
+	return hidden
+
+
 ## The cave's inner chamber for `chamber_seed`: up to `chamber_cells` joined rock cells between the
 ## tuning's distances from the cave's shade, reachable on foot from the first landing cell and clear
 ## of everything that stands on the island. Empty with no cave or no room. The first cell holds the
-## cache.
+## cache. la-cueva-se-ve: never behind the cave's rock, where nobody would see it, unless there is no other room.
 static func chamber(built: IslandLayout, tuning: TideTuning, chamber_seed: int) -> Array[Vector2i]:
 	var picked: Array[Vector2i] = []
 	var cave: Array[Vector2i] = cave_cells(built)
@@ -125,12 +159,16 @@ static func chamber(built: IslandLayout, tuning: TideTuning, chamber_seed: int) 
 				blocked[cell + Vector2i(dx, dy)] = true
 	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(built.landing_cells()[0])
 	var free: Array[Vector2i] = []
+	var hidden: Array[Vector2i] = []
+	var behind: Dictionary[Vector2i, bool] = behind_cave(built)
 	for cell: Vector2i in walk:
 		if built.terrain.cells[cell] != DataEnums.Terrain.ROCK or blocked.has(cell) or built.terrain.is_roofed(cell):
 			continue
 		var near: int = _nearest(cell, cave)
 		if near >= tuning.chamber_min_tiles and near <= tuning.chamber_max_tiles:
-			free.append(cell)
+			(hidden if behind.has(cell) else free).append(cell)
+	if free.is_empty():
+		free = hidden
 	if free.is_empty():
 		return picked
 	free.sort_custom(_reading_order)
@@ -153,7 +191,7 @@ static func chamber(built: IslandLayout, tuning: TideTuning, chamber_seed: int) 
 
 
 ## Where the tide mark stands: the first walkable cell beside the chamber that is not part of it,
-## in reading order; NO_CELL with no chamber.
+## in reading order; NO_CELL with no chamber. la-cueva-se-ve: one in plain sight before one behind the cave's rock.
 static func mark_cell(built: IslandLayout, chamber_cells: Array[Vector2i]) -> Vector2i:
 	var beside: Array[Vector2i] = []
 	for cell: Vector2i in chamber_cells:
@@ -167,6 +205,10 @@ static func mark_cell(built: IslandLayout, chamber_cells: Array[Vector2i]) -> Ve
 	if beside.is_empty():
 		return NO_CELL
 	beside.sort_custom(_reading_order)
+	var behind: Dictionary[Vector2i, bool] = behind_cave(built)
+	for cell: Vector2i in beside:
+		if not behind.has(cell):
+			return cell
 	return beside[0]
 
 

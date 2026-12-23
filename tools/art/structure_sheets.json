@@ -3071,6 +3071,20 @@
       ]
     },
     {
+      "out": "structures/cueva_caliza.png",
+      "frame": [
+        96,
+        72
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cueva_caliza.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/mojon.png",
       "frame": [
         30,

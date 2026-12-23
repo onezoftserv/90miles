@@ -6,27 +6,44 @@ extends Node2D
 ## side that flicker, drawn only while this peer's player sees them (FalseShore.believes), so a
 ## teammate without the effect sees the true ones alone. A small course mark sits under the lights
 ## this player trusts: under the false ones for a believer, under the true ones for anyone else.
-## When the vessel has followed the false lights for a while, one line says so to every rider.
+## The crossing's own line says when the vessel has followed the false ones for a while.
+## las-luces-se-ven: all of it stands in the band of the screen that the HUD leaves free at sea, under the
+## objective row and over the crossing's strip (it stood at the top edge, under the day and mile panel).
 ## It reads its parent crossing every frame and changes nothing. Drawing only.
 
 const NODE_NAME: StringName = &"FalseShoreView"
 ## Over the sea and the hazards, under the deck.
 const Z: int = -28
-const HORIZON_INSET_PX: float = 6.0
+## From the sea's top edge (4 px under the screen's) to the lights.
+const HORIZON_INSET_PX: float = 50.0
+## How near the sea's sides a shore's middle comes: clear of the raft's window on the left.
+const HORIZON_SIDE_PX: float = 36.0
+## What is drawn round a shore's middle reaches this far up, down, and past its outermost lights.
+const REACH_UP_PX: float = 4.0
+const REACH_DOWN_PX: float = 11.0
+const REACH_SIDE_PX: float = 9.0
 const SHORE: Color = Color("#222034")
 const TRUE_LIGHT: Color = Color("#eec39a")
+const TRUE_HEART: Color = Color("#ffedde")
 const FALSE_LIGHT: Color = Color("#fbf236")
-const FALSE_GLOW: Color = Color("#ffffff")
+const FALSE_HEART: Color = Color("#ffffff")
 const MARK: Color = Color("#ffedde")
-const LINE_SIZE: Vector2 = Vector2(320.0, 10.0)
-const LINE_DROP_PX: float = 14.0
+## The true shore's land behind its lights, rows from the top: how far each reaches past the outermost lights.
+const LAND_ROWS: Array[float] = [-6.0, 1.0, 5.0, 8.0]
+## The course mark's rows from its tip, each this wide, and how far under the lights the tip is.
+const MARK_ROWS: Array[float] = [1.0, 3.0, 5.0]
+const MARK_DROP_PX: float = 7.0
+## A light on the water: this many rows under its lamp, each fainter than the last.
+const GLEAM_ROWS: int = 2
+const GLEAM_ALPHA: float = 0.4
 
 ## The peer whose view this is; the session's own by default (tests set it).
 var local_peer: int = 0
 ## Seconds this view has run: the false lights' flicker reads it, so peers need not agree on it.
 var clock_s: float = 0.0
 
-var _line: Label = Label.new()
+# The lamps and the mark, in their own colours: the night tints the land and not a light.
+var _lamps: Node2D = Node2D.new()
 
 
 static func create() -> FalseShoreView:
@@ -39,30 +56,18 @@ static func create() -> FalseShoreView:
 
 func _init() -> void:
 	add_to_group(&"art_view")
-
-
-func _ready() -> void:
-	_line.name = &"Line"
-	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_line.add_theme_color_override(&"font_color", MARK)
-	_line.add_theme_color_override(&"font_outline_color", SHORE)
-	_line.add_theme_constant_override(&"outline_size", 2)
-	_line.size = LINE_SIZE
-	_line.visible = false
-	add_child(_line)
+	var bright := CanvasItemMaterial.new()
+	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_lamps.name = &"Lamps"
+	_lamps.material = bright
+	_lamps.draw.connect(_draw_lamps)
+	add_child(_lamps)
 
 
 func _process(delta: float) -> void:
 	clock_s += delta
-	var crossing := get_parent() as Crossing
-	var said: String = line_text()
-	if _line.visible != (not said.is_empty()):
-		_line.visible = not said.is_empty()
-	if _line.visible and crossing != null:
-		_line.text = said
-		_line.position = true_center(crossing) - global_position + Vector2(-LINE_SIZE.x * 0.5, LINE_DROP_PX)
 	queue_redraw()
+	_lamps.queue_redraw()
 
 
 ## Whether this peer's player sees the true lights now, and the false ones.
@@ -87,15 +92,6 @@ func lean() -> int:
 	return crossing.fe.lean(crossing, _viewer_meters(crossing))
 
 
-## The line every rider reads once the vessel has followed the false lights a while, or "".
-func line_text() -> String:
-	var crossing := get_parent() as Crossing
-	if crossing == null or not shows_true() or not crossing.fe.noticed():
-		return ""
-	var session: CoopSession = crossing.session()
-	return crossing.fe.tuning.notice(CoopSession.locale_of(session) if is_instance_valid(session) else CoopSession.DEFAULT_LOCALE)
-
-
 ## The middle of the true shore's lights and of the false ones, in session coordinates: on the
 ## sea's north edge, over their lane beside the vessel's lateral position, kept inside the sea.
 func true_center(crossing: Crossing) -> Vector2:
@@ -104,6 +100,12 @@ func true_center(crossing: Crossing) -> Vector2:
 
 func false_center(crossing: Crossing) -> Vector2:
 	return _on_horizon(crossing, crossing.fe.false_lane(crossing))
+
+
+## All that a shore round `center` draws, its mark included, in the same coordinates.
+func shore_rect(center: Vector2) -> Rect2:
+	var half: float = _half_span() + REACH_SIDE_PX
+	return Rect2(center - Vector2(half, REACH_UP_PX), Vector2(half * 2.0, REACH_UP_PX + REACH_DOWN_PX))
 
 
 ## Which of the false lights are lit at this view's clock: `lights` flags, changing `flicker_hz`
@@ -146,32 +148,58 @@ func _draw() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null or not shows_true():
 		return
-	var tuning: FeTuning = crossing.fe.tuning
-	var span: float = float(maxi(tuning.lights - 1, 0)) * tuning.light_gap_px
-	var here: Vector2 = true_center(crossing) - global_position
-	draw_rect(Rect2(here.x - span * 0.5 - 4.0, here.y + 1.0, span + 8.0, 1.0), SHORE)
-	for nth: int in maxi(tuning.lights, 0):
-		draw_rect(Rect2(here.x - span * 0.5 + float(nth) * tuning.light_gap_px, here.y, 1.0, 1.0), TRUE_LIGHT)
+	var half: float = _half_span()
+	var here: Vector2 = (true_center(crossing) - global_position).round()
+	for row: int in LAND_ROWS.size():
+		var reach: float = half + LAND_ROWS[row]
+		draw_rect(Rect2(here.x - reach, here.y - 1.0 + float(row), reach * 2.0 + 1.0, 1.0), SHORE)
+
+
+func _draw_lamps() -> void:
+	var crossing := get_parent() as Crossing
+	if crossing == null or not shows_true():
+		return
+	var here: Vector2 = (true_center(crossing) - global_position).round()
+	for nth: int in maxi(crossing.fe.tuning.lights, 0):
+		_draw_lamp(_light_at(here, nth), TRUE_LIGHT, TRUE_HEART, float(LAND_ROWS.size()) - 1.0)
 	var trusted: Vector2 = here
 	if shows_false():
-		var there: Vector2 = false_center(crossing) - global_position
-		var lit: Array[bool] = false_lit(tuning)
+		trusted = (false_center(crossing) - global_position).round()
+		var lit: Array[bool] = false_lit(crossing.fe.tuning)
 		for nth: int in lit.size():
-			if not lit[nth]:
-				continue
-			var x: float = there.x - span * 0.5 + float(nth) * tuning.light_gap_px
-			draw_rect(Rect2(x - 1.0, there.y - 1.0, 2.0, 2.0), FALSE_LIGHT)
-			draw_rect(Rect2(x, there.y - 1.0, 1.0, 1.0), FALSE_GLOW)
-		trusted = there
-	# The course mark: a small caret under the lights this player trusts.
-	draw_rect(Rect2(trusted.x, trusted.y + 4.0, 1.0, 1.0), MARK)
-	draw_rect(Rect2(trusted.x - 1.0, trusted.y + 5.0, 3.0, 1.0), MARK)
+			if lit[nth]:
+				_draw_lamp(_light_at(trusted, nth), FALSE_LIGHT, FALSE_HEART, 2.0)
+	# The course mark: a small caret under the lights this player trusts, on a dark one so it shows on foam.
+	for row: int in MARK_ROWS.size():
+		var wide: float = MARK_ROWS[row]
+		var at := Vector2(trusted.x - floorf(wide / 2.0), trusted.y + MARK_DROP_PX + float(row))
+		_lamps.draw_rect(Rect2(at - Vector2(1.0, 0.0), Vector2(wide + 2.0, 1.0)), SHORE)
+		_lamps.draw_rect(Rect2(at, Vector2(wide, 1.0)), MARK)
+
+
+# One lamp, 2 px each way, its heart brighter, and its gleam on the water `drop` px under it.
+func _draw_lamp(at: Vector2, color: Color, heart: Color, drop: float) -> void:
+	_lamps.draw_rect(Rect2(at.x, at.y - 1.0, 2.0, 2.0), color)
+	_lamps.draw_rect(Rect2(at.x, at.y - 1.0, 1.0, 1.0), heart)
+	for row: int in GLEAM_ROWS:
+		_lamps.draw_rect(Rect2(at.x, at.y + drop + float(row), 2.0, 1.0), Color(color, GLEAM_ALPHA / float(row + 1)))
+
+
+# Half the way between a shore's outermost lights.
+func _half_span() -> float:
+	var crossing := get_parent() as Crossing
+	var tuning: FeTuning = crossing.fe.tuning if crossing != null else FeTuning.standard()
+	return float(maxi(tuning.lights - 1, 0)) * tuning.light_gap_px * 0.5
+
+
+func _light_at(center: Vector2, nth: int) -> Vector2:
+	return Vector2(center.x - _half_span() + float(nth) * FeTuning.standard().light_gap_px, center.y)
 
 
 func _on_horizon(crossing: Crossing, lane: float) -> Vector2:
 	var sea: Rect2 = crossing.sea_rect()
 	var x: float = crossing.deck_center().x + (lane - crossing.steer.position) * Crossing.TILE_PX + CrossingRide.slip_px(crossing)
-	return Vector2(clampf(x, sea.position.x + 24.0, sea.end.x - 24.0), sea.position.y + HORIZON_INSET_PX)
+	return Vector2(clampf(x, sea.position.x + HORIZON_SIDE_PX, sea.end.x - HORIZON_SIDE_PX), sea.position.y + HORIZON_INSET_PX)
 
 
 func _viewer() -> int:

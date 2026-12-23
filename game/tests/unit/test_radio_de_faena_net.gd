@@ -9,9 +9,8 @@ extends GutTest
 ##   the level of its own player's distance from the site, as the host's state puts that player;
 ## - a chase beside the client's player turns the client's danger state and silences the client's
 ##   radio only; the host's radio plays on;
-## - the host player's take-down by the bench is a work tell on the host only (a client is not told
-##   of a teammate's short hold), so only the host's radio comes up, though the client's player
-##   stands at the bench too.
+## - the host player's take-down by the bench is work for both: the host sends a teammate's hold
+##   (faena-ajena), so the client's radio comes up too, its player standing at the bench.
 
 const MANAGER_SCRIPT: Script = preload("res://scripts/autoload/audio_manager.gd")
 const TILE: float = 16.0
@@ -220,7 +219,10 @@ func test_the_clients_danger_silences_the_clients_radio_only() -> void:
 	assert_eq(_level(CoopSession.HOST_ID), tuning.level, "the host's radio plays on")
 
 
-func test_a_teammates_take_down_is_work_on_the_host_only() -> void:
+# Until faena-ajena a client knew nothing of a teammate's hold and its radio stayed off; since then the
+# host sends it, so whoever stands by the camp hears the work and the radio with it (los-menus-contestan:
+# this used to pass only when the assert came before the host's next state).
+func test_a_teammates_take_down_is_work_for_whoever_stands_near() -> void:
 	if not await _pair():
 		return
 	var bench := host.get_node(NodePath(BENCH_NAME)) as Workbench
@@ -238,7 +240,7 @@ func test_a_teammates_take_down_is_work_on_the_host_only() -> void:
 	taker.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
 	var heard := func() -> bool: return _level(CoopSession.HOST_ID) == tuning.level
 	assert_true(await wait_until(heard, TIMEOUT_S), "the host's player takes the catcher down by the bench: the host's radio")
-	taker.intent = MoveIntent.create()
 	assert_gt(tells[CoopSession.HOST_ID].tick_count, 0)
-	assert_eq(tells[client_id].tick_count, 0, "the client is not told of a teammate's short hold")
-	assert_eq(_level(client_id), 0.0, "so the client's radio stays off, though its player stands at the bench")
+	var shown := func() -> bool: return tells[client_id].tick_count > 0 and _level(client_id) == tuning.level
+	assert_true(await wait_until(shown, TIMEOUT_S), "the client is shown the teammate's hold, and its player stands at the bench: its radio too")
+	taker.intent = MoveIntent.create()

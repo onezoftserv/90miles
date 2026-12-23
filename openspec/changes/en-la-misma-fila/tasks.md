@@ -1,0 +1,1 @@
+- [x] 1.1 The opening from a pixel before the foot, for who stands and what lies there; tests with 1 player.

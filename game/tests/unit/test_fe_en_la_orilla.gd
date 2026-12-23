@@ -43,6 +43,12 @@ func _view(crossing: Crossing) -> FalseShoreView:
 	return crossing.get_node(NodePath(FalseShoreView.NODE_NAME)) as FalseShoreView
 
 
+func _strip(crossing: Crossing) -> CrossingHud:
+	var strip := crossing.get_node(^"Hud") as CrossingHud
+	strip.local_peer = 1
+	return strip
+
+
 # --- the data -------------------------------------------------------------------------------------
 
 func test_the_numbers_are_data() -> void:
@@ -95,16 +101,22 @@ func test_the_lights_show_in_their_window_of_the_last_crossing() -> void:
 	assert_false(crossing.fe.false_shown(crossing), "the false one is gone")
 
 
-func test_every_peer_puts_the_false_lights_on_the_same_side() -> void:
-	var seen: Dictionary[int, bool] = {}
-	for length_s: float in [80.0, 80.1, 93.7, 120.0]:
-		var a := FalseShore.new()
-		var b := FalseShore.new()
-		var crossing := _crossing(1, true, length_s)
-		assert_eq(a.side(crossing), b.side(crossing))
-		assert_true(a.side(crossing) == FalseShore.EAST or a.side(crossing) == FalseShore.WEST)
-		seen[a.side(crossing)] = true
-	assert_eq(seen.size(), 2, "east on some crossings, west on others")
+# las-luces-se-ven: every last crossing of a route lasts the same, so its length says nothing of the side.
+func test_the_false_lights_stand_on_either_side_the_same_for_every_peer() -> void:
+	var sides: Dictionary[int, int] = {FalseShore.EAST: 0, FalseShore.WEST: 0}
+	var crossing := _crossing(1, true)
+	for run_seed: int in range(1, 101):
+		crossing.session().world_state["run_seed"] = run_seed
+		var side: int = FalseShore.new().side(crossing)
+		assert_eq(FalseShore.new().side(crossing), side)
+		sides[side] += 1
+	assert_between(sides[FalseShore.EAST], 35, 65, "about half the runs each: %s" % sides)
+	# The same run sent back to try again may meet them on the other side.
+	var met: Dictionary[int, bool] = {}
+	for number: int in range(1, 12):
+		crossing.serial = number
+		met[crossing.fe.side(crossing)] = true
+	assert_eq(met.size(), 2)
 
 
 func test_hope_and_visions_see_the_false_lights_and_the_rest_do_not() -> void:
@@ -135,14 +147,14 @@ func test_following_the_false_lights_costs_time_until_the_vessel_steers_back() -
 	assert_almost_eq(crossing.elapsed_s - before, 10.0 * tuning.off_course_pace, 0.05, "the clock ran slower")
 	assert_almost_eq(crossing.fe.lost_s, 10.0 * (1.0 - tuning.off_course_pace), 0.05)
 	assert_true(crossing.fe.noticed(), "long enough off course: the riders are told")
-	assert_eq(_view(crossing).line_text(), tuning.notice("es"))
+	assert_eq(_strip(crossing).current_line("es"), tuning.notice("es"), "on the crossing's own line")
 	# Somebody notices and they steer back: it costs nothing more.
 	before = crossing.elapsed_s
 	_run_at(crossing, side * (tuning.off_course_tiles - 0.5), 5.0)
 	assert_false(crossing.fe.off_course(crossing))
 	assert_almost_eq(crossing.elapsed_s - before, 5.0, 0.05)
 	assert_false(crossing.fe.noticed())
-	assert_eq(_view(crossing).line_text(), "")
+	assert_ne(_strip(crossing).current_line("es"), tuning.notice("es"))
 
 
 func test_the_other_side_and_the_time_outside_the_window_cost_nothing() -> void:
@@ -236,3 +248,33 @@ func test_with_reduced_flashes_one_false_light_is_out_and_moves_once_a_second() 
 				before = lit
 			assert_eq(lit, before, "and nothing between")
 	HurtCues.reduce_flashes = was
+
+
+# las-luces-se-ven, exactly 1 player, offline: the lights stand where no window of the HUD is, from one end
+# of the vessel's way to the other, on either side.
+func test_no_window_of_the_hud_covers_the_lights() -> void:
+	var crossing := _crossing(1, true)
+	var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(crossing.session(), 1, true)
+	crossing.body_of(1).meters.morale = 100.0
+	_strip(crossing)
+	_run_at(crossing, 0.0, LENGTH_S * tuning.from_share + 2.0)
+	await wait_process_frames(2)
+	var view := _view(crossing)
+	assert_true(view.shows_true() and view.shows_false())
+	var windows: Array[Rect2] = hud.panel_rects()
+	assert_gt(windows.size(), 3)
+	# The camera keeps the vessel, and so the middle of the sea, in the middle of the screen.
+	var to_screen: Vector2 = Vector2(320.0, 180.0) - crossing.sea_rect().get_center()
+	var furthest: float = CrossingTuning.standard().max_offset_tiles
+	for run_seed: int in [1, 2, 3, 4, 5, 6]:
+		crossing.session().world_state["run_seed"] = run_seed
+		for tiles: float in [-furthest, -2.0, 0.0, 2.0, furthest]:
+			crossing.steer.position = tiles
+			for center: Vector2 in [view.true_center(crossing), view.false_center(crossing)]:
+				var drawn: Rect2 = view.shore_rect(center)
+				drawn.position += to_screen
+				assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(drawn))
+				for window: Rect2 in windows:
+					assert_false(window.intersects(drawn), "%s is clear of %s" % [drawn, window])

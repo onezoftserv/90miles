@@ -22,18 +22,15 @@ def _write_wav(path, level, seconds=0.2, rate=22050):
         handle.writeframes(samples.tobytes())
 
 
-BANK = '''[ext_resource type="AudioStream" path="res://a.wav" id="1"]
-[ext_resource type="AudioStream" path="res://b.wav" id="2"]
-
-[sub_resource type="Resource" id="Resource_a"]
+BANK = '''[sub_resource type="Resource" id="Resource_a"]
 id = &"a"
-stream = ExtResource("1")
+file = "res://a.wav"
 bus = 0
 volume_db = -10.0
 
 [sub_resource type="Resource" id="Resource_b"]
 id = &"b"
-stream = ExtResource("2")
+file = "res://b.wav"
 bus = 0
 volume_db = -3.0
 '''
@@ -63,9 +60,9 @@ class MixTest(unittest.TestCase):
         self.assertEqual(mix.measure(MIX, fixed, self.game)[1], [])
 
     def test_a_sound_with_more_takes_is_moved_too(self):
-        """la-balsa-suena: a list of takes stands between an entry's stream and its volume."""
+        """la-balsa-suena: a list of takes stands between an entry's file and its volume."""
         _write_wav(self.game / "b2.wav", 0.5)
-        bank = BANK.replace('stream = ExtResource("2")\n', 'stream = ExtResource("2")\ntakes = Array[AudioStream]([ExtResource("3")])\n')
+        bank = BANK.replace('file = "res://b.wav"\n', 'file = "res://b.wav"\ntake_files = PackedStringArray("res://b2.wav")\n')
         fixed = mix.apply(MIX, bank, self.game)
         self.assertIn("volume_db = -10.0\n", fixed.split('id = &"b"')[1])
 
