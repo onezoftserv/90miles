@@ -144,6 +144,8 @@ func test_a_clients_rain_catcher_is_placed_by_its_own_player_and_built_on_both_p
 	hud.craft_list.open(_bench(client))
 	# rope-refining (2026-12-10): the bench list also holds the three refining recipes, so the rain
 	# catcher is found by name instead of at row 1.
+	host.body(me).inventory.add(&"driftwood", 1)
+	client.body(me).inventory.add(&"driftwood", 1)
 	var rows: PackedStringArray = hud.craft_list.row_texts()
 	assert_true(rows.has("Fogata") and rows.has("Recogedor de lluvia"), "both structures are listed")
 	assert_true(hud.craft_list.choose(rows.find("Recogedor de lluvia")), "the client chooses Recogedor de lluvia")

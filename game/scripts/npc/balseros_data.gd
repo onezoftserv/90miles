@@ -47,7 +47,7 @@ const PATH: String = "res://resources/npc_balseros_%s.tres"
 @export var gather_most: int = 3
 ## How far from the camp they go, in tiles.
 @export var gather_tiles: float = 24.0
-## Nothing within this many tiles of a living player is taken.
+## Nothing within this many tiles of a living player is taken, and no mate sets out with one this near their place.
 @export var player_gap_tiles: float = 3.0
 ## Coconuts always left on a palm.
 @export var palm_keeps: int = 1

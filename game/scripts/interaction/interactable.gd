@@ -80,7 +80,7 @@ func use(by: Node) -> void:
 	interacted.emit(by)
 	used_verb = null
 	if is_inside_tree():
-		TakeWatch.show(by, carried, global_position)
+		TakeWatch.show(by, carried, spot_for((by as Node2D).global_position) if by is Node2D and by.is_inside_tree() else global_position)
 	if verb != null and is_inside_tree() and multiplayer.is_server():
 		ToolVerbs.wear(verb, by)
 
@@ -126,6 +126,12 @@ func width_distance(from: Vector2) -> float:
 	var off: Vector2 = from - global_position
 	off.x = signf(off.x) * maxf(absf(off.x) - half_width_px, 0.0)
 	return off.length()
+
+
+## con-algo-en-la-mano: where on it whoever stands at `from` (global) is, for the prompt to go over that spot: its
+## own, unless it is more than one figure (TalkPoint).
+func spot_for(_from: Vector2) -> Vector2:
+	return global_position
 
 
 ## telefono-humilde: whether `from` is `within_px` of it. An island has a hundred of them and more, asked in every

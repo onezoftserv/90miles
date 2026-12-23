@@ -10,12 +10,12 @@ extends Control
 ## and tag as carried/needed, each required tool as "Con qué <tool phrase>" and the speed-up tool as
 ## "Más rápido con: <a tool that does it>", in the right column, each beside its picture in a slot of the
 ## strip's: lit for what is carried, dark for what is short. What is carried short is dimmed, the speed-up
-## tool never; a workbench row missing anything is dimmed, a build-site row never. Rows and the highlighted
+## tool never; a workbench row missing anything is dimmed, and a build-site row with nothing of its own in
+## the bag, or whose site already lies unfinished (con-algo-en-la-mano). Rows and the highlighted
 ## recipe's lines stay inside the panel: a list too long for it scrolls, keeping the highlighted
 ## row on show. The two columns share no line, so moving the highlight never moves a row. The arrows, D-pad up and
 ## down, the wheel (routed from RunHud) and the pointer move the highlight; interact (E, A) or a
-## click chooses. A choice this peer can see is refused (a dimmed row, or a site of that recipe
-## still unfinished) shows its line and keeps the list open; otherwise the craft request goes to
+## click chooses. A choice this peer can see is refused (a dimmed row) shows its line and keeps the list open; otherwise the craft request goes to
 ## the host (`CoopSession.craft`, which starts the craft or places the site) and the list closes.
 ## It also closes when the player leaves the bench's reach, goes down or leaves, a screen shows,
 ## or pause is pressed, which it takes before the pause menu can. While it is open, and until
@@ -330,13 +330,7 @@ func choose(index: int) -> bool:
 	if not _open or index < 0 or index >= _recipes.size():
 		return false
 	var recipe := _recipes[index]
-	var refusal: StringName = &""
-	if is_instance_valid(raft):
-		refusal = raft.refusal_for(body, recipe)
-	elif not recipe.build_site and not body.crafter.can_craft(recipe):
-		refusal = &"missing_materials"
-	elif recipe.build_site and has_unfinished_site(recipe.id):
-		refusal = &"in_progress"
+	var refusal: StringName = raft.refusal_for(body, recipe) if is_instance_valid(raft) else _bench_refusal(recipe)
 	if not refusal.is_empty():
 		_shaking = index
 		_shake_s = 0.0
@@ -374,6 +368,16 @@ func shake_step(delta: float) -> void:
 		_shaking = -1
 
 
+# Why the bench would not take `recipe` now, or "": an item recipe lacks something; a build stands unfinished already,
+# or (con-algo-en-la-mano) there is nothing for it in the bag, and all it would leave is an empty site by the bench.
+func _bench_refusal(recipe: RecipeData) -> StringName:
+	if not recipe.build_site:
+		return &"" if body.crafter.can_craft(recipe) else &"missing_materials"
+	if has_unfinished_site(recipe.id):
+		return &"in_progress"
+	return &"" if body.crafter.can_begin(recipe) else &"missing_materials"
+
+
 ## Whether a site of `recipe_id` stands unfinished in the session, as this peer has it.
 func has_unfinished_site(recipe_id: StringName) -> bool:
 	return is_instance_valid(session) and session.has_unfinished_site(recipe_id)
@@ -399,7 +403,7 @@ func row_label(index: int) -> Label:
 	return _rows[at] if at >= 0 and at < _rows.size() and _rows[at].visible else null
 
 
-## Whether recipe `index`'s row is dimmed: a bench or raft recipe missing something, or one the raft refuses.
+## Whether recipe `index`'s row is dimmed: one the bench or the raft refuses, or a raft recipe missing something.
 func row_dimmed(index: int) -> bool:
 	return index >= 0 and index < _recipes.size() and _is_dimmed(_recipes[index])
 
@@ -743,13 +747,13 @@ func _show_head(locale: String) -> int:
 	return texts.size()
 
 
-# A workbench recipe missing an input or a tool; a build-site row never is. primero-el-remiendo: the same on the
-# raft's list, and a row the raft cannot take now. On a raft that can sail, a row dimmed only for its materials
+# A row the bench would refuse. primero-el-remiendo: on the raft's list one missing an input or a tool, and one the
+# raft cannot take now. On a raft that can sail, a row dimmed only for its materials
 # can still be chosen: the job lies on the raft and says what to bring (Raft.refusal_for).
 func _is_dimmed(recipe: RecipeData) -> bool:
 	if is_instance_valid(raft):
 		return not raft.refusal(recipe).is_empty() or not raft.has_all(body, recipe)
-	return not recipe.build_site and not body.crafter.can_craft(recipe)
+	return not _bench_refusal(recipe).is_empty()
 
 
 # What the player has of item `id` for the list open now.

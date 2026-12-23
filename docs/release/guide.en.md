@@ -19,7 +19,7 @@ What a friend would tell you on the dock before you go. It doesn't give away the
 4. **Eat and rest.** Building the raft without help takes more energy than almost anybody can hold. When you have almost none left, stand still for a few seconds and a little comes back.
 5. **R is for lying down:** at night, under a roof or by a fire; by day, in the shade, at siesta time or once the raft is ready. Time flies while you sleep; with friends, only if everybody lies down.
 6. **Talk to people.** Whoever is shouting at you has something to say. Walk up and hold E.
-7. **Leave at night.** By day the patrol boat sees you. At night or in a squall, not so much. Stand by the raft where it says "Set off" and hold E.
+7. **Leave at night.** By day the patrol boat sees you. At night or in a squall, not so much. Stand on the raft where it says "Set off" and hold E. You set off from one end only: once the bar tells you to set off, if E is for fixing the raft up or fitting something to it, it also tells you which way to move.
 8. **At sea, move around the raft.** Stand at the left or right edge and hold E: the raft goes that way. Shoo off a fin the same way, from the side it's coming at. If you see the patrol boat, paddle the other way, or tie yourself down with E in the middle.
 9. **The raft lands beat up.** Mend it before you leave again. A raft that's falling apart won't take you.
 
@@ -52,7 +52,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 - The raft takes whoever is on their feet near the end it sets off from. Gather there: the other end can already be too far. If somebody is on the ground, get them up first. Anyone left behind has to find their own way off.
 - Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife. That's on land. At sea nobody can give water: whoever goes down has to hold on until you land. On their own, they hold on for the seconds the sea's help and Grit give them (both under "Recuerdos"), and on a first run that's zero: the run ends right there.
 - Friends can come in halfway through a run: the host opens the menu with Esc and presses "Invite." Anybody in the host's house uses the first invitation, so keep it.
-- If somebody's connection drops, their body waits 90 seconds, or 30 if the others have already crossed: they should press "Rejoin" fast. After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: rejoin as soon as you can, and what is yours is kept the same way. If it keeps happening, let somebody with a steadier connection host.
+- If somebody's connection drops, their body waits 90 seconds, or 30 if the others have already crossed: they should press "Rejoin" fast. After that, what's theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: rejoin as soon as you can, and what's yours is kept the same way. If it keeps happening, let somebody with a steadier connection host.
 
 ## What is saved
 

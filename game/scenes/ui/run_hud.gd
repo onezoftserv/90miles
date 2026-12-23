@@ -515,6 +515,7 @@ func _ready() -> void:
 	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
 	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
+	prompt.layout = objective_layout
 	prompt.to_hud = world_to_hud
 	prompt.avoid = prompt_avoid_rects
 	prompt.words_avoid = words_avoid_rects
