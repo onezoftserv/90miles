@@ -126,9 +126,11 @@ func test_the_title_raft_bobs_on_its_own_copy_clear_of_the_menu() -> void:
 	assert_eq((other.raft.texture as AtlasTexture).region.position, Vector2.ZERO, "the other title keeps its own frame")
 	var raft_rect := Rect2(title.raft.position, title.raft.size)
 	var menu := title.get_node(^"%Menu") as Control
-	var panel := title.get_node(^"DescriptionPanel") as Control
 	assert_false(raft_rect.intersects(Rect2(menu.position, menu.size)), "clear of the menu")
-	assert_false(raft_rect.intersects(Rect2(panel.position, panel.size)), "clear of the description")
+	for button: Button in title.buttons():
+		button.grab_focus()
+		await wait_process_frames(1)
+		assert_false(raft_rect.intersects(title.hint.get_global_rect()), "clear of the description of '%s'" % button.text)
 	assert_eq(title.raft.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it never takes a click")
 
 

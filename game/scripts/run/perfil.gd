@@ -73,9 +73,11 @@ const MAX_ENDINGS: int = 32
 const MAX_LOOKS: int = 64
 ## A sanity bound on a count key read from the file.
 const MAX_COUNT_KEY: int = 48
+## tu-parte-del-viaje: this player's part of the last run they were a guest in and did not see end (GuestBook).
+const GUEST_SECTION: String = "viaje_ajeno"
 ## guardado-entero: the sections this build writes; any other one in the file is a newer build's and is
 ## saved back as it was. A new section of the profile goes here too.
-const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION]
+const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION, GUEST_SECTION]
 ## dos-ventanas: what the profile keeps, by name (PerfilMerge says how each is put together). A new field of
 ## the profile goes here too.
 const FIELDS: Array[StringName] = [
@@ -83,7 +85,7 @@ const FIELDS: Array[StringName] = [
 	&"album_seen", &"album_noted", &"album_killed", &"places", &"experiencia_level", &"runs", &"landings", &"best_island",
 	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
-	&"run_log", &"plants", &"looks", &"endings", &"run_key",
+	&"run_log", &"plants", &"looks", &"endings", &"run_key", &"guest_run",
 ]
 
 var path: String
@@ -143,6 +145,8 @@ var unsaved: bool = false
 ## dos-ventanas: the run being closed (its seed), so two copies of the game that played it together count
 ## it once; 0 before any.
 var run_key: int = 0
+## tu-parte-del-viaje: see GUEST_SECTION; empty with none.
+var guest_run: Dictionary = {}
 # The file as it was read, for what this build does not know in it.
 var _read_file: ConfigFile = null
 # dos-ventanas: this profile as last read or saved (its fields by name), and which save that was. Empty for
@@ -244,6 +248,8 @@ static func _load(file_path: String) -> Perfil:
 				made.run_log.append(entry)
 	var key_value: Variant = config.get_value(META, "run", 0)
 	made.run_key = key_value if key_value is int else 0
+	var guest: Variant = config.get_value(GUEST_SECTION, "part", {})
+	made.guest_run = guest if guest is Dictionary else {}
 	made._base = made._fields()
 	return made
 
@@ -476,6 +482,8 @@ func _to_config() -> ConfigFile:
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:
 			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
+	if not guest_run.is_empty():
+		config.set_value(GUEST_SECTION, "part", guest_run)
 	SafeConfig.keep_unknown(_read_file, config, SECTIONS)
 	return config
 

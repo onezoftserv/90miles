@@ -79,7 +79,7 @@ func worst(kept: Dictionary) -> Dictionary:
 	var now: Dictionary = kept["now"]
 	_own_worst(run["state"], now)
 	var left: Dictionary = (now["items"] as Dictionary).duplicate(true)
-	run["bag"] = _still_there(run["bag"], left)
+	run["bag"] = _still_there(run["bag"], left, left)
 	_shared_worst(run, now, left)
 	run["captive"] = now["captive"]
 	return run
@@ -104,7 +104,7 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	var landing: Dictionary = run["landing"]
 	if not landing.is_empty():
-		landing["cargo"] = _still_there(landing["cargo"], left, true)
+		landing["cargo"] = _still_there(landing["cargo"], left, left)
 		landing["raft"] = minf(landing["raft"], now["raft"])
 		landing["heavy"] = _heavy_still_there(landing.get("heavy", []), left)
 		# el-almendron-flotante: a carrier that brought the party and has left the shore since stays gone.
@@ -129,9 +129,10 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 
 
 # Of `stacks`, what `left` still holds ({id: {count, uses, spoil}}), taking it out of `left`.
-# lo-que-iba-en-la-balsa: `with_leavings` for a raft's cajón: a bundle opened there also gives back
-# what opening it left (the cloth, the empty cooler), which no list of what was brought names.
-static func _still_there(stacks: Array, left: Dictionary, with_leavings: bool = false) -> Array[Dictionary]:
+# lo-que-iba-en-la-balsa, la-tela-de-la-jaba: a bundle opened since, in a cajón or a bag, also gives
+# back what opening it left (the cloth, the empty cooler), which no list of what was brought names: out
+# of `spare`, the party's count when `left` is one player's share.
+static func _still_there(stacks: Array, left: Dictionary, spare: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for stack: Dictionary in stacks:
 		var kept: Dictionary = stack.duplicate(true)
@@ -141,9 +142,9 @@ static func _still_there(stacks: Array, left: Dictionary, with_leavings: bool = 
 			# A bundle that was opened gives back what of it is still about.
 			out.append(_empty())
 			out.append_array(_still_there(stack[&"bundle"], left).filter(func(each: Dictionary) -> bool: return each[&"count"] > 0))
-			if with_leavings and not stack[&"bundle"].is_empty():
+			if not stack[&"bundle"].is_empty():
 				var leaves: StringName = Jaba.kind_for(stack[&"item_id"]).leaves_item_id
-				if _take(left, leaves):
+				if _take(spare, leaves):
 					var rag: Dictionary = _empty()
 					rag[&"item_id"] = leaves
 					rag[&"count"] = 1
