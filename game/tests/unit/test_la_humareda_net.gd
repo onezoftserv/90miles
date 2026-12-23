@@ -256,3 +256,29 @@ func test_tito_joins_while_the_squad_searches_and_reads_no_line() -> void:
 	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
 	assert_eq(InteractPrompt.route_launch_lines(route, tito.session.body(tito_peer), tito.session, words, "es"),
 		InteractPrompt.route_launch_lines(route, host.session.body(tito_peer), host.session, words, "es"), "his prompt shows what the host would")
+
+
+# candela-lejos (guardacostas-stealth "The guard drawn by your own fire"): the players' own fire does the
+# same, from the boat's synced state alone.
+func test_papo_reads_and_uses_a_fire_of_their_own() -> void:
+	var pair := await _pair_on_the_coast()
+	if pair.is_empty():
+		return
+	var host: GameShell = pair[0]
+	var papo: GameShell = pair[1]
+	var from: Vector2 = Objective.launch_point(papo.session)
+	assert_ne(from, Vector2.ZERO, "a raft site")
+	assert_true(LaunchSight.waits_for_dark(papo.session, from), "by day the guard sees every launch")
+	var boat: Creature = LaunchSight.boats_of(host.session)[0]
+	var brain := boat.brain as PatrolRoute
+	var far: Vector2i = CreatureNav.cell_of(from) + Vector2i(13, 0)
+	brain._raise(&"smoke", IslandLayout.cell_center(far), null)
+	assert_true(brain.squad_ashore())
+	assert_true(await shells.wait(func() -> bool: return LaunchSight.lure_far_from(papo.session, from) != null, SYNC_S), "Papo's peer knows what they came for")
+	assert_eq(LaunchSight.lured_boat(papo.session).called_to, far)
+	assert_false(LaunchSight.waits_for_dark(papo.session, from), "nobody watches the raft on Papo's peer")
+	assert_null(LaunchSight.seen_in(host.session, from), "nor on the host")
+	assert_true(await shells.wait(func() -> bool: return papo.hud.lure_watch.said.has(LureWatch.SMOKE_LINE), SYNC_S), "Papo reads it")
+	brain.sighted(from)
+	assert_true(await shells.wait(func() -> bool: return LaunchSight.waits_for_dark(papo.session, from), SYNC_S), "somebody spotted: they look again")
+	assert_eq(papo.hud.lure_watch.said.back(), LureWatch.SPOTTED_LINE)

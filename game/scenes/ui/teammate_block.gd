@@ -17,6 +17,8 @@ const BASE_SHADE: int = 1
 ## "Desconectado" in the kit's grey (#9badb7, 6.84:1 on the dark window).
 const DROPPED_COLOR: Color = Color(0.60784314, 0.67843137, 0.71764706)
 const DROPPED_WORD: String = "Desconectado"
+## me-estan-llamando: a teammate whose phone took them out of the game, in the same grey.
+const AWAY_WORD: String = "Al teléfono"
 ## amigo-sin-senal: a teammate whose client has gone quiet, in the same grey.
 const SILENT_WORD: String = "Sin señal"
 ## te-esperan: a teammate lying down to rest, whom the rest of the party can join.
@@ -68,7 +70,7 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	if shown_state.is_empty():
 		state_label.theme_type_variation = &""
 		state_label.remove_theme_color_override(&"font_color")
-	elif shown_state == DROPPED_WORD or shown_state == SILENT_WORD or shown_state == RESTING_WORD:
+	elif shown_state in [DROPPED_WORD, AWAY_WORD, SILENT_WORD, RESTING_WORD]:
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
 	else:

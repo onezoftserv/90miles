@@ -18,7 +18,7 @@ const CORNER_PX: float = 8.0
 const RISE_PX: float = 14.0
 const SLIDE_STEP_PX: float = 8.0
 const SLIDE_TRIES: int = 24
-const CUE: StringName = &"ui_tick"
+const CUE: StringName = &"ping_mark"
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
