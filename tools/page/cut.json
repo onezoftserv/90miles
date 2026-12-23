@@ -47,6 +47,6 @@
     {"name": "steam-library", "size": [600, 900], "pixel": 4, "logo_share": 0.92, "logo_fits": true},
     {"name": "steam-hero", "size": [3840, 1240], "pixel": 8, "logo": false, "fin": 90, "sea": 0.6},
     {"name": "steam-logo", "size": [1280, 320], "pixel": 8, "clear": true},
-    {"name": "play-feature", "size": [1024, 500], "pixel": 3, "middle": 0.64, "sea": 0.76, "fin": 60}
+    {"name": "play-feature", "size": [1024, 500], "pixel": 3, "middle": 0.64, "sea": 0.7, "logo_y": 0.04, "fin": -150}
   ]
 }
