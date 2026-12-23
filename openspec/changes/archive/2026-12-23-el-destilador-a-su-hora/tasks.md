@@ -1,3 +1,3 @@
 - [x] 1.1 `SolarStill.sun_out`: the sky a still wants, which `sunny` asks before the shade.
-- [x] 1.2 `MeterVoices._sun_for_a_still`: the still's tip waits for it, ashore and out of the water; the catcher's tip is said ashore only.
+- [x] 1.2 `MeterVoices._sun_for_a_still`: the still's tip waits for it, ashore and out of the water; the catcher's tip is said ashore only (and out of the water: `_ground_takes`, with de-noche-no-hay-sol).
 - [x] 1.3 Tests, 1 player offline: night, rain, fog, grey sky, in the water and at sea say nothing and use nothing up.

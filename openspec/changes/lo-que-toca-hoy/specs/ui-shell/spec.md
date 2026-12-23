@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Title screen
-The title screen SHALL show the logo over an animated sea, the buttons "Jugar solo", "Hospedar partida", "Unirse", "Ajustes", "Controles", "Créditos" and "Salir", a panel describing the focused button, and the game version. The first button has focus on arrival, unless the first-launch name window is open over the menu. While a solo run waits (core-services "The solo run kept in a file") "Seguir el viaje" SHALL stand first, its line naming the island and the day. Once the profile holds a finished run, "Lo que toca hoy" ("The page of the day") SHALL stand after "Unirse"; until then it is not there and the rest stands as if it did not exist.
+The title screen SHALL show the logo over an animated sea, the buttons "Jugar a solas", "Hospedar partida", "Unirse", "Ajustes", "Controles", "Créditos" and "Salir", a panel describing the focused button, and the game version. The first button has focus on arrival, unless the first-launch name window is open over the menu. While a solo run waits (core-services "The solo run kept in a file") "Seguir el viaje" SHALL stand first, its line naming the island and the day. Once the profile holds a finished run, "Lo que toca hoy" ("The page of the day") SHALL stand after "Unirse"; until then it is not there and the rest stands as if it did not exist.
 
 #### Scenario: Focus describes the option
 - **GIVEN** the title screen
@@ -25,7 +25,7 @@ The title screen SHALL show the logo over an animated sea, the buttons "Jugar so
 
 #### Scenario: A new run over the one that waits
 - **GIVEN** a solo player with a run waiting
-- **WHEN** they pick "Jugar solo"
+- **WHEN** they pick "Jugar a solas"
 - **THEN** the game asks "¿Empezar otro viaje?", saying the other is lost, with "Cancelar" focused
 
 #### Scenario: The daily after a first run

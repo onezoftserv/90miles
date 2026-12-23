@@ -59,7 +59,7 @@ loot = Dictionary[StringName, int]({
 })
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule")])
 leash_tiles = 6.0
-shunned_terrain = Array[int]([14, 16])
+shunned_terrain = Array[int]([0, 1, 2, 14, 16])
 fears_lamps = true
 give_up_s = 1.0
 give_up_rest_s = 2.0

@@ -11,7 +11,7 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota` and `doblando-turno` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez` and `un-pasito-al-fondo` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The first two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. The third comes after the daily's. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota`, `doblando-turno` and `dos-casas-una-libreta` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez`, `un-pasito-al-fondo` and `la-copia-de-steam` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The first two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. The third comes after the daily's. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
 
@@ -76,6 +76,18 @@ Ten changes, after the ten of the daily. The first builds the window, the rubber
 | 8 | `ya-tienes-expediente` | The plane and the drone come for photos. Each photo is a cutter on the next crossing with a log before it, and two come one from each side. They have the one on your ID card already | `las-medidas` |
 | 9 | `el-encargo` | Your aunt gives you a box for your cousin. It weighs like a stove, it clucks, and you may not open it. Lose it and it gets to the next island before you do. What was in it is told when you land | `las-medidas`, `felo-y-el-tareco` |
 | 10 | `el-sabado-con-medida` | On Saturdays the day's trip brings one, the same for everybody | At least four of the eight |
+
+### Through Steam
+
+The logros go in every copy and do not wait for the store. The rest is the copy that Steam sells, and stands on `la-copia-de-steam`; all of it is built and tested with a pretend Steam before there is an account.
+
+| Order | Change | What a player notices | Needs |
+| --- | --- | --- | --- |
+| 1 | `los-logros` | 27 feats with a name and a laugh, on a side of their own in Recuerdos. Whoever comes from v1 has some won already | `que-viaje-es`; three of the 27 read `vecinos-de-mar`, `las-medidas` and `lo-que-toca-hoy` |
+| 2 | `la-copia-de-steam` | The game from Steam, which plays the same with Steam closed. How the copy is made, checked and sent | Nothing |
+| 3 | `logros-en-steam` | What they have won shows on Steam too, the past included. Another account on the computer is asked once whose it is | `los-logros`, `la-copia-de-steam` |
+| 4 | `la-cola-en-steam` | The day's line has friends in it | `la-cola-de-hoy`, `la-copia-de-steam`, `logros-en-steam` |
+| 5 | `dos-casas-una-libreta` | One libreta on every computer: runs, points, keepsakes and album, with nothing lost and nothing twice. Its first part, inside the profile, is worth having in the first v2 that goes out | `la-copia-de-steam`, `logros-en-steam`, `lo-que-toca-hoy`. It joins what `lo-que-toca-al-grupo`, `la-cola-de-hoy`, `quien-es-el-ultimo` and `la-lata` keep too: whichever is built last adds its rule |
 
 ## Things every change of v2 keeps
 
