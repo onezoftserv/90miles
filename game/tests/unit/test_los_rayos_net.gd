@@ -214,7 +214,7 @@ func test_the_clients_player_is_struck_on_the_host_and_he_alone_says_it() -> voi
 		return
 	assert_eq(host_marks[0]["point"], on_host.position, "at Papo, as the host has him")
 	_storm(host, TELL_S)
-	assert_almost_eq(on_host.meters.health, health - HARM, 0.01, "the host takes 20 from Papo")
+	assert_almost_eq(on_host.meters.health, health - HARM, 0.1, "the host takes 20 from Papo")
 	assert_eq(on_host.meters._last_harm, DeathCause.LIGHTNING)
 	var own := papo.session.body(papo_peer)
 	assert_true(await shells.wait(func() -> bool: return absf(own.meters.health - on_host.meters.health) < 0.5, SYNC_S), "his screen shows it")

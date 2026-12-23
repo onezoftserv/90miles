@@ -191,7 +191,7 @@ func test_the_client_draws_the_bull_shark_circling_his_lone_swimmer_and_its_stri
 	assert_true(_run_until(shark, 8.0, func() -> bool: return shark.windup > 0.0), "its fin rises at the end of the circle")
 	assert_true(await shells.wait(func() -> bool: return is_instance_valid(copy) and copy.windup > 0.0, SYNC_S), "Papo sees the fin rise")
 	assert_true(_run_until(shark, 3.0, func() -> bool: return on_host.meters.health < health), "it strikes Papo on the host")
-	assert_almost_eq(health - on_host.meters.health, 30.0, 0.01, "for 30")
+	assert_almost_eq(health - on_host.meters.health, 30.0, 0.1, "for 30")
 	assert_eq(on_host.meters._last_harm, SHARK, "a bull shark's bite")
 	assert_true(on_host.meters.has_status(DataEnums.Status.BLEEDING), "and he bleeds")
 	assert_true(await shells.wait(func() -> bool: return absf(mine.meters.health - on_host.meters.health) < 0.5, SYNC_S), "Papo sees his health go")

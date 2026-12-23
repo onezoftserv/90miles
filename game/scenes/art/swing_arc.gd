@@ -53,6 +53,8 @@ var life_s: float = PeleaTuning.standard().swing_s
 var _age_s: float = 0.0
 var _way: Vector2i = Vector2i.RIGHT
 var _drawn_frame: int = -1
+# Where the hands are over its player's figure.
+var _home: Vector2 = Vector2.ZERO
 
 
 func _init() -> void:
@@ -68,7 +70,8 @@ func _ready() -> void:
 	if look != null and look.has_method(&"bounce_swing"):
 		look.call(&"bounce_swing", direction.normalized())
 	if look != null and look.has_method(&"hands_drop"):
-		position = Vector2(0.0, look.call(&"hands_drop") as float)
+		_home = Vector2(0.0, look.call(&"hands_drop") as float)
+		position = _home
 	_way = Facing.way_of(direction)
 	_settle()
 
@@ -93,6 +96,9 @@ func _process(delta: float) -> void:
 	if _age_s >= life_s:
 		queue_free()
 		return
+	var body := get_parent() as PlayerBody
+	if body != null:
+		position = _home + body.drawn_off
 	if frame() != _drawn_frame or style == Style.THROW:
 		_settle()
 

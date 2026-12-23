@@ -61,6 +61,8 @@ var _creak: float = 1.0
 var _dropped: Dictionary[int, float] = {}
 var _sank: Dictionary[int, float] = {}
 var _plops: Dictionary[int, float] = {}
+# bota-algo: the newest stack thrown over the side that was heard (CrossingOverboard's ids only grow).
+var _last_thrown: int = 0
 var _bottle: int = 0
 var _doused_s: float = -1.0
 var _eaten_s: float = -1.0
@@ -129,6 +131,7 @@ func _forget() -> void:
 	_dropped.clear()
 	_sank.clear()
 	_plops.clear()
+	_last_thrown = 0
 
 
 # --- what to dodge --------------------------------------------------------------------------------
@@ -384,6 +387,13 @@ func _step_overboard(crossing: Crossing, delta: float, fresh: bool) -> void:
 		if _plops[peer] <= 0.0:
 			_plops.erase(peer)
 			_place_rider(tuning.plop_id, crossing, peer)
+	# bota-algo: a stack thrown over the side.
+	var last: int = _last_thrown
+	for entry: Dictionary in crossing.overboard.adrift:
+		if entry["thrown"] and int(entry["id"]) > last:
+			_last_thrown = maxi(_last_thrown, int(entry["id"]))
+			if not fresh:
+				_place_rider(tuning.plop_id, crossing, int(entry["owner"]))
 
 
 func _step_deck(crossing: Crossing, fresh: bool) -> void:

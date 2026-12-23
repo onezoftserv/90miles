@@ -156,6 +156,7 @@ var _give_item_id: StringName = &""
 var _give_to: PlayerBody = null
 # suelta-algo: the hold under way sets the stack down instead of handing one over.
 var _dropping: bool = false
+var _dropping_at_sea: bool = false
 # ahi-te-va: the hold under way throws it to a friend a few tiles away.
 var _tossing: bool = false
 ## How many times the dimming was worked out (a test reads it: never every frame).
@@ -711,10 +712,11 @@ func _update_give(delta: float) -> void:
 
 
 func _begin_give() -> void:
-	var to := give_receiver()
+	# bota-algo: nothing is given at sea, whoever stands there, so the key throws it over the side.
+	var to: PlayerBody = give_receiver() if not at_sea() else null
 	# a-quien-le-toca: a dare that stands is taken with the same key, and an empty hand dares.
 	var darer: int = Suertes.of(session).dared_by if to != null else 0
-	if darer != 0 or (to != null and ItemUser.item_at(body, selected) == null and not at_sea()):
+	if darer != 0 or (to != null and ItemUser.item_at(body, selected) == null):
 		Suertes.of(session).ask(darer if darer != 0 else session.peer_of(to))
 		return
 	if ItemUser.item_at(body, selected) == null:
@@ -748,6 +750,7 @@ func _begin_set_down() -> void:
 		AudioManager.play_sfx(REFUSE_SOUND)
 		return
 	_dropping = true
+	_dropping_at_sea = at_sea()
 	_give_slot = selected
 	_give_item_id = body.inventory.slots[selected].item_id
 	_give_timer.start(_party.handover_hold_s)
@@ -755,8 +758,9 @@ func _begin_set_down() -> void:
 
 func _same_give() -> bool:
 	if _dropping:
-		# A teammate who steps up meanwhile ends it: the same button would now give.
-		return selected == _give_slot and body.inventory.slots[selected].item_id == _give_item_id and give_receiver() == null and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
+		# A teammate who steps up meanwhile ends it: the same button would now give (not at sea).
+		# Nor does what was begun on the sand end in the sea because somebody launched meanwhile.
+		return selected == _give_slot and body.inventory.slots[selected].item_id == _give_item_id and at_sea() == _dropping_at_sea and (at_sea() or give_receiver() == null) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 	if selected != _give_slot or body.inventory.slots[selected].item_id != _give_item_id or not is_instance_valid(_give_to):
 		return false
 	return _give_reason(_give_to, _tossing) == HandOver.Reason.OK
@@ -1083,7 +1087,7 @@ func _show_line() -> void:
 		elif far != null:
 			line = with_give(line, _give_key, text.line(&"pitch" if AlBate.of(session).would_pitch(item.id, far) else &"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
-			line = with_give(line, _give_key, text.line(&"drop", locale), "")
+			line = with_give(line, _give_key, text.line(&"drop_sea" if at_sea() else &"drop", locale), "")
 	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0:
 		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:

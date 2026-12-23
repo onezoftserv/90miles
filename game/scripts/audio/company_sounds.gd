@@ -204,7 +204,10 @@ func _walkers(own: PlayerBody) -> Array[Walker]:
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
 		if peer != local_peer and is_instance_valid(body) and _on_foot(body):
-			found.append(_walker(body, _step_id(body, own, Crossing.ridden_by(session, peer)), tuning.friend_db + ground.ground_level_db(body.movement_state, false), tuning.friend_tiles))
+			var friend: Walker = _walker(body, _step_id(body, own, Crossing.ridden_by(session, peer)), tuning.friend_db + ground.ground_level_db(body.movement_state, false), tuning.friend_tiles)
+			# camina-parejo: they are heard to walk as they are seen to, evenly.
+			friend.at += body.drawn_off
+			found.append(friend)
 	for node: Node in session.entities.get_children():
 		if node.is_queued_for_deletion():
 			continue

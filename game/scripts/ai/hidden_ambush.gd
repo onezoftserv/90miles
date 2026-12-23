@@ -78,6 +78,10 @@ func names() -> Array[StringName]:
 	return [&"HIDDEN", &"RISE", &"SINK", &"HOLD"]
 
 
+func shown_state(state_id: int, windup: float) -> int:
+	return State.SINK if state_id == State.RISE and windup >= 1.0 else state_id
+
+
 ## It stays in its hole: no step anywhere is allowed.
 func can_stand(creature: Creature, _world: CreatureWorld, position: Vector2) -> bool:
 	return position.distance_to(creature.nest) < 1.0
@@ -120,7 +124,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 				creature.facing = (quarry.global_position - creature.position).normalized()
 			elif is_instance_valid(_bait) and _bait.global_position != creature.position:
 				creature.facing = (_bait.global_position - creature.position).normalized()
-			if _rise_s >= windup_s:
+			if _rise_s >= windup_s + world.line_wait_s(quarry):
 				_bite(creature, world)
 		State.SINK:
 			_sink_left_s -= delta

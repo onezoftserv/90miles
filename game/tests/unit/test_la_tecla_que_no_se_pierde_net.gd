@@ -1,13 +1,13 @@
 extends GutTest
 ## la-tecla-que-no-se-pierde, over ENet on localhost with a host and a client (NetHarness): the host
-## stands still for two seconds, more than the time its limits let a client catch up on. The client's
+## stands still for more than three seconds, more than the time its limits let a client catch up on. The client's
 ## messages of those seconds reach it all at once (the test holds them and hands them over together),
 ## and what the client pressed in the part the host refuses still counts, once.
 
-const FROZEN_FRAMES: int = 120
-## Inside the part of the backlog the host refuses: past the 75 frames of slack, before the newest 8.
-const LOST_FROM: int = 90
-const LOST_TO: int = 96
+const FROZEN_FRAMES: int = 200
+## Inside the part of the backlog the host refuses: past the 150 frames of slack.
+const LOST_FROM: int = 165
+const LOST_TO: int = 171
 const TIMEOUT_S: float = 5.0
 
 var net: NetHarness

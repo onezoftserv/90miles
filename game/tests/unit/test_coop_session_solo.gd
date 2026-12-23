@@ -102,5 +102,5 @@ func test_a_direct_call_outside_an_rpc_has_no_sender_and_is_ignored() -> void:
 	# The handler acts for the RPC's sender; called directly there is none (id 0).
 	var session := _solo()
 	var body := session.body(1)
-	session.submit_intents(1, PackedVector2Array([Vector2.RIGHT]), PackedByteArray([0]), PackedFloat64Array([DT]))
+	session.submit_intents(IntentRuns.pack([PendingIntent.create(1, MoveIntent.create(Vector2.RIGHT), DT)]))
 	assert_eq(body.net.net_ack_seq, 0)

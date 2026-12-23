@@ -269,7 +269,10 @@ func _is_whole() -> bool:
 func _stand(hud: InteractPrompt, windows: Array[Rect2], under: bool) -> bool:
 	_under = under
 	label.position.x = -roundf(label.size.x / 2.0)
-	position.y = UNDER_PX + TAIL_ROWS + PLATE_PAD.y - label.position.y if under else _over_y
+	# camina-parejo: under the figure, not under the body (_over_y has it already).
+	var speaker := get_parent() as PlayerBody
+	var figure_y: float = speaker.drawn_off.y if speaker != null else 0.0
+	position.y = figure_y + UNDER_PX + TAIL_ROWS + PLATE_PAD.y - label.position.y if under else _over_y
 	var prompt: Rect2 = hud.prompt_rect() if under and hud.visible else Rect2()
 	if not prompt.has_area():
 		return _step_aside(hud, windows)
@@ -372,7 +375,7 @@ func _place() -> void:
 		position = OFFSET + Vector2(0.0, pop_px())
 		return
 	var look := player.get_node_or_null(NodePath(LOOK_NAME)) as BodyLook
-	var bottom: float = look.head_anchor_y() if look != null else OFFSET.y
+	var bottom: float = (look.head_anchor_y() if look != null else OFFSET.y) + player.drawn_off.y
 	var tag := player.get_node_or_null(NodePath(TAG_NAME)) as NameTag
 	if tag != null and tag.visible and tag.label != null:
 		bottom = minf(bottom, tag.position.y + tag.label.position.y)
@@ -388,7 +391,7 @@ func _place() -> void:
 	for node: Node in get_tree().get_nodes_in_group(BodyMarks.GROUP):
 		if node is BodyMarks:
 			bottom = _over_marks(player, node as BodyMarks, bottom)
-	position = Vector2(0.0, bottom - TAIL_ROWS - (label.position.y + label.size.y) + pop_px())
+	position = Vector2(player.drawn_off.x, bottom - TAIL_ROWS - (label.position.y + label.size.y) + pop_px())
 
 
 # lo-que-hace-el-de-al-lado: the bubble's bottom, clear of the marks over whoever stands beside the speaker (a
@@ -407,7 +410,7 @@ func _over_marks(player: PlayerBody, marks: BodyMarks, bottom: float) -> float:
 # bottom at `bottom` (the player's own pixels): the bubble then goes above it instead of under it.
 func _in_the_way(player: PlayerBody, to_hud: Callable, rect: Rect2, bottom: float) -> bool:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
-	var centre: Vector2 = to_hud.call(canvas * Vector2(0.0, bottom))
+	var centre: Vector2 = to_hud.call(canvas * Vector2(player.drawn_off.x, bottom))
 	var mine := Rect2(centre.x - label.size.x / 2.0 - PLATE_PAD.x, centre.y - label.size.y - PLATE_PAD.y, label.size.x + PLATE_PAD.x * 2.0, label.size.y + PLATE_PAD.y * 2.0)
 	return mine.intersects(rect)
 

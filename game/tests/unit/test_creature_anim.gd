@@ -183,6 +183,22 @@ func test_the_shark_plays_circle_then_strike_once_as_it_retreats_then_move() -> 
 	assert_almost_eq(strike_frames * FRAME_S, strike_s, FRAME_S, "strike plays once, for its own length")
 
 
+# lo-esquivaste: a strike that waits for a friend's line is held for as long as that takes.
+func test_a_strike_held_before_the_retreat_is_played_once() -> void:
+	var frames := _frames([&"idle", &"circle", &"move", &"strike"])
+	var entry := _shark_entry()
+	entry.one_shots[&"strike"] = &"strike"
+	var anim := CreatureAnim.new()
+	anim.observe(Vector2.ZERO, FRAME_S)
+	anim.update(frames, entry, &"circle", Vector2.RIGHT, FRAME_S)
+	var played: int = 0
+	for frame: int in 90:
+		anim.observe(Vector2(frame + 1.0, 0.0), FRAME_S)
+		var state: StringName = &"STRIKE" if frame < 3 else &"RETREAT"
+		played += int(anim.update(frames, entry, state, Vector2.RIGHT, FRAME_S) == &"strike")
+	assert_almost_eq(played * FRAME_S, CreatureAnim.length_s(frames, &"strike"), FRAME_S)
+
+
 func test_a_peer_that_first_sees_the_retreat_plays_no_strike() -> void:
 	var frames := _frames([&"idle", &"move", &"strike"])
 	var anim := CreatureAnim.new()
@@ -205,7 +221,7 @@ func test_the_shipped_shark_art_plays_strike_on_entering_retreat() -> void:
 	assert_not_null(art, "creature_art.tres loads")
 	if art == null:
 		return
-	assert_eq(art.entry(&"reef_shark").one_shots, {&"retreat": &"strike"} as Dictionary[StringName, StringName])
+	assert_eq(art.entry(&"reef_shark").one_shots, {&"retreat": &"strike", &"strike": &"strike"} as Dictionary[StringName, StringName])
 
 
 # --- the shipped sandbar creatures ---------------------------------------------------------------

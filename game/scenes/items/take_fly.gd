@@ -46,7 +46,7 @@ static func hand_over(session: Node, giver: PlayerBody, taker: PlayerBody, item_
 		return
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
 	var fly := TakeFly.new()
-	fly.from = giver.global_position + HANDS
+	fly.from = giver.global_position + giver.drawn_off + HANDS
 	fly.target = taker
 	fly.texture = PlantLooks.shown_icon(item, session) if item != null else null
 	session.add_child(fly)
@@ -109,7 +109,9 @@ func _gap_px() -> float:
 # Where the target's hands are drawn now: lower on a body in the water, whose head alone shows.
 func _hands() -> Vector2:
 	var look := target.get_node_or_null(^"Look") as PlayerLook
-	return target.global_position + HANDS + Vector2(0.0, look.hands_drop() if look != null else 0.0)
+	var body := target as PlayerBody
+	var off: Vector2 = body.drawn_off if body != null else Vector2.ZERO
+	return target.global_position + off + HANDS + Vector2(0.0, look.hands_drop() if look != null else 0.0)
 
 
 func _draw() -> void:

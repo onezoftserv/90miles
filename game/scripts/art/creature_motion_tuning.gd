@@ -7,13 +7,11 @@ extends Resource
 const STANDARD_PATH: String = "res://resources/creature_motion_tuning.tres"
 
 @export_group("On a client's screen")
-## A new synced place is reached in about this long: a little over the time between two of them
-## (Creature.SYNC_INTERVAL_S), so the drawing never stops between two.
+## The dinghy's new synced place is reached in about this long: over the time between two of them, so
+## the drawing never stops between two.
 @export var glide_s: float = 0.12
-## A jump longer than this is no walk: the drawing goes there at once. A strike's own leap
-## (a state change with a one-shot, or a windup let go) counts from `strike_jump_px`.
+## A jump longer than this is no walk: the drawing goes there at once.
 @export var glide_snap_px: float = 48.0
-@export var strike_jump_px: float = 12.0
 
 @export_group("Its own time")
 ## The most a creature's own clock runs fast or slow.

@@ -8,6 +8,9 @@ extends GutTest
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TIMEOUT_S: float = 6.0
+## Nothing is called in the opening seconds of the crossing this rolls. One roll in 200 calls a waterspout
+## at once, and then its line comes before the Stream's (el-aviso-primero), as it should for a player.
+const SEED: int = 1
 
 
 ## A stand-in for the island keeper: what ConditionCheck and the crossing ask it by method.
@@ -27,6 +30,7 @@ var text: CrossingText = CrossingText.standard()
 
 func before_each() -> void:
 	net = NetHarness.new(self)
+	rng.seed = SEED
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(DayClock.NIGHT_START_S + 10.0)
 

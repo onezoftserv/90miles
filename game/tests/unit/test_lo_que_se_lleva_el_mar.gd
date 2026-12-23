@@ -177,8 +177,12 @@ func test_what_floats_travels_in_the_play_state() -> void:
 	assert_false(other.adrift[0].has("uses"), "what only the host needs stays on the host")
 	other.read([[["x"]], {}, {}], crossing)
 	assert_eq(other.adrift.size(), 1, "malformed data changes nothing")
-	other.read([[[1, &"no_such_item", 1, 0.0, 0.0, 9.0, 1, 0.0]], {}, {}], crossing)
+	other.read([[[1, &"no_such_item", 1, 0.0, 0.0, 9.0, 1, 0.0, false]], {}, {}], crossing)
 	assert_eq(other.adrift[0]["item"], &"rope")
+	other.read([[[1, &"nails", 1, 0.0, 0.0, 9.0, 1, 0.0, 1]], {}, {}], crossing)
+	assert_eq(other.adrift[0]["item"], &"rope", "nor whether it was thrown over, unless it is a yes or a no")
+	other.read([[[1, &"nails", 1, 0.0, 0.0, 9.0, 1, 0.0, true]], {}, {}], crossing)
+	assert_eq(other.adrift[0]["item"], &"nails", "a good row is taken")
 
 
 func test_a_rider_who_starts_in_the_water_drops_nothing() -> void:

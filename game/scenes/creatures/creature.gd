@@ -2,12 +2,11 @@ class_name Creature
 extends Node2D
 ## One creature of the island or the crossing (creatures-ai), read from its CreatureData: a generic
 ## scene, a brain from the data's behavior. Host only: the host ticks the brain and the session
-## syncs position, facing and state; a client draws the creature and never moves or damages with
-## it. `world` is set on the host's creatures only.
+## syncs position, facing and state; a client draws the creature along the host's places (NetMotion) and
+## never damages with it. `world` is set on the host's creatures only.
 
 const SCENE: PackedScene = preload("res://scenes/creatures/creature.tscn")
 const SYNC_NAME: StringName = &"Sync"
-const SYNC_INTERVAL_S: float = 0.1
 ## creature-tells: every creature in the tree (a pack call looks its own kind up here).
 const GROUP: StringName = &"creatures"
 ## loot-fling: how far a dropped piece lands from the body (under a tile, so it stays on the same
@@ -37,6 +36,18 @@ var home_range_tiles: float = 0.0
 ## los-yates (creatures-ai "El Tigre circles the yachts"), host: the places it swims round while it hunts
 ## nobody, in order and over again (the yachts), given by whoever posts it; empty: its goals are drawn.
 var beat: PackedVector2Array = PackedVector2Array()
+## Synced (sin-brincos): where the host has it and at which of its physics steps. The host's is read off
+## the creature as it is sent; a client walks `position` along them.
+var net_position: Vector2 = Vector2.ZERO:
+	get:
+		return net_position if _is_drawn_only() else position
+	set(value):
+		net_position = value
+		if not _followed:
+			position = value
+var net_step: int = 0:
+	get:
+		return net_step if _is_drawn_only() else HostClock.step_now()
 ## Synced: where it faces, and the brain's state.
 var facing: Vector2 = Vector2.DOWN
 var state_id: int = 0
@@ -132,6 +143,14 @@ var _interactive: bool = false
 # It takes something a player can have in hand (Feeding): its prompt shows to that player.
 var _fed: bool = false
 var _listening: bool = false
+# sin-brincos: on the host, how often it is sent; on a client, the path it is drawn along, whether a state
+# has come since it spawned, and whether something else (a patrol's own loop) places it now.
+var _sync: MultiplayerSynchronizer = null
+var _pace: SyncPace = SyncPace.new()
+var _motion: NetMotion = NetMotion.new()
+var _host_clock: HostClock = null
+var _followed: bool = false
+var _runs_itself: bool = false
 
 @onready var interactable: Interactable = $Interactable
 
@@ -145,6 +164,7 @@ static func make(creature_data: CreatureData) -> Creature:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	set_process(false)
 	add_child(NetOver.new())  # enredado: drawing only.
 	add_child(HitFlash.new())  # la-pelea: drawing only.
 	add_child(BleedDrops.new())  # la-herida: drawing only.
@@ -185,7 +205,7 @@ func _exit_tree() -> void:
 ## none.
 func attach_sync() -> void:
 	var config := SceneReplicationConfig.new()
-	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled", ".:hit_serial", ".:bleeding"]
+	var properties: Array[String] = [".:net_position", ".:net_step", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled", ".:hit_serial", ".:bleeding"]
 	# el-tigre: a bodied boss's health reaches every peer for its bar.
 	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
 		properties.append(".:health_left")
@@ -209,9 +229,62 @@ func attach_sync() -> void:
 		config.property_set_replication_mode(NodePath(property), SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = SYNC_NAME
-	sync.replication_interval = SYNC_INTERVAL_S
+	sync.replication_interval = SyncPace.FAST_S
 	sync.replication_config = config
+	sync.synchronized.connect(_follow)
 	add_child(sync)
+	_sync = sync
+
+
+# sin-brincos: whether this peer only draws it (a client in a session).
+func _is_drawn_only() -> bool:
+	return is_inside_tree() and not is_multiplayer_authority()
+
+
+# Client: a state of the host's came.
+func _follow() -> void:
+	if not net_position.is_finite():
+		return
+	if not _followed:
+		_followed = true
+		var session := CoopSession.of(self)
+		_host_clock = session.host_clock if session != null else HostClock.new()
+		set_process(true)
+	_motion.take(HostClock.seconds(net_step), net_position)
+
+
+# Client only: it goes along the host's places. A patrol on its loop is placed by the loop.
+func _process(_delta: float) -> void:
+	if is_patrol() and view().runs(self):
+		_runs_itself = true
+		return
+	var now_s: float = Time.get_ticks_usec() / 1000000.0
+	if _runs_itself:
+		_runs_itself = false
+		_motion.settle_from(_host_clock, now_s, position)
+	position = _motion.drawn(_host_clock, now_s, position)
+
+
+## camina-parejo D10: how far its drawing was let go without its having walked there; ZERO on the host. Whoever
+## reads a walk from where it is drawn takes this off first.
+func let_go_px() -> Vector2:
+	return _motion.let_go
+
+
+# Host: what a client sees of it, for the pace it is sent at. A patrol on its loop is drawn from its
+# clock, which every peer runs, so its place says nothing new; but while everybody at the dominoes
+# lets the night run, only the host's clock runs faster, and it is said as anything that moves.
+func _shown_state() -> Array:
+	var state: Array = [facing, state_id, perch_peer, windup, stir_level, asleep, voice_serial, tangled, hit_serial, bleeding, theft_serial, health_left]
+	if not is_patrol():
+		state.append(position)
+		return state
+	state.append_array([alert_serial, light_on, vigilance, squad_state, landing, dinghy_t, squad_serial, dinghy_stolen])
+	if not view().runs(self):
+		state.append_array([position, beam])
+	elif not is_equal_approx(Engine.time_scale, 1.0):
+		state.append(route_t)
+	return state
 
 
 ## True for a patrol boat (its data has a loop to run).
@@ -489,6 +562,8 @@ func _die() -> void:
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		advance(delta)
+		if _sync != null and not multiplayer.get_peers().is_empty():
+			_sync.replication_interval = _pace.step(_shown_state(), delta)
 	elif brain != null:
 		brain.state = state_id
 		if is_patrol():

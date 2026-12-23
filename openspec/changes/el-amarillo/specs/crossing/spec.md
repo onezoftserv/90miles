@@ -136,7 +136,7 @@ A landed fish SHALL draw a shark through the crossing's shark passes: the host a
 - **THEN** no shark is drawn
 
 ### Requirement: The cutter closes the coast
-The host SHALL add one cutter beat to the plan of a crossing that closes an act its tuning lists (the coast), in a window no other beat shares, clear of a squall's blow. A crossing by a heading with `lancha` ("The price of a heading") SHALL have one too, by the same rules. When no window fits, no cutter SHALL come, and if a squall was the reason the riders SHALL be told the cutter stayed in port.
+The host SHALL add one cutter beat to the plan of a crossing that closes an act its tuning lists (the coast), in a window no other beat shares, clear of a squall's blow. A crossing by a heading with `lancha` ("The price of a heading") SHALL have one too, by the same rules. When no window fits, no cutter SHALL come, and if a squall was the reason the riders SHALL be told the cutter stayed in port. A squall is the reason only on a crossing long enough for the cutter without it: where a tow or the motor left no room, no cutter comes and nothing is said.
 
 #### Scenario: The crossing out of the coast meets the cutter
 - **GIVEN** a party on the coast cay, the last island of act 1
@@ -147,6 +147,11 @@ The host SHALL add one cutter beat to the plan of a crossing that closes an act 
 - **GIVEN** a party on the sandbar, or on a reef inside act 2 whose heading has no `lancha`
 - **WHEN** it launches
 - **THEN** the plan holds no cutter beat
+
+#### Scenario: Solo, a tow too short for the cutter
+- **GIVEN** exactly one offline player on the coast cay whose crossing a tow cut to 32 s, with a squall rolled for 70 s
+- **WHEN** it launches
+- **THEN** no cutter comes, and no line says that one stayed in port
 
 ### Requirement: The other balseros' raft
 On a raft crossing left from the second island or later, the other balseros' raft SHALL pass 15% of the time, on dice of its own that move no other beat, 6 or 7 tiles from the deck's middle. By a heading with `vecina` ("The price of a heading") it SHALL pass for certain, whatever the vessel, in the place of a plain piece. A line SHALL announce it. While it is in sight a rider aboard SHALL be able to hail it once from the rail on its side: every rider gains 8 Ánimo and the raft rows on. Not hailing it SHALL cost nothing. Clients SHALL mirror the host's outcome, and one offline rider plays it exactly as a party does.
