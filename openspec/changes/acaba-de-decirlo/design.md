@@ -13,7 +13,7 @@
 
 1. **The queue is on the bubble**, not in a new keeper: it lives as long as somebody is speaking, follows them, and goes with them.
 2. **Read, not gone.** The next line comes when the one on show has had its reading time (1.5 s and 0.07 s a letter), even if it was to stay longer.
-3. **The caller says which kind it is**: `say_in_turn` waits, `show_bubble` does not. The smoke far off already waits until nobody is speaking (`SmokeSigns._remark`). The cave filling with water, lightning beside you and a wound stay with `show_bubble`. A wound's line looks first whether the player is speaking (`MeterVoices._quiet`); it now passes over a line that waited its turn, because with a queue there is no moment without one, and a drip of manchineel lasts ten seconds.
+3. **The caller says which kind it is**: `say_in_turn` waits, `show_bubble` does not. The signs at the view's edge (smoke, the rag on a pole) begin only when nobody is speaking (`EdgeSign._say_once`), and are said again if they are cut. The cave filling with water, lightning beside you and a wound stay with `show_bubble`. A wound's line looks first whether the player is speaking (`MeterVoices._quiet`); it now passes over a line that waited its turn, because with a queue there is no moment without one, and a drip of manchineel lasts ten seconds.
 4. **Fifteen seconds at most.** Two long lines fit in that; a third would talk of a rain that has passed.
 5. **Nobody repeats what was understood.** Six tenths of the reading time are enough, counting every time the line was up: in a drawn run "Humo por allá" was cut at three and a half seconds of its four and a half, twice, and said three times.
 6. **Whoever goes down says nothing more**: the lines that waited go.

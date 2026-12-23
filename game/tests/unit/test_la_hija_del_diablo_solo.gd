@@ -64,11 +64,9 @@ func test_solo_nothing_is_said_of_the_sun_in_the_shade_or_late_in_the_day() -> v
 	_warned(20.0)
 	assert_eq(_said(), "", "the noon is over")
 	sky.start_at(NOON_S, 31)
-	var ground := session.body(1).terrain as GridTerrain
-	assert_not_null(ground)
-	if ground == null:
-		return
-	ground.shaded[session.body(1).cell()] = true
+	var roof := GridTerrain.new()
+	roof.shaded[session.body(1).cell()] = true
+	session.body(1).terrain = roof
 	_warned(20.0)
 	assert_eq(_said(), "", "in the shade")
 

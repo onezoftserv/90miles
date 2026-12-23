@@ -164,3 +164,20 @@ func test_a_wound_goes_over_what_waited_its_turn_and_not_over_what_could_not_wai
 	body.meters.set_status(DataEnums.Status.STUNG, true)
 	voices.tick(0.1)
 	assert_eq(_said(), cure, "one wound's cure is read before the next one's")
+
+
+func test_solo_what_a_sign_far_off_makes_them_say_comes_back_after_a_danger() -> void:
+	var smoke := SmokeSigns.new()
+	smoke.set_process(false)
+	add_child_autofree(smoke)
+	smoke.session = session
+	session.show_bubble(body, FIRST)
+	assert_false(smoke._say_once(SmokeSigns.LINE_KEY, SECOND, 0.0, 4.5), "not over what they are saying")
+	CoopSession.fall_silent(body)
+	assert_true(smoke._say_once(SmokeSigns.LINE_KEY, SECOND, 0.0, 4.5))
+	var line: String = _said()
+	assert_ne(line, "")
+	_read(0.5)
+	session.show_bubble(body, DANGER)
+	_read(SpeechBubble.read_s(DANGER) + 0.5)
+	assert_eq(_said(), line, "nobody had read it")

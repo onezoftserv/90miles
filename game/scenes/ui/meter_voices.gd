@@ -20,16 +20,10 @@ const FAR_OUT_TILES: int = 3
 const WINDED_KEY: StringName = &"winded"
 ## quemao (survival-meters "A burn is said"): said once as a burn starts.
 const BURNT_KEY: StringName = &"burnt"
-# Whether nothing to stand on is within FAR_OUT_TILES of `player`.
-static func _far_out(player: PlayerBody) -> bool:
-	var here: Vector2i = CreatureNav.cell_of(player.global_position)
-	for y: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
-		for x: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
-			if not TerrainQuery.is_water(player.terrain.terrain_at(here + Vector2i(x, y))):
-				return false
-	return true
-
-
+## una-mata-no-es-el-sol (survival-meters "A burn is said"): said in its place when a plant's sap burned
+## them: a sun burn starts with a day to go, a plant's with seconds.
+const SAP_KEY: StringName = &"burnt_sap"
+const SUN_SHARE: float = 0.5
 ## lo-que-te-cura (survival-meters "A wound is said"): the line sets of the other wounds, the status each
 ## speaks of (sunstroke is no status), the worst first; and those said when the cure is in the bag.
 const SUNSTROKE_KEY: StringName = &"sunstroke"
@@ -134,6 +128,7 @@ func tick(delta: float) -> void:
 		if voice == null:
 			voice = MeterVoice.new(tuning)
 			_voices[player] = voice
+			_pass_over_burn(peer_id, player)
 		voice.slot = player.look_slot
 		var meters: SurvivalMeters = player.meters
 		if meters.dead:
@@ -207,6 +202,16 @@ func _by_palm(peer_id: int, player: PlayerBody) -> bool:
 	return false
 
 
+# Whether nothing to stand on is within FAR_OUT_TILES of `player`.
+static func _far_out(player: PlayerBody) -> bool:
+	var here: Vector2i = CreatureNav.cell_of(player.global_position)
+	for y: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
+		for x: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
+			if not TerrainQuery.is_water(player.terrain.terrain_at(here + Vector2i(x, y))):
+				return false
+	return true
+
+
 ## la-orilla (first-time player review, 2026-12-12): the water's two lines, each due once: SWIM_KEY
 ## the first time a player swims out from the land in a run (aguanta-abajo: not a step from the beach, nor in the
 ## flooded room of a ship, where "out here" is not true) ("swimming tires"), WINDED_KEY when they run dry in the
@@ -228,7 +233,7 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 ## lo-que-te-cura (survival-meters "A wound is said"): the line for a wound or sickness that has just
 ## started on `player` (from the synced statuses, so every peer says it over the same player). With its
 ## cure in a bag this peer knows, the line names it, each time; without, what cures it or how it passes:
-## a burn each time (quemao), the others once an island. One that starts while the player cannot speak is
+## a burn each time (quemao; a plant's in its own words), the others once an island. One that starts while the player cannot speak is
 ## said once they can, if it is still on. "" otherwise.
 func _wound_key(peer_id: int, player: PlayerBody) -> StringName:
 	var due: StringName = &""
@@ -246,11 +251,24 @@ func _wound_key(peer_id: int, player: PlayerBody) -> StringName:
 		if cure != &"":
 			due = cure
 		elif wound == BURNT_KEY:
-			due = wound
+			due = SAP_KEY if burnt_by_a_plant(player.meters) else wound
 		elif not _said(peer_id, wound, _island_number()):
 			_hints_said[_hint_key(peer_id, wound, _island_number())] = true
 			due = wound
 	return due
+
+
+# una-mata-no-es-el-sol: a burn already on when this screen first meets `player` (a run taken up again, a
+# friend found on joining) was said when it began, and by now nobody can tell whose it was.
+func _pass_over_burn(peer_id: int, player: PlayerBody) -> void:
+	if player.meters.has_status(WOUND_KEYS[BURNT_KEY]):
+		_wounds_said["%d/%s" % [peer_id, BURNT_KEY]] = true
+
+
+## una-mata-no-es-el-sol: whether the burn now on `meters` is a plant's (the guao, a manchineel's drip).
+static func burnt_by_a_plant(meters: SurvivalMeters) -> bool:
+	return meters.has_status(DataEnums.Status.SUNBURN) and meters.burn_left_s > 0.0 \
+			and meters.burn_left_s < meters.tuning.sunburn_s * SUN_SHARE
 
 
 ## lo-que-te-cura: the line set naming the thing in `player`'s bag that cures `status`, or "" (also for
