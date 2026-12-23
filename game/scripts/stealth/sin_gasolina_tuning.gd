@@ -12,6 +12,8 @@ const PATH: String = "res://resources/sin_gasolina_tuning.tres"
 @export var hunger_to: float
 ## What they are sent off with, the first time on each island: item id to how many.
 @export var jabita: Dictionary[StringName, int] = {}
+## agua-con-azucar: Spanish then English: what each player of a whole party sent back reads on the beach.
+@export var party_line: PackedStringArray = PackedStringArray()
 ## Spanish then English: what the one who waits reads, with the time left for the %s, and once the time is
 ## up but nobody can bring them yet.
 @export var waiting_line: PackedStringArray = PackedStringArray()
@@ -56,6 +58,11 @@ func of_gone(nth: int, named: String, locale: String) -> String:
 ## What they read once ashore; `nth` picks the line.
 func of_self(nth: int, locale: String) -> String:
 	return _pick(self_en if locale.begins_with("en") else self_es, nth)
+
+
+## agua-con-azucar: what each player of a party sent back reads, before the line of the jabita.
+func of_party(locale: String) -> String:
+	return _in_locale(party_line, locale)
 
 
 ## What they read of the jabita, after the line above.

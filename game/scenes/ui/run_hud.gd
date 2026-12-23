@@ -438,6 +438,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	Llegadas.of(session).arrived.connect(_on_arrived)
 	SinGasolina.of(session).rowed_away.connect(_on_rowed_away)
 	SinGasolina.of(session).set_ashore.connect(_on_set_ashore)
+	SinGasolina.of(session).back_from_the_station.connect(_on_back_from_the_station)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -1274,6 +1275,15 @@ func _on_set_ashore(peer_id: int, nth: int, jabita: bool) -> void:
 	var locale: String = CoopSession.locale_of(session)
 	_return_lines.append(words.of_self(nth, locale) if peer_id == local_peer else words.of_them(nth, session.player_name(peer_id), locale))
 	if jabita and peer_id == local_peer:
+		_return_lines.append(words.of_jabita(locale))
+
+
+# agua-con-azucar: the whole party was sent back, and the station's cook sent nobody off empty-handed.
+func _on_back_from_the_station() -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	if is_instance_valid(_local_body) and not _local_body.meters.dead:
+		_return_lines.append(words.of_party(locale))
 		_return_lines.append(words.of_jabita(locale))
 
 
