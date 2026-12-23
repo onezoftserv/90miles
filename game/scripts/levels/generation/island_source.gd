@@ -250,8 +250,8 @@ static func settle() -> void:
 		_finish(key)
 
 
-## en-un-dos-por-tres: the same for the islands of `keys` (as `prepare` gave them) alone: a run's end waits for what
-## that run asked for, never for the kept run's island that the title is having made.
+## en-un-dos-por-tres: the same for the islands of `keys` (as `prepare` gave them) alone. sin-esperar-al-salir: a run
+## outside the shell ends with it; low-priority threads can share one slot, so it may wait for others' islands too.
 static func settle_these(keys: Array[String]) -> void:
 	for key: String in keys:
 		_finish(key)

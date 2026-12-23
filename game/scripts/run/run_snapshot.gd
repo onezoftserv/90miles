@@ -68,7 +68,7 @@ const KEPT: Dictionary[StringName, Array] = {
 ## what is kept another way (`_talks_out`, `_members_out`), and seconds counted from the launch of the game.
 const LEFT: Dictionary[StringName, Array] = {
 	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results",
-		&"_waiting_peers", &"_travel_queued", &"is_dimming", &"_due_ms", &"_off_chain", &"chain_overrides", &"_asked", &"_pending", &"_received", &"_cargo",
+		&"_waiting_peers", &"_travel_queued", &"is_dimming", &"_due_ms", &"_off_chain", &"chain_overrides", &"_asked", &"leaves_threads", &"_pending", &"_received", &"_cargo",
 		&"_salvage", &"brought_pickups", &"_capture_landing", &"_heading_locked",
 		&"_locked_detour"],
 	RECORD: [],
