@@ -1604,6 +1604,8 @@ func _show_cut() -> void:
 	var made: RunSummary = _cut
 	_cut = null
 	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
+	# There is no run behind this one.
+	_backdrop.visible = true
 	summary.clock = clock
 	summary.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
 	# They may have been in a lobby since, and spent some there.

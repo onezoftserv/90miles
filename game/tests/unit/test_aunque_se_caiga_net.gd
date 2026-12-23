@@ -72,6 +72,7 @@ func test_what_the_run_was_worth_is_counted_and_shown() -> void:
 	assert_eq(_perfil().runs, 1, "it counts at once")
 	papo._leave_host_lost()
 	assert_eq(papo.flow, GameShell.Flow.SUMMARY)
+	assert_true(papo._backdrop.visible, "no run is left to show behind it")
 	var summary := papo.screen as SummaryScreen
 	assert_eq(summary.heading.text, SummaryScreen.CUT_HEADING)
 	assert_eq(summary.note.text, SummaryScreen.CUT_NOTE)
