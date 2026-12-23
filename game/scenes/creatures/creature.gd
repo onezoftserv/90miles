@@ -259,7 +259,8 @@ func _process(_delta: float) -> void:
 
 
 # Host: what a client sees of it, for the pace it is sent at. A patrol on its loop is drawn from its
-# clock, which every peer runs, so its place says nothing new.
+# clock, which every peer runs, so its place says nothing new; but while everybody at the dominoes
+# lets the night run, only the host's clock runs faster, and it is said as anything that moves.
 func _shown_state() -> Array:
 	var state: Array = [facing, state_id, perch_peer, windup, stir_level, asleep, voice_serial, tangled, hit_serial, bleeding, theft_serial, health_left]
 	if not is_patrol():
@@ -268,6 +269,8 @@ func _shown_state() -> Array:
 	state.append_array([alert_serial, light_on, vigilance, squad_state, landing, dinghy_t, squad_serial, dinghy_stolen])
 	if not view().runs(self):
 		state.append_array([position, beam])
+	elif not is_equal_approx(Engine.time_scale, 1.0):
+		state.append(route_t)
 	return state
 
 

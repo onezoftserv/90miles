@@ -81,6 +81,8 @@ const TILE: float = 16.0
 const SMOKE_CHECK_S: float = 1.0
 ## How far ahead of the boat the facing looks, in seconds of its lap.
 const FACING_LOOKAHEAD_S: float = 0.1
+## sin-brincos: a heading this near the one it has (half a degree) is no turn.
+const LEAST_TURN: float = 0.01
 ## Tiles per second a boat off its loop (after a chase) makes its way back while it searches.
 const RETURN_SPEED_TILES_S: float = 3.0
 
@@ -406,10 +408,12 @@ func _follow_loop() -> void:
 				_smoke_s = SMOKE_CHECK_S
 			enter(State.LAP)
 			var lap_t: float = PatrolLoop.lap_time(clock_s, _patrol.horizon_warning_s)
-			var ahead: Vector2 = _loop.pose_at(lap_t + FACING_LOOKAHEAD_S) - _loop.pose_at(lap_t)
+			var ahead: Vector2 = (_loop.pose_at(lap_t + FACING_LOOKAHEAD_S) - _loop.pose_at(lap_t)).normalized()
 			_creature.position = _loop.pose_px(lap_t)
-			if ahead != Vector2.ZERO:
-				_creature.facing = ahead.normalized()
+			# sin-brincos: along one side of the loop it differs in its last digits from step to step. That
+			# is no turn, and a client would be sent each of them.
+			if ahead != Vector2.ZERO and _creature.facing.distance_to(ahead) > LEAST_TURN:
+				_creature.facing = ahead
 	_phase = phase
 
 

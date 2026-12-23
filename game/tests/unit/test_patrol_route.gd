@@ -5,6 +5,7 @@ extends GutTest
 ## waits), the smoke, noise and water triggers, fog and the squall.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+const SANDBAR: IslandLayoutData = preload("res://resources/islands/sandbar.tres")
 const FOG: WeatherData = preload("res://tests/fixtures/content/weather/fog_test.tres")
 const STEP_S: float = 0.1
 const TILE: float = 16.0
@@ -116,6 +117,36 @@ func test_in_its_lap_the_boat_is_on_the_loop_and_the_beam_is_the_searchlights() 
 	var light := Searchlight.from_patrol(patrol)
 	assert_almost_eq(boat.beam, light.beam_deg(loop.pose_at(10.0), loop.centroid, 10.0), 0.001)
 	assert_almost_eq(boat.route_t, patrol.horizon_warning_s + 10.0, 0.001)
+
+
+# sin-brincos, coop-networking "What stands still costs little".
+func test_on_its_lap_it_is_sent_as_what_rests_but_for_its_corners() -> void:
+	world.phase = DAY
+	_lap_at(0.0)
+	# Round the sandbar, whose sides run slantwise, unlike this square island's.
+	var sandbar := IslandLayout.build(SANDBAR)
+	brain._loop = PatrolLoop.build(sandbar.terrain, sandbar.size, patrol.route_lap_s, patrol.route_offshore_tiles)
+	var pace := SyncPace.new()
+	var often: int = 0
+	var steps: int = 95 * 60
+	for i: int in steps:
+		boat.advance(1.0 / 60.0)
+		often += int(is_equal_approx(pace.step(boat._shown_state(), 1.0 / 60.0), SyncPace.FAST_S))
+	assert_eq(boat.state_name(), &"LAP")
+	assert_lt(float(often) / steps, 0.25, "every client runs its clock: only a turn is news")
+
+
+func test_while_the_night_runs_at_the_dominoes_the_boat_is_sent_as_what_moves() -> void:
+	_lap_at(10.0)
+	var before: Array = boat._shown_state()
+	boat.advance(1.0 / 60.0)
+	assert_eq(boat._shown_state(), before, "on one side of its loop nothing of it is news")
+	Engine.time_scale = 6.0
+	before = boat._shown_state()
+	boat.advance(1.0 / 60.0)
+	var after: Array = boat._shown_state()
+	Engine.time_scale = 1.0
+	assert_ne(after, before, "only the host's clock runs six times faster, so its clock is news")
 
 
 func test_by_day_there_is_no_light() -> void:

@@ -19,7 +19,8 @@ const DELAY_MAX_S: float = 0.25
 ## The share of the states that must be in hand in time.
 const IN_TIME_SHARE: float = 0.8
 ## The waits the delay is worked out from (five seconds of two players' states), and how many come
-## between two workings-out.
+## between two workings-out. Each is kept as it was against the quickest state of its own moment: a host
+## or a line that stood still changes what is quickest, and says nothing of how even the line is.
 const WAITS_KEPT: int = 200
 const WAITS_A_LOOK: int = 10
 ## The quickest state is looked for in the last two spans of this long, so a line that gets slower, or a
@@ -64,7 +65,7 @@ func hear(source: int, sent_s: float, now_s: float) -> void:
 		return
 	var took_s: float = now_s - sent_s
 	if known() and absf(took_s - quickest_s()) > RESTART_S:
-		_start_again(took_s - quickest_s())
+		_start_again()
 	var before_s: float = _newest_s.get(source, NAN)
 	if sent_s <= before_s:
 		return
@@ -75,7 +76,7 @@ func hear(source: int, sent_s: float, now_s: float) -> void:
 		_span_from_s = now_s
 	_quickest_s = minf(_quickest_s, took_s)
 	if is_finite(before_s):
-		_count_wait(now_s - before_s)
+		_count_wait(now_s - before_s - quickest_s())
 
 
 ## Whether a state has been heard.
@@ -109,10 +110,8 @@ func delay_s() -> float:
 	return _delay_s
 
 
-# The host's time starts again, `later_s` off; what is known of the line (its waits) stays.
-func _start_again(later_s: float) -> void:
-	for i: int in _waits.size():
-		_waits[i] += later_s
+# The host's time starts again; what is known of the line (its waits) stays.
+func _start_again() -> void:
 	_quickest_s = INF
 	_quickest_before_s = INF
 	_span_from_s = -INF
@@ -120,8 +119,8 @@ func _start_again(later_s: float) -> void:
 	_drawn_s = NAN
 
 
-# `wait_s`: from a state's own time to the arrival of the next one, on the two clocks. Less the quickest
-# state, that is how far behind the drawing had to be to have the next one in hand in time.
+# `wait_s`: from a state's own time to the arrival of the next one, less the quickest state: how far
+# behind the drawing had to be to have the next one in hand in time.
 func _count_wait(wait_s: float) -> void:
 	if _waits.size() < WAITS_KEPT:
 		_waits.append(wait_s)
@@ -133,4 +132,4 @@ func _count_wait(wait_s: float) -> void:
 	var in_order: PackedFloat64Array = _waits.duplicate()
 	in_order.sort()
 	var last_in_time: int = mini(ceili(in_order.size() * IN_TIME_SHARE), in_order.size()) - 1
-	_delay_s = clampf(in_order[last_in_time] - quickest_s(), DELAY_MIN_S, DELAY_MAX_S)
+	_delay_s = clampf(in_order[last_in_time], DELAY_MIN_S, DELAY_MAX_S)

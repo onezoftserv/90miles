@@ -14,3 +14,4 @@
 - [x] 3.1 `tools/net/bad_line.py`, `game/tests/manual/bad_line.gd` and the relay's cuts, holds, runs of losses and upload limit; the relay's own tests in CI.
 - [x] 3.2 Two copies over four lines before and after (design.md); host and client run by hand.
 - [x] 3.3 Import, the related tests, smoke, `openspec validate sin-brincos`; the full suite in CI.
+- [x] 3.4 A second reading by somebody who did not write it: a patrol's heading and its clock at the dominoes, and the waits after a line that stood still; tests that fail without each.

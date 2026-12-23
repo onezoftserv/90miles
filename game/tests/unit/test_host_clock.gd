@@ -99,6 +99,16 @@ func test_a_host_that_stood_still_starts_the_time_again() -> void:
 	assert_almost_eq(clock.delay_s(), delay, 0.03, "what it knew of the line stays")
 
 
+func test_a_line_that_held_everything_back_is_drawn_as_before_once_it_lets_go() -> void:
+	_hear(0.0, 10.0, func(_i: int) -> float: return 0.04)
+	# Nothing comes for a second and a half (or this game stood still), and then all of it at once.
+	for i: int in 30:
+		clock.hear(DAYANA, 10.0 + i * EVERY_S, 100.0 + 11.5 + 0.04)
+	assert_almost_eq(clock.quickest_s(), 100.09, 0.0001, "the last of them came as quickly as any")
+	_hear(11.5, 0.5, func(_i: int) -> float: return 0.04)
+	assert_almost_eq(clock.delay_s(), HostClock.DELAY_MIN_S, 0.0001, "an even line is drawn as an even line, not seconds later")
+
+
 func test_a_line_that_gets_longer_is_taken_as_it_is_now() -> void:
 	_hear(0.0, 5.0, func(_i: int) -> float: return 0.04)
 	_hear(5.0, 15.0, func(_i: int) -> float: return 0.24)

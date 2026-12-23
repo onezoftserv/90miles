@@ -58,18 +58,28 @@ Every state of a player, a creature and a companion SHALL say at which of the ho
 - **WHEN** its states come again
 - **THEN** what was moving goes on from where the client had it drawn, with no throw forth nor back
 
+#### Scenario: The client's own line stood still
+- **GIVEN** a client on an even line that holds everything back for a second and a half and then lets it all through at once
+- **WHEN** the next few states come
+- **THEN** everything is drawn 0.075 s behind again, not later for seconds
+
 #### Scenario: A solo player's animals
 - **GIVEN** a run with exactly one player
 - **WHEN** an animal is moved
 - **THEN** it is drawn where it is on that same frame
 
 ### Requirement: What stands still costs little
-The host SHALL send a creature's and a companion's state 20 times a second while anything a client shows of it changes and for 0.4 s after, and twice a second at rest. A change SHALL go out at once. A patrol boat on its loop, which every peer runs from the boat's clock, SHALL count as resting while its light, its level and its calls stay as they are. With one player nothing is sent.
+The host SHALL send a creature's and a companion's state 20 times a second while anything a client shows of it changes and for 0.4 s after, and twice a second at rest. A change SHALL go out at once. A patrol boat on its loop, which every peer runs from the boat's clock, SHALL count as resting while its heading, its light, its level and its calls stay as they are and the host's time runs at the clients' pace. With one player nothing is sent.
 
 #### Scenario: A crab at rest is struck
 - **GIVEN** a crab that has stood still for a minute
 - **WHEN** a player strikes it
 - **THEN** every client sees the blow without waiting for the next half second
+
+#### Scenario: A patrol on its lap
+- **GIVEN** a patrol boat with a clear sea on one side of its loop, by day
+- **WHEN** it runs along that side for 10 s
+- **THEN** it is sent twice a second, and 20 times a second only round a corner
 
 #### Scenario: Somebody joins beside a crab at rest
 - **GIVEN** a crab that walked away from where it was born and rests
