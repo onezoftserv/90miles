@@ -89,6 +89,13 @@ layout_mode = 2
 theme_type_variation = &"PanelLabel"
 autowrap_mode = 2
 
+[node name="Knock" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+autowrap_mode = 2
+
 [node name="NoteRow" type="HBoxContainer" parent="Panel/Box"]
 unique_name_in_owner = true
 layout_mode = 2

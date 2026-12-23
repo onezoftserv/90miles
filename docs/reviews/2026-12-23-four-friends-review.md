@@ -51,3 +51,19 @@ From the lobby to the ending, the summary, "Otra vez" and the next run's first b
 | Ending, libreta, summary, "Otra vez" | Each reads at their own pace; the host starts the next one | Nothing |
 
 Islands were reached by command and the raft was laid ready, so the time spent building is the bots', above.
+
+## Getting into one game for the first time
+Six real windows, from the title to the first beach, with the versions set by hand. The firewall itself was not tried: that needs Windows.
+
+| Case | What each screen says | What was done |
+| --- | --- | --- |
+| A wrong address, or a piece of one | The joiner reads which part is wrong, or after 10 s what to check | "192,168,1,20" is now taken |
+| An older version | The joiner reads both numbers and who downloads; the host saw nothing | `quien-toca`: the host reads it too |
+| Nobody gets in (Windows was told "Cancelar") | The lobby only spoke of the moment Windows asks | After 45 s alone it says where the permission is |
+| A fifth friend | "Se cortó la conexión. Prueba otra vez.", for ever | They read that it is full; the host reads who came |
+| One closes the window in the lobby | The seat is free at once | Nothing |
+| One closes it in the run and comes back | "Desconectado" for the rest; the same body, place and bag, with the address already typed | Nothing |
+| A game that crashes in the lobby | The seat stays taken for 15 to 30 s, and its owner gets it back at once | Nothing |
+| The host closes the game | "Viaje guardado", with "Volver a entrar". The host picks "Seguir" and reads who is missing; all wake on the same beach | "Volver a entrar" pressed too soon blamed the firewall; it now says the host has not opened yet |
+
+The zip's LEAME says the same about versions and the permission. The guide did not name versions, four places or where the permission is; it does now.

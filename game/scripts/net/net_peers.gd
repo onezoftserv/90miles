@@ -143,6 +143,7 @@ static func read_address(text: String) -> Dictionary:
 	if trimmed.contains(" ") or trimmed.contains("\n"):
 		var held: String = find_address(trimmed)
 		trimmed = held if not held.is_empty() else trimmed
+	trimmed = _as_meant(trimmed)
 	var address := trimmed
 	var port_text: String = ""
 	var has_port: bool = false
@@ -163,6 +164,15 @@ static func read_address(text: String) -> Dictionary:
 	if address.is_empty():
 		return {"address": "", "port": port, "has_port": has_port, "slip": Slip.BLANK}
 	return {"address": address, "port": port, "has_port": has_port, "slip": Slip.NONE if is_well_formed(address) else Slip.ADDRESS}
+
+
+# quien-toca: the number pad of a Spanish keyboard types a comma where an address has a dot, and Shift missed
+# on the colon leaves a semicolon. Numbers alone are read as they were meant; anything else is left as typed.
+static func _as_meant(typed: String) -> String:
+	for letter: String in typed:
+		if not "0123456789.,:;".contains(letter):
+			return typed
+	return typed.replace(",", ".").replace(";", ":")
 
 
 ## "address:port", or only the address on DEFAULT_PORT: what a host reads out to a friend, and what

@@ -12,6 +12,11 @@ signal back_requested
 const CONNECTING: String = "Conectando…"
 const ASKS: String = "IP del anfitrión"
 const FAILED: String = "No se pudo conectar."
+## quien-toca: nobody answers where this copy was playing until the host left.
+const NOT_OPEN_YET: String = "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
+## The failures that only mean that nobody answered.
+const SILENCES: Array[NetFailure.Reason] = [NetFailure.Reason.UNREACHABLE, NetFailure.Reason.TIMED_OUT,
+		NetFailure.Reason.HOME_ADDRESS, NetFailure.Reason.NO_ANSWER_OUTSIDE]
 ## la-invitacion: "Pegar" with no address in what was copied.
 const NOTHING_TO_PASTE: String = "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
 ## What to fix in a typed address, by NetPeers.Slip.

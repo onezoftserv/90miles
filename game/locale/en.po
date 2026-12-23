@@ -49,6 +49,9 @@ msgstr "%s levels"
 msgid "%s o la %s"
 msgstr "%s or %s"
 
+msgid "%s quiso entrar, pero ya son cuatro."
+msgstr "%s tried to come in, but you are four already."
+
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
@@ -123,6 +126,12 @@ msgstr "Settings"
 
 msgid "Al teléfono"
 msgstr "On the phone"
+
+msgid "Alguien quiso entrar con la versión %s y la tuya es la %s. El del número más bajo tiene que bajar el juego nuevo."
+msgstr "Somebody tried to come in with version %s and yours is %s. Whoever has the lower number needs the new download."
+
+msgid "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
+msgstr "Somebody tried to come in with another copy of the same version. Everybody should use the same zip."
 
 msgid "Ambiente"
 msgstr "Ambience"
@@ -336,6 +345,9 @@ msgstr "The host is on the phone."
 
 msgid "El anfitrión guardó el viaje."
 msgstr "The host saved the run."
+
+msgid "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
+msgstr "The host has not opened the game yet. Once they do, press \"Connect\" again."
 
 msgid "El mar todavía no te afloja nada."
 msgstr "The sea isn't going easy on you yet."
@@ -1290,6 +1302,9 @@ msgstr "Leave the run for later?"
 
 msgid "¿Empezar otro viaje?"
 msgstr "Start another run?"
+
+msgid "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
+msgstr "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and tick 90 Millas. And make sure you all have the same version."
 
 msgid "¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "Can't anybody get in? Let a friend host: in some homes it can't be done."

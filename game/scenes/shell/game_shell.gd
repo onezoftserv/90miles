@@ -124,6 +124,8 @@ var _display_applied: Vector2i = Vector2i(-1, -1)
 var _wait_label: Label
 # This shell's last host or join request (pending, or ready with its peer installed), or null.
 var _request: NetRequest
+# quien-toca: the game this copy was last inside of when its host left (its target's label), "" when none.
+var _was_in: String = ""
 # A join of this shell is under way: from the request until it fails, is cancelled, or its lobby
 # or run shows.
 var _joining: bool = false
@@ -164,6 +166,7 @@ func _ready() -> void:
 	NetManager.join_failed.connect(_on_join_failed)
 	NetManager.host_failed.connect(_on_host_failed)
 	NetManager.outside_join_requested.connect(_on_outside_join)
+	NetManager.turned_away.connect(_on_turned_away)
 	death_lines = DeathLines.from_catalog(GameState.content)
 	arrival_lines = DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID)
 	rematch = RunRematch.new()
@@ -577,6 +580,13 @@ func show_lobby(is_host: bool) -> void:
 	lobby.back_requested.connect(back_to_title)
 
 
+# quien-toca: the lobby is where the host waits for friends, so that is where it reads who could not come in.
+func _on_turned_away(reason: NetFailure.Reason, who: String) -> void:
+	var lobby := screen as LobbyScreen
+	if lobby != null:
+		lobby.show_turned_away(reason, who)
+
+
 # seguir-juntos: the lobby says which run goes on and, to its host, who of it has not come yet. What each
 # one plays was picked long ago.
 func _show_kept_run(lobby: LobbyScreen) -> void:
@@ -740,11 +750,15 @@ func _on_join_failed() -> void:
 	if not _joining and not screen is JoinScreen:
 		return
 	_joining = false
+	var asked: String = _request.target.label if _request != null and _request.target != null else ""
 	_request = null
 	_end_run()
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
+	# quien-toca: a door that opened before needs no firewall advice; its host has not opened it again.
+	if NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in:
+		text = JoinScreen.NOT_OPEN_YET
 	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED)
 
 
@@ -795,6 +809,7 @@ func _on_host_lost() -> void:
 			show_join()
 		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED))
 		return
+	_was_in = _request.target.label if _request != null and _request.target != null else ""
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()

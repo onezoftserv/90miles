@@ -159,6 +159,9 @@ const DISCONNECT_DOWNED_S: float = 90.0
 const AWAY_S: float = 180.0
 ## A connected peer that sends no join request within this time is disconnected.
 const JOIN_TIMEOUT_S: float = 10.0
+## quien-toca: how long a player told that the party is full has to hang up on their own. A close sent right
+## behind the refusal is read with it, and the engine throws away what came before a close.
+const REFUSED_LEAVES_S: float = 2.0
 ## An intent may claim at most this much time (one slow frame).
 const MAX_INTENT_DELTA_S: float = 0.1
 ## Squared length an intent's direction may reach (1 plus float slack).
@@ -332,7 +335,7 @@ var _line: LineWatch = LineWatch.new()
 var host_away: bool = false
 var _patience: LinePatience = LinePatience.new()
 var _beat_left_s: float = 0.0
-## Host: seconds left for each connected peer to send its join request.
+## Host: seconds left for each connected peer to send its join request, or to hang up once refused.
 var _awaiting: Dictionary[int, float] = {}
 ## Host: which player id belongs to which peer this run.
 var _identities: IdentityRegistry = IdentityRegistry.new()
@@ -493,7 +496,8 @@ func request_join(player_name: String, player_id: String, player_secret: String,
 		if outcome.kind == IdentityRegistry.Claim.NEW:
 			_identities.release_peer(sender)
 		receive_join_refused.rpc_id(sender, NetFailure.Reason.FULL)
-		_close_peer.call_deferred(sender)
+		NetManager.turned_away.emit(NetFailure.Reason.FULL, GameSettings.clean_name(player_name))
+		_awaiting[sender] = REFUSED_LEAVES_S
 		return
 	if outcome.kind == IdentityRegistry.Claim.TAKEOVER:
 		# This runs inside the engine's network poll, which may still hold packets from the old
