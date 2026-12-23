@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NpcLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_look_data.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/art/player_look_data.gd" id="2_player_look"]
+
+[sub_resource type="Resource" id="Look_la_del_bote"]
+script = ExtResource("2_player_look")
+id = &"la_del_bote"
+body_id = &"body_woman"
+skin_row = 1
+outfit_id = &"outfit_vestido"
+hair_id = &"hair_la_del_bote"
+
+[resource]
+script = ExtResource("1_look")
+look = SubResource("Look_la_del_bote")
+clothing = PackedColorArray(1, 0.92941176, 0.87058824, 1, 0.84313725, 0.48235294, 0.72941176, 1, 0.4627451, 0.25882353, 0.54117647, 1, 0.24705882, 0.24705882, 0.45490196, 1)
+gestures = Array[StringName]([&"cruza"])
+waits_in = &"cruza_side"

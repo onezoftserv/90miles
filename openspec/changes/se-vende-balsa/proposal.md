@@ -30,8 +30,8 @@ None.
 
 ## Impact
 
-- New: `scripts/crossing/balsa_dejada_keeper.gd` (made as `botella_keeper.gd` is), `scenes/world/balsa_en_venta.tscn` (the man, his sign and the drawing), one drawing.
-- Changed: `scripts/levels/island_travel.gd` (what is left behind, before the peers are told), `scenes/shell/game_shell.gd` (attach), `scripts/crafting/vessel_lay.gd` (a raft as it was, not whole), `scripts/world/en_venta.gd` and `scenes/ui/venta_panel.gd` (a sale with no question), `scripts/run/run_snapshot.gd`, `run_save.gd`, `run_save_keeper.gd`, `party_save_keeper.gd` and `resources/run_save_tuning.tres`, `scripts/run/libreta_keeper.gd`, `resources/npcs/el_vendedor.tres`, `resources/dialogue/balsa.tres` and `ramon_talk.tres`, `resources/raft_holder_tuning.tres`.
+- New: `scripts/crossing/balsa_dejada_keeper.gd` (made as `botella_keeper.gd` is), `scenes/world/balsa_en_venta.tscn` (the man, his sign, his lamp and the drawing), two sheets (the raft on its side with its chain; the sign up and folded), drawn already: `docs/v2/art/se-vende-balsa.md`.
+- Changed: `scripts/levels/island_travel.gd` (what is left behind, before the peers are told), `scenes/shell/game_shell.gd` (attach), `scripts/crafting/vessel_lay.gd` (a raft as it was, not whole), `scripts/world/en_venta.gd` and `scenes/ui/venta_panel.gd` (a sale with no question), `scripts/run/run_snapshot.gd`, `run_save.gd`, `run_save_keeper.gd`, `party_save_keeper.gd` and `resources/run_save_tuning.tres`, `scripts/run/libreta_keeper.gd`, `resources/npcs/el_vendedor.tres`, `resources/dialogue/balsa.tres` and `ramon_talk.tres`, `resources/raft_holder_tuning.tres`, `tools/art/structure_sheets.json`. The place of his words and of his prompt go by the field that `y-la-balsa` gives them.
 - Documents: `docs/GAME_DESIGN.md`, `docs/CHARACTERS.md`, `docs/ISLANDS.md`, `docs/CONTENT_MANIFEST.md`.
 - About 800 lines: 270 of code, 100 of data and words, 330 of tests, 100 of documents.
 - Nothing is dealt from the run's number, so no seed changes and the series is not raised. In the daily and with a clave it is the same for everybody who leaves a raft.
