@@ -35,3 +35,6 @@ Joined on island 3 beside three friends, with the raft not begun. In the first h
 
 - Whether anybody follows the errands. They are suggestions, and only people can say if they help or nag.
 - The wait for the dark is the largest piece of idle time left. A shorter day or a second way out by day would move the difficulty numbers. `candela-lejos` already gives one to those who know it, and a party is now told of it.
+
+## Joined with the night's other changes
+Four real windows with PRs 580, 585 and 597 joined in, islands 1, 4, 5 and 6 and the last two crossings: errands, jobs and goals agree on every screen, and every rider at sea has something to press. One thing showed: friends in the same sun complained all at once and their bubbles covered the goal. They now take turns, and your own line never waits (`de-uno-en-uno`).
