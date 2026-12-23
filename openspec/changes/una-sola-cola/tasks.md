@@ -12,5 +12,5 @@
 
 ## 3. Seen on GitHub
 
-- [ ] This change's own pull request runs all six jobs at once, with every unit test script dealt
+- [x] This change's own pull request runs all six jobs at once, with every unit test script dealt
 - [ ] A pull request of documents alone goes green in one wait

@@ -2,7 +2,7 @@ One pull request, any time after `tres-luces`.
 
 ## 1. The places
 
-- [ ] 1.1 The four `landfall_*.tres` (states `name`, `scene`, `one`, `two`, `hint`, `short`) with every line of `lines.md`, and their ids at the end of `Landfall.IDS`. Their lights on the coast (`lights` of the picture's file, `tres-luces` 2.1): the pool four, evenly spaced (-15, -5, 5, 15 pixels); the line seven, close together (every 4, from -12 to 12); the movie two side by side (-3, 3); the birthday three and three with a gap (-20, -15, -10, 10, 15, 20).
+- [ ] 1.1 The four `landfall_*.tres` (states `name`, `scene`, `one`, `two`, `hint`, `short`) with every line of `lines.md`, and their ids at the end of `Landfall.IDS`. Their lights on the coast: a row more each in the coast's sheet and their circles in `coast_pools` (`docs/v2/art/tres-luces.md`, "A fifth place is"): the pool four, evenly spaced (10 pixels); the line seven, close together (every 4, the small lamps); the movie two side by side (6 pixels); the birthday three and three with a gap, all of them between 18 pixels to the left of the lane and 17 to the right, where the cell ends.
 - [ ] 1.2 `recuerdos_screen`: the line of the places by their short names, wrapped, and `LOG_SHOWN` less the rows it takes, never under 1, in both languages, on Windows and at a finger's size on a phone (where the buttons above are taller).
 - [ ] 1.3 The libreta's second landing line.
 - [ ] 1.4 Import, smoke and GUT pass.

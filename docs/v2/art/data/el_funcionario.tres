@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_look_data.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/art/player_look_data.gd" id="2_player_look"]
+
+[sub_resource type="Resource" id="Look_el_funcionario"]
+script = ExtResource("2_player_look")
+id = &"el_funcionario"
+body_id = &"body_man"
+skin_row = 0
+outfit_id = &"outfit_funcionario"
+hair_id = &"hair_funcionario"
+item_id = &"item_carpeta_funcionario"
+
+[resource]
+script = ExtResource("1_look")
+look = SubResource("Look_el_funcionario")
+clothing = PackedColorArray(1, 1, 1, 1, 0.98039216, 0.90980392, 0.76862745, 1, 0.80392157, 0.77254902, 0.70196078, 1, 0.65882353, 0.62745098, 0.56862745, 1)

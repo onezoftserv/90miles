@@ -50,6 +50,7 @@ What is there today (read at `6d50a9e5` and `b8f71c7a`; reading and measures in 
 - **D17. Numbers** for the Duet chat (rule 9 of `docs/v2/new-content.md`; the merge does not wait): the share, the table of D7 and D9.
 - **D18. The bot.** It reads nothing and turns nothing, and in every other test the prints are held off. `--rumbo=<print>` puts one on every fork of its run, whatever the number says. The script that measured D7 stays in the project files and out of the repository: it crosses one sea again and again with each price, at a quarter of a second a crossing, and the next six prints will be tuned with it.
 - **D19. Two pull requests**, each a whole game. The first has the small print, the paper on the post and the sea, and speaks of nobody. The second has the man, his talk, the last page and Ramón.
+- **D20. How it looks is drawn already.** `docs/v2/art/el-amarillo.md` has the finished sheets, the look file, the gesture, the tool rows and every place in pixels; nobody has to draw or decide anything. The choices that matter: all of him is one yellow with an orange shade and no white, because the palette has one yellow and the third player wears it; he is drawn 11 px out of his cell, because the next cell hides the tip of the board, which is all that says left or right; and he has a lantern, because with no light within some 38 px the night leaves a fifth of the picture, and then neither he nor the arrow could be read from the raft. The lantern is drawing only, as a lit window is.
 
 ## References
 

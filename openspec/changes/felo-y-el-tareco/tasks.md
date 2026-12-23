@@ -14,7 +14,7 @@ Three pull requests (design D20): sections 1 to 6 with Felo, the deck and the th
 
 - [ ] 2.1 `FeloDeck.dealt(run_seed)` in `scripts/npc/felo_deck.gd`, by SHA-256 dice (`IslandSeeds.rng_for`), nobody at 0, `pin` and `hold_off`, the last called in `tests/hooks/pre_run.gd`; the share in `resources/tareco_tuning.tres`. `tests/manual/coop_full_run.gd` puts the deal in what it compares between machines (`_dealt_for`).
 - [ ] 2.2 `resources/npcs/felo.tres` (sandbar, `stand_by_palm`, `palm` 3, `max_island` 1, remembers, `habla_violin` 1.0, ending roles), asked of the deck in `NpcKeeper._place_all` in the place of a `rolled` chance.
-- [ ] 2.3 `FeloKeeper` (`NpcRole`): the first talk (greeting, the three lines, the offer), the chat that knows whether the thing is still within 3 tiles of where it was laid; on `placed`, on every peer, the sign (`IslandSign.new()`, 2 tiles from him); on the host, the thing by `HeavyLoads.lay` on a free cell of `NpcPlacement.free_cells` 2 tiles from him and from everything, with a dry way to the raft. Its variables in `RunSnapshot`.
+- [ ] 2.3 `FeloKeeper` (`NpcRole`): the first talk (greeting, the three lines, the offer), the chat that knows whether the thing is still within 3 tiles of where it was laid; on `placed`, on every peer, the sign (`IslandSign.new()`); on the host, the thing by `HeavyLoads.lay` on a free cell of `NpcPlacement.free_cells`, on his row, 2 tiles from him and from everything, with a dry way to the raft. The sign stands on his other side, 2 tiles away and up to 2 higher, and no crown covers any of the three ("On the beach" of `docs/v2/art/felo-y-el-tareco.md`). Its variables in `RunSnapshot`.
 - [ ] 2.4 `felo_talk.tres` and `felo_libreta.tres` from `lines.md`; the lists of people and of what each has to say in the tests of the voices (26 people; `FEW` 3 for him).
 - [ ] 2.5 `LoQueTrae`: `felo:<id>`, certain, island 1, and it is his only key (`person:felo` is left out: a rule that is not rolled reads as always there). `QuienSigue` passes over him in the first trip the book has seen begin (`felo_quiet_trips` 1). Count how many numbers a first trip draws (design D2) and write it down.
 - [ ] 2.6 Import, smoke and GUT pass.
@@ -22,9 +22,9 @@ Three pull requests (design D20): sections 1 to 6 with Felo, the deck and the th
 ## 3. The deck
 
 - [ ] 3.1 `IslandRoutes.departure_tareco`, filled in `_send_off` with what `cargo_for` answers for that raft (empty for a route that does not start at the raft), passed to `Crossing.launch`. `CrossingTareco` (`scripts/crossing/crossing_tareco.gd`) in the way of `CrossingStove`: `setup`, `seed`, `step`, `refresh`, `to_array` and `read` with bounds, `rebind`, `line_for`; its `read` sets the thing up when the state names one, because no fitting tells a client that it is aboard. In `CrossingHud.current_line` its row is asked right after `danger_line`, before the swell's word and the cutter's.
-- [ ] 3.2 `TarecoPoint` at (18, -12): one offer at a time in the order of the spec; the lasting hold as `BracePoint`'s, with the lashings' own priority in a swell. When the offer changes for a rider the point is off for one step on every peer, so `InteractionHold` drops the press in progress, and the host refuses a hold that ends on another offer than it began with.
+- [ ] 3.2 `TarecoPoint` at (18, -12): one offer at a time in the order of the spec; the lasting hold as `BracePoint`'s, with the lashings' own priority in a swell. `InteractPrompt.vessel_key` learns it, so at sea its prompt goes under the rider. When the offer changes for a rider the point is off for one step on every peer, so `InteractionHold` drops the press in progress, and the host refuses a hold that ends on another offer than it began with.
 - [ ] 3.3 Tying: 1.5 s, one rope out of the bag on the host, `tareco:atado`.
-- [ ] 3.4 `CrossingSwell.land`: a loose thing nobody holds is lost; whoever holds it is braced and does not count for the raft, and reads their own line. `Crossing._squall`: loose is lost. It comes ashore only with its own raft beached: a break-up (refloated or not), a capture, `drift.overshot` and a crossing with nobody left lose it. The bubble (a squall's from its near call), the rows of the losses.
+- [ ] 3.4 `CrossingSwell.land`: a loose thing nobody holds is lost; whoever holds it is braced and does not count for the raft, and reads their own line. `Crossing._squall`: loose is lost. It comes ashore only with its own raft beached: a break-up (refloated or not), a capture, `drift.overshot` and a crossing with nobody left lose it. The bubble (a squall's from its near call), under a node at the place the page gives for each thing; the rows of the losses.
 - [ ] 3.5 Landing: it lies by the raft site off the work point, `brought`; a run put down and gone on with has it, tied or not.
 - [ ] 3.6 Import, smoke and GUT pass.
 
@@ -32,7 +32,7 @@ Three pull requests (design D20): sections 1 to 6 with Felo, the deck and the th
 
 - [ ] 4.1 `CrossingCutter`: `shows` with the toilet aboard; at the moment of being spotted, first the backdrop (a new outcome, `tareco:gastado`, its line in the place of "Nadie nos vio", the Ánimo), then the bust (`salute_s` more light and the Ánimo, once a crossing, not in the American tuning). Both tunings get their lines: the two calls and the spotted line with the toilet, the loudhailer's for each.
 - [ ] 4.2 Throwing the toilet over: offered only once the raft is spotted, 2 s, ends the chase as lost. The squall's hit with it aboard, a factor in `Crossing._squall` where the hit is already multiplied.
-- [ ] 4.3 `TarecoLook` (`scenes/art/tareco_look.gd`), on the beach and on the deck, with its rope; three frames of the sheet; Felo's head and moustache with the exact lists of `tools/art/test_companions.py`.
+- [ ] 4.3 The drawings of `docs/v2/art/felo-y-el-tareco.md` as they are: `tareco.png` (13 cells), `tareco_soga.png` (6), `tareco_flota.png` (12) and `cartel_felo.png` (6) with their rows of `structure_sheets.json`, `loose` included; the six signs in `sign_looks`; Felo's head, clothes and look file with the recipe of `people_felo.json`, and the exact lists of `tools/art/test_companions.py` and `test_look_parts.gd`. What the code has to give for them: `TarecoLook` (`scenes/art/tareco_look.gd`), on the beach and on the deck, each thing with its own rope, the backdrop rolled at sea and open while the cutter's line is up; the thing in the sea on every peer, after the splash, for 5.5 s, with its glint at night; the cutter going astern with the toilet before it leaves; the height of the prompt over him, his sign and each thing (`el-amarillo` asks for the same field: the first one built adds it); `picture_rect` for `SeeThrough`.
 - [ ] 4.4 Import, smoke and GUT pass.
 
 ## 5. What is remembered
@@ -50,7 +50,7 @@ Three pull requests (design D20): sections 1 to 6 with Felo, the deck and the th
 - [ ] 6.5 A kept run with it beside the raft, tied, and closed at sea after tying.
 - [ ] 6.6 `test_lo_pesao.gd` (three finds that roll and Felo's that do not), `test_letra_entera.gd` and `test_el_guardacostas.gd` (their lists of the cutter's words), and the readers of texts, voices, people and snapshots with the new ones.
 - [ ] 6.7 The bot's `--tareco=<id>[:suelto]` and what it does with a loose thing in a swell; its table with what was lost to the sea, spotted and caught; 40 numbers, careful and alone, with each against none, and with four. The table goes in the pull request and to the Duet chat with design D18.
-- [ ] 6.8 Captures looked at one by one: each thing on both drawings of island 1, by day, by night and in fog; the deck with four, two companions and every fitting; both sizes of letters.
+- [ ] 6.8 Captures looked at one by one: each thing on both drawings of island 1, by day, by night and in fog; the deck with four, two companions and every fitting; both sizes of letters; each thing in the sea; by night, the backdrop open and the toilet thrown over, beside the page's boards.
 - [ ] 6.9 `docs/GAME_DESIGN.md`, `docs/CHARACTERS.md`, `docs/ISLANDS.md`, `docs/CONTENT_MANIFEST.md`, `tasks/felo-y-el-tareco.md`.
 - [ ] 6.10 Import twice, smoke, GUT, the Python tool suites, `openspec validate`.
 
@@ -61,7 +61,7 @@ Three pull requests (design D20): sections 1 to 6 with Felo, the deck and the th
 - [ ] 7.1 Rows `sillon`, `bicicleta`, `colchon` with what they give (kind, a second, share and whose); each business still within 1 point of a sixth of half the runs.
 - [ ] 7.2 The use as one mechanism with three rows of data: Ánimo, integrity up to what the raft set out with, energy (`gain_energy`); one rider; what ends it. The host puts the rider on the point and pins them as tying down does, and moving lets go; a client predicts it so.
 - [ ] 7.3 A squall on the mattress, or one blowing at the launch: `tareco:gastado`, on the host.
-- [ ] 7.4 Three frames more; the front part over the legs; the rider lying; their signs, lines and ending roles.
+- [ ] 7.4 The three looks of the page ("Whoever uses it"; their cells came with 4.3): only the rider's sprite moves, the thing's front part goes after it, in step with the legs on the bike, and the blanket over whoever lies; their shadow hidden, their name and words moved as much (`BodyLook.head_anchor_y`); the leaks' two drops drawn again over them, 6 px lower; `colchon_mojado` once it is wet. Their lines and ending roles.
 - [ ] 7.5 Import, smoke and GUT pass.
 
 ## 8. Tests, measure and documents of the second

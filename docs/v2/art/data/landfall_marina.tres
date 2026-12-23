@@ -1,0 +1,156 @@
+[gd_resource type="Resource" script_class="EndingArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/ending_art_data.gd" id="1_art"]
+[ext_resource type="Script" path="res://scripts/art/ending_prop_data.gd" id="2_prop"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/landfall_marina.png" id="3_landfall_marina"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_8x4.png" id="4_shadow_8x4"]
+
+[sub_resource type="Resource" id="Resource_dock"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(0, 0, 336, 98)
+at = Vector2(160, 162)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_left"]
+script = ExtResource("2_prop")
+texture = ExtResource("4_shadow_8x4")
+at = Vector2(20, 85)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_right"]
+script = ExtResource("2_prop")
+texture = ExtResource("4_shadow_8x4")
+at = Vector2(48, 85)
+flat = true
+
+[sub_resource type="Resource" id="Resource_sloop_0"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(224, 98, 112, 86)
+at = Vector2(4, 28)
+
+[sub_resource type="Resource" id="Resource_cruiser_1"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(0, 98, 112, 86)
+at = Vector2(114, 28)
+
+[sub_resource type="Resource" id="Resource_two_master_2"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 98, 112, 86)
+at = Vector2(224, 28)
+
+[sub_resource type="Resource" id="Resource_flybridge_3"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(0, 184, 112, 86)
+at = Vector2(322, 28)
+
+[sub_resource type="Resource" id="Resource_two_master_4"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 98, 112, 86)
+at = Vector2(54, 70)
+
+[sub_resource type="Resource" id="Resource_flybridge_5"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(0, 184, 112, 86)
+at = Vector2(163, 70)
+
+[sub_resource type="Resource" id="Resource_cruiser_6"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(0, 98, 112, 86)
+at = Vector2(274, 70)
+
+[sub_resource type="Resource" id="Resource_wire_short_7"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(167, 184, 51, 43)
+at = Vector2(33, 71)
+
+[sub_resource type="Resource" id="Resource_wire_short_8"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(167, 184, 51, 43)
+at = Vector2(83, 71)
+
+[sub_resource type="Resource" id="Resource_wire_long_9"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(218, 184, 105, 43)
+at = Vector2(160, 71)
+
+[sub_resource type="Resource" id="Resource_wire_short_10"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(167, 184, 51, 43)
+at = Vector2(237, 71)
+
+[sub_resource type="Resource" id="Resource_wire_short_11"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(167, 184, 51, 43)
+at = Vector2(287, 71)
+
+[sub_resource type="Resource" id="Resource_lamp_12"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 184, 13, 48)
+at = Vector2(8, 72)
+
+[sub_resource type="Resource" id="Resource_lamp_13"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 184, 13, 48)
+at = Vector2(58, 72)
+
+[sub_resource type="Resource" id="Resource_lamp_14"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 184, 13, 48)
+at = Vector2(108, 72)
+
+[sub_resource type="Resource" id="Resource_lamp_15"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 184, 13, 48)
+at = Vector2(212, 72)
+
+[sub_resource type="Resource" id="Resource_lamp_16"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 184, 13, 48)
+at = Vector2(262, 72)
+
+[sub_resource type="Resource" id="Resource_lamp_17"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(112, 184, 13, 48)
+at = Vector2(312, 72)
+
+[sub_resource type="Resource" id="Resource_price_board_18"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_marina")
+region = Rect2i(125, 184, 42, 50)
+at = Vector2(33, 84)
+
+[resource]
+script = ExtResource("1_art")
+rows = PackedStringArray("~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~", "--------------------", "--------------------", "--------------------", "--------------------", "--------------------", "--------------......", "....................", "....................")
+terrain_glyphs = Dictionary[String, int]({"~": 0, "-": 1, ".": 3})
+tint = Color(0.86, 0.8, 0.92, 1)
+props = Array[ExtResource("2_prop")]([SubResource("Resource_dock"), SubResource("Resource_shadow_left"), SubResource("Resource_shadow_right"), SubResource("Resource_sloop_0"), SubResource("Resource_cruiser_1"), SubResource("Resource_two_master_2"), SubResource("Resource_flybridge_3"), SubResource("Resource_two_master_4"), SubResource("Resource_flybridge_5"), SubResource("Resource_cruiser_6"), SubResource("Resource_wire_short_7"), SubResource("Resource_wire_short_8"), SubResource("Resource_wire_long_9"), SubResource("Resource_wire_short_10"), SubResource("Resource_wire_short_11"), SubResource("Resource_lamp_12"), SubResource("Resource_lamp_13"), SubResource("Resource_lamp_14"), SubResource("Resource_lamp_15"), SubResource("Resource_lamp_16"), SubResource("Resource_lamp_17"), SubResource("Resource_price_board_18")])
+trail = PackedVector2Array(316, 178, 306, 171, 294, 164, 290, 152, 291, 130, 289, 112, 280, 101, 262, 95, 240, 92, 222, 90, 200, 88, 180, 86, 166, 85)
+lights = PackedVector2Array(8, 31, 58, 31, 108, 31, 212, 31, 262, 31, 312, 31, 18, 35, 28, 37, 39, 37, 49, 34, 68, 35, 78, 37, 89, 37, 99, 34, 120, 35, 131, 37, 143, 40, 155, 41, 166, 41, 178, 40, 190, 37, 201, 34, 222, 35, 232, 37, 243, 37, 253, 34, 272, 35, 282, 37, 293, 37, 303, 34)
+party_at = Vector2(160, 82)
+party_step = Vector2(20, 0)
+party_per_row = 5
+party_row_step = Vector2(0, 16)
+pose = &"idle_down"
+hosts = Array[StringName]([&"el_de_la_carpeta"])
+hosts_at = PackedVector2Array(82, 90)
+host_pose = &"idle_down"

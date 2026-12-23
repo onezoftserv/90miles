@@ -7,12 +7,15 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 | `docs/v2/new-content.md` | What each run brings that is new: the base, the six pieces and the hotel |
 | `docs/v2/daily-seeds-challenges.md` | The daily run, a run's number shared as four words, and the challenges |
 | `docs/v2/steam.md` | Joining a friend through Steam, achievements, score tables |
+| `docs/v2/art/README.md` | How the new content looks: finished drawings, sizes and places for each change, to copy as they are |
 
 ## Changes already written
 
 One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue` and `hay-puesto` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez` and `un-pasito-al-fondo` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
+
+A change with a page in `docs/v2/art/` is drawn already: whoever builds it copies the sheets and decides nothing about how it looks.
 
 | Order | Change | What a player notices | Needs |
 | --- | --- | --- | --- |
