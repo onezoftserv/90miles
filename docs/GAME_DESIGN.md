@@ -190,7 +190,7 @@ Each island rolls two or three. Routes are the "stairs".
 
 The turtle's two-seat limit and the swimmer's energy cost are intentional: a 4-player party often has to split routes and meet on the next island.
 
-The almendrón and the board are rolled extras on a few chains (`ISLANDS.md`), never an island's guaranteed route: the raft stays guaranteed wherever they appear. One player can finish either one alone: the car's pliers, propeller, nails, drums and fuel are all on its island, and the board's shack always holds a board plus the tarp, hardwood and rope for one sail. Tomás refuses the board as he refuses rafts; Marisol and Alfredo cannot swim, so only the car takes them. A car that comes through its crossing whole lies off the next island's landing with its fittings, and one fuel jug laid on that island sails it again; a sunk car stays on the bottom.
+The almendrón and the board are rolled extras on a few chains (`ISLANDS.md`), never an island's guaranteed route: the raft stays guaranteed wherever they appear. One player can finish either one alone: the car's pliers, propeller, nails, drums and fuel are all on its island, and the board's shack always holds a board plus the tarp, hardwood and rope for one sail. Tomás refuses the board as he refuses rafts; Marisol and Alfredo cannot swim, so only the car takes them. A car that comes through its crossing whole lies off the next island's landing with its fittings, and one fuel jug laid on that island sails it again; a sunk car stays on the bottom, and on the journey's last island the car goes down at the shore (the notice row says so): the last crossing is never the car's.
 
 ## 8. The crossing
 

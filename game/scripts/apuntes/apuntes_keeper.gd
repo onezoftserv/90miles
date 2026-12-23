@@ -18,7 +18,8 @@ signal noted(creature_id: StringName, entry: Dictionary)
 
 const NODE_NAME: StringName = &"Apuntes"
 const TILE_PX: float = 16.0
-const DRAW_Z: int = 50
+## Over the weather (10), with the name tags and under what is said (speech_bubble.tscn, 21).
+const DRAW_Z: int = 20
 
 var libreta_keeper: LibretaKeeper = null
 var session: CoopSession = null

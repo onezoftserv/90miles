@@ -253,6 +253,25 @@ func swam_in(peer_id: int) -> bool:
 	return false
 
 
+## la-ultima-parada: the carrier the party came in to the journey's last island, whole, when that island
+## does not offer its route (RouteData.offered_on_last_island): it goes no further. Null for any other
+## landing. Every peer holds the same results.
+func spent_carrier() -> RouteData:
+	if not on_last_island():
+		return null
+	for result: CrossingResult in landed_results:
+		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
+		if route != null and route.beached_on_arrival and not route.offered_on_last_island and _came_whole(result, route):
+			return route
+	return null
+
+
+# el-almendron-flotante: whether a carrier's crossing ended with it off the landing: not sunk, not caught and
+# not carried past the island.
+static func _came_whole(result: CrossingResult, route: RouteData) -> bool:
+	return not result.broken and result.integrity > 0.0 and not result.caught and not CrossingDrift.result_overshot(result, route)
+
+
 ## What the party's state asks for now. On the host a TRAVEL answer also starts the travel (after
 ## this frame, never from inside the signal that asked). A dropped player still on the island (not
 ## waiting, not in a crossing) keeps it open until removed; once such players are all that keep
@@ -1039,7 +1058,7 @@ func _beach_carriers(fresh: SandbarIsland) -> void:
 		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
 		if route == null or not route.beached_on_arrival or done.has(route.id) or route.care_steps.is_empty():
 			continue
-		if result.broken or result.integrity <= 0.0 or result.caught or CrossingDrift.result_overshot(result, route):
+		if not _came_whole(result, route):
 			continue
 		var near: Vector2i = fresh.built.raft_site if fresh.built.raft_site.x >= 0 else fresh.built.solo_spawn
 		if not routes.grant(route.id, &"", near):

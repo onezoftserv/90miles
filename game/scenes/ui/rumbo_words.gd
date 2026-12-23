@@ -12,6 +12,7 @@ extends Node
 ## what the top shows (every stop left with every island it may offer, or the next stop alone, or only
 ## water on the last island), then the hints of the routes that climb found. Lookouts are found by
 ## their group and followed by their signal's name, for the same reason.
+## la-ultima-parada: landing on the last island in a carrier that goes no further, the row says so.
 
 ## Seconds after an island loads before the fork is told: the travel fade is over by then.
 const ARRIVAL_DELAY_S: float = 3.0
@@ -138,9 +139,20 @@ func fork_ahead() -> bool:
 	return is_instance_valid(_travel) and _travel.call(&"choice_ahead")
 
 
+## la-ultima-parada: what the party reads of the carrier that brought them to the last island and goes no
+## further, in `locale`, or "".
+func spent_line(locale: String) -> String:
+	if not is_instance_valid(_travel):
+		return ""
+	var route := _travel.call(&"spent_carrier") as RouteData
+	if route == null:
+		return ""
+	return route.last_stop_en if locale.begins_with("en") and not route.last_stop_en.is_empty() else route.last_stop_es
+
+
 func _on_island_loaded(_loaded: Node) -> void:
 	_pages.clear()
-	_arrival_left_s = ARRIVAL_DELAY_S if fork_ahead() else -1.0
+	_arrival_left_s = ARRIVAL_DELAY_S if fork_ahead() or not spent_line(CoopSession.locale_of(session)).is_empty() else -1.0
 	_follow_lookouts()
 
 
@@ -185,13 +197,17 @@ func _on_fogged_in(_by_peer: int) -> void:
 
 
 func _tell_fork() -> void:
-	if notice == null or not is_instance_valid(session) or not fork_ahead():
+	if notice == null or not is_instance_valid(session) or session.off_island(viewer()):
 		return
-	if session.off_island(viewer()):
-		return
-	var offered: Array[StringName] = []
-	offered.assign(_travel.call(&"departure_choices"))
-	last_line = fork_line(offered, CoopSession.locale_of(session))
+	var locale: String = CoopSession.locale_of(session)
+	if fork_ahead():
+		var offered: Array[StringName] = []
+		offered.assign(_travel.call(&"departure_choices"))
+		last_line = fork_line(offered, locale)
+	else:
+		last_line = spent_line(locale)
+		if last_line.is_empty():
+			return
 	_pages = RouteWords.pages_of(last_line)
 	_show_page()
 

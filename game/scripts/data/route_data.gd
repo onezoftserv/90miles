@@ -143,6 +143,10 @@ enum DumpTrigger {
 ## the raft left standing on the island is beached on the next as one that crossed. Off on every route
 ## that has no boat to pull with (swimmers, a board, La Vieja) and on the raft itself.
 @export var tows_raft: bool = false
+## la-ultima-parada: what a party that landed in such a carrier on the journey's last island reads there,
+## when this route is not `offered_on_last_island`: it came this far and no further. Empty: nothing.
+@export var last_stop_es: String = ""
+@export var last_stop_en: String = ""
 ## Landing spread in tiles, minimum and maximum (crossing "Arrival scatter"). The default (0, 5)
 ## lands riders on the landing cells; a wider one, such as the board's (10, 20), puts each rider
 ## on a beach cell within that range of every rider already placed.

@@ -55,6 +55,11 @@ func _setup(session: CoopSession) -> void:
 	session.add_child(keeper)
 
 
+# What the lights have the crossing's line say to `crossing`'s own player.
+func _says(crossing: Crossing) -> String:
+	return crossing.fe.line_for(crossing, crossing.session().multiplayer.get_unique_id(), "es")
+
+
 func _view(crossing: Crossing) -> FalseShoreView:
 	return crossing.get_node(NodePath(FalseShoreView.NODE_NAME)) as FalseShoreView
 
@@ -161,13 +166,13 @@ func test_off_course_slows_both_clocks_and_both_riders_are_told() -> void:
 	assert_almost_eq(theirs.fe.pace(theirs), tuning.off_course_pace, 0.001, "and runs its clock at their pace")
 	var host_from: float = mine.elapsed_s
 	var real_from: int = Time.get_ticks_msec()
-	var told := func() -> bool: return mine.fe.noticed() and _view(theirs).line_text() != ""
+	var told := func() -> bool: return mine.fe.noticed() and _says(theirs) != ""
 	assert_true(await _hold_off(mine, off, told), "long enough off course: the client is told")
 	var real_s: float = float(Time.get_ticks_msec() - real_from) / 1000.0
 	assert_lt(mine.elapsed_s - host_from, real_s * 0.9, "the host's clock ran slower than the sea's")
 	assert_gt(mine.fe.lost_s, 0.0, "the host counts what it cost")
-	assert_eq(_view(theirs).line_text(), tuning.notice("es"), "the client reads the line")
-	assert_eq(_view(mine).line_text(), tuning.notice("es"), "as the host does")
+	assert_eq(_says(theirs), tuning.notice("es"), "the client reads the line")
+	assert_eq(_says(mine), tuning.notice("es"), "as the host does")
 	assert_almost_eq(theirs.elapsed_s, mine.elapsed_s, 0.5, "the client's clock keeps the host's")
 
 

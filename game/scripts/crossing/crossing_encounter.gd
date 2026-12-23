@@ -8,11 +8,16 @@ extends RefCounted
 ## joiner or a rider who comes back reads no old line as new (lo-ya-dicho).
 
 const LOST: int = -1
+## por-que-se-puso-triste: how long how it ended may wait for the line row at most.
+const WAIT_MAX_S: float = 20.0
 
 var tuning: EncounterTuning
 ## The rider who took it, LOST, or 0; and when (crossing time).
 var state: int = 0
 var since_s: float = -1.0
+## por-que-se-puso-triste: how long how it ended has waited on this peer's screen while the line row was
+## another's (a danger called). Never sent.
+var waited_s: float = 0.0
 
 
 func _init(from: EncounterTuning) -> void:
@@ -111,7 +116,7 @@ func rebind(old_peer: int, new_peer: int) -> void:
 func line_for(crossing: Crossing, locale: String) -> String:
 	var now: float = crossing.elapsed_s
 	var how := mood(crossing)
-	if since_s >= 0.0 and now >= since_s and now < since_s + tuning.line_s:
+	if since_s >= 0.0 and now >= since_s and now < since_s + waited_s + tuning.line_s:
 		if state == LOST:
 			return _words(crossing, "lost", how.lost_line if how != null else tuning.lost_line, locale)
 		return _words(crossing, "taken", how.taken_line if how != null else tuning.taken_line, locale)
@@ -126,6 +131,16 @@ func line_for(crossing: Crossing, locale: String) -> String:
 	if now >= shows - Crossing.EPSILON_S and now < shows + tuning.line_s:
 		return _words(crossing, "sight", how.sight_line if how != null else tuning.sight_line, locale)
 	return ""
+
+
+## por-que-se-puso-triste: `passed_s` went by with the row saying `said`. While that is not how this one
+## ended, the words wait, so a call that comes at the same moment never takes them away for good.
+func wait_turn(crossing: Crossing, said: String, locale: String, passed_s: float) -> void:
+	if state == 0 or passed_s <= 0.0 or waited_s >= WAIT_MAX_S:
+		return
+	var words: String = line_for(crossing, locale)
+	if not words.is_empty() and words != said:
+		waited_s = minf(waited_s + passed_s, WAIT_MAX_S)
 
 
 # lo-que-trae-el-mar: the way of `pairs` this peer shows for `what`; a mood's lines are remembered apart.
