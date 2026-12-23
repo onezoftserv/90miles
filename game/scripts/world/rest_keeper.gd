@@ -792,7 +792,9 @@ func _step_table(peer: int, body: PlayerBody, delta: float) -> void:
 
 # dayana: a companion who heals (Dayana, HEAL_PER_NIGHT) tends a resting player within her range:
 # a full night's sleep beside her gives her whole amount, a siesta its share of the same rate.
+# bien-comio-y-dormio: on top of what the rest itself gives back, which eats into their hunger.
 func _heal(body: PlayerBody, delta: float) -> void:
+	body.meters.heal_from_food(tuning.heal_health_per_s * delta, tuning.heal_hunger_min)
 	if tuning.full_night_s <= 0.0:
 		return
 	var per_night: float = CompanionSkill.heal_per_night_at(body)

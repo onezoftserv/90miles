@@ -17,3 +17,8 @@ Each line is one question. "Yes" needs no note. For a "no", write the island and
 9. **The end.** Read the line under each name aloud. Is it funny without mocking somebody who died at sea? The rest of them are in `game/resources/dialogue/death_one_liners.tres`, two minutes of reading.
 10. **"Otra vez".** Did you both want to press it?
 11. **Dead for a while.** Let one of you die ashore with the other alive, and press the key that makes you a crab. Was it fun until the next island, or did it wear out? Did the other one get anything from you?
+12. **The ropes at sea.** With two or more aboard, pull the raft's ropes together before a squall. Did anybody do it without being told by a friend? Was it something to do, or a chore?
+13. **Rock, paper, scissors.** Stand beside your friend with an empty hand and dare them. Did you play again without being asked? Did the loser go for the water?
+14. **Joining late.** Let one of you join when the others are already at sea. Did they know what to do on the raft? Did the stowaway joke land?
+15. **Throwing things.** Look at a friend a few steps away and hold the give key. Did you find it without being told? Did you ever throw something on purpose at somebody busy?
+16. **Nicknames at the end.** Did you read them out to each other? Was any of them unfair, or not funny the second time?

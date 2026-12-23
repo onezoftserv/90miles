@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LlegadasTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/net/llegadas_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+gift_from_island = 2
+gift = Dictionary[StringName, int]({
+&"driftwood": 2,
+&"rope": 1
+})
+gift_line = PackedStringArray("Traes tu parte de la balsa: madera y soga. Nadie llega con las manos vacías.", "You bring your share of the raft: wood and rope. Nobody shows up empty-handed.")
+ashore_es = PackedStringArray("Llegó %s. Dice que la guagua se demoró.", "Llegó %s, preguntando quién es el último.", "Ahí viene %s, cuando ya lo pesao está hecho.", "Llegó %s. Escondan el café.")
+ashore_en = PackedStringArray("%s is here. The guagua was late, apparently.", "%s is here, asking who's last in line.", "Here comes %s, now that the heavy work is done.", "%s is here. Hide the coffee.")
+aboard_es = PackedStringArray("¡Un polizón! %s venía aquí desde que salimos, sin decir ni pío.", "Con razón pesaba tanto esto: aquí venía %s.", "%s salió de abajo de una tabla: «¿Ya llegamos?»")
+aboard_en = PackedStringArray("A stowaway! %s has been here since we left, not a peep.", "No wonder this thing was so heavy: %s was in it.", "%s came out from under a plank: \"Are we there yet?\"")
+ahead_es = PackedStringArray("%s espera en la otra orilla. No pregunten cómo.", "%s ya está en la otra orilla, guardando la cola.")
+ahead_en = PackedStringArray("%s is waiting on the other shore. Don't ask how.", "%s is already on the other shore, holding our place in line.")
+own_ashore = PackedStringArray("Llegaste. Los tuyos andan por esta isla.", "You made it. Your people are somewhere on this island.")
+own_aboard = PackedStringArray("Venías de polizón y ya te vieron. Ayuda en algo, anda.", "You stowed away and they've seen you. Go on, lend a hand.")
+own_ahead = PackedStringArray("Los tuyos van por el mar. Los esperas en la otra orilla.", "Your people are out at sea. You're waiting on the other shore.")

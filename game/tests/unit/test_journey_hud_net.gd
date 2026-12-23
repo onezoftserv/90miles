@@ -229,17 +229,17 @@ func test_a_joiner_during_a_crossing_reads_a_sane_hud() -> void:
 	shells.silence_input()
 	await wait_process_frames(30)
 	var reads: Dictionary = _reads(tito)
-	# They stand on the island the others left: its mile, no vessel of their own, their promise.
-	assert_false(tito.session.has_left(shells.peer_id(tito)), "the joiner is not aboard")
-	assert_false(reads["at_sea"], "so their row is ashore")
-	assert_eq(reads["miles"], "Milla 0 de 90")
-	assert_eq(reads["stops"], JourneyRow.stop_states(1, false))
-	assert_false(reads["chip_shown"], "the raft is at sea with the others: no chip")
+	# el-polizon: nobody is left on the island, so they are aboard: the riders' mile and raft, their promise.
+	assert_true(tito.session.has_left(shells.peer_id(tito)), "the joiner is aboard")
+	assert_true(reads["at_sea"], "so their row is at sea")
+	assert_eq(reads["miles"], _reads(host)["miles"])
+	assert_eq(reads["stops"], JourneyRow.stop_states(1, true))
+	assert_true(reads["chip_shown"], "the raft under them")
 	assert_true(tito.hud.journey_row.is_visible_in_tree())
 	var card: LibretaCard = LibretaKeeper.of(tito.session).card
 	assert_true(card.is_showing(), "the promise card")
-	assert_null(tito.hud.viewer_crossing_hud(), "this viewer rides no crossing")
-	_under_the_rows(tito, card)
+	assert_not_null(tito.hud.viewer_crossing_hud(), "this viewer rides the crossing")
+	assert_gt(card.card_rect().position.y, LibretaCard.UNDER_ROWS.y, "at the foot, clear of the crossing's rows")
 	assert_true(_reads(host)["at_sea"], "the riders' rows stay at sea")
 
 

@@ -136,6 +136,8 @@ func test_the_next_noon_comes_sooner() -> void:
 
 
 func test_a_guao_touch_keeps_a_sun_burn_and_drains_only_its_own() -> void:
+	# bien-comio-y-dormio: hungry, so nothing mends and the burn alone moves the health.
+	meters.hunger = 40.0
 	meters.heat = 100.0
 	meters.tick(0.5, _noon())
 	_tick(20.0, _shade())
@@ -152,6 +154,8 @@ func test_a_guao_touch_keeps_a_sun_burn_and_drains_only_its_own() -> void:
 
 
 func test_the_sun_on_a_guao_burn_holds_a_day_and_stops_the_drain_at_twenty() -> void:
+	# bien-comio-y-dormio: hungry, so nothing mends and the burn alone moves the health.
+	meters.hunger = 40.0
 	var health: float = meters.health
 	meters.start_draining_status(SUNBURN, 20.0, -10.0)
 	assert_almost_eq(meters.status_time_left(SUNBURN), 20.0, 0.001, "the guao's own time")

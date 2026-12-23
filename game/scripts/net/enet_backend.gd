@@ -34,7 +34,7 @@ func host(request: NetRequest, port: int) -> void:
 	keep_throttle_open(peer)
 	var info := NetHostInfo.new()
 	info.port = NetPeers.bound_port(peer)
-	info.addresses = NetPeers.lan_addresses(IP.get_local_interfaces())
+	info.addresses = NetPeers.own_addresses()
 	request.succeed(peer, info)
 
 
@@ -92,7 +92,7 @@ func silence_reason(target: NetJoinTarget) -> NetFailure.Reason:
 
 ## This computer's addresses on its networks.
 func own_addresses() -> PackedStringArray:
-	return NetPeers.lan_addresses(IP.get_local_interfaces())
+	return NetPeers.own_addresses()
 
 
 func router_port() -> RouterPort:
