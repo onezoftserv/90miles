@@ -38,9 +38,9 @@ All of them come out of `python3 -I tools/page/page.py --godot godot`, in `build
 | --- | --- |
 | Cover image | `covers/itch-cover.gif` (630×500, the size it advises). In its lists it plays when the mouse is over it: the raft rides the swell and a fin goes by. If the box refuses it, or it shows badly on a phone, the same one standing still: `covers/itch-cover.png` |
 | Gameplay video | the address of the final `trailer-en.mp4` on YouTube, as **Unlisted** until the day and Public then (a Private one does not play on the page). `trailer-es.mp4` goes up too, and its link goes on the first line of the Spanish text |
-| Screenshots | it advises three to five: `01-boda`, `02-rayo`, `03-almendron`, `08-cola`, `09-fogata`, from `shots/en/` |
+| Screenshots | it advises three to five: `01-almendron`, `02-balsa`, `03-rayo`, `04-patrulla`, `05-aguanta`, from `shots/en/` |
 | Banner, in "Edit theme" | `covers/itch-banner.gif`, or `covers/itch-banner.png` if something moving over the text bothers whoever reads it. It takes the place of the title, so the name is in it |
-| Inside the description | three that move and have no words, from `moving/`: `almendron.gif` under "What you're in for", `cangrejos.gif` after that list, `delfines.gif` above "Playing together". Only in the English text, which comes first: the Spanish one is the same page. Each is 560 wide, the whole column, and under the 3 MB that itch.io takes |
+| Inside the description | three that move and have no words, from `moving/`: `almendron.gif` under "What you're in for", `cangrejos.gif` after that list, `caguama.gif` above "Playing together". Only in the English text, which comes first: the Spanish one is the same page. Each is 560 wide, the whole column, and under the 3 MB that itch.io takes |
 
 ## Colours, in "Edit theme"
 

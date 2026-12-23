@@ -14,7 +14,7 @@ The captions use the theme's title letters, and the cover uses the title screen'
 
 ## D4. The trailer is a joke with a shape
 
-A person alone at sea says what they told their mother, and what could go wrong. Plan A is the raft, and everything happens to it. Plans B, C and D are a car, a turtle and some dolphins. When the plans run out there is dominoes. It never laughs at anybody drowning, never shows Yunior hurt or a dog fight, and keeps the freighter's painted slogan, which is also a registered name, out of the picture (the text and brand review's advice).
+Two people build a raft while the words say what somebody told their mother; then one rows alone, asks what could go wrong, and the answer falls on the mast in the same take, under "Plan A: a raft." Plans B and C are a car and a turtle. When the plans run out there is dominoes, the hurricane loses the vote, and the wave comes anyway. The last joke is the mother's. It never laughs at anybody drowning, never shows Yunior hurt or a dog fight, and keeps the freighter's painted slogan, which is also a registered name, out of the picture (the text and brand review's advice).
 
 ## D5. Reference games
 
@@ -23,3 +23,16 @@ This is not a mechanic. The stores' own pages for small roguelites were not copi
 ## D6. Checked without filming
 
 The pull request checks run `tools/page/test_page.py`: that `cut.json` names takes that exist, that both languages say the same number of things, that a shot fits the length a trailer should have, and how a log and a crop are read. The filming itself takes minutes and a renderer, so it is run by hand, like the other captures.
+
+## D7. The second cut
+
+Four fresh viewers watched the first cut without knowing each other's notes: somebody who browses itch.io in a hurry, an editor of trailers, a Cuban from Miami and a reviewer of store pages. What three of them or more said, and the pictures bore out, is in the second cut:
+
+- **Something happens in the first second.** The first cut held one raft and three captions for nine seconds. The second one opens on the raft going up.
+- **People do things.** They build, row, drive off a fin, hold on, run. In the first cut they stood. The waterspout's shot had even thrown its player into the sea, which D4 rules out, and nobody had seen it.
+- **The HUD is seen, three times and never for longer than four seconds,** and once from the fourth day, with meters that have gone down and a bag with things in it.
+- **One swimmer among dolphins is out,** from the trailer, the page and the clips. To a Cuban in Miami that is the boy found at sea in 1999, not Plan D. The page may still say that dolphins are a way off a cay.
+- **What cannot be read on a phone is said again in the trailer's letters** (the captain's carbon paper), and a shot that says "up to 4 players" shows four.
+- **The screenshots without a HUD are close-ups,** because a car a tenth of the picture wide is a red dot on the store's list. The first three say who, what and what goes wrong: four in a car, the raft half built, the sail on fire.
+
+Turned down: a more Cuban line in place of "What could go wrong?" (the bolt answers this one), a fifth plan, the logo at the start (the page has it above the video) and crabs in daylight, when they do not come.

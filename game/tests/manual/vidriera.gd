@@ -19,7 +19,6 @@ const FPS: float = 60.0
 const TILE: float = 16.0
 ## Names the players of the pictures go by: common ones, nobody's in particular.
 const NAMES: Array[String] = ["Yuni", "Papito", "Mayra", "El Flaco"]
-const RAFT_BILL: Dictionary[StringName, int] = {&"driftwood": 6, &"inner_tube": 2, &"rope": 3}
 
 var toma: String = ""
 var language: String = "es"
@@ -93,12 +92,15 @@ func _process(_delta: float) -> void:
 			bubble.visible = false
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	# A body forgets its intent when a network tick reads it, so the one asked for is given every step.
 	for peer: int in _walks:
 		var who := body(peer)
 		if who != null:
 			who.intent = _walks[peer]
+			# The host steps its own player; the others wait for the network, and here there is none.
+			if peer != 1:
+				who.advance(delta)
 
 
 # --- the camera's words --------------------------------------------------------------------------

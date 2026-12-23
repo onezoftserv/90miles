@@ -15,7 +15,8 @@ build/page/:
 
 What is shown, in which order and with which words is all in cut.json, beside this file: a shot's `at`
 and `s` are seconds of its take, `zoom` 2 shows the middle half of the view twice as large, `hud` keeps
-the game's own numbers on screen, and `clip` puts it in the clip of that name too. Nothing is drawn by
+the game's own numbers on screen, and `clip` puts it in the clip of that name too, or of each name in
+a list. Nothing is drawn by
 hand, so after the art changes the same command makes everything again.
 
     --only trailer|shots|covers      one of the three (the clips and the moving pictures come with
@@ -121,14 +122,15 @@ def problems(cut: dict, takes_text: str) -> list[str]:
             found.append(f"{where}: its words are in one language only")
         if shot["s"] <= 0 or shot["at"] < 0:
             found.append(f"{where}: at {shot['at']} for {shot['s']} s")
-        if shot.get("zoom", 1) not in (1, 2):
-            found.append(f"{where}: zoom is 1 or 2, so every game pixel stays whole")
         if shot.get("size", 48) not in (32, 48):
             found.append(f"{where}: its letters are 32 or 48, the title font's sharp sizes")
     if "clip" in cut["trailer"][-1]:
         found.append("the trailer's last shot closes every clip, so it belongs to none")
     for kind, group in (("screenshot", "shots"), ("moving picture", "moving")):
         found += [f"{kind} {shot['name']}: there is no take {shot['take']}" for shot in cut[group] if shot["take"] not in known]
+    for where, shot in [(f"trailer shot {i + 1} ({shot['take']})", shot) for i, shot in enumerate(cut["trailer"])] + [(f"screenshot {shot['name']}", shot) for shot in cut["shots"]]:
+        if shot.get("zoom", 1) not in (1, 2):
+            found.append(f"{where}: zoom is 1 or 2, so every game pixel stays whole")
     for group in ("shots", "covers", "moving"):
         names = [each["name"] for each in cut[group]]
         found += [f"{group}: two are called {name}" for name in sorted(set(names)) if names.count(name) > 1]
@@ -138,11 +140,13 @@ def problems(cut: dict, takes_text: str) -> list[str]:
 
 
 def clips_of(cut: dict) -> dict[str, list[int]]:
-    """Each clip's shots, by their place in the trailer. The title closes them all: a clip travels without its page."""
+    """Each clip's shots, by their place in the trailer: `"clip"` names the one a shot goes in, or a list of them.
+    The title closes them all: a clip travels without its page."""
     found: dict[str, list[int]] = {}
     for i, shot in enumerate(cut["trailer"]):
-        if "clip" in shot:
-            found.setdefault(shot["clip"], []).append(i)
+        names = shot.get("clip", [])
+        for name in [names] if isinstance(names, str) else names:
+            found.setdefault(name, []).append(i)
     return {name: shots + [len(cut["trailer"]) - 1] for name, shots in found.items()}
 
 
@@ -343,7 +347,8 @@ class Page:
             if frame is None:
                 raise PageError(f"screenshot {shot['name']}: {take.name} has no still {shot['still']}")
             with Image.open(self.reel / take.folder / f"f{frame:08d}.png") as picture:
-                large = picture.convert("RGB").resize((VIEW[0] * SCALE, VIEW[1] * SCALE), Image.Resampling.NEAREST)
+                width, height, left, top = crop_of(shot)
+                large = picture.convert("RGB").crop((left, top, left + width, top + height)).resize((VIEW[0] * SCALE, VIEW[1] * SCALE), Image.Resampling.NEAREST)
             made.append(folder / f"{shot['name']}.png")
             large.save(made[-1], optimize=True)
         return made

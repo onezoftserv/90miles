@@ -41,6 +41,14 @@ class TheCut(unittest.TestCase):
             self.assertTrue(6 <= length <= 30, f"{name}: {length:.1f} s")
             self.assertEqual(CUT["trailer"][shots[-1]]["take"], "titulo", name)
 
+    def test_a_shot_can_go_in_two_clips(self) -> None:
+        cut = {"trailer": [{"clip": "a"}, {"clip": ["a", "b"]}, {}, {"clip": "b"}, {}]}
+        self.assertEqual(page.clips_of(cut), {"a": [0, 1, 4], "b": [1, 3, 4]})
+
+    def test_no_take_is_left_that_nothing_shows(self) -> None:
+        shown = {shot["take"] for group in ("trailer", "shots", "moving") for shot in CUT[group]}
+        self.assertEqual(set(re.findall(r"^func _toma_(\w+)\(", TAKES, re.M)) - shown, set())
+
     def test_the_stores_least_number_of_screenshots(self) -> None:
         self.assertGreaterEqual(len(CUT["shots"]), 5)
 
@@ -70,9 +78,9 @@ class TheCut(unittest.TestCase):
 
     def test_a_wrong_cut_is_refused_before_filming(self) -> None:
         cut = {"trailer": [{"take": "nadie", "at": 0, "s": 1}, {"take": "mar", "at": 0, "s": 0, "es": "Hola"}, {"take": "mar", "at": 1, "s": 1, "zoom": 1.5, "clip": "x"}],
-               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie"}], "covers": [], "moving": [{"name": "m", "take": "nadie"}], "music": "assets/audio/loops/nada.ogg"}
+               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie", "zoom": 3}], "covers": [], "moving": [{"name": "m", "take": "nadie"}], "music": "assets/audio/loops/nada.ogg"}
         found = "\n".join(page.problems(cut, TAKES))
-        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "zoom is 1 or 2", "closes every clip", "screenshot a: there is no take nadie", "moving picture m: there is no take nadie", "two are called a", "nada.ogg, is not in the game"):
+        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "shot 3 (mar): zoom is 1 or 2", "screenshot a: zoom is 1 or 2", "closes every clip", "screenshot a: there is no take nadie", "moving picture m: there is no take nadie", "two are called a", "nada.ogg, is not in the game"):
             self.assertIn(words, found)
 
 

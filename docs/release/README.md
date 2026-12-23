@@ -44,7 +44,7 @@ python3 -I tools/page/page.py --godot godot              # everything, about ten
 python3 -I tools/page/page.py --godot godot --only shots  # or trailer, or covers, or press
 ```
 
-It writes `build/page/` (not in git): `trailer-es.mp4`, `trailer-en.mp4`, `shots/<language>/`, `covers/` (itch.io's cover and banner also as GIFs that move), `clips/`, three pieces of the trailer of 9 to 22 seconds for the short posts, `moving/`, three pictures without words for the page's text, and `90-millas-prensa.zip`, all of it with a note of what a journalist may do with it. What is shown, in which order and with which words is `tools/page/cut.json`; the scenes themselves are `game/tests/manual/vidriera_tomas.gd`. After any change of art, sound or text, run it again.
+It writes `build/page/` (not in git): `trailer-es.mp4`, `trailer-en.mp4`, `shots/<language>/`, `covers/` (itch.io's cover and banner also as GIFs that move), `clips/`, three pieces of the trailer of 10 to 16 seconds for the short posts, `moving/`, three pictures without words for the page's text, and `90-millas-prensa.zip`, all of it with a note of what a journalist may do with it. What is shown, in which order and with which words is `tools/page/cut.json`; the scenes themselves are `game/tests/manual/vidriera_tomas.gd`. After any change of art, sound or text, run it again.
 
 ## The rehearsal
 
