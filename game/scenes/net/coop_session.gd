@@ -2878,7 +2878,8 @@ func _on_free_revive_used(raised: PlayerBody) -> void:
 func receive_free_revive() -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
-		own.meters.free_revive_used.emit()
+		# la-medalla-avisa: their card says from now on that it is spent.
+		own.meters.hear_free_revive()
 
 
 @rpc("authority", "call_remote", "reliable")

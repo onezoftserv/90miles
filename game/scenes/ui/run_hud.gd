@@ -886,7 +886,7 @@ func _refresh_fall(locale: String) -> void:
 		_falls_seen = 0
 		return
 	if body.falls > _falls_seen:
-		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+		_say_fall(&"cliff_fall", HudNotice.AUTO_S, locale)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
 
@@ -899,9 +899,15 @@ func _refresh_deck_fall(locale: String) -> void:
 	var id: int = keeper.get_instance_id() if keeper != null else 0
 	var falls: int = keeper.falls_of(local_peer) if keeper != null else 0
 	if falls > (_deck_falls_seen if id == _deck_id else 0):
-		notice.show_line(_text.line(&"deck_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_say_fall(&"deck_fall", HudNotice.SHOW_S, locale)
 	_deck_id = id
 	_deck_falls_seen = falls
+
+
+# A fall's line, which waits its turn when that fall is what the medal saved them from (la-medalla-avisa).
+func _say_fall(key: StringName, seconds: float, locale: String) -> void:
+	var saved: bool = notice.has_line(_text.line(&"medal_raised", locale))
+	notice.show_line(_text.line(key, locale), seconds, HudNotice.Priority.NEWS if saved else HudNotice.Priority.ALERT)
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
