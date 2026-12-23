@@ -159,6 +159,15 @@ func met(id: StringName) -> bool:
 	return _met_here.has(id)
 
 
+## Host: whether `player` has talked to NPC `id`, by his own boat too (trato-junto-al-bote): what a trade
+## or a choice asks first.
+func has_talked(id: StringName, player: PlayerBody) -> bool:
+	var talk := talk_of(id)
+	if talk == null or player == null:
+		return false
+	return talk.has_met(player.get_instance_id()) or (skippers != null and skippers.met_by_boat(id, player.get_instance_id()))
+
+
 ## The prompt's words over NPC `id` for `by` in `locale`: the favour's hand-over once this peer's
 ## player has met the NPC, the favour is open and `by` holds what it asks; else the talk.
 func prompt_for(id: StringName, by: PlayerBody, locale: String) -> String:
