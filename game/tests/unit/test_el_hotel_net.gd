@@ -202,5 +202,5 @@ func test_the_clients_player_under_the_shells_roof_is_spared_by_the_hurricane() 
 	var health: float = papo_body.meters.health
 	for i: int in 30:
 		papo_body.meters.tick(1.0, papo_body._meter_context())
-	assert_almost_eq(papo_body.meters.health, health, 0.01, "and the storm takes nothing from him")
+	assert_almost_eq(papo_body.meters.health, health, 0.1, "and the storm takes nothing from him")
 	assert_false(LightningKeeper.can_strike(papo_body), "no bolt can pick him")

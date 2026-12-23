@@ -131,11 +131,18 @@ func _step(host: GameShell, seconds: float, each: Callable = Callable()) -> void
 		watch.step(STEP_S)
 
 
-# The client's copy shows the host's launch in `state`, within a pixel of where the host has it.
+# The client's copy shows the host's launch in `state` and where the host has it. The test holds the host's
+# launch still and Papo's goes on along its loop from each state of the host's, so on its lap it is a
+# frame's way ahead at best.
 func _seen_alike(host: GameShell, papo: GameShell, state: int) -> bool:
 	var mine := _lancha(host)
 	var theirs := _lancha(papo)
-	return mine != null and theirs != null and theirs.state_id == state and theirs.position.distance_to(mine.position) <= 1.0
+	if mine == null or theirs == null or theirs.state_id != state:
+		return false
+	var apart: float = 1.0
+	if state == LAP:
+		apart += mine.view().loop.speed_tiles_s() * CreatureNav.TILE / Engine.physics_ticks_per_second
+	return theirs.position.distance_to(mine.position) <= apart
 
 
 # Reports Yuni: each tick before the report, the host's body stands on the open cell its light covers

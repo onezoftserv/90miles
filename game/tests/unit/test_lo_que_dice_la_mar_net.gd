@@ -17,6 +17,8 @@ var started: Dictionary = {}
 
 func before_each() -> void:
 	net = NetHarness.new(self)
+	# One sea, the same each time: in one of forty the first rock is there as they launch, or the raft goes down before it.
+	rng.seed = 7
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(DayClock.NIGHT_START_S + 10.0)
 	started.clear()

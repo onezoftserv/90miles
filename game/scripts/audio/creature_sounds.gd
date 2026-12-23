@@ -155,13 +155,14 @@ func _step_creatures() -> void:
 		_ask(id, level.x, level.y)
 
 
-## The name of `creature`'s synced state (its brain's name for `state_id`), or &"" when unknown.
+## The name of the state `creature` is drawn and heard in (CreatureBrain.shown_state), or &"" when unknown.
 static func state_of(creature: Creature) -> StringName:
 	if creature.brain == null:
 		return &""
 	var names: Array[StringName] = []
 	names.assign(creature.brain.names())
-	return names[creature.state_id] if creature.state_id >= 0 and creature.state_id < names.size() else &""
+	var shown: int = creature.brain.shown_state(creature.state_id, creature.windup)
+	return names[shown] if shown >= 0 and shown < names.size() else &""
 
 
 func _on_vanished(at: Vector2, data: CreatureData) -> void:

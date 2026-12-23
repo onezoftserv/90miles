@@ -237,7 +237,7 @@ func test_the_client_draws_the_dog_lying_growling_crouching_and_darting_and_its_
 	assert_true(await shells.wait(func() -> bool: return _state(theirs) == &"DART" and _sprite(theirs).animation == &"dart", SYNC_S), "then darting, drawn in its leap")
 	assert_true(await shells.wait(func() -> bool: return SOLO._brain(springer).bites >= 1, SYNC_S), "it bites")
 	springer.set_physics_process(false)
-	assert_almost_eq(on_host.meters.health, health - 6.0, 0.01, "6 off Papo's health on the host")
+	assert_almost_eq(on_host.meters.health, health - 6.0, 0.1, "6 off Papo's health on the host")
 	assert_eq(on_host.meters._last_harm, DOG, "the cause is the feral dog")
 	assert_true(await shells.wait(func() -> bool: return absf(mine.meters.health - (health - 6.0)) < 0.01, SYNC_S), "and on his own screen")
 

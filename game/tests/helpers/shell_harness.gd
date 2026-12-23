@@ -17,6 +17,9 @@ extends RefCounted
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const TIMEOUT_S: float = 5.0
+## Every shell of the test loads its island in this one process: three of them on a busy machine take
+## longer than anything else a test waits for.
+const LOAD_S: float = 20.0
 
 var port: int = 0
 var shells: Array[GameShell] = []
@@ -38,6 +41,7 @@ func add_host(player_name: String, seeds: Callable) -> GameShell:
 	apis[0].multiplayer_peer = peer
 	# As EnetBackend does for the game's host, and NetHarness for its own.
 	EnetBackend.keep_throttle_open(peer)
+	NetHarness.wait_for_a_busy_machine(peer)
 	shell._on_hosting()
 	return shell
 
@@ -56,6 +60,7 @@ func host_again() -> void:
 	port = NetPeers.bound_port(peer)
 	apis[0].multiplayer_peer = peer
 	EnetBackend.keep_throttle_open(peer)
+	NetHarness.wait_for_a_busy_machine(peer)
 	shell._on_hosting()
 
 
@@ -63,6 +68,7 @@ func host_again() -> void:
 func add_client(player_name: String) -> GameShell:
 	var shell := _add_shell("Client%d" % branches.size(), player_name, Callable())
 	apis[apis.size() - 1].multiplayer_peer = NetPeers.create_client("127.0.0.1", port)
+	NetHarness.wait_for_a_busy_machine(peer_of(shell))
 	shell._on_joining()
 	return shell
 
@@ -90,7 +96,7 @@ func begin_run() -> bool:
 			if shell.flow != GameShell.Flow.RUN or shell.session == null or shell.session.peer_ids().size() != expected:
 				return false
 		return true
-	var ok: bool = await wait(in_run)
+	var ok: bool = await wait(in_run, LOAD_S)
 	silence_input()
 	return ok
 
@@ -160,6 +166,7 @@ func drop(shell: GameShell) -> void:
 ## (the same settings, so the same name and player id). It does not wait.
 func rejoin(shell: GameShell) -> void:
 	apis[shells.find(shell)].multiplayer_peer = NetPeers.create_client("127.0.0.1", port)
+	NetHarness.wait_for_a_busy_machine(peer_of(shell))
 	shell._on_joining()
 
 

@@ -77,8 +77,9 @@ func step(delta: float) -> void:
 		return
 	_clock_s += delta
 	fin = not creature.data.domains.has(CreatureData.Domain.LAND) and not creature.data.domains.has(CreatureData.Domain.AIR)
-	windup_shown = clampf(creature.windup, 0.0, 1.0)
-	_read_body(creature)
+	var entry: CreatureArtEntry = _entry_of(creature)
+	windup_shown = shown_of(creature, entry)
+	_read_body(creature, entry)
 	var now: bool = _is_giving_up(creature)
 	if now and not giving_up:
 		give_ups += 1
@@ -107,14 +108,35 @@ func _is_giving_up(creature: Creature) -> bool:
 	return _read_gives_up
 
 
+## lo-esquivaste: how much of a windup is drawn. At 1 the strike is on its way: it is drawn as let go of,
+## though the host may hold its harm for the line of a friend it strikes at (CreatureWorld.line_wait_s), so
+## that whoever was out of reach when they saw it strike is not hurt. Two have let go of nothing yet and are held
+## at the end of their warning: one that runs in to bite (`entry`'s `bite_states`), until it runs, and a bird
+## that has watched long enough to take the fish on a line, until it dives.
+static func shown_of(creature: Creature, entry: CreatureArtEntry = null) -> float:
+	if creature.windup < 1.0:
+		return maxf(creature.windup, 0.0)
+	var runs_in: bool = entry != null and not entry.bite_states.is_empty()
+	return 1.0 if runs_in or creature.data.behavior == CreatureData.Behavior.CATCH_THIEF else 0.0
+
+
 ## The creature's synced state as its brain names it, in lower case.
 static func state_of(creature: Creature) -> StringName:
 	if creature.brain == null:
 		return &""
-	var names: Array[StringName] = creature.brain.names()
-	if creature.state_id < 0 or creature.state_id >= names.size():
+	return _lower_name(creature.brain, creature.state_id)
+
+
+## lo-esquivaste: the state it is drawn in: past a strike it has let go of (CreatureBrain.shown_state).
+static func shown_state_of(creature: Creature) -> StringName:
+	if creature.brain == null:
 		return &""
-	return StringName(String(names[creature.state_id]).to_lower())
+	return _lower_name(creature.brain, creature.brain.shown_state(creature.state_id, creature.windup))
+
+
+static func _lower_name(brain: CreatureBrain, state_id: int) -> StringName:
+	var names: Array[StringName] = brain.names()
+	return StringName(String(names[state_id]).to_lower()) if state_id >= 0 and state_id < names.size() else &""
 
 
 ## True in the blinking end of a windup, on the frames that blink.
@@ -141,10 +163,14 @@ static func rise_share(windup: float) -> float:
 	return 1.0 - (windup - BLINK_FROM) / (1.0 - BLINK_FROM) * 0.6
 
 
-# Where the drawn head is, and whether its body gives the warning (los-bichos-vivos).
-func _read_body(creature: Creature) -> void:
+# How its sheet is drawn; null without one.
+static func _entry_of(creature: Creature) -> CreatureArtEntry:
 	var look := creature.get_node_or_null(^"Look") as CreatureLook
-	var entry: CreatureArtEntry = look.art.entry(creature.data.id) if look != null and look.art != null and creature.data.sprite_frames != null else null
+	return look.art.entry(creature.data.id) if look != null and look.art != null and creature.data.sprite_frames != null else null
+
+
+# Where the drawn head is, and whether its body gives the warning (los-bichos-vivos).
+func _read_body(creature: Creature, entry: CreatureArtEntry) -> void:
 	by_body = entry != null and entry.tell == CreatureArtEntry.Tell.BODY
 	marked = by_body and windup_shown > 0.0 and windup_shown >= entry.mark_from
 	position = Vector2(0.0, SORT_PX) + CreatureLook.offset_of(creature)

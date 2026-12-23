@@ -77,6 +77,24 @@ func test_solo_a_line_with_no_room_over_the_speaker_hangs_under_them() -> void:
 	assert_gt(hud.local_bubble_rect().position.y, 150.0, "it does not jump back when the bar goes")
 
 
+# camina-parejo: a friend is drawn a few pixels off their body, and their words go with what is drawn.
+func test_solo_a_line_under_the_speaker_hangs_from_the_figure() -> void:
+	await wait_process_frames(2)
+	var bar := Panel.new()
+	bar.position = Vector2(160.0, 70.0)
+	bar.size = Vector2(320.0, 36.0)
+	bar.add_to_group(RunHud.AVOID_GROUP)
+	hud.add_child(bar)
+	var bubble: SpeechBubble = await _say_at(Vector2(320.0, 150.0))
+	await wait_process_frames(2)
+	bubble.refresh()
+	assert_gt(hud.local_bubble_rect().position.y, 150.0, "under their feet")
+	var at: Vector2 = bubble.position
+	session.body(1).drawn_off = Vector2(3.0, -6.0)
+	bubble.refresh()
+	assert_almost_eq(bubble.position, at + Vector2(3.0, -6.0), Vector2(0.01, 0.01))
+
+
 func test_what_is_said_is_not_darkened_by_the_night() -> void:
 	var bubble: SpeechBubble = session.show_bubble(session.body(1), LINE)
 	assert_eq((bubble.material as CanvasItemMaterial).light_mode, CanvasItemMaterial.LIGHT_MODE_UNSHADED)

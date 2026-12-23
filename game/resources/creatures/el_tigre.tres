@@ -61,7 +61,8 @@ bar_lines = Dictionary[StringName, PackedStringArray]({
 hurt_sound_id = &"hit_fish"
 death_sound_id = &"big_splash"
 state_sound_ids = Dictionary[StringName, StringName]({
-&"RETREAT": &"shark_lunge",
+&"STRIKE": &"shark_lunge",
+&"CIRCLE>RETREAT": &"shark_lunge",
 &"DRIVEN_OFF": &"big_splash"
 })
 windup_sound_id = &"fin_rise"

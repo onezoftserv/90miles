@@ -264,7 +264,7 @@ func _tick_chase(creature: Creature, world: CreatureWorld, delta: float) -> void
 		creature.facing = to.normalized()
 	if creature.position.distance_to(target.global_position) <= patrol.capture_touch_tiles * CreatureNav.TILE + EPSILON:
 		touch_s += delta
-		if touch_s >= patrol.capture_touch_s - EPSILON:
+		if touch_s >= patrol.capture_touch_s + world.line_wait_s(target) - EPSILON:
 			_capture(creature, target)
 	else:
 		touch_s = 0.0
