@@ -226,6 +226,16 @@ func test_with_no_bars_no_button_covers_the_windows_or_another_button() -> void:
 	controls.lay_out(fit)
 	assert_false(fit.has_bars())
 	Letra.size = Letra.Size.LARGE
+	controls.place_written(true)
+	for id: StringName in GameState.content.list_ids(&"recipes"):
+		var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
+		for locale: String in ["es", "en"]:
+			var rows: PackedStringArray = RecipeNote.rows_of(recipe.get_description(locale), CraftList.window())
+			var note: Rect2 = RecipeNote.rect_for(rows.size(), CraftList.window(), Letra.widest_px(rows))
+			var back: TouchButton = controls.button(&"back")
+			assert_true(back.center.distance_to(back.center.clamp(note.position, note.end)) > back.radius, "back is clear of the note of %s (%s)" % [id, locale])
+	controls.place_written(false)
+	assert_eq(RecipeNote.right_px, RecipeNote.VIEW_WIDTH_PX - RecipeNote.EDGE_PX, "a computer's note")
 	for id: StringName in [&"up", &"down", &"back", &"hand"]:
 		var made: TouchButton = controls.button(id)
 		var center: Vector2 = made.center

@@ -188,6 +188,21 @@ func test_nobody_calls_her_man() -> void:
 	assert_eq(found, PackedStringArray(), "said to a woman too")
 
 
+## Whoever hosts, plays alone or waits in the water may be a woman, and a menu has no joke to keep.
+func test_the_menus_name_nobody_a_man() -> void:
+	var old := RegEx.create_from_string("(?i)(anfitrión|(el|al|del) que hospeda|hospede otro|(jugar|jugando) solo|tu balsero|zurdos)")
+	var quoted := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var found: PackedStringArray = []
+	for path: String in _files():
+		for line: String in FileAccess.get_file_as_string(path).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for words: RegExMatch in quoted.search_all(line):
+				if old.search(words.get_string(1)) != null:
+					found.append("%s: %s" % [path.get_file(), words.get_string(1).left(120)])
+	assert_eq(found, PackedStringArray(), "quien hospeda, a solas, tu cuerpo")
+
+
 ## Said to somebody who is a man: Nano, in his sister's letter.
 const THIRD: PackedStringArray = ["vienes solo"]
 

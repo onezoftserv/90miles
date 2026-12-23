@@ -173,6 +173,17 @@ func test_the_rows_that_fit_hold_the_newest_and_warnings_leave_one() -> void:
 	AudioManager.play_sfx(&"thunder")
 	written.step(0.1)
 	assert_eq(written.texts(), ["Motor: patrulla", "Dron", "Trueno"] as Array[String])
+	# con-el-telefono-callao: a list opens on a phone, and under it two fit.
+	WrittenSounds.room_px = 2.0 * Letra.row_px()
+	written.step(0.1)
+	assert_eq(written.texts().size(), 1, "one of the warnings makes way")
+	_now_s += 10.0
+	AudioManager.play_sfx(&"thunder")
+	written.step(0.1)
+	assert_true(written.texts().has("Trueno"), "%s" % [written.texts()])
+	WrittenSounds.room_px = WrittenSounds.ROOM_PX
+	written.step(0.1)
+	assert_true(written.texts().has("Dron") and written.texts().has("Motor: patrulla"), "and is back once the list closes")
 	Letra.size = Letra.Size.LARGE
 	assert_eq(WrittenSounds.most(), 2)
 
