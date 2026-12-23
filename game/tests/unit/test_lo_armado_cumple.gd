@@ -11,6 +11,7 @@ const FISH: StringName = &"fish_raw"
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
+const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const CATCHER_SCENE: PackedScene = preload("res://scenes/structures/rain_catcher.tscn")
 const PIT_SCENE: PackedScene = preload("res://scenes/structures/hueco.tscn")
 const SANDBAR: IslandLayoutData = preload("res://resources/islands/sandbar.tres")
@@ -402,6 +403,38 @@ func test_solo_a_lamp_is_not_set_down_in_the_water_and_says_so() -> void:
 		assert_eq(ItemUser.check(me, 0, set_down, me), ItemUser.Reason.LIGHT_WATER, String(id))
 		me.position = Vector2(5.5, 5.5) * TILE
 		assert_eq(ItemUser.check(me, 0, set_down, me), ItemUser.Reason.OK, String(id))
+
+
+# The slot is dimmed while the button would refuse, and only then: what the check reads is where the
+# player stands and faces, and nothing in the bag or the meters changes with that.
+func test_solo_the_slot_of_a_flare_or_a_lamp_brightens_on_reaching_the_land() -> void:
+	var session := _by_the_sea()
+	var me := session.body(CoopSession.HOST_ID)
+	var keeper := LightKeeper.of(session)
+	keeper.set_physics_process(false)
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, CoopSession.HOST_ID, true)
+	me.position = Vector2(30.5, 5.5) * TILE
+	keeper.set_facing(me, Vector2.RIGHT)
+	me.inventory.add(&"flare", 1)
+	me.inventory.add(&"chismosa", 1)
+	hud.strip._process(0.0)
+	for slot: int in 2:
+		assert_true(hud.strip.slot_view(slot).dimmed, "%s: dimmed out at sea" % me.inventory.slots[slot].item_id)
+	me.position = Vector2(5.5, 5.5) * TILE
+	hud.strip._process(0.0)
+	for slot: int in 2:
+		assert_false(hud.strip.slot_view(slot).dimmed, "%s: bright ashore" % me.inventory.slots[slot].item_id)
+	me.position = Vector2(20.5, 5.5) * TILE
+	hud.strip._process(0.0)
+	assert_true(hud.strip.slot_view(0).dimmed, "one step into the water, facing out: dimmed again")
+	keeper.set_facing(me, Vector2.LEFT)
+	hud.strip._process(0.0)
+	assert_false(hud.strip.slot_view(0).dimmed, "turned to the beach the flare may fly")
+	var passes: int = hud.strip.dimming_passes
+	hud.strip._process(0.0)
+	assert_eq(hud.strip.dimming_passes, passes, "and nothing is worked out again while nothing changed")
 
 
 # A lamp in the hand of a wader is lit, and so is one dropped in the shallows: the line may not say that

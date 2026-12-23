@@ -147,16 +147,26 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 	if reads_text(action, item):
 		return Reason.OK if not (item as TextData).entries.is_empty() else Reason.NOTHING_TO_DO
 	# lo-armado-cumple: a light that would go nowhere stays in the hand.
-	for effect: EffectData in action.effects:
-		if effect.kind == EffectData.Kind.DECOY:
-			var light: Reason = LightKeeper.decoy_reason(effect, actor)
-			if light != Reason.OK:
-				return light
+	var light: Reason = light_reason(action, actor)
+	if light != Reason.OK:
+		return light
 	# An item that leaves a remainder (a conch's horn) always gives something. fruta-roja: an unknown
 	# plant the party does not know is never "nothing to do": eating it is the test, and a refusal
 	# at full meters would tell a safe fruit from the manchineel.
 	if not actor.inventory.leaves_remainder(item) and not PlantLooks.hides(item, actor) and UseOutcome.changes_nothing(action, actor, target):
 		return Reason.NOTHING_TO_DO
+	return Reason.OK
+
+
+## lo-armado-cumple: why the light `action` throws or sets down would go nowhere from where `actor` stands
+## now (LightKeeper.decoy_reason), or OK: also for a use with no light in it.
+static func light_reason(action: ItemUseData, actor: PlayerBody) -> Reason:
+	for effect: EffectData in action.effects:
+		if effect.kind != EffectData.Kind.DECOY:
+			continue
+		var reason: Reason = LightKeeper.decoy_reason(effect, actor)
+		if reason != Reason.OK:
+			return reason
 	return Reason.OK
 
 

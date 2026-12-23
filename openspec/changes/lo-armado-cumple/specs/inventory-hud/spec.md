@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Refused uses
-Before sending, the HUD SHALL check the use against the state this peer sees, by the rules the host applies, and on failure show a reason for 2 s, and 0.05 s more for each glyph past 30, above the selected item's line and send nothing. Reasons: an empty slot, no use, down outside a last stand, on a crossing, a target out of reach or not usable, a failed condition (naming the missing tool), and a light that would go nowhere (a flare that would fall in the water or be one too many, a lamp set down in the water). The host still decides and, where its state differs, refuses and changes nothing. Solo the same.
+Before sending, the HUD SHALL check the use against the state this peer sees, by the rules the host applies, and on failure show a reason for 2 s, and 0.05 s more for each glyph past 30, above the selected item's line and send nothing. Reasons: an empty slot, no use, down outside a last stand, on a crossing, a target out of reach or not usable, a failed condition (naming the missing tool), and a light that would go nowhere (a flare that would fall in the water or be one too many, a lamp set down in the water). A slot dimmed because its light would go nowhere brightens as soon as the player stands or faces where it would. The host still decides and, where its state differs, refuses and changes nothing. Solo the same.
 
 #### Scenario: No blade for the coconut
 - **GIVEN** a solo player holding a coconut and no item that opens coconuts, the coconut selected
@@ -27,3 +27,8 @@ Before sending, the HUD SHALL check the use against the state this peer sees, by
 - **GIVEN** a solo player told a reason of 80 glyphs
 - **WHEN** 3 s pass
 - **THEN** it still shows, and an alert that waited took its place no later than 2 s in, had there been one
+
+#### Scenario: Solo, a flare from the water to the sand
+- **GIVEN** one offline player swimming, facing the open sea, with a flare and a chismosa in the bag, both slots dimmed
+- **WHEN** they come ashore
+- **THEN** neither slot is dimmed, though nothing in the bag or the meters changed
