@@ -149,6 +149,11 @@ func test_solo_the_lines_fit_the_row_in_both_languages() -> void:
 				assert_lte(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x, 2.0 * 392.0 * 0.9, line)
 
 
+func test_solo_a_line_of_two_rows_is_read_over_an_open_window() -> void:
+	assert_gt(hud.notice.z_index, hud.set_piece_panel.z_index, "a refusal goes over the window it answers")
+	assert_gt(hud.notice.z_index, hud.craft_list.z_index, "and over the list")
+
+
 func test_the_card_and_the_bag_line_name_a_way_off_alike() -> void:
 	var text := HudText.load_default()
 	var tuning := load(ItemCardTuning.STANDARD_PATH) as ItemCardTuning
