@@ -209,6 +209,24 @@ A player the coast guard sets down on the landing beach (`sin-gasolina`) SHALL b
 - **WHEN** a patrol catches them
 - **THEN** no dinghy brings them back, as nobody is left ashore to bring them to
 
+### Requirement: The crab has a life of its own
+A dead player's crab (`de-cangrejo`) SHALL be drawn on every peer digging its way out of the sand, eyes first, and going down into it when its player stops, comes back or drops; one that is brought beside a friend goes down where it was and comes up there. What it carries rides at its whole size behind its eyes and is lifted from the ground and lowered to it. It lifts a claw now and then while it stands, both with a warning, and dances from side to side to its own joke. In the shallows its legs are under the water and it leaves rings. It is drawing only: the host moves it, its player walks it from the first instant, and the view leaves it the instant they stop.
+
+#### Scenario: Going down and coming up
+- **GIVEN** a dead client who watches the host
+- **WHEN** they become the crab, and later stop
+- **THEN** both peers see it dig out beside the host, and dig in where it stood, and the client's view is on the host again at once
+
+#### Scenario: A joke
+- **GIVEN** a client who walks as a crab
+- **WHEN** it jokes
+- **THEN** every peer reads the joke and sees it dance
+
+#### Scenario: Solo
+- **GIVEN** one offline player
+- **WHEN** they die
+- **THEN** there is no crab, as the run is over
+
 ### Requirement: The dominoes have a table
 While players sit at the dominoes, every peer SHALL draw a table between them, each player sitting round it and facing it, at most 14 pixels from their own place. With one player the table stands beside them and the nearest companion who may take the seat is drawn sitting across from them. Tiles are laid one after another with a lean and a slap, and washed when the hand is out. The table is set down when the game starts and fades when it ends. It is drawing only: nothing is sent, and the rules of the game do not know of it.
 

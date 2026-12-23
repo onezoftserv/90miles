@@ -298,6 +298,7 @@ func show_crabs(peers: PackedInt32Array, spots: PackedVector2Array, items: Packe
 func show_joke(peer_id: int, index: int) -> void:
 	var line: String = tuning.joke(index, CoopSession.locale_of(session))
 	if looks.has(peer_id) and not line.is_empty():
+		looks[peer_id].dance()
 		session.show_bubble(looks[peer_id], line)
 
 
@@ -305,7 +306,7 @@ func _draw_all(peers: PackedInt32Array, spots: PackedVector2Array, items: Packed
 	_heard_s = 0.0
 	for peer_id: int in looks.keys():
 		if not peers.has(peer_id):
-			looks[peer_id].queue_free()
+			looks[peer_id].leave()
 			looks.erase(peer_id)
 			went.emit(peer_id)
 	for nth: int in peers.size():

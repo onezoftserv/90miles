@@ -285,3 +285,89 @@ func test_far_from_the_sea_there_is_no_boat() -> void:
 	session.terrain = session.body(TITA).terrain
 	assert_null(DinghyDrop.bring(session.body(TITA), _look(TITA)))
 	assert_eq(_look(TITA).acts.aside, Vector2.ZERO)
+
+
+# --- de-cangrejo ------------------------------------------------------------------------------------
+
+# TITA is dead and walks as a crab beside the host's player.
+func _crab() -> Cangrejos:
+	_party([TITA])
+	var crabs := Cangrejos.of(session)
+	crabs.set_physics_process(false)
+	session.body(TITA).meters._die(DeathCause.OTHER)
+	crabs.answer(TITA, Cangrejos.Ask.COME, HOST)
+	crabs.step(0.2)
+	crabs.looks[TITA].set_process(false)
+	return crabs
+
+
+func _run(look: CangrejoLook, seconds: float) -> void:
+	for i: int in roundi(seconds / STEP_S):
+		look.step(STEP_S)
+
+
+func test_a_crab_digs_its_way_out_and_in() -> void:
+	var crabs := _crab()
+	var look := crabs.looks[TITA]
+	_run(look, 0.1)
+	assert_eq(look.under_px(), CangrejoLook.TALL_PX - CangrejoLook.PEEP_PX, "its eyes first")
+	assert_false(look.shadow.visible)
+	_run(look, CangrejoLook.COME_S)
+	assert_eq(look.under_px(), 0.0)
+	assert_eq(look.sprite.position, Vector2(0.0, -CangrejoLook.FEET_PX))
+	look.hold_camera(session.body(HOST).get_node(^"Camera2D") as Camera2D if session.body(HOST).has_node(^"Camera2D") else autofree(Camera2D.new()) as Camera2D)
+	assert_not_null(look.camera)
+	crabs.answer(TITA, Cangrejos.Ask.GO)
+	crabs.step(0.2)
+	assert_false(crabs.has(TITA), "its player is free of it at once")
+	assert_true(look.going)
+	assert_null(look.camera, "and so is the view")
+	_run(look, CangrejoLook.GO_S * 0.7)
+	assert_gt(look.under_px(), 4.0)
+	assert_false(look.is_queued_for_deletion())
+	_run(look, CangrejoLook.GO_S)
+	assert_true(look.is_queued_for_deletion())
+
+
+func test_a_crab_carries_a_whole_thing_dances_and_warns() -> void:
+	var crabs := _crab()
+	var look := crabs.looks[TITA]
+	_run(look, 1.0)
+	look.carry(&"coco")
+	_run(look, STEP_S)
+	assert_eq(look._load.scale, Vector2.ONE, "no picture is halved")
+	var low: float = look._load.position.y
+	_run(look, 0.4)
+	assert_lt(look._load.position.y, low, "up on its back")
+	assert_lt(look._load.get_index(), look.sprite.get_index(), "behind its eyes")
+	look.carry(&"")
+	_run(look, 0.4)
+	assert_false(look._load.visible)
+	crabs.show_joke(TITA, 0)
+	var sides: Dictionary[bool, bool] = {}
+	for i: int in 60:
+		look.step(STEP_S)
+		sides[look.sprite.flip_h] = true
+		assert_eq(look.sprite.animation, &"pinch")
+	assert_eq(sides.size(), 2, "to one side and the other")
+	look.snap()
+	look.step(STEP_S)
+	assert_eq(look.sprite.animation, &"windup", "both claws up")
+	_run(look, 2.0)
+	assert_eq(look.sprite.position, Vector2(0.0, -CangrejoLook.FEET_PX))
+
+
+func test_a_crab_wades_and_is_brought_along_through_the_sand() -> void:
+	var crabs := _crab()
+	var look := crabs.looks[TITA]
+	_run(look, 1.0)
+	var sea := GridTerrain.new()
+	sea.fill_rect(Rect2i(0, 0, 60, 60), DataEnums.Terrain.SHALLOWS)
+	session.terrain = sea
+	look.step(STEP_S)
+	assert_eq(look.under_px(), CangrejoLook.WADE_PX)
+	session.terrain = session.body(TITA).terrain
+	look.target += Vector2(CangrejoLook.JUMP_PX * 3.0, 0.0)
+	look.step(STEP_S)
+	assert_eq(look.position, look.target)
+	assert_gt(look.under_px(), CangrejoLook.WADE_PX, "it comes up beside them")

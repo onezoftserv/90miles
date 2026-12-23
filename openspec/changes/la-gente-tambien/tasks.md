@@ -21,6 +21,7 @@
 - [x] 19. Frame cost measured (below)
 - [x] 20. Rock, paper, scissors and a badly thrown thing are seen in the bodies (`DuelGesture`, `DuelHand`), with `test_la_gente_juega.gd`; companions ask with their bodies
 - [x] 21. The batter waits for a pitch, the ball spins, trails and lands (`BattingStance`, `BallFly`), and the guard rows a friend back (`DinghyDrop`), with tests in `test_la_gente_juega.gd`
+- [x] 22. The dead player's crab digs in and out, carries whole things, dances and wades (`CangrejoLook`), in `test_la_gente_juega.gd`
 
 ## Frame cost
 
