@@ -9,6 +9,7 @@ extends Control
 ## an ask too soon is simply not answered. It sends asks and draws its own cursor; nothing else.
 ## con-nombre-y-apellido: the hint and the line about coming back stand in a window as wide as they are, on
 ## the watching panel's, with the keys as caps.
+## quien-mira-se-entera: the notices stand over that window.
 
 const NODE_NAME: StringName = &"AnimaControl"
 const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
@@ -18,6 +19,8 @@ const CRAB_ASKS: Array[Cangrejos.Ask] = [Cangrejos.Ask.CARRY, Cangrejos.Ask.SNAP
 const WALK_AGAIN_S: float = 0.1
 ## The window's foot over the watching panel's top.
 const GAP_PX: float = 2.0
+## quien-mira-se-entera: the notice's foot over this window's top; the two frames take 3 px of it.
+const NOTICE_GAP_PX: float = 5.0
 
 var hud: RunHud = null
 var tuning: AnimaTuning = AnimaTuning.standard()
@@ -142,6 +145,8 @@ func _process(delta: float) -> void:
 		view.cursor_shown = on and not as_crab()
 		if on:
 			view.cursor_at = spot(_wanted())
+	if panel.visible and not on:
+		hud.notice.stand_over(INF)
 	panel.visible = on
 	if not on:
 		return
@@ -150,6 +155,7 @@ func _process(delta: float) -> void:
 	var under: Control = hud.watching_panel
 	panel.size = panel.get_combined_minimum_size()
 	panel.position = Vector2(under.position.x + (under.size.x - panel.size.x) / 2.0, under.position.y - GAP_PX - panel.size.y).round()
+	hud.notice.stand_over(panel.position.y - NOTICE_GAP_PX)
 
 
 # de-cangrejo: the key, the walk (said again while it lasts) and whose view it is.

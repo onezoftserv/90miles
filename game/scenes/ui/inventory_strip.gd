@@ -318,6 +318,7 @@ func strip_rect() -> Rect2:
 
 ## Redraws everything from the bound body's inventory.
 func refresh() -> void:
+	_show_notice()
 	if not _has_body():
 		visible = false
 		return
@@ -334,7 +335,16 @@ func refresh() -> void:
 	_show_dimming(true)
 
 
+# quien-mira-se-entera: the notices stay while the player watches a teammate; the run HUD holds their row beside this
+# strip, so they do not go away with it.
+func _show_notice() -> void:
+	notice.visible = _has_body() and not screen_shown and (watching or not body.left_island)
+	if watching:
+		notice.show_rest("")
+
+
 func _process(delta: float) -> void:
+	_show_notice()
 	if not _has_body() or body.left_island or screen_shown or watching:
 		visible = false
 		_cancel_use()

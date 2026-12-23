@@ -453,6 +453,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 func _ready() -> void:
 	add_to_group(GROUP)
 	notice = strip.notice
+	# quien-mira-se-entera: whoever watches a teammate has no strip, and reads the notices all the same.
+	notice.reparent(self, false)
+	move_child(notice, strip.get_index() + 1)
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open

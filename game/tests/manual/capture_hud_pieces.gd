@@ -598,6 +598,11 @@ func _watching() -> void:
 	await _frames(4)
 	_body.meters._die(DeathCause.OTHER)
 	await _frames(SETTLE_FRAMES * 4)
+	var hud := _shell.hud
+	hud.notice.show_line((load("res://resources/threat_tuning.tres") as ThreatTuning).warning_line(Habla.locale), 5.0, HudNotice.Priority.ALERT)
+	# The island's own welcome, on show first, gives way after its two seconds.
+	hud.notice.clear()
+	await _frames(12)
 	await _save("watching")
 
 
