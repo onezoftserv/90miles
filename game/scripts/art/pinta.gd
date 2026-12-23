@@ -26,6 +26,10 @@ const MAX_LENGTH: int = 40
 
 # The parts to win, by id in the order they are offered; read once.
 static var _won_parts: Array[LookPart] = []
+# guardar-sin-tirones: the parts not yet looked at for _won_parts, and what reads them (null: not begun, or done).
+static var _unread: Array[StringName] = []
+static var _reading: ContentCatalog = null
+static var _all_read: bool = false
 
 
 ## `body`, `skin` and `hair` as a pinta string, or "" when any is not on the lists.
@@ -37,14 +41,29 @@ static func make(body: StringName, skin: int, hair: StringName) -> String:
 
 ## pelos-ganados: every head there is to win, in id order.
 static func won_parts() -> Array[LookPart]:
-	if _won_parts.is_empty():
-		var catalog := ContentCatalog.new(LookComposer.DEFAULT_ROOT, {LookComposer.PARTS: LookPart})
-		for id: StringName in catalog.list_ids(LookComposer.PARTS):
-			var part := catalog.get_entry(LookComposer.PARTS, id) as LookPart
-			if part != null and part.is_won():
-				_won_parts.append(part)
-		_won_parts.sort_custom(func(a: LookPart, b: LookPart) -> bool: return String(a.id) < String(b.id))
+	while read_one():
+		pass
 	return _won_parts
+
+
+## guardar-sin-tirones: reads one more of the look's parts for `won_parts`, and returns whether any is left. All of
+## them at once hold the game for more than half a second, so the title reads one a frame.
+static func read_one() -> bool:
+	if _all_read:
+		return false
+	if _reading == null:
+		_reading = ContentCatalog.new(LookComposer.DEFAULT_ROOT, {LookComposer.PARTS: LookPart})
+		_unread = _reading.list_ids(LookComposer.PARTS)
+	if not _unread.is_empty():
+		var part := _reading.get_entry(LookComposer.PARTS, _unread.pop_back()) as LookPart
+		if part != null and part.is_won():
+			_won_parts.append(part)
+	if not _unread.is_empty():
+		return true
+	_won_parts.sort_custom(func(a: LookPart, b: LookPart) -> bool: return String(a.id) < String(b.id))
+	_reading = null
+	_all_read = true
+	return false
 
 
 ## The head to win with this id, or null.

@@ -63,14 +63,20 @@ const CAPTURED_COUNT: String = "captured"
 ## los-recuerdos-que-faltan: islands reached by chain family (a DataEnums.ChainFamily number), landings
 ## by the background this install played, and landings by the companion who came ashore.
 const FAMILY_COUNT: String = "family_%d"
+## lo-visto: the same islands, each variant apart ("isle_<island or chain id>[.<variant id>]", LoVisto).
+const ISLE_COUNT: String = "isle_%s"
 const LANDED_AS_COUNT: String = "landed_as_%s"
 const NPC_LANDED_COUNT: String = "npc_landed_%s"
+## cada-llegada-su-cuento: how many times a telling of an ending was read (its dialogue id, and 1 for the first).
+const READ_COUNT: String = "read_%s_%d"
 ## pelos-ganados: the hairs and hats this install has won for Tu pinta.
 const PINTA_SECTION: String = "pinta"
 ## lo-ganado: the endings this install's player has read (Finales, by dialogue id).
 const FINALES_SECTION: String = "finales"
 ## A sanity bound on them.
 const MAX_ENDINGS: int = 32
+## las-paginas-claras: a sanity bound on the marks of what was won and not looked at yet.
+const MAX_UNSEEN: int = 64
 ## A sanity bound on the looks.
 const MAX_LOOKS: int = 64
 ## A sanity bound on a count key read from the file.
@@ -87,7 +93,7 @@ const FIELDS: Array[StringName] = [
 	&"album_seen", &"album_noted", &"album_killed", &"places", &"experiencia_level", &"runs", &"landings", &"best_island",
 	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
-	&"run_log", &"plants", &"looks", &"endings", &"run_key", &"guest_run",
+	&"run_log", &"plants", &"looks", &"endings", &"unseen", &"run_key", &"guest_run",
 ]
 
 var path: String
@@ -142,6 +148,8 @@ var plants: PackedStringArray = []
 var looks: PackedStringArray = []
 ## lo-ganado: ending dialogue ids read, in the order first read.
 var endings: PackedStringArray = []
+## las-paginas-claras: keepsake and ending ids won and not looked at yet on the Recuerdos page.
+var unseen: PackedStringArray = []
 ## guardado-entero: the last save could not be written (a full disk): what was won is only in memory.
 var unsaved: bool = false
 ## dos-ventanas: the run being closed (its seed), so two copies of the game that played it together count
@@ -222,6 +230,7 @@ static func _load(file_path: String) -> Perfil:
 	made.best_mile = clampi(_count(config.get_value(EXPERIENCIA_SECTION, "best_mile", 0)), known_mile, Journey.total_miles())
 	made.keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "opened", PackedStringArray()))
 	made.chosen_keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "chosen", PackedStringArray()))
+	made.unseen = _ids(config.get_value(RECUERDOS_SECTION, "unseen", PackedStringArray())).slice(0, MAX_UNSEEN)
 	if config.has_section(COUNTS_SECTION):
 		for key: String in config.get_section_keys(COUNTS_SECTION):
 			if key.length() <= MAX_COUNT_KEY:
@@ -322,16 +331,16 @@ func keep_line(es: String, en: String) -> bool:
 
 ## te-conozco: keeps `ids` as the libreta lines read last, each once, up to MAX_READ. Does not save.
 func keep_read(ids: PackedStringArray) -> void:
-	read_lines = _last_at_end(read_lines, ids, MAX_READ)
+	read_lines = last_at_end(read_lines, ids, MAX_READ)
 
 
 ## nadie-empieza-de-cero: keeps `ids` as the lines people said last, each once, up to YaDicho.MAX_LINES. Does not save.
 func keep_heard(ids: PackedStringArray) -> void:
-	heard_lines = _last_at_end(heard_lines, ids, YaDicho.MAX_LINES)
+	heard_lines = last_at_end(heard_lines, ids, YaDicho.MAX_LINES)
 
 
-# `list` with `ids` moved or added to its end, each once, and at most `most` of them.
-static func _last_at_end(list: PackedStringArray, ids: PackedStringArray, most: int) -> PackedStringArray:
+## `list` with `ids` moved or added to its end, each once, and at most `most` of them.
+static func last_at_end(list: PackedStringArray, ids: PackedStringArray, most: int) -> PackedStringArray:
 	var out: PackedStringArray = list.duplicate()
 	for id: String in ids:
 		if id.is_empty():
@@ -465,6 +474,8 @@ func _to_config() -> ConfigFile:
 		config.set_value(RECUERDOS_SECTION, "opened", keepsakes)
 	if not chosen_keepsakes.is_empty():
 		config.set_value(RECUERDOS_SECTION, "chosen", chosen_keepsakes)
+	if not unseen.is_empty():
+		config.set_value(RECUERDOS_SECTION, "unseen", unseen)
 	for key: String in counts:
 		config.set_value(COUNTS_SECTION, key, counts[key])
 	for skill: int in carried_xp:
@@ -568,18 +579,56 @@ func log_run(islands_reached: int, days: int, landed: bool, cause: String, detai
 		run_log.resize(MAX_LOG)
 
 
-## lo-ganado: this peer's player read ending `id`: the newest run in the log is named after it, and it is
-## kept for good. Saves. Returns whether it is new.
-func keep_ending(id: String) -> bool:
+## cada-llegada-su-cuento: how many times this install's player has read telling `telling` (0 for the first) of
+## ending `id`. An ending read before tellings were counted was read once, in its first.
+func times_read(id: String, telling: int = 0) -> int:
+	if telling == 0 and endings.has(id) and not _counts_tellings(id):
+		return 1
+	return count_of(READ_COUNT % [id, telling + 1])
+
+
+# Whether any telling of ending `id` was counted.
+func _counts_tellings(id: String) -> bool:
+	return counts.keys().any(func(key: String) -> bool: return key.begins_with("read_%s_" % id))
+
+
+## lo-ganado: this peer's player read ending `id` in telling `telling`: the newest run in the log is named after
+## it, and it is kept for good, with how many times. Saves. Returns whether it is new.
+func keep_ending(id: String, telling: int = 0) -> bool:
 	if id.is_empty():
 		return false
 	if not run_log.is_empty():
 		run_log[0]["ending"] = id
+	# An ending read before tellings were counted: its first, once.
+	if endings.has(id) and not _counts_tellings(id):
+		add_count(READ_COUNT % [id, 1])
+	add_count(READ_COUNT % [id, telling + 1])
 	var fresh: bool = not endings.has(id) and endings.size() < MAX_ENDINGS
 	if fresh:
 		endings.append(id)
+		mark_unseen(id)
 	save()
 	return fresh
+
+
+## las-paginas-claras: `id` was just won: the Recuerdos page marks it until it is looked at. Does not save.
+func mark_unseen(id: String) -> void:
+	if not unseen.has(id) and unseen.size() < MAX_UNSEEN:
+		unseen.append(id)
+
+
+## las-paginas-claras: the ids of `shown` won and not looked at yet, which from now on have been. Saves when
+## there were any.
+func look_at(shown: Array[StringName]) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for id: StringName in shown:
+		var at: int = unseen.find(String(id))
+		if at >= 0:
+			unseen.remove_at(at)
+			found.append(id)
+	if not found.is_empty():
+		save()
+	return found
 
 
 ## la-experiencia: a run of this install ended, `landed` or not, having reached island

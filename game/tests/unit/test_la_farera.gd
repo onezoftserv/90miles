@@ -472,7 +472,7 @@ func test_her_line_comes_before_el_chinos_in_todos() -> void:
 	var chino := GameState.content.get_entry(&"dialogue", (_npc(&"el_chino").dialogue_id)) as DialogueData
 	var his: String = ""
 	for state: DialogueStateData in chino.states:
-		if state.state == &"ending_credits":
+		if state.state == &"ending_credits" and his.is_empty():
 			his = state.lines[0].text_es
 	assert_gte(hers, 0)
 	assert_gt(texts.find(his), hers, "Caridad first, then El Chino's last word")

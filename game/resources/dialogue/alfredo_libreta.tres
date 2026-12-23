@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_libreta_1"), SubResource("Line_alfredo_libreta_2")])
 
+[sub_resource type="Resource" id="Line_alfredo_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"alfredo_libreta_known_1"
+speaker_id = &"player"
+text_es = "El doctor Alfredo otra vez. Ya no me pregunta qué tengo: me pregunta qué me duele hoy."
+text_en = "Doctor Alfredo again. He's stopped asking what's wrong with me. Now he asks what hurts today."
+
+[sub_resource type="Resource" id="Line_alfredo_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"alfredo_libreta_known_2"
+speaker_id = &"player"
+text_es = "Me encontré al doctor. Le dije «veinticinco años en Hialeah» antes que él, y me miró como si lo hubiera curado yo."
+text_en = "Ran into the doctor. I said \"twenty-five years in Hialeah\" before he could, and he looked at me like I'd cured him."
+
+[sub_resource type="Resource" id="Line_alfredo_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"alfredo_libreta_known_3"
+speaker_id = &"player"
+text_es = "Alfredo sigue con su pastilla diaria, y yo sigo siendo quien tiene que encontrársela. Eso ya es una amistad."
+text_en = "Alfredo's still on his pill a day, and I'm still the one who has to find it. That counts as a friendship."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_libreta_known_1"), SubResource("Line_alfredo_libreta_known_2"), SubResource("Line_alfredo_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"alfredo"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"alfredo_libreta"

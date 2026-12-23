@@ -30,7 +30,7 @@ func _process(_delta: float) -> void:
 func heard_loop() -> StringName:
 	if session == null or not is_instance_valid(session):
 		return &""
-	var listener := session.body(local_peer)
+	var listener := EarSpot.body(session, local_peer)
 	if listener == null:
 		return &""
 	var ids: Array[int] = session.peer_ids()

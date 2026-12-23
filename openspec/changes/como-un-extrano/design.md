@@ -1,0 +1,19 @@
+# Design
+
+## The references
+
+- **Brogue CE** ([its changelog](https://raw.githubusercontent.com/tmewett/BrogueCE/master/CHANGELOG.md)): its window had to be mended twice for the screens people have, "a reasonable window size on ultra-wide monitors" and one that fits "any monitor up to 4K". Borrowed: the first window's size is a thing to test on every screen, not to assume. Rejected: a window that scales freely; ours keeps whole-number scales (ui-shell "Display scaling").
+- **Shattered Pixel Dungeon** picks its zoom from the window it is given, as `DisplayFit` already does (ui-shell). Nothing new taken.
+- **DCSS** and **Don't Starve Together**: the pages that would say how they open the first time could not be read from here (one asks for a person, the other refuses robots). Nothing claimed about them.
+
+## Decisions
+
+- **D1. Nothing from the inside.** `check.py` asks whether the game works and drives it with a script of its own. `stranger.py` asks what a stranger meets, so it has only what they have: the zip, Explorer, keys, the X and their eyes. It reads the log and the settings file only to know whether a key did its work.
+- **D2. A person looks at the pictures.** What can be measured passes or fails (the whole window in sight, the name in the properties, texts that open well in Notepad, Defender, no connections when alone, nothing held after the game closes). What cannot says LOOK and leaves a picture.
+- **D3. In the Build workflow, not on pull requests.** It takes a Windows machine for minutes and changes only when a release is near. The machine is thrown away afterwards: the program switches the firewall on, changes the screen's size and puts back the check of downloads that these machines have off.
+- **D4. The whole screen on a small one, the first time only.** It is written to the settings at the first launch, so whoever prefers a window presses F11 once and keeps it. The test is not a list of sizes: the whole screen is chosen when it allows 2× and what the taskbar and the bar leave does not. At 1024×768 neither does better, so it stays a window; from 1280×800 up a window fits.
+- **D5. A window with its bar in sight.** Centred with the bar counted in. A picture that would take the whole height, as 3× does on a 1080p screen whose taskbar hides, gives up one step for the bar, down to 2×. When picture and bar do not both fit, the picture is whole and the bar is lost, as before: a cut picture is worse, and F11 and the menu's "Salir" are there.
+- **D6. Smart App Control is told, not worked around.** Microsoft's own page says that no single program can be let through. We say what it is and that it is not about this game. We do not tell strangers to switch off a protection of their computer to play. The cure is a signature, which costs money each month and prints a person's legal name: it stays the owner's to choose (docs/release/README.md).
+- **D7. Removing it is deleting the folder.** No installer and no uninstaller: LEAME.txt names the second folder, where the saves are, for whoever wants nothing left.
+- **D8. One list of keys, pressed twice.** The rehearsal goes through the menus by counting ("two down, Enter"), which breaks without a sound when a menu gains a button, and nobody would know until the day of a release. The keys are in `tools/build/stranger_keys.json`; `stranger.py` presses them in Windows and `test_el_camino_del_ensayo.gd` presses them in the real shell on every pull request.
+- **D9. The mouse where a person puts it.** The X is clicked, on a point that Windows itself says is this window's X with nothing over it; on the whole screen it is Alt+F4. Windows does not let another program see inside the window that asks about the network, so "Allow" is found by its place, which was the same on both machines, and what the firewall then says decides whether it was pressed.

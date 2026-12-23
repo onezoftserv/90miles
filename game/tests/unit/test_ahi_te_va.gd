@@ -110,6 +110,8 @@ func test_it_lands_on_somebody_busy() -> void:
 	assert_eq(laid[0].uses_left, 7)
 	assert_gt(laid[0].fly_left_s, 0.0, "and is seen flying there")
 	assert_signal_emitted_with_parameters(session, "item_tossed", [CoopSession.HOST_ID, PAPO, &"knife", false])
+	assert_null(papo.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)), "it has not landed yet")
+	await wait_seconds(WorldItem.FLY_S + 0.1)
 	var bubble := papo.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 	assert_not_null(bubble, "Papo has something to say")
 	assert_true(tuning.missed_es.has(bubble.text))

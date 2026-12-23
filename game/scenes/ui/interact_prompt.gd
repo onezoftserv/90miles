@@ -462,7 +462,8 @@ static func raft_facts(raft: Raft, words: HudText, locale: String) -> PackedStri
 ## The lines a raft's launch prompt adds: its state, its fittings when it has any, then (la-travesia
 ## "Las amarras") the refusal line while it stands under the refusal line (the launch is refused), or
 ## the warning while it stands under the warning line (the launch still goes), or (tuning-pass-2) the
-## whole-raft line while it would set out whole. A raft with no recipe yet adds none.
+## whole-raft line while it would set out whole; last, the heavy find that goes with her. A raft with no
+## recipe yet adds none.
 static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStringArray:
 	if raft.max_integrity <= 0.0:
 		return PackedStringArray()
@@ -481,6 +482,11 @@ static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStri
 	# pa-que-sirve: a launch ends the raft's unfinished job; its materials come back, its work does not.
 	if raft.job != null and raft.job.progress() > 0.0 and not IslandRoutes.too_loose(raft.integrity):
 		shown.append(words.line(&"raft_job_lost", locale))
+	# lo-pesao-no-estorba: the heavy find that sails with her: one lies near enough, and only one goes.
+	var heavy := HeavyLoads.of(CoopSession.of(raft))
+	if heavy != null and not IslandRoutes.too_loose(raft.integrity):
+		for find: HeavyLoad in heavy.cargo_for(raft):
+			shown.append(words.line(&"raft_takes", locale) % find.display_name(locale))
 	return shown
 
 

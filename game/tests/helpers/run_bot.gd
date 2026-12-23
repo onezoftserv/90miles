@@ -941,6 +941,8 @@ func _step() -> void:
 			burning.roast.advance(delta)
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
+	# sin-gasolina: who was rowed away waits to be set ashore again.
+	SinGasolina.of(session).call(&"_physics_process", delta)
 	for node: Node in shell.crossings.duplicate():
 		if is_instance_valid(node):
 			(node as Crossing).advance(delta)
@@ -1245,8 +1247,9 @@ func _drive(agent: Agent, raid: bool) -> void:
 		body.intent = MoveIntent.new()
 		return
 	# la-huida (2026-12-12): in a solo last stand a body that carries something that stands a downed
-	# player up uses it on itself, as the last stand's prompt says.
-	if body.meters.last_stand and policy != Policy.IDLE:
+	# player up uses it on itself, as the last stand's prompt says. en-el-suelo: and so does one on the
+	# ground with nobody left standing.
+	if UsePlan.may_stand_self(body, session) and policy != Policy.IDLE:
 		_clear(agent)
 		body.intent = MoveIntent.new()
 		_self_revive(agent)

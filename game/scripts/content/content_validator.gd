@@ -833,6 +833,28 @@ static func _check_patrol(where: String, data: ContentData) -> PackedStringArray
 		if (lines[1] as PackedStringArray).is_empty():
 			errors.append("%s: %s needs at least one line" % [where, lines[0]])
 	errors.append_array(_check_vigilance(where, patrol))
+	errors.append_array(_check_other_ways(where, patrol))
+	return errors
+
+
+# atencion-atencion: the other ways of a line are for a cause or a level that has its plain line, and there
+# are as many in one language as in the other.
+static func _check_other_ways(where: String, patrol: PatrolData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	for cause: StringName in patrol.cause_more_es.keys() + patrol.cause_more_en.keys():
+		var es: PackedStringArray = patrol.cause_more_es.get(cause, PackedStringArray())
+		var en: PackedStringArray = patrol.cause_more_en.get(cause, PackedStringArray())
+		if es.size() != en.size() or not patrol.cause_lines_es.has(cause) or not patrol.cause_lines_en.has(cause):
+			errors.append("%s: cause_more_es and cause_more_en need the same number of lines for %s, which needs its cause_lines" % [where, cause])
+	if patrol.taken_lines_es.size() != patrol.taken_lines_en.size():
+		errors.append("%s: taken_lines_es and taken_lines_en need the same number of lines" % where)
+	var levels: int = patrol.vigil_lines_es.size()
+	if patrol.vigil_more_es.size() > levels or patrol.vigil_more_es.size() != patrol.vigil_more_en.size():
+		errors.append("%s: vigil_more_es and vigil_more_en need one list per vigil_lines line" % where)
+		return errors
+	for level: int in patrol.vigil_more_es.size():
+		if patrol.vigil_more_es[level].size() != patrol.vigil_more_en[level].size():
+			errors.append("%s: vigil_more_es and vigil_more_en need the same number of lines for level %d" % [where, level + 1])
 	return errors
 
 

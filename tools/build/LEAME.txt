@@ -1,23 +1,36 @@
-90 MILLAS, versión {version} ({commit})
+90 MILLAS, versión {version} ({commit})  -  English below
 
 PARA JUGAR
 1. Saca la carpeta entera del zip (botón derecho, "Extraer todo").
 2. Abre "90 Millas.exe". No hay que instalar nada.
+3. Dale a "Jugar solo". No hace falta internet ni esperar por nadie.
 
 La primera vez Windows puede decir "Windows protegió su PC", porque el programa no
 está firmado. Dale a "Más información" y a "Ejecutar de todas formas", si el zip te
 lo dio alguien de confianza.
 
+Algunos Windows 11 tienen puesto el "Control inteligente de aplicaciones" (Smart App
+Control), que no abre ningún programa sin firma y no da botón para dejar pasar uno. Si te
+sale eso, en esa computadora no va a abrir: prueba en otra.
+
+F11 cambia entre la ventana y la pantalla completa.
+
+Cómo va un viaje, y qué hacer cuando no entra nadie, está en GUIA.txt.
+
 PARA JUGAR JUNTOS
 - Todos necesitan la misma versión. El número sale en la esquina del título.
 - Uno entra en "Hospedar partida", le da a "Copiar invitación" y manda el mensaje.
-- Los demás copian el mensaje entero, entran en "Unirse" y le dan a "Pegar".
-- Eso vale en la misma casa. Para jugar desde casas distintas, el que hospeda le da a
-  "Desde otra casa" y sigue los dos pasos: abrir el puerto UDP 7777 en su router y
-  escribir su IP pública. Hay casas donde no se puede: entonces que hospede otro.
-- Si Windows pregunta por la red, dale permiso al juego. Si le diste a "Cancelar", busca
-  en Windows "Permitir una aplicación a través del Firewall" y marca 90 Millas, en
-  "Privada" y, si tu red sale como pública, también en "Pública".
+- Los demás copian el mensaje entero, entran en "Unirse" y le dan a "Pegar" y
+  a "Conectar". Si el mensaje te llegó al teléfono, ábrelo en la computadora (con
+  WhatsApp Web o el correo) y cópialo ahí.
+- Si Windows pregunta por la red, dale a "Permitir".
+- Eso vale en la misma casa. Desde casas distintas, el que hospeda entra en "Desde otra
+  casa", le da a "Abrir por internet" y copia ahí la invitación. Si el router no quiere,
+  mira GUIA.txt.
+
+Si a Windows le dijiste "Cancelar", busca en él "Permitir una aplicación a través del
+Firewall", dale a "Cambiar la configuración" y marca 90 Millas, en "Privada" y, si tu red
+sale como pública, también en "Pública".
 
 SI ALGO FALLA
 Entra en "Ajustes", "Contar un fallo", y dale a "Copiar" o a "Guardar en un archivo". Mándalo
@@ -27,27 +40,60 @@ el archivo godot.log de %APPDATA%\Godot\app_userdata\90 Millas\logs (ese sí pue
 nombre de tu usuario de Windows en alguna ruta).
 
 LO GUARDADO
-Está en %APPDATA%\Godot\app_userdata\90 Millas. Una versión nueva lo sigue usando.
+Está en %APPDATA%\Godot\app_userdata\90 Millas. Una versión nueva lo sigue usando: saca
+su carpeta del zip y borra la vieja.
+
+PARA QUITARLO
+Borra la carpeta del juego. Si no piensas volver, borra también la de lo guardado, la de
+arriba. No deja nada más.
 
 
 ENGLISH
-1. Extract the whole folder from the zip and open "90 Millas.exe". Nothing to install.
-   Windows may say "Windows protected your PC" because the program is not signed:
-   "More info", then "Run anyway", if you trust who gave you the zip.
-2. For English, press "Language: English" on the first window. Later it is under "Ajustes".
-3. To play together everyone needs the same version (it is on the title screen). One
-   player hosts, presses "Copy invitation" and sends the message; the rest copy all of
-   it, open "Join" and press "Paste". That works in the same house. From different
-   houses the host presses "From another house" and follows its two steps (forward UDP
-   port 7777 on the router, and type the public IP). Some houses can't host: let a
-   friend do it. If Windows asks about the network, allow the game; if you said no, look
-   for "Allow an app through Windows Firewall" and tick 90 Millas.
-4. Saves are in %APPDATA%\Godot\app_userdata\90 Millas and carry over to new versions.
-5. If something breaks: "Settings", "Report a problem", then "Copy" or "Save as a file", and
-   send it with what you were doing to whoever gave you the game, or to the page where you
-   got it. Your name and address are not in it, and the game sends nothing by itself. If the
-   game will not even open, what happened is in godot.log, in
-   %APPDATA%\Godot\app_userdata\90 Millas\logs (that one may hold your Windows user name).
+TO PLAY
+1. Take the whole folder out of the zip (right click, "Extract all").
+2. Open "90 Millas.exe". Nothing to install.
+3. On the first window press "Language: English". Later it is under "Ajustes".
+4. Press "Play solo". No internet needed, and nobody to wait for.
+
+The first time, Windows may say "Windows protected your PC", because the program is not
+signed. Press "More info" and then "Run anyway", if you trust who gave you the zip.
+
+Some Windows 11 computers have "Smart App Control" on, which opens no program without a
+signature and has no button to let one through. If you get that, the game will not open on
+that computer: try another one.
+
+F11 switches between the window and the whole screen.
+
+How a trip goes, and what to do when nobody can get in, is in GUIDE.txt.
+
+TO PLAY TOGETHER
+- Everyone needs the same version. The number is in the corner of the title screen.
+- One player opens "Host a game", presses "Copy invitation" and sends the message.
+- The rest copy the whole message, open "Join" and press "Paste" and then "Connect". If it
+  came to your phone, open it on the computer (WhatsApp Web or your mail) and copy it there.
+- If Windows asks about the network, press "Allow".
+- That works in the same house. From different houses, the host opens "From another house",
+  presses "Open to the internet" and copies the invitation there. If the router won't have
+  it, see GUIDE.txt.
+
+If you told Windows "Cancel", look in it for "Allow an app through Windows Firewall", press
+"Change settings" and tick 90 Millas, under "Private" and, if your network shows as public,
+under "Public" too.
+
+IF SOMETHING BREAKS
+Open "Settings", "Report a problem", then "Copy" or "Save as a file", and send it with what
+you were doing to whoever gave you the game, or to the page where you got it. Your name and
+address are not in it, and the game sends nothing by itself. If the game will not even open,
+what happened is in godot.log, in %APPDATA%\Godot\app_userdata\90 Millas\logs (that one may
+hold your Windows user name).
+
+YOUR SAVES
+They are in %APPDATA%\Godot\app_userdata\90 Millas. A new version keeps using them: take its
+folder out of the zip and delete the old one.
+
+To remove the game, delete its folder. If you are not coming back, delete the one with the
+saves too. Nothing else is left.
+
 
 Lo que puedes hacer con el juego está en LICENCIA.txt, y lo que es de otros autores, en la
 carpeta LICENCIAS.

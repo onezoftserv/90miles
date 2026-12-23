@@ -152,7 +152,10 @@ func tour() -> void:
 			await tap_button(node as BaseButton)
 			check(shell.flow == GameShell.Flow.TITLE and title.oficio_screen != null, "the first tap only shows an oficio")
 			await shot("oficio_shown")
-			await tap_button(node as BaseButton)
+			tap_button(node as BaseButton)
+			while not frame.shell.load_wait.is_up():
+				await get_tree().process_frame
+			await shot("un_momentico")
 			break
 	await wait(3.0)
 	check(shell.flow == GameShell.Flow.RUN, "the second tap on it starts the run")

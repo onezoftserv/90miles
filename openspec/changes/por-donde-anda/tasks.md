@@ -1,0 +1,3 @@
+- [x] 1.1 `TeammatePointers` names the standing from two teammates up; numbers in `teammate_pointer_tuning.tres`
+- [x] 1.2 Tests: four peers (`test_teammate_pointers_net.gd`), two peers and one player as before
+- [x] 1.3 Seen in four real windows

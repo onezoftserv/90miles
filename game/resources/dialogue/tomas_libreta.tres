@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_libreta_1"), SubResource("Line_tomas_libreta_2")])
 
+[sub_resource type="Resource" id="Line_tomas_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"tomas_libreta_known_1"
+speaker_id = &"player"
+text_es = "Tomás otra vez. Empezó el cuento por el año, y la mala palabra del final la puse yo. Me dio la mano."
+text_en = "Tomás again. He started the story with the year, and I put in the swear word at the end. He shook my hand."
+
+[sub_resource type="Resource" id="Line_tomas_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"tomas_libreta_known_2"
+speaker_id = &"player"
+text_es = "El viejo Tomás dice que esta es la tercera vez. La otra vez también era la tercera. No le toqué el tema."
+text_en = "Old Tomás says this is his third try. Last time it was his third, too. I didn't bring it up."
+
+[sub_resource type="Resource" id="Line_tomas_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"tomas_libreta_known_3"
+speaker_id = &"player"
+text_es = "Le pregunté a Tomás si esta vez se monta en balsa. Me contestó con tres años distintos, y en ninguno era que sí."
+text_en = "I asked Tomás if he'd get on a raft this time. He gave me three different years, and it was no in every one."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_libreta_known_1"), SubResource("Line_tomas_libreta_known_2"), SubResource("Line_tomas_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tomas"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"tomas_libreta"

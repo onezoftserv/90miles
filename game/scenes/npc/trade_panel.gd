@@ -93,6 +93,10 @@ func choose(index: int) -> bool:
 	return true
 
 
+func choice_at(row: int) -> int:
+	return row - head_rows if row >= head_rows and row < head_rows + choice_count() else -1
+
+
 func _move(direction: int) -> void:
 	if choice_count() > 0:
 		highlighted = posmod(highlighted + direction, choice_count())

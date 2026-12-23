@@ -58,8 +58,14 @@ const PUT_AWAY_S: float = 3.0
 @export var port: int = NetPeers.DEFAULT_PORT
 ## con-los-dedos: this shell is inside a phone's frame (PhoneFrame), which fits the picture to the glass.
 var framed: bool = false
+## un-momentico: every run asked for from the title, or again from the summary, is loaded behind `load_wait`'s line: a
+## phone takes seconds over it (PhoneWait).
+var covers_loads: bool = false
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
+## me-estan-llamando: the window while the host's phone is away, or null.
+var away_screen: HostLostScreen = null
+var _focus_before: Variant = null
 ## The run's HUD, or null outside a run.
 var hud: RunHud
 
@@ -104,6 +110,12 @@ var pointer_hidden: bool = false
 var _run_started_s: float = 0.0
 # la-pausa-larga: the kept run that is being gone on with, while its session is made.
 var _going_on: Dictionary = {}
+# aunque-se-vaya-la-luz: by file, when the kept run was last saved as this title first saw it, for the
+# runs that may be another window's.
+var _seen_at: Dictionary[String, float] = {}
+# By file, the kept run (its last save) the player said may go for a new one.
+var _may_go: Dictionary[String, float] = {}
+var _next_look: SceneTreeTimer = null
 ## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
@@ -145,6 +157,9 @@ func _ready() -> void:
 	settings = GameSettings.load_from(settings_path)
 	# The player id is kept from the first launch on (coop-reconnect).
 	if not settings.identity_stored:
+		# como-un-extrano: and so is the whole screen, on one too small for a window with its bar.
+		if not settings.fullscreen_stored:
+			settings.fullscreen = _screen_is_small()
 		settings.save()
 	NetManager.join_failed.connect(_on_join_failed)
 	NetManager.host_failed.connect(_on_host_failed)
@@ -206,9 +221,22 @@ func apply_display() -> void:
 	DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
 	var screen_index := DisplayServer.window_get_current_screen()
 	var usable := DisplayServer.screen_get_usable_rect(screen_index)
-	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size))
+	var bar := _title_bar_px()
+	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size, bar))
 	DisplayServer.window_set_size(size)
-	DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
+	DisplayServer.window_set_position(DisplayFit.window_corner(usable, size, bar))
+
+
+func _screen_is_small() -> bool:
+	if framed or DisplayServer.get_name() == "headless":
+		return false
+	var screen_index := DisplayServer.window_get_current_screen()
+	return DisplayFit.wants_whole_screen(DisplayServer.screen_get_size(screen_index), DisplayServer.screen_get_usable_rect(screen_index).size, _title_bar_px())
+
+
+# How much of the window's title bar stands over the picture.
+func _title_bar_px() -> int:
+	return maxi(0, DisplayServer.window_get_position().y - DisplayServer.window_get_position_with_decorations().y)
 
 
 # What of the settings sizes the window: fullscreen and the scale.
@@ -230,8 +258,8 @@ func show_title() -> void:
 	var title := _show(TITLE_SCENE, Flow.TITLE) as TitleScreen
 	# oficio-cierto: "Jugar solo" asks the oficio first and keeps it in these settings.
 	title.settings = settings
-	title.solo_requested.connect(start_solo)
-	title.host_requested.connect(start_host)
+	title.solo_requested.connect(_load.bind(start_solo))
+	title.host_requested.connect(_load.bind(start_host))
 	title.join_requested.connect(show_join)
 	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
@@ -239,11 +267,14 @@ func show_title() -> void:
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
-	title.go_on_group_requested.connect(_on_go_on_group)
+	title.go_on_group_requested.connect(_load.bind(_on_go_on_group))
 	# una-meta-a-tu-alcance: the last run's closing line, for whoever comes back another day.
 	title.show_goal(Perfil.load_from(Perfil.path_beside(settings_path)))
-	_offer_run()
-	_offer_group_run()
+	title.run_let_go.connect(func(party: bool, at: float) -> void: _may_go[(group_save() if party else run_save()).path] = at)
+	_seen_at.clear()
+	_may_go.clear()
+	title.look_again = _offer_runs
+	_offer_runs()
 	# contar-un-fallo: once, on the first title after a session that did not close by itself.
 	if trail.tells_of_a_crash():
 		title.show_error(TitleScreen.CRASHED)
@@ -256,6 +287,25 @@ func show_title() -> void:
 	_take_outside_join.call_deferred()
 
 
+# un-momentico: loads a run, in this same call unless every load is covered.
+func _load(run: Callable) -> void:
+	if covers_loads:
+		await load_wait.cover(func() -> bool: return false)
+	run.call()
+
+
+func _offer_runs() -> void:
+	_offer_run()
+	_offer_group_run()
+
+
+# aunque-se-vaya-la-luz: one look a second at most, however often the title's buttons are pressed.
+func _offer_runs_soon() -> void:
+	if _next_look == null or _next_look.time_left <= 0.0:
+		_next_look = get_tree().create_timer(1.0)
+		_next_look.timeout.connect(_offer_runs)
+
+
 # la-pausa-larga: the title offers the run left halfway. One that another copy of the game seems to be
 # playing is asked about again: after a crash the file still says so for a few seconds.
 func _offer_run() -> void:
@@ -263,11 +313,11 @@ func _offer_run() -> void:
 	if title == null or not is_instance_valid(title) or not saves_runs():
 		return
 	var save := run_save()
-	var kept: Dictionary = save.read()
-	if save.in_use(kept):
-		get_tree().create_timer(1.0).timeout.connect(_offer_run)
-	elif not kept.is_empty():
-		title.offer_run(int(kept["arrival"]["island"]), int(kept["now"]["sky"]["day"]))
+	var kept: Dictionary = _kept_in(save)
+	if kept.is_empty() or save.in_use(kept):
+		title.offer_no_run(_doubt(save, kept))
+	else:
+		title.offer_run(int(kept["arrival"]["island"]), int(kept["now"]["sky"]["day"]), kept["at"])
 		KeptIsland.make(kept["arrival"])
 
 
@@ -277,13 +327,59 @@ func _offer_group_run() -> void:
 	if title == null or not is_instance_valid(title) or not saves_runs():
 		return
 	var save := group_save()
-	var kept: Dictionary = save.read()
-	if save.in_use(kept):
-		get_tree().create_timer(1.0).timeout.connect(_offer_group_run)
-	elif not kept.is_empty():
+	var kept: Dictionary = _kept_in(save)
+	if kept.is_empty() or save.in_use(kept):
+		title.offer_no_group_run(_doubt(save, kept))
+	else:
 		var run: Dictionary = save.worst(kept)
-		title.offer_group_run(run["island"], int(run["sky"]["day"]), PartySave.companions_of(run).values())
+		title.offer_group_run(run["island"], int(run["sky"]["day"]), PartySave.companions_of(run).values(), kept["at"])
 		KeptIsland.make(run)
+
+
+# aunque-se-vaya-la-luz: the run kept in `save`, or empty. One whose end this install's log has is over: its
+# file stays only while its summary is up, or because the power went, or the game died, there.
+func _kept_in(save: RunSave) -> Dictionary:
+	var kept: Dictionary = save.read()
+	if not _is_over(save, kept):
+		return kept
+	if not save.in_use(kept):
+		save.forget()
+	return {}
+
+
+func _is_over(save: RunSave, kept: Dictionary) -> bool:
+	return not kept.is_empty() and save.has_ended(kept, Perfil.load_from(Perfil.path_beside(settings_path)).run_log)
+
+
+# aunque-se-vaya-la-luz: `kept` looks played by another window but may as well be the run this player's game
+# has just crashed out of, while nothing has been written to it since it was first seen: a window that plays
+# it writes every few seconds. When it was last saved then, else TitleScreen.NO_RUN.
+func _doubt(save: RunSave, kept: Dictionary) -> float:
+	if kept.is_empty():
+		_seen_at.erase(save.path)
+		return TitleScreen.NO_RUN
+	_offer_runs_soon()
+	return kept["at"] if _seen_at.get_or_add(save.path, kept["at"]) == kept["at"] else TitleScreen.NO_RUN
+
+
+# aunque-se-vaya-la-luz: keeps the run that has just begun in `save`, from the moment the file is free.
+func _keep_run(save: RunSave) -> void:
+	var keeper: RunSaveKeeper = null
+	if save is PartySave:
+		keeper = PartySaveKeeper.attach_party(travel, save as PartySave, _run_age, _furthest_mile)
+	else:
+		keeper = RunSaveKeeper.attach(travel, save, _run_age, _furthest_mile)
+	keeper.is_free = _is_free.bind(save)
+	keeper.begin()
+
+
+# Whether a new run may be written to `save`: nothing is kept there, or what is there is this launch's own,
+# over, or the run the player said may go, and no other window has touched it since.
+func _is_free(save: RunSave) -> bool:
+	var kept: Dictionary = save.read()
+	if kept.is_empty() or kept["writer"] == RunSave.writer():
+		return true
+	return not save.in_use(kept) and (kept["at"] == _may_go.get(save.path, TitleScreen.NO_RUN) or _is_over(save, kept))
 
 
 func _on_go_on_group() -> void:
@@ -303,7 +399,7 @@ func _on_go_on() -> void:
 # en-un-dos-por-tres: waits, behind a line, for the islands that going on with `run` builds. Not at all when they are
 # made. False when another screen came meanwhile (a join from outside the game): nobody goes on then.
 func _islands_made(run: Dictionary) -> bool:
-	if not KeptIsland.make(run):
+	if not KeptIsland.make(run) and not covers_loads:
 		return true
 	var asked: int = screen.get_instance_id()
 	var still_here := func() -> bool: return is_instance_valid(screen) and screen.get_instance_id() == asked
@@ -432,7 +528,7 @@ func start_host() -> void:
 ## nothing changed, when there is none or another copy of the game is playing it.
 func go_on_group() -> bool:
 	var save := group_save()
-	var kept: Dictionary = save.read()
+	var kept: Dictionary = _kept_in(save)
 	if kept.is_empty() or save.in_use(kept) or NetManager.pending_request() != null:
 		return false
 	_going_on = save.worst(kept)
@@ -585,22 +681,20 @@ func _on_party_begun() -> void:
 		if saving != null:
 			saving.settle()
 	elif saves_runs():
-		var keeper := PartySaveKeeper.attach_party(travel, group_save(), _run_age)
-		if keeper != null:
-			keeper.begin()
+		_keep_run(group_save())
 
 
 # seguir-juntos: the host alone goes on with the run, just before the others come into it.
 func _go_on_together() -> void:
 	_enter_run()
 	_run_started_s = clock.call() - float(_going_on["played_s"])
-	var keeper := PartySaveKeeper.attach_party(travel, group_save(), _run_age)
-	if keeper == null:
+	var save := group_save()
+	if save.in_use(save.read()):
 		# Another copy of the game took the run while this lobby waited.
 		_going_on = {}
 		back_to_title.call_deferred()
 		return
-	keeper.go_on(_going_on)
+	PartySaveKeeper.attach_party(travel, save, _run_age, _furthest_mile).go_on(_going_on)
 
 
 # The client peer is installed (and connecting): the run is built as a client in the same step, so
@@ -691,6 +785,7 @@ func _refresh_lobby() -> void:
 
 
 func _on_host_lost() -> void:
+	_close_away()
 	if _joining:
 		# Lost before the lobby or the run showed: a join that failed, said where it was asked.
 		_joining = false
@@ -739,6 +834,46 @@ func _return_to_run(target: NetJoinTarget) -> void:
 	_join_target(target)
 
 
+## me-estan-llamando: joins the friend's game this copy is in, or has just lost, once more. False, with nothing
+## changed, when it hosts, plays alone or is in none.
+func join_again() -> bool:
+	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
+		return false
+	_return_to_run(_request.target)
+	return true
+
+
+# me-estan-llamando: the host's phone stopped the game for everybody: a window over the run or the lobby says so
+# until it is back. Under it nothing can be asked of a host who would answer it all late.
+func _on_host_away() -> void:
+	var away: bool = session != null and session.host_away and flow in [Flow.RUN, Flow.LOBBY]
+	if away == (away_screen != null):
+		return
+	if not away:
+		_close_away()
+		return
+	_focus_before = get_viewport().gui_get_focus_owner()
+	if hud != null:
+		hud.pause_menu.resume()
+		hud.set_screen_shown(true)
+	away_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
+	add_child(away_screen)
+	away_screen.back_requested.connect(back_to_title)
+	away_screen.tell_away()
+
+
+func _close_away() -> void:
+	if away_screen == null:
+		return
+	away_screen.queue_free()
+	away_screen = null
+	if hud != null:
+		hud.set_screen_shown(false)
+	if is_instance_valid(_focus_before) and (_focus_before as Control).is_visible_in_tree():
+		(_focus_before as Control).grab_focus()
+	_focus_before = null
+
+
 func _leave_host_lost() -> void:
 	if host_lost_screen != null:
 		host_lost_screen.queue_free()
@@ -751,22 +886,20 @@ func _leave_host_lost() -> void:
 func start_solo() -> void:
 	_begin_solo({})
 	if saves_runs():
-		var keeper := RunSaveKeeper.attach(travel, run_save(), _run_age)
-		if keeper != null:
-			keeper.begin()
+		_keep_run(run_save())
 
 
 ## la-pausa-larga: goes on with the solo run kept beside the profile. False, with nothing changed, when
 ## there is none or another copy of the game is playing it.
 func go_on_solo() -> bool:
 	var save := run_save()
-	var kept: Dictionary = save.read()
+	var kept: Dictionary = _kept_in(save)
 	if kept.is_empty() or save.in_use(kept):
 		return false
 	var run: Dictionary = save.worst(kept)
 	_begin_solo(run)
 	_run_started_s = clock.call() - float(run["played_s"])
-	RunSaveKeeper.attach(travel, save, _run_age).go_on(run)
+	RunSaveKeeper.attach(travel, save, _run_age, _furthest_mile).go_on(run)
 	return true
 
 
@@ -837,6 +970,9 @@ func _abandon() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null:
 		saving.over()
+	var libreta := LibretaKeeper.of(session)
+	if libreta != null:
+		libreta.give_up()
 	back_to_title()
 
 
@@ -899,9 +1035,17 @@ func _build_run(as_client: bool = false) -> void:
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
-		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		var host_perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+		GameState.experiencia_level = host_perfil.experiencia_level
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
+		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
+		if _going_on.is_empty() and saves_runs():
+			_read_before(run_save() if solo else group_save(), host_perfil)
+		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
+		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
+		sea_mile = _going_on.get("mile", 0)
+		session.world_state[CoopSession.SEA_MILE_KEY] = sea_mile
 	else:
 		GameState.experiencia_level = 0
 		session.world_state_received.connect(_on_world_state)
@@ -912,6 +1056,7 @@ func _build_run(as_client: bool = false) -> void:
 	session.local_identity = settings.identity
 	session.removal_recorded.connect(_on_removal_recorded)
 	session.host_lost.connect(_on_host_lost)
+	session.host_away_changed.connect(_on_host_away)
 	_world.add_child(session)
 	island.furnish(session)
 	travel = IslandTravel.new()
@@ -1035,6 +1180,14 @@ func _enter_run() -> void:
 	var guard_sounds := GuardSounds.new()
 	hud.add_child(guard_sounds)
 	guard_sounds.bind(session, session.multiplayer.get_unique_id())
+	# los-pasos-ajenos: everybody else's steps, and whoever sleeps; freed with the HUD.
+	var company_sounds := CompanySounds.new()
+	hud.add_child(company_sounds)
+	company_sounds.bind(session, session.multiplayer.get_unique_id())
+	# los-rincones: the small things of an island, what is put on, and the name of the next act; freed with the HUD.
+	var corner_sounds := CornerSounds.new()
+	hud.add_child(corner_sounds)
+	corner_sounds.bind(session, session.multiplayer.get_unique_id(), hud.journey_row)
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
@@ -1060,6 +1213,8 @@ func _enter_run() -> void:
 	work_fx.ticked.connect(radio.note_work)
 	# el-monte-suena: this peer's surf, inland and lagoon beds, from the ground around its player.
 	var monte := MonteAmbience.new()
+	if travel != null:
+		monte.island_source = func() -> Array[StringName]: return [travel.history.current_id(), travel.chain_variant()]
 	hud.add_child(monte)
 	monte.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
@@ -1070,6 +1225,13 @@ func _enter_run() -> void:
 # (A clock sent as the summary went up said 0, and a client yet to make its own read a run of no length.)
 func _run_age() -> float:
 	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else -1.0
+
+
+## en-la-mano: nobody played for `seconds` (a phone away with a call): they are no part of the run's length. Only
+## whoever keeps that length may say so: a client reads the host's.
+func leave_out(seconds: float) -> void:
+	if session != null and session.multiplayer.is_server():
+		_run_started_s += seconds
 
 
 # Client: the run began when the host says it did, so a player who joined later or loaded slower reads
@@ -1083,10 +1245,22 @@ func _on_run_age(seconds: float) -> void:
 func _on_world_state(state: Dictionary) -> void:
 	var level: Variant = state.get(Experiencia.STATE_KEY, 0)
 	GameState.experiencia_level = Experiencia.clamp_level(level if level is int else 0)
+	# aunque-se-vaya-la-luz: and how far the party had sailed before they came.
+	sea_mile = maxi(sea_mile, clampi(state.get(CoopSession.SEA_MILE_KEY, 0), 0, Journey.total_miles()))
 	if session == null:
 		return
 	for peer_id: int in session.peer_ids():
 		Experiencia.apply_to(session.body(peer_id))
+
+
+# el-cuerpo-no-se-repite: a new run takes the place of the one kept in `save`. What was read in that one is in the
+# profile since it was left (RunSaveKeeper.leave), unless it was cut short, by a crash or a power cut.
+func _read_before(save: RunSave, perfil: Perfil) -> void:
+	var kept: Dictionary = _kept_in(save)
+	var heard: PackedStringArray = kept.get("now", {}).get("heard", PackedStringArray())
+	if not heard.is_empty() and kept["open"]:
+		perfil.keep_heard(heard)
+		perfil.save()
 
 
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
@@ -1096,6 +1270,7 @@ func _end_run() -> void:
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.put_aside()
+	_close_away()
 	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.
@@ -1217,6 +1392,8 @@ func _on_crossing_ended(finished: CrossingResult, crossing: Crossing) -> void:
 	if session != null:
 		# hasta-donde-llegaste: before the party moves on, while the miles are still this island's.
 		sea_mile = maxi(sea_mile, travel.mile_at_sea(crossing.progress()))
+		if session.multiplayer.is_server():
+			session.world_state[CoopSession.SEA_MILE_KEY] = sea_mile
 		travel.crossing_ended(finished)
 	crossing.queue_free()
 	_check_run_over()
@@ -1252,22 +1429,28 @@ func _check_run_over() -> void:
 		return
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	session.run_over = true
-	# la-pausa-larga: a run that ended is not one to go on with.
-	var saving := RunSaveKeeper.of(session)
-	if saving != null:
-		saving.over()
+	# aunque-se-vaya-la-luz: nor does the raft sail on behind the summary: whoever comes back to it reads this mile.
+	for node: Node in crossings:
+		if is_instance_valid(node):
+			node.set_physics_process(false)
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
 	made.mile = _furthest_mile()
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
-	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
+	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0)
 	# lo-ganado: the ending read is kept, then the summary says what is closest now.
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
 	Finales.close_run(run_perfil, made)
 	made.closest = Recuerdos.closest_text(run_perfil)
 	made.unsaved = run_perfil.unsaved
+	# la-pausa-larga: a run that ended is not one to go on with (aunque-se-vaya-la-luz: said only now that
+	# the profile has it).
+	var saving := RunSaveKeeper.of(session)
+	if saving != null:
+		saving.ended(run_perfil)
 	# travel-fade: white for this peer's landing, black for every other ending. The summary is
 	# already up under it.
 	fade.cover(fade.ending_colour(made.ending))
@@ -1294,7 +1477,7 @@ func _check_run_over() -> void:
 	if solo:
 		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
-	summary.restart_requested.connect(_restart_solo if solo else _rematch)
+	summary.restart_requested.connect(_load.bind(_restart_solo) if solo else _rematch)
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was
@@ -1307,7 +1490,8 @@ func _furthest_mile() -> int:
 	for node: Node in crossings:
 		if is_instance_valid(node):
 			furthest = maxi(furthest, travel.mile_at_sea((node as Crossing).progress()))
-	return furthest
+	# aunque-se-vaya-la-luz: the far shore is only for whoever lands: a last crossing cut short rounds up to it.
+	return mini(furthest, Journey.total_miles() - 1)
 
 
 # travel-fade: an island's own libreta line (never a note about someone met) on the covered screen.
@@ -1322,6 +1506,9 @@ func _process(_delta: float) -> void:
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()
+	# guardar-sin-tirones: read at leisure here, not all at once as the first run ends.
+	if flow != Flow.RUN:
+		Pinta.read_one()
 	if _wait_label != null and session != null:
 		var text: String = waiting_text(session)
 		_wait_label.text = text
@@ -1329,10 +1516,13 @@ func _process(_delta: float) -> void:
 
 
 ## What this peer's rider sees while waiting on the shore after their crossing ended: who is still
-## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting.
+## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting there.
 static func waiting_text(run_session: CoopSession) -> String:
 	var own := run_session.body(run_session.multiplayer.get_unique_id())
 	if own == null or not own.left_island or own.meters.dead:
+		return ""
+	# sin-gasolina: rowed away by the coast guard, not ahead of anybody: the HUD counts for them.
+	if SinGasolina.of(run_session).waits(own):
 		return ""
 	var names: Array[String] = []
 	for peer_id: int in run_session.peer_ids():

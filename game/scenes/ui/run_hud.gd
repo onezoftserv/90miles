@@ -129,6 +129,8 @@ var worn_watch: WornWatch
 var marea_watch: MareaWatch
 ## el-caloron: the weather's start line, once.
 var weather_watch: WeatherWatch
+## candela-lejos: the guard drawn by the players' own smoke or noise, on the notice row.
+var lure_watch: LureWatch
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -250,12 +252,13 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído", "Sin señal", "Descansa" or "" for a teammate, the first that applies.
+## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Sin señal", "Descansa" or "" for a
+## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
 	if dropped:
-		return "Desconectado"
+		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
 		return "Caído"
 	if silent:
@@ -282,6 +285,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var hands := SuertesRow.new()
 		hands.hud = self
 		add_child(hands)
+		var held := TakenWait.new()
+		held.hud = self
+		add_child(held)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -419,6 +425,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	weather_watch = WeatherWatch.new()
 	add_child(weather_watch)
 	weather_watch.bind(session, local_peer_id, notice)
+	lure_watch = LureWatch.new()
+	add_child(lure_watch)
+	lure_watch.bind(session, local_peer_id, notice)
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -427,6 +436,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.friends_back.connect(_on_friends_back)
 	Cangrejos.of(session).came.connect(_on_crab_came)
 	Llegadas.of(session).arrived.connect(_on_arrived)
+	SinGasolina.of(session).rowed_away.connect(_on_rowed_away)
+	SinGasolina.of(session).set_ashore.connect(_on_set_ashore)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -474,13 +485,14 @@ func _ready() -> void:
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
-	site_arrow.avoid = panel_rects
+	site_arrow.avoid = arrow_avoid_rects
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+	floats.avoid = panel_rects
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -600,6 +612,8 @@ func set_screen_shown(value: bool) -> void:
 		perch_watch.screen_shown = value
 	if weather_watch != null:
 		weather_watch.screen_shown = value
+	if lure_watch != null:
+		lure_watch.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:
@@ -700,6 +714,16 @@ func top_window_rects() -> Array[Rect2]:
 	for rect: Rect2 in panel_rects():
 		if rect.position.y < TOP_WINDOW_Y:
 			rects.append(rect)
+	return rects
+
+
+## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what the
+## player is saying, whose first row it was drawn over.
+func arrow_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		rects.append(bubble)
 	return rects
 
 
@@ -886,7 +910,7 @@ func _refresh_fall(locale: String) -> void:
 		_falls_seen = 0
 		return
 	if body.falls > _falls_seen:
-		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+		_say_fall(&"cliff_fall", HudNotice.AUTO_S, locale)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
 
@@ -899,19 +923,25 @@ func _refresh_deck_fall(locale: String) -> void:
 	var id: int = keeper.get_instance_id() if keeper != null else 0
 	var falls: int = keeper.falls_of(local_peer) if keeper != null else 0
 	if falls > (_deck_falls_seen if id == _deck_id else 0):
-		notice.show_line(_text.line(&"deck_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_say_fall(&"deck_fall", HudNotice.SHOW_S, locale)
 	_deck_id = id
 	_deck_falls_seen = falls
+
+
+# A fall's line, which waits its turn when that fall is what the medal saved them from (la-medalla-avisa).
+func _say_fall(key: StringName, seconds: float, locale: String) -> void:
+	var saved: bool = notice.has_line(_text.line(&"medal_raised", locale))
+	notice.show_line(_text.line(key, locale), seconds, HudNotice.Priority.NEWS if saved else HudNotice.Priority.ALERT)
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
 ## hidden while a sign note is open (or another paper card covers it, la-travesia) or a screen is
 ## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
-	var line: String = ""
+	var goal := Objective.Goal.new()
 	if not screen_shown and not paper_over_rows():
-		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
-	objective_row.show_line(line)
+		goal = Objective.from(session, local_peer, objective_layout(), _text, locale)
+	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
@@ -1238,6 +1268,21 @@ func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> vo
 	_return_lines.append(words.of_self(how, locale))
 	if brought:
 		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
+
+
+# sin-gasolina: the coast guard rowed a friend away; whoever it took reads the wait instead.
+func _on_rowed_away(peer_id: int, nth: int) -> void:
+	if peer_id != local_peer:
+		_return_lines.append(SinGasolinaTuning.standard().of_gone(nth, session.player_name(peer_id), CoopSession.locale_of(session)))
+
+
+# sin-gasolina: the coast guard set somebody ashore again.
+func _on_set_ashore(peer_id: int, nth: int, jabita: bool) -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	_return_lines.append(words.of_self(nth, locale) if peer_id == local_peer else words.of_them(nth, session.player_name(peer_id), locale))
+	if jabita and peer_id == local_peer:
+		_return_lines.append(words.of_jabita(locale))
 
 
 func _say_return(key: StringName, named: String = "") -> void:

@@ -4,13 +4,16 @@ extends RefCounted
 ## the run summary"): the totals and one entry per player. Entry keys: `name`, `dead`, `cause`
 ## (a DeathCause id, empty for a survivor), `cause_label`, `line` (the one-liner), `line_id`,
 ## `peer` (0 for a removed player), and `route` (its name) and `route_id` only for a survivor who
-## left by a route, whose one-liner is that route's (endings-progression "Survivor one-liners").
+## left by a route, whose one-liner is that route's (endings-progression "Survivor one-liners"), and
+## `swam` only for one of them who came in swimming because what they left on broke (con-los-brazos).
 ## `nickname` (los-nombretes) is what the run leaves them called, and why.
 ## Living players come first in peer order, then the removed in removal order.
 ## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
 ## The endings that are no landing and still play their scene on the card.
 const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
+## con-los-brazos: the arrival lines of whoever swam in from what broke under them, whatever it was.
+const WRECKED: StringName = &"wrecked"
 
 var islands_reached: int = 1
 ## hasta-donde-llegaste: the furthest mile from Cuba the party got to (-1: not told, as in a summary made by
@@ -82,6 +85,8 @@ var ending: bool = false
 ## card pages, which open the landing card (for `devuelto`, they are the whole card).
 var ending_id: int = -1
 var ending_pages: Array[Dictionary] = []
+## cada-llegada-su-cuento: which telling of it the pages are (0 for the first).
+var ending_telling: int = 0
 ## los-finales: the run's flags when the summary was made (the host's, mirrored to every client:
 ## coop-networking "Run flags on every peer"), which the ending's lines and roles read.
 var flags: Dictionary[StringName, bool] = {}
@@ -98,6 +103,7 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	made.length_s = run_length_s
 	var run_seed: int = session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0
 	var routes := session.get_node(^"Routes") as IslandRoutes
+	var travel := IslandTravel.of(session)
 	for peer_id: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer_id)
 		made.looks[peer_id] = {"slot": body.look_slot, "pinta": body.pinta}
@@ -106,7 +112,8 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 		if meters.dead:
 			made._add_dead(player_name, peer_id, DeathCause.of(meters), run_seed, lines, catalog, session.locale)
 		else:
-			made.add_survivor(player_name, peer_id, routes.route_left_by(peer_id), run_seed, arrival_lines, catalog, session.locale)
+			var swam: bool = travel != null and travel.swam_in(peer_id)
+			made.add_survivor(player_name, peer_id, routes.route_left_by(peer_id), run_seed, arrival_lines, catalog, session.locale, swam)
 	made._give_nicknames(session, run_seed)
 	var companions := CompanionKeeper.of(session)
 	if companions != null:
@@ -176,14 +183,18 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 
 ## A survivor: the route they left by, if any, and that route's line for the next survivor of it
 ## under `run_seed` (the same pick as death lines, so every peer shows the same line).
-func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_seed: int, arrival_lines: DeathLines, catalog: ContentCatalog, locale: String = Habla.locale) -> void:
+## con-los-brazos: who `swam` in, because what they left on broke under them, gets a WRECKED line instead.
+func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_seed: int, arrival_lines: DeathLines, catalog: ContentCatalog, locale: String = Habla.locale, swam: bool = false) -> void:
 	var entry: Dictionary = _survivor(player_name, peer_id, left_by, catalog)
+	if swam and not left_by.is_empty():
+		entry["swam"] = true
 	if not left_by.is_empty() and arrival_lines != null:
+		var pool: StringName = WRECKED if swam else left_by
 		var nth: int = 0
 		for earlier: Dictionary in entries:
-			if not earlier["dead"] and earlier.get("route_id", &"") == left_by:
+			if not earlier["dead"] and (WRECKED if earlier.get("swam", false) else earlier.get("route_id", &"")) == pool:
 				nth += 1
-		var line := arrival_lines.line_for(left_by, run_seed, nth)
+		var line := arrival_lines.line_for(pool, run_seed, nth)
 		entry["line"] = DeathLines.text(line, locale)
 		entry["line_id"] = line.id if line != null else &""
 	entries.append(entry)

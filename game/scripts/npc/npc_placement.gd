@@ -25,6 +25,8 @@ const LANDING_GAP: int = 3
 ## each side of the roof its eaves reach.
 const HIDDEN_ROWS: int = 4
 const HIDDEN_SIDE: int = 1
+## How far a building's roofed cells lie from its place's anchor.
+const ROOF_REACH: int = 1
 ## la-gente-del-cayo: hex digits of the roll's hash.
 const ROLL_DIGITS: int = 12
 
@@ -198,15 +200,31 @@ static func _taken(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 
 ## a-la-medida (art-pass "Nobody is lost behind a building"): the cells behind the island's buildings,
 ## which their walls and roofs hide: HIDDEN_ROWS rows up from each roof's back row, and a cell past
-## each side, where the eaves reach. The roofed cells themselves are never among them.
+## each side, where the eaves reach; a-la-vista: or as many as the building's place says it hides
+## (PoiData.hides: the hotel). The roofed cells themselves are never among them.
 static func hidden_cells(built: IslandLayout) -> Array[Vector2i]:
 	var hidden: Dictionary[Vector2i, bool] = {}
+	var bigger: Dictionary[Vector2i, Vector2i] = _bigger(built)
 	for roofed: Vector2i in built.shelter_cells:
 		if built.shelter_cells.has(roofed + Vector2i.UP):
 			continue
-		for up: int in range(1, HIDDEN_ROWS + 1):
-			for side: int in range(-HIDDEN_SIDE, HIDDEN_SIDE + 1):
+		var reach := Vector2i(HIDDEN_SIDE, HIDDEN_ROWS)
+		for anchor: Vector2i in bigger:
+			if maxi(absi(roofed.x - anchor.x), absi(roofed.y - anchor.y)) <= ROOF_REACH:
+				reach = bigger[anchor]
+		for up: int in range(1, reach.y + 1):
+			for side: int in range(-reach.x, reach.x + 1):
 				var cell: Vector2i = roofed + Vector2i(side, -up)
 				if not built.shelter_cells.has(cell):
 					hidden[cell] = true
 	return hidden.keys()
+
+
+# The places of the island whose building hides more than a house does: anchor -> its reach.
+static func _bigger(built: IslandLayout) -> Dictionary[Vector2i, Vector2i]:
+	var found: Dictionary[Vector2i, Vector2i] = {}
+	for id: StringName in built.poi_cells:
+		var poi := GameState.content.get_entry(&"pois", id) as PoiData
+		if poi != null and poi.hides != Vector2i.ZERO:
+			found[built.poi_cells[id]] = poi.hides
+	return found

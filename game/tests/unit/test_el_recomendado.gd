@@ -163,7 +163,7 @@ func test_solo_he_works_slower_and_speaks_in_slogans() -> void:
 	assert_almost_eq(before - player.meters.energy, _data().meter_drain_per_min[DataEnums.Meter.ENERGY], 0.001, "and he tires sooner")
 	assert_eq(Oficio.voice_of(player), VOICE)
 	var voices: MeterVoices = shell.hud.meter_voices
-	var line := voices.lines_of(player).line_for(&"thirst_25", voices.pick_seed(player), 0)
+	var line := voices.lines_of(player).line_for(&"thirst_25", voices.first_of(voices.lines_of(player), &"thirst_25", player), 0)
 	assert_true(String(line.id).begins_with("lema_thirst_25"), "his thirst speaks a slogan")
 	# The meter falls through a step: the bubble over him is a slogan.
 	watch_signals(voices)

@@ -16,6 +16,11 @@ var travel: IslandTravel = null
 var file: RunSave = null
 ## Seconds played in this run, the launches before this one included.
 var played: Callable = Callable()
+## aunque-se-vaya-la-luz: the furthest mile from Cuba this run has got to.
+var mile: Callable = Callable()
+## aunque-se-vaya-la-luz: whether the file may be written over: the run kept there may be one the player never
+## said may go. Asked before every save until it says yes once; unset, it may.
+var is_free: Callable = Callable()
 
 var _arrival: Dictionary = {}
 var _wait_s: float = 0.0
@@ -25,25 +30,26 @@ var _was_caught: bool = false
 var _health: Dictionary[int, float] = {}
 ## The run is over, or left for later, or another copy of the game has the file: nothing more is written.
 var _done: bool = false
+# The run ended, and its file goes with this keeper once this profile, which has its end, is saved.
+var _ended_in: Perfil = null
 # The things lying about when the island was reached are the island's: only what was put down since counts.
 var _lying: Dictionary[int, bool] = {}
 
 
-## Starts keeping `to`'s run in `file`. Null, keeping nothing, while another copy plays the run kept there.
-static func attach(to: IslandTravel, save: RunSave, played_s: Callable) -> RunSaveKeeper:
-	if save.in_use(save.read()):
-		return null
+## Keeps `to`'s run in `file`, from `begin` or `go_on` on.
+static func attach(to: IslandTravel, save: RunSave, played_s: Callable, furthest: Callable) -> RunSaveKeeper:
 	var keeper := RunSaveKeeper.new()
-	keeper._keep(to, save, played_s)
+	keeper._keep(to, save, played_s, furthest)
 	return keeper
 
 
-func _keep(to: IslandTravel, save_file: RunSave, played_s: Callable) -> void:
+func _keep(to: IslandTravel, save_file: RunSave, played_s: Callable, furthest: Callable) -> void:
 	name = NODE_NAME
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	travel = to
 	file = save_file
 	played = played_s
+	mile = furthest
 	to.add_child(self)
 	to.landing_due.connect(_on_landing_due)
 	to.island_loaded.connect(_on_island_loaded)
@@ -144,28 +150,65 @@ func why_not() -> String:
 	return FALLEN if body.meters.last_stand or body.meters.downed else ""
 
 
+## aunque-se-vaya-la-luz: whether another run is still in this one's file, so nothing of this one is kept.
+func waits() -> bool:
+	if is_free.is_valid() and is_free.call():
+		is_free = Callable()
+	return is_free.is_valid()
+
+
 ## Leaves the run for later. False when it could not be written: the run goes on.
 func leave() -> bool:
 	if _done or not save(false):
 		return false
 	_done = true
+	# el-cuerpo-no-se-repite: whatever run is played next, this one's words were read.
+	var libreta := LibretaKeeper.of(travel.session)
+	if libreta != null:
+		libreta.give_up()
 	return true
 
 
-## The run is over, or given up.
+## The run is given up.
 func over() -> void:
 	if not _done:
 		_done = true
+		if not is_free.is_valid():
+			file.forget()
+
+
+## aunque-se-vaya-la-luz: the run ended, and `profile` has just been given its end. The file goes when the
+## summary is left, not now: the system puts both on the disk some seconds later, and a power cut before
+## that must not take the run and its end together. RunSave.has_ended knows it for over meanwhile.
+func ended(profile: Perfil) -> void:
+	if not _done and not is_free.is_valid():
+		_ended_in = profile
+	_done = true
+
+
+func _exit_tree() -> void:
+	# guardar-sin-tirones: nothing of this run is written once it has gone.
+	if file != null:
+		RunSave.settle(file.path)
+	# Another window may have begun a run of its own there. The profile is saved once more: on a disk that was
+	# full it is not there yet, and one that still refuses it leaves the run to be gone on with.
+	if _ended_in != null and file.read().get("writer") == RunSave.writer() and _ended_in.save():
 		file.forget()
 
 
-func save(open: bool = true) -> bool:
+## `behind`: the game goes on while the disk works (RunSave.write_behind).
+func save(open: bool = true, behind: bool = false) -> bool:
 	_wait_s = file.tuning.every_s
 	if _done or _arrival.is_empty() or not _bodies().any(func(body: PlayerBody) -> bool: return not body.meters.dead):
 		return false
 	_was_caught = _caught()
 	for body: PlayerBody in _bodies():
 		_health[body.get_instance_id()] = body.meters.health
+	if waits():
+		return false
+	if behind:
+		file.write_behind(_arrival, _cost())
+		return true
 	return file.write(_arrival, _cost(), open)
 
 
@@ -179,8 +222,8 @@ func _process(delta: float) -> void:
 	_wait_s -= delta
 	if _body() != null and (_caught() != _was_caught or _bodies().any(_is_hurt)):
 		_now()
-	if _wait_s <= 0.0:
-		save()
+	if _wait_s <= 0.0 and not file.is_busy():
+		save(true, true)
 
 
 func _is_hurt(body: PlayerBody) -> bool:
@@ -239,7 +282,10 @@ func _shared_cost() -> Dictionary:
 			kept_flags[id] = true
 	var pressure: SquallPressure = travel.session.sky.weather.pressure
 	var storm := HurricaneKeeper.of(travel.session)
+	var recuerdos := RecuerdosKeeper.of(travel.session)
 	return {
+		# el-cuerpo-no-se-repite: what this peer's player has read is read, also what the island takes back.
+		"heard": recuerdos.heard() if recuerdos != null else PackedStringArray(),
 		"storm_passed": storm != null and storm.gone,
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),
@@ -250,7 +296,7 @@ func _shared_cost() -> Dictionary:
 		"pots_counted": true,
 		"carriers_gone": _carriers_gone(), "raft": raft.integrity if raft != null else 0.0,
 		"members": RunSnapshot._members_out(NpcKeeper.of(travel.session).companions), "flags": kept_flags,
-		"sky": travel.session.sky.to_state(), "played_s": played.call(),
+		"sky": travel.session.sky.to_state(), "mile": mile.call(), "played_s": played.call(),
 		"stay_s": spawner.world.stay_s if spawner != null else 0.0,
 	}
 

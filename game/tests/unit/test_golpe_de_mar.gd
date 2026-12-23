@@ -36,7 +36,10 @@ func test_the_numbers_and_words_live_in_data() -> void:
 	assert_gt(tuning.lead_s, 3.0, "a readable warning")
 	assert_between(tuning.shove_tiles, 2.0, 3.0)
 	assert_gt(tuning.hit, 0.0)
-	for pair: PackedStringArray in [tuning.from_west, tuning.from_east, tuning.holding, tuning.tied, tuning.held, tuning.swept]:
+	# con-mas-cuento: the plain way of each line, its first pair; the others may take the row's second line
+	# (test_letra_entera).
+	for ways: PackedStringArray in [tuning.from_west, tuning.from_east, tuning.holding, tuning.tied, tuning.held, tuning.swept]:
+		var pair: PackedStringArray = ways.slice(0, 2)
 		assert_eq(pair.size(), 2)
 		assert_lte(pair[0].length(), 38, "fits the crossing's 320 px line: " + pair[0])
 		assert_lte(pair[1].length(), 38, "fits the crossing's 320 px line: " + pair[1])

@@ -51,6 +51,13 @@ const UNWRITTEN: Array[StringName] = [
 	&"promise_kept", &"favour_done", &"party_join", &"party_gone", &"prize", &"prize_big",
 	# la-guardia-y-los-bichos: what the screen shows as it is heard.
 	&"eye_fill", &"crabs_march", &"colony", &"squeeze",
+	# los-pasos-ajenos: steps, as the player's own, which come one after another, and a snore under a black screen.
+	&"boot_step", &"crab_feet",
+	# los-rincones: what the screen shows as it is heard.
+	&"reef_crackle", &"hull_groan", &"no_north", &"river_run", &"tower_moan", &"bees", &"act_change", &"wear_on",
+	&"take_apart",
+	# entre-socios: one's own hands on a rope and in a game already on the screen.
+	&"rope_haul", &"toss_caught", &"hand_count", &"hand_shown", &"hand_draw", &"tow_creak",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

@@ -87,8 +87,8 @@ func test_the_patrol_boat_carries_every_patrol_number() -> void:
 
 func test_the_loudhailer_has_lines_in_both_languages_and_the_spanish_is_formal() -> void:
 	var patrol := _boat().patrol
-	assert_eq(patrol.alert_lines_es.size(), 2)
-	assert_eq(patrol.give_up_lines_es.size(), 1)
+	assert_gte(patrol.alert_lines_es.size(), 2)
+	assert_gte(patrol.give_up_lines_es.size(), 1)
 	assert_gt(patrol.alert_lines_en.size(), 0)
 	assert_gt(patrol.give_up_lines_en.size(), 0)
 	assert_eq(patrol.alert_lines_en.size(), patrol.alert_lines_es.size())

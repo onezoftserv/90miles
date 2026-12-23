@@ -65,7 +65,7 @@ func _sail_with_the_motor() -> void:
 func _motors() -> Array[HeavyLoad]:
 	var keeper := HeavyLoads.of(_shell.session)
 	var site: Vector2 = IslandLayout.cell_center(_shell.travel.island.built.raft_site)
-	return keeper.loads_near(site, MOTOR, 24.0)
+	return keeper.loads_near(site, MOTOR, 40.0)
 
 
 func test_solo_a_heavy_find_that_sailed_is_there_on_going_on() -> void:

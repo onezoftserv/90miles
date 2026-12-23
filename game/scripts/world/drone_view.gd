@@ -146,8 +146,8 @@ func _own_player_at() -> Vector2:
 	var session := CoopSession.of(keeper) if is_instance_valid(keeper) else null
 	if session == null or not session.is_inside_tree():
 		return Vector2.INF
-	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
-	return body.position if body != null else Vector2.INF
+	var ear: Variant = EarSpot.at(session, session.multiplayer.get_unique_id())
+	return session.to_local(ear as Vector2) if ear != null else Vector2.INF
 
 
 func _ask_buzz(level: float, side: float) -> void:

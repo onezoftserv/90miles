@@ -18,11 +18,15 @@ const NODE_NAME: StringName = &"Libreta"
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
 ## The note a run before left, on the sandbar (island 1), beside the hut note.
 const NOTE_NAME: StringName = &"LibretaNote"
+## a-la-vista: the last run's note is a page under a stone, as it says (StructureArtData.sign_looks).
+const NOTE_LOOK: StringName = &"papel"
 const NOTE_OFFSET: Vector2i = Vector2i(2, 0)
 const SANDBAR_INDEX: int = 1
 ## A beached raft under this integrity is badly worn (the launch warning's line).
 const WORN_BELOW: float = 50.0
 const RAFT_NAME: StringName = &"Raft"
+## la-hazana: the note of a feat, by its key.
+const FEAT_NOTE: String = "feat_%s"
 const LANDED_SIGNAL: StringName = &"journey_landed"
 const LANDED_FLAG: StringName = &"landed"
 ## los-que-se-quedan: the travel's word that the party chose to stay.
@@ -76,6 +80,12 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 	# tu-parte-del-viaje: only a guest is told the state of the run. Last, so the island it names is loaded.
 	keeper.session.world_state_received.connect(keeper._on_world_state)
 	return keeper
+
+
+# aunque-se-vaya-la-luz: a disk that was full when the profile was last saved may have room by now.
+func _exit_tree() -> void:
+	if perfil != null and perfil.unsaved:
+		perfil.save()
 
 
 ## The keeper of `of_session`'s run, or null.
@@ -142,12 +152,40 @@ func arrive() -> Dictionary:
 func note(key: StringName, line: DialogueLineData) -> Dictionary:
 	if _local_dead():
 		return {}
-	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line)
+	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line, _sea_progress())
 	if entry.is_empty():
 		return entry
 	_show(entry)
 	line_written.emit(entry)
 	return entry
+
+
+## la-hazana: the party did the feat `key`: its line, once a run, otra-vez-en-la-libreta: in the words
+## this peer's player has not read, in this run or an earlier one.
+func feat(key: StringName) -> void:
+	var ids: Array[StringName] = []
+	for way: int in FeatLines.standard().ways(key):
+		ids.append(FeatLines.standard().line_for(key, way).id)
+	note_fresh(StringName(FEAT_NOTE % key), ids, func(way: int) -> DialogueLineData: return FeatLines.standard().line_for(key, way))
+
+
+## otra-vez-en-la-libreta: the note `key` in one of several ways, whose ids are `ids` and whose lines
+## `line_of` gives by place: the first this peer's player has not read, looking from `from` on, else the
+## one read longest ago. What is written is remembered with the run. Returns what `note` does.
+func note_fresh(key: StringName, ids: Array[StringName], line_of: Callable, from: int = 0) -> Dictionary:
+	if ids.is_empty():
+		return {}
+	var at: int = OtrosOjos.next_of(session, ids, from)
+	var entry: Dictionary = note(key, line_of.call(at) as DialogueLineData)
+	if not entry.is_empty():
+		OtrosOjos.keep(session, ids[at])
+	return entry
+
+
+# How much of this peer's crossing has gone by, as the HUD's miles count it; negative ashore.
+func _sea_progress() -> float:
+	var hud: Node = card.get_parent() if is_instance_valid(card) else null
+	return float(hud.call(&"journey_progress")) if hud != null and hud.has_method(&"journey_progress") else -1.0
 
 
 ## The party landed at the end of the journey: the line on land is written (once), unless this
@@ -170,6 +208,17 @@ func put_aside() -> void:
 	if not _guest or not _taken_up or _closed or perfil == null:
 		return
 	perfil.guest_run = GuestBook.take(travel)
+	give_up()
+
+
+## el-cuerpo-no-se-repite: the run is given up, or left for later. Nothing of it counts yet, but what was read in it
+## was read, so the next one goes on from there.
+func give_up() -> void:
+	if _closed or perfil == null:
+		return
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.keep_words()
 	perfil.save()
 
 
@@ -368,9 +417,12 @@ func _place_note() -> void:
 	if travel.history.current_index() != SANDBAR_INDEX or left_note() != null:
 		return
 	var island: SandbarIsland = travel.island
-	if island == null or island.built.signs.is_empty():
+	if island == null:
 		return
-	var cell: Vector2i = island.built.signs[0]["cell"] + NOTE_OFFSET
+	var hut: Vector2i = _hut_sign(island)
+	if hut.x < 0:
+		return
+	var cell: Vector2i = hut + NOTE_OFFSET
 	if island.built.terrain.terrain_at(cell) != DataEnums.Terrain.BEACH:
 		return
 	var marker := IslandSign.new()
@@ -378,7 +430,18 @@ func _place_note() -> void:
 	marker.position = IslandLayout.cell_center(cell)
 	marker.line_es = Libreta.left_note(lines, "es", perfil.last_line_es, perfil.last_line_en)
 	marker.line_en = Libreta.left_note(lines, "en", perfil.last_line_es, perfil.last_line_en)
+	marker.look = NOTE_LOOK
 	session.add_child(marker)
+
+
+# la-nota-del-otro: the cell of the hut's own note: the layout's first sign, which its dressing's come after.
+# The built island lists them as the map is read, so on a dressed one another may come first.
+static func _hut_sign(island: SandbarIsland) -> Vector2i:
+	if not island.layout.signs.is_empty():
+		for entry: Dictionary in island.built.signs:
+			if (entry["sign"] as IslandSignData).glyph == island.layout.signs[0].glyph:
+				return entry["cell"]
+	return Vector2i(-1, -1)
 
 
 # What this peer holds on arrival: teammates dead so far, a badly worn beached raft, the night.

@@ -65,6 +65,18 @@ func choose(index: int) -> bool:
 	return true
 
 
+## toca-la-fila: the locker's slot drawn at `at` in the HUD, or -1.
+func slot_at(at: Vector2) -> int:
+	for index: int in _slots.size():
+		if _slots[index].visible and Rect2(_slots[index].position, Vector2(SLOT_STEP_PX, SLOT_STEP_PX)).has_point(at):
+			return index
+	return -1
+
+
+func choice_at(row: int) -> int:
+	return row - FIRST_CHOICE_ROW if row >= FIRST_CHOICE_ROW and row < mini(FIRST_CHOICE_ROW + choice_count(), FOOT_ROW - 1) else -1
+
+
 func _move(direction: int) -> void:
 	if choice_count() > 0:
 		highlighted = posmod(highlighted + direction, choice_count())

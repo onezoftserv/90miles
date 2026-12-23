@@ -28,6 +28,8 @@ signal player_disconnected(peer_id: int)
 signal player_removed(peer_id: int, last_position: Vector2)
 ## Client: the host went away; the session has ended and its players are gone.
 signal host_lost
+## me-estan-llamando, a client: the host's phone stopped the game for everybody (`host_away`), or lets it go on.
+signal host_away_changed
 ## A quick-chat phrase is shown over `peer_id`'s player (on every peer).
 signal quick_chat_shown(peer_id: int, slot: int)
 ## mira-pa-lla: `peer_id`'s player points at `at` (session coordinates), on every peer.
@@ -129,6 +131,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const SPEECH_BUBBLE_SCENE: PackedScene = preload("res://scenes/ui/speech_bubble.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
 const BUBBLE_NAME: StringName = &"SpeechBubble"
+## los-rincones: the name an animal dies under when nobody counts its death: a puff with no name at all is a thing's.
+const UNCOUNTED_KILL: StringName = &"-"
 ## The entity spawner's payload kinds (creatures-ai's creatures, inventory-hud's sites and
 ## structures); a payload with no kind is a creature.
 const KIND_CREATURE: String = "creature"
@@ -150,6 +154,9 @@ const SHOO_INTERVAL_S: float = 0.25
 const HOST_GIVEN_UP_S: float = NetPeers.TIMEOUT_MAX_MS / 1000.0
 ## A dropped client's player stays downed this long before it is removed.
 const DISCONNECT_DOWNED_S: float = 90.0
+## me-estan-llamando: the wait for a phone that said it was leaving the game (a call, another app): the host's
+## for a player, whose body stays that long instead, and everybody's for a host.
+const AWAY_S: float = 180.0
 ## A connected peer that sends no join request within this time is disconnected.
 const JOIN_TIMEOUT_S: float = 10.0
 ## An intent may claim at most this much time (one slow frame).
@@ -164,6 +171,8 @@ const INTENT_INTERACT: int = 4
 const INTENT_PRESSES_SHIFT: int = 3
 ## una-sola-cuenta: the run's length in seconds, in every state a client gets.
 const RUN_AGE_KEY: String = "run_s"
+## aunque-se-vaya-la-luz: the furthest mile the party has sailed to, for whoever joins.
+const SEA_MILE_KEY: String = "sea_mile"
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -173,9 +182,15 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"run_seed": TYPE_INT,
 	# la-experiencia: the run's Experiencia level (the host's profile).
 	"experiencia": TYPE_INT,
+	# cada-llegada-su-cuento: the telling of each ending this run reads (the host's profile; Finales).
+	"tellings": TYPE_INT,
+	# el-cuerpo-no-se-repite: where each line set of the meter voices starts (the host's profile; VoiceTurns).
+	"voice_turns": TYPE_PACKED_BYTE_ARRAY,
+	"voice_counts": TYPE_PACKED_BYTE_ARRAY,
 	"islands": TYPE_INT,
 	# una-sola-cuenta: seconds the run has lasted, by the host.
 	RUN_AGE_KEY: TYPE_FLOAT,
+	SEA_MILE_KEY: TYPE_INT,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,
@@ -245,6 +260,9 @@ var local_name: String = GameSettings.DEFAULT_NAME
 ## This install's player id and secret, sent with the join request (coop-reconnect); null joins
 ## without one, as a new player every time. Set by the shell from the settings.
 var local_identity: PlayerIdentity
+## atencion-atencion: picks a way for `way_of`; the run's memory sets it (RecuerdosKeeper.turn). The session and
+## the creatures cannot name that class themselves: its scripts load the island, which loads them.
+var next_way: Callable = Callable()
 ## la-pinta: the look this peer picked (Pinta, "" for the slot's own), sent with the join request
 ## and, in the lobby, whenever it changes. Set by the shell from the settings.
 var local_pinta: String = ""
@@ -289,6 +307,9 @@ var run_flags_sent: int = 0
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
 var carried_looks: Dictionary[int, int] = {}
+## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
+## This peer's view only: never sent, never read by the simulation.
+var watched: PlayerBody = null
 
 var _bodies: Dictionary[int, PlayerBody] = {}
 ## Host: the island asks already answered ("peer|island|index"); request_island answers each once.
@@ -307,6 +328,9 @@ var _fechorias_told: Dictionary[int, PackedInt32Array] = {}
 var _dropped: Dictionary[int, float] = {}
 # amigo-sin-senal: the host's count of each client's silence; on a client, seconds to its next sign of life.
 var _line: LineWatch = LineWatch.new()
+## me-estan-llamando, a client: the host's phone said that it was leaving the game and has not come back.
+var host_away: bool = false
+var _patience: LinePatience = LinePatience.new()
 var _beat_left_s: float = 0.0
 ## Host: seconds left for each connected peer to send its join request.
 var _awaiting: Dictionary[int, float] = {}
@@ -382,7 +406,9 @@ func _ready() -> void:
 	Cangrejos.of(self)
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
+	AlBate.of(self)
 	Llegadas.of(self)
+	SinGasolina.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -723,19 +749,24 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 	_dropped.erase(old_peer)
 	_line.forget(old_peer)
 	reclaimed.net.net_dropped = false
+	reclaimed.net.net_away = false
 	_limits.erase(old_peer)
 	_limits[new_peer] = PeerLimits.new()
 	_rebind_body(old_peer, new_peer)
-	# Down only because the client dropped: it stands again. Meters that downed it keep it down.
-	var meters := reclaimed.meters
-	if not (meters.downed or meters.last_stand or meters.dead):
-		reclaimed.set_downed(false)
+	_stand_again(reclaimed)
 	PeerBook.move(_returned, old_peer, new_peer)
 	rebind_player.rpc(old_peer, new_peer)
 	# lo-que-se-perdio: the flags first, as for a joiner (_admit).
 	_send_run_flags(new_peer)
 	receive_world_state.rpc_id(new_peer, join_state())
 	return true
+
+
+# Down only because the client dropped: it stands again. Meters that downed it keep it down.
+func _stand_again(player: PlayerBody) -> void:
+	var meters := player.meters
+	if not (meters.downed or meters.last_stand or meters.dead):
+		player.set_downed(false)
 
 
 # Every peer: the body of `old_peer` now belongs to `new_peer` (the name goes with it).
@@ -876,6 +907,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			_dropped.erase(peer_id)
 			_remove_player(peer_id)
+			# Away and not gone: nobody is left for that connection to play.
+			_close_peer(peer_id)
 
 
 ## Whether `peer_id` dropped and its player is waiting out the countdown. The host owns the
@@ -896,6 +929,65 @@ func is_silent(peer_id: int) -> bool:
 	return player != null and player.net.net_silent and not is_dropped(peer_id)
 
 
+## me-estan-llamando: whether `peer_id` is dropped because their phone said so (a call, another app). Every peer
+## agrees, as with `is_dropped`.
+func is_away(peer_id: int) -> bool:
+	var player := body(peer_id)
+	return player != null and player.net.net_away and is_dropped(peer_id)
+
+
+## me-estan-llamando: this peer's phone is about to stop the game (`away`), or lets it go on: it says so at once,
+## for after this frame it may say nothing more. Nobody is told solo.
+func say_away(away: bool) -> void:
+	var line: MultiplayerPeer = multiplayer.multiplayer_peer
+	if line == null or line.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED or multiplayer.get_peers().is_empty():
+		return
+	if multiplayer.is_server():
+		_patience.wait(line, away)
+		receive_host_away.rpc(away)
+	else:
+		receive_away.rpc_id(HOST_ID, away)
+	NetPeers.send_now(line)
+
+
+# Host: `sender`'s phone took them out of the run, or they are back on the same line. Their body waits as a
+# dropped one does, longer.
+@rpc("any_peer", "call_remote", "reliable")
+func receive_away(away: bool) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	var player := body(sender)
+	if not multiplayer.is_server() or phase != Phase.RUN or player == null:
+		return
+	if away and not _dropped.has(sender):
+		player.net.net_away = true
+		_keep_body(sender, AWAY_S)
+	elif not away and player.net.net_away:
+		if party_full():
+			# Somebody else took the place: as a join that finds the party full.
+			_close_peer(sender)
+			return
+		_dropped.erase(sender)
+		_line.forget(sender)
+		player.net.net_dropped = false
+		player.net.net_away = false
+		_limits[sender] = PeerLimits.new()
+		_stand_again(player)
+
+
+# Client: the run waits for the host's phone.
+@rpc("authority", "call_remote", "reliable")
+func receive_host_away(away: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or away == host_away:
+		return
+	host_away = away
+	_patience.wait(multiplayer.multiplayer_peer, away)
+	var mine := body(multiplayer.get_unique_id())
+	if mine != null:
+		# It stands and waits from now, not once the silence is noticed; and goes on as soon.
+		mine.net.silent_s = PlayerNet.SILENCE_S if away else 0.0
+	host_away_changed.emit()
+
+
 # suelta-al-caer: a client whose host has said nothing for HOST_GIVEN_UP_S hangs up itself, and the poll
 # tells everyone as it does when the host hangs up (`_on_server_disconnected`). ENet asks again after twice as
 # long each time, so after a line that stuttered it could take over a minute to say so, of the 90 s the
@@ -914,6 +1006,7 @@ func _step_line(delta: float) -> void:
 	var line: MultiplayerPeer = multiplayer.multiplayer_peer
 	if line == null or line.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
+	_patience.step(line, delta)
 	if multiplayer.is_server():
 		_line.step(delta)
 		for peer_id: int in _bodies:
@@ -922,7 +1015,10 @@ func _step_line(delta: float) -> void:
 		return
 	_beat_left_s -= delta
 	var mine := body(multiplayer.get_unique_id())
-	if mine != null and mine.net.waits_for_host() and mine.net.silent_s >= HOST_GIVEN_UP_S:
+	var given_up: bool = mine != null and mine.net.waits_for_host() and mine.net.silent_s >= HOST_GIVEN_UP_S
+	if host_away:
+		given_up = _patience.waited_s >= AWAY_S
+	if given_up:
 		# Once this frame is over: the session is not half a client and half offline in the middle of it.
 		_give_host_up.call_deferred(line)
 		return
@@ -1573,6 +1669,11 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	if reason != HandOver.Reason.OK:
 		return reason
 	var item_id: StringName = giver.inventory.slots[slot].item_id
+	# al-bate: a ball to somebody with a stick in hand is a pitch.
+	if AlBate.of(self).would_pitch(item_id, to):
+		AlBate.of(self).pitch(peer, slot, target_peer)
+		Fechorias.tally(giver, Fechorias.Deed.THREW)
+		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
@@ -1605,13 +1706,18 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	if now >= _toss_call_at.get(from_peer, -INF):
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
-	if from_peer == multiplayer.get_unique_id() or to_peer == multiplayer.get_unique_id():
-		AudioManager.play_sfx(&"swing")
 	if caught:
 		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
-		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+		# Nobody complains before it has landed on them.
+		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)
 	item_tossed.emit(from_peer, to_peer, StringName(item_id), caught)
+
+
+func _say_missed(to: PlayerBody, nth: int) -> void:
+	if is_instance_valid(to):
+		var tuning := TossTuning.standard()
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
 
 
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
@@ -1784,8 +1890,9 @@ func _is_own(node: Node) -> bool:
 
 
 ## Host: `peer` uses an item from their own slot on `target_peer`'s player (0: themself), who
-## must be within reach. Downed means immobile: only a solo last stand may act, and only to
-## stand themself up (`UsePlan.actor_reason`, the check the HUD runs too).
+## must be within reach. Downed means immobile: only a last stand, or (en-el-suelo) a downed player with
+## nobody left standing to help, may act, and only to stand themself up (`UsePlan.actor_reason`, the check
+## the HUD runs too).
 func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 	var player := _acting_body(peer, true)
 	if player == null:
@@ -1795,7 +1902,7 @@ func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 		target = body(target_peer)
 		if target == null:
 			return false
-	if UsePlan.actor_reason(player, has_left(peer), slot, use_index, target) != ItemUser.Reason.OK:
+	if UsePlan.actor_reason(player, has_left(peer), slot, use_index, target, UsePlan.may_stand_self(player, self)) != ItemUser.Reason.OK:
 		return false
 	var was_downed: bool = target != null and target.meters.downed
 	var used: bool = ItemUser.use(player, slot, use_index, target)
@@ -1861,13 +1968,13 @@ func _sender() -> int:
 
 
 # `peer`'s body if it may act now: alive and on their feet (a downed player or one in a last
-# stand lies still, unless `allow_last_stand`), and not a captive (guardacostas-capture: a captive
+# stand lies still, unless `allow_last_stand` and nobody is left to help them), and not a captive (guardacostas-capture: a captive
 # keeps only quick chat, which does not ask here); the host is trusted, a client is rate limited.
 func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 	var player := body(peer)
-	if player == null or player.meters.dead or player.meters.downed or player.captive or has_left(peer):
+	if player == null or player.meters.dead or player.captive or has_left(peer):
 		return null
-	if player.meters.last_stand and not allow_last_stand:
+	if (player.meters.downed or player.meters.last_stand) and not (allow_last_stand and UsePlan.may_stand_self(player, self)):
 		return null
 	if peer != HOST_ID:
 		var limits: PeerLimits = _limits.get(peer)
@@ -1880,12 +1987,15 @@ func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 ## it to every client and removes it there when it is taken. Returns null on a client.
 ## tuning-pass-1: `hold_s` above 0 is the pick-up's harvest hold (CraftingTuning.harvest_hold).
 ## loot-fling: a finite `from` has every peer draw it flying from there to `at`. el-casco-por-dentro:
-## what would come to rest in a bulkhead lies beside it instead (Bulkheads.clear_of).
+## what would come to rest in a bulkhead lies beside it instead (Bulkheads.clear_of); al-pie-de-la-flecha:
+## and what would on the arrow post's cell, beside the post.
 func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0, from: Vector2 = Vector2.INF) -> WorldItem:
 	if not multiplayer.is_server():
 		return null
 	_pickup_serial += 1
-	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": Bulkheads.clear_of(terrain, at)}
+	var rest: Vector2 = Bulkheads.clear_of(terrain, at)
+	var rumbos := RumboKeeper.of(self)
+	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": rumbos.clear_of_post(rest) if rumbos != null else rest}
 	if hold_s > 0.0:
 		data["hold_s"] = hold_s
 	if from.is_finite():
@@ -1961,6 +2071,9 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	var player := _acting_body(peer)
 	if player == null or player.left_island or player.movement_state == MovementStep.Move.DIVE:
 		return Pelea.Outcome.REFUSED
+	# al-bate: with a pitch on its way, the press is a swing at the ball.
+	if AlBate.of(self).swing(peer):
+		return Pelea.Outcome.MISSED
 	var candidates: Array[Node] = []
 	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
 		if _is_own(node):
@@ -2019,15 +2132,13 @@ func tell_feat(key: StringName) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func hear_feat(key: StringName) -> void:
-	var line: DialogueLineData = FeatLines.standard().line_for(key)
-	if line != null:
+	if FeatLines.standard().has_feat(key):
 		feat_heard.emit(key)
 	# By path, not by class: naming the libreta keeper's class here closes a preload cycle through
 	# the island scenes (build_site.tscn came back empty in some load orders).
 	var libreta: Node = get_node_or_null(LIBRETA_PATH)
-	if line == null or libreta == null:
-		return
-	libreta.call(&"note", StringName("feat_%s" % key), line)
+	if libreta != null and FeatLines.standard().has_feat(key):
+		libreta.call(&"feat", key)
 
 
 ## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
@@ -2064,7 +2175,7 @@ func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float
 
 ## Host (la-pelea): a creature of `id` died at `at` (global pixels); every peer draws the puff, and
 ## each client counts the kill in its own run record, so its album keeps the run's kills as the
-## host's does (coop-full-run).
+## host's does (coop-full-run). With no `id` it is a thing that came apart (los-rincones).
 func show_kill(at: Vector2, id: StringName = &"") -> void:
 	if multiplayer.is_server():
 		draw_kill.rpc(at, String(id))
@@ -2075,6 +2186,8 @@ func draw_kill(at: Vector2, id: String = "") -> void:
 	if not at.is_finite():
 		return
 	var puff := DeathPuff.new()
+	# los-rincones: with no creature's name it is a thing that came apart, and sounds like one.
+	puff.of_thing = id.is_empty()
 	add_child(puff)
 	puff.global_position = at
 	# The host counted it where it died. A client counts only a kind it knows.
@@ -2220,6 +2333,21 @@ static func checked_arrivals(arrivals: Dictionary) -> Variant:
 	return clean
 
 
+## atencion-atencion: what the coast guard calls out to this peer's player: one of `ways` (the plain one first),
+## remembered as `stem`; "" with none. A player away from the island reads no call (CallWindows), so nothing
+## counts as said.
+func called(stem: String, ways: PackedStringArray) -> String:
+	if ways.is_empty():
+		return ""
+	return ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())]
+
+
+## atencion-atencion: which of `count` ways of the line remembered as `stem` this peer shows now: the first never
+## read, else the one read longest ago; it counts as said. Without a memory, `from` (how many times it came up).
+func way_of(stem: String, count: int, from: int = 0) -> int:
+	return next_way.call(stem, count) if next_way.is_valid() and count > 0 else from
+
+
 ## art-guardacostas D6: shows a coast guard call of `text` over `speaker` in the HUD's call windows.
 func show_call(speaker: Node2D, text: String) -> void:
 	call_shown.emit(speaker, text)
@@ -2269,6 +2397,9 @@ func send_sky() -> void:
 	_resync_left_s = sky.tuning.resync_s
 	var state: Dictionary = sky.to_state()
 	_add_run_age(state)
+	# el-cuerpo-no-se-repite: a screen that missed a line, or said one more, counts with the host again.
+	if world_state.has(VoiceTurns.COUNTS_KEY):
+		state[VoiceTurns.COUNTS_KEY] = world_state[VoiceTurns.COUNTS_KEY]
 	receive_sky.rpc(state)
 
 
@@ -2278,6 +2409,8 @@ func receive_sky(state: Dictionary) -> void:
 		return
 	var clean: Dictionary = checked_world_state(state)
 	sky.apply_state(clean)
+	if clean.has(VoiceTurns.COUNTS_KEY):
+		world_state[VoiceTurns.COUNTS_KEY] = clean[VoiceTurns.COUNTS_KEY]
 	_tell_run_age(clean)
 
 
@@ -2331,6 +2464,10 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 				var most: int = MAX_HISTORY if key == "history" else MAX_ISLAND_INDEX
 				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
+			TYPE_PACKED_BYTE_ARRAY:
+				# el-cuerpo-no-se-repite: a byte a line set; any number is a place in it (DeathLines.line_for).
+				if value is PackedByteArray and (value as PackedByteArray).size() <= VoiceTurns.MAX_BYTES:
+					clean[key] = (value as PackedByteArray).duplicate()
 			TYPE_PACKED_INT32_ARRAY:
 				# seguir-la-aguja: island indexes, one per stop at most, each in the journey's range.
 				if value is PackedInt32Array and (value as PackedInt32Array).size() <= MAX_ISLAND_INDEX:
@@ -2467,15 +2604,19 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		if roster.erase(peer_id):
 			_share_roster()
 		return
+	if body(peer_id) != null and not _dropped.has(peer_id):
+		_keep_body(peer_id, DISCONNECT_DOWNED_S)
+
+
+# Host: `peer_id`'s player is not at the keys: the body stays in the world, down, for `seconds`.
+func _keep_body(peer_id: int, seconds: float) -> void:
 	var dropped := body(peer_id)
-	if dropped == null or _dropped.has(peer_id):
-		return
 	dropped.set_downed(true)
 	dropped.net.net_dropped = true
 	dropped.net.net_silent = false
 	_line.forget(peer_id)
 	_limits.erase(peer_id)
-	_dropped[peer_id] = DISCONNECT_DOWNED_S
+	_dropped[peer_id] = seconds
 	player_disconnected.emit(peer_id)
 
 
@@ -2796,7 +2937,8 @@ func _on_free_revive_used(raised: PlayerBody) -> void:
 func receive_free_revive() -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
-		own.meters.free_revive_used.emit()
+		# la-medalla-avisa: their card says from now on that it is spent.
+		own.meters.hear_free_revive()
 
 
 @rpc("authority", "call_remote", "reliable")

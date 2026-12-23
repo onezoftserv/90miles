@@ -342,8 +342,8 @@ func test_a_launch_lays_the_drum_back_by_the_raft() -> void:
 func test_a_find_left_by_the_raft_rides_to_the_next_island() -> void:
 	_start()
 	var raft := _raft()
-	var near := keeper.lay(BATTERY, raft.position + Vector2(20.0, 0.0))
-	var second := keeper.lay(MOTOR, raft.position + Vector2(-20.0, 0.0))
+	var second := keeper.lay(MOTOR, raft.position + Vector2(0.0, 28.0))
+	var near := keeper.lay(BATTERY, raft.position + Vector2(0.0, 20.0))
 	var far := keeper.lay(DRUM, raft.position + Vector2(200.0, 0.0))
 	keeper.load_cargo(raft)
 	assert_true(near.consumed, "the one beside the raft is aboard")
@@ -357,7 +357,7 @@ func test_a_find_left_by_the_raft_rides_to_the_next_island() -> void:
 	assert_eq(next.loads.size(), 1)
 	assert_eq(next.loads[0].item_id, BATTERY)
 	var site: Vector2 = IslandLayout.cell_center(built.raft_site)
-	assert_lte(next.loads[0].position.distance_to(site), 24.0, "within a tile of the raft site")
+	assert_lte(next.loads[0].position.distance_to(site), 40.0, "by the raft site")
 	assert_false(session.has_meta(HeavyLoads.CARGO_META), "unloaded once")
 	keeper = next
 

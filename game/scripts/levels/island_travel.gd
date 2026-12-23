@@ -73,7 +73,7 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
-	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME,
+	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME, SinGasolina.NODE_NAME, AlBate.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island
@@ -187,6 +187,12 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 		keeper.devuelto_reached.connect(end_devuelto)
 		# el-acta: an outcome that sends the party nowhere sets it down here.
 		keeper.released_here.connect(_on_released_here)
+	# sin-gasolina: whoever was rowed away is set ashore again where the party landed.
+	var sin_gasolina := SinGasolina.of(session)
+	sin_gasolina.beach = _free_landing
+	island_loaded.connect(func(_loaded: SandbarIsland) -> void:
+		sin_gasolina.on_new_island()
+		AlBate.of(session).on_new_island())
 	prepare_next()
 
 
@@ -235,6 +241,16 @@ func crossing_ended(result: CrossingResult) -> void:
 		if rider != null:
 			IslandArrival.hold(rider)
 	_on_changed()
+
+
+## con-los-brazos: whether `peer_id` came out of the last crossing they rode, since this island loaded, with
+## nothing under them: the shared vessel broken, or their own board. Every peer holds the same results.
+func swam_in(peer_id: int) -> bool:
+	for index: int in range(_results.size() - 1, -1, -1):
+		var ride: Variant = _results[index].riders.get(peer_id)
+		if ride is Dictionary:
+			return _results[index].broken or (ride as Dictionary).get("board_broken", false) == true
+	return false
 
 
 ## What the party's state asks for now. On the host a TRAVEL answer also starts the travel (after
@@ -809,6 +825,21 @@ func _on_released_here() -> void:
 			spawner.send_patrol_to_port()
 
 
+# sin-gasolina: the first of the island's landing cells that nobody stands on, or the first of all.
+func _free_landing() -> Vector2:
+	var cells: Array[Vector2i] = island.built.landing_cells()
+	if cells.is_empty():
+		cells = [island.built.solo_spawn]
+	for cell: Vector2i in cells:
+		var at: Vector2 = IslandLayout.cell_center(cell)
+		var stood_on: bool = session.peer_ids().any(func(peer_id: int) -> bool:
+			var body := session.body(peer_id)
+			return body != null and not session.off_island(peer_id) and body.position.distance_to(at) < float(IslandLayout.TILE))
+		if not stood_on:
+			return at
+	return IslandLayout.cell_center(cells[0])
+
+
 ## Client: a joiner or rejoined player hears which island the host is on and who waits there. It
 ## builds the same island, beaches the raft the host has and holds the waiting riders.
 func follow(state: Dictionary) -> void:
@@ -1013,7 +1044,7 @@ func _beach_carriers(fresh: SandbarIsland) -> void:
 			RouteFinds.lay_one(session, fresh.built, fresh.layout, fresh.journey_index, item_id, maxi(last.count, 1))
 
 
-# The sturdiest intact raft's result, or null.
+# The sturdiest intact raft's result that came ashore, or null.
 func _beached_result() -> CrossingResult:
 	var best: CrossingResult = null
 	for result: CrossingResult in _results:
@@ -1022,6 +1053,9 @@ func _beached_result() -> CrossingResult:
 			continue
 		# tarp-sail, gulf-stream: a raft carried past the island is lost to the current, never beached.
 		if CrossingDrift.result_overshot(result, route):
+			continue
+		# lo-pesao-no-estorba: the cutter keeps the raft it rams, sound or not, and all that rode on her.
+		if result.caught:
 			continue
 		if not result.broken and result.integrity > (best.integrity if best != null else 0.0):
 			best = result

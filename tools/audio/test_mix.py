@@ -1,6 +1,7 @@
 """Tests for tools/audio/mix.py (openspec change el-ambiente): every bank sound sits in one tier and
 plays within its tolerance, and --apply moves only the ones out of it."""
 import array
+import math
 import pathlib
 import sys
 import tempfile
@@ -112,6 +113,40 @@ class SustainTest(unittest.TestCase):
         self.assertEqual(mix.measure(tiers, bank, self.game)[1], [])
 
 
+def _write_tone(path, freq, level=0.5, seconds=0.3, rate=22050):
+    samples = array.array("h", [int(level * 32767 * math.sin(2 * math.pi * freq * i / rate)) for i in range(int(rate * seconds))])
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(rate)
+        handle.writeframes(samples.tobytes())
+
+
+class SmallSpeakerTest(unittest.TestCase):
+    """en-cualquier-bocina: a sound made only of lows is not there on a laptop or a phone."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.game = pathlib.Path(self.dir.name)
+        _write_tone(self.game / "a.wav", 60)
+        _write_tone(self.game / "b.wav", 1000)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_a_low_tone_falls_away_and_a_high_one_stays(self):
+        for name in ("a.wav", "b.wav"):
+            self.assertAlmostEqual(mix.loudest_window_db(self.game / name, 0.05), -9.03, delta=0.1)
+        self.assertLess(mix.small_speaker_db(self.game / "a.wav", 0.05, 250), -31.0, "60 Hz: two octaves under, 24 dB down")
+        self.assertAlmostEqual(mix.small_speaker_db(self.game / "b.wav", 0.05, 250), -9.03, delta=0.2)
+
+    def test_the_one_it_loses_is_named(self):
+        bank = BANK.replace("volume_db = -3.0", "volume_db = -10.0")
+        tiers = {**MIX, "small_speaker": {"highpass_hz": 250, "max_loss_db": 9.0}}
+        self.assertEqual([row[0] for row in mix.lost_on_a_small_speaker(tiers, bank, self.game)], ["a"])
+        self.assertEqual(mix.lost_on_a_small_speaker(MIX, bank, self.game), [], "no rule, nothing asked")
+
+
 class TrackedMixTest(unittest.TestCase):
     """The tracked bank and files."""
 
@@ -123,6 +158,9 @@ class TrackedMixTest(unittest.TestCase):
     def test_every_bank_sound_plays_within_its_tier(self):
         _, problems = mix.measure(mix.load_mix(), mix.BANK.read_text(encoding="utf-8"))
         self.assertEqual(problems, [])
+
+    def test_a_small_speaker_loses_none(self):
+        self.assertEqual(mix.lost_on_a_small_speaker(mix.load_mix(), mix.BANK.read_text(encoding="utf-8")), [])
 
 
 if __name__ == "__main__":

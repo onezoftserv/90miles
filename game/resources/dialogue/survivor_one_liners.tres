@@ -394,9 +394,31 @@ state = &"chalupa"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_chalupa_1"), SubResource("Line_arrival_chalupa_2")])
 
+[sub_resource type="Resource" id="Line_arrival_wrecked_1"]
+script = ExtResource("3_dl")
+id = &"arrival_wrecked_1"
+speaker_id = &"narrator"
+text_es = "El invento se le desbarató en el agua. Llegó nadando, y ya 'tá contando que eran diez tiburones."
+text_en = "The contraption fell apart in the water. Swam the rest, and is already telling it with ten sharks."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_wrecked_2"]
+script = ExtResource("3_dl")
+id = &"arrival_wrecked_2"
+speaker_id = &"narrator"
+text_es = "Lo que traía dijo hasta aquí. Los brazos pidieron la palabra, y llegaron."
+text_en = "The ride said this is as far as it goes. The arms asked for the floor, and made it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_wrecked"]
+script = ExtResource("2_ds")
+state = &"wrecked"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_wrecked_1"), SubResource("Line_arrival_wrecked_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de llegada"
 kind = 6
-states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_tabla"), SubResource("State_almendron"), SubResource("State_esperanza_ii"), SubResource("State_esperanza_nasas"), SubResource("State_esquife"), SubResource("State_bote_remos"), SubResource("State_bote_familia"), SubResource("State_chalupa"), SubResource("State_other")])
+states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_tabla"), SubResource("State_almendron"), SubResource("State_esperanza_ii"), SubResource("State_esperanza_nasas"), SubResource("State_esquife"), SubResource("State_bote_remos"), SubResource("State_bote_familia"), SubResource("State_chalupa"), SubResource("State_wrecked"), SubResource("State_other")])
 id = &"survivor_one_liners"

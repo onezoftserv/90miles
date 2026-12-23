@@ -633,6 +633,8 @@ def antena():
         dot(image, 45, y + 1, "6")
     for y in (82, 84):
         rect(image, 43, y, 4, 1, "p")
+    # the paper in its nylon bag, tied to the pole at the height of the eyes
+    stamp(image, ("CwwwwC", "wddddw", "wwwwww", "wdddww", "wwwwww", "wddddw", "wwwwwC", "C8888s"), 23, 54)
     # stones that keep the pole up
     ball(image, 21, 91, 4.5, 3, "DdaF")
     ball(image, 14, 92, 3, 2, "DdaF")
@@ -686,6 +688,8 @@ def faro_muerto():
         rect(tube, 21, y, 3, 5, "n")
         rect(tube, 21, y - 1, 3, 1, "s")
     over(image, outline(tube, "n"))
+    # the plate riveted over its door
+    stamp(image, ("nnnnnnnnn", "nCwwwwwCn", "nwdddddwn", "nwwwwwwwn", "nCdddwwsn", "nnnnnnnnn"), 17, 79)
     # the near legs, slate, the rust only at the joints
     legs = canvas(44, 104)
     for row in range(top, foot + 1):
@@ -1981,8 +1985,9 @@ def pocetas():
 
 
 def tide_pool():
-    """The sandbar's pool: a dip in the sand the tide left full, a wet lip and three stones. One tile."""
-    image = canvas(16, 16)
+    """The pools the tide leaves full, a tile each: a dip in the sand with a wet lip and three stones, then the
+    reef's, still water in a ring of uneven stones, for a pool that lies in the shallows against rock."""
+    image = canvas(32, 16)
     stamp(image, (
         "................",
         ".....ttttt......",
@@ -2000,6 +2005,23 @@ def tide_pool():
         "....666aadD6....",
         ".......6666.....",
         "................"), 0, 0)
+    stamp(image, (
+        "......EE........",
+        "...EEEFFE.EEE...",
+        "..EFFFFFDEFFFE..",
+        ".EFFFFDDXDFFFFE.",
+        ".FFFDaXXXXDDFFD.",
+        ".DFDXXQQQXXXaDD.",
+        "..DXXQQQQQXXXEE.",
+        ".EEXQQQxQQQXEFFE",
+        "EFFXQQQQxQQXFFFD",
+        "FFFaXQQQQQQXDFFD",
+        "DFFDXXQQQQXXaDD.",
+        ".DDDaGXQQXXX.x..",
+        "..EEeGXXXXEE.Y..",
+        ".EFFFEE.EEFFE...",
+        ".DFFFFDEFFFFD...",
+        "..DDDD.DDDDD...."), 16, 0)
     return image
 
 

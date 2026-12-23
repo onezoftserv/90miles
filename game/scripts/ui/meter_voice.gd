@@ -17,7 +17,9 @@ const METERS: Array[DataEnums.Meter] = [
 ]
 
 var tuning: MeterVoiceTuning = null
-## How many times each key has been said; the nth saying picks the nth variant in turn.
+## el-cuerpo-no-se-repite: the player's look slot, for when their body is gone.
+var slot: int = 0
+## How many times each step has fallen due.
 var said_counts: Dictionary[StringName, int] = {}
 
 var _said: Dictionary[StringName, bool] = {}

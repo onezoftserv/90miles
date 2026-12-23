@@ -1,0 +1,24 @@
+90 MILLAS, roguelite de supervivencia para 1 a 4 balseros. Para Windows.
+
+Esto es para quien escriba o hable del juego. Ponlo en tu nota, tu video o tu transmisión,
+también si ganas dinero con eso: no hay que pedir permiso. Di el nombre completo del juego y,
+si puedes, pon el enlace.
+
+avances/    el tráiler y tres pedazos cortos, con los letreros en español o en inglés
+fotos/      el juego como es, sin retoque, en español y en inglés
+portadas/   el logo solo, la portada, una tarjeta de 16:9 con el logo y un paisaje ancho sin letras
+
+Parte del dibujo, la letra y tres sonidos son de otros autores: están en CREDITOS.txt.
+
+
+90 MILLAS, a survival roguelite for 1 to 4 rafters. For Windows.
+
+This is for anybody who writes or talks about the game. Use it in your article, your video or
+your stream, also if you earn money with it: no need to ask. Say the game's whole name and, if
+you can, add the link.
+
+avances/    the trailer and three short clips, with their captions in Spanish or English
+fotos/      the game as it is, untouched, in Spanish and English
+portadas/   the logo alone, the cover, a 16:9 card with the logo and a wide picture with no words
+
+Some of the art, the typeface and three sounds are by other people: see CREDITOS.txt.

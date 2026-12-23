@@ -48,6 +48,8 @@ const TRACK_DONE: Color = Color("#3a6f92")
 ## taller the strip is (and how much lower the line row) while it shows.
 const DRIFT_HEIGHT_PX: float = 2.0
 const DRIFT_GROW_PX: float = 4.0
+## cada-letrero-en-su-sitio: the sea left between a note and the strip under it.
+const NOTE_GAP_PX: float = 1.0
 ## The integrity steps to orange at this share of the vessel's maximum and to alert red at the next.
 const WARN_SHARE: float = 0.5
 const ALERT_SHARE: float = 0.25
@@ -85,8 +87,12 @@ var _opening_held_s: float = 0.0
 ## piedra-al-frente: how long the word of the last rock that hit stays, and the crossing's time at the
 ## last frame, to see the rocks that came since.
 var _struck_line_until_s: float = -1.0
+# con-mas-cuento: how many rocks have struck the vessel on this crossing.
+var _times_struck: int = 0
 var _course_seen_s: float = 0.0
 var _seen_s: float = -1.0
+# cada-letrero-en-su-sitio: how far the strip and its line stand down now, under a note.
+var _drop_px: float = 0.0
 
 
 func _ready() -> void:
@@ -143,15 +149,19 @@ func shows_drift() -> bool:
 	return crossing != null and CrossingDrift.cap_of(crossing.route) > 0.0
 
 
-## The strip's rect now: STRIP_RECT, DRIFT_GROW_PX taller while the drift gauge shows.
+## The strip's rect now: STRIP_RECT, DRIFT_GROW_PX taller while the drift gauge shows, and under the note
+## of what goes on ashore while one is up (cada-letrero-en-su-sitio).
 func strip_rect() -> Rect2:
-	return STRIP_RECT.grow_side(SIDE_BOTTOM, DRIFT_GROW_PX) if shows_drift() else STRIP_RECT
+	var rect: Rect2 = STRIP_RECT.grow_side(SIDE_BOTTOM, DRIFT_GROW_PX) if shows_drift() else STRIP_RECT
+	rect.position.y += _drop_px
+	return rect
 
 
 ## The line row's rect now: LINE_RECT, moved down under a grown strip and, letra-entera, a row taller
 ## for each further row the line on show takes.
 func line_rect() -> Rect2:
 	var rect: Rect2 = Rect2(LINE_RECT.position + Vector2(0.0, DRIFT_GROW_PX), LINE_RECT.size) if shows_drift() else LINE_RECT
+	rect.position.y += _drop_px
 	rect.size.y = HudStyle.ROW_PX * clampi(_line_rows, 1, LINE_ROWS)
 	# lo-justo: as wide as its words, about the same middle.
 	if _line_wide > 0.0:
@@ -307,7 +317,7 @@ func current_line(locale: String = Habla.locale) -> String:
 	for item: RefCounted in crossing.plan.events:
 		var squall := item as CrossingBeat
 		if squall.kind == CrossingBeat.Kind.SQUALL and _showing(now, squall.time_s - text.squall_far_s - crossing.early_lead_s()):
-			return HudText.pick(text.squall_far, locale)
+			return _in_other_words("turbonada_lejos", text.squall_far, locale)
 	# golpe-de-mar: whether the viewer held or was swept.
 	var swell_line: String = crossing.swell.outcome_line(crossing, _viewer(), locale)
 	if not swell_line.is_empty():
@@ -326,7 +336,10 @@ func current_line(locale: String = Habla.locale) -> String:
 	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
 	var fisherman: CrossingBeat = _fisherman(crossing)
 	if fisherman != null:
-		var his_line: String = EstrechoTuning.standard().fisherman_line(now - fisherman.time_s, locale)
+		var strait: EstrechoTuning = EstrechoTuning.standard()
+		var his_line: String = ""
+		if now >= fisherman.time_s and now < fisherman.time_s + strait.fisherman_line_s:
+			his_line = strait.fisherman_line(now - fisherman.time_s, locale, crossing.words.chosen(crossing.session(), "pescador", strait.fisherman_more.size() + 1))
 		if not his_line.is_empty():
 			return his_line
 	# el-sargazo: a mat on the sea ahead, until it has let go. It asks nothing at once, so it is no call.
@@ -348,7 +361,7 @@ func current_line(locale: String = Habla.locale) -> String:
 		return HudText.pick(text.lookout_on, locale)
 	# deriva-a-la-vista: the navigator's tell, or the warning near the overshoot line.
 	var drift_line: String = crossing.drift.line_for(crossing, text, locale)
-	return drift_line if not drift_line.is_empty() else jobs.line(locale)
+	return drift_line if not drift_line.is_empty() else jobs.line(crossing, locale)
 
 
 ## el-aviso-primero: what the row says of the dangers called and not landed yet, or "" with none. The
@@ -392,7 +405,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	if now < _leak_line_until_s:
 		calls.append(Call.new(_leak_line_until_s - text.line_s, INF, HudText.pick(text.leak, locale)))
 	if now < _struck_line_until_s:
-		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, HudText.pick(text.rock_struck, locale)))
+		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1)))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
@@ -493,6 +506,7 @@ func _see_strikes(crossing: Crossing) -> void:
 		if beat.kind == CrossingBeat.Kind.ROCK and beat.time_s > _course_seen_s and beat.time_s <= now + Crossing.EPSILON_S \
 				and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
 			_struck_line_until_s = now + text.line_s
+			_times_struck += 1
 	_course_seen_s = now + Crossing.EPSILON_S
 
 
@@ -510,12 +524,21 @@ func _course_line(crossing: Crossing, beat: CrossingBeat, locale: String) -> Str
 func _opening_line(crossing: Crossing, locale: String) -> String:
 	var clock_s: float = crossing.elapsed_s - _opening_held_s
 	if crossing.in_strait:
-		var page: String = EstrechoTuning.standard().opening_line(clock_s, locale, crossing.lamp_lit, _fisherman(crossing) != null)
+		var strait := EstrechoTuning.standard()
+		var way: int = crossing.words.chosen(crossing.session(), "estrecho", strait.opening_ways())
+		var page: String = strait.opening_line(clock_s, locale, crossing.lamp_lit, _fisherman(crossing) != null, way)
 		if not page.is_empty():
 			return page
 	if crossing.in_stream and clock_s < text.stream_line_s:
-		return HudText.pick(text.stream_opening, locale)
+		return _in_other_words("corriente", text.stream_opening, locale)
 	return crossing.cutter.opening_line(crossing, clock_s, locale)
+
+
+# con-mas-cuento: the way of `pairs`, remembered as `stem`, that this crossing shows on this peer; `time` is how
+# many times what it tells has happened before on this crossing, so the second one has a way of its own.
+func _in_other_words(stem: String, pairs: PackedStringArray, locale: String, time: int = 0) -> String:
+	var crossing := get_parent() as Crossing
+	return crossing.words.line(crossing.session(), stem, pairs, locale, time)
 
 
 # The opening's clock waits for the dangers called over it, so its pages are read whole after them.
@@ -590,7 +613,7 @@ func _refresh() -> void:
 	_seen_s = crossing.elapsed_s
 	_hold_opening(crossing, locale, passed_s)
 	var said: String = current_line(locale)
-	var job_line: String = jobs.line(locale)
+	var job_line: String = jobs.line(crossing, locale)
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
 	_line_rows = maxi(rows.size(), 1)
@@ -604,10 +627,27 @@ func _refresh() -> void:
 
 # deriva-a-la-vista: the strip, its track and the line row follow `strip_rect` and `line_rect`.
 func _lay_out() -> void:
+	_drop_px = _note_drop_px()
 	var strip: Rect2 = strip_rect()
-	if _panel.size != strip.size:
+	if _panel.size != strip.size or _panel.position != strip.position:
 		_place(_panel, strip)
+		_track.position = strip.position
 		_track.size = strip.size
+		_label.position.y = strip.position.y
+
+
+# cada-letrero-en-su-sitio: how far the note on this viewer's HUD (a line about the island they have just
+# left) reaches into the strip's place. A note of two rows lay over the strip, and one of three over the
+# line that calls the next danger.
+func _note_drop_px() -> float:
+	var crossing := get_parent() as Crossing
+	var run: CoopSession = crossing.session() if crossing != null else null
+	var drop: float = 0.0
+	for node: Node in get_tree().get_nodes_in_group(NoteLabel.GROUP):
+		var note := node as NoteLabel
+		if note != null and run != null and note.session == run and note.is_visible_in_tree():
+			drop = maxf(drop, ceilf(note.position.y + note.size.y) + NOTE_GAP_PX - STRIP_RECT.position.y)
+	return drop
 
 
 # letra-entera: the line's window and its words follow `line_rect` (under a grown strip, two rows tall
