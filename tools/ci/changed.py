@@ -1,7 +1,8 @@
-"""Tells CI whether a pull request changes only documents (ci.yml, job `changes`).
+"""Tells CI whether a pull request changes only documents (ci.yml, jobs `gut` and `coop`).
 
 A pull request that touches nothing but documents skips the unit tests and the co-op run, because
-nothing they load can have changed; it still runs the import, the smoke run and the tool tests.
+nothing they load can have changed; it still runs the import, the smoke run and the tool tests. Each
+of the two jobs asks for itself, so neither waits in the queue behind a job that would ask for both.
 Documents are files under docs/, openspec/ and tasks/, and Markdown files at the top of the repository
 (TASKS.md, CLAUDE.md, README.md and the like). Everything else, a credits or licence file under
 game/ included, gets the full run, and so does any doubt: a push, an empty change, or a git error.
