@@ -2,15 +2,21 @@ class_name RestPicture
 extends Control
 ## quien-duerme (rest-and-sleep "Who sleeps is seen"): what stands over the lines while this
 ## player's eyes are closed: everybody of the party who rests, sat asleep in their own look at twice its
-## size, by the fire they sleep by, in the palm's shade by day, or the family's bed with its net down;
+## size, by the fire they sleep by, under a bit of roof by day, or the family's bed with its net down;
 ## under them the day's strip, whose marker runs as the night does. A party that rests runs the world several
 ## times faster (RestKeeper): the fire and whoever breathes keep the viewer's own time. Drawing only.
 
 ## What stands by the sleepers.
-enum By {NOTHING, FIRE, PALM, BED}
+enum By {NOTHING, FIRE, ROOF, BED}
 
 const FIRE_ART: SpriteFrames = preload("res://assets/art/structures/fire_frames.tres")
-const PALM_ART: Texture2D = preload("res://assets/art/structures/palm_upright.png")
+## ultima-vuelta: the first island's hut, of which the thatch and its two posts are drawn: a roof is what gives the
+## shade a siesta asks for. It was a palm, which gives none.
+const ROOF_ART: Texture2D = preload("res://assets/art/structures/lean_to.png")
+const THATCH: Rect2 = Rect2(0.0, 0.0, 80.0, 34.0)
+## One post for the two sides: the hammock is tied to the other.
+const POST: Rect2 = Rect2(69.0, 34.0, 7.0, 37.0)
+const POSTS_X: Array[float] = [5.0, 69.0]
 const BED_ART: SpriteFrames = preload("res://assets/art/structures/cama_familia_frames.tres")
 const NAP: StringName = &"nap_down"
 const LIES: StringName = &"downed"
@@ -29,8 +35,8 @@ const LIGHT_PX: Array[Vector2] = [Vector2(72.0, 14.0), Vector2(46.0, 8.0)]
 const LIGHT: Array[Color] = [Color("222034"), Color("45283c")]
 const SHADE: Array[Color] = [Color("45283c"), Color("663931")]
 const STEP_PX: float = 2.0
-## How far to the left of the sleepers the palm stands, off its trunk and out of the way of the z.
-const PALM_PX: float = 26.0
+## How far behind the sleepers' feet the posts stand.
+const ROOF_BACK_PX: float = 4.0
 ## Where the first z leaves the first sleeper's head, from their feet.
 const HEAD_PX: Vector2 = Vector2(12.0, -44.0)
 
@@ -100,12 +106,8 @@ func _build() -> void:
 		_add_frames(BED_ART, Bed.LOOK_SLEPT, Vector2(middle, GROUND_PX))
 		z_from = Vector2(middle + HEAD_PX.x, GROUND_PX + HEAD_PX.y)
 		return
-	if _by == By.PALM:
-		var palm := Sprite2D.new()
-		palm.texture = PALM_ART
-		palm.scale = Vector2.ONE * DRAWN_AT
-		palm.position = Vector2(middle - PALM_PX - float(_who.size() - 1) * APART_PX * 0.5, GROUND_PX - 4.0 - PALM_ART.get_size().y)
-		_people.add_child(palm)
+	if _by == By.ROOF:
+		_people.add_child(_roof(Vector2(middle, GROUND_PX - ROOF_BACK_PX)))
 	var places: Array[float] = places_of(_who.size(), _by == By.FIRE)
 	if _by == By.FIRE:
 		_add_frames(FIRE_ART, &"lit", Vector2(middle + places[-1], GROUND_PX + 2.0))
@@ -133,6 +135,27 @@ static func places_of(count: int, fire: bool) -> Array[float]:
 	return row
 
 
+# The thatch on its posts, its foot's middle at `foot`.
+func _roof(foot: Vector2) -> Node2D:
+	var roof := Node2D.new()
+	roof.scale = Vector2.ONE * DRAWN_AT
+	roof.position = foot - Vector2(THATCH.size.x * 0.5, POST.end.y) * DRAWN_AT
+	_cut(roof, THATCH, THATCH.position)
+	for x: float in POSTS_X:
+		_cut(roof, POST, Vector2(x, POST.position.y))
+	return roof
+
+
+func _cut(roof: Node2D, part: Rect2, at: Vector2) -> void:
+	var piece := Sprite2D.new()
+	piece.texture = ROOF_ART
+	piece.centered = false
+	piece.region_enabled = true
+	piece.region_rect = part
+	piece.position = at
+	roof.add_child(piece)
+
+
 func _add_person(who: Dictionary, feet: Vector2) -> void:
 	var slot: int = int(who.get("slot", 0))
 	var frames: SpriteFrames = LobbyCrew.figure_frames(slot, String(who.get("pinta", "")))
@@ -152,9 +175,9 @@ func _add_frames(frames: SpriteFrames, animation: StringName, feet: Vector2) -> 
 	return drawn
 
 
-# The ground they sleep on: the fire's light, or the palm's shade, in flat rows.
+# The ground they sleep on: the fire's light, or the roof's shade, in flat rows.
 func _draw() -> void:
-	if _by != By.FIRE and _by != By.PALM:
+	if _by != By.FIRE and _by != By.ROOF:
 		return
 	var places: Array[float] = places_of(_who.size(), _by == By.FIRE)
 	var middle := Vector2(SIZE_PX.x * 0.5 + (places[-1] if _by == By.FIRE else 0.0), GROUND_PX - 2.0)

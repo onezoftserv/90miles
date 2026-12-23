@@ -606,6 +606,11 @@ func _showing(now: float, from_s: float) -> bool:
 	return from_s >= 0.0 and now >= from_s - 0.0001 and now < from_s + text.line_s
 
 
+## ultima-vuelta: the language was changed, perhaps in a pause: the strip and its line are written again.
+func say_again() -> void:
+	_refresh()
+
+
 func _refresh() -> void:
 	var crossing := get_parent() as Crossing
 	var shown: bool = shown_to_viewer()

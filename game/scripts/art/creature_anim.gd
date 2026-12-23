@@ -18,6 +18,9 @@ const UP: StringName = &"up"
 const DOWN: StringName = &"down"
 const MOVE: StringName = &"move"
 const IDLE: StringName = &"idle"
+## Less than this to a side is no side.
+const SIDEWAYS: float = 0.01
+const TILE_PX: float = 16.0
 
 ## What `update` last returned.
 var animation: StringName = &""
@@ -52,14 +55,20 @@ static func pick(names: PackedStringArray, state: StringName, facing: Vector2, m
 
 
 ## Side-on frames face right and are mirrored while the creature faces left; `_up` and `_down`
-## variants never are.
-static func flipped(animation_name: StringName, facing: Vector2) -> bool:
+## variants never are. ultima-vuelta: one that faces neither side is mirrored when it `looks_left`.
+static func flipped(animation_name: StringName, facing: Vector2, looks_left: bool = false) -> bool:
 	var name: String = String(animation_name)
 	if name.ends_with("_" + String(UP)) or name.ends_with("_" + String(DOWN)):
 		return false
 	if name.ends_with("_" + String(SIDE)):
 		return facing.x < 0.0 and facing_suffix(facing) == SIDE
-	return facing.x < 0.0
+	return facing.x < 0.0 if absf(facing.x) > SIDEWAYS else looks_left
+
+
+## ultima-vuelta: which side an animal that has not turned yet looks to: one or the other, by the tile it lies on, the
+## same on every peer. They all looked right, four rays in a row like a pattern on a cloth.
+static func rests_left(at: Vector2) -> bool:
+	return hash(Vector2i((at / TILE_PX).floor())) % 2 == 1
 
 
 ## `idle`, or all three facing variants of it (art-pass "Facing variants count as idle").

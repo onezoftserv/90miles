@@ -391,7 +391,7 @@ func _sprites_of(thing: Node2D) -> Array[Node2D]:
 	if look == null:
 		return sprites
 	for child: Node in look.get_children():
-		if child is Sprite2D or child is AnimatedSprite2D:
+		if child is Sprite2D or child is AnimatedSprite2D or child is RaftPieces:
 			sprites.append(child as Node2D)
 	return sprites
 

@@ -21,3 +21,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pebbles.png (four 16x16 pebble decals, one tile per straight rock seam, each inside the sand strip the seam leaves: west, east, north and south); decor_rope.png (the cut line's frayed end floating, with its ripples, 24x16); decor_drag.png (the trough a raft left in the sand, one band down a slope of one row per two cells, a pair of cells per copy, 32x24); hueco.png (the dug pit seen from above, and with a tied cloth in it, two 28x24 frames); buried_cache.png (turned sand under crossed sticks, and the dug hole with the sticks beside it, two 28x18 frames); stake.png (a plot pegged out with string and a red pennant, 28x22). All. Painted by tools/art/trastos.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py.
+
+Work: 90 Millas raft plan (ultima-vuelta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: raft_plan.png (the raft scratched in the sand with a stick, a place for each tube, board and rope, 96x64). Painted by tools/art/rafts.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py.

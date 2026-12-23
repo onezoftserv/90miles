@@ -287,7 +287,7 @@ func _clear_windows() -> void:
 	var hud: InteractPrompt = _hud_prompt()
 	if hud == null:
 		return
-	var windows: Array[Rect2] = hud.avoid.call()
+	var windows: Array[Rect2] = hud.words_avoid.call()
 	for under: bool in ([true, false] if _under and _age_s > SETTLE_S else [false, true]):
 		if _stand(hud, windows, under):
 			return
@@ -306,7 +306,7 @@ func _find_room() -> void:
 	if older.is_empty() or _is_whole():
 		return
 	var hud: InteractPrompt = _hud_prompt()
-	var windows: Array[Rect2] = hud.avoid.call()
+	var windows: Array[Rect2] = hud.words_avoid.call()
 	var was := Vector2(label.position.x, position.y)
 	var was_under: bool = _under
 	for other: SpeechBubble in older:
@@ -328,7 +328,7 @@ func _is_whole() -> bool:
 	var mine: Rect2 = _hud_rect(hud)
 	if not Rect2(Vector2.ZERO, hud.get_viewport_rect().size).grow(0.5).encloses(mine):
 		return false
-	var windows: Array[Rect2] = hud.avoid.call()
+	var windows: Array[Rect2] = hud.words_avoid.call()
 	return not windows.any(func(window: Rect2) -> bool: return window.intersects(mine))
 
 
