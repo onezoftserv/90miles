@@ -38,6 +38,15 @@ func _counts(done: Dictionary[int, int]) -> PackedInt32Array:
 	return row
 
 
+# What each of `counted` reads, in Spanish.
+func _deal(counted: Array[PackedInt32Array], run_seed: int) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var given: Array[NombreteData] = table.deal(counted, run_seed)
+	for index: int in given.size():
+		lines.append(given[index].text(given[index].times_in(counted[index]), "es"))
+	return lines
+
+
 func test_solo_gets_one_too() -> void:
 	var session := _session(false)
 	assert_eq(session.peer_ids().size(), 1, "exactly one player")
@@ -45,9 +54,9 @@ func test_solo_gets_one_too() -> void:
 	for _i: int in 5:
 		Practica.award(yuni, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
 	assert_eq(Fechorias.of(yuni).count(D.FISHED), 5)
-	var given := table.deal([Fechorias.of(yuni).counts] as Array[PackedInt32Array], 1, "es")
-	assert_string_starts_with(given[0], "Terror de la Claria: sacó 5 veces")
-	var none := table.deal([_counts({})] as Array[PackedInt32Array], 1, "es")
+	var given := _deal([Fechorias.of(yuni).counts] as Array[PackedInt32Array], 1)
+	assert_string_contains(given[0], "sacó 5 veces algo del agua")
+	var none := _deal([_counts({})] as Array[PackedInt32Array], 1)
 	assert_false(none[0].is_empty(), "somebody who did nothing much is called something too")
 	assert_false(none[0].contains("%"))
 
@@ -74,17 +83,20 @@ func test_the_things_friends_do() -> void:
 
 func test_nobody_shares_one_and_the_farthest_goes_first() -> void:
 	var counted: Array[PackedInt32Array] = [_counts({D.THREW: 6, D.GAVE: 6}), _counts({D.THREW: 30}), _counts({}), _counts({})]
-	var given := table.deal(counted, 3, "es")
+	var given := _deal(counted, 3)
 	assert_string_starts_with(given[1], "Correo Aéreo: lanzó 30")
 	assert_string_starts_with(given[0], "Manos Llenas: dio 6")
 	assert_ne(given[2], given[3], "two who did nothing much are still told apart")
-	assert_eq(table.deal(counted, 3, "es"), given, "the same on every peer")
+	assert_eq(_deal(counted, 3), given, "the same on every peer")
 
 
 func test_the_table_is_whole() -> void:
 	var plain: int = 0
 	var seen: Dictionary[int, bool] = {}
+	var ids: Dictionary[StringName, bool] = {}
 	for row: NombreteData in table.rows:
+		assert_true(String(row.id).begins_with("nick_") and not ids.has(row.id), "%s has an id of its own" % row.name_es)
+		ids[row.id] = true
 		for locale: String in ["es", "en"]:
 			var line: String = row.text(12, locale)
 			assert_false(line.begins_with(":") or line.ends_with(": "), line)

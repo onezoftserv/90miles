@@ -181,6 +181,32 @@ func test_everybody_knows_who_had_left_the_run() -> void:
 		assert_eq(names, ["Yuni", "Papo", "Marta"])
 
 
+## otro-nombrete: what each had been up to before goes with the run, to every screen.
+func test_what_they_had_done_names_them_the_same_on_every_screen() -> void:
+	var friends := await _begin(["Papo"])
+	var papo: GameShell = friends[0]
+	for _i: int in 20:
+		Fechorias.tally(host.session.body(1), Fechorias.Deed.CLIMBED)
+	for _i: int in 9:
+		Fechorias.tally(_on_host(papo), Fechorias.Deed.BUILT)
+	await _to_island_two()
+	await _leave(friends)
+	shells.go_on_group()
+	assert_true(await _back(papo))
+	assert_true(await shells.begin_run(), "in the run again")
+	await wait_seconds(0.5)
+	var on_his: CoopSession = papo.session
+	assert_eq(Fechorias.of(on_his.body(1)).count(Fechorias.Deed.CLIMBED), 20)
+	assert_eq(Fechorias.of(on_his.body(shells.peer_id(papo))).count(Fechorias.Deed.BUILT), 9)
+	host.island.with_creatures = false
+	assert_true(await shells.end_run())
+	var called: Array = []
+	for shell: GameShell in [host, papo] as Array[GameShell]:
+		called.append((shell.screen as SummaryScreen).summary.entries.map(func(entry: Dictionary) -> StringName: return entry["nickname_id"]))
+	assert_eq(called[0], [&"nick_susto_coco", &"nick_por_si_acaso"])
+	assert_eq(called[1], called[0], "the same on Papo's")
+
+
 func test_a_dead_host_needs_somebody_alive() -> void:
 	var friends := await _begin(["Papo"])
 	host.session.body(1).meters.dead = true

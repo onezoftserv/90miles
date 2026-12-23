@@ -213,6 +213,22 @@ func test_a_spot_during_the_search_locks_again_and_restarts_the_20_s() -> void:
 	assert_eq(boat.state_name(), &"LAP")
 
 
+## otro-nombrete: two friends in one light, the second spotted again and again, have been seen once each.
+func test_who_stays_in_the_light_was_seen_once() -> void:
+	var first := _player(Vector2(21, 19))
+	var second := _player(Vector2(20, 19))
+	_lap_at(5.0)
+	for body: PlayerBody in [first, second, second, first, second] as Array[PlayerBody]:
+		brain.spot(body, &"sight")
+	assert_eq(boat.state_name(), &"ALERT_LOCK")
+	assert_eq(brain._seen, PackedInt64Array([first.get_instance_id(), second.get_instance_id()]))
+	first.global_position = Vector2(-4000, -4000)
+	second.global_position = first.global_position
+	_run(120.0)
+	assert_false(brain.alerting())
+	assert_eq(brain._seen.size(), 0, "the next alert counts again")
+
+
 func test_a_locked_player_is_not_reported_again_by_the_same_boat() -> void:
 	var body := _player(Vector2(21, 19))
 	_lap_at(5.0)

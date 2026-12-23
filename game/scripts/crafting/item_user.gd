@@ -79,6 +79,8 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		Practica.award(actor, DataEnums.Skill.MEDICINE, PracticaTuning.REVIVE)
 	elif medicine:
 		Practica.award(actor, DataEnums.Skill.MEDICINE, PracticaTuning.HEAL)
+	if action.action == ItemUseData.UseAction.EAT:
+		Fechorias.tally(subject, Fechorias.Deed.ATE)
 	if action.spends_use and item.durability > 0:
 		actor.inventory.spend_use(actor.inventory.slots.find(slot))
 	elif action.spends_use:

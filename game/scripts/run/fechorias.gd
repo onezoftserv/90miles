@@ -7,14 +7,18 @@ extends Node
 ## one player offline.
 
 ## In this order on the wire and in a saved run: new ones go last.
-enum Deed { THREW, BONKED, GOT_BONKED, GAVE, RAISED, FISHED, BUILT, HEALED, ROPED, LOST_DRAW, JOKED, POINTED, CLIMBED, BITTEN, READ, WENT_DOWN }
+enum Deed { THREW, BONKED, GOT_BONKED, GAVE, RAISED, FISHED, BUILT, HEALED, ROPED, LOST_DRAW, JOKED, POINTED, CLIMBED, BITTEN, READ, WENT_DOWN, ATE, FELL_IN, SEEN }
 
 const NODE_NAME: StringName = &"Fechorias"
 ## More than any run gets to; what a peer takes from the host is held to it.
 const MOST: int = 9999
 
 var body: PlayerBody = null
-var counts: PackedInt32Array = PackedInt32Array()
+## One count per Deed; a run kept by a version that counted fewer has none of the rest.
+var counts: PackedInt32Array = PackedInt32Array():
+	set(value):
+		counts = value
+		counts.resize(Deed.size())
 var _tells_joiners: bool = false
 
 
@@ -43,13 +47,12 @@ static func tally(player: PlayerBody, deed: Deed) -> void:
 	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED or not player.multiplayer.is_server():
 		return
 	var kept := of(player)
-	kept.counts.resize(Deed.size())
 	kept.counts[deed] = mini(kept.counts[deed] + 1, MOST)
-	kept._tell()
+	kept.tell()
 
 
 func count(deed: Deed) -> int:
-	return counts[deed] if deed < counts.size() else 0
+	return counts[deed]
 
 
 ## A peer that is not the host, from the host (the session checked the sender). Anything malformed is dropped.
@@ -62,11 +65,12 @@ func take(row: PackedInt32Array) -> void:
 	counts = row
 
 
-func _tell() -> void:
+## Host: what they have been up to, to every peer.
+func tell() -> void:
 	var session := CoopSession.of(body)
 	if session == null:
 		return
 	if not _tells_joiners:
 		_tells_joiners = true
-		session.join_state_sent.connect(func(_peer_id: int) -> void: _tell())
+		session.join_state_sent.connect(func(_peer_id: int) -> void: tell())
 	session.tell_fechorias(session.peer_of(body), counts)

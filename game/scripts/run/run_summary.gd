@@ -104,7 +104,7 @@ var flags: Dictionary[StringName, bool] = {}
 ## las-estampas: each player's look when the summary was made, by peer id: {slot, pinta} (the body's
 ## look slot and its Pinta). The ending's picture draws the living players in them; drawing only.
 var looks: Dictionary[int, Dictionary] = {}
-# ese-ya-me-lo-se: the one-liners the host had read when the run began, the last at the end, then this summary's.
+# ese-ya-me-lo-se: the one-liners and nicknames the host had read when the run began, the last at the end, then this summary's.
 var _told: PackedStringArray = []
 
 
@@ -205,14 +205,16 @@ func set_companions(fates: Dictionary[StringName, int]) -> void:
 			companions_lost += 1
 
 
-# los-nombretes: `nickname` on each entry, from what each player got up to.
+# los-nombretes: `nickname` on each entry, from what each player got up to. otro-nombrete: one the host has not read
+# before one they have; `nickname_id` is read with the rest of the summary.
 func _give_nicknames(session: CoopSession, run_seed: int) -> void:
 	var counted: Array[PackedInt32Array] = []
 	for entry: Dictionary in entries:
 		counted.append(Fechorias.of(session.body(entry["peer"])).counts)
-	var given: PackedStringArray = Nombretes.standard().deal(counted, run_seed, session.locale)
+	var given: Array[NombreteData] = Nombretes.standard().deal(counted, run_seed, _told)
 	for index: int in entries.size():
-		entries[index]["nickname"] = given[index]
+		entries[index]["nickname"] = given[index].text(given[index].times_in(counted[index]), session.locale)
+		entries[index]["nickname_id"] = given[index].id
 
 
 # A death: the cause, its label and the line this cause's next player gets.
@@ -241,11 +243,13 @@ func joke(pool: Array[DialogueLineData], start: int) -> DialogueLineData:
 	return line
 
 
-## ese-ya-me-lo-se: the one-liners among `read` (Perfil.read_lines), in its order: what a host tells its run.
+## ese-ya-me-lo-se: the one-liners and nicknames among `read` (Perfil.read_lines), in its order: what a host tells
+## its run.
 static func jokes_in(read: PackedStringArray, catalog: ContentCatalog) -> PackedStringArray:
 	var jokes := PackedStringArray()
 	for id: StringName in [DeathLines.CONTENT_ID, DeathLines.SURVIVOR_ID] as Array[StringName]:
 		jokes.append_array(DeathLines.from_catalog(catalog, id).line_ids())
+	jokes.append_array(Nombretes.standard().ids())
 	return PackedStringArray(Array(read).filter(func(id: String) -> bool: return jokes.has(id)))
 
 
@@ -253,7 +257,7 @@ static func jokes_in(read: PackedStringArray, catalog: ContentCatalog) -> Packed
 ## it: `read` holds the ids of the lines their profile read (the last at the end), and `ended_before` how the run
 ## before this one ended for them, as the log says it. `sent_back`: a cutter took them home, so whoever is alive did
 ## not arrive, and their row says no line. Returns the ids of all this summary says: every row's one-liner
-## (ese-ya-me-lo-se) and the tips.
+## (ese-ya-me-lo-se) and nickname (otro-nombrete), and the tips.
 func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, catalog: ContentCatalog, locale: String = Habla.locale, sent_back: bool = false) -> PackedStringArray:
 	var said := PackedStringArray()
 	var tips: Dictionary[StringName, DialogueLineData] = {}
@@ -262,6 +266,9 @@ func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, cat
 		var joke_id := String(entry.get("line_id", &""))
 		if not joke_id.is_empty() and (dead or not sent_back):
 			said.append(joke_id)
+		var nickname_id := String(entry.get("nickname_id", &""))
+		if not nickname_id.is_empty():
+			said.append(nickname_id)
 		if peer_id == 0 or not dead:
 			continue
 		if entry["peer"] == peer_id and not ended_before.is_empty() and ended_before == entry["cause_label"]:

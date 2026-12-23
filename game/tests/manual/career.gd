@@ -56,6 +56,7 @@ func _main() -> void:
 			continue
 		summary.clock = shell.clock
 		summary.shown_at_s = -10.0
+		_say_deeds(run + 1, shell.session)
 		await _read_summary(run + 1, summary)
 		_say_profile(run + 1, Perfil.load_from(profile_path))
 	AudioManager.stop_loops()
@@ -118,6 +119,18 @@ func _spend(run: int, page: RecuerdosScreen) -> void:
 		if not page.perfil.chosen().has(StringName(id)):
 			page.toggle(StringName(id))
 			print("CAREER run %d brings %s" % [run, id])
+
+
+# los-nombretes: how many of each deed the player did, for the marks in nombretes.tres.
+func _say_deeds(run: int, session: CoopSession) -> void:
+	var kept := Fechorias.of(session.body(CoopSession.HOST_ID) if session != null else null)
+	if kept == null:
+		return
+	var said := PackedStringArray()
+	for deed: String in Fechorias.Deed:
+		if kept.count(Fechorias.Deed[deed]) > 0:
+			said.append("%s=%d" % [deed, kept.count(Fechorias.Deed[deed])])
+	print("CAREER run %d deeds %s" % [run, " ".join(said)])
 
 
 func _say_profile(run: int, perfil: Perfil) -> void:

@@ -1071,6 +1071,7 @@ func throw_in(peer: int) -> void:
 	body.meters.spend_energy(tuning.fall_in_energy / Practica.sea_factor(body))
 	# lo-que-se-lleva-el-mar: what they held goes into the water with them.
 	overboard.fell_in(self, peer)
+	Fechorias.tally(body, Fechorias.Deed.FELL_IN)
 
 
 func tie(peer: int) -> void:

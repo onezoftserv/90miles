@@ -217,6 +217,8 @@ func _hidden_near(world: CreatureWorld, cell: Vector2i) -> PlayerBody:
 # --- chasing and capturing ------------------------------------------------------------------------
 
 func _chase(creature: Creature, body: PlayerBody) -> void:
+	if squad != null:
+		squad.note_seen(body)
 	if squad != null and squad.plan != null:
 		squad.plan.drop_point(index)
 	_forget_tracks()

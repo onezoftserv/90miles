@@ -4,6 +4,8 @@ extends GutTest
 ## test_ese_ya_me_lo_se.gd.
 
 const RUNS: int = 4
+## Two players who do nothing much go through the six nicknames for that in three runs.
+const NEW_NICKNAMES_RUNS: int = 3
 const SYNC_S: float = 10.0
 
 var shells: ShellHarness
@@ -40,6 +42,14 @@ func _jokes(made: RunSummary) -> PackedStringArray:
 	return ids
 
 
+# otro-nombrete: every nickname of `made`, in the order shown.
+func _nicknames(made: RunSummary) -> PackedStringArray:
+	var ids := PackedStringArray()
+	for entry: Dictionary in made.entries:
+		ids.append(String(entry["nickname_id"]))
+	return ids
+
+
 func _perfil(shell: GameShell) -> Perfil:
 	return Perfil.load_from(Perfil.path_beside(shell.settings_path))
 
@@ -66,6 +76,11 @@ func test_an_evening_says_no_joke_twice() -> void:
 		for id: String in jokes:
 			assert_false(said.has(id), "run %d says %s again" % [run + 1, id])
 		said.append_array(jokes)
+		var names: PackedStringArray = _nicknames(_summary_of(host))
+		assert_eq(_nicknames(_summary_of(papo)), names, "and the same nicknames")
+		for id: String in names:
+			assert_false(run < NEW_NICKNAMES_RUNS and said.has(id), "run %d calls somebody %s again" % [run + 1, id])
+		said.append_array(names)
 		if run == RUNS - 1:
 			break
 		_press(host)
