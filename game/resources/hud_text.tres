@@ -613,6 +613,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"raft_loosened": PackedStringArray("Con el arribo se aflojaron las amarras: %d menos a la balsa. Se remienda con soga y un palo.", "The landing worked the lashings loose: %d off the raft. A rope and driftwood mend it."),
 &"raft_named": PackedStringArray("¡Quedó la balsa! Ahí lo dice, a brocha gorda: %s.", "The raft is ready! Painted big on her side: %s."),
 &"raft_salvaged": PackedStringArray("La balsa se desarmó al llegar. Lo que quedó 'tá ahí pa' armarla otra vez.", "The raft came apart as it landed. What's left is there to build it again."),
+&"dive_how": PackedStringArray("Aquí abajo hay algo. Mantén [%s] y aguanta abajo.", "There's something down there. Hold [%s] and stay under."),
+&"dive_short": PackedStringArray("Subiste antes de tiempo. Mantén [%s] hasta que ceda.", "You came up too soon. Hold [%s] until it gives."),
 &"hole_dive": PackedStringArray("Un tirón más a lo que hay en el fondo (%d/%d).", "One more pull at what's down there (%d/%d)."),
 &"hole_dive.hoyo_azul": PackedStringArray("Un tirón más al motor de Chicho (%d/%d).", "One more pull at Chicho's motor (%d/%d)."),
 &"hole_dive.casco_carguero": PackedStringArray("Un tirón más al motor (%d/%d). El hierro suena, y afuera alguien lo oye.", "One more pull at the motor (%d/%d). The iron rings, and someone out there hears it."),
