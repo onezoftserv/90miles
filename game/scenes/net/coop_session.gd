@@ -232,6 +232,8 @@ const MAX_ISLAND_INDEX: int = 8
 ## lo-que-se-perdio: the most islands in a `history` entry, each counted once: every stop and detour
 ## several times over.
 const MAX_HISTORY: int = 32
+## primero-el-remiendo: the most kinds of thing one press may be told to have put in a build.
+const MAX_FED_IDS: int = 32
 ## The longest island text a client accepts from the host: 128 rows of 128 cells and the legend.
 const MAX_ISLAND_TEXT: int = 65536
 
@@ -2003,7 +2005,7 @@ func deposit_for(peer: int, site_path: NodePath) -> bool:
 		return false
 	if site.interactable.distance_from(player.global_position) > PlayerBody.HOLD_REACH_PX:
 		return false
-	site.deposit(player)
+	site.feed(player)
 	return player.crafter.start_work(site)
 
 
@@ -2931,6 +2933,7 @@ func _spawn_player(data: Variant) -> Node:
 	new_body.fell.connect(_on_body_fell.bind(new_body))
 	new_body.robbed.connect(_on_body_robbed.bind(new_body))
 	new_body.fished.connect(_on_body_fished.bind(new_body))
+	new_body.fed_site.connect(_on_body_fed_site.bind(new_body))
 	new_body.keepsake_acted.connect(_on_keepsake_acted.bind(new_body))
 	return new_body
 
@@ -3084,6 +3087,34 @@ func receive_fished(line_key: StringName) -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null and HandWork.CATCH_LINES.has(line_key):
 		own.fished.emit(line_key)
+
+
+# primero-el-remiendo, host: a client's press put things in a build, or had nothing for it: that client alone is
+# told which, as two rows of ids and counts.
+func _on_body_fed_site(units: Dictionary[StringName, int], builder: PlayerBody) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id: int = peer_of(builder)
+	if peer_id != multiplayer.get_unique_id() and multiplayer.get_peers().has(peer_id):
+		var ids := PackedStringArray()
+		var counts := PackedInt32Array()
+		for id: StringName in units:
+			ids.append(String(id))
+			counts.append(units[id])
+		receive_fed_site.rpc_id(peer_id, ids, counts)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_fed_site(ids: PackedStringArray, counts: PackedInt32Array) -> void:
+	var own: PlayerBody = body(multiplayer.get_unique_id())
+	if multiplayer.get_remote_sender_id() != HOST_ID or own == null or ids.size() != counts.size() or ids.size() > MAX_FED_IDS:
+		return
+	var units: Dictionary[StringName, int] = {}
+	for i: int in ids.size():
+		if counts[i] < 1 or not GameState.content.has_entry(&"items", StringName(ids[i])):
+			return
+		units[StringName(ids[i])] = counts[i]
+	own.fed_site.emit(units)
 
 
 # la-caridad-te-levanto, host: a client's medal stood them up: that client alone is told.

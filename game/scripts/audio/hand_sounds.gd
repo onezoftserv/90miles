@@ -5,7 +5,8 @@ extends Node
 ## - Holds that throw no chips (WorkFx plays the ones that do): as they start, while they last and as they are
 ##   done (HandSoundTuning.holds, by the prompt's id). A teammate's is read off the row the host sends (WorkShown).
 ## - This peer's own player eating, drinking, bandaging (by the action of what they use), fishing from the shore,
-##   setting things down, breaking a tool, losing a hat, and pressing for what will not fit in the bag.
+##   setting things down (materials in a build too), breaking a tool, losing a hat, and pressing for what will not fit
+##   in the bag.
 ## - a-su-tiempo: anybody's float as it dips and as the line leaves the water, when it is drawn (FishingLook).
 ## - Anybody going under and coming up for air, lying down to sleep, or lifting, dragging and dropping a heavy find.
 ## - al-lado: anybody getting up again, a body dragged over the ground, a fish that reaches a friend's hands, and this
@@ -372,11 +373,14 @@ func _follow_body() -> void:
 		return
 	if is_instance_valid(_body) and _body.fished.is_connected(_on_fished):
 		_body.fished.disconnect(_on_fished)
+	if is_instance_valid(_body) and _body.fed_site.is_connected(_on_fed_site):
+		_body.fed_site.disconnect(_on_fed_site)
 	_body = body
 	_slots.clear()
 	_fish = -1
 	if is_instance_valid(_body):
 		_body.fished.connect(_on_fished)
+		_body.fed_site.connect(_on_fed_site)
 
 
 func _step_bag() -> void:
@@ -461,6 +465,13 @@ func _on_set_down(_slot: int) -> void:
 	_left_hand_s = _now_s
 	# bota-algo: at sea it falls in the water, which SeaSigns plays for everybody.
 	if not strip.at_sea():
+		out.play(tuning.set_down_id)
+
+
+# primero-el-remiendo: materials going in a build are set down like anything else that leaves the bag.
+func _on_fed_site(units: Dictionary[StringName, int]) -> void:
+	if not units.is_empty():
+		_left_hand_s = _now_s
 		out.play(tuning.set_down_id)
 
 

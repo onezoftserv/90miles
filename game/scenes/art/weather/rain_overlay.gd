@@ -186,7 +186,7 @@ static func splash_offset(slot: int, index: int) -> Vector2i:
 static func lands_on(query: TerrainQuery, cell: Vector2i) -> Lands:
 	if query == null:
 		return Lands.GROUND
-	if query.is_roofed(cell):
+	if query.is_indoors(cell):
 		return Lands.ROOF
 	return Lands.WATER if TerrainQuery.is_water(query.terrain_at(cell)) else Lands.GROUND
 

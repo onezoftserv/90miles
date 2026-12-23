@@ -158,6 +158,8 @@ var _return_again: bool = false
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
 var _thieves_told: Dictionary[StringName, bool] = {}
+# primero-el-remiendo: the line that said what the last press put in a build.
+var _put_in_said: String = ""
 var _local_body: PlayerBody = null
 var _screen_fade: ScreenFade = null
 var _text: HudText = HudText.load_default()
@@ -794,9 +796,15 @@ func shout_spare_rects() -> Array[Rect2]:
 	return rects
 
 
-# dicho-a-tiempo: the notice row says that this work wants the button held.
+# dicho-a-tiempo: the notice row says that this work wants the button held. primero-el-remiendo: after what the
+# same tap put in, when it did.
 func _say_hold() -> void:
-	notice.show_line(prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session)))
+	var after: bool = not _put_in_said.is_empty() and notice.shown_text() == _put_in_said
+	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
+
+
+func _hold_line() -> String:
+	return prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session))
 
 
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
@@ -1435,6 +1443,8 @@ func _bind_local(player: PlayerBody) -> void:
 		player.robbed.connect(_on_robbed)
 	if not player.fished.is_connected(_on_fished):
 		player.fished.connect(_on_fished)
+	if not player.fed_site.is_connected(_on_fed_site):
+		player.fed_site.connect(_on_fed_site)
 	if not player.meters.free_revive_used.is_connected(_on_free_revive_used):
 		player.meters.free_revive_used.connect(_on_free_revive_used)
 	if not player.keepsake_acted.is_connected(_on_keepsake_acted):
@@ -1472,6 +1482,23 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 func _on_fished(line_key: StringName) -> void:
 	if is_instance_valid(session):
 		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
+
+
+# primero-el-remiendo: the local player's press put things in a build or a raft's job, or had nothing for it.
+func _on_fed_site(units: Dictionary[StringName, int]) -> void:
+	if not is_instance_valid(session):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	if units.is_empty():
+		AudioManager.play_sfx(InventoryStrip.REFUSE_SOUND)
+		notice.show_line(_text.refusal(&"nothing_for_it", locale))
+		return
+	# On a client the host's word may come after the tap was already answered.
+	var tapped: bool = notice.shown_text() == _hold_line()
+	_put_in_said = PutInLine.text(units, _text, locale)
+	notice.show_line(_put_in_said)
+	if tapped:
+		_say_hold()
 
 
 # la-caridad-te-levanto: the medal stood the local player up, and it will not again this run.

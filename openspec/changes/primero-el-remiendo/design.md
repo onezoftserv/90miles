@@ -1,0 +1,23 @@
+## Reference games
+
+- **Don't Starve Together** (wiki: "Boat", "Boat Patch", "Leak", "Crafting"; `docs/REFERENCE_DST.md`, "Boat health and leaks", "Patches" and "Crafting menu"): a boat is patched from wherever the player stands on it, and the one action that uses the patch puts the material in. Borrowed: the raft's work answers along the whole raft, and choosing the job brings its materials. Its crafting menu tells what can be made now from what cannot. Borrowed: the dimmed rows, the same as our workbench's. Its action button takes the nearest thing that offers something, already ours (`cada-cosa-a-mano`). Rejected: the leak that drains by itself, which is the crossing's business. The wiki could not be opened while this was written: the patches and the menu are from our notes, that a patch goes on from any spot aboard is from memory.
+- **Shattered Pixel Dungeon, Brogue CE, DCSS**: the `reference/` clones are not in this checkout, so nothing was read there and nothing is borrowed. None of them has a vessel that is mended in place; the nearest question, several things under one key, is answered in `cada-cosa-a-mano`'s design.
+
+## Decisions
+
+- **The launch refuses the player, the work is not raised.** A higher priority for the work would take the button from a palm or a balsero beside the raft. Instead the launch steps aside (`usable_by`) for whoever the raft has work for, and the work then counts the launch's own spot as its own. What the launch won, the work wins, and nothing else changes hands. `RaftPoint` holds the rule once, for the prompt and for the host's press.
+- **The picture is the measure.** The raft was within reach of a line on her own row, 48 px long. Since `la-balsa-de-verdad` she is drawn six tiles long and three deep, up the beach from her cell and on some shores two rows south of it, so half the deck answered nobody. Her work and her site are now measured from the cells she is drawn over (`RaftBed.distance_to`). What stands on or beside her still wins at its own spot. The manual's pages and stand wait behind every other thing, so they are laid out of her reach instead.
+- **Per player.** "Can take it further" reads that player's bag, their strength and the heavy finds by the raft. Two players at one raft can have two different buttons, and the prompt always says which.
+- **A job with everything in holds the button** until it is worked, 20 s at most. A beginner who has paid for a mend wants the mend. The line "El arreglo a medias se pierde." is then only for somebody with no strength left for a job that takes strength.
+- **Only the raft's jobs take the choice as a press.** A site laid from the workbench lies a step away and its first press teaches where it is.
+- **The whole list of names.** "Pusiste: Cámara x1" uses the same words and the same "x1" as the "Falta:" line it answers. Too long for the row, it falls back to the objective row's short names, then to "y 2 más". The order is the recipe's.
+- **The host says it.** The line comes from what the host moved, not from a guess of the client's, so it is never wrong. The message goes to one peer, as a catch does (`fished`).
+- **"Mantén [E] apretá." waits its turn.** A tap that puts materials in and starts held work has two things to say. What went in comes first, the hint after it.
+- **Dimmed is not refused, while she can sail.** A raft row dimmed only for its materials can still be chosen, because the job then lies there and says what to bring, and a launch takes it off again. Under 30 there is no launch: a toldo laid with an empty bag kept the mend out for good, and every press fed the mend's wood to it. There only the plain mend can be laid for nothing; any other job needs all its materials at hand, and the storm that leaves a raft under 30 takes an unfinished one off her. Rejected: swapping the laid job from the list, which needs a second button on the same spot. A row the raft itself refuses still says why and sends nothing. The workbench keeps refusing: nothing is laid there.
+- **A whole raft's "Remiendo"** stays dimmed with its reason, "La balsa está entera."
+- **The refusal says what to do.** "primero el remiendo" is added to the line, because the prompt over it is now the way to do it.
+- **Left alone.** A raft that can sail still reads "Arreglar la balsa" away from its own cell and "Zarpar" at it, and the arrow post by the raft keeps the press of whoever stands at it.
+
+## Solo
+
+One player, offline, does all of it: nothing asks for a second pair of hands, a mend's wood and rope are on every island, and a raft under 30 can always be mended, whatever was chosen on her before. The tests of the change are one player's, with four more for a host and clients.

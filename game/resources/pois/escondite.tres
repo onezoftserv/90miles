@@ -35,6 +35,7 @@ placement = 3
 min_distance_tiles = 12
 anchor_terrain = Array[int]([5])
 stands = true
+inside = Array[Rect2i]([Rect2i(-2, -1, 5, 2)])
 placed_last = true
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_can"), SubResource("Resource_jug")])
 features = Array[int]([3, 4])

@@ -100,6 +100,11 @@ var news: NewsKeeper
 var sea_talk: SeaTalkKeeper
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
+# Host (con-quien-hablas): NPC id -> the cell nearest their place, where they stand unless a palm hides it or
+# something there takes the button: what the island's dice go by (`cells_drawn`).
+var _drawn: Dictionary[StringName, Vector2i] = {}
+# Host (con-quien-hablas): the cells the found pages of the island the host is on lie on (`pages_here`).
+var _pages: Array[Vector2i] = []
 # Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
 # the island it was granted on, so that island loading anew grants it again where he stands again.
 var _granted: Dictionary[StringName, Dictionary] = {}
@@ -204,6 +209,48 @@ func cells_taken() -> Array[Vector2i]:
 	return cells
 
 
+## Host (con-quien-hablas, npcs-dialogue "Whoever talks is seen"): the cell nearest each NPC's place, whether
+## or not they stepped aside from it to be seen. What is laid by dice, or round them (the locked box, the
+## slogans, a favour's things, the pages, the boatman's parts), is drawn by these, so nothing of an island moved
+## when its people did; and then, on its own, off the cells they do stand on.
+func cells_drawn() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.assign(_drawn.values())
+	return cells
+
+
+## Host (con-quien-hablas): the cell nearest NPC `id`'s place (`cells_drawn`), or NpcPlacement.NO_CELL.
+func cell_drawn(id: StringName) -> Vector2i:
+	return _drawn.get(id, NpcPlacement.NO_CELL)
+
+
+## Host (con-quien-hablas): the cells of what stands on the island for good and answers the button: its own
+## (NpcPlacement.fixed_things), the arrow post, the set pieces, the manual and the place of Ánimo. Nobody is
+## stood right beside one while there is room elsewhere.
+func things_here() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = NpcPlacement.fixed_things(travel.island.built)
+	var post: Vector2i = RumboKeeper.cell_on(travel)
+	if post != RumboKeeper.NO_CELL:
+		cells.append(post)
+	for node: Node in session.get_children():
+		if node is SetPieceSite and not node.is_queued_for_deletion():
+			cells.append((node as SetPieceSite).cell)
+	var manual := ManualPuzzle.of(session)
+	if manual != null:
+		cells.append_array(manual.cells_taken())
+	var places := AnimoPlaces.of(session)
+	if places != null:
+		cells.append_array(places.cells_taken())
+	return cells
+
+
+## Host (con-quien-hablas): where the found pages lie, or would lie if they came up, on the island the host is
+## on (FoundPages.cells_by): no mate and no pile is stood on one, nor anybody right beside it while there is
+## room elsewhere.
+func pages_here() -> Array[Vector2i]:
+	return _pages.duplicate()
+
+
 ## Host (los-de-la-duna, npcs-dialogue "Out of the hurricane's sea"): the ground the hurricane's sea will
 ## take on the island the host is on, as the tide keeps it: nobody camps there. Empty on any other island.
 func sea_takes() -> Array[Vector2i]:
@@ -276,6 +323,7 @@ func grant_route(route_id: StringName, npc_id: StringName, near: Vector2i) -> bo
 func withdraw(id: StringName) -> void:
 	_placements.erase(id)
 	_cells.erase(id)
+	_drawn.erase(id)
 	var body := body_of(id)
 	if body != null:
 		session.remove_child(body)
@@ -358,6 +406,8 @@ func _place_all() -> void:
 	# variant leaves out stands nowhere on it, whatever their rules say (Caridad on the dark lighthouse).
 	var absent: Array[StringName] = ChainVariants.absent_npc_ids(travel.island.layout)
 	_cells.clear()
+	_drawn.clear()
+	_pages.clear()
 	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
 	var offered: Array[StringName] = []
 	if routes != null:
@@ -367,6 +417,15 @@ func _place_all() -> void:
 	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
 	var closed: Array[Vector2i] = sea_takes()
 	closed.append_array(finds_take())
+	# Two NPCs of one island never share a cell: the second takes the next nearest. los-rumbos: nor does an NPC
+	# stand on the arrow post's cell.
+	var post: Vector2i = RumboKeeper.cell_on(travel)
+	if post != RumboKeeper.NO_CELL:
+		closed.append(post)
+	var pois: Array[Dictionary] = _pois(island_id, index)
+	var ground: Array[Vector2i] = NpcPlacement.standing_ground(travel.island.built)
+	var rules: Dictionary[StringName, NpcSpawnRuleData] = {}
+	var anchors: Dictionary[StringName, Vector2i] = {}
 	for id: StringName in _in_turn(island_id, index, offered):
 		if absent.has(id):
 			continue
@@ -388,7 +447,7 @@ func _place_all() -> void:
 		if CompanionLot.counts(npc) and not _stood_on.has(id) and _companions_stood() >= CompanionLot.MAX_PER_RUN:
 			continue
 		# papo: a rule that names a route stands the NPC beside its carrier (the wreck's launch).
-		var anchor: Vector2i = NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id)
+		var anchor: Vector2i = NpcPlacement.anchor_of(pois, rule.poi_id)
 		if not rule.route_id.is_empty():
 			var sighting := routes.sightings.get(rule.route_id) as RouteSighting
 			if not is_instance_valid(sighting):
@@ -401,25 +460,25 @@ func _place_all() -> void:
 		if rule.stand_by_palm and not travel.island.built.palms.is_empty():
 			var palms: Array[Vector2i] = travel.island.built.palms
 			anchor = palms[posmod(rule.palm, palms.size())]
-		# Two NPCs of one island never share a cell: the second takes the next nearest. los-rumbos: nor
-		# does an NPC stand on the arrow post's cell.
-		var occupied: Array[Vector2i] = cells_taken()
-		var post: Vector2i = RumboKeeper.cell_on(travel)
-		if post != RumboKeeper.NO_CELL:
-			occupied.append(post)
-		occupied.append_array(closed)
-		# cada-cosa-a-mano: nor where the button is wanted for something else, unless there is nowhere else.
-		var kept: Array[Vector2i] = occupied + ways_take(rule.route_id)
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, kept, rule.stand_terrains, cells_taken(), rule.apart_tiles)
-		if cell == NpcPlacement.NO_CELL:
-			cell = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains, cells_taken(), rule.apart_tiles)
+		var cell: Vector2i = _cell_by(rule, anchor, closed, cells_drawn(), ground)
 		if cell == NpcPlacement.NO_CELL:
 			continue
-		_cells[id] = cell
+		_drawn[id] = cell
+		rules[id] = rule
+		anchors[id] = anchor
 		var stood: Array = _stood_on.get(id, [])
 		if not stood.has(index):
 			stood.append(index)
 		_stood_on[id] = stood
+	# con-quien-hablas: everybody has a place; now each steps aside from it who would not be seen there, or
+	# would share the button with a thing that stays, the pages that will lie by the places among them.
+	_pages = FoundPages.cells_by(travel.island.built, pois, cells_drawn(), travel.run_seed(), index, ChainVariants.variant_id(travel.island.layout), ground)
+	var shun: Dictionary[Vector2i, NpcPlacement.InView] = NpcPlacement.shunned(travel.island.built, things_here() + _pages)
+	for id: StringName in rules:
+		var cell: Vector2i = _cell_by(rules[id], anchors[id], closed, cells_taken(), ground, shun)
+		if cell == NpcPlacement.NO_CELL:
+			cell = _drawn[id]
+		_cells[id] = cell
 		place.rpc(String(id), index, IslandLayout.cell_center(cell), talk_of(id).quest_done, travel.history.current_id())
 		for role: NpcRole in roles:
 			role.npc_placed(id, index, cell)
@@ -428,6 +487,19 @@ func _place_all() -> void:
 			var grant_of: Dictionary = _granted[route_id]
 			if grant_of["npc"] == id and grant_of["index"] == index and routes != null:
 				routes.grant(route_id, id, cell)
+
+
+# Host: the cell an NPC stands on by `rule` beside `anchor`, off `closed` and off the cells `people` stand on.
+# cada-cosa-a-mano: nor where the button is wanted for something else, unless there is nowhere else.
+# con-quien-hablas: `ground`, the island's `NpcPlacement.standing_ground`; `shun`, the cells that are poor to
+# talk on, when they count.
+func _cell_by(rule: NpcSpawnRuleData, anchor: Vector2i, closed: Array[Vector2i], people: Array[Vector2i], ground: Array[Vector2i], shun: Dictionary[Vector2i, NpcPlacement.InView] = {}) -> Vector2i:
+	var occupied: Array[Vector2i] = people + closed
+	var kept: Array[Vector2i] = occupied + ways_take(rule.route_id)
+	var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, kept, rule.stand_terrains, people, rule.apart_tiles, shun, ground)
+	if cell == NpcPlacement.NO_CELL:
+		cell = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains, people, rule.apart_tiles, shun, ground)
+	return cell
 
 
 # Host: every NPC's id in the order they are stood: by id, and those who keep apart from the rest
