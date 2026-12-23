@@ -447,6 +447,7 @@ func test_an_untied_raft_is_smashed_and_the_still_is_taken() -> void:
 	var still := shell.session.spawn_structure(still_recipe, IslandLayout.cell_center(ground))
 	assert_not_null(still, "a solar still")
 	var before: Dictionary[StringName, int] = _lying(shell, [&"driftwood", &"rope"] as Array[StringName])
+	await wait_process_frames(2)
 	_turn(shell, WARNING_S + 1.0)
 	assert_true(HurricaneKeeper.of(shell.session).is_blowing())
 	assert_true(_gone(still), "the still goes with the storm")
@@ -459,6 +460,22 @@ func test_an_untied_raft_is_smashed_and_the_still_is_taken() -> void:
 	var after: Dictionary[StringName, int] = _lying(shell, [&"driftwood", &"rope"] as Array[StringName])
 	assert_eq(after[&"driftwood"] - before[&"driftwood"], 2, "two planks of it lie about")
 	assert_eq(after[&"rope"] - before[&"rope"], 1, "and a rope")
+	assert_eq(_told_after(shell), PackedStringArray([
+		"El ciclón se llevó la balsa: no 'taba amarrá. Lo que quedó 'tá regao por la orilla.",
+		"El ciclón arrancó lo que tenías puesto pa' sacar agua."]), "and the lone player reads both, one after the other")
+
+
+# lo-que-se-llevo-el-ciclon: what the lone player reads of what the storm took, once it has come in.
+func _told_after(shell: GameShell) -> PackedStringArray:
+	var told: PackedStringArray = []
+	var hud: RunHud = shell.hud
+	hud.storm_toll.step(StormToll.SETTLE_S, shell.session, 1)
+	while not hud.storm_toll.due.is_empty():
+		hud.notice.clear()
+		assert_true(hud.storm_toll.say(hud.notice, HudText.load_default(), "es"))
+		told.append(hud.notice.shown_text())
+		assert_false(hud.storm_toll.say(hud.notice, HudText.load_default(), "es"), "the next waits for the row")
+	return told
 
 
 func test_a_tied_raft_holds_and_loses_a_quarter() -> void:
@@ -472,15 +489,21 @@ func test_a_tied_raft_holds_and_loses_a_quarter() -> void:
 		return
 	var body := shell.session.body(1)
 	var tie := GameState.content.get_entry(&"recipes", &"raft_amarrar") as RecipeData
+	raft.integrity = 60.0
+	shell.hud.craft_list.open_raft(raft)
+	assert_eq(shell.hud.craft_list._recipes[shell.hud.craft_list.highlighted], tie, "the list opens on what the goal asks for, before the mend")
+	shell.hud.craft_list.close()
 	assert_true(_tie(shell, raft), "the lone player ties the raft down while it is warned")
 	assert_eq(body.inventory.count_id(&"rope"), 0, "two ropes spent")
 	assert_false(raft.open_job_for(body, tie), "tied once")
 	var before: float = raft.integrity
+	await wait_process_frames(2)
 	_turn(shell, WARNING_S + 1.0)
 	assert_false(_gone(raft), "the tied raft stands")
 	assert_true(raft.tied)
 	assert_almost_eq(raft.integrity, maxf(before - 25.0, 5.0), 0.01, "25 off")
 	assert_eq(shell.island.smashed_count, 0)
+	assert_eq(_told_after(shell), PackedStringArray(["El ciclón le quitó 25 a la balsa. Amarrá, aguantó."]))
 	for i: int in 4:
 		raft.storm_damage(25.0, 5.0)
 	assert_almost_eq(raft.integrity, 5.0, 0.01, "never below 5")
