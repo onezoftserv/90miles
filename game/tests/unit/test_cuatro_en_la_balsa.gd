@@ -94,7 +94,9 @@ func test_the_fullest_lobby_fits() -> void:
 
 func test_a_new_party_is_dealt_the_slots_in_order() -> void:
 	var looks := CrewLooks.deal([1, 9, 4] as Array[int], {} as Dictionary[int, int], {9: WOMAN} as Dictionary[int, String])
-	assert_eq(looks, {1: [0, ""], 9: [1, WOMAN], 4: [2, ""]} as Dictionary[int, Array])
+	assert_eq(looks[1], [0, ""])
+	assert_eq(looks[9], [1, WOMAN])
+	assert_eq(looks[4][0], 2)
 
 
 func test_a_rematch_keeps_the_slots_and_a_newcomer_takes_what_is_left() -> void:

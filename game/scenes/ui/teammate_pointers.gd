@@ -6,7 +6,7 @@ extends Control
 ## the same two kit icons, tinted green. A downed teammate's arrow is red, blinks (steady with
 ## reduce flashes on) and carries their name beside it. por-donde-anda: with two or more teammates to
 ## find, every pointer says whose it is, in the colour of its square in the crew list: the start of the name, or its first
-## letter where that has no room. A pointer never covers a HUD window, the
+## letter where that has no room, never the same for two of them (ShortNames). A pointer never covers a HUD window, the
 ## raft-site arrow or another pointer: it steps along the frame's edge until it is clear, and stays
 ## away where no step is. All of them go while the local player is at sea or a screen, the crafting
 ## list or a sign note is up. Alone there is no teammate and nothing is drawn (no companion NPC
@@ -19,8 +19,6 @@ const FONT_SIZE: int = 8
 const NAME_HEIGHT: float = 10.0
 ## What an accent takes over a capital, for a name that stands under its arrow.
 const ACCENT_PX: float = 2.0
-## Words that a name cut short does not end in.
-const HANGING: PackedStringArray = ["de", "del", "la", "las", "los", "el", "y", "of", "the"]
 
 ## The two 9×9 kit arrows (set in run_hud.tscn): straight pointing east, diagonal pointing north-east.
 @export var straight: Texture2D = null
@@ -91,6 +89,8 @@ func tick(delta: float = 0.0) -> void:
 		var blocked: Array[Rect2] = []
 		blocked.assign(avoid.call())
 		var party: Array[int] = targets()
+		var named: PackedStringArray = PackedStringArray(party.map(func(peer_id: int) -> String: return session.player_name(peer_id)))
+		var downed_names: PackedStringArray = ShortNames.starts_of(named, tuning.name_glyphs)
 		for peer_id: int in party:
 			var player := session.body(peer_id)
 			var point: Vector2 = to_hud.call(player.get_global_transform_with_canvas().origin)
@@ -111,7 +111,7 @@ func tick(delta: float = 0.0) -> void:
 			mark.emphasised = mark.downed and _emphasis.has(peer_id)
 			blocked.append(rect)
 			if mark.downed:
-				mark.player_name = session.player_name(peer_id).left(tuning.name_glyphs)
+				mark.player_name = downed_names[party.find(peer_id)]
 				mark.ink = tuning.downed_name_color
 				var beside: Rect2 = name_place(rect, mark.direction(), name_width(mark.player_name), tuning.name_gap_px)
 				if not _touches(beside, blocked):
@@ -120,7 +120,7 @@ func tick(delta: float = 0.0) -> void:
 			marks.append(mark)
 		# After every arrow has its place, so a name never pushes one away.
 		if party.size() >= 2:
-			_name_the_standing(marks, blocked)
+			_name_the_standing(marks, blocked, party, named)
 	var any_downed: bool = false
 	for mark: Mark in marks:
 		any_downed = any_downed or mark.downed
@@ -139,38 +139,26 @@ func tick(delta: float = 0.0) -> void:
 # por-donde-anda: whose arrow each is, for the teammates on their feet: the start of the name, or its first
 # letter where that touches something, or nothing. con-nombre-y-apellido: friends who go the same way have their
 # first letters, each under its own arrow, or one's name reads as the name of all.
-func _name_the_standing(marks: Array[Mark], blocked: Array[Rect2]) -> void:
+func _name_the_standing(marks: Array[Mark], blocked: Array[Rect2], party: Array[int], named: PackedStringArray) -> void:
+	var starts: PackedStringArray = ShortNames.starts_of(named, tuning.standing_glyphs)
+	var letters: PackedStringArray = ShortNames.letters_of(named)
 	var names: Dictionary[Mark, String] = {}
 	var places: Dictionary[Mark, Rect2] = {}
 	for mark: Mark in marks:
 		if not mark.downed:
-			names[mark] = start_of(session.player_name(mark.peer_id), tuning.standing_glyphs)
+			names[mark] = starts[party.find(mark.peer_id)]
 			places[mark] = _beside(mark, names[mark])
 	for mark: Mark in names:
-		mark.ink = TeammateBlock.chip_color(session.body(mark.peer_id).look_slot).lerp(Color.WHITE, tuning.name_lighten)
+		mark.ink = TeammateBlock.ink_of(session.body(mark.peer_id).look_slot)
 		var together: bool = names.keys().any(func(other: Mark) -> bool:
 			return other != mark and (places[mark].intersects(places[other]) or places[mark].intersects(other.rect) or places[other].intersects(mark.rect)))
-		for text: String in ([] if together else [names[mark]]) + [names[mark].left(1)]:
+		for text: String in ([] if together else [names[mark]]) + [letters[party.find(mark.peer_id)]]:
 			var beside: Rect2 = _beside(mark, text)
 			if not text.is_empty() and not _touches(beside, blocked):
 				mark.player_name = text
 				mark.name_rect = beside
 				blocked.append(beside)
 				break
-
-
-## con-ojos-frescos: the start of `whole`, `glyphs` letters at most: its first words, with no "de" or "la" left
-## hanging ("Ñico de los Palotes" is "Ñico"), or the start of a first word that is longer.
-static func start_of(whole: String, glyphs: int) -> String:
-	var kept: String = whole.strip_edges()
-	if kept.length() <= glyphs:
-		return kept
-	var words: PackedStringArray = kept.left(glyphs + 1).split(" ")
-	# The last one is cut, or what is after the last whole one: nothing.
-	words.remove_at(words.size() - 1)
-	while words.size() > 1 and HANGING.has(words[-1].to_lower()):
-		words.remove_at(words.size() - 1)
-	return kept.left(glyphs) if words.is_empty() else " ".join(words)
 
 
 func _beside(mark: Mark, text: String) -> Rect2:

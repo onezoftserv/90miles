@@ -1090,6 +1090,10 @@ func refresh() -> void:
 	for peer_id: int in session.peer_ids():
 		if peer_id != local_peer:
 			others.append(peer_id)
+	# cual-es-cual: by the place each has in the party, the same on every screen and in every trip.
+	others.sort_custom(func(a: int, b: int) -> bool:
+		var places: Vector2i = Vector2i(session.body(a).look_slot, session.body(b).look_slot)
+		return places.x < places.y if places.x != places.y else a < b)
 	# A host playing alone has no teammate yet: no empty window in the corner.
 	teammates_panel.visible = not others.is_empty()
 	while _teammates.get_child_count() > others.size():
@@ -1788,4 +1792,5 @@ func _follow(peer_id: int) -> void:
 	tag.name = TAG_NAME
 	tag.player_name = session.player_name(peer_id)
 	tag.meters = player.meters
+	tag.lost = HardToSee.is_so.bind(session, local_peer, player)
 	player.add_child(tag)

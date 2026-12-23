@@ -136,6 +136,9 @@ msgstr "Toggle crouch and run"
 msgid "Agacharse, bucear"
 msgstr "Crouch, dive"
 
+msgid "Ahora: la pinta de siempre con otro pelo, para que nadie te confunda."
+msgstr "Now: the usual look with other hair, so nobody mixes you up."
+
 msgid "Ahora: la pinta de siempre."
 msgstr "Now: the usual look."
 
@@ -813,6 +816,9 @@ msgstr "That's %d of %d. People on the cays have started asking after you."
 
 msgid "Llevas %d minutos en esta isla."
 msgstr "You've been on this island for %d minutes."
+
+msgid "Llevas el mismo pelo que %s: en el agua y de noche se ven iguales."
+msgstr "You have the same hair as %s: in the water and at night you look alike."
 
 msgid "Lo aprendido se queda. Ya sales con: %s."
 msgstr "What you learned stays. You now set out with: %s."

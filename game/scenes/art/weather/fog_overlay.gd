@@ -71,6 +71,13 @@ static func strength_of(cycle: WeatherCycle) -> float:
 	return 0.0
 
 
+## cual-es-cual: whether `sky`'s fog hides who stands at `there` from somebody at `here` (world px).
+static func hides(sky_now: WorldSky, here: Vector2, there: Vector2) -> bool:
+	var cycle: WeatherCycle = sky_now.weather if sky_now != null else null
+	var thick: float = strength_of(cycle)
+	return thick > 0.0 and here.distance_to(there) > lerpf(OPEN_TILES, float(_foggy(cycle).visibility_tiles), thick) * TILE_PX
+
+
 ## The fog's strength now.
 func strength() -> float:
 	return _strength
