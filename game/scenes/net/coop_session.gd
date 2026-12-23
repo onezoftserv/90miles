@@ -255,6 +255,9 @@ var local_name: String = GameSettings.DEFAULT_NAME
 ## This install's player id and secret, sent with the join request (coop-reconnect); null joins
 ## without one, as a new player every time. Set by the shell from the settings.
 var local_identity: PlayerIdentity
+## atencion-atencion: picks a way for `way_of`; the run's memory sets it (RecuerdosKeeper.turn). The session and
+## the creatures cannot name that class themselves: its scripts load the island, which loads them.
+var next_way: Callable = Callable()
 ## la-pinta: the look this peer picked (Pinta, "" for the slot's own), sent with the join request
 ## and, in the lobby, whenever it changes. Set by the shell from the settings.
 var local_pinta: String = ""
@@ -2312,6 +2315,21 @@ static func checked_arrivals(arrivals: Dictionary) -> Variant:
 	return clean
 
 
+## atencion-atencion: what the coast guard calls out to this peer's player: one of `ways` (the plain one first),
+## remembered as `stem`; "" with none. A player away from the island reads no call (CallWindows), so nothing
+## counts as said.
+func called(stem: String, ways: PackedStringArray) -> String:
+	if ways.is_empty():
+		return ""
+	return ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())]
+
+
+## atencion-atencion: which of `count` ways of the line remembered as `stem` this peer shows now, looking from
+## `from` on; it counts as said. Without a memory, `from`.
+func way_of(stem: String, count: int, from: int = 0) -> int:
+	return next_way.call(stem, count, from) if next_way.is_valid() and count > 0 else from
+
+
 ## art-guardacostas D6: shows a coast guard call of `text` over `speaker` in the HUD's call windows.
 func show_call(speaker: Node2D, text: String) -> void:
 	call_shown.emit(speaker, text)
@@ -2892,7 +2910,8 @@ func _on_free_revive_used(raised: PlayerBody) -> void:
 func receive_free_revive() -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
-		own.meters.free_revive_used.emit()
+		# la-medalla-avisa: their card says from now on that it is spent.
+		own.meters.hear_free_revive()
 
 
 @rpc("authority", "call_remote", "reliable")

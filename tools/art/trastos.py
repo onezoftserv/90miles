@@ -1116,6 +1116,55 @@ def sign_boya():
     return outline(image, "n")
 
 
+def sign_papel():
+    """A page of a school notebook under a stone (a-la-vista): the note the last run left on the first beach, and
+    the one that says in what order to read the slogans. It lies flat and hides nothing."""
+    image = canvas(20, 16)
+    for row in range(11):
+        # the sheet lies a little askew, its rows sliding west as they come nearer
+        x = 5 - row // 4
+        for col in range(13):
+            key = "w" if row < 2 or col < 2 else "1"
+            if row in (3, 5, 7, 9) and 2 <= col <= 11 and noise(row, col // 3, 21) > 0.12:
+                key = "i" if noise(row, col, 22) < 0.72 else "1"
+            if col == 12:
+                key = "s"
+            dot(image, x + col, 3 + row, key)
+    # the near corner lifts in the wind: its back is in shade
+    stamp(image, ("...s", "..sC", ".sCw", "sCw."), 12, 10)
+    for x, y in ((15, 13), (14, 13)):
+        dot(image, x, y, ".")
+    outline(image, "p")
+    stone = canvas(20, 16)
+    stamp(stone, ("..Css...", ".Cssaad.", "Cssaaadd", "ssaaaddD", ".adddDD."), 1, 1)
+    over(image, outline(stone, "p"))
+    return image
+
+
+def sign_tabla():
+    """A plank somebody scratched the winning hand on (a-la-vista): the clue to the padlocked box. Three tiles, one
+    a dial, rubbed out: their numbers are in what it says, not in the picture. It lies on the ground and hides nothing."""
+    image = canvas(30, 16)
+    for col in range(26):
+        # its west end is split, its east end sawn; it lies a pixel higher to the east
+        top = 3 - (col > 15)
+        for row in range(11):
+            if (col, row) in ((0, 0), (0, 1), (0, 4), (0, 5), (1, 4), (0, 8), (25, 0)):
+                continue
+            key = "T" if row == 0 else ("B" if row == 9 else ("b" if row == 10 else "5"))
+            if key == "5" and noise(col // 6, row, 31) < 0.28:
+                key = "6"
+            if col > 23 and key in "56":
+                key = "B"
+            dot(image, 2 + col, top + row, key)
+    for x in (4, 11, 18):
+        lay(image, ("wwwww", "wwwwC", "wdadC", "wwwwC", "CCCCs"), x, 6 - (x > 17), "n")
+    # a line under them, and the nail it hung from
+    line(image, 5, 12, 14, 12, "b")
+    dot(image, 25, 5, "d")
+    return outline(image, "p")
+
+
 def sign_pilote():
     """A concrete piling of a bridge that is gone: its broken head with two rods, the Office of Shore
     Affairs' board bolted to it, streaks of rust, and weed at the waterline."""
@@ -1833,6 +1882,8 @@ PICTURES = {
     "sign_radio": lambda: sheet([sign_radio()]),
     "sign_boya": lambda: sheet([sign_boya()]),
     "sign_pilote": lambda: sheet([sign_pilote()]),
+    "sign_papel": lambda: sheet([sign_papel()]),
+    "sign_tabla": lambda: sheet([sign_tabla()]),
     "mojon": lambda: sheet([mojon()]),
     "decor_post": lambda: sheet([decor_post()]),
     "tide_mark": lambda: sheet([tide_mark()]),

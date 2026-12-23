@@ -101,7 +101,8 @@ func step() -> void:
 		StructureArt.KIND_WORKBENCH:
 			_show_still(data.still_for(kind))
 		StructureArt.KIND_SIGN:
-			_show_still(data.sign_texture((structure as IslandSign).look))
+			# a-la-vista: words written on a thing (a boat's name, a paper on a door) are in the thing's picture.
+			_show_still(null if (structure as IslandSign).on_thing else data.sign_texture((structure as IslandSign).look))
 			# los-trastos-del-monte: a tall one (the buoy's, the piling's) opens round whoever is behind it.
 			if still.visible and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
 				(load(SEE_THROUGH_PATH) as GDScript).call(&"over", still)

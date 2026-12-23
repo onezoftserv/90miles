@@ -8,5 +8,5 @@ extends Resource
 @export var texture: Texture2D
 ## The part drawn, in the texture's pixels. Its last rows sit in the foam.
 @export var region: Rect2
-## What a rider says as it comes abreast, Spanish then English.
+## What a rider says as it comes abreast, Spanish then English, in as many ways (LineWays: pairs, flattened).
 @export var line: PackedStringArray
