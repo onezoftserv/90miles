@@ -83,7 +83,20 @@ func test_solo_pays_ramon_three_nails_and_rides_la_esperanza_ii_to_the_first_ree
 	_talk(lone, ramon)
 	assert_eq(keeper.last_heard, [&"ramon_esperanza_ii_greet_1", &"ramon_esperanza_ii_greet_2", &"ramon_esperanza_ii_greet_3", &"ramon_esperanza_ii_greet_4", &"ramon_esperanza_ii_greet_5"] as Array[StringName])
 	assert_true(keeper.met(RAMON), "met: the libreta's line follows")
-	keeper.panel.close()
+	# trato-junto-al-bote: his panel opened here and every trade was refused without a word.
+	for press: int in 12:
+		keeper.panel.press()
+		keeper.panel.press()
+	assert_true(keeper.trade.panel.is_open(), "his talk runs out and he trades")
+	PeopleRig.hold(lone, &"coco", 6)
+	keeper.trade.advance(1.0)
+	assert_true(keeper.trade.panel.choose(0))
+	assert_eq(keeper.trade.last_answer, TradeRules.Answer.OK, "beside his boat too")
+	assert_eq(lone.inventory.count_id(&"rope"), 1)
+	assert_false(keeper.talk_of(RAMON).has_met(lone.get_instance_id()), "his own first talk is still to come")
+	keeper.trade.panel.close()
+	for slot: InventorySlot in lone.inventory.slots:
+		slot.clear()
 	_talk(lone, ramon)
 	assert_eq(keeper.last_heard, [&"ramon_esperanza_ii_chat_1"] as Array[StringName], "later, his boat chat")
 	keeper.panel.close()

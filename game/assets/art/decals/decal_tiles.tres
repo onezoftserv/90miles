@@ -7,6 +7,7 @@
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gs6rn"]
 texture = ExtResource("1_8shng")
 0:0/0 = 0
+1:0/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_et6d0"]
 texture = ExtResource("2_h40pp")

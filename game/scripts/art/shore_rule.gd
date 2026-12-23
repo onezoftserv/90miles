@@ -12,6 +12,8 @@ const STILL_SOURCE: int = 1
 const FRAMES: int = 8
 ## art-rampas: the foam of slope piece k is on row SLOPE_ROW + k of both sheets.
 const SLOPE_ROW: int = 16
+## el-hilo-de-arena: the foam of thin piece k is on row THIN_ROW + k of both sheets.
+const THIN_ROW: int = 24
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 
@@ -35,7 +37,12 @@ static func foam_tile(cell: Vector2i, terrain: GridTerrain, pools: Array[Vector2
 	var source: int = STILL_SOURCE if _on_still_water(cell, terrain, pools, still) else FOAM_SOURCE
 	# art-rampas: a sand cell drawn with a slope piece takes the foam that follows its line.
 	var piece: int = TerrainArt.slope(TerrainArt.SAND, cell, terrain, pools)
-	return {&"source": source, &"atlas": Vector2i(0, mask if piece < 0 else SLOPE_ROW + piece), &"alternative": 0}
+	var row: int = mask if piece < 0 else SLOPE_ROW + piece
+	if piece < 0:
+		# el-hilo-de-arena: and one drawn with a thin piece, the foam round its arms.
+		piece = TerrainArt.thin(TerrainArt.SAND, cell, mask, terrain, pools)
+		row = THIN_ROW + piece if piece >= 0 else row
+	return {&"source": source, &"atlas": Vector2i(0, row), &"alternative": 0}
 
 
 ## The water cells of `terrain` that lie in a still body: 4-connected water (a layout's tide pools

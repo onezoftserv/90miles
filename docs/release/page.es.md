@@ -30,13 +30,14 @@ Es difícil. Las primeras veces no vas a llegar. Lo que aprendes se queda en la 
 | | |
 | --- | --- |
 | Jugadores | 1 a 4, cada uno en su computadora |
-| Un viaje completo | entre una hora y hora y media; se puede dejar a medias y seguir después |
+| Un viaje completo | entre una hora y hora y media, si llegas; los primeros se acaban antes. Se puede dejar a medias y seguir después |
 | Idiomas | español (el original) e inglés |
 | Controles | teclado y ratón, o mando; todo se puede cambiar |
 | Computadora | Windows 10 u 11 de 64 bits, con OpenGL 3.3 |
+| Pesa | [tantos] megas para bajar |
 | Instalación | ninguna: saca la carpeta del zip y abre «90 Millas.exe» |
 
-**La primera vez** Windows puede decir «Windows protegió su PC», porque el programa no está firmado. Si lo bajaste de esta página, dale a «Más información» y a «Ejecutar de todas formas».
+**La primera vez** Windows puede decir «Windows protegió su PC», porque el programa no está firmado. Si lo bajaste de esta página, dale a «Más información» y a «Ejecutar de todas formas». Algunos Windows 11 tienen puesto el «Control inteligente de aplicaciones», que no abre ningún programa sin firma: en esas computadoras no va a correr.
 
 ## Lo que cuesta
 
@@ -46,7 +47,7 @@ Lo que tú quieras. Nosotros sugerimos 4,99 dólares. Si no puedes, o el banco n
 
 Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás la pegan en «Unirse». Todos necesitan la misma versión.
 
-En la misma casa funciona y ya. Desde casas distintas, el que hospeda tiene que abrir el puerto UDP 7777 en su router, y hay casas donde no se puede: entonces que hospede otro. El juego te lleva paso a paso. Y sí, sabemos que es un trámite.
+En la misma casa, dale permiso al juego cuando Windows pregunte por la red. Desde casas distintas, el que hospeda entra en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que los deje entrar. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede otro. Y sí, sabemos que es un trámite.
 
 ## Si algo se rompe
 
@@ -54,7 +55,7 @@ Se va a romper algo, como to' en esta vida. Entra en «Ajustes», «Contar un fa
 
 ## Antes de que se lo pongas al niño
 
-Hay malas palabras en español y en inglés; en Ajustes puedes marcar «Sin malas palabras». Hay violencia de dibujitos contra animales, gente que muere en el mar sin sangre ni detalles, ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas y un muchacho de 12 años que puede no llegar. Lo recomendamos de 16 años pa'rriba.
+Hay malas palabras en español y en inglés; en Ajustes puedes marcar «Sin malas palabras». Hay violencia contra animales, como en los muñequitos, gente que muere en el mar sin sangre ni detalles, ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas y un muchacho de 12 años que puede no llegar. Lo recomendamos de 16 años pa'rriba.
 
 ## Tus datos
 

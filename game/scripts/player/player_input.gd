@@ -49,6 +49,15 @@ static func take(event: InputEvent) -> void:
 			_taken.append(action)
 
 
+## la-b-no-agacha: the same for whatever was pressed this very frame, for a window that closes without the
+## press in its hands (a page of the menu says "back", not which button said it). What was already down
+## stays the player's: a crouch held since before the menu goes on after it.
+static func take_new() -> void:
+	for action: StringName in INTENT_ACTIONS:
+		if Input.is_action_just_pressed(action) and not _taken.has(action):
+			_taken.append(action)
+
+
 # Whether `action` is held for the intent: down, and not a press some window took.
 static func _held(action: StringName) -> bool:
 	var down: bool = Input.is_action_pressed(action)

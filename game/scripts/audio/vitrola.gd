@@ -100,7 +100,7 @@ func step(delta: float) -> void:
 
 ## Where this peer's player is, as the tunes tell places apart.
 func place_now() -> Place:
-	var body: PlayerBody = session.body(local_peer)
+	var body: PlayerBody = EarSpot.body(session, local_peer)
 	if not is_instance_valid(body) or body.meters == null or body.meters.dead:
 		return Place.NOWHERE
 	var night: bool = phase_source.call() == DataEnums.DayPhase.NIGHT
@@ -178,10 +178,11 @@ func _silenced() -> bool:
 
 
 func _riding() -> bool:
+	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing
 		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() \
-				and crossing.peers().has(local_peer) and crossing.rider_state(local_peer) != Crossing.Rider.DEAD:
+				and crossing.peers().has(ear_peer) and crossing.rider_state(ear_peer) != Crossing.Rider.DEAD:
 			return true
 	return false
 

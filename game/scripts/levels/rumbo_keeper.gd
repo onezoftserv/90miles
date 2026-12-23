@@ -23,6 +23,9 @@ var session: CoopSession
 
 var _check_left_s: float = CHECK_S
 var _choices_seen: Array[StringName] = []
+# al-pie-de-la-flecha: the post's cell on `_post_on` (it walks the whole island to find it).
+var _post_on: IslandLayout = null
+var _post_cell: Vector2i = NO_CELL
 
 
 ## Makes the keeper of `to`'s run and puts the post on the island it is on, when a fork lies ahead.
@@ -78,6 +81,30 @@ static func cell_near_site(built: IslandLayout) -> Vector2i:
 		if best_distance < 0 or distance < best_distance:
 			best = cell
 			best_distance = distance
+	return best
+
+
+## al-pie-de-la-flecha: where a thing that would come to rest at `at` lies instead: beside the arrow post's
+## cell and never on it, where it took the post's press until somebody carried it off. Anywhere else, `at`.
+func clear_of_post(at: Vector2) -> Vector2:
+	if travel == null or travel.island == null or travel.island.built == null:
+		return at
+	var built: IslandLayout = travel.island.built
+	if built != _post_on:
+		_post_on = built
+		_post_cell = cell_near_site(built)
+	if _post_cell == NO_CELL or CreatureNav.cell_of(at) != _post_cell:
+		return at
+	var beside: Vector2i = cell_beside(built, _post_cell)
+	return IslandLayout.cell_center(beside) if beside != NO_CELL else at
+
+
+## The dry cell beside `cell` of `built` nearest to it with nothing standing on it, or NO_CELL. Pure.
+static func cell_beside(built: IslandLayout, cell: Vector2i) -> Vector2i:
+	var best: Vector2i = NO_CELL
+	for other: Vector2i in NpcPlacement.free_cells(built):
+		if other != cell and (other - cell).length_squared() <= 2 and (best == NO_CELL or (other - cell).length_squared() < (best - cell).length_squared()):
+			best = other
 	return best
 
 

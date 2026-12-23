@@ -27,6 +27,11 @@ game/assets/art/:
   "fit" instead of cut (art-coast-pass D1): on sand masks 1 to 14 the centre stamp gives way to
   a whole piece, its row-4 "pick" or else a hand-drawn "tuft", moved by the smallest shift that
   keeps it on the sand at the inset (or at "fallback_inset"), with no cut and no rim.
+- a set with "slopes" has its slope pieces on rows 5 and 6 (art-rampas), and one with "thin" (a painted
+  sheet) the thin pieces of THINS on the rows after them: the tiles of ground one cell wide, with an arm to each
+  neighbour the corner masks leave it cut from (el-hilo-de-arena). The foam sheets have a row for each.
+- terrain/<ground>_thin.png, for each plain row with "thin": thin piece k of that ground at column k, on a cell
+  of sand mask s at row s.
 - sea/water.png, a rect of a pack sheet through its map, and sea/water_ramps.png, one row of
   colours per depth.
 - sea/foam.png: frame f of the shoreline strip wrapped round the sand tile of mask m, at column
@@ -99,6 +104,16 @@ SLOPE_ROW = VARIANT_ROW + 1
 SLOPES = 8
 SLOPE_CORNERS = (NW, NE, SW, SE)
 SLOPE_MASKS = SLOPE_CORNERS + tuple(FULL ^ corner for corner in SLOPE_CORNERS)
+## el-hilo-de-arena: a strip of land one cell wide has no land corner, so the masks draw it as a row of
+## islets. A cell whose neighbour across a side is land while both corners of that side are water is linked
+## to it there. One thin piece for each way that can happen: the tile of its mask with an arm to each linked
+## side, on the rows after the slopes of a set with "thin".
+LINK_N, LINK_E, LINK_S, LINK_W = 1, 2, 4, 8
+SIDE_CORNERS = {LINK_N: NW | NE, LINK_E: NE | SE, LINK_S: SW | SE, LINK_W: NW | SW}
+THINS = tuple((mask, links) for mask in range(MASKS) for links in range(1, 16)
+              if all(not mask & corners for side, corners in SIDE_CORNERS.items() if links & side))
+THIN_ROW = SLOPE_ROW + SLOPES // SET_COLUMNS
+THIN_ROWS = -(-len(THINS) // SET_COLUMNS)
 
 
 class TerrainError(ValueError):
@@ -391,16 +406,25 @@ def lipped(tile, rim, lip):
 def faced(tile, edge, rim, colours):
     """The tile with a low face over each south-facing rim pixel whose pixel below is water (clear in
     the shape `edge` too, not a land seam): `colours` from the top row down, the last just above the
-    rim (art-terrain-polish D6)."""
-    out = tile.copy()
+    rim (art-terrain-polish D6). A face with none beside it is left out: that is a rim that steps in by a pixel
+    on its way down a side."""
+    faces = {}
     for y in range(tile.height - 1):
         for x in range(tile.width):
             if tile.alpha(x, y) and tile.get(x, y)[:3] == rim and not tile.alpha(x, y + 1) and not edge.alpha(x, y + 1):
-                for k in range(1, len(colours) + 1):
-                    above = y - k
-                    if above < 0 or not tile.alpha(x, above) or tile.get(x, above)[:3] == rim:
+                rows = []
+                for above in range(y - 1, max(y - 1 - len(colours), -1), -1):
+                    if not tile.alpha(x, above) or tile.get(x, above)[:3] == rim:
                         break
-                    out.set(x, above, colours[len(colours) - k] + (255,))
+                    rows.append(above)
+                if rows:
+                    faces[(x, y)] = rows
+    out = tile.copy()
+    for (x, y), rows in faces.items():
+        if 0 < x < tile.width - 1 and not any((x + dx, y + dy) in faces for dx in (-1, 1) for dy in range(-2, 3)):
+            continue
+        for k, above in enumerate(rows):
+            out.set(x, above, colours[len(colours) - 1 - k] + (255,))
     return out
 
 
@@ -747,6 +771,60 @@ def with_slopes(sheet, spec, name):
     return out
 
 
+def thin_tile(sheet, k):
+    """Thin piece k of a set's sheet: THINS[k] in reading order, from row THIN_ROW."""
+    return sheet.crop(k % SET_COLUMNS * TILE, (THIN_ROW + k // SET_COLUMNS) * TILE, TILE, TILE)
+
+
+def with_thins(sheet, name, fixes):
+    """The set's sheet with its thin pieces under the slopes, from a sheet of their own (4 tiles wide, one a
+    piece in THINS' order). A piece holds the whole tile of its mask, and on a linked side it ends as the
+    strip that goes on in the next cell begins."""
+    if not has_slopes(sheet) or sheet.height != THIN_ROW * TILE:
+        raise TerrainError(f"{name}: the thin pieces go on the rows after the slopes")
+    pieces = own_sheet(name, fixes, "the sheet of thin pieces", SET_COLUMNS * TILE, [THIN_ROWS])
+    out = png.blank(sheet.width, (THIN_ROW + THIN_ROWS) * TILE)
+    out.paste(sheet, 0, 0)
+    out.paste(pieces, 0, THIN_ROW * TILE)
+    for k, (mask, links) in enumerate(THINS):
+        piece, whole_mask = thin_tile(out, k), sheet_tile(sheet, mask)
+        for y in range(TILE):
+            for x in range(TILE):
+                if whole_mask.alpha(x, y) and not piece.alpha(x, y):
+                    raise TerrainError(f"{name}: thin piece {k} leaves out the pixel ({x}, {y}) of mask {mask}")
+        for side in SIDE_CORNERS:
+            run = _side_run(piece, side)
+            if links & side and run != _side_run(thin_tile(out, THINS.index((0, 15))), _across(side)):
+                raise TerrainError(f"{name}: thin piece {k} does not meet the next cell on side {side}")
+            if not links & side and run != _side_run(whole_mask, side):
+                raise TerrainError(f"{name}: thin piece {k} runs out on side {side}, where nothing joins it")
+    return out
+
+
+def _side_run(tile, side):
+    """Which pixels of the tile's edge on `side` are drawn, west to east or north to south."""
+    last = TILE - 1
+    at = {LINK_N: lambda n: (n, 0), LINK_E: lambda n: (last, n), LINK_S: lambda n: (n, last), LINK_W: lambda n: (0, n)}[side]
+    return [bool(tile.alpha(*at(n))) for n in range(TILE)]
+
+
+def _across(side):
+    return {LINK_N: LINK_S, LINK_S: LINK_N, LINK_E: LINK_W, LINK_W: LINK_E}[side]
+
+
+def has_thins(sheet):
+    """True when a set's sheet holds the thin pieces (el-hilo-de-arena)."""
+    return sheet.height == (THIN_ROW + THIN_ROWS) * TILE and sheet.width == SET_COLUMNS * TILE
+
+
+def shore_tiles(sheet):
+    """The tiles of a set's sheet that have a shore of their own, in the order of the foam's rows: the
+    masks, then the slopes, then the thin pieces, as far as the sheet has them."""
+    found = [sheet_tile(sheet, mask) for mask in range(MASKS)]
+    found += [slope_tile(sheet, k) for k in range(SLOPES)] if has_slopes(sheet) else []
+    return found + ([thin_tile(sheet, k) for k in range(len(THINS))] if has_thins(sheet) else [])
+
+
 def build_set(entry, sources, fixes=DEFAULT_FIXES):
     """The sheet of one corner set, before its fix overlay; an "own" sheet is taken as it is drawn."""
     name = str(need(entry, "id", "a set"))
@@ -905,6 +983,76 @@ def build_plain(spec, sources, sets, fixes):
     return sheet
 
 
+def thin_ground(shape, k, sand):
+    """The tile of the shape set that lies under thin piece k of an upper ground on a cell of corner mask
+    `sand`: a side the piece has an arm to is land there too, by its corners or by an arm of the sand's own."""
+    mask, links = THINS[k]
+    if mask & ~sand:
+        return None
+    arms = sum(side for side, corners in SIDE_CORNERS.items() if links & side and not sand & corners)
+    return thin_tile(shape, THINS.index((sand, arms))) if arms else sheet_tile(shape, sand)
+
+
+def tip_tiles(spec, shape, fixes):
+    """The tile of each single link from the plain spec's "tips" (4 tiles in LINK order), by its place in THINS:
+    where a painted ground ends on whole sand it draws in to a nose. A tip lies on the shape's own end piece and leaves the
+    cell on the same pixels."""
+    sheet = own_sheet(need(spec, "tips", "plain"), fixes, "the sheet of tips", len(SIDE_CORNERS) * TILE, [1])
+    found = {}
+    for column, link in enumerate(SIDE_CORNERS):
+        k = THINS.index((0, link))
+        tip, end = sheet.crop(column * TILE, 0, TILE, TILE), thin_tile(shape, k)
+        if any(tip.alpha(x, y) and not end.alpha(x, y) for y in range(TILE) for x in range(TILE)):
+            raise TerrainError(f"{spec['tips']}: the tip of side {link} is off the end piece under it")
+        if _side_run(tip, link) != _side_run(end, link):
+            raise TerrainError(f"{spec['tips']}: the tip of side {link} does not meet the next cell")
+        found[k] = tip
+    return found
+
+
+def build_plain_thins(spec, plain, sets, fixes=DEFAULT_FIXES):
+    """el-hilo-de-arena: a sheet for each plain ground with "thin", by its id, for where it is one cell wide.
+    Column k is the ground's full tile cut to thin piece k of the shape set, with its rim and lip; row s is a cell
+    whose sand has corner mask s, cut to that sand and faced over the water as its shore tiles are (s 15: whole
+    sand, where the ground ends in the spec's "tips", but for a "sawn" row, a deck)."""
+    shape = _shape(spec, sets, "plain thin")
+    if not has_thins(shape):
+        raise TerrainError("plain thin: the shape set has no thin pieces")
+    rows = [(row, entry) for row, entry in enumerate(need(spec, "rows", "plain")) if entry.get("thin") is True]
+    sheets = {}
+    tips = tip_tiles(spec, shape, fixes)
+    under = {(k, s): thin_ground(shape, k, s) for k in range(len(THINS)) for s in range(MASKS)}
+    fields = {}
+    for (k, s), edge in under.items():
+        if edge is not None and s != FULL:
+            key = bytes(edge.pixels)
+            fields[key] = fields.get(key) or shore_field(edge)
+    for row, entry in rows:
+        name = f"plain thin {need(entry, 'id', f'plain row {row}')}"
+        sheet = sheets[entry["id"]] = png.blank(len(THINS) * TILE, MASKS * TILE)
+        full = plain.crop(FULL * TILE, row * TILE, TILE, TILE)
+        rim = colour(entry["rim"], name) if "rim" in entry else None
+        lip = colour(entry["lip"], f"{name} lip") if rim is not None and "lip" in entry else None
+        face = [colour(c, f"{name} face") for c in member(entry, "face", list, name)] if rim is not None else []
+        for k in range(len(THINS)):
+            piece = thin_tile(shape, k)
+            inland = tips.get(k, piece) if entry.get("sawn") is not True else piece
+            whole_tile, inland_tile = masked(full, piece), masked(full, inland)
+            if rim is not None:
+                whole_tile, inland_tile = rimmed(whole_tile, piece, rim), rimmed(inland_tile, inland, rim)
+            for s in range(MASKS):
+                edge = under[(k, s)]
+                if edge is None:
+                    continue
+                tile = inland_tile if s == FULL else shore_cut(whole_tile, edge, fields[bytes(edge.pixels)], 0, rim)
+                if lip is not None:
+                    tile = lipped(tile, rim, lip)
+                if face and s != FULL:
+                    tile = faced(tile, edge, rim, face)
+                sheet.paste(tile, k * TILE, s * TILE)
+    return sheets
+
+
 def build_water(spec, sources, fixes=DEFAULT_FIXES):
     if "own" in spec:
         return own_sheet(spec["own"], fixes, "the water")
@@ -959,14 +1107,15 @@ def build_foam(spec, sources, sets, fixes=DEFAULT_FIXES):
     for index in member(spec, "bare", list, "foam"):
         bare.add(whole(index, "foam", "bare", low=0, high=count - 1))
     shape = _shape(spec, sets, "foam")
-    edges = [(sheet_tile(shape, mask), corners and mask not in STRAIGHT) for mask in range(MASKS)]
+    # el-hilo-de-arena: on ground one cell wide the wash keeps to the last steps of each bank, or it meets itself
+    narrow = [washed(frame, land_rows - corners[0]) if corners else frame for frame in frames]
     # art-rampas D3: a slope is a straight run of shore, so its foam keeps the full wash
-    edges += [(slope_tile(shape, k), False) for k in range(SLOPES)] if has_slopes(shape) else []
+    edges = [(tile, corners and (row not in STRAIGHT if row < MASKS else row >= MASKS + SLOPES)) for row, tile in enumerate(shore_tiles(shape))]
     sheet = png.blank(count * TILE, len(edges) * TILE)
     for row, (edge, bends_here) in enumerate(edges):
         field = shore_field(edge)
         bends = (turning(edge),) + corners if bends_here else None
-        for index, frame in enumerate(frames):
+        for index, frame in enumerate(narrow if row >= MASKS + SLOPES else frames):
             piece = foam_piece(field, frame, land_rows, white, tint, fade, bends, keep_colours)
             if index in bare:
                 # art-terrain-polish D7: the wave has drawn back, so the sand's wet lip shows
@@ -975,6 +1124,13 @@ def build_foam(spec, sources, sets, fixes=DEFAULT_FIXES):
                         piece.set(x, y, CLEAR)
             sheet.paste(piece, index * TILE, row * TILE)
     return sheet
+
+
+def washed(frame, rows):
+    """A frame of the foam strip without its first `rows` rows, the farthest up the sand."""
+    out = png.blank(frame.width, frame.height)
+    out.paste(frame.crop(0, rows, frame.width, frame.height - rows), 0, rows)
+    return out
 
 
 def has_slopes(sheet):
@@ -989,8 +1145,7 @@ def build_foam_still(spec, sets, frames):
     if not isinstance(spec, dict):
         raise TerrainError(f"foam: \"still\" is a table, not {spec!r}")
     line = colour(need(spec, "colour", "foam still"), "foam still")
-    edges = [sheet_tile(sets, mask) for mask in range(MASKS)]
-    edges += [slope_tile(sets, k) for k in range(SLOPES)] if has_slopes(sets) else []
+    edges = shore_tiles(sets)
     sheet = png.blank(frames * TILE, len(edges) * TILE)
     for row, edge in enumerate(edges):
         piece = png.blank(TILE, TILE)
@@ -1148,7 +1303,7 @@ def _refuse_unread_fixes(recipe, fixes):
     water and the shore sheets take no overlay."""
     read = {f"{entry['id']}.png" for entry in recipe.get("sets", [])}
     parts = recipe.get("sets", []) + [entry.get("shore") for entry in recipe.get("sets", [])] + [recipe.get(key) for key in ("plain", "water", "foam")]
-    read |= {part["own"] for part in parts if isinstance(part, dict) and isinstance(part.get("own"), str)}
+    read |= {part[key] for part in parts if isinstance(part, dict) for key in ("own", "thin", "tips") if isinstance(part.get(key), str)}
     for entry in recipe.get("sets", []):
         shore = entry.get("shore") if isinstance(entry, dict) else None
         fit = shore.get("fit") if isinstance(shore, dict) else None
@@ -1196,6 +1351,8 @@ def build(recipe, packs, fixes, out, palette_colours, log=print):
         sets[entry["id"]] = fixed(sheet, fixes, f"{entry['id']}.png", hand_cells(entry))
         if "slopes" in entry:
             sets[entry["id"]] = with_slopes(sets[entry["id"]], entry["slopes"], entry["id"])
+        if "thin" in entry:
+            sets[entry["id"]] = with_thins(sets[entry["id"]], entry["thin"], fixes)
         add(f"terrain/{entry['id']}.png", sets[entry["id"]])
     for entry in entries:
         if "shore" in entry:
@@ -1217,6 +1374,9 @@ def build(recipe, packs, fixes, out, palette_colours, log=print):
     if "plain" in recipe:
         plain = build_plain(recipe["plain"], sources, sets, fixes)
         add("terrain/plain.png", plain)
+        if any(entry.get("thin") is True for entry in recipe["plain"]["rows"]):
+            for ground, sheet in build_plain_thins(recipe["plain"], plain, sets, fixes).items():
+                add(f"terrain/{ground}_thin.png", sheet)
         if "shore" in recipe["plain"]:
             spec = dict(recipe["plain"]["shore"]) if isinstance(recipe["plain"]["shore"], dict) else recipe["plain"]["shore"]
             if isinstance(spec, dict):

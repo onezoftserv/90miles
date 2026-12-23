@@ -5,6 +5,10 @@ extends RefCounted
 ## name (never another build site, nothing secret), the synced deposits and progress, the local
 ## body's synced inventory, whether the local player has left on a crossing, the climate and the
 ## patrol boats. Steps, in the order they are decided:
+##   FALLEN     en-el-suelo: the local player lies on the ground: what gets them up, and the seconds left. With
+##              a teammate standing "En el suelo: pide agua · 72 s"; with nobody to help and a cup of their
+##              own "En el suelo: tómate algo · 9 s", without one "En el suelo y sin na' que tomar · 9 s"; at
+##              sea, where nobody drinks, "Sin fuerzas: aguanta hasta tierra · 60 s".
 ##   AT_SEA     the local player left: "Aguanta hasta tierra".
 ##   STORM_*    lo-que-hace-el-jefe: the storm key's hurricane is warned or blowing. A built raft not tied:
 ##              "Amarra la balsa ya". Out in the open with the storm near or in: "Busca techo al norte".
@@ -24,7 +28,7 @@ extends RefCounted
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
@@ -40,10 +44,26 @@ class Goal:
 		line = goal_line
 
 
+## en-el-suelo: the goal of a player on the ground, or null for one on their feet, dead or a captive.
+static func fallen(session: CoopSession, peer: int, text: HudText, locale: String) -> Goal:
+	var body := session.body(peer)
+	if body == null or body.captive or body.meters.dead or not (body.meters.downed or body.meters.last_stand):
+		return null
+	var key: StringName = &"fallen_wait"
+	if session.has_left(peer):
+		key = &"fallen_sea"
+	elif UsePlan.may_stand_self(body, session):
+		key = &"fallen_drink" if UsePlan.cup_slot(body) >= 0 else &"fallen_dry"
+	return Goal.new(Step.FALLEN, text.objective_line(key, locale) % ceili(maxf(body.meters.downed_time_left_s, 0.0)))
+
+
 ## The goal of `peer`'s player in `session`, on the island `layout` (null: no launch line), in `locale`.
 static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text: HudText, locale: String) -> Goal:
 	if session == null or not is_instance_valid(session):
 		return Goal.new()
+	var down: Goal = fallen(session, peer, text, locale)
+	if down != null:
+		return down
 	if session.has_left(peer):
 		return Goal.new(Step.AT_SEA, text.objective_line(&"at_sea", locale))
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite

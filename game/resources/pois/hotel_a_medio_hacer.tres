@@ -1,6 +1,14 @@
 [gd_resource type="Resource" script_class="PoiData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
+
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"loose_door"
+gap_min_s = 12.0
+gap_max_s = 28.0
+hear_tiles = 14.0
 
 [resource]
 script = ExtResource("1_poi")
@@ -18,3 +26,4 @@ shade_tiles = 1
 stands = true
 rows_behind = 4
 features = Array[int]([1, 7])
+voice = SubResource("Resource_voice")

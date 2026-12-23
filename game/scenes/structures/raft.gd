@@ -134,9 +134,13 @@ func work_offset() -> Vector2:
 	var session := CoopSession.of(self)
 	var terrain: TerrainQuery = session.terrain if session != null else TerrainQuery.new()
 	var cell := Vector2i((position / float(IslandLayout.TILE)).floor())
+	return Vector2(work_side(terrain, cell, _palms_by(cell)) * IslandLayout.TILE)
+
+
+## The neighbour of `cell` a raft on it is worked from (see `work_offset`), as a step, with `palms` standing.
+static func work_side(terrain: TerrainQuery, cell: Vector2i, palms: Array[Vector2i]) -> Vector2i:
 	var best: Vector2i = SIDES[0]
 	var best_land: int = -1
-	var palms: Array[Vector2i] = _palms_by(cell)
 	for side: Vector2i in SIDES:
 		var next: Vector2i = cell + side
 		if TerrainQuery.is_water(terrain.terrain_at(next)):
@@ -149,7 +153,7 @@ func work_offset() -> Vector2:
 		if best_land == -1 or land > best_land:
 			best = side
 			best_land = land
-	return Vector2(best * IslandLayout.TILE)
+	return best
 
 
 # cada-cosa-a-mano: the cells beside `cell` a palm stands on.
