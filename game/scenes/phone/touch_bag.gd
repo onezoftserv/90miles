@@ -40,6 +40,8 @@ var room: Vector2 = Vector2(0.0, PhoneFit.BASE.x)
 var _finger: int = -1
 var _index: int = -1
 var _held_s: float = 0.0
+# telefono-humilde: the row as it was drawn last.
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -160,10 +162,23 @@ func _process(delta: float) -> void:
 			found.card_on_glass = found.card_on_glass or _held_s >= HOLD_S
 	# It goes out with the picture it stands on.
 	modulate.a = 1.0 - shell.fade.alpha if is_instance_valid(shell) and is_instance_valid(shell.fade) else 1.0
-	queue_redraw()
+	var now: Array = _to_draw(found)
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
 
 
 # --- drawing ----------------------------------------------------------------------------------------
+
+# telefono-humilde: all that _draw reads and that changes with no `lay_out`.
+func _to_draw(found: InventoryStrip) -> Array:
+	if found == null:
+		return []
+	var now: Array = [_index, found.card_shown()]
+	for index: int in found.slot_count():
+		now.append(found.slot_view(index).looks())
+	return now
+
 
 func _draw() -> void:
 	var found := strip()

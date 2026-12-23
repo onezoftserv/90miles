@@ -12,6 +12,8 @@
 
 **D4. What only tells.** A list by name, not a rule for every node: what moves on the screen (people, creatures, birds, a speech bubble over a head) and what waits for a press is looked at in every picture. A test reads the listed scripts and fails if one of them starts to ask for a button. Each hears of the two pictures' time at once, so nothing it counts goes slower.
 
+**D4b. What is not drawn again.** A label told its colour once more, the same one, measures and draws its words anew; so did fifteen of them in every picture. A sprite hidden and shown in one breath is drawn anew, and so was every palm. Rings with a smooth edge, which the glass's buttons are, cost the most of all. Each of these now asks whether anything changed, and whoever has nothing to show wipes itself once. `test_telefono_humilde.gd` counts the drawings.
+
 **D5. Rejected: fewer creatures, or no night light, on a weak phone.** The same seed must be the same island for everybody.
 
 **D6. A measure by the phone itself.** An emulated phone draws with a computer's processor, so its pictures a second say nothing. The copy made to be tried asks Android how long the game's own thread worked for each picture, which says how much is left even where the pace is held at 30, and what the battery gives. It plays in a profile of its own that is erased after.

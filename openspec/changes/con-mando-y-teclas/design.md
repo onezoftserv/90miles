@@ -9,3 +9,5 @@
 **D3. Before the game hears it.** `PhoneFrame` listens to the window and not to its own `_input`, which comes after the view inside it: the line that answers the first press already names the right button.
 
 **D4. What is not a press.** A stick at rest drifts. The phone's own keyboard speaks in keys while a name is written. The volume keys are keys too. None of them puts anything away.
+
+**D5. A finger that finds the glass away presses nothing on it.** In play the whole of that touch is swallowed, or a walk would begin under it. With a window or a menu open it still presses what the picture shows there, a row or a button of the window, which the player does see; only the buttons that were not drawn are left alone.

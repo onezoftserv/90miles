@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A real gamepad or keyboard puts the glass's buttons away
-On a phone, a press of a real gamepad, or of a key bound to an action while no text field has the focus, SHALL hide the buttons on the glass, give the bag back to the game's own strip, and make every line name that device's buttons. The first finger SHALL bring the buttons back, pressing none of them in play. A gamepad that disconnects SHALL bring them back too. A drifting stick, a volume key and the phone's own keyboard SHALL change nothing.
+On a phone, a press of a real gamepad, or of a key bound to an action while no text field has the focus, SHALL hide the buttons on the glass, give the bag back to the game's own strip, and make every line name that device's buttons. The first finger SHALL bring the buttons back, pressing none of them. A gamepad that disconnects SHALL bring them back too. A drifting stick, a volume key and the phone's own keyboard SHALL change nothing.
 
 #### Scenario: Alone with a gamepad
 - **GIVEN** exactly 1 player on a phone, with no network, in a run

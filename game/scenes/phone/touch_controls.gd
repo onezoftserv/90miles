@@ -81,6 +81,8 @@ var _prompt_finger: int = -1
 var _wheel_from: Vector2 = Vector2.ZERO
 # The player is out of the run and watches a teammate.
 var _watching: bool = false
+# telefono-humilde: what is on the glass now, as it was drawn last.
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -244,7 +246,10 @@ func _process(_delta: float) -> void:
 	_be_seen()
 	set_mode(_mode_now())
 	_read_use()
-	queue_redraw()
+	var now: Array = _to_draw()
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
 
 
 # What a finger was too quick for goes out once the game has had the frames to see what came before.
@@ -550,6 +555,17 @@ static func _axis(which: JoyAxis, value: float) -> InputEventJoypadMotion:
 
 
 # --- drawing ----------------------------------------------------------------------------------------
+
+# telefono-humilde: all that _draw reads and that changes with no `lay_out`. The rings are smooth, which makes them
+# the dearest thing of a picture to draw again.
+func _to_draw() -> Array:
+	var now: Array = [mode, _stick_finger >= 0, _stick_at, _stick_to, _running, left_handed]
+	for made: TouchButton in buttons:
+		now.append(made.center if made.shown else Vector2.INF)
+		now.append(made.down or made.lit)
+		now.append(made.useful)
+	return now
+
 
 func _draw() -> void:
 	if icons == null:

@@ -46,6 +46,8 @@ var _on_water: bool = false
 # The slot whose phantom the player dispelled by walking up to it: it does not come back.
 var _dispelled_slot: int = -1
 var _dispelled: int = 0
+# telefono-humilde: whether the last picture had anything of this: nothing after nothing is not drawn again.
+var _drew: bool = false
 
 
 func _init() -> void:
@@ -118,7 +120,10 @@ func step(delta: float) -> void:
 		if not stays and _alpha <= 0.0:
 			_shown = null
 	_place_figure(body)
-	queue_redraw()
+	var draws: bool = _shown != null or not tells().is_empty()
+	if draws or _drew:
+		queue_redraw()
+	_drew = draws
 
 
 ## The phantom on show, or null.

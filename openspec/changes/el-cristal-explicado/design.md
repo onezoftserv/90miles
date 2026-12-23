@@ -4,7 +4,7 @@
 
 **D1. Drawn, not a picture file.** A picture made by hand would be right for one phone and wrong for the next: with bars the buttons are in them, with none they stand over the island in other places. The card asks the glass where each button is and how big.
 
-**D2. One column of words a side.** Words beside each button would run into the next one, since the right thumb has six buttons close together. They stand in a column with a line to each. Two tables say how far from its button's middle each row is, so that no line crosses another button; where one button stands behind another, the line turns. The tests hold every word clear of every button, in both languages and on both kinds of glass.
+**D2. One column of words a side.** Words beside each button would run into the next one, since the right thumb has six buttons close together. They stand in a column with a line to each. Two tables say how far from its button's middle each row is, so that no line crosses another button; where one button stands behind another, the line turns. The tests hold every word clear of every button, in both languages and on both kinds of glass. Words too long for the room beside the drawing, as on an almost square screen, take two rows.
 
 **D3. The card's own rows.** What a button does is read from the row of the card that says it, so a change there arrives here, with "(en grupo)" from the title and without it in a run. Only the chat's, the stick's and the middle's words are new.
 

@@ -10,6 +10,8 @@
 
 **D4. A tap on a mark lights a name.** One idea instead of two: the list says what the rings are, and the rings where the list's things are. Nothing pops up over the chart, which a finger already covers.
 
+A bench or a sign that would cover another mark is drawn a little beside its place (`MapPage.chart_marks`), and the ring and the finger go by where it is drawn.
+
 **D5. Every finger on the chart is the chart's.** `PhoneFrame` offers a finger to the chart before it makes a mouse of it, because a mouse has no second finger. A finger that lands elsewhere is what it always was.
 
 **Not here.** A button for the map on the glass in play: the menu is one tap away, and the glass has no room to spare. The libreta, which is next.

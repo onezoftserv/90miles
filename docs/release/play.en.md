@@ -39,7 +39,7 @@ The same game as on a computer, all of it, with the phone on its side: the stick
 
 What phone you need
 
-Android 10, 3 GB of memory and a phone from 2021 or later. On an older or weaker one it still opens, but it moves like a guagua, a Cuban bus. For three friends, let whoever has the good phone host, or a computer.
+Android 10, 3 GB of memory and a phone from 2021 or later that isn't one of the very cheapest: a Moto G31 or a Galaxy A05 does well, a Galaxy A13 is slow. On an older or weaker one we promise nothing: if it opens, it moves like a guagua, a Cuban bus. For three friends, let whoever has the good phone host, or a computer.
 
 Solo means solo
 
@@ -53,7 +53,7 @@ The game starts in Spanish. The first window has a "Language: English" button; l
 
 Before you hand it to a kid
 
-There is swearing; Settings has a "No swearing" box. There is cartoon violence against animals, people who die at sea without blood or detail, rum, beer, tobacco, a beach mushroom that makes you see things, smugglers, and a 12-year-old boy who may not make it. We suggest it for ages 16 and up.
+There is swearing; Settings has a "No swearing" box. There is cartoon violence against animals, with the odd drop of blood; people who die at sea and on the cays (and sometimes get buried), without blood or detail; rum, beer, tobacco, a beach mushroom that makes you see things, smugglers, and a 12-year-old boy who may not make it. We suggest it for ages 16 and up.
 
 Your data
 

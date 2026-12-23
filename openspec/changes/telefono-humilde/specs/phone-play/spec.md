@@ -21,6 +21,14 @@ While a phone is asked for 30 pictures a second, its world SHALL take 30 steps a
 - **WHEN** the night runs at its fastest
 - **THEN** no step of the world is longer than a tenth of a second of its own time
 
+### Requirement: What has not changed is not drawn again
+A bar, the clock, a palm in still air, a creature with no mood to show and the buttons and the bag on a phone's glass SHALL NOT be drawn again while they look the same, and SHALL be drawn in the first picture in which they do not. On a computer nothing SHALL look different.
+
+#### Scenario: Standing still, alone
+- **GIVEN** exactly 1 player in a run on a phone, with no finger on the glass
+- **WHEN** ten pictures go by
+- **THEN** the buttons and the bag are not drawn again, and a thumb on the stick is seen in the next one
+
 ### Requirement: Nobody's hand, half the pictures
 A phone that nobody has touched for 6 seconds SHALL be asked for 30 pictures a second, in play and in menus, and for its own pace again at the next touch, key or button of a gamepad. A finger that stays on the glass SHALL count as a touch.
 

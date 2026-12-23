@@ -39,7 +39,7 @@ El mismo juego de la computadora, entero, con el teléfono de lado: la palanca a
 
 Qué teléfono hace falta
 
-Android 10, 3 GB de memoria y un teléfono del 2021 pa'cá. En uno más viejo o más flojito también abre, pero va a paso de guagua. Si vas a hospedar a tres socios, que hospede el del teléfono bueno, o la computadora.
+Android 10, 3 GB de memoria y un teléfono del 2021 pa'cá que no sea de los más baratos: un Moto G31 o un Galaxy A05 van bien, y un Galaxy A13 va lento. En uno más viejo o más flojito no prometemos na': si abre, va a paso de guagua. Si vas a hospedar a tres socios, que hospede el del teléfono bueno, o la computadora.
 
 Solo es solo de verdad
 
@@ -51,7 +51,7 @@ Uno hospeda y manda la invitación por donde quiera; los demás la pegan en «Un
 
 Antes de que se lo pongas al niño
 
-Hay malas palabras; en Ajustes puedes marcar «Sin malas palabras». Hay violencia de dibujitos contra animales, gente que muere en el mar sin sangre ni detalles, ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas y un muchacho de 12 años que puede no llegar. Lo recomendamos de 16 años pa'rriba.
+Hay malas palabras; en Ajustes puedes marcar «Sin malas palabras». Hay violencia contra animales, como en los muñequitos pero con goticas de sangre; gente que muere en el mar y en los cayos (a veces con entierro), sin sangre ni detalles; ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas y un muchacho de 12 años que puede no llegar. Lo recomendamos de 16 años pa'rriba.
 
 Tus datos
 

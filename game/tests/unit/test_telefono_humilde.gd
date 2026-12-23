@@ -266,6 +266,88 @@ func test_only_what_may_be_near_is_asked_how_long_it_is() -> void:
 		assert_eq(thing.reaches(Vector2(far, 0.0), InteractionPicker.REACH_PX), thing.distance_from(Vector2(far, 0.0)) <= InteractionPicker.REACH_PX, str(far))
 
 
+# --- what is drawn again --------------------------------------------------------------------------------
+
+# How often each of `items` is drawn while `what` runs for some pictures.
+func _drawn(items: Array[CanvasItem], what: Callable, pictures: int = 6) -> int:
+	await _frames(3)
+	var times: Array[int] = [0]
+	var count: Callable = func() -> void: times[0] += 1
+	for item: CanvasItem in items:
+		item.draw.connect(count)
+	for picture: int in pictures:
+		what.call()
+		await get_tree().process_frame
+	for item: CanvasItem in items:
+		item.draw.disconnect(count)
+	return times[0]
+
+
+func test_a_bar_that_says_the_same_is_not_written_again() -> void:
+	var hud := (load("res://scenes/ui/meters_hud.tscn") as PackedScene).instantiate() as Control
+	add_child_autofree(hud)
+	hud.process_mode = Node.PROCESS_MODE_DISABLED
+	var bar := hud.find_children("*", "MeterBar", true, false)[0] as MeterBar
+	bar.show_value(40.0)
+	var words: Array[CanvasItem] = [bar.label, bar.value_label, bar.outline]
+	assert_eq(await _drawn(words, bar.show_value.bind(40.0)), 0)
+	assert_eq(bar.label_color(), HudStyle.ORANGE)
+	assert_gt(await _drawn(words, bar.show_value.bind(20.0)), 0)
+	assert_eq(bar.label_color(), HudStyle.ALERT, "and a new colour is seen at once")
+	bar.show_value(90.0)
+	assert_eq(bar.label_color(), HudStyle.CREAM)
+
+
+func test_a_glass_nobody_touches_is_not_drawn_again() -> void:
+	var frame := _frame()
+	frame.shell.start_solo()
+	await FingerChecks.loaded(frame)
+	await _frames(6)
+	assert_eq(frame.shell.session.peer_ids().size(), 1)
+	frame.shell.session.process_mode = Node.PROCESS_MODE_DISABLED
+	var glass: Array[CanvasItem] = [frame.controls, frame.bag]
+	var nothing: Callable = func() -> void: pass
+	assert_eq(await _drawn(glass, nothing), 0)
+	var thumb: Array[Vector2] = [frame.controls.stick_rest()]
+	assert_gt(await _drawn(glass, func() -> void: frame.controls.press(3, thumb[0])), 0, "a finger on it is seen")
+	assert_gt(await _drawn(glass, func() -> void:
+		thumb[0].x += 1.0
+		frame.controls.drag(3, thumb[0])), 4, "and followed")
+	frame.controls.release(3)
+	var strip: InventoryStrip = frame.bag.strip()
+	assert_not_null(strip)
+	assert_gt(await _drawn([frame.bag] as Array[CanvasItem], strip.select.bind(1)), 0, "so is another slot in hand")
+	await _frames(20)
+	assert_eq(await _drawn(glass, nothing), 0)
+
+
+func test_a_palm_in_still_air_is_not_drawn_again() -> void:
+	var palm := (load("res://scenes/levels/palm.tscn") as PackedScene).instantiate() as Node2D
+	add_child_autofree(palm)
+	var look := palm.get_node(NodePath(StructureLook.NODE_NAME)) as StructureLook
+	look.step()
+	assert_true(look.still.visible)
+	assert_eq(await _drawn([look.still, look.coconuts, look.nest] as Array[CanvasItem], look.step), 0)
+	assert_true(look.still.visible)
+
+
+func test_a_calm_creature_has_no_mood_to_draw_and_a_mark_goes_away() -> void:
+	var creature := (load("res://scenes/creatures/creature.tscn") as PackedScene).instantiate() as Creature
+	creature.data = GameState.content.get_entry(&"creatures", &"perro_jibaro") as CreatureData
+	add_child_autofree(creature)
+	creature.process_mode = Node.PROCESS_MODE_DISABLED
+	var mood := creature.get_node(^"Mood") as CreatureMood
+	var step: Callable = mood.step.bind(0.03)
+	step.call()
+	assert_eq(await _drawn([mood] as Array[CanvasItem], step), 0)
+	creature.voice_serial += 1
+	assert_gt(await _drawn([mood] as Array[CanvasItem], step), 4, "a bark is")
+	mood.step(CreatureMood.BARK_S)
+	await _frames(2)
+	assert_eq(await _drawn([mood] as Array[CanvasItem], step), 0)
+	assert_eq(mood.bark_left_s, 0.0)
+
+
 # --- the measure --------------------------------------------------------------------------------------
 
 func test_the_measure_stands_in_places_that_exist_and_in_a_profile_of_its_own() -> void:

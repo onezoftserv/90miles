@@ -6,6 +6,6 @@
 
 **D2. Even at any size.** Nearest at 3.56 makes some columns three wide and some four, and a walking figure shivers. Linear alone makes everything soft. `even_dots.gdshader` moves the point it asks for to the middle of the dot, except within half a screen pixel of its edge, so linear mixes two dots in one pixel of the screen and nowhere else. It is one read of the picture for each pixel, as before. At a whole number it gives exactly what nearest gives, and there it is not used at all.
 
-**D3. Nearly square screens.** On an open Fold the bars at the sides go and the buttons stand on the lower corners, as on a 16:9 phone. Below the picture there is as much black as before, and the lowest buttons are in it.
+**D3. Nearly square screens.** On an open Fold the bars at the sides go and the buttons stand on the lower corners, as on a 16:9 phone. Below the picture there is as much black as before, and the lowest buttons are in it. The four small ones at the upper right hang from the picture's top and not from the glass's, or they would stand on the friends' names.
 
 **D4. The buttons' pictures stay whole.** They, the bag's things and the letters of the test copy are drawn at the screen's own pixels, a whole number of them for each dot.
