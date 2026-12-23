@@ -6,7 +6,9 @@ extends RefCounted
 ## passes by sees none while it is away. In a searchlight phase (night) only
 ## a boat whose lit cone covers the point sees it. A squall (patrols in port), a weather that blinds
 ## sight or an island with no boat hides it. la-humareda: while a squad is out for someone else's
-## signal fire, a launch far from that fire is seen by no boat (its keeper's state, synced). Pure over
+## signal fire, a launch far from that fire is seen by no boat (its keeper's state, synced).
+## candela-lejos: the same while a squad is out for the players' own smoke or noise, until it spots
+## someone. Pure over
 ## the boats' synced fields (state, light, beam, position) and that state, so the host's launch check
 ## and every peer's prompt warning give the same answer.
 
@@ -15,6 +17,7 @@ const TILE: float = 16.0
 const CREATURES_NAME: StringName = &"Creatures"
 ## la-humareda: someone else's signal fire's keeper in its session (Humareda.NAME).
 const HUMAREDA_NAME: StringName = &"Humareda"
+const NO_CELL: Vector2i = Vector2i(-1, -1)
 
 
 ## The first boat (by member index) of `boats` that sees a launch at `point_px` in `phase` and
@@ -50,7 +53,7 @@ static func boats_of(session: CoopSession) -> Array[Creature]:
 static func seen_in(session: CoopSession, point_px: Vector2) -> Creature:
 	if session == null or session.climate == null:
 		return null
-	if busy_elsewhere(session, point_px):
+	if busy_elsewhere(session, point_px) or lure_far_from(session, point_px) != null:
 		return null
 	return seen_by(boats_of(session), session.climate.phase, weather_of(session), point_px)
 
@@ -64,6 +67,25 @@ static func busy_elsewhere(session: CoopSession, point_px: Vector2) -> bool:
 	if keeper == null or keeper.is_queued_for_deletion() or not keeper.has_method(&"hides_launch"):
 		return false
 	return keeper.call(&"hides_launch", point_px) == true
+
+
+## candela-lejos (guardacostas-stealth "The guard drawn by your own fire"): the boat whose squad is ashore
+## for the players' own smoke or noise and has spotted nobody, or null. Every peer.
+static func lured_boat(session: CoopSession) -> Creature:
+	for boat: Creature in boats_of(session):
+		if boat.called_to != NO_CELL and boat.data.patrol.lure_beyond_tiles > 0.0:
+			return boat
+	return null
+
+
+## candela-lejos: that boat when what it came for lies far enough from `point_px` that nobody sees a
+## launch there, else null.
+static func lure_far_from(session: CoopSession, point_px: Vector2) -> Creature:
+	var boat: Creature = lured_boat(session)
+	if boat == null:
+		return null
+	var at_px: Vector2 = (Vector2(boat.called_to) + Vector2(0.5, 0.5)) * TILE
+	return boat if at_px.distance_to(point_px) > boat.data.patrol.lure_beyond_tiles * TILE else null
 
 
 ## Whether a launch at `point_px` must wait for the dark: a boat of `session`'s island sees it now
