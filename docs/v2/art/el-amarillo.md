@@ -59,14 +59,14 @@ Painter: `python3 -I docs/v2/art/painters/amarillo.py`. It prints whatever break
 
 Flip the whole figure for as long as he stands there, the standing frame too, or the clipboard jumps from hand to hand.
 
-**His words hang 28 px over his point.** `InteractPrompt` puts its bottom edge 12 px over a thing's point, which is his face. His cap ends 26 px over it and the board 25, so at 28 the prompt covers neither. What he says goes in the talk panel; a bubble or a call over him would end its tail at the same 28 px, 11 px to his side.
+**His words hang 28 px over his point.** `InteractPrompt` puts its bottom edge 12 px over a thing's point, which is his face. His cap ends 26 px over it and the board 25, so at 28 the prompt covers neither. What he says goes in the talk panel; a bubble or a call over him would end its tail at the same 28 px, 11 px to his side. The post's own prompt goes under it, its top 18 px under the post's point.
 
 ## The lantern
 
 It stands on the sand between the two and in front of them, clear of the board, of the paper, of his clipboard and of the tin that `la-lata` hangs from the board's tail. Where he stands neither left nor right, it is at the right of the post.
 
 - **Out by day, lit in the dark**, from the same share of dark as a house's windows (`WindowLights.LIT_FROM`, 0.45). It has no flicker.
-- **Its circle in the night** (`NightDarkness`): 44 px (2.75 tiles), its middle 14 px from the post towards him and 10 px up. In it he, his lifted hand, the paper and the board are in full light, but for a few px at the far ends that are one step darker.
+- **Its circle in the night** (`NightDarkness`): 44 px (2.75 tiles), its middle 14 px from the post towards him and 10 px up. In it he, his lifted hand, the paper and the board are in full light, but for a few px at the far ends that are one step darker. While a passenger waits (`hay-puesto`) it is 60 px and its middle moves towards them, as [hay-puesto.md](hay-puesto.md) has it.
 - **Its pool**: a `PointLight2D` of the same middle and the same 44 px, made as `LightLook` makes a set-down lamp's: `FireGlow` rings 1, 0.7, 0.45, 0.22, energy 0.6 times the dark, colour (1, 0.82, 0.5).
 - **It is drawing only.** It joins the group `night_glints` with a `glints()` of its own, as `WindowLights` does. It is not a `LightSpot`: the raid's crabs, the patrols and the lamp's fuel read those. Nobody is seen, found, warmed or kept safe by it, and nobody picks it up.
 
