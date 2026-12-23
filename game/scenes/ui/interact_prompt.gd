@@ -132,6 +132,9 @@ var layout: Callable = func() -> IslandLayoutData: return null
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects the prompt keeps clear of; RunHud answers.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## ultima-vuelta: what a line said over somebody's head keeps clear of: those rects, and what is open over the
+## run (RunHud.words_avoid_rects). Without a HUD, the same rects.
+var words_avoid: Callable = func() -> Array[Rect2]: return avoid.call()
 ## con-ojos-frescos: the other signs of this HUD over the world (PartyMarks' plates), which a name under them gives
 ## way to, like to this prompt; RunHud sets it.
 var plates: Callable = func() -> Array[Rect2]: return []

@@ -123,19 +123,22 @@ func _upright(look: DecorLook, cell: Vector2i) -> Node2D:
 		still.offset = StructureArt.frame_offset(look.texture.get_size())
 		node = still
 	node.name = "%s_%d_%d" % [look.decor_id, cell.x, cell.y]
-	node.position = IslandLayout.cell_center(cell)
+	var back := Vector2(0.0, look.depth)
+	node.position = IslandLayout.cell_center(cell) - back
 	if node is Sprite2D:
-		(node as Sprite2D).offset += look.offset
+		(node as Sprite2D).offset += look.offset + back
 	elif node is AnimatedSprite2D:
-		(node as AnimatedSprite2D).offset += look.offset
+		(node as AnimatedSprite2D).offset += look.offset + back
 	node.add_to_group(&"art_view")
 	if SeeThrough.over(node) == null:
 		SeeThrough.over_finds(node)
+	if look.depth > 0.0:
+		SeeThrough.nothing_under(node)
 	if look.foot != null:
 		var foot := Sprite2D.new()
 		foot.name = FOOT_NAME
 		foot.texture = look.foot
-		foot.position = look.foot_offset
+		foot.position = look.foot_offset + back
 		foot.show_behind_parent = true
 		node.add_child(foot)
 	return node

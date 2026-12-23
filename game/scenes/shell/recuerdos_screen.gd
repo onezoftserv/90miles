@@ -86,7 +86,8 @@ const REFUND_TEXT: String = "−"
 const LOG_HEADING: String = "Bitácora"
 const LOG_LANDED: String = "%d · Llegaste en %d días"
 const LOG_LOST: String = "%d · Isla %d, día %d · %s"
-const LOG_SHOWN: int = 4
+## ultima-vuelta: as many as LOG_ROWS holds under its heading; it was four, over an empty half of the page.
+const LOG_SHOWN: int = 7
 ## la-vitrina: the most rows the log takes under the glass case, its heading among them, so the page keeps its size;
 ## the oldest run goes first.
 const LOG_ROWS: int = 8

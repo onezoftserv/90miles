@@ -67,6 +67,7 @@
     {"from": "portal_losas.png", "to": "decals/portal_losas.png"},
     {"from": "portal_cemento.png", "to": "decals/portal_cemento.png"},
     {"from": "suelo_cueva.png", "to": "decals/suelo_cueva.png"},
+    {"from": "raft_plan.png", "to": "decals/raft_plan.png"},
     {"from": "hueco.png", "to": "decals/hueco.png"},
     {"from": "buried_cache.png", "to": "decals/buried_cache.png"},
     {"from": "stake.png", "to": "decals/stake.png"},

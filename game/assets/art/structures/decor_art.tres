@@ -66,7 +66,7 @@ region = Rect2(16, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_half_raft"]
 atlas = ExtResource("10_raft_site")
-region = Rect2(96, 0, 96, 64)
+region = Rect2(192, 0, 96, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_holed_boat"]
 atlas = ExtResource("11_boat_deck")
@@ -348,6 +348,7 @@ texture = ExtResource("40_rental_shack")
 offset = Vector2(0, -8)
 foot = ExtResource("41_shack_shadow")
 foot_offset = Vector2(0, -10)
+depth = 18.0
 
 [sub_resource type="Resource" id="Resource_empty_raft"]
 script = ExtResource("2_look")

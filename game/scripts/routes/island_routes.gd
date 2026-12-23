@@ -1219,6 +1219,11 @@ func _depart(route_id: StringName, peer_ids: Array[int]) -> void:
 	route_started.emit(route_id, peer_ids)
 
 
+## que-le-falta: whether this island offers `route_id` at all, found or not (every peer has the list).
+func offers(route_id: StringName) -> bool:
+	return _route(route_id) != null
+
+
 func _route(route_id: StringName) -> RouteData:
 	for route: RouteData in offered:
 		if route.id == route_id:

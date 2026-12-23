@@ -415,6 +415,8 @@ func _add_row(text: String, free: bool = false) -> void:
 	row.custom_minimum_size.x = SEAT_WIDTH
 	row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# ultima-vuelta: under its figure also beside a name of three rows.
+	row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.text = text
 	if free:
 		row.set_meta(&"free", true)

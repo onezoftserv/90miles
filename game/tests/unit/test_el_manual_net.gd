@@ -62,9 +62,13 @@ func test_the_party_solves_it_together() -> void:
 	_keeper(host).pages[0].interacted.emit(theirs)
 	assert_true(await wait_until(func() -> bool: return _keeper(client).pages[0].found, TIMEOUT_S), "found for the party")
 	assert_eq(_keeper(client).stand.found, 1)
-	# Not ready: the stand does nothing.
+	# Not ready: the stand only says what it lacks, to whoever looked.
+	var sent: int = _keeper(host).sent_count
 	_keeper(host).stand.interacted.emit(mine)
 	assert_false(_keeper(host).done)
+	assert_eq(_keeper(host).sent_count, sent, "the host's own look is not sent")
+	_keeper(host).stand.interacted.emit(theirs)
+	assert_eq(_keeper(host).sent_count, sent + 1, "the client's is, to them alone")
 	for index: int in range(1, tuning.pages):
 		_keeper(host).pages[index].interacted.emit(mine)
 	assert_true(await wait_until(func() -> bool: return _keeper(client).found_count() == tuning.pages, TIMEOUT_S))

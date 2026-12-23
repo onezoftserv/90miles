@@ -54,6 +54,15 @@ var covered: Callable = func() -> bool: return false
 ## una-pagina-tras-otra: what takes several pages to say waits here for the row, whoever says it.
 var pages: NoticePages = null
 
+## ultima-vuelta: a window is open where the upper row of a line of two would stand, so such a line has its foot
+## here, where the selected item's line is, and that one waits (RunHud says so); 0 while there is none.
+var low_foot_y: float = 0.0:
+	set(value):
+		if low_foot_y != value:
+			low_foot_y = value
+			if panel != null and panel.visible:
+				_place()
+
 var _left_s: float = 0.0
 # letra-entera: the line on show as it was given (the label holds it broken into rows) and its rows.
 var _text: String = ""
@@ -265,12 +274,24 @@ func _grow_px() -> float:
 
 # How far the row's foot stands over its place at one row of normal letters.
 func _lift_px() -> float:
+	if stands_low():
+		return ROW_Y + HudStyle.ROW_PX - low_foot_y
 	return raised_px + (LARGE_RISE_PX if Letra.is_large() else 0.0)
 
 
 ## con-nombre-y-apellido: the row stands clear of whatever has its top at `y`; INF puts it back.
 func stand_over(y: float) -> void:
 	raised_px = maxf(0.0, ROW_Y + HudStyle.ROW_PX - (LARGE_RISE_PX if Letra.is_large() else 0.0) - y)
+
+
+## ultima-vuelta: where the top of a line of two rows stands in its usual place.
+static func two_rows_y() -> float:
+	return ROW_Y + HudStyle.ROW_PX - Letra.row_px() * ROWS_MAX - (LARGE_RISE_PX if Letra.is_large() else 0.0)
+
+
+## ultima-vuelta: the line on show is over the selected item's.
+func stands_low() -> bool:
+	return low_foot_y > 0.0 and raised_px <= 0.0 and _rows > 1 and panel.visible
 
 
 func _place() -> void:

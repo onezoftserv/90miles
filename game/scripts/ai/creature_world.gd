@@ -207,16 +207,23 @@ func all_players() -> Array[PlayerBody]:
 ## this world, nearest first.
 func pack_of(creature: Creature, radius_px: float) -> Array[Creature]:
 	var found: Array[Creature] = []
-	for node: Node in _tree().get_nodes_in_group(Creature.GROUP):
-		var mate := node as Creature
-		if mate == null or mate == creature or mate.world != self or mate.is_queued_for_deletion():
-			continue
-		if mate.data == null or mate.data.id != creature.data.id:
-			continue
+	for mate: Creature in kin_of(creature):
 		if mate.position.distance_to(creature.position) <= radius_px:
 			found.append(mate)
 	found.sort_custom(func(a: Creature, b: Creature) -> bool:
 		return a.position.distance_squared_to(creature.position) < b.position.distance_squared_to(creature.position))
+	return found
+
+
+## los-cangrejos-hacen-cola: the other living creatures of `creature`'s kind on this world, in no order.
+func kin_of(creature: Creature) -> Array[Creature]:
+	var found: Array[Creature] = []
+	for node: Node in _tree().get_nodes_in_group(Creature.GROUP):
+		var mate := node as Creature
+		if mate == null or mate == creature or mate.world != self or mate.is_queued_for_deletion():
+			continue
+		if mate.data != null and mate.data.id == creature.data.id:
+			found.append(mate)
 	return found
 
 

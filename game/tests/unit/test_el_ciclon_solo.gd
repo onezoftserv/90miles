@@ -461,8 +461,8 @@ func test_an_untied_raft_is_smashed_and_the_still_is_taken() -> void:
 	assert_eq(after[&"driftwood"] - before[&"driftwood"], 2, "two planks of it lie about")
 	assert_eq(after[&"rope"] - before[&"rope"], 1, "and a rope")
 	assert_eq(_told_after(shell), PackedStringArray([
-		"El ciclón se llevó la balsa: no 'taba amarrá. Lo que quedó 'tá regao por la orilla.",
-		"El ciclón arrancó lo que tenías puesto pa' sacar agua."]), "and the lone player reads both, one after the other")
+		"El ciclón se llevó la balsa: no 'taba amarrá. Lo que quedó 'tá en la orilla, y la mar lo viene a buscar.",
+		"El ciclón arrancó lo que había puesto pa' coger agua."]), "and the lone player reads both, one after the other")
 
 
 # lo-que-se-llevo-el-ciclon: what the lone player reads of what the storm took, once it has come in.

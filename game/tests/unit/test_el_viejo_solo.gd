@@ -68,3 +68,17 @@ func test_el_viejo_lies_beside_the_skiff_on_the_mangrove() -> void:
 		if child is BossBar:
 			bar = child
 	assert_not_null(bar, "a boss bar")
+	# que-le-falta: his bar is for whoever is near him, and not for whoever left with the dolphins.
+	var me: PlayerBody = shell.session.body(1)
+	me.player_input.enabled = true
+	me.global_position = crocs[0].global_position + Vector2(160.0, 0.0)
+	var plate := bar as BossBar
+	plate.step()
+	assert_true(plate.shown, "near him")
+	me.left_island = true
+	# With nobody ashore he is at rest, and his bar reads on.
+	crocs[0].process_mode = Node.PROCESS_MODE_DISABLED
+	await wait_process_frames(3)
+	assert_false(plate.shown, "at sea his bar would cover the crossing's")
+	me.left_island = false
+	crocs[0].process_mode = Node.PROCESS_MODE_INHERIT

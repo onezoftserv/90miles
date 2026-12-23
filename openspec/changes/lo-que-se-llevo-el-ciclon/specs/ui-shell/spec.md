@@ -1,6 +1,6 @@
 ## ADDED Requirements
 ### Requirement: The hurricane says what it took
-When the hurricane comes in, each player on the island SHALL read on the notice row, as soon as it is free, that it took a raft that was not tied down and where its remains lie, or how many points it shook off a tied one; and that it tore up the stills and rain catchers, if any stood.
+When the hurricane comes in, each player on the island SHALL read on the notice row, as soon as it is free, that it took a raft that was not tied down, that its remains lie on the shore and that the sea is coming for them, or how many points it shook off a tied one; and that it tore up the stills and rain catchers, if any stood.
 
 #### Scenario: Solo, an untied raft
 - **GIVEN** one offline player with an untied raft and a solar still on the storm key

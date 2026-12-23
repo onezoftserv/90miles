@@ -28,6 +28,10 @@ var session: CoopSession = null
 var sky: WorldSky = null
 ## How dark the screen is now, 0 to `tuning.darkness`.
 var level: float = 0.0
+# ultima-vuelta: this peer's player has been on it once: the first picture is as dark as the clock says, and only
+# what changes afterwards comes little by little. A run begins at dawn, and it used to open light, go dark and
+# clear again.
+var _begun: bool = false
 
 var _rect: ColorRect = ColorRect.new()
 var _material: ShaderMaterial = ShaderMaterial.new()
@@ -64,7 +68,8 @@ func _process(delta: float) -> void:
 	if body == null:
 		target = 0.0
 	var rate: float = tuning.darkness / tuning.fade_s if tuning.fade_s > 0.0 else INF
-	level = move_toward(level, target, rate * delta)
+	level = move_toward(level, target, rate * delta) if _begun or body == null else target
+	_begun = _begun or body != null
 	_rect.visible = level > 0.0
 	if not _rect.visible:
 		return

@@ -53,6 +53,9 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 ## and leaves players alone. 3 × 5 health × the 6 crabs of a beach is 90: a full-health player who
 ## never moves cannot be killed by a beach's land crabs alone.
 @export var thief_bites: int = 3
+## los-cangrejos-hacen-cola: pinches all the thieves of a kind on an island give one player, however
+## many beaches they came out on: 6 crabs × 3, a beach's worth.
+@export var thief_bites_per_player: int = 18
 ## A player standing within this many tiles of a beached raft is out of the raiders' reach, and no
 ## raider steps closer to the raft than this.
 @export var raft_safe_tiles: float = 1.25
