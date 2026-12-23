@@ -726,7 +726,7 @@ func _bring(member: Member, delta: float) -> void:
 	var index: int = keeper.travel.history.current_index()
 	if not session().run_record.claim(BRING_CLAIM % [member.npc.id, index], EffectData.Limit.ONCE_PER_RUN, 0):
 		return
-	session().spawn_pickup(block.brings[posmod(index - 1, block.brings.size())], 1, player.global_position, 0.0, member.body.global_position)
+	session().spawn_pickup(block.brings[posmod(index - 1, block.brings.size())], maxi(block.brings_count, 1), player.global_position, 0.0, member.body.global_position)
 
 
 # vale-la-pena, host: a companion who tends (Dayana, Alfredo) gives health back to every living player

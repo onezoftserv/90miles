@@ -129,6 +129,19 @@ func test_one_that_lacks_something_finds_nothing_until_it_is_seen_to() -> void:
 	assert_eq(_lying(find).size(), before + 1, "watered, it does")
 
 
+func test_solo_marisol_gives_for_two() -> void:
+	var body := await _run()
+	var member := _along(&"marisol", body)
+	var before: int = 0
+	for item: WorldItem in _lying(&"coco"):
+		before += item.count
+	_step(member.npc.companion.brings_after_s + 1.0)
+	var after: int = 0
+	for item: WorldItem in _lying(&"coco"):
+		after += item.count
+	assert_eq(after - before, 2, "one from her and one from the stowaway")
+
+
 # --- the nurse and the doctor ----------------------------------------------------------------------
 
 func test_solo_dayana_tends_whoever_is_up_beside_her() -> void:

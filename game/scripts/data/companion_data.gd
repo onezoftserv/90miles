@@ -144,6 +144,8 @@ enum Ability {
 ## the island's number. Empty: it finds nothing.
 @export var brings: Array[StringName] = []
 @export var brings_after_s: float = 45.0
+## How many of it (Marisol two: one from her and one from the stowaway).
+@export_range(1, 5) var brings_count: int = 1
 ## vale-la-pena: health it gives back each second to a player awake within its skill range (the best one
 ## near counts); a resting player is tended by HEAL_PER_NIGHT instead.
 @export var tends_health_per_s: float = 0.0
