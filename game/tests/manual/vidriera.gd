@@ -212,6 +212,10 @@ func ashore(chain: StringName, island: int, clock: float, party: int = 1, pieces
 ## The second of the day (dawn 50, noon 120, dusk 380, night 470). The clock goes on from there.
 func hour(clock: float) -> void:
 	WeatherManager.sky.start_at(clock)
+	# The run opened in the dark of its dawn, which lifts in seconds and not with this jump.
+	for node: Node in get_tree().root.find_children("*", "NightDarkness", true, false):
+		var night := node as NightDarkness
+		night.level = night.target_darkness(false)
 
 
 ## Puts to sea in `route_id`'s vessel with everybody ashore, on a plan of `beats` alone.

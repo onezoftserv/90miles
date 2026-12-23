@@ -69,7 +69,7 @@ Hay malas palabras en español y en inglés; en Ajustes puedes marcar «Sin mala
 
 ## Tus datos
 
-El juego no recoge na', no pide cuenta y no llama a ningún servidor nuestro. Cuando juegas con otros te conectas directo con quien hospeda, así que cada cual puede ver la dirección IP del otro lado: juega con gente que conozcas.
+El juego no nos manda na', no pide cuenta y no llama a ningún servidor nuestro. Cuando juegas con otros, tu nombre y lo que haces van directo a quien hospeda, y cada cual puede ver la dirección IP del otro lado: juega con gente que conozcas.
 
 ## Cómo se hizo
 

@@ -312,6 +312,8 @@ func _toma_balsa() -> void:
 	if site == null:
 		fail("no raft site")
 		return
+	# What lies in reach is picked up before anything is built.
+	tidy(site.global_position, 3.0)
 	place(1, site.global_position + Vector2(-22.0, 17.0))
 	place(2, site.global_position + Vector2(3.0, 17.0))
 	await seconds(1.0)

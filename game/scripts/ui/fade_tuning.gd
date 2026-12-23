@@ -47,6 +47,9 @@ extends Resource
 ## The libreta line on the covered screen, and its header.
 @export var line_color: Color = Color(1.0, 0.93, 0.87)
 @export var header_color: Color = Color(0.72, 0.66, 0.58)
+## una-vuelta-mas: how dark the screen is when its words begin to show, and when they are gone: sooner than that
+## they stood over what people were still saying on it.
+@export_range(0.0, 0.95) var words_from: float = 0.7
 
 @export_group("Picture")
 ## Whether the fade out starts from a still of the last frame drawn (the game under it has

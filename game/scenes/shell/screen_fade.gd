@@ -466,5 +466,6 @@ func _draw_state() -> void:
 		shade.color.a = 1.0
 		circle.set_shader_parameter(&"size_px", shade.size)
 		circle.set_shader_parameter(&"at_px", _at)
-	header_label.modulate.a = shown
-	text_label.modulate.a = shown
+	var told: float = clampf(inverse_lerp(tuning.words_from, 1.0, shown), 0.0, 1.0)
+	header_label.modulate.a = told
+	text_label.modulate.a = told

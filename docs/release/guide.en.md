@@ -18,7 +18,7 @@ What a friend would tell you on the dock before you go. It doesn't give away the
 3. **At midday, find a roof.** While the bar says "Midday," the sun knocks anybody down. The hut gives shade, and the water cools you off. A coconut palm gives you coconuts, not shade.
 4. **Eat and rest.** Building the raft without help takes more energy than almost anybody can hold. When you have almost none left, stand still for a few seconds and a little comes back.
 5. **R is for lying down:** at night, under a roof or by a fire; by day, in the shade, at siesta time or once the raft is ready. Time flies while you sleep; with friends, only if everybody lies down.
-6. **Talk to people, if there are any.** Walk up and hold E. Whoever shouts "Halt!" is the border guard: stay away from that one.
+6. **Talk to people, if there are any.** Walk up and hold E. The border guard comes by patrol boat and shouts "Halt!": stay away from them.
 7. **Leave at night.** By day the patrol boat sees you. At night or in a squall, not so much. Stand on the raft where it says "Set off" and hold E. You set off from one end only: once the bar tells you to set off, if E is for fixing the raft up or fitting something to it, it also tells you which way to move.
 8. **At sea, move around the raft.** Stand at the left or right edge and hold E: the raft goes that way. Shoo off a fin the same way, from the side it's coming at. If you see the patrol boat, paddle the other way, or tie yourself down with E in the middle.
 9. **The raft lands beat up.** Mend it before you leave again. A raft that's falling apart won't take you.

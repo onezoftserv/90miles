@@ -368,6 +368,8 @@ var log_events: bool = false
 var trace: bool = false
 ## The language the run is played in, "es" or "en": its settings file says so, as a player's does.
 var language: String = "es"
+## una-vuelta-mas: played with "Letra: grande", from the same file.
+var large_letters: bool = false
 ## mijo-y-mija: the look the player picked ("body_woman:1:hair_6"), in that file too; "" is the seat's own.
 var look: String = ""
 ## run-bot-movie: above 0, one engine frame is drawn (with the tree paused, like `_pump`) every this
@@ -642,6 +644,8 @@ func _start() -> void:
 			config.set_value("player", "background", String(oficio))
 		config.set_value("display", "fullscreen", false)
 		config.set_value("text", "language", language)
+		if large_letters:
+			config.set_value("text", "size", Letra.Size.LARGE)
 		config.set_value("player", "pinta", look)
 		config.save(_settings_path)
 		perfil = _meta_profile()
