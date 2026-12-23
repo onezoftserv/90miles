@@ -5,7 +5,8 @@ extends Node
 ## session, its bodies, creatures, crossings or the weather, adds no synced property or RPC, and its
 ## random thunder gaps come from its own generator, so sound never changes the simulation.
 ## - Own events (this peer's player only): a bag that gains an item (pickup; lo-callado: not the lamp left
-##   empty in the hand, which HandSounds tells; que-no-canse: one after another they climb a scale), thirst
+##   empty in the hand, which HandSounds tells; a-la-pelota: nor what another sound tells already, ToldGains;
+##   que-no-canse: one after another they climb a scale), thirst
 ##   falling to the Sed bar's pulse step (thirst_low) and the broken compass's needle rattling (compass_rattle).
 ##   The hurt and use cues come from MetersHud, which follows the body the meters show.
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
@@ -27,8 +28,6 @@ extends Node
 const TILE_PX: float = 16.0
 ## Seconds a client lets a new body or boat settle before it trusts a change in it.
 const CLIENT_SETTLE_S: float = 1.5
-## entre-socios: what a friend threw may reach a guest's bag this long after word of the throw.
-const THROWN_S: float = 0.5
 ## el-bote-del-68: the Miami fisherman's diesel, on the Strait.
 const FISHERMAN_MOTOR: StringName = &"pesquero_motor"
 ## la-balsa-suena: a party carried past its island comes ashore to the same tune, lower and tired.
@@ -58,15 +57,15 @@ var norte_source: Callable = func() -> int: return WeatherManager.sky.norte
 
 ## recien-llegao: what the patrol's news is to the ear; the shell hands it the lines of LureWatch.
 var guard := GuardWord.new()
+## a-la-pelota: what the bag and the meters gain and another sound tells; the shell shows it to the meters' cues.
+var gains := ToldGains.new()
 
 var _rng := RandomNumberGenerator.new()
 var _thirst: ThresholdCue = null
 var _bag := InventoryGain.new()
-# The bag gained something since the last step; and until when a gain is what a friend threw, which is heard when it
-# gets here (CompanySounds) and not as it leaves their hands.
+# The bag gained something since the last step.
 var _gained: bool = false
 var _spent: Dictionary[StringName, StringName] = {}
-var _thrown_until_s: float = -INF
 # que-no-canse: how many pick-ups came before the last one in its run, when that was, and what the run is tuned to.
 var _climbed: int = 0
 var _picked_s: float = -INF
@@ -130,8 +129,7 @@ func bind(run_session: CoopSession, peer_id: int, needle: CompassNeedle = null) 
 	_rng.randomize()
 	if needle != null and not needle.rattled.is_connected(_on_rattled):
 		needle.rattled.connect(_on_rattled)
-	if not session.item_tossed.is_connected(_on_tossed):
-		session.item_tossed.connect(_on_tossed)
+	gains.bind(session, local_peer)
 	_was_squall = RunAmbience.is_squall(weather_source.call(), bank)
 	_was_pending = pending_source.call()
 	_thunder_in_s = _next_gap() if _was_squall else INF
@@ -144,6 +142,7 @@ func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
 	_now_s += delta
+	gains.step(_now_s)
 	_follow_body()
 	_step_pickup()
 	_step_ambience()
@@ -200,14 +199,12 @@ func _spent_lights() -> Dictionary[StringName, StringName]:
 	return _spent
 
 
-# A frame late, because on the host a throw is in the bag before anybody is told it was one.
+# A frame late, because on the host a throw or a deal is in the bag before anybody is told it was one.
 func _step_pickup() -> void:
 	if not _gained:
 		return
 	_gained = false
-	if _now_s <= _thrown_until_s:
-		_thrown_until_s = -INF
-	else:
+	if not gains.takes_bag():
 		_climb()
 		_out().play_sfx_at(PICKUP, bank.pickup_db(_climbed), 0.0, _tuned * bank.pickup_pitch(_climbed))
 
@@ -223,11 +220,6 @@ func _climb() -> void:
 	if _climbed == 0:
 		_tuned = 1.0 + _rng.randf_range(-bank.pickup_spread, bank.pickup_spread)
 	_picked_s = _now_s
-
-
-func _on_tossed(_from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
-	if caught and to_peer == local_peer:
-		_thrown_until_s = _now_s + THROWN_S
 
 
 # True while the local body is new enough that its state may still be arriving (a client only).

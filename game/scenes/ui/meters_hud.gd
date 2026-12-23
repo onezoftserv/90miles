@@ -34,6 +34,10 @@ const BLUR_CLEAR_MAX: int = 8
 const SHARP_GROUP: StringName = &"hud_sharp_under_blur"
 const CLEAR_PAD_PX: float = 1.0
 
+## a-la-pelota: whether what a meter gains now is told by another sound (ToldGains, from the shell): then it is seen here
+## and not heard.
+var gains_told: Callable = func() -> bool: return false
+
 var _meters: SurvivalMeters = null
 # The recent rate of each bar's meter, by DataEnums.Meter.
 var _trends: Dictionary[int, MeterTrend] = {}
@@ -217,10 +221,8 @@ func step(delta: float) -> void:
 			if bar.meter == DataEnums.Meter.HEALTH:
 				bar.show_owed(shown_meters.health_owed)
 		bar.step(delta)
-	if jumped:
-		_cue(&"use_done")
-	elif cheered:
-		_cue(&"morale_up")
+	if (jumped or cheered) and not gains_told.call():
+		_cue(&"use_done" if jumped else &"morale_up")
 	_step_animo_cue(shown_meters)
 	_fill_status_rows()
 	_veil.step(delta)

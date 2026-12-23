@@ -208,6 +208,8 @@ SPEC_IDS = {
     "arrow_turn", "fly_visit", "rack_ready", "motor_away",
     # 2026-12-23, change recien-llegao: what the guard's comings and goings mean: nobody watches the sea, somebody does again, and a friend rowed away.
     "sea_open", "sea_shut", "rowed_off",
+    # 2026-12-23, change a-la-pelota: a game of ball on the beach (a hit, a foul, one that leaves the cay, an out and three strikes) and the patrol launch that runs out of gas at the shore with a friend aboard.
+    "bat_crack", "bat_foul", "bat_homer", "ball_out", "strike_call", "out_of_gas",
 }
 
 
