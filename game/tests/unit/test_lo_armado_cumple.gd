@@ -169,6 +169,12 @@ func test_solo_a_flooded_pit_keeps_the_tied_bundle_and_what_is_in_it() -> void:
 	assert_eq(pit.contents.slots.filter(func(slot: InventorySlot) -> bool: return not slot.is_empty())[0].bundle[0].count, 2, "with its two cans")
 
 
+# What floats stays, so the warning speaks of what lies loose.
+func test_the_king_tides_warning_speaks_of_what_is_loose() -> void:
+	assert_string_contains(hud_text.line(&"marea_viva_coming", "es"), "suelto")
+	assert_string_contains(hud_text.line(&"marea_viva_coming", "en"), "loose")
+
+
 # --- rain is rain ----------------------------------------------------------------------------------
 
 func test_solo_the_hurricanes_rain_fills_the_catcher() -> void:
@@ -291,6 +297,20 @@ func test_solo_worn_gloves_keep_the_guao_off() -> void:
 	assert_false(gloved.meters.has_status(ST.SUNBURN), "and the hand is whole")
 
 
+# The oysters' card and the place they grow in teach the same thing: gloves, for a knife saves nobody.
+func test_solo_the_oyster_roots_ask_for_gloves_and_not_for_a_knife() -> void:
+	var me := _session().body(CoopSession.HOST_ID)
+	me.inventory.add(&"knife", 1)
+	me.held_slot = 0
+	_pick(me, &"oysters")
+	assert_eq(me.inventory.count_id(&"oysters"), 1, "a knife is not asked for")
+	assert_true(me.meters.has_status(ST.BLEEDING), "and it does not keep the hand from the cut")
+	var place := GameState.content.get_entry(&"pois", &"ostionera") as PoiData
+	assert_string_contains(place.description_es, "guantes")
+	assert_string_contains(place.description_en, "gloves")
+	assert_false(place.description_es.contains("cuchillo") or place.description_en.contains("knife"), "so the place promises no knife")
+
+
 # --- the man o' war ---------------------------------------------------------------------------------------
 
 func test_solo_a_bare_hand_that_kills_a_man_o_war_is_stung() -> void:
@@ -369,6 +389,26 @@ func test_solo_a_lamp_is_not_set_down_in_the_water_and_says_so() -> void:
 		assert_eq(ItemUser.check(me, 0, set_down, me), ItemUser.Reason.LIGHT_WATER, String(id))
 		me.position = Vector2(5.5, 5.5) * TILE
 		assert_eq(ItemUser.check(me, 0, set_down, me), ItemUser.Reason.OK, String(id))
+
+
+# A lamp in the hand of a wader is lit, and so is one dropped in the shallows: the line may not say that
+# it gives no light in the water.
+func test_solo_the_line_of_a_lamp_not_set_down_is_true_of_a_lamp() -> void:
+	var grid := GridTerrain.new()
+	grid.default_terrain = T.SHALLOWS
+	var session := _session(grid)
+	var me := session.body(CoopSession.HOST_ID)
+	var keeper := LightKeeper.of(session)
+	keeper.set_physics_process(false)
+	keeper.phase_override = NIGHT
+	me.position = Vector2(5.5, 5.5) * TILE
+	me.inventory.add(&"chismosa", 1)
+	me.held_slot = 0
+	keeper.step(0.1)
+	assert_true(LightSpot.carried_by(me), "it is lit in the hand of whoever wades")
+	assert_eq(ItemUser.check(me, 0, 0, me), ItemUser.Reason.LIGHT_WATER)
+	assert_false(hud_text.refusal(&"light_water", "es").contains("alumbra"))
+	assert_false(hud_text.refusal(&"light_water", "en").contains("light"))
 
 
 func test_every_new_refusal_has_its_line_and_it_fits() -> void:

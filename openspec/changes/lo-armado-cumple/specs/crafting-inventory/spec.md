@@ -261,7 +261,7 @@ The flare SHALL be a one-use item whose use throws it: the host takes it from th
 - **THEN** the first throw is refused with its line and the flare is still in the bag; the second lands on the beach and burns
 
 ### Requirement: Setting a light down
-A lamp or torch SHALL offer "Poner": the host takes the unit in hand out of the inventory and lays it as a pick-up where the player stands, with the uses it had. Lying there in a lit phase it is lit and burns its own fuel at the same rate; dry, it is replaced by its remainder item. Picking it up gives it back with the uses left. It is refused, changing nothing, where the player stands in water, and the line reads "En el agua no alumbra: eso va en tierra.". A client never lays it itself.
+A lamp or torch SHALL offer "Poner": the host takes the unit in hand out of the inventory and lays it as a pick-up where the player stands, with the uses it had. Lying there in a lit phase it is lit and burns its own fuel at the same rate; dry, it is replaced by its remainder item. Picking it up gives it back with the uses left. It is refused, changing nothing, where the player stands in water, and the line reads "Ahí hay agua: eso va en tierra.". A client never lays it itself.
 
 #### Scenario: Solo sets a lamp down and takes it back
 - **GIVEN** one offline player at night whose chismosa has 4 uses

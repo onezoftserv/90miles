@@ -419,7 +419,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here."),
 &"flare_lost": PackedStringArray("Pa' ese lao cae al agua y se apaga. Mira pa' tierra.", "That way it drops in the water and dies. Face the land."),
 &"flares_enough": PackedStringArray("Ya hay bastantes bengalas ardiendo. Guárdala.", "There are enough flares burning. Save it."),
-&"light_water": PackedStringArray("En el agua no alumbra: eso va en tierra.", "It gives no light in the water: set it on land."),
+&"light_water": PackedStringArray("Ahí hay agua: eso va en tierra.", "That's water: it goes on dry land."),
 &"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
@@ -732,7 +732,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"cave_caught": PackedStringArray("¡Me cogió la marea adentro! Salgo molío, pero salgo.", "The tide caught me inside! I'm beat, but I'm getting out."),
 &"cave_caught_took": PackedStringArray("¡Me cogió la marea adentro! El mar me arrancó algo de la mano: %s.", "The tide caught me inside! The sea tore something from my hand: %s."),
 &"medal_raised": PackedStringArray("¡La Caridad te levantó! La medalla no te levanta más en este viaje.", "The Virgencita got you up! The medal won't do it again this run."),
-&"marea_viva_coming": PackedStringArray("Luna llena y el agua subiendo... ¡marea viva! Lo que esté en la arena se lo lleva: to' pa' las matas.", "Full moon and the water rising... king tide! It takes whatever's on the sand: everything up by the palms."),
+&"marea_viva_coming": PackedStringArray("Luna llena y el agua subiendo... ¡marea viva! Lo que esté suelto en la arena se lo lleva: to' pa' las matas.", "Full moon and the water rising... king tide! It takes whatever's loose on the sand: everything up by the palms."),
 &"set_piece_foot": PackedStringArray("[%s] Escoger  [%s] Salir", "[%s] Choose  [%s] Leave"),
 &"set_piece_wait": PackedStringArray("(te toca en %d s)", "(your turn in %d s)"),
 &"set_piece_due": PackedStringArray("(¡te toca!)", "(your turn!)"),
