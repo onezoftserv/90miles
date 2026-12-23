@@ -10,6 +10,8 @@ extends VBoxContainer
 
 ## What the words say after the mile, the first that fits.
 const HERE: String = "Milla %d de %d. %s"
+## la-balsa-con-nombre: before them, the raft's name when it has one.
+const ABOARD: String = "%s: milla %d de %d. %s"
 const LANDED: String = "Se acabó el mar."
 ## The party landed and this player had died on the way.
 const LANDED_WITHOUT: String = "Tu gente llegó. Que te guarden café."
@@ -104,6 +106,8 @@ func is_record() -> bool:
 static func words_for(shown: RunSummary) -> String:
 	if shown.mile < 0:
 		return ""
+	if not shown.raft_name.is_empty():
+		return Habla.t(ABOARD) % [shown.raft_name, shown.mile, Journey.total_miles(), _remark(shown)]
 	return Habla.t(HERE) % [shown.mile, Journey.total_miles(), _remark(shown)]
 
 

@@ -1,0 +1,3 @@
+- [x] 1.1 The trees read what lies in plain sight, and clear its very cell.
+- [x] 1.2 The manual's pages and stand, the arrow post and the rite's flowers join it, each with its picture's place.
+- [x] 1.3 Tests with 1 player, offline.

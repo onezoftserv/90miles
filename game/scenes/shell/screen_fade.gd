@@ -41,6 +41,8 @@ const TUNING: FadeTuning = preload("res://resources/fade_tuning.tres")
 const EPSILON_S: float = 0.0001
 # The widest a row of the libreta line gets, and the middle of the picture it stands on.
 const LINE_PX: float = 400.0
+# tambien-en-grande: the same with large letters, half as wide again.
+const LARGE_LINE_PX: float = 600.0
 const MIDDLE_PX: float = 320.0
 
 var tuning: FadeTuning = TUNING
@@ -75,8 +77,10 @@ func _ready() -> void:
 	_draw_state()
 
 
+# el-sueno-cunde: in the player's own time: a party that sleeps runs the world many times faster, and the
+# eyes still take as long to close.
 func _process(delta: float) -> void:
-	advance(delta)
+	advance(EarClock.s(delta))
 
 
 func _input(event: InputEvent) -> void:
@@ -147,6 +151,8 @@ func cover(to: Color) -> void:
 func set_line(header: String, body: String) -> void:
 	if not _auto or body.is_empty() or (phase != Phase.OUT and phase != Phase.HOLD):
 		return
+	Letra.dress(header_label)
+	Letra.dress(text_label)
 	header_label.text = header
 	text_label.text = body
 	_fit_rows()
@@ -161,7 +167,8 @@ func _fit_rows() -> void:
 	var font_px: int = text_label.get_theme_font_size(&"font_size")
 	# A Label counts the space after a row's last word.
 	var space: float = HudStyle.text_px(" ", font, font_px) + 1.0
-	var wide: float = ceilf(HudStyle.snug_px(text_label.text, LINE_PX - space, font, font_px) + space)
+	var most: float = LARGE_LINE_PX if Letra.is_large() else LINE_PX
+	var wide: float = ceilf(HudStyle.snug_px(text_label.text, most - space, font, font_px) + space)
 	text_label.offset_left = roundf(MIDDLE_PX - wide / 2.0)
 	text_label.offset_right = text_label.offset_left + wide
 
@@ -198,7 +205,7 @@ func ending_colour(landed: bool) -> Color:
 	return tuning.soft_landing_color if HurtCues.reduce_flashes else tuning.landing_color
 
 
-## Moves the fade on by `delta` seconds; `_process` calls it every frame, paused or not.
+## Moves the fade on by `delta` real seconds; `_process` calls it every frame, paused or not.
 func advance(delta: float) -> void:
 	if phase == Phase.IDLE:
 		return

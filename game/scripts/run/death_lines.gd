@@ -50,6 +50,15 @@ func count(cause: StringName) -> int:
 	return found.size()
 
 
+## The id of every line, of any cause.
+func line_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for found: Array[DialogueLineData] in _by_cause.values():
+		for line: DialogueLineData in found:
+			ids.append(String(line.id))
+	return ids
+
+
 ## The lines of `cause` in file order, or of `other` when it has none.
 func pool(cause: StringName) -> Array[DialogueLineData]:
 	return _by_cause.get(cause if count(cause) > 0 else DeathCause.OTHER, [] as Array[DialogueLineData])
@@ -64,11 +73,32 @@ func line_for(cause: StringName, run_seed: int, nth: int) -> DialogueLineData:
 	return found[posmod(run_seed + nth, found.size())]
 
 
+## la-misma-piedra: the first line of `found`, from `start` on, that `read` (the last read at the end) does not
+## hold, or the one read longest ago; the lines of `after` are looked at last. Null with neither.
+static func least_read(found: Array[DialogueLineData], start: int, read: PackedStringArray, after: Array[DialogueLineData] = []) -> DialogueLineData:
+	var best: DialogueLineData = null
+	var best_at: int = 0
+	for i: int in found.size() + after.size():
+		var line: DialogueLineData = found[posmod(start + i, found.size())] if i < found.size() else after[i - found.size()]
+		var at: int = read.rfind(String(line.id))
+		if best == null or at < best_at:
+			best = line
+			best_at = at
+	return best
+
+
 ## The pool `cause` reads from: its own lines, else `creature`'s for a creature in `catalog`.
 func state_of(cause: StringName, catalog: ContentCatalog) -> StringName:
 	if count(cause) == 0 and count(CREATURE) > 0 and catalog != null and catalog.has_entry(CREATURE_TYPE, cause):
 		return CREATURE
 	return cause
+
+
+## The tips `cause` has of its own, from the first thing to know on; none for a creature that only has its
+## counter text.
+static func tips_of(cause: StringName, catalog: ContentCatalog) -> Array[DialogueLineData]:
+	var tips := from_catalog(catalog, TIPS_ID)
+	return tips.pool(cause) if tips.count(cause) > 0 else ([] as Array[DialogueLineData])
 
 
 ## What `cause` could have been met with (que-no-te-pase): its tip under `run_seed`, else the

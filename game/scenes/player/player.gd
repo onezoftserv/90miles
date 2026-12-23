@@ -14,6 +14,9 @@ signal robbed(item_id: StringName, thief: StringName)
 ## lo-que-pico: what a finished try at fishing by hand came to when no fish went in the bag, as the key
 ## of its line (HandWork.CATCH_LINES); on the host as it happens, on the fisher's own peer when told.
 signal fished(line_key: StringName)
+## los-recuerdos-hablan: a keepsake this player carries did its work for the first time this run, where nothing
+## else would show it; on the host as it happens, on the player's own peer when told.
+signal keepsake_acted(id: StringName)
 
 ## Every player body, for teammate checks.
 const GROUP: StringName = &"players"
@@ -122,6 +125,8 @@ var background_id: StringName = &""
 ## los-recuerdos: the keepsakes this player brought into the run (host state, set once by
 ## Recuerdos.equip).
 var keepsake_ids: Array[StringName] = []
+## los-recuerdos-hablan: the keepsakes that have said so this run (`hear_keepsake`).
+var keepsakes_heard: Array[StringName] = []
 ## te-conozco: NPC id -> the runs before this one in which this player met them (host state, set once
 ## from their profile, Conocidos), read by a RETURNING condition.
 var known_by: Dictionary[StringName, int] = {}
@@ -281,6 +286,15 @@ func rebind(peer_id: int, net_role: PlayerNet.Role, send: Callable) -> void:
 	refresh_local()
 
 
+## los-recuerdos-hablan: keepsake `id`, which this player carries, did its work: said once a run, and only by one
+## that has words for it.
+func hear_keepsake(id: StringName) -> void:
+	if keepsakes_heard.has(id) or Recuerdos.acted_text(id).is_empty():
+		return
+	keepsakes_heard.append(id)
+	keepsake_acted.emit(id)
+
+
 ## Host (CaptureRules): makes the body a captive led by `by` (a soldier), or one aboard the boat that
 ## hauled them (`aboard`), or frees it where it stands. Any press under way is dropped.
 func set_captive(value: bool, by: Node2D = null, aboard: bool = false) -> void:
@@ -404,6 +418,7 @@ func _meter_context() -> MeterContext:
 	var context := MeterContext.new()
 	context.phase = climate.phase
 	context.midday = climate.midday
+	context.sun_out = climate.direct_sun
 	context.heat_factor = climate.heat_factor
 	context.thirst_factor = climate.thirst_factor
 	context.shaded = terrain.is_shaded(here)

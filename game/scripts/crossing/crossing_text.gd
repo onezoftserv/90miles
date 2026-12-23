@@ -40,6 +40,9 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## line when it floats again.
 @export var broke_refloat: PackedStringArray
 @export var refloated: PackedStringArray
+## la-balsa-con-nombre: the same two for a raft with a name.
+@export var broke_named: PackedStringArray
+@export var refloated_named: PackedStringArray
 ## lo-que-dice-la-mar: the vessel broke for good under a rider with empty hands (what a hand held has its
 ## own line, OverboardTuning.dropped_broken).
 @export var broke_swim: PackedStringArray

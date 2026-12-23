@@ -1,0 +1,2 @@
+- [x] 1.1 The floats of a body go up clear of those of the bodies before it; tests with two bodies and with 1 player.
+- [x] 1.2 Looked at in two real windows, both riders in the water.

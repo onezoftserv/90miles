@@ -1,0 +1,2 @@
+- [x] 1.1 What is shown all at once is written in every libreta.
+- [x] 1.2 Tests: 1 player offline; host, friend and one who joins later.

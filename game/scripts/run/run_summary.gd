@@ -3,7 +3,8 @@ extends RefCounted
 ## What the run summary shows (endings-progression "Run summary totals" and "Cause of death on
 ## the run summary"): the totals and one entry per player. Entry keys: `name`, `dead`, `cause`
 ## (a DeathCause id, empty for a survivor), `cause_label`, `line` (the one-liner), `line_id`,
-## `peer` (0 for a removed player), and `route` (its name) and `route_id` only for a survivor who
+## `peer` (0 for a removed player), `tip` for a death (what to do next time), with `again` when the run before
+## ended the same way for this peer's player (la-misma-piedra), and `route` (its name) and `route_id` only for a survivor who
 ## left by a route, whose one-liner is that route's (endings-progression "Survivor one-liners"), and
 ## `swam` only for one of them who came in swimming because what they left on broke (con-los-brazos).
 ## `nickname` (los-nombretes) is what the run leaves them called, and why.
@@ -20,6 +21,8 @@ var islands_reached: int = 1
 ## hand), and the furthest this install's player had been before it (0: this was the first run).
 var mile: int = -1
 var best_mile_before: int = 0
+## la-balsa-con-nombre: the raft's name with its number, "" for none.
+var raft_name: String = ""
 var days: int = 1
 var length_s: float = 0.0
 ## papo: companions who reached land with the party, and those met and lost (dead, left behind, or
@@ -66,6 +69,8 @@ var points_banked: int = 0
 ## lo-ganado: whether the bank holds no more, and whether a boost is still for sale.
 var points_full: bool = false
 var points_useful: bool = true
+## la-balsa-con-nombre: every boost is bought and nothing for the raft yet: the points have a new use.
+var points_open_raft: bool = false
 ## el-premio-en-la-mano: some were spent on the Recuerdos page since the run ended.
 var points_spent: bool = false
 var entries: Array[Dictionary] = []
@@ -74,11 +79,23 @@ var entries: Array[Dictionary] = []
 var landed: bool = false
 ## los-que-se-quedan: the party chose to stay with the family on the storm key: no landing and no loss.
 var stayed: bool = false
+## aunque-se-caiga: the run may go on without this peer's player, who lost its host or left it dead: it is
+## counted as it stood, and nothing of it is an ending.
+var cut: bool = false
+## aunque-se-caiga: the islands of this run paid when it was counted so before, and the rest that count paid
+## (Perfil.LOG_PAID); on a run cut short, once it is closed, what the two have paid.
+var islands_paid: int = 0
+var paid: Dictionary = {}
+## la-misma-piedra: what this player's row says, on a run cut short: read once this summary shows.
+var unread_lines: PackedStringArray = []
 ## This peer's libreta so far, one page per island reached: `header` ("Día 2 · Milla 20") and `text`.
 var libreta: Array[Dictionary] = []
 ## After a landing this peer lived through: the line written on land, then the promise's answer
 ## (a page with an empty header). Empty otherwise.
 var landing: Array[Dictionary] = []
+## otra-vez-de-este-lado: what this peer writes on landing again, before the libreta is read back; empty on a
+## first landing.
+var again: Array[Dictionary] = []
 ## Whether the landing card plays for this peer before the summary shows.
 var ending: bool = false
 ## el-estrecho: the run's ending (DataEnums.Ending, or EndingScene.NONE) and its handwritten scene as
@@ -93,6 +110,8 @@ var flags: Dictionary[StringName, bool] = {}
 ## las-estampas: each player's look when the summary was made, by peer id: {slot, pinta} (the body's
 ## look slot and its Pinta). The ending's picture draws the living players in them; drawing only.
 var looks: Dictionary[int, Dictionary] = {}
+# ese-ya-me-lo-se: the one-liners and nicknames the host had read when the run began, the last at the end, then this summary's.
+var _told: PackedStringArray = []
 
 
 ## The summary of `session`'s run, read from its players, their routes and the run seed.
@@ -101,6 +120,7 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	made.islands_reached = islands
 	made.days = day
 	made.length_s = run_length_s
+	made._told = session.world_state.get(CoopSession.TOLD_KEY, PackedStringArray()).duplicate()
 	var run_seed: int = session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	var travel := IslandTravel.of(session)
@@ -119,12 +139,47 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	if companions != null:
 		made.set_companions(companions.fates())
 	made.flags = session.run_record.flags.duplicate()
+	# A run that built no raft had none to name.
+	made.raft_name = LaBalsa.name_in(session.run_record) if LaBalsa.number(session.run_record) > 0 else ""
 	var removed: Array[String] = session.removed_names()
 	var causes: Array[StringName] = session.removed_causes()
 	for index: int in removed.size():
 		var cause: StringName = causes[index] if index < causes.size() else DeathCause.REMOVED
 		made._add_dead(removed[index], 0, cause, run_seed, lines, catalog, session.locale)
 	return made
+
+
+## aunque-se-caiga: the run is counted as it stands: whoever is alive is still in it.
+func cut_short() -> void:
+	cut = true
+	for entry: Dictionary in entries:
+		if not entry["dead"]:
+			entry["cut"] = true
+			# At sea when it was cut: the way off's line says they arrived.
+			entry["line"] = ""
+			entry["line_id"] = &""
+			entry.erase("route")
+			entry.erase("route_id")
+
+
+## aunque-se-caiga: `unread` is this same run counted before as it stood, which nobody has read: what it won is
+## told here.
+func take_in(unread: RunSummary) -> void:
+	prizes.append_array(unread.prizes)
+	points_earned += unread.points_earned
+	if carried.is_empty():
+		carried = unread.carried
+
+
+## el-premio-en-la-mano: what is left in `perfil`'s bank now, some of it spent since the run ended.
+func count_points_left(perfil: Perfil) -> void:
+	points_open_raft = RaftShop.can_start(perfil)
+	if points_banked == perfil.puntos and points_useful == Puntos.anything_left(perfil):
+		return
+	points_banked = perfil.puntos
+	points_full = perfil.puntos >= Puntos.tuning().max_banked
+	points_useful = Puntos.anything_left(perfil)
+	points_spent = true
 
 
 ## The names of the prizes of `kind`, in order.
@@ -134,6 +189,11 @@ func prize_names(kind: RunPrize.Kind) -> Array[String]:
 		if prize.kind == kind:
 			names.append(prize.thing)
 	return names
+
+
+## otra-vez-de-este-lado: whether this peer had read the ending's scene in a run before.
+func ending_known() -> bool:
+	return not ending_name.is_empty() and not ending_new
 
 
 ## Whether an ending's scene plays for this peer: a landing it lived through, or one of the endings
@@ -154,14 +214,16 @@ func set_companions(fates: Dictionary[StringName, int]) -> void:
 			companions_lost += 1
 
 
-# los-nombretes: `nickname` on each entry, from what each player got up to.
+# los-nombretes: `nickname` on each entry, from what each player got up to. otro-nombrete: one the host has not read
+# before one they have; `nickname_id` is read with the rest of the summary.
 func _give_nicknames(session: CoopSession, run_seed: int) -> void:
 	var counted: Array[PackedInt32Array] = []
 	for entry: Dictionary in entries:
 		counted.append(Fechorias.of(session.body(entry["peer"])).counts)
-	var given: PackedStringArray = Nombretes.standard().deal(counted, run_seed, session.locale)
+	var given: Array[NombreteData] = Nombretes.standard().deal(counted, run_seed, _told)
 	for index: int in entries.size():
-		entries[index]["nickname"] = given[index]
+		entries[index]["nickname"] = given[index].text(given[index].times_in(counted[index]), session.locale)
+		entries[index]["nickname_id"] = given[index].id
 
 
 # A death: the cause, its label and the line this cause's next player gets.
@@ -170,7 +232,7 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 	for earlier: Dictionary in entries:
 		if earlier["cause"] == cause:
 			nth += 1
-	var line := lines.line_for(lines.state_of(cause, catalog), run_seed, nth)
+	var line := joke(lines.pool(lines.state_of(cause, catalog)), run_seed + nth)
 	entries.append({
 		"name": player_name, "dead": true, "cause": cause,
 		"cause_label": DeathCause.label(cause, catalog),
@@ -179,6 +241,55 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 		# que-no-te-pase: the summary says it once, however many died of it.
 		"tip": DeathLines.tip_for(cause, run_seed, catalog, locale),
 	})
+
+
+## ese-ya-me-lo-se: a line of `pool` for this summary, the same on every peer: from `start` on, the first that the
+## host had not read when the run began and that this summary does not say already, or the one read longest ago.
+func joke(pool: Array[DialogueLineData], start: int) -> DialogueLineData:
+	var line := DeathLines.least_read(pool, start, _told)
+	if line != null:
+		_told.append(String(line.id))
+	return line
+
+
+## ese-ya-me-lo-se: the one-liners and nicknames among `read` (Perfil.read_lines), in its order: what a host tells
+## its run.
+static func jokes_in(read: PackedStringArray, catalog: ContentCatalog) -> PackedStringArray:
+	var jokes := PackedStringArray()
+	for id: StringName in [DeathLines.CONTENT_ID, DeathLines.SURVIVOR_ID] as Array[StringName]:
+		jokes.append_array(DeathLines.from_catalog(catalog, id).line_ids())
+	jokes.append_array(Nombretes.standard().ids())
+	return PackedStringArray(Array(read).filter(func(id: String) -> bool: return jokes.has(id)))
+
+
+## la-misma-piedra: `peer_id`, this peer's player, reads for each cause a tip they have not read yet, the first of
+## it: `read` holds the ids of the lines their profile read (the last at the end), and `ended_before` how the run
+## before this one ended for them, as the log says it. `sent_back`: a cutter took them home, so whoever is alive did
+## not arrive, and their row says no line. Returns the ids of all this summary says: every row's one-liner
+## (ese-ya-me-lo-se) and nickname (otro-nombrete), and the tips.
+func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, catalog: ContentCatalog, locale: String = Habla.locale, sent_back: bool = false) -> PackedStringArray:
+	var said := PackedStringArray()
+	var tips: Dictionary[StringName, DialogueLineData] = {}
+	for entry: Dictionary in entries:
+		var dead: bool = entry["dead"]
+		var joke_id := String(entry.get("line_id", &""))
+		if not joke_id.is_empty() and (dead or not sent_back):
+			said.append(joke_id)
+		var nickname_id := String(entry.get("nickname_id", &""))
+		if not nickname_id.is_empty():
+			said.append(nickname_id)
+		if peer_id == 0 or not dead:
+			continue
+		if entry["peer"] == peer_id and not ended_before.is_empty() and ended_before == entry["cause_label"]:
+			entry["again"] = true
+		var cause: StringName = entry["cause"]
+		if not tips.has(cause):
+			tips[cause] = DeathLines.least_read(DeathLines.tips_of(cause, catalog), 0, read)
+			if tips[cause] != null:
+				said.append(String(tips[cause].id))
+		if tips[cause] != null:
+			entry["tip"] = DeathLines.text(tips[cause], locale)
+	return said
 
 
 ## A survivor: the route they left by, if any, and that route's line for the next survivor of it
@@ -194,7 +305,7 @@ func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_se
 		for earlier: Dictionary in entries:
 			if not earlier["dead"] and (WRECKED if earlier.get("swam", false) else earlier.get("route_id", &"")) == pool:
 				nth += 1
-		var line := arrival_lines.line_for(pool, run_seed, nth)
+		var line := joke(arrival_lines.pool(pool), run_seed + nth)
 		entry["line"] = DeathLines.text(line, locale)
 		entry["line_id"] = line.id if line != null else &""
 	entries.append(entry)

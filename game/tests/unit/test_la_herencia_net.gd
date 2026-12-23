@@ -69,6 +69,13 @@ func test_the_host_applies_what_the_clients_profile_carries() -> void:
 	var saved: String = HudText.load_default().line(&"medal_raised", "es")
 	assert_eq(papo.hud.notice.shown_text(), saved, "on its own screen")
 	assert_ne(host.hud.notice.shown_text(), saved, "and not on the host's")
+	# los-recuerdos-hablan: the same for a keepsake that did its work.
+	host.hud.notice.clear()
+	papo.hud.notice.clear()
+	papo_on_host.hear_keepsake(&"nudo_pescador")
+	var held: String = Recuerdos.data(&"nudo_pescador").acted_es
+	assert_true(await shells.wait(func() -> bool: return papo.hud.notice.has_line(held)), "the client hears its knot held")
+	assert_false(host.hud.notice.has_line(held))
 
 
 func _write(perfil_path: String) -> void:

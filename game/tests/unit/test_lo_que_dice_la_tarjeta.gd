@@ -186,7 +186,7 @@ func test_the_tip_for_the_thirsty_is_one_that_helps() -> void:
 		for line: DialogueLineData in state.lines:
 			if line.id == &"tip_thirst_2":
 				said = line
-	assert_eq(tips.count(&"thirst"), 2)
+	assert_gte(tips.count(&"thirst"), 2, "and those of la-misma-piedra")
 	assert_string_contains(said.text_es, "antes de zarpar")
 	assert_string_contains(said.text_en, "before you set off")
 	for vessel: String in ["pomo", "jug"]:

@@ -107,6 +107,8 @@ var heat: float = 0.0:
 		heat = clamped
 		meter_changed.emit(DataEnums.Meter.HEAT, heat)
 
+## el-sueno-cunde: all the energy lying down has given over the run: what a kept run may keep of it (RunSave).
+var rested: float = 0.0
 var energy: float = MAX_ENERGY:
 	set(value):
 		var clamped := _clamped(value)
@@ -590,11 +592,6 @@ func breathing() -> bool:
 	return tuning.breather_delay_s > 0.0 and _still_s >= tuning.breather_delay_s and energy < minf(tuning.breather_energy_cap, energy_cap())
 
 
-## A full night in shelter.
-func sleep_night() -> void:
-	add(DataEnums.Meter.ENERGY, tuning.sleep_energy)
-
-
 ## Host, la-cama (survival-meters "A day in the family's bed"): a whole day slept in a bed restores
 ## everything on the body: health to its maximum; thirst, hunger and energy full; morale to its ceiling;
 ## heat 0, no sunstroke and no visions; dry; every status ended with its time and drain; every course
@@ -606,6 +603,7 @@ func restore_all() -> void:
 	_wash_off()
 	thirst = MAX_VALUE
 	hunger = MAX_VALUE
+	rested += MAX_ENERGY - energy
 	energy = MAX_ENERGY
 	heat = 0.0
 	sunstroke = false
@@ -672,7 +670,9 @@ func stand_again() -> void:
 func rest(delta: float, energy_per_s: float, thirst_per_s: float) -> void:
 	if dead or delta <= 0.0:
 		return
+	var before: float = energy
 	gain_energy(energy_per_s * delta)
+	rested += energy - before
 	if thirst_per_s > 0.0:
 		thirst -= thirst_per_s * delta
 	_snap_empty()

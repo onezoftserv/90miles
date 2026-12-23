@@ -10,10 +10,8 @@ extends Node
 
 const SHADER: Shader = preload("res://scenes/art/see_through.gdshader")
 const NODE: StringName = &"SeeThrough"
-## los-trastos-del-monte: the group of what lies in plain sight and is used where it lies: a sign, a chest,
-## a box of dominoes, a heavy find. Each joins it by this name alone and nothing here names their classes:
-## a tall picture stands in half the scenes, and a ring of loads can leave one of them empty.
-const PLAIN_SIGHT: StringName = &"in_plain_sight"
+## los-trastos-del-monte: what lies in plain sight and is used where it lies; the trees open for it too.
+const PLAIN_SIGHT: StringName = GrowthView.PLAIN_SIGHT
 ## A picture lower than this hides no more than a head: it needs none.
 const TALL_PX: float = 40.0
 ## los-trastos-del-monte: one lower than that, but not than this, still hides what lies on the ground.
@@ -25,7 +23,9 @@ const REACH: float = 12.0
 ## Any other lies this far behind the picture's foot, as the shader's BEHIND has it for who stands.
 const BESIDE: float = 8.0
 const BEHIND_PX: float = 7.0
-const NOTHING_UNDER: float = 0.0
+## en-la-misma-fila: a boat people walk under opens from a pixel before its foot: who stands on its very row, as
+## everybody does who came ashore there, is drawn under it as often as over it.
+const NOTHING_UNDER: float = -1.0
 ## computadora-humilde: a picture this far off the screen, in px, looks for nobody behind it.
 const NEAR_VIEW: float = 48.0
 ## los-trastos-del-monte: the hole round what lies on the ground is the find's own shape and this much more
@@ -69,7 +69,7 @@ static func over_finds(sprite: Node2D) -> SeeThrough:
 	return _on(sprite, true) if tall >= LOW_PX and tall < TALL_PX else null
 
 
-## Has `sprite`, which already turns see-through, open for whoever is anywhere past its foot.
+## Has `sprite`, which already turns see-through, open for whoever is anywhere past its foot, or on its row.
 static func nothing_under(sprite: Node2D) -> void:
 	var through := sprite.get_node_or_null(NodePath(NODE)) as SeeThrough
 	if through != null:
@@ -159,7 +159,10 @@ func points_behind() -> PackedVector3Array:
 			continue
 		# Where it is first: hardly anything is behind this one picture.
 		var at: Vector2 = (thing as Node2D).global_position
-		if hides.has_point(at) and not lies(thing as Node2D) and (thing as Node2D).is_visible_in_tree():
+		if not hides.has_point(at) or lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
+			continue
+		# en-la-misma-fila: the smugglers beside the boat that is theirs.
+		if not (thing as Node2D).is_ancestor_of(_sprite):
 			found.append(Vector3(at.x, at.y, GrowthView.THING_RADIUS))
 	return found
 
@@ -177,7 +180,10 @@ func finds_behind() -> PackedVector4Array:
 			continue
 		var at: Vector2 = (thing as Node2D).global_position
 		var aside: float = absf(at.x - _sprite.global_position.x)
-		if is_equal_approx(at.y, foot):
+		if behind_px < 0.0:
+			if not hides.has_point(at):
+				continue
+		elif is_equal_approx(at.y, foot):
 			if aside <= BESIDE or aside >= hides.size.x / 2.0 - REACH - BESIDE:
 				continue
 		elif not hides.has_point(at) or at.y + behind_px >= foot:
@@ -218,7 +224,7 @@ static func picture_of(thing: Node2D) -> Rect2:
 func _hides() -> Rect2:
 	var hides: Rect2 = rect_of(_sprite).grow(REACH)
 	hides.position += _sprite.global_position
-	hides.end.y = _sprite.global_position.y + foot_px
+	hides.end.y = _sprite.global_position.y + foot_px + maxf(-behind_px, 0.0)
 	return hides
 
 

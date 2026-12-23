@@ -139,6 +139,12 @@ func _client() -> void:
 	var note: Label = summary.get("note")
 	_check("the note reads '%s'" % WAITING_NOTE, note.visible and note.text == WAITING_NOTE, note.text)
 	var old_session: int = session.get_instance_id()
+	# al-bote: the host's call leaves this summary up; "Al bote" goes to the lobby.
+	var to_the_boat := func() -> bool: return (summary.get("restart_button") as Button).visible
+	if not await _wait_for("Al bote on the client's summary", to_the_boat, 60.0):
+		return
+	_check("the summary is still up", shell.get("screen") == summary and shell.get("flow") == FLOW_SUMMARY)
+	(summary.get("restart_button") as Button).pressed.emit()
 	var new_lobby := func() -> bool:
 		var now: Node = shell.get("session")
 		return shell.get("flow") == FLOW_LOBBY and now != null and now.get_instance_id() != old_session

@@ -8,6 +8,9 @@ extends RefCounted
 var phase: DataEnums.DayPhase = DataEnums.DayPhase.DAWN
 ## In-game 10:00-16:00, the only time direct sun raises heat.
 var midday: bool = false
+## bajo-el-agua-no-hay-sol: the sun gets through the weather (ClimateState.direct_sun): not in a squall,
+## the fog or the hurricane.
+var sun_out: bool = true
 ## Under a roof, a tarp or a palm canopy, or down in a dug pit.
 var shaded: bool = false
 ## la-pala: the shade here keeps no rain off (a pit, open to the sky).
@@ -63,6 +66,6 @@ var storm_harm_per_s: float = 0.0
 var cared_for: bool = false
 
 
-## Day phase, on land, not in shade.
+## Day phase, on land, not in shade, under a sky that lets the sun through.
 func in_direct_sun() -> bool:
-	return phase == DataEnums.DayPhase.DAY and not shaded and not in_water
+	return phase == DataEnums.DayPhase.DAY and sun_out and not shaded and not in_water

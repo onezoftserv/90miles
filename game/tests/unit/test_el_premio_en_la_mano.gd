@@ -124,6 +124,18 @@ func test_solo_a_keepsake_won_comes_along_while_there_is_room() -> void:
 	assert_true(RunPrize.KEEPSAKE_WAITS in said.values()[1], "the third one waits on the page")
 
 
+# dos-ventanas: the other window of this computer closed the same run first and put it on: it is not taken off.
+func test_solo_a_keepsake_the_other_window_put_on_stays_on() -> void:
+	var shell := _shell()
+	shell.session.run_record.kills[&"reef_shark"] = 1
+	var other := Perfil.load_from(perfil_path)
+	other.keepsakes.append(String(KNIFE))
+	other.chosen_keepsakes.append(String(KNIFE))
+	other.save()
+	_end(shell)
+	assert_true(Perfil.load_from(perfil_path).chosen().has(KNIFE))
+
+
 # --- what was learned, and what was seen for the first time --------------------------------------------
 
 func test_solo_plants_and_places_and_people_are_prizes_once() -> void:

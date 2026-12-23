@@ -8,11 +8,12 @@ extends RefCounted
 ## lights' side, the crossing's clock runs slower, so following them costs time and miles until
 ## somebody steers back.
 ## Every peer works all of it out from what it already has: whether this is the last crossing (the
-## session's island keeper), the plan's length (the window, and the side), the vessel's lateral
-## position and the clock. Nothing is sent. The crossing asks `pace` each step, as it asks the sail.
+## session's island keeper), the plan's length (the window), the run's seed and which of its crossings this
+## is (the side), the vessel's lateral position and the clock. Nothing is sent. The crossing asks `pace` each step, as it asks the sail.
 
 const WEST: int = -1
 const EAST: int = 1
+const SALT: String = "faro"
 
 var tuning: FeTuning = FeTuning.standard()
 ## Seconds of the crossing's clock lost to the false lights so far, on this peer (the host's is the
@@ -64,10 +65,15 @@ func false_shown(crossing: Crossing) -> bool:
 	return true_shown(crossing) and crossing.elapsed_s < window(crossing).y
 
 
-## The side the false lights stand on (WEST or EAST): the same on every peer, from the plan's length.
+## The side the false lights stand on (WEST or EAST), the same on every peer: dealt from the run's seed and
+## the crossing's number. las-luces-se-ven: not from the plan's length, which is the same for every last
+## crossing of a route, so they always stood to the east.
 func side(crossing: Crossing) -> int:
-	var length_s: float = crossing.plan.length_s if crossing != null and crossing.plan != null else 0.0
-	return EAST if (int(roundf(length_s * 10.0)) & 1) == 0 else WEST
+	if crossing == null:
+		return EAST
+	var session: CoopSession = crossing.session()
+	var run_seed: Variant = session.world_state.get("run_seed", 0) if is_instance_valid(session) else 0
+	return EAST if (hash([run_seed if run_seed is int else 0, crossing.serial, SALT]) & 1) == 0 else WEST
 
 
 ## The lane (tiles from the line, east positive) the false lights stand over.
@@ -114,3 +120,11 @@ func count(crossing: Crossing, delta: float) -> void:
 ## Whether the riders get the line that the lights are not getting closer.
 func noticed() -> bool:
 	return off_course_s >= tuning.notice_after_s
+
+
+## las-luces-se-ven: what the crossing's line says to rider `peer` of the lights now: that they are not
+## getting closer, once the vessel has followed the false ones a while, or "".
+func line_for(crossing: Crossing, peer: int, locale: String) -> String:
+	if crossing == null or not noticed() or not true_shown(crossing) or not crossing.peers().has(peer):
+		return ""
+	return tuning.notice(locale)

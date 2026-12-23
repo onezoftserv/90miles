@@ -902,7 +902,9 @@ static func loose(integrity: float) -> bool:
 
 
 ## Host, tomas: marks every offered route not yet discovered as discovered (an old balsero who knows
-## each way off), each with `route_discovered`; the ids marked, in offer order.
+## each way off), each with `route_discovered`; the ids marked, in offer order. Whoever asks shows them in
+## words of its own (his call, the lookout's pages), so no hint shows here; se-queda-escrito: every peer's
+## libreta keeps them, as it keeps a route found on foot.
 func reveal_all() -> Array[StringName]:
 	var found: Array[StringName] = []
 	for route: RouteData in offered:
@@ -910,7 +912,10 @@ func reveal_all() -> Array[StringName]:
 			continue
 		discovered[route.id] = true
 		found.append(route.id)
+		_keep_told(route.id)
 		route_discovered.emit(route.id)
+	if not found.is_empty() and is_instance_valid(_session) and not _session.multiplayer.get_peers().is_empty():
+		receive_told.rpc(found)
 	return found
 
 
@@ -940,6 +945,7 @@ func reveal_from_keepsakes() -> void:
 					continue
 				for route_id: StringName in reveal_hidden(effect.count):
 					hidden.erase(route_id)
+					player.hear_keepsake(keepsake.id)
 
 
 ## la-gente-del-cayo, host (escape-routes "Someone who shows the ways out"): shows the last `count` offered
@@ -1054,6 +1060,7 @@ func receive_found(route_id: StringName) -> void:
 
 
 ## A joiner (la-libreta-contesta): the routes already found here, for the libreta; no hint shows again.
+## se-queda-escrito: and every client, those that somebody who knows them all has just named.
 @rpc("authority", "call_remote", "reliable")
 func receive_told(route_ids: Array) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:

@@ -56,9 +56,10 @@ func test_solo_two_stretches_of_sleep_make_a_night_and_a_text_pays_once() -> voi
 		assert_eq(rest.rest_for(1), RestKeeper.Note.NONE, "lies down")
 		rest._step_peer(1, rest.tuning.full_night_s * 0.5)
 		rest.wake_for(1, RestKeeper.Note.NONE)
-	body.meters.energy = 20.0
+	assert_almost_eq(rest.slept_s(1), rest.tuning.full_night_s, 0.01, "both stretches count")
+	assert_eq(rest.rest_for(1), RestKeeper.Note.NONE)
 	rest._dawn()
-	assert_almost_eq(body.meters.energy, 20.0 + body.meters.tuning.sleep_energy, 1.0, "both stretches count")
+	assert_eq(rest.last_note, RestKeeper.Note.WOKE_RESTED, "as the night they are")
 	var lectura := Lectura.of(shell.session)
 	var diary := GameState.content.get_entry(&"items", DIARY) as TextData
 	body.meters.set_value(MORALE, 40.0)

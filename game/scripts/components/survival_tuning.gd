@@ -46,8 +46,6 @@ extends Resource
 @export_group("Energy")
 ## Energy from a meal: anything that restores hunger.
 @export var meal_energy: float
-## Energy from a full night in shelter.
-@export var sleep_energy: float
 ## el-respiro: standing still on dry land this long starts a breather (0 or less: there is none).
 @export var breather_delay_s: float = 0.0
 ## Energy per second a breather gives back.
