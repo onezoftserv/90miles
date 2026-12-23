@@ -31,15 +31,16 @@ Android has begun to ask that every program come from a [developer Google has ch
 
 | The phone | What to expect | Promised |
 | --- | --- | --- |
-| Two fast cores and 3 GB: with a [Helio G85](https://phonesdata.com/en/chipset/mediatek/helio-g85-(12-nm)/) (Redmi Note 9, Moto G31, Galaxy A05) or a [Unisoc T606](https://phonesdata.com/en/chipset/unisoc/t606/) (Moto E13, Nokia G21), and anything better | it opens in 15 to 20 seconds and shows an even 30 pictures a second; from the middle of the shop up, 60 | **yes** |
-| 3 GB and eight small cores: Helio G25 (Redmi 9A), Exynos 850 (Galaxy A13) | it opens in half a minute or more, and shows 15 to 20 pictures a second. It can be played, and it is not pretty | no |
-| The phone that hosts three friends | as many pictures as half of the first line, so whoever has the best phone, or a computer, hosts | no |
+| Two fast cores and 3 GB: with a [Helio G85](https://phonesdata.com/en/chipset/mediatek/helio-g85-(12-nm)/) (Redmi Note 9, Moto G31, Galaxy A05) or a [Unisoc T606](https://phonesdata.com/en/chipset/unisoc/t606/) (Moto E13, Nokia G21), and anything better | it opens in 15 to 20 seconds and shows 30 pictures a second on the first islands. At the heaviest place, the last reef at night, 20 to 25. The game never goes slower for it | **yes** |
+| A phone from the middle of the shop up | 60 pictures a second where it can, and 30 by itself where it cannot | **yes** |
+| 3 GB and eight small cores: Helio G25 (Redmi 9A), Exynos 850 (Galaxy A13) | it opens in half a minute or more, and shows 10 to 15 pictures a second on the first islands. On the last reefs, 5 or 6, and there everything also moves in slow motion | no |
+| A phone of the first line that hosts three friends | 10 to 17 pictures a second at the heaviest place, so whoever has a computer, or the best phone, hosts | no |
 | 2 GB, or Android 7 to 9 | it installs. Nothing more is known | no |
 | Before Android 7 | it does not install | no |
 
 How it was worked out:
 
-- **Speed.** The released copy was timed at the heaviest places (the last reef at night, the sea in a squall), with 30 steps a second as on a phone. That computer is about 2.5 times as fast as a Helio G85, 3 times a T606 and 6 times a phone of small cores, by programs whose times on both kinds of processor are published. The pictures an emulated phone draws say nothing, because it draws with the processor.
+- **Speed.** The released copy was timed at the heaviest places (the last reef at night, the sea in a squall), with 30 pictures and 30 steps a second as on a phone. One picture at the last reef takes that computer 14 to 16 thousandths of a second, a third of them the step, and 17 to 18 while it hosts four. Before this was looked into it took 20, and 28. That computer is about 2.5 times as fast as a Helio G85, 3 times a T606 and 6 times a phone of small cores, by programs whose times on both kinds of processor are published. The pictures an emulated phone draws say nothing, because it draws with the processor. What a real phone's processor spends on handing the drawing over is not in these numbers.
 - **Memory.** Emulated phones of 3 GB, with Android 10 and with Android 14: 400 MB at the title and up to 500 MB on the last islands.
 - **Somebody writes in the middle of a run.** On both, the run was still there after opening the messages, the contacts, the settings, a web page, the calendar and the camera, one after another. Android 10 closed the game only when other programs asked for 1,700 MB more. If Android does close it, "Seguir el viaje" begins the same island again from its shore.
 - **Out of sight** it works 0.2% of one core. Nobody touching it for six seconds, 30 pictures a second and no more.

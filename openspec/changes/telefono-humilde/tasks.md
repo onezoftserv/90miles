@@ -6,4 +6,4 @@
 - [x] `PhoneMeasure`, and `tests/manual/phone_measure.tscn` to run it on a computer
 - [x] `tools/build/measure_android.py`, and the three cheap phones in the Android workflow, by hand
 - [x] Unit tests, with 1 player in a run
-- [ ] The oldest phone we can promise, in `docs/release/android.md`
+- [x] The oldest phone we can promise, in `docs/release/android.md`
