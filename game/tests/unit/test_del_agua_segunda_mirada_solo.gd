@@ -568,3 +568,61 @@ func test_the_ropes_ride_with_the_planks_they_are_tied_to() -> void:
 		seen[point._ride] = true)
 	assert_gt(seen.size(), 1, "the raft rides the waves")
 	assert_eq(point.position, before, "the place to press stays where the rules have it")
+
+
+# --- What the island left behind costs meanwhile --------------------------------------------------
+
+func test_what_stands_off_the_screen_is_worked_out_now_and_then() -> void:
+	var fires: Array[Fire] = []
+	for at: Vector2 in [Vector2(200.0, 200.0), Vector2(3000.0, 200.0)] as Array[Vector2]:
+		var fire := (load("res://scenes/structures/fire.tscn") as PackedScene).instantiate() as Fire
+		fire.position = at
+		fire.lit = true
+		add_child_autofree(fire)
+		fires.append(fire)
+	var looks: Array[StructureLook] = []
+	for fire: Fire in fires:
+		var look := fire.get_node(NodePath(StructureLook.NODE_NAME)) as StructureLook
+		look.set_process(false)
+		look._process(STEP_S)
+		assert_true(look.sprite.visible, "the first frame is drawn wherever it is")
+		look.sprite.visible = false
+		look._process(STEP_S)
+		looks.append(look)
+	assert_true(looks[0].is_on_screen())
+	assert_true(looks[0].sprite.visible, "on the screen, every frame")
+	assert_false(looks[1].is_on_screen())
+	assert_false(looks[1].sprite.visible, "off it, not yet")
+	looks[1]._process(CreatureLook.AWAY_S)
+	assert_true(looks[1].sprite.visible, "but before long")
+
+
+func test_a_tall_thing_off_the_screen_opens_for_nobody() -> void:
+	var house := Sprite2D.new()
+	house.texture = GradientTexture2D.new()
+	house.offset = Vector2(0.0, -32.0)
+	house.position = Vector2(3000.0, 200.0)
+	add_child_autofree(house)
+	var shade := SeeThrough.over(house)
+	var body := preload("res://scenes/player/player.tscn").instantiate() as PlayerBody
+	add_child_autofree(body)
+	body.player_input.enabled = false
+	for at_x: float in [3000.0, 300.0]:
+		house.position.x = at_x
+		body.global_position = house.global_position + Vector2(0.0, -24.0)
+		assert_false(shade.points_behind().is_empty(), "somebody is behind it")
+		shade._process(STEP_S)
+		assert_eq(shade.is_on_screen(), at_x < 640.0)
+		assert_eq((house.material as ShaderMaterial).get_shader_parameter(&"seen") != null, at_x < 640.0, "it opens only where it can be seen")
+
+
+func test_the_crossing_a_player_rides_is_found_among_those_there_are() -> void:
+	var crossing := _crossing(&"raft", 2)
+	var session: Node = crossing.get_parent()
+	assert_eq(Crossing.ridden_by(session, 1), crossing)
+	assert_null(Crossing.ridden_by(session, 99))
+	assert_null(Crossing.ridden_by(self, 1), "of its own session only")
+	session.remove_child(crossing)
+	assert_null(Crossing.ridden_by(session, 1), "gone from it")
+	session.add_child(crossing)
+	assert_eq(Crossing.ridden_by(session, 1), crossing)

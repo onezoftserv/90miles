@@ -194,7 +194,7 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 	var doing: StringName = &""
 	var at: Vector2 = Vector2.ZERO
 	if upright and not facing.moving():
-		var sea: Crossing = _crossing_of(body)
+		var sea: Crossing = water.crossing
 		var peer: int = sea.peer_of(body) if sea != null else 0
 		var side: int = sea.paddling_side(peer) if sea != null else 0
 		if side != 0:
@@ -223,19 +223,6 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 	elif hands.doing == BodyGesture.FISH and not facing.moving():
 		# In the shallows only the head shows: it looks at the water it fishes.
 		facing.turn(hands.toward)
-
-
-# The crossing this body rides now, or null.
-func _crossing_of(body: PlayerBody) -> Crossing:
-	var session := CoopSession.of(body)
-	if session == null:
-		return null
-	for child: Node in session.get_children():
-		# Two crossings can be under way at once: the one this body rides.
-		var crossing := child as Crossing
-		if crossing != null and not crossing.finished and crossing.peers().has(crossing.peer_of(body)):
-			return crossing
-	return null
 
 
 # The gesture's animation now, or &"" when the pose itself shows (or the look has no such frames).
