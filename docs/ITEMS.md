@@ -66,7 +66,7 @@ All numbers live in `game/resources/food_tuning.tres` and the item files.
 
 ### Making things (`caldero`, `jaba-amarra`, `relleno-de-goma`; 2026-12-10)
 
-- **Caldero de lata** (`caldero`): what an eaten *lata de carne rusa* leaves. In hand, a press sets it on any lit fire or fogatica; then each press with something to eat in hand puts one unit in (2 to 3), and a 4 s hold with an empty hand cooks. No bench. The dish is read from the ingredients' cook tags in `game/resources/caldero.tres`, one serving per piece of substance, never with a poison roll:
+- **Caldero de lata** (`caldero`): what an eaten *lata de carne rusa* leaves. In hand, a press sets it on any lit fire or fogatica (the one spent on the raft's fogón stands on it already); then each press with something to eat in hand puts one unit in (2 to 3), and a 4 s hold with an empty hand cooks. No bench. The dish is read from the ingredients' cook tags in `game/resources/caldero.tres`, one serving per piece of substance, never with a poison roll:
   - seasoning (sea grapes, a swig of rum) + catch or meat → **sancocho sazonao**: Hambre +38, Ánimo +12;
   - salt + catch or meat → **sancocho salao**: Hambre +34, Sed −4, keeps 5400 s;
   - fruit alone (mango, coconut) → **compota**: Hambre +22, Sed +10, Calor −15;
