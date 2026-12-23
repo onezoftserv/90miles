@@ -23,6 +23,8 @@ const WET: Array[MovementStep.Move] = [MovementStep.Move.SWIM, MovementStep.Move
 var captive: CaptiveLook = CaptiveLook.new()
 var chat: ChatGesture = ChatGesture.new()
 var duel: DuelGesture = DuelGesture.new()
+## The stance it waits for a pitch in, while one is on its way (AlBate).
+var batting: BattingStance = null
 var drag: DragLook = null
 ## A frame the figure is held in while it gets up (&"": none).
 var held: StringName = &""
@@ -190,6 +192,10 @@ func _listen(look: PlayerLook, body: PlayerBody) -> void:
 	session.item_tossed.connect(func(from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
 		if not caught and is_instance_valid(look) and is_instance_valid(body) and session.body(to_peer) == body and session.body(from_peer) != null:
 			_knock_in_s = TossTuning.standard().fly_s(session.body(from_peer).global_position.distance_to(body.global_position)))
+	# sin-gasolina: the coast guard rows them back.
+	SinGasolina.of(session).set_ashore.connect(func(peer_id: int, _nth: int, _jabita: bool) -> void:
+		if is_instance_valid(look) and is_instance_valid(body) and session.body(peer_id) == body:
+			DinghyDrop.bring(body, look))
 	_listen_to_duels(look, body, session, Suertes.of(session))
 
 

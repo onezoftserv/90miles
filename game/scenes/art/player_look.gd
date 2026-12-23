@@ -207,6 +207,10 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 		elif acts.duel.doing != &"":
 			doing = acts.duel.doing
 			at = acts.duel.toward
+		elif is_instance_valid(acts.batting):
+			# al-bate: a pitch is on its way to them.
+			doing = BodyGesture.SWING
+			at = acts.batting.toward
 		elif hands.doing != &"":
 			doing = hands.doing
 			at = hands.toward
@@ -217,6 +221,8 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 	gesture.asked_frame = hands.frame if doing != &"" and doing == hands.doing else -1
 	if doing == BodyGesture.DUEL:
 		gesture.asked_frame = acts.duel.frame
+	elif doing == BodyGesture.SWING:
+		gesture.asked_frame = 0
 	gesture.step(delta, upright, facing.moving(), doing, at)
 	if gesture.now != &"" and gesture.toward.length() >= FACE_PX:
 		facing.turn(gesture.toward)

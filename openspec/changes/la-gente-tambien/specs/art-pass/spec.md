@@ -178,6 +178,37 @@ Two players at rock, paper, scissors SHALL be drawn face to face on every peer, 
 - **WHEN** they stand on the beach
 - **THEN** none of this is drawn
 
+### Requirement: A pitch is played with the body
+From the moment a pitch is thrown (`al-bate`) until it is swung at or is in their hands, every peer SHALL draw its batter standing turned to whoever threw it, the stick back over the shoulder and never still. The ball SHALL spin in quarter turns on its way and stay at the batter's hands for as long as a late swing may still reach it; it is gone the instant the host says what became of it. A batted ball SHALL leave a short trail, longer for a long one, and raise sand or water where it comes down unless somebody stands there to catch it. The batter jumps after a long one and their shoulders fall after three strikes. It is drawing only: when a swing meets the ball is as before, nobody is held, and nothing more is sent. A peer that does not know which stick the batter holds draws a plain one. With one player nobody throws and nothing is drawn.
+
+#### Scenario: A long one
+- **GIVEN** a host with a stick and a client who throws them a coconut
+- **WHEN** the host swings as it arrives
+- **THEN** both peers see the stick held back until then, the ball fly off with its trail and raise sand where it falls, and the host jump
+
+#### Scenario: Nobody swings
+- **GIVEN** a pitch on its way to a player
+- **WHEN** they do not swing
+- **THEN** it ends in their hands, their arms come down to it, and they stand as before
+
+#### Scenario: Solo
+- **GIVEN** one offline player with a stick in hand
+- **WHEN** they stand on the beach
+- **THEN** there is no stance and no ball
+
+### Requirement: The guard rows a friend back
+A player the coast guard sets down on the landing beach (`sin-gasolina`) SHALL be seen to come from its dinghy on every peer that sees the beach: the boat lies at the nearest water within 7 tiles with two of the guard in it, the player is put over its side and lands with a puff of sand, and the boat rows out to sea and is gone within 4 seconds. The player stands where the host says and is free to walk from the first instant. With no such water near no boat is drawn. It is drawing only.
+
+#### Scenario: Set down on the beach
+- **GIVEN** a client the patrol took from an island the host is still on
+- **WHEN** the guard brings them back
+- **THEN** both peers see the dinghy at the water's edge, the client land on the sand, and the boat row away
+
+#### Scenario: Solo
+- **GIVEN** one offline player
+- **WHEN** a patrol catches them
+- **THEN** no dinghy brings them back, as nobody is left ashore to bring them to
+
 ### Requirement: The dominoes have a table
 While players sit at the dominoes, every peer SHALL draw a table between them, each player sitting round it and facing it, at most 14 pixels from their own place. With one player the table stands beside them and the nearest companion who may take the seat is drawn sitting across from them. Tiles are laid one after another with a lean and a slap, and washed when the hand is out. The table is set down when the game starts and fades when it ends. It is drawing only: nothing is sent, and the rules of the game do not know of it.
 

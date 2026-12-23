@@ -153,3 +153,135 @@ func test_solo_there_is_nobody_to_play_with() -> void:
 	_draw(1.0)
 	assert_eq(_look(HOST).acts.duel.doing, &"")
 	assert_null(_look(HOST).acts.duel.against())
+
+
+# --- al-bate ----------------------------------------------------------------------------------------
+
+# TITA throws a coconut to the host's player, who has a stick in hand.
+func _pitch() -> AlBate:
+	_party([TITA])
+	var batter := session.body(HOST)
+	var bate := AlBate.of(session)
+	bate.set_physics_process(false)
+	batter.inventory.add(&"hardwood", 1)
+	batter.held_slot = 0
+	session.body(TITA).inventory.add(&"coco", 1)
+	bate.pitch(TITA, 0, HOST)
+	return bate
+
+
+func _balls() -> Array[Node]:
+	return session.get_children().filter(func(node: Node) -> bool: return node is BallFly and not node.is_queued_for_deletion())
+
+
+func test_the_batter_waits_with_the_stick_back_and_swings() -> void:
+	var bate := _pitch()
+	var look := _look(HOST)
+	_draw(STEP_S * 2.0)
+	var stance := look.acts.batting
+	stance.step(STEP_S)
+	assert_eq(look.gesture.now, BodyGesture.SWING)
+	assert_eq(look.gesture.frame, 0, "the arm back")
+	assert_eq(look.facing.dir, Facing.Dir.RIGHT, "turned to who throws it")
+	assert_true(stance.visible)
+	assert_eq(stance.weapon, (GameState.content.get_entry(&"items", &"hardwood") as ItemData).sprite, "the stick they hold")
+	assert_lt(stance.hand().x, 0.0, "back over the shoulder")
+	assert_eq(_balls().size(), 1)
+	bate.step(bate.tuning.pitch_s)
+	bate.swing(HOST)
+	bate.step(STEP_S)
+	assert_eq(_balls().size(), 1, "the pitch is gone and the batted ball flies")
+	var ball := _balls()[0] as BallFly
+	assert_true(ball.marks_spot)
+	assert_eq(ball.trail, 3, "a long one leaves the longest trail")
+	assert_true(stance.is_queued_for_deletion())
+	await wait_process_frames(2)
+	_draw(0.4)
+	assert_ne(look.gesture.now, BodyGesture.SWING, "nobody is left with the arm back")
+	assert_true(await wait_until(func() -> bool:
+		_draw(STEP_S)
+		return look.gesture.now == BodyGesture.CHEER, 2.0), "and they jump")
+
+
+func test_a_pitch_nobody_swings_at_ends_in_their_hands() -> void:
+	var bate := _pitch()
+	var look := _look(HOST)
+	var ball := _balls()[0] as BallFly
+	ball.set_process(false)
+	session.body(HOST).position += Vector2(0.0, 6.0)
+	_draw(0.3)
+	ball.step(bate.tuning.pitch_s + 0.01)
+	assert_eq(ball.position, session.body(HOST).position, "it goes where they stand now")
+	assert_false(ball.is_queued_for_deletion(), "a late swing still reaches it")
+	ball.step(bate.tuning.foul_s)
+	assert_true(ball.is_queued_for_deletion())
+	await wait_process_frames(1)
+	_draw(STEP_S)
+	assert_eq(look.gesture.now, BodyGesture.TAKE)
+	assert_false(is_instance_valid(look.acts.batting))
+
+
+func test_three_strikes_and_the_shoulders_fall() -> void:
+	var bate := _pitch()
+	bate.show_strike(HOST, "hardwood", true, 1)
+	await wait_process_frames(1)
+	_draw(0.4)
+	assert_eq(_look(HOST).gesture.now, BodyGesture.LOW)
+	_draw(DuelGesture.LOST_S + 0.1)
+	assert_ne(_look(HOST).gesture.now, BodyGesture.LOW)
+
+
+func test_a_batted_ball_raises_what_it_falls_on() -> void:
+	_party([TITA])
+	var fallen := func() -> Array: return session.get_children().filter(func(node: Node) -> bool: return node is BeastFx).map(func(node: Node) -> StringName: return (node as BeastFx).animation)
+	for spot: Vector2 in [HOME + Vector2(0.0, 160.0), HOME] as Array[Vector2]:
+		var ball := BallFly.new()
+		ball.to = spot
+		ball.life_s = 0.1
+		ball.marks_spot = true
+		session.add_child(ball)
+		ball.step(0.2)
+		assert_true(ball.is_queued_for_deletion())
+	assert_eq(fallen.call(), [&"puff"], "the second one is caught by who stands there")
+
+
+# --- sin-gasolina -----------------------------------------------------------------------------------
+
+func test_the_guard_rows_a_friend_back_and_leaves() -> void:
+	_party([TITA])
+	var sea := GridTerrain.new()
+	sea.fill_rect(Rect2i(0, 0, 60, 60), DataEnums.Terrain.BEACH)
+	sea.fill_rect(Rect2i(0, 0, 11, 60), DataEnums.Terrain.SHALLOWS)
+	session.terrain = sea
+	var body := session.body(TITA)
+	IslandArrival.hold(body)
+	SinGasolina.of(session)._set_down(TITA, HOME, 1, true)
+	var boats: Array[Node] = body.get_parent().get_children().filter(func(node: Node) -> bool: return node is DinghyDrop)
+	assert_eq(boats.size(), 1)
+	var drop := boats[0] as DinghyDrop
+	drop.set_process(false)
+	watch_signals(drop)
+	assert_eq(drop.way, Vector2.LEFT, "the sea is to the west")
+	assert_true(GroundLook.is_water(body, drop.boat.global_position))
+	assert_true(drop.boat.mirrored, "its bow is out to sea")
+	assert_eq(drop.boat.crew.figures.size(), DinghyDrop.CREW)
+	assert_eq(body.position, HOME, "they are where the host says")
+	assert_false(body.left_island, "and free, from the first frame")
+	_draw(STEP_S)
+	assert_lt(_look(TITA).acts.aside.x, -8.0, "seen on their way from the boat")
+	_draw(DinghyDrop.OVER_S)
+	assert_eq(_look(TITA).acts.aside, Vector2.ZERO)
+	var lay: float = drop.boat.global_position.x
+	drop.step(DinghyDrop.LIES_S)
+	assert_signal_emitted(drop, "shoved_off")
+	drop.step(DinghyDrop.AWAY_S * 0.8)
+	assert_lt(drop.boat.global_position.x, lay - 40.0, "it rows out")
+	drop.step(DinghyDrop.AWAY_S)
+	assert_true(drop.is_queued_for_deletion(), "and is gone")
+
+
+func test_far_from_the_sea_there_is_no_boat() -> void:
+	_party([TITA])
+	session.terrain = session.body(TITA).terrain
+	assert_null(DinghyDrop.bring(session.body(TITA), _look(TITA)))
+	assert_eq(_look(TITA).acts.aside, Vector2.ZERO)
