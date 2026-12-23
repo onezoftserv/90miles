@@ -117,7 +117,7 @@ func test_the_notices_speak_to_one_person() -> void:
 	assert_eq(broken.size(), 0, " | ".join(broken))
 
 
-## Solo: one offline player chooses each keepsake in turn, and its name and tick fit the button.
+## Solo: one offline player chooses each keepsake in turn, and its name and check box fit the button.
 func test_a_chosen_keepsake_fits_its_button() -> void:
 	var perfil := Perfil.load_from(perfil_path)
 	var all := PackedStringArray()
@@ -134,9 +134,10 @@ func test_a_chosen_keepsake_fits_its_button() -> void:
 		assert_eq(buttons.size(), all.size(), "a button for every keepsake")
 		for i: int in buttons.size():
 			var button: Button = buttons[i]
-			var words: String = RecuerdosScreen.CHOSEN_MARK % Habla.field(Recuerdos.data(page.ids[i]), "name")
+			var words: String = Habla.field(Recuerdos.data(page.ids[i]), "name")
 			var box := button.get_theme_stylebox(&"normal")
 			var room: float = button.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
 			var needs: float = button.get_theme_font(&"font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, button.get_theme_font_size(&"font_size")).x
+			needs += button.icon.get_width() + button.get_theme_constant(&"h_separation")
 			assert_lte(needs, room, "%s in %s" % [words, locale])
 		page.queue_free()
