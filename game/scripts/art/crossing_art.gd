@@ -13,6 +13,8 @@ const STERN_FRAMES: int = 3
 ## The bow ripple's rows just north of the deck, and the stern V's start just under its south edge.
 const BOW_ROWS: float = 3.0
 const STERN_TUCK_PX: float = 2.0
+## los-trastos-de-la-playa: how far a rider's board is drawn past its two tiles, at the nose and at the tail.
+const BOARD_REACH_PX: float = 8.0
 ## The stern V's size, and the small one a board gets (the full V's top middle, so it is the same V).
 const STERN_SIZE: Vector2 = Vector2(32.0, 24.0)
 const SMALL_STERN_SIZE: Vector2 = Vector2(16.0, 12.0)
@@ -103,10 +105,31 @@ static func crests_at(crossing: Crossing, elapsed_s: float, lateral_tiles: float
 	return found
 
 
+## la-balsa-se-mece, la-balsa-de-verdad: what a deck's or a board's picture has in the water, in the crossing's
+## coordinates: past `deck`, the rect the rules know, on every side (DeckArt). What strikes a vessel, hangs on
+## it or trails behind it is drawn against this; what counts is the rules' own.
+static func drawn_hull(crossing: Crossing, deck: Rect2) -> Rect2:
+	if crossing.is_board_route():
+		# The board's own nose and tail reach past its 1x2 tiles.
+		return deck.grow_individual(0.0, BOARD_REACH_PX, 0.0, BOARD_REACH_PX)
+	var hull: Rect2 = DeckArt.hull(StructureArtData.standard().deck_frames(crossing.route), Rect2(deck.size * -0.5, deck.size))
+	hull.position += deck.get_center()
+	return hull
+
+
+## Where the front edge of the picture of the hull on `deck` lies `aside_px` out from its middle, in the
+## crossing's coordinates: what comes down the sea touches it there.
+static func bow_y(crossing: Crossing, deck: Rect2, aside_px: float) -> float:
+	var hull: Rect2 = drawn_hull(crossing, deck)
+	var frames: SpriteFrames = null if crossing.is_board_route() else StructureArtData.standard().deck_frames(crossing.route)
+	return hull.position.y + DeckArt.bow_back_px(frames, hull.size.x, minf(absf(aside_px), hull.size.x / 2.0))
+
+
 ## art-mood-pass D7: the wake of each drawn deck or board, each {"deck": its rect, "small": a board's,
-## "bow": the bow ripple's rect along the deck's north edge, "stern": the stern V's rect trailing
-## south, "bow_frame", "stern_frame"}. The frames step with the scroll, so a faster route's wake runs
-## faster; a sunk deck and a swim have none.
+## "bow": the bow ripple's rect along the hull's north edge, "stern": the stern V's rect trailing
+## south, "bow_frame", "stern_frame"}. The hull is what the deck's picture has in the water
+## (la-balsa-de-verdad, DeckArt), or the deck itself, and a round bow has a short ripple. The frames
+## step with the scroll, so a faster route's wake runs faster; a sunk deck and a swim have none.
 static func wakes(crossing: Crossing) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if crossing == null:
@@ -116,11 +139,13 @@ static func wakes(crossing: Crossing) -> Array[Dictionary]:
 	var small: bool = crossing.is_board_route()
 	for deck: Rect2 in drawn_decks(crossing):
 		var stern_size: Vector2 = SMALL_STERN_SIZE if small else STERN_SIZE
+		var hull: Rect2 = drawn_hull(crossing, deck)
+		var bow_px: float = hull.size.x if small else DeckArt.bow_px(StructureArtData.standard().deck_frames(crossing.route), hull.size.x)
 		found.append({
 			"deck": deck,
 			"small": small,
-			"bow": Rect2(deck.position.x, deck.position.y - BOW_ROWS, deck.size.x, BOW_ROWS),
-			"stern": Rect2(Vector2(deck.get_center().x - stern_size.x / 2.0, deck.end.y - STERN_TUCK_PX), stern_size),
+			"bow": Rect2(hull.get_center().x - bow_px / 2.0, hull.position.y - BOW_ROWS, bow_px, BOW_ROWS),
+			"stern": Rect2(Vector2(deck.get_center().x - stern_size.x / 2.0, hull.end.y - STERN_TUCK_PX), stern_size),
 			"bow_frame": posmod(step, BOW_FRAMES),
 			"stern_frame": posmod(step, STERN_FRAMES),
 		})
@@ -168,9 +193,9 @@ static func hazard_look(crossing: Crossing, beat: CrossingBeat) -> Dictionary:
 ## How rock or debris beat `beat` is drawn at plan time `elapsed_s` with the vessel `lateral_tiles`
 ## off its line: {"texture" (the body's art, as wide as the lane it hits), "at" (its top left in the
 ## Hazards node's coordinates), "surf" (its collar's frames), "surf_size" (one frame), "surf_at" (its
-## top left), "surf_frame"}. The body is centred where the crossing places the beat (Crossing's
-## beat_center rule at that time and position), and the collar centred under it on its waterline, the
-## body's bottom row. Empty for any other beat or with no art.
+## top left), "surf_frame"}. The body stands in its lane where the crossing places the beat (Crossing's
+## beat_center rule at that time and position), its bottom row, the waterline, half a tile south of it,
+## and the collar centred on that row. Empty for any other beat or with no art.
 static func hazard_look_at(crossing: Crossing, beat: CrossingBeat, elapsed_s: float, lateral_tiles: float) -> Dictionary:
 	var hazards := _hazards_of(crossing)
 	if hazards == null or beat == null or crossing.plan == null or crossing.tuning == null:
@@ -193,7 +218,8 @@ static func hazard_look_at(crossing: Crossing, beat: CrossingBeat, elapsed_s: fl
 	var place := Vector2(deck.x + (beat.lane - lateral_tiles) * Crossing.TILE_PX, deck.y - (beat.time_s - elapsed_s) * crossing.beat_speed_px())
 	var centre: Vector2 = (place - hazards.global_position).round()
 	var size: Vector2 = texture.get_size()
-	var at: Vector2 = (centre - size / 2.0).floor()
+	# la-balsa-de-verdad: whatever its height, it comes out of the sea half a tile south of its beat.
+	var at := Vector2(centre.x - floorf(size.x / 2.0), centre.y + Crossing.TILE_PX / 2.0 - size.y)
 	var surf_size := Vector2(surf.get_width() / float(frames), surf.get_height())
 	var line_y: float = at.y + size.y - 1.0
 	return {

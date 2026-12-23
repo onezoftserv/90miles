@@ -8,7 +8,7 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_engine"]
 atlas = ExtResource("5_shed")
-region = Rect2(6, 17, 17, 12)
+region = Rect2(10, 25, 46, 24)
 
 [sub_resource type="Resource" id="Resource_drums"]
 script = ExtResource("2_spawn")
@@ -56,11 +56,11 @@ stop_hold_s = 0.5
 fix_hold_s = 10.0
 light_poi_id = &"hotel_a_medio_hacer"
 light = SubResource("Resource_hotel_light")
+lamp_offset = Vector2(14, -32)
+exhaust_offset = Vector2(-3, -52)
 outage_piece_id = &"el_apagon"
-lamp_offset = Vector2(-7, -9)
-exhaust_at = Vector2(2, -21)
 engine = SubResource("AtlasTexture_engine")
-engine_at = Vector2(-10, -7)
+engine_at = Vector2(-24, -27)
 hum_id = &"generator_hum"
 cough_id = &"generator_cough"
 

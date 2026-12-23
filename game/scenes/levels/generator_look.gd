@@ -36,6 +36,7 @@ var _shown: Array = []
 func _init() -> void:
 	name = &"GeneratorLook"
 	add_to_group(WindowLights.GROUP)
+	_bright.name = &"Glow"
 	_bright.material = CandelaArt.bright()
 	_bright.draw.connect(_draw_bright)
 	smoke.tone = SmokeColumn.Tone.DARK
@@ -153,7 +154,7 @@ func _step_smoke() -> void:
 	var generator := _generator()
 	var smokes: bool = generator.data == null or generator.data.exhaust
 	if generator.data != null:
-		smoke.position = generator.data.exhaust_at
+		smoke.position = generator.data.exhaust_offset
 	var cut: bool = generator.state == Generator.State.CUT and (_since_s > LightSpot.BEAT_S * BROWN_OUT.size() or HurtCues.reduce_flashes)
 	var running: bool = generator.state == Generator.State.RUNNING and (not _coughing() or _cough_now())
 	smoke.feeding = smokes and (cut or running)

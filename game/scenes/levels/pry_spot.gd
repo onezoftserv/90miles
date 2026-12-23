@@ -18,11 +18,10 @@ const HOST_ID: int = CoopSession.HOST_ID
 ## Prompts: with the tool (its verb's own prompt, `pry_nails`), without it, and once it is bare.
 const PROMPT_NO_TOOL: StringName = &"pry_no_tool"
 const PROMPT_STRIPPED: StringName = &"pry_stripped"
-## The plate it draws, from its point: a rust-brown 10×4 strip with up to 4 nail heads on it.
-const PLATE_OFFSET := Vector2(-5.0, -3.0)
-const PLATE_SIZE := Vector2(10.0, 4.0)
-const PLATE := Color(0.48, 0.27, 0.17, 1.0)
-const NAIL := Color(0.78, 0.78, 0.74, 1.0)
+## The plate it draws, its foot this far below its point: rusted steel with as many of its four nails as
+## are left (`nails_4` to `nails_1`), and slid off its hole with none (`nails_0`).
+const ART: SpriteFrames = preload("res://assets/art/structures/pry_plate_frames.tres")
+const ART_FOOT_PX: float = 7.0
 const NAIL_HEADS: int = 4
 
 var words: HudText = HudText.load_default()
@@ -113,9 +112,7 @@ func heads_shown() -> int:
 func _draw() -> void:
 	if data == null:
 		return
-	draw_rect(Rect2(PLATE_OFFSET, PLATE_SIZE), PLATE)
-	for i: int in heads_shown():
-		draw_rect(Rect2(PLATE_OFFSET + Vector2(1.0 + float(i) * 2.5, 1.0), Vector2(1.0, 1.0)), NAIL)
+	PropLook.draw(self, ART, StringName("nails_%d" % heads_shown()), ART_FOOT_PX)
 
 
 ## no-te-cabe: what a pull gives a player with the tool in hand.

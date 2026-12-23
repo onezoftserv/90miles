@@ -245,7 +245,7 @@ func test_the_rowboat_has_its_own_sheets() -> void:
 			assert_true(frames.has_animation(name), name)
 			if frames.has_animation(name):
 				assert_eq(frames.get_frame_count(name), 2, "%s bobs over two frames" % name)
-				assert_eq(frames.get_frame_texture(name, 0).get_size(), Vector2(48, 32), "the fishing boat's cell")
+				assert_eq(frames.get_frame_texture(name, 0).get_size(), Vector2(64, 40), "a rowboat two people sit in")
 	assert_eq(art.frames_for_route(route), frames)
 	assert_eq(art.animation_for_route(route, RouteSighting.Stage.FREE), SightingArt.WRECK_SUNK, "swamped until bailed")
 	assert_eq(art.animation_for_route(route, RouteSighting.Stage.FEED), SightingArt.WRECK_BAILED, "bailed while the oars go in")
@@ -258,7 +258,7 @@ func test_the_rowboat_has_its_own_sheets() -> void:
 	for name: StringName in [StructureArt.RAFT_WHOLE, StructureArt.RAFT_WORN, StructureArt.RAFT_BREAKING]:
 		assert_true(deck.has_animation(name), name)
 		if deck.has_animation(name):
-			assert_eq(deck.get_frame_texture(name, 0).get_size(), Vector2(64, 32), "the raft's cell")
+			assert_eq(deck.get_frame_texture(name, 0).get_size(), Vector2(96, 80), "a boat's frame, the 4x2 deck in its middle")
 
 
 func test_the_rowboat_rides_out_a_squall_with_nobody_thrown_off() -> void:

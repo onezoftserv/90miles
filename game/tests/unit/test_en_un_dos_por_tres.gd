@@ -134,7 +134,7 @@ func test_seguir_before_the_island_is_ready_waits_behind_a_line() -> void:
 	assert_true(_shell.load_wait.is_up())
 	var line: String = _shell.load_wait._line.text
 	assert_true(LoadWait.LINES.any(func(pair: Array) -> bool: return line.begins_with(pair[0])), line)
-	_title().get_node(^"%Menu/Settings").grab_focus()
+	_title().get_node(^"%More/Settings").grab_focus()
 	_press(&"ui_accept")
 	assert_eq(_shell.flow, GameShell.Flow.TITLE, "nothing pressed under the line does anything")
 	var pictures: int = Engine.get_process_frames()

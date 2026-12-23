@@ -55,6 +55,8 @@ const MAX_USES: int = 64
 const LAMP_OUTLINE: Color = Color("222034")
 const LAMP_BRASS: Color = Color("d9a066")
 const LAMP_GLASS: Color = Color("847e87")
+## lo-que-se-prende: the node what burns is drawn on, unshaded (GeneratorLook's).
+const GLOW_NODE: StringName = &"GeneratorLook/Glow"
 
 ## Append-only: sent.
 enum State {

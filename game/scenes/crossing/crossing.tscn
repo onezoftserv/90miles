@@ -114,7 +114,7 @@ foam_color = Color(0.56078434, 0.8784314, 0.9411765, 1)
 [node name="Boards" type="Node2D" parent="." groups=["art_view"]]
 z_index = -20
 script = ExtResource("4_boards")
-water_line_row = 27
+water_line_row = 43
 foam_color = Color(0.56078434, 0.8784314, 0.9411765, 1)
 
 [node name="Wreck" type="Node2D" parent="." groups=["art_view"]]

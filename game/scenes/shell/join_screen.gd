@@ -139,4 +139,6 @@ func _try() -> void:
 ## Shows `text` on the status line, on the red band when it is an error.
 func _show_status(text: String, error: bool) -> void:
 	status.text = text
+	# a-la-entrada: no hole in the window while there is nothing to say.
+	status.visible = not text.is_empty()
 	status.theme_type_variation = ERROR_STYLE if error else STATUS_STYLE

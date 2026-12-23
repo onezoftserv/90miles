@@ -13,8 +13,17 @@ extends Node2D
 
 const SCENE_PATH: String = "res://scenes/art/structure_look.tscn"
 const NODE_NAME: StringName = &"Look"
+## SeeThrough, loaded when a palm is drawn and not named: it reads the players, whose scripts load the
+## palm and site scenes that hold this look, so naming it here would load them in a cycle.
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
+## The least height of a sign that hides somebody (SeeThrough.TALL_PX).
+const TALL_SIGN_PX: int = 40
 ## The fire's light reaches as far as its company (art-mood-pass D2).
 const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning.tres")
+
+## la-balsa-de-verdad: under every actor and its shadow, over the ground and its decals: a raft's deck is
+## walked on, so nobody is drawn behind it.
+const UNDERFOOT_Z: int = -2
 
 ## Read once per look; every look shares the one resource.
 var data: StructureArtData = StructureArtData.standard()
@@ -74,6 +83,7 @@ func step(delta: float = INF) -> void:
 	if stages != null:
 		kind = StructureArt.KIND_RAFT_SITE
 	var lean: Vector2 = _lean(structure, kind)
+	z_index = UNDERFOOT_Z if data.underfoot.has(kind) else 0
 	still.visible = false
 	coconuts.visible = false
 	nest.visible = false
@@ -102,6 +112,9 @@ func step(delta: float = INF) -> void:
 			_show_still(data.still_for(kind))
 		StructureArt.KIND_SIGN:
 			_show_still(data.sign_texture((structure as IslandSign).look))
+			# los-trastos-del-monte: a tall one (the buoy's, the piling's) opens round whoever is behind it.
+			if still.visible and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
+				(load(SEE_THROUGH_PATH) as GDScript).call(&"over", still)
 		StructureArt.KIND_LOCKER:
 			var locker := structure as RaftLocker
 			_play(data.raft_locker, StructureArt.locker_frame(locker.used(), locker.slot_count()))
@@ -123,10 +136,16 @@ func frame() -> StringName:
 	return StructureArt.NO_FRAME
 
 
-## Where a perched gull stands on this palm, in global coordinates: the crown's nest point, leaning
+## Where a perched gull stands on this palm, in global coordinates: its look's nest point, leaning
 ## with the crown (palmas-al-viento D6).
 func nest_point() -> Vector2:
-	return global_position + PalmWind.crown_offset(data.nest_point, lean_skew)
+	return global_position + PalmWind.crown_offset(data.perch_point(palm_look), lean_skew)
+
+
+## What the crown is drawn with: a gull up in it wears the same, so it opens with its nest round whoever
+## stands behind (las-matas-de-verdad).
+func crown_material() -> Material:
+	return still.material
 
 
 ## The coconuts this look draws (0 to 3).
@@ -145,15 +164,18 @@ func _show_palm(palm: Palm) -> void:
 		if layout != null:
 			var cell := Vector2i((palm.position / IslandLayout.TILE).floor())
 			palm_look = StructureArt.palm_look(IslandSource.art_key(layout), cell, data.palm_look_count())
+		add_to_group(PalmWind.GROUP)
 	_show_still(data.palm_texture(palm_look))
+	_see_through_palm()
+	var crown: Vector2 = still.offset + data.palm_crown(palm_look)
 	var shown: int = StructureArt.coconuts_shown(palm.coconuts)
 	if shown > 0 and shown <= data.coconut_overlays.size():
 		coconuts.texture = data.coconut_overlays[shown - 1]
-		coconuts.offset = still.offset
+		coconuts.offset = crown
 		coconuts.visible = true
 	if layout != null and StructureArt.shows_nest(palm.get_index(), layout.nest_palms):
 		nest.texture = data.nest
-		nest.offset = still.offset
+		nest.offset = crown
 		nest.visible = true
 	# palmas-al-viento D3: the crown leans in the wind about the trunk base, its coconuts and nest
 	# with it; upright in any weather that does not lean the palms.
@@ -161,6 +183,15 @@ func _show_palm(palm: Palm) -> void:
 	still.skew = lean_skew
 	coconuts.skew = lean_skew
 	nest.skew = lean_skew
+
+
+# las-matas-de-verdad: a palm is three people tall, so it turns see-through round whoever stands behind
+# it (SeeThrough), its coconuts and nest with it: one node, one material, the same points for the three.
+func _see_through_palm() -> void:
+	if still.material != null or (load(SEE_THROUGH_PATH) as GDScript).call(&"over", still) == null:
+		return
+	coconuts.material = still.material
+	nest.material = still.material
 
 
 # The island's layout, read by name: the island's script preloads the palm and raft scenes, which
@@ -200,7 +231,8 @@ func _lean(structure: Node, kind: StringName) -> Vector2:
 	var session := CoopSession.of(structure)
 	var terrain: TerrainQuery = session.terrain if session != null else TerrainQuery.new()
 	var cell := Vector2i(((structure as Node2D).position / float(IslandLayout.TILE)).floor())
-	return data.look_offset(kind, StructureArt.land_side(terrain, cell))
+	var side: int = StructureArt.land_side(terrain, cell)
+	return data.look_offset(kind, side) + Vector2(0.0, StructureArt.land_drop(terrain, cell, side))
 
 
 # la-candela-viva: the flame over the wood, bright whatever the night is, and the smoke over it.

@@ -7,8 +7,9 @@ extends Interactable
 ## pot (la-candela-viva: Caldero's looks, with the flame at its sides and its steam).
 
 const PROMPT_ID: StringName = &"fogon_eat"
-## The pot's picture stands with its foot on the stove's top.
-const POT_FOOT_PX: float = -8.0
+## The pot's picture stands with its foot this far above the stove's.
+const POT: SpriteFrames = Caldero.ART
+const POT_FOOT_PX: float = -9.0
 ## Under the riders, over the deck (as the stern line).
 const LOOK_Z: int = -18
 
@@ -88,8 +89,12 @@ func _show_stove(shown: bool) -> void:
 func _draw() -> void:
 	if _drawn.is_empty() or not _drawn[0] or not _pot_stands():
 		return
-	draw_set_transform(_drawn[1])
-	PropLook.draw(self, Caldero.ART, Caldero.look_for(broth()), POT_FOOT_PX)
+	PropLook.draw(self, POT, pot_look(), POT_FOOT_PX, _drawn[1])
+
+
+## The pot's look for what is in it.
+func pot_look() -> StringName:
+	return Caldero.look_for(broth())
 
 
 ## How much shows in the pot: what waits to cook and the portions of what is cooked.

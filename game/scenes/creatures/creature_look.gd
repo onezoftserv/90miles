@@ -28,6 +28,11 @@ const CUT_SHADER: Shader = preload("res://scenes/art/creature_cut.gdshader")
 ## A perched look sorts this far south of its creature's position, over the palm whose trunk base
 ## that position is, and its sprite is raised by as much.
 const PERCH_SORT_PX: float = 1.0
+## las-matas-de-verdad: a palm's crown is far above a gull's flight, and no two palms are as tall: on its way
+## its feet come to the nest of its own palm, or leave it, in this many seconds.
+const PERCH_GLIDE_S: float = 0.3
+## SeeThrough, loaded when first drawn and not named, or the scripts would load in a cycle (StructureLook).
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 ## art-bestiario: what a sleeping creature plays, and what a brainless one plays at each stir step
 ## past calm (Stir.Level RUSTLE, ALERT, SWARM).
 const SLEEP: StringName = &"sleep"
@@ -53,6 +58,14 @@ var swim: HunterSwim = HunterSwim.new()
 # Seconds since the last step while out of the picture (at once for the first).
 var _unseen_s: float = AWAY_S
 var _stepped: bool = false
+# How far into the nest of its palm the creature is drawn, 0 to 1; -1 before the first step, which starts it
+# there; and how far that nest is from its art entry's perch.
+var _perch_share: float = -1.0
+var _nest: Vector2 = Vector2.ZERO
+# The look of the palm it perches on (a StructureLook), kept while it stays there.
+var _palm: Node2D = null
+# What turns a tree see-through (a SeeThrough); null for the other creatures.
+var _through: Node = null
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: DropShadow = $Shadow
@@ -83,6 +96,11 @@ func in_picture() -> bool:
 		return true
 	var at: Vector2 = parent.get_global_transform_with_canvas().origin
 	return get_viewport_rect().grow(SCREEN_MARGIN_PX).has_point(at)
+
+
+## Whether the creature is drawn up on its perch, far from the ground its position is on.
+func is_up() -> bool:
+	return _perch_share > 0.5
 
 
 ## Draws the creature as it is now, `delta` seconds after the last step.
@@ -133,8 +151,9 @@ func step(delta: float) -> void:
 	var frame_height: float = frames.get_frame_texture(animation, 0).get_size().y
 	if rider != null:
 		_place_on_head(rider, frame_height)
+		_perch_share = 0.0
 	else:
-		_place(entry, state, frame_height)
+		_place(entry, state, frame_height, delta)
 
 
 func _tell_moments() -> void:
@@ -212,23 +231,36 @@ static func _rider_facing(rider: PlayerBody, fallback: Vector2) -> Vector2:
 
 
 # The look node 1 px south while perched; the sprite's feet on the foot line, lifted in the air or
-# on the perch (los-bichos-vivos: on its way up or down between them); the shadow on the ground; the water
-# line for a water creature. A body that crouches goes down, its legs cut at the ground.
-func _place(entry: CreatureArtEntry, state: StringName, frame_height: float) -> void:
+# on the perch (los-bichos-vivos: on its way up or down between them), there in its own palm's nest; the shadow
+# on the ground; the water line for a water creature. A body that crouches goes down, its legs cut at the ground;
+# a creature as tall as a tree is see-through round whoever stands behind it.
+func _place(entry: CreatureArtEntry, state: StringName, frame_height: float, delta: float) -> void:
 	var perched: bool = not entry.perch_state.is_empty() and state == entry.perch_state
 	var sort_px: float = PERCH_SORT_PX if perched else 0.0
 	position = motion.offset + Vector2(0.0, sort_px)
-	var feet: float = entry.foot_px - motion.height_px + motion.low_px
-	# palmas-al-viento D6: a perched creature's feet stay on its palm's crown as the crown leans.
-	var lean: Vector2 = _crown_lean(entry) if perched else Vector2.ZERO
-	sprite.position = Vector2(lean.x, feet - frame_height / 2.0 - sort_px + lean.y)
+	var feet := Vector2(0.0, entry.foot_px - motion.height_px + motion.low_px)
+	var share: float = 1.0 if perched else 0.0
+	_perch_share = share if _perch_share < 0.0 else move_toward(_perch_share, share, delta / PERCH_GLIDE_S)
+	if perched:
+		_nest = _perch(entry) + Vector2(0.0, entry.perch_lift_px)
+	if _perch_share > 0.0:
+		feet += _nest * _perch_share
+		if _perch_share < 1.0:
+			feet = feet.round()
+	sprite.position = feet - Vector2(0.0, frame_height / 2.0 + sort_px)
 	shadow.visible = entry.has_shadow and not perched and not entry.water_line
 	var size: DropShadow.Size = entry.shadow_under(motion.high())
 	if shadow.size != size:
 		shadow.size = size
 	shadow.position = Vector2(0.0, entry.shadow_y_px - sort_px)
 	if not entry.water_line:
-		_cut(frame_height / 2.0 - motion.low_px if motion.low_px > 0.0 and motion.height_px <= 0.0 else INF)
+		if motion.low_px > 0.0 and motion.height_px <= 0.0:
+			_cut(frame_height / 2.0 - motion.low_px)
+		else:
+			_see_through(entry)
+		if is_up() and is_instance_valid(_palm):
+			# Up in a crown that opens, a solid gull would stand on air and hide whoever is behind.
+			sprite.material = _palm.call(&"crown_material") as Material
 		return
 	z_index = UNDER_DECK_Z if entry.under_water > 0.0 and _at_a_crossing() else 0
 	var water := sprite.material as ShaderMaterial
@@ -252,11 +284,8 @@ func _at_a_crossing() -> bool:
 	return false
 
 
-# The rows of a land creature's picture from `from_y` down are under the ground; none of them for INF.
+# The rows of a land creature's picture from `from_y` down are under the ground.
 func _cut(from_y: float) -> void:
-	if from_y == INF:
-		sprite.material = null
-		return
 	var skin := sprite.material as ShaderMaterial
 	if skin == null or skin.shader != CUT_SHADER:
 		skin = ShaderMaterial.new()
@@ -265,15 +294,32 @@ func _cut(from_y: float) -> void:
 	skin.set_shader_parameter(&"cut_y", from_y)
 
 
-# palmas-al-viento D6: how far the leaning crown carries a perched creature's feet from where they
-# stand on an upright palm. The palm is the one whose trunk base is the creature's position.
-func _crown_lean(entry: CreatureArtEntry) -> Vector2:
+# Where a perched creature's feet are, from its position: in the nest of the palm whose trunk base that
+# position is, as that palm's look draws it, leaning with the wind (las-matas-de-verdad; palmas-al-viento
+# D6). With no palm drawn there, `perch_lift_px` up, with the lean of that cell.
+func _perch(entry: CreatureArtEntry) -> Vector2:
+	var perch := Vector2(0.0, -entry.perch_lift_px)
 	var creature := get_parent() as Node2D
 	if creature == null:
-		return Vector2.ZERO
-	var perch := Vector2(0.0, -entry.perch_lift_px)
-	var skew: float = PalmWind.skew_now(PalmWind.cell_of(creature.global_position), _art_tuning)
-	return PalmWind.crown_offset(perch, skew) - perch
+		return perch
+	var at: Vector2 = creature.global_position
+	if not is_instance_valid(_palm) or _palm.global_position.distance_squared_to(at) >= 1.0:
+		_palm = PalmWind.palm_at(get_tree(), at)
+	if _palm != null:
+		return (_palm.call(&"nest_point") as Vector2) - at
+	return PalmWind.crown_offset(perch, PalmWind.skew_now(PalmWind.cell_of(at), _art_tuning))
+
+
+# las-matas-de-verdad: a creature that is a tree turns see-through round whoever stands behind it; any
+# other draws plainly.
+func _see_through(entry: CreatureArtEntry) -> void:
+	if not entry.see_through:
+		sprite.material = null
+		return
+	if _through == null:
+		_through = (load(SEE_THROUGH_PATH) as GDScript).call(&"over", sprite) as Node
+	if _through != null:
+		_through.set(&"foot_px", -sprite.position.y)
 
 
 func _show_nothing() -> void:
