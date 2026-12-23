@@ -136,7 +136,7 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_esperanza_nasas_1"
 speaker_id = &"narrator"
-text_es = "Le haló las nasas a un viejo y el viejo lo cruzó. Allá eso se llama trabajo voluntario; aquí, pasaje."
+text_es = "Le haló las nasas a un viejo y cruzó con él. Allá eso se llama trabajo voluntario; aquí, pasaje."
 text_en = "Pulled an old man's traps and got a ride across for it. Back home that's volunteer work; here, it's the fare."
 emotion = 5
 
@@ -298,7 +298,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_turtle_1"), SubRes
 script = ExtResource("3_dl")
 id = &"arrival_tabla_1"
 speaker_id = &"narrator"
-text_es = "Llegó parado en una tabla de alquiler con vela. El turismo, por fin, sirvió pa' algo."
+text_es = "Llegó de pie en una tabla de alquiler con vela. El turismo, por fin, sirvió pa' algo."
 text_en = "Arrived standing on a rental board with a sail. Tourism, at last, was good for something."
 emotion = 5
 
@@ -306,8 +306,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_tabla_2"
 speaker_id = &"narrator"
-text_es = "Cruzó solo en su tabla, con la brisa de socia. Nadie le cobró el alquiler."
-text_en = "Crossed alone on a board, with the trade wind for a partner. Nobody charged for the rental."
+text_es = "Cruzó en su tabla, con la brisa de socia. Nadie le cobró el alquiler."
+text_en = "Crossed on a board, with the trade wind for a partner. Nobody charged for the rental."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_almendron_1"]

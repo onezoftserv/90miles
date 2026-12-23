@@ -39,7 +39,7 @@ const PAGE_SOUND: StringName = &"page_turn"
 const PICK_SOUND: StringName = &"keepsake_pick"
 
 const HEADING: String = "Recuerdos"
-const LEVEL_LINE: String = "Experiencia %d de %d. %s"
+const LEVEL_LINE: String = "Ayuda del mar: %d de %d. %s"
 ## sin-regalo: under the level, what it eases and how it moves, in the tuning's own numbers.
 const EASING_LINE: String = "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más. La balsa pierde %d%% menos con cada golpe y %d%% menos al llegar."
 const EASING_ITEMS: String = "coco y madera +%d%%"
@@ -47,9 +47,9 @@ const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
 ## una-meta-a-tu-alcance: the same for the run summary, without the patrol and the fall.
 const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
-const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
+const LEVEL_STEPS: String = "Si pierdes, la ayuda sube %s; si llegas, baja %s."
 ## cada-oficio-cumple: a guest's own level eases nothing in somebody else's run.
-const LEVEL_OF_HOST: String = "En la partida de otro cuenta el nivel del anfitrión."
+const LEVEL_OF_HOST: String = "En la partida de otro cuenta la ayuda del anfitrión."
 const ONE_LEVEL: String = "un nivel"
 const LEVELS: String = "%s niveles"
 const COUNT_WORDS: PackedStringArray = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
@@ -75,6 +75,11 @@ const POINTS_LINE: String = "Puntos: %d"
 const POINTS_DONE: String = "Puntos: %d. Ya lo compraste todo."
 ## la-balsa-con-nombre: every boost bought, and the raft's page still sells.
 const POINTS_RAFT: String = "Puntos: %d. Gástalos en la balsa."
+## cada-cosa-su-nombre: while they pay for nothing there.
+const POINTS_RAFT_SAVE: String = "Puntos: %d. Ve juntando pa' la balsa."
+## cada-cosa-su-nombre: both when the bank holds no more.
+const POINTS_LINE_FULL: String = "Puntos: %d. No caben más."
+const POINTS_RAFT_FULL: String = "Puntos: %d. No caben más: gástalos en la balsa."
 const BOOST_TEXT: String = "%s %d/%d"
 const REFUND_TEXT: String = "−"
 ## la-bitacora: the last runs, newest first.
@@ -182,14 +187,14 @@ func show_profile(shown: Perfil) -> void:
 	AudioManager.play_sfx(PAGE_SOUND)
 	var tuning := Experiencia.tuning()
 	level.text = Habla.t(LEVEL_LINE) % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level, Habla.locale, shown.landings > 0)]
-	level.text += "\n" + easing_text(shown.experiencia_level)
+	level.text += "\n" + easing_text(shown.experiencia_level, shown.landings > 0)
 	_level_bar.level = shown.experiencia_level
 	record.text = Habla.t(RECORD_LINE) % [shown.runs, shown.landings, shown.best_mile, Journey.total_miles()] if shown.runs > 0 else RECORD_NONE
 	var album_total: int = AlbumKeeper.total_kinds()
 	if shown.runs > 0 and not shown.album_seen.is_empty() and album_total > 0:
 		record.text += Habla.t(ALBUM_PART) % [mini(shown.album_seen.size(), album_total), album_total]
 	var learned := PackedStringArray()
-	var carried: String = Herencia.kept_line(Herencia.carried_levels(shown))
+	var carried: String = Herencia.raised_line(Herencia.carried_levels(shown))
 	if not carried.is_empty():
 		learned.append(Habla.t(CARRIED_LINE) % carried)
 	if not shown.taught_recipes.is_empty():
@@ -371,12 +376,13 @@ func show_side(to: PageSide) -> void:
 ## "Sed y hambre −9%, coco y madera +75% por isla, ..." at level 3. The shares are the islands'
 ## own, so the late islands stay thinner than the early ones. cada-oficio-cumple: and whose level counts in
 ## somebody else's run.
-static func easing_text(level: int) -> String:
+## cada-cosa-su-nombre: at level 0, nothing of what the sea has "not yet" done to a player who has `landed`.
+static func easing_text(level: int, landed: bool = false) -> String:
 	var tuning := Experiencia.tuning()
 	var at: int = Experiencia.clamp_level(level, tuning)
 	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)] + " " + Habla.t(LEVEL_OF_HOST)
 	if at <= 0:
-		return Habla.t(EASING_NONE) + " " + steps
+		return steps if landed else Habla.t(EASING_NONE) + " " + steps
 	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
 		_eased_hits(at), roundi((1.0 - Experiencia.raft_wear_factor(at, tuning)) * 100.0)] + " " + steps
 
@@ -575,7 +581,13 @@ func _give_back(boost: StringName, buy: Button) -> void:
 
 func _refresh() -> void:
 	if perfil != null:
-		points.text = Habla.t(POINTS_LINE if Puntos.left_to_buy(perfil) else POINTS_RAFT if RaftShop.left_to_buy(perfil) else POINTS_DONE) % perfil.puntos
+		var full: bool = perfil.puntos >= Puntos.tuning().max_banked
+		var words: String = POINTS_DONE
+		if Puntos.left_to_buy(perfil):
+			words = POINTS_LINE_FULL if full else POINTS_LINE
+		elif RaftShop.left_to_buy(perfil):
+			words = POINTS_RAFT_FULL if full else (POINTS_RAFT if perfil.puntos >= RaftShop.cheapest(perfil) else POINTS_RAFT_SAVE)
+		points.text = Habla.t(words) % perfil.puntos
 		_points_bar.level = perfil.puntos
 		NewBadge.show_on(raft_button, RaftShop.can_start(perfil) and side != PageSide.RAFT)
 		var boost_list: Array[StringName] = Puntos.tuning().boosts

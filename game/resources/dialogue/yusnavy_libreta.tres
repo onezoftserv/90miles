@@ -15,10 +15,10 @@ text_en = "Yusnavy. Lefty, pitcher, counts everything in innings. Strikes out th
 script = ExtResource("3_line")
 id = &"yusnavy_libreta_2"
 speaker_id = &"player"
-text_es = "Le tira la soga a cualquiera que se 'té ahogando. Pero si nada mucho, se le jode el brazo."
-text_en = "Throws the rope to anyone who's drowning. But if he swims too far, his arm's shot."
-text_es_soft = "Le tira la soga a cualquiera que se 'té ahogando. Pero si nada mucho, se le fastidia el brazo."
-text_en_soft = "Throws the rope to anyone who's drowning. But if he swims too far, his arm gives out."
+text_es = "Yusnavy le tira la soga a cualquiera que se 'té ahogando. Pero si nada mucho, se le jode el brazo."
+text_en = "Yusnavy throws the rope to anyone who's drowning. But if he swims too far, his arm's shot."
+text_es_soft = "Yusnavy le tira la soga a cualquiera que se 'té ahogando. Pero si nada mucho, se le fastidia el brazo."
+text_en_soft = "Yusnavy throws the rope to anyone who's drowning. But if he swims too far, his arm gives out."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

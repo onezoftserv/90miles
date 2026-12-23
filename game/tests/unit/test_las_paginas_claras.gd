@@ -143,15 +143,16 @@ func test_solo_a_boost_says_what_it_lacks_and_what_it_gives_back() -> void:
 
 func test_solo_with_every_boost_bought_the_points_say_so() -> void:
 	var perfil := Perfil.load_from(perfil_path)
-	perfil.puntos = 12
+	# One short of a full bank, which says so instead (cada-cosa-su-nombre).
+	perfil.puntos = 11
 	for boost: StringName in Puntos.tuning().boosts:
 		perfil.boost_ranks[String(boost)] = Puntos.tuning().max_rank[boost]
-	assert_eq(_page(perfil).points.text, "Puntos: 12. Gástalos en la balsa.")
+	assert_eq(_page(perfil).points.text, "Puntos: 11. Gástalos en la balsa.")
 	for ware: RaftWare in LaBalsa.wares().all():
 		perfil.raft_wares.append(String(ware.id))
-	assert_eq(_page(perfil).points.text, "Puntos: 12. Ya lo compraste todo.")
+	assert_eq(_page(perfil).points.text, "Puntos: 11. Ya lo compraste todo.")
 	perfil.boost_ranks.erase("soga")
-	assert_eq(_page(perfil).points.text, "Puntos: 12")
+	assert_eq(_page(perfil).points.text, "Puntos: 11")
 
 
 func test_a_closed_row_can_be_read() -> void:

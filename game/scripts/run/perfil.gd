@@ -12,8 +12,8 @@ const VERSION: int = 1
 const META: String = "perfil"
 const SECTION: String = "libreta"
 ## te-conozco: a sanity bound on the lines remembered: the libreta's, and since la-misma-piedra and ese-ya-me-lo-se
-## the summary's (the deaths', the ways off and the tips). There are about 240.
-const MAX_READ: int = 320
+## the summary's (the deaths', the ways off and the tips). There are about 330.
+const MAX_READ: int = 480
 ## la-cruz: the cross the last lone balsero left (the island, the cell and the epitaph's id).
 const CRUZ_SECTION: String = "cruz"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
@@ -106,7 +106,7 @@ const FIELDS: Array[StringName] = [
 	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
 	&"run_log", &"plants", &"looks", &"endings", &"unseen", &"run_key", &"guest_run",
-	&"raft_wares", &"raft_name", &"raft_flag",
+	&"raft_wares", &"raft_name", &"raft_flag", &"goal", &"goal_run",
 ]
 
 var path: String
@@ -175,6 +175,10 @@ var guest_run: Dictionary = {}
 var raft_wares: PackedStringArray = []
 var raft_name: String = ""
 var raft_flag: String = ""
+## algo-que-querer: the id of what is in turn among the things left to win (Recuerdos.turn_goal); "" before any.
+var goal: String = ""
+## The run (`run_key`) whose end moved it last: two windows, or a guest cut off and back, close one run twice.
+var goal_run: int = 0
 # The file as it was read, for what this build does not know in it.
 var _read_file: ConfigFile = null
 # dos-ventanas: this profile as last read or saved (its fields by name), and which save that was. Empty for
@@ -286,6 +290,10 @@ static func _load(file_path: String) -> Perfil:
 	made.raft_name = painted if painted is String else ""
 	var flown: Variant = config.get_value(BALSA_SECTION, "flag", "")
 	made.raft_flag = flown if flown is String else ""
+	var next_goal: Variant = config.get_value(RECUERDOS_SECTION, "goal", "")
+	made.goal = (next_goal as String).left(MAX_COUNT_KEY) if next_goal is String else ""
+	var turned: Variant = config.get_value(RECUERDOS_SECTION, "goal_run", 0)
+	made.goal_run = turned if turned is int else 0
 	made._base = made._fields()
 	return made
 
@@ -525,6 +533,10 @@ func _to_config() -> ConfigFile:
 		config.set_value(RECUERDOS_SECTION, "chosen", chosen_keepsakes)
 	if not unseen.is_empty():
 		config.set_value(RECUERDOS_SECTION, "unseen", unseen)
+	if not goal.is_empty():
+		config.set_value(RECUERDOS_SECTION, "goal", goal)
+	if goal_run != 0:
+		config.set_value(RECUERDOS_SECTION, "goal_run", goal_run)
 	for key: String in counts:
 		config.set_value(COUNTS_SECTION, key, counts[key])
 	for skill: int in carried_xp:
@@ -727,6 +739,22 @@ func keep_run(landed: bool, islands_reached: int, stayed: bool = false) -> int:
 ## their party made without them, which the log tells apart.
 func landings_seen() -> int:
 	return maxi(landings - run_log.filter(func(entry: Dictionary) -> bool: return entry["landed"] and entry["end"] != "").size(), 0)
+
+
+## tu-mejor-viaje: the seconds of the shortest trip this install's player lived to see land, as the log keeps them; 0
+## for none.
+func best_trip_s() -> int:
+	var best: int = 0
+	for entry: Dictionary in run_log:
+		var took: int = entry.get("seconds", 0)
+		if entry["landed"] and entry["end"] == "" and not entry.get(LOG_CUT, false) and took > 0 and (best == 0 or took < best):
+			best = took
+	return best
+
+
+## tu-mejor-viaje: whether anybody picked up on a cay has ever landed with this install's player.
+func has_landed_with_people() -> bool:
+	return counts.keys().any(func(key: String) -> bool: return key.begins_with(NPC_LANDED_COUNT.trim_suffix("%s")) and counts[key] > 0)
 
 
 ## hasta-donde-llegaste: a run got `mile` miles from Cuba (below 0: not told). Returns the best before it.

@@ -160,7 +160,7 @@ func test_a_death_shows_the_libreta_so_far_and_leaves_its_last_line() -> void:
 	assert_null(summary.ending, "no landing card for a death")
 	assert_true(summary.panel.visible)
 	assert_eq(summary.heading.text, SummaryScreen.ENDED_HEADING)
-	assert_eq(summary.libreta_lines(), [line["es"]] as Array[String], "the libreta, unfinished")
+	assert_eq(summary.libreta_lines(), [keeper.book().promise_owed("es")["text"], line["es"]] as Array[String], "what was promised, then the libreta, unfinished")
 	assert_eq(summary.rows().size(), 1, "and the player's row as before")
 	assert_false(summary.summary.landed)
 	var kept := Perfil.load_from(Perfil.path_beside(settings_path))
@@ -169,11 +169,12 @@ func test_a_death_shows_the_libreta_so_far_and_leaves_its_last_line() -> void:
 	assert_false(FileAccess.file_exists(Perfil.DEFAULT_PATH) and Perfil.path_beside(settings_path) == Perfil.DEFAULT_PATH, "never the real profile")
 
 
-func test_a_death_on_the_sandbar_shows_no_libreta() -> void:
+func test_a_death_on_the_sandbar_shows_only_what_was_promised() -> void:
 	var shell := _shell(3)
+	var owed: Dictionary = LibretaKeeper.of(shell.session).book().promise_owed("es")
 	_kill(shell.session.body(1))
 	var summary := shell.screen as SummaryScreen
-	assert_eq(summary.libreta_lines(), [] as Array[String])
+	assert_eq(summary.libreta_lines(), [owed["text"]] as Array[String])
 	assert_false(Perfil.load_from(Perfil.path_beside(settings_path)).has_line(), "and leaves no line")
 
 

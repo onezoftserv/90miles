@@ -154,6 +154,8 @@ var _rematch_lobby: bool = false
 # the host goes back to the title; its session tells everybody who joins the next lobby (CoopSession.group).
 var _party_runs: int = 0
 var _party_mile: int = 0
+# tu-mejor-viaje: how many of them landed.
+var _party_landings: int = 0
 
 ## The world's own 640×360 view (ui-shell "Pixel filter"); the HUD and screens are outside it.
 @onready var world_view: SubViewportContainer = $WorldView
@@ -682,7 +684,7 @@ func _on_raft_changed() -> void:
 # los-viajes-del-grupo: which trip of the group is about to start, once this peer knows.
 func _show_group(lobby: LobbyScreen) -> void:
 	if session.group.x > 0:
-		lobby.show_party(session.group.x + 1, session.group.y)
+		lobby.show_party(session.group.x + 1, session.group.y, session.group.z)
 
 
 # seguir-juntos: the lobby says which run goes on and, to its host, who of it has not come yet. What each
@@ -769,7 +771,7 @@ func _continue(request: NetRequest) -> void:
 func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
-	session.group = Vector2i(_party_runs, _party_mile)
+	session.group = Vector3i(_party_runs, _party_mile, _party_landings)
 	if not _going_on.is_empty():
 		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
 		for id: String in _going_on["players"]:
@@ -1161,6 +1163,7 @@ func back_to_title() -> void:
 	_rematch_lobby = false
 	_party_runs = 0
 	_party_mile = 0
+	_party_landings = 0
 	_going_on = {}
 	_end_run()
 	NetManager.leave()
@@ -1646,6 +1649,7 @@ func _check_run_over() -> void:
 	if not solo and session.multiplayer.is_server():
 		_party_runs += 1
 		_party_mile = maxi(_party_mile, made.mile)
+		_party_landings += int(travel.landed)
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
@@ -1654,6 +1658,9 @@ func _check_run_over() -> void:
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
 	Finales.close_run(run_perfil, made)
+	# algo-que-querer: whose turn it is, once all this run won is known.
+	Recuerdos.turn_goal(run_perfil)
+	run_perfil.save()
 	made.closest = Recuerdos.closest_text(run_perfil)
 	made.unsaved = run_perfil.unsaved
 	# la-pausa-larga: a run that ended is not one to go on with (aunque-se-vaya-la-luz: said only now that
@@ -1732,6 +1739,7 @@ func _show_cut() -> void:
 	summary.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
 	# They may have been in a lobby since, and spent some there.
 	made.count_points_left(summary.perfil)
+	Recuerdos.turn_goal(summary.perfil)
 	made.closest = Recuerdos.closest_text(summary.perfil)
 	summary.perfil.keep_read(made.unread_lines)
 	summary.perfil.save()

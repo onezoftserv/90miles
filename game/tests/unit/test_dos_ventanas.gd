@@ -73,6 +73,40 @@ func test_one_run_played_in_both_windows_counts_once() -> void:
 	_check_shared()
 
 
+# algo-que-querer: whose turn it is moves once for the run, so both summaries and the next run name the same thing.
+func test_one_run_played_in_both_windows_moves_the_goal_once() -> void:
+	_start()
+	var host := Perfil.load_from(_path)
+	var client := Perfil.load_from(_path)
+	for perfil: Perfil in [host, client]:
+		_end_run(perfil, 11, 3, "medusa")
+		perfil.refresh()
+		Recuerdos.turn_goal(perfil)
+		assert_true(perfil.save())
+	assert_ne(host.goal, "")
+	assert_eq(client.goal, host.goal)
+	assert_eq(Perfil.load_from(_path).goal, host.goal)
+	_end_run(client, 12, 3, "medusa")
+	Recuerdos.turn_goal(client)
+	assert_ne(client.goal, host.goal, "and the next run moves it on")
+
+
+# algo-que-querer: the run that met somebody first is a number and not an amount: two of them never add up.
+func test_somebody_met_first_in_each_window_keeps_the_number_of_the_run() -> void:
+	_start()
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	var key: String = Recuerdos.MET_IN % "yusnavy"
+	for perfil: Perfil in [one, two]:
+		perfil.keep_run(false, 2)
+		perfil.counts[key] = perfil.runs
+		perfil.add_count("met_yusnavy")
+		assert_true(perfil.save())
+	var kept := Perfil.load_from(_path)
+	assert_eq(kept.count_of(key), 5)
+	assert_eq(kept.count_of("met_yusnavy"), 2)
+
+
 # el-cuerpo-no-se-repite: what was read again is what was read last, whoever saves second.
 func test_what_was_read_again_stays_the_last_read() -> void:
 	var first := Perfil.new(_path)

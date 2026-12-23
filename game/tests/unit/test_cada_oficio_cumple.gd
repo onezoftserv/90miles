@@ -344,7 +344,7 @@ func test_the_recuerdos_page_says_whose_level_counts() -> void:
 			add_child_autofree(page)
 			page.show_profile(perfil)
 			await wait_process_frames(2)
-			assert_string_contains(page.level.text, "nivel del anfitrión" if locale == "es" else "the host's level")
+			assert_string_contains(page.level.text, "la ayuda del anfitrión" if locale == "es" else "the host's help")
 			assert_string_contains(page.record.text, "Llegaron: 45" if locale == "es" else "Landed: 45")
 			var panel := page.get_node("Panel") as Control
 			assert_true(view.encloses(panel.get_global_rect()), "%s, level %d: %s" % [locale, level, panel.get_global_rect()])
