@@ -11,6 +11,7 @@ enum By {NOTHING, FIRE, PALM, BED}
 
 const FIRE_ART: SpriteFrames = preload("res://assets/art/structures/fire_frames.tres")
 const PALM_ART: Texture2D = preload("res://assets/art/structures/palm_upright.png")
+const BED_ART: SpriteFrames = preload("res://assets/art/structures/cama_familia_frames.tres")
 const NAP: StringName = &"nap_down"
 const LIES: StringName = &"downed"
 const DRAWN_AT: float = 2.0
@@ -132,19 +133,18 @@ static func places_of(count: int, fire: bool) -> Array[float]:
 	return row
 
 
-# mijo-y-mija: the bed with everybody's own head on it.
-func _bed_frames() -> SpriteFrames:
-	var frames := SpriteFrames.new()
-	frames.add_animation(Bed.LOOK_SLEPT)
-	frames.add_frame(Bed.LOOK_SLEPT, FamilyBedLook.slept_in(_who))
-	return frames
-
-
 func _add_person(who: Dictionary, feet: Vector2) -> void:
 	var slot: int = int(who.get("slot", 0))
 	var frames: SpriteFrames = LobbyCrew.figure_frames(slot, String(who.get("pinta", "")))
 	var person: AnimatedSprite2D = _add_frames(frames, NAP if frames.has_animation(NAP) else LIES, feet)
 	person.material = LobbyCrew.clothes_of(slot)
+
+
+# mijo-y-mija: the bed with everybody's own head on it.
+func _bed_frames() -> SpriteFrames:
+	var frames: SpriteFrames = BED_ART.duplicate()
+	frames.set_frame(Bed.LOOK_SLEPT, 0, FamilyBedLook.slept_in(_who))
+	return frames
 
 
 func _add_frames(frames: SpriteFrames, animation: StringName, feet: Vector2) -> AnimatedSprite2D:

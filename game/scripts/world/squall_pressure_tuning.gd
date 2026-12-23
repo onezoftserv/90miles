@@ -50,8 +50,11 @@ func line_count() -> int:
 func line(index: int, locale: String = Habla.locale) -> String:
 	if lines_es.is_empty():
 		return ""
-	return Habla.of_lists(lines_es, lines_en, posmod(index, lines_es.size()), locale)
+	var at: int = posmod(index, lines_es.size())
+	if locale == "en" and at < lines_en.size() and not lines_en[at].is_empty():
+		return lines_en[at]
+	return lines_es[at]
 
 
 func hint(locale: String = Habla.locale) -> String:
-	return Habla.both(hint_es, hint_en, locale)
+	return hint_en if locale == "en" and not hint_en.is_empty() else hint_es
