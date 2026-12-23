@@ -15,5 +15,7 @@ nudge_max_count = 3
 mark_s = 2.5
 mark_alpha = 0.55
 gust_cue = &"anima_gust"
+point_cue = &"anima_point"
+nudge_cue = &"anima_nudge"
 hint_es = "Ánima:  [%s] Señalar  [%s] Avisar  [%s] Arrimar"
 hint_en = "Ánima:  [%s] Point  [%s] Warn  [%s] Nudge"

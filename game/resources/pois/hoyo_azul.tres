@@ -20,3 +20,4 @@ dive_count = 3
 dive_s = 3.0
 dive_reach_tiles = 1.5
 dive_prize_id = &"wreck_motor"
+dive_sound = &"heavy_lift"

@@ -147,6 +147,7 @@ func test_a_swing_and_a_death_puff_with_the_creature_that_died() -> void:
 	var arc := SwingArc.new()
 	body.add_child(arc)
 	await wait_process_frames(1)
+	sounds.step(arc.life_s)
 	assert_has(_ids(), &"swing")
 	placed.clear()
 	var at: Vector2 = shark.global_position

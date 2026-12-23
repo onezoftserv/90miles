@@ -26,6 +26,8 @@ var _target: float = -1.0
 var _from: float = 0.0
 var _since_s: float = 0.0
 var _dive_s: float = -1.0
+# It is on its way to another height, and has not been told to have touched yet.
+var _under_way: bool = false
 var _still_s: float = 0.0
 var _around_s: float = 0.0
 var _hover: float = 0.0
@@ -118,6 +120,7 @@ func _leave(target: float) -> void:
 	_from = height_px
 	_target = target
 	_since_s = 0.0
+	_under_way = true
 
 
 func _climb(target: float, settles: bool) -> void:
@@ -125,27 +128,30 @@ func _climb(target: float, settles: bool) -> void:
 	if _since_s == INF:
 		height_px = target
 		return
+	var t: float = 0.0
 	if _from <= 0.0 and target > 0.0:
 		var up: float = _since_s - _tuning.crouch_s
 		if up < 0.0:
 			height_px = 0.0
 			low_px = 2.0
 			return
-		var t: float = clampf(up / _tuning.take_off_s, 0.0, 1.0)
+		t = clampf(up / _tuning.take_off_s, 0.0, 1.0)
 		height_px = roundf(target * (1.0 - (1.0 - t) * (1.0 - t)))
 		took_off = before <= 0.0 and height_px > 0.0
 	elif target > _from:
-		var t: float = clampf(_since_s / _tuning.take_off_s, 0.0, 1.0)
+		t = clampf(_since_s / _tuning.take_off_s, 0.0, 1.0)
 		height_px = roundf(lerpf(_from, target, 1.0 - (1.0 - t) * (1.0 - t)))
 	else:
-		var t: float = clampf(_since_s / _tuning.land_s, 0.0, 1.0)
+		t = clampf(_since_s / _tuning.land_s, 0.0, 1.0)
 		height_px = roundf(lerpf(_from, target, t * t * (3.0 - 2.0 * t)))
-		if t >= 1.0:
-			# On the ground or its perch, not at a lower height in the air.
-			landed = before != height_px and settles
-			# The settling pixel, on the ground or on its perch.
-			if settles and _since_s < _tuning.land_s + _tuning.crouch_s:
-				low_px = 1.0
+		# The settling pixel, on the ground or on its perch.
+		if t >= 1.0 and settles and _since_s < _tuning.land_s + _tuning.crouch_s:
+			low_px = 1.0
+	if t >= 1.0:
+		# On the ground or its perch, not at another height in the air. Told by the clock: the rounded height is there
+		# some frames before.
+		landed = _under_way and settles
+		_under_way = false
 
 
 func _dive(delta: float, target: float) -> void:

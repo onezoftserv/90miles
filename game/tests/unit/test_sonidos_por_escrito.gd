@@ -61,6 +61,13 @@ const UNWRITTEN: Array[StringName] = [
 	# los-menus-contestan: the menus, whose words are already on the screen.
 	&"note_shut", &"card_in", &"pencil_line", &"run_kept", &"no_answer", &"line_dropped", &"sample_ambience",
 	&"sample_music",
+	# a-su-tiempo: one's own hands, and what is on the screen as it is heard.
+	&"swing_fist", &"swing_thrust", &"throw_out", &"body_fall", &"wings_down", &"skid", &"float_plop", &"bench_tap",
+	&"bench_rasp", &"sand_dig",
+	# al-lado: a friend's blow and a body dragged are on the screen, and getting up and a tug are one's own.
+	&"mate_hurt", &"get_up", &"body_drag", &"grip_tug",
+	# lo-callado: the turned heading and the boatman's going are already told in words on the notice row.
+	&"arrow_turn", &"motor_away",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

@@ -70,7 +70,7 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK }
 
 @export_group("The summary")
 ## Each thing won as the summary brings it out, each a little higher; and the big one, for an ending read for the
-## first time, a new oficio and a higher level.
+## first time, a new oficio, the last of a kind (recien-llegao: every cay, every way off) and a higher level.
 @export var prize_id: StringName = &"prize"
 @export var prize_big_id: StringName = &"prize_big"
 ## Seconds between two (they may all come out at once), and after the last before the level's.
@@ -85,7 +85,7 @@ static func standard() -> MenuSoundTuning:
 
 ## The sound of `prize` coming out.
 func sound_of(prize: RunPrize) -> StringName:
-	return prize_big_id if prize.kind == RunPrize.Kind.ENDING or prize.kind == RunPrize.Kind.OFICIO else prize_id
+	return prize_big_id if prize.completes or prize.kind == RunPrize.Kind.ENDING or prize.kind == RunPrize.Kind.OFICIO else prize_id
 
 
 ## The sound of what a screen says.

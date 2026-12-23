@@ -58,9 +58,9 @@ script = ExtResource("2_data")
 id = &"pickup"
 file = "res://assets/audio/sfx/pickup.wav"
 bus = 0
-volume_db = -17.5
+volume_db = -15.5
 loop = false
-pitch_spread = 0.04
+pitch_spread = 0.0
 min_interval_s = 0.08
 fade_s = 1.0
 generated = true
@@ -659,7 +659,7 @@ id = &"page_turn"
 file = "res://assets/audio/sfx/page_turn.wav"
 take_files = PackedStringArray("res://assets/audio/sfx/page_turn_2.wav")
 bus = 0
-volume_db = -10.0
+volume_db = -6.5
 loop = false
 pitch_spread = 0.08
 min_interval_s = 0.1
@@ -1363,7 +1363,7 @@ id = &"step_brush"
 file = "res://assets/audio/sfx/step_brush.wav"
 take_files = PackedStringArray("res://assets/audio/sfx/step_brush_2.wav", "res://assets/audio/sfx/step_brush_3.wav", "res://assets/audio/sfx/step_brush_4.wav")
 bus = 0
-volume_db = -10.0
+volume_db = -13.5
 loop = false
 pitch_spread = 0.1
 min_interval_s = 0.1
@@ -1389,7 +1389,7 @@ id = &"step_wet"
 file = "res://assets/audio/sfx/step_wet.wav"
 take_files = PackedStringArray("res://assets/audio/sfx/step_wet_2.wav", "res://assets/audio/sfx/step_wet_3.wav", "res://assets/audio/sfx/step_wet_4.wav")
 bus = 0
-volume_db = -10.0
+volume_db = -13.0
 loop = false
 pitch_spread = 0.1
 min_interval_s = 0.1
@@ -4220,7 +4220,7 @@ script = ExtResource("2_data")
 id = &"pelican_plunge"
 file = "res://assets/audio/sfx/pelican_plunge.wav"
 bus = 0
-volume_db = -6.5
+volume_db = -12.5
 loop = false
 pitch_spread = 0.04
 min_interval_s = 0.4
@@ -4894,9 +4894,446 @@ min_interval_s = 0.25
 fade_s = 1.0
 generated = true
 
+[sub_resource type="Resource" id="Resource_swing_fist"]
+script = ExtResource("2_data")
+id = &"swing_fist"
+file = "res://assets/audio/sfx/swing_fist.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/swing_fist_2.wav", "res://assets/audio/sfx/swing_fist_3.wav")
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.1
+min_interval_s = 0.08
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_swing_thrust"]
+script = ExtResource("2_data")
+id = &"swing_thrust"
+file = "res://assets/audio/sfx/swing_thrust.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/swing_thrust_2.wav", "res://assets/audio/sfx/swing_thrust_3.wav")
+bus = 0
+volume_db = -8.5
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.08
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_throw_out"]
+script = ExtResource("2_data")
+id = &"throw_out"
+file = "res://assets/audio/sfx/throw_out.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/throw_out_2.wav")
+bus = 0
+volume_db = -6.5
+loop = false
+pitch_spread = 0.07
+min_interval_s = 0.08
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_crab_pinch"]
+script = ExtResource("2_data")
+id = &"crab_pinch"
+file = "res://assets/audio/sfx/crab_pinch.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/crab_pinch_2.wav", "res://assets/audio/sfx/crab_pinch_3.wav")
+bus = 0
+volume_db = -2.5
+loop = false
+pitch_spread = 0.06
+min_interval_s = 0.08
+fade_s = 1.0
+generated = true
+caption_es = "Pinza"
+caption_en = "A pinch"
+
+[sub_resource type="Resource" id="Resource_jaws_snap"]
+script = ExtResource("2_data")
+id = &"jaws_snap"
+file = "res://assets/audio/sfx/jaws_snap.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/jaws_snap_2.wav", "res://assets/audio/sfx/jaws_snap_3.wav")
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.07
+min_interval_s = 0.08
+fade_s = 1.0
+generated = true
+caption_es = "Mordida"
+caption_en = "Jaws snap"
+
+[sub_resource type="Resource" id="Resource_rat_nip"]
+script = ExtResource("2_data")
+id = &"rat_nip"
+file = "res://assets/audio/sfx/rat_nip.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/rat_nip_2.wav", "res://assets/audio/sfx/rat_nip_3.wav")
+bus = 0
+volume_db = -12.0
+loop = false
+pitch_spread = 0.06
+min_interval_s = 0.1
+fade_s = 1.0
+generated = true
+caption_es = "Mordisco"
+caption_en = "A nip"
+
+[sub_resource type="Resource" id="Resource_body_fall"]
+script = ExtResource("2_data")
+id = &"body_fall"
+file = "res://assets/audio/sfx/body_fall.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/body_fall_2.wav", "res://assets/audio/sfx/body_fall_3.wav")
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.06
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_wings_down"]
+script = ExtResource("2_data")
+id = &"wings_down"
+file = "res://assets/audio/sfx/wings_down.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/wings_down_2.wav", "res://assets/audio/sfx/wings_down_3.wav")
+bus = 0
+volume_db = -9.5
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.4
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_skid"]
+script = ExtResource("2_data")
+id = &"skid"
+file = "res://assets/audio/sfx/skid.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/skid_2.wav")
+bus = 0
+volume_db = -10.5
+loop = false
+pitch_spread = 0.1
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_bird_splash"]
+script = ExtResource("2_data")
+id = &"bird_splash"
+file = "res://assets/audio/sfx/bird_splash.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/bird_splash_2.wav")
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.2
+fade_s = 1.0
+generated = true
+caption_es = "Zambullida"
+caption_en = "A bird dives"
+
+[sub_resource type="Resource" id="Resource_float_plop"]
+script = ExtResource("2_data")
+id = &"float_plop"
+file = "res://assets/audio/sfx/float_plop.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/float_plop_2.wav", "res://assets/audio/sfx/float_plop_3.wav")
+bus = 0
+volume_db = -12.0
+loop = false
+pitch_spread = 0.06
+min_interval_s = 0.1
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_float_dip"]
+script = ExtResource("2_data")
+id = &"float_dip"
+file = "res://assets/audio/sfx/float_dip.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/float_dip_2.wav", "res://assets/audio/sfx/float_dip_3.wav")
+bus = 0
+volume_db = -13.0
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.1
+fade_s = 1.0
+generated = true
+caption_es = "Picadita"
+caption_en = "A nibble"
+
+[sub_resource type="Resource" id="Resource_bench_tap"]
+script = ExtResource("2_data")
+id = &"bench_tap"
+file = "res://assets/audio/sfx/bench_tap.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/bench_tap_2.wav", "res://assets/audio/sfx/bench_tap_3.wav", "res://assets/audio/sfx/bench_tap_4.wav")
+bus = 0
+volume_db = -9.5
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.05
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_bench_rasp"]
+script = ExtResource("2_data")
+id = &"bench_rasp"
+file = "res://assets/audio/sfx/bench_rasp.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/bench_rasp_2.wav", "res://assets/audio/sfx/bench_rasp_3.wav")
+bus = 0
+volume_db = -11.5
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.05
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_wreck_under"]
+script = ExtResource("2_data")
+id = &"wreck_under"
+file = "res://assets/audio/sfx/wreck_under.wav"
+bus = 0
+volume_db = -9.5
+loop = false
+pitch_spread = 0.03
+min_interval_s = 0.5
+fade_s = 1.0
+generated = true
+caption_es = "Se hundió"
+caption_en = "It goes under"
+
+[sub_resource type="Resource" id="Resource_weed_off"]
+script = ExtResource("2_data")
+id = &"weed_off"
+file = "res://assets/audio/sfx/weed_off.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/weed_off_2.wav")
+bus = 0
+volume_db = -8.5
+loop = false
+pitch_spread = 0.04
+min_interval_s = 0.5
+fade_s = 1.0
+generated = true
+caption_es = "Soltó la yerba"
+caption_en = "Weed lets go"
+
+[sub_resource type="Resource" id="Resource_sand_dig"]
+script = ExtResource("2_data")
+id = &"sand_dig"
+file = "res://assets/audio/sfx/sand_dig.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/sand_dig_2.wav", "res://assets/audio/sfx/sand_dig_3.wav")
+bus = 0
+volume_db = -9.5
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_mate_hurt"]
+script = ExtResource("2_data")
+id = &"mate_hurt"
+file = "res://assets/audio/sfx/mate_hurt.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/mate_hurt_2.wav", "res://assets/audio/sfx/mate_hurt_3.wav")
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.15
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_get_up"]
+script = ExtResource("2_data")
+id = &"get_up"
+file = "res://assets/audio/sfx/get_up.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/get_up_2.wav")
+bus = 0
+volume_db = -10.5
+loop = false
+pitch_spread = 0.06
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_body_drag"]
+script = ExtResource("2_data")
+id = &"body_drag"
+file = "res://assets/audio/sfx/body_drag.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/body_drag_2.wav", "res://assets/audio/sfx/body_drag_3.wav")
+bus = 0
+volume_db = -11.0
+loop = false
+pitch_spread = 0.06
+min_interval_s = 0.15
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_signal_gone"]
+script = ExtResource("2_data")
+id = &"signal_gone"
+file = "res://assets/audio/sfx/signal_gone.wav"
+bus = 0
+volume_db = -7.5
+loop = false
+pitch_spread = 0.0
+min_interval_s = 0.5
+fade_s = 1.0
+generated = true
+caption_es = "Se fue la señal"
+caption_en = "Signal gone"
+
+[sub_resource type="Resource" id="Resource_signal_back"]
+script = ExtResource("2_data")
+id = &"signal_back"
+file = "res://assets/audio/sfx/signal_back.wav"
+bus = 0
+volume_db = -8.5
+loop = false
+pitch_spread = 0.0
+min_interval_s = 0.5
+fade_s = 1.0
+generated = true
+caption_es = "Volvió la señal"
+caption_en = "Signal back"
+
+[sub_resource type="Resource" id="Resource_anima_point"]
+script = ExtResource("2_data")
+id = &"anima_point"
+file = "res://assets/audio/sfx/anima_point.wav"
+bus = 0
+volume_db = -15.5
+loop = false
+pitch_spread = 0.02
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+caption_es = "Un soplo"
+caption_en = "A breath"
+
+[sub_resource type="Resource" id="Resource_anima_nudge"]
+script = ExtResource("2_data")
+id = &"anima_nudge"
+file = "res://assets/audio/sfx/anima_nudge.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/anima_nudge_2.wav")
+bus = 0
+volume_db = -12.0
+loop = false
+pitch_spread = 0.04
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+caption_es = "Un toquecito"
+caption_en = "A little knock"
+
+[sub_resource type="Resource" id="Resource_grip_tug"]
+script = ExtResource("2_data")
+id = &"grip_tug"
+file = "res://assets/audio/sfx/grip_tug.wav"
+take_files = PackedStringArray("res://assets/audio/sfx/grip_tug_2.wav", "res://assets/audio/sfx/grip_tug_3.wav")
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.2
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_arrow_turn"]
+script = ExtResource("2_data")
+id = &"arrow_turn"
+file = "res://assets/audio/sfx/arrow_turn.wav"
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.03
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_fly_visit"]
+script = ExtResource("2_data")
+id = &"fly_visit"
+file = "res://assets/audio/sfx/fly_visit.wav"
+bus = 0
+volume_db = -11.0
+loop = false
+pitch_spread = 0.04
+min_interval_s = 2.0
+fade_s = 1.0
+generated = true
+caption_es = "Se pasó"
+caption_en = "Gone off"
+
+[sub_resource type="Resource" id="Resource_rack_ready"]
+script = ExtResource("2_data")
+id = &"rack_ready"
+file = "res://assets/audio/sfx/rack_ready.wav"
+bus = 0
+volume_db = -3.0
+loop = false
+pitch_spread = 0.03
+min_interval_s = 0.5
+fade_s = 1.0
+generated = true
+caption_es = "Ya se secó"
+caption_en = "Dried"
+
+[sub_resource type="Resource" id="Resource_motor_away"]
+script = ExtResource("2_data")
+id = &"motor_away"
+file = "res://assets/audio/sfx/motor_away.wav"
+bus = 0
+volume_db = -7.0
+loop = false
+pitch_spread = 0.02
+min_interval_s = 1.0
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_sea_open"]
+script = ExtResource("2_data")
+id = &"sea_open"
+file = "res://assets/audio/sfx/sea_open.wav"
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.02
+min_interval_s = 0.5
+fade_s = 1.0
+generated = true
+caption_es = "Nadie mira"
+caption_en = "Nobody watches"
+
+[sub_resource type="Resource" id="Resource_sea_shut"]
+script = ExtResource("2_data")
+id = &"sea_shut"
+file = "res://assets/audio/sfx/sea_shut.wav"
+bus = 0
+volume_db = -6.0
+loop = false
+pitch_spread = 0.02
+min_interval_s = 0.5
+fade_s = 1.0
+generated = true
+caption_es = "Miran el mar"
+caption_en = "Sea is watched"
+
+[sub_resource type="Resource" id="Resource_rowed_off"]
+script = ExtResource("2_data")
+id = &"rowed_off"
+file = "res://assets/audio/sfx/rowed_off.wav"
+bus = 0
+volume_db = -9.0
+loop = false
+pitch_spread = 0.02
+min_interval_s = 1.0
+fade_s = 1.0
+generated = true
+caption_es = "Se lo llevan"
+caption_en = "Rowed away"
+
 [resource]
 script = ExtResource("1_bank")
-entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol"), SubResource("Resource_work_wood"), SubResource("Resource_work_sand"), SubResource("Resource_work_leaf"), SubResource("Resource_radio_faena"), SubResource("Resource_surf"), SubResource("Resource_monte"), SubResource("Resource_laguna"), SubResource("Resource_hit_flesh"), SubResource("Resource_hit_shell"), SubResource("Resource_hit_fish"), SubResource("Resource_creature_death"), SubResource("Resource_swing"), SubResource("Resource_crab_click"), SubResource("Resource_shark_lunge"), SubResource("Resource_moray_rise"), SubResource("Resource_moray_bite"), SubResource("Resource_jelly_sting"), SubResource("Resource_picua_dart"), SubResource("Resource_gull_squawk"), SubResource("Resource_hutia_squeak"), SubResource("Resource_boss_sting"), SubResource("Resource_boss_rage"), SubResource("Resource_big_splash"), SubResource("Resource_dolphin_chatter"), SubResource("Resource_boat_horn"), SubResource("Resource_net_cut"), SubResource("Resource_munch"), SubResource("Resource_fire_light"), SubResource("Resource_locker_open"), SubResource("Resource_page_turn"), SubResource("Resource_keepsake_pick"), SubResource("Resource_birds_day"), SubResource("Resource_rain"), SubResource("Resource_music_night"), SubResource("Resource_music_boss"), SubResource("Resource_landing_tune"), SubResource("Resource_lost_tune"), SubResource("Resource_rooster"), SubResource("Resource_refuse"), SubResource("Resource_ui_tick"), SubResource("Resource_build_done"), SubResource("Resource_cutter_siren"), SubResource("Resource_botija_note"), SubResource("Resource_guamo"), SubResource("Resource_song_son"), SubResource("Resource_song_guaguanco"), SubResource("Resource_song_bolero"), SubResource("Resource_ending_llegada"), SubResource("Resource_ending_solo"), SubResource("Resource_ending_devuelto"), SubResource("Resource_ending_todos"), SubResource("Resource_ending_nino"), SubResource("Resource_ending_quedaron"), SubResource("Resource_ending_lost"), SubResource("Resource_music_title"), SubResource("Resource_drone_buzz"), SubResource("Resource_plane_engine"), SubResource("Resource_radio_concurso"), SubResource("Resource_swell_call"), SubResource("Resource_swell_crash"), SubResource("Resource_motor_catch"), SubResource("Resource_dog_bark"), SubResource("Resource_gull_scream"), SubResource("Resource_rite_bell"), SubResource("Resource_smoke_crackle"), SubResource("Resource_trade_done"), SubResource("Resource_radio_sintonia"), SubResource("Resource_tide_flood"), SubResource("Resource_tide_ebb"), SubResource("Resource_tide_surge"), SubResource("Resource_generator_hum"), SubResource("Resource_generator_cough"), SubResource("Resource_whale_blow"), SubResource("Resource_remora_suck"), SubResource("Resource_snake_hiss"), SubResource("Resource_dog_growl"), SubResource("Resource_mosquito_whine"), SubResource("Resource_gofast_motor"), SubResource("Resource_line_bite"), SubResource("Resource_line_snap"), SubResource("Resource_jetski_motor"), SubResource("Resource_wings_up"), SubResource("Resource_crab_scurry"), SubResource("Resource_morale_up"), SubResource("Resource_morale_down"), SubResource("Resource_pesquero_motor"), SubResource("Resource_deck_creak"), SubResource("Resource_deck_break"), SubResource("Resource_step_rock"), SubResource("Resource_step_brush"), SubResource("Resource_step_mud"), SubResource("Resource_step_wet"), SubResource("Resource_step_wood"), SubResource("Resource_step_steel"), SubResource("Resource_manglar"), SubResource("Resource_ranas"), SubResource("Resource_rompiente"), SubResource("Resource_murmullo"), SubResource("Resource_fiesta"), SubResource("Resource_campana_boya"), SubResource("Resource_ficha_domino"), SubResource("Resource_sail_cloth"), SubResource("Resource_sail_rip"), SubResource("Resource_music_night_criolla"), SubResource("Resource_sea_day"), SubResource("Resource_sea_night"), SubResource("Resource_sea_storm"), SubResource("Resource_tune_sandbar"), SubResource("Resource_tune_coast_cay"), SubResource("Resource_tune_reef"), SubResource("Resource_tune_mangrove"), SubResource("Resource_tune_rocky"), SubResource("Resource_tune_lighthouse"), SubResource("Resource_tune_storm"), SubResource("Resource_tune_wreck"), SubResource("Resource_tune_final"), SubResource("Resource_tune_pregon"), SubResource("Resource_tune_sucu"), SubResource("Resource_tune_siesta"), SubResource("Resource_radio_novela"), SubResource("Resource_radio_pelota"), SubResource("Resource_habla_trompeta"), SubResource("Resource_habla_trombon"), SubResource("Resource_habla_tuba"), SubResource("Resource_habla_clarinete"), SubResource("Resource_habla_fagot"), SubResource("Resource_habla_saxo"), SubResource("Resource_habla_flauta"), SubResource("Resource_habla_ocarina"), SubResource("Resource_habla_corneta"), SubResource("Resource_habla_peine"), SubResource("Resource_habla_armonica"), SubResource("Resource_habla_violin"), SubResource("Resource_paddle_dip"), SubResource("Resource_oar_pull"), SubResource("Resource_leak_spurt"), SubResource("Resource_leak_run"), SubResource("Resource_plug_pop"), SubResource("Resource_work_rag"), SubResource("Resource_hit_palos"), SubResource("Resource_hit_rock"), SubResource("Resource_hit_big"), SubResource("Resource_hit_metal"), SubResource("Resource_raft_break"), SubResource("Resource_raft_refloat"), SubResource("Resource_lash_plank"), SubResource("Resource_ram_crunch"), SubResource("Resource_launch_raft"), SubResource("Resource_almendron_start"), SubResource("Resource_almendron_motor"), SubResource("Resource_lancha_motor"), SubResource("Resource_fall_in"), SubResource("Resource_climb_aboard"), SubResource("Resource_rope_tie"), SubResource("Resource_rope_slack"), SubResource("Resource_dolphin_talk"), SubResource("Resource_turtle_sigh"), SubResource("Resource_tromba"), SubResource("Resource_rompe_cerca"), SubResource("Resource_fin_rise"), SubResource("Resource_shark_off"), SubResource("Resource_sargassum_grab"), SubResource("Resource_fog_horn"), SubResource("Resource_sea_laps"), SubResource("Resource_current_pull"), SubResource("Resource_line_throw"), SubResource("Resource_line_run"), SubResource("Resource_line_creak"), SubResource("Resource_line_away"), SubResource("Resource_drop_plop"), SubResource("Resource_sink_glug"), SubResource("Resource_balsa_saluda"), SubResource("Resource_silbido"), SubResource("Resource_cork_pop"), SubResource("Resource_stove_hiss"), SubResource("Resource_neon_buzz"), SubResource("Resource_florida_lejos"), SubResource("Resource_gringo_siren"), SubResource("Resource_gringo_motor"), SubResource("Resource_cyclone_howl"), SubResource("Resource_cyclone_warn"), SubResource("Resource_cyclone_gone"), SubResource("Resource_gust"), SubResource("Resource_ground_crackle"), SubResource("Resource_scorch"), SubResource("Resource_palm_shake"), SubResource("Resource_coco_thud"), SubResource("Resource_night_falls"), SubResource("Resource_casuarinas"), SubResource("Resource_cave_drip"), SubResource("Resource_great_lamp"), SubResource("Resource_fire_crackle"), SubResource("Resource_fire_catch"), SubResource("Resource_fire_feed"), SubResource("Resource_fire_stamp"), SubResource("Resource_fire_low"), SubResource("Resource_roast_ready"), SubResource("Resource_sizzle_on"), SubResource("Resource_pot_stir"), SubResource("Resource_pot_bubble"), SubResource("Resource_well_down"), SubResource("Resource_well_up"), SubResource("Resource_work_hammer"), SubResource("Resource_work_saw"), SubResource("Resource_machete_cut"), SubResource("Resource_water_pour"), SubResource("Resource_sea_scoop"), SubResource("Resource_drink_gulp"), SubResource("Resource_bandage"), SubResource("Resource_care_done"), SubResource("Resource_dive_under"), SubResource("Resource_come_up"), SubResource("Resource_lie_down"), SubResource("Resource_maracas"), SubResource("Resource_wall_fall"), SubResource("Resource_tool_break"), SubResource("Resource_hat_off"), SubResource("Resource_find_box"), SubResource("Resource_net_cast"), SubResource("Resource_spear_jab"), SubResource("Resource_fish_landed"), SubResource("Resource_empty_try"), SubResource("Resource_caught_small"), SubResource("Resource_net_over"), SubResource("Resource_chest_open"), SubResource("Resource_dial_tick"), SubResource("Resource_lock_wrong"), SubResource("Resource_lock_give"), SubResource("Resource_put_down"), SubResource("Resource_hand_over"), SubResource("Resource_bag_full"), SubResource("Resource_flare_throw"), SubResource("Resource_heavy_lift"), SubResource("Resource_heavy_drag"), SubResource("Resource_heavy_drop"), SubResource("Resource_ui_move"), SubResource("Resource_ui_slide"), SubResource("Resource_ui_toggle"), SubResource("Resource_ui_press"), SubResource("Resource_ui_back"), SubResource("Resource_map_open"), SubResource("Resource_map_close"), SubResource("Resource_choice_open"), SubResource("Resource_begin_trip"), SubResource("Resource_seat_in"), SubResource("Resource_seat_out"), SubResource("Resource_ping_mark"), SubResource("Resource_way_found"), SubResource("Resource_take_away"), SubResource("Resource_mate_down"), SubResource("Resource_self_down"), SubResource("Resource_last_stand"), SubResource("Resource_died"), SubResource("Resource_back_up"), SubResource("Resource_hunger_low"), SubResource("Resource_health_low"), SubResource("Resource_tired_low"), SubResource("Resource_sun_dizzy"), SubResource("Resource_out_of_breath"), SubResource("Resource_robbed"), SubResource("Resource_raid_near"), SubResource("Resource_raid_over"), SubResource("Resource_night_near"), SubResource("Resource_anima_gust"), SubResource("Resource_bleed_start"), SubResource("Resource_belly_turn"), SubResource("Resource_all_better"), SubResource("Resource_fresh_page"), SubResource("Resource_skill_up"), SubResource("Resource_recipe_new"), SubResource("Resource_feat_done"), SubResource("Resource_boss_won"), SubResource("Resource_album_new"), SubResource("Resource_promise_made"), SubResource("Resource_promise_kept"), SubResource("Resource_favour_done"), SubResource("Resource_party_join"), SubResource("Resource_party_gone"), SubResource("Resource_prize"), SubResource("Resource_prize_big"), SubResource("Resource_guard_whistle"), SubResource("Resource_guard_grab"), SubResource("Resource_guard_free"), SubResource("Resource_eye_fill"), SubResource("Resource_patrol_alert"), SubResource("Resource_patrol_calm"), SubResource("Resource_croc_rise"), SubResource("Resource_croc_snap"), SubResource("Resource_pack_howl"), SubResource("Resource_dog_huff"), SubResource("Resource_dog_wag"), SubResource("Resource_nest_stir"), SubResource("Resource_crab_quit"), SubResource("Resource_crabs_march"), SubResource("Resource_colony_stir"), SubResource("Resource_colony"), SubResource("Resource_gull_laugh"), SubResource("Resource_pelican_plunge"), SubResource("Resource_gulp_wings"), SubResource("Resource_bird_chirp"), SubResource("Resource_booby_honk"), SubResource("Resource_manchineel"), SubResource("Resource_squeeze"), SubResource("Resource_informer_call"), SubResource("Resource_lost_them"), SubResource("Resource_hidden"), SubResource("Resource_boot_step"), SubResource("Resource_crab_feet"), SubResource("Resource_snore"), SubResource("Resource_reef_crackle"), SubResource("Resource_hull_groan"), SubResource("Resource_no_north"), SubResource("Resource_river_run"), SubResource("Resource_tower_moan"), SubResource("Resource_bees"), SubResource("Resource_loose_door"), SubResource("Resource_rocking_chair"), SubResource("Resource_quarry_pebbles"), SubResource("Resource_box_lands"), SubResource("Resource_cup_ready"), SubResource("Resource_look_out"), SubResource("Resource_act_change"), SubResource("Resource_swim_party"), SubResource("Resource_trap_full"), SubResource("Resource_wear_on"), SubResource("Resource_take_apart"), SubResource("Resource_washed_off"), SubResource("Resource_rope_haul"), SubResource("Resource_rope_tight"), SubResource("Resource_ropes_held"), SubResource("Resource_toss_caught"), SubResource("Resource_toss_missed"), SubResource("Resource_hand_dare"), SubResource("Resource_hand_count"), SubResource("Resource_hand_shown"), SubResource("Resource_hand_lost"), SubResource("Resource_hand_draw"), SubResource("Resource_stowaway"), SubResource("Resource_tun_tun"), SubResource("Resource_tow_creak"), SubResource("Resource_note_shut"), SubResource("Resource_card_in"), SubResource("Resource_pencil_line"), SubResource("Resource_run_kept"), SubResource("Resource_no_answer"), SubResource("Resource_line_dropped"), SubResource("Resource_sample_ambience"), SubResource("Resource_sample_music")])
+entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol"), SubResource("Resource_work_wood"), SubResource("Resource_work_sand"), SubResource("Resource_work_leaf"), SubResource("Resource_radio_faena"), SubResource("Resource_surf"), SubResource("Resource_monte"), SubResource("Resource_laguna"), SubResource("Resource_hit_flesh"), SubResource("Resource_hit_shell"), SubResource("Resource_hit_fish"), SubResource("Resource_creature_death"), SubResource("Resource_swing"), SubResource("Resource_crab_click"), SubResource("Resource_shark_lunge"), SubResource("Resource_moray_rise"), SubResource("Resource_moray_bite"), SubResource("Resource_jelly_sting"), SubResource("Resource_picua_dart"), SubResource("Resource_gull_squawk"), SubResource("Resource_hutia_squeak"), SubResource("Resource_boss_sting"), SubResource("Resource_boss_rage"), SubResource("Resource_big_splash"), SubResource("Resource_dolphin_chatter"), SubResource("Resource_boat_horn"), SubResource("Resource_net_cut"), SubResource("Resource_munch"), SubResource("Resource_fire_light"), SubResource("Resource_locker_open"), SubResource("Resource_page_turn"), SubResource("Resource_keepsake_pick"), SubResource("Resource_birds_day"), SubResource("Resource_rain"), SubResource("Resource_music_night"), SubResource("Resource_music_boss"), SubResource("Resource_landing_tune"), SubResource("Resource_lost_tune"), SubResource("Resource_rooster"), SubResource("Resource_refuse"), SubResource("Resource_ui_tick"), SubResource("Resource_build_done"), SubResource("Resource_cutter_siren"), SubResource("Resource_botija_note"), SubResource("Resource_guamo"), SubResource("Resource_song_son"), SubResource("Resource_song_guaguanco"), SubResource("Resource_song_bolero"), SubResource("Resource_ending_llegada"), SubResource("Resource_ending_solo"), SubResource("Resource_ending_devuelto"), SubResource("Resource_ending_todos"), SubResource("Resource_ending_nino"), SubResource("Resource_ending_quedaron"), SubResource("Resource_ending_lost"), SubResource("Resource_music_title"), SubResource("Resource_drone_buzz"), SubResource("Resource_plane_engine"), SubResource("Resource_radio_concurso"), SubResource("Resource_swell_call"), SubResource("Resource_swell_crash"), SubResource("Resource_motor_catch"), SubResource("Resource_dog_bark"), SubResource("Resource_gull_scream"), SubResource("Resource_rite_bell"), SubResource("Resource_smoke_crackle"), SubResource("Resource_trade_done"), SubResource("Resource_radio_sintonia"), SubResource("Resource_tide_flood"), SubResource("Resource_tide_ebb"), SubResource("Resource_tide_surge"), SubResource("Resource_generator_hum"), SubResource("Resource_generator_cough"), SubResource("Resource_whale_blow"), SubResource("Resource_remora_suck"), SubResource("Resource_snake_hiss"), SubResource("Resource_dog_growl"), SubResource("Resource_mosquito_whine"), SubResource("Resource_gofast_motor"), SubResource("Resource_line_bite"), SubResource("Resource_line_snap"), SubResource("Resource_jetski_motor"), SubResource("Resource_wings_up"), SubResource("Resource_crab_scurry"), SubResource("Resource_morale_up"), SubResource("Resource_morale_down"), SubResource("Resource_pesquero_motor"), SubResource("Resource_deck_creak"), SubResource("Resource_deck_break"), SubResource("Resource_step_rock"), SubResource("Resource_step_brush"), SubResource("Resource_step_mud"), SubResource("Resource_step_wet"), SubResource("Resource_step_wood"), SubResource("Resource_step_steel"), SubResource("Resource_manglar"), SubResource("Resource_ranas"), SubResource("Resource_rompiente"), SubResource("Resource_murmullo"), SubResource("Resource_fiesta"), SubResource("Resource_campana_boya"), SubResource("Resource_ficha_domino"), SubResource("Resource_sail_cloth"), SubResource("Resource_sail_rip"), SubResource("Resource_music_night_criolla"), SubResource("Resource_sea_day"), SubResource("Resource_sea_night"), SubResource("Resource_sea_storm"), SubResource("Resource_tune_sandbar"), SubResource("Resource_tune_coast_cay"), SubResource("Resource_tune_reef"), SubResource("Resource_tune_mangrove"), SubResource("Resource_tune_rocky"), SubResource("Resource_tune_lighthouse"), SubResource("Resource_tune_storm"), SubResource("Resource_tune_wreck"), SubResource("Resource_tune_final"), SubResource("Resource_tune_pregon"), SubResource("Resource_tune_sucu"), SubResource("Resource_tune_siesta"), SubResource("Resource_radio_novela"), SubResource("Resource_radio_pelota"), SubResource("Resource_habla_trompeta"), SubResource("Resource_habla_trombon"), SubResource("Resource_habla_tuba"), SubResource("Resource_habla_clarinete"), SubResource("Resource_habla_fagot"), SubResource("Resource_habla_saxo"), SubResource("Resource_habla_flauta"), SubResource("Resource_habla_ocarina"), SubResource("Resource_habla_corneta"), SubResource("Resource_habla_peine"), SubResource("Resource_habla_armonica"), SubResource("Resource_habla_violin"), SubResource("Resource_paddle_dip"), SubResource("Resource_oar_pull"), SubResource("Resource_leak_spurt"), SubResource("Resource_leak_run"), SubResource("Resource_plug_pop"), SubResource("Resource_work_rag"), SubResource("Resource_hit_palos"), SubResource("Resource_hit_rock"), SubResource("Resource_hit_big"), SubResource("Resource_hit_metal"), SubResource("Resource_raft_break"), SubResource("Resource_raft_refloat"), SubResource("Resource_lash_plank"), SubResource("Resource_ram_crunch"), SubResource("Resource_launch_raft"), SubResource("Resource_almendron_start"), SubResource("Resource_almendron_motor"), SubResource("Resource_lancha_motor"), SubResource("Resource_fall_in"), SubResource("Resource_climb_aboard"), SubResource("Resource_rope_tie"), SubResource("Resource_rope_slack"), SubResource("Resource_dolphin_talk"), SubResource("Resource_turtle_sigh"), SubResource("Resource_tromba"), SubResource("Resource_rompe_cerca"), SubResource("Resource_fin_rise"), SubResource("Resource_shark_off"), SubResource("Resource_sargassum_grab"), SubResource("Resource_fog_horn"), SubResource("Resource_sea_laps"), SubResource("Resource_current_pull"), SubResource("Resource_line_throw"), SubResource("Resource_line_run"), SubResource("Resource_line_creak"), SubResource("Resource_line_away"), SubResource("Resource_drop_plop"), SubResource("Resource_sink_glug"), SubResource("Resource_balsa_saluda"), SubResource("Resource_silbido"), SubResource("Resource_cork_pop"), SubResource("Resource_stove_hiss"), SubResource("Resource_neon_buzz"), SubResource("Resource_florida_lejos"), SubResource("Resource_gringo_siren"), SubResource("Resource_gringo_motor"), SubResource("Resource_cyclone_howl"), SubResource("Resource_cyclone_warn"), SubResource("Resource_cyclone_gone"), SubResource("Resource_gust"), SubResource("Resource_ground_crackle"), SubResource("Resource_scorch"), SubResource("Resource_palm_shake"), SubResource("Resource_coco_thud"), SubResource("Resource_night_falls"), SubResource("Resource_casuarinas"), SubResource("Resource_cave_drip"), SubResource("Resource_great_lamp"), SubResource("Resource_fire_crackle"), SubResource("Resource_fire_catch"), SubResource("Resource_fire_feed"), SubResource("Resource_fire_stamp"), SubResource("Resource_fire_low"), SubResource("Resource_roast_ready"), SubResource("Resource_sizzle_on"), SubResource("Resource_pot_stir"), SubResource("Resource_pot_bubble"), SubResource("Resource_well_down"), SubResource("Resource_well_up"), SubResource("Resource_work_hammer"), SubResource("Resource_work_saw"), SubResource("Resource_machete_cut"), SubResource("Resource_water_pour"), SubResource("Resource_sea_scoop"), SubResource("Resource_drink_gulp"), SubResource("Resource_bandage"), SubResource("Resource_care_done"), SubResource("Resource_dive_under"), SubResource("Resource_come_up"), SubResource("Resource_lie_down"), SubResource("Resource_maracas"), SubResource("Resource_wall_fall"), SubResource("Resource_tool_break"), SubResource("Resource_hat_off"), SubResource("Resource_find_box"), SubResource("Resource_net_cast"), SubResource("Resource_spear_jab"), SubResource("Resource_fish_landed"), SubResource("Resource_empty_try"), SubResource("Resource_caught_small"), SubResource("Resource_net_over"), SubResource("Resource_chest_open"), SubResource("Resource_dial_tick"), SubResource("Resource_lock_wrong"), SubResource("Resource_lock_give"), SubResource("Resource_put_down"), SubResource("Resource_hand_over"), SubResource("Resource_bag_full"), SubResource("Resource_flare_throw"), SubResource("Resource_heavy_lift"), SubResource("Resource_heavy_drag"), SubResource("Resource_heavy_drop"), SubResource("Resource_ui_move"), SubResource("Resource_ui_slide"), SubResource("Resource_ui_toggle"), SubResource("Resource_ui_press"), SubResource("Resource_ui_back"), SubResource("Resource_map_open"), SubResource("Resource_map_close"), SubResource("Resource_choice_open"), SubResource("Resource_begin_trip"), SubResource("Resource_seat_in"), SubResource("Resource_seat_out"), SubResource("Resource_ping_mark"), SubResource("Resource_way_found"), SubResource("Resource_take_away"), SubResource("Resource_mate_down"), SubResource("Resource_self_down"), SubResource("Resource_last_stand"), SubResource("Resource_died"), SubResource("Resource_back_up"), SubResource("Resource_hunger_low"), SubResource("Resource_health_low"), SubResource("Resource_tired_low"), SubResource("Resource_sun_dizzy"), SubResource("Resource_out_of_breath"), SubResource("Resource_robbed"), SubResource("Resource_raid_near"), SubResource("Resource_raid_over"), SubResource("Resource_night_near"), SubResource("Resource_anima_gust"), SubResource("Resource_bleed_start"), SubResource("Resource_belly_turn"), SubResource("Resource_all_better"), SubResource("Resource_fresh_page"), SubResource("Resource_skill_up"), SubResource("Resource_recipe_new"), SubResource("Resource_feat_done"), SubResource("Resource_boss_won"), SubResource("Resource_album_new"), SubResource("Resource_promise_made"), SubResource("Resource_promise_kept"), SubResource("Resource_favour_done"), SubResource("Resource_party_join"), SubResource("Resource_party_gone"), SubResource("Resource_prize"), SubResource("Resource_prize_big"), SubResource("Resource_guard_whistle"), SubResource("Resource_guard_grab"), SubResource("Resource_guard_free"), SubResource("Resource_eye_fill"), SubResource("Resource_patrol_alert"), SubResource("Resource_patrol_calm"), SubResource("Resource_croc_rise"), SubResource("Resource_croc_snap"), SubResource("Resource_pack_howl"), SubResource("Resource_dog_huff"), SubResource("Resource_dog_wag"), SubResource("Resource_nest_stir"), SubResource("Resource_crab_quit"), SubResource("Resource_crabs_march"), SubResource("Resource_colony_stir"), SubResource("Resource_colony"), SubResource("Resource_gull_laugh"), SubResource("Resource_pelican_plunge"), SubResource("Resource_gulp_wings"), SubResource("Resource_bird_chirp"), SubResource("Resource_booby_honk"), SubResource("Resource_manchineel"), SubResource("Resource_squeeze"), SubResource("Resource_informer_call"), SubResource("Resource_lost_them"), SubResource("Resource_hidden"), SubResource("Resource_boot_step"), SubResource("Resource_crab_feet"), SubResource("Resource_snore"), SubResource("Resource_reef_crackle"), SubResource("Resource_hull_groan"), SubResource("Resource_no_north"), SubResource("Resource_river_run"), SubResource("Resource_tower_moan"), SubResource("Resource_bees"), SubResource("Resource_loose_door"), SubResource("Resource_rocking_chair"), SubResource("Resource_quarry_pebbles"), SubResource("Resource_box_lands"), SubResource("Resource_cup_ready"), SubResource("Resource_look_out"), SubResource("Resource_act_change"), SubResource("Resource_swim_party"), SubResource("Resource_trap_full"), SubResource("Resource_wear_on"), SubResource("Resource_take_apart"), SubResource("Resource_washed_off"), SubResource("Resource_rope_haul"), SubResource("Resource_rope_tight"), SubResource("Resource_ropes_held"), SubResource("Resource_toss_caught"), SubResource("Resource_toss_missed"), SubResource("Resource_hand_dare"), SubResource("Resource_hand_count"), SubResource("Resource_hand_shown"), SubResource("Resource_hand_lost"), SubResource("Resource_hand_draw"), SubResource("Resource_stowaway"), SubResource("Resource_tun_tun"), SubResource("Resource_tow_creak"), SubResource("Resource_note_shut"), SubResource("Resource_card_in"), SubResource("Resource_pencil_line"), SubResource("Resource_run_kept"), SubResource("Resource_no_answer"), SubResource("Resource_line_dropped"), SubResource("Resource_sample_ambience"), SubResource("Resource_sample_music"), SubResource("Resource_swing_fist"), SubResource("Resource_swing_thrust"), SubResource("Resource_throw_out"), SubResource("Resource_crab_pinch"), SubResource("Resource_jaws_snap"), SubResource("Resource_rat_nip"), SubResource("Resource_body_fall"), SubResource("Resource_wings_down"), SubResource("Resource_skid"), SubResource("Resource_bird_splash"), SubResource("Resource_float_plop"), SubResource("Resource_float_dip"), SubResource("Resource_bench_tap"), SubResource("Resource_bench_rasp"), SubResource("Resource_wreck_under"), SubResource("Resource_weed_off"), SubResource("Resource_sand_dig"), SubResource("Resource_mate_hurt"), SubResource("Resource_get_up"), SubResource("Resource_body_drag"), SubResource("Resource_signal_gone"), SubResource("Resource_signal_back"), SubResource("Resource_anima_point"), SubResource("Resource_anima_nudge"), SubResource("Resource_grip_tug"), SubResource("Resource_arrow_turn"), SubResource("Resource_fly_visit"), SubResource("Resource_rack_ready"), SubResource("Resource_motor_away"), SubResource("Resource_sea_open"), SubResource("Resource_sea_shut"), SubResource("Resource_rowed_off")])
 motor_low_db = -24.0
 motor_high_db = 0.0
 motor_near_tiles = 8.0
@@ -4904,6 +5341,10 @@ motor_far_tiles = 28.0
 motor_far_db = -18.0
 cutter_fade_s = 4.0
 cutter_pan = 0.6
+pickup_run_s = 1.6
+pickup_steps = PackedFloat32Array(0, 2, 4, 7, 9, 12)
+pickup_step_db = -1.0
+pickup_spread = 0.04
 thirst_low_at = 25.0
 thirst_rearm_above = 30.0
 thunder_gap_min_s = 9.0
